@@ -32,6 +32,7 @@ Use the active phase file for ongoing updates and outcomes.
 - [dev-entries/phase-26.md](dev-entries/phase-26.md)
 - [dev-entries/phase-27.md](dev-entries/phase-27.md)
 - [dev-entries/phase-30.md](dev-entries/phase-30.md)
+- [dev-entries/phase-32.md](dev-entries/phase-32.md)
 
 ## Logging Rule
 - Add new entries to the active phase file (`phase-N.md`).
