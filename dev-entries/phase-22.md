@@ -264,3 +264,13 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 **Broke / Fixed:** A depth-13 EXACT entry learned after `53...Kxf6` returned at depth 2 after `55...Kf6`. Suppressing the cutoff let the engine reach a repetition under that child, but another line still returned the same move and mate. The production search remains at its existing policy.
 
 **Measurements:** Ply 109 with cutoff and stop enabled returned Kf6 at depth 2, M8. Suppressing that single key returned the same move at depth 4. Disabling the stop while retaining all cutoffs changed the preferred move to Kf5 at depth 6 and returned M6 at depth 13. At ply 123 the forced played move produced the contempt draw score with the full prefix and M10 with a FEN-only root.
+
+### [2026-11-28] PGN post-processing pipeline verification (#181)
+
+**Built:** Added cross-platform SPRT and manual-game post-processing with quarantine, diagnostics, and optional Stockfish labels.
+
+**Decisions Made:** Exclude quarantined games by default. Use the same history decision before and after each move when either position repeats. Restart on timeout and verify the replacement engine identity before reusing the cache.
+
+**Broke / Fixed:** Fixed Python 3.14 dynamic validator registration and the trainer's missing `time` import. The timeout test uses a mock engine to force the failure and verify recovery. The focused independent review found a cache provenance gap on restart, and the follow-up passed after the SHA-256 and UCI ID check in `7bf702f`.
+
+**Measurements:** Seven local stdlib and stub tests passed in 0.106s. [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164888896) passed on `b09defe`, including the post-JAR Java-to-Python test. [Trainer CI](https://github.com/coeusyk/chess-engine/actions/runs/46165133763) passed on `7bf702f`. Both ran on GitHub-hosted Ubuntu. Local acceptance still requires the eight-manual-game diagnostics demonstration and a representative completed SPRT archive run after #337. The optional real Stockfish run is also deferred.
