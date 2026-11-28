@@ -470,9 +470,54 @@ class UciApplicationIntegrationTest {
                 "raw perspectiveColor int (16) must be translated to the symbolic label");
     }
 
+    @Test
+    void evalTypeNnueWideNetworksExerciseSimdAcrossSearchSmpEvalAndDebug(@TempDir Path tempDir) throws Exception {
+        for (int width : new int[]{256, 264, 512}) {
+            Path networkFile = tempDir.resolve("wide-" + width + ".nnue");
+            String uuid = "wide-simd-uuid-" + width;
+            writeNnueFile(networkFile, uuid, width);
+
+            harness = UciHarness.start();
+            harness.send("setoption name NnueDebug value true");
+            harness.send("setoption name EvalType value NNUE");
+            harness.send("setoption name EvalFile value " + networkFile);
+            if (width == 256 && Runtime.getRuntime().availableProcessors() >= 2) {
+                harness.send("setoption name Threads value 2");
+            }
+            harness.send("position startpos");
+            harness.send("eval");
+
+            assertNotNull(harness.awaitLine(
+                    "info string NNUE network loaded: " + uuid,
+                    Duration.ofSeconds(5)),
+                    "Expected wide NNUE load confirmation for width=" + width);
+            assertNotNull(harness.awaitLine(
+                    line -> line.startsWith("info string --- nnue eval breakdown"),
+                    Duration.ofSeconds(2)),
+                    "Expected NNUE eval breakdown for width=" + width);
+
+            harness.send("nnue verify");
+            assertNotNull(harness.awaitLine(
+                    "info string verify: OK (incremental matches from-scratch rebuild)",
+                    Duration.ofSeconds(2)),
+                    "Expected NNUE verify OK for width=" + width);
+
+            harness.send("go depth 2");
+            assertNotNull(harness.awaitLine(line -> line.startsWith("bestmove "), Duration.ofSeconds(15)),
+                    "Engine did not emit bestmove with wide NNUE width=" + width);
+
+            harness.close();
+            harness = null;
+        }
+    }
+
     /** Minimal valid file in NnueNetwork's documented binary format — see NnueNetwork's Javadoc. */
     private static void writeTinyNnueFile(Path path, String uuid) throws IOException {
-        int width = 4;
+        writeNnueFile(path, uuid, 4);
+    }
+
+    /** Valid network file with deterministic nonzero weights across any hidden width (SIMD widths included). */
+    private static void writeNnueFile(Path path, String uuid, int width) throws IOException {
         try (DataOutputStream out = new DataOutputStream(Files.newOutputStream(path))) {
             out.writeBytes("VNUE");
             out.writeInt(1); // formatVersion
@@ -487,13 +532,13 @@ class UciApplicationIntegrationTest {
             out.writeUTF("test-commit");
             out.writeLong(0L);
             for (int i = 0; i < 768 * width; i++) {
-                out.writeShort(0);
+                out.writeShort((i % 13) - 6);
             }
             for (int i = 0; i < width; i++) {
-                out.writeShort(0);
+                out.writeShort((i % 7) - 3);
             }
             for (int i = 0; i < 2 * width; i++) {
-                out.writeShort(0);
+                out.writeShort((i % 11) - 5);
             }
             out.writeInt(0); // outputBias
         }
