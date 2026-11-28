@@ -65,6 +65,24 @@ class GradientDescentTest {
     }
 
     @Test
+    void lbfgsClampsActiveScalarParametersAtParamMin() {
+        double[] params = EvalParams.extractFromCurrentEval();
+        params[EvalParams.IDX_TEMPO] = 6.0;
+        boolean[] mask = new boolean[EvalParams.TOTAL_PARAMS];
+        mask[EvalParams.IDX_TEMPO] = true;
+
+        List<PositionFeatures> features = PositionFeatures.buildList(List.of(
+                new LabelledPosition(TunerPosition.from(new Board()), 0.0)));
+        double[] tuned = GradientDescent.tuneWithFeaturesLBFGS(
+                features, params, 5000.0, 2, false, mask, features, null);
+
+        assertTrue(tuned[EvalParams.IDX_TEMPO] >= EvalParams.PARAM_MIN[EvalParams.IDX_TEMPO],
+                "L-BFGS must clamp active scalar parameters at PARAM_MIN ("
+                        + EvalParams.PARAM_MIN[EvalParams.IDX_TEMPO] + "), got "
+                        + tuned[EvalParams.IDX_TEMPO]);
+    }
+
+    @Test
     void mseNonIncreasingAfterTuning() {
         double[] params = EvalParams.extractFromCurrentEval();
         double k = KFinder.findK(mixedOutcomePositions(), params);
