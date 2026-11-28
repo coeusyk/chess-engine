@@ -9,6 +9,7 @@ import coeusyk.game.chess.core.movegen.MovesGenerator;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 
@@ -124,11 +125,14 @@ class CoreTunerParityTest {
     private static void assertParity(List<String> fens, String label, int minCompared) {
         double[] params = EvalParams.extractFromCurrentEval();
         Evaluator evaluator = new Evaluator();
-        int compared = 0, differing = 0;
+        var comparedPositions = new HashSet<String>();
+        int differing = 0;
         String first = null;
         for (String fen : fens) {
             if (mopUpActive(new Board(fen))) continue;
-            compared++;
+            String[] fields = fen.split(" ", 5);
+            String position = String.join(" ", fields[0], fields[1], fields[2], fields[3]);
+            if (!comparedPositions.add(position)) continue;
             int core = coreWhitePov(evaluator, fen);
             int tuner = tunerWhitePov(params, fen);
             if (core != tuner) {
@@ -136,6 +140,7 @@ class CoreTunerParityTest {
                 if (first == null) first = "core=" + core + " tuner=" + tuner + " " + fen;
             }
         }
+        int compared = comparedPositions.size();
         assertTrue(compared >= minCompared, label + ": only " + compared + " of " + fens.size()
                 + " positions were compared, at least " + minCompared + " are needed for the check to mean anything");
         assertEquals(0, differing, label + ": " + differing + " of " + compared + " positions differ, first: " + first);
@@ -147,16 +152,13 @@ class CoreTunerParityTest {
     }
 
     @Test
-    void seededGamePositionsMatchTheProductionEvaluator() {
-        assertParity(seededPositions(150, 274), "seeded games", 100);
-    }
-
-    @Test
-    void randomPlacementsOfEachPieceKindMatchTheProductionEvaluator() {
+    void atLeastOneThousandDistinctPositionsMatchTheProductionEvaluator() {
+        var positions = new ArrayList<>(seededPositions(500, 274));
         String[] kinds = {"", "p", "n", "b", "r", "q", "pr", "pb", "pn", "pnbrq"};
         for (String kind : kinds) {
-            assertParity(placements(kind, 60, 274), "placements '" + kind + "'", 30);
+            positions.addAll(placements(kind, 85, 274));
         }
+        assertParity(positions, "seeded games and sparse positions", 1_000);
     }
 
     @Test

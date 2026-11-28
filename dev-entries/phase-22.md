@@ -301,3 +301,13 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 **Broke / Fixed:** The review notes were addressed in `75d5d93`. `9fd6065` corrected the stdout history and stderr diagnostic calls in the test harness. The focused independent follow-up passed.
 
 **Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164417214) passed on `9fd6065` on GitHub-hosted Ubuntu. No local Maven run.
+
+### [2026-11-28] Tuner acceptance coverage (#274)
+
+**Built:** Extended exact core and tuner parity to at least 1,000 distinct positions actually compared. Added a fixed-depth smoke test against a deliberately weakened material evaluation and a monotone convergence check on a known two-variable quadratic.
+
+**Decisions Made:** Reuse the seeded game and sparse-position generators and keep the hand-picked cases for edge-file pawns and opposite-flank kings. Keep the existing exclusion for Classical mop-up, which the tuner intentionally omits. Use color-mirrored tactical games where normal parameters draw by capturing the queen and crippled parameters retreat into mate. Exercise the real smoke runner with both colors and retain the existing clamp, non-convergence, rollback, and mirrored-split tests.
+
+**Broke / Fixed:** The prior smoke regressions used identical parameter arrays and verified mate attribution. The new fixture makes the result depend on the two different evaluators. The quadratic test checks the objective after each exact line-search step, alongside the existing direction and bound tests.
+
+**Measurements:** Verification uses the GitHub-hosted test suites. No native benchmarks, tuning run, or strength experiment was run.
