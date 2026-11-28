@@ -283,3 +283,12 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 **Broke / Fixed:** The first review flagged a vacuous sigmoid test. `86476cc` corrected the test and passed follow-up review.
 
 **Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164055145) passed on `86476cc` on GitHub-hosted Ubuntu. No local Maven run.
+### [2026-11-28] P5 periodic checkpoint metadata (#265)
+
+**Built:** Added `experiment_metadata` to periodic P5 checkpoints.
+
+**Decisions Made:** P5 recovery used separate copies so the original checkpoint bytes could be preserved.
+
+**Broke / Fixed:** Recovered `P5-control-selected-step-003999-recovered.pt` and `P5-treatment-selected-step-003999-recovered.pt`, with `recovery-provenance.json`, under `trainer/outputs/screening-2026-11-27/recovered-p5/`.
+
+**Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46163651194) and [Trainer CI](https://github.com/coeusyk/chess-engine/actions/runs/46163651178) passed on `8548c08`. Independent review passed. Historical P5 checkpoint `.nnue` export and Stage 0 remain gated on local acceptance after host resources are free.
