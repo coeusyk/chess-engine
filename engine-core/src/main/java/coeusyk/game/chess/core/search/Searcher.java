@@ -219,6 +219,8 @@ public class Searcher {
     // Set by searchRoot when the root position itself has no legal moves (checkmate or
     // stalemate), so iterative deepening can tell a terminal root from a cancelled search.
     private boolean rootTerminal;
+    // Optional per-search node budget (null unless go nodes <N> is active).
+    private SearchNodeBudget nodeBudget;
 
     // Penalty applied to draw-by-repetition and 50-move-rule draws when the side to move
     // has a clear material advantage (> CONTEMPT_THRESHOLD cp).  A positive value makes the
@@ -411,6 +413,20 @@ public class Searcher {
         this.syzygy50MoveRule = respect;
     }
 
+    /** Attaches an optional node budget ({@code null} clears any active budget). */
+    public void setNodeBudget(SearchNodeBudget nodeBudget) {
+        this.nodeBudget = nodeBudget;
+    }
+
+    public SearchResult searchNodes(Board board, long maxNodes) {
+        setNodeBudget(SearchNodeBudget.unshared(maxNodes));
+        try {
+            return iterativeDeepening(board, MAX_PLY - 1, () -> false);
+        } finally {
+            setNodeBudget(null);
+        }
+    }
+
     public SearchResult searchDepth(Board board, int depth) {
         return iterativeDeepening(board, depth, () -> false);
     }
@@ -548,7 +564,7 @@ public class Searcher {
         }
 
         for (int depth = effectiveStartDepth; depth <= effectiveMaxDepth; depth++) {
-            if (shouldStopSoft.getAsBoolean()) {
+            if ((nodeBudget != null && nodeBudget.isExhausted()) || shouldStopSoft.getAsBoolean()) {
                 aborted = true;
                 break;
             }
@@ -741,11 +757,9 @@ public class Searcher {
                 timeManager.setStabilityScale(scale);
             }
 
-            // Stop before starting the next depth if the soft time budget is
-            // already exceeded after completing this one.  Prevents a cheap
-            // depth-N from allowing a very expensive depth-N+1 to start when
-            // the engine has already gone past the soft limit.
-            if (shouldStopSoft.getAsBoolean()) {
+            // Stop before starting the next depth if the soft time budget or node budget is
+            // already exceeded after completing this one.
+            if ((nodeBudget != null && nodeBudget.isExhausted()) || shouldStopSoft.getAsBoolean()) {
                 break;
             }
 
@@ -946,7 +960,7 @@ public class Searcher {
 
         int rootMoveIndex = 0;
         for (Move move : moves) {
-            if (shouldStopHard.getAsBoolean()) {
+            if ((nodeBudget != null && nodeBudget.isExhausted()) || shouldStopHard.getAsBoolean()) {
                 return new RootResult(bestMove, bestScore, buildPrincipalVariation(), true);
             }
 
@@ -1075,7 +1089,7 @@ public class Searcher {
             seldepth = ply;
         }
 
-        if (shouldStopHard.getAsBoolean()) {
+        if ((nodeBudget != null && !nodeBudget.tryConsume()) || shouldStopHard.getAsBoolean()) {
             aborted = true;
             return alpha;
         }
@@ -1918,7 +1932,7 @@ public class Searcher {
             seldepth = ply;
         }
 
-        if (shouldStopHard.getAsBoolean()) {
+        if ((nodeBudget != null && !nodeBudget.tryConsume()) || shouldStopHard.getAsBoolean()) {
             aborted = true;
             return alpha;
         }
