@@ -1,9 +1,9 @@
 package coeusyk.game.chess.tuner;
 
+import coeusyk.game.chess.core.models.Piece;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The smoke test decides which parameter set plays each move and who won a mate from the side to move.
@@ -31,16 +31,24 @@ class SmokeTestRunnerTest {
     }
 
     @Test
-    void baselineDecisivelyBeatsAnEvaluatorThatRewardsLosingMaterial() {
+    void baselineMatesAWeakenedCandidateAsEitherColor() {
         double[] baseline = EvalParams.extractFromCurrentEval();
         double[] crippled = new double[baseline.length];
-        for (int i = EvalParams.IDX_MATERIAL_START; i < EvalParams.IDX_PST_START; i++) {
-            crippled[i] = -baseline[i] / 8.0;
-        }
+        int queen = EvalParams.IDX_MATERIAL_START + (Piece.Queen - 1) * 2;
+        crippled[queen] = -1_000;
+        crippled[queen + 1] = -1_000;
 
-        SmokeTestRunner.SmokeResult result = SmokeTestRunner.run(crippled, baseline, 4, 2);
+        // In check, the candidate can capture the unprotected queen for a draw or retreat
+        // into mate in one. Inverting the opponent queen's value makes the retreat preferable.
+        assertPredictedSmokeOutcomes("8/8/8/8/8/k7/2q5/1K6 w - - 0 1", true, baseline, crippled);
+        assertPredictedSmokeOutcomes("1k6/2Q5/K7/8/8/8/8/8 b - - 0 1", false, baseline, crippled);
+    }
 
-        assertTrue(result.losses() >= 3, "Baseline should win at least three of four games: " + result);
-        assertEquals(0, result.wins(), "Crippled candidate should win no games: " + result);
+    private static void assertPredictedSmokeOutcomes(
+            String fen, boolean candidateIsWhite, double[] baseline, double[] crippled) {
+        assertEquals(SmokeTestRunner.GameOutcome.DRAW,
+                SmokeTestRunner.playGame(fen, baseline, baseline, candidateIsWhite, 2), fen);
+        assertEquals(SmokeTestRunner.GameOutcome.BASELINE_WIN,
+                SmokeTestRunner.playGame(fen, crippled, baseline, candidateIsWhite, 2), fen);
     }
 }
