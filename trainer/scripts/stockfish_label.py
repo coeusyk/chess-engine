@@ -34,251 +34,38 @@ makes depends on it (DR-D8 Sections 10, 12, 14).
 
 from __future__ import annotations
 
-import hashlib
+import importlib.util as _importlib_util
 import json
-import queue
-import shutil
-import subprocess
 import sys
-import threading
-import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator, Optional
+from typing import Iterator
 
 from trainer.dataset.mmap_shard import write_shard
 from trainer.contracts import PositionLabel, PositionMetadata, PositionRecord, ShardRef
 from trainer.export.exporter import _atomic_write
 from trainer.reproducibility.experiment_metadata import _trainer_commit
 
-_UCI_STARTUP_TIMEOUT_SECONDS = 10.0
+
+def _load_shared_uci_driver():
+    driver_path = Path(__file__).resolve().parents[2] / "tools" / "uci_driver.py"
+    spec = _importlib_util.spec_from_file_location("vex_tools_uci_driver", driver_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Missing shared UCI driver at {driver_path}")
+    module = _importlib_util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
-class EngineTimeoutError(Exception):
-    """Raised when a Stockfish subprocess does not respond within the configured
-    per-position timeout -- caught by the caller, never silently swallowed."""
-
-
-class EngineProtocolError(Exception):
-    """Raised when a Stockfish subprocess produces output that cannot be parsed as
-    a valid UCI response -- caught by the caller, never silently treated as a
-    zero/default label."""
-
-
-@dataclass(frozen=True)
-class StockfishLabelConfig:
-    """A labeling run's reproducibility contract (DR-D8 Section 11) -- everything
-    needed to answer "what produced this label" without re-deriving it, and
-    everything needed to re-run the exact same labeling policy later.
-
-    Exactly one of `nodes`/`depth` must be set (DR-D8 Section 10/17: a node budget is
-    the recommended default for reproducibility -- wall-clock time is inherently
-    hardware-dependent, and even depth-based search can vary slightly by engine
-    build/hardware under some internal accounting -- but issue #199 names both
-    "fixed nodes/depth" as valid, so both are supported).
-    """
-
-    engine_path: Path
-    nodes: Optional[int] = None
-    depth: Optional[int] = None
-    timeout_seconds: float = 30.0
-
-    def __post_init__(self) -> None:
-        if (self.nodes is None) == (self.depth is None):
-            raise ValueError("StockfishLabelConfig requires exactly one of nodes or depth, not both or neither")
-        if self.nodes is not None and self.nodes <= 0:
-            raise ValueError(f"nodes must be positive, got {self.nodes}")
-        if self.depth is not None and self.depth <= 0:
-            raise ValueError(f"depth must be positive, got {self.depth}")
-        if self.timeout_seconds <= 0:
-            raise ValueError(f"timeout_seconds must be positive, got {self.timeout_seconds}")
-
-    def go_command(self) -> str:
-        if self.nodes is not None:
-            return f"go nodes {self.nodes}"
-        return f"go depth {self.depth}"
-
-
-@dataclass(frozen=True)
-class LabelResult:
-    eval_cp: Optional[int]
-    eval_mate: Optional[int]
-    search_depth: Optional[int]
-    search_nodes: Optional[int]
-
-
-def _resolve_engine_path(path: Path) -> Path:
-    """A bare name such as `stockfish` (what the committed config uses) is looked up on PATH,
-    the way a shell would, so it can be started and hashed. A path with a directory part, or one
-    that exists as given, is used as is. Raises FileNotFoundError with the name when neither works.
-    """
-    if path.is_file():
-        # Absolute, so the file that gets hashed is the file that gets started: Popen with a bare
-        # name would search PATH and could start a different binary than the one in the cwd.
-        return path.resolve()
-    if len(path.parts) == 1:
-        found = shutil.which(str(path))
-        if found:
-            return Path(found)
-    raise FileNotFoundError(f"UCI engine not found: {path} (not a file, and not on PATH)")
-
-
-class UciEngine:
-    """Drives one persistent Stockfish (or any UCI-speaking) subprocess. One engine
-    instance owns its subprocess exclusively for its entire lifetime -- UCI is a
-    synchronous, single-command-in-flight protocol (DR-D8 Section 9), so no two
-    callers may share one instance concurrently.
-
-    Reads are timeout-bounded via a background reader thread feeding a queue,
-    since `Popen.stdout.readline()` has no native per-call timeout on a pipe
-    (DR-D8 Section 8/9's documented gap in Python's stdlib process primitives).
-    """
-
-    def __init__(self, engine_path: Path) -> None:
-        self._engine_path = engine_path
-        self._process: Optional[subprocess.Popen] = None
-        self._lines: "queue.Queue[str]" = queue.Queue()
-        self._reader_thread: Optional[threading.Thread] = None
-        self.uci_id_name: Optional[str] = None
-        self.engine_binary_sha256: Optional[str] = None
-
-    def start(self, startup_timeout_seconds: float = _UCI_STARTUP_TIMEOUT_SECONDS) -> None:
-        """Spawns the subprocess and completes the UCI handshake. Self-cleaning on
-        failure (code-review finding): if the handshake times out or errors after
-        the subprocess has already been spawned, this kills that subprocess before
-        propagating -- a caller that never gets a chance to call `close()` (because
-        the exception came from `start()` itself) must not leak the child process.
-
-        A `.py` engine path is invoked via the current Python interpreter rather
-        than executed directly. This repo has `core.filemode=false` (checked
-        directly: WSL2/cross-platform filesystem quirk, not this file's concern to
-        second-guess), so git never preserves a committed test fixture script's
-        executable bit -- a fresh checkout would otherwise silently fail to exec the
-        test-scope stub UCI engine. A real Stockfish binary is unaffected: it is
-        never a `.py` file and is invoked directly, as before.
-        """
-        engine_path = _resolve_engine_path(self._engine_path)
-        self.engine_binary_sha256 = hashlib.sha256(engine_path.read_bytes()).hexdigest()
-        command = ([sys.executable, str(engine_path)] if engine_path.suffix == ".py"
-                   else [str(engine_path)])
-        try:
-            self._process = subprocess.Popen(
-                command,
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-                text=True,
-                bufsize=1,
-            )
-            self._reader_thread = threading.Thread(target=self._read_loop, daemon=True)
-            self._reader_thread.start()
-
-            self._send("uci")
-            self.uci_id_name = self._await(
-                predicate=lambda line: line == "uciok",
-                capture=lambda line: line[len("id name "):] if line.startswith("id name ") else None,
-                timeout_seconds=startup_timeout_seconds,
-            )
-            self._send("setoption name Threads value 1")
-            self._send("isready")
-            self._await(predicate=lambda line: line == "readyok", capture=lambda line: None,
-                         timeout_seconds=startup_timeout_seconds)
-        except BaseException:
-            self.close()
-            raise
-
-    def evaluate(self, fen: str, config: StockfishLabelConfig) -> LabelResult:
-        # Each position is labeled independently. Without ucinewgame the engine keeps its hash
-        # table and history from the previous position, so a label would depend on what was
-        # labeled before it. UCI requires isready after ucinewgame. (#275)
-        self._send("ucinewgame")
-        self._send("isready")
-        self._await(predicate=lambda line: line == "readyok", capture=lambda line: None,
-                     timeout_seconds=config.timeout_seconds)
-        self._send(f"position fen {fen}")
-        self._send(config.go_command())
-
-        last_score_cp: Optional[int] = None
-        last_score_mate: Optional[int] = None
-        last_depth: Optional[int] = None
-        last_nodes: Optional[int] = None
-
-        def capture_info(line: str) -> None:
-            nonlocal last_score_cp, last_score_mate, last_depth, last_nodes
-            tokens = line.split()
-            if not tokens or tokens[0] != "info":
-                return
-            # A lowerbound/upperbound score is a fail-high/fail-low bound from an aspiration
-            # window, not the position's value; keeping it as the label would record a bound as
-            # if it were exact. The whole line is skipped, depth and nodes included, so the stored
-            # depth and node count are the ones from the line that gave the exact score. (#275)
-            if "lowerbound" in tokens or "upperbound" in tokens:
-                return
-            for i, token in enumerate(tokens):
-                if token == "score" and i + 2 < len(tokens):
-                    if tokens[i + 1] == "cp":
-                        last_score_cp, last_score_mate = int(tokens[i + 2]), None
-                    elif tokens[i + 1] == "mate":
-                        last_score_mate, last_score_cp = int(tokens[i + 2]), None
-                elif token == "depth" and i + 1 < len(tokens):
-                    last_depth = int(tokens[i + 1])
-                elif token == "nodes" and i + 1 < len(tokens):
-                    last_nodes = int(tokens[i + 1])
-
-        def on_line(line: str) -> Optional[bool]:
-            capture_info(line)
-            return True if line.startswith("bestmove") else None
-
-        self._await(predicate=lambda line: line.startswith("bestmove"), capture=on_line,
-                     timeout_seconds=config.timeout_seconds)
-
-        if last_score_cp is None and last_score_mate is None:
-            raise EngineProtocolError(f"no parseable score line before bestmove for fen={fen!r}")
-
-        return LabelResult(eval_cp=last_score_cp, eval_mate=last_score_mate,
-                            search_depth=last_depth, search_nodes=last_nodes)
-
-    def close(self) -> None:
-        if self._process is None:
-            return
-        try:
-            self._send("quit")
-            self._process.wait(timeout=5.0)
-        except Exception:
-            self._process.kill()
-        finally:
-            self._process = None
-
-    def _send(self, command: str) -> None:
-        assert self._process is not None and self._process.stdin is not None
-        self._process.stdin.write(command + "\n")
-        self._process.stdin.flush()
-
-    def _read_loop(self) -> None:
-        assert self._process is not None and self._process.stdout is not None
-        for line in self._process.stdout:
-            self._lines.put(line.rstrip("\n"))
-
-    def _await(self, predicate, capture, timeout_seconds: float):
-        deadline = time.monotonic() + timeout_seconds
-        result = None
-        while True:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise EngineTimeoutError(
-                    f"no response within {timeout_seconds}s from {self._engine_path}"
-                )
-            try:
-                line = self._lines.get(timeout=remaining)
-            except queue.Empty:
-                raise EngineTimeoutError(
-                    f"no response within {timeout_seconds}s from {self._engine_path}"
-                )
-            captured = capture(line)
-            if captured is not None:
-                result = captured
-            if predicate(line):
-                return result
+_uci_driver = _load_shared_uci_driver()
+_UCI_STARTUP_TIMEOUT_SECONDS = _uci_driver._UCI_STARTUP_TIMEOUT_SECONDS
+EngineTimeoutError = _uci_driver.EngineTimeoutError
+EngineProtocolError = _uci_driver.EngineProtocolError
+StockfishLabelConfig = _uci_driver.StockfishLabelConfig
+LabelResult = _uci_driver.LabelResult
+_resolve_engine_path = _uci_driver._resolve_engine_path
+UciEngine = _uci_driver.UciEngine
 
 
 def _read_fens(input_path: Path) -> Iterator[str]:
