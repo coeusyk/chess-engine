@@ -150,5 +150,14 @@ class EvalParamsTest {
         assertTrue(EvalParams.isActive(EvalParams.IDX_ATK_KNIGHT, null));
         assertTrue(EvalParams.isActive(EvalParams.IDX_ATK_ROOK, null));
         assertEquals(EvalParams.IDX_ATK_QUEEN, EvalParams.findIndexByName("ATK_QUEEN"));
+
+        double[] fractional = baseline.clone();
+        fractional[EvalParams.IDX_TEMPO] = 17.6;
+        fractional[EvalParams.IDX_ROOK_OPEN_FILE_EG] = -2.5;
+        double originalTempo = fractional[EvalParams.IDX_TEMPO];
+        double[] rounded = EvalParams.roundToIntegers(fractional);
+        assertEquals(originalTempo, fractional[EvalParams.IDX_TEMPO], 1e-12, "Input array must not be mutated");
+        assertEquals(18.0, rounded[EvalParams.IDX_TEMPO], 1e-12);
+        assertEquals((double) Math.round(-2.5), rounded[EvalParams.IDX_ROOK_OPEN_FILE_EG], 1e-12);
     }
 }

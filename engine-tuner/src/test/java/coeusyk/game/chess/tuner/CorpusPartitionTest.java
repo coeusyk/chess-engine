@@ -38,14 +38,56 @@ class CorpusPartitionTest {
     }
 
     /**
-     * Writes {@code n} lines of "{@code START_FEN [outcome]}".
-     * outcome: 1.0 for wins, 0.5 for draws, 0.0 for losses.
+     * Generates at least {@code count} distinct, legal, non-check FENs with asymmetric material
+     * (White Knight + Black Bishop + K at a1/h8) so each FEN has a unique {@code twinKey}.
+     */
+    private static List<String> distinctFens(int count) {
+        List<String> out = new ArrayList<>(count);
+        // Ranks 2..7 (rows 1..6 in a8=0 = squares 8..55) keep K at a1 (56) and k at h8 (7) out of collision
+        // while yielding up to 48 * 47 = 2,256 distinct legal non-check FENs.
+        for (int wn = 8; wn < 56 && out.size() < count; wn++) {
+            for (int bb = 8; bb < 56 && out.size() < count; bb++) {
+                if (wn == bb) continue;
+                char[] g = new char[64];
+                java.util.Arrays.fill(g, '.');
+                g[7] = 'k';
+                g[56] = 'K';
+                g[wn] = 'N';
+                g[bb] = 'b';
+                StringBuilder sb = new StringBuilder();
+                for (int r = 0; r < 8; r++) {
+                    int e = 0;
+                    for (int f = 0; f < 8; f++) {
+                        char c = g[r * 8 + f];
+                        if (c == '.') e++;
+                        else { if (e > 0) { sb.append(e); e = 0; } sb.append(c); }
+                    }
+                    if (e > 0) sb.append(e);
+                    if (r < 7) sb.append('/');
+                }
+                sb.append(" w - - 0 1");
+                String fen = sb.toString();
+                if (!new coeusyk.game.chess.core.models.Board(fen).isActiveColorInCheck()) {
+                    out.add(fen);
+                }
+            }
+        }
+        assertTrue(out.size() >= count, "Requested " + count + " distinct FENs, built " + out.size());
+        return out;
+    }
+
+    /**
+     * Writes {@code wins + draws + losses} lines with distinct legal FENs so duplicate grouping
+     * does not collapse independent samples when testing split proportions or stratification.
      */
     private static List<String> makeLines(int wins, int draws, int losses) {
-        List<String> lines = new ArrayList<>(wins + draws + losses);
-        for (int i = 0; i < wins;   i++) lines.add(START_FEN + " [1.0]");
-        for (int i = 0; i < draws;  i++) lines.add(START_FEN + " [0.5]");
-        for (int i = 0; i < losses; i++) lines.add(START_FEN + " [0.0]");
+        int total = wins + draws + losses;
+        List<String> fens = distinctFens(total);
+        List<String> lines = new ArrayList<>(total);
+        int k = 0;
+        for (int i = 0; i < wins;   i++) lines.add(fens.get(k++) + " [1.0]");
+        for (int i = 0; i < draws;  i++) lines.add(fens.get(k++) + " [0.5]");
+        for (int i = 0; i < losses; i++) lines.add(fens.get(k++) + " [0.0]");
         return lines;
     }
 
@@ -319,33 +361,64 @@ class CorpusPartitionTest {
     }
 
     @Test
-    void exactDuplicatesAreNotGroupedTogether(@TempDir Path tempDir) throws Exception {
-        // 1000 copies of one position with one outcome must still be split by proportion, not kept as one block.
-        List<LabelledPosition> corpus = buildPositions(tempDir.resolve("dups.txt"), makeLines(1000, 0, 0));
-        CorpusPartition part = PositionLoader.split(corpus, 0.8, 0.1, 7L);
-        assertEquals(800, part.train().size(), 5);
-        assertEquals(100, part.val().size(), 5);
+    void identicalAndMirroredPositionsStayTogetherAndPreserveFrequency(@TempDir Path tempDir) throws Exception {
+        // Corpus has 40 unique positions + 10 positions repeated 3x each, then balanced (6 rows per repeated twinKey).
+        List<String> fens = CoreTunerParityTest.seededPositions(50, 123L);
+        List<String> lines = new ArrayList<>();
+        String[] results = {"1-0", "0-1", "1/2-1/2"};
+        for (int i = 0; i < fens.size(); i++) {
+            int reps = (i < 10) ? 3 : 1;
+            for (int r = 0; r < reps; r++) {
+                lines.add(fens.get(i) + " c9 \"" + results[(i + r) % 3] + "\";");
+            }
+        }
+        Path epd = tempDir.resolve("dups-balanced.epd");
+        Files.write(epd, lines);
+        List<LabelledPosition> corpus = PositionLoader.loadBalanced(epd, Integer.MAX_VALUE);
+        CorpusPartition part = PositionLoader.split(corpus, 0.80, 0.10, 42L);
+
+        assertEquals(corpus.size(), part.train().size() + part.val().size() + part.test().size(),
+                "Grouping duplicates must preserve every record's frequency");
+        int[] overlap = TunerMain.computePartitionOverlap(part);
+        assertArrayEquals(new int[]{0, 0, 0, 0, 0, 0}, overlap,
+                "Expected zero exact or mirrored overlap across train/val/test partitions");
+    }
+
+    @Test
+    void splitGroups_handlesHashCollisionsSafely(@TempDir Path tempDir) throws Exception {
+        List<String> fens = distinctFens(4);
+        Path epd = tempDir.resolve("collision.epd");
+        Files.write(epd, List.of(
+                fens.get(0) + " [1.0]",
+                fens.get(0) + " [0.0]",
+                fens.get(1) + " [1.0]",
+                fens.get(2) + " [0.5]",
+                fens.get(3) + " [0.0]"
+        ));
+        List<LabelledPosition> corpus = PositionLoader.load(epd);
+        List<int[]> groups = PositionLoader.splitGroups(corpus, s -> 42L);
+        assertEquals(4, groups.size(), "Only exact/mirrored keys may merge under constant hash collisions");
+        assertEquals(2, groups.get(0).length);
     }
 
     @Test
     void augmentTrainOnly_keepsHeldOutFrozenAndBlocksMirroredLeakage(@TempDir Path tempDir) throws Exception {
-        String fenA = "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4";
-        String fenAFlipped = "rnbqk2r/pppp1ppp/5n2/2b1p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R b kqKQ - 4 4";
-        String fenB = "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1";
-        String fenC = "4k3/8/8/8/4P3/8/8/4K3 b - - 0 1";
-        List<LabelledPosition> baseList = buildPositions(tempDir.resolve("base.epd"), List.of(
-                START_FEN + " [0.5]", fenA + " [1.0]", fenB + " [1.0]",
-                START_FEN + " [0.5]", fenA + " [0.0]",
-                START_FEN + " [0.5]", START_FEN + " [0.5]", START_FEN + " [0.5]", START_FEN + " [0.5]", START_FEN + " [0.5]"
-        ));
+        List<String> fens = distinctFens(12);
+        List<String> lines = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            lines.add(fens.get(i) + " [1.0]");
+        }
+        List<LabelledPosition> baseList = buildPositions(tempDir.resolve("base.epd"), lines);
         CorpusPartition base = PositionLoader.split(baseList, 0.60, 0.20, 42L);
-        java.util.Set<String> heldOutKeys = new java.util.HashSet<>(keys(base.val()));
-        heldOutKeys.addAll(keys(base.test()));
+        assertFalse(base.val().isEmpty(), "val partition must be non-empty");
+        assertFalse(base.test().isEmpty(), "test partition must be non-empty");
 
-        // Pick a candidate guaranteed to be in held-out (either fenAFlipped if fenA is held out, or START_FEN) + unique fenC
-        String leakedFen = heldOutKeys.contains(PositionLoader.twinKey(fenA)) ? fenAFlipped : START_FEN;
+        String heldOutFen = base.test().get(0).pos().fen();
+        String leakedFlipped = PositionLoader.colorFlipFen(heldOutFen);
+        assertNotNull(leakedFlipped);
+        String fenC = fens.get(10);
         List<LabelledPosition> aug = buildPositions(tempDir.resolve("aug.epd"), List.of(
-                leakedFen + " [1.0]",
+                leakedFlipped + " [1.0]",
                 fenC + " [0.0]",
                 fenC + " [0.0]"
         ));
