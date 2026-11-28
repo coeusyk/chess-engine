@@ -198,7 +198,7 @@ class NnueModeSearchRegressionTest {
     }
 
     static Stream<Arguments> wideForcedMateInOnePositions() {
-        return Stream.of(256, 264).boxed().flatMap(width -> Stream.of(
+        return Stream.of(256, 264).flatMap(width -> Stream.of(
                 Arguments.of("T1", SearchRegressionTest.T1_FEN, width),
                 Arguments.of("T2", SearchRegressionTest.T2_FEN, width),
                 Arguments.of("T4", SearchRegressionTest.T4_FEN, width),
