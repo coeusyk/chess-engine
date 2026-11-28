@@ -1,8 +1,20 @@
 # Vex
 
-Vex is a Java chess engine with a UCI interface for play and analysis. It runs on JDK 21 with a built-in Classical evaluator and can load a compatible NNUE network. The same search core serves the command-line engine and the optional Spring Boot API.
+Vex is an independently developed Java 21 chess engine with its own move generator, search, Classical evaluation, and neural network inference. You can play or analyze with it through a UCI chess GUI, or build on the separate Spring Boot API. The repository also includes the tools used to tune evaluation, train networks, and run controlled engine matches.
 
-Vex uses established chess-engine techniques such as bitboards, alpha-beta search, and incremental neural evaluation. The project also builds the tools to check those implementations: reproducible search fixtures, independent NNUE accumulator and inference comparisons, and match runners that record which binaries, settings, and openings were tested.
+## Engine highlights
+
+- **Search.** Iterative deepening, principal variation search, transposition tables, aspiration windows, selective pruning, and search extensions.
+- **Two evaluators.** The default Classical evaluator and experimental NNUE share the same search core. NNUE loads a compatible Vex network.
+- **JVM-native performance.** Bitboards, magic-bitboard sliding attacks, packed moves, incremental state updates, and optional Java Vector API acceleration for NNUE.
+- **Parallel search.** Lazy SMP uses private board and search state for each worker and a shared transposition table.
+- **Training and tuning.** A PyTorch NNUE pipeline and an offline Java optimizer for Classical evaluation.
+- **Reproducible experiments.** Fixed-depth and fixed-node searches, regression suites, cross-language inference checks, profiling, and paired SPRT strength tests.
+- **Interfaces.** Standard UCI for chess GUIs and a separate Spring Boot API for game state and analysis.
+
+These highlights describe `develop`. The published [v0.6.0 release](https://github.com/coeusyk/chess-engine/releases/tag/v0.6.0) documents the features available in that build. Fixed-node search landed on `develop` after v0.6.0.
+
+Vex implements established chess-programming techniques independently. See the [engine architecture overview](docs/architecture/ENGINE_OVERVIEW.md) for a walkthrough of how it selects a move.
 
 ## Build and run
 
