@@ -16,9 +16,10 @@
 ## Durable Execution Record
 
 - **Approved revision and approval reference:** Plan revision 2 (scoped tightly after review to `go nodes`, aggregate Lazy SMP budget accounting, legal fallback, reproducibility semantics, and `info.completed()` hygiene; `go mate` and unrelated timed changes removed).
-- **Slice progress and verification evidence:** `SearchNodeBudget`, `Searcher` integration, `GoLimits` (`nodes` + `depth` + `hold`), `info.completed()` guard on `latestIterativeBestMove`, and unit/UCI tests authored cleanly in `/home/coeusyk/projects/chess-engine-268`. Heavy Maven execution deferred while `#337` SPRT (`task-439`) owns the host.
-- **Outstanding work and next action:** After `#337` SPRT terminates, run `mvn -B -pl engine-core,engine-uci -am test`, verify all `SearchNodeBudgetTest`, `UciFixedNodeSearchTest`, `NodeCountRegressionTest`, `GoRequestOriginTest`, and `UciSearchLifecycleTest` checks pass, run one independent read-only review, and open a focused PR.
-- **Integrated verification and final review status:** Pending (`#337` host exclusive lock active).
+- **Slice progress and verification evidence:** The node budget, search and UCI integration, and test coverage are in PR #342. [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164417214) passed on `9fd6065` on GitHub-hosted Ubuntu.
+- **Integrated verification and final review status:** The initial review notes were addressed in `75d5d93`. The independent read-only check of `75d5d93..9fd6065` passed. The test uses stdout history for protocol output and stderr diagnostics for helper drain. `UciApplication.java` is unchanged in that range.
+- **Determinism boundary:** At `Threads=1`, fixed-work searches with identical starting state, options, and limits are repeatable. An external stop or a wall-clock limit can end the search sooner. With active Lazy SMP helpers, the shared budget caps aggregate nodes and the workers drain before returning. Scheduling can change the search output.
+- **Outstanding work and next action:** PR #342 is a draft targeting `develop`. The local Maven run remains deferred while #337 occupies the host. Remote CI and review are the readiness evidence for this PR.
 
 ---
 

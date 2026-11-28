@@ -264,3 +264,13 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 **Broke / Fixed:** A depth-13 EXACT entry learned after `53...Kxf6` returned at depth 2 after `55...Kf6`. Suppressing the cutoff let the engine reach a repetition under that child, but another line still returned the same move and mate. The production search remains at its existing policy.
 
 **Measurements:** Ply 109 with cutoff and stop enabled returned Kf6 at depth 2, M8. Suppressing that single key returned the same move at depth 4. Disabling the stop while retaining all cutoffs changed the preferred move to Kf5 at depth 6 and returned M6 at depth 13. At ply 123 the forced played move produced the contempt draw score with the full prefix and M10 with a FEN-only root.
+
+### [2026-11-28] fixed-node UCI search (#268)
+
+**Built:** Added `go nodes`, a shared aggregate node budget for Lazy SMP, and UCI coverage for legal fallback and helper drain.
+
+**Decisions Made:** Single-thread fixed-work search is repeatable from identical state and options. With active Lazy SMP helpers, the aggregate cap and drain are guaranteed and scheduling can change search output.
+
+**Broke / Fixed:** The review notes were addressed in `75d5d93`. `9fd6065` corrected the stdout history and stderr diagnostic calls in the test harness. The focused independent follow-up passed.
+
+**Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164417214) passed on `9fd6065` on GitHub-hosted Ubuntu. No local Maven run.
