@@ -20,10 +20,13 @@ import re
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+
+from tools.tests.test_nnue_preflight import FAKE_ENGINE, FULL_OPTIONS, UUID
 
 ROOT = Path(__file__).resolve().parents[2]
 PS1 = ROOT / "tools/sprt.ps1"
@@ -66,6 +69,18 @@ class Workspace:
         if paths:
             argv += ["--log-path", str(self.log), "--pgn-path", str(self.pgn)]
         return argv + list(extra)
+
+    def nnue_fixture(self):
+        net = self.dir / "candidate réseau.nnue"
+        net.write_bytes(b"network")
+        engine = self.dir / "engine.py"
+        engine.write_text("import sys\nif '-version' in sys.argv: sys.exit(0)\n" + FAKE_ENGINE, encoding="utf-8")
+        home = self.dir / "fake jdk"
+        (home / "bin").mkdir(parents=True)
+        for java in ("java", "java.exe"):
+            fake_executable(home / "bin" / java, f'exec "{sys.executable}" "{engine}" "$@"')
+        env = {"JAVA": str(home), "FAKE_OPTIONS": ",".join(FULL_OPTIONS), "FAKE_UUID": UUID}
+        return net, hashlib.sha256(net.read_bytes()).hexdigest(), env
 
     def stub_run(self, fixture, exit_code=0):
         """A stub cutechess that prints a recorded log, writes the matching PGN where -pgnout points, and exits."""
@@ -173,6 +188,61 @@ class ArgumentArray(unittest.TestCase):
 
 
 class LauncherBehaviour(unittest.TestCase):
+    def test_nnue_without_pins_refuses_to_prepare(self):
+        ws = Workspace(self)
+        with self.assertRaisesRegex(sprt_linux.LauncherError, "needs --new-nnue-uuid"):
+            ws.prepare("--new-option", "EvalType=NNUE")
+        self.assertFalse((ws.dir / "prepared.json").exists())
+
+    def test_old_nnue_prepares_with_the_effective_options_and_pin(self):
+        ws = Workspace(self)
+        net, sha, env = ws.nnue_fixture()
+        ws.env.update(env)
+        with mock.patch.dict(os.environ, env), mock.patch.object(sprt_linux, "stream_cutechess") as launch:
+            manifest = ws.prepare("--old-option", "EvalType=NNUE", "--old-option", f"EvalFile={net}",
+                                  "--old-option", "StrictNnue=true", "--old-nnue-uuid", UUID,
+                                  "--old-nnue-sha256", sha)
+        launch.assert_not_called()
+        self.assertIn(f"option.EvalFile={net}", manifest["Arguments"])
+        record = json.loads(Path(str(ws.log) + ".provenance.json").read_text())
+        self.assertIsNone(record["nnue_preflight"]["new"]["nnue_sha256"])
+        old = record["nnue_preflight"]["old"]
+        self.assertEqual(old["uuid_reported"], UUID)
+        self.assertEqual(old["nnue_sha256"], sha)
+        self.assertEqual(old["provenance"], "unverified-manifest-absent")
+        self.assertIn("Threads=1", old["options"])
+        self.assertNotIn(str(ws.dir), json.dumps(record["nnue_preflight"]))
+
+    def test_nnue_provenance_cannot_overwrite_the_network(self):
+        ws = Workspace(self)
+        net, sha, env = ws.nnue_fixture()
+        ws.env.update(env)
+        with mock.patch.dict(os.environ, env), mock.patch.object(sprt_linux, "stream_cutechess") as launch:
+            with self.assertRaisesRegex(sprt_linux.LauncherError, "refusing to overwrite an input"):
+                sprt_linux.run(ws.argv("--new-option", "EvalType=NNUE", "--new-option", f"EvalFile={net}",
+                                        "--new-option", "StrictNnue=true", "--new-nnue-uuid", UUID,
+                                        "--new-nnue-sha256", sha, "--provenance-path", str(net)), env=ws.env)
+        launch.assert_not_called()
+        self.assertEqual(net.read_bytes(), b"network")
+
+    def test_changed_jar_is_refused_before_launch(self):
+        ws = Workspace(self)
+        net, sha, env = ws.nnue_fixture()
+        ws.env.update(env)
+        write_json = sprt_linux.write_json
+
+        def replace_jar_after_record(path, record):
+            write_json(path, record)
+            ws.new.write_bytes(b"different JAR")
+
+        with mock.patch.dict(os.environ, env), mock.patch.object(sprt_linux, "stream_cutechess") as launch, \
+             mock.patch.object(sprt_linux, "write_json", side_effect=replace_jar_after_record):
+            with self.assertRaisesRegex(sprt_linux.LauncherError, "JAR file changed since it was verified"):
+                sprt_linux.run(ws.argv("--new-option", "EvalType=NNUE", "--new-option", f"EvalFile={net}",
+                                        "--new-option", "StrictNnue=true", "--new-nnue-uuid", UUID,
+                                        "--new-nnue-sha256", sha), env=ws.env)
+        launch.assert_not_called()
+
     def test_manifest_has_the_ps1_shape(self):
         ws = Workspace(self)
         manifest = ws.prepare()
@@ -297,15 +367,15 @@ class Provenance(unittest.TestCase):
     def test_path_valued_engine_options_are_redacted_in_the_record(self):
         ws = Workspace(self)
         record, path = self.run_with_provenance(ws, [
-            "--new-option", "EvalFile=/home/someone/nets/net.nnue", "--new-option", "EvalType=NNUE",
-            "--old-option", "EvalFile=C:\\Users\\someone\\net.nnue", "--old-option", "SyzygyPath="])
+            "--new-option", "BookFile=/home/someone/books/book.bin", "--new-option", "EvalType=Classical",
+            "--old-option", "BookFile=C:\\Users\\someone\\book.bin", "--old-option", "SyzygyPath="])
         self.assertEqual(record["parameters"]["new_options"],
-                         ["EvalFile=<path omitted: net.nnue>", "EvalType=NNUE"])
-        self.assertEqual(record["parameters"]["old_options"], ["EvalFile=<path omitted: net.nnue>", "SyzygyPath="])
+                         ["BookFile=<path omitted: book.bin>", "EvalType=Classical"])
+        self.assertEqual(record["parameters"]["old_options"], ["BookFile=<path omitted: book.bin>", "SyzygyPath="])
         self.assertNotIn("someone", path.read_text())
         # the argument manifest, like sprt.ps1's, still carries the real values
         manifest = json.loads((ws.dir / "m.json").read_text())
-        self.assertIn("option.EvalFile=/home/someone/nets/net.nnue", manifest["Arguments"])
+        self.assertIn("option.BookFile=/home/someone/books/book.bin", manifest["Arguments"])
 
     def test_record_is_never_authoritative_and_has_no_absolute_paths(self):
         ws = Workspace(self)
@@ -476,10 +546,10 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
                         "--engine-threads", "1", "--opening-order", "random"]),
         "bonferroni-and-options": (
             ["-BonferroniM", "3", "-Elo0", "-2.5", "-Elo1", "7.5", "-EngineThreads", "2", "-OpeningOrder", "sequential",
-             "-NewOptions", "'EvalType=NNUE','EvalFile=net.nnue'", "-OldOptions", "'EvalType=Classical'"],
+             "-NewOptions", "'Hash=64','MultiPV=1'", "-OldOptions", "'Hash=128'"],
             ["--bonferroni-m", "3", "--elo0", "-2.5", "--elo1", "7.5", "--engine-threads", "2",
-             "--opening-order", "sequential", "--new-option", "EvalType=NNUE", "--new-option", "EvalFile=net.nnue",
-             "--old-option", "EvalType=Classical"]),
+             "--opening-order", "sequential", "--new-option", "Hash=64", "--new-option", "MultiPV=1",
+             "--old-option", "Hash=128"]),
         "small-and-large-doubles": (["-Alpha", "0.00001", "-Elo0", "-0.0001", "-Elo1", "999999999999999"],
                                     ["--alpha", "0.00001", "--elo0", "-0.0001", "--elo1", "999999999999999"]),
         "min-games-raises-the-cap": (["-MinGames", "30000"], ["--min-games", "30000"]),
@@ -493,7 +563,7 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
         self.runner = self.ws.dir / PS1.name
         shutil.copyfile(PS1, self.runner)
 
-    def ps_manifest(self, ps_extra, manifest_name="ps.json", expected=None, book=True):
+    def ps_manifest(self, ps_extra, manifest_name="ps.json", expected=None, book=True, extra_env=None):
         ws = self.ws
         manifest = ws.dir / manifest_name
         parts = ["&", ps_quote(self.runner), "-New", ps_quote(ws.new), "-Old", ps_quote(ws.old), "-Tag", "x",
@@ -506,6 +576,7 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
         env = dict(os.environ, CUTECHESS=str(ws.cutechess))
         env.pop("JAVA", None)
         env.pop("JAVA_HOME", None)
+        env.update(extra_env or {})
         done = subprocess.run([str(PWSH), "-NoProfile", "-Command", " ".join(parts)], cwd=ROOT, env=env,
                               capture_output=True, text=True)
         return done, manifest
@@ -532,6 +603,27 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
                 ps, linux = self.load(ps_path), self.load(linux_path)
                 self.assertEqual(ps["Executable"], linux["Executable"])
                 self.assertEqual(ps["Arguments"], linux["Arguments"])
+
+    def test_powershell_nnue_uses_the_exact_arguments_and_rejects_bad_pins(self):
+        ws = self.ws
+        shutil.copyfile(ROOT / "tools/nnue_preflight.py", ws.dir / "nnue_preflight.py")
+        net, sha, env = ws.nnue_fixture()
+        options = ["-NewOptions", ",".join(map(ps_quote, ("EvalType=NNUE", f"EvalFile={net}", "StrictNnue=true"))),
+                   "-NewNnueUuid", ps_quote(UUID), "-NewNnueSha256"]
+        bad, rejected = self.ps_manifest(options + [ps_quote("0" * 64)], "rejected.json", extra_env=env)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("differs from the pin", bad.stderr + bad.stdout)
+        self.assertFalse(rejected.exists())
+        self.assertFalse(Path(str(ws.log) + ".provenance.json").exists())
+
+        done, prepared = self.ps_manifest(options + [ps_quote(sha)], extra_env=env)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn(f"option.EvalFile={net}", self.load(prepared)["Arguments"])
+        record = self.load(str(ws.log) + ".provenance.json")["nnue_preflight"]
+        self.assertEqual(record["new"]["nnue_sha256"], sha)
+        self.assertEqual(record["new"]["uuid_reported"], UUID)
+        self.assertIsNone(record["old"]["nnue_sha256"])
+        self.assertFalse(ws.log.exists(), "prepare-only must not launch Cute Chess")
 
     def test_native_strict_inputs_require_a_book_or_an_explicit_startpos_choice(self):
         legacy, legacy_path = self.ps_manifest([], "legacy.json", book=False)

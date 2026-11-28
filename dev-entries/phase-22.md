@@ -311,3 +311,13 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 **Broke / Fixed:** The prior smoke regressions used identical parameter arrays and verified mate attribution. The new fixture makes the result depend on the two different evaluators. The quadratic test checks the objective after each exact line-search step, alongside the existing direction and bound tests.
 
 **Measurements:** Verification uses the GitHub-hosted test suites. No native benchmarks, tuning run, or strength experiment was run.
+
+### [2026-11-28] Pinned NNUE configuration for SPRT launchers (#330)
+
+**Built:** Connected both SPRT launchers to the fixed-count preflight contract, with per-engine UUID and SHA-256 pins and recorded effective UCI configurations.
+
+**Decisions Made:** Keep the existing per-engine options and Classical argument manifest. The PowerShell launcher passes its exact argument array to Python as UTF-8 JSON so both launchers use the same validation. Keep the preflight records alongside the run and recheck both JARs and pinned network files after writing them.
+
+**Broke / Fixed:** The SPRT launchers accepted NNUE options without checking identity or strict-mode readiness. The targeted test reproduced the missing-pin path before the guard was added.
+
+**Measurements:** Stub-based verification only. No NNUE match, training, tuning, or native benchmark was run.

@@ -5,7 +5,7 @@ Why it exists: sprt.ps1 builds `bin\\java.exe`, documents `cutechess-cli.exe` an
 PowerShell 5.1 workarounds, so it cannot run under WSL as it stands. The 2026-11-23 addendum to
 docs/engineering/investigations/2026-07-17-sprt-throughput-investigation.md proposed a separate
 small launcher that emits the same cutechess argument manifest instead of editing the Windows one.
-This is that launcher. sprt.ps1 and every preregistration that references it are unchanged.
+This is that launcher. Frozen experiment manifests and preregistrations retain their recorded launcher identities.
 
 What is the same as sprt.ps1 (and tested against it, see tools/tests/test_sprt_linux.py): the
 cutechess argument array token for token (engine groups, `-each tc`, `-games`, `-repeat`,
@@ -51,6 +51,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
@@ -131,6 +132,16 @@ def build_arguments(java: str, new_jar: str, old_jar: str, tc: str, max_games: i
     if seed is not None:
         args += ["-srand", str(seed)]
     return args
+
+
+def load_nnue_preflight():
+    # Tests and fixed_count_match.py also load this launcher by absolute path.
+    spec = importlib.util.spec_from_file_location("nnue_preflight", SCRIPT_DIR / "nnue_preflight.py")
+    if spec is None or spec.loader is None:
+        raise LauncherError("tools/nnue_preflight.py is missing.")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def load_match_validation():
@@ -243,9 +254,16 @@ def redact_option(option: str) -> str:
 def write_json(path: Path, data: Any) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_name(path.name + ".tmp")
-    temp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    os.replace(temp, path)
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as handle:
+            temp = Path(handle.name)
+            json.dump(data, handle, indent=2)
+            handle.write("\n")
+        os.replace(temp, path)
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)
 
 
 def utc_now() -> str:
@@ -294,6 +312,9 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
                    help="Opt-in: pass -srand N so the opening order can be replayed. Recorded in the provenance.")
     p.add_argument("--new-option", action="append", default=[], metavar="NAME=VALUE")
     p.add_argument("--old-option", action="append", default=[], metavar="NAME=VALUE")
+    for side in ("new", "old"):
+        p.add_argument(f"--{side}-nnue-uuid", default="")
+        p.add_argument(f"--{side}-nnue-sha256", default="")
     p.add_argument("--log-path", default="")
     p.add_argument("--pgn-path", default="")
     p.add_argument("--prepare-only", action="store_true")
@@ -350,6 +371,25 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         expected = json.loads(Path(args.expected_argument_manifest_path).read_text(encoding="utf-8-sig"))
         if expected.get("Executable") != manifest["Executable"] or list(expected.get("Arguments", [])) != cc_args:
             raise LauncherError("Actual Cute Chess arguments differ from the prepared manifest.")
+    preflight = load_nnue_preflight()
+    try:
+        pins = preflight.match_pins(args)
+        evaluator_options = [option.casefold() for option in args.new_option + args.old_option]
+        verify_evaluator = (any(uuid or sha for uuid, sha in pins.values())
+                            or any(option.partition("=")[0].strip() in {"evaltype", "evalfile", "strictnnue"}
+                                   and option != "evaltype=classical" for option in evaluator_options))
+        nnue_records = preflight.verify_match(cc_args, pins) if verify_evaluator else {}
+        if nnue_records:
+            args.provenance_path = args.provenance_path or log_out + ".provenance.json"
+            preflight.refuse_match_aliases(
+                cc_args,
+                outputs={"log": log_out, "PGN": pgn_out, "argument manifest": args.argument_manifest_path,
+                         "provenance": args.provenance_path},
+                inputs={"Cute Chess executable": cutechess, "opening book": book, "launcher": __file__,
+                        "expected argument manifest": args.expected_argument_manifest_path},
+            )
+    except preflight.PreflightError as error:
+        raise LauncherError(str(error)) from error
     if args.argument_manifest_path:
         write_json(Path(args.argument_manifest_path), manifest)
 
@@ -378,7 +418,14 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
             host=collect_host(), wsl=wsl,
             launcher_git_commit=first_line_of(["git", "-C", str(SCRIPT_DIR), "rev-parse", "HEAD"]),
             started_utc=utc_now())
+        if nnue_records:
+            provenance["nnue_preflight"] = nnue_records
         write_json(Path(args.provenance_path), provenance)
+
+    try:
+        preflight.recheck_match(nnue_records, cc_args)
+    except preflight.PreflightError as error:
+        raise LauncherError(str(error)) from error
 
     if args.prepare_only:
         return 0
