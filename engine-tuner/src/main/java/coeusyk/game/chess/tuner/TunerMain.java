@@ -233,6 +233,15 @@ public final class TunerMain {
             LOG.info("[TunerMain] Corpus CSV:    {} (overrides dataset for training data)", corpusPath.toAbsolutePath());
         }
 
+        if (balancedCorpus) {
+            if ("auto".equals(corpusFormat) && corpusPath == null) {
+                corpusFormat = "epd";
+            } else if (!"epd".equals(corpusFormat)) {
+                LOG.error("--balanced-corpus is only valid for EPD corpora (got format={})", corpusFormat);
+                System.exit(1);
+            }
+        }
+
         // --- Load positions (streaming with early stop at maxPositions) ---
         Instant loadStart = Instant.now();
         List<LabelledPosition> positions;
@@ -303,8 +312,8 @@ public final class TunerMain {
         LOG.info("[TunerMain] Feature split — train: {} | val (K-only): {} (id={}) | test: {} (id={}, evalTest={})",
                 trainFeatures.size(), valFeatures.size(), valSplitId.substring(0, 12),
                 partition.test().size(), testSplitId.substring(0, 12), evalTest);
-        LOG.info("[TunerMain] Partition overlap — exact(val∩train={}, test∩train={}, test∩val={}) twin(val∩train={}, test∩train={})",
-                overlap[0], overlap[1], overlap[2], overlap[3], overlap[4]);
+        LOG.info("[TunerMain] Partition overlap — exact(val∩train={}, test∩train={}, test∩val={}) twin(val∩train={}, test∩train={}, test∩val={})",
+                overlap[0], overlap[1], overlap[2], overlap[3], overlap[4], overlap[5]);
 
         // --- Find optimal K using val features only (never training data) ---
         double k;
@@ -380,9 +389,11 @@ public final class TunerMain {
             String report = String.format(java.util.Locale.ROOT,
                     "primary_sha256=%s%nval_split_id=%s%ntest_split_id=%s%nk=%.6f%n"
                     + "production_eval_val_mse=%.8f%nstatic_tuner_val_mse=%.8f%n"
-                    + "production_eval_test_mse=%.8f%nstatic_tuner_test_mse=%.8f%n",
+                    + "production_eval_test_mse=%s%nstatic_tuner_test_mse=%s%n",
                     primarySha256, valSplitId, testSplitId, k,
-                    prodValMse, staticValMse, prodTestMse, staticTestMse);
+                    prodValMse, staticValMse,
+                    evalTest ? String.format(java.util.Locale.ROOT, "%.8f", prodTestMse) : "NOT_EVALUATED",
+                    evalTest ? String.format(java.util.Locale.ROOT, "%.8f", staticTestMse) : "NOT_EVALUATED");
             Path prodPath = outDir.resolve("production-eval-verification.txt");
             Files.writeString(prodPath, report);
             LOG.info("[VerifyProdEval] Production Evaluator MSE — val: {} (static: {}) | test: {} (static: {})",
@@ -453,7 +464,7 @@ public final class TunerMain {
             LOG.warn(String.format("[TunerMain] WARN: possible overfitting — val MSE exceeds train MSE by %.8f", msGap));
         }
 
-        // --- Post-run validation gate (uses held-out test partition for smoke test) ---
+        // --- Post-run validation gate (Convergence, MaterialBounds, Sanity, Smoke) ---
         TunerPostRunValidator.ValidatorConfig vConfig = new TunerPostRunValidator.ValidatorConfig(
                 skipSmoke, smokeGames, smokeDepth, 0.30);
         TunerPostRunValidator.ValidationResult vResult =
@@ -470,10 +481,10 @@ public final class TunerMain {
                 baselineTestMse, baselineExportedTestMse, trainMse, valMse, exportedValMse, testMse, exportedTestMse,
                 evalTest, groupMask, params, tuned, roundedTuned, vResult.passed());
 
-        // --- Write results (only on validation pass) ---
+        // --- Write results (only on validation pass; export the exact rounded integers evaluated above) ---
         Path outputPath = outDir.resolve("tuned_params.txt");
         if (vResult.passed()) {
-            EvalParams.writeToFile(tuned, finalK, outputPath);
+            EvalParams.writeToFile(roundedTuned, finalK, outputPath);
             // Append corpus fingerprint, split info, and MSE diagnostics to tuned_params.txt header
             appendFingerprintToOutput(outputPath, fingerprint, trainFrac, valFrac,
                     partition.train().size(), partition.val().size(), partition.test().size(),
@@ -641,15 +652,16 @@ public final class TunerMain {
             if (trainExact.contains(ek)) valTrainExact++;
             if (trainTwin.contains(tk))  valTrainTwin++;
         }
-        int testTrainExact = 0, testValExact = 0, testTrainTwin = 0;
+        int testTrainExact = 0, testValExact = 0, testTrainTwin = 0, testValTwin = 0;
         for (LabelledPosition lp : partition.test()) {
             String ek = PositionLoader.positionKey(lp.pos().fen());
             String tk = PositionLoader.twinKey(lp.pos().fen());
             if (trainExact.contains(ek)) testTrainExact++;
             if (valExact.contains(ek))   testValExact++;
             if (trainTwin.contains(tk))  testTrainTwin++;
+            if (valTwin.contains(tk))    testValTwin++;
         }
-        return new int[]{ valTrainExact, testTrainExact, testValExact, valTrainTwin, testTrainTwin };
+        return new int[]{ valTrainExact, testTrainExact, testValExact, valTrainTwin, testTrainTwin, testValTwin };
     }
 
     private static void writeRunProvenance(
@@ -699,8 +711,8 @@ public final class TunerMain {
         sb.append("corpus_fingerprint=").append(fingerprint).append('\n');
         sb.append("val_split_id=").append(valSplitId).append('\n');
         sb.append("test_split_id=").append(testSplitId).append('\n');
-        sb.append(String.format("overlap_exact val_train=%d test_train=%d test_val=%d | overlap_twin val_train=%d test_train=%d%n",
-                overlap[0], overlap[1], overlap[2], overlap[3], overlap[4]));
+        sb.append(String.format("overlap_exact val_train=%d test_train=%d test_val=%d | overlap_twin val_train=%d test_train=%d test_val=%d%n",
+                overlap[0], overlap[1], overlap[2], overlap[3], overlap[4], overlap[5]));
         sb.append(String.format(java.util.Locale.ROOT,
                 "split=train:%.2f/val:%.2f/test:%.2f seed=%d sizes=%d/%d/%d%n",
                 trainFrac, valFrac, 1.0 - trainFrac - valFrac, splitSeed,

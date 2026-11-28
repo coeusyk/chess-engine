@@ -639,7 +639,7 @@ public final class PositionLoader {
         if (positions instanceof TwinIdentified known) {
             for (int i = 0; i < n; i++) {
                 int t = known.twinOf(i);
-                if (t >= 0 && t != i) union(parent, i, t);
+                if (t >= 0 && t < n && t != i) union(parent, i, t);
             }
         }
 

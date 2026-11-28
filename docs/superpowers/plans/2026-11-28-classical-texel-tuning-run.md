@@ -37,7 +37,7 @@
   Artifact produced: `engine-tuner/target/engine-tuner-0.6.1-SNAPSHOT-shaded.jar`.
 - [ ] **Calibrate baseline `K` on the frozen `tools/quiet-labeled.epd` validation split (80/10/10, seed 42):**
   ```bash
-  java -Xmx4g -jar engine-tuner/target/engine-tuner-0.6.1-SNAPSHOT-shaded.jar tools/quiet-labeled.epd --freeze-params --balanced-corpus --train-frac 0.80 --val-frac 0.10 --split-seed 42 --out-dir tools/output/texel-prep/k-cal
+  java -Xmx4g -jar engine-tuner/target/engine-tuner-0.6.1-SNAPSHOT-shaded.jar tools/quiet-labeled.epd --corpus-format epd --freeze-params --balanced-corpus --train-frac 0.80 --val-frac 0.10 --split-seed 42 --out-dir tools/output/texel-prep/k-cal
   ```
   Record calibrated `<K_BASE>` from `tools/output/texel-prep/k-cal/tuned_params.txt` and hold it fixed (`--k <K_BASE> --freeze-k`) across all runs.
 
@@ -45,11 +45,11 @@
 
 - [ ] **Audit original corpus (`tools/quiet-labeled.epd`):**
   ```bash
-  java -Xmx4g -jar engine-tuner/target/engine-tuner-0.6.1-SNAPSHOT-shaded.jar tools/quiet-labeled.epd --coverage-audit --k <K_BASE> --balanced-corpus --train-frac 0.80 --val-frac 0.10 --split-seed 42 --out-dir tools/output/texel-prep/audit-base
+  java -Xmx4g -jar engine-tuner/target/engine-tuner-0.6.1-SNAPSHOT-shaded.jar tools/quiet-labeled.epd --corpus-format epd --coverage-audit --k <K_BASE> --balanced-corpus --train-frac 0.80 --val-frac 0.10 --split-seed 42 --out-dir tools/output/texel-prep/audit-base
   ```
 - [ ] **Audit train-only augmented corpus (frozen `val`/`test` from `tools/quiet-labeled.epd`, verified seeds in `train` only):**
   ```bash
-  java -Xmx4g -jar engine-tuner/target/engine-tuner-0.6.1-SNAPSHOT-shaded.jar tools/quiet-labeled.epd --augment-corpus tools/seeds/pawn_structure_combined.epd --coverage-audit --k <K_BASE> --balanced-corpus --train-frac 0.80 --val-frac 0.10 --split-seed 42 --out-dir tools/output/texel-prep/audit-aug
+  java -Xmx4g -jar engine-tuner/target/engine-tuner-0.6.1-SNAPSHOT-shaded.jar tools/quiet-labeled.epd --corpus-format epd --augment-corpus tools/seeds/pawn_structure_combined.epd --coverage-audit --k <K_BASE> --balanced-corpus --train-frac 0.80 --val-frac 0.10 --split-seed 42 --out-dir tools/output/texel-prep/audit-aug
   ```
 - [ ] **Build `--freeze-param <STARVED_LIST>`** from parameters still marked `STARVED` in `coverage-audit-report.csv` rather than optimizing signal-starved weights blindly.
 
@@ -57,11 +57,11 @@
 
 - [ ] **Run base-corpus pilot (no `--eval-test`; select on `val` feature + exported-integer static MSE and gates):**
   ```bash
-  java -Xmx4g -jar engine-tuner/target/engine-tuner-0.6.1-SNAPSHOT-shaded.jar tools/quiet-labeled.epd 725000 500 --optimizer lbfgs --k <K_BASE> --freeze-k --balanced-corpus --train-frac 0.80 --val-frac 0.10 --split-seed 42 --freeze-param <STARVED_LIST> --smoke-games 100 --smoke-depth 3 --out-dir tools/output/texel-prep/pilot-base
+  java -Xmx4g -jar engine-tuner/target/engine-tuner-0.6.1-SNAPSHOT-shaded.jar tools/quiet-labeled.epd 725000 500 --corpus-format epd --optimizer lbfgs --k <K_BASE> --freeze-k --balanced-corpus --train-frac 0.80 --val-frac 0.10 --split-seed 42 --freeze-param <STARVED_LIST> --smoke-games 100 --smoke-depth 3 --out-dir tools/output/texel-prep/pilot-base
   ```
 - [ ] **Run train-only augmented pilot (only if Slice 3 confirms improved Fisher coverage without label distortion):**
   ```bash
-  java -Xmx4g -jar engine-tuner/target/engine-tuner-0.6.1-SNAPSHOT-shaded.jar tools/quiet-labeled.epd 725000 500 --optimizer lbfgs --k <K_BASE> --freeze-k --balanced-corpus --train-frac 0.80 --val-frac 0.10 --split-seed 42 --augment-corpus <VERIFIED_AUG_EPD> --freeze-param <STARVED_LIST> --smoke-games 100 --smoke-depth 3 --out-dir tools/output/texel-prep/pilot-aug
+  java -Xmx4g -jar engine-tuner/target/engine-tuner-0.6.1-SNAPSHOT-shaded.jar tools/quiet-labeled.epd 725000 500 --corpus-format epd --optimizer lbfgs --k <K_BASE> --freeze-k --balanced-corpus --train-frac 0.80 --val-frac 0.10 --split-seed 42 --augment-corpus <VERIFIED_AUG_EPD> --freeze-param <STARVED_LIST> --smoke-games 100 --smoke-depth 3 --out-dir tools/output/texel-prep/pilot-aug
   ```
 - [ ] **Select primary candidate using ONLY:**
   - `val_split_id` identical across runs and `overlap_exact`/`overlap_twin` all `0` in `run-provenance.txt`.
@@ -70,13 +70,15 @@
 
 ## Slice 5: Integer Export, Production Evaluator Verification, One-Shot Test & Native SPRT
 
-- [ ] **Before touching `engine-core`, record baseline production `Evaluator` on frozen `val` & `test` (`--verify-production-eval --eval-test`):**
+- [ ] **Before modifying `engine-core`, record baseline production `Evaluator` on frozen `val` & `test` (`--verify-production-eval --eval-test`):**
   ```bash
-  java -Xmx4g -jar engine-tuner/target/engine-tuner-0.6.1-SNAPSHOT-shaded.jar tools/quiet-labeled.epd --verify-production-eval --eval-test --k <K_BASE> --balanced-corpus --train-frac 0.80 --val-frac 0.10 --split-seed 42 --out-dir tools/output/texel-prep/prod-baseline
+  java -Xmx4g -jar engine-tuner/target/engine-tuner-0.6.1-SNAPSHOT-shaded.jar tools/quiet-labeled.epd --corpus-format epd --verify-production-eval --eval-test --k <K_BASE> --balanced-corpus --train-frac 0.80 --val-frac 0.10 --split-seed 42 --out-dir tools/output/texel-prep/prod-baseline
   ```
-- [ ] **Evaluate selected candidate one time with `--eval-test` (or copy `tuned_params.txt` values onto a temporary candidate branch, verify `EvalMirrorSymmetryPropertyTest` + `mvn -pl engine-core,engine-tuner -am package -DskipTests`, and run `--verify-production-eval --eval-test`):**
+- [ ] **Apply the selected candidate's `tuned_params.txt` onto a temporary candidate branch, rebuild the shaded JAR, and verify actual production `Evaluator` improvement on the single-use `--eval-test` split (`--verify-production-eval --eval-test`):**
   ```bash
-  java -Xmx4g -jar engine-tuner/target/engine-tuner-0.6.1-SNAPSHOT-shaded.jar tools/quiet-labeled.epd --verify-production-eval --eval-test --k <K_BASE> --balanced-corpus --train-frac 0.80 --val-frac 0.10 --split-seed 42 --out-dir tools/output/texel-prep/prod-candidate
+  mvn -pl engine-core,engine-tuner -am test
+  mvn -pl engine-core,engine-tuner -am package -DskipTests
+  java -Xmx4g -jar engine-tuner/target/engine-tuner-0.6.1-SNAPSHOT-shaded.jar tools/quiet-labeled.epd --corpus-format epd --verify-production-eval --eval-test --k <K_BASE> --balanced-corpus --train-frac 0.80 --val-frac 0.10 --split-seed 42 --out-dir tools/output/texel-prep/prod-candidate
   ```
   Confirm `production_eval_val_mse` and `production_eval_test_mse` in `prod-candidate/production-eval-verification.txt` both improve over `prod-baseline/production-eval-verification.txt`, proving held-out improvement survives integer rounding and actual production `Evaluator` semantics.
 - [ ] **Only with separate explicit SPRT authorization:** Run isolated native Windows SPRT comparing baseline JAR vs candidate JAR (`.\tools\sprt.ps1 -New <candidate-uci.jar> -Old <baseline-uci.jar> -Tag texel-pilot1 -Elo0 0 -Elo1 10 -TC 5+0.05 -Concurrency 6 -MaxGames 20000 -StrictInputs`). Keep production `develop` unchanged until SPRT passes.
