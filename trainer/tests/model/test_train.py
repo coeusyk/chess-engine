@@ -412,8 +412,12 @@ def test_train_writes_a_checkpoint_per_diagnostic_point_when_checkpoint_dir_give
     assert len(written) == len(expected_steps)
     assert written == [checkpoint_dir / f"step-{step:06d}.pt" for step in expected_steps]
     # Final logged checkpoint's weights match the run's own final checkpoint_path save.
-    final_step_checkpoint = torch.load(written[-1], weights_only=False)
-    final_path_checkpoint = torch.load(tmp_path / "final.pt", weights_only=False)
+    final_step_checkpoint = torch.load(written[-1], weights_only=True)
+    final_path_checkpoint = torch.load(tmp_path / "final.pt", weights_only=True)
+    for step_path in written:
+        step_ckpt = torch.load(step_path, weights_only=True)
+        assert "experiment_metadata" in step_ckpt
+        assert step_ckpt["experiment_metadata"] == final_path_checkpoint["experiment_metadata"]
     for key in final_step_checkpoint["model_state_dict"]:
         assert torch.equal(final_step_checkpoint["model_state_dict"][key], final_path_checkpoint["model_state_dict"][key])
 
