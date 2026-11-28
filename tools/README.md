@@ -164,6 +164,20 @@ non-zero exit fails on its own) and then run `tools/match_validation.py` on the 
 `match_validation.py` next to it and refuses to launch without them. You can run the check on any finished run:
 `python tools/match_validation.py --log RUN.log --pgn RUN.pgn --expected-games N [--sprt]`.
 
+**Pinned NNUE configuration.** Select each engine independently with `-NewOptions` or `-OldOptions`
+in PowerShell, or repeated `--new-option` or `--old-option` in Python. On each NNUE side, set
+`EvalType=NNUE`, `EvalFile=<absolute path>` and `StrictNnue=true`. Supply that side's exported UUID
+and SHA-256 with `-NewNnueUuid` and `-NewNnueSha256` (or their `Old` equivalents), or
+`--new-nnue-uuid` and `--new-nnue-sha256` (or their `--old-` equivalents).
+An omitted evaluator keeps the engine's Classical default.
+
+Use `-PrepareOnly -ArgumentManifestPath <path>` or `--prepare-only --argument-manifest-path <path>`
+to verify the two exact engine configurations without starting a match. The preflight checks the engine's
+advertised options, the strict NNUE handshake and the pinned network. It rechecks the network and JAR hashes
+after writing the records. The `nnue_preflight` entries go into `<log-path>.provenance.json` by default.
+The Python launcher's existing `--provenance-path` can select another location. If the network's sibling
+manifest is absent, the record labels its provenance unverified even when the network pin matches.
+
 **Seeded openings (opt-in).** `sprt.ps1 -Seed N` and `sprt_linux.py --seed N` add `-srand N` so the opening order
 can be replayed. Without it the arguments are unchanged.
 
