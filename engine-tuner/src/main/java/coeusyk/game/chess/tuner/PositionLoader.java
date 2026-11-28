@@ -440,7 +440,7 @@ public final class PositionLoader {
      * swaps piece colors, toggles the side to move, and adjusts castling/en-passant).
      * Returns {@code null} if the FEN is malformed.
      */
-    private static String colorFlipFen(String fen) {
+    static String colorFlipFen(String fen) {
         try {
             String[] parts = fen.split(" ");
             if (parts.length < 4) return null;

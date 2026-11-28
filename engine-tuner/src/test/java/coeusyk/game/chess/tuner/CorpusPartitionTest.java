@@ -43,9 +43,10 @@ class CorpusPartitionTest {
      */
     private static List<String> distinctFens(int count) {
         List<String> out = new ArrayList<>(count);
-        // Ranks 2..6 (rows 2..5 in a8=0 = squares 16..47) keep K at a1 (56) and k at h8 (7) safe and fast.
-        for (int wn = 16; wn < 48 && out.size() < count; wn++) {
-            for (int bb = 16; bb < 48 && out.size() < count; bb++) {
+        // Ranks 2..7 (rows 1..6 in a8=0 = squares 8..55) keep K at a1 (56) and k at h8 (7) out of collision
+        // while yielding up to 48 * 47 = 2,256 distinct legal non-check FENs.
+        for (int wn = 8; wn < 56 && out.size() < count; wn++) {
+            for (int bb = 8; bb < 56 && out.size() < count; bb++) {
                 if (wn == bb) continue;
                 char[] g = new char[64];
                 java.util.Arrays.fill(g, '.');
