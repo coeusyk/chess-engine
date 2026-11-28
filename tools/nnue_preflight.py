@@ -232,7 +232,7 @@ def _read_manifest(path: Path) -> Optional[dict]:
 class _Engine:
     def __init__(self, command: Sequence[str]):
         self.process = subprocess.Popen(list(command), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                        stderr=subprocess.DEVNULL, text=True, bufsize=1)
+                                        stderr=subprocess.DEVNULL, text=True, encoding="utf-8", errors="strict", bufsize=1)
         self.lines: "queue.Queue[Optional[str]]" = queue.Queue()
         self.seen: List[str] = []
         threading.Thread(target=self._read, daemon=True).start()
@@ -480,6 +480,33 @@ def match_main(argv: Sequence[str]) -> int:
     return 0
 
 
+def recheck_main(argv: Sequence[str]) -> int:
+    parser = argparse.ArgumentParser(description="Recheck pinned NNUE inputs against recorded provenance after a match.")
+    parser.add_argument("provenance", type=Path)
+    parser.add_argument("manifest", type=Path)
+    ns = parser.parse_args(argv)
+    provenance = None
+    try:
+        provenance = json.loads(ns.provenance.read_text(encoding="utf-8-sig"))
+        manifest = json.loads(ns.manifest.read_text(encoding="utf-8-sig"))
+        records = provenance.get("nnue_preflight") or {}
+        if records:
+            recheck_match(records, manifest["Arguments"])
+            provenance["nnue_inputs_unchanged_after_run"] = True
+            ns.provenance.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
+    except (PreflightError, OSError, ValueError, KeyError, TypeError) as error:
+        if isinstance(provenance, dict):
+            provenance["nnue_inputs_unchanged_after_run"] = False
+            provenance["nnue_identity_error"] = str(error)
+            try:
+                ns.provenance.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
+            except OSError:
+                pass
+        print(f"post-run NNUE recheck failed: {error}", file=sys.stderr)
+        return error.code if isinstance(error, PreflightError) else EXIT_REJECTED
+    return 0
+
+
 def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--jar", required=True)
@@ -498,6 +525,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "match":
         return match_main(argv[1:])
+    if argv and argv[0] == "recheck":
+        return recheck_main(argv[1:])
     args = parse_args(argv)
     options = [("EvalType", "NNUE"), ("EvalFile", os.path.abspath(args.eval_file)), ("StrictNnue", "true")]
     options += [tuple(o.partition("=")[::2]) for o in args.option]

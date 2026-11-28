@@ -386,6 +386,7 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
                 outputs={"log": log_out, "PGN": pgn_out, "argument manifest": args.argument_manifest_path,
                          "provenance": args.provenance_path},
                 inputs={"Cute Chess executable": cutechess, "opening book": book, "launcher": __file__,
+                        "completion validator": str(SCRIPT_DIR / "match_validation.py"),
                         "expected argument manifest": args.expected_argument_manifest_path},
             )
     except preflight.PreflightError as error:
@@ -434,7 +435,21 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
     if provenance is not None:
         provenance["finished_utc"] = utc_now()
         provenance["exit_code"] = exit_code
+    identity_error = None
+    if nnue_records:
+        try:
+            preflight.recheck_match(nnue_records, cc_args)
+            if provenance is not None:
+                provenance["nnue_inputs_unchanged_after_run"] = True
+        except preflight.PreflightError as error:
+            identity_error = error
+            if provenance is not None:
+                provenance["nnue_inputs_unchanged_after_run"] = False
+                provenance["nnue_identity_error"] = str(error)
+    if provenance is not None:
         write_json(Path(args.provenance_path), provenance)
+    if identity_error is not None:
+        raise LauncherError(f"NNUE identity changed during the run. Evidence retained at {log_out}") from identity_error
     # A non-zero exit is a failure on its own, whatever the artifacts say.
     if exit_code != 0:
         raise LauncherError(f"Cute Chess exited with code {exit_code}. Evidence retained at {log_out}")

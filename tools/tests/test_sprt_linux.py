@@ -225,6 +225,20 @@ class LauncherBehaviour(unittest.TestCase):
         launch.assert_not_called()
         self.assertEqual(net.read_bytes(), b"network")
 
+    def test_nnue_manifest_cannot_overwrite_the_completion_validator(self):
+        ws = Workspace(self)
+        net, sha, env = ws.nnue_fixture()
+        ws.env.update(env)
+        shutil.copyfile(ROOT / "tools/nnue_preflight.py", ws.dir / "nnue_preflight.py")
+        validator = ws.dir / "match_validation.py"
+        validator.write_text("# completion validator")
+        with mock.patch.dict(os.environ, env), mock.patch.object(sprt_linux, "SCRIPT_DIR", ws.dir):
+            with self.assertRaisesRegex(sprt_linux.LauncherError, "completion validator"):
+                ws.prepare("--new-option", "EvalType=NNUE", "--new-option", f"EvalFile={net}",
+                           "--new-option", "StrictNnue=true", "--new-nnue-uuid", UUID,
+                           "--new-nnue-sha256", sha, "--provenance-path", str(validator))
+        self.assertEqual(validator.read_text(), "# completion validator")
+
     def test_changed_jar_is_refused_before_launch(self):
         ws = Workspace(self)
         net, sha, env = ws.nnue_fixture()
@@ -242,6 +256,31 @@ class LauncherBehaviour(unittest.TestCase):
                                         "--new-option", "StrictNnue=true", "--new-nnue-uuid", UUID,
                                         "--new-nnue-sha256", sha), env=ws.env)
         launch.assert_not_called()
+
+    def test_network_changed_during_sprt_invalidates_the_result(self):
+        ws = Workspace(self)
+        net, sha, env = ws.nnue_fixture()
+        ws.env.update(env)
+
+        def replace_network_during_run(*args):
+            net.write_bytes(b"different network")
+            return 0
+
+        options = ("--new-option", "EvalType=NNUE", "--new-option", f"EvalFile={net}",
+                   "--new-option", "StrictNnue=true", "--new-nnue-uuid", UUID, "--new-nnue-sha256", sha)
+        complete = type("Verdict", (), {
+            "success": True, "state": "COMPLETE", "games": 2, "abandoned": 0,
+            "unterminated": 0, "complete_pairs": 1, "reasons": [], "notes": [],
+            "describe": lambda self: "complete",
+        })()
+        validator = type("Validator", (), {"classify_files": lambda *args, **kwargs: complete})
+        with mock.patch.dict(os.environ, env), \
+             mock.patch.object(sprt_linux, "stream_cutechess", side_effect=replace_network_during_run), \
+             mock.patch.object(sprt_linux, "load_match_validation", return_value=validator):
+            with self.assertRaisesRegex(sprt_linux.LauncherError, "identity changed during the run"):
+                sprt_linux.run(ws.argv("--provenance-path", str(ws.dir / "prov.json"), *options), env=ws.env)
+        record = json.loads((ws.dir / "prov.json").read_text())
+        self.assertFalse(record["nnue_inputs_unchanged_after_run"])
 
     def test_manifest_has_the_ps1_shape(self):
         ws = Workspace(self)
@@ -624,6 +663,27 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
         self.assertEqual(record["new"]["uuid_reported"], UUID)
         self.assertIsNone(record["old"]["nnue_sha256"])
         self.assertFalse(ws.log.exists(), "prepare-only must not launch Cute Chess")
+
+    def test_powershell_post_run_recheck_rejects_mid_run_network_change(self):
+        ws = Workspace(self)
+        shutil.copyfile(ROOT / "tools/nnue_preflight.py", ws.dir / "nnue_preflight.py")
+        shutil.copyfile(ROOT / "tools/match_validation.py", ws.dir / "match_validation.py")
+        net, sha, env = ws.nnue_fixture()
+        fake_executable(ws.cutechess, f'printf "tampered" > "{net}"\nexit 0')
+        ws.log.parent.mkdir(parents=True, exist_ok=True)
+        options = ["-NewOptions", ",".join(map(ps_quote, ("EvalType=NNUE", f"EvalFile={net}", "StrictNnue=true"))),
+                   "-NewNnueUuid", ps_quote(UUID), "-NewNnueSha256", ps_quote(sha)]
+        parts = ["&", ps_quote(self.runner), "-New", ps_quote(ws.new), "-Old", ps_quote(ws.old), "-Tag", "x",
+                 "-LogPath", ps_quote(ws.log), "-PgnPath", ps_quote(ws.pgn),
+                 "-OpeningsFile", ps_quote(ws.book)] + options
+        run_env = dict(os.environ, CUTECHESS=str(ws.cutechess), **env)
+        done = subprocess.run([str(PWSH), "-NoProfile", "-Command", " ".join(parts)], cwd=ROOT, env=run_env,
+                              capture_output=True, text=True)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("NNUE identity changed during the run", done.stderr + done.stdout)
+        record = self.load(str(ws.log) + ".provenance.json")
+        self.assertFalse(record["nnue_inputs_unchanged_after_run"])
+        self.assertIn("nnue_identity_error", record)
 
     def test_native_strict_inputs_require_a_book_or_an_explicit_startpos_choice(self):
         legacy, legacy_path = self.ps_manifest([], "legacy.json", book=False)

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Run a SPRT test between two engine JARs using cutechess-cli.
 
@@ -382,6 +382,21 @@ try {
     $ErrorActionPreference = $previousErrorPreference
     $logWriter.Flush()
     $logWriter.Close()
+}
+if ($verifyEvaluator) {
+    $postManifestPath = $ArgumentManifestPath
+    $tempPostManifest = $null
+    if (-not $postManifestPath) {
+        $tempPostManifest = [IO.Path]::GetTempFileName()
+        $argumentManifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $tempPostManifest -Encoding UTF8
+        $postManifestPath = $tempPostManifest
+    }
+    try {
+        & $python.Source $preflightPath recheck "$LogOut.provenance.json" $postManifestPath
+        if ($LASTEXITCODE -ne 0) { throw "NNUE identity changed during the run. Evidence retained at $LogOut" }
+    } finally {
+        if ($tempPostManifest) { Remove-Item -LiteralPath $tempPostManifest -ErrorAction SilentlyContinue }
+    }
 }
 if ($nativeExitCode -ne 0) { throw "Cute Chess exited with code $nativeExitCode. Evidence retained at $LogOut" }
 
