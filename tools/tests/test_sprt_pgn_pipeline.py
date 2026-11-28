@@ -441,6 +441,8 @@ class SprtPgnPipelineTest(unittest.TestCase):
             with patch.object(pipe.ud, "UciEngine", side_effect=[first, replacement]) as engine:
                 pipe.run_pipeline(args, replay_fn=t_replay)
             self.assertEqual(engine.call_count, 2)
+            first.evaluate.assert_called_once()
+            self.assertEqual(first.evaluate.call_args.args[0], FEN6_POS1)
             first.close.assert_called_once()
             replacement.start.assert_called_once()
             csv_text = (out_dir / "quiet-sf-sprt.csv").read_text(encoding="utf-8")
