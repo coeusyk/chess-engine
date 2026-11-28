@@ -265,6 +265,24 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 
 **Measurements:** Ply 109 with cutoff and stop enabled returned Kf6 at depth 2, M8. Suppressing that single key returned the same move at depth 4. Disabling the stop while retaining all cutoffs changed the preferred move to Kf5 at depth 6 and returned M6 at depth 13. At ply 123 the forced played move produced the contempt draw score with the full prefix and M10 with a FEN-only root.
 
+### [2026-11-28] wide-network NNUE coverage (#269)
+
+**Built:** Added wide-network NNUE search coverage and UCI SIMD integration tests.
+
+**Decisions Made:** Use the wide fixtures to exercise search and SIMD through the Java and UCI entry points.
+
+**Broke / Fixed:** Removed redundant boxing on an `Integer` stream after the initial compile failure.
+
+**Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164050765) passed on `e1ec26f`. Independent review passed. Maven and JVM verification ran on GitHub-hosted Ubuntu.
+### [2026-11-28] residual tuner fixes (#274)
+
+**Built:** Clamped L-BFGS scalars at `PARAM_MIN` and fixed split logging.
+
+**Decisions Made:** Keep the lower-bound regression assertion sensitive to removal of the clamp.
+
+**Broke / Fixed:** The first review flagged a vacuous sigmoid test. `86476cc` corrected the test and passed follow-up review.
+
+**Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164055145) passed on `86476cc` on GitHub-hosted Ubuntu. No local Maven run.
 ### [2026-11-28] P5 periodic checkpoint metadata (#265)
 
 **Built:** Added `experiment_metadata` to periodic P5 checkpoints.
@@ -273,4 +291,4 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 
 **Broke / Fixed:** Recovered `P5-control-selected-step-003999-recovered.pt` and `P5-treatment-selected-step-003999-recovered.pt`, with `recovery-provenance.json`, under `trainer/outputs/screening-2026-11-27/recovered-p5/`.
 
-**Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46163651194) and [Trainer CI](https://github.com/coeusyk/chess-engine/actions/runs/46163651178) passed on `8548c08`. Independent review passed. PR #340 stays gated on real P5 checkpoint `.nnue` export and Stage 0 after host resources are free.
+**Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46163651194) and [Trainer CI](https://github.com/coeusyk/chess-engine/actions/runs/46163651178) passed on `8548c08`. Independent review passed. Historical P5 checkpoint `.nnue` export and Stage 0 remain gated on local acceptance after host resources are free.

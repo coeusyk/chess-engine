@@ -222,8 +222,9 @@ public final class TunerMain {
         LOG.info("[TunerMain] Corpus fingerprint: {}", fingerprint);
 
         // --- Train / Val / Test split ---
-        LOG.info("[TunerMain] Splitting corpus: train={:.0%} val={:.0%} test={:.0%} seed={}",
-                trainFrac, valFrac, 1.0 - trainFrac - valFrac, splitSeed);
+        LOG.info(String.format(java.util.Locale.ROOT,
+                "[TunerMain] Splitting corpus: train=%.0f%% val=%.0f%% test=%.0f%% seed=%d",
+                trainFrac * 100.0, valFrac * 100.0, (1.0 - trainFrac - valFrac) * 100.0, splitSeed));
         CorpusPartition partition = PositionLoader.split(positions, trainFrac, valFrac, splitSeed);
         LOG.info("[TunerMain] Partition sizes — train: {}, val: {}, test: {}",
                 partition.train().size(), partition.val().size(), partition.test().size());
