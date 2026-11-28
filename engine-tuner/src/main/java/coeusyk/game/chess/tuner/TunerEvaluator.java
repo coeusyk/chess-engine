@@ -256,6 +256,21 @@ public final class TunerEvaluator {
     }
 
     /**
+     * Mean squared error over all positions using {@link #evaluateStatic(PositionData, double[])}
+     * (integer evaluation without qsearch, matching production arithmetic aside from MopUp).
+     */
+    public static double computeStaticMse(List<LabelledPosition> positions, double[] params, double k) {
+        return positions.parallelStream()
+                .mapToDouble(lp -> {
+                    double sig = sigmoid(evaluateStatic(lp.pos(), params), k);
+                    double err = lp.outcome() - sig;
+                    return err * err;
+                })
+                .average()
+                .orElse(0.0);
+    }
+
+    /**
      * Mean squared error over all positions using the Texel sigmoid.
      * Runs in parallel for throughput.
      */

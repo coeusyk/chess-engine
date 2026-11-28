@@ -234,6 +234,15 @@ public final class EvalParams {
         return PARAM_MIN[i] != PARAM_MAX[i] && (groupMask == null || groupMask[i]);
     }
 
+    /** Returns a copy of {@code params} with every entry rounded to the nearest integer (matching export). */
+    public static double[] roundToIntegers(double[] params) {
+        double[] rounded = new double[params.length];
+        for (int i = 0; i < params.length; i++) {
+            rounded[i] = (double) Math.round(params[i]);
+        }
+        return rounded;
+    }
+
     /** Resolves a parameter name (matching {@link #getParamName}) or integer index to [0, TOTAL_PARAMS). */
     public static int findIndexByName(String token) {
         String trimmed = token.trim();

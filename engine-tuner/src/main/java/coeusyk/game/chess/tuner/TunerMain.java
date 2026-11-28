@@ -74,6 +74,8 @@ public final class TunerMain {
         List<String> freezeParamTokens = new ArrayList<>(); // --freeze-param: freeze specific params
         Path   augmentPath    = null;  // --augment-corpus: EPD appended to train only after split
         Path   outDir         = Paths.get("."); // --out-dir: separate output directory
+        boolean evalTest      = false; // --eval-test: opt-in once-only held-out test MSE evaluation
+        boolean verifyProdEval = false; // --verify-production-eval: evaluate compiled production Evaluator on val/test
         boolean skipSmoke      = false; // --skip-smoke
         boolean balancedCorpus  = false; // --balanced-corpus: augment EPD corpus with color-flipped copies
         int smokeGames         = 100;  // --smoke-games N
@@ -168,6 +170,10 @@ public final class TunerMain {
                     System.exit(1);
                 }
                 outDir = Paths.get(args[++i]);
+            } else if ("--eval-test".equals(args[i])) {
+                evalTest = true;
+            } else if ("--verify-production-eval".equals(args[i])) {
+                verifyProdEval = true;
             } else if ("--balanced-corpus".equals(args[i])) {
                 balancedCorpus = true;
             } else if ("--skip-smoke".equals(args[i])) {
@@ -279,20 +285,26 @@ public final class TunerMain {
         LOG.info("[TunerMain] Parameter count: {}", params.length);
         boolean[] groupMask = buildEffectiveGroupMask(paramGroup, freezeParamTokens);
 
-        // --- Precompute feature vectors: train partition for the optimiser, val for K, test for held-out eval ---
+        // --- Build precomputed feature vectors (test built only when --eval-test is explicitly requested) ---
         LOG.info("[TunerMain] Building precomputed feature vectors...");
         Instant featStart = Instant.now();
         TuningData data = TuningData.of(partition);
         List<PositionFeatures> features = data.trainFeatures();
         List<PositionFeatures> trainFeatures = data.trainFeatures();
         List<PositionFeatures> valFeatures = data.valFeatures();
-        List<PositionFeatures> testFeatures = partition.test().isEmpty()
-                ? java.util.Collections.emptyList()
-                : PositionFeatures.buildList(partition.test());
+        List<PositionFeatures> testFeatures = (evalTest && !partition.test().isEmpty())
+                ? PositionFeatures.buildList(partition.test())
+                : java.util.Collections.emptyList();
         long featMs = Duration.between(featStart, Instant.now()).toMillis();
         LOG.info(String.format("[TunerMain] Feature vectors built in %,d ms", featMs));
-        LOG.info("[TunerMain] Feature split — train: {} | val (K-only): {} | test (held-out): {}",
-                trainFeatures.size(), valFeatures.size(), testFeatures.size());
+        String valSplitId = computeCorpusFingerprint(partition.val());
+        String testSplitId = computeCorpusFingerprint(partition.test());
+        int[] overlap = computePartitionOverlap(partition);
+        LOG.info("[TunerMain] Feature split — train: {} | val (K-only): {} (id={}) | test: {} (id={}, evalTest={})",
+                trainFeatures.size(), valFeatures.size(), valSplitId.substring(0, 12),
+                partition.test().size(), testSplitId.substring(0, 12), evalTest);
+        LOG.info("[TunerMain] Partition overlap — exact(val∩train={}, test∩train={}, test∩val={}) twin(val∩train={}, test∩train={})",
+                overlap[0], overlap[1], overlap[2], overlap[3], overlap[4]);
 
         // --- Find optimal K using val features only (never training data) ---
         double k;
@@ -359,14 +371,40 @@ public final class TunerMain {
             System.exit(0);
         }
 
-        // --- Baseline MSE diagnostics at calibrated K ---
+        // --- Optional standalone production Evaluator verification mode ---
+        if (verifyProdEval) {
+            double prodValMse = computeProductionEvaluatorMse(partition.val(), k);
+            double staticValMse = TunerEvaluator.computeStaticMse(partition.val(), params, k);
+            double prodTestMse = evalTest ? computeProductionEvaluatorMse(partition.test(), k) : Double.NaN;
+            double staticTestMse = evalTest ? TunerEvaluator.computeStaticMse(partition.test(), params, k) : Double.NaN;
+            String report = String.format(java.util.Locale.ROOT,
+                    "primary_sha256=%s%nval_split_id=%s%ntest_split_id=%s%nk=%.6f%n"
+                    + "production_eval_val_mse=%.8f%nstatic_tuner_val_mse=%.8f%n"
+                    + "production_eval_test_mse=%.8f%nstatic_tuner_test_mse=%.8f%n",
+                    primarySha256, valSplitId, testSplitId, k,
+                    prodValMse, staticValMse, prodTestMse, staticTestMse);
+            Path prodPath = outDir.resolve("production-eval-verification.txt");
+            Files.writeString(prodPath, report);
+            LOG.info("[VerifyProdEval] Production Evaluator MSE — val: {} (static: {}) | test: {} (static: {})",
+                    String.format("%.8f", prodValMse), String.format("%.8f", staticValMse),
+                    evalTest ? String.format("%.8f", prodTestMse) : "NOT_EVALUATED",
+                    evalTest ? String.format("%.8f", staticTestMse) : "NOT_EVALUATED");
+            return;
+        }
+
+        // --- Baseline MSE diagnostics at calibrated K (test evaluated only when --eval-test is set) ---
         double baselineTrainMse = TunerEvaluator.computeMseFromFeatures(trainFeatures, params, k);
         double baselineValMse   = TunerEvaluator.computeMseFromFeatures(valFeatures,   params, k);
-        double baselineTestMse  = testFeatures.isEmpty()
-                ? Double.NaN
-                : TunerEvaluator.computeMseFromFeatures(testFeatures, params, k);
-        LOG.info(String.format("[TunerMain] Baseline MSE (K=%.6f) — train: %.8f | val: %.8f | test: %.8f",
-                k, baselineTrainMse, baselineValMse, baselineTestMse));
+        double baselineExportedValMse = TunerEvaluator.computeStaticMse(partition.val(), EvalParams.roundToIntegers(params), k);
+        double baselineTestMse  = (evalTest && !testFeatures.isEmpty())
+                ? TunerEvaluator.computeMseFromFeatures(testFeatures, params, k)
+                : Double.NaN;
+        double baselineExportedTestMse = (evalTest && !partition.test().isEmpty())
+                ? TunerEvaluator.computeStaticMse(partition.test(), EvalParams.roundToIntegers(params), k)
+                : Double.NaN;
+        LOG.info(String.format("[TunerMain] Baseline MSE (K=%.6f) — train: %.8f | val_feat: %.8f | val_int: %.8f | test: %s",
+                k, baselineTrainMse, baselineValMse, baselineExportedValMse,
+                evalTest ? String.format("%.8f (int=%.8f)", baselineTestMse, baselineExportedTestMse) : "NOT_EVALUATED"));
 
         // --- Phase A: --freeze-params — K calibrated, params untouched, optimizer skipped ---
         if (freezeParams) {
@@ -395,15 +433,22 @@ public final class TunerMain {
         }
         LOG.info(String.format("[TunerMain] Final K = %.6f", finalK));
 
-        // --- Train / Val / Test MSE diagnostics ---
+        // --- Train / Val / Exported-Integer MSE diagnostics (test only with --eval-test) ---
+        double[] roundedTuned = EvalParams.roundToIntegers(tuned);
         double trainMse = TunerEvaluator.computeMseFromFeatures(trainFeatures, tuned, finalK);
         double valMse   = TunerEvaluator.computeMseFromFeatures(valFeatures,   tuned, finalK);
-        double testMse  = testFeatures.isEmpty()
-                ? Double.NaN
-                : TunerEvaluator.computeMseFromFeatures(testFeatures, tuned, finalK);
+        double exportedValMse = TunerEvaluator.computeStaticMse(partition.val(), roundedTuned, finalK);
+        double testMse  = (evalTest && !testFeatures.isEmpty())
+                ? TunerEvaluator.computeMseFromFeatures(testFeatures, tuned, finalK)
+                : Double.NaN;
+        double exportedTestMse = (evalTest && !partition.test().isEmpty())
+                ? TunerEvaluator.computeStaticMse(partition.test(), roundedTuned, finalK)
+                : Double.NaN;
         double msGap    = valMse - trainMse;
-        LOG.info(String.format("[TunerMain] Final train MSE: %.8f  |  val MSE: %.8f  |  test MSE: %.8f  |  gap: %.8f",
-                trainMse, valMse, testMse, msGap));
+        LOG.info(String.format("[TunerMain] Final MSE — train: %.8f | val_feat: %.8f | val_int: %.8f | test: %s | gap: %.8f",
+                trainMse, valMse, exportedValMse,
+                evalTest ? String.format("%.8f (int=%.8f)", testMse, exportedTestMse) : "NOT_EVALUATED",
+                msGap));
         if (msGap > 0.002) {
             LOG.warn(String.format("[TunerMain] WARN: possible overfitting — val MSE exceeds train MSE by %.8f", msGap));
         }
@@ -420,9 +465,10 @@ public final class TunerMain {
         LOG.info("[TunerMain] Validation report written to: {}", reportPath.toAbsolutePath());
         Path provenancePath = outDir.resolve("run-provenance.txt");
         writeRunProvenance(provenancePath, datasetPath, primarySha256, augmentPath, augmentSha256,
-                augmentResult, fingerprint, partition, trainFrac, valFrac, splitSeed,
-                optimizer, maxIters, k, finalK, baselineTrainMse, baselineValMse, baselineTestMse,
-                trainMse, valMse, testMse, groupMask, params, tuned, vResult.passed());
+                augmentResult, fingerprint, valSplitId, testSplitId, overlap, partition, trainFrac, valFrac, splitSeed,
+                optimizer, maxIters, k, finalK, baselineTrainMse, baselineValMse, baselineExportedValMse,
+                baselineTestMse, baselineExportedTestMse, trainMse, valMse, exportedValMse, testMse, exportedTestMse,
+                evalTest, groupMask, params, tuned, roundedTuned, vResult.passed());
 
         // --- Write results (only on validation pass) ---
         Path outputPath = outDir.resolve("tuned_params.txt");
@@ -558,6 +604,54 @@ public final class TunerMain {
         }
     }
 
+    static double computeProductionEvaluatorMse(List<LabelledPosition> positions, double k) {
+        if (positions.isEmpty()) return 0.0;
+        ThreadLocal<coeusyk.game.chess.core.eval.Evaluator> tls =
+                ThreadLocal.withInitial(coeusyk.game.chess.core.eval.Evaluator::new);
+        return positions.parallelStream()
+                .mapToDouble(lp -> {
+                    coeusyk.game.chess.core.models.Board board =
+                            new coeusyk.game.chess.core.models.Board(lp.pos().fen());
+                    int stmEval = tls.get().evaluate(board);
+                    int whiteEval = coeusyk.game.chess.core.models.Piece.isWhite(board.getActiveColor())
+                            ? stmEval : -stmEval;
+                    double sig = TunerEvaluator.sigmoid(whiteEval, k);
+                    double err = lp.outcome() - sig;
+                    return err * err;
+                })
+                .average()
+                .orElse(0.0);
+    }
+
+    static int[] computePartitionOverlap(CorpusPartition partition) {
+        java.util.Set<String> trainExact = new java.util.HashSet<>();
+        java.util.Set<String> valExact   = new java.util.HashSet<>();
+        java.util.Set<String> trainTwin  = new java.util.HashSet<>();
+        java.util.Set<String> valTwin    = new java.util.HashSet<>();
+        for (LabelledPosition lp : partition.train()) {
+            trainExact.add(PositionLoader.positionKey(lp.pos().fen()));
+            trainTwin.add(PositionLoader.twinKey(lp.pos().fen()));
+        }
+        int valTrainExact = 0, valTrainTwin = 0;
+        for (LabelledPosition lp : partition.val()) {
+            String ek = PositionLoader.positionKey(lp.pos().fen());
+            String tk = PositionLoader.twinKey(lp.pos().fen());
+            valExact.add(ek);
+            valTwin.add(tk);
+            if (trainExact.contains(ek)) valTrainExact++;
+            if (trainTwin.contains(tk))  valTrainTwin++;
+        }
+        int testTrainExact = 0, testValExact = 0, testTrainTwin = 0;
+        for (LabelledPosition lp : partition.test()) {
+            String ek = PositionLoader.positionKey(lp.pos().fen());
+            String tk = PositionLoader.twinKey(lp.pos().fen());
+            if (trainExact.contains(ek)) testTrainExact++;
+            if (valExact.contains(ek))   testValExact++;
+            if (trainTwin.contains(tk))  testTrainTwin++;
+        }
+        return new int[]{ valTrainExact, testTrainExact, testValExact, valTrainTwin, testTrainTwin };
+    }
+
     private static void writeRunProvenance(
             Path outPath,
             Path datasetPath,
@@ -566,6 +660,9 @@ public final class TunerMain {
             String augmentSha256,
             PositionLoader.AugmentResult augmentResult,
             String fingerprint,
+            String valSplitId,
+            String testSplitId,
+            int[] overlap,
             CorpusPartition partition,
             double trainFrac,
             double valFrac,
@@ -576,13 +673,19 @@ public final class TunerMain {
             double finalK,
             double baselineTrainMse,
             double baselineValMse,
+            double baselineExportedValMse,
             double baselineTestMse,
+            double baselineExportedTestMse,
             double finalTrainMse,
             double finalValMse,
+            double finalExportedValMse,
             double finalTestMse,
+            double finalExportedTestMse,
+            boolean evalTest,
             boolean[] groupMask,
             double[] initialParams,
             double[] finalParams,
+            double[] roundedParams,
             boolean validationPassed) throws java.io.IOException {
         StringBuilder sb = new StringBuilder();
         sb.append("primary_corpus=").append(datasetPath.toAbsolutePath()).append('\n');
@@ -594,32 +697,40 @@ public final class TunerMain {
                     augmentResult.kept(), augmentResult.droppedHeldOut(), augmentResult.droppedTrainDup()));
         }
         sb.append("corpus_fingerprint=").append(fingerprint).append('\n');
+        sb.append("val_split_id=").append(valSplitId).append('\n');
+        sb.append("test_split_id=").append(testSplitId).append('\n');
+        sb.append(String.format("overlap_exact val_train=%d test_train=%d test_val=%d | overlap_twin val_train=%d test_train=%d%n",
+                overlap[0], overlap[1], overlap[2], overlap[3], overlap[4]));
         sb.append(String.format(java.util.Locale.ROOT,
                 "split=train:%.2f/val:%.2f/test:%.2f seed=%d sizes=%d/%d/%d%n",
                 trainFrac, valFrac, 1.0 - trainFrac - valFrac, splitSeed,
                 partition.train().size(), partition.val().size(), partition.test().size()));
         sb.append(String.format(java.util.Locale.ROOT,
-                "optimizer=%s max_iters=%d initial_k=%.6f final_k=%.6f validation_passed=%s%n",
-                optimizer, maxIters, initialK, finalK, validationPassed));
+                "optimizer=%s max_iters=%d initial_k=%.6f final_k=%.6f validation_passed=%s eval_test=%s%n",
+                optimizer, maxIters, initialK, finalK, validationPassed, evalTest));
         sb.append(String.format(java.util.Locale.ROOT,
-                "baseline_mse train=%.8f val=%.8f test=%.8f%n",
-                baselineTrainMse, baselineValMse, baselineTestMse));
+                "baseline_mse train=%.8f val_feat=%.8f val_int=%.8f test_feat=%s test_int=%s%n",
+                baselineTrainMse, baselineValMse, baselineExportedValMse,
+                evalTest ? String.format(java.util.Locale.ROOT, "%.8f", baselineTestMse) : "NOT_EVALUATED",
+                evalTest ? String.format(java.util.Locale.ROOT, "%.8f", baselineExportedTestMse) : "NOT_EVALUATED"));
         sb.append(String.format(java.util.Locale.ROOT,
-                "final_mse    train=%.8f val=%.8f test=%.8f%n",
-                finalTrainMse, finalValMse, finalTestMse));
+                "final_mse    train=%.8f val_feat=%.8f val_int=%.8f test_feat=%s test_int=%s%n",
+                finalTrainMse, finalValMse, finalExportedValMse,
+                evalTest ? String.format(java.util.Locale.ROOT, "%.8f", finalTestMse) : "NOT_EVALUATED",
+                evalTest ? String.format(java.util.Locale.ROOT, "%.8f", finalExportedTestMse) : "NOT_EVALUATED"));
         int activeCount = 0;
         for (int i = 0; i < EvalParams.TOTAL_PARAMS; i++) {
             if (EvalParams.isActive(i, groupMask)) activeCount++;
         }
         sb.append("active_param_count=").append(activeCount).append('\n');
-        sb.append("idx\tname\tactive\tmin\tmax\tinitial\tfinal\n");
+        sb.append("idx\tname\tactive\tmin\tmax\tinitial\tfinal\trounded_export\n");
         for (int i = 0; i < EvalParams.TOTAL_PARAMS; i++) {
             boolean active = EvalParams.isActive(i, groupMask);
             if (active || initialParams[i] != finalParams[i]) {
-                sb.append(String.format(java.util.Locale.ROOT, "%d\t%s\t%s\t%.1f\t%.1f\t%.1f\t%.1f%n",
+                sb.append(String.format(java.util.Locale.ROOT, "%d\t%s\t%s\t%.1f\t%.1f\t%.2f\t%.2f\t%.0f%n",
                         i, EvalParams.getParamName(i), active,
                         EvalParams.PARAM_MIN[i], EvalParams.PARAM_MAX[i],
-                        initialParams[i], finalParams[i]));
+                        initialParams[i], finalParams[i], roundedParams[i]));
             }
         }
         Files.writeString(outPath, sb.toString());

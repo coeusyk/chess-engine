@@ -150,5 +150,11 @@ class EvalParamsTest {
         assertTrue(EvalParams.isActive(EvalParams.IDX_ATK_KNIGHT, null));
         assertTrue(EvalParams.isActive(EvalParams.IDX_ATK_ROOK, null));
         assertEquals(EvalParams.IDX_ATK_QUEEN, EvalParams.findIndexByName("ATK_QUEEN"));
+
+        double[] fractional = baseline.clone();
+        fractional[EvalParams.IDX_TEMPO] = 17.6;
+        double[] rounded = EvalParams.roundToIntegers(fractional);
+        assertEquals(18.0, rounded[EvalParams.IDX_TEMPO], 1e-12);
+        assertEquals(baseline[EvalParams.IDX_TEMPO], fractional[EvalParams.IDX_TEMPO], 0.7);
     }
 }

@@ -319,12 +319,27 @@ class CorpusPartitionTest {
     }
 
     @Test
-    void exactDuplicatesAreNotGroupedTogether(@TempDir Path tempDir) throws Exception {
-        // 1000 copies of one position with one outcome must still be split by proportion, not kept as one block.
-        List<LabelledPosition> corpus = buildPositions(tempDir.resolve("dups.txt"), makeLines(1000, 0, 0));
-        CorpusPartition part = PositionLoader.split(corpus, 0.8, 0.1, 7L);
-        assertEquals(800, part.train().size(), 5);
-        assertEquals(100, part.val().size(), 5);
+    void identicalAndMirroredPositionsStayTogetherAndPreserveFrequency(@TempDir Path tempDir) throws Exception {
+        // Corpus has 40 unique positions + 10 positions repeated 3x each, then balanced (6 rows per repeated twinKey).
+        List<String> fens = CoreTunerParityTest.seededPositions(50, 123L);
+        List<String> lines = new ArrayList<>();
+        String[] results = {"1-0", "0-1", "1/2-1/2"};
+        for (int i = 0; i < fens.size(); i++) {
+            int reps = (i < 10) ? 3 : 1;
+            for (int r = 0; r < reps; r++) {
+                lines.add(fens.get(i) + " c9 \"" + results[(i + r) % 3] + "\";");
+            }
+        }
+        Path epd = tempDir.resolve("dups-balanced.epd");
+        Files.write(epd, lines);
+        List<LabelledPosition> corpus = PositionLoader.loadBalanced(epd, Integer.MAX_VALUE);
+        CorpusPartition part = PositionLoader.split(corpus, 0.80, 0.10, 42L);
+
+        assertEquals(corpus.size(), part.train().size() + part.val().size() + part.test().size(),
+                "Grouping duplicates must preserve every record's frequency");
+        int[] overlap = TunerMain.computePartitionOverlap(part);
+        assertArrayEquals(new int[]{0, 0, 0, 0, 0}, overlap,
+                "Expected zero exact or mirrored overlap across train/val/test partitions");
     }
 
     @Test
