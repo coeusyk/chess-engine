@@ -241,6 +241,30 @@ class StrictNnueIntegrationTest {
         assertNotNull(engine.await(l -> l.startsWith("bestmove "), 10), "Classical plays on, which is why launchers must verify options");
     }
 
+    @Test
+    void strictWithValidWideNetworkAnswersReadyokAndSearchesWithNnue(@TempDir Path dir) throws Exception {
+        for (int width : new int[]{256, 264}) {
+            Path net = dir.resolve("wide-" + width + ".nnue");
+            String uuid = "44444444-4444-4444-4444-444444440" + width;
+            writeNnueFile(net, uuid, width);
+            engine = Engine.start();
+            engine.send("setoption name EvalType value NNUE");
+            engine.send("setoption name EvalFile value " + net);
+            engine.send("setoption name StrictNnue value true");
+            engine.send("isready");
+
+            assertNotNull(engine.await(l -> l.equals("info string NNUE network loaded: " + uuid), 5), "width=" + width);
+            assertNotNull(engine.await(l -> l.equals("readyok"), 5), "width=" + width);
+            engine.send("position startpos");
+            engine.send("go depth 2");
+            assertNotNull(engine.await(l -> l.startsWith("bestmove "), 15), "width=" + width);
+            assertFalse(engine.history().stream().anyMatch(l -> l.contains("falling back to Classical")),
+                    "width=" + width);
+            engine.close();
+            engine = null;
+        }
+    }
+
     private void assertStrictExit(String reasonFragment) throws Exception {
         assertTrue(engine.awaitExit(5), "engine must exit within 5 seconds");
         assertEquals(2, engine.exitValue());
@@ -253,7 +277,11 @@ class StrictNnueIntegrationTest {
 
     /** Minimal valid file in NnueNetwork's documented binary format. */
     private static void writeTinyNnueFile(Path path, String uuid) throws IOException {
-        int width = 4;
+        writeNnueFile(path, uuid, 4);
+    }
+
+    /** Valid network file with deterministic nonzero weights across any hidden width (SIMD widths included). */
+    private static void writeNnueFile(Path path, String uuid, int width) throws IOException {
         try (DataOutputStream out = new DataOutputStream(Files.newOutputStream(path))) {
             out.writeBytes("VNUE");
             out.writeInt(1);
@@ -268,13 +296,13 @@ class StrictNnueIntegrationTest {
             out.writeUTF("test-commit");
             out.writeLong(0L);
             for (int i = 0; i < 768 * width; i++) {
-                out.writeShort(0);
+                out.writeShort((i % 13) - 6);
             }
             for (int i = 0; i < width; i++) {
-                out.writeShort(0);
+                out.writeShort((i % 7) - 3);
             }
             for (int i = 0; i < 2 * width; i++) {
-                out.writeShort(0);
+                out.writeShort((i % 11) - 5);
             }
             out.writeInt(0);
         }
