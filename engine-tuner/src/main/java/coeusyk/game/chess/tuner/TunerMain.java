@@ -70,6 +70,9 @@ public final class TunerMain {
         Path   corpusPath     = null;  // #130: optional Stockfish-annotated CSV
         String corpusFormat   = "auto"; // #140: "auto", "csv", "epd"
         String paramGroup     = null;  // --param-group: restrict optimizer to one parameter group
+        List<String> freezeParamTokens = new ArrayList<>(); // --freeze-param: freeze specific params
+        Path   augmentPath    = null;  // --augment-corpus: EPD appended to train only after split
+        Path   outDir         = Paths.get("."); // --out-dir: separate output directory
         boolean skipSmoke      = false; // --skip-smoke
         boolean balancedCorpus  = false; // --balanced-corpus: augment EPD corpus with color-flipped copies
         int smokeGames         = 100;  // --smoke-games N
@@ -140,6 +143,30 @@ public final class TunerMain {
                     LOG.error("--corpus file not found: {}", corpusPath.toAbsolutePath());
                     System.exit(1);
                 }
+            } else if ("--freeze-param".equals(args[i])) {
+                if (i + 1 >= args.length) {
+                    LOG.error("--freeze-param requires comma-separated parameter names or indices");
+                    System.exit(1);
+                }
+                for (String tok : args[++i].split(",")) {
+                    if (!tok.isBlank()) freezeParamTokens.add(tok.trim());
+                }
+            } else if ("--augment-corpus".equals(args[i])) {
+                if (i + 1 >= args.length) {
+                    LOG.error("--augment-corpus requires a path argument");
+                    System.exit(1);
+                }
+                augmentPath = Paths.get(args[++i]);
+                if (!augmentPath.toFile().exists()) {
+                    LOG.error("--augment-corpus file not found: {}", augmentPath.toAbsolutePath());
+                    System.exit(1);
+                }
+            } else if ("--out-dir".equals(args[i])) {
+                if (i + 1 >= args.length) {
+                    LOG.error("--out-dir requires a directory path");
+                    System.exit(1);
+                }
+                outDir = Paths.get(args[++i]);
             } else if ("--balanced-corpus".equals(args[i])) {
                 balancedCorpus = true;
             } else if ("--skip-smoke".equals(args[i])) {
@@ -221,28 +248,50 @@ public final class TunerMain {
         String fingerprint = computeCorpusFingerprint(positions);
         LOG.info("[TunerMain] Corpus fingerprint: {}", fingerprint);
 
-        // --- Train / Val / Test split ---
+        Files.createDirectories(outDir);
+        String primarySha256 = computeFileSha256(datasetPath);
+        LOG.info("[TunerMain] Primary SHA-256: {}", primarySha256);
+
+        // --- Train / Val / Test split (frozen held-out sets from primary corpus) ---
         LOG.info(String.format(java.util.Locale.ROOT,
                 "[TunerMain] Splitting corpus: train=%.0f%% val=%.0f%% test=%.0f%% seed=%d",
                 trainFrac * 100.0, valFrac * 100.0, (1.0 - trainFrac - valFrac) * 100.0, splitSeed));
         CorpusPartition partition = PositionLoader.split(positions, trainFrac, valFrac, splitSeed);
+        String augmentSha256 = null;
+        PositionLoader.AugmentResult augmentResult = null;
+        if (augmentPath != null) {
+            augmentSha256 = computeFileSha256(augmentPath);
+            List<LabelledPosition> augPositions = balancedCorpus
+                    ? PositionLoader.loadBalanced(augmentPath, Integer.MAX_VALUE)
+                    : PositionLoader.loadEpd(augmentPath, Integer.MAX_VALUE);
+            augmentResult = PositionLoader.augmentTrainOnly(partition, augPositions);
+            partition = augmentResult.partition();
+            LOG.info("[TunerMain] Augmented train-only from {} (sha256={}): kept={}, droppedHeldOut={}, droppedTrainDup={}",
+                    augmentPath.toAbsolutePath(), augmentSha256,
+                    augmentResult.kept(), augmentResult.droppedHeldOut(), augmentResult.droppedTrainDup());
+        }
         LOG.info("[TunerMain] Partition sizes — train: {}, val: {}, test: {}",
                 partition.train().size(), partition.val().size(), partition.test().size());
 
         // --- Extract initial parameters from hardcoded engine constants ---
         double[] params = EvalParams.extractFromCurrentEval();
         LOG.info("[TunerMain] Parameter count: {}", params.length);
+        boolean[] groupMask = buildEffectiveGroupMask(paramGroup, freezeParamTokens);
 
-        // --- Precompute feature vectors: train partition for the optimiser, val partition for K only ---
+        // --- Precompute feature vectors: train partition for the optimiser, val for K, test for held-out eval ---
         LOG.info("[TunerMain] Building precomputed feature vectors...");
         Instant featStart = Instant.now();
         TuningData data = TuningData.of(partition);
         List<PositionFeatures> features = data.trainFeatures();
         List<PositionFeatures> trainFeatures = data.trainFeatures();
         List<PositionFeatures> valFeatures = data.valFeatures();
+        List<PositionFeatures> testFeatures = partition.test().isEmpty()
+                ? java.util.Collections.emptyList()
+                : PositionFeatures.buildList(partition.test());
         long featMs = Duration.between(featStart, Instant.now()).toMillis();
         LOG.info(String.format("[TunerMain] Feature vectors built in %,d ms", featMs));
-        LOG.info("[TunerMain] Feature split — train: {} | val (K-only): {}", trainFeatures.size(), valFeatures.size());
+        LOG.info("[TunerMain] Feature split — train: {} | val (K-only): {} | test (held-out): {}",
+                trainFeatures.size(), valFeatures.size(), testFeatures.size());
 
         // --- Find optimal K using val features only (never training data) ---
         double k;
@@ -269,7 +318,7 @@ public final class TunerMain {
                     "PARAMETER", "IDX", "FISHER", "ACTIVATIONS", "VALUE", "MIN", "STATUS");
             System.out.println("-".repeat(90));
             for (int idx : indices) {
-                boolean locked  = EvalParams.PARAM_MIN[idx] == EvalParams.PARAM_MAX[idx];
+                boolean locked  = !EvalParams.isActive(idx, groupMask);
                 boolean starved = !locked && fisherDiag[idx] < COVERAGE_STARVED_THRESHOLD;
                 if (locked)  lockedCount++;
                 if (starved) starvedCount++;
@@ -280,16 +329,16 @@ public final class TunerMain {
                         statusLabel);
             }
             System.out.println("-".repeat(90));
-            LOG.info("[CoverageAudit] LOCKED parameters (min==max): {} / {}", lockedCount, EvalParams.TOTAL_PARAMS);
+            LOG.info("[CoverageAudit] LOCKED parameters (inactive): {} / {}", lockedCount, EvalParams.TOTAL_PARAMS);
             LOG.info("[CoverageAudit] STARVED parameters (Fisher < {}): {} / {}",
                     String.format("%.3e", COVERAGE_STARVED_THRESHOLD), starvedCount, EvalParams.TOTAL_PARAMS - lockedCount);
             // Write CSV report file (A-1 acceptance criterion)
-            Path reportPath = Paths.get("coverage-audit-report.csv");
+            Path reportPath = outDir.resolve("coverage-audit-report.csv");
             try {
                 StringBuilder sb = new StringBuilder();
                 sb.append("param_name,idx,fisher_diagonal,activation_count,value,min_value,max_value,status\n");
                 for (int idx : indices) {
-                    boolean locked  = EvalParams.PARAM_MIN[idx] == EvalParams.PARAM_MAX[idx];
+                    boolean locked  = !EvalParams.isActive(idx, groupMask);
                     boolean starved = !locked && fisherDiag[idx] < COVERAGE_STARVED_THRESHOLD;
                     String csvStatus = locked ? "LOCKED" : starved ? "STARVED" : "ok";
                     sb.append(EvalParams.getParamName(idx)).append(',')
@@ -309,11 +358,20 @@ public final class TunerMain {
             System.exit(0);
         }
 
+        // --- Baseline MSE diagnostics at calibrated K ---
+        double baselineTrainMse = TunerEvaluator.computeMseFromFeatures(trainFeatures, params, k);
+        double baselineValMse   = TunerEvaluator.computeMseFromFeatures(valFeatures,   params, k);
+        double baselineTestMse  = testFeatures.isEmpty()
+                ? Double.NaN
+                : TunerEvaluator.computeMseFromFeatures(testFeatures, params, k);
+        LOG.info(String.format("[TunerMain] Baseline MSE (K=%.6f) — train: %.8f | val: %.8f | test: %.8f",
+                k, baselineTrainMse, baselineValMse, baselineTestMse));
+
         // --- Phase A: --freeze-params — K calibrated, params untouched, optimizer skipped ---
         if (freezeParams) {
             LOG.info(String.format("[TunerMain] --freeze-params: Phase A complete. K = %.6f  (optimizer skipped)", k));
             LOG.info("[TunerMain] Re-run with --freeze-k to begin Phase B parameter tuning.");
-            Path outputPath = Paths.get("tuned_params.txt");
+            Path outputPath = outDir.resolve("tuned_params.txt");
             EvalParams.writeToFile(params, k, outputPath);
             LOG.info("[TunerMain] Initial parameters written to: {}  (K calibrated, params unchanged)",
                     outputPath.toAbsolutePath());
@@ -322,22 +380,29 @@ public final class TunerMain {
 
         // --- Run chosen optimizer ---
         double[] tuned;
-        boolean[] groupMask = (paramGroup != null) ? EvalParams.buildGroupMask(paramGroup) : null;
         TunerRunMetrics metrics = new TunerRunMetrics();
         LOG.info(String.format("[TunerMain] Running %s (K=%.6f, maxIters=%d)...", optimizer, k, maxIters));
         tuned = optimize(optimizer, data, params, k, maxIters, recalibrateK, groupMask, metrics);
 
-        // Final K — fitted on val features only
-        LOG.info("[TunerMain] Computing final K (on val features)...");
-        double finalK = KFinder.findKFromFeatures(valFeatures, tuned);
+        // Final K — fitted on val features only (or unchanged when --freeze-k is active)
+        double finalK;
+        if (recalibrateK) {
+            LOG.info("[TunerMain] Computing final K (on val features)...");
+            finalK = KFinder.findKFromFeatures(valFeatures, tuned);
+        } else {
+            finalK = k;
+        }
         LOG.info(String.format("[TunerMain] Final K = %.6f", finalK));
 
-        // --- Train / Val MSE diagnostics ---
+        // --- Train / Val / Test MSE diagnostics ---
         double trainMse = TunerEvaluator.computeMseFromFeatures(trainFeatures, tuned, finalK);
         double valMse   = TunerEvaluator.computeMseFromFeatures(valFeatures,   tuned, finalK);
+        double testMse  = testFeatures.isEmpty()
+                ? Double.NaN
+                : TunerEvaluator.computeMseFromFeatures(testFeatures, tuned, finalK);
         double msGap    = valMse - trainMse;
-        LOG.info(String.format("[TunerMain] Final train MSE: %.8f  |  val MSE: %.8f  |  gap: %.8f",
-                trainMse, valMse, msGap));
+        LOG.info(String.format("[TunerMain] Final train MSE: %.8f  |  val MSE: %.8f  |  test MSE: %.8f  |  gap: %.8f",
+                trainMse, valMse, testMse, msGap));
         if (msGap > 0.002) {
             LOG.warn(String.format("[TunerMain] WARN: possible overfitting — val MSE exceeds train MSE by %.8f", msGap));
         }
@@ -348,13 +413,18 @@ public final class TunerMain {
         TunerPostRunValidator.ValidationResult vResult =
                 TunerPostRunValidator.validate(params, tuned, metrics, vConfig);
 
-        // Always write the validation report (pass or fail)
-        Path reportPath = Paths.get("validator-report.txt");
+        // Always write the validation report and run provenance (pass or fail)
+        Path reportPath = outDir.resolve("validator-report.txt");
         Files.writeString(reportPath, vResult.reportText());
         LOG.info("[TunerMain] Validation report written to: {}", reportPath.toAbsolutePath());
+        Path provenancePath = outDir.resolve("run-provenance.txt");
+        writeRunProvenance(provenancePath, datasetPath, primarySha256, augmentPath, augmentSha256,
+                augmentResult, fingerprint, partition, trainFrac, valFrac, splitSeed,
+                optimizer, maxIters, k, finalK, baselineTrainMse, baselineValMse, baselineTestMse,
+                trainMse, valMse, testMse, groupMask, params, tuned, vResult.passed());
 
         // --- Write results (only on validation pass) ---
-        Path outputPath = Paths.get("tuned_params.txt");
+        Path outputPath = outDir.resolve("tuned_params.txt");
         if (vResult.passed()) {
             EvalParams.writeToFile(tuned, finalK, outputPath);
             // Append corpus fingerprint, split info, and MSE diagnostics to tuned_params.txt header
@@ -446,5 +516,111 @@ public final class TunerMain {
         } catch (java.io.IOException e) {
             LOG.warn("[TunerMain] Could not prepend fingerprint to {}: {}", outputPath, e.getMessage());
         }
+    }
+
+    static boolean[] buildEffectiveGroupMask(String paramGroup, List<String> freezeTokens) {
+        if (paramGroup == null && (freezeTokens == null || freezeTokens.isEmpty())) {
+            return null;
+        }
+        boolean[] mask;
+        if (paramGroup != null) {
+            mask = EvalParams.buildGroupMask(paramGroup);
+        } else {
+            mask = new boolean[EvalParams.TOTAL_PARAMS];
+            java.util.Arrays.fill(mask, true);
+        }
+        if (freezeTokens != null) {
+            for (String token : freezeTokens) {
+                int idx = EvalParams.findIndexByName(token);
+                mask[idx] = false;
+            }
+        }
+        return mask;
+    }
+
+    static String computeFileSha256(Path file) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[65536];
+            try (java.io.InputStream in = Files.newInputStream(file)) {
+                int read;
+                while ((read = in.read(buf)) != -1) {
+                    md.update(buf, 0, read);
+                }
+            }
+            byte[] digest = md.digest();
+            StringBuilder sb = new StringBuilder(64);
+            for (byte b : digest) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            return "unavailable";
+        }
+    }
+
+    private static void writeRunProvenance(
+            Path outPath,
+            Path datasetPath,
+            String primarySha256,
+            Path augmentPath,
+            String augmentSha256,
+            PositionLoader.AugmentResult augmentResult,
+            String fingerprint,
+            CorpusPartition partition,
+            double trainFrac,
+            double valFrac,
+            long splitSeed,
+            String optimizer,
+            int maxIters,
+            double initialK,
+            double finalK,
+            double baselineTrainMse,
+            double baselineValMse,
+            double baselineTestMse,
+            double finalTrainMse,
+            double finalValMse,
+            double finalTestMse,
+            boolean[] groupMask,
+            double[] initialParams,
+            double[] finalParams,
+            boolean validationPassed) throws java.io.IOException {
+        StringBuilder sb = new StringBuilder();
+        sb.append("primary_corpus=").append(datasetPath.toAbsolutePath()).append('\n');
+        sb.append("primary_sha256=").append(primarySha256).append('\n');
+        if (augmentPath != null && augmentResult != null) {
+            sb.append("augment_corpus=").append(augmentPath.toAbsolutePath()).append('\n');
+            sb.append("augment_sha256=").append(augmentSha256).append('\n');
+            sb.append(String.format("augment_kept=%d augment_dropped_heldout=%d augment_dropped_train_dup=%d%n",
+                    augmentResult.kept(), augmentResult.droppedHeldOut(), augmentResult.droppedTrainDup()));
+        }
+        sb.append("corpus_fingerprint=").append(fingerprint).append('\n');
+        sb.append(String.format(java.util.Locale.ROOT,
+                "split=train:%.2f/val:%.2f/test:%.2f seed=%d sizes=%d/%d/%d%n",
+                trainFrac, valFrac, 1.0 - trainFrac - valFrac, splitSeed,
+                partition.train().size(), partition.val().size(), partition.test().size()));
+        sb.append(String.format(java.util.Locale.ROOT,
+                "optimizer=%s max_iters=%d initial_k=%.6f final_k=%.6f validation_passed=%s%n",
+                optimizer, maxIters, initialK, finalK, validationPassed));
+        sb.append(String.format(java.util.Locale.ROOT,
+                "baseline_mse train=%.8f val=%.8f test=%.8f%n",
+                baselineTrainMse, baselineValMse, baselineTestMse));
+        sb.append(String.format(java.util.Locale.ROOT,
+                "final_mse    train=%.8f val=%.8f test=%.8f%n",
+                finalTrainMse, finalValMse, finalTestMse));
+        int activeCount = 0;
+        for (int i = 0; i < EvalParams.TOTAL_PARAMS; i++) {
+            if (EvalParams.isActive(i, groupMask)) activeCount++;
+        }
+        sb.append("active_param_count=").append(activeCount).append('\n');
+        sb.append("idx\tname\tactive\tmin\tmax\tinitial\tfinal\n");
+        for (int i = 0; i < EvalParams.TOTAL_PARAMS; i++) {
+            boolean active = EvalParams.isActive(i, groupMask);
+            if (active || initialParams[i] != finalParams[i]) {
+                sb.append(String.format(java.util.Locale.ROOT, "%d\t%s\t%s\t%.1f\t%.1f\t%.1f\t%.1f%n",
+                        i, EvalParams.getParamName(i), active,
+                        EvalParams.PARAM_MIN[i], EvalParams.PARAM_MAX[i],
+                        initialParams[i], finalParams[i]));
+            }
+        }
+        Files.writeString(outPath, sb.toString());
     }
 }

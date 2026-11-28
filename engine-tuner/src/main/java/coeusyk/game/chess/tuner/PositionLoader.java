@@ -719,6 +719,43 @@ public final class PositionLoader {
         return own.compareTo(other) <= 0 ? own : other;
     }
 
+    /** Result of augmenting only the training partition while keeping val and test frozen. */
+    public record AugmentResult(CorpusPartition partition, int kept, int droppedHeldOut, int droppedTrainDup) {}
+
+    /**
+     * Appends {@code candidates} to {@code base.train()} only, dropping any position whose canonical
+     * or color-flipped {@link #twinKey} already appears in {@code base.val()}, {@code base.test()},
+     * or {@code base.train()}/earlier augmentation. {@code base.val()} and {@code base.test()} remain
+     * strictly unchanged.
+     */
+    public static AugmentResult augmentTrainOnly(CorpusPartition base, List<LabelledPosition> candidates) {
+        java.util.Set<String> heldOutKeys = new java.util.HashSet<>();
+        for (LabelledPosition lp : base.val())  heldOutKeys.add(twinKey(lp.pos().fen()));
+        for (LabelledPosition lp : base.test()) heldOutKeys.add(twinKey(lp.pos().fen()));
+
+        java.util.Set<String> seenTrainKeys = new java.util.HashSet<>();
+        for (LabelledPosition lp : base.train()) seenTrainKeys.add(twinKey(lp.pos().fen()));
+
+        List<LabelledPosition> augmentedTrain = new ArrayList<>(base.train());
+        int kept = 0, droppedHeldOut = 0, droppedTrainDup = 0;
+        for (LabelledPosition lp : candidates) {
+            String key = twinKey(lp.pos().fen());
+            if (heldOutKeys.contains(key)) {
+                droppedHeldOut++;
+            } else if (!seenTrainKeys.add(key)) {
+                droppedTrainDup++;
+            } else {
+                augmentedTrain.add(lp);
+                kept++;
+            }
+        }
+        CorpusPartition updated = new CorpusPartition(
+                Collections.unmodifiableList(augmentedTrain),
+                base.val(),
+                base.test());
+        return new AugmentResult(updated, kept, droppedHeldOut, droppedTrainDup);
+    }
+
     /**
      * Returns an unmodifiable view of {@code positions} restricted to the given index list.
      * No position data is copied.

@@ -64,16 +64,35 @@ public final class PositionFeatures {
     // bX = number of White X pieces attacking the Black king zone
     final short bN, bB, bR, bQ;
 
+    // ---- Opposite-flank king safety (shield + open-file terms discounted by attack weight) ----
+    final float oppMgTaper;
+    final byte wS2, wS3, wOp, wHo;
+    final byte bS2, bS3, bOp, bHo;
+
     PositionFeatures(float outcome, int phase,
                      short[] indices, float[] weights,
                      short wN, short wB, short wR, short wQ,
                      short bN, short bB, short bR, short bQ) {
+        this(outcome, phase, indices, weights, wN, wB, wR, wQ, bN, bB, bR, bQ,
+             0.0f, (byte) 0, (byte) 0, (byte) 0, (byte) 0, (byte) 0, (byte) 0, (byte) 0, (byte) 0);
+    }
+
+    PositionFeatures(float outcome, int phase,
+                     short[] indices, float[] weights,
+                     short wN, short wB, short wR, short wQ,
+                     short bN, short bB, short bR, short bQ,
+                     float oppMgTaper,
+                     byte wS2, byte wS3, byte wOp, byte wHo,
+                     byte bS2, byte bS3, byte bOp, byte bHo) {
         this.outcome = outcome;
         this.phase   = phase;
         this.indices = indices;
         this.weights = weights;
         this.wN = wN; this.wB = wB; this.wR = wR; this.wQ = wQ;
         this.bN = bN; this.bB = bB; this.bR = bR; this.bQ = bQ;
+        this.oppMgTaper = oppMgTaper;
+        this.wS2 = wS2; this.wS3 = wS3; this.wOp = wOp; this.wHo = wHo;
+        this.bS2 = bS2; this.bS3 = bS3; this.bOp = bOp; this.bHo = bHo;
     }
 
     // =========================================================================
@@ -136,6 +155,15 @@ public final class PositionFeatures {
                    + bQ * params[EvalParams.IDX_ATK_QUEEN];
         e += (-safetyEval(wW) + safetyEval(wBk)) * phase / 24.0
              * params[EvalParams.IDX_KING_SAFETY_SCALE] / 100.0;
+        if (oppMgTaper != 0.0f) {
+            double oppScale = coeusyk.game.chess.core.eval.EvalParams.OPPOSITE_FLANK_SHIELD_SCALE / 100.0;
+            double wScale = (wW > wBk) ? oppScale : 1.0;
+            double bScale = (wBk > wW) ? oppScale : 1.0;
+            e += ((wScale * wS2 - bScale * bS2) * params[EvalParams.IDX_SHIELD_RANK2]
+                + (wScale * wS3 - bScale * bS3) * params[EvalParams.IDX_SHIELD_RANK3]
+                - (wScale * wOp - bScale * bOp) * params[EvalParams.IDX_OPEN_FILE]
+                - (wScale * wHo - bScale * bHo) * params[EvalParams.IDX_HALF_OPEN_FILE]) * oppMgTaper;
+        }
         return e;
     }
 
@@ -185,6 +213,16 @@ public final class PositionFeatures {
         // Gradient for KING_SAFETY_SCALE: d(eval)/d(scale) = baseKingSafetyEval / 100
         double baseKsSafety = (-safetyEval(wW) + safetyEval(wBk)) * phase / 24.0;
         grad[EvalParams.IDX_KING_SAFETY_SCALE] += factor * baseKsSafety / 100.0;
+        if (oppMgTaper != 0.0f) {
+            double oppScale = coeusyk.game.chess.core.eval.EvalParams.OPPOSITE_FLANK_SHIELD_SCALE / 100.0;
+            double wScale = (wW > wBk) ? oppScale : 1.0;
+            double bScale = (wBk > wW) ? oppScale : 1.0;
+            double oppFactor = factor * oppMgTaper;
+            grad[EvalParams.IDX_SHIELD_RANK2]   += oppFactor * (wScale * wS2 - bScale * bS2);
+            grad[EvalParams.IDX_SHIELD_RANK3]   += oppFactor * (wScale * wS3 - bScale * bS3);
+            grad[EvalParams.IDX_OPEN_FILE]      -= oppFactor * (wScale * wOp - bScale * bOp);
+            grad[EvalParams.IDX_HALF_OPEN_FILE] -= oppFactor * (wScale * wHo - bScale * bHo);
+        }
     }
 
     // =========================================================================
