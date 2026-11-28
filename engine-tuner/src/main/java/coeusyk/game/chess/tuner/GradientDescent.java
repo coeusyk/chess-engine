@@ -614,11 +614,7 @@ public final class GradientDescent {
                     newParams[i] = params[i];
                     continue;
                 }
-                if (EvalParams.isScalarParam(i)) {
-                    newParams[i] = Math.min(EvalParams.PARAM_MAX[i], Math.round(newAccum[i]));
-                } else {
-                    newParams[i] = EvalParams.clampOne(i, Math.round(newAccum[i]));
-                }
+                newParams[i] = EvalParams.clampOne(i, Math.round(newAccum[i]));
             }
             EvalParams.enforceMaterialOrdering(newParams);
             EvalParams.restoreInactive(newParams, owned, groupMask);

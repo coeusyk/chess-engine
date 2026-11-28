@@ -8,6 +8,7 @@ import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.models.Piece;
 import coeusyk.game.chess.core.movegen.MovesGenerator;
 import coeusyk.game.chess.core.search.IterationInfo;
+import coeusyk.game.chess.core.search.SearchNodeBudget;
 import coeusyk.game.chess.core.search.SearchResult;
 import coeusyk.game.chess.core.search.Searcher;
 import coeusyk.game.chess.core.search.TimeManager;
@@ -126,13 +127,19 @@ public class UciApplication {
         final boolean ponder;
         /** Null for depth and infinite searches. For ponder it starts in ponder mode. */
         final TimeManager timeManager;
+        final int maxDepth;
+        /** Node cap across main + helper threads, or <= 0 when unbounded. */
+        final long maxNodes;
         volatile boolean ponderHit;
         final AtomicBoolean bestmoveEmitted = new AtomicBoolean(false);
 
-        GoSession(boolean hold, boolean ponder, TimeManager timeManager) {
+        GoSession(boolean hold, boolean ponder, TimeManager timeManager,
+                  int maxDepth, long maxNodes) {
             this.hold = hold;
             this.ponder = ponder;
             this.timeManager = timeManager;
+            this.maxDepth = maxDepth;
+            this.maxNodes = maxNodes;
         }
     }
 
@@ -822,8 +829,12 @@ public class UciApplication {
         }
 
         // Built and published here, before the worker exists, so ponderhit and stop can never beat it.
-        GoSession goSession = new GoSession(hold, isGoPonder,
-                hold && !isGoPonder ? null : buildTimeManager(goParts, searchBoard, isGoPonder, receivedNanos));
+        GoLimits goLimits = parseGoLimits(goParts);
+        TimeManager timeManager = goLimits.hold && !isGoPonder
+                ? null : buildTimeManager(goParts, searchBoard, isGoPonder, receivedNanos);
+        int resolvedMaxDepth = resolveMaxDepth(goLimits, timeManager != null, goParts);
+        GoSession goSession = new GoSession(goLimits.hold, isGoPonder, timeManager,
+                resolvedMaxDepth, goLimits.nodes);
         session = goSession;
         Thread worker = new Thread(() -> runSearch(command, snapshot, searchBoard, searchId, legalMoves, goSession),
                 "uci-search-thread");
@@ -833,8 +844,9 @@ public class UciApplication {
     }
 
     /**
-     * Time control for a go command, or null when it is a depth or infinite search. The manager keeps
-     * {@code receivedNanos} as its clock origin, so everything between the request and the search is charged.
+     * Time control for a go command, or null when it is a depth, nodes, or infinite search.
+     * The manager keeps {@code receivedNanos} as its clock origin, so everything between the request
+     * and the search is charged.
      */
     TimeManager buildTimeManager(String[] parts, Board searchBoard, boolean ponder, long receivedNanos) {
         TimeManager manager;
@@ -949,6 +961,11 @@ public class UciApplication {
                 smpDiagnostic("search=" + searchId + " event=begin threads=" + threads
                         + " helpers=" + effectiveHelpers + " available_cores=" + AVAILABLE_CORES);
             }
+            final SearchNodeBudget nodeBudget = goSession.maxNodes > 0L
+                    ? (effectiveHelpers > 0
+                        ? SearchNodeBudget.shared(goSession.maxNodes)
+                        : SearchNodeBudget.unshared(goSession.maxNodes))
+                    : null;
             if (effectiveHelpers > 0) {
                 for (int i = 1; i <= effectiveHelpers; i++) {
                     // Stagger start depths per spec:
@@ -984,12 +1001,18 @@ public class UciApplication {
                             if (nnueNetworkForSearch != null) {
                                 helper.setEvaluatorStrategy(newSearchNnueEvaluator(nnueNetworkForSearch));
                             }
+                            if (nodeBudget != null) {
+                                helper.setNodeBudget(nodeBudget);
+                            }
+                            java.util.function.BooleanSupplier helperStop = nodeBudget != null
+                                    ? () -> helperAbort.get() || stopRequested.get() || nodeBudget.isExhausted()
+                                    : () -> helperAbort.get() || stopRequested.get();
                             helperResult = helper.iterativeDeepening(
                                     snapshot.newBoard(),
-                                    MAX_SEARCH_DEPTH,
+                                    goSession.maxDepth,
                                     startDepth,
-                                    () -> helperAbort.get() || stopRequested.get(),
-                                    () -> helperAbort.get() || stopRequested.get(),
+                                    helperStop,
+                                    helperStop,
                                     null
                             );
                         } catch (Exception e) {
@@ -1091,22 +1114,27 @@ public class UciApplication {
                 searcher.setSearchMoves(searchMovesList);
             }
 
+            if (nodeBudget != null) {
+                searcher.setNodeBudget(nodeBudget);
+            }
+            java.util.function.BooleanSupplier searchStop = nodeBudget != null
+                    ? () -> stopRequested.get() || nodeBudget.isExhausted()
+                    : stopRequested::get;
+
             if (goSession.timeManager != null) {
                 result = searcher.searchWithTimeManager(
                         searchBoard,
-                        64,
+                        goSession.maxDepth,
                         goSession.timeManager,
-                        stopRequested::get,
+                        searchStop,
                         this::printInfoLine
                 );
             } else {
-                // Depth searches default to 4. Held searches (infinite, bare ponder) run to the depth cap.
-                int depth = parseDepthArg(parts, "depth", goSession.hold ? MAX_SEARCH_DEPTH : 4);
                 result = searcher.iterativeDeepening(
                         searchBoard,
-                        depth,
-                        stopRequested::get,
-                        stopRequested::get,
+                        goSession.maxDepth,
+                        searchStop,
+                        searchStop,
                         this::printInfoLine
                 );
             }
@@ -1279,7 +1307,7 @@ public class UciApplication {
     }
 
     private void printInfoLine(IterationInfo info) {
-        if (info.multipv() == 1 && !info.pv().isEmpty()) {
+        if (info.completed() && info.multipv() == 1 && !info.pv().isEmpty()) {
             latestIterativeBestMove = info.pv().get(0);
         }
 
@@ -1397,6 +1425,29 @@ public class UciApplication {
         long rawDepth = parseLongArg(parts, key, fallback);
         long clampedDepth = Math.max(1L, Math.min((long) MAX_SEARCH_DEPTH, rawDepth));
         return (int) clampedDepth;
+    }
+
+    private record GoLimits(boolean hold, boolean hasDepth, int depth, long nodes) {
+    }
+
+    private GoLimits parseGoLimits(String[] parts) {
+        boolean hold = contains(parts, "ponder") || contains(parts, "infinite");
+        boolean hasDepth = contains(parts, "depth");
+        int depth = hasDepth ? parseDepthArg(parts, "depth", 4) : 0;
+        long nodes = contains(parts, "nodes")
+                ? Math.max(1L, parseLongArg(parts, "nodes", 1L))
+                : 0L;
+        return new GoLimits(hold, hasDepth, depth, nodes);
+    }
+
+    private int resolveMaxDepth(GoLimits limits, boolean hasTimeManager, String[] parts) {
+        if (limits.nodes() > 0L) {
+            return limits.hasDepth() ? limits.depth() : MAX_SEARCH_DEPTH;
+        }
+        if (hasTimeManager) {
+            return 64;
+        }
+        return parseDepthArg(parts, "depth", limits.hold() ? MAX_SEARCH_DEPTH : 4);
     }
 
     private List<Move> parseSearchMoves(String[] parts, Board searchBoard) {
