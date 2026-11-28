@@ -264,3 +264,13 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 **Broke / Fixed:** A depth-13 EXACT entry learned after `53...Kxf6` returned at depth 2 after `55...Kf6`. Suppressing the cutoff let the engine reach a repetition under that child, but another line still returned the same move and mate. The production search remains at its existing policy.
 
 **Measurements:** Ply 109 with cutoff and stop enabled returned Kf6 at depth 2, M8. Suppressing that single key returned the same move at depth 4. Disabling the stop while retaining all cutoffs changed the preferred move to Kf5 at depth 6 and returned M6 at depth 13. At ply 123 the forced played move produced the contempt draw score with the full prefix and M10 with a FEN-only root.
+
+### [2026-11-28] P5 periodic checkpoint metadata (#265)
+
+**Built:** Added `experiment_metadata` to periodic P5 checkpoints.
+
+**Decisions Made:** P5 recovery used separate copies so the original checkpoint bytes could be preserved.
+
+**Broke / Fixed:** Recovered `P5-control-selected-step-003999-recovered.pt` and `P5-treatment-selected-step-003999-recovered.pt`, with `recovery-provenance.json`, under `trainer/outputs/screening-2026-11-27/recovered-p5/`.
+
+**Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46163651194) and [Trainer CI](https://github.com/coeusyk/chess-engine/actions/runs/46163651178) passed on `8548c08`. Independent review passed. PR #340 stays gated on real P5 checkpoint `.nnue` export and Stage 0 after host resources are free.
