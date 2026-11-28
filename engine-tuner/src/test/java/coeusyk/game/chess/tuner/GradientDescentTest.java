@@ -65,6 +65,33 @@ class GradientDescentTest {
     }
 
     @Test
+    void lbfgsClampsActiveScalarParametersAtParamMin() {
+        double[] params = EvalParams.extractFromCurrentEval();
+        params[EvalParams.IDX_TEMPO] = 6.0;
+        boolean[] mask = new boolean[EvalParams.TOTAL_PARAMS];
+        mask[EvalParams.IDX_TEMPO] = true;
+
+        // With PAWN_MG=100 (frozen) at weight -0.06 and TEMPO=6 (active, PARAM_MIN=5) at weight +1.0,
+        // starting eval is exactly 0.0 (max sigmoid slope). At k=2000, iter 1 steps accum below 5.0 (~3.1).
+        PositionFeatures zeroEvalFeature = new PositionFeatures(
+                0.0f,
+                24,
+                new short[]{(short) 0, (short) EvalParams.IDX_TEMPO},
+                new float[]{-0.06f, 1.0f},
+                (short) 0, (short) 0, (short) 0, (short) 0,
+                (short) 0, (short) 0, (short) 0, (short) 0
+        );
+        List<PositionFeatures> features = List.of(zeroEvalFeature);
+        double[] tuned = GradientDescent.tuneWithFeaturesLBFGS(
+                features, params, 2000.0, 1, false, mask, features, null);
+
+        assertEquals(EvalParams.PARAM_MIN[EvalParams.IDX_TEMPO], tuned[EvalParams.IDX_TEMPO],
+                "L-BFGS must clamp active scalar parameters at PARAM_MIN ("
+                        + EvalParams.PARAM_MIN[EvalParams.IDX_TEMPO] + "), got "
+                        + tuned[EvalParams.IDX_TEMPO]);
+    }
+
+    @Test
     void mseNonIncreasingAfterTuning() {
         double[] params = EvalParams.extractFromCurrentEval();
         double k = KFinder.findK(mixedOutcomePositions(), params);
