@@ -16,16 +16,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Integration tests for issue #268 fixed-node search ({@code go nodes}), {@code go mate} depth
- * resolution, combined limits, Lazy SMP shared budgets, and fast-limit legal fallbacks.
+ * Integration tests for issue #268 fixed-node search ({@code go nodes}), combined limits involving
+ * {@code nodes}, Lazy SMP shared budgets, single-thread reproducibility, and fast-limit legal fallbacks.
  */
 class UciFixedNodeSearchTest {
     private static final Duration TIMEOUT = Duration.ofSeconds(15);
     private static final String START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-    // Forced white mate in 2 (1.Qh6+ Kg8 2.Qg7#): requires reaching depth >= 3 (past bare go depth 4? try M3: depth 5+).
-    // White Q on f6, K on g5, Black K on h8, pawn h7: wait - 1.Qf8# is M1.
-    // Mate in 3 (white to move, needs depth >= 5 to prove M3):
-    // White Kf6, Rf1, Rh1 vs Black Kh8 (Wait: 1.Rh2 Kg8 2.Rh8+ Kxh8 3.Rh1+ Kg8 4.Rh8#). Use simple M3:
     private static final String ENDGAME_KPK = "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1";
 
     private UciHarness harness;
@@ -146,7 +142,40 @@ class UciFixedNodeSearchTest {
         String bestmove = harness.awaitLine(l -> l.startsWith("bestmove "), TIMEOUT);
         assertNotNull(bestmove);
         assertTrue(isLegalMoveLine(START, bestmove));
+        String drained = harness.awaitLine(l -> l.contains("event=drained"), TIMEOUT);
+        assertNotNull(drained);
+        assertTrue(drained.contains("helper_pending=0"), "Expected all helpers drained: " + drained);
         harness.barrier();
+    }
+
+    @Test
+    void goPonderWithNodesAndPonderHitTransitionsCleanly() throws Exception {
+        harness = UciHarness.start();
+        harness.send("position startpos");
+        harness.send("go ponder wtime 60000 btime 60000 nodes 120");
+        harness.barrier();
+        assertEquals(0, harness.bestmoveCount(), "go ponder must hold bestmove until ponderhit");
+
+        harness.send("ponderhit");
+        String bestmove = harness.awaitLine(l -> l.startsWith("bestmove "), TIMEOUT);
+        assertNotNull(bestmove);
+        assertTrue(isLegalMoveLine(START, bestmove));
+    }
+
+    @Test
+    void goMovetimeCombinedWithNodesRespectsNodeLimit() throws Exception {
+        harness = UciHarness.start();
+        harness.send("position startpos");
+        harness.send("go movetime 30000 nodes 300");
+
+        String bestmove = harness.awaitLine(l -> l.startsWith("bestmove "), TIMEOUT);
+        assertNotNull(bestmove);
+        assertTrue(isLegalMoveLine(START, bestmove));
+        List<String> infos = harness.linesMatching(l -> l.startsWith("info depth "));
+        if (!infos.isEmpty()) {
+            long lastNodes = parseNodesFromInfoLine(infos.get(infos.size() - 1));
+            assertTrue(lastNodes <= 300L, "Reported nodes (" + lastNodes + ") must not exceed limit 300");
+        }
     }
 
     @Test
