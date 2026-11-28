@@ -274,3 +274,12 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 **Broke / Fixed:** Removed redundant boxing on an `Integer` stream after the initial compile failure.
 
 **Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164050765) passed on `e1ec26f`. Independent review passed. Maven and JVM verification ran on GitHub-hosted Ubuntu.
+### [2026-11-28] residual tuner fixes (#274)
+
+**Built:** Clamped L-BFGS scalars at `PARAM_MIN` and fixed split logging.
+
+**Decisions Made:** Keep the lower-bound regression assertion sensitive to removal of the clamp.
+
+**Broke / Fixed:** The first review flagged a vacuous sigmoid test. `86476cc` corrected the test and passed follow-up review.
+
+**Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164055145) passed on `86476cc` on GitHub-hosted Ubuntu. No local Maven run.
