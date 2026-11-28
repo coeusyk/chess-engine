@@ -134,4 +134,21 @@ class EvalParamsTest {
         // Value within range is unchanged
         assertEquals(15.0, EvalParams.clampOne(EvalParams.IDX_TEMPO, 15), 1e-12);
     }
+
+    @Test
+    void allProductionBaselineParamsLieWithinTunerAndValidatorBounds() {
+        double[] baseline = EvalParams.extractFromCurrentEval();
+        for (int i = 0; i < EvalParams.TOTAL_PARAMS; i++) {
+            assertTrue(baseline[i] >= EvalParams.PARAM_MIN[i] && baseline[i] <= EvalParams.PARAM_MAX[i],
+                    String.format("Baseline %s (%d)=%.1f outside tuner bounds [%.1f, %.1f]",
+                            EvalParams.getParamName(i), i, baseline[i], EvalParams.PARAM_MIN[i], EvalParams.PARAM_MAX[i]));
+        }
+        assertNull(TunerPostRunValidator.checkMaterialAbsoluteBounds(baseline),
+                "Production baseline must satisfy MaterialBounds");
+        // Verify restored general-purpose king-safety bounds and freeze lookup
+        assertFalse(EvalParams.isActive(EvalParams.IDX_KING_SAFETY_SCALE, null));
+        assertTrue(EvalParams.isActive(EvalParams.IDX_ATK_KNIGHT, null));
+        assertTrue(EvalParams.isActive(EvalParams.IDX_ATK_ROOK, null));
+        assertEquals(EvalParams.IDX_ATK_QUEEN, EvalParams.findIndexByName("ATK_QUEEN"));
+    }
 }

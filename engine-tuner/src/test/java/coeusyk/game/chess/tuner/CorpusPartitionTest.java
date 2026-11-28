@@ -326,4 +326,40 @@ class CorpusPartitionTest {
         assertEquals(800, part.train().size(), 5);
         assertEquals(100, part.val().size(), 5);
     }
+
+    @Test
+    void augmentTrainOnly_keepsHeldOutFrozenAndBlocksMirroredLeakage(@TempDir Path tempDir) throws Exception {
+        String fenA = "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4";
+        String fenAFlipped = "rnbqk2r/pppp1ppp/5n2/2b1p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R b kqKQ - 4 4";
+        String fenB = "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1";
+        String fenC = "4k3/8/8/8/4P3/8/8/4K3 b - - 0 1";
+        List<LabelledPosition> baseList = buildPositions(tempDir.resolve("base.epd"), List.of(
+                START_FEN + " [0.5]", fenA + " [1.0]", fenB + " [1.0]",
+                START_FEN + " [0.5]", fenA + " [0.0]",
+                START_FEN + " [0.5]", START_FEN + " [0.5]", START_FEN + " [0.5]", START_FEN + " [0.5]", START_FEN + " [0.5]"
+        ));
+        CorpusPartition base = PositionLoader.split(baseList, 0.60, 0.20, 42L);
+        java.util.Set<String> heldOutKeys = new java.util.HashSet<>(keys(base.val()));
+        heldOutKeys.addAll(keys(base.test()));
+
+        // Pick a candidate guaranteed to be in held-out (either fenAFlipped if fenA is held out, or START_FEN) + unique fenC
+        String leakedFen = heldOutKeys.contains(PositionLoader.twinKey(fenA)) ? fenAFlipped : START_FEN;
+        List<LabelledPosition> aug = buildPositions(tempDir.resolve("aug.epd"), List.of(
+                leakedFen + " [1.0]",
+                fenC + " [0.0]",
+                fenC + " [0.0]"
+        ));
+        PositionLoader.AugmentResult res = PositionLoader.augmentTrainOnly(base, aug);
+        assertEquals(1, res.kept());
+        assertEquals(1, res.droppedHeldOut());
+        assertEquals(1, res.droppedTrainDup());
+        assertEquals(base.val(), res.partition().val());
+        assertEquals(base.test(), res.partition().test());
+        assertEquals(base.train().size() + 1, res.partition().train().size());
+
+        boolean[] mask = TunerMain.buildEffectiveGroupMask(null, List.of("ATK_QUEEN", "PASSED_MG_1"));
+        assertFalse(EvalParams.isActive(EvalParams.IDX_ATK_QUEEN, mask));
+        assertFalse(EvalParams.isActive(EvalParams.IDX_PASSED_MG_START, mask));
+        assertTrue(EvalParams.isActive(EvalParams.IDX_TEMPO, mask));
+    }
 }
