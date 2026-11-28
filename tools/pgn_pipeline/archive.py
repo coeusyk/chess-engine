@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
@@ -20,10 +21,14 @@ _INACTIVE_SPRT_RE = re.compile(r"lbound\s+-inf,\s*ubound\s+inf")
 
 
 def _load_match_validation():
+    cached = sys.modules.get("vex_tools_match_validation")
+    if cached is not None:
+        return cached
     spec = importlib.util.spec_from_file_location("vex_tools_match_validation", _TOOLS_DIR / "match_validation.py")
     if spec is None or spec.loader is None:
         raise ImportError("tools/match_validation.py is missing")
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
     return mod
 
@@ -241,7 +246,7 @@ def classify_termination(termination_raw: str, result: str, plies: Sequence[Repl
         or "stalemate" in note
         or "fifty" in note
         or "insufficient" in note
-        or bool(flags & {"checkmate", "stalemate", "threefold", "rep_draw", "fifty_move", "insufficient_material"})
+        or bool(flags & {"checkmate", "stalemate", "threefold", "fifty_move", "insufficient_material"})
     ):
         return "natural"
     return "unknown"

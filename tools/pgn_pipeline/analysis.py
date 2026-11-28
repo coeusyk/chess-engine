@@ -45,8 +45,11 @@ class CoverageSummary:
     natural_vs_adjudicated: Dict[str, Dict[str, int]]
 
 
-def compute_coverage(games: Sequence[ReplayedGame]) -> CoverageSummary:
-    active_games = [g for g in games if g.duplicate_of is None]
+def compute_coverage(games: Sequence[ReplayedGame], include_quarantined: bool = False) -> CoverageSummary:
+    active_games = [
+        g for g in games
+        if g.duplicate_of is None and (include_quarantined or not g.quarantined)
+    ]
     opening_groups: Dict[str, Dict[str, Any]] = {}
     phase_plies: Dict[str, int] = Counter()
     phase_fens: Dict[str, set] = defaultdict(set)
@@ -161,6 +164,7 @@ def collect_diagnostics(
     advantage_cp: int = 200,
     moderate_advantage_cp: int = 100,
     eval_gap_threshold_cp: int = 200,
+    include_quarantined: bool = False,
     optional_sf_eval_fn: Optional[Callable[[ReplayedGame, ReplayedPly], Optional[int]]] = None,
 ) -> Dict[str, Any]:
     """Emit history-sensitive observed diagnostics strictly separated from confirmed defects."""
@@ -176,7 +180,7 @@ def collect_diagnostics(
     }
 
     for g in games:
-        if g.duplicate_of is not None:
+        if g.duplicate_of is not None or (g.quarantined and not include_quarantined):
             continue
 
         verified = g.annotation_perspective == "verified_mover_at_ply"

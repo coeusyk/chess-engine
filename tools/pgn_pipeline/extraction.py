@@ -177,7 +177,9 @@ def extract_quiet_corpus(
                 if ev_after is None or ev_after["is_mate"] or abs(ev_after["white_cp"]) > max_abs_eval_cp:
                     continue
                 ev_before = sf_eval_fn(p.fen_before)
-                if ev_before is not None and not ev_before["is_mate"]:
+                if ev_before is not None:
+                    if ev_before["is_mate"]:
+                        continue
                     if abs(ev_after["white_cp"] - ev_before["white_cp"]) >= blunder_threshold_cp:
                         continue
 
@@ -306,6 +308,7 @@ def extract_pre_blunders(
     *,
     skip_open_plies: int = 20,
     blunder_threshold_cp: int = 150,
+    include_quarantined: bool = False,
     sf_eval_fn: Optional[Callable[[ReplayedGame, str, Sequence[str], bool], Optional[Dict[str, Any]]]] = None,
 ) -> Dict[str, Any]:
     """Extract history-preserving pre-blunder candidates (`observed_poor_move` only)."""
@@ -313,15 +316,20 @@ def extract_pre_blunders(
     epd_lines: List[str] = []
 
     for g in games:
-        if g.duplicate_of is not None:
+        if g.duplicate_of is not None or (g.quarantined and not include_quarantined):
             continue
         verified = g.annotation_perspective == "verified_mover_at_ply"
         moves_prefix: List[str] = []
         last_cp_by_side: Dict[str, Optional[int]] = {"w": None, "b": None}
+        prev_rep_count = 1
 
         for p in g.plies:
             mover = side_to_move(p.fen_before)
-            rep_sensitive = p.rep_count >= 2 or bool(set(p.flags) & {"threefold", "rep_draw"})
+            rep_sensitive = (
+                prev_rep_count >= 2
+                or p.rep_count >= 2
+                or bool(set(p.flags) & {"threefold", "rep_draw"})
+            )
             if p.ply > skip_open_plies:
                 if sf_eval_fn is not None:
                     ev_before = sf_eval_fn(g, p.fen_before, tuple(moves_prefix), rep_sensitive)
@@ -387,6 +395,7 @@ def extract_pre_blunders(
                 last_cp_by_side[mover] = p.score_val
             elif verified and p.score_kind == "mate":
                 last_cp_by_side[mover] = None
+            prev_rep_count = p.rep_count
             moves_prefix.append(p.uci)
 
     return {"records": records, "epd_lines": epd_lines}

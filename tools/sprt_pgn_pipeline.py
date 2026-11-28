@@ -113,9 +113,23 @@ def run_pipeline(
         else {args.mode}
     )
 
+    sf_path: Optional[Path] = None
     sf_engine: Optional[ud.UciEngine] = None
     sf_config: Optional[ud.StockfishLabelConfig] = None
     sf_cache: Optional[ReferenceEvalCache] = None
+
+    def _respawn_sf_engine() -> None:
+        nonlocal sf_engine
+        if sf_path is None or sf_config is None:
+            return
+        if sf_engine is not None:
+            try:
+                sf_engine.close()
+            except Exception:
+                pass
+        sf_engine = ud.UciEngine(sf_path, options=sf_config.effective_options())
+        sf_engine.start()
+
     if args.stockfish:
         sf_path = Path(args.stockfish)
         sf_config = ud.StockfishLabelConfig(
@@ -124,8 +138,8 @@ def run_pipeline(
             nodes=args.sf_nodes,
             timeout_seconds=args.sf_timeout_seconds,
         )
-        sf_engine = ud.UciEngine(sf_path, options=sf_config.effective_options())
-        sf_engine.start()
+        _respawn_sf_engine()
+        assert sf_engine is not None
         sf_cache = ReferenceEvalCache(
             engine_binary_sha256=sf_engine.engine_binary_sha256 or "",
             engine_uci_id=sf_engine.uci_id_name or "unknown",
@@ -159,7 +173,10 @@ def run_pipeline(
             "malformed_skipped_games": len(archive.skipped_games),
         },
         "quarantine_count": len(archive.quarantine_records),
-        "games_total": len([g for g in archive.games if g.duplicate_of is None]),
+        "games_total": len([
+            g for g in archive.games
+            if g.duplicate_of is None and (args.include_quarantined or not g.quarantined)
+        ]),
     }
 
     try:
@@ -168,10 +185,14 @@ def run_pipeline(
                 return None
 
             def _do() -> Dict[str, Any]:
+                assert sf_engine is not None and sf_config is not None
                 try:
                     res = sf_engine.evaluate(target_fen, sf_config)
                     return _sf_to_white_eval(res, target_fen)
-                except (ud.EngineTimeoutError, ud.EngineProtocolError):
+                except ud.EngineTimeoutError:
+                    _respawn_sf_engine()
+                    return {"error": True}
+                except ud.EngineProtocolError:
                     return {"error": True}
 
             cached = sf_cache.get_or_eval(history_mode="fen6", fen_or_start=target_fen, eval_fn=_do)
@@ -184,10 +205,14 @@ def run_pipeline(
                 return None
             if rep_sensitive and moves_seq:
                 def _do_hist() -> Dict[str, Any]:
+                    assert sf_engine is not None and sf_config is not None
                     try:
                         res = sf_engine.evaluate(game.start_fen, sf_config, moves=moves_seq)
                         return _sf_to_white_eval(res, target_fen)
-                    except (ud.EngineTimeoutError, ud.EngineProtocolError):
+                    except ud.EngineTimeoutError:
+                        _respawn_sf_engine()
+                        return {"error": True}
+                    except ud.EngineProtocolError:
                         return {"error": True}
 
                 cached = sf_cache.get_or_eval(
@@ -212,7 +237,7 @@ def run_pipeline(
             outputs["quarantine_report.json"] = json.dumps(archive.quarantine_records, indent=2, sort_keys=True) + "\n"
 
         if "stats" in modes or "validate" in modes:
-            cov = compute_coverage(archive.games)
+            cov = compute_coverage(archive.games, include_quarantined=args.include_quarantined)
             summary["coverage"] = {
                 "distinct_openings": len(cov.opening_rows),
                 "engine_identities": cov.engine_identities,
@@ -247,6 +272,7 @@ def run_pipeline(
                 advantage_cp=args.advantage_cp,
                 moderate_advantage_cp=args.moderate_advantage_cp,
                 eval_gap_threshold_cp=args.eval_gap_threshold_cp,
+                include_quarantined=args.include_quarantined,
                 optional_sf_eval_fn=diag_sf_fn,
             )
             summary["diagnostics"] = diag["summary"]
@@ -279,6 +305,7 @@ def run_pipeline(
                 archive.games,
                 skip_open_plies=args.skip_open_plies,
                 blunder_threshold_cp=args.blunder_threshold_cp,
+                include_quarantined=args.include_quarantined,
                 sf_eval_fn=eval_with_optional_history if sf_engine is not None else None,
             )
             summary["blunder_corpus"] = {

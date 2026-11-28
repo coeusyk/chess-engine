@@ -371,3 +371,79 @@ class SprtPgnPipelineTest(unittest.TestCase):
             sev_rows = [json.loads(line) for line in (out_sev / "pgn_diagnostics.jsonl").read_text(encoding="utf-8").splitlines()]
             severities = [r["severity"] for r in sev_rows if r["diagnostic_type"] == "observed_eval_outcome_divergence"]
             self.assertEqual(severities, ["moderate", "substantial"])
+
+    def test_quarantined_games_excluded_from_stats_and_diagnostics_unless_included(self):
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            q_pgn = tmp / "q.pgn"
+            q_pgn.write_text('[Event "?"]\n[White "NEW"]\n[Black "OLD"]\n[Result "1/2-1/2"]\n\n1. e4 1/2-1/2\n', encoding="utf-8")
+            (tmp / "q.log").write_text("Finished game 1 (NEW vs OLD): 1/2-1/2 {White disconnects}\nFinished match\n", encoding="utf-8")
+
+            def q_replay(_path: Path):
+                return (
+                    "\n".join([
+                        "SCHEMA\tpgn-replayer/2",
+                        f'GAME\t1\tNEW\tOLD\t1/2-1/2\t\t{STARTPOS}\t{{"TimeControl":"5+0.05","Opening":"Sicilian"}}',
+                        _ply_line(1, 21, "Rc2", "c1c2", FEN6_POS1, FEN6_POS2, sk="mate", sv="+5"),
+                        _ply_line(1, 23, "Kh2", "g1h2", FEN6_AFTER_BLUNDER, FEN6_POS2, sk="cp", sv="10"),
+                    ]) + "\n",
+                    "",
+                )
+
+            out_default = tmp / "out_default"
+            s_def = pipe.run_pipeline(_make_args(tmp, mode="all", out_dir=str(out_default), pgn_files=[q_pgn]), replay_fn=q_replay)
+            self.assertEqual(s_def["quarantine_count"], 1)
+            self.assertEqual(s_def["games_total"], 0)
+            self.assertEqual(s_def["coverage"]["distinct_openings"], 0)
+            self.assertEqual(s_def["diagnostics"]["total_events"], 0)
+            self.assertEqual((out_default / "pre_blunders.jsonl").read_text(encoding="utf-8"), "")
+
+            out_inc = tmp / "out_inc"
+            s_inc = pipe.run_pipeline(
+                _make_args(tmp, mode="all", out_dir=str(out_inc), pgn_files=[q_pgn], include_quarantined=True),
+                replay_fn=q_replay,
+            )
+            self.assertEqual(s_inc["games_total"], 1)
+            self.assertEqual(s_inc["coverage"]["distinct_openings"], 1)
+            self.assertGreater(s_inc["diagnostics"]["total_events"], 0)
+
+    def test_respawns_stockfish_after_engine_timeout(self):
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            pgn = tmp / "t.pgn"
+            pgn.write_text('[Event "?"]\n[White "NEW"]\n[Black "OLD"]\n[Result "1-0"]\n\n1. e4 1-0\n', encoding="utf-8")
+
+            from unittest.mock import Mock, patch
+
+            first = Mock(engine_binary_sha256="stub", uci_id_name="TimeoutStub")
+            first.evaluate.side_effect = pipe.ud.EngineTimeoutError("timed out")
+            replacement = Mock(engine_binary_sha256="stub", uci_id_name="TimeoutStub")
+
+            def t_replay(_path: Path):
+                return (
+                    "\n".join([
+                        "SCHEMA\tpgn-replayer/2",
+                        f'GAME\t1\tNEW\tOLD\t1-0\tnormal\t{STARTPOS}\t{{"TimeControl":"5+0.05"}}',
+                        _ply_line(1, 21, "e4", "e2e4", FEN6_BEFORE_BLUNDER, FEN6_POS1, pieces=12),
+                        _ply_line(1, 22, "Ke2", "e1e2", FEN6_AFTER_BLUNDER, FEN6_POS2, pieces=12),
+                    ]) + "\n",
+                    "",
+                )
+
+            out_dir = tmp / "out"
+            with patch.object(pipe.ud, "UciEngine", side_effect=[first, replacement]) as engine:
+                replacement.evaluate.side_effect = lambda fen, config: Mock(
+                    eval_mate=None, eval_cp=-110 if fen == FEN6_POS2 else 110,
+                )
+                pipe.run_pipeline(
+                    _make_args(
+                        tmp, mode="quiet-corpus", out_dir=str(out_dir), pgn_files=[pgn],
+                        stockfish="stub", min_quiet_plies=1,
+                    ),
+                    replay_fn=t_replay,
+                )
+            self.assertEqual(engine.call_count, 2)
+            first.close.assert_called_once()
+            replacement.start.assert_called_once()
+            csv_text = (out_dir / "quiet-sf-sprt.csv").read_text(encoding="utf-8")
+            self.assertIn(f'"{FEN4_POS2}",110,1.000000', csv_text)

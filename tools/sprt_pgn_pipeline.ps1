@@ -45,6 +45,6 @@ if ($Mode -eq 'QuietCorpus') {
     $pyArgs += @('--sampling-mode', 'draw-only')
 }
 
-$python = if (Get-Command python3 -ErrorAction SilentlyContinue) { 'python3' } else { 'python' }
+$python = if (Get-Command python -ErrorAction SilentlyContinue) { 'python' } else { 'python3' }
 & $python @pyArgs
 exit $LASTEXITCODE
