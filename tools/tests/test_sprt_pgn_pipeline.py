@@ -431,19 +431,22 @@ class SprtPgnPipelineTest(unittest.TestCase):
                 )
 
             out_dir = tmp / "out"
+            replacement.evaluate.side_effect = lambda fen, config: Mock(
+                eval_mate=None, eval_cp=-110 if fen == FEN6_POS2 else 110,
+            )
+            args = _make_args(
+                tmp, mode="quiet-corpus", out_dir=str(out_dir), pgn_files=[pgn],
+                stockfish="stub", min_quiet_plies=1,
+            )
             with patch.object(pipe.ud, "UciEngine", side_effect=[first, replacement]) as engine:
-                replacement.evaluate.side_effect = lambda fen, config: Mock(
-                    eval_mate=None, eval_cp=-110 if fen == FEN6_POS2 else 110,
-                )
-                pipe.run_pipeline(
-                    _make_args(
-                        tmp, mode="quiet-corpus", out_dir=str(out_dir), pgn_files=[pgn],
-                        stockfish="stub", min_quiet_plies=1,
-                    ),
-                    replay_fn=t_replay,
-                )
+                pipe.run_pipeline(args, replay_fn=t_replay)
             self.assertEqual(engine.call_count, 2)
             first.close.assert_called_once()
             replacement.start.assert_called_once()
             csv_text = (out_dir / "quiet-sf-sprt.csv").read_text(encoding="utf-8")
             self.assertIn(f'"{FEN4_POS2}",110,1.000000', csv_text)
+
+            replacement.engine_binary_sha256 = "changed"
+            with patch.object(pipe.ud, "UciEngine", side_effect=[first, replacement]):
+                with self.assertRaisesRegex(RuntimeError, "Stockfish identity changed"):
+                    pipe.run_pipeline(args, replay_fn=t_replay)

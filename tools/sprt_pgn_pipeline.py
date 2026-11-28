@@ -129,6 +129,11 @@ def run_pipeline(
                 pass
         sf_engine = ud.UciEngine(sf_path, options=sf_config.effective_options())
         sf_engine.start()
+        if sf_cache is not None and (
+            (sf_engine.engine_binary_sha256 or "") != sf_cache.engine_binary_sha256
+            or (sf_engine.uci_id_name or "unknown") != sf_cache.engine_uci_id
+        ):
+            raise RuntimeError("Stockfish identity changed after timeout")
 
     if args.stockfish:
         sf_path = Path(args.stockfish)
