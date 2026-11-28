@@ -3,6 +3,7 @@ package coeusyk.game.chess.tuner;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The smoke test decides which parameter set plays each move and who won a mate from the side to move.
@@ -27,5 +28,19 @@ class SmokeTestRunnerTest {
     void blackMatingInOneIsAWinForBlack() {
         assertEquals(SmokeTestRunner.GameOutcome.CANDIDATE_WIN, play(BLACK_MATES_IN_ONE, false));
         assertEquals(SmokeTestRunner.GameOutcome.BASELINE_WIN, play(BLACK_MATES_IN_ONE, true));
+    }
+
+    @Test
+    void baselineDecisivelyBeatsAnEvaluatorThatRewardsLosingMaterial() {
+        double[] baseline = EvalParams.extractFromCurrentEval();
+        double[] crippled = new double[baseline.length];
+        for (int i = EvalParams.IDX_MATERIAL_START; i < EvalParams.IDX_PST_START; i++) {
+            crippled[i] = -baseline[i] / 8.0;
+        }
+
+        SmokeTestRunner.SmokeResult result = SmokeTestRunner.run(crippled, baseline, 4, 2);
+
+        assertTrue(result.losses() >= 3, "Baseline should win at least three of four games: " + result);
+        assertEquals(0, result.wins(), "Crippled candidate should win no games: " + result);
     }
 }

@@ -9,6 +9,8 @@ import coeusyk.game.chess.core.movegen.MovesGenerator;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Random;
 
@@ -121,7 +123,7 @@ class CoreTunerParityTest {
     }
 
     /** Compares both evaluators on every position and fails with the first differing FEN and the count. */
-    private static void assertParity(List<String> fens, String label, int minCompared) {
+    private static void assertParity(Collection<String> fens, String label, int minCompared) {
         double[] params = EvalParams.extractFromCurrentEval();
         Evaluator evaluator = new Evaluator();
         int compared = 0, differing = 0;
@@ -147,16 +149,13 @@ class CoreTunerParityTest {
     }
 
     @Test
-    void seededGamePositionsMatchTheProductionEvaluator() {
-        assertParity(seededPositions(150, 274), "seeded games", 100);
-    }
-
-    @Test
-    void randomPlacementsOfEachPieceKindMatchTheProductionEvaluator() {
+    void atLeastOneThousandDistinctPositionsMatchTheProductionEvaluator() {
+        var positions = new LinkedHashSet<>(seededPositions(500, 274));
         String[] kinds = {"", "p", "n", "b", "r", "q", "pr", "pb", "pn", "pnbrq"};
         for (String kind : kinds) {
-            assertParity(placements(kind, 60, 274), "placements '" + kind + "'", 30);
+            positions.addAll(placements(kind, 85, 274));
         }
+        assertParity(positions, "seeded games and sparse positions", 1_000);
     }
 
     @Test
