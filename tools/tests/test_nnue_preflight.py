@@ -298,6 +298,10 @@ class PinnedIdentity(Case):
         self.assertFalse(updated["nnue_inputs_unchanged_after_run"])
         self.assertIn("changed", updated["nnue_identity_error"])
 
+        for bad_json in ("{}", "[]"):
+            prov.write_text(bad_json, encoding="utf-8")
+            self.assertEqual(pre.main(["recheck", str(prov), str(manifest)]), pre.EXIT_REJECTED)
+
 
 class HandshakeFailures(Case):
     def test_engine_exit_before_readyok_reports_its_strict_line(self):

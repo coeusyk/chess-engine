@@ -488,12 +488,15 @@ def recheck_main(argv: Sequence[str]) -> int:
     provenance = None
     try:
         provenance = json.loads(ns.provenance.read_text(encoding="utf-8-sig"))
+        if not isinstance(provenance, dict):
+            raise PreflightError(EXIT_REJECTED, ["recorded NNUE provenance is not a JSON object"])
         manifest = json.loads(ns.manifest.read_text(encoding="utf-8-sig"))
-        records = provenance.get("nnue_preflight") or {}
-        if records:
-            recheck_match(records, manifest["Arguments"])
-            provenance["nnue_inputs_unchanged_after_run"] = True
-            ns.provenance.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
+        records = provenance.get("nnue_preflight")
+        if not isinstance(records, dict) or not records:
+            raise PreflightError(EXIT_REJECTED, ["recorded NNUE provenance is missing nnue_preflight records"])
+        recheck_match(records, manifest["Arguments"])
+        provenance["nnue_inputs_unchanged_after_run"] = True
+        ns.provenance.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
     except (PreflightError, OSError, ValueError, KeyError, TypeError) as error:
         if isinstance(provenance, dict):
             provenance["nnue_inputs_unchanged_after_run"] = False

@@ -665,7 +665,7 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
         self.assertFalse(ws.log.exists(), "prepare-only must not launch Cute Chess")
 
     def test_powershell_post_run_recheck_rejects_mid_run_network_change(self):
-        ws = Workspace(self)
+        ws = self.ws
         shutil.copyfile(ROOT / "tools/nnue_preflight.py", ws.dir / "nnue_preflight.py")
         shutil.copyfile(ROOT / "tools/match_validation.py", ws.dir / "match_validation.py")
         net, sha, env = ws.nnue_fixture()
