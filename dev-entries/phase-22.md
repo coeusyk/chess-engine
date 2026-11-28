@@ -292,3 +292,12 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 **Broke / Fixed:** Recovered `P5-control-selected-step-003999-recovered.pt` and `P5-treatment-selected-step-003999-recovered.pt`, with `recovery-provenance.json`, under `trainer/outputs/screening-2026-11-27/recovered-p5/`.
 
 **Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46163651194) and [Trainer CI](https://github.com/coeusyk/chess-engine/actions/runs/46163651178) passed on `8548c08`. Independent review passed. Historical P5 checkpoint `.nnue` export and Stage 0 remain gated on local acceptance after host resources are free.
+### [2026-11-28] fixed-node UCI search (#268)
+
+**Built:** Added `go nodes`, a shared aggregate node budget for Lazy SMP, and UCI coverage for legal fallback and helper drain.
+
+**Decisions Made:** Single-thread fixed-work search is repeatable from identical state and options. With active Lazy SMP helpers, the aggregate cap and drain are guaranteed and scheduling can change search output.
+
+**Broke / Fixed:** The review notes were addressed in `75d5d93`. `9fd6065` corrected the stdout history and stderr diagnostic calls in the test harness. The focused independent follow-up passed.
+
+**Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164417214) passed on `9fd6065` on GitHub-hosted Ubuntu. No local Maven run.
