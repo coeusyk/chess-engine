@@ -78,7 +78,7 @@ class UciFixedNodeSearchTest {
         assertNotNull(bestmove);
         assertTrue(isLegalMoveLine(ENDGAME_KPK, bestmove));
 
-        List<String> infos = harness.linesMatching(l -> l.startsWith("info depth "));
+        List<String> infos = harness.history().stream().filter(l -> l.startsWith("info depth ")).toList();
         assertFalseEmpty(infos);
         int maxDepthSeen = infos.stream()
                 .mapToInt(l -> Integer.parseInt(l.split("\\s+")[2]))
@@ -98,7 +98,7 @@ class UciFixedNodeSearchTest {
         String bestmove = harness.awaitLine(l -> l.startsWith("bestmove "), TIMEOUT);
         assertNotNull(bestmove);
         assertTrue(isLegalMoveLine(START, bestmove));
-        List<String> infos = harness.linesMatching(l -> l.startsWith("info depth "));
+        List<String> infos = harness.history().stream().filter(l -> l.startsWith("info depth ")).toList();
         int maxDepthSeen = infos.stream()
                 .mapToInt(l -> Integer.parseInt(l.split("\\s+")[2]))
                 .max()
@@ -142,7 +142,7 @@ class UciFixedNodeSearchTest {
         String bestmove = harness.awaitLine(l -> l.startsWith("bestmove "), TIMEOUT);
         assertNotNull(bestmove);
         assertTrue(isLegalMoveLine(START, bestmove));
-        String drained = harness.awaitLine(l -> l.contains("event=drained"), TIMEOUT);
+        String drained = harness.awaitDiagnostic(l -> l.contains("event=drained"), TIMEOUT);
         assertNotNull(drained);
         assertTrue(drained.contains("helper_pending=0"), "Expected all helpers drained: " + drained);
         harness.barrier();
@@ -171,7 +171,7 @@ class UciFixedNodeSearchTest {
         String bestmove = harness.awaitLine(l -> l.startsWith("bestmove "), TIMEOUT);
         assertNotNull(bestmove);
         assertTrue(isLegalMoveLine(START, bestmove));
-        List<String> infos = harness.linesMatching(l -> l.startsWith("info depth "));
+        List<String> infos = harness.history().stream().filter(l -> l.startsWith("info depth ")).toList();
         if (!infos.isEmpty()) {
             long lastNodes = parseNodesFromInfoLine(infos.get(infos.size() - 1));
             assertTrue(lastNodes <= 300L, "Reported nodes (" + lastNodes + ") must not exceed limit 300");
@@ -186,7 +186,7 @@ class UciFixedNodeSearchTest {
             runOne.send("position startpos");
             runOne.send("go nodes 500");
             firstMove = runOne.awaitLine(l -> l.startsWith("bestmove "), TIMEOUT);
-            firstInfos = runOne.linesMatching(l -> l.startsWith("info depth "));
+            firstInfos = runOne.history().stream().filter(l -> l.startsWith("info depth ")).toList();
         }
         String secondMove;
         List<String> secondInfos;
@@ -194,7 +194,7 @@ class UciFixedNodeSearchTest {
             runTwo.send("position startpos");
             runTwo.send("go nodes 500");
             secondMove = runTwo.awaitLine(l -> l.startsWith("bestmove "), TIMEOUT);
-            secondInfos = runTwo.linesMatching(l -> l.startsWith("info depth "));
+            secondInfos = runTwo.history().stream().filter(l -> l.startsWith("info depth ")).toList();
         }
 
         assertNotNull(firstMove);
