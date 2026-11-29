@@ -73,7 +73,11 @@ Hypotheses, not established:
 | E-5 showed parity at 60+0.6 | Withdrawn, see above. |
 | Quantization error is small next to the rest | Holds: 5 to 22 cp on nets that differ from Classical by hundreds of cp. |
 
-## Screening protocol (proposed, not run)
+## Screening execution record (2026-11-29): Stage 1 complete, 0 / 11 survived
+
+Stage 0 verification and Stage 1 screening (`660` games total: `11` networks by `60` games / `30` opening pairs each) are complete against integrated Classical `develop` (`b343aeaa88c34202b2aa94c296aece27ebcede75`, JAR SHA-256 `a6ca51b91d859879d1f53e183a54c8f4e4c38fa80f5d76819d7482af17f74a9d`, `tc=5+0.05`, `concurrency=6`, `engine_threads=1`, `seed=197`, `noob_3moves.epd`, `StrictNnue=true`, preflight and resource monitoring verified; artifacts under `tools/output/nnue-stage1-screening-2026-11-29/`). Every candidate finished all `60` games in `COMPLETE_CAP` with `0` abandoned or unterminated games and intact `.nnue` SHA-256 identity. **Zero (`0 / 11`) networks cleared the `0.10` elimination threshold**: highest scores were `E-3` at `0.0583` (`3-56-1`, `95% CI [0.0013, 0.1153]`, `-483.2 +/- 393.3` Elo), `P4IV-001` at `0.0500` (`2-56-2`), and `P5-treatment-selected` at `0.0500` (`2-56-2`), with the remaining eight networks scoring `0.0000` to `0.0333`. **Stage 2 is not launched, and no further matches are authorized on these historical checkpoints.**
+
+## Screening protocol (proposed, executed through Stage 1)
 
 Opponent is the current Vex Classical: the same jar with `EvalType=Classical`, so only the evaluator differs. `tools/fixed_count_match.py` (with `--new-option EvalType=NNUE --new-option EvalFile=<net>`, the same jar for both sides, `noob_3moves.epd`, a recorded seed, 5+0.05, one thread each) already does the games and validates completion with `match_validation.py`. Under the repository policy (`CLAUDE.md` section 6) Threads=1 strength runs may use the qualified WSL2 setup through `tools/sprt_linux.py`, under the controls in `2026-11-24-wsl2-operational-qualification.md` (headroom gate, recorded identities, paired openings, resource monitoring) and recorded as "WSL, qualified"; native Windows stays the default and is required for anything outside that policy. Every NNUE side is checked first for an `info string NNUE network loaded: <uuid>` line and no `Failed to load` line.
 
