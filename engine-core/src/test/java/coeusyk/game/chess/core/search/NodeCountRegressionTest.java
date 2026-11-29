@@ -22,11 +22,11 @@ class NodeCountRegressionTest {
     };
 
     private static final long[] EXPECTED_NODES = {
-        14312, // #262: pin-aware SEE (was 14776). Same best move, score and PV; verified against a legal-move SEE oracle.
-        1287,
-        32082, // #262: pin-aware SEE (was 32267). Same best move, score and PV.
-        6128, // Legal EP hashing omits c6 when b5xc6 would expose the king to the h5 rook.
-        7831, // #287: blanket mate-range TT cutoff guard (was 7829). Same best move d7d2, score 1567 and 8-move PV.
+        17591, // Phase 22 candidate C (retuned scalars, depth 8).
+        1349, // Phase 22 candidate C (retuned scalars, depth 8).
+        44547, // Phase 22 candidate C (retuned scalars, depth 8).
+        7383, // Phase 22 candidate C (retuned scalars, depth 8).
+        8163, // Phase 22 candidate C (retuned scalars, depth 8).
     };
 
     @Test

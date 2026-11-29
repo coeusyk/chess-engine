@@ -74,7 +74,7 @@ class EvaluatorQuickWinParityTest {
         Evaluator eval = new Evaluator();
         assertEquals(0, parseHangingCp(eval.explainEval(defended)),
                 "Defended knight must not incur hanging penalty");
-        assertEquals(-40, parseHangingCp(eval.explainEval(undefended)),
+        assertEquals(-26, parseHangingCp(eval.explainEval(undefended)),
                 "Undefended knight must incur hanging penalty");
     }
 
