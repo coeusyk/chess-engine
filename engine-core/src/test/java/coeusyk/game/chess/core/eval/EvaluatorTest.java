@@ -128,15 +128,15 @@ class EvaluatorTest {
         // causing ~−44 Elo regression versus the pre-tuning baseline (SPRT #142 post-mortem).
         // eval-mode tuning is now gated behind --experimental. (See issue tracker.)
         assertEquals(100,  Evaluator.mgMaterialValue(1));  // Pawn
-        assertEquals(391,  Evaluator.mgMaterialValue(2));  // Knight
-        assertEquals(428,  Evaluator.mgMaterialValue(3));  // Bishop
-        assertEquals(558,  Evaluator.mgMaterialValue(4));  // Rook
+        assertEquals(390,  Evaluator.mgMaterialValue(2));  // Knight
+        assertEquals(429,  Evaluator.mgMaterialValue(3));  // Bishop
+        assertEquals(554,  Evaluator.mgMaterialValue(4));  // Rook
         assertEquals(1200, Evaluator.mgMaterialValue(5));  // Queen
 
-        assertEquals(89,   Evaluator.egMaterialValue(1));  // Pawn
+        assertEquals(88,   Evaluator.egMaterialValue(1));  // Pawn
         assertEquals(287,  Evaluator.egMaterialValue(2));  // Knight
-        assertEquals(311,  Evaluator.egMaterialValue(3));  // Bishop
-        assertEquals(555,  Evaluator.egMaterialValue(4));  // Rook
+        assertEquals(312,  Evaluator.egMaterialValue(3));  // Bishop
+        assertEquals(552,  Evaluator.egMaterialValue(4));  // Rook
         assertEquals(1040, Evaluator.egMaterialValue(5));  // Queen
     }
 

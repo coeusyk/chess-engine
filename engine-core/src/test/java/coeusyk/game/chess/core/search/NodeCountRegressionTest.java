@@ -22,11 +22,11 @@ class NodeCountRegressionTest {
     };
 
     private static final long[] EXPECTED_NODES = {
-        14312, // #262: pin-aware SEE (was 14776). Same best move, score and PV; verified against a legal-move SEE oracle.
-        1287,
-        32241, // Combined #315+#316 candidate B (#278).
-        5688, // Combined #315+#316 candidate B (#278; verifying combined count).
-        7827, // Combined #315+#316 candidate B (#278).
+        16706, // Phase 22 candidate D (retuned scalars, depth 8).
+        1349, // Phase 22 candidate D (retuned scalars, depth 8).
+        32595, // Phase 22 candidate D (retuned scalars, depth 8).
+        6743, // Phase 22 candidate D (retuned scalars, depth 8).
+        7921, // Phase 22 candidate D (retuned scalars, depth 8).
     };
 
     @Test

@@ -231,7 +231,8 @@ class SearchRegressionTest {
             //     c1b2, c4c5, b4b5 win; choice is eval-dependent.
             // Phase 21 PVS changes the depth-8 preference to c1b2. At depth 9 it keeps
             // the same score and continuation structure as c1d2; both king approaches win.
-            Arguments.of("P5",  P5_FEN,  "c1b2"),
+            // Phase 22 candidate D: c1d2 and c1b2 both win (d18 +6.8 to +12.2 pawns on this engine); eval-dependent choice.
+            Arguments.of("P5",  P5_FEN,  "c1d2"),
             Arguments.of("P6",  P6_FEN,  "f4f5"),
             // P7: 8/3P4/8/8/8/8/8/3K1k2 — Kd1+Pd7 vs Kf1. d7d8q (immediate promotion)
             //     and d1d2 (king advance toward f1 before promoting) both win. d7d8q gains
@@ -263,7 +264,8 @@ class SearchRegressionTest {
             //     Updated 2026-04-10: CLOP phase-13 params baked in (K=2,B=1,R=7,Q=3,H=73,T=17).
             //     Eval shift returns depth-8 preference to d3d4 (centralise toward d5 key square).
             //     All of d3d4, d3e4, d3c4 win; equivalent.
-            Arguments.of("P9",  P9_FEN,  "d3d4"),
+            // Phase 22 candidate D: d3e4 and d3d4 score within 0.2 pawns at depth 18 on this engine; equivalent.
+            Arguments.of("P9",  P9_FEN,  "d3e4"),
             // P10: e3d3 and e3f3 are symmetric king moves to break direct e-file opposition.
             //      Both win; choice is eval-dependent (d3/f3 equidistant for central pawn).
             //      Updated 2026-04-03: SEE-based hanging-piece penalty reverted to cheap
@@ -388,7 +390,8 @@ class SearchRegressionTest {
             //     g1g5 (centralising rook to 5th) is now preferred over pawn push h2h4.
             //     Both g1g5 and h2h4 win; choice is eval-dependent.
             Arguments.of("E8",  E8_FEN,  "g1g5"),
-            Arguments.of("E9",  E9_FEN,  "d3e3"),
+            // Phase 22 candidate D: d3c3 and d3e3 score within 0.2 pawns at depth 18 on this engine; equivalent.
+            Arguments.of("E9",  E9_FEN,  "d3c3"),
             Arguments.of("E10", E10_FEN, "a2a6")
         );
     }
