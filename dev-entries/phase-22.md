@@ -302,6 +302,26 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 
 **Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164417214) passed on `9fd6065` on GitHub-hosted Ubuntu. No local Maven run.
 
+### [2026-11-28] Tuner acceptance coverage (#274)
+
+**Built:** Extended exact core and tuner parity to at least 1,000 distinct positions actually compared. Added a fixed-depth smoke test against a deliberately weakened material evaluation and a monotone convergence check on a known two-variable quadratic.
+
+**Decisions Made:** Reuse the seeded game and sparse-position generators and keep the hand-picked cases for edge-file pawns and opposite-flank kings. Keep the existing exclusion for Classical mop-up, which the tuner intentionally omits. Use color-mirrored tactical games where normal parameters draw by capturing the queen and crippled parameters retreat into mate. Exercise the real smoke runner with both colors and retain the existing clamp, non-convergence, rollback, and mirrored-split tests.
+
+**Broke / Fixed:** The prior smoke regressions used identical parameter arrays and verified mate attribution. The new fixture makes the result depend on the two different evaluators. The quadratic test checks the objective after each exact line-search step, alongside the existing direction and bound tests.
+
+**Measurements:** Verification uses the GitHub-hosted test suites. No native benchmarks, tuning run, or strength experiment was run.
+
+### [2026-11-28] Pinned NNUE configuration for SPRT launchers (#330)
+
+**Built:** Connected both SPRT launchers to the fixed-count preflight contract, with per-engine UUID and SHA-256 pins and recorded effective UCI configurations.
+
+**Decisions Made:** Keep the existing per-engine options and Classical argument manifest. The PowerShell launcher passes its exact argument array to Python as UTF-8 JSON so both launchers use the same validation. Keep the preflight records alongside the run and recheck both JARs and pinned network files after writing them.
+
+**Broke / Fixed:** The SPRT launchers accepted NNUE options without checking identity or strict-mode readiness. The targeted test reproduced the missing-pin path before the guard was added.
+
+**Measurements:** Stub-based verification only. No NNUE match, training, tuning, or native benchmark was run.
+
 ### [2026-11-28] PGN post-processing pipeline verification (#181)
 
 **Built:** Added cross-platform SPRT and manual-game post-processing with quarantine, diagnostics, and optional Stockfish labels.
@@ -310,4 +330,4 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 
 **Broke / Fixed:** Fixed Python 3.14 dynamic validator registration and the trainer's missing `time` import. The timeout test uses a mock engine to force the failure and verify recovery. The focused independent review found a cache provenance gap on restart, and the follow-up passed after the SHA-256 and UCI ID check in `7bf702f`.
 
-**Measurements:** Seven local stdlib and stub tests passed in 0.106s. [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164888896) passed on `b09defe`, including the post-JAR Java-to-Python test. [Trainer CI](https://github.com/coeusyk/chess-engine/actions/runs/46165133763) passed on `7bf702f`. Both ran on GitHub-hosted Ubuntu. Local acceptance still requires the eight-manual-game diagnostics demonstration and a representative completed SPRT archive run after #337. The optional real Stockfish run is also deferred.
+**Measurements:** Seven local stdlib and stub tests passed in 0.106s. [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164888896) passed on `b09defe`, including the post-JAR Java-to-Python test. [Trainer CI](https://github.com/coeusyk/chess-engine/actions/runs/46165133763) passed on `7bf702f`. Local archive acceptance passed on the 8 historical manual games (`47` diagnostic events: `29` eval-outcome divergences, `13` repetitions after advantage, `5` mate conversion failures; `71` unique FEN4 quiet positions; `Stockfish 18` `go nodes 50000` mode `689` entries / `1,044` cache hits) and the terminated `#337` SPRT archive (default mode quarantined `12,112` games; `--include-quarantined` processed `12,112` games, `126,629` unique FEN4 quiet positions, `11,388` pre-blunders, `86,500` diagnostic events).

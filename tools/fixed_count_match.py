@@ -85,85 +85,25 @@ def build_record(*, args: argparse.Namespace, cutechess: str, java: str, new_jar
     return record
 
 
-_NNUE_OPTION_NAMES = {"evaltype", "evalfile", "strictnnue"}
-
-
-def _nnue_intent(config: Any) -> bool:
-    """True when the engine's options mention an NNUE option in any case, or ask for an NNUE EvalType in any case."""
-    for name, value in config.options:
-        if name.casefold() in _NNUE_OPTION_NAMES:
-            return True
-    return False
-
-
 def verify_nnue_sides(args: argparse.Namespace, cc_args: Sequence[str]) -> Dict[str, Any]:
-    """Pre-flight of the exact engine configurations in `cc_args` when any side runs EvalType=NNUE (#330).
-
-    The engine's StrictNnue option only acts on what the engine is told, so a misspelled or duplicated option,
-    a JAR without the option or a network that is not the pinned one is caught here, before Cute Chess starts.
-    Every side of an NNUE run is checked (duplicate and unadvertised options matter on the baseline too); an
-    NNUE side also needs its pinned uuid and SHA-256. A Classical-only run returns {} and is not touched."""
     try:
-        configs = {side: nnue_preflight.effective_engine_config(cc_args, name) for side, name in (("new", "NEW"), ("old", "OLD"))}
+        return nnue_preflight.verify_match(cc_args, nnue_preflight.match_pins(args))
     except nnue_preflight.PreflightError as error:
-        raise LauncherError(f"The engine arguments cannot be verified: {error}") from error
-    # Gate on intent, not on an exact match: the engine lower-cases option names, compares the EvalType value
-    # ignoring case and lets the last duplicate win, so `evaltype=NNUE`, `EvalType=nnue` and a repeated EvalType
-    # would all select NNUE while an exact-case test saw a Classical run. Any option that looks like one of the
-    # NNUE options sends the side through the pre-flight, whose structural checks then reject it.
-    intent_sides = [side for side, config in configs.items() if _nnue_intent(config)]
-    nnue_sides = [side for side in intent_sides if configs[side].option("EvalType") == "NNUE"]
-    pins = {side: (getattr(args, f"{side}_nnue_uuid"), getattr(args, f"{side}_nnue_sha256")) for side in configs}
-    if not intent_sides:
-        if any(uuid or sha for uuid, sha in pins.values()):
-            raise LauncherError("NNUE pins were given but no side has EvalType=NNUE.")
-        return {}
-    records: Dict[str, Any] = {}
-    for side, config in configs.items():
-        uuid, sha = pins[side]
-        if side in nnue_sides:
-            if not uuid or not sha:
-                raise LauncherError(f"The {side} engine runs EvalType=NNUE and needs --{side}-nnue-uuid and "
-                                    f"--{side}-nnue-sha256: a screening run must name the network it tests.")
-            side_pins = nnue_preflight.Pins(uuid, sha)
-        elif uuid or sha:
-            raise LauncherError(f"NNUE pins were given for the {side} engine, which is not EvalType=NNUE.")
-        else:
-            side_pins = None
-        try:
-            records[side] = nnue_preflight.preflight(config, side_pins)
-        except nnue_preflight.PreflightError as error:
-            raise LauncherError(f"NNUE pre-flight failed for the {side} engine (status {error.code}): {error}") from error
-    return records
+        raise LauncherError(str(error)) from error
 
 
 def recheck_nnue_sides(records: Mapping[str, Any], cc_args: Sequence[str]) -> None:
-    """Immediately before launch: the network files must still be the ones the pre-flight verified."""
-    for side, record in records.items():
-        config = nnue_preflight.effective_engine_config(cc_args, side.upper())
-        try:
-            nnue_preflight.recheck(record, config.option("EvalFile"))
-        except nnue_preflight.PreflightError as error:
-            raise LauncherError(f"The {side} network file failed the re-check before launch: {error}") from error
+    try:
+        nnue_preflight.recheck_match(records, cc_args)
+    except nnue_preflight.PreflightError as error:
+        raise LauncherError(str(error)) from error
 
 
 def refuse_aliases(outputs: Mapping[str, Optional[str]], inputs: Mapping[str, Optional[str]]) -> None:
-    """No output file may be, or resolve (symlinks included) to, an input or another output. The launcher writes the
-    manifest, the provenance, the log and the PGN, and an output that aliased a verified JAR or book would destroy
-    it after its hash had been checked and before Cute Chess loaded it."""
-    def same(a: str, b: str) -> bool:
-        if os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b)):
-            return True
-        return os.path.exists(a) and os.path.exists(b) and os.path.samefile(a, b)
-
-    given_outputs = [(name, path) for name, path in outputs.items() if path]
-    for i, (name, path) in enumerate(given_outputs):
-        for other_name, other in given_outputs[i + 1:]:
-            if same(path, other):
-                raise LauncherError(f"{name} and {other_name} are the same file.")
-        for input_name, input_path in inputs.items():
-            if input_path and same(path, input_path):
-                raise LauncherError(f"{name} is the same file as the {input_name}; refusing to overwrite an input.")
+    try:
+        nnue_preflight.refuse_aliases(outputs, inputs)
+    except nnue_preflight.PreflightError as error:
+        raise LauncherError(str(error)) from error
 
 
 def check_expected(expected: Mapping[str, Any], actual: Mapping[str, Any]) -> None:

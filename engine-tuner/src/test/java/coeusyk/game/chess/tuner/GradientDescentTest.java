@@ -302,6 +302,38 @@ class GradientDescentTest {
     }
 
     @Test
+    void lbfgsDirectionsWithExactLineSearchConvergeMonotonicallyOnAConvexQuadratic() {
+        // f(x, y) = (x² + 4y²) / 2. For direction d = H*g, the exact step is (g·d)/(d·A*d).
+        double x = 2.0;
+        double y = 1.0;
+        double objective = 0.5 * x * x + 2.0 * y * y;
+        double[][] steps = new double[2][];
+        double[][] gradientChanges = new double[2][];
+        double[] inverseCurvatures = new double[2];
+
+        for (int i = 0; i < 2; i++) {
+            double[] gradient = {x, 4.0 * y};
+            double[] direction = GradientDescent.lbfgsDirection(
+                    gradient, steps, gradientChanges, inverseCurvatures, i, i);
+            double dx = direction[0];
+            double dy = direction[1];
+            double step = (gradient[0] * dx + gradient[1] * dy) / (dx * dx + 4.0 * dy * dy);
+            double sx = -step * dx;
+            double sy = -step * dy;
+            steps[i] = new double[]{sx, sy};
+            gradientChanges[i] = new double[]{sx, 4.0 * sy};
+            inverseCurvatures[i] = 1.0 / (sx * sx + 4.0 * sy * sy);
+            x += sx;
+            y += sy;
+            double next = 0.5 * x * x + 2.0 * y * y;
+            assertTrue(next < objective, "Each exact line-search step must decrease the objective");
+            objective = next;
+        }
+
+        assertEquals(0.0, objective, 1e-12, "The two-dimensional quadratic should converge in two steps");
+    }
+
+    @Test
     void lbfgsDirectionSatisfiesTheSecantEquationForTheNewestPair() {
         // BFGS maps the newest y back to its s: H * y_k = s_k. A mixed step makes the pairs non-orthogonal,
         // so a wrong loop order or a wrong alpha pairing shows up.

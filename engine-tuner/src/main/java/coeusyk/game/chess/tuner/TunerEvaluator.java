@@ -256,6 +256,21 @@ public final class TunerEvaluator {
     }
 
     /**
+     * Mean squared error over all positions using {@link #evaluateStatic(PositionData, double[])}
+     * (integer evaluation without qsearch, matching production arithmetic aside from MopUp).
+     */
+    public static double computeStaticMse(List<LabelledPosition> positions, double[] params, double k) {
+        return positions.parallelStream()
+                .mapToDouble(lp -> {
+                    double sig = sigmoid(evaluateStatic(lp.pos(), params), k);
+                    double err = lp.outcome() - sig;
+                    return err * err;
+                })
+                .average()
+                .orElse(0.0);
+    }
+
+    /**
      * Mean squared error over all positions using the Texel sigmoid.
      * Runs in parallel for throughput.
      */
@@ -872,8 +887,8 @@ public final class TunerEvaluator {
         addPawnStructureFeatures(pos, tmp, mgTaper, egTaper);
 
         // 4. King safety – linear parts only (MG only, then tapered by mgTaper).
-        //    Returns 8 king-zone attacker counts for the non-linear penalty.
-        int[] atkCounts = addKingSafetyLinearFeatures(pos, tmp, mgTaper);
+        //    Returns attacker counts plus opposite-flank shield/open-file counts when needed.
+        int[] ksData = addKingSafetyLinearFeatures(pos, tmp, mgTaper);
 
         // 5. Bishop pair bonus (tapered)
         addBishopPairFeatures(pos, tmp, mgTaper, egTaper);
@@ -922,11 +937,15 @@ public final class TunerEvaluator {
             }
         }
 
+        float oppMgTaper = ksData[8] != 0 ? mgTaper : 0.0f;
         return new PositionFeatures(outcome, phase, indices, weights,
-                (short) atkCounts[0], (short) atkCounts[1],
-                (short) atkCounts[2], (short) atkCounts[3],
-                (short) atkCounts[4], (short) atkCounts[5],
-                (short) atkCounts[6], (short) atkCounts[7]);
+                (short) ksData[0], (short) ksData[1],
+                (short) ksData[2], (short) ksData[3],
+                (short) ksData[4], (short) ksData[5],
+                (short) ksData[6], (short) ksData[7],
+                oppMgTaper,
+                (byte) ksData[9],  (byte) ksData[10], (byte) ksData[11], (byte) ksData[12],
+                (byte) ksData[13], (byte) ksData[14], (byte) ksData[15], (byte) ksData[16]);
     }
 
     /** Pieces bitboard accessor by type and color (feature extraction helper). */
@@ -1127,16 +1146,25 @@ public final class TunerEvaluator {
             bQ_ = countAttackers(pos.getWhiteQueens(),  Piece.Queen,  zone, allOcc);
         }
 
-        // kingSafety = white_side − black_side, goes into mgScore → scale by mgTaper.
-        // Shield bonus: positive means white side better protected.
-        tmp[EvalParams.IDX_SHIELD_RANK2]   += (wShield2 - bShield2) * mgTaper;
-        tmp[EvalParams.IDX_SHIELD_RANK3]   += (wShield3 - bShield3) * mgTaper;
-        // Open-file: openFiles(white) = -(wOpen*OPEN + wHalfOpen*HALF);
-        // net kingSafety = -(wOpen-bOpen)*OPEN - (wHalfOpen-bHalfOpen)*HALF
-        tmp[EvalParams.IDX_OPEN_FILE]      += -(wOpen     - bOpen)     * mgTaper;
-        tmp[EvalParams.IDX_HALF_OPEN_FILE] += -(wHalfOpen - bHalfOpen) * mgTaper;
+        boolean oppFlank = wKingBb != 0 && bKingBb != 0 && oppositeFlanks(wKingBb, bKingBb);
+        if (!oppFlank) {
+            // kingSafety = white_side − black_side, goes into mgScore → scale by mgTaper.
+            // Shield bonus: positive means white side better protected.
+            tmp[EvalParams.IDX_SHIELD_RANK2]   += (wShield2 - bShield2) * mgTaper;
+            tmp[EvalParams.IDX_SHIELD_RANK3]   += (wShield3 - bShield3) * mgTaper;
+            // Open-file: openFiles(white) = -(wOpen*OPEN + wHalfOpen*HALF);
+            // net kingSafety = -(wOpen-bOpen)*OPEN - (wHalfOpen-bHalfOpen)*HALF
+            tmp[EvalParams.IDX_OPEN_FILE]      += -(wOpen     - bOpen)     * mgTaper;
+            tmp[EvalParams.IDX_HALF_OPEN_FILE] += -(wHalfOpen - bHalfOpen) * mgTaper;
+            return new int[]{ wN_, wB_, wR_, wQ_, bN_, bB_, bR_, bQ_, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+        }
 
-        return new int[]{ wN_, wB_, wR_, wQ_, bN_, bB_, bR_, bQ_ };
+        return new int[]{
+            wN_, wB_, wR_, wQ_, bN_, bB_, bR_, bQ_,
+            1,
+            wShield2, wShield3, wOpen, wHalfOpen,
+            bShield2, bShield3, bOpen, bHalfOpen
+        };
     }
 
     /** Counts pawns in the two rank-layer shield in front of the king (castled only). */
