@@ -56,14 +56,14 @@ public class Evaluator {
      * evaluation time, consistent with all other overrideable EvalParams fields.
      */
     public static final EvalConfig DEFAULT_CONFIG = new EvalConfig(
-        /* bishopPairMg/Eg   */ 29, 52,
-        /* rook7thMg/Eg      */ 0, 32,
-        /* rookOpenMg/Eg     */ 50, 0,
-        /* rookSemiMg/Eg     */ 18, 19,
-        /* knightOutpostMg/Eg*/ 40, 30,
-        /* connectedPawnMg/Eg*/ 9, 4,
-        /* backwardPawnMg/Eg */ 0, 0,
-        /* rookBehindMg/Eg   */ 12, 4
+        /* bishopPairMg/Eg   */ 31, 55,
+        /* rook7thMg/Eg      */ 0, 28,
+        /* rookOpenMg/Eg     */ 53, 0,
+        /* rookSemiMg/Eg     */ 13, 13,
+        /* knightOutpostMg/Eg*/ 42, 29,
+        /* connectedPawnMg/Eg*/ 10, 4,
+        /* backwardPawnMg/Eg */ 13, 11,
+        /* rookBehindMg/Eg   */ 21, 13
     );
 
     private final EvalConfig config;
@@ -85,16 +85,16 @@ public class Evaluator {
         PHASE_WEIGHTS[Piece.Queen]  = 4;
 
         MG_MATERIAL[Piece.Pawn]   = 100;
-        MG_MATERIAL[Piece.Knight] = 391;
-        MG_MATERIAL[Piece.Bishop] = 428;
-        MG_MATERIAL[Piece.Rook]   = 558;
+        MG_MATERIAL[Piece.Knight] = 390;
+        MG_MATERIAL[Piece.Bishop] = 429;
+        MG_MATERIAL[Piece.Rook]   = 554;
         MG_MATERIAL[Piece.Queen]  = 1200;
         MG_MATERIAL[Piece.King]   = 0;
 
-        EG_MATERIAL[Piece.Pawn]   = 89;
+        EG_MATERIAL[Piece.Pawn]   = 88;
         EG_MATERIAL[Piece.Knight] = 287;
-        EG_MATERIAL[Piece.Bishop] = 311;
-        EG_MATERIAL[Piece.Rook]   = 555;
+        EG_MATERIAL[Piece.Bishop] = 312;
+        EG_MATERIAL[Piece.Rook]   = 552;
         EG_MATERIAL[Piece.Queen]  = 1040;
         EG_MATERIAL[Piece.King]   = 0;
 
@@ -106,7 +106,7 @@ public class Evaluator {
         EG_MOBILITY[Piece.Knight] = 1;
         EG_MOBILITY[Piece.Bishop] = 3;
         EG_MOBILITY[Piece.Rook]   = 2;
-        EG_MOBILITY[Piece.Queen]  = 6;
+        EG_MOBILITY[Piece.Queen]  = 7;
 
         MOBILITY_BASELINE[Piece.Knight] = 4;
         MOBILITY_BASELINE[Piece.Bishop] = 7;
