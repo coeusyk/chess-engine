@@ -321,3 +321,13 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 **Broke / Fixed:** The SPRT launchers accepted NNUE options without checking identity or strict-mode readiness. The targeted test reproduced the missing-pin path before the guard was added.
 
 **Measurements:** Stub-based verification only. No NNUE match, training, tuning, or native benchmark was run.
+
+### [2026-11-29] Classical evaluation quick-win optimizations (#277)
+
+**Built:** Isolated and verified three search-invariant Classical evaluation optimizations: zero-weight `backwardPawnCount()` guards in `Evaluator` and `TunerEvaluator.backwardPawn()`, `AttackTables.KNIGHT_ATTACKS[sq]` lookup in `Attacks.knightAttacks(int)`, and reuse of piece attack masks from `Evaluator.computeMobilityAndAttack()` to eliminate `Board.recomputeAttackedSquares()` on the evaluation hot path.
+
+**Decisions Made:** Keep `TunerEvaluator.addBackwardPawnFeatures()` unconditional so Texel gradient and Fisher diagnostics remain unchanged when starting weights are zero. Preserve zero heap allocation in `Evaluator` by storing accumulated attack masks in primitive `tempWhiteAttacks` and `tempBlackAttacks` fields. Preserve standalone patches and native paired benchmark evidence under `tools/measure-277/`.
+
+**Broke / Fixed:** Added `EvaluatorQuickWinParityTest` to pin nonzero backward-pawn config activity, full knight-table equivalence across all 64 squares, and exact inclusion of friendly-defended squares in reused attack masks for `hangingPenalty`.
+
+**Measurements:** `engine-core` and `engine-tuner` test suites pass after merging `develop` (`8b2cc91`). Deterministic `--bench 13` node count is unchanged at `23,222,204` (`17,543` PV evals, `26,202,800` cut evals) across all four isolated builds. Seven-paired-run native Windows `--bench-raw 13` measurements (`28` interleaved runs) improved median NPS from `368,220` (`base-a09303d`) to `384,441` (`slice1`, `+3.77%`, `7/7` pairs), `388,610` (`slice12`, `+1.06%`, `7/7` pairs), and `395,614` (`slice123`, `+1.87%` incremental, `+7.09%` median / `+7.31%` mean overall vs `base`, `7/7` pairs). No playing-strength claim is made from NPS alone.
