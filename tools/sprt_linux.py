@@ -150,6 +150,9 @@ def load_match_validation():
     if spec is None or spec.loader is None:
         raise LauncherError("tools/match_validation.py is missing: completion cannot be validated.")
     module = importlib.util.module_from_spec(spec)
+    # dataclasses looks its module up in sys.modules, so a module executed without being registered fails at its first
+    # @dataclass on Python 3.12+ on Windows (found when the Phase 22 screen finished its games and then crashed here).
+    sys.modules["match_validation"] = module
     spec.loader.exec_module(module)
     return module
 
