@@ -25,7 +25,7 @@ class NodeCountRegressionTest {
         14312, // #262: pin-aware SEE (was 14776). Same best move, score and PV; verified against a legal-move SEE oracle.
         1287,
         32241, // Combined #315+#316 candidate B (#278).
-        5688, // Combined #315+#316 candidate B (#278; verifying combined count).
+        6525, // Combined #315+#316 candidate B (#278).
         7827, // Combined #315+#316 candidate B (#278).
     };
 
