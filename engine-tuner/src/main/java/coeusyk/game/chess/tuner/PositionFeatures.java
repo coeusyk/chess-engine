@@ -225,6 +225,53 @@ public final class PositionFeatures {
         }
     }
 
+    /**
+     * Accumulates per-position squared Gauss-Newton curvature {@code gnScale * (dEval/dParam[i])^2}
+     * into {@code diagH[]}, where {@code gnScale = 2 * (sigmoid*(1-sigmoid)*K*ln(10)/400)^2}.
+     */
+    void accumulateGaussNewtonDiag(double[] diagH, double[] params, double gnScale) {
+        for (int k = 0; k < indices.length; k++) {
+            double w = weights[k];
+            diagH[indices[k]] += gnScale * w * w;
+        }
+        double wW  = wN * params[EvalParams.IDX_ATK_KNIGHT]
+                   + wB * params[EvalParams.IDX_ATK_BISHOP]
+                   + wR * params[EvalParams.IDX_ATK_ROOK]
+                   + wQ * params[EvalParams.IDX_ATK_QUEEN];
+        double wBk = bN * params[EvalParams.IDX_ATK_KNIGHT]
+                   + bB * params[EvalParams.IDX_ATK_BISHOP]
+                   + bR * params[EvalParams.IDX_ATK_ROOK]
+                   + bQ * params[EvalParams.IDX_ATK_QUEEN];
+        double pf      = phase / 24.0;
+        double sGradW  = safetyGradient(wW);
+        double sGradBk = safetyGradient(wBk);
+        double kss     = params[EvalParams.IDX_KING_SAFETY_SCALE] / 100.0;
+        double pKss    = pf * kss;
+        double dN = pKss * (-sGradW * wN + sGradBk * bN);
+        double dB = pKss * (-sGradW * wB + sGradBk * bB);
+        double dR = pKss * (-sGradW * wR + sGradBk * bR);
+        double dQ = pKss * (-sGradW * wQ + sGradBk * bQ);
+        diagH[EvalParams.IDX_ATK_KNIGHT] += gnScale * dN * dN;
+        diagH[EvalParams.IDX_ATK_BISHOP] += gnScale * dB * dB;
+        diagH[EvalParams.IDX_ATK_ROOK]   += gnScale * dR * dR;
+        diagH[EvalParams.IDX_ATK_QUEEN]  += gnScale * dQ * dQ;
+        double baseKsSafety = (-safetyEval(wW) + safetyEval(wBk)) * pf / 100.0;
+        diagH[EvalParams.IDX_KING_SAFETY_SCALE] += gnScale * baseKsSafety * baseKsSafety;
+        if (oppMgTaper != 0.0f) {
+            double oppScale = coeusyk.game.chess.core.eval.EvalParams.OPPOSITE_FLANK_SHIELD_SCALE / 100.0;
+            double wScale = (wW > wBk) ? oppScale : 1.0;
+            double bScale = (wBk > wW) ? oppScale : 1.0;
+            double dS2 = oppMgTaper * (wScale * wS2 - bScale * bS2);
+            double dS3 = oppMgTaper * (wScale * wS3 - bScale * bS3);
+            double dOp = -oppMgTaper * (wScale * wOp - bScale * bOp);
+            double dHo = -oppMgTaper * (wScale * wHo - bScale * bHo);
+            diagH[EvalParams.IDX_SHIELD_RANK2]   += gnScale * dS2 * dS2;
+            diagH[EvalParams.IDX_SHIELD_RANK3]   += gnScale * dS3 * dS3;
+            diagH[EvalParams.IDX_OPEN_FILE]      += gnScale * dOp * dOp;
+            diagH[EvalParams.IDX_HALF_OPEN_FILE] += gnScale * dHo * dHo;
+        }
+    }
+
     // =========================================================================
     // Factory
     // =========================================================================

@@ -39,14 +39,14 @@ public final class GradientDescent {
 
     /** Early-stop if relative MSE improvement falls below this threshold for CONVERGENCE_PATIENCE consecutive iterations. */
     private static final double CONVERGENCE_THRESHOLD = 5e-4;  // 0.05% per iteration
+    /** Finer relative MSE threshold for continuous projected L-BFGS line search steps. */
+    private static final double LBFGS_CONVERGENCE_THRESHOLD = 1e-6;
     /** Number of consecutive iterations that must see MSE delta below CONVERGENCE_THRESHOLD before stopping. */
     private static final int    CONVERGENCE_PATIENCE   = 10;
 
-    // Logarithmic barrier hyperparameters (Issue #134)
-    // Barrier pushes scalar params away from PARAM_MIN, replacing the hard lower-bound clamp.
-    // gamma is annealed per-iteration: gamma_t = BARRIER_GAMMA_INIT * BARRIER_ANNEAL_RATE^(t-1)
-    private static final double BARRIER_GAMMA_INIT  = 0.001;
-    private static final double BARRIER_ANNEAL_RATE = 0.99;
+    private static final double ARMIJO_C1 = 1e-4;
+    private static final int    MAX_BACKTRACK_STEPS = 25;
+    private static final double MAX_INIT_STEP_CP = 50.0;
 
     private GradientDescent() {}
 
@@ -110,19 +110,8 @@ public final class GradientDescent {
         for (int iter = 1; iter <= maxIters; iter++) {
             Instant iterStart = Instant.now();
 
-            // Compute gradient via finite difference
+            // Compute analytical gradient (box constraints enforced via clamping below)
             double[] grad = computeGradient(positions, params, k);
-
-            // Apply logarithmic barrier gradient to scalar params to push away from PARAM_MIN.
-            // Replaces the hard lower-bound clamp for non-PST parameters.
-            double gamma = BARRIER_GAMMA_INIT * Math.pow(BARRIER_ANNEAL_RATE, iter - 1);
-            for (int i = 0; i < n; i++) {
-                if (!EvalParams.isScalarParam(i)) continue;
-                if (EvalParams.PARAM_MIN[i] == EvalParams.PARAM_MAX[i]) continue;
-                double distance = params[i] - EvalParams.PARAM_MIN[i];
-                if (distance < 1e-4) distance = 1e-4;
-                grad[i] -= gamma / distance;
-            }
 
             // Adam update
             for (int i = 0; i < n; i++) {
@@ -136,11 +125,10 @@ public final class GradientDescent {
                 double mHat = m[i] / (1 - Math.pow(BETA1, iter));
                 double vHat = v[i] / (1 - Math.pow(BETA2, iter));
 
-                // Update float accumulator
-                accum[i] -= LR * mHat / (Math.sqrt(vHat) + EPSILON);
+                // Update and project float accumulator onto [PARAM_MIN, PARAM_MAX]
+                accum[i] = EvalParams.clampOne(i, accum[i] - LR * mHat / (Math.sqrt(vHat) + EPSILON));
 
                 // Discretize and clamp to [PARAM_MIN, PARAM_MAX].
-                // Barrier provides soft push away from lower bound; hard clamp is the backstop.
                 params[i] = EvalParams.clampOne(i, Math.round(accum[i]));
             }
 
@@ -266,22 +254,10 @@ public final class GradientDescent {
         for (int iter = 1; iter <= maxIters; iter++) {
             Instant iterStart = Instant.now();
 
-            double[] grad = computeGradientFromFeatures(features, params, k);
-
-            // Apply logarithmic barrier gradient to scalar params to push away from PARAM_MIN.
-            // Replaces the hard lower-bound clamp for non-PST parameters.
-            double gamma = BARRIER_GAMMA_INIT * Math.pow(BARRIER_ANNEAL_RATE, iter - 1);
-            for (int i = 0; i < n; i++) {
-                if (!EvalParams.isScalarParam(i)) continue;
-                if (EvalParams.PARAM_MIN[i] == EvalParams.PARAM_MAX[i]) continue;
-                double distance = params[i] - EvalParams.PARAM_MIN[i];
-                if (distance < 1e-4) distance = 1e-4;
-                grad[i] -= gamma / distance;
-            }
+            double[] grad = computeActiveGradient(features, accum, k, groupMask);
 
             for (int i = 0; i < n; i++) {
-                if (EvalParams.PARAM_MIN[i] == EvalParams.PARAM_MAX[i]) continue;
-                if (groupMask != null && !groupMask[i]) continue;  // skip params outside the active group
+                if (!EvalParams.isActive(i, groupMask)) continue;
 
                 m[i] = BETA1 * m[i] + (1 - BETA1) * grad[i];
                 v[i] = BETA2 * v[i] + (1 - BETA2) * grad[i] * grad[i];
@@ -289,23 +265,16 @@ public final class GradientDescent {
                 double mHat = m[i] / (1 - Math.pow(BETA1, iter));
                 double vHat = v[i] / (1 - Math.pow(BETA2, iter));
 
-                accum[i] -= LR * mHat / (Math.sqrt(vHat) + EPSILON);
-                // Discretize and clamp to [PARAM_MIN, PARAM_MAX].
-                // Barrier provides soft push away from lower bound; hard clamp is the backstop.
+                accum[i] = EvalParams.clampOne(i, accum[i] - LR * mHat / (Math.sqrt(vHat) + EPSILON));
                 params[i] = EvalParams.clampOne(i, Math.round(accum[i]));
             }
 
             EvalParams.enforceMaterialOrdering(params);
             EvalParams.restoreInactive(params, owned, groupMask);
-
-            for (int i = 0; i < n; i++) {
-                if (EvalParams.PARAM_MIN[i] == EvalParams.PARAM_MAX[i] || !EvalParams.isActive(i, groupMask)) {
-                    accum[i] = params[i];
-                }
-            }
+            EvalParams.restoreInactive(accum, owned, groupMask);
 
             if (recalibrateK) {
-                double newK    = KFinder.findKFromFeatures(valFeatures, params);
+                double newK    = KFinder.findKFromFeatures(valFeatures, accum);
                 double kDrift  = Math.abs(newK - k);
                 if (kDrift < 0.001) {
                     LOG.info(String.format("[Adam/fast] K stable (drift=%.6f < 0.001), skipping recalibration", kDrift));
@@ -315,7 +284,7 @@ public final class GradientDescent {
                 }
             }
 
-            double newMse = TunerEvaluator.computeMseFromFeatures(features, params, k);
+            double newMse = TunerEvaluator.computeMseFromFeatures(features, accum, k);
             long ms = Duration.between(iterStart, Instant.now()).toMillis();
 
             LOG.info(String.format("[Adam/fast] iter %3d  K=%.6f  MSE=%.8f  time=%dms",
@@ -338,8 +307,9 @@ public final class GradientDescent {
             currentMse = newMse;
         }
 
+        EvalParams.restoreInactive(accum, owned, groupMask);
         if (metrics != null) metrics.recordTermination(converged);
-        return params;
+        return accum;
     }
 
     private static void requireIterations(int maxIters) {
@@ -541,94 +511,104 @@ public final class GradientDescent {
         final int n = initialParams.length;
         final int m = LBFGS_M;
 
-        double[] params = initialParams.clone();
+        double[] x = initialParams.clone();
         // Only active params are clamped; frozen and out-of-group ones keep their input value for the whole run.
         for (int i = 0; i < n; i++) {
-            if (EvalParams.isActive(i, groupMask)) params[i] = EvalParams.clampOne(i, params[i]);
+            if (EvalParams.isActive(i, groupMask)) x[i] = EvalParams.clampOne(i, x[i]);
         }
-        final double[] owned = params.clone();
-        // Float accumulator — same purpose as in the Adam path: tracks sub-integer moves
-        double[] accum = params.clone();
+        final double[] owned = x.clone();
 
-        // Circular buffer for L-BFGS curvature pairs
-        double[][] sList  = new double[m][];  // s_k = accum_k − accum_{k-1}
-        double[][] yList  = new double[m][];  // y_k = ∇L_k − ∇L_{k-1} (with barrier)
-        double[]   rhoArr = new double[m];    // ρ_k = 1 / (y_k · s_k)
-        int histLen  = 0;  // number of valid pairs stored
-        int histHead = 0;  // next write position in the circular buffer
+        // Circular buffer for L-BFGS curvature pairs in continuous parameter space
+        double[][] sList  = new double[m][];
+        double[][] yList  = new double[m][];
+        double[]   rhoArr = new double[m];
+        int histLen  = 0;
+        int histHead = 0;
 
-        double currentMse = TunerEvaluator.computeMseFromFeatures(features, params, k);
+        double currentMse = TunerEvaluator.computeMseFromFeatures(features, x, k);
         if (metrics != null) metrics.minMse = Math.min(metrics.minMse, currentMse);
         boolean converged = false;
         LOG.info(String.format("[L-BFGS] start  MSE=%.8f  n=%d  positions=%d  m=%d",
                 currentMse, n, features.size(), m));
 
-        // Compute initial gradient (barrier included) — reused in first iteration
-        double[] prevGrad = computeBarrierGradient(features, params, k, 1, groupMask);
+        double[] diagH = null;
+        double[] grad = computeActiveGradient(features, x, k, groupMask);
         int belowThresholdCount = 0;
 
         for (int iter = 1; iter <= maxIters; iter++) {
             Instant iterStart = Instant.now();
 
-            double[] grad = (iter == 1) ? prevGrad
-                    : computeBarrierGradient(features, params, k, iter, groupMask);
-
-            // --- Gradient norm convergence check (Issue #137) ---
-            double gradNorm = activeGradNorm(grad, groupMask);
+            double[] pg = projectGradient(x, grad, groupMask);
+            double gradNorm = activeGradNorm(pg, groupMask);
             if (gradNorm < LBFGS_GRAD_NORM_THRESHOLD) {
-                LOG.info(String.format("[L-BFGS] converged at iteration %d — gradient norm: %.2e",
+                LOG.info(String.format("[L-BFGS] converged at iteration %d — projected gradient norm: %.2e",
                         iter, gradNorm));
                 converged = true;
-                // Zero iterations ran: keep the starting MSE and gradient norm as the evidence for Gate 1.
                 if (iter == 1 && metrics != null) metrics.recordImmediateConvergence(currentMse, gradNorm);
                 break;
             }
 
-            // --- Two-loop recursion: search direction q = H^{-1} · grad ---
-            double[] q = lbfgsDirection(grad, sList, yList, rhoArr, histLen, histHead);
+            boolean usedInitialPrecond = false;
+            double[] q;
+            if (histLen == 0) {
+                if (diagH == null) diagH = computeGaussNewtonDiagonal(features, x, k, groupMask);
+                q = preconditionedDirection(pg, diagH, groupMask);
+                usedInitialPrecond = true;
+            } else {
+                q = lbfgsDirection(pg, sList, yList, rhoArr, histLen, histHead);
+            }
+            projectSearchDirection(x, q, groupMask);
 
-            // Verify descent direction: q · grad must be positive. If not, reset history
-            // and fall back to steepest descent for this step.
             if (dot(q, grad) <= 0.0) {
                 LOG.warn(String.format("[L-BFGS] iter %d: non-descent direction detected, resetting history", iter));
                 histLen  = 0;
                 histHead = 0;
-                q = grad.clone();
+                if (diagH == null) diagH = computeGaussNewtonDiagonal(features, x, k, groupMask);
+                q = preconditionedDirection(pg, diagH, groupMask);
+                projectSearchDirection(x, q, groupMask);
+                usedInitialPrecond = true;
             }
 
-            // --- Update float accumulator ---
-            double[] newAccum = new double[n];
-            for (int i = 0; i < n; i++) {
-                if (EvalParams.PARAM_MIN[i] == EvalParams.PARAM_MAX[i]
-                        || (groupMask != null && !groupMask[i])) {
-                    newAccum[i] = accum[i];  // frozen or outside active group
-                } else {
-                    newAccum[i] = accum[i] - q[i];  // step size α = 1.0 (standard L-BFGS trial step)
+            // --- Projected Armijo backtracking line search (with bounded forward expansion on initial step) ---
+            LineSearchResult ls = projectedLineSearch(features, x, k, currentMse, grad, q, groupMask, usedInitialPrecond);
+            if (!ls.accepted && !usedInitialPrecond) {
+                histLen  = 0;
+                histHead = 0;
+                diagH = computeGaussNewtonDiagonal(features, x, k, groupMask);
+                q = preconditionedDirection(pg, diagH, groupMask);
+                projectSearchDirection(x, q, groupMask);
+                ls = projectedLineSearch(features, x, k, currentMse, grad, q, groupMask, true);
+            }
+            if (!ls.accepted) {
+                LOG.info(String.format("[L-BFGS] converged at iteration %d — no further projected decrease", iter));
+                converged = true;
+                if (iter == 1 && metrics != null) metrics.recordImmediateConvergence(currentMse, gradNorm);
+                break;
+            }
+
+            double[] xNext = ls.xNext;
+            double newMse = ls.mseNext;
+
+            // Recalibrate K if requested (on val features, before gradient update for next step)
+            if (recalibrateK) {
+                double newK   = KFinder.findKFromFeatures(valFeatures, xNext);
+                double kDrift = Math.abs(newK - k);
+                if (kDrift >= 0.001) {
+                    LOG.info(String.format("[L-BFGS] K recalibrated: %.6f \u2192 %.6f (drift=%.6f)", k, newK, kDrift));
+                    k = newK;
+                    newMse = TunerEvaluator.computeMseFromFeatures(features, xNext, k);
                 }
             }
 
-            // --- Discretize and clamp (same logic as Adam path) ---
-            double[] newParams = new double[n];
-            for (int i = 0; i < n; i++) {
-                if (!EvalParams.isActive(i, groupMask)) {
-                    newParams[i] = params[i];
-                    continue;
-                }
-                newParams[i] = EvalParams.clampOne(i, Math.round(newAccum[i]));
-            }
-            EvalParams.enforceMaterialOrdering(newParams);
-            EvalParams.restoreInactive(newParams, owned, groupMask);
-
-            // --- Build curvature pair (s, y) in float-accumulator space ---
-            double[] newGrad = computeBarrierGradient(features, newParams, k, iter, groupMask);
+            double[] newGrad = computeActiveGradient(features, xNext, k, groupMask);
             double[] sNew = new double[n];
             double[] yNew = new double[n];
             for (int i = 0; i < n; i++) {
-                sNew[i] = newAccum[i] - accum[i];
-                yNew[i] = newGrad[i]  - grad[i];
+                sNew[i] = xNext[i] - x[i];
+                yNew[i] = newGrad[i] - grad[i];
             }
             double ys = dot(yNew, sNew);
-            if (ys > 1e-20) {  // only store positive-definite pairs
+            if (ys > 1e-20) {
                 sList[histHead]  = sNew;
                 yList[histHead]  = yNew;
                 rhoArr[histHead] = 1.0 / ys;
@@ -636,33 +616,20 @@ public final class GradientDescent {
                 if (histLen < m) histLen++;
             }
 
-            // Apply updates
-            params = newParams;
-            accum  = newAccum;
+            x = xNext;
+            grad = newGrad;
 
-            // K recalibration
-            if (recalibrateK) {
-                double newK   = KFinder.findKFromFeatures(valFeatures, params);
-                double kDrift = Math.abs(newK - k);
-                if (kDrift >= 0.001) {
-                    LOG.info(String.format("[L-BFGS] K recalibrated: %.6f \u2192 %.6f (drift=%.6f)", k, newK, kDrift));
-                    k = newK;
-                }
-            }
-
-            double newMse = TunerEvaluator.computeMseFromFeatures(features, params, k);
             long ms = Duration.between(iterStart, Instant.now()).toMillis();
-            LOG.info(String.format("[L-BFGS] iter %3d  K=%.6f  MSE=%.8f  ||\u2207L||=%.2e  time=%dms",
-                    iter, k, newMse, gradNorm, ms));
+            LOG.info(String.format("[L-BFGS] iter %3d  K=%.6f  MSE=%.8f  ||\u2207L||=%.2e  alpha=%.3g  time=%dms",
+                    iter, k, newMse, gradNorm, ls.alpha, ms));
 
             if (metrics != null) metrics.recordIteration(iter, currentMse, newMse);
 
-            // MSE flat-line secondary convergence check (patience window)
-            if (currentMse > 0 && Math.abs(currentMse - newMse) / currentMse < CONVERGENCE_THRESHOLD) {
+            if (currentMse > 0 && Math.abs(currentMse - newMse) / currentMse < LBFGS_CONVERGENCE_THRESHOLD) {
                 belowThresholdCount++;
                 if (belowThresholdCount >= CONVERGENCE_PATIENCE) {
                     LOG.info(String.format("[L-BFGS] converged after %d iterations (MSE delta < %.1e for %d consecutive iters)",
-                            iter, CONVERGENCE_THRESHOLD, CONVERGENCE_PATIENCE));
+                            iter, LBFGS_CONVERGENCE_THRESHOLD, CONVERGENCE_PATIENCE));
                     converged = true;
                     break;
                 }
@@ -672,8 +639,9 @@ public final class GradientDescent {
             currentMse = newMse;
         }
 
+        EvalParams.restoreInactive(x, owned, groupMask);
         if (metrics != null) metrics.recordTermination(converged);
-        return params;
+        return x;
     }
 
     /**
@@ -701,34 +669,145 @@ public final class GradientDescent {
     // Private helpers
     // -------------------------------------------------------------------------
 
+    private record LineSearchResult(boolean accepted, double[] xNext, double mseNext, double alpha) {}
+
+    private static LineSearchResult projectedLineSearch(List<PositionFeatures> features,
+                                                        double[] x, double k, double currentMse,
+                                                        double[] grad, double[] dir, boolean[] groupMask,
+                                                        boolean allowForwardExpand) {
+        int n = x.length;
+        double alpha = 1.0;
+        double[] bestX = null;
+        double bestMse = currentMse;
+        double bestAlpha = 0.0;
+
+        for (int bt = 0; bt < MAX_BACKTRACK_STEPS; bt++) {
+            double[] xTrial = new double[n];
+            double slope = 0.0;
+            for (int i = 0; i < n; i++) {
+                if (!EvalParams.isActive(i, groupMask)) {
+                    xTrial[i] = x[i];
+                } else {
+                    xTrial[i] = EvalParams.clampOne(i, x[i] - alpha * dir[i]);
+                    slope += grad[i] * (xTrial[i] - x[i]);
+                }
+            }
+            if (slope < 0.0) {
+                double mseTrial = TunerEvaluator.computeMseFromFeatures(features, xTrial, k);
+                if (mseTrial <= currentMse + ARMIJO_C1 * slope) {
+                    bestX = xTrial;
+                    bestMse = mseTrial;
+                    bestAlpha = alpha;
+                    if (bt == 0 && allowForwardExpand) {
+                        for (int exp = 0; exp < 4; exp++) {
+                            double nextAlpha = alpha * 2.0;
+                            double[] xExp = new double[n];
+                            double expSlope = 0.0;
+                            for (int i = 0; i < n; i++) {
+                                if (!EvalParams.isActive(i, groupMask)) {
+                                    xExp[i] = x[i];
+                                } else {
+                                    xExp[i] = EvalParams.clampOne(i, x[i] - nextAlpha * dir[i]);
+                                    expSlope += grad[i] * (xExp[i] - x[i]);
+                                }
+                            }
+                            if (expSlope >= 0.0) break;
+                            double mseExp = TunerEvaluator.computeMseFromFeatures(features, xExp, k);
+                            if (mseExp < bestMse) {
+                                bestX = xExp;
+                                bestMse = mseExp;
+                                bestAlpha = nextAlpha;
+                                alpha = nextAlpha;
+                            } else {
+                                break;
+                            }
+                        }
+                    }
+                    return new LineSearchResult(true, bestX, bestMse, bestAlpha);
+                }
+            }
+            alpha *= 0.5;
+        }
+        return new LineSearchResult(false, x, currentMse, 0.0);
+    }
+
     /**
-     * Computes the analytical gradient from features AND adds the logarithmic
-     * barrier contribution for scalar parameters.  Used by both Adam and L-BFGS
-     * so that curvature pairs (s, y) are consistent with the full augmented
-     * objective.
-     *
-     * @param features precomputed features
-     * @param params   current parameter array
-     * @param k        sigmoid scaling constant
-     * @param iter     current iteration number (controls barrier gamma annealing)
+     * Computes pure analytical MSE gradient from features, zeroed on frozen and out-of-group coordinates.
      */
-    static double[] computeBarrierGradient(List<PositionFeatures> features,
-                                                   double[] params,
-                                                   double k,
-                                                   int iter,
-                                                   boolean[] groupMask) {
+    static double[] computeActiveGradient(List<PositionFeatures> features,
+                                          double[] params,
+                                          double k,
+                                          boolean[] groupMask) {
         double[] grad = computeGradientFromFeatures(features, params, k);
-        double gamma = BARRIER_GAMMA_INIT * Math.pow(BARRIER_ANNEAL_RATE, iter - 1);
         for (int i = 0; i < grad.length; i++) {
-            // Inactive coordinates (frozen or outside the group) carry no gradient into the curvature history,
-            // the two-loop recursion or the descent check, so they cannot steer the active coordinates.
-            if (!EvalParams.isActive(i, groupMask)) { grad[i] = 0.0; continue; }
-            if (!EvalParams.isScalarParam(i)) continue;
-            double dist = params[i] - EvalParams.PARAM_MIN[i];
-            if (dist < 1e-4) dist = 1e-4;
-            grad[i] -= gamma / dist;
+            if (!EvalParams.isActive(i, groupMask)) grad[i] = 0.0;
         }
         return grad;
+    }
+
+    /**
+     * Projected gradient for box constraints {@code [PARAM_MIN, PARAM_MAX]}: zeroes components
+     * pointing outside an active lower/upper bound.
+     */
+    static double[] projectGradient(double[] x, double[] grad, boolean[] groupMask) {
+        double[] pg = new double[grad.length];
+        for (int i = 0; i < grad.length; i++) {
+            if (!EvalParams.isActive(i, groupMask)) continue;
+            double g = grad[i];
+            if (x[i] <= EvalParams.PARAM_MIN[i] + 1e-12 && g > 0.0) g = 0.0;
+            else if (x[i] >= EvalParams.PARAM_MAX[i] - 1e-12 && g < 0.0) g = 0.0;
+            pg[i] = g;
+        }
+        return pg;
+    }
+
+    private static void projectSearchDirection(double[] x, double[] dir, boolean[] groupMask) {
+        for (int i = 0; i < dir.length; i++) {
+            if (!EvalParams.isActive(i, groupMask)) { dir[i] = 0.0; continue; }
+            if (x[i] <= EvalParams.PARAM_MIN[i] + 1e-12 && dir[i] > 0.0) dir[i] = 0.0;
+            else if (x[i] >= EvalParams.PARAM_MAX[i] - 1e-12 && dir[i] < 0.0) dir[i] = 0.0;
+        }
+    }
+
+    static double[] computeGaussNewtonDiagonal(List<PositionFeatures> features,
+                                               double[] params,
+                                               double k,
+                                               boolean[] groupMask) {
+        int n = params.length;
+        double kFactor = k * Math.log(10.0) / 400.0;
+        double[] diagH = features.parallelStream()
+                .map(pf -> {
+                    double[] localH = new double[n];
+                    double sig = TunerEvaluator.sigmoid(pf.eval(params), k);
+                    double sDeriv = sig * (1.0 - sig) * kFactor;
+                    pf.accumulateGaussNewtonDiag(localH, params, 2.0 * sDeriv * sDeriv);
+                    return localH;
+                })
+                .collect(
+                    () -> new double[n],
+                    (acc, lh) -> { for (int i = 0; i < n; i++) acc[i] += lh[i]; },
+                    (a, b)    -> { for (int i = 0; i < n; i++) a[i]  +=  b[i]; }
+                );
+        double invN = features.isEmpty() ? 1.0 : 1.0 / features.size();
+        for (int i = 0; i < n; i++) {
+            diagH[i] = EvalParams.isActive(i, groupMask) ? diagH[i] * invN : 0.0;
+        }
+        return diagH;
+    }
+
+    private static double[] preconditionedDirection(double[] pg, double[] diagH, boolean[] groupMask) {
+        double[] q = new double[pg.length];
+        double maxAbs = 0.0;
+        for (int i = 0; i < pg.length; i++) {
+            if (!EvalParams.isActive(i, groupMask)) continue;
+            q[i] = pg[i] / Math.max(diagH[i], 1e-8);
+            maxAbs = Math.max(maxAbs, Math.abs(q[i]));
+        }
+        if (maxAbs > MAX_INIT_STEP_CP) {
+            double scale = MAX_INIT_STEP_CP / maxAbs;
+            for (int i = 0; i < q.length; i++) q[i] *= scale;
+        }
+        return q;
     }
 
     /**
