@@ -440,7 +440,7 @@ public final class PositionLoader {
      * swaps piece colors, toggles the side to move, and adjusts castling/en-passant).
      * Returns {@code null} if the FEN is malformed.
      */
-    private static String colorFlipFen(String fen) {
+    static String colorFlipFen(String fen) {
         try {
             String[] parts = fen.split(" ");
             if (parts.length < 4) return null;
@@ -529,9 +529,9 @@ public final class PositionLoader {
                     + (trainFrac + valFrac));
         }
 
-        // A position and its colour-flipped twin (from loadBalanced) carry the same information, so they move
-        // together; split on a group of indices, not on single indices (#274). Exact duplicates stay separate.
-        List<int[]> groups = twinGroups(positions);
+        // Group identical positions and colour-flipped twins together so neither exact duplicates nor
+        // mirrored twins can leak across train/val/test, while preserving every duplicate's frequency.
+        List<int[]> groups = splitGroups(positions);
 
         // Partition groups into outcome buckets, by the outcome of the first member
         List<int[]> winGroups   = new ArrayList<>();
@@ -623,6 +623,83 @@ public final class PositionLoader {
         return groups;
     }
 
+    /**
+     * Groups all exact-position duplicates and colour-flipped twins together for splitting, preserving every
+     * record's frequency while eliminating exact and mirrored cross-partition leakage.
+     */
+    static List<int[]> splitGroups(List<LabelledPosition> positions) {
+        return splitGroups(positions, PositionLoader::hash64);
+    }
+
+    static List<int[]> splitGroups(List<LabelledPosition> positions, java.util.function.ToLongFunction<String> hasher) {
+        final int n = positions.size();
+        int[] parent = new int[n];
+        for (int i = 0; i < n; i++) parent[i] = i;
+
+        if (positions instanceof TwinIdentified known) {
+            for (int i = 0; i < n; i++) {
+                int t = known.twinOf(i);
+                if (t >= 0 && t < n && t != i) union(parent, i, t);
+            }
+        }
+
+        long[] hash = new long[n];
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) {
+            hash[i] = hasher.applyAsLong(twinKey(positions.get(i).pos().fen()));
+            order[i] = i;
+        }
+        java.util.Arrays.sort(order, (x, y) -> {
+            int c = Long.compare(hash[x], hash[y]);
+            return c != 0 ? c : Integer.compare(x, y);
+        });
+
+        int start = 0;
+        while (start < n) {
+            int end = start + 1;
+            while (end < n && hash[order[end]] == hash[order[start]]) end++;
+            if (end - start > 1) {
+                java.util.Map<String, Integer> repByKey = new java.util.HashMap<>();
+                for (int r = start; r < end; r++) {
+                    int i = order[r];
+                    String key = twinKey(positions.get(i).pos().fen());
+                    Integer rep = repByKey.putIfAbsent(key, i);
+                    if (rep != null) union(parent, rep, i);
+                }
+            }
+            start = end;
+        }
+
+        java.util.Map<Integer, List<Integer>> byRoot = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < n; i++) {
+            byRoot.computeIfAbsent(find(parent, i), k -> new ArrayList<>()).add(i);
+        }
+        List<int[]> groups = new ArrayList<>(byRoot.size());
+        for (List<Integer> comp : byRoot.values()) {
+            int[] arr = new int[comp.size()];
+            for (int k = 0; k < comp.size(); k++) arr[k] = comp.get(k);
+            groups.add(arr);
+        }
+        return groups;
+    }
+
+    private static int find(int[] parent, int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
+    }
+
+    private static void union(int[] parent, int a, int b) {
+        int ra = find(parent, a);
+        int rb = find(parent, b);
+        if (ra != rb) {
+            if (ra < rb) parent[rb] = ra;
+            else parent[ra] = rb;
+        }
+    }
+
     /** Outcomes of a twin pair sum to 1 up to the rounding of {@code 1.0 - o} applied twice. */
     private static final double TWIN_OUTCOME_TOLERANCE = 1e-9;
 
@@ -703,7 +780,7 @@ public final class PositionLoader {
     }
 
     /** Position, side to move, castling rights (sorted) and en passant square; the move counters are left out. */
-    private static String positionKey(String fen) {
+    static String positionKey(String fen) {
         String[] parts = fen.split(" ");
         if (parts.length < 4) return fen;
         char[] castling = parts[2].toCharArray();
@@ -717,6 +794,43 @@ public final class PositionLoader {
         String flipped = colorFlipFen(fen);
         String other = flipped == null ? own : positionKey(flipped);
         return own.compareTo(other) <= 0 ? own : other;
+    }
+
+    /** Result of augmenting only the training partition while keeping val and test frozen. */
+    public record AugmentResult(CorpusPartition partition, int kept, int droppedHeldOut, int droppedTrainDup) {}
+
+    /**
+     * Appends {@code candidates} to {@code base.train()} only, dropping any position whose canonical
+     * or color-flipped {@link #twinKey} already appears in {@code base.val()}, {@code base.test()},
+     * or {@code base.train()}/earlier augmentation. {@code base.val()} and {@code base.test()} remain
+     * strictly unchanged.
+     */
+    public static AugmentResult augmentTrainOnly(CorpusPartition base, List<LabelledPosition> candidates) {
+        java.util.Set<String> heldOutKeys = new java.util.HashSet<>();
+        for (LabelledPosition lp : base.val())  heldOutKeys.add(twinKey(lp.pos().fen()));
+        for (LabelledPosition lp : base.test()) heldOutKeys.add(twinKey(lp.pos().fen()));
+
+        java.util.Set<String> seenTrainKeys = new java.util.HashSet<>();
+        for (LabelledPosition lp : base.train()) seenTrainKeys.add(twinKey(lp.pos().fen()));
+
+        List<LabelledPosition> augmentedTrain = new ArrayList<>(base.train());
+        int kept = 0, droppedHeldOut = 0, droppedTrainDup = 0;
+        for (LabelledPosition lp : candidates) {
+            String key = twinKey(lp.pos().fen());
+            if (heldOutKeys.contains(key)) {
+                droppedHeldOut++;
+            } else if (!seenTrainKeys.add(key)) {
+                droppedTrainDup++;
+            } else {
+                augmentedTrain.add(lp);
+                kept++;
+            }
+        }
+        CorpusPartition updated = new CorpusPartition(
+                Collections.unmodifiableList(augmentedTrain),
+                base.val(),
+                base.test());
+        return new AugmentResult(updated, kept, droppedHeldOut, droppedTrainDup);
     }
 
     /**

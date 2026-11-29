@@ -39,6 +39,9 @@ public class Evaluator {
     // branchless AND to suppress hanging penalty for mating-net pieces.
     private long tempWhiteKingRingAttackers;
     private long tempBlackKingRingAttackers;
+    // Piece attack bitboards (Knight/Bishop/Rook/Queen) accumulated during computeMobilityAndAttack().
+    private long tempWhiteAttacks;
+    private long tempBlackAttacks;
 
     // Mobility bonus per safe square (centipawns)
     private static final int[] MG_MOBILITY = new int[7];
@@ -186,6 +189,8 @@ public class Evaluator {
         // and KingSafety.attackerPenalty (50% of all sliding-piece magic BB lookups saved).
         long whiteMobility = computeMobilityAndAttack(board, true,  allOccupancy, blackPawnAtk, bKingZone, bKingRingExact);
         long blackMobility = computeMobilityAndAttack(board, false, allOccupancy, whitePawnAtk, wKingZone, wKingRingExact);
+        long attackedByWhite = tempWhiteAttacks | whitePawnAtk | wKingRingExact;
+        long attackedByBlack = tempBlackAttacks | blackPawnAtk | bKingRingExact;
 
         mgScore += unpackMg(whiteMobility) - unpackMg(blackMobility);
         egScore += unpackEg(whiteMobility) - unpackEg(blackMobility);
@@ -248,10 +253,12 @@ public class Evaluator {
         egScore += (wConn - bConn) * config.connectedPawnEg();
 
         // --- Backward pawn penalty ---
-        int wBack = backwardPawnCount(board.getWhitePawns(), board.getBlackPawns(), true);
-        int bBack = backwardPawnCount(board.getBlackPawns(), board.getWhitePawns(), false);
-        mgScore -= (wBack - bBack) * config.backwardPawnMg();
-        egScore -= (wBack - bBack) * config.backwardPawnEg();
+        if (config.backwardPawnMg() != 0 || config.backwardPawnEg() != 0) {
+            int wBack = backwardPawnCount(board.getWhitePawns(), board.getBlackPawns(), true);
+            int bBack = backwardPawnCount(board.getBlackPawns(), board.getWhitePawns(), false);
+            mgScore -= (wBack - bBack) * config.backwardPawnMg();
+            egScore -= (wBack - bBack) * config.backwardPawnEg();
+        }
 
         // --- Rook behind passed pawn bonus ---
         long rookBehindPacked = rookBehindPasserPacked(board.getWhiteRooks(), board.getBlackRooks(),
@@ -265,7 +272,8 @@ public class Evaluator {
 
         // --- Piece attacked by pawn penalty: full weight in opening/MG (phase >= 5),
         //     linear taper to 0 below that threshold (~20% of TOTAL_PHASE). ---
-        score += (pieceAttackedByPawnRelative(board, whitePawnAtk, blackPawnAtk, allOccupancy)
+        score += (pieceAttackedByPawnRelative(board, whitePawnAtk, blackPawnAtk, allOccupancy,
+                         attackedByWhite, attackedByBlack)
                  * Math.min(TOTAL_PHASE, phase * 5)) / TOTAL_PHASE;
 
         // --- Tempo bonus (applied after phase interpolation) ---
@@ -273,7 +281,7 @@ public class Evaluator {
         score += Piece.isWhite(board.getActiveColor()) ? EvalParams.TEMPO : -EvalParams.TEMPO;
 
         // --- Hanging piece penalty (undefended attacked non-king pieces) ---
-        score += hangingPenalty(board);
+        score += hangingPenalty(board, attackedByWhite, attackedByBlack);
 
         return Piece.isWhite(board.getActiveColor()) ? score : -score;
     }
@@ -300,6 +308,8 @@ public class Evaluator {
 
         long whiteMob = computeMobilityAndAttack(board, true,  allOcc, blackPawnAtk, bKingZone, bKingRing);
         long blackMob = computeMobilityAndAttack(board, false, allOcc, whitePawnAtk, wKingZone, wKingRing);
+        long attackedByWhite = tempWhiteAttacks | whitePawnAtk | wKingRing;
+        long attackedByBlack = tempBlackAttacks | blackPawnAtk | bKingRing;
         int mobMg = unpackMg(whiteMob) - unpackMg(blackMob);
         int mobEg = unpackEg(whiteMob) - unpackEg(blackMob);
 
@@ -336,10 +346,13 @@ public class Evaluator {
         int cpMg = (wConn - bConn) * cfg.connectedPawnMg();
         int cpEg = (wConn - bConn) * cfg.connectedPawnEg();
 
-        int wBack = backwardPawnCount(board.getWhitePawns(), board.getBlackPawns(), true);
-        int bBack = backwardPawnCount(board.getBlackPawns(), board.getWhitePawns(), false);
-        int backMg = -(wBack - bBack) * cfg.backwardPawnMg();
-        int backEg = -(wBack - bBack) * cfg.backwardPawnEg();
+        int backMg = 0, backEg = 0;
+        if (cfg.backwardPawnMg() != 0 || cfg.backwardPawnEg() != 0) {
+            int wBack = backwardPawnCount(board.getWhitePawns(), board.getBlackPawns(), true);
+            int bBack = backwardPawnCount(board.getBlackPawns(), board.getWhitePawns(), false);
+            backMg = -(wBack - bBack) * cfg.backwardPawnMg();
+            backEg = -(wBack - bBack) * cfg.backwardPawnEg();
+        }
 
         long rookBehind = rookBehindPasserPacked(board.getWhiteRooks(), board.getBlackRooks(),
                 board.getWhitePawns(), board.getBlackPawns());
@@ -354,10 +367,11 @@ public class Evaluator {
         int interpolated = (totalMg * phase + (totalEg + mopUp) * (TOTAL_PHASE - phase)) / TOTAL_PHASE;
 
         int papTaper = Math.min(TOTAL_PHASE, phase * 5);
-        int pap = (pieceAttackedByPawnRelative(board, whitePawnAtk, blackPawnAtk, allOcc) * papTaper) / TOTAL_PHASE;
+        int pap = (pieceAttackedByPawnRelative(board, whitePawnAtk, blackPawnAtk, allOcc,
+                attackedByWhite, attackedByBlack) * papTaper) / TOTAL_PHASE;
 
         int tempo = Piece.isWhite(board.getActiveColor()) ? EvalParams.TEMPO : -EvalParams.TEMPO;
-        int hanging = hangingPenalty(board);
+        int hanging = hangingPenalty(board, attackedByWhite, attackedByBlack);
 
         int rawScore = interpolated + pap + tempo + hanging;
         int finalScore = Piece.isWhite(board.getActiveColor()) ? rawScore : -rawScore;
@@ -396,13 +410,13 @@ public class Evaluator {
          * at most one safe retreat square, multiplied by the configured penalty magnitude.
          */
         private int pieceAttackedByPawnRelative(Board board, long whitePawnAtk, long blackPawnAtk,
-                            long allOcc) {
+                            long allOcc, long attackedByWhite, long attackedByBlack) {
         int whiteCount = countPiecesAtkByPawnWithFewRetreats(
                 board.getWhiteKnights(), board.getWhiteBishops(), board.getWhiteRooks(),
-                blackPawnAtk, allOcc, board.getWhiteOccupancy(), board.getAttackedByBlack());
+                blackPawnAtk, allOcc, board.getWhiteOccupancy(), attackedByBlack);
         int blackCount = countPiecesAtkByPawnWithFewRetreats(
                 board.getBlackKnights(), board.getBlackBishops(), board.getBlackRooks(),
-                whitePawnAtk, allOcc, board.getBlackOccupancy(), board.getAttackedByWhite());
+                whitePawnAtk, allOcc, board.getBlackOccupancy(), attackedByWhite);
 
         int penaltyMagnitude = Math.abs(EvalParams.PIECE_ATTACKED_BY_PAWN_MG);
         int whitePenalty = whiteCount * penaltyMagnitude;
@@ -446,8 +460,8 @@ public class Evaluator {
 
     /**
      * Penalty for non-king pieces that are attacked and not defended (bitboard form).
-     * Uses the Board's cached attackedByWhite/Black bitboards — O(1) instead of ~56
-     * isSquareAttackedBy() calls per evaluate() call (~10% CPU eliminated).
+     * Uses pre-accumulated attack bitboards from {@code computeMobilityAndAttack()}
+     * combined with pawn and king attacks, avoiding redundant {@code Board.recomputeAttackedSquares()}.
      * Returns a white-positive score: negative if white has hanging pieces, positive if black does.
      *
      * <p>Suppression rule (Issue #138): do not apply the penalty to an undefended piece that
@@ -455,11 +469,11 @@ public class Evaluator {
      * the enemy king has ≤1 safe escape square. Such pieces are typically part of a mating net
      * (e.g. a knight on g4 covering h2 as part of a forced mate sequence).
      */
-    private int hangingPenalty(Board board) {
+    private int hangingPenalty(Board board, long attackedByWhite, long attackedByBlack) {
         long whiteNonKing = board.getWhiteOccupancy() & ~board.getWhiteKing();
         long blackNonKing = board.getBlackOccupancy() & ~board.getBlackKing();
-        long whiteHanging = whiteNonKing & board.getAttackedByBlack() & ~board.getAttackedByWhite();
-        long blackHanging = blackNonKing & board.getAttackedByWhite() & ~board.getAttackedByBlack();
+        long whiteHanging = whiteNonKing & attackedByBlack & ~attackedByWhite;
+        long blackHanging = blackNonKing & attackedByWhite & ~attackedByBlack;
 
         // Suppress penalty for white pieces that are attacking a trapped black king.
         long bKingBb = board.getBlackKing();
@@ -467,7 +481,7 @@ public class Evaluator {
             int  bKingSq   = Long.numberOfTrailingZeros(bKingBb);
             long bKingRing = AttackTables.KING_ATTACKS[bKingSq];
             int  bEscapes  = Long.bitCount(bKingRing
-                    & ~board.getBlackOccupancy() & ~board.getAttackedByWhite());
+                    & ~board.getBlackOccupancy() & ~attackedByWhite);
             if (bEscapes <= 1) {
                 // D-2/D-3: suppress hanging penalty for pieces that actively attack
                 // the trapped king ring, using the precomputed attacker bitboard
@@ -483,7 +497,7 @@ public class Evaluator {
             int  wKingSq   = Long.numberOfTrailingZeros(wKingBb);
             long wKingRing = AttackTables.KING_ATTACKS[wKingSq];
             int  wEscapes  = Long.bitCount(wKingRing
-                    & ~board.getWhiteOccupancy() & ~board.getAttackedByBlack());
+                    & ~board.getWhiteOccupancy() & ~attackedByBlack);
             if (wEscapes <= 1) {
                 // D-2/D-3: symmetric suppression for black (see white block above)
                 blackHanging &= ~tempBlackKingRingAttackers;
@@ -538,12 +552,14 @@ public class Evaluator {
         long safeMask = ~friendly & ~enemyPawnAttacks;
         int mgMob = 0, egMob = 0, atkWeight = 0;
         long kingRingAttackers = 0L;
+        long pieceAttacks = 0L;
 
         // Knights
         long pieces = white ? board.getWhiteKnights() : board.getBlackKnights();
         while (pieces != 0) {
             int sq = Long.numberOfTrailingZeros(pieces);
             long attacks = Attacks.knightAttacks(sq);
+            pieceAttacks |= attacks;
             int delta = Long.bitCount(attacks & safeMask) - MOBILITY_BASELINE[Piece.Knight];
             mgMob += delta * MG_MOBILITY[Piece.Knight];
             egMob += delta * EG_MOBILITY[Piece.Knight];
@@ -557,6 +573,7 @@ public class Evaluator {
         while (pieces != 0) {
             int sq = Long.numberOfTrailingZeros(pieces);
             long attacks = Attacks.bishopAttacks(sq, allOccupancy);
+            pieceAttacks |= attacks;
             int delta = Long.bitCount(attacks & safeMask) - MOBILITY_BASELINE[Piece.Bishop];
             mgMob += delta * MG_MOBILITY[Piece.Bishop];
             egMob += delta * EG_MOBILITY[Piece.Bishop];
@@ -570,6 +587,7 @@ public class Evaluator {
         while (pieces != 0) {
             int sq = Long.numberOfTrailingZeros(pieces);
             long attacks = Attacks.rookAttacks(sq, allOccupancy);
+            pieceAttacks |= attacks;
             int delta = Long.bitCount(attacks & safeMask) - MOBILITY_BASELINE[Piece.Rook];
             mgMob += delta * MG_MOBILITY[Piece.Rook];
             egMob += delta * EG_MOBILITY[Piece.Rook];
@@ -583,6 +601,7 @@ public class Evaluator {
         while (pieces != 0) {
             int sq = Long.numberOfTrailingZeros(pieces);
             long attacks = Attacks.queenAttacks(sq, allOccupancy);
+            pieceAttacks |= attacks;
             int delta = Long.bitCount(attacks & safeMask) - MOBILITY_BASELINE[Piece.Queen];
             mgMob += delta * MG_MOBILITY[Piece.Queen];
             egMob += delta * EG_MOBILITY[Piece.Queen];
@@ -595,9 +614,11 @@ public class Evaluator {
         if (white) {
             tempWhiteAttackWeight      = atkWeight;
             tempWhiteKingRingAttackers = kingRingAttackers;
+            tempWhiteAttacks           = pieceAttacks;
         } else {
             tempBlackAttackWeight      = atkWeight;
             tempBlackKingRingAttackers = kingRingAttackers;
+            tempBlackAttacks           = pieceAttacks;
         }
         return packMobility(mgMob, egMob);
     }

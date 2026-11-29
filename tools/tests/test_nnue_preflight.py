@@ -189,6 +189,14 @@ class AbsolutePaths(unittest.TestCase):
 
 
 class LaunchedExactly(Case):
+    def test_non_utf8_host_locale_preserves_unicode_eval_file(self):
+        net = self.dir / "réseau.nnue"
+        self.net.rename(net)
+        config = self.config(options=[("EvalType", "NNUE"), ("EvalFile", str(net)), ("StrictNnue", "true")])
+        with mock.patch("subprocess._text_encoding", return_value="ascii"):
+            record = pre.preflight(config, pre.Pins(UUID, self.sha))
+        self.assertEqual(record["uuid_reported"], UUID)
+
     def test_the_launched_command_line_is_exactly_the_configured_one(self):
         config = self.config(jvm_args=("-Xmx64m", "-Dsome.flag=1"))
 
@@ -269,6 +277,30 @@ class PinnedIdentity(Case):
     def test_a_classical_engine_needs_no_pin(self):
         record = self.run_pre(self.config([("Threads", "1"), ("EvalType", "Classical")]), pins=None)
         self.assertEqual((record["nnue_sha256"], record["provenance"]), (None, "not-applicable"))
+
+    def test_recheck_cli_records_post_run_identity_pass_and_failure(self):
+        record = self.run_pre()
+        prov = self.dir / "prov.json"
+        manifest = self.dir / "manifest.json"
+        prov.write_text(json.dumps({"nnue_preflight": {"new": record}}), encoding="utf-8")
+        manifest.write_text(json.dumps({"Arguments": [
+            "-engine", "name=NEW", "cmd=java", "arg=-jar", f"arg={self.jar}",
+            "option.EvalType=NNUE", f"option.EvalFile={self.net}", "option.StrictNnue=true",
+            "-engine", "name=OLD", "cmd=java", "arg=-jar", f"arg={self.jar}",
+        ]}), encoding="utf-8")
+
+        self.assertEqual(pre.main(["recheck", str(prov), str(manifest)]), 0)
+        self.assertTrue(json.loads(prov.read_text(encoding="utf-8"))["nnue_inputs_unchanged_after_run"])
+
+        self.net.write_bytes(b"replaced")
+        self.assertEqual(pre.main(["recheck", str(prov), str(manifest)]), pre.EXIT_PIN)
+        updated = json.loads(prov.read_text(encoding="utf-8"))
+        self.assertFalse(updated["nnue_inputs_unchanged_after_run"])
+        self.assertIn("changed", updated["nnue_identity_error"])
+
+        for bad_json in ("{}", "[]"):
+            prov.write_text(bad_json, encoding="utf-8")
+            self.assertEqual(pre.main(["recheck", str(prov), str(manifest)]), pre.EXIT_REJECTED)
 
 
 class HandshakeFailures(Case):

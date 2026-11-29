@@ -64,16 +64,35 @@ public final class PositionFeatures {
     // bX = number of White X pieces attacking the Black king zone
     final short bN, bB, bR, bQ;
 
+    // ---- Opposite-flank king safety (shield + open-file terms discounted by attack weight) ----
+    final float oppMgTaper;
+    final byte wS2, wS3, wOp, wHo;
+    final byte bS2, bS3, bOp, bHo;
+
     PositionFeatures(float outcome, int phase,
                      short[] indices, float[] weights,
                      short wN, short wB, short wR, short wQ,
                      short bN, short bB, short bR, short bQ) {
+        this(outcome, phase, indices, weights, wN, wB, wR, wQ, bN, bB, bR, bQ,
+             0.0f, (byte) 0, (byte) 0, (byte) 0, (byte) 0, (byte) 0, (byte) 0, (byte) 0, (byte) 0);
+    }
+
+    PositionFeatures(float outcome, int phase,
+                     short[] indices, float[] weights,
+                     short wN, short wB, short wR, short wQ,
+                     short bN, short bB, short bR, short bQ,
+                     float oppMgTaper,
+                     byte wS2, byte wS3, byte wOp, byte wHo,
+                     byte bS2, byte bS3, byte bOp, byte bHo) {
         this.outcome = outcome;
         this.phase   = phase;
         this.indices = indices;
         this.weights = weights;
         this.wN = wN; this.wB = wB; this.wR = wR; this.wQ = wQ;
         this.bN = bN; this.bB = bB; this.bR = bR; this.bQ = bQ;
+        this.oppMgTaper = oppMgTaper;
+        this.wS2 = wS2; this.wS3 = wS3; this.wOp = wOp; this.wHo = wHo;
+        this.bS2 = bS2; this.bS3 = bS3; this.bOp = bOp; this.bHo = bHo;
     }
 
     // =========================================================================
@@ -136,6 +155,15 @@ public final class PositionFeatures {
                    + bQ * params[EvalParams.IDX_ATK_QUEEN];
         e += (-safetyEval(wW) + safetyEval(wBk)) * phase / 24.0
              * params[EvalParams.IDX_KING_SAFETY_SCALE] / 100.0;
+        if (oppMgTaper != 0.0f) {
+            double oppScale = coeusyk.game.chess.core.eval.EvalParams.OPPOSITE_FLANK_SHIELD_SCALE / 100.0;
+            double wScale = (wW > wBk) ? oppScale : 1.0;
+            double bScale = (wBk > wW) ? oppScale : 1.0;
+            e += ((wScale * wS2 - bScale * bS2) * params[EvalParams.IDX_SHIELD_RANK2]
+                + (wScale * wS3 - bScale * bS3) * params[EvalParams.IDX_SHIELD_RANK3]
+                - (wScale * wOp - bScale * bOp) * params[EvalParams.IDX_OPEN_FILE]
+                - (wScale * wHo - bScale * bHo) * params[EvalParams.IDX_HALF_OPEN_FILE]) * oppMgTaper;
+        }
         return e;
     }
 
@@ -185,6 +213,63 @@ public final class PositionFeatures {
         // Gradient for KING_SAFETY_SCALE: d(eval)/d(scale) = baseKingSafetyEval / 100
         double baseKsSafety = (-safetyEval(wW) + safetyEval(wBk)) * phase / 24.0;
         grad[EvalParams.IDX_KING_SAFETY_SCALE] += factor * baseKsSafety / 100.0;
+        if (oppMgTaper != 0.0f) {
+            double oppScale = coeusyk.game.chess.core.eval.EvalParams.OPPOSITE_FLANK_SHIELD_SCALE / 100.0;
+            double wScale = (wW > wBk) ? oppScale : 1.0;
+            double bScale = (wBk > wW) ? oppScale : 1.0;
+            double oppFactor = factor * oppMgTaper;
+            grad[EvalParams.IDX_SHIELD_RANK2]   += oppFactor * (wScale * wS2 - bScale * bS2);
+            grad[EvalParams.IDX_SHIELD_RANK3]   += oppFactor * (wScale * wS3 - bScale * bS3);
+            grad[EvalParams.IDX_OPEN_FILE]      -= oppFactor * (wScale * wOp - bScale * bOp);
+            grad[EvalParams.IDX_HALF_OPEN_FILE] -= oppFactor * (wScale * wHo - bScale * bHo);
+        }
+    }
+
+    /**
+     * Accumulates per-position squared Gauss-Newton curvature {@code gnScale * (dEval/dParam[i])^2}
+     * into {@code diagH[]}, where {@code gnScale = 2 * (sigmoid*(1-sigmoid)*K*ln(10)/400)^2}.
+     */
+    void accumulateGaussNewtonDiag(double[] diagH, double[] params, double gnScale) {
+        for (int k = 0; k < indices.length; k++) {
+            double w = weights[k];
+            diagH[indices[k]] += gnScale * w * w;
+        }
+        double wW  = wN * params[EvalParams.IDX_ATK_KNIGHT]
+                   + wB * params[EvalParams.IDX_ATK_BISHOP]
+                   + wR * params[EvalParams.IDX_ATK_ROOK]
+                   + wQ * params[EvalParams.IDX_ATK_QUEEN];
+        double wBk = bN * params[EvalParams.IDX_ATK_KNIGHT]
+                   + bB * params[EvalParams.IDX_ATK_BISHOP]
+                   + bR * params[EvalParams.IDX_ATK_ROOK]
+                   + bQ * params[EvalParams.IDX_ATK_QUEEN];
+        double pf      = phase / 24.0;
+        double sGradW  = safetyGradient(wW);
+        double sGradBk = safetyGradient(wBk);
+        double kss     = params[EvalParams.IDX_KING_SAFETY_SCALE] / 100.0;
+        double pKss    = pf * kss;
+        double dN = pKss * (-sGradW * wN + sGradBk * bN);
+        double dB = pKss * (-sGradW * wB + sGradBk * bB);
+        double dR = pKss * (-sGradW * wR + sGradBk * bR);
+        double dQ = pKss * (-sGradW * wQ + sGradBk * bQ);
+        diagH[EvalParams.IDX_ATK_KNIGHT] += gnScale * dN * dN;
+        diagH[EvalParams.IDX_ATK_BISHOP] += gnScale * dB * dB;
+        diagH[EvalParams.IDX_ATK_ROOK]   += gnScale * dR * dR;
+        diagH[EvalParams.IDX_ATK_QUEEN]  += gnScale * dQ * dQ;
+        double baseKsSafety = (-safetyEval(wW) + safetyEval(wBk)) * pf / 100.0;
+        diagH[EvalParams.IDX_KING_SAFETY_SCALE] += gnScale * baseKsSafety * baseKsSafety;
+        if (oppMgTaper != 0.0f) {
+            double oppScale = coeusyk.game.chess.core.eval.EvalParams.OPPOSITE_FLANK_SHIELD_SCALE / 100.0;
+            double wScale = (wW > wBk) ? oppScale : 1.0;
+            double bScale = (wBk > wW) ? oppScale : 1.0;
+            double dS2 = oppMgTaper * (wScale * wS2 - bScale * bS2);
+            double dS3 = oppMgTaper * (wScale * wS3 - bScale * bS3);
+            double dOp = -oppMgTaper * (wScale * wOp - bScale * bOp);
+            double dHo = -oppMgTaper * (wScale * wHo - bScale * bHo);
+            diagH[EvalParams.IDX_SHIELD_RANK2]   += gnScale * dS2 * dS2;
+            diagH[EvalParams.IDX_SHIELD_RANK3]   += gnScale * dS3 * dS3;
+            diagH[EvalParams.IDX_OPEN_FILE]      += gnScale * dOp * dOp;
+            diagH[EvalParams.IDX_HALF_OPEN_FILE] += gnScale * dHo * dHo;
+        }
     }
 
     // =========================================================================

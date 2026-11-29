@@ -136,25 +136,24 @@ public final class EvalParams {
 
     private static double[] buildMin() {
         double[] lo = new double[TOTAL_PARAMS];
-        // Material: pawn MG hard-pinned at 100 (min==max), king MG/EG pinned at 0.
-        // All other material values float freely with reasonable lower bounds.
+        // Material: pawn MG hard-pinned at 100 (scale anchor), king MG/EG pinned at 0.
+        // All other material values match TunerPostRunValidator.MATERIAL_BOUNDS and contain
+        // the production baseline.
         //           P-MG  P-EG  N-MG  N-EG  B-MG  B-EG  R-MG  R-EG  Q-MG   Q-EG  K-MG K-EG
-        double[] matLo = { 100,  70,  250,  200,  250,  200,  350,  350,  800,  700,  0,   0 };
+        double[] matLo = { 100,  80,  280,  260,  290,  270,  430,  430,  900,  900,  0,   0 };
         System.arraycopy(matLo, 0, lo, 0, 12);
         Arrays.fill(lo, IDX_PST_START, IDX_PASSED_MG_START, -200);  // PST: no extreme positional skew
         Arrays.fill(lo, IDX_PASSED_MG_START, IDX_ISOLATED_MG,  0);  // Passed pawn bonuses >= 0
         Arrays.fill(lo, IDX_ISOLATED_MG, IDX_SHIELD_RANK2,     0);  // Pawn penalties >= 0
-        Arrays.fill(lo, IDX_SHIELD_RANK2, IDX_MOB_MG_START,    0);  // King safety >= 0
-        // Run #171: pin all king-safety params except ATK_ROOK=[20,45] and ATK_KNIGHT=[25,45].
-        // Only rook and knight attacker weights are free; all other king-safety params are
-        // locked at their current engine-core baseline values. Restore broad ranges after
-        // this targeted retune is committed.
-        lo[IDX_SHIELD_RANK2]  = 12;  lo[IDX_SHIELD_RANK3]   = 7;   // shield rank-2/3 pinned
-        lo[IDX_OPEN_FILE]     = 45;  lo[IDX_HALF_OPEN_FILE] = 13;  // file penalties pinned
-        lo[IDX_ATK_KNIGHT]    = 25;  // run 171: lower bound for free param
-        lo[IDX_ATK_BISHOP]    = 2;   // pinned at engine-core baseline
-        lo[IDX_ATK_ROOK]      = 20;  // run 171: lower bound for free param
-        lo[IDX_ATK_QUEEN]     = 0;   // pinned at engine-core baseline
+        // General-purpose king-safety bounds containing the production baseline (Run #171 pins removed).
+        lo[IDX_SHIELD_RANK2]  = 0;
+        lo[IDX_SHIELD_RANK3]  = 0;
+        lo[IDX_OPEN_FILE]     = 0;
+        lo[IDX_HALF_OPEN_FILE] = 0;
+        lo[IDX_ATK_KNIGHT]    = 0;
+        lo[IDX_ATK_BISHOP]    = 0;
+        lo[IDX_ATK_ROOK]      = 0;
+        lo[IDX_ATK_QUEEN]     = 0;
         Arrays.fill(lo, IDX_MOB_MG_START, IDX_MOB_EG_START,   -5);  // Mobility MG may be slightly negative
         Arrays.fill(lo, IDX_MOB_EG_START, IDX_TEMPO,            0);  // Mobility EG must be >= 0
         lo[IDX_TEMPO]          = 5;   // Tempo bonus >= 5cp (PST absorption risk)
@@ -176,31 +175,32 @@ public final class EvalParams {
         lo[IDX_BACKWARD_PAWN_EG]   = -5;  // Backward pawn penalty EG >= -5 (engine uses -1)
         lo[IDX_ROOK_BEHIND_PASSER_MG] = 0;  // Rook behind passer MG >= 0
         lo[IDX_ROOK_BEHIND_PASSER_EG] = 0;  // Rook behind passer EG >= 0
-        lo[IDX_HANGING_PENALTY]       = 40;   // Run #171: pinned at current engine-core value
-        lo[IDX_KING_SAFETY_SCALE]      = 100;  // Run #171: pinned at current engine-core value
-        lo[IDX_PIECE_ATK_BY_PAWN_MG]  = -20;  // Run #171: pinned at current engine-core value
+        lo[IDX_HANGING_PENALTY]       = 0;    // Hanging penalty >= 0
+        lo[IDX_KING_SAFETY_SCALE]      = 100;  // Intentional scale anchor (avoids collinearity with ATK_*)
+        lo[IDX_PIECE_ATK_BY_PAWN_MG]  = -60;  // Non-positive to preserve sign parity with Evaluator.Math.abs
         return lo;
     }
 
     private static double[] buildMax() {
         double[] hi = new double[TOTAL_PARAMS];
-        // Material: pawn MG hard-pinned at 100 (min==max), king MG/EG pinned at 0.
-        // All other material values float freely with reasonable upper bounds.
+        // Material: pawn MG hard-pinned at 100 (scale anchor), king MG/EG pinned at 0.
+        // All other material values match TunerPostRunValidator.MATERIAL_BOUNDS.
         //           P-MG  P-EG  N-MG  N-EG  B-MG  B-EG  R-MG  R-EG  Q-MG   Q-EG  K-MG K-EG
-        double[] matHi = { 100, 130,  450,  400,  450,  400,  600,  650,  1400, 1100, 0,   0 };
+        double[] matHi = { 100, 130,  420,  400,  430,  410,  650,  650,  1400, 1400, 0,   0 };
         System.arraycopy(matHi, 0, hi, 0, 12);
         Arrays.fill(hi, IDX_PST_START, IDX_PASSED_MG_START, 200);   // PST
         Arrays.fill(hi, IDX_PASSED_MG_START, IDX_PASSED_EG_START, 150); // Passed pawn MG
         Arrays.fill(hi, IDX_PASSED_EG_START, IDX_ISOLATED_MG,  200);    // Passed pawn EG
         Arrays.fill(hi, IDX_ISOLATED_MG, IDX_SHIELD_RANK2,      60);    // Pawn penalties
-        Arrays.fill(hi, IDX_SHIELD_RANK2, IDX_MOB_MG_START,     80);    // King safety
-        // Run #171: pin all king-safety params except ATK_ROOK=[20,45] and ATK_KNIGHT=[25,45].
-        hi[IDX_SHIELD_RANK2]  = 12;  hi[IDX_SHIELD_RANK3]   = 7;   // shield rank-2/3 pinned
-        hi[IDX_OPEN_FILE]     = 45;  hi[IDX_HALF_OPEN_FILE] = 13;  // file penalties pinned
-        hi[IDX_ATK_KNIGHT]    = 45;  // run 171: upper bound for free param
-        hi[IDX_ATK_BISHOP]    = 2;   // pinned at engine-core baseline
-        hi[IDX_ATK_ROOK]      = 45;  // run 171: upper bound for free param
-        hi[IDX_ATK_QUEEN]     = 0;   // pinned at engine-core baseline
+        // General-purpose king-safety bounds (Run #171 pins removed).
+        hi[IDX_SHIELD_RANK2]  = 40;
+        hi[IDX_SHIELD_RANK3]  = 40;
+        hi[IDX_OPEN_FILE]     = 80;
+        hi[IDX_HALF_OPEN_FILE] = 40;
+        hi[IDX_ATK_KNIGHT]    = 60;
+        hi[IDX_ATK_BISHOP]    = 60;
+        hi[IDX_ATK_ROOK]      = 60;
+        hi[IDX_ATK_QUEEN]     = 80;
         Arrays.fill(hi, IDX_MOB_MG_START, IDX_MOB_EG_START,     15);    // Mobility MG
         Arrays.fill(hi, IDX_MOB_EG_START, IDX_TEMPO,             15);    // Mobility EG
         hi[IDX_TEMPO]          = 30;   // Tempo bonus <= 30cp
@@ -220,9 +220,9 @@ public final class EvalParams {
         hi[IDX_BACKWARD_PAWN_EG]   = 20;   // Backward pawn penalty EG <= 20cp
         hi[IDX_ROOK_BEHIND_PASSER_MG] = 40;  // Rook behind passer MG <= 40cp
         hi[IDX_ROOK_BEHIND_PASSER_EG] = 50;  // Rook behind passer EG <= 50cp
-        hi[IDX_HANGING_PENALTY]       = 40;   // Run #171: pinned at current engine-core value
-        hi[IDX_KING_SAFETY_SCALE]      = 100;  // Run #171: pinned at current engine-core value
-        hi[IDX_PIECE_ATK_BY_PAWN_MG]  = -20;  // Run #171: pinned at current engine-core value
+        hi[IDX_HANGING_PENALTY]       = 100;  // Hanging penalty <= 100cp
+        hi[IDX_KING_SAFETY_SCALE]      = 100;  // Intentional scale anchor
+        hi[IDX_PIECE_ATK_BY_PAWN_MG]  = 0;    // Non-positive to preserve sign parity with Evaluator.Math.abs
         return hi;
     }
 
@@ -232,6 +232,32 @@ public final class EvalParams {
      */
     public static boolean isActive(int i, boolean[] groupMask) {
         return PARAM_MIN[i] != PARAM_MAX[i] && (groupMask == null || groupMask[i]);
+    }
+
+    /** Returns a copy of {@code params} with every entry rounded to the nearest integer (matching export). */
+    public static double[] roundToIntegers(double[] params) {
+        double[] rounded = new double[params.length];
+        for (int i = 0; i < params.length; i++) {
+            rounded[i] = (double) Math.round(params[i]);
+        }
+        return rounded;
+    }
+
+    /** Resolves a parameter name (matching {@link #getParamName}) or integer index to [0, TOTAL_PARAMS). */
+    public static int findIndexByName(String token) {
+        String trimmed = token.trim();
+        try {
+            int idx = Integer.parseInt(trimmed);
+            if (idx >= 0 && idx < TOTAL_PARAMS) return idx;
+            throw new IllegalArgumentException("Parameter index out of range [0," + TOTAL_PARAMS + "): " + idx);
+        } catch (NumberFormatException ignored) {
+            for (int i = 0; i < TOTAL_PARAMS; i++) {
+                if (getParamName(i).equalsIgnoreCase(trimmed)) {
+                    return i;
+                }
+            }
+            throw new IllegalArgumentException("Unknown parameter name: " + trimmed);
+        }
     }
 
     /** Copies the {@code owned} value back over every inactive parameter, undoing side effects such as material ordering. */

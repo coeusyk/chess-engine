@@ -284,3 +284,100 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 **Broke / Fixed:** Before the guard, `SearcherTest.ttBoundRejectsMateRangeScoresOfBothSignsAcrossAllBounds`, 4 of 5 methods in `MateTtRepetitionRegressionTest`, and `UciApplicationIntegrationTest.warmTableAndFullPositionHistoryRejectPrematureMateCutoff` failed on `a09303d` (ply 109 played `e6f6` instead of `e6e5`; ply 123 FEN-only stopped at depth 4 M10 instead of depth 13 M8; signed mate seeds leaked mate scores; cached mate-in-2 returned a 1-move PV). With the guard applied, all new and existing tests pass.
 
 **Measurements:** Full Maven reactor (`mvn -B clean test`, post-review build): `engine-core` 570 passed, 0 failed, 6 skipped (`MateTtRepetitionRegressionTest` 31.50 s locally); `engine-uci` 100 passed, 0 failed, 8 skipped; `chess-engine-api` 43 passed, 0 failed; `engine-tuner` 162 passed, 0 failed, 1 skipped. Search regression suite (`-Psearch-regression`): 3 passed (`wac 20/20`, `flips 0/20`). Tooling suite (`tools/tests`): 303 passed, 9 skipped (`pwsh` absent in WSL). CI NPS benchmark gate (`NpsBenchmarkTest`, pre-review `applyTtBound` build): 383,848 mean NPS, pawn-hash 94.7%. Fresh native Windows conversion matrix on production JARs (`baseline-a09303d.jar` SHA-256 `30275026bc7bd0396e86cc772e9b39679f9bbf8a687aef6e69fb4dad4ad2f616` vs pre-review `candidate-guard.jar` SHA-256 `ec43e3774e35c4725fd8373b1e3576dfae55be1538f681dcd703e0ab2944a82a`, preserved under `tools/output/manual-games-2026-11-27/mate-tt-production/conversion/`, 3 alternating rounds per profile from ply 93 of `2500_black.pgn`, Vex 3000 ms vs Stockfish 18 150 ms): baseline mated 2/6 (1/3 at 1T, 1/3 at 8T, 4 threefold repetitions, a fresh production-JAR run separate from Codex's 2026-11-27 screening run using the disposable `candidates.jar` SHA-256 `995816c9e49383236041c25a18eaebd63679326a96947400886b6c4735d92d87` where baseline mated 3/6); guard candidate mated 6/6 (3/3 at 1T, 3/3 at 8T, 0 repetitions). Phase 21 native Windows NPS qualification (1 discarded warm-up + 7 interleaved measured `--bench-raw 13` runs per arm on Zulu 21.0.10, `tools/output/manual-games-2026-11-27/mate-tt-production/nps-qual/`): control (`30275026bc7bd0396e86cc772e9b39679f9bbf8a687aef6e69fb4dad4ad2f616`) reproduced 23,222,204 nodes/run with median 360,006 NPS (range 358,788 to 363,090, aggregate 360,394, CV 0.43%); pre-review candidate (`ec43e3774e35c4725fd8373b1e3576dfae55be1538f681dcd703e0ab2944a82a`) reproduced 22,431,869 nodes/run (-3.40%) with median 359,727 NPS (range 357,497 to 365,060, aggregate 361,129, CV 0.842%), clearing the 301,116 floor. Post-review `candidate-guard.jar` (`f4a541077afc6814ddc05ec4a62ce512588187da56f6e997e92bca9457f219a5`, which only moves the mate check ahead of `scoreFromTT` and is behaviorally identical whenever mate distance plus probe ply stays within `MAX_PLY`) re-verified `--bench-raw 13` at 22,431,869 nodes (373,136 NPS).
+
+### [2026-11-28] wide-network NNUE coverage (#269)
+
+**Built:** Added wide-network NNUE search coverage and UCI SIMD integration tests.
+
+**Decisions Made:** Use the wide fixtures to exercise search and SIMD through the Java and UCI entry points.
+
+**Broke / Fixed:** Removed redundant boxing on an `Integer` stream after the initial compile failure.
+
+**Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164050765) passed on `e1ec26f`. Independent review passed. Maven and JVM verification ran on GitHub-hosted Ubuntu.
+### [2026-11-28] residual tuner fixes (#274)
+
+**Built:** Clamped L-BFGS scalars at `PARAM_MIN` and fixed split logging.
+
+**Decisions Made:** Keep the lower-bound regression assertion sensitive to removal of the clamp.
+
+**Broke / Fixed:** The first review flagged a vacuous sigmoid test. `86476cc` corrected the test and passed follow-up review.
+
+**Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164055145) passed on `86476cc` on GitHub-hosted Ubuntu. No local Maven run.
+### [2026-11-28] P5 periodic checkpoint metadata (#265)
+
+**Built:** Added `experiment_metadata` to periodic P5 checkpoints.
+
+**Decisions Made:** P5 recovery used separate copies so the original checkpoint bytes could be preserved.
+
+**Broke / Fixed:** Recovered `P5-control-selected-step-003999-recovered.pt` and `P5-treatment-selected-step-003999-recovered.pt`, with `recovery-provenance.json`, under `trainer/outputs/screening-2026-11-27/recovered-p5/`.
+
+**Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46163651194) and [Trainer CI](https://github.com/coeusyk/chess-engine/actions/runs/46163651178) passed on `8548c08`. Independent review passed. Historical P5 checkpoint `.nnue` export and Stage 0 remain gated on local acceptance after host resources are free.
+### [2026-11-28] fixed-node UCI search (#268)
+
+**Built:** Added `go nodes`, a shared aggregate node budget for Lazy SMP, and UCI coverage for legal fallback and helper drain.
+
+**Decisions Made:** Single-thread fixed-work search is repeatable from identical state and options. With active Lazy SMP helpers, the aggregate cap and drain are guaranteed and scheduling can change search output.
+
+**Broke / Fixed:** The review notes were addressed in `75d5d93`. `9fd6065` corrected the stdout history and stderr diagnostic calls in the test harness. The focused independent follow-up passed.
+
+**Measurements:** [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164417214) passed on `9fd6065` on GitHub-hosted Ubuntu. No local Maven run.
+
+### [2026-11-28] Tuner acceptance coverage (#274)
+
+**Built:** Extended exact core and tuner parity to at least 1,000 distinct positions actually compared. Added a fixed-depth smoke test against a deliberately weakened material evaluation and a monotone convergence check on a known two-variable quadratic.
+
+**Decisions Made:** Reuse the seeded game and sparse-position generators and keep the hand-picked cases for edge-file pawns and opposite-flank kings. Keep the existing exclusion for Classical mop-up, which the tuner intentionally omits. Use color-mirrored tactical games where normal parameters draw by capturing the queen and crippled parameters retreat into mate. Exercise the real smoke runner with both colors and retain the existing clamp, non-convergence, rollback, and mirrored-split tests.
+
+**Broke / Fixed:** The prior smoke regressions used identical parameter arrays and verified mate attribution. The new fixture makes the result depend on the two different evaluators. The quadratic test checks the objective after each exact line-search step, alongside the existing direction and bound tests.
+
+**Measurements:** Verification uses the GitHub-hosted test suites. No native benchmarks, tuning run, or strength experiment was run.
+
+### [2026-11-28] Pinned NNUE configuration for SPRT launchers (#330)
+
+**Built:** Connected both SPRT launchers to the fixed-count preflight contract, with per-engine UUID and SHA-256 pins and recorded effective UCI configurations.
+
+**Decisions Made:** Keep the existing per-engine options and Classical argument manifest. The PowerShell launcher passes its exact argument array to Python as UTF-8 JSON so both launchers use the same validation. Keep the preflight records alongside the run and recheck both JARs and pinned network files after writing them.
+
+**Broke / Fixed:** The SPRT launchers accepted NNUE options without checking identity or strict-mode readiness. The targeted test reproduced the missing-pin path before the guard was added.
+
+**Measurements:** Stub-based verification only. No NNUE match, training, tuning, or native benchmark was run.
+
+### [2026-11-28] PGN post-processing pipeline verification (#181)
+
+**Built:** Added cross-platform SPRT and manual-game post-processing with quarantine, diagnostics, and optional Stockfish labels.
+
+**Decisions Made:** Exclude quarantined games by default. Use the same history decision before and after each move when either position repeats. Restart on timeout and verify the replacement engine identity before reusing the cache.
+
+**Broke / Fixed:** Fixed Python 3.14 dynamic validator registration and the trainer's missing `time` import. The timeout test uses a mock engine to force the failure and verify recovery. The focused independent review found a cache provenance gap on restart, and the follow-up passed after the SHA-256 and UCI ID check in `7bf702f`.
+
+**Measurements:** Seven local stdlib and stub tests passed in 0.106s. [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164888896) passed on `b09defe`, including the post-JAR Java-to-Python test. [Trainer CI](https://github.com/coeusyk/chess-engine/actions/runs/46165133763) passed on `7bf702f`. Local archive acceptance passed on the 8 historical manual games (`47` diagnostic events: `29` eval-outcome divergences, `13` repetitions after advantage, `5` mate conversion failures; `71` unique FEN4 quiet positions; `Stockfish 18` `go nodes 50000` mode `689` entries / `1,044` cache hits) and the terminated `#337` SPRT archive (default mode quarantined `12,112` games; `--include-quarantined` processed `12,112` games, `126,629` unique FEN4 quiet positions, `11,388` pre-blunders, `86,500` diagnostic events).
+
+### [2026-11-29] Classical evaluation quick-win optimizations (#277)
+
+**Built:** Isolated and verified three search-invariant Classical evaluation optimizations: zero-weight `backwardPawnCount()` guards in `Evaluator` and `TunerEvaluator.backwardPawn()`, `AttackTables.KNIGHT_ATTACKS[sq]` lookup in `Attacks.knightAttacks(int)`, and reuse of piece attack masks from `Evaluator.computeMobilityAndAttack()` to eliminate `Board.recomputeAttackedSquares()` on the evaluation hot path.
+
+**Decisions Made:** Keep `TunerEvaluator.addBackwardPawnFeatures()` unconditional so Texel gradient and Fisher diagnostics remain unchanged when starting weights are zero. Preserve zero heap allocation in `Evaluator` by storing accumulated attack masks in primitive `tempWhiteAttacks` and `tempBlackAttacks` fields. Preserve standalone patches and native paired benchmark evidence under `tools/measure-277/`.
+
+**Broke / Fixed:** Added `EvaluatorQuickWinParityTest` to pin nonzero backward-pawn config activity, full knight-table equivalence across all 64 squares, and exact inclusion of friendly-defended squares in reused attack masks for `hangingPenalty`.
+
+**Measurements:** `engine-core` and `engine-tuner` test suites pass after merging `develop` (`36f3858f`). Deterministic `--bench 13` node count is unchanged at `23,222,204` (`17,543` PV evals, `26,202,800` cut evals) across all four isolated builds. Seven-paired-run native Windows `--bench-raw 13` measurements (`28` interleaved runs) improved median NPS from `368,220` (`base-a09303d`) to `384,441` (`slice1`, `+3.77%`, `7/7` pairs), `388,610` (`slice12`, `+1.06%`, `7/7` pairs), and `395,614` (`slice123`, `+1.87%` incremental, `+7.09%` median / `+7.31%` mean overall vs `base`, `7/7` pairs). No playing-strength claim is made from NPS alone.
+
+### [2026-11-29] Texel barrier dominance, continuous L-BFGS optimization, and coverage classification (#274)
+
+**Built:** Replaced the artificial interior log barrier in `GradientDescent` (`Adam` and `L-BFGS`) with continuous box-projected optimization (`clamp`, projected gradients, and projected Armijo backtracking line search with Gauss-Newton diagonal initial scaling). Updated `TunerMain` coverage classification to separate sample support (`activation_count`) from conditional sensitivity (`fisher_diagonal * N / activation_count`), adding `conditional_fisher` to `coverage-audit-report.csv`. Added finite-difference gradient parity, boundary-optimum preservation, multi-scale quadratic L-BFGS convergence, and coverage-separation unit tests.
+
+**Decisions Made:** Keep the continuous optimization vector `x` (without per-step integer rounding of parameters evaluated in the MSE objective or curvature pairs) and defer integer rounding strictly to final export, avoiding quantized zero-change secant steps (`y_k = 0`) and premature stall. Retain the existing `COVERAGE_STARVED_THRESHOLD = 1.753763e-8` reference constant while applying it to conditional sensitivity on active positions alongside the minimum activation support gate (`min(1000, max(1, N / 100))`), instead of diluting sparse PST and conditional terms by `1 / N`. Leave production parameters unchanged, leave the baseline two-parameter pilot archive intact, and keep the held-out test partition un-evaluated during optimizer verification.
+
+**Broke / Fixed:** Before this fix, `BARRIER_GAMMA_INIT = 0.001` added `-10.0` at `PARAM_MIN`, dominating ordinary MSE gradients (`~1e-5` to `1e-4`) by five orders of magnitude; L-BFGS pushed `DOUBLED_MG` from `0` to `10` despite zero sample gradient and stalled after 11 iterations (moving only 2 of 49 parameters), while baseline Adam pushed `SHIELD_RANK2` and `SHIELD_RANK3` to `40` and worsened validation MSE (`0.05771516` to `0.05933999`, failing the convergence cap). Meanwhile, dividing unconditional Fisher information by `N` marked `779` of `828` adjustable parameters as `STARVED`.
+
+**Measurements:** `mvn -B -pl engine-core,engine-tuner -am test` passed locally (`0` failures). On the balanced validation-only split (`K = 1.499442`, `1,125,980` train, `140,778` validation, `val_split_id=e00d88dda558f4bb6060be5e598a3f1a0e8014535aa062d3bf873809164ba182`, test unevaluated), projected continuous L-BFGS on the 49-parameter set converged in `8` iterations (`7` steps) with `val_int` improving from `0.05771230` to `0.05686599` (`34/49` integer weights updated, `DOUBLED_MG` retained at `0`), barrier-free continuous Adam on the same 49 parameters converged in `20` iterations (`val_int = 0.05687100`), the updated coverage audit classified `706` of `828` adjustable parameters as `ok` (`122` `STARVED`, `4` `LOCKED`), and projected L-BFGS across the `706` covered parameters converged in `8` iterations (`val_int = 0.05686835`, `556/706` integer weights updated). No test-partition evaluation, parameter promotion, or strength match was run.
+
+### [2026-11-29] Mate-range TT guard integration under explicit correctness-fix exception (#287, #337)
+
+**Built:** Merged `origin/develop` (`9129f4f`) into `fix/287-mate-tt-cutoff-guard` and integrated PR `#337` into `develop` under an explicit owner correctness-fix exception, while preserving all frozen `#337` SPRT evidence under `tools/output/mate-tt-sprt-2026-11-28/` and leaving `#287` open.
+
+**Decisions Made:** The prepared Classical `Threads=1`, `5+0.05` non-inferiority SPRT (`Elo0=-5.0`, `Elo1=0.0`, `alpha=beta=0.05`, `MaxGames=30000`, `seed=287`, qualified WSL2 under `#305`) was owner-terminated early before reaching either SPRT boundary and is recorded honestly as statistically inconclusive (`INTERRUPTED`). Integration rests on the owner correctness-fix exception (mate-range TT repetition bug reproduction and `6/6` native conversion vs `2/6` baseline), not on statistical SPRT acceptance. Issue `#287` stays open for remaining ordinary centipawn graph-history reuse.
+
+**Broke / Fixed:** Resolved the `dev-entries/phase-22.md` conflict across `#337` and post-`#350` `develop` cleanly with zero search or test conflicts. Verified targeted unit, repetition, node-count, and UCI integration regressions on the merged tree prior to hosted CI and merge.
+
+**Measurements:** Terminated `#337` SPRT archive (`candidate-guard.jar` SHA-256 `f4a541077afc6814ddc05ec4a62ce512588187da56f6e997e92bca9457f219a5` vs `baseline-a09303d.jar` SHA-256 `30275026bc7bd0396e86cc772e9b39679f9bbf8a687aef6e69fb4dad4ad2f616`): `12,106` scored games (`6,053` complete opening pairs, `0` abandoned, `6` unterminated `No result` at stop), score `3974-4035-4097` (`0.497`), Elo `-1.8 +/- 5.0` (`LOS 24.8%`, `DrawRatio 33.8%`), `LLR 0.568` against bounds `[-2.94, +2.94]` (`INTERRUPTED`, statistically inconclusive). Resource monitor (`881` samples): `host_cpu_mean_pct=42.095`, `host_cpu_max_pct=98.212`, `host_ram_free_min_mib=3590.0`, `vm_mem_available_min_mib=6953.6`, `vm_swap_used_max_kb=200`.

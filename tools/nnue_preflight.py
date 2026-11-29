@@ -35,6 +35,7 @@ import json
 import os
 import queue
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -163,6 +164,8 @@ def validate_options(config: EngineConfig, advertised: Sequence[str]) -> List[st
     reasons: List[str] = []
     seen: Dict[str, str] = {}
     for name, value in config.options:
+        if "\r" in value or "\n" in value:
+            reasons.append(f"option {name} must fit on one UCI line")
         folded = name.casefold()
         if folded in seen:
             same = "the same value" if seen[folded] == value else "a different value"
@@ -229,7 +232,7 @@ def _read_manifest(path: Path) -> Optional[dict]:
 class _Engine:
     def __init__(self, command: Sequence[str]):
         self.process = subprocess.Popen(list(command), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                        stderr=subprocess.DEVNULL, text=True, bufsize=1)
+                                        stderr=subprocess.DEVNULL, text=True, encoding="utf-8", errors="strict", bufsize=1)
         self.lines: "queue.Queue[Optional[str]]" = queue.Queue()
         self.seen: List[str] = []
         threading.Thread(target=self._read, daemon=True).start()
@@ -288,6 +291,7 @@ def preflight(config: EngineConfig, pins: Optional[Pins], *, timeout: float = 20
     jar = config.jar
     if jar is None or not Path(jar).is_file():
         raise PreflightError(EXIT_REJECTED, ["the JAR named by -jar does not exist"])
+    jar_sha = _hash(Path(jar))
     is_nnue = config.option("EvalType") == "NNUE"
     eval_file = config.option("EvalFile") if is_nnue else None
     if is_nnue and pins is None:
@@ -346,15 +350,18 @@ def preflight(config: EngineConfig, pins: Optional[Pins], *, timeout: float = 20
     finally:
         engine.close()
 
+    if _hash(Path(jar)) != jar_sha:
+        raise PreflightError(EXIT_PIN, ["the JAR file changed during the handshake"])
+
     return {
         "schema": SCHEMA,
         "result": "pass",
         "java": Path(config.cmd).name,
         "jvm_args": [_redact(a) for a in (config.args[: config.args.index("-jar")] if "-jar" in config.args else config.args)],
         "jar": Path(jar).name,
-        "jar_sha256": file_sha256(Path(jar)),
+        "jar_sha256": jar_sha,
         "options": [f"{n}={_redact(v)}" for n, v in config.options],
-        "advertised_strict_nnue": True,
+        "advertised_strict_nnue": "StrictNnue" in advertised,
         "readyok": True,
         "nnue_file": _redact(eval_file) if eval_file else None,
         "nnue_sha256": nnue_sha,
@@ -373,6 +380,136 @@ def recheck(record: Mapping[str, object], eval_file: Optional[str]) -> None:
         raise PreflightError(EXIT_PIN, ["the network file changed since it was verified"])
 
 
+def match_pins(args: argparse.Namespace) -> Dict[str, Tuple[str, str]]:
+    return {side: (getattr(args, f"{side}_nnue_uuid"), getattr(args, f"{side}_nnue_sha256"))
+            for side in ("new", "old")}
+
+
+def verify_match(cc_args: Sequence[str], pins: Mapping[str, Sequence[str]]) -> Dict[str, Dict[str, object]]:
+    """Verify both exact engine blocks when evaluator options or pins were supplied."""
+    configs = {side: effective_engine_config(cc_args, side.upper()) for side in ("new", "old")}
+    intent = any(name.strip().casefold() in {"evaltype", "evalfile", "strictnnue"}
+                 for config in configs.values() for name, _ in config.options)
+    if not intent:
+        if any(uuid or sha for uuid, sha in pins.values()):
+            raise PreflightError(EXIT_REJECTED, ["NNUE pins were given but no side has EvalType=NNUE."])
+        return {}
+
+    records = {}
+    for side, config in configs.items():
+        uuid, sha = pins[side]
+        side_pins = None
+        if config.option("EvalType") == "NNUE":
+            if not uuid or not sha:
+                raise PreflightError(EXIT_REJECTED, [f"The {side} engine runs EvalType=NNUE and needs "
+                                                    f"--{side}-nnue-uuid and --{side}-nnue-sha256."])
+            side_pins = Pins(uuid, sha)
+        elif uuid or sha:
+            raise PreflightError(EXIT_REJECTED, [f"NNUE pins were given for the {side} engine, which is not EvalType=NNUE."])
+        try:
+            records[side] = preflight(config, side_pins)
+        except PreflightError as error:
+            raise PreflightError(error.code, [f"NNUE pre-flight failed for the {side} engine (status {error.code}): {error}"]) from error
+    return records
+
+
+def recheck_match(records: Mapping[str, Mapping[str, object]], cc_args: Sequence[str]) -> None:
+    for side, record in records.items():
+        config = effective_engine_config(cc_args, side.upper())
+        try:
+            recheck(record, config.option("EvalFile"))
+            if not config.jar or _hash(Path(config.jar)) != record["jar_sha256"]:
+                raise PreflightError(EXIT_PIN, ["the JAR file changed since it was verified"])
+        except PreflightError as error:
+            raise PreflightError(error.code, [f"The {side} engine failed the re-check before launch: {error}"]) from error
+
+
+def refuse_aliases(outputs: Mapping[str, Optional[str]], inputs: Mapping[str, Optional[str]]) -> None:
+    """No output file may be, or resolve (symlinks included) to, an input or another output. The launcher writes the
+    manifest, the provenance, the log and the PGN, and an output that aliased a verified JAR or book would destroy
+    it after its hash had been checked and before Cute Chess loaded it."""
+    def same(a: str, b: str) -> bool:
+        if os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b)):
+            return True
+        return os.path.exists(a) and os.path.exists(b) and os.path.samefile(a, b)
+
+    given_outputs = [(name, path) for name, path in outputs.items() if path]
+    for i, (name, path) in enumerate(given_outputs):
+        for other_name, other in given_outputs[i + 1:]:
+            if same(path, other):
+                raise PreflightError(EXIT_REJECTED, [f"{name} and {other_name} are the same file."])
+        for input_name, input_path in inputs.items():
+            if input_path and same(path, input_path):
+                raise PreflightError(EXIT_REJECTED, [f"{name} is the same file as the {input_name}; refusing to overwrite an input."])
+
+
+def refuse_match_aliases(cc_args: Sequence[str], outputs: Mapping[str, Optional[str]],
+                         inputs: Mapping[str, Optional[str]]) -> None:
+    protected = {**inputs, "NNUE preflight": __file__}
+    for side in ("NEW", "OLD"):
+        config = effective_engine_config(cc_args, side)
+        protected[f"{side} JAR"] = config.jar
+        protected[f"{side} Java"] = shutil.which(config.cmd)
+        for name, value in config.options:
+            if name.casefold() == "evalfile" and value:
+                protected[f"{side} network {name}"] = value
+                protected[f"{side} manifest {name}"] = str(Path(value).with_suffix(".json"))
+    refuse_aliases(outputs, protected)
+
+
+def match_main(argv: Sequence[str]) -> int:
+    parser = argparse.ArgumentParser(description="Verify a PowerShell SPRT argument manifest before launch.")
+    parser.add_argument("request", type=Path)
+    path = parser.parse_args(argv).request
+    try:
+        request = json.loads(path.read_text(encoding="utf-8-sig"))
+        manifest = request["manifest"]
+        cc_args = manifest["Arguments"]
+        outputs = request["outputs"]
+        refuse_match_aliases(cc_args, outputs, {**request["inputs"], "request": str(path),
+                                                "Cute Chess executable": manifest["Executable"]})
+        records = verify_match(cc_args, request["pins"])
+        for target, record in ((outputs["argument manifest"], manifest),
+                               (outputs["provenance"], {"nnue_preflight": records})):
+            if target:
+                Path(target).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        recheck_match(records, cc_args)
+    except (PreflightError, OSError, ValueError, KeyError, TypeError) as error:
+        print(f"preflight failed: {error}", file=sys.stderr)
+        return error.code if isinstance(error, PreflightError) else EXIT_REJECTED
+    return 0
+
+
+def recheck_main(argv: Sequence[str]) -> int:
+    parser = argparse.ArgumentParser(description="Recheck pinned NNUE inputs against recorded provenance after a match.")
+    parser.add_argument("provenance", type=Path)
+    parser.add_argument("manifest", type=Path)
+    ns = parser.parse_args(argv)
+    provenance = None
+    try:
+        provenance = json.loads(ns.provenance.read_text(encoding="utf-8-sig"))
+        if not isinstance(provenance, dict):
+            raise PreflightError(EXIT_REJECTED, ["recorded NNUE provenance is not a JSON object"])
+        manifest = json.loads(ns.manifest.read_text(encoding="utf-8-sig"))
+        records = provenance.get("nnue_preflight")
+        if not isinstance(records, dict) or not records:
+            raise PreflightError(EXIT_REJECTED, ["recorded NNUE provenance is missing nnue_preflight records"])
+        recheck_match(records, manifest["Arguments"])
+        provenance["nnue_inputs_unchanged_after_run"] = True
+        ns.provenance.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
+    except (PreflightError, OSError, ValueError, KeyError, TypeError) as error:
+        if isinstance(provenance, dict):
+            provenance["nnue_inputs_unchanged_after_run"] = False
+            provenance["nnue_identity_error"] = str(error)
+            try:
+                ns.provenance.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
+            except OSError:
+                pass
+        print(f"post-run NNUE recheck failed: {error}", file=sys.stderr)
+        return error.code if isinstance(error, PreflightError) else EXIT_REJECTED
+    return 0
+
+
 def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--jar", required=True)
@@ -388,6 +525,11 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "match":
+        return match_main(argv[1:])
+    if argv and argv[0] == "recheck":
+        return recheck_main(argv[1:])
     args = parse_args(argv)
     options = [("EvalType", "NNUE"), ("EvalFile", os.path.abspath(args.eval_file)), ("StrictNnue", "true")]
     options += [tuple(o.partition("=")[::2]) for o in args.option]

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Run a SPRT test between two engine JARs using cutechess-cli.
 
@@ -60,14 +60,17 @@
     every prepared manifest is unchanged. The seed used is printed and is part of the argument manifest.
 
 .PARAMETER NewOptions
-    Extra UCI options for the New engine only, as "Name=Value" strings (e.g.
-    "EvalType=NNUE","EvalFile=C:\path\net.nnue"). Default: none -- every existing
-    invocation of this script is unaffected. Added for issue #205 (E-5), which
-    needs the same JAR loaded with two different EvalType configs; sprt.ps1 had
-    no way to express a per-engine option beyond the existing Threads plumbing.
+    Extra UCI options for the New engine only, as "Name=Value" strings. For NNUE,
+    include EvalType=NNUE, an absolute EvalFile, and StrictNnue=true. Default: none.
 
 .PARAMETER OldOptions
     Extra UCI options for the Old engine only, as "Name=Value" strings. Default: none.
+
+.PARAMETER NewNnueUuid
+    Pinned network UUID when NewOptions selects NNUE. OldNnueUuid applies to OldOptions.
+
+.PARAMETER NewNnueSha256
+    Pinned network SHA-256 when NewOptions selects NNUE. OldNnueSha256 applies to OldOptions.
 
 .PARAMETER LogPath
     Optional exact path for the authoritative log. Must be supplied together with PgnPath.
@@ -107,6 +110,10 @@ param(
     [long]  $Seed = -1,
     [string[]]$NewOptions = @(),
     [string[]]$OldOptions = @(),
+    [string]$NewNnueUuid = "",
+    [string]$NewNnueSha256 = "",
+    [string]$OldNnueUuid = "",
+    [string]$OldNnueSha256 = "",
     [string]$LogPath = "",
     [string]$PgnPath = "",
     [switch]$PrepareOnly,
@@ -264,7 +271,39 @@ if ($ExpectedArgumentManifestPath) {
         throw 'Actual Cute Chess arguments differ from the prepared manifest.'
     }
 }
-if ($ArgumentManifestPath) {
+$verifyEvaluator = ($NewNnueUuid -or $NewNnueSha256 -or $OldNnueUuid -or $OldNnueSha256 -or
+    (($NewOptions + $OldOptions) | Where-Object {
+        $_ -match '^\s*(EvalType|EvalFile|StrictNnue)\s*(=|$)' -and $_ -ine 'EvalType=Classical'
+    }))
+if ($verifyEvaluator) {
+    $python = Get-Command python -ErrorAction SilentlyContinue
+    if (-not $python) { $python = Get-Command python3 -ErrorAction SilentlyContinue }
+    if (-not $python) { throw 'NNUE pre-flight requires Python. Not launching.' }
+    $preflightPath = Join-Path $PSScriptRoot 'nnue_preflight.py'
+    if (-not (Test-Path -LiteralPath $preflightPath -PathType Leaf)) {
+        throw 'NNUE pre-flight script is missing. Not launching.'
+    }
+
+    # A UTF-8 request file preserves exact argument tokens, including spaces and Unicode in paths,
+    # across Windows PowerShell 5.1 and pwsh. The bridge writes the provenance and rechecks the files.
+    $request = @{
+        manifest = $argumentManifest
+        pins = @{ new = @($NewNnueUuid, $NewNnueSha256); old = @($OldNnueUuid, $OldNnueSha256) }
+        inputs = @{ 'opening book' = $OpeningsFile; 'expected argument manifest' = $ExpectedArgumentManifestPath;
+                    launcher = $PSCommandPath;
+                    'completion validator' = (Join-Path $PSScriptRoot 'match_validation.py') }
+        outputs = @{ log = $LogOut; PGN = $PgnOut; 'argument manifest' = $ArgumentManifestPath;
+                     provenance = "$LogOut.provenance.json" }
+    }
+    $requestPath = [IO.Path]::GetTempFileName()
+    try {
+        $request | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $requestPath -Encoding UTF8
+        & $python $preflightPath match $requestPath
+        if ($LASTEXITCODE -ne 0) { throw "NNUE pre-flight failed (exit $LASTEXITCODE). Not launching." }
+    } finally {
+        Remove-Item -LiteralPath $requestPath -ErrorAction SilentlyContinue
+    }
+} elseif ($ArgumentManifestPath) {
     $argumentManifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $ArgumentManifestPath -Encoding UTF8
 }
 if ($PrepareOnly) { return }
@@ -343,6 +382,21 @@ try {
     $ErrorActionPreference = $previousErrorPreference
     $logWriter.Flush()
     $logWriter.Close()
+}
+if ($verifyEvaluator) {
+    $postManifestPath = $ArgumentManifestPath
+    $tempPostManifest = $null
+    if (-not $postManifestPath) {
+        $tempPostManifest = [IO.Path]::GetTempFileName()
+        $argumentManifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $tempPostManifest -Encoding UTF8
+        $postManifestPath = $tempPostManifest
+    }
+    try {
+        & $python.Source $preflightPath recheck "$LogOut.provenance.json" $postManifestPath
+        if ($LASTEXITCODE -ne 0) { throw "NNUE identity changed during the run. Evidence retained at $LogOut" }
+    } finally {
+        if ($tempPostManifest) { Remove-Item -LiteralPath $tempPostManifest -ErrorAction SilentlyContinue }
+    }
 }
 if ($nativeExitCode -ne 0) { throw "Cute Chess exited with code $nativeExitCode. Evidence retained at $LogOut" }
 

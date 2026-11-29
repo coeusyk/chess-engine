@@ -385,6 +385,8 @@ def train(
         raise ValueError("train() requires at least one record")
     held_out_records = list(held_out_records) if held_out_records is not None else None
 
+    metadata = capture(seed=config.seed, config=asdict(config))
+    metadata_dict = asdict(metadata)
     losses: List[float] = []
     diagnostics: List[TrainingDiagnostic] = []
     epoch_order = list(range(len(records)))
@@ -520,17 +522,21 @@ def train(
             if checkpoint_dir is not None:
                 checkpoint_dir.mkdir(parents=True, exist_ok=True)
                 torch.save(
-                    {"model_state_dict": model.state_dict(), "config": asdict(config), "step": step},
+                    {
+                        "model_state_dict": model.state_dict(),
+                        "config": asdict(config),
+                        "step": step,
+                        "experiment_metadata": metadata_dict,
+                    },
                     checkpoint_dir / f"step-{step:06d}.pt",
                 )
 
-    metadata = capture(seed=config.seed, config=asdict(config))
     torch.save(
         {
             "model_state_dict": model.state_dict(),
             "optimizer_state_dict": optimizer.state_dict(),
             "config": asdict(config),
-            "experiment_metadata": asdict(metadata),
+            "experiment_metadata": metadata_dict,
             "final_loss": losses[-1],
         },
         checkpoint_path,
