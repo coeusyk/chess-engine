@@ -1,138 +1,95 @@
-# Chess Engine Backend
+# Vex
 
-Backend repository for a modular chess engine platform with REST and UCI adapters.
+Vex is an independently developed Java 21 chess engine with its own move generator, search, Classical evaluation, and neural network inference. You can play or analyze with it through a UCI chess GUI, or build on the separate Spring Boot API. The repository also includes the tools used to tune evaluation, train networks, and run controlled engine matches.
 
-## Repository Layout
+## Engine highlights
 
-- `engine-core`: pure Java chess domain and move-generation engine.
-- `chess-engine-api`: Spring Boot REST adapter used by the UI.
-- `engine-uci`: UCI runner module.
+- **Search.** Iterative deepening, principal variation search, transposition tables, aspiration windows, selective pruning, and search extensions.
+- **Two evaluators.** The default Classical evaluator and experimental NNUE share the same search core. NNUE loads a compatible Vex network.
+- **JVM-native performance.** Bitboards, magic-bitboard sliding attacks, packed moves, incremental state updates, and optional Java Vector API acceleration for NNUE.
+- **Parallel search.** Lazy SMP uses private board and search state for each worker and a shared transposition table.
+- **Training and tuning.** A PyTorch NNUE pipeline and an offline Java optimizer for Classical evaluation.
+- **Reproducible experiments.** Fixed-depth and fixed-node searches, regression suites, cross-language inference checks, profiling, and paired SPRT strength tests.
+- **Interfaces.** Standard UCI for chess GUIs and a separate Spring Boot API for game state and analysis.
 
-## Validation Snapshot
+These highlights describe `develop`. The published [v0.6.0 release](https://github.com/coeusyk/chess-engine/releases/tag/v0.6.0) documents the features available in that build. Fixed-node search landed on `develop` after v0.6.0.
 
-- Full reactor build/test: `mvnw clean test` passes.
-- `engine-core` test suite includes:
-	- legality tests,
-	- draw-rule tests,
-	- perft reference tests,
-	- make/unmake determinism and Zobrist restoration tests,
-	- evaluator regression and symmetry tests.
-- Phase 4 SPRT result versus Phase 3 baseline:
-	- `SPRT: llr 2.97 (101.0%), lbound -2.94, ubound 2.94 - H1 was accepted`
-	- `Elo difference: +185.7 +/- 54.2, LOS: 100.0%, DrawRatio: 28.6%`
+Vex implements established chess-programming techniques independently. See the [engine architecture overview](docs/architecture/ENGINE_OVERVIEW.md) for a walkthrough of how it selects a move.
 
-Perft references currently covered in tests:
+## Build and run
 
-- Start position: depth 1..5.
-- Kiwipete (Position 2): depth 1..3.
-- CPW Position 3: depth 1..5.
-- CPW Position 4: depth 1..4.
-- CPW Position 5: depth 1..4.
+Install a **JDK 21** and **Apache Maven**, then run from the repository root. The [parent POM](pom.xml) sets the Java target, and the [UCI POM](engine-uci/pom.xml) packages a runnable JAR with its dependencies.
 
-## Build And Test
-
-From repo root (`chess-engine`):
+**Linux**
 
 ```bash
-./mvnw clean test
+mvn -pl engine-uci -am package -DskipTests
+java -jar engine-uci/target/engine-uci-0.6.1-SNAPSHOT.jar
 ```
 
-Windows PowerShell:
+**Windows PowerShell**
 
 ```powershell
-.\mvnw.cmd clean test
+mvn -pl engine-uci -am package -DskipTests
+java -jar .\engine-uci\target\engine-uci-0.6.1-SNAPSHOT.jar
 ```
 
-Run only core tests:
+These JAR paths apply to the current development version. For the published `0.6.0` release, use `engine-uci-0.6.0.jar` from the [release assets](https://github.com/coeusyk/chess-engine/releases/tag/v0.6.0).
 
-```powershell
-.\mvnw.cmd -pl engine-core test
-```
+### Use Vex over UCI
 
-Run perft harness gate only:
-
-```powershell
-.\mvnw.cmd -pl engine-core -Dtest=PerftHarnessTest test
-```
-
-Run tactical mate suite benchmark (>= 80% expected):
-
-```powershell
-.\mvnw.cmd --% -pl engine-core -Dtest=TacticalSuiteTest -Dtactical.enabled=true -Dtactical.movetime.ms=2000 -Dtactical.min.pass.rate=0.80 -Dtactical.expected.positions=50 test
-```
-
-Alternative (depth-limited instead of movetime):
-
-```powershell
-.\mvnw.cmd --% -pl engine-core -Dtest=TacticalSuiteTest -Dtactical.enabled=true -Dtactical.depth=5 -Dtactical.min.pass.rate=0.80 -Dtactical.expected.positions=50 test
-```
-
-Default bundled suite path:
-
-- `engine-core/src/test/resources/tactical/mate_2_3_50.epd`
-
-## Play Against The Engine
-
-You can play Vex either through a chess GUI (Cute Chess) using UCI, or through your web UI (`chess-engine-ui`) backed by the REST API.
-
-### Option A: Play In Cute Chess (UCI)
-
-1. Build the backend modules:
-
-```powershell
-.\mvnw.cmd clean install -DskipTests
-```
-
-2. Add the UCI engine in Cute Chess:
-- Open Cute Chess.
-- Go to engine management and add a new UCI engine.
-- Engine command:
+In a GUI such as Cute Chess, register `java` as the program and `-jar "/absolute/path/to/engine-uci-0.6.1-SNAPSHOT.jar"` as its arguments. At a terminal, type these commands into the running engine:
 
 ```text
-java -jar <absolute-path-to>\engine-uci\target\engine-uci-0.0.1-SNAPSHOT.jar
+uci
+isready
+position startpos moves e2e4 e7e5
+go depth 6
 ```
 
-3. Start a game:
-- Create a new game with Vex as one side.
-- Set time control as desired (for example, `10+0.1`).
+Wait for `uciok` after `uci` and `readyok` after `isready`. The search can emit `info` lines with its score, depth and principal variation, then returns `bestmove`. Try `go nodes 10000` for a work limit, `go movetime 1000` for a one-second request, or `go infinite` followed by `stop`. Send `quit` to exit. The engine also accepts clock controls, `searchmoves`, and pondering commands. `go mate` is not implemented.
 
-4. Optional: run automated matches from repo root:
+Send `uci` for the full option list. `Hash` sizes the transposition table, `MultiPV` requests multiple candidate lines, `Threads` enables Lazy SMP above one thread when cores are available, and `MoveOverhead` reserves time for move delivery. The optional Polyglot opening book and online Syzygy probing are disabled by default.
 
-```powershell
-tools\match.bat <new-engine.jar> <old-engine.jar> 100 "tc=10+0.1"
+### Choose an evaluator
+
+- **Classical** is the default and works without external files. It scores material, placement, pawn structure, king safety, and other positional features, with different weights by game phase.
+- **NNUE** uses a compatible Vex-format `.nnue` file and an integer forward pass. Add the Java Vector API module with `java --add-modules jdk.incubator.vector -jar <path-to-jar>` to enable vector processing on supported hardware. A scalar implementation is available.
+
+For a session that must use NNUE, set these options before `isready`:
+
+```text
+setoption name EvalFile value /absolute/path/to/network.nnue
+setoption name EvalType value NNUE
+setoption name StrictNnue value true
+isready
 ```
 
-5. Optional: run SPRT patch validation:
+In strict mode Vex reports a configuration error and exits if it cannot honor the NNUE request. The ordinary mode reports the load failure and falls back to Classical. A successful load reports the network UUID. Stockfish is an optional labeling and diagnostic reference for offline work. Playing or analyzing with Vex does not require it.
 
-```powershell
-tools\sprt.bat <new-engine.jar> <old-engine.jar>
-```
+## How the pieces fit
 
-Generated PGNs are written under `tools/results/`.
+The UCI adapter builds a board from a position and its moves. The searcher explores legal replies at increasing depths, reuses positions and best-move hints from its transposition table, and calls Classical or NNUE to score positions that need a static evaluation. At a tactical leaf, quiescence search extends forcing play before trusting that score. The optional Lazy SMP helpers search separate board copies and share transposition-table information. The main search owns the returned move.
 
-### Option B: Play In The Web UI (`chess-engine-ui`)
+| Path | Role |
+| --- | --- |
+| [`engine-core`](engine-core/) | Chess rules, bitboard move generation, search, Classical evaluation and NNUE inference |
+| [`engine-uci`](engine-uci/pom.xml) | Runnable UCI engine, search lifecycle, optional book and online tablebase adapter, benchmark entry points |
+| [`chess-engine-api`](chess-engine-api/pom.xml) | Optional Spring Boot REST endpoints for game state and position analysis |
+| [`engine-tuner`](engine-tuner/pom.xml) | Offline Texel tuning and validation of Classical evaluation parameters |
+| [`trainer`](trainer/README.md) | Python data preparation, PyTorch training, checkpointing, quantization and export |
+| [`tools`](tools/) and [`bench`](bench/) | Match orchestration, fixed-work benchmarks, diagnostics, and position corpora |
 
-1. Start backend API (`chess-engine-api`) from the backend repo root:
+The [engine architecture overview](docs/architecture/ENGINE_OVERVIEW.md) follows one move through the system and links to the implementation. See the [NNUE and trainer architecture](docs/architecture/NNUE_TRAINER_ARCHITECTURE.md) and [architecture decisions](docs/adr/) for the design and wire contracts.
 
-```powershell
-.\mvnw.cmd -pl chess-engine-api spring-boot:run
-```
+## How Vex is validated
 
-2. In a separate terminal, start the UI from `chess-engine-ui`:
+Run the Java regression suite with `mvn clean test`. The [Backend CI workflow](.github/workflows/ci.yml) adds tooling tests, search regressions, and throughput checks on GitHub-hosted Ubuntu. The [Trainer CI workflow](.github/workflows/trainer-ci.yml) covers datasets, training and export, and Python-to-Java parity. The Java suite checks perft counts, legal play, state restoration, evaluation symmetry, NNUE parity, and UCI search behavior.
 
-```powershell
-npm install
-npm start
-```
+Correctness tests, fixed-depth or fixed-node performance checks, and playing-strength matches answer different questions. The [Phase 21 closure](docs/architecture/research/phase21-closure.md) records a paired Classical strength test and separate fixed-depth measurements, with the baseline, time control, and runner details. The [WSL2 qualification record](docs/engineering/investigations/2026-11-24-wsl2-operational-qualification.md) explains why throughput comparisons need a controlled host and matching configuration. A nodes-per-second figure or an outcome against one revision does not establish an absolute rating.
 
-3. Open the local UI URL shown by React (typically `http://localhost:3000`).
+## Current limits
 
-4. Ensure the UI API base URL points to your backend (commonly `http://localhost:8080`).
-
-If your UI supports side/orientation selection, choose your side and start playing.
-
-## API Module Notes
-
-- Session-aware gameplay via optional `gameId` support.
-- New game reset endpoint:
-	- `PUT /engine/new-game`
+- Classical remains the default. The [NNUE strength assessment](docs/engineering/investigations/2026-11-27-nnue-strength-assessment.md) explains why the historical parity claim was withdrawn. Vex has no established competitive NNUE network.
+- Fixed-node searches at one thread are repeatable under identical fixed-work conditions and starting state. With active Lazy SMP helpers, the budget caps aggregate work and scheduling can change the result.
+- NNUE training, net qualification, and Classical parameter tuning are offline workflows. Improvements on held-out labels or a benchmark need separate evidence before they support a playing-strength claim.

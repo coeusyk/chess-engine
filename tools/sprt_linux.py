@@ -5,7 +5,7 @@ Why it exists: sprt.ps1 builds `bin\\java.exe`, documents `cutechess-cli.exe` an
 PowerShell 5.1 workarounds, so it cannot run under WSL as it stands. The 2026-11-23 addendum to
 docs/engineering/investigations/2026-07-17-sprt-throughput-investigation.md proposed a separate
 small launcher that emits the same cutechess argument manifest instead of editing the Windows one.
-This is that launcher. sprt.ps1 and every preregistration that references it are unchanged.
+This is that launcher. Frozen experiment manifests and preregistrations retain their recorded launcher identities.
 
 What is the same as sprt.ps1 (and tested against it, see tools/tests/test_sprt_linux.py): the
 cutechess argument array token for token (engine groups, `-each tc`, `-games`, `-repeat`,
@@ -21,6 +21,10 @@ What differs, on purpose:
 - It fails closed on a missing opening book even when no book was named: no `tools/noob_3moves.epd`
   and no `--openings-file` is an error unless `--allow-startpos` is given. sprt.ps1 silently
   plays from the initial position in that case (tracked as a deferred item on #273).
+- After a run it decides completion from the log and PGN with tools/match_validation.py and refuses to print
+  `SPRT complete` for an interrupted or inconsistent run, because Cute Chess exits 0 under `-recover` even when
+  its engines are killed (#296, #319). A non-zero Cute Chess exit is a failure on its own. sprt.ps1 does the same.
+- `--seed N` is an opt-in `-srand N`, absent from the arguments by default, recorded in the provenance when given.
 - `--min-games` is accepted and only changes the default game cap, exactly like sprt.ps1, where it
   is not enforced as a minimum either.
 - The informational White/Black colour-balance printout is not reproduced. It never affects
@@ -39,6 +43,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -46,6 +51,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
@@ -99,8 +105,9 @@ def max_games_for(max_games: int, min_games: int) -> int:
 def build_arguments(java: str, new_jar: str, old_jar: str, tc: str, max_games: int, elo0: float,
                     elo1: float, alpha: float, beta: float, concurrency: int, engine_threads: int,
                     new_options: Sequence[str], old_options: Sequence[str], pgn_out: str,
-                    openings_file: Optional[str], opening_order: str) -> List[str]:
-    """The cutechess argument array, in the order sprt.ps1 builds it."""
+                    openings_file: Optional[str], opening_order: str, seed: Optional[int] = None) -> List[str]:
+    """The cutechess argument array, in the order sprt.ps1 builds it. `seed` is opt-in (#319): absent by
+    default, so the arguments of every existing run are unchanged, and `-srand N` is appended last when given."""
     def engine(name: str, jar: str, options: Sequence[str]) -> List[str]:
         return (["-engine", f"name={name}", f"cmd={java}", "arg=--add-modules",
                  "arg=jdk.incubator.vector", "arg=-jar", f"arg={jar}", "proto=uci",
@@ -122,7 +129,29 @@ def build_arguments(java: str, new_jar: str, old_jar: str, tc: str, max_games: i
     ]
     if openings_file:
         args += ["-openings", f"file={openings_file}", "format=epd", f"order={opening_order}", "plies=4"]
+    if seed is not None:
+        args += ["-srand", str(seed)]
     return args
+
+
+def load_nnue_preflight():
+    # Tests and fixed_count_match.py also load this launcher by absolute path.
+    spec = importlib.util.spec_from_file_location("nnue_preflight", SCRIPT_DIR / "nnue_preflight.py")
+    if spec is None or spec.loader is None:
+        raise LauncherError("tools/nnue_preflight.py is missing.")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def load_match_validation():
+    """tools/match_validation.py, loaded by path so this launcher works whether or not tools/ is on sys.path."""
+    spec = importlib.util.spec_from_file_location("match_validation", SCRIPT_DIR / "match_validation.py")
+    if spec is None or spec.loader is None:
+        raise LauncherError("tools/match_validation.py is missing: completion cannot be validated.")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def file_sha256(path: Path) -> str:
@@ -225,9 +254,16 @@ def redact_option(option: str) -> str:
 def write_json(path: Path, data: Any) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_name(path.name + ".tmp")
-    temp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    os.replace(temp, path)
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as handle:
+            temp = Path(handle.name)
+            json.dump(data, handle, indent=2)
+            handle.write("\n")
+        os.replace(temp, path)
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)
 
 
 def utc_now() -> str:
@@ -272,8 +308,13 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     p.add_argument("--openings-file", default=None)
     p.add_argument("--allow-startpos", action="store_true")
     p.add_argument("--opening-order", choices=("random", "sequential"), default="random")
+    p.add_argument("--seed", type=int, default=None,
+                   help="Opt-in: pass -srand N so the opening order can be replayed. Recorded in the provenance.")
     p.add_argument("--new-option", action="append", default=[], metavar="NAME=VALUE")
     p.add_argument("--old-option", action="append", default=[], metavar="NAME=VALUE")
+    for side in ("new", "old"):
+        p.add_argument(f"--{side}-nnue-uuid", default="")
+        p.add_argument(f"--{side}-nnue-sha256", default="")
     p.add_argument("--log-path", default="")
     p.add_argument("--pgn-path", default="")
     p.add_argument("--prepare-only", action="store_true")
@@ -321,7 +362,7 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
     max_games = max_games_for(args.max_games, args.min_games)
     cc_args = build_arguments(java, new_jar, old_jar, args.tc, max_games, args.elo0, args.elo1, alpha, beta,
                               args.concurrency, args.engine_threads, args.new_option, args.old_option,
-                              pgn_out, book, args.opening_order)
+                              pgn_out, book, args.opening_order, args.seed)
 
     if args.prepare_only and not args.argument_manifest_path:
         raise LauncherError("--prepare-only requires --argument-manifest-path.")
@@ -330,6 +371,26 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         expected = json.loads(Path(args.expected_argument_manifest_path).read_text(encoding="utf-8-sig"))
         if expected.get("Executable") != manifest["Executable"] or list(expected.get("Arguments", [])) != cc_args:
             raise LauncherError("Actual Cute Chess arguments differ from the prepared manifest.")
+    preflight = load_nnue_preflight()
+    try:
+        pins = preflight.match_pins(args)
+        evaluator_options = [option.casefold() for option in args.new_option + args.old_option]
+        verify_evaluator = (any(uuid or sha for uuid, sha in pins.values())
+                            or any(option.partition("=")[0].strip() in {"evaltype", "evalfile", "strictnnue"}
+                                   and option != "evaltype=classical" for option in evaluator_options))
+        nnue_records = preflight.verify_match(cc_args, pins) if verify_evaluator else {}
+        if nnue_records:
+            args.provenance_path = args.provenance_path or log_out + ".provenance.json"
+            preflight.refuse_match_aliases(
+                cc_args,
+                outputs={"log": log_out, "PGN": pgn_out, "argument manifest": args.argument_manifest_path,
+                         "provenance": args.provenance_path},
+                inputs={"Cute Chess executable": cutechess, "opening book": book, "launcher": __file__,
+                        "completion validator": str(SCRIPT_DIR / "match_validation.py"),
+                        "expected argument manifest": args.expected_argument_manifest_path},
+            )
+    except preflight.PreflightError as error:
+        raise LauncherError(str(error)) from error
     if args.argument_manifest_path:
         write_json(Path(args.argument_manifest_path), manifest)
 
@@ -348,6 +409,7 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         parameters = {"tc": args.tc, "concurrency": args.concurrency, "engine_threads": args.engine_threads,
                       "elo0": args.elo0, "elo1": args.elo1, "alpha": alpha, "beta": beta, "max_games": max_games,
                       "opening_order": args.opening_order,
+                      **({"seed": args.seed} if args.seed is not None else {}),
                       "new_options": [redact_option(o) for o in args.new_option],
                       "old_options": [redact_option(o) for o in args.old_option]}
         provenance = build_provenance(
@@ -357,7 +419,14 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
             host=collect_host(), wsl=wsl,
             launcher_git_commit=first_line_of(["git", "-C", str(SCRIPT_DIR), "rev-parse", "HEAD"]),
             started_utc=utc_now())
+        if nnue_records:
+            provenance["nnue_preflight"] = nnue_records
         write_json(Path(args.provenance_path), provenance)
+
+    try:
+        preflight.recheck_match(nnue_records, cc_args)
+    except preflight.PreflightError as error:
+        raise LauncherError(str(error)) from error
 
     if args.prepare_only:
         return 0
@@ -366,9 +435,36 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
     if provenance is not None:
         provenance["finished_utc"] = utc_now()
         provenance["exit_code"] = exit_code
+    identity_error = None
+    if nnue_records:
+        try:
+            preflight.recheck_match(nnue_records, cc_args)
+            if provenance is not None:
+                provenance["nnue_inputs_unchanged_after_run"] = True
+        except preflight.PreflightError as error:
+            identity_error = error
+            if provenance is not None:
+                provenance["nnue_inputs_unchanged_after_run"] = False
+                provenance["nnue_identity_error"] = str(error)
+    if provenance is not None:
         write_json(Path(args.provenance_path), provenance)
+    if identity_error is not None:
+        raise LauncherError(f"NNUE identity changed during the run. Evidence retained at {log_out}") from identity_error
+    # A non-zero exit is a failure on its own, whatever the artifacts say.
     if exit_code != 0:
         raise LauncherError(f"Cute Chess exited with code {exit_code}. Evidence retained at {log_out}")
+    # Exit 0 does not mean the SPRT finished: with -recover Cute Chess ends the match after its engines are
+    # killed and still exits 0 (#296). Completion is decided from the log and PGN.
+    verdict = load_match_validation().classify_files(log_out, pgn_out, expected_games=max_games, sprt=True,
+                                                    max_unterminated=args.concurrency)
+    if provenance is not None:
+        provenance["completion"] = {"state": verdict.state, "games": verdict.games, "abandoned": verdict.abandoned,
+                                    "unterminated": verdict.unterminated, "complete_pairs": verdict.complete_pairs,
+                                    "reasons": verdict.reasons, "notes": verdict.notes}
+        write_json(Path(args.provenance_path), provenance)
+    print(f"\nCompletion: {verdict.describe()}")
+    if not verdict.success:
+        raise LauncherError(f"The run did not complete ({verdict.state}). Evidence retained at {log_out}")
     print(f"\nSPRT complete. Log: {log_out}")
     return 0
 

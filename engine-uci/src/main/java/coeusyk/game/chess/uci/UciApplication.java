@@ -8,6 +8,7 @@ import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.models.Piece;
 import coeusyk.game.chess.core.movegen.MovesGenerator;
 import coeusyk.game.chess.core.search.IterationInfo;
+import coeusyk.game.chess.core.search.SearchNodeBudget;
 import coeusyk.game.chess.core.search.SearchResult;
 import coeusyk.game.chess.core.search.Searcher;
 import coeusyk.game.chess.core.search.TimeManager;
@@ -49,11 +50,20 @@ public class UciApplication {
     // resolved lazily at go-time (resolveNnueNetworkForSearch), since EvalFile may
     // not be set yet, or may point to a file that fails to load — either falls back
     // to Classical with an info string rather than crashing (PRD US-2).
-    private String evalType = "Classical";
-    private String evalFile = "";
+    // Volatile because the search worker resolves the network after the command thread has applied later options.
+    private volatile String evalType = "Classical";
+    private volatile String evalFile = "";
     // PR C-3 (issue #187): gates the sampled rebuild assertion inside NnueEvaluator's
     // onMake (zero overhead when false) and the nnue features/acc/verify UCI commands.
     private boolean nnueDebug = false;
+    // Opt-in (default false): when true, an engine told EvalType=NNUE that cannot use the requested
+    // network ends the process (status 2) instead of falling back to Classical, so an NNUE experiment
+    // can never silently play Classical. It only covers what the engine is told: an option that arrives
+    // under a misspelled name is ignored under the UCI rules and leaves Classical selected.
+    private volatile boolean strictNnue = false;
+    // The raw value of the last EvalType setoption that was neither Classical nor NNUE (null once a
+    // valid value has been set). Only strict mode acts on it.
+    private volatile String rejectedEvalType;
     // Cache of the last successfully loaded network, keyed by evalFile's value at
     // load time, so a network isn't re-read from disk on every go.
     private NnueNetwork nnueNetwork;
@@ -74,11 +84,6 @@ public class UciApplication {
     private int bookDepth = 20;
     private int bookVariance = 50;
     private int contempt = 0;
-
-    // Pondering. The ponder clock parameters are read and written on the command thread only.
-    private int ponderActiveColor;
-    private long ponderWtime, ponderBtime, ponderWinc, ponderBinc;
-    private int ponderMoveNumber;
 
     // Shared transposition table — a single instance sized by Hash setoption,
     // cleared on ucinewgame, and injected into every Searcher (main + helpers).
@@ -122,13 +127,19 @@ public class UciApplication {
         final boolean ponder;
         /** Null for depth and infinite searches. For ponder it starts in ponder mode. */
         final TimeManager timeManager;
-        final AtomicBoolean ponderHit = new AtomicBoolean(false);
+        final int maxDepth;
+        /** Node cap across main + helper threads, or <= 0 when unbounded. */
+        final long maxNodes;
+        volatile boolean ponderHit;
         final AtomicBoolean bestmoveEmitted = new AtomicBoolean(false);
 
-        GoSession(boolean hold, boolean ponder, TimeManager timeManager) {
+        GoSession(boolean hold, boolean ponder, TimeManager timeManager,
+                  int maxDepth, long maxNodes) {
             this.hold = hold;
             this.ponder = ponder;
             this.timeManager = timeManager;
+            this.maxDepth = maxDepth;
+            this.maxNodes = maxNodes;
         }
     }
 
@@ -231,6 +242,8 @@ public class UciApplication {
 
         String line;
         while ((line = in.readLine()) != null) {
+            // The request clock starts here, before any parsing or search setup, so a go is charged for all of it.
+            long receivedNanos = System.nanoTime();
             line = line.trim();
             if (line.isEmpty()) {
                 continue;
@@ -257,8 +270,10 @@ public class UciApplication {
                 System.out.println("option name EvalType type combo default Classical var Classical var NNUE");
                 System.out.println("option name EvalFile type string default <empty>");
                 System.out.println("option name NnueDebug type check default false");
+                System.out.println("option name StrictNnue type check default false");
                 System.out.println("uciok");
             } else if ("isready".equals(line)) {
+                enforceStrictNnue();
                 System.out.println("readyok");
             } else if ("ucinewgame".equals(line)) {
                 drainSearch();
@@ -274,8 +289,10 @@ public class UciApplication {
             } else if (line.startsWith("setoption")) {
                 handleSetOption(line);
             } else if (line.startsWith("go")) {
-                handleGo(line);
+                enforceStrictNnue();
+                handleGo(line, receivedNanos);
             } else if (line.startsWith("bench")) {
+                enforceStrictNnue();
                 String[] benchParts = line.split("\\s+");
                 int benchDepth = DEFAULT_BENCH_DEPTH;
                 if (benchParts.length > 1) {
@@ -290,12 +307,14 @@ public class UciApplication {
                 // The running search prints its own bestmove. A stop with nothing running prints nothing.
                 requestStop();
             } else if ("ponderhit".equals(line)) {
-                handlePonderHit();
+                handlePonderHit(receivedNanos);
             } else if ("quit".equals(line)) {
                 break;
             } else if ("eval".equals(line)) {
+                enforceStrictNnue();
                 handleEval();
             } else if (line.startsWith("nnue ")) {
+                enforceStrictNnue();
                 handleNnueDebug(line);
             }
 
@@ -616,11 +635,14 @@ public class UciApplication {
             String trimmed = valuePart.trim();
             if ("classical".equalsIgnoreCase(trimmed)) {
                 evalType = "Classical";
+                rejectedEvalType = null;
             } else if ("nnue".equalsIgnoreCase(trimmed)) {
                 // Whether this actually resolves to NNUE (valid EvalFile, loads OK) is
                 // decided lazily at go-time — EvalFile may not be set yet.
                 evalType = "NNUE";
+                rejectedEvalType = null;
             } else {
+                rejectedEvalType = trimmed;
                 System.out.println("info string Unknown EvalType value '" + trimmed
                         + "' — expected Classical or NNUE. Keeping " + evalType + ".");
             }
@@ -628,6 +650,8 @@ public class UciApplication {
             evalFile = valuePart.trim();
         } else if ("nnuedebug".equals(optionNameLower)) {
             nnueDebug = "true".equalsIgnoreCase(valuePart);
+        } else if ("strictnnue".equals(optionNameLower)) {
+            strictNnue = "true".equalsIgnoreCase(valuePart.trim());
         }
         // Unknown options are silently ignored per UCI spec.
     }
@@ -719,27 +743,62 @@ public class UciApplication {
         }
     }
 
-    private void handleGo(String command) {
+    /**
+     * Why strict mode cannot use the evaluator the options ask for, or null when strict mode is off or the
+     * request can be honoured. A network that loads is cached exactly as the normal resolver does, so the
+     * search that follows uses it without reading the file again. Never reports the "falling back" lines
+     * of the non-strict path: strict mode has no fallback.
+     */
+    String strictNnueFailure() {
+        if (!strictNnue) {
+            return null;
+        }
+        if (rejectedEvalType != null) {
+            return "unknown EvalType value '" + rejectedEvalType + "', expected Classical or NNUE";
+        }
+        if (!"NNUE".equals(evalType)) {
+            return null;
+        }
+        if (evalFile.isEmpty()) {
+            return "EvalType=NNUE was requested but EvalFile is not set";
+        }
+        if (nnueNetwork != null && evalFile.equals(loadedNnueFilePath)) {
+            return null;
+        }
+        try {
+            NnueNetwork loaded = NnueNetwork.load(Path.of(evalFile));
+            nnueNetwork = loaded;
+            loadedNnueFilePath = evalFile;
+            System.out.println("info string NNUE network loaded: " + loaded.networkUuid());
+            return null;
+        } catch (Exception e) {
+            nnueNetwork = null;
+            loadedNnueFilePath = null;
+            return "cannot load EvalFile '" + evalFile + "': " + e.getMessage();
+        }
+    }
+
+    /** Ends the process (status 2) when strict mode cannot honour the requested evaluator. */
+    private void enforceStrictNnue() {
+        String failure = strictNnueFailure();
+        if (failure != null) {
+            System.out.println("info string NNUE strict mode: " + failure);
+            System.out.flush();
+            System.exit(2);
+        }
+    }
+
+    private void handleGo(String command, long receivedNanos) {
         drainSearch();
 
         long searchId = SMP_DIAGNOSTICS ? searchSequence.incrementAndGet() : 0L;
         stopRequested.set(false);
         latestIterativeBestMove = null;
 
-        // Detect ponder flag and save time params for ponderhit reconfiguration.
         String[] goParts = command.split("\\s+");
         boolean isGoPonder = contains(goParts, "ponder");
         // go infinite and go ponder answer only after stop (or ponderhit), however early the search finishes.
         boolean hold = isGoPonder || contains(goParts, "infinite");
-        if (isGoPonder) {
-            ponderActiveColor = board.getActiveColor();
-            ponderWtime = parseLongArg(goParts, "wtime", 0L);
-            ponderBtime = parseLongArg(goParts, "btime", 0L);
-            ponderWinc  = parseLongArg(goParts, "winc",  0L);
-            ponderBinc  = parseLongArg(goParts, "binc",  0L);
-            ponderMoveNumber = Math.max(1, board.getFullMoves()) - 1;
-        }
-
         Board.SearchSnapshot snapshot = board.snapshotForSearch();
         Board searchBoard = snapshot.newBoard();
 
@@ -770,8 +829,12 @@ public class UciApplication {
         }
 
         // Built and published here, before the worker exists, so ponderhit and stop can never beat it.
-        GoSession goSession = new GoSession(hold, isGoPonder,
-                hold && !isGoPonder ? null : buildTimeManager(goParts, searchBoard, isGoPonder));
+        GoLimits goLimits = parseGoLimits(goParts);
+        TimeManager timeManager = goLimits.hold && !isGoPonder
+                ? null : buildTimeManager(goParts, searchBoard, isGoPonder, receivedNanos);
+        int resolvedMaxDepth = resolveMaxDepth(goLimits, timeManager != null, goParts);
+        GoSession goSession = new GoSession(goLimits.hold, isGoPonder, timeManager,
+                resolvedMaxDepth, goLimits.nodes);
         session = goSession;
         Thread worker = new Thread(() -> runSearch(command, snapshot, searchBoard, searchId, legalMoves, goSession),
                 "uci-search-thread");
@@ -780,8 +843,12 @@ public class UciApplication {
         worker.start();
     }
 
-    /** Time control for a go command, or null when it is a depth or infinite search. */
-    private TimeManager buildTimeManager(String[] parts, Board searchBoard, boolean ponder) {
+    /**
+     * Time control for a go command, or null when it is a depth, nodes, or infinite search.
+     * The manager keeps {@code receivedNanos} as its clock origin, so everything between the request
+     * and the search is charged.
+     */
+    TimeManager buildTimeManager(String[] parts, Board searchBoard, boolean ponder, long receivedNanos) {
         TimeManager manager;
         if (contains(parts, "movetime")) {
             manager = new TimeManager();
@@ -797,22 +864,23 @@ public class UciApplication {
         } else {
             return null;
         }
+        manager.markRequestReceived(receivedNanos);
         if (ponder) {
             manager.configurePonder();
         }
         return manager;
     }
 
-    private void handlePonderHit() {
+    private void handlePonderHit(long receivedNanos) {
         GoSession current = session;
-        if (current == null || !current.ponder || !current.ponderHit.compareAndSet(false, true)) {
+        if (current == null || !current.ponder || current.ponderHit) {
             return;
         }
         if (current.timeManager != null) {
-            current.timeManager.configurePonderHit(
-                    ponderActiveColor, ponderWtime, ponderBtime, ponderWinc, ponderBinc, ponderMoveNumber);
+            current.timeManager.configurePonderHit(receivedNanos);
         }
         synchronized (holdMonitor) {
+            current.ponderHit = true;
             holdMonitor.notifyAll();
         }
     }
@@ -821,7 +889,7 @@ public class UciApplication {
     private void awaitRelease(GoSession current) {
         synchronized (holdMonitor) {
             try {
-                while (!stopRequested.get() && !(current.ponder && current.ponderHit.get())) {
+                while (!stopRequested.get() && !(current.ponder && current.ponderHit)) {
                     holdMonitor.wait();
                 }
             } catch (InterruptedException e) {
@@ -851,6 +919,12 @@ public class UciApplication {
             // prints exactly once; each thread below still gets its own NnueEvaluator
             // instance — never the same instance shared across threads.
             NnueNetwork nnueNetworkForSearch = resolveNnueNetworkForSearch();
+            // The check at go ran on the command thread. An EvalFile or EvalType option that arrived after it
+            // (UCI forbids setoption during a search, but nothing here enforces that) must not turn a strict
+            // NNUE request into a Classical search, so strict mode re-checks where the network is resolved.
+            if (nnueNetworkForSearch == null) {
+                enforceStrictNnue();
+            }
             // Issue #259: the shared table's entries are scores from one particular evaluator, and its
             // key does not say which. When the effective evaluator changes (Classical or NNUE, or a
             // different network, after any fallback has been applied) the entries are meaningless to
@@ -887,6 +961,11 @@ public class UciApplication {
                 smpDiagnostic("search=" + searchId + " event=begin threads=" + threads
                         + " helpers=" + effectiveHelpers + " available_cores=" + AVAILABLE_CORES);
             }
+            final SearchNodeBudget nodeBudget = goSession.maxNodes > 0L
+                    ? (effectiveHelpers > 0
+                        ? SearchNodeBudget.shared(goSession.maxNodes)
+                        : SearchNodeBudget.unshared(goSession.maxNodes))
+                    : null;
             if (effectiveHelpers > 0) {
                 for (int i = 1; i <= effectiveHelpers; i++) {
                     // Stagger start depths per spec:
@@ -922,12 +1001,18 @@ public class UciApplication {
                             if (nnueNetworkForSearch != null) {
                                 helper.setEvaluatorStrategy(newSearchNnueEvaluator(nnueNetworkForSearch));
                             }
+                            if (nodeBudget != null) {
+                                helper.setNodeBudget(nodeBudget);
+                            }
+                            java.util.function.BooleanSupplier helperStop = nodeBudget != null
+                                    ? () -> helperAbort.get() || stopRequested.get() || nodeBudget.isExhausted()
+                                    : () -> helperAbort.get() || stopRequested.get();
                             helperResult = helper.iterativeDeepening(
                                     snapshot.newBoard(),
-                                    MAX_SEARCH_DEPTH,
+                                    goSession.maxDepth,
                                     startDepth,
-                                    () -> helperAbort.get() || stopRequested.get(),
-                                    () -> helperAbort.get() || stopRequested.get(),
+                                    helperStop,
+                                    helperStop,
                                     null
                             );
                         } catch (Exception e) {
@@ -1029,22 +1114,27 @@ public class UciApplication {
                 searcher.setSearchMoves(searchMovesList);
             }
 
+            if (nodeBudget != null) {
+                searcher.setNodeBudget(nodeBudget);
+            }
+            java.util.function.BooleanSupplier searchStop = nodeBudget != null
+                    ? () -> stopRequested.get() || nodeBudget.isExhausted()
+                    : stopRequested::get;
+
             if (goSession.timeManager != null) {
                 result = searcher.searchWithTimeManager(
                         searchBoard,
-                        64,
+                        goSession.maxDepth,
                         goSession.timeManager,
-                        stopRequested::get,
+                        searchStop,
                         this::printInfoLine
                 );
             } else {
-                // Depth searches default to 4. Held searches (infinite, bare ponder) run to the depth cap.
-                int depth = parseDepthArg(parts, "depth", goSession.hold ? MAX_SEARCH_DEPTH : 4);
                 result = searcher.iterativeDeepening(
                         searchBoard,
-                        depth,
-                        stopRequested::get,
-                        stopRequested::get,
+                        goSession.maxDepth,
+                        searchStop,
+                        searchStop,
                         this::printInfoLine
                 );
             }
@@ -1217,7 +1307,7 @@ public class UciApplication {
     }
 
     private void printInfoLine(IterationInfo info) {
-        if (info.multipv() == 1 && !info.pv().isEmpty()) {
+        if (info.completed() && info.multipv() == 1 && !info.pv().isEmpty()) {
             latestIterativeBestMove = info.pv().get(0);
         }
 
@@ -1335,6 +1425,29 @@ public class UciApplication {
         long rawDepth = parseLongArg(parts, key, fallback);
         long clampedDepth = Math.max(1L, Math.min((long) MAX_SEARCH_DEPTH, rawDepth));
         return (int) clampedDepth;
+    }
+
+    private record GoLimits(boolean hold, boolean hasDepth, int depth, long nodes) {
+    }
+
+    private GoLimits parseGoLimits(String[] parts) {
+        boolean hold = contains(parts, "ponder") || contains(parts, "infinite");
+        boolean hasDepth = contains(parts, "depth");
+        int depth = hasDepth ? parseDepthArg(parts, "depth", 4) : 0;
+        long nodes = contains(parts, "nodes")
+                ? Math.max(1L, parseLongArg(parts, "nodes", 1L))
+                : 0L;
+        return new GoLimits(hold, hasDepth, depth, nodes);
+    }
+
+    private int resolveMaxDepth(GoLimits limits, boolean hasTimeManager, String[] parts) {
+        if (limits.nodes() > 0L) {
+            return limits.hasDepth() ? limits.depth() : MAX_SEARCH_DEPTH;
+        }
+        if (hasTimeManager) {
+            return 64;
+        }
+        return parseDepthArg(parts, "depth", limits.hold() ? MAX_SEARCH_DEPTH : 4);
     }
 
     private List<Move> parseSearchMoves(String[] parts, Board searchBoard) {
