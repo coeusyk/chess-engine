@@ -1187,6 +1187,20 @@ public class Board {
         return false;
     }
 
+    /** Returns total occurrences of current position in the reversible repetition window (>= 1). */
+    public int reversibleOccurrenceCount() {
+        int current = zobristSP - 1;
+        if (current < repetitionFloor) return 0;
+        int first = Math.max(repetitionFloor, current - Math.max(0, halfmoveClock));
+        int count = 1;
+        for (int i = current - 2; i >= first; i -= 2) {
+            if (zobristStack[i] == zobristHash) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     public boolean isFiftyMoveRuleDraw() {
         return halfmoveClock >= 100;
     }

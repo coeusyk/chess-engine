@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'trainer/**'
+      - 'tools/uci_driver.py'
       - 'docs/architecture/feature-spec/**'
       # Shared fixtures the trainer tests read: VSPR golden bytes (tests/vspr, tests/scripts),
       # the Java-generated NNUE fixtures and corpus used by tests/quantization (#269).
@@ -14,6 +15,7 @@ on:
   pull_request:
     paths:
       - 'trainer/**'
+      - 'tools/uci_driver.py'
       - 'docs/architecture/feature-spec/**'
       # Shared fixtures the trainer tests read: VSPR golden bytes (tests/vspr, tests/scripts),
       # the Java-generated NNUE fixtures and corpus used by tests/quantization (#269).

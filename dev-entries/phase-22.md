@@ -321,3 +321,13 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 **Broke / Fixed:** The SPRT launchers accepted NNUE options without checking identity or strict-mode readiness. The targeted test reproduced the missing-pin path before the guard was added.
 
 **Measurements:** Stub-based verification only. No NNUE match, training, tuning, or native benchmark was run.
+
+### [2026-11-28] PGN post-processing pipeline verification (#181)
+
+**Built:** Added cross-platform SPRT and manual-game post-processing with quarantine, diagnostics, and optional Stockfish labels.
+
+**Decisions Made:** Exclude quarantined games by default. Use the same history decision before and after each move when either position repeats. Restart on timeout and verify the replacement engine identity before reusing the cache.
+
+**Broke / Fixed:** Fixed Python 3.14 dynamic validator registration and the trainer's missing `time` import. The timeout test uses a mock engine to force the failure and verify recovery. The focused independent review found a cache provenance gap on restart, and the follow-up passed after the SHA-256 and UCI ID check in `7bf702f`.
+
+**Measurements:** Seven local stdlib and stub tests passed in 0.106s. [Backend CI](https://github.com/coeusyk/chess-engine/actions/runs/46164888896) passed on `b09defe`, including the post-JAR Java-to-Python test. [Trainer CI](https://github.com/coeusyk/chess-engine/actions/runs/46165133763) passed on `7bf702f`. Local archive acceptance passed on the 8 historical manual games (`47` diagnostic events: `29` eval-outcome divergences, `13` repetitions after advantage, `5` mate conversion failures; `71` unique FEN4 quiet positions; `Stockfish 18` `go nodes 50000` mode `689` entries / `1,044` cache hits) and the terminated `#337` SPRT archive (default mode quarantined `12,112` games; `--include-quarantined` processed `12,112` games, `126,629` unique FEN4 quiet positions, `11,388` pre-blunders, `86,500` diagnostic events).

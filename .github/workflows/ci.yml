@@ -80,6 +80,12 @@ jobs:
         if: steps.scope.outputs.backend == 'true'
         run: mvn -B clean test
 
+      - name: Package engine-uci JAR and run Java-to-Python PGN integration test (#181)
+        if: steps.scope.outputs.backend == 'true'
+        run: |
+          mvn -B -pl engine-core,engine-uci -am package -DskipTests
+          REQUIRE_JAVA_INTEGRATION=1 python3 -m unittest tools/tests/test_pgn_pipeline_integration.py -v
+
       # The "regression", "nnue-mode" and "nnue-golden" tags are not excluded by the default
       # surefire config, so "Build and test modules" above already runs SearchRegressionTest,
       # EvalMirrorSymmetryPropertyTest, NnueModeSearchRegressionTest and the NNUE golden tests.
