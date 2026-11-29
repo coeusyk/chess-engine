@@ -189,7 +189,7 @@ class TunerReviewRegressionTest {
         double[] p = EvalParams.extractFromCurrentEval();
         boolean[] mask = only(EvalParams.IDX_TEMPO);
 
-        double[] grad = GradientDescent.computeBarrierGradient(f, p, 1.0, 1, mask);
+        double[] grad = GradientDescent.computeActiveGradient(f, p, 1.0, mask);
 
         for (int i = 0; i < grad.length; i++) {
             if (i != EvalParams.IDX_TEMPO) assertEquals(0.0, grad[i], "inactive coordinate " + i + " carries gradient");

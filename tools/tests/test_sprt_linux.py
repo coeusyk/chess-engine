@@ -20,10 +20,13 @@ import re
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+
+from tools.tests.test_nnue_preflight import FAKE_ENGINE, FULL_OPTIONS, UUID
 
 ROOT = Path(__file__).resolve().parents[2]
 PS1 = ROOT / "tools/sprt.ps1"
@@ -66,6 +69,24 @@ class Workspace:
         if paths:
             argv += ["--log-path", str(self.log), "--pgn-path", str(self.pgn)]
         return argv + list(extra)
+
+    def nnue_fixture(self):
+        net = self.dir / "candidate réseau.nnue"
+        net.write_bytes(b"network")
+        engine = self.dir / "engine.py"
+        engine.write_text("import sys\nif '-version' in sys.argv: sys.exit(0)\n" + FAKE_ENGINE, encoding="utf-8")
+        home = self.dir / "fake jdk"
+        (home / "bin").mkdir(parents=True)
+        for java in ("java", "java.exe"):
+            fake_executable(home / "bin" / java, f'exec "{sys.executable}" "{engine}" "$@"')
+        env = {"JAVA": str(home), "FAKE_OPTIONS": ",".join(FULL_OPTIONS), "FAKE_UUID": UUID}
+        return net, hashlib.sha256(net.read_bytes()).hexdigest(), env
+
+    def stub_run(self, fixture, exit_code=0):
+        """A stub cutechess that prints a recorded log, writes the matching PGN where -pgnout points, and exits."""
+        folder = Path(__file__).resolve().parent / "fixtures" / "match_validation"
+        fake_executable(self.cutechess, f'cat "{folder / (fixture + ".log.txt")}"\n'
+                                        f'cp "{folder / (fixture + ".pgn")}" "{self.pgn}"\nexit {exit_code}')
 
     def prepare(self, *extra, **kw):
         manifest = self.dir / "prepared.json"
@@ -167,6 +188,100 @@ class ArgumentArray(unittest.TestCase):
 
 
 class LauncherBehaviour(unittest.TestCase):
+    def test_nnue_without_pins_refuses_to_prepare(self):
+        ws = Workspace(self)
+        with self.assertRaisesRegex(sprt_linux.LauncherError, "needs --new-nnue-uuid"):
+            ws.prepare("--new-option", "EvalType=NNUE")
+        self.assertFalse((ws.dir / "prepared.json").exists())
+
+    def test_old_nnue_prepares_with_the_effective_options_and_pin(self):
+        ws = Workspace(self)
+        net, sha, env = ws.nnue_fixture()
+        ws.env.update(env)
+        with mock.patch.dict(os.environ, env), mock.patch.object(sprt_linux, "stream_cutechess") as launch:
+            manifest = ws.prepare("--old-option", "EvalType=NNUE", "--old-option", f"EvalFile={net}",
+                                  "--old-option", "StrictNnue=true", "--old-nnue-uuid", UUID,
+                                  "--old-nnue-sha256", sha)
+        launch.assert_not_called()
+        self.assertIn(f"option.EvalFile={net}", manifest["Arguments"])
+        record = json.loads(Path(str(ws.log) + ".provenance.json").read_text())
+        self.assertIsNone(record["nnue_preflight"]["new"]["nnue_sha256"])
+        old = record["nnue_preflight"]["old"]
+        self.assertEqual(old["uuid_reported"], UUID)
+        self.assertEqual(old["nnue_sha256"], sha)
+        self.assertEqual(old["provenance"], "unverified-manifest-absent")
+        self.assertIn("Threads=1", old["options"])
+        self.assertNotIn(str(ws.dir), json.dumps(record["nnue_preflight"]))
+
+    def test_nnue_provenance_cannot_overwrite_the_network(self):
+        ws = Workspace(self)
+        net, sha, env = ws.nnue_fixture()
+        ws.env.update(env)
+        with mock.patch.dict(os.environ, env), mock.patch.object(sprt_linux, "stream_cutechess") as launch:
+            with self.assertRaisesRegex(sprt_linux.LauncherError, "refusing to overwrite an input"):
+                sprt_linux.run(ws.argv("--new-option", "EvalType=NNUE", "--new-option", f"EvalFile={net}",
+                                        "--new-option", "StrictNnue=true", "--new-nnue-uuid", UUID,
+                                        "--new-nnue-sha256", sha, "--provenance-path", str(net)), env=ws.env)
+        launch.assert_not_called()
+        self.assertEqual(net.read_bytes(), b"network")
+
+    def test_nnue_manifest_cannot_overwrite_the_completion_validator(self):
+        ws = Workspace(self)
+        net, sha, env = ws.nnue_fixture()
+        ws.env.update(env)
+        shutil.copyfile(ROOT / "tools/nnue_preflight.py", ws.dir / "nnue_preflight.py")
+        validator = ws.dir / "match_validation.py"
+        validator.write_text("# completion validator")
+        with mock.patch.dict(os.environ, env), mock.patch.object(sprt_linux, "SCRIPT_DIR", ws.dir):
+            with self.assertRaisesRegex(sprt_linux.LauncherError, "completion validator"):
+                ws.prepare("--new-option", "EvalType=NNUE", "--new-option", f"EvalFile={net}",
+                           "--new-option", "StrictNnue=true", "--new-nnue-uuid", UUID,
+                           "--new-nnue-sha256", sha, "--provenance-path", str(validator))
+        self.assertEqual(validator.read_text(), "# completion validator")
+
+    def test_changed_jar_is_refused_before_launch(self):
+        ws = Workspace(self)
+        net, sha, env = ws.nnue_fixture()
+        ws.env.update(env)
+        write_json = sprt_linux.write_json
+
+        def replace_jar_after_record(path, record):
+            write_json(path, record)
+            ws.new.write_bytes(b"different JAR")
+
+        with mock.patch.dict(os.environ, env), mock.patch.object(sprt_linux, "stream_cutechess") as launch, \
+             mock.patch.object(sprt_linux, "write_json", side_effect=replace_jar_after_record):
+            with self.assertRaisesRegex(sprt_linux.LauncherError, "JAR file changed since it was verified"):
+                sprt_linux.run(ws.argv("--new-option", "EvalType=NNUE", "--new-option", f"EvalFile={net}",
+                                        "--new-option", "StrictNnue=true", "--new-nnue-uuid", UUID,
+                                        "--new-nnue-sha256", sha), env=ws.env)
+        launch.assert_not_called()
+
+    def test_network_changed_during_sprt_invalidates_the_result(self):
+        ws = Workspace(self)
+        net, sha, env = ws.nnue_fixture()
+        ws.env.update(env)
+
+        def replace_network_during_run(*args):
+            net.write_bytes(b"different network")
+            return 0
+
+        options = ("--new-option", "EvalType=NNUE", "--new-option", f"EvalFile={net}",
+                   "--new-option", "StrictNnue=true", "--new-nnue-uuid", UUID, "--new-nnue-sha256", sha)
+        complete = type("Verdict", (), {
+            "success": True, "state": "COMPLETE", "games": 2, "abandoned": 0,
+            "unterminated": 0, "complete_pairs": 1, "reasons": [], "notes": [],
+            "describe": lambda self: "complete",
+        })()
+        validator = type("Validator", (), {"classify_files": lambda *args, **kwargs: complete})
+        with mock.patch.dict(os.environ, env), \
+             mock.patch.object(sprt_linux, "stream_cutechess", side_effect=replace_network_during_run), \
+             mock.patch.object(sprt_linux, "load_match_validation", return_value=validator):
+            with self.assertRaisesRegex(sprt_linux.LauncherError, "identity changed during the run"):
+                sprt_linux.run(ws.argv("--provenance-path", str(ws.dir / "prov.json"), *options), env=ws.env)
+        record = json.loads((ws.dir / "prov.json").read_text())
+        self.assertFalse(record["nnue_inputs_unchanged_after_run"])
+
     def test_manifest_has_the_ps1_shape(self):
         ws = Workspace(self)
         manifest = ws.prepare()
@@ -247,10 +362,11 @@ class LauncherBehaviour(unittest.TestCase):
 
     def test_run_tees_output_to_the_log_and_propagates_the_exit_code(self):
         ws = Workspace(self)
-        fake_executable(ws.cutechess, 'echo "Started game 1"; echo "Finished game 1 (NEW vs OLD): 1-0"; exit 0')
+        ws.stub_run("boundary-real")
         with mock.patch.dict(os.environ, ws.env):
             self.assertEqual(sprt_linux.main(ws.argv()), 0)
-        self.assertEqual(ws.log.read_text().splitlines(), ["Started game 1", "Finished game 1 (NEW vs OLD): 1-0"])
+        fixture = (Path(__file__).resolve().parent / "fixtures/match_validation/boundary-real.log.txt").read_text()
+        self.assertEqual(ws.log.read_text().splitlines(), fixture.splitlines())
 
         fake_executable(ws.cutechess, 'echo "engine stalled"; exit 3')
         with mock.patch.dict(os.environ, ws.env):
@@ -290,15 +406,15 @@ class Provenance(unittest.TestCase):
     def test_path_valued_engine_options_are_redacted_in_the_record(self):
         ws = Workspace(self)
         record, path = self.run_with_provenance(ws, [
-            "--new-option", "EvalFile=/home/someone/nets/net.nnue", "--new-option", "EvalType=NNUE",
-            "--old-option", "EvalFile=C:\\Users\\someone\\net.nnue", "--old-option", "SyzygyPath="])
+            "--new-option", "BookFile=/home/someone/books/book.bin", "--new-option", "EvalType=Classical",
+            "--old-option", "BookFile=C:\\Users\\someone\\book.bin", "--old-option", "SyzygyPath="])
         self.assertEqual(record["parameters"]["new_options"],
-                         ["EvalFile=<path omitted: net.nnue>", "EvalType=NNUE"])
-        self.assertEqual(record["parameters"]["old_options"], ["EvalFile=<path omitted: net.nnue>", "SyzygyPath="])
+                         ["BookFile=<path omitted: book.bin>", "EvalType=Classical"])
+        self.assertEqual(record["parameters"]["old_options"], ["BookFile=<path omitted: book.bin>", "SyzygyPath="])
         self.assertNotIn("someone", path.read_text())
         # the argument manifest, like sprt.ps1's, still carries the real values
         manifest = json.loads((ws.dir / "m.json").read_text())
-        self.assertIn("option.EvalFile=/home/someone/nets/net.nnue", manifest["Arguments"])
+        self.assertIn("option.BookFile=/home/someone/books/book.bin", manifest["Arguments"])
 
     def test_record_is_never_authoritative_and_has_no_absolute_paths(self):
         ws = Workspace(self)
@@ -325,13 +441,129 @@ class Provenance(unittest.TestCase):
 
     def test_finished_fields_are_filled_after_a_run(self):
         ws = Workspace(self)
-        fake_executable(ws.cutechess, "echo done; exit 0")
+        ws.stub_run("boundary-real")
         path = ws.dir / "provenance.json"
         with mock.patch.object(sprt_linux, "first_line_of", return_value="x"):
             sprt_linux.run(ws.argv("--provenance-path", str(path)), env=ws.env)
         record = json.loads(path.read_text())
         self.assertEqual(record["exit_code"], 0)
         self.assertRegex(record["finished_utc"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
+        self.assertEqual(record["completion"]["state"], "COMPLETE_BOUNDARY")
+
+
+class CompletionIntegrity(unittest.TestCase):
+    """#319: exit code 0 is not completion, and a non-zero exit is failure whatever the artifacts say."""
+
+    def run_main(self, ws, *extra):
+        import contextlib
+        import io
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.dict(os.environ, ws.env), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = sprt_linux.main(ws.argv(*extra))
+        return code, out.getvalue(), err.getvalue()
+
+    def test_an_interrupted_run_that_exits_zero_is_not_reported_complete(self):
+        ws = Workspace(self)
+        ws.stub_run("interrupted-296-tail", exit_code=0)
+        code, out, err = self.run_main(ws)
+        self.assertEqual(1, code)
+        self.assertNotIn("SPRT complete", out)
+        self.assertIn("INTERRUPTED", out)
+        self.assertIn("did not complete", err)
+        self.assertTrue(ws.log.is_file() and ws.pgn.is_file(), "evidence is retained")
+
+    def test_a_completed_run_still_prints_sprt_complete(self):
+        ws = Workspace(self)
+        ws.stub_run("boundary-real")
+        code, out, _ = self.run_main(ws)
+        self.assertEqual(0, code)
+        self.assertIn("SPRT complete", out)
+
+    def test_a_non_zero_exit_fails_even_when_the_artifacts_look_complete(self):
+        ws = Workspace(self)
+        ws.stub_run("boundary-real", exit_code=3)
+        code, out, err = self.run_main(ws)
+        self.assertEqual(1, code)
+        self.assertNotIn("SPRT complete", out)
+        self.assertIn("exited with code 3", err)
+
+    def test_a_non_zero_exit_fails_even_if_the_validator_would_pass_it(self):
+        ws = Workspace(self)
+        ws.stub_run("boundary-real", exit_code=2)
+        always_ok = mock.Mock()
+        always_ok.classify_files.return_value = mock.Mock(success=True, state="COMPLETE_BOUNDARY", describe=lambda: "ok")
+        with mock.patch.object(sprt_linux, "load_match_validation", return_value=always_ok):
+            code, out, _ = self.run_main(ws)
+        self.assertEqual(1, code)
+        self.assertNotIn("SPRT complete", out)
+        always_ok.classify_files.assert_not_called()
+
+    def test_a_missing_pgn_is_not_a_completed_run(self):
+        ws = Workspace(self)
+        fake_executable(ws.cutechess, 'echo "Finished match"; exit 0')
+        code, out, _ = self.run_main(ws)
+        self.assertEqual(1, code)
+        self.assertNotIn("SPRT complete", out)
+
+    def test_the_completion_state_is_recorded_in_the_provenance_of_a_failed_run(self):
+        ws = Workspace(self)
+        ws.stub_run("interrupted-296-tail")
+        path = ws.dir / "provenance.json"
+        with mock.patch.object(sprt_linux, "first_line_of", return_value="x"):
+            code, _, _ = self.run_main(ws, "--provenance-path", str(path))
+        self.assertEqual(1, code)
+        record = json.loads(path.read_text())
+        self.assertEqual("INTERRUPTED", record["completion"]["state"])
+        self.assertEqual((6, 4), (record["completion"]["abandoned"], record["completion"]["unterminated"]))
+
+
+class OptInSeed(unittest.TestCase):
+    def test_no_seed_means_no_srand_and_the_arguments_are_unchanged(self):
+        base = sprt_linux.build_arguments("java", "a", "b", "1+0", 10, 0, 10, 0.05, 0.05, 1, 1, [], [], "p", "book", "random")
+        self.assertNotIn("-srand", base)
+        self.assertEqual(base, sprt_linux.build_arguments("java", "a", "b", "1+0", 10, 0, 10, 0.05, 0.05, 1, 1, [], [], "p",
+                                                          "book", "random", None))
+
+    def test_a_seed_adds_exactly_srand_at_the_end(self):
+        base = sprt_linux.build_arguments("java", "a", "b", "1+0", 10, 0, 10, 0.05, 0.05, 1, 1, [], [], "p", "book", "random")
+        seeded = sprt_linux.build_arguments("java", "a", "b", "1+0", 10, 0, 10, 0.05, 0.05, 1, 1, [], [], "p", "book",
+                                            "random", 260258)
+        self.assertEqual(base + ["-srand", "260258"], seeded)
+
+    def test_the_seed_is_in_the_manifest_and_the_provenance_only_when_given(self):
+        ws = Workspace(self)
+        plain = ws.prepare()
+        self.assertNotIn("-srand", plain["Arguments"])
+        seeded = ws.prepare("--seed", "7")
+        self.assertEqual(["-srand", "7"], seeded["Arguments"][-2:])
+        path = ws.dir / "provenance.json"
+        with mock.patch.object(sprt_linux, "first_line_of", return_value="x"):
+            sprt_linux.run(ws.argv("--prepare-only", "--argument-manifest-path", str(ws.dir / "m2.json"),
+                                   "--provenance-path", str(path), "--seed", "7"), env=ws.env)
+        self.assertEqual(7, json.loads(path.read_text())["parameters"]["seed"])
+
+    def test_sprt_ps1_appends_srand_only_when_a_seed_is_given(self):
+        text = PS1.read_text(encoding="utf-8")
+        self.assertRegex(text, r"\[long\]\s+\$Seed = -1")
+        self.assertRegex(text, r'if \(\$Seed -ge 0\) \{\s+\$ccArgs \+= @\("-srand", "\$Seed"\)')
+
+
+class SprtPs1CompletionCheck(unittest.TestCase):
+    """sprt.ps1 cannot run here without pwsh, so its completion check is pinned statically (the validator itself
+    is tested in test_match_validation.py)."""
+
+    def test_the_validator_and_python_are_required_before_launch_and_used_after_the_exit_code_check(self):
+        text = PS1.read_text(encoding="utf-8")
+        launch = text.index("if ($PrepareOnly) { return }")
+        precheck = text.index("Cannot validate completion", launch)
+        run = text.index("& $Cutechess @ccArgs", launch)
+        self.assertLess(precheck, run, "the availability check must come before the match is launched")
+        exit_check = text.index("if ($nativeExitCode -ne 0)", run)
+        validation = text.index("& $python.Source $validator", exit_check)
+        done = text.index('Write-Host "SPRT complete', validation)
+        self.assertLess(exit_check, validation)
+        self.assertLess(validation, done)
+        self.assertRegex(text[validation:done], r"\$LASTEXITCODE -ne 0\) \{ throw")
 
 
 def ps_quote(value):
@@ -353,14 +585,15 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
                         "--engine-threads", "1", "--opening-order", "random"]),
         "bonferroni-and-options": (
             ["-BonferroniM", "3", "-Elo0", "-2.5", "-Elo1", "7.5", "-EngineThreads", "2", "-OpeningOrder", "sequential",
-             "-NewOptions", "'EvalType=NNUE','EvalFile=net.nnue'", "-OldOptions", "'EvalType=Classical'"],
+             "-NewOptions", "'Hash=64','MultiPV=1'", "-OldOptions", "'Hash=128'"],
             ["--bonferroni-m", "3", "--elo0", "-2.5", "--elo1", "7.5", "--engine-threads", "2",
-             "--opening-order", "sequential", "--new-option", "EvalType=NNUE", "--new-option", "EvalFile=net.nnue",
-             "--old-option", "EvalType=Classical"]),
+             "--opening-order", "sequential", "--new-option", "Hash=64", "--new-option", "MultiPV=1",
+             "--old-option", "Hash=128"]),
         "small-and-large-doubles": (["-Alpha", "0.00001", "-Elo0", "-0.0001", "-Elo1", "999999999999999"],
                                     ["--alpha", "0.00001", "--elo0", "-0.0001", "--elo1", "999999999999999"]),
         "min-games-raises-the-cap": (["-MinGames", "30000"], ["--min-games", "30000"]),
         "min-games-below-default": (["-MinGames", "500"], ["--min-games", "500"]),
+        "opt-in-seed": (["-Seed", "260258"], ["--seed", "260258"]),
     }
 
     def setUp(self):
@@ -369,7 +602,7 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
         self.runner = self.ws.dir / PS1.name
         shutil.copyfile(PS1, self.runner)
 
-    def ps_manifest(self, ps_extra, manifest_name="ps.json", expected=None, book=True):
+    def ps_manifest(self, ps_extra, manifest_name="ps.json", expected=None, book=True, extra_env=None):
         ws = self.ws
         manifest = ws.dir / manifest_name
         parts = ["&", ps_quote(self.runner), "-New", ps_quote(ws.new), "-Old", ps_quote(ws.old), "-Tag", "x",
@@ -382,6 +615,7 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
         env = dict(os.environ, CUTECHESS=str(ws.cutechess))
         env.pop("JAVA", None)
         env.pop("JAVA_HOME", None)
+        env.update(extra_env or {})
         done = subprocess.run([str(PWSH), "-NoProfile", "-Command", " ".join(parts)], cwd=ROOT, env=env,
                               capture_output=True, text=True)
         return done, manifest
@@ -408,6 +642,48 @@ class DifferentialAgainstSprtPs1(unittest.TestCase):
                 ps, linux = self.load(ps_path), self.load(linux_path)
                 self.assertEqual(ps["Executable"], linux["Executable"])
                 self.assertEqual(ps["Arguments"], linux["Arguments"])
+
+    def test_powershell_nnue_uses_the_exact_arguments_and_rejects_bad_pins(self):
+        ws = self.ws
+        shutil.copyfile(ROOT / "tools/nnue_preflight.py", ws.dir / "nnue_preflight.py")
+        net, sha, env = ws.nnue_fixture()
+        options = ["-NewOptions", ",".join(map(ps_quote, ("EvalType=NNUE", f"EvalFile={net}", "StrictNnue=true"))),
+                   "-NewNnueUuid", ps_quote(UUID), "-NewNnueSha256"]
+        bad, rejected = self.ps_manifest(options + [ps_quote("0" * 64)], "rejected.json", extra_env=env)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("differs from the pin", bad.stderr + bad.stdout)
+        self.assertFalse(rejected.exists())
+        self.assertFalse(Path(str(ws.log) + ".provenance.json").exists())
+
+        done, prepared = self.ps_manifest(options + [ps_quote(sha)], extra_env=env)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn(f"option.EvalFile={net}", self.load(prepared)["Arguments"])
+        record = self.load(str(ws.log) + ".provenance.json")["nnue_preflight"]
+        self.assertEqual(record["new"]["nnue_sha256"], sha)
+        self.assertEqual(record["new"]["uuid_reported"], UUID)
+        self.assertIsNone(record["old"]["nnue_sha256"])
+        self.assertFalse(ws.log.exists(), "prepare-only must not launch Cute Chess")
+
+    def test_powershell_post_run_recheck_rejects_mid_run_network_change(self):
+        ws = self.ws
+        shutil.copyfile(ROOT / "tools/nnue_preflight.py", ws.dir / "nnue_preflight.py")
+        shutil.copyfile(ROOT / "tools/match_validation.py", ws.dir / "match_validation.py")
+        net, sha, env = ws.nnue_fixture()
+        fake_executable(ws.cutechess, f'printf "tampered" > "{net}"\nexit 0')
+        ws.log.parent.mkdir(parents=True, exist_ok=True)
+        options = ["-NewOptions", ",".join(map(ps_quote, ("EvalType=NNUE", f"EvalFile={net}", "StrictNnue=true"))),
+                   "-NewNnueUuid", ps_quote(UUID), "-NewNnueSha256", ps_quote(sha)]
+        parts = ["&", ps_quote(self.runner), "-New", ps_quote(ws.new), "-Old", ps_quote(ws.old), "-Tag", "x",
+                 "-LogPath", ps_quote(ws.log), "-PgnPath", ps_quote(ws.pgn),
+                 "-OpeningsFile", ps_quote(ws.book)] + options
+        run_env = dict(os.environ, CUTECHESS=str(ws.cutechess), **env)
+        done = subprocess.run([str(PWSH), "-NoProfile", "-Command", " ".join(parts)], cwd=ROOT, env=run_env,
+                              capture_output=True, text=True)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("NNUE identity changed during the run", done.stderr + done.stdout)
+        record = self.load(str(ws.log) + ".provenance.json")
+        self.assertFalse(record["nnue_inputs_unchanged_after_run"])
+        self.assertIn("nnue_identity_error", record)
 
     def test_native_strict_inputs_require_a_book_or_an_explicit_startpos_choice(self):
         legacy, legacy_path = self.ps_manifest([], "legacy.json", book=False)

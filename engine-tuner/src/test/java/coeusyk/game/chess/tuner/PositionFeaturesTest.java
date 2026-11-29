@@ -111,4 +111,32 @@ class PositionFeaturesTest {
                 "eval at KING_SAFETY_SCALE=50 must be greater than at KING_SAFETY_SCALE=100 "
                         + "when Black has attacker pressure on the White king zone");
     }
+
+    @Test
+    void oppositeFlankKingSafety_matchesStaticEvalAndFiniteDifferenceGradient() {
+        // Opposite-flank castled kings: White on g1 (kingside) with full pawn shield and Black knight
+        // attacking White king zone; Black on c8 (queenside) with unattacked pawn shield.
+        String oppFlankFen = "2kr4/1ppp4/8/8/8/5n2/5PPP/6K1 w - - 0 1";
+        Board board = new Board(oppFlankFen);
+        TunerPosition tp = TunerPosition.from(board);
+        PositionFeatures opp = TunerEvaluator.buildFeatures(tp, 0.5f);
+
+        assertTrue(opp.oppMgTaper > 0.0f, "Expected opposite-flank king safety tracking to be active");
+        double featEval = opp.eval(defaultParams);
+        double staticEval = TunerEvaluator.evaluateStatic(tp, defaultParams);
+        assertEquals(staticEval, featEval, 3.0,
+                "PositionFeatures.eval must match TunerEvaluator.evaluateStatic on opposite-flank positions");
+
+        // Verify analytical gradient for SHIELD_RANK2 matches finite difference (includes 0.75 discount)
+        double[] grad = new double[EvalParams.TOTAL_PARAMS];
+        opp.accumulateGradient(grad, defaultParams, 1.0);
+        double eps = 1e-4;
+        double[] pPlus = defaultParams.clone();
+        double[] pMinus = defaultParams.clone();
+        pPlus[EvalParams.IDX_SHIELD_RANK2] += eps;
+        pMinus[EvalParams.IDX_SHIELD_RANK2] -= eps;
+        double fd = (opp.eval(pPlus) - opp.eval(pMinus)) / (2.0 * eps);
+        assertEquals(fd, grad[EvalParams.IDX_SHIELD_RANK2], 1e-5,
+                "Analytical gradient for SHIELD_RANK2 must include opposite-flank discount");
+    }
 }

@@ -162,7 +162,24 @@ public class SanConverter {
         };
     }
 
-    private static String squareToAlgebraic(int square) {
+    public static String toUci(Move move) {
+        if (move == null) {
+            throw new IllegalArgumentException("move must not be null");
+        }
+        String suffix = "";
+        if (move.reaction != null) {
+            suffix = switch (move.reaction) {
+                case "promote-q" -> "q";
+                case "promote-r" -> "r";
+                case "promote-b" -> "b";
+                case "promote-n" -> "n";
+                default -> "";
+            };
+        }
+        return squareToAlgebraic(move.startSquare) + squareToAlgebraic(move.targetSquare) + suffix;
+    }
+
+    public static String squareToAlgebraic(int square) {
         return "" + fileChar(square) + rankChar(square);
     }
 

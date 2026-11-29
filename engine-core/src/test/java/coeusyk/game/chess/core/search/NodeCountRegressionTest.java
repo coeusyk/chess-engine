@@ -26,7 +26,7 @@ class NodeCountRegressionTest {
         1287,
         32241, // Rook-behind-passer uses the pawn-structure passed test (#278; was 32082, itself 32267 before #262 pin-aware SEE).
         6026, // Same change (#278; was 6128, which came from legal EP hashing omitting c6 when b5xc6 would expose the king to the h5 rook).
-        7825, // Same change (#278; was 7829).
+        7827, // Rook-behind-passer uses the pawn-structure passed test on #287 develop (#278; was 7831; 7825 before #287).
     };
 
     @Test

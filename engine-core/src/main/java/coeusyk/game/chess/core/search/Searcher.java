@@ -219,6 +219,8 @@ public class Searcher {
     // Set by searchRoot when the root position itself has no legal moves (checkmate or
     // stalemate), so iterative deepening can tell a terminal root from a cancelled search.
     private boolean rootTerminal;
+    // Optional per-search node budget (null unless go nodes <N> is active).
+    private SearchNodeBudget nodeBudget;
 
     // Penalty applied to draw-by-repetition and 50-move-rule draws when the side to move
     // has a clear material advantage (> CONTEMPT_THRESHOLD cp).  A positive value makes the
@@ -411,6 +413,20 @@ public class Searcher {
         this.syzygy50MoveRule = respect;
     }
 
+    /** Attaches an optional node budget ({@code null} clears any active budget). */
+    public void setNodeBudget(SearchNodeBudget nodeBudget) {
+        this.nodeBudget = nodeBudget;
+    }
+
+    public SearchResult searchNodes(Board board, long maxNodes) {
+        setNodeBudget(SearchNodeBudget.unshared(maxNodes));
+        try {
+            return iterativeDeepening(board, MAX_PLY - 1, () -> false);
+        } finally {
+            setNodeBudget(null);
+        }
+    }
+
     public SearchResult searchDepth(Board board, int depth) {
         return iterativeDeepening(board, depth, () -> false);
     }
@@ -480,6 +496,8 @@ public class Searcher {
         evaluator.reset(board);
 
         Move previousBestMove = null;
+        // Best root move of an iteration that was cut off before any depth completed.
+        Move partialBestMove = null;
         int bestScore = 0;
         int depthReached = 0;
         List<Move> bestPrincipalVariation = List.of();
@@ -546,7 +564,7 @@ public class Searcher {
         }
 
         for (int depth = effectiveStartDepth; depth <= effectiveMaxDepth; depth++) {
-            if (shouldStopSoft.getAsBoolean()) {
+            if ((nodeBudget != null && nodeBudget.isExhausted()) || shouldStopSoft.getAsBoolean()) {
                 aborted = true;
                 break;
             }
@@ -670,6 +688,8 @@ public class Searcher {
                     bestScore = iteration.bestScore;
                     depthReached = depth;
                     bestPrincipalVariation = iteration.principalVariation;
+                } else if (pvIndex == 0 && previousBestMove == null && partialBestMove == null) {
+                    partialBestMove = iteration.bestMove;
                 }
 
                 excludedMoves.add(iteration.bestMove);
@@ -737,11 +757,9 @@ public class Searcher {
                 timeManager.setStabilityScale(scale);
             }
 
-            // Stop before starting the next depth if the soft time budget is
-            // already exceeded after completing this one.  Prevents a cheap
-            // depth-N from allowing a very expensive depth-N+1 to start when
-            // the engine has already gone past the soft limit.
-            if (shouldStopSoft.getAsBoolean()) {
+            // Stop before starting the next depth if the soft time budget or node budget is
+            // already exceeded after completing this one.
+            if ((nodeBudget != null && nodeBudget.isExhausted()) || shouldStopSoft.getAsBoolean()) {
                 break;
             }
 
@@ -782,6 +800,13 @@ public class Searcher {
             }
         }
 
+        // The budget ran out before any iteration completed: a nonterminal root still needs a legal answer.
+        // Prefer what the cut-off first iteration had found, then the first legal move.
+        Move resultMove = previousBestMove;
+        if (resultMove == null && aborted) {
+            resultMove = partialBestMove != null ? partialBestMove : firstLegalRootMove(board);
+        }
+
         double ebf = 0.0;
         if (depthReached >= 3 && nodesPerDepth[depthReached - 2] > 0) {
             ebf = Math.sqrt((double) nodesPerDepth[depthReached] / nodesPerDepth[depthReached - 2]);
@@ -790,7 +815,7 @@ public class Searcher {
         long accumulatorNanos = (evaluator instanceof NnueEvaluator ne ? ne.accumulatorUpdateNanos() : 0L) - accumulatorNanosBefore;
 
         return new SearchResult(
-            previousBestMove,
+            resultMove,
             bestScore,
             depthReached,
             bestPrincipalVariation,
@@ -812,6 +837,17 @@ public class Searcher {
             totalPvNodeEvals,
             totalCutNodeEvals
         );
+    }
+
+    /** First legal root move that the searchmoves restriction allows, or null when the root has none (terminal). */
+    private Move firstLegalRootMove(Board board) {
+        ArrayList<Move> moves = rootMoveList;
+        moves.clear();
+        new MovesGenerator(board, moves);
+        if (!searchMoves.isEmpty()) {
+            moves.removeIf(m -> !isExcludedMove(m, searchMoves));
+        }
+        return moves.isEmpty() ? null : moves.get(0);
     }
 
     private RootResult searchRootWithAspiration(
@@ -924,7 +960,7 @@ public class Searcher {
 
         int rootMoveIndex = 0;
         for (Move move : moves) {
-            if (shouldStopHard.getAsBoolean()) {
+            if ((nodeBudget != null && nodeBudget.isExhausted()) || shouldStopHard.getAsBoolean()) {
                 return new RootResult(bestMove, bestScore, buildPrincipalVariation(), true);
             }
 
@@ -1053,7 +1089,7 @@ public class Searcher {
             seldepth = ply;
         }
 
-        if (shouldStopHard.getAsBoolean()) {
+        if ((nodeBudget != null && !nodeBudget.tryConsume()) || shouldStopHard.getAsBoolean()) {
             aborted = true;
             return alpha;
         }
@@ -1871,6 +1907,13 @@ public class Searcher {
             return null;
         }
 
+        // Issue #287: TT keys omit repetition history, so a cached mate-range cutoff of either
+        // sign can bypass a descendant repetition draw. Check the stored score before ply
+        // adjustment so even deep probe plies (distance + ply > MAX_PLY) cannot slip below
+        // the threshold, while leaving the probed TT best move in place for move ordering.
+        if (Math.abs(entry.score()) >= MATE_SCORE - MAX_PLY) {
+            return null;
+        }
         int score = scoreFromTT(entry.score(), ply);
         return switch (entry.bound()) {
             case EXACT -> score;
@@ -1896,7 +1939,7 @@ public class Searcher {
             seldepth = ply;
         }
 
-        if (shouldStopHard.getAsBoolean()) {
+        if ((nodeBudget != null && !nodeBudget.tryConsume()) || shouldStopHard.getAsBoolean()) {
             aborted = true;
             return alpha;
         }
@@ -2118,11 +2161,13 @@ public class Searcher {
         return evaluate(board);
     }
 
+    /**
+     * Score of a node with no legal move. Every caller has just generated the legal moves and found none,
+     * so only the check state decides between mate and stalemate. Board.isCheckmate() would build a new
+     * MovesGenerator and both move lists to rediscover that. (#270)
+     */
     private int evaluateTerminal(Board board, int ply) {
-        if (board.isCheckmate()) {
-            return -MATE_SCORE + ply;
-        }
-        return 0;
+        return board.isActiveColorInCheck() ? -MATE_SCORE + ply : 0;
     }
 
     private int evaluate(Board board) {
