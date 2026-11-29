@@ -26,16 +26,16 @@ public final class EvalParams {
     // -----------------------------------------------------------------------
 
     /** Bonus per pawn on rank immediately in front of a castled king. */
-    public static int SHIELD_RANK2 = 12;
+    public static int SHIELD_RANK2 = 13;
 
     /** Bonus per pawn on the rank two steps in front of a castled king. */
     public static int SHIELD_RANK3 = 7;
 
     /** Penalty per open file adjacent to (or on) the king's file. */
-    public static int OPEN_FILE_PENALTY = 45;
+    public static int OPEN_FILE_PENALTY = 46;
 
     /** Penalty per half-open file adjacent to (or on) the king's file. */
-    public static int HALF_OPEN_FILE_PENALTY = 13;
+    public static int HALF_OPEN_FILE_PENALTY = 14;
 
     /**
      * Scale (in percent) applied to defender-side pawn-shield/open-file score when kings are
@@ -44,16 +44,16 @@ public final class EvalParams {
     public static int OPPOSITE_FLANK_SHIELD_SCALE = 75;
 
     /** Attacker-pressure weight for enemy knights near the king. */
-    public static int ATK_WEIGHT_KNIGHT = 6;
+    public static int ATK_WEIGHT_KNIGHT = 8;
 
     /** Attacker-pressure weight for enemy bishops near the king. */
-    public static int ATK_WEIGHT_BISHOP = 2;
+    public static int ATK_WEIGHT_BISHOP = 5;
 
     /** Attacker-pressure weight for enemy rooks near the king. */
-    public static int ATK_WEIGHT_ROOK = 12;
+    public static int ATK_WEIGHT_ROOK = 7;
 
     /** Attacker-pressure weight for enemy queens near the king. */
-    public static int ATK_WEIGHT_QUEEN = 0;
+    public static int ATK_WEIGHT_QUEEN = 6;
 
     /**
      * Global percentage scale applied to the attacker-pressure king safety penalty
@@ -68,20 +68,20 @@ public final class EvalParams {
     // -----------------------------------------------------------------------
 
     /** Centipawn penalty applied per undefended attacked non-king piece. */
-    public static int HANGING_PENALTY = 40;
+    public static int HANGING_PENALTY = 26;
 
     /**
      * MG-only penalty (centipawns, typically negative) per minor piece or rook that is
      * attacked by an enemy pawn and has at most one safe retreat square.  Applied to
      * mgScore before phase interpolation; tapers naturally to zero in the endgame.
      */
-    public static int PIECE_ATTACKED_BY_PAWN_MG = -20;
+    public static int PIECE_ATTACKED_BY_PAWN_MG = -32;
 
     /**
      * Side-to-move bonus in centipawns (tempo).
      * 17 cp is historically reasonable (engines typically use 12–25 cp).
      */
-    public static int TEMPO = 17;
+    public static int TEMPO = 30;
 
     // -----------------------------------------------------------------------
     // Search constants (contempt) — tunable via CLOP override file
@@ -112,14 +112,14 @@ public final class EvalParams {
      * Index 0 (start rank) and 7 (promotion rank) are pinned at 0; indices 1..6 are tunable.
      * Default values match the previously hardcoded {@code PawnStructure.PASSED_MG} array.
      */
-    public static int[] PASSED_PAWN_RANK_BONUS_MG = {0, 8, 4, 0, 8, 10, 52, 0};
+    public static int[] PASSED_PAWN_RANK_BONUS_MG = {0, 13, 5, 0, 11, 18, 52, 0};
 
     /**
      * Passed pawn EG bonus indexed 0..7 (rank index in direction of advancement).
      * Index 0 (start rank) and 7 (promotion rank) are pinned at 0; indices 1..6 are tunable.
      * Default values match the previously hardcoded {@code PawnStructure.PASSED_EG} array.
      */
-    public static int[] PASSED_PAWN_RANK_BONUS_EG = {0, 5, 11, 32, 59, 129, 129, 0};
+    public static int[] PASSED_PAWN_RANK_BONUS_EG = {0, 7, 11, 33, 61, 133, 132, 0};
 
     // -----------------------------------------------------------------------
 

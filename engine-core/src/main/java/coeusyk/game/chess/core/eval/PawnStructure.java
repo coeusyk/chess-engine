@@ -4,8 +4,8 @@ public final class PawnStructure {
 
     private PawnStructure() {}
 
-    private static final int ISOLATED_MG = 14;
-    private static final int ISOLATED_EG = 7;
+    private static final int ISOLATED_MG = 11;
+    private static final int ISOLATED_EG = 6;
 
     private static final int DOUBLED_MG = 0;
     private static final int DOUBLED_EG = 13;

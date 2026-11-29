@@ -460,10 +460,10 @@ public final class EvalParams {
         // Stored as 2 per type: [2*(type-1)] = MG, [2*(type-1)+1] = EG
         // Pawn MG is hard-pinned at 100 (anchoring point for all other values).
         // Restored 2026-04-10: eval-mode Texel params reverted (issue #141 post-mortem).
-        p[0]  = 100;  p[1]  = 89;    // Pawn  (MG pinned at 100)
-        p[2]  = 391;  p[3]  = 287;   // Knight
-        p[4]  = 428;  p[5]  = 311;   // Bishop
-        p[6]  = 558;  p[7]  = 555;   // Rook
+        p[0]  = 100;  p[1]  = 88;    // Pawn  (MG pinned at 100)
+        p[2]  = 390;  p[3]  = 287;   // Knight
+        p[4]  = 429;  p[5]  = 312;   // Bishop
+        p[6]  = 553;  p[7]  = 551;   // Rook
         p[8]  = 1200; p[9]  = 1040;  // Queen
         p[10] = 0;    p[11] = 0;     // King
 
@@ -618,8 +618,8 @@ public final class EvalParams {
             p[IDX_PASSED_EG_START + i] = passedEg[i + 1];
         }
         // PawnStructure keeps these four private (ISOLATED_MG/EG, DOUBLED_MG/EG).
-        p[IDX_ISOLATED_MG] = 14;
-        p[IDX_ISOLATED_EG] = 7;
+        p[IDX_ISOLATED_MG] = 11;
+        p[IDX_ISOLATED_EG] = 6;
         p[IDX_DOUBLED_MG]  = 0;
         p[IDX_DOUBLED_EG]  = 13;
 
@@ -642,7 +642,7 @@ public final class EvalParams {
         p[IDX_MOB_EG_START]     = 1;  // Knight
         p[IDX_MOB_EG_START + 1] = 3;  // Bishop
         p[IDX_MOB_EG_START + 2] = 2;  // Rook
-        p[IDX_MOB_EG_START + 3] = 6;  // Queen
+        p[IDX_MOB_EG_START + 3] = 7;  // Queen
 
         // --- Bonus eval terms ---
         p[IDX_TEMPO]                 = coeusyk.game.chess.core.eval.EvalParams.TEMPO;
