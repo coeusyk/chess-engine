@@ -42,14 +42,22 @@ public final class TunerMain {
     private static final Logger LOG = LoggerFactory.getLogger(TunerMain.class);
 
     /**
-     * TEMPO-anchored Fisher threshold for coverage audit (A-2).
+     * TEMPO-anchored active-position Fisher sensitivity threshold for coverage audit (A-2).
      * Defined as TEMPO_FISHER / 10 = 1.753763e-7 / 10.
-     * Params below this threshold have less than 10% of the sensitivity of a term
-     * that fires every position — treated as STARVED.
-     * Params with PARAM_MIN == PARAM_MAX are intentionally fixed and reported as LOCKED,
-     * never STARVED, regardless of their Fisher value.
+     * Evaluates both activation support and conditional sensitivity when active
+     * ({@code fisherDiag * N / activations}) so sparse features that carry clear
+     * signal when exercised are not starved merely for firing in fewer than 10% of positions.
      */
     static final double COVERAGE_STARVED_THRESHOLD = 1.753763e-8;
+
+    static double computeConditionalFisher(double fisherDiag, long activationCount, int totalPositions) {
+        if (activationCount <= 0 || totalPositions <= 0) return 0.0;
+        return fisherDiag * ((double) totalPositions / activationCount);
+    }
+
+    static boolean isStarved(long activationCount, long minActivations, double conditionalFisher) {
+        return activationCount < minActivations || conditionalFisher < COVERAGE_STARVED_THRESHOLD;
+    }
 
     private TunerMain() {}
 
@@ -325,43 +333,47 @@ public final class TunerMain {
             k = KFinder.findKFromFeatures(valFeatures, params);
         }
 
-        // --- Coverage audit: compute Fisher diagonal, report starved params, exit ---
+        // --- Coverage audit: evaluate activation support and per-active-position Fisher sensitivity, exit ---
         if (coverageAudit) {
-            LOG.info("[CoverageAudit] Computing Fisher diagonal over {} positions...", features.size());
+            LOG.info("[CoverageAudit] Computing Fisher diagonal and activation counts over {} positions...", features.size());
             double[] fisherDiag = GradientDescent.computeFisherDiagonal(features, params, k);
             long[]   activationCounts = GradientDescent.computeActivationCounts(features, EvalParams.TOTAL_PARAMS);
+            long     minActivations = Math.min(1000L, Math.max(1L, features.size() / 100L));
             Integer[] indices = new Integer[EvalParams.TOTAL_PARAMS];
             for (int i = 0; i < indices.length; i++) indices[i] = i;
             java.util.Arrays.sort(indices,
                     (a, b) -> Double.compare(fisherDiag[a], fisherDiag[b]));
             int starvedCount = 0;
             int lockedCount  = 0;
-            System.out.printf("%-32s  %4s  %10s  %12s  %8s  %8s  %s%n",
-                    "PARAMETER", "IDX", "FISHER", "ACTIVATIONS", "VALUE", "MIN", "STATUS");
-            System.out.println("-".repeat(90));
+            System.out.printf("%-32s  %4s  %10s  %10s  %12s  %8s  %8s  %s%n",
+                    "PARAMETER", "IDX", "FISHER", "COND_FISH", "ACTIVATIONS", "VALUE", "MIN", "STATUS");
+            System.out.println("-".repeat(102));
             for (int idx : indices) {
                 boolean locked  = !EvalParams.isActive(idx, groupMask);
-                boolean starved = !locked && fisherDiag[idx] < COVERAGE_STARVED_THRESHOLD;
+                double condFisher = computeConditionalFisher(fisherDiag[idx], activationCounts[idx], features.size());
+                boolean starved = !locked && isStarved(activationCounts[idx], minActivations, condFisher);
                 if (locked)  lockedCount++;
                 if (starved) starvedCount++;
                 String statusLabel = locked ? "*** LOCKED ***" : starved ? "*** STARVED ***" : "ok";
-                System.out.printf("%-32s  %4d  %10.3e  %12d  %8.1f  %8.1f  %s%n",
-                        EvalParams.getParamName(idx), idx, fisherDiag[idx],
+                System.out.printf("%-32s  %4d  %10.3e  %10.3e  %12d  %8.1f  %8.1f  %s%n",
+                        EvalParams.getParamName(idx), idx, fisherDiag[idx], condFisher,
                         activationCounts[idx], params[idx], EvalParams.PARAM_MIN[idx],
                         statusLabel);
             }
-            System.out.println("-".repeat(90));
+            System.out.println("-".repeat(102));
             LOG.info("[CoverageAudit] LOCKED parameters (inactive): {} / {}", lockedCount, EvalParams.TOTAL_PARAMS);
-            LOG.info("[CoverageAudit] STARVED parameters (Fisher < {}): {} / {}",
-                    String.format("%.3e", COVERAGE_STARVED_THRESHOLD), starvedCount, EvalParams.TOTAL_PARAMS - lockedCount);
+            LOG.info("[CoverageAudit] STARVED parameters (acts < {} or condFisher < {}): {} / {}",
+                    minActivations, String.format("%.3e", COVERAGE_STARVED_THRESHOLD),
+                    starvedCount, EvalParams.TOTAL_PARAMS - lockedCount);
             // Write CSV report file (A-1 acceptance criterion)
             Path reportPath = outDir.resolve("coverage-audit-report.csv");
             try {
                 StringBuilder sb = new StringBuilder();
-                sb.append("param_name,idx,fisher_diagonal,activation_count,value,min_value,max_value,status\n");
+                sb.append("param_name,idx,fisher_diagonal,activation_count,value,min_value,max_value,status,conditional_fisher\n");
                 for (int idx : indices) {
                     boolean locked  = !EvalParams.isActive(idx, groupMask);
-                    boolean starved = !locked && fisherDiag[idx] < COVERAGE_STARVED_THRESHOLD;
+                    double condFisher = computeConditionalFisher(fisherDiag[idx], activationCounts[idx], features.size());
+                    boolean starved = !locked && isStarved(activationCounts[idx], minActivations, condFisher);
                     String csvStatus = locked ? "LOCKED" : starved ? "STARVED" : "ok";
                     sb.append(EvalParams.getParamName(idx)).append(',')
                       .append(idx).append(',')
@@ -370,7 +382,8 @@ public final class TunerMain {
                       .append(String.format("%.1f", params[idx])).append(',')
                       .append(String.format("%.1f", EvalParams.PARAM_MIN[idx])).append(',')
                       .append(String.format("%.1f", EvalParams.PARAM_MAX[idx])).append(',')
-                      .append(csvStatus).append('\n');
+                      .append(csvStatus).append(',')
+                      .append(String.format("%.6e", condFisher)).append('\n');
                 }
                 Files.writeString(reportPath, sb.toString());
                 LOG.info("[CoverageAudit] Report written to: {}", reportPath.toAbsolutePath());
