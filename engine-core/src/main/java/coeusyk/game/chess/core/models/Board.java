@@ -75,11 +75,6 @@ public class Board {
         this.searchMode = enabled;
     }
 
-    // Material values mirroring Evaluator.MG_MATERIAL / EG_MATERIAL — keep in sync.
-    // Indexed by Piece type constants (Piece.Pawn=1 .. Piece.King=6).
-    private static final int[] INC_MG_MATERIAL = { 0, 100, 391, 428,  558, 1200, 0 };
-    private static final int[] INC_EG_MATERIAL = { 0,  89, 287, 311,  555, 1040, 0 };
-
     // Incrementally maintained material+PST score (white minus black, before tapering).
     // Updated in makeMove, restored in unmakeMove, initialised in recomputeIncrementalScores().
     private int incMgScore = 0;
@@ -581,8 +576,8 @@ public class Board {
         int type = Piece.type(piece);
         boolean white = Piece.isWhite(piece);
         int pstSq = white ? square : (square ^ 56);
-        int mg = INC_MG_MATERIAL[type] + PieceSquareTables.mg(type, pstSq);
-        int eg = INC_EG_MATERIAL[type] + PieceSquareTables.eg(type, pstSq);
+        int mg = PieceSquareTables.MG_MATERIAL[type] + PieceSquareTables.mg(type, pstSq);
+        int eg = PieceSquareTables.EG_MATERIAL[type] + PieceSquareTables.eg(type, pstSq);
         if (white) {
             incMgScore += delta * mg;
             incEgScore += delta * eg;

@@ -104,8 +104,8 @@ function Apply-Material {
     Write-Host "[apply-tuned-params] MATERIAL: Pawn MG=$($pawn.MG) EG=$($pawn.EG) | Knight MG=$($knight.MG) EG=$($knight.EG) | Bishop MG=$($bishop.MG) EG=$($bishop.EG)"
     Write-Host "[apply-tuned-params]         : Rook MG=$($rook.MG) EG=$($rook.EG) | Queen MG=$($queen.MG) EG=$($queen.EG)"
 
-    # --- Update Evaluator.java ---
-    $lines = Get-Content $evalPath
+    # --- Update PieceSquareTables.java (the one owner of the production material arrays) ---
+    $lines = Get-Content $pstPath
     for ($i = 0; $i -lt $lines.Count; $i++) {
         $lines[$i] = $lines[$i] -replace '(MG_MATERIAL\[Piece\.Pawn\]\s*=\s*)(\d+);',   "`${1}$($pawn.MG);"
         $lines[$i] = $lines[$i] -replace '(EG_MATERIAL\[Piece\.Pawn\]\s*=\s*)(\d+);',   "`${1}$($pawn.EG);"
@@ -118,8 +118,8 @@ function Apply-Material {
         $lines[$i] = $lines[$i] -replace '(MG_MATERIAL\[Piece\.Queen\]\s*=\s*)(\d+);',  "`${1}$($queen.MG);"
         $lines[$i] = $lines[$i] -replace '(EG_MATERIAL\[Piece\.Queen\]\s*=\s*)(\d+);',  "`${1}$($queen.EG);"
     }
-    Set-Content $evalPath $lines
-    Write-Host "[apply-tuned-params] Updated : Evaluator.java (material)"
+    Set-Content $pstPath $lines
+    Write-Host "[apply-tuned-params] Updated : PieceSquareTables.java (material)"
 
     # --- Update EvalParams.extractFromCurrentEval() ---
     $ep = Get-Content $evalParamsPath

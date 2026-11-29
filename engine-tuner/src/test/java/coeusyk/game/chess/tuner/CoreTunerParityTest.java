@@ -189,4 +189,21 @@ class CoreTunerParityTest {
         assertEquals(coeusyk.game.chess.core.eval.EvalParams.HANGING_PENALTY, p[EvalParams.IDX_HANGING_PENALTY]);
         assertEquals(coeusyk.game.chess.core.eval.EvalParams.PASSED_PAWN_RANK_BONUS_EG[6], p[EvalParams.IDX_PASSED_EG_START + 5]);
     }
+
+    /**
+     * The tuner keeps its own literal copy of the material baseline. Applying tuned material to the
+     * production tables without the tuner literals (or the reverse) is exactly how a tuned candidate ends
+     * up optimised on one model and played on another, so the two copies are pinned to each other here.
+     */
+    @Test
+    void theTunerMaterialBaselinesMatchTheProductionTables() {
+        double[] p = EvalParams.extractFromCurrentEval();
+        int[] types = {Piece.Pawn, Piece.Knight, Piece.Bishop, Piece.Rook, Piece.Queen};
+        for (int i = 0; i < types.length; i++) {
+            assertEquals(coeusyk.game.chess.core.eval.PieceSquareTables.MG_MATERIAL[types[i]],
+                    p[EvalParams.IDX_MATERIAL_START + 2 * i], "MG material, piece type " + types[i]);
+            assertEquals(coeusyk.game.chess.core.eval.PieceSquareTables.EG_MATERIAL[types[i]],
+                    p[EvalParams.IDX_MATERIAL_START + 2 * i + 1], "EG material, piece type " + types[i]);
+        }
+    }
 }
