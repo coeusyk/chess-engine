@@ -759,12 +759,16 @@ public final class TunerEvaluator {
     }
 
     private static int[] backwardPawn(PositionData pos, double[] params) {
+        int mgWeight = (int) params[EvalParams.IDX_BACKWARD_PAWN_MG];
+        int egWeight = (int) params[EvalParams.IDX_BACKWARD_PAWN_EG];
+        if (mgWeight == 0 && egWeight == 0) {
+            return new int[]{ 0, 0 };
+        }
         int wBack = backwardPawnCount(pos.getWhitePawns(), pos.getBlackPawns(), true);
         int bBack = backwardPawnCount(pos.getBlackPawns(), pos.getWhitePawns(), false);
         // net = wBack - bBack; caller subtracts this (penalty)
         int net = wBack - bBack;
-        return new int[]{ net * (int) params[EvalParams.IDX_BACKWARD_PAWN_MG],
-                          net * (int) params[EvalParams.IDX_BACKWARD_PAWN_EG] };
+        return new int[]{ net * mgWeight, net * egWeight };
     }
 
     private static final long FILE_MASK_BASE_TE = 0x0101010101010101L;
