@@ -352,7 +352,7 @@ function Apply-KingSafety {
         if ($patk -ne $null) { $ce[$i] = $ce[$i] -replace '(public static int PIECE_ATTACKED_BY_PAWN_MG = )(-?\d+);', "`${1}$patk;" }
     }
     Set-Content $coreEvalParamsPath $ce
-    Write-Host "[apply-tuned-params] Updated : engine-core EvalParams.java (SHIELD R2=$sh2 R3=$sh3 | OPEN=$opf HALF=$hof | ATK N=$atkN B=$atkB R=$atkR Q=$atkQ | SCALE=$kss)"
+    Write-Host "[apply-tuned-params] Updated : engine-core EvalParams.java (SHIELD R2=$sh2 R3=$sh3 | OPEN=$opf HALF=$hof | ATK N=$atkN B=$atkB R=$atkR Q=$atkQ | SCALE=$kss | HANGING=$hang | PAWN_ATTACKED_MG=$patk)"
 
     $ep = Get-Content $evalParamsPath
     for ($i = 0; $i -lt $ep.Count; $i++) {
