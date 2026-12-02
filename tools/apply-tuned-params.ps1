@@ -104,8 +104,8 @@ function Apply-Material {
     Write-Host "[apply-tuned-params] MATERIAL: Pawn MG=$($pawn.MG) EG=$($pawn.EG) | Knight MG=$($knight.MG) EG=$($knight.EG) | Bishop MG=$($bishop.MG) EG=$($bishop.EG)"
     Write-Host "[apply-tuned-params]         : Rook MG=$($rook.MG) EG=$($rook.EG) | Queen MG=$($queen.MG) EG=$($queen.EG)"
 
-    # --- Update Evaluator.java ---
-    $lines = Get-Content $evalPath
+    # --- Update PieceSquareTables.java (the one owner of the production material arrays) ---
+    $lines = Get-Content $pstPath
     for ($i = 0; $i -lt $lines.Count; $i++) {
         $lines[$i] = $lines[$i] -replace '(MG_MATERIAL\[Piece\.Pawn\]\s*=\s*)(\d+);',   "`${1}$($pawn.MG);"
         $lines[$i] = $lines[$i] -replace '(EG_MATERIAL\[Piece\.Pawn\]\s*=\s*)(\d+);',   "`${1}$($pawn.EG);"
@@ -118,8 +118,8 @@ function Apply-Material {
         $lines[$i] = $lines[$i] -replace '(MG_MATERIAL\[Piece\.Queen\]\s*=\s*)(\d+);',  "`${1}$($queen.MG);"
         $lines[$i] = $lines[$i] -replace '(EG_MATERIAL\[Piece\.Queen\]\s*=\s*)(\d+);',  "`${1}$($queen.EG);"
     }
-    Set-Content $evalPath $lines
-    Write-Host "[apply-tuned-params] Updated : Evaluator.java (material)"
+    Set-Content $pstPath $lines
+    Write-Host "[apply-tuned-params] Updated : PieceSquareTables.java (material)"
 
     # --- Update EvalParams.extractFromCurrentEval() ---
     $ep = Get-Content $evalParamsPath
@@ -306,7 +306,7 @@ function Apply-KingSafety {
     $section = Get-Section 'KING SAFETY'
     $sh2=$null; $sh3=$null; $opf=$null; $hof=$null
     $atkN=$null; $atkB=$null; $atkR=$null; $atkQ=$null
-    $kss=$null
+    $kss=$null; $hang=$null; $patk=$null
     foreach ($l in $section) {
         if ($l -match '^SHIELD_RANK2=(\d+)\s+SHIELD_RANK3=(\d+)') {
             $sh2=[int]$Matches[1]; $sh3=[int]$Matches[2]
@@ -320,9 +320,15 @@ function Apply-KingSafety {
         if ($l -match '^KING_SAFETY_SCALE=(\d+)') {
             $kss=[int]$Matches[1]
         }
+        if ($l -match '^HANGING_PENALTY=(-?\d+)') {
+            $hang=[int]$Matches[1]
+        }
+        if ($l -match '^PIECE_ATTACKED_BY_PAWN_MG=(-?\d+)') {
+            $patk=[int]$Matches[1]
+        }
     }
 
-    Write-Host "[apply-tuned-params] KING SAFETY: SHIELD R2=$sh2 R3=$sh3 | OPEN=$opf HALF=$hof | ATK N=$atkN B=$atkB R=$atkR Q=$atkQ | SCALE=$kss"
+    Write-Host "[apply-tuned-params] KING SAFETY: SHIELD R2=$sh2 R3=$sh3 | OPEN=$opf HALF=$hof | ATK N=$atkN B=$atkB R=$atkR Q=$atkQ | SCALE=$kss | HANGING=$hang | PAWN_ATTACKED_MG=$patk"
 
     # Apply all king-safety params to engine-core EvalParams.java.
     # NOTE: SHIELD_RANK2/3, OPEN_FILE, HALF_OPEN, ATK_WEIGHT_*, and KING_SAFETY_SCALE
@@ -340,9 +346,13 @@ function Apply-KingSafety {
         if ($atkR -ne $null) { $ce[$i] = $ce[$i] -replace '(public static int ATK_WEIGHT_ROOK = )(-?\d+);',   "`${1}$atkR;" }
         if ($atkQ -ne $null) { $ce[$i] = $ce[$i] -replace '(public static int ATK_WEIGHT_QUEEN = )(-?\d+);',  "`${1}$atkQ;" }
         if ($kss -ne $null)  { $ce[$i] = $ce[$i] -replace '(public static int KING_SAFETY_SCALE = )(\d+);',  "`${1}$kss;" }
+        # HANGING_PENALTY and PIECE_ATTACKED_BY_PAWN_MG are tuned in the king-safety group but live in the
+        # engine-core "Evaluator constants" block. The tuner baseline reads them from there directly.
+        if ($hang -ne $null) { $ce[$i] = $ce[$i] -replace '(public static int HANGING_PENALTY = )(-?\d+);', "`${1}$hang;" }
+        if ($patk -ne $null) { $ce[$i] = $ce[$i] -replace '(public static int PIECE_ATTACKED_BY_PAWN_MG = )(-?\d+);', "`${1}$patk;" }
     }
     Set-Content $coreEvalParamsPath $ce
-    Write-Host "[apply-tuned-params] Updated : engine-core EvalParams.java (SHIELD R2=$sh2 R3=$sh3 | OPEN=$opf HALF=$hof | ATK N=$atkN B=$atkB R=$atkR Q=$atkQ | SCALE=$kss)"
+    Write-Host "[apply-tuned-params] Updated : engine-core EvalParams.java (SHIELD R2=$sh2 R3=$sh3 | OPEN=$opf HALF=$hof | ATK N=$atkN B=$atkB R=$atkR Q=$atkQ | SCALE=$kss | HANGING=$hang | PAWN_ATTACKED_MG=$patk)"
 
     $ep = Get-Content $evalParamsPath
     for ($i = 0; $i -lt $ep.Count; $i++) {
