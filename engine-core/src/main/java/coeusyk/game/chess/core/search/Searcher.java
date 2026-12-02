@@ -216,6 +216,8 @@ public class Searcher {
     private boolean syzygy50MoveRule = true;
 
     private boolean aborted;
+    // Where the time of the last search went; written at the root only (see SearchTimeStats).
+    private final SearchTimeStats timeStats = new SearchTimeStats();
     // Set by searchRoot when the root position itself has no legal moves (checkmate or
     // stalemate), so iterative deepening can tell a terminal root from a cancelled search.
     private boolean rootTerminal;
@@ -427,6 +429,11 @@ public class Searcher {
         }
     }
 
+    /** Time-use counters of the most recent search (see {@link SearchTimeStats}). Valid once that search returned. */
+    public SearchTimeStats timeStats() {
+        return timeStats;
+    }
+
     public SearchResult searchDepth(Board board, int depth) {
         return iterativeDeepening(board, depth, () -> false);
     }
@@ -548,6 +555,7 @@ public class Searcher {
         long[] nodesPerDepth = new long[effectiveMaxDepth + 1];
 
         aborted = false;
+        timeStats.reset();
         checkExtensionsApplied = 0;
         matingThreatExtensionsApplied = 0;
         singularExtensionsApplied = 0;
@@ -688,6 +696,9 @@ public class Searcher {
                     bestScore = iteration.bestScore;
                     depthReached = depth;
                     bestPrincipalVariation = iteration.principalVariation;
+                    timeStats.recordCompletedDepth(depth, timeManager != null
+                            ? timeManager.elapsedMs()
+                            : (System.nanoTime() - searchStartNanos) / 1_000_000L, totalNodes);
                 } else if (pvIndex == 0 && previousBestMove == null && partialBestMove == null) {
                     partialBestMove = iteration.bestMove;
                 }
@@ -721,6 +732,10 @@ public class Searcher {
             }
 
             if (depthAborted) {
+                // Only the first principal variation sets depthAborted, and the loop broke right after it, so
+                // nodesVisited is the node count of this aborted iteration across its aspiration passes.
+                timeStats.abortedDepth = depth;
+                timeStats.abortedIterationNodes = nodesVisited;
                 aborted = true;
                 break;
             }
@@ -864,8 +879,12 @@ public class Searcher {
         int consecutiveFailures = 0;
 
         while (true) {
+            long nodesBeforePass = nodesVisited;
             RootResult iteration = searchRoot(board, depth, preferredMove, shouldStopHard, alpha, beta, maxCheckExtensions, excludedRootMoves);
             if (iteration.aborted || iteration.bestMove == null) {
+                if (iteration.aborted) {
+                    timeStats.abortedInResearch = consecutiveFailures > 0;
+                }
                 return iteration;
             }
 
@@ -875,9 +894,22 @@ public class Searcher {
                 return iteration;
             }
 
+            // The pass failed and is redone: count it and the nodes it spent.
+            if (failLow) {
+                timeStats.aspirationFailLows++;
+            } else {
+                timeStats.aspirationFailHighs++;
+            }
+            timeStats.aspirationWastedNodes += nodesVisited - nodesBeforePass;
+
             consecutiveFailures++;
             if (consecutiveFailures >= 2) {
-                return searchRoot(board, depth, preferredMove, shouldStopHard, -INF, INF, maxCheckExtensions, excludedRootMoves);
+                timeStats.aspirationFullWindowFallbacks++;
+                RootResult fullWindow = searchRoot(board, depth, preferredMove, shouldStopHard, -INF, INF, maxCheckExtensions, excludedRootMoves);
+                if (fullWindow.aborted) {
+                    timeStats.abortedInResearch = true;
+                }
+                return fullWindow;
             }
 
             int widenBy = ASPIRATION_INITIAL_DELTA_CP << consecutiveFailures;
@@ -961,6 +993,8 @@ public class Searcher {
         int rootMoveIndex = 0;
         for (Move move : moves) {
             if ((nodeBudget != null && nodeBudget.isExhausted()) || shouldStopHard.getAsBoolean()) {
+                timeStats.abortedRootMovesDone = rootMoveIndex;
+                timeStats.abortedRootMovesTotal = moves.size();
                 return new RootResult(bestMove, bestScore, buildPrincipalVariation(), true);
             }
 
@@ -1025,6 +1059,9 @@ public class Searcher {
             rootMoveIndex++;
 
             if (aborted) {
+                // The move that was being searched did not finish, so it is not counted as done.
+                timeStats.abortedRootMovesDone = rootMoveIndex - 1;
+                timeStats.abortedRootMovesTotal = moves.size();
                 return new RootResult(bestMove, bestScore, buildPrincipalVariation(), true);
             }
 

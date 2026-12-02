@@ -36,6 +36,7 @@ import org.slf4j.LoggerFactory;
 public class UciApplication {
     private static final Logger LOG = LoggerFactory.getLogger(UciApplication.class);
     private static final boolean SMP_DIAGNOSTICS = Boolean.getBoolean("vex.smp.diagnostics");
+    private static final boolean TIME_DIAGNOSTICS = Boolean.getBoolean("vex.time.diagnostics");
     private static final String ENGINE_NAME = "Vex";
     private static final String ENGINE_AUTHOR = "coeusyk";
     private static final int MATE_SCORE = 100_000;
@@ -1140,6 +1141,14 @@ public class UciApplication {
             }
 
             bestMoveToEmit = result.bestMove() != null ? result.bestMove() : latestIterativeBestMove;
+            if (TIME_DIAGNOSTICS) {
+                // Opt-in measurement line for time-management work; stderr only, so UCI stdout is untouched.
+                var tm = goSession.timeManager;
+                System.err.println("TIMEDIAG " + searcher.timeStats().toLine(result.depthReached(),
+                        tm != null ? tm.elapsedMs() : -1L,
+                        tm != null ? tm.getSoftLimitMs() : -1L,
+                        tm != null ? tm.getHardLimitMs() : -1L));
+            }
         } finally {
             // Emit the main-thread result promptly, then drain owned helpers before
             // marking this search idle. UCI mutations join this thread as the
