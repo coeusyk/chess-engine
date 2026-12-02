@@ -32,6 +32,20 @@ def test_rows_before_the_skip_are_never_in_the_holdout_or_training(monkeypatch):
     assert [r.fen for r in train_rows] == [fen(i) for i in range(12, 22)]
 
 
+def test_holdout_drops_historical_positions_and_repeats_but_keeps_them_out_of_training(small_holdout):
+    rows = [record(fen(i)) for i in range(20)]
+    rows[3] = record(fen(2))  # repeat of an earlier holdout row
+    excluded = frozenset({"8/8/8/8/8/8/8/0001 w"})
+
+    holdout, train_rows, counts = ladder.split(rows, 8, excluded)
+
+    assert [r.fen for r in holdout] == [fen(0), fen(2), fen(4)]
+    assert counts["holdout_dropped_historical"] == 1 and counts["holdout_dropped_repeats"] == 1
+    assert counts["holdout_rows"] == 3 and counts["holdout_block_rows"] == 5
+    kept_out = {fen(1), fen(2), fen(3), fen(4), fen(0)}
+    assert not kept_out & {r.fen for r in train_rows}
+
+
 def test_scales_are_the_62_cp_and_400_cp_logistic_scales():
     assert ladder.SCALES["k62"] == pytest.approx(2.773456)
     assert 400.0 / (ladder.SCALES["k400"] * math.log(10.0)) == pytest.approx(400.0)
@@ -54,7 +68,8 @@ def test_duplicates_of_the_holdout_and_repeats_are_skipped_and_the_arm_keeps_its
     _, train_rows, counts = ladder.split(rows, 3)
 
     assert [r.fen for r in train_rows] == [fen(10), fen(11), fen(12)]
-    assert counts == {"holdout_rows": 5, "train_rows": 3, "duplicates_skipped": 2}
+    assert counts == {"holdout_rows": 5, "holdout_block_rows": 5, "holdout_dropped_historical": 0,
+                      "holdout_dropped_repeats": 0, "train_rows": 3, "duplicates_skipped": 2}
 
 
 def test_position_key_ignores_counters_and_castling_so_those_repeats_are_duplicates(small_holdout):

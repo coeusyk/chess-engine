@@ -17,7 +17,11 @@ duplicates (about 0.06% of rows in the first 1.05M).
 The recipe is the existing one (P1-G04's schedule shape): (768 to 256) x 2 to 1, QA 127, QB 64, Adam, batch 256, lr
 0.01 with a 200-step warmup and cosine decay, seed 42, K as below, and a fixed number of passes over each arm's rows.
 Fixed passes mean steps grow with N, so the ladder scales data and training compute together. It does not isolate
-dataset size. Training runs on CPU: `train.py` has no GPU path.
+dataset size. Training defaults to the CPU: at batch 256 it is faster end to end than CUDA (about 40k against 34k
+samples per second, because feature encoding and launch overhead dominate), and `--device cuda` stays available.
+
+The common holdout also drops every position that an earlier net trained on (HISTORICAL_DATASETS) and repeats inside
+the block, so it is clean for the repaired historical control as well as the arms.
 
 Scales: `k62` is K = 2.773456 (a logistic scale of about 62.6 cp, the existing trainer value) and `k400` is
 K = 1/ln(10) (a logistic scale of 400 cp). The model's `OUTPUT_SCALE` stays 400 in both.
@@ -42,6 +46,7 @@ import torch
 
 from trainer.contracts import PositionRecord
 from trainer.dataset.lichess_perspective import require_mover_relative_stage1
+from trainer.dataset.stockfish_provider import StockfishLabeledProvider
 from trainer.dataset.text_provider import TextDatasetProvider
 from trainer.dataset.transform import position_key
 from trainer.model.network import NnueNet
@@ -73,13 +78,57 @@ def read_rows(dataset_dir: Path, limit: int) -> List[PositionRecord]:
     return rows
 
 
-def split(rows: List[PositionRecord], size: int) -> Tuple[List[PositionRecord], List[PositionRecord], dict]:
-    """(holdout, training, counts). The first SKIP_ROWS rows are unused. Training is the next `size` unique rows after the holdout."""
+# Every dataset an earlier net was trained on (the labels differ between these, the positions are what matter).
+HISTORICAL_DATASETS = (
+    ("stage1-lichess", "text"), ("stage1-lichess-100k", "text"), ("stage1-lichess-filtered", "text"),
+    ("stage1-lichess-mover-relative-v2", "text"), ("stage1-lichess-100k-mover-relative-v2", "text"),
+    # The unversioned stage2-quiet-sf and stage2-quiet-sf-wdl directories hold the same 20,000 positions in the old
+    # text shard layout, which the provider can no longer read (checked once: same positions, same order).
+    ("stage2-quiet-sf-v1", "stockfish"), ("stage2-quiet-sf-wdl-v1", "stockfish"),
+)
+
+
+def historical_keys(datasets_root: Path) -> frozenset:
+    """Position keys of every dataset in HISTORICAL_DATASETS. A missing dataset is an error, never a silent gap."""
+    keys = set()
+    for name, kind in HISTORICAL_DATASETS:
+        directory = datasets_root / name
+        if not directory.is_dir():
+            raise SystemExit(f"historical dataset {name} not found under {datasets_root.name}; cannot build a clean holdout")
+        provider = (TextDatasetProvider if kind == "text" else StockfishLabeledProvider)(
+            directory=directory, identifier=name, source_ref=name)
+        for shard in provider.shards():
+            keys.update(position_key(r.fen) for r in provider.positions(shard))
+    return frozenset(keys)
+
+
+def common_holdout(rows: List[PositionRecord], excluded: frozenset = frozenset()) -> Tuple[List[PositionRecord], dict]:
+    """The SKIP_ROWS..SKIP_ROWS+HOLDOUT_ROWS block, minus positions an earlier net trained on and minus repeats."""
+    block = rows[SKIP_ROWS:SKIP_ROWS + HOLDOUT_ROWS]
+    holdout: List[PositionRecord] = []
+    seen = set()
+    historical = repeats = 0
+    for record in block:
+        key = position_key(record.fen)
+        if key in excluded:
+            historical += 1
+        elif key in seen:
+            repeats += 1
+        else:
+            seen.add(key)
+            holdout.append(record)
+    return holdout, {"holdout_block_rows": len(block), "holdout_dropped_historical": historical,
+                     "holdout_dropped_repeats": repeats}
+
+
+def split(rows: List[PositionRecord], size: int, excluded: frozenset = frozenset()) -> Tuple[List[PositionRecord], List[PositionRecord], dict]:
+    """(holdout, training, counts). The first SKIP_ROWS rows are unused. Training is the next `size` unique rows after
+    the holdout block. Every position of that block, kept or dropped, is kept out of training."""
     start = SKIP_ROWS + HOLDOUT_ROWS
     if len(rows) < start + 1:
         raise SystemExit(f"need more than {start} rows, have {len(rows)}")
-    holdout = rows[SKIP_ROWS:start]
-    seen = {position_key(r.fen) for r in holdout}
+    holdout, holdout_counts = common_holdout(rows, excluded)
+    seen = {position_key(r.fen) for r in rows[SKIP_ROWS:start]}
     train_rows: List[PositionRecord] = []
     skipped = 0
     for record in rows[start:]:
@@ -93,7 +142,8 @@ def split(rows: List[PositionRecord], size: int) -> Tuple[List[PositionRecord], 
             break
     if len(train_rows) < size:
         raise SystemExit(f"only {len(train_rows)} unique training rows available for size {size}")
-    return holdout, train_rows, {"holdout_rows": len(holdout), "train_rows": len(train_rows), "duplicates_skipped": skipped}
+    return holdout, train_rows, {"holdout_rows": len(holdout), **holdout_counts, "train_rows": len(train_rows),
+                                 "duplicates_skipped": skipped}
 
 
 def holdout_sha256(holdout: List[PositionRecord]) -> str:
@@ -122,7 +172,7 @@ def cmd_measure(args: argparse.Namespace) -> int:
     rss_start = _rss_mib()
     t0 = time.perf_counter()
     rows = read_rows(args.dataset_dir, SKIP_ROWS + HOLDOUT_ROWS + args.rows + 10_000)
-    holdout, train_rows, counts = split(rows, args.rows)
+    holdout, train_rows, counts = split(rows, args.rows, historical_keys(args.datasets_root))
     load_seconds = time.perf_counter() - t0
     rss_loaded = _rss_mib()
     scratch = Path(args.scratch)
@@ -159,7 +209,8 @@ def cmd_train_arm(args: argparse.Namespace) -> int:
         raise SystemExit(f"{out.name} already exists; refusing to overwrite an arm")
     k = SCALES[args.scale]
     rows = read_rows(args.dataset_dir, SKIP_ROWS + HOLDOUT_ROWS + args.size + 100_000)
-    holdout, train_rows, counts = split(rows, args.size)
+    excluded = historical_keys(args.datasets_root)
+    holdout, train_rows, counts = split(rows, args.size, excluded)
     out.mkdir(parents=True)
     steps = arm_steps(args.size)
     device = resolve_device(args.device)
@@ -182,7 +233,7 @@ def cmd_train_arm(args: argparse.Namespace) -> int:
 
 def cmd_eval(args: argparse.Namespace) -> int:
     rows = read_rows(args.dataset_dir, SKIP_ROWS + HOLDOUT_ROWS)
-    holdout = rows[SKIP_ROWS:SKIP_ROWS + HOLDOUT_ROWS]
+    holdout, _ = common_holdout(rows, historical_keys(args.datasets_root))
     checkpoint = torch.load(args.checkpoint, weights_only=False)
     model = NnueNet(HIDDEN_WIDTH, QA, QB, OUTPUT_SCALE)
     model.load_state_dict(checkpoint["model_state_dict"])
@@ -199,8 +250,8 @@ def main(argv=None) -> int:
     m.add_argument("--rows", type=int, default=100_000)
     m.add_argument("--steps", type=int, default=2000)
     m.add_argument("--scratch", required=True, help="a new directory for the throw-away checkpoint")
-    m.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"],
-                   help="CUDA is the primary backend, CPU the fallback; auto picks CUDA when available")
+    m.add_argument("--device", default="cpu", choices=["auto", "cuda", "cpu"],
+                   help="cpu (default, fastest at batch 256), cuda, or auto (CUDA when available)")
     m.add_argument("--out", default=None)
     m.set_defaults(func=cmd_measure)
     t = sub.add_parser("train-arm")
@@ -208,14 +259,17 @@ def main(argv=None) -> int:
     t.add_argument("output_dir", type=Path)
     t.add_argument("--size", type=int, required=True)
     t.add_argument("--scale", choices=sorted(SCALES), required=True)
-    t.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"],
-                   help="CUDA is the primary backend, CPU the fallback; auto picks CUDA when available")
+    t.add_argument("--device", default="cpu", choices=["auto", "cuda", "cpu"],
+                   help="cpu (default, fastest at batch 256), cuda, or auto (CUDA when available)")
     t.set_defaults(func=cmd_train_arm)
     e = sub.add_parser("eval")
     e.add_argument("dataset_dir", type=Path)
     e.add_argument("checkpoint", type=Path)
     e.add_argument("--k", type=float, required=True)
     e.set_defaults(func=cmd_eval)
+    for p in (m, t, e):
+        p.add_argument("--datasets-root", type=Path, default=Path("outputs/datasets"),
+                       help="where the historical datasets live, for the clean holdout")
     args = parser.parse_args(argv)
     return args.func(args)
 
