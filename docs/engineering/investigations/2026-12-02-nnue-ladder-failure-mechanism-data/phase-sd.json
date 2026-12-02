@@ -1,0 +1,176 @@
+{
+ "rows_equal_material_abs_label_le_30": 7877,
+ "buckets": {
+  "20_27 (write-up)": 1169,
+  "24_plus (removal probe phase)": 6668,
+  "24_27": 824,
+  "28_plus": 5844
+ },
+ "nets": {
+  "control": {
+   "sd": {
+    "20_27 (write-up)": 41.3,
+    "24_plus (removal probe phase)": 30.9,
+    "24_27": 40.5,
+    "28_plus": 29.2
+   },
+   "knight_over_sd": {
+    "20_27 (write-up)": 1.66,
+    "24_plus (removal probe phase)": 2.22,
+    "24_27": 1.69,
+    "28_plus": 2.34
+   },
+   "rook_over_sd": {
+    "20_27 (write-up)": 2.6,
+    "24_plus (removal probe phase)": 3.48,
+    "24_27": 2.65,
+    "28_plus": 3.67
+   },
+   "pawn_over_sd": {
+    "20_27 (write-up)": 0.55,
+    "24_plus (removal probe phase)": 0.73,
+    "24_27": 0.56,
+    "28_plus": 0.77
+   },
+   "piece_drop_cp": {
+    "p": 22.5,
+    "n": 68.5,
+    "b": 81.9,
+    "r": 107.3,
+    "q": 200.6
+   }
+  },
+  "100k-k62": {
+   "sd": {
+    "20_27 (write-up)": 35.7,
+    "24_plus (removal probe phase)": 26.3,
+    "24_27": 33.1,
+    "28_plus": 25.2
+   },
+   "knight_over_sd": {
+    "20_27 (write-up)": 0.62,
+    "24_plus (removal probe phase)": 0.85,
+    "24_27": 0.67,
+    "28_plus": 0.88
+   },
+   "rook_over_sd": {
+    "20_27 (write-up)": 0.94,
+    "24_plus (removal probe phase)": 1.28,
+    "24_27": 1.02,
+    "28_plus": 1.34
+   },
+   "pawn_over_sd": {
+    "20_27 (write-up)": 0.4,
+    "24_plus (removal probe phase)": 0.55,
+    "24_27": 0.43,
+    "28_plus": 0.57
+   },
+   "piece_drop_cp": {
+    "p": 14.4,
+    "n": 22.3,
+    "b": 34.2,
+    "r": 33.7,
+    "q": 75.0
+   }
+  },
+  "100k-k400": {
+   "sd": {
+    "20_27 (write-up)": 109.1,
+    "24_plus (removal probe phase)": 50.1,
+    "24_27": 91.2,
+    "28_plus": 41.0
+   },
+   "knight_over_sd": {
+    "20_27 (write-up)": 0.53,
+    "24_plus (removal probe phase)": 1.16,
+    "24_27": 0.63,
+    "28_plus": 1.41
+   },
+   "rook_over_sd": {
+    "20_27 (write-up)": 0.79,
+    "24_plus (removal probe phase)": 1.72,
+    "24_27": 0.94,
+    "28_plus": 2.1
+   },
+   "pawn_over_sd": {
+    "20_27 (write-up)": 0.29,
+    "24_plus (removal probe phase)": 0.63,
+    "24_27": 0.34,
+    "28_plus": 0.77
+   },
+   "piece_drop_cp": {
+    "p": 31.4,
+    "n": 57.9,
+    "b": 82.0,
+    "r": 86.0,
+    "q": 181.2
+   }
+  },
+  "1M-k62": {
+   "sd": {
+    "20_27 (write-up)": 47.4,
+    "24_plus (removal probe phase)": 28.9,
+    "24_27": 41.4,
+    "28_plus": 26.7
+   },
+   "knight_over_sd": {
+    "20_27 (write-up)": 0.87,
+    "24_plus (removal probe phase)": 1.43,
+    "24_27": 1.0,
+    "28_plus": 1.55
+   },
+   "rook_over_sd": {
+    "20_27 (write-up)": 1.06,
+    "24_plus (removal probe phase)": 1.73,
+    "24_27": 1.21,
+    "28_plus": 1.88
+   },
+   "pawn_over_sd": {
+    "20_27 (write-up)": 0.48,
+    "24_plus (removal probe phase)": 0.79,
+    "24_27": 0.55,
+    "28_plus": 0.86
+   },
+   "piece_drop_cp": {
+    "p": 22.8,
+    "n": 41.4,
+    "b": 63.1,
+    "r": 50.0,
+    "q": 124.5
+   }
+  },
+  "1M-k400": {
+   "sd": {
+    "20_27 (write-up)": 106.6,
+    "24_plus (removal probe phase)": 48.2,
+    "24_27": 87.2,
+    "28_plus": 39.6
+   },
+   "knight_over_sd": {
+    "20_27 (write-up)": 0.6,
+    "24_plus (removal probe phase)": 1.32,
+    "24_27": 0.73,
+    "28_plus": 1.61
+   },
+   "rook_over_sd": {
+    "20_27 (write-up)": 0.51,
+    "24_plus (removal probe phase)": 1.12,
+    "24_27": 0.62,
+    "28_plus": 1.37
+   },
+   "pawn_over_sd": {
+    "20_27 (write-up)": 0.16,
+    "24_plus (removal probe phase)": 0.35,
+    "24_27": 0.2,
+    "28_plus": 0.43
+   },
+   "piece_drop_cp": {
+    "p": 17.1,
+    "n": 63.7,
+    "b": 91.7,
+    "r": 54.2,
+    "q": 202.1
+   }
+  }
+ }
+}
