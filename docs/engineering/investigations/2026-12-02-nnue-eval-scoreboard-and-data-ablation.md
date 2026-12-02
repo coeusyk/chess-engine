@@ -60,6 +60,28 @@ One observation that C does allow, with the same caveat of one seed: C and the r
 
 What is not shown. One seed per net, and sampling error on these probes is not estimated (the drops use 4,000 rows and the spread rows are fixed, so row-level noise is small, training-seed noise is unknown). The scoreboard is not a strength measure. On five nets its order agrees with Stage 1 (the control scores 0.125 over 300 games, the arms 0.017 to 0.067 on the shared openings), which is too few nets and too few games to say it predicts play. No match was run for A, B or C and none is proposed here.
 
+## Recipe factors, one at a time
+
+Follow-up to the C observation. The reference is the repaired E-3 control: the mixed corpus (35,995 training rows), K = 2.773456, a constant learning rate of 0.01, 2,000 steps (14.22 passes), batch 256, seed 42. I retrained it with `train-mixed --scale k62 --lr-schedule constant --steps 2000` and its checkpoint is bit for bit identical to the existing control (every tensor equal, held-out correlation 0.627), so the existing checkpoint is the reference and nothing else was retrained for it. Three arms then change one factor to its ladder value and keep the rest as in the reference, with the same holdout (`636c5cde...`):
+
+- F1, K: K = 1/ln(10) (`k400`).
+- F2, schedule: 200 step warmup then cosine decay, 2,000 steps.
+- F3, passes: 8 passes (1,125 steps), constant rate.
+
+C is all three changed at once, so the five nets are the reference, each factor alone, and all three.
+
+| net | drops (p / n / b / r / q) | pawn error | order | SD | knight/SD | corr with Classical (games) | holdout corr |
+|---|---|---|---|---|---|---|---|
+| reference | 23 / 69 / 82 / 107 / 201 | 2.3% | yes | 30.9 | 2.22 | 0.75 | 0.627 |
+| F1, K 400 | 44 / 160 / 196 / 248 / 483 | 0.6% | yes | 61.3 | 2.60 | 0.73 | 0.640 |
+| F2, cosine | 20 / 46 / 58 / 76 / 126 | 0.5% | yes | 25.2 | 1.81 | 0.69 | 0.617 |
+| F3, 8 passes | 20 / 48 / 60 / 80 / 133 | 0.7% | yes | 26.0 | 1.83 | 0.69 | 0.619 |
+| C, all three | 50 / 41 / 75 / 57 / 134 | 0.4% | no | 66.6 | 0.62 | 0.21 | 0.549 |
+
+Each factor alone keeps the piece order and passes all three provisional gates. F1 moves the evaluation scale the most: the piece drops are about 2.3 times the reference's and the spread across equal positions doubles, which leaves knight over SD slightly higher (2.60) and the side-to-move term at 70 against 34. F2 and F3 shrink the knight drop by about a third (the pawn drop by about a tenth) and cost 0.05 to 0.06 in correlation with Classical. None of the three alone reproduces what C does. C, which combines all three, loses the order and drops to 0.21 correlation with Classical.
+
+So on this one seed the C failure is not explained by K, the schedule or the number of passes alone, and the order was lost only when they were combined. That points to an interaction, which this design cannot locate: the two-factor combinations (K with cosine, K with 8 passes, cosine with 8 passes) were not run and I am not adding them. One reading that the numbers fit but do not test is that a low K (a flatter loss) combined with a decaying rate and only 1,125 steps under-trains the net, and the held-out correlation is consistent with that (0.549 for C against 0.617 to 0.640 for the single-factor nets). It is a hypothesis for the owner to decide on, not a finding. The ladder arms used all three ladder values together, as C does, which fits the ladder's mixed picture but does not explain why 100k k400 stayed ordered.
+
 ## Files
 
-Scripts: `trainer/scripts/eval_scoreboard.py`, `trainer/scripts/extract_stage1_game_positions.py`, `trainer/scripts/ablation_quiet_filter.py`, and `train-mixed` in `trainer/scripts/ladder_corrected_labels.py`. Data in `2026-12-02-nnue-eval-scoreboard-and-data-ablation-data/`: `scoreboard-existing.json` (Classical, control and the four arms), `scoreboard-ablation.json` (Classical, control, A, B and C), `arm-record-B.json`, `arm-record-C.json` and `game-positions.txt`. The checkpoints stay under `trainer/outputs/` (gitignored). Reproduce from `trainer/`, for example `nice -n 19 uv run --extra train python scripts/eval_scoreboard.py --out OUT.json --classical-jar JAR --games-fens game-positions.txt --net control=CHECKPOINT`.
+Scripts: `trainer/scripts/eval_scoreboard.py`, `trainer/scripts/extract_stage1_game_positions.py`, `trainer/scripts/ablation_quiet_filter.py`, and `train-mixed` in `trainer/scripts/ladder_corrected_labels.py`. Data in `2026-12-02-nnue-eval-scoreboard-and-data-ablation-data/`: `scoreboard-existing.json` (Classical, control and the four arms), `scoreboard-ablation.json` (Classical, control, A, B and C), `arm-record-B.json`, `arm-record-C.json`, `scoreboard-recipe-factors.json` (Classical, the reference, F1, F2, F3 and C), `arm-record-R.json`, `arm-record-F1.json`, `arm-record-F2.json`, `arm-record-F3.json` and `game-positions.txt`. `train-mixed` takes `--lr-schedule` and `--steps` for the factor arms. The checkpoints stay under `trainer/outputs/` (gitignored). Reproduce from `trainer/`, for example `nice -n 19 uv run --extra train python scripts/eval_scoreboard.py --out OUT.json --classical-jar JAR --games-fens game-positions.txt --net control=CHECKPOINT`.

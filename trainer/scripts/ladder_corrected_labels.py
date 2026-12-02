@@ -153,10 +153,11 @@ def holdout_sha256(holdout: List[PositionRecord]) -> str:
     return hashlib.sha256(text.encode("ascii")).hexdigest()
 
 
-def config(k: float, steps: int) -> TrainingConfig:
+def config(k: float, steps: int, lr_schedule: str = "cosine") -> TrainingConfig:
+    """The ladder recipe. `lr_schedule="constant"` is the original E-3 schedule (a flat lr and no warmup)."""
     return TrainingConfig(hidden_width=HIDDEN_WIDTH, qa=QA, qb=QB, output_scale=OUTPUT_SCALE, k=k,
                           learning_rate=LEARNING_RATE, seed=SEED, steps=steps, batch_size=BATCH_SIZE,
-                          lr_schedule="cosine", warmup_steps=WARMUP_STEPS)
+                          lr_schedule=lr_schedule, warmup_steps=WARMUP_STEPS if lr_schedule == "cosine" else 0)
 
 
 def arm_steps(size: int) -> int:
@@ -218,21 +219,23 @@ def cmd_train_arm(args: argparse.Namespace) -> int:
 
 
 def _train_and_record(out: Path, train_rows: List[PositionRecord], holdout: List[PositionRecord], counts: dict, scale: str,
-                      device_name: str, dataset_identifier, dataset_sha256) -> int:
-    """The ladder recipe on `train_rows` (fixed passes, so steps follow the row count), then diagnostics and the arm record."""
+                      device_name: str, dataset_identifier, dataset_sha256, steps: int = 0, lr_schedule: str = "cosine") -> int:
+    """The ladder recipe on `train_rows` (fixed passes, so steps follow the row count unless `steps` is given), then
+    diagnostics and the arm record. `lr_schedule` and `steps` exist for the one-factor recipe arms."""
     k = SCALES[scale]
     out.mkdir(parents=True)
-    steps = arm_steps(len(train_rows))
+    steps = steps or arm_steps(len(train_rows))
     device = resolve_device(device_name)
-    result = train(config(k, steps), train_rows, out / "checkpoint.pt", held_out_records=holdout, log_interval=1000,
+    result = train(config(k, steps, lr_schedule), train_rows, out / "checkpoint.pt", held_out_records=holdout, log_interval=1000,
                    device=str(device))
     final = result["diagnostics"][-1]
     (out / "diagnostics.json").write_text(
         json.dumps([dataclasses.asdict(d) for d in result["diagnostics"]], indent=1) + "\n", encoding="ascii")
     first_nonfinite = next((i for i, v in enumerate(result["losses"]) if not math.isfinite(v)), None)
-    record = {"arm_size": len(train_rows), "scale": scale, "k": k, "passes": PASSES, "steps": steps,
-              "batch_size": BATCH_SIZE, "learning_rate": LEARNING_RATE, "warmup_steps": WARMUP_STEPS,
-              "lr_schedule": "cosine", "seed": SEED, **counts, "holdout_sha256": holdout_sha256(holdout),
+    record = {"arm_size": len(train_rows), "scale": scale, "k": k, "passes": round(steps * BATCH_SIZE / len(train_rows), 2),
+              "steps": steps, "batch_size": BATCH_SIZE, "learning_rate": LEARNING_RATE,
+              "warmup_steps": WARMUP_STEPS if lr_schedule == "cosine" else 0,
+              "lr_schedule": lr_schedule, "seed": SEED, **counts, "holdout_sha256": holdout_sha256(holdout),
               "device": str(device), "first_nonfinite_step": first_nonfinite,
               "dataset_identifier": dataset_identifier, "dataset_sha256": dataset_sha256,
               "trainer_commit": trainer_commit(),
@@ -259,7 +262,8 @@ def cmd_train_mixed(args: argparse.Namespace) -> int:
     if overlap:
         raise SystemExit(f"{len(overlap)} mixed-corpus training positions are in the holdout; the holdout is not clean")
     return _train_and_record(out, train_rows, holdout, {"holdout_rows": len(holdout), **counts, "train_rows": len(train_rows)},
-                             args.scale, args.device, "e3-mixed-original-20k-lichess-plus-20k-stockfish-quiet", None)
+                             args.scale, args.device, "e3-mixed-original-20k-lichess-plus-20k-stockfish-quiet", None,
+                             steps=args.steps, lr_schedule=args.lr_schedule)
 
 
 def cmd_eval(args: argparse.Namespace) -> int:
@@ -298,6 +302,9 @@ def main(argv=None) -> int:
     x.add_argument("output_dir", type=Path)
     x.add_argument("--scale", choices=sorted(SCALES), required=True)
     x.add_argument("--device", default="cpu", choices=["auto", "cuda", "cpu"])
+    x.add_argument("--lr-schedule", choices=["cosine", "constant"], default="cosine",
+                   help="cosine is the ladder (with a 200 step warmup), constant is the original E-3 schedule")
+    x.add_argument("--steps", type=int, default=0, help="a fixed step count (the E-3 control used 2000); 0 keeps the ladder's 8 passes")
     x.set_defaults(func=cmd_train_mixed)
     e = sub.add_parser("eval")
     e.add_argument("dataset_dir", type=Path)

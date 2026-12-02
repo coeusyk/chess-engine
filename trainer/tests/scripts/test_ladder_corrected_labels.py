@@ -92,6 +92,16 @@ def test_steps_scale_with_the_arm_so_passes_stay_fixed():
     assert ladder.arm_steps(1_000_000) == pytest.approx(10 * ladder.arm_steps(100_000), abs=1)
 
 
+def test_the_recipe_factors_are_independent_and_the_default_is_the_ladder():
+    ladder_cfg = ladder.config(ladder.SCALES["k400"], 1125)
+    assert (ladder_cfg.lr_schedule, ladder_cfg.warmup_steps) == ("cosine", ladder.WARMUP_STEPS)
+    e3_cfg = ladder.config(ladder.SCALES["k62"], 2000, "constant")
+    # the original E-3 schedule is a flat lr with no warmup, and changing the schedule changes nothing else
+    assert (e3_cfg.lr_schedule, e3_cfg.warmup_steps, e3_cfg.steps) == ("constant", 0, 2000)
+    assert (e3_cfg.learning_rate, e3_cfg.batch_size, e3_cfg.seed) == (ladder_cfg.learning_rate, ladder_cfg.batch_size, ladder_cfg.seed)
+    assert e3_cfg.k == ladder.SCALES["k62"] and ladder_cfg.k == ladder.SCALES["k400"]
+
+
 def test_train_arm_refuses_an_existing_output_directory(tmp_path):
     out = tmp_path / "arm"
     out.mkdir()
