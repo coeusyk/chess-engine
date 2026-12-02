@@ -79,6 +79,18 @@ tools/output/
 ### Graphify ###
 graphify-out/
 
+### Python bytecode ###
+__pycache__/
+*.pyc
+
+### Local agent configuration with credentials (never commit) ###
+.codex/config.toml
+
+### Generated measurement artifacts (rebuildable, large) ###
+tools/results/**/*.jfr
+tools/results/**/jars*/*.jar
+tools/results/**/net.nnue
+
 ### token-savior MCP ###
 # Writes a symbol index into the repo root on first use (~6 MB, grows with the codebase)
 # -- derived data, regenerated on demand, never committed. The daemon also keeps state

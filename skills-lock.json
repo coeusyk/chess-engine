@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "experimental-design": {
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "computedHash": "6d55e9719ccbd50d642e1d49f6fe1683e9edaa31b88d1078a8ce36da1dfe71f9",
+      "skillPath": "skills/experimental-design/SKILL.md",
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
+    },
+    "scientific-brainstorming": {
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "computedHash": "9f93ff25f1d40696078583e466e4da84de108404de037b937a28d92edf464c36",
+      "skillPath": "skills/scientific-brainstorming/SKILL.md",
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
+    },
+    "scientific-critical-thinking": {
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "computedHash": "a79ae9c13bfd7fc39770c4500ee4b2ecf2808c1d77e4561071bee6f166efd1ec",
+      "skillPath": "skills/scientific-critical-thinking/SKILL.md",
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
