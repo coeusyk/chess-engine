@@ -22,25 +22,25 @@ class NodeCountRegressionTest {
     };
 
     private static final long[] EXPECTED_NODES = {
-        // Side-aware bounded quiet history with malus (candidate). The previous counts were 14312, 1287, 32082, 6128 and
-        // 7831. FEN[0] and FEN[4] visit more nodes cold, FEN[2] and FEN[3] fewer.
-        16935,
-        1273,
-        31396,
-        5123,
-        8157,
+        // Bounded quiet history with gravity updates and malus, one row per piece type (QuietHistory.SIDE_AWARE off).
+        // The previous counts were 14312, 1287, 32082, 6128 and 7831.
+        14528,
+        1274,
+        32305,
+        7035,
+        7871,
     };
 
     /**
      * Best move as {start square, target square} and score. Compared with develop (52-36 score 25, 60-51 score 122,
-     * 33-49 score -55, 33-37 score 14, 11-51 score 1567) the candidate changes the scores of the first, third and
-     * fourth position (23, -46, 28) and plays e2e4 instead of Kd2 in the king and pawn ending (FEN[1]).
+     * 33-49 score -55, 33-37 score 14, 11-51 score 1567) the candidate changes the score of the third position (-46)
+     * and plays e2e4 with the same score 122 instead of Kd2 in the king and pawn ending (FEN[1]).
      */
     private static final int[][] EXPECTED_MOVE_AND_SCORE = {
-        {52, 36, 23},
+        {52, 36, 25},
         {52, 36, 122},
         {33, 49, -46},
-        {33, 37, 28},
+        {33, 37, 14},
         {11, 51, 1567},
     };
 

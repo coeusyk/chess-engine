@@ -231,7 +231,9 @@ class SearchRegressionTest {
             //     c1b2, c4c5, b4b5 win; choice is eval-dependent.
             // Phase 21 PVS changes the depth-8 preference to c1b2. At depth 9 it keeps
             // the same score and continuation structure as c1d2; both king approaches win.
-            Arguments.of("P5",  P5_FEN,  "c1b2"),
+            // Bounded quiet history changes the depth-8 order of equally winning king approaches: c1d2 is
+            // played, as under Phase 14 A-4 above. c1b2, c1c2, c1d2, c4c5 and b4b5 all win.
+            Arguments.of("P5",  P5_FEN,  "c1d2"),
             Arguments.of("P6",  P6_FEN,  "f4f5"),
             // P7: 8/3P4/8/8/8/8/8/3K1k2 — Kd1+Pd7 vs Kf1. d7d8q (immediate promotion)
             //     and d1d2 (king advance toward f1 before promoting) both win. d7d8q gains

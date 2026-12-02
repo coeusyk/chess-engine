@@ -7,8 +7,8 @@ import coeusyk.game.chess.core.models.Piece;
 import java.util.Arrays;
 
 /**
- * Quiet-move history that belongs to a game, not to one {@code go}. One row per (side, piece type), one column
- * per target square, so a White knight reaching f3 no longer raises the score of a Black knight reaching f3.
+ * Quiet-move history that belongs to a game, not to one {@code go}. One row per piece type (or per side and piece
+ * type when {@link #SIDE_AWARE} is on), one column per target square.
  *
  * <p>Updates use the gravity form {@code h += bonus - h * |bonus| / MAX}, so every entry stays inside
  * {@code [-MAX, MAX]} however long the table lives, and a quiet that is searched before the cutoff move is
@@ -30,6 +30,15 @@ public final class QuietHistory {
     private static final int BONUS_OFFSET = 87;
     private static final int BONUS_CAP = 1_500;
 
+    /**
+     * Whether White and Black pieces get separate rows. Off by default: with separate rows the cold depth 12 search
+     * of the plies 97 to 123 game loses the mates at plies 107 and 111, and a table warmed with the game history
+     * loses the mate at every ply from 105 to 111 (see #352 and the Phase 22 dev entry). Sharing one row per piece
+     * type, as the old table did, keeps all of them. Flip it to measure the side-aware arm; the row layout and the
+     * tests follow the constant.
+     */
+    static final boolean SIDE_AWARE = false;
+
     private final int[][] table = new int[ROWS][SQUARES];
 
     /** The backing rows, in the shape {@link MoveOrderer} reads. */
@@ -40,7 +49,7 @@ public final class QuietHistory {
     /** Row of a moving piece: its type, offset by 7 for Black. */
     static int row(int movingPiece) {
         int type = Piece.type(movingPiece);
-        return Piece.color(movingPiece) == Piece.Black ? type + 7 : type;
+        return SIDE_AWARE && Piece.color(movingPiece) == Piece.Black ? type + 7 : type;
     }
 
     /** Forgets everything, for a new game or a changed evaluator. */

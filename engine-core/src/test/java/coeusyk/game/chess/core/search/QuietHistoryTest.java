@@ -52,13 +52,20 @@ class QuietHistoryTest {
     }
 
     @Test
-    void sidesDoNotShareEntries() {
+    void sideHandlingFollowsTheSideAwareSwitch() {
         Board board = new Board();
         QuietHistory history = new QuietHistory();
         history.reward(board, moveByUci(board, "g1f3"), 6);
 
         assertTrue(history.get(WHITE_KNIGHT_ROW, F3) > 0);
-        assertEquals(0, history.get(BLACK_KNIGHT_ROW, F3), "a White knight move must not raise Black's score");
+        if (QuietHistory.SIDE_AWARE) {
+            assertEquals(0, history.get(BLACK_KNIGHT_ROW, F3), "a White knight move must not raise Black's score");
+        } else {
+            // Black rows stay unused, and a Black knight to f3 reads the row a White knight to f3 fills.
+            assertEquals(0, history.get(BLACK_KNIGHT_ROW, F3));
+            assertEquals(WHITE_KNIGHT_ROW, QuietHistory.row(coeusyk.game.chess.core.models.Piece.Black
+                    | coeusyk.game.chess.core.models.Piece.Knight));
+        }
     }
 
     @Test
