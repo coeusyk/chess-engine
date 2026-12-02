@@ -22,11 +22,23 @@ class NodeCountRegressionTest {
     };
 
     private static final long[] EXPECTED_NODES = {
-        14312, // #262: pin-aware SEE (was 14776). Same best move, score and PV; verified against a legal-move SEE oracle.
+        // Reverse futility pruning (candidate): the previous counts were 14312, 1287, 32082, 6128 and 7831. The best
+        // move and score of every position are asserted below and are identical to the counts' predecessors, so a
+        // later change cannot hide a lost move or score behind a re-captured count.
+        8385,
         1287,
-        32082, // #262: pin-aware SEE (was 32267). Same best move, score and PV.
-        6128, // Legal EP hashing omits c6 when b5xc6 would expose the king to the h5 rook.
-        7831, // #287: blanket mate-range TT cutoff guard (was 7829). Same best move d7d2, score 1567 and 8-move PV.
+        8805,
+        3059,
+        1580,
+    };
+
+    /** Best move as {start square, target square}, and score, unchanged by the pruning for all five positions. */
+    private static final int[][] EXPECTED_MOVE_AND_SCORE = {
+        {52, 36, 25},
+        {60, 51, 122},
+        {33, 49, -55},
+        {33, 37, 14},
+        {11, 51, 1567},
     };
 
     @Test
@@ -44,6 +56,9 @@ class NodeCountRegressionTest {
                 "Node count drifted for FEN[" + i + "]=" + FENS[i]
                     + " — a search-shape change occurred. If intentional, "
                     + "re-capture golden values; otherwise this is a regression.");
+            assertEquals(EXPECTED_MOVE_AND_SCORE[i][0], result.bestMove().startSquare, "best move start, FEN[" + i + "]");
+            assertEquals(EXPECTED_MOVE_AND_SCORE[i][1], result.bestMove().targetSquare, "best move target, FEN[" + i + "]");
+            assertEquals(EXPECTED_MOVE_AND_SCORE[i][2], result.scoreCp(), "score, FEN[" + i + "]");
         }
     }
 }

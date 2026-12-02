@@ -51,6 +51,11 @@ public class Searcher {
     private static final int FUTILITY_MARGIN_DEPTH_2 = 300;
     private static final int RAZOR_MARGIN_DEPTH_1 = 300;
     private static final int RAZOR_MARGIN_DEPTH_2 = 600;
+    // Reverse futility pruning: a non-PV node whose static eval clears beta by RFP_MARGIN per remaining ply
+    // (one ply less when improving) is returned without a search. Untuned starting point, see dev-entries.
+    private static final int RFP_MAX_DEPTH = 6;
+    private static final int RFP_MARGIN = 80;
+    static final int NO_REVERSE_FUTILITY_CUT = Integer.MIN_VALUE;
     private static final int MAX_CHECK_EXTENSIONS = 16;
     private static final int SINGULAR_DEPTH_THRESHOLD = 8;
     private static final int SINGULAR_MARGIN_PER_PLY = 8;
@@ -166,6 +171,7 @@ public class Searcher {
     private final boolean checkExtensionsEnabled;
     private final boolean singularExtensionsEnabled = true;
     private boolean seeEnabled = true;
+    private boolean reverseFutilityEnabled = true;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
     // is fully functional standalone (tests, tuner) without any wiring.
@@ -307,6 +313,10 @@ public class Searcher {
 
     void setSeeEnabledForTesting(boolean seeEnabled) {
         this.seeEnabled = seeEnabled;
+    }
+
+    void setReverseFutilityEnabledForTesting(boolean reverseFutilityEnabled) {
+        this.reverseFutilityEnabled = reverseFutilityEnabled;
     }
 
     public void setTranspositionTableSizeMb(int sizeMb) {
@@ -1193,6 +1203,17 @@ public class Searcher {
                 && staticEval > staticEvalStack[ply - 2];
         staticEvalStack[ply] = staticEval;
 
+        // Reverse futility pruning. The draw checks at the top of the node cover insufficient material, the
+        // fifty-move rule and repetition only. Stalemate is found by move generation, and the side to move is not
+        // in check here, so a stalemated node that is statically far ahead would be returned as a win. Confirm a
+        // legal move exists first. The moves are generated again below only on the rare node that has none.
+        // staticEvalStack[0] is never written, so `improving` at ply 2 compares against zero and is not used here.
+        int reverseFutilityScore = reverseFutilityScore(board, ply, effectiveDepth, alpha, beta, isPvNode,
+                sideToMoveInCheck, inSingularitySearch, improving && ply > 2, staticEval);
+        if (reverseFutilityScore != NO_REVERSE_FUTILITY_CUT) {
+            return reverseFutilityScore;
+        }
+
         if (canApplyRazoring(effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck, staticEval)) {
             int qScore = quiescence(board, alpha, alpha + 1, ply, 0, shouldStopHard);
             if (aborted) {
@@ -1557,6 +1578,63 @@ public class Searcher {
                 && !isMateWindow
             && staticEval >= beta
                 && hasNonPawnMaterial(board, board.getActiveColor());
+    }
+
+    /**
+     * Reverse futility pruning gate. Package-private so the guards can be tested one at a time. It reuses the
+     * guards the neighbouring pruning already relies on: no PV node, no check, no singularity verification child
+     * (the first-level replies of the excluded-move search carry the flag), and a side to move with non-pawn
+     * material (the zugzwang guard of null move). The window must be clear of the mate range and of the tablebase
+     * range (tablebase scores sit below the mate range, so {@link #isMateWindow} alone does not cover them), and
+     * the node must be clear of the fifty-move horizon that {@link #fiftyMoveSensitive} already models for the table.
+     */
+    boolean canApplyReverseFutility(Board board, int depth, int alpha, int beta, boolean isPvNode, boolean inCheck,
+                                    boolean inSingularitySearch, boolean improving, int staticEval) {
+        if (!futilityRazoringEnabled || isPvNode || inCheck || inSingularitySearch) {
+            return false;
+        }
+        if (depth <= 0 || depth > RFP_MAX_DEPTH || isMateWindow(alpha, beta) || isTablebaseWindow(alpha, beta)) {
+            return false;
+        }
+        if (Math.abs(staticEval) >= TB_WIN_SCORE - MAX_PLY || !hasNonPawnMaterial(board, board.getActiveColor())) {
+            return false;
+        }
+        if (fiftyMoveSensitive(board.getHalfmoveClock(), depth)) {
+            return false;
+        }
+        return staticEval - reverseFutilityMargin(depth, improving) >= beta;
+    }
+
+    /** Margin per remaining ply, one ply less when improving. At depth 1 there is no discount, so it never reaches zero. */
+    private static int reverseFutilityMargin(int depth, boolean improving) {
+        return RFP_MARGIN * (improving && depth > 1 ? depth - 1 : depth);
+    }
+
+    private boolean isTablebaseWindow(int alpha, int beta) {
+        return Math.abs(alpha) >= TB_WIN_SCORE - MAX_PLY || Math.abs(beta) >= TB_WIN_SCORE - MAX_PLY;
+    }
+
+    /**
+     * The score reverse futility pruning returns for this node, or {@link #NO_REVERSE_FUTILITY_CUT}. The gate
+     * alone is not enough: a node with no legal move and no check is stalemate, which no earlier check in
+     * alphaBeta detects, so a legal move must exist before the static eval is trusted as the node's value.
+     * The value returned is {@code staticEval - margin}, which the gate guarantees is at least beta. Returning the
+     * raw static eval would hand the parent a score that is a whole margin higher than the cut justifies, and a
+     * parent whose children were all cut would store that as a tight table bound.
+     */
+    int reverseFutilityScore(Board board, int ply, int depth, int alpha, int beta, boolean isPvNode, boolean inCheck,
+                             boolean inSingularitySearch, boolean improving, int staticEval) {
+        if (!reverseFutilityEnabled
+                || !canApplyReverseFutility(board, depth, alpha, beta, isPvNode, inCheck, inSingularitySearch,
+                        improving, staticEval)) {
+            return NO_REVERSE_FUTILITY_CUT;
+        }
+        return hasLegalMove(board, ply) ? staticEval - reverseFutilityMargin(depth, improving) : NO_REVERSE_FUTILITY_CUT;
+    }
+
+    /** True when the side to move has at least one legal move. Uses the node's own move buffer, as boundaryScore does. */
+    private boolean hasLegalMove(Board board, int ply) {
+        return MovesGenerator.generate(board, moveListPool[Math.min(ply, MOVE_LIST_POOL_SIZE - 1)]) > 0;
     }
 
     private boolean canApplyRazoring(int depth, int alpha, int beta, boolean isPvNode,
