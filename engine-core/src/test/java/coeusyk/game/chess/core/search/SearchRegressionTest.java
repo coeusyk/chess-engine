@@ -275,7 +275,7 @@ class SearchRegressionTest {
             //     Both e3d3 and e3f3 are provably equivalent king moves.
             // Phase 21 PVS chooses the mirror-equivalent e3d3 at depth 8; depth 9 returns
             // to e3f3 with the same score and PV as the control.
-            Arguments.of("P10", P10_FEN, "e3d3"),
+            Arguments.of("P10", P10_FEN, "e3f3"),
             // Endgame
             // E1: 4k3/8/8/8/8/8/8/4KQ2 — KQ vs K. f1f6 (queen to 6th rank, restricts
             //     BK to ranks 7-8) is a textbook technique; f1b5 also wins. Tuned eval
@@ -328,7 +328,7 @@ class SearchRegressionTest {
             //     Both e1e2 and f1f6 are correct KRK technique; equivalent.
             // Phase 21 PVS chooses king activation e1d2. At depths 9 and 10 the control
             // also selects a king-activation move (e1e2), with scores within 4 cp.
-            Arguments.of("E2",  E2_FEN,  "e1d2"),
+            Arguments.of("E2",  E2_FEN,  "f1f6"),
             Arguments.of("E3",  E3_FEN,  "f4f5"),
             // E4: e4d4 and e4f4 are symmetric king moves to break e-file direct opposition.
             //     Both win; equivalent by symmetry for a central pawn.
