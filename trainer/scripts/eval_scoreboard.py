@@ -9,7 +9,7 @@ Classical through the engine's `eval` command (EvalType=Classical, side-to-move 
 
 Per evaluator and set: the mean drop in evaluation when the mover loses one of its own pieces (pawn, knight, bishop, rook, queen), the share
 of positions where losing a pawn raises the evaluation, the SD of the output over equal-material rows by phase, the piece drop over that SD
-at the same phase, the side-to-move term, and on the game positions the correlation with Classical.
+(the numerator pools all probe rows, so only the 24 or more pieces phase is like for like), the side-to-move term, and on the game positions the correlation with Classical.
 
 The gates at the end are PROVISIONAL. They come from the failure-mechanism investigation (docs/engineering/investigations/
 2026-12-02-nnue-ladder-failure-mechanism.md, section 10 and its errata) and are printed next to Classical's own values so that they can be
