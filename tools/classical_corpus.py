@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""Representative Classical tuning corpus from archived Vex self-play PGNs, with leakage controls.
+
+A thin layer over the #181 pipeline (`pgn_pipeline`): replay, match-evidence quarantine, duplicate files, duplicate
+games, engine-revision recovery and the quiet-position extractor are all reused. This adds what a tuning corpus
+needs on top: reserved confirmation archives, a split by opening group (every game from one opening lands in one
+split), position-level exact and colour-mirrored leakage removal, and a provenance record per position.
+
+    classical_corpus.py reserve --runs RUNS.json --root NAME=DIR ... --out RESERVATION.json
+    classical_corpus.py build   --runs RUNS.json --root NAME=DIR ... --reservation RESERVATION.json --out-dir DIR
+
+RUNS.json lists `{"id", "root", "path", "role"}` with `path` relative to the named root and `role` either `train`
+or `confirm`. `reserve` runs first and records the SHA-256 and game count of every confirmation archive before any
+training row exists. `build` refuses to run if a reserved archive is among the training inputs, by id or by hash,
+and never uses reserved games to build training rows. The confirmation archives are extracted separately and have
+every position that also occurs in the training corpus (exact or mirrored) removed, so they stay an independent check.
+
+Provenance kept per position: the games that observed it (source archive and game index), how many outcomes were
+natural and how many were Cute Chess adjudications, and the engine revisions recovered for each source archive.
+`data/quiet-labeled.epd` is never read or written, and no output path may point at it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import hashlib
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+from typing import Any, Dict, List, Sequence, Tuple
+
+_TOOLS_DIR = Path(__file__).resolve().parent
+if str(_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(_TOOLS_DIR))
+
+from pgn_pipeline.archive import (  # noqa: E402
+    ReplayedGame, fen4_of, load_archive, resolve_engine_jar, resolve_java, run_pgn_replayer, sha256_file,
+)
+from pgn_pipeline.extraction import extract_quiet_corpus  # noqa: E402
+
+SPLITS = ("train", "validation", "test")
+TRAIN_PCT, VALIDATION_PCT = 80, 10
+EXTRACT_ARGS = dict(sampling_mode="all-outcomes", conflict_policy="aggregate-mean", deduplicate=True,
+                    exclude_adjudicated=False)
+
+
+def mirror_fen4(fen4: str) -> str:
+    """The colour-flipped position: ranks reversed, colours swapped, side to move and castling rights swapped."""
+    board, side, castling, ep = fen4.split(" ")[:4]
+    board = "/".join(rank.swapcase() for rank in reversed(board.split("/")))
+    side = "b" if side == "w" else "w"
+    if castling != "-":
+        castling = "".join(sorted(castling.swapcase(), key=lambda c: "KQkq".index(c)))
+    if ep != "-":
+        ep = ep[0] + str(9 - int(ep[1]))
+    return f"{board} {side} {castling} {ep}"
+
+
+def canonical_key(fen4: str) -> str:
+    return min(fen4, mirror_fen4(fen4))
+
+
+def split_of(opening: str, seed: int) -> str:
+    """Deterministic split of an opening group, so every game from one opening shares it."""
+    bucket = int(hashlib.sha256(f"{seed}:{opening}".encode("ascii")).hexdigest()[:8], 16) % 100
+    return "train" if bucket < TRAIN_PCT else "validation" if bucket < TRAIN_PCT + VALIDATION_PCT else "test"
+
+
+def game_uid(g: ReplayedGame) -> str:
+    return f"{g.source_relpath}#game-{g.game_index}"
+
+
+def epd_line(record: Dict[str, Any]) -> str:
+    """The same line the extractor emits for one unique position under the aggregate-mean policy."""
+    f4 = record["fen4"]
+    if not record["has_conflicting_outcomes"]:
+        result = "1-0" if record["wins"] else "0-1" if record["losses"] else "1/2-1/2"
+        return f'{f4} c9 "{result}";'
+    return f"{f4} [{record['empirical_mean_outcome']:.6f}]"
+
+
+def partition(games: Sequence[ReplayedGame], seed: int, allow_quarantined: bool = False,
+              **extract_kwargs: Any) -> Dict[str, Any]:
+    """Extract quiet positions from `games` and split them with the leakage controls. Pure, no file access.
+
+    Games from a source the #181 match-evidence check quarantined (an owner-terminated SPRT, a log and PGN that
+    disagree about one game) are left out unless `allow_quarantined` is set. Individual abandoned, unterminated and
+    forfeited games are always left out by the extractor itself."""
+    # The extractor skips games flagged quarantined, so an allowed one is un-flagged for it. The manifest still
+    # counts quarantined games from the original list.
+    usable = [dataclasses.replace(g, quarantined=False) if g.quarantined else g
+              for g in games if (allow_quarantined or not g.quarantined) and g.duplicate_of is None]
+    extraction = extract_quiet_corpus(usable, **{**EXTRACT_ARGS, **extract_kwargs})
+    opening_of = {game_uid(g): fen4_of(g.start_fen) for g in usable}
+
+    by_canonical: Dict[str, List[Dict[str, Any]]] = {}
+    for record in extraction.distribution_records:
+        record["splits"] = sorted({split_of(opening_of[u], seed) for u in record["game_uids"]})
+        by_canonical.setdefault(canonical_key(record["fen4"]), []).append(record)
+
+    rows: Dict[str, List[Dict[str, Any]]] = {name: [] for name in SPLITS}
+    dropped_cross_split = dropped_mirror_cross_split = 0
+    for records in by_canonical.values():
+        splits = {s for r in records for s in r["splits"]}
+        if len(splits) > 1:
+            # Either one position seen from openings in different splits, or a position and its mirror image
+            # landing in different splits. Neither may sit on both sides of a split, so the group is dropped.
+            if any(len(r["splits"]) > 1 for r in records):
+                dropped_cross_split += len(records)
+            else:
+                dropped_mirror_cross_split += len(records)
+            continue
+        rows[next(iter(splits))].extend(records)
+    for name in SPLITS:
+        rows[name].sort(key=lambda r: r["fen4"])
+    return {"rows": rows, "extraction": extraction, "openings": len(set(opening_of.values())),
+            "dropped_cross_split": dropped_cross_split, "dropped_mirror_cross_split": dropped_mirror_cross_split}
+
+
+def remove_training_overlap(confirm_records: List[Dict[str, Any]], training_fen4: set) -> Tuple[List[Dict[str, Any]], int]:
+    """Confirmation positions that also occur in training, exactly or mirrored, are removed. Returns (kept, removed)."""
+    training_keys = {canonical_key(f) for f in training_fen4}
+    kept = [r for r in confirm_records if canonical_key(r["fen4"]) not in training_keys]
+    return kept, len(confirm_records) - len(kept)
+
+
+JAR_NAMES = ("base.jar", "candidate.jar", "control.jar", "old.jar", "new.jar")
+
+
+def sibling_engine_identity(pgn_path: Path) -> Dict[str, str]:
+    """SHA-256 of every engine jar kept beside the PGN, for run folders whose manifests the pipeline cannot read."""
+    return {name: sha256_file(pgn_path.parent / name) for name in JAR_NAMES if (pgn_path.parent / name).is_file()}
+
+
+def termination_counts(games: Sequence[ReplayedGame]) -> Dict[str, int]:
+    return dict(sorted(Counter(g.termination_category for g in games).items()))
+
+
+def _load_runs(runs_path: Path) -> List[Dict[str, str]]:
+    runs = json.loads(runs_path.read_text(encoding="ascii"))["runs"]
+    for run in runs:
+        if run["role"] not in ("train", "confirm"):
+            raise SystemExit(f"run {run['id']}: role must be train or confirm")
+    return runs
+
+
+def _roots(pairs: Sequence[str]) -> Dict[str, Path]:
+    return {name: Path(directory) for name, directory in (p.split("=", 1) for p in pairs)}
+
+
+def _archive_path(run: Dict[str, str], roots: Dict[str, Path]) -> Path:
+    return roots[run["root"]] / run["path"]
+
+
+def _count_games(path: Path) -> int:
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        return sum(1 for line in fh if line.startswith("[Result "))
+
+
+def cmd_reserve(args: argparse.Namespace) -> int:
+    roots = _roots(args.root)
+    reserved = []
+    for run in _load_runs(args.runs):
+        if run["role"] == "confirm":
+            path = _archive_path(run, roots)
+            reserved.append({"id": run["id"], "sha256": sha256_file(path), "games": _count_games(path)})
+    if not reserved:
+        raise SystemExit("no confirm runs listed")
+    args.out.write_text(json.dumps({"reserved_before_training_data_construction": reserved}, indent=2) + "\n",
+                        encoding="ascii")
+    print(json.dumps(reserved, indent=2))
+    return 0
+
+
+def _replayed(paths: List[Path], root_of: Dict[Path, Path], engine_jar: Path, java: str):
+    games: List[ReplayedGame] = []
+    reports = []
+    for path in paths:
+        archive = load_archive([], [path], root_of[path], replay_fn=lambda p: run_pgn_replayer(p, engine_jar, java))
+        games.extend(archive.games)
+        reports.extend(archive.source_reports)
+    seen: Dict[str, str] = {}
+    unique: List[ReplayedGame] = []
+    duplicates = 0
+    for g in games:
+        if g.game_fingerprint in seen:
+            duplicates += 1
+            continue
+        seen[g.game_fingerprint] = game_uid(g)
+        unique.append(g)
+    return unique, reports, duplicates
+
+
+def cmd_build(args: argparse.Namespace) -> int:
+    roots = _roots(args.root)
+    runs = _load_runs(args.runs)
+    reservation = json.loads(args.reservation.read_text(encoding="ascii"))["reserved_before_training_data_construction"]
+    reserved_ids = {r["id"] for r in reservation}
+    reserved_shas = {r["sha256"] for r in reservation}
+    train_runs = [r for r in runs if r["role"] == "train"]
+    confirm_runs = [r for r in runs if r["role"] == "confirm"]
+    if {r["id"] for r in confirm_runs} != reserved_ids:
+        raise SystemExit("the confirm runs do not match the reservation")
+    for run in train_runs:
+        if run["id"] in reserved_ids or sha256_file(_archive_path(run, roots)) in reserved_shas:
+            raise SystemExit(f"training input {run['id']} is a reserved confirmation archive")
+    if args.out_dir.exists() or "quiet-labeled" in str(args.out_dir):
+        raise SystemExit("out-dir must be new and must not be the original corpus")
+
+    jar = resolve_engine_jar(Path(args.engine_jar) if args.engine_jar else None, _TOOLS_DIR.parent)
+    java = resolve_java(args.java)
+    train_paths = [_archive_path(r, roots) for r in train_runs]
+    confirm_paths = [_archive_path(r, roots) for r in confirm_runs]
+    root_of = {_archive_path(r, roots): roots[r["root"]] for r in runs}
+    root_of_path = {str(_archive_path(r, roots).relative_to(roots[r["root"]])): _archive_path(r, roots) for r in runs}
+
+    train_games, train_reports, train_dups = _replayed(train_paths, root_of, jar, java)
+    result = partition(train_games, args.seed, allow_quarantined=args.include_quarantined)
+    training_fen4 = {r["fen4"] for rows in result["rows"].values() for r in rows}
+    training_fen4 |= {r["fen4"] for r in result["extraction"].distribution_records}
+
+    confirm_games, confirm_reports, confirm_dups = _replayed(confirm_paths, root_of, jar, java)
+    confirm = partition(confirm_games, args.seed, allow_quarantined=args.include_quarantined)
+    confirm_all = [r for rows in confirm["rows"].values() for r in rows]
+    confirm_kept, confirm_removed = remove_training_overlap(confirm_all, training_fen4)
+
+    revisions = {rep.relpath: {"pipeline": rep.engine_revisions,
+                               "jars": sibling_engine_identity(root_of_path[rep.relpath])}
+                 for rep in train_reports + confirm_reports}
+    args.out_dir.mkdir(parents=True)
+
+    def write(name: str, records: List[Dict[str, Any]]) -> None:
+        (args.out_dir / f"{name}.epd").write_text("\n".join(epd_line(r) for r in records) + "\n", encoding="ascii")
+        with open(args.out_dir / f"{name}.provenance.jsonl", "w", encoding="ascii", newline="\n") as fh:
+            for r in records:
+                sources = sorted({u.split("#")[0] for u in r["game_uids"]})
+                fh.write(json.dumps({**r, "source_engine_revisions": {s: revisions.get(s) for s in sources}}) + "\n")
+
+    for name in SPLITS:
+        write(name, result["rows"][name])
+    write("confirmation", confirm_kept)
+    manifest = {
+        "seed": args.seed, "split_percent": {"train": TRAIN_PCT, "validation": VALIDATION_PCT, "test": 100 - TRAIN_PCT - VALIDATION_PCT},
+        "include_quarantined_sources": args.include_quarantined,
+        "source_validation": [{"source": rep.relpath, "state": rep.validation_state, "quarantined": rep.quarantined,
+                               "reasons": list(rep.validation_reasons), "games_parsed": rep.games_parsed}
+                              for rep in train_reports + confirm_reports],
+        "reservation_sha256": hashlib.sha256(args.reservation.read_bytes()).hexdigest(),
+        "training_inputs": [{"id": r["id"], "sha256": sha256_file(_archive_path(r, roots)),
+                             "engine_jars": sibling_engine_identity(_archive_path(r, roots))} for r in train_runs],
+        "confirmation_inputs": reservation,
+        "training": {"games_after_dedup": len(train_games), "duplicate_games_removed": train_dups,
+                     "games_from_quarantined_sources": sum(1 for g in train_games if g.quarantined),
+                     "terminations": termination_counts(train_games), "openings": result["openings"],
+                     "positions_per_split": {n: len(result["rows"][n]) for n in SPLITS},
+                     "dropped_cross_split": result["dropped_cross_split"],
+                     "dropped_mirror_cross_split": result["dropped_mirror_cross_split"],
+                     "extraction_metrics": result["extraction"].metrics},
+        "confirmation": {"games_after_dedup": len(confirm_games), "duplicate_games_removed": confirm_dups,
+                         "games_from_quarantined_sources": sum(1 for g in confirm_games if g.quarantined),
+                         "terminations": termination_counts(confirm_games), "positions_before_overlap_removal": len(confirm_all),
+                         "positions_removed_as_training_overlap": confirm_removed, "positions_kept": len(confirm_kept)},
+    }
+    (args.out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="ascii")
+    print(json.dumps({k: manifest[k] for k in ("training", "confirmation")}, indent=2)[:4000])
+    return 0
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name, func in (("reserve", cmd_reserve), ("build", cmd_build)):
+        p = sub.add_parser(name)
+        p.add_argument("--runs", type=Path, required=True)
+        p.add_argument("--root", action="append", required=True, metavar="NAME=DIR")
+        p.set_defaults(func=func)
+        if name == "reserve":
+            p.add_argument("--out", type=Path, required=True)
+        else:
+            p.add_argument("--reservation", type=Path, required=True)
+            p.add_argument("--out-dir", type=Path, required=True)
+            p.add_argument("--seed", type=int, default=22)
+            p.add_argument("--include-quarantined", action="store_true",
+                           help="keep games from sources the match-evidence check quarantined (owner-terminated or "
+                                "log/PGN-disagreeing runs); each source's state is recorded in the manifest")
+            p.add_argument("--engine-jar", default=None)
+            p.add_argument("--java", default=None)
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
