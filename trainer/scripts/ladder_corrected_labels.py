@@ -1,0 +1,211 @@
+"""Corrected-label NNUE data ladder (roadmap section 5.2), as three small subcommands.
+
+    python -m scripts.ladder_corrected_labels measure   DATASET_DIR --rows N [--steps S] [--out FILE]
+    python -m scripts.ladder_corrected_labels train-arm DATASET_DIR OUTPUT_DIR --size N --scale {k62,k400}
+    python -m scripts.ladder_corrected_labels eval      DATASET_DIR CHECKPOINT --k K
+
+DATASET_DIR is one Stage 1 directory acquired by `acquire_stage1_lichess.py` (mover-relative, which
+`require_mover_relative_stage1` enforces). The first SKIP_ROWS rows are never used: the repaired 20k and 100k Stage 1
+sets that every earlier net trained on come from the start of the same dump (the first 50k rows of a fresh acquisition
+share 49,991 positions with the 100k set), so a holdout there would not be clean for the E-3 control. The next
+HOLDOUT_ROWS rows are the common clean holdout, shared by every arm and every control. An arm of size N trains on the
+next N rows, so 100k, 1M and 5M are nested prefixes of one acquisition and differ only in how much data they see. Exact
+duplicates (`position_key`) of the holdout, and repeats inside the training rows, are skipped while taking rows, so each
+arm has exactly N unique rows. A dataset therefore needs about SKIP_ROWS + HOLDOUT_ROWS + N rows plus a margin for
+duplicates (about 0.06% of rows in the first 1.05M).
+
+The recipe is the existing one (P1-G04's schedule shape): (768 to 256) x 2 to 1, QA 127, QB 64, Adam, batch 256, lr
+0.01 with a 200-step warmup and cosine decay, seed 42, K as below, and a fixed number of passes over each arm's rows.
+Fixed passes mean steps grow with N, so the ladder scales data and training compute together. It does not isolate
+dataset size. Training runs on CPU: `train.py` has no GPU path.
+
+Scales: `k62` is K = 2.773456 (a logistic scale of about 62.6 cp, the existing trainer value) and `k400` is
+K = 1/ln(10) (a logistic scale of 400 cp). The model's `OUTPUT_SCALE` stays 400 in both.
+
+Nothing runs on import, and train-arm refuses an existing output directory (the phase scripts have no such guard).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import resource
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import List, Tuple
+
+import torch
+
+from trainer.contracts import PositionRecord
+from trainer.dataset.lichess_perspective import require_mover_relative_stage1
+from trainer.dataset.text_provider import TextDatasetProvider
+from trainer.dataset.transform import position_key
+from trainer.model.network import NnueNet
+from trainer.model.train import TrainingConfig, train
+from trainer.validation.validator import evaluate_held_out
+
+HIDDEN_WIDTH, QA, QB, OUTPUT_SCALE = 256, 127, 64, 400
+BATCH_SIZE, LEARNING_RATE, WARMUP_STEPS, SEED = 256, 0.01, 200, 42
+PASSES = 8
+SKIP_ROWS = 100_000
+HOLDOUT_ROWS = 50_000
+SCALES = {"k62": 2.773456, "k400": 1.0 / math.log(10.0)}
+
+
+def _rss_mib() -> float:
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
+
+
+def read_rows(dataset_dir: Path, limit: int) -> List[PositionRecord]:
+    """The first `limit` rows of the dataset, in file order, without reading the rest."""
+    require_mover_relative_stage1(dataset_dir)
+    provider = TextDatasetProvider(directory=dataset_dir, identifier=dataset_dir.name, source_ref=dataset_dir.name)
+    rows: List[PositionRecord] = []
+    for shard in provider.shards():
+        for record in provider.positions(shard):
+            rows.append(record)
+            if len(rows) >= limit:
+                return rows
+    return rows
+
+
+def split(rows: List[PositionRecord], size: int) -> Tuple[List[PositionRecord], List[PositionRecord], dict]:
+    """(holdout, training, counts). The first SKIP_ROWS rows are unused. Training is the next `size` unique rows after the holdout."""
+    start = SKIP_ROWS + HOLDOUT_ROWS
+    if len(rows) < start + 1:
+        raise SystemExit(f"need more than {start} rows, have {len(rows)}")
+    holdout = rows[SKIP_ROWS:start]
+    seen = {position_key(r.fen) for r in holdout}
+    train_rows: List[PositionRecord] = []
+    skipped = 0
+    for record in rows[start:]:
+        key = position_key(record.fen)
+        if key in seen:
+            skipped += 1
+            continue
+        seen.add(key)
+        train_rows.append(record)
+        if len(train_rows) == size:
+            break
+    if len(train_rows) < size:
+        raise SystemExit(f"only {len(train_rows)} unique training rows available for size {size}")
+    return holdout, train_rows, {"holdout_rows": len(holdout), "train_rows": len(train_rows), "duplicates_skipped": skipped}
+
+
+def holdout_sha256(holdout: List[PositionRecord]) -> str:
+    text = "\n".join(f"{r.fen}|{r.label.eval_cp}|{r.label.eval_mate}" for r in holdout)
+    return hashlib.sha256(text.encode("ascii")).hexdigest()
+
+
+def config(k: float, steps: int) -> TrainingConfig:
+    return TrainingConfig(hidden_width=HIDDEN_WIDTH, qa=QA, qb=QB, output_scale=OUTPUT_SCALE, k=k,
+                          learning_rate=LEARNING_RATE, seed=SEED, steps=steps, batch_size=BATCH_SIZE,
+                          lr_schedule="cosine", warmup_steps=WARMUP_STEPS)
+
+
+def arm_steps(size: int) -> int:
+    return math.ceil(PASSES * size / BATCH_SIZE)
+
+
+def trainer_commit() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def cmd_measure(args: argparse.Namespace) -> int:
+    rss_start = _rss_mib()
+    t0 = time.perf_counter()
+    rows = read_rows(args.dataset_dir, SKIP_ROWS + HOLDOUT_ROWS + args.rows + 10_000)
+    holdout, train_rows, counts = split(rows, args.rows)
+    load_seconds = time.perf_counter() - t0
+    rss_loaded = _rss_mib()
+    scratch = Path(args.scratch)
+    scratch.mkdir(parents=True, exist_ok=False)
+    t1 = time.perf_counter()
+    train(config(SCALES["k62"], args.steps), train_rows, scratch / "measure.pt", log_interval=max(1, args.steps))
+    train_seconds = time.perf_counter() - t1
+    per_row_kib = (rss_loaded - rss_start) * 1024.0 / max(1, len(rows))
+    record = {
+        "rows_loaded": len(rows), "arm_rows": args.rows, "steps": args.steps, "batch_size": BATCH_SIZE, **counts,
+        "load_seconds": round(load_seconds, 2), "train_seconds": round(train_seconds, 2),
+        "samples_per_second": round(args.steps * BATCH_SIZE / train_seconds, 1),
+        "rss_start_mib": round(rss_start, 1), "rss_after_load_mib": round(rss_loaded, 1),
+        "rss_peak_mib": round(_rss_mib(), 1), "loader_kib_per_row": round(per_row_kib, 3),
+        "extrapolated_loader_rss_mib_at_5_05m_rows": round(rss_start + per_row_kib * 5_050_000 / 1024.0, 0),
+        "torch": torch.__version__, "torch_threads": torch.get_num_threads(), "device": "cpu",
+        "cuda_available_but_unused": torch.cuda.is_available(),
+    }
+    print(json.dumps(record, indent=2))
+    if args.out:
+        Path(args.out).write_text(json.dumps(record, indent=2) + "\n", encoding="ascii")
+    return 0
+
+
+def cmd_train_arm(args: argparse.Namespace) -> int:
+    out: Path = args.output_dir
+    if out.exists():
+        raise SystemExit(f"{out.name} already exists; refusing to overwrite an arm")
+    k = SCALES[args.scale]
+    rows = read_rows(args.dataset_dir, SKIP_ROWS + HOLDOUT_ROWS + args.size + 100_000)
+    holdout, train_rows, counts = split(rows, args.size)
+    out.mkdir(parents=True)
+    steps = arm_steps(args.size)
+    result = train(config(k, steps), train_rows, out / "checkpoint.pt", held_out_records=holdout, log_interval=1000)
+    final = result["diagnostics"][-1]
+    manifest = json.loads((args.dataset_dir / "manifest.json").read_text(encoding="ascii"))
+    record = {"arm_size": args.size, "scale": args.scale, "k": k, "passes": PASSES, "steps": steps,
+              "batch_size": BATCH_SIZE, "learning_rate": LEARNING_RATE, "warmup_steps": WARMUP_STEPS,
+              "lr_schedule": "cosine", "seed": SEED, **counts, "holdout_sha256": holdout_sha256(holdout),
+              "dataset_identifier": manifest.get("dataset_identifier"), "dataset_sha256": manifest.get("output_sha256"),
+              "trainer_commit": trainer_commit(),
+              "final_held_out_correlation": final.held_out_correlation, "final_held_out_rmse_cp": final.held_out_rmse,
+              "final_held_out_bias_cp": final.held_out_bias}
+    (out / "arm-record.json").write_text(json.dumps(record, indent=2) + "\n", encoding="ascii")
+    print(json.dumps(record, indent=2))
+    return 0
+
+
+def cmd_eval(args: argparse.Namespace) -> int:
+    rows = read_rows(args.dataset_dir, SKIP_ROWS + HOLDOUT_ROWS)
+    holdout = rows[SKIP_ROWS:SKIP_ROWS + HOLDOUT_ROWS]
+    checkpoint = torch.load(args.checkpoint, weights_only=False)
+    model = NnueNet(HIDDEN_WIDTH, QA, QB, OUTPUT_SCALE)
+    model.load_state_dict(checkpoint["model_state_dict"])
+    report = evaluate_held_out(model, holdout, args.k)
+    print(json.dumps({"holdout_sha256": holdout_sha256(holdout), "k": args.k, "report": str(report)}, indent=2))
+    return 0
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    m = sub.add_parser("measure")
+    m.add_argument("dataset_dir", type=Path)
+    m.add_argument("--rows", type=int, default=100_000)
+    m.add_argument("--steps", type=int, default=2000)
+    m.add_argument("--scratch", required=True, help="a new directory for the throw-away checkpoint")
+    m.add_argument("--out", default=None)
+    m.set_defaults(func=cmd_measure)
+    t = sub.add_parser("train-arm")
+    t.add_argument("dataset_dir", type=Path)
+    t.add_argument("output_dir", type=Path)
+    t.add_argument("--size", type=int, required=True)
+    t.add_argument("--scale", choices=sorted(SCALES), required=True)
+    t.set_defaults(func=cmd_train_arm)
+    e = sub.add_parser("eval")
+    e.add_argument("dataset_dir", type=Path)
+    e.add_argument("checkpoint", type=Path)
+    e.add_argument("--k", type=float, required=True)
+    e.set_defaults(func=cmd_eval)
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
