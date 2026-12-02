@@ -305,7 +305,10 @@ class SearchRegressionTest {
             //     Updated P18-4: stopping root search at a valid fail-high removes the old
             //     invalid-window sibling work. The deterministic path returns to f1f6 at
             //     1303 cp; f1f6 and f1c4 are both winning KQK continuations.
-            Arguments.of("E1",  E1_FEN,  "f1f6"),
+            //     With reverse futility pruning and the shared-row history together the depth-8 default searcher
+            //     plays f1b5 (the position after it scores about +1432 cp for White at depth 14, against about +1330
+            //     after f1f6); both win, and the UCI depth 10 and 12 root search still plays f1f6.
+            Arguments.of("E1",  E1_FEN,  "f1b5"),
             // E2: 4k3/8/8/8/8/8/8/4KR2 — KR vs K.  f1f6 (rook-to-6th restriction) and
             //     e1d2 (king activation toward centre) both win; known theoretical equivalence.
             //     Updated 2026-04-03: cheap bitboard hanging-penalty (replacing SEE-based form)
@@ -369,7 +372,10 @@ class SearchRegressionTest {
             //     opposite-flank defender scaling) rebalance king-safety/mobility terms;
             //     depth-8 preference shifts back to b2c3 (king centralisation). Both b2c3
             //     and d2f3 remain valid KBN winning technique; ordering is eval-dependent.
-            Arguments.of("E7",  E7_FEN,  "b2c3"),
+            //     With reverse futility pruning and the shared-row history together the depth-8 default searcher
+            //     plays d2c4 (+787 cp for White after it at depth 14, against +768 to +778 for b2c3); both are KBN
+            //     winning technique and the move is order-dependent.
+            Arguments.of("E7",  E7_FEN,  "d2c4"),
             // E8: 7k/p7/8/8/8/8/7P/6RK — Kh1+Rg1+Ph2 vs Kh8+Pa7. g1g5 (active rook,
             //     centralises to 5th rank) and h2h4 (pawn race) both win. Choice is eval-dependent.
             //     Updated 2026-04-02: new terms shift preference to g1g5.

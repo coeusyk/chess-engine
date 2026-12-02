@@ -22,25 +22,27 @@ class NodeCountRegressionTest {
     };
 
     private static final long[] EXPECTED_NODES = {
-        // Bounded quiet history with gravity updates and malus, one row per piece type (QuietHistory.SIDE_AWARE off).
-        // The previous counts were 14312, 1287, 32082, 6128 and 7831.
-        14528,
+        // Reverse futility pruning plus bounded quiet history with gravity updates and malus, one row per piece type
+        // (QuietHistory.SIDE_AWARE off). The counts with the pruning alone were 8385, 1287, 8805, 3059 and 1580, with the
+        // history alone 14528, 1274, 32305, 7035 and 7871, and on develop 14312, 1287, 32082, 6128 and 7831.
+        7197,
         1274,
-        32305,
-        7035,
-        7871,
+        9047,
+        3792,
+        1364,
     };
 
     /**
      * Best move as {start square, target square} and score. Compared with develop (52-36 score 25, 60-51 score 122,
-     * 33-49 score -55, 33-37 score 14, 11-51 score 1567) the candidate changes the score of the third position (-46)
-     * and plays e2e4 with the same score 122 instead of Kd2 in the king and pawn ending (FEN[1]).
+     * 33-49 score -55, 33-37 score 14, 11-51 score 1567) the combination changes the score of the fourth position (1)
+     * and plays e2e4 with the same score 122 instead of Kd2 in the king and pawn ending (FEN[1], the depth 8 choice that the history
+     * mate and KPK write-up records for the history candidate alone).
      */
     private static final int[][] EXPECTED_MOVE_AND_SCORE = {
         {52, 36, 25},
         {52, 36, 122},
-        {33, 49, -46},
-        {33, 37, 14},
+        {33, 49, -55},
+        {33, 37, 1},
         {11, 51, 1567},
     };
 
