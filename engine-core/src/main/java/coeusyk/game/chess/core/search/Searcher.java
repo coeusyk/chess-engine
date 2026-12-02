@@ -193,6 +193,8 @@ public class Searcher {
 
     private static final int MOVE_BUFFER_SIZE = 256;
     private final int[][] moveListPool = new int[MOVE_LIST_POOL_SIZE][MOVE_BUFFER_SIZE];
+    // Ordering keys for the quiescence captures of one ply, parallel to the same row of moveListPool.
+    private final int[][] quiescenceScorePool = new int[MOVE_LIST_POOL_SIZE][MOVE_BUFFER_SIZE];
     // Root search still uses ArrayList<Move> (called ~10x per game move; trivial cost).
     private final ArrayList<Move> rootMoveList = new ArrayList<>(128);
 
@@ -2019,25 +2021,39 @@ public class Searcher {
 
         int poolIdxQq = Math.min(ply, MOVE_LIST_POOL_SIZE - 1);
         int[] allQMoves = moveListPool[poolIdxQq];
+        int[] qScores = quiescenceScorePool[poolIdxQq];
 
-        // ---- Stage 1: non-pawn captures and knight/rook/bishop/queen captures ----
-        // Pawn captures are deferred to stage 2 so we can skip them entirely if a
-        // beta cutoff fires here (saving ~10% Q-node cost in piece-rich positions).
-        int stage1Raw = MovesGenerator.generateNonPawnCaptures(board, allQMoves);
-        // Apply SEE filter: remove losing captures; always keep queen promotions.
-        int qCount = 0;
-        for (int i = 0; i < stage1Raw; i++) {
-            int qm = allQMoves[i];
-            if (seeEnabled && moveOrderer.isCapture(board, qm)
-                    && staticExchangeEvaluator.evaluate(board, qm) < 0) {
-                continue;
-            }
-            allQMoves[qCount++] = qm;
+        // One generation pass for every capture and queen promotion, pawn captures included, so that the
+        // MVV-LVA key decides the order: a pawn that takes a queen is tried before a rook that takes a knight.
+        // The earlier two-stage split always tried every pawn capture last. The saving it bought (pawn captures
+        // never generated after a stage 1 cutoff) is kept in part: SEE is applied when a move is picked, so a
+        // cutoff on the first move evaluates no SEE for the rest.
+        int rawCount = MovesGenerator.generateCaptures(board, allQMoves);
+        for (int i = 0; i < rawCount; i++) {
+            qScores[i] = moveOrderer.quiescenceCaptureScore(board, allQMoves[i]);
         }
 
+        boolean seeKept = false;
         int bestScore = standPat;
-        for (int qi = 0; qi < qCount; qi++) {
-            int move = allQMoves[qi];
+        for (int qi = 0; qi < rawCount; qi++) {
+            // Selection step: swap the best remaining move into slot qi (no allocation, at most a few dozen moves).
+            int pick = qi;
+            for (int j = qi + 1; j < rawCount; j++) {
+                if (qScores[j] > qScores[pick]) {
+                    pick = j;
+                }
+            }
+            int move = allQMoves[pick];
+            allQMoves[pick] = allQMoves[qi];
+            qScores[pick] = qScores[qi];
+
+            // SEE filter: skip losing captures; quiet queen promotions are not captures and always stay.
+            if (seeEnabled && moveOrderer.isCapture(board, move)
+                    && staticExchangeEvaluator.evaluate(board, move) < 0) {
+                continue;
+            }
+            seeKept = true;
+
             // Per-move delta pruning: skip non-promotion captures whose material gain
             // plus the safety margin still cannot raise alpha.
             if (deltaPruningAllowed && !Move.isPromotion(move)) {
@@ -2064,27 +2080,11 @@ public class Searcher {
                 alpha = score;
             }
             if (alpha >= beta) {
-                // Beta cutoff from non-pawn captures: skip pawn capture generation entirely.
-                return bestScore;
+                break;
             }
         }
 
-        // ---- Stage 2: pawn captures and quiet pawn promotions ----
-        // Only reached when stage 1 didn't produce a beta cutoff.
-        int pawnStart = qCount;
-        int pawnEnd   = MovesGenerator.appendPawnCaptures(board, allQMoves, pawnStart);
-        // SEE filter: pawn captures in allQMoves[pawnStart..pawnEnd) written back in-place.
-        int totalCount = pawnStart;
-        for (int i = pawnStart; i < pawnEnd; i++) {
-            int qm = allQMoves[i];
-            if (seeEnabled && moveOrderer.isCapture(board, qm)
-                    && staticExchangeEvaluator.evaluate(board, qm) < 0) {
-                continue;
-            }
-            allQMoves[totalCount++] = qm;
-        }
-
-        if (totalCount == 0) {
+        if (!seeKept) {
             // Stalemate guard: in endings with few pieces, verify that at least one quiet
             // move is available before returning stand-pat. Without this, a stalemated side
             // returns standPat (large negative) instead of 0.
@@ -2098,36 +2098,6 @@ public class Searcher {
             }
             leafNodes++;
             return standPat;
-        }
-
-        for (int qi = pawnStart; qi < totalCount; qi++) {
-            int move = allQMoves[qi];
-            if (deltaPruningAllowed && !Move.isPromotion(move)) {
-                int captureGain = capturedPieceValueForDelta(board, move);
-                if (standPat + captureGain + DELTA_MARGIN <= alpha) {
-                    deltaPruningSkips++;
-                    continue;
-                }
-            }
-
-            board.makeMove(move);
-            evaluator.onMake(board, move, board.lastCapturedPiece());
-            int score = -quiescence(board, -beta, -alpha, ply + 1, qPly + 1, shouldStopHard);
-            evaluator.onUnmake();
-            board.unmakeMove();
-
-            if (aborted) {
-                return bestScore;
-            }
-            if (score > bestScore) {
-                bestScore = score;
-            }
-            if (score > alpha) {
-                alpha = score;
-            }
-            if (alpha >= beta) {
-                break;
-            }
         }
 
         return bestScore;

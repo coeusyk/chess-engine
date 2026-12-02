@@ -263,6 +263,20 @@ public class MoveOrderer {
         return Move.isEnPassant(move) || board.getPiece(Move.to(move)) != Piece.None;
     }
 
+    /**
+     * Quiescence ordering key, larger is tried first: MVV-LVA for a capture, so a pawn that takes a queen comes before
+     * a queen that takes a pawn whatever piece type moves, plus the pawn-to-queen gain for a promotion (the only
+     * promotion piece quiescence generates). A quiet queen promotion is scored on the gain alone. No allocation, no SEE.
+     */
+    int quiescenceCaptureScore(Board board, int move) {
+        int score = isCapture(board, move) ? mvvLvaScore(board, move)
+                : -PIECE_VALUES[Piece.Pawn];
+        if (Move.isPromotion(move)) {
+            score += (PIECE_VALUES[Piece.Queen] - PIECE_VALUES[Piece.Pawn]) * 16;
+        }
+        return score;
+    }
+
     private int mvvLvaScore(Board board, int move) {
         int attackerValue = PIECE_VALUES[Piece.type(board.getPiece(Move.from(move)))];
         int victimValue = Move.isEnPassant(move)
