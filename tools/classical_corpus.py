@@ -81,17 +81,30 @@ def epd_line(record: Dict[str, Any]) -> str:
     return f"{f4} [{record['empirical_mean_outcome']:.6f}]"
 
 
-def partition(games: Sequence[ReplayedGame], seed: int, allow_quarantined: bool = False,
+ADMITTED_QUARANTINE_STATE = "INTERRUPTED"
+
+
+def admitted_sources(reports: Sequence[Any]) -> frozenset:
+    """Quarantined sources whose finished games may still be used: only an INTERRUPTED run (an owner-terminated
+    run whose finished games are intact). INVALID_EVIDENCE (missing, duplicate, contradictory or unparseable
+    evidence) and OVERRUN never qualify."""
+    return frozenset(r.relpath for r in reports if r.validation_state == ADMITTED_QUARANTINE_STATE)
+
+
+def partition(games: Sequence[ReplayedGame], seed: int, admitted_quarantine_sources: frozenset = frozenset(),
               **extract_kwargs: Any) -> Dict[str, Any]:
     """Extract quiet positions from `games` and split them with the leakage controls. Pure, no file access.
 
-    Games from a source the #181 match-evidence check quarantined (an owner-terminated SPRT, a log and PGN that
-    disagree about one game) are left out unless `allow_quarantined` is set. Individual abandoned, unterminated and
-    forfeited games are always left out by the extractor itself."""
-    # The extractor skips games flagged quarantined, so an allowed one is un-flagged for it. The manifest still
+    Games from a source the #181 match-evidence check quarantined are left out unless the source is listed in
+    `admitted_quarantine_sources` (see `admitted_sources`). From an admitted source only a game with a decided result
+    is used. Individual abandoned, unterminated and forfeited games are always left out by the extractor itself."""
+    # The extractor skips games flagged quarantined, so an admitted one is un-flagged for it. The manifest still
     # counts quarantined games from the original list.
+    decided = ("1-0", "0-1", "1/2-1/2")
     usable = [dataclasses.replace(g, quarantined=False) if g.quarantined else g
-              for g in games if (allow_quarantined or not g.quarantined) and g.duplicate_of is None]
+              for g in games
+              if g.duplicate_of is None
+              and (not g.quarantined or (g.source_relpath in admitted_quarantine_sources and g.result in decided))]
     extraction = extract_quiet_corpus(usable, **{**EXTRACT_ARGS, **extract_kwargs})
     opening_of = {game_uid(g): fen4_of(g.start_fen) for g in usable}
 
@@ -217,12 +230,13 @@ def cmd_build(args: argparse.Namespace) -> int:
     root_of_path = {str(_archive_path(r, roots).relative_to(roots[r["root"]])): _archive_path(r, roots) for r in runs}
 
     train_games, train_reports, train_dups = _replayed(train_paths, root_of, jar, java)
-    result = partition(train_games, args.seed, allow_quarantined=args.include_quarantined)
+    confirm_games, confirm_reports, confirm_dups = _replayed(confirm_paths, root_of, jar, java)
+    admitted = admitted_sources(train_reports + confirm_reports) if args.admit_interrupted else frozenset()
+    result = partition(train_games, args.seed, admitted_quarantine_sources=admitted)
     training_fen4 = {r["fen4"] for rows in result["rows"].values() for r in rows}
     training_fen4 |= {r["fen4"] for r in result["extraction"].distribution_records}
 
-    confirm_games, confirm_reports, confirm_dups = _replayed(confirm_paths, root_of, jar, java)
-    confirm = partition(confirm_games, args.seed, allow_quarantined=args.include_quarantined)
+    confirm = partition(confirm_games, args.seed, admitted_quarantine_sources=admitted)
     confirm_all = [r for rows in confirm["rows"].values() for r in rows]
     confirm_kept, confirm_removed = remove_training_overlap(confirm_all, training_fen4)
 
@@ -243,7 +257,10 @@ def cmd_build(args: argparse.Namespace) -> int:
     write("confirmation", confirm_kept)
     manifest = {
         "seed": args.seed, "split_percent": {"train": TRAIN_PCT, "validation": VALIDATION_PCT, "test": 100 - TRAIN_PCT - VALIDATION_PCT},
-        "include_quarantined_sources": args.include_quarantined,
+        "admit_interrupted_sources": args.admit_interrupted,
+        "admitted_quarantine_sources": sorted(admitted),
+        "excluded_quarantined_sources": sorted(rep.relpath for rep in train_reports + confirm_reports
+                                               if rep.quarantined and rep.relpath not in admitted),
         "source_validation": [{"source": rep.relpath, "state": rep.validation_state, "quarantined": rep.quarantined,
                                "reasons": list(rep.validation_reasons), "games_parsed": rep.games_parsed}
                               for rep in train_reports + confirm_reports],
@@ -282,9 +299,10 @@ def main(argv=None) -> int:
             p.add_argument("--reservation", type=Path, required=True)
             p.add_argument("--out-dir", type=Path, required=True)
             p.add_argument("--seed", type=int, default=22)
-            p.add_argument("--include-quarantined", action="store_true",
-                           help="keep games from sources the match-evidence check quarantined (owner-terminated or "
-                                "log/PGN-disagreeing runs); each source's state is recorded in the manifest")
+            p.add_argument("--admit-interrupted", action="store_true",
+                           help="use the finished games of sources the match-evidence check classed INTERRUPTED "
+                                "(owner-terminated runs). INVALID_EVIDENCE and OVERRUN sources stay excluded. "
+                                "Each source's state is recorded in the manifest")
             p.add_argument("--engine-jar", default=None)
             p.add_argument("--java", default=None)
     args = parser.parse_args(argv)

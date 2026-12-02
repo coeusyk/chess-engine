@@ -3,6 +3,7 @@ import argparse
 import json
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -116,13 +117,30 @@ class LeakageTest(unittest.TestCase):
         out = cc.partition(games, 22, **LOOSE)
         self.assertEqual(0, sum(len(rows) for rows in out["rows"].values()))
 
-    def test_quarantined_sources_are_left_out_by_default_and_kept_when_allowed(self):
+    def test_quarantined_sources_are_left_out_by_default_and_kept_only_when_admitted(self):
         a = "8/8/8/8/8/8/8/K6k w - - 0 1"
         games = [game("a.pgn", 1, a, "1-0", [pawn_position(6)], quarantined=True)]
         left_out = cc.partition(games, 22, **LOOSE)
-        kept = cc.partition(games, 22, allow_quarantined=True, **LOOSE)
+        kept = cc.partition(games, 22, admitted_quarantine_sources=frozenset({"a.pgn"}), **LOOSE)
+        other = cc.partition(games, 22, admitted_quarantine_sources=frozenset({"b.pgn"}), **LOOSE)
         self.assertEqual(0, sum(len(rows) for rows in left_out["rows"].values()))
         self.assertEqual(1, sum(len(rows) for rows in kept["rows"].values()))
+        self.assertEqual(0, sum(len(rows) for rows in other["rows"].values()))
+
+    def test_only_interrupted_sources_qualify_for_admission(self):
+        def report(relpath, state):
+            return types.SimpleNamespace(relpath=relpath, validation_state=state)
+        reports = [report("a.pgn", "INTERRUPTED"), report("b.pgn", "INVALID_EVIDENCE"), report("c.pgn", "OVERRUN"),
+                   report("d.pgn", "COMPLETE_CAP"), report("e.pgn", "standalone_pgn")]
+        self.assertEqual(frozenset({"a.pgn"}), cc.admitted_sources(reports))
+
+    def test_an_admitted_source_contributes_only_decided_games(self):
+        a = "8/8/8/8/8/8/8/K6k w - - 0 1"
+        games = [game("a.pgn", 1, a, "1-0", [pawn_position(6)], quarantined=True),
+                 game("a.pgn", 2, a, "*", [pawn_position(7)], quarantined=True)]
+        out = cc.partition(games, 22, admitted_quarantine_sources=frozenset({"a.pgn"}), **LOOSE)
+        emitted = {r["fen4"] for rows in out["rows"].values() for r in rows}
+        self.assertEqual({cc.fen4_of(pawn_position(6))}, emitted)
 
     def test_adjudicated_and_natural_outcomes_are_counted_separately(self):
         a = "8/8/8/8/8/8/8/K6k w - - 0 1"
