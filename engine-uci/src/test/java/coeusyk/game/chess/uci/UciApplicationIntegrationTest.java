@@ -110,7 +110,10 @@ class UciApplicationIntegrationTest {
             String bestmove = harness.awaitLine(line -> line.startsWith("bestmove "), Duration.ofSeconds(30));
             assertNotNull(bestmove, "missing bestmove at ply " + ply);
             if (ply == 109) {
-                assertEquals("e6e5", bestmove.split("\\s+")[1], "UCI ply 109 must play e6e5 rather than e6f6");
+                // e6e5 and e6f5 are equally fast mates (the core test pins the mate score); e6f6 is the stale-cache mistake.
+                String played = bestmove.split("\\s+")[1];
+                assertTrue(played.equals("e6e5") || played.equals("e6f5"),
+                        "UCI ply 109 must play a fast mate rather than e6f6, got " + played);
             }
         }
     }

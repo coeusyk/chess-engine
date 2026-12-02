@@ -143,8 +143,13 @@ class SearcherTest {
         Board boardWithAspiration = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
         Board boardWithoutAspiration = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
 
-        SearchResult withAspiration = new Searcher(true, true).searchDepth(boardWithAspiration, 5);
-        SearchResult withoutAspiration = new Searcher(true, false).searchDepth(boardWithoutAspiration, 5);
+        // Reverse futility pruning is switched off so this keeps measuring aspiration windows alone.
+        Searcher aspirationSearcher = new Searcher(true, true);
+        Searcher fullWindowSearcher = new Searcher(true, false);
+        aspirationSearcher.setReverseFutilityEnabledForTesting(false);
+        fullWindowSearcher.setReverseFutilityEnabledForTesting(false);
+        SearchResult withAspiration = aspirationSearcher.searchDepth(boardWithAspiration, 5);
+        SearchResult withoutAspiration = fullWindowSearcher.searchDepth(boardWithoutAspiration, 5);
 
         long withAspirationNodes = withAspiration.nodesVisited() + withAspiration.leafNodes();
         long withoutAspirationNodes = withoutAspiration.nodesVisited() + withoutAspiration.leafNodes();
@@ -163,8 +168,14 @@ class SearcherTest {
         Board boardWithNullMove    = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
         Board boardWithoutNullMove = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
 
-        SearchResult withNullMove    = new Searcher(true, false, true).searchDepth(boardWithNullMove, 8);
-        SearchResult withoutNullMove = new Searcher(true, false, false).searchDepth(boardWithoutNullMove, 8);
+        // Reverse futility pruning takes over much of the shallow work null move does, so it is switched off
+        // here to keep measuring null-move pruning alone.
+        Searcher nullMoveSearcher = new Searcher(true, false, true);
+        Searcher noNullMoveSearcher = new Searcher(true, false, false);
+        nullMoveSearcher.setReverseFutilityEnabledForTesting(false);
+        noNullMoveSearcher.setReverseFutilityEnabledForTesting(false);
+        SearchResult withNullMove    = nullMoveSearcher.searchDepth(boardWithNullMove, 8);
+        SearchResult withoutNullMove = noNullMoveSearcher.searchDepth(boardWithoutNullMove, 8);
 
         long withNullMoveNodes    = withNullMove.nodesVisited()    + withNullMove.leafNodes();
         long withoutNullMoveNodes = withoutNullMove.nodesVisited() + withoutNullMove.leafNodes();
