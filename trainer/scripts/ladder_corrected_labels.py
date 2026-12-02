@@ -32,6 +32,7 @@ Nothing runs on import, and train-arm refuses an existing output directory (the 
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import json
 import math
@@ -217,11 +218,14 @@ def cmd_train_arm(args: argparse.Namespace) -> int:
     result = train(config(k, steps), train_rows, out / "checkpoint.pt", held_out_records=holdout, log_interval=1000,
                    device=str(device))
     final = result["diagnostics"][-1]
+    (out / "diagnostics.json").write_text(
+        json.dumps([dataclasses.asdict(d) for d in result["diagnostics"]], indent=1) + "\n", encoding="ascii")
+    first_nonfinite = next((i for i, v in enumerate(result["losses"]) if not math.isfinite(v)), None)
     manifest = json.loads((args.dataset_dir / "manifest.json").read_text(encoding="ascii"))
     record = {"arm_size": args.size, "scale": args.scale, "k": k, "passes": PASSES, "steps": steps,
               "batch_size": BATCH_SIZE, "learning_rate": LEARNING_RATE, "warmup_steps": WARMUP_STEPS,
               "lr_schedule": "cosine", "seed": SEED, **counts, "holdout_sha256": holdout_sha256(holdout),
-              "device": str(device),
+              "device": str(device), "first_nonfinite_step": first_nonfinite,
               "dataset_identifier": manifest.get("dataset_identifier"), "dataset_sha256": manifest.get("output_sha256"),
               "trainer_commit": trainer_commit(),
               "final_held_out_correlation": final.held_out_correlation, "final_held_out_rmse_cp": final.held_out_rmse,

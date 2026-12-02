@@ -661,6 +661,25 @@ def test_texel_sigmoid_matches_the_reference_formula_and_keeps_the_input_dtype(d
     assert torch.allclose(actual, expected, rtol=1e-6, atol=1e-7)
 
 
+@pytest.mark.parametrize("k", [2.773456, 1.0])
+@pytest.mark.parametrize("cp", [-6000.0, -50000.0, 6000.0, 50000.0])
+def test_texel_sigmoid_gradient_stays_finite_for_extreme_predictions(k, cp):
+    # 10 ** (-k * x / 400) overflows float32 for x below about -5,480 cp at k = 2.773456, which turned the gradient into
+    # inf * 0 = NaN and poisoned the 1M-row K=2.77 ladder arm at step 2883.
+    x = torch.full((4,), cp, requires_grad=True)
+    out = texel_sigmoid(x, k)
+    out.sum().backward()
+    assert torch.isfinite(out).all() and torch.isfinite(x.grad).all()
+
+
+def test_texel_sigmoid_is_unchanged_where_it_did_not_overflow():
+    # Identical while the exponent stays under the cap of 30, which is |x| up to about 4,300 cp at k = 2.773456. Past it
+    # the old value was already under 1e-30 and the new one is 1e-30.
+    x = torch.linspace(-4000.0, 5000.0, 201)
+    expected = 1.0 / (1.0 + torch.pow(10.0, -2.773456 * x / 400.0))
+    assert torch.equal(texel_sigmoid(x, 2.773456), expected)
+
+
 def test_resolve_device_cpu_auto_and_missing_cuda(monkeypatch):
     assert resolve_device("cpu") == torch.device("cpu")
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)

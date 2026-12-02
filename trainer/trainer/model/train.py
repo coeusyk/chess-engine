@@ -183,7 +183,11 @@ def texel_sigmoid(x: torch.Tensor, k: float) -> torch.Tensor:
     """
     # A Python-float base keeps the whole expression on x's device and dtype; a bare
     # torch.tensor(10.0) is a CPU tensor that has to be reconciled with a CUDA x.
-    return 1.0 / (1.0 + torch.pow(10.0, -k * x / 400.0))
+    # The exponent is capped at 30. 10 ** 30 still fits in float32, and beyond that the sigmoid is under 1e-30, so the
+    # output is the same to float precision. Without the cap a prediction below about -5,480 cp at k = 2.773456 gives
+    # 10 ** (>38) = inf, whose gradient is inf * 0 = NaN and destroys every weight. Below the cap this is the exact
+    # old expression, so results are bit-identical wherever the old code worked.
+    return 1.0 / (1.0 + torch.pow(10.0, (-k * x / 400.0).clamp(max=30.0)))
 
 
 def target_cp(label: PositionLabel, distance_aware: bool = False) -> float:
