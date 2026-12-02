@@ -45,7 +45,7 @@ from trainer.dataset.lichess_perspective import require_mover_relative_stage1
 from trainer.dataset.text_provider import TextDatasetProvider
 from trainer.dataset.transform import position_key
 from trainer.model.network import NnueNet
-from trainer.model.train import TrainingConfig, train
+from trainer.model.train import TrainingConfig, resolve_device, train
 from trainer.validation.validator import evaluate_held_out
 
 HIDDEN_WIDTH, QA, QB, OUTPUT_SCALE = 256, 127, 64, 400
@@ -128,7 +128,9 @@ def cmd_measure(args: argparse.Namespace) -> int:
     scratch = Path(args.scratch)
     scratch.mkdir(parents=True, exist_ok=False)
     t1 = time.perf_counter()
-    train(config(SCALES["k62"], args.steps), train_rows, scratch / "measure.pt", log_interval=max(1, args.steps))
+    device = resolve_device(args.device)
+    train(config(SCALES["k62"], args.steps), train_rows, scratch / "measure.pt", log_interval=max(1, args.steps),
+          device=str(device))
     train_seconds = time.perf_counter() - t1
     per_row_kib = (rss_loaded - rss_start) * 1024.0 / max(1, len(rows))
     record = {
@@ -138,9 +140,13 @@ def cmd_measure(args: argparse.Namespace) -> int:
         "rss_start_mib": round(rss_start, 1), "rss_after_load_mib": round(rss_loaded, 1),
         "rss_peak_mib": round(_rss_mib(), 1), "loader_kib_per_row": round(per_row_kib, 3),
         "extrapolated_loader_rss_mib_at_5_05m_rows": round(rss_start + per_row_kib * 5_050_000 / 1024.0, 0),
-        "torch": torch.__version__, "torch_threads": torch.get_num_threads(), "device": "cpu",
-        "cuda_available_but_unused": torch.cuda.is_available(),
+        "torch": torch.__version__, "torch_threads": torch.get_num_threads(), "device": str(device),
+        "cuda_available": torch.cuda.is_available(),
     }
+    if device.type == "cuda":
+        record["gpu"] = torch.cuda.get_device_name(0)
+        record["vram_peak_allocated_mib"] = round(torch.cuda.max_memory_allocated() / 2**20, 1)
+        record["vram_peak_reserved_mib"] = round(torch.cuda.max_memory_reserved() / 2**20, 1)
     print(json.dumps(record, indent=2))
     if args.out:
         Path(args.out).write_text(json.dumps(record, indent=2) + "\n", encoding="ascii")
@@ -156,12 +162,15 @@ def cmd_train_arm(args: argparse.Namespace) -> int:
     holdout, train_rows, counts = split(rows, args.size)
     out.mkdir(parents=True)
     steps = arm_steps(args.size)
-    result = train(config(k, steps), train_rows, out / "checkpoint.pt", held_out_records=holdout, log_interval=1000)
+    device = resolve_device(args.device)
+    result = train(config(k, steps), train_rows, out / "checkpoint.pt", held_out_records=holdout, log_interval=1000,
+                   device=str(device))
     final = result["diagnostics"][-1]
     manifest = json.loads((args.dataset_dir / "manifest.json").read_text(encoding="ascii"))
     record = {"arm_size": args.size, "scale": args.scale, "k": k, "passes": PASSES, "steps": steps,
               "batch_size": BATCH_SIZE, "learning_rate": LEARNING_RATE, "warmup_steps": WARMUP_STEPS,
               "lr_schedule": "cosine", "seed": SEED, **counts, "holdout_sha256": holdout_sha256(holdout),
+              "device": str(device),
               "dataset_identifier": manifest.get("dataset_identifier"), "dataset_sha256": manifest.get("output_sha256"),
               "trainer_commit": trainer_commit(),
               "final_held_out_correlation": final.held_out_correlation, "final_held_out_rmse_cp": final.held_out_rmse,
@@ -190,6 +199,8 @@ def main(argv=None) -> int:
     m.add_argument("--rows", type=int, default=100_000)
     m.add_argument("--steps", type=int, default=2000)
     m.add_argument("--scratch", required=True, help="a new directory for the throw-away checkpoint")
+    m.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"],
+                   help="CUDA is the primary backend, CPU the fallback; auto picks CUDA when available")
     m.add_argument("--out", default=None)
     m.set_defaults(func=cmd_measure)
     t = sub.add_parser("train-arm")
@@ -197,6 +208,8 @@ def main(argv=None) -> int:
     t.add_argument("output_dir", type=Path)
     t.add_argument("--size", type=int, required=True)
     t.add_argument("--scale", choices=sorted(SCALES), required=True)
+    t.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"],
+                   help="CUDA is the primary backend, CPU the fallback; auto picks CUDA when available")
     t.set_defaults(func=cmd_train_arm)
     e = sub.add_parser("eval")
     e.add_argument("dataset_dir", type=Path)

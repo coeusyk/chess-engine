@@ -13,7 +13,9 @@ from trainer.model.train import (
     MATE_MAX_OBSERVED_N,
     TrainingConfig,
     _learning_rate_at_step,
+    _to_cpu,
     load_config,
+    resolve_device,
     target_cp,
     texel_sigmoid,
     train,
@@ -657,3 +659,50 @@ def test_texel_sigmoid_matches_the_reference_formula_and_keeps_the_input_dtype(d
     actual = texel_sigmoid(x, 1.3)
     assert actual.dtype == dtype
     assert torch.allclose(actual, expected, rtol=1e-6, atol=1e-7)
+
+
+def test_resolve_device_cpu_auto_and_missing_cuda(monkeypatch):
+    assert resolve_device("cpu") == torch.device("cpu")
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    assert resolve_device("auto") == torch.device("cpu")
+    with pytest.raises(RuntimeError, match="cuda"):
+        resolve_device("cuda")
+
+
+def test_to_cpu_moves_nested_tensors_and_keeps_other_values():
+    nested = {"a": torch.ones(2), "b": [torch.zeros(1), 3], "c": "x"}
+    out = _to_cpu(nested)
+    assert out["a"].device.type == "cpu" and out["b"][1] == 3 and out["c"] == "x"
+
+
+def test_cpu_training_is_unchanged_by_the_device_argument(tmp_path):
+    base = train(TINY_CONFIG, _records(), tmp_path / "a.pt")
+    explicit = train(TINY_CONFIG, _records(), tmp_path / "b.pt", device="cpu")
+    assert base["losses"] == explicit["losses"]
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs CUDA")
+def test_cuda_training_matches_cpu_and_writes_a_cpu_checkpoint(tmp_path):
+    cpu = train(TINY_CONFIG, _records(), tmp_path / "cpu.pt")
+    gpu = train(TINY_CONFIG, _records(), tmp_path / "gpu.pt", device="cuda")
+    # Same seed, same initial weights, same batches. EmbeddingBag backward on CUDA accumulates in a different order,
+    # so the losses agree closely and not bit for bit.
+    assert len(gpu["losses"]) == len(cpu["losses"])
+    for a, b in zip(cpu["losses"], gpu["losses"]):
+        assert abs(a - b) < 1e-4, (cpu["losses"], gpu["losses"])
+    checkpoint = torch.load(tmp_path / "gpu.pt", weights_only=False)
+    reference = torch.load(tmp_path / "cpu.pt", weights_only=False)
+    assert set(checkpoint.keys()) == set(reference.keys())
+    assert set(checkpoint["model_state_dict"].keys()) == set(reference["model_state_dict"].keys())
+    assert all(t.device.type == "cpu" for t in checkpoint["model_state_dict"].values())
+    for state in checkpoint["optimizer_state_dict"]["state"].values():
+        assert all(t.device.type == "cpu" for t in state.values() if isinstance(t, torch.Tensor))
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs CUDA")
+def test_cuda_training_with_diagnostics_and_held_out_runs(tmp_path):
+    records = _records()
+    result = train(TINY_CONFIG, records, tmp_path / "d.pt", held_out_records=records, log_interval=1,
+                   train_diagnostic_sample=records, device="cuda")
+    assert len(result["diagnostics"]) == TINY_CONFIG.steps
+    assert all(d.held_out_loss is not None for d in result["diagnostics"])
