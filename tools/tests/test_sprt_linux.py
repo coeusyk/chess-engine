@@ -188,6 +188,20 @@ class ArgumentArray(unittest.TestCase):
 
 
 class LauncherBehaviour(unittest.TestCase):
+    def test_match_validation_is_registered_in_sys_modules_when_loaded(self):
+        # dataclasses looks its module up in sys.modules. A loader that does not register the module it executes
+        # fails at the first @dataclass on Python 3.12+ on Windows, after a match has already finished, so the
+        # run cannot be classified. Mocking the loader elsewhere in this file hid that, hence the direct check.
+        saved = sys.modules.pop("match_validation", None)
+        try:
+            module = sprt_linux.load_match_validation()
+            self.assertIs(sys.modules.get("match_validation"), module)
+            self.assertTrue(hasattr(module, "classify_files"))
+        finally:
+            sys.modules.pop("match_validation", None)
+            if saved is not None:
+                sys.modules["match_validation"] = saved
+
     def test_nnue_without_pins_refuses_to_prepare(self):
         ws = Workspace(self)
         with self.assertRaisesRegex(sprt_linux.LauncherError, "needs --new-nnue-uuid"):

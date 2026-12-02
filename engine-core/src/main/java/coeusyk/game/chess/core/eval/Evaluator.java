@@ -20,8 +20,9 @@ public class Evaluator {
     private int[]  pawnTableEg;
 
     private static final int[] PHASE_WEIGHTS = new int[7];
-    private static final int[] MG_MATERIAL = new int[7];
-    private static final int[] EG_MATERIAL = new int[7];
+    // Material values are owned by PieceSquareTables, which Board's incremental score reads as well.
+    private static final int[] MG_MATERIAL = PieceSquareTables.MG_MATERIAL;
+    private static final int[] EG_MATERIAL = PieceSquareTables.EG_MATERIAL;
     // HANGING_PENALTY is now read from EvalParams.HANGING_PENALTY (overrideable at startup).
     /**
      * Enable pawn-hash hit/miss statistics collection. Off by default (zero overhead);
@@ -83,20 +84,6 @@ public class Evaluator {
         PHASE_WEIGHTS[Piece.Bishop] = 1;
         PHASE_WEIGHTS[Piece.Rook]   = 2;
         PHASE_WEIGHTS[Piece.Queen]  = 4;
-
-        MG_MATERIAL[Piece.Pawn]   = 100;
-        MG_MATERIAL[Piece.Knight] = 391;
-        MG_MATERIAL[Piece.Bishop] = 428;
-        MG_MATERIAL[Piece.Rook]   = 558;
-        MG_MATERIAL[Piece.Queen]  = 1200;
-        MG_MATERIAL[Piece.King]   = 0;
-
-        EG_MATERIAL[Piece.Pawn]   = 89;
-        EG_MATERIAL[Piece.Knight] = 287;
-        EG_MATERIAL[Piece.Bishop] = 311;
-        EG_MATERIAL[Piece.Rook]   = 555;
-        EG_MATERIAL[Piece.Queen]  = 1040;
-        EG_MATERIAL[Piece.King]   = 0;
 
         MG_MOBILITY[Piece.Knight] = 7;
         MG_MOBILITY[Piece.Bishop] = 8;
