@@ -3,6 +3,7 @@
     python -m scripts.ladder_corrected_labels measure   DATASET_DIR --rows N [--steps S] [--out FILE]
     python -m scripts.ladder_corrected_labels train-arm DATASET_DIR OUTPUT_DIR --size N --scale {k62,k400}
     python -m scripts.ladder_corrected_labels eval      DATASET_DIR CHECKPOINT --k K
+    python -m scripts.ladder_corrected_labels train-mixed DATASET_DIR OUTPUT_DIR --scale {k62,k400}   (data ablation arm C)
 
 DATASET_DIR is one Stage 1 directory acquired by `acquire_stage1_lichess.py` (mover-relative, which
 `require_mover_relative_stage1` enforces). The first SKIP_ROWS rows are never used: the repaired 20k and 100k Stage 1
@@ -208,31 +209,57 @@ def cmd_train_arm(args: argparse.Namespace) -> int:
     out: Path = args.output_dir
     if out.exists():
         raise SystemExit(f"{out.name} already exists; refusing to overwrite an arm")
-    k = SCALES[args.scale]
     rows = read_rows(args.dataset_dir, SKIP_ROWS + HOLDOUT_ROWS + args.size + 100_000)
     excluded = historical_keys(args.datasets_root)
     holdout, train_rows, counts = split(rows, args.size, excluded)
+    manifest = json.loads((args.dataset_dir / "manifest.json").read_text(encoding="ascii"))
+    return _train_and_record(out, train_rows, holdout, counts, args.scale, args.device,
+                             manifest.get("dataset_identifier"), manifest.get("output_sha256"))
+
+
+def _train_and_record(out: Path, train_rows: List[PositionRecord], holdout: List[PositionRecord], counts: dict, scale: str,
+                      device_name: str, dataset_identifier, dataset_sha256) -> int:
+    """The ladder recipe on `train_rows` (fixed passes, so steps follow the row count), then diagnostics and the arm record."""
+    k = SCALES[scale]
     out.mkdir(parents=True)
-    steps = arm_steps(args.size)
-    device = resolve_device(args.device)
+    steps = arm_steps(len(train_rows))
+    device = resolve_device(device_name)
     result = train(config(k, steps), train_rows, out / "checkpoint.pt", held_out_records=holdout, log_interval=1000,
                    device=str(device))
     final = result["diagnostics"][-1]
     (out / "diagnostics.json").write_text(
         json.dumps([dataclasses.asdict(d) for d in result["diagnostics"]], indent=1) + "\n", encoding="ascii")
     first_nonfinite = next((i for i, v in enumerate(result["losses"]) if not math.isfinite(v)), None)
-    manifest = json.loads((args.dataset_dir / "manifest.json").read_text(encoding="ascii"))
-    record = {"arm_size": args.size, "scale": args.scale, "k": k, "passes": PASSES, "steps": steps,
+    record = {"arm_size": len(train_rows), "scale": scale, "k": k, "passes": PASSES, "steps": steps,
               "batch_size": BATCH_SIZE, "learning_rate": LEARNING_RATE, "warmup_steps": WARMUP_STEPS,
               "lr_schedule": "cosine", "seed": SEED, **counts, "holdout_sha256": holdout_sha256(holdout),
               "device": str(device), "first_nonfinite_step": first_nonfinite,
-              "dataset_identifier": manifest.get("dataset_identifier"), "dataset_sha256": manifest.get("output_sha256"),
+              "dataset_identifier": dataset_identifier, "dataset_sha256": dataset_sha256,
               "trainer_commit": trainer_commit(),
               "final_held_out_correlation": final.held_out_correlation, "final_held_out_rmse_cp": final.held_out_rmse,
               "final_held_out_bias_cp": final.held_out_bias}
     (out / "arm-record.json").write_text(json.dumps(record, indent=2) + "\n", encoding="ascii")
     print(json.dumps(record, indent=2))
     return 0
+
+
+def cmd_train_mixed(args: argparse.Namespace) -> int:
+    """Data-ablation arm C: the original mixed E-3 corpus (20k Lichess plus 20k Stockfish quiet, the same 36,000 training
+    rows the control used) under the ladder recipe, scored on the common clean holdout of `dataset_dir`."""
+    from scripts.train_candidate_net import combine_and_split
+
+    out: Path = args.output_dir
+    if out.exists():
+        raise SystemExit(f"{out.name} already exists; refusing to overwrite an arm")
+    rows = read_rows(args.dataset_dir, SKIP_ROWS + HOLDOUT_ROWS)
+    holdout, counts = common_holdout(rows, historical_keys(args.datasets_root))
+    train_rows, _held_out, _composition = combine_and_split(
+        args.datasets_root / "stage1-lichess-mover-relative-v2", args.datasets_root / "stage2-quiet-sf-v1", SEED, drop_duplicates=True)
+    overlap = {position_key(r.fen) for r in train_rows} & {position_key(r.fen) for r in holdout}
+    if overlap:
+        raise SystemExit(f"{len(overlap)} mixed-corpus training positions are in the holdout; the holdout is not clean")
+    return _train_and_record(out, train_rows, holdout, {"holdout_rows": len(holdout), **counts, "train_rows": len(train_rows)},
+                             args.scale, args.device, "e3-mixed-original-20k-lichess-plus-20k-stockfish-quiet", None)
 
 
 def cmd_eval(args: argparse.Namespace) -> int:
@@ -266,12 +293,18 @@ def main(argv=None) -> int:
     t.add_argument("--device", default="cpu", choices=["auto", "cuda", "cpu"],
                    help="cpu (default, fastest at batch 256), cuda, or auto (CUDA when available)")
     t.set_defaults(func=cmd_train_arm)
+    x = sub.add_parser("train-mixed", help="ablation arm C: the original mixed E-3 corpus under the ladder recipe")
+    x.add_argument("dataset_dir", type=Path, help="the ladder dataset that supplies the common clean holdout")
+    x.add_argument("output_dir", type=Path)
+    x.add_argument("--scale", choices=sorted(SCALES), required=True)
+    x.add_argument("--device", default="cpu", choices=["auto", "cuda", "cpu"])
+    x.set_defaults(func=cmd_train_mixed)
     e = sub.add_parser("eval")
     e.add_argument("dataset_dir", type=Path)
     e.add_argument("checkpoint", type=Path)
     e.add_argument("--k", type=float, required=True)
     e.set_defaults(func=cmd_eval)
-    for p in (m, t, e):
+    for p in (m, t, x, e):
         p.add_argument("--datasets-root", type=Path, default=Path("outputs/datasets"),
                        help="where the historical datasets live, for the clean holdout")
     args = parser.parse_args(argv)
