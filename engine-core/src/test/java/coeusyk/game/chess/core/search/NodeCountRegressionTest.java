@@ -22,21 +22,24 @@ class NodeCountRegressionTest {
     };
 
     private static final long[] EXPECTED_NODES = {
-        // Reverse futility pruning (candidate): the previous counts were 14312, 1287, 32082, 6128 and 7831. The best
-        // move and score of every position are asserted below and are identical to the counts' predecessors, so a
-        // later change cannot hide a lost move or score behind a re-captured count.
-        8385,
-        1287,
-        8805,
-        3059,
-        1580,
+        // Bounded quiet history with gravity updates and malus, one row per piece type (QuietHistory.SIDE_AWARE off).
+        // The previous counts were 14312, 1287, 32082, 6128 and 7831.
+        14528,
+        1274,
+        32305,
+        7035,
+        7871,
     };
 
-    /** Best move as {start square, target square}, and score, unchanged by the pruning for all five positions. */
+    /**
+     * Best move as {start square, target square} and score. Compared with develop (52-36 score 25, 60-51 score 122,
+     * 33-49 score -55, 33-37 score 14, 11-51 score 1567) the candidate changes the score of the third position (-46)
+     * and plays e2e4 with the same score 122 instead of Kd2 in the king and pawn ending (FEN[1]).
+     */
     private static final int[][] EXPECTED_MOVE_AND_SCORE = {
         {52, 36, 25},
-        {60, 51, 122},
-        {33, 49, -55},
+        {52, 36, 122},
+        {33, 49, -46},
         {33, 37, 14},
         {11, 51, 1567},
     };

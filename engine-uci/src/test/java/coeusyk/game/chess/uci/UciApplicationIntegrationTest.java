@@ -119,9 +119,6 @@ class UciApplicationIntegrationTest {
         assertTrue(info.contains(" score cp 0 "), info);
     }
 
-    // Known candidate regression, not a relaxed test: with persistent quiet history the warm game plays c6d5 at ply 109
-    // instead of the e6e5 mate in 6. See #352 and #287. Restore when fixed.
-    @org.junit.jupiter.api.Disabled("known candidate regression, see #352 and #287")
     @Test
     void warmTableAndFullPositionHistoryRejectPrematureMateCutoff() throws Exception {
         List<String> moves = List.of(
@@ -150,15 +147,18 @@ class UciApplicationIntegrationTest {
 
         for (int ply = 93; ply <= 109; ply += 2) {
             String prefix = String.join(" ", moves.subList(0, ply));
+            int from = harness.outputHistory.size();
             harness.send("position startpos moves " + prefix);
             harness.send("go depth 13");
             String bestmove = harness.awaitLine(line -> line.startsWith("bestmove "), Duration.ofSeconds(30));
             assertNotNull(bestmove, "missing bestmove at ply " + ply);
             if (ply == 109) {
-                // e6e5 and e6f5 are equally fast mates (the core test pins the mate score); e6f6 is the stale-cache mistake.
-                String played = bestmove.split("\\s+")[1];
-                assertTrue(played.equals("e6e5") || played.equals("e6f5"),
-                        "UCI ply 109 must play a fast mate rather than e6f6, got " + played);
+                // e6e5 and e6f5 both mate in six, so the move is not pinned. The cached-mate trap is e6f6, and the
+                // reported score must be the mate in six that the search proved.
+                assertNotEquals("e6f6", bestmove.split("\\s+")[1], "UCI ply 109 must not play the cached-mate trap e6f6");
+                List<String> lines = new java.util.ArrayList<>(harness.outputHistory.subList(from, harness.outputHistory.size()));
+                assertTrue(lines.stream().anyMatch(l -> l.startsWith("info depth ") && l.contains(" score mate 6 ")),
+                        "UCI ply 109 must report score mate 6: " + lines);
             }
         }
     }
