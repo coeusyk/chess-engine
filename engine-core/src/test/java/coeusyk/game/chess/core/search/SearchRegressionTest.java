@@ -231,7 +231,9 @@ class SearchRegressionTest {
             //     c1b2, c4c5, b4b5 win; choice is eval-dependent.
             // Phase 21 PVS changes the depth-8 preference to c1b2. At depth 9 it keeps
             // the same score and continuation structure as c1d2; both king approaches win.
-            Arguments.of("P5",  P5_FEN,  "c1b2"),
+            // Bounded quiet history changes the depth-8 order of equally winning king approaches: c1d2 is
+            // played, as under Phase 14 A-4 above. c1b2, c1c2, c1d2, c4c5 and b4b5 all win.
+            Arguments.of("P5",  P5_FEN,  "c1d2"),
             Arguments.of("P6",  P6_FEN,  "f4f5"),
             // P7: 8/3P4/8/8/8/8/8/3K1k2 — Kd1+Pd7 vs Kf1. d7d8q (immediate promotion)
             //     and d1d2 (king advance toward f1 before promoting) both win. d7d8q gains
@@ -275,7 +277,7 @@ class SearchRegressionTest {
             //     Both e3d3 and e3f3 are provably equivalent king moves.
             // Phase 21 PVS chooses the mirror-equivalent e3d3 at depth 8; depth 9 returns
             // to e3f3 with the same score and PV as the control.
-            Arguments.of("P10", P10_FEN, "e3d3"),
+            Arguments.of("P10", P10_FEN, "e3f3"),
             // Endgame
             // E1: 4k3/8/8/8/8/8/8/4KQ2 — KQ vs K. f1f6 (queen to 6th rank, restricts
             //     BK to ranks 7-8) is a textbook technique; f1b5 also wins. Tuned eval
@@ -303,7 +305,10 @@ class SearchRegressionTest {
             //     Updated P18-4: stopping root search at a valid fail-high removes the old
             //     invalid-window sibling work. The deterministic path returns to f1f6 at
             //     1303 cp; f1f6 and f1c4 are both winning KQK continuations.
-            Arguments.of("E1",  E1_FEN,  "f1f6"),
+            //     With reverse futility pruning and the shared-row history together the depth-8 default searcher
+            //     plays f1b5 (the position after it scores about +1432 cp for White at depth 14, against about +1330
+            //     after f1f6); both win, and the UCI depth 10 and 12 root search still plays f1f6.
+            Arguments.of("E1",  E1_FEN,  "f1b5"),
             // E2: 4k3/8/8/8/8/8/8/4KR2 — KR vs K.  f1f6 (rook-to-6th restriction) and
             //     e1d2 (king activation toward centre) both win; known theoretical equivalence.
             //     Updated 2026-04-03: cheap bitboard hanging-penalty (replacing SEE-based form)
@@ -328,7 +333,7 @@ class SearchRegressionTest {
             //     Both e1e2 and f1f6 are correct KRK technique; equivalent.
             // Phase 21 PVS chooses king activation e1d2. At depths 9 and 10 the control
             // also selects a king-activation move (e1e2), with scores within 4 cp.
-            Arguments.of("E2",  E2_FEN,  "e1d2"),
+            Arguments.of("E2",  E2_FEN,  "f1f6"),
             Arguments.of("E3",  E3_FEN,  "f4f5"),
             // E4: e4d4 and e4f4 are symmetric king moves to break e-file direct opposition.
             //     Both win; equivalent by symmetry for a central pawn.
@@ -367,7 +372,10 @@ class SearchRegressionTest {
             //     opposite-flank defender scaling) rebalance king-safety/mobility terms;
             //     depth-8 preference shifts back to b2c3 (king centralisation). Both b2c3
             //     and d2f3 remain valid KBN winning technique; ordering is eval-dependent.
-            Arguments.of("E7",  E7_FEN,  "b2c3"),
+            //     With reverse futility pruning and the shared-row history together the depth-8 default searcher
+            //     plays d2c4 (+787 cp for White after it at depth 14, against +768 to +778 for b2c3); both are KBN
+            //     winning technique and the move is order-dependent.
+            Arguments.of("E7",  E7_FEN,  "d2c4"),
             // E8: 7k/p7/8/8/8/8/7P/6RK — Kh1+Rg1+Ph2 vs Kh8+Pa7. g1g5 (active rook,
             //     centralises to 5th rank) and h2h4 (pawn race) both win. Choice is eval-dependent.
             //     Updated 2026-04-02: new terms shift preference to g1g5.
