@@ -140,22 +140,27 @@ class SearcherTest {
 
     @Test
     void aspirationWindowsReduceRootSearchWorkOnTypicalPosition() {
-        Board boardWithAspiration = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
-        Board boardWithoutAspiration = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
-
-        // Depth 7. With the capture-ordered quiescence the depth 4 to 6 comparison on this position flips
-        // (aspiration 1,959 / 3,553 / 9,993 nodes against 1,362 / 2,964 / 8,863 without it), while depth 7 and 8 keep
-        // the property (18,595 against 23,597 and 28,116 against 34,019), so the test moves to the first depth
-        // where the saving is no longer inside the noise of a few re-searches.
-        SearchResult withAspiration = new Searcher(true, true).searchDepth(boardWithAspiration, 7);
-        SearchResult withoutAspiration = new Searcher(true, false).searchDepth(boardWithoutAspiration, 7);
-
-        long withAspirationNodes = withAspiration.nodesVisited() + withAspiration.leafNodes();
-        long withoutAspirationNodes = withoutAspiration.nodesVisited() + withoutAspiration.leafNodes();
+        // Total nodes over depths 4 to 8, each depth on fresh searchers. A single depth is too narrow a pin: with the
+        // capture-ordered quiescence the comparison at depths 4 to 6 on this position goes the other way (aspiration
+        // 1,959 / 3,553 / 9,993 nodes against 1,362 / 2,964 / 8,863 without it, so depth 5 alone fails), while depth 7
+        // and 8 favor aspiration (18,595 against 23,597 and 28,116 against 34,019). Aspiration is a saving that pays
+        // in deeper searches and costs a few re-searches in shallow ones, so the property is stated over the whole
+        // range, and the per-depth figures stay in this comment as a record, not as assertions.
+        long withAspirationNodes = 0;
+        long withoutAspirationNodes = 0;
+        for (int depth = 4; depth <= 8; depth++) {
+            Board boardWithAspiration = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
+            Board boardWithoutAspiration = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
+            SearchResult withAspiration = new Searcher(true, true).searchDepth(boardWithAspiration, depth);
+            SearchResult withoutAspiration = new Searcher(true, false).searchDepth(boardWithoutAspiration, depth);
+            withAspirationNodes += withAspiration.nodesVisited() + withAspiration.leafNodes();
+            withoutAspirationNodes += withoutAspiration.nodesVisited() + withoutAspiration.leafNodes();
+        }
 
         assertTrue(
                 withAspirationNodes < withoutAspirationNodes,
-                "Expected aspiration windows to reduce searched nodes"
+                "Expected aspiration windows to reduce searched nodes over depths 4 to 8: "
+                        + withAspirationNodes + " against " + withoutAspirationNodes
         );
     }
 
