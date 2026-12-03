@@ -65,7 +65,7 @@ def read_pool(paths, limit):
     return out
 
 
-def read_bm_pool(paths, min_mate, max_mate, stride):
+def read_bm_pool(paths, min_mate, max_mate, stride, offset=0):
     """Positions annotated `bm #N` (matetrack style) with N in range, every `stride`th one per N."""
     seen_per_n, out = {}, []
     for path in paths:
@@ -81,7 +81,7 @@ def read_bm_pool(paths, min_mate, max_mate, stride):
             if not valid_fen(fen):
                 continue
             seen_per_n[n] = seen_per_n.get(n, 0) + 1
-            if (seen_per_n[n] - 1) % stride == 0:
+            if (seen_per_n[n] - 1) % stride == offset:
                 out.append({"fen": fen, "scan_mate": n})
     return out
 
@@ -155,6 +155,7 @@ def main():
     ap.add_argument("--max-mate", type=int, default=6)
     ap.add_argument("--bm", action="store_true", help="pools are matetrack style (bm #N): use N as the truth, skip the scan")
     ap.add_argument("--stride", type=int, default=1, help="with --bm, keep every Nth position of each mate length")
+    ap.add_argument("--offset", type=int, default=0, help="with --bm, which of each STRIDE positions to keep (0 to STRIDE-1), for a holdout sample")
     ap.add_argument("--movetime", type=int, default=0,
                     help="search for this many ms instead of to a fixed depth (equal-time comparison; --depths is then only a label)")
     args = ap.parse_args()
@@ -163,7 +164,7 @@ def main():
     off = Engine(args.jar, rfp=False)
     kept = []
     if args.bm:
-        kept = read_bm_pool(args.pools, args.min_mate, args.max_mate, args.stride)
+        kept = read_bm_pool(args.pools, args.min_mate, args.max_mate, args.stride, args.offset)
         pool = [k["fen"] for k in kept]
     else:
         pool = read_pool(args.pools, args.max_positions)
