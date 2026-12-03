@@ -26,6 +26,7 @@ or a future Stage 3 self-play source is wired in.
 
 from __future__ import annotations
 
+import copy
 import json
 import math
 import random
@@ -36,7 +37,7 @@ from typing import Any, Dict, Iterable, List, Optional
 import torch
 
 from trainer.contracts import PositionLabel, PositionRecord
-from trainer.model.batching import encode_batch
+from trainer.model.batching import EncodedBatch, encode_batch
 from trainer.model.feature_cache import FeatureCache
 from trainer.model.network import NnueNet
 from trainer.reproducibility import capture, seed_everything
@@ -183,7 +184,11 @@ def texel_sigmoid(x: torch.Tensor, k: float) -> torch.Tensor:
     """
     # A Python-float base keeps the whole expression on x's device and dtype; a bare
     # torch.tensor(10.0) is a CPU tensor that has to be reconciled with a CUDA x.
-    return 1.0 / (1.0 + torch.pow(10.0, -k * x / 400.0))
+    # The exponent is capped at 30. 10 ** 30 still fits in float32, and beyond that the sigmoid is under 1e-30, so the
+    # output is the same to float precision. Without the cap a prediction below about -5,480 cp at k = 2.773456 gives
+    # 10 ** (>38) = inf, whose gradient is inf * 0 = NaN and destroys every weight. Below the cap this is the exact
+    # old expression, so results are bit-identical wherever the old code worked.
+    return 1.0 / (1.0 + torch.pow(10.0, (-k * x / 400.0).clamp(max=30.0)))
 
 
 def target_cp(label: PositionLabel, distance_aware: bool = False) -> float:
@@ -270,6 +275,44 @@ def _learning_rate_at_step(config: TrainingConfig, step: int) -> float:
     raise ValueError(f"unknown lr_schedule {config.lr_schedule!r} (expected 'constant' or 'cosine')")
 
 
+def resolve_device(device: Any) -> torch.device:
+    """`"cpu"`, `"cuda"` or `"auto"` (CUDA when available, else CPU). CUDA is the primary training backend and the
+    CPU path stays as the compatibility fallback, so `"cuda"` on a machine without one fails loudly instead of
+    silently training on the CPU."""
+    if isinstance(device, torch.device):
+        return device
+    if device == "auto":
+        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    resolved = torch.device(device)
+    if resolved.type == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("device 'cuda' was requested but torch.cuda.is_available() is False")
+    return resolved
+
+
+def _batch_to_device(batch: EncodedBatch, device: torch.device) -> EncodedBatch:
+    if device.type == "cpu":
+        return batch
+    return EncodedBatch(*(t.to(device, non_blocking=True) for t in batch))
+
+
+def _to_cpu(obj: Any) -> Any:
+    """Checkpoints always hold CPU tensors, so a file written from a CUDA run loads and exports exactly like one
+    written on the CPU."""
+    if isinstance(obj, torch.Tensor):
+        return obj.detach().cpu()
+    if isinstance(obj, dict):
+        return type(obj)((k, _to_cpu(v)) for k, v in obj.items())
+    if isinstance(obj, (list, tuple)):
+        return type(obj)(_to_cpu(v) for v in obj)
+    return obj
+
+
+def _cpu_eval_copy(model: NnueNet) -> NnueNet:
+    if next(model.parameters()).device.type == "cpu":
+        return model
+    return copy.deepcopy(model).cpu()
+
+
 def _gradient_norm(model: NnueNet) -> float:
     """Read-only L2 norm of the gradients `loss.backward()` just populated -- reads
     `.grad` without modifying it, so this has zero effect on the optimizer step that
@@ -293,6 +336,7 @@ def train(
     initial_state_dict: Optional[dict] = None,
     checkpoint_dir: Optional[Path] = None,
     feature_cache: Optional[FeatureCache] = None,
+    device: str = "cpu",
 ) -> Dict[str, Any]:
     """Runs `config.steps` optimization steps over `records` and writes a checkpoint to
     `checkpoint_path`. Returns the per-step loss history, plus (issue #215) a
@@ -382,12 +426,16 @@ def train(
     `_target_cp_for_record`) fails at the start of training instead of at the first batch that samples it.
     """
     seed_everything(config.seed)
+    device = resolve_device(device)
 
+    # The model is built and initialised on the CPU and only then moved, so the starting weights do not depend on
+    # the device. Feature encoding stays on the CPU; each batch is moved to the device.
     model = NnueNet(config.hidden_width, config.qa, config.qb, config.output_scale,
                      with_aux_wdl_head=config.aux_wdl_weight > 0.0,
                      aux_rms_norm=config.aux_rms_norm)
     if initial_state_dict is not None:
         model.load_state_dict(initial_state_dict)
+    model.to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=config.learning_rate)
 
     records = list(records)
@@ -406,7 +454,7 @@ def train(
     if feature_cache is not None:
         feature_cache.verify_records(records)
         cached_target_cps = torch.tensor(
-            [_target_cp_for_record(r.label, config) for r in records], dtype=torch.float32
+            [_target_cp_for_record(r.label, config) for r in records], dtype=torch.float32, device=device
         )
     for step in range(config.steps):
         batch_rows = []
@@ -419,10 +467,10 @@ def train(
 
         if feature_cache is None:
             batch_records = [records[row] for row in batch_rows]
-            batch = encode_batch(batch_records)
+            batch = _batch_to_device(encode_batch(batch_records), device)
             target_cps = torch.tensor(
                 [_target_cp_for_record(r.label, config) for r in batch_records],
-                dtype=torch.float32,
+                dtype=torch.float32, device=device,
             )
             # Phase 4-WDL (RQ-4): blend in PositionLabel.wdl where present. has_wdl gates
             # the blend to only records that actually carry a wdl value -- records without
@@ -430,19 +478,21 @@ def train(
             # isolation discipline mate_weight's is_mate mask below already establishes.
             # At the default wdl_lambda=1.0 this is an exact no-op (see train()'s docstring).
             has_wdl = torch.tensor(
-                [r.label.wdl is not None for r in batch_records], dtype=torch.float32
+                [r.label.wdl is not None for r in batch_records], dtype=torch.float32, device=device
             )
             wdl_values = torch.tensor(
                 [r.label.wdl if r.label.wdl is not None else 0.0 for r in batch_records],
-                dtype=torch.float32,
+                dtype=torch.float32, device=device,
             )
             is_mate = torch.tensor(
-                [r.label.eval_mate is not None for r in batch_records], dtype=torch.float32
+                [r.label.eval_mate is not None for r in batch_records], dtype=torch.float32, device=device
             )
         else:
-            batch = feature_cache.gather(batch_rows)
-            target_cps = cached_target_cps[torch.tensor(batch_rows, dtype=torch.long)]
-            has_wdl, wdl_values, is_mate = feature_cache.label_arrays(batch_rows)
+            batch = _batch_to_device(feature_cache.gather(batch_rows), device)
+            target_cps = cached_target_cps[torch.tensor(batch_rows, dtype=torch.long, device=device)]
+            has_wdl, wdl_values, is_mate = (
+                t.to(device, non_blocking=True) for t in feature_cache.label_arrays(batch_rows)
+            )
         targets = texel_sigmoid(target_cps, config.k)
         blended_targets = config.wdl_lambda * targets + (1.0 - config.wdl_lambda) * wdl_values
         targets = has_wdl * blended_targets + (1.0 - has_wdl) * targets
@@ -498,31 +548,35 @@ def train(
             aux_loss = (has_wdl * per_record_bce).sum() / has_wdl.sum().clamp(min=1.0)
             total_loss = loss + config.aux_wdl_weight * aux_loss
         total_loss.backward()
-        gradient_norm = _gradient_norm(model)
+        is_log_step = (step + 1) % log_interval == 0 or step == config.steps - 1
+        # Only read at a logged step. Computing it on every step costs one device sync per parameter.
+        gradient_norm = _gradient_norm(model) if is_log_step else float("nan")
         optimizer.step()
         model.clip_ft_weights_()
 
         losses.append(loss.item())
 
-        if (step + 1) % log_interval == 0 or step == config.steps - 1:
+        if is_log_step:
             # Deferred import: validator.py imports target_cp/texel_sigmoid from this
             # module, so a module-level import here would be circular.
             from trainer.validation.validator import calibration_report, evaluate_held_out
 
+            # The validator evaluates on the CPU, so a device model is copied there for the diagnostics.
+            eval_model = _cpu_eval_copy(model)
             held_out_loss = held_out_correlation = held_out_rmse = held_out_bias = None
             if held_out_records is not None:
-                held_out_eval = evaluate_held_out(model, held_out_records, config.k)
+                held_out_eval = evaluate_held_out(eval_model, held_out_records, config.k)
                 held_out_loss = held_out_eval.held_out_loss
                 held_out_correlation = held_out_eval.label_correlation
-                held_out_cal = calibration_report(model, held_out_records).overall
+                held_out_cal = calibration_report(eval_model, held_out_records).overall
                 held_out_rmse = held_out_cal.rmse
                 held_out_bias = held_out_cal.signed_mean_error
 
             train_correlation = train_rmse = train_bias = None
             if train_diagnostic_sample is not None:
-                train_eval = evaluate_held_out(model, train_diagnostic_sample, config.k)
+                train_eval = evaluate_held_out(eval_model, train_diagnostic_sample, config.k)
                 train_correlation = train_eval.label_correlation
-                train_cal = calibration_report(model, train_diagnostic_sample).overall
+                train_cal = calibration_report(eval_model, train_diagnostic_sample).overall
                 train_rmse = train_cal.rmse
                 train_bias = train_cal.signed_mean_error
 
@@ -546,7 +600,7 @@ def train(
                 checkpoint_dir.mkdir(parents=True, exist_ok=True)
                 torch.save(
                     {
-                        "model_state_dict": model.state_dict(),
+                        "model_state_dict": _to_cpu(model.state_dict()),
                         "config": asdict(config),
                         "step": step,
                         "experiment_metadata": metadata_dict,
@@ -556,8 +610,8 @@ def train(
 
     torch.save(
         {
-            "model_state_dict": model.state_dict(),
-            "optimizer_state_dict": optimizer.state_dict(),
+            "model_state_dict": _to_cpu(model.state_dict()),
+            "optimizer_state_dict": _to_cpu(optimizer.state_dict()),
             "config": asdict(config),
             "experiment_metadata": metadata_dict,
             "final_loss": losses[-1],

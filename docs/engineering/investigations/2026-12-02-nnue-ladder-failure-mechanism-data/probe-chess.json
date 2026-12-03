@@ -1,0 +1,147 @@
+{
+ "quietness": {
+  "lichess_ladder_holdout_first_20000": {
+   "rows": 20000,
+   "share_in_check": 0.0772,
+   "share_winning_capture_or_promotion": 0.2198,
+   "share_non_quiet_either": 0.2802,
+   "share_mate_label": 0.1865,
+   "quiet": {
+    "nonmate_rows_abs_label_le_1000": 11718,
+    "pearson_material_label": 0.5157,
+    "label_cp_per_material_cp": 0.8833,
+    "share_mate_label_in_subset": 0.1672,
+    "material_imbalance_200_plus_rows": 1239,
+    "share_label_sign_matches_material_when_imbalanced": 0.7264
+   },
+   "non_quiet": {
+    "nonmate_rows_abs_label_le_1000": 4060,
+    "pearson_material_label": 0.2743,
+    "label_cp_per_material_cp": 0.347,
+    "share_mate_label_in_subset": 0.2359,
+    "material_imbalance_200_plus_rows": 1579,
+    "share_label_sign_matches_material_when_imbalanced": 0.5263
+   }
+  },
+  "stage2_quiet_sf_20000": {
+   "rows": 20000,
+   "share_in_check": 0.0305,
+   "share_winning_capture_or_promotion": 0.09,
+   "share_non_quiet_either": 0.1182,
+   "share_mate_label": 0.0335,
+   "quiet": {
+    "nonmate_rows_abs_label_le_1000": 17028,
+    "pearson_material_label": 0.8452,
+    "label_cp_per_material_cp": 0.9772,
+    "share_mate_label_in_subset": 0.029,
+    "material_imbalance_200_plus_rows": 7442,
+    "share_label_sign_matches_material_when_imbalanced": 0.9652
+   },
+   "non_quiet": {
+    "nonmate_rows_abs_label_le_1000": 2196,
+    "pearson_material_label": 0.7939,
+    "label_cp_per_material_cp": 0.9237,
+    "share_mate_label_in_subset": 0.0664,
+    "material_imbalance_200_plus_rows": 1100,
+    "share_label_sign_matches_material_when_imbalanced": 0.9445
+   }
+  }
+ },
+ "games_excluding_first_6_per_run": {
+  "control-e3-repaired": {
+   "games_used": 294,
+   "lost": 248,
+   "lost_with_stable_pawn_deficit": 248,
+   "median_own_move_pawn_deficit": 12.0,
+   "lost_with_stable_300cp_deficit": 248,
+   "median_own_move_300cp_deficit": 25.5,
+   "quartiles_own_move_300cp_deficit": [
+    18.0,
+    25.5,
+    35.0
+   ],
+   "share_300cp_deficit_by_own_move_10": 0.056,
+   "share_300cp_deficit_by_own_move_20": 0.319,
+   "median_nnue_own_score_when_300cp_down": -1.0150000000000001,
+   "share_nnue_own_score_above_minus_half_pawn_when_300cp_down": 0.278,
+   "median_final_material_balance_in_losses": -1230.0,
+   "median_own_moves_in_losses": 45.5
+  },
+  "arm-100000-k62": {
+   "games_used": 54,
+   "lost": 54,
+   "lost_with_stable_pawn_deficit": 54,
+   "median_own_move_pawn_deficit": 5.0,
+   "lost_with_stable_300cp_deficit": 54,
+   "median_own_move_300cp_deficit": 11.0,
+   "quartiles_own_move_300cp_deficit": [
+    6.8,
+    11.0,
+    19.2
+   ],
+   "share_300cp_deficit_by_own_move_10": 0.481,
+   "share_300cp_deficit_by_own_move_20": 0.815,
+   "median_nnue_own_score_when_300cp_down": 0.015000000000000001,
+   "share_nnue_own_score_above_minus_half_pawn_when_300cp_down": 0.833,
+   "median_final_material_balance_in_losses": -1820.0,
+   "median_own_moves_in_losses": 39.0
+  },
+  "arm-100000-k400": {
+   "games_used": 54,
+   "lost": 52,
+   "lost_with_stable_pawn_deficit": 52,
+   "median_own_move_pawn_deficit": 6.0,
+   "lost_with_stable_300cp_deficit": 52,
+   "median_own_move_300cp_deficit": 11.5,
+   "quartiles_own_move_300cp_deficit": [
+    7.2,
+    11.5,
+    15.5
+   ],
+   "share_300cp_deficit_by_own_move_10": 0.481,
+   "share_300cp_deficit_by_own_move_20": 0.942,
+   "median_nnue_own_score_when_300cp_down": -0.16999999999999998,
+   "share_nnue_own_score_above_minus_half_pawn_when_300cp_down": 0.635,
+   "median_final_material_balance_in_losses": -1085.0,
+   "median_own_moves_in_losses": 26.5
+  },
+  "arm-1000000-k62": {
+   "games_used": 54,
+   "lost": 49,
+   "lost_with_stable_pawn_deficit": 49,
+   "median_own_move_pawn_deficit": 5,
+   "lost_with_stable_300cp_deficit": 49,
+   "median_own_move_300cp_deficit": 10,
+   "quartiles_own_move_300cp_deficit": [
+    6.0,
+    10.0,
+    16.0
+   ],
+   "share_300cp_deficit_by_own_move_10": 0.551,
+   "share_300cp_deficit_by_own_move_20": 0.837,
+   "median_nnue_own_score_when_300cp_down": 0.01,
+   "share_nnue_own_score_above_minus_half_pawn_when_300cp_down": 0.898,
+   "median_final_material_balance_in_losses": -1400,
+   "median_own_moves_in_losses": 40
+  },
+  "arm-1000000-k400": {
+   "games_used": 54,
+   "lost": 51,
+   "lost_with_stable_pawn_deficit": 51,
+   "median_own_move_pawn_deficit": 6,
+   "lost_with_stable_300cp_deficit": 51,
+   "median_own_move_300cp_deficit": 12,
+   "quartiles_own_move_300cp_deficit": [
+    7.0,
+    12.0,
+    15.0
+   ],
+   "share_300cp_deficit_by_own_move_10": 0.412,
+   "share_300cp_deficit_by_own_move_20": 0.922,
+   "median_nnue_own_score_when_300cp_down": 0.42,
+   "share_nnue_own_score_above_minus_half_pawn_when_300cp_down": 0.824,
+   "median_final_material_balance_in_losses": -900,
+   "median_own_moves_in_losses": 31
+  }
+ }
+}

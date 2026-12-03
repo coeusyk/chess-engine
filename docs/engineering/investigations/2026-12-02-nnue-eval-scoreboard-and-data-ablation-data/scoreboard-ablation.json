@@ -1,0 +1,628 @@
+{
+ "holdout_sha256": "636c5cde988851095a2fae893aa5338c9c25ce1f974a6e63dfa5bae2b397711a",
+ "rows": {
+  "holdout": {
+   "probe": 4000,
+   "equal": 7875
+  },
+  "games": {
+   "probe": 3130
+  }
+ },
+ "provisional_note": "gates are provisional and unvalidated, see the module docstring",
+ "evaluators": {
+  "classical": {
+   "holdout": {
+    "removal": {
+     "positions": 4000,
+     "pieces": {
+      "p": {
+       "n": 4000,
+       "mean_drop": 90.8,
+       "sd_drop": 47.9,
+       "wrong_sign_share": 0.0085
+      },
+      "n": {
+       "n": 3888,
+       "mean_drop": 417.2,
+       "sd_drop": 31.6,
+       "wrong_sign_share": 0.0
+      },
+      "b": {
+       "n": 3905,
+       "mean_drop": 446.3,
+       "sd_drop": 30.1,
+       "wrong_sign_share": 0.0
+      },
+      "r": {
+       "n": 4000,
+       "mean_drop": 541.4,
+       "sd_drop": 22.7,
+       "wrong_sign_share": 0.0
+      },
+      "q": {
+       "n": 3827,
+       "mean_drop": 1195.9,
+       "sd_drop": 29.9,
+       "wrong_sign_share": 0.0
+      }
+     },
+     "order_ok": true,
+     "pawn_wrong_sign_share": 0.0085,
+     "side_to_move_sum": 34.0
+    },
+    "noise": {
+     "24_plus": {
+      "rows": 6666,
+      "sd": 56.5
+     },
+     "24_27": {
+      "rows": 824,
+      "sd": 70.8
+     },
+     "28_plus": {
+      "rows": 5842,
+      "sd": 54.2
+     }
+    },
+    "ratios": {
+     "24_plus": {
+      "knight_over_sd": 7.38,
+      "rook_over_sd": 9.58
+     },
+     "24_27": {
+      "knight_over_sd": 5.89,
+      "rook_over_sd": 7.65
+     },
+     "28_plus": {
+      "knight_over_sd": 7.7,
+      "rook_over_sd": 9.99
+     }
+    },
+    "gates": {
+     "provisional": true,
+     "piece_order": true,
+     "pawn_error_under_limit": true,
+     "knight_over_sd_at_least_min": true,
+     "limits": {
+      "pawn_error_max": 0.05,
+      "knight_over_sd_min": 1.5,
+      "phase": "24_plus"
+     }
+    }
+   },
+   "games": {
+    "removal": {
+     "positions": 3130,
+     "pieces": {
+      "p": {
+       "n": 3130,
+       "mean_drop": 94.6,
+       "sd_drop": 41.5,
+       "wrong_sign_share": 0.0083
+      },
+      "n": {
+       "n": 2914,
+       "mean_drop": 413.4,
+       "sd_drop": 30.5,
+       "wrong_sign_share": 0.0
+      },
+      "b": {
+       "n": 3096,
+       "mean_drop": 442.0,
+       "sd_drop": 33.0,
+       "wrong_sign_share": 0.0
+      },
+      "r": {
+       "n": 3129,
+       "mean_drop": 538.5,
+       "sd_drop": 25.9,
+       "wrong_sign_share": 0.0
+      },
+      "q": {
+       "n": 2939,
+       "mean_drop": 1179.6,
+       "sd_drop": 32.4,
+       "wrong_sign_share": 0.0
+      }
+     },
+     "order_ok": true,
+     "pawn_wrong_sign_share": 0.0083,
+     "side_to_move_sum": 34.0
+    }
+   }
+  },
+  "control-C0": {
+   "holdout": {
+    "removal": {
+     "positions": 4000,
+     "pieces": {
+      "p": {
+       "n": 4000,
+       "mean_drop": 22.5,
+       "sd_drop": 13.1,
+       "wrong_sign_share": 0.0227
+      },
+      "n": {
+       "n": 3888,
+       "mean_drop": 68.5,
+       "sd_drop": 18.0,
+       "wrong_sign_share": 0.0
+      },
+      "b": {
+       "n": 3905,
+       "mean_drop": 81.9,
+       "sd_drop": 14.0,
+       "wrong_sign_share": 0.0
+      },
+      "r": {
+       "n": 4000,
+       "mean_drop": 107.3,
+       "sd_drop": 17.4,
+       "wrong_sign_share": 0.0
+      },
+      "q": {
+       "n": 3827,
+       "mean_drop": 200.6,
+       "sd_drop": 23.3,
+       "wrong_sign_share": 0.0
+      }
+     },
+     "order_ok": true,
+     "pawn_wrong_sign_share": 0.0227,
+     "side_to_move_sum": 34.4
+    },
+    "noise": {
+     "24_plus": {
+      "rows": 6666,
+      "sd": 30.9
+     },
+     "24_27": {
+      "rows": 824,
+      "sd": 40.5
+     },
+     "28_plus": {
+      "rows": 5842,
+      "sd": 29.2
+     }
+    },
+    "ratios": {
+     "24_plus": {
+      "knight_over_sd": 2.22,
+      "rook_over_sd": 3.47
+     },
+     "24_27": {
+      "knight_over_sd": 1.69,
+      "rook_over_sd": 2.65
+     },
+     "28_plus": {
+      "knight_over_sd": 2.35,
+      "rook_over_sd": 3.67
+     }
+    },
+    "gates": {
+     "provisional": true,
+     "piece_order": true,
+     "pawn_error_under_limit": true,
+     "knight_over_sd_at_least_min": true,
+     "limits": {
+      "pawn_error_max": 0.05,
+      "knight_over_sd_min": 1.5,
+      "phase": "24_plus"
+     }
+    }
+   },
+   "games": {
+    "removal": {
+     "positions": 3130,
+     "pieces": {
+      "p": {
+       "n": 3130,
+       "mean_drop": 26.9,
+       "sd_drop": 11.4,
+       "wrong_sign_share": 0.0045
+      },
+      "n": {
+       "n": 2914,
+       "mean_drop": 78.3,
+       "sd_drop": 17.2,
+       "wrong_sign_share": 0.0
+      },
+      "b": {
+       "n": 3096,
+       "mean_drop": 90.3,
+       "sd_drop": 13.6,
+       "wrong_sign_share": 0.0
+      },
+      "r": {
+       "n": 3129,
+       "mean_drop": 118.5,
+       "sd_drop": 16.3,
+       "wrong_sign_share": 0.0
+      },
+      "q": {
+       "n": 2939,
+       "mean_drop": 217.3,
+       "sd_drop": 22.7,
+       "wrong_sign_share": 0.0
+      }
+     },
+     "order_ok": true,
+     "pawn_wrong_sign_share": 0.0045,
+     "side_to_move_sum": 27.7
+    },
+    "corr_with_classical": 0.7482,
+    "mean_abs_diff_to_classical_cp": 216.0
+   }
+  },
+  "A-100k-lichess-k400": {
+   "holdout": {
+    "removal": {
+     "positions": 4000,
+     "pieces": {
+      "p": {
+       "n": 4000,
+       "mean_drop": 31.4,
+       "sd_drop": 22.6,
+       "wrong_sign_share": 0.0118
+      },
+      "n": {
+       "n": 3888,
+       "mean_drop": 57.8,
+       "sd_drop": 36.7,
+       "wrong_sign_share": 0.0008
+      },
+      "b": {
+       "n": 3905,
+       "mean_drop": 82.0,
+       "sd_drop": 31.6,
+       "wrong_sign_share": 0.0
+      },
+      "r": {
+       "n": 4000,
+       "mean_drop": 86.0,
+       "sd_drop": 29.7,
+       "wrong_sign_share": 0.0
+      },
+      "q": {
+       "n": 3827,
+       "mean_drop": 181.2,
+       "sd_drop": 45.8,
+       "wrong_sign_share": 0.0
+      }
+     },
+     "order_ok": true,
+     "pawn_wrong_sign_share": 0.0118,
+     "side_to_move_sum": 63.7
+    },
+    "noise": {
+     "24_plus": {
+      "rows": 6666,
+      "sd": 50.1
+     },
+     "24_27": {
+      "rows": 824,
+      "sd": 91.2
+     },
+     "28_plus": {
+      "rows": 5842,
+      "sd": 41.0
+     }
+    },
+    "ratios": {
+     "24_plus": {
+      "knight_over_sd": 1.15,
+      "rook_over_sd": 1.72
+     },
+     "24_27": {
+      "knight_over_sd": 0.63,
+      "rook_over_sd": 0.94
+     },
+     "28_plus": {
+      "knight_over_sd": 1.41,
+      "rook_over_sd": 2.1
+     }
+    },
+    "gates": {
+     "provisional": true,
+     "piece_order": true,
+     "pawn_error_under_limit": true,
+     "knight_over_sd_at_least_min": false,
+     "limits": {
+      "pawn_error_max": 0.05,
+      "knight_over_sd_min": 1.5,
+      "phase": "24_plus"
+     }
+    }
+   },
+   "games": {
+    "removal": {
+     "positions": 3130,
+     "pieces": {
+      "p": {
+       "n": 3130,
+       "mean_drop": 34.7,
+       "sd_drop": 23.5,
+       "wrong_sign_share": 0.0134
+      },
+      "n": {
+       "n": 2914,
+       "mean_drop": 69.2,
+       "sd_drop": 36.2,
+       "wrong_sign_share": 0.0007
+      },
+      "b": {
+       "n": 3096,
+       "mean_drop": 86.3,
+       "sd_drop": 33.7,
+       "wrong_sign_share": 0.0
+      },
+      "r": {
+       "n": 3129,
+       "mean_drop": 94.1,
+       "sd_drop": 31.3,
+       "wrong_sign_share": 0.0
+      },
+      "q": {
+       "n": 2939,
+       "mean_drop": 193.6,
+       "sd_drop": 52.3,
+       "wrong_sign_share": 0.0
+      }
+     },
+     "order_ok": true,
+     "pawn_wrong_sign_share": 0.0134,
+     "side_to_move_sum": 63.4
+    },
+    "corr_with_classical": 0.2411,
+    "mean_abs_diff_to_classical_cp": 247.9
+   }
+  },
+  "B-100k-quiet-k400": {
+   "holdout": {
+    "removal": {
+     "positions": 4000,
+     "pieces": {
+      "p": {
+       "n": 4000,
+       "mean_drop": 44.3,
+       "sd_drop": 17.0,
+       "wrong_sign_share": 0.002
+      },
+      "n": {
+       "n": 3888,
+       "mean_drop": 48.8,
+       "sd_drop": 24.3,
+       "wrong_sign_share": 0.0013
+      },
+      "b": {
+       "n": 3905,
+       "mean_drop": 74.5,
+       "sd_drop": 17.6,
+       "wrong_sign_share": 0.0005
+      },
+      "r": {
+       "n": 4000,
+       "mean_drop": 15.0,
+       "sd_drop": 11.4,
+       "wrong_sign_share": 0.0065
+      },
+      "q": {
+       "n": 3827,
+       "mean_drop": 69.4,
+       "sd_drop": 11.9,
+       "wrong_sign_share": 0.0
+      }
+     },
+     "order_ok": false,
+     "pawn_wrong_sign_share": 0.002,
+     "side_to_move_sum": 38.2
+    },
+    "noise": {
+     "24_plus": {
+      "rows": 6666,
+      "sd": 39.9
+     },
+     "24_27": {
+      "rows": 824,
+      "sd": 61.0
+     },
+     "28_plus": {
+      "rows": 5842,
+      "sd": 35.9
+     }
+    },
+    "ratios": {
+     "24_plus": {
+      "knight_over_sd": 1.22,
+      "rook_over_sd": 0.38
+     },
+     "24_27": {
+      "knight_over_sd": 0.8,
+      "rook_over_sd": 0.25
+     },
+     "28_plus": {
+      "knight_over_sd": 1.36,
+      "rook_over_sd": 0.42
+     }
+    },
+    "gates": {
+     "provisional": true,
+     "piece_order": false,
+     "pawn_error_under_limit": true,
+     "knight_over_sd_at_least_min": false,
+     "limits": {
+      "pawn_error_max": 0.05,
+      "knight_over_sd_min": 1.5,
+      "phase": "24_plus"
+     }
+    }
+   },
+   "games": {
+    "removal": {
+     "positions": 3130,
+     "pieces": {
+      "p": {
+       "n": 3130,
+       "mean_drop": 47.7,
+       "sd_drop": 19.1,
+       "wrong_sign_share": 0.0
+      },
+      "n": {
+       "n": 2914,
+       "mean_drop": 55.8,
+       "sd_drop": 23.7,
+       "wrong_sign_share": 0.0
+      },
+      "b": {
+       "n": 3096,
+       "mean_drop": 74.8,
+       "sd_drop": 19.6,
+       "wrong_sign_share": 0.0016
+      },
+      "r": {
+       "n": 3129,
+       "mean_drop": 19.5,
+       "sd_drop": 13.3,
+       "wrong_sign_share": 0.0045
+      },
+      "q": {
+       "n": 2939,
+       "mean_drop": 72.0,
+       "sd_drop": 16.1,
+       "wrong_sign_share": 0.0
+      }
+     },
+     "order_ok": false,
+     "pawn_wrong_sign_share": 0.0,
+     "side_to_move_sum": 35.4
+    },
+    "corr_with_classical": 0.2324,
+    "mean_abs_diff_to_classical_cp": 228.3
+   }
+  },
+  "C-mixed-original-k400": {
+   "holdout": {
+    "removal": {
+     "positions": 4000,
+     "pieces": {
+      "p": {
+       "n": 4000,
+       "mean_drop": 50.3,
+       "sd_drop": 15.9,
+       "wrong_sign_share": 0.0045
+      },
+      "n": {
+       "n": 3888,
+       "mean_drop": 41.0,
+       "sd_drop": 42.1,
+       "wrong_sign_share": 0.25
+      },
+      "b": {
+       "n": 3905,
+       "mean_drop": 74.5,
+       "sd_drop": 34.4,
+       "wrong_sign_share": 0.0
+      },
+      "r": {
+       "n": 4000,
+       "mean_drop": 56.6,
+       "sd_drop": 23.5,
+       "wrong_sign_share": 0.0
+      },
+      "q": {
+       "n": 3827,
+       "mean_drop": 134.3,
+       "sd_drop": 26.2,
+       "wrong_sign_share": 0.0
+      }
+     },
+     "order_ok": false,
+     "pawn_wrong_sign_share": 0.0045,
+     "side_to_move_sum": 40.1
+    },
+    "noise": {
+     "24_plus": {
+      "rows": 6666,
+      "sd": 66.6
+     },
+     "24_27": {
+      "rows": 824,
+      "sd": 102.9
+     },
+     "28_plus": {
+      "rows": 5842,
+      "sd": 59.8
+     }
+    },
+    "ratios": {
+     "24_plus": {
+      "knight_over_sd": 0.62,
+      "rook_over_sd": 0.85
+     },
+     "24_27": {
+      "knight_over_sd": 0.4,
+      "rook_over_sd": 0.55
+     },
+     "28_plus": {
+      "knight_over_sd": 0.69,
+      "rook_over_sd": 0.95
+     }
+    },
+    "gates": {
+     "provisional": true,
+     "piece_order": false,
+     "pawn_error_under_limit": true,
+     "knight_over_sd_at_least_min": false,
+     "limits": {
+      "pawn_error_max": 0.05,
+      "knight_over_sd_min": 1.5,
+      "phase": "24_plus"
+     }
+    }
+   },
+   "games": {
+    "removal": {
+     "positions": 3130,
+     "pieces": {
+      "p": {
+       "n": 3130,
+       "mean_drop": 56.0,
+       "sd_drop": 16.5,
+       "wrong_sign_share": 0.001
+      },
+      "n": {
+       "n": 2914,
+       "mean_drop": 51.9,
+       "sd_drop": 42.6,
+       "wrong_sign_share": 0.1671
+      },
+      "b": {
+       "n": 3096,
+       "mean_drop": 82.1,
+       "sd_drop": 35.6,
+       "wrong_sign_share": 0.0
+      },
+      "r": {
+       "n": 3129,
+       "mean_drop": 66.0,
+       "sd_drop": 26.7,
+       "wrong_sign_share": 0.0
+      },
+      "q": {
+       "n": 2939,
+       "mean_drop": 147.7,
+       "sd_drop": 32.3,
+       "wrong_sign_share": 0.0
+      }
+     },
+     "order_ok": false,
+     "pawn_wrong_sign_share": 0.001,
+     "side_to_move_sum": 22.8
+    },
+    "corr_with_classical": 0.2114,
+    "mean_abs_diff_to_classical_cp": 228.9
+   }
+  }
+ }
+}
