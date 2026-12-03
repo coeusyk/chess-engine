@@ -750,7 +750,9 @@ public class Searcher {
             // Only active when a TimeManager is present (clock-based search) and once
             // we have at least depth 5 so the best move is reliable.
             if (timeManager != null && depth >= 5 && previousBestMove != null) {
-                boolean sameMove = previousBestMove.equals(bestMoveBeforeDepth);
+                // Move has no equals(), so Object.equals compared references and never matched: the root move is a
+                // fresh object each depth. sameMove compares squares and reaction, as the root ordering does.
+                boolean sameMove = bestMoveBeforeDepth != null && sameMove(previousBestMove, bestMoveBeforeDepth);
                 if (sameMove) {
                     stableDepthCount++;
                 } else {
@@ -770,6 +772,7 @@ public class Searcher {
                     scale = 1.0;
                 }
                 timeManager.setStabilityScale(scale);
+                timeStats.recordStabilityScale(scale);
             }
 
             // Stop before starting the next depth if the soft time budget or node budget is

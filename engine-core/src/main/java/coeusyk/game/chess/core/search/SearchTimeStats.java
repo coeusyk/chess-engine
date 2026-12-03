@@ -44,6 +44,9 @@ public final class SearchTimeStats {
      * in 0 ms with 0 cumulative nodes, which looks exactly like a depth that never ran.
      */
     public final boolean[] completedAtDepth = new boolean[MAX_DEPTH_SLOTS];
+    /** Lowest and highest best-move stability scale the search applied to the soft limit (1.0 when none was set). */
+    public double stabilityScaleLow = 1.0;
+    public double stabilityScaleHigh = 1.0;
 
     void reset() {
         completedIterations = 0;
@@ -59,6 +62,13 @@ public final class SearchTimeStats {
         java.util.Arrays.fill(elapsedMsAtDepth, 0L);
         java.util.Arrays.fill(nodesAtDepth, 0L);
         java.util.Arrays.fill(completedAtDepth, false);
+        stabilityScaleLow = 1.0;
+        stabilityScaleHigh = 1.0;
+    }
+
+    void recordStabilityScale(double scale) {
+        stabilityScaleLow = Math.min(stabilityScaleLow, scale);
+        stabilityScaleHigh = Math.max(stabilityScaleHigh, scale);
     }
 
     void recordCompletedDepth(int depth, long elapsedMs, long cumulativeNodes) {
@@ -103,6 +113,8 @@ public final class SearchTimeStats {
                 + " tail_ms=" + Math.max(0L, finalElapsedMs - lastDepthElapsed)
                 + " soft_ms=" + softLimitMs
                 + " hard_ms=" + hardLimitMs
+                + " scale_low=" + stabilityScaleLow
+                + " scale_high=" + stabilityScaleHigh
                 + " depth_trace=" + depthTrace();
     }
 }
