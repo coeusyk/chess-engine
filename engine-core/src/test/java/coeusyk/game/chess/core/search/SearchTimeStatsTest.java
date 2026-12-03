@@ -35,6 +35,19 @@ class SearchTimeStatsTest {
     }
 
     @Test
+    void aDepthFinishedInZeroMillisecondsWithNoNodesIsStillInTheTrace() {
+        // A warm search finishes depth 1 in 0 ms with 0 cumulative nodes; it must not read as "never ran".
+        SearchTimeStats stats = new SearchTimeStats();
+        stats.recordCompletedDepth(1, 0L, 0L);
+        stats.recordCompletedDepth(2, 3L, 77L);
+        assertTrue(stats.completedAtDepth[1]);
+        assertFalse(stats.completedAtDepth[3]);
+        assertEquals("1:0:0,2:3:77", stats.depthTrace());
+        stats.reset();
+        assertEquals("-", stats.depthTrace());
+    }
+
+    @Test
     void hardStopMidIterationRecordsTheAbortedIterationAndItsRootMoves() {
         Searcher searcher = new Searcher();
         searcher.setTranspositionTableSizeMb(16);
