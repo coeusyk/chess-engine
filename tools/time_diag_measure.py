@@ -153,7 +153,7 @@ def main(argv) -> int:
         send("position fen " + fen)
         wtime, btime = clocks[index]
         send(f"go wtime {wtime} btime {btime} winc {inc_ms} binc {inc_ms}")
-        wait_for("bestmove", BESTMOVE_TIMEOUT_S)
+        bestmove_line = wait_for("bestmove", BESTMOVE_TIMEOUT_S)
         diag, end = None, time.time() + TIMEDIAG_WAIT_S
         while diag is None and time.time() < end:
             try:
@@ -165,6 +165,7 @@ def main(argv) -> int:
         if index >= warmup and diag is not None:
             diag["fen"] = fen
             diag["clock_ms"] = wtime if fen.split()[1] == "w" else btime
+            diag["bestmove"] = bestmove_line.split()[1] if len(bestmove_line.split()) > 1 else ""
             records.append(diag)
     send("quit")
     try:
@@ -192,6 +193,15 @@ def main(argv) -> int:
         "share_with_full_window_fallback": round(sum(int(r["asp_full_window"]) > 0 for r in records) / n, 4) if n else None,
         "mean_asp_wasted_nodes": round(sum(num(r, "asp_wasted_nodes") for r in records) / n, 1) if n else None,
         "mean_completed_depth": round(sum(num(r, "completed_depth") for r in records) / n, 2) if n else None,
+        # Hard limit behavior and answer validity: how far past the hard limit the longest search ran, how many ran past it
+        # by more than 15 ms, and how many searches answered with no move (a bestmove of 0000 or an empty move).
+        "max_hard_overrun_ms": max((num(r, "elapsed_ms") - num(r, "hard_ms") for r in records), default=None),
+        "searches_over_hard_by_15ms": sum(num(r, "elapsed_ms") - num(r, "hard_ms") > 15 for r in records),
+        "searches_without_a_move": sum(r.get("bestmove", "") in ("", "0000", "(none)") for r in records),
+        "share_partial_adopted": round(sum(r.get("partial_adopted") == "true" for r in records) / n, 4) if n else None,
+        "share_partial_changed_move": round(sum(r.get("partial_changed_move") == "true" for r in records) / n, 4) if n else None,
+        "share_scale_below_1": round(sum(float(r.get("scale_low", 1.0)) < 1.0 for r in records) / n, 4) if n else None,
+        "mean_unused_soft_share": round(sum(max(0.0, 1.0 - num(r, "elapsed_ms") / max(1.0, num(r, "soft_ms"))) for r in records) / n, 4) if n else None,
     }
     out_path.write_text(json.dumps({"summary": summary, "records": records}, indent=1) + "\n", encoding="ascii")
     print(json.dumps(summary, indent=1))
