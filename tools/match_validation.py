@@ -18,7 +18,16 @@ States (see docs/superpowers/plans/2026-11-25-319-sprt-completion-integrity.md):
   INVALID_EVIDENCE   missing, empty or unparseable files, duplicates, unknown termination, a contradiction
                      between log and PGN or inside the log, final statistics that do not match the PGN
 
-Usage: python match_validation.py --log LOG --pgn PGN [--expected-games N] [--sprt] [--max-unterminated N]
+A run the operator stopped on purpose (`--stop-requested`, set by the launchers when a stop was delivered) is
+still INTERRUPTED and never a success, but it is not INVALID_EVIDENCE for one reason: Cute Chess writes the PGN in
+game order, so a game that finishes behind a game still in flight is in the log and not yet in the PGN, and the
+stop discards it. The log says exactly which games those are (`Started game N` without `Finished game N`), so the
+games finished behind the first unfinished one are accounted for by number and the Score line is checked against the
+PGN plus those games. A game finished before the first unfinished one and missing from the PGN is still a contradiction.
+(The 2026-12-03 #267 SPRT stop left 5,007 finished games in the log and 5,005 in the PGN: games 5008 and 5010 finished
+behind the in-flight games 5006 and 5007.)
+
+Usage: python match_validation.py --log LOG --pgn PGN [--expected-games N] [--sprt] [--max-unterminated N] [--stop-requested]
 Exit status 0 only for COMPLETE_CAP and COMPLETE_BOUNDARY.
 """
 
@@ -73,6 +82,8 @@ _PGN_CLASSES = {"": NORMAL, "normal": NORMAL, "adjudication": ADJUDICATION, "tim
                 "rules infraction": RULES_INFRACTION, "abandoned": ABANDONED, "unterminated": UNTERMINATED}
 
 _FINISHED = re.compile(r"^Finished game (\d+) \((\S+) vs (\S+)\): (1-0|0-1|1/2-1/2|\*) \{(.*)\}$")
+_STARTED = re.compile(r"^Started game (\d+) of ")
+_FINISHED_NUMBER = re.compile(r"^Finished game (\d+) ")
 _SCORE = re.compile(r"^Score of (\S+) vs (\S+): (\d+) - (\d+) - (\d+)\s+\[[0-9.]+\]\s+(\d+)$")
 _SPRT = re.compile(r"^SPRT: llr (-?[0-9.]+) \([^)]*\), lbound (-?[0-9.]+), ubound (-?[0-9.]+)(?: - (H[01]) was accepted)?$")
 # Cute Chess 1.5.1 prints this exact line every rating interval of a match run without `-sprt` (the test is inactive).
@@ -91,6 +102,9 @@ class RunVerdict:
     orphan_openings: int = 0  # excess finished games per opening, summed, before in-flight explanations
     unexplained_orphans: int = 0
     complete_pairs: int = 0
+    stop_requested: bool = False
+    unrecorded: List[int] = field(default_factory=list)  # finished in the log, never written to the PGN (stop only)
+    in_flight: List[int] = field(default_factory=list)   # started in the log, never finished (stop only)
     reasons: List[str] = field(default_factory=list)
     notes: List[str] = field(default_factory=list)
 
@@ -172,6 +186,18 @@ def parse_log(log_text: str):
     return games, score, sprt, last_line == "Finished match"
 
 
+def unfinished_games(log_text: str) -> List[int]:
+    """Numbers of the games the log started and never finished, ascending."""
+    started, finished = set(), set()
+    for raw in log_text.splitlines():
+        line = raw.strip()
+        for regex, into in ((_STARTED, started), (_FINISHED_NUMBER, finished)):
+            m = regex.match(line)
+            if m:
+                into.add(int(m.group(1)))
+    return sorted(started - finished)
+
+
 def parse_pgn(pgn_text: str) -> List[_Game]:
     games: List[_Game] = []
     seen = set()
@@ -242,7 +268,7 @@ def _opening_pairs(finished: List[_Game], unterminated: List[_Game], engines: Tu
 
 
 def classify_run(log_text: Optional[str], pgn_text: Optional[str], expected_games: Optional[int] = None,
-                 sprt: bool = False, max_unterminated: Optional[int] = None) -> RunVerdict:
+                 sprt: bool = False, max_unterminated: Optional[int] = None, stop_requested: bool = False) -> RunVerdict:
     if not log_text or not log_text.strip():
         return RunVerdict(INVALID_EVIDENCE, reasons=["the log is missing or empty"])
     if not pgn_text or not pgn_text.strip():
@@ -252,6 +278,14 @@ def classify_run(log_text: Optional[str], pgn_text: Optional[str], expected_game
         pgn_games = parse_pgn(pgn_text)
         if not log_games:
             raise _Invalid("the log has no finished game")
+        in_flight: List[int] = []
+        unrecorded: List[Tuple[int, str, str, str, str]] = []
+        if stop_requested:
+            in_flight = unfinished_games(log_text)
+            if in_flight:
+                # The PGN is written in game order: whatever finished behind the first unfinished game was not written.
+                unrecorded = [g for g in log_games if g[0] > in_flight[0]]
+                log_games = [g for g in log_games if g[0] < in_flight[0]]
         log_key = Counter((w, b, r, c) for _, w, b, r, c in log_games)
         pgn_key = Counter((g.white, g.black, g.result, g.cls) for g in pgn_games)
         log_only, pgn_only = log_key - pgn_key, pgn_key - log_key
@@ -271,12 +305,12 @@ def classify_run(log_text: Optional[str], pgn_text: Optional[str], expected_game
         if sorted((a, b)) != names:
             raise _Invalid("the Score line names different engines than the games")
         wins = losses = draws = 0
-        for g in pgn_games:
-            if g.result == "*":
+        for white, result in [(g.white, g.result) for g in pgn_games] + [(g[1], g[3]) for g in unrecorded]:
+            if result == "*":
                 continue
-            if g.result == "1/2-1/2":
+            if result == "1/2-1/2":
                 draws += 1
-            elif (g.result == "1-0") == (g.white == a):
+            elif (result == "1-0") == (white == a):
                 wins += 1
             else:
                 losses += 1
@@ -306,7 +340,12 @@ def classify_run(log_text: Optional[str], pgn_text: Optional[str], expected_game
     unexplained = sum(max(0, count - log_only_whites[white]) for white, count in unexplained_by_white.items())
     verdict = RunVerdict(INTERRUPTED, games=wins + losses + draws, unterminated=len(unterminated) + log_only_unterminated,
                          abandoned=len(abandoned), orphan_openings=orphans, unexplained_orphans=unexplained,
-                         complete_pairs=pairs)
+                         complete_pairs=pairs, stop_requested=stop_requested,
+                         unrecorded=sorted(g[0] for g in unrecorded), in_flight=in_flight)
+    if stop_requested:
+        verdict.notes.append(f"stopped on request: {len(finished)} finished games in the PGN, {len(unrecorded)} finished "
+                             f"but never written to it (games {', '.join(map(str, verdict.unrecorded)) or 'none'}), "
+                             f"{len(in_flight)} in flight and discarded (games {', '.join(map(str, in_flight)) or 'none'})")
     boundary = sprt_line is not None and sprt_line[3] is not None
     if not normal_end:
         verdict.reasons.append("the log does not end with 'Finished match'")
@@ -341,11 +380,11 @@ def classify_run(log_text: Optional[str], pgn_text: Optional[str], expected_game
 
 
 def classify_files(log_path: str, pgn_path: str, expected_games: Optional[int] = None, sprt: bool = False,
-                   max_unterminated: Optional[int] = None) -> RunVerdict:
+                   max_unterminated: Optional[int] = None, stop_requested: bool = False) -> RunVerdict:
     def read(path: str) -> Optional[str]:
         p = Path(path)
         return p.read_text(encoding="utf-8", errors="replace") if p.is_file() else None
-    return classify_run(read(log_path), read(pgn_path), expected_games, sprt, max_unterminated)
+    return classify_run(read(log_path), read(pgn_path), expected_games, sprt, max_unterminated, stop_requested)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -355,8 +394,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p.add_argument("--expected-games", type=int, default=None)
     p.add_argument("--sprt", action="store_true")
     p.add_argument("--max-unterminated", type=int, default=None)
+    p.add_argument("--stop-requested", action="store_true", help="The operator stopped the run on purpose (see the module docstring).")
     args = p.parse_args(argv)
-    verdict = classify_files(args.log, args.pgn, args.expected_games, args.sprt, args.max_unterminated)
+    verdict = classify_files(args.log, args.pgn, args.expected_games, args.sprt, args.max_unterminated, args.stop_requested)
     print(verdict.describe())
     return 0 if verdict.success else 1
 
