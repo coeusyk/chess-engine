@@ -24,7 +24,7 @@ class MoveOrdererRecursiveMetadataTest {
 
         MoveOrderer orderer = new MoveOrderer();
         int[][] killers = new int[128][2];
-        int[][] history = new int[7][64];
+        int[][] history = new QuietHistory().table();
 
         // A TT-preferred quiet sibling gives the child enough legal moves to overwrite
         // the parent's later capture slot, matching the Searcher ordering path.

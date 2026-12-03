@@ -8,6 +8,7 @@ import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.models.Piece;
 import coeusyk.game.chess.core.movegen.MovesGenerator;
 import coeusyk.game.chess.core.search.IterationInfo;
+import coeusyk.game.chess.core.search.QuietHistory;
 import coeusyk.game.chess.core.search.SearchNodeBudget;
 import coeusyk.game.chess.core.search.SearchResult;
 import coeusyk.game.chess.core.search.Searcher;
@@ -88,6 +89,13 @@ public class UciApplication {
     // Shared transposition table — a single instance sized by Hash setoption,
     // cleared on ucinewgame, and injected into every Searcher (main + helpers).
     private final TranspositionTable sharedTT = new TranspositionTable(64, SMP_DIAGNOSTICS);
+
+    // Quiet history lives for a game: one table for the main searcher and one per Lazy SMP helper slot, handed to
+    // each new Searcher and cleared with the transposition table. A table is only ever touched by the thread that
+    // searches with it, and handleGo joins the previous worker and its helpers before a new go starts, so a
+    // table is never used by two searches at once.
+    private final QuietHistory mainQuietHistory = new QuietHistory();
+    private final java.util.List<QuietHistory> helperQuietHistories = new java.util.ArrayList<>();
     private final AtomicLong searchSequence = new AtomicLong();
 
     // Number of physical (logical) processors available to this JVM.
@@ -281,7 +289,9 @@ public class UciApplication {
                 // Full TT clear (not just age-bump) ensures no stale entries from
                 // the previous game are visible to the next game's search.
                 sharedTT.clear();
-                // Searcher history is reset by constructing a new Searcher per go.
+                // Quiet history is per game, so it is cleared here. Killers and correction history still start
+                // empty because a new Searcher is constructed per go.
+                clearQuietHistories();
                 openingBook.close();
                 session = null;
             } else if (line.startsWith("position")) {
@@ -938,6 +948,7 @@ public class UciApplication {
                     ? "Classical" : "NNUE:" + evalFile + "#" + nnueNetworkForSearch.networkUuid();
             if (!evaluatorIdentity.equals(tableEvaluatorIdentity)) {
                 sharedTT.clear();
+                clearQuietHistories();
                 tableEvaluatorIdentity = evaluatorIdentity;
                 System.out.println("info string transposition table cleared: evaluator changed");
             }
@@ -975,6 +986,7 @@ public class UciApplication {
                     // diverge earlier, improving TT utilisation.
                     final int startDepth = (i % 2 == 1) ? (i / 2) + 2 : 1;
                     final int helperId = i;
+                    final QuietHistory helperQuietHistory = helperQuietHistory(i);
                     long submittedNanos = SMP_DIAGNOSTICS ? System.nanoTime() : 0L;
                     if (SMP_DIAGNOSTICS) {
                         helperSubmissions.incrementAndGet();
@@ -996,6 +1008,7 @@ public class UciApplication {
                         try {
                             Searcher helper = new Searcher();
                             helper.setSharedTranspositionTable(sharedTT);
+                            helper.setQuietHistory(helperQuietHistory);
                             helper.setPawnHashSizeMb(pawnHashSizeMb);
                             helper.setContempt(contempt);
                             if (nnueNetworkForSearch != null) {
@@ -1093,6 +1106,7 @@ public class UciApplication {
 
             Searcher searcher = new Searcher();
             searcher.setSharedTranspositionTable(sharedTT);
+            searcher.setQuietHistory(mainQuietHistory);
             searcher.setPawnHashSizeMb(pawnHashSizeMb);
             searcher.setContempt(contempt);
             if (nnueNetworkForSearch != null) {
@@ -1242,6 +1256,26 @@ public class UciApplication {
      * and skipping or dropping it would leave the next command running against stale state. Only quit and end of
      * input use the bounded {@link #stopAndJoinSearch()} on its own.
      */
+    /** The history table of Lazy SMP helper slot {@code slot} (1-based), created on first use. Called by the search worker. */
+    private QuietHistory helperQuietHistory(int slot) {
+        synchronized (helperQuietHistories) {
+            while (helperQuietHistories.size() < slot) {
+                helperQuietHistories.add(new QuietHistory());
+            }
+            return helperQuietHistories.get(slot - 1);
+        }
+    }
+
+    /** Forgets all quiet history. Callers run it with no search active (after drainSearch, or in the worker before helpers start). */
+    private void clearQuietHistories() {
+        mainQuietHistory.clear();
+        synchronized (helperQuietHistories) {
+            for (QuietHistory history : helperQuietHistories) {
+                history.clear();
+            }
+        }
+    }
+
     private void drainSearch() {
         if (stopAndJoinSearch()) {
             return;

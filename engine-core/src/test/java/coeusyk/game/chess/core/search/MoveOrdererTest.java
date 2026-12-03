@@ -19,7 +19,7 @@ class MoveOrdererTest {
         List<Move> legalMoves = new MovesGenerator(board).getActiveMoves(board.getActiveColor());
 
         MoveOrderer orderer = new MoveOrderer();
-        List<Move> ordered = orderer.orderMoves(board, legalMoves, 0, null, new Move[128][2], new int[7][64]);
+        List<Move> ordered = orderer.orderMoves(board, legalMoves, 0, null, new Move[128][2], new QuietHistory().table());
 
         // e4xd5 (captures queen) should outrank e4xf5 (captures rook).
         assertEquals(36, ordered.get(0).startSquare);
@@ -33,7 +33,7 @@ class MoveOrdererTest {
 
         MoveOrderer orderer = new MoveOrderer();
         Move ttMove = findMove(legalMoves, 52, 36); // e2e4 with exact reaction
-        List<Move> ordered = orderer.orderMoves(board, legalMoves, 0, ttMove, new Move[128][2], new int[7][64]);
+        List<Move> ordered = orderer.orderMoves(board, legalMoves, 0, ttMove, new Move[128][2], new QuietHistory().table());
 
         assertEquals(52, ordered.get(0).startSquare);
         assertEquals(36, ordered.get(0).targetSquare);
@@ -48,8 +48,8 @@ class MoveOrdererTest {
         Move losingCapture = findMove(legalMoves, 37, 20); // Nf4xe6
         Move quietMove = findMove(legalMoves, 60, 59); // Ke1-d1
 
-        int captureScore = orderer.scoreMove(board, losingCapture, 0, null, new Move[128][2], new int[7][64]);
-        int quietScore = orderer.scoreMove(board, quietMove, 0, null, new Move[128][2], new int[7][64]);
+        int captureScore = orderer.scoreMove(board, losingCapture, 0, null, new Move[128][2], new QuietHistory().table());
+        int quietScore = orderer.scoreMove(board, quietMove, 0, null, new Move[128][2], new QuietHistory().table());
 
         assertTrue(captureScore < quietScore);
     }

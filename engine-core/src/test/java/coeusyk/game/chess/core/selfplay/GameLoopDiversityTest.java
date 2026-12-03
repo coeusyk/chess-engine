@@ -3,7 +3,6 @@ package coeusyk.game.chess.core.selfplay;
 import coeusyk.game.chess.core.eval.nnue.NnueEvaluator;
 import coeusyk.game.chess.core.eval.nnue.NnueNetwork;
 import coeusyk.game.chess.core.eval.nnue.TestNetworks;
-import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.search.Searcher;
 import coeusyk.game.chess.core.selfplay.vspr.GameFrame;
 import coeusyk.game.chess.core.selfplay.vspr.PlayedMoveDecision;
