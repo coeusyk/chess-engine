@@ -47,6 +47,8 @@ public class Searcher {
     private static final int ASPIRATION_INITIAL_DELTA_CP = 25;
     private static final int NULL_MOVE_DEPTH_THRESHOLD = 4; // C-5 SPRT: threshold=4 won (+90.3 Elo vs baseline, H1 accepted)
     private static final int MAX_LEGAL_MOVES = 256;
+    // Quiets remembered per node for the history malus; later ones simply get no malus.
+    private static final int MAX_QUIETS_TRACKED = 64;
     private static final int FUTILITY_MARGIN_DEPTH_1 = 150;
     private static final int FUTILITY_MARGIN_DEPTH_2 = 300;
     private static final int RAZOR_MARGIN_DEPTH_1 = 300;
@@ -192,7 +194,10 @@ public class Searcher {
     private final MoveOrderer moveOrderer = new MoveOrderer();
     private final StaticExchangeEvaluator staticExchangeEvaluator = new StaticExchangeEvaluator();
     private final int[][] killerMoves = initKillerMoves();
-    private final int[][] historyHeuristic = new int[7][64];
+    // Quiet history may outlive this Searcher: the UCI layer injects a per-game table and clears it on ucinewgame.
+    private QuietHistory quietHistory = new QuietHistory();
+    private int[][] historyHeuristic = quietHistory.table();
+    private final int[][] quietsTried = new int[MAX_PLY][MAX_QUIETS_TRACKED];
     private final int[][] correctionHistory = new int[2][CORRECTION_HISTORY_SIZE];
     private final int[] staticEvalStack = new int[MAX_PLY + 2];
     // Not final: can be replaced with a shared instance for Lazy SMP multi-threaded search.
@@ -314,6 +319,12 @@ public class Searcher {
 
     public void setMultiPV(int multiPV) {
         this.multiPV = Math.max(1, multiPV);
+    }
+
+    /** Uses {@code history} for quiet-move ordering instead of a table private to this searcher. */
+    public void setQuietHistory(QuietHistory history) {
+        this.quietHistory = history != null ? history : new QuietHistory();
+        this.historyHeuristic = this.quietHistory.table();
     }
 
     public void setSearchMoves(List<Move> searchMoves) {
@@ -1331,6 +1342,8 @@ public class Searcher {
         // Late move pruning looks at the side that is about to move, and the board's active color changes in makeMove.
         boolean moverHasNonPawnMaterial = hasNonPawnMaterial(board, board.getActiveColor());
         int quietsSeen = 0;
+        int quietsTriedCount = 0;
+        int[] quietsTriedAtPly = quietsTried[Math.min(ply, MAX_PLY - 1)];
         for (int mi = 0; mi < moveCount; mi++) {
             int move = moves[mi];
             boolean isQuiet = isQuietMove(board, move);
@@ -1567,8 +1580,14 @@ public class Searcher {
                 if (moveOrderingEnabled && isQuietMove(board, move)) {
                     storeKillerMove(ply, move);
                     updateHistory(move, board, depth);
+                    for (int q = 0; q < quietsTriedCount; q++) {
+                        quietHistory.penalize(board, quietsTriedAtPly[q], depth);
+                    }
                 }
                 break;
+            }
+            if (moveOrderingEnabled && isQuiet && quietsTriedCount < MAX_QUIETS_TRACKED) {
+                quietsTriedAtPly[quietsTriedCount++] = move;
             }
         }
 
@@ -2433,18 +2452,7 @@ public class Searcher {
     }
 
     private void updateHistory(int move, Board board, int depth) {
-        int movingPiece = board.getPiece(Move.from(move));
-        int pieceType = Piece.type(movingPiece);
-        if (pieceType <= 0 || pieceType >= historyHeuristic.length) {
-            return;
-        }
-
-        int targetSquare = Move.to(move);
-        if (targetSquare < 0 || targetSquare >= historyHeuristic[pieceType].length) {
-            return;
-        }
-
-        historyHeuristic[pieceType][targetSquare] += depth * depth;
+        quietHistory.reward(board, move, depth);
     }
 
     private boolean sameMove(Move a, Move b) {

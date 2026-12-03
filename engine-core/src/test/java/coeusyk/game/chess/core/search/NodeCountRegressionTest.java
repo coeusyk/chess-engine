@@ -22,25 +22,30 @@ class NodeCountRegressionTest {
     };
 
     private static final long[] EXPECTED_NODES = {
-        // Reverse futility pruning (candidate): the previous counts were 14312, 1287, 32082, 6128 and 7831. The best
-        // move and score of every position are asserted below and are identical to the counts' predecessors, so a
-        // later change cannot hide a lost move or score behind a re-captured count.
-        // Late move pruning (candidate): the counts with it off were 8385, 1287, 8805, 3059 and 1580 (the same run with
-        // -Dvex.lmp=off reproduces them). The best move of every position is unchanged; three scores moved by 3 to 5 cp.
-        6025,
-        1287,
-        7355,
-        2226,
-        1982,
+        // Reverse futility pruning plus bounded quiet history with gravity updates and malus, one row per piece type
+        // (QuietHistory.SIDE_AWARE off). The counts with the pruning alone were 8385, 1287, 8805, 3059 and 1580, with the
+        // history alone 14528, 1274, 32305, 7035 and 7871, and on develop 14312, 1287, 32082, 6128 and 7831.
+        // Late move pruning (candidate) on top of both: the same run with it off (-Dvex.lmp=off, or
+        // Searcher.setLateMovePruningEnabledForTesting(false)) reproduces 7197, 1274, 9047, 3792 and 1364 exactly. The
+        // fifth position searches more nodes with it (2056 against 1364) and the other three fewer.
+        5534,
+        1274,
+        6669,
+        2744,
+        2056,
     };
 
-    /** Best move as {start square, target square}, and score. The moves are unchanged by late move pruning. */
+    /**
+     * Best move as {start square, target square} and score. The moves are those of RFP plus history, and so are the
+     * scores of the first, second and fifth positions. Late move pruning moves two scores: the third from -55 to -48
+     * and the fourth from 1 to 14, which is the score the position had on develop before the history candidate.
+     */
     private static final int[][] EXPECTED_MOVE_AND_SCORE = {
-        {52, 36, 21},
-        {60, 51, 122},
-        {33, 49, -52},
+        {52, 36, 25},
+        {52, 36, 122},
+        {33, 49, -48},
         {33, 37, 14},
-        {11, 51, 1572},
+        {11, 51, 1567},
     };
 
     @Test

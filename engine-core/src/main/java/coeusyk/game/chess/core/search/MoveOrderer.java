@@ -103,12 +103,11 @@ public class MoveOrderer {
         }
 
         int movingPiece = board.getPiece(move.startSquare);
-        int pieceType = Piece.type(movingPiece);
-        if (pieceType <= 0 || pieceType >= historyHeuristic.length) {
+        int row = QuietHistory.row(movingPiece);
+        if (Piece.type(movingPiece) <= 0 || row >= historyHeuristic.length) {
             return 0;
         }
-
-        return historyHeuristic[pieceType][move.targetSquare];
+        return historyHeuristic[row][move.targetSquare];
     }
 
     boolean isCapture(Board board, Move move) {
@@ -251,11 +250,11 @@ public class MoveOrderer {
         }
 
         int movingPiece = board.getPiece(Move.from(move));
-        int pieceType = Piece.type(movingPiece);
-        if (pieceType <= 0 || pieceType >= historyHeuristic.length) {
+        int row = QuietHistory.row(movingPiece);
+        if (Piece.type(movingPiece) <= 0 || row >= historyHeuristic.length) {
             return 0;
         }
-        return historyHeuristic[pieceType][Move.to(move)];
+        return historyHeuristic[row][Move.to(move)];
     }
 
     /** isCapture overload for packed-int moves. */
@@ -300,10 +299,10 @@ public class MoveOrderer {
         }
 
         int movingPiece = board.getPiece(move.startSquare);
-        int pieceType = Piece.type(movingPiece);
-        if (pieceType <= 0 || pieceType >= historyHeuristic.length) {
+        int row = QuietHistory.row(movingPiece);
+        if (Piece.type(movingPiece) <= 0 || row >= historyHeuristic.length) {
             return 0;
         }
-        return historyHeuristic[pieceType][move.targetSquare];
+        return historyHeuristic[row][move.targetSquare];
     }
 }
