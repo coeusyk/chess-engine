@@ -33,6 +33,10 @@ public final class SearchTimeStats {
     public int abortedRootMovesDone;
     public int abortedRootMovesTotal;
     public boolean abortedInResearch;
+    /** The cut-off pass had an exact best move and the search returned it (set only by the partial root result path). */
+    public boolean partialRootAdopted;
+    /** The adopted partial result was a different move from the previous completed depth's. */
+    public boolean partialRootChangedMove;
     public int aspirationFailLows;
     public int aspirationFailHighs;
     public int aspirationFullWindowFallbacks;
@@ -47,6 +51,8 @@ public final class SearchTimeStats {
         abortedRootMovesDone = 0;
         abortedRootMovesTotal = 0;
         abortedInResearch = false;
+        partialRootAdopted = false;
+        partialRootChangedMove = false;
         aspirationFailLows = 0;
         aspirationFailHighs = 0;
         aspirationFullWindowFallbacks = 0;
@@ -87,6 +93,8 @@ public final class SearchTimeStats {
                 + " aborted_nodes=" + abortedIterationNodes
                 + " aborted_root_moves=" + abortedRootMovesDone + "/" + abortedRootMovesTotal
                 + " aborted_in_research=" + abortedInResearch
+                + " partial_adopted=" + partialRootAdopted
+                + " partial_changed_move=" + partialRootChangedMove
                 + " asp_fail_low=" + aspirationFailLows
                 + " asp_fail_high=" + aspirationFailHighs
                 + " asp_full_window=" + aspirationFullWindowFallbacks
