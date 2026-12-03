@@ -8,9 +8,11 @@ the three label arrays that do not depend on the training config. There is no se
 index comes from the same function the uncached path calls, and `gather()` returns the same `EncodedBatch` the uncached
 path builds for the same positions, down to the ascending order inside each bag.
 
-A cache is tied to the exact list of positions it was built from. Its identity records the encoder version, the
-feature specification, the row count and a SHA-256 over the FENs in order, and `verify_records()` refuses a different
-list or a different order. It can be saved to a directory of `.npy` files and loaded memory-mapped, so several passes
+A cache is tied to the exact list of records it was built from. Its identity records the encoder version, the feature
+specification, the row count and a SHA-256 over each record's FEN, WDL value (or its absence) and whether it carries a
+mate label, in order. `verify_records()` refuses a different list, a different order, or the same positions with
+different WDL or mate labels, because those label arrays are copied into the cache at build time. The centipawn
+target is not stored and is read from the records on every run. It can be saved to a directory of `.npy` files and loaded memory-mapped, so several passes
 and several arms over the same dataset share one encoding.
 """
 
@@ -29,27 +31,29 @@ from trainer.contracts import PositionRecord
 from trainer.encoding.feature_encoder import _SPEC, active_feature_indices
 from trainer.model.batching import EncodedBatch, _opposite, _side_to_move
 
-# Bump when `active_feature_indices`, `_side_to_move` or the stored layout changes meaning.
-ENCODER_VERSION = 1
+# Bump when `active_feature_indices`, `_side_to_move`, the stored layout or what the identity digest covers changes meaning.
+ENCODER_VERSION = 2
 
 _ARRAY_FILES = ("us_flat", "us_offsets", "them_flat", "them_offsets", "has_wdl", "wdl_values", "is_mate")
 
 
-def _identity(rows: int, fen_sha256: str) -> Dict[str, Any]:
+def _identity(rows: int, records_sha256: str) -> Dict[str, Any]:
     return {
         "encoder_version": ENCODER_VERSION,
         "feature_spec_version": _SPEC.spec_version,
         "feature_set_id": _SPEC.feature_set_id,
         "rows": rows,
-        "fen_sha256": fen_sha256,
+        "records_sha256": records_sha256,
     }
 
 
-def _fen_digest(fens) -> str:
+def _records_digest(records) -> str:
+    """SHA-256 over FEN, WDL (value or absent) and mate-label presence per record, the fields the cache stores or encodes."""
     digest = hashlib.sha256()
-    for fen in fens:
-        digest.update(fen.encode("utf-8"))
-        digest.update(b"\n")
+    for record in records:
+        label = record.label
+        wdl = "-" if label.wdl is None else repr(float(label.wdl))
+        digest.update(f"{record.fen}|{wdl}|{int(label.eval_mate is not None)}\n".encode("utf-8"))
     return digest.hexdigest()
 
 
@@ -107,14 +111,14 @@ class FeatureCache:
             "wdl_values": wdl_values,
             "is_mate": is_mate,
         }
-        return cls(_identity(rows, _fen_digest(record.fen for record in records)), arrays)
+        return cls(_identity(rows, _records_digest(records)), arrays)
 
     def verify_records(self, records: Sequence[PositionRecord]) -> None:
-        """Raises unless `records` is the same positions in the same order the cache was built from."""
+        """Raises unless `records` is the same positions, in the same order, with the same WDL and mate labels."""
         if len(records) != self._rows:
             raise ValueError(f"cache holds {self._rows} rows, got {len(records)} records")
-        if _fen_digest(record.fen for record in records) != self.identity["fen_sha256"]:
-            raise ValueError("records differ from the positions this cache was built from (content or order)")
+        if _records_digest(records) != self.identity["records_sha256"]:
+            raise ValueError("records differ from those this cache was built from (positions, order, WDL or mate labels)")
 
     def gather(self, rows: Sequence[int]) -> EncodedBatch:
         """The `EncodedBatch` `encode_batch` would return for `[records[i] for i in rows]`."""
@@ -149,9 +153,17 @@ class FeatureCache:
     def load(cls, directory: Path, expected_identity: Dict[str, Any] | None = None, mmap: bool = True) -> "FeatureCache":
         directory = Path(directory)
         identity = json.loads((directory / "identity.json").read_text(encoding="ascii"))
-        expected = expected_identity if expected_identity is not None else _identity(identity["rows"], identity["fen_sha256"])
+        expected = expected_identity if expected_identity is not None else _identity(identity["rows"], identity["records_sha256"])
         if identity != expected:
             raise ValueError(f"cache identity {identity} does not match expected {expected}")
         mode = "r" if mmap else None
         arrays = {name: np.load(directory / f"{name}.npy", mmap_mode=mode, allow_pickle=False) for name in _ARRAY_FILES}
+        rows = int(identity["rows"])
+        for side in ("us", "them"):
+            offsets, flat = arrays[f"{side}_offsets"], arrays[f"{side}_flat"]
+            if len(offsets) != rows + 1 or int(offsets[-1]) != len(flat):
+                raise ValueError(f"{side} arrays do not match {rows} rows: {len(offsets)} offsets, {len(flat)} indices")
+        for name in ("has_wdl", "wdl_values", "is_mate"):
+            if len(arrays[name]) != rows:
+                raise ValueError(f"{name} has {len(arrays[name])} entries for {rows} rows")
         return cls(identity, arrays)

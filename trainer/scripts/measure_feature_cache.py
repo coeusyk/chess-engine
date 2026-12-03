@@ -1,6 +1,10 @@
 """Throughput, memory and equivalence of train() with and without the FeatureCache, one process per mode.
 
-    python measure_cache.py MODE DATASET_DIR OUT_JSON [ROWS] [STEPS]      MODE is uncached or cached
+    python measure_feature_cache.py MODE DATASET_DIR OUT_JSON [ROWS] [STEPS] [BATCH]      MODE is uncached or cached
+
+Run it once per mode with the same arguments and compare `losses_sha256` and `state_sha256` between the two outputs: equal
+digests mean identical per-step losses and bit-identical final weights. A 20 step warm-up on a throwaway checkpoint runs
+first so the timed run does not carry first-use costs. ROWS defaults to 100000, STEPS to 2000 and BATCH to 256.
 """
 import hashlib
 import json
@@ -19,6 +23,7 @@ from trainer.model.train import TrainingConfig, train
 mode, dataset, out = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
 rows = int(sys.argv[4]) if len(sys.argv) > 4 else 100000
 steps = int(sys.argv[5]) if len(sys.argv) > 5 else 2000
+batch = int(sys.argv[6]) if len(sys.argv) > 6 else 256
 
 provider = TextDatasetProvider(directory=dataset, identifier="stage1", source_ref=dataset.name)
 records = []
@@ -28,8 +33,9 @@ records = records[:rows]
 rss_after_load = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
 
 config = TrainingConfig(hidden_width=256, qa=127, qb=64, output_scale=400, k=2.773456, learning_rate=0.01,
-                        seed=42, steps=steps, batch_size=256)
-result = {"mode": mode, "rows": len(records), "steps": steps, "rss_after_load_mb": round(rss_after_load / 1024, 1)}
+                        seed=42, steps=steps, batch_size=batch)
+result = {"mode": mode, "rows": len(records), "steps": steps, "batch": batch,
+          "rss_after_load_mb": round(rss_after_load / 1024, 1)}
 
 cache = None
 if mode == "cached":
@@ -41,6 +47,8 @@ if mode == "cached":
 
 with tempfile.TemporaryDirectory() as tmp:
     ckpt = Path(tmp) / "m.pt"
+    train(TrainingConfig(hidden_width=256, qa=127, qb=64, output_scale=400, k=2.773456, learning_rate=0.01,
+                         seed=42, steps=20, batch_size=batch), records, Path(tmp) / "warm.pt", feature_cache=cache)
     t0 = time.perf_counter()
     history = train(config, records, ckpt, feature_cache=cache)
     elapsed = time.perf_counter() - t0

@@ -104,6 +104,94 @@ def test_train_refuses_a_cache_built_from_other_records(tmp_path):
         train(CONFIG, records, tmp_path / "x.pt", feature_cache=other)
 
 
+def _relabelled(records, index, label):
+    changed = list(records)
+    changed[index] = PositionRecord(fen=records[index].fen, label=label, metadata=records[index].metadata)
+    return changed
+
+
+@pytest.mark.parametrize(
+    "index,label",
+    [
+        (1, PositionLabel(eval_cp=-35)),                  # WDL dropped
+        (1, PositionLabel(eval_cp=-35, wdl=0.75)),        # WDL value changed
+        (0, PositionLabel(eval_cp=20, wdl=0.5)),          # WDL added
+        (0, PositionLabel(eval_mate=3)),                  # mate label added
+        (2, PositionLabel(eval_cp=100)),                  # mate label removed
+    ],
+    ids=["wdl-dropped", "wdl-changed", "wdl-added", "mate-added", "mate-removed"],
+)
+def test_a_cache_refuses_the_same_positions_with_different_labels(tmp_path, index, label):
+    records = _records()
+    cache = FeatureCache.build(records)
+    relabelled = _relabelled(records, index, label)
+
+    with pytest.raises(ValueError):
+        cache.verify_records(relabelled)
+    with pytest.raises(ValueError):
+        train(dataclasses.replace(CONFIG, wdl_lambda=0.5), relabelled, tmp_path / "x.pt", feature_cache=cache)
+
+
+def test_the_centipawn_target_is_read_from_the_records_not_the_cache(tmp_path):
+    records = _records()
+    cache = FeatureCache.build(records)
+    changed = _relabelled(records, 0, PositionLabel(eval_cp=500))  # only the cp differs
+
+    cache.verify_records(changed)
+    plain = train(CONFIG, changed, tmp_path / "plain.pt")
+    cached = train(CONFIG, changed, tmp_path / "cached.pt", feature_cache=cache)
+    assert cached["losses"] == plain["losses"]
+
+
+def _states_equal(path_a, path_b):
+    a = torch.load(path_a, weights_only=False)["model_state_dict"]
+    b = torch.load(path_b, weights_only=False)["model_state_dict"]
+    assert a.keys() == b.keys()
+    return all(torch.equal(a[name], b[name]) for name in a)
+
+
+@pytest.mark.parametrize(
+    "config",
+    [
+        dataclasses.replace(CONFIG, aux_wdl_weight=0.3),
+        dataclasses.replace(CONFIG, wdl_lambda=0.0, mate_weight=2.0),
+    ],
+    ids=["aux-wdl-head", "wdl-only-lambda-zero"],
+)
+def test_cached_training_matches_for_the_other_label_consumers(tmp_path, config):
+    records = _records()
+    plain = train(config, records, tmp_path / "plain.pt")
+    cached = train(config, records, tmp_path / "cached.pt", feature_cache=FeatureCache.build(records))
+
+    assert cached["losses"] == plain["losses"]
+    assert _states_equal(tmp_path / "plain.pt", tmp_path / "cached.pt")
+
+
+def test_cached_training_matches_at_a_larger_batch_and_width(tmp_path):
+    # 200 rows made of the five fixtures repeated, a 32 wide layer and batches of 64: bags of different lengths, repeated
+    # rows inside a batch and several reshuffles, closer to a real run than the 4 wide, batch 4 cases above.
+    base = _records()
+    records = [base[i % len(base)] for i in range(200)]
+    config = dataclasses.replace(CONFIG, hidden_width=32, batch_size=64, steps=20, wdl_lambda=0.5, mate_weight=2.0)
+
+    plain = train(config, records, tmp_path / "plain.pt")
+    cached = train(config, records, tmp_path / "cached.pt", feature_cache=FeatureCache.build(records))
+
+    assert cached["losses"] == plain["losses"]
+    assert _states_equal(tmp_path / "plain.pt", tmp_path / "cached.pt")
+
+
+def test_load_refuses_arrays_that_do_not_match_the_recorded_rows(tmp_path):
+    import numpy as np
+
+    cache = FeatureCache.build(_records())
+    cache.save(tmp_path / "cache")
+    np.save(tmp_path / "cache" / "us_offsets.npy", np.array([0, 1], dtype=np.int64), allow_pickle=False)
+
+    with pytest.raises(ValueError):
+        FeatureCache.load(tmp_path / "cache")
+
+
 def test_saved_cache_loads_memory_mapped_and_gathers_the_same(tmp_path):
     records = _records()
     cache = FeatureCache.build(records)
