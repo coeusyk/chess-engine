@@ -60,6 +60,10 @@ public class Searcher {
     // default is on and nothing else reads it.
     private static final boolean RFP_DEFAULT_ENABLED = !"off".equalsIgnoreCase(System.getProperty("vex.rfp", "on"));
     static final int NO_REVERSE_FUTILITY_CUT = Integer.MIN_VALUE;
+    // Investigation only (research/rfp-mate-loss), never for merge: diagnostic restrictions of where RFP may cut.
+    private static final String RFP_DIAG = System.getProperty("vex.rfp.diag", "");
+    private static final int RFP_DIAG_MAXDEPTH = Integer.getInteger("vex.rfp.maxdepth", 6);
+    private int rootActiveColor;
     private static final int MAX_CHECK_EXTENSIONS = 16;
     private static final int SINGULAR_DEPTH_THRESHOLD = 8;
     private static final int SINGULAR_MARGIN_PER_PLY = 8;
@@ -508,6 +512,7 @@ public class Searcher {
         // single place to rebuild any incremental evaluator state from scratch.
         board.markSearchRoot();
         evaluator.reset(board);
+        rootActiveColor = board.getActiveColor();
 
         Move previousBestMove = null;
         // Best root move of an iteration that was cut off before any depth completed.
@@ -1598,6 +1603,11 @@ public class Searcher {
             return false;
         }
         if (depth <= 0 || depth > RFP_MAX_DEPTH || isMateWindow(alpha, beta) || isTablebaseWindow(alpha, beta)) {
+            return false;
+        }
+        if (depth > RFP_DIAG_MAXDEPTH
+                || ("rootSideOnly".equals(RFP_DIAG) && board.getActiveColor() != rootActiveColor)
+                || ("otherSideOnly".equals(RFP_DIAG) && board.getActiveColor() == rootActiveColor)) {
             return false;
         }
         if (Math.abs(staticEval) >= TB_WIN_SCORE - MAX_PLY || !hasNonPawnMaterial(board, board.getActiveColor())) {
