@@ -22,11 +22,13 @@ class NodeCountRegressionTest {
     };
 
     private static final long[] EXPECTED_NODES = {
-        14312, // #262: pin-aware SEE (was 14776). Same best move, score and PV; verified against a legal-move SEE oracle.
+        // Quiescence captures ordered by MVV-LVA with pawn captures included (#267). Develop counted 14312, 1287,
+        // 32082, 6128 and 7831; the best-move scores are unchanged (25, 122, -55, 14, 1567).
+        14685,
         1287,
-        32082, // #262: pin-aware SEE (was 32267). Same best move, score and PV.
+        32158,
         6128, // Legal EP hashing omits c6 when b5xc6 would expose the king to the h5 rook.
-        7831, // #287: blanket mate-range TT cutoff guard (was 7829). Same best move d7d2, score 1567 and 8-move PV.
+        7829,
     };
 
     @Test

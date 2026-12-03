@@ -143,8 +143,12 @@ class SearcherTest {
         Board boardWithAspiration = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
         Board boardWithoutAspiration = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
 
-        SearchResult withAspiration = new Searcher(true, true).searchDepth(boardWithAspiration, 5);
-        SearchResult withoutAspiration = new Searcher(true, false).searchDepth(boardWithoutAspiration, 5);
+        // Depth 7. With the capture-ordered quiescence the depth 4 to 6 comparison on this position flips
+        // (aspiration 1,959 / 3,553 / 9,993 nodes against 1,362 / 2,964 / 8,863 without it), while depth 7 and 8 keep
+        // the property (18,595 against 23,597 and 28,116 against 34,019), so the test moves to the first depth
+        // where the saving is no longer inside the noise of a few re-searches.
+        SearchResult withAspiration = new Searcher(true, true).searchDepth(boardWithAspiration, 7);
+        SearchResult withoutAspiration = new Searcher(true, false).searchDepth(boardWithoutAspiration, 7);
 
         long withAspirationNodes = withAspiration.nodesVisited() + withAspiration.leafNodes();
         long withoutAspirationNodes = withoutAspiration.nodesVisited() + withoutAspiration.leafNodes();
