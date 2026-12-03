@@ -21,7 +21,7 @@ package coeusyk.game.chess.core.search;
  *       returned at or below alpha, at or above beta, and the second failure that forces a full window search.</li>
  *   <li>{@code aspirationWastedNodes}: nodes of the passes that failed and were redone.</li>
  *   <li>{@code elapsedMsAtDepth[d]} and {@code nodesAtDepth[d]}: clock time and cumulative nodes when depth d
- *       completed, 0 for depths never completed.</li>
+ *       completed, 0 for depths never completed; {@code completedAtDepth[d]} tells the two apart.</li>
  * </ul>
  */
 public final class SearchTimeStats {
@@ -41,6 +41,11 @@ public final class SearchTimeStats {
     public long aspirationWastedNodes;
     public final long[] elapsedMsAtDepth = new long[MAX_DEPTH_SLOTS];
     public final long[] nodesAtDepth = new long[MAX_DEPTH_SLOTS];
+    /**
+     * Whether depth d completed in this search. The two arrays above cannot say it: a warm search can finish depth 1
+     * in 0 ms with 0 cumulative nodes, which looks exactly like a depth that never ran.
+     */
+    public final boolean[] completedAtDepth = new boolean[MAX_DEPTH_SLOTS];
 
     void reset() {
         completedIterations = 0;
@@ -56,6 +61,7 @@ public final class SearchTimeStats {
         aspirationWastedNodes = 0;
         java.util.Arrays.fill(elapsedMsAtDepth, 0L);
         java.util.Arrays.fill(nodesAtDepth, 0L);
+        java.util.Arrays.fill(completedAtDepth, false);
     }
 
     void recordCompletedDepth(int depth, long elapsedMs, long cumulativeNodes) {
@@ -63,6 +69,7 @@ public final class SearchTimeStats {
         if (depth >= 0 && depth < MAX_DEPTH_SLOTS) {
             elapsedMsAtDepth[depth] = elapsedMs;
             nodesAtDepth[depth] = cumulativeNodes;
+            completedAtDepth[depth] = true;
         }
     }
 
@@ -70,7 +77,7 @@ public final class SearchTimeStats {
     String depthTrace() {
         StringBuilder trace = new StringBuilder();
         for (int d = 0; d < MAX_DEPTH_SLOTS; d++) {
-            if (elapsedMsAtDepth[d] > 0 || nodesAtDepth[d] > 0) {
+            if (completedAtDepth[d]) {
                 if (trace.length() > 0) {
                     trace.append(',');
                 }
