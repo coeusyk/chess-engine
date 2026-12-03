@@ -339,8 +339,8 @@ public class Searcher {
         if (timeManager == null || iterationStartFactor <= 0 || depth < ITER_START_MIN_DEPTH) {
             return false;
         }
-        long[] nodes = timeStats.nodesAtDepth;
-        if (nodes[depth - 1] <= 0 || nodes[depth - 2] <= 0 || nodes[depth - 3] <= 0) {
+        boolean[] done = timeStats.completedAtDepth;
+        if (!done[depth - 1] || !done[depth - 2] || !done[depth - 3]) {
             return false;
         }
         long[] ms = timeStats.elapsedMsAtDepth;
