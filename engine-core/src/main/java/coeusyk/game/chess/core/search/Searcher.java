@@ -174,6 +174,11 @@ public class Searcher {
     private final boolean singularExtensionsEnabled = true;
     private boolean seeEnabled = true;
     private boolean reverseFutilityEnabled = true;
+    // History-aware LMR: a quiet move whose history entry is high is reduced one ply less, one whose entry is low one
+    // ply more. The step is one ply at 8192 (half of QuietHistory.MAX) and never more, so it cannot undo the base
+    // table. -Dvex.lmrhist=off disables it so a bench or match can compare against the same jar without it.
+    static final int LMR_HISTORY_STEP = 8_192;
+    private boolean lmrHistoryEnabled = !"off".equalsIgnoreCase(System.getProperty("vex.lmrhist", "on"));
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
     // is fully functional standalone (tests, tuner) without any wiring.
@@ -324,6 +329,18 @@ public class Searcher {
 
     void setSeeEnabledForTesting(boolean seeEnabled) {
         this.seeEnabled = seeEnabled;
+    }
+
+    void setLmrHistoryEnabledForTesting(boolean lmrHistoryEnabled) {
+        this.lmrHistoryEnabled = lmrHistoryEnabled;
+    }
+
+    /** Change to the LMR reduction for a quiet move with this history value: -1 (reduce less), 0 or +1 (reduce more). */
+    static int lmrHistoryAdjustment(int historyScore) {
+        if (historyScore >= LMR_HISTORY_STEP) {
+            return -1;
+        }
+        return historyScore <= -LMR_HISTORY_STEP ? 1 : 0;
     }
 
     void setReverseFutilityEnabledForTesting(boolean reverseFutilityEnabled) {
@@ -1331,11 +1348,13 @@ public class Searcher {
             // This avoids recomputing SEE here — it was already computed during orderMoves.
             boolean isLosingCapture = isCapture && seeEnabled && moveOrderingEnabled
                     && moveOrderer.scoringBufferForPly(orderPly)[mi] < 0;
+            // History is read before makeMove, the same way it is updated, and only for the quiets that LMR can reduce.
+            int lmrHistory = lmrHistoryEnabled && isQuiet ? quietHistory.score(board, move) : 0;
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
 
             boolean moveGivesCheck = board.isActiveColorInCheck();
-            
+
             // Check for pawn promotion extension after move is made
             int childDepth = effectiveDepth - 1;
             int childExtensionsUsed = currentExtensionsUsed;
@@ -1397,6 +1416,7 @@ public class Searcher {
                 lmrApplications++;
                 int reduction = lmrReductions[Math.min(effectiveDepth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)];
                 if (!improving) { reduction++; }
+                reduction = Math.max(0, reduction + lmrHistoryAdjustment(lmrHistory));
                 int reducedDepth = Math.max(1, childDepth - reduction);
 
                 if (instrumentationEnabled) {
