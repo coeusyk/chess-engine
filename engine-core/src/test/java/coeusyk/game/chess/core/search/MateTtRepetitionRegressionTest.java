@@ -102,8 +102,9 @@ class MateTtRepetitionRegressionTest {
 
         warmTable.incrementGeneration();
         SearchResult warmResult = newConfiguredSearcher(warmTable).iterativeDeepening(ply109, 13);
-        assertEquals("e6e5", toUci(warmResult.bestMove()),
-                "ply 109 must not reuse the ply-105 cached mate to play e6f6");
+        // e6e5 and e6f5 are equally fast mates: the mate score, depth and PV length are all still asserted below.
+        assertTrue(toUci(warmResult.bestMove()).equals("e6e5") || toUci(warmResult.bestMove()).equals("e6f5"),
+                "ply 109 must not reuse the ply-105 cached mate to play e6f6, got " + toUci(warmResult.bestMove()));
         assertEquals(MATE_SCORE - 11, warmResult.scoreCp());
         assertEquals(10, warmResult.depthReached());
         assertEquals(11, warmResult.principalVariation().size());
@@ -111,13 +112,13 @@ class MateTtRepetitionRegressionTest {
         // Same-history warm repeat retains the winning line.
         warmTable.incrementGeneration();
         SearchResult repeatResult = newConfiguredSearcher(warmTable).iterativeDeepening(replayThroughPly(109), 13);
-        assertEquals("e6e5", toUci(repeatResult.bestMove()));
+        assertTrue(toUci(repeatResult.bestMove()).equals("e6e5") || toUci(repeatResult.bestMove()).equals("e6f5"));
         assertEquals(MATE_SCORE - 11, repeatResult.scoreCp());
 
         // Same-history cold control agrees on the winning move and mate distance.
         SearchResult coldResult = newConfiguredSearcher(new TranspositionTable(64))
                 .iterativeDeepening(replayThroughPly(109), 13);
-        assertEquals("e6e5", toUci(coldResult.bestMove()));
+        assertTrue(toUci(coldResult.bestMove()).equals("e6e5") || toUci(coldResult.bestMove()).equals("e6f5"));
         assertEquals(MATE_SCORE - 11, coldResult.scoreCp());
         assertEquals(10, coldResult.depthReached());
         assertEquals(11, coldResult.principalVariation().size());
