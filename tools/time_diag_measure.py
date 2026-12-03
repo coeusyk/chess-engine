@@ -1,7 +1,14 @@
 """No-game time-use measurement for #356.
 
     python tools/time_diag_measure.py JAR OUT.json [--positions data/wdl-selfplay.epd] [--count 300]
-                                       [--time-ms 5000] [--inc-ms 50] [--warmup 20]
+                                       [--time-ms 5000] [--inc-ms 50] [--warmup 20] [--jvm "-Dvex.x=y ..."]
+                                       [--pgn GAMES.pgn [--replayer-jar JAR]]
+
+With --pgn the positions and clocks come from played games instead of a fixed clock: the PGN is replayed with
+PgnReplayer, each side's clock is rebuilt from the TimeControl tag and the per move times in the comments
+(clock = clock - move time + increment), and an evenly spaced sample of the plies is searched with the rebuilt
+wtime/btime. That gives the engine the clock distribution a real game produces (many moves with a healthy clock,
+a tail of low clock moves) rather than one clock repeated. --jvm adds JVM options, for example -Dvex.partialroot=off.
 
 Runs one JVM of the engine with -Dvex.time.diagnostics=true, sends `ucinewgame`, `position fen ...` and
 `go wtime T btime T winc I binc I` for an evenly spaced sample of the position file, and collects the TIMEDIAG line
@@ -52,6 +59,36 @@ def load_positions(path: Path, count: int):
     return fens[::stride][:count], skipped
 
 
+def parse_time_control(tag: str):
+    """'5+0.05' -> (5000, 50) in ms; a tag without an increment gives 0."""
+    base, _, inc = tag.partition("+")
+    return int(round(float(base) * 1000)), int(round(float(inc or 0) * 1000))
+
+
+def load_pgn_positions(pgn: Path, replayer_jar: str, count: int):
+    """(fen, wtime, btime, ply) for an evenly spaced sample of the plies of every game, clocks rebuilt from move times."""
+    replay = subprocess.run(["java", "-cp", replayer_jar, "coeusyk.game.chess.core.tools.PgnReplayer", str(pgn)],
+                            capture_output=True, text=True, check=True)
+    plies, base_ms, inc_ms, clocks, skipped = [], 0, 0, {"w": 0, "b": 0}, 0
+    for line in replay.stdout.splitlines():
+        cols = line.split("\t")
+        if cols[0] == "GAME":
+            base_ms, inc_ms = parse_time_control(json.loads(cols[7]).get("TimeControl", "0"))
+            clocks = {"w": base_ms, "b": base_ms}
+        elif cols[0] == "PLY":
+            fen, side = cols[5], cols[5].split()[1]
+            try:
+                spent_ms = int(round(float(cols[16]) * 1000))
+            except (ValueError, IndexError):
+                skipped += 1
+                continue
+            if valid_fen(fen) and base_ms > 0:
+                plies.append((fen, clocks["w"], clocks["b"], int(cols[2])))
+            clocks[side] = max(1, clocks[side] - spent_ms + inc_ms)
+    stride = max(1, len(plies) // count)
+    return plies[::stride][:count], skipped, inc_ms
+
+
 def parse_timediag(line: str) -> dict:
     out = {}
     for token in line.split()[1:]:
@@ -63,13 +100,24 @@ def parse_timediag(line: str) -> dict:
 def main(argv) -> int:
     args = list(argv)
     jar, out_path = args[0], Path(args[1])
-    opts = {"--positions": "data/wdl-selfplay.epd", "--count": "300", "--time-ms": "5000", "--inc-ms": "50", "--warmup": "20"}
+    opts = {"--positions": "data/wdl-selfplay.epd", "--count": "300", "--time-ms": "5000", "--inc-ms": "50", "--warmup": "20",
+            "--jvm": "", "--pgn": "", "--replayer-jar": jar}
     for i in range(2, len(args), 2):
         opts[args[i]] = args[i + 1]
-    positions, skipped = load_positions(Path(opts["--positions"]), int(opts["--count"]) + int(opts["--warmup"]))
-    time_ms, inc_ms, warmup = opts["--time-ms"], opts["--inc-ms"], int(opts["--warmup"])
+    count, warmup = int(opts["--count"]), int(opts["--warmup"])
+    time_ms, inc_ms = opts["--time-ms"], opts["--inc-ms"]
+    if opts["--pgn"]:
+        plies, skipped, pgn_inc = load_pgn_positions(Path(opts["--pgn"]), opts["--replayer-jar"], count + warmup)
+        inc_ms = str(pgn_inc)
+        positions = [p[0] for p in plies]
+        clocks = [(p[1], p[2]) for p in plies]
+        time_ms = "pgn"
+    else:
+        positions, skipped = load_positions(Path(opts["--positions"]), count + warmup)
+        clocks = [(int(time_ms), int(time_ms))] * len(positions)
 
-    proc = subprocess.Popen(JAVA_ARGS + [jar], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    jvm = opts["--jvm"].split()
+    proc = subprocess.Popen(JAVA_ARGS[:-1] + jvm + JAVA_ARGS[-1:] + [jar], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             text=True, bufsize=1)
     out_q, err_q = queue.Queue(), queue.Queue()
     for stream, q in ((proc.stdout, out_q), (proc.stderr, err_q)):
@@ -103,7 +151,8 @@ def main(argv) -> int:
         send("isready")
         wait_for("readyok", 20)
         send("position fen " + fen)
-        send(f"go wtime {time_ms} btime {time_ms} winc {inc_ms} binc {inc_ms}")
+        wtime, btime = clocks[index]
+        send(f"go wtime {wtime} btime {btime} winc {inc_ms} binc {inc_ms}")
         wait_for("bestmove", BESTMOVE_TIMEOUT_S)
         diag, end = None, time.time() + TIMEDIAG_WAIT_S
         while diag is None and time.time() < end:
@@ -115,6 +164,7 @@ def main(argv) -> int:
                 diag = parse_timediag(line)
         if index >= warmup and diag is not None:
             diag["fen"] = fen
+            diag["clock_ms"] = wtime if fen.split()[1] == "w" else btime
             records.append(diag)
     send("quit")
     try:
@@ -128,7 +178,9 @@ def main(argv) -> int:
     n = len(records)
     aborted = [r for r in records if int(r["aborted_depth"]) > 0]
     summary = {
-        "jar": Path(jar).name, "searches": n, "skipped_bad_fen": skipped, "time_ms": int(time_ms), "inc_ms": int(inc_ms),
+        "jar": Path(jar).name, "searches": n, "skipped_bad_fen": skipped, "time_ms": time_ms if time_ms == "pgn" else int(time_ms), "inc_ms": int(inc_ms), "jvm": opts["--jvm"],
+        "mean_clock_ms": round(sum(r["clock_ms"] for r in records) / n, 1) if n else None,
+        "share_iteration_skipped": round(sum(int(r.get("iterations_skipped", 0)) > 0 for r in records) / n, 4) if n else None,
         "share_last_iteration_cut": round(len(aborted) / n, 4) if n else None,
         "share_cut_in_research": round(sum(r["aborted_in_research"] == "true" for r in aborted) / len(aborted), 4) if aborted else None,
         "mean_elapsed_ms": round(sum(num(r, "elapsed_ms") for r in records) / n, 1) if n else None,
