@@ -63,6 +63,20 @@ public final class SearchTimeStats {
         }
     }
 
+    /** {@code depth:elapsedMs:cumulativeNodes} for every completed depth, comma separated, for offline policy checks. */
+    String depthTrace() {
+        StringBuilder trace = new StringBuilder();
+        for (int d = 0; d < MAX_DEPTH_SLOTS; d++) {
+            if (elapsedMsAtDepth[d] > 0 || nodesAtDepth[d] > 0) {
+                if (trace.length() > 0) {
+                    trace.append(',');
+                }
+                trace.append(d).append(':').append(elapsedMsAtDepth[d]).append(':').append(nodesAtDepth[d]);
+            }
+        }
+        return trace.length() == 0 ? "-" : trace.toString();
+    }
+
     /** One line of key=value pairs for a diagnostic log, {@code lastCompletedDepth} read from the search result. */
     public String toLine(int lastCompletedDepth, long finalElapsedMs, long softLimitMs, long hardLimitMs) {
         long lastDepthElapsed = lastCompletedDepth >= 0 && lastCompletedDepth < MAX_DEPTH_SLOTS
@@ -81,6 +95,7 @@ public final class SearchTimeStats {
                 + " last_depth_done_ms=" + lastDepthElapsed
                 + " tail_ms=" + Math.max(0L, finalElapsedMs - lastDepthElapsed)
                 + " soft_ms=" + softLimitMs
-                + " hard_ms=" + hardLimitMs;
+                + " hard_ms=" + hardLimitMs
+                + " depth_trace=" + depthTrace();
     }
 }

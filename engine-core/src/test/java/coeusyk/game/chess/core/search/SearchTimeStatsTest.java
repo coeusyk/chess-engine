@@ -53,6 +53,12 @@ class SearchTimeStatsTest {
         assertTrue(stats.abortedIterationNodes > 0);
         assertTrue(stats.abortedRootMovesTotal > 0);
         assertTrue(stats.abortedRootMovesDone >= 0 && stats.abortedRootMovesDone <= stats.abortedRootMovesTotal);
-        assertFalse(stats.toLine(result.depthReached(), 100L, 50L, 80L).isEmpty());
+        String line = stats.toLine(result.depthReached(), 100L, 50L, 80L);
+        assertFalse(line.isEmpty());
+        // The trace lists every completed depth as depth:elapsedMs:cumulativeNodes, in depth order.
+        String trace = line.substring(line.indexOf("depth_trace=") + "depth_trace=".length());
+        String[] entries = trace.split(",");
+        assertEquals(stats.completedIterations, entries.length);
+        assertTrue(entries[entries.length - 1].startsWith(result.depthReached() + ":"));
     }
 }
