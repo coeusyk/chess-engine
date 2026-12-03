@@ -328,7 +328,10 @@ class SearchRegressionTest {
             //     Both e1e2 and f1f6 are correct KRK technique; equivalent.
             // Phase 21 PVS chooses king activation e1d2. At depths 9 and 10 the control
             // also selects a king-activation move (e1e2), with scores within 4 cp.
-            Arguments.of("E2",  E2_FEN,  "e1d2"),
+            // Late move pruning (candidate): the deterministic path moves to f1f6, the textbook restriction listed
+            // above. A probe at 0.5 s and 3 s scores 722 to 789 cp with the pruning and 730 to 790 cp without it,
+            // so the choice among winning KRK moves moved and the evaluation did not.
+            Arguments.of("E2",  E2_FEN,  "f1f6"),
             Arguments.of("E3",  E3_FEN,  "f4f5"),
             // E4: e4d4 and e4f4 are symmetric king moves to break e-file direct opposition.
             //     Both win; equivalent by symmetry for a central pawn.

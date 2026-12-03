@@ -143,11 +143,13 @@ class SearcherTest {
         Board boardWithAspiration = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
         Board boardWithoutAspiration = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
 
-        // Reverse futility pruning is switched off so this keeps measuring aspiration windows alone.
+        // Reverse futility pruning and late move pruning are switched off so this keeps measuring aspiration windows alone.
         Searcher aspirationSearcher = new Searcher(true, true);
         Searcher fullWindowSearcher = new Searcher(true, false);
         aspirationSearcher.setReverseFutilityEnabledForTesting(false);
         fullWindowSearcher.setReverseFutilityEnabledForTesting(false);
+        aspirationSearcher.setLateMovePruningEnabledForTesting(false);
+        fullWindowSearcher.setLateMovePruningEnabledForTesting(false);
         SearchResult withAspiration = aspirationSearcher.searchDepth(boardWithAspiration, 5);
         SearchResult withoutAspiration = fullWindowSearcher.searchDepth(boardWithoutAspiration, 5);
 

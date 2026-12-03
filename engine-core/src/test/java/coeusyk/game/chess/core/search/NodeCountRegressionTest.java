@@ -25,20 +25,22 @@ class NodeCountRegressionTest {
         // Reverse futility pruning (candidate): the previous counts were 14312, 1287, 32082, 6128 and 7831. The best
         // move and score of every position are asserted below and are identical to the counts' predecessors, so a
         // later change cannot hide a lost move or score behind a re-captured count.
-        8385,
+        // Late move pruning (candidate): the counts with it off were 8385, 1287, 8805, 3059 and 1580 (the same run with
+        // -Dvex.lmp=off reproduces them). The best move of every position is unchanged; three scores moved by 3 to 5 cp.
+        6025,
         1287,
-        8805,
-        3059,
-        1580,
+        7355,
+        2226,
+        1982,
     };
 
-    /** Best move as {start square, target square}, and score, unchanged by the pruning for all five positions. */
+    /** Best move as {start square, target square}, and score. The moves are unchanged by late move pruning. */
     private static final int[][] EXPECTED_MOVE_AND_SCORE = {
-        {52, 36, 25},
+        {52, 36, 21},
         {60, 51, 122},
-        {33, 49, -55},
+        {33, 49, -52},
         {33, 37, 14},
-        {11, 51, 1567},
+        {11, 51, 1572},
     };
 
     @Test
