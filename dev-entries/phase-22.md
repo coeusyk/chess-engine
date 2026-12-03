@@ -431,3 +431,63 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 **Broke / Fixed:** Nothing broke. The finding is that all 82,684 failures are in the last written rank, which lost its trailing run of empty squares (`5K` for `5K2`, empty for `8`). The cause is the old `Board.getCurrentFEN()` writer (issue #190, fixed in `c580384` in July 2026), which the extraction in April 2026 predates. The strict parser of #276 (2026-11-24) now rejects those rows, and `PositionLoader` in `engine-tuner` skips what it cannot parse with only an INFO line, so a tuner run on the file would silently train on the 17,316 positions whose rank 1 ends in a piece (a piece on h1), a biased subset. The Texel corpus in use (`data/quiet-labeled.epd`) is clean.
 
 **Measurements:** 100,000 rows read, 82,684 malformed, 82,684 parse failures, 0 mismatches after appending the missing digit to rank 1, in all 100,000 rows. Nothing else is wrong with the rows. If the file is ever wanted, regenerate it with the current writer, or repair rank 1 as above and check the round trip.
+
+### [2026-12-03] Reverse futility pruning and lost mates: bounded investigation, no guard found (engine correctness; #351, PR #360)
+
+**Built:** `tools/rfp_mate_suite.py` gained `--offset` so a second, disjoint sample can be drawn, plus `tools/rfp_variant_eval.py` and `tools/tactics_eval.py`, and three diagnostic switches on a research branch (`research/rfp-mate-loss`, `ea8c8a4`; `-Dvex.rfp.diag=rootSideOnly|otherSideOnly`, `-Dvex.rfp.maxdepth=N`, default behavior unchanged). Note: `docs/engineering/investigations/2026-12-03-rfp-mate-loss.md`. Nothing is for merge.
+
+**Decisions Made:** I held the RFP merge and did not prepare a corrected candidate, because the only structural lever the data point to (a lower maximum RFP depth) did not survive a holdout. On the first sample, allowing RFP only at nodes of the side to move at the root, or capping it at depth 3 or 1, recovered some of the lost mates. On a disjoint holdout the cap at 3 was one position worse than default RFP. A fix that looks good on the sample it was found on and not on a second one is the thing to avoid, so I stopped. The root side split is a diagnostic, not a rule, since both sides alternate as the side to move at the root in a game. The original candidate is preserved unchanged. Accepting RFP with its mate cost, or building a threat-aware gate (a null move probe before a cut), is the owner's decision; the probe adds a search at every RFP-eligible node and was not built.
+
+**Broke / Fixed:** Nothing broke. The pattern fits the usual explanation, that after a sacrifice the static evaluation of the defender does not see the mating threat and RFP cuts, but I did not isolate that mechanism on individual positions.
+
+**Measurements:** Equal time, `go movetime 3000`, Hash 16, one thread, WSL2, with an unrelated pytest using about 20 percent of one core on the host. Sample A (43 positions), true mate distance reached: RFP off 14, RFP on 7, root side nodes only 11, other side nodes only 8, depth cap 3 gives 11, depth cap 1 gives 13. Holdout B (41 positions, none shared): RFP off 9, RFP on 7, depth cap 3 gives 6. Deterministic depth 13 bench: RFP off 22,431,869 nodes, default RFP 4,213,995, cap 3 5,524,574 (31 percent more than default RFP), cap 1 7,347,389. The 20 WAC positions at 1 s each are solved 20 of 20 by RFP off, default RFP and cap 3, so that set does not separate them.
+
+### [2026-12-03] Time management on game clocks: stability fix, safe partial root, iteration start (search and runtime performance, validation infrastructure; #356)
+
+**Built:** `tools/time_diag_measure.py --pgn` replays 300 positions of the persistent-history SPRT games on the clock each game had at that move, and now records the best move, hard limit overrun, searches without a move and how often the stability scale, the partial root result and the iteration start policy act (`cb9a39a`). Three isolated candidates off the same base (`f74a264`): `fix/stability-scale-move-identity` (`1f37858`), `feat/safe-partial-root-result` (`4523626`), `feat/iteration-start-policy` (`4ba740d`). Note: `docs/engineering/investigations/2026-12-03-time-management-clock-measurements.md`.
+
+**Decisions Made:** Kept the three changes independent and did not stack them, because two time-saving changes need not add. The stability defect is a real bug on its own (Move has no `equals`, so the stability comparison used reference equality and the 0.85 and 0.75 scales were unreachable), so it is isolated as a fix. `RequestOriginTimingTest` on the iteration start branch asserted that elapsed time reached the whole movetime, which that policy deliberately no longer spends; I weakened only that second assertion to the origin-inclusion check (`manager.elapsedMs() >= 250`) and said so in the test. No time management match was run. The three `sprt.ps1` commands are in the note, with the partial root result first because it keeps the time and the depth and changes only the returned move.
+
+**Broke / Fixed:** One test failure on the iteration start branch (the stale assertion above). Test suites on the partial root branch: engine-core 610 and engine-uci 110, no failures.
+
+**Measurements:** Mean time per move, two rounds in opposite order: baseline 122.7 and 121.1 ms (completed depth 9.46 and 9.52), stability fix 97.7 and 97.6 ms (9.27 and 9.30), safe partial root 122.4 and 121.8 ms (9.50 and 9.51; adopted in 32 and 29 percent of searches and changed the move in 6.0 and 5.7 percent), iteration start 91.0 and 93.1 ms (9.15, with 56 and 52 percent of iterations skipped). Hard limit: the longest search ended 0 ms past it in all eight runs and every search returned a move.
+
+### [2026-12-03] Late move pruning and history-aware LMR as separate candidates (search and runtime performance; no issue, no SPRT)
+
+**Built:** `feat/lmp-late-move-pruning` (`063071d`) and `feat/lmr-history-aware` (`ef68bd8`), each its own branch, with a `-Dvex.lmp=off` and `-Dvex.lmrhist=off` switch to compare inside one jar. LMP skips a late quiet move at depth 3 or below (counts 2, 3, 5 or 5, 7, 11 when improving), never at a PV node, in check, for a checking move, a killer or the TT move, in a mate window, with only pawns, or before a first move has been searched. History-aware LMR reduces one ply less at a shared-row history entry of 8192 or more and one ply more at -8192 or less.
+
+**Decisions Made:** The counts and the step are the standard ones and are not tuned, no position was used to pick them, the two are not combined, and no SPRT was run. The LMR candidate fails `MateTtRepetitionRegressionTest` ply 109 on its pinned depth (expected 10, reached 11): the mate score, distance and PV assertions before that line pass, so the mate is found one depth later. I did not change that pin, because it is evidence against the candidate. LMP needed three test corrections (the aspiration test switches LMP off, a middlegame node comparison now counts interior and leaf nodes, and the golden node counts and one best move pin were recaptured after a depth probe showed equal scores). Whether either goes to an SPRT, and in which order, is the owner's decision.
+
+**Broke / Fixed:** LMP: full engine-core and engine-uci suites pass. LMR: one known failure, above.
+
+**Measurements:** Deterministic depth 13 bench, 31 positions, WSL2, relative signal only. LMP: 4,556,562 interior nodes against 4,213,995 with it off (plus 8 percent), 18.4 s against 22.4 s (minus 18 percent), about 29 percent fewer quiescence evaluations. LMR: 4,782,559 nodes against 5,001,063 with it off (minus 4.4 percent), 25.5 s against 25.9 s.
+
+### [2026-12-03] Sparse feature cache merged, F1 reproduced on two more seeds (NNUE and tuner integrity; #358, #353)
+
+**Built:** PR #363 merged (`af0c8c4`) after CI and one independent review. On research/nnue-corrected-label-ladder (`af26f3f`): a `--seed` option for `ladder_corrected_labels.py`, and `docs/engineering/investigations/2026-12-03-nnue-f1-seed-reproduction-and-screen.md`.
+
+**Decisions Made:** The cache identity now covers each record's FEN, WDL value and mate-label presence, after the review found that a cache built with different WDL labels was accepted and the WDL blend silently ignored. The CUDA training path stays off the merged code; CUDA identity between cached and uncached runs was observed once per pair and is not claimed, and there is no cross-device claim. For #353 I stopped at a directional screen of 60 games per arm and did not extend it, since both nets are far below Classical and the intervals overlap.
+
+**Broke / Fixed:** Review defect above, fixed and tested (709 trainer tests pass).
+
+**Measurements:** Cache, 100,000 rows, batch 256: CPU 3.41 times faster (2.30 times with the 1.4 s build counted), batch 1,024 4.21 times, batch 4,096 5.01 times; CUDA (RTX 4060) 2.85, 6.95 and 11.73 times. F1 over three seeds against the control: held-out RMSE 1481 to 1484 against 1631 to 1633, game position pawn drop 53 to 55 against 26 to 27, knight drop 179 to 185 against 75 to 78 (Classical 95 and 413). Quantization against float: mean absolute error 6.7 to 7.8 cp for F1, 4.9 to 5.3 cp for the control; Java and Python agree exactly on 300 positions. 60 game screen against Classical (develop `f74a264`, native Windows, 5+0.05): F1 6-53-1, control 3-52-5.
+
+### [2026-12-03] Quiescence capture ordering: aspiration test corrected, allocation and native time to depth checked (search and runtime performance; #267)
+
+**Built:** On `feat/qsearch-capture-ordering` (`2f4cfa7`): `SearcherTest.aspirationWindowsReduceRootSearchWorkOnTypicalPosition` now sums nodes over depths 4 to 8 on fresh searchers instead of moving to depth 7. The baseline is develop at `f74a264`, which includes neither the RFP nor the persistent history work, and the engine code of develop has not changed since (the later develop commits touch only the trainer and docs).
+
+**Decisions Made:** The earlier correction moved the test to depth 7, which chose the depth where the candidate happens to favor aspiration. The unfavorable observations at depths 4 to 6 (1,959 / 3,553 / 9,993 nodes with aspiration against 1,362 / 2,964 / 8,863 without) stay in the test comment, and depth 5 alone does fail. Over depths 4 to 8 the totals are 62,216 against 70,805. Aspiration costs a few re-searches in shallow searches and pays in deeper ones.
+
+**Broke / Fixed:** Full engine-core and engine-uci suites pass (713 tests, 0 failures, 14 skipped).
+
+**Measurements:** Native Windows, depth 13 bench of 31 positions, alternating baseline, candidate, candidate, baseline, host CPU 4.2 percent at the gate: nodes 22,431,869 for the baseline and 22,137,930 for the candidate (minus 1.3 percent), time 62.1 and 62.5 s against 60.7 and 61.7 s, NPS 361,215 and 358,795 against 364,848 and 358,642 (all above the 301,116 floor). Allocation, measured with the thread allocation counter on twelve distinct positions: 10,371 B per node for develop and 9,556 B per node for the candidate, deterministic across reruns. The candidate adds no allocating code (its score pool is preallocated), but allocation is not zero in either build; a JFR sample puts it in `HashMap` nodes and `Board.getCurrentFEN()` strings (the callers were not traced), which is older than this change and not investigated here.
+
+### [2026-12-03] Pruning pass: tracked jars, unused imports, one commented-out field (validation infrastructure; no issue)
+
+**Built:** Branch `infra/prune-dead-code`. Removed seven `tools/engine-uci-c1-*` and `c2-*` jars (about 15 MB) that `.gitignore` already excludes (`tools/*.jar`) but that were tracked by accident, five unused imports in four files, and one commented-out field in `Board.java`.
+
+**Decisions Made:** Kept everything under `tools/results/` (experiment evidence, including two more tracked jars and compiled harness classes), the harnesses, the CLOP parameter files and all historical dev entries, which mention the removed jars only by name. The jars stay in git history. Not merged: this is a branch for review.
+
+**Broke / Fixed:** Nothing; the engine-core and engine-uci suites pass (711 tests, 0 failures, 14 skipped).
+
+**Measurements:** Net change in tracked size about 15 MB of binaries and a few lines of source.
