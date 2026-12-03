@@ -33,6 +33,8 @@ public final class SearchTimeStats {
     public int abortedRootMovesDone;
     public int abortedRootMovesTotal;
     public boolean abortedInResearch;
+    /** Iterations the iteration start policy declined to start because they were predicted not to finish. */
+    public int iterationsSkipped;
     public int aspirationFailLows;
     public int aspirationFailHighs;
     public int aspirationFullWindowFallbacks;
@@ -47,6 +49,7 @@ public final class SearchTimeStats {
         abortedRootMovesDone = 0;
         abortedRootMovesTotal = 0;
         abortedInResearch = false;
+        iterationsSkipped = 0;
         aspirationFailLows = 0;
         aspirationFailHighs = 0;
         aspirationFullWindowFallbacks = 0;
@@ -87,6 +90,7 @@ public final class SearchTimeStats {
                 + " aborted_nodes=" + abortedIterationNodes
                 + " aborted_root_moves=" + abortedRootMovesDone + "/" + abortedRootMovesTotal
                 + " aborted_in_research=" + abortedInResearch
+                + " iterations_skipped=" + iterationsSkipped
                 + " asp_fail_low=" + aspirationFailLows
                 + " asp_fail_high=" + aspirationFailHighs
                 + " asp_full_window=" + aspirationFullWindowFallbacks

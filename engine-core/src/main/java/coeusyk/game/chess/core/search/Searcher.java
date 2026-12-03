@@ -166,6 +166,16 @@ public class Searcher {
     private final boolean checkExtensionsEnabled;
     private final boolean singularExtensionsEnabled = true;
     private boolean seeEnabled = true;
+    // Iteration start policy (#356). The next iteration is skipped when the clock time now plus its predicted cost
+    // passes ITER_START_FACTOR times the hard limit. -Dvex.iterstart.factor=0 turns the policy off (the default
+    // factor 1.0 means "predicted to pass the hard limit"); it exists so the policy can be A/B measured.
+    private static final double ITER_START_DEFAULT_FACTOR =
+            Double.parseDouble(System.getProperty("vex.iterstart.factor", "1.0"));
+    // The three completed depths before the next one that the cost prediction needs, and the growth ratio bounds.
+    private static final int ITER_START_MIN_DEPTH = 6;
+    private static final double ITER_START_MIN_GROWTH = 1.5;
+    private static final double ITER_START_MAX_GROWTH = 4.0;
+    private double iterationStartFactor = ITER_START_DEFAULT_FACTOR;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
     // is fully functional standalone (tests, tuner) without any wiring.
@@ -309,6 +319,40 @@ public class Searcher {
 
     void setSeeEnabledForTesting(boolean seeEnabled) {
         this.seeEnabled = seeEnabled;
+    }
+
+    void setIterationStartFactorForTesting(double iterationStartFactor) {
+        this.iterationStartFactor = iterationStartFactor;
+    }
+
+    void setTimeManagerForTesting(TimeManager timeManager) {
+        this.timeManager = timeManager;
+    }
+
+    /**
+     * Predicts the cost of the iteration at {@code depth} as the previous iteration's time times its growth over the
+     * one before (bounded), and says whether the clock time already spent plus that cost passes the hard limit.
+     * Needs a clock and the three preceding depths completed in this search, so it never fires on the first
+     * iterations, on depth or node limited searches, or on a helper that started at a later depth.
+     */
+    boolean iterationCannotFinish(int depth) {
+        if (timeManager == null || iterationStartFactor <= 0 || depth < ITER_START_MIN_DEPTH) {
+            return false;
+        }
+        long[] nodes = timeStats.nodesAtDepth;
+        if (nodes[depth - 1] <= 0 || nodes[depth - 2] <= 0 || nodes[depth - 3] <= 0) {
+            return false;
+        }
+        long[] ms = timeStats.elapsedMsAtDepth;
+        long last = ms[depth - 1] - ms[depth - 2];
+        long before = ms[depth - 2] - ms[depth - 3];
+        if (last <= 0) {
+            return false;
+        }
+        double growth = before > 0 ? (double) last / before : 2.0;
+        growth = Math.max(ITER_START_MIN_GROWTH, Math.min(ITER_START_MAX_GROWTH, growth));
+        double predictedEnd = timeManager.elapsedMs() + last * growth;
+        return predictedEnd > timeManager.getHardLimitMs() * iterationStartFactor;
     }
 
     public void setTranspositionTableSizeMb(int sizeMb) {
@@ -573,6 +617,14 @@ public class Searcher {
 
         for (int depth = effectiveStartDepth; depth <= effectiveMaxDepth; depth++) {
             if ((nodeBudget != null && nodeBudget.isExhausted()) || shouldStopSoft.getAsBoolean()) {
+                aborted = true;
+                break;
+            }
+
+            // Iteration start policy (#356): do not start an iteration that is predicted not to finish before the
+            // hard limit, because a cut iteration is thrown away and its time is lost.
+            if (iterationCannotFinish(depth)) {
+                timeStats.iterationsSkipped++;
                 aborted = true;
                 break;
             }
