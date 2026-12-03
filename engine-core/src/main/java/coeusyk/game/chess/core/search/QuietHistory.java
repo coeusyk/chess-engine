@@ -69,6 +69,17 @@ public final class QuietHistory {
         update(board, move, bonus(depth));
     }
 
+    /** The stored value for {@code move}, which has not been made on {@code board}; 0 for anything that is not a piece move. */
+    int score(Board board, int move) {
+        int movingPiece = board.getPiece(Move.from(move));
+        int type = Piece.type(movingPiece);
+        int to = Move.to(move);
+        if (type <= 0 || type > 6 || to < 0 || to >= SQUARES) {
+            return 0;
+        }
+        return table[row(movingPiece)][to];
+    }
+
     /** Lowers the entry for a quiet that was searched and did not cut. */
     void penalize(Board board, int move, int depth) {
         update(board, move, -bonus(depth));

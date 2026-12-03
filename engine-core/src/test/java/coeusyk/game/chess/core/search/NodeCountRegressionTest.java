@@ -25,7 +25,9 @@ class NodeCountRegressionTest {
         // Reverse futility pruning plus bounded quiet history with gravity updates and malus, one row per piece type
         // (QuietHistory.SIDE_AWARE off). The counts with the pruning alone were 8385, 1287, 8805, 3059 and 1580, with the
         // history alone 14528, 1274, 32305, 7035 and 7871, and on develop 14312, 1287, 32082, 6128 and 7831.
-        7197,
+        // History-aware LMR (candidate): only the start position changes (it was 7197); the other four counts, all best
+        // moves and all scores are identical, because a cold table rarely reaches the 8192 step in a depth 8 search.
+        6985,
         1274,
         9047,
         3792,
