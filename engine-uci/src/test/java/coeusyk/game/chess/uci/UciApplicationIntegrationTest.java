@@ -37,6 +37,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -65,6 +66,47 @@ class UciApplicationIntegrationTest {
         if (threads == 2) {
             assertNotNull(harness.awaitDiagnostic(line -> line.contains("event=start helper=1"), Duration.ofSeconds(5)));
         }
+    }
+
+    /** Runs one node-limited search and returns "nodes=N best=M", read from the last info line and the bestmove. */
+    private String nodeLimitedSearch(String position) throws Exception {
+        int from = harness.outputHistory.size();
+        harness.send(position);
+        harness.send("go nodes 150000");
+        String best = harness.awaitLine(line -> line.startsWith("bestmove "), Duration.ofSeconds(60));
+        assertNotNull(best, "no bestmove");
+        String lastInfo = null;
+        for (String line : new java.util.ArrayList<>(harness.outputHistory.subList(from, harness.outputHistory.size()))) {
+            if (line.startsWith("info depth ") && line.contains(" nodes ")) {
+                lastInfo = line;
+            }
+        }
+        assertNotNull(lastInfo, "no info line with nodes");
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile(" nodes (\\d+)").matcher(lastInfo);
+        assertTrue(m.find(), lastInfo);
+        return "nodes=" + m.group(1) + " " + best.split(" ")[1];
+    }
+
+    @Test
+    void ucinewgameClearsQuietHistoryButConsecutiveSearchesKeepIt() throws Exception {
+        harness = UciHarness.start();
+        harness.send("setoption name Threads value 1");
+        harness.send("setoption name OwnBook value false");
+        harness.send("setoption name Hash value 16");
+        harness.send("ucinewgame");
+        harness.send("isready");
+        assertNotNull(harness.awaitLine("readyok", Duration.ofSeconds(5)));
+        String position = "position fen r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/2N5/PPPP1PPP/R1BQK1NR b KQkq - 2 3";
+
+        String firstOfGame = nodeLimitedSearch(position);
+        String secondOfGame = nodeLimitedSearch(position);
+        harness.send("ucinewgame");
+        harness.send("isready");
+        assertNotNull(harness.awaitLine(line -> line.equals("readyok"), Duration.ofSeconds(5)));
+        String firstOfNextGame = nodeLimitedSearch(position);
+
+        assertEquals(firstOfGame, firstOfNextGame, "ucinewgame must return the engine to its cold state");
+        assertNotEquals(firstOfGame, secondOfGame, "a second search in the same game must start from the history of the first");
     }
 
     @Test
@@ -105,15 +147,18 @@ class UciApplicationIntegrationTest {
 
         for (int ply = 93; ply <= 109; ply += 2) {
             String prefix = String.join(" ", moves.subList(0, ply));
+            int from = harness.outputHistory.size();
             harness.send("position startpos moves " + prefix);
             harness.send("go depth 13");
             String bestmove = harness.awaitLine(line -> line.startsWith("bestmove "), Duration.ofSeconds(30));
             assertNotNull(bestmove, "missing bestmove at ply " + ply);
             if (ply == 109) {
-                // e6e5 and e6f5 are equally fast mates (the core test pins the mate score); e6f6 is the stale-cache mistake.
-                String played = bestmove.split("\\s+")[1];
-                assertTrue(played.equals("e6e5") || played.equals("e6f5"),
-                        "UCI ply 109 must play a fast mate rather than e6f6, got " + played);
+                // e6e5 and e6f5 both mate in six, so the move is not pinned. The cached-mate trap is e6f6, and the
+                // reported score must be the mate in six that the search proved.
+                assertNotEquals("e6f6", bestmove.split("\\s+")[1], "UCI ply 109 must not play the cached-mate trap e6f6");
+                List<String> lines = new java.util.ArrayList<>(harness.outputHistory.subList(from, harness.outputHistory.size()));
+                assertTrue(lines.stream().anyMatch(l -> l.startsWith("info depth ") && l.contains(" score mate 6 ")),
+                        "UCI ply 109 must report score mate 6: " + lines);
             }
         }
     }
