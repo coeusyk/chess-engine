@@ -34,6 +34,19 @@ class NpsBenchmarkTest {
     private static final int    MEASURE_ROUNDS = 10;
     private static final int    BENCH_HASH_MB  = 16;
 
+    // -Dnps.rfp=off runs the benchmark with reverse futility pruning disabled. The NPS gate floors
+    // (301,116 native, 152,000 on the CI runner) were calibrated before RFP existed. RFP removes the
+    // cheapest nodes, so nodes per second falls while time to depth improves, and the two are not
+    // comparable. The gate therefore runs RFP off, and time to depth is measured separately on the
+    // production jar (#351, #360).
+    private static final boolean RFP_ENABLED = !"off".equalsIgnoreCase(System.getProperty("nps.rfp", "on"));
+
+    private static Searcher newSearcher() {
+        Searcher searcher = new Searcher();
+        searcher.setReverseFutilityEnabledForTesting(RFP_ENABLED);
+        return searcher;
+    }
+
     private static final String[] POSITION_NAMES = {
         "startpos",
         "kiwipete",
@@ -60,8 +73,8 @@ class NpsBenchmarkTest {
         );
 
         System.out.printf(Locale.US,
-            "[NpsBenchmark] depth=%d  warmup=%d  rounds=%d%n",
-            BENCH_DEPTH, WARMUP_ROUNDS, MEASURE_ROUNDS);
+            "[NpsBenchmark] depth=%d  warmup=%d  rounds=%d  rfp=%s%n",
+            BENCH_DEPTH, WARMUP_ROUNDS, MEASURE_ROUNDS, RFP_ENABLED ? "on" : "off");
         System.out.println();
         System.out.printf(Locale.US, "%-12s | %5s | %12s | %9s | %15s%n",
             "Position", "Round", "Nodes", "Time(ms)", "NPS");
@@ -79,7 +92,7 @@ class NpsBenchmarkTest {
             String fen     = POSITION_FENS[p];
 
             // Warmup: shared Searcher primes JIT and TT — discarded
-            Searcher warmupSearcher = new Searcher();
+            Searcher warmupSearcher = newSearcher();
             warmupSearcher.setTranspositionTableSizeMb(BENCH_HASH_MB);
             for (int w = 0; w < WARMUP_ROUNDS; w++) {
                 Board b = new Board(fen);
@@ -90,7 +103,7 @@ class NpsBenchmarkTest {
             // Measurement: fresh Searcher each round (zero TT/killers/history carry-over)
             long[] roundNps = new long[MEASURE_ROUNDS];
             for (int r = 0; r < MEASURE_ROUNDS; r++) {
-                Searcher searcher = new Searcher();
+                Searcher searcher = newSearcher();
                 searcher.setTranspositionTableSizeMb(BENCH_HASH_MB);
                 Board board = new Board(fen);
                 board.setSearchMode(true);
@@ -145,7 +158,7 @@ class NpsBenchmarkTest {
         // Pawn-hash stats are collected in the same pass.
         System.out.println();
         System.out.println("[NpsBenchmark] TT + Pawn-hash Statistics (single pass over all positions at depth " + BENCH_DEPTH + ")");
-        Searcher statsSearcher = new Searcher();
+        Searcher statsSearcher = newSearcher();
         statsSearcher.setTranspositionTableSizeMb(BENCH_HASH_MB);
         statsSearcher.enableTTStats();     // must be called before any search
         statsSearcher.enablePawnHashStats();  // must be called before any search
@@ -176,7 +189,7 @@ class NpsBenchmarkTest {
         int[] pawnHashSizesMb = {1, 2, 4};
         boolean foundNinetyTwo = false;
         for (int mb : pawnHashSizesMb) {
-            Searcher sizeSearcher = new Searcher();
+            Searcher sizeSearcher = newSearcher();
             sizeSearcher.setTranspositionTableSizeMb(BENCH_HASH_MB);
             sizeSearcher.setPawnHashSizeMb(mb);
             sizeSearcher.enablePawnHashStats();

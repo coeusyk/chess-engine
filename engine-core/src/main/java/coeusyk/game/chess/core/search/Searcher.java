@@ -57,6 +57,10 @@ public class Searcher {
     // (one ply less when improving) is returned without a search. Untuned starting point, see dev-entries.
     private static final int RFP_MAX_DEPTH = 6;
     private static final int RFP_MARGIN = 80;
+    // -Dvex.rfp=off starts every Searcher with reverse futility pruning disabled. It exists so the
+    // benchmark can run a configuration comparable to the pre-RFP NPS floor (CLAUDE.md section 4); the
+    // default is on and nothing else reads it.
+    private static final boolean RFP_DEFAULT_ENABLED = !"off".equalsIgnoreCase(System.getProperty("vex.rfp", "on"));
     static final int NO_REVERSE_FUTILITY_CUT = Integer.MIN_VALUE;
     private static final int MAX_CHECK_EXTENSIONS = 16;
     private static final int SINGULAR_DEPTH_THRESHOLD = 8;
@@ -173,7 +177,7 @@ public class Searcher {
     private final boolean checkExtensionsEnabled;
     private final boolean singularExtensionsEnabled = true;
     private boolean seeEnabled = true;
-    private boolean reverseFutilityEnabled = true;
+    private boolean reverseFutilityEnabled = RFP_DEFAULT_ENABLED;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
     // is fully functional standalone (tests, tuner) without any wiring.
