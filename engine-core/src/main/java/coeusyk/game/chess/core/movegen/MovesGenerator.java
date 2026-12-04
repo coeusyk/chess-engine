@@ -595,6 +595,52 @@ public class MovesGenerator {
     }
 
     /**
+     * True when the active side has at least one legal move, the same answer as {@code generate(board, dest) > 0}.
+     * When the king is not in check, any move of a piece that is neither the king nor pinned is legal, which is the
+     * fast path {@link #filterLegal} already relies on. So a non-pinned pawn push, knight move or slider move settles
+     * the question without generating the rest. If none of those exists (or the side is in check) it falls back to the
+     * full generator. En passant and castling are never used here, they need the full verification.
+     * {@code dest} is scratch space of at least 256 ints, as for {@link #generate}.
+     */
+    public static boolean hasLegalMove(Board board, int[] dest) {
+        int activeColor = board.getActiveColor();
+        if (!board.isColorKingInCheck(activeColor)) {
+            boolean isWhite = activeColor == Piece.White;
+            long free = ~computePinnedPiecesBBStatic(board, activeColor);
+            long pawns = (isWhite ? board.getWhitePawns() : board.getBlackPawns()) & free;
+            long pushes = isWhite ? pawns >>> 8 : pawns << 8;
+            if ((pushes & ~board.getAllOccupancy()) != 0L) {
+                return true;
+            }
+            long bb = (isWhite ? board.getWhiteKnights() : board.getBlackKnights()) & free;
+            while (bb != 0) {
+                int sq = Long.numberOfTrailingZeros(bb);
+                if (genKnight(board, dest, 0, sq, activeColor | Piece.Knight) > 0) return true;
+                bb &= bb - 1;
+            }
+            bb = (isWhite ? board.getWhiteBishops() : board.getBlackBishops()) & free;
+            while (bb != 0) {
+                int sq = Long.numberOfTrailingZeros(bb);
+                if (genSliding(board, dest, 0, sq, activeColor | Piece.Bishop) > 0) return true;
+                bb &= bb - 1;
+            }
+            bb = (isWhite ? board.getWhiteRooks() : board.getBlackRooks()) & free;
+            while (bb != 0) {
+                int sq = Long.numberOfTrailingZeros(bb);
+                if (genSliding(board, dest, 0, sq, activeColor | Piece.Rook) > 0) return true;
+                bb &= bb - 1;
+            }
+            bb = (isWhite ? board.getWhiteQueens() : board.getBlackQueens()) & free;
+            while (bb != 0) {
+                int sq = Long.numberOfTrailingZeros(bb);
+                if (genSliding(board, dest, 0, sq, activeColor | Piece.Queen) > 0) return true;
+                bb &= bb - 1;
+            }
+        }
+        return generate(board, dest) > 0;
+    }
+
+    /**
      * Generates only tactical moves (captures and quiet queen promotions) for the active side.
      * Used by the quiescence search (not-in-check path) to avoid generating quiet moves that
      * are immediately discarded. Returns the count of legal tactical moves.

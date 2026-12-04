@@ -1658,7 +1658,7 @@ public class Searcher {
 
     /** True when the side to move has at least one legal move. Uses the node's own move buffer, as boundaryScore does. */
     private boolean hasLegalMove(Board board, int ply) {
-        return MovesGenerator.generate(board, moveListPool[Math.min(ply, MOVE_LIST_POOL_SIZE - 1)]) > 0;
+        return MovesGenerator.hasLegalMove(board, moveListPool[Math.min(ply, MOVE_LIST_POOL_SIZE - 1)]);
     }
 
     private boolean canApplyRazoring(int depth, int alpha, int beta, boolean isPvNode,
