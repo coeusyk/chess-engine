@@ -43,4 +43,19 @@ class OppositeFlankShelterTest {
         int shield = EvalParams.SHIELD_RANK2;
         assertEquals(shield - shield * 75 / 100, whiteMinusBlack(fen, 0, 5, 100) - whiteMinusBlack(fen, 0, 5, 75));
     }
+
+    @Test
+    void whenBlackIsTheDiscountedSideTheOpenFilePenaltyStaysTheSame() {
+        // Black king b8 with no pawns anywhere, white king on the other flank and white attacking harder.
+        String fen = "1k6/8/8/8/8/8/8/4K3 b - - 0 1";
+        assertEquals(whiteMinusBlack(fen, 5, 0, 100), whiteMinusBlack(fen, 5, 0, 75));
+    }
+
+    @Test
+    void whenBlackIsTheDiscountedSideOnlyItsShieldIsDiscounted() {
+        // Mirror of the previous shield case: black king b8, pawn a7, one shield pawn and open files on b and c.
+        String fen = "1k6/p7/8/8/8/8/8/4K3 b - - 0 1";
+        int shield = EvalParams.SHIELD_RANK2;
+        assertEquals(shield - shield * 75 / 100, whiteMinusBlack(fen, 5, 0, 75) - whiteMinusBlack(fen, 5, 0, 100));
+    }
 }
