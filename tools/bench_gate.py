@@ -7,12 +7,11 @@ RUNS_JSON is the `runs.json` that `tools/native-bench-pairs.ps1` writes (one rec
 the variants rotated every round) from production `--bench` runs: 31 positions, depth 13.
 
 The enforced metric is the median over the rounds of candidate time / reference time. Above 1.05 is a FAIL, above 1.03
-a WARN. These are initial defaults. They come from the 7 round native run of 2026-12-03, where builds with an identical
-search (the LMP jar with -Dvex.lmp=off, and the stability jar, both 5,001,063 nodes like develop) had per-round ratios
-with a standard deviation of 1.5 to 1.9 percent and a worst round of 2.7 percent. The median of 7 such ratios has a
-standard deviation near 0.9 percent, so 1.05 is more than five of them and a real slowdown of about 4 percent or more
-is caught. Needs at least 5 rounds. Time to depth is compared whether or not the two builds visit the same nodes,
-because reaching the depth sooner or later is the quantity.
+a WARN. These are empirical initial defaults, not a statistically established sensitivity: they were set from the 7
+round native run of 2026-12-03, where builds with an identical search (the LMP jar with -Dvex.lmp=off, and the
+stability jar, both 5,001,063 nodes like develop) had per-round ratios with a standard deviation of 1.5 to 1.9 percent
+and a worst round of 2.7 percent. Needs at least 5 rounds. Time to depth is compared whether or not the two builds
+visit the same nodes, because reaching the depth sooner or later is the quantity.
 
 NPS is reported and never enforced. `nps_ratio` is the median NPS of the candidate over the reference, and
 `same_nodes` says whether both builds searched the same node count. A claim about throughput (cost per node) is only
@@ -20,32 +19,48 @@ meaningful when `same_nodes` is true: with different trees, nodes per second mix
 nodes were skipped.
 
 Exit status: 0 pass or warn, 1 fail, 2 the run is not valid evidence (too few rounds, a variant whose node count
-changes between rounds, a missing variant).
+changes between rounds, a missing variant, a duplicate (variant, pair) record, a non-positive or non-finite time,
+node count or NPS, or the same name for reference and candidate).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import statistics
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 FAIL_RATIO = 1.05
 WARN_RATIO = 1.03
 MIN_ROUNDS = 5
 
 
-def by_variant(records: Sequence[Dict[str, Any]]) -> Dict[str, Dict[int, Dict[str, Any]]]:
+def by_variant(records: Sequence[Dict[str, Any]]) -> Tuple[Dict[str, Dict[int, Dict[str, Any]]], List[str]]:
+    """Group the records by variant and pair. Returns the groups and the reasons the records are not usable."""
     out: Dict[str, Dict[int, Dict[str, Any]]] = {}
+    problems: List[str] = []
     for r in records:
-        out.setdefault(r["variant"], {})[int(r["pair"])] = r
-    return out
+        pair = int(r["pair"])
+        if pair in out.setdefault(r["variant"], {}):
+            problems.append(f"duplicate record for {r['variant']} round {pair}")
+            continue
+        out[r["variant"]][pair] = r
+        for field in ("time_ms", "nodes", "nps"):
+            v = r[field]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0:
+                problems.append(f"{r['variant']} round {pair} has {field} {v!r}, which is not a positive finite number")
+    return out, problems
 
 
 def check(records: Sequence[Dict[str, Any]], reference: str, candidate: str) -> Dict[str, Any]:
-    runs = by_variant(records)
+    if reference == candidate:
+        return {"verdict": "INVALID", "reasons": ["the reference and the candidate are the same variant"]}
+    runs, problems = by_variant(records)
+    if problems:
+        return {"verdict": "INVALID", "reasons": problems}
     missing = [n for n in (reference, candidate) if n not in runs]
     if missing:
         return {"verdict": "INVALID", "reasons": [f"no records for {', '.join(missing)}"]}

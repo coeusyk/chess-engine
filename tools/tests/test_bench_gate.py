@@ -42,6 +42,22 @@ class BenchGate(unittest.TestCase):
         self.assertEqual("INVALID", bench_gate.check(broken, "ref", "cand")["verdict"])
         self.assertEqual("INVALID", bench_gate.check(records(LMP_OFF), "ref", "nothing")["verdict"])
 
+    def test_a_duplicate_variant_and_pair_is_rejected_not_overwritten(self):
+        dup = records(LMP_OFF) + [{"pair": 3, "variant": "cand", "nodes": 5_001_063, "time_ms": 1, "nps": 187_000}]
+        r = bench_gate.check(dup, "ref", "cand")
+        self.assertEqual("INVALID", r["verdict"])
+        self.assertIn("duplicate", r["reasons"][0])
+
+    def test_non_positive_or_non_finite_measurements_are_rejected(self):
+        for field, bad in (("time_ms", 0), ("time_ms", -5), ("time_ms", float("nan")), ("time_ms", float("inf")),
+                           ("nodes", 0), ("nps", -1), ("time_ms", "26000"), ("time_ms", True), ("nps", None)):
+            broken = records(LMP_OFF)
+            broken[2][field] = bad
+            self.assertEqual("INVALID", bench_gate.check(broken, "ref", "cand")["verdict"], (field, bad))
+
+    def test_the_same_name_for_reference_and_candidate_is_rejected(self):
+        self.assertEqual("INVALID", bench_gate.check(records(LMP_OFF), "ref", "ref")["verdict"])
+
     def test_nps_is_reported_and_never_enforced(self):
         low = bench_gate.check(records(LMP_OFF, nps=100_000), "ref", "cand")
         self.assertEqual("PASS", low["verdict"], "a low NPS does not fail a gate that reads time to depth")

@@ -22,7 +22,7 @@ pwsh tools/native-bench-pairs.ps1 -Variants variants.json -OutDir out -Pairs 7 -
 python tools/bench_gate.py out/runs.json --reference develop-<sha> --candidate <name>
 ```
 
-`variants.json` lists the reference jar and the candidate jar (`{"name", "jar", "jvmArgs"}` per entry, jar paths relative to the file). `native-bench-pairs.ps1` keeps its own host gate (mean CPU 15 percent or less and enough free memory, the Phase 22 runs used 4,096 MiB), and a run that fails it is deferred, not retried in a loop. `bench_gate.py` needs at least 5 rounds and a node count that does not change inside one variant, and says INVALID otherwise.
+`variants.json` lists the reference jar and the candidate jar (`{"name", "jar", "jvmArgs"}` per entry, jar paths relative to the file). `native-bench-pairs.ps1` keeps its own host gate (mean CPU 15 percent or less and enough free memory, the Phase 22 runs used 4,096 MiB), and a run that fails it is deferred, not retried in a loop. `bench_gate.py` needs at least 5 rounds and a node count that does not change inside one variant, and says INVALID otherwise. It also says INVALID for a duplicate (variant, round) record, a time, node count or NPS that is not a positive finite number, and a reference and candidate with the same name.
 
 Where it applies: any change to the search, the evaluator or the table that is meant to leave behavior alone (a behavior-preserving performance change under the testing policy needs it as its speed evidence), and any change to the search tree before its strength test. A change that prunes passes by construction when it reaches the depth sooner. The gate says the engine is not slower to think, nothing about whether the pruning is right. Strength is the testing policy's question.
 
@@ -35,7 +35,7 @@ From the 7 round native run of 2026-12-03 (develop 7b6cb75, the stability jar an
 | LMP jar with `-Dvex.lmp=off` against develop | 1.9 percent | 2.4 percent |
 | stability jar against develop | 1.5 percent | 2.7 percent |
 
-A single run of one build has a coefficient of variation of 0.8 to 1.4 percent. The median of 7 per-round ratios has a standard deviation near 0.9 percent, so 1.05 is more than five of them and the gate catches a real slowdown of about 4 percent or more with a negligible false failure rate for an unchanged search. It cannot see 2 percent. The spread widens on a busy host, which is what the preflight keeps out.
+A single run of one build has a coefficient of variation of 0.8 to 1.4 percent. The 3 percent warning and 5 percent failure thresholds are empirical initial defaults chosen to sit above that observed spread. They are not a statistically established detection power: no sensitivity or false failure rate is claimed, and they are to be revisited as more paired runs accumulate. The spread widens on a busy host, which is what the preflight keeps out.
 
 ## NPS is diagnostic
 
@@ -45,4 +45,4 @@ A single run of one build has a coefficient of variation of 0.8 to 1.4 percent. 
 
 ## First use
 
-The first fresh paired run was PR #368 (the transposition table probe without an Entry allocation), 2026-12-04, native Windows, develop 7b6cb75 against the change, 7 rounds, host CPU 11.8 percent and 10,153 MiB free at the preflight. Both builds searched 5,001,063 nodes. Median time 27,132 ms against 26,870 ms, median ratio 1.008 (rounds 0.964 to 1.043), `nps_ratio` 1.010, `same_nodes` true: PASS. The round to round spread was a little wider than on 2026-12-03 (about 2 percent), which is inside what the thresholds allow for and is a reminder that the gate sees slowdowns of about 4 percent and not less. It says that change did not slow the engine and does not show that it sped it up.
+The first fresh paired run was PR #368 (the transposition table probe without an Entry allocation), 2026-12-04, native Windows, develop 7b6cb75 against the change, 7 rounds, host CPU 11.8 percent and 10,153 MiB free at the preflight. Both builds searched 5,001,063 nodes. Median time 27,132 ms against 26,870 ms, median ratio 1.008 (rounds 0.964 to 1.043), `nps_ratio` 1.010, `same_nodes` true: PASS. The round to round spread was a little wider than on 2026-12-03 (about 2 percent), which is inside what the thresholds allow for. It says that change stayed under the warning threshold and does not show that it sped anything up.
