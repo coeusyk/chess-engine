@@ -62,6 +62,13 @@ public class Searcher {
     // default is on and nothing else reads it.
     private static final boolean RFP_DEFAULT_ENABLED = !"off".equalsIgnoreCase(System.getProperty("vex.rfp", "on"));
     static final int NO_REVERSE_FUTILITY_CUT = Integer.MIN_VALUE;
+    // Late move pruning: at a non-PV node with 1 to 3 plies left, a quiet move that comes late in the ordering is
+    // skipped without a search. The quiet-move counts are the established ones (Ethereal) for depth 1 to 3, in
+    // position 0 for a node that is not improving and in position 1 for one that is; they are not tuned here.
+    // -Dvex.lmp=off disables it, so a benchmark or a match can compare against the same jar without it.
+    private static final int LMP_MAX_DEPTH = 3;
+    private static final int[][] LMP_QUIET_COUNTS = {{0, 2, 3, 5}, {0, 5, 7, 11}};
+    private static final boolean LMP_DEFAULT_ENABLED = !"off".equalsIgnoreCase(System.getProperty("vex.lmp", "on"));
     private static final int MAX_CHECK_EXTENSIONS = 16;
     private static final int SINGULAR_DEPTH_THRESHOLD = 8;
     private static final int SINGULAR_MARGIN_PER_PLY = 8;
@@ -178,6 +185,8 @@ public class Searcher {
     private final boolean singularExtensionsEnabled = true;
     private boolean seeEnabled = true;
     private boolean reverseFutilityEnabled = RFP_DEFAULT_ENABLED;
+    private boolean lateMovePruningEnabled = LMP_DEFAULT_ENABLED;
+    private long lmpSkips;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
     // is fully functional standalone (tests, tuner) without any wiring.
@@ -332,6 +341,14 @@ public class Searcher {
 
     void setReverseFutilityEnabledForTesting(boolean reverseFutilityEnabled) {
         this.reverseFutilityEnabled = reverseFutilityEnabled;
+    }
+
+    void setLateMovePruningEnabledForTesting(boolean lateMovePruningEnabled) {
+        this.lateMovePruningEnabled = lateMovePruningEnabled;
+    }
+
+    long lateMovePruningSkipsForTesting() {
+        return lmpSkips;
     }
 
     public void setTranspositionTableSizeMb(int sizeMb) {
@@ -614,6 +631,7 @@ public class Searcher {
                 nullMoveCutoffs = 0;
                 lmrApplications = 0;
                 futilitySkips = 0;
+                lmpSkips = 0;
                 deltaPruningSkips = 0;
                 evalNanos = 0;
                 pvNodeEvals = 0;
@@ -1322,6 +1340,9 @@ public class Searcher {
         int bestScore = -INF;
         int bestMove = Move.NONE;
         int moveIndex = 0;
+        // Late move pruning looks at the side that is about to move, and the board's active color changes in makeMove.
+        boolean moverHasNonPawnMaterial = hasNonPawnMaterial(board, board.getActiveColor());
+        int quietsSeen = 0;
         int quietsTriedCount = 0;
         int[] quietsTriedAtPly = quietsTried[Math.min(ply, MAX_PLY - 1)];
         for (int mi = 0; mi < moveCount; mi++) {
@@ -1372,6 +1393,18 @@ public class Searcher {
                 board.unmakeMove();
                 moveIndex++;
                 continue;
+            }
+
+            if (isQuiet) {
+                quietsSeen++;
+                if (canPruneLateQuiet(effectiveDepth, quietsSeen, improving, isPvNode, sideToMoveInCheck, moveGivesCheck,
+                        isKiller, isTtMove, alpha, beta, bestScore, moverHasNonPawnMaterial)) {
+                    lmpSkips++;
+                    evaluator.onUnmake();
+                    board.unmakeMove();
+                    moveIndex++;
+                    continue;
+                }
             }
 
             if (canApplyFutilityPruning(
@@ -1700,6 +1733,25 @@ public class Searcher {
 
         int margin = getFutilityMarginForDepth(depth);
         return margin > 0 && (staticEval + margin) <= alpha;
+    }
+
+    /**
+     * Late move pruning gate. The quiet move number {@code quietsSeen} (1 based, counting the moves already skipped) is
+     * compared with a depth dependent limit. Never at a PV node, in check, for a move that gives check, a killer or the
+     * TT move, inside a mate-range window, or when the side to move has only pawns, where zugzwang makes skipping a
+     * quiet move unsafe. It also needs a searched move with a score above the mated range first ({@code bestScore}
+     * starts at -INF), so a node can never end with every move pruned.
+     */
+    boolean canPruneLateQuiet(int depth, int quietsSeen, boolean improving, boolean isPvNode, boolean sideToMoveInCheck,
+                              boolean moveGivesCheck, boolean isKiller, boolean isTtMove, int alpha, int beta,
+                              int bestScore, boolean moverHasNonPawnMaterial) {
+        if (!lateMovePruningEnabled || depth < 1 || depth > LMP_MAX_DEPTH
+                || isPvNode || sideToMoveInCheck || moveGivesCheck || isKiller || isTtMove
+                || !moverHasNonPawnMaterial || isMateWindow(alpha, beta)
+                || bestScore <= -(MATE_SCORE - MAX_PLY)) {
+            return false;
+        }
+        return quietsSeen > LMP_QUIET_COUNTS[improving ? 1 : 0][depth];
     }
 
     private boolean canPruneLosingCapture(

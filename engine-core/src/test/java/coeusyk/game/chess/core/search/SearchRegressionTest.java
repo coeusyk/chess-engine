@@ -242,7 +242,10 @@ class SearchRegressionTest {
             //     Updated 2026-04-01: new eval terms reward immediate promotion → d7d8q.
             //     Reverted to v0.5.4 eval baseline: higher queen value (1200) makes immediate
             //     promotion d7d8q preferred over d1d2. Both d7d8q and d1d2 are winning; equivalent.
-            Arguments.of("P7",  P7_FEN,  "d7d8q"),
+            //     With late move pruning (candidate) the depth-8 default searcher plays d1d2 (1276 cp, against 1290 cp
+            //     for d7d8q without it); at depths 9 and 10 it plays d7d8q again (1317 and 1323 cp). Pruning only acts
+            //     below the promotion, where White has a queen, so the choice moved and the winning evaluation did not.
+            Arguments.of("P7",  P7_FEN,  "d1d2"),
             // P8: 8/8/8/8/6k1/8/6PP/6K1 — Kg1+Pg2h2 vs Kg4. Both g1f2 (king activation)
             //     and h2h3 (pawn advance) win in K+2P vs K. Draw detection penalises cycles
             //     that keep the king on g1, making g1f2 score higher at depth 8.
@@ -308,7 +311,9 @@ class SearchRegressionTest {
             //     With reverse futility pruning and the shared-row history together the depth-8 default searcher
             //     plays f1b5 (the position after it scores about +1432 cp for White at depth 14, against about +1330
             //     after f1f6); both win, and the UCI depth 10 and 12 root search still plays f1f6.
-            Arguments.of("E1",  E1_FEN,  "f1b5"),
+            //     With late move pruning (candidate) the depth-8 default searcher plays f1f6 again (1303 cp, against
+            //     1308 cp for f1b5 without it, and the same move at depths 6 to 10); both win.
+            Arguments.of("E1",  E1_FEN,  "f1f6"),
             // E2: 4k3/8/8/8/8/8/8/4KR2 — KR vs K.  f1f6 (rook-to-6th restriction) and
             //     e1d2 (king activation toward centre) both win; known theoretical equivalence.
             //     Updated 2026-04-03: cheap bitboard hanging-penalty (replacing SEE-based form)
@@ -375,7 +380,10 @@ class SearchRegressionTest {
             //     With reverse futility pruning and the shared-row history together the depth-8 default searcher
             //     plays d2c4 (+787 cp for White after it at depth 14, against +768 to +778 for b2c3); both are KBN
             //     winning technique and the move is order-dependent.
-            Arguments.of("E7",  E7_FEN,  "d2c4"),
+            //     With late move pruning (candidate) the depth-8 default searcher plays b2c3 (767 cp, against 759 cp for
+            //     d2c4 without it; b2c3 is also its choice at depths 7, 9 and 10, with scores 765 to 773 cp); both are
+            //     KBN technique and the move is order-dependent.
+            Arguments.of("E7",  E7_FEN,  "b2c3"),
             // E8: 7k/p7/8/8/8/8/7P/6RK — Kh1+Rg1+Ph2 vs Kh8+Pa7. g1g5 (active rook,
             //     centralises to 5th rank) and h2h4 (pawn race) both win. Choice is eval-dependent.
             //     Updated 2026-04-02: new terms shift preference to g1g5.
