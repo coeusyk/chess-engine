@@ -3,6 +3,8 @@ package coeusyk.game.chess.core.search;
 import coeusyk.game.chess.core.eval.Evaluator;
 import coeusyk.game.chess.core.models.Board;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -21,15 +23,19 @@ class QuiescencePromotionDeltaTest {
     /** Queen value plus margin, the gain bound the node-level check applies without a promotion allowance. */
     private static final int PLAIN_BIG_DELTA = 900 + 200;
 
-    @Test
-    void aNarrowWindowDoesNotPruneAPositionWithAPromotionCapture() {
-        int fullWindow = new Searcher().quiescenceForTesting(new Board(PROMOTION_AVAILABLE), -10000, 10000, 0);
-        int standPat = new Evaluator().evaluate(new Board(PROMOTION_AVAILABLE));
+    /** The same position with colours and ranks mirrored, Black to move, so the other seventh-rank mask is used. */
+    private static final String PROMOTION_AVAILABLE_BLACK = "4k3/pppp4/8/8/8/8/1p6/R3K3 b - - 0 1";
+
+    @ParameterizedTest
+    @ValueSource(strings = {PROMOTION_AVAILABLE, PROMOTION_AVAILABLE_BLACK})
+    void aNarrowWindowDoesNotPruneAPositionWithAPromotionCapture(String fen) {
+        int fullWindow = new Searcher().quiescenceForTesting(new Board(fen), -10000, 10000, 0);
+        int standPat = new Evaluator().evaluate(new Board(fen));
         int alpha = fullWindow - 1;
         assertTrue(standPat + PLAIN_BIG_DELTA < alpha,
                 "precondition: stand-pat " + standPat + " plus the plain big delta must sit below alpha " + alpha);
 
-        int narrow = new Searcher().quiescenceForTesting(new Board(PROMOTION_AVAILABLE), alpha, 10000, 0);
+        int narrow = new Searcher().quiescenceForTesting(new Board(fen), alpha, 10000, 0);
 
         assertTrue(narrow > alpha,
                 "full window value " + fullWindow + " is above alpha " + alpha + " but the narrow window returned " + narrow);
