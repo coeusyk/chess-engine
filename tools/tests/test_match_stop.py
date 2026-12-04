@@ -72,14 +72,23 @@ while :; do sleep 0.05; done
 
 class StopsALauncher(unittest.TestCase):
     def workspace(self, ignore="", sprt=False):
+        self.restore_signals_after()
         ws = fixed_tests.FixedWorkspace(self)
         ws.log.parent.mkdir(parents=True, exist_ok=True)
         log_file, pgn_file = ws.dir / "recorded.log", ws.dir / "recorded.pgn"
         # a fixed-count run has the inactive status line where an SPRT run has its statistics line
-        log_file.write_text(TAIL_LOG if sprt else TAIL_LOG.replace(SPRT_LINE, "SPRT: llr 0 (0.0%), lbound -inf, ubound inf"), encoding="utf-8")
+        # the real Cute Chess prints "Finished match" after a delivered interrupt (the old #267 tail has none: its launcher died first)
+        recorded = TAIL_LOG if sprt else TAIL_LOG.replace(SPRT_LINE, "SPRT: llr 0 (0.0%), lbound -inf, ubound inf")
+        log_file.write_text(recorded.rstrip("\n") + "\nFinished match\n", encoding="utf-8")
         pgn_file.write_text(TAIL_PGN, encoding="utf-8")
         fixed_tests.fake_executable(ws.cutechess, STUB.format(log=log_file, pgn=pgn_file, out=ws.pgn, ignore=ignore))
         return ws
+
+    def restore_signals_after(self):
+        """A stopped launcher ignores signals until it exits; this puts the test process's handlers back."""
+        import signal
+        for number in (signal.SIGINT, signal.SIGTERM):
+            self.addCleanup(signal.signal, number, signal.getsignal(number))
 
     def stop_when_running(self, ws, how=None):
         """Waits until the stub is running, then stops it with the stop file (how=None) or by sending signal `how` to this process."""
@@ -105,7 +114,8 @@ class StopsALauncher(unittest.TestCase):
             os.environ.pop("JAVA", None)
             os.environ.pop("JAVA_HOME", None)
             if sprt:
-                code = sprt_linux.main(ws.argv("--provenance-path", str(ws.dir / "provenance.json")))
+                # the recorded tail is from a concurrency 6 run: six games were in flight when it was stopped
+                code = sprt_linux.main(ws.argv("--provenance-path", str(ws.dir / "provenance.json"), "--concurrency", "6"))
             else:
                 code = fixed.main(ws.fargv(games="4000"))
         return code, out.getvalue(), err.getvalue()
@@ -165,9 +175,80 @@ class StopsALauncher(unittest.TestCase):
         stale.write_text("old")
         stop = {}
         fixed_tests.fake_executable(ws.cutechess, "echo normal-run\nexit 0")
-        self.assertEqual(0, sprt_linux.stream_cutechess(str(ws.cutechess), [], str(ws.log), stop))
+        self.assertEqual(0, sprt_linux.stream_cutechess(str(ws.cutechess), [], str(ws.log), stop,
+                                                        stale_before=time.time() + 5))
         self.assertEqual({}, stop)
         self.assertFalse(stale.exists())
+
+    def test_a_stop_requested_during_preflight_launches_nothing(self):
+        ws = self.workspace()
+        ws.log.parent.mkdir(parents=True, exist_ok=True)
+        Path(str(ws.log) + ".stop").write_text("stop requested\n")
+        fixed_tests.fake_executable(ws.cutechess, "echo should-not-run\nexit 0")
+        with self.assertRaises(sprt_linux.LauncherError):
+            sprt_linux.stream_cutechess(str(ws.cutechess), [], str(ws.log), {}, stale_before=time.time() - 5)
+        self.assertFalse(ws.log.exists(), "cutechess-cli was never started")
+        self.assertFalse(Path(str(ws.log) + ".stop").exists())
+
+    def test_the_kill_path_also_kills_the_engines_cutechess_started(self):
+        ws = self.workspace(ignore="trap '' INT")
+        engine_pid = ws.dir / "engine.pid"
+        fixed_tests.fake_executable(ws.cutechess, f"sleep 300 &\necho $! > {engine_pid}\necho stub-running\ntrap '' INT\nwait")
+        stop = {}
+        self.restore_signals_after()
+        thread = self.stop_when_running(ws)
+        sprt_linux.stream_cutechess(str(ws.cutechess), [], str(ws.log), stop, stop_grace_seconds=1.0)
+        thread.join()
+        self.assertEqual(1.0, stop["killed_after_seconds"])
+        pid = int(engine_pid.read_text())
+
+        def running():  # a killed process that nobody has reaped yet is a zombie, not running
+            try:
+                return Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2].split()[0] != "Z"
+            except FileNotFoundError:
+                return False
+        deadline = time.time() + 5
+        while running() and time.time() < deadline:
+            time.sleep(0.05)
+        alive = running()
+        if alive:
+            os.kill(pid, 9)
+        self.assertFalse(alive, "the engine process outlived cutechess-cli")
+
+    def test_a_second_signal_after_a_stop_does_not_end_the_launcher(self):
+        import signal
+        ws = self.workspace()
+        stop = {}
+        self.restore_signals_after()
+        thread = self.stop_when_running(ws)
+        sprt_linux.stream_cutechess(str(ws.cutechess), [], str(ws.log), stop)
+        thread.join()
+        self.assertEqual(signal.SIG_IGN, signal.getsignal(signal.SIGINT), "finalization cannot be interrupted")
+        os.kill(os.getpid(), signal.SIGINT)  # would raise KeyboardInterrupt if the handler were back
+
+    def test_a_stop_that_lost_the_race_to_completion_leaves_no_stop_block(self):
+        log, pgn = mv_tests.build(mv_tests.cap_run(2))
+        verdict = mv.classify_run(log, pgn, expected_games=4, stop_requested=True)
+        provenance = {}
+        with contextlib.redirect_stdout(io.StringIO()):
+            valid = sprt_linux.record_stop({"source": "stop file"}, verdict, provenance)
+        self.assertFalse(valid)
+        self.assertNotIn("stop", provenance)
+
+    def test_an_interrupted_log_without_closing_statistics_is_not_a_valid_archive(self):
+        verdict = mv.classify_run(TAIL_LOG, TAIL_PGN, sprt=True, stop_requested=True)
+        self.assertEqual(mv.INTERRUPTED, verdict.state)
+        self.assertFalse(verdict.closed)
+        provenance = {}
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertFalse(sprt_linux.record_stop({"source": "stop file"}, verdict, provenance))
+        self.assertFalse(provenance["stop"]["archive_valid"])
+
+    def test_more_unfinished_games_than_can_be_in_flight_is_invalid(self):
+        v = mv.classify_run(TAIL_LOG, TAIL_PGN, sprt=True, max_unterminated=len(IN_FLIGHT) - 1, stop_requested=True)
+        self.assertEqual(mv.INVALID_EVIDENCE, v.state, v.describe())
+        v = mv.classify_run(TAIL_LOG, TAIL_PGN, sprt=True, max_unterminated=len(IN_FLIGHT), stop_requested=True)
+        self.assertEqual(mv.INTERRUPTED, v.state, v.describe())
 
     def test_a_run_nobody_stops_is_unchanged(self):
         ws = self.workspace()

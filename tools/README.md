@@ -198,7 +198,7 @@ writes the PGN in game order, so games that finished behind a game still in flig
 PGN. The validator names them by number (`finished_games_unrecorded_in_pgn`), names the games that were running and
 discarded (`games_in_flight_discarded`) and checks the final `Score of` line against the PGN plus those games. A game
 that finished before the first unfinished one and is missing from the PGN is still a contradiction. The stop never
-changes the evidence of a run that had already finished. `sprt.ps1` has no stop path: it shares its console with Cute
+changes the evidence of a run that had already finished (a stop that lost the race to completion leaves no `stop` block). If Cute Chess does not exit within the grace period, it is killed together with its engines, and an archive whose log has no closing statistics (no `Finished match` line) is not a valid interrupted run: it exits 1 with the evidence kept. A stop file written while the launcher is still in its preflight means the match is not launched at all. After a stop the launcher ignores further Ctrl+C or SIGTERM until it has validated and written the record. More started-and-unfinished games than the concurrency allows is a contradiction, not a valid stop. `sprt.ps1` has no stop path: it shares its console with Cute
 Chess, so a Ctrl+C stops Cute Chess and also ends the script before it finalizes anything (2026-12-03, #267). Use
 `sprt_linux.py` when a native SPRT may need an early stop.
 

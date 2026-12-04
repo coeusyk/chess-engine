@@ -54,6 +54,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
@@ -482,20 +483,41 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
 
 STOPPED_EXIT_CODE = 2   # a run stopped on request is neither complete (0) nor a failure (1)
 STOP_GRACE_SECONDS = 120.0
+LAUNCHER_STARTED = time.time()  # a stop file older than this launcher belongs to an earlier run
+
+
+def kill_tree(process: subprocess.Popen) -> None:
+    """Kills cutechess-cli and the engines it started. Killing the parent alone leaves the engine JVMs running."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], check=False, capture_output=True, timeout=30)
+    else:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)  # cutechess-cli leads its own session, so its pid is the group id
+        except ProcessLookupError:
+            pass
+    if process.poll() is None:
+        process.kill()
 
 
 def stream_cutechess(cutechess: str, cc_args: Sequence[str], log_out: str, stop: Optional[Dict[str, Any]] = None,
-                     stop_grace_seconds: float = STOP_GRACE_SECONDS) -> int:
+                     stop_grace_seconds: float = STOP_GRACE_SECONDS, stale_before: Optional[float] = None) -> int:
     """Runs cutechess-cli, echoing every line to the console and the log, flushed as it arrives.
 
     A stop request is the file `<log_out>.stop` (see tools/match_stop.py) or SIGINT/SIGTERM sent to this launcher.
     It is delivered to cutechess-cli once, and cutechess-cli runs in its own console (Windows) or session (POSIX), so
     nothing aimed at it can reach this process: the launcher keeps reading until cutechess-cli is gone and then
     returns, so the caller can validate and record the run. If cutechess-cli is still running `stop_grace_seconds`
-    after the interrupt it is killed. `stop`, when given, is filled in only if a stop was requested."""
+    after the interrupt it is killed together with its engines. A stop requested while the launcher was still in its
+    preflight (the stop file is newer than the launcher, or than `stale_before`) means the match is not launched at
+    all. A signal that arrives after a stop was requested is ignored until the launcher exits, so the archive is
+    always finalized. `stop`, when given, is filled in only if a stop was requested."""
     info: Dict[str, Any] = stop if stop is not None else {}
     stop_file = Path(log_out + ".stop")
-    stop_file.unlink(missing_ok=True)  # a leftover from an earlier stop must not end this run at once
+    if stop_file.exists():
+        fresh = stop_file.stat().st_mtime >= (LAUNCHER_STARTED if stale_before is None else stale_before)
+        stop_file.unlink(missing_ok=True)  # a leftover from an earlier run must not end this one at once
+        if fresh:
+            raise LauncherError("A stop was requested before the match started, so nothing was launched.")
     requested, done, sources = threading.Event(), threading.Event(), []
 
     def on_signal(signum, _frame):
@@ -508,6 +530,7 @@ def stream_cutechess(cutechess: str, cc_args: Sequence[str], log_out: str, stop:
             previous[getattr(signal, name)] = signal.signal(getattr(signal, name), on_signal)
         except ValueError:  # not the main thread: only the stop file works then
             break
+    process = None
     try:
         with open(log_out, "w", encoding="utf-8", buffering=1) as log:
             # Its own hidden console on Windows, its own session elsewhere: the one place an interrupt for it cannot land on us.
@@ -527,17 +550,22 @@ def stream_cutechess(cutechess: str, cc_args: Sequence[str], log_out: str, stop:
                 if done.is_set() or process.poll() is not None:
                     return
                 info.update(requested_utc=utc_now(), source=sources[0])
+                delivered = True
                 if os.name == "nt":
-                    subprocess.run([sys.executable, str(SCRIPT_DIR / "match_stop.py"), "--deliver", str(process.pid)],
-                                   check=False, timeout=30)
+                    delivered = subprocess.run([sys.executable, str(SCRIPT_DIR / "match_stop.py"), "--deliver", str(process.pid)],
+                                               check=False, timeout=30).returncode == 0
                 else:
                     process.send_signal(signal.SIGINT)
                 info["delivered_utc"] = utc_now()
+                if not delivered and process.poll() is None:  # no interrupt reached it: waiting out the grace period would change nothing
+                    info["delivery_failed"] = True
+                    kill_tree(process)
+                    return
                 try:
                     process.wait(timeout=stop_grace_seconds)
                 except subprocess.TimeoutExpired:
                     info["killed_after_seconds"] = stop_grace_seconds
-                    process.kill()
+                    kill_tree(process)
 
             watcher = threading.Thread(target=watch, daemon=True)
             watcher.start()
@@ -554,27 +582,35 @@ def stream_cutechess(cutechess: str, cc_args: Sequence[str], log_out: str, stop:
             return exit_code
     finally:
         done.set()
+        if process is not None and process.poll() is None:  # an exception while reading must not leave the engines running
+            kill_tree(process)
         stop_file.unlink(missing_ok=True)
         for number, handler in previous.items():
-            signal.signal(number, handler)
+            # After a stop the launcher still has to validate and write the record: a second Ctrl+C must not end it.
+            signal.signal(number, signal.SIG_IGN if info else handler)
 
 
 def record_stop(stop: Dict[str, Any], verdict, provenance: Optional[Dict[str, Any]]) -> bool:
     """Writes a requested stop into the provenance record, prints what it left behind, and says whether the archive is
     a valid interrupted run (INTERRUPTED, not INVALID_EVIDENCE). Both launchers use this after validating with
     `stop_requested=True`."""
-    valid = verdict.state == "INTERRUPTED"
+    if verdict.success:  # the run reached its boundary or cap before the stop took effect: that result stands, with no stop block
+        print(f"\nA stop was requested ({stop.get('source')}) but the run had already completed ({verdict.state}); "
+              f"the stop changed nothing.")
+        return False
+    # Cute Chess closes its log after a delivered interrupt. A log without the closing statistics (it was killed, or
+    # the log was cut) cannot be told apart from a truncated one, so it is not a valid interrupted archive.
+    valid = verdict.state == "INTERRUPTED" and verdict.closed
     if provenance is not None:
         provenance["stop"] = {**stop, "finished_games_in_log": verdict.games,
                               "finished_games_unrecorded_in_pgn": verdict.unrecorded,
                               "games_in_flight_discarded": verdict.in_flight, "archive_valid": valid}
     print(f"\nStopped on request ({stop.get('source')}, cutechess-cli exit code {stop.get('cutechess_exit_code')}"
-          f"{', killed after the grace period' if 'killed_after_seconds' in stop else ''}).")
-    if verdict.success:  # the run reached its boundary or cap before the stop took effect: that result stands
-        print(f"The run had already completed ({verdict.state}); the stop changed nothing.")
-    else:
-        print("The archive is a valid interrupted run." if valid else
-              f"The archive is NOT a valid interrupted run ({verdict.state}); the evidence is retained as it is.")
+          f"{', killed after the grace period' if 'killed_after_seconds' in stop else ''}"
+          f"{', no interrupt could be delivered' if stop.get('delivery_failed') else ''}).")
+    print("The archive is a valid interrupted run." if valid else
+          f"The archive is NOT a valid interrupted run ({verdict.state}"
+          f"{'' if verdict.closed else ', the log has no closing statistics'}); the evidence is retained as it is.")
     return valid
 
 

@@ -236,7 +236,7 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
     if exit_code != 0 and not stop:
         raise LauncherError(f"Cute Chess exited with code {exit_code}. Evidence retained at {log_out}")
     verdict = sprt_linux.load_match_validation().classify_files(log_out, pgn_out, expected_games=args.games, sprt=False,
-                                                               stop_requested=bool(stop))
+                                                               max_unterminated=args.concurrency, stop_requested=bool(stop))
     record["completion"] = {"state": verdict.state, "games": verdict.games, "abandoned": verdict.abandoned,
                             "unterminated": verdict.unterminated, "complete_pairs": verdict.complete_pairs,
                             "reasons": verdict.reasons, "notes": verdict.notes}

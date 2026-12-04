@@ -103,6 +103,7 @@ class RunVerdict:
     unexplained_orphans: int = 0
     complete_pairs: int = 0
     stop_requested: bool = False
+    closed: bool = False  # the log ends with 'Finished match', so Cute Chess wrote its closing statistics
     unrecorded: List[int] = field(default_factory=list)  # finished in the log, never written to the PGN (stop only)
     in_flight: List[int] = field(default_factory=list)   # started in the log, never finished (stop only)
     reasons: List[str] = field(default_factory=list)
@@ -282,6 +283,9 @@ def classify_run(log_text: Optional[str], pgn_text: Optional[str], expected_game
         unrecorded: List[Tuple[int, str, str, str, str]] = []
         if stop_requested:
             in_flight = unfinished_games(log_text)
+            if max_unterminated is not None and len(in_flight) > max_unterminated:
+                raise _Invalid(f"{len(in_flight)} games were started and never finished, more than the "
+                               f"{max_unterminated} that can be in flight: the log is cut or lines are missing")
             if in_flight:
                 # The PGN is written in game order: whatever finished behind the first unfinished game was not written.
                 unrecorded = [g for g in log_games if g[0] > in_flight[0]]
@@ -340,7 +344,7 @@ def classify_run(log_text: Optional[str], pgn_text: Optional[str], expected_game
     unexplained = sum(max(0, count - log_only_whites[white]) for white, count in unexplained_by_white.items())
     verdict = RunVerdict(INTERRUPTED, games=wins + losses + draws, unterminated=len(unterminated) + log_only_unterminated,
                          abandoned=len(abandoned), orphan_openings=orphans, unexplained_orphans=unexplained,
-                         complete_pairs=pairs, stop_requested=stop_requested,
+                         complete_pairs=pairs, stop_requested=stop_requested, closed=normal_end,
                          unrecorded=sorted(g[0] for g in unrecorded), in_flight=in_flight)
     if stop_requested:
         verdict.notes.append(f"stopped on request: {len(finished)} finished games in the PGN, {len(unrecorded)} finished "
