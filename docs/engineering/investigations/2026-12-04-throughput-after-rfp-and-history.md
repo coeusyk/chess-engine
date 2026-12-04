@@ -4,9 +4,22 @@ Phase 22, search and runtime performance. 2026-12-04. Source analysis and one ex
 
 ## What the node count counts
 
-`nodesVisited++` in `Searcher.alphaBeta` runs after the table cutoff, the reverse futility return, the razoring return and the null move search, just before move generation. A call that leaves through any of those exits is not counted, but it has already paid for a table probe, a static evaluation and, for reverse futility pruning, a legal move check. So the node count is the number of nodes that generated moves, and NPS falls when pruning moves more of the work into uncounted exits. I did not change that and do not propose to: the node count is pinned by tests and used in the policy as the behavior check.
+`nodesVisited++` in `Searcher.alphaBeta` runs after the table cutoff, the reverse futility return, the razoring return and the null move search, just before move generation. A call that leaves through one of the last three has already paid for a table probe and a static evaluation, and for reverse futility pruning also a legal move check, and is not counted. A table cutoff leaves before the evaluation and is not counted either. So the node count is the number of nodes that generated moves, and NPS falls when pruning moves more of the work into uncounted exits. I did not change that and do not propose to: the node count is pinned by tests and used in the policy as the behavior check.
 
-Time per counted node on native Windows, from the existing runs: pre-RFP develop f74a264, 62.6 s over 22,431,869 nodes, 2.79 microseconds. The RFP branch with RFP on, 22.6 s over 4,213,995, 5.37. Integrated develop 7b6cb75, 26.6 s over 5,001,063, 5.32. Part of the rise in cost per counted node is the survivors being the expensive nodes (the cheap, shallow, mostly-cut nodes are the ones removed), and that part is not recoverable. I could not separate that from the uncounted work at the exits without the exit counts, which nobody recorded (see the last section). One piece of the uncounted work is large and measurable.
+Time per counted node on native Windows, from the existing runs: pre-RFP develop f74a264, 62.6 s over 22,431,869 nodes, 2.79 microseconds. The RFP branch with RFP on, 22.6 s over 4,213,995, 5.37. Integrated develop 7b6cb75, 26.6 s over 5,001,063, 5.32. The rise in cost per counted node is explained in the next section.
+
+## The uncounted exits, from counters that already exist
+
+`pvNodeEvals` and `cutNodeEvals` are incremented at one place only, right after the static evaluation at alphaBeta node entry (`Searcher` lines 1204 and 1206), so their sum E is the number of alphaBeta calls that got past the table cutoff and evaluated. `nodesVisited` (N) is incremented at one place, after the RFP, razoring and null move exits. The only returns between the two increments are those three (plus the abort returns, which a fixed depth bench never takes). So E - N = RFP cuts + razoring returns + null move cutoffs. `nullMoveCutoffs` is always counted, `nonpv_razor_returns` is counted when instrumentation is on (`--bench` has it on, `--bench-raw` off), and both are printed per depth by the Searcher's DEBUG `[BENCH]` lines. RFP is not counted separately and is the remainder. `BenchRunner` prints E on every run as `PV evals` plus `Cut evals`.
+
+The identity is falsifiable with RFP off, where the remainder must be zero. Measured 2026-12-04 on develop 7b6cb75, `--bench` (31 positions, depth 13), counts only, deterministic:
+
+| | N counted nodes | E evaluated | null move cutoffs | razoring returns | remainder (RFP cuts) |
+|---|---|---|---|---|---|
+| `-Dvex.rfp=off` | 21,691,387 | 24,352,962 | 444,253 | 2,217,322 | 0 |
+| RFP on | 5,001,063 | 20,234,639 | 152,326 | 493,699 | 14,587,551 |
+
+With RFP off the remainder is exactly 0, so the identity holds, and with it on 14,587,551 alphaBeta calls leave through the RFP exit, 2.9 for every counted node. Each of them paid for a table probe, an evaluation and a full legal move generation, none of it visible in the node count. If the 21.8 percent of CPU samples in `hasLegalMove` (see below, a WSL2 profile) carried over to the 26.6 s native run, that is about 5.8 s over 14.6 million calls, 0.4 microseconds a call, which is a plausible cost for generating about 30 moves. That is a consistency check between two different measurements and not a derivation. The rest of the rise in cost per counted node is the evaluation and probe of those calls. Whether the survivors are also more expensive per node than the nodes pruning removed is not separated by these counters and is not claimed.
 
 ## The existing recording
 
@@ -14,7 +27,7 @@ Time per counted node on native Windows, from the existing runs: pre-RFP develop
 
 | subtree (share of all samples) | share |
 |---|---|
-| `reverseFutilityScore`, which is `hasLegalMove` | 21.9 percent |
+| `reverseFutilityScore` (all of it is `hasLegalMove`, 550 samples, 21.8 percent) | 21.9 percent |
 | `Searcher.evaluate` (node entry 8.8, quiescence stand pat 7.4) | 16.2 percent |
 | `MovesGenerator.generate` (all callers) | 35.2 percent |
 | `quiescence` | 19.4 percent |
@@ -46,4 +59,4 @@ Rank 1 improves actual runtime and leaves the node count alone: the same search 
 
 ## Not done
 
-How many nodes leave through each uncounted exit (RFP, razoring, table cutoff) is not recorded anywhere. A counter per exit under the existing `instrumentationEnabled` flag would give the full split of the NPS change and is the one measurement left in this question, together with the paired native time to depth comparison of rank 1 against develop (`tools/native-bench-pairs.ps1`, `tools/bench_gate.py`). Both need a compute window. The single unpaired WSL2 run of the rank 1 jar (21.1 s against 26.9 s, same 5,001,063 nodes) is consistent with the recording and is not a measurement of the gain.
+The exit counts above are node counts, so they are host independent, but they say nothing about time: the share of time per exit comes from the JFR recording only. A fresh profile on a quiet native host, and the paired native time to depth comparison of rank 1 against develop (`tools/native-bench-pairs.ps1`, `tools/bench_gate.py`), need a compute window and are not done. The single unpaired WSL2 run of the rank 1 jar (21.1 s against 26.9 s, same 5,001,063 nodes) is consistent with the recording and is not a measurement of the gain. The raw counter output is kept with the other evidence under `~/.cache/tt` (`diag-rfp-on` and `diag-rfp-off`).
