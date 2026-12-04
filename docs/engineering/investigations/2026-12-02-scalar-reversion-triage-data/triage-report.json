@@ -1,0 +1,506 @@
+{
+  "positions": 76673,
+  "multi_game_rows": 70,
+  "variants": [
+    "D",
+    "D_revAllParams",
+    "D_rev3",
+    "D_rev_SHIELD_RANK2",
+    "D_rev_HALF_OPEN",
+    "D_rev_ATK_KNIGHT",
+    "D_rev_ATK_BISHOP",
+    "D_rev_ATK_ROOK",
+    "D_rev_ATK_QUEEN",
+    "D_rev_HANGING",
+    "D_rev_PATK",
+    "D_rev_TEMPO",
+    "D_rev_PASSED_MG",
+    "D_rev_PASSED_EG",
+    "B"
+  ],
+  "kind_counts": {
+    "natural": 28590,
+    "adjudicated": 48055,
+    "mixed": 28
+  },
+  "subsets": {
+    "all": {
+      "positions": 76673,
+      "clusters": 7364,
+      "per_variant": {
+        "D": {
+          "K": 1.1057,
+          "mse": 0.12464795
+        },
+        "D_revAllParams": {
+          "K": 1.1412,
+          "mse": 0.12393465
+        },
+        "D_rev3": {
+          "K": 1.1287,
+          "mse": 0.12384511
+        },
+        "D_rev_SHIELD_RANK2": {
+          "K": 1.1067,
+          "mse": 0.12464872
+        },
+        "D_rev_HALF_OPEN": {
+          "K": 1.1061,
+          "mse": 0.12464713
+        },
+        "D_rev_ATK_KNIGHT": {
+          "K": 1.1088,
+          "mse": 0.12462477
+        },
+        "D_rev_ATK_BISHOP": {
+          "K": 1.1145,
+          "mse": 0.12457118
+        },
+        "D_rev_ATK_ROOK": {
+          "K": 1.0931,
+          "mse": 0.12483299
+        },
+        "D_rev_ATK_QUEEN": {
+          "K": 1.112,
+          "mse": 0.12467825
+        },
+        "D_rev_HANGING": {
+          "K": 1.0993,
+          "mse": 0.12467227
+        },
+        "D_rev_PATK": {
+          "K": 1.1058,
+          "mse": 0.12466042
+        },
+        "D_rev_TEMPO": {
+          "K": 1.1383,
+          "mse": 0.12374737
+        },
+        "D_rev_PASSED_MG": {
+          "K": 1.1078,
+          "mse": 0.12465728
+        },
+        "D_rev_PASSED_EG": {
+          "K": 1.108,
+          "mse": 0.12464585
+        },
+        "B": {
+          "K": 1.142,
+          "mse": 0.12427599
+        }
+      },
+      "D_minus_B": {
+        "point": 0.00037196,
+        "lo": 3.954e-05,
+        "hi": 0.00070688
+      },
+      "D_minus_Drev3": {
+        "point": 0.00080284,
+        "lo": 0.00057705,
+        "hi": 0.00102207
+      },
+      "D_minus_DrevAllParams": {
+        "point": 0.0007133,
+        "lo": 0.00043539,
+        "hi": 0.00097732
+      },
+      "recovery_of_D_minus_B_by_rev3": {
+        "point": 2.1584,
+        "lo": 1.1856,
+        "hi": 10.4699
+      },
+      "recovery_of_D_minus_B_by_revAllParams": {
+        "point": 1.9177,
+        "lo": 1.1973,
+        "hi": 7.9402
+      },
+      "single_reversion_D_minus_Drev": {
+        "TEMPO": {
+          "point": 0.00090058,
+          "lo": 0.00069329,
+          "hi": 0.00110249,
+          "share_of_gap": 2.4212
+        },
+        "ATK_BISHOP": {
+          "point": 7.677e-05,
+          "lo": -4.71e-06,
+          "hi": 0.00015537,
+          "share_of_gap": 0.2064
+        },
+        "ATK_KNIGHT": {
+          "point": 2.318e-05,
+          "lo": -6.21e-06,
+          "hi": 5.115e-05,
+          "share_of_gap": 0.0623
+        },
+        "PASSED_EG": {
+          "point": 2.1e-06,
+          "lo": -8.79e-06,
+          "hi": 1.265e-05,
+          "share_of_gap": 0.0056
+        },
+        "HALF_OPEN": {
+          "point": 8.2e-07,
+          "lo": -5.64e-06,
+          "hi": 8.11e-06,
+          "share_of_gap": 0.0022
+        },
+        "SHIELD_RANK2": {
+          "point": -7.7e-07,
+          "lo": -1.746e-05,
+          "hi": 1.63e-05,
+          "share_of_gap": -0.0021
+        },
+        "PASSED_MG": {
+          "point": -9.33e-06,
+          "lo": -3.046e-05,
+          "hi": 1.12e-05,
+          "share_of_gap": -0.0251
+        },
+        "PATK": {
+          "point": -1.247e-05,
+          "lo": -2.684e-05,
+          "hi": 2.28e-06,
+          "share_of_gap": -0.0335
+        },
+        "HANGING": {
+          "point": -2.432e-05,
+          "lo": -8.812e-05,
+          "hi": 4.114e-05,
+          "share_of_gap": -0.0654
+        },
+        "ATK_QUEEN": {
+          "point": -3.03e-05,
+          "lo": -0.00012717,
+          "hi": 6.555e-05,
+          "share_of_gap": -0.0815
+        },
+        "ATK_ROOK": {
+          "point": -0.00018504,
+          "lo": -0.00028641,
+          "hi": -7.809e-05,
+          "share_of_gap": -0.4975
+        }
+      }
+    },
+    "natural": {
+      "positions": 28590,
+      "clusters": 2714,
+      "per_variant": {
+        "D": {
+          "K": 0.0727,
+          "mse": 0.01524134
+        },
+        "D_revAllParams": {
+          "K": 0.0769,
+          "mse": 0.01523244
+        },
+        "D_rev3": {
+          "K": 0.0754,
+          "mse": 0.0152345
+        },
+        "D_rev_SHIELD_RANK2": {
+          "K": 0.0731,
+          "mse": 0.01524047
+        },
+        "D_rev_HALF_OPEN": {
+          "K": 0.0728,
+          "mse": 0.01524134
+        },
+        "D_rev_ATK_KNIGHT": {
+          "K": 0.0727,
+          "mse": 0.01524197
+        },
+        "D_rev_ATK_BISHOP": {
+          "K": 0.0721,
+          "mse": 0.01524436
+        },
+        "D_rev_ATK_ROOK": {
+          "K": 0.0752,
+          "mse": 0.0152323
+        },
+        "D_rev_ATK_QUEEN": {
+          "K": 0.071,
+          "mse": 0.01524759
+        },
+        "D_rev_HANGING": {
+          "K": 0.072,
+          "mse": 0.01524264
+        },
+        "D_rev_PATK": {
+          "K": 0.0728,
+          "mse": 0.01524132
+        },
+        "D_rev_TEMPO": {
+          "K": 0.0764,
+          "mse": 0.0152328
+        },
+        "D_rev_PASSED_MG": {
+          "K": 0.0734,
+          "mse": 0.01523982
+        },
+        "D_rev_PASSED_EG": {
+          "K": 0.0732,
+          "mse": 0.01524055
+        },
+        "B": {
+          "K": 0.0769,
+          "mse": 0.01523486
+        }
+      },
+      "D_minus_B": {
+        "point": 6.48e-06,
+        "lo": -9.23e-06,
+        "hi": 2.195e-05
+      },
+      "D_minus_Drev3": {
+        "point": 6.84e-06,
+        "lo": -3e-06,
+        "hi": 1.653e-05
+      },
+      "D_minus_DrevAllParams": {
+        "point": 8.9e-06,
+        "lo": -3.73e-06,
+        "hi": 2.18e-05
+      },
+      "recovery_of_D_minus_B_by_rev3": {
+        "point": 1.0556,
+        "lo": -5.6134,
+        "hi": 7.841
+      },
+      "recovery_of_D_minus_B_by_revAllParams": {
+        "point": 1.3735,
+        "lo": -6.3598,
+        "hi": 7.7062
+      },
+      "single_reversion_D_minus_Drev": {
+        "ATK_ROOK": {
+          "point": 9.04e-06,
+          "lo": 3e-06,
+          "hi": 1.565e-05,
+          "share_of_gap": 1.3951
+        },
+        "TEMPO": {
+          "point": 8.54e-06,
+          "lo": -1.51e-06,
+          "hi": 1.809e-05,
+          "share_of_gap": 1.3179
+        },
+        "PASSED_MG": {
+          "point": 1.52e-06,
+          "lo": 2.8e-07,
+          "hi": 2.74e-06,
+          "share_of_gap": 0.2346
+        },
+        "SHIELD_RANK2": {
+          "point": 8.7e-07,
+          "lo": -0.0,
+          "hi": 1.74e-06,
+          "share_of_gap": 0.1343
+        },
+        "PASSED_EG": {
+          "point": 7.9e-07,
+          "lo": 1.6e-07,
+          "hi": 1.4e-06,
+          "share_of_gap": 0.1219
+        },
+        "PATK": {
+          "point": 2e-08,
+          "lo": -5.2e-07,
+          "hi": 5e-07,
+          "share_of_gap": 0.0031
+        },
+        "HALF_OPEN": {
+          "point": 0.0,
+          "lo": -3.1e-07,
+          "hi": 3.2e-07,
+          "share_of_gap": 0.0
+        },
+        "ATK_KNIGHT": {
+          "point": -6.3e-07,
+          "lo": -2.06e-06,
+          "hi": 8.3e-07,
+          "share_of_gap": -0.0972
+        },
+        "HANGING": {
+          "point": -1.3e-06,
+          "lo": -4.51e-06,
+          "hi": 1.82e-06,
+          "share_of_gap": -0.2006
+        },
+        "ATK_BISHOP": {
+          "point": -3.02e-06,
+          "lo": -6.71e-06,
+          "hi": 5.4e-07,
+          "share_of_gap": -0.466
+        },
+        "ATK_QUEEN": {
+          "point": -6.25e-06,
+          "lo": -1.175e-05,
+          "hi": -7.4e-07,
+          "share_of_gap": -0.9645
+        }
+      }
+    },
+    "adjudicated": {
+      "positions": 48055,
+      "clusters": 4649,
+      "per_variant": {
+        "D": {
+          "K": 1.7139,
+          "mse": 0.17589944
+        },
+        "D_revAllParams": {
+          "K": 1.7819,
+          "mse": 0.17458441
+        },
+        "D_rev3": {
+          "K": 1.7604,
+          "mse": 0.17436319
+        },
+        "D_rev_SHIELD_RANK2": {
+          "K": 1.7152,
+          "mse": 0.17591371
+        },
+        "D_rev_HALF_OPEN": {
+          "K": 1.7143,
+          "mse": 0.17590211
+        },
+        "D_rev_ATK_KNIGHT": {
+          "K": 1.7196,
+          "mse": 0.17584637
+        },
+        "D_rev_ATK_BISHOP": {
+          "K": 1.7318,
+          "mse": 0.17569947
+        },
+        "D_rev_ATK_ROOK": {
+          "K": 1.6893,
+          "mse": 0.17638753
+        },
+        "D_rev_ATK_QUEEN": {
+          "K": 1.7263,
+          "mse": 0.17589742
+        },
+        "D_rev_HANGING": {
+          "K": 1.7025,
+          "mse": 0.17595436
+        },
+        "D_rev_PATK": {
+          "K": 1.7137,
+          "mse": 0.17592844
+        },
+        "D_rev_TEMPO": {
+          "K": 1.7779,
+          "mse": 0.17416133
+        },
+        "D_rev_PASSED_MG": {
+          "K": 1.7172,
+          "mse": 0.17592667
+        },
+        "D_rev_PASSED_EG": {
+          "K": 1.717,
+          "mse": 0.17590261
+        },
+        "B": {
+          "K": 1.7771,
+          "mse": 0.17540666
+        }
+      },
+      "D_minus_B": {
+        "point": 0.00049278,
+        "lo": -0.00020432,
+        "hi": 0.00123735
+      },
+      "D_minus_Drev3": {
+        "point": 0.00153625,
+        "lo": 0.0010462,
+        "hi": 0.00201819
+      },
+      "D_minus_DrevAllParams": {
+        "point": 0.00131503,
+        "lo": 0.00074159,
+        "hi": 0.00189678
+      },
+      "recovery_of_D_minus_B_by_rev3": {
+        "point": 3.1175,
+        "lo": -30.9893,
+        "hi": 20.7878
+      },
+      "recovery_of_D_minus_B_by_revAllParams": {
+        "point": 2.6686,
+        "lo": -20.8916,
+        "hi": 16.106
+      },
+      "single_reversion_D_minus_Drev": {
+        "TEMPO": {
+          "point": 0.00173811,
+          "lo": 0.00129642,
+          "hi": 0.0021664,
+          "share_of_gap": 3.5272
+        },
+        "ATK_BISHOP": {
+          "point": 0.00019997,
+          "lo": 1.996e-05,
+          "hi": 0.00037433,
+          "share_of_gap": 0.4058
+        },
+        "ATK_KNIGHT": {
+          "point": 5.307e-05,
+          "lo": -7.77e-06,
+          "hi": 0.00011615,
+          "share_of_gap": 0.1077
+        },
+        "ATK_QUEEN": {
+          "point": 2.02e-06,
+          "lo": -0.00020626,
+          "hi": 0.00020717,
+          "share_of_gap": 0.0041
+        },
+        "HALF_OPEN": {
+          "point": -2.67e-06,
+          "lo": -1.779e-05,
+          "hi": 1.286e-05,
+          "share_of_gap": -0.0054
+        },
+        "PASSED_EG": {
+          "point": -3.17e-06,
+          "lo": -2.352e-05,
+          "hi": 1.707e-05,
+          "share_of_gap": -0.0064
+        },
+        "SHIELD_RANK2": {
+          "point": -1.427e-05,
+          "lo": -5.096e-05,
+          "hi": 2.422e-05,
+          "share_of_gap": -0.029
+        },
+        "PASSED_MG": {
+          "point": -2.723e-05,
+          "lo": -7.43e-05,
+          "hi": 1.682e-05,
+          "share_of_gap": -0.0553
+        },
+        "PATK": {
+          "point": -2.9e-05,
+          "lo": -5.86e-05,
+          "hi": 3.15e-06,
+          "share_of_gap": -0.0588
+        },
+        "HANGING": {
+          "point": -5.492e-05,
+          "lo": -0.00019677,
+          "hi": 8.676e-05,
+          "share_of_gap": -0.1114
+        },
+        "ATK_ROOK": {
+          "point": -0.00048809,
+          "lo": -0.00071635,
+          "hi": -0.00024032,
+          "share_of_gap": -0.9905
+        }
+      }
+    }
+  },
+  "corr_D_vs_outcome": 0.4319803165600517
+}
