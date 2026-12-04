@@ -85,6 +85,49 @@ class HasLegalMoveTest {
     }
 
     @Test
+    void aPinnedSliderIsTheOnlyMoverAndItsMovesAlongThePinLineAreLegal() {
+        // King a1 is boxed in by the rook on h2 (a2 and b2). The white rook on b1 is pinned along the first rank by the
+        // rook on h1, but it can slide along the pin line and capture the pinner. The shortcut skips pinned pieces, so the
+        // fallback has to find those moves: the answer is true.
+        Board board = new Board("k7/8/8/8/8/8/7r/KR5r w - - 0 1");
+        assertTrue(full(board));
+        assertTrue(MovesGenerator.hasLegalMove(board, SCRATCH));
+    }
+
+    @Test
+    void aPinnedKnightIsTheOnlyMoverAndHasNoLegalMove() {
+        // Same box, with a knight on b1 pinned along the rank: every knight move exposes the king, stalemate.
+        Board board = new Board("k7/8/8/8/8/8/7r/KN5r w - - 0 1");
+        assertFalse(full(board));
+        assertFalse(MovesGenerator.hasLegalMove(board, SCRATCH));
+    }
+
+    @Test
+    void aBlockedPawnWithAnEmptySquareBehindItIsNotAMoveForEitherColor() {
+        // Catches a push shift in the wrong direction: the pawn cannot move forward, but the square behind it is empty.
+        // Black king h8 stalemated by the queen on f7 and king on g6, black pawn a6 blocked by the white pawn on a5.
+        Board black = new Board("7k/5Q2/p5K1/P7/8/8/8/8 b - - 0 1");
+        assertFalse(full(black));
+        assertFalse(MovesGenerator.hasLegalMove(black, SCRATCH));
+        // The same position with the colors swapped and the board turned over: white king h1, pawn a3 blocked by a4.
+        Board white = new Board("8/8/8/8/p7/P5k1/5q2/7K w - - 0 1");
+        assertFalse(full(white));
+        assertFalse(MovesGenerator.hasLegalMove(white, SCRATCH));
+    }
+
+    @Test
+    void blackToMoveMirrorsAndABlackPromotionPush() {
+        // Mirror of the pinned pawn stalemate for black: king a7, pawn b7 pinned along the seventh rank by the rook on h7.
+        Board stalemate = new Board("7R/kp5R/7R/8/8/8/8/K7 b - - 0 1");
+        assertFalse(full(stalemate));
+        assertFalse(MovesGenerator.hasLegalMove(stalemate, SCRATCH));
+        // A black pawn on a2 pushes to a1 and promotes; the black king has moves too, the pawn is not pinned.
+        Board promotion = new Board("4k3/8/8/8/8/8/p7/7K b - - 0 1");
+        assertTrue(full(promotion));
+        assertTrue(MovesGenerator.hasLegalMove(promotion, SCRATCH));
+    }
+
+    @Test
     void aPinnedPawnAndPinnedPiecesDoNotCountAsFreeMoves() {
         // The white rook on b1 is pinned to the king on e1 by the black rook on a1. The shortcut skips pinned pieces
         // and the full generator decides, so the answer must still be the generator's.
