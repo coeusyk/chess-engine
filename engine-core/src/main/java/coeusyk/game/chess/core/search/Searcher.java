@@ -2206,8 +2206,13 @@ public class Searcher {
 
         // Node-level big-delta check: if even capturing the most valuable piece
         // plus the safety margin cannot raise alpha, skip move generation entirely.
+        // A pawn on its seventh rank can promote as well, which adds the queen-for-pawn swing on top of
+        // the best capture, and the per-move checks below already exempt promotions (#267).
         if (deltaPruningAllowed) {
             int bigDelta = DELTA_PIECE_VALUES[Piece.Queen] + DELTA_MARGIN;
+            if (activeSideHasPawnOnSeventh(board)) {
+                bigDelta += DELTA_PIECE_VALUES[Piece.Queen] - DELTA_PIECE_VALUES[Piece.Pawn];
+            }
             if (standPat + bigDelta < alpha) {
                 return standPat;
             }
@@ -2331,6 +2336,13 @@ public class Searcher {
 
     private boolean shouldApplyQuiescenceDepthCap(int qPly, boolean inCheck) {
         return qPly >= (inCheck ? MAX_Q_DEPTH + MAX_Q_CHECK_EXTENSION : MAX_Q_DEPTH);
+    }
+
+    /** Square 0 is a8, so rank 7 is bits 8-15 for White and rank 2 is bits 48-55 for Black. */
+    private static boolean activeSideHasPawnOnSeventh(Board board) {
+        return board.getActiveColor() == Piece.White
+                ? (board.getWhitePawns() & 0x000000000000FF00L) != 0L
+                : (board.getBlackPawns() & 0x00FF000000000000L) != 0L;
     }
 
     private int capturedPieceValueForDelta(Board board, int move) {
