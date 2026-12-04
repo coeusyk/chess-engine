@@ -51,6 +51,59 @@ class TranspositionTableTest {
     }
 
     @Test
+    void probeDataReadsTheSameFieldsAsProbeForEveryBoundAndExtremeValue() {
+        TranspositionTable table = new TranspositionTable(1);
+        int[] scores = {0, 1, -1, 99_999, -99_999, 100_000, -100_000, (1 << 29) - 1, -(1 << 29)};
+        int[] moves = {Move.NONE, Move.of(12, 28), Move.of(63, 0), 0x7FFE};
+        long key = 1000L;
+        for (TTBound bound : TTBound.values()) {
+            for (int score : scores) {
+                for (int move : moves) {
+                    for (int depth : new int[]{0, 1, 127, 255}) {
+                        table.store(++key, move, depth, score, bound);
+                        long data = table.probeData(key);
+                        TranspositionTable.Entry entry = table.probe(key);
+                        assertNotEquals(TranspositionTable.MISS, data);
+                        assertEquals(entry.score(), TranspositionTable.scoreOf(data));
+                        assertEquals(entry.bestMove(), TranspositionTable.bestMoveOf(data));
+                        assertEquals(entry.depth(), TranspositionTable.depthOf(data));
+                        assertEquals(entry.bound(), TranspositionTable.boundOf(data));
+                        assertEquals(score, TranspositionTable.scoreOf(data));
+                        assertEquals(depth, TranspositionTable.depthOf(data));
+                        assertEquals(bound, TranspositionTable.boundOf(data));
+                        assertEquals(move == Move.NONE ? Move.NONE : (move & 0xFFFF), TranspositionTable.bestMoveOf(data));
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void probeDataReturnsMissForAnAbsentKeyAndNoStoredWordEqualsMiss() {
+        TranspositionTable table = new TranspositionTable(1);
+        assertEquals(TranspositionTable.MISS, table.probeData(42L));
+        table.store(42L, Move.NONE, 255, -1, TTBound.UPPER_BOUND);
+        assertNotEquals(TranspositionTable.MISS, table.probeData(42L));
+        assertEquals(TranspositionTable.MISS, table.probeData(43L));
+        // the bound field of a packed word is never 3, so the all-ones word cannot be a real entry
+        for (TTBound bound : TTBound.values()) {
+            assertNotEquals(TranspositionTable.MISS, TranspositionTable.pack(-1, Move.NONE, 255, bound, (byte) 0xFF));
+        }
+    }
+
+    @Test
+    void probeDataCountsProbesAndHitsLikeProbe() {
+        TranspositionTable table = new TranspositionTable(1);
+        table.enableStats();
+        table.store(7L, Move.of(1, 2), 3, 4, TTBound.EXACT);
+        table.probeData(7L);
+        table.probeData(8L);
+        table.probe(7L);
+        assertEquals(3L, table.getProbes());
+        assertEquals(2L, table.getHits());
+    }
+
+    @Test
     void storesAndRetrievesByZobristKey() {
         TranspositionTable table = new TranspositionTable(1);
         int best = Move.of(12, 28);

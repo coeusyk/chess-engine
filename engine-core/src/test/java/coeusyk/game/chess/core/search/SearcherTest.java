@@ -453,8 +453,8 @@ class SearcherTest {
     void singularityGuardRequiresDepthAndQualifiedTtEntry() {
         Searcher searcher = new Searcher();
         int move = Move.of(52, 36, Move.FLAG_EP_TARGET);
-        TranspositionTable.Entry qualified = new TranspositionTable.Entry(1L, move, 8, 50, TTBound.EXACT, (byte) 0);
-        TranspositionTable.Entry shallow = new TranspositionTable.Entry(1L, move, 3, 50, TTBound.EXACT, (byte) 0);
+        long qualified = TranspositionTable.pack(50, move, 8, TTBound.EXACT, (byte) 0);
+        long shallow = TranspositionTable.pack(50, move, 3, TTBound.EXACT, (byte) 0);
 
         assertTrue(searcher.canAttemptSingularityForTesting(8, qualified, false, false));
         assertFalse(searcher.canAttemptSingularityForTesting(7, qualified, false, false));
@@ -467,9 +467,9 @@ class SearcherTest {
     void ttBoundGatingWorksForExactLowerUpper() {
         Searcher searcher = new Searcher();
 
-        TranspositionTable.Entry exact = new TranspositionTable.Entry(1L, Move.NONE, 4, 50, TTBound.EXACT, (byte) 0);
-        TranspositionTable.Entry lower = new TranspositionTable.Entry(1L, Move.NONE, 4, 120, TTBound.LOWER_BOUND, (byte) 0);
-        TranspositionTable.Entry upper = new TranspositionTable.Entry(1L, Move.NONE, 4, -80, TTBound.UPPER_BOUND, (byte) 0);
+        long exact = TranspositionTable.pack(50, Move.NONE, 4, TTBound.EXACT, (byte) 0);
+        long lower = TranspositionTable.pack(120, Move.NONE, 4, TTBound.LOWER_BOUND, (byte) 0);
+        long upper = TranspositionTable.pack(-80, Move.NONE, 4, TTBound.UPPER_BOUND, (byte) 0);
 
         assertEquals(50, searcher.applyTtBound(exact, 3, -100, 100, 0));
         assertEquals(120, searcher.applyTtBound(lower, 3, -100, 100, 0));
@@ -488,16 +488,14 @@ class SearcherTest {
         for (int sign : new int[]{1, -1}) {
             for (int convertedScore : new int[]{sign * mateBoundary, sign * 99_997}) {
                 for (TTBound bound : TTBound.values()) {
-                    TranspositionTable.Entry ply0Entry = new TranspositionTable.Entry(
-                            1L, Move.NONE, 6, convertedScore, bound, (byte) 0);
+                    long ply0Entry = TranspositionTable.pack(convertedScore, Move.NONE, 6, bound, (byte) 0);
                     assertNull(searcher.applyTtBound(ply0Entry, 4, -1_000_000, 1_000_000, 0),
                             "mate-range TT score " + convertedScore + " (" + bound + ") must not cut off");
                     assertNull(searcher.applyTtBound(ply0Entry, 4, -1_000_000, 1_000_000, 4),
                             "stored mate-range TT score " + convertedScore + " (" + bound + ") at deeper ply must not cut off");
 
                     int ply4Stored = convertedScore + sign * 4;
-                    TranspositionTable.Entry ply4Entry = new TranspositionTable.Entry(
-                            1L, Move.NONE, 6, ply4Stored, bound, (byte) 0);
+                    long ply4Entry = TranspositionTable.pack(ply4Stored, Move.NONE, 6, bound, (byte) 0);
                     assertNull(searcher.applyTtBound(ply4Entry, 4, -1_000_000, 1_000_000, 4),
                             "ply-adjusted mate-range TT score " + convertedScore + " (" + bound + ") must not cut off");
                 }
@@ -508,11 +506,11 @@ class SearcherTest {
         int maxCentipawn = mateBoundary - 1;
         int tbWin = 100_000 - 2 * 128;
         for (int cpScore : new int[]{maxCentipawn, -maxCentipawn, tbWin, -tbWin}) {
-            TranspositionTable.Entry exact = new TranspositionTable.Entry(1L, Move.NONE, 6, cpScore, TTBound.EXACT, (byte) 0);
+            long exact = TranspositionTable.pack(cpScore, Move.NONE, 6, TTBound.EXACT, (byte) 0);
             assertEquals(cpScore, searcher.applyTtBound(exact, 4, -1_000_000, 1_000_000, 2));
         }
-        TranspositionTable.Entry lower = new TranspositionTable.Entry(1L, Move.NONE, 6, maxCentipawn, TTBound.LOWER_BOUND, (byte) 0);
-        TranspositionTable.Entry upper = new TranspositionTable.Entry(1L, Move.NONE, 6, -maxCentipawn, TTBound.UPPER_BOUND, (byte) 0);
+        long lower = TranspositionTable.pack(maxCentipawn, Move.NONE, 6, TTBound.LOWER_BOUND, (byte) 0);
+        long upper = TranspositionTable.pack(-maxCentipawn, Move.NONE, 6, TTBound.UPPER_BOUND, (byte) 0);
         assertEquals(maxCentipawn, searcher.applyTtBound(lower, 4, -1_000_000, maxCentipawn, 0));
         assertEquals(-maxCentipawn, searcher.applyTtBound(upper, 4, -maxCentipawn, 1_000_000, 0));
     }
