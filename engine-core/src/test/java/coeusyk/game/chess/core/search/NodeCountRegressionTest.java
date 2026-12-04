@@ -28,22 +28,32 @@ class NodeCountRegressionTest {
         // Late move pruning (candidate) on top of both: the same run with it off (-Dvex.lmp=off, or
         // Searcher.setLateMovePruningEnabledForTesting(false)) reproduces 7197, 1274, 9047, 3792 and 1364 exactly. The
         // fifth position searches more nodes with it (2056 against 1364) and the other three fewer.
-        5534,
+        // The two #278 evaluation corrections on top (the shield-only opposite-flank discount and the pawn-structure
+        // passed test for the rook behind a passer) moved the counts from 5534, 1274, 6669, 2744 and 2056. The shelter
+        // fix alone moves only the fourth position (2744 to 2729, the kings are on opposite flanks there). The passer
+        // test accounts for the rest: the fourth position has a white rook on b4 behind the b5 pawn, which the new test
+        // no longer calls passed because a black pawn stands on the adjacent c-file. The first, third and fifth have
+        // pawns the two tests disagree on but no rook behind one at the root, so their counts move only through lines
+        // deeper in the tree. The second has none and does not move.
+        5532,
         1274,
-        6669,
-        2744,
-        2056,
+        9938,
+        2372,
+        1968,
     };
 
     /**
      * Best move as {start square, target square} and score. The moves are those of RFP plus history, and so are the
      * scores of the first, second and fifth positions. Late move pruning moves two scores: the third from -55 to -48
      * and the fourth from 1 to 14, which is the score the position had on develop before the history candidate.
+     * The #278 corrections change one entry: the third position plays Ng4 (21, 38) at -55 instead of Qxb2 (33, 49) at
+     * -48. The two moves were 7 cp apart, and the shelter fix alone leaves that position unchanged, so it is the
+     * passer test acting on lines deeper than the root.
      */
     private static final int[][] EXPECTED_MOVE_AND_SCORE = {
         {52, 36, 25},
         {52, 36, 122},
-        {33, 49, -48},
+        {21, 38, -55},
         {33, 37, 14},
         {11, 51, 1567},
     };
