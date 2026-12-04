@@ -143,8 +143,15 @@ class SearcherTest {
         Board boardWithAspiration = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
         Board boardWithoutAspiration = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
 
-        SearchResult withAspiration = new Searcher(true, true).searchDepth(boardWithAspiration, 5);
-        SearchResult withoutAspiration = new Searcher(true, false).searchDepth(boardWithoutAspiration, 5);
+        // Reverse futility pruning and late move pruning are switched off so this keeps measuring aspiration windows alone.
+        Searcher aspirationSearcher = new Searcher(true, true);
+        Searcher fullWindowSearcher = new Searcher(true, false);
+        aspirationSearcher.setReverseFutilityEnabledForTesting(false);
+        fullWindowSearcher.setReverseFutilityEnabledForTesting(false);
+        aspirationSearcher.setLateMovePruningEnabledForTesting(false);
+        fullWindowSearcher.setLateMovePruningEnabledForTesting(false);
+        SearchResult withAspiration = aspirationSearcher.searchDepth(boardWithAspiration, 5);
+        SearchResult withoutAspiration = fullWindowSearcher.searchDepth(boardWithoutAspiration, 5);
 
         long withAspirationNodes = withAspiration.nodesVisited() + withAspiration.leafNodes();
         long withoutAspirationNodes = withoutAspiration.nodesVisited() + withoutAspiration.leafNodes();
@@ -163,8 +170,14 @@ class SearcherTest {
         Board boardWithNullMove    = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
         Board boardWithoutNullMove = new Board("r2q1rk1/ppp2ppp/2n2n2/3bp3/3P4/2P1PN2/PP1N1PPP/R1BQ1RK1 w - - 0 9");
 
-        SearchResult withNullMove    = new Searcher(true, false, true).searchDepth(boardWithNullMove, 8);
-        SearchResult withoutNullMove = new Searcher(true, false, false).searchDepth(boardWithoutNullMove, 8);
+        // Reverse futility pruning takes over much of the shallow work null move does, so it is switched off
+        // here to keep measuring null-move pruning alone.
+        Searcher nullMoveSearcher = new Searcher(true, false, true);
+        Searcher noNullMoveSearcher = new Searcher(true, false, false);
+        nullMoveSearcher.setReverseFutilityEnabledForTesting(false);
+        noNullMoveSearcher.setReverseFutilityEnabledForTesting(false);
+        SearchResult withNullMove    = nullMoveSearcher.searchDepth(boardWithNullMove, 8);
+        SearchResult withoutNullMove = noNullMoveSearcher.searchDepth(boardWithoutNullMove, 8);
 
         long withNullMoveNodes    = withNullMove.nodesVisited()    + withNullMove.leafNodes();
         long withoutNullMoveNodes = withoutNullMove.nodesVisited() + withoutNullMove.leafNodes();
@@ -440,8 +453,8 @@ class SearcherTest {
     void singularityGuardRequiresDepthAndQualifiedTtEntry() {
         Searcher searcher = new Searcher();
         int move = Move.of(52, 36, Move.FLAG_EP_TARGET);
-        TranspositionTable.Entry qualified = new TranspositionTable.Entry(1L, move, 8, 50, TTBound.EXACT, (byte) 0);
-        TranspositionTable.Entry shallow = new TranspositionTable.Entry(1L, move, 3, 50, TTBound.EXACT, (byte) 0);
+        long qualified = TranspositionTable.pack(50, move, 8, TTBound.EXACT, (byte) 0);
+        long shallow = TranspositionTable.pack(50, move, 3, TTBound.EXACT, (byte) 0);
 
         assertTrue(searcher.canAttemptSingularityForTesting(8, qualified, false, false));
         assertFalse(searcher.canAttemptSingularityForTesting(7, qualified, false, false));
@@ -454,9 +467,9 @@ class SearcherTest {
     void ttBoundGatingWorksForExactLowerUpper() {
         Searcher searcher = new Searcher();
 
-        TranspositionTable.Entry exact = new TranspositionTable.Entry(1L, Move.NONE, 4, 50, TTBound.EXACT, (byte) 0);
-        TranspositionTable.Entry lower = new TranspositionTable.Entry(1L, Move.NONE, 4, 120, TTBound.LOWER_BOUND, (byte) 0);
-        TranspositionTable.Entry upper = new TranspositionTable.Entry(1L, Move.NONE, 4, -80, TTBound.UPPER_BOUND, (byte) 0);
+        long exact = TranspositionTable.pack(50, Move.NONE, 4, TTBound.EXACT, (byte) 0);
+        long lower = TranspositionTable.pack(120, Move.NONE, 4, TTBound.LOWER_BOUND, (byte) 0);
+        long upper = TranspositionTable.pack(-80, Move.NONE, 4, TTBound.UPPER_BOUND, (byte) 0);
 
         assertEquals(50, searcher.applyTtBound(exact, 3, -100, 100, 0));
         assertEquals(120, searcher.applyTtBound(lower, 3, -100, 100, 0));
@@ -475,16 +488,14 @@ class SearcherTest {
         for (int sign : new int[]{1, -1}) {
             for (int convertedScore : new int[]{sign * mateBoundary, sign * 99_997}) {
                 for (TTBound bound : TTBound.values()) {
-                    TranspositionTable.Entry ply0Entry = new TranspositionTable.Entry(
-                            1L, Move.NONE, 6, convertedScore, bound, (byte) 0);
+                    long ply0Entry = TranspositionTable.pack(convertedScore, Move.NONE, 6, bound, (byte) 0);
                     assertNull(searcher.applyTtBound(ply0Entry, 4, -1_000_000, 1_000_000, 0),
                             "mate-range TT score " + convertedScore + " (" + bound + ") must not cut off");
                     assertNull(searcher.applyTtBound(ply0Entry, 4, -1_000_000, 1_000_000, 4),
                             "stored mate-range TT score " + convertedScore + " (" + bound + ") at deeper ply must not cut off");
 
                     int ply4Stored = convertedScore + sign * 4;
-                    TranspositionTable.Entry ply4Entry = new TranspositionTable.Entry(
-                            1L, Move.NONE, 6, ply4Stored, bound, (byte) 0);
+                    long ply4Entry = TranspositionTable.pack(ply4Stored, Move.NONE, 6, bound, (byte) 0);
                     assertNull(searcher.applyTtBound(ply4Entry, 4, -1_000_000, 1_000_000, 4),
                             "ply-adjusted mate-range TT score " + convertedScore + " (" + bound + ") must not cut off");
                 }
@@ -495,11 +506,11 @@ class SearcherTest {
         int maxCentipawn = mateBoundary - 1;
         int tbWin = 100_000 - 2 * 128;
         for (int cpScore : new int[]{maxCentipawn, -maxCentipawn, tbWin, -tbWin}) {
-            TranspositionTable.Entry exact = new TranspositionTable.Entry(1L, Move.NONE, 6, cpScore, TTBound.EXACT, (byte) 0);
+            long exact = TranspositionTable.pack(cpScore, Move.NONE, 6, TTBound.EXACT, (byte) 0);
             assertEquals(cpScore, searcher.applyTtBound(exact, 4, -1_000_000, 1_000_000, 2));
         }
-        TranspositionTable.Entry lower = new TranspositionTable.Entry(1L, Move.NONE, 6, maxCentipawn, TTBound.LOWER_BOUND, (byte) 0);
-        TranspositionTable.Entry upper = new TranspositionTable.Entry(1L, Move.NONE, 6, -maxCentipawn, TTBound.UPPER_BOUND, (byte) 0);
+        long lower = TranspositionTable.pack(maxCentipawn, Move.NONE, 6, TTBound.LOWER_BOUND, (byte) 0);
+        long upper = TranspositionTable.pack(-maxCentipawn, Move.NONE, 6, TTBound.UPPER_BOUND, (byte) 0);
         assertEquals(maxCentipawn, searcher.applyTtBound(lower, 4, -1_000_000, maxCentipawn, 0));
         assertEquals(-maxCentipawn, searcher.applyTtBound(upper, 4, -maxCentipawn, 1_000_000, 0));
     }

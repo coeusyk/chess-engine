@@ -105,7 +105,6 @@ public class Board {
     private int activeColor = Piece.White;  // The color to move
 
     private final boolean[] castlingAvailability = { false, false, false, false };  // First two for white king, other for black king
-//    private final int[] castledRookSquares = { 5, 3, 61, 59 };  // Even indices for king side, odd indices for queen side
 
     private int epTargetSquare = -1;  // The current target square for En Passant
     private int halfmoveClock;  // This takes care of enforcing the 50-move rule (resets after captures and pawn moves)

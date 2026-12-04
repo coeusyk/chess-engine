@@ -1,0 +1,233 @@
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "OLD"]
+[Black "NEW"]
+[Result "0-1"]
+[FEN "rnbqkbnr/1ppp1pp1/p6p/4p3/2P5/4P2P/PP1P1PP1/RNBQKBNR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "adjudication"]
+
+1. e4 e5 0-1
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "NEW"]
+[Black "OLD"]
+[Result "1-0"]
+[FEN "rnbqkbnr/p1pp1pp1/1p2p2p/8/8/2P1PN2/PP1P1PPP/RNBQKB1R w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "adjudication"]
+
+1. e4 e5 1-0
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "OLD"]
+[Black "NEW"]
+[Result "1-0"]
+[FEN "rnbqkbnr/p1pp1pp1/1p2p2p/8/8/2P1PN2/PP1P1PPP/RNBQKB1R w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "adjudication"]
+
+1. e4 e5 1-0
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "NEW"]
+[Black "OLD"]
+[Result "0-1"]
+[FEN "rn1qkbnr/pbpp1ppp/1p6/4p3/2P5/1P5P/P2PPPP1/RNBQKBNR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "adjudication"]
+
+1. e4 e5 0-1
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "OLD"]
+[Black "NEW"]
+[Result "0-1"]
+[FEN "rn1qkbnr/pbpp1ppp/1p6/4p3/2P5/1P5P/P2PPPP1/RNBQKBNR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "adjudication"]
+
+1. e4 e5 0-1
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "NEW"]
+[Black "OLD"]
+[Result "1/2-1/2"]
+[FEN "rnbqk1nr/ppp1bppp/3p4/4p3/3P4/6PN/PPP1PP1P/RNBQKB1R w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "adjudication"]
+
+1. e4 e5 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "OLD"]
+[Black "NEW"]
+[Result "1/2-1/2"]
+[FEN "rnbqk1nr/ppp1bppp/3p4/4p3/3P4/6PN/PPP1PP1P/RNBQKB1R w KQkq - 0 1"]
+[SetUp "1"]
+
+1. e4 e5 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "NEW"]
+[Black "OLD"]
+[Result "1/2-1/2"]
+[FEN "rnbqkbnr/p2ppp1p/1p4p1/2p5/8/1QPP4/PP2PPPP/RNB1KBNR w KQkq - 0 1"]
+[SetUp "1"]
+
+1. e4 e5 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "OLD"]
+[Black "NEW"]
+[Result "1/2-1/2"]
+[FEN "rnbqkbnr/p2ppp1p/1p4p1/2p5/8/1QPP4/PP2PPPP/RNB1KBNR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "adjudication"]
+
+1. e4 e5 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "NEW"]
+[Black "OLD"]
+[Result "1/2-1/2"]
+[FEN "rnbqkb1r/1p1ppppp/2p2n2/p7/7P/5NP1/PPPPPP2/RNBQKB1R w KQkq - 0 1"]
+[SetUp "1"]
+
+1. e4 e5 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "OLD"]
+[Black "NEW"]
+[Result "1-0"]
+[FEN "rnbqkb1r/1p1ppppp/2p2n2/p7/7P/5NP1/PPPPPP2/RNBQKB1R w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "adjudication"]
+
+1. e4 e5 1-0
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "NEW"]
+[Black "OLD"]
+[Result "1-0"]
+[FEN "rnbqkbnr/pp1p1ppp/8/2p1p3/2P4P/6P1/PP1PPP2/RNBQKBNR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "adjudication"]
+
+1. e4 e5 1-0
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "OLD"]
+[Black "NEW"]
+[Result "0-1"]
+[FEN "rnbqkbnr/pp1p1ppp/8/2p1p3/2P4P/6P1/PP1PPP2/RNBQKBNR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "adjudication"]
+
+1. e4 e5 0-1
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "NEW"]
+[Black "OLD"]
+[Result "1-0"]
+[FEN "rnbqkbnr/p3pppp/1p1p4/2p5/4P2P/3P4/PPP2PP1/RNBQKBNR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "adjudication"]
+
+1. e4 e5 1-0
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "OLD"]
+[Black "NEW"]
+[Result "1/2-1/2"]
+[FEN "rnbqkbnr/p3pppp/1p1p4/2p5/4P2P/3P4/PPP2PP1/RNBQKBNR w KQkq - 0 1"]
+[SetUp "1"]
+
+1. e4 e5 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "NEW"]
+[Black "OLD"]
+[Result "1/2-1/2"]
+[FEN "rnbqk1nr/pp1pppbp/2p3p1/8/P1P1P3/8/1P1P1PPP/RNBQKBNR w KQkq - 0 1"]
+[SetUp "1"]
+
+1. e4 e5 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "OLD"]
+[Black "NEW"]
+[Result "0-1"]
+[FEN "rnbqk1nr/pp1pppbp/2p3p1/8/P1P1P3/8/1P1P1PPP/RNBQKBNR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "adjudication"]
+
+1. e4 e5 0-1
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "NEW"]
+[Black "OLD"]
+[Result "1/2-1/2"]
+[FEN "rnbqkbnr/ppp2p1p/3pp1p1/8/8/2P1P3/PPQP1PPP/RNB1KBNR w KQkq - 0 1"]
+[SetUp "1"]
+
+1. e4 e5 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "OLD"]
+[Black "NEW"]
+[Result "1-0"]
+[FEN "rnbqkbnr/ppp2p1p/3pp1p1/8/8/2P1P3/PPQP1PPP/RNB1KBNR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "adjudication"]
+
+1. e4 e5 1-0
+
+[Event "?"]
+[Site "?"]
+[Round "1"]
+[White "NEW"]
+[Black "OLD"]
+[Result "1/2-1/2"]
+[FEN "rnbqk1nr/p1ppbppp/1p2p3/1P6/8/4P3/P1PP1PPP/RNBQKBNR w KQkq - 0 1"]
+[SetUp "1"]
+
+1. e4 e5 1/2-1/2
+

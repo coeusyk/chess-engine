@@ -22,11 +22,30 @@ class NodeCountRegressionTest {
     };
 
     private static final long[] EXPECTED_NODES = {
-        14312, // #262: pin-aware SEE (was 14776). Same best move, score and PV; verified against a legal-move SEE oracle.
-        1287,
-        32082, // #262: pin-aware SEE (was 32267). Same best move, score and PV.
-        6128, // Legal EP hashing omits c6 when b5xc6 would expose the king to the h5 rook.
-        7831, // #287: blanket mate-range TT cutoff guard (was 7829). Same best move d7d2, score 1567 and 8-move PV.
+        // Reverse futility pruning plus bounded quiet history with gravity updates and malus, one row per piece type
+        // (QuietHistory.SIDE_AWARE off). The counts with the pruning alone were 8385, 1287, 8805, 3059 and 1580, with the
+        // history alone 14528, 1274, 32305, 7035 and 7871, and on develop 14312, 1287, 32082, 6128 and 7831.
+        // Late move pruning (candidate) on top of both: the same run with it off (-Dvex.lmp=off, or
+        // Searcher.setLateMovePruningEnabledForTesting(false)) reproduces 7197, 1274, 9047, 3792 and 1364 exactly. The
+        // fifth position searches more nodes with it (2056 against 1364) and the other three fewer.
+        5534,
+        1274,
+        6669,
+        2744,
+        2056,
+    };
+
+    /**
+     * Best move as {start square, target square} and score. The moves are those of RFP plus history, and so are the
+     * scores of the first, second and fifth positions. Late move pruning moves two scores: the third from -55 to -48
+     * and the fourth from 1 to 14, which is the score the position had on develop before the history candidate.
+     */
+    private static final int[][] EXPECTED_MOVE_AND_SCORE = {
+        {52, 36, 25},
+        {52, 36, 122},
+        {33, 49, -48},
+        {33, 37, 14},
+        {11, 51, 1567},
     };
 
     @Test
@@ -44,6 +63,9 @@ class NodeCountRegressionTest {
                 "Node count drifted for FEN[" + i + "]=" + FENS[i]
                     + " — a search-shape change occurred. If intentional, "
                     + "re-capture golden values; otherwise this is a regression.");
+            assertEquals(EXPECTED_MOVE_AND_SCORE[i][0], result.bestMove().startSquare, "best move start, FEN[" + i + "]");
+            assertEquals(EXPECTED_MOVE_AND_SCORE[i][1], result.bestMove().targetSquare, "best move target, FEN[" + i + "]");
+            assertEquals(EXPECTED_MOVE_AND_SCORE[i][2], result.scoreCp(), "score, FEN[" + i + "]");
         }
     }
 }

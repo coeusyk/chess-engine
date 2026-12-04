@@ -47,10 +47,28 @@ public class Searcher {
     private static final int ASPIRATION_INITIAL_DELTA_CP = 25;
     private static final int NULL_MOVE_DEPTH_THRESHOLD = 4; // C-5 SPRT: threshold=4 won (+90.3 Elo vs baseline, H1 accepted)
     private static final int MAX_LEGAL_MOVES = 256;
+    // Quiets remembered per node for the history malus; later ones simply get no malus.
+    private static final int MAX_QUIETS_TRACKED = 64;
     private static final int FUTILITY_MARGIN_DEPTH_1 = 150;
     private static final int FUTILITY_MARGIN_DEPTH_2 = 300;
     private static final int RAZOR_MARGIN_DEPTH_1 = 300;
     private static final int RAZOR_MARGIN_DEPTH_2 = 600;
+    // Reverse futility pruning: a non-PV node whose static eval clears beta by RFP_MARGIN per remaining ply
+    // (one ply less when improving) is returned without a search. Untuned starting point, see dev-entries.
+    private static final int RFP_MAX_DEPTH = 6;
+    private static final int RFP_MARGIN = 80;
+    // -Dvex.rfp=off starts every Searcher with reverse futility pruning disabled. It exists so the
+    // benchmark can run a configuration comparable to the pre-RFP NPS floor (CLAUDE.md section 4); the
+    // default is on and nothing else reads it.
+    private static final boolean RFP_DEFAULT_ENABLED = !"off".equalsIgnoreCase(System.getProperty("vex.rfp", "on"));
+    static final int NO_REVERSE_FUTILITY_CUT = Integer.MIN_VALUE;
+    // Late move pruning: at a non-PV node with 1 to 3 plies left, a quiet move that comes late in the ordering is
+    // skipped without a search. The quiet-move counts are the established ones (Ethereal) for depth 1 to 3, in
+    // position 0 for a node that is not improving and in position 1 for one that is; they are not tuned here.
+    // -Dvex.lmp=off disables it, so a benchmark or a match can compare against the same jar without it.
+    private static final int LMP_MAX_DEPTH = 3;
+    private static final int[][] LMP_QUIET_COUNTS = {{0, 2, 3, 5}, {0, 5, 7, 11}};
+    private static final boolean LMP_DEFAULT_ENABLED = !"off".equalsIgnoreCase(System.getProperty("vex.lmp", "on"));
     private static final int MAX_CHECK_EXTENSIONS = 16;
     private static final int SINGULAR_DEPTH_THRESHOLD = 8;
     private static final int SINGULAR_MARGIN_PER_PLY = 8;
@@ -170,6 +188,9 @@ public class Searcher {
     private static final boolean PARTIAL_ROOT_DEFAULT_ENABLED =
             !"off".equalsIgnoreCase(System.getProperty("vex.partialroot", "on"));
     private boolean partialRootResultEnabled = PARTIAL_ROOT_DEFAULT_ENABLED;
+    private boolean reverseFutilityEnabled = RFP_DEFAULT_ENABLED;
+    private boolean lateMovePruningEnabled = LMP_DEFAULT_ENABLED;
+    private long lmpSkips;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
     // is fully functional standalone (tests, tuner) without any wiring.
@@ -177,7 +198,10 @@ public class Searcher {
     private final MoveOrderer moveOrderer = new MoveOrderer();
     private final StaticExchangeEvaluator staticExchangeEvaluator = new StaticExchangeEvaluator();
     private final int[][] killerMoves = initKillerMoves();
-    private final int[][] historyHeuristic = new int[7][64];
+    // Quiet history may outlive this Searcher: the UCI layer injects a per-game table and clears it on ucinewgame.
+    private QuietHistory quietHistory = new QuietHistory();
+    private int[][] historyHeuristic = quietHistory.table();
+    private final int[][] quietsTried = new int[MAX_PLY][MAX_QUIETS_TRACKED];
     private final int[][] correctionHistory = new int[2][CORRECTION_HISTORY_SIZE];
     private final int[] staticEvalStack = new int[MAX_PLY + 2];
     // Not final: can be replaced with a shared instance for Lazy SMP multi-threaded search.
@@ -303,6 +327,12 @@ public class Searcher {
         this.multiPV = Math.max(1, multiPV);
     }
 
+    /** Uses {@code history} for quiet-move ordering instead of a table private to this searcher. */
+    public void setQuietHistory(QuietHistory history) {
+        this.quietHistory = history != null ? history : new QuietHistory();
+        this.historyHeuristic = this.quietHistory.table();
+    }
+
     public void setSearchMoves(List<Move> searchMoves) {
         this.searchMoves = searchMoves != null ? searchMoves : List.of();
     }
@@ -317,6 +347,18 @@ public class Searcher {
 
     void setPartialRootResultEnabledForTesting(boolean partialRootResultEnabled) {
         this.partialRootResultEnabled = partialRootResultEnabled;
+    }
+
+    void setReverseFutilityEnabledForTesting(boolean reverseFutilityEnabled) {
+        this.reverseFutilityEnabled = reverseFutilityEnabled;
+    }
+
+    void setLateMovePruningEnabledForTesting(boolean lateMovePruningEnabled) {
+        this.lateMovePruningEnabled = lateMovePruningEnabled;
+    }
+
+    long lateMovePruningSkipsForTesting() {
+        return lmpSkips;
     }
 
     public void setTranspositionTableSizeMb(int sizeMb) {
@@ -605,6 +647,7 @@ public class Searcher {
                 nullMoveCutoffs = 0;
                 lmrApplications = 0;
                 futilitySkips = 0;
+                lmpSkips = 0;
                 deltaPruningSkips = 0;
                 evalNanos = 0;
                 pvNodeEvals = 0;
@@ -957,7 +1000,7 @@ public class Searcher {
         // Terminal only if the position has no legal moves at all; an empty list after the
         // searchmoves / MultiPV exclusion filters below is not a terminal position.
         rootTerminal = moves.isEmpty() && excludedRootMoves.isEmpty();
-        TranspositionTable.Entry rootEntry = transpositionTable.probe(board.getZobristHash());
+        long rootTtData = transpositionTable.probeData(board.getZobristHash());
 
         if (!searchMoves.isEmpty()) {
             moves.removeIf(m -> !isExcludedMove(m, searchMoves));
@@ -993,8 +1036,8 @@ public class Searcher {
         if (moveOrderingEnabled) {
             Move ttMove = (rootTtMoveHint != null)
                     ? rootTtMoveHint
-                    : (rootEntry != null && rootEntry.bestMove() != Move.NONE
-                        ? new Move(Move.from(rootEntry.bestMove()), Move.to(rootEntry.bestMove()), Move.reactionOf(rootEntry.bestMove()))
+                    : (rootTtData != TranspositionTable.MISS && TranspositionTable.bestMoveOf(rootTtData) != Move.NONE
+                        ? new Move(Move.from(TranspositionTable.bestMoveOf(rootTtData)), Move.to(TranspositionTable.bestMoveOf(rootTtData)), Move.reactionOf(TranspositionTable.bestMoveOf(rootTtData)))
                         : preferredMove);
             moveOrderer.orderMoves(board, moves, 0, ttMove, killerMoves, historyHeuristic);
         }
@@ -1217,16 +1260,17 @@ public class Searcher {
 
         long zobrist = board.getZobristHash();
         int alphaOrig = alpha;
-        TranspositionTable.Entry ttEntry = transpositionTable.probe(zobrist);
+        long ttData = transpositionTable.probeData(zobrist);
+        boolean ttHit = ttData != TranspositionTable.MISS;
         // Issue #259: the key has no halfmove clock, so an entry deep enough to reach the fifty-move
         // boundary from here may have been searched at a clock where the rule never fired (or fired
         // where it would not now). Its score is not trusted, neither as a cutoff nor as the basis of a
         // singular-extension test, but its best move still orders the moves below. Repetition draws
         // against the game history are a separate, accepted graph-history effect: the table lives for one
         // game and is cleared on ucinewgame.
-        boolean ttScoreUsable = ttEntry != null
-                && !fiftyMoveSensitive(board.getHalfmoveClock(), ttEntry.depth());
-        Integer ttScore = ttScoreUsable ? applyTtBound(ttEntry, effectiveDepth, alpha, beta, ply) : null;
+        boolean ttScoreUsable = ttHit
+                && !fiftyMoveSensitive(board.getHalfmoveClock(), TranspositionTable.depthOf(ttData));
+        Integer ttScore = ttScoreUsable ? applyTtBound(ttData, effectiveDepth, alpha, beta, ply) : null;
         if (ttScore != null) {
             ttHits++;
             return ttScore;
@@ -1263,6 +1307,17 @@ public class Searcher {
         boolean improving = ply >= 2 && !sideToMoveInCheck
                 && staticEval > staticEvalStack[ply - 2];
         staticEvalStack[ply] = staticEval;
+
+        // Reverse futility pruning. The draw checks at the top of the node cover insufficient material, the
+        // fifty-move rule and repetition only. Stalemate is found by move generation, and the side to move is not
+        // in check here, so a stalemated node that is statically far ahead would be returned as a win. Confirm a
+        // legal move exists first. The moves are generated again below only on the rare node that has none.
+        // staticEvalStack[0] is never written, so `improving` at ply 2 compares against zero and is not used here.
+        int reverseFutilityScore = reverseFutilityScore(board, ply, effectiveDepth, alpha, beta, isPvNode,
+                sideToMoveInCheck, inSingularitySearch, improving && ply > 2, staticEval);
+        if (reverseFutilityScore != NO_REVERSE_FUTILITY_CUT) {
+            return reverseFutilityScore;
+        }
 
         if (canApplyRazoring(effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck, staticEval)) {
             int qScore = quiescence(board, alpha, alpha + 1, ply, 0, shouldStopHard);
@@ -1314,7 +1369,7 @@ public class Searcher {
         int poolIdx = Math.min(ply, MOVE_LIST_POOL_SIZE - 1);
         int[] moves = moveListPool[poolIdx];
         int moveCount = MovesGenerator.generate(board, moves);
-        int ttMoveInt = ttEntry != null ? ttEntry.bestMove() : Move.NONE;
+        int ttMoveInt = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
         int orderPly = Math.min(ply, MAX_PLY - 1);
         if (moveOrderingEnabled) {
             moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic);
@@ -1326,13 +1381,13 @@ public class Searcher {
         }
 
         int singularMoveToExtend = Move.NONE;
-        if (ttScoreUsable && canAttemptSingularity(effectiveDepth, ttEntry, inSingularitySearch, sideToMoveInCheck, alpha, beta)) {
+        if (ttScoreUsable && canAttemptSingularity(effectiveDepth, ttData, inSingularitySearch, sideToMoveInCheck, alpha, beta)) {
             SingularityResult singularity = runSingularitySearch(
                     board,
                     moves,
                     moveCount,
-                    ttEntry.bestMove(),
-                    ttEntry.score(),
+                    TranspositionTable.bestMoveOf(ttData),
+                    TranspositionTable.scoreOf(ttData),
                     effectiveDepth,
                     ply,
                     shouldStopHard,
@@ -1349,13 +1404,18 @@ public class Searcher {
             }
 
             if (singularity == SingularityResult.SINGULAR) {
-                singularMoveToExtend = ttEntry.bestMove();
+                singularMoveToExtend = TranspositionTable.bestMoveOf(ttData);
             }
         }
 
         int bestScore = -INF;
         int bestMove = Move.NONE;
         int moveIndex = 0;
+        // Late move pruning looks at the side that is about to move, and the board's active color changes in makeMove.
+        boolean moverHasNonPawnMaterial = hasNonPawnMaterial(board, board.getActiveColor());
+        int quietsSeen = 0;
+        int quietsTriedCount = 0;
+        int[] quietsTriedAtPly = quietsTried[Math.min(ply, MAX_PLY - 1)];
         for (int mi = 0; mi < moveCount; mi++) {
             int move = moves[mi];
             boolean isQuiet = isQuietMove(board, move);
@@ -1404,6 +1464,18 @@ public class Searcher {
                 board.unmakeMove();
                 moveIndex++;
                 continue;
+            }
+
+            if (isQuiet) {
+                quietsSeen++;
+                if (canPruneLateQuiet(effectiveDepth, quietsSeen, improving, isPvNode, sideToMoveInCheck, moveGivesCheck,
+                        isKiller, isTtMove, alpha, beta, bestScore, moverHasNonPawnMaterial)) {
+                    lmpSkips++;
+                    evaluator.onUnmake();
+                    board.unmakeMove();
+                    moveIndex++;
+                    continue;
+                }
             }
 
             if (canApplyFutilityPruning(
@@ -1580,8 +1652,14 @@ public class Searcher {
                 if (moveOrderingEnabled && isQuietMove(board, move)) {
                     storeKillerMove(ply, move);
                     updateHistory(move, board, depth);
+                    for (int q = 0; q < quietsTriedCount; q++) {
+                        quietHistory.penalize(board, quietsTriedAtPly[q], depth);
+                    }
                 }
                 break;
+            }
+            if (moveOrderingEnabled && isQuiet && quietsTriedCount < MAX_QUIETS_TRACKED) {
+                quietsTriedAtPly[quietsTriedCount++] = move;
             }
         }
 
@@ -1630,6 +1708,63 @@ public class Searcher {
                 && hasNonPawnMaterial(board, board.getActiveColor());
     }
 
+    /**
+     * Reverse futility pruning gate. Package-private so the guards can be tested one at a time. It reuses the
+     * guards the neighbouring pruning already relies on: no PV node, no check, no singularity verification child
+     * (the first-level replies of the excluded-move search carry the flag), and a side to move with non-pawn
+     * material (the zugzwang guard of null move). The window must be clear of the mate range and of the tablebase
+     * range (tablebase scores sit below the mate range, so {@link #isMateWindow} alone does not cover them), and
+     * the node must be clear of the fifty-move horizon that {@link #fiftyMoveSensitive} already models for the table.
+     */
+    boolean canApplyReverseFutility(Board board, int depth, int alpha, int beta, boolean isPvNode, boolean inCheck,
+                                    boolean inSingularitySearch, boolean improving, int staticEval) {
+        if (!futilityRazoringEnabled || isPvNode || inCheck || inSingularitySearch) {
+            return false;
+        }
+        if (depth <= 0 || depth > RFP_MAX_DEPTH || isMateWindow(alpha, beta) || isTablebaseWindow(alpha, beta)) {
+            return false;
+        }
+        if (Math.abs(staticEval) >= TB_WIN_SCORE - MAX_PLY || !hasNonPawnMaterial(board, board.getActiveColor())) {
+            return false;
+        }
+        if (fiftyMoveSensitive(board.getHalfmoveClock(), depth)) {
+            return false;
+        }
+        return staticEval - reverseFutilityMargin(depth, improving) >= beta;
+    }
+
+    /** Margin per remaining ply, one ply less when improving. At depth 1 there is no discount, so it never reaches zero. */
+    private static int reverseFutilityMargin(int depth, boolean improving) {
+        return RFP_MARGIN * (improving && depth > 1 ? depth - 1 : depth);
+    }
+
+    private boolean isTablebaseWindow(int alpha, int beta) {
+        return Math.abs(alpha) >= TB_WIN_SCORE - MAX_PLY || Math.abs(beta) >= TB_WIN_SCORE - MAX_PLY;
+    }
+
+    /**
+     * The score reverse futility pruning returns for this node, or {@link #NO_REVERSE_FUTILITY_CUT}. The gate
+     * alone is not enough: a node with no legal move and no check is stalemate, which no earlier check in
+     * alphaBeta detects, so a legal move must exist before the static eval is trusted as the node's value.
+     * The value returned is {@code staticEval - margin}, which the gate guarantees is at least beta. Returning the
+     * raw static eval would hand the parent a score that is a whole margin higher than the cut justifies, and a
+     * parent whose children were all cut would store that as a tight table bound.
+     */
+    int reverseFutilityScore(Board board, int ply, int depth, int alpha, int beta, boolean isPvNode, boolean inCheck,
+                             boolean inSingularitySearch, boolean improving, int staticEval) {
+        if (!reverseFutilityEnabled
+                || !canApplyReverseFutility(board, depth, alpha, beta, isPvNode, inCheck, inSingularitySearch,
+                        improving, staticEval)) {
+            return NO_REVERSE_FUTILITY_CUT;
+        }
+        return hasLegalMove(board, ply) ? staticEval - reverseFutilityMargin(depth, improving) : NO_REVERSE_FUTILITY_CUT;
+    }
+
+    /** True when the side to move has at least one legal move. Uses the node's own move buffer, as boundaryScore does. */
+    private boolean hasLegalMove(Board board, int ply) {
+        return MovesGenerator.hasLegalMove(board, moveListPool[Math.min(ply, MOVE_LIST_POOL_SIZE - 1)]);
+    }
+
     private boolean canApplyRazoring(int depth, int alpha, int beta, boolean isPvNode,
                                       boolean inCheck, int staticEval) {
         if (!futilityRazoringEnabled || isPvNode) {
@@ -1669,6 +1804,25 @@ public class Searcher {
 
         int margin = getFutilityMarginForDepth(depth);
         return margin > 0 && (staticEval + margin) <= alpha;
+    }
+
+    /**
+     * Late move pruning gate. The quiet move number {@code quietsSeen} (1 based, counting the moves already skipped) is
+     * compared with a depth dependent limit. Never at a PV node, in check, for a move that gives check, a killer or the
+     * TT move, inside a mate-range window, or when the side to move has only pawns, where zugzwang makes skipping a
+     * quiet move unsafe. It also needs a searched move with a score above the mated range first ({@code bestScore}
+     * starts at -INF), so a node can never end with every move pruned.
+     */
+    boolean canPruneLateQuiet(int depth, int quietsSeen, boolean improving, boolean isPvNode, boolean sideToMoveInCheck,
+                              boolean moveGivesCheck, boolean isKiller, boolean isTtMove, int alpha, int beta,
+                              int bestScore, boolean moverHasNonPawnMaterial) {
+        if (!lateMovePruningEnabled || depth < 1 || depth > LMP_MAX_DEPTH
+                || isPvNode || sideToMoveInCheck || moveGivesCheck || isKiller || isTtMove
+                || !moverHasNonPawnMaterial || isMateWindow(alpha, beta)
+                || bestScore <= -(MATE_SCORE - MAX_PLY)) {
+            return false;
+        }
+        return quietsSeen > LMP_QUIET_COUNTS[improving ? 1 : 0][depth];
     }
 
     private boolean canPruneLosingCapture(
@@ -1729,7 +1883,7 @@ public class Searcher {
 
     private boolean canAttemptSingularity(
             int depth,
-            TranspositionTable.Entry ttEntry,
+            long ttData,
             boolean inSingularitySearch,
             boolean sideToMoveInCheck,
             int alpha,
@@ -1739,15 +1893,16 @@ public class Searcher {
             return false;
         }
 
-        if (depth < SINGULAR_DEPTH_THRESHOLD || ttEntry == null || ttEntry.bestMove() == Move.NONE) {
+        if (depth < SINGULAR_DEPTH_THRESHOLD || ttData == TranspositionTable.MISS || TranspositionTable.bestMoveOf(ttData) == Move.NONE) {
             return false;
         }
 
-        if (ttEntry.depth() < (depth - 3)) {
+        if (TranspositionTable.depthOf(ttData) < (depth - 3)) {
             return false;
         }
 
-        return ttEntry.bound() == TTBound.EXACT || ttEntry.bound() == TTBound.LOWER_BOUND;
+        TTBound bound = TranspositionTable.boundOf(ttData);
+        return bound == TTBound.EXACT || bound == TTBound.LOWER_BOUND;
     }
 
     private SingularityResult runSingularitySearch(
@@ -1848,8 +2003,8 @@ public class Searcher {
         return getSingularMargin(depth);
     }
 
-    boolean canAttemptSingularityForTesting(int depth, TranspositionTable.Entry entry, boolean inSingularitySearch, boolean sideToMoveInCheck) {
-        return canAttemptSingularity(depth, entry, inSingularitySearch, sideToMoveInCheck, -10_000, 10_000);
+    boolean canAttemptSingularityForTesting(int depth, long ttData, boolean inSingularitySearch, boolean sideToMoveInCheck) {
+        return canAttemptSingularity(depth, ttData, inSingularitySearch, sideToMoveInCheck, -10_000, 10_000);
     }
 
     long getCheckExtensionsAppliedForTesting() {
@@ -1973,20 +2128,21 @@ public class Searcher {
         return halfmoveClock + depth + MAX_CHECK_EXTENSIONS >= 100;
     }
 
-    Integer applyTtBound(TranspositionTable.Entry entry, int depth, int alpha, int beta, int ply) {
-        if (entry == null || entry.depth() < depth) {
+    Integer applyTtBound(long ttData, int depth, int alpha, int beta, int ply) {
+        if (ttData == TranspositionTable.MISS || TranspositionTable.depthOf(ttData) < depth) {
             return null;
         }
+        int storedScore = TranspositionTable.scoreOf(ttData);
 
         // Issue #287: TT keys omit repetition history, so a cached mate-range cutoff of either
         // sign can bypass a descendant repetition draw. Check the stored score before ply
         // adjustment so even deep probe plies (distance + ply > MAX_PLY) cannot slip below
         // the threshold, while leaving the probed TT best move in place for move ordering.
-        if (Math.abs(entry.score()) >= MATE_SCORE - MAX_PLY) {
+        if (Math.abs(storedScore) >= MATE_SCORE - MAX_PLY) {
             return null;
         }
-        int score = scoreFromTT(entry.score(), ply);
-        return switch (entry.bound()) {
+        int score = scoreFromTT(storedScore, ply);
+        return switch (TranspositionTable.boundOf(ttData)) {
             case EXACT -> score;
             case LOWER_BOUND -> (score >= beta) ? score : null;
             case UPPER_BOUND -> (score <= alpha) ? score : null;
@@ -2370,18 +2526,7 @@ public class Searcher {
     }
 
     private void updateHistory(int move, Board board, int depth) {
-        int movingPiece = board.getPiece(Move.from(move));
-        int pieceType = Piece.type(movingPiece);
-        if (pieceType <= 0 || pieceType >= historyHeuristic.length) {
-            return;
-        }
-
-        int targetSquare = Move.to(move);
-        if (targetSquare < 0 || targetSquare >= historyHeuristic[pieceType].length) {
-            return;
-        }
-
-        historyHeuristic[pieceType][targetSquare] += depth * depth;
+        quietHistory.reward(board, move, depth);
     }
 
     private boolean sameMove(Move a, Move b) {
