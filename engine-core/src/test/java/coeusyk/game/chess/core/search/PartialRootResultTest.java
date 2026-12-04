@@ -114,6 +114,41 @@ class PartialRootResultTest {
         }
     }
 
+    /**
+     * The stability scale only runs with a clock, and the earlier tests here never had one. With a clock on, a cut-off
+     * iteration leaves the depth loop before the scale is computed, so adopting its move must not change the scale
+     * and must not break the answer. The position has one winning capture at every depth, so whichever depth the hard
+     * limit cuts, the answer must be that capture, a legal move, and the scale must stay inside its three values.
+     */
+    @Test
+    void aClockedSearchKeepsTheStableMoveAndTheStabilityScaleInRangeWhenACutPassIsAdopted() {
+        String stable = "k7/8/8/3q4/8/8/8/K2Q4 w - - 0 1";
+        Board referenceBoard = new Board(stable);
+        referenceBoard.setSearchMode(true);
+        Searcher reference = new Searcher();
+        reference.setTranspositionTableSizeMb(16);
+        String winningCapture = key(reference.searchDepth(referenceBoard, 6).bestMove());
+
+        for (int clockMs : new int[] {300, 600, 1_200, 2_400}) {
+            Searcher searcher = new Searcher();
+            searcher.setTranspositionTableSizeMb(16);
+            searcher.setPartialRootResultEnabledForTesting(true);
+            Board board = new Board(stable);
+            board.setSearchMode(true);
+            TimeManager clock = new TimeManager();
+            clock.configureClock(board.getActiveColor(), clockMs, clockMs, 0, 0);
+
+            SearchResult result = searcher.searchWithTimeManager(board, 30, clock);
+
+            assertNotNull(result.bestMove(), "an answer with a " + clockMs + " ms clock");
+            assertTrue(legalRootMoves(stable).contains(key(result.bestMove())), "legal with a " + clockMs + " ms clock");
+            assertEquals(winningCapture, key(result.bestMove()), "the winning capture with a " + clockMs + " ms clock");
+            SearchTimeStats stats = searcher.timeStats();
+            assertTrue(stats.stabilityScaleLow >= 0.75 && stats.stabilityScaleHigh <= 1.20,
+                    "scale in range with a " + clockMs + " ms clock: " + stats.stabilityScaleLow + " to " + stats.stabilityScaleHigh);
+        }
+    }
+
     /** Move has no equals, so moves are compared by squares and reaction. */
     private static String key(Move m) {
         return m.startSquare + "-" + m.targetSquare + "-" + m.reaction;
