@@ -132,7 +132,19 @@ public class TranspositionTable {
         resetStatsInternal();
     }
 
-    public Entry probe(long key) {
+    /**
+     * Returned by {@link #probeData(long)} when the slot does not hold {@code key}. A stored data word never has
+     * all of its bits set: the 2-bit bound field is 0, 1 or 2 ({@link #pack} writes the ordinal of a
+     * {@link TTBound}), never 3, so this value cannot be a real entry.
+     */
+    public static final long MISS = -1L;
+
+    /**
+     * Looks up {@code key} and returns the packed data word, or {@link #MISS}. Read the fields with
+     * {@link #scoreOf}, {@link #bestMoveOf}, {@link #depthOf} and {@link #boundOf}. This is the search's probe: it
+     * allocates nothing, where {@link #probe(long)} builds an {@link Entry} per hit.
+     */
+    public long probeData(long key) {
         if (helperDiagnosticsEnabled) {
             recordHelperActivity(false);
         }
@@ -144,27 +156,49 @@ public class TranspositionTable {
             probes.incrementAndGet();
             if (derivedKey != 0L && derivedKey == key) {
                 hits.incrementAndGet();
-                return unpack(key, data);
+                return data;
             }
-            return null;
+            return MISS;
         }
         if (derivedKey != 0L && derivedKey == key) {
-            return unpack(key, data);
+            return data;
         }
-        return null;
+        return MISS;
+    }
+
+    /**
+     * Decoded view of {@link #probeData(long)}, or {@code null} on a miss. It allocates one {@link Entry} per hit, so
+     * the search does not use it; it is for tests and tools that want the fields by name.
+     */
+    public Entry probe(long key) {
+        long data = probeData(key);
+        return data == MISS ? null : unpack(key, data);
+    }
+
+    /** Score field of a data word, sign-extended from 30 bits. */
+    public static int scoreOf(long data) {
+        return ((int) ((data >>> 34) & 0x3FFF_FFFFL) << 2) >> 2;
+    }
+
+    /** Best move field of a data word, {@link Move#NONE} if none was stored. */
+    public static int bestMoveOf(long data) {
+        int rawMove = (int) ((data >>> 18) & 0xFFFF);
+        return (rawMove == 0xFFFF) ? Move.NONE : rawMove;
+    }
+
+    /** Depth field of a data word. */
+    public static int depthOf(long data) {
+        return (int) ((data >>> 10) & 0xFF);
+    }
+
+    /** Bound field of a data word. */
+    public static TTBound boundOf(long data) {
+        return decodeBound((int) ((data >>> 8) & 0x3));
     }
 
     /** Unpacks the data word into an {@link Entry}. */
     private static Entry unpack(long key, long data) {
-        int rawScore = (int) ((data >>> 34) & 0x3FFF_FFFFL);
-        int score    = (rawScore << 2) >> 2;            // sign-extend 30-bit
-        int rawMove  = (int) ((data >>> 18) & 0xFFFF);
-        int bestMove = (rawMove == 0xFFFF) ? Move.NONE : rawMove;
-        int depth    = (int) ((data >>> 10) & 0xFF);
-        int boundOrdinal = (int) ((data >>> 8) & 0x3);
-        TTBound bound = decodeBound(boundOrdinal);
-        byte generation = (byte) (data & 0xFF);
-        return new Entry(key, bestMove, depth, score, bound, generation);
+        return new Entry(key, bestMoveOf(data), depthOf(data), scoreOf(data), boundOf(data), (byte) (data & 0xFF));
     }
 
     private static TTBound decodeBound(int boundOrdinal) {
@@ -177,7 +211,7 @@ public class TranspositionTable {
     }
 
     /** Packs entry fields into the 64-bit data word. */
-    private static long pack(int score, int bestMove, int depth, TTBound bound, byte generation) {
+    static long pack(int score, int bestMove, int depth, TTBound bound, byte generation) {
         long packedMove = (bestMove == Move.NONE) ? 0xFFFFL : (bestMove & 0xFFFFL);
         return ((long) (score & 0x3FFF_FFFF) << 34)
              | (packedMove                   << 18)
@@ -471,7 +505,7 @@ public class TranspositionTable {
 
     /**
      * Immutable snapshot of a TT entry.  Constructed on-the-fly by
-     * {@link #probe(long)} from the packed data long.
+     * {@link #probe(long)} from the packed data long; the search reads the packed word directly instead.
      * <p>bestMove is either a 16-bit packed move (bits 0-5 from, 6-11 to, 12-15 flag)
      * or {@link coeusyk.game.chess.core.models.Move#NONE} (-1) if no move was stored.
      */

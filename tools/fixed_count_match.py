@@ -214,7 +214,8 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         return 0
 
     recheck_nnue_sides({side: r for side, r in nnue_records.items() if r.get("nnue_sha256")}, cc_args)
-    exit_code = sprt_linux.stream_cutechess(cutechess, cc_args, log_out)
+    stop: Dict[str, Any] = {}
+    exit_code = sprt_linux.stream_cutechess(cutechess, cc_args, log_out, stop)
     record["finished_utc"] = sprt_linux.utc_now()
     record["exit_code"] = exit_code
     if nnue_records:
@@ -230,15 +231,20 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
             raise LauncherError("A network file changed during the run, so the results are not attributable to the "
                                 "pinned network. Evidence retained at " + log_out)
     sprt_linux.write_json(Path(args.provenance_path), record)
-    # A non-zero exit is a failure on its own, whatever the artifacts say.
-    if exit_code != 0:
+    # A non-zero exit is a failure on its own, whatever the artifacts say, except after a stop we delivered (the
+    # exit status of an interrupted cutechess-cli means nothing then, and the log and PGN decide).
+    if exit_code != 0 and not stop:
         raise LauncherError(f"Cute Chess exited with code {exit_code}. Evidence retained at {log_out}")
-    verdict = sprt_linux.load_match_validation().classify_files(log_out, pgn_out, expected_games=args.games, sprt=False)
+    verdict = sprt_linux.load_match_validation().classify_files(log_out, pgn_out, expected_games=args.games, sprt=False,
+                                                               max_unterminated=args.concurrency, stop_requested=bool(stop))
     record["completion"] = {"state": verdict.state, "games": verdict.games, "abandoned": verdict.abandoned,
                             "unterminated": verdict.unterminated, "complete_pairs": verdict.complete_pairs,
                             "reasons": verdict.reasons, "notes": verdict.notes}
+    stopped_valid = bool(stop) and sprt_linux.record_stop(stop, verdict, record)
     sprt_linux.write_json(Path(args.provenance_path), record)
     print(f"\nCompletion: {verdict.describe()}")
+    if stopped_valid:
+        return sprt_linux.STOPPED_EXIT_CODE
     if verdict.state != "COMPLETE_CAP":
         raise LauncherError(f"The run did not complete ({verdict.state}). Evidence retained at {log_out}")
     print(f"\nFixed-count run complete. Log: {log_out}")

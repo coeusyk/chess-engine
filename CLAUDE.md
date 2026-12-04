@@ -37,9 +37,14 @@ java -jar engine-uci/target/engine-uci-<version>-SNAPSHOT.jar --bench   # bench 
 
 - `engine-core` must never depend on Spring/HTTP.
 - No object allocation in hot paths (Searcher, Evaluator inner loops).
-- NPS bench floor: aggregate >= 301,116 (5% below the 316,964 native-Windows baseline). Only
-  enforce this gate on native Windows — WSL2 NPS is not a valid regression signal. Relative NPS
-  comparisons of two builds are allowed on qualified WSL2 (section 6), never against this floor.
+- Performance regression gate: paired native-Windows time to a fixed depth (production `--bench`,
+  31 positions, depth 13) against integrated develop, run with `tools/native-bench-pairs.ps1` and
+  judged by `tools/bench_gate.py`. The median candidate/reference time ratio above 1.05 fails and
+  above 1.03 warns (initial defaults, evidence in `docs/engineering/performance-regression-gates.md`).
+  NPS is diagnostic, not a gate, and a throughput claim needs both builds to search the same node
+  count. This replaces the former absolute floor of 301,116 NPS, which compared against a search
+  shape that no longer exists. Relative NPS comparisons of two builds are allowed on qualified WSL2
+  (section 6), as diagnostics.
 - Perft counts must pass before any Board/MoveGenerator commit.
 - Evaluation must remain mirror-symmetric; run the mirror-symmetry test after every Evaluator change.
 
@@ -61,7 +66,7 @@ the controls recorded in `docs/engineering/investigations/2026-11-24-wsl2-operat
 such a run as "WSL, qualified". A valid qualified run can satisfy a strength-validation gate on its
 own, with no native repeat. Normal merge approval and evidence review still apply. Qualified WSL2
 also allows relative NPS and fixed-depth comparisons of two builds in one session on one host.
-Everything else stays native Windows only: the absolute NPS floor, release comparisons, Lazy SMP and
+Everything else stays native Windows only: the time to depth gate, release comparisons, Lazy SMP and
 thread scaling, and any run whose preregistration freezes the host. WSL is not claimed to be
 statistically equivalent to native. The preflight checks free host memory only at the start, and host
 memory has dipped during a qualified run, so keep the preflight and the pressure monitoring and

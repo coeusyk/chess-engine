@@ -965,7 +965,7 @@ public class Searcher {
         // Terminal only if the position has no legal moves at all; an empty list after the
         // searchmoves / MultiPV exclusion filters below is not a terminal position.
         rootTerminal = moves.isEmpty() && excludedRootMoves.isEmpty();
-        TranspositionTable.Entry rootEntry = transpositionTable.probe(board.getZobristHash());
+        long rootTtData = transpositionTable.probeData(board.getZobristHash());
 
         if (!searchMoves.isEmpty()) {
             moves.removeIf(m -> !isExcludedMove(m, searchMoves));
@@ -1001,8 +1001,8 @@ public class Searcher {
         if (moveOrderingEnabled) {
             Move ttMove = (rootTtMoveHint != null)
                     ? rootTtMoveHint
-                    : (rootEntry != null && rootEntry.bestMove() != Move.NONE
-                        ? new Move(Move.from(rootEntry.bestMove()), Move.to(rootEntry.bestMove()), Move.reactionOf(rootEntry.bestMove()))
+                    : (rootTtData != TranspositionTable.MISS && TranspositionTable.bestMoveOf(rootTtData) != Move.NONE
+                        ? new Move(Move.from(TranspositionTable.bestMoveOf(rootTtData)), Move.to(TranspositionTable.bestMoveOf(rootTtData)), Move.reactionOf(TranspositionTable.bestMoveOf(rootTtData)))
                         : preferredMove);
             moveOrderer.orderMoves(board, moves, 0, ttMove, killerMoves, historyHeuristic);
         }
@@ -1211,16 +1211,17 @@ public class Searcher {
 
         long zobrist = board.getZobristHash();
         int alphaOrig = alpha;
-        TranspositionTable.Entry ttEntry = transpositionTable.probe(zobrist);
+        long ttData = transpositionTable.probeData(zobrist);
+        boolean ttHit = ttData != TranspositionTable.MISS;
         // Issue #259: the key has no halfmove clock, so an entry deep enough to reach the fifty-move
         // boundary from here may have been searched at a clock where the rule never fired (or fired
         // where it would not now). Its score is not trusted, neither as a cutoff nor as the basis of a
         // singular-extension test, but its best move still orders the moves below. Repetition draws
         // against the game history are a separate, accepted graph-history effect: the table lives for one
         // game and is cleared on ucinewgame.
-        boolean ttScoreUsable = ttEntry != null
-                && !fiftyMoveSensitive(board.getHalfmoveClock(), ttEntry.depth());
-        Integer ttScore = ttScoreUsable ? applyTtBound(ttEntry, effectiveDepth, alpha, beta, ply) : null;
+        boolean ttScoreUsable = ttHit
+                && !fiftyMoveSensitive(board.getHalfmoveClock(), TranspositionTable.depthOf(ttData));
+        Integer ttScore = ttScoreUsable ? applyTtBound(ttData, effectiveDepth, alpha, beta, ply) : null;
         if (ttScore != null) {
             ttHits++;
             return ttScore;
@@ -1319,7 +1320,7 @@ public class Searcher {
         int poolIdx = Math.min(ply, MOVE_LIST_POOL_SIZE - 1);
         int[] moves = moveListPool[poolIdx];
         int moveCount = MovesGenerator.generate(board, moves);
-        int ttMoveInt = ttEntry != null ? ttEntry.bestMove() : Move.NONE;
+        int ttMoveInt = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
         int orderPly = Math.min(ply, MAX_PLY - 1);
         if (moveOrderingEnabled) {
             moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic);
@@ -1331,13 +1332,13 @@ public class Searcher {
         }
 
         int singularMoveToExtend = Move.NONE;
-        if (ttScoreUsable && canAttemptSingularity(effectiveDepth, ttEntry, inSingularitySearch, sideToMoveInCheck, alpha, beta)) {
+        if (ttScoreUsable && canAttemptSingularity(effectiveDepth, ttData, inSingularitySearch, sideToMoveInCheck, alpha, beta)) {
             SingularityResult singularity = runSingularitySearch(
                     board,
                     moves,
                     moveCount,
-                    ttEntry.bestMove(),
-                    ttEntry.score(),
+                    TranspositionTable.bestMoveOf(ttData),
+                    TranspositionTable.scoreOf(ttData),
                     effectiveDepth,
                     ply,
                     shouldStopHard,
@@ -1354,7 +1355,7 @@ public class Searcher {
             }
 
             if (singularity == SingularityResult.SINGULAR) {
-                singularMoveToExtend = ttEntry.bestMove();
+                singularMoveToExtend = TranspositionTable.bestMoveOf(ttData);
             }
         }
 
@@ -1697,7 +1698,7 @@ public class Searcher {
 
     /** True when the side to move has at least one legal move. Uses the node's own move buffer, as boundaryScore does. */
     private boolean hasLegalMove(Board board, int ply) {
-        return MovesGenerator.generate(board, moveListPool[Math.min(ply, MOVE_LIST_POOL_SIZE - 1)]) > 0;
+        return MovesGenerator.hasLegalMove(board, moveListPool[Math.min(ply, MOVE_LIST_POOL_SIZE - 1)]);
     }
 
     private boolean canApplyRazoring(int depth, int alpha, int beta, boolean isPvNode,
@@ -1799,7 +1800,7 @@ public class Searcher {
 
     private boolean canAttemptSingularity(
             int depth,
-            TranspositionTable.Entry ttEntry,
+            long ttData,
             boolean inSingularitySearch,
             boolean sideToMoveInCheck,
             int alpha,
@@ -1809,15 +1810,16 @@ public class Searcher {
             return false;
         }
 
-        if (depth < SINGULAR_DEPTH_THRESHOLD || ttEntry == null || ttEntry.bestMove() == Move.NONE) {
+        if (depth < SINGULAR_DEPTH_THRESHOLD || ttData == TranspositionTable.MISS || TranspositionTable.bestMoveOf(ttData) == Move.NONE) {
             return false;
         }
 
-        if (ttEntry.depth() < (depth - 3)) {
+        if (TranspositionTable.depthOf(ttData) < (depth - 3)) {
             return false;
         }
 
-        return ttEntry.bound() == TTBound.EXACT || ttEntry.bound() == TTBound.LOWER_BOUND;
+        TTBound bound = TranspositionTable.boundOf(ttData);
+        return bound == TTBound.EXACT || bound == TTBound.LOWER_BOUND;
     }
 
     private SingularityResult runSingularitySearch(
@@ -1918,8 +1920,8 @@ public class Searcher {
         return getSingularMargin(depth);
     }
 
-    boolean canAttemptSingularityForTesting(int depth, TranspositionTable.Entry entry, boolean inSingularitySearch, boolean sideToMoveInCheck) {
-        return canAttemptSingularity(depth, entry, inSingularitySearch, sideToMoveInCheck, -10_000, 10_000);
+    boolean canAttemptSingularityForTesting(int depth, long ttData, boolean inSingularitySearch, boolean sideToMoveInCheck) {
+        return canAttemptSingularity(depth, ttData, inSingularitySearch, sideToMoveInCheck, -10_000, 10_000);
     }
 
     long getCheckExtensionsAppliedForTesting() {
@@ -2043,20 +2045,21 @@ public class Searcher {
         return halfmoveClock + depth + MAX_CHECK_EXTENSIONS >= 100;
     }
 
-    Integer applyTtBound(TranspositionTable.Entry entry, int depth, int alpha, int beta, int ply) {
-        if (entry == null || entry.depth() < depth) {
+    Integer applyTtBound(long ttData, int depth, int alpha, int beta, int ply) {
+        if (ttData == TranspositionTable.MISS || TranspositionTable.depthOf(ttData) < depth) {
             return null;
         }
+        int storedScore = TranspositionTable.scoreOf(ttData);
 
         // Issue #287: TT keys omit repetition history, so a cached mate-range cutoff of either
         // sign can bypass a descendant repetition draw. Check the stored score before ply
         // adjustment so even deep probe plies (distance + ply > MAX_PLY) cannot slip below
         // the threshold, while leaving the probed TT best move in place for move ordering.
-        if (Math.abs(entry.score()) >= MATE_SCORE - MAX_PLY) {
+        if (Math.abs(storedScore) >= MATE_SCORE - MAX_PLY) {
             return null;
         }
-        int score = scoreFromTT(entry.score(), ply);
-        return switch (entry.bound()) {
+        int score = scoreFromTT(storedScore, ply);
+        return switch (TranspositionTable.boundOf(ttData)) {
             case EXACT -> score;
             case LOWER_BOUND -> (score >= beta) ? score : null;
             case UPPER_BOUND -> (score <= alpha) ? score : null;
