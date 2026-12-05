@@ -29,12 +29,14 @@ class NodeCountRegressionTest {
         // Searcher.setLateMovePruningEnabledForTesting(false)) reproduces 7197, 1274, 9047, 3792 and 1364 exactly. The
         // fifth position searches more nodes with it (2056 against 1364) and the other three fewer.
         // The opposite flank discount now applies to the pawn shield bonus only (#278), which moved the fourth count
-        // from 2744 (kings on opposite flanks) and nothing else.
-        5534,
+        // from 2744 (kings on opposite flanks) to 2729 and nothing else. The rook behind passer bonus now uses the pawn
+        // structure passed test (#278), which on top of that moves the first, third, fourth and fifth counts from 5534,
+        // 6669, 2729 and 2056 and changes the third position's best move.
+        5532,
         1274,
-        6669,
-        2729,
-        2056,
+        9938,
+        2372,
+        1968,
     };
 
     /**
@@ -45,7 +47,7 @@ class NodeCountRegressionTest {
     private static final int[][] EXPECTED_MOVE_AND_SCORE = {
         {52, 36, 25},
         {52, 36, 122},
-        {33, 49, -48},
+        {21, 38, -55},
         {33, 37, 14},
         {11, 51, 1567},
     };
