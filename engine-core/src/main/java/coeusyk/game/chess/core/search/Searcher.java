@@ -42,8 +42,8 @@ public class Searcher {
 
     private static final Logger LOG = LoggerFactory.getLogger(Searcher.class);
     private static final int INF = 1_000_000;
-    private static final int MATE_SCORE = 100_000;
-    private static final int MAX_PLY = 128;
+    static final int MATE_SCORE = 100_000;
+    static final int MAX_PLY = 128;
     private static final int ASPIRATION_INITIAL_DELTA_CP = 25;
     private static final int NULL_MOVE_DEPTH_THRESHOLD = 4; // C-5 SPRT: threshold=4 won (+90.3 Elo vs baseline, H1 accepted)
     private static final int MAX_LEGAL_MOVES = 256;
@@ -184,6 +184,10 @@ public class Searcher {
     private final boolean checkExtensionsEnabled;
     private final boolean singularExtensionsEnabled = true;
     private boolean seeEnabled = true;
+    // -Dvex.partialroot=off turns the use of an exact partial root result off, for A/B measurement of #356.
+    private static final boolean PARTIAL_ROOT_DEFAULT_ENABLED =
+            !"off".equalsIgnoreCase(System.getProperty("vex.partialroot", "on"));
+    private boolean partialRootResultEnabled = PARTIAL_ROOT_DEFAULT_ENABLED;
     private boolean reverseFutilityEnabled = RFP_DEFAULT_ENABLED;
     private boolean lateMovePruningEnabled = LMP_DEFAULT_ENABLED;
     private long lmpSkips;
@@ -339,6 +343,10 @@ public class Searcher {
 
     void setSeeEnabledForTesting(boolean seeEnabled) {
         this.seeEnabled = seeEnabled;
+    }
+
+    void setPartialRootResultEnabledForTesting(boolean partialRootResultEnabled) {
+        this.partialRootResultEnabled = partialRootResultEnabled;
     }
 
     void setReverseFutilityEnabledForTesting(boolean reverseFutilityEnabled) {
@@ -746,6 +754,18 @@ public class Searcher {
                     partialBestMove = iteration.bestMove;
                 }
 
+                // A cut-off iteration normally gives its answer back to the previous completed depth. When the cut-off
+                // pass had already found a best move with an exact score (isExactRootScore), that move was fully
+                // searched at this depth and beat every other root move searched so far, so it is a deeper answer
+                // than the previous depth's. The depth reached stays the last completed one.
+                if (pvIndex == 0 && iteration.aborted && iteration.exactPartial && partialRootResultEnabled) {
+                    timeStats.partialRootAdopted = true;
+                    timeStats.partialRootChangedMove = previousBestMove != null && !sameMove(iteration.bestMove, previousBestMove);
+                    previousBestMove = iteration.bestMove;
+                    bestScore = iteration.bestScore;
+                    bestPrincipalVariation = iteration.principalVariation;
+                }
+
                 excludedMoves.add(iteration.bestMove);
 
                 if (listener != null) {
@@ -1041,7 +1061,8 @@ public class Searcher {
             if ((nodeBudget != null && nodeBudget.isExhausted()) || shouldStopHard.getAsBoolean()) {
                 timeStats.abortedRootMovesDone = rootMoveIndex;
                 timeStats.abortedRootMovesTotal = moves.size();
-                return new RootResult(bestMove, bestScore, buildPrincipalVariation(), true);
+                return new RootResult(bestMove, bestScore, buildPrincipalVariation(), true,
+                        isExactRootScore(bestMove, bestScore, rootAlpha, rootBeta));
             }
 
             board.makeMove(move);
@@ -1108,7 +1129,8 @@ public class Searcher {
                 // The move that was being searched did not finish, so it is not counted as done.
                 timeStats.abortedRootMovesDone = rootMoveIndex - 1;
                 timeStats.abortedRootMovesTotal = moves.size();
-                return new RootResult(bestMove, bestScore, buildPrincipalVariation(), true);
+                return new RootResult(bestMove, bestScore, buildPrincipalVariation(), true,
+                        isExactRootScore(bestMove, bestScore, rootAlpha, rootBeta));
             }
 
             if (instrumentationEnabled && fullWindowResearch) {
@@ -1139,6 +1161,18 @@ public class Searcher {
         }
 
         return new RootResult(bestMove, bestScore, buildPrincipalVariation(), false);
+    }
+
+    /**
+     * Whether a root move's score is an exact value and not just a bound, given the window of the pass that produced
+     * it. The first root move is searched with the whole window, and a later move is searched with a zero window and
+     * only gets a full window re-search when it lands strictly inside the window, so a best score strictly between
+     * the pass's alpha and beta came from a full window search and is exact. A score at or below alpha is an upper
+     * bound (a fail low), one at or above beta a lower bound (a fail high), and a mate or tablebase score is a
+     * distance, not a strength, so none of those may replace the previous iteration's answer.
+     */
+    static boolean isExactRootScore(Move bestMove, int score, int rootAlpha, int rootBeta) {
+        return bestMove != null && score > rootAlpha && score < rootBeta && Math.abs(score) < TB_WIN_SCORE;
     }
 
     private int alphaBeta(
@@ -2534,7 +2568,16 @@ public class Searcher {
         return false;
     }
 
-    private record RootResult(Move bestMove, int bestScore, List<Move> principalVariation, boolean aborted) {
+    /**
+     * {@code exactPartial} is only ever true on an aborted pass: the best move found so far has a score that is exact
+     * (strictly inside the window the pass was searched with, and neither a mate nor a tablebase score), so it can be
+     * used as the iteration's answer even though the pass did not finish (see {@link #isExactRootScore}).
+     */
+    private record RootResult(Move bestMove, int bestScore, List<Move> principalVariation, boolean aborted,
+                              boolean exactPartial) {
+        RootResult(Move bestMove, int bestScore, List<Move> principalVariation, boolean aborted) {
+            this(bestMove, bestScore, principalVariation, aborted, false);
+        }
     }
 
     private enum SingularityResult {
