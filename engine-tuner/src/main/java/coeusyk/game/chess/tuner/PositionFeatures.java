@@ -64,17 +64,17 @@ public final class PositionFeatures {
     // bX = number of White X pieces attacking the Black king zone
     final short bN, bB, bR, bQ;
 
-    // ---- Opposite-flank king safety (shield + open-file terms discounted by attack weight) ----
+    // ---- Opposite-flank king safety (shield bonus discounted by attack weight) ----
     final float oppMgTaper;
-    final byte wS2, wS3, wOp, wHo;
-    final byte bS2, bS3, bOp, bHo;
+    final byte wS2, wS3;
+    final byte bS2, bS3;
 
     PositionFeatures(float outcome, int phase,
                      short[] indices, float[] weights,
                      short wN, short wB, short wR, short wQ,
                      short bN, short bB, short bR, short bQ) {
         this(outcome, phase, indices, weights, wN, wB, wR, wQ, bN, bB, bR, bQ,
-             0.0f, (byte) 0, (byte) 0, (byte) 0, (byte) 0, (byte) 0, (byte) 0, (byte) 0, (byte) 0);
+             0.0f, (byte) 0, (byte) 0, (byte) 0, (byte) 0);
     }
 
     PositionFeatures(float outcome, int phase,
@@ -82,8 +82,8 @@ public final class PositionFeatures {
                      short wN, short wB, short wR, short wQ,
                      short bN, short bB, short bR, short bQ,
                      float oppMgTaper,
-                     byte wS2, byte wS3, byte wOp, byte wHo,
-                     byte bS2, byte bS3, byte bOp, byte bHo) {
+                     byte wS2, byte wS3,
+                     byte bS2, byte bS3) {
         this.outcome = outcome;
         this.phase   = phase;
         this.indices = indices;
@@ -91,8 +91,8 @@ public final class PositionFeatures {
         this.wN = wN; this.wB = wB; this.wR = wR; this.wQ = wQ;
         this.bN = bN; this.bB = bB; this.bR = bR; this.bQ = bQ;
         this.oppMgTaper = oppMgTaper;
-        this.wS2 = wS2; this.wS3 = wS3; this.wOp = wOp; this.wHo = wHo;
-        this.bS2 = bS2; this.bS3 = bS3; this.bOp = bOp; this.bHo = bHo;
+        this.wS2 = wS2; this.wS3 = wS3;
+        this.bS2 = bS2; this.bS3 = bS3;
     }
 
     // =========================================================================
@@ -160,9 +160,7 @@ public final class PositionFeatures {
             double wScale = (wW > wBk) ? oppScale : 1.0;
             double bScale = (wBk > wW) ? oppScale : 1.0;
             e += ((wScale * wS2 - bScale * bS2) * params[EvalParams.IDX_SHIELD_RANK2]
-                + (wScale * wS3 - bScale * bS3) * params[EvalParams.IDX_SHIELD_RANK3]
-                - (wScale * wOp - bScale * bOp) * params[EvalParams.IDX_OPEN_FILE]
-                - (wScale * wHo - bScale * bHo) * params[EvalParams.IDX_HALF_OPEN_FILE]) * oppMgTaper;
+                + (wScale * wS3 - bScale * bS3) * params[EvalParams.IDX_SHIELD_RANK3]) * oppMgTaper;
         }
         return e;
     }
@@ -220,8 +218,6 @@ public final class PositionFeatures {
             double oppFactor = factor * oppMgTaper;
             grad[EvalParams.IDX_SHIELD_RANK2]   += oppFactor * (wScale * wS2 - bScale * bS2);
             grad[EvalParams.IDX_SHIELD_RANK3]   += oppFactor * (wScale * wS3 - bScale * bS3);
-            grad[EvalParams.IDX_OPEN_FILE]      -= oppFactor * (wScale * wOp - bScale * bOp);
-            grad[EvalParams.IDX_HALF_OPEN_FILE] -= oppFactor * (wScale * wHo - bScale * bHo);
         }
     }
 
@@ -263,12 +259,8 @@ public final class PositionFeatures {
             double bScale = (wBk > wW) ? oppScale : 1.0;
             double dS2 = oppMgTaper * (wScale * wS2 - bScale * bS2);
             double dS3 = oppMgTaper * (wScale * wS3 - bScale * bS3);
-            double dOp = -oppMgTaper * (wScale * wOp - bScale * bOp);
-            double dHo = -oppMgTaper * (wScale * wHo - bScale * bHo);
             diagH[EvalParams.IDX_SHIELD_RANK2]   += gnScale * dS2 * dS2;
             diagH[EvalParams.IDX_SHIELD_RANK3]   += gnScale * dS3 * dS3;
-            diagH[EvalParams.IDX_OPEN_FILE]      += gnScale * dOp * dOp;
-            diagH[EvalParams.IDX_HALF_OPEN_FILE] += gnScale * dHo * dHo;
         }
     }
 
