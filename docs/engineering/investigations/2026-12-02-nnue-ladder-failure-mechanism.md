@@ -315,7 +315,7 @@ All in `2026-12-02-nnue-ladder-failure-mechanism-data/`. Inputs are the checkpoi
 
 ## 13. Sources
 
-- Internal: `docs/architecture/research/2026-12-02-playing-strength-roadmap.md` (commit `f712a85` on the local branch `phase/22-classical-screen`), `docs/engineering/investigations/2026-12-02-nnue-ladder-calibration.md`, `docs/engineering/investigations/2026-11-27-nnue-strength-assessment.md`, `dev-entries/phase-22.md` (entries of 2026-12-02), issues #353, #358, #359, #265.
+- Internal: `docs/architecture/research/2026-12-02-playing-strength-roadmap.md` (added to develop from commit `f712a85` on the branch `phase/22-classical-screen`), `docs/engineering/investigations/2026-12-02-nnue-ladder-calibration.md`, `docs/engineering/investigations/2026-11-27-nnue-strength-assessment.md`, `dev-entries/phase-22.md` (entries of 2026-12-02), issues #353, #358, #359, #265.
 - nnue-pytorch: https://github.com/official-stockfish/nnue-pytorch/blob/master/data_loader/cpp/training_data_loader.cpp and https://github.com/official-stockfish/nnue-pytorch/blob/master/docs/nnue.md
 - bullet: https://github.com/jw1912/bullet/blob/main/examples/simple.rs and https://github.com/jw1912/bullet/blob/main/docs/3-data.md
 - Lichess evaluation database: https://database.lichess.org/#evals, the exporter at https://github.com/lichess-org/database/blob/master/src/main/scala/Evals.scala and the client upload rule at https://github.com/lichess-org/lila/blob/master/ui/analyse/src/evalCache.ts
