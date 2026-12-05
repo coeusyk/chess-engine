@@ -43,11 +43,11 @@ Relayed opponent moves took a median of 4.2 to 4.6 seconds in every game. That i
 
 ## Preserved files
 
-The ten games are in [2026-12-05-manual-games/games](2026-12-05-manual-games/games), named by the opponent setting and Vex's colour. They follow the 2026-11-27 precedent for what gets removed. The relay account name in the opponent seat is replaced by `Operator for <setting> setting`, and the `GameStartTime` and `GameEndTime` headers are deleted. Everything else is unchanged. I compared each copy with its original byte for byte after the edit: the movetext, every engine comment with its score, depth and time, the result, and all remaining headers are identical, and the only differences are those three header lines per file. The `Date` header (the day, without a time) and `GameDuration` stay.
+The ten games are in [2026-12-05-manual-games/games](2026-12-05-manual-games/games), named by the opponent setting and Vex's colour. They are sanitized reproductions of the original game files, not the originals, and they follow the 2026-11-27 precedent for what gets removed. The relay account name in the opponent seat is replaced by `Operator for <setting> setting`, and the `GameStartTime` and `GameEndTime` headers are deleted. Everything else is unchanged. I compared each copy with its original byte for byte after the edit: the movetext, every engine comment with its score, depth and time, the result, and all remaining headers are identical, and the only differences are those three header lines per file. The `Date` header (the day, without a time) and `GameDuration` stay.
 
-The originals stay untouched in the local play folder, as `vs_<setting>_<engine suffix>/<colour>_classical.txt`, which is not part of the repository. Their hashes are listed so the copies can be tied to them.
+The originals stay untouched in the local play folder, as `vs_<setting>_<engine suffix>/<colour>_classical.txt`, which is not part of the repository. Their hashes are listed so the reproductions can be tied to them.
 
-| File | SHA-256 of the repository copy | SHA-256 of the local original |
+| File | SHA-256 of the sanitized reproduction in the repository | SHA-256 of the local original |
 | --- | --- | --- |
 | 2300_white.pgn | `55b425c9325d9033207c15ead2cef2d751951082ff25ffbafd1db093aef2c040` | `2c392f2e5a49a3af5012580713097f7391cb89728f0343edbc6f63a95db0fad7` |
 | 2300_black.pgn | `a8277ff59c1c65a69ebf93522c572f65e6e7d7fa64639a1c0ef57e8eae647247` | `b41df6470ffdca239b7222863145cb1c2cf1117c0b64c1aa38d1ac029449512e` |
