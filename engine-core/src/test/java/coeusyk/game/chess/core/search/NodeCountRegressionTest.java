@@ -28,10 +28,12 @@ class NodeCountRegressionTest {
         // Late move pruning (candidate) on top of both: the same run with it off (-Dvex.lmp=off, or
         // Searcher.setLateMovePruningEnabledForTesting(false)) reproduces 7197, 1274, 9047, 3792 and 1364 exactly. The
         // fifth position searches more nodes with it (2056 against 1364) and the other three fewer.
+        // The opposite flank discount now applies to the pawn shield bonus only (#278), which moved the fourth count
+        // from 2744 (kings on opposite flanks) and nothing else.
         5534,
         1274,
         6669,
-        2744,
+        2729,
         2056,
     };
 

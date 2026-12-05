@@ -138,5 +138,16 @@ class PositionFeaturesTest {
         double fd = (opp.eval(pPlus) - opp.eval(pMinus)) / (2.0 * eps);
         assertEquals(fd, grad[EvalParams.IDX_SHIELD_RANK2], 1e-5,
                 "Analytical gradient for SHIELD_RANK2 must include opposite-flank discount");
+
+        // Open-file penalty gradient on the attacked side must remain unscaled (-oppMgTaper per open file,
+        // not discounted by OPPOSITE_FLANK_SHIELD_SCALE), matching KingSafety and TunerEvaluator (#315).
+        String openAndShieldOppFen = "2kr4/1ppp4/8/8/8/5n2/6PP/6K1 w - - 0 1";
+        TunerPosition openTp = TunerPosition.from(new Board(openAndShieldOppFen));
+        PositionFeatures openOpp = TunerEvaluator.buildFeatures(openTp, 0.5f);
+        assertEquals(TunerEvaluator.evaluateStatic(openTp, defaultParams), openOpp.eval(defaultParams), 3.0);
+        double[] openGrad = new double[EvalParams.TOTAL_PARAMS];
+        openOpp.accumulateGradient(openGrad, defaultParams, 1.0);
+        assertEquals(-openOpp.oppMgTaper, openGrad[EvalParams.IDX_OPEN_FILE], 1e-5,
+                "Opposite-flank open-file gradient must remain unscaled");
     }
 }
