@@ -24,21 +24,21 @@ Install a **JDK 21** and **Apache Maven**, then run from the repository root. Th
 
 ```bash
 mvn -pl engine-uci -am package -DskipTests
-java -jar engine-uci/target/engine-uci-0.6.1-SNAPSHOT.jar
+java -jar engine-uci/target/engine-uci-0.7.0.jar
 ```
 
 **Windows PowerShell**
 
 ```powershell
 mvn -pl engine-uci -am package -DskipTests
-java -jar .\engine-uci\target\engine-uci-0.6.1-SNAPSHOT.jar
+java -jar .\engine-uci\target\engine-uci-0.7.0.jar
 ```
 
 These JAR paths apply to the current development version. For the published `0.6.0` release, use `engine-uci-0.6.0.jar` from the [release assets](https://github.com/coeusyk/chess-engine/releases/tag/v0.6.0).
 
 ### Use Vex over UCI
 
-In a GUI such as Cute Chess, register `java` as the program and `-jar "/absolute/path/to/engine-uci-0.6.1-SNAPSHOT.jar"` as its arguments. At a terminal, type these commands into the running engine:
+In a GUI such as Cute Chess, register `java` as the program and `-jar "/absolute/path/to/engine-uci-0.7.0.jar"` as its arguments. At a terminal, type these commands into the running engine:
 
 ```text
 uci
