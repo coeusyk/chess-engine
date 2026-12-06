@@ -5,9 +5,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
-## [0.7.0] - unreleased
+## [0.7.0] - 2026-12-06
 
-The date is set when the release is tagged. The three kinds of evidence below are kept apart on purpose: accepted SPRT strength results, bounded non-regression screens, and behavior-preserving performance measurements. Elo figures from a test that stopped at an SPRT boundary are biased upward and mean "above the lower bound", not a size.
+The kinds of evidence below are kept apart on purpose: accepted SPRT strength results, bounded non-regression screens, behavior-preserving performance measurements, and the cumulative comparison against 0.6.0. Elo figures from a test that stopped at an SPRT boundary are biased upward and mean "above the lower bound", not a size.
+
+### Highlights
+
+- Cumulative strength against 0.6.0: a 2,000 game fixed count match (5+0.05, paired openings) scored 76.15 percent, an estimated +201.7 Elo with a paired 95 percent interval of +188.0 to +215.9. It is one match, it depends on its adjudication settings, and it does not attribute any gain to a single change (details in "Cumulative comparison against 0.6.0").
+- Fixed-depth speed: the median time to depth 13 on the 31-position bench fell from 62,585 ms to 15,329 ms (about 4.08 times sooner, median ratio 0.243), with 4,466,430 nodes against 21,713,284. The searches differ by design, so this is not a strength result.
+- Classical evaluation stays the default. NNUE is optional and is not claimed to be stronger.
+- Two candidates were screened and left out (#377 and #386, see "Candidates screened and not included").
 
 ### Search strength (accepted SPRT results)
 
@@ -57,7 +64,7 @@ The release candidate (`engine-uci-0.7.0.jar`, built from develop `493ef8d`, SHA
 
 - `go mate N` and the semantics of a bare `go` are not fully handled (#268 stays open for them).
 - Reverse futility pruning gives up some mate-finding at equal time, as measured above.
-- The cumulative Elo and the time to depth reported above are single measurements on one host and one time control, not guarantees for other conditions. They are in the section above.
+- The cumulative Elo and the time to depth reported in this section are single measurements on one host and one time control, not guarantees for other conditions.
 
 ### Runtime and use
 
