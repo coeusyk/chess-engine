@@ -499,6 +499,42 @@ def kill_tree(process: subprocess.Popen) -> None:
         process.kill()
 
 
+def attach_job(process: subprocess.Popen):
+    """Windows only: puts cutechess-cli in a Job Object, so its engines stay reachable after it dies (taskkill /T walks
+    parent links, and a dead parent has none). Returns the job handle, or None when there is none. The engines start
+    after cutechess-cli has parsed its arguments, which is long after this call."""
+    if os.name != "nt":
+        return None
+    import ctypes
+    kernel = ctypes.windll.kernel32  # type: ignore[attr-defined]
+    kernel.CreateJobObjectW.restype = ctypes.c_void_p
+    kernel.AssignProcessToJobObject.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    job = kernel.CreateJobObjectW(None, None)
+    if not job:
+        return None
+    if not kernel.AssignProcessToJobObject(job, int(process._handle)):  # type: ignore[attr-defined]
+        kernel.CloseHandle(ctypes.c_void_p(job))
+        return None
+    return job
+
+
+def sweep_descendants(process: subprocess.Popen, job=None) -> None:
+    """Kills whatever cutechess-cli started and left behind, after cutechess-cli itself has gone or been killed. It reaches
+    only that process group (POSIX) or job (Windows), never an unrelated process."""
+    if os.name == "nt":
+        if job:
+            import ctypes
+            kernel = ctypes.windll.kernel32  # type: ignore[attr-defined]
+            kernel.TerminateJobObject.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+            kernel.TerminateJobObject(job, 1)
+            kernel.CloseHandle(ctypes.c_void_p(job))
+        return
+    try:
+        os.killpg(process.pid, signal.SIGKILL)  # the group outlives its leader while any member is alive
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
 def stream_cutechess(cutechess: str, cc_args: Sequence[str], log_out: str, stop: Optional[Dict[str, Any]] = None,
                      stop_grace_seconds: float = STOP_GRACE_SECONDS, stale_before: Optional[float] = None) -> int:
     """Runs cutechess-cli, echoing every line to the console and the log, flushed as it arrives.
@@ -531,6 +567,7 @@ def stream_cutechess(cutechess: str, cc_args: Sequence[str], log_out: str, stop:
         except ValueError:  # not the main thread: only the stop file works then
             break
     process = None
+    job = None
     try:
         with open(log_out, "w", encoding="utf-8", buffering=1) as log:
             # Its own hidden console on Windows, its own session elsewhere: the one place an interrupt for it cannot land on us.
@@ -540,6 +577,7 @@ def stream_cutechess(cutechess: str, cc_args: Sequence[str], log_out: str, stop:
                                        # a launcher started in the background inherits an ignored SIGINT, and the stop would do nothing
                                        preexec_fn=None if os.name == "nt" else lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
             assert process.stdout is not None
+            job = attach_job(process)
 
             def watch():
                 while not (done.is_set() or requested.is_set()):
@@ -584,6 +622,8 @@ def stream_cutechess(cutechess: str, cc_args: Sequence[str], log_out: str, stop:
         done.set()
         if process is not None and process.poll() is None:  # an exception while reading must not leave the engines running
             kill_tree(process)
+        if process is not None:  # cutechess-cli may have died on its own and left engines behind
+            sweep_descendants(process, job)
         stop_file.unlink(missing_ok=True)
         for number, handler in previous.items():
             # After a stop the launcher still has to validate and write the record: a second Ctrl+C must not end it.
