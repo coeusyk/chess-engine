@@ -91,5 +91,70 @@ class EngineCleanup(unittest.TestCase):
             self.assertFalse(pidfile.exists())
 
 
+class FakeKernel:
+    """Stands in for kernel32: records the calls so the failure paths can be checked on any platform."""
+    def __init__(self, create=1234, assign=True, error=5):
+        self.create, self.assign, self.error, self.closed, self.assigned = create, assign, error, [], []
+
+    def CreateJobObjectW(self, *_):
+        return self.create
+
+    def AssignProcessToJobObject(self, job, handle):
+        self.assigned.append((job, handle))
+        return self.assign
+
+    def CloseHandle(self, handle):
+        self.closed.append(handle)
+
+    def GetLastError(self):
+        return self.error
+
+
+class JobFailsClosed(unittest.TestCase):
+    def test_a_job_that_cannot_be_created_raises_with_the_error_code(self):
+        kernel = FakeKernel(create=0, error=5)
+        with self.assertRaisesRegex(sprt_linux.LauncherError, r"create a Windows Job Object \(error 5\).*stopped"):
+            sprt_linux.job_for(77, kernel)
+        self.assertEqual(kernel.assigned, [])
+        self.assertEqual(kernel.closed, [])
+
+    def test_a_failed_assignment_closes_the_job_it_created_and_raises(self):
+        kernel = FakeKernel(assign=False, error=87)
+        with self.assertRaisesRegex(sprt_linux.LauncherError, r"error 87.*stopped"):
+            sprt_linux.job_for(77, kernel)
+        self.assertEqual(kernel.assigned, [(1234, 77)])
+        self.assertEqual(kernel.closed, [1234])
+
+    def test_success_returns_the_job_and_leaves_it_open(self):
+        kernel = FakeKernel()
+        self.assertEqual(sprt_linux.job_for(77, kernel), 1234)
+        self.assertEqual(kernel.closed, [])
+
+
+@unittest.skipUnless(os.name == "posix" and Path("/proc").is_dir(), "needs POSIX process groups and /proc")
+class FailedJobStopsTheMatch(unittest.TestCase):
+    def test_cutechess_is_stopped_and_the_error_surfaces_when_the_job_cannot_be_made(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script, pidfile, log = Path(tmp) / "fake.py", Path(tmp) / "child.pid", Path(tmp) / "match.log"
+            script.write_text(FAKE)
+            original = sprt_linux.attach_job
+
+            def failing(_process):
+                for _ in range(100):  # the fake writes its child's pid first, so the child exists when the job fails
+                    if pidfile.exists():
+                        break
+                    time.sleep(0.05)
+                raise sprt_linux.LauncherError("no job")
+
+            sprt_linux.attach_job = failing
+            try:
+                with self.assertRaisesRegex(sprt_linux.LauncherError, "no job"):
+                    sprt_linux.stream_cutechess(sys.executable, [str(script), str(pidfile), "hang"], str(log))
+            finally:
+                sprt_linux.attach_job = original
+            self.assertTrue(wait_dead(int(pidfile.read_text())), "the engine of the stopped cutechess-cli is still running")
+            self.assertFalse(Path(str(log) + ".stop").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

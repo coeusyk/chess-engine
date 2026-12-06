@@ -509,12 +509,25 @@ def attach_job(process: subprocess.Popen):
     kernel = ctypes.windll.kernel32  # type: ignore[attr-defined]
     kernel.CreateJobObjectW.restype = ctypes.c_void_p
     kernel.AssignProcessToJobObject.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+    return job_for(int(process._handle), kernel)  # type: ignore[attr-defined]
+
+
+def job_for(process_handle: int, kernel) -> Any:
+    """Creates a Job Object and assigns the process to it. Fails closed: without the job the engines could be left running if
+    cutechess-cli dies, so a failure raises LauncherError (the caller stops the process), and a job that was created is
+    closed first. `kernel` is the Windows kernel32 API, passed in so the failure paths can be tested anywhere."""
     job = kernel.CreateJobObjectW(None, None)
     if not job:
-        return None
-    if not kernel.AssignProcessToJobObject(job, int(process._handle)):  # type: ignore[attr-defined]
-        kernel.CloseHandle(ctypes.c_void_p(job))
-        return None
+        raise LauncherError(f"Could not create a Windows Job Object (error {kernel.GetLastError()}), so cutechess-cli was "
+                            "stopped: its engines could be left running if it died. Run the launcher from a normal console "
+                            "session and not inside a job that forbids creating one.")
+    if not kernel.AssignProcessToJobObject(job, process_handle):
+        error = kernel.GetLastError()
+        kernel.CloseHandle(job)
+        raise LauncherError(f"Could not put cutechess-cli in a Windows Job Object (error {error}), so it was stopped: its "
+                            "engines could be left running if it died. A job that forbids nesting, or a policy on this "
+                            "host, can cause this.")
     return job
 
 
