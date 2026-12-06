@@ -57,7 +57,7 @@ The release candidate (`engine-uci-0.7.0.jar`, built from develop `493ef8d`, SHA
 
 - `go mate N` and the semantics of a bare `go` are not fully handled (#268 stays open for them).
 - Reverse futility pruning gives up some mate-finding at equal time, as measured above.
-- The cumulative Elo and the time to depth below are single measurements on one host and one time control, not guarantees for other conditions.
+- The cumulative Elo and the time to depth reported above are single measurements on one host and one time control, not guarantees for other conditions. They are in the section above.
 
 ### Runtime and use
 
