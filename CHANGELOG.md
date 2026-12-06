@@ -24,6 +24,11 @@ The date is set when the release is tagged. The three kinds of evidence below ar
 - King safety no longer softens an open file penalty when the kings stand on opposite flanks (#387, issue #278). The 75 percent discount was applied to the sum of the pawn shield bonus and the open file term, and the open file term is a penalty, so an attacked king with open files next to it could score up to 34 cp better. Only the shield bonus is discounted now, in the engine and in the tuner's copy, with no weight changed. A 1,000 game screen passed: +13.9 Elo with a standard error of 8.4, threshold -13.7. The depth 13 bench searches 4,466,430 nodes against 4,344,521 before it, and the paired native time to depth gate passed with a small margin (median ratio 1.0273 against the 1.03 warn line, slower in six of seven rounds).
 - A screen can only detect a large regression. A pass here means no large regression was detected. It is not a measured gain and does not show the change is neutral, and the figures above are observations of one run each.
 
+### Candidates screened and not included
+
+- The two evaluation corrections of #278 were first screened as one candidate (#377). It failed its 1,000 game screen against the develop before it: W269 L343 D388, -25.8 Elo with a standard error of 8.6, threshold -14.2. It was closed without merging.
+- The two halves were then screened one at a time with the weights unchanged. The opposite-flank shelter correction passed and is included (#387, above). The rook-behind-passer correction passed alone on the develop before the shelter correction (-2.8 Elo, standard error 8.4, threshold -13.8), but its final screen on top of the shelter correction failed: W262 L332 D406, -24.4 Elo with a standard error of 8.5, threshold -13.9 (#386). It is not included, was not retuned and was not tested further. The screens do not show why it lost: an interaction between the two corrections is one possible reading and a bad draw in one of the screens is another.
+
 ### Performance (behavior-preserving, node counts unchanged)
 
 - The transposition table probe reads a packed word and no longer allocates an entry (#368): allocation per node dropped from 32.15 to 13.63 bytes on WSL2, same nodes, moves and scores. On native Windows the paired time to depth was level (median ratio 1.008), so this is an allocation result and not a speedup.
