@@ -44,11 +44,20 @@ The date is set when the release is tagged. The three kinds of evidence below ar
 - Evaluation, books and tools: the king-safety table index is clamped (#311); Polyglot castling moves load correctly; the API returns HTTP 400 for malformed FEN. The Texel tuner now matches the production evaluator and is pinned to it by a parity test. Match tooling gained a Linux launcher, a fixed-count launcher with prepared records and provenance, completion validation and a graceful stop with a valid interrupted-run archive.
 - NNUE (optional, Classical stays the default): int16 accumulator overflow and QA and bias bounds are validated (#264), float32-versus-quantized parity validation and bit-exact Python quantized inference were added (#265), and `StrictNnue` is an opt-in mode for NNUE experiments (#331). NNUE stays optional and is not the default.
 
+### Cumulative comparison against 0.6.0
+
+The release candidate (`engine-uci-0.7.0.jar`, built from develop `493ef8d`, SHA-256 `fab27bfb79c63fa01792b38288f97117eee35b7521f730c5bd9300d964586225`) was played against the published `engine-uci-0.6.0.jar` (SHA-256 `e16163b8fe6f8278161db0d9220883c5d49a4814df0d81f7a6cad901c07cf4e7`) in a fixed count match of 2,000 games. It has no SPRT and no stopping rule. Native Windows, 5+0.05, concurrency 6, one thread per engine, Hash 16, Classical evaluation, seed 711, paired openings (1,000 opening pairs, each played with both colors), 4 plies from `noob_3moves.epd`. The archive validated as COMPLETE_CAP with no abandoned, unterminated or orphaned games.
+
+- Result: 1,231 wins, 185 losses, 584 draws, a score of 76.15 percent, an estimated +201.7 Elo for 0.7.0. The paired 95 percent interval is +188.0 to +215.9 (standard error 7.1 Elo), and the per-game interval is +188.1 to +215.8.
+- 1,416 of the 2,000 games were decided and 1,360 of those by adjudication, so the figure depends on the adjudication settings of the match as well as on play to the end (cutechess `-resign movecount=5 score=400` and `-draw movenumber=40 movecount=8 score=10`). There were no time losses, illegal moves or disconnects.
+- This estimates the cumulative difference between these two builds in this one match. It does not attribute any of it to a single change, and Elo between two versions of one engine at this time control does not carry over to other time controls, hardware or opponents.
+- Time to depth, paired native `--bench` (31 positions, depth 13, one thread, Hash 16), 7 alternating rounds against the published 0.6.0 jar: median time 15,329 ms against 62,585 ms, a median ratio of 0.243. The searches are different, so the node counts differ by design (4,466,430 against 21,713,284) and nodes per second is lower for 0.7.0 (0.84 times). The time result says the engine reaches depth 13 sooner, and it is not a strength result.
+
 ### Known limitations
 
 - `go mate N` and the semantics of a bare `go` are not fully handled (#268 stays open for them).
 - Reverse futility pruning gives up some mate-finding at equal time, as measured above.
-- A cumulative Elo comparison against 0.6.0 on the exact release build is not in this section yet. It is added after the final comparison has been run and validated, and until then no cumulative strength gain is claimed.
+- The cumulative Elo and the time to depth below are single measurements on one host and one time control, not guarantees for other conditions.
 
 ### Runtime and use
 
