@@ -1,5 +1,7 @@
 # Phase 22. Post-0.6.0 Engineering Hardening
 
+**Status: closed 2026-12-06** with the publication of v0.7.0. The closing decision is the last entry under "Roadmap decisions" below. This file is now historical: new work is logged in `dev-entries/phase-23.md`, and this file changes only to correct its own record.
+
 Consolidated phase approved 2026-11-25. It covers the work since Phase 21 under four workstreams:
 
 - Engine correctness
@@ -27,6 +29,25 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 **Built:** Documentation only: this header, the branch convention and phase rules in CLAUDE.md, and the logging rule in `dev-entries/README.md`.
 
 **Decisions Made:** One phase with four workstreams replaces per-topic phase labels. The one-branch-per-phase rule and the ban on per-issue branches are dropped, because per-scope branches (for example `fix/tt-collision-policy`) were already how the work was done. Phase exit is judged on outcomes rather than on closing every audit issue. Existing branches, history and the legacy logs are left alone.
+
+### [2026-12-06] Close Phase 22 and open Phase 23, External Strength Calibration
+
+**Built:** Documentation only: this entry, `dev-entries/phase-23.md`, the file list in `dev-entries/README.md`, and the phase paragraph and log pointer in CLAUDE.md. No engine code, no jar, no run folder and no earlier log entry was changed.
+
+**Decisions Made:** Phase 22 is closed on its own outcome criteria, not on issue counts, and v0.7.0 is the release that closes it. Against each criterion:
+
+- Confirmed high-priority defects fixed or dispositioned. Fixed and released: quiescence big-delta pruning that pruned promoting nodes (#378), the opposite flank king safety shelter correction (#387), pin-aware static exchange evaluation, fifty-move and evaluator-specific scores kept out of the shared transposition table, mate-range table cutoffs, and the single-owner `bestmove` lifecycle for `go infinite` and ponder. Dispositioned with a reason: the combined #278 formula candidate (#377) failed its 1,000 game screen (-25.8 Elo, standard error 8.6) and was held out, and the passer correction (#386) failed its final screen on top of the shelter correction (-24.4, standard error 8.5) and was closed as deferred with no retune, as the owner ruled beforehand. #356 was closed on its delivered scope, with iteration start prediction (branch `feat/iteration-start-policy`, never screened) and the fail-low soft limit extension (not built) recorded as deferred.
+- Performance changes have controlled measurements. The paired native time to depth gate for #378 gave a median ratio of 1.0145, the shelter merge 1.0273 against a warn line of 1.03, and the v0.7.0 candidate against v0.6.0 gave 15,329 ms against 62,585 ms at depth 13 (median ratio 0.243, different searches, so a diagnostic and not a strength figure).
+- Strength changes have appropriate validation. Reverse futility pruning, persistent history and late move pruning were each accepted by SPRT. The time management and correctness changes were bounded screens, which detect only a large regression. The cumulative 2,000 game match of the version-bumped candidate against v0.6.0 scored W1231 L185 D584, +201.7 Elo with a standard error of 7.05, one match at one time control.
+- Unresolved blockers are named. Open on 2026-12-06 and not closed by this phase: #267 (search hardening), #268 (`go mate N` and the semantics of a bare `go`), #270, #271 and #272 (allocation, polling and NNUE throughput work), #278 (the rook behind passer correction is deferred), #287 (repetition draws carried across paths in the transposition table), #353 (NNUE corrected-label data ladder) and #354 (representative Classical self-play corpus). Also unresolved: NNUE has not been strength-tested against Classical and v0.7.0 makes no claim about it, the 8,192 MiB host memory floor is unvalidated and its recalibration was deferred until after the release, and whether the shelter and passer corrections interact was never tested. None of these blocks Phase 23. Each needs an owner decision on scope before it gets work.
+
+Phase 23 is External Strength Calibration. It exists because every strength figure so far, including the +201.7, is Vex against an earlier Vex, so nothing says where Vex stands among other engines. Its scope, baseline, gates and exit criteria are in `dev-entries/phase-23.md`. It changes no engine behavior.
+
+What is preserved and pinned: the published `engine-uci-0.7.0.jar` (SHA-256 `6897300de233f46d6f2649a3fa026c01acb443f2265fe8fa31711afa97a4574e`, commit `94cf0ed`, equal to the release asset and manifest), the published v0.6.0 jar (SHA-256 `e16163b8fe6f8278161db0d9220883c5d49a4814df0d81f7a6cad901c07cf4e7`), the archive hashes in the 2026-12-06 comparison entry, the pushed candidate tags `cand/classical-2026-11-29-B`, `-C` and `-D`, and the branches `phase/22-classical-screen` and `fix/278-passer-only`. Frozen experiments, #296 and #260 are as they were. Every earlier jar in the play folder stays, and the play folder's `vex-current.jar` was moved from the release candidate to the published release (the same bytecode: 827 files each and all 801 class files byte-identical, see the Phase 23 log).
+
+**Broke / Fixed:** Nothing broke. One thing I could not check from here: the open issue list above is today's output of `gh issue list`, and I did not reread each issue to confirm its description still matches.
+
+**Measurements:** None new. The figures above are quoted from the entries earlier in this file.
 
 ## Logged work
 

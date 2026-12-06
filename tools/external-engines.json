@@ -1,0 +1,121 @@
+{
+  "schema": "external-engines/1",
+  "about": "Phase 23 external strength calibration. Third-party engines are NOT in this repository. They live in a folder outside it, named by the environment variable below, and every artifact is pinned by SHA-256 so a swapped binary is refused. Engine setup and provenance are recorded in docs/engineering/investigations/2026-12-06-phase-23-external-engines.md.",
+  "root_env": "VEX_EXTERNAL_ENGINES",
+  "match": {
+    "tc": "10+0.1",
+    "concurrency": 6,
+    "threads_per_engine": 1,
+    "hash_mb": 64,
+    "min_free_memory_mib": 8192,
+    "pondering": "off (cutechess-cli never pondering unless asked)",
+    "books": "none (OwnBook false wherever an engine has the option, no -book)",
+    "tablebases": "none",
+    "adjudication": "none (no -resign, no -draw): the first calibration runs play every game to a rules result",
+    "openings": "tools/noob_3moves.epd, random order with a recorded seed, each opening played twice with colors reversed (-repeat)"
+  },
+  "never_send_options": ["UCI_LimitStrength", "UCI_Elo", "Skill Level", "nodestime"],
+  "vex": {
+    "name": "Vex",
+    "version": "0.7.0",
+    "artifact": "engine-uci-0.7.0.jar",
+    "sha256": "6897300de233f46d6f2649a3fa026c01acb443f2265fe8fa31711afa97a4574e",
+    "source_commit": "94cf0ed6d1346d05bd4198d83332a9fccdc0e369",
+    "source": "published GitHub release v0.7.0",
+    "options": {"Hash": 64, "Threads": 1, "EvalType": "Classical", "OwnBook": false, "SyzygyOnline": false}
+  },
+  "ccrl_reference": "CCRL 40/15 list, computed 2026-12-04 (computerchess.org.uk/ccrl/4040/). Single CPU rows. Conditions: 40 moves in 15 minutes scaled to an i7-4770k, ponder off, general book up to 12 moves, 3-4-5 piece tablebases, 256 or 512 MB hash.",
+  "engines": [
+    {
+      "id": "carballo-1.8",
+      "name": "Carballo 1.8",
+      "provenance": "official distribution",
+      "source": "git tag 1.8 of albertoruibal/carballo, file carballo-uci-1.8.tgz",
+      "artifact": "carballo-1.8/carballo-1.8.jar",
+      "sha256": "882cdc2e30e9f670e39f4f318db687992df1085fdfd53009c91221f6e2362c40",
+      "launch": {"cmd": "{java}", "args": ["-jar", "{root}/carballo-1.8/carballo-1.8.jar"], "dir": "{root}/carballo-1.8"},
+      "uci_options": ["Hash", "Ponder", "OwnBook", "UCI_Chess960", "UCI_LimitStrength", "UCI_Elo", "Evaluator", "Contempt Factor"],
+      "options": {"Hash": 64, "OwnBook": false},
+      "notes": "No Threads option (single thread). OwnBook defaults to true, so it is switched off.",
+      "ccrl": {"elo": null, "note": "1.8 is not on the 40/15 list. Carballo 1.7 is 2739 (1804 games), 1.6 is 2710."}
+    },
+    {
+      "id": "chess22k-1.14",
+      "name": "chess22k 1.14",
+      "provenance": "official distribution",
+      "source": "GitHub release 1.14 of sandermvdb/chess22k, asset chess22k-1.14.jar",
+      "artifact": "chess22k-1.14/chess22k-1.14.jar",
+      "sha256": "3118ed9934082f734a26fb98fd9d9b94c3b845ac3847deae08661d85e873d387",
+      "launch": {"cmd": "{java}", "args": ["-jar", "{root}/chess22k-1.14/chess22k-1.14.jar"], "dir": "{root}/chess22k-1.14"},
+      "uci_options": ["Hash", "Threads", "Ponder"],
+      "options": {"Hash": 64, "Threads": 1},
+      "notes": "",
+      "ccrl": {"elo": 3115, "games": 1854, "name": "chess22k 1.14 64-bit"}
+    },
+    {
+      "id": "stockfish-4",
+      "name": "Stockfish 4",
+      "provenance": "official source tag sf_4 (commit 4d120ee02edff250a6661e63d913e70efc37e2b6), compiled locally with Zig 0.17.1; bench signature 4132374 matches the official one. NOT an official distributed binary.",
+      "source": "official-stockfish/Stockfish, tag sf_4",
+      "artifact": "stockfish-4/stockfish-4-x86-64-modern.exe",
+      "sha256": "b88db951002bc9140535d598830ed11cca2accf9b76c94860f3991439cac5d67",
+      "launch": {"cmd": "{root}/stockfish-4/stockfish-4-x86-64-modern.exe", "args": [], "dir": "{root}/stockfish-4"},
+      "uci_options": ["Write Debug Log", "Write Search Log", "Search Log Filename", "Book File", "Best Book Move", "Contempt Factor", "Mobility (Midgame)", "Mobility (Endgame)", "Pawn Structure (Midgame)", "Pawn Structure (Endgame)", "Passed Pawns (Midgame)", "Passed Pawns (Endgame)", "Space", "Aggressiveness", "Cowardice", "Min Split Depth", "Max Threads per Split Point", "Threads", "Idle Threads Sleep", "Hash", "Clear Hash", "Ponder", "OwnBook", "MultiPV", "Skill Level", "Emergency Move Horizon", "Emergency Base Time", "Emergency Move Time", "Minimum Thinking Time", "Slow Mover", "UCI_Chess960", "UCI_AnalyseMode"],
+      "options": {"Hash": 64, "Threads": 1},
+      "notes": "OwnBook defaults to false and Skill Level to 20.",
+      "ccrl": {"elo": 3155, "games": 1215, "name": "Stockfish 4 64-bit"}
+    },
+    {
+      "id": "stockfish-8",
+      "name": "Stockfish 8",
+      "provenance": "official source tag sf_8 (commit 369eff437cc081eb4b8ab5f519cf3f86b79e87d0), compiled locally with Zig 0.17.1; bench signature 5926706 matches the official one. NOT an official distributed binary.",
+      "source": "official-stockfish/Stockfish, tag sf_8",
+      "artifact": "stockfish-8/stockfish-8-x86-64-bmi2.exe",
+      "sha256": "4f50d43b4575dd638df58bc3a8f7ae1ae29181e274fa735904e570bc500c7c29",
+      "launch": {"cmd": "{root}/stockfish-8/stockfish-8-x86-64-bmi2.exe", "args": [], "dir": "{root}/stockfish-8"},
+      "uci_options": ["Debug Log File", "Contempt", "Threads", "Hash", "Clear Hash", "Ponder", "MultiPV", "Skill Level", "Move Overhead", "Minimum Thinking Time", "Slow Mover", "nodestime", "UCI_Chess960", "SyzygyPath", "SyzygyProbeDepth", "Syzygy50MoveRule", "SyzygyProbeLimit"],
+      "options": {"Hash": 64, "Threads": 1},
+      "notes": "",
+      "ccrl": {"elo": 3358, "games": 3886, "name": "Stockfish 8 64-bit"}
+    },
+    {
+      "id": "bagatur-5.5c",
+      "name": "Bagatur 5.5c",
+      "provenance": "official distribution",
+      "source": "GitHub release v5.5c of bagaturchess/Bagatur, asset BagaturEngine.5.5c.zip (zip SHA-256 1e4b1e6a5a74e72425c000d02a00967ae5804684080748eff00957e6ca682c56)",
+      "artifact": "bagatur-5.5c/bin/BagaturEngine.jar",
+      "sha256": "66de4c2dc78424726610f087f4005b7ed44366fd593f4abb325b616d2dc282b1",
+      "launch": {"cmd": "{java}", "args": ["--add-modules", "jdk.incubator.vector", "-Xmx1G", "-Djava.library.path=./bin/", "-cp", "./bin/BagaturEngine.jar", "bagaturchess.uci.run.BagaturMain_1Core"], "dir": "{root}/bagatur-5.5c"},
+      "uci_options": ["Logging Policy", "OwnBook", "Ponder", "UCI_AnalyseMode", "UCI_Chess960", "MemoryUsagePercent", "TranspositionTable", "EvalCache", "SyzygyPath", "SyzygyOnline", "SyzygyDTZCache", "MultiPV", "Opening Mode"],
+      "options": {"OwnBook": false, "SyzygyPath": "<empty>"},
+      "notes": "No Hash or Threads option, so 64 MB hash cannot be enforced: table size follows -Xmx1G and MemoryUsagePercent. Single-core entry point. It raises its own process priority and prints non-UCI log lines.",
+      "ccrl": {"elo": null, "note": "5.5c is not on the 40/15 list. Bagatur 5.3 is 3409 (776 games), 5.4 is 3391. On the Blitz 2+1 list 5.5c is 3484 against 3473 for 5.3."}
+    },
+    {
+      "id": "stockfish-11",
+      "name": "Stockfish 11",
+      "provenance": "official binary, stockfishchess.org/files/stockfish-11-win.zip, recovered from the Internet Archive (digest equal across 2020, 2021 and 2022 captures)",
+      "source": "stockfishchess.org, via web.archive.org",
+      "artifact": "stockfish-11/stockfish-11-win/Windows/stockfish_20011801_x64_bmi2.exe",
+      "sha256": "271b62dce0226789433a86cbad8a5a14a1dd06e846974d9501cfd82dd1da5b02",
+      "launch": {"cmd": "{root}/stockfish-11/stockfish-11-win/Windows/stockfish_20011801_x64_bmi2.exe", "args": [], "dir": "{root}/stockfish-11/stockfish-11-win/Windows"},
+      "uci_options": ["Debug Log File", "Contempt", "Analysis Contempt", "Threads", "Hash", "Clear Hash", "Ponder", "MultiPV", "Skill Level", "Move Overhead", "Minimum Thinking Time", "Slow Mover", "nodestime", "UCI_Chess960", "UCI_AnalyseMode", "UCI_LimitStrength", "UCI_Elo", "SyzygyPath", "SyzygyProbeDepth", "Syzygy50MoveRule", "SyzygyProbeLimit"],
+      "options": {"Hash": 64, "Threads": 1},
+      "notes": "Contempt keeps its official default of 24.",
+      "ccrl": {"elo": 3491, "games": 1847, "name": "Stockfish 11 64-bit"}
+    },
+    {
+      "id": "stockfish-19",
+      "name": "Stockfish 19",
+      "provenance": "official distribution",
+      "source": "GitHub release sf_19 of official-stockfish/Stockfish, asset stockfish-windows-x86-64-universal.zip (zip SHA-256 3c8bf1f9ea66a09350a40df4f632288285ac206d99f33ab5842c408fc30b48a7)",
+      "artifact": "stockfish-19/stockfish/stockfish-windows-x86-64-universal.exe",
+      "sha256": "45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0",
+      "launch": {"cmd": "{root}/stockfish-19/stockfish/stockfish-windows-x86-64-universal.exe", "args": [], "dir": "{root}/stockfish-19/stockfish"},
+      "uci_options": ["Debug Log File", "NumaPolicy", "Threads", "Hash", "Clear Hash", "Ponder", "MultiPV", "Skill Level", "Move Overhead", "nodestime", "UCI_Chess960", "UCI_LimitStrength", "UCI_Elo", "UCI_ShowWDL", "SyzygyPath", "SyzygyProbeDepth", "Syzygy50MoveRule", "SyzygyProbeLimit", "EvalFile"],
+      "options": {"Hash": 64, "Threads": 1},
+      "notes": "Universal build, selects the instruction set at run time (avx512icl on the 7700X). The network is embedded.",
+      "ccrl": {"elo": 3628, "games": 1687, "name": "Stockfish 19 64-bit"}
+    }
+  ]
+}

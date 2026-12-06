@@ -1,0 +1,174 @@
+"""Tests for tools/external_match.py (Phase 23). Nothing here launches an engine or Cute Chess."""
+import copy
+import importlib.util
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+ext = load("external_match_under_test", ROOT / "tools/external_match.py")
+LauncherError = ext.LauncherError
+CONFIG = ext.load_config()
+ENGINE = ext.find_engine(CONFIG, "stockfish-19")
+
+
+def built(engine=ENGINE, config=CONFIG, **override):
+    kw = dict(root="/ext", java="java", vex_jar="/w/vex.jar", games=200, seed=7, tc="5+0.05", concurrency=6,
+              pgn_out="/w/m.pgn", openings_file="/w/book.epd")
+    kw.update(override)
+    return ext.build_arguments(config, engine, **kw)
+
+
+class Config(unittest.TestCase):
+    def test_every_engine_is_pinned_and_sends_only_advertised_non_limiting_options(self):
+        for engine in CONFIG["engines"]:
+            self.assertRegex(engine["sha256"], r"^[0-9a-f]{64}$", engine["id"])
+            ext.check_options(CONFIG, engine)
+            self.assertNotIn("UCI_LimitStrength", engine["options"])
+
+    def test_the_vex_baseline_is_the_published_release_asset(self):
+        self.assertEqual(CONFIG["vex"]["sha256"], "6897300de233f46d6f2649a3fa026c01acb443f2265fe8fa31711afa97a4574e")
+        self.assertRegex(CONFIG["vex"]["sha256"], r"^[0-9a-f]{64}$")
+
+    def test_ids_are_unique(self):
+        ids = [e["id"] for e in CONFIG["engines"]]
+        self.assertEqual(len(ids), len(set(ids)))
+
+
+class Guard(unittest.TestCase):
+    def test_a_strength_limiting_option_is_refused_even_if_advertised(self):
+        engine = copy.deepcopy(ENGINE)
+        engine["options"]["UCI_LimitStrength"] = True
+        with self.assertRaisesRegex(LauncherError, "limit strength"):
+            built(engine=engine)
+
+    def test_an_unadvertised_option_is_refused(self):
+        engine = copy.deepcopy(ENGINE)
+        engine["options"]["Hash2"] = 1
+        with self.assertRaisesRegex(LauncherError, "not advertised"):
+            built(engine=engine)
+
+
+class GuardVariants(unittest.TestCase):
+    def test_case_and_spacing_variants_of_a_banned_option_are_refused(self):
+        for variant in ("UCI_Limitstrength", "uci_elo", " Skill   Level ", "NODESTIME"):
+            engine = copy.deepcopy(ENGINE)
+            engine["uci_options"].append(variant)
+            engine["options"][variant] = 1
+            with self.assertRaisesRegex(LauncherError, "limit strength", msg=variant):
+                ext.check_options(CONFIG, engine)
+
+    def test_the_vex_side_is_guarded_too(self):
+        config = copy.deepcopy(CONFIG)
+        config["vex"]["options"]["Skill Level"] = 5
+        with self.assertRaisesRegex(LauncherError, "Vex: option Skill Level"):
+            ext.check_options(config, ENGINE)
+
+    def test_threads_and_hash_must_match_the_match_values(self):
+        for name, value in (("Threads", 2), ("Hash", 256)):
+            engine = copy.deepcopy(ENGINE)
+            engine["options"][name] = value
+            with self.assertRaisesRegex(LauncherError, "requires"):
+                ext.check_options(CONFIG, engine)
+        config = copy.deepcopy(CONFIG)
+        config["vex"]["options"]["threads"] = 8
+        with self.assertRaisesRegex(LauncherError, "Vex: option threads"):
+            ext.check_options(config, ENGINE)
+
+    def test_an_id_must_be_one_word_and_not_vex(self):
+        for bad in ("stockfish 19", "Vex", "vex", "a/b", ""):
+            engine = copy.deepcopy(ENGINE)
+            engine["id"] = bad
+            with self.assertRaisesRegex(LauncherError, "must be one word"):
+                ext.check_options(CONFIG, engine)
+
+
+class Launch(unittest.TestCase):
+    def test_every_engines_launch_starts_its_pinned_artifact(self):
+        for engine in CONFIG["engines"]:
+            ext.check_launch_starts_artifact(engine, "/ext", "java")
+
+    def test_a_launch_that_starts_another_file_is_refused(self):
+        engine = copy.deepcopy(ext.find_engine(CONFIG, "carballo-1.8"))
+        engine["launch"]["args"] = ["-jar", "{root}/carballo-1.8/other.jar"]
+        with self.assertRaisesRegex(LauncherError, "does not start the pinned artifact"):
+            ext.check_launch_starts_artifact(engine, "/ext", "java")
+
+    def test_a_relative_argument_resolves_against_the_engine_directory(self):
+        engine = ext.find_engine(CONFIG, "bagatur-5.5c")
+        ext.check_launch_starts_artifact(engine, "/ext", "java")
+        moved = copy.deepcopy(engine)
+        moved["launch"]["dir"] = "{root}/elsewhere"
+        with self.assertRaises(LauncherError):
+            ext.check_launch_starts_artifact(moved, "/ext", "java")
+
+
+class Outputs(unittest.TestCase):
+    def test_an_output_may_not_be_a_verified_input_or_another_output(self):
+        with self.assertRaisesRegex(LauncherError, "also an input"):
+            ext.refuse_aliases(["/w/log.txt", "/w/vex.jar"], ["/w/vex.jar"])
+        with self.assertRaisesRegex(LauncherError, "all be different"):
+            ext.refuse_aliases(["/w/a", "/w/a"], [])
+        ext.refuse_aliases(["/w/a", "/w/b"], ["/w/c"])
+
+    def test_the_pgn_players_come_from_its_headers(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            pgn = Path(tmp) / "m.pgn"
+            pgn.write_text('[White "Vex"]\n[Black "stockfish-19"]\n\n1. e4 *\n[White "stockfish-19"]\n[Black "Vex"]\n', encoding="utf-8")
+            self.assertEqual(ext.pgn_players(str(pgn)), {"Vex", "stockfish-19"})
+            self.assertEqual(ext.pgn_players(str(Path(tmp) / "missing.pgn")), set())
+
+
+class Gates(unittest.TestCase):
+    def test_a_running_cute_chess_or_low_memory_refuses_the_launch(self):
+        with self.assertRaisesRegex(LauncherError, "already running"):
+            ext.refuse_if_busy(8192, free=lambda: 20000, running=lambda: True)
+        with self.assertRaisesRegex(LauncherError, "below the 8192 MiB gate"):
+            ext.refuse_if_busy(8192, free=lambda: 8000, running=lambda: False)
+        ext.refuse_if_busy(8192, free=lambda: 8192, running=lambda: False)
+
+    def test_the_memory_floor_is_in_the_config(self):
+        self.assertEqual(CONFIG["match"]["min_free_memory_mib"], 8192)
+
+
+class Arguments(unittest.TestCase):
+    def test_a_fixed_count_paired_match_with_no_adjudication_and_no_sprt(self):
+        args = built()
+        for forbidden in ("-sprt", "-resign", "-draw", "-book"):
+            self.assertNotIn(forbidden, args)
+        for required in ("-repeat", "-recover", "-srand"):
+            self.assertIn(required, args)
+        self.assertEqual(args[args.index("-games") + 1], "200")
+        self.assertEqual(args[-2:], ["-srand", "7"])
+
+    def test_one_thread_64_mb_and_the_engine_launch_come_from_the_config(self):
+        args = built()
+        self.assertEqual(args.count("option.Threads=1"), 2)
+        self.assertEqual(args.count("option.Hash=64"), 2)
+        self.assertIn("name=stockfish-19", args)
+        self.assertTrue(all(" " not in a for a in args if a.startswith("name=")))  # the validator needs \S+ names
+        self.assertTrue(any(a.startswith("cmd=") and a.endswith("stockfish-windows-x86-64-universal.exe") for a in args))
+
+    def test_check_options_are_lowercase_booleans(self):
+        args = built(engine=ext.find_engine(CONFIG, "carballo-1.8"))
+        self.assertIn("option.OwnBook=false", args)
+        self.assertIn("option.Hash=64", args)
+        self.assertNotIn("option.Threads=1", args[args.index("name=carballo-1.8"):])
+
+    def test_an_unknown_engine_names_the_known_ones(self):
+        with self.assertRaisesRegex(LauncherError, "stockfish-19"):
+            ext.find_engine(CONFIG, "nope")
+
+
+if __name__ == "__main__":
+    unittest.main()

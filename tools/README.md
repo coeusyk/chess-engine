@@ -187,6 +187,18 @@ Cute Chess. `--prepare-only` writes them and launches nothing, and `--expected-p
 unless the arguments and every hash match the prepared record. Success means `COMPLETE_CAP` from the same validator.
 It runs on native Windows and on Linux. The first use is the #260 characterization.
 
+**External engine matches (Phase 23).** `tools/external_match.py` plays the pinned v0.7.0 jar against one engine from
+`tools/external-engines.json` and builds on `sprt_linux.py` the way `fixed_count_match.py` does. The opponents are not in
+this repository: `VEX_EXTERNAL_ENGINES` names the folder that holds them, and the launcher refuses to start unless the Vex
+jar and the opponent match the SHA-256 pinned in the config. It never sends an option the engine did not advertise or one
+that limits strength, plays one thread each with a 64 MB hash where the engine has the option, no book and no score
+adjudication, and writes the same argument manifest, provenance record and `COMPLETE_CAP` validation. It also refuses to
+start while any Cute Chess process is running or free memory is under 8,192 MiB, rechecks the pins after the run, and
+rejects a PGN whose players are not Vex and the selected engine. The mean CPU gate stays an operator check. Example:
+`python tools/external_match.py --engine chess22k-1.14 --vex <v0.7.0 jar> --games 200 --seed <n> --log-path <log> --pgn-path <pgn> --provenance-path <json> --argument-manifest-path <json> --prepare-only`.
+Engines are named by id in the match because `match_validation.py` needs names without spaces. Setup and the proposed
+ladder: `docs/engineering/investigations/2026-12-06-phase-23-external-engines.md`.
+
 **Stopping a match early.** Run `python tools/match_stop.py <the run's --log-path>` while `sprt_linux.py` or
 `fixed_count_match.py` is running, or press Ctrl+C in the launcher's own console (SIGINT or SIGTERM to the launcher
 works the same). The launcher starts Cute Chess in its own console (Windows) or session (POSIX), delivers one interrupt to

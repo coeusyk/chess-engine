@@ -17,12 +17,13 @@ Branch convention: independent branches named by scope, `fix/`, `perf/`, `feat/`
 branch. Branch creation never allocates a phase. Phase numbers come only from an explicit roadmap
 decision, recorded in the phase log (Section 9).
 
-Current phase: Phase 22, Post-0.6.0 Engineering Hardening, with four workstreams: engine
-correctness, NNUE and tuner integrity, search and runtime performance, validation infrastructure.
-No phase 23 onward exists without a roadmap decision. Phase 22 exits on outcomes, not issue counts:
-confirmed high-priority defects are fixed or explicitly dispositioned, performance changes have
-controlled measurements, strength changes have appropriate validation (Section 6), and unresolved
-blockers are named. Closing every audit issue is not a requirement.
+Current phase: Phase 23, External Strength Calibration. It measures the published v0.7.0 jar
+against other engines (Carballo, chess22k, Bagatur, Stockfish 4, 8, 11 and 19) kept outside this
+repository, and changes no engine behavior. Its plan, gates and exit criteria are in
+`dev-entries/phase-23.md`. No phase 24 onward exists without a roadmap decision. Phase 22,
+Post-0.6.0 Engineering Hardening, closed on 2026-12-06 with v0.7.0 and is historical: it exited on
+outcomes, not issue counts, and its closing decision and the issues it left open are recorded in
+`dev-entries/phase-22.md`.
 
 ## 3. Build Commands
 
@@ -97,7 +98,7 @@ Closes #N Phase: N — name
 ## 9. Dev Entries (Decision Log)
 
 `dev-entries/` holds the development log, split one file per phase (`dev-entries/phase-N.md`).
-Phase 22 is the active log: record new decisions there, tagged with their workstream. The
+Phase 23 is the active log: record new decisions there. Phase 22 is closed. The
 log follows `dev-entries/README.md`. This is where phase decisions, rationale, and measurements are
 recorded — separate from `docs/engineering/investigations/` (Section 7, standalone case studies for
 reusable methodology) and separate from GitHub issues (which track task state, not decision
