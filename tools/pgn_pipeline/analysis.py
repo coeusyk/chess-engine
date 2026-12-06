@@ -284,7 +284,8 @@ def collect_diagnostics(
                             "game_result": g.result,
                             "termination_category": g.termination_category,
                             "annotation_perspective": g.annotation_perspective,
-                            "vex_mover_cp": p.score_val,
+                            "mover_cp": p.score_val,
+                            "vex_mover_cp": p.score_val,  # legacy name, kept for existing consumers: it is the mover's score whoever moved
                             "fast_move_context": is_fast,
                         })
 
@@ -305,7 +306,8 @@ def collect_diagnostics(
                                 "start_fen": g.start_fen,
                                 "moves_uci": list(moves_so_far),
                                 "fen_before": p.fen_before,
-                                "vex_white_cp": vex_white_cp,
+                                "engine_white_cp": vex_white_cp,
+                                "vex_white_cp": vex_white_cp,  # legacy name, see mover_cp above
                                 "sf_white_cp": sf_white_cp,
                                 "signed_gap_cp": vex_white_cp - sf_white_cp,
                                 "game_result": g.result,
