@@ -97,8 +97,7 @@ Closes #N Phase: N — name
 ## 9. Dev Entries (Decision Log)
 
 `dev-entries/` holds the development log, split one file per phase (`dev-entries/phase-N.md`).
-Phase 22 is the active log: record new decisions there, tagged with their workstream. The legacy
-`phase-23` to `phase-30` files are historical and stay as written (mapping in `phase-22.md`). The
+Phase 22 is the active log: record new decisions there, tagged with their workstream. The
 log follows `dev-entries/README.md`. This is where phase decisions, rationale, and measurements are
 recorded — separate from `docs/engineering/investigations/` (Section 7, standalone case studies for
 reusable methodology) and separate from GitHub issues (which track task state, not decision
