@@ -3,6 +3,13 @@ package coeusyk.game.chess.core.eval;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
 
 /**
  * Runtime-overrideable evaluation constants used by CLOP / parameter-search tuning.
@@ -126,64 +133,106 @@ public final class EvalParams {
     private EvalParams() {}
 
     /**
-     * Reads KEY=VALUE pairs from {@code path} and updates the matching static
-     * field. Unknown keys are silently ignored. Malformed integer values are
-     * silently ignored. Lines starting with {@code #} and blank lines are skipped.
+     * One overridable parameter: its key, the inclusive range an override may take, and how to read and write it.
+     * The range is a sanity bound that catches a sign, unit or typo mistake. It is not a tuning range.
+     */
+    record Spec(String key, int min, int max, IntSupplier get, IntConsumer set) { }
+
+    private static final int CP_MIN = -1000;
+    private static final int CP_MAX = 1000;
+
+    private static final List<Spec> SPECS = buildSpecs();
+
+    private static List<Spec> buildSpecs() {
+        List<Spec> s = new ArrayList<>();
+        s.add(new Spec("SHIELD_RANK2", CP_MIN, CP_MAX, () -> SHIELD_RANK2, v -> SHIELD_RANK2 = v));
+        s.add(new Spec("SHIELD_RANK3", CP_MIN, CP_MAX, () -> SHIELD_RANK3, v -> SHIELD_RANK3 = v));
+        s.add(new Spec("OPEN_FILE_PENALTY", CP_MIN, CP_MAX, () -> OPEN_FILE_PENALTY, v -> OPEN_FILE_PENALTY = v));
+        s.add(new Spec("HALF_OPEN_FILE_PENALTY", CP_MIN, CP_MAX, () -> HALF_OPEN_FILE_PENALTY, v -> HALF_OPEN_FILE_PENALTY = v));
+        s.add(new Spec("OPPOSITE_FLANK_SHIELD_SCALE", 0, 100, () -> OPPOSITE_FLANK_SHIELD_SCALE, v -> OPPOSITE_FLANK_SHIELD_SCALE = v));
+        s.add(new Spec("ATK_WEIGHT_KNIGHT", CP_MIN, CP_MAX, () -> ATK_WEIGHT_KNIGHT, v -> ATK_WEIGHT_KNIGHT = v));
+        s.add(new Spec("ATK_WEIGHT_BISHOP", CP_MIN, CP_MAX, () -> ATK_WEIGHT_BISHOP, v -> ATK_WEIGHT_BISHOP = v));
+        s.add(new Spec("ATK_WEIGHT_ROOK", CP_MIN, CP_MAX, () -> ATK_WEIGHT_ROOK, v -> ATK_WEIGHT_ROOK = v));
+        s.add(new Spec("ATK_WEIGHT_QUEEN", CP_MIN, CP_MAX, () -> ATK_WEIGHT_QUEEN, v -> ATK_WEIGHT_QUEEN = v));
+        s.add(new Spec("KING_SAFETY_SCALE", 0, 1000, () -> KING_SAFETY_SCALE, v -> KING_SAFETY_SCALE = v));
+        s.add(new Spec("HANGING_PENALTY", CP_MIN, CP_MAX, () -> HANGING_PENALTY, v -> HANGING_PENALTY = v));
+        s.add(new Spec("PIECE_ATTACKED_BY_PAWN_MG", CP_MIN, CP_MAX, () -> PIECE_ATTACKED_BY_PAWN_MG, v -> PIECE_ATTACKED_BY_PAWN_MG = v));
+        s.add(new Spec("TEMPO", CP_MIN, CP_MAX, () -> TEMPO, v -> TEMPO = v));
+        // The contempt range keeps -CONTEMPT_THRESHOLD from overflowing in Searcher.contemptScore().
+        s.add(new Spec("CONTEMPT_THRESHOLD", 0, 32767, () -> CONTEMPT_THRESHOLD, v -> CONTEMPT_THRESHOLD = v));
+        s.add(new Spec("CONTEMPT_VALUE", 0, 32767, () -> CONTEMPT_VALUE, v -> CONTEMPT_VALUE = v));
+        for (int r = 1; r <= 6; r++) {
+            final int rank = r;
+            s.add(new Spec("PASSED_MG_" + r, CP_MIN, CP_MAX, () -> PASSED_PAWN_RANK_BONUS_MG[rank], v -> PASSED_PAWN_RANK_BONUS_MG[rank] = v));
+        }
+        for (int r = 1; r <= 6; r++) {
+            final int rank = r;
+            s.add(new Spec("PASSED_EG_" + r, CP_MIN, CP_MAX, () -> PASSED_PAWN_RANK_BONUS_EG[rank], v -> PASSED_PAWN_RANK_BONUS_EG[rank] = v));
+        }
+        return List.copyOf(s);
+    }
+
+    /** The overridable parameters, in a fixed order. For tests and tools. */
+    static List<Spec> specs() {
+        return SPECS;
+    }
+
+    /**
+     * Reads KEY=VALUE pairs from {@code path} and updates the matching static fields. Blank lines and lines starting
+     * with {@code #} are skipped. Everything else must be a known key, an integer value inside that key's range, and
+     * appear once; otherwise nothing is applied and an {@link IllegalArgumentException} names the line and the key.
+     * The file is validated in full before any field is written, so a bad file never leaves a half applied state.
      *
      * <p><b>Recognised keys:</b> SHIELD_RANK2, SHIELD_RANK3, OPEN_FILE_PENALTY,
-    * HALF_OPEN_FILE_PENALTY, OPPOSITE_FLANK_SHIELD_SCALE, ATK_WEIGHT_KNIGHT, ATK_WEIGHT_BISHOP,
+     * HALF_OPEN_FILE_PENALTY, OPPOSITE_FLANK_SHIELD_SCALE, ATK_WEIGHT_KNIGHT, ATK_WEIGHT_BISHOP,
      * ATK_WEIGHT_ROOK, ATK_WEIGHT_QUEEN, KING_SAFETY_SCALE, HANGING_PENALTY,
      * PIECE_ATTACKED_BY_PAWN_MG, TEMPO, CONTEMPT_THRESHOLD, CONTEMPT_VALUE,
      * PASSED_MG_1..PASSED_MG_6, PASSED_EG_1..PASSED_EG_6.
      *
      * @param path path to the override file; must be readable
+     * @return the values that were applied, by key, in file order
      * @throws IOException if the file cannot be read
+     * @throws IllegalArgumentException if a line is malformed, a key is unknown or repeated, or a value is out of range
      */
-    public static void loadOverrides(Path path) throws IOException {
-        for (String raw : Files.readAllLines(path)) {
-            String line = raw.trim();
+    public static Map<String, Integer> loadOverrides(Path path) throws IOException {
+        Map<String, Spec> byKey = new HashMap<>();
+        for (Spec spec : SPECS) {
+            byKey.put(spec.key(), spec);
+        }
+        Map<String, Integer> parsed = new LinkedHashMap<>();
+        List<String> lines = Files.readAllLines(path);
+        for (int n = 0; n < lines.size(); n++) {
+            String line = lines.get(n).trim();
             if (line.isEmpty() || line.startsWith("#")) continue;
+            String where = "override file line " + (n + 1);
             int eq = line.indexOf('=');
-            if (eq < 0) continue;
+            if (eq < 0) {
+                throw new IllegalArgumentException(where + ": expected KEY=VALUE, got '" + line + "'");
+            }
             String key = line.substring(0, eq).trim();
             String val = line.substring(eq + 1).trim();
-            try {
-                int v = Integer.parseInt(val);
-                switch (key) {
-                    case "SHIELD_RANK2":           SHIELD_RANK2           = v; break;
-                    case "SHIELD_RANK3":           SHIELD_RANK3           = v; break;
-                    case "OPEN_FILE_PENALTY":      OPEN_FILE_PENALTY      = v; break;
-                    case "HALF_OPEN_FILE_PENALTY": HALF_OPEN_FILE_PENALTY = v; break;
-                    case "OPPOSITE_FLANK_SHIELD_SCALE": OPPOSITE_FLANK_SHIELD_SCALE = Math.max(0, Math.min(100, v)); break;
-                    case "ATK_WEIGHT_KNIGHT":      ATK_WEIGHT_KNIGHT      = v; break;
-                    case "ATK_WEIGHT_BISHOP":      ATK_WEIGHT_BISHOP      = v; break;
-                    case "ATK_WEIGHT_ROOK":        ATK_WEIGHT_ROOK        = v; break;
-                    case "ATK_WEIGHT_QUEEN":       ATK_WEIGHT_QUEEN       = v; break;
-                    case "KING_SAFETY_SCALE":      KING_SAFETY_SCALE      = v; break;
-                    case "HANGING_PENALTY":        HANGING_PENALTY        = v; break;
-                    case "PIECE_ATTACKED_BY_PAWN_MG": PIECE_ATTACKED_BY_PAWN_MG = v; break;
-                    case "TEMPO":                  TEMPO                  = v; break;
-                    // Clamp to [0, 32767] — prevents -CONTEMPT_THRESHOLD negation
-                    // overflow in Searcher.contemptScore() for pathological override files.
-                    case "CONTEMPT_THRESHOLD":     CONTEMPT_THRESHOLD     = Math.max(0, Math.min(32767, v)); break;
-                    case "CONTEMPT_VALUE":         CONTEMPT_VALUE         = Math.max(0, Math.min(32767, v)); break;
-                    case "PASSED_MG_1":             PASSED_PAWN_RANK_BONUS_MG[1] = v; break;
-                    case "PASSED_MG_2":             PASSED_PAWN_RANK_BONUS_MG[2] = v; break;
-                    case "PASSED_MG_3":             PASSED_PAWN_RANK_BONUS_MG[3] = v; break;
-                    case "PASSED_MG_4":             PASSED_PAWN_RANK_BONUS_MG[4] = v; break;
-                    case "PASSED_MG_5":             PASSED_PAWN_RANK_BONUS_MG[5] = v; break;
-                    case "PASSED_MG_6":             PASSED_PAWN_RANK_BONUS_MG[6] = v; break;
-                    case "PASSED_EG_1":             PASSED_PAWN_RANK_BONUS_EG[1] = v; break;
-                    case "PASSED_EG_2":             PASSED_PAWN_RANK_BONUS_EG[2] = v; break;
-                    case "PASSED_EG_3":             PASSED_PAWN_RANK_BONUS_EG[3] = v; break;
-                    case "PASSED_EG_4":             PASSED_PAWN_RANK_BONUS_EG[4] = v; break;
-                    case "PASSED_EG_5":             PASSED_PAWN_RANK_BONUS_EG[5] = v; break;
-                    case "PASSED_EG_6":             PASSED_PAWN_RANK_BONUS_EG[6] = v; break;
-                    default:                                                   break;
-                }
-            } catch (NumberFormatException e) {
-                System.err.println("[EvalParams] Skipping malformed override line (non-integer value): " + raw.trim());
+            Spec spec = byKey.get(key);
+            if (spec == null) {
+                throw new IllegalArgumentException(where + ": unknown key '" + key + "'");
             }
+            if (parsed.containsKey(key)) {
+                throw new IllegalArgumentException(where + ": key '" + key + "' appears more than once");
+            }
+            int v;
+            try {
+                v = Integer.parseInt(val);
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException(where + ": key '" + key + "' needs an integer, got '" + val + "'");
+            }
+            if (v < spec.min() || v > spec.max()) {
+                throw new IllegalArgumentException(where + ": key '" + key + "' value " + v
+                        + " is outside " + spec.min() + ".." + spec.max());
+            }
+            parsed.put(key, v);
         }
+        for (Map.Entry<String, Integer> e : parsed.entrySet()) {
+            byKey.get(e.getKey()).set().accept(e.getValue());
+        }
+        return parsed;
     }
 }

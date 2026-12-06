@@ -170,6 +170,12 @@ public class UciApplication {
      */
     private static final long TEST_DRAIN_DELAY_MS = Long.getLong("vex.test.drainDelayMs", 0L);
 
+    /** Reports a startup configuration error on stderr and exits with status 2 (the engine never starts). */
+    private static void failStartup(String message) {
+        System.err.println("error: " + message);
+        System.exit(2);
+    }
+
     public static void main(String[] args) throws IOException {
         // Heap cap sanity check — must run before any large allocation.
         // Written to stderr with "info string" prefix so GUI logs see it without
@@ -186,11 +192,23 @@ public class UciApplication {
 
         // Apply eval-parameter overrides before any Evaluator is constructed so that
         // Evaluator.DEFAULT_CONFIG picks up the new TEMPO value at class-init time.
-        for (int i = 0; i < args.length - 1; i++) {
+        // Fail closed: a missing path, a missing file, an unknown or malformed key or an out-of-range
+        // value stops the engine with a message that names the problem, so a tuning run can never
+        // play as the baseline by accident.
+        for (int i = 0; i < args.length; i++) {
             if ("--param-overrides".equals(args[i])) {
+                if (i + 1 >= args.length) {
+                    failStartup("--param-overrides needs a file path");
+                }
                 java.nio.file.Path p = java.nio.file.Paths.get(args[i + 1]);
-                if (java.nio.file.Files.exists(p)) {
-                    EvalParams.loadOverrides(p);
+                if (!java.nio.file.Files.isRegularFile(p)) {
+                    failStartup("--param-overrides file not found: " + args[i + 1]);
+                }
+                try {
+                    java.util.Map<String, Integer> applied = EvalParams.loadOverrides(p);
+                    System.err.println("info string param-overrides applied: " + applied);
+                } catch (IllegalArgumentException e) {
+                    failStartup(e.getMessage());
                 }
                 break;
             }
