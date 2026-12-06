@@ -241,6 +241,9 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
                             "unterminated": verdict.unterminated, "complete_pairs": verdict.complete_pairs,
                             "reasons": verdict.reasons, "notes": verdict.notes}
     stopped_valid = bool(stop) and sprt_linux.record_stop(stop, verdict, record)
+    if verdict.state == "COMPLETE_CAP":  # after the verdict, never part of it
+        sprt_linux.write_json(Path(args.provenance_path), record)  # the verdict is on disk before anything optional runs
+        sprt_linux.run_postprocess(pgn_out, new_jar, record)
     sprt_linux.write_json(Path(args.provenance_path), record)
     print(f"\nCompletion: {verdict.describe()}")
     if stopped_valid:

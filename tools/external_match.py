@@ -296,6 +296,9 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
     players = pgn_players(pgn_out)  # the validator checks that the evidence agrees with itself, not who played
     record["completion"]["players"] = sorted(players)
     wrong_players = bool(players - expected_players) or (verdict.success and players != expected_players)
+    if verdict.state == "COMPLETE_CAP" and not changed and not wrong_players:  # only evidence that is valid in every respect
+        sprt_linux.write_json(Path(args.provenance_path), record)  # the verdict is on disk before anything optional runs
+        sprt_linux.run_postprocess(pgn_out, os.path.abspath(args.vex), record)
     sprt_linux.write_json(Path(args.provenance_path), record)
     print(f"\nCompletion: {verdict.describe()}")
     if changed:

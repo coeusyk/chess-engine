@@ -405,5 +405,15 @@ if ($nativeExitCode -ne 0) { throw "Cute Chess exited with code $nativeExitCode.
 & $python.Source $validator --log $LogOut --pgn $PgnOut --expected-games $maxGames --sprt --max-unterminated $Concurrency
 if ($LASTEXITCODE -ne 0) { throw "The run did not complete (see the classification above). Evidence retained at $LogOut" }
 
+# Lightweight PGN pass for a run that is already valid. It is separate from the verdict above: it writes
+# <pgn stem>.postprocess/postprocess_status.json and can fail without touching the result (no Stockfish, no corpus).
+try {
+    & $python.Source (Join-Path $PSScriptRoot 'sprt_pgn_pipeline.py') --post-run $PgnOut --engine-jar $NewResolved.Path
+    if ($LASTEXITCODE -ne 0) { Write-Warning "Post-processing exited with code $LASTEXITCODE; the SPRT verdict is unaffected." }
+} catch {
+    Write-Warning "Post-processing failed; the SPRT verdict is unaffected: $_"
+}
+$global:LASTEXITCODE = 0  # the child's exit code is not this script's result
+
 Write-Host ""
 Write-Host "SPRT complete. Log: $LogOut"

@@ -174,6 +174,16 @@ One rule applies throughout: no step starts without the previous step's numbers 
 
 None of this is approved. It is a proposal, and no calibration game is played until the owner approves a step.
 
+## chess22k and fixed move time (suspected, not reproduced)
+
+On 2026-12-06 the owner reported that chess22k 1.14 with 8 threads and 256 MB did not return a move inside a 15 second fixed move time in Cute Chess. I read the 1.14 source (tag `1.14`, commit `189434c`) and ran nothing live. The status is a suspected limitation of fixed movetime handling, based on the source only.
+
+What the source does. In `go movetime N`, `TimeUtil.isTimeLeft()` is always true, so the search never ends by itself. It ends when a separate timer thread sleeps N ms and clears the search-running flag. That sleep starts after the `go` line has been handled, and nothing is reserved for stopping the search threads, joining them (`invokeAll` waits for every search thread before `bestmove` is sent) or printing the move. The engine has no move overhead option. In clock mode it stops at an iteration boundary after about a fortieth of the remaining time and keeps a 200 ms reserve when one move is left, so it does not run into its hard limit. A game with fixed move time therefore always ends at the hard abort, and Cute Chess counts from the moment it sent `go`, with `timemargin` available and its default not confirmed. There is no upstream issue about it, and the 1.14 release notes only mention a fix for crashes with many threads. No `chess22k_*.log` exception file or JVM crash file exists on the host.
+
+What is not established. That the overshoot is what happened (the message Cute Chess gave and the move it happened on were not collected), and whether 8 threads make it worse. I first suggested contention between 16 busy search threads as an amplifier. That is not established: pondering is off, so only one engine searches at a time. The flag the stop depends on is a plain non-volatile static, which I could not show to be a problem in practice. A real stall is not excluded either.
+
+Decision: no probes, no change to the engine or to any timeout margin, and nothing for Vex. The calibration matches use clock time controls, which the source suggests are not affected. If conventional clock games against chess22k also fail, the investigation resumes with single-engine movetime and clock probes at 1 and 8 threads, planned with the owner first.
+
 ## What is not done
 
 No calibration match has run. Stockfish 4 and 8 are my builds, not official binaries. Carballo 1.8 and Bagatur 5.5c have no 40/15 rating, so their anchors are indirect (1.7 at 2739, 5.3 at 3409). Bagatur's hash is not 64 MB. For Bagatur, the effect of `SyzygyPath <empty>` was verified at the engine, and what Cute Chess sends for it has not been confirmed end to end. The GUI dialog was not opened, so the 13 entries are confirmed from the shared file and the CLI only. The Stockfish 11 archive copy is authenticated by digest equality across captures, since no checksum was ever published. The old guess of Vex at 2800 to 2900 is still the only prior, and I have not tested it.

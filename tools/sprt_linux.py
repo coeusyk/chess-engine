@@ -160,6 +160,32 @@ def load_match_validation():
     return module
 
 
+def run_postprocess(pgn_out: str, jar: str, record: Optional[dict] = None) -> dict:
+    """The lightweight PGN pass (tools/sprt_pgn_pipeline.py, mode light) for a run whose verdict is already valid.
+
+    It is a separate fact from the verdict: whatever happens here is returned and recorded as a status, never raised, so a
+    broken replay tool cannot turn a valid match into a failed one or hide its evidence. Stockfish and corpus extraction are
+    not part of it."""
+    try:
+        spec = importlib.util.spec_from_file_location("sprt_pgn_pipeline", SCRIPT_DIR / "sprt_pgn_pipeline.py")
+        if spec is None or spec.loader is None:
+            raise LauncherError("tools/sprt_pgn_pipeline.py is missing")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules["sprt_pgn_pipeline"] = module
+        spec.loader.exec_module(module)
+        status = module.postprocess_run(Path(pgn_out), Path(jar))
+    except KeyboardInterrupt:  # Ctrl-C ends this pass only; the verdict is already decided and must still be saved
+        status = {"schema": "postprocess-status/1", "mode": "light", "ok": False, "error": "interrupted"}
+    except Exception as error:  # noqa: BLE001
+        # the type only: the message of a failed import or open can carry a host path
+        status = {"schema": "postprocess-status/1", "mode": "light", "ok": False, "error": type(error).__name__}
+    if record is not None:
+        record["postprocess"] = status
+    print("Post-processing: " + (f"done ({status.get('output_dir')})" if status["ok"]
+                                 else f"FAILED, the match verdict is unaffected ({status['error']})"))
+    return status
+
+
 def file_sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with Path(path).open("rb") as handle:
@@ -470,6 +496,10 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
                                     "unterminated": verdict.unterminated, "complete_pairs": verdict.complete_pairs,
                                     "reasons": verdict.reasons, "notes": verdict.notes}
     stopped_valid = bool(stop) and record_stop(stop, verdict, provenance)
+    if verdict.success:  # after the verdict, never part of it
+        if provenance is not None:
+            write_json(Path(args.provenance_path), provenance)  # the verdict is on disk before anything optional runs
+        run_postprocess(pgn_out, new_jar, provenance)
     if provenance is not None:
         write_json(Path(args.provenance_path), provenance)
     print(f"\nCompletion: {verdict.describe()}")
