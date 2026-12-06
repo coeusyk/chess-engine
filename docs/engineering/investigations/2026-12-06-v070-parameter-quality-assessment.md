@@ -436,6 +436,14 @@ Nothing here shows the problem appearing only at the depth the engine just reach
 
 **7. An unexplained exact zero.** Counting each position and depth once (the deeper probes repeat the earlier iterations identically, so the raw count of 920 overstates it), 16 of 358 finished iterations at depth 10 or more score exactly 0, in 7 positions: lolli 9 and 10, attack 12, 21 and 22, rook 43 and chess22k game 3 move 32. The long one is rook 43 (7 consecutive iterations, depths 13 to 19, the position having a halfmove clock of 0, so neither the fifty move rule nor a repetition against game history can be the source). Some of the zeros have a principal variation that shuffles pieces back and forth, for example lolli 9 at depths 12 and 13, which is what a repetition inside the search line would look like. I read `Board.isRepetitionDraw`: it counts a repeat inside the search line, or a third occurrence across history, and the default contempt is 0, so nothing in the source explains it. It may be a perpetual that is real inside the horizon, or it may not. I do not call it a defect.
 
+*Follow-up probe (2026-12-06, #287, `zero_probe.py` in `2026-12-06-exact-zero-score-probe-data/`).* Each of the 16 (position, depth) cases was searched again in fresh processes at the same fixed depth under four variants: the replay's own setting, the position as a bare FEN without game history, Contempt 100 with `CONTEMPT_THRESHOLD` 0 so that a repetition or fifty-move draw scores plus or minus 100 for the side that is ahead, and Contempt 100 with the default threshold. 64 searches, 361 s of search time in total, none incomplete.
+- The zero reproduced in 16 of 16, so it is deterministic.
+- The bare FEN search also scored 0 in 16 of 16, so no earlier game position is needed to produce it.
+- Root halfmove clocks are 0 to 8 and searches are at most depth 19, so the fifty-move rule cannot fire. Insufficient material scores 0 regardless of contempt. A contempt change can therefore only act through repetition draw nodes inside the searched line.
+- The draw-scoring variant changed the score in 15 of 16 cases (by -85 to +31 cp) and left `sf4_attack-m12` at depth 13 at 0. The default-threshold contempt variant changed it in 13 of 16. By the rule written into the probe, 2 cases classify as draw-derived, 1 as not draw-derived and 13 as unclear, because the second contempt variant also moved the score. That rule separated less than intended.
+- Post hoc reading, outside the written rule: in 15 of 16 cases repetition nodes inside the searched line affect the root score, and the zeros are consistent with the search finding a repetition line. That is ordinary behavior with contempt 0 and gives no sign of a defect. It does not test whether a repetition-derived score stored in the transposition table is later reused on a path where the repetition does not occur, which is what #287 asks. The probe cannot see that, and the 2026-11-24 harness found no effect above its warm-up noise.
+- One case, `sf4_attack-m12` at depth 13, shows no sensitivity to either contempt variant, so its zero is not tied to a draw node by this probe.
+
 **What this says about the four hypotheses**
 - Search limitation: supported only in the 2 positions where a deeper iteration moves the leader to the reference move (point 1). In 7 of the 12 the game move is kept at or beyond the game's depth, and 3 are undetermined because they hit the cap. It is not the best supported hypothesis, and the rook endgame shows no depth horizon (point 2).
 - Evaluation feature gap: not separated from unresolved tactics. Point 4 is the consistent direction and nothing more. If a move is kept at or beyond the game's depth, a search limit is a weaker explanation, which leaves the evaluation, the pruning and the parameter values as the open candidates without ranking them. No term for king activity was tested, only described in 6.3.
@@ -444,9 +452,39 @@ Nothing here shows the problem appearing only at the depth the engine just reach
 
 **Limits.** 34 positions from five games, three opponents and one engine version, selected because Vex lost, so Vex's mistakes are over-represented by construction. No interval is attached to any count above. Stockfish 4, chess22k and Stockfish 19 are different engines, and a score disagreement alone is not a finding.
 
-### King-safety sensitivity replay (proposed, not run; formerly X2; issue #408 under Gradient)
+### King-safety sensitivity replay (run 2026-12-06; formerly X2; issue #408 under Gradient)
 
-The cheapest test that separates parameter quality and the evaluation from search depth on the seven positions of point 5. Replay each at a fixed depth 16 (a few seconds to about 30 s each, so roughly 15 minutes in all, no games), once with the production values and then with the king safety scalars that `--param-overrides` already reaches moved up and down by a fixed fraction, and record whether the leading move changes to Stockfish's. Decision rule written before running: the replay is "sensitive" if, in at least 3 of the 5 king attack positions, the leading move changes to Stockfish's move under the same direction of change while the two rook endgame positions (which act as controls) do not change in that direction. It is "insensitive" if none of the 7 positions changes its leading move under either direction, and "mixed" otherwise. Sensitive puts the king safety group first (section 7 row 3); insensitive sends the work to the search rows (section 7 row 4). It needs the owner's approval of a compute window, and nothing about production changes. The full scope and acceptance criteria are in #408.
+Aim: separate parameter quality and the evaluation from search depth on the seven positions of point 5. Each position was searched at fixed depth 16 (1 thread, 64 MB, a fresh process per search, the pinned v0.7.0 jar, a 180 s cap) with the production values, with the ten king-safety scalars that `--param-overrides` reaches moved up by 50 percent, and with the same scalars moved down by 50 percent. No game was played and no production value changed. The driver is `docs/engineering/investigations/2026-12-06-king-safety-sensitivity-replay-data/gradient_replay.py`, and the decision rule is fixed in its `classify()` before any search ran: "sensitive" needs the leading move to change to Stockfish's move in at least 3 of the 5 king attack positions under one direction of change with neither rook endgame control moving; "insensitive" needs no leading move to change anywhere; anything else is "mixed". The records and the generated report are retained locally under `tools/output/gradient-2026-12-06/`.
+
+**Application, checked without search.** The static evaluation breakdown was compared against the baseline for each override file. An identical file changed nothing. A file with a mistyped key and a missing file also changed nothing, and the v0.7.0 jar accepted both without a message, which is the gap #409 closes. The up and down files changed the final static score in 7 of 7 positions. Set singly, `HALF_OPEN_FILE_PENALTY` changed it in 7 of 7, `SHIELD_RANK2`, `ATK_WEIGHT_QUEEN` and `KING_SAFETY_SCALE` in 3 of 7, `ATK_WEIGHT_ROOK` in 2 of 7 and `ATK_WEIGHT_KNIGHT` and `ATK_WEIGHT_BISHOP` in 1 of 7. `SHIELD_RANK3`, `OPEN_FILE_PENALTY` and `OPPOSITE_FLANK_SHIELD_SCALE` changed nothing in these seven positions, so the search results say nothing about them individually. Two settings differ from the nominal 50 percent: `OPPOSITE_FLANK_SHIELD_SCALE` is clamped at 100 on load (a 33 percent increase) and `ATK_WEIGHT_QUEEN` is 0 in production, so scaling leaves it at 0.
+
+**Classification: mixed.**
+
+| Position | Stockfish 19 move | Leader, production | Leader, up | Leader, down |
+|---|---|---|---|---|
+| lolli-m7 | f8b4 | e8f7 | f8b4 | e8f7 |
+| lolli-m9 | c6d4 | c6b4 | no completed search | c6b4 |
+| sf4_attack-m11 | f3g5 | g2g3 | g2g3 | g2g3 |
+| sf4_attack-m12 | h2h4 | f1g2 | f1h3 | f1g2 |
+| sf4_attack-m14 | f3d4 | a2a3 | c1b1 | a2a3 |
+| sf4_rook-m40 (control) | c5d4 | g5g4 | g8d8 | g5g4 |
+| sf4_rook-m41 (control) | c5d6 | g8g5 | g8g5 | g8g5 |
+
+- Moving the group down changed no leading move in any position.
+- Moving it up changed the leader in 4 of the 6 positions with a completed search. Only lolli-m7 moved to Stockfish's move (1 of 5 attack positions against the 3 required), and the control sf4_rook-m40 also moved. The missing lolli-m9 result cannot change the label, because "sensitive" is already excluded by the control and "insensitive" by the four changes.
+- In sf4_attack-m11, m12 and m14 Stockfish's move is outside Vex's top 5 at all three settings. In the rook controls it ranks 4, 3 and 3 (m40) and 2, 2 and 2 (m41).
+
+Score of the move played in the game, in centipawns from Vex's side, production / up / down: sf4_attack-m11 -11 / -43 / +6, m12 -10 / -11 / +1, m14 -16 / -76 / -7; lolli-m7 -29 / -129 / +42 (single-move searches); lolli-m9 0 / incomplete / +18 (single-move searches). The rook controls moved as well: m40 -58 / -88 / -57 and m41 -48 / -64 / -35. The direction is the expected one for a defender, since a heavier king-safety weight lowers the score of the side under attack. In lolli-m7 the difference between Stockfish's move and the played move goes from -59 at production to +19 at up and -118 at down, so that position is the only one where the game move loses its place, and it needs the 50 percent increase to do so.
+
+**Reading.**
+- A uniform change of the king-safety group is a weak lever on these positions. Reaching Stockfish's move in one of five attack positions, with a control moving in the same direction, does not support putting the king-safety group ahead of the search work, which is what a "sensitive" result would have done. Lowering the weights changed no leader.
+- The rook endgame controls moved by 16 to 30 cp, so the group is not confined to king attacks. It acts wherever the king-safety term is nonzero.
+- The three attack positions where the leader did not move to Stockfish's move keep Stockfish's choice outside the top 5, which points away from a king-safety weight as the missing ingredient there. Search order, pruning or a different feature remain open and were not tested.
+- The result is a fixed depth, single-run replay on 7 positions chosen from lost games, with no interval attached. Leaders in these positions sit 10 to 60 cp apart, so a small perturbation can reorder them, which is why the controls matter. A control moved in the same direction as lolli-m7, so the lolli-m7 movement is weak evidence.
+
+**Run notes.** Searches that hit the cap were treated as incomplete and not used: `lolli-m9` up (leader search and the played-move pair search at depth 15) and the baseline 5-line search of `lolli-m7`. The 5-line ranking was skipped for `lolli-m7` and `lolli-m9` at the other settings because their baseline single-line search took more than 20 s, and the two single-move pair searches replaced it. Host checks during the run stayed inside the gates (lowest free memory seen 9,979 MiB, highest mean CPU 7.0 percent), Cute Chess was closed, and the search stage was stopped once to add the cost-based skip and resumed from the saved records, which shows as a second `run` record in the retained file.
+
+**Consequence for the queue.** The pre-registered rule has no promotion for a mixed result, so the order of the Gradient, Vertex and Horizon issues stays as planned. The one concrete follow-up is a per-key replay of lolli-m7 (about 10 searches, an estimated 5 minutes) to find which key moves it, and then a check of whether that key is a genuine candidate for the Equilibrium tuning group. It is recorded in #408 as optional and needs its own approval.
 
 ### Fail-closed parameter exposure, scoped to what is tuned (formerly E0; issue #409 under Vertex)
 
@@ -470,7 +508,7 @@ The noise on one game is about 285 Elo, so the standard error of a match score o
 - **Planted defect, one parameter, a defect of at least 100 Elo.** First 100 paired games to confirm the defect is at least 100 Elo (3.5 standard errors). Then the tuner starts from the defect. In the simulation of section 5 a one parameter, 100 Elo defect was recovered by at least 50 percent in 200 of 200 runs within 500 games and by 98 percent on average within 1,000. The simulation is idealised, so the budget is 2 to 4 times that: cap 2,000 games. Acceptance: at least half of the defect is recovered, and a fresh 400 game match of the end vector against production is within 2 standard errors (28 Elo) of equal or better.
 - If either test fails the work stops and the harness is investigated. The budget is not raised automatically.
 
-Total cap about 3,500 games (1,000 + 100 + 2,000 + 400), replacing the 5,000 I proposed earlier. The wall time per game on this host in a tuning loop is not measured, so I quote none.
+Total cap about 3,500 games (1,000 + 100 + 2,000 + 400), replacing the earlier 5,000 game proposal. The wall time per game on this host in a tuning loop is not measured, so I quote none.
 
 ### Group runs (deferred; formerly E2 and E3; under Horizon and Equilibrium, no issue yet)
 
