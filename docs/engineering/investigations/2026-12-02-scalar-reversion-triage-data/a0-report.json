@@ -1,0 +1,306 @@
+{
+  "cells": {
+    "E1_early_balanced|adjudicated": {
+      "K17": 1.5245,
+      "K30": 1.3441,
+      "clusters": 4375,
+      "delta": 0.00157307,
+      "hi": 0.00217644,
+      "lo": 0.00096896,
+      "mse17": 0.22517991,
+      "mse30": 0.22675297,
+      "positions": 26187,
+      "verdict": "persists"
+    },
+    "E1_early_balanced|both": {
+      "K17": 0.9299,
+      "K30": 0.814,
+      "clusters": 7021,
+      "delta": 0.00064308,
+      "hi": 0.00088239,
+      "lo": 0.0004084,
+      "mse17": 0.14380427,
+      "mse30": 0.14444735,
+      "positions": 43830
+    },
+    "E1_early_balanced|natural": {
+      "K17": 0.05,
+      "K30": 0.05,
+      "clusters": 2646,
+      "delta": 6.3e-06,
+      "hi": 1.407e-05,
+      "lo": -1.19e-06,
+      "mse17": 0.01708739,
+      "mse30": 0.01709369,
+      "positions": 17618
+    },
+    "E2_far_from_end_balanced|adjudicated": {
+      "K17": 1.0199,
+      "K30": 0.9622,
+      "clusters": 1938,
+      "delta": 8.121e-05,
+      "hi": 0.00071508,
+      "lo": -0.00059486,
+      "mse17": 0.2229332,
+      "mse30": 0.22301441,
+      "positions": 10471,
+      "verdict": "inconclusive"
+    },
+    "E2_far_from_end_balanced|both": {
+      "K17": 0.6023,
+      "K30": 0.5627,
+      "clusters": 3190,
+      "delta": 6.757e-05,
+      "hi": 0.00030003,
+      "lo": -0.00015492,
+      "mse17": 0.13553521,
+      "mse30": 0.13560279,
+      "positions": 17937
+    },
+    "E2_far_from_end_balanced|natural": {
+      "K17": 0.05,
+      "K30": 0.05,
+      "clusters": 1251,
+      "delta": 1.028e-05,
+      "hi": 1.911e-05,
+      "lo": 1.83e-06,
+      "mse17": 0.01022567,
+      "mse30": 0.01023596,
+      "positions": 7456
+    },
+    "L1_near_adjudication_score|adjudicated": {
+      "K17": 1.8832,
+      "K30": 1.9045,
+      "clusters": 1219,
+      "delta": -2.51e-06,
+      "hi": 4.52e-05,
+      "lo": -4.646e-05,
+      "mse17": 0.02276195,
+      "mse30": 0.02275944,
+      "positions": 2813
+    },
+    "L1_near_adjudication_score|both": {
+      "K17": 1.3142,
+      "K30": 1.3266,
+      "clusters": 1347,
+      "delta": -2.795e-05,
+      "hi": 9.133e-05,
+      "lo": -0.00014956,
+      "mse17": 0.03949498,
+      "mse30": 0.03946704,
+      "positions": 3113
+    },
+    "L1_near_adjudication_score|natural": {
+      "K17": 0.0947,
+      "K30": 0.0978,
+      "clusters": 128,
+      "delta": -0.0001253,
+      "hi": 6e-05,
+      "lo": -0.00040001,
+      "mse17": 0.03097786,
+      "mse30": 0.03085256,
+      "positions": 300
+    },
+    "L2_late|adjudicated": {
+      "K17": 3.6913,
+      "K30": 3.577,
+      "clusters": 1597,
+      "delta": 0.00091188,
+      "hi": 0.00184817,
+      "lo": -8.431e-05,
+      "mse17": 0.0566024,
+      "mse30": 0.05751428,
+      "positions": 4498
+    },
+    "L2_late|both": {
+      "K17": 1.5733,
+      "K30": 1.5592,
+      "clusters": 2456,
+      "delta": 0.00066811,
+      "hi": 0.00107205,
+      "lo": 0.00024439,
+      "mse17": 0.05934013,
+      "mse30": 0.06000824,
+      "positions": 7434
+    },
+    "L2_late|natural": {
+      "K17": 0.1301,
+      "K30": 0.1263,
+      "clusters": 859,
+      "delta": 1.903e-05,
+      "hi": 5.856e-05,
+      "lo": -1.611e-05,
+      "mse17": 0.01472318,
+      "mse30": 0.01474221,
+      "positions": 2936
+    },
+    "all|adjudicated": {
+      "K17": 1.7907,
+      "K30": 1.7256,
+      "clusters": 4649,
+      "delta": 0.00171551,
+      "hi": 0.00212861,
+      "lo": 0.00128392,
+      "mse17": 0.1750969,
+      "mse30": 0.17681241,
+      "positions": 48055
+    },
+    "all|both": {
+      "K17": 1.1467,
+      "K30": 1.1138,
+      "clusters": 7364,
+      "delta": 0.00088765,
+      "hi": 0.00109373,
+      "lo": 0.00068498,
+      "mse17": 0.1241747,
+      "mse30": 0.12506235,
+      "positions": 76673
+    },
+    "all|natural": {
+      "K17": 0.0756,
+      "K30": 0.0719,
+      "clusters": 2714,
+      "delta": 8.29e-06,
+      "hi": 1.785e-05,
+      "lo": -4.9e-07,
+      "mse17": 0.01523873,
+      "mse30": 0.01524702,
+      "positions": 28590
+    }
+  },
+  "corpus_manifest_sha256": "693f72089ce1051db956838e8e03cf8ba384fc817d274636395dea665da1f0c3",
+  "d_all": 0.00088765,
+  "evals_sha256": "982c16d73c92bf8f33dd01233e1e41772863c4da343e3019937878645d1fe09b",
+  "exploratory_post_hoc": {
+    "E1_adjudicated_at_least_60_plies_to_end": {
+      "K17": 0.9757,
+      "K30": 0.9273,
+      "clusters": 1933,
+      "delta": -1.228e-05,
+      "hi": 0.00065897,
+      "lo": -0.00067813,
+      "mse17": 0.22576351,
+      "mse30": 0.22575124,
+      "positions": 9734
+    },
+    "E1_adjudicated_known_length_sources": {
+      "K17": 1.4735,
+      "K30": 1.2987,
+      "clusters": 2977,
+      "delta": 0.00146988,
+      "hi": 0.00218948,
+      "lo": 0.00075379,
+      "mse17": 0.22719326,
+      "mse30": 0.22866314,
+      "positions": 17898
+    },
+    "E1_adjudicated_source_mate-tt-sprt-2026-11-28": {
+      "K17": 1.4652,
+      "K30": 1.3015,
+      "clusters": 1549,
+      "delta": 0.00136443,
+      "hi": 0.00233331,
+      "lo": 0.00042367,
+      "mse17": 0.2241602,
+      "mse30": 0.22552463,
+      "positions": 9590
+    },
+    "E1_adjudicated_source_phase21-stage6": {
+      "K17": 1.4831,
+      "K30": 1.2955,
+      "clusters": 1428,
+      "delta": 0.00159222,
+      "hi": 0.00257508,
+      "lo": 0.00054726,
+      "mse17": 0.23069364,
+      "mse30": 0.23228586,
+      "positions": 8308
+    },
+    "E1_adjudicated_source_see-262": {
+      "K17": 1.3652,
+      "K30": 1.2608,
+      "clusters": 702,
+      "delta": 0.00064011,
+      "hi": 0.00187463,
+      "lo": -0.00071503,
+      "mse17": 0.22370196,
+      "mse30": 0.22434207,
+      "positions": 4091
+    },
+    "E1_adjudicated_source_tt-266": {
+      "K17": 1.853,
+      "K30": 1.5168,
+      "clusters": 441,
+      "delta": 0.00399279,
+      "hi": 0.00634103,
+      "lo": 0.00169392,
+      "mse17": 0.21968348,
+      "mse30": 0.22367628,
+      "positions": 2701
+    },
+    "E1_adjudicated_source_vex-followup": {
+      "K17": 2.3239,
+      "K30": 1.995,
+      "clusters": 135,
+      "delta": 0.00393156,
+      "hi": 0.00866239,
+      "lo": -0.00062727,
+      "mse17": 0.20565756,
+      "mse30": 0.20958912,
+      "positions": 826
+    },
+    "E1_adjudicated_under_60_plies_to_end": {
+      "K17": 2.0448,
+      "K30": 1.7314,
+      "clusters": 1931,
+      "delta": 0.00417032,
+      "hi": 0.00561,
+      "lo": 0.00286745,
+      "mse17": 0.22635224,
+      "mse30": 0.23052256,
+      "positions": 8164
+    },
+    "E1_adjudicated_unknown_length_sources": {
+      "K17": 1.6349,
+      "K30": 1.443,
+      "clusters": 1398,
+      "delta": 0.00180389,
+      "hi": 0.00289224,
+      "lo": 0.00071386,
+      "mse17": 0.22075997,
+      "mse30": 0.22256386,
+      "positions": 8289
+    },
+    "side_to_move_mean_outcome": {
+      "E1_early_balanced|adjudicated": {
+        "mean_side_to_move_outcome": 0.4867,
+        "positions": 26187
+      },
+      "E1_early_balanced|natural": {
+        "mean_side_to_move_outcome": 0.4973,
+        "positions": 17618
+      },
+      "E2_far_from_end_balanced|adjudicated": {
+        "mean_side_to_move_outcome": 0.511,
+        "positions": 10471
+      },
+      "E2_far_from_end_balanced|natural": {
+        "mean_side_to_move_outcome": 0.4951,
+        "positions": 7456
+      }
+    }
+  },
+  "game_length_consistent_positions": 53540,
+  "game_length_known_positions": 53540,
+  "parameters": {
+    "balanced_cp": 100,
+    "boot": 2000,
+    "early_ply": 59,
+    "far_from_end_plies": 60,
+    "late_plies": 20,
+    "near_adjudication_cp": 300,
+    "persist_fraction": 0.25,
+    "seed": 22
+  },
+  "positions": 76673
+}
