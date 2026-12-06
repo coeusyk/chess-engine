@@ -47,6 +47,8 @@ import numpy as np
 
 from trainer.encoding.feature_spec import repo_root
 from trainer.export.canonical import QuantizedCanonicalNetwork
+from trainer.model.network import INT16_MAX
+from trainer.quantization.quantizer import INT32_MAX, INT32_MIN
 from trainer.reproducibility.experiment_metadata import ExperimentMetadata
 
 MAGIC = b"VNUE"
@@ -117,6 +119,10 @@ def _write_utf(value: str) -> bytes:
     """
     if not value.isascii():
         raise ValueError(f"writeUTF-compatible encoding requires an ASCII-only string, got {value!r}")
+    if "\x00" in value:
+        # Java's modified UTF-8 writes NUL as the two bytes C0 80, plain UTF-8 as 00, so a NUL
+        # would produce a file the Java reader does not decode the same way.
+        raise ValueError(f"writeUTF-compatible encoding cannot contain a NUL character, got {value!r}")
     encoded = value.encode("utf-8")
     return struct.pack(">H", len(encoded)) + encoded
 
@@ -148,8 +154,14 @@ def _nnue_bytes(network: QuantizedCanonicalNetwork, network_uuid: str, trainer_c
                  created_at_epoch_seconds: int) -> bytes:
     if network.qa <= 0:
         raise ValueError(f"qa must be positive, got {network.qa}")
+    if network.qa > INT16_MAX:
+        raise ValueError(f"qa must be <= {INT16_MAX}, got {network.qa}")
     if network.qb <= 0:
         raise ValueError(f"qb must be positive, got {network.qb}")
+    if network.output_bias < INT32_MIN or network.output_bias > INT32_MAX:
+        raise ValueError(
+            f"output_bias {network.output_bias} out of signed int32 range [{INT32_MIN}, {INT32_MAX}]"
+        )
 
     short_commit = trainer_commit[:_SHORT_COMMIT_LENGTH]
 
@@ -177,7 +189,9 @@ def _nnue_bytes(network: QuantizedCanonicalNetwork, network_uuid: str, trainer_c
 def _write_manifest(manifest_path: Path, network: QuantizedCanonicalNetwork, network_uuid: str,
                      trainer_commit: str, created_at_epoch_seconds: int,
                      experiment_metadata: ExperimentMetadata, dataset_composition: List[DatasetComposition],
-                     label_engine_version: Optional[str], nnue_sha256: str) -> None:
+                     label_engine_version: Optional[str], nnue_sha256: str,
+                     quantization_parity: Optional[Dict[str, Any]] = None,
+                     scale_utilization: Optional[Dict[str, Any]] = None) -> None:
     manifest: Dict[str, Any] = {
         "format_version": FORMAT_VERSION,
         "architecture_id": network.architecture_id,
@@ -197,13 +211,23 @@ def _write_manifest(manifest_path: Path, network: QuantizedCanonicalNetwork, net
         "label_engine_version": label_engine_version,
         "nnue_sha256": nnue_sha256,
     }
+    if quantization_parity is not None:
+        # Additive optional field (manifest_schema.py): float32-checkpoint-versus-quantized parity
+        # measured on a recorded corpus (issue #265). Absent for exports that did not measure it.
+        manifest["quantization_parity"] = quantization_parity
+    if scale_utilization is not None:
+        # Additive optional field: how much of the QA and int16 range the float32 network uses,
+        # measured on the same corpus family (issue #265). Absent when it was not measured.
+        manifest["scale_utilization"] = scale_utilization
     manifest_bytes = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
     _atomic_write(manifest_path, manifest_bytes)
 
 
 def export(network: QuantizedCanonicalNetwork, experiment_metadata: ExperimentMetadata,
            dataset_composition: List[DatasetComposition], output_dir: Path,
-           label_engine_version: Optional[str] = None) -> ExportResult:
+           label_engine_version: Optional[str] = None,
+           quantization_parity: Optional[Dict[str, Any]] = None,
+           scale_utilization: Optional[Dict[str, Any]] = None) -> ExportResult:
     """Writes `<output_dir>/<uuid>.nnue` and `<output_dir>/<uuid>.json`. Each file is
     written atomically (temp file + `os.replace`, see `_atomic_write`) -- a crash
     mid-write can never leave a truncated file for either artifact, though the pair
@@ -216,6 +240,10 @@ def export(network: QuantizedCanonicalNetwork, experiment_metadata: ExperimentMe
     `label_engine_version` is `None` for every source reachable today (Stage 1 text
     data has no label-generating engine of its own); PRD "Provenance" marks this
     field "where applicable", so `None` is a valid, complete value, not a missing one.
+
+    `quantization_parity`, if given, is `QuantizationParityReport.to_manifest_dict()` and is
+    written verbatim under that key (issue #265); it is optional and additive. `scale_utilization`
+    is the same for `ScaleUtilizationReport.to_manifest_dict()`.
     """
     network_uuid = str(uuid.uuid4())
     created_at_epoch_seconds = int(time.time())
@@ -230,6 +258,7 @@ def export(network: QuantizedCanonicalNetwork, experiment_metadata: ExperimentMe
 
     _atomic_write(nnue_path, nnue_bytes)
     _write_manifest(manifest_path, network, network_uuid, trainer_commit, created_at_epoch_seconds,
-                     experiment_metadata, dataset_composition, label_engine_version, nnue_sha256)
+                     experiment_metadata, dataset_composition, label_engine_version, nnue_sha256,
+                     quantization_parity, scale_utilization)
 
     return ExportResult(nnue_path=nnue_path, manifest_path=manifest_path, network_uuid=network_uuid)

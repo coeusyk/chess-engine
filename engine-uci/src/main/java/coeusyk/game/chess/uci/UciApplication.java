@@ -8,6 +8,8 @@ import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.models.Piece;
 import coeusyk.game.chess.core.movegen.MovesGenerator;
 import coeusyk.game.chess.core.search.IterationInfo;
+import coeusyk.game.chess.core.search.QuietHistory;
+import coeusyk.game.chess.core.search.SearchNodeBudget;
 import coeusyk.game.chess.core.search.SearchResult;
 import coeusyk.game.chess.core.search.Searcher;
 import coeusyk.game.chess.core.search.TimeManager;
@@ -35,6 +37,7 @@ import org.slf4j.LoggerFactory;
 public class UciApplication {
     private static final Logger LOG = LoggerFactory.getLogger(UciApplication.class);
     private static final boolean SMP_DIAGNOSTICS = Boolean.getBoolean("vex.smp.diagnostics");
+    private static final boolean TIME_DIAGNOSTICS = Boolean.getBoolean("vex.time.diagnostics");
     private static final String ENGINE_NAME = "Vex";
     private static final String ENGINE_AUTHOR = "coeusyk";
     private static final int MATE_SCORE = 100_000;
@@ -49,11 +52,20 @@ public class UciApplication {
     // resolved lazily at go-time (resolveNnueNetworkForSearch), since EvalFile may
     // not be set yet, or may point to a file that fails to load — either falls back
     // to Classical with an info string rather than crashing (PRD US-2).
-    private String evalType = "Classical";
-    private String evalFile = "";
+    // Volatile because the search worker resolves the network after the command thread has applied later options.
+    private volatile String evalType = "Classical";
+    private volatile String evalFile = "";
     // PR C-3 (issue #187): gates the sampled rebuild assertion inside NnueEvaluator's
     // onMake (zero overhead when false) and the nnue features/acc/verify UCI commands.
     private boolean nnueDebug = false;
+    // Opt-in (default false): when true, an engine told EvalType=NNUE that cannot use the requested
+    // network ends the process (status 2) instead of falling back to Classical, so an NNUE experiment
+    // can never silently play Classical. It only covers what the engine is told: an option that arrives
+    // under a misspelled name is ignored under the UCI rules and leaves Classical selected.
+    private volatile boolean strictNnue = false;
+    // The raw value of the last EvalType setoption that was neither Classical nor NNUE (null once a
+    // valid value has been set). Only strict mode acts on it.
+    private volatile String rejectedEvalType;
     // Cache of the last successfully loaded network, keyed by evalFile's value at
     // load time, so a network isn't re-read from disk on every go.
     private NnueNetwork nnueNetwork;
@@ -63,6 +75,7 @@ public class UciApplication {
     @SuppressWarnings("unused") // UCI setoption stub — wired up when local Syzygy probing is added
     private String syzygyPath = "";
     private boolean syzygyOnline = false;
+    private OnlineSyzygyProber onlineSyzygyProber;
     private int syzygyProbeDepth = 1;
     private boolean syzygy50MoveRule = true;
 
@@ -74,15 +87,16 @@ public class UciApplication {
     private int bookVariance = 50;
     private int contempt = 0;
 
-    // Pondering
-    private volatile TimeManager activePonderTimeManager = null;
-    private int ponderActiveColor;
-    private long ponderWtime, ponderBtime, ponderWinc, ponderBinc;
-    private int ponderMoveNumber;
-
     // Shared transposition table — a single instance sized by Hash setoption,
     // cleared on ucinewgame, and injected into every Searcher (main + helpers).
     private final TranspositionTable sharedTT = new TranspositionTable(64, SMP_DIAGNOSTICS);
+
+    // Quiet history lives for a game: one table for the main searcher and one per Lazy SMP helper slot, handed to
+    // each new Searcher and cleared with the transposition table. A table is only ever touched by the thread that
+    // searches with it, and handleGo joins the previous worker and its helpers before a new go starts, so a
+    // table is never used by two searches at once.
+    private final QuietHistory mainQuietHistory = new QuietHistory();
+    private final java.util.List<QuietHistory> helperQuietHistories = new java.util.ArrayList<>();
     private final AtomicLong searchSequence = new AtomicLong();
 
     // Number of physical (logical) processors available to this JVM.
@@ -106,11 +120,55 @@ public class UciApplication {
     });
 
     private final AtomicBoolean stopRequested = new AtomicBoolean(false);
-    private volatile boolean searchRunning = false;
     private volatile Move latestIterativeBestMove;
     private volatile Thread searchThread;
 
+    /**
+     * Everything the command thread and the search worker share for one {@code go}. It is built on the command
+     * thread and published before the worker starts, so a {@code stop} or {@code ponderhit} that follows the
+     * {@code go} immediately always finds it. A search worker is the only thing that prints its own
+     * {@code bestmove}, and {@link #bestmoveEmitted} keeps that to one line. Forced-move and terminal answers have no
+     * worker: {@code handleGo} prints them synchronously, once.
+     */
+    private static final class GoSession {
+        /** {@code go infinite} and {@code go ponder}: no bestmove until {@code stop} or {@code ponderhit}. */
+        final boolean hold;
+        final boolean ponder;
+        /** Null for depth and infinite searches. For ponder it starts in ponder mode. */
+        final TimeManager timeManager;
+        final int maxDepth;
+        /** Node cap across main + helper threads, or <= 0 when unbounded. */
+        final long maxNodes;
+        volatile boolean ponderHit;
+        final AtomicBoolean bestmoveEmitted = new AtomicBoolean(false);
+
+        GoSession(boolean hold, boolean ponder, TimeManager timeManager,
+                  int maxDepth, long maxNodes) {
+            this.hold = hold;
+            this.ponder = ponder;
+            this.timeManager = timeManager;
+            this.maxDepth = maxDepth;
+            this.maxNodes = maxNodes;
+        }
+    }
+
+    private volatile GoSession session;
+    /**
+     * Identity of the evaluator the shared transposition table currently holds scores for: "Classical" or
+     * "NNUE:" plus the file path and the network's UUID. Written only by a search worker, before it starts any helper and
+     * after the previous worker has been joined, so no extra synchronization is needed (issue #259).
+     */
+    private String tableEvaluatorIdentity = "Classical";
+    /** Wakes a worker that is holding its bestmove back. Always set the flag first, then notify under this lock. */
+    private final Object holdMonitor = new Object();
+
     private static final int DEFAULT_BENCH_DEPTH = BenchRunner.DEFAULT_DEPTH;
+
+    /**
+     * Test seam (issue #268): keeps a finished search worker alive this long after it has printed its bestmove and
+     * drained its helpers, to simulate a worker that is slow to stop. Zero, and never set, in normal use.
+     */
+    private static final long TEST_DRAIN_DELAY_MS = Long.getLong("vex.test.drainDelayMs", 0L);
 
     public static void main(String[] args) throws IOException {
         // Heap cap sanity check — must run before any large allocation.
@@ -149,6 +207,7 @@ public class UciApplication {
                 app.evalFile = args[i + 1];
             }
         }
+        boolean reportSearchTiming = java.util.Arrays.asList(args).contains("--bench-timing");
         for (int i = 0; i < args.length; i++) {
             // --bench-raw: same 31-position suite/protocol as --bench, with the
             // per-node eval-timing instrumentation disabled (Phase 16 P16-2: a
@@ -164,7 +223,7 @@ public class UciApplication {
                     } catch (NumberFormatException ignored) {
                     }
                 }
-                app.runBench(depth, false);
+                app.runBench(depth, false, reportSearchTiming);
                 return;
             }
             if ("--bench".equals(args[i])) {
@@ -176,11 +235,15 @@ public class UciApplication {
                     } catch (NumberFormatException ignored) {
                     }
                 }
-                app.runBench(depth, true);
+                app.runBench(depth, true, reportSearchTiming);
                 return;
             }
         }
-        app.run();
+        try {
+            app.run();
+        } finally {
+            app.openingBook.close();
+        }
     }
 
     private void run() throws IOException {
@@ -188,6 +251,8 @@ public class UciApplication {
 
         String line;
         while ((line = in.readLine()) != null) {
+            // The request clock starts here, before any parsing or search setup, so a go is charged for all of it.
+            long receivedNanos = System.nanoTime();
             line = line.trim();
             if (line.isEmpty()) {
                 continue;
@@ -214,29 +279,31 @@ public class UciApplication {
                 System.out.println("option name EvalType type combo default Classical var Classical var NNUE");
                 System.out.println("option name EvalFile type string default <empty>");
                 System.out.println("option name NnueDebug type check default false");
+                System.out.println("option name StrictNnue type check default false");
                 System.out.println("uciok");
             } else if ("isready".equals(line)) {
+                enforceStrictNnue();
                 System.out.println("readyok");
             } else if ("ucinewgame".equals(line)) {
-                if (stopAndJoinSearch()) {
-                    board = new Board();
-                    // Full TT clear (not just age-bump) ensures no stale entries from
-                    // the previous game are visible to the next game's search.
-                    sharedTT.clear();
-                    // Searcher history is reset by constructing a new Searcher per go.
-                    openingBook.close();
-                    activePonderTimeManager = null;
-                } else {
-                    System.out.println("info string ucinewgame skipped: search did not stop within 2000 ms");
-                }
+                drainSearch();
+                board = new Board();
+                // Full TT clear (not just age-bump) ensures no stale entries from
+                // the previous game are visible to the next game's search.
+                sharedTT.clear();
+                // Quiet history is per game, so it is cleared here. Killers and correction history still start
+                // empty because a new Searcher is constructed per go.
+                clearQuietHistories();
+                openingBook.close();
+                session = null;
             } else if (line.startsWith("position")) {
-                stopRequested.set(true);
                 handlePosition(line);
             } else if (line.startsWith("setoption")) {
                 handleSetOption(line);
             } else if (line.startsWith("go")) {
-                handleGo(line);
+                enforceStrictNnue();
+                handleGo(line, receivedNanos);
             } else if (line.startsWith("bench")) {
+                enforceStrictNnue();
                 String[] benchParts = line.split("\\s+");
                 int benchDepth = DEFAULT_BENCH_DEPTH;
                 if (benchParts.length > 1) {
@@ -248,26 +315,47 @@ public class UciApplication {
                 }
                 runBench(benchDepth, true);
             } else if ("stop".equals(line)) {
-                stopRequested.set(true);
-                if (!searchRunning) {
-                    emitBestMove(latestIterativeBestMove);
-                }
+                // The running search prints its own bestmove. A stop with nothing running prints nothing.
+                requestStop();
             } else if ("ponderhit".equals(line)) {
-                TimeManager tm = activePonderTimeManager;
-                if (tm != null) {
-                    tm.configurePonderHit(ponderActiveColor, ponderWtime, ponderBtime, ponderWinc, ponderBinc, ponderMoveNumber);
-                    activePonderTimeManager = null;
-                }
+                handlePonderHit(receivedNanos);
             } else if ("quit".equals(line)) {
-                stopRequested.set(true);
                 break;
             } else if ("eval".equals(line)) {
+                enforceStrictNnue();
                 handleEval();
             } else if (line.startsWith("nnue ")) {
+                enforceStrictNnue();
                 handleNnueDebug(line);
             }
 
             System.out.flush();
+        }
+        // quit or end of input: ask the worker to stop and give it up to 2 s to print its bestmove and drain its
+        // helpers. Then the process exits regardless: the worker and the helpers are daemon threads, so none of
+        // them can outlive it, and a worker that is still busy is simply abandoned with the JVM.
+        requestStop();
+        stopAndJoinSearch();
+        closeOnlineSyzygyProber();
+        System.out.flush();
+    }
+
+    // One prober per session keeps its position cache and HTTP client across `go` commands. The
+    // 50-move flag is fixed at construction, so a change of that option builds a fresh one.
+    private OnlineSyzygyProber onlineSyzygyProber() {
+        if (onlineSyzygyProber != null && onlineSyzygyProber.respects50MoveRule() != syzygy50MoveRule) {
+            closeOnlineSyzygyProber();
+        }
+        if (onlineSyzygyProber == null) {
+            onlineSyzygyProber = new OnlineSyzygyProber(syzygy50MoveRule);
+        }
+        return onlineSyzygyProber;
+    }
+
+    private void closeOnlineSyzygyProber() {
+        if (onlineSyzygyProber != null) {
+            onlineSyzygyProber.close();
+            onlineSyzygyProber = null;
         }
     }
 
@@ -375,6 +463,8 @@ public class UciApplication {
         if (parts.length < 2) {
             return;
         }
+        // The worker probes the opening book, which the reopen guard below can touch.
+        drainSearch();
 
         int index = 1;
         if ("startpos".equals(parts[index])) {
@@ -471,12 +561,9 @@ public class UciApplication {
             try {
                 int value = Integer.parseInt(valuePart);
                 int newHashSizeMb = Math.max(1, Math.min(65536, value));
-                if (stopAndJoinSearch()) {
-                    sharedTT.resize(newHashSizeMb);
-                    hashSizeMb = newHashSizeMb;
-                } else {
-                    System.out.println("info string Hash resize skipped: search did not stop within 2000 ms");
-                }
+                drainSearch();
+                sharedTT.resize(newHashSizeMb);
+                hashSizeMb = newHashSizeMb;
             } catch (NumberFormatException ignored) {
             }
         } else if ("multipv".equals(optionNameLower)) {
@@ -495,6 +582,11 @@ public class UciApplication {
             syzygyPath = valuePart.trim();
         } else if ("syzygyonline".equals(optionNameLower)) {
             syzygyOnline = "true".equalsIgnoreCase(valuePart);
+            if (!syzygyOnline) {
+                // The worker creates and uses the prober, so wait for it before closing, as Hash does.
+                drainSearch();
+                closeOnlineSyzygyProber();
+            }
         } else if ("syzygyprobedepth".equals(optionNameLower)) {
             try {
                 int value = Integer.parseInt(valuePart);
@@ -526,6 +618,7 @@ public class UciApplication {
                         trimmed.replaceAll("[\r\n\t]", "_"));
                 return;
             }
+            drainSearch();
             bookFile = trimmed;
             openNewBook();
         } else if ("bookdepth".equals(optionNameLower)) {
@@ -535,8 +628,12 @@ public class UciApplication {
             }
         } else if ("bookvariance".equals(optionNameLower)) {
             try {
-                bookVariance = Math.max(0, Math.min(100, Integer.parseInt(valuePart)));
+                int newVariance = Math.max(0, Math.min(100, Integer.parseInt(valuePart)));
+                drainSearch();
+                bookVariance = newVariance;
+                OpeningBook previous = openingBook;
                 openingBook = new OpeningBook(bookVariance);
+                previous.close();
                 openNewBook();
             } catch (NumberFormatException ignored) {
             }
@@ -549,11 +646,14 @@ public class UciApplication {
             String trimmed = valuePart.trim();
             if ("classical".equalsIgnoreCase(trimmed)) {
                 evalType = "Classical";
+                rejectedEvalType = null;
             } else if ("nnue".equalsIgnoreCase(trimmed)) {
                 // Whether this actually resolves to NNUE (valid EvalFile, loads OK) is
                 // decided lazily at go-time — EvalFile may not be set yet.
                 evalType = "NNUE";
+                rejectedEvalType = null;
             } else {
+                rejectedEvalType = trimmed;
                 System.out.println("info string Unknown EvalType value '" + trimmed
                         + "' — expected Classical or NNUE. Keeping " + evalType + ".");
             }
@@ -561,6 +661,8 @@ public class UciApplication {
             evalFile = valuePart.trim();
         } else if ("nnuedebug".equals(optionNameLower)) {
             nnueDebug = "true".equalsIgnoreCase(valuePart);
+        } else if ("strictnnue".equals(optionNameLower)) {
+            strictNnue = "true".equalsIgnoreCase(valuePart.trim());
         }
         // Unknown options are silently ignored per UCI spec.
     }
@@ -652,35 +754,71 @@ public class UciApplication {
         }
     }
 
-    private void handleGo(String command) {
-        if (!stopAndJoinSearch()) return;
+    /**
+     * Why strict mode cannot use the evaluator the options ask for, or null when strict mode is off or the
+     * request can be honoured. A network that loads is cached exactly as the normal resolver does, so the
+     * search that follows uses it without reading the file again. Never reports the "falling back" lines
+     * of the non-strict path: strict mode has no fallback.
+     */
+    String strictNnueFailure() {
+        if (!strictNnue) {
+            return null;
+        }
+        if (rejectedEvalType != null) {
+            return "unknown EvalType value '" + rejectedEvalType + "', expected Classical or NNUE";
+        }
+        if (!"NNUE".equals(evalType)) {
+            return null;
+        }
+        if (evalFile.isEmpty()) {
+            return "EvalType=NNUE was requested but EvalFile is not set";
+        }
+        if (nnueNetwork != null && evalFile.equals(loadedNnueFilePath)) {
+            return null;
+        }
+        try {
+            NnueNetwork loaded = NnueNetwork.load(Path.of(evalFile));
+            nnueNetwork = loaded;
+            loadedNnueFilePath = evalFile;
+            System.out.println("info string NNUE network loaded: " + loaded.networkUuid());
+            return null;
+        } catch (Exception e) {
+            nnueNetwork = null;
+            loadedNnueFilePath = null;
+            return "cannot load EvalFile '" + evalFile + "': " + e.getMessage();
+        }
+    }
+
+    /** Ends the process (status 2) when strict mode cannot honour the requested evaluator. */
+    private void enforceStrictNnue() {
+        String failure = strictNnueFailure();
+        if (failure != null) {
+            System.out.println("info string NNUE strict mode: " + failure);
+            System.out.flush();
+            System.exit(2);
+        }
+    }
+
+    private void handleGo(String command, long receivedNanos) {
+        drainSearch();
 
         long searchId = SMP_DIAGNOSTICS ? searchSequence.incrementAndGet() : 0L;
         stopRequested.set(false);
         latestIterativeBestMove = null;
 
-        // Detect ponder flag and save time params for ponderhit reconfiguration.
         String[] goParts = command.split("\\s+");
         boolean isGoPonder = contains(goParts, "ponder");
-        if (isGoPonder) {
-            ponderActiveColor = board.getActiveColor();
-            ponderWtime = parseLongArg(goParts, "wtime", 0L);
-            ponderBtime = parseLongArg(goParts, "btime", 0L);
-            ponderWinc  = parseLongArg(goParts, "winc",  0L);
-            ponderBinc  = parseLongArg(goParts, "binc",  0L);
-            ponderMoveNumber = (board.boardStates.size() - 1) / 2;
-        }
-
-        String positionSnapshot = board.boardStates.get(board.boardStates.size() - 1);
-        Board searchBoard = new Board(positionSnapshot);
-        searchBoard.setSearchMode(true);
+        // go infinite and go ponder answer only after stop (or ponderhit), however early the search finishes.
+        boolean hold = isGoPonder || contains(goParts, "infinite");
+        Board.SearchSnapshot snapshot = board.snapshotForSearch();
+        Board searchBoard = snapshot.newBoard();
 
         // Forced move detection: if exactly one legal move exists, play it
         // immediately without entering the search. Saves clock time in positions
         // where there is no choice (e.g. single legal reply to check).
-        // Skip in ponder mode — the ponder position needs a full search.
+        // Skip in ponder and infinite mode: they are held until stop or ponderhit.
         List<Move> legalMoves = new MovesGenerator(searchBoard).getActiveMoves(searchBoard.getActiveColor());
-        if (!isGoPonder && legalMoves.size() == 1) {
+        if (!hold && legalMoves.size() == 1) {
             Move forcedMove = legalMoves.get(0);
             emitBestMove(forcedMove);
             System.out.flush();
@@ -701,14 +839,78 @@ public class UciApplication {
             return;
         }
 
-        searchRunning = true;
-        Thread worker = new Thread(() -> runSearch(command, searchBoard, searchId, legalMoves), "uci-search-thread");
+        // Built and published here, before the worker exists, so ponderhit and stop can never beat it.
+        GoLimits goLimits = parseGoLimits(goParts);
+        TimeManager timeManager = goLimits.hold && !isGoPonder
+                ? null : buildTimeManager(goParts, searchBoard, isGoPonder, receivedNanos);
+        int resolvedMaxDepth = resolveMaxDepth(goLimits, timeManager != null, goParts);
+        GoSession goSession = new GoSession(goLimits.hold, isGoPonder, timeManager,
+                resolvedMaxDepth, goLimits.nodes);
+        session = goSession;
+        Thread worker = new Thread(() -> runSearch(command, snapshot, searchBoard, searchId, legalMoves, goSession),
+                "uci-search-thread");
         worker.setDaemon(true);
         searchThread = worker;
         worker.start();
     }
 
-    private void runSearch(String command, Board searchBoard, long searchId, List<Move> rootLegalMoves) {
+    /**
+     * Time control for a go command, or null when it is a depth, nodes, or infinite search.
+     * The manager keeps {@code receivedNanos} as its clock origin, so everything between the request
+     * and the search is charged.
+     */
+    TimeManager buildTimeManager(String[] parts, Board searchBoard, boolean ponder, long receivedNanos) {
+        TimeManager manager;
+        if (contains(parts, "movetime")) {
+            manager = new TimeManager();
+            manager.setMoveOverheadMs(moveOverheadMs);
+            manager.configureMovetime(parseLongArg(parts, "movetime", 1000L));
+        } else if (contains(parts, "wtime") || contains(parts, "btime")) {
+            manager = new TimeManager();
+            manager.setMoveOverheadMs(moveOverheadMs);
+            int moveNumber = Math.max(1, searchBoard.getFullMoves()) - 1;
+            manager.configureClock(searchBoard.getActiveColor(),
+                    parseLongArg(parts, "wtime", 0L), parseLongArg(parts, "btime", 0L),
+                    parseLongArg(parts, "winc", 0L), parseLongArg(parts, "binc", 0L), moveNumber);
+        } else {
+            return null;
+        }
+        manager.markRequestReceived(receivedNanos);
+        if (ponder) {
+            manager.configurePonder();
+        }
+        return manager;
+    }
+
+    private void handlePonderHit(long receivedNanos) {
+        GoSession current = session;
+        if (current == null || !current.ponder || current.ponderHit) {
+            return;
+        }
+        if (current.timeManager != null) {
+            current.timeManager.configurePonderHit(receivedNanos);
+        }
+        synchronized (holdMonitor) {
+            current.ponderHit = true;
+            holdMonitor.notifyAll();
+        }
+    }
+
+    /** Blocks a held search's bestmove until stop, ponderhit (ponder only) or a state change asks it to end. */
+    private void awaitRelease(GoSession current) {
+        synchronized (holdMonitor) {
+            try {
+                while (!stopRequested.get() && !(current.ponder && current.ponderHit)) {
+                    holdMonitor.wait();
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    private void runSearch(String command, Board.SearchSnapshot snapshot, Board searchBoard, long searchId,
+                           List<Move> rootLegalMoves, GoSession goSession) {
         // Per-search abort flag for Lazy SMP helper threads.
         // Separate from the global stopRequested so setting it to true at the end
         // of this search does not bleed into the next search cycle.
@@ -724,6 +926,33 @@ public class UciApplication {
         Move bestMoveToEmit = null;
         SearchResult result = null;
         try {
+            // Resolved once per go (not once per thread) so any fallback info string
+            // prints exactly once; each thread below still gets its own NnueEvaluator
+            // instance — never the same instance shared across threads.
+            NnueNetwork nnueNetworkForSearch = resolveNnueNetworkForSearch();
+            // The check at go ran on the command thread. An EvalFile or EvalType option that arrived after it
+            // (UCI forbids setoption during a search, but nothing here enforces that) must not turn a strict
+            // NNUE request into a Classical search, so strict mode re-checks where the network is resolved.
+            if (nnueNetworkForSearch == null) {
+                enforceStrictNnue();
+            }
+            // Issue #259: the shared table's entries are scores from one particular evaluator, and its
+            // key does not say which. When the effective evaluator changes (Classical or NNUE, or a
+            // different network, after any fallback has been applied) the entries are meaningless to
+            // the next search, so clear them. This runs before any helper of this search is submitted
+            // and after handleGo has joined the previous worker and its helpers, so nothing is
+            // reading or writing the table while it is cleared.
+            // The file path is part of the identity because the UUID inside a file is only unique if every
+            // tool that writes networks makes it so: a copied or hand-edited header would otherwise let two
+            // different networks share one.
+            String evaluatorIdentity = nnueNetworkForSearch == null
+                    ? "Classical" : "NNUE:" + evalFile + "#" + nnueNetworkForSearch.networkUuid();
+            if (!evaluatorIdentity.equals(tableEvaluatorIdentity)) {
+                sharedTT.clear();
+                clearQuietHistories();
+                tableEvaluatorIdentity = evaluatorIdentity;
+                System.out.println("info string transposition table cleared: evaluator changed");
+            }
             // --- Lazy SMP: launch N-1 helper threads before the main search ---
             // Each helper runs an independent iterative-deepening loop on its own
             // Board copy, all sharing the same TranspositionTable.  Helpers stop
@@ -744,14 +973,12 @@ public class UciApplication {
                 smpDiagnostic("search=" + searchId + " event=begin threads=" + threads
                         + " helpers=" + effectiveHelpers + " available_cores=" + AVAILABLE_CORES);
             }
-            // Resolved once per go (not once per thread) so any fallback info string
-            // prints exactly once; each thread below still gets its own NnueEvaluator
-            // instance — never the same instance shared across threads.
-            NnueNetwork nnueNetworkForSearch = resolveNnueNetworkForSearch();
+            final SearchNodeBudget nodeBudget = goSession.maxNodes > 0L
+                    ? (effectiveHelpers > 0
+                        ? SearchNodeBudget.shared(goSession.maxNodes)
+                        : SearchNodeBudget.unshared(goSession.maxNodes))
+                    : null;
             if (effectiveHelpers > 0) {
-                // Snapshot the current position string from the board so each
-                // helper can create an independent Board without sharing state.
-                String positionFen = searchBoard.boardStates.get(searchBoard.boardStates.size() - 1);
                 for (int i = 1; i <= effectiveHelpers; i++) {
                     // Stagger start depths per spec:
                     //   odd-indexed helpers (1, 3, 5,...) start at depth (i/2)+2
@@ -760,6 +987,7 @@ public class UciApplication {
                     // diverge earlier, improving TT utilisation.
                     final int startDepth = (i % 2 == 1) ? (i / 2) + 2 : 1;
                     final int helperId = i;
+                    final QuietHistory helperQuietHistory = helperQuietHistory(i);
                     long submittedNanos = SMP_DIAGNOSTICS ? System.nanoTime() : 0L;
                     if (SMP_DIAGNOSTICS) {
                         helperSubmissions.incrementAndGet();
@@ -781,19 +1009,24 @@ public class UciApplication {
                         try {
                             Searcher helper = new Searcher();
                             helper.setSharedTranspositionTable(sharedTT);
+                            helper.setQuietHistory(helperQuietHistory);
                             helper.setPawnHashSizeMb(pawnHashSizeMb);
                             helper.setContempt(contempt);
                             if (nnueNetworkForSearch != null) {
                                 helper.setEvaluatorStrategy(newSearchNnueEvaluator(nnueNetworkForSearch));
                             }
-                            Board helperBoard = new Board(positionFen);
-                            helperBoard.setSearchMode(true);
+                            if (nodeBudget != null) {
+                                helper.setNodeBudget(nodeBudget);
+                            }
+                            java.util.function.BooleanSupplier helperStop = nodeBudget != null
+                                    ? () -> helperAbort.get() || stopRequested.get() || nodeBudget.isExhausted()
+                                    : () -> helperAbort.get() || stopRequested.get();
                             helperResult = helper.iterativeDeepening(
-                                    helperBoard,
-                                    MAX_SEARCH_DEPTH,
+                                    snapshot.newBoard(),
+                                    goSession.maxDepth,
                                     startDepth,
-                                    () -> helperAbort.get() || stopRequested.get(),
-                                    () -> helperAbort.get() || stopRequested.get(),
+                                    helperStop,
+                                    helperStop,
                                     null
                             );
                         } catch (Exception e) {
@@ -861,8 +1094,9 @@ public class UciApplication {
             // Opening book probe — skip when pondering (we're searching the opponent's position).
             // Book is guaranteed open if handlePosition() ran before this go (see reopen guard there).
             if (ownBook && !isPonder) {
-                int halfMoves = searchBoard.boardStates.size() - 1;
-                if (halfMoves < bookDepth * 2) {
+                long halfMoves = 2L * (Math.max(1, searchBoard.getFullMoves()) - 1)
+                        + (Piece.isWhite(searchBoard.getActiveColor()) ? 0 : 1);
+                if (halfMoves < bookDepth * 2L) {
                     Move bookMove = openingBook.probe(searchBoard);
                     if (bookMove != null) {
                         bestMoveToEmit = bookMove;
@@ -873,6 +1107,7 @@ public class UciApplication {
 
             Searcher searcher = new Searcher();
             searcher.setSharedTranspositionTable(sharedTT);
+            searcher.setQuietHistory(mainQuietHistory);
             searcher.setPawnHashSizeMb(pawnHashSizeMb);
             searcher.setContempt(contempt);
             if (nnueNetworkForSearch != null) {
@@ -884,7 +1119,7 @@ public class UciApplication {
 
             // Configure Syzygy probing
             if (syzygyOnline) {
-                searcher.setSyzygyProber(new OnlineSyzygyProber(syzygy50MoveRule));
+                searcher.setSyzygyProber(onlineSyzygyProber());
                 searcher.setSyzygyProbeDepth(syzygyProbeDepth);
                 searcher.setSyzygy50MoveRule(syzygy50MoveRule);
             }
@@ -894,55 +1129,40 @@ public class UciApplication {
                 searcher.setSearchMoves(searchMovesList);
             }
 
-            if (contains(parts, "movetime")) {
-                long movetime = parseLongArg(parts, "movetime", 1000L);
-                TimeManager manager = new TimeManager();
-                manager.setMoveOverheadMs(moveOverheadMs);
-                manager.configureMovetime(movetime);
-                if (isPonder) {
-                    manager.configurePonder();
-                    activePonderTimeManager = manager;
-                }
-                result = searcher.searchWithTimeManager(
-                        searchBoard,
-                        64,
-                        manager,
-                        stopRequested::get,
-                        this::printInfoLine
-                );
-            } else if (contains(parts, "wtime") || contains(parts, "btime")) {
-                long wtime = parseLongArg(parts, "wtime", 0L);
-                long btime = parseLongArg(parts, "btime", 0L);
-                long winc = parseLongArg(parts, "winc", 0L);
-                long binc = parseLongArg(parts, "binc", 0L);
+            if (nodeBudget != null) {
+                searcher.setNodeBudget(nodeBudget);
+            }
+            java.util.function.BooleanSupplier searchStop = nodeBudget != null
+                    ? () -> stopRequested.get() || nodeBudget.isExhausted()
+                    : stopRequested::get;
 
-                TimeManager manager = new TimeManager();
-                manager.setMoveOverheadMs(moveOverheadMs);
-                int moveNumber = (searchBoard.boardStates.size() - 1) / 2;
-                manager.configureClock(searchBoard.getActiveColor(), wtime, btime, winc, binc, moveNumber);
-                if (isPonder) {
-                    manager.configurePonder();
-                    activePonderTimeManager = manager;
-                }
+            if (goSession.timeManager != null) {
                 result = searcher.searchWithTimeManager(
                         searchBoard,
-                        64,
-                        manager,
-                        stopRequested::get,
+                        goSession.maxDepth,
+                        goSession.timeManager,
+                        searchStop,
                         this::printInfoLine
                 );
             } else {
-                int depth = parseDepthArg(parts, "depth", 4);
                 result = searcher.iterativeDeepening(
                         searchBoard,
-                        depth,
-                        stopRequested::get,
-                        stopRequested::get,
+                        goSession.maxDepth,
+                        searchStop,
+                        searchStop,
                         this::printInfoLine
                 );
             }
 
             bestMoveToEmit = result.bestMove() != null ? result.bestMove() : latestIterativeBestMove;
+            if (TIME_DIAGNOSTICS) {
+                // Opt-in measurement line for time-management work; stderr only, so UCI stdout is untouched.
+                var tm = goSession.timeManager;
+                System.err.println("TIMEDIAG " + searcher.timeStats().toLine(result.depthReached(),
+                        tm != null ? tm.elapsedMs() : -1L,
+                        tm != null ? tm.getSoftLimitMs() : -1L,
+                        tm != null ? tm.getHardLimitMs() : -1L));
+            }
         } finally {
             // Emit the main-thread result promptly, then drain owned helpers before
             // marking this search idle. UCI mutations join this thread as the
@@ -951,13 +1171,22 @@ public class UciApplication {
                 helperAbortNanos.compareAndSet(0L, System.nanoTime());
             }
             helperAbort.set(true);
-            activePonderTimeManager = null;
             Move ponderMove = result != null ? result.ponderMove() : null;
-            Move toEmit = bestMoveToEmit != null ? bestMoveToEmit : latestIterativeBestMove;
+            Move found = bestMoveToEmit != null ? bestMoveToEmit : latestIterativeBestMove;
+            // Aborted before depth 1 finished: a null move is only right for a terminal position.
+            Move toEmit = found == null && !rootLegalMoves.isEmpty() ? rootLegalMoves.get(0) : found;
+            if (goSession.hold) {
+                if (SMP_DIAGNOSTICS) {
+                    smpDiagnostic("search=" + searchId + " event=hold");
+                }
+                awaitRelease(goSession);
+            }
             if (SMP_DIAGNOSTICS) {
                 bestmoveNanos.set(System.nanoTime());
             }
-            emitBestMove(toEmit, ponderMove);
+            if (goSession.bestmoveEmitted.compareAndSet(false, true)) {
+                emitBestMove(toEmit, ponderMove);
+            }
             System.out.flush();
             if (SMP_DIAGNOSTICS) {
                 String source = result != null && result.bestMove() != null ? "main-result"
@@ -1013,14 +1242,74 @@ public class UciApplication {
                         + " drain_elapsed_ns=" + (drainedNanos - searchStartedNanos)
                         + " hashfull=" + sharedTT.hashfull());
             }
-            searchRunning = false;
+            if (TEST_DRAIN_DELAY_MS > 0) {
+                try {
+                    Thread.sleep(TEST_DRAIN_DELAY_MS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
         }
     }
 
+    private void requestStop() {
+        stopRequested.set(true);
+        synchronized (holdMonitor) {
+            holdMonitor.notifyAll();
+        }
+    }
+
+    /**
+     * Stops the running search and waits for its worker, and through it the helpers, to finish. It waits as long as
+     * that takes: a command that changes engine state, or starts the next search, must never overlap the old worker,
+     * and skipping or dropping it would leave the next command running against stale state. Only quit and end of
+     * input use the bounded {@link #stopAndJoinSearch()} on its own.
+     */
+    /** The history table of Lazy SMP helper slot {@code slot} (1-based), created on first use. Called by the search worker. */
+    private QuietHistory helperQuietHistory(int slot) {
+        synchronized (helperQuietHistories) {
+            while (helperQuietHistories.size() < slot) {
+                helperQuietHistories.add(new QuietHistory());
+            }
+            return helperQuietHistories.get(slot - 1);
+        }
+    }
+
+    /** Forgets all quiet history. Callers run it with no search active (after drainSearch, or in the worker before helpers start). */
+    private void clearQuietHistories() {
+        mainQuietHistory.clear();
+        synchronized (helperQuietHistories) {
+            for (QuietHistory history : helperQuietHistories) {
+                history.clear();
+            }
+        }
+    }
+
+    private void drainSearch() {
+        if (stopAndJoinSearch()) {
+            return;
+        }
+        System.out.println("info string search is slow to stop, waiting for it before continuing");
+        System.out.flush();
+        Thread current = searchThread;
+        boolean interrupted = false;
+        while (current.isAlive()) {
+            try {
+                current.join();
+            } catch (InterruptedException e) {
+                interrupted = true; // keep waiting: giving up here would let the next command overlap the worker
+            }
+        }
+        if (interrupted) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /** Bounded: asks the worker to stop and waits up to 2 s. True if it has finished. */
     private boolean stopAndJoinSearch() {
         Thread current = searchThread;
         if (current == null) return true;
-        stopRequested.set(true);
+        requestStop();
         try {
             current.join(2000);
         } catch (InterruptedException e) {
@@ -1042,22 +1331,26 @@ public class UciApplication {
     }
 
     private void runBench(int depth, boolean instrumentationEnabled) {
+        runBench(depth, instrumentationEnabled, false);
+    }
+
+    private void runBench(int depth, boolean instrumentationEnabled, boolean reportSearchTiming) {
         if (!"NNUE".equals(evalType)) {
-            new BenchRunner().run(depth, null, "Classical", instrumentationEnabled);
+            new BenchRunner().run(depth, null, "Classical", instrumentationEnabled, reportSearchTiming);
             return;
         }
         NnueNetwork network = resolveNnueNetworkForSearch();
         if (network == null) {
             // resolveNnueNetworkForSearch() already printed its own fallback info string.
-            new BenchRunner().run(depth, null, "Classical", instrumentationEnabled);
+            new BenchRunner().run(depth, null, "Classical", instrumentationEnabled, reportSearchTiming);
             return;
         }
         new BenchRunner().run(depth, () -> new NnueEvaluator(network),
-                "NNUE (" + network.networkUuid() + ")", instrumentationEnabled);
+                "NNUE (" + network.networkUuid() + ")", instrumentationEnabled, reportSearchTiming);
     }
 
     private void printInfoLine(IterationInfo info) {
-        if (info.multipv() == 1 && !info.pv().isEmpty()) {
+        if (info.completed() && info.multipv() == 1 && !info.pv().isEmpty()) {
             latestIterativeBestMove = info.pv().get(0);
         }
 
@@ -1175,6 +1468,29 @@ public class UciApplication {
         long rawDepth = parseLongArg(parts, key, fallback);
         long clampedDepth = Math.max(1L, Math.min((long) MAX_SEARCH_DEPTH, rawDepth));
         return (int) clampedDepth;
+    }
+
+    private record GoLimits(boolean hold, boolean hasDepth, int depth, long nodes) {
+    }
+
+    private GoLimits parseGoLimits(String[] parts) {
+        boolean hold = contains(parts, "ponder") || contains(parts, "infinite");
+        boolean hasDepth = contains(parts, "depth");
+        int depth = hasDepth ? parseDepthArg(parts, "depth", 4) : 0;
+        long nodes = contains(parts, "nodes")
+                ? Math.max(1L, parseLongArg(parts, "nodes", 1L))
+                : 0L;
+        return new GoLimits(hold, hasDepth, depth, nodes);
+    }
+
+    private int resolveMaxDepth(GoLimits limits, boolean hasTimeManager, String[] parts) {
+        if (limits.nodes() > 0L) {
+            return limits.hasDepth() ? limits.depth() : MAX_SEARCH_DEPTH;
+        }
+        if (hasTimeManager) {
+            return 64;
+        }
+        return parseDepthArg(parts, "depth", limits.hold() ? MAX_SEARCH_DEPTH : 4);
     }
 
     private List<Move> parseSearchMoves(String[] parts, Board searchBoard) {

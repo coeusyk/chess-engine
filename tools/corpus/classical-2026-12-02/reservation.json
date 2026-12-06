@@ -1,0 +1,14 @@
+{
+  "reserved_before_training_data_construction": [
+    {
+      "id": "singular-296",
+      "sha256": "7de37e7903ec19fb8b0f81171cefd5f6a3863cbaa1a04fd6d7589018c15fcf59",
+      "games": 10768
+    },
+    {
+      "id": "pr315-sprt",
+      "sha256": "08b00c22fac9dcb394c882afa491aa9b812af604e0941092d9e255dc38d30e2e",
+      "games": 3114
+    }
+  ]
+}

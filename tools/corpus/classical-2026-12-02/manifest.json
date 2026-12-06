@@ -1,0 +1,234 @@
+{
+  "seed": 22,
+  "split_percent": {
+    "train": 80,
+    "validation": 10,
+    "test": 10
+  },
+  "admit_interrupted_sources": true,
+  "admitted_quarantine_sources": [
+    "mate-tt-sprt-2026-11-28/match.pgn",
+    "vex-followup/20261124T1102Z/singular-296/match.pgn",
+    "vex-followup/20261127T0100Z/fixed-260/match.pgn"
+  ],
+  "excluded_quarantined_sources": [
+    "pr315-sprt-2026-11-29/out/match.pgn"
+  ],
+  "source_validation": [
+    {
+      "source": "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn",
+      "state": "COMPLETE_BOUNDARY",
+      "quarantined": false,
+      "reasons": [],
+      "games_parsed": 13123
+    },
+    {
+      "source": "mate-tt-sprt-2026-11-28/match.pgn",
+      "state": "INTERRUPTED",
+      "quarantined": true,
+      "reasons": [
+        "6 game(s) unterminated and no SPRT boundary was reached"
+      ],
+      "games_parsed": 12112
+    },
+    {
+      "source": "see-262/20261123T114009/match.pgn",
+      "state": "COMPLETE_BOUNDARY",
+      "quarantined": false,
+      "reasons": [],
+      "games_parsed": 5718
+    },
+    {
+      "source": "tt-266/20261124T120052/match.pgn",
+      "state": "COMPLETE_BOUNDARY",
+      "quarantined": false,
+      "reasons": [],
+      "games_parsed": 3557
+    },
+    {
+      "source": "vex-followup/20261127T0100Z/fixed-260/match.pgn",
+      "state": "INTERRUPTED",
+      "quarantined": true,
+      "reasons": [
+        "the log does not end with 'Finished match'",
+        "1 orphan opening game(s): the opening pairs are not complete",
+        "1217 finished games, fewer than the expected 4000"
+      ],
+      "games_parsed": 1217
+    },
+    {
+      "source": "vex-followup/20261124T1102Z/aa1000/match.pgn",
+      "state": "COMPLETE_CAP",
+      "quarantined": false,
+      "reasons": [],
+      "games_parsed": 1000
+    },
+    {
+      "source": "vex-followup/20261124T1102Z/singular-296/match.pgn",
+      "state": "INTERRUPTED",
+      "quarantined": true,
+      "reasons": [
+        "6 game(s) ended abandoned or disconnected",
+        "5 game(s) unterminated and no SPRT boundary was reached"
+      ],
+      "games_parsed": 10768
+    },
+    {
+      "source": "pr315-sprt-2026-11-29/out/match.pgn",
+      "state": "INVALID_EVIDENCE",
+      "quarantined": true,
+      "reasons": [
+        "the log and the PGN disagree about the games: 1 in the log only, 0 in the PGN only"
+      ],
+      "games_parsed": 3114
+    }
+  ],
+  "reservation_sha256": "422270ea4c106cae33a81561f5dd410da995d58eb3d3cb119330b5983c4ac537",
+  "training_inputs": [
+    {
+      "id": "phase21-stage6",
+      "sha256": "d864cbe5e1648c69a0c64f9fca4d3b62fbe72abb43aeb82ba21e5f08afb356d5",
+      "engine_jars": {
+        "candidate.jar": "4018a032ca64b80b588a9d0912f5fdac366424089c6750a08c2ef6723665d875",
+        "control.jar": "b54ed03dc6960352c299927a405c89a9b550b9583079aa6bcf883e4c1dc014f2"
+      }
+    },
+    {
+      "id": "mate-tt-337",
+      "sha256": "9f5ea7bfa7c7a9bd1b0624789af3eb174361142c18d2fdd0efeb0154d8a48a14",
+      "engine_jars": {}
+    },
+    {
+      "id": "see-262",
+      "sha256": "c7bcbeec1c9652d6850ee5c9b5eb09e6e7c4924cf55a8d30f7ab4682cda6a172",
+      "engine_jars": {
+        "base.jar": "207ab495e44dc0946f1af65e8e06d50d16a6baa00c56063ab5d7f9f0f8e2dba4"
+      }
+    },
+    {
+      "id": "tt-266",
+      "sha256": "f4dae62f41c308ca3eda2958a09fd6a793e133eff5bd41614aa0c85884ca2bc0",
+      "engine_jars": {
+        "base.jar": "cabf6a805bb5335bd28a19f4ea03648c31702be73ae833769c46fbd3e5cf6f9b"
+      }
+    },
+    {
+      "id": "fixed-260",
+      "sha256": "5db882cdf49cf34e71eb0dd73ad2c094422ee63693f07d37e7066b0f86b87309",
+      "engine_jars": {
+        "base.jar": "93d746ff8ad10b5c7310f960949611156548abca1f11e6ca98f2014c9fa8143b"
+      }
+    },
+    {
+      "id": "aa-1000",
+      "sha256": "f80319e789c484dfde5ae2dea3842475d2d7b561cb2a4660c27887cb9fd00aa1",
+      "engine_jars": {}
+    }
+  ],
+  "confirmation_inputs": [
+    {
+      "id": "singular-296",
+      "sha256": "7de37e7903ec19fb8b0f81171cefd5f6a3863cbaa1a04fd6d7589018c15fcf59",
+      "games": 10768
+    },
+    {
+      "id": "pr315-sprt",
+      "sha256": "08b00c22fac9dcb394c882afa491aa9b812af604e0941092d9e255dc38d30e2e",
+      "games": 3114
+    }
+  ],
+  "training": {
+    "games_after_dedup": 36720,
+    "duplicate_games_removed": 7,
+    "games_from_quarantined_sources": 13324,
+    "terminations": {
+      "adjudication": 23531,
+      "natural": 13167,
+      "time_forfeit": 1,
+      "unterminated": 21
+    },
+    "openings": 17560,
+    "positions_per_split": {
+      "train": 303332,
+      "validation": 37678,
+      "test": 38995
+    },
+    "dropped_cross_split": 34,
+    "dropped_mirror_cross_split": 18,
+    "extraction_metrics": {
+      "sampling_mode": "all-outcomes",
+      "conflict_policy": "aggregate-mean",
+      "aggregation_weighting_semantics": "Equal 1/M weight per unique FEN4; conflicting independent games preserve empirical (W + 0.5*D)/N mean in [outcome] bracketed format.",
+      "deduplicate": true,
+      "exclude_adjudicated": false,
+      "contributing_games": 36495,
+      "candidate_observations": 380450,
+      "unique_fen4_count": 380057,
+      "within_game_repeats_collapsed": 3629,
+      "conflicting_fen4_count": 220,
+      "conflicts_dropped": 0,
+      "emitted_epd_lines": 380057,
+      "emitted_sf_csv_rows": 0,
+      "excluded_games": {
+        "quarantined": 0,
+        "duplicate_game": 0,
+        "ineligible_termination": 16,
+        "adjudicated_excluded": 0,
+        "sampling_mode_filtered": 0
+      },
+      "selection_bias_metrics": {
+        "raw_observation_outcomes": {
+          "1-0": 116220,
+          "1/2-1/2": 140634,
+          "0-1": 123596
+        },
+        "piece_count_histogram": {
+          "3": 109,
+          "4": 411,
+          "5": 902,
+          "6": 1410,
+          "7": 2168,
+          "8": 3088,
+          "9": 4341,
+          "10": 5563,
+          "11": 7260,
+          "12": 9096,
+          "13": 10012,
+          "14": 12245,
+          "15": 12598,
+          "16": 14782,
+          "17": 14058,
+          "18": 16760,
+          "19": 15044,
+          "20": 18779,
+          "21": 14855,
+          "22": 22507,
+          "23": 14843,
+          "24": 28316,
+          "25": 14187,
+          "26": 36373,
+          "27": 10954,
+          "28": 42897,
+          "29": 5373,
+          "30": 31177,
+          "31": 953,
+          "32": 9389
+        }
+      }
+    }
+  },
+  "confirmation": {
+    "games_after_dedup": 13877,
+    "duplicate_games_removed": 5,
+    "games_from_quarantined_sources": 13877,
+    "terminations": {
+      "abandoned": 6,
+      "adjudication": 9308,
+      "natural": 4561,
+      "unterminated": 2
+    },
+    "positions_before_overlap_removal": 112223,
+    "positions_removed_as_training_overlap": 87,
+    "positions_kept": 112136
+  }
+}

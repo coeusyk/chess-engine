@@ -256,6 +256,21 @@ public final class TunerEvaluator {
     }
 
     /**
+     * Mean squared error over all positions using {@link #evaluateStatic(PositionData, double[])}
+     * (integer evaluation without qsearch, matching production arithmetic aside from MopUp).
+     */
+    public static double computeStaticMse(List<LabelledPosition> positions, double[] params, double k) {
+        return positions.parallelStream()
+                .mapToDouble(lp -> {
+                    double sig = sigmoid(evaluateStatic(lp.pos(), params), k);
+                    double err = lp.outcome() - sig;
+                    return err * err;
+                })
+                .average()
+                .orElse(0.0);
+    }
+
+    /**
      * Mean squared error over all positions using the Texel sigmoid.
      * Runs in parallel for throughput.
      */
@@ -427,17 +442,45 @@ public final class TunerEvaluator {
     // =========================================================================
 
     private static int kingSafety(PositionData pos, double[] params) {
-        return kingSafetySide(pos, true,  params)
-             - kingSafetySide(pos, false, params);
+        long wKing = pos.getWhiteKing();
+        long bKing = pos.getBlackKing();
+        int wShield = wKing != 0 ? kingShield(pos, true,  params) : 0;
+        int bShield = bKing != 0 ? kingShield(pos, false, params) : 0;
+        int wOpen   = wKing != 0 ? kingOpenFiles(pos, true,  params) : 0;
+        int bOpen   = bKing != 0 ? kingOpenFiles(pos, false, params) : 0;
+        int wAttackWeight = bKing != 0 ? attackWeight(pos, false, params) : 0; // white pieces on the black king
+        int bAttackWeight = wKing != 0 ? attackWeight(pos, true,  params) : 0; // black pieces on the white king
+        // Opposite flanks: the shelter of the side under heavier attack is discounted, as in the
+        // production KingSafety.evaluatePawnShieldAndFiles (#274).
+        if (wKing != 0 && bKing != 0 && oppositeFlanks(wKing, bKing)) {
+            int scale = coeusyk.game.chess.core.eval.EvalParams.OPPOSITE_FLANK_SHIELD_SCALE;
+            // Only the shield bonus is discounted, as in the core evaluator (#278).
+            if (bAttackWeight > wAttackWeight) {
+                wShield = (wShield * scale) / 100;
+            } else if (wAttackWeight > bAttackWeight) {
+                bShield = (bShield * scale) / 100;
+            }
+        }
+        int wPenalty = wKing != 0 ? attackerPenalty(bAttackWeight, params) : 0;
+        int bPenalty = bKing != 0 ? attackerPenalty(wAttackWeight, params) : 0;
+        return (wShield + wOpen + wPenalty) - (bShield + bOpen + bPenalty);
     }
 
-    private static int kingSafetySide(PositionData pos, boolean white, double[] params) {
+    /** One king on the queenside (files a to d) and the other on the kingside (files e to h). */
+    static boolean oppositeFlanks(long whiteKing, long blackKing) {
+        int wFile = Long.numberOfTrailingZeros(whiteKing) % 8;
+        int bFile = Long.numberOfTrailingZeros(blackKing) % 8;
+        return (wFile < 4) != (bFile < 4);
+    }
+
+    private static int kingShield(PositionData pos, boolean white, double[] params) {
         long kingBb = white ? pos.getWhiteKing() : pos.getBlackKing();
-        if (kingBb == 0) return 0;
-        int kingSq = Long.numberOfTrailingZeros(kingBb);
-        return pawnShield(pos, white, kingSq, params)
-             + openFiles(pos, white, kingSq, params)
-             + attackerPenalty(pos, white, kingSq, params);
+        return pawnShield(pos, white, Long.numberOfTrailingZeros(kingBb), params);
+    }
+
+    private static int kingOpenFiles(PositionData pos, boolean white, double[] params) {
+        long kingBb = white ? pos.getWhiteKing() : pos.getBlackKing();
+        return openFiles(pos, white, Long.numberOfTrailingZeros(kingBb), params);
     }
 
     private static boolean isCastled(boolean white, int kingSq) {
@@ -492,7 +535,11 @@ public final class TunerEvaluator {
         56, 62, 68, 75, 82, 89, 97, 105, 113, 122, 131, 140, 150, 160
     };
 
-    private static int attackerPenalty(PositionData pos, boolean white, int kingSq, double[] params) {
+    /** Attacker weight of the enemy pieces on the king of {@code white}. Zero when that king is missing. */
+    private static int attackWeight(PositionData pos, boolean white, double[] params) {
+        long kingBb = white ? pos.getWhiteKing() : pos.getBlackKing();
+        if (kingBb == 0) return 0;
+        int kingSq = Long.numberOfTrailingZeros(kingBb);
         long zone   = white ? WHITE_KING_ZONE[kingSq] : BLACK_KING_ZONE[kingSq];
         long allOcc = pos.getWhiteOccupancy() | pos.getBlackOccupancy();
 
@@ -506,8 +553,11 @@ public final class TunerEvaluator {
         w += countAttackers(eBishops, Piece.Bishop, zone, allOcc) * (int) params[EvalParams.IDX_ATK_BISHOP];
         w += countAttackers(eRooks,   Piece.Rook,   zone, allOcc) * (int) params[EvalParams.IDX_ATK_ROOK];
         w += countAttackers(eQueens,  Piece.Queen,  zone, allOcc) * (int) params[EvalParams.IDX_ATK_QUEEN];
+        return w;
+    }
 
-        int base = w < SAFETY_TABLE.length ? SAFETY_TABLE[w] : SAFETY_TABLE[SAFETY_TABLE.length - 1];
+    private static int attackerPenalty(int w, double[] params) {
+        int base = SAFETY_TABLE[Math.max(0, Math.min(w, SAFETY_TABLE.length - 1))];
         return -(int) (base * params[EvalParams.IDX_KING_SAFETY_SCALE] / 100);
     }
 
@@ -556,10 +606,17 @@ public final class TunerEvaluator {
 
     /**
      * Hanging piece penalty from White's perspective (positive = Black has more
-     * hanging pieces). Mirrors the engine-core {@code Evaluator.hangingPenalty()}
-     * logic without the mating-net suppression (not needed for gradient signal).
+     * hanging pieces). Mirrors the engine-core {@code Evaluator.hangingPenalty()}.
      */
     private static int hangingPenalty(PositionData pos, double[] params) {
+        return netHanging(pos) * (int) params[EvalParams.IDX_HANGING_PENALTY];
+    }
+
+    /**
+     * Net hanging count (positive = Black has more hanging pieces) after the #138 mating-net suppression. The
+     * static evaluator and the Adam/L-BFGS feature extraction both call this, so the two cannot disagree.
+     */
+    static int netHanging(PositionData pos) {
         long allOcc = pos.getWhiteOccupancy() | pos.getBlackOccupancy();
         long attackedByWhite = computeAttackedBy(pos, true,  allOcc);
         long attackedByBlack = computeAttackedBy(pos, false, allOcc);
@@ -567,8 +624,38 @@ public final class TunerEvaluator {
                           & attackedByBlack & ~attackedByWhite;
         long blackHanging = (pos.getBlackOccupancy() & ~pos.getBlackKing())
                           & attackedByWhite & ~attackedByBlack;
-        return (Long.bitCount(blackHanging) - Long.bitCount(whiteHanging))
-             * (int) params[EvalParams.IDX_HANGING_PENALTY];
+
+        // Issue #138 suppression, as in the production Evaluator.hangingPenalty (#274): a piece that
+        // attacks the ring of a king with at most one safe escape square is part of a mating net.
+        long bKing = pos.getBlackKing();
+        if (bKing != 0L && whiteHanging != 0L) {
+            long ring = AttackTables.KING_ATTACKS[Long.numberOfTrailingZeros(bKing)];
+            if (Long.bitCount(ring & ~pos.getBlackOccupancy() & ~attackedByWhite) <= 1) {
+                whiteHanging &= ~kingRingAttackers(pos, true, allOcc, ring);
+            }
+        }
+        long wKing = pos.getWhiteKing();
+        if (wKing != 0L && blackHanging != 0L) {
+            long ring = AttackTables.KING_ATTACKS[Long.numberOfTrailingZeros(wKing)];
+            if (Long.bitCount(ring & ~pos.getWhiteOccupancy() & ~attackedByBlack) <= 1) {
+                blackHanging &= ~kingRingAttackers(pos, false, allOcc, ring);
+            }
+        }
+        return Long.bitCount(blackHanging) - Long.bitCount(whiteHanging);
+    }
+
+    /** Squares of the knights, bishops, rooks and queens of one side whose attacks reach {@code ring}. */
+    private static long kingRingAttackers(PositionData pos, boolean white, long allOcc, long ring) {
+        long result = 0L;
+        long pieces = white ? pos.getWhiteKnights() : pos.getBlackKnights();
+        while (pieces != 0) { int sq = Long.numberOfTrailingZeros(pieces); if ((Attacks.knightAttacks(sq) & ring) != 0) result |= 1L << sq; pieces &= pieces - 1; }
+        pieces = white ? pos.getWhiteBishops() : pos.getBlackBishops();
+        while (pieces != 0) { int sq = Long.numberOfTrailingZeros(pieces); if ((Attacks.bishopAttacks(sq, allOcc) & ring) != 0) result |= 1L << sq; pieces &= pieces - 1; }
+        pieces = white ? pos.getWhiteRooks() : pos.getBlackRooks();
+        while (pieces != 0) { int sq = Long.numberOfTrailingZeros(pieces); if ((Attacks.rookAttacks(sq, allOcc) & ring) != 0) result |= 1L << sq; pieces &= pieces - 1; }
+        pieces = white ? pos.getWhiteQueens() : pos.getBlackQueens();
+        while (pieces != 0) { int sq = Long.numberOfTrailingZeros(pieces); if ((Attacks.queenAttacks(sq, allOcc) & ring) != 0) result |= 1L << sq; pieces &= pieces - 1; }
+        return result;
     }
 
     // =========================================================================
@@ -671,18 +758,24 @@ public final class TunerEvaluator {
 
     private static int connectedPawnCount(long pawns) {
         long attacks = ((pawns & NOT_A_FILE) >>> 1) | ((pawns & NOT_H_FILE) << 1);
-        attacks |= ((pawns & NOT_A_FILE) >>> 9) | ((pawns & NOT_H_FILE) << 7)
-                 | ((pawns & NOT_A_FILE) << 7)  | ((pawns & NOT_H_FILE) >>> 9);
+        // Same four diagonals as the core evaluator (#213, #274). The old << 7 / >>> 9 file masks
+        // dropped one diagonal and wrapped across the a and h files.
+        attacks |= ((pawns & NOT_A_FILE) >>> 9) | ((pawns & NOT_H_FILE) >>> 7)
+                 | ((pawns & NOT_A_FILE) << 7)  | ((pawns & NOT_H_FILE) << 9);
         return Long.bitCount(pawns & attacks);
     }
 
     private static int[] backwardPawn(PositionData pos, double[] params) {
+        int mgWeight = (int) params[EvalParams.IDX_BACKWARD_PAWN_MG];
+        int egWeight = (int) params[EvalParams.IDX_BACKWARD_PAWN_EG];
+        if (mgWeight == 0 && egWeight == 0) {
+            return new int[]{ 0, 0 };
+        }
         int wBack = backwardPawnCount(pos.getWhitePawns(), pos.getBlackPawns(), true);
         int bBack = backwardPawnCount(pos.getBlackPawns(), pos.getWhitePawns(), false);
         // net = wBack - bBack; caller subtracts this (penalty)
         int net = wBack - bBack;
-        return new int[]{ net * (int) params[EvalParams.IDX_BACKWARD_PAWN_MG],
-                          net * (int) params[EvalParams.IDX_BACKWARD_PAWN_EG] };
+        return new int[]{ net * mgWeight, net * egWeight };
     }
 
     private static final long FILE_MASK_BASE_TE = 0x0101010101010101L;
@@ -805,8 +898,8 @@ public final class TunerEvaluator {
         addPawnStructureFeatures(pos, tmp, mgTaper, egTaper);
 
         // 4. King safety – linear parts only (MG only, then tapered by mgTaper).
-        //    Returns 8 king-zone attacker counts for the non-linear penalty.
-        int[] atkCounts = addKingSafetyLinearFeatures(pos, tmp, mgTaper);
+        //    Returns attacker counts plus opposite-flank shield/open-file counts when needed.
+        int[] ksData = addKingSafetyLinearFeatures(pos, tmp, mgTaper);
 
         // 5. Bishop pair bonus (tapered)
         addBishopPairFeatures(pos, tmp, mgTaper, egTaper);
@@ -855,11 +948,15 @@ public final class TunerEvaluator {
             }
         }
 
+        float oppMgTaper = ksData[8] != 0 ? mgTaper : 0.0f;
         return new PositionFeatures(outcome, phase, indices, weights,
-                (short) atkCounts[0], (short) atkCounts[1],
-                (short) atkCounts[2], (short) atkCounts[3],
-                (short) atkCounts[4], (short) atkCounts[5],
-                (short) atkCounts[6], (short) atkCounts[7]);
+                (short) ksData[0], (short) ksData[1],
+                (short) ksData[2], (short) ksData[3],
+                (short) ksData[4], (short) ksData[5],
+                (short) ksData[6], (short) ksData[7],
+                oppMgTaper,
+                (byte) ksData[9],  (byte) ksData[10],
+                (byte) ksData[11], (byte) ksData[12]);
     }
 
     /** Pieces bitboard accessor by type and color (feature extraction helper). */
@@ -1060,16 +1157,25 @@ public final class TunerEvaluator {
             bQ_ = countAttackers(pos.getWhiteQueens(),  Piece.Queen,  zone, allOcc);
         }
 
-        // kingSafety = white_side − black_side, goes into mgScore → scale by mgTaper.
-        // Shield bonus: positive means white side better protected.
-        tmp[EvalParams.IDX_SHIELD_RANK2]   += (wShield2 - bShield2) * mgTaper;
-        tmp[EvalParams.IDX_SHIELD_RANK3]   += (wShield3 - bShield3) * mgTaper;
-        // Open-file: openFiles(white) = -(wOpen*OPEN + wHalfOpen*HALF);
-        // net kingSafety = -(wOpen-bOpen)*OPEN - (wHalfOpen-bHalfOpen)*HALF
+        // Open-file penalties are not discounted on opposite flanks (#278, #315).
         tmp[EvalParams.IDX_OPEN_FILE]      += -(wOpen     - bOpen)     * mgTaper;
         tmp[EvalParams.IDX_HALF_OPEN_FILE] += -(wHalfOpen - bHalfOpen) * mgTaper;
 
-        return new int[]{ wN_, wB_, wR_, wQ_, bN_, bB_, bR_, bQ_ };
+        boolean oppFlank = wKingBb != 0 && bKingBb != 0 && oppositeFlanks(wKingBb, bKingBb);
+        if (!oppFlank) {
+            // kingSafety = white_side − black_side, goes into mgScore → scale by mgTaper.
+            // Shield bonus: positive means white side better protected.
+            tmp[EvalParams.IDX_SHIELD_RANK2] += (wShield2 - bShield2) * mgTaper;
+            tmp[EvalParams.IDX_SHIELD_RANK3] += (wShield3 - bShield3) * mgTaper;
+            return new int[]{ wN_, wB_, wR_, wQ_, bN_, bB_, bR_, bQ_, 0, 0, 0, 0, 0 };
+        }
+
+        return new int[]{
+            wN_, wB_, wR_, wQ_, bN_, bB_, bR_, bQ_,
+            1,
+            wShield2, wShield3,
+            bShield2, bShield3
+        };
     }
 
     /** Counts pawns in the two rank-layer shield in front of the king (castled only). */
@@ -1251,14 +1357,8 @@ public final class TunerEvaluator {
      * (positive = Black has more hanging pieces).
      */
     private static void addHangingPenaltyFeatures(PositionData pos, float[] tmp) {
-        long allOcc = pos.getWhiteOccupancy() | pos.getBlackOccupancy();
-        long attackedByWhite = computeAttackedBy(pos, true,  allOcc);
-        long attackedByBlack = computeAttackedBy(pos, false, allOcc);
-        long whiteHanging = (pos.getWhiteOccupancy() & ~pos.getWhiteKing())
-                          & attackedByBlack & ~attackedByWhite;
-        long blackHanging = (pos.getBlackOccupancy() & ~pos.getBlackKing())
-                          & attackedByWhite & ~attackedByBlack;
-        int net = Long.bitCount(blackHanging) - Long.bitCount(whiteHanging);
+        // Same count, including the #138 mating-net suppression, as the static evaluator uses.
+        int net = netHanging(pos);
         if (net != 0) {
             tmp[EvalParams.IDX_HANGING_PENALTY] = net;
         }

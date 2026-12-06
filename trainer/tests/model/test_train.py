@@ -412,8 +412,12 @@ def test_train_writes_a_checkpoint_per_diagnostic_point_when_checkpoint_dir_give
     assert len(written) == len(expected_steps)
     assert written == [checkpoint_dir / f"step-{step:06d}.pt" for step in expected_steps]
     # Final logged checkpoint's weights match the run's own final checkpoint_path save.
-    final_step_checkpoint = torch.load(written[-1], weights_only=False)
-    final_path_checkpoint = torch.load(tmp_path / "final.pt", weights_only=False)
+    final_step_checkpoint = torch.load(written[-1], weights_only=True)
+    final_path_checkpoint = torch.load(tmp_path / "final.pt", weights_only=True)
+    for step_path in written:
+        step_ckpt = torch.load(step_path, weights_only=True)
+        assert "experiment_metadata" in step_ckpt
+        assert step_ckpt["experiment_metadata"] == final_path_checkpoint["experiment_metadata"]
     for key in final_step_checkpoint["model_state_dict"]:
         assert torch.equal(final_step_checkpoint["model_state_dict"][key], final_path_checkpoint["model_state_dict"][key])
 
@@ -627,3 +631,48 @@ def test_train_mate_target_distance_aware_true_changes_the_trained_model(tmp_pat
     )
     assert differing
     assert baseline_checkpoint["final_loss"] != distance_aware_checkpoint["final_loss"]
+
+
+def test_an_all_mate_batch_with_zero_mate_weight_gives_a_finite_loss(tmp_path):
+    # #275: with mate_weight=0.0 every weight in an all-mate batch is 0, and weights.sum() == 0 made
+    # the loss 0/0 = NaN, which then poisoned every later step.
+    mate_records = [
+        PositionRecord(fen=fen, label=PositionLabel(eval_mate=m), metadata=PositionMetadata())
+        for fen, m in [
+            ("4k3/8/8/8/8/8/4Q3/4K3 w - - 0 1", 3),
+            ("4k3/8/8/8/8/8/4q3/4K3 b - - 0 1", 3),
+        ]
+    ]
+    config = TrainingConfig(**{**vars(WDL_TINY_CONFIG), "mate_weight": 0.0, "wdl_lambda": 0.0, "batch_size": 2})
+    result = train(config, mate_records, tmp_path / "zero.pt")
+    assert all(torch.isfinite(torch.tensor(loss)) for loss in result["losses"]), result["losses"]
+    checkpoint = torch.load(tmp_path / "zero.pt", weights_only=False)
+    assert all(torch.isfinite(t).all() for t in checkpoint["model_state_dict"].values())
+
+
+@pytest.mark.parametrize("dtype", [torch.float32, torch.float64])
+def test_texel_sigmoid_matches_the_reference_formula_and_keeps_the_input_dtype(dtype):
+    x = torch.linspace(-3000.0, 3000.0, 121, dtype=dtype)
+    expected = 1.0 / (1.0 + torch.pow(torch.tensor(10.0, dtype=dtype), -1.3 * x / 400.0))
+    actual = texel_sigmoid(x, 1.3)
+    assert actual.dtype == dtype
+    assert torch.allclose(actual, expected, rtol=1e-6, atol=1e-7)
+
+
+@pytest.mark.parametrize("k", [2.773456, 1.0])
+@pytest.mark.parametrize("cp", [-6000.0, -50000.0, 6000.0, 50000.0])
+def test_texel_sigmoid_gradient_stays_finite_for_extreme_predictions(k, cp):
+    # 10 ** (-k * x / 400) overflows float32 for x below about -5,480 cp at k = 2.773456, which turned the gradient into
+    # inf * 0 = NaN and poisoned the 1M-row K=2.77 ladder arm at step 2883.
+    x = torch.full((4,), cp, requires_grad=True)
+    out = texel_sigmoid(x, k)
+    out.sum().backward()
+    assert torch.isfinite(out).all() and torch.isfinite(x.grad).all()
+
+
+def test_texel_sigmoid_is_unchanged_where_it_did_not_overflow():
+    # Identical while the exponent stays under the cap of 30, which is |x| up to about 4,300 cp at k = 2.773456. Past it
+    # the old value was already under 1e-30 and the new one is 1e-30.
+    x = torch.linspace(-4000.0, 5000.0, 201)
+    expected = 1.0 / (1.0 + torch.pow(10.0, -2.773456 * x / 400.0))
+    assert torch.equal(texel_sigmoid(x, 2.773456), expected)

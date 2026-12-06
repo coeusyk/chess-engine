@@ -2,55 +2,52 @@ package coeusyk.game.chess.core.tools;
 
 import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.models.Move;
+import coeusyk.game.chess.core.models.Piece;
 import coeusyk.game.chess.core.notation.SanConverter;
 
+import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Standalone CLI utility for issue #181 (SPRT PGN post-processing pipeline).
- * Replays every game in a cutechess-cli PGN file move-by-move using this
- * project's own, already-tested {@link SanConverter}/{@link Board}/movegen
- * stack, and emits a flat, tab-separated line per ply -- FEN before and after
- * each move, the move's own SAN (so a caller can check for captures/checks
- * without re-parsing chess rules), and cutechess-cli's own embedded
- * {score/depth time} annotation for that ply (context only -- never a
- * training label; see tools/sprt_pgn_pipeline.ps1, which is the only caller
- * of this class and which never treats these scores as an oracle).
+ * Standalone CLI utility for issue #181 (SPRT and manual PGN post-processing).
+ * Replays every game in a PGN file move-by-move using Vex's tested
+ * {@link SanConverter}/{@link Board}/movegen stack, buffering each game in memory
+ * and emitting stdout TSV only after the whole game validates cleanly so
+ * malformed games never leak partial prefixes.
  *
- * This exists because SAN move replay requires real chess-rules logic
- * (disambiguation, castling, en passant, promotion, check/mate detection).
- * Reusing SanConverter/Board here avoids re-implementing and re-testing that
- * logic in PowerShell for a tooling script.
+ * <p>Usage: {@code java -cp engine-uci-<version>.jar coeusyk.game.chess.core.tools.PgnReplayer <pgn-file>}
  *
- * Usage: java -cp engine-uci-&lt;version&gt;.jar coeusyk.game.chess.core.tools.PgnReplayer &lt;pgn-file&gt;
- *
- * Output (stdout, tab-separated):
- *   GAME&lt;TAB&gt;index&lt;TAB&gt;white&lt;TAB&gt;black&lt;TAB&gt;result&lt;TAB&gt;startFen
- *   PLY&lt;TAB&gt;index&lt;TAB&gt;plyNum&lt;TAB&gt;san&lt;TAB&gt;fenBefore&lt;TAB&gt;fenAfter&lt;TAB&gt;isCapture&lt;TAB&gt;isCheck&lt;TAB&gt;vexScoreCp&lt;TAB&gt;vexDepth&lt;TAB&gt;vexTimeS
- * A game that fails to replay (illegal/unrecognised SAN, bad FEN) is skipped
- * entirely; a one-line reason is written to stderr as "SKIP&lt;TAB&gt;index&lt;TAB&gt;reason"
- * and replay continues with the next game -- required by #181's own
- * acceptance criteria ("runs on all .pgn files without crashing on malformed
- * games").
+ * <p>Output (stdout, tab-separated):
+ * <pre>
+ *   SCHEMA\tpgn-replayer/2
+ *   GAME\tindex\twhite\tblack\tresult\ttermination\tstartFen\tmetaJson
+ *   PLY\tindex\tply\tsan\tuci\tfenBefore\tfenAfter\tisCapture\tisCheck\tpieceCount\thalfmoveClock\trepCount\tflagsCsv\tscoreKind\tscoreVal\tdepth\ttimeS\tcommentNote
+ * </pre>
+ * Skipped malformed games emit one line to stderr: {@code SKIP\tindex\treason}.
  */
 public final class PgnReplayer {
 
-    private static final Pattern GAME_SPLIT = Pattern.compile("(?=\\[Event )");
-    private static final Pattern TAG_PAIR = Pattern.compile("\\[(\\w+)\\s+\"([^\"]*)\"]");
-    // Anchored, used only to recognise a whole token as a move number (e.g. "31." or
-    // "31...") -- never applied as a blind replaceAll over the movetext, because doing
-    // so also matches decimal points inside {score/depth Xs} comments (e.g. "3.9s"
-    // contains "3." and would be corrupted to "9s").
-    private static final Pattern MOVE_NUMBER_TOKEN = Pattern.compile("^\\d+\\.(\\.\\.)?$");
-    private static final Pattern MOVE_AND_COMMENT =
-            Pattern.compile("(\\S+)(?:\\s*\\{([^}]*)})?");
-    private static final Pattern SCORE_ANNOTATION =
-            Pattern.compile("([+-]?[\\d.]+)/(\\d+)\\s+([\\d.]+)s");
+    public static final String SCHEMA = "pgn-replayer/2";
+
+    private static final Pattern TAG_LINE = Pattern.compile("^\\[(\\w+)\\s+\"((?:\\\\.|[^\"\\\\])*)\"\\]\\s*$");
+    private static final Pattern GLUED_MOVE_NUMBER = Pattern.compile("^(\\d+)\\.+(.+)$");
+    private static final Pattern PURE_MOVE_NUMBER = Pattern.compile("^\\d+\\.*$");
+    private static final Pattern MATE_ANNOTATION =
+            Pattern.compile("^\\s*([+-]?)M(\\d+)/(\\d+)\\s+([\\d.]+)s(?:,\\s*(.+?))?\\s*$");
+    private static final Pattern CP_ANNOTATION =
+            Pattern.compile("^\\s*([+-]?\\d+(?:\\.\\d+)?)/(\\d+)\\s+([\\d.]+)s(?:,\\s*(.+?))?\\s*$");
+    private static final Pattern TIME_ONLY_ANNOTATION =
+            Pattern.compile("^\\s*([\\d.]+)s(?:,\\s*(.+?))?\\s*$");
+
     private static final String STANDARD_START_FEN =
             "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
@@ -62,82 +59,312 @@ public final class PgnReplayer {
             System.err.println("Usage: PgnReplayer <pgn-file>");
             System.exit(1);
         }
-        String text = Files.readString(Path.of(args[0]), StandardCharsets.UTF_8);
-        String[] chunks = GAME_SPLIT.split(text);
+        run(Path.of(args[0]), System.out, System.err);
+    }
 
-        PrintStream out = System.out;
+    public static void run(Path pgnFile, PrintStream out, PrintStream err) throws IOException {
+        String text = Files.readString(pgnFile, StandardCharsets.UTF_8);
+        if (text.startsWith("\uFEFF")) {
+            text = text.substring(1);
+        }
+        out.println("SCHEMA\t" + SCHEMA);
+        List<ParsedChunk> chunks = splitGames(text);
         int gameIndex = 0;
-        for (String chunk : chunks) {
-            if (chunk.trim().isEmpty()) {
-                continue;
-            }
+        for (ParsedChunk chunk : chunks) {
             gameIndex++;
             try {
-                replayGame(chunk, gameIndex, out);
+                List<String> lines = replayGame(chunk, gameIndex);
+                for (String line : lines) {
+                    out.println(line);
+                }
             } catch (Exception e) {
-                System.err.println("SKIP\t" + gameIndex + "\t" + e.getClass().getSimpleName() + ": " + e.getMessage());
+                err.println("SKIP\t" + gameIndex + "\t" + e.getClass().getSimpleName() + ": " + sanitize(e.getMessage()));
             }
         }
     }
 
-    private static void replayGame(String chunk, int gameIndex, PrintStream out) {
-        java.util.Map<String, String> tags = new java.util.HashMap<>();
-        Matcher tagMatcher = TAG_PAIR.matcher(chunk);
-        int movetextStart = 0;
-        while (tagMatcher.find()) {
-            tags.put(tagMatcher.group(1), tagMatcher.group(2));
-            movetextStart = tagMatcher.end();
-        }
+    record ParsedChunk(Map<String, String> tags, String movetext) {
+    }
 
-        String white = tags.getOrDefault("White", "?");
-        String black = tags.getOrDefault("Black", "?");
-        String result = tags.getOrDefault("Result", "*");
-        String startFen = tags.getOrDefault("FEN", STANDARD_START_FEN);
+    record Annotation(String scoreKind, String scoreVal, String depth, String timeS, String commentNote) {
+        static final Annotation EMPTY = new Annotation("", "", "", "", "");
+    }
 
-        String movetext = chunk.substring(movetextStart).trim();
+    static List<ParsedChunk> splitGames(String text) {
+        List<ParsedChunk> games = new ArrayList<>();
+        String[] rawLines = text.split("\\r?\\n", -1);
+        Map<String, String> tags = new LinkedHashMap<>();
+        StringBuilder movetext = new StringBuilder();
+        boolean inMovetext = false;
+        boolean sawHeader = false;
+        boolean inComment = false;
 
-        Board board = new Board(startFen);
-        out.println("GAME\t" + gameIndex + "\t" + white + "\t" + black + "\t" + result + "\t" + startFen);
-
-        Matcher moveMatcher = MOVE_AND_COMMENT.matcher(movetext);
-        int ply = 0;
-        while (moveMatcher.find()) {
-            String token = moveMatcher.group(1);
-            if (token.isEmpty() || MOVE_NUMBER_TOKEN.matcher(token).matches()) {
-                continue;
-            }
-            if (isResultToken(token)) {
-                break;
-            }
-            String comment = moveMatcher.group(2);
-
-            String fenBefore = board.toFen();
-            Move move = SanConverter.fromSan(token, board);
-            if (move == null) {
-                throw new IllegalStateException("unrecognised SAN '" + token + "' at ply " + (ply + 1));
-            }
-            board.makeMove(move);
-            ply++;
-            String fenAfter = board.toFen();
-
-            boolean isCapture = token.contains("x");
-            boolean isCheck = token.contains("+") || token.contains("#");
-
-            String scoreCp = "";
-            String depth = "";
-            String timeS = "";
-            if (comment != null) {
-                Matcher scoreMatcher = SCORE_ANNOTATION.matcher(comment);
-                if (scoreMatcher.find()) {
-                    scoreCp = scoreMatcher.group(1);
-                    depth = scoreMatcher.group(2);
-                    timeS = scoreMatcher.group(3);
+        for (String line : rawLines) {
+            String trimmed = line.trim();
+            if (!inComment) {
+                Matcher m = TAG_LINE.matcher(trimmed);
+                if (m.matches()) {
+                    if (inMovetext) {
+                        games.add(new ParsedChunk(tags, movetext.toString()));
+                        tags = new LinkedHashMap<>();
+                        movetext.setLength(0);
+                        inMovetext = false;
+                        sawHeader = false;
+                    }
+                    tags.put(m.group(1), unescapeTag(m.group(2)));
+                    sawHeader = true;
+                    continue;
                 }
             }
-
-            out.println("PLY\t" + gameIndex + "\t" + ply + "\t" + token + "\t" + fenBefore + "\t" + fenAfter
-                    + "\t" + isCapture + "\t" + isCheck + "\t" + scoreCp + "\t" + depth + "\t" + timeS);
+            if (trimmed.isEmpty()) {
+                if (inMovetext) {
+                    movetext.append('\n');
+                }
+            } else {
+                inMovetext = true;
+                movetext.append(line).append('\n');
+                for (int i = 0; i < line.length(); i++) {
+                    char ch = line.charAt(i);
+                    if (!inComment && ch == ';') {
+                        break;
+                    }
+                    if (ch == '{') {
+                        inComment = true;
+                    } else if (ch == '}') {
+                        inComment = false;
+                    }
+                }
+            }
         }
+        if (sawHeader || movetext.toString().trim().length() > 0) {
+            games.add(new ParsedChunk(tags, movetext.toString()));
+        }
+        return games;
+    }
+
+    private static List<String> replayGame(ParsedChunk chunk, int gameIndex) {
+        Map<String, String> tags = chunk.tags();
+        String white = sanitize(tags.getOrDefault("White", "?"));
+        String black = sanitize(tags.getOrDefault("Black", "?"));
+        String result = sanitize(tags.getOrDefault("Result", "*"));
+        String termination = sanitize(tags.getOrDefault("Termination", ""));
+        String startFen = normalizeFen6(tags.getOrDefault("FEN", STANDARD_START_FEN));
+
+        Board board = new Board(startFen);
+        List<String> buffered = new ArrayList<>();
+        buffered.add("GAME\t" + gameIndex + "\t" + white + "\t" + black + "\t" + result + "\t"
+                + termination + "\t" + startFen + "\t" + buildMetaJson(tags));
+
+        List<TokenItem> tokens = tokenizeMovetext(chunk.movetext());
+        int ply = 0;
+        for (TokenItem item : tokens) {
+            String tok = item.token();
+            if (tok.isEmpty() || PURE_MOVE_NUMBER.matcher(tok).matches()) {
+                continue;
+            }
+            if (isResultToken(tok)) {
+                break;
+            }
+            Matcher glued = GLUED_MOVE_NUMBER.matcher(tok);
+            if (glued.matches()) {
+                tok = glued.group(2);
+                if (isResultToken(tok)) {
+                    break;
+                }
+            }
+            if (ply + 2 >= Board.UNMAKE_POOL_SIZE) {
+                throw new IllegalStateException("game exceeds Board.UNMAKE_POOL_SIZE limit at ply " + (ply + 1));
+            }
+
+            String fenBefore = board.toFen();
+            Move move = SanConverter.fromSan(tok, board);
+            if (move == null) {
+                throw new IllegalStateException("unrecognised SAN '" + tok + "' at ply " + (ply + 1));
+            }
+            boolean isCapture = "en-passant".equals(move.reaction) || board.getPiece(move.targetSquare) != Piece.None;
+            String uci = SanConverter.toUci(move);
+
+            board.makeMove(move);
+            ply++;
+
+            String fenAfter = board.toFen();
+            boolean isCheck = board.isActiveColorInCheck();
+            int pieceCount = Long.bitCount(board.getAllOccupancy());
+            int halfmove = board.getHalfmoveClock();
+            int repCount = board.reversibleOccurrenceCount();
+            String flagsCsv = buildFlagsCsv(board);
+            Annotation ann = parseAnnotation(item.comment());
+
+            buffered.add("PLY\t" + gameIndex + "\t" + ply + "\t" + sanitize(tok) + "\t" + uci + "\t"
+                    + fenBefore + "\t" + fenAfter + "\t" + isCapture + "\t" + isCheck + "\t"
+                    + pieceCount + "\t" + halfmove + "\t" + repCount + "\t" + flagsCsv + "\t"
+                    + ann.scoreKind() + "\t" + ann.scoreVal() + "\t" + ann.depth() + "\t"
+                    + ann.timeS() + "\t" + sanitize(ann.commentNote()));
+        }
+        return buffered;
+    }
+
+    record TokenItem(String token, String comment) {
+    }
+
+    static List<TokenItem> tokenizeMovetext(String text) {
+        List<TokenItem> items = new ArrayList<>();
+        int n = text.length();
+        int i = 0;
+        while (i < n) {
+            char c = text.charAt(i);
+            if (Character.isWhitespace(c)) {
+                i++;
+                continue;
+            }
+            if (c == ';') {
+                while (i < n && text.charAt(i) != '\n') {
+                    i++;
+                }
+                continue;
+            }
+            if (c == '(') {
+                i = skipVariation(text, i);
+                continue;
+            }
+            if (c == '{') {
+                int end = text.indexOf('}', i + 1);
+                String orphan = (end < 0) ? text.substring(i + 1) : text.substring(i + 1, end);
+                if (!items.isEmpty() && !PURE_MOVE_NUMBER.matcher(items.get(items.size() - 1).token()).matches()) {
+                    TokenItem prev = items.get(items.size() - 1);
+                    String merged = prev.comment().isEmpty() ? orphan.trim() : prev.comment() + "; " + orphan.trim();
+                    items.set(items.size() - 1, new TokenItem(prev.token(), merged));
+                }
+                i = (end < 0) ? n : end + 1;
+                continue;
+            }
+            if (c == '$') {
+                i++;
+                while (i < n && Character.isDigit(text.charAt(i))) {
+                    i++;
+                }
+                continue;
+            }
+            int start = i;
+            while (i < n) {
+                char tc = text.charAt(i);
+                if (Character.isWhitespace(tc) || tc == '{' || tc == '(' || tc == ';' || tc == '$') {
+                    break;
+                }
+                i++;
+            }
+            String token = text.substring(start, i);
+            while (i < n && Character.isWhitespace(text.charAt(i))) {
+                i++;
+            }
+            String comment = "";
+            if (i < n && text.charAt(i) == '{') {
+                int end = text.indexOf('}', i + 1);
+                comment = (end < 0) ? text.substring(i + 1).trim() : text.substring(i + 1, end).trim();
+                i = (end < 0) ? n : end + 1;
+            }
+            items.add(new TokenItem(token, comment));
+        }
+        return items;
+    }
+
+    private static int skipVariation(String text, int start) {
+        int n = text.length();
+        int depth = 0;
+        int i = start;
+        while (i < n) {
+            char c = text.charAt(i);
+            if (c == '{') {
+                int end = text.indexOf('}', i + 1);
+                i = (end < 0) ? n : end + 1;
+                continue;
+            }
+            if (c == '(') {
+                depth++;
+            } else if (c == ')') {
+                depth--;
+                if (depth <= 0) {
+                    return i + 1;
+                }
+            }
+            i++;
+        }
+        return n;
+    }
+
+    static Annotation parseAnnotation(String comment) {
+        if (comment == null || comment.isBlank()) {
+            return Annotation.EMPTY;
+        }
+        Matcher mate = MATE_ANNOTATION.matcher(comment);
+        if (mate.matches()) {
+            String sign = "-".equals(mate.group(1)) ? "-" : "+";
+            String val = sign + mate.group(2);
+            String note = mate.group(5) == null ? "" : mate.group(5).trim();
+            return new Annotation("mate", val, mate.group(3), mate.group(4), note);
+        }
+        Matcher cp = CP_ANNOTATION.matcher(comment);
+        if (cp.matches()) {
+            long cpInt = Math.round(Double.parseDouble(cp.group(1)) * 100.0d);
+            String note = cp.group(4) == null ? "" : cp.group(4).trim();
+            return new Annotation("cp", Long.toString(cpInt), cp.group(2), cp.group(3), note);
+        }
+        Matcher t = TIME_ONLY_ANNOTATION.matcher(comment);
+        if (t.matches()) {
+            String note = t.group(2) == null ? "" : t.group(2).trim();
+            return new Annotation("time_only", "", "", t.group(1), note);
+        }
+        return new Annotation("note", "", "", "", comment.trim());
+    }
+
+    private static String buildFlagsCsv(Board board) {
+        List<String> flags = new ArrayList<>(6);
+        if (board.isThreefoldRepetition()) flags.add("threefold");
+        if (board.isRepetitionDraw()) flags.add("rep_draw");
+        if (board.isFiftyMoveRuleDraw()) flags.add("fifty_move");
+        if (board.isInsufficientMaterial()) flags.add("insufficient_material");
+        if (board.isCheckmate()) flags.add("checkmate");
+        if (board.isStalemate()) flags.add("stalemate");
+        return String.join(",", flags);
+    }
+
+    private static String buildMetaJson(Map<String, String> tags) {
+        StringBuilder sb = new StringBuilder("{");
+        boolean first = true;
+        for (String key : List.of("Event", "Site", "Date", "Round", "ECO", "Opening", "Variation",
+                "TimeControl", "WhiteTimeControl", "BlackTimeControl", "PlyCount")) {
+            String val = tags.get(key);
+            if (val != null) {
+                if (!first) sb.append(',');
+                first = false;
+                sb.append('"').append(escapeJson(key)).append("\":\"").append(escapeJson(val)).append('"');
+            }
+        }
+        sb.append('}');
+        return sb.toString();
+    }
+
+    private static String normalizeFen6(String fen) {
+        String trimmed = fen.trim();
+        String[] parts = trimmed.split("\\s+");
+        if (parts.length == 4) {
+            return trimmed + " 0 1";
+        }
+        return trimmed;
+    }
+
+    private static String unescapeTag(String s) {
+        return s.replace("\\\"", "\"").replace("\\\\", "\\");
+    }
+
+    private static String sanitize(String value) {
+        if (value == null) return "";
+        return value.replace('\t', ' ').replace('\r', ' ').replace('\n', ' ').trim();
+    }
+
+    private static String escapeJson(String s) {
+        return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\t", " ")
+                .replace("\r", " ").replace("\n", " ");
     }
 
     private static boolean isResultToken(String token) {

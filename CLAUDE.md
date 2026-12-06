@@ -12,8 +12,17 @@ Vex is a Java chess engine speaking the UCI protocol.
 
 ## 2. Workflow
 
-Branch convention: one branch per phase, `phase/N-short-name` (e.g. `phase/14-eval-optimization`).
-Never create per-issue branches.
+Branch convention: independent branches named by scope, `fix/`, `perf/`, `feat/`, `research/` or
+`infra/` plus a short name (e.g. `fix/tt-collision-policy`). Branch from `develop`, one scope per
+branch. Branch creation never allocates a phase. Phase numbers come only from an explicit roadmap
+decision, recorded in the phase log (Section 9).
+
+Current phase: Phase 22, Post-0.6.0 Engineering Hardening, with four workstreams: engine
+correctness, NNUE and tuner integrity, search and runtime performance, validation infrastructure.
+No phase 23 onward exists without a roadmap decision. Phase 22 exits on outcomes, not issue counts:
+confirmed high-priority defects are fixed or explicitly dispositioned, performance changes have
+controlled measurements, strength changes have appropriate validation (Section 6), and unresolved
+blockers are named. Closing every audit issue is not a requirement.
 
 ## 3. Build Commands
 
@@ -28,8 +37,14 @@ java -jar engine-uci/target/engine-uci-<version>-SNAPSHOT.jar --bench   # bench 
 
 - `engine-core` must never depend on Spring/HTTP.
 - No object allocation in hot paths (Searcher, Evaluator inner loops).
-- NPS bench floor: aggregate >= 301,116 (5% below the 316,964 native-Windows baseline). Only
-  enforce this gate on native Windows — WSL2 NPS is not a valid regression signal.
+- Performance regression gate: paired native-Windows time to a fixed depth (production `--bench`,
+  31 positions, depth 13) against integrated develop, run with `tools/native-bench-pairs.ps1` and
+  judged by `tools/bench_gate.py`. The median candidate/reference time ratio above 1.05 fails and
+  above 1.03 warns (initial defaults, evidence in `docs/engineering/performance-regression-gates.md`).
+  NPS is diagnostic, not a gate, and a throughput claim needs both builds to search the same node
+  count. This replaces the former absolute floor of 301,116 NPS, which compared against a search
+  shape that no longer exists. Relative NPS comparisons of two builds are allowed on qualified WSL2
+  (section 6), as diagnostics.
 - Perft counts must pass before any Board/MoveGenerator commit.
 - Evaluation must remain mirror-symmetric; run the mirror-symmetry test after every Evaluator change.
 
@@ -42,8 +57,21 @@ All acceptance criteria must be checked and evidenced in the commit body before 
 
 ## 6. SPRT Rule
 
-SPRTs run on native Windows only, never WSL. When an issue needs one, output the exact
-`sprt.ps1` command and stop — never simulate or skip it.
+SPRTs run on native Windows by default. When an issue needs one, output the exact `sprt.ps1`
+command and stop — never simulate or skip it.
+
+Threads=1 SPRTs may instead run on the qualified WSL2 setup through `tools/sprt_linux.py`, under
+the controls recorded in `docs/engineering/investigations/2026-11-24-wsl2-operational-qualification.md`
+(headroom gate, recorded identities and checksums, paired openings, resource monitoring). Record
+such a run as "WSL, qualified". A valid qualified run can satisfy a strength-validation gate on its
+own, with no native repeat. Normal merge approval and evidence review still apply. Qualified WSL2
+also allows relative NPS and fixed-depth comparisons of two builds in one session on one host.
+Everything else stays native Windows only: the time to depth gate, release comparisons, Lazy SMP and
+thread scaling, and any run whose preregistration freezes the host. WSL is not claimed to be
+statistically equivalent to native. The preflight checks free host memory only at the start, and host
+memory has dipped during a qualified run, so keep the preflight and the pressure monitoring and
+record the host memory minimum with the result. Never run two matches at once, including a WSL job
+beside a native one. Preregistrations that name native Windows keep their wording.
 
 ## 7. Engineering Investigations
 
@@ -68,8 +96,10 @@ Closes #N Phase: N — name
 
 ## 9. Dev Entries (Decision Log)
 
-`dev-entries/` holds the development log, split one file per phase (`dev-entries/phase-N.md`),
-following `dev-entries/README.md`. This is where phase decisions, rationale, and measurements are
+`dev-entries/` holds the development log, split one file per phase (`dev-entries/phase-N.md`).
+Phase 22 is the active log: record new decisions there, tagged with their workstream. The legacy
+`phase-23` to `phase-30` files are historical and stay as written (mapping in `phase-22.md`). The
+log follows `dev-entries/README.md`. This is where phase decisions, rationale, and measurements are
 recorded — separate from `docs/engineering/investigations/` (Section 7, standalone case studies for
 reusable methodology) and separate from GitHub issues (which track task state, not decision
 rationale).

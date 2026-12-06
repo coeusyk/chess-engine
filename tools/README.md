@@ -142,6 +142,11 @@ The PowerShell runner also accepts optional `-LogPath <path>` and
 exact paths; omit both to retain the timestamped defaults above. Callers must
 not identify authoritative artifacts by selecting the newest matching file.
 
+For new PowerShell runs, pass `-StrictInputs` and `-OpeningsFile <path>`.
+`-AllowStartpos` explicitly selects the initial position for every game.
+`-MaxGames` sets a cap. The legacy `-MinGames` option can raise the default
+cap and does not delay a sequential stop.
+
 **Verifying the actual Concurrency/Threads used for a run:** `tools/sprt.ps1` prints them as
 the first line of both its console output and the run's own `.log` file
 (`SPRT: new vs old ... concurrency=... threads/engine=...`) — check there rather than assuming
@@ -150,6 +155,52 @@ the script; the only way to recover them is your own shell history. See
 `docs/engineering/investigations/2026-07-17-sprt-throughput-investigation.md` for the full
 throughput/concurrency investigation this was learned from, and `tools/benchmark_concurrency.ps1`
 for empirically finding the concurrency that maximizes games/hour on your own machine.
+
+**Completion is checked, not assumed (#319).** Cute Chess exits 0 under `-recover` even when its engines are killed,
+so an exit code of 0 does not mean a run finished. `sprt.ps1` and `sprt_linux.py` now check the exit code first (a
+non-zero exit fails on its own) and then run `tools/match_validation.py` on the log and PGN. They print
+`SPRT complete` only for `COMPLETE_BOUNDARY` or `COMPLETE_CAP`, and otherwise print the state (`INTERRUPTED`,
+`OVERRUN` or `INVALID_EVIDENCE`) with the reasons, keep all evidence and fail. `sprt.ps1` needs `python` and
+`match_validation.py` next to it and refuses to launch without them. You can run the check on any finished run:
+`python tools/match_validation.py --log RUN.log --pgn RUN.pgn --expected-games N [--sprt]`.
+
+**Pinned NNUE configuration.** Select each engine independently with `-NewOptions` or `-OldOptions`
+in PowerShell, or repeated `--new-option` or `--old-option` in Python. On each NNUE side, set
+`EvalType=NNUE`, `EvalFile=<absolute path>` and `StrictNnue=true`. Supply that side's exported UUID
+and SHA-256 with `-NewNnueUuid` and `-NewNnueSha256` (or their `Old` equivalents), or
+`--new-nnue-uuid` and `--new-nnue-sha256` (or their `--old-` equivalents).
+An omitted evaluator keeps the engine's Classical default.
+
+Use `-PrepareOnly -ArgumentManifestPath <path>` or `--prepare-only --argument-manifest-path <path>`
+to verify the two exact engine configurations without starting a match. The preflight checks the engine's
+advertised options, the strict NNUE handshake and the pinned network. It rechecks the network and JAR hashes
+after writing the records. The `nnue_preflight` entries go into `<log-path>.provenance.json` by default.
+The Python launcher's existing `--provenance-path` can select another location. If the network's sibling
+manifest is absent, the record labels its provenance unverified even when the network pin matches.
+
+**Seeded openings (opt-in).** `sprt.ps1 -Seed N` and `sprt_linux.py --seed N` add `-srand N` so the opening order
+can be replayed. Without it the arguments are unchanged.
+
+**Fixed-count matches.** `tools/fixed_count_match.py` runs a fixed number of games with no SPRT stopping rule, a
+required `--seed`, an argument manifest and a provenance record with the hashes of both JARs, the book, the launcher and
+Cute Chess. `--prepare-only` writes them and launches nothing, and `--expected-provenance-path` refuses to launch
+unless the arguments and every hash match the prepared record. Success means `COMPLETE_CAP` from the same validator.
+It runs on native Windows and on Linux. The first use is the #260 characterization.
+
+**Stopping a match early.** Run `python tools/match_stop.py <the run's --log-path>` while `sprt_linux.py` or
+`fixed_count_match.py` is running, or press Ctrl+C in the launcher's own console (SIGINT or SIGTERM to the launcher
+works the same). The launcher starts Cute Chess in its own console (Windows) or session (POSIX), delivers one interrupt to
+it, waits for it to exit (it kills it after 120 seconds if it does not), validates the log and PGN with
+`match_validation.py --stop-requested`, writes the provenance record (a `stop` block with the source, times, Cute Chess
+exit code and the accounting below) and exits with status 2. Status 2 means "stopped on request, archive valid"; it is
+never a success, and a stopped run that does not validate exits 1 with its evidence kept. The accounting: Cute Chess
+writes the PGN in game order, so games that finished behind a game still in flight are in the log and not in the
+PGN. The validator names them by number (`finished_games_unrecorded_in_pgn`), names the games that were running and
+discarded (`games_in_flight_discarded`) and checks the final `Score of` line against the PGN plus those games. A game
+that finished before the first unfinished one and is missing from the PGN is still a contradiction. The stop never
+changes the evidence of a run that had already finished (a stop that lost the race to completion leaves no `stop` block). If Cute Chess does not exit within the grace period, it is killed together with its engines, and an archive whose log has no closing statistics (no `Finished match` line) is not a valid interrupted run: it exits 1 with the evidence kept. A stop file written while the launcher is still in its preflight means the match is not launched at all. After a stop the launcher ignores further Ctrl+C or SIGTERM until it has validated and written the record. More started-and-unfinished games than the concurrency allows is a contradiction, not a valid stop. `sprt.ps1` has no stop path: it shares its console with Cute
+Chess, so a Ctrl+C stops Cute Chess and also ends the script before it finalizes anything (2026-12-03, #267). Use
+`sprt_linux.py` when a native SPRT may need an early stop.
 
 ---
 
@@ -198,6 +249,14 @@ The nightly CI workflow downloads the JAR attached to the latest release tag aut
 ---
 
 ## Bench Baseline Recording
+
+For a relative performance comparison, add `--bench-timing` to `--bench-raw`
+or `--bench`. It warms the JVM with one pass at depth at most 8, then reports
+the usual wall-time metric and a search-only metric for the measured pass.
+Search-only NPS divides total main-search nodes by the sum of the search
+intervals. Quiescence nodes and achieved depths are reported separately.
+Use a fresh `Searcher` for each position in both passes. The native NPS floor
+still uses its original benchmark protocol.
 
 After every significant performance change, run:
 ```bash

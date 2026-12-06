@@ -1,5 +1,6 @@
 package coeusyk.game.chess.core.eval;
 
+import coeusyk.game.chess.core.bitboard.AttackTables;
 import coeusyk.game.chess.core.bitboard.MagicBitboards;
 
 /**
@@ -12,8 +13,6 @@ public final class Attacks {
 
     private static final long NOT_A_FILE  = ~0x0101010101010101L;
     private static final long NOT_H_FILE  = ~0x8080808080808080L;
-    private static final long NOT_AB_FILE = ~0x0303030303030303L;
-    private static final long NOT_GH_FILE = ~0xC0C0C0C0C0C0C0C0L;
 
     public static long whitePawnAttacks(long pawns) {
         return ((pawns >>> 9) & NOT_H_FILE) | ((pawns >>> 7) & NOT_A_FILE);
@@ -24,17 +23,7 @@ public final class Attacks {
     }
 
     public static long knightAttacks(int sq) {
-        long bb = 1L << sq;
-        long attacks = 0L;
-        attacks |= (bb >>> 17) & NOT_H_FILE;
-        attacks |= (bb >>> 15) & NOT_A_FILE;
-        attacks |= (bb >>> 10) & NOT_GH_FILE;
-        attacks |= (bb >>> 6)  & NOT_AB_FILE;
-        attacks |= (bb << 6)   & NOT_GH_FILE;
-        attacks |= (bb << 10)  & NOT_AB_FILE;
-        attacks |= (bb << 15)  & NOT_H_FILE;
-        attacks |= (bb << 17)  & NOT_A_FILE;
-        return attacks;
+        return AttackTables.KNIGHT_ATTACKS[sq];
     }
 
     public static long bishopAttacks(int sq, long occupancy) {

@@ -50,8 +50,12 @@ class NnueModeSearchRegressionTest {
     private static final int DEFAULT_DEPTH = 8;
 
     private static Searcher nnueSearcher() {
+        return nnueSearcher(8);
+    }
+
+    private static Searcher nnueSearcher(int hiddenWidth) {
         Searcher searcher = new Searcher();
-        NnueNetwork network = TestNetworks.synthetic(8);
+        NnueNetwork network = TestNetworks.synthetic(hiddenWidth);
         searcher.setEvaluatorStrategy(new NnueEvaluator(network));
         return searcher;
     }
@@ -105,6 +109,33 @@ class NnueModeSearchRegressionTest {
                         + " points at a search/accumulator integration bug, not net quality");
     }
 
+    @ParameterizedTest(name = "{0} [width={2}]")
+    @MethodSource("wideNetworkPositions")
+    void wideSimdSearchCompletesWithLegalMoveAndExercisesVectorLoop(String name, String fen, int hiddenWidth) {
+        Board board = new Board(fen);
+        SearchResult result = nnueSearcher(hiddenWidth).searchDepth(board, 6);
+
+        Move bestMove = result.bestMove();
+        assertNotNull(bestMove, "Wide NNUE-mode search returned no move for " + name + " width=" + hiddenWidth);
+        assertTrue(isAmongLegalMoves(board, bestMove),
+                "Wide NNUE-mode search returned illegal move for " + name + " width=" + hiddenWidth);
+    }
+
+    @ParameterizedTest(name = "{0} [width={2}]")
+    @MethodSource("wideForcedMateInOnePositions")
+    void wideSimdForcedMateInOneIsFoundUnderNnue(String name, String fen, int hiddenWidth) {
+        Board board = new Board(fen);
+        SearchResult result = nnueSearcher(hiddenWidth).searchDepth(board, DEFAULT_DEPTH);
+
+        Move bestMove = result.bestMove();
+        assertNotNull(bestMove, "Wide NNUE forced mate returned no move for " + name + " width=" + hiddenWidth);
+        assertTrue(isAmongLegalMoves(board, bestMove),
+                "Wide NNUE forced mate returned illegal move for " + name + " width=" + hiddenWidth);
+        board.makeMove(bestMove);
+        assertTrue(board.isCheckmate(),
+                "Wide NNUE search failed to deliver mate-in-1 for " + name + " width=" + hiddenWidth);
+    }
+
     static Stream<Arguments> allRegressionPositions() {
         return Stream.of(
                 Arguments.of("T1", SearchRegressionTest.T1_FEN),
@@ -149,5 +180,29 @@ class NnueModeSearchRegressionTest {
                 Arguments.of("T4", SearchRegressionTest.T4_FEN),
                 Arguments.of("T5", SearchRegressionTest.T5_FEN)
         );
+    }
+
+    static Stream<Arguments> wideNetworkPositions() {
+        return Stream.of(
+                Arguments.of("T3", SearchRegressionTest.T3_FEN, 256),
+                Arguments.of("T3", SearchRegressionTest.T3_FEN, 264),
+                Arguments.of("P1", SearchRegressionTest.P1_FEN, 256),
+                Arguments.of("P1", SearchRegressionTest.P1_FEN, 264),
+                Arguments.of("P6", SearchRegressionTest.P6_FEN, 256),
+                Arguments.of("P6", SearchRegressionTest.P6_FEN, 264),
+                Arguments.of("E1", SearchRegressionTest.E1_FEN, 256),
+                Arguments.of("E1", SearchRegressionTest.E1_FEN, 264),
+                Arguments.of("E8", SearchRegressionTest.E8_FEN, 256),
+                Arguments.of("E8", SearchRegressionTest.E8_FEN, 264)
+        );
+    }
+
+    static Stream<Arguments> wideForcedMateInOnePositions() {
+        return Stream.of(256, 264).flatMap(width -> Stream.of(
+                Arguments.of("T1", SearchRegressionTest.T1_FEN, width),
+                Arguments.of("T2", SearchRegressionTest.T2_FEN, width),
+                Arguments.of("T4", SearchRegressionTest.T4_FEN, width),
+                Arguments.of("T5", SearchRegressionTest.T5_FEN, width)
+        ));
     }
 }

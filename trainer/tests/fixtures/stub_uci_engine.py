@@ -12,6 +12,13 @@ Special triggers:
   with `bestmove` immediately, with no preceding `info ... score ...` line -- used
   to test UciEngine's EngineProtocolError path (a well-formed but score-less
   response) deterministically, distinct from a timeout.
+- If the position FEN contains "BOUNDLAST", this stub sends an exact `score cp 100`, then a later
+  `score cp 900 lowerbound` line, then bestmove: the exact score is the real result.
+- If the position FEN contains "BOUNDONLY", this stub sends only `score cp 900 upperbound`
+  before bestmove: there is no exact score at all.
+- For the checkmated position, this stub sends Stockfish's `score mate 0` response.
+- If the environment variable `STUB_LOG` names a file, every command line received is appended
+  to it, so a test can check what the driver sent and in which order.
 - If the environment variable `STUB_HANG_ON_UCI=1` is set, this stub never responds
   to the initial `uci` handshake command at all -- used to test UciEngine.start()'s
   failure-cleanup path (a startup handshake timeout) deterministically.
@@ -19,6 +26,9 @@ Special triggers:
 
 import os
 import sys
+
+
+CHECKMATED_FEN = "7k/6Q1/5K2/8/8/8/8/8 b - - 0 1"
 
 
 def main() -> None:
@@ -30,8 +40,12 @@ def main() -> None:
         return
 
     position_fen = None
+    log_path = os.environ.get("STUB_LOG")
     for line in sys.stdin:
         line = line.strip()
+        if log_path:
+            with open(log_path, "a", encoding="utf-8") as log:
+                log.write(line + "\n")
         if line == "uci":
             print("id name StubEngine")
             print("id author test")
@@ -53,6 +67,21 @@ def main() -> None:
                 # EngineProtocolError, distinct from a timeout.
                 print("bestmove e2e4")
                 sys.stdout.flush()
+                continue
+            if position_fen is not None and "BOUNDLAST" in position_fen:
+                print("info depth 5 score cp 100 nodes 10")
+                print("info depth 6 score cp 900 lowerbound nodes 20")
+                print("bestmove e2e4")
+                sys.stdout.flush()
+                continue
+            if position_fen is not None and "BOUNDONLY" in position_fen:
+                print("info depth 6 score cp 900 upperbound nodes 20")
+                print("bestmove e2e4")
+                sys.stdout.flush()
+                continue
+            if position_fen == CHECKMATED_FEN:
+                print("info depth 0 score mate 0")
+                print("bestmove (none)", flush=True)
                 continue
             score = (len(position_fen) * 7) % 2000 - 1000 if position_fen else 0
             depth = int(line.split()[-1]) if line.split()[-1].isdigit() else 1

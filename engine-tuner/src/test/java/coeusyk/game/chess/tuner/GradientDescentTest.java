@@ -65,6 +65,33 @@ class GradientDescentTest {
     }
 
     @Test
+    void lbfgsClampsActiveScalarParametersAtParamMin() {
+        double[] params = EvalParams.extractFromCurrentEval();
+        params[EvalParams.IDX_TEMPO] = 6.0;
+        boolean[] mask = new boolean[EvalParams.TOTAL_PARAMS];
+        mask[EvalParams.IDX_TEMPO] = true;
+
+        // With PAWN_MG=100 (frozen) at weight -0.06 and TEMPO=6 (active, PARAM_MIN=5) at weight +1.0,
+        // starting eval is exactly 0.0 (max sigmoid slope). At k=2000, iter 1 steps accum below 5.0 (~3.1).
+        PositionFeatures zeroEvalFeature = new PositionFeatures(
+                0.0f,
+                24,
+                new short[]{(short) 0, (short) EvalParams.IDX_TEMPO},
+                new float[]{-0.06f, 1.0f},
+                (short) 0, (short) 0, (short) 0, (short) 0,
+                (short) 0, (short) 0, (short) 0, (short) 0
+        );
+        List<PositionFeatures> features = List.of(zeroEvalFeature);
+        double[] tuned = GradientDescent.tuneWithFeaturesLBFGS(
+                features, params, 2000.0, 1, false, mask, features, null);
+
+        assertEquals(EvalParams.PARAM_MIN[EvalParams.IDX_TEMPO], tuned[EvalParams.IDX_TEMPO],
+                "L-BFGS must clamp active scalar parameters at PARAM_MIN ("
+                        + EvalParams.PARAM_MIN[EvalParams.IDX_TEMPO] + "), got "
+                        + tuned[EvalParams.IDX_TEMPO]);
+    }
+
+    @Test
     void mseNonIncreasingAfterTuning() {
         double[] params = EvalParams.extractFromCurrentEval();
         double k = KFinder.findK(mixedOutcomePositions(), params);
@@ -245,8 +272,263 @@ class GradientDescentTest {
         double[] tuned   = GradientDescent.tuneWithFeaturesLBFGS(features, params, k, 3, false);
         double mseAfter  = TunerEvaluator.computeMseFromFeatures(features, tuned, k);
 
-        // Same relaxed tolerance as Adam barrier: on tiny corpus the barrier can dominate
-        assertTrue(mseAfter <= mseBefore * 2.0,
-                "L-BFGS MSE must not more than double (" + mseBefore + " \u2192 " + mseAfter + ")");
+        assertTrue(mseAfter <= mseBefore + 1e-12,
+                "Projected L-BFGS MSE must be non-increasing (" + mseBefore + " \u2192 " + mseAfter + ")");
+    }
+
+    // ---- L-BFGS two-loop recursion (#274) -------------------------------------------------
+
+    /** Curvature pairs of f(x) = 0.5 * sum(a_i x_i^2) from steps along each axis and one mixed step. */
+    private static double[][][] quadraticPairs(double[] a, double[][] steps) {
+        double[][] s = new double[steps.length][];
+        double[][] y = new double[steps.length][];
+        for (int k = 0; k < steps.length; k++) {
+            s[k] = steps[k].clone();
+            y[k] = new double[a.length];
+            for (int i = 0; i < a.length; i++) y[k][i] = a[i] * steps[k][i];
+        }
+        return new double[][][]{s, y};
+    }
+
+    private static double[] rho(double[][] s, double[][] y) {
+        double[] r = new double[s.length];
+        for (int k = 0; k < s.length; k++) {
+            double ys = 0;
+            for (int i = 0; i < s[k].length; i++) ys += y[k][i] * s[k][i];
+            r[k] = 1.0 / ys;
+        }
+        return r;
+    }
+
+    @Test
+    void lbfgsDirectionsWithExactLineSearchConvergeMonotonicallyOnAConvexQuadratic() {
+        // f(x, y) = (x² + 4y²) / 2. For direction d = H*g, the exact step is (g·d)/(d·A*d).
+        double x = 2.0;
+        double y = 1.0;
+        double objective = 0.5 * x * x + 2.0 * y * y;
+        double[][] steps = new double[2][];
+        double[][] gradientChanges = new double[2][];
+        double[] inverseCurvatures = new double[2];
+
+        for (int i = 0; i < 2; i++) {
+            double[] gradient = {x, 4.0 * y};
+            double[] direction = GradientDescent.lbfgsDirection(
+                    gradient, steps, gradientChanges, inverseCurvatures, i, i);
+            double dx = direction[0];
+            double dy = direction[1];
+            double step = (gradient[0] * dx + gradient[1] * dy) / (dx * dx + 4.0 * dy * dy);
+            double sx = -step * dx;
+            double sy = -step * dy;
+            steps[i] = new double[]{sx, sy};
+            gradientChanges[i] = new double[]{sx, 4.0 * sy};
+            inverseCurvatures[i] = 1.0 / (sx * sx + 4.0 * sy * sy);
+            x += sx;
+            y += sy;
+            double next = 0.5 * x * x + 2.0 * y * y;
+            assertTrue(next < objective, "Each exact line-search step must decrease the objective");
+            objective = next;
+        }
+
+        assertEquals(0.0, objective, 1e-12, "The two-dimensional quadratic should converge in two steps");
+    }
+
+    @Test
+    void lbfgsDirectionSatisfiesTheSecantEquationForTheNewestPair() {
+        // BFGS maps the newest y back to its s: H * y_k = s_k. A mixed step makes the pairs non-orthogonal,
+        // so a wrong loop order or a wrong alpha pairing shows up.
+        double[] a = {1.0, 4.0, 9.0};
+        double[][] steps = {{1, 0, 0}, {0.3, 1, 0}, {0.2, -0.4, 1}};
+        double[][][] sy = quadraticPairs(a, steps);
+        double[][] s = sy[0], y = sy[1];
+        double[] direction = GradientDescent.lbfgsDirection(y[2], s, y, rho(s, y), 3, 3);
+        for (int i = 0; i < 3; i++) {
+            assertEquals(s[2][i], direction[i], 1e-9, "H*y must equal s for the newest pair, component " + i);
+        }
+    }
+
+    @Test
+    void lbfgsDirectionStillSatisfiesTheSecantEquationAfterTheBufferWraps() {
+        // Four pairs in a buffer of three: the oldest is overwritten and the head has wrapped to 1.
+        double[] a = {2.0, 3.0, 5.0};
+        double[][] steps = {{1, 0.1, 0}, {0, 1, 0.2}, {0.5, 0, 1}, {0.3, -0.6, 0.4}};
+        double[][][] sy = quadraticPairs(a, steps);
+        double[][] s = new double[3][], y = new double[3][];
+        for (int k = 0; k < 4; k++) { s[k % 3] = sy[0][k]; y[k % 3] = sy[1][k]; }
+        double[] direction = GradientDescent.lbfgsDirection(sy[1][3], s, y, rho(s, y), 3, 1);
+        for (int i = 0; i < 3; i++) {
+            assertEquals(sy[0][3][i], direction[i], 1e-9, "H*y must equal s for the newest pair, component " + i);
+        }
+    }
+
+    @Test
+    void lbfgsDirectionWithoutHistoryIsTheGradient() {
+        double[] g = {1, -2, 3};
+        assertArrayEquals(g, GradientDescent.lbfgsDirection(g, new double[3][], new double[3][], new double[3], 0, 0), 0.0);
+    }
+
+    @Test
+    void activeGradNormIgnoresFrozenParametersAndParametersOutsideTheGroup() {
+        double[] grad = new double[EvalParams.TOTAL_PARAMS];
+        int frozen = -1, free1 = -1, free2 = -1;
+        for (int i = 0; i < grad.length; i++) {
+            boolean isFrozen = EvalParams.PARAM_MIN[i] == EvalParams.PARAM_MAX[i];
+            if (isFrozen && frozen < 0) frozen = i;
+            if (!isFrozen && free1 < 0) free1 = i;
+            else if (!isFrozen && free2 < 0) free2 = i;
+        }
+        assertTrue(frozen >= 0 && free2 >= 0, "the parameter table should have frozen and free entries");
+        grad[frozen] = 1000.0;
+        grad[free1] = 3.0;
+        grad[free2] = 4.0;
+
+        assertEquals(5.0, GradientDescent.activeGradNorm(grad, null), 1e-12, "frozen entry must not count");
+
+        boolean[] group = new boolean[grad.length];
+        group[free1] = true;
+        assertEquals(3.0, GradientDescent.activeGradNorm(grad, group), 1e-12, "entries outside the group must not count");
+    }
+
+    // ---- TunerRunMetrics wiring (#274) ----------------------------------------------------
+
+    @Test
+    void adamFeaturePathFillsTheRunMetrics() {
+        List<PositionFeatures> features = PositionFeatures.buildList(mixedOutcomePositions());
+        TunerRunMetrics metrics = new TunerRunMetrics();
+        GradientDescent.tuneWithFeatures(features, EvalParams.extractFromCurrentEval(), 1.0, 2, false, null, features, metrics);
+
+        assertEquals(2, metrics.itersCompleted);
+        assertTrue(metrics.hitIterCap, "two iterations is far below the convergence patience, so the cap was hit");
+        assertFalse(Double.isNaN(metrics.finalMse));
+        assertTrue(metrics.minMse <= metrics.finalMse);
+        assertEquals(2, metrics.getRecentRelDeltas().length);
+    }
+
+    @Test
+    void lbfgsPathFillsTheRunMetrics() {
+        List<PositionFeatures> features = PositionFeatures.buildList(mixedOutcomePositions());
+        TunerRunMetrics metrics = new TunerRunMetrics();
+        GradientDescent.tuneWithFeaturesLBFGS(features, EvalParams.extractFromCurrentEval(), 1.0, 2, false, null, features, metrics);
+
+        assertTrue(metrics.itersCompleted >= 1 && metrics.itersCompleted <= 2);
+        assertFalse(Double.isNaN(metrics.finalMse));
+        assertTrue(metrics.minMse <= metrics.finalMse);
+        assertEquals(metrics.itersCompleted, metrics.getRecentRelDeltas().length);
+    }
+
+    @Test
+    void aCappedRunThatIsStillMovingFailsTheConvergenceGate() {
+        // Gate 1 used to see an empty metrics object and pass every run, whatever the optimiser had done.
+        List<PositionFeatures> features = PositionFeatures.buildList(mixedOutcomePositions());
+        TunerRunMetrics metrics = new TunerRunMetrics();
+        GradientDescent.tuneWithFeatures(features, EvalParams.extractFromCurrentEval(), 1.0, 1, false, null, features, metrics);
+
+        String verdict = TunerPostRunValidator.checkConvergence(metrics);
+        assertTrue(verdict.contains("FAIL"), "a run stopped by the cap while the MSE still moved must fail: " + verdict);
+    }
+
+    @Test
+    void activeGradientMatchesCentralFiniteDifference() {
+        List<PositionFeatures> features = PositionFeatures.buildList(mixedOutcomePositions());
+        double[] params = EvalParams.extractFromCurrentEval();
+        double k = 1.5;
+        boolean[] mask = new boolean[EvalParams.TOTAL_PARAMS];
+        mask[EvalParams.IDX_MATERIAL_START + 1] = true; // PAWN_EG
+        mask[EvalParams.IDX_TEMPO] = true;
+        mask[EvalParams.IDX_ATK_ROOK] = true;
+        mask[EvalParams.IDX_PST_START + 28] = true;
+
+        double[] analytical = GradientDescent.computeActiveGradient(features, params, k, mask);
+        double eps = 1e-4;
+        for (int i = 0; i < EvalParams.TOTAL_PARAMS; i++) {
+            if (!mask[i]) {
+                assertEquals(0.0, analytical[i], 0.0, "inactive param must have 0 gradient");
+                continue;
+            }
+            double orig = params[i];
+            params[i] = orig + eps; double mPlus = TunerEvaluator.computeMseFromFeatures(features, params, k);
+            params[i] = orig - eps; double mMinus = TunerEvaluator.computeMseFromFeatures(features, params, k);
+            params[i] = orig;
+            double fd = (mPlus - mMinus) / (2.0 * eps);
+            assertEquals(fd, analytical[i], 1e-8, "analytical gradient mismatch at idx " + i);
+        }
+    }
+
+    @Test
+    void boundaryOptimumRemainsAtParamMinInAdamAndLbfgs() {
+        // Feature exercising TEMPO (PARAM_MIN = 5) with target outcome 0.0 (optimal eval is strongly negative, so
+        // starting at TEMPO = 5 with negative base eval has dMSE/dTEMPO > 0 -> constrained minimum is exactly 5.0).
+        double[] start = EvalParams.extractFromCurrentEval();
+        start[EvalParams.IDX_TEMPO] = EvalParams.PARAM_MIN[EvalParams.IDX_TEMPO];
+        boolean[] mask = new boolean[EvalParams.TOTAL_PARAMS];
+        mask[EvalParams.IDX_TEMPO] = true;
+
+        PositionFeatures pf = new PositionFeatures(
+                0.0f, 24,
+                new short[]{(short) 0, (short) EvalParams.IDX_TEMPO},
+                new float[]{-0.5f, 1.0f},
+                (short) 0, (short) 0, (short) 0, (short) 0,
+                (short) 0, (short) 0, (short) 0, (short) 0
+        );
+        List<PositionFeatures> f = List.of(pf);
+
+        double[] lbfgsTuned = GradientDescent.tuneWithFeaturesLBFGS(f, start, 1.5, 10, false, mask, f, null);
+        double[] adamTuned  = GradientDescent.tuneWithFeatures(f, start, 1.5, 10, false, mask, f, null);
+
+        assertEquals(EvalParams.PARAM_MIN[EvalParams.IDX_TEMPO], lbfgsTuned[EvalParams.IDX_TEMPO], 1e-9,
+                "Projected L-BFGS must stay at boundary optimum without artificial barrier push");
+        assertEquals(EvalParams.PARAM_MIN[EvalParams.IDX_TEMPO], adamTuned[EvalParams.IDX_TEMPO], 1e-9,
+                "Projected Adam must stay at boundary optimum without artificial barrier push");
+    }
+
+    @Test
+    void projectedLbfgsConvergesFromSmallGradientsAcrossDistinctScales() {
+        // Two orthogonal active features with a smooth interior optimum (TEMPO=17 -> target ~25, ISOLATED_MG=14 -> ~4).
+        double[] truth = EvalParams.extractFromCurrentEval();
+        truth[EvalParams.IDX_TEMPO] = 25.0;
+        truth[EvalParams.IDX_ISOLATED_MG] = 4.0;
+
+        PositionFeatures f1 = new PositionFeatures(
+                0.0f, 24,
+                new short[]{(short) EvalParams.IDX_TEMPO}, new float[]{1.0f},
+                (short) 0, (short) 0, (short) 0, (short) 0,
+                (short) 0, (short) 0, (short) 0, (short) 0
+        );
+        PositionFeatures f2 = new PositionFeatures(
+                0.0f, 24,
+                new short[]{(short) EvalParams.IDX_ISOLATED_MG}, new float[]{0.25f},
+                (short) 0, (short) 0, (short) 0, (short) 0,
+                (short) 0, (short) 0, (short) 0, (short) 0
+        );
+        double k = 1.5;
+        List<PositionFeatures> train = List.of(
+                new PositionFeatures((float) TunerEvaluator.sigmoid(f1.eval(truth), k), 24,
+                        f1.indices, f1.weights, (short) 0, (short) 0, (short) 0, (short) 0, (short) 0, (short) 0, (short) 0, (short) 0),
+                new PositionFeatures((float) TunerEvaluator.sigmoid(f2.eval(truth), k), 24,
+                        f2.indices, f2.weights, (short) 0, (short) 0, (short) 0, (short) 0, (short) 0, (short) 0, (short) 0, (short) 0)
+        );
+
+        double[] start = EvalParams.extractFromCurrentEval();
+        boolean[] mask = new boolean[EvalParams.TOTAL_PARAMS];
+        mask[EvalParams.IDX_TEMPO] = true;
+        mask[EvalParams.IDX_ISOLATED_MG] = true;
+        TunerRunMetrics metrics = new TunerRunMetrics();
+
+        double[] tuned = GradientDescent.tuneWithFeaturesLBFGS(train, start, k, 50, false, mask, train, metrics);
+        double mseAfter = TunerEvaluator.computeMseFromFeatures(train, tuned, k);
+        assertTrue(mseAfter < 1e-8, "Projected L-BFGS should reach interior optimum cleanly, got MSE=" + mseAfter);
+        assertEquals(25.0, tuned[EvalParams.IDX_TEMPO], 0.05);
+        assertEquals(4.0, tuned[EvalParams.IDX_ISOLATED_MG], 0.05);
+    }
+
+    @Test
+    void coverageAuditSeparatesActivationSupportFromConditionalSensitivity() {
+        double condSparseOk = TunerMain.computeConditionalFisher(1.5e-8, 20_000L, 1_000_000);
+        assertEquals(7.5e-7, condSparseOk, 1e-12);
+        assertFalse(TunerMain.isStarved(20_000L, 1000L, condSparseOk),
+                "Sparse feature with adequate activations and strong conditional sensitivity must not be starved");
+
+        assertTrue(TunerMain.isStarved(0L, 1000L, 0.0), "Zero activations must be starved");
+        assertTrue(TunerMain.isStarved(200L, 1000L, 1.0e-6), "Rare activations below support floor must be starved");
+        assertTrue(TunerMain.isStarved(50_000L, 1000L, 5.0e-9), "Low conditional sensitivity must be starved");
     }
 }

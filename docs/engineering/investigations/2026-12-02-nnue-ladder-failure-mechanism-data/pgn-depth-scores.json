@@ -1,0 +1,334 @@
+{
+ "control-e3-repaired": {
+  "games": 300,
+  "nnue_results": {
+   "L": 253,
+   "W": 28,
+   "D": 19
+  },
+  "mean_depth": {
+   "NEW/first_games/moves_1_3": 2.06,
+   "NEW/first_games/moves_4_plus": 7.83,
+   "NEW/later_games/moves_1_3": 9.67,
+   "NEW/later_games/moves_4_plus": 8.69,
+   "OLD/first_games/moves_1_3": 5.72,
+   "OLD/first_games/moves_4_plus": 8.7,
+   "OLD/later_games/moves_1_3": 10.43,
+   "OLD/later_games/moves_4_plus": 9.46
+  },
+  "median_move_seconds": {
+   "OLD": 0.15,
+   "NEW": 0.15
+  },
+  "classical_reaches_plus_1p5_and_holds": {
+   "games": 273,
+   "of": 294,
+   "median_own_move": 13,
+   "quartiles": [
+    9.0,
+    13.0,
+    18.5
+   ]
+  },
+  "nnue_own_score_at_that_move": {
+   "median": 0.0,
+   "share_above_minus_half_pawn": 0.945
+  },
+  "nnue_score_against_classical_score_same_move": {
+   "pairs": 11973,
+   "slope": 0.265,
+   "pearson": 0.913,
+   "mean_nnue_score_by_classical_bin": {
+    "-15 to -6": {
+     "pairs": 2728,
+     "mean_nnue": -2.23
+    },
+    "-6 to -3": {
+     "pairs": 2541,
+     "mean_nnue": -0.65
+    },
+    "-3 to -1.5": {
+     "pairs": 1836,
+     "mean_nnue": -0.15
+    },
+    "-1.5 to -0.5": {
+     "pairs": 1997,
+     "mean_nnue": 0.09
+    },
+    "-0.5 to 0.5": {
+     "pairs": 2323,
+     "mean_nnue": 0.18
+    },
+    "0.5 to 15": {
+     "pairs": 548,
+     "mean_nnue": 1.04
+    }
+   }
+  }
+ },
+ "arm-100000-k62": {
+  "games": 60,
+  "nnue_results": {
+   "L": 59,
+   "W": 1
+  },
+  "mean_depth": {
+   "NEW/first_games/moves_1_3": 3,
+   "NEW/first_games/moves_4_plus": 8.1,
+   "NEW/later_games/moves_1_3": 8.94,
+   "NEW/later_games/moves_4_plus": 8.17,
+   "OLD/first_games/moves_1_3": 7.44,
+   "OLD/first_games/moves_4_plus": 8.79,
+   "OLD/later_games/moves_1_3": 10.35,
+   "OLD/later_games/moves_4_plus": 8.92
+  },
+  "median_move_seconds": {
+   "OLD": 0.15,
+   "NEW": 0.16
+  },
+  "classical_reaches_plus_1p5_and_holds": {
+   "games": 54,
+   "of": 54,
+   "median_own_move": 7.0,
+   "quartiles": [
+    4.0,
+    7.0,
+    10.0
+   ]
+  },
+  "nnue_own_score_at_that_move": {
+   "median": 0.13,
+   "share_above_minus_half_pawn": 1.0
+  },
+  "nnue_score_against_classical_score_same_move": {
+   "pairs": 1613,
+   "slope": 0.139,
+   "pearson": 0.766,
+   "mean_nnue_score_by_classical_bin": {
+    "-15 to -6": {
+     "pairs": 708,
+     "mean_nnue": -0.93
+    },
+    "-6 to -3": {
+     "pairs": 392,
+     "mean_nnue": 0.0
+    },
+    "-3 to -1.5": {
+     "pairs": 145,
+     "mean_nnue": 0.16
+    },
+    "-1.5 to -0.5": {
+     "pairs": 137,
+     "mean_nnue": 0.13
+    },
+    "-0.5 to 0.5": {
+     "pairs": 213,
+     "mean_nnue": 0.1
+    },
+    "0.5 to 15": {
+     "pairs": 18,
+     "mean_nnue": 1.39
+    }
+   }
+  }
+ },
+ "arm-100000-k400": {
+  "games": 60,
+  "nnue_results": {
+   "L": 58,
+   "W": 2
+  },
+  "mean_depth": {
+   "NEW/first_games/moves_1_3": 2.83,
+   "NEW/first_games/moves_4_plus": 7.78,
+   "NEW/later_games/moves_1_3": 9.07,
+   "NEW/later_games/moves_4_plus": 8.27,
+   "OLD/first_games/moves_1_3": 6.61,
+   "OLD/first_games/moves_4_plus": 8.82,
+   "OLD/later_games/moves_1_3": 10.22,
+   "OLD/later_games/moves_4_plus": 9.27
+  },
+  "median_move_seconds": {
+   "NEW": 0.16,
+   "OLD": 0.16
+  },
+  "classical_reaches_plus_1p5_and_holds": {
+   "games": 54,
+   "of": 54,
+   "median_own_move": 5.0,
+   "quartiles": [
+    3.8,
+    5.0,
+    7.0
+   ]
+  },
+  "nnue_own_score_at_that_move": {
+   "median": 0.19,
+   "share_above_minus_half_pawn": 0.963
+  },
+  "nnue_score_against_classical_score_same_move": {
+   "pairs": 1274,
+   "slope": 0.347,
+   "pearson": 0.735,
+   "mean_nnue_score_by_classical_bin": {
+    "-15 to -6": {
+     "pairs": 584,
+     "mean_nnue": -2.31
+    },
+    "-6 to -3": {
+     "pairs": 281,
+     "mean_nnue": -0.09
+    },
+    "-3 to -1.5": {
+     "pairs": 153,
+     "mean_nnue": 0.34
+    },
+    "-1.5 to -0.5": {
+     "pairs": 148,
+     "mean_nnue": 0.39
+    },
+    "-0.5 to 0.5": {
+     "pairs": 97,
+     "mean_nnue": 0.12
+    },
+    "0.5 to 15": {
+     "pairs": 11,
+     "mean_nnue": 4.21
+    }
+   }
+  }
+ },
+ "arm-1000000-k62": {
+  "games": 60,
+  "nnue_results": {
+   "L": 55,
+   "W": 3,
+   "D": 2
+  },
+  "mean_depth": {
+   "NEW/first_games/moves_1_3": 2.67,
+   "NEW/first_games/moves_4_plus": 7.88,
+   "NEW/later_games/moves_1_3": 9.19,
+   "NEW/later_games/moves_4_plus": 8.31,
+   "OLD/first_games/moves_1_3": 6.83,
+   "OLD/first_games/moves_4_plus": 8.76,
+   "OLD/later_games/moves_1_3": 10.39,
+   "OLD/later_games/moves_4_plus": 9.24
+  },
+  "median_move_seconds": {
+   "OLD": 0.15,
+   "NEW": 0.15
+  },
+  "classical_reaches_plus_1p5_and_holds": {
+   "games": 49,
+   "of": 54,
+   "median_own_move": 5,
+   "quartiles": [
+    3.0,
+    5.0,
+    9.0
+   ]
+  },
+  "nnue_own_score_at_that_move": {
+   "median": 0.14,
+   "share_above_minus_half_pawn": 1.0
+  },
+  "nnue_score_against_classical_score_same_move": {
+   "pairs": 1913,
+   "slope": 0.203,
+   "pearson": 0.807,
+   "mean_nnue_score_by_classical_bin": {
+    "-15 to -6": {
+     "pairs": 685,
+     "mean_nnue": -1.4
+    },
+    "-6 to -3": {
+     "pairs": 488,
+     "mean_nnue": -0.05
+    },
+    "-3 to -1.5": {
+     "pairs": 190,
+     "mean_nnue": 0.23
+    },
+    "-1.5 to -0.5": {
+     "pairs": 129,
+     "mean_nnue": 0.3
+    },
+    "-0.5 to 0.5": {
+     "pairs": 338,
+     "mean_nnue": 0.29
+    },
+    "0.5 to 15": {
+     "pairs": 83,
+     "mean_nnue": 1.06
+    }
+   }
+  }
+ },
+ "arm-1000000-k400": {
+  "games": 60,
+  "nnue_results": {
+   "L": 57,
+   "W": 3
+  },
+  "mean_depth": {
+   "NEW/first_games/moves_1_3": 2.83,
+   "NEW/first_games/moves_4_plus": 8.02,
+   "NEW/later_games/moves_1_3": 8.93,
+   "NEW/later_games/moves_4_plus": 8.47,
+   "OLD/first_games/moves_1_3": 6.72,
+   "OLD/first_games/moves_4_plus": 9.04,
+   "OLD/later_games/moves_1_3": 10.33,
+   "OLD/later_games/moves_4_plus": 9.53
+  },
+  "median_move_seconds": {
+   "OLD": 0.16,
+   "NEW": 0.16
+  },
+  "classical_reaches_plus_1p5_and_holds": {
+   "games": 54,
+   "of": 54,
+   "median_own_move": 7.0,
+   "quartiles": [
+    5.0,
+    7.0,
+    10.2
+   ]
+  },
+  "nnue_own_score_at_that_move": {
+   "median": 0.4,
+   "share_above_minus_half_pawn": 0.944
+  },
+  "nnue_score_against_classical_score_same_move": {
+   "pairs": 1597,
+   "slope": 0.442,
+   "pearson": 0.637,
+   "mean_nnue_score_by_classical_bin": {
+    "-15 to -6": {
+     "pairs": 514,
+     "mean_nnue": -2.74
+    },
+    "-6 to -3": {
+     "pairs": 460,
+     "mean_nnue": -0.01
+    },
+    "-3 to -1.5": {
+     "pairs": 209,
+     "mean_nnue": 0.72
+    },
+    "-1.5 to -0.5": {
+     "pairs": 174,
+     "mean_nnue": 0.6
+    },
+    "-0.5 to 0.5": {
+     "pairs": 227,
+     "mean_nnue": 0.56
+    },
+    "0.5 to 15": {
+     "pairs": 13,
+     "mean_nnue": 7.49
+    }
+   }
+  }
+ }
+}

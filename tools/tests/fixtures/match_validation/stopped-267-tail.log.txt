@@ -1,0 +1,53 @@
+Started game 4986 of 30000 (OLD vs NEW)
+Started game 4987 of 30000 (NEW vs OLD)
+Started game 4988 of 30000 (OLD vs NEW)
+Started game 4989 of 30000 (NEW vs OLD)
+Started game 4990 of 30000 (OLD vs NEW)
+Finished game 4987 (NEW vs OLD): 1-0 {White wins by adjudication}
+Started game 4991 of 30000 (NEW vs OLD)
+Finished game 4988 (OLD vs NEW): 1-0 {White wins by adjudication}
+Started game 4992 of 30000 (OLD vs NEW)
+Finished game 4986 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Started game 4993 of 30000 (NEW vs OLD)
+Started game 4994 of 30000 (OLD vs NEW)
+Finished game 4989 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Started game 4995 of 30000 (NEW vs OLD)
+Finished game 4990 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Started game 4996 of 30000 (OLD vs NEW)
+Finished game 4993 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 4997 of 30000 (NEW vs OLD)
+Finished game 4994 (OLD vs NEW): 1/2-1/2 {Draw by adjudication}
+Started game 4998 of 30000 (OLD vs NEW)
+Finished game 4992 (OLD vs NEW): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 4999 of 30000 (NEW vs OLD)
+Finished game 4995 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 5000 of 30000 (OLD vs NEW)
+Finished game 4996 (OLD vs NEW): 1-0 {White wins by adjudication}
+Started game 5001 of 30000 (NEW vs OLD)
+Finished game 4991 (NEW vs OLD): 1/2-1/2 {Draw by adjudication}
+Started game 5002 of 30000 (OLD vs NEW)
+Finished game 4998 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Started game 5003 of 30000 (NEW vs OLD)
+Finished game 4997 (NEW vs OLD): 1-0 {White wins by adjudication}
+Started game 5004 of 30000 (OLD vs NEW)
+Finished game 4999 (NEW vs OLD): 1-0 {White wins by adjudication}
+Started game 5005 of 30000 (NEW vs OLD)
+Finished game 5001 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 5006 of 30000 (OLD vs NEW)
+Finished game 5002 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Started game 5007 of 30000 (NEW vs OLD)
+Finished game 5000 (OLD vs NEW): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 5008 of 30000 (OLD vs NEW)
+Finished game 5004 (OLD vs NEW): 1-0 {White wins by adjudication}
+Started game 5009 of 30000 (NEW vs OLD)
+Finished game 5005 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 5010 of 30000 (OLD vs NEW)
+Finished game 5003 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 5011 of 30000 (NEW vs OLD)
+Finished game 5010 (OLD vs NEW): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 5012 of 30000 (OLD vs NEW)
+Finished game 5008 (OLD vs NEW): 1-0 {White wins by adjudication}
+Started game 5013 of 30000 (NEW vs OLD)
+Score of NEW vs OLD: 7 - 5 - 10  [0.545] 22
+Elo difference: -1.8 +/- 7.9, LOS: 32.7 %, DrawRatio: 33.0 %
+SPRT: llr -1.33 (-45.2%), lbound -2.94, ubound 2.94

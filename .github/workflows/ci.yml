@@ -56,11 +56,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Validate release workflow contracts
+      - name: Tooling tests (tools/tests)
         if: steps.scope.outputs.backend == 'true'
+        # Runs every tools/tests/test_*.py, not just the workflow contract file (#273).
+        # ubuntu-latest ships pwsh, so the pwsh-gated comparison test runs here too.
+        # REQUIRE_PWSH makes a missing pwsh a failure for test_sprt_linux's differential test
+        # (the Linux launcher against the real sprt.ps1 -PrepareOnly) instead of a silent skip.
+        env:
+          REQUIRE_PWSH: "1"
         run: |
           python3 -m pip install --target "$RUNNER_TEMP/workflow-checks" PyYAML==6.0.2
-          PYTHONPATH="$RUNNER_TEMP/workflow-checks" python3 -m unittest discover -s tools/tests -p test_release_workflow.py -v
+          PYTHONPATH="$RUNNER_TEMP/workflow-checks" python3 -m unittest discover -s tools/tests -v
 
       - name: Set up JDK 21
         if: steps.scope.outputs.backend == 'true'
@@ -74,13 +80,28 @@ jobs:
         if: steps.scope.outputs.backend == 'true'
         run: mvn -B clean test
 
-      - name: Run search regression suite
+      - name: Package engine-uci JAR and run Java-to-Python PGN integration test (#181)
         if: steps.scope.outputs.backend == 'true'
-        run: mvn -B -pl engine-core -Dgroups=regression test
+        run: |
+          mvn -B -pl engine-core,engine-uci -am package -DskipTests
+          REQUIRE_JAVA_INTEGRATION=1 python3 -m unittest tools/tests/test_pgn_pipeline_integration.py -v
+
+      # The "regression", "nnue-mode" and "nnue-golden" tags are not excluded by the default
+      # surefire config, so "Build and test modules" above already runs SearchRegressionTest,
+      # EvalMirrorSymmetryPropertyTest, NnueModeSearchRegressionTest and the NNUE golden tests.
+      # Separate -Dgroups steps for them only re-ran the same classes (#273). The one suite the
+      # default build excludes is @Tag("search-regression") (SearchRegressionSuite: depth
+      # stability, WAC pass rate, WAC material-blunder check), which needs its profile.
+      - name: Run search regression suite (WAC, depth stability, material blunders)
+        if: steps.scope.outputs.backend == 'true'
+        run: mvn -B -pl engine-core -Psearch-regression test
 
       - name: NPS benchmark gate
         if: steps.scope.outputs.backend == 'true'
-        run: mvn -B test -pl engine-core -Dgroups=benchmark -Dbenchmark.enabled=true -Dnps.baseline=160000 -Dnps.threshold=0.05
+        run: mvn -B test -pl engine-core -Dgroups=benchmark -Dbenchmark.enabled=true -Dnps.baseline=160000 -Dnps.threshold=0.05 -Dnps.rfp=off
+        # -Dnps.rfp=off keeps this gate comparable to the pre-RFP baseline below. Reverse futility
+        # pruning removes cheap nodes, so nodes per second drops while time to depth improves; time to
+        # depth with RFP on is measured on the production jar on native Windows (#351, #360).
         # Baseline calibrated to GitHub-hosted ubuntu-latest runner (~183k NPS measured).
         # 5% tolerance → floor of 152,000 NPS. Pawn-hash hit rate ≥85% checked inside the test.
         # Local Ryzen 7 7700X Phase 14 baseline: 316,964 NPS (31-pos/d13 BenchRunner, gate floor 301,116).
@@ -93,14 +114,6 @@ jobs:
       # which asserts the positive "NNUE network loaded" info string, not just the
       # absence of a fallback string — ADR-005) are both untagged and already covered
       # by "Build and test modules" above; no separate step needed for either.
-
-      - name: NNUE-mode regression (search tree under EvalType=NNUE)
-        if: steps.scope.outputs.backend == 'true'
-        run: mvn -B test -pl engine-core -Dgroups=nnue-mode
-
-      - name: NNUE golden-eval regression
-        if: steps.scope.outputs.backend == 'true'
-        run: mvn -B test -pl engine-core -Dgroups=nnue-golden
 
       - name: NNUE benchmark throughput (tracked, not gated)
         if: steps.scope.outputs.backend == 'true'

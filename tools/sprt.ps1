@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Run a SPRT test between two engine JARs using cutechess-cli.
 
@@ -39,20 +39,38 @@
     Number of threads per engine instance (default 1).
 
 .PARAMETER MinGames
-    Minimum game count before SPRT can stop (default 0 = no minimum).
+    Legacy cap hint. With MaxGames omitted, can raise its default of 20,000. It never delays an SPRT stop.
+
+.PARAMETER StrictInputs
+    Require a usable opening book or explicit AllowStartpos, and use MaxGames for the game cap.
+
+.PARAMETER AllowStartpos
+    Deliberately start every game from the initial position. Cannot be combined with OpeningsFile.
 
 .PARAMETER OpeningsFile
     Path to an EPD opening book. Auto-detected from tools/noob_3moves.epd if empty.
 
+.PARAMETER OpeningOrder
+    Cutechess opening order, 'random' (default, unchanged behavior) or 'sequential' (use the file top to bottom,
+    so a frozen opening list is played in a fixed order).
+
+.PARAMETER Seed
+    Optional, opt-in (#319): a non-negative integer passed to Cute Chess as -srand so the opening order can be
+    replayed. Default -1 means no seed: nothing is added to the argument array, so every existing invocation and
+    every prepared manifest is unchanged. The seed used is printed and is part of the argument manifest.
+
 .PARAMETER NewOptions
-    Extra UCI options for the New engine only, as "Name=Value" strings (e.g.
-    "EvalType=NNUE","EvalFile=C:\path\net.nnue"). Default: none -- every existing
-    invocation of this script is unaffected. Added for issue #205 (E-5), which
-    needs the same JAR loaded with two different EvalType configs; sprt.ps1 had
-    no way to express a per-engine option beyond the existing Threads plumbing.
+    Extra UCI options for the New engine only, as "Name=Value" strings. For NNUE,
+    include EvalType=NNUE, an absolute EvalFile, and StrictNnue=true. Default: none.
 
 .PARAMETER OldOptions
     Extra UCI options for the Old engine only, as "Name=Value" strings. Default: none.
+
+.PARAMETER NewNnueUuid
+    Pinned network UUID when NewOptions selects NNUE. OldNnueUuid applies to OldOptions.
+
+.PARAMETER NewNnueSha256
+    Pinned network SHA-256 when NewOptions selects NNUE. OldNnueSha256 applies to OldOptions.
 
 .PARAMETER LogPath
     Optional exact path for the authoritative log. Must be supplied together with PgnPath.
@@ -86,8 +104,16 @@ param(
     [int]   $MinGames     = 0,
     [int]   $MaxGames     = 0,
     [string]$OpeningsFile = "",
+    [switch]$StrictInputs,
+    [switch]$AllowStartpos,
+    [ValidateSet('random','sequential')][string]$OpeningOrder = 'random',
+    [long]  $Seed = -1,
     [string[]]$NewOptions = @(),
     [string[]]$OldOptions = @(),
+    [string]$NewNnueUuid = "",
+    [string]$NewNnueSha256 = "",
+    [string]$OldNnueUuid = "",
+    [string]$OldNnueSha256 = "",
     [string]$LogPath = "",
     [string]$PgnPath = "",
     [switch]$PrepareOnly,
@@ -136,13 +162,30 @@ $alpha = $Alpha / $BonferroniM
 $beta  = $Beta  / $BonferroniM
 
 # ─── Opening book ────────────────────────────────────────────────────────────
-if ($OpeningsFile -eq "") {
+if ($StrictInputs -and $MinGames -ne 0) {
+    throw 'MinGames does not impose a stop barrier. Use -MaxGames to set the cap.'
+}
+if ($AllowStartpos -and $PSBoundParameters.ContainsKey('OpeningsFile')) {
+    throw 'AllowStartpos cannot be combined with OpeningsFile.'
+}
+if (-not $AllowStartpos -and $OpeningsFile -eq "") {
     $defaultBook = Join-Path $PSScriptRoot 'noob_3moves.epd'
-    if (Test-Path $defaultBook) { $OpeningsFile = $defaultBook }
+    $hasDefaultBook = if ($StrictInputs) { Test-Path -LiteralPath $defaultBook -PathType Leaf } else { Test-Path $defaultBook }
+    if ($hasDefaultBook) { $OpeningsFile = $defaultBook }
 }
 $openingsArgs = @()
-if ($OpeningsFile -ne "" -and (Test-Path $OpeningsFile)) {
-    $openingsArgs = @("-openings", "file=$OpeningsFile", "format=epd", "order=random", "plies=4")
+# Fail closed: an explicitly requested book that is missing must not silently become startpos games.
+if ($PSBoundParameters.ContainsKey('OpeningsFile') -and ($OpeningsFile -eq "" -or -not (Test-Path -LiteralPath $OpeningsFile -PathType Leaf))) {
+    throw "Opening book not found: $OpeningsFile"
+}
+if ($StrictInputs -and -not $AllowStartpos) {
+    if ($OpeningsFile -eq '' -or -not (Test-Path -LiteralPath $OpeningsFile -PathType Leaf)) {
+        throw 'No opening book. Pass -OpeningsFile or explicitly opt in to -AllowStartpos.'
+    }
+    if ((Get-Item -LiteralPath $OpeningsFile).Length -eq 0) { throw "Opening book is empty: $OpeningsFile" }
+}
+if ($OpeningsFile -ne "" -and ($StrictInputs -or (Test-Path $OpeningsFile))) {
+    $openingsArgs = @("-openings", "file=$OpeningsFile", "format=epd", "order=$OpeningOrder", "plies=4")
 }
 
 # ─── Output paths ────────────────────────────────────────────────────────────
@@ -154,8 +197,9 @@ if ($hasLogPath -xor $hasPgnPath) {
 }
 
 if ($hasLogPath) {
-    $PgnOut = [System.IO.Path]::GetFullPath($PgnPath)
-    $LogOut = [System.IO.Path]::GetFullPath($LogPath)
+    # Resolve against the PowerShell location, not the .NET process directory (which Set-Location does not change).
+    $PgnOut = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($PgnPath)
+    $LogOut = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($LogPath)
     if ($PgnOut -eq $LogOut) { throw "-LogPath and -PgnPath must be different files." }
     foreach ($outputPath in @($PgnOut, $LogOut)) {
         $parent = Split-Path -Parent $outputPath
@@ -176,12 +220,12 @@ Write-Host "NEW : $($NewResolved.Path)"
 Write-Host "OLD : $($OldResolved.Path)"
 Write-Host "PGN : $PgnOut"
 Write-Host "LOG : $LogOut"
-if ($OpeningsFile -ne "" -and (Test-Path $OpeningsFile)) {
+if ($openingsArgs.Count -gt 0) {
     Write-Host "Opening book: $OpeningsFile"
 } else {
     Write-Host "Opening book: (none)"
 }
-if ($MinGames -gt 0) { Write-Host "Min games   : $MinGames" }
+if ($MinGames -gt 0) { Write-Host "Legacy cap hint (not a stop barrier): $MinGames" }
 Write-Host ""
 
 # ─── Build cutechess-cli arguments ───────────────────────────────────────────
@@ -210,6 +254,10 @@ $ccArgs += @(
 if ($openingsArgs.Count -gt 0) {
     $ccArgs += $openingsArgs
 }
+if ($Seed -ge 0) {
+    $ccArgs += @("-srand", "$Seed")
+    Write-Host "Opening seed: $Seed"
+}
 
 if ($PrepareOnly -and [string]::IsNullOrWhiteSpace($ArgumentManifestPath)) {
     throw 'PrepareOnly requires ArgumentManifestPath.'
@@ -223,10 +271,50 @@ if ($ExpectedArgumentManifestPath) {
         throw 'Actual Cute Chess arguments differ from the prepared manifest.'
     }
 }
-if ($ArgumentManifestPath) {
+$verifyEvaluator = ($NewNnueUuid -or $NewNnueSha256 -or $OldNnueUuid -or $OldNnueSha256 -or
+    (($NewOptions + $OldOptions) | Where-Object {
+        $_ -match '^\s*(EvalType|EvalFile|StrictNnue)\s*(=|$)' -and $_ -ine 'EvalType=Classical'
+    }))
+if ($verifyEvaluator) {
+    $python = Get-Command python -ErrorAction SilentlyContinue
+    if (-not $python) { $python = Get-Command python3 -ErrorAction SilentlyContinue }
+    if (-not $python) { throw 'NNUE pre-flight requires Python. Not launching.' }
+    $preflightPath = Join-Path $PSScriptRoot 'nnue_preflight.py'
+    if (-not (Test-Path -LiteralPath $preflightPath -PathType Leaf)) {
+        throw 'NNUE pre-flight script is missing. Not launching.'
+    }
+
+    # A UTF-8 request file preserves exact argument tokens, including spaces and Unicode in paths,
+    # across Windows PowerShell 5.1 and pwsh. The bridge writes the provenance and rechecks the files.
+    $request = @{
+        manifest = $argumentManifest
+        pins = @{ new = @($NewNnueUuid, $NewNnueSha256); old = @($OldNnueUuid, $OldNnueSha256) }
+        inputs = @{ 'opening book' = $OpeningsFile; 'expected argument manifest' = $ExpectedArgumentManifestPath;
+                    launcher = $PSCommandPath;
+                    'completion validator' = (Join-Path $PSScriptRoot 'match_validation.py') }
+        outputs = @{ log = $LogOut; PGN = $PgnOut; 'argument manifest' = $ArgumentManifestPath;
+                     provenance = "$LogOut.provenance.json" }
+    }
+    $requestPath = [IO.Path]::GetTempFileName()
+    try {
+        $request | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $requestPath -Encoding UTF8
+        & $python $preflightPath match $requestPath
+        if ($LASTEXITCODE -ne 0) { throw "NNUE pre-flight failed (exit $LASTEXITCODE). Not launching." }
+    } finally {
+        Remove-Item -LiteralPath $requestPath -ErrorAction SilentlyContinue
+    }
+} elseif ($ArgumentManifestPath) {
     $argumentManifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $ArgumentManifestPath -Encoding UTF8
 }
 if ($PrepareOnly) { return }
+
+# Completion is validated after the run (see the end of this script). Fail now, not after hours of play, when
+# the validator or python is not available next to this script.
+$validator = Join-Path $PSScriptRoot 'match_validation.py'
+$python = Get-Command python -ErrorAction SilentlyContinue
+if (-not $python) { $python = Get-Command python3 -ErrorAction SilentlyContinue }
+if (-not (Test-Path -LiteralPath $validator -PathType Leaf)) { throw "Cannot validate completion: $validator is missing. Not launching." }
+if (-not $python) { throw "Cannot validate completion: python was not found. Not launching." }
 
 # ─── Run cutechess-cli ───────────────────────────────────────────────────────
 # Parses cutechess-cli's own "Finished game N (White vs Black): result" lines as they
@@ -295,7 +383,27 @@ try {
     $logWriter.Flush()
     $logWriter.Close()
 }
+if ($verifyEvaluator) {
+    $postManifestPath = $ArgumentManifestPath
+    $tempPostManifest = $null
+    if (-not $postManifestPath) {
+        $tempPostManifest = [IO.Path]::GetTempFileName()
+        $argumentManifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $tempPostManifest -Encoding UTF8
+        $postManifestPath = $tempPostManifest
+    }
+    try {
+        & $python.Source $preflightPath recheck "$LogOut.provenance.json" $postManifestPath
+        if ($LASTEXITCODE -ne 0) { throw "NNUE identity changed during the run. Evidence retained at $LogOut" }
+    } finally {
+        if ($tempPostManifest) { Remove-Item -LiteralPath $tempPostManifest -ErrorAction SilentlyContinue }
+    }
+}
 if ($nativeExitCode -ne 0) { throw "Cute Chess exited with code $nativeExitCode. Evidence retained at $LogOut" }
+
+# Exit code 0 does not mean the SPRT finished: with -recover Cute Chess ends the match after its engines are
+# killed and still exits 0 (#296). Completion is decided from the log and PGN by tools/match_validation.py.
+& $python.Source $validator --log $LogOut --pgn $PgnOut --expected-games $maxGames --sprt --max-unterminated $Concurrency
+if ($LASTEXITCODE -ne 0) { throw "The run did not complete (see the classification above). Evidence retained at $LogOut" }
 
 Write-Host ""
 Write-Host "SPRT complete. Log: $LogOut"

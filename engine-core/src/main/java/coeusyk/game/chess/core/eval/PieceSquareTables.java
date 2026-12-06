@@ -1,5 +1,7 @@
 package coeusyk.game.chess.core.eval;
 
+import coeusyk.game.chess.core.models.Piece;
+
 /**
  * PeSTO piece-square tables (MG and EG) for all piece types.
  * White tables are defined with a8=0 (rank 8 at top, index 0 = a8; rank 1 at bottom, index 56 = a1).
@@ -11,6 +13,30 @@ package coeusyk.game.chess.core.eval;
 public final class PieceSquareTables {
 
     private PieceSquareTables() {}
+
+    /**
+     * The one place the tuned material values live, indexed by piece type (Piece.Pawn=1 .. Piece.King=6).
+     * Board's incremental score and Evaluator both read these arrays, so a tuned value changes in a single
+     * place. apply-tuned-params.ps1 rewrites the assignments below.
+     */
+    public static final int[] MG_MATERIAL = new int[7];
+    public static final int[] EG_MATERIAL = new int[7];
+
+    static {
+        MG_MATERIAL[Piece.Pawn]   = 100;
+        MG_MATERIAL[Piece.Knight] = 391;
+        MG_MATERIAL[Piece.Bishop] = 428;
+        MG_MATERIAL[Piece.Rook]   = 558;
+        MG_MATERIAL[Piece.Queen]  = 1200;
+        MG_MATERIAL[Piece.King]   = 0;
+
+        EG_MATERIAL[Piece.Pawn]   = 89;
+        EG_MATERIAL[Piece.Knight] = 287;
+        EG_MATERIAL[Piece.Bishop] = 311;
+        EG_MATERIAL[Piece.Rook]   = 555;
+        EG_MATERIAL[Piece.Queen]  = 1040;
+        EG_MATERIAL[Piece.King]   = 0;
+    }
 
     // @formatter:off
 

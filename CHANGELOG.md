@@ -5,6 +5,72 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [0.7.0] - 2026-12-06
+
+The kinds of evidence below are kept apart on purpose: accepted SPRT strength results, bounded non-regression screens, behavior-preserving performance measurements, and the cumulative comparison against 0.6.0. Elo figures from a test that stopped at an SPRT boundary are biased upward and mean "above the lower bound", not a size.
+
+### Highlights
+
+- Cumulative strength against 0.6.0: a 2,000 game fixed count match (5+0.05, paired openings) scored 76.15 percent, an estimated +201.7 Elo with a paired 95 percent interval of +188.0 to +215.9. It is one match, it depends on its adjudication settings, and it does not attribute any gain to a single change (details in "Cumulative comparison against 0.6.0").
+- Fixed-depth speed: the median time to depth 13 on the 31-position bench fell from 62,585 ms to 15,329 ms (about 4.08 times sooner, median ratio 0.243), with 4,466,430 nodes against 21,713,284. The searches differ by design, so this is not a strength result.
+- Classical evaluation stays the default. NNUE is optional and is not claimed to be stronger.
+- Two candidates were screened and left out (#377 and #386, see "Candidates screened and not included").
+
+### Search strength (accepted SPRT results)
+
+- Reverse futility pruning for non-PV nodes (#351). H1 accepted at 979 games under bounds [0, 5] (W402 L258 D319, +51.5 +/- 18.0 Elo, LLR 2.96). Cost: in an equal-time test on positions with known mates it found fewer of them (14 down to 7 of 43 on the first sample, 9 down to 7 of 41 on a disjoint holdout). A depth cap did not hold up on the holdout and a threat-aware guard was not built.
+- Persistent shared-row quiet history with bounded updates and a malus (#352). H1 accepted at 2,390 games under bounds [0, 5] (+21.3 +/- 11.1 Elo, LLR 2.95), measured against the branch that already had reverse futility pruning.
+- Late move pruning of quiet moves at depth 3 and below (#372). H1 accepted at 1,567 games under bounds [0, 5] (W554 L416 D597, +30.7 Elo with a 95 percent interval of +17.2 to +44.3, LLR 2.96), against the develop that already had the two changes above. The archive validates as a complete boundary with no time losses, illegal moves or disconnects.
+- All SPRTs ran on native Windows at 5+0.05 with six concurrent games, one thread per engine and paired openings.
+
+### Time management and search correctness (bounded screens, no gain claimed)
+
+- The best move stability scale of the time manager compared moves by object identity, so it never saw a stable move. It compares squares and reaction now (#380). A 2,000 game screen against the develop before it passed its predeclared rule: +17.4 Elo observed with a standard error of 6.2, threshold -10.2.
+- When the hard time limit cuts an iteration, the search returns the best move of that cut pass if its score is exact, meaning strictly inside the window the pass used and not a mate or tablebase score. Otherwise it falls back to the last completed depth, as before (#383). A 2,000 game screen passed: +2.4 Elo with a standard error of 6.0, threshold -9.8.
+- Quiescence big-delta pruning no longer prunes nodes that can promote (#378, issue #267). A 1,000 game screen passed: -5.6 Elo with a standard error of 8.6, threshold -14.1. The depth 13 bench searches 4,344,521 nodes against 4,269,228 before it, because it prunes less.
+- King safety no longer softens an open file penalty when the kings stand on opposite flanks (#387, issue #278). The 75 percent discount was applied to the sum of the pawn shield bonus and the open file term, and the open file term is a penalty, so an attacked king with open files next to it could score up to 34 cp better. Only the shield bonus is discounted now, in the engine and in the tuner's copy, with no weight changed. A 1,000 game screen passed: +13.9 Elo with a standard error of 8.4, threshold -13.7. The depth 13 bench searches 4,466,430 nodes against 4,344,521 before it, and the paired native time to depth gate passed with a small margin (median ratio 1.0273 against the 1.03 warn line, slower in six of seven rounds).
+- A screen can only detect a large regression. A pass here means no large regression was detected. It is not a measured gain and does not show the change is neutral, and the figures above are observations of one run each.
+
+### Candidates screened and not included
+
+- The two evaluation corrections of #278 were first screened as one candidate (#377). It failed its 1,000 game screen against the develop before it: W269 L343 D388, -25.8 Elo with a standard error of 8.6, threshold -14.2. It was closed without merging.
+- The two halves were then screened one at a time with the weights unchanged. The opposite-flank shelter correction passed and is included (#387, above). The rook-behind-passer correction passed alone on the develop before the shelter correction (-2.8 Elo, standard error 8.4, threshold -13.8), but its final screen on top of the shelter correction failed: W262 L332 D406, -24.4 Elo with a standard error of 8.5, threshold -13.9 (#386). It is not included, was not retuned and was not tested further. The screens do not show why it lost: an interaction between the two corrections is one possible reading and a bad draw in one of the screens is another.
+
+### Performance (behavior-preserving, node counts unchanged)
+
+- The transposition table probe reads a packed word and no longer allocates an entry (#368): allocation per node dropped from 32.15 to 13.63 bytes on WSL2, same nodes, moves and scores. On native Windows the paired time to depth was level (median ratio 1.008), so this is an allocation result and not a speedup.
+- The stalemate check of reverse futility pruning answers from the first legal move found and no longer generates every move (#371): median native time to depth ratio 0.766 on the same nodes.
+- Terminal nodes are scored from the check state without a move generator (#323), and the Classical evaluator got quick-win optimizations (#349, paired native benchmark evidence under `tools/measure-277/`). The NNUE clipped-ReLU output dot product is vectorized (#313): about 65 percent faster to depth 13 on the same net and node counts in the two clean rounds (WSL2, relative).
+- Late move pruning also cut native time to depth by 28.3 percent against the develop before it (median ratio 0.717, 4,269,228 nodes against 5,001,063). That is a consequence of the pruning, which changes the search, and the strength evidence is the SPRT above.
+- Releases are gated on the paired native time to depth of the production bench against integrated develop (`docs/engineering/performance-regression-gates.md`). NPS is a diagnostic only.
+
+### Correctness and protocol fixes since 0.6.0
+
+- Search: checkmate scores above the fifty-move draw and terminal roots stay complete (#282); static exchange evaluation is pin-aware (#283); fifty-move and evaluator-specific scores stay out of the shared transposition table (#286); table entry age is an unsigned distance (#288); mate-range table score cutoffs are rejected (#337, from issue #287, which stays open); `alphaBeta` cannot index past MAX_PLY (#295); search history and game age are preserved across moves (#258).
+- UCI: exactly one `bestmove` per `go`, `go infinite` and ponder are held until `stop` or `ponderhit`, and the ponderhit race is fixed (#268); ponderhit keeps the original move budget, and pre-search time is charged to the first move's budget; `go nodes N` runs a fixed-work search.
+- Evaluation, books and tools: the king-safety table index is clamped (#311); Polyglot castling moves load correctly; the API returns HTTP 400 for malformed FEN. The Texel tuner now matches the production evaluator and is pinned to it by a parity test. Match tooling gained a Linux launcher, a fixed-count launcher with prepared records and provenance, completion validation and a graceful stop with a valid interrupted-run archive.
+- NNUE (optional, Classical stays the default): int16 accumulator overflow and QA and bias bounds are validated (#264), float32-versus-quantized parity validation and bit-exact Python quantized inference were added (#265), and `StrictNnue` is an opt-in mode for NNUE experiments (#331). NNUE stays optional and is not the default.
+
+### Cumulative comparison against 0.6.0
+
+The release candidate (`engine-uci-0.7.0.jar`, built from develop `493ef8d`, SHA-256 `fab27bfb79c63fa01792b38288f97117eee35b7521f730c5bd9300d964586225`) was played against the published `engine-uci-0.6.0.jar` (SHA-256 `e16163b8fe6f8278161db0d9220883c5d49a4814df0d81f7a6cad901c07cf4e7`) in a fixed count match of 2,000 games. It has no SPRT and no stopping rule. Native Windows, 5+0.05, concurrency 6, one thread per engine, Hash 16, Classical evaluation, seed 711, paired openings (1,000 opening pairs, each played with both colors), 4 plies from `noob_3moves.epd`. The archive validated as COMPLETE_CAP with no abandoned, unterminated or orphaned games.
+
+- Result: 1,231 wins, 185 losses, 584 draws, a score of 76.15 percent, an estimated +201.7 Elo for 0.7.0. The paired 95 percent interval is +188.0 to +215.9 (standard error 7.1 Elo), and the per-game interval is +188.1 to +215.8.
+- 1,416 of the 2,000 games were decided and 1,360 of those by adjudication, so the figure depends on the adjudication settings of the match as well as on play to the end (cutechess `-resign movecount=5 score=400` and `-draw movenumber=40 movecount=8 score=10`). There were no time losses, illegal moves or disconnects.
+- This estimates the cumulative difference between these two builds in this one match. It does not attribute any of it to a single change, and Elo between two versions of one engine at this time control does not carry over to other time controls, hardware or opponents.
+- Time to depth, paired native `--bench` (31 positions, depth 13, one thread, Hash 16), 7 alternating rounds against the published 0.6.0 jar: median time 15,329 ms against 62,585 ms, a median ratio of 0.243. The searches are different, so the node counts differ by design (4,466,430 against 21,713,284) and nodes per second is lower for 0.7.0 (0.84 times). The time result says the engine reaches depth 13 sooner, and it is not a strength result.
+
+### Known limitations
+
+- `go mate N` and the semantics of a bare `go` are not fully handled (#268 stays open for them).
+- Reverse futility pruning gives up some mate-finding at equal time, as measured above.
+- The cumulative Elo and the time to depth reported in this section are single measurements on one host and one time control, not guarantees for other conditions.
+
+### Runtime and use
+
+- Requires Java 21 or newer. Download engine-uci-0.7.0.jar from the GitHub release assets and launch it with java -jar engine-uci-0.7.0.jar. A UCI client can send uci and isready; the engine answers with uciok and readyok.
+- Classical evaluation is the default. NNUE users can select EvalType=NNUE and set EvalFile to a compatible network.
+
 ## [0.6.0] — 2026-10-11
 
 ### Search correctness and performance

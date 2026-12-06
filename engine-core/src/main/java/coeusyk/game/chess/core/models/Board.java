@@ -12,7 +12,7 @@ import java.util.*;
 
 public class Board {
     public record NullMoveState(int previousActiveColor, int previousEpTargetSquare, int previousHalfmoveClock,
-                                int previousFullMoves, long previousZobristHash) {
+                                int previousFullMoves, long previousZobristHash, int previousRepetitionFloor) {
     }
 
     // Inner class to store move undo information for efficient unmake without FEN parsing
@@ -75,11 +75,6 @@ public class Board {
         this.searchMode = enabled;
     }
 
-    // Material values mirroring Evaluator.MG_MATERIAL / EG_MATERIAL — keep in sync.
-    // Indexed by Piece type constants (Piece.Pawn=1 .. Piece.King=6).
-    private static final int[] INC_MG_MATERIAL = { 0, 100, 391, 428,  558, 1200, 0 };
-    private static final int[] INC_EG_MATERIAL = { 0,  89, 287, 311,  555, 1040, 0 };
-
     // Incrementally maintained material+PST score (white minus black, before tapering).
     // Updated in makeMove, restored in unmakeMove, initialised in recomputeIncrementalScores().
     private int incMgScore = 0;
@@ -110,7 +105,6 @@ public class Board {
     private int activeColor = Piece.White;  // The color to move
 
     private final boolean[] castlingAvailability = { false, false, false, false };  // First two for white king, other for black king
-//    private final int[] castledRookSquares = { 5, 3, 61, 59 };  // Even indices for king side, odd indices for queen side
 
     private int epTargetSquare = -1;  // The current target square for En Passant
     private int halfmoveClock;  // This takes care of enforcing the 50-move rule (resets after captures and pawn moves)
@@ -126,6 +120,8 @@ public class Board {
     // Size matches UNMAKE_POOL_SIZE: one entry per make, cleared on initWithFEN.
     private final long[] zobristStack = new long[UNMAKE_POOL_SIZE];
     private int zobristSP = 0;
+    private int searchRootIndex;
+    private int repetitionFloor;
 
     // Pre-allocated pool of UnmakeInfo objects — reused per make/unmake to avoid GC pressure.
     // unmakeSP is the next-free index (stack pointer). Pool entries are filled via set().
@@ -150,6 +146,37 @@ public class Board {
         }
     }
 
+    /** Captures a played position and its reversible history for independent search workers. */
+    public SearchSnapshot snapshotForSearch() {
+        int first = Math.max(repetitionFloor, zobristSP - 1 - Math.max(0, halfmoveClock));
+        return new SearchSnapshot(toFen(), Arrays.copyOfRange(zobristStack, first, zobristSP));
+    }
+
+    public static final class SearchSnapshot {
+        private final String fen;
+        private final long[] history;
+
+        private SearchSnapshot(String fen, long[] history) {
+            this.fen = fen;
+            this.history = history;
+        }
+
+        public Board newBoard() {
+            Board board = new Board(fen);
+            if (history.length > 0) {
+                System.arraycopy(history, 0, board.zobristStack, 0, history.length);
+                board.zobristSP = history.length;
+            }
+            board.setSearchMode(true);
+            board.markSearchRoot();
+            return board;
+        }
+    }
+
+    public void markSearchRoot() {
+        searchRootIndex = zobristSP - 1;
+    }
+
     private void initUnmakePool() {
         for (int i = 0; i < UNMAKE_POOL_SIZE; i++) {
             unmakePool[i] = new UnmakeInfo();
@@ -158,6 +185,10 @@ public class Board {
 
     // Initializing the board with a FEN string:
     private void initWithFEN(String fenString) {
+        if (fenString == null || fenString.isBlank()) {
+            throw new InvalidFenException("fen is required");
+        }
+
         // Clearing all bitboards
         whitePawns = whiteKnights = whiteBishops = whiteRooks = whiteQueens = whiteKing = 0L;
         blackPawns = blackKnights = blackBishops = blackRooks = blackQueens = blackKing = 0L;
@@ -167,9 +198,10 @@ public class Board {
         String[] fenFields = fenString.split(" ");
 
         if (fenFields.length != 6) {
-            throw new IllegalArgumentException("expected appropriate FEN String (\"<position> <color-to-move> <castling-availability> <en-passant-target-square> <halfmove-clock> <full-move>\")");
+            throw new InvalidFenException("expected appropriate FEN String (\"<position> <color-to-move> <castling-availability> <en-passant-target-square> <halfmove-clock> <full-move>\")");
         }
 
+        checkPiecePlacementShape(fenFields[0]);
         String piecePositions = String.join("", fenFields[0].split("/"));
         String[] boardInformation = Arrays.copyOfRange(fenFields, 1, fenFields.length);
 
@@ -194,12 +226,15 @@ public class Board {
             if (Character.isDigit(ch)) {
                 index += Character.getNumericValue(ch);
             } else {
-                if (Character.isUpperCase(ch)) {
-                    ch = Character.toLowerCase(ch);
+                boolean white = ch >= 'A' && ch <= 'Z';
+                if (white) {
                     value = Piece.White;
                 }
 
-                int pieceType = pieceChars.get(ch);
+                Integer pieceType = pieceChars.get(white ? Character.toLowerCase(ch) : ch);
+                if (pieceType == null) {
+                    throw new InvalidFenException("Invalid FEN piece character '" + ch + "'");
+                }
                 long bit = 1L << index;
                 
                 // Set piece in appropriate bitboard
@@ -236,7 +271,7 @@ public class Board {
         } else if (boardInformation[0].equals("w")) {
             activeColor = Piece.White;
         } else {
-            throw new IllegalArgumentException(
+            throw new InvalidFenException(
                     String.format("expected appropriate active color ('w' or 'b'); got '%s'", boardInformation[0])
             );
         }
@@ -249,7 +284,7 @@ public class Board {
                 if (validCAChars.indexOf(boardInformation[1].charAt(i)) != -1) {
                     castlingAvailability[castlingChars.get(boardInformation[1].charAt(i))] = true;
                 } else {
-                    throw new IllegalArgumentException(
+                    throw new InvalidFenException(
                             String.format("expected appropriate castling availability ('K', 'Q', 'k', and 'q'); " +
                                     "got '%s'", boardInformation[1].charAt(i))
                     );
@@ -266,11 +301,12 @@ public class Board {
             epTargetSquare = (8 - rank) * 8 + file;
         }
 
-        // Initializing the Halfmove Clock:
-        halfmoveClock = Integer.parseInt(boardInformation[3]);
-
-        // Initializing the Full Moves:
-        fullMoves = Integer.parseInt(boardInformation[4]);
+        try {
+            halfmoveClock = Integer.parseInt(boardInformation[3]);
+            fullMoves = Integer.parseInt(boardInformation[4]);
+        } catch (NumberFormatException e) {
+            throw new InvalidFenException("FEN move counters must be integers", e);
+        }
 
         // Adding the current FEN to the board states (only if it doesn't exist beforehand):
         if (!boardStates.contains(fenString)) {
@@ -430,20 +466,52 @@ public class Board {
 
     private void checkEPTargetSquare(String epts) {
         if (epts.length() != 2) {
-            throw new IllegalArgumentException("expected a valid square (length 2 : <file><rank>); got string of length " + epts.length());
+            throw new InvalidFenException("expected a valid square (length 2 : <file><rank>); got string of length " + epts.length());
         }
 
         char firstChar = epts.charAt(0);
         char secondChar = epts.charAt(1);
 
         if (!Character.isAlphabetic(firstChar)) {
-            throw new IllegalArgumentException("expected a valid file (a to h)");
+            throw new InvalidFenException("expected a valid file (a to h)");
         } else if (!Character.isLowerCase(firstChar)) {
-            throw new IllegalArgumentException("expected a valid file (lowercase)");
+            throw new InvalidFenException("expected a valid file (lowercase)");
         }
 
         if (!Character.isDigit(secondChar)) {
-            throw new IllegalArgumentException("expected a valid rank (digits)");
+            throw new InvalidFenException("expected a valid rank (digits)");
+        }
+
+        // The square index is computed from file and rank, so both must lie on the board.
+        if (firstChar > 'h') {
+            throw new InvalidFenException("expected a valid file (a to h)");
+        }
+        if (secondChar < '1' || secondChar > '8') {
+            throw new InvalidFenException("expected a valid rank (1 to 8)");
+        }
+    }
+
+    // Eight ranks, each exactly eight squares wide. Without this the flattened piece string let a short or
+    // long rank slide pieces onto the wrong squares, or past square 63, where the bit shift silently wraps.
+    private static void checkPiecePlacementShape(String placement) {
+        String[] ranks = placement.split("/", -1);
+        if (ranks.length != 8) {
+            throw new InvalidFenException("expected 8 ranks in the piece placement; got " + ranks.length);
+        }
+        for (String rank : ranks) {
+            int width = 0;
+            for (char ch : rank.toCharArray()) {
+                if (ch >= '1' && ch <= '8') {
+                    width += ch - '0';
+                } else if ("pnbrqkPNBRQK".indexOf(ch) >= 0) {
+                    width++;
+                } else {
+                    throw new InvalidFenException("Invalid FEN piece character '" + ch + "'");
+                }
+            }
+            if (width != 8) {
+                throw new InvalidFenException("expected every rank to cover 8 squares; got '" + rank + "'");
+            }
         }
     }
 
@@ -507,8 +575,8 @@ public class Board {
         int type = Piece.type(piece);
         boolean white = Piece.isWhite(piece);
         int pstSq = white ? square : (square ^ 56);
-        int mg = INC_MG_MATERIAL[type] + PieceSquareTables.mg(type, pstSq);
-        int eg = INC_EG_MATERIAL[type] + PieceSquareTables.eg(type, pstSq);
+        int mg = PieceSquareTables.MG_MATERIAL[type] + PieceSquareTables.mg(type, pstSq);
+        int eg = PieceSquareTables.EG_MATERIAL[type] + PieceSquareTables.eg(type, pstSq);
         if (white) {
             incMgScore += delta * mg;
             incEgScore += delta * eg;
@@ -581,24 +649,30 @@ public class Board {
      * which avoids false non-repetitions in threefold-repetition detection.</p>
      */
     private boolean isEnPassantCapturePossible(int capturingColor) {
-        if (epTargetSquare < 0) return false;
-        // The pawn that was double-pushed is one step away from the EP target square,
-        // in the direction opposite to the capturing side's pawn advance.
-        //   White captures (black pushed): moved pawn is at epTarget + 8 (one "down" in 0=a8 indexing)
-        //   Black captures (white pushed): moved pawn is at epTarget - 8 (one "up")
-        int movedPawnSquare = Piece.isWhite(capturingColor) ? epTargetSquare + 8 : epTargetSquare - 8;
-        int file = movedPawnSquare % 8;
-        if (file > 0) {
-            int piece = getPiece(movedPawnSquare - 1);
-            if (Piece.isColor(piece, capturingColor) && Piece.type(piece) == Piece.Pawn) return true;
-        }
-        if (file < 7) {
-            int piece = getPiece(movedPawnSquare + 1);
-            if (Piece.isColor(piece, capturingColor) && Piece.type(piece) == Piece.Pawn) return true;
+        boolean white = Piece.isWhite(capturingColor);
+        if (epTargetSquare / 8 != (white ? 2 : 5)) return false;
+        int opponent = white ? Piece.Black : Piece.White;
+        int capturedSquare = epTargetSquare + (white ? 8 : -8);
+        long enemyPawns = white ? blackPawns : whitePawns;
+        long friendlyPawns = white ? whitePawns : blackPawns;
+        long captured = 1L << capturedSquare;
+        long target = 1L << epTargetSquare;
+        if ((enemyPawns & captured) == 0 || (allOccupancy & target) != 0) return false;
+
+        int file = capturedSquare % 8;
+        long adjacent = (file > 0 ? captured >>> 1 : 0) | (file < 7 ? captured << 1 : 0);
+        long candidates = adjacent & friendlyPawns;
+        while (candidates != 0) {
+            long pawn = Long.lowestOneBit(candidates);
+            long afterCapture = (allOccupancy & ~(pawn | captured)) | target;
+            if (!isSquareAttackedBy(getKingSquare(capturingColor), opponent, afterCapture, enemyPawns & ~captured)) {
+                return true;
+            }
+            candidates ^= pawn;
         }
         return false;
     }
-    
+
     private int castlingAvailabilityToInt() {
         int rights = 0;
         if (castlingAvailability[0]) rights |= 0x1; // White kingside
@@ -733,6 +807,10 @@ public class Board {
         // Save old castling rights for hash
         int oldCastlingRights = castlingAvailabilityToInt();
 
+        if (epTargetSquare >= 0 && isEnPassantCapturePossible(activeColor)) {
+            zobristHash ^= ZobristHash.getKeyForEnPassantFile(epTargetSquare % 8);
+        }
+
         switch (flag) {
             case Move.FLAG_CASTLING_K -> {
                 int rookSquare = startSquare + 3;
@@ -768,16 +846,6 @@ public class Board {
             case Move.FLAG_PROMO_R -> pieceOnTarget = Piece.color(movingPiece) | Piece.Rook;
             case Move.FLAG_PROMO_B -> pieceOnTarget = Piece.color(movingPiece) | Piece.Bishop;
             case Move.FLAG_PROMO_N -> pieceOnTarget = Piece.color(movingPiece) | Piece.Knight;
-        }
-
-        // Update hash for en passant file.
-        if (epTargetSquare >= 0 && isEnPassantCapturePossible(activeColor)) {
-            zobristHash ^= ZobristHash.getKeyForEnPassantFile(epTargetSquare % 8);
-        }
-        epTargetSquare = newEpTargetSquare;
-        int opponentColor = Piece.isWhite(activeColor) ? Piece.Black : Piece.White;
-        if (newEpTargetSquare >= 0 && isEnPassantCapturePossible(opponentColor)) {
-            zobristHash ^= ZobristHash.getKeyForEnPassantFile(newEpTargetSquare % 8);
         }
 
         // Clear captured piece if any
@@ -823,6 +891,10 @@ public class Board {
 
         // Update occupancy masks; invalidate lazy attacked-squares cache.
         recomputeOccupancies();
+        epTargetSquare = newEpTargetSquare;
+        if (epTargetSquare >= 0 && isEnPassantCapturePossible(activeColor)) {
+            zobristHash ^= ZobristHash.getKeyForEnPassantFile(epTargetSquare % 8);
+        }
         attackedSquaresValid = false;
 
         if (!searchMode) {
@@ -977,7 +1049,8 @@ public class Board {
     }
 
     public NullMoveState makeNullMove() {
-        NullMoveState state = new NullMoveState(activeColor, epTargetSquare, halfmoveClock, fullMoves, zobristHash);
+        NullMoveState state = new NullMoveState(activeColor, epTargetSquare, halfmoveClock, fullMoves, zobristHash, repetitionFloor);
+        repetitionFloor = zobristSP;
 
         // Side to move always toggles in Zobrist on a null move.
         zobristHash ^= ZobristHash.getKeyForBlackToMove();
@@ -1008,6 +1081,7 @@ public class Board {
         halfmoveClock = state.previousHalfmoveClock();
         fullMoves = state.previousFullMoves();
         zobristHash = state.previousZobristHash();
+        repetitionFloor = state.previousRepetitionFloor();
     }
 
     // Function for converting an index to a chess square notation (e5, d4, etc.):
@@ -1045,14 +1119,18 @@ public class Board {
      * O(1) — no move generation involved.
      */
     public boolean isSquareAttackedBy(int sq, int byColor) {
-        long occ = allOccupancy;
+        long pawns = byColor == Piece.White ? whitePawns : blackPawns;
+        return isSquareAttackedBy(sq, byColor, allOccupancy, pawns);
+    }
+
+    private boolean isSquareAttackedBy(int sq, int byColor, long occ, long pawns) {
         if (byColor == Piece.White) {
             if ((MagicBitboards.getRookAttacks(sq, occ)   & (whiteRooks | whiteQueens))   != 0) return true;
             if ((MagicBitboards.getBishopAttacks(sq, occ) & (whiteBishops | whiteQueens)) != 0) return true;
             if ((AttackTables.KNIGHT_ATTACKS[sq]          & whiteKnights)                 != 0) return true;
             if ((AttackTables.KING_ATTACKS[sq]            & whiteKing)                    != 0) return true;
             // White pawns attack diagonally upward (toward smaller indices)
-            long pawnAttacks = ((whitePawns & ~FILE_A) >> 9) | ((whitePawns & ~FILE_H) >> 7);
+            long pawnAttacks = ((pawns & ~FILE_A) >>> 9) | ((pawns & ~FILE_H) >>> 7);
             return (pawnAttacks & (1L << sq)) != 0;
         } else {
             if ((MagicBitboards.getRookAttacks(sq, occ)   & (blackRooks | blackQueens))   != 0) return true;
@@ -1060,7 +1138,7 @@ public class Board {
             if ((AttackTables.KNIGHT_ATTACKS[sq]          & blackKnights)                 != 0) return true;
             if ((AttackTables.KING_ATTACKS[sq]            & blackKing)                    != 0) return true;
             // Black pawns attack diagonally downward (toward larger indices)
-            long pawnAttacks = ((blackPawns & ~FILE_A) << 7) | ((blackPawns & ~FILE_H) << 9);
+            long pawnAttacks = ((pawns & ~FILE_A) << 7) | ((pawns & ~FILE_H) << 9);
             return (pawnAttacks & (1L << sq)) != 0;
         }
     }
@@ -1089,30 +1167,32 @@ public class Board {
         return repetitions >= 3;
     }
 
-    /**
-     * Returns true if the current position has appeared at least once before in the
-     * current search path (2-fold repetition detection for use inside alphaBeta).
-     *
-     * <p>The look-back window is bounded by {@code halfmoveClock + 1}: positions after
-     * an irreversible move (capture or pawn push) can never be repetitions, so scanning
-     * beyond the halfmove-clock window is both unnecessary and incorrect.
-     *
-     * <p>{@code zobristHistory} always contains the current position as its last element
-     * (added by {@code makeMove()} before returning), so the first match is the "current"
-     * occurrence and a second match indicates a true repetition.
-     */
+    /** A search cycle or a third occurrence across game history and the current line. */
     public boolean isRepetitionDraw() {
-        // Repetitions can only occur among same-side-to-move positions, i.e., every 2 plies.
-        // Bound the window by the halfmove clock (reset on any irreversible move).
-        int limit = Math.min(zobristSP, halfmoveClock + 1);
-        int count = 0;
-        for (int i = zobristSP - limit; i < zobristSP; i++) {
-            if (zobristStack[i] == zobristHash) {
-                count++;
-                if (count >= 2) return true;
+        int current = zobristSP - 1;
+        if (current < repetitionFloor) return false; // A null move has no history entry.
+        int first = Math.max(repetitionFloor, current - Math.max(0, halfmoveClock));
+        int earlierMatches = 0;
+        for (int i = current - 2; i >= first; i -= 2) {
+            if (zobristStack[i] == zobristHash && (i >= searchRootIndex || ++earlierMatches == 2)) {
+                return true;
             }
         }
         return false;
+    }
+
+    /** Returns total occurrences of current position in the reversible repetition window (>= 1). */
+    public int reversibleOccurrenceCount() {
+        int current = zobristSP - 1;
+        if (current < repetitionFloor) return 0;
+        int first = Math.max(repetitionFloor, current - Math.max(0, halfmoveClock));
+        int count = 1;
+        for (int i = current - 2; i >= first; i -= 2) {
+            if (zobristStack[i] == zobristHash) {
+                count++;
+            }
+        }
+        return count;
     }
 
     public boolean isFiftyMoveRuleDraw() {

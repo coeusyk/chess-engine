@@ -37,13 +37,16 @@ import torch
 
 from trainer.contracts import DatasetProvider, PositionRecord
 from trainer.dataset import balance_phases, deduplicate, phase_of
+from trainer.dataset.transform import position_key
 from trainer.dataset.stockfish_provider import StockfishLabeledProvider
+from trainer.dataset.lichess_perspective import require_mover_relative_stage1
 from trainer.dataset.text_provider import TextDatasetProvider
 from trainer.export.canonical import checkpoint_to_canonical
 from trainer.export.exporter import DatasetComposition, ExportResult, export
-from trainer.model.train import TrainingConfig, train
+from trainer.model.train import TrainingConfig, target_cp, train
 from trainer.quantization.quantizer import ClippingBoundaryReport, clipping_report, quantize
 from trainer.reproducibility.experiment_metadata import ExperimentMetadata
+from trainer.validation.quantization_parity import quantize_validate_export
 
 HIDDEN_WIDTH = 256  # PRD Section 4 Network Specification: (768 -> 256) x2 -> 1
 QA = 127
@@ -87,8 +90,26 @@ def report_dataset_quality(records: List[PositionRecord]) -> None:
     )
 
 
+def _drop_duplicate_positions(tagged: list) -> list:
+    """Keeps the first entry for each `position_key`, in the given order (Stage 1 is loaded before
+    Stage 2, so a position present in both keeps its Stage 1 label). Prints how many were removed.
+    Entries are `(record, identifier, stage)` tuples.
+    """
+    seen: set = set()
+    unique = []
+    for entry in tagged:
+        key = position_key(entry[0].fen)
+        if key not in seen:
+            seen.add(key)
+            unique.append(entry)
+    removed = len(tagged) - len(unique)
+    if removed:
+        print(f"combine_and_split: removed {removed} duplicate positions before the split")
+    return unique
+
+
 def combine_and_split(
-    stage1_dir: Path, stage2_dir: Path, seed: int
+    stage1_dir: Path, stage2_dir: Path, seed: int, drop_duplicates: bool = False
 ) -> Tuple[List[PositionRecord], List[PositionRecord], List[DatasetComposition]]:
     """Loads both real E-2 datasets, shuffles their union (tagged by origin) with
     `seed`, and splits off `HELD_OUT_FRACTION` for validation. Returns
@@ -96,7 +117,15 @@ def combine_and_split(
     from `training_records`' *actual* post-split origins (not the pre-split union),
     so the manifest's recorded proportions always match what was really trained on,
     even if the two sources are unequal-sized or the held-out fraction changes.
+
+    `drop_duplicates` (default False) removes repeated positions before the shuffle, so no position
+    is in both sets. It is off by default on purpose: many existing experiment and evaluation
+    scripts call this with a fixed seed to reproduce the exact split a frozen checkpoint was trained
+    on, and removing records first would change which positions are held out. New training runs
+    (this module's `main`) turn it on. (#275)
     """
+    # Stage 1 (Lichess) only: refuse legacy White-perspective data before any label is read.
+    require_mover_relative_stage1(stage1_dir)
     stage1 = TextDatasetProvider(
         directory=stage1_dir, identifier="stage1-lichess-evals-2026-07-15", source_ref=str(stage1_dir)
     )
@@ -110,6 +139,12 @@ def combine_and_split(
         raise ValueError("combine_and_split found no records in either stage1_dir or stage2_dir")
 
     report_dataset_quality([r for r, _, _ in tagged])
+
+    # The report above only counts duplicates. They are also removed here, before the split, so the
+    # same position (same placement and side to move) cannot be in both the training and the
+    # held-out set, which would make the held-out loss measure memorisation. (#275)
+    if drop_duplicates:
+        tagged = _drop_duplicate_positions(tagged)
 
     random.Random(seed).shuffle(tagged)
 
@@ -169,7 +204,6 @@ def train_quantize_export(
     checkpoint = torch.load(checkpoint_path, weights_only=False)
     canonical = checkpoint_to_canonical(checkpoint)
     report = clipping_report(canonical)
-    quantized = quantize(canonical)
 
     experiment_metadata = ExperimentMetadata(**checkpoint["experiment_metadata"])
     # label_engine_version is left None: this corpus mixes public (no label engine)
@@ -177,8 +211,27 @@ def train_quantize_export(
     # a 50/50 mix as 100% Stockfish-labeled. dataset_composition (above) already
     # carries the accurate per-source stage breakdown; exporter.py's own docstring
     # confirms None is a valid, complete value "where applicable", not a missing one.
+    if held_out_records:
+        # Issue #265: measure float32-versus-quantized parity on the held-out positions and record it
+        # in the provenance manifest. Report only: no numeric gate is applied here, because release
+        # thresholds have not been calibrated against a real checkpoint yet (see quantization_parity.py).
+        result, parity = quantize_validate_export(
+            canonical,
+            experiment_metadata,
+            dataset_composition,
+            output_dir,
+            fens=[r.fen for r in held_out_records],
+            labels_cp=[float(target_cp(r.label)) for r in held_out_records],
+            label_engine_version=None,
+        )
+        print(
+            f"quantization parity on {parity.position_count} held-out positions: "
+            f"MAE {parity.mae_cp:.3f} cp, RMSE {parity.rmse_cp:.3f} cp, max |delta| {parity.max_abs_cp:.3f} cp, "
+            f"label-correlation delta {parity.label_correlation_delta:.5f}"
+        )
+        return result, report
     result = export(
-        quantized,
+        quantize(canonical),
         experiment_metadata,
         dataset_composition=dataset_composition,
         output_dir=output_dir,
@@ -207,7 +260,7 @@ def main() -> int:
     args = parser.parse_args()
 
     training_records, held_out_records, dataset_composition = combine_and_split(
-        args.stage1_dir, args.stage2_dir, args.seed
+        args.stage1_dir, args.stage2_dir, args.seed, drop_duplicates=True
     )
     print(f"training records: {len(training_records)}, held-out records: {len(held_out_records)}")
 

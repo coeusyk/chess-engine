@@ -37,6 +37,7 @@ import torch
 
 from trainer.contracts import PositionLabel, PositionRecord
 from trainer.model.batching import encode_batch
+from trainer.model.feature_cache import FeatureCache
 from trainer.model.network import NnueNet
 from trainer.reproducibility import capture, seed_everything
 
@@ -180,7 +181,13 @@ def texel_sigmoid(x: torch.Tensor, k: float) -> torch.Tensor:
     margins... are tuned to that scale"). `k` is taken from an existing `KFinder` run
     (config-supplied), never recomputed in Python.
     """
-    return 1.0 / (1.0 + torch.pow(torch.tensor(10.0), -k * x / 400.0))
+    # A Python-float base keeps the whole expression on x's device and dtype; a bare
+    # torch.tensor(10.0) is a CPU tensor that has to be reconciled with a CUDA x.
+    # The exponent is capped at 30. 10 ** 30 still fits in float32, and beyond that the sigmoid is under 1e-30, so the
+    # output is the same to float precision. Without the cap a prediction below about -5,480 cp at k = 2.773456 gives
+    # 10 ** (>38) = inf, whose gradient is inf * 0 = NaN and destroys every weight. Below the cap this is the exact
+    # old expression, so results are bit-identical wherever the old code worked.
+    return 1.0 / (1.0 + torch.pow(10.0, (-k * x / 400.0).clamp(max=30.0)))
 
 
 def target_cp(label: PositionLabel, distance_aware: bool = False) -> float:
@@ -289,6 +296,7 @@ def train(
     train_diagnostic_sample: Optional[List[PositionRecord]] = None,
     initial_state_dict: Optional[dict] = None,
     checkpoint_dir: Optional[Path] = None,
+    feature_cache: Optional[FeatureCache] = None,
 ) -> Dict[str, Any]:
     """Runs `config.steps` optimization steps over `records` and writes a checkpoint to
     `checkpoint_path`. Returns the per-step loss history, plus (issue #215) a
@@ -368,6 +376,14 @@ def train(
     `seed_everything(config.seed)` still runs unconditionally either way, since
     `config.seed` also governs data-shuffle order (see the reshuffling note above),
     not just model initialization.
+
+    `feature_cache` (#358): by default (`None`) every batch is encoded from its FENs, exactly as before. A
+    `FeatureCache` built from this same `records` list (`verify_records` refuses any other list or order) replaces
+    only the per-step encoding and the per-step label tensors with gathers from arrays prepared once. The shuffle,
+    the batch composition, the loss and the optimizer are untouched, so a cached run is the same run, not a
+    different recipe (`tests/model/test_feature_cache.py` pins identical losses and weights). One difference in an
+    error case only: the per-record targets are computed once up front, so a record whose target raises (see
+    `_target_cp_for_record`) fails at the start of training instead of at the first batch that samples it.
     """
     seed_everything(config.seed)
 
@@ -383,38 +399,55 @@ def train(
         raise ValueError("train() requires at least one record")
     held_out_records = list(held_out_records) if held_out_records is not None else None
 
+    metadata = capture(seed=config.seed, config=asdict(config))
+    metadata_dict = asdict(metadata)
     losses: List[float] = []
     diagnostics: List[TrainingDiagnostic] = []
     epoch_order = list(range(len(records)))
     random.shuffle(epoch_order)
     position_in_epoch = 0
+    cached_target_cps = None
+    if feature_cache is not None:
+        feature_cache.verify_records(records)
+        cached_target_cps = torch.tensor(
+            [_target_cp_for_record(r.label, config) for r in records], dtype=torch.float32
+        )
     for step in range(config.steps):
-        batch_records = []
+        batch_rows = []
         for _ in range(config.batch_size):
             if position_in_epoch >= len(epoch_order):
                 random.shuffle(epoch_order)
                 position_in_epoch = 0
-            batch_records.append(records[epoch_order[position_in_epoch]])
+            batch_rows.append(epoch_order[position_in_epoch])
             position_in_epoch += 1
 
-        batch = encode_batch(batch_records)
-        target_cps = torch.tensor(
-            [_target_cp_for_record(r.label, config) for r in batch_records],
-            dtype=torch.float32,
-        )
+        if feature_cache is None:
+            batch_records = [records[row] for row in batch_rows]
+            batch = encode_batch(batch_records)
+            target_cps = torch.tensor(
+                [_target_cp_for_record(r.label, config) for r in batch_records],
+                dtype=torch.float32,
+            )
+            # Phase 4-WDL (RQ-4): blend in PositionLabel.wdl where present. has_wdl gates
+            # the blend to only records that actually carry a wdl value -- records without
+            # one keep their unblended sigmoid target regardless of wdl_lambda, the same
+            # isolation discipline mate_weight's is_mate mask below already establishes.
+            # At the default wdl_lambda=1.0 this is an exact no-op (see train()'s docstring).
+            has_wdl = torch.tensor(
+                [r.label.wdl is not None for r in batch_records], dtype=torch.float32
+            )
+            wdl_values = torch.tensor(
+                [r.label.wdl if r.label.wdl is not None else 0.0 for r in batch_records],
+                dtype=torch.float32,
+            )
+            is_mate = torch.tensor(
+                [r.label.eval_mate is not None for r in batch_records], dtype=torch.float32
+            )
+        else:
+            batch = feature_cache.gather(batch_rows)
+            target_cps = cached_target_cps[torch.tensor(batch_rows, dtype=torch.long)]
+            has_wdl, wdl_values, is_mate = feature_cache.label_arrays(batch_rows)
         targets = texel_sigmoid(target_cps, config.k)
-        # Phase 4-WDL (RQ-4): blend in PositionLabel.wdl where present. has_wdl gates
-        # the blend to only records that actually carry a wdl value -- records without
-        # one keep their unblended sigmoid target regardless of wdl_lambda, the same
-        # isolation discipline mate_weight's is_mate mask below already establishes.
-        # At the default wdl_lambda=1.0 this is an exact no-op (see train()'s docstring).
-        has_wdl = torch.tensor(
-            [r.label.wdl is not None for r in batch_records], dtype=torch.float32
-        )
-        wdl_values = torch.tensor(
-            [r.label.wdl if r.label.wdl is not None else 0.0 for r in batch_records],
-            dtype=torch.float32,
-        )
         blended_targets = config.wdl_lambda * targets + (1.0 - config.wdl_lambda) * wdl_values
         targets = has_wdl * blended_targets + (1.0 - has_wdl) * targets
         # Phase 4B (RQ-2/`P4II`): mate-labeled records get `config.mate_weight`, everything
@@ -424,9 +457,7 @@ def train(
         # algebraically identical to `torch.mean((predicted_prob - targets) ** 2)`
         # (see `tests/model/test_train.py`'s identity check -- proven against this
         # formula directly, not against the prior code path, which no longer exists).
-        is_mate = torch.tensor(
-            [r.label.eval_mate is not None for r in batch_records], dtype=torch.float32
-        )
+        # (is_mate is built above, per path, from the same PositionLabel.eval_mate test.)
         weights = 1.0 + is_mate * (config.mate_weight - 1.0)
 
         current_lr = _learning_rate_at_step(config, step)
@@ -437,7 +468,10 @@ def train(
         predicted_cp = model(batch.us_indices, batch.us_offsets, batch.them_indices, batch.them_offsets)
         predicted_prob = texel_sigmoid(predicted_cp, config.k)
         weighted_squared_error = weights * (predicted_prob - targets) ** 2
-        loss = weighted_squared_error.sum() / weights.sum()
+        # Floored so a batch whose weights are all zero (an all-mate batch with mate_weight=0.0)
+        # gives a loss of exactly 0 instead of 0/0 = NaN, which would poison every later step.
+        # The floor is the smallest normal float32, so any real weight sum is unaffected.
+        loss = weighted_squared_error.sum() / weights.sum().clamp_min(torch.finfo(weights.dtype).tiny)
         # Phase 5 (`P5-AUXHEAD`): add the auxiliary game-outcome objective, if enabled. The
         # auxiliary term is a mean over *wdl-bearing records only* -- not over the whole
         # batch -- so its magnitude does not drift with a given batch's mask density; the
@@ -515,17 +549,21 @@ def train(
             if checkpoint_dir is not None:
                 checkpoint_dir.mkdir(parents=True, exist_ok=True)
                 torch.save(
-                    {"model_state_dict": model.state_dict(), "config": asdict(config), "step": step},
+                    {
+                        "model_state_dict": model.state_dict(),
+                        "config": asdict(config),
+                        "step": step,
+                        "experiment_metadata": metadata_dict,
+                    },
                     checkpoint_dir / f"step-{step:06d}.pt",
                 )
 
-    metadata = capture(seed=config.seed, config=asdict(config))
     torch.save(
         {
             "model_state_dict": model.state_dict(),
             "optimizer_state_dict": optimizer.state_dict(),
             "config": asdict(config),
-            "experiment_metadata": asdict(metadata),
+            "experiment_metadata": metadata_dict,
             "final_loss": losses[-1],
         },
         checkpoint_path,
