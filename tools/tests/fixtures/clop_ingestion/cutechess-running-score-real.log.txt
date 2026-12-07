@@ -1,0 +1,62 @@
+Indexing opening suite...
+Started game 1 of 20000 (NEW vs OLD)
+Started game 2 of 20000 (OLD vs NEW)
+Started game 5 of 20000 (NEW vs OLD)
+Started game 3 of 20000 (NEW vs OLD)
+Started game 4 of 20000 (OLD vs NEW)
+Started game 6 of 20000 (OLD vs NEW)
+Finished game 5 (NEW vs OLD): 0-1 {Black mates}
+Score of NEW vs OLD: 0 - 1 - 0  [0.000] 1
+Started game 7 of 20000 (NEW vs OLD)
+Finished game 1 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 0 - 2 - 0  [0.000] 2
+Started game 8 of 20000 (OLD vs NEW)
+Finished game 2 (OLD vs NEW): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 0 - 2 - 1  [0.167] 3
+Started game 9 of 20000 (NEW vs OLD)
+Finished game 3 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 0 - 2 - 2  [0.250] 4
+Started game 10 of 20000 (OLD vs NEW)
+Finished game 4 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 1 - 2 - 2  [0.400] 5
+Started game 11 of 20000 (NEW vs OLD)
+Finished game 6 (OLD vs NEW): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 1 - 2 - 3  [0.417] 6
+Started game 12 of 20000 (OLD vs NEW)
+Finished game 8 (OLD vs NEW): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 1 - 2 - 4  [0.429] 7
+Started game 13 of 20000 (NEW vs OLD)
+Finished game 10 (OLD vs NEW): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 1 - 2 - 5  [0.438] 8
+Started game 14 of 20000 (OLD vs NEW)
+Finished game 7 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 1 - 2 - 6  [0.444] 9
+Started game 15 of 20000 (NEW vs OLD)
+Finished game 9 (NEW vs OLD): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 2 - 2 - 6  [0.500] 10
+...      NEW playing White: 1 - 2 - 2  [0.400] 5
+...      NEW playing Black: 1 - 0 - 4  [0.600] 5
+...      White vs Black: 1 - 3 - 6  [0.400] 10
+Elo difference: 0.0 +/- 143.7, LOS: 50.0 %, DrawRatio: 60.0 %
+SPRT: llr -0.011 (-0.4%), lbound -2.94, ubound 2.94
+Started game 16 of 20000 (OLD vs NEW)
+Finished game 12 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 3 - 2 - 6  [0.545] 11
+Started game 17 of 20000 (NEW vs OLD)
+Finished game 11 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 3 - 2 - 7  [0.542] 12
+Started game 18 of 20000 (OLD vs NEW)
+Finished game 13 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 3 - 3 - 7  [0.500] 13
+Started game 19 of 20000 (NEW vs OLD)
+Finished game 18 (OLD vs NEW): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 3 - 4 - 7  [0.464] 14
+Started game 20 of 20000 (OLD vs NEW)
+Finished game 16 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 4 - 4 - 7  [0.500] 15
+Started game 21 of 20000 (NEW vs OLD)
+Finished game 17 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 4 - 5 - 7  [0.469] 16
+Started game 22 of 20000 (OLD vs NEW)
+Finished game 15 (NEW vs OLD): 1-0 {White mates}
+Score of NEW vs OLD: 5 - 5 - 7  [0.500] 17
