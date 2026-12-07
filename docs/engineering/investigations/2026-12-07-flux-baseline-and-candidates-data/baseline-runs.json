@@ -1,0 +1,51 @@
+[
+  {
+    "pair": 1,
+    "variant": "v070",
+    "nodes": 4466430,
+    "time_ms": 14577,
+    "nps": 306402
+  },
+  {
+    "pair": 2,
+    "variant": "v070",
+    "nodes": 4466430,
+    "time_ms": 14603,
+    "nps": 305857
+  },
+  {
+    "pair": 3,
+    "variant": "v070",
+    "nodes": 4466430,
+    "time_ms": 14576,
+    "nps": 306423
+  },
+  {
+    "pair": 4,
+    "variant": "v070",
+    "nodes": 4466430,
+    "time_ms": 14308,
+    "nps": 312163
+  },
+  {
+    "pair": 5,
+    "variant": "v070",
+    "nodes": 4466430,
+    "time_ms": 14541,
+    "nps": 307161
+  },
+  {
+    "pair": 6,
+    "variant": "v070",
+    "nodes": 4466430,
+    "time_ms": 14408,
+    "nps": 309996
+  },
+  {
+    "pair": 7,
+    "variant": "v070",
+    "nodes": 4466430,
+    "time_ms": 14557,
+    "nps": 306823
+  }
+]
