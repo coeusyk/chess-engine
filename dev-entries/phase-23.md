@@ -295,3 +295,15 @@ They were fixed in the test only, with main sources unchanged. Seeded defects ma
 - Depth 16 signatures of #425 and #431 equal develop on all 31 rows.
 - Native depth 16, develop jar against itself under two names, 5 rounds: median time ratio 0.999 (0.997 to 1.021), medians 114.5 s and 116.0 s, about 320,000 NPS. Preflight 5.4 percent CPU, 9,414 MiB free.
 - Native depth 20, one run: 1,258,005,254 nodes in 3,937,869 ms (319,463 NPS). Position 11 holds 27.5 percent of the nodes, positions 1 and 29 another 14.7 and 10.7. Preflight 5.2 percent CPU, 9,831 MiB free.
+
+### [2026-12-07] Reference-score audit of the TEMPO effect: preregistration, frame and tooling (#413; offline, no label, no engine, no game)
+
+**Built:** `tools/reference_label_audit.py` (frame, select, label, size, analyze), its test file, `TempoEvalDump.java`, the preregistration `docs/engineering/investigations/2026-12-07-adjudicated-label-audit-preregistration.md` and `frame-summary.json` in the matching data folder. The frame is the 76,673 positions of the A0 audit, split into 52 cells by label class, distance to the end of the game, balance and early or later ply. `label` drives one single threaded UCI engine through the shared `tools/uci_driver.py`, resumes after an interruption and stops at a wall clock limit.
+
+**Decisions Made:** The sample is a prefix of a seeded permutation inside each cell, so the timing probe (207 positions, 4 per cell) belongs to every larger sample and the sample size is the only number set after the probe, by a written rule from the pilot spread and the approved window. The statistic is A0's `delta_cell` with a weight per position; with unit weights it returns A0's output exactly. The decision rule has two steps: the overall effect on reference labels first, and A0's rule on the primary cells only when that effect is present. Without the first step the A0 rule would classify cells against a reference effect that may be zero. The labelling depth (16) is fixed for the probe and may only be lowered by the owner together with the window.
+
+**Broke / Fixed:** Nothing broke. The first regenerated evaluation file differed from A0's by its header line only; with the header `tempo_17 tempo_30` its sha256 equals A0's `evals_sha256`.
+
+**Measurements:** A0's script on the regenerated evaluations returns every cell of `a0-report.json` equal (d_all 0.00088765). Two `engine-uci-0.7.0` builds give byte identical evaluation files. 53,540 positions (70 percent) have a known distance to the end. 28 test cases pass in 5 seconds, including a planted TEMPO shift found in every primary cell, no shift classified absent, and the labeller against a stub engine. Whole evaluation, frame and probe run: 30 seconds on one core.
+
+**Not run, needs approval:** the 200 position timing probe against the pinned Stockfish 19, the sample size decision, the labelling and the analysis. The commands are in the preregistration.
