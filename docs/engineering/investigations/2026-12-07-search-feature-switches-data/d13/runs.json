@@ -1,0 +1,247 @@
+[
+    {
+        "pair":  1,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  10471,
+        "nps":  426552
+    },
+    {
+        "pair":  1,
+        "variant":  "lookup",
+        "nodes":  4466430,
+        "time_ms":  9521,
+        "nps":  469113
+    },
+    {
+        "pair":  1,
+        "variant":  "lazy",
+        "nodes":  4466430,
+        "time_ms":  10077,
+        "nps":  443230
+    },
+    {
+        "pair":  1,
+        "variant":  "budget",
+        "nodes":  4466430,
+        "time_ms":  10413,
+        "nps":  428928
+    },
+    {
+        "pair":  1,
+        "variant":  "switches",
+        "nodes":  4466430,
+        "time_ms":  10558,
+        "nps":  423037
+    },
+    {
+        "pair":  2,
+        "variant":  "lookup",
+        "nodes":  4466430,
+        "time_ms":  9349,
+        "nps":  477744
+    },
+    {
+        "pair":  2,
+        "variant":  "lazy",
+        "nodes":  4466430,
+        "time_ms":  10020,
+        "nps":  445751
+    },
+    {
+        "pair":  2,
+        "variant":  "budget",
+        "nodes":  4466430,
+        "time_ms":  10357,
+        "nps":  431247
+    },
+    {
+        "pair":  2,
+        "variant":  "switches",
+        "nodes":  4466430,
+        "time_ms":  10466,
+        "nps":  426756
+    },
+    {
+        "pair":  2,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  10543,
+        "nps":  423639
+    },
+    {
+        "pair":  3,
+        "variant":  "lazy",
+        "nodes":  4466430,
+        "time_ms":  10039,
+        "nps":  444907
+    },
+    {
+        "pair":  3,
+        "variant":  "budget",
+        "nodes":  4466430,
+        "time_ms":  10402,
+        "nps":  429381
+    },
+    {
+        "pair":  3,
+        "variant":  "switches",
+        "nodes":  4466430,
+        "time_ms":  10568,
+        "nps":  422637
+    },
+    {
+        "pair":  3,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  10460,
+        "nps":  427000
+    },
+    {
+        "pair":  3,
+        "variant":  "lookup",
+        "nodes":  4466430,
+        "time_ms":  9313,
+        "nps":  479590
+    },
+    {
+        "pair":  4,
+        "variant":  "budget",
+        "nodes":  4466430,
+        "time_ms":  10439,
+        "nps":  427859
+    },
+    {
+        "pair":  4,
+        "variant":  "switches",
+        "nodes":  4466430,
+        "time_ms":  10540,
+        "nps":  423759
+    },
+    {
+        "pair":  4,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  10424,
+        "nps":  428475
+    },
+    {
+        "pair":  4,
+        "variant":  "lookup",
+        "nodes":  4466430,
+        "time_ms":  9309,
+        "nps":  479796
+    },
+    {
+        "pair":  4,
+        "variant":  "lazy",
+        "nodes":  4466430,
+        "time_ms":  9896,
+        "nps":  451336
+    },
+    {
+        "pair":  5,
+        "variant":  "switches",
+        "nodes":  4466430,
+        "time_ms":  10347,
+        "nps":  431664
+    },
+    {
+        "pair":  5,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  10502,
+        "nps":  425293
+    },
+    {
+        "pair":  5,
+        "variant":  "lookup",
+        "nodes":  4466430,
+        "time_ms":  9479,
+        "nps":  471192
+    },
+    {
+        "pair":  5,
+        "variant":  "lazy",
+        "nodes":  4466430,
+        "time_ms":  9838,
+        "nps":  453997
+    },
+    {
+        "pair":  5,
+        "variant":  "budget",
+        "nodes":  4466430,
+        "time_ms":  10363,
+        "nps":  430997
+    },
+    {
+        "pair":  6,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  10447,
+        "nps":  427532
+    },
+    {
+        "pair":  6,
+        "variant":  "lookup",
+        "nodes":  4466430,
+        "time_ms":  9405,
+        "nps":  474899
+    },
+    {
+        "pair":  6,
+        "variant":  "lazy",
+        "nodes":  4466430,
+        "time_ms":  9971,
+        "nps":  447942
+    },
+    {
+        "pair":  6,
+        "variant":  "budget",
+        "nodes":  4466430,
+        "time_ms":  10381,
+        "nps":  430250
+    },
+    {
+        "pair":  6,
+        "variant":  "switches",
+        "nodes":  4466430,
+        "time_ms":  10333,
+        "nps":  432249
+    },
+    {
+        "pair":  7,
+        "variant":  "lookup",
+        "nodes":  4466430,
+        "time_ms":  9349,
+        "nps":  477744
+    },
+    {
+        "pair":  7,
+        "variant":  "lazy",
+        "nodes":  4466430,
+        "time_ms":  9855,
+        "nps":  453214
+    },
+    {
+        "pair":  7,
+        "variant":  "budget",
+        "nodes":  4466430,
+        "time_ms":  10491,
+        "nps":  425739
+    },
+    {
+        "pair":  7,
+        "variant":  "switches",
+        "nodes":  4466430,
+        "time_ms":  10530,
+        "nps":  424162
+    },
+    {
+        "pair":  7,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  10548,
+        "nps":  423438
+    }
+]
