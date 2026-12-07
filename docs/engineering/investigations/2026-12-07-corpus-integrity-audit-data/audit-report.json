@@ -1,0 +1,282 @@
+{
+  "checks": {
+    "E1": {
+      "manifest_training_inputs_with_no_engine_jars": [
+        "aa-1000",
+        "mate-tt-337"
+      ],
+      "sources": {
+        "mate-tt-sprt-2026-11-28/match.pgn": {
+          "consistent": true,
+          "rows_by_identity_class": {
+            "full": 126593
+          }
+        },
+        "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn": {
+          "consistent": true,
+          "rows_by_identity_class": {
+            "full": 133645
+          }
+        },
+        "see-262/20261123T114009/match.pgn": {
+          "consistent": true,
+          "rows_by_identity_class": {
+            "jar_only": 59526
+          }
+        },
+        "tt-266/20261124T120052/match.pgn": {
+          "consistent": true,
+          "rows_by_identity_class": {
+            "jar_only": 37275
+          }
+        },
+        "vex-followup/20261124T1102Z/aa1000/match.pgn": {
+          "consistent": true,
+          "rows_by_identity_class": {
+            "unrecovered": 10369
+          }
+        },
+        "vex-followup/20261127T0100Z/fixed-260/match.pgn": {
+          "consistent": true,
+          "rows_by_identity_class": {
+            "full": 12647
+          }
+        }
+      },
+      "sources_with_mixed_identity_rows": [],
+      "sources_with_unrecovered_identity": [
+        "vex-followup/20261124T1102Z/aa1000/match.pgn"
+      ],
+      "status": "finding"
+    },
+    "F1": {
+      "rows": {
+        "test": 38995,
+        "train": 303332,
+        "validation": 37678
+      },
+      "status": "pass"
+    },
+    "F2": {
+      "conflicting_rows": {
+        "test": 14,
+        "train": 172,
+        "validation": 19
+      },
+      "rows": {
+        "test": 38995,
+        "train": 303332,
+        "validation": 37678
+      },
+      "status": "pass"
+    },
+    "F3": {
+      "rows": {
+        "test": 38995,
+        "train": 303332,
+        "validation": 37678
+      },
+      "status": "pass"
+    },
+    "K1": {
+      "confirmation_overlap_with_training_after_dropping_uncapturable_ep_up_to_mirror": 2,
+      "cross_split_overlap_after_dropping_uncapturable_ep_up_to_mirror": {
+        "train&test": 0,
+        "train&validation": 0,
+        "validation&test": 0
+      },
+      "per_split": {
+        "test": {
+          "ep_square_not_capturable": 1800,
+          "rows": 38995,
+          "rows_collapsing_into_another_row_when_the_square_is_dropped": 6,
+          "with_ep_square": 1868
+        },
+        "train": {
+          "ep_square_not_capturable": 13716,
+          "rows": 303332,
+          "rows_collapsing_into_another_row_when_the_square_is_dropped": 50,
+          "with_ep_square": 14299
+        },
+        "validation": {
+          "ep_square_not_capturable": 1681,
+          "rows": 37678,
+          "rows_collapsing_into_another_row_when_the_square_is_dropped": 8,
+          "with_ep_square": 1754
+        }
+      },
+      "status": "finding"
+    },
+    "L1": {
+      "shared_positions": {
+        "train&test": 0,
+        "train&validation": 0,
+        "validation&test": 0
+      },
+      "status": "pass"
+    },
+    "L2": {
+      "mirror_pairs_inside_one_split": {
+        "test": 0,
+        "train": 19,
+        "validation": 0
+      },
+      "shared_positions_or_mirrors": {
+        "train&test": 0,
+        "train&validation": 0,
+        "validation&test": 0
+      },
+      "status": "pass"
+    },
+    "L3": {
+      "games_per_split": {
+        "test": 3740,
+        "train": 29129,
+        "validation": 3626
+      },
+      "status": "pass"
+    },
+    "L4": {
+      "confirmation_rows": 112136,
+      "exact_in_training": 0,
+      "exact_or_mirrored_in_training": 0,
+      "info_shared_with_validation_or_test_up_to_mirror": {
+        "test": 0,
+        "validation": 0
+      },
+      "read": "position keys only, no labels",
+      "status": "pass"
+    },
+    "L5": {
+      "archives_listed_for_training_and_unused": [],
+      "sources_cited_by_rows": {
+        "mate-tt-sprt-2026-11-28/match.pgn": 126766,
+        "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn": 133678,
+        "see-262/20261123T114009/match.pgn": 59570,
+        "tt-266/20261124T120052/match.pgn": 37289,
+        "vex-followup/20261124T1102Z/aa1000/match.pgn": 10385,
+        "vex-followup/20261127T0100Z/fixed-260/match.pgn": 12672
+      },
+      "status": "pass"
+    },
+    "games": {
+      "mate-tt-sprt-2026-11-28/match.pgn": {
+        "G0": {
+          "sha256": "9f5ea7bfa7c7a9bd1b0624789af3eb174361142c18d2fdd0efeb0154d8a48a14",
+          "status": "pass"
+        },
+        "G1": {
+          "classes": {
+            "adjudication": 8115,
+            "natural": 3991,
+            "unterminated": 6
+          },
+          "games": 12112,
+          "status": "pass"
+        },
+        "G2_G3": {
+          "not_verified": "that the position occurs at that ply of the game (needs a board replay)",
+          "rows_citing_a_later_copy_of_a_duplicate_game": 0,
+          "rows_skipped_no_pgn_for_a_cited_game": 253449,
+          "rows_verified_against_the_game_record": 126556,
+          "status": "pass"
+        },
+        "G4": {
+          "draw_movenumber_movecount_score": [
+            40,
+            8,
+            10
+          ],
+          "games_replayed": {
+            "adjudication": 8115,
+            "natural": 3991
+          },
+          "reading": "Cute Chess v1.5.1 gameadjudicator.cpp and chessgame.cpp",
+          "resign_movecount_score": [
+            5,
+            400
+          ],
+          "status": "pass"
+        },
+        "G5": {
+          "duplicate_groups": 5,
+          "extra_copies": 5,
+          "games_in_duplicate_groups": 10,
+          "reading": "same opening FEN, same move list and same result, whatever the Round tag",
+          "status": "info"
+        }
+      },
+      "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn": {
+        "G0": {
+          "sha256": "d864cbe5e1648c69a0c64f9fca4d3b62fbe72abb43aeb82ba21e5f08afb356d5",
+          "status": "pass"
+        },
+        "G1": {
+          "classes": {
+            "adjudication": 7723,
+            "natural": 5395,
+            "unterminated": 5
+          },
+          "games": 13123,
+          "status": "pass"
+        },
+        "G2_G3": {
+          "not_verified": "that the position occurs at that ply of the game (needs a board replay)",
+          "rows_citing_a_later_copy_of_a_duplicate_game": 0,
+          "rows_skipped_no_pgn_for_a_cited_game": 246381,
+          "rows_verified_against_the_game_record": 133624,
+          "status": "pass"
+        },
+        "G4": {
+          "draw_movenumber_movecount_score": [
+            40,
+            8,
+            10
+          ],
+          "games_replayed": {
+            "adjudication": 7723,
+            "natural": 5395
+          },
+          "reading": "Cute Chess v1.5.1 gameadjudicator.cpp and chessgame.cpp",
+          "resign_movecount_score": [
+            5,
+            400
+          ],
+          "status": "pass"
+        },
+        "G5": {
+          "duplicate_groups": 1,
+          "extra_copies": 1,
+          "games_in_duplicate_groups": 2,
+          "reading": "same opening FEN, same move list and same result, whatever the Round tag",
+          "status": "info"
+        }
+      }
+    }
+  },
+  "failed_checks": [],
+  "findings": [
+    "E1",
+    "K1"
+  ],
+  "inputs_sha256": {
+    "confirmation.epd": "4c2bcc1589b9fb3963d4f597db2fb4f80234141f11188e446e9133b1ecb7a84b",
+    "manifest.json": "693f72089ce1051db956838e8e03cf8ba384fc817d274636395dea665da1f0c3",
+    "pgn:mate-tt-sprt-2026-11-28/match.pgn": "9f5ea7bfa7c7a9bd1b0624789af3eb174361142c18d2fdd0efeb0154d8a48a14",
+    "pgn:phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn": "d864cbe5e1648c69a0c64f9fca4d3b62fbe72abb43aeb82ba21e5f08afb356d5",
+    "test.epd": "0196d26eecb812bd23cb22c9fbcce85e5671e9031b254fd82fc6259aba851d8c",
+    "test.provenance.jsonl": "96685338ea275f32afb9916159ae03d5473641d8dd8efea4797c3ed2e0e06bc7",
+    "train.epd": "3ef178286eb4201586ea01c74912e4b4dbfe6682782ffc4460f91c9020673250",
+    "train.provenance.jsonl": "c2a354d3620581946506d3c5c5aff5d0ea9e7def1a49bb32c8da02e3463cfea1",
+    "validation.epd": "562686507f0f252073e772b0a44bf3d3ecdbb46cdf9615a9331400bc393fe8c1",
+    "validation.provenance.jsonl": "65cc596378f099530fd7ef7dd34e81d0c7d4bcc59db170f708f3c267f3a306bb"
+  },
+  "rows": {
+    "test": 38995,
+    "train": 303332,
+    "validation": 37678
+  },
+  "seed": 22,
+  "tool": "corpus_audit/1",
+  "verdict": "PASS"
+}
