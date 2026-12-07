@@ -1114,6 +1114,59 @@ public class Board {
     }
 
     /**
+     * Whether the side to move's legal move leaves the other king in check, without making the move. Covers direct,
+     * discovered, castling rook, promotion and en passant checks.
+     */
+    public boolean givesCheck(int packed) {
+        int from = Move.from(packed);
+        int to = Move.to(packed);
+        int flag = Move.flag(packed);
+        boolean white = activeColor == Piece.White;
+        long fromBit = 1L << from;
+        long toBit = 1L << to;
+        long kingBit = white ? blackKing : whiteKing;
+        int king = Long.numberOfTrailingZeros(kingBit);
+
+        long queens = white ? whiteQueens : blackQueens;
+        long straight = queens | (white ? whiteRooks : blackRooks);
+        long diagonal = queens | (white ? whiteBishops : blackBishops);
+        // What stands on the target square afterwards: the moved piece, or the promoted one.
+        boolean promotion = Move.isPromotion(packed);
+        boolean movesStraight = flag == Move.FLAG_PROMO_Q || flag == Move.FLAG_PROMO_R
+                || (!promotion && (straight & fromBit) != 0);
+        boolean movesDiagonal = flag == Move.FLAG_PROMO_Q || flag == Move.FLAG_PROMO_B
+                || (!promotion && (diagonal & fromBit) != 0);
+        boolean movesKnight = flag == Move.FLAG_PROMO_N || ((white ? whiteKnights : blackKnights) & fromBit) != 0;
+        boolean movesPawn = !promotion && ((white ? whitePawns : blackPawns) & fromBit) != 0;
+
+        if (movesKnight && (AttackTables.KNIGHT_ATTACKS[to] & kingBit) != 0) return true;
+        if (movesPawn) {
+            long attacks = white
+                    ? ((toBit & ~FILE_A) >>> 9) | ((toBit & ~FILE_H) >>> 7)
+                    : ((toBit & ~FILE_A) << 7) | ((toBit & ~FILE_H) << 9);
+            if ((attacks & kingBit) != 0) return true;
+        }
+
+        long occ = (allOccupancy ^ fromBit) | toBit;
+        straight &= ~fromBit;
+        diagonal &= ~fromBit;
+        if (movesStraight) straight |= toBit;
+        if (movesDiagonal) diagonal |= toBit;
+        if (flag == Move.FLAG_EN_PASSANT) {
+            occ ^= 1L << (white ? to + 8 : to - 8);
+        } else if (flag == Move.FLAG_CASTLING_K || flag == Move.FLAG_CASTLING_Q) {
+            long rookFrom = 1L << (flag == Move.FLAG_CASTLING_K ? from + 3 : from - 4);
+            long rookTo = 1L << (flag == Move.FLAG_CASTLING_K ? from + 1 : from - 1);
+            occ = (occ ^ rookFrom) | rookTo;
+            straight = (straight & ~rookFrom) | rookTo;
+        }
+
+        // Looking out from the king covers the moved piece's own check and anything its departure uncovers.
+        return (straight != 0 && (MagicBitboards.getRookAttacks(king, occ) & straight) != 0)
+                || (diagonal != 0 && (MagicBitboards.getBishopAttacks(king, occ) & diagonal) != 0);
+    }
+
+    /**
      * Returns true if square {@code sq} is attacked by any piece of {@code byColor}.
      * Uses magic bitboards for sliding pieces and precomputed tables for knights/kings.
      * O(1) — no move generation involved.

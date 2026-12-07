@@ -1431,11 +1431,60 @@ public class Searcher {
             // This avoids recomputing SEE here — it was already computed during orderMoves.
             boolean isLosingCapture = isCapture && seeEnabled && moveOrderingEnabled
                     && moveOrderer.scoringBufferForPly(orderPly)[mi] < 0;
+
+            // Pruning is decided before the move is made, so a pruned move costs no make, unmake or evaluator update.
+            // Every prune is off for a checking move, so each asks "would this prune a quiet-side move?" first and
+            // runs the check test only then.
+            if (canPruneLosingCapture(
+                    effectiveDepth,
+                    isLosingCapture,
+                    isPvNode,
+                    sideToMoveInCheck,
+                    false
+            ) && !board.givesCheck(move)) {
+                if (instrumentationEnabled && !isPvNode) phase21NonPvLosingCaptureSkips++;
+                if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
+                    phase21WideLosingCaptureSkips++;
+                }
+                moveIndex++;
+                continue;
+            }
+
+            if (isQuiet) {
+                quietsSeen++;
+                if (canPruneLateQuiet(effectiveDepth, quietsSeen, improving, isPvNode, sideToMoveInCheck, false,
+                        isKiller, isTtMove, alpha, beta, bestScore, moverHasNonPawnMaterial)
+                        && !board.givesCheck(move)) {
+                    lmpSkips++;
+                    moveIndex++;
+                    continue;
+                }
+            }
+
+            if (canApplyFutilityPruning(
+                    effectiveDepth,
+                    alpha,
+                    beta,
+                    staticEval,
+                    isPvNode,
+                    sideToMoveInCheck,
+                    isQuiet,
+                    false
+            ) && !board.givesCheck(move)) {
+                futilitySkips++;
+                if (instrumentationEnabled && !isPvNode) phase21NonPvFutilitySkips++;
+                if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
+                    phase21WideFutilitySkips++;
+                }
+                moveIndex++;
+                continue;
+            }
+
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
 
             boolean moveGivesCheck = board.isActiveColorInCheck();
-            
+
             // Check for pawn promotion extension after move is made
             int childDepth = effectiveDepth - 1;
             int childExtensionsUsed = currentExtensionsUsed;
@@ -1450,56 +1499,6 @@ public class Searcher {
                 childDepth = Math.min(MAX_PLY - 1, childDepth + 1);
                 childExtensionsUsed++;
                 singularExtensionsApplied++;
-            }
-
-            if (canPruneLosingCapture(
-                    effectiveDepth,
-                    isLosingCapture,
-                    isPvNode,
-                    sideToMoveInCheck,
-                    moveGivesCheck
-            )) {
-                if (instrumentationEnabled && !isPvNode) phase21NonPvLosingCaptureSkips++;
-                if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
-                    phase21WideLosingCaptureSkips++;
-                }
-                evaluator.onUnmake();
-                board.unmakeMove();
-                moveIndex++;
-                continue;
-            }
-
-            if (isQuiet) {
-                quietsSeen++;
-                if (canPruneLateQuiet(effectiveDepth, quietsSeen, improving, isPvNode, sideToMoveInCheck, moveGivesCheck,
-                        isKiller, isTtMove, alpha, beta, bestScore, moverHasNonPawnMaterial)) {
-                    lmpSkips++;
-                    evaluator.onUnmake();
-                    board.unmakeMove();
-                    moveIndex++;
-                    continue;
-                }
-            }
-
-            if (canApplyFutilityPruning(
-                    effectiveDepth,
-                    alpha,
-                    beta,
-                    staticEval,
-                    isPvNode,
-                    sideToMoveInCheck,
-                    isQuiet,
-                    moveGivesCheck
-            )) {
-                futilitySkips++;
-                if (instrumentationEnabled && !isPvNode) phase21NonPvFutilitySkips++;
-                if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
-                    phase21WideFutilitySkips++;
-                }
-                evaluator.onUnmake();
-                board.unmakeMove();
-                moveIndex++;
-                continue;
             }
 
             int score;
