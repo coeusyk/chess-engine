@@ -226,7 +226,7 @@ B2b (`filterLegal` and its copy in `appendPawnCaptures` only, en passant and cas
 
 **Built:** `tools/native-bench-pairs.ps1` takes `-Depth` (default 13) and records it in its preflight and summary. Workload tiers are documented in `docs/engineering/performance-regression-gates.md`, with records in `docs/engineering/investigations/2026-12-07-deep-bench-qualification-data/`. Depth 13 and `sig-v070.tsv` are unchanged.
 
-**Decisions Made:** The existing `--bench [depth]` path and paired driver were reused, and no corpus, table size or new tool was added. Depth 16 becomes the extended tier for significant search or runtime changes, with the existing thresholds. Depth 20 is kept for single milestone profiling runs only, since one run takes over an hour and one position dominates it. Depths 17 to 19 were not measured, so no tier is proposed for them.
+**Decisions Made:** The existing `--bench [depth]` path and paired driver were reused, and no corpus, table size or new tool was added. Depth 16 becomes the extended tier for significant search or runtime changes, with the existing thresholds. Depth 20 is used for single milestone profiling runs. Paired full-corpus testing at depth 20 is currently impractical (one run takes over an hour, a 5 round paired session about 11 hours, and one position dominates the nodes), which describes present cost and is not a permanent rule. Depths 17 to 19 were not measured, and no further depths are to be qualified now.
 
 **Broke / Fixed:** Nothing broke. The 16 MB table is under pressure at depth 16, so a table-sensitive position can drive a deep result; this is recorded as a reading rule, not changed.
 
