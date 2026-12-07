@@ -7,7 +7,9 @@
       1. Samples a candidate parameter vector (Gaussian around current best, σ=(max-min)/6).
       2. Writes the vector to a temp override file.
       3. Runs cutechess-cli: candidate (with --param-overrides) vs frozen baseline JAR.
-      4. Parses W/D/L and computes a noisy Elo estimate.
+      4. Validates the match with tools/match_validation.py (exactly GamesPerIteration games finished
+         normally, no disconnect, a Score line that agrees with the PGN), reads W/L/D from it and computes
+         a noisy Elo estimate. An invalid match stops the run; no CSV row is written for it.
       5. Updates the best vector if candidate is better.
       6. Appends a row to clop_results.csv.
 
@@ -185,6 +187,13 @@ if ($Iterations -lt 100) {
     exit 1
 }
 
+# -repeat plays every opening twice with the colours swapped, so an odd count leaves an opening without its twin.
+# The validator reports that as an incomplete match, which would stop the run after its first match.
+if ($GamesPerIteration -lt 2 -or $GamesPerIteration % 2 -ne 0) {
+    Write-Error "[CLOP] GamesPerIteration=$GamesPerIteration must be an even number of at least 2 (every opening is played with both colours)."
+    exit 1
+}
+
 if (-not $AllowSlowConfig) {
     if ($GamesPerIteration -gt 50) {
         Write-Error ("[CLOP] GamesPerIteration=$GamesPerIteration exceeds the CLOP limit of 50. " +
@@ -231,6 +240,16 @@ foreach ($p in $paramDefs) {
 $overrideFile = Join-Path $OutputDir "eval_params_override.txt"
 $csvPath      = Join-Path $OutputDir $CsvFile
 $pgnPath      = Join-Path $OutputDir "clop_results.pgn"
+$iterLogPath  = Join-Path $OutputDir "clop_iteration.log"   # one match at a time, kept only when the match is rejected
+$iterPgnPath  = Join-Path $OutputDir "clop_iteration.pgn"
+
+# Every match is validated by tools/match_validation.py. Fail now, not after hours of play, when python or the
+# validator is missing (same check as tools/sprt.ps1).
+$validator = Join-Path $PSScriptRoot 'match_validation.py'
+$python = Get-Command python -ErrorAction SilentlyContinue
+if (-not $python) { $python = Get-Command python3 -ErrorAction SilentlyContinue }
+if (-not (Test-Path -LiteralPath $validator -PathType Leaf)) { Write-Error "[CLOP] Cannot validate matches: $validator is missing."; exit 1 }
+if (-not $python) { Write-Error "[CLOP] Cannot validate matches: python was not found."; exit 1 }
 
 # CSV header (write only if file does not exist)
 if (-not (Test-Path $csvPath)) {
@@ -301,7 +320,7 @@ function Sample-Gaussian {
 }
 
 # -----------------------------------------------------------------------
-# 6. Helper: run cutechess-cli and parse W/D/L
+# 6. Helper: run cutechess-cli, validate the match and return W/L/D
 #    Candidate receives --param-overrides <file>; baseline receives nothing.
 # -----------------------------------------------------------------------
 function Run-Match {
@@ -336,23 +355,44 @@ function Run-Match {
         "-resign",  "movecount=5", "score=600",
         "-draw",    "movenumber=40", "movecount=8", "score=10",
         "-concurrency", $Concurrency,
-        "-pgnout", $pgnPath
+        "-pgnout", $iterPgnPath
     )
 
     if (-not [string]::IsNullOrEmpty($book) -and (Test-Path $book)) {
         $cutechessArgs += @("-openings", "file=$book", "format=epd", "order=random", "plies=4")
     }
 
-    $output = & $CutechessPath @cutechessArgs 2>&1 | Out-String
-
-    # Parse last "Score of X vs Y: W - D - L" line
-    $matchResult = ([regex]"Score of .+?: (\d+) - (\d+) - (\d+)").Matches($output) | Select-Object -Last 1
-    if ($matchResult) {
-        $g = $matchResult.Groups
-        return @{ wins = [int]$g[1].Value; draws = [int]$g[2].Value; losses = [int]$g[3].Value }
+    # cutechess-cli appends to -pgnout, so each match gets a fresh file. The validator needs this match's log and
+    # PGN alone, and the PGN is appended to the archive only after the match is accepted.
+    Remove-Item -LiteralPath $iterLogPath, $iterPgnPath -ErrorAction SilentlyContinue
+    $nativeExitCode = $null
+    $previousErrorPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'   # Windows PowerShell 5.1 turns redirected native stderr into ErrorRecords
+    $logWriter = New-Object System.IO.StreamWriter($iterLogPath, $false, (New-Object System.Text.UTF8Encoding($false)))
+    try {
+        & $CutechessPath @cutechessArgs 2>&1 | ForEach-Object { $logWriter.WriteLine([string]$_) }
+        $nativeExitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousErrorPreference
+        $logWriter.Close()
     }
-    Write-Warning "[CLOP] Could not parse W/D/L from cutechess output:`n$output"
-    return @{ wins = 0; draws = $GamesPerIteration; losses = 0 }
+    if ($nativeExitCode -ne 0) { throw "[CLOP] cutechess-cli exited with code $nativeExitCode. Evidence retained at $iterLogPath" }
+
+    # Cute Chess prints "Score of X vs Y: W - L - D" (wins, losses, draws), and exits 0 after engines are killed under
+    # -recover. tools/match_validation.py decides from the log and PGN that exactly the requested games finished
+    # normally, with no disconnect or stall, and checks the Score line against the games; its SCORE line carries the
+    # validated counts. Anything else is not a sample: the run stops here and nothing reaches the CSV (#423).
+    $verdictText = (& $python.Source $validator --log $iterLogPath --pgn $iterPgnPath --expected-games $GamesPerIteration --print-score 2>&1 | Out-String)
+    $scoreLine = ($verdictText -split "`r?`n") | Where-Object { $_ -match '^SCORE \S+ \d+ \d+ \d+$' } | Select-Object -Last 1
+    if ($LASTEXITCODE -ne 0 -or -not $scoreLine) {
+        throw "[CLOP] The match is not a valid sample. Evidence retained at $iterLogPath and $iterPgnPath`n$verdictText"
+    }
+    $f = $scoreLine -split ' '
+    if ($f[1] -ne 'Vex-candidate') { throw "[CLOP] The Score line is not from the candidate's side ('$($f[1])'). Evidence retained at $iterLogPath" }
+
+    Add-Content -LiteralPath $pgnPath -Value (Get-Content -LiteralPath $iterPgnPath -Raw -Encoding UTF8) -NoNewline -Encoding UTF8
+    Remove-Item -LiteralPath $iterLogPath, $iterPgnPath -ErrorAction SilentlyContinue
+    return @{ wins = [int]$f[2]; losses = [int]$f[3]; draws = [int]$f[4] }
 }
 
 # -----------------------------------------------------------------------
