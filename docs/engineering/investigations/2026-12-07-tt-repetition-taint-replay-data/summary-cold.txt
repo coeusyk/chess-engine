@@ -1,0 +1,93 @@
+TT-REP-REPLAY selected total 141 depths [8, 10] seeds [1, 2] mode cold hashMb 16 maxPositions 2147483647 eventMods [1, 10] cleanMods [20, 100]
+TT-REP-REPLAY SUMMARY depth 8 searched 141 of 141 warnings 0
+TT-REP-REPLAY SUMMARY depth 8 A refuse vs kept, all rows: 20/141 (14.2%) moveChanged 17
+TT-REP-REPLAY SUMMARY depth 8 B refuse vs kept, rows with a refused context-differing cutoff: 20/98 (20.4%) moveChanged 17
+TT-REP-REPLAY SUMMARY depth 8 C refuse vs kept, rows with refused cutoffs but none context-differing: 0/4 (0.0%) moveChanged 0
+TT-REP-REPLAY SUMMARY depth 8 refuse vs kept, rows with no refused cutoff: 0/39 (0.0%) moveChanged 0
+TT-REP-REPLAY SUMMARY depth 8 placebo seed 1 vs kept, all rows: 20/141 (14.2%) moveChanged 19
+TT-REP-REPLAY SUMMARY depth 8 placebo seed 1 vs kept, rows of B: 20/98 (20.4%) moveChanged 19
+TT-REP-REPLAY SUMMARY depth 8 placebo seed 1 vs kept, rows of C: 0/4 (0.0%) moveChanged 0
+TT-REP-REPLAY SUMMARY depth 8 refuse vs placebo seed 1, all rows: 23/141 (16.3%) moveChanged 21
+TT-REP-REPLAY SUMMARY depth 8 refuse vs placebo seed 1, rows of B: 23/98 (23.5%) moveChanged 21
+TT-REP-REPLAY SUMMARY depth 8 refuse vs placebo seed 1, rows of C: 0/4 (0.0%) moveChanged 0
+TT-REP-REPLAY SUMMARY depth 8 placebo seed 2 vs kept, all rows: 23/141 (16.3%) moveChanged 22
+TT-REP-REPLAY SUMMARY depth 8 placebo seed 2 vs kept, rows of B: 23/98 (23.5%) moveChanged 22
+TT-REP-REPLAY SUMMARY depth 8 placebo seed 2 vs kept, rows of C: 0/4 (0.0%) moveChanged 0
+TT-REP-REPLAY SUMMARY depth 8 refuse vs placebo seed 2, all rows: 29/141 (20.6%) moveChanged 26
+TT-REP-REPLAY SUMMARY depth 8 refuse vs placebo seed 2, rows of B: 29/98 (29.6%) moveChanged 26
+TT-REP-REPLAY SUMMARY depth 8 refuse vs placebo seed 2, rows of C: 0/4 (0.0%) moveChanged 0
+TT-REP-REPLAY SUMMARY depth 8 placebo seed 1 vs placebo seed 2, all rows: 18/141 (12.8%) moveChanged 17
+TT-REP-REPLAY SUMMARY depth 8 counters kept taintedStores 55390 taintedHits 49911 diffCtxHits 33559 taintedCutoffs 32410 diffCtxCutoffs 29610
+TT-REP-REPLAY SUMMARY depth 8 counters refuse taintedStores 151354 refusedHits 332016 diffCtxHits 297133 refusedCutoffs 298305 diffCtxRefusedCutoffs 274832
+TT-REP-REPLAY SUMMARY depth 8 refusals total: refuse arm refused tainted cutoffs 298305 (target for each placebo); kept arm untainted cutoff hits 300081, tainted cutoff hits 32410
+TT-REP-REPLAY SUMMARY depth 8 refusals total: placebo seed 1 target 298305 actual 162033 of 535512 untainted cutoff hits seen; tainted cutoff hits used 76500, taintedStores 95489
+TT-REP-REPLAY SUMMARY depth 8 refusals total: placebo seed 2 target 298305 actual 138000 of 518192 untainted cutoff hits seen; tainted cutoff hits used 64468, taintedStores 89742
+TT-REP-REPLAY STRATA depth 8	stratum(depthBucket,bound)	keptTaintedCutoffs	keptCleanCutoffs	refuseRefusedTainted(target)	placebo1(actual/eligible)	placebo2(actual/eligible)
+TT-REP-REPLAY STRATA depth 8	0,EXACT	573	1833	1275	481/1769	452/1787
+TT-REP-REPLAY STRATA depth 8	0,LOWER	20510	257080	201497	121110/462389	99827/443017
+TT-REP-REPLAY STRATA depth 8	0,UPPER	2799	14181	59850	24273/37735	22389/39836
+TT-REP-REPLAY STRATA depth 8	1,EXACT	163	202	246	18/186	23/201
+TT-REP-REPLAY STRATA depth 8	1,LOWER	6445	20344	25786	12772/25017	12081/24987
+TT-REP-REPLAY STRATA depth 8	1,UPPER	803	3374	6757	2647/5362	2521/5233
+TT-REP-REPLAY STRATA depth 8	2,EXACT	31	32	46	0/25	0/35
+TT-REP-REPLAY STRATA depth 8	2,LOWER	930	2708	2330	631/2631	608/2725
+TT-REP-REPLAY STRATA depth 8	2,UPPER	58	121	430	94/223	92/226
+TT-REP-REPLAY STRATA depth 8	3,EXACT	10	0	7	0/0	0/0
+TT-REP-REPLAY STRATA depth 8	3,LOWER	83	202	71	7/171	7/142
+TT-REP-REPLAY STRATA depth 8	3,UPPER	5	4	10	0/4	0/3
+TT-REP-REPLAY STRATA depth 8	4,EXACT	0	0	0	0/0	0/0
+TT-REP-REPLAY STRATA depth 8	4,LOWER	0	0	0	0/0	0/0
+TT-REP-REPLAY STRATA depth 8	4,UPPER	0	0	0	0/0	0/0
+TT-REP-REPLAY STRATA depth 8	5,EXACT	0	0	0	0/0	0/0
+TT-REP-REPLAY STRATA depth 8	5,LOWER	0	0	0	0/0	0/0
+TT-REP-REPLAY STRATA depth 8	5,UPPER	0	0	0	0/0	0/0
+TT-REP-REPLAY SUMMARY depth 8 events: differing-context tainted cutoffs in the kept arm 29610, sampled and verified 29610 (every 1th), verdicts {INVALID_CONFIRMED+histSens=36, INVALID_CONTEXT_NOT_HISTORY=634, INVALID_NO_STORE_CONTEXT=2, INVALID_NO_STORE_CONTEXT+histSens=2, INVALID_UNATTRIBUTED=1932, INVALID_UNATTRIBUTED+histSens=105, UNDETERMINED=150, VALID=21111, VALID+histSens=5638}
+TT-REP-REPLAY SUMMARY depth 8 control: untainted cutoffs in the kept arm 300081, sampled and verified 15067 (every 20th), verdicts {CLEAN_COMPATIBLE=12323, CLEAN_COMPATIBLE+histSens=314, CLEAN_INCOMPATIBLE=2082, CLEAN_INCOMPATIBLE+histSens=25, UNDETERMINED=323}
+TT-REP-REPLAY SUMMARY depth 8 storeContextOverflow 0
+TT-REP-REPLAY SUMMARY depth 8 cpuSeconds kept 2.932617746 refuse 3.588672392 placebo [3.062613005, 3.151959835] verification 167.489419651
+TT-REP-REPLAY SUMMARY depth 10 searched 141 of 141 warnings 0
+TT-REP-REPLAY SUMMARY depth 10 A refuse vs kept, all rows: 34/141 (24.1%) moveChanged 29
+TT-REP-REPLAY SUMMARY depth 10 B refuse vs kept, rows with a refused context-differing cutoff: 34/121 (28.1%) moveChanged 29
+TT-REP-REPLAY SUMMARY depth 10 C refuse vs kept, rows with refused cutoffs but none context-differing: 0/3 (0.0%) moveChanged 0
+TT-REP-REPLAY SUMMARY depth 10 refuse vs kept, rows with no refused cutoff: 0/17 (0.0%) moveChanged 0
+TT-REP-REPLAY SUMMARY depth 10 placebo seed 1 vs kept, all rows: 32/141 (22.7%) moveChanged 26
+TT-REP-REPLAY SUMMARY depth 10 placebo seed 1 vs kept, rows of B: 32/121 (26.4%) moveChanged 26
+TT-REP-REPLAY SUMMARY depth 10 placebo seed 1 vs kept, rows of C: 0/3 (0.0%) moveChanged 0
+TT-REP-REPLAY SUMMARY depth 10 refuse vs placebo seed 1, all rows: 39/141 (27.7%) moveChanged 34
+TT-REP-REPLAY SUMMARY depth 10 refuse vs placebo seed 1, rows of B: 39/121 (32.2%) moveChanged 34
+TT-REP-REPLAY SUMMARY depth 10 refuse vs placebo seed 1, rows of C: 0/3 (0.0%) moveChanged 0
+TT-REP-REPLAY SUMMARY depth 10 placebo seed 2 vs kept, all rows: 32/141 (22.7%) moveChanged 29
+TT-REP-REPLAY SUMMARY depth 10 placebo seed 2 vs kept, rows of B: 32/121 (26.4%) moveChanged 29
+TT-REP-REPLAY SUMMARY depth 10 placebo seed 2 vs kept, rows of C: 0/3 (0.0%) moveChanged 0
+TT-REP-REPLAY SUMMARY depth 10 refuse vs placebo seed 2, all rows: 40/141 (28.4%) moveChanged 35
+TT-REP-REPLAY SUMMARY depth 10 refuse vs placebo seed 2, rows of B: 40/121 (33.1%) moveChanged 35
+TT-REP-REPLAY SUMMARY depth 10 refuse vs placebo seed 2, rows of C: 0/3 (0.0%) moveChanged 0
+TT-REP-REPLAY SUMMARY depth 10 placebo seed 1 vs placebo seed 2, all rows: 38/141 (27.0%) moveChanged 35
+TT-REP-REPLAY SUMMARY depth 10 counters kept taintedStores 484001 taintedHits 509682 diffCtxHits 402794 taintedCutoffs 324726 diffCtxCutoffs 295048
+TT-REP-REPLAY SUMMARY depth 10 counters refuse taintedStores 532110 refusedHits 659488 diffCtxHits 551239 refusedCutoffs 562939 diffCtxRefusedCutoffs 497918
+TT-REP-REPLAY SUMMARY depth 10 refusals total: refuse arm refused tainted cutoffs 562939 (target for each placebo); kept arm untainted cutoff hits 1593793, tainted cutoff hits 324726
+TT-REP-REPLAY SUMMARY depth 10 refusals total: placebo seed 1 target 562939 actual 340521 of 1534869 untainted cutoff hits seen; tainted cutoff hits used 206391, taintedStores 401742
+TT-REP-REPLAY SUMMARY depth 10 refusals total: placebo seed 2 target 562939 actual 494562 of 2264934 untainted cutoff hits seen; tainted cutoff hits used 633983, taintedStores 757303
+TT-REP-REPLAY STRATA depth 10	stratum(depthBucket,bound)	keptTaintedCutoffs	keptCleanCutoffs	refuseRefusedTainted(target)	placebo1(actual/eligible)	placebo2(actual/eligible)
+TT-REP-REPLAY STRATA depth 10	0,EXACT	1706	3561	3465	1427/3598	1454/3553
+TT-REP-REPLAY STRATA depth 10	0,LOWER	237863	1325768	334464	216666/1217409	323695/1775575
+TT-REP-REPLAY STRATA depth 10	0,UPPER	37403	147605	155792	81942/186808	123537/356471
+TT-REP-REPLAY STRATA depth 10	1,EXACT	754	569	1163	167/558	165/615
+TT-REP-REPLAY STRATA depth 10	1,LOWER	33871	87837	43190	28713/92838	32299/94229
+TT-REP-REPLAY STRATA depth 10	1,UPPER	5886	15431	15603	8412/20067	10088/21302
+TT-REP-REPLAY STRATA depth 10	2,EXACT	156	73	262	11/71	13/84
+TT-REP-REPLAY STRATA depth 10	2,LOWER	5320	9626	5783	2027/9323	2167/9201
+TT-REP-REPLAY STRATA depth 10	2,UPPER	751	1277	2074	710/1814	723/1736
+TT-REP-REPLAY STRATA depth 10	3,EXACT	45	10	69	3/12	3/10
+TT-REP-REPLAY STRATA depth 10	3,LOWER	805	1756	716	329/1902	318/1760
+TT-REP-REPLAY STRATA depth 10	3,UPPER	76	155	295	99/312	97/286
+TT-REP-REPLAY STRATA depth 10	4,EXACT	9	0	3	0/0	0/0
+TT-REP-REPLAY STRATA depth 10	4,LOWER	72	120	46	15/147	3/98
+TT-REP-REPLAY STRATA depth 10	4,UPPER	9	5	14	0/10	0/14
+TT-REP-REPLAY STRATA depth 10	5,EXACT	0	0	0	0/0	0/0
+TT-REP-REPLAY STRATA depth 10	5,LOWER	0	0	0	0/0	0/0
+TT-REP-REPLAY STRATA depth 10	5,UPPER	0	0	0	0/0	0/0
+TT-REP-REPLAY SUMMARY depth 10 events: differing-context tainted cutoffs in the kept arm 295048, sampled and verified 29562 (every 10th), verdicts {INVALID_CONFIRMED+histSens=29, INVALID_CONTEXT_NOT_HISTORY=511, INVALID_NO_STORE_CONTEXT=4, INVALID_NO_STORE_CONTEXT+histSens=1, INVALID_UNATTRIBUTED=955, INVALID_UNATTRIBUTED+histSens=38, UNDETERMINED=67, VALID=24423, VALID+histSens=3534}
+TT-REP-REPLAY SUMMARY depth 10 control: untainted cutoffs in the kept arm 1593793, sampled and verified 16001 (every 100th), verdicts {CLEAN_COMPATIBLE=13743, CLEAN_COMPATIBLE+histSens=356, CLEAN_INCOMPATIBLE=1612, CLEAN_INCOMPATIBLE+histSens=12, UNDETERMINED=278}
+TT-REP-REPLAY SUMMARY depth 10 storeContextOverflow 0
+TT-REP-REPLAY SUMMARY depth 10 cpuSeconds kept 16.177192112 refuse 15.150629018 placebo [14.299473427, 19.069773208] verification 203.926900721

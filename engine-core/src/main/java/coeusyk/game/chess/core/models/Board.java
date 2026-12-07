@@ -1254,6 +1254,56 @@ public class Board {
         return signature;
     }
 
+    /**
+     * Issue #287 research: the hashes of the reversible window that {@link #isRepetitionDraw} scans, oldest first and
+     * ending with the current position, or {@code null} right after a null move (no history entry then).
+     */
+    public long[] repetitionWindow() {
+        int current = zobristSP - 1;
+        if (current < repetitionFloor) return null;
+        int first = Math.max(repetitionFloor, current - Math.max(0, halfmoveClock));
+        return Arrays.copyOfRange(zobristStack, first, current + 1);
+    }
+
+    /** Index of the search root inside {@link #repetitionWindow()} (0 when the root precedes the window). */
+    public int repetitionWindowRootIndex() {
+        int current = zobristSP - 1;
+        int first = Math.max(repetitionFloor, current - Math.max(0, halfmoveClock));
+        return Math.max(0, searchRootIndex - first);
+    }
+
+    /**
+     * Issue #287 research: a board at {@code fen} whose repetition window and search root are the given ones, so that
+     * {@link #isRepetitionDraw} answers as it did on the board the window was taken from. The halfmove clock comes from
+     * the FEN. Returns {@code null} when the rebuilt position hash is not the window's last entry.
+     */
+    public static Board fromRepetitionContext(String fen, long[] window, int rootIndex) {
+        Board board = new Board(fen);
+        if (window == null || window.length == 0 || board.zobristHash != window[window.length - 1]) {
+            return null;
+        }
+        System.arraycopy(window, 0, board.zobristStack, 0, window.length);
+        board.zobristSP = window.length;
+        board.repetitionFloor = 0;
+        board.searchRootIndex = rootIndex;
+        board.setSearchMode(true);
+        return board;
+    }
+
+    /** Issue #287 research: the packed moves made on this board so far, in order (null moves are not listed). */
+    public int[] madeMovesPacked() {
+        int[] moves = new int[unmakeSP];
+        for (int i = 0; i < unmakeSP; i++) {
+            moves[i] = unmakePool[i].packedMove;
+        }
+        return moves;
+    }
+
+    /** True when a null move is on the path, so {@link #madeMovesPacked()} does not describe the whole path. */
+    public boolean repetitionFloorRaised() {
+        return repetitionFloor > 0;
+    }
+
     /** Returns total occurrences of current position in the reversible repetition window (>= 1). */
     public int reversibleOccurrenceCount() {
         int current = zobristSP - 1;

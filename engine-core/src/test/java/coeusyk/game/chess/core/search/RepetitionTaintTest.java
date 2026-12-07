@@ -109,4 +109,109 @@ class RepetitionTaintTest {
         assertEquals(0L, table.taintOf(shuffleBoard().getZobristHash()));
         assertEquals(0L, off.getRepetitionTaintCounters()[0]);
     }
+
+    @Test
+    void rebuiltRepetitionContextAnswersLikeTheOriginal() {
+        Board original = shuffleBoard();
+        original.markSearchRoot();
+        Board rebuilt = Board.fromRepetitionContext(original.toFen(), original.repetitionWindow(),
+                original.repetitionWindowRootIndex());
+        assertEquals(original.getZobristHash(), rebuilt.getZobristHash());
+        for (String uci : List.of("d2d1", "h7g8", "d1d2", "g8h7")) {
+            original.makeMove(TtRepetitionHistoryReuseCharacterizationTest.legal(original, uci));
+            rebuilt.makeMove(TtRepetitionHistoryReuseCharacterizationTest.legal(rebuilt, uci));
+            assertEquals(original.isRepetitionDraw(), rebuilt.isRepetitionDraw(), "after " + uci);
+            assertEquals(original.repetitionContextSignature() == 0L, rebuilt.repetitionContextSignature() == 0L);
+        }
+    }
+
+    @Test
+    void placeboRefusesNothingAtRateZeroAndEveryCleanCutoffAtRateOne() {
+        Searcher track = new Searcher();
+        track.setRepetitionTaintMode(Searcher.REP_TAINT_TRACK);
+        SearchResult baseline = run(track, 8);
+
+        double[] rates = new double[Searcher.REP_STRATA];
+        Searcher none = new Searcher();
+        none.setRepetitionTaintMode(Searcher.REP_TAINT_PLACEBO);
+        none.setPlaceboRates(rates, 7L);
+        SearchResult withoutRefusals = run(none, 8);
+        assertEquals(baseline.nodesVisited(), withoutRefusals.nodesVisited());
+        assertEquals(0L, java.util.Arrays.stream(none.getRepetitionStratumCounters()[3]).sum());
+
+        java.util.Arrays.fill(rates, 1.0);
+        Searcher every = new Searcher();
+        every.setRepetitionTaintMode(Searcher.REP_TAINT_PLACEBO);
+        every.setPlaceboRates(rates, 7L);
+        run(every, 8);
+        long[][] strata = every.getRepetitionStratumCounters();
+        assertEquals(java.util.Arrays.stream(strata[1]).sum(), java.util.Arrays.stream(strata[3]).sum());
+        assertTrue(java.util.Arrays.stream(strata[3]).sum() > 0, "the search met untainted cutoff hits");
+    }
+
+    @Test
+    void placeboDecisionsDoNotDependOnVisitOrderOrRepeat() {
+        double[] rates = new double[Searcher.REP_STRATA];
+        java.util.Arrays.fill(rates, 0.5);
+        Searcher a = new Searcher();
+        a.setRepetitionTaintMode(Searcher.REP_TAINT_PLACEBO);
+        a.setPlaceboRates(rates, 11L);
+        Searcher b = new Searcher();
+        b.setRepetitionTaintMode(Searcher.REP_TAINT_PLACEBO);
+        b.setPlaceboRates(rates, 11L);
+        SearchResult ra = run(a, 8);
+        SearchResult rb = run(b, 8);
+        assertEquals(ra.nodesVisited(), rb.nodesVisited());
+        assertEquals(java.util.Arrays.toString(a.getRepetitionStratumCounters()[3]),
+                java.util.Arrays.toString(b.getRepetitionStratumCounters()[3]));
+    }
+
+    @Test
+    void cleanCutoffSamplingFollowsTheStratumCounters() {
+        TranspositionTable table = new TranspositionTable(4);
+        java.util.List<Searcher.RepTaintEvent> clean = new java.util.ArrayList<>();
+        Searcher track = new Searcher();
+        track.setSharedTranspositionTable(table);
+        track.setRepetitionTaintMode(Searcher.REP_TAINT_TRACK);
+        track.setRepetitionTaintListener(new Searcher.RepTaintListener() {
+            @Override
+            public void onDifferingContextCutoff(Searcher.RepTaintEvent event) {
+            }
+
+            @Override
+            public void onCleanCutoff(Searcher.RepTaintEvent event) {
+                clean.add(event);
+            }
+        });
+        track.setRepetitionEventSampling(0, 1);
+        run(track, 7);
+        table.incrementGeneration();
+        run(track, 7);
+        long seen = java.util.Arrays.stream(track.getRepetitionStratumCounters()[1]).sum();
+        assertTrue(seen > 0, "the second search on a warm table hits untainted entries");
+        assertEquals(seen, clean.size());
+        clean.forEach(e -> assertTrue(e.stored() == null && e.pathMoves().length >= SHUFFLE_SIX.size()));
+    }
+
+    @Test
+    void differingContextUsesAreLoggedWithTheirContexts() {
+        TranspositionTable table = new TranspositionTable(4);
+        java.util.List<Searcher.RepTaintEvent> events = new java.util.ArrayList<>();
+        Searcher track = new Searcher();
+        track.setSharedTranspositionTable(table);
+        track.setRepetitionTaintMode(Searcher.REP_TAINT_TRACK);
+        track.setRepetitionTaintListener(events::add);
+        run(track, 7);
+        // The same table once the history has grown by one move: tainted entries are probed under another context.
+        Board grown = TtRepetitionHistoryReuseCharacterizationTest.withHistory(SHUFFLE_ANCHOR,
+                List.of("d1d2", "g8h7", "d2d1", "h7g8", "d1d2", "g8h7", "d2d1"));
+        grown.setSearchMode(true);
+        table.incrementGeneration();
+        track.searchDepth(grown, 7);
+        for (Searcher.RepTaintEvent e : events) {
+            assertTrue(e.entryDepth() >= e.effectiveDepth());
+            assertTrue(e.window() != null || e.nullMoveOnPath(), "a window is missing only after a null move");
+        }
+        assertEquals(track.getRepetitionTaintCounters()[4] > 0, !events.isEmpty());
+    }
 }

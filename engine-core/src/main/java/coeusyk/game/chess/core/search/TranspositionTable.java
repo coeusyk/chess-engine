@@ -279,11 +279,12 @@ public class TranspositionTable {
      * repetition-context signature for a tainted one. The packed entry layout is not touched. The side array exists
      * only after {@link #enableTaintTracking()}; without it this is exactly {@link #store}.
      */
-    public void storeWithTaint(long key, int bestMove, int depth, int score, TTBound bound, long taintSignature) {
+    public boolean storeWithTaint(long key, int bestMove, int depth, int score, TTBound bound, long taintSignature) {
         int idx = storeSlot(key, bestMove, depth, score, bound);
         if (idx >= 0 && taint != null) {
             taint[idx] = taintSignature;
         }
+        return idx >= 0;
     }
 
     /**

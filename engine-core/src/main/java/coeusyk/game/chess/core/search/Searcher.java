@@ -164,7 +164,57 @@ public class Searcher {
     public static final int REP_TAINT_OFF = 0;
     public static final int REP_TAINT_TRACK = 1;
     public static final int REP_TAINT_REFUSE = 2;
+    //   REP_TAINT_PLACEBO control arm: tainted entries are used as in TRACK, and an untainted entry that would give a
+    //                    score cutoff is refused with a probability per stratum (remaining-depth bucket and bound
+    //                    type) set by setPlaceboRates. The decision is a hash of (position key, remaining depth, seed),
+    //                    so it does not depend on the order in which nodes are visited.
+    public static final int REP_TAINT_PLACEBO = 3;
+    /** Strata of the placebo: 6 remaining-depth buckets (1-2, 3-4, 5-6, 7-8, 9-10, 11+) times 3 bound types. */
+    public static final int REP_STRATA = 18;
     private int repTaintMode = REP_TAINT_OFF;
+    private long[] repStratumTaintedCutoffs;
+    private long[] repStratumCleanCutoffs;
+    private long[] repStratumRefusedTainted;
+    private long[] repStratumRefusedPlacebo;
+    private long[] placeboThreshold;
+    private long placeboSeed;
+    private RepTaintListener repTaintListener;
+    private final java.util.HashMap<Long, StoreContext> repStoreContexts = new java.util.HashMap<>();
+    private static final int REP_STORE_CONTEXT_CAP = 1_500_000;
+    private long repStoreContextOverflow;
+
+    /** The position and repetition context a tainted entry was stored under (issue #287 verification). */
+    public record StoreContext(String fen, long[] window, int windowRoot, int ply, int depth, TTBound bound,
+                               int score) {
+    }
+
+    /**
+     * A tainted entry whose score would give a cutoff on a path whose repetition-context signature differs from the
+     * one recorded at the store. {@code returned} is the score the cutoff returns (taken in TRACK and PLACEBO, refused
+     * in REFUSE, flagged by {@code refused}). {@code window} and {@code windowRoot} are null when the node follows a
+     * null move. {@code depthArg}, {@code extensionsUsed} and {@code maxExtensions} are the alphaBeta arguments.
+     */
+    public record RepTaintEvent(long key, int ply, int depthArg, int extensionsUsed, int maxExtensions,
+                                int effectiveDepth, int entryDepth, TTBound bound, int storedScore, int alpha,
+                                int beta, int returned, boolean refused, String nodeFen, int[] pathMoves,
+                                boolean nullMoveOnPath, long[] window, int windowRoot, StoreContext stored) {
+    }
+
+    /** Receives the events above, in search order. Research use only; never set on the default path. */
+    public interface RepTaintListener {
+        void onDifferingContextCutoff(RepTaintEvent event);
+
+        /** A sampled cutoff from an untainted entry, the control for the verification of the events above. */
+        default void onCleanCutoff(RepTaintEvent event) {
+        }
+    }
+
+    // Deterministic sampling of the events handed to the listener: every repEventMod-th differing-context tainted
+    // cutoff and every repCleanMod-th untainted cutoff since the last counter reset (0 switches that kind off).
+    private long repEventMod = 1;
+    private long repCleanMod;
+    private long repEventSeen;
+    private long repCleanSeen;
     private long repDrawEvents;
     private long repTaintedStores;
     private long repTaintedHits;
@@ -470,24 +520,118 @@ public class Searcher {
     }
 
     /**
-     * Issue #216: opt-in search-time instrumentation (eval-time, NNUE accumulator-
-     * update time, PV/cut-node eval frequency) -- off by default, zero added cost
-     * to {@link #evaluate}'s hot path unless enabled. Call after {@link
-     * #setEvaluatorStrategy} (or call this again after swapping evaluators) so a
-     * newly-set {@link NnueEvaluator} also gets accumulator timing enabled.
-     */
-    /**
-     * Issue #287 research: selects {@link #REP_TAINT_OFF}, {@link #REP_TAINT_TRACK} or {@link #REP_TAINT_REFUSE}.
-     * Any mode but off allocates the table's taint side array. Set it before searching and use one searcher per table.
+     * Issue #287 research: selects {@link #REP_TAINT_OFF}, {@link #REP_TAINT_TRACK}, {@link #REP_TAINT_REFUSE} or
+     * {@link #REP_TAINT_PLACEBO}. Any mode but off allocates the table's taint side array. Set it before searching and
+     * use one searcher per table.
      */
     public void setRepetitionTaintMode(int mode) {
-        if (mode < REP_TAINT_OFF || mode > REP_TAINT_REFUSE) {
+        if (mode < REP_TAINT_OFF || mode > REP_TAINT_PLACEBO) {
             throw new IllegalArgumentException("unknown repetition taint mode " + mode);
         }
         repTaintMode = mode;
         if (mode != REP_TAINT_OFF) {
             transpositionTable.enableTaintTracking();
+            if (repStratumTaintedCutoffs == null) {
+                repStratumTaintedCutoffs = new long[REP_STRATA];
+                repStratumCleanCutoffs = new long[REP_STRATA];
+                repStratumRefusedTainted = new long[REP_STRATA];
+                repStratumRefusedPlacebo = new long[REP_STRATA];
+                placeboThreshold = new long[REP_STRATA];
+            }
         }
+    }
+
+    /**
+     * Placebo refusal probability per stratum (index from {@link #repStratum}) and the seed of the decision hash.
+     * Before this is called the placebo refuses nothing.
+     */
+    public void setPlaceboRates(double[] probabilities, long seed) {
+        if (placeboThreshold == null || probabilities.length != REP_STRATA) {
+            throw new IllegalStateException("set the placebo mode first and give " + REP_STRATA + " probabilities");
+        }
+        for (int s = 0; s < REP_STRATA; s++) {
+            double p = Math.max(0.0, Math.min(1.0, probabilities[s]));
+            placeboThreshold[s] = (long) (p * (double) (1L << 62));
+        }
+        placeboSeed = seed;
+    }
+
+    public void setRepetitionTaintListener(RepTaintListener listener) {
+        repTaintListener = listener;
+    }
+
+    /** Forgets the store contexts kept for the listener (call between games, like clearing the table). */
+    public void clearRepetitionStoreContexts() {
+        repStoreContexts.clear();
+        repStoreContextOverflow = 0;
+    }
+
+    public long repetitionStoreContextOverflow() {
+        return repStoreContextOverflow;
+    }
+
+    private void reportCutoff(Board board, long key, long ttData, int ply, int depthArg, int extensionsUsedArg,
+            int maxExtensionsArg, int effectiveDepth, int alpha, int beta, int returned, boolean refused,
+            boolean clean) {
+        long[] window = board.repetitionWindow();
+        RepTaintEvent event = new RepTaintEvent(key, ply, depthArg, extensionsUsedArg, maxExtensionsArg,
+                effectiveDepth, TranspositionTable.depthOf(ttData), TranspositionTable.boundOf(ttData),
+                TranspositionTable.scoreOf(ttData), alpha, beta, returned, refused, board.toFen(),
+                board.madeMovesPacked(), board.repetitionFloorRaised(), window,
+                window == null ? 0 : board.repetitionWindowRootIndex(), clean ? null : repStoreContexts.get(key));
+        if (clean) {
+            repTaintListener.onCleanCutoff(event);
+        } else {
+            repTaintListener.onDifferingContextCutoff(event);
+        }
+    }
+
+    /** Sampling of the listener events: every {@code taintedMod}-th and {@code cleanMod}-th (0 = none) since reset. */
+    public void setRepetitionEventSampling(long taintedMod, long cleanMod) {
+        repEventMod = taintedMod;
+        repCleanMod = cleanMod;
+    }
+
+    private void rememberStoreContext(Board board, long key, int ply, int depth, TTBound bound, int score) {
+        long[] window = board.repetitionWindow();
+        if (window == null) {
+            return;
+        }
+        if (repStoreContexts.size() >= REP_STORE_CONTEXT_CAP && !repStoreContexts.containsKey(key)) {
+            repStoreContextOverflow++;
+            return;
+        }
+        repStoreContexts.put(key, new StoreContext(board.toFen(), window, board.repetitionWindowRootIndex(), ply, depth,
+                bound, score));
+    }
+
+    /** Stratum of an entry: remaining-depth bucket (1-2, 3-4, 5-6, 7-8, 9-10, 11+) times bound ordinal. */
+    static int repStratum(int remainingDepth, TTBound bound) {
+        int bucket = Math.min(5, Math.max(0, (remainingDepth - 1) / 2));
+        return bucket * 3 + bound.ordinal();
+    }
+
+    /** Order independent placebo decision: a hash of the position key, the remaining depth and the seed. */
+    private boolean placeboRefuses(long key, int remainingDepth, int stratum) {
+        long z = key ^ (placeboSeed * 0x9E3779B97F4A7C15L) ^ ((long) remainingDepth << 56);
+        z += 0x9E3779B97F4A7C15L;
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        z ^= z >>> 31;
+        return (z >>> 2) < placeboThreshold[stratum];
+    }
+
+    /**
+     * Per-stratum counters since the last reset, indexed as {@link #repStratum}: tainted cutoffs (would-be or
+     * refused), untainted cutoff hits, tainted cutoffs refused by the refuse mode, untainted cutoffs refused by the
+     * placebo. Rows of {@link #REP_STRATA} longs each, in that order.
+     */
+    public long[][] getRepetitionStratumCounters() {
+        if (repStratumTaintedCutoffs == null) {
+            return new long[4][REP_STRATA];
+        }
+        return new long[][] {repStratumTaintedCutoffs.clone(), repStratumCleanCutoffs.clone(),
+                repStratumRefusedTainted.clone(), repStratumRefusedPlacebo.clone()};
     }
 
     public void resetRepetitionTaintCounters() {
@@ -497,6 +641,14 @@ public class Searcher {
         repTaintedHitsDiffCtx = 0;
         repTaintedCutoffs = 0;
         repTaintedCutoffsDiffCtx = 0;
+        repEventSeen = 0;
+        repCleanSeen = 0;
+        if (repStratumTaintedCutoffs != null) {
+            java.util.Arrays.fill(repStratumTaintedCutoffs, 0L);
+            java.util.Arrays.fill(repStratumCleanCutoffs, 0L);
+            java.util.Arrays.fill(repStratumRefusedTainted, 0L);
+            java.util.Arrays.fill(repStratumRefusedPlacebo, 0L);
+        }
     }
 
     /**
@@ -509,6 +661,13 @@ public class Searcher {
                 repTaintedCutoffs, repTaintedCutoffsDiffCtx};
     }
 
+    /**
+     * Issue #216: opt-in search-time instrumentation (eval-time, NNUE accumulator-
+     * update time, PV/cut-node eval frequency) -- off by default, zero added cost
+     * to {@link #evaluate}'s hot path unless enabled. Call after {@link
+     * #setEvaluatorStrategy} (or call this again after swapping evaluators) so a
+     * newly-set {@link NnueEvaluator} also gets accumulator timing enabled.
+     */
     public void setInstrumentationEnabled(boolean enabled) {
         this.instrumentationEnabled = enabled;
         if (enabled && evaluator instanceof NnueEvaluator ne) {
@@ -1347,21 +1506,42 @@ public class Searcher {
         boolean repTaintCutoff = false;
         if (repTaintMode != REP_TAINT_OFF && ttScoreUsable) {
             long entryTaint = transpositionTable.taintOf(zobrist);
+            Integer entryCutoff = applyTtBound(ttData, effectiveDepth, alpha, beta, ply);
+            int stratum = repStratum(effectiveDepth, TranspositionTable.boundOf(ttData));
             if (entryTaint != 0L) {
                 repTaintedHits++;
                 boolean diffCtx = entryTaint != (board.repetitionContextSignature() | 1L);
                 if (diffCtx) {
                     repTaintedHitsDiffCtx++;
                 }
-                if (applyTtBound(ttData, effectiveDepth, alpha, beta, ply) != null) {
+                if (entryCutoff != null) {
                     repTaintedCutoffs++;
+                    repStratumTaintedCutoffs[stratum]++;
                     if (diffCtx) {
                         repTaintedCutoffsDiffCtx++;
+                        if (repTaintListener != null && repEventMod > 0 && repEventSeen++ % repEventMod == 0) {
+                            reportCutoff(board, zobrist, ttData, ply, depth, extensionsUsed, maxExtensions,
+                                    effectiveDepth, alpha, beta, entryCutoff, repTaintMode == REP_TAINT_REFUSE,
+                                    false);
+                        }
                     }
                     repTaintCutoff = true;
                 }
                 if (repTaintMode == REP_TAINT_REFUSE) {
                     ttScoreUsable = false;
+                    if (entryCutoff != null) {
+                        repStratumRefusedTainted[stratum]++;
+                    }
+                }
+            } else if (entryCutoff != null) {
+                repStratumCleanCutoffs[stratum]++;
+                if (repTaintListener != null && repCleanMod > 0 && repCleanSeen++ % repCleanMod == 0) {
+                    reportCutoff(board, zobrist, ttData, ply, depth, extensionsUsed, maxExtensions, effectiveDepth,
+                            alpha, beta, entryCutoff, false, true);
+                }
+                if (repTaintMode == REP_TAINT_PLACEBO && placeboRefuses(zobrist, effectiveDepth, stratum)) {
+                    ttScoreUsable = false;
+                    repStratumRefusedPlacebo[stratum]++;
                 }
             }
         }
@@ -1780,8 +1960,12 @@ public class Searcher {
                     if (tainted) {
                         repTaintedStores++;
                     }
-                    transpositionTable.storeWithTaint(zobrist, bestMove, searchedDepth, scoreToTT(bestScore, ply),
-                            bound, tainted ? (board.repetitionContextSignature() | 1L) : 0L);
+                    boolean written = transpositionTable.storeWithTaint(zobrist, bestMove, searchedDepth,
+                            scoreToTT(bestScore, ply), bound,
+                            tainted ? (board.repetitionContextSignature() | 1L) : 0L);
+                    if (tainted && written && repTaintListener != null) {
+                        rememberStoreContext(board, zobrist, ply, searchedDepth, bound, scoreToTT(bestScore, ply));
+                    }
                 }
             }
 
