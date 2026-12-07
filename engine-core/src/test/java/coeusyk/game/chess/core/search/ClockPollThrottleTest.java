@@ -7,8 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The UCI timed path reads the stop flag at every poll and the clock once in 1024 polls, starting with the first poll,
- * which is the one made before the first iteration.
+ * The UCI timed path reads the stop flag at every poll and the clock at every one of the first 1024 polls (the loop
+ * head before the first iteration and the whole of a depth 1 search), then once in 1024 polls.
  */
 class ClockPollThrottleTest {
 
@@ -40,8 +40,8 @@ class ClockPollThrottleTest {
 
         // The soft stop also asks the external flag, a few times per search.
         assertTrue(polls[0] > 20_000, "the position must poll often enough to show a ratio: " + polls[0]);
-        // One read at the first poll, then one per 1024 polls: the window is one read wide, as before, one read higher.
-        assertTrue(clock.reads >= polls[0] / 1024 && clock.reads <= polls[0] / 1024 + 1,
+        // One read at each of the first 1024 polls, then one per 1024 polls: the window is one read wide.
+        assertTrue(clock.reads >= 1024 + polls[0] / 1024 - 1 && clock.reads <= 1024 + polls[0] / 1024,
                 clock.reads + " clock reads for " + polls[0] + " polls");
     }
 

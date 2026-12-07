@@ -163,6 +163,7 @@ public class UciApplication {
     private final Object holdMonitor = new Object();
 
     private static final int DEFAULT_BENCH_DEPTH = BenchRunner.DEFAULT_DEPTH;
+    private static final int WARM_UP_DEPTH = 4;
 
     /**
      * Test seam (issue #268): keeps a finished search worker alive this long after it has printed its bestmove and
@@ -305,6 +306,7 @@ public class UciApplication {
                 System.out.println("uciok");
             } else if ("isready".equals(line)) {
                 enforceStrictNnue();
+                warmUp();
                 System.out.println("readyok");
             } else if ("ucinewgame".equals(line)) {
                 drainSearch();
@@ -819,6 +821,27 @@ public class UciApplication {
             System.out.flush();
             System.exit(2);
         }
+    }
+
+    private boolean warmedUp;
+
+    /**
+     * Pays the first-use cost of a search (class loading and initialisation, the first move generation, the first
+     * Searcher) at the first isready, before any go. A go charges everything from its receipt to its clock, and in a
+     * fresh process that cost is 55 to 70 ms, which is the whole budget of a short movetime. The search runs on a
+     * private Searcher with its own small table, so no shared state (table, histories, board) is touched and
+     * nothing is printed. Skipped once any search has started, so an isready that arrives mid-search answers at once.
+     */
+    private void warmUp() {
+        if (warmedUp || searchThread != null) {
+            return;
+        }
+        warmedUp = true;
+        Board warmBoard = new Board().snapshotForSearch().newBoard();
+        new MovesGenerator(warmBoard).getActiveMoves(warmBoard.getActiveColor());
+        TimeManager warmClock = new TimeManager();
+        warmClock.configureMovetime(60_000L);
+        new Searcher().searchWithTimeManager(warmBoard, WARM_UP_DEPTH, warmClock, () -> false, info -> { });
     }
 
     private void handleGo(String command, long receivedNanos) {
