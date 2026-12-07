@@ -218,7 +218,13 @@ B2b (`filterLegal` and its copy in `appendPawnCaptures` only, en passant and cas
 - `generateCaptures` must equal the captures, en passant captures and queen promotions of the legal list of `generate`.
 - The exact order of `generate` is frozen on four positions, because otherwise only the two-jar tool, which cannot run in CI, checks order.
 
-**Broke / Fixed:** The candidate was rebased from the unmerged Pre-move Pruning commit onto develop and every check was rerun. An independent review accepted the implementation and found that the first version of the test claimed the object generator as an oracle for pins, never checked that the capture generators return every legal capture, and asserted no order. Those three were fixed in the test only, with main sources unchanged. Seeded defects make the test fail: no king lift, no pin test, `generateCaptures` dropping its last move, and two moves swapped in the filter.
+**Broke / Fixed:** The candidate was rebased from the unmerged Pre-move Pruning commit onto develop and every check was rerun. An independent review accepted the implementation and found three gaps in the first version of the test:
+
+- It claimed the object generator as an oracle for pins.
+- It never checked that the capture generators return every legal capture.
+- It asserted no order.
+
+They were fixed in the test only, with main sources unchanged. Seeded defects make the test fail: no king lift, no pin test, `generateCaptures` dropping its last move, and two moves swapped in the filter.
 
 **Measurements:** engine-core 732 and engine-uci 111 tests pass (6 and 8 skipped), `SearchRegressionSuite` 3 of 3. FilterLegalDiff against a jar built from bc9fd94, 2000 games per start: identical over 2,185,712 positions (118,598 in check, 4,277 double checks, 6,690 rejected en passant captures, 115,072 capture-promotions). The 31 position signature at depth 13 equals `sig-v070.tsv` on all 31 rows. Native paired time to depth 13 against develop bc9fd94, 7 rounds, 4,466,430 nodes in every run: median ratio 0.854 (0.811 to 0.890), PASS, median NPS 347,961 against 302,686 (paired NPS ratio 1.171). Preflight 9.3 percent CPU, 9,905 MiB free, floor 4,096 MiB. Profile: `filterLegal` inclusive 17.7 to 7.1 percent of samples, make and unmake called from it 13.7 percent to below 1.2. The timed path was not measured for this change.
 
