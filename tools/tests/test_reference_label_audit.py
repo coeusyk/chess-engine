@@ -100,6 +100,14 @@ class Selection(unittest.TestCase):
         later = {r["key"] for r in rla.select(self.frame, per_cell=per_cell + 5)}
         self.assertTrue({r["key"] for r in probe} <= later)
 
+    def test_output_is_interleaved_so_a_truncated_run_has_labelled_a_smaller_per_cell_prefix(self):
+        cells = {r["cell"] for r in self.frame}
+        chosen = rla.select(self.frame, per_cell=5)
+        first_round = chosen[:len(cells)]
+        self.assertEqual(cells, {r["cell"] for r in first_round})
+        self.assertEqual(len(cells), len(first_round))
+        self.assertEqual({r["key"] for r in first_round}, {r["key"] for r in rla.select(self.frame, per_cell=1)})
+
     def test_exactly_one_size_argument(self):
         with self.assertRaises(rla.AuditError):
             rla.select(self.frame)
@@ -175,9 +183,24 @@ class Decision(unittest.TestCase):
         out = self.decide(cell_stats(0.0001, -0.0004, 0.0006), cell_stats(0.0, -0.1, 0.1), cell_stats(0.0, -0.1, 0.1))
         self.assertEqual("inconclusive", out["overall"])
 
-    def test_a_negative_overall_effect_is_present_with_its_own_sign(self):
-        out = self.decide(cell_stats(-0.0009, -0.0013, -0.0005), cell_stats(-0.0016, -0.0022, -0.0010), cell_stats(0.0001, -0.0006, 0.0007))
+    def test_an_overall_effect_of_the_opposite_sign_to_a0_is_reversed_and_classifies_no_cell(self):
+        out = self.decide(cell_stats(-0.0009, -0.0013, -0.0005), cell_stats(-0.0016, -0.0022, -0.0010), cell_stats(-0.0001, -0.0006, 0.0003))
+        self.assertEqual("reversed", out["overall"])
         self.assertEqual("negative", out["overall_sign"])
+        self.assertTrue(all(v.startswith("not classified") for v in out["cells"].values()))
+
+    def test_a_small_effect_of_the_opposite_sign_is_absent_and_a_wide_one_is_inconclusive(self):
+        tiny = self.decide(cell_stats(-0.0000007, -0.0000010, -0.0000004), cell_stats(0, -1, 1), cell_stats(0, -1, 1))
+        self.assertEqual("absent", tiny["overall"])
+        self.assertEqual("negative", tiny["overall_sign"])
+        wide = self.decide(cell_stats(-0.0003, -0.0006, -0.00005), cell_stats(0, -1, 1), cell_stats(0, -1, 1))
+        self.assertEqual("inconclusive", wide["overall"])
+
+    def test_the_rule_follows_the_sign_of_a0_so_a_negative_a0_effect_persists_when_the_reference_agrees(self):
+        cells = {"all|both": cell_stats(-0.0009, -0.0013, -0.0005), "E1_early_balanced|adjudicated": cell_stats(-0.0016, -0.0022, -0.0010),
+                 "E2_far_from_end_balanced|adjudicated": cell_stats(-0.0001, -0.0006, 0.0003)}
+        out = rla.decide(A0, cells, -self.D_A0)
+        self.assertEqual("present", out["overall"])
         self.assertEqual("persists", out["cells"]["E1_early_balanced|adjudicated"])
 
     def test_a_primary_cell_with_too_few_positions_is_reported_as_such(self):
@@ -276,8 +299,37 @@ class EndToEnd(unittest.TestCase):
             out.append("\t".join(p))
         noisy_labels.write_text("\n".join(out) + "\n", encoding="ascii")
         noisy = rla.plan_size(A0, sample, noisy_labels, frame, 1.0, 1.0)
-        self.assertGreater(noisy["primary_positions_needed"], quiet["primary_positions_needed"])
+        self.assertGreater(noisy["primary_positions_needed_each"], quiet["primary_positions_needed_each"])
         self.assertTrue(noisy["underpowered"] or noisy["chosen_per_cell"] <= noisy["per_cell_needed"])
+
+    def test_the_smaller_primary_cell_sets_the_size(self):
+        rows = [frame_row(i, "adjudicated", 20, None, 0) for i in range(1000)]            # E1 only
+        rows += [frame_row(1000 + i, "adjudicated", 80, 90, 0) for i in range(50)]        # E2 only
+        pool = {}
+        for r in rows:
+            pool[r["cell"]] = pool.get(r["cell"], 0) + 1
+        for r in rows:
+            r["pool"] = pool[r["cell"]]
+        frame = self.tmp / "f.tsv"
+        rla.write_tsv(frame, rla.FRAME_COLUMNS, rows)
+        rng = random.Random(2)
+        labels = self.tmp / "l.tsv"
+        labels.write_text("\t".join(rla.LABEL_COLUMNS) + "\n" + "".join(
+            f"{r['fen']}\t20\t{rng.randint(-250, 250)}\t\t1\t1\n" for r in rows), encoding="ascii")
+        plan = rla.plan_size(A0, frame, labels, frame, 1.0, 100.0)
+        self.assertEqual({"E1": 1000, "E2": 50}, plan["primary_positions_at_that_per_cell"])
+        self.assertGreater(plan["primary_positions_needed_each"], 50)
+        self.assertTrue(plan["underpowered"])
+
+    def test_a_cell_with_no_labelled_position_fails_closed(self):
+        sample, labels = self.write(shift=13)
+        sample_rows = rla.typed_frame(rla.read_tsv(sample, rla.FRAME_COLUMNS))
+        one_cell = sample_rows[0]["cell"]
+        keep = {r["fen"] for r in sample_rows if r["cell"] == one_cell}
+        lines = labels.read_text(encoding="ascii").splitlines()
+        labels.write_text("\n".join([lines[0]] + [l for l in lines[1:] if l.split("\t")[0] in keep]) + "\n", encoding="ascii")
+        with self.assertRaisesRegex(rla.AuditError, "no labelled position"):
+            rla.analyze(A0, sample, labels)
 
 
 class Frame(unittest.TestCase):

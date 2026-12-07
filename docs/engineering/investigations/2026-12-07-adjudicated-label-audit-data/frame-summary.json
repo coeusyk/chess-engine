@@ -7,7 +7,7 @@
   "a0_fens.txt": "28b78dca9541177cb2e3d6670cfd4c9adc84c6818b46b999cd7d436df6468d71",
   "evals.tsv": "982c16d73c92bf8f33dd01233e1e41772863c4da343e3019937878645d1fe09b",
   "frame.tsv": "368d87cd78a2c3ee1e67e7f543c9419967b8a71356b6bd6e948d7feabb3856d4",
-  "probe.tsv": "854adf483441d22c8ff0a9f7780dadae927fc00ab996971508cc47f43f560ed0"
+  "probe.tsv": "d8e9492fd58f39614323dc59b2de11b78e7f803c10bc562abd4244a3b1155fac"
  },
  "evals_match_a0_report": true,
  "a0_reproduction": "a0_label_audit.py analyze on the regenerated evaluations returned a0-report.json with every cell equal (all strata, label classes, verdicts, d_all 0.00088765) and an equal evals_sha256",

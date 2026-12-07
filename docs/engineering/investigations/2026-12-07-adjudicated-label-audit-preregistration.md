@@ -6,7 +6,7 @@ Reference labelling needs the owner's approval of a compute window and of the sa
 
 ## What the experiment can settle
 
-A0 (`2026-12-06-v070-parameter-quality-assessment.md`, section A0, and `2026-12-02-scalar-reversion-triage-data/a0-report.json`) found the TEMPO effect (17 against 30) in adjudicated game labels and not in natural ones. The early balanced cell (E1) persisted and the far from the end cell (E2) was inconclusive. Two readings stayed open: the adjudication rule selects positions in a way that interacts with a 13 cp side to move shift, or labels close to a decided game are simply more sensitive to such a shift. A reference score of the same position does not depend on how the game ended, so under it neither reading can produce an effect. If a TEMPO effect is still found, it belongs to the evaluator. If it is not found, the game labels produced it.
+A0 (`2026-12-06-v070-parameter-quality-assessment.md`, section A0, and `2026-12-02-scalar-reversion-triage-data/a0-report.json`) found the TEMPO effect (17 against 30) in adjudicated game labels and not in natural ones. The early balanced cell (E1) persisted and the far from the end cell (E2) was inconclusive. Two readings stayed open: the adjudication rule selects positions in a way that interacts with a 13 cp side to move shift, or labels close to a decided game are simply more sensitive to such a shift. A reference score of the same position does not depend on how the game ended, so under it neither reading can produce an effect. If a TEMPO effect is still found, it is a property of the evaluator measured against that reference. If it is not found, the game labels are the likely source of the earlier effect.
 
 It tests the TEMPO scalar on this corpus only. A persisting effect in early balanced positions answers the adjudication bias hypothesis and nothing else: it does not qualify any other scalar's Texel fit or the Texel path. An absent effect says the game labels cannot be used to fit or rank scalars of this kind, and says nothing about the evaluator. An inconclusive outcome is allowed and is reported as such.
 
@@ -29,15 +29,15 @@ The analysis strata are the A0 strata (all, E1, E2, L1, L2) for natural, adjudic
 
 ## Sample
 
-Positions are ordered inside each cell by the sha256 of `22:<fen>|<game id>`. The sample is the first n positions of every cell, with a cell that has fewer positions taken whole. The order depends on nothing else, so any larger sample contains every smaller one and the timing probe is a prefix of the final sample. Analysis weights each labelled position by the size of its cell divided by the number of labelled positions of that cell, so the estimates describe the frame and not the allocation.
+Positions are ordered inside each cell by the sha256 of `22:<fen>|<game id>`. The sample is the first n positions of every cell, with a cell that has fewer positions taken whole. The order depends on nothing else, so any larger sample contains every smaller one and the timing probe is a prefix of the final sample. The sample file lists the positions interleaved by rank (the first position of every cell, then the second of every cell, and so on), so a labelling run that stops at its time limit has labelled a smaller per-cell prefix and not a few whole cells. The analysis refuses a labelled set in which any sampling cell has no labelled position. Analysis weights each labelled position by the size of its cell divided by the number of labelled positions of that cell, so the estimates describe the frame and not the allocation.
 
 The probe is the smallest n that gives at least 200 positions (`reference_label_audit.py select --probe 200`). On this frame that is 4 positions in each of the 52 cells, 207 positions, with the 3 position cell `mixed|unknown|moderate|early` taken whole. Its labels are used in the final analysis. The probe over-represents the small cells (the 28 positions of `adjudicated|ge60|large|later` count as much as the 9,734 of `adjudicated|ge60|balanced|early`), so the pooled standard deviation it gives is probably larger than the one of the primary cells and the size it implies is on the safe side.
 
 n is the one number that is not fixed here. It follows from a rule, applied once, after the probe and the owner's approval of a window:
 
 1. The pilot labels give the standard deviation sd of the per-position difference in squared error between TEMPO 30 and TEMPO 17 (`reference_label_audit.py size`).
-2. The primary cells need `(1.96 * sd / q)^2` positions in total, where q is a quarter of A0's overall effect (0.000222). That is the number at which an interval around a zero effect can end below the quarter, so that "absent" is reachable. Positions are treated as independent for this figure.
-3. n is the smallest per cell value that reaches it, capped by what the window affords at the measured seconds per position. When the cap binds, the analysis is run anyway and the report states that it is underpowered and what interval width the cap allowed.
+2. Each primary stratum needs `(1.96 * sd / q)^2` positions, where q is a quarter of A0's overall effect (0.000222). That is the number at which an interval around a zero effect can end below the quarter, so that "absent" is reachable. Positions are treated as independent for this figure.
+3. n is the smallest per cell value at which both primary strata reach that number, each counted on its own: E1 is the cells `adjudicated|*|balanced|early` and E2 is the cells `adjudicated|ge60|balanced|*`. E2 has 10,471 positions in the frame (9,734 early and 737 later) and is the one that binds. The value is capped by what the window affords at the measured seconds per position. When the cap binds, the analysis is run anyway and the report states that it is underpowered and what interval width the cap allowed.
 
 ## Reference label
 
@@ -52,27 +52,30 @@ The statistic is A0's: the MSE of the sigmoid fit with K refit per variant insid
 
 The rule has two steps, fixed now.
 
-1. Overall effect on the reference labels (all positions). If its interval excludes zero, the effect is present and step 2 applies. If the interval includes zero, no cell is classified. The overall outcome is then "absent" when both ends of the interval lie within 0.000222 (a quarter of A0's overall effect of 0.000888), and "inconclusive" otherwise.
+1. Overall effect on the reference labels (all positions). If its interval excludes zero on the positive side, the effect has the sign of A0's (+0.000888) and is present, and step 2 applies. If its interval excludes zero on the negative side, the reference prefers TEMPO 30 where the game labels preferred TEMPO 17, and no cell is classified. The outcome is "reversed" when the whole interval lies beyond 0.000222 on that side (a quarter of A0's overall effect), "absent" when both ends lie within 0.000222 of zero, and "inconclusive" otherwise. If the interval includes zero, no cell is classified either, and the outcome is "absent" when both ends lie within 0.000222 and "inconclusive" otherwise.
 2. For the primary cells, A0's rule with the overall reference effect as D_all: the effect persists if the interval excludes zero on the side of D_all, is absent if the interval includes zero and its end on the D_all side is at most a quarter of D_all, and is inconclusive otherwise.
 
 What each outcome allows the audit to record:
 
 - Present overall, E1 and E2 persisting: the TEMPO effect does not depend on how the game ended. The adjudication bias hypothesis is not supported. Nothing follows for other scalars.
-- Absent overall: the effect in game labels came from the labels. Adjudicated labels are not used to fit or rank scalars of this kind.
+- Present overall with E1 or E2 absent or inconclusive: the effect exists on reference labels but is not shown in that cell. It is reported cell by cell and does not support or reject the hypothesis.
+- Reversed or absent overall: the preference for TEMPO 17 in game labels is not reproduced, so it likely came from the labels. Adjudicated labels are not used to fit or rank scalars of this kind.
 - Anything else: inconclusive, reported with the interval widths. Adjudicated labels stay unusable for ranking scalars until a larger sample or another label source settles it.
+
+How reachable "absent" is depends on where the reference sits. A 13 cp shift for the side to move costs about 3e-4 in MSE near balance when the reference agrees with TEMPO 17, which is above the 0.000222 bound, so an "absent" overall outcome needs the reference to sit near the midpoint between the two TEMPO values. A synthetic check of the rule on the full frame, with targets built from the static evaluations and no engine, is in the data folder.
 
 No parameter, corpus or default changes under any outcome.
 
 ## What the sample cannot show
 
-- The reference score is a depth 16 search of one engine. It is a label that does not depend on the game result, not the game theoretic value, and its own bias toward a side to move offset is not measured here.
+- The reference score is a depth 16 search of one engine. It is independent of the game result, it is a search score and not a game theoretic value, and any bias of its own toward a side to move offset is not measured here.
 - The positions come from games between Vex builds that predate v0.7.0. They are not the positions the current search reaches.
 - The frame is the validation and test splits only. Distance to the end exists for 70% of it.
 - The frame fixes the cells before any label exists, which removes the freedom to look for a cell where the effect shows. It does not remove the dependence between positions of one game. The bootstrap clusters by game, and the sample size rule treats positions as independent, so the realised interval can be wider than the rule assumed.
 
 ## Remaining runs
 
-All of them need the owner's go-ahead. None was started.
+All of them need the owner's go-ahead. None was started. The pinned Stockfish 19 is the Windows executable `stockfish-19/stockfish/stockfish-windows-x86-64-universal.exe` (sha256 `45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0` in `tools/external-engines.json`), kept outside the repository. The probe and the labelling are therefore native Windows jobs, scheduled by the lead, with Cute Chess closed, and the `engine_sha256` in the run record must equal that value before the sample is labelled.
 
 0. The frame, regenerated if it is not at hand (offline, about 30 seconds in total): `python 2026-12-02-scalar-reversion-triage-data/a0_label_audit.py prep <corpus_dir> <fens.txt>`, then `java --add-modules jdk.incubator.vector -cp engine-uci-0.7.0.jar TempoEvalDump.java <fens.txt> <evals.tsv>`, then `python tools/reference_label_audit.py frame <corpus_dir> <evals.tsv> <frame.tsv> --pgn mate-tt-sprt-2026-11-28/match.pgn=<match.pgn> --pgn phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn=<match.pgn>`. The sha256 of `evals.tsv` and `frame.tsv` must equal the values in `frame-summary.json`.
 1. Timing probe (one thread, lowest priority, Cute Chess closed, one search at a time):

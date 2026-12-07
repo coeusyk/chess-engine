@@ -142,7 +142,7 @@ def typed_frame(rows: Sequence[Dict[str, str]]) -> List[Dict[str, Any]]:
 
 def select(frame: Sequence[Dict[str, Any]], per_cell: Optional[int] = None, probe: Optional[int] = None) -> List[Dict[str, Any]]:
     """The first `per_cell` positions of every cell in key order. With `probe`, per_cell is the smallest value that gives at
-    least that many positions. Cells with fewer positions are taken whole. Rows come back grouped by cell in key order."""
+    least that many positions. Cells with fewer positions are taken whole. Rows come back interleaved by rank in the cells."""
     if (per_cell is None) == (probe is None):
         raise AuditError("give exactly one of per_cell and probe")
     cells: Dict[str, List[Dict[str, Any]]] = collections.defaultdict(list)
@@ -154,7 +154,9 @@ def select(frame: Sequence[Dict[str, Any]], per_cell: Optional[int] = None, prob
         per_cell = 1
         while sum(min(len(v), per_cell) for v in cells.values()) < probe and per_cell < max(len(v) for v in cells.values()):
             per_cell += 1
-    return [r for name in sorted(cells) for r in cells[name][:per_cell]]
+    # Interleaved by rank inside the cells (every cell's first position, then every cell's second, ...), so that a labelling run
+    # stopped at its time limit has labelled a smaller per-cell prefix of the same sample and not a few whole cells.
+    return [r for rank in range(per_cell) for name in sorted(cells) for r in cells[name][rank:rank + 1]]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -290,12 +292,26 @@ PRIMARY = ("E1_early_balanced|adjudicated", "E2_far_from_end_balanced|adjudicate
 
 def decide(a0, cells: Dict[str, Dict[str, Any]], a0_d_all: float) -> Dict[str, Any]:
     """The preregistered rule. The overall effect on the reference labels comes first. If its interval excludes zero, the A0
-    rule (`classify`) is applied to the primary cells with that effect as D_all. If it includes zero there is no effect to
+    rule (`classify`) is applied to the primary cells with that effect as D_all, provided it has the sign of A0's effect. An
+    effect of the opposite sign is 'reversed' and classifies no cell. If the interval includes zero there is no effect to
     localise: the overall outcome is 'absent' when the interval excludes an effect of a quarter of A0's overall effect, and
     'inconclusive' otherwise, and no cell is classified."""
     overall = cells["all|both"]
     quarter = ABSENT_FRACTION * abs(a0_d_all)
     if overall["lo"] > 0 or overall["hi"] < 0:
+        if (overall["delta"] > 0) != (a0_d_all > 0):
+            # The reference prefers the other TEMPO value, so A0's game-label preference is not reproduced. It is 'reversed'
+            # only when the whole interval lies beyond the quarter bound. A smaller effect of that sign is 'absent' or
+            # 'inconclusive' by the same bound as an interval around zero.
+            nearest = min(abs(overall["lo"]), abs(overall["hi"]))
+            farthest = max(abs(overall["lo"]), abs(overall["hi"]))
+            if nearest > quarter:
+                outcome = "reversed"
+            else:
+                outcome = "absent" if farthest <= quarter else "inconclusive"
+            return {"overall": outcome, "overall_sign": "positive" if overall["delta"] > 0 else "negative",
+                    "quarter_of_a0_overall_effect": round(quarter, 8),
+                    "cells": {name: "not classified, the overall effect does not have the sign of A0's" for name in PRIMARY}}
         out = {"overall": "present", "overall_sign": "positive" if overall["delta"] > 0 else "negative", "cells": {}}
         for name in PRIMARY:
             if name in cells and "delta" in cells[name]:
@@ -315,6 +331,10 @@ def analyze(a0, sample_path: Path, labels_path: Path) -> Dict[str, Any]:
     if not rows:
         raise AuditError("no labelled position in the sample")
     counts = collections.Counter(r["cell"] for r in rows)
+    unlabelled = sorted({r["cell"] for r in sample} - set(counts))
+    if unlabelled:
+        raise AuditError(f"{len(unlabelled)} sampling cells have no labelled position, so the labelled positions would describe "
+                         f"another population than the sample: {unlabelled[:5]}")
     ys = [white_target(r["fen"], labels[r["fen"]]["cp"], labels[r["fen"]]["mate"]) for r in rows]
     ws = [r["pool"] / counts[r["cell"]] for r in rows]      # inverse sampling fraction of the cell, on the labelled positions
     a0_report = json.loads(A0_REPORT.read_text(encoding="ascii"))
@@ -362,20 +382,26 @@ def plan_size(a0, sample_path: Path, labels_path: Path, frame_path: Path, second
     needed = math.ceil((1.96 * sd / quarter) ** 2)
     frame = typed_frame(read_tsv(frame_path, FRAME_COLUMNS))
     pools = collections.Counter(r["cell"] for r in frame)
-    primary_cells = {c for c in pools if c.split("|")[0] == "adjudicated" and c.split("|")[2] == "balanced"}
+    # The sampling cells that make up each primary stratum: E1 is adjudicated, balanced and early; E2 is adjudicated, balanced and
+    # at least 60 plies from the end. Each must reach the number on its own, and E2 (737 + 9,734 positions) is the one that binds.
+    primary = {"E1": {c for c in pools if c.split("|")[0] == "adjudicated" and c.split("|")[2:] == ["balanced", "early"]},
+               "E2": {c for c in pools if c.split("|")[:3] == ["adjudicated", "ge60", "balanced"]}}
     per_cell = 1
-    while sum(min(pools[c], per_cell) for c in primary_cells) < needed and per_cell < max(pools.values()):
+    while (any(sum(min(pools[c], per_cell) for c in cs) < needed for cs in primary.values())
+           and per_cell < max(pools.values())):
         per_cell += 1
+    reached = {name: sum(min(pools[c], per_cell) for c in cs) for name, cs in primary.items()}
     affordable = int(window_hours * 3600 / seconds_per_position)
     total_at = lambda k: sum(min(n, k) for n in pools.values())
     afford_cell = 1
     while total_at(afford_cell + 1) <= affordable and afford_cell < max(pools.values()):
         afford_cell += 1
     return {"pilot_positions": len(pilot), "pilot_mean_difference": mean, "pilot_sd_of_difference": sd,
-            "excluded_effect": quarter, "primary_positions_needed": needed, "per_cell_needed": per_cell,
+            "excluded_effect": quarter, "primary_positions_needed_each": needed, "per_cell_needed": per_cell,
+            "primary_positions_at_that_per_cell": reached,
             "positions_at_that_per_cell": total_at(per_cell), "positions_affordable_in_window": affordable,
             "per_cell_affordable": afford_cell, "chosen_per_cell": min(per_cell, afford_cell),
-            "underpowered": per_cell > afford_cell,
+            "underpowered": per_cell > afford_cell or min(reached.values()) < needed,
             "note": "positions are taken as independent (design effect 1), the bootstrap clusters by game"}
 
 
