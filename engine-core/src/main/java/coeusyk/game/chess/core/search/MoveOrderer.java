@@ -161,18 +161,68 @@ public class MoveOrderer {
             int[][] killerMoves,
             int[][] historyHeuristic
     ) {
+        scoreMoves(board, moves, moveCount, ply, ttMoveInt, killerMoves, historyHeuristic);
+        sortAll(moves, moveCount, ply);
+    }
+
+    /**
+     * Scores {@code moves[0, moveCount)} into this ply's score vector and leaves the move order untouched. The
+     * caller then takes moves in order with {@link #selectNext}, or sorts the whole list with {@link #sortAll}.
+     */
+    public void scoreMoves(
+            Board board,
+            int[] moves,
+            int moveCount,
+            int ply,
+            int ttMoveInt,
+            int[][] killerMoves,
+            int[][] historyHeuristic
+    ) {
+        int[] scoringBuffer = scoringBufferForPly(ply);
         if (moveCount <= 1) {
             // The search reads this slot to decide whether a capture is losing. Without the write it still holds an
             // earlier sibling's score, and a node's only legal capture can be pruned (#415).
-            scoringBufferForPly(ply)[0] = 0;
+            scoringBuffer[0] = 0;
             return;
         }
-
-        int[] scoringBuffer = scoringBufferForPly(ply);
 
         for (int i = 0; i < moveCount; i++) {
             scoringBuffer[i] = scoreMove(board, moves[i], ply, ttMoveInt, killerMoves, historyHeuristic);
         }
+    }
+
+    /**
+     * Lazy selection step. Makes slot {@code from} hold the best move of {@code [from, moveCount)}: the highest score,
+     * the lowest index among equal scores. The chosen move and its score are moved to {@code from} and the elements
+     * in between shift up by one, so the rest of the range keeps its relative order. Taking every index in turn then
+     * yields the same sequence as the stable descending insertion sort of {@link #sortAll}. Slots below {@code from}
+     * are never touched, so a consumer that has passed an index still reads that index's own move and score.
+     */
+    void selectNext(int[] moves, int moveCount, int ply, int from) {
+        int[] scoringBuffer = scoringBufferForPly(ply);
+        int best = from;
+        int bestScore = scoringBuffer[from];
+        for (int i = from + 1; i < moveCount; i++) {
+            if (scoringBuffer[i] > bestScore) {
+                bestScore = scoringBuffer[i];
+                best = i;
+            }
+        }
+        if (best == from) {
+            return;
+        }
+        int bestMove = moves[best];
+        for (int i = best; i > from; i--) {
+            moves[i] = moves[i - 1];
+            scoringBuffer[i] = scoringBuffer[i - 1];
+        }
+        moves[from] = bestMove;
+        scoringBuffer[from] = bestScore;
+    }
+
+    /** Stable insertion sort of the whole scored list, descending by score. Used by callers that read the list ahead. */
+    void sortAll(int[] moves, int moveCount, int ply) {
+        int[] scoringBuffer = scoringBufferForPly(ply);
 
         // Insertion sort descending by score.
         for (int i = 1; i < moveCount; i++) {

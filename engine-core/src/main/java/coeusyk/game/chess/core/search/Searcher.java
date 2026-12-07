@@ -1379,8 +1379,12 @@ public class Searcher {
         int moveCount = MovesGenerator.generate(board, moves);
         int ttMoveInt = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
         int orderPly = Math.min(ply, MAX_PLY - 1);
+        // Moves are scored here and taken in score order one at a time by selectNext in the move loop, so a node that
+        // cuts after a few moves does not pay for sorting the rest. The singularity search below reads the whole list,
+        // so it gets the full sort first.
+        boolean movesFullySorted = false;
         if (moveOrderingEnabled) {
-            moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic);
+            moveOrderer.scoreMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic);
         }
 
         if (moveCount == 0) {
@@ -1390,6 +1394,10 @@ public class Searcher {
 
         int singularMoveToExtend = Move.NONE;
         if (ttScoreUsable && canAttemptSingularity(effectiveDepth, ttData, inSingularitySearch, sideToMoveInCheck, alpha, beta)) {
+            if (moveOrderingEnabled && TranspositionTable.bestMoveOf(ttData) != Move.NONE) {
+                moveOrderer.sortAll(moves, moveCount, orderPly);
+                movesFullySorted = true;
+            }
             SingularityResult singularity = runSingularitySearch(
                     board,
                     moves,
@@ -1425,6 +1433,9 @@ public class Searcher {
         int quietsTriedCount = 0;
         int[] quietsTriedAtPly = quietsTried[Math.min(ply, MAX_PLY - 1)];
         for (int mi = 0; mi < moveCount; mi++) {
+            if (moveOrderingEnabled && !movesFullySorted) {
+                moveOrderer.selectNext(moves, moveCount, orderPly, mi);
+            }
             int move = moves[mi];
             boolean isQuiet = isQuietMove(board, move);
             boolean isCapture = moveOrderer.isCapture(board, move);
