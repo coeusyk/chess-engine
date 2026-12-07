@@ -43,9 +43,11 @@ Two placebo arms belong to the fixed-depth protocol of the preparation note (sec
 
 ## 2. Offline checks
 
-Source: `offline/72fe47f1e44a/` (named by the first 12 hex digits of the jar's SHA-256), produced by `arm_offline_checks.py run`. Jar: `engine-uci-0.7.0.jar` built from commit 5d87dc2 (the switch branch #436 at d945aca, which contains the exclusivity tests and the `q_see` fix, plus the launcher commit of this branch, which changes no engine file), SHA-256 `72fe47f1e44a9b6041696741d924535260f29c139751e7e46133f42bcac4b7ed`. Host: WSL2, one JVM per step, the shared host lock held per arm, nothing else of this work running. All numbers are measured, except where marked.
+Source: `offline/591f5ea6c19d/` (named by the first 12 hex digits of the jar's SHA-256), produced by `arm_offline_checks.py run`. Jar: `engine-uci-0.7.0.jar` built from commit b3d5e33, which is the switch branch of #436 at 6c8197d (it contains the exclusivity tests and the `q_see` fix of d945aca, and develop 72bfd58) plus the launcher change of this branch, which touches no engine file. SHA-256 `591f5ea6c19dc364378a337eedfb03125ea109f23f036d6b3f39c4e532024ee7`. Host: WSL2, one JVM per step, the shared host lock held per arm, nothing else of this work running. All numbers are measured, except where marked.
 
-**Budgets.** Wall-clock limit per step, counted from the moment the lock is held: handshake 120 s, depth 13 harness 900 s, `--bench` 600 s, `SearchRegressionSuite` 1,500 s, mate suite 1,500 s, the Maven control 900 s. Longest steps observed: harness 213 s and `--bench` 219 s (both `lmr`, the largest tree), mate suite 405 s, and no other harness or `--bench` step above 121 s. No step reached its limit. The 17 arms took about 1 hour of lock time together (the default arm is extra).
+The same run was made earlier on the jar of the switch branch at d945aca before develop was merged into it (SHA-256 `72fe47f1e44a9b6041696741d924535260f29c139751e7e46133f42bcac4b7ed`). Nodes, quiescence nodes, leading moves, scores, evaluated totals, `SearchRegressionSuite` and mate suite counts are identical on every arm and position between the two jars, as expected for a merge that changes the timed path only. The time ratios are not: the same arm differed by up to 0.06 between the two runs (`corr_hist` 1.053 and 1.113, `q_delta` 1.014 and 1.050), which is the noise of a one JVM, WSL2 timing and is the reason the time column is indicative only. The table below is the later run.
+
+**Budgets.** Wall-clock limit per step, counted from the moment the lock is held: handshake 120 s, depth 13 harness 900 s, `--bench` 600 s, `SearchRegressionSuite` 1,500 s, mate suite 1,500 s, the Maven control 900 s. Longest steps observed: harness 210 s and `--bench` 216 s (both `lmr`, the largest tree), mate suite 414 s, and no other harness or `--bench` step above 121 s. No step reached its limit. The 17 arms took about 1 hour of lock time together (the default arm is extra).
 
 **What each step checks.**
 
@@ -60,29 +62,29 @@ Source: `offline/72fe47f1e44a/` (named by the first 12 hex digits of the jar's S
 | Arm | Nodes, 31 positions, depth 13 | Ratio to default | Per position ratio: geometric mean (min, max), positions above 1 | Quiescence nodes ratio | Evaluated total ratio (`--bench`) | Time ratio (harness) | Mate suite solved |
 |---|---|---|---|---|---|---|---|
 | default | 4,466,430 | 1.000 | - | 1.000 | 1.000 | 1.000 | 42 of 50 |
-| `nmp` | 8,205,316 | 1.837 | 1.712 (0.70, 7.77), 26 | 1.550 | 2.303 | 1.792 | 45 |
-| `rfp` | 17,403,105 | 3.896 | 2.611 (0.85, 12.24), 26 | 3.930 | 1.689 | 3.216 | 41 |
-| `razoring` | 5,581,834 | 1.250 | 1.214 (0.44, 2.23), 21 | 1.040 | 1.093 | 1.117 | 40 |
-| `futility` | 4,372,369 | 0.979 | 0.959 (0.57, 1.69), 14 | 1.031 | 0.997 | 0.949 | 42 |
-| `lmp` | 4,661,638 | 1.044 | 1.032 (0.45, 2.03), 16 | 2.280 | 1.519 | 1.288 | 41 |
-| `lmr` | 101,257,788 | 22.671 | 12.276 (1.13, 87.70), 31 | 18.818 | 19.436 | 20.718 | 42 |
-| `see_prune` | 4,701,354 | 1.053 | 1.021 (0.50, 1.71), 15 | 1.286 | 1.051 | 1.099 | 40 |
-| `singular` | 3,584,058 | 0.802 | 0.787 (0.36, 1.47), 9 | 0.732 | 0.828 | 0.790 | 42 |
-| `check_ext` | 2,925,500 | 0.655 | 0.630 (0.18, 1.43), 7 | 0.763 | 0.658 | 0.696 | 37 |
-| `aspiration` | 4,523,595 | 1.013 | 0.942 (0.30, 3.22), 14 | 1.134 | 0.979 | 0.995 | 41 |
-| `corr_hist` | 4,829,390 | 1.081 | 1.071 (0.60, 2.00), 18 | 1.218 | 0.988 | 1.053 | 41 |
-| `quiet_hist` | 5,289,944 | 1.184 | 1.178 (0.49, 2.87), 23 | 1.282 | 1.125 | 1.092 | 42 |
-| `q_delta` | 4,386,793 | 0.982 | 0.961 (0.41, 2.26), 13 | 1.172 | 1.004 | 1.014 | 40 |
-| `q_see` | 4,383,708 | 0.981 | 0.966 (0.41, 1.56), 17 | 2.923 | 0.975 | 1.323 | 42 |
-| `grp_rfp_nmp` | 70,997,526 | 15.896 | 8.850 (0.99, 43.02), 30 | 12.549 | 6.886 | 11.431 | 43 |
-| `grp_razoring_futility` | 5,282,287 | 1.183 | 1.158 (0.55, 3.32), 21 | 1.150 | 1.105 | 1.118 | 39 |
-| `grp_futility_lmp` | 4,851,465 | 1.086 | 1.072 (0.53, 1.93), 20 | 2.615 | 1.808 | 1.436 | 40 |
+| `nmp` | 8,205,316 | 1.837 | 1.712 (0.70, 7.77), 26 | 1.550 | 2.303 | 1.822 | 45 |
+| `rfp` | 17,403,105 | 3.896 | 2.611 (0.85, 12.24), 26 | 3.930 | 1.689 | 3.224 | 41 |
+| `razoring` | 5,581,834 | 1.250 | 1.214 (0.44, 2.23), 21 | 1.040 | 1.093 | 1.156 | 40 |
+| `futility` | 4,372,369 | 0.979 | 0.959 (0.57, 1.69), 14 | 1.031 | 0.997 | 0.965 | 42 |
+| `lmp` | 4,661,638 | 1.044 | 1.032 (0.45, 2.03), 16 | 2.280 | 1.519 | 1.315 | 41 |
+| `lmr` | 101,257,788 | 22.671 | 12.276 (1.13, 87.70), 31 | 18.818 | 19.436 | 21.142 | 42 |
+| `see_prune` | 4,701,354 | 1.053 | 1.021 (0.50, 1.71), 15 | 1.286 | 1.051 | 1.134 | 40 |
+| `singular` | 3,584,058 | 0.802 | 0.787 (0.36, 1.47), 9 | 0.732 | 0.828 | 0.815 | 42 |
+| `check_ext` | 2,925,500 | 0.655 | 0.630 (0.18, 1.43), 7 | 0.763 | 0.658 | 0.727 | 37 |
+| `aspiration` | 4,523,595 | 1.013 | 0.942 (0.30, 3.22), 14 | 1.134 | 0.979 | 1.026 | 41 |
+| `corr_hist` | 4,829,390 | 1.081 | 1.071 (0.60, 2.00), 18 | 1.218 | 0.988 | 1.113 | 41 |
+| `quiet_hist` | 5,289,944 | 1.184 | 1.178 (0.49, 2.87), 23 | 1.282 | 1.125 | 1.124 | 42 |
+| `q_delta` | 4,386,793 | 0.982 | 0.961 (0.41, 2.26), 13 | 1.172 | 1.004 | 1.050 | 40 |
+| `q_see` | 4,383,708 | 0.981 | 0.966 (0.41, 1.56), 17 | 2.923 | 0.975 | 1.341 | 42 |
+| `grp_rfp_nmp` | 70,997,526 | 15.896 | 8.850 (0.99, 43.02), 30 | 12.549 | 6.886 | 12.003 | 43 |
+| `grp_razoring_futility` | 5,282,287 | 1.183 | 1.158 (0.55, 3.32), 21 | 1.150 | 1.105 | 1.143 | 39 |
+| `grp_futility_lmp` | 4,851,465 | 1.086 | 1.072 (0.53, 1.93), 20 | 2.615 | 1.808 | 1.494 | 40 |
 
-The per position node ratios of every arm against the default are in `offline/72fe47f1e44a/node-ratios.tsv`, and the raw per position nodes, quiescence nodes, table hits, moves, scores and times in `offline-results.jsonl`. The time ratio is the sum of the per position search times of one JVM that had searched the whole corpus once at depth 10 before the timed pass, on WSL2, and is indicative only: native timing and the paired gate are not replaced by it. The `--bench` node count of every arm equals its harness node total, which is a consistency check of the two runs.
+The per position node ratios of every arm against the default are in `offline/591f5ea6c19d/node-ratios.tsv`, and the raw per position nodes, quiescence nodes, table hits, moves, scores and times in `offline-results.jsonl`. The time ratio is the sum of the per position search times of one JVM that had searched the whole corpus once at depth 10 before the timed pass, on WSL2, and is indicative only: native timing and the paired gate are not replaced by it. The `--bench` node count of every arm equals its harness node total, which is a consistency check of the two runs.
 
 **Reading of the table, with its limits.** These are the 31 bench positions at depth 13, not the 34 external-loss positions at depth 16, so none of it assigns a tier of the preparation note, and a nodes ratio is not a strength statement.
 
-- Three single arms are large at this depth: `lmr` (22.7 times the nodes, 20.7 times the time), `rfp` (3.9 times the counted nodes, 1.7 times the evaluated total) and `nmp` (1.8 times the nodes, 2.3 times the evaluated total). They are the only single arms that meet the screening conditions of Tier C on these positions (geometric mean node ratio at least 1.25, a ratio above 1 on at least 75 percent of the positions, evaluated total ratio at least 1.10). `razoring` comes closest and misses all three (1.214, 21 of 31 positions, 1.093), and `quiet_hist` misses two (1.178, 23 of 31, 1.125). Whether the same holds at depth 16 on the X1 positions is what the fixed-depth measurement is for.
+- Three single arms are large at this depth: `lmr` (22.7 times the nodes, 21.1 times the time), `rfp` (3.9 times the counted nodes, 1.7 times the evaluated total) and `nmp` (1.8 times the nodes, 2.3 times the evaluated total). They are the only single arms that meet the screening conditions of Tier C on these positions (geometric mean node ratio at least 1.25, a ratio above 1 on at least 75 percent of the positions, evaluated total ratio at least 1.10). `razoring` comes closest and misses all three (1.214, 21 of 31 positions, 1.093), and `quiet_hist` misses two (1.178, 23 of 31, 1.125). Whether the same holds at depth 16 on the X1 positions is what the fixed-depth measurement is for.
 - The counted node figure and the evaluated total diverge as the preparation note expected. `rfp` is 3.9 times in counted nodes and 1.7 times in evaluated nodes. `lmp` is 1.04 times in counted nodes and 1.5 times in evaluated nodes and 1.3 times in time. `q_see` moves 2.9 times the quiescence nodes for 0.98 times the counted nodes.
 - The interaction the note describes is large: null move and RFP off together cost 15.9 times the nodes, against 3.9 and 1.8 times alone (the product of the two single ratios is 7.2). Null move masks RFP and the reverse holds. `grp_razoring_futility` (1.18) and `grp_futility_lmp` (1.09) show no large interaction at this depth.
 - Five arms (`singular`, `check_ext`, `futility`, `q_delta`, `q_see`) give a smaller counted tree with the feature off at this depth. That is a cost ratio only, and says nothing about the quality of the lines they stop searching. `check_ext` loses 5 of the 42 mate positions that the default solves at depth 8 (37 of 50); `nmp` finds 3 more (45 of 50). The mate counts are fixed-depth pass counts of one search per position and are not a comparison of strength.
@@ -97,7 +99,7 @@ The preparation note defines #412 as a fixed-depth measurement and fixes its dec
 | Both sides | the same jar bytes, SHA-256 recorded in the provenance of each run | the arm design, section 1 |
 | NEW | the jar with the arm's `-Dvex.off=<keys>` | `arms.json` |
 | OLD (baseline) | the same jar, no property, which is the default arm | `arms.json` |
-| Content of the baseline | develop `f0e0acc` (merge base of #436) plus the switch commits. The default arm reproduces the 31 position signature of v0.7.0 on all rows (section 2). Develop has moved since (72bfd58, with #427 and #433). If the timed path fix of #427 is wanted in the match, #436 is brought up to date and the jar rebuilt before any launch, and the default signature check of section 2 is repeated. The comparison itself does not depend on this, because both sides run one jar. | `git log` |
+| Content of the baseline | develop `72bfd58` (which includes #427, the first iteration time limit, and #433) plus the switch commits of #436, which has merged that develop. The default arm reproduces the 31 position signature of v0.7.0 on all rows (section 2), so the default arm is the same search as develop at fixed depth. If develop moves before a launch, the switch branch is brought up to date, the jar rebuilt and section 2 repeated. The comparison itself does not depend on this, because both sides run one jar. | `git log` |
 | Drivers | `tools/sprt_linux.py` (WSL2, Threads=1, recorded as "WSL, qualified") or `tools/sprt.ps1` (native Windows), both with the new opt-in JVM argument option (section 4). `tools/fixed_count_match.py` takes the same option for a fixed game count. | CLAUDE.md section 6 |
 | Time control | 10+0.1 | Phase 23 probe control; the qualified WSL2 runs used 5+0.05 |
 | Engine settings | Threads=1, Hash=16, EvalType=Classical on both sides, concurrency 6 | WSL2 qualification record, Phase 23 gates |
@@ -166,7 +168,7 @@ In the order in which they stop a launch.
 3. **Approval of a compute window and host.** One match at a time, Cute Chess closed, the host gates of CLAUDE.md section 6 (for the qualified WSL2 path: headroom check, recorded identities and checksums, resource monitoring; `sprt_linux.py` records the provenance but does not run the headroom gate). The settings of section 3 (10+0.1, bounds -10 and 0, seed, game cap) are proposals and are not approved.
 4. **The `sprt.ps1` option is unrun.** `pwsh` is not installed on this host, so `-NewJvmArgs` is covered only by the static parser test. A native `-PrepareOnly` run with and without the option is needed before the native command is used.
 5. **The fixed-depth driver** of the preparation note (section 5) does not exist, so the 34 position protocol, including the placebo arms, cannot start. The arms are defined for it in `arms.json`.
-6. **Jar identity.** The results of section 2 belong to one jar (SHA-256 above). Any change on the switch branch, and bringing it up to date with develop (which has since gained #427 and #433), gives a different jar and needs section 2 repeated: `arm_offline_checks.py run` writes to a folder named by the jar's hash, so nothing is mixed. Both sides of every match must use byte-identical jars.
+6. **Jar identity.** The results of section 2 belong to one jar (SHA-256 above). Any change on the switch branch, and bringing it up to date with develop when develop moves, gives a different jar and needs section 2 repeated: `arm_offline_checks.py run` writes to a folder named by the jar's hash, so nothing is mixed. Both sides of every match must use byte-identical jars.
 7. **Different table sizes.** The fixed-depth protocol uses a 64 MB table and the screens use Hash=16, as the qualified match runs did. Arms with a larger tree fill the table sooner, which belongs to what a match measures and not to what the fixed-depth ratios measure.
 
 Not blockers: the 34 position records (local only, not needed for the screens), the king safety replay, #410 harness qualification and the spin options of #409.
