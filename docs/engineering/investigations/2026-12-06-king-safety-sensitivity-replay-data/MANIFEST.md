@@ -38,4 +38,4 @@ python3 -I docs/engineering/investigations/2026-12-06-king-safety-sensitivity-re
 
 ## Limits
 
-Seven positions from lost games, one depth, one run per setting, no interval. Leaders in these positions sit 10 to 60 cp apart, so small perturbations can reorder them. `lolli-m9` up has no completed search, and the baseline 5-line search of `lolli-m7` hit the cap.
+Seven positions from lost games, one depth, one run per setting, no interval. In the production 5-line searches the gap from the leader to the next best score is 8 to 79 cp. The leader changes in `sf4_attack-m12` and `m14` under the raised weights appear in the single-line searches and not in the 5-line searches. `lolli-m9` up has no completed search, and the baseline 5-line search of `lolli-m7` hit the cap.

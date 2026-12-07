@@ -29,4 +29,4 @@ python3 -I docs/engineering/investigations/2026-12-06-exact-zero-score-probe-dat
 
 ## Limits
 
-The probe shows that repetition draw nodes inside the searched line influence the root score in most of these cases. It cannot show whether a repetition-derived score stored in the transposition table is reused on a path where the repetition does not occur. The second contempt variant also changed most scores, so the written rule separated draw nodes from the contempt effect less cleanly than intended.
+Read post hoc, outside the written rule: in 15 of 16 cases (2 draw-derived plus 13 unclear) changing the repetition draw value somewhere in the searched tree changes the root score. That does not show that the zero itself is a repetition score, since node counts changed in all 16 cases, including the one whose score stayed 0. The probe also cannot show whether a repetition-derived score stored in the transposition table is reused on a path where the repetition does not occur. The second contempt variant also changed most scores, so the written rule separated draw nodes from the contempt effect less cleanly than intended.
