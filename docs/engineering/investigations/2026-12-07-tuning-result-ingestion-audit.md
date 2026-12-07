@@ -8,7 +8,7 @@ Written 2026-12-07 for #423 (Vertex, #402). It covers how `tools/clop_tune.ps1` 
 - When no score line was found the script returned every game as a draw. The game count was never compared with the requested count.
 - With the columns put back, the mean Elo over the 300 iterations of each committed file changes from +44.4 to -7.8, +43.9 to -10.5, and +127.5 to -65.0. This answers the open question in `2026-12-06-v070-parameter-quality-assessment.md` about why random candidates averaged above zero.
 - The corrected values do not rehabilitate any pick. The corrected maximum of each file is the size that the largest of 300 noisy samples is expected to have (section 4).
-- The script now validates every match through `tools/match_validation.py` and stops the run on an invalid one (section 6).
+- The script now validates every match through `tools/match_validation.py` and stops the run on an invalid one. Its CSV columns are in Cute Chess order and a file with another header is never appended to (section 6).
 
 ## 2. The column order, from real captured output
 
@@ -20,7 +20,7 @@ The phase 21 stage 6 run keeps its raw Cute Chess log at `tools/results/phase21-
 
 Over the whole log the final line is `4080 - 3829 - 5209  [0.510] 13118`. The log contains exactly 5,209 finished games that are draws, and (4080 + 2604.5) / 13118 = 0.510.
 
-A second real log gives the same reading. `tools/results/p17-4/20260920-103500/06a-sprt-authoritative.log` has the line `0 - 13 - 1  [0.036] 14`, and a score of 0.036 is 0.5 / 14. The validator agrees as well: `tools/match_validation.py:321` compares the score line with wins, losses, draws counted from the games, in that order.
+A second real log gives the same reading. `tools/results/p17-4/20260920-103500/06a-sprt-authoritative.log` has the line `0 - 13 - 1  [0.036] 14`, and a score of 0.036 is 0.5 / 14. The validator agrees as well: `tools/match_validation.py:313-325` (before this change, 311-323) compares the score line with wins, losses, draws counted from the games, in that order.
 
 One more check does not depend on knowing Cute Chess. In `tools/clop_queen_results.csv`, iteration 1 tests `ATK_WEIGHT_QUEEN=5`, which is the compiled-in default, against the same jar with the defaults (`dev-entries/phase-13.md:1238` and `:1254`). Two engines that play identically should score about 0 Elo. The row reads wins 28, draws 26, losses 10, and the script recorded +100.42. Read correctly it is 28 wins, 26 losses and 10 draws, +10.9 Elo.
 
@@ -99,18 +99,22 @@ An odd `GamesPerIteration` would leave one opening without its twin under `-repe
 
 The script stops the run on an invalid match, with the log and PGN left in the output folder, instead of marking the iteration and continuing. Reasons: an engine that cannot start (#417 is one cause) would otherwise fail every one of the remaining iterations and burn hours; skipping would also change how many samples reach the optimizer without any record of it, and under the keep-the-best rule an unrecorded skip is indistinguishable from a bad result. A stopped run leaves the CSV with only valid rows. The script has no resume mode, and the override file then holds the last candidate, as it does after an interrupted run.
 
+Result files. The CSV now has the columns `iteration,<parameters>,wins,losses,draws,elo_estimate,is_best` (Cute Chess order), and the script refuses to append to an existing file whose header differs, so rows with the old swapped meaning and rows with the corrected meaning can never share a file. The default output `tools/clop_results.csv` is committed with 300 rows in the old meaning, so a run with the default `-CsvFile` is refused until another file name is given. The four committed files are left as they are.
+
+Environment. The script needs PowerShell 7 (`Join-String`), which a `#Requires -Version 7.0` line now states, and no longer carries comments about Windows PowerShell 5.1 behaviour. At start it probes the interpreter once (`python -c pass`, so a Windows Store alias stub fails before the first match, not after it), resolves `-OutputDir` to an absolute path (the log writer, Cute Chess and python then use one location), and runs the validator under the same `$ErrorActionPreference = 'Continue'` guard as the Cute Chess call, so a stderr line from python cannot turn into a terminating error and lose the captured output.
+
 The update rule, the sampling and the parameters are unchanged. They belong to #410.
 
 ## 7. Related ingestion code
 
-- `tools/match_validation.py:321`: reads wins, losses, draws and checks them against the games. Correct.
+- `tools/match_validation.py:313-325`: reads wins, losses, draws and checks them against the games. Correct.
 - `tools/phase21-stage6-common.ps1:107-112`: reads groups 1, 2, 3 as wins, losses, draws and reconciles them with the finished games. Correct.
 - `tools/release-sprt-analyze.py:165-167`: compares the PGN counts (wins, losses, draws) with the log in that order. Correct. When the log has no score line `games_reconcile_with_log_score` stays `None`, which is a gap in an analysis report and does not feed an optimizer.
 - `tools/selfplay_batch.ps1:174-180 and 199`: the comment gives the right order and the script only reads the game count. If Cute Chess never starts a game, `$gamesPlayed` is 0 and the three checks (crashes, time forfeits, illegal moves) all count zero, so the script prints `RESULT: PASS - 0 games, 0 crashes, 0 time forfeits, 0 illegal moves` and exits 0. `$ccExit` is stored on line 163 and never read. This is the same class of defect (a match that did not run counted as clean) in a stability gate. The crash pattern on line 174 (`disconnects|loses on time by disconnecting|forfeits`) also does not match Cute Chess's `connection stalls` wording, which the validator lists as an abandoned game. It is reported here and not changed. The file is outside this change (the optimizer ingestion), and it cannot be executed in the environment used. It is proposed as a separate issue; a small fix would add a `Fail` when `$gamesPlayed -ne $Games` or `$ccExit -ne 0` and add `connection stalls` to the crash pattern.
 
 ## 8. What was not verified
 
-- The PowerShell was not executed. `pwsh` is not installed in the environment and the Windows host was not used. The Python side of the interface is tested; the PowerShell side has only a source guard test and, where `pwsh` exists, a parse-only test that was not run here.
+- The PowerShell was not executed. `pwsh` is not installed in the environment and the Windows host was not used. The Python side of the interface is tested here. The PowerShell side has source guard tests (run here) and two groups of tests that skip without `pwsh` and were therefore not run here: a parse-only test, and `ScriptExecution`, which runs the real `clop_tune.ps1` under PowerShell 7 with the real validator and a stub in place of Cute Chess (`tools/tests/fixtures/clop_ingestion/stub_cutechess.ps1`). `ScriptExecution` covers a valid 100 iteration run (the CSV rows, W, L, D and Elo), a missing score line, a non-zero Cute Chess exit code, a short match, a score line in the wrong order, an odd game count and an existing file with the old header. Its run time is not measured; the 100 iteration minimum makes the valid case 100 stub matches, each with one python call. A first run under PowerShell 7 is still pending.
 - No Cute Chess log of an engine that fails to start was captured, so the exact wording of that case is unknown. The validator rejects it through other conditions (no finished game, empty PGN, missing score line), which the tests cover with constructed input. The disconnect wording (`{White disconnects}`) is from the real #296 tail fixture.
 - No real 16 game CLOP log with the script's flags (`-resign`, `-draw`, `-recover`) was available. The adjudication texts that appear in the real phase 21 log are within the validator's vocabulary, but a first real run is the only complete check.
 - The recomputed Elo values use the formula of the script version that produced each file. The current script formula floors the numerator and denominator at 0.5 instead of returning no value, and the two agree up to rounding on every row of the five data sets, since no row has a zero numerator or denominator.

@@ -253,6 +253,111 @@ class ScriptRoutesThroughTheValidator(unittest.TestCase):
                               env={**os.environ, "CLOP_SCRIPT": str(SCRIPT)})
         self.assertEqual(0, done.returncode, done.stdout + done.stderr)
 
+    def test_the_script_declares_its_powershell_version_and_probes_the_interpreter(self):
+        self.assertTrue(self.text.startswith("#Requires -Version 7"))
+        self.assertIn("-c pass", self.text)
+
+    def test_the_csv_columns_are_in_cute_chess_order_and_a_different_header_is_refused(self):
+        self.assertIn(',wins,losses,draws,elo_estimate,is_best"', self.text)
+        self.assertIn("$iter,$valueFields,$w,$l,$d,$elo,$isBest", self.text)
+        self.assertIn("-ne $header", self.text)
+
+    def test_the_output_directory_is_made_absolute_and_the_validator_call_is_guarded(self):
+        self.assertIn("GetUnresolvedProviderPathFromPSPath($OutputDir)", self.text)
+        self.assertGreaterEqual(self.text.count("$ErrorActionPreference = 'Continue'"), 2)
+
+
+PWSH = shutil.which("pwsh")
+STUB = CLOP_FIXTURES / "stub_cutechess.ps1"
+EXPECTED_HEADER = "iteration,TEMPO,wins,losses,draws,elo_estimate,is_best"
+
+
+@unittest.skipUnless(PWSH, "pwsh not installed")
+class ScriptExecution(unittest.TestCase):
+    """Runs the real clop_tune.ps1 under PowerShell 7 with the real validator and a stub in place of Cute Chess.
+
+    The stub (fixtures/clop_ingestion/stub_cutechess.ps1) ignores the engines, prints a fixture log and copies a fixture
+    PGN to the -pgnout path. The script needs at least 100 iterations, so the valid path runs 100 stub matches.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+
+    def run_clop(self, log_text, pgn_text, *, stub_exit=0, games=30, csv="clop_test.csv", existing_csv=None):
+        tmp = Path(self._tmp.name)
+        out = tmp / "out"
+        out.mkdir(exist_ok=True)
+        (tmp / "stub.log").write_text(log_text, encoding="utf-8", newline="\n")
+        (tmp / "stub.pgn").write_text(pgn_text, encoding="utf-8", newline="\n")
+        (tmp / "params.json").write_text(
+            '[{"name": "TEMPO", "current": 17, "min": 5, "max": 50, "step": 1}]', encoding="utf-8")
+        (tmp / "baseline.jar").write_bytes(b"baseline")
+        (tmp / "candidate.jar").write_bytes(b"candidate")
+        if existing_csv is not None:
+            (out / csv).write_text(existing_csv, encoding="utf-8", newline="\n")
+        command = [PWSH, "-NoProfile", "-NonInteractive"]
+        if os.name == "nt":
+            command += ["-ExecutionPolicy", "Bypass"]
+        command += ["-File", str(SCRIPT), "-Params", str(tmp / "params.json"), "-BaselineJar", str(tmp / "baseline.jar"),
+                    "-CandidateJar", str(tmp / "candidate.jar"), "-Iterations", "100", "-GamesPerIteration", str(games),
+                    "-CutechessPath", str(STUB), "-OutputDir", str(out), "-CsvFile", csv, "-Concurrency", "2"]
+        env = {**os.environ, "CLOP_STUB_LOG": str(tmp / "stub.log"), "CLOP_STUB_PGN": str(tmp / "stub.pgn"),
+               "CLOP_STUB_EXIT": str(stub_exit)}
+        done = subprocess.run(command, capture_output=True, text=True, env=env, timeout=600)
+        return done, out
+
+    def csv_lines(self, out, name="clop_test.csv"):
+        return (out / name).read_text(encoding="utf-8").splitlines()
+
+    def assert_stopped_without_a_row(self, done, out):
+        self.assertNotEqual(0, done.returncode, done.stdout + done.stderr)
+        self.assertEqual([EXPECTED_HEADER], self.csv_lines(out), done.stdout + done.stderr)
+        self.assertTrue((out / "clop_iteration.log").exists(), "the rejected match's log is kept as evidence")
+
+    def test_a_valid_match_gives_a_row_with_the_right_counts_and_elo(self):
+        done, out = self.run_clop(HEAD_LOG, HEAD_PGN)
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        lines = self.csv_lines(out)
+        self.assertEqual(EXPECTED_HEADER, lines[0])
+        self.assertEqual(101, len(lines))
+        rows = [line.split(",") for line in lines[1:]]
+        # Iteration 1 uses the parameter's "current" value. 13 wins, 3 losses, 14 draws: 400 * log10(20 / 10) = 120.4.
+        self.assertEqual(["1", "17", "13", "3", "14", "120.4", "1"], rows[0])
+        for row in rows:
+            self.assertEqual(["13", "3", "14", "120.4"], row[2:6])
+        self.assertEqual(3000, (out / "clop_results.pgn").read_text(encoding="utf-8").count("[Event "))
+        self.assertFalse((out / "clop_iteration.log").exists())
+
+    def test_a_missing_score_line_stops_the_run_without_a_row(self):
+        done, out = self.run_clop(HEAD_LOG.replace(HEAD_SCORE_LINE + "\n", ""), HEAD_PGN)
+        self.assert_stopped_without_a_row(done, out)
+
+    def test_a_nonzero_cute_chess_exit_code_stops_the_run_without_a_row(self):
+        done, out = self.run_clop(HEAD_LOG, HEAD_PGN, stub_exit=3)
+        self.assert_stopped_without_a_row(done, out)
+
+    def test_a_short_match_stops_the_run_without_a_row(self):
+        # The stub plays the 30 games of the fixture and 32 are requested.
+        done, out = self.run_clop(HEAD_LOG, HEAD_PGN, games=32)
+        self.assert_stopped_without_a_row(done, out)
+
+    def test_a_score_line_in_the_wrong_order_stops_the_run_without_a_row(self):
+        log = HEAD_LOG.replace(HEAD_SCORE_LINE, "Score of NEW vs OLD: 13 - 14 - 3  [0.667] 30")
+        done, out = self.run_clop(log, HEAD_PGN)
+        self.assert_stopped_without_a_row(done, out)
+
+    def test_an_odd_game_count_is_refused_before_anything_is_written(self):
+        done, out = self.run_clop(HEAD_LOG, HEAD_PGN, games=15)
+        self.assertNotEqual(0, done.returncode, done.stdout + done.stderr)
+        self.assertFalse((out / "clop_test.csv").exists())
+
+    def test_a_result_file_with_the_old_header_is_never_appended_to(self):
+        old = "iteration,TEMPO,wins,draws,losses,elo_estimate,is_best\n1,17,6,10,0,136.97,1\n"
+        done, out = self.run_clop(HEAD_LOG, HEAD_PGN, existing_csv=old)
+        self.assertNotEqual(0, done.returncode, done.stdout + done.stderr)
+        self.assertEqual(old, (out / "clop_test.csv").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,3 +1,4 @@
+#Requires -Version 7.0
 <#
 .SYNOPSIS
     CLOP (Confident Local Optimization) — fixed-baseline methodology.
@@ -67,7 +68,9 @@
     Directory for output files (default: same directory as this script).
 
 .PARAMETER CsvFile
-    Name of the results CSV file. Default: clop_results.csv.
+    Name of the results CSV file. Default: clop_results.csv. Columns are wins, losses, draws (Cute Chess order).
+    A file whose header differs is never appended to; the files committed before #423 have draws and losses
+    swapped and are refused, so a new run needs a new file name.
 
 .PARAMETER Concurrency
     cutechess-cli -concurrency value. Default 0 = auto-detect (max(2, logicalCores - 1)).
@@ -236,7 +239,9 @@ foreach ($p in $paramDefs) {
 
 # -----------------------------------------------------------------------
 # 2. Resolve output paths
+#    OutputDir becomes absolute first, so the log writer, Cute Chess and python all use one location.
 # -----------------------------------------------------------------------
+$OutputDir    = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
 $overrideFile = Join-Path $OutputDir "eval_params_override.txt"
 $csvPath      = Join-Path $OutputDir $CsvFile
 $pgnPath      = Join-Path $OutputDir "clop_results.pgn"
@@ -250,11 +255,22 @@ $python = Get-Command python -ErrorAction SilentlyContinue
 if (-not $python) { $python = Get-Command python3 -ErrorAction SilentlyContinue }
 if (-not (Test-Path -LiteralPath $validator -PathType Leaf)) { Write-Error "[CLOP] Cannot validate matches: $validator is missing."; exit 1 }
 if (-not $python) { Write-Error "[CLOP] Cannot validate matches: python was not found."; exit 1 }
+# A Windows Store alias stub is found by Get-Command and fails when run, so probe the interpreter once now.
+& $python.Source -c pass *> $null
+if ($LASTEXITCODE -ne 0) { Write-Error "[CLOP] Cannot validate matches: '$($python.Source)' does not run (exit $LASTEXITCODE)."; exit 1 }
 
-# CSV header (write only if file does not exist)
-if (-not (Test-Path $csvPath)) {
-    $header = "iteration," + ($paramDefs | ForEach-Object { $_.name } | Join-String -Separator ",") + ",wins,draws,losses,elo_estimate,is_best"
-    Set-Content $csvPath $header
+# CSV header. The columns are in Cute Chess order (wins, losses, draws). Result files written before #423 hold the
+# losses in a column named `draws` and the draws in a column named `losses`, so a file with any other header is never
+# appended to: the two meanings must not share a file.
+$header = "iteration," + ($paramDefs | ForEach-Object { $_.name } | Join-String -Separator ",") + ",wins,losses,draws,elo_estimate,is_best"
+if (Test-Path -LiteralPath $csvPath) {
+    $existingHeader = Get-Content -LiteralPath $csvPath -TotalCount 1
+    if ($existingHeader -ne $header) {
+        Write-Error "[CLOP] '$csvPath' exists with a different header (expected: $header). Refusing to append to it. Files written before #423 have draws and losses swapped; choose another -CsvFile."
+        exit 1
+    }
+} else {
+    Set-Content -LiteralPath $csvPath $header
 }
 
 # -----------------------------------------------------------------------
@@ -367,7 +383,7 @@ function Run-Match {
     Remove-Item -LiteralPath $iterLogPath, $iterPgnPath -ErrorAction SilentlyContinue
     $nativeExitCode = $null
     $previousErrorPreference = $ErrorActionPreference
-    $ErrorActionPreference = 'Continue'   # Windows PowerShell 5.1 turns redirected native stderr into ErrorRecords
+    $ErrorActionPreference = 'Continue'   # a stderr line from the child must not become a terminating error
     $logWriter = New-Object System.IO.StreamWriter($iterLogPath, $false, (New-Object System.Text.UTF8Encoding($false)))
     try {
         & $CutechessPath @cutechessArgs 2>&1 | ForEach-Object { $logWriter.WriteLine([string]$_) }
@@ -382,9 +398,16 @@ function Run-Match {
     # -recover. tools/match_validation.py decides from the log and PGN that exactly the requested games finished
     # normally, with no disconnect or stall, and checks the Score line against the games; its SCORE line carries the
     # validated counts. Anything else is not a sample: the run stops here and nothing reaches the CSV (#423).
-    $verdictText = (& $python.Source $validator --log $iterLogPath --pgn $iterPgnPath --expected-games $GamesPerIteration --print-score 2>&1 | Out-String)
+    $previousErrorPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'   # same guard as around Cute Chess: keep the captured output, decide on the exit code
+    try {
+        $verdictText = (& $python.Source $validator --log $iterLogPath --pgn $iterPgnPath --expected-games $GamesPerIteration --print-score 2>&1 | Out-String)
+        $validatorExitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousErrorPreference
+    }
     $scoreLine = ($verdictText -split "`r?`n") | Where-Object { $_ -match '^SCORE \S+ \d+ \d+ \d+$' } | Select-Object -Last 1
-    if ($LASTEXITCODE -ne 0 -or -not $scoreLine) {
+    if ($validatorExitCode -ne 0 -or -not $scoreLine) {
         throw "[CLOP] The match is not a valid sample. Evidence retained at $iterLogPath and $iterPgnPath`n$verdictText"
     }
     $f = $scoreLine -split ' '
@@ -458,7 +481,7 @@ for ($iter = 1; $iter -le $Iterations; $iter++) {
 
     # --- Append CSV row ---
     $valueFields = ($paramDefs | ForEach-Object { $candidate[$_.name] }) -join ","
-    Add-Content $csvPath "$iter,$valueFields,$w,$d,$l,$elo,$isBest"
+    Add-Content $csvPath "$iter,$valueFields,$w,$l,$d,$elo,$isBest"
 }
 
 # -----------------------------------------------------------------------
