@@ -393,6 +393,40 @@ public class Searcher {
         return lmpSkips;
     }
 
+    // Test-only views of the feature gates. They call the same predicates the search calls, so a test can tell which
+    // switch each gate answers to (SearchSwitchExclusivityTest). Nothing here runs during a search.
+
+    boolean canApplyRazoringForTesting(int depth, int alpha, int beta, boolean isPvNode, boolean inCheck, int staticEval) {
+        return canApplyRazoring(depth, alpha, beta, isPvNode, inCheck, staticEval);
+    }
+
+    boolean canApplyFutilityPruningForTesting(int depth, int alpha, int beta, int staticEval, boolean isPvNode,
+                                              boolean sideToMoveInCheck, boolean isQuiet, boolean moveGivesCheck) {
+        return canApplyFutilityPruning(depth, alpha, beta, staticEval, isPvNode, sideToMoveInCheck, isQuiet,
+                moveGivesCheck);
+    }
+
+    boolean canPruneLosingCaptureForTesting(int depth, boolean isLosingCapture, boolean isPvNode,
+                                            boolean sideToMoveInCheck, boolean moveGivesCheck) {
+        return canPruneLosingCapture(depth, isLosingCapture, isPvNode, sideToMoveInCheck, moveGivesCheck);
+    }
+
+    boolean aspirationWindowsEnabledForTesting() {
+        return aspirationWindowsEnabled;
+    }
+
+    /** True when the correction history holds any non-zero entry, that is, when the search has written to it. */
+    boolean correctionHistoryWrittenForTesting() {
+        for (int[] side : correctionHistory) {
+            for (int value : side) {
+                if (value != 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public void setTranspositionTableSizeMb(int sizeMb) {
         transpositionTable.resize(sizeMb);
     }
@@ -2555,7 +2589,8 @@ public class Searcher {
             return false;
         }
 
-        return !seeEnabled || !moveOrderer.isCapture(board, move) || staticExchangeEvaluator.evaluate(board, move) >= 0;
+        return !seeEnabled || !quiescenceSeeEnabled || !moveOrderer.isCapture(board, move)
+                || staticExchangeEvaluator.evaluate(board, move) >= 0;
     }
 
     private boolean isQuiescenceMove(Board board, int move) {

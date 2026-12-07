@@ -114,7 +114,7 @@ public final class SearchSwitches {
     public static SearchSwitches parse(Properties properties) {
         List<String> unknown = new ArrayList<>();
         for (String name : new TreeSet<>(properties.stringPropertyNames())) {
-            if (name.startsWith("vex.") && !ALLOWED_PROPERTIES.contains(name)) {
+            if (looksLikeVexProperty(name) && !ALLOWED_PROPERTIES.contains(name)) {
                 unknown.add(name);
             }
         }
@@ -143,6 +143,19 @@ public final class SearchSwitches {
         legacy(properties, "vex.lmp", Feature.LMP, off);
         legacy(properties, "vex.partialroot", Feature.PARTIAL_ROOT, off);
         return new SearchSwitches(off);
+    }
+
+    /**
+     * True for {@code vex} in any case followed by {@code .}, {@code _} or {@code -}. A near miss such as
+     * {@code -DVEX.off=lmr} or {@code -Dvex_off=lmr} must not be ignored, so every such name that is not an exact
+     * allowed name is rejected.
+     */
+    private static boolean looksLikeVexProperty(String name) {
+        if (name.length() < 4 || !name.regionMatches(true, 0, "vex", 0, 3)) {
+            return false;
+        }
+        char c = name.charAt(3);
+        return c == '.' || c == '_' || c == '-';
     }
 
     private static void legacy(Properties properties, String property, Feature feature, EnumSet<Feature> off) {
