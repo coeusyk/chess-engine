@@ -43,7 +43,50 @@ Two placebo arms belong to the fixed-depth protocol of the preparation note (sec
 
 ## 2. Offline checks
 
-OFFLINE_RESULTS_PLACEHOLDER
+Source: `offline/72fe47f1e44a/` (named by the first 12 hex digits of the jar's SHA-256), produced by `arm_offline_checks.py run`. Jar: `engine-uci-0.7.0.jar` built from commit 5d87dc2 (the switch branch #436 at d945aca, which contains the exclusivity tests and the `q_see` fix, plus the launcher commit of this branch, which changes no engine file), SHA-256 `72fe47f1e44a9b6041696741d924535260f29c139751e7e46133f42bcac4b7ed`. Host: WSL2, one JVM per step, the shared host lock held per arm, nothing else of this work running. All numbers are measured, except where marked.
+
+**Budgets.** Wall-clock limit per step, counted from the moment the lock is held: handshake 120 s, depth 13 harness 900 s, `--bench` 600 s, `SearchRegressionSuite` 1,500 s, mate suite 1,500 s, the Maven control 900 s. Longest steps observed: harness 213 s and `--bench` 219 s (both `lmr`, the largest tree), mate suite 405 s, and no other harness or `--bench` step above 121 s. No step reached its limit. The 17 arms took about 1 hour of lock time together (the default arm is extra).
+
+**What each step checks.**
+
+- *Handshake.* The `uci` reply of every arm carries exactly the expected `info string search switches off: ...` line and `uciok`, and the default reply carries no such line. 17 of 17 arms and the default pass. The `--bench` output of every arm starts with the same echo (17 of 17).
+- *Perft.* The switches are read only by `Searcher`, so perft cannot depend on them. `PerftHarnessTest` (5 tests) passed with no property and with all 14 keys off.
+- *Property reaches the Maven test JVM.* A deliberately unknown key (`-Dvex.off=bogus`) given to Maven stops the test JVM with `unknown key 'bogus'`, so the property of an arm is seen by the suites. Passed.
+- *Default equivalence.* The default arm's 31 position signature at depth 13, hash 16, is equal to `sig-v070.tsv` on all 31 rows (index, depth, move, score, nodes, qnodes, tt_hits, pv), 4,466,430 nodes. The `--bench` default node count is 4,466,430 as well.
+- *Dead arm check.* No arm is dead: every arm changes the node count on at least 28 of the 31 positions (`see_prune` and `q_delta` 28, `nmp`, `lmp`, `q_see` 29, all others 31).
+- *`SearchRegressionSuite`* (`-Psearch-regression`, 3 tests: depth stability, WAC pass rate, SEE blunder gate) ran without error and passed in every arm: WAC 20 of 20 at depth 7, depth stability 0 flips in 20.
+- *Mate suite* (`mate_2_3_50.epd`, the set of #419 and `mate-depth8.tsv`, 50 positions, depth 8, solved by move or by a mate score within the distance; the test run with its minimum pass rate set to 0 so that it only counts).
+
+| Arm | Nodes, 31 positions, depth 13 | Ratio to default | Per position ratio: geometric mean (min, max), positions above 1 | Quiescence nodes ratio | Evaluated total ratio (`--bench`) | Time ratio (harness) | Mate suite solved |
+|---|---|---|---|---|---|---|---|
+| default | 4,466,430 | 1.000 | - | 1.000 | 1.000 | 1.000 | 42 of 50 |
+| `nmp` | 8,205,316 | 1.837 | 1.712 (0.70, 7.77), 26 | 1.550 | 2.303 | 1.792 | 45 |
+| `rfp` | 17,403,105 | 3.896 | 2.611 (0.85, 12.24), 26 | 3.930 | 1.689 | 3.216 | 41 |
+| `razoring` | 5,581,834 | 1.250 | 1.214 (0.44, 2.23), 21 | 1.040 | 1.093 | 1.117 | 40 |
+| `futility` | 4,372,369 | 0.979 | 0.959 (0.57, 1.69), 14 | 1.031 | 0.997 | 0.949 | 42 |
+| `lmp` | 4,661,638 | 1.044 | 1.032 (0.45, 2.03), 16 | 2.280 | 1.519 | 1.288 | 41 |
+| `lmr` | 101,257,788 | 22.671 | 12.276 (1.13, 87.70), 31 | 18.818 | 19.436 | 20.718 | 42 |
+| `see_prune` | 4,701,354 | 1.053 | 1.021 (0.50, 1.71), 15 | 1.286 | 1.051 | 1.099 | 40 |
+| `singular` | 3,584,058 | 0.802 | 0.787 (0.36, 1.47), 9 | 0.732 | 0.828 | 0.790 | 42 |
+| `check_ext` | 2,925,500 | 0.655 | 0.630 (0.18, 1.43), 7 | 0.763 | 0.658 | 0.696 | 37 |
+| `aspiration` | 4,523,595 | 1.013 | 0.942 (0.30, 3.22), 14 | 1.134 | 0.979 | 0.995 | 41 |
+| `corr_hist` | 4,829,390 | 1.081 | 1.071 (0.60, 2.00), 18 | 1.218 | 0.988 | 1.053 | 41 |
+| `quiet_hist` | 5,289,944 | 1.184 | 1.178 (0.49, 2.87), 23 | 1.282 | 1.125 | 1.092 | 42 |
+| `q_delta` | 4,386,793 | 0.982 | 0.961 (0.41, 2.26), 13 | 1.172 | 1.004 | 1.014 | 40 |
+| `q_see` | 4,383,708 | 0.981 | 0.966 (0.41, 1.56), 17 | 2.923 | 0.975 | 1.323 | 42 |
+| `grp_rfp_nmp` | 70,997,526 | 15.896 | 8.850 (0.99, 43.02), 30 | 12.549 | 6.886 | 11.431 | 43 |
+| `grp_razoring_futility` | 5,282,287 | 1.183 | 1.158 (0.55, 3.32), 21 | 1.150 | 1.105 | 1.118 | 39 |
+| `grp_futility_lmp` | 4,851,465 | 1.086 | 1.072 (0.53, 1.93), 20 | 2.615 | 1.808 | 1.436 | 40 |
+
+The per position node ratios of every arm against the default are in `offline/72fe47f1e44a/node-ratios.tsv`, and the raw per position nodes, quiescence nodes, table hits, moves, scores and times in `offline-results.jsonl`. The time ratio is the sum of the per position search times of one JVM that had searched the whole corpus once at depth 10 before the timed pass, on WSL2, and is indicative only: native timing and the paired gate are not replaced by it. The `--bench` node count of every arm equals its harness node total, which is a consistency check of the two runs.
+
+**Reading of the table, with its limits.** These are the 31 bench positions at depth 13, not the 34 external-loss positions at depth 16, so none of it assigns a tier of the preparation note, and a nodes ratio is not a strength statement.
+
+- Three single arms are large at this depth: `lmr` (22.7 times the nodes, 20.7 times the time), `rfp` (3.9 times the counted nodes, 1.7 times the evaluated total) and `nmp` (1.8 times the nodes, 2.3 times the evaluated total). They are the only single arms that meet the screening conditions of Tier C on these positions (geometric mean node ratio at least 1.25, a ratio above 1 on at least 75 percent of the positions, evaluated total ratio at least 1.10). `razoring` comes closest and misses all three (1.214, 21 of 31 positions, 1.093), and `quiet_hist` misses two (1.178, 23 of 31, 1.125). Whether the same holds at depth 16 on the X1 positions is what the fixed-depth measurement is for.
+- The counted node figure and the evaluated total diverge as the preparation note expected. `rfp` is 3.9 times in counted nodes and 1.7 times in evaluated nodes. `lmp` is 1.04 times in counted nodes and 1.5 times in evaluated nodes and 1.3 times in time. `q_see` moves 2.9 times the quiescence nodes for 0.98 times the counted nodes.
+- The interaction the note describes is large: null move and RFP off together cost 15.9 times the nodes, against 3.9 and 1.8 times alone (the product of the two single ratios is 7.2). Null move masks RFP and the reverse holds. `grp_razoring_futility` (1.18) and `grp_futility_lmp` (1.09) show no large interaction at this depth.
+- Five arms (`singular`, `check_ext`, `futility`, `q_delta`, `q_see`) give a smaller counted tree with the feature off at this depth. That is a cost ratio only, and says nothing about the quality of the lines they stop searching. `check_ext` loses 5 of the 42 mate positions that the default solves at depth 8 (37 of 50); `nmp` finds 3 more (45 of 50). The mate counts are fixed-depth pass counts of one search per position and are not a comparison of strength.
+- Every arm changes the leading move on 6 to 10 of the 31 positions at depth 13 (the default leaves 0 by definition) and the score on 24 to 31. There is no placebo arm at this stage, so this is not read as a decision effect: it is the base rate that the placebo arms of the fixed-depth protocol exist to measure.
 
 ## 3. Launch configuration of the strength screens (nothing launched)
 
@@ -116,4 +159,14 @@ Not corrected, because the note was right: the arithmetic of the feature invento
 
 ## 7. What blocks a strength test
 
-BLOCKERS_PLACEHOLDER
+In the order in which they stop a launch.
+
+1. **Scope of #412.** The issue's acceptance criterion 5 reads "No production code or default changes. No match." The strength screens of section 3 are matches. They are prepared and not launched, and they need an explicit decision that #412 (or a sibling issue) may include them. The fixed-depth measurement itself, which is what #412 asks for, does not need that decision.
+2. **Route of the switches.** #436 is not merged. The preparation note proposes carrying the switches as an unmerged measurement patch, and #436 itself says the choice between that and merging (which brings #409 criterion 5, the native paired time to depth gate) is not decided. Every arm is the jar of that branch, so no arm can be run from develop until the choice is made.
+3. **Approval of a compute window and host.** One match at a time, Cute Chess closed, the host gates of CLAUDE.md section 6 (for the qualified WSL2 path: headroom check, recorded identities and checksums, resource monitoring; `sprt_linux.py` records the provenance but does not run the headroom gate). The settings of section 3 (10+0.1, bounds -10 and 0, seed, game cap) are proposals and are not approved.
+4. **The `sprt.ps1` option is unrun.** `pwsh` is not installed on this host, so `-NewJvmArgs` is covered only by the static parser test. A native `-PrepareOnly` run with and without the option is needed before the native command is used.
+5. **The fixed-depth driver** of the preparation note (section 5) does not exist, so the 34 position protocol, including the placebo arms, cannot start. The arms are defined for it in `arms.json`.
+6. **Jar identity.** The results of section 2 belong to one jar (SHA-256 above). Any change on the switch branch, and bringing it up to date with develop (which has since gained #427 and #433), gives a different jar and needs section 2 repeated: `arm_offline_checks.py run` writes to a folder named by the jar's hash, so nothing is mixed. Both sides of every match must use byte-identical jars.
+7. **Different table sizes.** The fixed-depth protocol uses a 64 MB table and the screens use Hash=16, as the qualified match runs did. Arms with a larger tree fill the table sooner, which belongs to what a match measures and not to what the fixed-depth ratios measure.
+
+Not blockers: the 34 position records (local only, not needed for the screens), the king safety replay, #410 harness qualification and the spin options of #409.
