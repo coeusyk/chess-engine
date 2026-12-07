@@ -12,8 +12,10 @@ Three layers check that the Linux launcher builds what sprt.ps1 builds:
    pwsh is absent, except when REQUIRE_PWSH=1 (set in CI), where a missing pwsh is a failure
    instead of a silent skip.
 """
+import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -206,10 +208,67 @@ class ArgumentArray(unittest.TestCase):
         self.assertEqual([t for t in armed if t != "arg=-Dvex.off=lmp,lmr"], plain)
 
     def test_a_jvm_argument_that_is_not_a_system_property_is_refused(self):
-        for bad in ("-Xmx9g", "-Dvex.off", "vex.off=lmr", "-Dvex.off=lmp lmr"):
-            with self.assertRaises(sprt_linux.LauncherError):
+        for bad in ("-Xmx9g", "-Dvex.off", "vex.off=lmr", "-Dvex.off=lmp lmr", "-D=x", "-Dvex.off=", "-D=",
+                    "-Dvex.off=lmp\tlmr", "-Dvex.off=lmp\n", "-Dvex.off=lmp\r\n", "-D vex.off=lmp", "-Dvex.off =lmp",
+                    "-dvex.off=lmp", ""):
+            with self.subTest(bad=bad), self.assertRaises(sprt_linux.LauncherError):
                 sprt_linux.build_arguments("java", "a", "b", "1+0", 10, 0, 10, 0.05, 0.05, 1, 1, [], [], "p", None,
                                            "random", None, [bad], [])
+        # the old side is checked as well
+        with self.assertRaises(sprt_linux.LauncherError):
+            sprt_linux.build_arguments("java", "a", "b", "1+0", 10, 0, 10, 0.05, 0.05, 1, 1, [], [], "p", None,
+                                       "random", None, [], ["-Dvex.off="])
+
+    def test_a_property_value_may_contain_commas_and_equals_signs(self):
+        built = sprt_linux.build_arguments("java", "a", "b", "1+0", 10, 0, 10, 0.05, 0.05, 1, 1, [], [], "p", None,
+                                           "random", None, ["-Dvex.off=rfp,nmp", "-Dx.y=a=b"], [])
+        self.assertIn("arg=-Dvex.off=rfp,nmp", built)
+        self.assertIn("arg=-Dx.y=a=b", built)
+
+    def test_sprt_ps1_applies_the_same_rule_as_the_builder(self):
+        """sprt.ps1 cannot run here without pwsh, so its check is pinned statically: case sensitive, non-empty name and
+        value, no whitespace, and the whole string anchored with \\z (a `$` anchor lets a trailing newline through)."""
+        text = PS1.read_text(encoding="utf-8")
+        self.assertIn(r"-cnotmatch '^-D[^=\s]+=\S+\z'", text)
+        self.assertIn("foreach ($jvmArg in @($NewJvmArgs) + @($OldJvmArgs))", text)
+
+
+class JvmArgumentWiring(unittest.TestCase):
+    """Goes through parse_args and run(), because a swap of the NEW and OLD arguments at the build_arguments call in
+    run() is invisible to the tests of the builder."""
+
+    def test_the_new_property_reaches_the_new_engine_only_and_the_provenance_agrees(self):
+        ws = Workspace(self)
+        manifest, provenance = ws.dir / "m.json", ws.dir / "provenance.json"
+        with mock.patch.object(sprt_linux, "first_line_of", return_value="x"), contextlib.redirect_stdout(io.StringIO()):
+            code = sprt_linux.run(ws.argv("--prepare-only", "--argument-manifest-path", str(manifest),
+                                          "--provenance-path", str(provenance),
+                                          "--new-jvm-arg=-Dvex.off=lmr", "--old-jvm-arg=-Dvex.test=1"), env=ws.env)
+        self.assertEqual(0, code)
+        args = json.loads(manifest.read_text())["Arguments"]
+        second_engine = args.index("-engine", 1)
+        new_side, old_side = args[:second_engine], args[second_engine:args.index("-each")]
+        self.assertIn("name=NEW", new_side)
+        self.assertIn("name=OLD", old_side)
+        self.assertEqual(["arg=-Dvex.off=lmr"], [t for t in new_side if t.startswith("arg=-D")])
+        self.assertEqual(["arg=-Dvex.test=1"], [t for t in old_side if t.startswith("arg=-D")])
+        self.assertLess(new_side.index("arg=-Dvex.off=lmr"), new_side.index("arg=-jar"))
+        self.assertEqual("arg=" + str(ws.new), new_side[new_side.index("arg=-jar") + 1])
+        parameters = json.loads(provenance.read_text())["parameters"]
+        self.assertEqual(["-Dvex.off=lmr"], parameters["new_jvm_args"])
+        self.assertEqual(["-Dvex.test=1"], parameters["old_jvm_args"])
+
+    def test_without_jvm_arguments_the_provenance_has_no_such_keys_and_no_token_is_added(self):
+        ws = Workspace(self)
+        manifest, provenance = ws.dir / "m.json", ws.dir / "provenance.json"
+        with mock.patch.object(sprt_linux, "first_line_of", return_value="x"), contextlib.redirect_stdout(io.StringIO()):
+            sprt_linux.run(ws.argv("--prepare-only", "--argument-manifest-path", str(manifest),
+                                   "--provenance-path", str(provenance)), env=ws.env)
+        args = json.loads(manifest.read_text())["Arguments"]
+        self.assertEqual([], [t for t in args if t.startswith("arg=-D")])
+        parameters = json.loads(provenance.read_text())["parameters"]
+        self.assertNotIn("new_jvm_args", parameters)
+        self.assertNotIn("old_jvm_args", parameters)
 
 
 class LauncherBehaviour(unittest.TestCase):

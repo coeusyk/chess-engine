@@ -239,7 +239,8 @@ Write-Host ""
 $maxGames = if ($MaxGames -gt 0) { $MaxGames } elseif ($MinGames -gt 0) { [math]::Max($MinGames, 20000) } else { 20000 }
 
 foreach ($jvmArg in @($NewJvmArgs) + @($OldJvmArgs)) {
-    if ($jvmArg -notmatch '^-D[^=\s]+=\S*$') { throw "A JVM argument must be a -Dname=value system property without spaces, got '$jvmArg'." }
+    # Same rule as check_jvm_args in sprt_linux.py: non-empty name and value, no whitespace, case sensitive, whole string.
+    if ($jvmArg -cnotmatch '^-D[^=\s]+=\S+\z') { throw "A JVM argument must be a -Dname=value system property with a non-empty name and value and no whitespace, got '$jvmArg'." }
 }
 $newOptionArgs = @($NewOptions | ForEach-Object { "option.$_" })
 $oldOptionArgs = @($OldOptions | ForEach-Object { "option.$_" })

@@ -48,6 +48,7 @@ import json
 import math
 import os
 import platform
+import re
 import shutil
 import signal
 import subprocess
@@ -106,10 +107,12 @@ def max_games_for(max_games: int, min_games: int) -> int:
 
 
 def check_jvm_args(jvm_args: Sequence[str]) -> Sequence[str]:
-    """Only `-Dname=value` system properties are accepted, so a typo cannot become a different JVM flag."""
+    """Only `-Dname=value` system properties are accepted, so a typo cannot become a different JVM flag. The name and
+    the value must be non-empty and nothing may be whitespace. sprt.ps1 applies the same rule."""
     for a in jvm_args:
-        if not a.startswith("-D") or "=" not in a or " " in a:
-            raise LauncherError(f"A JVM argument must be a -Dname=value system property without spaces, got '{a}'.")
+        if not re.fullmatch(r"-D[^=\s]+=\S+", a):
+            raise LauncherError("A JVM argument must be a -Dname=value system property with a non-empty name and "
+                                f"value and no whitespace, got {a!r}.")
     return jvm_args
 
 
