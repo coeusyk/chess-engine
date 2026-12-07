@@ -77,7 +77,7 @@ class CoreTunerParityTest {
         return Math.min(24, phase);
     }
 
-    /** The tuner leaves mop-up out on purpose (see the TunerEvaluator header), so those positions are not comparable. */
+    /** True where the production evaluator adds a mop-up term. Before #411 the tuner left it out, so those positions were skipped. */
     static boolean mopUpActive(Board b) {
         return MopUp.evaluate(b, phaseOf(b)) != 0;
     }
@@ -129,7 +129,6 @@ class CoreTunerParityTest {
         int differing = 0;
         String first = null;
         for (String fen : fens) {
-            if (mopUpActive(new Board(fen))) continue;
             String[] fields = fen.split(" ", 5);
             String position = String.join(" ", fields[0], fields[1], fields[2], fields[3]);
             if (!comparedPositions.add(position)) continue;
@@ -144,6 +143,127 @@ class CoreTunerParityTest {
         assertTrue(compared >= minCompared, label + ": only " + compared + " of " + fens.size()
                 + " positions were compared, at least " + minCompared + " are needed for the check to mean anything");
         assertEquals(0, differing, label + ": " + differing + " of " + compared + " positions differ, first: " + first);
+    }
+
+    /** Random legal placements with a fixed set of pieces per side ({@code white} upper case, {@code black} lower case, kings added). */
+    static List<String> lopsided(String white, String black, int count, long seed) {
+        Random rnd = new Random(seed);
+        List<String> out = new ArrayList<>();
+        int guard = 0;
+        while (out.size() < count && guard++ < count * 200) {
+            char[] grid = new char[64];
+            java.util.Arrays.fill(grid, '.');
+            put(grid, rnd, 'K'); put(grid, rnd, 'k');
+            for (char c : white.toCharArray()) put(grid, rnd, c);
+            for (char c : black.toCharArray()) put(grid, rnd, c);
+            StringBuilder fen = new StringBuilder();
+            for (int r = 0; r < 8; r++) {
+                int empty = 0;
+                for (int f = 0; f < 8; f++) {
+                    char c = grid[r * 8 + f];
+                    if (c == '.') empty++; else { if (empty > 0) { fen.append(empty); empty = 0; } fen.append(c); }
+                }
+                if (empty > 0) fen.append(empty);
+                if (r < 7) fen.append('/');
+            }
+            fen.append(rnd.nextBoolean() ? " w" : " b").append(" - - 0 1");
+            String f = fen.toString();
+            if (Board.isLegalFen(f)) out.add(f);
+        }
+        return out;
+    }
+
+    /** Positions where the mop-up term of the production evaluator is active, on both colours and with pawns. */
+    static List<String> mopUpPositions() {
+        List<String> positions = new ArrayList<>(List.of(
+                "8/8/8/4k3/8/8/8/R3K3 w - - 0 1",
+                "8/8/8/4k3/8/8/8/R3K3 b - - 0 1",
+                "4k3/8/8/8/8/8/8/Q3K3 w - - 0 1",
+                "r3k3/8/8/8/8/8/8/4K3 b - - 0 1",
+                "q3k3/8/8/8/8/8/5p2/4K3 w - - 0 1",
+                "8/8/8/3k4/8/2B5/2B5/4K3 w - - 0 1",
+                "6k1/8/8/8/8/8/PPP5/1K1R4 w - - 0 1"));
+        positions.addAll(lopsided("R", "", 60, 411));
+        positions.addAll(lopsided("Q", "", 60, 412));
+        positions.addAll(lopsided("RR", "p", 60, 413));
+        positions.addAll(lopsided("BB", "", 40, 414));
+        positions.addAll(lopsided("", "q", 60, 415));
+        positions.addAll(lopsided("P", "rr", 60, 416));
+        positions.addAll(lopsided("N", "bbp", 40, 417));
+        return positions;
+    }
+
+    @Test
+    void positionsWithMopUpMatchTheProductionEvaluator() {
+        List<String> positions = mopUpPositions();
+        long active = positions.stream().filter(f -> mopUpActive(new Board(f))).count();
+        assertTrue(active >= 200, "only " + active + " of " + positions.size() + " positions have an active mop-up term");
+        assertParity(positions, "mop-up positions", 300);
+    }
+
+    @Test
+    void theMopUpTermIsTheProductionOneAtBothSidesOfThePhaseLimit() {
+        // Phase 8 (Q, R, N, B against a lone knight is 9 and one piece fewer is 8) is the last phase at which production
+        // can return a non-zero mop-up term. The tuner must agree at 8, where it is active, and at 9, where it never is.
+        String phase8 = "7k/8/8/8/8/8/8/KQRNB3 w - - 0 1";
+        String phase9 = "7k/8/8/8/8/8/n7/KQRNB3 w - - 0 1";
+        Board b8 = new Board(phase8);
+        Board b9 = new Board(phase9);
+        assertEquals(TunerEvaluator.MOP_UP_PHASE_LIMIT, phaseOf(b8));
+        assertEquals(TunerEvaluator.MOP_UP_PHASE_LIMIT + 1, phaseOf(b9));
+        int production8 = MopUp.evaluate(b8, phaseOf(b8));
+        assertTrue(production8 != 0, "the phase 8 position must have an active mop-up term");
+        assertEquals(production8, TunerEvaluator.mopUp(TunerPosition.from(b8), phaseOf(b8)));
+        assertEquals(0, MopUp.evaluate(b9, phaseOf(b9)));
+        assertEquals(0, TunerEvaluator.mopUp(TunerPosition.from(b9), phaseOf(b9)));
+    }
+
+    @Test
+    void theFeatureObjectiveCarriesMopUpAsAConstantAndStaysCloseToTheStaticScore() {
+        double[] params = EvalParams.extractFromCurrentEval();
+        int checked = 0;
+        for (String fen : mopUpPositions()) {
+            Board board = new Board(fen);
+            if (!mopUpActive(board)) continue;
+            int phase = phaseOf(board);
+            int mopUp = MopUp.evaluate(board, phase);
+            PositionFeatures pf = TunerEvaluator.buildFeatures(TunerPosition.from(board), 0.5f);
+            assertEquals(mopUp * (24 - phase) / 24.0, pf.fixedOffset, 1e-4, fen);
+            // The offset does not depend on any parameter.
+            double[] other = params.clone();
+            other[EvalParams.IDX_TEMPO] += 10;
+            assertEquals(pf.eval(other) - pf.eval(params), 10.0 * (Piece.isWhite(board.getActiveColor()) ? 1 : -1), 1e-3, fen);
+            // The objective is a feature sum in floats, the static score truncates per term: loose agreement, as for every
+            // other position (TunerReviewRegressionTest). Without the offset the gap here was 49 to 52 cp on average.
+            assertEquals(TunerEvaluator.evaluateStatic(board, params), pf.eval(params), 25.0, fen);
+            checked++;
+        }
+        assertTrue(checked >= 200);
+    }
+
+    @Test
+    void theStaticMseOfTheExportedIntegersIsTheProductionMseOnMopUpPositions() {
+        // The MSE a candidate is selected on (the static evaluator on the rounded integers) must be the production
+        // evaluator MSE at the production parameters. Before #411 this differed on every mop-up position.
+        double[] params = EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval());
+        List<LabelledPosition> labelled = new ArrayList<>();
+        Random rnd = new Random(411);
+        for (String fen : mopUpPositions()) {
+            labelled.add(new LabelledPosition(TunerPosition.from(new Board(fen)), rnd.nextInt(3) / 2.0));
+        }
+        double k = 1.1;
+        double production = TunerMain.computeProductionEvaluatorMse(labelled, k);
+        double staticMse = TunerEvaluator.computeStaticMse(labelled, params, k);
+        assertEquals(production, staticMse, 1e-12);
+    }
+
+    @Test
+    void positionsWithoutMopUpHaveNoOffset() {
+        for (String fen : seededPositions(100, 411)) {
+            Board board = new Board(fen);
+            if (mopUpActive(board)) continue;
+            assertEquals(0.0f, TunerEvaluator.buildFeatures(TunerPosition.from(board), 0.5f).fixedOffset, fen);
+        }
     }
 
     @Test

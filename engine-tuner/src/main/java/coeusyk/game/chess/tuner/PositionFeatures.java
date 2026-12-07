@@ -77,6 +77,12 @@ public final class PositionFeatures {
              0.0f, (byte) 0, (byte) 0, (byte) 0, (byte) 0);
     }
 
+    /**
+     * A constant added to the evaluation that no parameter moves: the production mop-up term at its endgame taper
+     * (#411). Zero for every position where mop-up is inactive, so those evaluations are unchanged.
+     */
+    final float fixedOffset;
+
     PositionFeatures(float outcome, int phase,
                      short[] indices, float[] weights,
                      short wN, short wB, short wR, short wQ,
@@ -84,6 +90,19 @@ public final class PositionFeatures {
                      float oppMgTaper,
                      byte wS2, byte wS3,
                      byte bS2, byte bS3) {
+        this(outcome, phase, indices, weights, wN, wB, wR, wQ, bN, bB, bR, bQ,
+             oppMgTaper, wS2, wS3, bS2, bS3, 0.0f);
+    }
+
+    PositionFeatures(float outcome, int phase,
+                     short[] indices, float[] weights,
+                     short wN, short wB, short wR, short wQ,
+                     short bN, short bB, short bR, short bQ,
+                     float oppMgTaper,
+                     byte wS2, byte wS3,
+                     byte bS2, byte bS3,
+                     float fixedOffset) {
+        this.fixedOffset = fixedOffset;
         this.outcome = outcome;
         this.phase   = phase;
         this.indices = indices;
@@ -140,7 +159,7 @@ public final class PositionFeatures {
      * but costs only a dot product + 8 multiplications per call.
      */
     public double eval(double[] params) {
-        double e = 0.0;
+        double e = fixedOffset;
         for (int k = 0; k < indices.length; k++) {
             e += weights[k] * params[indices[k]];
         }
