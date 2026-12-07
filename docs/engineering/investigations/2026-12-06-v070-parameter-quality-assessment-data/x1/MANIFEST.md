@@ -67,5 +67,5 @@ The probe applies the resource gates before it starts (mean host CPU at most 15 
 - The driver records only the preflight reading of the host gates, not a reading per search.
 - Determinism, which the skip rule assumes, was checked on one position only.
 - The probe hashes the jar and the Stockfish executable. It does not hash the Java runtime or any network file Stockfish may load.
-- 16 of 358 finished iterations at depth 10 or more score exactly 0, in 7 positions. The cause is not known and is tracked in #287.
+- 16 of 358 finished iterations at depth 10 or more score exactly 0, in 7 positions. The cause is not established and is tracked in #287. A follow-up probe (section 8, point 7 of the assessment) found that the zero reproduces without game history. By its written rule 2 cases are draw-derived, 1 is not and 13 are unclear. Read post hoc, changing the repetition draw value somewhere in the searched tree changes the root score in 15 of 16 cases, which does not show that the zero itself is a repetition score.
 - No confidence intervals are attached, and cross-engine score differences are not evidence of an evaluation defect.
