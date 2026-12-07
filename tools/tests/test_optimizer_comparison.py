@@ -143,6 +143,26 @@ class FairComparison(unittest.TestCase):
         for row in cell["evaluation"].values():
             self.assertEqual({"existing_g16", "existing_g64", "regression", "spsa", "spsa_minus_regression"}, set(row))
 
+    def test_the_confirmation_reuses_the_chosen_settings_on_new_seeds_and_selects_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(0, oc.main(["--out", tmp, "--workers", "2", "--quick"]))
+            source_path = Path(tmp) / "results.json"
+            source = json.loads(source_path.read_text(encoding="utf-8"))
+            self.assertEqual(0, oc.main(["--out", tmp, "--workers", "2", "--quick", "--confirm-from", str(source_path)]))
+            fresh = json.loads((Path(tmp) / "results-fresh-seeds.json").read_text(encoding="utf-8"))
+            self.assertIn("No setting was selected", (Path(tmp) / "results-fresh-seeds.md").read_text(encoding="utf-8"))
+        self.assertTrue(set(fresh["eval_seeds"]).isdisjoint(source["eval_seeds"] + source["tune_seeds"]))
+        self.assertTrue(set(fresh["eval_seeds"]) <= set(oc.FRESH_SEEDS))
+        for old, new in zip(source["cells"], fresh["cells"]):
+            self.assertEqual(old["chosen_settings"], new["chosen_settings"])
+            self.assertNotIn("tuning_scores", new)  # nothing was tuned again
+
+    def test_the_confirmation_refuses_seeds_that_were_already_used(self):
+        source = {"eval_seeds": [1, 2], "tune_seeds": [9001], "headroom_elo": 30.0, "cells": []}
+        for seeds in ([2, 3], [9001]):
+            with self.assertRaises(ValueError):
+                oc.confirm(source, seeds, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -26,7 +26,9 @@ two documented game counts and is not tuned.
 
 Usage:
   python optimizer_comparison.py --out DIR [--workers 4] [--quick]
-Writes DIR/results.json (settings, tuning scores, every evaluation cell) and DIR/results.md (the tables).
+  python optimizer_comparison.py --out DIR --confirm-from DIR/results.json [--workers 4]
+Writes DIR/results.json (settings, tuning scores, every evaluation cell) and DIR/results.md (the tables). The second form
+replicates the evaluation only, on new seeds, with the settings already chosen, and writes DIR/results-fresh-seeds.*.
 """
 
 from __future__ import annotations
@@ -372,6 +374,29 @@ def run_all(workers: int, quick: bool) -> Dict:
     return out
 
 
+FRESH_SEEDS = tuple(range(101, 161))
+
+
+def confirm(source: Dict, seeds: Sequence[int], workers: int) -> Dict:
+    """Evaluation only, on new seeds, with the settings that `source` (a results.json) already chose. Nothing is selected or
+    tuned again, so the result is a replication of the evaluation and says nothing about how the settings were picked."""
+    if not set(seeds).isdisjoint(source["eval_seeds"]) or not set(seeds).isdisjoint(source["tune_seeds"]):
+        raise ValueError("the confirmation seeds must be new")
+    out: Dict = {"eval_seeds": list(seeds), "tune_seeds": source["tune_seeds"], "headroom_elo": source["headroom_elo"],
+                 "note": f"Replication on seeds {seeds[0]} to {seeds[-1]} with the settings chosen in results.json (evaluation seeds "
+                         f"{source['eval_seeds'][0]} to {source['eval_seeds'][-1]}). No setting was selected or changed.",
+                 "cells": []}
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        for cell in source["cells"]:
+            chosen = {"existing_g16": ("existing", {"g": 16}), "existing_g64": ("existing", {"g": 64}),
+                      "regression": ("regression", cell["chosen_settings"]["regression"]),
+                      "spsa": ("spsa", cell["chosen_settings"]["spsa"])}
+            out["cells"].append({"d": cell["d"], "budget": cell["budget"], "chosen_settings": cell["chosen_settings"],
+                                 "tuning_best_mean_gain": cell["tuning_best_mean_gain"],
+                                 "evaluation": evaluate(pool, chosen, cell["d"], cell["budget"], seeds)})
+    return out
+
+
 # --------------------------------------------------------------------------------------------------------------------
 # Report
 # --------------------------------------------------------------------------------------------------------------------
@@ -383,6 +408,8 @@ def markdown(results: Dict) -> str:
     lines = [f"Mean final gain in Elo against production over {len(results['eval_seeds'])} evaluation instances per row "
              f"(headroom {results['headroom_elo']:.0f} Elo, 0 = no gain), the share of runs whose final vector is worse than the "
              "start in parentheses, and the paired SPSA minus regression difference with its standard error.", ""]
+    if results.get("note"):
+        lines += [results["note"], ""]
     for cell in results["cells"]:
         lines.append(f"### {cell['d']} parameters, {cell['budget']:,} games")
         lines.append("")
@@ -405,14 +432,24 @@ def main(argv: Sequence[str] = None) -> int:
     p.add_argument("--out", required=True, help="Directory for results.json and results.md.")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--quick", action="store_true", help="A small run for a smoke test, not for results.")
+    p.add_argument("--confirm-from", metavar="RESULTS_JSON",
+                   help="Replicate the evaluation only, on the seeds 101 to 160, with the settings chosen in this results.json. "
+                        "Writes results-fresh-seeds.json and .md; nothing is tuned or selected again.")
     args = p.parse_args(argv)
     started = time.time()
-    results = run_all(args.workers, args.quick)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "results.json").write_text(json.dumps(results, indent=1, sort_keys=True), encoding="utf-8")
-    (out / "results.md").write_text(markdown(results), encoding="utf-8")
-    print(f"wrote {out / 'results.json'} and {out / 'results.md'} in {time.time() - started:.0f} s")
+    if args.confirm_from:
+        source = json.loads(Path(args.confirm_from).read_text(encoding="utf-8"))
+        seeds = FRESH_SEEDS[:8] if args.quick else FRESH_SEEDS
+        results = confirm(source, seeds, args.workers)
+        stem = "results-fresh-seeds"
+    else:
+        results = run_all(args.workers, args.quick)
+        stem = "results"
+    (out / f"{stem}.json").write_text(json.dumps(results, indent=1, sort_keys=True), encoding="utf-8")
+    (out / f"{stem}.md").write_text(markdown(results), encoding="utf-8")
+    print(f"wrote {out / (stem + '.json')} and {out / (stem + '.md')} in {time.time() - started:.0f} s")
     return 0
 
 
