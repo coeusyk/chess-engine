@@ -27,8 +27,9 @@ PGN plus those games. A game finished before the first unfinished one and missin
 (The 2026-12-03 #267 SPRT stop left 5,007 finished games in the log and 5,005 in the PGN: games 5008 and 5010 finished
 behind the in-flight games 5006 and 5007.)
 
-Usage: python match_validation.py --log LOG --pgn PGN [--expected-games N] [--sprt] [--max-unterminated N] [--stop-requested]
-Exit status 0 only for COMPLETE_CAP and COMPLETE_BOUNDARY.
+Usage: python match_validation.py --log LOG --pgn PGN [--expected-games N] [--sprt] [--max-unterminated N] [--stop-requested] [--print-score]
+Exit status 0 only for COMPLETE_CAP and COMPLETE_BOUNDARY. With --print-score a successful run also prints
+`SCORE <first engine> <wins> <losses> <draws>`, in the order Cute Chess prints its `Score of` line (wins, losses, draws).
 """
 
 from __future__ import annotations
@@ -106,6 +107,7 @@ class RunVerdict:
     closed: bool = False  # the log ends with 'Finished match', so Cute Chess wrote its closing statistics
     unrecorded: List[int] = field(default_factory=list)  # finished in the log, never written to the PGN (stop only)
     in_flight: List[int] = field(default_factory=list)   # started in the log, never finished (stop only)
+    score: Optional[Tuple[str, int, int, int]] = None    # (first engine, wins, losses, draws), as the Score line orders them
     reasons: List[str] = field(default_factory=list)
     notes: List[str] = field(default_factory=list)
 
@@ -345,7 +347,7 @@ def classify_run(log_text: Optional[str], pgn_text: Optional[str], expected_game
     verdict = RunVerdict(INTERRUPTED, games=wins + losses + draws, unterminated=len(unterminated) + log_only_unterminated,
                          abandoned=len(abandoned), orphan_openings=orphans, unexplained_orphans=unexplained,
                          complete_pairs=pairs, stop_requested=stop_requested, closed=normal_end,
-                         unrecorded=sorted(g[0] for g in unrecorded), in_flight=in_flight)
+                         unrecorded=sorted(g[0] for g in unrecorded), in_flight=in_flight, score=(a, wins, losses, draws))
     if stop_requested:
         verdict.notes.append(f"stopped on request: {len(finished)} finished games in the PGN, {len(unrecorded)} finished "
                              f"but never written to it (games {', '.join(map(str, verdict.unrecorded)) or 'none'}), "
@@ -399,9 +401,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p.add_argument("--sprt", action="store_true")
     p.add_argument("--max-unterminated", type=int, default=None)
     p.add_argument("--stop-requested", action="store_true", help="The operator stopped the run on purpose (see the module docstring).")
+    p.add_argument("--print-score", action="store_true",
+                   help="After a successful classification print `SCORE <first engine> <wins> <losses> <draws>` (the validated counts).")
     args = p.parse_args(argv)
     verdict = classify_files(args.log, args.pgn, args.expected_games, args.sprt, args.max_unterminated, args.stop_requested)
     print(verdict.describe())
+    if args.print_score and verdict.success:
+        print("SCORE " + " ".join(str(x) for x in verdict.score))
     return 0 if verdict.success else 1
 
 
