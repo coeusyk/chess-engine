@@ -178,6 +178,10 @@ class RequestOriginTimingTest {
         long wallMs = (System.nanoTime() - started) / 1_000_000L;
 
         assertTrue(wallMs < 200, "search ran " + wallMs + " ms of a budget that had about 50 ms left");
-        assertTrue(manager.elapsedMs() >= 300, "the budget runs from the request origin, was " + manager.elapsedMs());
+        // The clock counts from the request origin, 250 ms before the search started. Iterative deepening may stop
+        // before the 300 ms limit when the next iteration would not fit, so reaching 300 is not required.
+        long elapsed = manager.elapsedMs();
+        assertTrue(elapsed >= 250, "the budget runs from the request origin, was " + elapsed);
+        assertTrue(elapsed < 400, "search ran more than 100 ms past its request-relative budget, was " + elapsed);
     }
 }
