@@ -1,0 +1,119 @@
+# Horizon ablation (#412): runnable arms, offline checks and launch configuration
+
+Phase 23. 2026-12-07. This note turns the selected ablations of [2026-12-07-horizon-ablation-preparation.md](https://github.com/coeusyk/chess-engine/blob/3fee5c8/docs/engineering/investigations/2026-12-07-horizon-ablation-preparation.md) (branch `research/horizon-ablation-prep`, commit 3fee5c8, not merged) into configurations that can be launched, now that the switches of PR #436 exist. Nothing in it was played: no match, SPRT, Cute Chess run, tuning run or native benchmark was started. Every number is from an offline fixed-depth run on WSL2 and is labelled with its source.
+
+Files, all under `docs/engineering/investigations/2026-12-07-horizon-ablation-arms-data/`:
+
+| File | Content |
+|---|---|
+| `arms.json` | The arms: name, switch keys, tier, feature number of the preparation note, the jar, the echo order, the placebo arms. The single source for the other files. |
+| `arm_offline_checks.py` | The offline check runner (handshake, depth 13 harness, `--bench`, `SearchRegressionSuite`, mate suite and perft), with a wall-clock budget per step and the shared host lock around every Java and Maven command. |
+| `arm_commands.py` | Prints the exact SPRT or fixed-count command of every arm from `arms.json`. It launches nothing. |
+| `bench-corpus.txt` | The 31 FENs of `BenchRunner.BENCH_FENS`, one per line (the `corpus.txt` the preparation note could not find). Checked equal to the source. |
+| `placebo-tempo16.txt`, `placebo-tempo18.txt` | Override files of the two placebo arms of the fixed-depth protocol. |
+| `offline/` | Raw results of the offline checks (`offline-results.jsonl`, `offline-results.md`, `node-ratios.tsv`, `jar.json`). |
+
+## 1. The arms
+
+Every arm is the same jar as the default arm plus one JVM property, `-Dvex.off=<keys>` (comma separated, no spaces, keys matched exactly). The jar is `engine-uci/target/engine-uci-0.7.0.jar`, built with `mvn -o -pl engine-core,engine-uci -am package -DskipTests` from the switch branch. Two arms of one experiment must use byte-identical jars, so the SHA-256 of the jar is part of every run record. The default arm is the same jar with no property. An engine started with a key that is not on the list stops with `error: ...` and status 2, and with a non-empty list it prints `info string search switches off: <keys in fixed order>` in reply to `uci` and at the start of `--bench`, which a driver compares with the keys it asked for.
+
+| Arm | Property | Tier | Feature (preparation note) | What is off |
+|---|---|---|---|---|
+| `nmp` | `-Dvex.off=nmp` | core | 5 | null move pruning |
+| `rfp` | `-Dvex.off=rfp` | core | 2 | reverse futility pruning (also `-Dvex.rfp=off`) |
+| `razoring` | `-Dvex.off=razoring` | core | 3 | razoring, on its own flag (the bundle flag still gates RFP) |
+| `futility` | `-Dvex.off=futility` | core | 4 | futility pruning of quiet moves at depth 1 and 2 |
+| `lmp` | `-Dvex.off=lmp` | core | 6 | late move pruning (also `-Dvex.lmp=off`) |
+| `lmr` | `-Dvex.off=lmr` | core | 8 | late move reductions |
+| `see_prune` | `-Dvex.off=see_prune` | core | 7 | losing capture pruning at depth 2 or less (quiescence SEE and the pawn push extension stay on) |
+| `singular` | `-Dvex.off=singular` | core | 9 | singular extension, verification search and extra ply |
+| `check_ext` | `-Dvex.off=check_ext` | core | 10 | check extension |
+| `aspiration` | `-Dvex.off=aspiration` | supplementary | 16 | aspiration windows |
+| `corr_hist` | `-Dvex.off=corr_hist` | supplementary | 15 | correction history, read and update |
+| `quiet_hist` | `-Dvex.off=quiet_hist` | supplementary | 13 | quiet history reward and malus (killers stay) |
+| `q_delta` | `-Dvex.off=q_delta` | supplementary | 18 | quiescence delta pruning |
+| `q_see` | `-Dvex.off=q_see` | supplementary | 19 | quiescence SEE filter |
+| `grp_rfp_nmp` | `-Dvex.off=rfp,nmp` | interaction | 2 and 5 | RFP and null move together |
+| `grp_razoring_futility` | `-Dvex.off=razoring,futility` | interaction | 3 and 4 | razoring and futility together |
+| `grp_futility_lmp` | `-Dvex.off=futility,lmp` | interaction | 4 and 6 | futility and late move pruning together |
+
+The three interaction arms exist because the preparation note (section 2, interactions) shows that the single arms are partly masked by a neighbor that takes over the same nodes: null move behind RFP at depth 4 to 6, futility behind razoring (margins 300 and 600 against 150 and 300), and late move pruning ahead of futility in the move loop. A group arm answers "what do the two features do together" and the single arms answer "what does each add on top of the other"; an effect that appears only in the group arm is an interaction and is reported as one. They are optional and are not part of the core ranking.
+
+Two placebo arms belong to the fixed-depth protocol of the preparation note (section 5) and are not search switches: `tempo16` and `tempo18` pass `--param-overrides` with `TEMPO=16` or `TEMPO=18` as a program argument of the jar (production 17). They perturb the tree without touching a search feature and give the base rate of leader changes. They need the fixed-depth driver, see section 5.
+
+## 2. Offline checks
+
+OFFLINE_RESULTS_PLACEHOLDER
+
+## 3. Launch configuration of the strength screens (nothing launched)
+
+The preparation note defines #412 as a fixed-depth measurement and fixes its decision rules on node ratios and leader changes (its sections 5 and 7). A strength screen is an addition to that measurement: it asks, per arm, whether removing the feature costs playing strength at a realistic time control, which the fixed-depth ratios cannot show. The screens use the existing drivers and one frozen set of settings, so that every arm differs from the baseline in nothing but its property.
+
+| Setting | Value | Source |
+|---|---|---|
+| Both sides | the same jar bytes, SHA-256 recorded in the provenance of each run | the arm design, section 1 |
+| NEW | the jar with the arm's `-Dvex.off=<keys>` | `arms.json` |
+| OLD (baseline) | the same jar, no property, which is the default arm | `arms.json` |
+| Content of the baseline | develop `f0e0acc` (merge base of #436) plus the switch commits. The default arm reproduces the 31 position signature of v0.7.0 on all rows (section 2). Develop has moved since (72bfd58, with #427 and #433). If the timed path fix of #427 is wanted in the match, #436 is brought up to date and the jar rebuilt before any launch, and the default signature check of section 2 is repeated. The comparison itself does not depend on this, because both sides run one jar. | `git log` |
+| Drivers | `tools/sprt_linux.py` (WSL2, Threads=1, recorded as "WSL, qualified") or `tools/sprt.ps1` (native Windows), both with the new opt-in JVM argument option (section 4). `tools/fixed_count_match.py` takes the same option for a fixed game count. | CLAUDE.md section 6 |
+| Time control | 10+0.1 | Phase 23 probe control; the qualified WSL2 runs used 5+0.05 |
+| Engine settings | Threads=1, Hash=16, EvalType=Classical on both sides, concurrency 6 | WSL2 qualification record, Phase 23 gates |
+| Openings | `tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/noob_3moves.epd` (tracked copy, SHA-256 `2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347`, equal to the ignored `tools/noob_3moves.epd`), random order, colours swapped for every opening by the drivers' `-repeat` | existing launchers |
+| Opening seed | 4120001, the same for every arm, so all arms see the same opening sequence | `-srand` of the launchers |
+| Adjudication | the launchers' own (resign at 400 cp for 5 moves, draw below 10 cp from move 40 for 8 moves), unchanged | existing launchers |
+| SPRT bounds | elo0 = -10, elo1 = 0, alpha = beta = 0.05, game cap 20,000 | this note |
+| One match at a time | yes, including a WSL job beside a native one | CLAUDE.md section 6 |
+
+**What the bounds test.** NEW is the arm (feature off) and OLD is production. H0 is "removing the feature costs 10 Elo", H1 is "removing it costs nothing". Acceptance of H0 means the feature earns its keep at that bound, and acceptance of H1 means no cost was detected, which makes the feature a candidate for removal or for a retune of its constants. A run that reaches the cap is inconclusive and is reported with its Elo estimate and interval and its final LLR, and not as either outcome. The bounds are a screening choice and not derived from any measured effect size: no cost of any of the arms has been measured, and the expected number of games per arm is not estimated here. Large effects (null move, RFP and LMR are expected to be large, which is an assumption) should end early at H0. Features with a small true effect will run toward the cap. The nine core arms are screened one by one and each verdict is per arm, so no multiple comparison correction is applied (`BonferroniM` stays 1); an owner who wants a family level claim sets `--bonferroni-m 9`.
+
+**How the screens relate to the preparation note.** The tiers C and D, the placebo gate and the group rules of its section 7 are decided from the fixed-depth measurement and are not changed by a strength screen. A screen result is reported next to the tier of the same feature. A Tier C feature whose screen accepts H1 is the clearest candidate for a retune, and a feature whose screen accepts H0 and which is also Tier D is the clearest case of a feature that matters on the external-loss positions. No other combination rule is fixed in advance.
+
+Commands. `arm_commands.py --driver linux|ps1|fixed [--arms a,b] [--tier core] [--jar PATH] [--run-dir DIR]` prints the line of every arm (17 lines per driver, `<JAR>` and `<RUN_DIR>` when not given). The line of the `lmp` arm for each driver, as printed, is:
+
+```
+python tools/sprt_linux.py --new <JAR> --old <JAR> --new-jvm-arg=-Dvex.off=lmp --tag horizon-lmp --elo0 -10 --elo1 0 --alpha 0.05 --beta 0.05 --tc 10+0.1 --concurrency 6 --engine-threads 1 --max-games 20000 --openings-file tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/noob_3moves.epd --opening-order random --seed 4120001 --new-option Hash=16 --old-option Hash=16 --new-option EvalType=Classical --old-option EvalType=Classical --log-path <RUN_DIR>/lmp.log --pgn-path <RUN_DIR>/lmp.pgn --provenance-path <RUN_DIR>/lmp.provenance.json
+
+.\tools\sprt.ps1 -New <JAR> -Old <JAR> -NewJvmArgs '-Dvex.off=lmp' -Tag horizon-lmp -Elo0 -10 -Elo1 0 -Alpha 0.05 -Beta 0.05 -TC 10+0.1 -Concurrency 6 -EngineThreads 1 -MaxGames 20000 -StrictInputs -OpeningsFile tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/noob_3moves.epd -OpeningOrder random -Seed 4120001 -NewOptions 'Hash=16','EvalType=Classical' -OldOptions 'Hash=16','EvalType=Classical' -LogPath <RUN_DIR>/lmp.log -PgnPath <RUN_DIR>/lmp.pgn
+
+python tools/fixed_count_match.py --new <JAR> --old <JAR> --new-jvm-arg=-Dvex.off=lmp --games 4000 --seed 4120001 --tc 10+0.1 --concurrency 6 --engine-threads 1 --openings-file tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/noob_3moves.epd --opening-order random --new-option Hash=16 --old-option Hash=16 --new-option EvalType=Classical --old-option EvalType=Classical --log-path <RUN_DIR>/lmp.log --pgn-path <RUN_DIR>/lmp.pgn --provenance-path <RUN_DIR>/lmp.provenance.json
+```
+
+The `sprt_linux.py` and `fixed_count_match.py` lines were checked with `--prepare-only` against a stand-in executable for Cute Chess (which is not started by that mode) and produce the argument array with `arg=-Dvex.off=lmp` between `arg=jdk.incubator.vector` and `arg=-jar` on the NEW side only. The `sprt.ps1` line is typed at a PowerShell prompt in the project root (with `pwsh -File` the comma separated option lists arrive as one string) and has not been run. The fixed-count line is the alternative to an SPRT when an effect estimate is wanted instead of a verdict (4,000 games is the count of the #260 characterization). `<RUN_DIR>` is outside the tracked tree or ignored, because a run folder is evidence that belongs in its own evidence PR.
+
+Suggested order if the screens are approved: the core arms first, in the order of the fixed-depth cost ranking once it exists, then the supplementary arms, then the interaction arms only if the single arms leave an interaction question open. A screen is stopped when its verdict is reached, and `tools/match_stop.py` handles an early stop of a `sprt_linux.py` run.
+
+## 4. Change to the drivers
+
+None of the launchers could pass a JVM system property to one engine: `sprt.ps1`, `sprt_linux.py` and `fixed_count_match.py` build `cmd=java arg=--add-modules arg=jdk.incubator.vector arg=-jar ...` and the only per engine inputs were UCI options, while the switches are JVM properties by design (a UCI `setoption` for an unknown name is ignored). `JAVA_TOOL_OPTIONS` and `JDK_JAVA_OPTIONS` reach both engines alike. The launchers therefore gained an opt-in option, with the default arguments unchanged:
+
+- `tools/sprt_linux.py` and `tools/fixed_count_match.py`: `--new-jvm-arg=-Dname=value` and `--old-jvm-arg=-Dname=value`, repeatable. The `=` form is required for a value that starts with `-`.
+- `tools/sprt.ps1`: `-NewJvmArgs` and `-OldJvmArgs`, string arrays.
+- The argument is placed between `arg=jdk.incubator.vector` and `arg=-jar`. Anything that is not a `-Dname=value` without spaces is refused before launch, so a typo cannot become another JVM flag. The given arguments are part of the Cute Chess argument array and so of the argument manifest and its hash, and the provenance record lists them under `new_jvm_args` and `old_jvm_args` only when given.
+- With no JVM argument the argument array is token for token the former one. Checked by the existing differential tests of `tools/tests/test_sprt_linux.py` (the golden list, and the builder against the argument statements of `sprt.ps1`, whose parser was extended for the two new variables) and by new tests in `tools/tests/test_sprt_linux.py` and `tools/tests/test_fixed_count_match.py`.
+
+The `sprt.ps1` change was not run: `pwsh` is not installed on this host, so the differential test against the real script is skipped here and the new statements are checked only by the static parser test. A `-PrepareOnly` run on the native host, with and without `-NewJvmArgs`, is the check still to be done there.
+
+## 5. Fixed-depth protocol (the measurement of #412 itself)
+
+The arms above are what the fixed-depth protocol of the preparation note needs for its stages 1 and 2 (patched jar, `--bench 13` per arm) and, with the two placebo arms, for the leader change base rate. The stage 0 arms of that note (`rfp` and `lmp` on the pinned v0.7.0 jar through `-Dvex.rfp=off` and `-Dvex.lmp=off`) need no new jar and no switch branch. What is still missing for the 34 position runs is the driver of section 5 of the note (`ablation_probe.py` and `ablation_summarize.py`: jar identity, per run arm definition with `-D` flags and program arguments, the echo handshake that refuses a mismatch, `hashfull`, per arm stop rules, a Linux host gate). It was not written here; its arm definitions are `arms.json`. No fixed-depth search of the 34 X1 positions was run, since that is the measurement whose compute window needs approval.
+
+## 6. Corrections to the preparation note
+
+Checked against the source of #436 and against runs on this host. Items 1 to 6 are changes of status since the note was written and items 7 to 10 are inconsistencies.
+
+1. **Switch reach.** The note counts 2 of the 9 core arms as usable from the jar and 7 as needing work. With #436 all 14 arms (the 9 core and the 5 supplementary ones) have a key in `-Dvex.off`, and `rfp` and `lmp` also keep their older spelling.
+2. **Fail open is closed.** The note records `-Dvex.rfp` and `-Dvex.lmp` as failing open. In #436 any value other than `on` or `off` stops startup. The comparison of the value ignores case, as it did before (`OFF` and `On` are accepted for the three older properties), while the keys of `vex.off` are matched exactly. The note's wording "accept only `on` or `off`" is therefore true up to case. Whether case should be rejected as well is not decided.
+3. **`corpus.txt`.** The 31 FEN list the note could not locate is committed as `bench-corpus.txt` in the data folder and is checked equal to `BenchRunner.BENCH_FENS` line by line.
+4. **Evaluated total.** The note (section 9) did not know whether `--bench` still prints it. It does: the default `--bench` prints `PV evals` and `Cut evals`, and the runner uses their sum (section 2 gives the default arm's value).
+5. **Startup errors.** The note (section 9) did not know whether `BenchMain` and `UciApplication` can fail with a named key. Both do in #436 (status 2, `error: ...` on stderr); on this host `-Dvex.of=lmr` printed `error: unknown property -Dvex.of (allowed: ...)` and exited with status 2, and `-Dvex.off=lmr,nmp` printed `info string search switches off: nmp,lmr` before `uciok`.
+6. **Mate suite.** The note's tactical set for #419 is the 50 position mate suite `engine-core/src/test/resources/tactical/mate_2_3_50.epd` (`MateDump.java` and `mate-depth8.tsv` of the Flux data folder use it at depth 8). The offline checks use the same set at depth 8.
+7. **No driver could give one engine a property.** The note's driver section covers `x1_probe.py` only. The match launchers had no per engine JVM argument, which blocked every game based screen (section 4).
+8. **Third `q_see` site.** The note lists two quiescence SEE filter sites (2270 and 2319). A review of #436 found a third, `shouldIncludeInQuiescence`, which the first version of the switch did not cover. Commit d945aca of the switch branch closes it. The results of section 2 are measured on a jar that contains that commit.
+9. **Exclusivity was not shown.** The note asks for a test per key that shows the key changes the tree. The first version of #436's test showed that each key changes the tree and zeroes its own counter, which does not show that it leaves every other feature alone. Commit d945aca adds `SearchSwitchExclusivityTest`, which gives each of the 14 keys an observable of its own and checks that switching one key off silences exactly that one. The arms are attributable to one feature on that basis, and only on a jar that contains that commit.
+10. **Source line numbers** in the note refer to develop 9302f37. `Searcher.java` has changed since (#427, #436) and the numbers were not refreshed.
+
+Not corrected, because the note was right: the arithmetic of the feature inventory, the interaction list, the placebo design, and the rule that an arm whose node counts equal production on all positions at depth 12 or more is dead (section 2 applies the same test at depth 13 to the bench positions).
+
+## 7. What blocks a strength test
+
+BLOCKERS_PLACEHOLDER
