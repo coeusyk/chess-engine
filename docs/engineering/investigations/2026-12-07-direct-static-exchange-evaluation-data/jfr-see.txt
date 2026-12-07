@@ -1,0 +1,60 @@
+samples 803, truncated stacks 0
+--- self
+  9.5% Searcher.alphaBeta
+  8.8% MoveOrderer.orderMoves
+  8.1% Board.getPieceFromBitboards
+  6.2% TranspositionTable.probeData
+  5.2% MagicBitboards.getRookAttacks
+  5.0% Evaluator.evaluate
+  4.2% Evaluator.computeMobilityAndAttack
+  2.6% MoveOrderer.scoreMove
+  2.2% MovesGenerator.filterLegal
+  2.1% Board.getPawnZobristHash
+  2.0% Board.givesCheck
+  2.0% MagicBitboards.getBishopAttacks
+  1.7% Board.isSquareAttackedBy
+  1.6% MovesGenerator.genPawn
+  1.5% Board.setBitboard
+  1.4% Searcher.quiescence
+  1.4% Board.makeMove
+  1.4% Evaluator.rookBehindPasserPacked
+  1.4% Piece.type
+  1.2% Board.unmakeMove
+--- inclusive (lower bounds when stacks are truncated)
+ 81.6% Searcher.alphaBeta
+ 20.8% Evaluator.evaluate
+ 19.6% ClassicalEvaluator.evaluate
+ 17.1% Searcher.evaluate
+ 16.4% MoveOrderer.orderMoves
+ 16.4% Searcher.quiescence
+ 13.0% MovesGenerator.generate
+  8.3% MoveOrderer.scoreMove
+  8.3% Board.getPiece
+  8.1% Board.getPieceFromBitboards
+  7.1% Evaluator.computeMobilityAndAttack
+  6.5% Board.makeMove
+  6.5% TranspositionTable.probeData
+  6.0% StaticExchangeEvaluator.evaluate
+  5.9% MovesGenerator.filterLegal
+  5.2% MagicBitboards.getRookAttacks
+  5.0% Searcher.searchRoot
+  4.6% Board.unmakeMove
+  4.2% MoveOrderer.isCapture
+  4.0% StaticExchangeEvaluator.exchange
+  3.5% Board.isSquareAttackedBy
+  3.2% MovesGenerator.genPawn
+--- Board.makeMove: 6.5% inclusive, by caller
+  4.7% <- Searcher.alphaBeta
+  1.5% <- Searcher.quiescence
+--- Board.unmakeMove: 4.6% inclusive, by caller
+  3.6% <- Searcher.alphaBeta
+  0.6% <- Searcher.quiescence
+  0.4% <- MovesGenerator.filterLegal
+--- Board.getPiece: 8.3% inclusive, by caller
+  3.0% <- MoveOrderer.isCapture
+  1.1% <- MovesGenerator.genPawn
+  0.9% <- Board.makeMove
+  0.7% <- MoveOrderer.scoreMove
+  0.6% <- Board.unmakeMove
+  0.6% <- StaticExchangeEvaluator.evaluate
+  0.5% <- MovesGenerator.genKing
