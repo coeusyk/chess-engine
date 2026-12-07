@@ -1176,7 +1176,8 @@ public class Board {
         return isSquareAttackedBy(sq, byColor, allOccupancy, pawns);
     }
 
-    private boolean isSquareAttackedBy(int sq, int byColor, long occ, long pawns) {
+    /** As above, with the occupancy and the attacking side's pawns given, for questions about a position not on the board. */
+    public boolean isSquareAttackedBy(int sq, int byColor, long occ, long pawns) {
         if (byColor == Piece.White) {
             if ((MagicBitboards.getRookAttacks(sq, occ)   & (whiteRooks | whiteQueens))   != 0) return true;
             if ((MagicBitboards.getBishopAttacks(sq, occ) & (whiteBishops | whiteQueens)) != 0) return true;

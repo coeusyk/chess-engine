@@ -1,5 +1,6 @@
 package coeusyk.game.chess.core.movegen;
 
+import coeusyk.game.chess.core.bitboard.AttackTables;
 import coeusyk.game.chess.core.bitboard.MagicBitboards;
 import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.models.Move;
@@ -591,7 +592,7 @@ public class MovesGenerator {
             if (bb != 0) { int sq = Long.numberOfTrailingZeros(bb); count = genKing(board, dest, count, sq, Piece.Black | Piece.King); }
         }
 
-        return filterLegal(board, dest, count, activeColor);
+        return filterLegal(board, dest, 0, count, activeColor);
     }
 
     /**
@@ -687,7 +688,7 @@ public class MovesGenerator {
         long king = isWhite ? board.getWhiteKing() : board.getBlackKing();
         if (king != 0) { int sq = Long.numberOfTrailingZeros(king); count = genKingCaptures(board, dest, count, sq, kingPiece, enemyBB); }
 
-        return filterLegal(board, dest, count, activeColor);
+        return filterLegal(board, dest, 0, count, activeColor);
     }
 
     /**
@@ -733,7 +734,7 @@ public class MovesGenerator {
         long king = isWhite ? board.getWhiteKing() : board.getBlackKing();
         if (king != 0) { int sq = Long.numberOfTrailingZeros(king); count = genKingCaptures(board, dest, count, sq, kingPiece, enemyBB); }
 
-        return filterLegal(board, dest, count, activeColor);
+        return filterLegal(board, dest, 0, count, activeColor);
     }
 
     /**
@@ -760,32 +761,7 @@ public class MovesGenerator {
         if (rawEnd == startIdx) return startIdx; // no pawn tacticals generated
 
         // Legality filter over appended range only (dest[startIdx..rawEnd)).
-        int kingSq = board.getKingSquare(activeColor);
-        boolean inCheck = board.isColorKingInCheck(activeColor);
-        long pinnedBB = inCheck ? 0L : computePinnedPiecesBBStatic(board, activeColor);
-
-        int legal = startIdx;
-        for (int i = startIdx; i < rawEnd; i++) {
-            int packed = dest[i];
-            int from   = Move.from(packed);
-            int flag   = Move.flag(packed);
-            boolean isKingMove = (from == kingSq);
-            boolean isSpecial  = flag == Move.FLAG_EN_PASSANT
-                    || flag == Move.FLAG_CASTLING_K
-                    || flag == Move.FLAG_CASTLING_Q;
-            boolean isPinned = (pinnedBB & (1L << from)) != 0L;
-
-            if (!inCheck && !isKingMove && !isSpecial && !isPinned) {
-                dest[legal++] = packed;
-                continue;
-            }
-            board.makeMove(packed);
-            if (!board.isColorKingInCheck(activeColor)) {
-                dest[legal++] = packed;
-            }
-            board.unmakeMove();
-        }
-        return legal;
+        return filterLegal(board, dest, startIdx, rawEnd, activeColor);
     }
 
     /** Pawn tactical moves: diagonal captures (incl. en passant), capture-promotions (queen only),
@@ -1013,41 +989,63 @@ public class MovesGenerator {
     }
 
     /**
-     * Filters the int[] move buffer in-place, retaining only legal moves.
-     * Uses the same fast-path logic as {@link #makeMovesLegal}: only king moves,
-     * special moves, and pinned-piece moves need full make/unmake verification.
-     * Returns the new count of legal moves.
+     * Filters {@code moves[start, end)} in place, keeping the legal moves in their order, and returns the new end.
+     * King and other moves are decided from bitboards. Only en passant and castling are made and unmade.
      */
-    private static int filterLegal(Board board, int[] moves, int count, int activeColor) {
+    private static int filterLegal(Board board, int[] moves, int start, int end, int activeColor) {
+        boolean white = Piece.isWhite(activeColor);
+        int opponent = white ? Piece.Black : Piece.White;
         int kingSq = board.getKingSquare(activeColor);
-        boolean inCheck = board.isColorKingInCheck(activeColor);
-        long pinnedBB = inCheck ? 0L : computePinnedPiecesBBStatic(board, activeColor);
+        long occupied = board.getAllOccupancy();
+        long enemyPawns = white ? board.getBlackPawns() : board.getWhitePawns();
+        long checkers = checkers(board, kingSq, white, occupied, enemyPawns);
+        // Where a piece other than the king may go: anywhere, onto or in front of a single checker, nowhere in double check.
+        long targets = checkers == 0L ? -1L
+                : (checkers & (checkers - 1L)) != 0L ? 0L
+                : checkers | getBetween(kingSq, Long.numberOfTrailingZeros(checkers));
+        long pinned = computePinnedPiecesBBStatic(board, activeColor);
 
-        int legal = 0;
-        for (int i = 0; i < count; i++) {
+        int legal = start;
+        for (int i = start; i < end; i++) {
             int packed = moves[i];
             int from = Move.from(packed);
+            int to = Move.to(packed);
             int flag = Move.flag(packed);
-
-            boolean isKingMove = (from == kingSq);
-            boolean isSpecial = flag == Move.FLAG_EN_PASSANT
-                    || flag == Move.FLAG_CASTLING_K
-                    || flag == Move.FLAG_CASTLING_Q;
-            boolean isPinned = (pinnedBB & (1L << from)) != 0L;
-
-            if (!inCheck && !isKingMove && !isSpecial && !isPinned) {
-                moves[legal++] = packed;   // fast path: always legal
-                continue;
+            boolean keep;
+            if (flag == Move.FLAG_EN_PASSANT || flag == Move.FLAG_CASTLING_K || flag == Move.FLAG_CASTLING_Q) {
+                board.makeMove(packed);
+                keep = !board.isColorKingInCheck(activeColor);
+                board.unmakeMove();
+            } else if (from == kingSq) {
+                // Without the king on its square, so a slider still sees the squares behind it.
+                keep = !board.isSquareAttackedBy(to, opponent, occupied ^ (1L << kingSq), enemyPawns);
+            } else {
+                // A pinned piece stays on the line through its king: the target is between them, or beyond the piece.
+                keep = (targets & (1L << to)) != 0L
+                        && ((pinned & (1L << from)) == 0L
+                        || (getBetween(kingSq, from) & (1L << to)) != 0L
+                        || (getBetween(kingSq, to) & (1L << from)) != 0L);
             }
-
-            // Slow path: verify via make/unmake
-            board.makeMove(packed);
-            if (!board.isColorKingInCheck(activeColor)) {
-                moves[legal++] = packed;
-            }
-            board.unmakeMove();
+            if (keep) moves[legal++] = packed;
         }
         return legal;
+    }
+
+    /** The enemy pieces giving check to the king on {@code kingSq}. */
+    private static long checkers(Board board, int kingSq, boolean white, long occupied, long enemyPawns) {
+        long queens = white ? board.getBlackQueens() : board.getWhiteQueens();
+        long rooks = (white ? board.getBlackRooks() : board.getWhiteRooks()) | queens;
+        long bishops = (white ? board.getBlackBishops() : board.getWhiteBishops()) | queens;
+        long knights = white ? board.getBlackKnights() : board.getWhiteKnights();
+        long king = 1L << kingSq;
+        // The squares an enemy pawn must stand on are the ones a pawn of the king's color on its square would attack.
+        long notA = king & ~0x0101010101010101L;
+        long notH = king & ~0x8080808080808080L;
+        long pawnSquares = white ? (notA >>> 9) | (notH >>> 7) : (notA << 7) | (notH << 9);
+        return (MagicBitboards.getRookAttacks(kingSq, occupied) & rooks)
+                | (MagicBitboards.getBishopAttacks(kingSq, occupied) & bishops)
+                | (AttackTables.KNIGHT_ATTACKS[kingSq] & knights)
+                | (pawnSquares & enemyPawns);
     }
 
     /** Static version of computePinnedPiecesBB; does not require a MovesGenerator instance. */
