@@ -221,3 +221,19 @@ B2b (`filterLegal` and its copy in `appendPawnCaptures` only, en passant and cas
  The first executions on a Windows host with PowerShell 7 then found a test fixture whose engine names did not match the script's, and error output wrapped by PowerShell's error view. Both were test problems, and the script was unchanged by them. `tools/selfplay_batch.ps1` prints a pass for a run in which Cute Chess plays no game; it is filed as #428.
 
 **Measurements:** From the committed files with draws and losses exchanged back (300 iterations each), mean Elo is -7.8 (`clop_kbrh_results.csv`, 64 games), -10.5 (`clop_queen_results.csv`, 64 games) and -65.0 (`clop_results.csv` and its byte identical copy, 16 games), against +44.4, +43.9 and +127.5 recorded. The corrected maxima are the size expected from the largest of 300 noisy samples, so no recorded pick is supported or refuted. Tools tests on WSL: 455, OK, 22 skipped (the PowerShell tests skip there). The test file on the Windows host with PowerShell 7.6 and Python 3.13: 36 of 36 pass in about 16 s, including the valid 100 iteration run and every rejection with its printed reason.
+
+### [2026-12-07] Deeper bench workloads: depth 16 extended tier, depth 20 milestone only (validation infrastructure; no engine change, no game)
+
+**Built:** `tools/native-bench-pairs.ps1` takes `-Depth` (default 13) and records it in its preflight and summary. Workload tiers are documented in `docs/engineering/performance-regression-gates.md`, with records in `docs/engineering/investigations/2026-12-07-deep-bench-qualification-data/`. Depth 13 and `sig-v070.tsv` are unchanged.
+
+**Decisions Made:** The existing `--bench [depth]` path and paired driver were reused, and no corpus, table size or new tool was added. Depth 16 becomes the extended tier for significant search or runtime changes, with the existing thresholds. Depth 20 is kept for single milestone profiling runs only, since one run takes over an hour and one position dominates it. Depths 17 to 19 were not measured, so no tier is proposed for them.
+
+**Broke / Fixed:** Nothing broke. The 16 MB table is under pressure at depth 16, so a table-sensitive position can drive a deep result; this is recorded as a reading rule, not changed.
+
+**Measurements:**
+
+- WSL, develop jar, exact node counts: 4,466,430 at depth 13 (equal to v0.7.0), 8,314,157 at 14, 19,869,199 at 15, 36,863,295 at 16. Largest position share 8.0 to 14.3 percent.
+- Depth 16 with 64 MB: 28,220,557 nodes, per-position ratio 0.30 to 8.65 against 16 MB, 10 of 31 best moves differ.
+- Depth 16 signatures of #425 and #431 equal develop on all 31 rows.
+- Native depth 16, develop jar against itself under two names, 5 rounds: median time ratio 0.999 (0.997 to 1.021), medians 114.5 s and 116.0 s, about 320,000 NPS. Preflight 5.4 percent CPU, 9,414 MiB free.
+- Native depth 20, one run: 1,258,005,254 nodes in 3,937,869 ms (319,463 NPS). Position 11 holds 27.5 percent of the nodes, positions 1 and 29 another 14.7 and 10.7. Preflight 5.2 percent CPU, 9,831 MiB free.
