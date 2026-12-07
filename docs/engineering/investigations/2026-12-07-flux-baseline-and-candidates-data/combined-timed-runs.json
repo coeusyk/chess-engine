@@ -1,0 +1,100 @@
+[
+    {
+        "pair":  1,
+        "variant":  "dev",
+        "nodes":  4466430,
+        "time_ms":  14091,
+        "nps":  316970
+    },
+    {
+        "pair":  1,
+        "variant":  "combined",
+        "nodes":  4466430,
+        "time_ms":  13991,
+        "nps":  319236
+    },
+    {
+        "pair":  2,
+        "variant":  "combined",
+        "nodes":  4466430,
+        "time_ms":  14080,
+        "nps":  317218
+    },
+    {
+        "pair":  2,
+        "variant":  "dev",
+        "nodes":  4466430,
+        "time_ms":  15146,
+        "nps":  294892
+    },
+    {
+        "pair":  3,
+        "variant":  "dev",
+        "nodes":  4466430,
+        "time_ms":  14947,
+        "nps":  298818
+    },
+    {
+        "pair":  3,
+        "variant":  "combined",
+        "nodes":  4466430,
+        "time_ms":  14069,
+        "nps":  317466
+    },
+    {
+        "pair":  4,
+        "variant":  "combined",
+        "nodes":  4466430,
+        "time_ms":  13925,
+        "nps":  320749
+    },
+    {
+        "pair":  4,
+        "variant":  "dev",
+        "nodes":  4466430,
+        "time_ms":  15079,
+        "nps":  296202
+    },
+    {
+        "pair":  5,
+        "variant":  "dev",
+        "nodes":  4466430,
+        "time_ms":  15299,
+        "nps":  291943
+    },
+    {
+        "pair":  5,
+        "variant":  "combined",
+        "nodes":  4466430,
+        "time_ms":  13852,
+        "nps":  322439
+    },
+    {
+        "pair":  6,
+        "variant":  "combined",
+        "nodes":  4466430,
+        "time_ms":  13324,
+        "nps":  335217
+    },
+    {
+        "pair":  6,
+        "variant":  "dev",
+        "nodes":  4466430,
+        "time_ms":  13855,
+        "nps":  322370
+    },
+    {
+        "pair":  7,
+        "variant":  "dev",
+        "nodes":  4466430,
+        "time_ms":  14877,
+        "nps":  300224
+    },
+    {
+        "pair":  7,
+        "variant":  "combined",
+        "nodes":  4466430,
+        "time_ms":  13715,
+        "nps":  325660
+    }
+]
