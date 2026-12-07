@@ -512,12 +512,13 @@ public class Searcher {
         timeManager.startNow();
         this.timeManager = timeManager;
         BooleanSupplier softStop = () -> externalStop.getAsBoolean() || timeManager.shouldStopSoft();
-        // The stop flag is read at every poll. The clock is read once in 1024 polls (about a millisecond of search),
-        // because nanoTime costs about thirty times the flag. An expired clock stays expired.
+        // The stop flag is read at every poll. The clock is read at the first poll, which the loop head makes before
+        // the first iteration, and then once in 1024 polls (about a millisecond of search), because nanoTime costs
+        // about thirty times the flag. An expired clock stays expired.
         int[] polls = {0};
         boolean[] expired = {false};
         BooleanSupplier hardStop = () -> externalStop.getAsBoolean() || expired[0]
-                || ((++polls[0] & 1023) == 0 && (expired[0] = timeManager.shouldStopHard()));
+                || ((polls[0]++ & 1023) == 0 && (expired[0] = timeManager.shouldStopHard()));
         return iterativeDeepening(board, maxDepth, softStop, hardStop, listener);
     }
 
@@ -627,7 +628,11 @@ public class Searcher {
         }
 
         for (int depth = effectiveStartDepth; depth <= effectiveMaxDepth; depth++) {
-            if ((nodeBudget != null && nodeBudget.isExhausted()) || shouldStopSoft.getAsBoolean()) {
+            // The soft limit only decides whether to start one more iteration. Before the first completes there is no
+            // searched answer to give back, and in a fresh process the setup before this point (class initialisation,
+            // the first move generation) can already have used it up, so only the hard stop applies until one does.
+            if ((nodeBudget != null && nodeBudget.isExhausted())
+                    || (depthReached == 0 ? shouldStopHard : shouldStopSoft).getAsBoolean()) {
                 aborted = true;
                 break;
             }
