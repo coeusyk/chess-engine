@@ -17,11 +17,14 @@ Pre-registered numbers (issue #410):
     defect is recovered, and the end vector is within 2 standard errors (about 28 Elo) of equal or better
 
 Usage:
-  python tuning_qualification.py null --log LOG --pgn PGN [--games 1000] [--candidate NAME]
+  python tuning_qualification.py null --log LOG --pgn PGN --candidate NAME
   python tuning_qualification.py planted --confirm-log LOG --confirm-pgn PGN --end-log LOG --end-pgn PGN
-      [--confirm-candidate NAME] [--end-candidate NAME]
+      --confirm-candidate NAME --end-candidate NAME
+The candidate names are required: the first engine of the Score line must be the candidate, so that a Score line from the
+production side cannot be read as the candidate's. The match sizes (1,000, 100 and 400 games) are fixed by this module and
+cannot be lowered from the command line.
 Exit status 0 only when the match is valid and the criterion is met; 1 for a failed criterion; 2 for a match that is not valid
-evidence (the criterion is then not evaluated).
+evidence (the criterion is then not evaluated) or for a missing argument.
 """
 
 from __future__ import annotations
@@ -78,18 +81,21 @@ def standard_error_elo(games: int) -> float:
     return ELO_SD_PER_GAME / math.sqrt(games)
 
 
-def from_validated(verdict: mv.RunVerdict, expected_games: int, candidate: Optional[str] = None) -> MatchResult:
+def from_validated(verdict: mv.RunVerdict, expected_games: int, candidate: str) -> MatchResult:
     """The counts of a match that match_validation accepted as complete with exactly `expected_games` games.
 
-    Raises NotValidEvidence otherwise, naming the reason. `candidate` names the engine whose side is wanted; the first engine
-    of the Score line must be it, so that the sides cannot be swapped silently."""
+    Raises NotValidEvidence otherwise, naming the reason. `candidate` names the engine whose side is wanted and is required:
+    the first engine of the Score line must be it, so that the sides cannot be swapped silently (a Score line from the
+    production side would turn a deficit into an apparent gain)."""
+    if not candidate:
+        raise NotValidEvidence("the candidate engine name is required, so that the side of the Score line is checked")
     if not verdict.success or verdict.score is None:
         raise NotValidEvidence(verdict.describe())
     engine, wins, losses, draws = verdict.score
     result = MatchResult(wins, losses, draws)
     if result.games != expected_games:
         raise NotValidEvidence(f"{result.games} games, expected {expected_games}")
-    if candidate is not None and engine != candidate:
+    if engine != candidate:
         raise NotValidEvidence(f"the Score line is from '{engine}', expected the candidate '{candidate}'")
     return result
 
@@ -153,30 +159,31 @@ def engine_args_differences(a: Sequence[str], b: Sequence[str]) -> List[str]:
     return out or ["the arguments are in a different order"]
 
 
-def _validate(log: str, pgn: str, games: int, candidate: Optional[str]) -> MatchResult:
+def _validate(log: str, pgn: str, games: int, candidate: str) -> MatchResult:
     verdict = mv.classify_files(log, pgn, games)
     return from_validated(verdict, games, candidate)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    # The match sizes are the pre-registered constants of this module and have no command line option, so a run cannot
+    # lower them. Tests that need a small fixture patch the module constants, which is the only way to change them.
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="stage", required=True)
     n = sub.add_parser("null")
     n.add_argument("--log", required=True)
     n.add_argument("--pgn", required=True)
-    n.add_argument("--games", type=int, default=NULL_GAMES)
-    n.add_argument("--candidate")
+    n.add_argument("--candidate", required=True, help="Engine name whose side of the Score line is scored.")
     d = sub.add_parser("planted")
     d.add_argument("--confirm-log", required=True)
     d.add_argument("--confirm-pgn", required=True)
     d.add_argument("--end-log", required=True)
     d.add_argument("--end-pgn", required=True)
-    d.add_argument("--confirm-candidate", help="Engine name of the defective build in the confirmation match.")
-    d.add_argument("--end-candidate", help="Engine name of the end vector in the 400-game match.")
+    d.add_argument("--confirm-candidate", required=True, help="Engine name of the defective build in the confirmation match.")
+    d.add_argument("--end-candidate", required=True, help="Engine name of the end vector in the 400-game match.")
     args = p.parse_args(argv)
     try:
         if args.stage == "null":
-            verdict = null_match_verdict(_validate(args.log, args.pgn, args.games, args.candidate), args.games)
+            verdict = null_match_verdict(_validate(args.log, args.pgn, NULL_GAMES, args.candidate), NULL_GAMES)
         else:
             confirmed = _validate(args.confirm_log, args.confirm_pgn, CONFIRM_GAMES, args.confirm_candidate)
             confirm = defect_confirmation_verdict(confirmed)

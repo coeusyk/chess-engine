@@ -4,6 +4,8 @@ the refusal to count a match that is not valid evidence. No game is played. Matc
 failing match is needed, because no real run that failed in each way was captured. The 1,000, 100 and 400 game
 verdicts are exercised on counts, since a valid match of that size is not in the repository."""
 
+import contextlib
+import io
 import math
 import re
 import shutil
@@ -12,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -147,7 +150,12 @@ class ValidatedEvidence(unittest.TestCase):
 
     def test_a_match_of_another_size_than_the_one_asked_for_is_refused(self):
         with self.assertRaisesRegex(tq.NotValidEvidence, "30 games, expected 1000"):
-            tq.from_validated(self.verdict(), 1000)
+            tq.from_validated(self.verdict(), 1000, "NEW")
+
+    def test_a_missing_candidate_name_is_refused_so_the_side_is_always_checked(self):
+        for missing in ("", None):
+            with self.assertRaisesRegex(tq.NotValidEvidence, "candidate engine name is required"):
+                tq.from_validated(self.verdict(), 30, missing)
 
 
 class NullSymmetry(unittest.TestCase):
@@ -171,28 +179,150 @@ class NullSymmetry(unittest.TestCase):
         self.assertEqual(["the arguments are in a different order"], tq.engine_args_differences(self.A, b))
 
 
+NEW_FIRST_LOG = HEAD_LOG  # Score of NEW vs OLD: 13 - 3 - 14, NEW is +120 Elo
+OLD_FIRST_LOG = HEAD_LOG.replace("Score of NEW vs OLD: 13 - 3 - 14  [0.667] 30",
+                                 "Score of OLD vs NEW: 3 - 13 - 14  [0.333] 30")  # the same games, OLD is -120 Elo
+NO_GAME_LOG = "Indexing opening suite...\n"
+
+# The match sizes are fixed constants of the module with no command line option. The tests that use the 30-game fixture
+# patch the constants, which is the only way to change them. 1.0 standard error makes the fixture's 120 Elo a confirmed deficit.
+NULL_SMALL = {"NULL_GAMES": 30}
+PLANTED_SMALL = {"CONFIRM_GAMES": 30, "END_GAMES": 30, "CONFIRM_STANDARD_ERRORS": 1.0}
+
+
+def run_main(*args, patches=None):
+    """tuning_qualification.main in this process, with module constants patched for the test. Returns (exit code, output)."""
+    out = io.StringIO()
+    with contextlib.ExitStack() as stack:
+        for name, value in (patches or {}).items():
+            stack.enter_context(mock.patch.object(tq, name, value))
+        stack.enter_context(contextlib.redirect_stdout(out))
+        stack.enter_context(contextlib.redirect_stderr(out))
+        try:
+            code = tq.main(list(args))
+        except SystemExit as e:  # argparse errors
+            code = e.code
+    return code, out.getvalue()
+
+
+def planted(confirm_log, end_log, confirm_candidate, end_candidate, end_pgn=HEAD_PGN, patches=PLANTED_SMALL):
+    with tempfile.TemporaryDirectory() as tmp:
+        files = {}
+        for name, text in (("confirm.log", confirm_log), ("confirm.pgn", HEAD_PGN), ("end.log", end_log), ("end.pgn", end_pgn)):
+            files[name] = Path(tmp) / name
+            files[name].write_text(text, encoding="utf-8")
+        return run_main("planted", "--confirm-log", str(files["confirm.log"]), "--confirm-pgn", str(files["confirm.pgn"]),
+                        "--end-log", str(files["end.log"]), "--end-pgn", str(files["end.pgn"]),
+                        "--confirm-candidate", confirm_candidate, "--end-candidate", end_candidate, patches=patches)
+
+
+def null(log_text, candidate, pgn_text=HEAD_PGN, patches=NULL_SMALL):
+    with tempfile.TemporaryDirectory() as tmp:
+        log, pgn = Path(tmp) / "m.log", Path(tmp) / "m.pgn"
+        log.write_text(log_text, encoding="utf-8")
+        pgn.write_text(pgn_text, encoding="utf-8")
+        return run_main("null", "--log", str(log), "--pgn", str(pgn), "--candidate", candidate, patches=patches)
+
+
 class CommandLine(unittest.TestCase):
     def test_a_valid_match_that_misses_the_criterion_exits_one(self):
         # The real 30-game match scores 66.7 percent, far outside the null tolerance.
-        code, out = run_cli("null", "--games", "30", "--candidate", "NEW")
+        code, out = null(NEW_FIRST_LOG, "NEW")
         self.assertEqual(1, code, out)
         self.assertTrue(out.startswith("FAIL score 66.67 percent"), out)
 
     def test_a_match_that_is_not_valid_evidence_exits_two_and_evaluates_nothing(self):
-        code, out = run_cli("null", "--games", "32", "--candidate", "NEW")
+        code, out = null(NEW_FIRST_LOG, "NEW", patches={"NULL_GAMES": 32})
         self.assertEqual(2, code, out)
         self.assertTrue(out.startswith("NOT VALID EVIDENCE"), out)
         self.assertNotIn("PASS", out)
         self.assertNotIn("FAIL", out)
 
     def test_a_run_with_no_game_exits_two(self):
-        code, out = run_cli("null", "--games", "30", log_text="Indexing opening suite...\n", pgn_text="")
+        code, out = null(NO_GAME_LOG, "NEW", pgn_text="")
         self.assertEqual(2, code, out)
 
     def test_the_wrong_side_exits_two(self):
-        code, out = run_cli("null", "--games", "30", "--candidate", "OLD")
+        code, out = null(NEW_FIRST_LOG, "OLD")
         self.assertEqual(2, code, out)
         self.assertIn("expected the candidate 'OLD'", out)
+
+    def test_the_registered_match_size_cannot_be_lowered_from_the_command_line(self):
+        # A 30-game match is not a 1,000-game null match, and the option that used to say otherwise is gone.
+        code, out = null(NEW_FIRST_LOG, "NEW", patches={})
+        self.assertEqual(2, code, out)
+        self.assertTrue(out.startswith("NOT VALID EVIDENCE"), out)
+        code, out = run_main("null", "--log", "x", "--pgn", "y", "--candidate", "NEW", "--games", "2")
+        self.assertEqual(2, code, out)
+        self.assertIn("unrecognized arguments: --games", out)
+        self.assertNotIn("PASS", out)
+
+    def test_the_script_itself_rejects_a_lowered_match_size(self):
+        # One real process, as the harness would start it: the removed option is an error, not a weaker rule.
+        code, out = run_cli("null", "--games", "2", "--candidate", "NEW")
+        self.assertEqual(2, code, out)
+        self.assertNotIn("PASS", out)
+
+    def test_the_candidate_names_are_required(self):
+        for args in (("null", "--log", "x", "--pgn", "y"),
+                     ("planted", "--confirm-log", "a", "--confirm-pgn", "b", "--end-log", "c", "--end-pgn", "d",
+                      "--confirm-candidate", "NEW"),
+                     ("planted", "--confirm-log", "a", "--confirm-pgn", "b", "--end-log", "c", "--end-pgn", "d",
+                      "--end-candidate", "NEW")):
+            code, out = run_main(*args)
+            self.assertEqual(2, code, out)
+            self.assertIn("required", out)
+            self.assertNotIn("PASS", out)
+
+
+class PlantedCommandLine(unittest.TestCase):
+    """The planted defect stage end to end on the real 30-game fixture, with the sizes patched to 30 games."""
+
+    def test_a_confirmed_defect_and_a_recovering_end_vector_pass(self):
+        # OLD is the defective build (-120 Elo in the confirmation), NEW the end vector (+120 against production).
+        code, out = planted(OLD_FIRST_LOG, NEW_FIRST_LOG, "OLD", "NEW")
+        self.assertEqual(0, code, out)
+        self.assertIn("PASS defect confirmation: defect deficit 120.4 Elo", out)
+        # The deficit enters the recovery rule with a positive sign: 120.4 + 120.4 recovered.
+        self.assertIn("recovered 240.8 of 120.4", out)
+
+    def test_a_failed_confirmation_exits_one_before_the_end_match_is_read(self):
+        # NEW scores +120, so the "defective" build is not a deficit. The end files do not exist and are never opened.
+        with tempfile.TemporaryDirectory() as tmp:
+            log, pgn = Path(tmp) / "c.log", Path(tmp) / "c.pgn"
+            log.write_text(NEW_FIRST_LOG, encoding="utf-8")
+            pgn.write_text(HEAD_PGN, encoding="utf-8")
+            code, out = run_main("planted", "--confirm-log", str(log), "--confirm-pgn", str(pgn),
+                                 "--end-log", str(Path(tmp) / "missing.log"), "--end-pgn", str(Path(tmp) / "missing.pgn"),
+                                 "--confirm-candidate", "NEW", "--end-candidate", "NEW", patches=PLANTED_SMALL)
+        self.assertEqual(1, code, out)
+        self.assertTrue(out.startswith("FAIL defect confirmation"), out)
+        self.assertNotIn("recovered", out)
+
+    def test_an_end_match_whose_score_line_is_the_production_side_is_refused(self):
+        # The production-first listing turns a worse vector into an apparent gain. The end candidate is named and checked.
+        code, out = planted(OLD_FIRST_LOG, OLD_FIRST_LOG, "OLD", "NEW")
+        self.assertEqual(2, code, out)
+        self.assertIn("expected the candidate 'NEW'", out)
+        self.assertNotIn("PASS defect result", out)
+
+    def test_an_end_vector_that_is_worse_than_production_fails_when_its_own_side_is_scored(self):
+        # The same OLD-first end match scored as the end vector itself: -120 Elo recovers nothing.
+        code, out = planted(OLD_FIRST_LOG, OLD_FIRST_LOG, "OLD", "OLD")
+        self.assertEqual(1, code, out)
+        self.assertTrue(out.rstrip().rsplit("\n", 1)[-1].startswith("FAIL end vector -120.4 Elo"), out)
+
+    def test_an_end_match_that_is_not_valid_evidence_exits_two_after_a_passed_confirmation(self):
+        code, out = planted(OLD_FIRST_LOG, NO_GAME_LOG, "OLD", "NEW", end_pgn="")
+        self.assertEqual(2, code, out)
+        self.assertTrue(out.startswith("PASS defect confirmation"), out)
+        self.assertIn("NOT VALID EVIDENCE", out)
+        self.assertNotIn("recovered", out)
+
+    def test_the_planted_match_sizes_are_the_registered_ones_unless_a_test_patches_them(self):
+        code, out = planted(OLD_FIRST_LOG, NEW_FIRST_LOG, "OLD", "NEW", patches={})
+        self.assertEqual(2, code, out)
+        self.assertTrue(out.startswith("NOT VALID EVIDENCE"), out)
 
 
 class OldScriptIsMarked(unittest.TestCase):
