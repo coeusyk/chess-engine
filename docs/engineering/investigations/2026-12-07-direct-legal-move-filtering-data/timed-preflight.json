@@ -1,0 +1,6 @@
+{
+    "max_cpu":  15,
+    "free_mib":  9260,
+    "min_free_mib":  4096,
+    "cpu_mean_percent":  7.7
+}

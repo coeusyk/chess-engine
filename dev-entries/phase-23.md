@@ -221,3 +221,26 @@ B2b (`filterLegal` and its copy in `appendPawnCaptures` only, en passant and cas
  The first executions on a Windows host with PowerShell 7 then found a test fixture whose engine names did not match the script's, and error output wrapped by PowerShell's error view. Both were test problems, and the script was unchanged by them. `tools/selfplay_batch.ps1` prints a pass for a run in which Cute Chess plays no game; it is filed as #428.
 
 **Measurements:** From the committed files with draws and losses exchanged back (300 iterations each), mean Elo is -7.8 (`clop_kbrh_results.csv`, 64 games), -10.5 (`clop_queen_results.csv`, 64 games) and -65.0 (`clop_results.csv` and its byte identical copy, 16 games), against +44.4, +43.9 and +127.5 recorded. The corrected maxima are the size expected from the largest of 300 noisy samples, so no recorded pick is supported or refuted. Tools tests on WSL: 455, OK, 22 skipped (the PowerShell tests skip there). The test file on the Windows host with PowerShell 7.6 and Python 3.13: 36 of 36 pass in about 16 s, including the valid 100 iteration run and every rejection with its printed reason.
+
+### [2026-12-07] Direct legal move filtering (#400; offline functional checks, native time to depth and profile, nothing merged)
+
+**Built:** Branch `perf/direct-legality`, commit `8e697e2` on develop `bc9fd94` (historically B2b). `MovesGenerator.filterLegal` takes a range and decides legality from bitboards: king moves with the king lifted off the occupancy, other moves from a check mask and a pin test. `appendPawnCaptures` calls it instead of keeping a copy. En passant and castling are still made and unmade. `tools/FilterLegalDiff.java` compares the four int[] generators of two jars, and `MovesGeneratorLegalityTest` is new. Evidence is in `docs/engineering/investigations/2026-12-07-direct-legal-move-filtering-data/`.
+
+**Decisions Made:** `hasLegalMove`, a between-squares table, knight and king generation from attack tables and sharing the pin mask in quiescence stay out. A JUnit test was added because `Perft` walks the object based generator, so perft never ran the changed code. The test has four parts:
+
+- Reference perft counts through `generate`. They are the independent evidence for pins.
+- A set comparison with the object based generator over random games. It is independent for checks, king moves, en passant and castling only, because that generator finds pins with a copy of the same logic.
+- `generateCaptures` must equal the captures, en passant captures and queen promotions of the legal list of `generate`.
+- The exact order of `generate` is frozen on four positions, because otherwise only the two-jar tool, which cannot run in CI, checks order.
+
+**Broke / Fixed:** The candidate was rebased from the unmerged Pre-move Pruning commit onto develop and every check was rerun. An independent review accepted the implementation and found three gaps in the first version of the test:
+
+- It claimed the object generator as an oracle for pins.
+- It never checked that the capture generators return every legal capture.
+- It asserted no order.
+
+They were fixed in the test only, with main sources unchanged. Seeded defects make the test fail: no king lift, no pin test, `generateCaptures` dropping its last move, and two moves swapped in the filter.
+
+**Measurements:** engine-core 732 and engine-uci 111 tests pass (6 and 8 skipped), `SearchRegressionSuite` 3 of 3. FilterLegalDiff against a jar built from bc9fd94, 2000 games per start: identical over 2,185,712 positions (118,598 in check, 4,277 double checks, 6,690 rejected en passant captures, 115,072 capture-promotions). The 31 position signature at depth 13 equals `sig-v070.tsv` on all 31 rows. Native paired time to depth 13 against develop bc9fd94, 7 rounds, 4,466,430 nodes in every run: median ratio 0.854 (0.811 to 0.890), PASS, median NPS 347,961 against 302,686 (paired NPS ratio 1.171). Preflight 9.3 percent CPU, 9,905 MiB free, floor 4,096 MiB. Profile: `filterLegal` inclusive 17.7 to 7.1 percent of samples, make and unmake called from it 13.7 percent to below 1.2. Timed path (fixed depth 13 under a one hour movetime, 7 rounds, three builds rotated, measured in the session of PR #427 on the same develop and legality jars): median ratio 0.838 (0.787 to 0.855), PASS, same nodes, median NPS 412,184 against 347,015, preflight 7.7 percent CPU and 9,260 MiB free.
+
+**Findings and recommendation:** Accept. After this change the largest remaining source of make and unmake is SEE, at 13.2 percent of samples, so a static exchange evaluation without make and unmake (historically B3) is the next runtime candidate. Self time in `Board.getPieceFromBitboards` (7.8 percent) is the next after it.
