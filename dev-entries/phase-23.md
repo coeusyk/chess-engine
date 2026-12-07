@@ -291,3 +291,19 @@ They were fixed in the test only, with main sources unchanged. Seeded defects ma
 **Measurements:** 20 fresh processes per limit on WSL2, `uci`, `isready`, `position startpos`, then the `go`; depth is the last `info depth`, elapsed is from sending `go` to reading `bestmove` and includes the pipe and the harness (about 15 ms over the engine's own figure). `movetime 50`: #427 build depth 0 in 20 of 20 (median 62 ms), this build depth 5 to 6 in 20 of 20 (median 37 ms, hard limit 20 ms). `wtime 100 btime 100`: #427 depth 0 in 20 of 20 (67 ms), this build depth 6 to 7 (52 ms). `wtime 1000 btime 1000`: depth 1 against depth 8 to 9 (70 ms both). `movetime 150`: depth 8 to 9 against depth 10. `movetime 1`: depth 0 in 20 of 20 on both. The readyok round trip took 69 ms median with the warm-up. Signature at depth 13, hash 16: identical to `sig-v070.tsv` on all 31 rows, 4,466,430 nodes. engine-core 743 tests (6 skipped), engine-uci 113 (8 skipped), chess-engine-api 43, all pass. Not measured here: native Windows timing, which is scheduled separately.
 
 **Findings and recommendation:** Accept as the second step of #424. It closes the setup-on-the-clock part for every limit longer than the search start-up itself and enforces the hard limit inside depth 1. It leaves `movetime 1` at the fallback, which is the intended behaviour, and a warm-up cost of about 70 ms at the first `isready`.
+
+### [2026-12-07] Deeper bench workloads: depth 16 extended tier, depth 20 milestone only (validation infrastructure; no engine change, no game)
+
+**Built:** `tools/native-bench-pairs.ps1` takes `-Depth` (default 13) and records it in its preflight and summary. Workload tiers are documented in `docs/engineering/performance-regression-gates.md`, with records in `docs/engineering/investigations/2026-12-07-deep-bench-qualification-data/`. Depth 13 and `sig-v070.tsv` are unchanged.
+
+**Decisions Made:** The existing `--bench [depth]` path and paired driver were reused, and no corpus, table size or new tool was added. Depth 16 becomes the extended tier for significant search or runtime changes, with the existing thresholds. Depth 20 is used for single milestone profiling runs. Paired full-corpus testing at depth 20 is currently impractical (one run takes over an hour, a 5 round paired session about 11 hours, and one position dominates the nodes), which describes present cost and is not a permanent rule. Depths 17 to 19 were not measured, and no further depths are to be qualified now.
+
+**Broke / Fixed:** Nothing broke. The 16 MB table is under pressure at depth 16, so a table-sensitive position can drive a deep result; this is recorded as a reading rule, not changed.
+
+**Measurements:**
+
+- WSL, develop jar, exact node counts: 4,466,430 at depth 13 (equal to v0.7.0), 8,314,157 at 14, 19,869,199 at 15, 36,863,295 at 16. Largest position share 8.0 to 14.3 percent.
+- Depth 16 with 64 MB: 28,220,557 nodes, per-position ratio 0.30 to 8.65 against 16 MB, 10 of 31 best moves differ.
+- Depth 16 signatures of #425 and #431 equal develop on all 31 rows.
+- Native depth 16, develop jar against itself under two names, 5 rounds: median time ratio 0.999 (0.997 to 1.021), medians 114.5 s and 116.0 s, about 320,000 NPS. Preflight 5.4 percent CPU, 9,414 MiB free.
+- Native depth 20, one run: 1,258,005,254 nodes in 3,937,869 ms (319,463 NPS). Position 11 holds 27.5 percent of the nodes, positions 1 and 29 another 14.7 and 10.7. Preflight 5.2 percent CPU, 9,831 MiB free.
