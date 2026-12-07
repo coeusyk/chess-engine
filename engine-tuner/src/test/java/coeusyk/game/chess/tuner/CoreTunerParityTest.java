@@ -264,6 +264,27 @@ class CoreTunerParityTest {
             if (mopUpActive(board)) continue;
             assertEquals(0.0f, TunerEvaluator.buildFeatures(TunerPosition.from(board), 0.5f).fixedOffset, fen);
         }
+        // Constructed positions at phase 8 or below with the material difference under the threshold. The tuner does
+        // ask the production MopUp for these, so the branch where the term is computed and comes back zero is exercised.
+        String[] lowPhase = {
+                "4k2r/8/8/8/8/8/P7/R3K3 w - - 0 1",
+                "r3k3/p7/8/8/8/8/8/R3K3 b - - 0 1",
+                "r3k3/8/8/8/8/8/8/R3K3 w - - 0 1",
+                "4k3/8/8/8/8/2B5/1n6/4K3 w - - 0 1",
+                "r3k3/1b6/8/8/8/8/P7/R3K3 w - - 0 1",
+                "4kn2/8/8/8/8/8/8/R3K3 b - - 0 1",
+                "r3k3/pp6/8/8/8/8/PP6/R3K3 w - - 0 1"
+        };
+        double[] params = EvalParams.extractFromCurrentEval();
+        Evaluator evaluator = new Evaluator();
+        for (String fen : lowPhase) {
+            Board board = new Board(fen);
+            assertTrue(phaseOf(board) <= TunerEvaluator.MOP_UP_PHASE_LIMIT, "phase above the limit: " + fen);
+            assertEquals(0, MopUp.evaluate(board, phaseOf(board)), "mop-up must be inactive: " + fen);
+            assertEquals(0, TunerEvaluator.mopUp(TunerPosition.from(board), phaseOf(board)), fen);
+            assertEquals(0.0f, TunerEvaluator.buildFeatures(TunerPosition.from(board), 0.5f).fixedOffset, fen);
+            assertEquals(coreWhitePov(evaluator, fen), tunerWhitePov(params, fen), fen);
+        }
     }
 
     @Test

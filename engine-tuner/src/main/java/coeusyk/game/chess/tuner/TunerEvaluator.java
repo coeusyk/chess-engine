@@ -16,11 +16,16 @@ import java.util.List;
  * regardless of the side to move. This matches the convention expected by MSE
  * computation, where outcome is also stored as White's result (1.0 / 0.5 / 0.0).
  *
- * <p>Mop-up has no tunable parameters, so it is a fixed offset: the production {@code MopUp} term is added
- * to the endgame score in {@link #evaluateStatic(PositionData, double[])}, and as a constant in the feature
- * objective ({@link PositionFeatures#fixedOffset}), so it never moves with the parameters. It was left out
- * before #411, which made the tuner differ from the production evaluator by 49 to 52 cp on the positions where
- * it is active (14.2 percent of {@code data/quiet-labeled.epd}).
+ * <p>Mop-up has no parameter of its own and is added as a fixed offset: the production {@code MopUp} term is
+ * added to the endgame score in {@link #evaluateStatic(PositionData, double[])}, and as a precomputed value in the
+ * feature objective ({@link PositionFeatures#fixedOffset}). Whether it is active is decided by
+ * {@code MopUp.evaluate} from {@code Evaluator.egMaterialValue}, which reads the compiled production
+ * endgame material values that the tuner also tunes. The offset is therefore frozen at the production material
+ * values and does not follow a candidate that moves them, so a lopsided ending near the activation threshold at
+ * phase 8 or below (for example a queen against a rook and a pawn at a difference of 396) can be active under
+ * production and inactive under a candidate, or the reverse. This bears on #411 criterion 2. It was left out before
+ * #411, which made the tuner differ from the production evaluator by 49 to 52 cp on the positions where it is
+ * active (14.2 percent of {@code data/quiet-labeled.epd}).
  */
 public final class TunerEvaluator {
 
@@ -151,8 +156,10 @@ public final class TunerEvaluator {
     /**
      * The production mop-up term for this position: White-positive, added to the endgame score before the phase
      * interpolation, zero unless the phase is low and the material is lopsided. It comes from the production
-     * {@link MopUp}, which depends on no tunable parameter. Only a {@link TunerPosition} or a board-backed position
-     * can supply a {@code Board}, and every position the tuner builds is one of the two.
+     * {@link MopUp}, which has no parameter of its own but reads the compiled production endgame material values
+     * ({@code Evaluator.egMaterialValue}), so it is frozen at those values and not at the candidate's (see the class
+     * comment and #411 criterion 2). Only a {@link TunerPosition} or a board-backed position can supply a
+     * {@code Board}, and every position the tuner builds is one of the two.
      */
     static int mopUp(PositionData pos, int phase) {
         if (phase > MOP_UP_PHASE_LIMIT) {
@@ -288,7 +295,8 @@ public final class TunerEvaluator {
 
     /**
      * Mean squared error over all positions using {@link #evaluateStatic(PositionData, double[])}
-     * (integer evaluation without qsearch, matching production arithmetic aside from MopUp).
+     * (integer evaluation without qsearch, matching production arithmetic including the mop-up term, which is
+     * frozen at the production material values; see the class comment).
      */
     public static double computeStaticMse(List<LabelledPosition> positions, double[] params, double k) {
         return positions.parallelStream()
@@ -980,7 +988,8 @@ public final class TunerEvaluator {
         }
 
         float oppMgTaper = ksData[8] != 0 ? mgTaper : 0.0f;
-        // Mop-up enters the endgame score, so its weight is the endgame taper. A constant: no parameter moves it.
+        // Mop-up enters the endgame score, so its weight is the endgame taper. The value is fixed at the production
+        // material values, so no parameter moves it (a candidate that moves the endgame material does not move it either).
         float mopUpOffset = egTaper * mopUp(pos, phase);
         return new PositionFeatures(outcome, phase, indices, weights,
                 (short) ksData[0], (short) ksData[1],

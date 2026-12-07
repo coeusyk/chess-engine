@@ -78,8 +78,11 @@ public final class PositionFeatures {
     }
 
     /**
-     * A constant added to the evaluation that no parameter moves: the production mop-up term at its endgame taper
-     * (#411). Zero for every position where mop-up is inactive, so those evaluations are unchanged.
+     * A value added to the evaluation that no tuned parameter moves: the production mop-up term at its endgame taper
+     * (#411). It is computed once, at the production endgame material values ({@code MopUp} reads them through
+     * {@code Evaluator.egMaterialValue}), so it does not follow a candidate that moves those values and can differ
+     * from the production term near the activation threshold (see {@link TunerEvaluator}, #411 criterion 2). Zero for
+     * every position where mop-up is inactive, so those evaluations are unchanged.
      */
     final float fixedOffset;
 
