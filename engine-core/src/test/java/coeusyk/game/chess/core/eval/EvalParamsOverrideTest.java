@@ -27,8 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The override file is how parameters are moved during tuning, so it must fail closed (a mistyped key can never play as
- * the baseline) and every key it accepts must actually change something (issue #409). The per key test is the proof of
- * application that needs no game.
+ * the baseline) and every evaluation key it accepts must change a static score (issue #409). The per key test is the
+ * proof of application that needs no game. The two contempt keys are search parameters and are only checked for being
+ * written.
  */
 class EvalParamsOverrideTest {
 
@@ -172,6 +173,29 @@ class EvalParamsOverrideTest {
 
     static Stream<String> keys() {
         return EvalParams.specs().stream().map(EvalParams.Spec::key);
+    }
+
+    /**
+     * The value of the public field a key names, read without the spec's own getter: a getter and setter swapped
+     * together between two specs would otherwise pass every test here.
+     */
+    private static int namedField(String key) throws ReflectiveOperationException {
+        if (key.startsWith("PASSED_")) {
+            int rank = Integer.parseInt(key.substring(key.lastIndexOf('_') + 1));
+            return (key.startsWith("PASSED_MG_")
+                    ? EvalParams.PASSED_PAWN_RANK_BONUS_MG : EvalParams.PASSED_PAWN_RANK_BONUS_EG)[rank];
+        }
+        return EvalParams.class.getField(key).getInt(null);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("keys")
+    void aKeyWritesTheFieldItNames(String key) throws Exception {
+        EvalParams.Spec spec = EvalParams.specs().stream().filter(s -> s.key().equals(key)).findFirst().orElseThrow();
+        EvalParams.loadOverrides(file(key + "=" + spec.min()));
+        assertEquals(spec.min(), namedField(key));
+        EvalParams.loadOverrides(file(key + "=" + spec.max()));
+        assertEquals(spec.max(), namedField(key));
     }
 
     /**

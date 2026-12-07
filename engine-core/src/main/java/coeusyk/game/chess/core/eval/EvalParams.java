@@ -106,7 +106,8 @@ public final class EvalParams {
      * repetition/50-move draws when the side to move holds an advantage exceeding
      * {@link #CONTEMPT_THRESHOLD}.  This is the default of a bare {@code Searcher}
      * ({@code Searcher.DEFAULT_CONTEMPT_CP}). The UCI {@code Contempt} option does not use it: the
-     * UCI front end starts at 0 and passes its own value to every searcher (#278).
+     * UCI front end starts at 0 and passes its own value to every searcher (#278). A {@code CONTEMPT_VALUE}
+     * override therefore has no effect on a UCI engine, which says so at startup.
      */
     public static int CONTEMPT_VALUE = 50;
 

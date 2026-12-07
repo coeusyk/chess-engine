@@ -207,6 +207,10 @@ public class UciApplication {
                 try {
                     java.util.Map<String, Integer> applied = EvalParams.loadOverrides(p);
                     System.err.println("info string param-overrides applied: " + applied);
+                    if (applied.containsKey("CONTEMPT_VALUE")) {
+                        System.err.println("info string WARNING: CONTEMPT_VALUE has no effect under UCI,"
+                                + " use the Contempt option");
+                    }
                 } catch (IllegalArgumentException e) {
                     failStartup(e.getMessage());
                 }
