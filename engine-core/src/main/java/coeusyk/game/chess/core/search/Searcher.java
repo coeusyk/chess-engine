@@ -512,7 +512,12 @@ public class Searcher {
         timeManager.startNow();
         this.timeManager = timeManager;
         BooleanSupplier softStop = () -> externalStop.getAsBoolean() || timeManager.shouldStopSoft();
-        BooleanSupplier hardStop = () -> externalStop.getAsBoolean() || timeManager.shouldStopHard();
+        // The stop flag is read at every poll. The clock is read once in 1024 polls (about a millisecond of search),
+        // because nanoTime costs about thirty times the flag. An expired clock stays expired.
+        int[] polls = {0};
+        boolean[] expired = {false};
+        BooleanSupplier hardStop = () -> externalStop.getAsBoolean() || expired[0]
+                || ((++polls[0] & 1023) == 0 && (expired[0] = timeManager.shouldStopHard()));
         return iterativeDeepening(board, maxDepth, softStop, hardStop, listener);
     }
 
