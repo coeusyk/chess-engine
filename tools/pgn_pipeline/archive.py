@@ -405,6 +405,21 @@ def run_pgn_replayer(pgn_path: Path, engine_jar: Path, java_cmd: str, timeout: O
 def recover_engine_revisions(pgn_path: Path) -> Dict[str, Any]:
     """Recover engine revision commits and JAR hashes from sibling experiment manifests."""
     parent = pgn_path.parent
+    # Informal hand-played games (tools/stamp_manual_games.py): build.json sits in the build folder, one level above the
+    # session folder that holds the PGN files.
+    for build_file in (parent / "build.json", parent.parent / "build.json"):
+        if build_file.is_file():
+            try:
+                build = json.loads(build_file.read_text(encoding="utf-8")).get("build", {})
+                return {
+                    "status": "recovered",
+                    "manifest_file": build_file.name,
+                    "kind": "informal",
+                    "vex_commit": build.get("commit"),
+                    "vex_jar_sha256": build.get("jar_sha256"),
+                }
+            except Exception:
+                pass
     prov = parent / "provenance.json"
     if prov.is_file():
         try:
