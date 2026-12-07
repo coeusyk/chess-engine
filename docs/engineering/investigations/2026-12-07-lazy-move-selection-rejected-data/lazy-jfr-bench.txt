@@ -1,0 +1,42 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+[0.254s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[0.254s][info][jfr,startup] 
+[0.254s][info][jfr,startup] Use jcmd 414984 JFR.dump name=1 to copy recording data to file.
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation off
+   1/31  nodes=177260        depth=13
+   2/31  nodes=276411        depth=13
+   3/31  nodes=9103          depth=13
+   4/31  nodes=220907        depth=13
+   5/31  nodes=83890         depth=13
+   6/31  nodes=188063        depth=13
+   7/31  nodes=91808         depth=13
+   8/31  nodes=191602        depth=13
+   9/31  nodes=168079        depth=13
+  10/31  nodes=61529         depth=13
+  11/31  nodes=320008        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=20544         depth=13
+  14/31  nodes=72902         depth=13
+  15/31  nodes=201490        depth=13
+  16/31  nodes=92444         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167524        depth=13
+  19/31  nodes=355863        depth=13
+  20/31  nodes=159751        depth=13
+  21/31  nodes=34955         depth=13
+  22/31  nodes=230323        depth=13
+  23/31  nodes=79920         depth=13
+  24/31  nodes=83234         depth=13
+  25/31  nodes=40892         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=37202         depth=13
+  28/31  nodes=60436         depth=13
+  29/31  nodes=101502        depth=13
+  30/31  nodes=346267        depth=13
+  31/31  nodes=272815        depth=13
+
+Nodes searched: 4466430
+Time  : 9138 ms
+NPS   : 488775
+Eval time: 0.0% | Accumulator-update time: 0.0% | PV evals: 22259 | Cut evals: 12345131
+Search-only: 9052635000 ns | nodes=4466430 | qnodes=7048111 | reached-depth=13..13 | nps=493384
