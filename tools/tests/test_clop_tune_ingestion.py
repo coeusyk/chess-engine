@@ -16,6 +16,7 @@ line that comes back. The tests pin three things.
    not captured.
 """
 
+import json
 import os
 import re
 import shutil
@@ -318,13 +319,21 @@ class ScriptExecution(unittest.TestCase):
         (tmp / "candidate.jar").write_bytes(b"candidate")
         if existing_csv is not None:
             (out / csv).write_text(existing_csv, encoding="utf-8", newline="\n")
+        # The script's parameters travel as JSON in the environment and are splatted by name. The wrapper switches
+        # PowerShell to plain output (no ANSI colour) and the classic error view (no gutter, no wrapped excerpt), so the
+        # messages the tests match on are the exact text the script wrote.
+        script_args = {"Params": str(tmp / "params.json"), "BaselineJar": str(tmp / "baseline.jar"),
+                       "CandidateJar": str(tmp / "candidate.jar"), "Iterations": 100, "GamesPerIteration": games,
+                       "CutechessPath": str(STUB), "OutputDir": str(out), "CsvFile": csv, "Concurrency": 2}
+        wrapper = ("$PSStyle.OutputRendering = 'PlainText'; $ErrorView = 'NormalView'; "
+                   "$a = $env:CLOP_ARGS | ConvertFrom-Json -AsHashtable; & $env:CLOP_SCRIPT @a; "
+                   "if ($LASTEXITCODE) { exit $LASTEXITCODE }")
         command = [PWSH, "-NoProfile", "-NonInteractive"]
         if os.name == "nt":
             command += ["-ExecutionPolicy", "Bypass"]
-        command += ["-File", str(SCRIPT), "-Params", str(tmp / "params.json"), "-BaselineJar", str(tmp / "baseline.jar"),
-                    "-CandidateJar", str(tmp / "candidate.jar"), "-Iterations", "100", "-GamesPerIteration", str(games),
-                    "-CutechessPath", str(STUB), "-OutputDir", str(out), "-CsvFile", csv, "-Concurrency", "2"]
-        env = {**os.environ, "CLOP_STUB_LOG": str(tmp / "stub.log"), "CLOP_STUB_PGN": str(tmp / "stub.pgn"),
+        command += ["-Command", wrapper]
+        env = {**os.environ, "NO_COLOR": "1", "CLOP_SCRIPT": str(SCRIPT), "CLOP_ARGS": json.dumps(script_args),
+               "CLOP_STUB_LOG": str(tmp / "stub.log"), "CLOP_STUB_PGN": str(tmp / "stub.pgn"),
                "CLOP_STUB_EXIT": str(stub_exit)}
         done = subprocess.run(command, capture_output=True, text=True, env=env, timeout=600)
         return done, out
@@ -335,7 +344,10 @@ class ScriptExecution(unittest.TestCase):
     @staticmethod
     def printed(done):
         """Everything the script printed, with runs of whitespace (including line wraps) collapsed to one space."""
-        return " ".join((done.stdout + done.stderr).split())
+        shown = done.stdout + done.stderr
+        if "\x1b[" in shown:
+            raise AssertionError("PowerShell printed ANSI escape codes despite PlainText output:\n" + shown)
+        return " ".join(shown.split())
 
     def assert_stopped_without_a_row(self, done, out, *reasons, absent=()):
         shown = done.stdout + done.stderr
