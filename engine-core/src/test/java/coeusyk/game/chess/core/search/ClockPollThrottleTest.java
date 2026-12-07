@@ -1,0 +1,53 @@
+package coeusyk.game.chess.core.search;
+
+import coeusyk.game.chess.core.models.Board;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The UCI timed path reads the stop flag at every poll and the clock once in 1024 polls. */
+class ClockPollThrottleTest {
+
+    private static final String FEN = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1";
+
+    private static final class CountingClock extends TimeManager {
+        private final int expireOnRead;
+        private int reads;
+
+        private CountingClock(int expireOnRead) {
+            this.expireOnRead = expireOnRead;
+            configureMovetime(3_600_000L);
+        }
+
+        @Override
+        public boolean shouldStopHard() {
+            return ++reads == expireOnRead;
+        }
+    }
+
+    @Test
+    void readsTheClockOncePer1024Polls() {
+        CountingClock clock = new CountingClock(0);
+        long[] polls = {0};
+        new Searcher().searchWithTimeManager(new Board(FEN), 7, clock, () -> {
+            polls[0]++;
+            return false;
+        }, null);
+
+        // The soft stop also asks the external flag, a few times per search.
+        assertTrue(polls[0] > 20_000, "the position must poll often enough to show a ratio: " + polls[0]);
+        assertTrue(clock.reads >= polls[0] / 1024 - 1 && clock.reads <= polls[0] / 1024,
+                clock.reads + " clock reads for " + polls[0] + " polls");
+    }
+
+    @Test
+    void anExpiredClockAbortsTheSearchWithoutFurtherReads() {
+        CountingClock clock = new CountingClock(3);
+
+        SearchResult result = new Searcher().searchWithTimeManager(new Board(FEN), 30, clock, () -> false, null);
+
+        assertTrue(result.aborted());
+        assertEquals(3, clock.reads);
+    }
+}
