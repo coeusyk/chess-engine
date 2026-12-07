@@ -1,0 +1,247 @@
+round	limit	jar	elapsed_ms	depth	bestmove
+0	movetime 1	vex-dev.jar	59.6	0	a2a3
+0	movetime 1	vex-combined.jar	58.0	0	a2a3
+0	wtime 100 btime 100	vex-dev.jar	70.1	0	a2a3
+0	wtime 100 btime 100	vex-combined.jar	71.2	0	a2a3
+0	wtime 1000 btime 1000	vex-dev.jar	72.3	0	a2a3
+0	wtime 1000 btime 1000	vex-combined.jar	67.8	0	a2a3
+1	movetime 1	vex-combined.jar	60.7	0	d5d6
+1	movetime 1	vex-dev.jar	60.6	0	d5d6
+1	wtime 100 btime 100	vex-combined.jar	69.0	0	d5d6
+1	wtime 100 btime 100	vex-dev.jar	70.4	0	d5d6
+1	wtime 1000 btime 1000	vex-combined.jar	67.5	0	d5d6
+1	wtime 1000 btime 1000	vex-dev.jar	70.3	0	d5d6
+2	movetime 1	vex-dev.jar	57.4	0	e2e3
+2	movetime 1	vex-combined.jar	61.9	0	e2e3
+2	wtime 100 btime 100	vex-dev.jar	71.3	0	e2e3
+2	wtime 100 btime 100	vex-combined.jar	71.4	0	e2e3
+2	wtime 1000 btime 1000	vex-dev.jar	67.1	0	e2e3
+2	wtime 1000 btime 1000	vex-combined.jar	67.9	0	e2e3
+3	movetime 1	vex-combined.jar	58.0	0	b4c5
+3	movetime 1	vex-dev.jar	60.2	0	b4c5
+3	wtime 100 btime 100	vex-combined.jar	71.9	0	b4c5
+3	wtime 100 btime 100	vex-dev.jar	69.6	0	b4c5
+3	wtime 1000 btime 1000	vex-combined.jar	69.4	0	b4c5
+3	wtime 1000 btime 1000	vex-dev.jar	69.3	0	b4c5
+4	movetime 1	vex-dev.jar	73.1	0	b8c6
+4	movetime 1	vex-combined.jar	68.7	0	b8c6
+4	wtime 100 btime 100	vex-dev.jar	66.8	0	b8c6
+4	wtime 100 btime 100	vex-combined.jar	67.6	0	b8c6
+4	wtime 1000 btime 1000	vex-dev.jar	66.8	0	b8c6
+4	wtime 1000 btime 1000	vex-combined.jar	71.0	0	b8c6
+5	movetime 1	vex-combined.jar	60.3	0	c4g8
+5	movetime 1	vex-dev.jar	59.8	0	c4g8
+5	wtime 100 btime 100	vex-combined.jar	70.0	0	c4g8
+5	wtime 100 btime 100	vex-dev.jar	73.2	0	c4g8
+5	wtime 1000 btime 1000	vex-combined.jar	72.4	0	c4g8
+5	wtime 1000 btime 1000	vex-dev.jar	66.8	0	c4g8
+6	movetime 1	vex-dev.jar	60.9	0	a8b8
+6	movetime 1	vex-combined.jar	61.6	0	a8b8
+6	wtime 100 btime 100	vex-dev.jar	70.8	0	a8b8
+6	wtime 100 btime 100	vex-combined.jar	73.3	0	a8b8
+6	wtime 1000 btime 1000	vex-dev.jar	70.5	0	a8b8
+6	wtime 1000 btime 1000	vex-combined.jar	69.8	0	a8b8
+7	movetime 1	vex-combined.jar	61.1	0	f3d4
+7	movetime 1	vex-dev.jar	62.3	0	f3d4
+7	wtime 100 btime 100	vex-combined.jar	68.4	0	f3d4
+7	wtime 100 btime 100	vex-dev.jar	66.8	0	f3d4
+7	wtime 1000 btime 1000	vex-combined.jar	70.4	0	f3d4
+7	wtime 1000 btime 1000	vex-dev.jar	66.5	0	f3d4
+8	movetime 1	vex-dev.jar	59.7	0	h5f7
+8	movetime 1	vex-combined.jar	63.2	0	h5f7
+8	wtime 100 btime 100	vex-dev.jar	70.6	0	h5f7
+8	wtime 100 btime 100	vex-combined.jar	70.9	0	h5f7
+8	wtime 1000 btime 1000	vex-dev.jar	69.7	0	h5f7
+8	wtime 1000 btime 1000	vex-combined.jar	69.9	0	h5f7
+9	movetime 1	vex-combined.jar	61.6	0	c6c8
+9	movetime 1	vex-dev.jar	60.7	0	c6c8
+9	wtime 100 btime 100	vex-combined.jar	69.9	0	c6c8
+9	wtime 100 btime 100	vex-dev.jar	70.1	0	c6c8
+9	wtime 1000 btime 1000	vex-combined.jar	67.9	0	c6c8
+9	wtime 1000 btime 1000	vex-dev.jar	72.0	0	c6c8
+10	movetime 1	vex-dev.jar	59.0	0	a8b8
+10	movetime 1	vex-combined.jar	62.7	0	a8b8
+10	wtime 100 btime 100	vex-dev.jar	68.3	0	a8b8
+10	wtime 100 btime 100	vex-combined.jar	70.9	0	a8b8
+10	wtime 1000 btime 1000	vex-dev.jar	69.7	0	a8b8
+10	wtime 1000 btime 1000	vex-combined.jar	69.2	0	a8b8
+11	movetime 1	vex-combined.jar	69.2	0	a7a6
+11	movetime 1	vex-dev.jar	67.1	0	a7a6
+11	wtime 100 btime 100	vex-combined.jar	69.1	0	a7a6
+11	wtime 100 btime 100	vex-dev.jar	73.5	0	a7a6
+11	wtime 1000 btime 1000	vex-combined.jar	68.6	0	a7a6
+11	wtime 1000 btime 1000	vex-dev.jar	68.1	0	a7a6
+12	movetime 1	vex-dev.jar	60.2	0	g6g7
+12	movetime 1	vex-combined.jar	60.4	0	g6g7
+12	wtime 100 btime 100	vex-dev.jar	67.9	0	g6g7
+12	wtime 100 btime 100	vex-combined.jar	72.1	0	g6g7
+12	wtime 1000 btime 1000	vex-dev.jar	69.9	0	g6g7
+12	wtime 1000 btime 1000	vex-combined.jar	71.4	0	g6g7
+13	movetime 1	vex-combined.jar	59.1	0	a5a6
+13	movetime 1	vex-dev.jar	63.8	0	a5a6
+13	wtime 100 btime 100	vex-combined.jar	70.9	0	a5a6
+13	wtime 100 btime 100	vex-dev.jar	65.2	0	a5a6
+13	wtime 1000 btime 1000	vex-combined.jar	69.2	0	a5a6
+13	wtime 1000 btime 1000	vex-dev.jar	70.4	0	a5a6
+14	movetime 1	vex-dev.jar	59.4	0	d4d5
+14	movetime 1	vex-combined.jar	61.7	0	d4d5
+14	wtime 100 btime 100	vex-dev.jar	67.1	0	d4d5
+14	wtime 100 btime 100	vex-combined.jar	69.1	0	d4d5
+14	wtime 1000 btime 1000	vex-dev.jar	67.6	0	d4d5
+14	wtime 1000 btime 1000	vex-combined.jar	69.3	0	d4d5
+15	movetime 1	vex-combined.jar	62.9	0	g5f6
+15	movetime 1	vex-dev.jar	62.3	0	g5f6
+15	wtime 100 btime 100	vex-combined.jar	68.3	0	g5f6
+15	wtime 100 btime 100	vex-dev.jar	71.0	0	g5f6
+15	wtime 1000 btime 1000	vex-combined.jar	73.5	0	g5f6
+15	wtime 1000 btime 1000	vex-dev.jar	65.9	0	g5f6
+16	movetime 1	vex-dev.jar	59.0	0	a8b8
+16	movetime 1	vex-combined.jar	59.4	0	a8b8
+16	wtime 100 btime 100	vex-dev.jar	72.6	0	a8b8
+16	wtime 100 btime 100	vex-combined.jar	68.1	0	a8b8
+16	wtime 1000 btime 1000	vex-dev.jar	70.2	0	a8b8
+16	wtime 1000 btime 1000	vex-combined.jar	78.7	0	a8b8
+17	movetime 1	vex-combined.jar	69.8	0	a8a7
+17	movetime 1	vex-dev.jar	58.6	0	a8a7
+17	wtime 100 btime 100	vex-combined.jar	71.8	0	a8a7
+17	wtime 100 btime 100	vex-dev.jar	68.6	0	a8a7
+17	wtime 1000 btime 1000	vex-combined.jar	73.2	0	a8a7
+17	wtime 1000 btime 1000	vex-dev.jar	71.0	0	a8a7
+18	movetime 1	vex-dev.jar	65.6	0	c4c5
+18	movetime 1	vex-combined.jar	70.3	0	c4c5
+18	wtime 100 btime 100	vex-dev.jar	67.4	0	c4c5
+18	wtime 100 btime 100	vex-combined.jar	68.9	0	c4c5
+18	wtime 1000 btime 1000	vex-dev.jar	67.9	0	c4c5
+18	wtime 1000 btime 1000	vex-combined.jar	70.5	0	c4c5
+19	movetime 1	vex-combined.jar	63.1	0	a5d8
+19	movetime 1	vex-dev.jar	60.8	0	a5d8
+19	wtime 100 btime 100	vex-combined.jar	72.9	0	a5d8
+19	wtime 100 btime 100	vex-dev.jar	72.1	0	a5d8
+19	wtime 1000 btime 1000	vex-combined.jar	74.4	0	a5d8
+19	wtime 1000 btime 1000	vex-dev.jar	69.2	0	a5d8
+20	movetime 1	vex-dev.jar	62.6	0	a8b8
+20	movetime 1	vex-combined.jar	62.9	0	a8b8
+20	wtime 100 btime 100	vex-dev.jar	69.3	0	a8b8
+20	wtime 100 btime 100	vex-combined.jar	72.4	0	a8b8
+20	wtime 1000 btime 1000	vex-dev.jar	66.5	0	a8b8
+20	wtime 1000 btime 1000	vex-combined.jar	72.9	0	a8b8
+21	movetime 1	vex-combined.jar	63.4	0	b8a8
+21	movetime 1	vex-dev.jar	68.9	0	b8a8
+21	wtime 100 btime 100	vex-combined.jar	67.4	0	b8a8
+21	wtime 100 btime 100	vex-dev.jar	70.6	0	b8a8
+21	wtime 1000 btime 1000	vex-combined.jar	71.8	0	b8a8
+21	wtime 1000 btime 1000	vex-dev.jar	73.8	0	b8a8
+22	movetime 1	vex-dev.jar	57.5	0	d4b5
+22	movetime 1	vex-combined.jar	58.7	0	d4b5
+22	wtime 100 btime 100	vex-dev.jar	69.1	0	d4b5
+22	wtime 100 btime 100	vex-combined.jar	70.1	0	d4b5
+22	wtime 1000 btime 1000	vex-dev.jar	69.2	0	d4b5
+22	wtime 1000 btime 1000	vex-combined.jar	68.5	0	d4b5
+23	movetime 1	vex-combined.jar	63.4	0	d6b7
+23	movetime 1	vex-dev.jar	56.8	0	d6b7
+23	wtime 100 btime 100	vex-combined.jar	66.7	0	d6b7
+23	wtime 100 btime 100	vex-dev.jar	69.0	0	d6b7
+23	wtime 1000 btime 1000	vex-combined.jar	66.9	0	d6b7
+23	wtime 1000 btime 1000	vex-dev.jar	68.5	0	d6b7
+24	movetime 1	vex-dev.jar	60.3	0	d7c8
+24	movetime 1	vex-combined.jar	58.1	0	d7c8
+24	wtime 100 btime 100	vex-dev.jar	71.0	0	d7c8
+24	wtime 100 btime 100	vex-combined.jar	69.0	0	d7c8
+24	wtime 1000 btime 1000	vex-dev.jar	70.8	0	d7c8
+24	wtime 1000 btime 1000	vex-combined.jar	70.7	0	d7c8
+25	movetime 1	vex-combined.jar	59.2	0	a8b8
+25	movetime 1	vex-dev.jar	62.8	0	a8b8
+25	wtime 100 btime 100	vex-combined.jar	67.7	0	a8b8
+25	wtime 100 btime 100	vex-dev.jar	74.3	0	a8b8
+25	wtime 1000 btime 1000	vex-combined.jar	70.7	0	a8b8
+25	wtime 1000 btime 1000	vex-dev.jar	69.6	0	a8b8
+26	movetime 1	vex-dev.jar	58.6	0	a6a7
+26	movetime 1	vex-combined.jar	60.1	0	a6a7
+26	wtime 100 btime 100	vex-dev.jar	68.4	0	a6a7
+26	wtime 100 btime 100	vex-combined.jar	75.7	0	a6a7
+26	wtime 1000 btime 1000	vex-dev.jar	71.7	0	a6a7
+26	wtime 1000 btime 1000	vex-combined.jar	75.0	0	a6a7
+27	movetime 1	vex-combined.jar	61.4	0	g7f8
+27	movetime 1	vex-dev.jar	60.3	0	g7f8
+27	wtime 100 btime 100	vex-combined.jar	73.0	0	g7f8
+27	wtime 100 btime 100	vex-dev.jar	74.0	0	g7f8
+27	wtime 1000 btime 1000	vex-combined.jar	68.3	0	g7f8
+27	wtime 1000 btime 1000	vex-dev.jar	71.9	0	g7f8
+28	movetime 1	vex-dev.jar	71.5	0	a5a6
+28	movetime 1	vex-combined.jar	69.7	0	a5a6
+28	wtime 100 btime 100	vex-dev.jar	67.8	0	a5a6
+28	wtime 100 btime 100	vex-combined.jar	68.7	0	a5a6
+28	wtime 1000 btime 1000	vex-dev.jar	70.8	0	a5a6
+28	wtime 1000 btime 1000	vex-combined.jar	69.3	0	a5a6
+29	movetime 1	vex-combined.jar	60.4	0	a8b8
+29	movetime 1	vex-dev.jar	60.5	0	a8b8
+29	wtime 100 btime 100	vex-combined.jar	68.6	0	a8b8
+29	wtime 100 btime 100	vex-dev.jar	68.8	0	a8b8
+29	wtime 1000 btime 1000	vex-combined.jar	70.6	0	a8b8
+29	wtime 1000 btime 1000	vex-dev.jar	68.7	0	a8b8
+30	movetime 1	vex-dev.jar	58.8	0	h4h5
+30	movetime 1	vex-combined.jar	58.0	0	h4h5
+30	wtime 100 btime 100	vex-dev.jar	71.3	0	h4h5
+30	wtime 100 btime 100	vex-combined.jar	67.8	0	h4h5
+30	wtime 1000 btime 1000	vex-dev.jar	72.3	0	h4h5
+30	wtime 1000 btime 1000	vex-combined.jar	71.0	0	h4h5
+31	movetime 1	vex-combined.jar	58.3	0	a2a3
+31	movetime 1	vex-dev.jar	59.6	0	a2a3
+31	wtime 100 btime 100	vex-combined.jar	71.7	0	a2a3
+31	wtime 100 btime 100	vex-dev.jar	64.8	0	a2a3
+31	wtime 1000 btime 1000	vex-combined.jar	66.6	0	a2a3
+31	wtime 1000 btime 1000	vex-dev.jar	67.3	0	a2a3
+32	movetime 1	vex-dev.jar	60.6	0	d5d6
+32	movetime 1	vex-combined.jar	60.5	0	d5d6
+32	wtime 100 btime 100	vex-dev.jar	70.7	0	d5d6
+32	wtime 100 btime 100	vex-combined.jar	77.1	0	d5d6
+32	wtime 1000 btime 1000	vex-dev.jar	70.6	0	d5d6
+32	wtime 1000 btime 1000	vex-combined.jar	69.8	0	d5d6
+33	movetime 1	vex-combined.jar	59.4	0	e2e3
+33	movetime 1	vex-dev.jar	60.3	0	e2e3
+33	wtime 100 btime 100	vex-combined.jar	70.5	0	e2e3
+33	wtime 100 btime 100	vex-dev.jar	66.3	0	e2e3
+33	wtime 1000 btime 1000	vex-combined.jar	66.2	0	e2e3
+33	wtime 1000 btime 1000	vex-dev.jar	67.6	0	e2e3
+34	movetime 1	vex-dev.jar	61.1	0	b4c5
+34	movetime 1	vex-combined.jar	64.9	0	b4c5
+34	wtime 100 btime 100	vex-dev.jar	71.4	0	b4c5
+34	wtime 100 btime 100	vex-combined.jar	67.9	0	b4c5
+34	wtime 1000 btime 1000	vex-dev.jar	76.3	0	b4c5
+34	wtime 1000 btime 1000	vex-combined.jar	70.0	0	b4c5
+35	movetime 1	vex-combined.jar	69.9	0	b8c6
+35	movetime 1	vex-dev.jar	68.0	0	b8c6
+35	wtime 100 btime 100	vex-combined.jar	70.4	0	b8c6
+35	wtime 100 btime 100	vex-dev.jar	67.6	0	b8c6
+35	wtime 1000 btime 1000	vex-combined.jar	69.2	0	b8c6
+35	wtime 1000 btime 1000	vex-dev.jar	68.5	0	b8c6
+36	movetime 1	vex-dev.jar	59.9	0	c4g8
+36	movetime 1	vex-combined.jar	60.6	0	c4g8
+36	wtime 100 btime 100	vex-dev.jar	70.8	0	c4g8
+36	wtime 100 btime 100	vex-combined.jar	67.7	0	c4g8
+36	wtime 1000 btime 1000	vex-dev.jar	71.7	0	c4g8
+36	wtime 1000 btime 1000	vex-combined.jar	70.3	0	c4g8
+37	movetime 1	vex-combined.jar	61.3	0	a8b8
+37	movetime 1	vex-dev.jar	63.0	0	a8b8
+37	wtime 100 btime 100	vex-combined.jar	69.9	0	a8b8
+37	wtime 100 btime 100	vex-dev.jar	66.5	0	a8b8
+37	wtime 1000 btime 1000	vex-combined.jar	70.5	0	a8b8
+37	wtime 1000 btime 1000	vex-dev.jar	70.2	0	a8b8
+38	movetime 1	vex-dev.jar	60.4	0	f3d4
+38	movetime 1	vex-combined.jar	57.7	0	f3d4
+38	wtime 100 btime 100	vex-dev.jar	68.5	0	f3d4
+38	wtime 100 btime 100	vex-combined.jar	69.7	0	f3d4
+38	wtime 1000 btime 1000	vex-dev.jar	66.0	0	f3d4
+38	wtime 1000 btime 1000	vex-combined.jar	73.0	0	f3d4
+39	movetime 1	vex-combined.jar	59.8	0	h5f7
+39	movetime 1	vex-dev.jar	73.1	0	h5f7
+39	wtime 100 btime 100	vex-combined.jar	77.9	0	h5f7
+39	wtime 100 btime 100	vex-dev.jar	71.9	0	h5f7
+39	wtime 1000 btime 1000	vex-combined.jar	67.4	0	h5f7
+39	wtime 1000 btime 1000	vex-dev.jar	69.1	0	h5f7
+SUMMARY	movetime 1	vex-dev.jar	n=40 median=60.5 p90=68.9 max=73.1
+SUMMARY	movetime 1	vex-combined.jar	n=40 median=61.3 p90=69.7 max=70.3
+SUMMARY	wtime 100 btime 100	vex-dev.jar	n=40 median=70.1 p90=73.2 max=74.3
+SUMMARY	wtime 100 btime 100	vex-combined.jar	n=40 median=70.0 p90=73.3 max=77.9
+SUMMARY	wtime 1000 btime 1000	vex-dev.jar	n=40 median=69.7 p90=72.3 max=76.3
+SUMMARY	wtime 1000 btime 1000	vex-combined.jar	n=40 median=70.0 p90=73.5 max=78.7

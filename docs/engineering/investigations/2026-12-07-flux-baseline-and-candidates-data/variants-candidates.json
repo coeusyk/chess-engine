@@ -1,0 +1,7 @@
+[
+  {"name": "v070", "jar": "vex-v070.jar", "jvmArgs": []},
+  {"name": "dev", "jar": "vex-dev.jar", "jvmArgs": []},
+  {"name": "415", "jar": "vex-415.jar", "jvmArgs": []},
+  {"name": "b2a", "jar": "vex-b2a.jar", "jvmArgs": []},
+  {"name": "b1", "jar": "vex-b1.jar", "jvmArgs": []}
+]

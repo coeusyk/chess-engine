@@ -1,0 +1,155 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/bitboard/AttackTables.java b/engine-core/src/main/java/coeusyk/game/chess/core/bitboard/AttackTables.java
+index 7dc7b08..11882c1 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/bitboard/AttackTables.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/bitboard/AttackTables.java
+@@ -9,9 +9,16 @@ public final class AttackTables {
+ 
+     public static final long[] KNIGHT_ATTACKS = new long[64];
+     public static final long[] KING_ATTACKS   = new long[64];
++    /** Squares sharing a rank or file with the index square: a rook or queen elsewhere cannot attack it. */
++    public static final long[] ROOK_LINES     = new long[64];
++    /** Squares sharing a diagonal with the index square: a bishop or queen elsewhere cannot attack it. */
++    public static final long[] BISHOP_LINES   = new long[64];
+ 
+     static {
+         for (int sq = 0; sq < 64; sq++) {
++            ROOK_LINES[sq] = MagicBitboards.getRookAttacks(sq, 0L);
++            BISHOP_LINES[sq] = MagicBitboards.getBishopAttacks(sq, 0L);
++
+             int rank = sq / 8;
+             int file = sq % 8;
+             long attacks = 0L;
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/models/Board.java b/engine-core/src/main/java/coeusyk/game/chess/core/models/Board.java
+index 9468999..9923a9a 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/models/Board.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/models/Board.java
+@@ -1123,23 +1123,32 @@ public class Board {
+         return isSquareAttackedBy(sq, byColor, allOccupancy, pawns);
+     }
+ 
++    // Cheapest tests first, and a slider is looked up only when one of its kind shares a line with the square.
+     private boolean isSquareAttackedBy(int sq, int byColor, long occ, long pawns) {
+         if (byColor == Piece.White) {
+-            if ((MagicBitboards.getRookAttacks(sq, occ)   & (whiteRooks | whiteQueens))   != 0) return true;
+-            if ((MagicBitboards.getBishopAttacks(sq, occ) & (whiteBishops | whiteQueens)) != 0) return true;
+-            if ((AttackTables.KNIGHT_ATTACKS[sq]          & whiteKnights)                 != 0) return true;
+-            if ((AttackTables.KING_ATTACKS[sq]            & whiteKing)                    != 0) return true;
++            if ((AttackTables.KNIGHT_ATTACKS[sq] & whiteKnights) != 0) return true;
+             // White pawns attack diagonally upward (toward smaller indices)
+             long pawnAttacks = ((pawns & ~FILE_A) >>> 9) | ((pawns & ~FILE_H) >>> 7);
+-            return (pawnAttacks & (1L << sq)) != 0;
++            if ((pawnAttacks & (1L << sq)) != 0) return true;
++            if ((AttackTables.KING_ATTACKS[sq] & whiteKing) != 0) return true;
++            long straight = whiteRooks | whiteQueens;
++            if ((AttackTables.ROOK_LINES[sq] & straight) != 0
++                    && (MagicBitboards.getRookAttacks(sq, occ) & straight) != 0) return true;
++            long diagonal = whiteBishops | whiteQueens;
++            return (AttackTables.BISHOP_LINES[sq] & diagonal) != 0
++                    && (MagicBitboards.getBishopAttacks(sq, occ) & diagonal) != 0;
+         } else {
+-            if ((MagicBitboards.getRookAttacks(sq, occ)   & (blackRooks | blackQueens))   != 0) return true;
+-            if ((MagicBitboards.getBishopAttacks(sq, occ) & (blackBishops | blackQueens)) != 0) return true;
+-            if ((AttackTables.KNIGHT_ATTACKS[sq]          & blackKnights)                 != 0) return true;
+-            if ((AttackTables.KING_ATTACKS[sq]            & blackKing)                    != 0) return true;
++            if ((AttackTables.KNIGHT_ATTACKS[sq] & blackKnights) != 0) return true;
+             // Black pawns attack diagonally downward (toward larger indices)
+             long pawnAttacks = ((pawns & ~FILE_A) << 7) | ((pawns & ~FILE_H) << 9);
+-            return (pawnAttacks & (1L << sq)) != 0;
++            if ((pawnAttacks & (1L << sq)) != 0) return true;
++            if ((AttackTables.KING_ATTACKS[sq] & blackKing) != 0) return true;
++            long straight = blackRooks | blackQueens;
++            if ((AttackTables.ROOK_LINES[sq] & straight) != 0
++                    && (MagicBitboards.getRookAttacks(sq, occ) & straight) != 0) return true;
++            long diagonal = blackBishops | blackQueens;
++            return (AttackTables.BISHOP_LINES[sq] & diagonal) != 0
++                    && (MagicBitboards.getBishopAttacks(sq, occ) & diagonal) != 0;
+         }
+     }
+ 
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/models/SquareAttackDifferentialTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/models/SquareAttackDifferentialTest.java
+new file mode 100644
+index 0000000..671c04b
+--- /dev/null
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/models/SquareAttackDifferentialTest.java
+@@ -0,0 +1,81 @@
++package coeusyk.game.chess.core.models;
++
++import coeusyk.game.chess.core.movegen.MovesGenerator;
++import org.junit.jupiter.api.Test;
++
++import java.util.List;
++import java.util.Random;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++
++/**
++ * {@link Board#isSquareAttackedBy(int, int)} against a square by square walker that shares no code with it, for every
++ * square and both colors, over seeded random games from positions with pins, promotions, castling and en passant.
++ */
++class SquareAttackDifferentialTest {
++
++    private static final String[] STARTS = {
++            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
++            "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
++            "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
++            "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
++            "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8",
++            "qqqqk3/8/8/8/8/8/8/BNRQKRNB w - - 0 1",
++    };
++
++    @Test
++    void matchesAnIndependentWalkerOnEverySquare() {
++        Random random = new Random(415L);
++        for (String start : STARTS) {
++            for (int game = 0; game < 40; game++) {
++                Board board = new Board(start);
++                for (int ply = 0; ply < 60; ply++) {
++                    assertAllSquares(board);
++                    List<Move> moves = new MovesGenerator(board).getActiveMoves(board.getActiveColor());
++                    if (moves.isEmpty()) break;
++                    board.makeMove(moves.get(random.nextInt(moves.size())));
++                }
++            }
++        }
++    }
++
++    private static void assertAllSquares(Board board) {
++        for (int sq = 0; sq < 64; sq++) {
++            for (int color : new int[]{Piece.White, Piece.Black}) {
++                int square = sq;
++                assertEquals(attacked(board, sq, color), board.isSquareAttackedBy(sq, color),
++                        () -> "square " + square + " color " + color + " in " + board.toFen());
++            }
++        }
++    }
++
++    // Square 0 is a8, so row 0 is rank 8 and White pawns move toward smaller rows.
++    private static boolean attacked(Board board, int sq, int color) {
++        int row = sq / 8;
++        int col = sq % 8;
++        int pawnRow = color == Piece.White ? row + 1 : row - 1;
++        if (is(board, pawnRow, col - 1, color, Piece.Pawn) || is(board, pawnRow, col + 1, color, Piece.Pawn)) return true;
++        for (int dr = -2; dr <= 2; dr++) {
++            for (int dc = -2; dc <= 2; dc++) {
++                if (Math.abs(dr * dc) == 2 && is(board, row + dr, col + dc, color, Piece.Knight)) return true;
++            }
++        }
++        for (int dr = -1; dr <= 1; dr++) {
++            for (int dc = -1; dc <= 1; dc++) {
++                if (dr == 0 && dc == 0) continue;
++                if (is(board, row + dr, col + dc, color, Piece.King)) return true;
++                int slider = dr == 0 || dc == 0 ? Piece.Rook : Piece.Bishop;
++                for (int r = row + dr, c = col + dc; r >= 0 && r < 8 && c >= 0 && c < 8; r += dr, c += dc) {
++                    if (board.getPiece(r * 8 + c) == Piece.None) continue;
++                    if (is(board, r, c, color, slider) || is(board, r, c, color, Piece.Queen)) return true;
++                    break;
++                }
++            }
++        }
++        return false;
++    }
++
++    private static boolean is(Board board, int row, int col, int color, int type) {
++        return row >= 0 && row < 8 && col >= 0 && col < 8 && board.getPiece(row * 8 + col) == (color | type);
++    }
++}
