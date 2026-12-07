@@ -153,7 +153,7 @@ class ArgumentArray(unittest.TestCase):
 
         def tokens(block):
             found = []
-            for match in re.finditer(r'"((?:[^"`]|`.)*)"|(\$newOptionArgs|\$oldOptionArgs)|(\$PgnOut)', block):
+            for match in re.finditer(r'"((?:[^"`]|`.)*)"|(\$newOptionArgs|\$oldOptionArgs|\$newJvmArgTokens|\$oldJvmArgTokens)|(\$PgnOut)', block):
                 if match.group(2):
                     found.append("<" + match.group(2)[1:] + ">")
                     continue
@@ -173,8 +173,9 @@ class ArgumentArray(unittest.TestCase):
 
         new_opts, old_opts = ["NA=1"], ["OB=2"]
         built = sprt_linux.build_arguments("JAVA", "NEWJAR", "OLDJAR", "TCX", 777, 1.5, 2.5, 0.025, 0.0125, 9, "THREADS",
-                                           new_opts, old_opts, "PGN", "BOOK", "ORDER")
-        # sprt.ps1 splices the per-engine option arrays in as variables; mirror that in `built`
+                                           new_opts, old_opts, "PGN", "BOOK", "ORDER",
+                                           new_jvm_args=["-Dvex.off=lmr"], old_jvm_args=["-Dvex.test=1"])
+        # sprt.ps1 splices the per-engine option and JVM argument arrays in as variables; mirror that in `built`
         built = [t for t in built]
         spliced = []
         for token in expected:
@@ -182,9 +183,33 @@ class ArgumentArray(unittest.TestCase):
                 spliced += ["option.NA=1"]
             elif token == "<oldOptionArgs>":
                 spliced += ["option.OB=2"]
+            elif token == "<newJvmArgTokens>":
+                spliced += ["arg=-Dvex.off=lmr"]
+            elif token == "<oldJvmArgTokens>":
+                spliced += ["arg=-Dvex.test=1"]
             else:
                 spliced.append(token)
         self.assertEqual(built, spliced)
+
+    def test_jvm_args_are_opt_in_and_sit_between_add_modules_and_jar(self):
+        plain = sprt_linux.build_arguments("java", "a.jar", "b.jar", "1+0", 10, 0, 10, 0.05, 0.05, 1, 1, [], [], "p", None, "random")
+        explicit_empty = sprt_linux.build_arguments("java", "a.jar", "b.jar", "1+0", 10, 0, 10, 0.05, 0.05, 1, 1, [], [], "p",
+                                                    None, "random", None, [], [])
+        self.assertEqual(plain, explicit_empty)
+        armed = sprt_linux.build_arguments("java", "a.jar", "b.jar", "1+0", 10, 0, 10, 0.05, 0.05, 1, 1, [], [], "p", None,
+                                           "random", None, ["-Dvex.off=lmp,lmr"], [])
+        new_engine = armed[:armed.index("name=OLD") - 1]
+        self.assertEqual(new_engine[3:8], ["arg=--add-modules", "arg=jdk.incubator.vector", "arg=-Dvex.off=lmp,lmr",
+                                           "arg=-jar", "arg=a.jar"])
+        # The baseline side stays untouched, so the two engines differ in nothing but the property.
+        self.assertEqual([t for t in armed if t.startswith("arg=-D")], ["arg=-Dvex.off=lmp,lmr"])
+        self.assertEqual([t for t in armed if t != "arg=-Dvex.off=lmp,lmr"], plain)
+
+    def test_a_jvm_argument_that_is_not_a_system_property_is_refused(self):
+        for bad in ("-Xmx9g", "-Dvex.off", "vex.off=lmr", "-Dvex.off=lmp lmr"):
+            with self.assertRaises(sprt_linux.LauncherError):
+                sprt_linux.build_arguments("java", "a", "b", "1+0", 10, 0, 10, 0.05, 0.05, 1, 1, [], [], "p", None,
+                                           "random", None, [bad], [])
 
 
 class LauncherBehaviour(unittest.TestCase):

@@ -74,6 +74,13 @@ class Arguments(unittest.TestCase):
         self.assertNotIn("-sprt", self.built())
         self.assertFalse(any(token.startswith(("elo0=", "elo1=", "alpha=", "beta=")) for token in self.built()))
 
+    def test_jvm_arguments_reach_only_the_side_they_are_given_for(self):
+        plain = self.built()
+        armed = self.built(new_jvm_args=["-Dvex.off=lmr"])
+        self.assertEqual([t for t in armed if t != "arg=-Dvex.off=lmr"], plain)
+        self.assertEqual(armed.index("arg=-Dvex.off=lmr") + 1, armed.index("arg=-jar"))
+        self.assertLess(armed.index("arg=-Dvex.off=lmr"), armed.index("name=OLD"))
+
     def test_the_game_count_and_the_seed_are_taken_from_the_inputs(self):
         args = self.built(games=100, seed=7)
         self.assertEqual("100", args[args.index("-games") + 1])
