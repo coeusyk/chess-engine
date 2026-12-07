@@ -104,6 +104,23 @@ class SearchSwitchesTest {
     }
 
     @Test
+    void aVexPropertyInAnotherCaseOrWithAnotherSeparatorIsRefusedAndNotIgnored() {
+        assertTrue(errorOf(props("VEX.off", "lmr")).contains("-DVEX.off"));
+        assertTrue(errorOf(props("Vex.off", "lmr")).contains("-DVex.off"));
+        assertTrue(errorOf(props("vEx.rfp", "off")).contains("-DvEx.rfp"));
+        assertTrue(errorOf(props("vex_off", "lmr")).contains("-Dvex_off"));
+        assertTrue(errorOf(props("VEX-off", "lmr")).contains("-DVEX-off"));
+        // Case variants of an allowed exact name are not the allowed name.
+        assertTrue(errorOf(props("vex.OFF", "lmr")).contains("-Dvex.OFF"));
+    }
+
+    @Test
+    void propertiesThatMerelyStartWithVexLettersAreNotTouched() {
+        // No separator after "vex": not a switch name, and the engine does not own the namespace.
+        assertNull(SearchSwitches.parse(props("vexillology", "on", "vex", "x", "Vexed.thing", "1")).echoLine());
+    }
+
+    @Test
     void theOtherVexPropertiesTheEngineReadsAreAllowed() {
         Properties p = props("vex.smp.diagnostics", "true", "vex.time.diagnostics", "true",
                 "vex.test.drainDelayMs", "10");
