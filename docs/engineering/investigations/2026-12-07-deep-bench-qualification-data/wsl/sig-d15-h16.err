@@ -1,0 +1,3 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+CONFIG depth=15 hash_mb=16 contempt=0 threads=1 evaluator=ClassicalEvaluator instrumentation=off positions=31 warmup_depth=0
+TOTAL nodes=19869199 elapsed_ms=64901 nps=306146

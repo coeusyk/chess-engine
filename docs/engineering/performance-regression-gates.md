@@ -26,6 +26,25 @@ python tools/bench_gate.py out/runs.json --reference develop-<sha> --candidate <
 
 Where it applies: any change to the search, the evaluator or the table that is meant to leave behavior alone (a behavior-preserving performance change under the testing policy needs it as its speed evidence), and any change to the search tree before its strength test. A change that prunes passes by construction when it reaches the depth sooner. The gate says the engine is not slower to think, nothing about whether the pruning is right. Strength is the testing policy's question.
 
+## Workload tiers
+
+Depth 13 stays the routine gate and the reference signature (`sig-v070.tsv`, 4,466,430 nodes) is unchanged. `native-bench-pairs.ps1 -Depth N` (default 13) runs the same 31 positions, the same fixed 16 MB table and the same paired order at another depth. The depth goes into `preflight.json` and `summary.json`. Tiers, from the qualification of 2026-12-07 (records in `docs/engineering/investigations/2026-12-07-deep-bench-qualification-data/`):
+
+| tier | depth | when | nodes, develop | native time per run, develop |
+|---|---|---|---|---|
+| routine | 13 | every change that needs the gate | 4,466,430 | about 15 s |
+| extended | 16 | a significant search or runtime change, 5 rounds | 36,863,295 | 112 to 118 s |
+| milestone | 20 | a single profiling run at a release milestone, not paired at present | 1,258,005,254 | 65.6 min |
+
+The extended tier uses the same thresholds. A depth 16 run of the develop jar against itself under two names, 5 rounds, gave a median time ratio of 0.999 (0.997 to 1.021), so the spread is no wider than at depth 13. A paired session of two builds takes about 20 minutes. Nodes grow about 2.0 times per ply from 13 to 16 (per position 3.3 to 31 times over the three plies), and no position holds more than 11.6 percent of the depth 16 nodes.
+
+Two limits apply to the deeper tiers:
+
+- At depth 16 the fixed 16 MB table is under pressure. With 64 MB the same jar searches 23 percent fewer nodes and 10 of 31 best moves change, and one position (index 25) grows 8.65 times. The workload is still deterministic, so paired timing is valid. A result that hinges on one table-sensitive position is the instability described under #217 and is reported, not averaged away.
+- Paired full-corpus testing at depth 20 is currently impractical: a 5 round session of two builds would take about 11 hours at present speed. This is a statement about current cost, and a faster engine or a smaller corpus could change it. Growth from 16 to 20 is about 2.4 times per ply, and one position (index 11) holds 27.5 percent of all nodes after growing 256 times. That is the kind of domination that got earlier positions replaced (commit 44aea1a, #217). A milestone profile at depth 20 is therefore mostly a profile of a few positions, and its per-position node counts are read with it.
+
+Per-position signatures at depth 16 exist for develop, Direct Legal Move Filtering (#425) and Direct Static Exchange Evaluation (#431): all three are identical (WSL, hash 16).
+
 ## Variability behind the thresholds
 
 From the 7 round native run of 2026-12-03 (develop 7b6cb75, the stability jar and the LMP jar with `-Dvex.lmp=off`, all 5,001,063 nodes):

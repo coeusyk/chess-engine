@@ -13,11 +13,13 @@
 .PARAMETER Variants  Path to the variants JSON file. Jar paths are resolved relative to the file.
 .PARAMETER OutDir    Output folder, created if missing and must be empty of earlier results.
 .PARAMETER Pairs     Number of rounds (default 7).
+.PARAMETER Depth     Bench depth passed to `--bench` (default 13, the routine gate depth).
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Variants,
     [Parameter(Mandatory = $true)][string]$OutDir,
     [int]$Pairs = 7,
+    [ValidateRange(1, 64)][int]$Depth = 13,
     [double]$MaxCpuPercent = 15,
     [int]$MinFreeMiB = 8192
 )
@@ -36,7 +38,7 @@ $samples = 1..6 | ForEach-Object {
 }
 $cpuMean = ($samples | Measure-Object -Average).Average
 $freeMiB = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)
-$pre = [ordered]@{ cpu_mean_percent = [math]::Round($cpuMean, 1); free_mib = $freeMiB; max_cpu = $MaxCpuPercent; min_free_mib = $MinFreeMiB }
+$pre = [ordered]@{ cpu_mean_percent = [math]::Round($cpuMean, 1); free_mib = $freeMiB; max_cpu = $MaxCpuPercent; min_free_mib = $MinFreeMiB; depth = $Depth }
 $pre | ConvertTo-Json | Set-Content (Join-Path $OutDir 'preflight.json')
 if ($cpuMean -gt $MaxCpuPercent -or $freeMiB -lt $MinFreeMiB) { throw "Preflight failed: $($pre | ConvertTo-Json -Compress)" }
 
@@ -60,7 +62,7 @@ for ($pair = 1; $pair -le $Pairs; $pair++) {
         $start = (Get-Date).ToUniversalTime().ToString('o')
         # The JVM writes its incubator-module warning to stderr; with 'Stop' that merged stream would abort the run.
         $ErrorActionPreference = 'Continue'
-        $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar --bench 2>&1 | Out-String
+        $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar --bench $Depth 2>&1 | Out-String
         $ErrorActionPreference = 'Stop'
         $end = (Get-Date).ToUniversalTime().ToString('o')
         Add-Content $raw "`n=== PAIR=$pair VARIANT=$($v.name) START=$start END=$end ==="
@@ -81,7 +83,7 @@ function Stat($values) {
     $median = if ($n % 2) { $s[($n - 1) / 2] } else { ($s[$n / 2 - 1] + $s[$n / 2]) / 2 }
     [ordered]@{ n = $n; median = $median; mean = [math]::Round($mean, 1); stdev = [math]::Round($sd, 1); min = $s[0]; max = $s[$n - 1]; values = @($values) }
 }
-$summary = [ordered]@{ variants = [ordered]@{} }
+$summary = [ordered]@{ depth = $Depth; variants = [ordered]@{} }
 foreach ($v in $list) {
     $r = $records | Where-Object { $_.variant -eq $v.name }
     $summary.variants[$v.name] = [ordered]@{
