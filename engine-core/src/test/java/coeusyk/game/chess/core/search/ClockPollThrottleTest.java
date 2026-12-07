@@ -4,6 +4,7 @@ import coeusyk.game.chess.core.models.Board;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -43,6 +44,22 @@ class ClockPollThrottleTest {
         // One read at each of the first 1024 polls, then one per 1024 polls: the window is one read wide.
         assertTrue(clock.reads >= 1024 + polls[0] / 1024 - 1 && clock.reads <= 1024 + polls[0] / 1024,
                 clock.reads + " clock reads for " + polls[0] + " polls");
+    }
+
+    @Test
+    void theThrottleSurvivesThePollCounterPassingTheIntRange() {
+        CountingClock clock = new CountingClock(0);
+        // Seeded a few polls before Integer.MAX_VALUE: an int counter would wrap negative here and, being below 1024,
+        // would read the clock at every poll from then on.
+        long[] polls = {Integer.MAX_VALUE - 3L};
+        java.util.function.BooleanSupplier hardStop = Searcher.throttledHardStop(clock, () -> false, polls);
+
+        for (int i = 0; i < 10_000; i++) {
+            assertFalse(hardStop.getAsBoolean());
+        }
+
+        assertTrue(polls[0] > Integer.MAX_VALUE, "the counter must have passed the int range");
+        assertTrue(clock.reads <= 10_000 / 1024 + 1, clock.reads + " clock reads for 10000 polls");
     }
 
     @Test

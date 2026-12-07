@@ -830,13 +830,24 @@ public class UciApplication {
      * Searcher) at the first isready, before any go. A go charges everything from its receipt to its clock, and in a
      * fresh process that cost is 55 to 70 ms, which is the whole budget of a short movetime. The search runs on a
      * private Searcher with its own small table, so no shared state (table, histories, board) is touched and
-     * nothing is printed. Skipped once any search has started, so an isready that arrives mid-search answers at once.
+     * nothing is printed. It runs at most once, and any go (a searched one, a forced move or a terminal position)
+     * counts as the first use, so an isready that arrives during a search or later in a game answers at once. A
+     * failure of the warm-up is swallowed: isready must always answer readyok.
      */
-    private void warmUp() {
-        if (warmedUp || searchThread != null) {
+    void warmUp() {
+        if (warmedUp) {
             return;
         }
         warmedUp = true;
+        try {
+            runWarmUp();
+        } catch (RuntimeException | Error e) {
+            LOG.warn("warm-up failed, continuing without it", e);
+        }
+    }
+
+    /** The warm-up itself, separate so a test can make it fail. */
+    void runWarmUp() {
         Board warmBoard = new Board().snapshotForSearch().newBoard();
         new MovesGenerator(warmBoard).getActiveMoves(warmBoard.getActiveColor());
         TimeManager warmClock = new TimeManager();
@@ -845,6 +856,7 @@ public class UciApplication {
     }
 
     private void handleGo(String command, long receivedNanos) {
+        warmedUp = true;
         drainSearch();
 
         long searchId = SMP_DIAGNOSTICS ? searchSequence.incrementAndGet() : 0L;

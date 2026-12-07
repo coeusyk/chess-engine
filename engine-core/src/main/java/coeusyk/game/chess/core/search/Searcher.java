@@ -517,11 +517,19 @@ public class Searcher {
         // position), so the hard limit is enforced inside the first iteration. After that it is read once in 1024
         // polls (about a millisecond of search), because nanoTime costs about thirty times the flag. The unthrottled
         // reads add about 25 microseconds per search. An expired clock stays expired.
-        int[] polls = {0};
+        return iterativeDeepening(board, maxDepth, softStop, throttledHardStop(timeManager, externalStop, new long[1]),
+                listener);
+    }
+
+    /**
+     * Hard stop of the timed path. {@code polls} is the poll counter, a long so that it cannot wrap to a negative value
+     * (an int would reach that after about 2^31 polls of a long ponder or movetime search, and the window test below
+     * would then read the clock at every poll again). It is a parameter so that a test can seed it.
+     */
+    static BooleanSupplier throttledHardStop(TimeManager timeManager, BooleanSupplier externalStop, long[] polls) {
         boolean[] expired = {false};
-        BooleanSupplier hardStop = () -> externalStop.getAsBoolean() || expired[0]
+        return () -> externalStop.getAsBoolean() || expired[0]
                 || ((polls[0]++ < 1024 || (polls[0] & 1023) == 1) && (expired[0] = timeManager.shouldStopHard()));
-        return iterativeDeepening(board, maxDepth, softStop, hardStop, listener);
     }
 
     public SearchResult iterativeDeepening(

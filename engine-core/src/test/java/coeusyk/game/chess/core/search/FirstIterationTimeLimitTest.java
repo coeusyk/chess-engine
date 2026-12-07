@@ -23,11 +23,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * legal move. The origins here are set far from the limits (seconds against minutes), so no test depends on how fast
  * the machine runs.
  * <p>
- * Before the change three tests fail: the two soft-limit-passed tests (the four argument and the three argument entry
- * point) and the stop-during-the-first-iteration test, which fails because the loop head aborted after one poll on
- * the passed soft limit. The hard-limit-during-the-first-iteration test failed on the clock throttle that followed it
- * (one read per 1024 polls). The other five are guards for behavior that must not change: passed hard limit, passed
- * movetime, external stop before the search, exhausted node budget and a fixed depth search.
+ * Which tests fail on which earlier code. Without the loop head change of #427 three of them fail: the two
+ * soft-limit-passed tests (the four argument and the three argument entry point) and the
+ * stop-during-the-first-iteration test, because the loop head then aborted after one poll on the passed soft limit.
+ * Without the unthrottled first 1024 clock reads, the hard-limit-during-the-first-iteration test fails, because the
+ * clock was then read only once before depth 1 and the next time at poll 1024. The remaining five are guards for
+ * behavior that must not change: passed hard limit, passed movetime, external stop before the search, exhausted node
+ * budget and a fixed depth search.
  */
 class FirstIterationTimeLimitTest {
 

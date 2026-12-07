@@ -114,6 +114,21 @@ class UciSearchLifecycleTest {
     }
 
     @Test
+    void aForcedMoveGoCountsAsTheFirstUseSoALaterIsreadyDoesNotWarmUp(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws Exception {
+        java.nio.file.Path classLog = dir.resolve("class-load.log");
+        harness = UciHarness.startWithVmOptions(false, "-Xlog:class+load:file=" + classLog);
+        harness.send("position fen " + ONE_LEGAL_MOVE);
+        harness.send("go movetime 100");
+        assertNotNull(harness.awaitLine(l -> l.startsWith("bestmove "), LONG));
+        harness.barrier();
+
+        String loaded = java.nio.file.Files.readString(classLog);
+        assertTrue(!loaded.contains("coeusyk.game.chess.core.search.Searcher source:"),
+                "the isready after a go must not run the warm-up search");
+    }
+
+    @Test
     void stopAfterCompletionOrWhenIdleEmitsNothing() throws Exception {
         harness = UciHarness.start();
         harness.send("stop");
