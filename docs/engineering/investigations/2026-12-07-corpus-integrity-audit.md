@@ -37,13 +37,28 @@ The replay follows `GameAdjudicator::addEval` and `ChessGame::onMoveMade` of Cut
 
 **Uncapturable en passant squares (K1).** 17,197 of the 380,005 rows (4.5%) carry an en passant square that no pawn of the side to move can capture on (13,716 train, 1,681 validation and 1,800 test). The position is the same as the one reached without the double push, but its key differs, so exact key checks do not see the pair. Dropping the square merges 64 rows with another row of their own split (50, 8 and 6), and it creates no overlap between train, validation and test. It creates 2 overlaps between the confirmation positions and training (2 of 112,136). Under the key the builder defines, the confirmation set has zero overlap with training, which L4 asserts. Under the stricter reading of "the same position" the overlap is 2 positions. The reading ignores pins, so it can only count too few uncapturable squares. The fix belongs in the builder's key: normalise the square before the canonical key. It needs a rebuild, which replays every source through the Java pipeline, and some of the sources are on the native root, so it was not done. The effect on a tuning run is negligible (64 rows in 380,005 for dedup, 2 positions for the leak), and the finding is recorded so that the next build removes it.
 
+### All six training archives
+
+A second run of the same command added the four archives that were not on this host at first (`see-262`, `tt-266`, `fixed-260` and `aa-1000`, read from the native results root), with the same `--resign 5:400 --draw 40:8:10`. Its report is `audit-report-all-archives.json`; `audit-report.json` is the first run. Verdict PASS, with the same two findings E1 and K1.
+
+| Archive | G0 | G1 games (adjudication, natural, other or unterminated) | G2, G3 rows verified | G4 deviations | G5 duplicate groups |
+|---|---|---|---|---|---|
+| mate-tt | pass | 12,112 (8,115, 3,991, 6) | 126,556 | 0 | 5 |
+| phase21-stage6 | pass | 13,123 (7,723, 5,395, 5) | 133,624 | 0 | 1 |
+| see-262 | pass | 5,718 (3,872, 1,841, 5) | 59,497 | 0 | 1 |
+| tt-266 | pass | 3,557 (2,385, 1,166, 6) | 37,266 | 0 | 0 |
+| fixed-260 | pass | 1,217 (781, 436, 0) | 12,646 | 0 | 0 |
+| aa-1000 | pass | 1,000 (656, 344, 0) | 10,368 | 0 | 0 |
+
+379,957 of the 380,005 rows (99.99%) agree with their game record, and the Cute Chess rule replayed over all 36,705 terminated games gives 0 deviations. A zero deviation count also confirms that the resign and draw settings passed on the command line are the ones these four runs used. The 48 remaining rows are not broken down in the report.
+
 ## What this does and does not establish
 
-Established: on the 2026-12-02 build the leakage controls hold as defined, both for the split files (zero overlap by exact key and by mirror, one split per game, the opening split reproduced from the games) and for the confirmation set (zero overlap by position key, no reserved archive cited by a training row). Row labels agree with the game record for 68.5% of rows, and the adjudication class of those games is the one the Cute Chess rule produces.
+Established: on the 2026-12-02 build the leakage controls hold as defined, both for the split files (zero overlap by exact key and by mirror, one split per game, the opening split reproduced from the games) and for the confirmation set (zero overlap by position key, no reserved archive cited by a training row). Row labels agree with the game record for 68.5% of rows in the first run and for 99.99% once all six archives were read, and the adjudication class of those games is the one the Cute Chess rule produces.
 
 Not established, and what each would need:
 
-- The four other training archives (`see-262`, `tt-266`, `fixed-260`, `aa-1000`; the 31.5% of rows that are not verified cite them, or mix archives) have no PGN on this host, so G1 to G5 did not run on them. They are under the native results root. Running the same command there needs no new tool.
+- Which game record the 48 rows left unverified by the all-archive run belong to.
 - That a position occurs at the ply its row claims. That needs a board replay through the Java pipeline. The ply is only checked against the game length.
 - Engine identity of `aa-1000`, and of the commit of `see-262` and `tt-266`.
 - #354 acceptance criterion 4 (the parameter triage on the reserved archives) is untouched: the confirmation archive was not read for labels and no evaluation was run. The Signal initiative's rule that adjudicated labels are used only after the #413 audit still holds, so nothing is tuned on this corpus.
