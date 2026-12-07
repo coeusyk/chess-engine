@@ -26,6 +26,7 @@ The develop and lookup jars are local Maven builds. A rebuild is not expected to
 | `cumulative.ps1` | 1704 | `26b5e8317a93114ded4613b9077950c025190fcb1c7da7d50d07cc0e7b6b10aa` | the session driver (depth 13, depth 16, then one JFR recording each of develop and lookup) |
 | `jfr-develop.txt` | 1396 | `24dbe1bde64d93bef4345a12b19224d5c6af6eb5ccd58648d4f76d81aa0ab573` | `jfr_report.py` output for the develop recording |
 | `jfr-lookup.txt` | 1422 | `dbab9ce18f2202b781f38f2b1454e09f6902dfc8b432c9544a89b2dfa1df2afb` | `jfr_report.py` output for the lookup recording |
+| `sig-v070-d16.tsv` | 3705 | `c32e0fdabf76870a9f4203028105a01f37fe09c37fe75aef196f09d8e7fedd47` | per position signature of the published v0.7.0 jar at depth 16, same columns and CRLF line endings as `sig-v070.tsv` of the Flux baseline folder |
 
 ## Not committed
 
@@ -103,7 +104,7 @@ The largest self times on lookup are `Searcher.alphaBeta` 11.0, `MoveOrderer.ord
 
 ### Signatures (WSL)
 
-The 31 position signature of the lookup jar, produced on WSL with `tools/ReleaseComparisonHarness.java` (hash 16, columns 1 to 7 and 9), equals the develop jar on all 31 rows at depth 13 and at depth 16 (4,466,430 and 36,863,295 nodes), and at depth 13 equals `sig-v070.tsv` of the Flux baseline folder as well. The signature files are not committed here.
+The 31 position signature of the lookup jar, produced on WSL with `tools/ReleaseComparisonHarness.java` (hash 16, columns 1 to 7 and 9), equals the develop jar on all 31 rows at depth 13 and at depth 16 (4,466,430 and 36,863,295 nodes), and at depth 13 equals `sig-v070.tsv` of the Flux baseline folder as well. The v0.7.0 jar, run the same way at depth 16 (31 positions, hash 16, WSL), equals the develop jar and therefore the lookup jar on all 31 rows (columns 1 to 7 and 9), 36,863,295 nodes. That record is `sig-v070-d16.tsv`, produced with the harness `elapsed_ns` column removed, as in `sig-v070.tsv`. The depth 13 and depth 16 signature files of the develop and lookup jars are not committed here.
 
 ## Reproduce
 
