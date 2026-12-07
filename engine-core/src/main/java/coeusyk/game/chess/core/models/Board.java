@@ -1123,23 +1123,32 @@ public class Board {
         return isSquareAttackedBy(sq, byColor, allOccupancy, pawns);
     }
 
+    // Cheapest tests first, and a slider is looked up only when one of its kind shares a line with the square.
     private boolean isSquareAttackedBy(int sq, int byColor, long occ, long pawns) {
         if (byColor == Piece.White) {
-            if ((MagicBitboards.getRookAttacks(sq, occ)   & (whiteRooks | whiteQueens))   != 0) return true;
-            if ((MagicBitboards.getBishopAttacks(sq, occ) & (whiteBishops | whiteQueens)) != 0) return true;
-            if ((AttackTables.KNIGHT_ATTACKS[sq]          & whiteKnights)                 != 0) return true;
-            if ((AttackTables.KING_ATTACKS[sq]            & whiteKing)                    != 0) return true;
+            if ((AttackTables.KNIGHT_ATTACKS[sq] & whiteKnights) != 0) return true;
             // White pawns attack diagonally upward (toward smaller indices)
             long pawnAttacks = ((pawns & ~FILE_A) >>> 9) | ((pawns & ~FILE_H) >>> 7);
-            return (pawnAttacks & (1L << sq)) != 0;
+            if ((pawnAttacks & (1L << sq)) != 0) return true;
+            if ((AttackTables.KING_ATTACKS[sq] & whiteKing) != 0) return true;
+            long straight = whiteRooks | whiteQueens;
+            if ((AttackTables.ROOK_LINES[sq] & straight) != 0
+                    && (MagicBitboards.getRookAttacks(sq, occ) & straight) != 0) return true;
+            long diagonal = whiteBishops | whiteQueens;
+            return (AttackTables.BISHOP_LINES[sq] & diagonal) != 0
+                    && (MagicBitboards.getBishopAttacks(sq, occ) & diagonal) != 0;
         } else {
-            if ((MagicBitboards.getRookAttacks(sq, occ)   & (blackRooks | blackQueens))   != 0) return true;
-            if ((MagicBitboards.getBishopAttacks(sq, occ) & (blackBishops | blackQueens)) != 0) return true;
-            if ((AttackTables.KNIGHT_ATTACKS[sq]          & blackKnights)                 != 0) return true;
-            if ((AttackTables.KING_ATTACKS[sq]            & blackKing)                    != 0) return true;
+            if ((AttackTables.KNIGHT_ATTACKS[sq] & blackKnights) != 0) return true;
             // Black pawns attack diagonally downward (toward larger indices)
             long pawnAttacks = ((pawns & ~FILE_A) << 7) | ((pawns & ~FILE_H) << 9);
-            return (pawnAttacks & (1L << sq)) != 0;
+            if ((pawnAttacks & (1L << sq)) != 0) return true;
+            if ((AttackTables.KING_ATTACKS[sq] & blackKing) != 0) return true;
+            long straight = blackRooks | blackQueens;
+            if ((AttackTables.ROOK_LINES[sq] & straight) != 0
+                    && (MagicBitboards.getRookAttacks(sq, occ) & straight) != 0) return true;
+            long diagonal = blackBishops | blackQueens;
+            return (AttackTables.BISHOP_LINES[sq] & diagonal) != 0
+                    && (MagicBitboards.getBishopAttacks(sq, occ) & diagonal) != 0;
         }
     }
 

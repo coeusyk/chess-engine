@@ -9,9 +9,16 @@ public final class AttackTables {
 
     public static final long[] KNIGHT_ATTACKS = new long[64];
     public static final long[] KING_ATTACKS   = new long[64];
+    /** Squares sharing a rank or file with the index square: a rook or queen elsewhere cannot attack it. */
+    public static final long[] ROOK_LINES     = new long[64];
+    /** Squares sharing a diagonal with the index square: a bishop or queen elsewhere cannot attack it. */
+    public static final long[] BISHOP_LINES   = new long[64];
 
     static {
         for (int sq = 0; sq < 64; sq++) {
+            ROOK_LINES[sq] = MagicBitboards.getRookAttacks(sq, 0L);
+            BISHOP_LINES[sq] = MagicBitboards.getBishopAttacks(sq, 0L);
+
             int rank = sq / 8;
             int file = sq % 8;
             long attacks = 0L;
