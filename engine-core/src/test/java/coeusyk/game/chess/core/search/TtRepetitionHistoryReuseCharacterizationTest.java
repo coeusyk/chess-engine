@@ -82,7 +82,7 @@ class TtRepetitionHistoryReuseCharacterizationTest {
     private static final int WIDE = 90_000; // inside the non-mate range, so an EXACT entry is cut regardless of the window
     private static final int MATE_RANGE_MIN = 100_000 - 128;
 
-    private static final String START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+    static final String START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
     // Game 2500_black, anchored at ply 106 (the last irreversible move). White (the side with the king and one
     // pawn) shuffles Kg3-h2-g3 against two bishops; at ply 124 Kh2 would be the third occurrence.
@@ -115,7 +115,7 @@ class TtRepetitionHistoryReuseCharacterizationTest {
     private record Run(int score, long ttHits, long nodes) {
     }
 
-    private static Move legal(Board board, String uci) {
+    static Move legal(Board board, String uci) {
         int from = (8 - (uci.charAt(1) - '0')) * 8 + uci.charAt(0) - 'a';
         int to = (8 - (uci.charAt(3) - '0')) * 8 + uci.charAt(2) - 'a';
         return new MovesGenerator(board).getActiveMoves(board.getActiveColor()).stream()
@@ -124,7 +124,7 @@ class TtRepetitionHistoryReuseCharacterizationTest {
                 .orElseThrow(() -> new AssertionError("illegal move " + uci));
     }
 
-    private static Board withHistory(String anchorFen, List<String> moves) {
+    static Board withHistory(String anchorFen, List<String> moves) {
         Board board = new Board(anchorFen);
         for (String move : moves) {
             board.makeMove(legal(board, move));
@@ -549,7 +549,7 @@ class TtRepetitionHistoryReuseCharacterizationTest {
         System.out.println("TT-REP-SCAN positions scanned " + scanned + " at depth " + depth);
     }
 
-    private static List<String> pgnMoves(Path file) throws Exception {
+    static List<String> pgnMoves(Path file) throws Exception {
         String text = Files.readString(file).replaceAll("(?m)^\\[.*\\]\\s*$", "").replaceAll("\\{[^}]*\\}", " ");
         Board board = new Board();
         List<String> ucis = new ArrayList<>();

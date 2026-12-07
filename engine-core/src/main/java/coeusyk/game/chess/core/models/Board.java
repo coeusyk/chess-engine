@@ -1234,6 +1234,26 @@ public class Board {
         return false;
     }
 
+    /**
+     * Issue #287 research: a signature of the repetition context of the current position, that is, of every earlier
+     * position inside the reversible window that {@link #isRepetitionDraw} scans, each tagged with whether it lies
+     * before or after the search root (the two are scored differently). Two paths to the same position have the same
+     * signature only when the same earlier positions stand in the window. It is a sum of mixed hashes, so it ignores
+     * order, and it is only read by the opt-in repetition taint tracking in the search.
+     */
+    public long repetitionContextSignature() {
+        int current = zobristSP - 1;
+        if (current < repetitionFloor) return 0L;
+        int first = Math.max(repetitionFloor, current - Math.max(0, halfmoveClock));
+        long signature = 0L;
+        for (int i = first; i < current; i++) {
+            long h = zobristStack[i] ^ (i >= searchRootIndex ? 0x632BE59BD9B4E019L : 0L);
+            h *= 0x9E3779B97F4A7C15L;
+            signature += h ^ (h >>> 29);
+        }
+        return signature;
+    }
+
     /** Returns total occurrences of current position in the reversible repetition window (>= 1). */
     public int reversibleOccurrenceCount() {
         int current = zobristSP - 1;

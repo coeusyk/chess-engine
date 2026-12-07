@@ -144,6 +144,33 @@ public class Searcher {
     private long pvNodeEvals;
     private long cutNodeEvals;
     private boolean instrumentationEnabled;
+
+    // Issue #287 research, opt-in and off by default. Repetition taint of a table entry:
+    //
+    //   An entry is TAINTED when, while its node was searched, any node of its subtree ended in a repetition-draw
+    //   return (the isRepetitionDraw returns in alphaBeta and quiescence), or took a score from a tainted entry.
+    //
+    // It is counted per node by comparing repDrawEvents between node entry and the store, so it is broad and
+    // conservative: it over-counts. A draw return in a refuted or cut-off branch, or one that left the node's score
+    // unchanged, still taints. It under-counts nothing the repetition rule can reach, except the two paths it does not
+    // see: a score taken from a clean entry that was itself stored by another Searcher without tracking, and the
+    // fifty-move rule (a separate, already handled effect, issue #259). The taint is a side array in the table, so the
+    // packed entry layout is unchanged, and it is single-threaded only.
+    //
+    //   REP_TAINT_OFF    default: nothing is tracked, the search is the shipped search.
+    //   REP_TAINT_TRACK  tainted stores and hits are counted and the table is used as usual (the "kept" table).
+    //   REP_TAINT_REFUSE a tainted entry is not used for its score (no cutoff, no singular-extension basis); its best
+    //                    move still orders the moves, since a move hint cannot change a score.
+    public static final int REP_TAINT_OFF = 0;
+    public static final int REP_TAINT_TRACK = 1;
+    public static final int REP_TAINT_REFUSE = 2;
+    private int repTaintMode = REP_TAINT_OFF;
+    private long repDrawEvents;
+    private long repTaintedStores;
+    private long repTaintedHits;
+    private long repTaintedHitsDiffCtx;
+    private long repTaintedCutoffs;
+    private long repTaintedCutoffsDiffCtx;
     private long phase21PvWide;
     private long phase21PvNull;
     private long phase21NonPvWide;
@@ -379,6 +406,9 @@ public class Searcher {
     public void setSharedTranspositionTable(TranspositionTable tt) {
         if (tt != null) {
             this.transpositionTable = tt;
+            if (repTaintMode != REP_TAINT_OFF) {
+                tt.enableTaintTracking();
+            }
         }
     }
 
@@ -446,6 +476,39 @@ public class Searcher {
      * #setEvaluatorStrategy} (or call this again after swapping evaluators) so a
      * newly-set {@link NnueEvaluator} also gets accumulator timing enabled.
      */
+    /**
+     * Issue #287 research: selects {@link #REP_TAINT_OFF}, {@link #REP_TAINT_TRACK} or {@link #REP_TAINT_REFUSE}.
+     * Any mode but off allocates the table's taint side array. Set it before searching and use one searcher per table.
+     */
+    public void setRepetitionTaintMode(int mode) {
+        if (mode < REP_TAINT_OFF || mode > REP_TAINT_REFUSE) {
+            throw new IllegalArgumentException("unknown repetition taint mode " + mode);
+        }
+        repTaintMode = mode;
+        if (mode != REP_TAINT_OFF) {
+            transpositionTable.enableTaintTracking();
+        }
+    }
+
+    public void resetRepetitionTaintCounters() {
+        repDrawEvents = 0;
+        repTaintedStores = 0;
+        repTaintedHits = 0;
+        repTaintedHitsDiffCtx = 0;
+        repTaintedCutoffs = 0;
+        repTaintedCutoffsDiffCtx = 0;
+    }
+
+    /**
+     * Counters since the last reset, in order: tainted stores; probes that hit a tainted entry; of those, the ones
+     * whose repetition-context signature differs from the one recorded at the store; hits where the entry would have
+     * given a score cutoff (taken in track mode, refused in refuse mode); of those, the ones with a differing context.
+     */
+    public long[] getRepetitionTaintCounters() {
+        return new long[] {repTaintedStores, repTaintedHits, repTaintedHitsDiffCtx,
+                repTaintedCutoffs, repTaintedCutoffsDiffCtx};
+    }
+
     public void setInstrumentationEnabled(boolean enabled) {
         this.instrumentationEnabled = enabled;
         if (enabled && evaluator instanceof NnueEvaluator ne) {
@@ -1232,6 +1295,7 @@ public class Searcher {
                 return contemptScore(board);
             }
             if (board.isRepetitionDraw()) {
+                repDrawEvents++; // issue #287 taint bookkeeping; read only when repTaintMode != OFF
                 return contemptScore(board);
             }
         }
@@ -1278,8 +1342,34 @@ public class Searcher {
         // game and is cleared on ucinewgame.
         boolean ttScoreUsable = ttHit
                 && !fiftyMoveSensitive(board.getHalfmoveClock(), TranspositionTable.depthOf(ttData));
+        // Issue #287 research. Draw returns seen so far; a node whose subtree adds any is tainted at its store.
+        final long repDrawsAtEntry = repDrawEvents;
+        boolean repTaintCutoff = false;
+        if (repTaintMode != REP_TAINT_OFF && ttScoreUsable) {
+            long entryTaint = transpositionTable.taintOf(zobrist);
+            if (entryTaint != 0L) {
+                repTaintedHits++;
+                boolean diffCtx = entryTaint != (board.repetitionContextSignature() | 1L);
+                if (diffCtx) {
+                    repTaintedHitsDiffCtx++;
+                }
+                if (applyTtBound(ttData, effectiveDepth, alpha, beta, ply) != null) {
+                    repTaintedCutoffs++;
+                    if (diffCtx) {
+                        repTaintedCutoffsDiffCtx++;
+                    }
+                    repTaintCutoff = true;
+                }
+                if (repTaintMode == REP_TAINT_REFUSE) {
+                    ttScoreUsable = false;
+                }
+            }
+        }
         Integer ttScore = ttScoreUsable ? applyTtBound(ttData, effectiveDepth, alpha, beta, ply) : null;
         if (ttScore != null) {
+            if (repTaintCutoff) {
+                repDrawEvents++; // a tainted score was taken, so the ancestors that use it are tainted too
+            }
             ttHits++;
             return ttScore;
         }
@@ -1683,7 +1773,16 @@ public class Searcher {
                 // searched to effectiveDepth. Record only the depth that actually fit, otherwise a later,
                 // shallower visit of the same position would take this score as a full-depth result. (#267)
                 int searchedDepth = Math.min(effectiveDepth, MAX_SEARCH_PLY - ply);
-                transpositionTable.store(zobrist, bestMove, searchedDepth, scoreToTT(bestScore, ply), bound);
+                if (repTaintMode == REP_TAINT_OFF) {
+                    transpositionTable.store(zobrist, bestMove, searchedDepth, scoreToTT(bestScore, ply), bound);
+                } else {
+                    boolean tainted = repDrawEvents != repDrawsAtEntry;
+                    if (tainted) {
+                        repTaintedStores++;
+                    }
+                    transpositionTable.storeWithTaint(zobrist, bestMove, searchedDepth, scoreToTT(bestScore, ply),
+                            bound, tainted ? (board.repetitionContextSignature() | 1L) : 0L);
+                }
             }
 
             // Update correction history: accumulate how much the search
@@ -2180,6 +2279,7 @@ public class Searcher {
 
         // Alpha-beta checks repetition at entry to quiescence. Evasions can repeat deeper in the line.
         if (qPly > 0 && board.isRepetitionDraw()) {
+            repDrawEvents++;
             return contemptScore(board);
         }
 

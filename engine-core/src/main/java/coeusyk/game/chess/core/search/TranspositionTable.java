@@ -65,6 +65,8 @@ public class TranspositionTable {
     private static final int MAX_ENTRY_COUNT = 1 << 24;
 
     private AtomicLongArray table;
+    // Issue #287 research: null unless enableTaintTracking() was called, so the default table costs nothing extra.
+    private long[] taint;
     private int entryCount;
     private int mask;
 
@@ -128,6 +130,9 @@ public class TranspositionTable {
 
         entryCount = ec;
         table = new AtomicLongArray(ec * 2);
+        if (taint != null) {
+            taint = new long[ec];
+        }
         mask = ec - 1;
         resetStatsInternal();
     }
@@ -265,6 +270,40 @@ public class TranspositionTable {
      * deep results from adjacent positions in the game tree.
      */
     public void store(long key, int bestMove, int depth, int score, TTBound bound) {
+        storeSlot(key, bestMove, depth, score, bound);
+    }
+
+    /**
+     * Issue #287 research, opt-in. Like {@link #store} but also records, in a side array, whether the stored score
+     * depended on a repetition draw in its subtree. {@code taintSignature} is 0 for a clean entry and a non-zero
+     * repetition-context signature for a tainted one. The packed entry layout is not touched. The side array exists
+     * only after {@link #enableTaintTracking()}; without it this is exactly {@link #store}.
+     */
+    public void storeWithTaint(long key, int bestMove, int depth, int score, TTBound bound, long taintSignature) {
+        int idx = storeSlot(key, bestMove, depth, score, bound);
+        if (idx >= 0 && taint != null) {
+            taint[idx] = taintSignature;
+        }
+    }
+
+    /**
+     * Taint word of the slot that holds {@code key}: 0 when clean, otherwise the signature recorded at the store.
+     * Meaningful only straight after {@link #probeData} returned a hit for the same key. Single-threaded use only,
+     * the side array is a plain array and is not synchronised.
+     */
+    public long taintOf(long key) {
+        return taint == null ? 0L : taint[indexFor(key)];
+    }
+
+    /** Allocates the taint side array (idempotent). Never called on the default search path. */
+    public void enableTaintTracking() {
+        if (taint == null) {
+            taint = new long[entryCount];
+        }
+    }
+
+    /** Returns the slot index written, or -1 when the replacement policy kept the existing entry. */
+    private int storeSlot(long key, int bestMove, int depth, int score, TTBound bound) {
         if (helperDiagnosticsEnabled) {
             recordHelperActivity(true);
         }
@@ -286,7 +325,9 @@ public class TranspositionTable {
             long check = key ^ data;
             table.set(idx * 2 + 1, data);  // data before check word
             table.set(idx * 2,     check); // (order no longer load-bearing; see class doc)
+            return idx;
         }
+        return -1;
     }
 
     /**
@@ -362,6 +403,9 @@ public class TranspositionTable {
         int len = table.length();
         for (int i = 0; i < len; i++) {
             table.set(i, 0L);
+        }
+        if (taint != null) {
+            java.util.Arrays.fill(taint, 0L);
         }
         resetStatsInternal();
     }
