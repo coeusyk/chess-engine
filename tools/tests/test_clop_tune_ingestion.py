@@ -116,6 +116,17 @@ class ValidMatch(unittest.TestCase):
         self.assertEqual(mv.COMPLETE_CAP, v.state, v.describe())
         self.assertEqual(("NEW", 13, 3, 14), v.score)
 
+    def test_the_fixture_with_the_script_engine_names_keeps_every_result(self):
+        # The execution tests replay the 30-game fixture under the names clop_tune.ps1 uses. Only names change.
+        log, pgn = as_clop_engines(HEAD_LOG), as_clop_engines(HEAD_PGN)
+        self.assertEqual(62, log.count("Vex-candidate") + log.count("Vex-baseline"))
+        self.assertEqual(60, pgn.count("Vex-candidate") + pgn.count("Vex-baseline"))
+        self.assertEqual(HEAD_LOG, log.replace("Vex-candidate", "NEW").replace("Vex-baseline", "OLD"))
+        self.assertEqual(HEAD_PGN, pgn.replace("Vex-candidate", "NEW").replace("Vex-baseline", "OLD"))
+        v = mv.classify_run(log, pgn, expected_games=30)
+        self.assertEqual(mv.COMPLETE_CAP, v.state, v.describe())
+        self.assertEqual(("Vex-candidate", 13, 3, 14), v.score)
+
     def test_the_command_line_the_script_calls_prints_the_validated_counts(self):
         code, lines = run_cli(HEAD_LOG, HEAD_PGN, 30)
         self.assertEqual(0, code)
@@ -272,22 +283,33 @@ STUB = CLOP_FIXTURES / "stub_cutechess.ps1"
 EXPECTED_HEADER = "iteration,TEMPO,wins,losses,draws,elo_estimate,is_best"
 
 
+def as_clop_engines(text):
+    """Rename the engines of the real fixtures, NEW to Vex-candidate and OLD to Vex-baseline, the names clop_tune.ps1 gives
+    its two engines. Only the names change (62 places in the 30-game log, 60 in its PGN); every result stays as captured."""
+    return re.sub(r"\bNEW\b", "Vex-candidate", re.sub(r"\bOLD\b", "Vex-baseline", text))
+
+
 @unittest.skipUnless(PWSH, "pwsh not installed")
 class ScriptExecution(unittest.TestCase):
     """Runs the real clop_tune.ps1 under PowerShell 7 with the real validator and a stub in place of Cute Chess.
 
-    The stub (fixtures/clop_ingestion/stub_cutechess.ps1) ignores the engines, prints a fixture log and copies a fixture
-    PGN to the -pgnout path. The script needs at least 100 iterations, so the valid path runs 100 stub matches.
+    The stub (fixtures/clop_ingestion/stub_cutechess.ps1) ignores the engines, prints a log and copies a PGN to the
+    -pgnout path. The log and PGN are the real 30-game fixture with only the engine names changed to the ones the script
+    uses (as_clop_engines), unless a test asks for the original NEW and OLD. The script needs at least 100 iterations, so
+    the valid path runs 100 stub matches. Every rejecting test asserts the reason the script printed, so that none can
+    pass because a different guard fired.
     """
 
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
 
-    def run_clop(self, log_text, pgn_text, *, stub_exit=0, games=30, csv="clop_test.csv", existing_csv=None):
+    def run_clop(self, log_text, pgn_text, *, stub_exit=0, games=30, csv="clop_test.csv", existing_csv=None, rename=True):
         tmp = Path(self._tmp.name)
         out = tmp / "out"
         out.mkdir(exist_ok=True)
+        if rename:
+            log_text, pgn_text = as_clop_engines(log_text), as_clop_engines(pgn_text)
         (tmp / "stub.log").write_text(log_text, encoding="utf-8", newline="\n")
         (tmp / "stub.pgn").write_text(pgn_text, encoding="utf-8", newline="\n")
         (tmp / "params.json").write_text(
@@ -310,10 +332,20 @@ class ScriptExecution(unittest.TestCase):
     def csv_lines(self, out, name="clop_test.csv"):
         return (out / name).read_text(encoding="utf-8").splitlines()
 
-    def assert_stopped_without_a_row(self, done, out):
-        self.assertNotEqual(0, done.returncode, done.stdout + done.stderr)
-        self.assertEqual([EXPECTED_HEADER], self.csv_lines(out), done.stdout + done.stderr)
+    @staticmethod
+    def printed(done):
+        """Everything the script printed, with runs of whitespace (including line wraps) collapsed to one space."""
+        return " ".join((done.stdout + done.stderr).split())
+
+    def assert_stopped_without_a_row(self, done, out, *reasons, absent=()):
+        shown = done.stdout + done.stderr
+        self.assertNotEqual(0, done.returncode, shown)
+        self.assertEqual([EXPECTED_HEADER], self.csv_lines(out), shown)
         self.assertTrue((out / "clop_iteration.log").exists(), "the rejected match's log is kept as evidence")
+        for reason in reasons:
+            self.assertIn(reason, self.printed(done), shown)
+        for other in absent:
+            self.assertNotIn(other, self.printed(done), shown)
 
     def test_a_valid_match_gives_a_row_with_the_right_counts_and_elo(self):
         done, out = self.run_clop(HEAD_LOG, HEAD_PGN)
@@ -329,34 +361,49 @@ class ScriptExecution(unittest.TestCase):
         self.assertEqual(3000, (out / "clop_results.pgn").read_text(encoding="utf-8").count("[Event "))
         self.assertFalse((out / "clop_iteration.log").exists())
 
+    def test_a_score_line_from_the_wrong_engine_stops_the_run_without_a_row(self):
+        # The original NEW and OLD names: the validator accepts the match and the script's own side check refuses it.
+        done, out = self.run_clop(HEAD_LOG, HEAD_PGN, rename=False)
+        self.assert_stopped_without_a_row(done, out, "is not from the candidate's side", "'NEW'",
+                                          absent=("not a valid sample",))
+
     def test_a_missing_score_line_stops_the_run_without_a_row(self):
         done, out = self.run_clop(HEAD_LOG.replace(HEAD_SCORE_LINE + "\n", ""), HEAD_PGN)
-        self.assert_stopped_without_a_row(done, out)
+        self.assert_stopped_without_a_row(done, out, "not a valid sample", "INVALID_EVIDENCE",
+                                          "the log has no final 'Score of' line",
+                                          absent=("not from the candidate's side",))
 
     def test_a_nonzero_cute_chess_exit_code_stops_the_run_without_a_row(self):
         done, out = self.run_clop(HEAD_LOG, HEAD_PGN, stub_exit=3)
-        self.assert_stopped_without_a_row(done, out)
+        self.assert_stopped_without_a_row(done, out, "cutechess-cli exited with code 3",
+                                          absent=("not a valid sample", "not from the candidate's side"))
 
     def test_a_short_match_stops_the_run_without_a_row(self):
         # The stub plays the 30 games of the fixture and 32 are requested.
         done, out = self.run_clop(HEAD_LOG, HEAD_PGN, games=32)
-        self.assert_stopped_without_a_row(done, out)
+        self.assert_stopped_without_a_row(done, out, "not a valid sample", "INTERRUPTED",
+                                          "fewer than the expected 32", absent=("not from the candidate's side",))
 
     def test_a_score_line_in_the_wrong_order_stops_the_run_without_a_row(self):
         log = HEAD_LOG.replace(HEAD_SCORE_LINE, "Score of NEW vs OLD: 13 - 14 - 3  [0.667] 30")
         done, out = self.run_clop(log, HEAD_PGN)
-        self.assert_stopped_without_a_row(done, out)
+        self.assert_stopped_without_a_row(done, out, "not a valid sample", "INVALID_EVIDENCE",
+                                          "13 - 14 - 3", "does not match", absent=("not from the candidate's side",))
 
     def test_an_odd_game_count_is_refused_before_anything_is_written(self):
         done, out = self.run_clop(HEAD_LOG, HEAD_PGN, games=15)
         self.assertNotEqual(0, done.returncode, done.stdout + done.stderr)
+        self.assertIn("must be an even number", self.printed(done), done.stdout + done.stderr)
         self.assertFalse((out / "clop_test.csv").exists())
 
     def test_a_result_file_with_the_old_header_is_never_appended_to(self):
         old = "iteration,TEMPO,wins,draws,losses,elo_estimate,is_best\n1,17,6,10,0,136.97,1\n"
         done, out = self.run_clop(HEAD_LOG, HEAD_PGN, existing_csv=old)
         self.assertNotEqual(0, done.returncode, done.stdout + done.stderr)
+        self.assertIn("exists with a different header", self.printed(done), done.stdout + done.stderr)
+        self.assertIn("Refusing to append", self.printed(done), done.stdout + done.stderr)
         self.assertEqual(old, (out / "clop_test.csv").read_text(encoding="utf-8"))
+        self.assertFalse((out / "clop_iteration.log").exists(), "no match was started")
 
 
 if __name__ == "__main__":
