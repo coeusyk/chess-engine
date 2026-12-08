@@ -11,6 +11,7 @@ import coeusyk.game.chess.core.search.IterationInfo;
 import coeusyk.game.chess.core.search.QuietHistory;
 import coeusyk.game.chess.core.search.SearchNodeBudget;
 import coeusyk.game.chess.core.search.SearchResult;
+import coeusyk.game.chess.core.search.SearchSwitches;
 import coeusyk.game.chess.core.search.Searcher;
 import coeusyk.game.chess.core.search.TimeManager;
 import coeusyk.game.chess.core.book.OpeningBook;
@@ -191,6 +192,14 @@ public class UciApplication {
                     + " GC pauses may degrade search under multi-threading.");
         }
 
+        // Fail closed on the search switches (-Dvex.off, -Dvex.rfp, ...) before anything else, so an unknown key or a
+        // mistyped vex.* property stops the engine instead of playing as the production search.
+        try {
+            SearchSwitches.current();
+        } catch (IllegalArgumentException e) {
+            failStartup(e.getMessage());
+        }
+
         // Apply eval-parameter overrides before any Evaluator is constructed so that
         // Evaluator.DEFAULT_CONFIG picks up the new TEMPO value at class-init time.
         // Fail closed: a missing path, a missing file, an unknown or malformed key or an out-of-range
@@ -303,6 +312,7 @@ public class UciApplication {
                 System.out.println("option name EvalFile type string default <empty>");
                 System.out.println("option name NnueDebug type check default false");
                 System.out.println("option name StrictNnue type check default false");
+                printSearchSwitchesEcho();
                 System.out.println("uciok");
             } else if ("isready".equals(line)) {
                 enforceStrictNnue();
@@ -1391,7 +1401,16 @@ public class UciApplication {
         runBench(depth, instrumentationEnabled, false);
     }
 
+    /** Prints the switches that are off, so a log shows what ran. Prints nothing for the production search. */
+    static void printSearchSwitchesEcho() {
+        String echo = SearchSwitches.current().echoLine();
+        if (echo != null) {
+            System.out.println(echo);
+        }
+    }
+
     private void runBench(int depth, boolean instrumentationEnabled, boolean reportSearchTiming) {
+        printSearchSwitchesEcho();
         if (!"NNUE".equals(evalType)) {
             new BenchRunner().run(depth, null, "Classical", instrumentationEnabled, reportSearchTiming);
             return;
