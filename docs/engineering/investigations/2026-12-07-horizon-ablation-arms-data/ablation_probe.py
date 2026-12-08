@@ -16,7 +16,8 @@ total (null for a UCI search, which does not print it; the bench record of the a
   error     the engine failed the handshake or died (the handshake refuses a mismatch of the `uci` switch echo)
 Caps: node cap = node-mult times the default arm's node count of the position, wall cap per search, a wall budget per arm and one
 for the whole run. The node cap is checked on every `info` line (iteration and bound lines), the wall cap continuously.
-The shared host lock (flock on VEX_LOCK) is held per arm, with a Linux host gate (free memory, mean CPU) at the start of each arm.
+The shared host lock (flock on VEX_LOCK) is held per arm, with a Linux host gate (free memory, mean CPU) at the start of each arm,
+and released for --yield-s seconds (default 120) after each arm so that waiting jobs get their turn (flock is not fair).
 """
 import argparse
 import json
@@ -259,6 +260,7 @@ def main(argv=None):
     ap.add_argument("--arm-budget", type=float, default=1500)
     ap.add_argument("--total-budget", type=float, default=14400)
     ap.add_argument("--gate-window", type=int, default=10)
+    ap.add_argument("--yield-s", type=float, default=120, help="sleep outside the lock after each arm")
     ap.add_argument("--no-bench", action="store_true")
     args = ap.parse_args(argv)
 
@@ -282,15 +284,19 @@ def main(argv=None):
         for line in path.read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
             known[r["key"]] = r
-    carry = sum(r.get("elapsed_s", 0) for r in known.values() if r.get("kind") == "run-end")
 
     def emit(rec):
         known[rec["key"]] = rec
         with open(path, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec, sort_keys=True) + "\n")
 
+    def used_total():
+        """Measurement time of the whole run so far: search and bench wall time of all records. Lock waits, gates and the
+        yield gaps between arms are not counted."""
+        return sum(r.get("launch_wall_s", r.get("wall_s", 0)) for r in known.values() if r.get("kind") == "search") + \
+            sum((r.get("time_ms") or 0) / 1000 for r in known.values() if r.get("kind") == "bench")
+
     start = time.monotonic()
-    used_total = lambda: carry + time.monotonic() - start  # noqa: E731
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     try:
         rel = str(jar.resolve().relative_to(Path.cwd().resolve()))
@@ -344,6 +350,7 @@ def main(argv=None):
                     print(f"{name} bench ok={b['ok']} nodes={b['nodes']} evaluated={b['evaluated']}", flush=True)
             if used_total() >= args.total_budget:
                 print("total budget reached", flush=True)
+            time.sleep(args.yield_s)  # outside the lock, so that other jobs waiting on it get their turn
     except GateFailure as e:
         print(str(e), file=sys.stderr)
         status = 3
