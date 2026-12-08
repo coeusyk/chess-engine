@@ -216,7 +216,13 @@ public class UciApplication {
                 }
                 try {
                     java.util.Map<String, Integer> applied = EvalParams.loadOverrides(p);
+                    java.util.Map<String, Integer> searchOff = EvalParams.searchValuesOffProduction();
+                    // A moved constant of a feature that is switched off would be flat: refuse it like a bad key.
+                    SearchSwitches.current().requireLiveParameters(searchOff);
                     System.err.println("info string param-overrides applied: " + applied);
+                    if (!searchOff.isEmpty()) {
+                        System.err.println("info string search parameters off production: " + searchOff);
+                    }
                     if (applied.containsKey("CONTEMPT_VALUE")) {
                         System.err.println("info string WARNING: CONTEMPT_VALUE has no effect under UCI,"
                                 + " use the Contempt option");
