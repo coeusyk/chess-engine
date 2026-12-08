@@ -377,7 +377,7 @@ final class SelectionProtocol {
     // Re-scoring with the production evaluator, in process
     // -----------------------------------------------------------------------
 
-    /** The production override key of a tuner parameter, or null when production has no override for it (tables, mobility, pawn terms). */
+    /** The production override key of a tuner parameter, or null when production has no override for it (tables, mobility, the EvalConfig terms). */
     static String overrideKey(int idx) {
         if (idx >= EvalParams.IDX_PASSED_MG_START && idx < EvalParams.IDX_PASSED_MG_START + 6) return "PASSED_MG_" + (idx - EvalParams.IDX_PASSED_MG_START + 1);
         if (idx >= EvalParams.IDX_PASSED_EG_START && idx < EvalParams.IDX_PASSED_EG_START + 6) return "PASSED_EG_" + (idx - EvalParams.IDX_PASSED_EG_START + 1);
@@ -394,6 +394,10 @@ final class SelectionProtocol {
             case EvalParams.IDX_HANGING_PENALTY: return "HANGING_PENALTY";
             case EvalParams.IDX_KING_SAFETY_SCALE: return "KING_SAFETY_SCALE";
             case EvalParams.IDX_PIECE_ATK_BY_PAWN_MG: return "PIECE_ATTACKED_BY_PAWN_MG";
+            case EvalParams.IDX_ISOLATED_MG: return "ISOLATED_MG";
+            case EvalParams.IDX_ISOLATED_EG: return "ISOLATED_EG";
+            case EvalParams.IDX_DOUBLED_MG: return "DOUBLED_MG";
+            case EvalParams.IDX_DOUBLED_EG: return "DOUBLED_EG";
             default: return null;
         }
     }
@@ -404,33 +408,6 @@ final class SelectionProtocol {
         for (int i = 0; i < params.length; i++) {
             String key = overrideKey(i);
             if (key != null) out.put(key, (int) params[i]);
-        }
-        return out;
-    }
-
-    /**
-     * True when the production evaluator can carry the tuner's parameter {@code idx}. Production keeps the four pawn structure
-     * terms ISOLATED_MG/EG and DOUBLED_MG/EG as compile-time constants, which no override or reflection can change; every other
-     * parameter is a field or an array element that {@link #productionMse} sets and then restores.
-     */
-    static boolean productionCanCarry(int idx) {
-        return idx < EvalParams.IDX_ISOLATED_MG || idx > EvalParams.IDX_DOUBLED_EG;
-    }
-
-    /** {@code candidate} with the parameters production cannot carry put back to their production values: the basis a production score can be compared on. */
-    static double[] onProductionBasis(double[] candidate, double[] production) {
-        double[] out = candidate.clone();
-        for (int i = 0; i < out.length; i++) {
-            if (!productionCanCarry(i)) out[i] = production[i];
-        }
-        return out;
-    }
-
-    /** Names of the parameters where {@code candidate} differs from production and production cannot carry the candidate's value. */
-    static List<String> notCarried(double[] candidate, double[] production) {
-        List<String> out = new ArrayList<>();
-        for (int i = 0; i < candidate.length; i++) {
-            if (!productionCanCarry(i) && candidate[i] != production[i]) out.add(EvalParams.getParamName(i));
         }
         return out;
     }
@@ -477,7 +454,7 @@ final class SelectionProtocol {
         }
     }
 
-    private static coeusyk.game.chess.core.eval.EvalConfig configOf(double[] p) {
+    static coeusyk.game.chess.core.eval.EvalConfig configOf(double[] p) {
         return new coeusyk.game.chess.core.eval.EvalConfig(
                 (int) p[EvalParams.IDX_BISHOP_PAIR_MG], (int) p[EvalParams.IDX_BISHOP_PAIR_EG],
                 (int) p[EvalParams.IDX_ROOK_7TH_MG], (int) p[EvalParams.IDX_ROOK_7TH_EG],
@@ -490,8 +467,9 @@ final class SelectionProtocol {
     }
 
     /**
-     * The production evaluator's MSE with {@code candidate} loaded into it, for every parameter production can carry
-     * ({@link #productionCanCarry}). The parameters with a production key go in through {@code EvalParams.loadOverrides} of
+     * The production evaluator's MSE with {@code candidate} loaded into it, for all 832 parameters. The parameters with a
+     * production key (the scalars, the passed pawn bonuses and the four isolated and doubled pawn terms) go in through
+     * {@code EvalParams.loadOverrides} of
      * engine-core, the way the engine applies {@code --param-overrides}; the material, piece-square and mobility tables are
      * written into the evaluator's own arrays; the bishop pair, rook, outpost and pawn terms are an {@code EvalConfig} for the
      * evaluator instances. The live values are snapshotted first and written back before returning, whatever happens, so the
@@ -499,6 +477,16 @@ final class SelectionProtocol {
      * tuner reads some production constants.
      */
     static double productionMse(List<LabelledPosition> positions, double[] candidate, double k, Path scratch) throws IOException {
+        return withCandidateLoaded(candidate, scratch,
+                () -> TunerMain.computeProductionEvaluatorMse(positions, k, configOf(candidate)));
+    }
+
+    /**
+     * Runs {@code body} with {@code candidate} loaded into the production evaluator and restores the live state afterwards,
+     * whatever happens. {@link #productionMse} is this with the MSE as the body; the residual probe of the investigation notes
+     * uses it to read single positions.
+     */
+    static <T> T withCandidateLoaded(double[] candidate, Path scratch, java.util.function.Supplier<T> body) throws IOException {
         // The restore values are a snapshot of the live production state taken here, before anything is applied, so the
         // process ends exactly as it was whatever state it was in.
         Map<String, Integer> restore = keyed(EvalParams.extractFromCurrentEval());
@@ -506,11 +494,11 @@ final class SelectionProtocol {
         int[][] saved = new int[tables.length][];
         for (int i = 0; i < tables.length; i++) saved[i] = tables[i].clone();
         Throwable failure = null;
-        double result = Double.NaN;
+        T result = null;
         try {
             coeusyk.game.chess.core.eval.EvalParams.loadOverrides(write(scratch.resolve("candidate-overrides.txt"), keyed(candidate)));
             putTables(tables, candidate);
-            result = TunerMain.computeProductionEvaluatorMse(positions, k, configOf(candidate));
+            result = body.get();
         } catch (Throwable t) {
             failure = t;
         }

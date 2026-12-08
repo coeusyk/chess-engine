@@ -1,0 +1,15 @@
+{
+  "command": "timeout",
+  "started": true,
+  "started_utc": "2026-12-08T16:55:37Z",
+  "finished_utc": "2026-12-08T16:56:18Z",
+  "exit_code": 0,
+  "samples": 2,
+  "host_cpu_mean_pct": 54.686,
+  "host_cpu_max_pct": 91.17,
+  "host_ram_free_min_mib": 1965.0,
+  "vm_mem_available_min_mib": 6191.4,
+  "vm_swap_used_max_kb": 16,
+  "pswpin_delta": 0,
+  "pswpout_delta": 0
+}

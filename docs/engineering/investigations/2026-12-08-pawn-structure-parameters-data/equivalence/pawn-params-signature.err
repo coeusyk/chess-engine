@@ -1,0 +1,2 @@
+CONFIG depth=13 hash_mb=16 contempt=0 threads=1 evaluator=ClassicalEvaluator instrumentation=off positions=31 warmup_depth=0
+TOTAL nodes=4439253 elapsed_ms=9423 nps=471099

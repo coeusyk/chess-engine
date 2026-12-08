@@ -139,6 +139,13 @@ Conditions before the Texel path is called fully qualified:
 3. Record a `--verify-production-eval` result against the exact v0.7.0 build in the run's provenance. The probe above covers the current tree but is not a run artifact.
 4. The label audit in section 4.3.
 
+Status of these conditions on 2026-12-08 (#411; evidence in `2026-12-08-pawn-structure-parameters.md`):
+
+1. Met. The tuner carries the production mop-up term (frozen at the production material values, see the class comment of `TunerEvaluator`), and the parity check that includes mop-up positions was run on the three corpora above (100,000 position seeded samples, seed 411): 0 of 100,000 differing on `data/quiet-labeled.epd` (14,124 mop-up positions), on the 2026-12-02 self-play train split (150) and on its confirmation split (123), maximum difference 0 cp, static and production MSE equal. The residual that remains for candidates that move piece values is the frozen mop-up material (section 4 of the note), 1.2e-07 to 4.8e-06 in the selection set re-score.
+2. Met under the owner's decision of 2026-12-08, with a qualification. Candidates are ranked on the parity-gated static integer score, and the production evaluator re-scores the selected candidate and the final iterate afterwards over all 832 parameters (`SelectionProtocol.productionMse`, tests in `SelectionProtocolTest`). The two scores agree exactly at the production parameters and differ by the frozen mop-up material for candidates that move endgame material.
+3. Met for the tree and the published build. `--verify-production-eval` was run with the production `Evaluator` taken from the published `engine-uci-0.7.0.jar` (SHA-256 `6897300de233f46d6f2649a3fa026c01acb443f2265fe8fa31711afa97a4574e`) and with develop and branch builds on the 2026-12-02 train split and on `data/quiet-labeled.epd`: production and static MSE are equal to the eighth decimal in every run, and the three builds give the same numbers. It is stored under `2026-12-08-pawn-structure-parameters-data/verify/`. Recording the result in the provenance of a future tuning run is still a per-run step.
+4. Open. The label audit is tracked in the Signal initiative and is not part of #411.
+
 ### 4.3 Objective quality: the limiting factor
 
 - A fit to game results is not a measure of strength. D lowered validation MSE by about 0.001 (1.6 percent) and measured +8.7 Elo with a 95 percent interval of -20.8 to +38.3 over 400 games. B measured -3.5. A 400 game screen cannot see a difference of this size, so the experiment cannot say whether lower MSE predicts Elo for these terms.

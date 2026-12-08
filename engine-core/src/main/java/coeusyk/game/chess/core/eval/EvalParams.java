@@ -174,6 +174,15 @@ public final class EvalParams {
      */
     public static int[] PASSED_PAWN_RANK_BONUS_EG = {0, 5, 11, 32, 59, 129, 129, 0};
 
+    /** Penalty per isolated pawn, middlegame, centipawns. Was a compile-time constant of {@code PawnStructure} (#411). */
+    public static int ISOLATED_MG = 14;
+    /** Penalty per isolated pawn, endgame, centipawns. */
+    public static int ISOLATED_EG = 7;
+    /** Penalty per doubled pawn, middlegame, centipawns. Zero in production; a tuned value may be negative (a bonus). */
+    public static int DOUBLED_MG = 0;
+    /** Penalty per doubled pawn, endgame, centipawns. */
+    public static int DOUBLED_EG = 13;
+
     // -----------------------------------------------------------------------
 
     private EvalParams() {}
@@ -215,6 +224,10 @@ public final class EvalParams {
             final int rank = r;
             s.add(new Spec("PASSED_EG_" + r, CP_MIN, CP_MAX, () -> PASSED_PAWN_RANK_BONUS_EG[rank], v -> PASSED_PAWN_RANK_BONUS_EG[rank] = v));
         }
+        s.add(new Spec("ISOLATED_MG", CP_MIN, CP_MAX, () -> ISOLATED_MG, v -> ISOLATED_MG = v));
+        s.add(new Spec("ISOLATED_EG", CP_MIN, CP_MAX, () -> ISOLATED_EG, v -> ISOLATED_EG = v));
+        s.add(new Spec("DOUBLED_MG", CP_MIN, CP_MAX, () -> DOUBLED_MG, v -> DOUBLED_MG = v));
+        s.add(new Spec("DOUBLED_EG", CP_MIN, CP_MAX, () -> DOUBLED_EG, v -> DOUBLED_EG = v));
         return List.copyOf(s);
     }
 
@@ -299,7 +312,7 @@ public final class EvalParams {
      * HALF_OPEN_FILE_PENALTY, OPPOSITE_FLANK_SHIELD_SCALE, ATK_WEIGHT_KNIGHT, ATK_WEIGHT_BISHOP,
      * ATK_WEIGHT_ROOK, ATK_WEIGHT_QUEEN, KING_SAFETY_SCALE, HANGING_PENALTY,
      * PIECE_ATTACKED_BY_PAWN_MG, TEMPO, CONTEMPT_THRESHOLD, CONTEMPT_VALUE,
-     * PASSED_MG_1..PASSED_MG_6, PASSED_EG_1..PASSED_EG_6, and the search constants listed in
+     * PASSED_MG_1..PASSED_MG_6, PASSED_EG_1..PASSED_EG_6, ISOLATED_MG, ISOLATED_EG, DOUBLED_MG, DOUBLED_EG, and the search constants listed in
      * {@link #searchSpecs()} (RFP_*, FUTILITY_*, RAZOR_*, LMP_*, NULL_MOVE_DEPTH_THRESHOLD, LMR_LOG_DIVISOR_X100,
      * ASPIRATION_INITIAL_DELTA_CP, SINGULAR_*, DELTA_*).
      *
