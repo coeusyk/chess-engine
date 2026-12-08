@@ -865,8 +865,9 @@ public class UciApplication {
 
         String[] goParts = command.split("\\s+");
         boolean isGoPonder = contains(goParts, "ponder");
-        // go infinite and go ponder answer only after stop (or ponderhit), however early the search finishes.
-        boolean hold = isGoPonder || contains(goParts, "infinite");
+        // go infinite, a bare go and go ponder answer only after stop (or ponderhit), however early the search finishes.
+        GoLimits goLimits = parseGoLimits(goParts);
+        boolean hold = goLimits.hold();
         Board.SearchSnapshot snapshot = board.snapshotForSearch();
         Board searchBoard = snapshot.newBoard();
 
@@ -897,7 +898,6 @@ public class UciApplication {
         }
 
         // Built and published here, before the worker exists, so ponderhit and stop can never beat it.
-        GoLimits goLimits = parseGoLimits(goParts);
         TimeManager timeManager = goLimits.hold && !isGoPonder
                 ? null : buildTimeManager(goParts, searchBoard, isGoPonder, receivedNanos);
         int resolvedMaxDepth = resolveMaxDepth(goLimits, timeManager != null, goParts);
@@ -1530,8 +1530,22 @@ public class UciApplication {
     private record GoLimits(boolean hold, boolean hasDepth, int depth, long nodes) {
     }
 
+    /** The go tokens that set a limit. A go with none of them (searchmoves aside) is an unlimited search. */
+    private static final String[] LIMIT_TOKENS = {"ponder", "infinite", "depth", "nodes", "mate", "movetime",
+            "wtime", "btime", "winc", "binc", "movestogo"};
+
+    private boolean isBareGo(String[] parts) {
+        for (String token : LIMIT_TOKENS) {
+            if (contains(parts, token)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private GoLimits parseGoLimits(String[] parts) {
-        boolean hold = contains(parts, "ponder") || contains(parts, "infinite");
+        // A bare go has no limit at all and runs like go infinite: until stop.
+        boolean hold = contains(parts, "ponder") || contains(parts, "infinite") || isBareGo(parts);
         boolean hasDepth = contains(parts, "depth");
         int depth = hasDepth ? parseDepthArg(parts, "depth", 4) : 0;
         long nodes = contains(parts, "nodes")
