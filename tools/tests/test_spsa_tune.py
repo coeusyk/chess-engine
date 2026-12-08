@@ -430,6 +430,7 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(prov["engines"]["new"]["sha256"], prov["engines"]["old"]["sha256"])
         self.assertEqual({"ATK_A", "ATK_B", "ATK_C"}, set(prov["param_overrides_echo"]["new"]["applied"]))
         self.assertTrue(prov["param_overrides_unchanged_after_run"])
+        self.assertNotIn("postprocess", prov)  # a loop iteration skips the light PGN pass
         self.assertEqual("COMPLETE_CAP", prov["completion"]["state"])
         plus = (run / "iter-0001-attempt-1" / "plus.txt").read_text(encoding="utf-8")
         self.assertEqual(recs[1]["plus_values"], {k: int(v) for k, v in (l.split("=") for l in plus.split())})
@@ -496,6 +497,11 @@ class OfflineQualification(unittest.TestCase):
         self.assertFalse((folder / "minus.txt").exists())  # one file for both sides
         prov = json.loads((folder / "provenance.json").read_text(encoding="utf-8"))
         self.assertEqual(prov["param_overrides"]["new"], prov["param_overrides"]["old"])
+        self.assertIn("postprocess", prov)  # the evidence matches keep the light PGN pass
+        arguments = json.loads((folder / "arguments.json").read_text(encoding="utf-8"))["Arguments"]
+        first, second = (arguments[s.start:s.stop] for s in fcm.engine_segments(arguments))
+        self.assertEqual([], tq.engine_args_differences(first, second))
+        self.assertEqual(1, arguments.count(f"arg={folder / 'plus.txt'}") // 2)  # the one shared file, named once per side
         rc, text = self.harness("null", "--log", str(folder / "match.log"), "--pgn", str(folder / "match.pgn"), "--candidate", "NEW")
         self.assertEqual(0, rc, text)
         self.assertTrue(text.startswith("PASS"))

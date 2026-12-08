@@ -298,17 +298,22 @@ def write_overrides(path: Path, cfg: Config, values: Dict[str, int]) -> None:
     path.write_text("".join(f"{p.name}={values[p.name]}\n" for p in cfg.params), encoding="utf-8")
 
 
-def match_command(cfg: Config, jar: str, book: str, games: int, seed: int, folder: Path, new_file: Path, old_file: Path) -> List[str]:
+def match_command(cfg: Config, jar: str, book: str, games: int, seed: int, folder: Path, new_file: Path, old_file: Path,
+                  postprocess: bool) -> List[str]:
     return [sys.executable, "-I", str(Path(fcm.__file__).resolve()), "--new", jar, "--old", jar, "--games", str(games),
             "--seed", str(seed), "--tc", cfg.tc, "--concurrency", str(cfg.concurrency), "--openings-file", book,
             "--log-path", str(folder / "match.log"), "--pgn-path", str(folder / "match.pgn"),
             "--provenance-path", str(folder / "provenance.json"), "--new-param-overrides", str(new_file),
-            "--old-param-overrides", str(old_file), "--no-postprocess"]
+            "--old-param-overrides", str(old_file)] + ([] if postprocess else ["--no-postprocess"])
 
 
-def fixed_count_player(cfg: Config, jar: str, book: str, run_dir: Path, shared_file: bool = False) -> PlayMatch:
+def fixed_count_player(cfg: Config, jar: str, book: str, run_dir: Path, shared_file: bool = False,
+                       postprocess: bool = False) -> PlayMatch:
     """The real match: tools/fixed_count_match.py with one parameter file per side, then an independent validation.
-    With `shared_file` both sides get the very same file (the null match: nothing may differ between the sides)."""
+    With `shared_file` both sides get the very same file (the null match: nothing may differ between the sides), and the
+    argument manifest the launcher prepares is compared side against side before the match is allowed to start; the match
+    itself then runs against that manifest. `postprocess` keeps the light PGN pass of the launcher (the evidence matches
+    use it, the iterations of a loop do not)."""
 
     def play(folder: Path, plus: Dict[str, int], minus: Dict[str, int], games: int, seed: int) -> Outcome:
         folder.mkdir(parents=True, exist_ok=True)
@@ -318,7 +323,19 @@ def fixed_count_player(cfg: Config, jar: str, book: str, run_dir: Path, shared_f
             old_file = new_file
         else:
             write_overrides(old_file, cfg, minus)
-        done = subprocess.run(match_command(cfg, jar, book, games, seed, folder, new_file, old_file), capture_output=True, text=True)
+        command = match_command(cfg, jar, book, games, seed, folder, new_file, old_file, postprocess)
+        if shared_file:
+            manifest = folder / "arguments.json"
+            prepared = subprocess.run(command + ["--prepare-only", "--argument-manifest-path", str(manifest)], capture_output=True, text=True)
+            if prepared.returncode != 0:
+                raise MatchInvalid("the launcher could not prepare the null match: " + scrub(prepared.stderr or prepared.stdout))
+            arguments = json.loads(manifest.read_text(encoding="utf-8"))["Arguments"]
+            segments = fcm.engine_segments(arguments)
+            differences = tq.engine_args_differences([arguments[i] for i in segments[0]], [arguments[i] for i in segments[1]])
+            if differences:
+                raise ConfigError("the two sides of the null match differ: " + "; ".join(differences))
+            command += ["--expected-argument-manifest-path", str(manifest)]
+        done = subprocess.run(command, capture_output=True, text=True)
         if done.returncode != 0:
             raise MatchInvalid(f"the launcher exited with {done.returncode}: " + scrub(done.stderr or done.stdout))
         verdict = mv.classify_files(str(folder / "match.log"), str(folder / "match.pgn"), games, max_unterminated=cfg.concurrency)
@@ -464,17 +481,7 @@ def command_match(args: argparse.Namespace, cfg: Config, run_dir: Path) -> int:
     folder = run_dir / args.label
     if folder.exists():
         raise ConfigError(f"{args.label} already exists in the run directory: a match is never overwritten")
-    null = args.new == args.old
-    if null:
-        # prove the two sides are started identically from the arguments the launcher will build
-        shared = folder / "plus.txt"
-        sides = fcm.build_arguments("java", "J.jar", "J.jar", cfg.tc, args.games, cfg.concurrency, 1, [], [], "p.pgn", "b.epd",
-                                    "random", args.seed, str(shared), str(shared))
-        segments = fcm.engine_segments(sides)
-        differences = tq.engine_args_differences([sides[i] for i in segments[0]], [sides[i] for i in segments[1]])
-        if differences:
-            raise ConfigError("the two sides of the null match differ: " + "; ".join(differences))
-    play = fixed_count_player(cfg, args.jar, args.openings_file, run_dir, shared_file=null)
+    play = fixed_count_player(cfg, args.jar, args.openings_file, run_dir, shared_file=args.new == args.old, postprocess=True)
     try:
         out = play(folder, new, old, args.games, args.seed)
     except MatchInvalid as error:
