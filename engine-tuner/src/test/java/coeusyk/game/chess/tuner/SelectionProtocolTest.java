@@ -221,7 +221,7 @@ class SelectionProtocolTest {
     }
 
     @Test
-    void theProductionEvaluatorGivesTheTunersScoreForACandidateItCanTakeAsOverrides(@TempDir Path dir) throws Exception {
+    void theProductionEvaluatorGivesTheTunersScoreForACandidateThatChangesKeyedParameters(@TempDir Path dir) throws Exception {
         double k = 0.0057;
         double[] production = EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval());
         double[] candidate = production.clone();
@@ -231,16 +231,73 @@ class SelectionProtocolTest {
         candidate[EvalParams.IDX_HANGING_PENALTY] -= 6;
         List<LabelledPosition> set = positions(300, 19, fen -> 0.5 + 0.3 * Math.sin(fen.hashCode()));
 
-        Map<String, Integer> overrides = SelectionProtocol.overridesFor(candidate, production);
-        assertNotNull(overrides);
-        assertEquals(4, overrides.size());
         double productionBefore = TunerMain.computeProductionEvaluatorMse(set, k);
         double tuner = TunerEvaluator.computeStaticMse(set, candidate, k);
-        double viaProduction = SelectionProtocol.productionMseWithOverrides(set, overrides, k, dir);
+        double viaProduction = SelectionProtocol.productionMse(set, candidate, k, dir);
 
         assertEquals(tuner, viaProduction, 1e-12);
-        assertNotEquals(productionBefore, viaProduction, 1e-9);                     // the overrides did change the evaluation
+        assertNotEquals(productionBefore, viaProduction, 1e-9);                     // the candidate did change the evaluation
         assertEquals(productionBefore, TunerMain.computeProductionEvaluatorMse(set, k), 0.0);   // and the process was restored
+    }
+
+    /** A candidate that moves one parameter of every group production holds in a table or an EvalConfig, and none that has a key. */
+    private static double[] tableCandidate(double[] production) {
+        double[] c = production.clone();
+        c[EvalParams.IDX_MATERIAL_START + 2] += 9;                // knight MG
+        c[EvalParams.IDX_MATERIAL_START + 7] -= 11;               // rook EG
+        for (int sq : new int[]{9, 27, 36, 50}) {
+            c[EvalParams.IDX_PST_START + sq] += 7;                // pawn MG
+            c[EvalParams.IDX_PST_START + 64 + sq] -= 5;           // pawn EG
+            c[EvalParams.IDX_PST_START + 128 + sq] += 6;          // knight MG
+            c[EvalParams.IDX_PST_START + 4 * 128 + 64 + sq] += 4; // queen EG
+            c[EvalParams.IDX_PST_START + 5 * 128 + sq] -= 8;      // king MG
+        }
+        c[EvalParams.IDX_MOB_MG_START + 1] += 3;                  // bishop MG mobility
+        c[EvalParams.IDX_MOB_EG_START + 3] += 2;                  // queen EG mobility
+        c[EvalParams.IDX_BISHOP_PAIR_MG] += 6;
+        c[EvalParams.IDX_ROOK_OPEN_FILE_EG] += 4;
+        c[EvalParams.IDX_KNIGHT_OUTPOST_MG] -= 5;
+        c[EvalParams.IDX_CONNECTED_PAWN_EG] += 3;
+        c[EvalParams.IDX_BACKWARD_PAWN_MG] += 4;
+        c[EvalParams.IDX_ROOK_BEHIND_PASSER_MG] += 5;
+        return c;
+    }
+
+    @Test
+    void theProductionEvaluatorGivesTheTunersScoreForACandidateThatChangesTablesAndConfigTerms(@TempDir Path dir) throws Exception {
+        double k = 0.0057;
+        double[] production = EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval());
+        double[] candidate = tableCandidate(production);
+        candidate[EvalParams.IDX_TEMPO] += 3;
+        List<LabelledPosition> set = positions(400, 33, fen -> 0.5 + 0.3 * Math.sin(fen.hashCode()));
+
+        double productionBefore = TunerMain.computeProductionEvaluatorMse(set, k);
+        double tuner = TunerEvaluator.computeStaticMse(set, candidate, k);
+        double viaProduction = SelectionProtocol.productionMse(set, candidate, k, dir);
+
+        assertEquals(tuner, viaProduction, 1e-12);   // every table, material, mobility and EvalConfig value reached the evaluator
+        assertNotEquals(productionBefore, viaProduction, 1e-9);
+        assertEquals(0, SelectionProtocol.notCarried(candidate, production).size());
+        assertEquals(productionBefore, TunerMain.computeProductionEvaluatorMse(set, k), 0.0);
+    }
+
+    @Test
+    void theFourPawnStructureConstantsProductionCannotCarryAreNamedAndLeftOutOfTheComparison(@TempDir Path dir) throws Exception {
+        double k = 0.0057;
+        double[] production = EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval());
+        double[] candidate = tableCandidate(production);
+        candidate[EvalParams.IDX_ISOLATED_MG] += 5;
+        candidate[EvalParams.IDX_DOUBLED_EG] -= 4;
+        List<LabelledPosition> set = positions(400, 34, fen -> 0.5 + 0.3 * Math.sin(fen.hashCode()));
+
+        assertEquals(List.of("ISOLATED_MG", "DOUBLED_EG"), SelectionProtocol.notCarried(candidate, production));
+        double[] basis = SelectionProtocol.onProductionBasis(candidate, production);
+        assertEquals(production[EvalParams.IDX_ISOLATED_MG], basis[EvalParams.IDX_ISOLATED_MG]);
+        assertEquals(candidate[EvalParams.IDX_PST_START + 9], basis[EvalParams.IDX_PST_START + 9]);
+
+        double viaProduction = SelectionProtocol.productionMse(set, candidate, k, dir);
+        assertEquals(TunerEvaluator.computeStaticMse(set, basis, k), viaProduction, 1e-12);
+        assertNotEquals(TunerEvaluator.computeStaticMse(set, candidate, k), viaProduction, 1e-12);
     }
 
     @Test
@@ -285,10 +342,91 @@ class SelectionProtocolTest {
         // scores is asserted on the unrounded values in theLowestSelectionMseWinsAndTheFinalIterateIsReportedBeside)
         assertTrue(report.contains("candidate=final iteration=30"), report);
         assertFalse(report.contains("selected=final"), report);
-        assertTrue(report.contains("production_rescore_overrides={TEMPO="), report);
-        assertTrue(report.contains("production_minus_tuner="), report);
-        double diff = Double.parseDouble(report.lines().filter(l -> l.startsWith("production_minus_tuner=")).findFirst().get().split("=")[1]);
-        assertEquals(0.0, diff, 1e-12);
+        for (String role : new String[]{"selected=checkpoint-10", "final_iterate=final"}) {
+            String line = report.lines().filter(l -> l.startsWith("production_rescore_" + role)).findFirst().orElseThrow();
+            assertTrue(line.contains("changed_parameters_production_cannot_carry=[]"), line);
+            String diff = line.split("production_minus_tuner=")[1].split(" ")[0];
+            assertEquals(0.0, Double.parseDouble(diff), 1e-12, line);
+        }
+    }
+
+    @Test
+    void anEarlierCheckpointThatScoresLowerIsExportedAsTunedParamsAndNamedInTheReport(@TempDir Path dir) throws Exception {
+        double k = 0.0057;
+        double[] production = EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval());
+        double[] best = tableCandidate(production);        // the selection labels are produced by this candidate
+        double[] later = best.clone();
+        later[EvalParams.IDX_TEMPO] -= 4;                   // a checkpoint that has moved away from it
+        double[] last = later.clone();
+        last[EvalParams.IDX_TEMPO] -= 4;
+        last[EvalParams.IDX_PST_START + 9] += 6;            // and a final iterate that has moved further
+        SelectionProtocol.Carve carve = new SelectionProtocol.Carve(List.of(), labelledBy(plain(300, 35), best, k),
+                new SelectionProtocol.Manifest(1, 10, 0, 0, 300, 0, 0, 5, 0, "x"));
+        TunerRunMetrics metrics = new TunerRunMetrics();
+        metrics.setCheckpointIterations(5, 50, 200, 400);
+        metrics.offerCheckpoint(5, production, k);
+        metrics.offerCheckpoint(50, best, k);
+        metrics.offerCheckpoint(200, later, k);
+        metrics.offerCheckpoint(400, last, k);
+        metrics.recordIteration(400, 1.0e-3, 0.99999e-3);
+        metrics.recordTermination(true);
+
+        SelectionProtocol.Candidate exported = TunerMain.writeSelectionReport(dir, carve, production, last, metrics, k, 0.0059,
+                TunerPostRunValidator.ValidatorConfig.defaults());
+
+        assertEquals("checkpoint-50", exported.label());
+        // tuned_params.txt is exactly the earlier checkpoint, written at the one K of the selection
+        Path expected = dir.resolve("expected-checkpoint-50.txt");
+        EvalParams.writeToFile(best, k, expected);
+        assertEquals(Files.readString(expected), Files.readString(dir.resolve("tuned_params.txt")));
+        // and the final iterate, which scores worse, sits beside it under its own name
+        Path expectedFinal = dir.resolve("expected-final.txt");
+        EvalParams.writeToFile(last, 0.0059, expectedFinal);
+        assertEquals(Files.readString(expectedFinal), Files.readString(dir.resolve("final_iterate_params.txt")));
+        assertNotEquals(Files.readString(dir.resolve("tuned_params.txt")), Files.readString(dir.resolve("final_iterate_params.txt")));
+
+        String report = Files.readString(dir.resolve("selection-report.txt"));
+        assertTrue(report.contains("selected=checkpoint-50 selection_mse=0.00000000"), report);
+        assertTrue(report.contains("exported=tuned_params.txt is the selected candidate (checkpoint-50), the lowest selection-set MSE, not the final iterate"), report);
+        assertTrue(report.contains("final_iterate=final_iterate_params.txt is the final iterate (iteration 400)"), report);
+        assertFalse(report.contains("selected=final"), report);
+        assertTrue(report.contains("candidate=checkpoint-200 iteration=200 selection_mse="), report);
+        assertTrue(report.contains("production_rescore_selected=checkpoint-50"), report);
+        assertTrue(report.contains("production_rescore_final_iterate=final"), report);
+    }
+
+    private static TunerRunMetrics run(List<PositionFeatures> features, double[] start, boolean[] mask, int maxIters, int min) {
+        TunerRunMetrics m = new TunerRunMetrics();
+        m.minIterationsBeforeConvergence = min;
+        GradientDescent.tuneWithFeatures(features, start, 0.0057, maxIters, false, mask, features, m);
+        return m;
+    }
+
+    @Test
+    void theMinimumIterationsOverrideHoldsBackTheConvergenceStopAndTheDefaultIsUnchanged() {
+        List<PositionFeatures> features = PositionFeatures.buildList(positions(120, 16, fen -> 0.6));
+        double[] start = EvalParams.extractFromCurrentEval();
+        boolean[] mask = new boolean[EvalParams.TOTAL_PARAMS];
+        mask[EvalParams.IDX_TEMPO] = true;
+
+        // Default: the rule as written, with or without a metrics object, stops on its patience window.
+        assertEquals(0, new TunerRunMetrics().minIterationsBeforeConvergence);
+        TunerRunMetrics byDefault = run(features, start, mask, 80, 0);
+        double[] bare = GradientDescent.tuneWithFeatures(features, start, 0.0057, 80, false, mask, features, null);
+        double[] viaMetrics = GradientDescent.tuneWithFeatures(features, start, 0.0057, 80, false, mask, features, new TunerRunMetrics());
+        assertArrayEquals(bare, viaMetrics);
+        assertEquals("CONVERGED", byDefault.terminationReason);
+        assertEquals(10, byDefault.itersCompleted, "the default patience window of 10 iterations ends this run");
+
+        // With the override the same run is not stopped before iteration 40, and stops there because the rule still holds.
+        TunerRunMetrics held = run(features, start, mask, 80, 40);
+        assertEquals("CONVERGED", held.terminationReason);
+        assertEquals(40, held.itersCompleted);
+
+        // A minimum above the cap leaves the cap as the only stop.
+        TunerRunMetrics capped = run(features, start, mask, 25, 40);
+        assertEquals("ITERATION_CAP", capped.terminationReason);
+        assertEquals(25, capped.itersCompleted);
     }
 
     @Test
@@ -306,6 +444,7 @@ class SelectionProtocolTest {
                 TunerPostRunValidator.ValidatorConfig.defaults()));
         assertTrue(Files.readString(dir.resolve("selection-report.txt")).contains("exported=none"));
         assertTrue(Files.exists(dir.resolve("final_iterate_params.txt")));
+        assertFalse(Files.exists(dir.resolve("tuned_params.txt")));
     }
 
     @Test
@@ -426,26 +565,25 @@ class SelectionProtocolTest {
             // a live state that is not the production default: the restore must bring back this one, not a constant
             coeusyk.game.chess.core.eval.EvalParams.loadOverrides(SelectionProtocol.write(dir.resolve("live.txt"), Map.of("TEMPO", tempo + 7)));
             double mseLive = TunerMain.computeProductionEvaluatorMse(set, 0.0057);
-            assertThrows(RuntimeException.class, () -> SelectionProtocol.productionMseWithOverrides(
-                    set, Map.of("NOT_A_PARAMETER", 1), 0.0057, dir));
-            assertEquals(tempo + 7, (int) EvalParams.extractFromCurrentEval()[EvalParams.IDX_TEMPO]);
-            assertEquals(mseLive, TunerMain.computeProductionEvaluatorMse(set, 0.0057), 0.0);
-            SelectionProtocol.productionMseWithOverrides(set, Map.of("HANGING_PENALTY", (int) live[EvalParams.IDX_HANGING_PENALTY] + 3), 0.0057, dir);
+            double[] candidate = tableCandidate(EvalParams.roundToIntegers(live));
+            candidate[EvalParams.IDX_HANGING_PENALTY] += 3;
+            // a failure after the keyed values and the tables were written (a null position) still restores all of them
+            double[] outOfRange = candidate.clone();
+            outOfRange[EvalParams.IDX_TEMPO] = 5000;   // refused by loadOverrides before anything is applied
+            assertThrows(IllegalArgumentException.class, () -> SelectionProtocol.productionMse(set, outOfRange, 0.0057, dir));
+            assertThrows(RuntimeException.class, () -> SelectionProtocol.productionMse(
+                    java.util.Arrays.asList(set.get(0), null), candidate, 0.0057, dir));
             assertEquals(tempo + 7, (int) EvalParams.extractFromCurrentEval()[EvalParams.IDX_TEMPO]);
             assertEquals(live[EvalParams.IDX_HANGING_PENALTY], EvalParams.extractFromCurrentEval()[EvalParams.IDX_HANGING_PENALTY]);
+            assertEquals(mseLive, TunerMain.computeProductionEvaluatorMse(set, 0.0057), 0.0);
+            SelectionProtocol.productionMse(set, candidate, 0.0057, dir);
+            assertEquals(tempo + 7, (int) EvalParams.extractFromCurrentEval()[EvalParams.IDX_TEMPO]);
+            assertEquals(live[EvalParams.IDX_HANGING_PENALTY], EvalParams.extractFromCurrentEval()[EvalParams.IDX_HANGING_PENALTY]);
+            assertEquals(mseLive, TunerMain.computeProductionEvaluatorMse(set, 0.0057), 0.0);
         } finally {
             coeusyk.game.chess.core.eval.EvalParams.loadOverrides(SelectionProtocol.write(dir.resolve("back.txt"), Map.of("TEMPO", tempo)));
         }
         assertEquals(before, TunerMain.computeProductionEvaluatorMse(set, 0.0057), 0.0);
     }
 
-    @Test
-    void aCandidateThatChangesATableHasNoProductionOverrideRoute() {
-        double[] production = EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval());
-        double[] candidate = production.clone();
-        candidate[EvalParams.IDX_PST_START + 10] += 3;
-        assertNull(SelectionProtocol.overridesFor(candidate, production));
-        double[] identical = production.clone();
-        assertEquals(0, SelectionProtocol.overridesFor(identical, production).size());
-    }
 }
