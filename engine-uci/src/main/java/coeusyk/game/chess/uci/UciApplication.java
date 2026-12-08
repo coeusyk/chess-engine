@@ -11,6 +11,7 @@ import coeusyk.game.chess.core.search.IterationInfo;
 import coeusyk.game.chess.core.search.QuietHistory;
 import coeusyk.game.chess.core.search.SearchNodeBudget;
 import coeusyk.game.chess.core.search.SearchResult;
+import coeusyk.game.chess.core.search.SearchSwitches;
 import coeusyk.game.chess.core.search.Searcher;
 import coeusyk.game.chess.core.search.TimeManager;
 import coeusyk.game.chess.core.book.OpeningBook;
@@ -163,6 +164,7 @@ public class UciApplication {
     private final Object holdMonitor = new Object();
 
     private static final int DEFAULT_BENCH_DEPTH = BenchRunner.DEFAULT_DEPTH;
+    private static final int WARM_UP_DEPTH = 4;
 
     /**
      * Test seam (issue #268): keeps a finished search worker alive this long after it has printed its bestmove and
@@ -188,6 +190,14 @@ public class UciApplication {
             System.err.println("info string WARNING: JVM heap cap is only " + maxHeapMb
                     + "mb. Recommend -Xmx512m or higher."
                     + " GC pauses may degrade search under multi-threading.");
+        }
+
+        // Fail closed on the search switches (-Dvex.off, -Dvex.rfp, ...) before anything else, so an unknown key or a
+        // mistyped vex.* property stops the engine instead of playing as the production search.
+        try {
+            SearchSwitches.current();
+        } catch (IllegalArgumentException e) {
+            failStartup(e.getMessage());
         }
 
         // Apply eval-parameter overrides before any Evaluator is constructed so that
@@ -302,9 +312,11 @@ public class UciApplication {
                 System.out.println("option name EvalFile type string default <empty>");
                 System.out.println("option name NnueDebug type check default false");
                 System.out.println("option name StrictNnue type check default false");
+                printSearchSwitchesEcho();
                 System.out.println("uciok");
             } else if ("isready".equals(line)) {
                 enforceStrictNnue();
+                warmUp();
                 System.out.println("readyok");
             } else if ("ucinewgame".equals(line)) {
                 drainSearch();
@@ -821,7 +833,40 @@ public class UciApplication {
         }
     }
 
+    private boolean warmedUp;
+
+    /**
+     * Pays the first-use cost of a search (class loading and initialisation, the first move generation, the first
+     * Searcher) at the first isready, before any go. A go charges everything from its receipt to its clock, and in a
+     * fresh process that cost is 55 to 70 ms, which is the whole budget of a short movetime. The search runs on a
+     * private Searcher with its own small table, so no shared state (table, histories, board) is touched and
+     * nothing is printed. It runs at most once, and any go (a searched one, a forced move or a terminal position)
+     * counts as the first use, so an isready that arrives during a search or later in a game answers at once. A
+     * failure of the warm-up is swallowed: isready must always answer readyok.
+     */
+    void warmUp() {
+        if (warmedUp) {
+            return;
+        }
+        warmedUp = true;
+        try {
+            runWarmUp();
+        } catch (RuntimeException | Error e) {
+            LOG.warn("warm-up failed, continuing without it", e);
+        }
+    }
+
+    /** The warm-up itself, separate so a test can make it fail. */
+    void runWarmUp() {
+        Board warmBoard = new Board().snapshotForSearch().newBoard();
+        new MovesGenerator(warmBoard).getActiveMoves(warmBoard.getActiveColor());
+        TimeManager warmClock = new TimeManager();
+        warmClock.configureMovetime(60_000L);
+        new Searcher().searchWithTimeManager(warmBoard, WARM_UP_DEPTH, warmClock, () -> false, info -> { });
+    }
+
     private void handleGo(String command, long receivedNanos) {
+        warmedUp = true;
         drainSearch();
 
         long searchId = SMP_DIAGNOSTICS ? searchSequence.incrementAndGet() : 0L;
@@ -1356,7 +1401,16 @@ public class UciApplication {
         runBench(depth, instrumentationEnabled, false);
     }
 
+    /** Prints the switches that are off, so a log shows what ran. Prints nothing for the production search. */
+    static void printSearchSwitchesEcho() {
+        String echo = SearchSwitches.current().echoLine();
+        if (echo != null) {
+            System.out.println(echo);
+        }
+    }
+
     private void runBench(int depth, boolean instrumentationEnabled, boolean reportSearchTiming) {
+        printSearchSwitchesEcho();
         if (!"NNUE".equals(evalType)) {
             new BenchRunner().run(depth, null, "Classical", instrumentationEnabled, reportSearchTiming);
             return;
