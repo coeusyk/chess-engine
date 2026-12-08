@@ -127,6 +127,19 @@ class ConfigTests(unittest.TestCase):
                      {"concurrency": 1}, {"max_time_forfeits_per_iteration": 0}):
             spsa.load_config(config(**over))
 
+    def test_every_match_passes_hash_16_to_both_engines_and_a_non_positive_hash_is_refused(self):
+        for hash_mb in (None, 32):
+            cfg = spsa.load_config(config() if hash_mb is None else config(hash_mb=hash_mb))
+            expected = 16 if hash_mb is None else hash_mb
+            self.assertEqual(expected, cfg.hash_mb)
+            self.assertEqual(expected, cfg.canonical["hash_mb"])  # recorded in the run_start config
+            command = spsa.match_command(cfg, "vex.jar", "book.epd", 2, 1, Path("out"), Path("a.txt"), Path("b.txt"), False)
+            for flag in ("--new-option", "--old-option"):
+                self.assertEqual(f"Hash={expected}", command[command.index(flag) + 1], flag)
+        for bad in (0, -16, True, 2.5, "16"):
+            with self.assertRaises(spsa.ConfigError, msg=repr(bad)):
+                spsa.load_config(config(hash_mb=bad))
+
     def test_one_time_forfeit_per_iteration_is_the_default_policy(self):
         self.assertEqual(1, spsa.load_config(config()).max_time_forfeits)
 
@@ -420,6 +433,13 @@ class LauncherParameterFiles(unittest.TestCase):
         self.assertIn("arg=/w/plus.txt", first)
         self.assertNotIn("arg=/w/minus.txt", first)
         self.assertIn("arg=/w/minus.txt", second)
+
+    def test_a_relative_override_path_reaches_the_engine_as_an_absolute_one(self):
+        # Cute Chess starts the engine in its own working directory: a relative path failed the first real null match
+        args = fcm.build_arguments("java", "/w/a.jar", "/w/a.jar", "5+0.05", 64, 2, 1, [], [], "/w/m.pgn", "/w/b.epd", "random", 7,
+                                   "run/plus.txt", None)
+        self.assertIn("arg=" + os.path.abspath("run/plus.txt"), args)
+        self.assertNotIn("arg=run/plus.txt", args)
 
     def check(self, mode, overrides):
         bench = Bench(self, engine_mode=mode)

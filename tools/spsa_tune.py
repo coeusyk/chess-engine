@@ -54,11 +54,12 @@ import tuning_qualification as tq  # noqa: E402
 SCHEMA = "spsa-log/1"
 LOG_NAME = "spsa-log.jsonl"
 KEYS = {"parameters", "start", "seed", "budget_games", "games_per_iteration", "a", "c", "alpha", "gamma",
-        "stability_fraction", "tail_fraction", "tc", "concurrency", "max_time_forfeits_per_iteration"}
+        "stability_fraction", "tail_fraction", "tc", "concurrency", "max_time_forfeits_per_iteration", "hash_mb"}
 # Settings of the #443 comparison, fixed before any simulated or real run: no grid search is run here.
 # An iteration with more time forfeits than max_time_forfeits_per_iteration, or with any illegal move, is a discard.
 DEFAULTS = {"a": 0.002, "c": 0.5, "alpha": 0.602, "gamma": 0.101, "stability_fraction": 0.1, "tail_fraction": 0.2,
-            "tc": "5+0.05", "concurrency": 6, "max_time_forfeits_per_iteration": 1}
+            "tc": "5+0.05", "concurrency": 6, "max_time_forfeits_per_iteration": 1,
+            "hash_mb": 16}  # Hash 16 is the strength policy's value; the engine default of 64 MB is not what its matches use
 STOPPED_ON_DISCARD = 3
 
 
@@ -93,6 +94,7 @@ class Config:
     tc: str
     concurrency: int
     max_time_forfeits: int
+    hash_mb: int
     canonical: Dict[str, Any]
 
     @property
@@ -135,7 +137,7 @@ def load_config(raw: Dict[str, Any]) -> Config:
     start = {str(k): int(v) for k, v in merged.get("start", {}).items()}
     if not set(start) <= {p.name for p in params}:
         raise ConfigError("start names a parameter that is not tuned")
-    for name in ("concurrency", "max_time_forfeits_per_iteration"):
+    for name in ("concurrency", "max_time_forfeits_per_iteration", "hash_mb"):
         if isinstance(merged[name], bool) or not isinstance(merged[name], int):
             raise ConfigError(f"{name} must be an integer, got {merged[name]!r}")
     for name in ("a", "c", "alpha", "gamma", "stability_fraction", "tail_fraction"):
@@ -144,7 +146,7 @@ def load_config(raw: Dict[str, Any]) -> Config:
     cfg = Config(tuple(params), start, int(merged["seed"]), budget, gpi, float(merged["a"]), float(merged["c"]),
                  float(merged["alpha"]), float(merged["gamma"]), float(merged["stability_fraction"]),
                  float(merged["tail_fraction"]), str(merged["tc"]), int(merged["concurrency"]),
-                 int(merged["max_time_forfeits_per_iteration"]), {**merged, "start": start})
+                 int(merged["max_time_forfeits_per_iteration"]), int(merged["hash_mb"]), {**merged, "start": start})
     if cfg.a <= 0 or cfg.c <= 0 or not 0 < cfg.tail_fraction <= 1:
         raise ConfigError("a and c must be positive and tail_fraction in (0, 1]")
     # Ranges of the SPSA gain exponents (Spall: alpha in (0.5, 1], gamma in (0, alpha)), of the stability constant
@@ -157,6 +159,8 @@ def load_config(raw: Dict[str, Any]) -> Config:
         raise ConfigError(f"stability_fraction {cfg.stability_fraction} must be in [0, 1]")
     if not 1 <= cfg.concurrency <= 256:
         raise ConfigError(f"concurrency {cfg.concurrency} must be in 1..256")
+    if cfg.hash_mb < 1:
+        raise ConfigError(f"hash_mb {cfg.hash_mb} must be positive")
     if not 0 <= cfg.max_time_forfeits <= cfg.games_per_iteration:
         raise ConfigError("max_time_forfeits_per_iteration must be between 0 and games_per_iteration")
     # The perturbation shrinks as c / k^gamma. Plus and minus are two reals at least c_k * radius apart even when one of
@@ -332,6 +336,7 @@ def match_command(cfg: Config, jar: str, book: str, games: int, seed: int, folde
                   postprocess: bool) -> List[str]:
     return [sys.executable, "-I", str(Path(fcm.__file__).resolve()), "--new", jar, "--old", jar, "--games", str(games),
             "--seed", str(seed), "--tc", cfg.tc, "--concurrency", str(cfg.concurrency), "--openings-file", book,
+            "--new-option", f"Hash={cfg.hash_mb}", "--old-option", f"Hash={cfg.hash_mb}",
             "--log-path", str(folder / "match.log"), "--pgn-path", str(folder / "match.pgn"),
             "--provenance-path", str(folder / "provenance.json"), "--new-param-overrides", str(new_file),
             "--old-param-overrides", str(old_file)] + ([] if postprocess else ["--no-postprocess"])
