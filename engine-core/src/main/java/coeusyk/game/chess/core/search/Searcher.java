@@ -2184,6 +2184,37 @@ public class Searcher {
         return razorMarginDepth1;
     }
 
+    /**
+     * The override-file keys with the value of the Searcher field each one feeds (#409), read from this instance's own
+     * fields. A test compares it with the values it set, which catches a field filled from the wrong key. Nothing here
+     * runs during a search.
+     */
+    java.util.Map<String, Integer> searchConstantsForTesting() {
+        java.util.Map<String, Integer> m = new java.util.LinkedHashMap<>();
+        m.put("RFP_MAX_DEPTH", rfpMaxDepth);
+        m.put("RFP_MARGIN", rfpMargin);
+        m.put("FUTILITY_MARGIN_DEPTH_1", futilityMarginDepth1);
+        m.put("FUTILITY_MARGIN_DEPTH_2", futilityMarginDepth2);
+        m.put("RAZOR_MARGIN_DEPTH_1", razorMarginDepth1);
+        m.put("RAZOR_MARGIN_DEPTH_2", razorMarginDepth2);
+        m.put("LMP_MAX_DEPTH", lmpMaxDepth);
+        m.put("LMP_COUNT_1", lmpQuietCounts[0][1]);
+        m.put("LMP_COUNT_2", lmpQuietCounts[0][2]);
+        m.put("LMP_COUNT_3", lmpQuietCounts[0][3]);
+        m.put("LMP_IMPROVING_COUNT_1", lmpQuietCounts[1][1]);
+        m.put("LMP_IMPROVING_COUNT_2", lmpQuietCounts[1][2]);
+        m.put("LMP_IMPROVING_COUNT_3", lmpQuietCounts[1][3]);
+        m.put("NULL_MOVE_DEPTH_THRESHOLD", nullMoveDepthThreshold);
+        m.put("LMR_LOG_DIVISOR_X100", (int) Math.round(lmrLogDivisor * 100.0));
+        m.put("ASPIRATION_INITIAL_DELTA_CP", aspirationInitialDeltaCp);
+        m.put("SINGULAR_DEPTH_THRESHOLD", singularDepthThreshold);
+        m.put("SINGULAR_MARGIN_PER_PLY", singularMarginPerPly);
+        m.put("SINGULAR_EXTENSION_MARGIN", singularExtensionMargin);
+        m.put("DELTA_MARGIN", deltaMargin);
+        m.put("DELTA_MIN_PIECE_COUNT", deltaMinPieceCount);
+        return m;
+    }
+
     boolean shouldApplyQuiescenceDepthCapForTesting(int qPly, boolean inCheck) {
         return shouldApplyQuiescenceDepthCap(qPly, inCheck);
     }

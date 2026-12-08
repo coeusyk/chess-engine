@@ -182,7 +182,7 @@ public final class EvalParams {
      * One overridable parameter: its key, the inclusive range an override may take, and how to read and write it.
      * The range is a sanity bound that catches a sign, unit or typo mistake. It is not a tuning range.
      */
-    record Spec(String key, int min, int max, IntSupplier get, IntConsumer set) { }
+    public record Spec(String key, int min, int max, IntSupplier get, IntConsumer set) { }
 
     private static final int CP_MIN = -1000;
     private static final int CP_MAX = 1000;
@@ -259,7 +259,7 @@ public final class EvalParams {
     }
 
     /** The overridable search parameters, in a fixed order. For tests and tools. */
-    static List<Spec> searchSpecs() {
+    public static List<Spec> searchSpecs() {
         return SEARCH_SPECS;
     }
 

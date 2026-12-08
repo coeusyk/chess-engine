@@ -28,9 +28,14 @@ class SearchParamOverridesStartupTest {
     Path dir;
 
     private Run run(String overrides) throws Exception {
+        return run(List.of(), overrides);
+    }
+
+    private Run run(List<String> vmOptions, String overrides) throws Exception {
         String javaBinary = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win") ? "java.exe" : "java";
         List<String> command = new ArrayList<>();
         command.add(Path.of(System.getProperty("java.home"), "bin", javaBinary).toString());
+        command.addAll(vmOptions);
         command.addAll(List.of("--add-modules", "jdk.incubator.vector", "-cp", System.getProperty("java.class.path"),
                 "coeusyk.game.chess.uci.UciApplication"));
         if (overrides != null) {
@@ -83,6 +88,26 @@ class SearchParamOverridesStartupTest {
         Run malformed = run("RFP_MARGIN=ninety\n");
         assertEquals(2, malformed.exit());
         assertTrue(malformed.stderr().contains("RFP_MARGIN"), malformed.stderr());
+    }
+
+    @Test
+    void aMovedKeyOfASwitchedOffFeatureStopsTheEngineAndNamesTheKeyAndTheSwitch() throws Exception {
+        Run r = run(List.of("-Dvex.off=lmp"), "LMP_COUNT_1=4\n");
+        assertEquals(2, r.exit());
+        assertTrue(r.stderr().contains("error:") && r.stderr().contains("LMP_COUNT_1") && r.stderr().contains("lmp"), r.stderr());
+        assertFalse(r.stdout().contains("uciok"), "the engine must not start");
+        Run older = run(List.of("-Dvex.rfp=off"), "RFP_MARGIN=90\n");
+        assertEquals(2, older.exit());
+        assertTrue(older.stderr().contains("RFP_MARGIN") && older.stderr().contains("rfp"), older.stderr());
+    }
+
+    @Test
+    void keysOfOtherFeaturesAndProductionValuesAreAcceptedWhileAFeatureIsOff() throws Exception {
+        Run other = run(List.of("-Dvex.off=lmp"), "RFP_MARGIN=90\n");
+        assertEquals(0, other.exit(), other.stderr());
+        assertTrue(other.stderr().contains("search parameters off production: {RFP_MARGIN=90}"), other.stderr());
+        // A key at its production value is not moved, so it is not flat in any way a tuner can pay for.
+        assertEquals(0, run(List.of("-Dvex.off=lmp"), "LMP_COUNT_1=2\n").exit());
     }
 
     @Test
