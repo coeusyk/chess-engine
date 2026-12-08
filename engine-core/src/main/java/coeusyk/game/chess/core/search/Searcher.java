@@ -512,14 +512,24 @@ public class Searcher {
         timeManager.startNow();
         this.timeManager = timeManager;
         BooleanSupplier softStop = () -> externalStop.getAsBoolean() || timeManager.shouldStopSoft();
-        // The stop flag is read at every poll. The clock is read at the first poll, which the loop head makes before
-        // the first iteration, and then once in 1024 polls (about a millisecond of search), because nanoTime costs
-        // about thirty times the flag. An expired clock stays expired.
-        int[] polls = {0};
+        // The stop flag is read at every poll. The clock is read at every one of the first 1024 polls, which covers the
+        // loop head before the first iteration and the whole of a depth 1 search (about 60 polls from the start
+        // position), so the hard limit is enforced inside the first iteration. After that it is read once in 1024
+        // polls (about a millisecond of search), because nanoTime costs about thirty times the flag. The unthrottled
+        // reads add about 25 microseconds per search. An expired clock stays expired.
+        return iterativeDeepening(board, maxDepth, softStop, throttledHardStop(timeManager, externalStop, new long[1]),
+                listener);
+    }
+
+    /**
+     * Hard stop of the timed path. {@code polls} is the poll counter, a long so that it cannot wrap to a negative value
+     * (an int would reach that after about 2^31 polls of a long ponder or movetime search, and the window test below
+     * would then read the clock at every poll again). It is a parameter so that a test can seed it.
+     */
+    static BooleanSupplier throttledHardStop(TimeManager timeManager, BooleanSupplier externalStop, long[] polls) {
         boolean[] expired = {false};
-        BooleanSupplier hardStop = () -> externalStop.getAsBoolean() || expired[0]
-                || ((polls[0]++ & 1023) == 0 && (expired[0] = timeManager.shouldStopHard()));
-        return iterativeDeepening(board, maxDepth, softStop, hardStop, listener);
+        return () -> externalStop.getAsBoolean() || expired[0]
+                || ((polls[0]++ < 1024 || (polls[0] & 1023) == 1) && (expired[0] = timeManager.shouldStopHard()));
     }
 
     public SearchResult iterativeDeepening(
