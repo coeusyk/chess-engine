@@ -101,14 +101,21 @@ class UciSearchLifecycleTest {
         assertTrue(line.startsWith("bestmove e2e4") || line.startsWith("bestmove d2d4"), line);
     }
 
-    /** Every explicit limit family still ends the search by itself, with no stop sent. */
+    /**
+     * Every explicit limit family still ends the search by itself, with no stop sent. The last four are limit tokens
+     * that set no limit on their own (they keep the depth 4 default) and must not be taken for a bare go.
+     */
     @ParameterizedTest
     @ValueSource(strings = {
             "go depth 3",
             "go nodes 20000",
             "go movetime 100",
             "go wtime 400 btime 400 winc 0 binc 0",
-            "go wtime 400 btime 400 movestogo 1"})
+            "go wtime 400 btime 400 movestogo 1",
+            "go movestogo 5",
+            "go winc 100",
+            "go binc 100",
+            "go mate 3"})
     void explicitLimitsStillEndTheSearchWithoutStop(String go) throws Exception {
         harness = UciHarness.start();
         harness.send("position startpos");
