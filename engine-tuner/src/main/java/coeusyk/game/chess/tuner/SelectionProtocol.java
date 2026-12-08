@@ -61,7 +61,12 @@ final class SelectionProtocol {
                     throw new IllegalArgumentException("provenance line without fen4 or game_uids: "
                             + line.substring(0, Math.min(80, line.length())));
                 }
-                out.put(PositionLoader.positionKey(fen4), uids);
+                // A key that occurs on more than one line keeps the union of its games, never the last line only.
+                out.merge(PositionLoader.positionKey(fen4), uids, (old, added) -> {
+                    java.util.LinkedHashSet<String> union = new java.util.LinkedHashSet<>(Arrays.asList(old));
+                    union.addAll(Arrays.asList(added));
+                    return union.toArray(new String[0]);
+                });
             }
         }
         return out;
@@ -217,16 +222,120 @@ final class SelectionProtocol {
     }
 
     // -----------------------------------------------------------------------
+    // Setup of a selection run: options, overlap with the validation corpus, parity
+    // -----------------------------------------------------------------------
+
+    /** The run was refused and nothing was selected. {@code exitCode} is the process exit status of {@link TunerMain}. */
+    static final class SelectionRefused extends Exception {
+        static final int PARITY = 3;
+        static final int OVERLAP = 4;
+        final int exitCode;
+
+        SelectionRefused(int exitCode, String message) {
+            super(message);
+            this.exitCode = exitCode;
+        }
+    }
+
+    /**
+     * Selection needs a validation corpus of its own (K is calibrated on it, never on the fit or the selection set), and the
+     * augmented or balanced inputs add positions that the carve by game cannot place, so both are refused.
+     */
+    static void checkOptions(Path provenance, Path validationCorpus, Path augment, boolean balanced) {
+        if (provenance == null) return;
+        if (validationCorpus == null) {
+            throw new IllegalArgumentException("--selection-provenance needs --validation-corpus: K is calibrated on the "
+                    + "validation corpus only, and without one the validation positions would be a slice of the fit corpus");
+        }
+        if (augment != null) {
+            throw new IllegalArgumentException("--augment-corpus cannot be combined with --selection-provenance: its positions "
+                    + "have no provenance and would be dropped silently");
+        }
+        if (balanced) {
+            throw new IllegalArgumentException("--balanced-corpus cannot be combined with --selection-provenance: its generated "
+                    + "colour twins have no provenance and would be dropped silently");
+        }
+    }
+
+    /** Positions of the validation corpus that are also in the fit set or the selection set, by the corpus position key and by its colour twin. */
+    record Overlap(int exactFit, int exactSelection, int twinFit, int twinSelection) {
+        boolean any() { return exactFit + exactSelection > 0; }
+
+        String toText() {
+            return String.format(Locale.ROOT, "validation_overlap_fit_exact=%d%nvalidation_overlap_selection_exact=%d%n"
+                    + "validation_overlap_fit_colour_twin=%d%nvalidation_overlap_selection_colour_twin=%d%n",
+                    exactFit, exactSelection, twinFit, twinSelection);
+        }
+    }
+
+    static Overlap validationOverlap(List<LabelledPosition> validation, List<LabelledPosition> fit, List<LabelledPosition> selection) {
+        Set<String> keys = new HashSet<>();
+        Set<String> twins = new HashSet<>();
+        for (LabelledPosition lp : validation) {
+            String fen = lp.pos().fen();
+            keys.add(PositionLoader.positionKey(fen));
+            String flipped = PositionLoader.colorFlipFen(fen);
+            if (flipped != null) twins.add(PositionLoader.positionKey(flipped));
+        }
+        int[] fitCounts = count(fit, keys, twins);
+        int[] selectionCounts = count(selection, keys, twins);
+        return new Overlap(fitCounts[0], selectionCounts[0], fitCounts[1], selectionCounts[1]);
+    }
+
+    private static int[] count(List<LabelledPosition> side, Set<String> keys, Set<String> twins) {
+        int exact = 0, twin = 0;
+        for (LabelledPosition lp : side) {
+            String key = PositionLoader.positionKey(lp.pos().fen());
+            if (keys.contains(key)) exact++;
+            if (twins.contains(key)) twin++;
+        }
+        return new int[]{exact, twin};
+    }
+
+    record Prepared(Carve carve, Parity parity, Overlap overlap) {}
+
+    /**
+     * Carves the selection set, refuses any position shared with the validation corpus, and requires exact parity of the integer
+     * static evaluator with the production evaluator on the selection set at {@code productionParams}. The manifest, the overlap
+     * and the parity report are written to {@code outDir} before a refusal is thrown, so a refused run leaves its evidence.
+     */
+    static Prepared prepare(List<LabelledPosition> train, List<LabelledPosition> validation, Map<String, String[]> provenance,
+                            long seed, int percent, double[] productionParams, Path outDir, String manifestExtra)
+            throws IOException, SelectionRefused {
+        Carve carve = carve(train, provenance, seed, percent);
+        Files.createDirectories(outDir);
+        Overlap overlap = validationOverlap(validation, carve.fit(), carve.selection());
+        Files.writeString(outDir.resolve("selection-manifest.txt"), carve.manifest().toText() + manifestExtra + overlap.toText());
+        if (overlap.any()) {
+            throw new SelectionRefused(SelectionRefused.OVERLAP, "the validation corpus shares positions with the carved sets (fit "
+                    + overlap.exactFit() + ", selection " + overlap.exactSelection() + "): K would be calibrated on positions that are fitted or selected on");
+        }
+        Parity parity = parity(carve.selection(), productionParams, 20);
+        Files.writeString(outDir.resolve("selection-parity.txt"), parity.toText());
+        if (!parity.exact()) {
+            throw new SelectionRefused(SelectionRefused.PARITY, "the integer static evaluator differs from the production evaluator on "
+                    + parity.differing() + " selection positions (first: "
+                    + (parity.first().isEmpty() ? "none" : parity.first().get(0).fen()) + "). No selection is made.");
+        }
+        return new Prepared(carve, parity, overlap);
+    }
+
+    // -----------------------------------------------------------------------
     // Selection among checkpoints
     // -----------------------------------------------------------------------
 
     record Candidate(String label, int iteration, double[] rounded, double selectionMse) {}
 
-    record Selection(List<Candidate> candidates, Candidate selected, Candidate finalIterate, double k) {
+    record Selection(List<Candidate> candidates, Candidate selected, Candidate finalIterate, double k, List<Integer> notReached) {
         String toText() {
-            StringBuilder sb = new StringBuilder(String.format(Locale.ROOT, "k=%.6f%nselection_metric=static integer evaluator MSE on the selection set%n", k));
+            StringBuilder sb = new StringBuilder(String.format(Locale.ROOT,
+                    "k=%.6f%nk_basis=the K of the starting (production) parameters before tuning, calibrated on the validation corpus unless --k was given, and used for every candidate%n"
+                    + "selection_metric=static integer evaluator MSE on the selection set%n", k));
             for (Candidate c : candidates) {
                 sb.append(String.format(Locale.ROOT, "candidate=%s iteration=%d selection_mse=%.8f%n", c.label(), c.iteration(), c.selectionMse()));
+            }
+            for (int iteration : notReached) {
+                sb.append(String.format(Locale.ROOT, "candidate=checkpoint-%d iteration=%d not reached (the optimizer stopped first, no score)%n", iteration, iteration));
             }
             sb.append(String.format(Locale.ROOT, "selected=%s selection_mse=%.8f%nfinal_iterate selection_mse=%.8f%n",
                     selected.label(), selected.selectionMse(), finalIterate.selectionMse()));
@@ -239,8 +348,8 @@ final class SelectionProtocol {
      * lowest. A tie goes to the earlier iteration. Only the selection set is passed in, so neither the validation nor the test
      * partition can influence the choice.
      */
-    static Selection select(double[] start, Map<Integer, TunerRunMetrics.Checkpoint> checkpoints, double[] finalIterate,
-                            int finalIteration, List<LabelledPosition> selectionSet, double k) {
+    static Selection select(double[] start, Map<Integer, TunerRunMetrics.Checkpoint> checkpoints, java.util.Set<Integer> registered,
+                            double[] finalIterate, int finalIteration, List<LabelledPosition> selectionSet, double k) {
         List<Candidate> all = new ArrayList<>();
         all.add(score("start", 0, start, selectionSet, k));
         for (TunerRunMetrics.Checkpoint cp : checkpoints.values()) {
@@ -252,7 +361,11 @@ final class SelectionProtocol {
         for (Candidate c : all) {
             if (c.selectionMse() < best.selectionMse() - 1e-15) best = c;
         }
-        return new Selection(all, best, last, k);
+        List<Integer> notReached = new ArrayList<>();
+        for (int iteration : new TreeSet<>(registered)) {
+            if (!checkpoints.containsKey(iteration)) notReached.add(iteration);
+        }
+        return new Selection(all, best, last, k, notReached);
     }
 
     private static Candidate score(String label, int iteration, double[] params, List<LabelledPosition> set, double k) {
@@ -271,10 +384,10 @@ final class SelectionProtocol {
         switch (idx) {
             case EvalParams.IDX_SHIELD_RANK2: return "SHIELD_RANK2";
             case EvalParams.IDX_SHIELD_RANK3: return "SHIELD_RANK3";
-            case 798: return "OPEN_FILE_PENALTY";
-            case 799: return "HALF_OPEN_FILE_PENALTY";
-            case 800: return "ATK_WEIGHT_KNIGHT";
-            case 801: return "ATK_WEIGHT_BISHOP";
+            case EvalParams.IDX_OPEN_FILE: return "OPEN_FILE_PENALTY";
+            case EvalParams.IDX_HALF_OPEN_FILE: return "HALF_OPEN_FILE_PENALTY";
+            case EvalParams.IDX_ATK_KNIGHT: return "ATK_WEIGHT_KNIGHT";
+            case EvalParams.IDX_ATK_BISHOP: return "ATK_WEIGHT_BISHOP";
             case EvalParams.IDX_ATK_ROOK: return "ATK_WEIGHT_ROOK";
             case EvalParams.IDX_ATK_QUEEN: return "ATK_WEIGHT_QUEEN";
             case EvalParams.IDX_TEMPO: return "TEMPO";
@@ -303,18 +416,34 @@ final class SelectionProtocol {
      * is left as it was. Call it only after every tuner-side score is computed, since the tuner reads some production constants.
      */
     static double productionMseWithOverrides(List<LabelledPosition> positions, Map<String, Integer> overrides,
-                                             double[] production, double k, Path scratch) throws IOException {
+                                             double k, Path scratch) throws IOException {
+        // The restore values are a snapshot of the live production fields taken here, before anything is applied, so the
+        // process ends exactly as it was whatever state it was in.
+        double[] live = EvalParams.extractFromCurrentEval();
         Map<String, Integer> restore = new LinkedHashMap<>();
-        for (int i = 0; i < production.length; i++) {
+        for (int i = 0; i < live.length; i++) {
             String key = overrideKey(i);
-            if (key != null) restore.put(key, (int) production[i]);
+            if (key != null) restore.put(key, (int) live[i]);
         }
+        Throwable failure = null;
+        double result = Double.NaN;
         try {
             coeusyk.game.chess.core.eval.EvalParams.loadOverrides(write(scratch.resolve("candidate-overrides.txt"), overrides));
-            return TunerMain.computeProductionEvaluatorMse(positions, k);
-        } finally {
-            coeusyk.game.chess.core.eval.EvalParams.loadOverrides(write(scratch.resolve("restore-overrides.txt"), restore));
+            result = TunerMain.computeProductionEvaluatorMse(positions, k);
+        } catch (Throwable t) {
+            failure = t;
         }
+        try {
+            coeusyk.game.chess.core.eval.EvalParams.loadOverrides(write(scratch.resolve("restore-overrides.txt"), restore));
+        } catch (Throwable t) {
+            // A failed restore never hides the first failure: it is attached to it, or is the failure if there was none.
+            if (failure == null) failure = t; else failure.addSuppressed(t);
+        }
+        if (failure == null) return result;
+        if (failure instanceof IOException io) throw io;
+        if (failure instanceof RuntimeException re) throw re;
+        if (failure instanceof Error err) throw err;
+        throw new IllegalStateException(failure);
     }
 
     static Path write(Path file, Map<String, Integer> values) throws IOException {

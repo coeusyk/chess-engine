@@ -197,7 +197,8 @@ class SelectionProtocolTest {
         cps.put(5, new TunerRunMetrics.Checkpoint(5, worse, k));
         cps.put(10, new TunerRunMetrics.Checkpoint(10, better, k));
         cps.put(25, new TunerRunMetrics.Checkpoint(25, worse, k));
-        SelectionProtocol.Selection s = SelectionProtocol.select(production, cps, worse, 30, set, k);
+        SelectionProtocol.Selection s = SelectionProtocol.select(production, cps, Set.of(5, 10, 25), worse, 30, set, k);
+        assertTrue(s.notReached().isEmpty());
 
         assertEquals("checkpoint-10", s.selected().label());
         assertEquals(0.0, s.selected().selectionMse(), 1e-12);
@@ -215,7 +216,7 @@ class SelectionProtocolTest {
         List<LabelledPosition> set = labelledBy(plain(100, 18), production, k);
         Map<Integer, TunerRunMetrics.Checkpoint> cps = new java.util.TreeMap<>();
         cps.put(5, new TunerRunMetrics.Checkpoint(5, production.clone(), k));
-        SelectionProtocol.Selection s = SelectionProtocol.select(production, cps, production.clone(), 9, set, k);
+        SelectionProtocol.Selection s = SelectionProtocol.select(production, cps, Set.of(5), production.clone(), 9, set, k);
         assertEquals("start", s.selected().label());
     }
 
@@ -235,7 +236,7 @@ class SelectionProtocolTest {
         assertEquals(4, overrides.size());
         double productionBefore = TunerMain.computeProductionEvaluatorMse(set, k);
         double tuner = TunerEvaluator.computeStaticMse(set, candidate, k);
-        double viaProduction = SelectionProtocol.productionMseWithOverrides(set, overrides, production, k, dir);
+        double viaProduction = SelectionProtocol.productionMseWithOverrides(set, overrides, k, dir);
 
         assertEquals(tuner, viaProduction, 1e-12);
         assertNotEquals(productionBefore, viaProduction, 1e-9);                     // the overrides did change the evaluation
@@ -254,7 +255,7 @@ class SelectionProtocolTest {
         SelectionProtocol.Carve carve = new SelectionProtocol.Carve(List.of(), labelledBy(base, better, k),
                 new SelectionProtocol.Manifest(1, 10, 0, 0, 200, 0, 0, 5, 0, "x"));
         TunerRunMetrics metrics = new TunerRunMetrics();
-        metrics.setCheckpointIterations(10, 25);
+        metrics.setCheckpointIterations(10, 25, 400);   // 400 is never reached
         metrics.offerCheckpoint(10, better, k);
         metrics.offerCheckpoint(25, worse, k);
         metrics.itersCompleted = 30;
@@ -264,11 +265,150 @@ class SelectionProtocolTest {
         String report = Files.readString(dir.resolve("selection-report.txt"));
         assertTrue(report.contains("selected=checkpoint-10"), report);
         assertTrue(report.contains("final_iterate selection_mse="), report);
-        assertTrue(report.contains("checkpoint_iterations_fixed_in_advance=[10, 25]"), report);
+        assertTrue(report.contains("checkpoint_iterations_fixed_in_advance=[10, 25, 400]"), report);
+        assertTrue(report.contains("candidate=checkpoint-400 iteration=400 not reached"), report);
+        assertFalse(report.contains("candidate=checkpoint-10 iteration=10 not reached"), report);
+        assertTrue(report.contains("k_basis="), report);
+        assertTrue(report.contains("final_iterate selection_mse="), report);
+        // the selected checkpoint is not the final iterate, which is reported on its own line (the order of the two
+        // scores is asserted on the unrounded values in theLowestSelectionMseWinsAndTheFinalIterateIsReportedBeside)
+        assertTrue(report.contains("candidate=final iteration=30"), report);
+        assertFalse(report.contains("selected=final"), report);
         assertTrue(report.contains("production_rescore_overrides={TEMPO="), report);
         assertTrue(report.contains("production_minus_tuner="), report);
         double diff = Double.parseDouble(report.lines().filter(l -> l.startsWith("production_minus_tuner=")).findFirst().get().split("=")[1]);
         assertEquals(0.0, diff, 1e-12);
+    }
+
+    @Test
+    void aKeyOnSeveralProvenanceLinesKeepsTheUnionOfItsGames(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("p.jsonl");
+        Files.writeString(file,
+                "{\"fen4\": \"8/8/8/8/8/8/8/K6k w - -\", \"game_uids\": [\"a#game-1\", \"a#game-2\"]}\n"
+                + "{\"fen4\": \"8/8/8/8/8/8/8/K6k w - -\", \"game_uids\": [\"a#game-2\", \"b#game-9\"]}\n");
+        Map<String, String[]> read = SelectionProtocol.loadProvenance(file);
+        assertEquals(1, read.size());
+        assertArrayEquals(new String[]{"a#game-1", "a#game-2", "b#game-9"}, read.get(PositionLoader.positionKey("8/8/8/8/8/8/8/K6k w - - 0 1")));
+    }
+
+    @Test
+    void selectionNeedsAValidationCorpusAndRefusesAugmentedOrBalancedInputs() {
+        Path provenance = Path.of("p.jsonl"), validation = Path.of("v.epd"), augment = Path.of("a.epd");
+        SelectionProtocol.checkOptions(null, null, augment, true);                 // not a selection run: nothing to refuse
+        SelectionProtocol.checkOptions(provenance, validation, null, false);       // the one accepted combination
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> SelectionProtocol.checkOptions(provenance, null, null, false))
+                .getMessage().contains("--validation-corpus"));
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> SelectionProtocol.checkOptions(provenance, validation, augment, false))
+                .getMessage().contains("--augment-corpus"));
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> SelectionProtocol.checkOptions(provenance, validation, null, true))
+                .getMessage().contains("--balanced-corpus"));
+    }
+
+    @Test
+    void aValidationPositionInTheFitOrTheSelectionSetRefusesTheRunAndLeavesItsEvidence(@TempDir Path dir) throws Exception {
+        List<LabelledPosition> train = plain(300, 21);
+        Map<String, String[]> games = provenance(train, 40);
+        double[] production = EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval());
+        SelectionProtocol.Carve carve = SelectionProtocol.carve(train, games, 411, 25);
+        List<LabelledPosition> clean = new ArrayList<>(positions(40, 22, fen -> 0.5));
+        Set<String> used = new HashSet<>();
+        carve.fit().forEach(lp -> used.add(PositionLoader.positionKey(lp.pos().fen())));
+        carve.selection().forEach(lp -> used.add(PositionLoader.positionKey(lp.pos().fen())));
+        clean.removeIf(lp -> used.contains(PositionLoader.positionKey(lp.pos().fen())));
+
+        SelectionProtocol.Prepared ok = SelectionProtocol.prepare(train, clean, games, 411, 25, production, dir.resolve("ok"), "extra=1\n");
+        assertTrue(ok.parity().exact());
+        assertFalse(ok.overlap().any());
+        String manifest = Files.readString(dir.resolve("ok").resolve("selection-manifest.txt"));
+        assertTrue(manifest.contains("extra=1") && manifest.contains("validation_overlap_fit_exact=0"), manifest);
+
+        for (LabelledPosition shared : List.of(carve.fit().get(0), carve.selection().get(0))) {
+            List<LabelledPosition> overlapping = new ArrayList<>(clean);
+            overlapping.add(shared);
+            Path out = dir.resolve("overlap-" + overlapping.size());
+            var refused = assertThrows(SelectionProtocol.SelectionRefused.class,
+                    () -> SelectionProtocol.prepare(train, overlapping, games, 411, 25, production, out, ""));
+            assertEquals(SelectionProtocol.SelectionRefused.OVERLAP, refused.exitCode);
+            assertTrue(Files.readString(out.resolve("selection-manifest.txt")).contains("validation_overlap_"));
+            assertFalse(Files.exists(out.resolve("selection-parity.txt")), "no parity or selection after an overlap");
+        }
+    }
+
+    @Test
+    void aParityMismatchRefusesTheRunWithExitCodeThreeAndTheFirstDifferingPositions(@TempDir Path dir) throws Exception {
+        List<LabelledPosition> train = plain(300, 23);
+        Map<String, String[]> games = provenance(train, 40);
+        double[] moved = EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval());
+        moved[EvalParams.IDX_TEMPO] += 3;   // the tuner side now differs from production on every position
+        var refused = assertThrows(SelectionProtocol.SelectionRefused.class,
+                () -> SelectionProtocol.prepare(train, List.of(), games, 411, 25, moved, dir, ""));
+        assertEquals(3, refused.exitCode);
+        assertTrue(refused.getMessage().contains("No selection is made"), refused.getMessage());
+        String parity = Files.readString(dir.resolve("selection-parity.txt"));
+        assertTrue(parity.contains("positions_differing=") && !parity.contains("positions_differing=0"), parity);
+        assertTrue(parity.contains("first_difference="), parity);
+        assertTrue(Files.exists(dir.resolve("selection-manifest.txt")));
+        assertFalse(Files.exists(dir.resolve("selection-report.txt")));
+    }
+
+    @Test
+    void theTunerMainWiringCarvesChecksParityReadsTheValidationCorpusAndNeverTheTest(@TempDir Path dir) throws Exception {
+        List<String> fens = CoreTunerParityTest.seededPositions(400, 31);
+        Set<String> keys = new HashSet<>();
+        StringBuilder epd = new StringBuilder(), prov = new StringBuilder(), val = new StringBuilder();
+        int n = 0;
+        for (String fen : fens) {
+            String fen4 = String.join(" ", java.util.Arrays.copyOf(fen.split(" "), 4));
+            if (!keys.add(PositionLoader.positionKey(fen))) continue;
+            epd.append(fen4).append(" c9 \"").append(new String[]{"1-0", "0-1", "1/2-1/2"}[n % 3]).append("\";\n");
+            prov.append("{\"fen4\": \"").append(fen4).append("\", \"game_uids\": [\"g#game-").append(n % 40).append("\"]}\n");
+            n++;
+        }
+        for (String fen : CoreTunerParityTest.seededPositions(60, 32)) {
+            if (keys.contains(PositionLoader.positionKey(fen))) continue;
+            val.append(String.join(" ", java.util.Arrays.copyOf(fen.split(" "), 4))).append(" c9 \"1/2-1/2\";\n");
+        }
+        Path corpus = Files.writeString(dir.resolve("train.epd"), epd.toString());
+        Path provenance = Files.writeString(dir.resolve("train.provenance.jsonl"), prov.toString());
+        Path validation = Files.writeString(dir.resolve("validation.epd"), val.toString());
+        Path out = dir.resolve("out");
+
+        TunerMain.main(new String[]{corpus.toString(), "--corpus-format", "epd", "--validation-corpus", validation.toString(),
+                "--selection-provenance", provenance.toString(), "--selection-percent", "25", "--selection-parity-only",
+                "--out-dir", out.toString()});
+
+        String v = Files.readString(out.resolve("validation-corpus.txt"));
+        assertTrue(v.contains("validation_corpus_sha256=") && v.contains("test_positions_read=0"), v);
+        String manifest = Files.readString(out.resolve("selection-manifest.txt"));
+        assertTrue(manifest.contains("provenance_sha256=") && manifest.contains("corpus_sha256=") && manifest.contains("validation_overlap_fit_exact=0"), manifest);
+        String parity = Files.readString(out.resolve("selection-parity.txt"));
+        assertTrue(parity.contains("positions_differing=0") && parity.contains("max_abs_difference_cp=0"), parity);
+        int selection = Integer.parseInt(manifest.lines().filter(l -> l.startsWith("selection_positions=")).findFirst().get().split("=")[1]);
+        assertTrue(selection > 0 && parity.contains("positions_compared=" + selection), parity);
+        assertFalse(Files.exists(out.resolve("selection-report.txt")), "parity-only stops before any optimizer run");
+    }
+
+    @Test
+    void aFailedRescoreKeepsItsOwnExceptionAndRestoresTheLiveProductionValues(@TempDir Path dir) throws Exception {
+        double[] live = EvalParams.extractFromCurrentEval();
+        int tempo = (int) live[EvalParams.IDX_TEMPO];
+        List<LabelledPosition> set = plain(60, 24);
+        double before = TunerMain.computeProductionEvaluatorMse(set, 0.0057);
+        try {
+            // a live state that is not the production default: the restore must bring back this one, not a constant
+            coeusyk.game.chess.core.eval.EvalParams.loadOverrides(SelectionProtocol.write(dir.resolve("live.txt"), Map.of("TEMPO", tempo + 7)));
+            double mseLive = TunerMain.computeProductionEvaluatorMse(set, 0.0057);
+            assertThrows(RuntimeException.class, () -> SelectionProtocol.productionMseWithOverrides(
+                    set, Map.of("NOT_A_PARAMETER", 1), 0.0057, dir));
+            assertEquals(tempo + 7, (int) EvalParams.extractFromCurrentEval()[EvalParams.IDX_TEMPO]);
+            assertEquals(mseLive, TunerMain.computeProductionEvaluatorMse(set, 0.0057), 0.0);
+            SelectionProtocol.productionMseWithOverrides(set, Map.of("HANGING_PENALTY", (int) live[EvalParams.IDX_HANGING_PENALTY] + 3), 0.0057, dir);
+            assertEquals(tempo + 7, (int) EvalParams.extractFromCurrentEval()[EvalParams.IDX_TEMPO]);
+            assertEquals(live[EvalParams.IDX_HANGING_PENALTY], EvalParams.extractFromCurrentEval()[EvalParams.IDX_HANGING_PENALTY]);
+        } finally {
+            coeusyk.game.chess.core.eval.EvalParams.loadOverrides(SelectionProtocol.write(dir.resolve("back.txt"), Map.of("TEMPO", tempo)));
+        }
+        assertEquals(before, TunerMain.computeProductionEvaluatorMse(set, 0.0057), 0.0);
     }
 
     @Test

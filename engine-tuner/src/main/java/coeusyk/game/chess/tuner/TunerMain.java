@@ -256,6 +256,12 @@ public final class TunerMain {
             }
         }
 
+        try {
+            SelectionProtocol.checkOptions(selectionProvenance, validationCorpus, augmentPath, balancedCorpus);
+        } catch (IllegalArgumentException refused) {
+            LOG.error("[Selection] {}", refused.getMessage());
+            System.exit(1);
+        }
         LOG.info("[TunerMain] Dataset:       {}", datasetPath.toAbsolutePath());
         LOG.info("[TunerMain] Max positions: {}",
                 maxPositions == Integer.MAX_VALUE ? "all" : String.format("%,d", maxPositions));
@@ -342,27 +348,22 @@ public final class TunerMain {
         // --- Candidate selection (#411): carve a held-out selection set from train by game, gate on parity ---
         SelectionProtocol.Carve carve = null;
         if (selectionProvenance != null) {
-            carve = SelectionProtocol.carve(partition.train(), SelectionProtocol.loadProvenance(selectionProvenance),
-                    selectionSeed, selectionPercent);
-            partition = new CorpusPartition(carve.fit(), partition.val(), partition.test());
-            Files.createDirectories(outDir);
-            Files.writeString(outDir.resolve("selection-manifest.txt"),
-                    carve.manifest().toText() + "provenance_sha256=" + computeFileSha256(selectionProvenance) + "\n"
-                    + "corpus_sha256=" + primarySha256 + "\n");
-            LOG.info("[Selection] fit {} positions, selection {} positions ({} games), dropped {} mixed and {} unknown",
-                    carve.fit().size(), carve.selection().size(), carve.manifest().selectionGames(),
-                    carve.manifest().droppedMixed(), carve.manifest().droppedNoProvenance());
-            SelectionProtocol.Parity parity = SelectionProtocol.parity(carve.selection(),
-                    EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval()), 20);
-            Files.writeString(outDir.resolve("selection-parity.txt"), parity.toText());
-            LOG.info("[Selection] parity on the selection set: compared {}, differing {}, max abs difference {} cp",
-                    parity.compared(), parity.differing(), parity.maxAbsDifference());
-            if (!parity.exact()) {
-                LOG.error("[Selection] the integer static evaluator differs from the production evaluator on {} selection "
-                        + "positions (first: {}). No selection is made. See selection-parity.txt.",
-                        parity.differing(), parity.first().isEmpty() ? "none" : parity.first().get(0).fen());
-                System.exit(3);
+            try {
+                SelectionProtocol.Prepared prepared = SelectionProtocol.prepare(partition.train(), partition.val(),
+                        SelectionProtocol.loadProvenance(selectionProvenance), selectionSeed, selectionPercent,
+                        EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval()), outDir,
+                        "provenance_sha256=" + computeFileSha256(selectionProvenance) + "\ncorpus_sha256=" + primarySha256 + "\n");
+                carve = prepared.carve();
+                LOG.info("[Selection] fit {} positions, selection {} positions ({} games), dropped {} mixed and {} unknown",
+                        carve.fit().size(), carve.selection().size(), carve.manifest().selectionGames(),
+                        carve.manifest().droppedMixed(), carve.manifest().droppedNoProvenance());
+                LOG.info("[Selection] parity on the selection set: compared {}, differing {}, max abs difference {} cp",
+                        prepared.parity().compared(), prepared.parity().differing(), prepared.parity().maxAbsDifference());
+            } catch (SelectionProtocol.SelectionRefused refused) {
+                LOG.error("[Selection] {} See the selection files in the output directory.", refused.getMessage());
+                System.exit(refused.exitCode);
             }
+            partition = new CorpusPartition(carve.fit(), partition.val(), partition.test());
             if (selectionParityOnly) {
                 return;
             }
@@ -573,7 +574,8 @@ public final class TunerMain {
 
         // --- Candidate selection report (#411): the selected checkpoint beside the final iterate ---
         if (carve != null) {
-            writeSelectionReport(outDir, carve, params, tuned, metrics, finalK, vConfig);
+            // One K for every candidate: the K calibrated on the validation corpus at the starting parameters, not the final iterate's.
+            writeSelectionReport(outDir, carve, params, tuned, metrics, k, vConfig);
         }
 
         // --- Write results (only on validation pass; export the exact rounded integers evaluated above) ---
@@ -599,10 +601,10 @@ public final class TunerMain {
      * is run for the final iterate only) before {@code selected_params.txt} is written.
      */
     static void writeSelectionReport(Path outDir, SelectionProtocol.Carve carve, double[] start, double[] finalIterate,
-                                     TunerRunMetrics metrics, double finalK,
+                                     TunerRunMetrics metrics, double selectionK,
                                      TunerPostRunValidator.ValidatorConfig finalConfig) throws java.io.IOException {
-        SelectionProtocol.Selection sel = SelectionProtocol.select(start, metrics.checkpoints, finalIterate,
-                metrics.itersCompleted, carve.selection(), finalK);
+        SelectionProtocol.Selection sel = SelectionProtocol.select(start, metrics.checkpoints, metrics.checkpointIterations(),
+                finalIterate, metrics.itersCompleted, carve.selection(), selectionK);
         StringBuilder report = new StringBuilder(sel.toText());
         double[] production = EvalParams.roundToIntegers(start);
         TunerPostRunValidator.ValidatorConfig gates = new TunerPostRunValidator.ValidatorConfig(
@@ -615,7 +617,7 @@ public final class TunerMain {
         if (overrides == null) {
             report.append("production_rescore=unavailable: the selected candidate changes parameters that production cannot take through --param-overrides (tables or terms without an override key); the parity of the selection set at the production parameters is the basis of the selection\n");
         } else {
-            double productionMse = SelectionProtocol.productionMseWithOverrides(carve.selection(), overrides, production, finalK, outDir);
+            double productionMse = SelectionProtocol.productionMseWithOverrides(carve.selection(), overrides, selectionK, outDir);
             report.append(String.format(java.util.Locale.ROOT,
                     "production_rescore_overrides=%s%nproduction_selection_mse=%.8f%ntuner_selection_mse=%.8f%nproduction_minus_tuner=%.3e%n",
                     overrides, productionMse, sel.selected().selectionMse(), productionMse - sel.selected().selectionMse()));
@@ -625,7 +627,7 @@ public final class TunerMain {
                 sel.selected().label(), String.format("%.8f", sel.selected().selectionMse()),
                 String.format("%.8f", sel.finalIterate().selectionMse()));
         if (gate.passed()) {
-            EvalParams.writeToFile(sel.selected().rounded(), finalK, outDir.resolve("selected_params.txt"));
+            EvalParams.writeToFile(sel.selected().rounded(), selectionK, outDir.resolve("selected_params.txt"));
         } else {
             LOG.error("[Selection] the selected candidate failed the validation gates, selected_params.txt NOT written.");
         }
