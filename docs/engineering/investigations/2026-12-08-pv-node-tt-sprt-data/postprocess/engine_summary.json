@@ -1,0 +1,173 @@
+{
+  "engines": {
+    "NEW": {
+      "advantage_conversion": {
+        "drawn": 44,
+        "games": 454,
+        "lost": 7,
+        "won": 403
+      },
+      "as_black": {
+        "games": 642,
+        "points": 323.5
+      },
+      "as_white": {
+        "games": 643,
+        "points": 338.0
+      },
+      "defensive_recovery": {
+        "drawn": 52,
+        "games": 415,
+        "lost": 358,
+        "won": 5
+      },
+      "deficit_onset_phase_in_losses": {
+        "endgame": 105,
+        "middlegame": 248,
+        "opening": 5
+      },
+      "deficit_underreport": {
+        "games": 553,
+        "mean_cp": 20,
+        "mean_opponent_depth": 12.8,
+        "mean_own_depth": 12.5,
+        "median_cp": 6.0,
+        "opponent_ahead_cp": 100,
+        "pairs": 12944,
+        "share_at_least_100cp": 0.0488
+      },
+      "draws": 517,
+      "games": 1285,
+      "lead_phase_in_non_wins": {
+        "endgame": 32,
+        "middlegame": 19
+      },
+      "losses": 360,
+      "losses_by_termination": {
+        "adjudication": 351,
+        "natural": 9
+      },
+      "losses_scored": 360,
+      "losses_without_prior_deficit": 2,
+      "mean_time_per_move_by_phase_s": {
+        "endgame": 0.0777,
+        "middlegame": 0.132,
+        "opening": 0.1547
+      },
+      "own_eval_drops_by_phase": {
+        "endgame": 257,
+        "middlegame": 203,
+        "opening": 4
+      },
+      "points": 661.5,
+      "time_per_move_s": {
+        "max": 0.25,
+        "mean": 0.1215,
+        "median": 0.12,
+        "moves": 73960,
+        "p95": 0.2,
+        "share_up_to_10ms": 0.0011
+      },
+      "unfinished": 5,
+      "wins": 403
+    },
+    "OLD": {
+      "advantage_conversion": {
+        "drawn": 55,
+        "games": 420,
+        "lost": 5,
+        "won": 360
+      },
+      "as_black": {
+        "games": 643,
+        "points": 302.0
+      },
+      "as_white": {
+        "games": 642,
+        "points": 316.5
+      },
+      "defensive_recovery": {
+        "drawn": 44,
+        "games": 454,
+        "lost": 403,
+        "won": 7
+      },
+      "deficit_onset_phase_in_losses": {
+        "endgame": 126,
+        "middlegame": 274,
+        "opening": 3
+      },
+      "deficit_underreport": {
+        "games": 589,
+        "mean_cp": 17,
+        "mean_opponent_depth": 12.5,
+        "mean_own_depth": 12.8,
+        "median_cp": 4.0,
+        "opponent_ahead_cp": 100,
+        "pairs": 13902,
+        "share_at_least_100cp": 0.0446
+      },
+      "draws": 517,
+      "games": 1285,
+      "lead_phase_in_non_wins": {
+        "endgame": 24,
+        "middlegame": 35,
+        "opening": 1
+      },
+      "losses": 403,
+      "losses_by_termination": {
+        "adjudication": 398,
+        "natural": 5
+      },
+      "losses_scored": 403,
+      "losses_without_prior_deficit": 0,
+      "mean_time_per_move_by_phase_s": {
+        "endgame": 0.0784,
+        "middlegame": 0.1325,
+        "opening": 0.1568
+      },
+      "own_eval_drops_by_phase": {
+        "endgame": 238,
+        "middlegame": 239,
+        "opening": 4
+      },
+      "points": 618.5,
+      "time_per_move_s": {
+        "max": 0.29,
+        "mean": 0.1223,
+        "median": 0.12,
+        "moves": 73987,
+        "p95": 0.2,
+        "share_up_to_10ms": 0.0012
+      },
+      "unfinished": 5,
+      "wins": 360
+    }
+  },
+  "head_to_head": [
+    {
+      "a": "NEW",
+      "a_points": 661.5,
+      "b": "OLD",
+      "b_points": 618.5,
+      "games": 1285,
+      "unfinished": 5
+    }
+  ],
+  "note": "Observed from PGN annotations. A sustained run is sustain_plies consecutive own scored moves at or beyond advantage_cp.",
+  "parameters": {
+    "advantage_cp": 200,
+    "drop_cp": 150,
+    "opponent_ahead_cp": 100,
+    "sustain_plies": 3
+  },
+  "perspective_check": {
+    "cutechess": {
+      "agreeing": 14212,
+      "share": 0.9966,
+      "strong_plies": 14261
+    }
+  },
+  "perspective_suspect_sources": {},
+  "schema": "pgn-engine-summary/1"
+}

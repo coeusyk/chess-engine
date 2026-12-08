@@ -1,0 +1,1 @@
+PASS score 50.50 percent (+0.50 points from 50, limit 2.6 points) over 1000 games: 289 wins, 279 losses, 432 draws
