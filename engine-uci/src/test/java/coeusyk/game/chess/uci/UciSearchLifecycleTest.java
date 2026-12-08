@@ -102,8 +102,10 @@ class UciSearchLifecycleTest {
     }
 
     /**
-     * Every explicit limit family still ends the search by itself, with no stop sent. The last four are limit tokens
-     * that set no limit on their own (they keep the depth 4 default) and must not be taken for a bare go.
+     * Every explicit limit family still ends the search by itself, with no stop sent. The last three are limit tokens
+     * that set no limit on their own (they keep the depth 4 default) and must not be taken for a bare go. A
+     * `go mate N` with no proven mate is held until stop by design (#451); that it is not taken for a bare go is
+     * covered by UciGoMateTest.
      */
     @ParameterizedTest
     @ValueSource(strings = {
@@ -114,8 +116,7 @@ class UciSearchLifecycleTest {
             "go wtime 400 btime 400 movestogo 1",
             "go movestogo 5",
             "go winc 100",
-            "go binc 100",
-            "go mate 3"})
+            "go binc 100"})
     void explicitLimitsStillEndTheSearchWithoutStop(String go) throws Exception {
         harness = UciHarness.start();
         harness.send("position startpos");
