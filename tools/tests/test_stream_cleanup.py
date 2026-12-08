@@ -37,7 +37,7 @@ def alive(pid: int) -> bool:
     try:
         with open(f"/proc/{pid}/stat") as stat:
             return stat.read().rsplit(")", 1)[1].split()[0] != "Z"  # a zombie is dead, it only waits to be reaped
-    except FileNotFoundError:
+    except (FileNotFoundError, ProcessLookupError):  # the process can exit between the open and the read
         return False
 
 
