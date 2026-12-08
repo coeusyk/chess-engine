@@ -290,7 +290,10 @@ public final class GradientDescent {
             LOG.info(String.format("[Adam/fast] iter %3d  K=%.6f  MSE=%.8f  time=%dms",
                     iter, k, newMse, ms));
 
-            if (metrics != null) metrics.recordIteration(iter, currentMse, newMse);
+            if (metrics != null) {
+                metrics.recordIteration(iter, currentMse, newMse);
+                metrics.offerCheckpoint(iter, accum, k);
+            }
 
             if (currentMse > 0 && Math.abs(currentMse - newMse) / currentMse < CONVERGENCE_THRESHOLD) {
                 belowThresholdCount++;
@@ -623,7 +626,10 @@ public final class GradientDescent {
             LOG.info(String.format("[L-BFGS] iter %3d  K=%.6f  MSE=%.8f  ||\u2207L||=%.2e  alpha=%.3g  time=%dms",
                     iter, k, newMse, gradNorm, ls.alpha, ms));
 
-            if (metrics != null) metrics.recordIteration(iter, currentMse, newMse);
+            if (metrics != null) {
+                metrics.recordIteration(iter, currentMse, newMse);
+                metrics.offerCheckpoint(iter, x, k);
+            }
 
             if (currentMse > 0 && Math.abs(currentMse - newMse) / currentMse < LBFGS_CONVERGENCE_THRESHOLD) {
                 belowThresholdCount++;

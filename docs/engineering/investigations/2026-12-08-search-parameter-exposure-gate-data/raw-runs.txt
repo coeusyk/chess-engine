@@ -1,0 +1,658 @@
+
+=== PAIR=1 VARIANT=develop START=2026-12-08T10:32:17.0974210Z END=2026-12-08T10:32:27.4945643Z ===
+java.exe : WARNING: Using incubator modules: jdk.incubator.vector
+At C:\Tools\vex-bench\params-452\native-bench-pairs.ps1:65 char:16
++ ...      $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Using ...ncubator.vector:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=177260        depth=13
+   2/31  nodes=276411        depth=13
+   3/31  nodes=9103          depth=13
+   4/31  nodes=220907        depth=13
+   5/31  nodes=83890         depth=13
+   6/31  nodes=188063        depth=13
+   7/31  nodes=91808         depth=13
+   8/31  nodes=191602        depth=13
+   9/31  nodes=168079        depth=13
+  10/31  nodes=61529         depth=13
+  11/31  nodes=320008        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=20544         depth=13
+  14/31  nodes=72902         depth=13
+  15/31  nodes=201490        depth=13
+  16/31  nodes=92444         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167524        depth=13
+  19/31  nodes=355863        depth=13
+  20/31  nodes=159751        depth=13
+  21/31  nodes=34955         depth=13
+  22/31  nodes=230323        depth=13
+  23/31  nodes=79920         depth=13
+  24/31  nodes=83234         depth=13
+  25/31  nodes=40892         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=37202         depth=13
+  28/31  nodes=60436         depth=13
+  29/31  nodes=101502        depth=13
+  30/31  nodes=346267        depth=13
+  31/31  nodes=272815        depth=13
+
+Nodes searched: 4466430
+Time  : 10091 ms
+NPS   : 442615
+Eval time: 22.5% | Accumulator-update time: 0.0% | PV evals: 22259 | Cut evals: 12345131
+
+
+=== PAIR=1 VARIANT=params START=2026-12-08T10:32:27.5095451Z END=2026-12-08T10:32:38.0632530Z ===
+java.exe : WARNING: Using incubator modules: jdk.incubator.vector
+At C:\Tools\vex-bench\params-452\native-bench-pairs.ps1:65 char:16
++ ...      $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Using ...ncubator.vector:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=177260        depth=13
+   2/31  nodes=276411        depth=13
+   3/31  nodes=9103          depth=13
+   4/31  nodes=220907        depth=13
+   5/31  nodes=83890         depth=13
+   6/31  nodes=188063        depth=13
+   7/31  nodes=91808         depth=13
+   8/31  nodes=191602        depth=13
+   9/31  nodes=168079        depth=13
+  10/31  nodes=61529         depth=13
+  11/31  nodes=320008        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=20544         depth=13
+  14/31  nodes=72902         depth=13
+  15/31  nodes=201490        depth=13
+  16/31  nodes=92444         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167524        depth=13
+  19/31  nodes=355863        depth=13
+  20/31  nodes=159751        depth=13
+  21/31  nodes=34955         depth=13
+  22/31  nodes=230323        depth=13
+  23/31  nodes=79920         depth=13
+  24/31  nodes=83234         depth=13
+  25/31  nodes=40892         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=37202         depth=13
+  28/31  nodes=60436         depth=13
+  29/31  nodes=101502        depth=13
+  30/31  nodes=346267        depth=13
+  31/31  nodes=272815        depth=13
+
+Nodes searched: 4466430
+Time  : 10299 ms
+NPS   : 433676
+Eval time: 22.4% | Accumulator-update time: 0.0% | PV evals: 22259 | Cut evals: 12345131
+
+
+=== PAIR=2 VARIANT=params START=2026-12-08T10:32:38.0707653Z END=2026-12-08T10:32:48.5614164Z ===
+java.exe : WARNING: Using incubator modules: jdk.incubator.vector
+At C:\Tools\vex-bench\params-452\native-bench-pairs.ps1:65 char:16
++ ...      $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Using ...ncubator.vector:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=177260        depth=13
+   2/31  nodes=276411        depth=13
+   3/31  nodes=9103          depth=13
+   4/31  nodes=220907        depth=13
+   5/31  nodes=83890         depth=13
+   6/31  nodes=188063        depth=13
+   7/31  nodes=91808         depth=13
+   8/31  nodes=191602        depth=13
+   9/31  nodes=168079        depth=13
+  10/31  nodes=61529         depth=13
+  11/31  nodes=320008        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=20544         depth=13
+  14/31  nodes=72902         depth=13
+  15/31  nodes=201490        depth=13
+  16/31  nodes=92444         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167524        depth=13
+  19/31  nodes=355863        depth=13
+  20/31  nodes=159751        depth=13
+  21/31  nodes=34955         depth=13
+  22/31  nodes=230323        depth=13
+  23/31  nodes=79920         depth=13
+  24/31  nodes=83234         depth=13
+  25/31  nodes=40892         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=37202         depth=13
+  28/31  nodes=60436         depth=13
+  29/31  nodes=101502        depth=13
+  30/31  nodes=346267        depth=13
+  31/31  nodes=272815        depth=13
+
+Nodes searched: 4466430
+Time  : 10245 ms
+NPS   : 435961
+Eval time: 21.9% | Accumulator-update time: 0.0% | PV evals: 22259 | Cut evals: 12345131
+
+
+=== PAIR=2 VARIANT=develop START=2026-12-08T10:32:48.5694293Z END=2026-12-08T10:32:59.0232960Z ===
+java.exe : WARNING: Using incubator modules: jdk.incubator.vector
+At C:\Tools\vex-bench\params-452\native-bench-pairs.ps1:65 char:16
++ ...      $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Using ...ncubator.vector:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=177260        depth=13
+   2/31  nodes=276411        depth=13
+   3/31  nodes=9103          depth=13
+   4/31  nodes=220907        depth=13
+   5/31  nodes=83890         depth=13
+   6/31  nodes=188063        depth=13
+   7/31  nodes=91808         depth=13
+   8/31  nodes=191602        depth=13
+   9/31  nodes=168079        depth=13
+  10/31  nodes=61529         depth=13
+  11/31  nodes=320008        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=20544         depth=13
+  14/31  nodes=72902         depth=13
+  15/31  nodes=201490        depth=13
+  16/31  nodes=92444         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167524        depth=13
+  19/31  nodes=355863        depth=13
+  20/31  nodes=159751        depth=13
+  21/31  nodes=34955         depth=13
+  22/31  nodes=230323        depth=13
+  23/31  nodes=79920         depth=13
+  24/31  nodes=83234         depth=13
+  25/31  nodes=40892         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=37202         depth=13
+  28/31  nodes=60436         depth=13
+  29/31  nodes=101502        depth=13
+  30/31  nodes=346267        depth=13
+  31/31  nodes=272815        depth=13
+
+Nodes searched: 4466430
+Time  : 10217 ms
+NPS   : 437156
+Eval time: 22.6% | Accumulator-update time: 0.0% | PV evals: 22259 | Cut evals: 12345131
+
+
+=== PAIR=3 VARIANT=develop START=2026-12-08T10:32:59.0308056Z END=2026-12-08T10:33:09.3598707Z ===
+java.exe : WARNING: Using incubator modules: jdk.incubator.vector
+At C:\Tools\vex-bench\params-452\native-bench-pairs.ps1:65 char:16
++ ...      $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Using ...ncubator.vector:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=177260        depth=13
+   2/31  nodes=276411        depth=13
+   3/31  nodes=9103          depth=13
+   4/31  nodes=220907        depth=13
+   5/31  nodes=83890         depth=13
+   6/31  nodes=188063        depth=13
+   7/31  nodes=91808         depth=13
+   8/31  nodes=191602        depth=13
+   9/31  nodes=168079        depth=13
+  10/31  nodes=61529         depth=13
+  11/31  nodes=320008        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=20544         depth=13
+  14/31  nodes=72902         depth=13
+  15/31  nodes=201490        depth=13
+  16/31  nodes=92444         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167524        depth=13
+  19/31  nodes=355863        depth=13
+  20/31  nodes=159751        depth=13
+  21/31  nodes=34955         depth=13
+  22/31  nodes=230323        depth=13
+  23/31  nodes=79920         depth=13
+  24/31  nodes=83234         depth=13
+  25/31  nodes=40892         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=37202         depth=13
+  28/31  nodes=60436         depth=13
+  29/31  nodes=101502        depth=13
+  30/31  nodes=346267        depth=13
+  31/31  nodes=272815        depth=13
+
+Nodes searched: 4466430
+Time  : 10070 ms
+NPS   : 443538
+Eval time: 22.7% | Accumulator-update time: 0.0% | PV evals: 22259 | Cut evals: 12345131
+
+
+=== PAIR=3 VARIANT=params START=2026-12-08T10:33:09.3681470Z END=2026-12-08T10:33:19.8070379Z ===
+java.exe : WARNING: Using incubator modules: jdk.incubator.vector
+At C:\Tools\vex-bench\params-452\native-bench-pairs.ps1:65 char:16
++ ...      $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Using ...ncubator.vector:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=177260        depth=13
+   2/31  nodes=276411        depth=13
+   3/31  nodes=9103          depth=13
+   4/31  nodes=220907        depth=13
+   5/31  nodes=83890         depth=13
+   6/31  nodes=188063        depth=13
+   7/31  nodes=91808         depth=13
+   8/31  nodes=191602        depth=13
+   9/31  nodes=168079        depth=13
+  10/31  nodes=61529         depth=13
+  11/31  nodes=320008        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=20544         depth=13
+  14/31  nodes=72902         depth=13
+  15/31  nodes=201490        depth=13
+  16/31  nodes=92444         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167524        depth=13
+  19/31  nodes=355863        depth=13
+  20/31  nodes=159751        depth=13
+  21/31  nodes=34955         depth=13
+  22/31  nodes=230323        depth=13
+  23/31  nodes=79920         depth=13
+  24/31  nodes=83234         depth=13
+  25/31  nodes=40892         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=37202         depth=13
+  28/31  nodes=60436         depth=13
+  29/31  nodes=101502        depth=13
+  30/31  nodes=346267        depth=13
+  31/31  nodes=272815        depth=13
+
+Nodes searched: 4466430
+Time  : 10205 ms
+NPS   : 437670
+Eval time: 22.2% | Accumulator-update time: 0.0% | PV evals: 22259 | Cut evals: 12345131
+
+
+=== PAIR=4 VARIANT=params START=2026-12-08T10:33:19.8145557Z END=2026-12-08T10:33:30.2233635Z ===
+java.exe : WARNING: Using incubator modules: jdk.incubator.vector
+At C:\Tools\vex-bench\params-452\native-bench-pairs.ps1:65 char:16
++ ...      $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Using ...ncubator.vector:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=177260        depth=13
+   2/31  nodes=276411        depth=13
+   3/31  nodes=9103          depth=13
+   4/31  nodes=220907        depth=13
+   5/31  nodes=83890         depth=13
+   6/31  nodes=188063        depth=13
+   7/31  nodes=91808         depth=13
+   8/31  nodes=191602        depth=13
+   9/31  nodes=168079        depth=13
+  10/31  nodes=61529         depth=13
+  11/31  nodes=320008        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=20544         depth=13
+  14/31  nodes=72902         depth=13
+  15/31  nodes=201490        depth=13
+  16/31  nodes=92444         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167524        depth=13
+  19/31  nodes=355863        depth=13
+  20/31  nodes=159751        depth=13
+  21/31  nodes=34955         depth=13
+  22/31  nodes=230323        depth=13
+  23/31  nodes=79920         depth=13
+  24/31  nodes=83234         depth=13
+  25/31  nodes=40892         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=37202         depth=13
+  28/31  nodes=60436         depth=13
+  29/31  nodes=101502        depth=13
+  30/31  nodes=346267        depth=13
+  31/31  nodes=272815        depth=13
+
+Nodes searched: 4466430
+Time  : 10153 ms
+NPS   : 439912
+Eval time: 22.3% | Accumulator-update time: 0.0% | PV evals: 22259 | Cut evals: 12345131
+
+
+=== PAIR=4 VARIANT=develop START=2026-12-08T10:33:30.2375615Z END=2026-12-08T10:33:40.9654446Z ===
+java.exe : WARNING: Using incubator modules: jdk.incubator.vector
+At C:\Tools\vex-bench\params-452\native-bench-pairs.ps1:65 char:16
++ ...      $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Using ...ncubator.vector:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=177260        depth=13
+   2/31  nodes=276411        depth=13
+   3/31  nodes=9103          depth=13
+   4/31  nodes=220907        depth=13
+   5/31  nodes=83890         depth=13
+   6/31  nodes=188063        depth=13
+   7/31  nodes=91808         depth=13
+   8/31  nodes=191602        depth=13
+   9/31  nodes=168079        depth=13
+  10/31  nodes=61529         depth=13
+  11/31  nodes=320008        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=20544         depth=13
+  14/31  nodes=72902         depth=13
+  15/31  nodes=201490        depth=13
+  16/31  nodes=92444         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167524        depth=13
+  19/31  nodes=355863        depth=13
+  20/31  nodes=159751        depth=13
+  21/31  nodes=34955         depth=13
+  22/31  nodes=230323        depth=13
+  23/31  nodes=79920         depth=13
+  24/31  nodes=83234         depth=13
+  25/31  nodes=40892         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=37202         depth=13
+  28/31  nodes=60436         depth=13
+  29/31  nodes=101502        depth=13
+  30/31  nodes=346267        depth=13
+  31/31  nodes=272815        depth=13
+
+Nodes searched: 4466430
+Time  : 10494 ms
+NPS   : 425617
+Eval time: 22.6% | Accumulator-update time: 0.0% | PV evals: 22259 | Cut evals: 12345131
+
+
+=== PAIR=5 VARIANT=develop START=2026-12-08T10:33:40.9729553Z END=2026-12-08T10:33:51.3959832Z ===
+java.exe : WARNING: Using incubator modules: jdk.incubator.vector
+At C:\Tools\vex-bench\params-452\native-bench-pairs.ps1:65 char:16
++ ...      $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Using ...ncubator.vector:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=177260        depth=13
+   2/31  nodes=276411        depth=13
+   3/31  nodes=9103          depth=13
+   4/31  nodes=220907        depth=13
+   5/31  nodes=83890         depth=13
+   6/31  nodes=188063        depth=13
+   7/31  nodes=91808         depth=13
+   8/31  nodes=191602        depth=13
+   9/31  nodes=168079        depth=13
+  10/31  nodes=61529         depth=13
+  11/31  nodes=320008        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=20544         depth=13
+  14/31  nodes=72902         depth=13
+  15/31  nodes=201490        depth=13
+  16/31  nodes=92444         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167524        depth=13
+  19/31  nodes=355863        depth=13
+  20/31  nodes=159751        depth=13
+  21/31  nodes=34955         depth=13
+  22/31  nodes=230323        depth=13
+  23/31  nodes=79920         depth=13
+  24/31  nodes=83234         depth=13
+  25/31  nodes=40892         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=37202         depth=13
+  28/31  nodes=60436         depth=13
+  29/31  nodes=101502        depth=13
+  30/31  nodes=346267        depth=13
+  31/31  nodes=272815        depth=13
+
+Nodes searched: 4466430
+Time  : 10160 ms
+NPS   : 439609
+Eval time: 22.6% | Accumulator-update time: 0.0% | PV evals: 22259 | Cut evals: 12345131
+
+
+=== PAIR=5 VARIANT=params START=2026-12-08T10:33:51.4034923Z END=2026-12-08T10:34:01.3916939Z ===
+java.exe : WARNING: Using incubator modules: jdk.incubator.vector
+At C:\Tools\vex-bench\params-452\native-bench-pairs.ps1:65 char:16
++ ...      $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Using ...ncubator.vector:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=177260        depth=13
+   2/31  nodes=276411        depth=13
+   3/31  nodes=9103          depth=13
+   4/31  nodes=220907        depth=13
+   5/31  nodes=83890         depth=13
+   6/31  nodes=188063        depth=13
+   7/31  nodes=91808         depth=13
+   8/31  nodes=191602        depth=13
+   9/31  nodes=168079        depth=13
+  10/31  nodes=61529         depth=13
+  11/31  nodes=320008        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=20544         depth=13
+  14/31  nodes=72902         depth=13
+  15/31  nodes=201490        depth=13
+  16/31  nodes=92444         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167524        depth=13
+  19/31  nodes=355863        depth=13
+  20/31  nodes=159751        depth=13
+  21/31  nodes=34955         depth=13
+  22/31  nodes=230323        depth=13
+  23/31  nodes=79920         depth=13
+  24/31  nodes=83234         depth=13
+  25/31  nodes=40892         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=37202         depth=13
+  28/31  nodes=60436         depth=13
+  29/31  nodes=101502        depth=13
+  30/31  nodes=346267        depth=13
+  31/31  nodes=272815        depth=13
+
+Nodes searched: 4466430
+Time  : 9746 ms
+NPS   : 458283
+Eval time: 22.3% | Accumulator-update time: 0.0% | PV evals: 22259 | Cut evals: 12345131
+
+
+=== PAIR=6 VARIANT=params START=2026-12-08T10:34:01.4002084Z END=2026-12-08T10:34:11.0320463Z ===
+java.exe : WARNING: Using incubator modules: jdk.incubator.vector
+At C:\Tools\vex-bench\params-452\native-bench-pairs.ps1:65 char:16
++ ...      $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Using ...ncubator.vector:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=177260        depth=13
+   2/31  nodes=276411        depth=13
+   3/31  nodes=9103          depth=13
+   4/31  nodes=220907        depth=13
+   5/31  nodes=83890         depth=13
+   6/31  nodes=188063        depth=13
+   7/31  nodes=91808         depth=13
+   8/31  nodes=191602        depth=13
+   9/31  nodes=168079        depth=13
+  10/31  nodes=61529         depth=13
+  11/31  nodes=320008        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=20544         depth=13
+  14/31  nodes=72902         depth=13
+  15/31  nodes=201490        depth=13
+  16/31  nodes=92444         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167524        depth=13
+  19/31  nodes=355863        depth=13
+  20/31  nodes=159751        depth=13
+  21/31  nodes=34955         depth=13
+  22/31  nodes=230323        depth=13
+  23/31  nodes=79920         depth=13
+  24/31  nodes=83234         depth=13
+  25/31  nodes=40892         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=37202         depth=13
+  28/31  nodes=60436         depth=13
+  29/31  nodes=101502        depth=13
+  30/31  nodes=346267        depth=13
+  31/31  nodes=272815        depth=13
+
+Nodes searched: 4466430
+Time  : 9410 ms
+NPS   : 474647
+Eval time: 22.2% | Accumulator-update time: 0.0% | PV evals: 22259 | Cut evals: 12345131
+
+
+=== PAIR=6 VARIANT=develop START=2026-12-08T10:34:11.0410671Z END=2026-12-08T10:34:21.7675928Z ===
+java.exe : WARNING: Using incubator modules: jdk.incubator.vector
+At C:\Tools\vex-bench\params-452\native-bench-pairs.ps1:65 char:16
++ ...      $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Using ...ncubator.vector:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=177260        depth=13
+   2/31  nodes=276411        depth=13
+   3/31  nodes=9103          depth=13
+   4/31  nodes=220907        depth=13
+   5/31  nodes=83890         depth=13
+   6/31  nodes=188063        depth=13
+   7/31  nodes=91808         depth=13
+   8/31  nodes=191602        depth=13
+   9/31  nodes=168079        depth=13
+  10/31  nodes=61529         depth=13
+  11/31  nodes=320008        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=20544         depth=13
+  14/31  nodes=72902         depth=13
+  15/31  nodes=201490        depth=13
+  16/31  nodes=92444         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167524        depth=13
+  19/31  nodes=355863        depth=13
+  20/31  nodes=159751        depth=13
+  21/31  nodes=34955         depth=13
+  22/31  nodes=230323        depth=13
+  23/31  nodes=79920         depth=13
+  24/31  nodes=83234         depth=13
+  25/31  nodes=40892         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=37202         depth=13
+  28/31  nodes=60436         depth=13
+  29/31  nodes=101502        depth=13
+  30/31  nodes=346267        depth=13
+  31/31  nodes=272815        depth=13
+
+Nodes searched: 4466430
+Time  : 10474 ms
+NPS   : 426430
+Eval time: 22.7% | Accumulator-update time: 0.0% | PV evals: 22259 | Cut evals: 12345131
+
+
+=== PAIR=7 VARIANT=develop START=2026-12-08T10:34:21.7760994Z END=2026-12-08T10:34:32.3946453Z ===
+java.exe : WARNING: Using incubator modules: jdk.incubator.vector
+At C:\Tools\vex-bench\params-452\native-bench-pairs.ps1:65 char:16
++ ...      $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Using ...ncubator.vector:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=177260        depth=13
+   2/31  nodes=276411        depth=13
+   3/31  nodes=9103          depth=13
+   4/31  nodes=220907        depth=13
+   5/31  nodes=83890         depth=13
+   6/31  nodes=188063        depth=13
+   7/31  nodes=91808         depth=13
+   8/31  nodes=191602        depth=13
+   9/31  nodes=168079        depth=13
+  10/31  nodes=61529         depth=13
+  11/31  nodes=320008        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=20544         depth=13
+  14/31  nodes=72902         depth=13
+  15/31  nodes=201490        depth=13
+  16/31  nodes=92444         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167524        depth=13
+  19/31  nodes=355863        depth=13
+  20/31  nodes=159751        depth=13
+  21/31  nodes=34955         depth=13
+  22/31  nodes=230323        depth=13
+  23/31  nodes=79920         depth=13
+  24/31  nodes=83234         depth=13
+  25/31  nodes=40892         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=37202         depth=13
+  28/31  nodes=60436         depth=13
+  29/31  nodes=101502        depth=13
+  30/31  nodes=346267        depth=13
+  31/31  nodes=272815        depth=13
+
+Nodes searched: 4466430
+Time  : 10377 ms
+NPS   : 430416
+Eval time: 22.6% | Accumulator-update time: 0.0% | PV evals: 22259 | Cut evals: 12345131
+
+
+=== PAIR=7 VARIANT=params START=2026-12-08T10:34:32.4046530Z END=2026-12-08T10:34:42.8318777Z ===
+java.exe : WARNING: Using incubator modules: jdk.incubator.vector
+At C:\Tools\vex-bench\params-452\native-bench-pairs.ps1:65 char:16
++ ...      $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Using ...ncubator.vector:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=177260        depth=13
+   2/31  nodes=276411        depth=13
+   3/31  nodes=9103          depth=13
+   4/31  nodes=220907        depth=13
+   5/31  nodes=83890         depth=13
+   6/31  nodes=188063        depth=13
+   7/31  nodes=91808         depth=13
+   8/31  nodes=191602        depth=13
+   9/31  nodes=168079        depth=13
+  10/31  nodes=61529         depth=13
+  11/31  nodes=320008        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=20544         depth=13
+  14/31  nodes=72902         depth=13
+  15/31  nodes=201490        depth=13
+  16/31  nodes=92444         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167524        depth=13
+  19/31  nodes=355863        depth=13
+  20/31  nodes=159751        depth=13
+  21/31  nodes=34955         depth=13
+  22/31  nodes=230323        depth=13
+  23/31  nodes=79920         depth=13
+  24/31  nodes=83234         depth=13
+  25/31  nodes=40892         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=37202         depth=13
+  28/31  nodes=60436         depth=13
+  29/31  nodes=101502        depth=13
+  30/31  nodes=346267        depth=13
+  31/31  nodes=272815        depth=13
+
+Nodes searched: 4466430
+Time  : 10165 ms
+NPS   : 439393
+Eval time: 22.7% | Accumulator-update time: 0.0% | PV evals: 22259 | Cut evals: 12345131
+

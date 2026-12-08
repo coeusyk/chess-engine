@@ -12,6 +12,13 @@
     passed, which exists for the supervised check of the result ingestion (#423) and nothing else, and it has no
     default for -Params so that the stale file is never picked up silently.
 
+    Evidence: docs/engineering/investigations/2026-12-07-tuning-optimizer-comparison.md (#443), where the
+    update rule of this script ended below the start in 43 to 79 percent of simulated runs while the averaging
+    estimators ended below it in at most 4 percent. The game-based loop chosen on that evidence is SPSA,
+    tools/spsa_tune.py (docs/engineering/spsa-tuning-loop.md), which is not qualified for real tuning either until
+    the null match and the planted-defect run of #410 have passed. This script is kept only as history and for
+    the ingestion check; it is not a fallback.
+
     Tunes evaluation parameters by running engine-vs-engine matches.  Each iteration:
       1. Samples a candidate parameter vector (Gaussian around current best, σ=(max-min)/6).
       2. Writes the vector to a temp override file.
