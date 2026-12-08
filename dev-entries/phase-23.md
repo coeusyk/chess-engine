@@ -360,6 +360,18 @@ They were fixed in the test only, with main sources unchanged. Seeded defects ma
 
 **Findings and recommendation:** Use `classical-2026-12-08` for any later corpus work. Nothing was tuned or labelled on either build.
 
+### [2026-12-08] Reference-label timing and variance pilot (#413; native Stockfish 19, 207 positions, no full labelling)
+
+**Built:** The bounded 207-position pilot named in the #413 preregistration was run with `tools/reference_label_audit.py label` on the probe sample (`probe.tsv`), natively, under the shared lock. Records and a hash manifest are in `docs/engineering/investigations/2026-12-08-reference-label-pilot-data/`.
+
+**Decisions Made:** The preregistered settings were used unchanged: Stockfish 19 (sha256 45bc8e49...), depth 16, 1 thread, Hash 64 MB, `ucinewgame` before every position, no tablebases. The size rule was applied once, to the pilot, as written: n per primary stratum = (1.96 sd / 0.000222)^2. No full labelling was started. Whether to open a compute window and approve the sample size remains an owner decision.
+
+**Broke / Fixed:** The first attempt passed the preflight (5.5 percent CPU, 6,477 MiB free) and then exited with an error before labelling any position: the staged run folder lacked the A0 audit script the tool loads by repository-relative path. The script and its report were copied into the staged folder (hashes equal to the repository copies) and the pilot was rerun. Two earlier attempts had been stopped by the preflight on free memory (3,838 and 2,892 MiB against the 4,096 floor).
+
+**Measurements:** Preflight of the run that labelled: 9.9 percent mean CPU over 30 s, 5,110 MiB free. 207 positions labelled in 21.5 s, which is 0.1039 s per position (median 93 ms, maximum 517 ms, one mate score). Mean difference in squared error between TEMPO 30 and TEMPO 17: -0.000391. sd of that difference: 0.005573. Excluded effect 0.000222. Needed: 2,423 positions in each primary stratum (E1 and E2), which is 1,686 positions per cell and 41,045 positions over the 52 cells. The E2 pool is 10,471 positions, so it is sufficient with about 4.3 times the need. At the measured rate the full labelling takes about 1.19 h of Stockfish time.
+
+**Findings and recommendation:** The preregistered rule is affordable in about 1.2 h of native time. The sd comes from 207 positions, so n carries the sampling error of that estimate (n scales with sd squared); the rule is applied once, as preregistered, and not repeated. The rate was measured on a quiet host, and the full run should repeat the native preflight.
+
 ### [2026-12-07] Tuning optimizer comparison on a synthetic objective (#410 step 0; no game, no engine)
 
 **Built:** Branch `research/tuning-optimizer-comparison`. `tools/optimizer_comparison.py` (standard library only) simulates matches from a response surface and runs three estimators with equal game budgets: the rule of `tools/clop_tune.ps1` (keep the best single noisy measurement, at 16 and 64 games per sample), a regression estimator (ridge least squares of a diagonal quadratic over all samples, centre moved within a trust step) and SPSA. Four responses (curvature even, or three parameters carrying 90 percent, each as a pure quadratic and as a non-ideal surface with a cubic skew and two correlated directions), 6 and 13 parameters, 4,800 and 24,000 games, noise drawn game by game at a 33 percent draw rate with the Elo formula of `clop_tune.ps1`. `tools/tests/test_optimizer_comparison.py` has 17 tests. A `--confirm-from` mode reruns only the evaluation with the stored settings on other seeds. The case study is `docs/engineering/investigations/2026-12-07-tuning-optimizer-comparison.md` with the data in `2026-12-07-tuning-optimizer-comparison-data/`.
