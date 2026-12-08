@@ -1,0 +1,10 @@
+{
+  "error": null,
+  "games": 1000,
+  "manifest_sha256": "207a0a44060c6047d5d39d7d2772b6f775653ec9164adc354bfa3a369229796c",
+  "mode": "light",
+  "ok": true,
+  "output_dir": "match.postprocess",
+  "quarantine_count": 0,
+  "schema": "postprocess-status/1"
+}
