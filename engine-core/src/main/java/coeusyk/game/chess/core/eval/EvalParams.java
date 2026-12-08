@@ -112,6 +112,51 @@ public final class EvalParams {
     public static int CONTEMPT_VALUE = 50;
 
     // -----------------------------------------------------------------------
+    // Search constants of the pruning, reduction and extension group (#409)
+    // -----------------------------------------------------------------------
+    // Defaults are the constants Searcher has always used. A Searcher copies them into its own final fields when it is
+    // constructed, so the search reads no static. Only constants that already had a name are listed here.
+
+    /** Reverse futility pruning: deepest remaining depth at which it applies. */
+    public static int RFP_MAX_DEPTH = 6;
+    /** Reverse futility pruning: margin per remaining ply, centipawns. */
+    public static int RFP_MARGIN = 80;
+    /** Futility pruning margin with one ply left, centipawns. */
+    public static int FUTILITY_MARGIN_DEPTH_1 = 150;
+    /** Futility pruning margin with two plies left, centipawns. */
+    public static int FUTILITY_MARGIN_DEPTH_2 = 300;
+    /** Razoring margin with one ply left, centipawns. */
+    public static int RAZOR_MARGIN_DEPTH_1 = 300;
+    /** Razoring margin with two plies left, centipawns. */
+    public static int RAZOR_MARGIN_DEPTH_2 = 600;
+    /** Late move pruning: deepest remaining depth at which it applies. At most 3, the depth of the count table. */
+    public static int LMP_MAX_DEPTH = 3;
+    /** Late move pruning: quiet moves searched before the rest are skipped, at depth 1, 2 and 3, node not improving. */
+    public static int LMP_COUNT_1 = 2;
+    public static int LMP_COUNT_2 = 3;
+    public static int LMP_COUNT_3 = 5;
+    /** The same counts for a node that is improving. */
+    public static int LMP_IMPROVING_COUNT_1 = 5;
+    public static int LMP_IMPROVING_COUNT_2 = 7;
+    public static int LMP_IMPROVING_COUNT_3 = 11;
+    /** Null move pruning: shallowest remaining depth at which it applies (the search also needs depth 4 or more). */
+    public static int NULL_MOVE_DEPTH_THRESHOLD = 4;
+    /** Late move reduction divisor in hundredths: R = max(1, floor(1 + ln(depth) * ln(move) / (value / 100))). */
+    public static int LMR_LOG_DIVISOR_X100 = 170;
+    /** Aspiration window half width at the first attempt, centipawns. */
+    public static int ASPIRATION_INITIAL_DELTA_CP = 25;
+    /** Singular extension: shallowest remaining depth at which the verification search runs. */
+    public static int SINGULAR_DEPTH_THRESHOLD = 8;
+    /** Singular extension: verification margin per remaining ply, centipawns. */
+    public static int SINGULAR_MARGIN_PER_PLY = 8;
+    /** Singular extension: flat offset added to the verification margin, centipawns. */
+    public static int SINGULAR_EXTENSION_MARGIN = -10;
+    /** Quiescence delta pruning: safety margin, centipawns. */
+    public static int DELTA_MARGIN = 200;
+    /** Quiescence delta pruning is off when this many pieces or fewer remain on the board. */
+    public static int DELTA_MIN_PIECE_COUNT = 6;
+
+    // -----------------------------------------------------------------------
     // Pawn structure — passed pawn rank bonuses
     // -----------------------------------------------------------------------
 
@@ -137,7 +182,7 @@ public final class EvalParams {
      * One overridable parameter: its key, the inclusive range an override may take, and how to read and write it.
      * The range is a sanity bound that catches a sign, unit or typo mistake. It is not a tuning range.
      */
-    record Spec(String key, int min, int max, IntSupplier get, IntConsumer set) { }
+    public record Spec(String key, int min, int max, IntSupplier get, IntConsumer set) { }
 
     private static final int CP_MIN = -1000;
     private static final int CP_MAX = 1000;
@@ -173,9 +218,75 @@ public final class EvalParams {
         return List.copyOf(s);
     }
 
-    /** The overridable parameters, in a fixed order. For tests and tools. */
+    /** The overridable evaluation parameters (and the two contempt keys), in a fixed order. For tests and tools. */
     static List<Spec> specs() {
         return SPECS;
+    }
+
+    private static final List<Spec> SEARCH_SPECS = buildSearchSpecs();
+
+    /**
+     * The search constants of #409. The ranges are sanity bounds that protect the code (an array index, a divisor, a
+     * depth gate), not tuning ranges. Each has the production value inside it.
+     */
+    private static List<Spec> buildSearchSpecs() {
+        List<Spec> s = new ArrayList<>();
+        s.add(new Spec("RFP_MAX_DEPTH", 0, 12, () -> RFP_MAX_DEPTH, v -> RFP_MAX_DEPTH = v));
+        s.add(new Spec("RFP_MARGIN", 1, 500, () -> RFP_MARGIN, v -> RFP_MARGIN = v));
+        s.add(new Spec("FUTILITY_MARGIN_DEPTH_1", 1, 1000, () -> FUTILITY_MARGIN_DEPTH_1, v -> FUTILITY_MARGIN_DEPTH_1 = v));
+        s.add(new Spec("FUTILITY_MARGIN_DEPTH_2", 1, 2000, () -> FUTILITY_MARGIN_DEPTH_2, v -> FUTILITY_MARGIN_DEPTH_2 = v));
+        s.add(new Spec("RAZOR_MARGIN_DEPTH_1", 1, 2000, () -> RAZOR_MARGIN_DEPTH_1, v -> RAZOR_MARGIN_DEPTH_1 = v));
+        s.add(new Spec("RAZOR_MARGIN_DEPTH_2", 1, 3000, () -> RAZOR_MARGIN_DEPTH_2, v -> RAZOR_MARGIN_DEPTH_2 = v));
+        // The count table has depths 1 to 3, so a larger depth would index past it.
+        s.add(new Spec("LMP_MAX_DEPTH", 0, 3, () -> LMP_MAX_DEPTH, v -> LMP_MAX_DEPTH = v));
+        s.add(new Spec("LMP_COUNT_1", 0, 64, () -> LMP_COUNT_1, v -> LMP_COUNT_1 = v));
+        s.add(new Spec("LMP_COUNT_2", 0, 64, () -> LMP_COUNT_2, v -> LMP_COUNT_2 = v));
+        s.add(new Spec("LMP_COUNT_3", 0, 64, () -> LMP_COUNT_3, v -> LMP_COUNT_3 = v));
+        s.add(new Spec("LMP_IMPROVING_COUNT_1", 0, 64, () -> LMP_IMPROVING_COUNT_1, v -> LMP_IMPROVING_COUNT_1 = v));
+        s.add(new Spec("LMP_IMPROVING_COUNT_2", 0, 64, () -> LMP_IMPROVING_COUNT_2, v -> LMP_IMPROVING_COUNT_2 = v));
+        s.add(new Spec("LMP_IMPROVING_COUNT_3", 0, 64, () -> LMP_IMPROVING_COUNT_3, v -> LMP_IMPROVING_COUNT_3 = v));
+        // Below 4 the gate depth - 3 > 0 of the null move test already decides, so lower values would be the same search.
+        s.add(new Spec("NULL_MOVE_DEPTH_THRESHOLD", 4, 12, () -> NULL_MOVE_DEPTH_THRESHOLD, v -> NULL_MOVE_DEPTH_THRESHOLD = v));
+        // The divisor must stay above zero.
+        s.add(new Spec("LMR_LOG_DIVISOR_X100", 50, 400, () -> LMR_LOG_DIVISOR_X100, v -> LMR_LOG_DIVISOR_X100 = v));
+        s.add(new Spec("ASPIRATION_INITIAL_DELTA_CP", 5, 200, () -> ASPIRATION_INITIAL_DELTA_CP, v -> ASPIRATION_INITIAL_DELTA_CP = v));
+        s.add(new Spec("SINGULAR_DEPTH_THRESHOLD", 4, 16, () -> SINGULAR_DEPTH_THRESHOLD, v -> SINGULAR_DEPTH_THRESHOLD = v));
+        s.add(new Spec("SINGULAR_MARGIN_PER_PLY", 0, 64, () -> SINGULAR_MARGIN_PER_PLY, v -> SINGULAR_MARGIN_PER_PLY = v));
+        s.add(new Spec("SINGULAR_EXTENSION_MARGIN", -200, 200, () -> SINGULAR_EXTENSION_MARGIN, v -> SINGULAR_EXTENSION_MARGIN = v));
+        s.add(new Spec("DELTA_MARGIN", 0, 1000, () -> DELTA_MARGIN, v -> DELTA_MARGIN = v));
+        s.add(new Spec("DELTA_MIN_PIECE_COUNT", 0, 32, () -> DELTA_MIN_PIECE_COUNT, v -> DELTA_MIN_PIECE_COUNT = v));
+        return List.copyOf(s);
+    }
+
+    /** The overridable search parameters, in a fixed order. For tests and tools. */
+    public static List<Spec> searchSpecs() {
+        return SEARCH_SPECS;
+    }
+
+    /** The production value of each search key, read once at class initialisation, before any override can run. */
+    private static final Map<String, Integer> SEARCH_PRODUCTION = productionOf(SEARCH_SPECS);
+
+    private static Map<String, Integer> productionOf(List<Spec> specs) {
+        Map<String, Integer> m = new LinkedHashMap<>();
+        for (Spec spec : specs) {
+            m.put(spec.key(), spec.get().getAsInt());
+        }
+        return Map.copyOf(m);
+    }
+
+    /**
+     * The search keys whose current value differs from production, in the fixed key order. Empty for the production
+     * search. The engine prints this at startup so a match log shows which search constants were moved.
+     */
+    public static Map<String, Integer> searchValuesOffProduction() {
+        Map<String, Integer> off = new LinkedHashMap<>();
+        for (Spec spec : SEARCH_SPECS) {
+            int now = spec.get().getAsInt();
+            if (now != SEARCH_PRODUCTION.get(spec.key())) {
+                off.put(spec.key(), now);
+            }
+        }
+        return off;
     }
 
     /**
@@ -188,7 +299,9 @@ public final class EvalParams {
      * HALF_OPEN_FILE_PENALTY, OPPOSITE_FLANK_SHIELD_SCALE, ATK_WEIGHT_KNIGHT, ATK_WEIGHT_BISHOP,
      * ATK_WEIGHT_ROOK, ATK_WEIGHT_QUEEN, KING_SAFETY_SCALE, HANGING_PENALTY,
      * PIECE_ATTACKED_BY_PAWN_MG, TEMPO, CONTEMPT_THRESHOLD, CONTEMPT_VALUE,
-     * PASSED_MG_1..PASSED_MG_6, PASSED_EG_1..PASSED_EG_6.
+     * PASSED_MG_1..PASSED_MG_6, PASSED_EG_1..PASSED_EG_6, and the search constants listed in
+     * {@link #searchSpecs()} (RFP_*, FUTILITY_*, RAZOR_*, LMP_*, NULL_MOVE_DEPTH_THRESHOLD, LMR_LOG_DIVISOR_X100,
+     * ASPIRATION_INITIAL_DELTA_CP, SINGULAR_*, DELTA_*).
      *
      * @param path path to the override file; must be readable
      * @return the values that were applied, by key, in file order
@@ -198,6 +311,9 @@ public final class EvalParams {
     public static Map<String, Integer> loadOverrides(Path path) throws IOException {
         Map<String, Spec> byKey = new HashMap<>();
         for (Spec spec : SPECS) {
+            byKey.put(spec.key(), spec);
+        }
+        for (Spec spec : SEARCH_SPECS) {
             byKey.put(spec.key(), spec);
         }
         Map<String, Integer> parsed = new LinkedHashMap<>();
