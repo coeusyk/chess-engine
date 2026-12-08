@@ -10,8 +10,10 @@ Engine mode (`--sim-engine` first): what the real engine does with `--param-over
 exit 2 on an unknown key, and answer `uci` / `quit`.
 
 Environment: SIM_MODEL is the JSON model {"production": {K: int}, "optimum": {K: float}, "radius": {K: int},
-"weight": {K: float}, "scale": Elo per unit of weighted squared distance, "draw": 0.33}. SIM_BREAK = "<srand>:<mode>" damages
-the match with that -srand: `abandon` (one disconnect), `short` (no `Finished match`), `crash` (exit status 1).
+"weight": {K: float}, "scale": Elo per unit of weighted squared distance, "draw": 0.33, optionally "range": {K: [min, max]},
+the values the simulated engine accepts}. SIM_BREAK = "<srand>:<mode>" damages the match with that -srand: `abandon` (one
+disconnect), `short` (no `Finished match`), `crash` (exit status 1), `forfeit` / `forfeit2` (one or two games lost on time),
+`illegal` (one illegal move) and `orphan` (an opening whose colour-reversed twin is missing).
 SIM_ENGINE = ok | ignore (no echo) | warn (an ignored-parameter warning) decides how the engine mode behaves.
 """
 
@@ -64,6 +66,11 @@ def engine_main(argv):
         if unknown:
             print(f"error: override file line 1: unknown key '{unknown[0]}'", file=sys.stderr)
             return 2
+        for key, value in values.items():
+            low, high = model().get("range", {}).get(key, (None, None))
+            if low is not None and not low <= value <= high:
+                print(f"error: override file line 1: value {value} of '{key}' is outside {low}..{high}", file=sys.stderr)
+                return 2
         print("info string param-overrides applied: {" + ", ".join(f"{k}={v}" for k, v in values.items()) + "}", file=sys.stderr)
         if mode == "warn":
             print("info string WARNING: CONTEMPT_VALUE has no effect under UCI, use the Contempt option", file=sys.stderr)
@@ -123,6 +130,17 @@ def cutechess_main(args):
     if break_mode == "abandon":
         number, white, black, _, _, fen, _ = games[-1]
         games[-1] = [number, white, black, "0-1" if white == "NEW" else "1-0", "White disconnects" if white == "NEW" else "Black disconnects", fen, "abandoned"]
+    if break_mode in ("forfeit", "forfeit2", "illegal"):
+        # Finished games in the eyes of match_validation: the log text and the PGN termination say how they ended.
+        text, term = (("White loses on time", "time forfeit") if break_mode.startswith("forfeit")
+                      else ("White makes an illegal move: e2e5", "rules infraction"))
+        for index in range(-2 if break_mode == "forfeit2" else -1, 0):
+            number, white, black, _, _, fen, _ = games[index]
+            games[index] = [number, white, black, "0-1", text, fen, term]
+    if break_mode == "orphan":
+        # The last opening is played twice by the same side as White: a game without its colour-reversed twin.
+        number, white, black, result, text, fen, term = games[-1]
+        games[-1] = [number, games[-2][1], games[-2][2], result, text, fen, term]
     log, pgn = build([tuple(g) for g in games], finished_match=break_mode != "short")
     sys.stdout.write(log)
     sys.stdout.flush()

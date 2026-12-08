@@ -41,9 +41,13 @@ def config(**over):
     return raw
 
 
-def sim_play(model=MODEL, fail=None, interrupt=None, seen=None):
+PLUS = {"ATK_A": 12, "ATK_B": 22, "ATK_C": 7}
+MINUS = {"ATK_A": 8, "ATK_B": 18, "ATK_C": 3}
+
+
+def sim_play(model=MODEL, fail=None, interrupt=None, seen=None, abnormal=None):
     """An in-process match: the same model as sim_cutechess, no processes. `fail` and `interrupt` are the (k, attempt) pairs
-    whose match is a discard or is cut by an interruption."""
+    whose match is a discard or is cut by an interruption; `abnormal` maps a (k, attempt) to its (time forfeits, illegal moves)."""
     def play(folder, plus, minus, games, seed):
         k, attempt = int(folder.name.split("-")[1]), int(folder.name.split("-")[3])
         if seen is not None:
@@ -64,7 +68,8 @@ def sim_play(model=MODEL, fail=None, interrupt=None, seen=None):
                 d += 1
             else:
                 l += 1
-        return spsa.Outcome(w, l, d, 0, games // 2, {})
+        forfeits, illegal = (abnormal or {}).get((k, attempt), (0, 0))
+        return spsa.Outcome(w, l, d, forfeits, games // 2, {}, illegal)
     return play
 
 
@@ -109,6 +114,22 @@ class ConfigTests(unittest.TestCase):
             with self.assertRaises(spsa.ConfigError, msg=str(raw)[:80]):
                 spsa.load_config(raw)
 
+    def test_the_gain_exponents_the_stability_fraction_and_the_concurrency_are_range_checked(self):
+        for over in ({"alpha": 0.5}, {"alpha": 1.5}, {"alpha": -1.0}, {"alpha": float("nan")}, {"alpha": "0.6"},
+                     {"gamma": 0.0}, {"gamma": -0.1}, {"gamma": 0.7}, {"gamma": float("inf")},
+                     {"stability_fraction": -0.1}, {"stability_fraction": 1.5},
+                     {"concurrency": 0}, {"concurrency": -2}, {"concurrency": 2.5}, {"concurrency": 1000}, {"concurrency": True},
+                     {"max_time_forfeits_per_iteration": -1}, {"max_time_forfeits_per_iteration": 65},
+                     {"max_time_forfeits_per_iteration": 1.5}):
+            with self.assertRaises(spsa.ConfigError, msg=str(over)):
+                spsa.load_config(config(**over))
+        for over in ({"alpha": 1.0}, {"gamma": 0.3}, {"stability_fraction": 0.0}, {"stability_fraction": 1.0},
+                     {"concurrency": 1}, {"max_time_forfeits_per_iteration": 0}):
+            spsa.load_config(config(**over))
+
+    def test_one_time_forfeit_per_iteration_is_the_default_policy(self):
+        self.assertEqual(1, spsa.load_config(config()).max_time_forfeits)
+
     def test_the_comparison_settings_are_the_defaults(self):
         cfg = spsa.load_config(config())
         self.assertEqual((0.002, 0.5, 0.602, 0.101, 0.1, 0.2), (cfg.a, cfg.c, cfg.alpha, cfg.gamma, cfg.stability_fraction, cfg.tail_fraction))
@@ -135,10 +156,37 @@ class PlanTests(unittest.TestCase):
                     for side in ("plus_values", "minus_values"):
                         self.assertLessEqual(abs(plan[side][p.name] - p.production), p.radius)
 
-    def test_a_perturbation_that_rounds_to_nothing_stops_the_run_before_any_game(self):
-        cfg = spsa.load_config(config(c=0.05))  # 0.05 of a radius of 8 is less than half a value
-        with self.assertRaisesRegex(spsa.ConfigError, "round to the same integer"):
-            spsa.plan_iteration(cfg, 1, [0.0] * 3)
+    def test_a_perturbation_that_could_round_to_nothing_is_refused_by_the_config(self):
+        with self.assertRaisesRegex(spsa.ConfigError, "shrinks below one whole value"):
+            spsa.load_config(config(c=0.05))  # 0.05 of a radius of 6 is less than one value
+        # The check is exact: the smallest accepted c leaves a last perturbation of at least one whole value, so plus and
+        # minus differ for every iteration, every theta (including at the range edge) and every delta.
+        cfg = spsa.load_config(config(budget_games=64 * 31, c=0.5))
+        for k in range(1, cfg.iterations + 1):
+            for theta in ([0.0] * 3, [1.0] * 3, [-1.0] * 3):
+                plan = spsa.plan_iteration(cfg, k, theta)
+                self.assertTrue(all(plan["plus_values"][n] != plan["minus_values"][n] for n in plan["plus_values"]), (k, theta))
+
+    def test_the_plan_guard_is_still_there_and_a_late_failure_writes_a_run_end(self):
+        cfg = spsa.load_config(config())
+        same = {"ATK_A": 10, "ATK_B": 20, "ATK_C": 5}
+        real = spsa.plan_iteration
+
+        def late(c, k, theta):
+            if k == 3:
+                raise spsa.ConfigError("iteration 3: the plus and minus values of ['ATK_A'] round to the same integer")
+            return real(c, k, theta)
+        run = Path(tempfile.mkdtemp(prefix="spsa-late-")).resolve() / "r"
+        self.addCleanup(shutil.rmtree, run.parent, True)
+        with mock.patch.object(spsa, "plan_iteration", late), self.assertRaisesRegex(spsa.ConfigError, "round to the same integer"):
+            Workspaceless.drive(self, cfg, run, sim_play())
+        recs = records(run)
+        self.assertEqual("run_end", recs[-1]["event"])
+        self.assertFalse(recs[-1]["complete"])
+        self.assertIn("round to the same integer", recs[-1]["reason"])
+        self.assertEqual((128, 0, 640 - 128), (recs[-1]["games_counted"], recs[-1]["games_discarded"], recs[-1]["games_unspent"]))
+        self.assertEqual(2, len([r for r in recs if r["event"] == "iteration_end"]))
+        self.assertEqual(same.keys(), recs[-1]["final_values"].keys())
 
     def test_the_update_moves_towards_the_better_side_by_the_applied_separation(self):
         cfg = spsa.load_config(config())
@@ -203,6 +251,33 @@ class LoopTests(Workspaceless, unittest.TestCase):
         self.assertNotIn("run_end", [r["event"] for r in recs])
         self.assertEqual(3 * 64, spsa.read_state(recs).counted)
         self.assertEqual(64, spsa.read_state(recs).discarded)
+
+    def test_one_time_forfeit_is_counted_and_recorded_but_two_time_forfeits_or_any_illegal_move_discard_the_iteration(self):
+        cfg = spsa.load_config(config())
+        run = self.temp() / "r"
+        self.assertEqual(0, self.drive(cfg, run, sim_play(abnormal={(2, 1): (1, 0)})))
+        ends = [r for r in records(run) if r["event"] == "iteration_end"]
+        self.assertEqual([0, 1, 0], [ends[0]["time_forfeits"], ends[1]["time_forfeits"], ends[2]["time_forfeits"]])
+        self.assertEqual(10 * 64, spsa.read_state(records(run)).counted)
+        for abnormal, text in (((2, 0), "2 time forfeit"), ((1, 1), "1 illegal move"), ((0, 1), "1 illegal move"), ((0, 3), "3 illegal move")):
+            run = self.temp() / "r"
+            self.assertEqual(spsa.STOPPED_ON_DISCARD, self.drive(cfg, run, sim_play(abnormal={(4, 1): abnormal})))
+            recs = records(run)
+            self.assertEqual("iteration_discarded", recs[-1]["event"])
+            self.assertIn(text, recs[-1]["reason"])
+            self.assertEqual((abnormal[0], abnormal[1]), (recs[-1]["time_forfeits"], recs[-1]["illegal_moves"]))
+            self.assertNotIn("run_end", [r["event"] for r in recs])
+            state = spsa.read_state(recs)
+            self.assertEqual((3 * 64, 64), (state.counted, state.discarded))   # charged in full, never counted
+            self.assertEqual(3, len(state.thetas))                              # theta did not move
+
+    def test_the_forfeit_allowance_is_the_config_value(self):
+        cfg = spsa.load_config(config(max_time_forfeits_per_iteration=0))
+        run = self.temp() / "r"
+        self.assertEqual(spsa.STOPPED_ON_DISCARD, self.drive(cfg, run, sim_play(abnormal={(1, 1): (1, 0)})))
+        cfg = spsa.load_config(config(max_time_forfeits_per_iteration=3))
+        run = self.temp() / "r"
+        self.assertEqual(0, self.drive(cfg, run, sim_play(abnormal={(1, 1): (3, 0)})))
 
     def test_resume_replays_the_discarded_iteration_with_the_same_seeds_and_double_counts_nothing(self):
         cfg = spsa.load_config(config(budget_games=768))  # 12 iterations of 64
@@ -462,12 +537,97 @@ class EndToEnd(unittest.TestCase):
             code, _, _ = bench.main(bench.argv("run", bench.dir / "run"), SIM_BREAK=f"{seed1}:{mode}")
             self.assertEqual(spsa.STOPPED_ON_DISCARD, code, mode)
             self.assertEqual(0, spsa.read_state(records(bench.dir / "run")).counted, mode)
+        # An engine that ignores the file is caught by the range preflight, before any log record or game exists.
         bench = Bench(self, engine_mode="ignore")
         bench.write_config(budget_games=64, games_per_iteration=32)
-        code, _, _ = bench.main(bench.argv("run", bench.dir / "run"))
+        code, _, err = bench.main(bench.argv("run", bench.dir / "run"))
+        self.assertEqual(1, code)
+        self.assertIn("did not echo", err)
+        self.assertFalse((bench.dir / "run" / spsa.LOG_NAME).exists())
+        self.assertEqual([], list((bench.dir / "run").glob("iter-*")))
+        # The same engine reaches the per-iteration check when the preflight is not asked for (the loop's own guard).
+        cfg = spsa.load_config(config(budget_games=64, games_per_iteration=32))
+        run = bench.dir / "run2"
+        with mock.patch.dict(os.environ, bench.env), contextlib.redirect_stdout(io.StringIO()):
+            code = spsa.run_loop(cfg, run, spsa.fixed_count_player(cfg, str(bench.jar), str(bench.book), run), str(bench.jar), str(bench.book), False)
         self.assertEqual(spsa.STOPPED_ON_DISCARD, code)
-        self.assertIn("did not echo", records(bench.dir / "run")[-1]["reason"])
-        self.assertEqual(0, spsa.read_state(records(bench.dir / "run")).counted)
+        self.assertIn("did not echo", records(run)[-1]["reason"])
+        self.assertEqual(0, spsa.read_state(records(run)).counted)
+
+    def seed_of(self, k=1, **over):
+        cfg = spsa.load_config(config(budget_games=192, games_per_iteration=32, **over))
+        return spsa.plan_iteration(cfg, k, cfg.theta_of(cfg.start))["match_seed"]
+
+    def test_one_time_forfeit_is_counted_and_two_or_an_illegal_move_discard_the_iteration(self):
+        bench = Bench(self)
+        bench.write_config(budget_games=192, games_per_iteration=32)
+        code, _, err = bench.main(bench.argv("run", bench.dir / "one"), SIM_BREAK=f"{self.seed_of()}:forfeit")
+        self.assertEqual(0, code, err)
+        ends = [r for r in records(bench.dir / "one") if r["event"] == "iteration_end"]
+        self.assertEqual((6, 1, 0), (len(ends), ends[0]["time_forfeits"], ends[0]["illegal_moves"]))
+        for mode, text in (("forfeit2", "2 time forfeit"), ("illegal", "1 illegal move")):
+            bench = Bench(self)
+            bench.write_config(budget_games=192, games_per_iteration=32)
+            run = bench.dir / "run"
+            code, _, err = bench.main(bench.argv("run", run), SIM_BREAK=f"{self.seed_of()}:{mode}")
+            self.assertEqual(spsa.STOPPED_ON_DISCARD, code, (mode, err))
+            last = records(run)[-1]
+            self.assertEqual("iteration_discarded", last["event"], mode)
+            self.assertIn(text, last["reason"])
+            state = spsa.read_state(records(run))
+            self.assertEqual((0, 32), (state.counted, state.discarded), mode)
+            self.assertTrue((run / "iter-0001-attempt-1" / "match.log").is_file())   # the evidence stays
+
+    def test_an_opening_without_its_colour_reversed_twin_is_refused(self):
+        bench = Bench(self)
+        bench.write_config(budget_games=192, games_per_iteration=32)
+        run = bench.dir / "run"
+        code, _, err = bench.main(bench.argv("run", run), SIM_BREAK=f"{self.seed_of()}:orphan")
+        self.assertEqual(spsa.STOPPED_ON_DISCARD, code, err)
+        last = records(run)[-1]
+        self.assertEqual("iteration_discarded", last["event"])
+        self.assertEqual(0, spsa.read_state(records(run)).counted)
+        self.assertIn("INTERRUPTED", last["reason"])   # the launcher's own validation refuses the orphan first
+
+    def test_the_loops_own_pairing_guard_refuses_a_verdict_with_missing_pairs_even_when_everything_else_passes(self):
+        # match_validation and from_validated already refuse an orphan opening, so end to end the loop's guard is never the
+        # first to fire. Here the launcher "succeeds" and the verdict is a complete, normal one with the right score but with
+        # one opening pair missing, which only the guard in fixed_count_player can see. Without it the iteration would count.
+        cfg = spsa.load_config(config(budget_games=64, games_per_iteration=32))
+        run = Path(tempfile.mkdtemp(prefix="spsa-guard-")).resolve()
+        self.addCleanup(shutil.rmtree, run, True)
+        play = spsa.fixed_count_player(cfg, "vex.jar", "book.epd", run)
+        done = mock.Mock(returncode=0, stdout="", stderr="")
+        for pairs, orphans in ((15, 0), (16, 2)):
+            verdict = spsa.mv.RunVerdict(spsa.mv.COMPLETE_CAP, games=32, complete_pairs=pairs, orphan_openings=orphans,
+                                         score=("NEW", 12, 10, 10), closed=True)
+            with mock.patch.object(spsa.subprocess, "run", return_value=done), \
+                    mock.patch.object(spsa.mv, "classify_files", return_value=verdict):
+                with self.assertRaisesRegex(spsa.MatchInvalid, "complete opening pairs"):
+                    play(run / f"iter-0001-attempt-{pairs}", PLUS, MINUS, 32, 5)
+        good = spsa.mv.RunVerdict(spsa.mv.COMPLETE_CAP, games=32, complete_pairs=16, orphan_openings=0, score=("NEW", 12, 10, 10), closed=True)
+        (run / "iter-0001-attempt-9").mkdir()
+        (run / "iter-0001-attempt-9" / "match.log").write_text("", encoding="utf-8")
+        with mock.patch.object(spsa.subprocess, "run", return_value=done), mock.patch.object(spsa.mv, "classify_files", return_value=good):
+            out = play(run / "iter-0001-attempt-9", PLUS, MINUS, 32, 5)
+        self.assertEqual((12, 10, 10, 16), (out.wins, out.losses, out.draws, out.pairs))
+
+    def test_a_range_the_engine_does_not_accept_fails_before_the_first_game_and_an_accepted_one_passes(self):
+        narrow = {**MODEL, "range": {"ATK_A": [2, 18], "ATK_B": [10, 30], "ATK_C": [-1, 11]}}   # exactly production -/+ radius
+        bench = Bench(self, model=narrow)
+        bench.write_config(budget_games=64, games_per_iteration=32)
+        code, _, err = bench.main(bench.argv("run", bench.dir / "ok"))
+        self.assertEqual(0, code, err)
+        self.assertEqual(1, len(list((bench.dir / "ok").glob("preflight-*"))))
+        tight = {**MODEL, "range": {"ATK_A": [2, 18], "ATK_B": [10, 30], "ATK_C": [0, 11]}}   # production - radius = -1 is below 0
+        bench = Bench(self, model=tight)
+        bench.write_config(budget_games=64, games_per_iteration=32)
+        code, _, err = bench.main(bench.argv("run", bench.dir / "bad"))
+        self.assertEqual(1, code)
+        self.assertIn("does not accept the configured parameter range", err)
+        self.assertIn("ATK_C", err)
+        self.assertFalse((bench.dir / "bad" / spsa.LOG_NAME).exists())
+        self.assertEqual([], list((bench.dir / "bad").glob("iter-*")))
 
     def test_the_summary_reports_the_budget_identity(self):
         bench = Bench(self)

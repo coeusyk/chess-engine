@@ -16,7 +16,8 @@ Properties and where they are enforced (docs/engineering/spsa-tuning-loop.md has
                     the iteration is refused unless every opening pair is complete
   exact budget      budget = counted + discarded + unspent, checked on every start. An iteration is charged in full when it starts
                     and counted as a result only when its match is a complete, normal one. A crashed, interrupted, abandoned,
-                    incomplete or overrun match is a discard: it is charged, never counted, never moves theta, and stops the run
+                    incomplete or overrun match, or one with an illegal move or more than max_time_forfeits_per_iteration
+                    (default 1) time forfeits, is a discard: charged, never counted, never moves theta, and stops the run
   resume            the log is the only state. `--resume` rebuilds theta from the iterations that ended, turns an iteration that
                     started and never ended into a discard, and replays that iteration with the same seeds in a new attempt folder
 
@@ -53,10 +54,11 @@ import tuning_qualification as tq  # noqa: E402
 SCHEMA = "spsa-log/1"
 LOG_NAME = "spsa-log.jsonl"
 KEYS = {"parameters", "start", "seed", "budget_games", "games_per_iteration", "a", "c", "alpha", "gamma",
-        "stability_fraction", "tail_fraction", "tc", "concurrency"}
+        "stability_fraction", "tail_fraction", "tc", "concurrency", "max_time_forfeits_per_iteration"}
 # Settings of the #443 comparison, fixed before any simulated or real run: no grid search is run here.
+# An iteration with more time forfeits than max_time_forfeits_per_iteration, or with any illegal move, is a discard.
 DEFAULTS = {"a": 0.002, "c": 0.5, "alpha": 0.602, "gamma": 0.101, "stability_fraction": 0.1, "tail_fraction": 0.2,
-            "tc": "5+0.05", "concurrency": 6}
+            "tc": "5+0.05", "concurrency": 6, "max_time_forfeits_per_iteration": 1}
 STOPPED_ON_DISCARD = 3
 
 
@@ -90,6 +92,7 @@ class Config:
     tail_fraction: float
     tc: str
     concurrency: int
+    max_time_forfeits: int
     canonical: Dict[str, Any]
 
     @property
@@ -132,12 +135,37 @@ def load_config(raw: Dict[str, Any]) -> Config:
     start = {str(k): int(v) for k, v in merged.get("start", {}).items()}
     if not set(start) <= {p.name for p in params}:
         raise ConfigError("start names a parameter that is not tuned")
+    for name in ("concurrency", "max_time_forfeits_per_iteration"):
+        if isinstance(merged[name], bool) or not isinstance(merged[name], int):
+            raise ConfigError(f"{name} must be an integer, got {merged[name]!r}")
+    for name in ("a", "c", "alpha", "gamma", "stability_fraction", "tail_fraction"):
+        if isinstance(merged[name], bool) or not isinstance(merged[name], (int, float)) or not math.isfinite(merged[name]):
+            raise ConfigError(f"{name} must be a finite number, got {merged[name]!r}")
     cfg = Config(tuple(params), start, int(merged["seed"]), budget, gpi, float(merged["a"]), float(merged["c"]),
                  float(merged["alpha"]), float(merged["gamma"]), float(merged["stability_fraction"]),
                  float(merged["tail_fraction"]), str(merged["tc"]), int(merged["concurrency"]),
-                 {**merged, "start": start})
+                 int(merged["max_time_forfeits_per_iteration"]), {**merged, "start": start})
     if cfg.a <= 0 or cfg.c <= 0 or not 0 < cfg.tail_fraction <= 1:
         raise ConfigError("a and c must be positive and tail_fraction in (0, 1]")
+    # Ranges of the SPSA gain exponents (Spall: alpha in (0.5, 1], gamma in (0, alpha)), of the stability constant
+    # A = stability_fraction * iterations (a fraction of the run, not above all of it) and of the Cute Chess concurrency.
+    if not 0.5 < cfg.alpha <= 1.0:
+        raise ConfigError(f"alpha {cfg.alpha} must be in (0.5, 1]")
+    if not 0.0 < cfg.gamma < cfg.alpha:
+        raise ConfigError(f"gamma {cfg.gamma} must be above 0 and below alpha")
+    if not 0.0 <= cfg.stability_fraction <= 1.0:
+        raise ConfigError(f"stability_fraction {cfg.stability_fraction} must be in [0, 1]")
+    if not 1 <= cfg.concurrency <= 256:
+        raise ConfigError(f"concurrency {cfg.concurrency} must be in 1..256")
+    if not 0 <= cfg.max_time_forfeits <= cfg.games_per_iteration:
+        raise ConfigError("max_time_forfeits_per_iteration must be between 0 and games_per_iteration")
+    # The perturbation shrinks as c / k^gamma. Plus and minus are two reals at least c_k * radius apart even when one of
+    # them is clipped at the range edge, and two reals one apart or more round to different integers, so a last
+    # perturbation of one whole value or more means plan_iteration can never find plus and minus equal.
+    smallest = min(p.radius for p in params)
+    if cfg.c / cfg.iterations ** cfg.gamma * smallest < 1.0:
+        raise ConfigError(f"c {cfg.c} shrinks below one whole value of the smallest radius ({smallest}) by iteration "
+                          f"{cfg.iterations}: widen the radius, raise c or lower the iteration count")
     if any(abs(t) > 1.0 for t in cfg.theta_of(cfg.start)):
         raise ConfigError("start lies outside production +/- radius")
     return cfg
@@ -283,10 +311,12 @@ class Outcome:
     time_forfeits: int
     pairs: int
     files: Dict[str, str]  # run-directory-relative names of the archived artifacts
+    illegal_moves: int = 0
 
 
 PlayMatch = Callable[[Path, Dict[str, int], Dict[str, int], int, int], Outcome]
 _FORFEIT = re.compile(r"^Finished game \d+ \(.*\): \S+ \{(White|Black) loses on time\}$", re.M)
+_ILLEGAL = re.compile(r"^Finished game \d+ \(.*\): \S+ \{(White|Black) makes an illegal move.*\}$", re.M)
 _PATH = re.compile(r"(?:[A-Za-z]:[\\/]|/)[^\s'\"]+")
 
 
@@ -345,10 +375,11 @@ def fixed_count_player(cfg: Config, jar: str, book: str, run_dir: Path, shared_f
             raise MatchInvalid(scrub(str(error))) from error
         if verdict.state != mv.COMPLETE_CAP or verdict.complete_pairs * 2 != games or verdict.orphan_openings:
             raise MatchInvalid(f"{verdict.state}: {verdict.complete_pairs} complete opening pairs for {games} games")
-        forfeits = len(_FORFEIT.findall((folder / "match.log").read_text(encoding="utf-8", errors="replace")))
+        text = (folder / "match.log").read_text(encoding="utf-8", errors="replace")
         files = {name: str((folder / name).relative_to(run_dir)).replace(os.sep, "/")
                  for name in ("match.log", "match.pgn", "provenance.json", "plus.txt", "minus.txt") if (folder / name).is_file()}
-        return Outcome(counts.wins, counts.losses, counts.draws, forfeits, verdict.complete_pairs, files)
+        return Outcome(counts.wins, counts.losses, counts.draws, len(_FORFEIT.findall(text)), verdict.complete_pairs, files,
+                       len(_ILLEGAL.findall(text)))
 
     return play
 
@@ -373,21 +404,51 @@ def lock(path: Path):
     return handle
 
 
-def run_loop(cfg: Config, run_dir: Path, play: PlayMatch, jar: str, book: str, resume: bool, say: Callable[[str], None] = print) -> int:
+def preflight_ranges(cfg: Config, jar: str, book: str, run_dir: Path) -> None:
+    """Before the first game, has the engine itself accept both bounds of every parameter (production -/+ radius). The
+    engine's declared minimum and maximum are not published over UCI, so the engine is asked the way the launcher asks it:
+    one side gets every lower bound and the other every upper bound as its `--param-overrides` file, and the echo check of
+    `fixed_count_match.verify_param_overrides` refuses the run if either side is rejected, ignored or echoed differently.
+    A range that the engine would refuse for some iteration therefore fails here, before any game or log record."""
+    number = 1
+    while (run_dir / f"preflight-{number}").exists():  # one folder per call, never overwritten
+        number += 1
+    folder = run_dir / f"preflight-{number}"
+    folder.mkdir(parents=True)
+    low = {p.name: p.production - p.radius for p in cfg.params}
+    high = {p.name: p.production + p.radius for p in cfg.params}
+    low_file, high_file, manifest = folder / "low.txt", folder / "high.txt", folder / "arguments.json"
+    write_overrides(low_file, cfg, low)
+    write_overrides(high_file, cfg, high)
+    command = match_command(cfg, jar, book, 2, 1, folder, low_file, high_file, False) + ["--prepare-only", "--argument-manifest-path", str(manifest)]
+    prepared = subprocess.run(command, capture_output=True, text=True)
+    if prepared.returncode != 0:
+        raise ConfigError("the launcher could not prepare the range check: " + scrub(prepared.stderr or prepared.stdout))
+    arguments = json.loads(manifest.read_text(encoding="utf-8"))["Arguments"]
+    try:
+        fcm.verify_param_overrides(arguments, {0: str(low_file), 1: str(high_file)})
+    except fcm.LauncherError as error:
+        raise ConfigError("the engine does not accept the configured parameter range (production -/+ radius): " + scrub(str(error))) from error
+
+
+def run_loop(cfg: Config, run_dir: Path, play: PlayMatch, jar: str, book: str, resume: bool, say: Callable[[str], None] = print,
+             preflight: Optional[Callable[[], None]] = None) -> int:
     run_dir.mkdir(parents=True, exist_ok=True)
     log = RunLog(run_dir / LOG_NAME)
     handle = lock(log.path)
     try:
-        return _run_locked(cfg, run_dir, log, play, jar, book, resume, say)
+        return _run_locked(cfg, run_dir, log, play, jar, book, resume, say, preflight)
     finally:
         handle.close()
 
 
-def _run_locked(cfg, run_dir, log, play, jar, book, resume, say) -> int:
+def _run_locked(cfg, run_dir, log, play, jar, book, resume, say, preflight=None) -> int:
     identity = {"config_sha256": cfg.sha256, "jar": {"name": Path(jar).name, "sha256": sha256_file(jar)},
                 "openings": {"name": Path(book).name, "sha256": sha256_file(book)}}
     records = log.records()
     state = read_state(records)
+    if preflight is not None and (state.start is None or state.ended is None):
+        preflight()  # before run_start, so a range the engine refuses leaves no log behind
     if state.start is None:
         if records:
             raise ConfigError("the log has records but no run_start")
@@ -412,7 +473,16 @@ def _run_locked(cfg, run_dir, log, play, jar, book, resume, say) -> int:
         if state.charged + cfg.games_per_iteration > cfg.budget_games:
             say(f"The budget leaves no room for iteration {k}.")
             break
-        plan = plan_iteration(cfg, k, theta)
+        try:
+            plan = plan_iteration(cfg, k, theta)
+        except ConfigError as error:
+            # Not reachable after the range preflight and the radius check, but if it ever happens the run ends on the
+            # record instead of leaving a log with no end.
+            final = final_theta(cfg, state.thetas) if state.thetas else cfg.theta_of(cfg.start)
+            log.append("run_end", complete=False, reason=str(error), iterations=len(state.thetas), games_counted=state.counted,
+                       games_discarded=state.discarded, games_unspent=cfg.budget_games - state.charged, final_theta=final,
+                       final_values=values_at(cfg, final))
+            raise
         attempt = state.discards.get(k, 0) + 1
         folder = run_dir / f"iter-{k:04d}-attempt-{attempt}"
         log.append("iteration_start", attempt=attempt, theta=theta, charged_before=state.charged,
@@ -423,10 +493,20 @@ def _run_locked(cfg, run_dir, log, play, jar, book, resume, say) -> int:
             log.append("iteration_discarded", k=k, attempt=attempt, reason=str(error), games_charged=cfg.games_per_iteration)
             say(f"Iteration {k} discarded and the run stopped: {error}")
             return STOPPED_ON_DISCARD
+        if out.illegal_moves > 0 or out.time_forfeits > cfg.max_time_forfeits:
+            # match_validation classes these games as finished, so they are results of the match, but an engine that
+            # loses on time or plays an illegal move under a parameter vector is not measured by the game result.
+            reason = (f"abnormal game ends: {out.illegal_moves} illegal move(s) (none allowed) and {out.time_forfeits} time "
+                      f"forfeit(s) (at most {cfg.max_time_forfeits} allowed per iteration)")
+            log.append("iteration_discarded", k=k, attempt=attempt, reason=reason, games_charged=cfg.games_per_iteration,
+                       time_forfeits=out.time_forfeits, illegal_moves=out.illegal_moves, files=out.files)
+            say(f"Iteration {k} discarded and the run stopped: {reason}")
+            return STOPPED_ON_DISCARD
         diff = measured_elo(out.wins, out.losses, out.draws)
         theta = next_theta(cfg, theta, plan, diff)
         log.append("iteration_end", k=k, attempt=attempt, games=out.wins + out.losses + out.draws, wins=out.wins,
-                   losses=out.losses, draws=out.draws, time_forfeits=out.time_forfeits, pairs=out.pairs, diff_elo=diff,
+                   losses=out.losses, draws=out.draws, time_forfeits=out.time_forfeits, illegal_moves=out.illegal_moves,
+                   pairs=out.pairs, diff_elo=diff,
                    theta_after=theta, files=out.files)
         state = read_state(log.records())
         say(f"Iteration {k}/{cfg.iterations}: {out.wins}-{out.losses}-{out.draws} for plus, diff {diff:+.1f} Elo")
@@ -448,7 +528,8 @@ def summary(run_dir: Path) -> str:
     cfg = load_config(s.start["config"])
     lines = [f"iterations ended {len(s.thetas)}/{cfg.iterations}, games counted {s.counted}, discarded {s.discarded}, "
              f"budget {cfg.budget_games}, unspent {cfg.budget_games - s.charged}",
-             f"time forfeits counted as results: {sum(r.get('time_forfeits', 0) for r in records if r['event'] == 'iteration_end')}"]
+             f"time forfeits in counted iterations: {sum(r.get('time_forfeits', 0) for r in records if r['event'] == 'iteration_end')}, "
+             f"illegal moves in counted iterations: {sum(r.get('illegal_moves', 0) for r in records if r['event'] == 'iteration_end')}"]
     if s.dangling:
         lines.append(f"iteration {s.dangling['k']} started and has no result (resume turns it into a discard)")
     end = s.ended
@@ -488,7 +569,7 @@ def command_match(args: argparse.Namespace, cfg: Config, run_dir: Path) -> int:
         print(f"NOT VALID EVIDENCE: {error}")
         return STOPPED_ON_DISCARD
     print(f"{args.label}: NEW {out.wins}-{out.losses}-{out.draws} against OLD over {args.games} games "
-          f"({out.time_forfeits} time forfeits counted as results); archived in {args.label}/")
+          f"({out.time_forfeits} time forfeits and {out.illegal_moves} illegal moves, counted as results here); archived in {args.label}/")
     return 0
 
 
@@ -523,7 +604,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if args.command == "match":
             return command_match(args, cfg, run_dir)
         return run_loop(cfg, run_dir, fixed_count_player(cfg, args.jar, args.openings_file, run_dir), args.jar,
-                        args.openings_file, args.resume)
+                        args.openings_file, args.resume,
+                        preflight=lambda: preflight_ranges(cfg, args.jar, args.openings_file, run_dir))
     except ConfigError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
