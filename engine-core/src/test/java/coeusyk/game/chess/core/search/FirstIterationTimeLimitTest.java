@@ -17,16 +17,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The first search of a fresh process spends tens of milliseconds in first-use setup that is charged to the clock, so
  * the soft limit can already have passed when the search starts. The soft limit decides whether to start another
  * iteration, so it must not stop the first one: without it the engine has no searched answer. The hard limit is
- * checked before the first iteration starts, and so are an external stop and the node budget. Inside the first
- * iteration only the external stop and the node budget apply: the throttled clock is read again at poll 1024, and a
- * depth 1 search makes far fewer polls (about 60 from the start position), so a hard limit that expires during it is
- * not seen and the worst case is the duration of that iteration beyond the hard limit. The origins here are set far
- * from the limits (seconds against minutes), so no test depends on how fast the machine runs.
+ * checked before the first iteration starts, and so are an external stop and the node budget. The clock is read at
+ * every poll of the first 1024 polls, which covers a depth 1 search (about 60 polls from the start position), so a hard
+ * limit that expires during the first iteration ends it too, with the best root move found so far or else the first
+ * legal move. The origins here are set far from the limits (seconds against minutes), so no test depends on how fast
+ * the machine runs.
  * <p>
- * Before the change three tests fail: the two soft-limit-passed tests (the four argument and the three argument entry
- * point) and the stop-during-the-first-iteration test, which fails because the loop head aborted after one poll on
- * the passed soft limit. The other five are guards for behavior that must not change: passed hard limit, passed
- * movetime, external stop before the search, exhausted node budget and a fixed depth search.
+ * Which tests fail on which earlier code. Without the loop head change of #427 three of them fail: the two
+ * soft-limit-passed tests (the four argument and the three argument entry point) and the
+ * stop-during-the-first-iteration test, because the loop head then aborted after one poll on the passed soft limit.
+ * Without the unthrottled first 1024 clock reads, the hard-limit-during-the-first-iteration test fails, because the
+ * clock was then read only once before depth 1 and the next time at poll 1024. The remaining five are guards for
+ * behavior that must not change: passed hard limit, passed movetime, external stop before the search, exhausted node
+ * budget and a fixed depth search.
  */
 class FirstIterationTimeLimitTest {
 
@@ -134,6 +137,37 @@ class FirstIterationTimeLimitTest {
         assertEquals(0, result.depthReached());
         assertTrue(result.aborted());
         assertTrue(polls[0] > 6 && polls[0] < 200, "the stop must be seen promptly, polls " + polls[0]);
+        assertTrue(isLegalRootMove(board, result.bestMove()));
+    }
+
+    /** Reads the hard limit through a counter and reports it expired from read {@code expireOnRead} on. */
+    private static final class ExpiringClock extends TimeManager {
+        private final int expireOnRead;
+        private int reads;
+
+        private ExpiringClock(int expireOnRead) {
+            this.expireOnRead = expireOnRead;
+            configureMovetime(3_600_000L);
+        }
+
+        @Override
+        public boolean shouldStopHard() {
+            return ++reads >= expireOnRead;
+        }
+    }
+
+    @Test
+    void aHardLimitThatExpiresDuringTheFirstIterationEndsItWithALegalMove() {
+        ExpiringClock clock = new ExpiringClock(12);
+        Board board = new Board("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1");
+
+        SearchResult result = new Searcher().searchWithTimeManager(board, 64, clock, () -> false, null);
+
+        // The clock is read at every poll of a depth 1 search, so the twelfth read ends it. With one read per 1024
+        // polls the first iteration would have run to completion (about 100 polls from this position).
+        assertEquals(12, clock.reads);
+        assertEquals(0, result.depthReached());
+        assertTrue(result.aborted());
         assertTrue(isLegalRootMove(board, result.bestMove()));
     }
 

@@ -1,0 +1,45 @@
+samples 742, truncated stacks 0
+--- self
+  8.8% MoveOrderer.selectNext
+  8.0% Searcher.alphaBeta
+  6.5% TranspositionTable.probeData
+  4.4% Evaluator.computeMobilityAndAttack
+  4.3% Evaluator.evaluate
+  3.4% Board.getPawnZobristHash
+  3.1% MagicBitboards.getRookAttacks
+  2.8% Board.makeMove
+  2.6% MovesGenerator.filterLegal
+  2.6% Board.isSquareAttackedBy
+  2.6% MoveOrderer.scoreMove
+  2.4% MovesGenerator.genPawn
+  2.3% MagicBitboards.getBishopAttacks
+  2.2% Piece.type
+  1.8% Board.givesCheck
+  1.6% MovesGenerator.genPawnTactical
+  1.5% MoveOrderer.scoringBufferForPly
+  1.5% Board.getBitboard
+  1.5% StaticExchangeEvaluator.leastValuableAttacker
+  1.3% Board.getPiece
+--- inclusive (lower bounds when stacks are truncated)
+ 82.3% Searcher.alphaBeta
+ 20.9% Evaluator.evaluate
+ 20.1% ClassicalEvaluator.evaluate
+ 17.9% Searcher.evaluate
+ 16.8% Searcher.quiescence
+ 14.0% MovesGenerator.generate
+  9.8% MoveOrderer.selectNext
+  9.4% Board.makeMove
+  7.7% Evaluator.computeMobilityAndAttack
+  7.1% TranspositionTable.probeData
+  6.1% MoveOrderer.scoreMoves
+  5.9% MoveOrderer.scoreMove
+  5.9% MovesGenerator.filterLegal
+  4.9% StaticExchangeEvaluator.evaluate
+  4.6% StaticExchangeEvaluator.exchange
+  4.0% Board.isSquareAttackedBy
+  3.5% MovesGenerator.genPawn
+  3.4% Board.getPawnZobristHash
+  3.2% Board.unmakeMove
+  3.1% MagicBitboards.getRookAttacks
+  3.0% Searcher.searchRoot
+  2.7% Searcher.runSingularitySearch
