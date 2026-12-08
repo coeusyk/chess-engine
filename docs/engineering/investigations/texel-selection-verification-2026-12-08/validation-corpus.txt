@@ -1,0 +1,3 @@
+validation_corpus_sha256=d6157652bbf5743310bbc146e45aac5231d188dd5e14b25d64948e3f1a1b07ef
+validation_positions=37678
+test_positions_read=0
