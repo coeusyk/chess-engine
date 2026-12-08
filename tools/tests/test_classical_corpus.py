@@ -110,6 +110,38 @@ class LeakageTest(unittest.TestCase):
         out = cc.partition(games, 22, **LOOSE)
         self.assertEqual(2, sum(len(rows) for rows in out["rows"].values()))
 
+    def test_an_unusable_en_passant_square_does_not_make_a_second_position(self):
+        a = "8/8/8/8/8/8/8/K6k w - - 0 1"
+        plain = pawn_position(30)
+        pushed = plain[:-1] + "e6"                      # no black pawn on e5: no capture can use the square
+        games = [game("a.pgn", 1, a, "1-0", [plain]), game("a.pgn", 2, a, "0-1", [pushed])]
+        out = cc.partition(games, 22, **LOOSE)
+        records = [r for rows in out["rows"].values() for r in rows]
+        self.assertEqual([plain], [r["fen4"] for r in records])
+        self.assertEqual((1, 0, 1), (records[0]["wins"], records[0]["draws"], records[0]["losses"]))
+        self.assertTrue(records[0]["has_conflicting_outcomes"])
+        self.assertEqual(plain + " 0 1", records[0]["representative_fen6"])    # the stored FEN6 follows the key
+
+    def test_the_two_spellings_of_a_position_in_different_splits_are_one_leak(self):
+        a, b = openings_in_different_splits(22)
+        plain = pawn_position(30)
+        games = [game("a.pgn", 1, a, "1-0", [plain]), game("a.pgn", 2, b, "0-1", [plain[:-1] + "e6"])]
+        out = cc.partition(games, 22, **LOOSE)
+        self.assertEqual(1, out["dropped_cross_split"])
+        self.assertEqual(0, sum(len(rows) for rows in out["rows"].values()))
+
+    def test_a_capturable_square_stays_part_of_the_position(self):
+        a = "8/8/8/8/8/8/8/K6k w - - 0 1"
+        live = "4k3/8/8/pP6/8/8/8/4K3 w - a6"
+        plain = "4k3/8/8/pP6/8/8/8/4K3 w - -"
+        out = cc.partition([game("a.pgn", 1, a, "1-0", [live]), game("a.pgn", 2, a, "1-0", [plain])], 22, **LOOSE)
+        self.assertEqual({live, plain}, {r["fen4"] for rows in out["rows"].values() for r in rows})
+
+    def test_confirmation_overlap_uses_the_corrected_key(self):
+        plain = pawn_position(30)
+        kept, removed = cc.remove_training_overlap([{"fen4": plain[:-1] + "e6"}], {plain})
+        self.assertEqual((0, 1), (len(kept), removed))
+
     def test_duplicate_and_quarantined_games_contribute_nothing(self):
         a = "8/8/8/8/8/8/8/K6k w - - 0 1"
         games = [game("a.pgn", 1, a, "1-0", [pawn_position(5)], duplicate_of="a.pgn#game-0"),
@@ -216,6 +248,27 @@ class IdentityTest(unittest.TestCase):
             identity = cc.sibling_engine_identity(tmp / "match.pgn")
             self.assertEqual({"base.jar", "candidate.jar"}, set(identity))
             self.assertNotEqual(identity["base.jar"], identity["candidate.jar"])
+
+    def test_a_launcher_record_gives_a_jar_hash_but_never_a_commit(self):
+        with tempfile.TemporaryDirectory() as t:
+            tmp = Path(t)
+            (tmp / "match.pgn").write_text('[Result "1-0"]\n', encoding="ascii")
+            record = {"launcher": {"git_commit": "e97f5c4"},
+                      "engines": {"new": {"file": "control.jar", "sha256": "ab" * 32},
+                                  "old": {"file": "control.jar", "sha256": "ab" * 32}}}
+            (tmp / "launcher-provenance.json").write_text(json.dumps(record), encoding="ascii")
+            self.assertEqual({"recorded:control.jar": "ab" * 32}, cc.sibling_engine_identity(tmp / "match.pgn"))
+            (tmp / "control.jar").write_bytes(b"kept")
+            self.assertEqual({"control.jar"}, set(cc.sibling_engine_identity(tmp / "match.pgn")))
+
+    def test_a_claimed_identity_is_accepted_only_for_the_jar_the_run_folder_records(self):
+        run = {"id": "x", "engine_identity": {"commit": "5334636", "jar_sha256": "ab" * 32, "evidence": "doc"}}
+        accepted = cc.claimed_identity(run, {"recorded:control.jar": "ab" * 32})
+        self.assertEqual(("5334636", "ab" * 32), (accepted["control_commit"], accepted["control_jar_sha256"]))
+        with self.assertRaisesRegex(SystemExit, "does not record the claimed jar hash"):
+            cc.claimed_identity(run, {"recorded:control.jar": "cd" * 32})
+        with self.assertRaises(SystemExit):
+            cc.claimed_identity(run, {})
 
     def test_a_provenance_manifest_with_a_utf8_bom_is_still_read(self):
         from pgn_pipeline.archive import recover_engine_revisions

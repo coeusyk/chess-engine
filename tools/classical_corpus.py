@@ -10,10 +10,17 @@ split), position-level exact and colour-mirrored leakage removal, and a provenan
     classical_corpus.py build   --runs RUNS.json --root NAME=DIR ... --reservation RESERVATION.json --out-dir DIR
 
 RUNS.json lists `{"id", "root", "path", "role"}` with `path` relative to the named root and `role` either `train`
-or `confirm`. `reserve` runs first and records the SHA-256 and game count of every confirmation archive before any
+or `confirm`. A run whose run folder holds no manifest the pipeline can read may carry `engine_identity`
+(`commit`, `jar_sha256`, `evidence`): the build then requires the jar hash the run folder itself records to equal the
+claimed one, and writes the commit and the evidence into every provenance row of that source. `reserve` runs first and records the SHA-256 and game count of every confirmation archive before any
 training row exists. `build` refuses to run if a reserved archive is among the training inputs, by id or by hash,
 and never uses reserved games to build training rows. The confirmation archives are extracted separately and have
 every position that also occurs in the training corpus (exact or mirrored) removed, so they stay an independent check.
+
+A position's identity is its FEN4 with an en passant square kept only when a legal capture can use it
+(`position_identity.py`), reduced to the smaller of the position and its colour mirror. Positions are grouped,
+deduplicated and written under that identity, so a position reached by a double push and the same position reached
+without one are one row.
 
 Provenance kept per position: the games that observed it (source archive and game index), how many outcomes were
 natural and how many were Cute Chess adjudications, and the engine revisions recovered for each source archive.
@@ -39,27 +46,12 @@ from pgn_pipeline.archive import (  # noqa: E402
     ReplayedGame, fen4_of, load_archive, resolve_engine_jar, resolve_java, run_pgn_replayer, sha256_file,
 )
 from pgn_pipeline.extraction import extract_quiet_corpus  # noqa: E402
+from position_identity import canonical_key, mirror_fen4, normalise_ep  # noqa: E402,F401
 
 SPLITS = ("train", "validation", "test")
 TRAIN_PCT, VALIDATION_PCT = 80, 10
 EXTRACT_ARGS = dict(sampling_mode="all-outcomes", conflict_policy="aggregate-mean", deduplicate=True,
-                    exclude_adjudicated=False)
-
-
-def mirror_fen4(fen4: str) -> str:
-    """The colour-flipped position: ranks reversed, colours swapped, side to move and castling rights swapped."""
-    board, side, castling, ep = fen4.split(" ")[:4]
-    board = "/".join(rank.swapcase() for rank in reversed(board.split("/")))
-    side = "b" if side == "w" else "w"
-    if castling != "-":
-        castling = "".join(sorted(castling.swapcase(), key=lambda c: "KQkq".index(c)))
-    if ep != "-":
-        ep = ep[0] + str(9 - int(ep[1]))
-    return f"{board} {side} {castling} {ep}"
-
-
-def canonical_key(fen4: str) -> str:
-    return min(fen4, mirror_fen4(fen4))
+                    exclude_adjudicated=False, position_key_fn=normalise_ep)
 
 
 def split_of(opening: str, seed: int) -> str:
@@ -139,12 +131,28 @@ def remove_training_overlap(confirm_records: List[Dict[str, Any]], training_fen4
     return kept, len(confirm_records) - len(kept)
 
 
-JAR_NAMES = ("base.jar", "candidate.jar", "control.jar", "old.jar", "new.jar")
-
-
 def sibling_engine_identity(pgn_path: Path) -> Dict[str, str]:
-    """SHA-256 of every engine jar kept beside the PGN, for run folders whose manifests the pipeline cannot read."""
-    return {name: sha256_file(pgn_path.parent / name) for name in JAR_NAMES if (pgn_path.parent / name).is_file()}
+    """SHA-256 of every engine jar kept beside the PGN, plus the jar hashes a launcher recorded for jars that were not
+    kept (`launcher-provenance.json`, key `engine:<file>`), for run folders whose manifests the pipeline cannot read.
+    A commit is never taken from the launcher record: it names the launcher script, not the engine."""
+    found = {jar.name: sha256_file(jar) for jar in sorted(pgn_path.parent.glob("*.jar"))}
+    record = pgn_path.parent / "launcher-provenance.json"
+    if record.is_file():
+        engines = json.loads(record.read_text(encoding="utf-8-sig")).get("engines", {})
+        for side, engine in sorted(engines.items()):
+            if engine.get("file") and engine.get("sha256") and engine["file"] not in found:
+                found[f"recorded:{engine['file']}"] = engine["sha256"]
+    return found
+
+
+def claimed_identity(run: Dict[str, Any], jars: Dict[str, str]) -> Dict[str, Any]:
+    """The engine identity a runs.json entry states for a source whose run folder has no manifest the pipeline reads.
+    It is accepted only when the run folder itself records the same jar hash, so a claim cannot name another jar."""
+    claim = run["engine_identity"]
+    if claim["jar_sha256"] not in jars.values():
+        raise SystemExit(f"run {run['id']}: the run folder does not record the claimed jar hash {claim['jar_sha256']}")
+    return {"status": "recorded_in_runs_json", "control_commit": claim["commit"],
+            "control_jar_sha256": claim["jar_sha256"], "evidence": claim["evidence"]}
 
 
 def termination_counts(games: Sequence[ReplayedGame]) -> Dict[str, int]:
@@ -243,10 +251,16 @@ def cmd_build(args: argparse.Namespace) -> int:
     revisions = {rep.relpath: {"pipeline": rep.engine_revisions,
                                "jars": sibling_engine_identity(root_of_path[rep.relpath])}
                  for rep in train_reports + confirm_reports}
+    for run in runs:
+        if "engine_identity" in run:
+            path = _archive_path(run, roots)
+            rel = str(path.relative_to(roots[run["root"]]))
+            revisions[rel] = {"pipeline": claimed_identity(run, sibling_engine_identity(path)),
+                              "jars": revisions[rel]["jars"]}
     args.out_dir.mkdir(parents=True)
 
     def write(name: str, records: List[Dict[str, Any]]) -> None:
-        (args.out_dir / f"{name}.epd").write_text("\n".join(epd_line(r) for r in records) + "\n", encoding="ascii")
+        (args.out_dir / f"{name}.epd").write_text("".join(epd_line(r) + "\n" for r in records), encoding="ascii")
         with open(args.out_dir / f"{name}.provenance.jsonl", "w", encoding="ascii", newline="\n") as fh:
             for r in records:
                 sources = sorted({u.split("#")[0] for u in r["game_uids"]})
@@ -264,6 +278,8 @@ def cmd_build(args: argparse.Namespace) -> int:
         "source_validation": [{"source": rep.relpath, "state": rep.validation_state, "quarantined": rep.quarantined,
                                "reasons": list(rep.validation_reasons), "games_parsed": rep.games_parsed}
                               for rep in train_reports + confirm_reports],
+        "position_identity": "en passant square kept only when a legal capture exists (tools/position_identity.py)",
+        "replayer_jar_sha256": sha256_file(jar),
         "reservation_sha256": hashlib.sha256(args.reservation.read_bytes()).hexdigest(),
         "training_inputs": [{"id": r["id"], "sha256": sha256_file(_archive_path(r, roots)),
                              "engine_jars": sibling_engine_identity(_archive_path(r, roots))} for r in train_runs],

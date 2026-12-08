@@ -11,7 +11,8 @@ provenance rows and, where the source PGN is available, the game record) without
 Checks (the id is the key in the report):
   F1 structure    every file exists, parses, and the EPD and provenance files have the same rows in the same order
   F2 labels       counts add up, the EPD label is the one the counts imply, one observation per listed game
-  F3 duplicates   a position occurs once per split (exact key)
+  F3 duplicates   a position occurs once per split. "Exact" everywhere below means equal after an en passant square
+                  that no legal capture can use is dropped (tools/position_identity.py, the builder's rule)
   L1 leakage      no exact position shared between train, validation and test
   L2 leakage      the same with the colour-flipped mirror image
   L3 leakage      every game contributes to exactly one split, and the row's own split field agrees
@@ -20,8 +21,9 @@ Checks (the id is the key in the report):
   L5 sources      training rows cite only training archives, and the reservation matches the manifest
   E1 identity     per source, whether the engine commits and jar hashes were recovered. A source with none is a finding
                   (listed, as the criterion allows), rows of one source that disagree are a failure
-  K1 ep keys      info: positions whose en passant field names a square no pawn can capture on. They key differently
-                  from the same position reached without the double push, so exact-key checks can miss them
+  K1 ep keys      finding when a row carries an en passant square that no legal capture (pins included) can use.
+                  A corrected build has none: the builder drops such squares before keying
+  G6              with two or more `--pgn`: rows that cite games of several archives, checked against all of them
   G1..G5          need `--pgn`: the PGN against the log, each row against the game record (result, termination
                   class, opening split), a replay of the Cute Chess adjudication rule over every game, and
                   duplicate games that were counted more than once
@@ -41,8 +43,11 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from position_identity import canonical_key, ep_capturable, mirror_fen4, normalise_ep  # noqa: E402,F401
+
 SPLITS = ("train", "validation", "test")
-TOOL_VERSION = "corpus_audit/1"
+TOOL_VERSION = "corpus_audit/2"
 EXAMPLES = 5
 
 EPD_RE = re.compile(r'^(\S+ [wb] \S+ \S+) (?:c9 "(1-0|0-1|1/2-1/2)";|\[([0-9]+\.[0-9]+)\])$')
@@ -61,45 +66,6 @@ class CorpusFormatError(Exception):
 # ---------------------------------------------------------------------------------------------------------------
 # keys
 # ---------------------------------------------------------------------------------------------------------------
-
-def mirror_fen4(fen4: str) -> str:
-    """The colour-flipped position: ranks reversed, colours swapped, side to move, castling and en passant swapped."""
-    board, side, castling, ep = fen4.split(" ")[:4]
-    board = "/".join(rank.swapcase() for rank in reversed(board.split("/")))
-    side = "b" if side == "w" else "w"
-    if castling != "-":
-        castling = "".join(sorted(castling.swapcase(), key="KQkq".index))
-    if ep != "-":
-        ep = ep[0] + str(9 - int(ep[1]))
-    return f"{board} {side} {castling} {ep}"
-
-
-def canonical_key(fen4: str) -> str:
-    return min(fen4, mirror_fen4(fen4))
-
-
-def _expand(rank: str) -> str:
-    return "".join("." * int(c) if c.isdigit() else c for c in rank)
-
-
-def ep_capturable(fen4: str) -> bool:
-    """True when the en passant field is '-' or a pawn of the side to move stands next to the pushed pawn.
-    Pins are not considered, so this is the pseudo-legal reading and can only over-count capturable squares."""
-    board, side, _, ep = fen4.split(" ")[:4]
-    if ep == "-":
-        return True
-    ranks = [_expand(r) for r in board.split("/")]          # ranks[0] is rank 8
-    file_idx = ord(ep[0]) - ord("a")
-    pawn, row = ("P", 8 - 5) if side == "w" else ("p", 8 - 4)  # the capturing pawn stands on rank 5 (white) or 4 (black)
-    return any(0 <= f < 8 and ranks[row][f] == pawn for f in (file_idx - 1, file_idx + 1))
-
-
-def normalise_ep(fen4: str) -> str:
-    """The key with an uncapturable en passant square dropped, the one position reached with and without the push."""
-    if ep_capturable(fen4):
-        return fen4
-    return fen4.rsplit(" ", 1)[0] + " -"
-
 
 def split_of(opening_fen4: str, seed: int, train_pct: int = 80, validation_pct: int = 10) -> str:
     """Opening group to split, the rule of the corpus builder (sha256 of 'seed:opening', first 8 hex digits mod 100)."""
@@ -258,13 +224,14 @@ def check_alignment_and_labels(split: str, epd: Sequence[Tuple[str, Any]], prov:
 def check_leakage(keys: Dict[str, List[str]], rows: Dict[str, List[Row]]) -> Dict[str, Dict]:
     out: Dict[str, Dict] = {}
     dup = Violations()
+    # "Exact" means equal after the en passant square is normalised (position_identity), the builder's identity rule.
     for s in SPLITS:
-        extra = len(keys[s]) - len(set(keys[s]))
+        extra = len(keys[s]) - len({normalise_ep(k) for k in keys[s]})
         if extra:
             dup.add(f"{s}_repeated_position_keys", f"{extra} extra rows")
     out["F3"] = dup.result(rows={s: len(keys[s]) for s in SPLITS})
 
-    raw = {s: set(keys[s]) for s in SPLITS}
+    raw = {s: {normalise_ep(k) for k in keys[s]} for s in SPLITS}
     canon = {s: {canonical_key(k) for k in keys[s]} for s in SPLITS}
     pairs = list(itertools.combinations(SPLITS, 2))
     l1, l2 = Violations(), Violations()
@@ -295,9 +262,9 @@ def check_leakage(keys: Dict[str, List[str]], rows: Dict[str, List[Row]]) -> Dic
 
 def check_confirmation(conf_keys: Sequence[str], keys: Dict[str, List[str]]) -> Dict[str, Any]:
     """Keys only. The confirmation labels were not parsed."""
-    train_raw = set(keys["train"])
+    train_raw = {normalise_ep(k) for k in keys["train"]}
     train_canon = {canonical_key(k) for k in keys["train"]}
-    exact = sum(k in train_raw for k in conf_keys)
+    exact = sum(normalise_ep(k) in train_raw for k in conf_keys)
     mirrored = sum(canonical_key(k) in train_canon for k in conf_keys)
     v = Violations()
     if exact:
@@ -583,6 +550,51 @@ def check_games(games: Sequence[Game], log: Optional[Dict[int, Tuple[str, str, s
     return {"G1": res1, "G4": res4, "G5": g5, "_dup_groups": dup}
 
 
+def _verify_row(s: str, here: str, r: Row, gs: Sequence[Game], seed: int, g2: Violations) -> None:
+    """One row against the games it cites: outcome counts, termination classes, ply bound and opening split."""
+    res = collections.Counter(g.result for g in gs)
+    if (res["1-0"], res["1/2-1/2"], res["0-1"]) != (r.wins, r.draws, r.losses):
+        g2.add("row_result_counts_differ_from_the_game_record", here)
+    kinds = collections.Counter(class_from_pgn(g) for g in gs)
+    if (kinds["natural"], kinds["adjudication"]) != (r.natural, r.adjudicated):
+        g2.add("row_termination_counts_differ_from_the_game_record", here)
+    parts = r.fen6.split()
+    ply = 2 * (int(parts[5]) - 1) + (1 if parts[1] == "b" else 0)
+    for g in gs:
+        if ply > g.start_ply + len(g.plies):
+            g2.add("position_is_later_than_the_end_of_its_game", f"{here}: game {g.index}")
+        opening = " ".join(g.start_fen.split()[:4])
+        if split_of(opening, seed) != s:
+            g2.add("opening_group_is_in_another_split", f"{here}: game {g.index}")
+
+
+def check_cross_archive_rows(games_by_source: Dict[str, Sequence[Game]], rows: Dict[str, List[Row]],
+                             seed: int) -> Dict[str, Any]:
+    """G6: rows that cite games of more than one archive. The per-archive pass cannot see them, because each archive
+    holds only part of the games a row cites. With every cited archive loaded they are verified like any other row."""
+    g6 = Violations()
+    verified = unresolved = 0
+    listing: List[Dict[str, Any]] = []
+    for s in SPLITS:
+        for n, r in enumerate(rows[s], 1):
+            cited = [(u.rpartition("#game-")[0], int(u.rpartition("#game-")[2])) for u in r.uids]
+            if len({src for src, _ in cited}) < 2:
+                continue
+            here = f"{s} row {n}"
+            if any(src not in games_by_source for src, _ in cited):
+                unresolved += 1
+                listing.append({"row": here, "sources": sorted({src for src, _ in cited}), "outcome": "no PGN for a cited archive"})
+                continue
+            if any(not 1 <= i <= len(games_by_source[src]) for src, i in cited):
+                g6.add("row_cites_a_game_number_outside_the_pgn", here)
+                continue
+            _verify_row(s, here, r, [games_by_source[src][i - 1] for src, i in cited], seed, g6)
+            verified += 1
+            listing.append({"row": here, "sources": sorted({src for src, _ in cited}), "outcome": "checked"})
+    return g6.result(rows_citing_more_than_one_archive=verified + unresolved, rows_verified=verified,
+                     rows_unresolved_no_pgn=unresolved, rows=listing)
+
+
 def check_rows_against_games(source: str, games: Sequence[Game], rows: Dict[str, List[Row]], seed: int,
                              dup_groups: Dict[str, List[int]]) -> Dict[str, Any]:
     g2 = Violations()
@@ -602,20 +614,7 @@ def check_rows_against_games(source: str, games: Sequence[Game], rows: Dict[str,
                 continue
             verified += 1
             gs = [games[i - 1] for i in idx]
-            res = collections.Counter(g.result for g in gs)
-            if (res["1-0"], res["1/2-1/2"], res["0-1"]) != (r.wins, r.draws, r.losses):
-                g2.add("row_result_counts_differ_from_the_game_record", here)
-            kinds = collections.Counter(class_from_pgn(g) for g in gs)
-            if (kinds["natural"], kinds["adjudication"]) != (r.natural, r.adjudicated):
-                g2.add("row_termination_counts_differ_from_the_game_record", here)
-            parts = r.fen6.split()
-            ply = 2 * (int(parts[5]) - 1) + (1 if parts[1] == "b" else 0)
-            for g in gs:
-                if ply > g.start_ply + len(g.plies):
-                    g2.add("position_is_later_than_the_end_of_its_game", f"{here}: game {g.index}")
-                opening = " ".join(g.start_fen.split()[:4])
-                if split_of(opening, seed) != s:
-                    g2.add("opening_group_is_in_another_split", f"{here}: game {g.index}")
+            _verify_row(s, here, r, gs, seed, g2)
             if any(i in later_copies for i in idx):
                 dup_rows += 1
     return g2.result(rows_verified_against_the_game_record=verified, rows_skipped_no_pgn_for_a_cited_game=skipped,
@@ -662,8 +661,9 @@ def audit(corpus: Path, seed: Optional[int] = None, runs: Optional[Path] = None,
     checks["E1"] = check_identity(rows, manifest)
     checks["K1"] = check_ep_keys(keys, conf_keys)
 
+    parsed: Dict[str, List[Game]] = {}
     for source, path in sorted((pgns or {}).items()):
-        games = parse_pgn(path)
+        games = parsed[source] = parse_pgn(path)
         log_path = path.with_name("match.log") if path.with_name("match.log").exists() else None
         adj = dict(adjudication_from_manifest(path.with_name("argument-manifest.json"))) if path.with_name("argument-manifest.json").exists() else {}
         if resign:
@@ -675,6 +675,9 @@ def audit(corpus: Path, seed: Optional[int] = None, runs: Optional[Path] = None,
         inputs[f"pgn:{source}"] = digest = sha256_file(path)
         res["G0"] = check_archive_hash(source, digest, manifest, runs_d)
         checks.setdefault("games", {})[source] = res
+
+    if len(parsed) > 1:
+        checks["G6"] = check_cross_archive_rows(parsed, rows, seed)
 
     failed = sorted(k for k, v in checks.items() if k != "games" and v.get("status") == "fail")
     for src, d in checks.get("games", {}).items():

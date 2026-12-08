@@ -107,8 +107,13 @@ def extract_quiet_corpus(
     max_abs_eval_cp: int = 500,
     blunder_threshold_cp: int = 150,
     sf_eval_fn: Optional[Callable[[str], Optional[Dict[str, Any]]]] = None,
+    position_key_fn: Optional[Callable[[str], str]] = None,
 ) -> QuietExtractionResult:
-    """Extract quiet game-outcome EPD (loadEpd) and optional separate SF CSV (loadCsv)."""
+    """Extract quiet game-outcome EPD (loadEpd) and optional separate SF CSV (loadCsv).
+
+    `position_key_fn` maps a ply's fen4 to the identity the positions are grouped, deduplicated and emitted under
+    (None keeps the raw fen4). The corpus builder passes the en passant normaliser so two spellings of one position
+    share a record and its outcome counts."""
     if sampling_mode not in ("all-outcomes", "draw-only"):
         raise ValueError(f"Unknown sampling_mode: {sampling_mode}")
     if conflict_policy not in ("aggregate-mean", "keep-per-game", "drop-conflicts"):
@@ -168,6 +173,8 @@ def extract_quiet_corpus(
                 continue
 
             f4 = fen4_of(p.fen_after)
+            if position_key_fn is not None:
+                f4 = position_key_fn(f4)
             if f4 in seen_in_game:
                 within_game_repeats_collapsed += 1
                 continue
@@ -184,7 +191,10 @@ def extract_quiet_corpus(
                         continue
 
             seen_in_game.add(f4)
-            candidate_observations.append((f4, fen6_of(p.fen_after), g.result, g.termination_category, game_uid))
+            f6 = fen6_of(p.fen_after)
+            if position_key_fn is not None:
+                f6 = " ".join([f4] + f6.split()[4:])      # the clocks stay, the position fields follow the key
+            candidate_observations.append((f4, f6, g.result, g.termination_category, game_uid))
             piece_hist[p.piece_count] = piece_hist.get(p.piece_count, 0) + 1
             taken_this_game += 1
             last_taken_ply = p.ply
