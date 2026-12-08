@@ -573,13 +573,27 @@ public final class TunerMain {
                 evalTest, groupMask, params, tuned, roundedTuned, vResult.passed());
 
         // --- Candidate selection report (#411): the selected checkpoint beside the final iterate ---
+        Path outputPath = outDir.resolve("tuned_params.txt");
         if (carve != null) {
             // One K for every candidate: the K calibrated on the validation corpus at the starting parameters, not the final iterate's.
-            writeSelectionReport(outDir, carve, params, tuned, metrics, k, vConfig);
+            SelectionProtocol.Candidate exported = writeSelectionReport(outDir, carve, params, tuned, metrics, k, finalK, vConfig);
+            if (exported == null) {
+                LOG.error("[TunerMain] The selected candidate failed the validation gates — tuned_params.txt NOT written. See selection-report.txt.");
+                System.exit(2);
+            }
+            // With selection active the exported file is the selected checkpoint, not the final iterate (which is
+            // written beside it as final_iterate_params.txt).
+            EvalParams.writeToFile(exported.rounded(), k, outputPath);
+            appendFingerprintToOutput(outputPath, fingerprint, trainFrac, valFrac,
+                    partition.train().size(), partition.val().size(), partition.test().size(),
+                    TunerEvaluator.computeMseFromFeatures(trainFeatures, exported.rounded(), k),
+                    TunerEvaluator.computeMseFromFeatures(valFeatures, exported.rounded(), k));
+            LOG.info("[TunerMain] Selected candidate {} written to: {} (the final iterate is in final_iterate_params.txt)",
+                    exported.label(), outputPath.toAbsolutePath());
+            return;
         }
 
         // --- Write results (only on validation pass; export the exact rounded integers evaluated above) ---
-        Path outputPath = outDir.resolve("tuned_params.txt");
         if (vResult.passed()) {
             EvalParams.writeToFile(roundedTuned, finalK, outputPath);
             // Append corpus fingerprint, split info, and MSE diagnostics to tuned_params.txt header
@@ -595,13 +609,15 @@ public final class TunerMain {
     }
 
     /**
-     * Scores the start, the fixed checkpoints and the final iterate on the selection set, writes the report and the selected
-     * parameters, and re-scores the selected candidate with the production evaluator where production can take it as
-     * {@code --param-overrides}. The selected candidate has to pass the convergence, material and sanity gates (the smoke match
-     * is run for the final iterate only) before {@code selected_params.txt} is written.
+     * Scores the start, the fixed checkpoints and the final iterate on the selection set, writes the report, and re-scores the
+     * selected candidate with the production evaluator where production can take it as {@code --param-overrides}. The
+     * candidate with the lowest selection-set MSE is the one to export: the caller writes it as {@code tuned_params.txt}. The
+     * final iterate is written here as {@code final_iterate_params.txt}, beside it and under a different name, and the report
+     * says which file is which. The selected candidate has to pass the convergence, material and sanity gates (the smoke match
+     * is run for the final iterate only); the return value is that candidate, or null when it failed them and nothing is exported.
      */
-    static void writeSelectionReport(Path outDir, SelectionProtocol.Carve carve, double[] start, double[] finalIterate,
-                                     TunerRunMetrics metrics, double selectionK,
+    static SelectionProtocol.Candidate writeSelectionReport(Path outDir, SelectionProtocol.Carve carve, double[] start, double[] finalIterate,
+                                     TunerRunMetrics metrics, double selectionK, double finalK,
                                      TunerPostRunValidator.ValidatorConfig finalConfig) throws java.io.IOException {
         SelectionProtocol.Selection sel = SelectionProtocol.select(start, metrics.checkpoints, metrics.checkpointIterations(),
                 finalIterate, metrics.itersCompleted, carve.selection(), selectionK);
@@ -622,15 +638,26 @@ public final class TunerMain {
                     "production_rescore_overrides=%s%nproduction_selection_mse=%.8f%ntuner_selection_mse=%.8f%nproduction_minus_tuner=%.3e%n",
                     overrides, productionMse, sel.selected().selectionMse(), productionMse - sel.selected().selectionMse()));
         }
+        // The final iterate is written beside the export under its own name, whether or not it is the selected one.
+        EvalParams.writeToFile(sel.finalIterate().rounded(), finalK, outDir.resolve("final_iterate_params.txt"));
+        if (gate.passed()) {
+            report.append(String.format(java.util.Locale.ROOT,
+                    "exported=tuned_params.txt is the selected candidate (%s), the lowest selection-set MSE, not the final iterate%n",
+                    sel.selected().label()));
+        } else {
+            report.append("exported=none: the selected candidate failed the validation gates, so tuned_params.txt is not written\n");
+        }
+        report.append("final_iterate=final_iterate_params.txt is the final iterate (iteration ").append(sel.finalIterate().iteration())
+                .append("), written beside the export for comparison and not exported\n");
         Files.writeString(outDir.resolve("selection-report.txt"), report.toString());
         LOG.info("[Selection] selected {} (selection MSE {}), final iterate selection MSE {}",
                 sel.selected().label(), String.format("%.8f", sel.selected().selectionMse()),
                 String.format("%.8f", sel.finalIterate().selectionMse()));
-        if (gate.passed()) {
-            EvalParams.writeToFile(sel.selected().rounded(), selectionK, outDir.resolve("selected_params.txt"));
-        } else {
-            LOG.error("[Selection] the selected candidate failed the validation gates, selected_params.txt NOT written.");
+        if (!gate.passed()) {
+            LOG.error("[Selection] the selected candidate failed the validation gates: nothing is exported.");
+            return null;
         }
+        return sel.selected();
     }
 
     // -----------------------------------------------------------------------

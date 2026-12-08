@@ -258,11 +258,22 @@ class SelectionProtocolTest {
         metrics.setCheckpointIterations(10, 25, 400);   // 400 is never reached
         metrics.offerCheckpoint(10, better, k);
         metrics.offerCheckpoint(25, worse, k);
-        metrics.itersCompleted = 30;
+        metrics.recordIteration(30, 1.0e-3, 0.99999e-3);   // a converged run, so the gates can pass
+        metrics.recordTermination(true);
 
-        TunerMain.writeSelectionReport(dir, carve, production, worse, metrics, k, TunerPostRunValidator.ValidatorConfig.defaults());
+        SelectionProtocol.Candidate exported = TunerMain.writeSelectionReport(dir, carve, production, worse, metrics, k, 0.0058,
+                TunerPostRunValidator.ValidatorConfig.defaults());
 
+        // The export is the selected checkpoint, and the final iterate is written beside it under its own name.
+        assertNotNull(exported);
+        assertEquals("checkpoint-10", exported.label());
+        assertArrayEquals(better, exported.rounded());
+        String finalFile = Files.readString(dir.resolve("final_iterate_params.txt"));
+        assertTrue(finalFile.contains("0.0058") || finalFile.contains("0.005800"), "the final iterate carries its own K");
+        assertFalse(Files.exists(dir.resolve("selected_params.txt")));
         String report = Files.readString(dir.resolve("selection-report.txt"));
+        assertTrue(report.contains("exported=tuned_params.txt is the selected candidate (checkpoint-10)"), report);
+        assertTrue(report.contains("final_iterate=final_iterate_params.txt is the final iterate (iteration 30)"), report);
         assertTrue(report.contains("selected=checkpoint-10"), report);
         assertTrue(report.contains("final_iterate selection_mse="), report);
         assertTrue(report.contains("checkpoint_iterations_fixed_in_advance=[10, 25, 400]"), report);
@@ -278,6 +289,23 @@ class SelectionProtocolTest {
         assertTrue(report.contains("production_minus_tuner="), report);
         double diff = Double.parseDouble(report.lines().filter(l -> l.startsWith("production_minus_tuner=")).findFirst().get().split("=")[1]);
         assertEquals(0.0, diff, 1e-12);
+    }
+
+    @Test
+    void aSelectedCandidateThatFailsTheGatesExportsNothingButTheFinalIterateStillSitsBesideTheReport(@TempDir Path dir) throws Exception {
+        double k = 0.0057;
+        double[] production = EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval());
+        double[] better = production.clone();
+        better[EvalParams.IDX_TEMPO] += 4;
+        SelectionProtocol.Carve carve = new SelectionProtocol.Carve(List.of(), labelledBy(plain(100, 25), better, k),
+                new SelectionProtocol.Manifest(1, 10, 0, 0, 100, 0, 0, 5, 0, "x"));
+        TunerRunMetrics noEvidence = new TunerRunMetrics();   // no iteration recorded: the convergence gate has nothing to pass on
+        noEvidence.setCheckpointIterations(10);
+        noEvidence.offerCheckpoint(10, better, k);
+        assertEquals(null, TunerMain.writeSelectionReport(dir, carve, production, production, noEvidence, k, k,
+                TunerPostRunValidator.ValidatorConfig.defaults()));
+        assertTrue(Files.readString(dir.resolve("selection-report.txt")).contains("exported=none"));
+        assertTrue(Files.exists(dir.resolve("final_iterate_params.txt")));
     }
 
     @Test
