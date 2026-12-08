@@ -360,6 +360,18 @@ They were fixed in the test only, with main sources unchanged. Seeded defects ma
 
 **Findings and recommendation:** Use `classical-2026-12-08` for any later corpus work. Nothing was tuned or labelled on either build.
 
+### [2026-12-08] Reference-label audit of the TEMPO effect (#413; native Stockfish 19, 41,045 positions, rule applied once)
+
+**Built:** The preregistered sample (`select --per-cell 1686`, 41,045 positions over 52 cells, the 207 pilot positions as its prefix) was labelled with Stockfish 19 at depth 16 and analysed once with `tools/reference_label_audit.py`. Records, manifest and the result note are in `docs/engineering/investigations/2026-12-08-reference-label-audit-data/` and `2026-12-08-reference-label-audit-result.md`.
+
+**Decisions Made:** The pilot settings and the preregistered frame, seed and rule were used unchanged. The pilot labels were reused as the first 207 labels because they came from the same engine and settings and the probe is a prefix of the sample. The sample was not extended after the result.
+
+**Broke / Fixed:** Two preflights failed before the labelling window (22.6 percent CPU with 1,654 MiB free, then 20.5 percent with 2,555 MiB free); nothing was labelled then. In the window, four chunks passed the preflight and no search failed.
+
+**Measurements:** 40,838 positions in 4,202 s of engine time (0.1029 s per position, 1.17 h) at 6.7 to 8.0 percent CPU and at least 7,667 MiB free. Overall reference difference MSE(30) minus MSE(17): +0.000265 (0.000142 to 0.000390). E1 adjudicated: +0.000050 (-0.000187 to 0.000314). E2 adjudicated: -0.000049 (-0.000341 to 0.000250). Game label values for the same strata (A0): +0.000888, +0.001573, +0.000081.
+
+**Findings and recommendation:** Rule outcome: present overall, E1 and E2 inconclusive. The effect exists on reference labels at about 30 percent of the game label size and is not shown in either primary cell, which neither supports nor rejects the adjudication bias hypothesis. The primary intervals are wider than the 0.000222 the size rule targeted because the bootstrap clusters by game. Nothing changes in the parameters, the corpus or the defaults.
+
 ### [2026-12-08] Reference-label timing and variance pilot (#413; native Stockfish 19, 207 positions, no full labelling)
 
 **Built:** The bounded 207-position pilot named in the #413 preregistration was run with `tools/reference_label_audit.py label` on the probe sample (`probe.tsv`), natively, under the shared lock. Records and a hash manifest are in `docs/engineering/investigations/2026-12-08-reference-label-pilot-data/`.
