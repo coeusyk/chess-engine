@@ -2,6 +2,8 @@
 
 Written 2026-12-07 for #423 (Vertex, #402). It covers how `tools/clop_tune.ps1` turned Cute Chess output into optimizer samples, what the committed result files look like once that is corrected, and which recorded conclusions leaned on them. No tuning run or match was started to write it. Every number comes from files in the repository or from its git history.
 
+Status note (added with the SPSA loop of #410): the CLOP route of `tools/clop_tune.ps1` is unqualified and unsuitable for tuning. Correcting its result ingestion did not change that, because its update rule keeps the best single noisy measurement (the evidence is the simulated comparison of `2026-12-07-tuning-optimizer-comparison.md`, #443). The game-based loop is `tools/spsa_tune.py`, described in `docs/engineering/spsa-tuning-loop.md`. The script and its committed result files stay in the repository as history.
+
 ## 1. Summary
 
 - Cute Chess prints `Score of A vs B: W - L - D`. The script read the line as `W - D - L`, so the CSV column `draws` holds losses and the column `losses` holds draws. Every historical version of the script has the same parse, back to the first one (0e52783).

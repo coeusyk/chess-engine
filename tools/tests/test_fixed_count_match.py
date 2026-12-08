@@ -74,6 +74,13 @@ class Arguments(unittest.TestCase):
         self.assertNotIn("-sprt", self.built())
         self.assertFalse(any(token.startswith(("elo0=", "elo1=", "alpha=", "beta=")) for token in self.built()))
 
+    def test_jvm_arguments_reach_only_the_side_they_are_given_for(self):
+        plain = self.built()
+        armed = self.built(new_jvm_args=["-Dvex.off=lmr"])
+        self.assertEqual([t for t in armed if t != "arg=-Dvex.off=lmr"], plain)
+        self.assertEqual(armed.index("arg=-Dvex.off=lmr") + 1, armed.index("arg=-jar"))
+        self.assertLess(armed.index("arg=-Dvex.off=lmr"), armed.index("name=OLD"))
+
     def test_the_game_count_and_the_seed_are_taken_from_the_inputs(self):
         args = self.built(games=100, seed=7)
         self.assertEqual("100", args[args.index("-games") + 1])
@@ -142,6 +149,39 @@ class Preparation(unittest.TestCase):
                        record["argument_array_sha256"]):
             self.assertRegex(digest, r"^[0-9a-f]{64}$")
         self.assertNotIn(str(ws.dir), json.dumps(record), "no absolute path in the provenance record")
+
+    def test_the_new_property_reaches_the_new_engine_only_and_the_provenance_agrees(self):
+        # Goes through parse_args and run(): a swap of the NEW and OLD arguments at the build_arguments call in run()
+        # is invisible to the tests of the builder.
+        ws = FixedWorkspace(self)
+        manifest, record = self.prepare(ws, "--new-jvm-arg=-Dvex.off=lmr", "--old-jvm-arg=-Dvex.test=1")
+        args = manifest["Arguments"]
+        second_engine = args.index("-engine", 1)
+        new_side, old_side = args[:second_engine], args[second_engine:args.index("-each")]
+        self.assertIn("name=NEW", new_side)
+        self.assertIn("name=OLD", old_side)
+        self.assertEqual(["arg=-Dvex.off=lmr"], [t for t in new_side if t.startswith("arg=-D")])
+        self.assertEqual(["arg=-Dvex.test=1"], [t for t in old_side if t.startswith("arg=-D")])
+        self.assertLess(new_side.index("arg=-Dvex.off=lmr"), new_side.index("arg=-jar"))
+        self.assertEqual("arg=" + str(ws.new), new_side[new_side.index("arg=-jar") + 1])
+        self.assertEqual(["-Dvex.off=lmr"], record["parameters"]["new_jvm_args"])
+        self.assertEqual(["-Dvex.test=1"], record["parameters"]["old_jvm_args"])
+
+    def test_without_jvm_arguments_the_record_has_no_such_keys(self):
+        ws = FixedWorkspace(self)
+        manifest, record = self.prepare(ws)
+        self.assertEqual([], [t for t in manifest["Arguments"] if t.startswith("arg=-D")])
+        self.assertNotIn("new_jvm_args", record["parameters"])
+        self.assertNotIn("old_jvm_args", record["parameters"])
+
+    def test_a_malformed_jvm_argument_is_refused_before_launch(self):
+        ws = FixedWorkspace(self)
+        for bad in ("-D=x", "-Dvex.off=", "-Dvex.off=lmp lmr", "-Dvex.off=lmp\t", "-Xmx9g"):
+            with self.subTest(bad=bad), mock.patch.object(sprt_linux, "first_line_of", return_value="x"), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(sprt_linux.LauncherError):
+                    fixed.run(ws.fargv("--prepare-only", "--argument-manifest-path", str(ws.dir / "m.json"),
+                                       f"--new-jvm-arg={bad}"), env=ws.env)
 
     def test_the_expected_record_is_accepted_when_nothing_changed(self):
         ws = FixedWorkspace(self)

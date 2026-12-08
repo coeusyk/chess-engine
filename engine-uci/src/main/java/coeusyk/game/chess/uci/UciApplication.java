@@ -11,6 +11,7 @@ import coeusyk.game.chess.core.search.IterationInfo;
 import coeusyk.game.chess.core.search.QuietHistory;
 import coeusyk.game.chess.core.search.SearchNodeBudget;
 import coeusyk.game.chess.core.search.SearchResult;
+import coeusyk.game.chess.core.search.SearchSwitches;
 import coeusyk.game.chess.core.search.Searcher;
 import coeusyk.game.chess.core.search.TimeManager;
 import coeusyk.game.chess.core.book.OpeningBook;
@@ -139,16 +140,25 @@ public class UciApplication {
         final int maxDepth;
         /** Node cap across main + helper threads, or <= 0 when unbounded. */
         final long maxNodes;
+        /** {@code go mate N}: N, or 0 when there is no mate limit. */
+        final int mateMoves;
+        /**
+         * {@code go mate N} with no other limit: the search ends by itself only when the mate is proven. Without a
+         * proof the bestmove is held until {@code stop}, like {@code go infinite}.
+         */
+        final boolean holdUnlessMateProven;
         volatile boolean ponderHit;
         final AtomicBoolean bestmoveEmitted = new AtomicBoolean(false);
 
         GoSession(boolean hold, boolean ponder, TimeManager timeManager,
-                  int maxDepth, long maxNodes) {
+                  int maxDepth, long maxNodes, int mateMoves, boolean holdUnlessMateProven) {
             this.hold = hold;
             this.ponder = ponder;
             this.timeManager = timeManager;
             this.maxDepth = maxDepth;
             this.maxNodes = maxNodes;
+            this.mateMoves = mateMoves;
+            this.holdUnlessMateProven = holdUnlessMateProven;
         }
     }
 
@@ -191,6 +201,14 @@ public class UciApplication {
                     + " GC pauses may degrade search under multi-threading.");
         }
 
+        // Fail closed on the search switches (-Dvex.off, -Dvex.rfp, ...) before anything else, so an unknown key or a
+        // mistyped vex.* property stops the engine instead of playing as the production search.
+        try {
+            SearchSwitches.current();
+        } catch (IllegalArgumentException e) {
+            failStartup(e.getMessage());
+        }
+
         // Apply eval-parameter overrides before any Evaluator is constructed so that
         // Evaluator.DEFAULT_CONFIG picks up the new TEMPO value at class-init time.
         // Fail closed: a missing path, a missing file, an unknown or malformed key or an out-of-range
@@ -207,7 +225,13 @@ public class UciApplication {
                 }
                 try {
                     java.util.Map<String, Integer> applied = EvalParams.loadOverrides(p);
+                    java.util.Map<String, Integer> searchOff = EvalParams.searchValuesOffProduction();
+                    // A moved constant of a feature that is switched off would be flat: refuse it like a bad key.
+                    SearchSwitches.current().requireLiveParameters(searchOff);
                     System.err.println("info string param-overrides applied: " + applied);
+                    if (!searchOff.isEmpty()) {
+                        System.err.println("info string search parameters off production: " + searchOff);
+                    }
                     if (applied.containsKey("CONTEMPT_VALUE")) {
                         System.err.println("info string WARNING: CONTEMPT_VALUE has no effect under UCI,"
                                 + " use the Contempt option");
@@ -303,6 +327,7 @@ public class UciApplication {
                 System.out.println("option name EvalFile type string default <empty>");
                 System.out.println("option name NnueDebug type check default false");
                 System.out.println("option name StrictNnue type check default false");
+                printSearchSwitchesEcho();
                 System.out.println("uciok");
             } else if ("isready".equals(line)) {
                 enforceStrictNnue();
@@ -865,8 +890,9 @@ public class UciApplication {
 
         String[] goParts = command.split("\\s+");
         boolean isGoPonder = contains(goParts, "ponder");
-        // go infinite and go ponder answer only after stop (or ponderhit), however early the search finishes.
-        boolean hold = isGoPonder || contains(goParts, "infinite");
+        // go infinite, a bare go and go ponder answer only after stop (or ponderhit), however early the search finishes.
+        GoLimits goLimits = parseGoLimits(goParts);
+        boolean hold = goLimits.hold();
         Board.SearchSnapshot snapshot = board.snapshotForSearch();
         Board searchBoard = snapshot.newBoard();
 
@@ -897,12 +923,12 @@ public class UciApplication {
         }
 
         // Built and published here, before the worker exists, so ponderhit and stop can never beat it.
-        GoLimits goLimits = parseGoLimits(goParts);
         TimeManager timeManager = goLimits.hold && !isGoPonder
                 ? null : buildTimeManager(goParts, searchBoard, isGoPonder, receivedNanos);
         int resolvedMaxDepth = resolveMaxDepth(goLimits, timeManager != null, goParts);
         GoSession goSession = new GoSession(goLimits.hold, isGoPonder, timeManager,
-                resolvedMaxDepth, goLimits.nodes);
+                resolvedMaxDepth, goLimits.nodes, goLimits.mateMoves,
+                goLimits.mateMoves > 0 && !goLimits.hasDepth && goLimits.nodes == 0L && timeManager == null);
         session = goSession;
         Thread worker = new Thread(() -> runSearch(command, snapshot, searchBoard, searchId, legalMoves, goSession),
                 "uci-search-thread");
@@ -982,6 +1008,7 @@ public class UciApplication {
         List<Future<?>> helperFutures = new ArrayList<>();
         Move bestMoveToEmit = null;
         SearchResult result = null;
+        boolean holdUnprovenMate = false;
         try {
             // Resolved once per go (not once per thread) so any fallback info string
             // prints exactly once; each thread below still gets its own NnueEvaluator
@@ -1150,7 +1177,8 @@ public class UciApplication {
 
             // Opening book probe — skip when pondering (we're searching the opponent's position).
             // Book is guaranteed open if handlePosition() ran before this go (see reopen guard there).
-            if (ownBook && !isPonder) {
+            // go mate N never takes a book move: a book move proves no mate.
+            if (ownBook && !isPonder && goSession.mateMoves == 0) {
                 long halfMoves = 2L * (Math.max(1, searchBoard.getFullMoves()) - 1)
                         + (Piece.isWhite(searchBoard.getActiveColor()) ? 0 : 1);
                 if (halfMoves < bookDepth * 2L) {
@@ -1189,6 +1217,7 @@ public class UciApplication {
             if (nodeBudget != null) {
                 searcher.setNodeBudget(nodeBudget);
             }
+            searcher.setMateLimit(goSession.mateMoves);
             java.util.function.BooleanSupplier searchStop = nodeBudget != null
                     ? () -> stopRequested.get() || nodeBudget.isExhausted()
                     : stopRequested::get;
@@ -1212,6 +1241,7 @@ public class UciApplication {
             }
 
             bestMoveToEmit = result.bestMove() != null ? result.bestMove() : latestIterativeBestMove;
+            holdUnprovenMate = goSession.holdUnlessMateProven && !searcher.isMateWithinLimit(result.scoreCp());
             if (TIME_DIAGNOSTICS) {
                 // Opt-in measurement line for time-management work; stderr only, so UCI stdout is untouched.
                 var tm = goSession.timeManager;
@@ -1232,7 +1262,7 @@ public class UciApplication {
             Move found = bestMoveToEmit != null ? bestMoveToEmit : latestIterativeBestMove;
             // Aborted before depth 1 finished: a null move is only right for a terminal position.
             Move toEmit = found == null && !rootLegalMoves.isEmpty() ? rootLegalMoves.get(0) : found;
-            if (goSession.hold) {
+            if (goSession.hold || holdUnprovenMate) {
                 if (SMP_DIAGNOSTICS) {
                     smpDiagnostic("search=" + searchId + " event=hold");
                 }
@@ -1391,7 +1421,16 @@ public class UciApplication {
         runBench(depth, instrumentationEnabled, false);
     }
 
+    /** Prints the switches that are off, so a log shows what ran. Prints nothing for the production search. */
+    static void printSearchSwitchesEcho() {
+        String echo = SearchSwitches.current().echoLine();
+        if (echo != null) {
+            System.out.println(echo);
+        }
+    }
+
     private void runBench(int depth, boolean instrumentationEnabled, boolean reportSearchTiming) {
+        printSearchSwitchesEcho();
         if (!"NNUE".equals(evalType)) {
             new BenchRunner().run(depth, null, "Classical", instrumentationEnabled, reportSearchTiming);
             return;
@@ -1527,17 +1566,33 @@ public class UciApplication {
         return (int) clampedDepth;
     }
 
-    private record GoLimits(boolean hold, boolean hasDepth, int depth, long nodes) {
+    private record GoLimits(boolean hold, boolean hasDepth, int depth, long nodes, int mateMoves) {
+    }
+
+    /** The go tokens that set a limit. A go with none of them (searchmoves aside) is an unlimited search. */
+    private static final String[] LIMIT_TOKENS = {"ponder", "infinite", "depth", "nodes", "mate", "movetime",
+            "wtime", "btime", "winc", "binc", "movestogo"};
+
+    private boolean isBareGo(String[] parts) {
+        for (String token : LIMIT_TOKENS) {
+            if (contains(parts, token)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private GoLimits parseGoLimits(String[] parts) {
-        boolean hold = contains(parts, "ponder") || contains(parts, "infinite");
+        // A bare go has no limit at all and runs like go infinite: until stop.
+        boolean hold = contains(parts, "ponder") || contains(parts, "infinite") || isBareGo(parts);
         boolean hasDepth = contains(parts, "depth");
         int depth = hasDepth ? parseDepthArg(parts, "depth", 4) : 0;
         long nodes = contains(parts, "nodes")
                 ? Math.max(1L, parseLongArg(parts, "nodes", 1L))
                 : 0L;
-        return new GoLimits(hold, hasDepth, depth, nodes);
+        // go mate N: a missing, unparsable or non-positive N sets no mate limit.
+        int mateMoves = (int) Math.max(0L, Math.min(MAX_SEARCH_DEPTH, parseLongArg(parts, "mate", 0L)));
+        return new GoLimits(hold, hasDepth, depth, nodes, mateMoves);
     }
 
     private int resolveMaxDepth(GoLimits limits, boolean hasTimeManager, String[] parts) {
@@ -1547,7 +1602,8 @@ public class UciApplication {
         if (hasTimeManager) {
             return 64;
         }
-        return parseDepthArg(parts, "depth", limits.hold() ? MAX_SEARCH_DEPTH : 4);
+        // go mate N searches deeper than the default 4 plies, until the mate is proven, a given limit or stop.
+        return parseDepthArg(parts, "depth", limits.hold() || limits.mateMoves() > 0 ? MAX_SEARCH_DEPTH : 4);
     }
 
     private List<Move> parseSearchMoves(String[] parts, Board searchBoard) {

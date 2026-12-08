@@ -423,7 +423,7 @@ def recover_engine_revisions(pgn_path: Path) -> Dict[str, Any]:
     prov = parent / "provenance.json"
     if prov.is_file():
         try:
-            data = json.loads(prov.read_text(encoding="utf-8"))
+            data = json.loads(prov.read_text(encoding="utf-8-sig"))
             engines = data.get("engines", {})
             return {
                 "status": "recovered",
@@ -438,7 +438,7 @@ def recover_engine_revisions(pgn_path: Path) -> Dict[str, Any]:
     ident = parent / "identity.json"
     if ident.is_file():
         try:
-            data = json.loads(ident.read_text(encoding="utf-8"))
+            data = json.loads(ident.read_text(encoding="utf-8-sig"))
             cfg = data.get("Config", {})
             sources = {s.get("Arm"): s for s in data.get("Sources", []) if isinstance(s, dict)}
             return {
