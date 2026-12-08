@@ -1,0 +1,107 @@
+[
+    {
+        "pair":  1,
+        "variant":  "v070",
+        "nodes":  36863295,
+        "time_ms":  113928,
+        "nps":  323566
+    },
+    {
+        "pair":  1,
+        "variant":  "develop",
+        "nodes":  36863295,
+        "time_ms":  80929,
+        "nps":  455501
+    },
+    {
+        "pair":  1,
+        "variant":  "lookup",
+        "nodes":  36863295,
+        "time_ms":  72847,
+        "nps":  506037
+    },
+    {
+        "pair":  2,
+        "variant":  "develop",
+        "nodes":  36863295,
+        "time_ms":  80732,
+        "nps":  456613
+    },
+    {
+        "pair":  2,
+        "variant":  "lookup",
+        "nodes":  36863295,
+        "time_ms":  71326,
+        "nps":  516828
+    },
+    {
+        "pair":  2,
+        "variant":  "v070",
+        "nodes":  36863295,
+        "time_ms":  116869,
+        "nps":  315424
+    },
+    {
+        "pair":  3,
+        "variant":  "lookup",
+        "nodes":  36863295,
+        "time_ms":  71527,
+        "nps":  515375
+    },
+    {
+        "pair":  3,
+        "variant":  "v070",
+        "nodes":  36863295,
+        "time_ms":  113529,
+        "nps":  324703
+    },
+    {
+        "pair":  3,
+        "variant":  "develop",
+        "nodes":  36863295,
+        "time_ms":  80214,
+        "nps":  459561
+    },
+    {
+        "pair":  4,
+        "variant":  "v070",
+        "nodes":  36863295,
+        "time_ms":  115442,
+        "nps":  319323
+    },
+    {
+        "pair":  4,
+        "variant":  "develop",
+        "nodes":  36863295,
+        "time_ms":  79451,
+        "nps":  463975
+    },
+    {
+        "pair":  4,
+        "variant":  "lookup",
+        "nodes":  36863295,
+        "time_ms":  72213,
+        "nps":  510480
+    },
+    {
+        "pair":  5,
+        "variant":  "develop",
+        "nodes":  36863295,
+        "time_ms":  79803,
+        "nps":  461928
+    },
+    {
+        "pair":  5,
+        "variant":  "lookup",
+        "nodes":  36863295,
+        "time_ms":  71767,
+        "nps":  513652
+    },
+    {
+        "pair":  5,
+        "variant":  "v070",
+        "nodes":  36863295,
+        "time_ms":  116905,
+        "nps":  315326
+    }
+]
