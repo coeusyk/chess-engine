@@ -1,0 +1,18 @@
+{
+  "pilot_positions": 207,
+  "pilot_mean_difference": -0.0003908143171814345,
+  "pilot_sd_of_difference": 0.005572800687242091,
+  "excluded_effect": 0.0002219125,
+  "primary_positions_needed_each": 2423,
+  "per_cell_needed": 1686,
+  "primary_positions_at_that_per_cell": {
+    "E1": 5652,
+    "E2": 2423
+  },
+  "positions_at_that_per_cell": 41045,
+  "positions_affordable_in_window": 3464870,
+  "per_cell_affordable": 9734,
+  "chosen_per_cell": 1686,
+  "underpowered": false,
+  "note": "positions are taken as independent (design effect 1), the bootstrap clusters by game"
+}
