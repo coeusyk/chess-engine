@@ -1,0 +1,45 @@
+samples 791, truncated stacks 0
+--- self
+  9.2% TranspositionTable.probeData
+  9.0% MoveOrderer.orderMoves
+  7.1% Searcher.alphaBeta
+  5.6% Board.getPieceFromBitboards
+  5.2% Evaluator.evaluate
+  4.3% Evaluator.computeMobilityAndAttack
+  3.8% MovesGenerator.filterLegal
+  3.7% MagicBitboards.getRookAttacks
+  3.2% MoveOrderer.scoreMove
+  2.5% MovesGenerator.genPawn
+  2.5% Board.getPawnZobristHash
+  2.4% Board.isSquareAttackedBy
+  2.3% MagicBitboards.getBishopAttacks
+  2.1% Board.incAdjust
+  1.9% Board.makeMove
+  1.5% Board.unmakeMove
+  1.4% Searcher.isKillerMove
+  1.3% StaticExchangeEvaluator.leastValuableAttacker
+  1.3% Board.givesCheck
+  1.1% Piece.type
+--- inclusive (lower bounds when stacks are truncated)
+ 81.5% Searcher.alphaBeta
+ 21.0% Evaluator.evaluate
+ 20.4% ClassicalEvaluator.evaluate
+ 16.4% Searcher.evaluate
+ 15.8% MoveOrderer.orderMoves
+ 15.0% Searcher.quiescence
+ 13.4% MovesGenerator.generate
+  9.7% TranspositionTable.probeData
+  8.7% Board.makeMove
+  8.5% Evaluator.computeMobilityAndAttack
+  7.7% MoveOrderer.scoreMove
+  6.3% Board.getPiece
+  6.2% MovesGenerator.filterLegal
+  5.6% Board.getPieceFromBitboards
+  4.2% StaticExchangeEvaluator.evaluate
+  3.9% Board.unmakeMove
+  3.7% Searcher.searchRoot
+  3.7% MovesGenerator.genPawn
+  3.7% MagicBitboards.getRookAttacks
+  3.4% Board.isSquareAttackedBy
+  3.3% StaticExchangeEvaluator.exchange
+  3.0% MoveOrderer.isCapture
