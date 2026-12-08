@@ -66,6 +66,11 @@
 .PARAMETER OldOptions
     Extra UCI options for the Old engine only, as "Name=Value" strings. Default: none.
 
+.PARAMETER NewJvmArgs
+    Opt-in (#412): -Dname=value system properties for the New engine JVM only, for example -Dvex.off=lmr to switch one
+    search feature off. They are placed between --add-modules and -jar. Default: none, and then the argument array is
+    unchanged. OldJvmArgs applies to the Old engine.
+
 .PARAMETER NewNnueUuid
     Pinned network UUID when NewOptions selects NNUE. OldNnueUuid applies to OldOptions.
 
@@ -110,6 +115,8 @@ param(
     [long]  $Seed = -1,
     [string[]]$NewOptions = @(),
     [string[]]$OldOptions = @(),
+    [string[]]$NewJvmArgs = @(),
+    [string[]]$OldJvmArgs = @(),
     [string]$NewNnueUuid = "",
     [string]$NewNnueSha256 = "",
     [string]$OldNnueUuid = "",
@@ -231,12 +238,23 @@ Write-Host ""
 # ─── Build cutechess-cli arguments ───────────────────────────────────────────
 $maxGames = if ($MaxGames -gt 0) { $MaxGames } elseif ($MinGames -gt 0) { [math]::Max($MinGames, 20000) } else { 20000 }
 
+foreach ($jvmArg in @($NewJvmArgs) + @($OldJvmArgs)) {
+    # Same rule as check_jvm_args in sprt_linux.py: non-empty name and value, no whitespace, case sensitive, whole string.
+    if ($jvmArg -cnotmatch '^-D[^=\s]+=\S+\z') { throw "A JVM argument must be a -Dname=value system property with a non-empty name and value and no whitespace, got '$jvmArg'." }
+}
 $newOptionArgs = @($NewOptions | ForEach-Object { "option.$_" })
 $oldOptionArgs = @($OldOptions | ForEach-Object { "option.$_" })
 
-$ccArgs = @("-engine", "name=NEW", "cmd=$Java", "arg=--add-modules", "arg=jdk.incubator.vector", "arg=-jar", "arg=$($NewResolved.Path)", "proto=uci", "option.Threads=$EngineThreads")
+$newJvmArgTokens = @($NewJvmArgs | ForEach-Object { "arg=$_" })
+$oldJvmArgTokens = @($OldJvmArgs | ForEach-Object { "arg=$_" })
+
+$ccArgs = @("-engine", "name=NEW", "cmd=$Java", "arg=--add-modules", "arg=jdk.incubator.vector")
+$ccArgs += $newJvmArgTokens
+$ccArgs += @("arg=-jar", "arg=$($NewResolved.Path)", "proto=uci", "option.Threads=$EngineThreads")
 $ccArgs += $newOptionArgs
-$ccArgs += @("-engine", "name=OLD", "cmd=$Java", "arg=--add-modules", "arg=jdk.incubator.vector", "arg=-jar", "arg=$($OldResolved.Path)", "proto=uci", "option.Threads=$EngineThreads")
+$ccArgs += @("-engine", "name=OLD", "cmd=$Java", "arg=--add-modules", "arg=jdk.incubator.vector")
+$ccArgs += $oldJvmArgTokens
+$ccArgs += @("arg=-jar", "arg=$($OldResolved.Path)", "proto=uci", "option.Threads=$EngineThreads")
 $ccArgs += $oldOptionArgs
 $ccArgs += @(
     "-each", "tc=$TC",
