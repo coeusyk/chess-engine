@@ -1,6 +1,6 @@
 # Horizon ablation (#412): runnable arms, offline checks and launch configuration
 
-Phase 23. 2026-12-07. This note turns the selected ablations of [2026-12-07-horizon-ablation-preparation.md](https://github.com/coeusyk/chess-engine/blob/3fee5c8/docs/engineering/investigations/2026-12-07-horizon-ablation-preparation.md) (branch `research/horizon-ablation-prep`, commit 3fee5c8, not merged) into configurations that can be launched, now that the switches of PR #436 exist. Nothing in it was played: no match, SPRT, Cute Chess run, tuning run or native benchmark was started. Every number is from an offline fixed-depth run on WSL2 and is labelled with its source.
+Phase 23. 2026-12-07. This note turns the selected ablations of [2026-12-07-horizon-ablation-preparation.md](https://github.com/coeusyk/chess-engine/blob/3fee5c8/docs/engineering/investigations/2026-12-07-horizon-ablation-preparation.md) (branch `research/horizon-ablation-prep`, commit 3fee5c8, not merged) into configurations that can be launched, now that the switches of PR #436 exist. Nothing in it was played: no match, SPRT, Cute Chess run, tuning run or native benchmark was started (the one native command, `sprt.ps1 -PrepareOnly` in section 4, starts no engine and no Cute Chess). Every number is from an offline fixed-depth run on WSL2 and is labelled with its source. Section 5 holds the fixed-depth measurement of #412 on the 34 positions, which was added once the driver existed.
 
 Files, all under `docs/engineering/investigations/2026-12-07-horizon-ablation-arms-data/`:
 
@@ -12,6 +12,9 @@ Files, all under `docs/engineering/investigations/2026-12-07-horizon-ablation-ar
 | `bench-corpus.txt` | The 31 FENs of `BenchRunner.BENCH_FENS`, one per line (the `corpus.txt` the preparation note could not find). Checked equal to the source. |
 | `placebo-tempo16.txt`, `placebo-tempo18.txt` | Override files of the two placebo arms of the fixed-depth protocol. |
 | `offline/` | Raw results of the offline checks (`offline-results.jsonl`, `offline-results.md`, `node-ratios.tsv`, `jar.json`). |
+| `ablation_probe.py` | The fixed-depth driver of section 5 of the preparation note: one fresh JVM per search, the `uci` echo handshake, node and wall caps, per arm and total wall budgets, the shared host lock held per arm. Records go to `fixed-depth/<first 12 hex digits of the jar SHA-256>/records.jsonl`. |
+| `ablation_summarize.py` | The summarizer: node ratios, leader classes, placebo gate and tiers on completed data only, the default equivalence comparison of two jars, and the manifest of hashes. Tested by `tools/tests/test_ablation_summarize.py`. |
+| `fixed-depth/` | Raw records, `summary.json`, `summary.md`, `MANIFEST.md` and the depth 12 equivalence comparison of section 5, one folder per jar. |
 
 ## 1. The arms
 
@@ -137,11 +140,74 @@ None of the launchers could pass a JVM system property to one engine: `sprt.ps1`
 - The argument is placed between `arg=jdk.incubator.vector` and `arg=-jar`. Anything that is not a `-Dname=value` with a non-empty name, a non-empty value and no whitespace of any kind (tabs and newlines included) is refused before launch, so a typo cannot become another JVM flag. `sprt_linux.py` and `fixed_count_match.py` share one check (tested in Python). `sprt.ps1` applies the same rule with `-cnotmatch '^-D[^=\s]+=\S+\z'` (case sensitive, anchored with `\z` so that a trailing newline cannot pass), and that side is covered only by a static test of its text, because `pwsh` is not available here. The given arguments are part of the Cute Chess argument array and so of the argument manifest and its hash, and the provenance record lists them under `new_jvm_args` and `old_jvm_args` only when given.
 - With no JVM argument the argument array is token for token the former one. Checked by the existing differential tests of `tools/tests/test_sprt_linux.py` (the golden list, and the builder against the argument statements of `sprt.ps1`, whose parser was extended for the two new variables) and by new tests in `tools/tests/test_sprt_linux.py` and `tools/tests/test_fixed_count_match.py`.
 
-The `sprt.ps1` change was not run: `pwsh` is not installed on this host, so the differential test against the real script is skipped here and the new statements are checked only by the static parser test. A `-PrepareOnly` run on the native host, with and without `-NewJvmArgs`, is the check still to be done there.
+**Native check of `sprt.ps1`.** On the WSL host `pwsh` is not installed, so the differential test against the real script is skipped there and the new statements were covered only by the static parser test. They were then run on the native Windows host with `-PrepareOnly`, which resolves the inputs and writes the Cute Chess argument manifest and starts neither Cute Chess nor an engine. The needed files (`sprt.ps1`, `match_validation.py`, `nnue_preflight.py`, `sprt_pgn_pipeline.py`, the tracked opening file and the jar) were copied into a new session folder, `horizon-launcher-validation`, under the benchmark tools folder of the native host. The native checkout was not touched, and the shared lock was held. The first two preflight attempts failed on host load (2,291 and 2,537 MiB free, 18.2 and 16.0 percent mean CPU, against a floor of 4,096 MiB and a ceiling of 15 percent) and nothing was run then. A later attempt passed (6,721 MiB free, 6.1 percent mean CPU over 30 s). Both sides were the integrated jar of section 5 (SHA-256 `5160fc2012c1086c457f12f0ac7b0eb7a97ba277a093d270d2d26e3e36406088`), arm `lmp`, with the line of section 3.
+
+| Run | Exit | Manifest | Result |
+|---|---|---|---|
+| `-NewJvmArgs '-Dvex.off=lmp'` | 0 | 54 entries | `arg=-Dvex.off=lmp` occurs once, at index 5, inside the `-engine` block `name=NEW`, between `arg=jdk.incubator.vector` and `arg=-jar`. The block `name=OLD` has no `-D` argument. |
+| no JVM argument | 0 | 53 entries | no `-Dvex.` entry anywhere |
+| `-NewJvmArgs '-Xmx1g'` | 1 | none | refused before any launch: "A JVM argument must be a -Dname=value system property with a non-empty name and value and no whitespace" |
+
+The manifest with the option, minus that one entry, equals the manifest without it (same executable, same 53 remaining entries). The property reaches NEW only, the default argument array is unchanged, and a value that is not a `-Dname=value` is refused, on the real script.
 
 ## 5. Fixed-depth protocol (the measurement of #412 itself)
 
-The arms above are what the fixed-depth protocol of the preparation note needs for its stages 1 and 2 (patched jar, `--bench 13` per arm) and, with the two placebo arms, for the leader change base rate. The stage 0 arms of that note (`rfp` and `lmp` on the pinned v0.7.0 jar through `-Dvex.rfp=off` and `-Dvex.lmp=off`) need no new jar and no switch branch. What is still missing for the 34 position runs is the driver of section 5 of the note (`ablation_probe.py` and `ablation_summarize.py`: jar identity, per run arm definition with `-D` flags and program arguments, the echo handshake that refuses a mismatch, `hashfull`, per arm stop rules, a Linux host gate). It was not written here; its arm definitions are `arms.json`. No fixed-depth search of the 34 X1 positions was run, since that is the measurement whose compute window needs approval.
+The arms above are what the fixed-depth protocol of the preparation note needs for its stages 1 and 2 (patched jar, `--bench 13` per arm) and, with the two placebo arms, for the leader change base rate. The stage 0 arms of that note (`rfp` and `lmp` on the pinned v0.7.0 jar through `-Dvex.rfp=off` and `-Dvex.lmp=off`) need no new jar and no switch branch, and were not run.
+
+### 5.1 The driver
+
+`ablation_probe.py` and `ablation_summarize.py` implement section 5 of the preparation note, with the arm definitions of `arms.json` and the 34 positions of `x1-positions.tsv`. Each search is one fresh JVM (`ucinewgame`, `position startpos moves <history>`, `go depth N`), Hash 64, Threads 1, EvalType Classical. The handshake sends `uci` and refuses the arm unless the `info string search switches off:` echo equals the arm's keys exactly (and no echo for the default and the placebo arms) and the required options are offered. Every record carries the jar SHA-256, the arm, its keys, JVM and program arguments, position id, depth, node count, evaluated total, best move, score, `hashfull` and the iterations, and goes to `fixed-depth/<first 12 hex digits of the jar hash>/records.jsonl`. The evaluated total is not printed by a UCI search, so it is null in a search record and is carried by the depth 13 `--bench` record of the arm (the quantity of the third condition of tier C). The status of a search is one of:
+
+- `complete`: the search ended by itself at the requested depth within both caps.
+- `capped`: a cap was hit (`cap_reason` is `nodes` or `wall`), the search was stopped and the last iteration line dropped (the engine prints an aborted iteration like a finished one). It is never counted as complete, never enters a ratio, and is summarized separately.
+- `not_run`: not started (`not_run_reason` is `default_incomplete`, `arm_budget` or `total_budget`).
+- `error`: failed handshake or a dead engine.
+
+Caps and budgets of the run: a node cap of 25 times the default arm's UCI node count of the same position at depth 16 (checked on every `info` line, including the bound lines), a wall cap of 120 s per search, 25 minutes of wall time per arm (a search that starts before the budget is spent can end after it), and 4 hours of measurement time for the run (search and bench time; lock waits and the 120 s pause that the probe takes outside the lock after each arm are not counted). The two positions whose default search hits the cap have no node count to scale, so every other arm records them as `not_run` (`default_incomplete`), as the preparation note proposed. Positions run in ascending order of their depth 16 time in X1. Arms run in this order: default; `nmp`, `rfp`, `lmr`, `grp_rfp_nmp`; `tempo16`, `tempo18`; `razoring`, `futility`, `lmp`, `grp_razoring_futility`, `grp_futility_lmp`; the remaining single arms. The shared host lock is held per arm, behind a Linux host gate (available memory at least 4,096 MiB, mean CPU at most 15 percent over 10 s).
+
+### 5.2 Default equivalence (check 4 of the preparation note)
+
+Depth 12, all 34 positions, default arm, two jars: a build of develop `72bfd58` (no switches, SHA-256 `40745e6c88f5...`, folder `fixed-depth/40745e6c88f5`) and the integrated build of `73a648f` (the stack of #434, #438, #436, #435, #437, #439, #441, #442 and #443 on develop, SHA-256 `5160fc2012c1...`). Both jars were built for this check from detached worktrees at those commits. Result: 34 of 34 positions and 408 of 408 iterations equal in node count, score kind, score and first move, with equal best moves and equal iteration counts; none unchecked, none different (`equivalence-depth12-vs-40745e6c88f5.json`). After the merge of #443 the tree of develop (`4b922f5`) is identical to that of `73a648f` (`git diff` is empty), so the measurement below is a measurement of develop's code. The jar bytes differ with every build, the sources do not.
+
+### 5.3 The depth 16 measurement
+
+Jar SHA-256 `5160fc2012c1086c457f12f0ac7b0eb7a97ba277a093d270d2d26e3e36406088` (the integrated build). WSL2, one JVM at a time, the lock held per arm. Search wall time 10,692 s over 20 arms (default 453 s, `lmr` 1,595 s, `grp_rfp_nmp` 1,510 s, every other arm 77 to 737 s) and 494 s of depth 13 bench, about 3.1 hours of the 4 hours. The total budget was not reached. The arm budget of 25 minutes was reached by `lmr` (6 positions not run) and `grp_rfp_nmp` (4 not run). The default arm completed 32 of 34 positions (`sf4_attack-m22` and `c22k_g3-m37` hit the 120 s cap). Per arm: complete, capped, not run, then the ratios of the included positions (both the default and the arm completed), all arm over default at depth 16.
+
+| Arm | Complete | Capped | Not run | Node ratio geomean (min, max) | Above 1 | Evaluated ratio (bench 13) | Leader changes | Toward / away / lateral | Tier C |
+|---|---|---|---|---|---|---|---|---|---|
+| `nmp` | 29 | 3 | 2 | 3.224 (1.08, 10.74) | 29 of 29 | 2.303 | 8 | 2 / 2 / 4 | yes |
+| `rfp` | 30 | 2 | 2 | 3.752 (1.40, 12.99) | 30 of 30 | 1.689 | 6 | 2 / 0 / 4 | yes |
+| `lmr` | 7 | 19 (12 nodes, 7 wall) | 8 | 10.835 (4.54, 18.72) | 7 of 7 | 19.436 | 2 | 1 / 0 / 1 | yes, partial |
+| `grp_rfp_nmp` | 4 | 24 (18 nodes, 6 wall) | 6 | 20.152 (12.48, 24.65) | 4 of 4 | 6.886 | 0 | 0 / 0 / 0 | yes, partial |
+| `tempo16` (placebo) | 31 | 1 | 2 | 0.886 (0.42, 1.79) | 13 of 31 | - | 9 | 3 / 1 / 5 | n/a |
+| `tempo18` (placebo) | 32 | 0 | 2 | 1.097 (0.40, 9.67) | 19 of 32 | - | 9 | 5 / 1 / 3 | n/a |
+| `razoring` | 31 | 1 | 2 | 1.395 (0.73, 3.59) | 24 of 31 | 1.093 | 7 | 1 / 1 / 5 | no |
+| `futility` | 32 | 0 | 2 | 1.189 (0.41, 2.99) | 20 of 32 | 0.997 | 11 | 5 / 3 / 3 | no |
+| `lmp` | 32 | 0 | 2 | 1.032 (0.51, 5.05) | 17 of 32 | 1.519 | 8 | 4 / 2 / 2 | no |
+| `grp_razoring_futility` | 31 | 1 | 2 | 1.698 (0.80, 10.24) | 27 of 31 | 1.105 | 5 | 2 / 1 / 2 | yes |
+| `grp_futility_lmp` | 30 | 2 | 2 | 1.132 (0.18, 5.95) | 19 of 30 | 1.808 | 11 | 6 / 2 / 3 | no |
+| `see_prune` | 31 | 1 | 2 | 1.148 (0.31, 8.73) | 16 of 31 | 1.051 | 8 | 3 / 1 / 4 | no |
+| `singular` | 32 | 0 | 2 | 0.753 (0.08, 2.48) | 6 of 32 | 0.828 | 12 | 5 / 3 / 4 | no |
+| `check_ext` | 32 | 0 | 2 | 0.424 (0.06, 1.69) | 5 of 32 | 0.658 | 8 | 1 / 1 / 6 | no |
+| `aspiration` | 29 | 3 | 2 | 1.118 (0.46, 3.57) | 17 of 29 | 0.979 | 7 | 3 / 0 / 4 | no |
+| `corr_hist` | 31 | 1 | 2 | 1.306 (0.50, 12.58) | 23 of 31 | 0.988 | 11 | 6 / 2 / 3 | no |
+| `quiet_hist` | 31 | 1 | 2 | 1.362 (0.49, 5.03) | 22 of 31 | 1.125 | 8 | 3 / 2 / 3 | no |
+| `q_delta` | 31 | 1 | 2 | 1.094 (0.35, 4.70) | 18 of 31 | 1.004 | 8 | 4 / 2 / 2 | no |
+| `q_see` | 30 | 2 | 2 | 1.108 (0.23, 5.00) | 14 of 30 | 0.975 | 8 | 3 / 2 / 3 | no |
+
+Every capped search of the table is a search that did not finish within 25 times the default node count or 120 s, and carries no ratio. The columns "Not run" are the 2 positions without a default result for every arm and, for `lmr` and `grp_rfp_nmp`, the positions left by the arm budget. No arm is dead (no arm equals the default in node counts on all its included positions at depth 12 or more). The evaluated ratio is the depth 13 `--bench` record of the same jar, and equals the figures of section 2 for the jar of that section (the search is deterministic and the switch branch code is unchanged).
+
+**Tier outcome, rules of the preparation note applied to the completed data only.**
+
+- *Placebo gate.* The leader changed against the default on 9 of 31 positions with `tempo16` and on 9 of 32 with `tempo18` (P = 9, the threshold is 8). Leaders are too fragile to read, so no decision tier (tier D, active) is assigned to any arm. The toward, away and lateral columns are reported as counts and carry no tier. The base rate is high: a one centipawn change of `TEMPO` moves the leader on about 28 to 29 percent of these positions at depth 16.
+- *Tier C (cost relevant)* is assigned to `nmp`, `rfp`, `lmr`, `grp_rfp_nmp` and `grp_razoring_futility`. The third condition (evaluated total ratio of at least 1.10) is what keeps `razoring` (1.395, 24 of 31, evaluated 1.093) out by 0.007, `quiet_hist` (1.362, 22 of 31 is 71 percent, below 75 percent) and `corr_hist` (1.306, 23 of 31 is 74 percent, evaluated 0.988) out. These near misses are of one deterministic run each and carry no interval.
+- *`lmr` and `grp_rfp_nmp` are partial and their ratios are lower bounds.* Only 7 and 4 positions completed, the cheap ones. The 19 and 24 capped positions, 12 and 18 of them by the node cap, are positions where the tree is more than 25 times the default (or took more than 120 s), so the ratio of the completed positions understates the cost. The geometric mean is not a statement about the whole set for these two arms.
+- *Cost ranking by geometric mean node ratio* (completed positions): `grp_rfp_nmp` 20.2, `lmr` 10.8, `rfp` 3.75, `nmp` 3.22, `grp_razoring_futility` 1.70, `razoring` 1.40, `quiet_hist` 1.36, `corr_hist` 1.31, `futility` 1.19, `see_prune` 1.15, `aspiration` 1.12, `q_see` 1.11, `q_delta` 1.09, `lmp` 1.03. Arms that make the tree smaller when off: `singular` 0.75 and `check_ext` 0.42 (their evaluated ratios are 0.83 and 0.66, so this is real work removed, and says nothing about the quality of the lines that are no longer searched).
+- *Against depth 13 (section 2).* The same ordering at the top, and larger multipliers at depth 16: `nmp` 3.2 against 1.7, `rfp` 3.75 against 2.6. `lmr` and the group of RFP and null move cannot be compared, because they mostly did not complete. The group of razoring and futility (1.70) is above the product of the two single arms (1.395 and 1.189 give 1.66) by a small amount only, so no large interaction is read.
+- *Exact zero scores* (exact zero iterations at depth 10 or more on the included positions, arm against default on the same positions): `nmp` 8 (default 8), `rfp` 2 (8), `singular` 7 (12), `tempo16` 7 (9), `tempo18` 14 (12). The placebos move the count in both directions, so a change of it is not read as an effect of a feature. The per arm counts are in `summary.json`. This is descriptive and feeds #287.
+- *Table pressure.* The default arm reached `hashfull` 928 at most (one position at or above 900). Among the 19 other arms, 11 reached 995 or more on at least one included position, the placebo `tempo18` (999) among them, so the 64 MB table is full on the positions with the largest trees whichever arm runs. The node ratios of those positions therefore include replacement effects that the fixed-depth ratio does not separate from the feature.
+
+The measurement does not support a statement about strength, and the tiers are screening rules: thirty two positions give no interval. The manifest of hashes of every file of the folder and of the inputs is `fixed-depth/5160fc2012c1/MANIFEST.md`.
 
 ## 6. Corrections to the preparation note
 
@@ -164,12 +230,12 @@ Not corrected, because the note was right: the arithmetic of the feature invento
 
 In the order in which they stop a launch.
 
-1. **Scope of #412.** The issue's acceptance criterion 5 reads "No production code or default changes. No match." The strength screens of section 3 are matches. They are prepared and not launched, and they need an explicit decision that #412 (or a sibling issue) may include them. The fixed-depth measurement itself, which is what #412 asks for, does not need that decision.
-2. **Route of the switches.** #436 is not merged. The preparation note proposes carrying the switches as an unmerged measurement patch, and #436 itself says the choice between that and merging (which brings #409 criterion 5, the native paired time to depth gate) is not decided. Every arm is the jar of that branch, so no arm can be run from develop until the choice is made.
+1. **Scope of #412.** The issue's acceptance criterion 5 reads "No production code or default changes. No match." The strength screens of section 3 are matches. They are prepared and not launched. They are split into #445, which keeps #412 free of matches, and need the owner's approval there before any game is played. The fixed-depth measurement itself, which is what #412 asks for, did not need that decision and is in section 5.
+2. **Route of the switches.** Settled: #436 is merged into develop, so every arm is the jar of develop with one property. (Earlier text: the preparation note proposed an unmerged measurement patch and #436 left the choice open.)
 3. **Approval of a compute window and host.** One match at a time, Cute Chess closed, the host gates of CLAUDE.md section 6 (for the qualified WSL2 path: headroom check, recorded identities and checksums, resource monitoring; `sprt_linux.py` records the provenance but does not run the headroom gate). The settings of section 3 (10+0.1, bounds -10 and 0, seed, game cap) are proposals and are not approved.
-4. **The `sprt.ps1` option is unrun.** `pwsh` is not installed on this host, so `-NewJvmArgs` is covered only by the static parser test. A native `-PrepareOnly` run with and without the option is needed before the native command is used.
-5. **The fixed-depth driver** of the preparation note (section 5) does not exist, so the 34 position protocol, including the placebo arms, cannot start. The arms are defined for it in `arms.json`.
+4. **The `sprt.ps1` option** was run natively with `-PrepareOnly` (section 4) and puts the property on NEW only, so this no longer blocks. The launchers still do not read the `uci` echo, and the echo check before each screen stays a manual launch precondition (#445).
+5. **The fixed-depth driver** exists (section 5.1) and the 34 position protocol, including the placebo arms, has run (section 5.3). The `rfp` and `lmp` arms of stage 0 on the v0.7.0 jar, depth 20 and the optional lolli-m7 replay were not run.
 6. **Jar identity.** The results of section 2 belong to one jar (SHA-256 above). Any change on the switch branch, and bringing it up to date with develop when develop moves, gives a different jar and needs section 2 repeated: `arm_offline_checks.py run` writes to a folder named by the jar's hash, so nothing is mixed. Both sides of every match must use byte-identical jars.
 7. **Different table sizes.** The fixed-depth protocol uses a 64 MB table and the screens use Hash=16, as the qualified match runs did. Arms with a larger tree fill the table sooner, which belongs to what a match measures and not to what the fixed-depth ratios measure.
 
-Not blockers: the 34 position records (local only, not needed for the screens), the king safety replay, #410 harness qualification and the spin options of #409.
+Not blockers: the king safety replay, #410 harness qualification and the spin options of #409.
