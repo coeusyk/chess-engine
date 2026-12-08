@@ -316,7 +316,7 @@ class Keys(unittest.TestCase):
         self.assertAlmostEqual(0.1, counts["validation"] / 4000, delta=0.02)
         self.assertNotEqual([ca.split_of(f"o{i}", 1) for i in range(50)], [ca.split_of(f"o{i}", 2) for i in range(50)])
 
-    def test_uncapturable_ep_hides_a_cross_split_duplicate_until_normalised(self):
+    def test_uncapturable_ep_cross_split_duplicate_is_a_leak_under_the_corrected_key(self):
         plain = "4k3/8/8/8/8/8/4P3/4K3 w - -"
         pushed = "4k3/8/8/8/8/8/4P3/4K3 w - e6"
         rows = clean_rows()
@@ -325,7 +325,7 @@ class Keys(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             write_corpus(Path(t) / "c", rows)
             r = ca.audit(Path(t) / "c")
-        self.assertEqual("pass", r["checks"]["L1"]["status"])     # exact keys differ, so the leakage checks are blind to it
+        self.assertEqual("fail", r["checks"]["L1"]["status"])     # the same position, whatever the unusable square says
         self.assertEqual("finding", r["checks"]["K1"]["status"])
         self.assertEqual(1, r["checks"]["K1"]["cross_split_overlap_after_dropping_uncapturable_ep_up_to_mirror"]["train&validation"])
 
@@ -446,6 +446,40 @@ class GameRecord(CorpusTestCase):
 
     def games_report(self, r):
         return r["checks"]["games"][SOURCE]
+
+    def cross_archive(self, row_kw, drop=None):
+        """G6 on two one-game archives, with one train row that cites game 1 of each. `drop` leaves one archive out."""
+        g1 = game_text("0-1", "adjudication", white_loses(), fen=opening_for("train"))
+        g2 = game_text("1-0", None, [30, -20, 35, -25, 40], fen=opening_for("train"))
+        games = {}
+        for name, text in (("a", g1), ("b", g2)):
+            (self.tmp / f"{name}.pgn").write_text(text, encoding="utf-8")
+            games[f"{name}.pgn"] = ca.parse_pgn(self.tmp / f"{name}.pgn")
+        rows = {"train": [row(K1, "train", ["a.pgn#game-1", "b.pgn#game-1"], fen6=K1 + " 3 3", **row_kw)],
+                "validation": [], "test": []}
+        write_corpus(self.tmp / "c", rows)
+        parsed = {s: ca.read_provenance(self.tmp / "c" / f"{s}.provenance.jsonl") for s in ca.SPLITS}
+        games.pop(drop, None)
+        return ca.check_cross_archive_rows(games, parsed, SEED)
+
+    def test_an_unresolved_cross_archive_row_is_a_finding_and_a_missing_g6_says_not_run(self):
+        r = self.cross_archive({"results": ("0-1", "1-0"), "natural": 1}, drop="b.pgn")
+        self.assertEqual("finding", r["status"])
+        self.assertEqual((1, 0, 1), (r["rows_citing_more_than_one_archive"], r["rows_verified"], r["rows_unresolved_no_pgn"]))
+        full = self.build(*self.consistent())            # one PGN only: G6 cannot run, and the report says so
+        self.assertEqual("not run", full["checks"]["G6"]["status"])
+        self.assertEqual("PASS", full["verdict"])
+        two = ca.g6_not_run({"train": [ca.Row(row(K1, "train", ["a.pgn#game-1", "b.pgn#game-1"]), "x")],
+                             "validation": [], "test": []}, 1)
+        self.assertEqual(1, two["rows_citing_more_than_one_archive"])
+
+    def test_a_row_citing_games_of_two_archives_is_verified_against_both(self):
+        ok = self.cross_archive({"results": ("0-1", "1-0"), "natural": 1})
+        self.assertEqual("pass", ok["status"])
+        self.assertEqual((1, 1, 0), (ok["rows_citing_more_than_one_archive"], ok["rows_verified"], ok["rows_unresolved_no_pgn"]))
+        bad = self.cross_archive({"results": ("0-1", "0-1"), "natural": 1})
+        self.assertEqual("fail", bad["status"])
+        self.assertIn("row_result_counts_differ_from_the_game_record", bad["violations"])
 
     def test_consistent_record_passes_every_game_check(self):
         r = self.build(*self.consistent())

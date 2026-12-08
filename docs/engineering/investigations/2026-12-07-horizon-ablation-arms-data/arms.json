@@ -1,0 +1,35 @@
+{
+  "schema": "horizon-ablation-arms/1",
+  "issue": 412,
+  "note": "Every arm is the same jar as the default arm plus one JVM property, so the only difference between two arms is the property. The property is -Dvex.off=<keys> (comma separated, no spaces) and the engine echoes 'info string search switches off: <keys in fixed order>' in reply to uci and at the start of --bench. A run whose echo differs from the keys below is refused. Feature numbers refer to the inventory table of 2026-12-07-horizon-ablation-preparation.md.",
+  "jar": {
+    "path_relative_to_project_root": "engine-uci/target/engine-uci-0.7.0.jar",
+    "build": "mvn -o -pl engine-core,engine-uci -am package -DskipTests",
+    "identity": "The run records the SHA-256 of the jar actually used. Rebuild after every change to the switch branch and record the new hash; two arms of one experiment must use byte-identical jars."
+  },
+  "key_order_in_echo": ["nmp", "rfp", "razoring", "futility", "lmp", "lmr", "see_prune", "singular", "check_ext", "aspiration", "corr_hist", "quiet_hist", "q_delta", "q_see"],
+  "default_arm": {"name": "default", "keys": [], "jvm_args": []},
+  "arms": [
+    {"name": "nmp", "keys": ["nmp"], "tier": "core", "feature": 5, "what": "null move pruning"},
+    {"name": "rfp", "keys": ["rfp"], "tier": "core", "feature": 2, "what": "reverse futility pruning", "also_reachable_as": "-Dvex.rfp=off"},
+    {"name": "razoring", "keys": ["razoring"], "tier": "core", "feature": 3, "what": "razoring (own flag, bundle flag untouched)"},
+    {"name": "futility", "keys": ["futility"], "tier": "core", "feature": 4, "what": "futility pruning of quiet moves at depth 1 and 2"},
+    {"name": "lmp", "keys": ["lmp"], "tier": "core", "feature": 6, "what": "late move pruning", "also_reachable_as": "-Dvex.lmp=off"},
+    {"name": "lmr", "keys": ["lmr"], "tier": "core", "feature": 8, "what": "late move reductions"},
+    {"name": "see_prune", "keys": ["see_prune"], "tier": "core", "feature": 7, "what": "losing capture pruning at depth <= 2 (SEE); quiescence SEE and the pawn push extension are separate"},
+    {"name": "singular", "keys": ["singular"], "tier": "core", "feature": 9, "what": "singular extension (verification search and the extra ply)"},
+    {"name": "check_ext", "keys": ["check_ext"], "tier": "core", "feature": 10, "what": "check extension"},
+    {"name": "aspiration", "keys": ["aspiration"], "tier": "supplementary", "feature": 16, "what": "aspiration windows"},
+    {"name": "corr_hist", "keys": ["corr_hist"], "tier": "supplementary", "feature": 15, "what": "correction history (read and update)"},
+    {"name": "quiet_hist", "keys": ["quiet_hist"], "tier": "supplementary", "feature": 13, "what": "quiet history reward and malus (killers untouched)"},
+    {"name": "q_delta", "keys": ["q_delta"], "tier": "supplementary", "feature": 18, "what": "quiescence delta pruning"},
+    {"name": "q_see", "keys": ["q_see"], "tier": "supplementary", "feature": 19, "what": "quiescence SEE filter"},
+    {"name": "grp_rfp_nmp", "keys": ["rfp", "nmp"], "tier": "interaction", "what": "RFP and null move together: at depth 4 to 6 a node RFP no longer cuts is offered to null move, so the single rfp arm is partly masked (note section 2, interactions)"},
+    {"name": "grp_razoring_futility", "keys": ["razoring", "futility"], "tier": "interaction", "what": "razoring and futility share a condition (margins 300 and 600 against 150 and 300), so each single arm is partly masked by the other"},
+    {"name": "grp_futility_lmp", "keys": ["futility", "lmp"], "tier": "interaction", "what": "futility and late move pruning share the move loop, and a move LMP skips never reaches futility at depth 1 and 2"}
+  ],
+  "placebos": [
+    {"name": "tempo16", "program_args": ["--param-overrides", "docs/engineering/investigations/2026-12-07-horizon-ablation-arms-data/placebo-tempo16.txt"], "what": "TEMPO 16 against production 17: perturbs the tree without touching a search feature. Fixed-depth X1 protocol only, a program argument of the jar, not a JVM property."},
+    {"name": "tempo18", "program_args": ["--param-overrides", "docs/engineering/investigations/2026-12-07-horizon-ablation-arms-data/placebo-tempo18.txt"], "what": "TEMPO 18"}
+  ]
+}

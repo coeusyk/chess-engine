@@ -1,0 +1,17 @@
+[
+  {
+    "engine_name": "Stockfish 19",
+    "engine_sha256": "45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0",
+    "depth": 16,
+    "hash_mb": 64,
+    "threads": 1,
+    "tablebases": "none (SyzygyPath never sent)",
+    "hash_cleared_between_positions": true,
+    "positions_requested": 207,
+    "positions_already_labelled": 0,
+    "positions_labelled_now": 207,
+    "stopped_at_max_seconds": false,
+    "seconds": 21.498,
+    "seconds_per_position": 0.1039
+  }
+]
