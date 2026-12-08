@@ -65,6 +65,12 @@ public final class TunerRunMetrics {
         }
     }
 
+    /**
+     * Experiment-specific (#411, {@code --min-iterations}): the Adam convergence rule may not stop the run before this
+     * iteration, so a bounded run can reach the later checkpoints. 0, the default, leaves the rule exactly as it is.
+     */
+    public int minIterationsBeforeConvergence = 0;
+
     /** Number of optimizer iterations that actually ran. */
     public int itersCompleted = 0;
 

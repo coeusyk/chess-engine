@@ -97,6 +97,7 @@ public final class TunerMain {
         int[]  checkpoints     = SelectionProtocol.DEFAULT_CHECKPOINTS;        // --checkpoints a,b,c
         Path   validationCorpus = null; // --validation-corpus: EPD used for K calibration instead of an internal val slice (#411)
         boolean selectionParityOnly = false; // --selection-parity-only: carve, check parity, write the report, stop
+        int    minIterations   = 0;     // --min-iterations N: experiment-specific, Adam may not converge-stop before iteration N (#411)
 
         // Parse remaining positional args and named flags
         for (int i = 1; i < args.length; i++) {
@@ -215,6 +216,10 @@ public final class TunerMain {
                 }
             } else if ("--selection-parity-only".equals(args[i])) {
                 selectionParityOnly = true;
+            } else if ("--min-iterations".equals(args[i])) {
+                if (i + 1 >= args.length) { LOG.error("--min-iterations requires a number"); System.exit(1); }
+                minIterations = Integer.parseInt(args[++i]);
+                if (minIterations < 0) { LOG.error("--min-iterations must not be negative, got {}", minIterations); System.exit(1); }
             } else if ("--skip-smoke".equals(args[i])) {
                 skipSmoke = true;
             } else if ("--skip-sanity".equals(args[i]) || "--skip-convergence".equals(args[i])) {
@@ -256,6 +261,10 @@ public final class TunerMain {
             }
         }
 
+        if (minIterations > 0 && !"adam".equals(optimizer)) {
+            LOG.error("--min-iterations applies to the adam optimizer only, got --optimizer {}", optimizer);
+            System.exit(1);
+        }
         try {
             SelectionProtocol.checkOptions(selectionProvenance, validationCorpus, augmentPath, balancedCorpus);
         } catch (IllegalArgumentException refused) {
@@ -518,6 +527,10 @@ public final class TunerMain {
         // --- Run chosen optimizer ---
         double[] tuned;
         TunerRunMetrics metrics = new TunerRunMetrics();
+        metrics.minIterationsBeforeConvergence = minIterations;
+        if (minIterations > 0) {
+            LOG.info("[TunerMain] --min-iterations {}: the convergence rule may not stop the run before that iteration", minIterations);
+        }
         if (carve != null) {
             metrics.setCheckpointIterations(checkpoints);
             LOG.info("[Selection] checkpoints fixed in advance at iterations {}", java.util.Arrays.toString(checkpoints));
@@ -582,8 +595,7 @@ public final class TunerMain {
                 System.exit(2);
             }
             // With selection active the exported file is the selected checkpoint, not the final iterate (which is
-            // written beside it as final_iterate_params.txt).
-            EvalParams.writeToFile(exported.rounded(), k, outputPath);
+            // written beside it as final_iterate_params.txt). writeSelectionReport wrote both; the header is added here.
             appendFingerprintToOutput(outputPath, fingerprint, trainFrac, valFrac,
                     partition.train().size(), partition.val().size(), partition.test().size(),
                     TunerEvaluator.computeMseFromFeatures(trainFeatures, exported.rounded(), k),
@@ -610,8 +622,8 @@ public final class TunerMain {
 
     /**
      * Scores the start, the fixed checkpoints and the final iterate on the selection set, writes the report, and re-scores the
-     * selected candidate with the production evaluator where production can take it as {@code --param-overrides}. The
-     * candidate with the lowest selection-set MSE is the one to export: the caller writes it as {@code tuned_params.txt}. The
+     * selected candidate and the final iterate with the production evaluator ({@link SelectionProtocol#productionMse}). The
+     * candidate with the lowest selection-set MSE is the one to export: it is written here as {@code tuned_params.txt} (the caller adds the header). The
      * final iterate is written here as {@code final_iterate_params.txt}, beside it and under a different name, and the report
      * says which file is which. The selected candidate has to pass the convergence, material and sanity gates (the smoke match
      * is run for the final iterate only); the return value is that candidate, or null when it failed them and nothing is exported.
@@ -629,18 +641,17 @@ public final class TunerMain {
         report.append("selected_passes_gates=").append(gate.passed()).append(" (smoke match not run for the selected candidate)\n");
         report.append(String.format(java.util.Locale.ROOT, "checkpoint_iterations_fixed_in_advance=%s%n",
                 metrics.checkpointIterations()));
-        java.util.Map<String, Integer> overrides = SelectionProtocol.overridesFor(sel.selected().rounded(), production);
-        if (overrides == null) {
-            report.append("production_rescore=unavailable: the selected candidate changes parameters that production cannot take through --param-overrides (tables or terms without an override key); the parity of the selection set at the production parameters is the basis of the selection\n");
-        } else {
-            double productionMse = SelectionProtocol.productionMseWithOverrides(carve.selection(), overrides, selectionK, outDir);
-            report.append(String.format(java.util.Locale.ROOT,
-                    "production_rescore_overrides=%s%nproduction_selection_mse=%.8f%ntuner_selection_mse=%.8f%nproduction_minus_tuner=%.3e%n",
-                    overrides, productionMse, sel.selected().selectionMse(), productionMse - sel.selected().selectionMse()));
+        if (metrics.minIterationsBeforeConvergence > 0) {
+            report.append("min_iterations_before_convergence=").append(metrics.minIterationsBeforeConvergence)
+                    .append(" (experiment-specific: the convergence rule could not stop the run earlier)\n");
         }
+        // Production re-score of the selected candidate and of the final iterate, after every tuner-side score is computed.
+        report.append(rescoreLine("selected", sel.selected(), production, carve.selection(), selectionK, outDir));
+        report.append(rescoreLine("final_iterate", sel.finalIterate(), production, carve.selection(), selectionK, outDir));
         // The final iterate is written beside the export under its own name, whether or not it is the selected one.
         EvalParams.writeToFile(sel.finalIterate().rounded(), finalK, outDir.resolve("final_iterate_params.txt"));
         if (gate.passed()) {
+            EvalParams.writeToFile(sel.selected().rounded(), selectionK, outDir.resolve("tuned_params.txt"));
             report.append(String.format(java.util.Locale.ROOT,
                     "exported=tuned_params.txt is the selected candidate (%s), the lowest selection-set MSE, not the final iterate%n",
                     sel.selected().label()));
@@ -658,6 +669,21 @@ public final class TunerMain {
             return null;
         }
         return sel.selected();
+    }
+
+    /**
+     * One report line: the production evaluator's MSE on the selection set with {@code c} loaded into it, beside the tuner's
+     * integer static MSE. The tuner score is taken on the basis production can carry (see
+     * {@link SelectionProtocol#productionCanCarry}), so the two are comparable; the score of every parameter is also given.
+     */
+    private static String rescoreLine(String role, SelectionProtocol.Candidate c, double[] production,
+                                      List<LabelledPosition> set, double k, Path scratch) throws java.io.IOException {
+        double tuner = TunerEvaluator.computeStaticMse(set, SelectionProtocol.onProductionBasis(c.rounded(), production), k);
+        double prod = SelectionProtocol.productionMse(set, c.rounded(), k, scratch);
+        return String.format(java.util.Locale.ROOT,
+                "production_rescore_%s=%s production_selection_mse=%.8f tuner_selection_mse=%.8f production_minus_tuner=%.3e"
+                + " tuner_selection_mse_all_parameters=%.8f changed_parameters_production_cannot_carry=%s%n",
+                role, c.label(), prod, tuner, prod - tuner, c.selectionMse(), SelectionProtocol.notCarried(c.rounded(), production));
     }
 
     // -----------------------------------------------------------------------
@@ -779,9 +805,15 @@ public final class TunerMain {
     }
 
     static double computeProductionEvaluatorMse(List<LabelledPosition> positions, double k) {
+        return computeProductionEvaluatorMse(positions, k, coeusyk.game.chess.core.eval.Evaluator.DEFAULT_CONFIG);
+    }
+
+    /** Same with the production evaluator built on {@code config} for its bishop pair, rook, outpost and pawn terms. */
+    static double computeProductionEvaluatorMse(List<LabelledPosition> positions, double k,
+                                                coeusyk.game.chess.core.eval.EvalConfig config) {
         if (positions.isEmpty()) return 0.0;
         ThreadLocal<coeusyk.game.chess.core.eval.Evaluator> tls =
-                ThreadLocal.withInitial(coeusyk.game.chess.core.eval.Evaluator::new);
+                ThreadLocal.withInitial(() -> new coeusyk.game.chess.core.eval.Evaluator(config));
         return positions.parallelStream()
                 .mapToDouble(lp -> {
                     coeusyk.game.chess.core.models.Board board =

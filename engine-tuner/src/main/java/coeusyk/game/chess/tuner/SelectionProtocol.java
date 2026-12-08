@@ -374,7 +374,7 @@ final class SelectionProtocol {
     }
 
     // -----------------------------------------------------------------------
-    // Re-scoring with the production evaluator through --param-overrides
+    // Re-scoring with the production evaluator, in process
     // -----------------------------------------------------------------------
 
     /** The production override key of a tuner parameter, or null when production has no override for it (tables, mobility, pawn terms). */
@@ -398,41 +398,123 @@ final class SelectionProtocol {
         }
     }
 
-    /** The overrides that turn the production parameters into {@code candidate}, or null when it changes a parameter that has no override. */
-    static Map<String, Integer> overridesFor(double[] candidate, double[] production) {
+    /** The override file content of every parameter that has a production key, with the values of {@code params}. */
+    private static Map<String, Integer> keyed(double[] params) {
         Map<String, Integer> out = new LinkedHashMap<>();
-        for (int i = 0; i < candidate.length; i++) {
-            if (candidate[i] == production[i]) continue;
+        for (int i = 0; i < params.length; i++) {
             String key = overrideKey(i);
-            if (key == null) return null;
-            out.put(key, (int) candidate[i]);
+            if (key != null) out.put(key, (int) params[i]);
         }
         return out;
     }
 
     /**
-     * The production evaluator's MSE with {@code overrides} applied the way the engine applies {@code --param-overrides}, through
-     * {@code EvalParams.loadOverrides} of engine-core. The production values are written back before returning, so the process
-     * is left as it was. Call it only after every tuner-side score is computed, since the tuner reads some production constants.
+     * True when the production evaluator can carry the tuner's parameter {@code idx}. Production keeps the four pawn structure
+     * terms ISOLATED_MG/EG and DOUBLED_MG/EG as compile-time constants, which no override or reflection can change; every other
+     * parameter is a field or an array element that {@link #productionMse} sets and then restores.
      */
-    static double productionMseWithOverrides(List<LabelledPosition> positions, Map<String, Integer> overrides,
-                                             double k, Path scratch) throws IOException {
-        // The restore values are a snapshot of the live production fields taken here, before anything is applied, so the
-        // process ends exactly as it was whatever state it was in.
-        double[] live = EvalParams.extractFromCurrentEval();
-        Map<String, Integer> restore = new LinkedHashMap<>();
-        for (int i = 0; i < live.length; i++) {
-            String key = overrideKey(i);
-            if (key != null) restore.put(key, (int) live[i]);
+    static boolean productionCanCarry(int idx) {
+        return idx < EvalParams.IDX_ISOLATED_MG || idx > EvalParams.IDX_DOUBLED_EG;
+    }
+
+    /** {@code candidate} with the parameters production cannot carry put back to their production values: the basis a production score can be compared on. */
+    static double[] onProductionBasis(double[] candidate, double[] production) {
+        double[] out = candidate.clone();
+        for (int i = 0; i < out.length; i++) {
+            if (!productionCanCarry(i)) out[i] = production[i];
         }
+        return out;
+    }
+
+    /** Names of the parameters where {@code candidate} differs from production and production cannot carry the candidate's value. */
+    static List<String> notCarried(double[] candidate, double[] production) {
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < candidate.length; i++) {
+            if (!productionCanCarry(i) && candidate[i] != production[i]) out.add(EvalParams.getParamName(i));
+        }
+        return out;
+    }
+
+    /** The production evaluator's live tables in the tuner's order: PST (MG then EG per piece type, pawn to king), material, mobility. */
+    private static int[][] liveTables() {
+        String[] pieces = {"PAWN", "KNIGHT", "BISHOP", "ROOK", "QUEEN", "KING"};
+        int[][] out = new int[16][];
+        for (int i = 0; i < 6; i++) {
+            out[2 * i] = coreArray(coeusyk.game.chess.core.eval.PieceSquareTables.class, "MG_" + pieces[i]);
+            out[2 * i + 1] = coreArray(coeusyk.game.chess.core.eval.PieceSquareTables.class, "EG_" + pieces[i]);
+        }
+        out[12] = coeusyk.game.chess.core.eval.PieceSquareTables.MG_MATERIAL;
+        out[13] = coeusyk.game.chess.core.eval.PieceSquareTables.EG_MATERIAL;
+        out[14] = coreArray(Evaluator.class, "MG_MOBILITY");
+        out[15] = coreArray(Evaluator.class, "EG_MOBILITY");
+        return out;
+    }
+
+    /** The contents of a package-private or private engine-core array, which stays in the table the evaluator reads. */
+    private static int[] coreArray(Class<?> owner, String name) {
+        try {
+            java.lang.reflect.Field f = owner.getDeclaredField(name);
+            f.setAccessible(true);
+            return (int[]) f.get(null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("production table " + owner.getSimpleName() + "." + name + " is not readable", e);
+        }
+    }
+
+    private static void putTables(int[][] tables, double[] p) {
+        for (int pt = 1; pt <= 6; pt++) {
+            int base = EvalParams.IDX_PST_START + (pt - 1) * 128;
+            for (int sq = 0; sq < 64; sq++) {
+                tables[2 * (pt - 1)][sq] = (int) p[base + sq];
+                tables[2 * (pt - 1) + 1][sq] = (int) p[base + 64 + sq];
+            }
+            tables[12][pt] = (int) p[2 * (pt - 1)];
+            tables[13][pt] = (int) p[2 * (pt - 1) + 1];
+        }
+        for (int i = 0; i < 4; i++) {      // knight, bishop, rook, queen are piece types 2 to 5
+            tables[14][2 + i] = (int) p[EvalParams.IDX_MOB_MG_START + i];
+            tables[15][2 + i] = (int) p[EvalParams.IDX_MOB_EG_START + i];
+        }
+    }
+
+    private static coeusyk.game.chess.core.eval.EvalConfig configOf(double[] p) {
+        return new coeusyk.game.chess.core.eval.EvalConfig(
+                (int) p[EvalParams.IDX_BISHOP_PAIR_MG], (int) p[EvalParams.IDX_BISHOP_PAIR_EG],
+                (int) p[EvalParams.IDX_ROOK_7TH_MG], (int) p[EvalParams.IDX_ROOK_7TH_EG],
+                (int) p[EvalParams.IDX_ROOK_OPEN_FILE_MG], (int) p[EvalParams.IDX_ROOK_OPEN_FILE_EG],
+                (int) p[EvalParams.IDX_ROOK_SEMI_OPEN_MG], (int) p[EvalParams.IDX_ROOK_SEMI_OPEN_EG],
+                (int) p[EvalParams.IDX_KNIGHT_OUTPOST_MG], (int) p[EvalParams.IDX_KNIGHT_OUTPOST_EG],
+                (int) p[EvalParams.IDX_CONNECTED_PAWN_MG], (int) p[EvalParams.IDX_CONNECTED_PAWN_EG],
+                (int) p[EvalParams.IDX_BACKWARD_PAWN_MG], (int) p[EvalParams.IDX_BACKWARD_PAWN_EG],
+                (int) p[EvalParams.IDX_ROOK_BEHIND_PASSER_MG], (int) p[EvalParams.IDX_ROOK_BEHIND_PASSER_EG]);
+    }
+
+    /**
+     * The production evaluator's MSE with {@code candidate} loaded into it, for every parameter production can carry
+     * ({@link #productionCanCarry}). The parameters with a production key go in through {@code EvalParams.loadOverrides} of
+     * engine-core, the way the engine applies {@code --param-overrides}; the material, piece-square and mobility tables are
+     * written into the evaluator's own arrays; the bishop pair, rook, outpost and pawn terms are an {@code EvalConfig} for the
+     * evaluator instances. The live values are snapshotted first and written back before returning, whatever happens, so the
+     * process ends as it was and no engine default changes. Call it only after every tuner-side score is computed, since the
+     * tuner reads some production constants.
+     */
+    static double productionMse(List<LabelledPosition> positions, double[] candidate, double k, Path scratch) throws IOException {
+        // The restore values are a snapshot of the live production state taken here, before anything is applied, so the
+        // process ends exactly as it was whatever state it was in.
+        Map<String, Integer> restore = keyed(EvalParams.extractFromCurrentEval());
+        int[][] tables = liveTables();
+        int[][] saved = new int[tables.length][];
+        for (int i = 0; i < tables.length; i++) saved[i] = tables[i].clone();
         Throwable failure = null;
         double result = Double.NaN;
         try {
-            coeusyk.game.chess.core.eval.EvalParams.loadOverrides(write(scratch.resolve("candidate-overrides.txt"), overrides));
-            result = TunerMain.computeProductionEvaluatorMse(positions, k);
+            coeusyk.game.chess.core.eval.EvalParams.loadOverrides(write(scratch.resolve("candidate-overrides.txt"), keyed(candidate)));
+            putTables(tables, candidate);
+            result = TunerMain.computeProductionEvaluatorMse(positions, k, configOf(candidate));
         } catch (Throwable t) {
             failure = t;
         }
+        for (int i = 0; i < tables.length; i++) System.arraycopy(saved[i], 0, tables[i], 0, saved[i].length);
         try {
             coeusyk.game.chess.core.eval.EvalParams.loadOverrides(write(scratch.resolve("restore-overrides.txt"), restore));
         } catch (Throwable t) {

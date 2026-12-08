@@ -297,7 +297,8 @@ public final class GradientDescent {
 
             if (currentMse > 0 && Math.abs(currentMse - newMse) / currentMse < CONVERGENCE_THRESHOLD) {
                 belowThresholdCount++;
-                if (belowThresholdCount >= CONVERGENCE_PATIENCE) {
+                if (belowThresholdCount >= CONVERGENCE_PATIENCE
+                        && (metrics == null || iter >= metrics.minIterationsBeforeConvergence)) {
                     LOG.info(String.format("[Adam/fast] converged after %d iterations (MSE delta < %.1e for %d consecutive iters)",
                             iter, CONVERGENCE_THRESHOLD, CONVERGENCE_PATIENCE));
                     currentMse = newMse;
