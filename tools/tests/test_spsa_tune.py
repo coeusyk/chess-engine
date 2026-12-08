@@ -434,6 +434,13 @@ class LauncherParameterFiles(unittest.TestCase):
         self.assertNotIn("arg=/w/minus.txt", first)
         self.assertIn("arg=/w/minus.txt", second)
 
+    def test_a_relative_override_path_reaches_the_engine_as_an_absolute_one(self):
+        # Cute Chess starts the engine in its own working directory: a relative path failed the first real null match
+        args = fcm.build_arguments("java", "/w/a.jar", "/w/a.jar", "5+0.05", 64, 2, 1, [], [], "/w/m.pgn", "/w/b.epd", "random", 7,
+                                   "run/plus.txt", None)
+        self.assertIn("arg=" + os.path.abspath("run/plus.txt"), args)
+        self.assertNotIn("arg=run/plus.txt", args)
+
     def check(self, mode, overrides):
         bench = Bench(self, engine_mode=mode)
         f = bench.dir / "o.txt"

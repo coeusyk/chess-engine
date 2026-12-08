@@ -83,7 +83,8 @@ def build_arguments(java: str, new_jar: str, old_jar: str, tc: str, games: int, 
     for segment, jar, overrides in reversed(list(zip(engine_segments(args), (new_jar, old_jar), (new_param_overrides, old_param_overrides)))):
         if overrides:
             at = next(i for i in segment if args[i] == f"arg={jar}") + 1
-            args[at:at] = ["arg=--param-overrides", f"arg={overrides}"]
+            # absolute: Cute Chess starts the engine in its own working directory, where a relative path is not found
+            args[at:at] = ["arg=--param-overrides", f"arg={os.path.abspath(overrides)}"]
     return args
 
 
