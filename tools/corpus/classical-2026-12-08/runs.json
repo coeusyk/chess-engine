@@ -38,6 +38,7 @@
       "engine_identity": {
         "commit": "5334636128fb166d5256d37b417db688de073822",
         "jar_sha256": "ec8cea6d2bd7439b2933321c3e81fca03c2cda2f342cccfeaac52028a0f80a1f",
+        "sides": ["new", "old"],
         "evidence": "docs/engineering/investigations/2026-11-24-wsl2-operational-qualification.md names this jar hash and source commit; the run folder's launcher-provenance.json records the same hash for both engines"
       }
     },

@@ -11,16 +11,20 @@ split), position-level exact and colour-mirrored leakage removal, and a provenan
 
 RUNS.json lists `{"id", "root", "path", "role"}` with `path` relative to the named root and `role` either `train`
 or `confirm`. A run whose run folder holds no manifest the pipeline can read may carry `engine_identity`
-(`commit`, `jar_sha256`, `evidence`): the build then requires the jar hash the run folder itself records to equal the
-claimed one, and writes the commit and the evidence into every provenance row of that source. `reserve` runs first and records the SHA-256 and game count of every confirmation archive before any
+(`commit`, `jar_sha256`, `sides`, `evidence`). It is applied only when the pipeline recovered no identity from a readable
+manifest (a recovered one wins, and a disagreement stops the build). The run folder's launcher record must then give the
+claimed jar hash for every listed engine side (`new`, `old`). The commit and the evidence go into every provenance row of
+that source. `reserve` runs first and records the SHA-256 and game count of every confirmation archive before any
 training row exists. `build` refuses to run if a reserved archive is among the training inputs, by id or by hash,
 and never uses reserved games to build training rows. The confirmation archives are extracted separately and have
 every position that also occurs in the training corpus (exact or mirrored) removed, so they stay an independent check.
 
-A position's identity is its FEN4 with an en passant square kept only when a legal capture can use it
-(`position_identity.py`), reduced to the smaller of the position and its colour mirror. Positions are grouped,
-deduplicated and written under that identity, so a position reached by a double push and the same position reached
-without one are one row.
+A position's key is its FEN4 with an en passant square kept only when a legal capture can use it
+(`position_identity.py`). Positions are grouped, deduplicated and written under that exact normalised key, so a position
+reached by a double push and the same position reached without one are one row. The mirror-reduced key (the smaller of
+the key and its colour mirror) is used only for the split grouping and the confirmation overlap removal. A position and
+its mirror image that fall in the same split are both kept, so such pairs remain inside a split (20 in train of the
+2026-12-08 build).
 
 Provenance kept per position: the games that observed it (source archive and game index), how many outcomes were
 natural and how many were Cute Chess adjudications, and the engine revisions recovered for each source archive.
@@ -132,27 +136,45 @@ def remove_training_overlap(confirm_records: List[Dict[str, Any]], training_fen4
 
 
 def sibling_engine_identity(pgn_path: Path) -> Dict[str, str]:
-    """SHA-256 of every engine jar kept beside the PGN, plus the jar hashes a launcher recorded for jars that were not
-    kept (`launcher-provenance.json`, key `engine:<file>`), for run folders whose manifests the pipeline cannot read.
-    A commit is never taken from the launcher record: it names the launcher script, not the engine."""
+    """SHA-256 of every engine jar kept beside the PGN, plus the jar hash a launcher recorded for each engine side
+    (`launcher-provenance.json`, key `recorded:<side>:<file>` with side `new` or `old`), for run folders whose
+    manifests the pipeline cannot read. A commit is never taken from the launcher record: it names the launcher
+    script, not the engine."""
     found = {jar.name: sha256_file(jar) for jar in sorted(pgn_path.parent.glob("*.jar"))}
     record = pgn_path.parent / "launcher-provenance.json"
     if record.is_file():
         engines = json.loads(record.read_text(encoding="utf-8-sig")).get("engines", {})
         for side, engine in sorted(engines.items()):
-            if engine.get("file") and engine.get("sha256") and engine["file"] not in found:
-                found[f"recorded:{engine['file']}"] = engine["sha256"]
+            if engine.get("file") and engine.get("sha256"):
+                found[f"recorded:{side}:{engine['file']}"] = engine["sha256"]
     return found
 
 
 def claimed_identity(run: Dict[str, Any], jars: Dict[str, str]) -> Dict[str, Any]:
     """The engine identity a runs.json entry states for a source whose run folder has no manifest the pipeline reads.
-    It is accepted only when the run folder itself records the same jar hash, so a claim cannot name another jar."""
+    `sides` names the engine sides the games were played by (`new`, `old`). Each must have its jar hash recorded by the
+    run folder's own launcher record and equal to the claimed one, so a claim cannot name a jar that was not played."""
     claim = run["engine_identity"]
-    if claim["jar_sha256"] not in jars.values():
-        raise SystemExit(f"run {run['id']}: the run folder does not record the claimed jar hash {claim['jar_sha256']}")
+    for side in claim["sides"]:
+        recorded = {h for k, h in jars.items() if k.startswith(f"recorded:{side}:")}
+        if recorded != {claim["jar_sha256"]}:
+            raise SystemExit(f"run {run['id']}: the run folder does not record the claimed jar hash {claim['jar_sha256']} "
+                             f"for the {side} engine (it records {sorted(recorded) or 'nothing'})")
     return {"status": "recorded_in_runs_json", "control_commit": claim["commit"],
-            "control_jar_sha256": claim["jar_sha256"], "evidence": claim["evidence"]}
+            "control_jar_sha256": claim["jar_sha256"], "sides": list(claim["sides"]), "evidence": claim["evidence"]}
+
+
+def resolve_identity(run: Dict[str, Any], pipeline: Dict[str, Any], jars: Dict[str, str]) -> Dict[str, Any]:
+    """The engine identity of a source. A manifest the pipeline recovered wins: a runs.json claim then only has to agree
+    with it, and any disagreement stops the build. The claim is applied only when the pipeline recovered nothing."""
+    if pipeline.get("status") == "recovered":
+        claim = run["engine_identity"]
+        commits = {v for k, v in pipeline.items() if k.endswith("_commit") and v}
+        hashes = {v for k, v in pipeline.items() if k.endswith("_jar_sha256") and v}
+        if (commits and claim["commit"] not in commits) or (hashes and claim["jar_sha256"] not in hashes):
+            raise SystemExit(f"run {run['id']}: engine_identity disagrees with the identity the run folder's manifest records")
+        return pipeline
+    return claimed_identity(run, jars)
 
 
 def termination_counts(games: Sequence[ReplayedGame]) -> Dict[str, int]:
@@ -255,7 +277,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         if "engine_identity" in run:
             path = _archive_path(run, roots)
             rel = str(path.relative_to(roots[run["root"]]))
-            revisions[rel] = {"pipeline": claimed_identity(run, sibling_engine_identity(path)),
+            revisions[rel] = {"pipeline": resolve_identity(run, revisions[rel]["pipeline"], revisions[rel]["jars"]),
                               "jars": revisions[rel]["jars"]}
     args.out_dir.mkdir(parents=True)
 

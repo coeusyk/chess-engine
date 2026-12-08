@@ -447,8 +447,8 @@ class GameRecord(CorpusTestCase):
     def games_report(self, r):
         return r["checks"]["games"][SOURCE]
 
-    def cross_archive(self, row_kw):
-        """G6 on two one-game archives, with one train row that cites game 1 of each."""
+    def cross_archive(self, row_kw, drop=None):
+        """G6 on two one-game archives, with one train row that cites game 1 of each. `drop` leaves one archive out."""
         g1 = game_text("0-1", "adjudication", white_loses(), fen=opening_for("train"))
         g2 = game_text("1-0", None, [30, -20, 35, -25, 40], fen=opening_for("train"))
         games = {}
@@ -459,7 +459,19 @@ class GameRecord(CorpusTestCase):
                 "validation": [], "test": []}
         write_corpus(self.tmp / "c", rows)
         parsed = {s: ca.read_provenance(self.tmp / "c" / f"{s}.provenance.jsonl") for s in ca.SPLITS}
+        games.pop(drop, None)
         return ca.check_cross_archive_rows(games, parsed, SEED)
+
+    def test_an_unresolved_cross_archive_row_is_a_finding_and_a_missing_g6_says_not_run(self):
+        r = self.cross_archive({"results": ("0-1", "1-0"), "natural": 1}, drop="b.pgn")
+        self.assertEqual("finding", r["status"])
+        self.assertEqual((1, 0, 1), (r["rows_citing_more_than_one_archive"], r["rows_verified"], r["rows_unresolved_no_pgn"]))
+        full = self.build(*self.consistent())            # one PGN only: G6 cannot run, and the report says so
+        self.assertEqual("not run", full["checks"]["G6"]["status"])
+        self.assertEqual("PASS", full["verdict"])
+        two = ca.g6_not_run({"train": [ca.Row(row(K1, "train", ["a.pgn#game-1", "b.pgn#game-1"]), "x")],
+                             "validation": [], "test": []}, 1)
+        self.assertEqual(1, two["rows_citing_more_than_one_archive"])
 
     def test_a_row_citing_games_of_two_archives_is_verified_against_both(self):
         ok = self.cross_archive({"results": ("0-1", "1-0"), "natural": 1})

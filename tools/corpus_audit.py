@@ -23,7 +23,8 @@ Checks (the id is the key in the report):
                   (listed, as the criterion allows), rows of one source that disagree are a failure
   K1 ep keys      finding when a row carries an en passant square that no legal capture (pins included) can use.
                   A corrected build has none: the builder drops such squares before keying
-  G6              with two or more `--pgn`: rows that cite games of several archives, checked against all of them
+  G6              with two or more `--pgn`: rows that cite games of several archives, checked against all of them.
+                  A row citing an archive with no PGN is a finding, and with fewer than two PGNs G6 is "not run"
   G1..G5          need `--pgn`: the PGN against the log, each row against the game record (result, termination
                   class, opening split), a replay of the Cute Chess adjudication rule over every game, and
                   duplicate games that were counted more than once
@@ -591,8 +592,18 @@ def check_cross_archive_rows(games_by_source: Dict[str, Sequence[Game]], rows: D
             _verify_row(s, here, r, [games_by_source[src][i - 1] for src, i in cited], seed, g6)
             verified += 1
             listing.append({"row": here, "sources": sorted({src for src, _ in cited}), "outcome": "checked"})
-    return g6.result(rows_citing_more_than_one_archive=verified + unresolved, rows_verified=verified,
-                     rows_unresolved_no_pgn=unresolved, rows=listing)
+    out = g6.result(rows_citing_more_than_one_archive=verified + unresolved, rows_verified=verified,
+                    rows_unresolved_no_pgn=unresolved, rows=listing)
+    if unresolved and out["status"] == "pass":
+        out["status"] = "finding"      # a row that could not be checked is reported, not passed
+    return out
+
+
+def g6_not_run(rows: Dict[str, List[Row]], loaded: int) -> Dict[str, Any]:
+    """G6 needs the PGNs of at least two archives. Without them the cross-archive rows are unchecked, and it says so."""
+    cross = sum(len({u.rpartition("#game-")[0] for u in r.uids}) > 1 for s in SPLITS for r in rows[s])
+    return {"status": "not run", "reason": f"{loaded} PGN given, at least 2 are needed",
+            "rows_citing_more_than_one_archive": cross, "rows_verified": 0}
 
 
 def check_rows_against_games(source: str, games: Sequence[Game], rows: Dict[str, List[Row]], seed: int,
@@ -676,8 +687,7 @@ def audit(corpus: Path, seed: Optional[int] = None, runs: Optional[Path] = None,
         res["G0"] = check_archive_hash(source, digest, manifest, runs_d)
         checks.setdefault("games", {})[source] = res
 
-    if len(parsed) > 1:
-        checks["G6"] = check_cross_archive_rows(parsed, rows, seed)
+    checks["G6"] = check_cross_archive_rows(parsed, rows, seed) if len(parsed) > 1 else g6_not_run(rows, len(parsed))
 
     failed = sorted(k for k, v in checks.items() if k != "games" and v.get("status") == "fail")
     for src, d in checks.get("games", {}).items():

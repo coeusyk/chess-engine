@@ -257,18 +257,48 @@ class IdentityTest(unittest.TestCase):
                       "engines": {"new": {"file": "control.jar", "sha256": "ab" * 32},
                                   "old": {"file": "control.jar", "sha256": "ab" * 32}}}
             (tmp / "launcher-provenance.json").write_text(json.dumps(record), encoding="ascii")
-            self.assertEqual({"recorded:control.jar": "ab" * 32}, cc.sibling_engine_identity(tmp / "match.pgn"))
+            self.assertEqual({"recorded:new:control.jar": "ab" * 32, "recorded:old:control.jar": "ab" * 32},
+                             cc.sibling_engine_identity(tmp / "match.pgn"))
             (tmp / "control.jar").write_bytes(b"kept")
-            self.assertEqual({"control.jar"}, set(cc.sibling_engine_identity(tmp / "match.pgn")))
+            self.assertEqual({"control.jar", "recorded:new:control.jar", "recorded:old:control.jar"},
+                             set(cc.sibling_engine_identity(tmp / "match.pgn")))
+
+    def test_two_sides_with_different_jars_of_one_name_do_not_overwrite_each_other(self):
+        with tempfile.TemporaryDirectory() as t:
+            tmp = Path(t)
+            (tmp / "match.pgn").write_text('[Result "1-0"]\n', encoding="ascii")
+            record = {"engines": {"new": {"file": "x.jar", "sha256": "ab" * 32}, "old": {"file": "x.jar", "sha256": "cd" * 32}}}
+            (tmp / "launcher-provenance.json").write_text(json.dumps(record), encoding="ascii")
+            jars = cc.sibling_engine_identity(tmp / "match.pgn")
+            self.assertEqual({"ab" * 32, "cd" * 32}, set(jars.values()))
+            run = {"id": "x", "engine_identity": {"commit": "c", "jar_sha256": "ab" * 32, "sides": ["new", "old"], "evidence": "d"}}
+            with self.assertRaisesRegex(SystemExit, "for the old engine"):
+                cc.claimed_identity(run, jars)
 
     def test_a_claimed_identity_is_accepted_only_for_the_jar_the_run_folder_records(self):
-        run = {"id": "x", "engine_identity": {"commit": "5334636", "jar_sha256": "ab" * 32, "evidence": "doc"}}
-        accepted = cc.claimed_identity(run, {"recorded:control.jar": "ab" * 32})
+        both = {"recorded:new:control.jar": "ab" * 32, "recorded:old:control.jar": "ab" * 32}
+        run = {"id": "x", "engine_identity": {"commit": "5334636", "jar_sha256": "ab" * 32, "sides": ["new", "old"],
+                                              "evidence": "doc"}}
+        accepted = cc.claimed_identity(run, both)
         self.assertEqual(("5334636", "ab" * 32), (accepted["control_commit"], accepted["control_jar_sha256"]))
         with self.assertRaisesRegex(SystemExit, "does not record the claimed jar hash"):
-            cc.claimed_identity(run, {"recorded:control.jar": "cd" * 32})
+            cc.claimed_identity(run, {**both, "recorded:old:control.jar": "cd" * 32})
+        with self.assertRaises(SystemExit):                    # a kept jar in the folder is not the engine side that played
+            cc.claimed_identity(run, {"control.jar": "ab" * 32})
         with self.assertRaises(SystemExit):
             cc.claimed_identity(run, {})
+
+    def test_a_recovered_manifest_wins_over_a_claim_and_a_disagreement_stops_the_build(self):
+        claim = {"commit": "c1", "jar_sha256": "ab" * 32, "sides": ["new"], "evidence": "doc"}
+        run = {"id": "x", "engine_identity": claim}
+        recovered = {"status": "recovered", "new_commit": "c1", "new_jar_sha256": "ab" * 32}
+        self.assertIs(recovered, cc.resolve_identity(run, recovered, {}))
+        with self.assertRaisesRegex(SystemExit, "disagrees"):
+            cc.resolve_identity(run, {"status": "recovered", "new_commit": "other"}, {})
+        with self.assertRaisesRegex(SystemExit, "disagrees"):
+            cc.resolve_identity(run, {"status": "recovered", "new_jar_sha256": "cd" * 32}, {})
+        applied = cc.resolve_identity(run, {"status": "not_recorded_in_pgn_dir"}, {"recorded:new:c.jar": "ab" * 32})
+        self.assertEqual("recorded_in_runs_json", applied["status"])
 
     def test_a_provenance_manifest_with_a_utf8_bom_is_still_read(self):
         from pgn_pipeline.archive import recover_engine_revisions
