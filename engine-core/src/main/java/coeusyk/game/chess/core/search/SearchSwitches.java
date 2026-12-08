@@ -3,6 +3,7 @@ package coeusyk.game.chess.core.search;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
@@ -197,6 +198,53 @@ public final class SearchSwitches {
             sb.append(f.key);
         }
         return sb.toString();
+    }
+
+    /** The feature each search constant of the override file belongs to. A constant has no effect while its feature is off. */
+    private static final Map<String, Feature> PARAMETER_FEATURE = Map.ofEntries(
+            Map.entry("RFP_MAX_DEPTH", Feature.RFP),
+            Map.entry("RFP_MARGIN", Feature.RFP),
+            Map.entry("FUTILITY_MARGIN_DEPTH_1", Feature.FUTILITY),
+            Map.entry("FUTILITY_MARGIN_DEPTH_2", Feature.FUTILITY),
+            Map.entry("RAZOR_MARGIN_DEPTH_1", Feature.RAZORING),
+            Map.entry("RAZOR_MARGIN_DEPTH_2", Feature.RAZORING),
+            Map.entry("LMP_MAX_DEPTH", Feature.LMP),
+            Map.entry("LMP_COUNT_1", Feature.LMP),
+            Map.entry("LMP_COUNT_2", Feature.LMP),
+            Map.entry("LMP_COUNT_3", Feature.LMP),
+            Map.entry("LMP_IMPROVING_COUNT_1", Feature.LMP),
+            Map.entry("LMP_IMPROVING_COUNT_2", Feature.LMP),
+            Map.entry("LMP_IMPROVING_COUNT_3", Feature.LMP),
+            Map.entry("NULL_MOVE_DEPTH_THRESHOLD", Feature.NMP),
+            Map.entry("LMR_LOG_DIVISOR_X100", Feature.LMR),
+            Map.entry("ASPIRATION_INITIAL_DELTA_CP", Feature.ASPIRATION),
+            Map.entry("SINGULAR_DEPTH_THRESHOLD", Feature.SINGULAR),
+            Map.entry("SINGULAR_MARGIN_PER_PLY", Feature.SINGULAR),
+            Map.entry("SINGULAR_EXTENSION_MARGIN", Feature.SINGULAR),
+            Map.entry("DELTA_MARGIN", Feature.Q_DELTA),
+            Map.entry("DELTA_MIN_PIECE_COUNT", Feature.Q_DELTA));
+
+    /** The feature a search constant of the override file belongs to, or {@code null} for any other key. */
+    public static Feature featureOfParameter(String key) {
+        return PARAMETER_FEATURE.get(key);
+    }
+
+    /**
+     * Refuses a moved search constant whose feature is switched off, because it would be accepted and echoed and then
+     * change nothing, and a tuning run would spend its budget on a flat parameter.
+     *
+     * @param moved the search constants whose value differs from production, by key
+     * @throws IllegalArgumentException naming the first such key and the switch
+     */
+    public void requireLiveParameters(Map<String, Integer> moved) {
+        for (String key : moved.keySet()) {
+            Feature feature = PARAMETER_FEATURE.get(key);
+            if (feature != null && off(feature)) {
+                String older = feature == Feature.RFP || feature == Feature.LMP ? " or -Dvex." + feature.key() + "=off" : "";
+                throw new IllegalArgumentException(key + " is moved but the " + feature.key() + " switch is off (-D"
+                        + OFF_PROPERTY + "=" + feature.key() + older + "), so it would have no effect");
+            }
+        }
     }
 
     /** True when the feature is switched off. */

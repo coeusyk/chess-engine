@@ -70,6 +70,62 @@ class UciSearchLifecycleTest {
         assertEquals(1, harness.bestmoveCount());
     }
 
+    /** A go with no limit at all is an infinite search: it runs past the old depth 4 default and waits for stop. */
+    @Test
+    void bareGoSearchesPastDepthFourAndWaitsForStop() throws Exception {
+        harness = UciHarness.start();
+        harness.send("position startpos");
+        harness.send("go");
+
+        assertNotNull(harness.awaitLine(l -> l.startsWith("info depth 6 "), LONG),
+                "a bare go never got past depth 4");
+        assertEquals(0, harness.bestmoveCount(), "bestmove emitted before stop");
+
+        harness.sendBatch("stop", "stop");
+        assertNotNull(harness.awaitLine(l -> l.startsWith("bestmove "), LONG));
+        harness.barrier();
+        assertEquals(1, harness.bestmoveCount(), "one bestmove per go, none for the second stop");
+    }
+
+    /** searchmoves restricts the root moves and is not a limit, so it does not end a bare go. */
+    @Test
+    void bareGoWithOnlySearchmovesIsHeldUntilStop() throws Exception {
+        harness = UciHarness.start();
+        harness.send("position startpos");
+        harness.send("go searchmoves e2e4 d2d4");
+
+        assertNotNull(harness.awaitLine(l -> l.startsWith("info depth 6 "), LONG));
+        assertEquals(0, harness.bestmoveCount());
+        harness.send("stop");
+        String line = harness.awaitLine(l -> l.startsWith("bestmove "), LONG);
+        assertTrue(line.startsWith("bestmove e2e4") || line.startsWith("bestmove d2d4"), line);
+    }
+
+    /**
+     * Every explicit limit family still ends the search by itself, with no stop sent. The last three are limit tokens
+     * that set no limit on their own (they keep the depth 4 default) and must not be taken for a bare go. A
+     * `go mate N` with no proven mate is held until stop by design (#451); that it is not taken for a bare go is
+     * covered by UciGoMateTest.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "go depth 3",
+            "go nodes 20000",
+            "go movetime 100",
+            "go wtime 400 btime 400 winc 0 binc 0",
+            "go wtime 400 btime 400 movestogo 1",
+            "go movestogo 5",
+            "go winc 100",
+            "go binc 100"})
+    void explicitLimitsStillEndTheSearchWithoutStop(String go) throws Exception {
+        harness = UciHarness.start();
+        harness.send("position startpos");
+        harness.send(go);
+        assertNotNull(harness.awaitLine(l -> l.startsWith("bestmove "), LONG), go + " did not end by itself");
+        harness.barrier();
+        assertEquals(1, harness.bestmoveCount());
+    }
+
     /** The search line of the given depth with its time and speed fields removed, plus the bestmove line. */
     private static String fixedDepthSignature(boolean isreadyFirst) throws Exception {
         try (UciHarness h = UciHarness.start()) {
