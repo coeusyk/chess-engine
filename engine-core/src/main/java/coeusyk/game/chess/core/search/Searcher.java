@@ -1360,7 +1360,11 @@ public class Searcher {
         boolean ttScoreUsable = ttHit
                 && !fiftyMoveSensitive(board.getHalfmoveClock(), TranspositionTable.depthOf(ttData));
         Integer ttScore = ttScoreUsable ? applyTtBound(ttData, effectiveDepth, alpha, beta, ply) : null;
-        if (ttScore != null) {
+        // A PV node that returns an exact score from inside its window has no line below it: pvLength[ply] is still 0,
+        // so the printed variation ends at this node, and on a warm table every PV node hits (#267). Such a node is
+        // searched instead. A score outside the window (a bound, or an exact score at or beyond alpha or beta) is a
+        // fail low or fail high that is not part of the variation, so it still cuts.
+        if (ttScore != null && !(isPvNode && ttScore > alpha && ttScore < beta)) {
             ttHits++;
             return ttScore;
         }
