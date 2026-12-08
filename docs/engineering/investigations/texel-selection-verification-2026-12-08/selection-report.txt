@@ -1,0 +1,19 @@
+k=1.128359
+k_basis=the K of the starting (production) parameters before tuning, calibrated on the validation corpus unless --k was given, and used for every candidate
+selection_metric=static integer evaluator MSE on the selection set
+candidate=start iteration=0 selection_mse=0.12787198
+candidate=checkpoint-5 iteration=5 selection_mse=0.12660968
+candidate=checkpoint-10 iteration=10 selection_mse=0.12589326
+candidate=checkpoint-25 iteration=25 selection_mse=0.12563152
+candidate=final iteration=25 selection_mse=0.12563152
+candidate=checkpoint-50 iteration=50 not reached (the optimizer stopped first, no score)
+candidate=checkpoint-100 iteration=100 not reached (the optimizer stopped first, no score)
+candidate=checkpoint-200 iteration=200 not reached (the optimizer stopped first, no score)
+candidate=checkpoint-400 iteration=400 not reached (the optimizer stopped first, no score)
+selected=checkpoint-25 selection_mse=0.12563152
+final_iterate selection_mse=0.12563152
+selected_passes_gates=true (smoke match not run for the selected candidate)
+checkpoint_iterations_fixed_in_advance=[5, 10, 25, 50, 100, 200, 400]
+production_rescore=unavailable: the selected candidate changes parameters that production cannot take through --param-overrides (tables or terms without an override key); the parity of the selection set at the production parameters is the basis of the selection
+exported=tuned_params.txt is the selected candidate (checkpoint-25), the lowest selection-set MSE, not the final iterate
+final_iterate=final_iterate_params.txt is the final iterate (iteration 25), written beside the export for comparison and not exported
