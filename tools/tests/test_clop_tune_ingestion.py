@@ -305,7 +305,11 @@ class ScriptExecution(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
 
-    def run_clop(self, log_text, pgn_text, *, stub_exit=0, games=30, csv="clop_test.csv", existing_csv=None, rename=True):
+    def run_clop(self, log_text, pgn_text, *, stub_exit=0, games=30, csv="clop_test.csv", existing_csv=None, rename=True,
+                 extra_args=None, omit_args=()):
+        # #410: the script refuses to start unless it is told it is not qualified for tuning, so every run here
+        # passes the acknowledgement unless a test leaves it out.
+        extra_args = {"AcknowledgeUnqualified": True, **(extra_args or {})}
         tmp = Path(self._tmp.name)
         out = tmp / "out"
         out.mkdir(exist_ok=True)
@@ -325,6 +329,9 @@ class ScriptExecution(unittest.TestCase):
         script_args = {"Params": str(tmp / "params.json"), "BaselineJar": str(tmp / "baseline.jar"),
                        "CandidateJar": str(tmp / "candidate.jar"), "Iterations": 100, "GamesPerIteration": games,
                        "CutechessPath": str(STUB), "OutputDir": str(out), "CsvFile": csv, "Concurrency": 2}
+        script_args.update(extra_args or {})
+        for name in omit_args:
+            del script_args[name]
         wrapper = ("$PSStyle.OutputRendering = 'PlainText'; $ErrorView = 'NormalView'; "
                    "$a = $env:CLOP_ARGS | ConvertFrom-Json -AsHashtable; & $env:CLOP_SCRIPT @a; "
                    "if ($LASTEXITCODE) { exit $LASTEXITCODE }")
@@ -406,6 +413,19 @@ class ScriptExecution(unittest.TestCase):
         done, out = self.run_clop(HEAD_LOG, HEAD_PGN, games=15)
         self.assertNotEqual(0, done.returncode, done.stdout + done.stderr)
         self.assertIn("must be an even number", self.printed(done), done.stdout + done.stderr)
+        self.assertFalse((out / "clop_test.csv").exists())
+
+    def test_without_the_acknowledgement_the_script_refuses_before_any_match(self):
+        done, out = self.run_clop(HEAD_LOG, HEAD_PGN, extra_args={"AcknowledgeUnqualified": False})
+        self.assertNotEqual(0, done.returncode, done.stdout + done.stderr)
+        self.assertIn("not qualified for tuning (#410)", self.printed(done), done.stdout + done.stderr)
+        self.assertFalse((out / "clop_test.csv").exists())
+        self.assertFalse((out / "clop_iteration.log").exists(), "no match was started")
+
+    def test_the_stale_parameter_file_is_not_picked_up_by_default(self):
+        done, out = self.run_clop(HEAD_LOG, HEAD_PGN, omit_args=("Params",))
+        self.assertNotEqual(0, done.returncode, done.stdout + done.stderr)
+        self.assertIn("-Params must be passed explicitly", self.printed(done), done.stdout + done.stderr)
         self.assertFalse((out / "clop_test.csv").exists())
 
     def test_a_result_file_with_the_old_header_is_never_appended_to(self):

@@ -1,0 +1,27 @@
+{
+  "what": "The preregistered decision rule run by `reference_label_audit.py analyze` on the full 76,673 position frame with synthetic reference targets built from the static evaluations. No engine was started and no reference label exists. Each target replaces the white point of view centipawn score of every position with the value shown, so the check exercises the statistic and the rule only.",
+  "frame_evals_sha256": "982c16d7",
+  "a0_overall_effect": 0.00088765,
+  "quarter_of_a0_overall_effect": 0.00022191,
+  "targets": {
+    "tempo_17_evaluation": {
+      "all": {"delta": 0.00029087, "lo": 0.00028967, "hi": 0.00029205},
+      "E1_early_balanced_adjudicated": {"delta": 0.00030836, "lo": 0.00030497, "hi": 0.00031184},
+      "E2_far_from_end_balanced_adjudicated": {"delta": 0.0003046, "lo": 0.00029893, "hi": 0.00031027},
+      "outcome": "present, E1 and E2 persist"
+    },
+    "tempo_30_evaluation": {
+      "all": {"delta": -0.00029386, "lo": -0.00029504, "hi": -0.00029264},
+      "E1_early_balanced_adjudicated": {"delta": -0.00033581, "lo": -0.00033643, "hi": -0.00033518},
+      "E2_far_from_end_balanced_adjudicated": {"delta": -0.00033554, "lo": -0.0003369, "hi": -0.00033423},
+      "outcome": "reversed, no cell classified"
+    },
+    "midpoint_of_the_two_evaluations": {
+      "all": {"delta": -7.1e-07, "lo": -9.7e-07, "hi": -4.5e-07},
+      "E1_early_balanced_adjudicated": {"delta": -6.77e-06, "lo": -7.56e-06, "hi": -5.98e-06},
+      "E2_far_from_end_balanced_adjudicated": {"delta": -7.88e-06, "lo": -9.05e-06, "hi": -6.63e-06},
+      "outcome": "absent, no cell classified"
+    }
+  },
+  "reading": "When the reference equals one of the two evaluations, the other one loses by about 0.0003 in MSE, which is above the 0.000222 bound, so 'absent' is reachable only when the reference sits near the midpoint between the two TEMPO values. The synthetic targets are noise free, so these intervals are far narrower than any real run will give."
+}
