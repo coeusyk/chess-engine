@@ -1,0 +1,57 @@
+{
+  "runs": [
+    {
+      "id": "phase21-stage6",
+      "root": "native-results",
+      "path": "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn",
+      "role": "train"
+    },
+    {
+      "id": "mate-tt-337",
+      "root": "wsl-output",
+      "path": "mate-tt-sprt-2026-11-28/match.pgn",
+      "role": "train"
+    },
+    {
+      "id": "see-262",
+      "root": "native-results",
+      "path": "see-262/20261123T114009/match.pgn",
+      "role": "train"
+    },
+    {
+      "id": "tt-266",
+      "root": "native-results",
+      "path": "tt-266/20261124T120052/match.pgn",
+      "role": "train"
+    },
+    {
+      "id": "fixed-260",
+      "root": "native-results",
+      "path": "vex-followup/20261127T0100Z/fixed-260/match.pgn",
+      "role": "train"
+    },
+    {
+      "id": "aa-1000",
+      "root": "native-results",
+      "path": "vex-followup/20261124T1102Z/aa1000/match.pgn",
+      "role": "train",
+      "engine_identity": {
+        "commit": "5334636128fb166d5256d37b417db688de073822",
+        "jar_sha256": "ec8cea6d2bd7439b2933321c3e81fca03c2cda2f342cccfeaac52028a0f80a1f",
+        "evidence": "docs/engineering/investigations/2026-11-24-wsl2-operational-qualification.md names this jar hash and source commit; the run folder's launcher-provenance.json records the same hash for both engines"
+      }
+    },
+    {
+      "id": "singular-296",
+      "root": "native-results",
+      "path": "vex-followup/20261124T1102Z/singular-296/match.pgn",
+      "role": "confirm"
+    },
+    {
+      "id": "pr315-sprt",
+      "root": "native-runs",
+      "path": "pr315-sprt-2026-11-29/out/match.pgn",
+      "role": "confirm"
+    }
+  ]
+}
