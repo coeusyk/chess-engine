@@ -382,6 +382,23 @@ class LauncherParameterFiles(unittest.TestCase):
         with self.assertRaisesRegex(fcm.LauncherError, "applied"):
             fcm.verify_param_overrides(args, {0: str(f)})
 
+    @unittest.skipUnless(os.environ.get("VEX_ENGINE_JAR"), "set VEX_ENGINE_JAR to a built engine-uci jar to check the echo against the real engine")
+    def test_the_real_engine_echoes_rejects_and_warns_as_the_check_expects(self):
+        jar, folder = os.environ["VEX_ENGINE_JAR"], Path(tempfile.mkdtemp(prefix="spsa-echo-"))
+        self.addCleanup(shutil.rmtree, folder, True)
+        f = folder / "o.txt"
+
+        def trial(text):
+            f.write_text(text, encoding="utf-8")
+            args = fcm.build_arguments("java", jar, jar, "5+0.05", 4, 1, 1, [], [], "m.pgn", None, "random", 1, str(f), None)
+            return fcm.verify_param_overrides(args, {0: str(f)})
+
+        self.assertEqual({"ATK_WEIGHT_KNIGHT": 7, "TEMPO": 18}, trial("ATK_WEIGHT_KNIGHT=7\nTEMPO=18\n")["new"]["applied"])
+        for text, message in (("NOT_A_KEY=1\n", "exited with 2"), ("ATK_WEIGHT_KNIGHT=99999\n", "exited with 2"),
+                              ("CONTEMPT_VALUE=5\n", "ignores a parameter")):
+            with self.assertRaisesRegex(fcm.LauncherError, message):
+                trial(text)
+
     def test_the_launcher_plays_nothing_when_the_check_fails(self):
         bench = Bench(self, engine_mode="ignore")
         plus = bench.dir / "plus.txt"

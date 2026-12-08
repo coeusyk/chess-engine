@@ -40,7 +40,7 @@ python3 tools/spsa_tune.py summary --run-dir RUN
 
 ## 5. What was tested offline
 
-`tools/tests/test_spsa_tune.py` runs 34 tests with no engine and no Cute Chess. The simulated match writes a Cute Chess style log and PGN that `match_validation.py` accepts.
+`tools/tests/test_spsa_tune.py` runs 34 tests (35 with the optional real-engine test) with no engine and no Cute Chess. The simulated match writes a Cute Chess style log and PGN that `match_validation.py` accepts.
 
 - Twenty seeds (1 to 20), fixed before the run, drive the loop on a simulated model with a 190 Elo defect on one parameter and a 2,000 game budget. Each of them recovers at least half of the defect in the model's true Elo. This shows the update rule, scaling and bookkeeping work on a surface where the answer is known. It says nothing about the real engine.
 - `OfflineQualification` runs the #437 acceptance rules on simulated matches of the pre-registered sizes: a 1,000 game null match through the loop's own path, then a 100 game confirmation, the loop on 2,000 games (31 iterations of 64, 1,984 games counted) and a 400 game end match. The harness has no simulated mode of its own (it reads finished logs), so these runs feed it generated logs. Passing shows the plumbing and the rules fit together. It does not qualify the loop.
@@ -82,7 +82,7 @@ The assumed overhead and the 1,500 games per hour are to be replaced by the figu
 
 ## 7. Known limits
 
-- The loop has not played a real game. The echo check was tested against a test double of the engine's output format, and the format was read from `UciApplication` and `EvalParams.loadOverrides`.
+- The loop has not played a real game. The echo check is tested against a double of the engine's output in the default suite. One extra test (`VEX_ENGINE_JAR` set to a built engine-uci jar) runs it against the real engine and was run once against a develop build at `72bfd58`: a valid file echoed exactly, an unknown key and an out-of-range value exited with 2, and `CONTEMPT_VALUE` produced the ignored-parameter warning. No search was run, only startup with `uci` and `quit`.
 - The argument manifest and provenance files of `tools/fixed_count_match.py` (executable, arguments, jar paths) carry absolute paths of the run, as they did before this change. They sit in the run's archive folders and not in `spsa-log.jsonl`, and they are not rewritten here.
 - Windows needs `msvcrt` for the log lock and has not been exercised.
 - A wall-clock limit per iteration is not imposed by the loop. Cute Chess time controls bound each game, and the launcher's stop file (`<log>.stop`, `tools/match_stop.py`) stops a running match, which is then an interrupted match and a discard.
