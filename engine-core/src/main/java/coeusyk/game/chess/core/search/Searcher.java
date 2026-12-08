@@ -57,18 +57,15 @@ public class Searcher {
     // (one ply less when improving) is returned without a search. Untuned starting point, see dev-entries.
     private static final int RFP_MAX_DEPTH = 6;
     private static final int RFP_MARGIN = 80;
-    // -Dvex.rfp=off starts every Searcher with reverse futility pruning disabled. It exists so the
-    // benchmark can run a configuration comparable to the pre-RFP NPS floor (CLAUDE.md section 4); the
-    // default is on and nothing else reads it.
-    private static final boolean RFP_DEFAULT_ENABLED = !"off".equalsIgnoreCase(System.getProperty("vex.rfp", "on"));
+    // -Dvex.rfp=off (or -Dvex.off=rfp) starts every Searcher with reverse futility pruning disabled, see
+    // SearchSwitches. The default is on.
     static final int NO_REVERSE_FUTILITY_CUT = Integer.MIN_VALUE;
     // Late move pruning: at a non-PV node with 1 to 3 plies left, a quiet move that comes late in the ordering is
     // skipped without a search. The quiet-move counts are the established ones (Ethereal) for depth 1 to 3, in
     // position 0 for a node that is not improving and in position 1 for one that is; they are not tuned here.
-    // -Dvex.lmp=off disables it, so a benchmark or a match can compare against the same jar without it.
+    // -Dvex.lmp=off (or -Dvex.off=lmp) disables it, so a benchmark or a match can compare against the same jar without it.
     private static final int LMP_MAX_DEPTH = 3;
     private static final int[][] LMP_QUIET_COUNTS = {{0, 2, 3, 5}, {0, 5, 7, 11}};
-    private static final boolean LMP_DEFAULT_ENABLED = !"off".equalsIgnoreCase(System.getProperty("vex.lmp", "on"));
     private static final int MAX_CHECK_EXTENSIONS = 16;
     private static final int SINGULAR_DEPTH_THRESHOLD = 8;
     private static final int SINGULAR_MARGIN_PER_PLY = 8;
@@ -182,14 +179,21 @@ public class Searcher {
     private final boolean lmrEnabled;
     private final boolean futilityRazoringEnabled;
     private final boolean checkExtensionsEnabled;
-    private final boolean singularExtensionsEnabled = true;
+    // The feature switches below are copied from SearchSwitches once, at construction, so the search reads no property.
+    // Razoring and futility keep the bundle flag above (the constructor argument) and are also separate switches.
+    private final boolean razoringEnabled;
+    private final boolean futilityEnabled;
+    private final boolean losingCapturePruningEnabled;
+    private final boolean singularExtensionsEnabled;
+    private final boolean correctionHistoryEnabled;
+    private final boolean quietHistoryUpdatesEnabled;
+    private final boolean quiescenceDeltaPruningEnabled;
+    private final boolean quiescenceSeeEnabled;
     private boolean seeEnabled = true;
     // -Dvex.partialroot=off turns the use of an exact partial root result off, for A/B measurement of #356.
-    private static final boolean PARTIAL_ROOT_DEFAULT_ENABLED =
-            !"off".equalsIgnoreCase(System.getProperty("vex.partialroot", "on"));
-    private boolean partialRootResultEnabled = PARTIAL_ROOT_DEFAULT_ENABLED;
-    private boolean reverseFutilityEnabled = RFP_DEFAULT_ENABLED;
-    private boolean lateMovePruningEnabled = LMP_DEFAULT_ENABLED;
+    private boolean partialRootResultEnabled;
+    private boolean reverseFutilityEnabled;
+    private boolean lateMovePruningEnabled;
     private long lmpSkips;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
@@ -301,12 +305,40 @@ public class Searcher {
             boolean futilityRazoringEnabled,
             boolean checkExtensionsEnabled
     ) {
+        this(moveOrderingEnabled, aspirationWindowsEnabled, nullMovePruningEnabled, lmrEnabled,
+                futilityRazoringEnabled, checkExtensionsEnabled, SearchSwitches.current());
+    }
+
+    /**
+     * The constructor flags and the JVM level {@link SearchSwitches} are ANDed: a feature runs only when both allow it.
+     * Tests pass their own switches here so one feature can be turned off without a new JVM.
+     */
+    Searcher(
+            boolean moveOrderingEnabled,
+            boolean aspirationWindowsEnabled,
+            boolean nullMovePruningEnabled,
+            boolean lmrEnabled,
+            boolean futilityRazoringEnabled,
+            boolean checkExtensionsEnabled,
+            SearchSwitches switches
+    ) {
         this.moveOrderingEnabled = moveOrderingEnabled;
-        this.aspirationWindowsEnabled = aspirationWindowsEnabled;
-        this.nullMovePruningEnabled = nullMovePruningEnabled;
-        this.lmrEnabled = lmrEnabled;
+        this.aspirationWindowsEnabled = aspirationWindowsEnabled && switches.on(SearchSwitches.Feature.ASPIRATION);
+        this.nullMovePruningEnabled = nullMovePruningEnabled && switches.on(SearchSwitches.Feature.NMP);
+        this.lmrEnabled = lmrEnabled && switches.on(SearchSwitches.Feature.LMR);
         this.futilityRazoringEnabled = futilityRazoringEnabled;
-        this.checkExtensionsEnabled = checkExtensionsEnabled;
+        this.checkExtensionsEnabled = checkExtensionsEnabled && switches.on(SearchSwitches.Feature.CHECK_EXT);
+        this.razoringEnabled = switches.on(SearchSwitches.Feature.RAZORING);
+        this.futilityEnabled = switches.on(SearchSwitches.Feature.FUTILITY);
+        this.losingCapturePruningEnabled = switches.on(SearchSwitches.Feature.SEE_PRUNE);
+        this.singularExtensionsEnabled = switches.on(SearchSwitches.Feature.SINGULAR);
+        this.correctionHistoryEnabled = switches.on(SearchSwitches.Feature.CORR_HIST);
+        this.quietHistoryUpdatesEnabled = switches.on(SearchSwitches.Feature.QUIET_HIST);
+        this.quiescenceDeltaPruningEnabled = switches.on(SearchSwitches.Feature.Q_DELTA);
+        this.quiescenceSeeEnabled = switches.on(SearchSwitches.Feature.Q_SEE);
+        this.partialRootResultEnabled = switches.on(SearchSwitches.Feature.PARTIAL_ROOT);
+        this.reverseFutilityEnabled = switches.on(SearchSwitches.Feature.RFP);
+        this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
     }
 
     /**
@@ -359,6 +391,40 @@ public class Searcher {
 
     long lateMovePruningSkipsForTesting() {
         return lmpSkips;
+    }
+
+    // Test-only views of the feature gates. They call the same predicates the search calls, so a test can tell which
+    // switch each gate answers to (SearchSwitchExclusivityTest). Nothing here runs during a search.
+
+    boolean canApplyRazoringForTesting(int depth, int alpha, int beta, boolean isPvNode, boolean inCheck, int staticEval) {
+        return canApplyRazoring(depth, alpha, beta, isPvNode, inCheck, staticEval);
+    }
+
+    boolean canApplyFutilityPruningForTesting(int depth, int alpha, int beta, int staticEval, boolean isPvNode,
+                                              boolean sideToMoveInCheck, boolean isQuiet, boolean moveGivesCheck) {
+        return canApplyFutilityPruning(depth, alpha, beta, staticEval, isPvNode, sideToMoveInCheck, isQuiet,
+                moveGivesCheck);
+    }
+
+    boolean canPruneLosingCaptureForTesting(int depth, boolean isLosingCapture, boolean isPvNode,
+                                            boolean sideToMoveInCheck, boolean moveGivesCheck) {
+        return canPruneLosingCapture(depth, isLosingCapture, isPvNode, sideToMoveInCheck, moveGivesCheck);
+    }
+
+    boolean aspirationWindowsEnabledForTesting() {
+        return aspirationWindowsEnabled;
+    }
+
+    /** True when the correction history holds any non-zero entry, that is, when the search has written to it. */
+    boolean correctionHistoryWrittenForTesting() {
+        for (int[] side : correctionHistory) {
+            for (int value : side) {
+                if (value != 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public void setTranspositionTableSizeMb(int sizeMb) {
@@ -512,14 +578,24 @@ public class Searcher {
         timeManager.startNow();
         this.timeManager = timeManager;
         BooleanSupplier softStop = () -> externalStop.getAsBoolean() || timeManager.shouldStopSoft();
-        // The stop flag is read at every poll. The clock is read at the first poll, which the loop head makes before
-        // the first iteration, and then once in 1024 polls (about a millisecond of search), because nanoTime costs
-        // about thirty times the flag. An expired clock stays expired.
-        int[] polls = {0};
+        // The stop flag is read at every poll. The clock is read at every one of the first 1024 polls, which covers the
+        // loop head before the first iteration and the whole of a depth 1 search (about 60 polls from the start
+        // position), so the hard limit is enforced inside the first iteration. After that it is read once in 1024
+        // polls (about a millisecond of search), because nanoTime costs about thirty times the flag. The unthrottled
+        // reads add about 25 microseconds per search. An expired clock stays expired.
+        return iterativeDeepening(board, maxDepth, softStop, throttledHardStop(timeManager, externalStop, new long[1]),
+                listener);
+    }
+
+    /**
+     * Hard stop of the timed path. {@code polls} is the poll counter, a long so that it cannot wrap to a negative value
+     * (an int would reach that after about 2^31 polls of a long ponder or movetime search, and the window test below
+     * would then read the clock at every poll again). It is a parameter so that a test can seed it.
+     */
+    static BooleanSupplier throttledHardStop(TimeManager timeManager, BooleanSupplier externalStop, long[] polls) {
         boolean[] expired = {false};
-        BooleanSupplier hardStop = () -> externalStop.getAsBoolean() || expired[0]
-                || ((polls[0]++ & 1023) == 0 && (expired[0] = timeManager.shouldStopHard()));
-        return iterativeDeepening(board, maxDepth, softStop, hardStop, listener);
+        return () -> externalStop.getAsBoolean() || expired[0]
+                || ((polls[0]++ < 1024 || (polls[0] & 1023) == 1) && (expired[0] = timeManager.shouldStopHard()));
     }
 
     public SearchResult iterativeDeepening(
@@ -1313,7 +1389,9 @@ public class Searcher {
         int pawnKey = (int)(((board.getWhitePawns() ^ board.getBlackPawns()) * 0x9E3779B97F4A7C15L) >>> 52);
         int staticEvalRaw = staticEval;
         // Apply accumulated correction bias (capped at ±32 cp).
-        staticEval += correctionHistory[colorIdx][pawnKey] / CORRECTION_HISTORY_GRAIN;
+        if (correctionHistoryEnabled) {
+            staticEval += correctionHistory[colorIdx][pawnKey] / CORRECTION_HISTORY_GRAIN;
+        }
 
         // Improving flag: true when eval is higher than 2 plies ago (same mover).
         // Used to tighten LMR when the position is declining.
@@ -1663,9 +1741,11 @@ public class Searcher {
                 if (moveIndex == 1) firstMoveCutoffs++;
                 if (moveOrderingEnabled && isQuietMove(board, move)) {
                     storeKillerMove(ply, move);
-                    updateHistory(move, board, depth);
-                    for (int q = 0; q < quietsTriedCount; q++) {
-                        quietHistory.penalize(board, quietsTriedAtPly[q], depth);
+                    if (quietHistoryUpdatesEnabled) {
+                        updateHistory(move, board, depth);
+                        for (int q = 0; q < quietsTriedCount; q++) {
+                            quietHistory.penalize(board, quietsTriedAtPly[q], depth);
+                        }
                     }
                 }
                 break;
@@ -1693,7 +1773,7 @@ public class Searcher {
 
             // Update correction history: accumulate how much the search
             // score diverges from the raw static eval for this pawn structure.
-            if (!inSingularitySearch && !sideToMoveInCheck) {
+            if (correctionHistoryEnabled && !inSingularitySearch && !sideToMoveInCheck) {
                 int corrError = bestScore - staticEvalRaw;
                 int weight = Math.min(CORRECTION_HISTORY_GRAIN, effectiveDepth * 16);
                 correctionHistory[colorIdx][pawnKey] = Math.max(-CORRECTION_HISTORY_MAX,
@@ -1779,7 +1859,7 @@ public class Searcher {
 
     private boolean canApplyRazoring(int depth, int alpha, int beta, boolean isPvNode,
                                       boolean inCheck, int staticEval) {
-        if (!futilityRazoringEnabled || isPvNode) {
+        if (!futilityRazoringEnabled || !razoringEnabled || isPvNode) {
             return false;
         }
 
@@ -1806,7 +1886,8 @@ public class Searcher {
             boolean isQuiet,
             boolean moveGivesCheck
     ) {
-        if (!futilityRazoringEnabled || isPvNode || sideToMoveInCheck || !isQuiet || moveGivesCheck) {
+        if (!futilityRazoringEnabled || !futilityEnabled || isPvNode || sideToMoveInCheck || !isQuiet
+                || moveGivesCheck) {
             return false;
         }
 
@@ -1844,7 +1925,7 @@ public class Searcher {
             boolean sideToMoveInCheck,
             boolean moveGivesCheck
     ) {
-        if (!isLosingCapture) {
+        if (!isLosingCapture || !losingCapturePruningEnabled) {
             return false;
         }
 
@@ -2244,7 +2325,7 @@ public class Searcher {
 
         // Delta pruning: enabled when not in a mate window and enough pieces remain
         // to avoid endgame horizon errors (e.g. KBvKN or KBNK insufficient-material cases).
-        boolean deltaPruningAllowed = !isMateWindow(alpha, beta)
+        boolean deltaPruningAllowed = quiescenceDeltaPruningEnabled && !isMateWindow(alpha, beta)
                 && Long.bitCount(board.getAllOccupancy()) > DELTA_MIN_PIECE_COUNT;
 
         // Node-level big-delta check: if even capturing the most valuable piece
@@ -2272,7 +2353,7 @@ public class Searcher {
         int qCount = 0;
         for (int i = 0; i < stage1Raw; i++) {
             int qm = allQMoves[i];
-            if (seeEnabled && moveOrderer.isCapture(board, qm)
+            if (seeEnabled && quiescenceSeeEnabled && moveOrderer.isCapture(board, qm)
                     && staticExchangeEvaluator.evaluate(board, qm) < 0) {
                 continue;
             }
@@ -2321,7 +2402,7 @@ public class Searcher {
         int totalCount = pawnStart;
         for (int i = pawnStart; i < pawnEnd; i++) {
             int qm = allQMoves[i];
-            if (seeEnabled && moveOrderer.isCapture(board, qm)
+            if (seeEnabled && quiescenceSeeEnabled && moveOrderer.isCapture(board, qm)
                     && staticExchangeEvaluator.evaluate(board, qm) < 0) {
                 continue;
             }
@@ -2523,7 +2604,8 @@ public class Searcher {
             return false;
         }
 
-        return !seeEnabled || !moveOrderer.isCapture(board, move) || staticExchangeEvaluator.evaluate(board, move) >= 0;
+        return !seeEnabled || !quiescenceSeeEnabled || !moveOrderer.isCapture(board, move)
+                || staticExchangeEvaluator.evaluate(board, move) >= 0;
     }
 
     private boolean isQuiescenceMove(Board board, int move) {

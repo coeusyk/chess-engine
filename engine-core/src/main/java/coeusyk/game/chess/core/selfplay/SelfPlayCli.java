@@ -4,6 +4,7 @@ import coeusyk.game.chess.core.eval.nnue.NnueEvaluator;
 import coeusyk.game.chess.core.eval.nnue.NnueNetwork;
 import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.search.Searcher;
+import coeusyk.game.chess.core.search.SearchSwitches;
 import coeusyk.game.chess.core.selfplay.vspr.GameFrame;
 import coeusyk.game.chess.core.selfplay.vspr.OpaqueConfig;
 import coeusyk.game.chess.core.selfplay.vspr.SearchBudgetKind;
@@ -42,6 +43,13 @@ public final class SelfPlayCli {
     }
 
     public static void main(String[] args) {
+        // Fail closed: a bad vex.* search switch stops generation before anything is searched or written.
+        try {
+            SearchSwitches.current();
+        } catch (IllegalArgumentException e) {
+            System.err.println("error: " + e.getMessage());
+            System.exit(2);
+        }
         try {
             int exitCode = run(args);
             if (exitCode != 0) {

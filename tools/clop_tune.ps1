@@ -4,6 +4,14 @@
     CLOP (Confident Local Optimization) — fixed-baseline methodology.
 
 .DESCRIPTION
+    NOT QUALIFIED FOR TUNING (#410). Do not use this script to tune. Its update rule keeps the best of many noisy
+    measurements: at 16 games per iteration one measurement has a standard deviation of about 71 Elo, so the best of
+    300 draws is mostly noise, and in a simulation at equal game budgets it returned a vector worse than the baseline
+    in 77 to 83 percent of runs. It has not passed a null match or a planted-defect run, and the starting values in
+    tools/clop_params.json match no production state. The script refuses to run unless -AcknowledgeUnqualified is
+    passed, which exists for the supervised check of the result ingestion (#423) and nothing else, and it has no
+    default for -Params so that the stale file is never picked up silently.
+
     Tunes evaluation parameters by running engine-vs-engine matches.  Each iteration:
       1. Samples a candidate parameter vector (Gaussian around current best, σ=(max-min)/6).
       2. Writes the vector to a temp override file.
@@ -33,7 +41,11 @@
 .PARAMETER Params
     Path to a JSON file describing parameters. Each entry must have:
     { "name": "TEMPO", "current": 21, "min": 5, "max": 40, "step": 1 }
-    Default: tools/clop_params.json (relative to script location).
+    No default: tools/clop_params.json carries starting values that match no production state (#410).
+
+.PARAMETER AcknowledgeUnqualified
+    Required. States that this script is not qualified for tuning (see DESCRIPTION) and is being run for the
+    supervised check of the result ingestion only.
 
 .PARAMETER BaselineJar
     Path to the frozen baseline JAR. No default is shipped in the repo (old
@@ -80,20 +92,17 @@
     FOR FINAL CONFIRMATION ONLY. Does not bypass Iterations < 100.
 
 .EXAMPLE
-    # Explicit settings
+    # Supervised check of the result ingestion (#423) only. Not a tuning run.
     .\clop_tune.ps1 `
-        -Params              .\clop_params.json `
+        -AcknowledgeUnqualified `
+        -Params              .\my_params.json `
         -BaselineJar         ..\tools\results\some-frozen-baseline.jar `
-        -Iterations 500      -GamesPerIteration 16 `
+        -Iterations 100      -GamesPerIteration 16 `
         -TimeControl "10+0.1"
-
-.EXAMPLE
-    # Slow confirmation run after convergence
-    .\clop_tune.ps1 -AllowSlowConfig -GamesPerIteration 100 -TimeControl "30+0.3" -Iterations 50
 #>
 
 param(
-    [string] $Params              = "",   # default set below to PSScriptRoot-relative path
+    [string] $Params              = "",   # no default: see -Params in the help
     [string] $BaselineJar         = "",   # no default -- must be passed explicitly
     [string] $CandidateJar        = "",   # default: auto-detect from engine-uci/target/*-shaded.jar
     [int]    $Iterations          = 300,
@@ -105,11 +114,22 @@ param(
     [string] $OutputDir           = $PSScriptRoot,
     [string] $CsvFile             = "clop_results.csv",
     [int]    $Concurrency         = 0,
-    [switch] $AllowSlowConfig
+    [switch] $AllowSlowConfig,
+    [switch] $AcknowledgeUnqualified
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+
+# #410: refuse before anything else, so no match is started by accident.
+if (-not $AcknowledgeUnqualified) {
+    Write-Error "[CLOP] This script is not qualified for tuning (#410): its update rule selects noise, and it has passed neither a null match nor a planted-defect run. Pass -AcknowledgeUnqualified only for the supervised check of the result ingestion (#423)."
+    exit 1
+}
+if ([string]::IsNullOrEmpty($Params)) {
+    Write-Error "[CLOP] -Params must be passed explicitly: tools/clop_params.json carries starting values that match no production state (#410)."
+    exit 1
+}
 
 # Resolve cutechess-cli: -CutechessPath takes precedence, then $env:CUTECHESS, then PATH.
 if ($CutechessPath -eq "cutechess-cli") {
@@ -128,9 +148,6 @@ if (-not (Test-Path $CutechessPath -ErrorAction SilentlyContinue) -and -not (Get
 # -----------------------------------------------------------------------
 # 1a. Apply defaults for paths that were not specified
 # -----------------------------------------------------------------------
-if ([string]::IsNullOrEmpty($Params)) {
-    $Params = Join-Path $PSScriptRoot 'clop_params.json'
-}
 if ([string]::IsNullOrEmpty($CandidateJar)) {
     $pattern = Join-Path $PSScriptRoot '..' 'engine-uci' 'target' '*-shaded.jar'
     $found = Get-Item $pattern -ErrorAction SilentlyContinue | Select-Object -Last 1
