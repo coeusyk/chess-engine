@@ -1,0 +1,326 @@
+package coeusyk.game.chess.tuner;
+
+import coeusyk.game.chess.core.eval.Evaluator;
+import coeusyk.game.chess.core.models.Board;
+import coeusyk.game.chess.core.models.Piece;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.IntStream;
+
+/**
+ * Candidate selection for a Texel run (#411). The optimizer records checkpoints at iteration boundaries fixed in advance,
+ * and the checkpoint with the lowest MSE on a held-out selection set is chosen, with the final iterate reported beside it.
+ *
+ * <p>The selection set is carved from the train partition by game, so no game has positions on both sides of the cut. The
+ * validation partition stays with K calibration and the test partition is never passed in here, so nothing in this class
+ * can read it. Scoring uses the tuner's integer static evaluator, which is accepted for selection only where {@link #parity}
+ * shows that it equals the production {@link Evaluator} exactly on the selection set at the production parameters.
+ */
+final class SelectionProtocol {
+
+    /** Iteration boundaries recorded by default, chosen before any run. Iteration 0 (the start) is always a candidate. */
+    static final int[] DEFAULT_CHECKPOINTS = {5, 10, 25, 50, 100, 200, 400};
+    static final int DEFAULT_SELECTION_PERCENT = 10;
+    static final long DEFAULT_SELECTION_SEED = 411L;
+
+    private SelectionProtocol() {}
+
+    // -----------------------------------------------------------------------
+    // Provenance and the carve by game
+    // -----------------------------------------------------------------------
+
+    /**
+     * Reads the per-position provenance of a corpus build (one JSON object per line with {@code fen4} and {@code game_uids})
+     * into position key to game uids. Only those two fields are read, so the file is streamed without a JSON library.
+     */
+    static Map<String, String[]> loadProvenance(Path jsonl) throws IOException {
+        Map<String, String[]> out = new HashMap<>();
+        try (BufferedReader reader = Files.newBufferedReader(jsonl, StandardCharsets.UTF_8)) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.isBlank()) continue;
+                String fen4 = stringField(line, "\"fen4\": \"");
+                String[] uids = arrayField(line, "\"game_uids\": [");
+                if (fen4 == null || uids == null) {
+                    throw new IllegalArgumentException("provenance line without fen4 or game_uids: "
+                            + line.substring(0, Math.min(80, line.length())));
+                }
+                out.put(PositionLoader.positionKey(fen4), uids);
+            }
+        }
+        return out;
+    }
+
+    private static String stringField(String line, String marker) {
+        int at = line.indexOf(marker);
+        if (at < 0) return null;
+        int start = at + marker.length();
+        int end = line.indexOf('"', start);
+        return end < 0 ? null : line.substring(start, end);
+    }
+
+    private static String[] arrayField(String line, String marker) {
+        int at = line.indexOf(marker);
+        if (at < 0) return null;
+        int start = at + marker.length();
+        int end = line.indexOf(']', start);
+        if (end < 0) return null;
+        String body = line.substring(start, end).strip();
+        if (body.isEmpty()) return new String[0];
+        String[] parts = body.split(",");
+        for (int i = 0; i < parts.length; i++) parts[i] = parts[i].strip().replace("\"", "");
+        return parts;
+    }
+
+    /**
+     * A game is a selection game when the first 8 bytes of SHA-256("{seed}:{uid}"), read as an unsigned big-endian number,
+     * leave a remainder below {@code percent} modulo 100. The rule is stated in the manifest so it can be reproduced outside Java.
+     */
+    static boolean isSelectionGame(String uid, long seed, int percent) {
+        try {
+            byte[] d = MessageDigest.getInstance("SHA-256").digest((seed + ":" + uid).getBytes(StandardCharsets.UTF_8));
+            long v = 0;
+            for (int i = 0; i < 8; i++) v = (v << 8) | (d[i] & 0xffL);
+            return Long.remainderUnsigned(v, 100) < percent;
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** What the cut did, written next to the run so the selection set can be rebuilt and checked. */
+    record Manifest(long seed, int percent, int trainIn, int fitPositions, int selectionPositions, int droppedMixed,
+                    int droppedNoProvenance, int selectionGames, int fitGames, String selectionSha256) {
+        String toText() {
+            return String.format(Locale.ROOT,
+                    "rule=a game is a selection game when the first 8 bytes of SHA-256(\"<seed>:<game uid>\") read as an unsigned big-endian number, modulo 100, are below <percent>%n"
+                    + "rule_positions=a train position goes to the selection set when every game it occurs in is a selection game, to the fit set when none is, and is dropped otherwise%n"
+                    + "seed=%d%npercent=%d%ntrain_positions_in=%d%nfit_positions=%d%nselection_positions=%d%n"
+                    + "dropped_mixed_games=%d%ndropped_no_provenance=%d%nselection_games=%d%nfit_games=%d%n"
+                    + "selection_sha256=%s%n",
+                    seed, percent, trainIn, fitPositions, selectionPositions, droppedMixed, droppedNoProvenance,
+                    selectionGames, fitGames, selectionSha256);
+        }
+    }
+
+    record Carve(List<LabelledPosition> fit, List<LabelledPosition> selection, Manifest manifest) {}
+
+    /**
+     * Splits {@code train} into the fit set and the selection set by game. A position that occurs in games of both kinds is
+     * dropped from both, and so is a position the provenance does not know, so no game can contribute to both sides.
+     */
+    static Carve carve(List<LabelledPosition> train, Map<String, String[]> gamesByPosition, long seed, int percent) {
+        if (percent <= 0 || percent >= 50) {
+            throw new IllegalArgumentException("the selection percent must be in 1..49, got " + percent);
+        }
+        List<LabelledPosition> fit = new ArrayList<>();
+        List<LabelledPosition> selection = new ArrayList<>();
+        Set<String> selectionGames = new HashSet<>();
+        Set<String> fitGames = new HashSet<>();
+        TreeSet<String> selectionKeys = new TreeSet<>();
+        int mixed = 0, unknown = 0;
+        Map<String, Boolean> verdicts = new HashMap<>();
+        for (LabelledPosition lp : train) {
+            String key = PositionLoader.positionKey(lp.pos().fen());
+            String[] uids = gamesByPosition.get(key);
+            if (uids == null || uids.length == 0) { unknown++; continue; }
+            int chosen = 0;
+            for (String uid : uids) {
+                if (verdicts.computeIfAbsent(uid, u -> isSelectionGame(u, seed, percent))) chosen++;
+            }
+            if (chosen == uids.length) {
+                selection.add(lp);
+                selectionKeys.add(key);
+                selectionGames.addAll(Arrays.asList(uids));
+            } else if (chosen == 0) {
+                fit.add(lp);
+                fitGames.addAll(Arrays.asList(uids));
+            } else {
+                mixed++;
+            }
+        }
+        if (!java.util.Collections.disjoint(selectionGames, fitGames)) {
+            throw new IllegalStateException("a game landed on both sides of the cut");
+        }
+        Manifest manifest = new Manifest(seed, percent, train.size(), fit.size(), selection.size(), mixed, unknown,
+                selectionGames.size(), fitGames.size(), sha256(String.join("\n", selectionKeys)));
+        return new Carve(java.util.Collections.unmodifiableList(fit), java.util.Collections.unmodifiableList(selection), manifest);
+    }
+
+    static String sha256(String text) {
+        try {
+            byte[] d = MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(64);
+            for (byte b : d) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Parity of the integer static evaluator with the production evaluator
+    // -----------------------------------------------------------------------
+
+    record Difference(String fen, int production, int tuner) {}
+
+    record Parity(int compared, int differing, int maxAbsDifference, List<Difference> first) {
+        boolean exact() { return differing == 0; }
+
+        String toText() {
+            StringBuilder sb = new StringBuilder(String.format(Locale.ROOT,
+                    "positions_compared=%d%npositions_differing=%d%nmax_abs_difference_cp=%d%n", compared, differing, maxAbsDifference));
+            for (Difference d : first) sb.append(String.format(Locale.ROOT, "first_difference=production %d tuner %d %s%n", d.production(), d.tuner(), d.fen()));
+            return sb.toString();
+        }
+    }
+
+    /**
+     * Compares the production evaluator and the tuner's integer evaluator on every position, both as White-relative integer
+     * centipawns, with the tuner running on {@code params} (the parameters of the production build when the gate is checked).
+     */
+    static Parity parity(List<LabelledPosition> positions, double[] params, int keepFirst) {
+        final int n = positions.size();
+        int[] production = new int[n];
+        int[] tuner = new int[n];
+        ThreadLocal<Evaluator> evaluators = ThreadLocal.withInitial(Evaluator::new);
+        IntStream.range(0, n).parallel().forEach(i -> {
+            Board board = new Board(positions.get(i).pos().fen());
+            int stm = evaluators.get().evaluate(board);
+            production[i] = Piece.isWhite(board.getActiveColor()) ? stm : -stm;
+            tuner[i] = TunerEvaluator.evaluateStatic(board, params);
+        });
+        int differing = 0, max = 0;
+        List<Difference> first = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            if (production[i] == tuner[i]) continue;
+            differing++;
+            max = Math.max(max, Math.abs(production[i] - tuner[i]));
+            if (first.size() < keepFirst) first.add(new Difference(positions.get(i).pos().fen(), production[i], tuner[i]));
+        }
+        return new Parity(n, differing, max, first);
+    }
+
+    // -----------------------------------------------------------------------
+    // Selection among checkpoints
+    // -----------------------------------------------------------------------
+
+    record Candidate(String label, int iteration, double[] rounded, double selectionMse) {}
+
+    record Selection(List<Candidate> candidates, Candidate selected, Candidate finalIterate, double k) {
+        String toText() {
+            StringBuilder sb = new StringBuilder(String.format(Locale.ROOT, "k=%.6f%nselection_metric=static integer evaluator MSE on the selection set%n", k));
+            for (Candidate c : candidates) {
+                sb.append(String.format(Locale.ROOT, "candidate=%s iteration=%d selection_mse=%.8f%n", c.label(), c.iteration(), c.selectionMse()));
+            }
+            sb.append(String.format(Locale.ROOT, "selected=%s selection_mse=%.8f%nfinal_iterate selection_mse=%.8f%n",
+                    selected.label(), selected.selectionMse(), finalIterate.selectionMse()));
+            return sb.toString();
+        }
+    }
+
+    /**
+     * Scores the start, every recorded checkpoint and the final iterate on the selection set at one common K, and selects the
+     * lowest. A tie goes to the earlier iteration. Only the selection set is passed in, so neither the validation nor the test
+     * partition can influence the choice.
+     */
+    static Selection select(double[] start, Map<Integer, TunerRunMetrics.Checkpoint> checkpoints, double[] finalIterate,
+                            int finalIteration, List<LabelledPosition> selectionSet, double k) {
+        List<Candidate> all = new ArrayList<>();
+        all.add(score("start", 0, start, selectionSet, k));
+        for (TunerRunMetrics.Checkpoint cp : checkpoints.values()) {
+            all.add(score("checkpoint-" + cp.iteration(), cp.iteration(), cp.params(), selectionSet, k));
+        }
+        Candidate last = score("final", finalIteration, finalIterate, selectionSet, k);
+        all.add(last);
+        Candidate best = all.get(0);
+        for (Candidate c : all) {
+            if (c.selectionMse() < best.selectionMse() - 1e-15) best = c;
+        }
+        return new Selection(all, best, last, k);
+    }
+
+    private static Candidate score(String label, int iteration, double[] params, List<LabelledPosition> set, double k) {
+        double[] rounded = EvalParams.roundToIntegers(params);
+        return new Candidate(label, iteration, rounded, TunerEvaluator.computeStaticMse(set, rounded, k));
+    }
+
+    // -----------------------------------------------------------------------
+    // Re-scoring with the production evaluator through --param-overrides
+    // -----------------------------------------------------------------------
+
+    /** The production override key of a tuner parameter, or null when production has no override for it (tables, mobility, pawn terms). */
+    static String overrideKey(int idx) {
+        if (idx >= EvalParams.IDX_PASSED_MG_START && idx < EvalParams.IDX_PASSED_MG_START + 6) return "PASSED_MG_" + (idx - EvalParams.IDX_PASSED_MG_START + 1);
+        if (idx >= EvalParams.IDX_PASSED_EG_START && idx < EvalParams.IDX_PASSED_EG_START + 6) return "PASSED_EG_" + (idx - EvalParams.IDX_PASSED_EG_START + 1);
+        switch (idx) {
+            case EvalParams.IDX_SHIELD_RANK2: return "SHIELD_RANK2";
+            case EvalParams.IDX_SHIELD_RANK3: return "SHIELD_RANK3";
+            case 798: return "OPEN_FILE_PENALTY";
+            case 799: return "HALF_OPEN_FILE_PENALTY";
+            case 800: return "ATK_WEIGHT_KNIGHT";
+            case 801: return "ATK_WEIGHT_BISHOP";
+            case EvalParams.IDX_ATK_ROOK: return "ATK_WEIGHT_ROOK";
+            case EvalParams.IDX_ATK_QUEEN: return "ATK_WEIGHT_QUEEN";
+            case EvalParams.IDX_TEMPO: return "TEMPO";
+            case EvalParams.IDX_HANGING_PENALTY: return "HANGING_PENALTY";
+            case EvalParams.IDX_KING_SAFETY_SCALE: return "KING_SAFETY_SCALE";
+            case EvalParams.IDX_PIECE_ATK_BY_PAWN_MG: return "PIECE_ATTACKED_BY_PAWN_MG";
+            default: return null;
+        }
+    }
+
+    /** The overrides that turn the production parameters into {@code candidate}, or null when it changes a parameter that has no override. */
+    static Map<String, Integer> overridesFor(double[] candidate, double[] production) {
+        Map<String, Integer> out = new LinkedHashMap<>();
+        for (int i = 0; i < candidate.length; i++) {
+            if (candidate[i] == production[i]) continue;
+            String key = overrideKey(i);
+            if (key == null) return null;
+            out.put(key, (int) candidate[i]);
+        }
+        return out;
+    }
+
+    /**
+     * The production evaluator's MSE with {@code overrides} applied the way the engine applies {@code --param-overrides}, through
+     * {@code EvalParams.loadOverrides} of engine-core. The production values are written back before returning, so the process
+     * is left as it was. Call it only after every tuner-side score is computed, since the tuner reads some production constants.
+     */
+    static double productionMseWithOverrides(List<LabelledPosition> positions, Map<String, Integer> overrides,
+                                             double[] production, double k, Path scratch) throws IOException {
+        Map<String, Integer> restore = new LinkedHashMap<>();
+        for (int i = 0; i < production.length; i++) {
+            String key = overrideKey(i);
+            if (key != null) restore.put(key, (int) production[i]);
+        }
+        try {
+            coeusyk.game.chess.core.eval.EvalParams.loadOverrides(write(scratch.resolve("candidate-overrides.txt"), overrides));
+            return TunerMain.computeProductionEvaluatorMse(positions, k);
+        } finally {
+            coeusyk.game.chess.core.eval.EvalParams.loadOverrides(write(scratch.resolve("restore-overrides.txt"), restore));
+        }
+    }
+
+    static Path write(Path file, Map<String, Integer> values) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        values.forEach((k, v) -> sb.append(k).append('=').append(v).append('\n'));
+        Files.writeString(file, sb.toString());
+        return file;
+    }
+}
