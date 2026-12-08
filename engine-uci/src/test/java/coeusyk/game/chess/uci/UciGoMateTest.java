@@ -1,11 +1,17 @@
 package coeusyk.game.chess.uci;
 
+import coeusyk.game.chess.core.book.PolyglotKey;
+import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.uci.UciApplicationIntegrationTest.UciHarness;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.io.DataOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -99,6 +105,33 @@ class UciGoMateTest {
             assertFalse(m != null && m.group(2).equals("mate") && Integer.parseInt(m.group(3)) >= 1
                     && Integer.parseInt(m.group(3)) <= n, "a mate in " + n + " was claimed: " + line);
         }
+    }
+
+    /** A book move proves no mate, so go mate N searches even where the book has an answer. */
+    @Test
+    void goMateIgnoresTheOpeningBook(@TempDir Path tempDir) throws Exception {
+        Path book = tempDir.resolve("book.bin");
+        try (DataOutputStream out = new DataOutputStream(Files.newOutputStream(book))) {
+            out.writeLong(PolyglotKey.compute(new Board()));
+            out.writeShort((12 << 6) | 28); // e2e4
+            out.writeShort(1);
+            out.writeInt(0);
+        }
+        harness = UciHarness.startWithDiagnostics();
+        harness.send("setoption name BookFile value " + book);
+        harness.send("setoption name OwnBook value true");
+        harness.send("position startpos");
+
+        // Control: the book answers an ordinary go.
+        harness.send("go depth 1");
+        assertNotNull(harness.awaitDiagnostic(l -> l.contains("event=bestmove source=book"), LONG));
+
+        harness.send("go mate 3");
+        assertNotNull(harness.awaitLine(l -> l.startsWith("info depth 3 "), LONG), "go mate 3 did not search");
+        harness.send("stop");
+        assertNotNull(harness.awaitDiagnostic(l -> l.contains("event=bestmove source=main-result"), LONG));
+        harness.barrier();
+        assertEquals(2, harness.bestmoveCount());
     }
 
     @Test

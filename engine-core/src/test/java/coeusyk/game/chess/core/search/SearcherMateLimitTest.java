@@ -47,7 +47,9 @@ class SearcherMateLimitTest {
     @Test
     void aLongerMateDoesNotEndTheSearch() {
         // The default search ends where the mate in 3 is first found. With a limit of 2 moves that is not a proof, so
-        // the search must go on past that depth, up to the abort two iterations later.
+        // the search must go on past that depth, up to the abort two iterations later. This kills a threshold of
+        // 2N + 1 plies (a mate in 3 is 5 plies and would be accepted for N = 2). A threshold of 2N plies is equivalent
+        // to 2N - 1, because a mate for the side to move always has an odd distance in plies.
         int foundAt = search(MATE_IN_THREE, 0).depthReached();
         SearchResult result = search(MATE_IN_THREE, 2, foundAt + 2);
         assertTrue(result.depthReached() >= foundAt + 1, "ended at depth " + result.depthReached() + ", found at " + foundAt);
