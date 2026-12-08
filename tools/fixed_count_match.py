@@ -54,10 +54,13 @@ LauncherError = sprt_linux.LauncherError
 
 def build_arguments(java: str, new_jar: str, old_jar: str, tc: str, games: int, concurrency: int, engine_threads: int,
                     new_options: Sequence[str], old_options: Sequence[str], pgn_out: str, openings_file: Optional[str],
-                    opening_order: str, seed: int) -> List[str]:
-    """The sprt.ps1 argument array with the `-sprt` group removed, `-games` set to the fixed count and `-srand` last."""
+                    opening_order: str, seed: int, new_jvm_args: Sequence[str] = (),
+                    old_jvm_args: Sequence[str] = ()) -> List[str]:
+    """The sprt.ps1 argument array with the `-sprt` group removed, `-games` set to the fixed count and `-srand` last.
+    The opt-in JVM arguments (#412) are passed to sprt_linux.build_arguments unchanged."""
     args = sprt_linux.build_arguments(java, new_jar, old_jar, tc, games, 0.0, 0.0, 0.05, 0.05, concurrency, engine_threads,
-                                      new_options, old_options, pgn_out, openings_file, opening_order, seed)
+                                      new_options, old_options, pgn_out, openings_file, opening_order, seed,
+                                      new_jvm_args, old_jvm_args)
     start = args.index("-sprt")
     del args[start:start + 5]  # "-sprt" and its elo0, elo1, alpha, beta
     return args
@@ -67,6 +70,8 @@ def build_record(*, args: argparse.Namespace, cutechess: str, java: str, new_jar
                  cc_args: Sequence[str], wsl: bool) -> Dict[str, Any]:
     parameters = {"tc": args.tc, "games": args.games, "seed": args.seed, "concurrency": args.concurrency,
                   "engine_threads": args.engine_threads, "opening_order": args.opening_order,
+                  **({"new_jvm_args": args.new_jvm_arg} if args.new_jvm_arg else {}),
+                  **({"old_jvm_args": args.old_jvm_arg} if args.old_jvm_arg else {}),
                   "new_options": [sprt_linux.redact_option(o) for o in args.new_option],
                   "old_options": [sprt_linux.redact_option(o) for o in args.old_option]}
     record = sprt_linux.build_provenance(
@@ -143,6 +148,10 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     p.add_argument("--opening-order", choices=("random", "sequential"), default="random")
     p.add_argument("--new-option", action="append", default=[], metavar="NAME=VALUE")
     p.add_argument("--old-option", action="append", default=[], metavar="NAME=VALUE")
+    p.add_argument("--new-jvm-arg", action="append", default=[], metavar="-DNAME=VALUE",
+                   help="Opt-in: a -D system property for the candidate JVM only, e.g. -Dvex.off=lmr (#412).")
+    p.add_argument("--old-jvm-arg", action="append", default=[], metavar="-DNAME=VALUE",
+                   help="Opt-in: a -D system property for the baseline JVM only.")
     p.add_argument("--new-nnue-uuid", default="", help="Pinned uuid of the candidate network (required with EvalType=NNUE).")
     p.add_argument("--new-nnue-sha256", default="", help="Pinned SHA-256 of the candidate network file.")
     p.add_argument("--old-nnue-uuid", default="", help="Pinned uuid of the baseline network (EvalType=NNUE baseline only).")
@@ -189,7 +198,8 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         Path(output).parent.mkdir(parents=True, exist_ok=True)
 
     cc_args = build_arguments(java, new_jar, old_jar, args.tc, args.games, args.concurrency, args.engine_threads,
-                              args.new_option, args.old_option, pgn_out, book, args.opening_order, args.seed)
+                              args.new_option, args.old_option, pgn_out, book, args.opening_order, args.seed,
+                              args.new_jvm_arg, args.old_jvm_arg)
     manifest = {"Executable": os.path.abspath(cutechess), "Arguments": cc_args}
     if args.expected_argument_manifest_path:
         expected = json.loads(Path(args.expected_argument_manifest_path).read_text(encoding="utf-8-sig"))

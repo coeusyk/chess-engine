@@ -48,6 +48,7 @@ import json
 import math
 import os
 import platform
+import re
 import shutil
 import signal
 import subprocess
@@ -105,18 +106,33 @@ def max_games_for(max_games: int, min_games: int) -> int:
     return 20000
 
 
+def check_jvm_args(jvm_args: Sequence[str]) -> Sequence[str]:
+    """Only `-Dname=value` system properties are accepted, so a typo cannot become a different JVM flag. The name and
+    the value must be non-empty and nothing may be whitespace. sprt.ps1 applies the same rule."""
+    for a in jvm_args:
+        if not re.fullmatch(r"-D[^=\s]+=\S+", a):
+            raise LauncherError("A JVM argument must be a -Dname=value system property with a non-empty name and "
+                                f"value and no whitespace, got {a!r}.")
+    return jvm_args
+
+
 def build_arguments(java: str, new_jar: str, old_jar: str, tc: str, max_games: int, elo0: float,
                     elo1: float, alpha: float, beta: float, concurrency: int, engine_threads: int,
                     new_options: Sequence[str], old_options: Sequence[str], pgn_out: str,
-                    openings_file: Optional[str], opening_order: str, seed: Optional[int] = None) -> List[str]:
+                    openings_file: Optional[str], opening_order: str, seed: Optional[int] = None,
+                    new_jvm_args: Sequence[str] = (), old_jvm_args: Sequence[str] = ()) -> List[str]:
     """The cutechess argument array, in the order sprt.ps1 builds it. `seed` is opt-in (#319): absent by
-    default, so the arguments of every existing run are unchanged, and `-srand N` is appended last when given."""
-    def engine(name: str, jar: str, options: Sequence[str]) -> List[str]:
+    default, so the arguments of every existing run are unchanged, and `-srand N` is appended last when given.
+    `new_jvm_args` and `old_jvm_args` are opt-in (#412): `-D` system properties placed between
+    `--add-modules jdk.incubator.vector` and `-jar`, which is how a search feature is switched off for one side
+    (`-Dvex.off=lmr`). Empty by default, so the arguments of every existing run are unchanged."""
+    def engine(name: str, jar: str, options: Sequence[str], jvm_args: Sequence[str]) -> List[str]:
         return (["-engine", f"name={name}", f"cmd={java}", "arg=--add-modules",
-                 "arg=jdk.incubator.vector", "arg=-jar", f"arg={jar}", "proto=uci",
-                 f"option.Threads={engine_threads}"] + [f"option.{o}" for o in options])
+                 "arg=jdk.incubator.vector"] + [f"arg={a}" for a in check_jvm_args(jvm_args)]
+                + ["arg=-jar", f"arg={jar}", "proto=uci", f"option.Threads={engine_threads}"]
+                + [f"option.{o}" for o in options])
 
-    args = engine("NEW", new_jar, new_options) + engine("OLD", old_jar, old_options)
+    args = engine("NEW", new_jar, new_options, new_jvm_args) + engine("OLD", old_jar, old_options, old_jvm_args)
     args += [
         "-each", f"tc={tc}",
         "-games", str(max_games),
@@ -344,6 +360,10 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
                    help="Opt-in: pass -srand N so the opening order can be replayed. Recorded in the provenance.")
     p.add_argument("--new-option", action="append", default=[], metavar="NAME=VALUE")
     p.add_argument("--old-option", action="append", default=[], metavar="NAME=VALUE")
+    p.add_argument("--new-jvm-arg", action="append", default=[], metavar="-DNAME=VALUE",
+                   help="Opt-in: a -D system property for the NEW engine JVM only, e.g. -Dvex.off=lmr (#412).")
+    p.add_argument("--old-jvm-arg", action="append", default=[], metavar="-DNAME=VALUE",
+                   help="Opt-in: a -D system property for the OLD engine JVM only.")
     for side in ("new", "old"):
         p.add_argument(f"--{side}-nnue-uuid", default="")
         p.add_argument(f"--{side}-nnue-sha256", default="")
@@ -394,7 +414,7 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
     max_games = max_games_for(args.max_games, args.min_games)
     cc_args = build_arguments(java, new_jar, old_jar, args.tc, max_games, args.elo0, args.elo1, alpha, beta,
                               args.concurrency, args.engine_threads, args.new_option, args.old_option,
-                              pgn_out, book, args.opening_order, args.seed)
+                              pgn_out, book, args.opening_order, args.seed, args.new_jvm_arg, args.old_jvm_arg)
 
     if args.prepare_only and not args.argument_manifest_path:
         raise LauncherError("--prepare-only requires --argument-manifest-path.")
@@ -442,6 +462,8 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
                       "elo0": args.elo0, "elo1": args.elo1, "alpha": alpha, "beta": beta, "max_games": max_games,
                       "opening_order": args.opening_order,
                       **({"seed": args.seed} if args.seed is not None else {}),
+                      **({"new_jvm_args": args.new_jvm_arg} if args.new_jvm_arg else {}),
+                      **({"old_jvm_args": args.old_jvm_arg} if args.old_jvm_arg else {}),
                       "new_options": [redact_option(o) for o in args.new_option],
                       "old_options": [redact_option(o) for o in args.old_option]}
         provenance = build_provenance(
