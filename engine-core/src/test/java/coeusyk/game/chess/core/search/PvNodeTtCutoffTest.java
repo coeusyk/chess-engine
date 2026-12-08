@@ -46,7 +46,8 @@ class PvNodeTtCutoffTest {
 
             assertTrue(first.principalVariation().size() >= 2, "the cold search is the reference: " + fen);
             List<Move> pv = second.principalVariation();
-            if (pv.size() < 2) {
+            // The warm variation may differ from the cold one by a move, but a PV cut to two moves is still a cut.
+            if (pv.size() < 2 || pv.size() < first.principalVariation().size() - 1) {
                 cutShort.add(pv.size() + " move(s) after " + first.principalVariation().size() + " cold at " + fen);
                 continue;
             }
