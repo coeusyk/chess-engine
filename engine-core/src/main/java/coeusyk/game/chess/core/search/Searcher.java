@@ -44,35 +44,28 @@ public class Searcher {
     private static final int INF = 1_000_000;
     static final int MATE_SCORE = 100_000;
     static final int MAX_PLY = 128;
-    private static final int ASPIRATION_INITIAL_DELTA_CP = 25;
-    private static final int NULL_MOVE_DEPTH_THRESHOLD = 4; // C-5 SPRT: threshold=4 won (+90.3 Elo vs baseline, H1 accepted)
+    // The numerical constants of the pruning, reduction and extension group (aspiration delta, null move threshold,
+    // futility, razoring, reverse futility, late move pruning, singular extension, delta pruning) are the final instance
+    // fields declared with the feature flags below. Their production values are the defaults in EvalParams and each can
+    // be moved with --param-overrides (#409); a Searcher copies them once, in its constructor.
     private static final int MAX_LEGAL_MOVES = 256;
     // Quiets remembered per node for the history malus; later ones simply get no malus.
     private static final int MAX_QUIETS_TRACKED = 64;
-    private static final int FUTILITY_MARGIN_DEPTH_1 = 150;
-    private static final int FUTILITY_MARGIN_DEPTH_2 = 300;
-    private static final int RAZOR_MARGIN_DEPTH_1 = 300;
-    private static final int RAZOR_MARGIN_DEPTH_2 = 600;
-    // Reverse futility pruning: a non-PV node whose static eval clears beta by RFP_MARGIN per remaining ply
+    // Reverse futility pruning: a non-PV node whose static eval clears beta by rfpMargin per remaining ply
     // (one ply less when improving) is returned without a search. Untuned starting point, see dev-entries.
-    private static final int RFP_MAX_DEPTH = 6;
-    private static final int RFP_MARGIN = 80;
     // -Dvex.rfp=off (or -Dvex.off=rfp) starts every Searcher with reverse futility pruning disabled, see
     // SearchSwitches. The default is on.
     static final int NO_REVERSE_FUTILITY_CUT = Integer.MIN_VALUE;
     // Late move pruning: at a non-PV node with 1 to 3 plies left, a quiet move that comes late in the ordering is
     // skipped without a search. The quiet-move counts are the established ones (Ethereal) for depth 1 to 3, in
-    // position 0 for a node that is not improving and in position 1 for one that is; they are not tuned here.
+    // position 0 for a node that is not improving and in position 1 for one that is (EvalParams.LMP_COUNT_* and
+    // LMP_IMPROVING_COUNT_*; the production values are not tuned).
     // -Dvex.lmp=off (or -Dvex.off=lmp) disables it, so a benchmark or a match can compare against the same jar without it.
-    private static final int LMP_MAX_DEPTH = 3;
-    private static final int[][] LMP_QUIET_COUNTS = {{0, 2, 3, 5}, {0, 5, 7, 11}};
     private static final int MAX_CHECK_EXTENSIONS = 16;
-    private static final int SINGULAR_DEPTH_THRESHOLD = 8;
-    private static final int SINGULAR_MARGIN_PER_PLY = 8;
-    // Flat base offset added on top of depth*SINGULAR_MARGIN_PER_PLY.
-    // Negative → tighter margin (more extensions); positive → looser margin.
+    // Singular extension: a flat base offset (EvalParams.SINGULAR_EXTENSION_MARGIN) is added on top of
+    // depth * EvalParams.SINGULAR_MARGIN_PER_PLY. Negative gives a tighter margin (more extensions).
     // C-4 SPRT result: -10 accepted H1 at +162 Elo (BonferroniM=2, TC=60+0.6).
-    private static final int SINGULAR_EXTENSION_MARGIN = -10;
+    // Null move: threshold 4 won the C-5 SPRT (+90.3 Elo vs baseline, H1 accepted).
     private static final int TB_WIN_SCORE = MATE_SCORE - 2 * MAX_PLY;
     private static final int TB_LOSS_SCORE = -(MATE_SCORE - 2 * MAX_PLY);
 
@@ -92,18 +85,15 @@ public class Searcher {
     private static final int CORRECTION_HISTORY_MAX = CORRECTION_HISTORY_GRAIN * 32;
 
     // LMR reduction formula divisor: 2*(ln2)^2 ≈ 0.961.
-    // R = max(1, floor(1 + ln(depth)*ln(moveIndex) / LMR_LOG_DIVISOR)).
+    // R = max(1, floor(1 + ln(depth)*ln(moveIndex) / divisor)), with divisor = EvalParams.LMR_LOG_DIVISOR_X100 / 100.
     // NOTE: the experiment registry (C-2) describes this as "2*ln(2) ≈ 1.386" — that is wrong.
     // The actual value is 2*(ln(2))^2 ≈ 0.961 (more aggressive: larger R at equal depth/move).
     // C-2 SPRT (phase13): divisor=1.7 H1 accepted (+41.6 Elo, 319 games). moveIndex>=4 unchanged.
-    private static final double LMR_LOG_DIVISOR = 1.7;
 
-    // Delta pruning thresholds used in quiescence search.
+    // Delta pruning thresholds used in quiescence search (EvalParams.DELTA_MARGIN, DELTA_MIN_PIECE_COUNT: the
+    // minimum occupancy below which delta pruning is disabled, for endgame safety).
     // Values mirror the SEE piece table to keep material reasoning consistent.
-    private static final int DELTA_MARGIN = 200;
     private static final int[] DELTA_PIECE_VALUES = { 0, 100, 320, 330, 500, 900, 0 };
-    // Minimum occupancy below which delta pruning is disabled (endgame safety).
-    private static final int DELTA_MIN_PIECE_COUNT = 6;
     // Maximum extra plies the Q-search is allowed to recurse beyond the main-search horizon.
     // Prevents Q-search explosion on tactical positions with many long capture chains.
     private static final int MAX_Q_DEPTH = 6;
@@ -189,6 +179,27 @@ public class Searcher {
     private final boolean quietHistoryUpdatesEnabled;
     private final boolean quiescenceDeltaPruningEnabled;
     private final boolean quiescenceSeeEnabled;
+    // The numerical search constants of #409, copied from EvalParams once at construction (production values unless
+    // --param-overrides moved them), so the search reads no static that can change and allocates nothing for them.
+    private final int rfpMaxDepth = EvalParams.RFP_MAX_DEPTH;
+    private final int rfpMargin = EvalParams.RFP_MARGIN;
+    private final int futilityMarginDepth1 = EvalParams.FUTILITY_MARGIN_DEPTH_1;
+    private final int futilityMarginDepth2 = EvalParams.FUTILITY_MARGIN_DEPTH_2;
+    private final int razorMarginDepth1 = EvalParams.RAZOR_MARGIN_DEPTH_1;
+    private final int razorMarginDepth2 = EvalParams.RAZOR_MARGIN_DEPTH_2;
+    private final int lmpMaxDepth = EvalParams.LMP_MAX_DEPTH;
+    // Late move pruning counts by [improving ? 1 : 0][depth], depth 0 unused.
+    private final int[][] lmpQuietCounts = {
+            {0, EvalParams.LMP_COUNT_1, EvalParams.LMP_COUNT_2, EvalParams.LMP_COUNT_3},
+            {0, EvalParams.LMP_IMPROVING_COUNT_1, EvalParams.LMP_IMPROVING_COUNT_2, EvalParams.LMP_IMPROVING_COUNT_3}};
+    private final int nullMoveDepthThreshold = EvalParams.NULL_MOVE_DEPTH_THRESHOLD;
+    private final int aspirationInitialDeltaCp = EvalParams.ASPIRATION_INITIAL_DELTA_CP;
+    private final int singularDepthThreshold = EvalParams.SINGULAR_DEPTH_THRESHOLD;
+    private final int singularMarginPerPly = EvalParams.SINGULAR_MARGIN_PER_PLY;
+    private final int singularExtensionMargin = EvalParams.SINGULAR_EXTENSION_MARGIN;
+    private final int deltaMargin = EvalParams.DELTA_MARGIN;
+    private final int deltaMinPieceCount = EvalParams.DELTA_MIN_PIECE_COUNT;
+    private final double lmrLogDivisor = EvalParams.LMR_LOG_DIVISOR_X100 / 100.0;
     private boolean seeEnabled = true;
     // -Dvex.partialroot=off turns the use of an exact partial root result off, for A/B measurement of #356.
     private boolean partialRootResultEnabled;
@@ -1026,8 +1037,8 @@ public class Searcher {
             int maxCheckExtensions,
             List<Move> excludedRootMoves
     ) {
-        int alpha = Math.max(-INF, previousIterationScore - ASPIRATION_INITIAL_DELTA_CP);
-        int beta = Math.min(INF, previousIterationScore + ASPIRATION_INITIAL_DELTA_CP);
+        int alpha = Math.max(-INF, previousIterationScore - aspirationInitialDeltaCp);
+        int beta = Math.min(INF, previousIterationScore + aspirationInitialDeltaCp);
         int consecutiveFailures = 0;
 
         while (true) {
@@ -1064,7 +1075,7 @@ public class Searcher {
                 return fullWindow;
             }
 
-            int widenBy = ASPIRATION_INITIAL_DELTA_CP << consecutiveFailures;
+            int widenBy = aspirationInitialDeltaCp << consecutiveFailures;
             if (failLow) {
                 alpha = Math.max(-INF, previousIterationScore - widenBy);
             } else {
@@ -1787,7 +1798,7 @@ public class Searcher {
 
     private boolean canApplyNullMove(Board board, int depth, boolean previousMoveWasNull, int beta,
                                       boolean inCheck, int staticEval) {
-        boolean enoughDepthForNullMove = depth >= NULL_MOVE_DEPTH_THRESHOLD;
+        boolean enoughDepthForNullMove = depth >= nullMoveDepthThreshold;
         boolean hasRemainingDepth = (depth - 2 - 1) > 0; // use minimum R=2 for depth gate
         boolean isMateWindow = Math.abs(beta) >= (MATE_SCORE - MAX_PLY);
 
@@ -1813,7 +1824,7 @@ public class Searcher {
         if (!futilityRazoringEnabled || isPvNode || inCheck || inSingularitySearch) {
             return false;
         }
-        if (depth <= 0 || depth > RFP_MAX_DEPTH || isMateWindow(alpha, beta) || isTablebaseWindow(alpha, beta)) {
+        if (depth <= 0 || depth > rfpMaxDepth || isMateWindow(alpha, beta) || isTablebaseWindow(alpha, beta)) {
             return false;
         }
         if (Math.abs(staticEval) >= TB_WIN_SCORE - MAX_PLY || !hasNonPawnMaterial(board, board.getActiveColor())) {
@@ -1826,8 +1837,8 @@ public class Searcher {
     }
 
     /** Margin per remaining ply, one ply less when improving. At depth 1 there is no discount, so it never reaches zero. */
-    private static int reverseFutilityMargin(int depth, boolean improving) {
-        return RFP_MARGIN * (improving && depth > 1 ? depth - 1 : depth);
+    private int reverseFutilityMargin(int depth, boolean improving) {
+        return rfpMargin * (improving && depth > 1 ? depth - 1 : depth);
     }
 
     private boolean isTablebaseWindow(int alpha, int beta) {
@@ -1871,7 +1882,7 @@ public class Searcher {
             return false;
         }
 
-        int margin = (depth == 1) ? RAZOR_MARGIN_DEPTH_1 : RAZOR_MARGIN_DEPTH_2;
+        int margin = (depth == 1) ? razorMarginDepth1 : razorMarginDepth2;
 
         return (staticEval + margin) <= alpha;
     }
@@ -1909,13 +1920,13 @@ public class Searcher {
     boolean canPruneLateQuiet(int depth, int quietsSeen, boolean improving, boolean isPvNode, boolean sideToMoveInCheck,
                               boolean moveGivesCheck, boolean isKiller, boolean isTtMove, int alpha, int beta,
                               int bestScore, boolean moverHasNonPawnMaterial) {
-        if (!lateMovePruningEnabled || depth < 1 || depth > LMP_MAX_DEPTH
+        if (!lateMovePruningEnabled || depth < 1 || depth > lmpMaxDepth
                 || isPvNode || sideToMoveInCheck || moveGivesCheck || isKiller || isTtMove
                 || !moverHasNonPawnMaterial || isMateWindow(alpha, beta)
                 || bestScore <= -(MATE_SCORE - MAX_PLY)) {
             return false;
         }
-        return quietsSeen > LMP_QUIET_COUNTS[improving ? 1 : 0][depth];
+        return quietsSeen > lmpQuietCounts[improving ? 1 : 0][depth];
     }
 
     private boolean canPruneLosingCapture(
@@ -1941,8 +1952,8 @@ public class Searcher {
 
     private int getFutilityMarginForDepth(int depth) {
         return switch (depth) {
-            case 1 -> FUTILITY_MARGIN_DEPTH_1;
-            case 2 -> FUTILITY_MARGIN_DEPTH_2;
+            case 1 -> futilityMarginDepth1;
+            case 2 -> futilityMarginDepth2;
             default -> 0;
         };
     }
@@ -1986,7 +1997,7 @@ public class Searcher {
             return false;
         }
 
-        if (depth < SINGULAR_DEPTH_THRESHOLD || ttData == TranspositionTable.MISS || TranspositionTable.bestMoveOf(ttData) == Move.NONE) {
+        if (depth < singularDepthThreshold || ttData == TranspositionTable.MISS || TranspositionTable.bestMoveOf(ttData) == Move.NONE) {
             return false;
         }
 
@@ -2058,13 +2069,13 @@ public class Searcher {
     private int[][] precomputeLmrReductions() {
         // Formula: R = max(1, floor(1 + log2(depth) * log2(moveIndex) / 2))
         // log2(x) = ln(x) / ln(2).  Rewritten in terms of natural log:
-        //   R = max(1, floor(1 + ln(depth)*ln(moveIndex) / LMR_LOG_DIVISOR))
+        //   R = max(1, floor(1 + ln(depth)*ln(moveIndex) / lmrLogDivisor))
         int[][] reductions = new int[MAX_PLY][MAX_LEGAL_MOVES];
         for (int depth = 1; depth < MAX_PLY; depth++) {
             for (int moveIndex = 1; moveIndex < MAX_LEGAL_MOVES; moveIndex++) {
                 int reduction = Math.max(
                         1,
-                        (int) (1.0 + (Math.log(depth) * Math.log(moveIndex)) / LMR_LOG_DIVISOR)
+                        (int) (1.0 + (Math.log(depth) * Math.log(moveIndex)) / lmrLogDivisor)
                 );
                 reductions[depth][moveIndex] = reduction;
             }
@@ -2120,7 +2131,7 @@ public class Searcher {
     }
 
     private int getSingularMargin(int depth) {
-        return depth * SINGULAR_MARGIN_PER_PLY + SINGULAR_EXTENSION_MARGIN;
+        return depth * singularMarginPerPly + singularExtensionMargin;
     }
 
     private boolean shouldApplyPawnPromotionExtension(
@@ -2170,7 +2181,7 @@ public class Searcher {
     }
 
     int getRazorMarginForTesting() {
-        return RAZOR_MARGIN_DEPTH_1;
+        return razorMarginDepth1;
     }
 
     boolean shouldApplyQuiescenceDepthCapForTesting(int qPly, boolean inCheck) {
@@ -2326,14 +2337,14 @@ public class Searcher {
         // Delta pruning: enabled when not in a mate window and enough pieces remain
         // to avoid endgame horizon errors (e.g. KBvKN or KBNK insufficient-material cases).
         boolean deltaPruningAllowed = quiescenceDeltaPruningEnabled && !isMateWindow(alpha, beta)
-                && Long.bitCount(board.getAllOccupancy()) > DELTA_MIN_PIECE_COUNT;
+                && Long.bitCount(board.getAllOccupancy()) > deltaMinPieceCount;
 
         // Node-level big-delta check: if even capturing the most valuable piece
         // plus the safety margin cannot raise alpha, skip move generation entirely.
         // A pawn on its seventh rank can promote as well, which adds the queen-for-pawn swing on top of
         // the best capture, and the per-move checks below already exempt promotions (#267).
         if (deltaPruningAllowed) {
-            int bigDelta = DELTA_PIECE_VALUES[Piece.Queen] + DELTA_MARGIN;
+            int bigDelta = DELTA_PIECE_VALUES[Piece.Queen] + deltaMargin;
             if (activeSideHasPawnOnSeventh(board)) {
                 bigDelta += DELTA_PIECE_VALUES[Piece.Queen] - DELTA_PIECE_VALUES[Piece.Pawn];
             }
@@ -2367,7 +2378,7 @@ public class Searcher {
             // plus the safety margin still cannot raise alpha.
             if (deltaPruningAllowed && !Move.isPromotion(move)) {
                 int captureGain = capturedPieceValueForDelta(board, move);
-                if (standPat + captureGain + DELTA_MARGIN <= alpha) {
+                if (standPat + captureGain + deltaMargin <= alpha) {
                     deltaPruningSkips++;
                     continue;
                 }
@@ -2429,7 +2440,7 @@ public class Searcher {
             int move = allQMoves[qi];
             if (deltaPruningAllowed && !Move.isPromotion(move)) {
                 int captureGain = capturedPieceValueForDelta(board, move);
-                if (standPat + captureGain + DELTA_MARGIN <= alpha) {
+                if (standPat + captureGain + deltaMargin <= alpha) {
                     deltaPruningSkips++;
                     continue;
                 }

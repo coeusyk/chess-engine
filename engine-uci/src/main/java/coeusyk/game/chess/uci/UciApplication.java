@@ -217,6 +217,10 @@ public class UciApplication {
                 try {
                     java.util.Map<String, Integer> applied = EvalParams.loadOverrides(p);
                     System.err.println("info string param-overrides applied: " + applied);
+                    java.util.Map<String, Integer> searchOff = EvalParams.searchValuesOffProduction();
+                    if (!searchOff.isEmpty()) {
+                        System.err.println("info string search parameters off production: " + searchOff);
+                    }
                     if (applied.containsKey("CONTEMPT_VALUE")) {
                         System.err.println("info string WARNING: CONTEMPT_VALUE has no effect under UCI,"
                                 + " use the Contempt option");
