@@ -70,6 +70,64 @@ class UciSearchLifecycleTest {
         assertEquals(1, harness.bestmoveCount());
     }
 
+    /** The search line of the given depth with its time and speed fields removed, plus the bestmove line. */
+    private static String fixedDepthSignature(boolean isreadyFirst) throws Exception {
+        try (UciHarness h = UciHarness.start()) {
+            if (isreadyFirst) {
+                h.barrier();
+            }
+            h.send("position startpos");
+            h.send("go depth 6");
+            String best = h.awaitLine(l -> l.startsWith("bestmove "), LONG);
+            assertNotNull(best);
+            String info = h.history().stream().filter(l -> l.startsWith("info depth 6 ")).findFirst().orElseThrow();
+            return info.replaceAll(" (nps|time|hashfull) \\d+", "") + " | " + best;
+        }
+    }
+
+    @Test
+    void theWarmUpAtTheFirstIsreadyChangesNothingAboutTheNextSearch() throws Exception {
+        harness = UciHarness.start();
+        harness.send("isready");
+        assertNotNull(harness.awaitLine("readyok", LONG));
+        harness.send("isready");
+        assertNotNull(harness.awaitLine("readyok", LONG));
+        assertEquals(List.of("readyok", "readyok"), harness.history(), "the warm-up search must print nothing");
+
+        assertEquals(fixedDepthSignature(false), fixedDepthSignature(true),
+                "a search after the warm-up must match a search in a process that never warmed up");
+    }
+
+    @Test
+    void theFirstIsreadyLoadsTheSearchClassesSoNoGoPaysForThem(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws Exception {
+        java.nio.file.Path classLog = dir.resolve("class-load.log");
+        harness = UciHarness.startWithVmOptions(false, "-Xlog:class+load:file=" + classLog);
+        harness.barrier();
+
+        // The JVM log is flushed per line, so everything loaded before readyok is in the file by now.
+        String loaded = java.nio.file.Files.readString(classLog);
+        for (String name : List.of("coeusyk.game.chess.core.search.Searcher",
+                "coeusyk.game.chess.core.movegen.MovesGenerator", "coeusyk.game.chess.core.search.TimeManager")) {
+            assertTrue(loaded.contains(name + " source:"), name + " was not loaded by the first isready");
+        }
+    }
+
+    @Test
+    void aForcedMoveGoCountsAsTheFirstUseSoALaterIsreadyDoesNotWarmUp(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws Exception {
+        java.nio.file.Path classLog = dir.resolve("class-load.log");
+        harness = UciHarness.startWithVmOptions(false, "-Xlog:class+load:file=" + classLog);
+        harness.send("position fen " + ONE_LEGAL_MOVE);
+        harness.send("go movetime 100");
+        assertNotNull(harness.awaitLine(l -> l.startsWith("bestmove "), LONG));
+        harness.barrier();
+
+        String loaded = java.nio.file.Files.readString(classLog);
+        assertTrue(!loaded.contains("coeusyk.game.chess.core.search.Searcher source:"),
+                "the isready after a go must not run the warm-up search");
+    }
+
     @Test
     void stopAfterCompletionOrWhenIdleEmitsNothing() throws Exception {
         harness = UciHarness.start();
