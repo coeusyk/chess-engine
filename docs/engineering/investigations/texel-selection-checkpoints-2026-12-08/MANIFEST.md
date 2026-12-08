@@ -1,0 +1,13 @@
+# Manifest
+
+SHA-256 of the committed files, and of the two parameter files that stay in the untracked run directory.
+
+- selection-report.txt: db43bc415fc2995919bc61a0e505007cfe347e32fd93ee4238669e64211181ce
+- selection-manifest.txt: 0b90f205a5f6f1c97eb8d5ffc04f2c0b70d3f6c7b44b0885327931b50183f83a
+- selection-parity.txt: 928e8503fcbf1bb069dd65c74911fed99368d586d84a04e43d1b531f269ea26a
+- validation-corpus.txt: 5f40d3ea697a74ef0e1ff33615f0a939167dce39b05f0d5b40dc815cd2b06582
+- validator-report.txt: 67bdeeb8c5bd82531abcf993640743778b2f64361c4597f4637f1d3cf1dd50d9
+- preflight.json: 13a309bef7cb67fb921e5640b829e488195297fdc2abafe32ffc5b4709e8b7cc
+- monitor-summary.json: c4bfd978c29e1a638642e72c44a89fc73e0482da14aa85f229e4ad9bd9ceaad6
+- tuned_params.txt (not committed): 86a250d06d326a15b470687e97332f6e53fdd296c4e91498da57b47fc1bf55a4
+- final_iterate_params.txt (not committed): a7477260711e4181ac0409880b3c587ed8d858da37207babdd1e2fd3f743551b
