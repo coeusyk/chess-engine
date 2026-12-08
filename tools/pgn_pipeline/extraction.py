@@ -239,6 +239,8 @@ def extract_quiet_corpus(
             "natural_count": entry["natural_count"],
             "adjudicated_count": entry["adjudicated_count"],
             "has_conflicting_outcomes": has_conflict,
+            # Which games observed this position, so a caller can split by game or opening without re-parsing.
+            "game_uids": [uid for _, _, uid in entry["observations"]],
         }
         distributions.append(dist_rec)
 

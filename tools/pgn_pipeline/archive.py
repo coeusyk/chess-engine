@@ -169,15 +169,6 @@ class ArchiveReplayResult:
     independent_identical_move_games: int = 0
 
 
-def _label(resolved: Path, base_dir: Path) -> str:
-    """The name an input carries in every report. Under `base_dir` it is the relative path. Outside it, only the last two
-    components: an absolute path would put the host's directory layout into manifests that get archived and shared."""
-    try:
-        return resolved.relative_to(base_dir.resolve()).as_posix()
-    except ValueError:
-        return "external/" + "/".join(resolved.parts[-2:])
-
-
 def discover_pgn_files(pgn_dirs: Sequence[Path], pgn_files: Sequence[Path], base_dir: Path) -> List[Tuple[str, Path]]:
     discovered: Dict[Path, str] = {}
     for d in pgn_dirs:
@@ -187,22 +178,21 @@ def discover_pgn_files(pgn_dirs: Sequence[Path], pgn_files: Sequence[Path], base
         for f in sorted(root.rglob("*.pgn")):
             if f.is_file():
                 resolved = f.resolve()
-                discovered[resolved] = _label(resolved, base_dir)
+                try:
+                    rel = resolved.relative_to(base_dir.resolve()).as_posix()
+                except ValueError:
+                    rel = resolved.as_posix()
+                discovered[resolved] = rel
     for f in pgn_files:
         p = Path(f)
         if not p.is_file():
             raise FileNotFoundError(f"PGN file not found: {p}")
         resolved = p.resolve()
-        discovered[resolved] = _label(resolved, base_dir)
-    # Two inputs outside base_dir can share their last two components. A label must name one source, so the later ones get
-    # a short digest of their own location (the digest, not the location, is what a report carries).
-    taken: Dict[str, Path] = {}
-    for path in sorted(discovered):
-        label = discovered[path]
-        if label in taken:
-            label = f"{label}~{hashlib.sha256(str(path).encode('utf-8')).hexdigest()[:8]}"
-            discovered[path] = label
-        taken[label] = path
+        try:
+            rel = resolved.relative_to(base_dir.resolve()).as_posix()
+        except ValueError:
+            rel = resolved.as_posix()
+        discovered[resolved] = rel
     return sorted(((rel, path) for path, rel in discovered.items()), key=lambda item: item[0])
 
 
@@ -385,18 +375,14 @@ def parse_replayer_output(
     return games, skipped
 
 
-def run_pgn_replayer(pgn_path: Path, engine_jar: Path, java_cmd: str, timeout: Optional[float] = None) -> Tuple[str, str]:
-    try:
-        proc = subprocess.run(
-            [java_cmd, "-cp", str(engine_jar), "coeusyk.game.chess.core.tools.PgnReplayer", str(pgn_path)],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout,
-        )
-    except subprocess.TimeoutExpired as error:
-        raise RuntimeError(f"PgnReplayer did not finish within {timeout:g} s on {pgn_path}") from error
+def run_pgn_replayer(pgn_path: Path, engine_jar: Path, java_cmd: str) -> Tuple[str, str]:
+    proc = subprocess.run(
+        [java_cmd, "-cp", str(engine_jar), "coeusyk.game.chess.core.tools.PgnReplayer", str(pgn_path)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
     if proc.returncode != 0:
         raise RuntimeError(f"PgnReplayer exited {proc.returncode} on {pgn_path}: {proc.stderr.strip()}")
     return proc.stdout, proc.stderr
@@ -405,25 +391,10 @@ def run_pgn_replayer(pgn_path: Path, engine_jar: Path, java_cmd: str, timeout: O
 def recover_engine_revisions(pgn_path: Path) -> Dict[str, Any]:
     """Recover engine revision commits and JAR hashes from sibling experiment manifests."""
     parent = pgn_path.parent
-    # Informal hand-played games (tools/stamp_manual_games.py): build.json sits in the build folder, one level above the
-    # session folder that holds the PGN files.
-    for build_file in (parent / "build.json", parent.parent / "build.json"):
-        if build_file.is_file():
-            try:
-                build = json.loads(build_file.read_text(encoding="utf-8")).get("build", {})
-                return {
-                    "status": "recovered",
-                    "manifest_file": build_file.name,
-                    "kind": "informal",
-                    "vex_commit": build.get("commit"),
-                    "vex_jar_sha256": build.get("jar_sha256"),
-                }
-            except Exception:
-                pass
     prov = parent / "provenance.json"
     if prov.is_file():
         try:
-            data = json.loads(prov.read_text(encoding="utf-8"))
+            data = json.loads(prov.read_text(encoding="utf-8-sig"))
             engines = data.get("engines", {})
             return {
                 "status": "recovered",
@@ -438,7 +409,7 @@ def recover_engine_revisions(pgn_path: Path) -> Dict[str, Any]:
     ident = parent / "identity.json"
     if ident.is_file():
         try:
-            data = json.loads(ident.read_text(encoding="utf-8"))
+            data = json.loads(ident.read_text(encoding="utf-8-sig"))
             cfg = data.get("Config", {})
             sources = {s.get("Arm"): s for s in data.get("Sources", []) if isinstance(s, dict)}
             return {
@@ -528,7 +499,10 @@ def load_archive(
         sibling_log = find_sibling_log(path)
         log_rel: Optional[str] = None
         if sibling_log is not None:
-            log_rel = _label(sibling_log.resolve(), base_dir)
+            try:
+                log_rel = sibling_log.resolve().relative_to(base_dir.resolve()).as_posix()
+            except ValueError:
+                log_rel = sibling_log.resolve().as_posix()
 
         val_state, val_reasons, val_notes, quarantined = validate_sibling_log(sibling_log, path)
         if quarantined and not include_quarantined:
