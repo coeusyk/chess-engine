@@ -139,16 +139,25 @@ public class UciApplication {
         final int maxDepth;
         /** Node cap across main + helper threads, or <= 0 when unbounded. */
         final long maxNodes;
+        /** {@code go mate N}: N, or 0 when there is no mate limit. */
+        final int mateMoves;
+        /**
+         * {@code go mate N} with no other limit: the search ends by itself only when the mate is proven. Without a
+         * proof the bestmove is held until {@code stop}, like {@code go infinite}.
+         */
+        final boolean holdUnlessMateProven;
         volatile boolean ponderHit;
         final AtomicBoolean bestmoveEmitted = new AtomicBoolean(false);
 
         GoSession(boolean hold, boolean ponder, TimeManager timeManager,
-                  int maxDepth, long maxNodes) {
+                  int maxDepth, long maxNodes, int mateMoves, boolean holdUnlessMateProven) {
             this.hold = hold;
             this.ponder = ponder;
             this.timeManager = timeManager;
             this.maxDepth = maxDepth;
             this.maxNodes = maxNodes;
+            this.mateMoves = mateMoves;
+            this.holdUnlessMateProven = holdUnlessMateProven;
         }
     }
 
@@ -902,7 +911,8 @@ public class UciApplication {
                 ? null : buildTimeManager(goParts, searchBoard, isGoPonder, receivedNanos);
         int resolvedMaxDepth = resolveMaxDepth(goLimits, timeManager != null, goParts);
         GoSession goSession = new GoSession(goLimits.hold, isGoPonder, timeManager,
-                resolvedMaxDepth, goLimits.nodes);
+                resolvedMaxDepth, goLimits.nodes, goLimits.mateMoves,
+                goLimits.mateMoves > 0 && !goLimits.hasDepth && goLimits.nodes == 0L && timeManager == null);
         session = goSession;
         Thread worker = new Thread(() -> runSearch(command, snapshot, searchBoard, searchId, legalMoves, goSession),
                 "uci-search-thread");
@@ -982,6 +992,7 @@ public class UciApplication {
         List<Future<?>> helperFutures = new ArrayList<>();
         Move bestMoveToEmit = null;
         SearchResult result = null;
+        boolean holdUnprovenMate = false;
         try {
             // Resolved once per go (not once per thread) so any fallback info string
             // prints exactly once; each thread below still gets its own NnueEvaluator
@@ -1189,6 +1200,7 @@ public class UciApplication {
             if (nodeBudget != null) {
                 searcher.setNodeBudget(nodeBudget);
             }
+            searcher.setMateLimit(goSession.mateMoves);
             java.util.function.BooleanSupplier searchStop = nodeBudget != null
                     ? () -> stopRequested.get() || nodeBudget.isExhausted()
                     : stopRequested::get;
@@ -1212,6 +1224,7 @@ public class UciApplication {
             }
 
             bestMoveToEmit = result.bestMove() != null ? result.bestMove() : latestIterativeBestMove;
+            holdUnprovenMate = goSession.holdUnlessMateProven && !searcher.isMateWithinLimit(result.scoreCp());
             if (TIME_DIAGNOSTICS) {
                 // Opt-in measurement line for time-management work; stderr only, so UCI stdout is untouched.
                 var tm = goSession.timeManager;
@@ -1232,7 +1245,7 @@ public class UciApplication {
             Move found = bestMoveToEmit != null ? bestMoveToEmit : latestIterativeBestMove;
             // Aborted before depth 1 finished: a null move is only right for a terminal position.
             Move toEmit = found == null && !rootLegalMoves.isEmpty() ? rootLegalMoves.get(0) : found;
-            if (goSession.hold) {
+            if (goSession.hold || holdUnprovenMate) {
                 if (SMP_DIAGNOSTICS) {
                     smpDiagnostic("search=" + searchId + " event=hold");
                 }
@@ -1527,7 +1540,7 @@ public class UciApplication {
         return (int) clampedDepth;
     }
 
-    private record GoLimits(boolean hold, boolean hasDepth, int depth, long nodes) {
+    private record GoLimits(boolean hold, boolean hasDepth, int depth, long nodes, int mateMoves) {
     }
 
     private GoLimits parseGoLimits(String[] parts) {
@@ -1537,7 +1550,9 @@ public class UciApplication {
         long nodes = contains(parts, "nodes")
                 ? Math.max(1L, parseLongArg(parts, "nodes", 1L))
                 : 0L;
-        return new GoLimits(hold, hasDepth, depth, nodes);
+        // go mate N: a missing, unparsable or non-positive N sets no mate limit.
+        int mateMoves = (int) Math.max(0L, Math.min(MAX_SEARCH_DEPTH, parseLongArg(parts, "mate", 0L)));
+        return new GoLimits(hold, hasDepth, depth, nodes, mateMoves);
     }
 
     private int resolveMaxDepth(GoLimits limits, boolean hasTimeManager, String[] parts) {
@@ -1547,7 +1562,8 @@ public class UciApplication {
         if (hasTimeManager) {
             return 64;
         }
-        return parseDepthArg(parts, "depth", limits.hold() ? MAX_SEARCH_DEPTH : 4);
+        // go mate N searches deeper than the default 4 plies, until the mate is proven, a given limit or stop.
+        return parseDepthArg(parts, "depth", limits.hold() || limits.mateMoves() > 0 ? MAX_SEARCH_DEPTH : 4);
     }
 
     private List<Move> parseSearchMoves(String[] parts, Board searchBoard) {

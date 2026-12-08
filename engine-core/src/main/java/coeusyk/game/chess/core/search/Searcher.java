@@ -251,6 +251,8 @@ public class Searcher {
     private boolean rootTerminal;
     // Optional per-search node budget (null unless go nodes <N> is active).
     private SearchNodeBudget nodeBudget;
+    // Optional mate limit in plies for go mate N (0 = none). See setMateLimit.
+    private int mateLimitPlies;
 
     // Penalty applied to draw-by-repetition and 50-move-rule draws when the side to move
     // has a clear material advantage (> CONTEMPT_THRESHOLD cp).  A positive value makes the
@@ -468,6 +470,22 @@ public class Searcher {
     /** Attaches an optional node budget ({@code null} clears any active budget). */
     public void setNodeBudget(SearchNodeBudget nodeBudget) {
         this.nodeBudget = nodeBudget;
+    }
+
+    /**
+     * Mate search for {@code go mate N}: the iterative deepening loop ends only when a completed iteration scores a
+     * mate delivered by the side to move within {@code moves} moves, that is a score of at least
+     * {@code MATE_SCORE - (2 * moves - 1)}. A longer mate, or a mate against the side to move, no longer ends the search,
+     * so it goes on to the depth, node, time or stop limit. The check is made once per completed iteration. Zero or a
+     * negative value restores the default, where a mate score for either side ends the search.
+     */
+    public void setMateLimit(int moves) {
+        this.mateLimitPlies = moves <= 0 ? 0 : (int) Math.min(2L * moves - 1, MAX_PLY);
+    }
+
+    /** True when a mate limit is set and {@code score} is a mate for the side to move within it. */
+    public boolean isMateWithinLimit(int score) {
+        return mateLimitPlies > 0 && score >= MATE_SCORE - mateLimitPlies;
     }
 
     public SearchResult searchNodes(Board board, long maxNodes) {
@@ -866,7 +884,8 @@ public class Searcher {
 
             // If a forced mate has been confirmed at this depth, there is no
             // benefit to searching deeper — the result cannot improve.
-            if (Math.abs(bestScore) >= MATE_SCORE - MAX_PLY) {
+            if (mateLimitPlies > 0 ? isMateWithinLimit(bestScore)
+                    : Math.abs(bestScore) >= MATE_SCORE - MAX_PLY) {
                 break;
             }
             long elapsedMs = timeManager != null
