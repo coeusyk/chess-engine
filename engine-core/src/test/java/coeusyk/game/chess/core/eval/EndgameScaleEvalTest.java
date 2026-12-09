@@ -73,6 +73,7 @@ class EndgameScaleEvalTest {
             {"4k3/pp6/8/8/8/8/PP6/R3K3 w - - 0 1", 400},             // a rook up with pawns
             {"8/8/8/4k3/8/8/PPP5/1K6 w - - 0 1", 200},               // pawn ending, three pawns up
             {"4k3/8/8/8/8/PPP5/8/3BK1b1 w - - 0 1", 250},            // opposite-coloured bishops, three pawns up
+            {"4k3/8/8/8/8/8/P6P/2B2K1b w - - 0 1", 200},             // opposite-coloured bishops, two far-apart passers
     };
 
     @Test
@@ -90,6 +91,59 @@ class EndgameScaleEvalTest {
             }
         }
         assertEquals("", report.toString(), "winning positions scored below their floor:\n" + report);
+    }
+
+    // ---- legally dead material scores exactly 0, so a trade into it is not an improvement ----
+
+    private static final String[] DEAD = {
+            "8/8/4k3/8/8/8/8/4K3 w - - 0 1",           // K v K
+            "8/8/4k3/8/8/8/8/3NK3 w - - 0 1",          // K+N v K
+            "8/8/4k3/8/8/8/8/3BK3 b - - 0 1",          // K+B v K
+            "4k3/8/8/8/8/1b6/8/3BK3 w - - 0 1",        // K+B v K+B, same colour
+            "4k3/8/8/8/8/8/8/3BK3 w - - 0 1",
+    };
+
+    /** The example from review: White to move can trade rooks into K+B v K. */
+    private static final String ROOK_TRADE = "8/8/8/8/8/4k3/R3r3/1B4K1 w - - 0 1";
+    private static final String AFTER_TRADE = "8/8/8/8/8/8/4k3/1B4K1 w - - 0 1";    // after Rxe2+ Kxe2
+
+    @Test
+    void legallyDeadMaterialEvaluatesToExactlyZeroForBothColours() {
+        for (String fen : DEAD) {
+            assertTrue(new Board(fen).isInsufficientMaterial(), fen);
+            assertEquals(0, evaluator.evaluate(new Board(fen)), fen);
+            String flipped = EvaluatorTest.colorFlipFen(fen);
+            assertTrue(new Board(flipped).isInsufficientMaterial(), flipped);
+            assertEquals(0, evaluator.evaluate(new Board(flipped)), flipped);
+        }
+    }
+
+    @Test
+    void aTradeIntoAKingAndBishopEndingIsNotAnImprovement() {
+        Board after = new Board(AFTER_TRADE);
+        assertTrue(after.isInsufficientMaterial());
+        int before = whitePov(ROOK_TRADE);
+        int traded = whitePov(AFTER_TRADE);
+        assertEquals(0, traded);
+        assertTrue(before > 0 && before <= 150, "K+R+B v K+R should be a small plus for White, was " + before);
+        assertTrue(traded <= before, "after the trade " + traded + ", before " + before);
+    }
+
+    @Test
+    void searchDoesNotChooseTheRookTradeIntoADeadDraw() {
+        // Depth 1 is the discriminating one: the capture leads straight into quiescence, which stood pat on the
+        // static score of K+B v K (+296). From depth 3 the dead position is reached by the search itself and scores 0,
+        // so the deeper runs only confirm the move stays the same.
+        int a2 = 48;
+        int e2 = 52;
+        for (int depth : new int[] {1, 2, 4, 6}) {
+            coeusyk.game.chess.core.search.Searcher searcher = new coeusyk.game.chess.core.search.Searcher();
+            searcher.setTranspositionTableSizeMb(16);
+            coeusyk.game.chess.core.search.SearchResult result = searcher.searchDepth(new Board(ROOK_TRADE), depth);
+            boolean isTrade = result.bestMove().startSquare == a2 && result.bestMove().targetSquare == e2;
+            assertTrue(!isTrade, "depth " + depth + ": the search chose Rxe2 into K+B v K, score " + result.scoreCp());
+            assertTrue(result.scoreCp() < 200, "depth " + depth + ": score " + result.scoreCp());
+        }
     }
 
     // ---- mirror symmetry on the new cases ----

@@ -95,10 +95,11 @@ class EvaluatorTest {
     void pstAffectsEvaluation() {
         // Place a white knight on e4 (square 28) vs a1 (square 0).
         // Central knight should score higher due to PST bonus.
-        // FEN: only kings + one white knight on e4
-        Board centralKnight = new Board("4k3/8/8/8/4N3/8/8/4K3 w - - 0 1");
+        // FEN: kings + one white knight on e4, plus a white pawn on h2 so the material is not the legally dead
+        // K+N v K, which scores exactly 0 (EndgameScale.DEAD_DRAW)
+        Board centralKnight = new Board("4k3/8/8/8/4N3/8/7P/4K3 w - - 0 1");
         // White knight on a1
-        Board rimKnight = new Board("4k3/8/8/8/8/8/8/N3K3 w - - 0 1");
+        Board rimKnight = new Board("4k3/8/8/8/8/8/7P/N3K3 w - - 0 1");
 
         int centralScore = evaluator.evaluate(centralKnight);
         int rimScore = evaluator.evaluate(rimKnight);
@@ -203,9 +204,10 @@ class EvaluatorTest {
     @Test
     void mobilityRewardsActivePieces() {
         // A knight in the center (e4) with many moves should score better than a corner knight (a1)
-        // Both positions: kings + one white knight only (pure EG since phase=0+1=1)
-        Board activeKnight = new Board("4k3/8/8/8/4N3/8/8/4K3 w - - 0 1");
-        Board trappedKnight = new Board("4k3/8/8/8/8/8/8/N3K3 w - - 0 1");
+        // Both positions: kings + one white knight and a white pawn on h2 (pure EG since phase=0+1=1; the pawn keeps the
+        // material from being the legally dead K+N v K, which scores exactly 0)
+        Board activeKnight = new Board("4k3/8/8/8/4N3/8/7P/4K3 w - - 0 1");
+        Board trappedKnight = new Board("4k3/8/8/8/8/8/7P/N3K3 w - - 0 1");
 
         int activeScore = evaluator.evaluate(activeKnight);
         int trappedScore = evaluator.evaluate(trappedKnight);
@@ -243,9 +245,10 @@ class EvaluatorTest {
     @Test
     void enemyPawnAttacksReduceMobility() {
         // Knight on e4 with no enemy pawns → high mobility
-        Board noPawnControl = new Board("4k3/8/8/8/4N3/8/8/4K3 w - - 0 1");
+        // (a white pawn on h2 in both keeps the first from being the legally dead K+N v K, which scores exactly 0)
+        Board noPawnControl = new Board("4k3/8/8/8/4N3/8/7P/4K3 w - - 0 1");
         // Knight on e4 with black pawns on d5 and f5 controlling e4-adjacent squares
-        Board pawnControl = new Board("4k3/8/8/3p1p2/4N3/8/8/4K3 w - - 0 1");
+        Board pawnControl = new Board("4k3/8/8/3p1p2/4N3/8/7P/4K3 w - - 0 1");
 
         int noPawnScore = evaluator.evaluate(noPawnControl);
         int withPawnScore = evaluator.evaluate(pawnControl);

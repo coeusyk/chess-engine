@@ -31,6 +31,14 @@ class EndgameScaleParityTest {
             "4k3/8/8/8/8/PPP5/8/3BK1b1 w - - 0 1",
             "8/8/4k3/8/8/8/8/2B1KN2 w - - 0 1",
             "8/8/4k3/8/8/8/8/R2BK3 w - - 0 1",
+            // legally dead material (factor 0), the rook trade example, and two far-apart passers (not scaled)
+            "8/8/4k3/8/8/8/8/4K3 w - - 0 1",
+            "8/8/4k3/8/8/8/8/3NK3 b - - 0 1",
+            "8/8/4k3/8/8/8/8/3BK3 w - - 0 1",
+            "4k3/8/8/8/8/1b6/8/3BK3 w - - 0 1",
+            "8/8/8/8/8/4k3/R3r3/1B4K1 w - - 0 1",
+            "8/8/8/8/8/8/4k3/1B4K1 w - - 0 1",
+            "4k3/8/8/8/8/8/P6P/2B2K1b w - - 0 1",
     };
 
     private static List<String> scaledEndingPositions() {
@@ -43,7 +51,25 @@ class EndgameScaleParityTest {
         positions.addAll(CoreTunerParityTest.lopsided("BP", "bpp", 80, 408));
         positions.addAll(CoreTunerParityTest.lopsided("BPPP", "b", 40, 409));
         positions.addAll(CoreTunerParityTest.lopsided("BB", "n", 40, 410));
+        positions.addAll(CoreTunerParityTest.lopsided("N", "", 20, 411));
+        positions.addAll(CoreTunerParityTest.lopsided("PB", "pb", 40, 413));
         return positions;
+    }
+
+    @Test
+    void legallyDeadMaterialIsExactlyZeroInTheTunerAndTheFeatureObjective() {
+        double[] params = EvalParams.extractFromCurrentEval();
+        int dead = 0;
+        for (String fen : scaledEndingPositions()) {
+            Board board = new Board(fen);
+            if (!board.isInsufficientMaterial()) continue;
+            assertEquals(0, TunerEvaluator.evaluateStatic(board, params), fen);
+            PositionFeatures pf = TunerEvaluator.buildFeatures(TunerPosition.from(board), 0.5f);
+            assertEquals(0.0f, pf.scale, fen);
+            assertEquals(0.0, pf.eval(params), 0.0, fen);
+            dead++;
+        }
+        assertTrue(dead >= 20, "only " + dead + " dead positions");
     }
 
     private static int factorOf(String fen) {

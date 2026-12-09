@@ -21,9 +21,10 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class PositionFeaturesTest {
 
-    // FEN with one black attacker (knight) in white king zone. Phase = 1.
+    // FEN with one black attacker (knight) in white king zone. Phase = 1. The white pawn on a2 keeps the material from
+    // being the legally dead K v K+N, whose evaluation is the constant 0 (EndgameScale.DEAD_DRAW).
     private static final String KNIGHT_ATTACKS_KING_FEN =
-            "4k3/8/8/8/8/5n2/8/4K3 w - - 0 1";
+            "4k3/8/8/8/8/5n2/P7/4K3 w - - 0 1";
 
     private static double[] defaultParams;
     private static PositionFeatures pf;
