@@ -80,7 +80,18 @@ EG  N=3 B=4 R=5 Q=6
 
 # Every section the all-groups run reads, in the order the tuner writes them. The trailing KING SAFETY header of
 # SCALARS is an empty second section the script never reads.
-ALL_GROUPS = (MATERIAL + PAWN_STRUCTURE.split("## MISC TERMS")[0]
+def pst_tables() -> str:
+    """Twelve 8x8 tables in the layout the tuner writes (four spaces, then each value followed by a comma)."""
+    out = ["## PST TABLES"]
+    for piece in ("PAWN", "KNIGHT", "BISHOP", "ROOK", "QUEEN", "KING"):
+        for phase in ("MG", "EG"):
+            out.append(f"### {piece} {phase} PST")
+            out += ["    " + "".join(f"{(row * 8 + col) % 7:5d}," for col in range(8)) for row in range(8)]
+    return "\n".join(out) + "\n\n"
+
+
+PST = pst_tables()
+ALL_GROUPS = (MATERIAL.split("## PASSED PAWNS")[0] + PST + PAWN_STRUCTURE.split("## MISC TERMS")[0]
               + KING_SAFETY.split("## MOBILITY")[0] + MOBILITY + SCALARS)
 
 
@@ -98,8 +109,9 @@ def read_lf(path: Path) -> str:
 
 @unittest.skipIf(POWERSHELL is None, "PowerShell is not available")
 class ApplyTunedParamsTest(unittest.TestCase):
-    def run_script(self, group: str, tuned: str, work: Path, core_edit=None):
-        """Runs the script on copies of the sources; core_edit may change the copied engine-core text first."""
+    def run_script(self, group: str, tuned: str, work: Path, core_edit=None, lock=None):
+        """Runs the script on copies of the sources; core_edit may change the copied engine-core text first and lock
+        names a copied file (relative to work) that another process holds open, readable but not writable."""
         shell = POWERSHELL or ""
         core, tuner = work / "core", work / "tuner"
         core.mkdir()
@@ -111,11 +123,23 @@ class ApplyTunedParamsTest(unittest.TestCase):
             core_edit(core)
         self.before = {p.relative_to(work): p.read_bytes() for p in sorted(work.rglob("*.java"))}
         (work / "tuned_params.txt").write_text(tuned, encoding="ascii")
-        result = subprocess.run(
-            [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", native(shell, SCRIPT), "-Group", group,
-             "-TunedParamsFile", native(shell, work / "tuned_params.txt"),
-             "-EngineCoreSrc", native(shell, core), "-EngineTunerSrc", native(shell, tuner)],
-            capture_output=True, text=True, timeout=120)
+        holder = None
+        if lock is not None:
+            holder = subprocess.Popen(
+                [shell, "-NoProfile", "-Command",
+                 f"$f = [IO.File]::Open('{native(shell, work / lock)}', 'Open', 'Read', 'Read'); 'locked'; Start-Sleep 120"],
+                stdout=subprocess.PIPE, text=True)
+            self.assertEqual("locked", holder.stdout.readline().strip())
+        try:
+            result = subprocess.run(
+                [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", native(shell, SCRIPT), "-Group", group,
+                 "-TunedParamsFile", native(shell, work / "tuned_params.txt"),
+                 "-EngineCoreSrc", native(shell, core), "-EngineTunerSrc", native(shell, tuner)],
+                capture_output=True, text=True, timeout=120)
+        finally:
+            if holder is not None:
+                holder.kill()
+                holder.wait()
         return result, core
 
     def apply(self, group: str, tuned: str, work: Path) -> Path:
@@ -176,6 +200,51 @@ class ApplyTunedParamsTest(unittest.TestCase):
             result, core = self.run_script("all", ALL_GROUPS, Path(tmp), drop_tempo)
             self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("TEMPO", result.stdout + result.stderr)
+            self.assert_nothing_written(Path(tmp))
+
+    def test_a_copy_back_that_cannot_write_a_target_leaves_every_target_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result, core = self.run_script("all", ALL_GROUPS, Path(tmp), lock="core/EvalParams.java")
+            self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn("EvalParams.java", result.stdout + result.stderr)
+            self.assert_nothing_written(Path(tmp))
+
+    def test_a_missing_replacement_target_writes_nothing_and_names_it(self):
+        for name in ("ISOLATED_MG", "HANGING_PENALTY"):
+            def rename(core: Path, name=name):
+                path = core / "EvalParams.java"
+                text = path.read_text(encoding="utf-8")
+                path.write_text(text.replace(f"public static int {name} =", f"public static int {name}_RENAMED ="),
+                                encoding="utf-8")
+
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                result, core = self.run_script("all", ALL_GROUPS, Path(tmp), rename)
+                self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+                self.assertIn(name, result.stdout + result.stderr)
+                self.assert_nothing_written(Path(tmp))
+
+    def test_all_groups_run_without_the_pst_section_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result, core = self.run_script("all", ALL_GROUPS.replace(PST, ""), Path(tmp))
+            self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn("PST", result.stdout + result.stderr)
+            self.assert_nothing_written(Path(tmp))
+
+    def test_a_pst_table_that_is_not_8x8_writes_nothing(self):
+        bad = PST.replace("### KNIGHT MG PST\n" + "    " + "".join(f"{col % 7:5d}," for col in range(8)) + "\n", "### KNIGHT MG PST\n", 1)
+        self.assertNotEqual(PST, bad)
+        with tempfile.TemporaryDirectory() as tmp:
+            result, core = self.run_script("all", ALL_GROUPS.replace(PST, bad), Path(tmp))
+            self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn("KNIGHT MG", result.stdout + result.stderr)
+            self.assert_nothing_written(Path(tmp))
+
+    def test_passed_pawn_list_with_five_values_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result, core = self.run_script("all", ALL_GROUPS.replace("PASSED_MG indices 1-6: 1 2 3 4 5 6", "PASSED_MG indices 1-6: 1 2 3 4 5"),
+                                           Path(tmp))
+            self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn("PASSED_MG", result.stdout + result.stderr)
             self.assert_nothing_written(Path(tmp))
 
     def test_a_group_missing_a_required_value_writes_nothing_and_names_it(self):
