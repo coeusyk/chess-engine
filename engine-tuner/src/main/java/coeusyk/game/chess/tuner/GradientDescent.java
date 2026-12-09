@@ -266,11 +266,10 @@ public final class GradientDescent {
                 double vHat = v[i] / (1 - Math.pow(BETA2, iter));
 
                 accum[i] = EvalParams.clampOne(i, accum[i] - LR * mHat / (Math.sqrt(vHat) + EPSILON));
-                params[i] = EvalParams.clampOne(i, Math.round(accum[i]));
             }
 
-            EvalParams.enforceMaterialOrdering(params);
-            EvalParams.restoreInactive(params, owned, groupMask);
+            // accum is the state the next gradient builds on and the array returned, so the ordering is enforced here.
+            EvalParams.enforceMaterialOrdering(accum);
             EvalParams.restoreInactive(accum, owned, groupMask);
 
             if (recalibrateK) {
