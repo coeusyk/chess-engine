@@ -8,16 +8,18 @@ public class Evaluator {
 
     private static final int TOTAL_PHASE = 24;
 
-    // Pawn hash table: caches PawnStructure.evaluate() results keyed by pawn Zobrist hash.
+    // Pawn hash table: caches the pawn-only terms keyed by pawn Zobrist hash. Both depend on the two pawn
+    // bitboards alone: PawnStructure.evaluate() (mg, eg) and the connected-pawn count difference (white minus black).
+    // The connected-pawn weights stay outside the cache, they come from the evaluator's own EvalConfig.
     // Default 1 MB = 65536 entries. Configurable via UCI option PawnHashSize.
-    // Each entry: 8 bytes (key) + 4 (mg) + 4 (eg) = 16 bytes → 1 MB ≈ 65536 entries.
+    // One entry is two adjacent longs in pawnTable, so a probe touches one cache line: [2i] the key,
+    // [2i + 1] the data word (mg in bits 40..63, eg in bits 16..39, connected difference in bits 0..15, each two's
+    // complement). 16 bytes per entry, so 1 MB = 65536 entries. The widths hold every value an override can produce.
     private static final int APPROX_PAWN_ENTRY_BYTES = 16;
     private static final int DEFAULT_PAWN_HASH_MB = 1;
     private int pawnTableSize;
     private int pawnTableMask;
-    private long[] pawnTableKeys;
-    private int[]  pawnTableMg;
-    private int[]  pawnTableEg;
+    private long[] pawnTable;
 
     private static final int[] PHASE_WEIGHTS = new int[7];
     // Material values are owned by PieceSquareTables, which Board's incremental score reads as well.
@@ -126,9 +128,7 @@ public class Evaluator {
         while (entryCount < desiredEntries) entryCount <<= 1;
         this.pawnTableSize = entryCount;
         this.pawnTableMask = entryCount - 1;
-        this.pawnTableKeys = new long[entryCount];
-        this.pawnTableMg   = new int[entryCount];
-        this.pawnTableEg   = new int[entryCount];
+        this.pawnTable = new long[2 * entryCount];
         this.pawnTableHits = 0;
         this.pawnTableMisses = 0;
     }
@@ -182,21 +182,23 @@ public class Evaluator {
         mgScore += unpackMg(whiteMobility) - unpackMg(blackMobility);
         egScore += unpackEg(whiteMobility) - unpackEg(blackMobility);
 
-        int pawnMg, pawnEg;
+        int pawnMg, pawnEg, connDiff;
         long pawnKey = board.getPawnZobristHash();
-        int pawnIdx = (int) (pawnKey & pawnTableMask);
-        if (pawnTableKeys[pawnIdx] == pawnKey) {
+        int pawnSlot = ((int) pawnKey & pawnTableMask) << 1;
+        if (pawnTable[pawnSlot] == pawnKey) {
             if (pawnHashStatsEnabled) pawnTableHits++;
-            pawnMg = pawnTableMg[pawnIdx];
-            pawnEg = pawnTableEg[pawnIdx];
+            long data = pawnTable[pawnSlot + 1];
+            pawnMg   = (int) (data >> 40);
+            pawnEg   = (int) (data << 24 >> 40);
+            connDiff = (short) data;
         } else {
             if (pawnHashStatsEnabled) pawnTableMisses++;
             long pawnStructure = PawnStructure.evaluatePacked(board.getWhitePawns(), board.getBlackPawns());
             pawnMg = PawnStructure.unpackMg(pawnStructure);
             pawnEg = PawnStructure.unpackEg(pawnStructure);
-            pawnTableKeys[pawnIdx] = pawnKey;
-            pawnTableMg[pawnIdx]   = pawnMg;
-            pawnTableEg[pawnIdx]   = pawnEg;
+            connDiff = connectedPawnCount(board.getWhitePawns()) - connectedPawnCount(board.getBlackPawns());
+            pawnTable[pawnSlot]     = pawnKey;
+            pawnTable[pawnSlot + 1] = ((long) pawnMg << 40) | (((long) pawnEg << 16) & 0xFFFFFF0000L) | (connDiff & 0xFFFFL);
         }
         mgScore += pawnMg;
         egScore += pawnEg;
@@ -234,10 +236,8 @@ public class Evaluator {
         egScore += (wOutpost - bOutpost) * config.knightOutpostEg();
 
         // --- Connected pawn bonus ---
-        int wConn = connectedPawnCount(board.getWhitePawns());
-        int bConn = connectedPawnCount(board.getBlackPawns());
-        mgScore += (wConn - bConn) * config.connectedPawnMg();
-        egScore += (wConn - bConn) * config.connectedPawnEg();
+        mgScore += connDiff * config.connectedPawnMg();
+        egScore += connDiff * config.connectedPawnEg();
 
         // --- Backward pawn penalty ---
         if (config.backwardPawnMg() != 0 || config.backwardPawnEg() != 0) {
