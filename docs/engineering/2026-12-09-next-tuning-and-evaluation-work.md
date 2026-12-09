@@ -2,6 +2,15 @@
 
 Written 2026-12-09 against develop `fee57b4`, after Phase 23 closed its qualification work. It is a proposal only. No tuning run, strength match or benchmark is authorized by this document, and nothing here changes engine code.
 
+## Execution order (owner decision, 2026-12-09)
+
+1. Release preparation for v0.8.0 from the qualified engine sources (`docs/releases/v0.8.0-readiness.md`). No later engine change enters that candidate.
+2. The ply-2 `improving` defect (shortlist H2) is demonstrated with a failing test, fixed and prepared as a strength candidate before any production SPSA run. Its SPRT needs separate approval.
+3. In parallel, the three tuner tool defects (E2) and the conservative endgame-scaling candidate (E1), each in its own worktree, with tests that fail before the change and one independent review each.
+4. The four-parameter SPSA group of section 1 stays a candidate plan. It is launched only after H2 is resolved (merged after its SPRT) or disproven, and only with its own approval. The acceptance book of section 1.3 is ready.
+
+No strength match, tuning run or production search or evaluation merge is authorized by this order. The only heavy measurement it authorizes is the release time to depth benchmark.
+
 Sources used, all on develop: the Horizon fixed-depth ablation (`docs/engineering/investigations/2026-12-07-horizon-ablation-arms.md`, section 5.3, #412), the qualified SPSA loop (`docs/engineering/spsa-tuning-loop.md`, section 8, #410), the search parameter exposure (#452, 21 keys in `EvalParams.searchSpecs()`), the Equilibrium assessment as updated on 2026-12-09 (#432) and the Horizon tracker acceptance criteria (#401).
 
 ## 1. First real SPSA group: four pruning and reduction constants
@@ -69,11 +78,23 @@ The tuned vector is a proposal. Promotion follows the Horizon acceptance criteri
 
 Nothing is promoted from the optimizer's own measurements or from a 400-game screen. If the SPRT accepts H0 or hits the cap, production stays and the run is recorded as a null result.
 
-One open point for the owner: `noob_3moves.epd` is the only opening book in `tools/`. A different seed gives a different opening sequence, but with a three-move book the acceptance games will share many openings with the tuning games. A second book would make "openings not used in tuning" literal. It is not proposed here unless the owner wants it.
+Acceptance book: `tools/8moves_v3.epd`, 34,700 positions, used for the acceptance SPRT and the 60+0.6 games, while tuning keeps `tools/noob_3moves.epd`.
+
+- Source: `8moves_v3.pgn` from `official-stockfish/books` (CC0), the balanced 8-move book long used by Stockfish testing, read at commit `37751b08db745aa02babfa74056dd1168b9da803`. Zip SHA-256 `7e1e9dd118b4bb97d8a8b5b8a790c86e21f8509d59a27d2883767d94477be02e`, PGN SHA-256 `5835239f88cc2c7511b177c32392a69f3ede21819cf0616f80a7f907cd21d17e` (CRLF as shipped). The repository's `books.json` lists 34,700 lines, all 16 plies, White to move, and its SHA-384 integrity value equals the PGN with LF line endings.
+- The same `books.json` integrity value of `noob_3moves.epd` equals `tools/noob_3moves.epd` byte for byte, so both books come from one documented source.
+- Conversion: the final position of each line as one full FEN per line (python-chess 2.0.0, `chess.pgn.read_game` then `game.end().board().fen()`), because both match launchers pass `format=epd` to Cute Chess. `tools/8moves_v3.epd` SHA-256 `1f055af431656f09ee6a09d2448e0b876125f78bb7b404fca2031c403a1541e5`, 34,700 distinct positions, all White to move.
+- Overlap with the tuning book, comparing placement, side, castling and en passant: no acceptance start position is a tuning start position (0 of 34,700). 29,835 lines pass through a `noob_3moves.epd` position at ply 6 (1,388 of their 2,080 distinct 6-ply positions), which is expected since that book holds 150,932 three-move positions. The acceptance games start 10 plies later, so their start positions are not tuning start positions. Whether a tuning game ever reached one cannot be known without the tuning PGNs, and they will be checked after the run.
+- Use: `--openings-file tools/8moves_v3.epd` on `tools/sprt.ps1` or `tools/sprt_linux.py`. No launcher change is needed.
 
 ### 1.4 What the qualification does and does not cover for this run
 
 Covered: the optimizer and its settings, the measurement, the host and the match conditions. Not covered: four parameters instead of two, and small effects. The qualification recovered a 127 Elo defect. Around production the true differences are a few Elo, and one 64-game iteration has a standard error of about 36 Elo. With a = 0.002 the step per iteration is then small, so the likely outcome is an end vector a few values from production. The independent SPRT protects against promoting noise either way. What a weak gradient costs is compute, not a false promotion.
+
+Reassessment of the settings for small effects, from existing evidence only (no new study). The settings come from the synthetic comparison of #443 (`2026-12-07-tuning-optimizer-comparison.md`). Its grid chose a = 0.002 and c = 0.5 for 3 of its 4 cells and a = 0.004 for the fourth (13 parameters, 24,000 games). Three limits bear on this run:
+- The model put 30 Elo of headroom at an optimum within 0.6 of the radius. At that size SPSA gained +20 to +28 Elo within 4,800 to 24,000 games. Near hand-set pruning constants the headroom is probably a few Elo, and the comparison did not test that case. With the gradient proportionally smaller and the per-iteration noise unchanged, the expected movement shrinks in proportion.
+- c = 0.5 was the edge of its grid in all four cells, so a wider perturbation may have done better. The settings are a grid optimum for 30 Elo, not for small effects.
+- The model measured each side against production. The loop plays plus against minus, which doubles the signal of the difference.
+Conclusion: the settings are kept as qualified. A change would need the comparison redone for small headroom, which this order does not commission. The radii (20 to 27 percent of production) were chosen wide so that a given Elo slope moves the values further. A null end vector is the expected outcome if the real headroom is small, and the 6,400 games are sized as a bounded attempt, not as a power calculation.
 
 ### 1.5 Compute and approval
 
@@ -101,4 +122,4 @@ Ranked by expected playing strength per unit of work and risk, among items that 
 | E4 | A small evaluation SPSA group after H1 (candidates: `ATK_WEIGHT_QUEEN`, held at 0, with `KING_SAFETY_SCALE`) | king-safety weights with a game-based record | H1 shows the four-parameter loop behaves, and the owner approves the budget | same acceptance as section 1.3 plus the king-safety positions of the assessment |
 | E5 | Track B calibration and features (passed-pawn dynamics, king-safety structure, mobility) | the largest evaluation upside in the assessment | E2, the #409 evaluation group and the #354 corpus | per the assessment section 7 |
 
-Order proposed for approval: H1 (a WSL tuning job) can run while E1 and E2 are implemented, since writing code does not compete for the host. H2 follows as soon as its test exists. E3 is small enough to batch into the same review as E1 but keeps its own SPRT.
+The order actually adopted is the one at the top of this document: H2 first, E1 and E2 in parallel, H1 deferred until H2 is resolved. E3 and the later items wait.
