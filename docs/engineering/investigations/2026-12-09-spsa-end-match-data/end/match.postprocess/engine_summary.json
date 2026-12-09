@@ -1,0 +1,171 @@
+{
+  "engines": {
+    "NEW": {
+      "advantage_conversion": {
+        "drawn": 16,
+        "games": 136,
+        "lost": 0,
+        "won": 120
+      },
+      "as_black": {
+        "games": 200,
+        "points": 94.0
+      },
+      "as_white": {
+        "games": 200,
+        "points": 104.0
+      },
+      "defensive_recovery": {
+        "drawn": 17,
+        "games": 141,
+        "lost": 124,
+        "won": 0
+      },
+      "deficit_onset_phase_in_losses": {
+        "endgame": 30,
+        "middlegame": 94
+      },
+      "deficit_underreport": {
+        "games": 195,
+        "mean_cp": 17,
+        "mean_opponent_depth": 12.8,
+        "mean_own_depth": 12.7,
+        "median_cp": 5.0,
+        "opponent_ahead_cp": 100,
+        "pairs": 4638,
+        "share_at_least_100cp": 0.0384
+      },
+      "draws": 156,
+      "games": 400,
+      "lead_phase_in_non_wins": {
+        "endgame": 10,
+        "middlegame": 6
+      },
+      "losses": 124,
+      "losses_by_termination": {
+        "adjudication": 123,
+        "natural": 1
+      },
+      "losses_scored": 124,
+      "losses_without_prior_deficit": 0,
+      "mean_time_per_move_by_phase_s": {
+        "endgame": 0.0758,
+        "middlegame": 0.1327,
+        "opening": 0.1558
+      },
+      "own_eval_drops_by_phase": {
+        "endgame": 72,
+        "middlegame": 64,
+        "opening": 0
+      },
+      "points": 198.0,
+      "time_per_move_s": {
+        "max": 0.26,
+        "mean": 0.1195,
+        "median": 0.11,
+        "moves": 24481,
+        "p95": 0.2,
+        "share_up_to_10ms": 0.001
+      },
+      "unfinished": 0,
+      "wins": 120
+    },
+    "OLD": {
+      "advantage_conversion": {
+        "drawn": 18,
+        "games": 142,
+        "lost": 0,
+        "won": 124
+      },
+      "as_black": {
+        "games": 200,
+        "points": 96.0
+      },
+      "as_white": {
+        "games": 200,
+        "points": 106.0
+      },
+      "defensive_recovery": {
+        "drawn": 16,
+        "games": 136,
+        "lost": 120,
+        "won": 0
+      },
+      "deficit_onset_phase_in_losses": {
+        "endgame": 39,
+        "middlegame": 80,
+        "opening": 1
+      },
+      "deficit_underreport": {
+        "games": 182,
+        "mean_cp": 17,
+        "mean_opponent_depth": 12.7,
+        "mean_own_depth": 12.7,
+        "median_cp": 4,
+        "opponent_ahead_cp": 100,
+        "pairs": 4791,
+        "share_at_least_100cp": 0.0432
+      },
+      "draws": 156,
+      "games": 400,
+      "lead_phase_in_non_wins": {
+        "endgame": 8,
+        "middlegame": 10
+      },
+      "losses": 120,
+      "losses_by_termination": {
+        "adjudication": 118,
+        "natural": 2
+      },
+      "losses_scored": 120,
+      "losses_without_prior_deficit": 0,
+      "mean_time_per_move_by_phase_s": {
+        "endgame": 0.0755,
+        "middlegame": 0.1328,
+        "opening": 0.1553
+      },
+      "own_eval_drops_by_phase": {
+        "endgame": 84,
+        "middlegame": 63,
+        "opening": 0
+      },
+      "points": 202.0,
+      "time_per_move_s": {
+        "max": 0.25,
+        "mean": 0.1193,
+        "median": 0.11,
+        "moves": 24468,
+        "p95": 0.2,
+        "share_up_to_10ms": 0.0012
+      },
+      "unfinished": 0,
+      "wins": 124
+    }
+  },
+  "head_to_head": [
+    {
+      "a": "NEW",
+      "a_points": 198.0,
+      "b": "OLD",
+      "b_points": 202.0,
+      "games": 400,
+      "unfinished": 0
+    }
+  ],
+  "note": "Observed from PGN annotations. A sustained run is sustain_plies consecutive own scored moves at or beyond advantage_cp.",
+  "parameters": {
+    "advantage_cp": 200,
+    "drop_cp": 150,
+    "opponent_ahead_cp": 100,
+    "sustain_plies": 3
+  },
+  "perspective_check": {
+    "cutechess": {
+      "agreeing": 4954,
+      "share": 1.0,
+      "strong_plies": 4954
+    }
+  },
+  "perspective_suspect_sources": {},
+  "schema": "pgn-engine-summary/1"
+}
