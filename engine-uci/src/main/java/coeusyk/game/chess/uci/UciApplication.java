@@ -188,6 +188,11 @@ public class UciApplication {
     }
 
     public static void main(String[] args) throws IOException {
+        // The node accounting counters are compiled in or out by a static final of Board, read when that class is first
+        // used, so the property has to be set before anything below touches the board or the search.
+        if (java.util.Arrays.asList(args).contains("--bench-node-accounting")) {
+            System.setProperty("vex.nodeAccounting", "true");
+        }
         // Heap cap sanity check — must run before any large allocation.
         // Written to stderr with "info string" prefix so GUI logs see it without
         // breaking the UCI protocol (UCI parsers ignore unrecognised info tokens

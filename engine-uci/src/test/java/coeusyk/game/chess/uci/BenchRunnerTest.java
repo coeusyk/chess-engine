@@ -79,11 +79,13 @@ class BenchRunnerTest {
     }
 
     /**
-     * The node accounting summary is opt-in: without it the output has no such line, and with it the per position
-     * node lines and the node total are the same as without, with the summary added after them.
+     * The reporting argument of {@code BenchRunner.run} only adds the summary lines: without it the output has no such
+     * line, and with it the per position node lines and the node total are the same as without. That argument is
+     * output only. Whether the counters run at all is decided by {@code Board.NODE_ACCOUNTING} (the surefire JVM of
+     * this module has it on), and the flag ordering is tested in {@link NodeAccountingFlagOrderTest}.
      */
     @Test
-    void nodeAccountingIsOptInAndLeavesTheNodeLinesAndTotalsAlone() {
+    void nodeAccountingReportArgumentOnlyAddsOutputLines() {
         String plain = captureStdout(() -> new BenchRunner().run(DEPTH, null, "Classical", false, false, false));
         String withAccounting = captureStdout(() -> new BenchRunner().run(DEPTH, null, "Classical", false, false, true));
 
@@ -97,7 +99,7 @@ class BenchRunnerTest {
         assertTrue(summary.find(), withAccounting);
         assertEquals(totalNodes(plain), Long.parseLong(summary.group(1)));
         assertTrue(Long.parseLong(summary.group(2)) > 0);
-        assertTrue(withAccounting.contains("entry-residual=0 | q-residual=0"), withAccounting);
+        assertTrue(withAccounting.contains("entry-residual=0 | q-residual=0 | call-residual=0"), withAccounting);
     }
 
     private static java.util.List<String> positionLines(String benchOutput) {

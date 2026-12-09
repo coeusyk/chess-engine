@@ -278,17 +278,23 @@ public class BenchRunner {
 
     /** Counts only (search timing is not involved), one line per group, totals over the suite and all iterations. */
     private static void printNodeAccounting(NodeAccounting a) {
+        if (!Board.NODE_ACCOUNTING) {
+            System.out.println("Node-accounting: disabled (the counters run only with -Dvex.nodeAccounting=true set"
+                + " before the first search class is used; --bench-node-accounting sets it)");
+            return;
+        }
         System.out.printf(Locale.US,
             "Node-accounting: nodes=%d | qnodes=%d | ab-entries=%d | root-makes=%d | ab-makes=%d | singular-makes=%d"
-                + " | null-makes=%d | q-makes=%d | legality-makes=%d%n",
+                + " | null-makes=%d | q-makes=%d | legality-makes=%d | root-re-searches=%d | re-searches=%d%n",
             a.nodesVisited(), a.quiescenceNodes(), a.abEntries(), a.rootMakes(), a.abMakes(), a.singularMakes(),
-            a.nullMakes(), a.qMakes(), a.legalityMakes());
+            a.nullMakes(), a.qMakes(), a.legalityMakes(), a.rootReSearches(), a.reSearches());
         System.out.printf(Locale.US,
             "Node-accounting-exits: draw-or-boundary=%d | horizon-to-q=%d | tt-cuts=%d | syzygy=%d | rfp=%d"
                 + " | razor-q-calls=%d | razor-returns=%d | null-cuts=%d | abort=%d | entry-residual=%d"
-                + " | q-residual=%d%n",
+                + " | q-residual=%d | call-residual=%d%n",
             a.drawOrBoundary(), a.horizonToQ(), a.ttCuts(), a.syzygyReturns(), a.rfpCuts(), a.razorQCalls(),
-            a.razorReturns(), a.nullCuts(), a.abortReturns(), a.entryResidual(), a.quiescenceResidual());
+            a.razorReturns(), a.nullCuts(), a.abortReturns(), a.entryResidual(), a.quiescenceResidual(),
+            a.callResidual());
         double nodes = Math.max(1L, a.nodesVisited());
         System.out.printf(Locale.US,
             "Node-accounting-ratios: (ab-makes+singular+q-makes)/nodes=%.3f | (root+ab+singular+null+q makes)/nodes=%.3f"

@@ -115,10 +115,14 @@ class NodeAccountingTest {
     /**
      * Whatever the search does, every alpha-beta call either leaves through one of the counted early exits or is a
      * counted node, and every quiescence call comes from a quiescence make, a horizon hand-off or a razoring probe.
-     * Both residuals must be zero, which is how a counter that was left out of a return path shows up.
+     * Both residuals must be zero, which is how a counter that was left out of a return path shows up. The call
+     * residual pins the make counters: every alpha-beta call is a root move, a root re-search, a move loop move, a
+     * re-search of one, a null move or a singularity move, so removing any one increment leaves a gap. The totals
+     * must show that each of those kinds occurred, or the identity would not cover it.
      */
     @Test
     void everyCallIsAccountedForOnRealSearches() {
+        NodeAccounting total = NodeAccounting.ZERO;
         String[] fens = {
             START,
             KIWIPETE,
@@ -133,11 +137,26 @@ class NodeAccountingTest {
             assertEquals(0, a.quiescenceResidual(), "quiescence entries, " + fen);
             assertEquals(0, a.abortReturns(), "a fixed depth search is never aborted, " + fen);
             assertTrue(a.nodesVisited() > 0 && a.quiescenceNodes() > 0 && a.rootMakes() > 0, fen);
-            assertTrue(a.abEntries() >= a.rootMakes() + a.abMakes() + a.nullMakes() + a.singularMakes(),
-                    "re-searches add entries beyond makes, never fewer, " + fen);
+            assertEquals(0, a.callResidual(), "alpha-beta call origins, " + fen);
             assertTrue(a.rfpCuts() > 0 || a.razorReturns() > 0 || a.ttCuts() > 0 || a.nullCuts() > 0,
                     "an early exit that is counted must occur at depth 8, " + fen);
+            total = total.plus(a);
         }
+        assertTrue(total.abMakes() > 0 && total.nullMakes() > 0 && total.qMakes() > 0, "makes of each kind");
+        assertTrue(total.reSearches() > 0 && total.rootReSearches() > 0, "re-searches of each kind");
+    }
+
+    /**
+     * The singularity search needs a node at depth 8 or more with a usable table move, which a depth 8 search from
+     * the root does not reach. At depth 11 it runs, and its makes then have to close the call identity as well.
+     */
+    @Test
+    void singularityMakesArePinnedByTheCallIdentity() {
+        NodeAccounting a = search(KIWIPETE, 11);
+        assertTrue(a.singularMakes() > 0, "singularity makes must occur here or the identity does not pin them");
+        assertEquals(0, a.callResidual());
+        assertEquals(0, a.entryResidual());
+        assertEquals(0, a.quiescenceResidual());
     }
 
     @Test

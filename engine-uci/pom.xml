@@ -55,6 +55,9 @@
                     <argLine>--add-modules jdk.incubator.vector</argLine>
                     <systemPropertyVariables>
                         <nnue.requireVector>true</nnue.requireVector>
+                        <!-- BenchRunnerTest runs the node accounting summary in process; see Board.NODE_ACCOUNTING.
+                             The flag ordering through UciApplication.main is tested in child JVMs. -->
+                        <vex.nodeAccounting>true</vex.nodeAccounting>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

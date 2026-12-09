@@ -80,8 +80,18 @@ public class Board {
     // in makeMove, and read by the node accounting of the search as a start-to-end difference.
     private long legalityMakes = 0;
 
+    /**
+     * Whether the node accounting diagnostics are on, read once when this class is initialised from
+     * {@code -Dvex.nodeAccounting=true} (false by default). A static final, so a default run folds every accounting
+     * increment of the search and of move generation away. The property must be set before this class is first used;
+     * {@code UciApplication.main} does that for {@code --bench-node-accounting}.
+     */
+    public static final boolean NODE_ACCOUNTING = Boolean.getBoolean("vex.nodeAccounting");
+
     public void noteLegalityMake() {
-        legalityMakes++;
+        if (NODE_ACCOUNTING) {
+            legalityMakes++;
+        }
     }
 
     public long getLegalityMakes() {
