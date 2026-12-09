@@ -9,10 +9,10 @@ import java.util.List;
 public class MoveOrderer {
     private static final int MAX_SEARCH_PLY = 128;
     private static final int MOVE_BUFFER_SIZE = 256;
-    private static final int TT_MOVE_BONUS = 2_000_000;
+    static final int TT_MOVE_BONUS = 2_000_000;
     private static final int CAPTURE_BASE = 1_000_000;
     private static final int LOSING_CAPTURE_BASE = -100_000;
-    private static final int KILLER_1_BONUS = 900_000;
+    static final int KILLER_1_BONUS = 900_000;
     private static final int KILLER_2_BONUS = 800_000;
 
     private static final int[] PIECE_VALUES = {
@@ -24,6 +24,14 @@ public class MoveOrderer {
             900, // Queen
             10_000 // King
     };
+
+    /**
+     * The largest score any move other than the table move can get: a capture with the largest victim value (the king
+     * is the bound, though a king is never captured), the smallest attacker value, and the capped exchange score.
+     * The staged table move relies on the table move scoring above this, because it puts the table move first and
+     * sorts only the rest; {@code StagedTtMoveEquivalenceTest} checks it.
+     */
+    static final int MAX_NON_TT_SCORE = CAPTURE_BASE + PIECE_VALUES[Piece.King] * 16 + 10_000;
 
     private final StaticExchangeEvaluator staticExchangeEvaluator = new StaticExchangeEvaluator();
 
@@ -266,6 +274,19 @@ public class MoveOrderer {
         return moves;
     }
 
+    /**
+     * Score of one move for the packed-int ordering.
+     *
+     * <p>The staged table move in {@code Searcher.alphaBeta} scores the moves after the table move's subtree has been
+     * searched, and the search tree must equal the one of scoring them before. That holds only while every input of
+     * this method that the subtree can change is read from a copy taken before it. The inputs are: the board (restored
+     * by the unmake, so unchanged), the static exchange evaluation (a function of the board), the killer table at
+     * {@code ply} (written only by the node at that ply, never by its descendants), the table move (fixed by the
+     * probe), and {@code historyHeuristic}, the quiet history, which descendants rewrite at every quiet cutoff. The
+     * quiet history is therefore the one input the staged path snapshots. A new input that a descendant can change
+     * (a counter move table, a continuation history, anything written below this ply) must be added to the snapshot,
+     * or the staged path stops matching the full path.
+     */
     int scoreMove(
             Board board,
             int move,

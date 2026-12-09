@@ -245,6 +245,18 @@ public class Searcher {
     // Rolling hash of (ply, index, move) for every move the main search makes, kept only with instrumentation on.
     private long moveTraceHash;
     private long stagedTtMoveNodes;
+    // Completions that did not find the table move among the generated moves (never in production), and a test
+    // switch that makes every completion take that branch.
+    private long stagedCompletionMisses;
+    private boolean stagedCompletionMissForTesting;
+
+    void setStagedCompletionMissForTesting(boolean miss) {
+        this.stagedCompletionMissForTesting = miss;
+    }
+
+    long stagedCompletionMissesForTesting() {
+        return stagedCompletionMisses;
+    }
 
     private static int[][][] initHistorySnapshots() {
         int[][][] snapshots = new int[STAGED_TT_PLIES][][];
@@ -2105,15 +2117,22 @@ public class Searcher {
      */
     private int completeStagedMoves(Board board, int[] moves, int ttMoveInt, int orderPly) {
         int count = MovesGenerator.generate(board, moves);
-        int k = 0;
+        int k = stagedCompletionMissForTesting ? count : 0;
         while (k < count && moves[k] != ttMoveInt) {
             k++;
         }
         if (k == count) {
-            throw new IllegalStateException("staged table move is not among the generated legal moves");
+            // Not reachable while isLegalMove and generate agree (IsLegalMoveTest). Should they ever disagree, the
+            // search must not fail: the generated moves keep their order behind the table move that was already
+            // searched and are ordered in full, as if the node had not been staged, so no game is lost to it.
+            stagedCompletionMisses++;
+            System.arraycopy(moves, 0, moves, 1, count);
+            moves[0] = ttMoveInt;
+            count++;
+        } else {
+            System.arraycopy(moves, 0, moves, 1, k);
+            moves[0] = ttMoveInt;
         }
-        System.arraycopy(moves, 0, moves, 1, k);
-        moves[0] = ttMoveInt;
         moveOrderer.orderMovesAfterTtMove(board, moves, count, orderPly, killerMoves, historySnapshots[orderPly]);
         return count;
     }

@@ -54,6 +54,41 @@ class StagedTtMoveEquivalenceTest {
         assertTrue(stagedNodes > 1_000, "the staged path must actually run, nodes staged: " + stagedNodes);
     }
 
+    /** The staged path puts the table move first and sorts only the rest, so no other score may reach the table move's. */
+    @Test
+    void theTableMoveScoreExceedsEveryOtherPossibleScore() {
+        assertTrue(MoveOrderer.TT_MOVE_BONUS > MoveOrderer.MAX_NON_TT_SCORE);
+        assertTrue(MoveOrderer.TT_MOVE_BONUS > MoveOrderer.KILLER_1_BONUS);
+        assertTrue(MoveOrderer.TT_MOVE_BONUS > QuietHistory.MAX);
+    }
+
+    /**
+     * If the table move were ever missing from the generated moves, the staged node falls back to the generated moves
+     * in full order behind it. The switch forces that branch at every completion; the search must finish and return a
+     * legal move.
+     */
+    @Test
+    void aCompletionThatMissesTheTableMoveStillFinishesWithALegalBestMove() {
+        long misses = 0;
+        for (String fen : SEARCH_FENS) {
+            Searcher searcher = new Searcher();
+            searcher.setStagedCompletionMissForTesting(true);
+            searcher.setTranspositionTableSizeMb(1);
+            Board board = board(fen);
+            SearchResult result = searcher.searchDepth(board, 6);
+            misses += searcher.stagedCompletionMissesForTesting();
+            int[] legal = new int[256];
+            int count = coeusyk.game.chess.core.movegen.MovesGenerator.generate(board, legal);
+            int packed = result.bestMove().pack();
+            boolean found = false;
+            for (int i = 0; i < count; i++) {
+                found |= legal[i] == packed;
+            }
+            assertTrue(found, "best move is legal in " + fen);
+        }
+        assertTrue(misses > 0, "the fallback branch must have run");
+    }
+
     /** Ordering the rest after a table move in slot 0 equals the full ordering, moves and score vector alike. */
     @Test
     void orderingTheRestAfterTheTableMoveEqualsTheFullOrdering() {
