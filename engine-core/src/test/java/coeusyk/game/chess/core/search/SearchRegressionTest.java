@@ -151,8 +151,11 @@ class SearchRegressionTest {
         Board board = new Board(fen);
         SearchResult result = new Searcher().searchDepth(board, DEFAULT_DEPTH);
         assertPrincipalVariationIsLegal(board, result.principalVariation(), name);
-        assertEquals(expectedMove, toUci(result.bestMove()),
-                "Regression: bestmove changed for " + name + " | " + fen);
+        // A '|' in the expected move lists equally valid answers (P7: both d7d8q and d1d2 win), so the golden does
+        // not pin a tie-break that any evaluation change can move.
+        String actual = toUci(result.bestMove());
+        assertTrue(List.of(expectedMove.split("\\|")).contains(actual),
+                "Regression: bestmove changed for " + name + " | " + fen + " | expected " + expectedMove + " but was " + actual);
     }
 
     private static void assertPrincipalVariationIsLegal(Board board, List<Move> pv, String name) {
@@ -249,8 +252,9 @@ class SearchRegressionTest {
             //     the depth-8 choice back to d7d8q. Both moves win, so the winning evaluation did not change.
             //     ATK_WEIGHT_QUEEN 0 to 4 moved the depth-8 choice to d1d2 (1277 cp, against 1299 cp for d7d8q at 0). At
             //     depths 9 and 10 the default searcher still plays d7d8q (1316 and 1319 cp, from 1316 and 1317), so both
-            //     moves keep winning and only the depth-8 tie moved.
-            Arguments.of("P7",  P7_FEN,  "d1d2"),
+            //     moves keep winning and only the depth-8 tie moved. Either move is accepted, so the test no longer
+            //     pins the tie-break.
+            Arguments.of("P7",  P7_FEN,  "d7d8q|d1d2"),
             // P8: 8/8/8/8/6k1/8/6PP/6K1 — Kg1+Pg2h2 vs Kg4. Both g1f2 (king activation)
             //     and h2h3 (pawn advance) win in K+2P vs K. Draw detection penalises cycles
             //     that keep the king on g1, making g1f2 score higher at depth 8.

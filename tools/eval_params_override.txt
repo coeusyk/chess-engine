@@ -1,3 +1,4 @@
+# Historical CLOP defaults, kept as a record. ATK_WEIGHT_QUEEN=0 below is not the production value (4 since the queen attack weight change, #472).
 ATK_WEIGHT_QUEEN=0
 ATK_WEIGHT_ROOK=12
 ATK_WEIGHT_BISHOP=2
