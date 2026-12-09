@@ -78,13 +78,21 @@ The tuned vector is a proposal. Promotion follows the Horizon acceptance criteri
 
 Nothing is promoted from the optimizer's own measurements or from a 400-game screen. If the SPRT accepts H0 or hits the cap, production stays and the run is recorded as a null result.
 
-Acceptance book: `tools/8moves_v3.epd`, 34,700 positions, used for the acceptance SPRT and the 60+0.6 games, while tuning keeps `tools/noob_3moves.epd`.
+Acceptance book: `8moves_v3.epd` (kept locally as `tools/8moves_v3.epd`), 34,700 positions, used for the acceptance SPRT and the 60+0.6 games, while tuning keeps `tools/noob_3moves.epd`.
 
 - Source: `8moves_v3.pgn` from `official-stockfish/books` (CC0), the balanced 8-move book long used by Stockfish testing, read at commit `37751b08db745aa02babfa74056dd1168b9da803`. Zip SHA-256 `7e1e9dd118b4bb97d8a8b5b8a790c86e21f8509d59a27d2883767d94477be02e`, PGN SHA-256 `5835239f88cc2c7511b177c32392a69f3ede21819cf0616f80a7f907cd21d17e` (CRLF as shipped). The repository's `books.json` lists 34,700 lines, all 16 plies, White to move, and its SHA-384 integrity value equals the PGN with LF line endings.
 - The same `books.json` integrity value of `noob_3moves.epd` equals `tools/noob_3moves.epd` byte for byte, so both books come from one documented source.
 - Conversion: the final position of each line as one full FEN per line (python-chess 2.0.0, `chess.pgn.read_game` then `game.end().board().fen()`), because both match launchers pass `format=epd` to Cute Chess. `tools/8moves_v3.epd` SHA-256 `1f055af431656f09ee6a09d2448e0b876125f78bb7b404fca2031c403a1541e5`, 34,700 distinct positions, all White to move.
 - Overlap with the tuning book, comparing placement, side, castling and en passant: no acceptance start position is a tuning start position (0 of 34,700). 29,835 lines pass through a `noob_3moves.epd` position at ply 6 (1,388 of their 2,080 distinct 6-ply positions), which is expected since that book holds 150,932 three-move positions. The acceptance games start 10 plies later, so their start positions are not tuning start positions. Whether a tuning game ever reached one cannot be known without the tuning PGNs, and they will be checked after the run.
-- Use: `--openings-file tools/8moves_v3.epd` on `tools/sprt.ps1` or `tools/sprt_linux.py`. No launcher change is needed.
+- Distribution: opening books are not committed (`.gitignore` excludes `tools/*.epd`, and `noob_3moves.epd` is a local download too), so the file is identified by its SHA-256 above. Reproduce it from the pinned zip with python-chess 2.0.0:
+  ```python
+  import chess.pgn
+  with open("8moves_v3.pgn") as f, open("tools/8moves_v3.epd", "w", newline="\n") as out:
+      while (game := chess.pgn.read_game(f)) is not None:
+          out.write(game.end().board().fen() + "\n")
+  ```
+  A match run copies the file into its asset folder and checks the hash before the first game.
+- Use: `--openings-file` pointing at that copy, on `tools/sprt.ps1` or `tools/sprt_linux.py`. No launcher change is needed.
 
 ### 1.4 What the qualification does and does not cover for this run
 
