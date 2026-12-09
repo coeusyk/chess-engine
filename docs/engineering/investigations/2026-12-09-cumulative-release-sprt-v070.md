@@ -1,6 +1,6 @@
 # Cumulative strength SPRT: develop against the published v0.7.0 (2026-12-09)
 
-This note records one native Windows SPRT of the develop build at `c2ea26d` against the published v0.7.0 jar. The preregistration below was written and committed before the first game. The result section is filled in from the run's own records after it ends.
+This note records one native Windows SPRT of the develop build at `c2ea26d` against the published v0.7.0 jar. The preregistration below was written and committed before the first game (`1a48165`). The result is in section 4, taken from the run's own records.
 
 ## 1. Preregistration
 
@@ -44,3 +44,25 @@ The candidate is develop as merged. Every change to `engine-core/src/main` or `e
 The Flux comparison of 2026-12-07 (`dev-entries/phase-23.md`, records in `2026-12-07-square-indexed-piece-lookup-data/MANIFEST.md`) timed the published v0.7.0 jar against develop `e0db9ad` plus the square-indexed lookup of #434, natively, in the same rounds, on identical search trees (4,466,430 nodes at depth 13 and 36,863,295 at depth 16). The paired time ratios were 0.639 at depth 13 and 0.626 at depth 16, so that build reaches a fixed depth 1.565 times as fast as v0.7.0 at depth 13 and 1.597 times as fast at depth 16. The paired NPS ratios on the same trees were 1.564 and 1.599. A cumulative speed figure of 1.24x reported earlier for this comparison does not match these measurements and is withdrawn.
 
 The ratios belong to the build that Flux measured, which predates #453. #453 changes the tree, so the 1.565x and 1.597x figures are not a throughput claim about the candidate of this SPRT. #453 was measured on its own against its develop parent: native time to depth 13 median ratio 0.991 (`2026-12-08-pv-node-tt-gate-data`). The two measurements are not combined into one number here. The candidate's own time to depth against v0.7.0 was not measured.
+
+## 4. Result
+
+H1 was accepted. The SPRT reached the upper bound after 439 finished games: LLR 2.95 against +2.944. The launcher's validation state is `COMPLETE_BOUNDARY`.
+
+| Item | Value |
+|---|---|
+| NEW (develop `c2ea26d`) against OLD (v0.7.0) | 200 wins, 76 losses, 163 draws over 439 games, score 64.1 percent |
+| Elo of NEW (Cute Chess) | +100.9 +/- 26.2, LOS 100.0 percent, draw ratio 37.1 percent |
+| Pairs | 219 complete colour-reversed pairs, 1 opening whose twin was in flight at the boundary, 0 abandoned games. 5 games were still running when the boundary was reached and carry no result (`*`), as the validator notes |
+| First game, end | 17:08:16Z, match finished 17:25:27Z (17.2 min). The 10,000 game cap and the 7 h stop were far away; the stop watcher never fired |
+| Host | preflight mean CPU 3.10 percent, free host RAM minimum 14,174 MiB against the 8,192 MiB floor, passed at the first and only attempt. During the run (33 samples): mean CPU 41.5 percent, free host RAM at least 10,963 MiB, no swap |
+| Platform (`provenance.json`) | Windows 11, Python 3.13.8, `wsl: false`, Cute Chess 1.5.1, Java 21 |
+
+Reading of the result. The test was preregistered to tell 0 Elo from +5, and it accepted +5 against 0 in 439 games, far faster than the roughly 2,700 games predicted for a +20 Elo gain. The estimate of +100.9 +/- 26.2 Elo is large and its interval is wide. The SPRT supports the claim that develop is stronger than the published v0.7.0 at 5+0.05 with one thread. An SPRT that stops early on a boundary overstates the effect on average, so the point estimate is not the size of the gain. The roughly 1.5 times faster search measured by Flux (section 3) and the #453 PV change are both in the candidate, and this match does not separate their contributions.
+
+Two records need a note:
+
+- `provenance.json` carries `authoritative: false` with the reason "The Linux/WSL launcher is not qualified for authoritative SPRTs". That text is fixed in `tools/sprt_linux.py`. The same file records the platform as native Windows (`wsl: false`), and `tools/README.md` names this launcher for native SPRTs that may need a graceful stop. The flag is reported here as written. Whether the launcher should print it on Windows is left open.
+- The light PGN post-processing pass failed (`ModuleNotFoundError`) because the run folder's copy of the tools lacked one module. The launcher records that pass as separate from the verdict, and the validation state is unaffected.
+
+Records: `2026-12-09-cumulative-release-sprt-v070-data/` (`MANIFEST.md`, `SHA256SUMS`).
