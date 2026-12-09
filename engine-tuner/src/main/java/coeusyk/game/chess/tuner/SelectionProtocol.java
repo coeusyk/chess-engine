@@ -25,12 +25,14 @@ import java.util.stream.IntStream;
 
 /**
  * Candidate selection for a Texel run (#411). The optimizer records checkpoints at iteration boundaries fixed in advance,
- * and the checkpoint with the lowest MSE on a held-out selection set is chosen, with the final iterate reported beside it.
+ * and the candidate with the lowest production evaluator MSE on a held-out selection set is chosen, with the final iterate
+ * reported beside it.
  *
  * <p>The selection set is carved from the train partition by game, so no game has positions on both sides of the cut. The
  * validation partition stays with K calibration and the test partition is never passed in here, so nothing in this class
- * can read it. Scoring uses the tuner's integer static evaluator, which is accepted for selection only where {@link #parity}
- * shows that it equals the production {@link Evaluator} exactly on the selection set at the production parameters.
+ * can read it. A run is refused unless {@link #parity} shows that the tuner's integer static evaluator equals the production
+ * {@link Evaluator} exactly on the selection set at the production parameters. Every candidate is then scored by the
+ * production evaluator with the candidate loaded ({@link #productionMse}), and the tuner's static score is reported beside it.
  */
 final class SelectionProtocol {
 
@@ -324,53 +326,77 @@ final class SelectionProtocol {
     // Selection among checkpoints
     // -----------------------------------------------------------------------
 
-    record Candidate(String label, int iteration, double[] rounded, double selectionMse) {}
+    /**
+     * One candidate with both of its scores on the selection set: {@code productionMse}, the production evaluator with the
+     * candidate loaded (the score the selection ranks on), and {@code tunerMse}, the tuner's integer static evaluator (reported
+     * beside it). The two differ only through the mop-up term, which the objective holds at the production material values.
+     */
+    record Candidate(String label, int iteration, double[] rounded, double tunerMse, double productionMse) {}
+
+    /** The production evaluator's MSE on the selection set for one rounded candidate; {@link #productionMse} in a run. */
+    @FunctionalInterface
+    interface ProductionScorer {
+        double score(double[] rounded) throws IOException;
+    }
 
     record Selection(List<Candidate> candidates, Candidate selected, Candidate finalIterate, double k, List<Integer> notReached) {
         String toText() {
             StringBuilder sb = new StringBuilder(String.format(Locale.ROOT,
                     "k=%.6f%nk_basis=the K of the starting (production) parameters before tuning, calibrated on the validation corpus unless --k was given, and used for every candidate%n"
-                    + "selection_metric=static integer evaluator MSE on the selection set%n", k));
+                    + "selection_metric=production evaluator MSE on the selection set with all 832 parameters of the candidate loaded; the tuner's integer static MSE is reported beside it%n", k));
             for (Candidate c : candidates) {
-                sb.append(String.format(Locale.ROOT, "candidate=%s iteration=%d selection_mse=%.8f%n", c.label(), c.iteration(), c.selectionMse()));
+                sb.append(String.format(Locale.ROOT, "candidate=%s iteration=%d production_mse=%.8f tuner_mse=%.8f production_minus_tuner=%.3e%n",
+                        c.label(), c.iteration(), c.productionMse(), c.tunerMse(), c.productionMse() - c.tunerMse()));
             }
             for (int iteration : notReached) {
                 sb.append(String.format(Locale.ROOT, "candidate=checkpoint-%d iteration=%d not reached (the optimizer stopped first, no score)%n", iteration, iteration));
             }
-            sb.append(String.format(Locale.ROOT, "selected=%s selection_mse=%.8f%nfinal_iterate selection_mse=%.8f%n",
-                    selected.label(), selected.selectionMse(), finalIterate.selectionMse()));
+            sb.append(String.format(Locale.ROOT, "selected=%s production_mse=%.8f tuner_mse=%.8f%nfinal_iterate production_mse=%.8f tuner_mse=%.8f%n",
+                    selected.label(), selected.productionMse(), selected.tunerMse(), finalIterate.productionMse(), finalIterate.tunerMse()));
             return sb.toString();
         }
     }
 
     /**
      * Scores the start, every recorded checkpoint and the final iterate on the selection set at one common K, and selects the
-     * lowest. A tie goes to the earlier iteration. Only the selection set is passed in, so neither the validation nor the test
-     * partition can influence the choice.
+     * lowest production evaluator MSE ({@code production}). A tie goes to the earlier iteration. Every tuner-side score is
+     * computed before the first production score, because {@link #productionMse} loads each candidate into the production
+     * evaluator and the tuner reads some production constants. Only the selection set is passed in, so neither the validation
+     * nor the test partition can influence the choice.
      */
     static Selection select(double[] start, Map<Integer, TunerRunMetrics.Checkpoint> checkpoints, java.util.Set<Integer> registered,
-                            double[] finalIterate, int finalIteration, List<LabelledPosition> selectionSet, double k) {
-        List<Candidate> all = new ArrayList<>();
-        all.add(score("start", 0, start, selectionSet, k));
+                            double[] finalIterate, int finalIteration, List<LabelledPosition> selectionSet, double k,
+                            ProductionScorer production) throws IOException {
+        List<String> labels = new ArrayList<>();
+        List<Integer> iterations = new ArrayList<>();
+        List<double[]> rounded = new ArrayList<>();
+        labels.add("start");
+        iterations.add(0);
+        rounded.add(EvalParams.roundToIntegers(start));
         for (TunerRunMetrics.Checkpoint cp : checkpoints.values()) {
-            all.add(score("checkpoint-" + cp.iteration(), cp.iteration(), cp.params(), selectionSet, k));
+            labels.add("checkpoint-" + cp.iteration());
+            iterations.add(cp.iteration());
+            rounded.add(EvalParams.roundToIntegers(cp.params()));
         }
-        Candidate last = score("final", finalIteration, finalIterate, selectionSet, k);
-        all.add(last);
+        labels.add("final");
+        iterations.add(finalIteration);
+        rounded.add(EvalParams.roundToIntegers(finalIterate));
+
+        double[] tuner = new double[rounded.size()];
+        for (int i = 0; i < tuner.length; i++) tuner[i] = TunerEvaluator.computeStaticMse(selectionSet, rounded.get(i), k);
+        List<Candidate> all = new ArrayList<>();
+        for (int i = 0; i < tuner.length; i++) {
+            all.add(new Candidate(labels.get(i), iterations.get(i), rounded.get(i), tuner[i], production.score(rounded.get(i))));
+        }
         Candidate best = all.get(0);
         for (Candidate c : all) {
-            if (c.selectionMse() < best.selectionMse() - 1e-15) best = c;
+            if (c.productionMse() < best.productionMse() - 1e-15) best = c;
         }
         List<Integer> notReached = new ArrayList<>();
         for (int iteration : new TreeSet<>(registered)) {
             if (!checkpoints.containsKey(iteration)) notReached.add(iteration);
         }
-        return new Selection(all, best, last, k, notReached);
-    }
-
-    private static Candidate score(String label, int iteration, double[] params, List<LabelledPosition> set, double k) {
-        double[] rounded = EvalParams.roundToIntegers(params);
-        return new Candidate(label, iteration, rounded, TunerEvaluator.computeStaticMse(set, rounded, k));
+        return new Selection(all, best, all.get(all.size() - 1), k, notReached);
     }
 
     // -----------------------------------------------------------------------
