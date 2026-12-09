@@ -1,0 +1,9 @@
+ed13fc99569dbcc4854d4e7acf597e8699fca313ad3873fbbfaf86beba82aa7e  ./driver/release_sprt.py
+f5b26883305d2695315c19671c61d23c3912e1910eb448e76b4d066c52976875  ./match.log
+99dee9bda97f5ec4bd8d83994ed63c37ee3f78708685afa3ad7a5cd9de33fb51  ./match.pgn.gz
+9413df0cddf7ca6779e61b1de688be6934af05646f9a436d396f2a7e960aa5a4  ./monitor/monitor-summary.json
+9898916969dfffe773bf7d44677af4a1fb9be90c537add5c90d21b574be56583  ./monitor/preflight.json
+98c5dd91fab946bf3618d50953d66babebdc56e6ea68b5753a7ffc50b4b187be  ./monitor/pressure.jsonl
+63ba8d1660c201c78e9b44d79653109a656f64088137e0131bae5227b3e25dd2  ./provenance-prepared.json
+e93cf5a4eddc9b213813c07241a02adab20bd13234e08afbb406583bfda4d0dc  ./provenance.json
+275c3287b5d80a0800ebce0dd1262ef7e89a330c4995b190990582b86e59f1df  ./watch.out
