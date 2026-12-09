@@ -277,27 +277,43 @@ class SelectionProtocolTest {
 
         assertEquals(tuner, viaProduction, 1e-12);   // every table, material, mobility and EvalConfig value reached the evaluator
         assertNotEquals(productionBefore, viaProduction, 1e-9);
-        assertEquals(0, SelectionProtocol.notCarried(candidate, production).size());
         assertEquals(productionBefore, TunerMain.computeProductionEvaluatorMse(set, k), 0.0);
     }
 
     @Test
-    void theFourPawnStructureConstantsProductionCannotCarryAreNamedAndLeftOutOfTheComparison(@TempDir Path dir) throws Exception {
+    void theFourIsolatedAndDoubledPawnTermsReachTheProductionEvaluatorAndAreRestored(@TempDir Path dir) throws Exception {
         double k = 0.0057;
         double[] production = EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval());
         double[] candidate = tableCandidate(production);
         candidate[EvalParams.IDX_ISOLATED_MG] += 5;
-        candidate[EvalParams.IDX_DOUBLED_EG] -= 4;
+        candidate[EvalParams.IDX_ISOLATED_EG] -= 3;
+        candidate[EvalParams.IDX_DOUBLED_MG] -= 4;     // below zero, a bonus: the production range allows it
+        candidate[EvalParams.IDX_DOUBLED_EG] += 6;
         List<LabelledPosition> set = positions(400, 34, fen -> 0.5 + 0.3 * Math.sin(fen.hashCode()));
-
-        assertEquals(List.of("ISOLATED_MG", "DOUBLED_EG"), SelectionProtocol.notCarried(candidate, production));
-        double[] basis = SelectionProtocol.onProductionBasis(candidate, production);
-        assertEquals(production[EvalParams.IDX_ISOLATED_MG], basis[EvalParams.IDX_ISOLATED_MG]);
-        assertEquals(candidate[EvalParams.IDX_PST_START + 9], basis[EvalParams.IDX_PST_START + 9]);
+        int[] before = liveIsolatedAndDoubled();
 
         double viaProduction = SelectionProtocol.productionMse(set, candidate, k, dir);
-        assertEquals(TunerEvaluator.computeStaticMse(set, basis, k), viaProduction, 1e-12);
-        assertNotEquals(TunerEvaluator.computeStaticMse(set, candidate, k), viaProduction, 1e-12);
+
+        assertEquals(TunerEvaluator.computeStaticMse(set, candidate, k), viaProduction, 1e-12);
+        // the four constants matter to the score: the same candidate with them at production values scores differently
+        double[] held = candidate.clone();
+        for (int idx = EvalParams.IDX_ISOLATED_MG; idx <= EvalParams.IDX_DOUBLED_EG; idx++) held[idx] = production[idx];
+        assertNotEquals(TunerEvaluator.computeStaticMse(set, held, k), viaProduction, 1e-9);
+        assertArrayEquals(before, liveIsolatedAndDoubled());   // and the live values are what they were
+    }
+
+    private static int[] liveIsolatedAndDoubled() {
+        return new int[]{coeusyk.game.chess.core.eval.EvalParams.ISOLATED_MG, coeusyk.game.chess.core.eval.EvalParams.ISOLATED_EG,
+                coeusyk.game.chess.core.eval.EvalParams.DOUBLED_MG, coeusyk.game.chess.core.eval.EvalParams.DOUBLED_EG};
+    }
+
+    @Test
+    void theTunerBaselineReadsTheFourPawnTermsFromProductionAndTheirDefaultsAreUnchanged() {
+        double[] p = EvalParams.extractFromCurrentEval();
+        assertEquals(14, p[EvalParams.IDX_ISOLATED_MG]);
+        assertEquals(7, p[EvalParams.IDX_ISOLATED_EG]);
+        assertEquals(0, p[EvalParams.IDX_DOUBLED_MG]);
+        assertEquals(13, p[EvalParams.IDX_DOUBLED_EG]);
     }
 
     @Test
@@ -344,7 +360,6 @@ class SelectionProtocolTest {
         assertFalse(report.contains("selected=final"), report);
         for (String role : new String[]{"selected=checkpoint-10", "final_iterate=final"}) {
             String line = report.lines().filter(l -> l.startsWith("production_rescore_" + role)).findFirst().orElseThrow();
-            assertTrue(line.contains("changed_parameters_production_cannot_carry=[]"), line);
             String diff = line.split("production_minus_tuner=")[1].split(" ")[0];
             assertEquals(0.0, Double.parseDouble(diff), 1e-12, line);
         }

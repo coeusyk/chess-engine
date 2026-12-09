@@ -634,7 +634,6 @@ public final class TunerMain {
         SelectionProtocol.Selection sel = SelectionProtocol.select(start, metrics.checkpoints, metrics.checkpointIterations(),
                 finalIterate, metrics.itersCompleted, carve.selection(), selectionK);
         StringBuilder report = new StringBuilder(sel.toText());
-        double[] production = EvalParams.roundToIntegers(start);
         TunerPostRunValidator.ValidatorConfig gates = new TunerPostRunValidator.ValidatorConfig(
                 true, finalConfig.smokeGames(), finalConfig.smokeDepth(), finalConfig.losRejectThreshold());
         TunerPostRunValidator.ValidationResult gate = TunerPostRunValidator.validate(start, sel.selected().rounded(), metrics, gates);
@@ -646,8 +645,8 @@ public final class TunerMain {
                     .append(" (experiment-specific: the convergence rule could not stop the run earlier)\n");
         }
         // Production re-score of the selected candidate and of the final iterate, after every tuner-side score is computed.
-        report.append(rescoreLine("selected", sel.selected(), production, carve.selection(), selectionK, outDir));
-        report.append(rescoreLine("final_iterate", sel.finalIterate(), production, carve.selection(), selectionK, outDir));
+        report.append(rescoreLine("selected", sel.selected(), carve.selection(), selectionK, outDir));
+        report.append(rescoreLine("final_iterate", sel.finalIterate(), carve.selection(), selectionK, outDir));
         // The final iterate is written beside the export under its own name, whether or not it is the selected one.
         EvalParams.writeToFile(sel.finalIterate().rounded(), finalK, outDir.resolve("final_iterate_params.txt"));
         if (gate.passed()) {
@@ -672,18 +671,16 @@ public final class TunerMain {
     }
 
     /**
-     * One report line: the production evaluator's MSE on the selection set with {@code c} loaded into it, beside the tuner's
-     * integer static MSE. The tuner score is taken on the basis production can carry (see
-     * {@link SelectionProtocol#productionCanCarry}), so the two are comparable; the score of every parameter is also given.
+     * One report line: the production evaluator's MSE on the selection set with {@code c} loaded into it (all 832 parameters),
+     * beside the tuner's integer static MSE of the same candidate.
      */
-    private static String rescoreLine(String role, SelectionProtocol.Candidate c, double[] production,
+    private static String rescoreLine(String role, SelectionProtocol.Candidate c,
                                       List<LabelledPosition> set, double k, Path scratch) throws java.io.IOException {
-        double tuner = TunerEvaluator.computeStaticMse(set, SelectionProtocol.onProductionBasis(c.rounded(), production), k);
+        double tuner = c.selectionMse();
         double prod = SelectionProtocol.productionMse(set, c.rounded(), k, scratch);
         return String.format(java.util.Locale.ROOT,
-                "production_rescore_%s=%s production_selection_mse=%.8f tuner_selection_mse=%.8f production_minus_tuner=%.3e"
-                + " tuner_selection_mse_all_parameters=%.8f changed_parameters_production_cannot_carry=%s%n",
-                role, c.label(), prod, tuner, prod - tuner, c.selectionMse(), SelectionProtocol.notCarried(c.rounded(), production));
+                "production_rescore_%s=%s production_selection_mse=%.8f tuner_selection_mse=%.8f production_minus_tuner=%.3e%n",
+                role, c.label(), prod, tuner, prod - tuner);
     }
 
     // -----------------------------------------------------------------------

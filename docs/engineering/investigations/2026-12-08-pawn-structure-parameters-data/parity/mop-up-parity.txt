@@ -1,0 +1,6 @@
+== data/quiet-labeled.epd
+corpus_positions_parsed=703755 sample=100000 seed=411 mop_up_active=14124 (14.12%) compared=100000 differing=0 max_abs_difference_cp=0 k=1.506564 static_mse=0.0581790788 production_mse=0.0581790788 production_minus_static=0.000e+00
+== tools/output/classical-corpus-2026-12-02/train.epd
+corpus_positions_parsed=303332 sample=100000 seed=411 mop_up_active=150 (0.15%) compared=100000 differing=0 max_abs_difference_cp=0 k=1.171195 static_mse=0.1280222084 production_mse=0.1280222084 production_minus_static=0.000e+00
+== tools/output/classical-corpus-2026-12-02/confirmation.epd
+corpus_positions_parsed=112136 sample=100000 seed=411 mop_up_active=123 (0.12%) compared=100000 differing=0 max_abs_difference_cp=0 k=1.206381 static_mse=0.1305119060 production_mse=0.1305119060 production_minus_static=0.000e+00

@@ -60,6 +60,9 @@ class EvalParamsOverrideTest {
             "1k1rq3/ppp5/3N4/8/8/8/PP4PP/2R1Q1K1 w - - 0 1",
             // A knight in the corner, attacked by a pawn, with a single safe retreat square, and queens for a nonzero phase.
             "q6k/8/8/8/7p/8/6p1/Q3K2N w - - 0 1",
+            // White has a doubled pawn on the c file and three isolated pawns, Black one isolated pawn and none doubled, so the
+            // isolated and doubled pawn keys move this score. The rooks leave both the middlegame and the endgame weight non zero.
+            "r5k1/1p3p1p/6p1/8/8/2P5/P1P2PPP/R5K1 w - - 0 1",
     };
 
     @TempDir

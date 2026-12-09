@@ -62,12 +62,11 @@ if ($EngineTunerSrc -eq "") {
 
 $evalPath     = Join-Path $EngineCoreSrc "Evaluator.java"
 $pstPath      = Join-Path $EngineCoreSrc "PieceSquareTables.java"
-$pawnPath     = Join-Path $EngineCoreSrc "PawnStructure.java"
 $kingsafePath = Join-Path $EngineCoreSrc "KingSafety.java"
 $coreEvalParamsPath = Join-Path $EngineCoreSrc "EvalParams.java"
 $evalParamsPath = Join-Path $EngineTunerSrc "EvalParams.java"
 
-foreach ($f in $evalPath, $pstPath, $pawnPath, $kingsafePath, $coreEvalParamsPath, $evalParamsPath) {
+foreach ($f in $evalPath, $pstPath, $kingsafePath, $coreEvalParamsPath, $evalParamsPath) {
     if (-not (Test-Path $f)) { Write-Error "Required file not found: $f"; exit 1 }
 }
 
@@ -251,24 +250,18 @@ function Apply-PawnStructure {
     Write-Host "[apply-tuned-params]               : ISOLATED MG=$isolMg EG=$isolEg | DOUBLED MG=$dblMg EG=$dblEg"
     Write-Host "[apply-tuned-params]               : connectedPawn MG=$cpMg EG=$cpEg | backwardPawn MG=$bpwMg EG=$bpwEg"
 
-    $pawnLines = Get-Content $pawnPath
-    for ($i = 0; $i -lt $pawnLines.Count; $i++) {
-        $pawnLines[$i] = $pawnLines[$i] -replace '(private static final int ISOLATED_MG = )(\d+);', "`${1}$isolMg;"
-        $pawnLines[$i] = $pawnLines[$i] -replace '(private static final int ISOLATED_EG = )(\d+);', "`${1}$isolEg;"
-        $pawnLines[$i] = $pawnLines[$i] -replace '(private static final int DOUBLED_MG = )(\d+);', "`${1}$dblMg;"
-        $pawnLines[$i] = $pawnLines[$i] -replace '(private static final int DOUBLED_EG = )(\d+);', "`${1}$dblEg;"
-    }
-    Set-Content $pawnPath $pawnLines
-    Write-Host "[apply-tuned-params] Updated : PawnStructure.java"
-
-    # Patch engine-core EvalParams.java PASSED_PAWN_RANK_BONUS arrays
+    # Patch engine-core EvalParams.java: the PASSED_PAWN_RANK_BONUS arrays and the isolated and doubled pawn scalars (#411)
     $ceLines = Get-Content $coreEvalParamsPath
     for ($i = 0; $i -lt $ceLines.Count; $i++) {
         $ceLines[$i] = $ceLines[$i] -replace '(public static int\[\] PASSED_PAWN_RANK_BONUS_MG = \{)[^}]*(};)', "`${1}$mgArr`};"
         $ceLines[$i] = $ceLines[$i] -replace '(public static int\[\] PASSED_PAWN_RANK_BONUS_EG = \{)[^}]*(};)', "`${1}$egArr`};"
+        $ceLines[$i] = $ceLines[$i] -replace '(public static int ISOLATED_MG = )(-?\d+);', "`${1}$isolMg;"
+        $ceLines[$i] = $ceLines[$i] -replace '(public static int ISOLATED_EG = )(-?\d+);', "`${1}$isolEg;"
+        $ceLines[$i] = $ceLines[$i] -replace '(public static int DOUBLED_MG = )(-?\d+);', "`${1}$dblMg;"
+        $ceLines[$i] = $ceLines[$i] -replace '(public static int DOUBLED_EG = )(-?\d+);', "`${1}$dblEg;"
     }
     Set-Content $coreEvalParamsPath $ceLines
-    Write-Host "[apply-tuned-params] Updated : EvalParams.java (engine-core PASSED_PAWN arrays)"
+    Write-Host "[apply-tuned-params] Updated : EvalParams.java (engine-core PASSED_PAWN arrays, ISOLATED and DOUBLED)"
 
     # Patch Evaluator.java DEFAULT_CONFIG for connected/backward pawn (MISC TERMS values)
     if ($cpMg -ne $null -and $bpwMg -ne $null) {

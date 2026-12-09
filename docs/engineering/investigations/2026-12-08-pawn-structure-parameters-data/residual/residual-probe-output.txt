@@ -1,0 +1,29 @@
+selection_positions=29750 k=1.128359
+== candidate tuned_params.txt
+all parameters: production_mse=0.1256314001 tuner_mse=0.1256315231 prod_minus_tuner=-1.229e-07 | positions differing tuner(as run) vs production=3 (max 52 cp, mean 50.00 cp) | tuner with candidate material in the mop-up: mse=0.1256314001 differing=0
+   e.g. 5k2/p7/1p1N3p/1Pr2pp1/7n/6K1/4R3/8 w - - 0 1 prod=-470 tuner=-423
+   e.g. 5r2/p5k1/Pp2r3/2p4R/6P1/1P1P1P1P/2P3K1/5R2 b - - 0 1 prod=513 tuner=462
+   e.g. 8/5k2/8/6RP/P3pP2/3r3P/5PK1/8 b - - 0 1 prod=519 tuner=467
+group material only: production_mse=0.1277265905 tuner_mse=0.1277267694 prod_minus_tuner=-1.788e-07 | positions differing tuner(as run) vs production=3 (max 52 cp, mean 49.67 cp) | tuner with candidate material in the mop-up: mse=0.1277265905 differing=0
+group pst only: production_mse=0.1272204287 tuner_mse=0.1272204287 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1272204287 differing=0
+group passed only: production_mse=0.1278109367 tuner_mse=0.1278109367 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1278109367 differing=0
+group isolated_doubled only: production_mse=0.1277192836 tuner_mse=0.1277192836 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1277192836 differing=0
+group king_safety only: production_mse=0.1275666545 tuner_mse=0.1275666545 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1275666545 differing=0
+group mobility only: production_mse=0.1277544595 tuner_mse=0.1277544595 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1277544595 differing=0
+group tempo only: production_mse=0.1278910922 tuner_mse=0.1278910922 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1278910922 differing=0
+group evalconfig_terms only: production_mse=0.1276972618 tuner_mse=0.1276972618 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1276972618 differing=0
+group hanging_scale_pieceattack only: production_mse=0.1277173362 tuner_mse=0.1277173362 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1277173362 differing=0
+== candidate final_iterate_params.txt
+all parameters: production_mse=0.1262881233 tuner_mse=0.1262929073 prod_minus_tuner=-4.784e-06 | positions differing tuner(as run) vs production=240 (max 96 cp, mean 49.10 cp) | tuner with candidate material in the mop-up: mse=0.1262881233 differing=0
+   e.g. 1B3bk1/3r2pp/p3R3/1pp5/3p2P1/P2P4/1PP3BP/6K1 b - - 0 1 prod=704 tuner=649
+   e.g. 1B6/8/p3k3/1pK4p/1P6/P5P1/8/8 w - - 0 1 prod=632 tuner=581
+   e.g. 1B6/8/p4k2/1p1K3p/1P6/P5P1/8/8 w - - 0 1 prod=683 tuner=621
+group material only: production_mse=0.1278633728 tuner_mse=0.1278727169 prod_minus_tuner=-9.344e-06 | positions differing tuner(as run) vs production=240 (max 96 cp, mean 49.10 cp) | tuner with candidate material in the mop-up: mse=0.1278633728 differing=0
+group pst only: production_mse=0.1281909236 tuner_mse=0.1281909236 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1281909236 differing=0
+group passed only: production_mse=0.1279432770 tuner_mse=0.1279432770 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1279432770 differing=0
+group isolated_doubled only: production_mse=0.1277885829 tuner_mse=0.1277885829 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1277885829 differing=0
+group king_safety only: production_mse=0.1276748559 tuner_mse=0.1276748559 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1276748559 differing=0
+group mobility only: production_mse=0.1276936613 tuner_mse=0.1276936613 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1276936613 differing=0
+group tempo only: production_mse=0.1278642272 tuner_mse=0.1278642272 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1278642272 differing=0
+group evalconfig_terms only: production_mse=0.1277135481 tuner_mse=0.1277135481 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1277135481 differing=0
+group hanging_scale_pieceattack only: production_mse=0.1277307414 tuner_mse=0.1277307414 prod_minus_tuner=0.000e+00 | positions differing tuner(as run) vs production=0 (max 0 cp, mean 0.00 cp) | tuner with candidate material in the mop-up: mse=0.1277307414 differing=0
