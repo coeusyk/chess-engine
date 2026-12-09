@@ -88,6 +88,19 @@ function Get-Section([string]$header) {
     return $result
 }
 
+# Every source edit goes through R. It records each pattern a writer used and whether any line matched it, so the
+# run can stop, before anything is copied back, when a replacement target no longer exists in the source.
+$replacementHits = @{}
+Remove-Item Alias:r -ErrorAction SilentlyContinue   # Windows PowerShell aliases r to Invoke-History, which would shadow the function
+function R([string]$line, [string]$pattern, [string]$replacement) {
+    if (-not $replacementHits.ContainsKey($pattern)) { $replacementHits[$pattern] = $false }
+    if ($line -match $pattern) {
+        $replacementHits[$pattern] = $true
+        return $line -replace $pattern, $replacement
+    }
+    return $line
+}
+
 # ─── MATERIAL ────────────────────────────────────────────────────────────────
 function Apply-Material {
     $section = Get-Section 'MATERIAL \(MG, EG\)'
@@ -106,16 +119,16 @@ function Apply-Material {
     # --- Update PieceSquareTables.java (the one owner of the production material arrays) ---
     $lines = Get-Content $pstPath
     for ($i = 0; $i -lt $lines.Count; $i++) {
-        $lines[$i] = $lines[$i] -replace '(MG_MATERIAL\[Piece\.Pawn\]\s*=\s*)(\d+);',   "`${1}$($pawn.MG);"
-        $lines[$i] = $lines[$i] -replace '(EG_MATERIAL\[Piece\.Pawn\]\s*=\s*)(\d+);',   "`${1}$($pawn.EG);"
-        $lines[$i] = $lines[$i] -replace '(MG_MATERIAL\[Piece\.Knight\]\s*=\s*)(\d+);', "`${1}$($knight.MG);"
-        $lines[$i] = $lines[$i] -replace '(EG_MATERIAL\[Piece\.Knight\]\s*=\s*)(\d+);', "`${1}$($knight.EG);"
-        $lines[$i] = $lines[$i] -replace '(MG_MATERIAL\[Piece\.Bishop\]\s*=\s*)(\d+);', "`${1}$($bishop.MG);"
-        $lines[$i] = $lines[$i] -replace '(EG_MATERIAL\[Piece\.Bishop\]\s*=\s*)(\d+);', "`${1}$($bishop.EG);"
-        $lines[$i] = $lines[$i] -replace '(MG_MATERIAL\[Piece\.Rook\]\s*=\s*)(\d+);',   "`${1}$($rook.MG);"
-        $lines[$i] = $lines[$i] -replace '(EG_MATERIAL\[Piece\.Rook\]\s*=\s*)(\d+);',   "`${1}$($rook.EG);"
-        $lines[$i] = $lines[$i] -replace '(MG_MATERIAL\[Piece\.Queen\]\s*=\s*)(\d+);',  "`${1}$($queen.MG);"
-        $lines[$i] = $lines[$i] -replace '(EG_MATERIAL\[Piece\.Queen\]\s*=\s*)(\d+);',  "`${1}$($queen.EG);"
+        $lines[$i] = R $lines[$i] '(MG_MATERIAL\[Piece\.Pawn\]\s*=\s*)(\d+);'   "`${1}$($pawn.MG);"
+        $lines[$i] = R $lines[$i] '(EG_MATERIAL\[Piece\.Pawn\]\s*=\s*)(\d+);'   "`${1}$($pawn.EG);"
+        $lines[$i] = R $lines[$i] '(MG_MATERIAL\[Piece\.Knight\]\s*=\s*)(\d+);' "`${1}$($knight.MG);"
+        $lines[$i] = R $lines[$i] '(EG_MATERIAL\[Piece\.Knight\]\s*=\s*)(\d+);' "`${1}$($knight.EG);"
+        $lines[$i] = R $lines[$i] '(MG_MATERIAL\[Piece\.Bishop\]\s*=\s*)(\d+);' "`${1}$($bishop.MG);"
+        $lines[$i] = R $lines[$i] '(EG_MATERIAL\[Piece\.Bishop\]\s*=\s*)(\d+);' "`${1}$($bishop.EG);"
+        $lines[$i] = R $lines[$i] '(MG_MATERIAL\[Piece\.Rook\]\s*=\s*)(\d+);'   "`${1}$($rook.MG);"
+        $lines[$i] = R $lines[$i] '(EG_MATERIAL\[Piece\.Rook\]\s*=\s*)(\d+);'   "`${1}$($rook.EG);"
+        $lines[$i] = R $lines[$i] '(MG_MATERIAL\[Piece\.Queen\]\s*=\s*)(\d+);'  "`${1}$($queen.MG);"
+        $lines[$i] = R $lines[$i] '(EG_MATERIAL\[Piece\.Queen\]\s*=\s*)(\d+);'  "`${1}$($queen.EG);"
     }
     Set-Content $pstPath $lines
     Write-Host "[apply-tuned-params] Updated : PieceSquareTables.java (material)"
@@ -124,15 +137,15 @@ function Apply-Material {
     $ep = Get-Content $evalParamsPath
     for ($i = 0; $i -lt $ep.Count; $i++) {
         # p[0] = 100; p[1] = XX;    // Pawn
-        $ep[$i] = $ep[$i] -replace '(p\[0\]\s*=\s*100;\s*p\[1\]\s*=\s*)(\d+);', "`${1}$($pawn.EG);"
+        $ep[$i] = R $ep[$i] '(p\[0\]\s*=\s*100;\s*p\[1\]\s*=\s*)(\d+);' "`${1}$($pawn.EG);"
         # p[2] = XX; p[3] = YY;     // Knight
-        $ep[$i] = $ep[$i] -replace '(p\[2\]\s*=\s*)(\d+);\s*(p\[3\]\s*=\s*)(\d+);', "`${1}$($knight.MG); `${3}$($knight.EG);"
+        $ep[$i] = R $ep[$i] '(p\[2\]\s*=\s*)(\d+);\s*(p\[3\]\s*=\s*)(\d+);' "`${1}$($knight.MG); `${3}$($knight.EG);"
         # p[4] = XX; p[5] = YY;     // Bishop
-        $ep[$i] = $ep[$i] -replace '(p\[4\]\s*=\s*)(\d+);\s*(p\[5\]\s*=\s*)(\d+);', "`${1}$($bishop.MG); `${3}$($bishop.EG);"
+        $ep[$i] = R $ep[$i] '(p\[4\]\s*=\s*)(\d+);\s*(p\[5\]\s*=\s*)(\d+);' "`${1}$($bishop.MG); `${3}$($bishop.EG);"
         # p[6] = XX; p[7] = YY;     // Rook
-        $ep[$i] = $ep[$i] -replace '(p\[6\]\s*=\s*)(\d+);\s*(p\[7\]\s*=\s*)(\d+);', "`${1}$($rook.MG); `${3}$($rook.EG);"
+        $ep[$i] = R $ep[$i] '(p\[6\]\s*=\s*)(\d+);\s*(p\[7\]\s*=\s*)(\d+);' "`${1}$($rook.MG); `${3}$($rook.EG);"
         # p[8] = XX; p[9] = YY;     // Queen
-        $ep[$i] = $ep[$i] -replace '(p\[8\]\s*=\s*)(\d+);\s*(p\[9\]\s*=\s*)(\d+);', "`${1}$($queen.MG); `${3}$($queen.EG);"
+        $ep[$i] = R $ep[$i] '(p\[8\]\s*=\s*)(\d+);\s*(p\[9\]\s*=\s*)(\d+);' "`${1}$($queen.MG); `${3}$($queen.EG);"
     }
     Set-Content $evalParamsPath $ep
     Write-Host "[apply-tuned-params] Updated : EvalParams.java (material baseline)"
@@ -198,6 +211,7 @@ function Apply-Pst {
             $arrayName = "${phase}_$($pieceMap[$piece])"
             $pattern = "(?s)(static final int\[\] ${arrayName} = \{)[^}]*(})"
             $replacement = "`${1}`r`n$arrayBody`${2}"
+            $replacementHits[$pattern] = [regex]::IsMatch($content, $pattern)
             $content = [regex]::Replace($content, $pattern, $replacement)
             Write-Host "[apply-tuned-params] Updated PST: $arrayName"
         }
@@ -253,12 +267,12 @@ function Apply-PawnStructure {
     # Patch engine-core EvalParams.java: the PASSED_PAWN_RANK_BONUS arrays and the isolated and doubled pawn scalars (#411)
     $ceLines = Get-Content $coreEvalParamsPath
     for ($i = 0; $i -lt $ceLines.Count; $i++) {
-        $ceLines[$i] = $ceLines[$i] -replace '(public static int\[\] PASSED_PAWN_RANK_BONUS_MG = \{)[^}]*(};)', "`${1}$mgArr`};"
-        $ceLines[$i] = $ceLines[$i] -replace '(public static int\[\] PASSED_PAWN_RANK_BONUS_EG = \{)[^}]*(};)', "`${1}$egArr`};"
-        $ceLines[$i] = $ceLines[$i] -replace '(public static int ISOLATED_MG = )(-?\d+);', "`${1}$isolMg;"
-        $ceLines[$i] = $ceLines[$i] -replace '(public static int ISOLATED_EG = )(-?\d+);', "`${1}$isolEg;"
-        $ceLines[$i] = $ceLines[$i] -replace '(public static int DOUBLED_MG = )(-?\d+);', "`${1}$dblMg;"
-        $ceLines[$i] = $ceLines[$i] -replace '(public static int DOUBLED_EG = )(-?\d+);', "`${1}$dblEg;"
+        $ceLines[$i] = R $ceLines[$i] '(public static int\[\] PASSED_PAWN_RANK_BONUS_MG = \{)[^}]*(};)' "`${1}$mgArr`};"
+        $ceLines[$i] = R $ceLines[$i] '(public static int\[\] PASSED_PAWN_RANK_BONUS_EG = \{)[^}]*(};)' "`${1}$egArr`};"
+        $ceLines[$i] = R $ceLines[$i] '(public static int ISOLATED_MG = )(-?\d+);' "`${1}$isolMg;"
+        $ceLines[$i] = R $ceLines[$i] '(public static int ISOLATED_EG = )(-?\d+);' "`${1}$isolEg;"
+        $ceLines[$i] = R $ceLines[$i] '(public static int DOUBLED_MG = )(-?\d+);' "`${1}$dblMg;"
+        $ceLines[$i] = R $ceLines[$i] '(public static int DOUBLED_EG = )(-?\d+);' "`${1}$dblEg;"
     }
     Set-Content $coreEvalParamsPath $ceLines
     Write-Host "[apply-tuned-params] Updated : EvalParams.java (engine-core PASSED_PAWN arrays, ISOLATED and DOUBLED)"
@@ -267,31 +281,14 @@ function Apply-PawnStructure {
     if ($cpMg -ne $null -and $bpwMg -ne $null) {
         $lines = Get-Content $evalPath
         for ($i = 0; $i -lt $lines.Count; $i++) {
-            $lines[$i] = $lines[$i] -replace '(/\* connectedPawnMg/Eg\*/ )(-?\d+), (-?\d+),', "`${1}$cpMg, $cpEg,"
-            $lines[$i] = $lines[$i] -replace '(/\* backwardPawnMg/Eg \*/ )(-?\d+), (-?\d+),', "`${1}$bpwMg, $bpwEg,"
+            $lines[$i] = R $lines[$i] '(/\* connectedPawnMg/Eg\*/ )(-?\d+), (-?\d+),' "`${1}$cpMg, $cpEg,"
+            $lines[$i] = R $lines[$i] '(/\* backwardPawnMg/Eg \*/ )(-?\d+), (-?\d+),' "`${1}$bpwMg, $bpwEg,"
         }
         Set-Content $evalPath $lines
         Write-Host "[apply-tuned-params] Updated : Evaluator.java (connectedPawn + backwardPawn)"
     }
 
-    # Sync EvalParams
-    $ep = Get-Content $evalParamsPath
-    $mgStr = "0, $($passedMgVals -join ', '), 0"
-    $egStr = "0, $($passedEgVals -join ', '), 0"
-    for ($i = 0; $i -lt $ep.Count; $i++) {
-        $ep[$i] = $ep[$i] -replace '(int\[\] PASSED_MG = \{)[^}]*(};)', "`${1}$mgStr`};"
-        $ep[$i] = $ep[$i] -replace '(int\[\] PASSED_EG = \{)[^}]*(};)', "`${1}$egStr`};"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_ISOLATED_MG\] = )(\d+);', "`${1}$isolMg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_ISOLATED_EG\] = )(\d+);', "`${1}$isolEg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_DOUBLED_MG\]\s*= )(\d+);', "`${1}$dblMg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_DOUBLED_EG\]\s*= )(\d+);', "`${1}$dblEg;"
-        if ($cpMg -ne $null)  { $ep[$i] = $ep[$i] -replace '(p\[IDX_CONNECTED_PAWN_MG\]\s*= )(-?\d+);', "`${1}$cpMg;" }
-        if ($cpEg -ne $null)  { $ep[$i] = $ep[$i] -replace '(p\[IDX_CONNECTED_PAWN_EG\]\s*= )(-?\d+);', "`${1}$cpEg;" }
-        if ($bpwMg -ne $null) { $ep[$i] = $ep[$i] -replace '(p\[IDX_BACKWARD_PAWN_MG\]\s*= )(-?\d+);', "`${1}$bpwMg;" }
-        if ($bpwEg -ne $null) { $ep[$i] = $ep[$i] -replace '(p\[IDX_BACKWARD_PAWN_EG\]\s*= )(-?\d+);', "`${1}$bpwEg;" }
-    }
-    Set-Content $evalParamsPath $ep
-    Write-Host "[apply-tuned-params] Updated : EvalParams.java (pawn-structure baseline)"
+    # The tuner baseline (extractFromCurrentEval) reads these from engine-core and EvalConfig, so there is nothing to sync there.
 }
 
 # ─── KING-SAFETY ─────────────────────────────────────────────────────────────
@@ -330,37 +327,24 @@ function Apply-KingSafety {
     # these constants were centralised into EvalParams; the patching is done here.
     $ce = Get-Content $coreEvalParamsPath
     for ($i = 0; $i -lt $ce.Count; $i++) {
-        $ce[$i] = $ce[$i] -replace '(public static int SHIELD_RANK2 = )(\d+);',           "`${1}$sh2;"
-        $ce[$i] = $ce[$i] -replace '(public static int SHIELD_RANK3 = )(\d+);',           "`${1}$sh3;"
-        $ce[$i] = $ce[$i] -replace '(public static int OPEN_FILE_PENALTY = )(\d+);',      "`${1}$opf;"
-        $ce[$i] = $ce[$i] -replace '(public static int HALF_OPEN_FILE_PENALTY = )(\d+);', "`${1}$hof;"
-        if ($atkN -ne $null) { $ce[$i] = $ce[$i] -replace '(public static int ATK_WEIGHT_KNIGHT = )(-?\d+);', "`${1}$atkN;" }
-        if ($atkB -ne $null) { $ce[$i] = $ce[$i] -replace '(public static int ATK_WEIGHT_BISHOP = )(-?\d+);', "`${1}$atkB;" }
-        if ($atkR -ne $null) { $ce[$i] = $ce[$i] -replace '(public static int ATK_WEIGHT_ROOK = )(-?\d+);',   "`${1}$atkR;" }
-        if ($atkQ -ne $null) { $ce[$i] = $ce[$i] -replace '(public static int ATK_WEIGHT_QUEEN = )(-?\d+);',  "`${1}$atkQ;" }
-        if ($kss -ne $null)  { $ce[$i] = $ce[$i] -replace '(public static int KING_SAFETY_SCALE = )(\d+);',  "`${1}$kss;" }
+        $ce[$i] = R $ce[$i] '(public static int SHIELD_RANK2 = )(\d+);'           "`${1}$sh2;"
+        $ce[$i] = R $ce[$i] '(public static int SHIELD_RANK3 = )(\d+);'           "`${1}$sh3;"
+        $ce[$i] = R $ce[$i] '(public static int OPEN_FILE_PENALTY = )(\d+);'      "`${1}$opf;"
+        $ce[$i] = R $ce[$i] '(public static int HALF_OPEN_FILE_PENALTY = )(\d+);' "`${1}$hof;"
+        if ($atkN -ne $null) { $ce[$i] = R $ce[$i] '(public static int ATK_WEIGHT_KNIGHT = )(-?\d+);' "`${1}$atkN;" }
+        if ($atkB -ne $null) { $ce[$i] = R $ce[$i] '(public static int ATK_WEIGHT_BISHOP = )(-?\d+);' "`${1}$atkB;" }
+        if ($atkR -ne $null) { $ce[$i] = R $ce[$i] '(public static int ATK_WEIGHT_ROOK = )(-?\d+);'   "`${1}$atkR;" }
+        if ($atkQ -ne $null) { $ce[$i] = R $ce[$i] '(public static int ATK_WEIGHT_QUEEN = )(-?\d+);'  "`${1}$atkQ;" }
+        if ($kss -ne $null)  { $ce[$i] = R $ce[$i] '(public static int KING_SAFETY_SCALE = )(\d+);'  "`${1}$kss;" }
         # HANGING_PENALTY and PIECE_ATTACKED_BY_PAWN_MG are tuned in the king-safety group but live in the
         # engine-core "Evaluator constants" block. The tuner baseline reads them from there directly.
-        if ($hang -ne $null) { $ce[$i] = $ce[$i] -replace '(public static int HANGING_PENALTY = )(-?\d+);', "`${1}$hang;" }
-        if ($patk -ne $null) { $ce[$i] = $ce[$i] -replace '(public static int PIECE_ATTACKED_BY_PAWN_MG = )(-?\d+);', "`${1}$patk;" }
+        if ($hang -ne $null) { $ce[$i] = R $ce[$i] '(public static int HANGING_PENALTY = )(-?\d+);' "`${1}$hang;" }
+        if ($patk -ne $null) { $ce[$i] = R $ce[$i] '(public static int PIECE_ATTACKED_BY_PAWN_MG = )(-?\d+);' "`${1}$patk;" }
     }
     Set-Content $coreEvalParamsPath $ce
     Write-Host "[apply-tuned-params] Updated : engine-core EvalParams.java (SHIELD R2=$sh2 R3=$sh3 | OPEN=$opf HALF=$hof | ATK N=$atkN B=$atkB R=$atkR Q=$atkQ | SCALE=$kss | HANGING=$hang | PAWN_ATTACKED_MG=$patk)"
 
-    $ep = Get-Content $evalParamsPath
-    for ($i = 0; $i -lt $ep.Count; $i++) {
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_SHIELD_RANK2\]\s*= )(\d+);',   "`${1}$sh2;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_SHIELD_RANK3\]\s*= )(\d+);',   "`${1}$sh3;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_OPEN_FILE\]\s*= )(\d+);',      "`${1}$opf;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_HALF_OPEN_FILE\] = )(\d+);',   "`${1}$hof;"
-        if ($atkN -ne $null) { $ep[$i] = $ep[$i] -replace '(p\[IDX_ATK_KNIGHT\]\s*= )(-?\d+);', "`${1}$atkN;" }
-        if ($atkB -ne $null) { $ep[$i] = $ep[$i] -replace '(p\[IDX_ATK_BISHOP\]\s*= )(-?\d+);', "`${1}$atkB;" }
-        if ($atkR -ne $null) { $ep[$i] = $ep[$i] -replace '(p\[IDX_ATK_ROOK\]\s*= )(-?\d+);',   "`${1}$atkR;" }
-        if ($atkQ -ne $null) { $ep[$i] = $ep[$i] -replace '(p\[IDX_ATK_QUEEN\]\s*= )(-?\d+);',  "`${1}$atkQ;" }
-        if ($kss -ne $null)  { $ep[$i] = $ep[$i] -replace '(p\[IDX_KING_SAFETY_SCALE\]\s*= )(\d+);', "`${1}$kss;" }
-    }
-    Set-Content $evalParamsPath $ep
-    Write-Host "[apply-tuned-params] Updated : EvalParams.java (king-safety baseline)"
+    # The tuner baseline (extractFromCurrentEval) reads these from engine-core, so there is nothing to sync there.
 }
 
 # ─── MOBILITY ────────────────────────────────────────────────────────────────
@@ -381,28 +365,28 @@ function Apply-Mobility {
 
     $lines = Get-Content $evalPath
     for ($i = 0; $i -lt $lines.Count; $i++) {
-        $lines[$i] = $lines[$i] -replace '(MG_MOBILITY\[Piece\.Knight\] = )(-?\d+);', "`${1}$mgN;"
-        $lines[$i] = $lines[$i] -replace '(MG_MOBILITY\[Piece\.Bishop\] = )(-?\d+);', "`${1}$mgB;"
-        $lines[$i] = $lines[$i] -replace '(MG_MOBILITY\[Piece\.Rook\]\s*= )(-?\d+);', "`${1}$mgR;"
-        $lines[$i] = $lines[$i] -replace '(MG_MOBILITY\[Piece\.Queen\] = )(-?\d+);',  "`${1}$mgQ;"
-        $lines[$i] = $lines[$i] -replace '(EG_MOBILITY\[Piece\.Knight\] = )(-?\d+);', "`${1}$egN;"
-        $lines[$i] = $lines[$i] -replace '(EG_MOBILITY\[Piece\.Bishop\] = )(-?\d+);', "`${1}$egB;"
-        $lines[$i] = $lines[$i] -replace '(EG_MOBILITY\[Piece\.Rook\]\s*= )(-?\d+);', "`${1}$egR;"
-        $lines[$i] = $lines[$i] -replace '(EG_MOBILITY\[Piece\.Queen\] = )(-?\d+);',  "`${1}$egQ;"
+        $lines[$i] = R $lines[$i] '(MG_MOBILITY\[Piece\.Knight\] = )(-?\d+);' "`${1}$mgN;"
+        $lines[$i] = R $lines[$i] '(MG_MOBILITY\[Piece\.Bishop\] = )(-?\d+);' "`${1}$mgB;"
+        $lines[$i] = R $lines[$i] '(MG_MOBILITY\[Piece\.Rook\]\s*= )(-?\d+);' "`${1}$mgR;"
+        $lines[$i] = R $lines[$i] '(MG_MOBILITY\[Piece\.Queen\]\s*= )(-?\d+);' "`${1}$mgQ;"
+        $lines[$i] = R $lines[$i] '(EG_MOBILITY\[Piece\.Knight\] = )(-?\d+);' "`${1}$egN;"
+        $lines[$i] = R $lines[$i] '(EG_MOBILITY\[Piece\.Bishop\] = )(-?\d+);' "`${1}$egB;"
+        $lines[$i] = R $lines[$i] '(EG_MOBILITY\[Piece\.Rook\]\s*= )(-?\d+);' "`${1}$egR;"
+        $lines[$i] = R $lines[$i] '(EG_MOBILITY\[Piece\.Queen\]\s*= )(-?\d+);' "`${1}$egQ;"
     }
     Set-Content $evalPath $lines
     Write-Host "[apply-tuned-params] Updated : Evaluator.java (mobility)"
 
     $ep = Get-Content $evalParamsPath
     for ($i = 0; $i -lt $ep.Count; $i++) {
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_MOB_MG_START\]\s*= )(-?\d+);',       "`${1}$mgN;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_MOB_MG_START \+ 1\] = )(-?\d+);',   "`${1}$mgB;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_MOB_MG_START \+ 2\] = )(-?\d+);',   "`${1}$mgR;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_MOB_MG_START \+ 3\] = )(-?\d+);',   "`${1}$mgQ;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_MOB_EG_START\]\s*= )(-?\d+);',       "`${1}$egN;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_MOB_EG_START \+ 1\] = )(-?\d+);',   "`${1}$egB;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_MOB_EG_START \+ 2\] = )(-?\d+);',   "`${1}$egR;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_MOB_EG_START \+ 3\] = )(-?\d+);',   "`${1}$egQ;"
+        $ep[$i] = R $ep[$i] '(p\[IDX_MOB_MG_START\]\s*= )(-?\d+);'       "`${1}$mgN;"
+        $ep[$i] = R $ep[$i] '(p\[IDX_MOB_MG_START \+ 1\] = )(-?\d+);'   "`${1}$mgB;"
+        $ep[$i] = R $ep[$i] '(p\[IDX_MOB_MG_START \+ 2\] = )(-?\d+);'   "`${1}$mgR;"
+        $ep[$i] = R $ep[$i] '(p\[IDX_MOB_MG_START \+ 3\] = )(-?\d+);'   "`${1}$mgQ;"
+        $ep[$i] = R $ep[$i] '(p\[IDX_MOB_EG_START\]\s*= )(-?\d+);'       "`${1}$egN;"
+        $ep[$i] = R $ep[$i] '(p\[IDX_MOB_EG_START \+ 1\] = )(-?\d+);'   "`${1}$egB;"
+        $ep[$i] = R $ep[$i] '(p\[IDX_MOB_EG_START \+ 2\] = )(-?\d+);'   "`${1}$egR;"
+        $ep[$i] = R $ep[$i] '(p\[IDX_MOB_EG_START \+ 3\] = )(-?\d+);'   "`${1}$egQ;"
     }
     Set-Content $evalParamsPath $ep
     Write-Host "[apply-tuned-params] Updated : EvalParams.java (mobility baseline)"
@@ -438,45 +422,37 @@ function Apply-Scalars {
     Write-Host "[apply-tuned-params]        : connectedPawn MG=$cpMg EG=$cpEg | backwardPawn MG=$bpwMg EG=$bpwEg"
     Write-Host "[apply-tuned-params]        : rookBehindPasser MG=$rbpMg EG=$rbpEg"
 
+    # TEMPO is not part of DEFAULT_CONFIG: Evaluator reads EvalParams.TEMPO, so it is written to the engine-core
+    # EvalParams. A missing value or a missing target must stop the script, never leave the old tempo in place.
+    if ($null -eq $tempo) { throw "TEMPO not found in the MISC TERMS section of $TunedParamsFile" }
+    $ce = Get-Content $coreEvalParamsPath
+    $tempoPatched = $false
+    for ($i = 0; $i -lt $ce.Count; $i++) {
+        if ($ce[$i] -match 'public static int TEMPO = -?\d+;') {
+            $ce[$i] = $ce[$i] -replace '(public static int TEMPO = )(-?\d+);', "`${1}$tempo;"
+            $tempoPatched = $true
+        }
+    }
+    if (-not $tempoPatched) { throw "'public static int TEMPO = <n>;' not found in $coreEvalParamsPath" }
+    Set-Content $coreEvalParamsPath $ce
+    Write-Host "[apply-tuned-params] Updated : engine-core EvalParams.java (TEMPO=$tempo)"
+
     # Update Evaluator.java DEFAULT_CONFIG line by line
     $lines = Get-Content $evalPath
     for ($i = 0; $i -lt $lines.Count; $i++) {
-        $lines[$i] = $lines[$i] -replace '(/\* tempo\s+\*/ )(-?\d+),',           "`${1}$tempo,"
-        $lines[$i] = $lines[$i] -replace '(/\* bishopPairMg/Eg\s+\*/ )(-?\d+), (-?\d+),', "`${1}$bpMg, $bpEg,"
-        $lines[$i] = $lines[$i] -replace '(/\* rook7thMg/Eg\s+\*/ )(-?\d+), (-?\d+),',    "`${1}$r7Mg, $r7Eg,"
-        $lines[$i] = $lines[$i] -replace '(/\* rookOpenMg/Eg\s+\*/ )(-?\d+), (-?\d+),',   "`${1}$rofMg, $rofEg,"
-        $lines[$i] = $lines[$i] -replace '(/\* rookSemiMg/Eg\s+\*/ )(-?\d+), (-?\d+),',   "`${1}$rsfMg, $rsfEg,"
-        $lines[$i] = $lines[$i] -replace '(/\* knightOutpostMg/Eg\*/ )(-?\d+), (-?\d+),', "`${1}$knoMg, $knoEg,"
-        $lines[$i] = $lines[$i] -replace '(/\* connectedPawnMg/Eg\*/ )(-?\d+), (-?\d+),', "`${1}$cpMg, $cpEg,"
-        $lines[$i] = $lines[$i] -replace '(/\* backwardPawnMg/Eg \*/ )(-?\d+), (-?\d+),', "`${1}$bpwMg, $bpwEg,"
-        $lines[$i] = $lines[$i] -replace '(/\* rookBehindMg/Eg\s+\*/ )(-?\d+), (-?\d+)',  "`${1}$rbpMg, $rbpEg"
+        $lines[$i] = R $lines[$i] '(/\* bishopPairMg/Eg\s+\*/ )(-?\d+), (-?\d+),' "`${1}$bpMg, $bpEg,"
+        $lines[$i] = R $lines[$i] '(/\* rook7thMg/Eg\s+\*/ )(-?\d+), (-?\d+),'    "`${1}$r7Mg, $r7Eg,"
+        $lines[$i] = R $lines[$i] '(/\* rookOpenMg/Eg\s+\*/ )(-?\d+), (-?\d+),'   "`${1}$rofMg, $rofEg,"
+        $lines[$i] = R $lines[$i] '(/\* rookSemiMg/Eg\s+\*/ )(-?\d+), (-?\d+),'   "`${1}$rsfMg, $rsfEg,"
+        $lines[$i] = R $lines[$i] '(/\* knightOutpostMg/Eg\*/ )(-?\d+), (-?\d+),' "`${1}$knoMg, $knoEg,"
+        $lines[$i] = R $lines[$i] '(/\* connectedPawnMg/Eg\*/ )(-?\d+), (-?\d+),' "`${1}$cpMg, $cpEg,"
+        $lines[$i] = R $lines[$i] '(/\* backwardPawnMg/Eg \*/ )(-?\d+), (-?\d+),' "`${1}$bpwMg, $bpwEg,"
+        $lines[$i] = R $lines[$i] '(/\* rookBehindMg/Eg\s+\*/ )(-?\d+), (-?\d+)'  "`${1}$rbpMg, $rbpEg"
     }
     Set-Content $evalPath $lines
     Write-Host "[apply-tuned-params] Updated : Evaluator.java (DEFAULT_CONFIG)"
 
-    # Sync EvalParams scalars
-    $ep = Get-Content $evalParamsPath
-    for ($i = 0; $i -lt $ep.Count; $i++) {
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_TEMPO\]\s*= )(-?\d+);',              "`${1}$tempo;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_BISHOP_PAIR_MG\] = )(-?\d+);',       "`${1}$bpMg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_BISHOP_PAIR_EG\] = )(-?\d+);',       "`${1}$bpEg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_ROOK_7TH_MG\]\s*= )(-?\d+);',        "`${1}$r7Mg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_ROOK_7TH_EG\]\s*= )(-?\d+);',        "`${1}$r7Eg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_ROOK_OPEN_FILE_MG\]\s*= )(-?\d+);',  "`${1}$rofMg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_ROOK_OPEN_FILE_EG\]\s*= )(-?\d+);',  "`${1}$rofEg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_ROOK_SEMI_OPEN_MG\]\s*= )(-?\d+);',  "`${1}$rsfMg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_ROOK_SEMI_OPEN_EG\]\s*= )(-?\d+);',  "`${1}$rsfEg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_KNIGHT_OUTPOST_MG\]\s*= )(-?\d+);',  "`${1}$knoMg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_KNIGHT_OUTPOST_EG\]\s*= )(-?\d+);',  "`${1}$knoEg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_CONNECTED_PAWN_MG\]\s*= )(-?\d+);',  "`${1}$cpMg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_CONNECTED_PAWN_EG\]\s*= )(-?\d+);',  "`${1}$cpEg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_BACKWARD_PAWN_MG\]\s*= )(-?\d+);',   "`${1}$bpwMg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_BACKWARD_PAWN_EG\]\s*= )(-?\d+);',   "`${1}$bpwEg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_ROOK_BEHIND_PASSER_MG\] = )(-?\d+);',"`${1}$rbpMg;"
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_ROOK_BEHIND_PASSER_EG\] = )(-?\d+);',"`${1}$rbpEg;"
-    }
-    Set-Content $evalParamsPath $ep
-    Write-Host "[apply-tuned-params] Updated : EvalParams.java (scalars baseline)"
+    # The tuner baseline (extractFromCurrentEval) reads these from EvalConfig and engine-core, so there is nothing to sync there.
 }
 
 # ─── EXIT-GATE ───────────────────────────────────────────────────────────────
@@ -498,42 +474,151 @@ function Apply-ExitGate {
 
     $ce = Get-Content $coreEvalParamsPath
     for ($i = 0; $i -lt $ce.Count; $i++) {
-        if ($atkN -ne $null) { $ce[$i] = $ce[$i] -replace '(public static int ATK_WEIGHT_KNIGHT = )(-?\d+);', "`${1}$atkN;" }
-        if ($atkB -ne $null) { $ce[$i] = $ce[$i] -replace '(public static int ATK_WEIGHT_BISHOP = )(-?\d+);', "`${1}$atkB;" }
-        if ($atkR -ne $null) { $ce[$i] = $ce[$i] -replace '(public static int ATK_WEIGHT_ROOK = )(-?\d+);',   "`${1}$atkR;" }
-        if ($atkQ -ne $null) { $ce[$i] = $ce[$i] -replace '(public static int ATK_WEIGHT_QUEEN = )(-?\d+);',  "`${1}$atkQ;" }
+        if ($atkN -ne $null) { $ce[$i] = R $ce[$i] '(public static int ATK_WEIGHT_KNIGHT = )(-?\d+);' "`${1}$atkN;" }
+        if ($atkB -ne $null) { $ce[$i] = R $ce[$i] '(public static int ATK_WEIGHT_BISHOP = )(-?\d+);' "`${1}$atkB;" }
+        if ($atkR -ne $null) { $ce[$i] = R $ce[$i] '(public static int ATK_WEIGHT_ROOK = )(-?\d+);'   "`${1}$atkR;" }
+        if ($atkQ -ne $null) { $ce[$i] = R $ce[$i] '(public static int ATK_WEIGHT_QUEEN = )(-?\d+);'  "`${1}$atkQ;" }
     }
     Set-Content $coreEvalParamsPath $ce
     Write-Host "[apply-tuned-params] Updated : engine-core EvalParams.java (exit-gate ATK weights)"
-
-    $ep = Get-Content $evalParamsPath
-    for ($i = 0; $i -lt $ep.Count; $i++) {
-        if ($atkN -ne $null) { $ep[$i] = $ep[$i] -replace '(p\[IDX_ATK_KNIGHT\]\s*= )(-?\d+);', "`${1}$atkN;" }
-        if ($atkB -ne $null) { $ep[$i] = $ep[$i] -replace '(p\[IDX_ATK_BISHOP\]\s*= )(-?\d+);', "`${1}$atkB;" }
-        if ($atkR -ne $null) { $ep[$i] = $ep[$i] -replace '(p\[IDX_ATK_ROOK\]\s*= )(-?\d+);',   "`${1}$atkR;" }
-        if ($atkQ -ne $null) { $ep[$i] = $ep[$i] -replace '(p\[IDX_ATK_QUEEN\]\s*= )(-?\d+);',  "`${1}$atkQ;" }
-    }
-    Set-Content $evalParamsPath $ep
-    Write-Host "[apply-tuned-params] Updated : EvalParams.java (exit-gate ATK weights baseline)"
+    # The tuner baseline (extractFromCurrentEval) reads these from engine-core, so there is nothing to sync there.
 }
 
-# ─── Dispatch ────────────────────────────────────────────────────────────────
-switch ($Group) {
-    'material'       { Apply-Material }
-    'pst'            { Apply-Pst }
-    'pawn-structure' { Apply-PawnStructure }
-    'king-safety'    { Apply-KingSafety }
-    'mobility'       { Apply-Mobility }
-    'scalars'        { Apply-Scalars }
-    'exit-gate'      { Apply-ExitGate }
-    'all' {
-        Apply-Material
-        Apply-Pst
-        Apply-PawnStructure
-        Apply-KingSafety
-        Apply-Mobility
-        Apply-Scalars
+# ─── Validation before any write ─────────────────────────────────────────────
+# A group's values are read with the same patterns the Apply-* functions use. A value that is missing would be
+# written as empty text, so the whole run stops, naming every missing value, before any file is touched.
+$requiredByGroup = @(
+    @('material',       'MATERIAL \(MG, EG\)', '^Pawn\s+MG=-?\d+\s+EG=-?\d+',   'Pawn MG/EG'),
+    @('material',       'MATERIAL \(MG, EG\)', '^Knight\s+MG=-?\d+\s+EG=-?\d+', 'Knight MG/EG'),
+    @('material',       'MATERIAL \(MG, EG\)', '^Bishop\s+MG=-?\d+\s+EG=-?\d+', 'Bishop MG/EG'),
+    @('material',       'MATERIAL \(MG, EG\)', '^Rook\s+MG=-?\d+\s+EG=-?\d+',   'Rook MG/EG'),
+    @('material',       'MATERIAL \(MG, EG\)', '^Queen\s+MG=-?\d+\s+EG=-?\d+',  'Queen MG/EG'),
+    @('pawn-structure', 'PAWN STRUCTURE',      '^PASSED_MG indices 1-6:(\s+-?\d+){6}\s*$', 'PASSED_MG (exactly 6 values)'),
+    @('pawn-structure', 'PAWN STRUCTURE',      '^PASSED_EG indices 1-6:(\s+-?\d+){6}\s*$', 'PASSED_EG (exactly 6 values)'),
+    @('pawn-structure', 'PAWN STRUCTURE',      '^ISOLATED MG=-?\d+\s+EG=-?\d+',  'ISOLATED'),
+    @('pawn-structure', 'PAWN STRUCTURE',      '^DOUBLED\s+MG=-?\d+\s+EG=-?\d+', 'DOUBLED'),
+    @('king-safety',    'KING SAFETY',         '^SHIELD_RANK2=\d+\s+SHIELD_RANK3=\d+', 'SHIELD_RANK2/3'),
+    @('king-safety',    'KING SAFETY',         '^OPEN_FILE=\d+\s+HALF_OPEN_FILE=\d+',  'OPEN_FILE/HALF_OPEN_FILE'),
+    @('king-safety',    'KING SAFETY',         '^KING_SAFETY_SCALE=\d+',         'KING_SAFETY_SCALE'),
+    @('king-safety',    'KING SAFETY',         '^HANGING_PENALTY=-?\d+',         'HANGING_PENALTY'),
+    @('king-safety',    'KING SAFETY',         '^PIECE_ATTACKED_BY_PAWN_MG=-?\d+', 'PIECE_ATTACKED_BY_PAWN_MG'),
+    @('mobility',       'MOBILITY \(MG then EG\)', '^MG\s+N=-?\d+\s+B=-?\d+\s+R=-?\d+\s+Q=-?\d+', 'MOBILITY MG row'),
+    @('mobility',       'MOBILITY \(MG then EG\)', '^EG\s+N=-?\d+\s+B=-?\d+\s+R=-?\d+\s+Q=-?\d+', 'MOBILITY EG row'),
+    @('scalars',        'MISC TERMS',          '^TEMPO=-?\d+',                   'TEMPO'),
+    @('scalars',        'MISC TERMS',          '^BISHOP_PAIR\s+MG=-?\d+\s+EG=-?\d+',        'BISHOP_PAIR'),
+    @('scalars',        'MISC TERMS',          '^ROOK_ON_7TH\s+MG=-?\d+\s+EG=-?\d+',        'ROOK_ON_7TH'),
+    @('scalars',        'MISC TERMS',          '^ROOK_OPEN_FILE\s+MG=-?\d+\s+EG=-?\d+',     'ROOK_OPEN_FILE'),
+    @('scalars',        'MISC TERMS',          '^ROOK_SEMI_OPEN\s+MG=-?\d+\s+EG=-?\d+',     'ROOK_SEMI_OPEN'),
+    @('scalars',        'MISC TERMS',          '^KNIGHT_OUTPOST\s+MG=-?\d+\s+EG=-?\d+',     'KNIGHT_OUTPOST'),
+    @('scalars',        'MISC TERMS',          '^CONNECTED_PAWN\s+MG=-?\d+\s+EG=-?\d+',     'CONNECTED_PAWN'),
+    @('scalars',        'MISC TERMS',          '^BACKWARD_PAWN\s+MG=-?\d+\s+EG=-?\d+',      'BACKWARD_PAWN'),
+    @('scalars',        'MISC TERMS',          '^ROOK_BEHIND_PASSER\s+MG=-?\d+\s+EG=-?\d+', 'ROOK_BEHIND_PASSER')
+)
+$requestedGroups = @(switch ($Group) {
+    'all'       { 'material'; 'pst'; 'pawn-structure'; 'king-safety'; 'mobility'; 'scalars' }
+    'exit-gate' { 'pawn-structure' }
+    default     { $Group }
+})
+$missing = @()
+foreach ($req in $requiredByGroup) {
+    if ($requestedGroups -notcontains $req[0]) { continue }
+    if (@(Get-Section $req[1] | Where-Object { $_ -match $req[2] }).Count -eq 0) {
+        $missing += "$($req[3]) (section '$($req[1] -replace '\\', '')')"
     }
+}
+# TEMPO is declared in engine-core EvalParams, which Evaluator reads; its declaration must exist to be patched.
+if ($requestedGroups -contains 'scalars' -and -not (Select-String -Path $coreEvalParamsPath -Pattern 'public static int TEMPO = -?\d+;' -Quiet)) {
+    $missing += "'public static int TEMPO = <n>;' in $coreEvalParamsPath"
+}
+# The PST group needs its section and twelve 8x8 tables (the shape Apply-Pst writes into PieceSquareTables).
+if ($requestedGroups -contains 'pst') {
+    if (-not (@($raw | Where-Object { $_ -match '^## PST TABLES' }).Count)) { $missing += "section '## PST TABLES'" }
+    $pstRows = @{}
+    $pstCur = $null
+    foreach ($l in $raw) {
+        if ($l -match '^### (\w+) (MG|EG) PST') { $pstCur = "$($Matches[1]) $($Matches[2])"; $pstRows[$pstCur] = @(); continue }
+        if ($l -match '^##') { $pstCur = $null; continue }
+        if ($pstCur -ne $null -and $l -match '^\s+(-?\d+)') { $pstRows[$pstCur] += ([regex]::Matches($l, '-?\d+')).Count }
+    }
+    foreach ($piece in 'PAWN', 'KNIGHT', 'BISHOP', 'ROOK', 'QUEEN', 'KING') {
+        foreach ($phase in 'MG', 'EG') {
+            $rows = $pstRows["$piece $phase"]
+            if ($null -eq $rows) { $missing += "PST table '$piece $phase'"; continue }
+            if ($rows.Count -ne 8 -or @($rows | Where-Object { $_ -ne 8 }).Count -gt 0) {
+                $missing += "PST table '$piece $phase' must be 8 rows of 8 values (found $($rows.Count) rows: $($rows -join ','))"
+            }
+        }
+    }
+}
+if ($missing.Count -gt 0) {
+    throw "Nothing was written. Missing or malformed for group '$Group': " + ($missing -join '; ')
+}
+
+# ─── Staging, dispatch and copy-back ─────────────────────────────────────────
+# The Apply-* functions run on copies of the five source files. The real files are replaced only after every
+# requested group has succeeded and every replacement target was found, so a failure part way through cannot
+# leave a half-applied promotion. The copy-back itself keeps backups and restores them if a copy fails.
+$stageDir = Join-Path ([IO.Path]::GetTempPath()) ("apply-tuned-params-" + [guid]::NewGuid().ToString('N'))
+$realPaths = [ordered]@{}
+try {
+    New-Item -ItemType Directory -Path $stageDir | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $stageDir 'backup') | Out-Null
+    foreach ($name in 'evalPath', 'pstPath', 'kingsafePath', 'coreEvalParamsPath', 'evalParamsPath') {
+        $realPaths[$name] = (Get-Variable $name -ValueOnly)
+        $copy = Join-Path $stageDir "$name.java"
+        Copy-Item $realPaths[$name] $copy
+        Set-Variable -Name $name -Value $copy
+    }
+
+    switch ($Group) {
+        'material'       { Apply-Material }
+        'pst'            { Apply-Pst }
+        'pawn-structure' { Apply-PawnStructure }
+        'king-safety'    { Apply-KingSafety }
+        'mobility'       { Apply-Mobility }
+        'scalars'        { Apply-Scalars }
+        'exit-gate'      { Apply-ExitGate }
+        'all' {
+            Apply-Material
+            Apply-Pst
+            Apply-PawnStructure
+            Apply-KingSafety
+            Apply-Mobility
+            Apply-Scalars
+        }
+    }
+
+    $unmatched = @($replacementHits.Keys | Where-Object { -not $replacementHits[$_] } | Sort-Object)
+    if ($unmatched.Count -gt 0) {
+        throw "Nothing was written. A replacement target was not found in the source for: " + ($unmatched -join ' | ')
+    }
+
+    $changed = @($realPaths.Keys | Where-Object { (Get-FileHash (Get-Variable $_ -ValueOnly)).Hash -ne (Get-FileHash $realPaths[$_]).Hash })
+    foreach ($name in $changed) {
+        try { [IO.File]::Open($realPaths[$name], 'Open', 'Write', 'ReadWrite').Close() }
+        catch { throw "Nothing was written. Target is not writable: $($realPaths[$name]) ($($_.Exception.Message))" }
+    }
+    foreach ($name in $changed) { Copy-Item $realPaths[$name] (Join-Path $stageDir "backup/$name.java") }
+
+    $replaced = @()
+    try {
+        foreach ($name in $changed) {
+            $replaced += $name
+            Copy-Item (Get-Variable $name -ValueOnly) $realPaths[$name] -Force
+            Write-Host "[apply-tuned-params] Wrote   : $($realPaths[$name])"
+        }
+    } catch {
+        $failure = $_.Exception.Message
+        $notRestored = @()
+        foreach ($name in $replaced) {
+            try { Copy-Item (Join-Path $stageDir "backup/$name.java") $realPaths[$name] -Force }
+            catch { $notRestored += $realPaths[$name] }
+        }
+        $state = if ($notRestored.Count -gt 0) { "NOT restored: $($notRestored -join ', ')" } else { "every target restored from its backup" }
+        throw "Copy-back failed ($failure); $state."
+    }
+} finally {
+    Remove-Item $stageDir -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 Write-Host ""

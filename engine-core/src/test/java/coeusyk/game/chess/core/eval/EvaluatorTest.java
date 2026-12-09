@@ -448,8 +448,8 @@ class EvaluatorTest {
     @Test
     void pawnAttackPenaltyMirrorSymmetryRegression() {
         // Sign-sensitive scenario: only White has a pawn-attacked minor piece.
-        // Compare the SAME position under PIECE_ATTACKED_BY_PAWN_MG=0 vs +20.
-        // Correct relative application must not increase White's score when penalty magnitude grows.
+        // Compare the SAME position under PIECE_ATTACKED_BY_PAWN_MG=0 vs -20 (the parameter is a signed score, negative is a penalty).
+        // Correct relative application must not increase White's score when the penalty grows.
         int old = EvalParams.PIECE_ATTACKED_BY_PAWN_MG;
         try {
             // From Phase 14 rollback postmortem (non-zero pawn-atk taper observed).
@@ -458,12 +458,12 @@ class EvaluatorTest {
             EvalParams.PIECE_ATTACKED_BY_PAWN_MG = 0;
             int evalNoPenalty = evaluator.evaluate(new Board(fen));
 
-            EvalParams.PIECE_ATTACKED_BY_PAWN_MG = 20;
-            int evalPositivePenalty = evaluator.evaluate(new Board(fen));
+            EvalParams.PIECE_ATTACKED_BY_PAWN_MG = -20;
+            int evalPenalty = evaluator.evaluate(new Board(fen));
 
-            assertTrue(evalPositivePenalty <= evalNoPenalty,
-                    "Pawn-attack perspective regression: increasing penalty magnitude must not improve White score. "
-                            + "evalNoPenalty=" + evalNoPenalty + " evalPositivePenalty=" + evalPositivePenalty);
+            assertTrue(evalPenalty <= evalNoPenalty,
+                    "Pawn-attack perspective regression: increasing the penalty must not improve White score. "
+                            + "evalNoPenalty=" + evalNoPenalty + " evalPenalty=" + evalPenalty);
         } finally {
             EvalParams.PIECE_ATTACKED_BY_PAWN_MG = old;
         }

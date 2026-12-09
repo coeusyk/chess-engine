@@ -204,8 +204,7 @@ class EvalParamsOverrideTest {
     /**
      * Moving a key across its range must change a score, which is the proof that the override reaches the evaluator. A key that
      * moves nothing is dead weight in a tuning run, so this fails it. Three values are compared (minimum, production, maximum)
-     * because some keys are read through an absolute value ({@code PIECE_ATTACKED_BY_PAWN_MG}), for which the minimum and the
-     * maximum give the same score. The two contempt keys do not enter the static evaluation, so for them the test only proves the
+     * so that a key whose minimum and maximum happen to give the same score is still caught. The two contempt keys do not enter the static evaluation, so for them the test only proves the
      * value is applied; their effect on a search is a search property and is covered where contempt is tested.
      */
     @ParameterizedTest(name = "{0}")

@@ -520,6 +520,62 @@ class GradientDescentTest {
         assertEquals(4.0, tuned[EvalParams.IDX_ISOLATED_MG], 0.05);
     }
 
+    /**
+     * One white-wins position whose eval is knightMG - bishopMG, so every Adam step raises the knight and lowers
+     * the bishop. Starting one centipawn apart, a few steps cross the P &lt; N &lt; B ordering unless it is enforced on
+     * the state the optimizer returns.
+     */
+    @Test
+    void adamReturnsParamsThatKeepKnightBelowBishop() {
+        double[] params = EvalParams.extractFromCurrentEval();
+        params[2] = 330.0;
+        params[4] = 331.0;
+        boolean[] mask = new boolean[EvalParams.TOTAL_PARAMS];
+        mask[2] = true;
+        mask[4] = true;
+        PositionFeatures feature = new PositionFeatures(
+                1.0f, 24,
+                new short[]{2, 4},
+                new float[]{1.0f, -1.0f},
+                (short) 0, (short) 0, (short) 0, (short) 0,
+                (short) 0, (short) 0, (short) 0, (short) 0);
+        List<PositionFeatures> features = List.of(feature);
+
+        double[] tuned = GradientDescent.tuneWithFeatures(features, params, 1.0, 5, false, mask, features);
+
+        assertTrue(tuned[2] < tuned[4],
+                "Adam must return knight MG below bishop MG, got N=" + tuned[2] + " B=" + tuned[4]);
+        assertTrue(EvalParams.roundToIntegers(tuned)[2] < EvalParams.roundToIntegers(tuned)[4],
+                "the exported (rounded) values must keep the strict ordering too");
+    }
+
+    /**
+     * L-BFGS does not enforce the ordering while it optimizes (a projected line search handles box bounds only),
+     * so its iterate can cross it. The post-run sanity gate is what keeps such a result from being exported.
+     */
+    @Test
+    void lbfgsOrderingViolationIsRejectedByThePostRunSanityGate() {
+        double[] params = EvalParams.extractFromCurrentEval();
+        params[2] = 330.0;
+        params[4] = 331.0;
+        boolean[] mask = new boolean[EvalParams.TOTAL_PARAMS];
+        mask[2] = true;
+        mask[4] = true;
+        PositionFeatures feature = new PositionFeatures(
+                1.0f, 24,
+                new short[]{2, 4},
+                new float[]{1.0f, -1.0f},
+                (short) 0, (short) 0, (short) 0, (short) 0,
+                (short) 0, (short) 0, (short) 0, (short) 0);
+        List<PositionFeatures> features = List.of(feature);
+
+        double[] tuned = GradientDescent.tuneWithFeaturesLBFGS(features, params, 1.0, 20, false, mask, features, null);
+
+        assertTrue(tuned[2] >= tuned[4], "premise: the L-BFGS iterate crossed the ordering, N=" + tuned[2] + " B=" + tuned[4]);
+        assertTrue(TunerPostRunValidator.checkSanity(tuned).contains("FAIL"),
+                "the sanity gate must reject the crossed ordering");
+    }
+
     @Test
     void coverageAuditSeparatesActivationSupportFromConditionalSensitivity() {
         double condSparseOk = TunerMain.computeConditionalFisher(1.5e-8, 20_000L, 1_000_000);

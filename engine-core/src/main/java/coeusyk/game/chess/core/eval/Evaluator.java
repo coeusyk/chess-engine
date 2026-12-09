@@ -391,10 +391,11 @@ public class Evaluator {
 
         /**
          * Relative piece-attacked-by-pawn term (white-positive):
-         * {@code penalty(black) - penalty(white)}.
+         * {@code (whiteCount - blackCount) * PIECE_ATTACKED_BY_PAWN_MG}.
          *
-         * <p>Each side penalty is the count of minor pieces/rooks attacked by enemy pawns with
-         * at most one safe retreat square, multiplied by the configured penalty magnitude.
+         * <p>Each count is the number of minor pieces/rooks attacked by enemy pawns with
+         * at most one safe retreat square. The parameter is a signed score per such piece
+         * (negative is a penalty), the same way the tuner applies it.
          */
         private int pieceAttackedByPawnRelative(Board board, long whitePawnAtk, long blackPawnAtk,
                             long allOcc, long attackedByWhite, long attackedByBlack) {
@@ -405,10 +406,7 @@ public class Evaluator {
                 board.getBlackKnights(), board.getBlackBishops(), board.getBlackRooks(),
                 whitePawnAtk, allOcc, board.getBlackOccupancy(), attackedByWhite);
 
-        int penaltyMagnitude = Math.abs(EvalParams.PIECE_ATTACKED_BY_PAWN_MG);
-        int whitePenalty = whiteCount * penaltyMagnitude;
-        int blackPenalty = blackCount * penaltyMagnitude;
-        return blackPenalty - whitePenalty;
+        return (whiteCount - blackCount) * EvalParams.PIECE_ATTACKED_BY_PAWN_MG;
     }
 
     /**

@@ -193,6 +193,38 @@ class CoreTunerParityTest {
         return positions;
     }
 
+    /**
+     * PIECE_ATTACKED_BY_PAWN_MG is a signed score the same way in both evaluators. The core once read it through
+     * Math.abs, so a positive override still penalised the side with a pawn-attacked piece in the core while the
+     * tuner rewarded it. Every value in the parameter's range must give the same score in both, and the score must
+     * move monotonically with the value.
+     */
+    @Test
+    void pawnAttackedPieceTermMatchesAcrossTheWholeParameterRange() {
+        String fen = "1b4k1/3Q3p/p3p1p1/1Np2pq1/P7/2P1P1nP/1P6/5N1K w - - 68 35";
+        List<String> fens = new ArrayList<>(List.of(HAND_PICKED));
+        fens.add(fen);
+        fens.addAll(seededPositions(40, 20261209L));
+        int old = coeusyk.game.chess.core.eval.EvalParams.PIECE_ATTACKED_BY_PAWN_MG;
+        try {
+            int first = 0;
+            int previous = Integer.MIN_VALUE;
+            for (int value : new int[]{-60, -20, -1, 0, 1, 20}) {
+                coeusyk.game.chess.core.eval.EvalParams.PIECE_ATTACKED_BY_PAWN_MG = value;
+                assertParity(fens, "PIECE_ATTACKED_BY_PAWN_MG=" + value, 20);
+                int score = coreWhitePov(new Evaluator(), fen);
+                // White holds the pawn-attacked piece in this position, so a larger value never lowers White's score.
+                assertTrue(score >= previous,
+                        "the score must not fall as PIECE_ATTACKED_BY_PAWN_MG rises, got " + score + " after " + previous + " at " + value);
+                if (previous == Integer.MIN_VALUE) first = score;
+                previous = score;
+            }
+            assertTrue(previous > first, "the term did not move the score of " + fen + " (" + first + " to " + previous + ")");
+        } finally {
+            coeusyk.game.chess.core.eval.EvalParams.PIECE_ATTACKED_BY_PAWN_MG = old;
+        }
+    }
+
     @Test
     void positionsWithMopUpMatchTheProductionEvaluator() {
         List<String> positions = mopUpPositions();
