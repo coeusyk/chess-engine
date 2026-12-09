@@ -159,7 +159,7 @@ class SearchSwitchesTest {
     }
 
     @Test
-    void theFourteenAblationKeysAreTheSpecifiedOnes() {
+    void theFifteenAblationKeysAreTheSpecifiedOnes() {
         StringBuilder keys = new StringBuilder();
         for (Feature f : Feature.values()) {
             if (f != Feature.PARTIAL_ROOT) {
@@ -167,6 +167,6 @@ class SearchSwitchesTest {
             }
         }
         assertEquals("nmp rfp razoring futility lmp lmr see_prune singular check_ext aspiration corr_hist quiet_hist "
-                + "q_delta q_see ", keys.toString());
+                + "q_delta q_see countermove ", keys.toString());
     }
 }

@@ -233,7 +233,11 @@ class SearchRegressionTest {
             // the same score and continuation structure as c1d2; both king approaches win.
             // Bounded quiet history changes the depth-8 order of equally winning king approaches: c1d2 is
             // played, as under Phase 14 A-4 above. c1b2, c1c2, c1d2, c4c5 and b4b5 all win.
-            Arguments.of("P5",  P5_FEN,  "c1d2"),
+            // Countermove heuristic: the depth-8 default searcher plays c1c2 (326 cp), with the heuristic off it plays
+            // c1d2 (327 cp). Depth probe, heuristic on: depth 7 c4c5 (327), 8 c1c2 (326), 9 c1c2 (340), 10 c4c5 (422);
+            // off: c1d2 at depths 7, 8, 9 and 10 (331, 327, 340, 340). Every move named wins, the score is within
+            // one centipawn at depth 8 and the winning evaluation did not change.
+            Arguments.of("P5",  P5_FEN,  "c1c2"),
             Arguments.of("P6",  P6_FEN,  "f4f5"),
             // P7: 8/3P4/8/8/8/8/8/3K1k2 — Kd1+Pd7 vs Kf1. d7d8q (immediate promotion)
             //     and d1d2 (king advance toward f1 before promoting) both win. d7d8q gains
@@ -247,7 +251,11 @@ class SearchRegressionTest {
             //     below the promotion, where White has a queen, so the choice moved and the winning evaluation did not.
             //     A PV node no longer returns an exact table score from inside its window (#267), which moved
             //     the depth-8 choice back to d7d8q. Both moves win, so the winning evaluation did not change.
-            Arguments.of("P7",  P7_FEN,  "d7d8q"),
+            //     Countermove heuristic: the depth-8 default searcher plays d1d2 again (1283 cp, d7d8q scored 1299 cp with
+            //     the heuristic off). Depth probe, heuristic on: depth 7 d1d2 (1272), 8 d1d2 (1283), 9 d7d8q (1333),
+            //     10 d1d2 (1323); off: d1d2 (1262) at depth 7, then d7d8q at 8, 9 and 10 (1299, 1316, 1317). Both moves
+            //     win with scores within about 16 cp, so only the choice moved.
+            Arguments.of("P7",  P7_FEN,  "d1d2"),
             // P8: 8/8/8/8/6k1/8/6PP/6K1 — Kg1+Pg2h2 vs Kg4. Both g1f2 (king activation)
             //     and h2h3 (pawn advance) win in K+2P vs K. Draw detection penalises cycles
             //     that keep the king on g1, making g1f2 score higher at depth 8.

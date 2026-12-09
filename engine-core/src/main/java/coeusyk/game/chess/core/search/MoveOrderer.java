@@ -14,6 +14,8 @@ public class MoveOrderer {
     private static final int LOSING_CAPTURE_BASE = -100_000;
     private static final int KILLER_1_BONUS = 900_000;
     private static final int KILLER_2_BONUS = 800_000;
+    // Between the killers and the quiet history, whose entries stay inside [-QuietHistory.MAX, QuietHistory.MAX].
+    static final int COUNTERMOVE_BONUS = 700_000;
 
     private static final int[] PIECE_VALUES = {
             0,   // None
@@ -161,6 +163,23 @@ public class MoveOrderer {
             int[][] killerMoves,
             int[][] historyHeuristic
     ) {
+        orderMoves(board, moves, moveCount, ply, ttMoveInt, killerMoves, historyHeuristic, Move.NONE);
+    }
+
+    /**
+     * As above, with the countermove of the previous move ({@link Move#NONE} for none), ordered after the killers and
+     * before the other quiets.
+     */
+    public void orderMoves(
+            Board board,
+            int[] moves,
+            int moveCount,
+            int ply,
+            int ttMoveInt,
+            int[][] killerMoves,
+            int[][] historyHeuristic,
+            int counterMoveInt
+    ) {
         if (moveCount <= 1) {
             // The search reads this slot to decide whether a capture is losing. Without the write it still holds an
             // earlier sibling's score, and a node's only legal capture can be pruned (#415).
@@ -171,7 +190,7 @@ public class MoveOrderer {
         int[] scoringBuffer = scoringBufferForPly(ply);
 
         for (int i = 0; i < moveCount; i++) {
-            scoringBuffer[i] = scoreMove(board, moves[i], ply, ttMoveInt, killerMoves, historyHeuristic);
+            scoringBuffer[i] = scoreMove(board, moves[i], ply, ttMoveInt, killerMoves, historyHeuristic, counterMoveInt);
         }
 
         // Insertion sort descending by score.
@@ -235,6 +254,18 @@ public class MoveOrderer {
             int[][] killerMoves,
             int[][] historyHeuristic
     ) {
+        return scoreMove(board, move, ply, ttMoveInt, killerMoves, historyHeuristic, Move.NONE);
+    }
+
+    int scoreMove(
+            Board board,
+            int move,
+            int ply,
+            int ttMoveInt,
+            int[][] killerMoves,
+            int[][] historyHeuristic,
+            int counterMoveInt
+    ) {
         if (ttMoveInt != Move.NONE && move == ttMoveInt) {
             return TT_MOVE_BONUS;
         }
@@ -252,6 +283,9 @@ public class MoveOrderer {
         }
         if (killerMoves[ply][1] != Move.NONE && killerMoves[ply][1] == move) {
             return KILLER_2_BONUS;
+        }
+        if (counterMoveInt != Move.NONE && counterMoveInt == move) {
+            return COUNTERMOVE_BONUS;
         }
 
         int movingPiece = board.getPiece(Move.from(move));

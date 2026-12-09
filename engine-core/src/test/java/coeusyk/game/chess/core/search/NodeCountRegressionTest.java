@@ -3,7 +3,7 @@ package coeusyk.game.chess.core.search;
 import coeusyk.game.chess.core.models.Board;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 /**
  * Pins exact depth-8 node counts on five positions from {@code BenchRunner}'s
@@ -52,24 +52,67 @@ class NodeCountRegressionTest {
         {11, 51, 1567},
     };
 
-    @Test
-    void nodeCountsAreStableForPhase21Pvs() {
+    /**
+     * The same depth-8 searches with the countermove heuristic on, which is the default. The heuristic orders one more
+     * quiet move after the killers, so the tree changes: {@code EXPECTED_NODES} above are the counts with it off, which
+     * are the counts of develop before the heuristic.
+     */
+    private static final long[] EXPECTED_NODES_COUNTERMOVE = {
+        6634, 1067, 9153, 2700, 2055,
+    };
+
+    private static final int[][] EXPECTED_MOVE_AND_SCORE_COUNTERMOVE = {
+        // The second position now prefers e1d2 (60 to 51, score 121) to e2e4 (52 to 36, score 122), a one centipawn
+        // tie in a king and pawn ending. Depth probe, heuristic on: e1d2 at depths 7 to 10 (94, 121, 132, 131 cp);
+        // off: e1d2 (94), e2e4 (122), e1f2 (120) and e1f2 (126). The third keeps its move at -76 (was -48). The other
+        // three are unchanged.
+        {52, 36, 25},
+        {60, 51, 121},
+        {33, 49, -76},
+        {33, 37, 14},
+        {11, 51, 1567},
+    };
+
+    private record Run(long[] nodes, int[][] moveAndScore) { }
+
+    private static Run run(SearchSwitches switches) {
+        long[] nodes = new long[FENS.length];
+        int[][] moveAndScore = new int[FENS.length][];
         for (int i = 0; i < FENS.length; i++) {
-            Searcher searcher = new Searcher();
+            Searcher searcher = new Searcher(true, true, true, true, true, true, switches);
             searcher.setTranspositionTableSizeMb(16);
 
             Board board = new Board(FENS[i]);
             board.setSearchMode(true);
 
             SearchResult result = searcher.searchDepth(board, DEPTH);
+            nodes[i] = result.nodesVisited();
+            moveAndScore[i] = new int[] {result.bestMove().startSquare, result.bestMove().targetSquare, result.scoreCp()};
+        }
+        return new Run(nodes, moveAndScore);
+    }
 
-            assertEquals(EXPECTED_NODES[i], result.nodesVisited(),
-                "Node count drifted for FEN[" + i + "]=" + FENS[i]
-                    + " — a search-shape change occurred. If intentional, "
-                    + "re-capture golden values; otherwise this is a regression.");
-            assertEquals(EXPECTED_MOVE_AND_SCORE[i][0], result.bestMove().startSquare, "best move start, FEN[" + i + "]");
-            assertEquals(EXPECTED_MOVE_AND_SCORE[i][1], result.bestMove().targetSquare, "best move target, FEN[" + i + "]");
-            assertEquals(EXPECTED_MOVE_AND_SCORE[i][2], result.scoreCp(), "score, FEN[" + i + "]");
+    /** The default search, countermove heuristic on. A drift here is a search-shape change. */
+    @Test
+    void nodeCountsAreStableForPhase21Pvs() {
+        Run run = run(SearchSwitches.production());
+        assertArrayEquals(EXPECTED_NODES_COUNTERMOVE, run.nodes(),
+            "Node count drifted, so a search-shape change occurred. If intentional, re-capture golden values. "
+                + "Otherwise this is a regression.");
+        assertDeepEquals(EXPECTED_MOVE_AND_SCORE_COUNTERMOVE, run.moveAndScore());
+    }
+
+    /** With the countermove switch off the search is develop's search exactly. */
+    @Test
+    void countermoveOffReproducesTheCountsOfDevelop() {
+        Run run = run(SearchSwitches.withOff(SearchSwitches.Feature.COUNTERMOVE));
+        assertArrayEquals(EXPECTED_NODES, run.nodes(), "-Dvex.off=countermove must reproduce develop's node counts");
+        assertDeepEquals(EXPECTED_MOVE_AND_SCORE, run.moveAndScore());
+    }
+
+    private static void assertDeepEquals(int[][] expected, int[][] actual) {
+        for (int i = 0; i < expected.length; i++) {
+            assertArrayEquals(expected[i], actual[i], "best move start, target and score, FEN[" + i + "]=" + FENS[i]);
         }
     }
 }

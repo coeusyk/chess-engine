@@ -14,6 +14,7 @@ import coeusyk.game.chess.core.syzygy.SyzygyProber;
 import coeusyk.game.chess.core.syzygy.WDLResult;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -177,6 +178,7 @@ public class Searcher {
     private final boolean singularExtensionsEnabled;
     private final boolean correctionHistoryEnabled;
     private final boolean quietHistoryUpdatesEnabled;
+    private final boolean countermoveEnabled;
     private final boolean quiescenceDeltaPruningEnabled;
     private final boolean quiescenceSeeEnabled;
     // The numerical search constants of #409, copied from EvalParams once at construction (production values unless
@@ -216,6 +218,10 @@ public class Searcher {
     // Quiet history may outlive this Searcher: the UCI layer injects a per-game table and clears it on ucinewgame.
     private QuietHistory quietHistory = new QuietHistory();
     private int[][] historyHeuristic = quietHistory.table();
+    // Countermoves live with the quiet history. counterSlotAtPly[p] names the move made to reach the node at ply p
+    // (see CounterMoveTable.slot), or -1 at the root and after a null move. Every caller of alphaBeta sets it first.
+    private CounterMoveTable counterMoves = quietHistory.counterMoves();
+    private final int[] counterSlotAtPly = initCounterSlots();
     private final int[][] quietsTried = new int[MAX_PLY][MAX_QUIETS_TRACKED];
     private final int[][] correctionHistory = new int[2][CORRECTION_HISTORY_SIZE];
     private final int[] staticEvalStack = new int[MAX_PLY + 2];
@@ -238,6 +244,29 @@ public class Searcher {
     private final int[][] moveListPool = new int[MOVE_LIST_POOL_SIZE][MOVE_BUFFER_SIZE];
     // Root search still uses ArrayList<Move> (called ~10x per game move; trivial cost).
     private final ArrayList<Move> rootMoveList = new ArrayList<>(128);
+
+    private static int[] initCounterSlots() {
+        int[] slots = new int[MAX_PLY + 2];
+        Arrays.fill(slots, -1);
+        return slots;
+    }
+
+    /** Quiescence nodes entered since the search began, for tests that must tell those nodes from main search nodes. */
+    long quiescenceNodesForTesting() {
+        return quiescenceNodes;
+    }
+
+    /** The countermove slot of the node at {@code ply} (-1 for none), for tests. */
+    int counterSlotForTesting(int ply) {
+        return counterSlotAtPly[ply];
+    }
+
+    /** Records which move leads to the node at {@code childPly}, so that node can look up and store a countermove. */
+    private void setCounterContext(int childPly, Board board, int move) {
+        if (countermoveEnabled) {
+            counterSlotAtPly[childPly] = CounterMoveTable.slot(board.getPiece(Move.from(move)), Move.to(move));
+        }
+    }
 
     private static int[][] initKillerMoves() {
         int[][] km = new int[MAX_PLY][2];
@@ -347,6 +376,7 @@ public class Searcher {
         this.singularExtensionsEnabled = switches.on(SearchSwitches.Feature.SINGULAR);
         this.correctionHistoryEnabled = switches.on(SearchSwitches.Feature.CORR_HIST);
         this.quietHistoryUpdatesEnabled = switches.on(SearchSwitches.Feature.QUIET_HIST);
+        this.countermoveEnabled = switches.on(SearchSwitches.Feature.COUNTERMOVE);
         this.quiescenceDeltaPruningEnabled = switches.on(SearchSwitches.Feature.Q_DELTA);
         this.quiescenceSeeEnabled = switches.on(SearchSwitches.Feature.Q_SEE);
         this.partialRootResultEnabled = switches.on(SearchSwitches.Feature.PARTIAL_ROOT);
@@ -376,6 +406,7 @@ public class Searcher {
     public void setQuietHistory(QuietHistory history) {
         this.quietHistory = history != null ? history : new QuietHistory();
         this.historyHeuristic = this.quietHistory.table();
+        this.counterMoves = this.quietHistory.counterMoves();
     }
 
     public void setSearchMoves(List<Move> searchMoves) {
@@ -1181,6 +1212,7 @@ public class Searcher {
                         isExactRootScore(bestMove, bestScore, rootAlpha, rootBeta));
             }
 
+            setCounterContext(1, board, move.pack());
             board.makeMove(move);
             evaluator.onMake(board, move.pack(), board.lastCapturedPiece());
             boolean fullWindowResearch = false;
@@ -1464,6 +1496,7 @@ public class Searcher {
             int nullReduction = effectiveDepth > 6 ? 3 : 2;
             Board.NullMoveState nullMoveState = board.makeNullMove();
             evaluator.onMakeNull();
+            counterSlotAtPly[ply + 1] = -1; // no previous move after a null move, so no countermove
             int nullScore = -alphaBeta(
                     board,
                 effectiveDepth - nullReduction - 1,
@@ -1496,8 +1529,10 @@ public class Searcher {
         int moveCount = MovesGenerator.generate(board, moves);
         int ttMoveInt = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
         int orderPly = Math.min(ply, MAX_PLY - 1);
+        int counterSlot = countermoveEnabled ? counterSlotAtPly[ply] : -1;
         if (moveOrderingEnabled) {
-            moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic);
+            moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic,
+                    counterMoves.get(counterSlot));
         }
 
         if (moveCount == 0) {
@@ -1602,6 +1637,7 @@ public class Searcher {
                 continue;
             }
 
+            setCounterContext(ply + 1, board, move);
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
 
@@ -1775,6 +1811,7 @@ public class Searcher {
                 if (moveIndex == 1) firstMoveCutoffs++;
                 if (moveOrderingEnabled && isQuietMove(board, move)) {
                     storeKillerMove(ply, move);
+                    counterMoves.store(counterSlot, move);
                     if (quietHistoryUpdatesEnabled) {
                         updateHistory(move, board, depth);
                         for (int q = 0; q < quietsTriedCount; q++) {
@@ -2060,6 +2097,7 @@ public class Searcher {
             }
 
             searchedAlternative = true;
+            setCounterContext(ply + 1, board, move);
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
             int score = -alphaBeta(
