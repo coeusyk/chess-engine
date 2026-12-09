@@ -57,6 +57,21 @@ BACKWARD_PAWN MG=7 EG=8
 """
 
 
+SCALARS = """## MISC TERMS
+TEMPO=23
+BISHOP_PAIR  MG=30  EG=51
+ROOK_ON_7TH  MG=1  EG=33
+ROOK_OPEN_FILE  MG=49  EG=1
+ROOK_SEMI_OPEN  MG=17  EG=20
+KNIGHT_OUTPOST  MG=41  EG=31
+CONNECTED_PAWN  MG=10  EG=5
+BACKWARD_PAWN  MG=1  EG=1
+ROOK_BEHIND_PASSER  MG=13  EG=5
+
+## KING SAFETY
+"""
+
+
 def native(shell: str, path: Path) -> str:
     """A path the PowerShell executable understands, which under WSL is a Windows path."""
     if shell.endswith(".exe") and shutil.which("wslpath"):
@@ -71,7 +86,8 @@ def read_lf(path: Path) -> str:
 
 @unittest.skipIf(POWERSHELL is None, "PowerShell is not available")
 class ApplyTunedParamsTest(unittest.TestCase):
-    def apply(self, group: str, tuned: str, work: Path) -> Path:
+    def run_script(self, group: str, tuned: str, work: Path, core_edit=None):
+        """Runs the script on copies of the sources; core_edit may change the copied engine-core text first."""
         shell = POWERSHELL or ""
         core, tuner = work / "core", work / "tuner"
         core.mkdir()
@@ -79,14 +95,47 @@ class ApplyTunedParamsTest(unittest.TestCase):
         for name in CORE_FILES:
             shutil.copy(CORE / name, core / name)
         shutil.copy(TUNER / "EvalParams.java", tuner / "EvalParams.java")
+        if core_edit is not None:
+            core_edit(core)
         (work / "tuned_params.txt").write_text(tuned, encoding="ascii")
         result = subprocess.run(
             [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", native(shell, SCRIPT), "-Group", group,
              "-TunedParamsFile", native(shell, work / "tuned_params.txt"),
              "-EngineCoreSrc", native(shell, core), "-EngineTunerSrc", native(shell, tuner)],
             capture_output=True, text=True, timeout=120)
+        return result, core
+
+    def apply(self, group: str, tuned: str, work: Path) -> Path:
+        result, core = self.run_script(group, tuned, work)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         return core
+
+    def test_scalars_group_writes_tempo_to_the_engine_core_eval_params_the_evaluator_reads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            core = self.apply("scalars", SCALARS, Path(tmp))
+            patched = read_lf(core / "EvalParams.java")
+            self.assertIn("public static int TEMPO = 23;", patched)
+            self.assertNotIn("public static int TEMPO = 17;", patched)
+            # Evaluator reads EvalParams.TEMPO, so the script must not patch a tempo marker into it.
+            self.assertIn("EvalParams.TEMPO", read_lf(core / "Evaluator.java"))
+
+    def test_scalars_group_fails_loudly_when_the_tempo_target_is_missing(self):
+        def drop_tempo(core: Path):
+            path = core / "EvalParams.java"
+            text = path.read_text(encoding="utf-8")
+            path.write_text(re.sub(r"public static int TEMPO = -?\d+;", "public static int TEMPO_RENAMED = 17;", text),
+                            encoding="utf-8")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            result, core = self.run_script("scalars", SCALARS, Path(tmp), drop_tempo)
+            self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn("TEMPO", result.stdout + result.stderr)
+
+    def test_scalars_group_fails_loudly_when_tuned_params_has_no_tempo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result, core = self.run_script("scalars", SCALARS.replace("TEMPO=23\n", ""), Path(tmp))
+            self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn("TEMPO", result.stdout + result.stderr)
 
     def test_king_safety_group_writes_hanging_penalty_and_pawn_attack_scalars(self):
         with tempfile.TemporaryDirectory() as tmp:

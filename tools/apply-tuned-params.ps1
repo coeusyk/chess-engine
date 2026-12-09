@@ -438,10 +438,24 @@ function Apply-Scalars {
     Write-Host "[apply-tuned-params]        : connectedPawn MG=$cpMg EG=$cpEg | backwardPawn MG=$bpwMg EG=$bpwEg"
     Write-Host "[apply-tuned-params]        : rookBehindPasser MG=$rbpMg EG=$rbpEg"
 
+    # TEMPO is not part of DEFAULT_CONFIG: Evaluator reads EvalParams.TEMPO, so it is written to the engine-core
+    # EvalParams. A missing value or a missing target must stop the script, never leave the old tempo in place.
+    if ($null -eq $tempo) { throw "TEMPO not found in the MISC TERMS section of $TunedParamsFile" }
+    $ce = Get-Content $coreEvalParamsPath
+    $tempoPatched = $false
+    for ($i = 0; $i -lt $ce.Count; $i++) {
+        if ($ce[$i] -match 'public static int TEMPO = -?\d+;') {
+            $ce[$i] = $ce[$i] -replace '(public static int TEMPO = )(-?\d+);', "`${1}$tempo;"
+            $tempoPatched = $true
+        }
+    }
+    if (-not $tempoPatched) { throw "'public static int TEMPO = <n>;' not found in $coreEvalParamsPath" }
+    Set-Content $coreEvalParamsPath $ce
+    Write-Host "[apply-tuned-params] Updated : engine-core EvalParams.java (TEMPO=$tempo)"
+
     # Update Evaluator.java DEFAULT_CONFIG line by line
     $lines = Get-Content $evalPath
     for ($i = 0; $i -lt $lines.Count; $i++) {
-        $lines[$i] = $lines[$i] -replace '(/\* tempo\s+\*/ )(-?\d+),',           "`${1}$tempo,"
         $lines[$i] = $lines[$i] -replace '(/\* bishopPairMg/Eg\s+\*/ )(-?\d+), (-?\d+),', "`${1}$bpMg, $bpEg,"
         $lines[$i] = $lines[$i] -replace '(/\* rook7thMg/Eg\s+\*/ )(-?\d+), (-?\d+),',    "`${1}$r7Mg, $r7Eg,"
         $lines[$i] = $lines[$i] -replace '(/\* rookOpenMg/Eg\s+\*/ )(-?\d+), (-?\d+),',   "`${1}$rofMg, $rofEg,"
@@ -457,7 +471,6 @@ function Apply-Scalars {
     # Sync EvalParams scalars
     $ep = Get-Content $evalParamsPath
     for ($i = 0; $i -lt $ep.Count; $i++) {
-        $ep[$i] = $ep[$i] -replace '(p\[IDX_TEMPO\]\s*= )(-?\d+);',              "`${1}$tempo;"
         $ep[$i] = $ep[$i] -replace '(p\[IDX_BISHOP_PAIR_MG\] = )(-?\d+);',       "`${1}$bpMg;"
         $ep[$i] = $ep[$i] -replace '(p\[IDX_BISHOP_PAIR_EG\] = )(-?\d+);',       "`${1}$bpEg;"
         $ep[$i] = $ep[$i] -replace '(p\[IDX_ROOK_7TH_MG\]\s*= )(-?\d+);',        "`${1}$r7Mg;"
