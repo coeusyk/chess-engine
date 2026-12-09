@@ -7,6 +7,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -183,7 +184,7 @@ class SelectionProtocolTest {
     }
 
     @Test
-    void theLowestSelectionMseWinsAndTheFinalIterateIsReportedBeside() {
+    void theLowestSelectionMseWinsAndTheFinalIterateIsReportedBeside(@TempDir Path dir) throws Exception {
         double k = 0.0057;
         double[] production = EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval());
         double[] better = production.clone();
@@ -197,27 +198,83 @@ class SelectionProtocolTest {
         cps.put(5, new TunerRunMetrics.Checkpoint(5, worse, k));
         cps.put(10, new TunerRunMetrics.Checkpoint(10, better, k));
         cps.put(25, new TunerRunMetrics.Checkpoint(25, worse, k));
-        SelectionProtocol.Selection s = SelectionProtocol.select(production, cps, Set.of(5, 10, 25), worse, 30, set, k);
+        SelectionProtocol.Selection s = SelectionProtocol.select(production, cps, Set.of(5, 10, 25), worse, 30, set, k,
+                p -> SelectionProtocol.productionMse(set, p, k, dir));
         assertTrue(s.notReached().isEmpty());
 
         assertEquals("checkpoint-10", s.selected().label());
-        assertEquals(0.0, s.selected().selectionMse(), 1e-12);
+        assertEquals(0.0, s.selected().productionMse(), 1e-12);
+        assertEquals(0.0, s.selected().tunerMse(), 1e-12);
         assertEquals("final", s.finalIterate().label());
-        assertTrue(s.finalIterate().selectionMse() > s.selected().selectionMse());
+        assertTrue(s.finalIterate().productionMse() > s.selected().productionMse());
         assertEquals(5, s.candidates().size());   // start, three checkpoints, final
         assertTrue(s.toText().contains("selected=checkpoint-10"));
-        assertTrue(s.toText().contains("final_iterate selection_mse="));
+        assertTrue(s.toText().contains("final_iterate production_mse="));
     }
 
     @Test
-    void aTieGoesToTheEarlierIteration() {
+    void aTieGoesToTheEarlierIteration(@TempDir Path dir) throws Exception {
         double k = 0.0057;
         double[] production = EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval());
         List<LabelledPosition> set = labelledBy(plain(100, 18), production, k);
         Map<Integer, TunerRunMetrics.Checkpoint> cps = new java.util.TreeMap<>();
         cps.put(5, new TunerRunMetrics.Checkpoint(5, production.clone(), k));
-        SelectionProtocol.Selection s = SelectionProtocol.select(production, cps, Set.of(5), production.clone(), 9, set, k);
+        SelectionProtocol.Selection s = SelectionProtocol.select(production, cps, Set.of(5), production.clone(), 9, set, k,
+                p -> SelectionProtocol.productionMse(set, p, k, dir));
         assertEquals("start", s.selected().label());
+    }
+
+    /**
+     * Criterion 2 of #411: every reached checkpoint is scored by the production evaluator and the export is the best of those
+     * scores, even where the tuner's static score would pick another candidate. The production score is supplied here so the
+     * two rankings can disagree on a small set (in a run they differ only through the mop-up term).
+     */
+    @Test
+    void theProductionScoreDecidesAndEveryReachedCheckpointIsScored(@TempDir Path dir) throws Exception {
+        double k = 0.0057;
+        double[] production = EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval());
+        double[] tunerBest = production.clone();
+        tunerBest[EvalParams.IDX_TEMPO] += 4;                    // the selection labels reproduce this one exactly
+        double[] productionBest = production.clone();
+        productionBest[EvalParams.IDX_TEMPO] += 2;
+        double[] last = production.clone();
+        last[EvalParams.IDX_TEMPO] -= 4;
+        SelectionProtocol.Carve carve = new SelectionProtocol.Carve(List.of(), labelledBy(plain(200, 21), tunerBest, k),
+                new SelectionProtocol.Manifest(1, 10, 0, 0, 200, 0, 0, 5, 0, "x"));
+        TunerRunMetrics metrics = new TunerRunMetrics();
+        metrics.setCheckpointIterations(10, 25, 50, 400);         // 400 is never reached
+        metrics.offerCheckpoint(10, tunerBest, k);
+        metrics.offerCheckpoint(25, productionBest, k);
+        metrics.offerCheckpoint(50, last, k);
+        metrics.recordIteration(60, 1.0e-3, 0.99999e-3);
+        metrics.recordTermination(true);
+
+        // A production score that ranks checkpoint-25 first and checkpoint-10 (the tuner's choice) last.
+        List<double[]> scored = new ArrayList<>();
+        SelectionProtocol.ProductionScorer scorer = p -> {
+            scored.add(p.clone());
+            if (Arrays.equals(p, productionBest)) return 0.10;
+            if (Arrays.equals(p, tunerBest)) return 0.30;
+            return 0.20;
+        };
+        SelectionProtocol.Candidate exported = TunerMain.writeSelectionReport(dir, carve, production, last, metrics, k, 0.0058,
+                TunerPostRunValidator.ValidatorConfig.defaults(), scorer);
+
+        assertNotNull(exported);
+        assertEquals("checkpoint-25", exported.label());
+        assertArrayEquals(productionBest, exported.rounded());
+        Path expected = dir.resolve("expected-checkpoint-25.txt");
+        EvalParams.writeToFile(productionBest, k, expected);
+        assertEquals(Files.readString(expected), Files.readString(dir.resolve("tuned_params.txt")));
+        // start, the three reached checkpoints and the final iterate, each scored once; the unreached one is not scored
+        assertEquals(5, scored.size());
+        for (double[] p : List.of(tunerBest, productionBest, last)) {
+            assertTrue(scored.stream().anyMatch(s -> Arrays.equals(s, p)));
+        }
+        String report = Files.readString(dir.resolve("selection-report.txt"));
+        assertTrue(report.contains("selected=checkpoint-25 production_mse=0.10000000"), report);
+        assertTrue(report.contains("candidate=checkpoint-10 iteration=10 production_mse=0.30000000 tuner_mse=0.00000000"), report);
+        assertTrue(report.contains("candidate=checkpoint-400 iteration=400 not reached"), report);
     }
 
     @Test
@@ -348,21 +405,23 @@ class SelectionProtocolTest {
         assertTrue(report.contains("exported=tuned_params.txt is the selected candidate (checkpoint-10)"), report);
         assertTrue(report.contains("final_iterate=final_iterate_params.txt is the final iterate (iteration 30)"), report);
         assertTrue(report.contains("selected=checkpoint-10"), report);
-        assertTrue(report.contains("final_iterate selection_mse="), report);
+        assertTrue(report.contains("final_iterate production_mse="), report);
         assertTrue(report.contains("checkpoint_iterations_fixed_in_advance=[10, 25, 400]"), report);
         assertTrue(report.contains("candidate=checkpoint-400 iteration=400 not reached"), report);
         assertFalse(report.contains("candidate=checkpoint-10 iteration=10 not reached"), report);
         assertTrue(report.contains("k_basis="), report);
-        assertTrue(report.contains("final_iterate selection_mse="), report);
+        assertTrue(report.contains("selection_metric=production evaluator MSE"), report);
         // the selected checkpoint is not the final iterate, which is reported on its own line (the order of the two
         // scores is asserted on the unrounded values in theLowestSelectionMseWinsAndTheFinalIterateIsReportedBeside)
         assertTrue(report.contains("candidate=final iteration=30"), report);
         assertFalse(report.contains("selected=final"), report);
-        for (String role : new String[]{"selected=checkpoint-10", "final_iterate=final"}) {
-            String line = report.lines().filter(l -> l.startsWith("production_rescore_" + role)).findFirst().orElseThrow();
+        // every scored candidate carries both scores, and with no mop-up position in the set they agree
+        long scoredLines = report.lines().filter(l -> l.startsWith("candidate=") && !l.contains("not reached")).count();
+        assertEquals(4, scoredLines, report);   // start, checkpoint-10, checkpoint-25, final
+        report.lines().filter(l -> l.startsWith("candidate=") && !l.contains("not reached")).forEach(line -> {
             String diff = line.split("production_minus_tuner=")[1].split(" ")[0];
             assertEquals(0.0, Double.parseDouble(diff), 1e-12, line);
-        }
+        });
     }
 
     @Test
@@ -401,13 +460,12 @@ class SelectionProtocolTest {
         assertNotEquals(Files.readString(dir.resolve("tuned_params.txt")), Files.readString(dir.resolve("final_iterate_params.txt")));
 
         String report = Files.readString(dir.resolve("selection-report.txt"));
-        assertTrue(report.contains("selected=checkpoint-50 selection_mse=0.00000000"), report);
-        assertTrue(report.contains("exported=tuned_params.txt is the selected candidate (checkpoint-50), the lowest selection-set MSE, not the final iterate"), report);
+        assertTrue(report.contains("selected=checkpoint-50 production_mse=0.00000000 tuner_mse=0.00000000"), report);
+        assertTrue(report.contains("exported=tuned_params.txt is the selected candidate (checkpoint-50), the lowest production evaluator MSE on the selection set"), report);
         assertTrue(report.contains("final_iterate=final_iterate_params.txt is the final iterate (iteration 400)"), report);
         assertFalse(report.contains("selected=final"), report);
-        assertTrue(report.contains("candidate=checkpoint-200 iteration=200 selection_mse="), report);
-        assertTrue(report.contains("production_rescore_selected=checkpoint-50"), report);
-        assertTrue(report.contains("production_rescore_final_iterate=final"), report);
+        assertTrue(report.contains("candidate=checkpoint-200 iteration=200 production_mse="), report);
+        assertTrue(report.contains("candidate=final iteration=400 production_mse="), report);
     }
 
     private static TunerRunMetrics run(List<PositionFeatures> features, double[] start, boolean[] mask, int maxIters, int min) {
