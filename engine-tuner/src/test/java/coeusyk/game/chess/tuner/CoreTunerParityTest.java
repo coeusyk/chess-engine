@@ -225,6 +225,28 @@ class CoreTunerParityTest {
         }
     }
 
+    /** Passed pawns blocked by an enemy piece, own piece, king or nothing, for both colours, plus a blocked pawn that is not passed. */
+    @Test
+    void blockedPassedPawnsMatchTheProductionEvaluator() {
+        List<String> fens = new ArrayList<>(List.of(
+                "4k3/8/4n3/4P3/8/8/8/4K3 w - - 0 1",
+                "4k3/8/n7/4P3/8/8/8/4K3 w - - 0 1",
+                "4k3/3p4/4n3/4P3/8/8/8/4K3 w - - 0 1",
+                "4k3/8/4N3/4P3/8/8/8/4K3 w - - 0 1",
+                "8/8/8/3k4/3P4/3K4/8/8 b - - 0 1",
+                "8/3k4/3P4/8/8/8/8/4K3 b - - 0 1",
+                "4k3/8/8/8/4p3/4R3/8/4K3 b - - 0 1",
+                "r3k3/1P6/1n6/8/8/8/8/R3K3 w - - 0 1",
+                "4k3/1p3p2/8/8/8/5B2/1P3P2/4K3 w - - 0 1",
+                "2r1k3/2P5/3p4/8/8/3B4/2p5/4K3 w - - 0 1",
+                "r1bq1rk1/pp3ppp/2n1pn2/3pP3/3P4/2N2N2/PP3PPP/R1BQ1RK1 w - - 0 1"));
+        fens.addAll(lopsided("PN", "pn", 80, 4601));
+        fens.addAll(lopsided("PPR", "pb", 80, 4602));
+        fens.addAll(lopsided("PQ", "pppr", 80, 4603));
+        fens.addAll(placements("pnbr", 80, 4604));
+        assertParity(fens, "blocked passed pawns", 200);
+    }
+
     @Test
     void positionsWithMopUpMatchTheProductionEvaluator() {
         List<String> positions = mopUpPositions();
