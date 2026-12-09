@@ -52,6 +52,21 @@ public final class QuietHistory {
         return SIDE_AWARE && Piece.color(movingPiece) == Piece.Black ? type + 7 : type;
     }
 
+    /** Rows a lookup can reach through {@link #row}: the piece types 1 to 6, doubled when {@link #SIDE_AWARE}. */
+    static final int USED_ROWS = SIDE_AWARE ? ROWS : 7;
+
+    /** A buffer of the shape {@link #copyTo} fills, for a caller that keeps a copy of the table per ply. */
+    static int[][] newSnapshot() {
+        return new int[USED_ROWS][SQUARES];
+    }
+
+    /** Copies the reachable rows into {@code dst}, so the copy orders moves as the table did at this moment. */
+    void copyTo(int[][] dst) {
+        for (int r = 0; r < USED_ROWS; r++) {
+            System.arraycopy(table[r], 0, dst[r], 0, SQUARES);
+        }
+    }
+
     /** Forgets everything, for a new game or a changed evaluator. */
     public void clear() {
         for (int[] row : table) {

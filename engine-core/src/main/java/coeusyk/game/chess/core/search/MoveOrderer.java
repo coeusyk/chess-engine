@@ -190,6 +190,45 @@ public class MoveOrderer {
     }
 
     /**
+     * Orders {@code moves[1, moveCount)} descending by score for a node whose table move already sits in slot 0.
+     * The result equals {@link #orderMoves(Board, int[], int, int, int, int[][], int[][])} on the full list with that
+     * table move passed in, because the table move outscores every other move (it is placed first and the sort is
+     * stable), so the others keep their generation order among equal scores. Slot 0 of the score vector gets the
+     * table move score, as in the full ordering of a list with more than one move. {@code historyHeuristic} is the
+     * table as it stood when the full ordering would have run, which is the caller's snapshot.
+     */
+    public void orderMovesAfterTtMove(
+            Board board,
+            int[] moves,
+            int moveCount,
+            int ply,
+            int[][] killerMoves,
+            int[][] historyHeuristic
+    ) {
+        int[] scoringBuffer = scoringBufferForPly(ply);
+        if (moveCount <= 1) {
+            scoringBuffer[0] = 0;
+            return;
+        }
+        scoringBuffer[0] = TT_MOVE_BONUS;
+        for (int i = 1; i < moveCount; i++) {
+            scoringBuffer[i] = scoreMove(board, moves[i], ply, Move.NONE, killerMoves, historyHeuristic);
+        }
+        for (int i = 2; i < moveCount; i++) {
+            int score = scoringBuffer[i];
+            int move  = moves[i];
+            int j = i - 1;
+            while (j >= 1 && scoringBuffer[j] < score) {
+                scoringBuffer[j + 1] = scoringBuffer[j];
+                moves[j + 1] = moves[j];
+                j--;
+            }
+            scoringBuffer[j + 1] = score;
+            moves[j + 1] = move;
+        }
+    }
+
+    /**
      * Variant that uses int[][] killerMoves but still operates on a List&lt;Move&gt;.
      * Used by searchRoot which still iterates a legacy ArrayList but shares the
      * killer table with alphaBeta.

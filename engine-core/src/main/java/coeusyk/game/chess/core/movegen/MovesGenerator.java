@@ -596,6 +596,43 @@ public class MovesGenerator {
     }
 
     /**
+     * True when {@code packed} is exactly one of the moves {@link #generate} returns for this position, flag
+     * included, so a stale, colliding or wrongly flagged table move is rejected as the full list would reject it.
+     * It runs the same per-piece generator and the same {@link #filterLegal} on the one move, and does not
+     * generate the other pieces' moves. {@code scratch} is a buffer of at least 256 ints that the call may overwrite.
+     */
+    public static boolean isLegalMove(Board board, int packed, int[] scratch) {
+        if (packed < 0 || packed > 0xFFFF) {
+            return false;
+        }
+        int from = Move.from(packed);
+        int piece = board.getPiece(from);
+        int activeColor = board.getActiveColor();
+        if (piece == Piece.None || Piece.color(piece) != activeColor) {
+            return false;
+        }
+        int type = Piece.type(piece);
+        int colored = activeColor | type;
+        int count;
+        switch (type) {
+            case Piece.Pawn -> count = genPawn(board, scratch, 0, from, colored);
+            case Piece.Knight -> count = genKnight(board, scratch, 0, from, colored);
+            case Piece.Bishop, Piece.Rook, Piece.Queen -> count = genSliding(board, scratch, 0, from, colored);
+            case Piece.King -> count = genKing(board, scratch, 0, from, colored);
+            default -> {
+                return false;
+            }
+        }
+        for (int i = 0; i < count; i++) {
+            if (scratch[i] == packed) {
+                scratch[0] = packed;
+                return filterLegal(board, scratch, 0, 1, activeColor) == 1;
+            }
+        }
+        return false;
+    }
+
+    /**
      * True when the active side has at least one legal move, the same answer as {@code generate(board, dest) > 0}.
      * When the king is not in check, any move of a piece that is neither the king nor pinned is legal, which is the
      * fast path {@link #filterLegal} already relies on. So a non-pinned pawn push, knight move or slider move settles

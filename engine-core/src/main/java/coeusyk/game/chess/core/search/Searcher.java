@@ -236,6 +236,37 @@ public class Searcher {
 
     private static final int MOVE_BUFFER_SIZE = 256;
     private final int[][] moveListPool = new int[MOVE_LIST_POOL_SIZE][MOVE_BUFFER_SIZE];
+
+    // Staged table move (see alphaBeta). A copy of the quiet history per ply, taken before the table move is
+    // searched, scores the moves generated after it. Plies at or above STAGED_TT_PLIES use the full path.
+    private static final int STAGED_TT_PLIES = 64;
+    private final int[][][] historySnapshots = initHistorySnapshots();
+    private boolean stagedTtMoveEnabled = true;
+    // Rolling hash of (ply, index, move) for every move the main search makes, kept only with instrumentation on.
+    private long moveTraceHash;
+    private long stagedTtMoveNodes;
+
+    private static int[][][] initHistorySnapshots() {
+        int[][][] snapshots = new int[STAGED_TT_PLIES][][];
+        for (int i = 0; i < snapshots.length; i++) {
+            snapshots[i] = QuietHistory.newSnapshot();
+        }
+        return snapshots;
+    }
+
+    /** Switches the staged table move off, so one build can run the full path and the staged path (tests). */
+    void setStagedTtMoveEnabledForTesting(boolean enabled) {
+        this.stagedTtMoveEnabled = enabled;
+    }
+
+    long moveTraceHashForTesting() {
+        return moveTraceHash;
+    }
+
+    /** Nodes that searched a legal table move before generating the other moves. */
+    long stagedTtMoveNodesForTesting() {
+        return stagedTtMoveNodes;
+    }
     // Root search still uses ArrayList<Move> (called ~10x per game move; trivial cost).
     private final ArrayList<Move> rootMoveList = new ArrayList<>(128);
 
@@ -1493,11 +1524,32 @@ public class Searcher {
 
         int poolIdx = Math.min(ply, MOVE_LIST_POOL_SIZE - 1);
         int[] moves = moveListPool[poolIdx];
-        int moveCount = MovesGenerator.generate(board, moves);
         int ttMoveInt = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
         int orderPly = Math.min(ply, MAX_PLY - 1);
-        if (moveOrderingEnabled) {
-            moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic);
+        boolean singularityAttempt = ttScoreUsable
+                && canAttemptSingularity(effectiveDepth, ttData, inSingularitySearch, sideToMoveInCheck, alpha, beta);
+
+        // Staged table move: when the table move is legal here, it is searched first on its own, and the other moves
+        // are generated, scored and sorted only if it does not cut. The singularity search walks the whole sorted
+        // list before the first move, so a node that attempts it keeps the full path. The remaining moves are
+        // scored later from a copy of the quiet history taken now, because the full path scored them before the
+        // table move's subtree could change that table, and the search tree must stay the same.
+        boolean stagedTtMove = stagedTtMoveEnabled && moveOrderingEnabled && !singularityAttempt
+                && ttMoveInt != Move.NONE && orderPly < STAGED_TT_PLIES
+                && MovesGenerator.isLegalMove(board, ttMoveInt, moves);
+        int moveCount;
+        if (stagedTtMove) {
+            stagedTtMoveNodes++;
+            moves[0] = ttMoveInt;
+            moveCount = 1;
+            // The loop reads this slot for the first move. The full ordering leaves a positive score there.
+            moveOrderer.scoringBufferForPly(orderPly)[0] = 0;
+            quietHistory.copyTo(historySnapshots[orderPly]);
+        } else {
+            moveCount = MovesGenerator.generate(board, moves);
+            if (moveOrderingEnabled) {
+                moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic);
+            }
         }
 
         if (moveCount == 0) {
@@ -1506,7 +1558,7 @@ public class Searcher {
         }
 
         int singularMoveToExtend = Move.NONE;
-        if (ttScoreUsable && canAttemptSingularity(effectiveDepth, ttData, inSingularitySearch, sideToMoveInCheck, alpha, beta)) {
+        if (singularityAttempt) {
             SingularityResult singularity = runSingularitySearch(
                     board,
                     moves,
@@ -1541,7 +1593,16 @@ public class Searcher {
         int quietsSeen = 0;
         int quietsTriedCount = 0;
         int[] quietsTriedAtPly = quietsTried[Math.min(ply, MAX_PLY - 1)];
-        for (int mi = 0; mi < moveCount; mi++) {
+        boolean stagedPending = stagedTtMove;
+        for (int mi = 0; mi < moveCount || stagedPending; mi++) {
+            if (stagedPending && mi == 1) {
+                // The table move did not cut. Generate the rest and order it as the full path would have.
+                stagedPending = false;
+                moveCount = completeStagedMoves(board, moves, ttMoveInt, orderPly);
+                if (mi >= moveCount) {
+                    break;
+                }
+            }
             int move = moves[mi];
             boolean isQuiet = isQuietMove(board, move);
             boolean isCapture = moveOrderer.isCapture(board, move);
@@ -1602,6 +1663,10 @@ public class Searcher {
                 continue;
             }
 
+            if (instrumentationEnabled) {
+                moveTraceHash = (moveTraceHash ^ (((long) ply << 40) ^ ((long) moveIndex << 24) ^ move))
+                        * 0x9E3779B97F4A7C15L;
+            }
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
 
@@ -2030,6 +2095,27 @@ public class Searcher {
 
         TTBound bound = TranspositionTable.boundOf(ttData);
         return bound == TTBound.EXACT || bound == TTBound.LOWER_BOUND;
+    }
+
+    /**
+     * Second stage of a staged table move node. The table move is in slot 0 and has been searched without a cut. The
+     * legal moves are generated again into the node's buffer, the table move is moved to the front with the others
+     * in generation order, and slots 1 and up are scored and sorted from the history snapshot of this ply. Returns
+     * the number of moves, which counts the table move.
+     */
+    private int completeStagedMoves(Board board, int[] moves, int ttMoveInt, int orderPly) {
+        int count = MovesGenerator.generate(board, moves);
+        int k = 0;
+        while (k < count && moves[k] != ttMoveInt) {
+            k++;
+        }
+        if (k == count) {
+            throw new IllegalStateException("staged table move is not among the generated legal moves");
+        }
+        System.arraycopy(moves, 0, moves, 1, k);
+        moves[0] = ttMoveInt;
+        moveOrderer.orderMovesAfterTtMove(board, moves, count, orderPly, killerMoves, historySnapshots[orderPly]);
+        return count;
     }
 
     private SingularityResult runSingularitySearch(
