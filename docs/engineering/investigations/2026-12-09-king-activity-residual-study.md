@@ -62,6 +62,8 @@ None of the three positions has a queen aimed at a king zone, so the change of t
 
 ## Limits
 
+Statistical limits of the study: the standard errors are per position, but positions from one game are correlated, so the z scores overstate the evidence. The two halves are interleaved by position and not split by game, so a game can feed both halves and the agreement between them is weaker than it looks. K was held at 1.5 and not refitted for each variant. The MSE gain is still rising at weight 8, so the study supports the sign of the queen weight and not the value 4, which was chosen as a conservative pick below the point where the gain per unit shrinks.
+
 - The labels are game results, not search scores, and the corpus is the one the assessment calls endgame-heavy and unqualified for tuning. The study ranks small structural changes against the labels. It does not replace a match, and the MSE gain (0.1 percent of the base MSE at weight 4) has no known conversion to Elo.
 - Texel fits of the existing attack weights (6, 2, 12) were not redone, so the optimum of the queen weight is conditional on them. The other three weights come from the same unreliable CLOP runs.
 - Each variant was scored with the other terms fixed. A joint refit was not done.

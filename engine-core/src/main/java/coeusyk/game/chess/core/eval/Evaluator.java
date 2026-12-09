@@ -581,7 +581,8 @@ public class Evaluator {
             pieces &= pieces - 1;
         }
 
-        // Queens — guard king-zone check so the short-circuit fires when ATK_WEIGHT_QUEEN = 0
+        // Queens. The default ATK_WEIGHT_QUEEN is 4, so a queen aimed at the enemy king zone adds attack units like
+        // any other piece. The != 0 guard skips the zone test only when an override sets the weight to 0.
         pieces = white ? board.getWhiteQueens() : board.getBlackQueens();
         while (pieces != 0) {
             int sq = Long.numberOfTrailingZeros(pieces);

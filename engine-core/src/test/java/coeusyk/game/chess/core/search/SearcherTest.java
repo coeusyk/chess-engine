@@ -105,7 +105,8 @@ class SearcherTest {
         // The constructor flags alone left reverse futility, late move pruning, singular extensions and the other
         // SearchSwitches features on, and with ATK_WEIGHT_QUEEN at 4 that made the ordered search score 3...b5 at +223
         // against +5 unordered. Every switch is therefore turned off here, which gives the same move and score for
-        // both orderings at queen weights 0 and 4.
+        // both orderings at queen weights 0 and 4. The production-switch discrepancy this used to expose (the ordered
+        // search scoring a losing pawn move at +223 at depth 4) is tracked in #477.
         SearchSwitches allOff = SearchSwitches.withOff(SearchSwitches.Feature.values());
         Board boardOrdered = new Board("r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/2N5/PPPP1PPP/R1BQK1NR b KQkq - 2 3");
         Board boardUnordered = new Board("r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/2N5/PPPP1PPP/R1BQK1NR b KQkq - 2 3");
