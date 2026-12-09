@@ -32,11 +32,14 @@ class NodeCountRegressionTest {
         // from 2744 (kings on opposite flanks) and nothing else.
         // A PV node no longer returns an exact table score from inside its window (#267): the first count moved from 5534
         // to 5536 and the third from 6669 to 9579, the other three, the moves and the scores did not change.
-        5536,
-        1274,
-        9579,
-        2729,
-        2056,
+        // The root's static evaluation is stored for `improving` at ply 2, which compared against zero before: the counts
+        // moved from 5536, 1274, 9579, 2729 and 2056. The third score moved from -48 to -39, and the fourth position's
+        // move from Rb4xf4 (14) to Ka5-a6 (2).
+        5142,
+        1260,
+        8191,
+        3509,
+        2050,
     };
 
     /**
@@ -47,8 +50,8 @@ class NodeCountRegressionTest {
     private static final int[][] EXPECTED_MOVE_AND_SCORE = {
         {52, 36, 25},
         {52, 36, 122},
-        {33, 49, -48},
-        {33, 37, 14},
+        {33, 49, -39},
+        {24, 16, 2},
         {11, 51, 1567},
     };
 

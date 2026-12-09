@@ -1121,6 +1121,17 @@ public class Searcher {
         rootTerminal = moves.isEmpty() && excludedRootMoves.isEmpty();
         long rootTtData = transpositionTable.probeData(board.getZobristHash());
 
+        // A node at ply 2 decides `improving` against staticEvalStack[0], the root, which the node prelude never
+        // reaches because the root's children start at ply 1. Store the root's static evaluation there, corrected the
+        // same way as at every other node, so ply 2 does not compare against zero.
+        int rootStaticEval = evaluate(board);
+        if (correctionHistoryEnabled) {
+            int rootColorIdx = Piece.isWhite(board.getActiveColor()) ? 0 : 1;
+            int rootPawnKey = (int)(((board.getWhitePawns() ^ board.getBlackPawns()) * 0x9E3779B97F4A7C15L) >>> 52);
+            rootStaticEval += correctionHistory[rootColorIdx][rootPawnKey] / CORRECTION_HISTORY_GRAIN;
+        }
+        staticEvalStack[0] = rootStaticEval;
+
         if (!searchMoves.isEmpty()) {
             moves.removeIf(m -> !isExcludedMove(m, searchMoves));
         }
@@ -1437,7 +1448,8 @@ public class Searcher {
         // fifty-move rule and repetition only. Stalemate is found by move generation, and the side to move is not
         // in check here, so a stalemated node that is statically far ahead would be returned as a win. Confirm a
         // legal move exists first. The moves are generated again below only on the rare node that has none.
-        // staticEvalStack[0] is never written, so `improving` at ply 2 compares against zero and is not used here.
+        // Reverse futility pruning has never used `improving` at ply 2, and still does not, so that the root slot fix
+        // changes late move reductions and late move pruning only.
         int reverseFutilityScore = reverseFutilityScore(board, ply, effectiveDepth, alpha, beta, isPvNode,
                 sideToMoveInCheck, inSingularitySearch, improving && ply > 2, staticEval);
         if (reverseFutilityScore != NO_REVERSE_FUTILITY_CUT) {
