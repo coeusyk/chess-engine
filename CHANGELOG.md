@@ -13,6 +13,7 @@ The kinds of evidence below are kept apart: one accepted SPRT against the publis
 
 - Against the published 0.7.0, a native Windows SPRT (5+0.05, one thread, Hash 16, bounds [0, 5], alpha = beta = 0.05) accepted H1 after 439 games: 200 wins, 76 losses, 163 draws, +100.9 +/- 26.2 Elo. The test stopped early at its upper boundary, so the figure is an early-stopped estimate that overstates the effect. It does not attribute the gain to any single change.
 - A development build with the speed changes below, measured before the PV node change (#453), reached a fixed depth 1.565 times as fast as 0.7.0 at depth 13 and 1.597 times as fast at depth 16, on identical search trees (paired native time ratios 0.639 and 0.626).
+- The 0.8.0 release jar itself, against the published 0.7.0 jar: paired native `--bench` (31 positions, depth 13, one thread, Hash 16), 7 alternating rounds, median time 10,010 ms against 15,518 ms, a median ratio of 0.650 (1.54 times as fast). This includes the PV node change, so the trees differ slightly (4,439,253 nodes against 4,466,430) and the figure is time to depth, not a strength result.
 - Classical evaluation stays the default. NNUE is optional and is not claimed to be stronger.
 
 ### Search speed (behavior-preserving, node counts unchanged)
