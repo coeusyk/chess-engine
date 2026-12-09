@@ -530,23 +530,98 @@ function Apply-ExitGate {
     Write-Host "[apply-tuned-params] Updated : EvalParams.java (exit-gate ATK weights baseline)"
 }
 
-# ─── Dispatch ────────────────────────────────────────────────────────────────
-switch ($Group) {
-    'material'       { Apply-Material }
-    'pst'            { Apply-Pst }
-    'pawn-structure' { Apply-PawnStructure }
-    'king-safety'    { Apply-KingSafety }
-    'mobility'       { Apply-Mobility }
-    'scalars'        { Apply-Scalars }
-    'exit-gate'      { Apply-ExitGate }
-    'all' {
-        Apply-Material
-        Apply-Pst
-        Apply-PawnStructure
-        Apply-KingSafety
-        Apply-Mobility
-        Apply-Scalars
+# ─── Validation before any write ─────────────────────────────────────────────
+# A group's values are read with the same patterns the Apply-* functions use. A value that is missing would be
+# written as empty text, so the whole run stops, naming every missing value, before any file is touched.
+$requiredByGroup = @(
+    @('material',       'MATERIAL \(MG, EG\)', '^Pawn\s+MG=-?\d+\s+EG=-?\d+',   'Pawn MG/EG'),
+    @('material',       'MATERIAL \(MG, EG\)', '^Knight\s+MG=-?\d+\s+EG=-?\d+', 'Knight MG/EG'),
+    @('material',       'MATERIAL \(MG, EG\)', '^Bishop\s+MG=-?\d+\s+EG=-?\d+', 'Bishop MG/EG'),
+    @('material',       'MATERIAL \(MG, EG\)', '^Rook\s+MG=-?\d+\s+EG=-?\d+',   'Rook MG/EG'),
+    @('material',       'MATERIAL \(MG, EG\)', '^Queen\s+MG=-?\d+\s+EG=-?\d+',  'Queen MG/EG'),
+    @('pawn-structure', 'PAWN STRUCTURE',      '^PASSED_MG indices 1-6:\s+\S',   'PASSED_MG'),
+    @('pawn-structure', 'PAWN STRUCTURE',      '^PASSED_EG indices 1-6:\s+\S',   'PASSED_EG'),
+    @('pawn-structure', 'PAWN STRUCTURE',      '^ISOLATED MG=-?\d+\s+EG=-?\d+',  'ISOLATED'),
+    @('pawn-structure', 'PAWN STRUCTURE',      '^DOUBLED\s+MG=-?\d+\s+EG=-?\d+', 'DOUBLED'),
+    @('king-safety',    'KING SAFETY',         '^SHIELD_RANK2=\d+\s+SHIELD_RANK3=\d+', 'SHIELD_RANK2/3'),
+    @('king-safety',    'KING SAFETY',         '^OPEN_FILE=\d+\s+HALF_OPEN_FILE=\d+',  'OPEN_FILE/HALF_OPEN_FILE'),
+    @('king-safety',    'KING SAFETY',         '^KING_SAFETY_SCALE=\d+',         'KING_SAFETY_SCALE'),
+    @('king-safety',    'KING SAFETY',         '^HANGING_PENALTY=-?\d+',         'HANGING_PENALTY'),
+    @('king-safety',    'KING SAFETY',         '^PIECE_ATTACKED_BY_PAWN_MG=-?\d+', 'PIECE_ATTACKED_BY_PAWN_MG'),
+    @('mobility',       'MOBILITY \(MG then EG\)', '^MG\s+N=-?\d+\s+B=-?\d+\s+R=-?\d+\s+Q=-?\d+', 'MOBILITY MG row'),
+    @('mobility',       'MOBILITY \(MG then EG\)', '^EG\s+N=-?\d+\s+B=-?\d+\s+R=-?\d+\s+Q=-?\d+', 'MOBILITY EG row'),
+    @('scalars',        'MISC TERMS',          '^TEMPO=-?\d+',                   'TEMPO'),
+    @('scalars',        'MISC TERMS',          '^BISHOP_PAIR\s+MG=-?\d+\s+EG=-?\d+',        'BISHOP_PAIR'),
+    @('scalars',        'MISC TERMS',          '^ROOK_ON_7TH\s+MG=-?\d+\s+EG=-?\d+',        'ROOK_ON_7TH'),
+    @('scalars',        'MISC TERMS',          '^ROOK_OPEN_FILE\s+MG=-?\d+\s+EG=-?\d+',     'ROOK_OPEN_FILE'),
+    @('scalars',        'MISC TERMS',          '^ROOK_SEMI_OPEN\s+MG=-?\d+\s+EG=-?\d+',     'ROOK_SEMI_OPEN'),
+    @('scalars',        'MISC TERMS',          '^KNIGHT_OUTPOST\s+MG=-?\d+\s+EG=-?\d+',     'KNIGHT_OUTPOST'),
+    @('scalars',        'MISC TERMS',          '^CONNECTED_PAWN\s+MG=-?\d+\s+EG=-?\d+',     'CONNECTED_PAWN'),
+    @('scalars',        'MISC TERMS',          '^BACKWARD_PAWN\s+MG=-?\d+\s+EG=-?\d+',      'BACKWARD_PAWN'),
+    @('scalars',        'MISC TERMS',          '^ROOK_BEHIND_PASSER\s+MG=-?\d+\s+EG=-?\d+', 'ROOK_BEHIND_PASSER')
+)
+$requestedGroups = @(switch ($Group) {
+    'all'       { 'material'; 'pawn-structure'; 'king-safety'; 'mobility'; 'scalars' }
+    'exit-gate' { 'pawn-structure' }
+    default     { $Group }
+})
+$missing = @()
+foreach ($req in $requiredByGroup) {
+    if ($requestedGroups -notcontains $req[0]) { continue }
+    if (@(Get-Section $req[1] | Where-Object { $_ -match $req[2] }).Count -eq 0) {
+        $missing += "$($req[3]) (section '$($req[1] -replace '\\', '')')"
     }
+}
+# TEMPO is declared in engine-core EvalParams, which Evaluator reads; its declaration must exist to be patched.
+if ($requestedGroups -contains 'scalars' -and -not (Select-String -Path $coreEvalParamsPath -Pattern 'public static int TEMPO = -?\d+;' -Quiet)) {
+    $missing += "'public static int TEMPO = <n>;' in $coreEvalParamsPath"
+}
+if ($missing.Count -gt 0) {
+    throw "Nothing was written. Missing for group '$Group': " + ($missing -join '; ')
+}
+
+# ─── Staging ─────────────────────────────────────────────────────────────────
+# The Apply-* functions run on copies of the five source files. The real files are replaced only after every
+# requested group has succeeded, so a failure part way through cannot leave a half-applied promotion.
+$stageDir = Join-Path ([IO.Path]::GetTempPath()) ("apply-tuned-params-" + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $stageDir | Out-Null
+$realPaths = [ordered]@{}
+foreach ($name in 'evalPath', 'pstPath', 'kingsafePath', 'coreEvalParamsPath', 'evalParamsPath') {
+    $realPaths[$name] = (Get-Variable $name -ValueOnly)
+    $copy = Join-Path $stageDir "$name.java"
+    Copy-Item $realPaths[$name] $copy
+    Set-Variable -Name $name -Value $copy
+}
+
+# ─── Dispatch ────────────────────────────────────────────────────────────────
+try {
+    switch ($Group) {
+        'material'       { Apply-Material }
+        'pst'            { Apply-Pst }
+        'pawn-structure' { Apply-PawnStructure }
+        'king-safety'    { Apply-KingSafety }
+        'mobility'       { Apply-Mobility }
+        'scalars'        { Apply-Scalars }
+        'exit-gate'      { Apply-ExitGate }
+        'all' {
+            Apply-Material
+            Apply-Pst
+            Apply-PawnStructure
+            Apply-KingSafety
+            Apply-Mobility
+            Apply-Scalars
+        }
+    }
+
+    foreach ($name in $realPaths.Keys) {
+        $staged = (Get-Variable $name -ValueOnly)
+        if ((Get-FileHash $staged).Hash -ne (Get-FileHash $realPaths[$name]).Hash) {
+            Copy-Item $staged $realPaths[$name] -Force
+            Write-Host "[apply-tuned-params] Wrote   : $($realPaths[$name])"
+        }
+    }
+} finally {
+    Remove-Item $stageDir -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 Write-Host ""

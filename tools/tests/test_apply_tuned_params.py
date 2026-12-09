@@ -72,6 +72,18 @@ ROOK_BEHIND_PASSER  MG=13  EG=5
 """
 
 
+MOBILITY = """## MOBILITY (MG then EG)
+MG  N=4 B=5 R=6 Q=7
+EG  N=3 B=4 R=5 Q=6
+
+"""
+
+# Every section the all-groups run reads, in the order the tuner writes them. The trailing KING SAFETY header of
+# SCALARS is an empty second section the script never reads.
+ALL_GROUPS = (MATERIAL + PAWN_STRUCTURE.split("## MISC TERMS")[0]
+              + KING_SAFETY.split("## MOBILITY")[0] + MOBILITY + SCALARS)
+
+
 def native(shell: str, path: Path) -> str:
     """A path the PowerShell executable understands, which under WSL is a Windows path."""
     if shell.endswith(".exe") and shutil.which("wslpath"):
@@ -97,6 +109,7 @@ class ApplyTunedParamsTest(unittest.TestCase):
         shutil.copy(TUNER / "EvalParams.java", tuner / "EvalParams.java")
         if core_edit is not None:
             core_edit(core)
+        self.before = {p.relative_to(work): p.read_bytes() for p in sorted(work.rglob("*.java"))}
         (work / "tuned_params.txt").write_text(tuned, encoding="ascii")
         result = subprocess.run(
             [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", native(shell, SCRIPT), "-Group", group,
@@ -130,6 +143,47 @@ class ApplyTunedParamsTest(unittest.TestCase):
             result, core = self.run_script("scalars", SCALARS, Path(tmp), drop_tempo)
             self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("TEMPO", result.stdout + result.stderr)
+
+    def assert_nothing_written(self, work: Path):
+        after = {p.relative_to(work): p.read_bytes() for p in sorted(work.rglob("*.java"))}
+        changed = sorted(str(p) for p in self.before if self.before[p] != after.get(p))
+        self.assertEqual([], changed, "a failed run must leave every source file byte-identical")
+
+    def test_all_groups_run_writes_every_group_including_tempo_when_the_input_is_complete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            core = self.apply("all", ALL_GROUPS, Path(tmp))
+            patched = read_lf(core / "EvalParams.java")
+            self.assertIn("public static int TEMPO = 23;", patched)
+            self.assertIn("public static int HANGING_PENALTY = 26;", patched)
+            self.assertIn("public static int ISOLATED_MG = 21;", patched)
+            self.assertRegex(read_lf(core / "PieceSquareTables.java"), r"MG_MATERIAL\[Piece\.Knight\]\s*=\s*301;")
+
+    def test_all_groups_run_without_tempo_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result, core = self.run_script("all", ALL_GROUPS.replace("TEMPO=23\n", ""), Path(tmp))
+            self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn("TEMPO", result.stdout + result.stderr)
+            self.assert_nothing_written(Path(tmp))
+
+    def test_all_groups_run_with_a_missing_tempo_target_writes_nothing(self):
+        def drop_tempo(core: Path):
+            path = core / "EvalParams.java"
+            text = path.read_text(encoding="utf-8")
+            path.write_text(re.sub(r"public static int TEMPO = -?\d+;", "public static int TEMPO_RENAMED = 17;", text),
+                            encoding="utf-8")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            result, core = self.run_script("all", ALL_GROUPS, Path(tmp), drop_tempo)
+            self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn("TEMPO", result.stdout + result.stderr)
+            self.assert_nothing_written(Path(tmp))
+
+    def test_a_group_missing_a_required_value_writes_nothing_and_names_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result, core = self.run_script("all", ALL_GROUPS.replace("Knight MG=301 EG=311\n", ""), Path(tmp))
+            self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn("Knight", result.stdout + result.stderr)
+            self.assert_nothing_written(Path(tmp))
 
     def test_scalars_group_fails_loudly_when_tuned_params_has_no_tempo(self):
         with tempfile.TemporaryDirectory() as tmp:
