@@ -1,0 +1,137 @@
+{
+  "coverage": {
+    "distinct_openings": 50,
+    "engine_identities": [
+      "NEW",
+      "OLD"
+    ],
+    "natural_vs_adjudicated": {
+      "adjudication": {
+        "0-1": 36,
+        "1-0": 33,
+        "1/2-1/2": 9
+      },
+      "natural": {
+        "0-1": 1,
+        "1-0": 1,
+        "1/2-1/2": 20
+      }
+    },
+    "piece_count_histogram": {
+      "10": 328,
+      "11": 747,
+      "12": 406,
+      "13": 344,
+      "14": 324,
+      "15": 413,
+      "16": 290,
+      "17": 398,
+      "18": 492,
+      "19": 339,
+      "2": 1,
+      "20": 428,
+      "21": 277,
+      "22": 491,
+      "23": 254,
+      "24": 433,
+      "25": 232,
+      "26": 465,
+      "27": 210,
+      "28": 607,
+      "29": 191,
+      "3": 80,
+      "30": 691,
+      "31": 170,
+      "32": 1048,
+      "4": 214,
+      "5": 196,
+      "6": 216,
+      "7": 347,
+      "8": 291,
+      "9": 510
+    },
+    "result_breakdown": {
+      "0-1": 37,
+      "1-0": 34,
+      "1/2-1/2": 29
+    },
+    "termination_breakdown": {
+      "adjudication": 78,
+      "natural": 22
+    }
+  },
+  "deduplication_summary": {
+    "duplicate_files": 0,
+    "duplicate_games": 0,
+    "independent_identical_move_games": 0,
+    "malformed_skipped_games": 0
+  },
+  "diagnostics": {
+    "by_type": {
+      "observed_eval_outcome_divergence": 517,
+      "observed_repetition_after_advantage": 57
+    },
+    "classification_note": "All findings from PGN or optional Stockfish deltas are observed anomalies/telemetry, never confirmed defects.",
+    "timing_telemetry": {
+      "ambiguous_perspective_games": 0,
+      "missing_annotation_plies": 42,
+      "score_verified_plies": 11391,
+      "sub10ms_by_player": {
+        "NEW": 15,
+        "OLD": 8
+      },
+      "sub10ms_plies_total": 23,
+      "sub10ms_with_mate_score": 15,
+      "time_only_plies": 0
+    },
+    "total_events": 574
+  },
+  "dry_run": false,
+  "engine_summary": {
+    "engines": [
+      "NEW",
+      "OLD"
+    ],
+    "perspective_check": {
+      "cutechess": {
+        "agreeing": 1294,
+        "share": 1.0,
+        "strong_plies": 1294
+      }
+    }
+  },
+  "games_total": 100,
+  "inputs": [
+    {
+      "duplicate_of": null,
+      "engine_revisions": {
+        "manifest_file": "provenance.json",
+        "new_commit": "9007e11908d1fb4faa3da16c70cf52f4294e009a",
+        "new_jar_sha256": "02b2c2d80d38ea07bb3f2c7c1bc5d4e970f6f1bdf43ba5a7675f04cb5d659a78",
+        "old_jar_sha256": "02b2c2d80d38ea07bb3f2c7c1bc5d4e970f6f1bdf43ba5a7675f04cb5d659a78",
+        "status": "recovered"
+      },
+      "games_parsed": 100,
+      "games_skipped": 0,
+      "quarantined": false,
+      "relpath": "match.pgn",
+      "sha256": "b6f8ed6cb5ff65532a7b02f220b88707ad31b485c4cdd1169113993475ed06c1",
+      "sibling_log": "match.log",
+      "validation_state": "COMPLETE_CAP"
+    }
+  ],
+  "mode": "light",
+  "output_hashes": {
+    "engine_summary.json": "67d9bf73ee0e2800afff1fde35550dfb8cb81627a9fb2f3f6013a1e47cac7a90",
+    "pgn_diagnostics.jsonl": "c7d6a90aa467beb00a5741dfb7b25c8bdc3f4a0da702c4ac373f4f1c9fbacfac",
+    "pgn_diagnostics_summary.json": "81450222879cb4713b6d863f7ee0105bd1fcd95f015f406df41167baa3cf56c9",
+    "phase_coverage.csv": "d0266511baab0d5d5a14ccab58d65f0c4d764228e0ca00f57393ff08a7f1c7db",
+    "sprt_opening_stats.csv": "fb39ef1ee3d54e9c69f2de0d3cc55870a384ba7d3bba32edb5b9f7dbdd1e75bc",
+    "validation_report.json": "fd94204922e9692afdd71b65429f08f9d58ac8050ad3863840d12eb3888757b9"
+  },
+  "quarantine_count": 0,
+  "replay_tool": {
+    "jar_sha256": "02b2c2d80d38ea07bb3f2c7c1bc5d4e970f6f1bdf43ba5a7675f04cb5d659a78"
+  },
+  "schema": "sprt-pgn-pipeline/2"
+}

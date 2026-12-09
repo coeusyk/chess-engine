@@ -1,0 +1,1 @@
+Verdict(passed=True, detail='defect deficit 127.0 Elo over 100 games, needs at least 99.8 (3.5 standard errors)')
