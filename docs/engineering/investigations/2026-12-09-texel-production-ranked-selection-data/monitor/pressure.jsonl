@@ -1,0 +1,2 @@
+{"utc": "2026-12-09T17:04:07Z", "host_cpu_pct": 17.452, "host_ram_free_mib": 12777.0, "vm_mem_available_mib": 11372.6, "vm_swap_used_kb": 0, "loadavg": "0.91 4.40 5.75 3/447 319597", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-09T17:04:40Z", "host_cpu_pct": 93.117, "host_ram_free_mib": 10771.0, "vm_mem_available_mib": 9414.0, "vm_swap_used_kb": 0, "loadavg": "6.05 5.27 5.99 15/447 319744", "pswpin": 0, "pswpout": 0}

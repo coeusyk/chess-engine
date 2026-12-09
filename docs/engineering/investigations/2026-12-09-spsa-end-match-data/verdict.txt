@@ -1,0 +1,2 @@
+PASS defect confirmation: defect deficit 127.0 Elo over 100 games, needs at least 99.8 (3.5 standard errors)
+PASS end vector -3.5 Elo against production over 400 games; recovered 123.5 of 127.0 (needs 63.5, met); floor -28.5 (met)

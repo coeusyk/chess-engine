@@ -1,0 +1,45 @@
+{
+  "utc": "2026-12-09T15:38:19Z",
+  "window_samples": 30,
+  "host_cpu_mean_pct": 2.123,
+  "host_cpu_max_pct": 7.965904,
+  "host_ram_free_min_mib": 11501.0,
+  "thresholds": {
+    "host_cpu_mean_pct_max": 15.0,
+    "host_ram_free_min_mib": 4096.0
+  },
+  "vm_mem_available_mib": 13414.8,
+  "vm_swap_used_kb": 0,
+  "passed": true
+}
+Iteration 1/31: 19-25-20 for plus, diff -32.7 Elo
+Iteration 2/31: 28-18-18 for plus, diff +54.7 Elo
+Iteration 3/31: 10-24-30 for plus, diff -77.2 Elo
+Iteration 4/31: 30-13-21 for plus, diff +94.6 Elo
+Iteration 5/31: 28-16-20 for plus, diff +65.9 Elo
+Iteration 6/31: 15-36-13 for plus, diff -118.4 Elo
+Iteration 7/31: 19-31-14 for plus, diff -65.9 Elo
+Iteration 8/31: 11-32-21 for plus, diff -118.4 Elo
+Iteration 9/31: 14-26-24 for plus, diff -65.9 Elo
+Iteration 10/31: 28-17-19 for plus, diff +60.3 Elo
+Iteration 11/31: 29-15-20 for plus, diff +77.2 Elo
+Iteration 12/31: 17-25-22 for plus, diff -43.7 Elo
+Iteration 13/31: 14-28-22 for plus, diff -77.2 Elo
+Iteration 14/31: 18-28-18 for plus, diff -54.7 Elo
+Iteration 15/31: 16-24-24 for plus, diff -43.7 Elo
+Iteration 16/31: 14-28-22 for plus, diff -77.2 Elo
+Iteration 17/31: 17-22-25 for plus, diff -27.2 Elo
+Iteration 18/31: 30-14-20 for plus, diff +88.7 Elo
+Iteration 19/31: 28-15-21 for plus, diff +71.6 Elo
+Iteration 20/31: 22-9-33 for plus, diff +71.6 Elo
+Iteration 21/31: 15-28-21 for plus, diff -71.6 Elo
+Iteration 22/31: 24-16-24 for plus, diff +43.7 Elo
+Iteration 23/31: 25-15-24 for plus, diff +54.7 Elo
+Iteration 24/31: 22-20-22 for plus, diff +10.9 Elo
+Iteration 25/31: 24-15-25 for plus, diff +49.2 Elo
+Iteration 26/31: 16-29-19 for plus, diff -71.6 Elo
+Iteration 27/31: 12-23-29 for plus, diff -60.3 Elo
+Iteration 28/31: 24-14-26 for plus, diff +54.7 Elo
+Iteration 29/31: 19-15-30 for plus, diff +21.7 Elo
+Iteration 30/31: 28-17-19 for plus, diff +60.3 Elo
+Iteration 31/31: 21-23-20 for plus, diff -10.9 Elo

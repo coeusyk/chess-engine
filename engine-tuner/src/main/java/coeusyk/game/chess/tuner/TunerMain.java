@@ -621,9 +621,10 @@ public final class TunerMain {
     }
 
     /**
-     * Scores the start, the fixed checkpoints and the final iterate on the selection set, writes the report, and re-scores the
-     * selected candidate and the final iterate with the production evaluator ({@link SelectionProtocol#productionMse}). The
-     * candidate with the lowest selection-set MSE is the one to export: it is written here as {@code tuned_params.txt} (the caller adds the header). The
+     * Scores the start, every reached checkpoint and the final iterate on the selection set with the production evaluator
+     * ({@link SelectionProtocol#productionMse}, all 832 parameters loaded) and with the tuner's static evaluator, and writes
+     * the report. The candidate with the lowest production MSE is the one to export: it is written here as
+     * {@code tuned_params.txt} (the caller adds the header). The
      * final iterate is written here as {@code final_iterate_params.txt}, beside it and under a different name, and the report
      * says which file is which. The selected candidate has to pass the convergence, material and sanity gates (the smoke match
      * is run for the final iterate only); the return value is that candidate, or null when it failed them and nothing is exported.
@@ -631,8 +632,17 @@ public final class TunerMain {
     static SelectionProtocol.Candidate writeSelectionReport(Path outDir, SelectionProtocol.Carve carve, double[] start, double[] finalIterate,
                                      TunerRunMetrics metrics, double selectionK, double finalK,
                                      TunerPostRunValidator.ValidatorConfig finalConfig) throws java.io.IOException {
+        return writeSelectionReport(outDir, carve, start, finalIterate, metrics, selectionK, finalK, finalConfig,
+                rounded -> SelectionProtocol.productionMse(carve.selection(), rounded, selectionK, outDir));
+    }
+
+    /** {@link #writeSelectionReport} with the production score supplied, so a test can make it disagree with the tuner's. */
+    static SelectionProtocol.Candidate writeSelectionReport(Path outDir, SelectionProtocol.Carve carve, double[] start, double[] finalIterate,
+                                     TunerRunMetrics metrics, double selectionK, double finalK,
+                                     TunerPostRunValidator.ValidatorConfig finalConfig,
+                                     SelectionProtocol.ProductionScorer production) throws java.io.IOException {
         SelectionProtocol.Selection sel = SelectionProtocol.select(start, metrics.checkpoints, metrics.checkpointIterations(),
-                finalIterate, metrics.itersCompleted, carve.selection(), selectionK);
+                finalIterate, metrics.itersCompleted, carve.selection(), selectionK, production);
         StringBuilder report = new StringBuilder(sel.toText());
         TunerPostRunValidator.ValidatorConfig gates = new TunerPostRunValidator.ValidatorConfig(
                 true, finalConfig.smokeGames(), finalConfig.smokeDepth(), finalConfig.losRejectThreshold());
@@ -644,15 +654,12 @@ public final class TunerMain {
             report.append("min_iterations_before_convergence=").append(metrics.minIterationsBeforeConvergence)
                     .append(" (experiment-specific: the convergence rule could not stop the run earlier)\n");
         }
-        // Production re-score of the selected candidate and of the final iterate, after every tuner-side score is computed.
-        report.append(rescoreLine("selected", sel.selected(), carve.selection(), selectionK, outDir));
-        report.append(rescoreLine("final_iterate", sel.finalIterate(), carve.selection(), selectionK, outDir));
         // The final iterate is written beside the export under its own name, whether or not it is the selected one.
         EvalParams.writeToFile(sel.finalIterate().rounded(), finalK, outDir.resolve("final_iterate_params.txt"));
         if (gate.passed()) {
             EvalParams.writeToFile(sel.selected().rounded(), selectionK, outDir.resolve("tuned_params.txt"));
             report.append(String.format(java.util.Locale.ROOT,
-                    "exported=tuned_params.txt is the selected candidate (%s), the lowest selection-set MSE, not the final iterate%n",
+                    "exported=tuned_params.txt is the selected candidate (%s), the lowest production evaluator MSE on the selection set%n",
                     sel.selected().label()));
         } else {
             report.append("exported=none: the selected candidate failed the validation gates, so tuned_params.txt is not written\n");
@@ -660,27 +667,14 @@ public final class TunerMain {
         report.append("final_iterate=final_iterate_params.txt is the final iterate (iteration ").append(sel.finalIterate().iteration())
                 .append("), written beside the export for comparison and not exported\n");
         Files.writeString(outDir.resolve("selection-report.txt"), report.toString());
-        LOG.info("[Selection] selected {} (selection MSE {}), final iterate selection MSE {}",
-                sel.selected().label(), String.format("%.8f", sel.selected().selectionMse()),
-                String.format("%.8f", sel.finalIterate().selectionMse()));
+        LOG.info("[Selection] selected {} (production MSE {}), final iterate production MSE {}",
+                sel.selected().label(), String.format("%.8f", sel.selected().productionMse()),
+                String.format("%.8f", sel.finalIterate().productionMse()));
         if (!gate.passed()) {
             LOG.error("[Selection] the selected candidate failed the validation gates: nothing is exported.");
             return null;
         }
         return sel.selected();
-    }
-
-    /**
-     * One report line: the production evaluator's MSE on the selection set with {@code c} loaded into it (all 832 parameters),
-     * beside the tuner's integer static MSE of the same candidate.
-     */
-    private static String rescoreLine(String role, SelectionProtocol.Candidate c,
-                                      List<LabelledPosition> set, double k, Path scratch) throws java.io.IOException {
-        double tuner = c.selectionMse();
-        double prod = SelectionProtocol.productionMse(set, c.rounded(), k, scratch);
-        return String.format(java.util.Locale.ROOT,
-                "production_rescore_%s=%s production_selection_mse=%.8f tuner_selection_mse=%.8f production_minus_tuner=%.3e%n",
-                role, c.label(), prod, tuner, prod - tuner);
     }
 
     // -----------------------------------------------------------------------
