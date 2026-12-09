@@ -62,7 +62,26 @@ Reading of the result. The test was preregistered to tell 0 Elo from +5, and it 
 
 Two records need a note:
 
-- `provenance.json` carries `authoritative: false` with the reason "The Linux/WSL launcher is not qualified for authoritative SPRTs". That text is fixed in `tools/sprt_linux.py`. The same file records the platform as native Windows (`wsl: false`), and `tools/README.md` names this launcher for native SPRTs that may need a graceful stop. The flag is reported here as written. Whether the launcher should print it on Windows is left open.
+- `provenance.json` carries `authoritative: false` with the reason "The Linux/WSL launcher is not qualified for authoritative SPRTs". Section 5 shows that this classification is wrong for this run. The committed record is kept as it was written.
 - The light PGN post-processing pass failed (`ModuleNotFoundError`) because the run folder's copy of the tools lacked one module. The launcher records that pass as separate from the verdict, and the validation state is unaffected.
 
 Records: `2026-12-09-cumulative-release-sprt-v070-data/` (`MANIFEST.md`, `SHA256SUMS`).
+
+## 5. Native execution and the `authoritative: false` record
+
+Checked on 2026-12-09 against the release-testing rules: CLAUDE.md section 6 (SPRTs and release comparisons on native Windows) and the launch checklist of `docs/engineering/strength-testing-policy.md`. The match was not rerun for this check.
+
+| Requirement | Evidence |
+|---|---|
+| Native Windows, not WSL | `provenance.json`: `platform.system` Windows, release 11, AMD64, `wsl: false`, `wsl_distro` null. The launcher ran under Windows Python 3.13.8, Cute Chess was the Windows build 1.5.1 (`cutechess-cli.exe`, SHA-256 `8889f9582dc688c567704cf083f6025baf77f791cde903698c70b3420caf5d7e`, hashed after the run), and the engines ran on the Windows Zulu JDK (`openjdk version "21.0.10" 2026-01-20 LTS`, read after the run) |
+| Launcher identity | `launcher.sha256` `78d3f513334e00b9...` equals `tools/sprt_linux.py` at develop `c2ea26d`. The helper modules it loads (`match_validation.py`, `nnue_preflight.py`, `match_stop.py`) are byte-identical to `c2ea26d` as well |
+| Which engine is new, the test, the cap | the prepared argument manifest (hash `81b57eaa...` in both provenance records): first `-engine` NEW, `-sprt elo0=0 elo1=5 alpha=0.05 beta=0.05`, `-games 10000` |
+| Identities | both jar SHA-256, book SHA-256, `-srand 20261209`, identical option lists (section 1) |
+| Unchanged constraints | concurrency 6, Threads=1, 5+0.05, `-repeat`, Hash 16 |
+| Host gate | one preflight, mean CPU 3.10 percent, free host memory 14,174 MiB against 8,192, passed |
+| One match at a time | SPSA stage 3 ended at 17:02:12Z and the Texel rerun at 17:04:44Z (an offline job, no match). The SPRT preflight record is stamped 17:08:07Z, after its 30 one-second samples, and the match ended at 17:25:27Z (wrapper exit 17:25:37Z). The preflight record of SPSA stage 4 is stamped 17:26:37Z |
+| Valid completion | `COMPLETE_BOUNDARY` from `match_validation.py` |
+
+Every native qualification requirement was met, so the run is a native Windows SPRT in the sense of section 6. The `authoritative: false` value came from a constant in `sprt_linux.build_provenance`, written when the launcher was meant only for Linux and WSL, and the record ignored the platform it had just recorded. `fixed_count_match.py` and `external_match.py` already set the flag from the platform. The launcher now does the same (native Windows and not WSL means authoritative), and `test_authoritative_follows_the_platform_native_windows_only` covers the four platform cases. That test fails against the old constant.
+
+Two provenance gaps of this launcher on Windows, recorded and not fixed here. `java_version_line` holds the `NOTE: Picked up JDK_JAVA_OPTIONS` line that the JVM prints before its version when that variable is set, so the Java version is taken from the host check above. `sprt_linux.py` does not hash the Cute Chess binary (`fixed_count_match.py` does), so its hash is the post-run reading above.

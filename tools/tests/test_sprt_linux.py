@@ -514,13 +514,30 @@ class Provenance(unittest.TestCase):
         manifest = json.loads((ws.dir / "m.json").read_text())
         self.assertIn("option.BookFile=/home/someone/books/book.bin", manifest["Arguments"])
 
-    def test_record_is_never_authoritative_and_has_no_absolute_paths(self):
+    def test_record_off_native_windows_is_not_authoritative_and_has_no_absolute_paths(self):
         ws = Workspace(self)
-        record, path = self.run_with_provenance(ws)
+        with mock.patch.object(sprt_linux.platform, "system", return_value="Linux"):
+            record, path = self.run_with_provenance(ws)
         self.assertIs(record["authoritative"], False)
         self.assertIn("not qualified", record["authoritative_reason"])
         self.assertNotIn(str(ws.dir), path.read_text())
         self.assertNotRegex(path.read_text(), r'"/(home|mnt|tmp|Users)/')
+
+    def test_authoritative_follows_the_platform_native_windows_only(self):
+        # The 2026-12-09 cumulative SPRT ran this launcher on native Windows and was recorded as not
+        # authoritative by a constant. The record now says what the platform was.
+        jar = ROOT / "tools/sprt_linux.py"
+        common = dict(launcher_path=jar, new_jar=jar, old_jar=jar, opening_book=None, parameters={}, arguments=[],
+                      java_line=None, cutechess_line=None, host={}, launcher_git_commit=None, started_utc="t")
+        cases = [("Windows", False, True), ("Windows", True, False), ("Linux", True, False), ("Linux", False, False)]
+        for system, wsl, expected in cases:
+            with self.subTest(system=system, wsl=wsl), \
+                    mock.patch.object(sprt_linux.platform, "system", return_value=system):
+                record = sprt_linux.build_provenance(wsl=wsl, **common)
+                self.assertIs(record["authoritative"], expected)
+                self.assertEqual(record["platform"]["system"], system)
+                self.assertEqual(record["authoritative_reason"],
+                                 sprt_linux.NATIVE_WINDOWS_REASON if expected else sprt_linux.AUTHORITATIVE_REASON)
 
     def test_wsl_detection_uses_the_kernel_string_or_the_distro_variable(self):
         self.assertTrue(sprt_linux.is_wsl(lambda _path: "Linux version 6.1 microsoft-standard-WSL2", {}))

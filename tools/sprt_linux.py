@@ -30,9 +30,11 @@ What differs, on purpose:
 - The informational White/Black colour-balance printout is not reproduced. It never affects
   stopping.
 - It can write a provenance record (`--provenance-path`), see `build_provenance`. The record says
-  `authoritative: false`. WSL has not been qualified for authoritative SPRTs; results from this
-  launcher are exploratory until the staged qualification in the addendum has been done and the
-  policy (CLAUDE.md section 6) has been changed by its owner. Nothing here changes that policy.
+  `authoritative: true` only when the launcher itself runs on native Windows (not under WSL), the
+  platform CLAUDE.md section 6 requires for deciding runs, as `fixed_count_match.py` and
+  `external_match.py` already decide. Run under Linux or WSL it says `authoritative: false`: a
+  qualified WSL2 run is recorded as "WSL, qualified" under the controls of CLAUDE.md section 6,
+  and nothing here changes that policy.
 
 It launches no games unless it is run without `--prepare-only`. Importing it has no effect;
 `main()` runs only when this file is executed.
@@ -67,6 +69,7 @@ AUTHORITATIVE_REASON = (
     "protocol in the 2026-11-23 addendum to docs/engineering/investigations/"
     "2026-07-17-sprt-throughput-investigation.md. Use native Windows for any deciding result."
 )
+NATIVE_WINDOWS_REASON = "Native Windows, the platform CLAUDE.md section 6 requires for deciding runs."
 
 
 class LauncherError(Exception):
@@ -264,11 +267,13 @@ def build_provenance(*, launcher_path: Path, new_jar: Path, old_jar: Path, openi
                      cutechess_line: Optional[str], host: Dict[str, Any], wsl: bool,
                      launcher_git_commit: Optional[str], started_utc: str) -> Dict[str, Any]:
     """The provenance record. File names and hashes only: no absolute path is recorded (the
-    argument manifest, which sprt.ps1 also writes, necessarily has them)."""
+    argument manifest, which sprt.ps1 also writes, necessarily has them). Authoritative exactly
+    when the launcher runs on native Windows."""
+    native_windows = platform.system() == "Windows" and not wsl
     return {
         "schema": PROVENANCE_SCHEMA,
-        "authoritative": False,
-        "authoritative_reason": AUTHORITATIVE_REASON,
+        "authoritative": native_windows,
+        "authoritative_reason": NATIVE_WINDOWS_REASON if native_windows else AUTHORITATIVE_REASON,
         "launcher": {"file": launcher_path.name, "sha256": file_sha256(launcher_path),
                      "git_commit": launcher_git_commit},
         "platform": {"system": platform.system(), "release": platform.release(),
