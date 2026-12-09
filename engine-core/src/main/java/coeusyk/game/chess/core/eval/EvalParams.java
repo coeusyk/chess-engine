@@ -78,7 +78,7 @@ public final class EvalParams {
     public static int HANGING_PENALTY = 40;
 
     /**
-     * MG-only penalty (centipawns, typically negative) per minor piece or rook that is
+     * MG-only penalty (centipawns, typically negative) per minor piece, rook or queen that is
      * attacked by an enemy pawn and has at most one safe retreat square.  Applied to
      * mgScore before phase interpolation; tapers naturally to zero in the endgame.
      */

@@ -470,6 +470,29 @@ class EvaluatorTest {
     }
 
     @Test
+    void queenAttackedByPawnWithFewRetreatsIsPenalisedLikeAMinorOrRook() {
+        // The white queen on f6 is attacked by the black pawn on g7 and has at most one safe square. No other piece of
+        // either side is attacked by a pawn, and the phase is at its cap, so the term moves the score by exactly one
+        // PIECE_ATTACKED_BY_PAWN_MG. White is to move, so the score is White relative.
+        String white = "3rr3/pp4pk/5Q1p/4N3/4q3/P6P/1P3PP1/2R3K1 w - - 0 1";
+        // The same position with the colours exchanged: the queen owner is Black and to move, so the score is Black relative.
+        String black = "2r3k1/1p3pp1/p6p/4Q3/4n3/5q1P/PP4PK/3RR3 b - - 0 1";
+        int old = EvalParams.PIECE_ATTACKED_BY_PAWN_MG;
+        try {
+            for (String fen : new String[]{white, black}) {
+                EvalParams.PIECE_ATTACKED_BY_PAWN_MG = 0;
+                int none = evaluator.evaluate(new Board(fen));
+                EvalParams.PIECE_ATTACKED_BY_PAWN_MG = -20;
+                int penalised = evaluator.evaluate(new Board(fen));
+                assertEquals(-20, penalised - none,
+                        "a queen attacked by a pawn with at most one safe square must carry the pawn-attack penalty in " + fen);
+            }
+        } finally {
+            EvalParams.PIECE_ATTACKED_BY_PAWN_MG = old;
+        }
+    }
+
+    @Test
     void oppositeFlankDirectionalPressureRegression() {
         // Opposite flanks: White king on g1, Black king on c8, open h-file with White rook on h1.
         // White has concrete kingside attacking pressure and should evaluate positively.

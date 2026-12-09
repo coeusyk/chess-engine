@@ -32,9 +32,10 @@ class NodeCountRegressionTest {
         // from 2744 (kings on opposite flanks) and nothing else.
         // A PV node no longer returns an exact table score from inside its window (#267): the first count moved from 5534
         // to 5536 and the third from 6669 to 9579, the other three, the moves and the scores did not change.
+        // The pawn-attack term now covers queens: the third count moved from 9579 to 9577 and nothing else.
         5536,
         1274,
-        9579,
+        9577,
         2729,
         2056,
     };

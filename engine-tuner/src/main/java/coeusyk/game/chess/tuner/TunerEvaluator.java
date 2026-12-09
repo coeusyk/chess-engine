@@ -1418,10 +1418,10 @@ public final class TunerEvaluator {
         long attackedByWhite = computeAttackedBy(pos, true,  allOcc);
         long attackedByBlack = computeAttackedBy(pos, false, allOcc);
         int wCount = countPieceAtkByPawnWithFewRetreats(
-                pos.getWhiteKnights(), pos.getWhiteBishops(), pos.getWhiteRooks(),
+                pos.getWhiteKnights(), pos.getWhiteBishops(), pos.getWhiteRooks(), pos.getWhiteQueens(),
                 blackPawnAtk, allOcc, pos.getWhiteOccupancy(), attackedByBlack);
         int bCount = countPieceAtkByPawnWithFewRetreats(
-                pos.getBlackKnights(), pos.getBlackBishops(), pos.getBlackRooks(),
+                pos.getBlackKnights(), pos.getBlackBishops(), pos.getBlackRooks(), pos.getBlackQueens(),
                 whitePawnAtk, allOcc, pos.getBlackOccupancy(), attackedByWhite);
         int net = wCount - bCount;
         if (net != 0) {
@@ -1430,10 +1430,10 @@ public final class TunerEvaluator {
     }
 
     /**
-     * Counts knights, bishops, and rooks that are attacked by enemy pawns and have
+     * Counts knights, bishops, rooks and queens that are attacked by enemy pawns and have
      * at most one safe retreat square.
      */
-    private static int countPieceAtkByPawnWithFewRetreats(long knights, long bishops, long rooks,
+    private static int countPieceAtkByPawnWithFewRetreats(long knights, long bishops, long rooks, long queens,
                                                            long enemyPawnAtk, long allOcc,
                                                            long friendly, long enemyAtk) {
         int count = 0;
@@ -1458,6 +1458,13 @@ public final class TunerEvaluator {
             if (Long.bitCount(safe) <= 1) count++;
             temp &= temp - 1;
         }
+        temp = queens & enemyPawnAtk;
+        while (temp != 0) {
+            int sq = Long.numberOfTrailingZeros(temp);
+            long safe = Attacks.queenAttacks(sq, allOcc) & ~friendly & ~enemyAtk;
+            if (Long.bitCount(safe) <= 1) count++;
+            temp &= temp - 1;
+        }
         return count;
     }
 
@@ -1473,10 +1480,10 @@ public final class TunerEvaluator {
         long attackedByWhite = computeAttackedBy(pos, true,  allOcc);
         long attackedByBlack = computeAttackedBy(pos, false, allOcc);
         int wCount = countPieceAtkByPawnWithFewRetreats(
-                pos.getWhiteKnights(), pos.getWhiteBishops(), pos.getWhiteRooks(),
+                pos.getWhiteKnights(), pos.getWhiteBishops(), pos.getWhiteRooks(), pos.getWhiteQueens(),
                 blackPawnAtk, allOcc, pos.getWhiteOccupancy(), attackedByBlack);
         int bCount = countPieceAtkByPawnWithFewRetreats(
-                pos.getBlackKnights(), pos.getBlackBishops(), pos.getBlackRooks(),
+                pos.getBlackKnights(), pos.getBlackBishops(), pos.getBlackRooks(), pos.getBlackQueens(),
                 whitePawnAtk, allOcc, pos.getBlackOccupancy(), attackedByWhite);
         return (wCount - bCount) * (int) params[EvalParams.IDX_PIECE_ATK_BY_PAWN_MG];
     }

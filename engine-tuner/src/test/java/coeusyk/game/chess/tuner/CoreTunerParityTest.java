@@ -26,6 +26,9 @@ class CoreTunerParityTest {
     static final String[] HAND_PICKED = {
             "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
             "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+            // A queen attacked by a pawn with at most one safe square, one for each colour (the pawn-attack term covers queens).
+            "3rr3/pp4pk/5Q1p/4N3/4q3/P6P/1P3PP1/2R3K1 w - - 0 1",
+            "2r3k1/1p3pp1/p6p/4Q3/4n3/5q1P/PP4PK/3RR3 b - - 0 1",
             // Pawns on the a and h files, adjacent-file pairs for the connected-pawn count (#213).
             "4k3/8/8/8/8/P6P/PP4PP/4K3 w - - 0 1",
             "4k3/pp4pp/p6p/8/8/8/8/4K3 b - - 0 1",

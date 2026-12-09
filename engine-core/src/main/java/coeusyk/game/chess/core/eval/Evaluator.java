@@ -393,29 +393,29 @@ public class Evaluator {
          * Relative piece-attacked-by-pawn term (white-positive):
          * {@code (whiteCount - blackCount) * PIECE_ATTACKED_BY_PAWN_MG}.
          *
-         * <p>Each count is the number of minor pieces/rooks attacked by enemy pawns with
-         * at most one safe retreat square. The parameter is a signed score per such piece
-         * (negative is a penalty), the same way the tuner applies it.
+         * <p>Each count is the number of knights, bishops, rooks and queens attacked by enemy
+         * pawns with at most one safe retreat square. The parameter is a signed score per such
+         * piece (negative is a penalty), the same way the tuner applies it.
          */
         private int pieceAttackedByPawnRelative(Board board, long whitePawnAtk, long blackPawnAtk,
                             long allOcc, long attackedByWhite, long attackedByBlack) {
         int whiteCount = countPiecesAtkByPawnWithFewRetreats(
-                board.getWhiteKnights(), board.getWhiteBishops(), board.getWhiteRooks(),
+                board.getWhiteKnights(), board.getWhiteBishops(), board.getWhiteRooks(), board.getWhiteQueens(),
                 blackPawnAtk, allOcc, board.getWhiteOccupancy(), attackedByBlack);
         int blackCount = countPiecesAtkByPawnWithFewRetreats(
-                board.getBlackKnights(), board.getBlackBishops(), board.getBlackRooks(),
+                board.getBlackKnights(), board.getBlackBishops(), board.getBlackRooks(), board.getBlackQueens(),
                 whitePawnAtk, allOcc, board.getBlackOccupancy(), attackedByWhite);
 
         return (whiteCount - blackCount) * EvalParams.PIECE_ATTACKED_BY_PAWN_MG;
     }
 
     /**
-     * Counts knights, bishops, and rooks in {@code knights|bishops|rooks} that are
+     * Counts knights, bishops, rooks and queens in {@code knights|bishops|rooks|queens} that are
      * simultaneously attacked by an enemy pawn ({@code enemyPawnAtk}) and have at most
      * one safe retreat square.  A safe retreat is any square the piece can legally reach
      * that is not occupied by a friendly piece and not controlled by the enemy.
      */
-    private static int countPiecesAtkByPawnWithFewRetreats(long knights, long bishops, long rooks,
+    private static int countPiecesAtkByPawnWithFewRetreats(long knights, long bishops, long rooks, long queens,
                                                             long enemyPawnAtk, long allOcc,
                                                             long friendly, long enemyAtk) {
         int count = 0;
@@ -437,6 +437,13 @@ public class Evaluator {
         while (temp != 0) {
             int sq = Long.numberOfTrailingZeros(temp);
             long safe = Attacks.rookAttacks(sq, allOcc) & ~friendly & ~enemyAtk;
+            if (Long.bitCount(safe) <= 1) count++;
+            temp &= temp - 1;
+        }
+        temp = queens & enemyPawnAtk;
+        while (temp != 0) {
+            int sq = Long.numberOfTrailingZeros(temp);
+            long safe = Attacks.queenAttacks(sq, allOcc) & ~friendly & ~enemyAtk;
             if (Long.bitCount(safe) <= 1) count++;
             temp &= temp - 1;
         }
