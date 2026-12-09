@@ -177,7 +177,7 @@ public final class EvalParams {
         lo[IDX_ROOK_BEHIND_PASSER_EG] = 0;  // Rook behind passer EG >= 0
         lo[IDX_HANGING_PENALTY]       = 0;    // Hanging penalty >= 0
         lo[IDX_KING_SAFETY_SCALE]      = 100;  // Intentional scale anchor (avoids collinearity with ATK_*)
-        lo[IDX_PIECE_ATK_BY_PAWN_MG]  = -60;  // Non-positive to preserve sign parity with Evaluator.Math.abs
+        lo[IDX_PIECE_ATK_BY_PAWN_MG]  = -60;  // Non-positive: the term is a penalty (core and tuner both apply the signed value)
         return lo;
     }
 
@@ -222,7 +222,7 @@ public final class EvalParams {
         hi[IDX_ROOK_BEHIND_PASSER_EG] = 50;  // Rook behind passer EG <= 50cp
         hi[IDX_HANGING_PENALTY]       = 100;  // Hanging penalty <= 100cp
         hi[IDX_KING_SAFETY_SCALE]      = 100;  // Intentional scale anchor
-        hi[IDX_PIECE_ATK_BY_PAWN_MG]  = 0;    // Non-positive to preserve sign parity with Evaluator.Math.abs
+        hi[IDX_PIECE_ATK_BY_PAWN_MG]  = 0;    // Non-positive: the term is a penalty (core and tuner both apply the signed value)
         return hi;
     }
 
