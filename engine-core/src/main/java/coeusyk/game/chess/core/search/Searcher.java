@@ -251,6 +251,11 @@ public class Searcher {
         return slots;
     }
 
+    /** Quiescence nodes entered since the search began, for tests that must tell those nodes from main search nodes. */
+    long quiescenceNodesForTesting() {
+        return quiescenceNodes;
+    }
+
     /** The countermove slot of the node at {@code ply} (-1 for none), for tests. */
     int counterSlotForTesting(int ply) {
         return counterSlotAtPly[ply];

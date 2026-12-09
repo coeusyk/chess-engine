@@ -218,6 +218,80 @@ class CounterMoveTest {
         assertEquals(0, probe.nodesAfterNullWithASlot);
     }
 
+    /**
+     * Records the slot of the move the parent really made, at make time and from the board after the move, and at each
+     * main search node compares it with the slot the searcher holds for that ply. Quiescence nodes keep no slot and are
+     * skipped: a node whose entry raised the quiescence node count is one.
+     */
+    private static final class PreviousMoveProbe implements EvaluatorStrategy {
+        private final ClassicalEvaluator inner = new ClassicalEvaluator();
+        private final int[] expectedSlot = new int[256];
+        private Searcher searcher;
+        private int depth;
+        private long lastQuiescenceNodes;
+        int checked;
+        int checkedWithAMove;
+        int mismatches;
+
+        @Override public int evaluate(Board board) {
+            long quiescenceNodes = searcher.quiescenceNodesForTesting();
+            boolean quiescenceNode = quiescenceNodes != lastQuiescenceNodes;
+            lastQuiescenceNodes = quiescenceNodes;
+            if (depth > 0 && !quiescenceNode) {
+                checked++;
+                if (expectedSlot[depth] >= 0) {
+                    checkedWithAMove++;
+                }
+                if (searcher.counterSlotForTesting(depth) != expectedSlot[depth]) {
+                    mismatches++;
+                }
+            }
+            return inner.evaluate(board);
+        }
+
+        @Override public void reset(Board board) { depth = 0; inner.reset(board); }
+        @Override public void onMake(Board board, int move, int capturedPiece) {
+            // After the move the mover stands on the target square. A promoted pawn is a pawn for the slot.
+            int mover = board.getPiece(Move.to(move));
+            if (Move.isPromotion(move)) {
+                mover = Piece.color(mover) | Piece.Pawn;
+            }
+            expectedSlot[++depth] = CounterMoveTable.slot(mover, Move.to(move));
+            inner.onMake(board, move, capturedPiece);
+        }
+        @Override public void onUnmake() { depth--; inner.onUnmake(); }
+        @Override public void onMakeNull() { expectedSlot[++depth] = -1; inner.onMakeNull(); }
+        @Override public void onUnmakeNull() { depth--; inner.onUnmakeNull(); }
+    }
+
+    @Test
+    void theSlotOfEveryMainSearchNodeIsTheSlotOfTheMoveReallyMadeToReachIt() {
+        String[] fens = {
+            MIDDLEGAME,
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "r4rk1/3qppbp/6p1/2p1n3/2B1P3/2P5/P2Q1PPP/R4RK1 b - - 0 20",
+            "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+        };
+        int checked = 0;
+        int checkedWithAMove = 0;
+        for (String fen : fens) {
+            PreviousMoveProbe probe = new PreviousMoveProbe();
+            Searcher searcher = new Searcher();
+            probe.searcher = searcher;
+            searcher.setEvaluatorStrategy(probe);
+            searcher.setTranspositionTableSizeMb(16);
+            Board board = new Board(fen);
+            board.setSearchMode(true);
+            searcher.searchDepth(board, 6);
+
+            assertEquals(0, probe.mismatches, "slot differs from the move really made, " + fen);
+            checked += probe.checked;
+            checkedWithAMove += probe.checkedWithAMove;
+        }
+        assertTrue(checked > 1_000, "enough main search nodes were checked: " + checked);
+        assertTrue(checkedWithAMove > 1_000, "enough of them followed a real move: " + checkedWithAMove);
+    }
+
     @Test
     void aSearchStoresOnlyQuietRepliesAndTheSwitchTurnsItOff() {
         QuietHistory on = new QuietHistory();
