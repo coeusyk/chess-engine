@@ -247,7 +247,10 @@ class SearchRegressionTest {
             //     below the promotion, where White has a queen, so the choice moved and the winning evaluation did not.
             //     A PV node no longer returns an exact table score from inside its window (#267), which moved
             //     the depth-8 choice back to d7d8q. Both moves win, so the winning evaluation did not change.
-            Arguments.of("P7",  P7_FEN,  "d7d8q"),
+            //     ATK_WEIGHT_QUEEN 0 to 4 moved the depth-8 choice to d1d2 (1277 cp, against 1299 cp for d7d8q at 0). At
+            //     depths 9 and 10 the default searcher still plays d7d8q (1316 and 1319 cp, from 1316 and 1317), so both
+            //     moves keep winning and only the depth-8 tie moved.
+            Arguments.of("P7",  P7_FEN,  "d1d2"),
             // P8: 8/8/8/8/6k1/8/6PP/6K1 — Kg1+Pg2h2 vs Kg4. Both g1f2 (king activation)
             //     and h2h3 (pawn advance) win in K+2P vs K. Draw detection penalises cycles
             //     that keep the king on g1, making g1f2 score higher at depth 8.

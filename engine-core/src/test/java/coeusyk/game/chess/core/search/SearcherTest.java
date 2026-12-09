@@ -102,11 +102,16 @@ class SearcherTest {
         // Use pure alpha-beta (no NMP/LMR/aspiration) to isolate move-ordering effect.
         // With aggressive pruning enabled, different orderings can explore different branches
         // and find different best moves — which is expected and not a bug.
+        // The constructor flags alone left reverse futility, late move pruning, singular extensions and the other
+        // SearchSwitches features on, and with ATK_WEIGHT_QUEEN at 4 that made the ordered search score 3...b5 at +223
+        // against +5 unordered. Every switch is therefore turned off here, which gives the same move and score for
+        // both orderings at queen weights 0 and 4.
+        SearchSwitches allOff = SearchSwitches.withOff(SearchSwitches.Feature.values());
         Board boardOrdered = new Board("r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/2N5/PPPP1PPP/R1BQK1NR b KQkq - 2 3");
         Board boardUnordered = new Board("r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/2N5/PPPP1PPP/R1BQK1NR b KQkq - 2 3");
 
-        SearchResult ordered   = new Searcher(true,  false, false, false, false, false).searchDepth(boardOrdered, 4);
-        SearchResult unordered = new Searcher(false, false, false, false, false, false).searchDepth(boardUnordered, 4);
+        SearchResult ordered   = new Searcher(true,  false, false, false, false, false, allOff).searchDepth(boardOrdered, 4);
+        SearchResult unordered = new Searcher(false, false, false, false, false, false, allOff).searchDepth(boardUnordered, 4);
 
         assertNotNull(ordered.bestMove());
         assertNotNull(unordered.bestMove());

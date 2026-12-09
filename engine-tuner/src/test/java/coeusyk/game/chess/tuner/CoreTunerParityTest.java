@@ -38,6 +38,9 @@ class CoreTunerParityTest {
             "3rk3/8/8/4P3/8/8/8/4RK2 w - - 0 1",
             "3rk3/8/8/3P4/8/8/8/4RK2 w - - 0 1",
             "4k3/4r3/8/8/4p3/8/8/3RK3 b - - 0 1",
+            // A queen and a rook both aimed at the king zone, and the colour-swapped twin (ATK_WEIGHT_QUEEN above 0).
+            "r4rk1/ppp2p2/8/8/6Q1/7R/PPP2PPP/6K1 w - - 0 1",
+            "6k1/ppp2ppp/7r/6q1/8/8/PPP2P2/R4RK1 b - - 0 1",
     };
 
     static List<String> seededPositions(int count, long seed) {
