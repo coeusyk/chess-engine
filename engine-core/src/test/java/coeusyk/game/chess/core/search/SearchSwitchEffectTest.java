@@ -97,7 +97,7 @@ class SearchSwitchEffectTest {
         assertEquals(production.result().nodesVisited(), result.nodesVisited());
         assertEquals(production.tree(), new Run(result, 0, 0, 0).tree());
         // The same node count NodeCountRegressionTest pins for this position.
-        assertEquals(9579, result.nodesVisited());
+        assertEquals(9944, result.nodesVisited());
     }
 
     @Test

@@ -32,11 +32,15 @@ class NodeCountRegressionTest {
         // from 2744 (kings on opposite flanks) and nothing else.
         // A PV node no longer returns an exact table score from inside its window (#267): the first count moved from 5534
         // to 5536 and the third from 6669 to 9579, the other three, the moves and the scores did not change.
-        5536,
+        // ATK_WEIGHT_QUEEN went from 0 to 4, so a queen aimed at the enemy king zone now counts as an attacker. The
+        // counts were 5536, 1274, 9579, 2729 and 2056 with it at 0 (reproduced exactly before the change). The first,
+        // third and fifth moved to the counts below, and the second and fourth did not. The first, third and fifth
+        // positions also changed best move or score (see EXPECTED_MOVE_AND_SCORE).
+        6064,
         1274,
-        9579,
+        9944,
         2729,
-        2056,
+        2156,
     };
 
     /**
@@ -45,11 +49,13 @@ class NodeCountRegressionTest {
      * and the fourth from 1 to 14, which is the score the position had on develop before the history candidate.
      */
     private static final int[][] EXPECTED_MOVE_AND_SCORE = {
-        {52, 36, 25},
+        // With ATK_WEIGHT_QUEEN 0 to 4 the first position went from {52, 36, 25} to {51, 35, 16}, the third from
+        // {33, 49, -48} to {0, 3, -91} and the fifth score from 1567 to 1592. The second and fourth are unchanged.
+        {51, 35, 16},
         {52, 36, 122},
-        {33, 49, -48},
+        {0, 3, -91},
         {33, 37, 14},
-        {11, 51, 1567},
+        {11, 51, 1592},
     };
 
     @Test

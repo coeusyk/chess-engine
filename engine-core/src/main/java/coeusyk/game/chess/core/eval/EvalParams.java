@@ -59,8 +59,14 @@ public final class EvalParams {
     /** Attacker-pressure weight for enemy rooks near the king. */
     public static int ATK_WEIGHT_ROOK = 12;
 
-    /** Attacker-pressure weight for enemy queens near the king. */
-    public static int ATK_WEIGHT_QUEEN = 0;
+    /**
+     * Attacker-pressure weight for enemy queens near the king. It was 0, so a queen aimed at the king zone
+     * added no pressure; that value came from a game-based run whose result columns were later found swapped.
+     * An offline residual study on data/quiet-labeled-augmented.epd (Texel MSE at K = 1.5, 776,000 positions)
+     * lowers the MSE for every weight from 3 to 8, in both halves of the corpus and for both colours. 4 gives
+     * about 70 percent of the gain at 6 and is the conservative pick.
+     */
+    public static int ATK_WEIGHT_QUEEN = 4;
 
     /**
      * Global percentage scale applied to the attacker-pressure king safety penalty
