@@ -1,0 +1,4 @@
+phase,ply_count,unique_fen4_count,piece_count_min,piece_count_max
+opening,19988,16423,24,32
+middlegame,65482,63052,13,32
+endgame,30318,27670,2,12

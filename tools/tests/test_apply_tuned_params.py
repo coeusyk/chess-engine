@@ -43,6 +43,20 @@ Queen MG=901 EG=911
 """
 
 
+PAWN_STRUCTURE = """## PAWN STRUCTURE
+PASSED_MG indices 1-6: 1 2 3 4 5 6
+PASSED_EG indices 1-6: 11 12 13 14 15 16
+ISOLATED MG=21  EG=9
+DOUBLED  MG=-3  EG=15
+
+## MISC TERMS
+CONNECTED_PAWN MG=5 EG=6
+BACKWARD_PAWN MG=7 EG=8
+
+## KING SAFETY
+"""
+
+
 def native(shell: str, path: Path) -> str:
     """A path the PowerShell executable understands, which under WSL is a Windows path."""
     if shell.endswith(".exe") and shutil.which("wslpath"):
@@ -82,6 +96,15 @@ class ApplyTunedParamsTest(unittest.TestCase):
             self.assertRegex(patched, r"public static int PIECE_ATTACKED_BY_PAWN_MG = -32;")
             self.assertRegex(patched, r"public static int KING_SAFETY_SCALE = 97;")
             self.assertIsNone(re.search(r"HANGING_PENALTY = 40;", patched))
+
+    def test_pawn_structure_group_writes_the_isolated_and_doubled_scalars_into_engine_core_eval_params(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            core = self.apply("pawn-structure", PAWN_STRUCTURE, Path(tmp))
+            patched = read_lf(core / "EvalParams.java")
+            for line in ("ISOLATED_MG = 21;", "ISOLATED_EG = 9;", "DOUBLED_MG = -3;", "DOUBLED_EG = 15;"):
+                self.assertIn(f"public static int {line}", patched)
+            # PawnStructure reads them from EvalParams now, so the script must not touch it.
+            self.assertEqual(read_lf(CORE / "PawnStructure.java"), read_lf(core / "PawnStructure.java"))
 
     def test_material_group_writes_the_one_material_table_and_nothing_else(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,0 +1,9 @@
+{
+  "parameters": [
+    {"name": "RFP_MARGIN", "production": 80, "radius": 20},
+    {"name": "LMR_LOG_DIVISOR_X100", "production": 170, "radius": 30}
+  ],
+  "seed": 410,
+  "budget_games": 2000,
+  "games_per_iteration": 64
+}

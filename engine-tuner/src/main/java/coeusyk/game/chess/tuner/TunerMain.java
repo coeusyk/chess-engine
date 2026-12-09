@@ -91,6 +91,13 @@ public final class TunerMain {
         double trainFrac       = 0.80; // --train-frac
         double valFrac         = 0.10; // --val-frac
         long   splitSeed       = 42L;  // --split-seed
+        Path   selectionProvenance = null; // --selection-provenance: per-position game ids; turns on checkpoint selection (#411)
+        int    selectionPercent = SelectionProtocol.DEFAULT_SELECTION_PERCENT; // --selection-percent
+        long   selectionSeed   = SelectionProtocol.DEFAULT_SELECTION_SEED;     // --selection-seed
+        int[]  checkpoints     = SelectionProtocol.DEFAULT_CHECKPOINTS;        // --checkpoints a,b,c
+        Path   validationCorpus = null; // --validation-corpus: EPD used for K calibration instead of an internal val slice (#411)
+        boolean selectionParityOnly = false; // --selection-parity-only: carve, check parity, write the report, stop
+        int    minIterations   = 0;     // --min-iterations N: experiment-specific, Adam may not converge-stop before iteration N (#411)
 
         // Parse remaining positional args and named flags
         for (int i = 1; i < args.length; i++) {
@@ -184,6 +191,35 @@ public final class TunerMain {
                 verifyProdEval = true;
             } else if ("--balanced-corpus".equals(args[i])) {
                 balancedCorpus = true;
+            } else if ("--selection-provenance".equals(args[i])) {
+                if (i + 1 >= args.length) { LOG.error("--selection-provenance requires a path"); System.exit(1); }
+                selectionProvenance = Paths.get(args[++i]);
+                if (!selectionProvenance.toFile().exists()) {
+                    LOG.error("--selection-provenance file not found: {}", selectionProvenance.toAbsolutePath());
+                    System.exit(1);
+                }
+            } else if ("--selection-percent".equals(args[i])) {
+                if (i + 1 >= args.length) { LOG.error("--selection-percent requires a number"); System.exit(1); }
+                selectionPercent = Integer.parseInt(args[++i]);
+            } else if ("--selection-seed".equals(args[i])) {
+                if (i + 1 >= args.length) { LOG.error("--selection-seed requires a number"); System.exit(1); }
+                selectionSeed = Long.parseLong(args[++i]);
+            } else if ("--checkpoints".equals(args[i])) {
+                if (i + 1 >= args.length) { LOG.error("--checkpoints requires comma-separated iteration numbers"); System.exit(1); }
+                checkpoints = java.util.Arrays.stream(args[++i].split(",")).mapToInt(s -> Integer.parseInt(s.trim())).toArray();
+            } else if ("--validation-corpus".equals(args[i])) {
+                if (i + 1 >= args.length) { LOG.error("--validation-corpus requires a path"); System.exit(1); }
+                validationCorpus = Paths.get(args[++i]);
+                if (!validationCorpus.toFile().exists()) {
+                    LOG.error("--validation-corpus file not found: {}", validationCorpus.toAbsolutePath());
+                    System.exit(1);
+                }
+            } else if ("--selection-parity-only".equals(args[i])) {
+                selectionParityOnly = true;
+            } else if ("--min-iterations".equals(args[i])) {
+                if (i + 1 >= args.length) { LOG.error("--min-iterations requires a number"); System.exit(1); }
+                minIterations = Integer.parseInt(args[++i]);
+                if (minIterations < 0) { LOG.error("--min-iterations must not be negative, got {}", minIterations); System.exit(1); }
             } else if ("--skip-smoke".equals(args[i])) {
                 skipSmoke = true;
             } else if ("--skip-sanity".equals(args[i]) || "--skip-convergence".equals(args[i])) {
@@ -225,6 +261,16 @@ public final class TunerMain {
             }
         }
 
+        if (minIterations > 0 && !"adam".equals(optimizer)) {
+            LOG.error("--min-iterations applies to the adam optimizer only, got --optimizer {}", optimizer);
+            System.exit(1);
+        }
+        try {
+            SelectionProtocol.checkOptions(selectionProvenance, validationCorpus, augmentPath, balancedCorpus);
+        } catch (IllegalArgumentException refused) {
+            LOG.error("[Selection] {}", refused.getMessage());
+            System.exit(1);
+        }
         LOG.info("[TunerMain] Dataset:       {}", datasetPath.toAbsolutePath());
         LOG.info("[TunerMain] Max positions: {}",
                 maxPositions == Integer.MAX_VALUE ? "all" : String.format("%,d", maxPositions));
@@ -281,6 +327,20 @@ public final class TunerMain {
                 "[TunerMain] Splitting corpus: train=%.0f%% val=%.0f%% test=%.0f%% seed=%d",
                 trainFrac * 100.0, valFrac * 100.0, (1.0 - trainFrac - valFrac) * 100.0, splitSeed));
         CorpusPartition partition = PositionLoader.split(positions, trainFrac, valFrac, splitSeed);
+        if (validationCorpus != null) {
+            // #411: K is calibrated on the corpus's own validation file. The internal val and test slices of the
+            // primary corpus go back into train (the selection carve still holds games out of the fit), and no test
+            // positions are read at all.
+            List<LabelledPosition> fitAll = new java.util.ArrayList<>(partition.train());
+            fitAll.addAll(partition.val());
+            fitAll.addAll(partition.test());
+            List<LabelledPosition> validation = PositionLoader.loadEpd(validationCorpus, Integer.MAX_VALUE);
+            partition = new CorpusPartition(fitAll, validation, List.of());
+            Files.writeString(outDir.resolve("validation-corpus.txt"),
+                    "validation_corpus_sha256=" + computeFileSha256(validationCorpus) + "\nvalidation_positions=" + validation.size()
+                    + "\ntest_positions_read=0\n");
+            LOG.info("[TunerMain] K calibrated on the validation corpus ({} positions); test partition is empty", validation.size());
+        }
         String augmentSha256 = null;
         PositionLoader.AugmentResult augmentResult = null;
         if (augmentPath != null) {
@@ -293,6 +353,29 @@ public final class TunerMain {
             LOG.info("[TunerMain] Augmented train-only from {} (sha256={}): kept={}, droppedHeldOut={}, droppedTrainDup={}",
                     augmentPath.toAbsolutePath(), augmentSha256,
                     augmentResult.kept(), augmentResult.droppedHeldOut(), augmentResult.droppedTrainDup());
+        }
+        // --- Candidate selection (#411): carve a held-out selection set from train by game, gate on parity ---
+        SelectionProtocol.Carve carve = null;
+        if (selectionProvenance != null) {
+            try {
+                SelectionProtocol.Prepared prepared = SelectionProtocol.prepare(partition.train(), partition.val(),
+                        SelectionProtocol.loadProvenance(selectionProvenance), selectionSeed, selectionPercent,
+                        EvalParams.roundToIntegers(EvalParams.extractFromCurrentEval()), outDir,
+                        "provenance_sha256=" + computeFileSha256(selectionProvenance) + "\ncorpus_sha256=" + primarySha256 + "\n");
+                carve = prepared.carve();
+                LOG.info("[Selection] fit {} positions, selection {} positions ({} games), dropped {} mixed and {} unknown",
+                        carve.fit().size(), carve.selection().size(), carve.manifest().selectionGames(),
+                        carve.manifest().droppedMixed(), carve.manifest().droppedNoProvenance());
+                LOG.info("[Selection] parity on the selection set: compared {}, differing {}, max abs difference {} cp",
+                        prepared.parity().compared(), prepared.parity().differing(), prepared.parity().maxAbsDifference());
+            } catch (SelectionProtocol.SelectionRefused refused) {
+                LOG.error("[Selection] {} See the selection files in the output directory.", refused.getMessage());
+                System.exit(refused.exitCode);
+            }
+            partition = new CorpusPartition(carve.fit(), partition.val(), partition.test());
+            if (selectionParityOnly) {
+                return;
+            }
         }
         LOG.info("[TunerMain] Partition sizes — train: {}, val: {}, test: {}",
                 partition.train().size(), partition.val().size(), partition.test().size());
@@ -444,6 +527,14 @@ public final class TunerMain {
         // --- Run chosen optimizer ---
         double[] tuned;
         TunerRunMetrics metrics = new TunerRunMetrics();
+        metrics.minIterationsBeforeConvergence = minIterations;
+        if (minIterations > 0) {
+            LOG.info("[TunerMain] --min-iterations {}: the convergence rule may not stop the run before that iteration", minIterations);
+        }
+        if (carve != null) {
+            metrics.setCheckpointIterations(checkpoints);
+            LOG.info("[Selection] checkpoints fixed in advance at iterations {}", java.util.Arrays.toString(checkpoints));
+        }
         LOG.info(String.format("[TunerMain] Running %s (K=%.6f, maxIters=%d)...", optimizer, k, maxIters));
         tuned = optimize(optimizer, data, params, k, maxIters, recalibrateK, groupMask, metrics);
 
@@ -494,8 +585,27 @@ public final class TunerMain {
                 baselineTestMse, baselineExportedTestMse, trainMse, valMse, exportedValMse, testMse, exportedTestMse,
                 evalTest, groupMask, params, tuned, roundedTuned, vResult.passed());
 
-        // --- Write results (only on validation pass; export the exact rounded integers evaluated above) ---
+        // --- Candidate selection report (#411): the selected checkpoint beside the final iterate ---
         Path outputPath = outDir.resolve("tuned_params.txt");
+        if (carve != null) {
+            // One K for every candidate: the K calibrated on the validation corpus at the starting parameters, not the final iterate's.
+            SelectionProtocol.Candidate exported = writeSelectionReport(outDir, carve, params, tuned, metrics, k, finalK, vConfig);
+            if (exported == null) {
+                LOG.error("[TunerMain] The selected candidate failed the validation gates — tuned_params.txt NOT written. See selection-report.txt.");
+                System.exit(2);
+            }
+            // With selection active the exported file is the selected checkpoint, not the final iterate (which is
+            // written beside it as final_iterate_params.txt). writeSelectionReport wrote both; the header is added here.
+            appendFingerprintToOutput(outputPath, fingerprint, trainFrac, valFrac,
+                    partition.train().size(), partition.val().size(), partition.test().size(),
+                    TunerEvaluator.computeMseFromFeatures(trainFeatures, exported.rounded(), k),
+                    TunerEvaluator.computeMseFromFeatures(valFeatures, exported.rounded(), k));
+            LOG.info("[TunerMain] Selected candidate {} written to: {} (the final iterate is in final_iterate_params.txt)",
+                    exported.label(), outputPath.toAbsolutePath());
+            return;
+        }
+
+        // --- Write results (only on validation pass; export the exact rounded integers evaluated above) ---
         if (vResult.passed()) {
             EvalParams.writeToFile(roundedTuned, finalK, outputPath);
             // Append corpus fingerprint, split info, and MSE diagnostics to tuned_params.txt header
@@ -508,6 +618,63 @@ public final class TunerMain {
             LOG.error("[TunerMain] Validation FAILED — tuned_params.txt NOT written. See validator-report.txt.");
             System.exit(2);
         }
+    }
+
+    /**
+     * Scores the start, every reached checkpoint and the final iterate on the selection set with the production evaluator
+     * ({@link SelectionProtocol#productionMse}, all 832 parameters loaded) and with the tuner's static evaluator, and writes
+     * the report. The candidate with the lowest production MSE is the one to export: it is written here as
+     * {@code tuned_params.txt} (the caller adds the header). The
+     * final iterate is written here as {@code final_iterate_params.txt}, beside it and under a different name, and the report
+     * says which file is which. The selected candidate has to pass the convergence, material and sanity gates (the smoke match
+     * is run for the final iterate only); the return value is that candidate, or null when it failed them and nothing is exported.
+     */
+    static SelectionProtocol.Candidate writeSelectionReport(Path outDir, SelectionProtocol.Carve carve, double[] start, double[] finalIterate,
+                                     TunerRunMetrics metrics, double selectionK, double finalK,
+                                     TunerPostRunValidator.ValidatorConfig finalConfig) throws java.io.IOException {
+        return writeSelectionReport(outDir, carve, start, finalIterate, metrics, selectionK, finalK, finalConfig,
+                rounded -> SelectionProtocol.productionMse(carve.selection(), rounded, selectionK, outDir));
+    }
+
+    /** {@link #writeSelectionReport} with the production score supplied, so a test can make it disagree with the tuner's. */
+    static SelectionProtocol.Candidate writeSelectionReport(Path outDir, SelectionProtocol.Carve carve, double[] start, double[] finalIterate,
+                                     TunerRunMetrics metrics, double selectionK, double finalK,
+                                     TunerPostRunValidator.ValidatorConfig finalConfig,
+                                     SelectionProtocol.ProductionScorer production) throws java.io.IOException {
+        SelectionProtocol.Selection sel = SelectionProtocol.select(start, metrics.checkpoints, metrics.checkpointIterations(),
+                finalIterate, metrics.itersCompleted, carve.selection(), selectionK, production);
+        StringBuilder report = new StringBuilder(sel.toText());
+        TunerPostRunValidator.ValidatorConfig gates = new TunerPostRunValidator.ValidatorConfig(
+                true, finalConfig.smokeGames(), finalConfig.smokeDepth(), finalConfig.losRejectThreshold());
+        TunerPostRunValidator.ValidationResult gate = TunerPostRunValidator.validate(start, sel.selected().rounded(), metrics, gates);
+        report.append("selected_passes_gates=").append(gate.passed()).append(" (smoke match not run for the selected candidate)\n");
+        report.append(String.format(java.util.Locale.ROOT, "checkpoint_iterations_fixed_in_advance=%s%n",
+                metrics.checkpointIterations()));
+        if (metrics.minIterationsBeforeConvergence > 0) {
+            report.append("min_iterations_before_convergence=").append(metrics.minIterationsBeforeConvergence)
+                    .append(" (experiment-specific: the convergence rule could not stop the run earlier)\n");
+        }
+        // The final iterate is written beside the export under its own name, whether or not it is the selected one.
+        EvalParams.writeToFile(sel.finalIterate().rounded(), finalK, outDir.resolve("final_iterate_params.txt"));
+        if (gate.passed()) {
+            EvalParams.writeToFile(sel.selected().rounded(), selectionK, outDir.resolve("tuned_params.txt"));
+            report.append(String.format(java.util.Locale.ROOT,
+                    "exported=tuned_params.txt is the selected candidate (%s), the lowest production evaluator MSE on the selection set%n",
+                    sel.selected().label()));
+        } else {
+            report.append("exported=none: the selected candidate failed the validation gates, so tuned_params.txt is not written\n");
+        }
+        report.append("final_iterate=final_iterate_params.txt is the final iterate (iteration ").append(sel.finalIterate().iteration())
+                .append("), written beside the export for comparison and not exported\n");
+        Files.writeString(outDir.resolve("selection-report.txt"), report.toString());
+        LOG.info("[Selection] selected {} (production MSE {}), final iterate production MSE {}",
+                sel.selected().label(), String.format("%.8f", sel.selected().productionMse()),
+                String.format("%.8f", sel.finalIterate().productionMse()));
+        if (!gate.passed()) {
+            LOG.error("[Selection] the selected candidate failed the validation gates: nothing is exported.");
+            return null;
+        }
+        return sel.selected();
     }
 
     // -----------------------------------------------------------------------
@@ -629,9 +796,15 @@ public final class TunerMain {
     }
 
     static double computeProductionEvaluatorMse(List<LabelledPosition> positions, double k) {
+        return computeProductionEvaluatorMse(positions, k, coeusyk.game.chess.core.eval.Evaluator.DEFAULT_CONFIG);
+    }
+
+    /** Same with the production evaluator built on {@code config} for its bishop pair, rook, outpost and pawn terms. */
+    static double computeProductionEvaluatorMse(List<LabelledPosition> positions, double k,
+                                                coeusyk.game.chess.core.eval.EvalConfig config) {
         if (positions.isEmpty()) return 0.0;
         ThreadLocal<coeusyk.game.chess.core.eval.Evaluator> tls =
-                ThreadLocal.withInitial(coeusyk.game.chess.core.eval.Evaluator::new);
+                ThreadLocal.withInitial(() -> new coeusyk.game.chess.core.eval.Evaluator(config));
         return positions.parallelStream()
                 .mapToDouble(lp -> {
                     coeusyk.game.chess.core.models.Board board =

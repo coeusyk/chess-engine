@@ -1,0 +1,1 @@
+[{"name":"develop","jar":"vex-develop.jar","jvmArgs":[]},{"name":"lookup","jar":"vex-lookup.jar","jvmArgs":[]},{"name":"lazy","jar":"vex-lazy.jar","jvmArgs":[]},{"name":"budget","jar":"vex-budget.jar","jvmArgs":[]},{"name":"switches","jar":"vex-switches.jar","jvmArgs":[]}]

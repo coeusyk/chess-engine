@@ -245,7 +245,9 @@ class SearchRegressionTest {
             //     With late move pruning (candidate) the depth-8 default searcher plays d1d2 (1276 cp, against 1290 cp
             //     for d7d8q without it); at depths 9 and 10 it plays d7d8q again (1317 and 1323 cp). Pruning only acts
             //     below the promotion, where White has a queen, so the choice moved and the winning evaluation did not.
-            Arguments.of("P7",  P7_FEN,  "d1d2"),
+            //     A PV node no longer returns an exact table score from inside its window (#267), which moved
+            //     the depth-8 choice back to d7d8q. Both moves win, so the winning evaluation did not change.
+            Arguments.of("P7",  P7_FEN,  "d7d8q"),
             // P8: 8/8/8/8/6k1/8/6PP/6K1 — Kg1+Pg2h2 vs Kg4. Both g1f2 (king activation)
             //     and h2h3 (pawn advance) win in K+2P vs K. Draw detection penalises cycles
             //     that keep the king on g1, making g1f2 score higher at depth 8.

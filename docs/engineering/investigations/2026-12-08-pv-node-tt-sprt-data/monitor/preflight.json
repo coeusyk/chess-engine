@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-08T15:14:59Z",
+  "window_samples": 30,
+  "host_cpu_mean_pct": 8.004,
+  "host_cpu_max_pct": 17.867627,
+  "host_ram_free_min_mib": 5449.0,
+  "thresholds": {
+    "host_cpu_mean_pct_max": 15.0,
+    "host_ram_free_min_mib": 4096.0
+  },
+  "vm_mem_available_mib": 10102.8,
+  "vm_swap_used_kb": 20,
+  "passed": true
+}

@@ -45,11 +45,15 @@ class TranspositionTableScoreValidityTest {
 
     /** One fixed-depth Ra3-only search of {@code fen} on {@code tt}, single threaded and deterministic. */
     private static SearchResult ra3(String fen, TranspositionTable tt) {
+        return ra3(fen, tt, DEPTH);
+    }
+
+    private static SearchResult ra3(String fen, TranspositionTable tt, int depth) {
         Board board = new Board(fen);
         Searcher searcher = new Searcher();
         searcher.setSharedTranspositionTable(tt);
         searcher.setSearchMoves(List.of(move(board, "a2a3")));
-        return searcher.searchDepth(board, DEPTH);
+        return searcher.searchDepth(board, depth);
     }
 
     private static long keyAfterRa3(String fen) {
@@ -125,10 +129,14 @@ class TranspositionTableScoreValidityTest {
     @Test
     void ordinaryClocksStillShareTheTable() {
         // Guard against over-correcting: clocks that cannot reach 100 inside the horizon keep reusing entries.
+        // Depth 4, not 2: at depth 2 the only node a clock-0 search stores that a later one reaches is the PV node one ply below
+        // the root, and a PV node no longer returns an exact table score from inside its window (#267), so nothing would be
+        // counted as a hit. From depth 4 the zero-window nodes below it reuse the entries.
+        int depth = 4;
         TranspositionTable shared = new TranspositionTable(1);
-        SearchResult cold = ra3(ROOK_ENDING_CLOCK_20, new TranspositionTable(1));
-        ra3(ROOK_ENDING_CLOCK_0, shared);
-        SearchResult warm = ra3(ROOK_ENDING_CLOCK_20, shared);
+        SearchResult cold = ra3(ROOK_ENDING_CLOCK_20, new TranspositionTable(1), depth);
+        ra3(ROOK_ENDING_CLOCK_0, shared, depth);
+        SearchResult warm = ra3(ROOK_ENDING_CLOCK_20, shared, depth);
 
         assertEquals(cold.scoreCp(), warm.scoreCp());
         assertTrue(warm.ttHits() > 0, "a clock-20 search should still hit entries stored at clock 0");

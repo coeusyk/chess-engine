@@ -1,0 +1,62 @@
+samples 907, truncated stacks 0
+--- self
+  7.6% Board.getPieceFromBitboards
+  7.4% MoveOrderer.orderMoves
+  7.1% TranspositionTable.probeData
+  5.4% Searcher.alphaBeta
+  4.0% Evaluator.evaluate
+  3.7% Board.makeMove
+  3.7% MagicBitboards.getRookAttacks
+  3.5% Board.isSquareAttackedBy
+  3.2% Evaluator.computeMobilityAndAttack
+  3.2% Piece.type
+  2.6% Board.setBitboard
+  2.5% Board.getBitboard
+  2.5% Board.incAdjust
+  2.4% MoveOrderer.scoreMove
+  2.1% MovesGenerator.filterLegal
+  2.1% Board.getPawnZobristHash
+  2.0% MagicBitboards.getBishopAttacks
+  1.8% Evaluator.rookBehindPasserPacked
+  1.5% Move.to
+  1.1% Board.unmakeMove
+--- inclusive (lower bounds when stacks are truncated)
+ 69.6% Searcher.alphaBeta
+ 17.9% Searcher.quiescence
+ 17.3% Evaluator.evaluate
+ 17.1% ClassicalEvaluator.evaluate
+ 16.9% MoveOrderer.orderMoves
+ 15.8% StaticExchangeEvaluator.evaluate
+ 15.1% Board.makeMove
+ 14.1% Searcher.evaluate
+ 12.9% MoveOrderer.scoreMove
+ 12.5% MovesGenerator.generate
+ 10.7% StaticExchangeEvaluator.bestReplyGain
+  8.3% Board.getPiece
+  7.9% Board.unmakeMove
+  7.6% Board.getPieceFromBitboards
+  7.5% TranspositionTable.probeData
+  6.3% MovesGenerator.filterLegal
+  5.4% Evaluator.computeMobilityAndAttack
+  5.0% Board.isSquareAttackedBy
+  4.4% MoveOrderer.isCapture
+  4.4% Board.clearBit
+  3.9% Board.setBit
+  3.7% MagicBitboards.getRookAttacks
+--- Board.makeMove: 15.1% inclusive, by caller
+  5.3% <- Searcher.alphaBeta
+  4.7% <- StaticExchangeEvaluator.bestReplyGain
+  4.1% <- StaticExchangeEvaluator.evaluate
+  0.8% <- Searcher.quiescence
+--- Board.unmakeMove: 7.9% inclusive, by caller
+  2.6% <- StaticExchangeEvaluator.evaluate
+  2.5% <- StaticExchangeEvaluator.bestReplyGain
+  2.3% <- Searcher.alphaBeta
+--- Board.getPiece: 8.3% inclusive, by caller
+  3.4% <- MoveOrderer.isCapture
+  1.0% <- MovesGenerator.genPawn
+  0.9% <- Board.makeMove
+  0.7% <- Board.unmakeMove
+  0.6% <- MovesGenerator.genKnight
+  0.6% <- MovesGenerator.genKing
+  0.4% <- MoveOrderer.scoreMove

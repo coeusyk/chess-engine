@@ -87,6 +87,11 @@ public class Board {
     // Occupancy masks
     private long whiteOccupancy, blackOccupancy, allOccupancy;
 
+    // Square-indexed mirror of the bitboards: the piece on each square (the encoding getPiece returns, Piece.None when empty).
+    // Written only by setBit, clearBit and initWithFEN; read by getPiece. Checked against the bitboards by
+    // pieceArrayMatchesBitboards(), which is for tests only.
+    private final int[] pieceOn = new int[64];
+
     // Attacked-squares bitboards: all squares attacked by each side.
     // Computed lazily on first access after a make/unmake — never during the hot make/unmake call.
     // Eliminates repeated isSquareAttackedBy() calls in hangingPenalty() (~56/eval → bitboard ops).
@@ -193,6 +198,7 @@ public class Board {
         whitePawns = whiteKnights = whiteBishops = whiteRooks = whiteQueens = whiteKing = 0L;
         blackPawns = blackKnights = blackBishops = blackRooks = blackQueens = blackKing = 0L;
         whiteOccupancy = blackOccupancy = allOccupancy = 0L;
+        Arrays.fill(pieceOn, Piece.None);
         zobristSP = 0;
 
         String[] fenFields = fenString.split(" ");
@@ -236,7 +242,8 @@ public class Board {
                     throw new InvalidFenException("Invalid FEN piece character '" + ch + "'");
                 }
                 long bit = 1L << index;
-                
+                pieceOn[index] = value | pieceType;
+
                 // Set piece in appropriate bitboard
                 if (value == Piece.White) {
                     switch (pieceType) {
@@ -617,7 +624,7 @@ public class Board {
         
         // XOR in all piece-square keys
         for (int square = 0; square < 64; square++) {
-            int piece = getPieceFromBitboards(square);
+            int piece = pieceOn[square];
             if (piece != Piece.None) {
                 hash ^= ZobristHash.getKeyForPieceSquare(piece, square);
             }
@@ -734,6 +741,7 @@ public class Board {
         int color = Piece.color(piece);
         long bb = getBitboard(pieceType, color);
         setBitboard(pieceType, color, bb | bit);
+        pieceOn[square] = piece;
     }
     
     private void clearBit(int square, int piece) {
@@ -742,9 +750,22 @@ public class Board {
         int color = Piece.color(piece);
         long bb = getBitboard(pieceType, color);
         setBitboard(pieceType, color, bb & ~bit);
+        pieceOn[square] = Piece.None;
     }
-    
-    private int getPieceFromBitboards(int square) {
+
+    /**
+     * Test-only consistency check: whether the square-indexed array agrees with the bitboards on all 64 squares.
+     * Not called from any production path.
+     */
+    boolean pieceArrayMatchesBitboards() {
+        for (int square = 0; square < 64; square++) {
+            if (pieceOn[square] != getPieceFromBitboards(square)) return false;
+        }
+        return true;
+    }
+
+    /** The reference scan of the 12 bitboards that {@link #getPiece} used before the array. Kept for tests only. */
+    int getPieceFromBitboards(int square) {
         long bit = 1L << square;
         
         // Check white pieces
@@ -1176,7 +1197,8 @@ public class Board {
         return isSquareAttackedBy(sq, byColor, allOccupancy, pawns);
     }
 
-    private boolean isSquareAttackedBy(int sq, int byColor, long occ, long pawns) {
+    /** As above, with the occupancy and the attacking side's pawns given, for questions about a position not on the board. */
+    public boolean isSquareAttackedBy(int sq, int byColor, long occ, long pawns) {
         if (byColor == Piece.White) {
             if ((MagicBitboards.getRookAttacks(sq, occ)   & (whiteRooks | whiteQueens))   != 0) return true;
             if ((MagicBitboards.getBishopAttacks(sq, occ) & (whiteBishops | whiteQueens)) != 0) return true;
@@ -1278,15 +1300,11 @@ public class Board {
             throw new IllegalArgumentException("invalid square : index out of bounds");
         }
 
-        return getPieceFromBitboards(square);
+        return pieceOn[square];
     }
 
     public int[] getGrid() {
-        int[] grid = new int[64];
-        for (int i = 0; i < 64; i++) {
-            grid[i] = getPieceFromBitboards(i);
-        }
-        return grid;
+        return pieceOn.clone();
     }
 
     public int getActiveColor() {
