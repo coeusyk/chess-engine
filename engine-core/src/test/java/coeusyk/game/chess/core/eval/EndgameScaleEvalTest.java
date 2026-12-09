@@ -1,0 +1,109 @@
+package coeusyk.game.chess.core.eval;
+
+import coeusyk.game.chess.core.models.Board;
+import coeusyk.game.chess.core.models.Piece;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Behaviour of the conservative endgame scaling (#403, Track A item 1). The drawn endings are the material
+ * configurations of the #262 false-resignation audit: K+N+N v K, K+B+B v K+B, K+R+B v K+R, and B+2P v B+P with pawns on
+ * g6 and h7 (taken to be opposite-coloured bishops, the audit does not say). The audit records no FENs, so the
+ * positions below are built to the same material. Before the scaling they scored 289 to 821 cp. Each is evaluated for
+ * White and, colour flipped, for Black. The winning controls must keep a clearly winning score. B+P v P, the fifth
+ * audited case, is deliberately not scaled (see {@link EndgameScale}).
+ */
+class EndgameScaleEvalTest {
+
+    private final Evaluator evaluator = new Evaluator();
+
+    /** Static score from White's point of view. */
+    private int whitePov(String fen) {
+        Board board = new Board(fen);
+        int score = evaluator.evaluate(board);
+        return Piece.isWhite(board.getActiveColor()) ? score : -score;
+    }
+
+    // ---- drawn or drawish endings: the magnitude must be small, whichever colour has the extra material ----
+
+    /** FEN then the largest acceptable magnitude in centipawns. */
+    private static final Object[][] DRAWN = {
+            // K+N+N v K (tablebase draw, scored -6.6 to -7.6 in the audit): at most 1/16 of the raw score.
+            {"k7/8/1K6/3N4/8/8/8/3N4 b - - 0 1", 80},
+            {"8/8/4k3/8/8/2N5/3N4/4K3 w - - 0 1", 80},
+            // K+B+B v K+B (scored -4.1 to -4.6).
+            {"7k/8/8/8/8/1b6/8/2B1KB2 w - - 0 1", 100},
+            {"4k3/8/8/2b5/8/8/8/2B1KB2 b - - 0 1", 100},
+            // K+R+B v K+R (R v R+B in the audit, scored -4.0 to -4.1).
+            {"8/8/4k3/8/r7/8/8/4KB1R w - - 0 1", 150},
+            // Opposite-coloured bishops with pawns on g6 and h7 (B+2P v B+P in the audit, scored -5.7 to -6.3).
+            {"7k/7P/6P1/8/5p2/8/7B/K4b2 w - - 0 1", 200},
+            // Opposite-coloured bishops, one pawn up.
+            {"4k3/8/8/4p3/8/4P3/3P4/3BK1b1 w - - 0 1", 100},
+    };
+
+    @Test
+    void drawnEndingsAreScoredAsClearlyDrawish() {
+        StringBuilder report = new StringBuilder();
+        for (Object[] row : DRAWN) {
+            String fen = (String) row[0];
+            int limit = (Integer) row[1];
+            String flipped = EvaluatorTest.colorFlipFen(fen);
+            int white = whitePov(fen);
+            int black = whitePov(flipped);
+            if (Math.abs(white) > limit || Math.abs(black) > limit) {
+                report.append(fen).append(" -> ").append(white).append(" (colour flipped ").append(black)
+                        .append("), limit ").append(limit).append('\n');
+            }
+        }
+        assertEquals("", report.toString(), "drawn endings scored above their limit:\n" + report);
+    }
+
+    // ---- real wins must stay clearly winning ----
+
+    /** FEN (White has the winning side) then the smallest acceptable score for White in centipawns. */
+    private static final Object[][] WINNING = {
+            {"8/8/4k3/8/8/8/8/2B1KN2 w - - 0 1", 300},               // K+B+N v K
+            {"8/8/4k3/8/8/8/8/2B1KB2 w - - 0 1", 300},               // K+B+B v K, opposite colours
+            {"8/8/4k3/8/8/8/8/R2BK3 w - - 0 1", 400},                // K+R+B v K
+            {"8/8/4k3/8/8/8/8/R3K3 w - - 0 1", 400},                 // K+R v K
+            {"8/8/4k3/8/8/8/8/Q3K3 w - - 0 1", 700},                 // K+Q v K
+            {"4k3/pp6/8/8/8/8/PP6/R3K3 w - - 0 1", 400},             // a rook up with pawns
+            {"8/8/8/4k3/8/8/PPP5/1K6 w - - 0 1", 200},               // pawn ending, three pawns up
+            {"4k3/8/8/8/8/PPP5/8/3BK1b1 w - - 0 1", 250},            // opposite-coloured bishops, three pawns up
+    };
+
+    @Test
+    void realWinsKeepAClearlyWinningScore() {
+        StringBuilder report = new StringBuilder();
+        for (Object[] row : WINNING) {
+            String fen = (String) row[0];
+            int floor = (Integer) row[1];
+            String flipped = EvaluatorTest.colorFlipFen(fen);
+            int white = whitePov(fen);
+            int black = whitePov(flipped);
+            if (white < floor || -black < floor) {
+                report.append(fen).append(" -> ").append(white).append(" (colour flipped ").append(black)
+                        .append("), floor ").append(floor).append('\n');
+            }
+        }
+        assertEquals("", report.toString(), "winning positions scored below their floor:\n" + report);
+    }
+
+    // ---- mirror symmetry on the new cases ----
+
+    @Test
+    void scaledAndControlPositionsAreColourSymmetric() {
+        int checked = 0;
+        for (Object[][] table : new Object[][][] {DRAWN, WINNING}) {
+            for (Object[] row : table) {
+                String fen = (String) row[0];
+                assertEquals(evaluator.evaluate(new Board(fen)), evaluator.evaluate(new Board(EvaluatorTest.colorFlipFen(fen))), fen);
+                checked++;
+            }
+        }
+        assertTrue(checked >= 15);
+    }
+}

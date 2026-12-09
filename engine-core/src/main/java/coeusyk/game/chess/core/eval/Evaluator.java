@@ -270,6 +270,11 @@ public class Evaluator {
         // --- Hanging piece penalty (undefended attacked non-king pieces) ---
         score += hangingPenalty(board, attackedByWhite, attackedByBlack);
 
+        // --- Endgame scaling for a few drawn or nearly drawn material configurations (#403) ---
+        if (phase <= EndgameScale.MAX_PHASE) {
+            score = EndgameScale.apply(score, EndgameScale.factor(board));
+        }
+
         return Piece.isWhite(board.getActiveColor()) ? score : -score;
     }
 
@@ -361,6 +366,8 @@ public class Evaluator {
         int hanging = hangingPenalty(board, attackedByWhite, attackedByBlack);
 
         int rawScore = interpolated + pap + tempo + hanging;
+        int scaleFactor = phase <= EndgameScale.MAX_PHASE ? EndgameScale.factor(board) : EndgameScale.NONE;
+        rawScore = EndgameScale.apply(rawScore, scaleFactor);
         int finalScore = Piece.isWhite(board.getActiveColor()) ? rawScore : -rawScore;
 
         String fmt = "  %-18s mg=%+5d  eg=%+5d";
@@ -385,6 +392,9 @@ public class Evaluator {
         sb.append(String.format(fmtFlat, "pawn-atk taper", pap)).append('\n');
         sb.append(String.format(fmtFlat, "tempo", tempo)).append('\n');
         sb.append(String.format(fmtFlat, "hanging", hanging)).append('\n');
+        if (scaleFactor != EndgameScale.NONE) {
+            sb.append(String.format("  %-18s %d/%d\n", "endgame scale", scaleFactor, EndgameScale.NONE));
+        }
         sb.append(String.format("  %-18s %+d cp  (side-to-move relative)", "final", finalScore));
         return sb.toString();
     }

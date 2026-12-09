@@ -105,6 +105,26 @@ public final class PositionFeatures {
                      byte wS2, byte wS3,
                      byte bS2, byte bS3,
                      float fixedOffset) {
+        this(outcome, phase, indices, weights, wN, wB, wR, wQ, bN, bB, bR, bQ,
+             oppMgTaper, wS2, wS3, bS2, bS3, fixedOffset, 1.0f);
+    }
+
+    /**
+     * A constant multiplier of the whole evaluation: the production endgame scale factor over its denominator (#403),
+     * 1 for every position that is not in one of the scaled endings. No tuned parameter moves it.
+     */
+    final float scale;
+
+    PositionFeatures(float outcome, int phase,
+                     short[] indices, float[] weights,
+                     short wN, short wB, short wR, short wQ,
+                     short bN, short bB, short bR, short bQ,
+                     float oppMgTaper,
+                     byte wS2, byte wS3,
+                     byte bS2, byte bS3,
+                     float fixedOffset,
+                     float scale) {
+        this.scale = scale;
         this.fixedOffset = fixedOffset;
         this.outcome = outcome;
         this.phase   = phase;
@@ -184,7 +204,7 @@ public final class PositionFeatures {
             e += ((wScale * wS2 - bScale * bS2) * params[EvalParams.IDX_SHIELD_RANK2]
                 + (wScale * wS3 - bScale * bS3) * params[EvalParams.IDX_SHIELD_RANK3]) * oppMgTaper;
         }
-        return e;
+        return e * scale;
     }
 
     // =========================================================================
@@ -206,6 +226,8 @@ public final class PositionFeatures {
      * @param factor per-position error × sigmoid-derivative × K-factor
      */
     void accumulateGradient(double[] grad, double[] params, double factor) {
+        // The evaluation is scale * (the sum below), so every partial derivative carries the constant scale.
+        factor *= scale;
         // Linear terms: grad[i] += factor * weight_i
         for (int k = 0; k < indices.length; k++) {
             grad[indices[k]] += factor * weights[k];
@@ -248,6 +270,8 @@ public final class PositionFeatures {
      * into {@code diagH[]}, where {@code gnScale = 2 * (sigmoid*(1-sigmoid)*K*ln(10)/400)^2}.
      */
     void accumulateGaussNewtonDiag(double[] diagH, double[] params, double gnScale) {
+        // dEval/dParam carries the constant scale, so its square scales the curvature by scale squared.
+        gnScale *= (double) scale * scale;
         for (int k = 0; k < indices.length; k++) {
             double w = weights[k];
             diagH[indices[k]] += gnScale * w * w;

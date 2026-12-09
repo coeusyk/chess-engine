@@ -2,6 +2,7 @@ package coeusyk.game.chess.tuner;
 
 import coeusyk.game.chess.core.bitboard.AttackTables;
 import coeusyk.game.chess.core.eval.Attacks;
+import coeusyk.game.chess.core.eval.EndgameScale;
 import coeusyk.game.chess.core.eval.MopUp;
 import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.models.Piece;
@@ -282,7 +283,23 @@ public final class TunerEvaluator {
         // --- Hanging piece penalty (applied after phase interpolation, like tempo) ---
         score += hangingPenalty(pos, params);
 
-        return score;
+        // --- Endgame scaling (#403): the production EndgameScale, a fixed multiplier with no parameter ---
+        return EndgameScale.apply(score, endgameScaleFactor(pos, phase));
+    }
+
+    /**
+     * The production {@link EndgameScale} factor for this position, {@link EndgameScale#NONE} above the phase at which
+     * any case can match. It has no parameter of its own, so the feature objective carries it as a constant multiplier.
+     */
+    static int endgameScaleFactor(PositionData pos, int phase) {
+        if (phase > EndgameScale.MAX_PHASE) {
+            return EndgameScale.NONE;
+        }
+        return EndgameScale.factor(pos.getWhitePawns(), pos.getBlackPawns(),
+                pos.getWhiteKnights(), pos.getBlackKnights(),
+                pos.getWhiteBishops(), pos.getBlackBishops(),
+                pos.getWhiteRooks(), pos.getBlackRooks(),
+                pos.getWhiteQueens(), pos.getBlackQueens());
     }
 
     /**
@@ -999,7 +1016,8 @@ public final class TunerEvaluator {
                 oppMgTaper,
                 (byte) ksData[9],  (byte) ksData[10],
                 (byte) ksData[11], (byte) ksData[12],
-                mopUpOffset);
+                mopUpOffset,
+                (float) endgameScaleFactor(pos, phase) / EndgameScale.NONE);
     }
 
     /** Pieces bitboard accessor by type and color (feature extraction helper). */
