@@ -1,0 +1,100 @@
+{
+  "schema": "fixed-count-provenance/1",
+  "authoritative": false,
+  "authoritative_reason": "The Linux/WSL launcher is not qualified for authoritative SPRTs. Qualification is the staged protocol in the 2026-11-23 addendum to docs/engineering/investigations/2026-07-17-sprt-throughput-investigation.md. Use native Windows for any deciding result.",
+  "launcher": {
+    "file": "fixed_count_match.py",
+    "sha256": "4d4d8ae50e3c730e27546fc681530d88dbef72621c1c9a1bb1cab20a0a821345",
+    "git_commit": "96a3e5e709a7a470ffce477ddd5f6090ccd70dfc"
+  },
+  "platform": {
+    "system": "Linux",
+    "release": "6.18.33.2-microsoft-standard-WSL2",
+    "machine": "x86_64",
+    "python": "3.15.0",
+    "wsl": true,
+    "wsl_distro": "Ubuntu-D"
+  },
+  "java_version_line": "openjdk version \"21.0.13.1\" 2026-11-17",
+  "cutechess_version_line": "cutechess-cli 1.5.1",
+  "engines": {
+    "new": {
+      "file": "vex.jar",
+      "sha256": "02b2c2d80d38ea07bb3f2c7c1bc5d4e970f6f1bdf43ba5a7675f04cb5d659a78"
+    },
+    "old": {
+      "file": "vex.jar",
+      "sha256": "02b2c2d80d38ea07bb3f2c7c1bc5d4e970f6f1bdf43ba5a7675f04cb5d659a78"
+    }
+  },
+  "opening_book": {
+    "file": "noob_3moves.epd",
+    "sha256": "2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347"
+  },
+  "parameters": {
+    "tc": "5+0.05",
+    "games": 64,
+    "seed": 410001249,
+    "concurrency": 6,
+    "engine_threads": 1,
+    "opening_order": "random",
+    "new_options": [
+      "Hash=16"
+    ],
+    "old_options": [
+      "Hash=16"
+    ]
+  },
+  "argument_array_sha256": "ce192619956d1d4f9c4a743d7821a7064864d3e444e7783af906a5d36ea29b56",
+  "host": {
+    "cpu_count": 16,
+    "mem_total_kb": 15939224,
+    "swap_total_kb": 4194304,
+    "loadavg": "5.26 6.14 6.14 1/405 202644",
+    "pressure_cpu": "some avg10=0.00 avg60=0.16 avg300=0.59 total=28664298\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+    "pressure_memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+  },
+  "started_utc": "2026-12-09T16:26:40Z",
+  "finished_utc": "2026-12-09T16:29:22Z",
+  "exit_code": 0,
+  "cutechess": {
+    "file": "cutechess-cli",
+    "sha256": "271f9a3a526f0cbc69dd62be5ebef56d3101f5edd485179cd63e136acfc9dd43"
+  },
+  "param_overrides": {
+    "new": {
+      "file": "plus.txt",
+      "sha256": "5a086ce3d8816ec9588bc0d0deeaf30ffe210cab741f3960bd9ab598d18606dd"
+    },
+    "old": {
+      "file": "minus.txt",
+      "sha256": "28d5b25c0a4d4712801af879c9030167316d04d68e38257c4ecfd7e9317465f0"
+    }
+  },
+  "param_overrides_echo": {
+    "new": {
+      "applied": {
+        "RFP_MARGIN": 93,
+        "LMR_LOG_DIVISOR_X100": 197
+      },
+      "file_sha256": "5a086ce3d8816ec9588bc0d0deeaf30ffe210cab741f3960bd9ab598d18606dd"
+    },
+    "old": {
+      "applied": {
+        "RFP_MARGIN": 79,
+        "LMR_LOG_DIVISOR_X100": 108
+      },
+      "file_sha256": "28d5b25c0a4d4712801af879c9030167316d04d68e38257c4ecfd7e9317465f0"
+    }
+  },
+  "param_overrides_unchanged_after_run": true,
+  "completion": {
+    "state": "COMPLETE_CAP",
+    "games": 64,
+    "abandoned": 0,
+    "unterminated": 0,
+    "complete_pairs": 32,
+    "reasons": [],
+    "notes": []
+  }
+}
