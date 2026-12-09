@@ -203,6 +203,12 @@ public class Evaluator {
         mgScore += pawnMg;
         egScore += pawnEg;
 
+        // Passed pawns blocked by an enemy piece on the stop square lose part of the cached rank bonus.
+        long blockedPasser = PawnStructure.blockedPasserPacked(board.getWhitePawns(), board.getBlackPawns(),
+                board.getWhiteOccupancy(), board.getBlackOccupancy());
+        mgScore += (int) (blockedPasser >> 32);
+        egScore += (int) blockedPasser;
+
         mgScore += KingSafety.evaluatePawnShieldAndFiles(board, tempWhiteAttackWeight, tempBlackAttackWeight)
                  + KingSafety.safetyTablePenalty(tempWhiteAttackWeight)
                  - KingSafety.safetyTablePenalty(tempBlackAttackWeight);
@@ -346,8 +352,13 @@ public class Evaluator {
         int rbMg = (int)(rookBehind >> 32);
         int rbEg = (int) rookBehind;
 
-        int totalMg = mgMat + mobMg + pawnMg + kingSafetyMg + bpMg + r7Mg + rfMg + outMg + cpMg + backMg + rbMg;
-        int totalEg = egMat + mobEg + pawnEg + bpEg + r7Eg + rfEg + outEg + cpEg + backEg + rbEg;
+        long blockedPasser = PawnStructure.blockedPasserPacked(board.getWhitePawns(), board.getBlackPawns(),
+                board.getWhiteOccupancy(), board.getBlackOccupancy());
+        int blkMg = (int) (blockedPasser >> 32);
+        int blkEg = (int) blockedPasser;
+
+        int totalMg = mgMat + mobMg + pawnMg + blkMg + kingSafetyMg + bpMg + r7Mg + rfMg + outMg + cpMg + backMg + rbMg;
+        int totalEg = egMat + mobEg + pawnEg + blkEg + bpEg + r7Eg + rfEg + outEg + cpEg + backEg + rbEg;
 
         int phase = computePhase(board);
         int mopUp = MopUp.evaluate(board, phase);
@@ -371,6 +382,7 @@ public class Evaluator {
         sb.append(String.format(fmt, "mobility",        mobMg,       mobEg)).append('\n');
         sb.append(String.format(fmt, "pawn structure",  pawnMg,      pawnEg)).append('\n');
         sb.append(String.format(fmt, "  passed pawns",  pp[0],       pp[1])).append('\n');
+        sb.append(String.format(fmt, "  blocked passers", blkMg,        blkEg)).append('\n');
         sb.append(String.format(fmt, "king safety",     kingSafetyMg, 0)).append('\n');
         sb.append(String.format(fmt, "bishop pair",     bpMg,        bpEg)).append('\n');
         sb.append(String.format(fmt, "rook on 7th",     r7Mg,        r7Eg)).append('\n');
