@@ -255,6 +255,8 @@ public class UciApplication {
             }
         }
         boolean reportSearchTiming = java.util.Arrays.asList(args).contains("--bench-timing");
+        // Diagnostic only: adds a node accounting summary after the bench output, which is otherwise unchanged.
+        boolean reportNodeAccounting = java.util.Arrays.asList(args).contains("--bench-node-accounting");
         for (int i = 0; i < args.length; i++) {
             // --bench-raw: same 31-position suite/protocol as --bench, with the
             // per-node eval-timing instrumentation disabled (Phase 16 P16-2: a
@@ -270,7 +272,7 @@ public class UciApplication {
                     } catch (NumberFormatException ignored) {
                     }
                 }
-                app.runBench(depth, false, reportSearchTiming);
+                app.runBench(depth, false, reportSearchTiming, reportNodeAccounting);
                 return;
             }
             if ("--bench".equals(args[i])) {
@@ -282,7 +284,7 @@ public class UciApplication {
                     } catch (NumberFormatException ignored) {
                     }
                 }
-                app.runBench(depth, true, reportSearchTiming);
+                app.runBench(depth, true, reportSearchTiming, reportNodeAccounting);
                 return;
             }
         }
@@ -1430,19 +1432,27 @@ public class UciApplication {
     }
 
     private void runBench(int depth, boolean instrumentationEnabled, boolean reportSearchTiming) {
+        runBench(depth, instrumentationEnabled, reportSearchTiming, false);
+    }
+
+    private void runBench(int depth, boolean instrumentationEnabled, boolean reportSearchTiming,
+                          boolean reportNodeAccounting) {
         printSearchSwitchesEcho();
         if (!"NNUE".equals(evalType)) {
-            new BenchRunner().run(depth, null, "Classical", instrumentationEnabled, reportSearchTiming);
+            new BenchRunner().run(depth, null, "Classical", instrumentationEnabled, reportSearchTiming,
+                    reportNodeAccounting);
             return;
         }
         NnueNetwork network = resolveNnueNetworkForSearch();
         if (network == null) {
             // resolveNnueNetworkForSearch() already printed its own fallback info string.
-            new BenchRunner().run(depth, null, "Classical", instrumentationEnabled, reportSearchTiming);
+            new BenchRunner().run(depth, null, "Classical", instrumentationEnabled, reportSearchTiming,
+                    reportNodeAccounting);
             return;
         }
         new BenchRunner().run(depth, () -> new NnueEvaluator(network),
-                "NNUE (" + network.networkUuid() + ")", instrumentationEnabled, reportSearchTiming);
+                "NNUE (" + network.networkUuid() + ")", instrumentationEnabled, reportSearchTiming,
+                reportNodeAccounting);
     }
 
     private void printInfoLine(IterationInfo info) {

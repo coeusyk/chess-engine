@@ -75,6 +75,19 @@ public class Board {
         this.searchMode = enabled;
     }
 
+    // Diagnostic count of the make/unmake pairs that move generation runs to verify legality (en passant and castling in
+    // the packed generator, the king-exposure check of the list generator). Written only at those two rare sites, never
+    // in makeMove, and read by the node accounting of the search as a start-to-end difference.
+    private long legalityMakes = 0;
+
+    public void noteLegalityMake() {
+        legalityMakes++;
+    }
+
+    public long getLegalityMakes() {
+        return legalityMakes;
+    }
+
     // Incrementally maintained material+PST score (white minus black, before tapering).
     // Updated in makeMove, restored in unmakeMove, initialised in recomputeIncrementalScores().
     private int incMgScore = 0;

@@ -157,6 +157,25 @@ public class Searcher {
     private long phase21NonPvFutilitySkips;
     private long phase21NonPvLosingCaptureSkips;
 
+    // Node accounting (see NodeAccounting): plain counters over a whole search, reset once at its start and never read
+    // by the search itself. A search entry is counted at the top of alphaBeta, which is not where nodesVisited is.
+    private long acctAbEntries;
+    private long acctRootMakes;
+    private long acctAbMakes;
+    private long acctSingularMakes;
+    private long acctNullMakes;
+    private long acctQMakes;
+    private long acctHorizonToQ;
+    private long acctRazorQCalls;
+    private long acctRazorReturns;
+    private long acctRfpCuts;
+    private long acctTtCuts;
+    private long acctNullCuts;
+    private long acctSyzygyReturns;
+    private long acctDrawOrBoundary;
+    private long acctAbortReturns;
+    private long acctLegalityMakes;
+
     private TimeManager timeManager;
     private long searchStartNanos;
 
@@ -579,6 +598,17 @@ public class Searcher {
         return timeStats;
     }
 
+    /**
+     * Node accounting of the last search (a diagnostic, see {@link NodeAccounting}): an immutable copy of the counters
+     * joined with the node totals of that search's result.
+     */
+    public NodeAccounting nodeAccounting(SearchResult result) {
+        return new NodeAccounting(result.nodesVisited(), result.quiescenceNodes(), acctAbEntries, acctRootMakes, acctAbMakes,
+                acctSingularMakes, acctNullMakes, acctQMakes, acctHorizonToQ, acctRazorQCalls, acctRazorReturns,
+                acctRfpCuts, acctTtCuts, acctNullCuts, acctSyzygyReturns, acctDrawOrBoundary, acctAbortReturns,
+                acctLegalityMakes);
+    }
+
     public SearchResult searchDepth(Board board, int depth) {
         return iterativeDeepening(board, depth, () -> false);
     }
@@ -717,6 +747,23 @@ public class Searcher {
 
         aborted = false;
         timeStats.reset();
+        long legalityMakesBefore = board.getLegalityMakes();
+        acctAbEntries = 0;
+        acctRootMakes = 0;
+        acctAbMakes = 0;
+        acctSingularMakes = 0;
+        acctNullMakes = 0;
+        acctQMakes = 0;
+        acctHorizonToQ = 0;
+        acctRazorQCalls = 0;
+        acctRazorReturns = 0;
+        acctRfpCuts = 0;
+        acctTtCuts = 0;
+        acctNullCuts = 0;
+        acctSyzygyReturns = 0;
+        acctDrawOrBoundary = 0;
+        acctAbortReturns = 0;
+        acctLegalityMakes = 0;
         checkExtensionsApplied = 0;
         matingThreatExtensionsApplied = 0;
         singularExtensionsApplied = 0;
@@ -1010,6 +1057,7 @@ public class Searcher {
         }
 
         long accumulatorNanos = (evaluator instanceof NnueEvaluator ne ? ne.accumulatorUpdateNanos() : 0L) - accumulatorNanosBefore;
+        acctLegalityMakes = board.getLegalityMakes() - legalityMakesBefore;
 
         return new SearchResult(
             resultMove,
@@ -1181,6 +1229,7 @@ public class Searcher {
                         isExactRootScore(bestMove, bestScore, rootAlpha, rootBeta));
             }
 
+            acctRootMakes++;
             board.makeMove(move);
             evaluator.onMake(board, move.pack(), board.lastCapturedPiece());
             boolean fullWindowResearch = false;
@@ -1304,6 +1353,7 @@ public class Searcher {
             boolean inSingularitySearch
     ) {
         boolean isPvNode = beta - alpha > 1;
+        acctAbEntries++;
         // Count every alphaBeta invocation at entry, before horizon/draw/TT/abort
         // returns, including null-move, singularity, LMR and retry calls. Root
         // and direct quiescence calls are excluded; this is not nodesVisited.
@@ -1324,6 +1374,7 @@ public class Searcher {
 
         if ((nodeBudget != null && !nodeBudget.tryConsume()) || shouldStopHard.getAsBoolean()) {
             aborted = true;
+            acctAbortReturns++;
             return alpha;
         }
 
@@ -1331,9 +1382,11 @@ public class Searcher {
         // (Skip at root so searchRoot always returns a bestMove, never a raw draw score.)
         if (ply > 0) {
             if (board.isInsufficientMaterial()) {
+                acctDrawOrBoundary++;
                 return 0; // genuine draw — always neutral
             }
             if (board.isFiftyMoveRuleDraw()) {
+                acctDrawOrBoundary++;
                 // FIDE 9.6.2: a move that delivers checkmate wins even when it reaches the
                 // 100th halfmove. Only the rare checked-and-clock>=100 node pays for the
                 // legal-move check; ordinary nodes keep the O(1) draw test.
@@ -1343,6 +1396,7 @@ public class Searcher {
                 return contemptScore(board);
             }
             if (board.isRepetitionDraw()) {
+                acctDrawOrBoundary++;
                 return contemptScore(board);
             }
         }
@@ -1350,6 +1404,7 @@ public class Searcher {
         // Draws above are already exact. Past this point a node would index arrays sized for
         // MAX_PLY, so stop here and adjudicate it without searching deeper.
         if (ply >= MAX_SEARCH_PLY) {
+            acctDrawOrBoundary++;
             return boundaryScore(board, ply);
         }
 
@@ -1373,6 +1428,7 @@ public class Searcher {
                 currentExtensionsUsed++;
                 matingThreatExtensionsApplied++;
             } else {
+                acctHorizonToQ++;
                 return quiescence(board, alpha, beta, ply, 0, shouldStopHard);
             }
         }
@@ -1396,6 +1452,7 @@ public class Searcher {
         // fail low or fail high that is not part of the variation, so it still cuts.
         if (ttScore != null && !(isPvNode && ttScore > alpha && ttScore < beta)) {
             ttHits++;
+            acctTtCuts++;
             return ttScore;
         }
 
@@ -1407,6 +1464,7 @@ public class Searcher {
             WDLResult wdlResult = syzygyProber.probeWDL(board);
             if (wdlResult.valid()) {
                 int tbScore = wdlToScore(wdlResult.wdl());
+                acctSyzygyReturns++;
                 return tbScore;
             }
         }
@@ -1441,16 +1499,20 @@ public class Searcher {
         int reverseFutilityScore = reverseFutilityScore(board, ply, effectiveDepth, alpha, beta, isPvNode,
                 sideToMoveInCheck, inSingularitySearch, improving && ply > 2, staticEval);
         if (reverseFutilityScore != NO_REVERSE_FUTILITY_CUT) {
+            acctRfpCuts++;
             return reverseFutilityScore;
         }
 
         if (canApplyRazoring(effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck, staticEval)) {
+            acctRazorQCalls++;
             int qScore = quiescence(board, alpha, alpha + 1, ply, 0, shouldStopHard);
             if (aborted) {
+                acctAbortReturns++;
                 return alpha;
             }
 
             if (qScore <= alpha) {
+                acctRazorReturns++;
                 if (instrumentationEnabled && !isPvNode) phase21NonPvRazoringReturns++;
                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
                     phase21WideRazoringReturns++;
@@ -1462,6 +1524,7 @@ public class Searcher {
         if (nullMovePruningEnabled && canApplyNullMove(board, effectiveDepth, previousMoveWasNull, beta,
                 sideToMoveInCheck, staticEval)) {
             int nullReduction = effectiveDepth > 6 ? 3 : 2;
+            acctNullMakes++;
             Board.NullMoveState nullMoveState = board.makeNullMove();
             evaluator.onMakeNull();
             int nullScore = -alphaBeta(
@@ -1480,11 +1543,13 @@ public class Searcher {
             board.unmakeNullMove(nullMoveState);
 
             if (aborted) {
+                acctAbortReturns++;
                 return alpha;
             }
 
             if (nullScore >= beta) {
                 nullMoveCutoffs++;
+                acctNullCuts++;
                 return beta;
             }
         }
@@ -1602,6 +1667,7 @@ public class Searcher {
                 continue;
             }
 
+            acctAbMakes++;
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
 
@@ -2060,6 +2126,7 @@ public class Searcher {
             }
 
             searchedAlternative = true;
+            acctSingularMakes++;
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
             int score = -alphaBeta(
@@ -2357,6 +2424,7 @@ public class Searcher {
             int bestScore = -MATE_SCORE;
             for (int qi = 0; qi < legalCount; qi++) {
                 int move = legalMoves[qi];
+                acctQMakes++;
                 board.makeMove(move);
                 evaluator.onMake(board, move, board.lastCapturedPiece());
                 int score = -quiescence(board, -beta, -alpha, ply + 1, qPly + 1, shouldStopHard);
@@ -2438,6 +2506,7 @@ public class Searcher {
                 }
             }
 
+            acctQMakes++;
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
             int score = -quiescence(board, -beta, -alpha, ply + 1, qPly + 1, shouldStopHard);
@@ -2500,6 +2569,7 @@ public class Searcher {
                 }
             }
 
+            acctQMakes++;
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
             int score = -quiescence(board, -beta, -alpha, ply + 1, qPly + 1, shouldStopHard);
