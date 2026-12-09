@@ -52,11 +52,19 @@ public final class QuietHistory {
         return SIDE_AWARE && Piece.color(movingPiece) == Piece.Black ? type + 7 : type;
     }
 
+    /** Countermoves share this table's lifetime: per game, per search thread, cleared with it. */
+    private final CounterMoveTable counterMoves = new CounterMoveTable();
+
+    CounterMoveTable counterMoves() {
+        return counterMoves;
+    }
+
     /** Forgets everything, for a new game or a changed evaluator. */
     public void clear() {
         for (int[] row : table) {
             Arrays.fill(row, 0);
         }
+        counterMoves.clear();
     }
 
     /** The history bonus for a cutoff found at {@code depth}. */

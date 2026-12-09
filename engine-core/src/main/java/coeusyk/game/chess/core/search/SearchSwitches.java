@@ -47,6 +47,7 @@ public final class SearchSwitches {
         QUIET_HIST("quiet_hist"),
         Q_DELTA("q_delta"),
         Q_SEE("q_see"),
+        COUNTERMOVE("countermove"),
         PARTIAL_ROOT("partialroot");
 
         private final String key;
