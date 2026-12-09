@@ -33,13 +33,36 @@ public final class PawnStructure {
         }
     }
 
+    /** Packs a middlegame and an endgame score into one long: mg in the high 32 bits, eg in the low 32 bits. */
+    private static long pack(int mg, int eg) {
+        return (((long) mg) << 32) | (eg & 0xffffffffL);
+    }
+
+    static int unpackMg(long packed) {
+        return (int) (packed >> 32);
+    }
+
+    static int unpackEg(long packed) {
+        return (int) packed;
+    }
+
+    /** Pawn-structure score [mg, eg] as an array. Allocates; for tests and {@code explainEval}, not the search path. */
     public static int[] evaluate(long whitePawns, long blackPawns) {
+        long packed = evaluatePacked(whitePawns, blackPawns);
+        return new int[]{unpackMg(packed), unpackEg(packed)};
+    }
+
+    /**
+     * Pawn-structure score (white minus black) packed as in {@link #pack}: unpack with {@link #unpackMg} and
+     * {@link #unpackEg}. Allocation-free, used on the pawn-hash miss path.
+     */
+    static long evaluatePacked(long whitePawns, long blackPawns) {
         int mg = 0, eg = 0;
 
-        int[] wp = passedPawnScores(whitePawns, blackPawns, true);
-        int[] bp = passedPawnScores(blackPawns, whitePawns, false);
-        mg += wp[0] - bp[0];
-        eg += wp[1] - bp[1];
+        long wp = passedPawnScores(whitePawns, blackPawns, true);
+        long bp = passedPawnScores(blackPawns, whitePawns, false);
+        mg += unpackMg(wp) - unpackMg(bp);
+        eg += unpackEg(wp) - unpackEg(bp);
 
         int wi = isolatedCount(whitePawns);
         int bi = isolatedCount(blackPawns);
@@ -51,10 +74,10 @@ public final class PawnStructure {
         mg -= (wd - bd) * EvalParams.DOUBLED_MG;
         eg -= (wd - bd) * EvalParams.DOUBLED_EG;
 
-        return new int[]{mg, eg};
+        return pack(mg, eg);
     }
 
-    private static int[] passedPawnScores(long friendly, long enemy, boolean white) {
+    private static long passedPawnScores(long friendly, long enemy, boolean white) {
         int mg = 0, eg = 0;
         long[] masks = white ? WHITE_PASSED_MASKS : BLACK_PASSED_MASKS;
         long temp = friendly;
@@ -68,7 +91,7 @@ public final class PawnStructure {
             }
             temp &= temp - 1;
         }
-        return new int[]{mg, eg};
+        return pack(mg, eg);
     }
 
     /**
@@ -77,9 +100,9 @@ public final class PawnStructure {
      * the passed-pawn contribution as a separate line from the overall pawn-structure total.
      */
     public static int[] passedPawnResult(long whitePawns, long blackPawns) {
-        int[] wp = passedPawnScores(whitePawns, blackPawns, true);
-        int[] bp = passedPawnScores(blackPawns, whitePawns, false);
-        return new int[]{wp[0] - bp[0], wp[1] - bp[1]};
+        long wp = passedPawnScores(whitePawns, blackPawns, true);
+        long bp = passedPawnScores(blackPawns, whitePawns, false);
+        return new int[]{unpackMg(wp) - unpackMg(bp), unpackEg(wp) - unpackEg(bp)};
     }
 
     private static int isolatedCount(long pawns) {

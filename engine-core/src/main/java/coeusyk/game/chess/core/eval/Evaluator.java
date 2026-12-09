@@ -191,9 +191,9 @@ public class Evaluator {
             pawnEg = pawnTableEg[pawnIdx];
         } else {
             if (pawnHashStatsEnabled) pawnTableMisses++;
-            int[] pawnStructure = PawnStructure.evaluate(board.getWhitePawns(), board.getBlackPawns());
-            pawnMg = pawnStructure[0];
-            pawnEg = pawnStructure[1];
+            long pawnStructure = PawnStructure.evaluatePacked(board.getWhitePawns(), board.getBlackPawns());
+            pawnMg = PawnStructure.unpackMg(pawnStructure);
+            pawnEg = PawnStructure.unpackEg(pawnStructure);
             pawnTableKeys[pawnIdx] = pawnKey;
             pawnTableMg[pawnIdx]   = pawnMg;
             pawnTableEg[pawnIdx]   = pawnEg;
