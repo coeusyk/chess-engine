@@ -53,8 +53,9 @@ class NodeCountRegressionTest {
         {24, 16, 0},
         {11, 51, 1581},
     };
-    // The blockade correction moved the fourth position from Rb4-f4 with 14 to Ka5-a6 with 0 at depth 8 (Rb4-f4 is still the
-    // move at depths 6, 7, 9, 10 and 12) and the score of the fifth from 1567 to 1581 with the same move.
+    // The blockade correction moved the fourth position from Rb4-f4 with 14 to Ka5-a6 with 0 at depth 8. This is a depth-8
+    // outlier, not a tie: the candidate plays Rb4xf4 at depths 6, 7, 9, 10 and 12 (+6, +4, +26, +26, +61) and Ka5-a6 only at
+    // depth 8, and the node count goes from 2729 to 3893. The fifth score moved from 1567 to 1581 with the same move.
 
     @Test
     void nodeCountsAreStableForPhase21Pvs() {
