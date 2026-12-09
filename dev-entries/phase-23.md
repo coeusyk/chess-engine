@@ -636,6 +636,30 @@ Native Windows, 2026-12-07, against develop (e0db9ad, engine sources equal to 72
 
 **Findings and recommendation:** The planted defect is confirmed as a loss of more than 99.75 Elo on the measured match, so the rule of the stage table does not stop the workstream. The estimate of the deficit is wide (about -191 to -70 Elo), so the true size of the defect is not established by this match: a true deficit near the lower end of the interval would give the recovery stage a smaller target than the proposal assumed, and the end match of stage 4 would then judge recovery against that smaller deficit. The result is one 100 game match and does not qualify the loop (`run`), whose iterations have not played a real game. A pass authorizes the proposal of stage 3 only. Stage 3 (the recovery loop) needs its own owner approval and is not launched.
 
+### [2026-12-09] SPSA recovery loop, stage 3 of the #410 qualification (COMPLETE; PR on `research/spsa-recovery-loop`)
+
+**Built:** Evidence only, in `docs/engineering/investigations/2026-12-09-spsa-recovery-loop-data/` (`MANIFEST.md`, `SHA256SUMS` of 166 files) and the stage status in `docs/engineering/spsa-tuning-loop.md`. No engine, tool or tuning config changed.
+
+**Decisions Made:** Approved by the owner on 2026-12-09 with the preregistered recovery configuration, the 2,000 game cap and a 2.4 h hard stop, and nothing was changed from intermediate results. The run reused stage 2's run folder, jar (`02b2c2d8...`, develop `9007e11`), byte-identical config (`f0c06b19...`) and opening book, so that stage 4 reads the final vector from the same log. The host had rebooted since stage 2, so the coordination lock folder was created again before the launch. The hard stop watcher writes the stop file of the newest iteration log, since a stop of the loop is a stop of its current match. It was not needed.
+
+**Broke / Fixed:** Nothing broke. The launcher exported `CUTECHESS` explicitly (the cause of stage 2's empty first attempt).
+
+**Measurements:** 31 of 31 iterations, 1,984 games counted, 0 discarded, 16 unspent, 0 time forfeits, 0 illegal moves. First game 15:38:24Z, `run_end` 17:02:12Z (83.8 min, 1,420 games per hour including the per-iteration overhead). Host preflight mean CPU 2.12 percent and free RAM 11,501 MiB. During the run free host RAM was at least 6,742 MiB, VM available memory at least 9,083 MiB and swap 0. Theta of `LMR_LOG_DIVISOR_X100` went from -1.0 (value 50) to +0.090 after iteration 31, crossing production at iteration 26. `RFP_MARGIN` stayed between -0.07 and +0.36. Final vector `LMR_LOG_DIVISOR_X100` 176 and `RFP_MARGIN` 86.
+
+**Findings and recommendation:** The loop ran to its budget on real games with no discard and moved the planted parameter from 50 to 176, against production 170. Single iterations swing by up to about 120 Elo at 64 games, so the trajectory carries no Elo estimate. Recovery is judged by stage 4 alone (400 games of the final vector against production, at least half of the defect recovered and within 28 Elo of equal or better). Stage 4 was approved the same day and runs after the native release SPRT.
+
+### [2026-12-09] SPSA end vector match, stage 4 of the #410 qualification (PASS; #410 concluded)
+
+**Built:** Evidence in `docs/engineering/investigations/2026-12-09-spsa-end-match-data/` (`MANIFEST.md`, `SHA256SUMS`). Section 6 of `docs/engineering/spsa-tuning-loop.md` gives the stage results, and a new section 8 states the qualified operating conditions and what the qualification does not cover.
+
+**Decisions Made:** Approved by the owner on 2026-12-09 with the frozen exported vector, the preregistered 400 game match, seed 20261203 and unchanged acceptance criteria. It ran only after the native cumulative SPRT had ended, and its host preflight passed at the first attempt (CPU 3.35 percent, 16,866 MiB free). The vector was read by the tool from stage 3's `run_end` record. The qualification values 176 and 86 are not promoted into production.
+
+**Broke / Fixed:** Nothing broke.
+
+**Measurements:** End vector (`LMR_LOG_DIVISOR_X100` 176, `RFP_MARGIN` 86) against production (170, 80): 120 wins, 124 losses, 156 draws, 49.5 percent, Elo -3.5 +/- 26.6, `COMPLETE_CAP`, 200 complete pairs, 0 time forfeits. `tuning_qualification.py planted` printed `PASS end vector -3.5 Elo against production over 400 games; recovered 123.5 of 127.0 (needs 63.5, met); floor -28.5 (met)` and passed the stage 2 confirmation again. 16.6 min, host free memory at least 12,264 MiB, no swap. All four stages used 3,484 games of the 3,500 cap.
+
+**Findings and recommendation:** All acceptance criteria of #410 are met: the optimizer choice is recorded with its synthetic comparison (#443); the null match (50.50 percent over 1,000 games) and the planted-defect run (127.0 Elo confirmed, 123.5 recovered, end vector within the floor) pass their preregistered rules with valid archived evidence; and the CLOP route is marked unqualified. The loop is qualified for SPSA runs under the conditions of section 8 of the loop document: the settings and budget used, 5+0.05 with one thread and Hash 16, qualified WSL2 with the monitor. Small effects, many parameters at once and other match conditions are not covered. Sizing the group runs in Horizon and Equilibrium is the next decision and needs its own approval.
+
 ### [2026-12-09] Texel selection ranked on production evaluator MSE (#411; no game, no promotion)
 
 **Built:** Branch `fix/texel-production-ranked-selection` from develop `c2ea26d`. `SelectionProtocol.select` scores the start, every reached checkpoint and the final iterate with the production evaluator through an injected `ProductionScorer` (`productionMse` in a run) after all tuner-side scores, and selects the lowest production MSE. `Candidate` carries `tunerMse` and `productionMse`. The report lists both per candidate, and the two separate re-score lines are removed. New test `theProductionScoreDecidesAndEveryReachedCheckpointIsScored`. Note `docs/engineering/investigations/2026-12-09-texel-production-ranked-selection.md` with its data folder. Section 4.2 of the v0.7.0 assessment is updated.

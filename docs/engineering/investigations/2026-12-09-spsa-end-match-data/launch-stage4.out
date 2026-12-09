@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-09T17:26:37Z",
+  "window_samples": 30,
+  "host_cpu_mean_pct": 3.354,
+  "host_cpu_max_pct": 24.922648,
+  "host_ram_free_min_mib": 16866.0,
+  "thresholds": {
+    "host_cpu_mean_pct_max": 15.0,
+    "host_ram_free_min_mib": 4096.0
+  },
+  "vm_mem_available_mib": 13253.4,
+  "vm_swap_used_kb": 0,
+  "passed": true
+}
+end: NEW 120-124-156 against OLD over 400 games (0 time forfeits and 0 illegal moves, counted as results here); archived in end/
