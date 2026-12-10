@@ -49,6 +49,12 @@ public class BenchMain {
     };
 
     public static void main(String[] args) {
+        try {
+            UciApplication.printSearchSwitchesEcho();
+        } catch (IllegalArgumentException e) {
+            System.err.println("error: " + e.getMessage());
+            System.exit(2);
+        }
         int depth = DEFAULT_DEPTH;
         for (int i = 0; i < args.length - 1; i++) {
             if ("--depth".equals(args[i])) {

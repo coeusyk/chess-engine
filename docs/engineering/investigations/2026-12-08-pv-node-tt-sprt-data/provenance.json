@@ -1,0 +1,85 @@
+{
+  "schema": "sprt-linux-provenance/1",
+  "authoritative": false,
+  "authoritative_reason": "The Linux/WSL launcher is not qualified for authoritative SPRTs. Qualification is the staged protocol in the 2026-11-23 addendum to docs/engineering/investigations/2026-07-17-sprt-throughput-investigation.md. Use native Windows for any deciding result.",
+  "launcher": {
+    "file": "sprt_linux.py",
+    "sha256": "78d3f513334e00b905c114247781fd1a9bc680406241abb8c3b35dee01bc9279",
+    "git_commit": "6d37b1b695224fcfef7cedd3e5c4a037084b8a32"
+  },
+  "platform": {
+    "system": "Linux",
+    "release": "6.18.33.2-microsoft-standard-WSL2",
+    "machine": "x86_64",
+    "python": "3.15.0",
+    "wsl": true,
+    "wsl_distro": "Ubuntu-D"
+  },
+  "java_version_line": "openjdk version \"21.0.13.1\" 2026-11-17",
+  "cutechess_version_line": "cutechess-cli 1.5.1",
+  "engines": {
+    "new": {
+      "file": "vex-new.jar",
+      "sha256": "286e1d0e1c2f882157861cc757bd15e507835ed2f4beb84e867c287e72fba4cc"
+    },
+    "old": {
+      "file": "vex-old.jar",
+      "sha256": "a729c68a56bb8383a287512770bc579c9e97acc85f3fbadd07aae0fa6cfa4089"
+    }
+  },
+  "opening_book": {
+    "file": "noob_3moves.epd",
+    "sha256": "2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347"
+  },
+  "parameters": {
+    "tc": "5+0.05",
+    "concurrency": 6,
+    "engine_threads": 1,
+    "elo0": -10.0,
+    "elo1": 0.0,
+    "alpha": 0.05,
+    "beta": 0.05,
+    "max_games": 8000,
+    "opening_order": "random",
+    "seed": 453,
+    "new_options": [
+      "Hash=16"
+    ],
+    "old_options": [
+      "Hash=16"
+    ]
+  },
+  "argument_array_sha256": "e545de5da30fbe0206c961c0a6921f64824fbf01829db64cb1889d5bcbbfecf1",
+  "host": {
+    "cpu_count": 16,
+    "mem_total_kb": 15939220,
+    "swap_total_kb": 4194304,
+    "loadavg": "0.04 0.79 2.96 1/561 2164818",
+    "pressure_cpu": "some avg10=0.00 avg60=0.00 avg300=0.00 total=64896292\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+    "pressure_memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=3834736\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3788312"
+  },
+  "started_utc": "2026-12-08T15:14:59Z",
+  "finished_utc": "2026-12-08T16:05:33Z",
+  "exit_code": 0,
+  "completion": {
+    "state": "COMPLETE_BOUNDARY",
+    "games": 1280,
+    "abandoned": 0,
+    "unterminated": 5,
+    "complete_pairs": 639,
+    "reasons": [],
+    "notes": [
+      "5 game(s) were still in flight when the boundary was reached"
+    ]
+  },
+  "postprocess": {
+    "schema": "postprocess-status/1",
+    "mode": "light",
+    "ok": true,
+    "error": null,
+    "output_dir": "match.postprocess",
+    "games": 1285,
+    "quarantine_count": 0,
+    "manifest_sha256": "83ee94b4919be6ecfd870ffb988ae16e35561251b2f9af0285b619ee8260b842"
+  }
+}

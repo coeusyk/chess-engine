@@ -617,11 +617,10 @@ public final class EvalParams {
             p[IDX_PASSED_MG_START + i] = passedMg[i + 1];
             p[IDX_PASSED_EG_START + i] = passedEg[i + 1];
         }
-        // PawnStructure keeps these four private (ISOLATED_MG/EG, DOUBLED_MG/EG).
-        p[IDX_ISOLATED_MG] = 14;
-        p[IDX_ISOLATED_EG] = 7;
-        p[IDX_DOUBLED_MG]  = 0;
-        p[IDX_DOUBLED_EG]  = 13;
+        p[IDX_ISOLATED_MG] = coeusyk.game.chess.core.eval.EvalParams.ISOLATED_MG;
+        p[IDX_ISOLATED_EG] = coeusyk.game.chess.core.eval.EvalParams.ISOLATED_EG;
+        p[IDX_DOUBLED_MG]  = coeusyk.game.chess.core.eval.EvalParams.DOUBLED_MG;
+        p[IDX_DOUBLED_EG]  = coeusyk.game.chess.core.eval.EvalParams.DOUBLED_EG;
 
         // --- King safety ---
         p[IDX_SHIELD_RANK2]   = coeusyk.game.chess.core.eval.EvalParams.SHIELD_RANK2;

@@ -4,12 +4,6 @@ public final class PawnStructure {
 
     private PawnStructure() {}
 
-    private static final int ISOLATED_MG = 14;
-    private static final int ISOLATED_EG = 7;
-
-    private static final int DOUBLED_MG = 0;
-    private static final int DOUBLED_EG = 13;
-
     private static final long NOT_A_FILE = ~0x0101010101010101L;
     private static final long NOT_H_FILE = ~0x8080808080808080L;
 
@@ -49,13 +43,13 @@ public final class PawnStructure {
 
         int wi = isolatedCount(whitePawns);
         int bi = isolatedCount(blackPawns);
-        mg -= (wi - bi) * ISOLATED_MG;
-        eg -= (wi - bi) * ISOLATED_EG;
+        mg -= (wi - bi) * EvalParams.ISOLATED_MG;
+        eg -= (wi - bi) * EvalParams.ISOLATED_EG;
 
         int wd = doubledCount(whitePawns);
         int bd = doubledCount(blackPawns);
-        mg -= (wd - bd) * DOUBLED_MG;
-        eg -= (wd - bd) * DOUBLED_EG;
+        mg -= (wd - bd) * EvalParams.DOUBLED_MG;
+        eg -= (wd - bd) * EvalParams.DOUBLED_EG;
 
         return new int[]{mg, eg};
     }

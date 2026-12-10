@@ -30,9 +30,11 @@ What differs, on purpose:
 - The informational White/Black colour-balance printout is not reproduced. It never affects
   stopping.
 - It can write a provenance record (`--provenance-path`), see `build_provenance`. The record says
-  `authoritative: false`. WSL has not been qualified for authoritative SPRTs; results from this
-  launcher are exploratory until the staged qualification in the addendum has been done and the
-  policy (CLAUDE.md section 6) has been changed by its owner. Nothing here changes that policy.
+  `authoritative: true` only when the launcher itself runs on native Windows (not under WSL), the
+  platform CLAUDE.md section 6 requires for deciding runs, as `fixed_count_match.py` and
+  `external_match.py` already decide. Run under Linux or WSL it says `authoritative: false`: a
+  qualified WSL2 run is recorded as "WSL, qualified" under the controls of CLAUDE.md section 6,
+  and nothing here changes that policy.
 
 It launches no games unless it is run without `--prepare-only`. Importing it has no effect;
 `main()` runs only when this file is executed.
@@ -48,6 +50,7 @@ import json
 import math
 import os
 import platform
+import re
 import shutil
 import signal
 import subprocess
@@ -66,6 +69,7 @@ AUTHORITATIVE_REASON = (
     "protocol in the 2026-11-23 addendum to docs/engineering/investigations/"
     "2026-07-17-sprt-throughput-investigation.md. Use native Windows for any deciding result."
 )
+NATIVE_WINDOWS_REASON = "Native Windows, the platform CLAUDE.md section 6 requires for deciding runs."
 
 
 class LauncherError(Exception):
@@ -105,18 +109,33 @@ def max_games_for(max_games: int, min_games: int) -> int:
     return 20000
 
 
+def check_jvm_args(jvm_args: Sequence[str]) -> Sequence[str]:
+    """Only `-Dname=value` system properties are accepted, so a typo cannot become a different JVM flag. The name and
+    the value must be non-empty and nothing may be whitespace. sprt.ps1 applies the same rule."""
+    for a in jvm_args:
+        if not re.fullmatch(r"-D[^=\s]+=\S+", a):
+            raise LauncherError("A JVM argument must be a -Dname=value system property with a non-empty name and "
+                                f"value and no whitespace, got {a!r}.")
+    return jvm_args
+
+
 def build_arguments(java: str, new_jar: str, old_jar: str, tc: str, max_games: int, elo0: float,
                     elo1: float, alpha: float, beta: float, concurrency: int, engine_threads: int,
                     new_options: Sequence[str], old_options: Sequence[str], pgn_out: str,
-                    openings_file: Optional[str], opening_order: str, seed: Optional[int] = None) -> List[str]:
+                    openings_file: Optional[str], opening_order: str, seed: Optional[int] = None,
+                    new_jvm_args: Sequence[str] = (), old_jvm_args: Sequence[str] = ()) -> List[str]:
     """The cutechess argument array, in the order sprt.ps1 builds it. `seed` is opt-in (#319): absent by
-    default, so the arguments of every existing run are unchanged, and `-srand N` is appended last when given."""
-    def engine(name: str, jar: str, options: Sequence[str]) -> List[str]:
+    default, so the arguments of every existing run are unchanged, and `-srand N` is appended last when given.
+    `new_jvm_args` and `old_jvm_args` are opt-in (#412): `-D` system properties placed between
+    `--add-modules jdk.incubator.vector` and `-jar`, which is how a search feature is switched off for one side
+    (`-Dvex.off=lmr`). Empty by default, so the arguments of every existing run are unchanged."""
+    def engine(name: str, jar: str, options: Sequence[str], jvm_args: Sequence[str]) -> List[str]:
         return (["-engine", f"name={name}", f"cmd={java}", "arg=--add-modules",
-                 "arg=jdk.incubator.vector", "arg=-jar", f"arg={jar}", "proto=uci",
-                 f"option.Threads={engine_threads}"] + [f"option.{o}" for o in options])
+                 "arg=jdk.incubator.vector"] + [f"arg={a}" for a in check_jvm_args(jvm_args)]
+                + ["arg=-jar", f"arg={jar}", "proto=uci", f"option.Threads={engine_threads}"]
+                + [f"option.{o}" for o in options])
 
-    args = engine("NEW", new_jar, new_options) + engine("OLD", old_jar, old_options)
+    args = engine("NEW", new_jar, new_options, new_jvm_args) + engine("OLD", old_jar, old_options, old_jvm_args)
     args += [
         "-each", f"tc={tc}",
         "-games", str(max_games),
@@ -158,6 +177,32 @@ def load_match_validation():
     sys.modules["match_validation"] = module
     spec.loader.exec_module(module)
     return module
+
+
+def run_postprocess(pgn_out: str, jar: str, record: Optional[dict] = None) -> dict:
+    """The lightweight PGN pass (tools/sprt_pgn_pipeline.py, mode light) for a run whose verdict is already valid.
+
+    It is a separate fact from the verdict: whatever happens here is returned and recorded as a status, never raised, so a
+    broken replay tool cannot turn a valid match into a failed one or hide its evidence. Stockfish and corpus extraction are
+    not part of it."""
+    try:
+        spec = importlib.util.spec_from_file_location("sprt_pgn_pipeline", SCRIPT_DIR / "sprt_pgn_pipeline.py")
+        if spec is None or spec.loader is None:
+            raise LauncherError("tools/sprt_pgn_pipeline.py is missing")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules["sprt_pgn_pipeline"] = module
+        spec.loader.exec_module(module)
+        status = module.postprocess_run(Path(pgn_out), Path(jar))
+    except KeyboardInterrupt:  # Ctrl-C ends this pass only; the verdict is already decided and must still be saved
+        status = {"schema": "postprocess-status/1", "mode": "light", "ok": False, "error": "interrupted"}
+    except Exception as error:  # noqa: BLE001
+        # the type only: the message of a failed import or open can carry a host path
+        status = {"schema": "postprocess-status/1", "mode": "light", "ok": False, "error": type(error).__name__}
+    if record is not None:
+        record["postprocess"] = status
+    print("Post-processing: " + (f"done ({status.get('output_dir')})" if status["ok"]
+                                 else f"FAILED, the match verdict is unaffected ({status['error']})"))
+    return status
 
 
 def file_sha256(path: Path) -> str:
@@ -222,11 +267,13 @@ def build_provenance(*, launcher_path: Path, new_jar: Path, old_jar: Path, openi
                      cutechess_line: Optional[str], host: Dict[str, Any], wsl: bool,
                      launcher_git_commit: Optional[str], started_utc: str) -> Dict[str, Any]:
     """The provenance record. File names and hashes only: no absolute path is recorded (the
-    argument manifest, which sprt.ps1 also writes, necessarily has them)."""
+    argument manifest, which sprt.ps1 also writes, necessarily has them). Authoritative exactly
+    when the launcher runs on native Windows."""
+    native_windows = platform.system() == "Windows" and not wsl
     return {
         "schema": PROVENANCE_SCHEMA,
-        "authoritative": False,
-        "authoritative_reason": AUTHORITATIVE_REASON,
+        "authoritative": native_windows,
+        "authoritative_reason": NATIVE_WINDOWS_REASON if native_windows else AUTHORITATIVE_REASON,
         "launcher": {"file": launcher_path.name, "sha256": file_sha256(launcher_path),
                      "git_commit": launcher_git_commit},
         "platform": {"system": platform.system(), "release": platform.release(),
@@ -318,6 +365,10 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
                    help="Opt-in: pass -srand N so the opening order can be replayed. Recorded in the provenance.")
     p.add_argument("--new-option", action="append", default=[], metavar="NAME=VALUE")
     p.add_argument("--old-option", action="append", default=[], metavar="NAME=VALUE")
+    p.add_argument("--new-jvm-arg", action="append", default=[], metavar="-DNAME=VALUE",
+                   help="Opt-in: a -D system property for the NEW engine JVM only, e.g. -Dvex.off=lmr (#412).")
+    p.add_argument("--old-jvm-arg", action="append", default=[], metavar="-DNAME=VALUE",
+                   help="Opt-in: a -D system property for the OLD engine JVM only.")
     for side in ("new", "old"):
         p.add_argument(f"--{side}-nnue-uuid", default="")
         p.add_argument(f"--{side}-nnue-sha256", default="")
@@ -368,7 +419,7 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
     max_games = max_games_for(args.max_games, args.min_games)
     cc_args = build_arguments(java, new_jar, old_jar, args.tc, max_games, args.elo0, args.elo1, alpha, beta,
                               args.concurrency, args.engine_threads, args.new_option, args.old_option,
-                              pgn_out, book, args.opening_order, args.seed)
+                              pgn_out, book, args.opening_order, args.seed, args.new_jvm_arg, args.old_jvm_arg)
 
     if args.prepare_only and not args.argument_manifest_path:
         raise LauncherError("--prepare-only requires --argument-manifest-path.")
@@ -416,6 +467,8 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
                       "elo0": args.elo0, "elo1": args.elo1, "alpha": alpha, "beta": beta, "max_games": max_games,
                       "opening_order": args.opening_order,
                       **({"seed": args.seed} if args.seed is not None else {}),
+                      **({"new_jvm_args": args.new_jvm_arg} if args.new_jvm_arg else {}),
+                      **({"old_jvm_args": args.old_jvm_arg} if args.old_jvm_arg else {}),
                       "new_options": [redact_option(o) for o in args.new_option],
                       "old_options": [redact_option(o) for o in args.old_option]}
         provenance = build_provenance(
@@ -470,6 +523,10 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
                                     "unterminated": verdict.unterminated, "complete_pairs": verdict.complete_pairs,
                                     "reasons": verdict.reasons, "notes": verdict.notes}
     stopped_valid = bool(stop) and record_stop(stop, verdict, provenance)
+    if verdict.success:  # after the verdict, never part of it
+        if provenance is not None:
+            write_json(Path(args.provenance_path), provenance)  # the verdict is on disk before anything optional runs
+        run_postprocess(pgn_out, new_jar, provenance)
     if provenance is not None:
         write_json(Path(args.provenance_path), provenance)
     print(f"\nCompletion: {verdict.describe()}")
@@ -497,6 +554,55 @@ def kill_tree(process: subprocess.Popen) -> None:
             pass
     if process.poll() is None:
         process.kill()
+
+
+def attach_job(process: subprocess.Popen):
+    """Windows only: puts cutechess-cli in a Job Object, so its engines stay reachable after it dies (taskkill /T walks
+    parent links, and a dead parent has none). Returns the job handle, or None when there is none. The engines start
+    after cutechess-cli has parsed its arguments, which is long after this call."""
+    if os.name != "nt":
+        return None
+    import ctypes
+    kernel = ctypes.windll.kernel32  # type: ignore[attr-defined]
+    kernel.CreateJobObjectW.restype = ctypes.c_void_p
+    kernel.AssignProcessToJobObject.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+    return job_for(int(process._handle), kernel)  # type: ignore[attr-defined]
+
+
+def job_for(process_handle: int, kernel) -> Any:
+    """Creates a Job Object and assigns the process to it. Fails closed: without the job the engines could be left running if
+    cutechess-cli dies, so a failure raises LauncherError (the caller stops the process), and a job that was created is
+    closed first. `kernel` is the Windows kernel32 API, passed in so the failure paths can be tested anywhere."""
+    job = kernel.CreateJobObjectW(None, None)
+    if not job:
+        raise LauncherError(f"Could not create a Windows Job Object (error {kernel.GetLastError()}), so cutechess-cli was "
+                            "stopped: its engines could be left running if it died. Run the launcher from a normal console "
+                            "session and not inside a job that forbids creating one.")
+    if not kernel.AssignProcessToJobObject(job, process_handle):
+        error = kernel.GetLastError()
+        kernel.CloseHandle(job)
+        raise LauncherError(f"Could not put cutechess-cli in a Windows Job Object (error {error}), so it was stopped: its "
+                            "engines could be left running if it died. A job that forbids nesting, or a policy on this "
+                            "host, can cause this.")
+    return job
+
+
+def sweep_descendants(process: subprocess.Popen, job=None) -> None:
+    """Kills whatever cutechess-cli started and left behind, after cutechess-cli itself has gone or been killed. It reaches
+    only that process group (POSIX) or job (Windows), never an unrelated process."""
+    if os.name == "nt":
+        if job:
+            import ctypes
+            kernel = ctypes.windll.kernel32  # type: ignore[attr-defined]
+            kernel.TerminateJobObject.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+            kernel.TerminateJobObject(job, 1)
+            kernel.CloseHandle(ctypes.c_void_p(job))
+        return
+    try:
+        os.killpg(process.pid, signal.SIGKILL)  # the group outlives its leader while any member is alive
+    except (ProcessLookupError, PermissionError):
+        pass
 
 
 def stream_cutechess(cutechess: str, cc_args: Sequence[str], log_out: str, stop: Optional[Dict[str, Any]] = None,
@@ -531,6 +637,7 @@ def stream_cutechess(cutechess: str, cc_args: Sequence[str], log_out: str, stop:
         except ValueError:  # not the main thread: only the stop file works then
             break
     process = None
+    job = None
     try:
         with open(log_out, "w", encoding="utf-8", buffering=1) as log:
             # Its own hidden console on Windows, its own session elsewhere: the one place an interrupt for it cannot land on us.
@@ -540,6 +647,7 @@ def stream_cutechess(cutechess: str, cc_args: Sequence[str], log_out: str, stop:
                                        # a launcher started in the background inherits an ignored SIGINT, and the stop would do nothing
                                        preexec_fn=None if os.name == "nt" else lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
             assert process.stdout is not None
+            job = attach_job(process)
 
             def watch():
                 while not (done.is_set() or requested.is_set()):
@@ -584,6 +692,8 @@ def stream_cutechess(cutechess: str, cc_args: Sequence[str], log_out: str, stop:
         done.set()
         if process is not None and process.poll() is None:  # an exception while reading must not leave the engines running
             kill_tree(process)
+        if process is not None:  # cutechess-cli may have died on its own and left engines behind
+            sweep_descendants(process, job)
         stop_file.unlink(missing_ok=True)
         for number, handler in previous.items():
             # After a stop the launcher still has to validate and write the record: a second Ctrl+C must not end it.

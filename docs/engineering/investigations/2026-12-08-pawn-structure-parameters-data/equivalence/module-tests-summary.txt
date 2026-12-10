@@ -1,0 +1,6 @@
+mvn -o -B -pl engine-core,engine-uci,chess-engine-api,engine-tuner -am test, run on the branch head before the SelectionProtocol.withCandidateLoaded refactor
+engine-core:       Tests run: 887, Failures: 0, Errors: 0, Skipped: 6   (includes EvalMirrorSymmetryPropertyTest 1 run 0 failures, EvalParamsOverrideTest 71 run 0 failures, the perft tests)
+engine-uci:        Tests run: 156, Failures: 0, Errors: 0, Skipped: 8
+chess-engine-api:  Tests run: 44, Failures: 0, Errors: 0, Skipped: 0
+engine-tuner:      Tests run: 202, Failures: 0, Errors: 0, Skipped: 1   (SelectionProtocolTest 24)
+Reactor: BUILD SUCCESS

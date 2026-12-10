@@ -1,0 +1,100 @@
+[
+    {
+        "pair":  1,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  14821,
+        "nps":  301358
+    },
+    {
+        "pair":  1,
+        "variant":  "firstsearch",
+        "nodes":  4466430,
+        "time_ms":  14948,
+        "nps":  298797
+    },
+    {
+        "pair":  2,
+        "variant":  "firstsearch",
+        "nodes":  4466430,
+        "time_ms":  15117,
+        "nps":  295457
+    },
+    {
+        "pair":  2,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  14679,
+        "nps":  304273
+    },
+    {
+        "pair":  3,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  15125,
+        "nps":  295301
+    },
+    {
+        "pair":  3,
+        "variant":  "firstsearch",
+        "nodes":  4466430,
+        "time_ms":  14843,
+        "nps":  300911
+    },
+    {
+        "pair":  4,
+        "variant":  "firstsearch",
+        "nodes":  4466430,
+        "time_ms":  14734,
+        "nps":  303137
+    },
+    {
+        "pair":  4,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  14922,
+        "nps":  299318
+    },
+    {
+        "pair":  5,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  14580,
+        "nps":  306339
+    },
+    {
+        "pair":  5,
+        "variant":  "firstsearch",
+        "nodes":  4466430,
+        "time_ms":  14614,
+        "nps":  305626
+    },
+    {
+        "pair":  6,
+        "variant":  "firstsearch",
+        "nodes":  4466430,
+        "time_ms":  15020,
+        "nps":  297365
+    },
+    {
+        "pair":  6,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  14846,
+        "nps":  300850
+    },
+    {
+        "pair":  7,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  14696,
+        "nps":  303921
+    },
+    {
+        "pair":  7,
+        "variant":  "firstsearch",
+        "nodes":  4466430,
+        "time_ms":  14274,
+        "nps":  312906
+    }
+]

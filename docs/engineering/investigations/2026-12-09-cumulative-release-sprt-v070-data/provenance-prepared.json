@@ -1,0 +1,76 @@
+{
+  "schema": "sprt-linux-provenance/1",
+  "authoritative": false,
+  "authoritative_reason": "The Linux/WSL launcher is not qualified for authoritative SPRTs. Qualification is the staged protocol in the 2026-11-23 addendum to docs/engineering/investigations/2026-07-17-sprt-throughput-investigation.md. Use native Windows for any deciding result.",
+  "launcher": {
+    "file": "sprt_linux.py",
+    "sha256": "78d3f513334e00b905c114247781fd1a9bc680406241abb8c3b35dee01bc9279",
+    "git_commit": "fatal: not a git repository (or any of the parent directories): .git"
+  },
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.13.8",
+    "wsl": false,
+    "wsl_distro": null
+  },
+  "java_version_line": "NOTE: Picked up JDK_JAVA_OPTIONS: -Xms256m -Xmx512m -XX:-UsePerfData",
+  "cutechess_version_line": "cutechess-cli 1.5.1",
+  "engines": {
+    "new": {
+      "file": "develop.jar",
+      "sha256": "fd70847988407953a9d1f83bf1efd57dcd7577cbe804b6ff23a57e8eea7763ee"
+    },
+    "old": {
+      "file": "v0.7.0.jar",
+      "sha256": "6897300de233f46d6f2649a3fa026c01acb443f2265fe8fa31711afa97a4574e"
+    }
+  },
+  "opening_book": {
+    "file": "noob_3moves.epd",
+    "sha256": "2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347"
+  },
+  "parameters": {
+    "tc": "5+0.05",
+    "concurrency": 6,
+    "engine_threads": 1,
+    "elo0": 0.0,
+    "elo1": 5.0,
+    "alpha": 0.05,
+    "beta": 0.05,
+    "max_games": 10000,
+    "opening_order": "random",
+    "seed": 20261209,
+    "new_options": [
+      "Hash=16",
+      "PawnHashSize=1",
+      "MultiPV=1",
+      "Contempt=0",
+      "OwnBook=false",
+      "SyzygyOnline=false",
+      "EvalType=Classical"
+    ],
+    "old_options": [
+      "Hash=16",
+      "PawnHashSize=1",
+      "MultiPV=1",
+      "Contempt=0",
+      "OwnBook=false",
+      "SyzygyOnline=false",
+      "EvalType=Classical"
+    ]
+  },
+  "argument_array_sha256": "81b57eaa412f5e78136588152dfaa34a9bff27554887ace270532a0832895525",
+  "host": {
+    "cpu_count": 16,
+    "mem_total_kb": null,
+    "swap_total_kb": null,
+    "loadavg": null,
+    "pressure_cpu": null,
+    "pressure_memory": null
+  },
+  "started_utc": "2026-12-09T17:07:23Z",
+  "finished_utc": null,
+  "exit_code": null
+}

@@ -39,6 +39,38 @@ public final class TunerRunMetrics {
         minMse = Math.min(minMse, mse);
     }
 
+    /** The parameters an optimizer held after a given iteration, and the K it used (#411). */
+    public record Checkpoint(int iteration, double[] params, double k) {}
+
+    private java.util.Set<Integer> checkpointIterations = java.util.Set.of();
+
+    /** Checkpoints recorded so far, by iteration. */
+    public final java.util.Map<Integer, Checkpoint> checkpoints = new java.util.TreeMap<>();
+
+    /** Fixes, before the run, the iteration boundaries at which every optimizer records its parameters. */
+    public void setCheckpointIterations(int... iterations) {
+        java.util.Set<Integer> set = new java.util.TreeSet<>();
+        for (int i : iterations) set.add(i);
+        checkpointIterations = set;
+    }
+
+    public java.util.Set<Integer> checkpointIterations() {
+        return checkpointIterations;
+    }
+
+    /** Called by an optimizer at the end of every iteration; keeps a copy only at the pre-registered boundaries. */
+    public void offerCheckpoint(int iteration, double[] params, double k) {
+        if (checkpointIterations.contains(iteration)) {
+            checkpoints.put(iteration, new Checkpoint(iteration, params.clone(), k));
+        }
+    }
+
+    /**
+     * Experiment-specific (#411, {@code --min-iterations}): the Adam convergence rule may not stop the run before this
+     * iteration, so a bounded run can reach the later checkpoints. 0, the default, leaves the rule exactly as it is.
+     */
+    public int minIterationsBeforeConvergence = 0;
+
     /** Number of optimizer iterations that actually ran. */
     public int itersCompleted = 0;
 

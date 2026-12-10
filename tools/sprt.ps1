@@ -66,6 +66,11 @@
 .PARAMETER OldOptions
     Extra UCI options for the Old engine only, as "Name=Value" strings. Default: none.
 
+.PARAMETER NewJvmArgs
+    Opt-in (#412): -Dname=value system properties for the New engine JVM only, for example -Dvex.off=lmr to switch one
+    search feature off. They are placed between --add-modules and -jar. Default: none, and then the argument array is
+    unchanged. OldJvmArgs applies to the Old engine.
+
 .PARAMETER NewNnueUuid
     Pinned network UUID when NewOptions selects NNUE. OldNnueUuid applies to OldOptions.
 
@@ -110,6 +115,8 @@ param(
     [long]  $Seed = -1,
     [string[]]$NewOptions = @(),
     [string[]]$OldOptions = @(),
+    [string[]]$NewJvmArgs = @(),
+    [string[]]$OldJvmArgs = @(),
     [string]$NewNnueUuid = "",
     [string]$NewNnueSha256 = "",
     [string]$OldNnueUuid = "",
@@ -231,12 +238,23 @@ Write-Host ""
 # ─── Build cutechess-cli arguments ───────────────────────────────────────────
 $maxGames = if ($MaxGames -gt 0) { $MaxGames } elseif ($MinGames -gt 0) { [math]::Max($MinGames, 20000) } else { 20000 }
 
+foreach ($jvmArg in @($NewJvmArgs) + @($OldJvmArgs)) {
+    # Same rule as check_jvm_args in sprt_linux.py: non-empty name and value, no whitespace, case sensitive, whole string.
+    if ($jvmArg -cnotmatch '^-D[^=\s]+=\S+\z') { throw "A JVM argument must be a -Dname=value system property with a non-empty name and value and no whitespace, got '$jvmArg'." }
+}
 $newOptionArgs = @($NewOptions | ForEach-Object { "option.$_" })
 $oldOptionArgs = @($OldOptions | ForEach-Object { "option.$_" })
 
-$ccArgs = @("-engine", "name=NEW", "cmd=$Java", "arg=--add-modules", "arg=jdk.incubator.vector", "arg=-jar", "arg=$($NewResolved.Path)", "proto=uci", "option.Threads=$EngineThreads")
+$newJvmArgTokens = @($NewJvmArgs | ForEach-Object { "arg=$_" })
+$oldJvmArgTokens = @($OldJvmArgs | ForEach-Object { "arg=$_" })
+
+$ccArgs = @("-engine", "name=NEW", "cmd=$Java", "arg=--add-modules", "arg=jdk.incubator.vector")
+$ccArgs += $newJvmArgTokens
+$ccArgs += @("arg=-jar", "arg=$($NewResolved.Path)", "proto=uci", "option.Threads=$EngineThreads")
 $ccArgs += $newOptionArgs
-$ccArgs += @("-engine", "name=OLD", "cmd=$Java", "arg=--add-modules", "arg=jdk.incubator.vector", "arg=-jar", "arg=$($OldResolved.Path)", "proto=uci", "option.Threads=$EngineThreads")
+$ccArgs += @("-engine", "name=OLD", "cmd=$Java", "arg=--add-modules", "arg=jdk.incubator.vector")
+$ccArgs += $oldJvmArgTokens
+$ccArgs += @("arg=-jar", "arg=$($OldResolved.Path)", "proto=uci", "option.Threads=$EngineThreads")
 $ccArgs += $oldOptionArgs
 $ccArgs += @(
     "-each", "tc=$TC",
@@ -404,6 +422,16 @@ if ($nativeExitCode -ne 0) { throw "Cute Chess exited with code $nativeExitCode.
 # killed and still exits 0 (#296). Completion is decided from the log and PGN by tools/match_validation.py.
 & $python.Source $validator --log $LogOut --pgn $PgnOut --expected-games $maxGames --sprt --max-unterminated $Concurrency
 if ($LASTEXITCODE -ne 0) { throw "The run did not complete (see the classification above). Evidence retained at $LogOut" }
+
+# Lightweight PGN pass for a run that is already valid. It is separate from the verdict above: it writes
+# <pgn stem>.postprocess/postprocess_status.json and can fail without touching the result (no Stockfish, no corpus).
+try {
+    & $python.Source (Join-Path $PSScriptRoot 'sprt_pgn_pipeline.py') --post-run $PgnOut --engine-jar $NewResolved.Path
+    if ($LASTEXITCODE -ne 0) { Write-Warning "Post-processing exited with code $LASTEXITCODE; the SPRT verdict is unaffected." }
+} catch {
+    Write-Warning "Post-processing failed; the SPRT verdict is unaffected: $_"
+}
+$global:LASTEXITCODE = 0  # the child's exit code is not this script's result
 
 Write-Host ""
 Write-Host "SPRT complete. Log: $LogOut"

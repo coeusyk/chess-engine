@@ -1,0 +1,23 @@
+Indexing opening suite...
+Terminating process of engine NEW(8)
+Terminating process of engine OLD(10)
+Terminating process of engine NEW(3)
+Terminating process of engine OLD(2)
+Terminating process of engine OLD(5)
+Terminating process of engine NEW(0)
+Terminating process of engine NEW(7)
+Terminating process of engine OLD(1)
+Terminating process of engine NEW(4)
+Terminating process of engine OLD(6)
+Terminating process of engine OLD(9)
+Finished game 6 (OLD vs NEW): * {No result}
+Score of NEW vs OLD: 0 - 0 - 0  [nan] 0
+Elo difference: nan +/- nan, LOS: nan %, DrawRatio: nan %
+SPRT: llr 0 (0.0%), lbound -inf, ubound inf
+
+Player: NEW
+   "No result": 1
+Player: OLD
+   "No result": 1
+Warning: Could not initialize player NEW: 
+Finished match

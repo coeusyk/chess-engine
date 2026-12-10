@@ -175,7 +175,10 @@ public final class CoordinateDescent {
             LOG.info(String.format("[Tuner] iter %3d  K=%.6f  MSE=%.8f  improved=%b  time=%dms",
                     iter, k, currentMse, improved, ms));
 
-            if (metrics != null) metrics.recordIteration(iter, mseAtPassStart, currentMse);
+            if (metrics != null) {
+                metrics.recordIteration(iter, mseAtPassStart, currentMse);
+                metrics.offerCheckpoint(iter, params, k);
+            }
 
             if (!improved) {
                 LOG.info(String.format("[Tuner] converged after %d iterations", iter));

@@ -1,0 +1,879 @@
+{
+  "checks": {
+    "E1": {
+      "manifest_training_inputs_with_no_engine_jars": [],
+      "sources": {
+        "mate-tt-sprt-2026-11-28/match.pgn": {
+          "consistent": true,
+          "rows_by_identity_class": {
+            "full": 126591
+          }
+        },
+        "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn": {
+          "consistent": true,
+          "rows_by_identity_class": {
+            "full": 133644
+          }
+        },
+        "see-262/20261123T114009/match.pgn": {
+          "consistent": true,
+          "rows_by_identity_class": {
+            "jar_only": 59526
+          }
+        },
+        "tt-266/20261124T120052/match.pgn": {
+          "consistent": true,
+          "rows_by_identity_class": {
+            "jar_only": 37275
+          }
+        },
+        "vex-followup/20261124T1102Z/aa1000/match.pgn": {
+          "consistent": true,
+          "rows_by_identity_class": {
+            "full": 10369
+          }
+        },
+        "vex-followup/20261127T0100Z/fixed-260/match.pgn": {
+          "consistent": true,
+          "rows_by_identity_class": {
+            "full": 12647
+          }
+        }
+      },
+      "sources_with_mixed_identity_rows": [],
+      "sources_with_unrecovered_identity": [],
+      "status": "pass"
+    },
+    "F1": {
+      "rows": {
+        "test": 38994,
+        "train": 303327,
+        "validation": 37678
+      },
+      "status": "pass"
+    },
+    "F2": {
+      "conflicting_rows": {
+        "test": 14,
+        "train": 175,
+        "validation": 19
+      },
+      "rows": {
+        "test": 38994,
+        "train": 303327,
+        "validation": 37678
+      },
+      "status": "pass"
+    },
+    "F3": {
+      "rows": {
+        "test": 38994,
+        "train": 303327,
+        "validation": 37678
+      },
+      "status": "pass"
+    },
+    "G6": {
+      "rows": [
+        {
+          "outcome": "checked",
+          "row": "train row 8857",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 20413",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 43788",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "vex-followup/20261124T1102Z/aa1000/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 49296",
+          "sources": [
+            "see-262/20261123T114009/match.pgn",
+            "tt-266/20261124T120052/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 51482",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 53806",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 54079",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn",
+            "tt-266/20261124T120052/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 67849",
+          "sources": [
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn",
+            "tt-266/20261124T120052/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 68988",
+          "sources": [
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 69183",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 69334",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn",
+            "tt-266/20261124T120052/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 70353",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 72009",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 72409",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 80079",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "tt-266/20261124T120052/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 184993",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 209743",
+          "sources": [
+            "see-262/20261123T114009/match.pgn",
+            "tt-266/20261124T120052/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 211705",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 216988",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 218287",
+          "sources": [
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 218569",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "tt-266/20261124T120052/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 218794",
+          "sources": [
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn",
+            "tt-266/20261124T120052/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 221171",
+          "sources": [
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 225094",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 225137",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 230878",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 235584",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 238053",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 244631",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 244886",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 266486",
+          "sources": [
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 266567",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 268442",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 269570",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 271454",
+          "sources": [
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 272122",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 273812",
+          "sources": [
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 278570",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 278724",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 278942",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 279690",
+          "sources": [
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 280557",
+          "sources": [
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 281568",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 283239",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "train row 300628",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "vex-followup/20261127T0100Z/fixed-260/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "validation row 29337",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "see-262/20261123T114009/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "validation row 33881",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "validation row 33932",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "validation row 35085",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "tt-266/20261124T120052/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "validation row 35086",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "tt-266/20261124T120052/match.pgn"
+          ]
+        },
+        {
+          "outcome": "checked",
+          "row": "test row 26772",
+          "sources": [
+            "mate-tt-sprt-2026-11-28/match.pgn",
+            "tt-266/20261124T120052/match.pgn"
+          ]
+        }
+      ],
+      "rows_citing_more_than_one_archive": 51,
+      "rows_unresolved_no_pgn": 0,
+      "rows_verified": 51,
+      "status": "pass"
+    },
+    "K1": {
+      "confirmation_overlap_with_training_after_dropping_uncapturable_ep_up_to_mirror": 0,
+      "cross_split_overlap_after_dropping_uncapturable_ep_up_to_mirror": {
+        "train&test": 0,
+        "train&validation": 0,
+        "validation&test": 0
+      },
+      "per_split": {
+        "test": {
+          "ep_square_not_capturable": 0,
+          "rows": 38994,
+          "rows_collapsing_into_another_row_when_the_square_is_dropped": 0,
+          "with_ep_square": 68
+        },
+        "train": {
+          "ep_square_not_capturable": 0,
+          "rows": 303327,
+          "rows_collapsing_into_another_row_when_the_square_is_dropped": 0,
+          "with_ep_square": 582
+        },
+        "validation": {
+          "ep_square_not_capturable": 0,
+          "rows": 37678,
+          "rows_collapsing_into_another_row_when_the_square_is_dropped": 0,
+          "with_ep_square": 72
+        }
+      },
+      "status": "pass"
+    },
+    "L1": {
+      "shared_positions": {
+        "train&test": 0,
+        "train&validation": 0,
+        "validation&test": 0
+      },
+      "status": "pass"
+    },
+    "L2": {
+      "mirror_pairs_inside_one_split": {
+        "test": 0,
+        "train": 20,
+        "validation": 0
+      },
+      "shared_positions_or_mirrors": {
+        "train&test": 0,
+        "train&validation": 0,
+        "validation&test": 0
+      },
+      "status": "pass"
+    },
+    "L3": {
+      "games_per_split": {
+        "test": 3740,
+        "train": 29129,
+        "validation": 3626
+      },
+      "status": "pass"
+    },
+    "L4": {
+      "confirmation_rows": 112130,
+      "exact_in_training": 0,
+      "exact_or_mirrored_in_training": 0,
+      "info_shared_with_validation_or_test_up_to_mirror": {
+        "test": 0,
+        "validation": 0
+      },
+      "read": "position keys only, no labels",
+      "status": "pass"
+    },
+    "L5": {
+      "archives_listed_for_training_and_unused": [],
+      "sources_cited_by_rows": {
+        "mate-tt-sprt-2026-11-28/match.pgn": 126765,
+        "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn": 133677,
+        "see-262/20261123T114009/match.pgn": 59570,
+        "tt-266/20261124T120052/match.pgn": 37289,
+        "vex-followup/20261124T1102Z/aa1000/match.pgn": 10385,
+        "vex-followup/20261127T0100Z/fixed-260/match.pgn": 12672
+      },
+      "status": "pass"
+    },
+    "games": {
+      "mate-tt-sprt-2026-11-28/match.pgn": {
+        "G0": {
+          "sha256": "9f5ea7bfa7c7a9bd1b0624789af3eb174361142c18d2fdd0efeb0154d8a48a14",
+          "status": "pass"
+        },
+        "G1": {
+          "classes": {
+            "adjudication": 8115,
+            "natural": 3991,
+            "unterminated": 6
+          },
+          "games": 12112,
+          "status": "pass"
+        },
+        "G2_G3": {
+          "not_verified": "that the position occurs at that ply of the game (needs a board replay)",
+          "rows_citing_a_later_copy_of_a_duplicate_game": 0,
+          "rows_skipped_no_pgn_for_a_cited_game": 253447,
+          "rows_verified_against_the_game_record": 126552,
+          "status": "pass"
+        },
+        "G4": {
+          "draw_movenumber_movecount_score": [
+            40,
+            8,
+            10
+          ],
+          "games_replayed": {
+            "adjudication": 8115,
+            "natural": 3991
+          },
+          "reading": "Cute Chess v1.5.1 gameadjudicator.cpp and chessgame.cpp",
+          "resign_movecount_score": [
+            5,
+            400
+          ],
+          "status": "pass"
+        },
+        "G5": {
+          "duplicate_groups": 5,
+          "extra_copies": 5,
+          "games_in_duplicate_groups": 10,
+          "reading": "same opening FEN, same move list and same result, whatever the Round tag",
+          "status": "info"
+        }
+      },
+      "phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn": {
+        "G0": {
+          "sha256": "d864cbe5e1648c69a0c64f9fca4d3b62fbe72abb43aeb82ba21e5f08afb356d5",
+          "status": "pass"
+        },
+        "G1": {
+          "classes": {
+            "adjudication": 7723,
+            "natural": 5395,
+            "unterminated": 5
+          },
+          "games": 13123,
+          "status": "pass"
+        },
+        "G2_G3": {
+          "not_verified": "that the position occurs at that ply of the game (needs a board replay)",
+          "rows_citing_a_later_copy_of_a_duplicate_game": 0,
+          "rows_skipped_no_pgn_for_a_cited_game": 246376,
+          "rows_verified_against_the_game_record": 133623,
+          "status": "pass"
+        },
+        "G4": {
+          "draw_movenumber_movecount_score": [
+            40,
+            8,
+            10
+          ],
+          "games_replayed": {
+            "adjudication": 7723,
+            "natural": 5395
+          },
+          "reading": "Cute Chess v1.5.1 gameadjudicator.cpp and chessgame.cpp",
+          "resign_movecount_score": [
+            5,
+            400
+          ],
+          "status": "pass"
+        },
+        "G5": {
+          "duplicate_groups": 1,
+          "extra_copies": 1,
+          "games_in_duplicate_groups": 2,
+          "reading": "same opening FEN, same move list and same result, whatever the Round tag",
+          "status": "info"
+        }
+      },
+      "see-262/20261123T114009/match.pgn": {
+        "G0": {
+          "sha256": "c7bcbeec1c9652d6850ee5c9b5eb09e6e7c4924cf55a8d30f7ab4682cda6a172",
+          "status": "pass"
+        },
+        "G1": {
+          "classes": {
+            "adjudication": 3872,
+            "natural": 1841,
+            "unterminated": 5
+          },
+          "games": 5718,
+          "status": "pass"
+        },
+        "G2_G3": {
+          "not_verified": "that the position occurs at that ply of the game (needs a board replay)",
+          "rows_citing_a_later_copy_of_a_duplicate_game": 0,
+          "rows_skipped_no_pgn_for_a_cited_game": 320504,
+          "rows_verified_against_the_game_record": 59495,
+          "status": "pass"
+        },
+        "G4": {
+          "draw_movenumber_movecount_score": [
+            40,
+            8,
+            10
+          ],
+          "games_replayed": {
+            "adjudication": 3872,
+            "natural": 1841
+          },
+          "reading": "Cute Chess v1.5.1 gameadjudicator.cpp and chessgame.cpp",
+          "resign_movecount_score": [
+            5,
+            400
+          ],
+          "status": "pass"
+        },
+        "G5": {
+          "duplicate_groups": 1,
+          "extra_copies": 1,
+          "games_in_duplicate_groups": 2,
+          "reading": "same opening FEN, same move list and same result, whatever the Round tag",
+          "status": "info"
+        }
+      },
+      "tt-266/20261124T120052/match.pgn": {
+        "G0": {
+          "sha256": "f4dae62f41c308ca3eda2958a09fd6a793e133eff5bd41614aa0c85884ca2bc0",
+          "status": "pass"
+        },
+        "G1": {
+          "classes": {
+            "adjudication": 2385,
+            "natural": 1166,
+            "other": 1,
+            "unterminated": 5
+          },
+          "games": 3557,
+          "status": "pass"
+        },
+        "G2_G3": {
+          "not_verified": "that the position occurs at that ply of the game (needs a board replay)",
+          "rows_citing_a_later_copy_of_a_duplicate_game": 0,
+          "rows_skipped_no_pgn_for_a_cited_game": 342735,
+          "rows_verified_against_the_game_record": 37264,
+          "status": "pass"
+        },
+        "G4": {
+          "draw_movenumber_movecount_score": [
+            40,
+            8,
+            10
+          ],
+          "games_replayed": {
+            "adjudication": 2385,
+            "natural": 1166
+          },
+          "reading": "Cute Chess v1.5.1 gameadjudicator.cpp and chessgame.cpp",
+          "resign_movecount_score": [
+            5,
+            400
+          ],
+          "status": "pass"
+        },
+        "G5": {
+          "duplicate_groups": 0,
+          "extra_copies": 0,
+          "games_in_duplicate_groups": 0,
+          "reading": "same opening FEN, same move list and same result, whatever the Round tag",
+          "status": "info"
+        }
+      },
+      "vex-followup/20261124T1102Z/aa1000/match.pgn": {
+        "G0": {
+          "sha256": "f80319e789c484dfde5ae2dea3842475d2d7b561cb2a4660c27887cb9fd00aa1",
+          "status": "pass"
+        },
+        "G1": {
+          "classes": {
+            "adjudication": 656,
+            "natural": 344
+          },
+          "games": 1000,
+          "status": "pass"
+        },
+        "G2_G3": {
+          "not_verified": "that the position occurs at that ply of the game (needs a board replay)",
+          "rows_citing_a_later_copy_of_a_duplicate_game": 0,
+          "rows_skipped_no_pgn_for_a_cited_game": 369631,
+          "rows_verified_against_the_game_record": 10368,
+          "status": "pass"
+        },
+        "G4": {
+          "draw_movenumber_movecount_score": [
+            40,
+            8,
+            10
+          ],
+          "games_replayed": {
+            "adjudication": 656,
+            "natural": 344
+          },
+          "reading": "Cute Chess v1.5.1 gameadjudicator.cpp and chessgame.cpp",
+          "resign_movecount_score": [
+            5,
+            400
+          ],
+          "status": "pass"
+        },
+        "G5": {
+          "duplicate_groups": 0,
+          "extra_copies": 0,
+          "games_in_duplicate_groups": 0,
+          "reading": "same opening FEN, same move list and same result, whatever the Round tag",
+          "status": "info"
+        }
+      },
+      "vex-followup/20261127T0100Z/fixed-260/match.pgn": {
+        "G0": {
+          "sha256": "5db882cdf49cf34e71eb0dd73ad2c094422ee63693f07d37e7066b0f86b87309",
+          "status": "pass"
+        },
+        "G1": {
+          "classes": {
+            "adjudication": 781,
+            "natural": 436
+          },
+          "games": 1217,
+          "status": "pass"
+        },
+        "G2_G3": {
+          "not_verified": "that the position occurs at that ply of the game (needs a board replay)",
+          "rows_citing_a_later_copy_of_a_duplicate_game": 0,
+          "rows_skipped_no_pgn_for_a_cited_game": 367353,
+          "rows_verified_against_the_game_record": 12646,
+          "status": "pass"
+        },
+        "G4": {
+          "draw_movenumber_movecount_score": [
+            40,
+            8,
+            10
+          ],
+          "games_replayed": {
+            "adjudication": 781,
+            "natural": 436
+          },
+          "reading": "Cute Chess v1.5.1 gameadjudicator.cpp and chessgame.cpp",
+          "resign_movecount_score": [
+            5,
+            400
+          ],
+          "status": "pass"
+        },
+        "G5": {
+          "duplicate_groups": 0,
+          "extra_copies": 0,
+          "games_in_duplicate_groups": 0,
+          "reading": "same opening FEN, same move list and same result, whatever the Round tag",
+          "status": "info"
+        }
+      }
+    }
+  },
+  "failed_checks": [],
+  "findings": [],
+  "inputs_sha256": {
+    "confirmation.epd": "0f2a5865cdde7e41d5f911b6925faef0489d9de7ab3dff489cd71e27b8d729ac",
+    "manifest.json": "0c9e18acd27b3479bf1df826bc2a9761d4d7e137d81e29df13d22e78ad8a0eb8",
+    "pgn:mate-tt-sprt-2026-11-28/match.pgn": "9f5ea7bfa7c7a9bd1b0624789af3eb174361142c18d2fdd0efeb0154d8a48a14",
+    "pgn:phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn": "d864cbe5e1648c69a0c64f9fca4d3b62fbe72abb43aeb82ba21e5f08afb356d5",
+    "pgn:see-262/20261123T114009/match.pgn": "c7bcbeec1c9652d6850ee5c9b5eb09e6e7c4924cf55a8d30f7ab4682cda6a172",
+    "pgn:tt-266/20261124T120052/match.pgn": "f4dae62f41c308ca3eda2958a09fd6a793e133eff5bd41614aa0c85884ca2bc0",
+    "pgn:vex-followup/20261124T1102Z/aa1000/match.pgn": "f80319e789c484dfde5ae2dea3842475d2d7b561cb2a4660c27887cb9fd00aa1",
+    "pgn:vex-followup/20261127T0100Z/fixed-260/match.pgn": "5db882cdf49cf34e71eb0dd73ad2c094422ee63693f07d37e7066b0f86b87309",
+    "test.epd": "61a9b35d0d793bfd6ec764ad9e475603234638b7e268fe82ffb3fbfdb4374175",
+    "test.provenance.jsonl": "cabab4b16d9eaec446b439e96e52d912a80933dfc2f1a00f794d083c901e5b34",
+    "train.epd": "08021c82461b921a1e165782528deaee2afb75758eb4f611f3a8173f18f21eea",
+    "train.provenance.jsonl": "16433763722de6079853fe13082e25cbb4be1ad41d92206b3d7c47d9f3aad841",
+    "validation.epd": "d6157652bbf5743310bbc146e45aac5231d188dd5e14b25d64948e3f1a1b07ef",
+    "validation.provenance.jsonl": "588158dfdb446f25a2202f847672cb2980402ef585918ea35469fd447f36c1a0"
+  },
+  "rows": {
+    "test": 38994,
+    "train": 303327,
+    "validation": 37678
+  },
+  "seed": 22,
+  "tool": "corpus_audit/2",
+  "verdict": "PASS"
+}

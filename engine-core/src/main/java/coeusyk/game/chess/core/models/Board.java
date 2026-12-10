@@ -87,6 +87,11 @@ public class Board {
     // Occupancy masks
     private long whiteOccupancy, blackOccupancy, allOccupancy;
 
+    // Square-indexed mirror of the bitboards: the piece on each square (the encoding getPiece returns, Piece.None when empty).
+    // Written only by setBit, clearBit and initWithFEN; read by getPiece. Checked against the bitboards by
+    // pieceArrayMatchesBitboards(), which is for tests only.
+    private final int[] pieceOn = new int[64];
+
     // Attacked-squares bitboards: all squares attacked by each side.
     // Computed lazily on first access after a make/unmake — never during the hot make/unmake call.
     // Eliminates repeated isSquareAttackedBy() calls in hangingPenalty() (~56/eval → bitboard ops).
@@ -193,6 +198,7 @@ public class Board {
         whitePawns = whiteKnights = whiteBishops = whiteRooks = whiteQueens = whiteKing = 0L;
         blackPawns = blackKnights = blackBishops = blackRooks = blackQueens = blackKing = 0L;
         whiteOccupancy = blackOccupancy = allOccupancy = 0L;
+        Arrays.fill(pieceOn, Piece.None);
         zobristSP = 0;
 
         String[] fenFields = fenString.split(" ");
@@ -236,7 +242,8 @@ public class Board {
                     throw new InvalidFenException("Invalid FEN piece character '" + ch + "'");
                 }
                 long bit = 1L << index;
-                
+                pieceOn[index] = value | pieceType;
+
                 // Set piece in appropriate bitboard
                 if (value == Piece.White) {
                     switch (pieceType) {
@@ -617,7 +624,7 @@ public class Board {
         
         // XOR in all piece-square keys
         for (int square = 0; square < 64; square++) {
-            int piece = getPieceFromBitboards(square);
+            int piece = pieceOn[square];
             if (piece != Piece.None) {
                 hash ^= ZobristHash.getKeyForPieceSquare(piece, square);
             }
@@ -734,6 +741,7 @@ public class Board {
         int color = Piece.color(piece);
         long bb = getBitboard(pieceType, color);
         setBitboard(pieceType, color, bb | bit);
+        pieceOn[square] = piece;
     }
     
     private void clearBit(int square, int piece) {
@@ -742,9 +750,22 @@ public class Board {
         int color = Piece.color(piece);
         long bb = getBitboard(pieceType, color);
         setBitboard(pieceType, color, bb & ~bit);
+        pieceOn[square] = Piece.None;
     }
-    
-    private int getPieceFromBitboards(int square) {
+
+    /**
+     * Test-only consistency check: whether the square-indexed array agrees with the bitboards on all 64 squares.
+     * Not called from any production path.
+     */
+    boolean pieceArrayMatchesBitboards() {
+        for (int square = 0; square < 64; square++) {
+            if (pieceOn[square] != getPieceFromBitboards(square)) return false;
+        }
+        return true;
+    }
+
+    /** The reference scan of the 12 bitboards that {@link #getPiece} used before the array. Kept for tests only. */
+    int getPieceFromBitboards(int square) {
         long bit = 1L << square;
         
         // Check white pieces
@@ -1114,6 +1135,59 @@ public class Board {
     }
 
     /**
+     * Whether the side to move's legal move leaves the other king in check, without making the move. Covers direct,
+     * discovered, castling rook, promotion and en passant checks.
+     */
+    public boolean givesCheck(int packed) {
+        int from = Move.from(packed);
+        int to = Move.to(packed);
+        int flag = Move.flag(packed);
+        boolean white = activeColor == Piece.White;
+        long fromBit = 1L << from;
+        long toBit = 1L << to;
+        long kingBit = white ? blackKing : whiteKing;
+        int king = Long.numberOfTrailingZeros(kingBit);
+
+        long queens = white ? whiteQueens : blackQueens;
+        long straight = queens | (white ? whiteRooks : blackRooks);
+        long diagonal = queens | (white ? whiteBishops : blackBishops);
+        // What stands on the target square afterwards: the moved piece, or the promoted one.
+        boolean promotion = Move.isPromotion(packed);
+        boolean movesStraight = flag == Move.FLAG_PROMO_Q || flag == Move.FLAG_PROMO_R
+                || (!promotion && (straight & fromBit) != 0);
+        boolean movesDiagonal = flag == Move.FLAG_PROMO_Q || flag == Move.FLAG_PROMO_B
+                || (!promotion && (diagonal & fromBit) != 0);
+        boolean movesKnight = flag == Move.FLAG_PROMO_N || ((white ? whiteKnights : blackKnights) & fromBit) != 0;
+        boolean movesPawn = !promotion && ((white ? whitePawns : blackPawns) & fromBit) != 0;
+
+        if (movesKnight && (AttackTables.KNIGHT_ATTACKS[to] & kingBit) != 0) return true;
+        if (movesPawn) {
+            long attacks = white
+                    ? ((toBit & ~FILE_A) >>> 9) | ((toBit & ~FILE_H) >>> 7)
+                    : ((toBit & ~FILE_A) << 7) | ((toBit & ~FILE_H) << 9);
+            if ((attacks & kingBit) != 0) return true;
+        }
+
+        long occ = (allOccupancy ^ fromBit) | toBit;
+        straight &= ~fromBit;
+        diagonal &= ~fromBit;
+        if (movesStraight) straight |= toBit;
+        if (movesDiagonal) diagonal |= toBit;
+        if (flag == Move.FLAG_EN_PASSANT) {
+            occ ^= 1L << (white ? to + 8 : to - 8);
+        } else if (flag == Move.FLAG_CASTLING_K || flag == Move.FLAG_CASTLING_Q) {
+            long rookFrom = 1L << (flag == Move.FLAG_CASTLING_K ? from + 3 : from - 4);
+            long rookTo = 1L << (flag == Move.FLAG_CASTLING_K ? from + 1 : from - 1);
+            occ = (occ ^ rookFrom) | rookTo;
+            straight = (straight & ~rookFrom) | rookTo;
+        }
+
+        // Looking out from the king covers the moved piece's own check and anything its departure uncovers.
+        return (straight != 0 && (MagicBitboards.getRookAttacks(king, occ) & straight) != 0)
+                || (diagonal != 0 && (MagicBitboards.getBishopAttacks(king, occ) & diagonal) != 0);
+    }
+
+    /**
      * Returns true if square {@code sq} is attacked by any piece of {@code byColor}.
      * Uses magic bitboards for sliding pieces and precomputed tables for knights/kings.
      * O(1) — no move generation involved.
@@ -1123,7 +1197,8 @@ public class Board {
         return isSquareAttackedBy(sq, byColor, allOccupancy, pawns);
     }
 
-    private boolean isSquareAttackedBy(int sq, int byColor, long occ, long pawns) {
+    /** As above, with the occupancy and the attacking side's pawns given, for questions about a position not on the board. */
+    public boolean isSquareAttackedBy(int sq, int byColor, long occ, long pawns) {
         if (byColor == Piece.White) {
             if ((MagicBitboards.getRookAttacks(sq, occ)   & (whiteRooks | whiteQueens))   != 0) return true;
             if ((MagicBitboards.getBishopAttacks(sq, occ) & (whiteBishops | whiteQueens)) != 0) return true;
@@ -1225,15 +1300,11 @@ public class Board {
             throw new IllegalArgumentException("invalid square : index out of bounds");
         }
 
-        return getPieceFromBitboards(square);
+        return pieceOn[square];
     }
 
     public int[] getGrid() {
-        int[] grid = new int[64];
-        for (int i = 0; i < 64; i++) {
-            grid[i] = getPieceFromBitboards(i);
-        }
-        return grid;
+        return pieceOn.clone();
     }
 
     public int getActiveColor() {

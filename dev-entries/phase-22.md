@@ -1,5 +1,7 @@
 # Phase 22. Post-0.6.0 Engineering Hardening
 
+**Status: closed 2026-12-06** with the publication of v0.7.0. The closing decision is the last entry under "Roadmap decisions" below. This file is now historical: new work is logged in `dev-entries/phase-23.md`, and this file changes only to correct its own record.
+
 Consolidated phase approved 2026-11-25. It covers the work since Phase 21 under four workstreams:
 
 - Engine correctness
@@ -16,23 +18,7 @@ Work goes on independent `fix/`, `perf/`, `feat/`, `research/` and `infra/` bran
 - Unresolved blockers are identified here.
 - Closing every audit issue is not required.
 
-**Legacy label mapping.** The dated entries below and the `phase-23` to `phase-30` files were written under per-topic labels. They are kept as written.
-
-| Legacy label | PRs | Log | Workstream |
-|---|---|---|---|
-| Phase 22, API input correctness | | this file | Engine correctness |
-| Phase 23, Opening-book correctness | | `phase-23.md` | Engine correctness |
-| Phase 24, tooling correctness | #301 | none | Validation infrastructure |
-| Phase 25, trainer contracts | | `phase-25.md` | NNUE and tuner integrity |
-| Phase 26, WSL2 qualification | | `phase-26.md` | Validation infrastructure |
-| Phase 27, search history and table contamination | | `phase-27.md` | Engine correctness |
-| Phase 28, search overhead and measurement protocol | #307, #310 | none | Search and runtime performance |
-| Phase 29, tuner parity | #309 | none | NNUE and tuner integrity |
-| Phase 30, NNUE quantization audit | | `phase-30.md` | NNUE and tuner integrity |
-| Phase 31, classical evaluation defects | #311 | none | Engine correctness |
-| Phase 32, NNUE vectorization | #313 | none | Search and runtime performance |
-
-Labels 24, 28, 29, 31 and 32 have no `dev-entries` file. Their PR branches were `phase/24-tooling-correctness`, `phase/28-search-overhead`, `phase/28-measurement-protocol`, `phase/29-tuner-parity`, `phase/31-eval-defects` and `phase/32-nnue-vector-dot`. Those branches are not renamed. Record their outcomes in this file.
+**Earlier labels.** Entries tagged "legacy Phase N" were written under per-topic labels (22 to 32) that were folded into this phase on 2026-11-25, and all of them are logged in this file. The labels without a log of their own had these PRs: Phase 24, tooling correctness (#301, branch `phase/24-tooling-correctness`); Phase 28, search overhead and measurement protocol (#307 and #310, branches `phase/28-search-overhead` and `phase/28-measurement-protocol`); Phase 29, tuner parity (#309, `phase/29-tuner-parity`); Phase 31, classical evaluation defects (#311, `phase/31-eval-defects`); Phase 32, NNUE vectorization (#313, `phase/32-nnue-vector-dot`). Those branches were not renamed.
 
 Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]` issue is closed, see `docs/architecture/research/phase15-nnue-closeout.md`). Phase 17 keeps its status (the PVS experiment is complete and not promoted, see `docs/architecture/research/phase17-closure.md`). The A to E scope in `docs/NNUE_PRD.md` is NNUE planning and is separate from engine-wide phases. Frozen experiments, #296 and #260 are unaffected by this consolidation.
 
@@ -44,7 +30,104 @@ Phase 15 keeps its status (the self-play/Stage-3 line is paused and every `[P15]
 
 **Decisions Made:** One phase with four workstreams replaces per-topic phase labels. The one-branch-per-phase rule and the ban on per-issue branches are dropped, because per-scope branches (for example `fix/tt-collision-policy`) were already how the work was done. Phase exit is judged on outcomes rather than on closing every audit issue. Existing branches, history and the legacy logs are left alone.
 
+### [2026-12-06] Close Phase 22 and open Phase 23, External Strength Calibration
+
+**Built:** Documentation only: this entry, `dev-entries/phase-23.md`, the file list in `dev-entries/README.md`, and the phase paragraph and log pointer in CLAUDE.md. No engine code, no jar, no run folder and no earlier log entry was changed.
+
+**Decisions Made:** Phase 22 is closed on its own outcome criteria, not on issue counts, and v0.7.0 is the release that closes it. Against each criterion:
+
+- Confirmed high-priority defects fixed or dispositioned. Fixed and released: quiescence big-delta pruning that pruned promoting nodes (#378), the opposite flank king safety shelter correction (#387), pin-aware static exchange evaluation, fifty-move and evaluator-specific scores kept out of the shared transposition table, mate-range table cutoffs, and the single-owner `bestmove` lifecycle for `go infinite` and ponder. Dispositioned with a reason: the combined #278 formula candidate (#377) failed its 1,000 game screen (-25.8 Elo, standard error 8.6) and was held out, and the passer correction (#386) failed its final screen on top of the shelter correction (-24.4, standard error 8.5) and was closed as deferred with no retune, as the owner ruled beforehand. #356 was closed on its delivered scope, with iteration start prediction (branch `feat/iteration-start-policy`, never screened) and the fail-low soft limit extension (not built) recorded as deferred.
+- Performance changes have controlled measurements. The paired native time to depth gate for #378 gave a median ratio of 1.0145, the shelter merge 1.0273 against a warn line of 1.03, and the v0.7.0 candidate against v0.6.0 gave 15,329 ms against 62,585 ms at depth 13 (median ratio 0.243, different searches, so a diagnostic and not a strength figure).
+- Strength changes have appropriate validation. Reverse futility pruning, persistent history and late move pruning were each accepted by SPRT. The time management and correctness changes were bounded screens, which detect only a large regression. The cumulative 2,000 game match of the version-bumped candidate against v0.6.0 scored W1231 L185 D584, +201.7 Elo with a standard error of 7.05, one match at one time control.
+- Unresolved blockers are named. Open on 2026-12-06 and not closed by this phase: #267 (search hardening), #268 (`go mate N` and the semantics of a bare `go`), #270, #271 and #272 (allocation, polling and NNUE throughput work), #278 (the rook behind passer correction is deferred), #287 (repetition draws carried across paths in the transposition table), #353 (NNUE corrected-label data ladder) and #354 (representative Classical self-play corpus). Also unresolved: NNUE has not been strength-tested against Classical and v0.7.0 makes no claim about it, the 8,192 MiB host memory floor is unvalidated and its recalibration was deferred until after the release, and whether the shelter and passer corrections interact was never tested. None of these blocks Phase 23. Each needs an owner decision on scope before it gets work.
+
+Phase 23 is External Strength Calibration. It exists because every strength figure so far, including the +201.7, is Vex against an earlier Vex, so nothing says where Vex stands among other engines. Its scope, baseline, gates and exit criteria are in `dev-entries/phase-23.md`. It changes no engine behavior.
+
+What is preserved and pinned: the published `engine-uci-0.7.0.jar` (SHA-256 `6897300de233f46d6f2649a3fa026c01acb443f2265fe8fa31711afa97a4574e`, commit `94cf0ed`, equal to the release asset and manifest), the published v0.6.0 jar (SHA-256 `e16163b8fe6f8278161db0d9220883c5d49a4814df0d81f7a6cad901c07cf4e7`), the archive hashes in the 2026-12-06 comparison entry, the pushed candidate tags `cand/classical-2026-11-29-B`, `-C` and `-D`, and the branches `phase/22-classical-screen` and `fix/278-passer-only`. Frozen experiments, #296 and #260 are as they were. Every earlier jar in the play folder stays, and the play folder's `vex-current.jar` was moved from the release candidate to the published release (the same bytecode: 827 files each and all 801 class files byte-identical, see the Phase 23 log).
+
+**Broke / Fixed:** Nothing broke. One thing I could not check from here: the open issue list above is today's output of `gh issue list`, and I did not reread each issue to confirm its description still matches.
+
+**Measurements:** None new. The figures above are quoted from the entries earlier in this file.
+
 ## Logged work
+
+### [2026-11-24] Decode Polyglot castling and release extracted books (legacy Phase 23; engine correctness)
+
+**Built:** Matched Polyglot king-to-rook castling entries against generated legal castle moves. The UCI move retains the actual king destination.
+
+**Decisions Made:** Keep ordinary book moves on the existing matching path. The book owns classpath extracts through close and replacement. Caller-owned files remain on disk.
+
+**Broke / Fixed:** Four castling encodings returned no move. Failed opens and book replacement left temporary files behind until JVM exit. The loader now closes the resource stream and deletes owned paths after the file handle closes.
+
+**Measurements:** The tests-only CI run reproduced all four missing moves and both extraction leaks. The test set also covers the ordinary-rook control and missing castling rights.
+
+### [2026-11-24] Online Syzygy prober from #279 (legacy Phase 23; engine correctness)
+
+**Built:** The online prober calls the tablebase over HTTPS and follows redirects, with downgrades to plain HTTP refused. UciApplication keeps one prober for the session, so the position cache and the HTTP client persist across `go` commands. The prober is closed on quit, on end of input, and when `SyzygyOnline` is switched off. A new default method on the prober interface, `allowsInteriorProbing`, lets a blocking prober say it may only be asked at the root. The online prober returns false, and the search skips its interior WDL probe for such probers.
+
+**Decisions Made:** The root DTZ probe stays, because it is what turns a tablebase hit into the chosen move and its score. The interior probe is skipped through the interface and not by checking for the online class, so a future local reader keeps interior probing by default. A change of `Syzygy50MoveRule` builds a new prober, since the flag is fixed at construction. A failed request is remembered for 30 s, because the root is probed once per iterative-deepening iteration and an unreachable server would otherwise cost one timeout per depth. The memory expires so a short outage does not disable a position for the whole session. Closing the prober on `setoption SyzygyOnline false` waits for the running search first, as Hash does, because the search worker creates and uses it.
+
+**Broke / Fixed:** The old endpoint was plain HTTP with redirects disabled, so any redirect to HTTPS returned an invalid probe. Every `go` built a new client and dropped the cache. The search could wait up to 5 s on a network request inside an interior node.
+
+**Measurements:** 6 prober tests against a local HTTP server, including a failing server probed five times with one request seen and a second request after the memory expires, 3 search tests with a counting prober, and the existing book and endgame tests pass locally. The search tests show zero interior probes and at least one root probe for a blocking prober, interior probes for a safe one, and a root answer chosen as the move. No node-rate comparison was run, since a native SPRT occupies the host. With the online prober the interior path is now skipped entirely, so there is no network latency left to measure there.
+
+### [2026-11-24] Shard and terminal label regression tests (legacy Phase 25, trainer contracts; NNUE and tuner integrity)
+
+**Built:** Added the exact 100-byte VSPR fixture to the Trainer CI suite. The test ingests it into a v2 shard and reads it back through the shard reader. The Stage 2 test follows a terminal `score mate 0` from the stub UCI engine through the stored label.
+
+**Decisions Made:** New shards use v2 and readers continue to accept v1. An exact `score mate 0` is a valid label for a position where the side to move is already checkmated.
+
+**Measurements:** The two regressions and the 20 existing shard tests passed locally. A 90-byte field limit and a parser that discarded mate zero each failed their corresponding regression.
+
+### [2026-11-24] Conditional WSL2 use for Threads=1 SPRTs (legacy Phase 26, WSL2 qualification; validation infrastructure)
+
+**Built:** The qualification record now covers stages 3 and 4: a 1,000-game A/A and a 4,000-game fixed-count replication of the Phase 21 Stage 6 pair. CLAUDE.md allows Threads=1 SPRTs on the qualified WSL2 setup and relative NPS comparisons inside one WSL session. The throughput investigation points to the record and keeps its earlier text as history.
+
+**Decisions Made:** The replication plan was hashed before any game was played, so the result could not shape the comparison. The absolute 301,116 floor, Lazy SMP and thread scaling, release comparisons and host-frozen preregistrations stay native only. The earlier condition that a WSL result needs a native confirmation was lifted by the maintainer: a valid qualified run can satisfy a strength-validation gate on its own, with normal merge approval and evidence review unchanged. The replication shows the effect reproduced but cannot show equivalence, and the record says so. Running two matches at once stays disallowed, including a WSL job beside a native one.
+
+**Broke / Fixed:** The first replication attempt was refused by the headroom gate, with host memory available at 5,620, 7,285 and 7,152 MiB against an 8 GiB minimum. It is archived. The retry used the unchanged protocol and passed at 8,462 MiB. The A/A also saw host available memory drop to 1,908 MiB, and the replication to 3,385 MiB, while the VM kept at least 7,844 MiB and recorded no memory stalls. The gate only checks the start of a run, so the preflight and the pressure monitoring stay mandatory and the memory minimum is reported with every result.
+
+**Measurements:** A/A 341 wins, 341 draws, 318 losses, score 51.15% (nominal 95% 48.64% to 53.66%), no forfeits or faults. Replication: WSL +10.77 Elo (+2.71 to +18.85), native matched pairs +13.64 (+5.33 to +21.98), native full +6.60 (+2.04 to +11.16), WSL minus native -2.87 (-14.46 to +8.72). Native intervals come from sequentially stopped matches, so all intervals are nominal.
+
+### [2026-11-24] Repetition scores in the transposition table (#287; legacy Phase 27, search history and table contamination; engine correctness)
+
+**Built:** An opt-in measurement harness, `TtRepetitionContaminationProbe`, and an investigation write-up. The harness compares cold and warm table searches of a position with and without a repetition history, with same-context controls for plain warm-up noise.
+
+**Decisions Made:** The search is not changed. The cross-context divergences match the controls in all four runs (for example 6 and 5 against 5 and 6 at depth 8 with contempt 100), so I have no measured effect to justify refusing cutoffs for scores whose subtree touched a repetition. #287 stays open as a null result at modest scale.
+
+**Broke / Fixed:** My first design had no controls and would have counted ordinary warm-table differences as contamination. Adding the same-context columns removed that.
+
+**Measurements:** 16 hand-picked positions at depth 8 gave 0, 0, 0, 0. 213 positions at depth 7 gave 3, 2 against controls 2, 2. 134 positions at depth 8 with contempt 100 gave 6, 5 against 5, 6 with a 1 MB table and 2, 1 against 1, 2 with a 16 MB table.
+
+### [2026-11-24] Real-checkpoint float against quantized audit (#265; legacy Phase 30, NNUE quantization audit; NNUE and tuner integrity)
+
+**Built:** A write-up of the first real-checkpoint measurements for #265: which checkpoints survive in the gitignored `trainer/outputs/`, their provenance, which FEN sets they can be measured on, the audit commands and 25 report-only audits. No code changed.
+
+**Decisions Made:** The P5 held-out set was reproduced read-only with the trainer code at the commit that added the P5 script, because current develop refuses the legacy Stage 1 dataset (the #263 guard) and the shard format changed a day after that commit. Migrating the datasets was out of scope. The audits ran report-only, so no threshold was applied. Checkpoints whose dataset identity I could not find were measured on the committed corpus only.
+
+**Broke / Fixed:** A helper script I first wrote carried an absolute interpreter path and was blocked; it now takes the interpreter from the environment.
+
+**Measurements:** On the 393-position corpus the real P5 control final checkpoint has MAE 14.91 cp, RMSE 19.10 and max 61.2, against the issue's synthetic proxy at 26.93, 35.02 and 102.57. On the 4,000-position P5 held-out set the MAE runs from 8.18 cp (control, selected step 3999) to 15.70 cp (P1-G04). Error rises from the selected step to the final checkpoint, and nearly all of it is weight rounding.
+
+### [2026-11-24] Weight-scale alternatives on the real checkpoints (#265; legacy Phase 30, NNUE quantization audit; NNUE and tuner integrity)
+
+**Built:** `trainer/scripts/analyze_scale_alternatives.py` and a write-up. The script rescales a canonical network so its float function is unchanged (first layer and QA by one factor, output layer and QB by another, output bias by both), runs the production `quantize()` and the existing parity and scale-utilization measurements for QA 127 to 1016 and QB 64 to 256, and checks that the float scores match the baseline's.
+
+**Decisions Made:** Report only. No quantizer change, no threshold, no retraining. The rescaling is function-preserving, so the differences are quantization error alone. Checkpoints with a known split use the reproduced P5 held-out set and the rest use the committed bench corpus.
+
+**Broke / Fixed:** I first read the int16 headroom ratio in the audit as too small. The canonical weights are already in integer units, so it is correct and there is no audit bug.
+
+**Measurements:** On all 13 runs most of today's error is the first-layer grid. P5 control final on 4,000 held-out positions goes from 14.79 cp at QA 127 to 2.30 cp at QA 1016 (QB 64) and 1.96 cp with QB 128. Accumulators peak at 29 to 55 percent of QA and none reach it, and the worst-case int16 and int32 bounds stay below 0.15 and 0.02 at QA 1016. The vector inference paths have not been checked against QA above 127, so this is not yet a usable scale.
+
+### [2026-11-24] Candidates and the vectorized output dot product (#272; legacy Phase 32, NNUE vector path; search and runtime performance)
+
+**Built:** An assessment note ranking the #272 candidates, and the first one: `NnueAccumulatorVectorOps.dotCrelu`, an int-lane clipped-ReLU dot product, used by `NnueEvaluator.evaluate()` when the vector module is available and the exactness guard `dotFitsInt` holds. The previous loop stays as `dotCreluScalar`.
+
+**Decisions Made:** The dot product goes first because it is self-contained and checkable for exactness. Int lanes are only exact if `qa * sum(|w|)` fits in an int, so the condition is checked once per network and the `long` loop is the fallback. Fusing the copy with the first delta, the null-move copy and lazy materialization are left for after a measurement, because the share of NNUE time in each is unknown and lazy materialization revisits ADR-003 and ADR-004.
+
+**Broke / Fixed:** The first kernel built its int species with `Integer.class`, which the Vector API rejects (it needs the primitive `int.class`) and which failed every NNUE test with an initializer error. My first two guard boundary tests were arithmetic mistakes (32767 * 127 * 512 and 32767 * 128 * 512 both still fit in an int); the test now pins 128 as the last QA that fits and 129 as the first that does not.
+
+**Measurements:** None. The existing golden, oracle, fuzz and exact node-count tests pass with the vector module enabled and none skipped.
 
 ### [2026-11-24] Invalid FEN responses
 

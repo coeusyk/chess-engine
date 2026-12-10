@@ -1,0 +1,7 @@
+=== Tuner Post-Run Validation Report ===
+[Convergence] PASS — iters=400 termination=CONVERGED hitCap=false finalMse=0.124081 meanRelDelta=1.10e-05
+[MaterialBounds] PASS
+[Sanity] PASS
+[Smoke] SKIPPED — --skip-smoke flag set
+
+[Validator] OVERALL: PASS — tuned_params.txt will be written.

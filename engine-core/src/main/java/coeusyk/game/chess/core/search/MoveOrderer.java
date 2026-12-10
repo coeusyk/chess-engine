@@ -161,7 +161,12 @@ public class MoveOrderer {
             int[][] killerMoves,
             int[][] historyHeuristic
     ) {
-        if (moveCount <= 1) return;
+        if (moveCount <= 1) {
+            // The search reads this slot to decide whether a capture is losing. Without the write it still holds an
+            // earlier sibling's score, and a node's only legal capture can be pruned (#415).
+            scoringBufferForPly(ply)[0] = 0;
+            return;
+        }
 
         int[] scoringBuffer = scoringBufferForPly(ply);
 

@@ -1,0 +1,149 @@
+[
+    {
+        "pair":  1,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  12851,
+        "nps":  347555
+    },
+    {
+        "pair":  1,
+        "variant":  "firstsearch",
+        "nodes":  4466430,
+        "time_ms":  13480,
+        "nps":  331338
+    },
+    {
+        "pair":  1,
+        "variant":  "legality",
+        "nodes":  4466430,
+        "time_ms":  10709,
+        "nps":  417073
+    },
+    {
+        "pair":  2,
+        "variant":  "firstsearch",
+        "nodes":  4466430,
+        "time_ms":  12792,
+        "nps":  349158
+    },
+    {
+        "pair":  2,
+        "variant":  "legality",
+        "nodes":  4466430,
+        "time_ms":  10792,
+        "nps":  413865
+    },
+    {
+        "pair":  2,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  12646,
+        "nps":  353189
+    },
+    {
+        "pair":  3,
+        "variant":  "legality",
+        "nodes":  4466430,
+        "time_ms":  10630,
+        "nps":  420172
+    },
+    {
+        "pair":  3,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  12871,
+        "nps":  347015
+    },
+    {
+        "pair":  3,
+        "variant":  "firstsearch",
+        "nodes":  4466430,
+        "time_ms":  12540,
+        "nps":  356175
+    },
+    {
+        "pair":  4,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  12944,
+        "nps":  345058
+    },
+    {
+        "pair":  4,
+        "variant":  "firstsearch",
+        "nodes":  4466430,
+        "time_ms":  12505,
+        "nps":  357172
+    },
+    {
+        "pair":  4,
+        "variant":  "legality",
+        "nodes":  4466430,
+        "time_ms":  10841,
+        "nps":  411994
+    },
+    {
+        "pair":  5,
+        "variant":  "firstsearch",
+        "nodes":  4466430,
+        "time_ms":  12710,
+        "nps":  351411
+    },
+    {
+        "pair":  5,
+        "variant":  "legality",
+        "nodes":  4466430,
+        "time_ms":  10904,
+        "nps":  409614
+    },
+    {
+        "pair":  5,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  12747,
+        "nps":  350391
+    },
+    {
+        "pair":  6,
+        "variant":  "legality",
+        "nodes":  4466430,
+        "time_ms":  10836,
+        "nps":  412184
+    },
+    {
+        "pair":  6,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  13777,
+        "nps":  324195
+    },
+    {
+        "pair":  6,
+        "variant":  "firstsearch",
+        "nodes":  4466430,
+        "time_ms":  13413,
+        "nps":  332993
+    },
+    {
+        "pair":  7,
+        "variant":  "develop",
+        "nodes":  4466430,
+        "time_ms":  13300,
+        "nps":  335822
+    },
+    {
+        "pair":  7,
+        "variant":  "firstsearch",
+        "nodes":  4466430,
+        "time_ms":  13246,
+        "nps":  337191
+    },
+    {
+        "pair":  7,
+        "variant":  "legality",
+        "nodes":  4466430,
+        "time_ms":  11185,
+        "nps":  399323
+    }
+]
