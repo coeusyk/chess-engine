@@ -1700,11 +1700,16 @@ public class Searcher {
 
             int score;
             boolean fullWindowResearch = false;
-            boolean lmrMove = canApplyLmr(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck);
+            boolean lmrMove = canApplyLmr(effectiveDepth, moveIndex, isPvNode, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck);
+            int reduction = 0;
+            if (lmrMove) {
+                reduction = lmrReduction(
+                        lmrReductions[Math.min(effectiveDepth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)],
+                        isPvNode, improving);
+                lmrMove = reduction > 0;
+            }
             if (lmrMove) {
                 lmrApplications++;
-                int reduction = lmrReductions[Math.min(effectiveDepth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)];
-                if (!improving) { reduction++; }
                 int reducedDepth = Math.max(1, childDepth - reduction);
 
                 if (instrumentationEnabled) {
@@ -2067,9 +2072,23 @@ public class Searcher {
         }
     }
 
+    /** The 0-based index of the first move LMR may reduce: the second move at a non-PV node, the third at a PV node (#401). */
+    static int firstLmrMoveIndex(boolean isPvNode) {
+        return isPvNode ? 2 : 1;
+    }
+
+    /**
+     * The LMR reduction of an eligible move (#401): the table value, one ply less at a PV node, one more when not
+     * improving. 0 means no reduced probe is searched.
+     */
+    static int lmrReduction(int tableReduction, boolean isPvNode, boolean improving) {
+        return tableReduction - (isPvNode ? 1 : 0) + (improving ? 0 : 1);
+    }
+
     private boolean canApplyLmr(
             int depth,
             int moveIndex,
+            boolean isPvNode,
             boolean isQuiet,
             boolean isKiller,
             boolean isTtMove,
@@ -2078,7 +2097,7 @@ public class Searcher {
     ) {
         return lmrEnabled
             && depth >= 3
-                && moveIndex >= 4
+                && moveIndex >= firstLmrMoveIndex(isPvNode)
                 && isQuiet
                 && !isKiller
                 && !isTtMove

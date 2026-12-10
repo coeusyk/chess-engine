@@ -32,24 +32,29 @@ class NodeCountRegressionTest {
         // from 2744 (kings on opposite flanks) and nothing else.
         // A PV node no longer returns an exact table score from inside its window (#267): the first count moved from 5534
         // to 5536 and the third from 6669 to 9579, the other three, the moves and the scores did not change.
-        5536,
-        1274,
-        9579,
-        2729,
-        2056,
+        // PV-aware LMR (#401: eligible from the second move at non-PV nodes and the third at PV nodes, one ply less at PV
+        // nodes) moved all five counts, from 5536, 1274, 9579, 2729 and 2056 to the values below.
+        5623,
+        932,
+        8331,
+        2487,
+        1852,
     };
 
     /**
      * Best move as {start square, target square} and score. The moves are those of RFP plus history, and so are the
      * scores of the first, second and fifth positions. Late move pruning moves two scores: the third from -55 to -48
      * and the fourth from 1 to 14, which is the score the position had on develop before the history candidate.
+     * PV-aware LMR (#401) changes two moves at this depth: the start position plays b1c3 (25 before, 17 now) where it
+     * played e2e4, and the king and pawn ending plays e1d2 (121) where it played e2e4 (122). Two more scores move: the
+     * fourth from 14 to 1 and the fifth from 1567 to 1549; the third keeps its move and score.
      */
     private static final int[][] EXPECTED_MOVE_AND_SCORE = {
-        {52, 36, 25},
-        {52, 36, 122},
+        {57, 42, 17},
+        {60, 51, 121},
         {33, 49, -48},
-        {33, 37, 14},
-        {11, 51, 1567},
+        {33, 37, 1},
+        {11, 51, 1549},
     };
 
     @Test
