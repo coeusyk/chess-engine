@@ -93,3 +93,28 @@ A production against pure alpha-beta soundness check over a position set at dept
 ## Limits
 
 One position and one evaluation weight were traced. The weight-0 depth 6 case of the issue was not traced. Whether the same effect decides real moves in play is open (the shipped flag set gives +6 here).
+
+## Shipped-default check (2026-12-10)
+
+The bounded check named in #477 section (c) was run on this branch (base `a8fb334`). The later search changes on develop up to `e7dedb9` (#471 and #473) were qualified node-identical, with 4,439,253 bench nodes on both, so the result applies to develop's search.
+
+`ShippedDefaultSoundnessProbe` (diagnostic, asserts nothing) searched 32 positions at depths 3, 4 and 5 with a cold table: the 31 bench positions and the #477 position. Each position was searched in three ways:
+- the shipped search: `new Searcher()`, production switches, `ATK_WEIGHT_QUEEN` 0
+- pure alpha-beta, with move ordering on and every switch off
+- pure alpha-beta restricted at the root to the shipped move
+
+The rows are in `2026-12-09-root-score-shallow-pruning-477-data/probe-477-shipped-default.tsv` (96 rows, SHA-256 `be4645e07fd1c63a...`). Command, run on one core at the lowest priority:
+
+    nice -n 19 taskset -c 15 mvn -o -B -q -pl engine-core -Dtest=ShippedDefaultSoundnessProbe -Dsurefire.failIfNoSpecifiedTests=false test
+
+| Depth | Same move as pure alpha-beta | Median score gap | Largest absolute score gap | Largest move loss under pure alpha-beta |
+|---|---|---|---|---|
+| 3 | 27 of 32 | 0 | 78 | 24 |
+| 4 | 26 of 32 | 0 | 154 | 66 |
+| 5 | 26 of 32 | 0 | 93 | 18 |
+
+- **Largest score gap.** Bench position 30 at depth 4: +154, on the same move as pure alpha-beta. It becomes -93 at depth 5.
+- **Largest move loss.** Bench position 2 (Kiwipete) at depth 4: 66 cp. At depth 5, pure alpha-beta itself chooses the shipped move d5e6.
+- **The #477 position.** The shipped search gives g8f6 -10, a7a6 +6 and a7a6 +9 at depths 3 to 5, so the +223 of the test flag set does not appear.
+
+On this set the shipped defaults show shallow-depth score noise, which resolves at the next depth, and no persistent move-choice error of the #477 kind. The mechanism traced above is real for the test flag set, and the shipped search runs the same pruning rules. A shipped-default error that decides moves was not found, so no pruning change is justified by this evidence. The limits are 32 positions, depths up to 5 and a cold table. Game depths and warm tables were not covered.
