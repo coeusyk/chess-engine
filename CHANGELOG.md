@@ -5,7 +5,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
-## [0.8.0] - Unreleased
+## [0.8.0] - 2026-12-10
 
 The kinds of evidence below are kept apart: one accepted SPRT against the published 0.7.0, behavior-preserving speed measurements on identical search trees, and one search change with its own non-regression test. Elo from a test that stopped at an SPRT boundary is biased upward and means "above the lower bound", not a size.
 
