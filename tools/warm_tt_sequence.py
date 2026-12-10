@@ -90,7 +90,14 @@ def run(sequence: str, jar: str, depth: int, out: str, hash_mb: int = 16) -> Non
                     engine.start()
                     for i, ply in enumerate(searched_plies(number, game["moves"])):
                         started = time.perf_counter()
-                        result = engine.evaluate(game["start_fen"], config, moves=game["moves"][:ply], new_game=(i == 0))
+                        try:
+                            result = engine.evaluate(game["start_fen"], config, moves=game["moves"][:ply], new_game=(i == 0))
+                        except driver.EngineProtocolError:
+                            # With one legal move the engine plays it without searching (UciApplication's
+                            # single-legal-move shortcut) and prints no score. The bestmove line was consumed, so
+                            # the engine is ready for the next search; the row records the forced move with 0 nodes.
+                            sink.write(json.dumps({"game": number, "ply": ply, "nodes": 0, "forced": True}) + "\n")
+                            continue
                         sink.write(json.dumps({"game": number, "ply": ply, "nodes": result.search_nodes,
                                                "depth": result.search_depth, "bestmove": result.bestmove,
                                                "score_cp": result.eval_cp, "score_mate": result.eval_mate,
@@ -107,7 +114,8 @@ def compare(base: str, candidate: str) -> Dict[str, Any]:
             "total_ratio": total[1] / total[0], "median_ratio": statistics.median(ratios),
             # a ratio near 1 is ambiguous on its own: the change never fired, or it fired and broke even
             "searches_with_different_nodes": sum(b["nodes"] != c["nodes"] for b, c in zip(*rows)),
-            "same_bestmove": sum(b["bestmove"] == c["bestmove"] for b, c in zip(*rows))}
+            "same_bestmove": sum(b.get("bestmove") == c.get("bestmove") for b, c in zip(*rows)),
+            "forced_moves": [sum(bool(r.get("forced")) for r in side) for side in rows]}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
