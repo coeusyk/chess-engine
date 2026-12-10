@@ -114,3 +114,27 @@ Opened 2026-12-10 by the owner. Phase 23 (External Strength Calibration) keeps i
   - `COMPLETE_CAP`.
   - 6 h 23 min from the first game; host CPU mean 49.2 percent.
 - **What it shows:** no gain of the size the test was built for was established. A small effect in either direction is not excluded.
+
+### [2026-12-10] Overnight qualification of #489: four steps done, the screen blocked by host memory
+
+**Built:** Nothing merged. PR #498 fixes `tools/warm_tt_sequence.py`, which stopped at the first position with one legal move: Vex plays such a move without searching and prints no score. The fix records such a move as a forced row with 0 nodes. The #489 run folder on the bench host holds the jars, bench outputs, time-to-depth records, the warm-table sequence and results, and the prepared screen manifest.
+
+**Decisions Made:**
+- **The overnight plan ran in order, one workload at a time.** #480 came first. Its SPRT ended at the cap, so the 60+0.6 screen did not run. Then #489.
+- **The #489 baseline is develop `aab23b8`, built once.** The preregistration names develop after #480's decision, and develop's engine sources are unchanged since `79edf3b`.
+- **The bench difference was recorded and the sequence continued.** The candidate's bench differs from the baseline at 10 of 31 positions. The amended preregistration made bench equality a recorded comparison, so this did not stop the run. The preregistered expectation, that the change does nothing on a cold table, was wrong. The mechanism inside one search is inferred and not traced.
+- **The forced-move failure was fixed, not worked around.** The warm-table step was rerun with the fix of #498, recorded by commit and hash. The stopped first attempt is archived.
+- **The screen waits.** The host preflight refused at 3,403 MiB against the 8,192 MiB floor. The unchanged protocol was retried once memory recovered, checking every 10 minutes for 2 hours. Windows available memory instead fell steadily from 3,535 to 2,161 MiB with no workload running, while the per-process totals stayed level (about 18.1 GiB private, the WSL VM at 7.4 GiB). The consumption is not attributed.
+  - Freeing memory (dropping caches, changing WSL settings, stopping processes) was outside the authorized scope, so the overnight plan stopped here as a genuine blocker.
+  - #490 and the #495 attempt were not started.
+
+**Broke / Fixed:** `tools/warm_tt_sequence.py` stopped on forced moves. The fix is in #498, not merged.
+
+**Measurements:**
+- **Verification:** `mvn -B clean verify` passed. engine-core 907, engine-uci 158, chess-engine-api 44 and engine-tuner 206 tests, 0 failures.
+- **Bench, depth 13:** 4,439,253 nodes for the baseline against 4,363,463 for the candidate.
+- **Native time to depth:** median ratio 0.984, PASS. The nodes differ, so this is a slowdown guard only.
+- **Warm-table sequence:** 2,084 searches at depth 10.
+  - Total node ratio 0.904; median per-search ratio 0.971.
+  - 2,018 searches with a different node count; 1,336 with the same best move; 14 forced moves on each side.
+- **Screen:** not played.
