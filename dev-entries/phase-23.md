@@ -683,3 +683,15 @@ Native Windows, 2026-12-07, against develop (e0db9ad, engine sources equal to 72
 **Measurements:** Bounded rerun with the #458 terms on `classical-2026-12-08`, 40 s, parity 29,750 compared and 0 differing. Production MSE per candidate: start 0.12787198, checkpoint-5 0.12660968, checkpoint-10 0.12589326, checkpoint-25 0.12563140, checkpoint-50 0.12574668, checkpoint-100 0.12575410, checkpoint-200 0.12594532, checkpoint-400 and final 0.12628812. Selected and exported checkpoint-25, the argmin of the production column. The production and tuner orderings agree on all nine candidates here, and the parameter file hashes equal those of the #458 run.
 
 **Findings and recommendation:** All five #411 criteria are met once this branch merges (criterion 4 by the assessment update in it). No parameter is promoted and no strength claim is made.
+
+### [2026-12-10] Ply-2 improving flag fix: native SPRT reached its cap (#468; INCONCLUSIVE, not promoted)
+
+**Built:** `searchRoot` now writes the corrected root static evaluation into `staticEvalStack[0]`, so the improving flag at ply 2 compares against the real root value instead of 0 (commit `0945a4d`, test `ImprovingAtPlyTwoTest` failed before the fix). The RFP guard `improving && ply > 2` is unchanged.
+
+**Decisions Made:** Equal-time strength was the promotion criterion, set by the owner; the paired time to depth was recorded as a diagnostic and not applied as a rejection. The run was not extended after reaching its cap.
+
+**Broke / Fixed:** The first launch failed its single preflight on CPU (15.79 percent against 15) because offline test builds ran at the same time; it was relaunched once after the host was idle with the gate unchanged.
+
+**Measurements:** Native SPRT [0, 5], 5+0.05, one thread, `8moves_v3.epd` seed 20261210, against `c2ea26d`: COMPLETE_CAP at 10,000 games, W2886 L2868 D4246, +0.6 +/- 5.2 Elo, LLR -1.35. No time forfeit. Time to depth 13: median ratio 1.199 with 19.4 percent more nodes at equal speed per node. Records in `docs/engineering/investigations/2026-12-10-improving-ply2-sprt-data/`.
+
+**Findings and recommendation:** The fix corrects a real defect but shows no strength effect at this time control within about 5 Elo, and it costs tree size. It stays unmerged as a draft. The production baseline, with the defect, remains the appropriate baseline for the four-parameter SPSA group: no accepted search correction is left out of it. If the fix is merged later, parameters tuned on the old baseline that read the improving flag (the LMP counts, RFP margin, futility) would need a recheck.
