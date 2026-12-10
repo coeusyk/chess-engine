@@ -3,7 +3,6 @@ package coeusyk.game.chess.core.search;
 import coeusyk.game.chess.core.models.Move;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -174,15 +173,22 @@ class TranspositionTableTest {
     }
 
     @Test
-    void differentKeyCanReplaceOnIndexCollision() {
+    void aCollidingKeyEvictsTheOldEntryOnlyWhenTheBucketHasOneSlot() {
         TranspositionTable table = new TranspositionTable(1);
         long keyA = 1L;
-        long keyB = 1L << 32;
+        long keyB = 1L << 32; // same bucket as keyA: the fold of both is 1
 
         table.store(keyA, Move.of(10, 18), 8, 50, TTBound.EXACT);
         table.store(keyB, Move.of(12, 20), 1, 25, TTBound.LOWER_BOUND);
 
-        assertNull(table.probe(keyA));
+        TranspositionTable.Entry entryA = table.probe(keyA);
+        if (table.ways() == 1) {
+            assertNull(entryA, "the direct-mapped table: a different key always overwrites the slot");
+        } else {
+            assertNotNull(entryA, "a colliding key must not evict the deep entry while the bucket has a free slot");
+            assertEquals(8, entryA.depth());
+            assertEquals(50, entryA.score());
+        }
         TranspositionTable.Entry entryB = table.probe(keyB);
         assertNotNull(entryB);
         assertEquals(keyB, entryB.key());
@@ -234,16 +240,11 @@ class TranspositionTableTest {
     void invalidPackedBoundOrdinalFallsBackToExact() throws Exception {
         TranspositionTable table = new TranspositionTable(1);
         long key = 123_456_789L;
-        int idx = (int) key & (table.getEntryCount() - 1);
-
-        Field tableField = TranspositionTable.class.getDeclaredField("table");
-        tableField.setAccessible(true);
-        java.util.concurrent.atomic.AtomicLongArray rawTable =
-                (java.util.concurrent.atomic.AtomicLongArray) tableField.get(table);
+        java.util.concurrent.atomic.AtomicLongArray rawTable = TtBuckets.raw(table);
+        int base = TtBuckets.bucketBase(table, key);
 
         long dataWithInvalidBound = (1L << 8) * 3; // bound ordinal 3 (invalid)
-        rawTable.set(idx * 2 + 1, dataWithInvalidBound);
-        rawTable.set(idx * 2, key ^ dataWithInvalidBound); // check word, not raw key
+        TtBuckets.writeSlot(rawTable, base, 0, key, dataWithInvalidBound); // check word is key ^ data, not raw key
 
         TranspositionTable.Entry entry = table.probe(key);
         assertNotNull(entry);
@@ -263,23 +264,28 @@ class TranspositionTableTest {
     @Test
     void probeRejectsAssociationWordPairedWithDataFromADifferentStore() throws Exception {
         TranspositionTable table = new TranspositionTable(1);
-        long keyA = 1L;
-        long keyB = 1L << 32; // same slot index as keyA (collides mod entryCount)
+        long keyA = TtBuckets.keyInBucket(1, 0);
+        long keyB = TtBuckets.keyInBucket(1, 1); // same bucket as keyA, and made to take the same slot
 
         table.store(keyA, Move.of(10, 18), 5, 37, TTBound.EXACT);
 
-        Field tableField = TranspositionTable.class.getDeclaredField("table");
-        tableField.setAccessible(true);
-        java.util.concurrent.atomic.AtomicLongArray rawTable =
-                (java.util.concurrent.atomic.AtomicLongArray) tableField.get(table);
-        int idx = (int) keyA & (table.getEntryCount() - 1);
-        long assocWordBeforeB = rawTable.get(idx * 2);
+        java.util.concurrent.atomic.AtomicLongArray rawTable = TtBuckets.raw(table);
+        int base = TtBuckets.bucketBase(table, keyA);
+        assertEquals(0, TtBuckets.slotOf(rawTable, base, table.ways(), keyA),
+                "keyA fills the first empty slot of its bucket");
+        long assocWordBeforeB = rawTable.get(base);
 
+        // The other slots of the bucket (none at a width of 1) take deeper fresh keys, so that B (depth 1) has to
+        // evict the shallowest, which is A.
+        for (long hi = 2; hi <= table.ways(); hi++) {
+            table.store(TtBuckets.keyInBucket(1, hi), Move.NONE, 9, 0, TTBound.EXACT);
+        }
         table.store(keyB, Move.of(12, 20), 1, 99, TTBound.LOWER_BOUND);
+        assertEquals(0, TtBuckets.slotOf(rawTable, base, table.ways(), keyB), "B must have taken A's slot");
 
         // Simulate a reader whose read of the association word raced ahead of
         // B's store, but whose read of the data word landed after it.
-        rawTable.set(idx * 2, assocWordBeforeB);
+        rawTable.set(base, assocWordBeforeB);
 
         assertNull(table.probe(keyA),
                 "torn read must not surface B's data as a hit for A's key");
@@ -297,27 +303,33 @@ class TranspositionTableTest {
     @Test
     void probeRejectsStaleAssociationWordAcrossAbaCollisionSequence() throws Exception {
         TranspositionTable table = new TranspositionTable(1);
-        long keyA = 1L;
-        long keyB = 1L << 32; // same slot index as keyA
+        long keyA = TtBuckets.keyInBucket(1, 0);
+        long keyB = TtBuckets.keyInBucket(1, 1); // same bucket as keyA, and made to take the same slot
 
         table.store(keyA, Move.of(10, 18), 5, 37, TTBound.EXACT);
 
-        Field tableField = TranspositionTable.class.getDeclaredField("table");
-        tableField.setAccessible(true);
-        java.util.concurrent.atomic.AtomicLongArray rawTable =
-                (java.util.concurrent.atomic.AtomicLongArray) tableField.get(table);
-        int idx = (int) keyA & (table.getEntryCount() - 1);
-        long assocWordAfterFirstA = rawTable.get(idx * 2);
+        java.util.concurrent.atomic.AtomicLongArray rawTable = TtBuckets.raw(table);
+        int base = TtBuckets.bucketBase(table, keyA);
+        assertEquals(0, TtBuckets.slotOf(rawTable, base, table.ways(), keyA),
+                "keyA fills the first empty slot of its bucket");
+        long assocWordAfterFirstA = rawTable.get(base);
 
+        // The other slots of the bucket (none at a width of 1) take deeper fresh keys, so that B (depth 1) evicts A,
+        // and A (depth 9) then evicts B.
+        for (long hi = 2; hi <= table.ways(); hi++) {
+            table.store(TtBuckets.keyInBucket(1, hi), Move.NONE, 9, 0, TTBound.EXACT);
+        }
         table.store(keyB, Move.of(12, 20), 1, 99, TTBound.LOWER_BOUND);
-        long dataWordAfterB = rawTable.get(idx * 2 + 1);
+        assertEquals(0, TtBuckets.slotOf(rawTable, base, table.ways(), keyB), "B must have taken A's slot");
+        long dataWordAfterB = rawTable.get(base + 1);
 
         table.store(keyA, Move.of(20, 28), 9, -12, TTBound.UPPER_BOUND);
+        assertEquals(0, TtBuckets.slotOf(rawTable, base, table.ways(), keyA), "A must have taken B's slot back");
 
         // Simulate a reader that assembled the first A-store's association word
         // with the intervening B-store's data word.
-        rawTable.set(idx * 2, assocWordAfterFirstA);
-        rawTable.set(idx * 2 + 1, dataWordAfterB);
+        rawTable.set(base, assocWordAfterFirstA);
+        rawTable.set(base + 1, dataWordAfterB);
 
         assertNull(table.probe(keyA),
                 "a re-read-the-key-only check would wrongly accept this: the raw "
