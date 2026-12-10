@@ -1,0 +1,19 @@
+{
+  "positions": 38994,
+  "all": {
+    "positions": 38994,
+    "games_by_first_uid": 3740
+  },
+  "natural": {
+    "positions": 14361,
+    "games_by_first_uid": 1358
+  },
+  "adjudicated": {
+    "positions": 24620,
+    "games_by_first_uid": 2382
+  },
+  "mixed": {
+    "positions": 13,
+    "games_by_first_uid": 9
+  }
+}
