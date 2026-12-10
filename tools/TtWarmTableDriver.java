@@ -14,8 +14,16 @@ import java.util.List;
  * and adds what that harness lacks: a table that outlives a search, per search deltas of the table counters, and the
  * replacement counters of the table. It changes nothing in the engine and reads only public counters.
  *
- * Usage: java --add-modules jdk.incubator.vector -cp ENGINE.jar [-Dvex.tt.ways=N] [-Dvex.nodeAccounting=true]
- *        tools/TtWarmTableDriver.java FENS cold|warm DEPTH HASH_MB [PASSES]
+ * Usage: java --add-modules jdk.incubator.vector -cp ENGINE.jar [-Dvex.tt.ways=N]
+ *        [-Dvex.nodeAccounting=true | -Dttdriver.timing=true] tools/TtWarmTableDriver.java FENS cold|warm DEPTH HASH_MB
+ *        [PASSES]
+ *
+ * Two kinds of run, never mixed. A counter run (the default) enables the table counters (enableStats) and may enable
+ * the node accounting; it reports the counters and its elapsed_ns is not a timing result. A timing run
+ * (-Dttdriver.timing=true) enables neither: the table statistics stay off, the node accounting must be off (the driver
+ * stops with an error if -Dvex.nodeAccounting is set), the per node search instrumentation is switched off, and the
+ * counter columns are -1. The CONFIG line states which kind ran and the settings in force, so a recorded run can be
+ * checked. Only timing runs may be used for time to depth.
  *
  * FENS is a text file, one FEN per line. A blank line ends a sequence (a game, or a block of related positions).
  * A file with no blank line is one sequence.
@@ -59,13 +67,20 @@ public class TtWarmTableDriver {
             passes = 1;
         }
 
+        boolean timing = Boolean.getBoolean("ttdriver.timing");
+        stats = !timing;
+        if (timing && Board.NODE_ACCOUNTING) {
+            throw new IllegalStateException("a timing run needs node accounting off: remove -Dvex.nodeAccounting");
+        }
         java.lang.reflect.Field waysField = TranspositionTable.class.getDeclaredField("WAYS");
         waysField.setAccessible(true);
         int ways = waysField.getInt(null);
         int positions = sequences.stream().mapToInt(List::size).sum();
-        System.err.println("CONFIG mode=" + mode + " depth=" + depth + " hash_mb=" + hashMb + " ways=" + ways
-                + " sequences=" + sequences.size() + " positions=" + positions + " passes=" + passes
-                + " threads=1 contempt=0 node_accounting=" + (System.getProperty("vex.nodeAccounting") != null));
+        System.err.println("CONFIG run=" + (timing ? "timing" : "counter") + " mode=" + mode + " depth=" + depth
+                + " hash_mb=" + hashMb + " ways=" + ways + " sequences=" + sequences.size()
+                + " positions=" + positions + " passes=" + passes + " threads=1 contempt=0"
+                + " tt_stats=" + (stats ? "on" : "off") + " node_accounting=" + (Board.NODE_ACCOUNTING ? "on" : "off")
+                + " instrumentation=off");
 
         System.out.println("mode\thash_mb\tways\tseq\tpass\tindex\tdepth\tnodes\tqnodes\ttt_cutoffs\tprobes\thits\thashfull"
                 + "\tstore_calls\tempty_fills\tsame_key_updates\tsame_key_refusals\tstale_evictions\tfresh_evictions"
@@ -98,12 +113,13 @@ public class TtWarmTableDriver {
                     TranspositionTable.ReplacementStats now = table.getReplacementStats();
                     System.out.println(mode + "\t" + hashMb + "\t" + ways + "\t" + seq + "\t" + pass + "\t" + i
                             + "\t" + depth + "\t" + result.nodesVisited() + "\t" + result.quiescenceNodes()
-                            + "\t" + result.ttHits() + "\t" + table.getProbes() + "\t" + table.getHits()
+                            + "\t" + result.ttHits() + "\t" + counter(table.getProbes()) + "\t" + counter(table.getHits())
                             + "\t" + table.hashfull()
-                            + "\t" + now.storeCalls() + "\t" + now.emptyFills() + "\t" + now.sameKeyUpdates()
-                            + "\t" + now.sameKeyRefusals() + "\t" + now.staleEvictions() + "\t" + now.freshEvictions()
-                            + "\t" + now.freshDeeperEvictions()
-                            + "\t" + acct.ttCuts() + "\t" + elapsed);
+                            + "\t" + counter(now.storeCalls()) + "\t" + counter(now.emptyFills())
+                            + "\t" + counter(now.sameKeyUpdates()) + "\t" + counter(now.sameKeyRefusals())
+                            + "\t" + counter(now.staleEvictions()) + "\t" + counter(now.freshEvictions())
+                            + "\t" + counter(now.freshDeeperEvictions())
+                            + "\t" + (Board.NODE_ACCOUNTING ? acct.ttCuts() : -1) + "\t" + elapsed);
                     totalNodes += result.nodesVisited();
                     totalNanos += elapsed;
                 }
@@ -113,9 +129,19 @@ public class TtWarmTableDriver {
                 + " nps=" + (totalNanos > 0 ? totalNodes * 1_000_000_000L / totalNanos : 0));
     }
 
+    /** True in a counter run. A timing run leaves the table statistics off, as the production engine does. */
+    private static boolean stats;
+
+    /** A counter value, or -1 in a timing run, where nothing is counted and a zero would read as a measurement. */
+    private static long counter(long value) {
+        return stats ? value : -1;
+    }
+
     private static TranspositionTable newTable(int hashMb) {
         TranspositionTable table = new TranspositionTable(hashMb);
-        table.enableStats();
+        if (stats) {
+            table.enableStats();
+        }
         return table;
     }
 
@@ -123,6 +149,7 @@ public class TtWarmTableDriver {
         Searcher searcher = new Searcher();
         searcher.setSharedTranspositionTable(table);
         searcher.setContempt(0);
+        searcher.setInstrumentationEnabled(false);
         return searcher;
     }
 
