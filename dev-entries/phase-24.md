@@ -46,3 +46,13 @@ Opened 2026-12-10 by the owner. Phase 23 (External Strength Calibration) keeps i
 **Broke / Fixed:** None.
 
 **Measurements:** None. The prior #290 figures stay as recorded (cold 16 MB depth 13 nodes -17.5 percent, warm 4 MB hit rate 27.2 to 24.2 percent, native SPRT [0, 10] H0 at 3,552 games, -1.66 Elo).
+
+### [2026-12-10] Transposition-table architecture study closed without a new architecture
+
+**Built:** Documents only. `docs/architecture/research/2026-12-10-tt-architecture-research.md` holds the study, `docs/architecture/research/2026-12-10-tt-architecture-prior-art.md` its prior-art survey, and `docs/engineering/investigations/2026-12-10-clean-context-mate-reuse-hypothesis.md` a hypothesis kept under #287. Issue #495 was opened for mate-range scores that pruning can leave without a proof. No engine code changed.
+
+**Decisions Made:** The owner accepted the study's outcome. Conventional associativity is the preferred candidate for empirical qualification, and it is not yet a demonstrated improvement. A nine-bit history-context tag in the entry was not accepted, because a matching short fingerprint would authorize history-sensitive reuse without verifying the history, and a collision would change a search result. Prism and its split-plane variant were rejected on the cost analysis in the study. A five-entry quotient-coded bucket is recorded as conditional future research: its criterion (the node ratio of Hash 32 to Hash 16 at the chosen width, dropped when above 0.91) can be evaluated after conventional associativity qualifies, and meeting it authorizes no implementation. The clean-context mate-reuse idea stays a hypothesis under #287. The mate-range guard of #305, the fifty-move guard of #259 and the deferred status of #287 are unchanged. The eight-arm campaign drafted in the study is not scheduled.
+
+**Broke / Fixed:** An independent source review refuted one lemma of the first draft for nodes entered by a null move, and refuted the transfer of the other to Vex's entries, since a mate-range score can come from selective search with no proof below it (#495). The premise that every stored score fits 21 bits turned out to be an expectation about the shipped evaluators and no property of the code: the evaluator is pluggable and unclamped. The study now says that a narrower score field needs a guard at the store.
+
+**Measurements:** None. Every figure in the study is quoted from an earlier record or derived from a cost model, and the derived ones are predictions.
