@@ -70,7 +70,8 @@ public final class SearchSwitches {
             "vex.partialroot",
             "vex.smp.diagnostics",
             "vex.time.diagnostics",
-            "vex.test.drainDelayMs");
+            "vex.test.drainDelayMs",
+            "vex.nodeAccounting");
 
     /** Echo prefix, followed by the keys that are off. Printed only when at least one is off. */
     public static final String ECHO_PREFIX = "info string search switches off: ";
