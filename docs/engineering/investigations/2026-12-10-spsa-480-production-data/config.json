@@ -1,0 +1,11 @@
+{
+  "parameters": [
+    {"name": "LMR_LOG_DIVISOR_X100", "production": 170, "radius": 40},
+    {"name": "RFP_MARGIN", "production": 80, "radius": 20},
+    {"name": "FUTILITY_MARGIN_DEPTH_1", "production": 150, "radius": 40},
+    {"name": "RAZOR_MARGIN_DEPTH_1", "production": 300, "radius": 60}
+  ],
+  "seed": 20261210,
+  "budget_games": 6400,
+  "games_per_iteration": 64
+}
