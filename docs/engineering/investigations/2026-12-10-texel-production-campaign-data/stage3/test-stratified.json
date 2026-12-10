@@ -1,0 +1,201 @@
+{
+  "positions": 38994,
+  "label_check_max_abs_diff": 0.0,
+  "bootstrap_resamples": 2000,
+  "seed": 22,
+  "baseline": "production",
+  "columns": [
+    "production",
+    "candidate"
+  ],
+  "schemes": {
+    "frozen_k": {
+      "all": {
+        "positions": 38994,
+        "games": 3740,
+        "k": 1.128359,
+        "columns": {
+          "production": {
+            "mse": 0.12520819159310298,
+            "mse_lo": 0.1216629130005805,
+            "mse_hi": 0.1288332425713487,
+            "diff_to_baseline": 0.0,
+            "diff_lo": 0.0,
+            "diff_hi": 0.0
+          },
+          "candidate": {
+            "mse": 0.12498316866587,
+            "mse_lo": 0.12148591896343726,
+            "mse_hi": 0.12866405873927045,
+            "diff_to_baseline": -0.00022502292723297623,
+            "diff_lo": -0.0004999961913100419,
+            "diff_hi": 4.790837032281237e-05
+          }
+        }
+      },
+      "natural": {
+        "positions": 14361,
+        "games": 1358,
+        "k": 1.128359,
+        "columns": {
+          "production": {
+            "mse": 0.031148296109976232,
+            "mse_lo": 0.02805849458824463,
+            "mse_hi": 0.03450088465235091,
+            "diff_to_baseline": 0.0,
+            "diff_lo": 0.0,
+            "diff_hi": 0.0
+          },
+          "candidate": {
+            "mse": 0.03162865694264985,
+            "mse_lo": 0.02858318752839518,
+            "mse_hi": 0.034942964191017944,
+            "diff_to_baseline": 0.00048036083267362015,
+            "diff_lo": 0.0002639558664775451,
+            "diff_hi": 0.0006917268528130066
+          }
+        }
+      },
+      "adjudicated": {
+        "positions": 24620,
+        "games": 2382,
+        "k": 1.128359,
+        "columns": {
+          "production": {
+            "mse": 0.18010450579648166,
+            "mse_lo": 0.17593994954967468,
+            "mse_hi": 0.184185300340152,
+            "diff_to_baseline": 0.0,
+            "diff_lo": 0.0,
+            "diff_hi": 0.0
+          },
+          "candidate": {
+            "mse": 0.17946784915408842,
+            "mse_lo": 0.17519786212398386,
+            "mse_hi": 0.18354020149078762,
+            "diff_to_baseline": -0.0006366566423932352,
+            "diff_lo": -0.0010706062876428024,
+            "diff_hi": -0.00023104153570702713
+          }
+        }
+      },
+      "mixed": {
+        "positions": 13,
+        "games": 9,
+        "k": 1.128359,
+        "columns": {
+          "production": {
+            "mse": 0.067277679747011,
+            "mse_lo": 0.04448060793062454,
+            "mse_hi": 0.09098474730564896,
+            "diff_to_baseline": 0.0,
+            "diff_lo": 0.0,
+            "diff_hi": 0.0
+          },
+          "candidate": {
+            "mse": 0.06739157152951832,
+            "mse_lo": 0.04329047210093207,
+            "mse_hi": 0.09492278721626118,
+            "diff_to_baseline": 0.0001138917825073138,
+            "diff_lo": -0.006017450108208866,
+            "diff_hi": 0.007883072266281904
+          }
+        }
+      }
+    },
+    "per_stratum_k": {
+      "all": {
+        "positions": 38994,
+        "games": 3740,
+        "k": 1.128359,
+        "columns": {
+          "production": {
+            "mse": 0.12520819159310298,
+            "mse_lo": 0.1216629130005805,
+            "mse_hi": 0.1288332425713487,
+            "diff_to_baseline": 0.0,
+            "diff_lo": 0.0,
+            "diff_hi": 0.0
+          },
+          "candidate": {
+            "mse": 0.12498316866587,
+            "mse_lo": 0.12148591896343726,
+            "mse_hi": 0.12866405873927045,
+            "diff_to_baseline": -0.00022502292723297623,
+            "diff_lo": -0.0004999961913100419,
+            "diff_hi": 4.790837032281237e-05
+          }
+        }
+      },
+      "natural": {
+        "positions": 14361,
+        "games": 1358,
+        "k": 0.054553,
+        "columns": {
+          "production": {
+            "mse": 0.01543639918865597,
+            "mse_lo": 0.012429023922422506,
+            "mse_hi": 0.018747351712949903,
+            "diff_to_baseline": 0.0,
+            "diff_lo": 0.0,
+            "diff_hi": 0.0
+          },
+          "candidate": {
+            "mse": 0.01543317427478523,
+            "mse_lo": 0.012430196859878128,
+            "mse_hi": 0.018743087894622583,
+            "diff_to_baseline": -3.224913870739088e-06,
+            "diff_lo": -1.226710328008718e-05,
+            "diff_hi": 6.314730476256602e-06
+          }
+        }
+      },
+      "adjudicated": {
+        "positions": 24620,
+        "games": 2382,
+        "k": 1.785165,
+        "columns": {
+          "production": {
+            "mse": 0.1756754623305417,
+            "mse_lo": 0.1703530661784448,
+            "mse_hi": 0.1807910067235423,
+            "diff_to_baseline": 0.0,
+            "diff_lo": 0.0,
+            "diff_hi": 0.0
+          },
+          "candidate": {
+            "mse": 0.17513221563465997,
+            "mse_lo": 0.16963082773815422,
+            "mse_hi": 0.18025363083595605,
+            "diff_to_baseline": -0.0005432466958817384,
+            "diff_lo": -0.0011653840596409992,
+            "diff_hi": 5.764445264111254e-05
+          }
+        }
+      },
+      "mixed": {
+        "positions": 13,
+        "games": 9,
+        "k": 2.386881,
+        "columns": {
+          "production": {
+            "mse": 0.08920049576470412,
+            "mse_lo": 0.041550920990280446,
+            "mse_hi": 0.14203841078019847,
+            "diff_to_baseline": 0.0,
+            "diff_lo": 0.0,
+            "diff_hi": 0.0
+          },
+          "candidate": {
+            "mse": 0.0911047086283673,
+            "mse_lo": 0.041079703845593105,
+            "mse_hi": 0.15278762661426604,
+            "diff_to_baseline": 0.001904212863663171,
+            "diff_lo": -0.012027643464850269,
+            "diff_hi": 0.020010530005227633
+          }
+        }
+      }
+    }
+  }
+}
