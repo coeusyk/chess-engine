@@ -7,46 +7,64 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [0.8.0] - 2026-12-10
 
-The kinds of evidence below are kept apart: one accepted SPRT against the published 0.7.0, behavior-preserving speed measurements on identical search trees, and one search change with its own non-regression test. Elo from a test that stopped at an SPRT boundary is biased upward and means "above the lower bound", not a size.
+Evidence kinds are kept apart below: one strength test against the published 0.7.0 that stopped at its SPRT boundary, speed measurements on identical search trees, and one search change with its own non-regression test.
 
 ### Highlights
 
-- Against the published 0.7.0, a native Windows SPRT (5+0.05, one thread, Hash 16, bounds [0, 5], alpha = beta = 0.05) accepted H1 after 439 games: 200 wins, 76 losses, 163 draws, +100.9 +/- 26.2 Elo. The test stopped early at its upper boundary, so the figure is an early-stopped estimate that overstates the effect. It does not attribute the gain to any single change.
-- A development build with the speed changes below, measured before the PV node change (#453), reached a fixed depth 1.565 times as fast as 0.7.0 at depth 13 and 1.597 times as fast at depth 16, on identical search trees (paired native time ratios 0.639 and 0.626).
-- The 0.8.0 release jar itself, against the published 0.7.0 jar: paired native `--bench` (31 positions, depth 13, one thread, Hash 16), 7 alternating rounds, median time 10,010 ms against 15,518 ms, a median ratio of 0.650 (1.54 times as fast). This includes the PV node change, so the trees differ slightly (4,439,253 nodes against 4,466,430) and the figure is time to depth, not a strength result.
+- **Time to depth:** the release jar reaches depth 13 in 0.650 of 0.7.0's time (median 10,010 ms against 15,518 ms, 1.54x faster). Paired native `--bench`, 31 positions, one thread, Hash 16, 7 alternating rounds. The trees differ slightly because of #453 (4,439,253 against 4,466,430 nodes); this is not a strength result.
+- **Speed on identical trees:** before #453, a development build reached depth 13 in 0.639 and depth 16 in 0.626 of 0.7.0's time (1.565x and 1.597x faster), with the same nodes.
+- **Strength:** against the published 0.7.0, a native SPRT (5+0.05, bounds [0, 5]) accepted H1 after 439 games: 200 wins, 76 losses, 163 draws, 64.1 percent, +100.9 +/- 26.2 Elo. It stopped early at its upper bound, so the estimate overstates the effect, and it attributes nothing to any single change.
 - Classical evaluation stays the default. NNUE is optional and is not claimed to be stronger.
 
 ### Search speed (behavior-preserving, node counts unchanged)
 
-- Legal moves are filtered directly instead of by making and unmaking every pseudo-legal move (#425): native time to depth 13 ratio 0.854 on the same nodes.
-- Static exchange evaluation works from bitboards (#431): native ratio 0.885.
-- Pieces are looked up by square from an index (#434).
-- Pruning decisions are made before the move is played (#420, ratio 0.944), a sole legal capture is no longer pruned on a stale score (#419), and the clock is read once per 1,024 stop polls (#421, ratio 0.981).
+Each ratio is the native time to depth 13 against the develop build before the change.
+
+- Legal moves are filtered directly instead of by making and unmaking every pseudo-legal move (#425): 0.854.
+- Static exchange evaluation works from bitboards (#431): 0.885.
+- Pieces are looked up by square from an index (#434): 0.897, and 0.899 at depth 16.
+- Pruning decisions are made before the move is played (#420): 0.944.
+- The clock is read once per 1,024 stop polls (#421): 0.981.
 
 ### Search change
 
-- A PV node no longer takes an exact transposition-table cutoff inside its window (#453). It is the only change in this release that alters the fixed-depth search: the 31-position bench at depth 13 searches 4,439,253 nodes against 4,466,430. Native time to depth median ratio 0.991 against the develop before it, and a non-regression SPRT under bounds [-10, 0] accepted H1 after 1,280 games (qualified WSL2).
+- A PV node no longer takes an exact transposition-table cutoff inside its window (#453). The only change that alters the fixed-depth search: 4,439,253 nodes against 4,466,430 on the 31-position bench at depth 13. Native time to depth ratio 0.991 against the develop before it. A non-regression SPRT (bounds [-10, 0], qualified WSL2) accepted H1 after 1,280 games: 403 wins, 360 losses, 517 draws, +11.7 +/- 14.7 Elo.
 
 ### Time management and UCI
 
 - The soft time limit no longer stops the first iteration (#427). The engine warms up at `isready` and enforces the hard limit inside depth 1 (#438).
 - A bare `go` searches until `stop` (#448), and `go mate N` is supported (#451). Both were known limitations of 0.7.0 (#268).
 
+### Correctness
+
+- A sole legal capture is no longer pruned on a stale score (#419).
+
 ### Tuning and test support (no change to default play)
 
-- `--param-overrides` fails closed on an unknown, malformed or out-of-range key (#417). It also accepts 21 named search constants (#452) and the isolated and doubled pawn terms (#460), whose production values are unchanged.
+- `--param-overrides` fails closed on an unknown, malformed or out-of-range key (#417). It accepts 21 named search constants (#452) and the isolated and doubled pawn terms (#460), whose production values are unchanged.
 - Search features can be switched off for experiments by a fail-closed system property (#436). The default search is unchanged.
+
+### Screened and not included
+
+- Lazy move selection (#440): time ratio 1.060, rejected.
+- Cheap-first attacker tests in the square-attack check: time ratio 1.004, rejected.
+- Tested on this release's engine after the release was frozen: the ply-2 improving fix (#468), inconclusive at its 10,000-game cap (+0.6 +/- 5.2 Elo); drawish endgame scaling (#469), H0 accepted after 6,457 games (-3.9 +/- 6.4 Elo), which measured exact dead-position scoring and heuristic drawish scaling only together.
+
+### Strength test protocol
+
+Native Windows, `tools/sprt_linux.py`, 5+0.05, one thread per engine, Hash 16, Classical evaluation, concurrency 6, `noob_3moves.epd` in random order with seed 20261209, each opening played with both colors. SPRT elo0 0, elo1 5, alpha = beta = 0.05. Adjudication: resign after 5 moves at 400 cp, draw after move 40 when scores stay within 10 cp for 8 moves. 270 of the 276 decided games and 23 of the 163 draws ended by adjudication. No time losses, illegal moves or disconnects. 5 games in progress at the boundary carry no result. The tested jar (`fd708479`, develop `c2ea26d`) has the same 804 class files as the released jar. The run validated as `COMPLETE_BOUNDARY`; its records and hashes are in `docs/engineering/investigations/2026-12-09-cumulative-release-sprt-v070-data/`.
 
 ### Known limitations
 
 - A draw by repetition against the game history can be carried through the transposition table into another path (#287, open).
+- Late move pruning and exchange pruning at depth-1 non-PV nodes can together drop every move that saves an attacked piece (#477, open). Reproduced with test-only search settings; not demonstrated under the shipped settings.
 - Reverse futility pruning gives up some mate-finding at equal time (measured for 0.7.0, unchanged).
-- The SPRT result and the speed ratios are single measurements on one host and one time control.
+- The strength result and the speed ratios are single measurements on one host and one time control.
 
-### Runtime and use
+### Runtime
 
-- Requires Java 21 or newer. Download engine-uci-0.8.0.jar from the GitHub release assets and launch it with java --add-modules jdk.incubator.vector -jar engine-uci-0.8.0.jar. A UCI client can send uci and isready; the engine answers with uciok and readyok.
-- Classical evaluation is the default. NNUE users can select EvalType=NNUE and set EvalFile to a compatible network.
+- Requires Java 21 or newer: `java -jar engine-uci-0.8.0.jar`. A UCI client sends `uci` and `isready`; the engine answers `uciok` and `readyok`.
+- Classical evaluation is the default. NNUE users select `EvalType=NNUE` and set `EvalFile` to a compatible network; `--add-modules jdk.incubator.vector` lets its accumulator use the Java vector API.
 
 ## [0.7.0] - 2026-12-06
 
