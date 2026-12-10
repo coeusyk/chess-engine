@@ -51,26 +51,128 @@ import coeusyk.game.chess.core.models.Move;
  * from the write that produced that check word — no incorrect search
  * behaviour follows.
  *
- * <p>The replacement policy is depth-preferred with always-replace on key
- * mismatch or generation-stale:
- * a new entry replaces an existing one only when the new depth &ge; old depth
- * or the stored entry is stale ({@link #AGE_THRESHOLD} generations old). The
- * replacement decision's own read of the existing entry is subject to the
- * same write-write races noted above; that can only affect which entry wins
- * a collision, never what a probe returns for a mismatched pairing.
+ * <p><b>Buckets.</b> The entries are grouped into buckets of {@link #ways()}
+ * consecutive slots (a check word then a data word per slot, so {@code 2 * ways()}
+ * consecutive longs). A key maps to one bucket and may live in any of its slots.
+ * The total number of entries, the entry format and the rounding and cap of the
+ * table size are those of the direct-mapped table this replaces: only the number
+ * of buckets, {@code entryCount / ways()}, differs from the number of slots of the
+ * old layout. Each slot is validated on its own by the XOR check above, so a torn
+ * or mixed read of one slot is a miss for that slot and does not affect the others.
+ *
+ * <p><b>Experimental width.</b> The width is one of 1, 2 or 4 and is a property of
+ * the JVM, {@link #WAYS}, read once from {@code -Dvex.tt.ways} (default 1). It is
+ * not a UCI option and not a field of the table. With a width of 1 the table is the
+ * direct-mapped table: the same slot index, the same replacement rule and the same
+ * words in the array (the only difference is that a key of zero is not stored). One
+ * implementation serves every width. The loops are bounded by {@link #ways()},
+ * which returns the constant {@code WAYS}; the method is overridden only by test
+ * subclasses, so in production the JIT sees a class with no overrides loaded,
+ * inlines the call and folds the constant, and the loops are those of a fixed
+ * width. This scaffolding exists so that two layouts can be compared at equal
+ * memory with one jar; it is removed, with the property, when a layout is chosen.
+ *
+ * <p><b>Duplicates.</b> Publication is two independent atomic writes into one slot,
+ * with no atomic 128-bit store and no lock, and the XOR check does not make two
+ * concurrent writers exclusive. Two threads storing the same key can each find no
+ * matching slot, pick different victims, and leave the key in two slots of the same
+ * bucket. This is accepted. Every duplicate is a complete, valid entry for the key
+ * (each is validated by its own check word), so any of them is a correct answer.
+ * {@link #probeData(long)} reads every slot of the bucket and returns the matching entry with
+ * the greatest depth, the lowest slot on a tie, so the result does not depend on
+ * which writer placed which copy. {@link #store} refreshes the deepest matching
+ * slot only and never writes a third copy: duplicates cannot multiply, and the
+ * shallower copy is replaced as an ordinary victim once it is the weakest slot.
+ * A single thread never creates a duplicate.
+ *
+ * <p>The replacement policy keeps the depth-preferred rule of the direct-mapped
+ * table for a key that is already present, and chooses a victim for a new key:
+ * <ol>
+ *   <li>The key is present: the deepest matching slot is replaced only when the
+ *       new depth &ge; its depth or it is stale ({@link #AGE_THRESHOLD}
+ *       generations old). Otherwise the store is refused and nothing else in the
+ *       bucket changes.</li>
+ *   <li>The key is absent: an empty slot (lowest index), else a stale slot (oldest
+ *       first, then shallowest, then lowest index), else the fresh slot with the
+ *       smallest depth (oldest first on a tie, then lowest index). The new entry is
+ *       always written, as in the direct-mapped table.</li>
+ * </ol>
+ *
+ * <p><b>The zero key.</b> A Zobrist key of zero is improbable (about 2^-64 per position)
+ * but not impossible, and nothing here relies on it being impossible. The rule is
+ * fixed and the same at every width: a position whose key is zero is never cached.
+ * {@link #store} returns without writing, without touching a counter and without
+ * evicting anything, and {@link #probeData(long)} and {@link #probe(long)} return a
+ * miss (a probe is still counted as a probe when statistics are enabled). The reason
+ * is the layout. A slot is valid when its check word XOR its data word equals the
+ * key, and an unwritten slot reads as a derived key of zero, so a stored zero key
+ * would be indistinguishable from an empty slot, could never be found again, and
+ * would evict a live entry for nothing. The search is unaffected apart from that one
+ * position getting no table service: a miss is always a legal answer. An all-zero
+ * data word is different and is an ordinary entry (depth 0, score 0, no move, an
+ * exact bound, generation 0); only the derived key decides whether a slot is empty.
+ * This is the one place where a width of 1 differs from the previous direct-mapped
+ * table, which wrote such a key into its slot, where it could not be found.
+ *
+ * <p>The replacement decision's own reads of the bucket are subject to the same
+ * write-write races noted above; that can only affect which entry loses a
+ * collision, never what a probe returns for a mismatched pairing.
  */
 public class TranspositionTable {
     private static final int DEFAULT_SIZE_MB = 64;
     private static final int APPROX_ENTRY_BYTES = 16;
     private static final int MAX_ENTRY_COUNT = 1 << 24;
 
+    /**
+     * Slots per bucket of this JVM: 1, 2 or 4, from {@code -Dvex.tt.ways}, default 1 (the direct-mapped table, so a
+     * build with no flag behaves as the previous table). Experiment only, see the class comment. A static final, so that
+     * the JIT treats it as a constant. The value must be exactly {@code 1}, {@code 2} or {@code 4}: anything else,
+     * including an unparseable or empty string, fails at class initialization, so a mistyped flag cannot silently run a
+     * different layout.
+     */
+    static final int WAYS = configuredWays();
+
+    static final String WAYS_PROPERTY = "vex.tt.ways";
+
+    private static int configuredWays() {
+        String value = System.getProperty(WAYS_PROPERTY);
+        if (value == null) {
+            return 1;
+        }
+        switch (value) {
+            case "1": return 1;
+            case "2": return 2;
+            case "4": return 4;
+            default:
+                throw new IllegalStateException(WAYS_PROPERTY + " must be 1, 2 or 4, was '" + value + "'");
+        }
+    }
+
+    /**
+     * Slots per bucket of this table. Called by the constructor through {@link #resize}, so an override must return a
+     * constant. Only test subclasses override it, to run every width in one JVM.
+     */
+    int ways() {
+        return WAYS;
+    }
+
     private AtomicLongArray table;
     private int entryCount;
-    private int mask;
+    private int bucketMask;
 
     // AtomicLong counters for optional probe/hit statistics.
     private final AtomicLong probes = new AtomicLong(0);
     private final AtomicLong hits   = new AtomicLong(0);
+
+    // Replacement counters, gated by the same statsEnabled flag as the probe counters. They classify the
+    // outcome of every store that reached the replacement decision (a key of zero is not counted).
+    private final AtomicLong storeCalls            = new AtomicLong(0);
+    private final AtomicLong emptyFills            = new AtomicLong(0);
+    private final AtomicLong sameKeyUpdates        = new AtomicLong(0);
+    private final AtomicLong sameKeyRefusals       = new AtomicLong(0);
+    private final AtomicLong staleEvictions        = new AtomicLong(0);
+    private final AtomicLong freshEvictions        = new AtomicLong(0);
+    private final AtomicLong freshDeeperEvictions  = new AtomicLong(0);
 
     // Stats are off by default — AtomicLong CAS on every probe measurably impacts NPS.
     // Call enableStats() before a dedicated stats pass; never during search.
@@ -128,12 +230,12 @@ public class TranspositionTable {
 
         entryCount = ec;
         table = new AtomicLongArray(ec * 2);
-        mask = ec - 1;
+        bucketMask = (ec / ways()) - 1;
         resetStatsInternal();
     }
 
     /**
-     * Returned by {@link #probeData(long)} when the slot does not hold {@code key}. A stored data word never has
+     * Returned by {@link #probeData(long)} when no slot of the bucket holds {@code key}. A stored data word never has
      * all of its bits set: the 2-bit bound field is 0, 1 or 2 ({@link #pack} writes the ordinal of a
      * {@link TTBound}), never 3, so this value cannot be a real entry.
      */
@@ -148,22 +250,30 @@ public class TranspositionTable {
         if (helperDiagnosticsEnabled) {
             recordHelperActivity(false);
         }
-        int idx = indexFor(key);
-        long check = table.get(idx * 2);
-        long data = table.get(idx * 2 + 1);
-        long derivedKey = check ^ data;
+        final int longs = ways() << 1;
+        int base = bucketBase(key, longs);
+        long found = MISS;
+        int foundDepth = -1;
+        // Every slot is validated on its own. All of them are read, so that duplicates left by concurrent writers
+        // resolve to the deepest copy (lowest slot on a tie) whatever order they were written in.
+        for (int s = 0; s < longs; s += 2) {
+            long data = table.get(base + s + 1);
+            long derivedKey = table.get(base + s) ^ data;
+            if (derivedKey != 0L && derivedKey == key) {
+                int depth = depthOf(data);
+                if (depth > foundDepth) {
+                    found = data;
+                    foundDepth = depth;
+                }
+            }
+        }
         if (statsEnabled) {
             probes.incrementAndGet();
-            if (derivedKey != 0L && derivedKey == key) {
+            if (foundDepth >= 0) {
                 hits.incrementAndGet();
-                return data;
             }
-            return MISS;
         }
-        if (derivedKey != 0L && derivedKey == key) {
-            return data;
-        }
-        return MISS;
+        return found;
     }
 
     /**
@@ -249,44 +359,113 @@ public class TranspositionTable {
     }
 
     /**
-     * Stores an entry using a generation-age-aware depth-preferred replacement
-     * scheme.  The eviction priority order is:
+     * Stores an entry into the key's bucket using a generation-age-aware,
+     * depth-preferred replacement scheme. Every slot of the bucket is read once. Then:
      * <ol>
-     *   <li>Empty slot — always fill.</li>
-     *   <li>Key mismatch — always replace (different position).</li>
-     *   <li>Age ≥ {@link #AGE_THRESHOLD} — always replace (stale regardless of depth).
+     *   <li>Key present (deepest matching slot, lowest index on a tie): replace that
+     *       slot when its age is ≥ {@link #AGE_THRESHOLD} or the new depth ≥ its
+     *       depth; otherwise refuse the store and leave the bucket unchanged.
      *       Age is the unsigned distance computed by {@link #ageOf}.</li>
-     *   <li>Same key, entry is fresh (age &lt; threshold) — replace only when
-     *       the new depth ≥ existing depth (depth-preferred policy).</li>
+     *   <li>Key absent, an empty slot exists: fill the lowest-index empty slot.</li>
+     *   <li>Key absent, no empty slot, some slots are stale (age ≥ threshold): replace
+     *       the oldest stale slot, the shallowest on a tie, the lowest index after that.</li>
+     *   <li>Key absent, every slot fresh: replace the slot with the smallest depth,
+     *       the oldest on a tie, the lowest index after that. The new entry is
+     *       always written, so a new position is never turned away.</li>
      * </ol>
+     * The choice is a pure function of the slots read, the generation and the
+     * new depth, so a single thread always gets the same victim. A key of zero is
+     * ignored (see the class comment).
      *
      * <p>Entries from the most recent {@code AGE_THRESHOLD - 1} searches are
      * preserved by the depth-preference rule, avoiding premature eviction of
      * deep results from adjacent positions in the game tree.
      */
     public void store(long key, int bestMove, int depth, int score, TTBound bound) {
+        if (key == 0L) {
+            return;
+        }
         if (helperDiagnosticsEnabled) {
             recordHelperActivity(true);
         }
-        int idx = indexFor(key);
-        long existingCheck = table.get(idx * 2);
-        long existingData  = table.get(idx * 2 + 1);
-        long existingKey   = existingCheck ^ existingData;
-        boolean replace;
-        if (existingKey == 0L || existingKey != key) {
-            replace = true;
+        final int longs = ways() << 1;
+        final int base = bucketBase(key, longs);
+        final byte generation = currentGeneration;
+
+        int matchSlot = -1;
+        int matchDepth = -1;
+        long matchData = 0L;
+        int victimSlot = -1;
+        long victimRank = Long.MAX_VALUE;
+        int victimDepth = 0;
+        int victimTier = 0;
+        for (int s = 0; s < longs; s += 2) {
+            long data = table.get(base + s + 1);
+            long derivedKey = table.get(base + s) ^ data;
+            if (derivedKey == key) {
+                int slotDepth = depthOf(data);
+                if (slotDepth > matchDepth) {
+                    matchSlot = s;
+                    matchDepth = slotDepth;
+                    matchData = data;
+                }
+                continue;
+            }
+            // Lower rank is evicted first: tier 0 empty, tier 1 stale, tier 2 fresh.
+            int slotDepth = depthOf(data);
+            long rank;
+            int tier;
+            if (derivedKey == 0L) {
+                tier = 0;
+                rank = 0L;
+            } else {
+                int age = ageOf(generation, (byte) data);
+                if (age >= AGE_THRESHOLD) {
+                    tier = 1;
+                    rank = (1L << 20) | ((long) (255 - age) << 8) | slotDepth;
+                } else {
+                    tier = 2;
+                    rank = (2L << 20) | ((long) slotDepth << 8) | (255 - age);
+                }
+            }
+            if (rank < victimRank) {
+                victimRank = rank;
+                victimSlot = s;
+                victimDepth = slotDepth;
+                victimTier = tier;
+            }
+        }
+
+        int target;
+        if (matchSlot >= 0) {
+            boolean replace = ageOf(generation, (byte) matchData) >= AGE_THRESHOLD || depth >= matchDepth;
+            if (statsEnabled) {
+                storeCalls.incrementAndGet();
+                (replace ? sameKeyUpdates : sameKeyRefusals).incrementAndGet();
+            }
+            if (!replace) {
+                return;
+            }
+            target = matchSlot;
         } else {
-            byte existingGen  = (byte) (existingData & 0xFF);
-            int  existingDepth = (int) ((existingData >>> 10) & 0xFF);
-            replace = ageOf(currentGeneration, existingGen) >= AGE_THRESHOLD
-                   || depth >= existingDepth;
+            target = victimSlot;
+            if (statsEnabled) {
+                storeCalls.incrementAndGet();
+                if (victimTier == 0) {
+                    emptyFills.incrementAndGet();
+                } else if (victimTier == 1) {
+                    staleEvictions.incrementAndGet();
+                } else {
+                    freshEvictions.incrementAndGet();
+                    if (victimDepth > depth) {
+                        freshDeeperEvictions.incrementAndGet();
+                    }
+                }
+            }
         }
-        if (replace) {
-            long data = pack(score, bestMove, depth, bound, currentGeneration);
-            long check = key ^ data;
-            table.set(idx * 2 + 1, data);  // data before check word
-            table.set(idx * 2,     check); // (order no longer load-bearing; see class doc)
-        }
+        long data = pack(score, bestMove, depth, bound, generation);
+        table.set(base + target + 1, data);        // data before check word
+        table.set(base + target, key ^ data);      // (order no longer load-bearing; see class doc)
     }
 
     /**
@@ -296,26 +475,33 @@ public class TranspositionTable {
      * reading that falls back toward 0 between searches rather than staying
      * permanently at 1000 once the table has been fully populated.
      *
-     * <p>Sampling avoids a full O(N) scan on the hot reporting path.  The
-     * stride is {@code len / sampleSize} so samples are evenly distributed,
-     * which is accurate enough for a GUI progress bar.
+     * <p>Sampling avoids a full O(N) scan on the hot reporting path.  Sample
+     * {@code i} reads slot {@code i % ways()} of bucket {@code i * stride}, with
+     * {@code stride = bucketCount / sampleSize}: the buckets are evenly spread and
+     * every slot position is sampled equally often. Stepping through the entries
+     * with a fixed stride would read only slot 0 (or slots 0 and 2) of each bucket
+     * at most table sizes, and since a bucket fills from its lowest empty slot,
+     * that would overstate the occupancy of a table that is not yet full. With a
+     * width of 1 the samples are those of the direct-mapped table.
      */
     public int hashfull() {
         if (helperDiagnosticsEnabled) {
             recordHelperActivity(false);
         }
-        int len = entryCount;
-        if (len == 0) {
+        final int ways = ways();
+        final int buckets = entryCount / ways;
+        if (buckets == 0) {
             return 0;
         }
-        final int sampleSize = Math.min(1000, len);
-        final int stride = Math.max(1, len / sampleSize);
+        final int sampleSize = Math.min(1000, buckets);
+        final int stride = Math.max(1, buckets / sampleSize);
         int recent = 0;
         byte gen = currentGeneration;
         for (int i = 0; i < sampleSize; i++) {
-            long check = table.get(i * stride * 2);
+            int slotBase = (i * stride * ways + (i % ways)) * 2;
+            long check = table.get(slotBase);
             if (check != 0L) {
-                long data = table.get(i * stride * 2 + 1);
+                long data = table.get(slotBase + 1);
                 byte entryGen = (byte) (data & 0xFF);
                 if (ageOf(gen, entryGen) < AGE_THRESHOLD) {
                     recent++;
@@ -376,6 +562,13 @@ public class TranspositionTable {
     private void resetStatsInternal() {
         probes.set(0);
         hits.set(0);
+        storeCalls.set(0);
+        emptyFills.set(0);
+        sameKeyUpdates.set(0);
+        sameKeyRefusals.set(0);
+        staleEvictions.set(0);
+        freshEvictions.set(0);
+        freshDeeperEvictions.set(0);
     }
 
     public DiagnosticSnapshot diagnosticSnapshot() {
@@ -499,8 +692,9 @@ public class TranspositionTable {
         }
     }
 
-    private int indexFor(long key) {
-        return (int) (key ^ (key >>> 32)) & mask;
+    /** Index into the long array of the first long of the key's bucket. The fold is that of the old slot index. */
+    private int bucketBase(long key, int longsPerBucket) {
+        return ((int) (key ^ (key >>> 32)) & bucketMask) * longsPerBucket;
     }
 
     /**
@@ -529,5 +723,28 @@ public class TranspositionTable {
     /** Returns a point-in-time snapshot of TT statistics. */
     public TTStats getStats() {
         return new TTStats(probes.get(), hits.get(), hashfull());
+    }
+
+    /**
+     * Outcome counts of the stores made while {@link #enableStats()} was in effect. Every store that reached the
+     * replacement decision falls in exactly one of the last six classes (a key of zero is not counted):
+     * {@code storeCalls == emptyFills + sameKeyUpdates + sameKeyRefusals + staleEvictions + freshEvictions}.
+     *
+     * @param storeCalls           stores counted
+     * @param emptyFills           written into an empty slot
+     * @param sameKeyUpdates       the key was present and the new entry replaced it
+     * @param sameKeyRefusals      the key was present, fresh and deeper, and the new entry was dropped
+     * @param staleEvictions       a different key's stale entry was overwritten
+     * @param freshEvictions       a different key's fresh entry (age below {@link #AGE_THRESHOLD}) was overwritten
+     * @param freshDeeperEvictions the subset of {@code freshEvictions} whose evicted depth exceeded the new depth
+     */
+    public record ReplacementStats(long storeCalls, long emptyFills, long sameKeyUpdates, long sameKeyRefusals,
+                                   long staleEvictions, long freshEvictions, long freshDeeperEvictions) {
+    }
+
+    /** Point-in-time replacement counters; all zero unless {@link #enableStats()} was called. */
+    public ReplacementStats getReplacementStats() {
+        return new ReplacementStats(storeCalls.get(), emptyFills.get(), sameKeyUpdates.get(), sameKeyRefusals.get(),
+                staleEvictions.get(), freshEvictions.get(), freshDeeperEvictions.get());
     }
 }
