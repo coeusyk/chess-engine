@@ -24,7 +24,8 @@ public class Board {
         int previousHalfmoveClock;      // Halfmove clock before the move
         int previousFullMoves;          // Full move counter before the move
         long previousZobristHash;       // Current-position hash before the move
-        int packedMove;                 // The move encoded as a packed int (Move.of)
+        long previousPawnZobristHash;   // Pawn-structure hash before the move
+        int packedMove;                // The move encoded as a packed int (Move.of)
         int previousMgScore;            // Incremental material+PST MG score before the move
         int previousEgScore;            // Incremental material+PST EG score before the move
 
@@ -32,7 +33,7 @@ public class Board {
         UnmakeInfo() {}
 
         void set(int packed, int capturedPiece, int capturedEPPiece, int prevEP,
-                 boolean[] prevCastling, int prevHalf, int prevFull, long prevZobrist,
+                 boolean[] prevCastling, int prevHalf, int prevFull, long prevZobrist, long prevPawnZobrist,
                  int prevMg, int prevEg) {
             this.packedMove = packed;
             this.capturedPiece = capturedPiece;
@@ -42,6 +43,7 @@ public class Board {
             this.previousHalfmoveClock = prevHalf;
             this.previousFullMoves = prevFull;
             this.previousZobristHash = prevZobrist;
+            this.previousPawnZobristHash = prevPawnZobrist;
             this.previousMgScore = prevMg;
             this.previousEgScore = prevEg;
         }
@@ -140,6 +142,11 @@ public class Board {
     
     // Zobrist hash for the current position
     private long zobristHash;
+
+    // Zobrist hash of the pawn structure only (both colors' pawns by square). Maintained incrementally in
+    // makeMove, restored from the undo record in unmakeMove, unchanged by null moves, initialised in
+    // initWithFEN. Always equal to recomputePawnZobristHash().
+    private long pawnZobristHash;
 
     // Moves made until current position:
     public ArrayList<Move> movesPlayed = new ArrayList<>();
@@ -345,6 +352,7 @@ public class Board {
         
         // Compute Zobrist hash for the initial position
         zobristHash = recomputeZobristHash();
+        pawnZobristHash = recomputePawnZobristHash();
         zobristStack[zobristSP++] = zobristHash;
 
         // Initialize incremental material+PST scores from the FEN position
@@ -842,7 +850,7 @@ public class Board {
         UnmakeInfo unmakeInfo = unmakePool[unmakeSP++];
         unmakeInfo.set(packed, capturedPiece, capturedEPPiece,
                 epTargetSquare, castlingAvailability, halfmoveClock, fullMoves,
-                zobristHash,
+                zobristHash, pawnZobristHash,
                 incMgScore, incEgScore);
 
         // Update Zobrist hash for side-to-move
@@ -879,6 +887,7 @@ public class Board {
                 capturedEPPiece = getPiece(captureSquare);
                 unmakeInfo.capturedEPPiece = capturedEPPiece;
                 zobristHash ^= ZobristHash.getKeyForPieceSquare(capturedEPPiece, captureSquare);
+                pawnZobristHash ^= ZobristHash.getKeyForPieceSquare(capturedEPPiece, captureSquare); // always a pawn
                 clearBit(captureSquare, capturedEPPiece);
                 incAdjust(capturedEPPiece, captureSquare, -1); // captured EP pawn removed
                 isCapture = true;
@@ -895,17 +904,20 @@ public class Board {
         // Clear captured piece if any
         if (capturedPiece != Piece.None) {
             zobristHash ^= ZobristHash.getKeyForPieceSquare(capturedPiece, targetSquare);
+            pawnZobristHash ^= pawnKey(capturedPiece, targetSquare);
             clearBit(targetSquare, capturedPiece);
             incAdjust(capturedPiece, targetSquare, -1);  // captured piece removed
         }
 
         // Remove piece from source square
         zobristHash ^= ZobristHash.getKeyForPieceSquare(movingPiece, startSquare);
+        pawnZobristHash ^= pawnKey(movingPiece, startSquare);
         clearBit(startSquare, movingPiece);
         incAdjust(movingPiece, startSquare, -1);         // moving piece vacates source
 
         // Place piece at target square (promotion can change piece type)
         zobristHash ^= ZobristHash.getKeyForPieceSquare(pieceOnTarget, targetSquare);
+        pawnZobristHash ^= pawnKey(pieceOnTarget, targetSquare);   // 0 for a promotion piece
         setBit(targetSquare, pieceOnTarget);
         incAdjust(pieceOnTarget, targetSquare, +1);      // piece appears at target
 
@@ -1024,7 +1036,8 @@ public class Board {
         // The preceding position may have been created by makeNullMove(), which deliberately
         // does not add a null position to repetition history or advance zobristSP.
         zobristHash = undoInfo.previousZobristHash;
-        
+        pawnZobristHash = undoInfo.previousPawnZobristHash;
+
         if (!searchMode) {
             movesPlayed.remove(movesPlayed.size() - 1);
             boardStates.remove(boardStates.size() - 1);
@@ -1378,10 +1391,23 @@ public class Board {
     public int getIncEgScore() { return incEgScore; }
 
     /**
-     * Compute a Zobrist hash for the pawn structure only (white and black pawns by square).
-     * Used to key the pawn hash table in the evaluator. O(pawns) ≤ O(16) operations.
+     * Returns the Zobrist hash of the pawn structure only (white and black pawns by square), maintained
+     * incrementally by makeMove/unmakeMove. Keys the pawn hash table in the evaluator. O(1).
      */
     public long getPawnZobristHash() {
+        return pawnZobristHash;
+    }
+
+    /** The pawn-structure key if {@code piece} is a pawn, otherwise 0 (so it can be XORed unconditionally). */
+    private static long pawnKey(int piece, int square) {
+        return Piece.type(piece) == Piece.Pawn ? ZobristHash.getKeyForPieceSquare(piece, square) : 0L;
+    }
+
+    /**
+     * Recomputes the pawn-structure hash from the pawn bitboards. O(pawns). Used to initialise the incremental
+     * value and by tests as the reference the incremental value must equal.
+     */
+    public long recomputePawnZobristHash() {
         long hash = 0L;
         int whitePawnPiece = Piece.White | Piece.Pawn;
         long wp = whitePawns;

@@ -12,7 +12,7 @@ Vex is an independently developed Java 21 chess engine with its own move generat
 - **Reproducible experiments.** Fixed-depth and fixed-node searches, regression suites, cross-language inference checks, profiling, and paired SPRT strength tests.
 - **Interfaces.** Standard UCI for chess GUIs and a separate Spring Boot API for game state and analysis.
 
-These highlights describe `develop`. The published [v0.6.0 release](https://github.com/coeusyk/chess-engine/releases/tag/v0.6.0) documents the features available in that build. Fixed-node search landed on `develop` after v0.6.0.
+These highlights describe `develop`. The published [v0.8.0 release](https://github.com/coeusyk/chess-engine/releases/tag/v0.8.0) documents the features available in that build.
 
 Vex implements established chess-programming techniques independently. See the [engine architecture overview](docs/architecture/ENGINE_OVERVIEW.md) for a walkthrough of how it selects a move.
 
@@ -24,21 +24,21 @@ Install a **JDK 21** and **Apache Maven**, then run from the repository root. Th
 
 ```bash
 mvn -pl engine-uci -am package -DskipTests
-java -jar engine-uci/target/engine-uci-0.7.0.jar
+java -jar engine-uci/target/engine-uci-0.8.0.jar
 ```
 
 **Windows PowerShell**
 
 ```powershell
 mvn -pl engine-uci -am package -DskipTests
-java -jar .\engine-uci\target\engine-uci-0.7.0.jar
+java -jar .\engine-uci\target\engine-uci-0.8.0.jar
 ```
 
-These JAR paths apply to the current development version. For the published `0.6.0` release, use `engine-uci-0.6.0.jar` from the [release assets](https://github.com/coeusyk/chess-engine/releases/tag/v0.6.0).
+These JAR paths apply to the current development version. For the published `0.8.0` release, use `engine-uci-0.8.0.jar` from the [release assets](https://github.com/coeusyk/chess-engine/releases/tag/v0.8.0).
 
 ### Use Vex over UCI
 
-In a GUI such as Cute Chess, register `java` as the program and `-jar "/absolute/path/to/engine-uci-0.7.0.jar"` as its arguments. At a terminal, type these commands into the running engine:
+In a GUI such as Cute Chess, register `java` as the program and `-jar "/absolute/path/to/engine-uci-0.8.0.jar"` as its arguments. At a terminal, type these commands into the running engine:
 
 ```text
 uci
