@@ -1,0 +1,21 @@
+{
+  "by_type": {
+    "observed_eval_outcome_divergence": 71851,
+    "observed_mate_conversion_failure": 55,
+    "observed_repetition_after_advantage": 7283
+  },
+  "classification_note": "All findings from PGN or optional Stockfish deltas are observed anomalies/telemetry, never confirmed defects.",
+  "timing_telemetry": {
+    "ambiguous_perspective_games": 0,
+    "missing_annotation_plies": 5123,
+    "score_verified_plies": 1123921,
+    "sub10ms_by_player": {
+      "NEW": 668,
+      "OLD": 682
+    },
+    "sub10ms_plies_total": 1350,
+    "sub10ms_with_mate_score": 854,
+    "time_only_plies": 0
+  },
+  "total_events": 79189
+}
