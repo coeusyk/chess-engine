@@ -28,6 +28,7 @@ Use the active phase file for ongoing updates and outcomes.
 - [dev-entries/phase-21.md](dev-entries/phase-21.md)
 - [dev-entries/phase-22.md](dev-entries/phase-22.md) (closed 2026-12-06)
 - [dev-entries/phase-23.md](dev-entries/phase-23.md)
+- [dev-entries/phase-24.md](dev-entries/phase-24.md)
 
 ## Logging Rule
 - Phase 23 (External Strength Calibration) is the active log. Add new entries there.
