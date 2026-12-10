@@ -1,0 +1,174 @@
+{
+  "engines": {
+    "NEW": {
+      "advantage_conversion": {
+        "drawn": 223,
+        "games": 2075,
+        "lost": 16,
+        "won": 1836
+      },
+      "as_black": {
+        "games": 3231,
+        "points": 1526.0
+      },
+      "as_white": {
+        "games": 3231,
+        "points": 1666.0
+      },
+      "defensive_recovery": {
+        "drawn": 207,
+        "games": 2132,
+        "lost": 1905,
+        "won": 20
+      },
+      "deficit_onset_phase_in_losses": {
+        "endgame": 616,
+        "middlegame": 1233,
+        "opening": 56
+      },
+      "deficit_underreport": {
+        "games": 2977,
+        "mean_cp": 37,
+        "mean_opponent_depth": 12.8,
+        "mean_own_depth": 12.9,
+        "median_cp": 10,
+        "opponent_ahead_cp": 100,
+        "pairs": 76419,
+        "share_at_least_100cp": 0.1248
+      },
+      "draws": 2712,
+      "games": 6462,
+      "lead_phase_in_non_wins": {
+        "endgame": 125,
+        "middlegame": 108,
+        "opening": 6
+      },
+      "losses": 1909,
+      "losses_by_termination": {
+        "adjudication": 1879,
+        "natural": 30
+      },
+      "losses_scored": 1909,
+      "losses_without_prior_deficit": 4,
+      "mean_time_per_move_by_phase_s": {
+        "endgame": 0.084,
+        "middlegame": 0.1346,
+        "opening": 0.1566
+      },
+      "own_eval_drops_by_phase": {
+        "endgame": 1332,
+        "middlegame": 1034,
+        "opening": 54
+      },
+      "points": 3192.0,
+      "time_per_move_s": {
+        "max": 0.29,
+        "mean": 0.1211,
+        "median": 0.12,
+        "moves": 361452,
+        "p95": 0.2,
+        "share_up_to_10ms": 0.0013
+      },
+      "unfinished": 5,
+      "wins": 1836
+    },
+    "OLD": {
+      "advantage_conversion": {
+        "drawn": 261,
+        "games": 2192,
+        "lost": 23,
+        "won": 1908
+      },
+      "as_black": {
+        "games": 3231,
+        "points": 1563.0
+      },
+      "as_white": {
+        "games": 3231,
+        "points": 1702.0
+      },
+      "defensive_recovery": {
+        "drawn": 220,
+        "games": 2071,
+        "lost": 1834,
+        "won": 17
+      },
+      "deficit_onset_phase_in_losses": {
+        "endgame": 615,
+        "middlegame": 1171,
+        "opening": 48
+      },
+      "deficit_underreport": {
+        "games": 2846,
+        "mean_cp": 17,
+        "mean_opponent_depth": 12.4,
+        "mean_own_depth": 12.4,
+        "median_cp": 4,
+        "opponent_ahead_cp": 100,
+        "pairs": 66787,
+        "share_at_least_100cp": 0.0466
+      },
+      "draws": 2712,
+      "games": 6462,
+      "lead_phase_in_non_wins": {
+        "endgame": 169,
+        "middlegame": 112,
+        "opening": 3
+      },
+      "losses": 1836,
+      "losses_by_termination": {
+        "adjudication": 1803,
+        "natural": 33
+      },
+      "losses_scored": 1836,
+      "losses_without_prior_deficit": 2,
+      "mean_time_per_move_by_phase_s": {
+        "endgame": 0.084,
+        "middlegame": 0.1346,
+        "opening": 0.1566
+      },
+      "own_eval_drops_by_phase": {
+        "endgame": 1337,
+        "middlegame": 952,
+        "opening": 54
+      },
+      "points": 3265.0,
+      "time_per_move_s": {
+        "max": 0.28,
+        "mean": 0.1211,
+        "median": 0.12,
+        "moves": 361488,
+        "p95": 0.2,
+        "share_up_to_10ms": 0.0011
+      },
+      "unfinished": 5,
+      "wins": 1909
+    }
+  },
+  "head_to_head": [
+    {
+      "a": "NEW",
+      "a_points": 3192.0,
+      "b": "OLD",
+      "b_points": 3265.0,
+      "games": 6462,
+      "unfinished": 5
+    }
+  ],
+  "note": "Observed from PGN annotations. A sustained run is sustain_plies consecutive own scored moves at or beyond advantage_cp.",
+  "parameters": {
+    "advantage_cp": 200,
+    "drop_cp": 150,
+    "opponent_ahead_cp": 100,
+    "sustain_plies": 3
+  },
+  "perspective_check": {
+    "cutechess": {
+      "agreeing": 70798,
+      "share": 0.9963,
+      "strong_plies": 71059
+    }
+  },
+  "perspective_suspect_sources": {},
+  "schema": "pgn-engine-summary/1"
+}

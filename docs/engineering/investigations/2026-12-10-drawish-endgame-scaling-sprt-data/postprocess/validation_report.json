@@ -1,0 +1,23 @@
+{
+  "quarantined": [],
+  "skipped_games": [],
+  "source_reports": [
+    {
+      "duplicate_of": null,
+      "engine_revisions": {
+        "manifest_file": "provenance.json",
+        "new_commit": "fatal: not a git repository (or any of the parent directories): .git",
+        "new_jar_sha256": "552ecf283d1632d5fcf936681915c3ef3fbb7469b1bab3ded67d1d0dc79bf672",
+        "old_jar_sha256": "fd70847988407953a9d1f83bf1efd57dcd7577cbe804b6ff23a57e8eea7763ee",
+        "status": "recovered"
+      },
+      "games_parsed": 6462,
+      "games_skipped": 0,
+      "quarantined": false,
+      "relpath": "match.pgn",
+      "sha256": "7f2642c88f4756f2fca72fb793c534bb3a8cc2d8ceb66fb1dfd843b035c4c55a",
+      "sibling_log": "match.log",
+      "validation_state": "COMPLETE_BOUNDARY"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "schema": "sprt-linux-provenance/1",
+  "authoritative": true,
+  "authoritative_reason": "Native Windows, the platform CLAUDE.md section 6 requires for deciding runs.",
+  "launcher": {
+    "file": "sprt_linux.py",
+    "sha256": "1899e4f17380689166000a7eefe1e238dd706d7f553dc7ba92accac173fb3f79",
+    "git_commit": "fatal: not a git repository (or any of the parent directories): .git"
+  },
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.13.8",
+    "wsl": false,
+    "wsl_distro": null
+  },
+  "java_version_line": "NOTE: Picked up JDK_JAVA_OPTIONS: -Xms256m -Xmx512m -XX:-UsePerfData",
+  "cutechess_version_line": "cutechess-cli 1.5.1",
+  "engines": {
+    "new": {
+      "file": "candidate.jar",
+      "sha256": "552ecf283d1632d5fcf936681915c3ef3fbb7469b1bab3ded67d1d0dc79bf672"
+    },
+    "old": {
+      "file": "base.jar",
+      "sha256": "fd70847988407953a9d1f83bf1efd57dcd7577cbe804b6ff23a57e8eea7763ee"
+    }
+  },
+  "opening_book": {
+    "file": "8moves_v3.epd",
+    "sha256": "1f055af431656f09ee6a09d2448e0b876125f78bb7b404fca2031c403a1541e5"
+  },
+  "parameters": {
+    "tc": "5+0.05",
+    "concurrency": 6,
+    "engine_threads": 1,
+    "elo0": 0.0,
+    "elo1": 5.0,
+    "alpha": 0.05,
+    "beta": 0.05,
+    "max_games": 10000,
+    "opening_order": "random",
+    "seed": 20261211,
+    "new_options": [
+      "Hash=16",
+      "PawnHashSize=1",
+      "MultiPV=1",
+      "Contempt=0",
+      "OwnBook=false",
+      "SyzygyOnline=false",
+      "EvalType=Classical"
+    ],
+    "old_options": [
+      "Hash=16",
+      "PawnHashSize=1",
+      "MultiPV=1",
+      "Contempt=0",
+      "OwnBook=false",
+      "SyzygyOnline=false",
+      "EvalType=Classical"
+    ]
+  },
+  "argument_array_sha256": "5f0335984d072c5b94bbc5e28bc9ff9a634310d274551e4838c1462112c58db9",
+  "host": {
+    "cpu_count": 16,
+    "mem_total_kb": null,
+    "swap_total_kb": null,
+    "loadavg": null,
+    "pressure_cpu": null,
+    "pressure_memory": null
+  },
+  "started_utc": "2026-12-10T04:15:45Z",
+  "finished_utc": "2026-12-10T08:21:20Z",
+  "exit_code": 0,
+  "completion": {
+    "state": "COMPLETE_BOUNDARY",
+    "games": 6457,
+    "abandoned": 0,
+    "unterminated": 5,
+    "complete_pairs": 3228,
+    "reasons": [],
+    "notes": [
+      "5 game(s) were still in flight when the boundary was reached"
+    ]
+  },
+  "postprocess": {
+    "schema": "postprocess-status/1",
+    "mode": "light",
+    "ok": true,
+    "error": null,
+    "output_dir": "match.postprocess",
+    "games": 6462,
+    "quarantine_count": 0,
+    "manifest_sha256": "77bec028fe6654b6c4cd0a9deea4a551fb669b8f9b987caeb74ec52efb58df3c"
+  }
+}
