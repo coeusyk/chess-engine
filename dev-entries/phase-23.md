@@ -725,3 +725,29 @@ Native Windows, 2026-12-07, against develop (e0db9ad, engine sources equal to 72
 **Broke / Fixed:** The first version of the test expected zero legality makes on two bare kings. The root list generator makes each king move to test it, so the count is 3 per root generation, and the test now says so.
 
 **Tests:** `mvn -o -B -T 1 -DforkCount=1 -pl engine-core,engine-uci -am test`: 898 (6 skipped) and 158 (10 skipped), 0 failures, including `NodeCountRegressionTest` and the perft tests. Mutation check: with the null make and move loop make increments both removed `NodeAccountingTest` fails (call residual 15,117 on the start position), with the null increment alone it fails (265), with the singularity increment removed it fails (singularity count zero), and with the `setProperty` call removed from `main` `NodeAccountingFlagOrderTest` fails. All were restored. Default `--bench-raw 13` and the flagged run print the same position lines and total (4,439,253).
+
+### [2026-12-10] Ply-2 improving fix and drawish endgame scaling: native SPRT verdicts (#468 INCONCLUSIVE, #469 H0; neither merged)
+
+**Built:** Nothing on develop. Both candidates were tested against `c2ea26d` (`fd708479`) under the owner's terms: native Windows, [0, 5], alpha = beta = 0.05, cap 10,000 games, 7 h hard stop, 5+0.05, one thread, Hash 16, `8moves_v3.epd`, paired openings.
+
+**Decisions Made:** Neither run was extended. #468 was closed as inconclusive and #469 as rejected, each preserved by a verified archive tag that holds the candidate, its tests and the run records: `archive/improving-ply2-468` (`9f9a06e`) and `archive/drawish-endgame-scaling-469` (`59df334`). The ply-2 improving defect stays unfixed on develop. The #469 verdict covers the combination only: exact scoring of legally dead material (`Board.isInsufficientMaterial()`) and heuristic scaling of drawish material were tested together, so neither effect is established alone, and no ablation, retuning or longer time control follows.
+
+**Broke / Fixed:** The first #468 launch failed its single CPU preflight (15.79 percent against 15) because offline builds were running; it was relaunched once on an idle host with the gate unchanged.
+
+**Measurements:** #468, COMPLETE_CAP at 10,000 games: W2886 L2868 D4246, +0.6 +/- 5.2 Elo, LLR -1.35; its time to depth ratio was 1.199 with 19.4 percent more nodes. #469, H0 at 6,457 games: W1836 L1909 D2712, -3.9 +/- 6.4 Elo, LLR -2.96. No time forfeit or illegal move in either. Host free memory dipped to 7,095 and 5,093 MiB during the runs, with no swap.
+
+### [2026-12-10] v0.8.0 qualified, tagged and published (#466)
+
+**Built:** #466 merged into master as `f0f80cf`; tag `v0.8.0`; release workflow run 48505031743 built the draft, which the owner approved and which was published as "Vex v0.8.0 — Performance and Optimization Foundation". Master was merged back into develop (#484), and the reader-facing notes were rewritten (#485, `docs/releases/v0.8.0-release-body.md`).
+
+**Decisions Made:** Every qualification check ran on the exact master commit before the immutable tag was created, and the workflow's jar was checked class by class before publication. The release notes were rewritten after publication at the owner's request; the tag, assets and the tagged CHANGELOG are unchanged.
+
+**Measurements:** `mvn -B clean verify` on `f0f80cf`: engine-core 889, engine-uci 156, chess-engine-api 44, engine-tuner 203 tests, 0 failures; regression 40, nnue-mode 52 and nnue-golden 5. Bench 4,439,253. The released `engine-uci-0.8.0.jar` (`d14ddf35...`) has all 804 class files identical to the SPRT-tested `fd708479`, passes the UCI smoke test and gives the same bench; its checksum file and manifest verify, and the public downloads are byte-identical to the draft. The back-merge changes no file under any module's `src`, and the bench stays 4,439,253.
+
+### [2026-12-10] Runtime candidates of the chess22k assessment: native qualification (#471 and #473 merged, #474 rejected; Flux #400)
+
+**Built:** #471 (incremental pawn key, single-array pawn cache) and #473 (node accounting behind `--bench-node-accounting`, compiled out by default) merged into develop (`f757868`). #474 (staged TT-first move generation) closed and kept as `archive/staged-tt-move-474` (`273f262`).
+
+**Decisions Made:** Each candidate was measured alone against develop `95c3fde`, serially, after confirming identical per-position node counts on all 31 positions. #474 had a keep rule of a median ratio of 0.97 or better, written before the change; it measured 0.9943 and was rejected without relaxing the rule or trying a variant. #471 and #473 passed the regular gate and were then integrated and measured together before merging; develop's tree after both merges equals the measured integration tree. The production UCI node count is unchanged; move-execution throughput is reported apart from it.
+
+**Measurements:** Median time ratios to depth 13 against the baseline: #474 0.9943 (0.976 to 1.010), #471 0.9739 (0.931 to 0.988), #473 0.9922 (0.971 to 1.025), #471 and #473 combined 0.9681 (0.945 to 0.983), all with 4,439,253 nodes. Combined build: 902, 158, 44 and 206 tests, 0 failures. Move-execution count with accounting on: 19,500,605 makes, 4.39 per reported node, about 1.94 million moves per second at the combined median time against 442,376 reported nodes per second. Records in `docs/engineering/investigations/2026-12-10-runtime-candidates-time-to-depth-data/`.

@@ -1,0 +1,100 @@
+[
+  {
+    "pair": 1,
+    "variant": "base",
+    "nodes": 4439253,
+    "time_ms": 10428,
+    "nps": 425705
+  },
+  {
+    "pair": 1,
+    "variant": "combined",
+    "nodes": 4439253,
+    "time_ms": 10238,
+    "nps": 433605
+  },
+  {
+    "pair": 2,
+    "variant": "combined",
+    "nodes": 4439253,
+    "time_ms": 10035,
+    "nps": 442376
+  },
+  {
+    "pair": 2,
+    "variant": "base",
+    "nodes": 4439253,
+    "time_ms": 10386,
+    "nps": 427426
+  },
+  {
+    "pair": 3,
+    "variant": "base",
+    "nodes": 4439253,
+    "time_ms": 10314,
+    "nps": 430410
+  },
+  {
+    "pair": 3,
+    "variant": "combined",
+    "nodes": 4439253,
+    "time_ms": 9963,
+    "nps": 445573
+  },
+  {
+    "pair": 4,
+    "variant": "combined",
+    "nodes": 4439253,
+    "time_ms": 9960,
+    "nps": 445708
+  },
+  {
+    "pair": 4,
+    "variant": "base",
+    "nodes": 4439253,
+    "time_ms": 10288,
+    "nps": 431498
+  },
+  {
+    "pair": 5,
+    "variant": "base",
+    "nodes": 4439253,
+    "time_ms": 10470,
+    "nps": 423997
+  },
+  {
+    "pair": 5,
+    "variant": "combined",
+    "nodes": 4439253,
+    "time_ms": 10296,
+    "nps": 431162
+  },
+  {
+    "pair": 6,
+    "variant": "combined",
+    "nodes": 4439253,
+    "time_ms": 9829,
+    "nps": 451648
+  },
+  {
+    "pair": 6,
+    "variant": "base",
+    "nodes": 4439253,
+    "time_ms": 10402,
+    "nps": 426769
+  },
+  {
+    "pair": 7,
+    "variant": "base",
+    "nodes": 4439253,
+    "time_ms": 10366,
+    "nps": 428251
+  },
+  {
+    "pair": 7,
+    "variant": "combined",
+    "nodes": 4439253,
+    "time_ms": 10066,
+    "nps": 441014
+  }
+]
