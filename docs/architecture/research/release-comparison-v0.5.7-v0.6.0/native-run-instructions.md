@@ -11,8 +11,8 @@ Use a separate worktree so the run starts from a clean tree and does not touch y
 ```powershell
 # in your Windows clone of the repository
 git fetch origin --tags
-git fetch origin research/release-comparison-v0.5.7-v0.6.0
-git worktree add ../release-comparison-run FETCH_HEAD
+git fetch origin tag archive/release-comparison-bfirst-preservation
+git worktree add ../release-comparison-run archive/release-comparison-bfirst-preservation
 cd ../release-comparison-run
 ```
 
