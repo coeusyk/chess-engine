@@ -305,8 +305,10 @@ class EvaluatorTest {
         // found a tiny MG bonus for doubled pawns, likely absorbing a structural trade-off).
         // mg -= (wd-bd) * (-2) = mg += 2 for the doubled position. Doubled MG >= spread MG.
         // The doubled-pawn downside is captured entirely by DOUBLED_EG=23 (penalty).
-        assertTrue(scoreDoubled[0] >= scoreSpread[0],
-                "Doubled pawns MG: with DOUBLED_MG=-2 (tuned tiny bonus), doubled >= spread");
+        // Updated for the production Texel candidate of #481 (DOUBLED_MG=5): the middlegame term is a penalty
+        // again, so a doubled pair scores lower than a spread pair in both phases.
+        assertTrue(scoreSpread[0] > scoreDoubled[0],
+                "Doubled pawns MG: with DOUBLED_MG=5 (a penalty), doubled < spread");
         assertTrue(scoreSpread[1] > scoreDoubled[1],
                 "Doubled pawns should score lower in EG");
     }

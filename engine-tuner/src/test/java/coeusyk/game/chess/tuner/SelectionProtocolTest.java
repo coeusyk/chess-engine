@@ -366,11 +366,13 @@ class SelectionProtocolTest {
 
     @Test
     void theTunerBaselineReadsTheFourPawnTermsFromProductionAndTheirDefaultsAreUnchanged() {
+        // The values pinned here are the production defaults. On develop they are 14, 7, 0 and 13; the pawn structure
+        // candidate of #481 sets 5, 4, 5 and 9.
         double[] p = EvalParams.extractFromCurrentEval();
-        assertEquals(14, p[EvalParams.IDX_ISOLATED_MG]);
-        assertEquals(7, p[EvalParams.IDX_ISOLATED_EG]);
-        assertEquals(0, p[EvalParams.IDX_DOUBLED_MG]);
-        assertEquals(13, p[EvalParams.IDX_DOUBLED_EG]);
+        assertEquals(5, p[EvalParams.IDX_ISOLATED_MG]);
+        assertEquals(4, p[EvalParams.IDX_ISOLATED_EG]);
+        assertEquals(5, p[EvalParams.IDX_DOUBLED_MG]);
+        assertEquals(9, p[EvalParams.IDX_DOUBLED_EG]);
     }
 
     @Test

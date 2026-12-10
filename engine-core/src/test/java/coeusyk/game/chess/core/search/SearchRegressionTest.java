@@ -233,7 +233,11 @@ class SearchRegressionTest {
             // the same score and continuation structure as c1d2; both king approaches win.
             // Bounded quiet history changes the depth-8 order of equally winning king approaches: c1d2 is
             // played, as under Phase 14 A-4 above. c1b2, c1c2, c1d2, c4c5 and b4b5 all win.
-            Arguments.of("P5",  P5_FEN,  "c1d2"),
+            // Pawn structure candidate of #481 (isolated, doubled, connected, backward pawn terms): the depth-8 choice
+            // moves from c1d2 to c1c2. A depth probe of the position shows c1d2, c1c2 and c4c5 alternating between
+            // depths 6 and 12 with scores of 312 to 491 cp for White at the candidate and 301 to 460 cp on develop, so
+            // the choice among equally winning king approaches changed and no win was lost.
+            Arguments.of("P5",  P5_FEN,  "c1c2"),
             Arguments.of("P6",  P6_FEN,  "f4f5"),
             // P7: 8/3P4/8/8/8/8/8/3K1k2 — Kd1+Pd7 vs Kf1. d7d8q (immediate promotion)
             //     and d1d2 (king advance toward f1 before promoting) both win. d7d8q gains
@@ -399,7 +403,10 @@ class SearchRegressionTest {
             //     Higher rook weight (9→12) increases rook-activity evaluation; rook activation
             //     g1g5 (centralising rook to 5th) is now preferred over pawn push h2h4.
             //     Both g1g5 and h2h4 win; choice is eval-dependent.
-            Arguments.of("E8",  E8_FEN,  "g1g5"),
+            //     Updated for the pawn structure candidate of #481: the depth-8 choice moves from g1g5 to h1g2. A depth
+            //     probe shows g1g5, g1a1 and h1g2 alternating between depths 6 and 12 with scores of 708 to 883 cp for
+            //     White at the candidate and 706 to 847 cp on develop, so all of them keep the win.
+            Arguments.of("E8",  E8_FEN,  "h1g2"),
             Arguments.of("E9",  E9_FEN,  "d3e3"),
             Arguments.of("E10", E10_FEN, "a2a6")
         );

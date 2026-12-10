@@ -32,11 +32,14 @@ class NodeCountRegressionTest {
         // from 2744 (kings on opposite flanks) and nothing else.
         // A PV node no longer returns an exact table score from inside its window (#267): the first count moved from 5534
         // to 5536 and the third from 6669 to 9579, the other three, the moves and the scores did not change.
-        5536,
+        // The pawn structure candidate of #481 (isolated 5/4, doubled 5/9, connected 11/11, backward 14/13) moved four
+        // counts, 5536 to 5496, 9579 to 6548, 2729 to 3312 and 2056 to 1975, and the second one (king and pawn against
+        // king) did not move.
+        5496,
         1274,
-        9579,
-        2729,
-        2056,
+        6548,
+        3312,
+        1975,
     };
 
     /**
@@ -45,11 +48,12 @@ class NodeCountRegressionTest {
      * and the fourth from 1 to 14, which is the score the position had on develop before the history candidate.
      */
     private static final int[][] EXPECTED_MOVE_AND_SCORE = {
-        {52, 36, 25},
-        {52, 36, 122},
-        {33, 49, -48},
-        {33, 37, 14},
-        {11, 51, 1567},
+        // The moves are unchanged by the pawn structure candidate of #481. The scores moved from 25, 122, -48, 14 and 1567.
+        {52, 36, 23},
+        {52, 36, 125},
+        {33, 49, -37},
+        {33, 37, 19},
+        {11, 51, 1576},
     };
 
     @Test
