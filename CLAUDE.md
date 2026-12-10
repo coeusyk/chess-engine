@@ -17,6 +17,11 @@ Branch convention: independent branches named by scope, `fix/`, `perf/`, `feat/`
 branch. Branch creation never allocates a phase. Phase numbers come only from an explicit roadmap
 decision, recorded in the phase log (Section 9).
 
+Branch lifecycle: only active development branches are kept. A merged branch is deleted, locally and
+on origin, once its integration is verified (ancestry or `git cherry`, not the PR status alone).
+Rejected or deferred work with unique commits is first preserved by an annotated `archive/<name>` tag
+that cites the issue or PR and the original tip SHA, and only then is its branch deleted.
+
 Current phase: Phase 23, External Strength Calibration. It measures the published v0.7.0 jar
 against other engines (Carballo, chess22k, Bagatur, Stockfish 4, 8, 11 and 19) kept outside this
 repository, and changes no engine behavior. Its plan, gates and exit criteria are in
