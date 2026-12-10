@@ -1532,13 +1532,13 @@ public class Searcher {
 
         if (nullMovePruningEnabled && canApplyNullMove(board, effectiveDepth, previousMoveWasNull, beta,
                 sideToMoveInCheck, staticEval)) {
-            int nullReduction = effectiveDepth > 6 ? 3 : 2;
+            int nullReduction = nullMoveReduction(effectiveDepth, staticEval, beta);
             if (ACCT) acctNullMakes++;
             Board.NullMoveState nullMoveState = board.makeNullMove();
             evaluator.onMakeNull();
             int nullScore = -alphaBeta(
                     board,
-                effectiveDepth - nullReduction - 1,
+                nullMoveChildDepth(effectiveDepth, nullReduction),
                     ply + 1,
                     -beta,
                     -beta + 1,
@@ -1895,6 +1895,20 @@ public class Searcher {
         }
 
         return bestScore;
+    }
+
+    /**
+     * Adaptive null-move reduction (#401): grows with depth and with how far the static eval stands above beta. The
+     * child is searched at depth - R - 1, so R = 3 here is one ply more than the former R = 2 at depths 4 to 6. Only
+     * called once canApplyNullMove holds, so staticEval >= beta and the margin term is never negative.
+     */
+    static int nullMoveReduction(int depth, int staticEval, int beta) {
+        return 3 + depth / 6 + Math.min(3, (staticEval - beta) / 200);
+    }
+
+    /** The null child's depth, clamped at 0: alphaBeta sends only a depth of exactly 0 to quiescence. */
+    static int nullMoveChildDepth(int depth, int reduction) {
+        return Math.max(0, depth - reduction - 1);
     }
 
     private boolean canApplyNullMove(Board board, int depth, boolean previousMoveWasNull, int beta,
