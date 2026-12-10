@@ -175,13 +175,13 @@ public final class EvalParams {
     public static int[] PASSED_PAWN_RANK_BONUS_EG = {0, 5, 11, 32, 59, 129, 129, 0};
 
     /** Penalty per isolated pawn, middlegame, centipawns. Was a compile-time constant of {@code PawnStructure} (#411). */
-    public static int ISOLATED_MG = 14;
+    public static int ISOLATED_MG = 5;
     /** Penalty per isolated pawn, endgame, centipawns. */
-    public static int ISOLATED_EG = 7;
+    public static int ISOLATED_EG = 4;
     /** Penalty per doubled pawn, middlegame, centipawns. Zero in production; a tuned value may be negative (a bonus). */
-    public static int DOUBLED_MG = 0;
+    public static int DOUBLED_MG = 5;
     /** Penalty per doubled pawn, endgame, centipawns. */
-    public static int DOUBLED_EG = 13;
+    public static int DOUBLED_EG = 9;
 
     // -----------------------------------------------------------------------
 

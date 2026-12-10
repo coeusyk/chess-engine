@@ -64,8 +64,8 @@ public class Evaluator {
         /* rookOpenMg/Eg     */ 50, 0,
         /* rookSemiMg/Eg     */ 18, 19,
         /* knightOutpostMg/Eg*/ 40, 30,
-        /* connectedPawnMg/Eg*/ 9, 4,
-        /* backwardPawnMg/Eg */ 0, 0,
+        /* connectedPawnMg/Eg*/ 11, 11,
+        /* backwardPawnMg/Eg */ 14, 13,
         /* rookBehindMg/Eg   */ 12, 4
     );
 
