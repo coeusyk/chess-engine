@@ -77,7 +77,13 @@ class WarmTtSequence(unittest.TestCase):
             self.assertEqual({7}, {r["depth"] for r in rows})
             summary = wts.compare(str(out), str(out))
             self.assertEqual({"searches": 3, "base_nodes": 3032, "candidate_nodes": 3032, "total_ratio": 1.0,
-                              "median_ratio": 1.0, "same_bestmove": 3}, summary)
+                              "median_ratio": 1.0, "searches_with_different_nodes": 0, "same_bestmove": 3}, summary)
+            other = tmp / "other.jsonl"
+            changed = rows[:1] + [dict(rows[1], nodes=2040)] + rows[2:]
+            other.write_text("".join(json.dumps(r) + "\n" for r in changed), encoding="utf-8")
+            summary = wts.compare(str(out), str(other))
+            self.assertEqual(1, summary["searches_with_different_nodes"])
+            self.assertAlmostEqual((3032 + 1020) / 3032, summary["total_ratio"])
 
 
 if __name__ == "__main__":

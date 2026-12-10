@@ -105,6 +105,8 @@ def compare(base: str, candidate: str) -> Dict[str, Any]:
     total = [sum(r["nodes"] for r in side) for side in rows]
     return {"searches": len(rows[0]), "base_nodes": total[0], "candidate_nodes": total[1],
             "total_ratio": total[1] / total[0], "median_ratio": statistics.median(ratios),
+            # a ratio near 1 is ambiguous on its own: the change never fired, or it fired and broke even
+            "searches_with_different_nodes": sum(b["nodes"] != c["nodes"] for b, c in zip(*rows)),
             "same_bestmove": sum(b["bestmove"] == c["bestmove"] for b, c in zip(*rows))}
 
 
