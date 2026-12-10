@@ -167,6 +167,17 @@ class Preparation(unittest.TestCase):
         self.assertEqual(["-Dvex.off=lmr"], record["parameters"]["new_jvm_args"])
         self.assertEqual(["-Dvex.test=1"], record["parameters"]["old_jvm_args"])
 
+    def test_two_sided_resign_is_opt_in_and_recorded_when_set(self):
+        ws = FixedWorkspace(self)
+        manifest, record = self.prepare(ws)
+        self.assertNotIn("twosided=true", manifest["Arguments"])
+        self.assertNotIn("resign_twosided", record["parameters"])
+        ws = FixedWorkspace(self)
+        manifest, record = self.prepare(ws, "--resign-twosided")
+        at = manifest["Arguments"].index("-resign")
+        self.assertEqual(["-resign", "movecount=5", "score=400", "twosided=true"], manifest["Arguments"][at:at + 4])
+        self.assertIs(True, record["parameters"]["resign_twosided"])
+
     def test_without_jvm_arguments_the_record_has_no_such_keys(self):
         ws = FixedWorkspace(self)
         manifest, record = self.prepare(ws)
