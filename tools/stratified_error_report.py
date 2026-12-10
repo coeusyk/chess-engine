@@ -139,7 +139,7 @@ def stratum_report(rows, k, names, baseline, boot, seed):
 
 def cmd_counts(a):
     prov = load_provenance(a.provenance)
-    out = {"positions": len(prov)}
+    out: dict = {"positions": len(prov)}
     for s in STRATA:
         sel = [v for v in prov.values() if s == "all" or v[0] == s]
         out[s] = {"positions": len(sel), "games_by_first_uid": len({v[1] for v in sel})}
