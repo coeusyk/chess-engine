@@ -17,7 +17,7 @@ None of the tips below is reachable from develop, and none of them contains anot
 | Quiescence capture ordering (#267) | Deferred | Tag `archive/qsearch-capture-ordering-267` | 2f4cfa7 | The Phase 22 log entries | The candidate (SPRT inconclusive, stopped by hand at -1.8 over 5,005 games) |
 | History-aware LMR | Deferred | Tag `archive/lmr-history-aware` (d228e8c, a merge of this tip onto develop with a conflict resolution) | ef68bd8 | The Phase 22 log entries, including the mate depth probe | The candidate with its `-Dvex.lmrhist` switch, not SPRT tested |
 | RFP mate loss (#351) | Retired | Tag `archive/rfp-mate-loss` | ea8c8a4 | `2026-12-03-rfp-mate-loss.md` | The diagnostic switches in `Searcher.java` and `tools/rfp_mate_suite.py`, `rfp_variant_eval.py`, `tactics_eval.py` |
-| 4-entry TT bucket policy (#266, #290) | Retired | Tag `archive/tt-collision-policy` | 3d236ce | The Phase 22 log entries | The candidate, closed after H0 (-1.66 Elo, 3,552 games) |
+| One-slot TT collision replacement policy, keep a fresh deeper resident (#266, #290; no bucket was built) | Retired | Tag `archive/tt-collision-policy` | 3d236ce | The Phase 22 log entries | The candidate, closed after H0 (-1.66 Elo, 3,552 games) |
 | Singular guard for mate TT scores (#267, #296) | Retired | Tag `archive/singular-mate-guard` (a second variant on another base: `archive/singular-mate-guard-267-variant`, a924c72) | 9445a42 | Nothing in the repository; the result is recorded on #267 and #296 | The candidate, which broke two `MateTtRepetitionRegressionTest` cases and had an inconclusive SPRT |
 
 The trainer sigmoid overflow fix from the ladder branch (5e5d5fd) was split out and merged separately for #359. The CUDA path was not part of that.
