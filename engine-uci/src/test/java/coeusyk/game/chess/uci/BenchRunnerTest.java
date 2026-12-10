@@ -78,6 +78,34 @@ class BenchRunnerTest {
             "instrumentation must not change search node counts");
     }
 
+    /**
+     * The reporting argument of {@code BenchRunner.run} only adds the summary lines: without it the output has no such
+     * line, and with it the per position node lines and the node total are the same as without. That argument is
+     * output only. Whether the counters run at all is decided by {@code Board.NODE_ACCOUNTING} (the surefire JVM of
+     * this module has it on), and the flag ordering is tested in {@link NodeAccountingFlagOrderTest}.
+     */
+    @Test
+    void nodeAccountingReportArgumentOnlyAddsOutputLines() {
+        String plain = captureStdout(() -> new BenchRunner().run(DEPTH, null, "Classical", false, false, false));
+        String withAccounting = captureStdout(() -> new BenchRunner().run(DEPTH, null, "Classical", false, false, true));
+
+        assertFalse(plain.contains("Node-accounting"));
+        assertTrue(withAccounting.contains("Node-accounting: nodes="));
+        assertEquals(totalNodes(plain), totalNodes(withAccounting));
+        assertEquals(positionLines(plain), positionLines(withAccounting));
+
+        var summary = Pattern.compile("(?m)^Node-accounting: nodes=(\\d+) \\| qnodes=(\\d+) \\| ab-entries=(\\d+)")
+            .matcher(withAccounting);
+        assertTrue(summary.find(), withAccounting);
+        assertEquals(totalNodes(plain), Long.parseLong(summary.group(1)));
+        assertTrue(Long.parseLong(summary.group(2)) > 0);
+        assertTrue(withAccounting.contains("entry-residual=0 | q-residual=0 | call-residual=0"), withAccounting);
+    }
+
+    private static java.util.List<String> positionLines(String benchOutput) {
+        return benchOutput.lines().filter(line -> line.matches("\\s+\\d+/\\d+\\s+nodes=.*")).toList();
+    }
+
     private static long totalNodes(String benchOutput) {
         for (String line : benchOutput.split("\n")) {
             if (line.startsWith("Nodes searched: ")) {

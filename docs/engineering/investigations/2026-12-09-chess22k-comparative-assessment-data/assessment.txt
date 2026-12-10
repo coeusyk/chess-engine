@@ -1,0 +1,156 @@
+   Comparative Engineering Assessment: Vex v0.8.0 vs. Chess22k 1.14 
+                                                                                                                                                                                                                                                            
+  Scope & Sources: Read-only source comparison of Vex v0.8.0  and Chess22k 1.14 (chess22k-1.14), cross-referenced against Vex's Flux        
+  (post-v0.7.0 perf, cumulative SPRT), Horizon (ablation arms), Parallax (X1 replay), Equilibrium (classical eval), and the c2ea26d vs. Chess22k 1.14 15s/move PGNs (white, black).                                                                         
+  
+  In the 15s/move c2ea26d vs. Chess22k 1.14 games (1T, Hash=256MB), Vex reaches depth 18–22 while Chess22k reaches depth 22–31 (+4 to +9 plies). The source confirms this gap is a combination of (a) incompatible NPS accounting, (b) materially different 
+  per-node runtime costs, and (c) much more aggressive search reductions/pruning and TT usage in Chess22k.
+  ──────                                                                                                                                                                                                                                                    
+  1. Ranked Material Differences (Source-Confirmed)                                                                                                                                                                                                         
+                                                                                                                                                                                                                                                            
+   Rank │ Domain                               │ Vex v0.8.0                                                                      │ Chess22k 1.14                                                                      │ Impact / Hypothesis
+  ──────┼──────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────
+   1    │ Runtime: Node Counting               │ nodesVisited++                                                                  │ cb.moveCount++ in doMove()                                                         │ Source-confirmed accounting
+        │                                      │ (engine-core/src/main/java/coeusyk/game/chess │ (ches │ artifact: Vex's ~500k NPS omits
+        │                                      │ /core/search/Searcher.java:1492) sits after TT, RFP, razoring, NMP, and         │ s22k-1.14/src/main/java/nl/s22k/chess/ChessBoard.java:111) reported via            │ QSearch nodes and ~2.9x RFP exits
+        │                                      │ excludes quiescenceNodes (L2321).                                               │ calculateTotalMoveCount() (UciOut.java:50,62): counts all AB + QSearch doMoves.    │ per counted node. Raw NPS cannot be
+        │                                      │                                                                                 │                                                                                    │ compared directly.
+   2    │ Runtime: Move Gen, Ordering & SEE    │ Eager full legal MovesGenerator.generate + full MoveOrderer.orderMoves (running │ Staged move gen (PHASE_TT -> PHASE_ATTACKING -> KILLER_1 -> KILLER_2 -> COUNTER -> │ Major runtime cost (unmeasured
+        │                                      │ StaticExchangeEvaluator.evaluate on every capture) before trying ttMoveInt      │ PHASE_QUIET,                                                                       │ share post-Flux): On TT cut nodes,
+        │                                      │ (engine-core/src/main/java/coeusyk/game/chess │ chess │ Vex wastes full movegen, legality,
+        │                                      │ /core/search/Searcher.java:1496-1500). QSearch also runs SEE eagerly on all     │ 22k-1.14/src/main/java/nl/s22k/chess/search/NegamaxUtil.java:169-213). Orders      │ SEE, and sorting.
+        │                                      │ stage captures (L2419-2425).                                                    │ captures by MVV-LVA only; SEE runs lazily only for depth <= 6 pruning or QSearch   │
+        │                                      │                                                                                 │ bad captures.                                                                      │
+   3    │ Runtime: TT Layout & QSearch TT      │ 1-way direct-mapped AtomicLongArray with volatile table.set()                   │ 4-way set-associative bucket (BUCKET_SIZE = 4) in plain long[] with XOR key        │ Fewer TT collisions/evictions, zero
+        │                                      │ (TranspositionTable.java:147-167,267-290). No TT probe/store in quiescence.     │ (TTUtil.java:26,50-125). Probes TT in QSearch                                      │ volatile store fences, and QSearch
+        │                                      │                                                                                 │ (ches │ transpositions cut directly.
+        │                                      │                                                                                 │ s22k-1.14/src/main/java/nl/s22k/chess/search/QuiescenceUtil.java:24-42) and uses   │
+        │                                      │                                                                                 │ canRefineEval.                                                                     │
+   4    │ Search: Pruning & LMR Aggressiveness │ LMR from moveIndex >= 4 (1 + ln(d)*ln(m)/1.70, only !improving,                 │ LMR from movesPerformed > 1 (0.6 + ln(d)*ln(1.2*m)/2.5, -1 history/killer/counter, │ Primary driver of Chess22k's 4–9
+        │                                      │ engine-core/src/main/java/coeusyk/game/chess/ │ +1 non-PV, NegamaxUtil.java:34,274-288). NMP depth >= 1, R = 3 + d/4 + min((eval-  │ ply depth lead in 15s/move games
+        │                                      │ core/search/Searcher.java:1992-2106). NMP depth >= 4, R = 2..3 (L1464).         │ beta)/80, 3) (L138-155). Futility d <= 6, LMP d <= 4, SEE d <= 6. No singular ext. │ (much smaller branching factor).
+        │                                      │ Futility depth <= 2, LMP depth <= 3, SEE prune depth <= 2. Singular extension   │                                                                                    │
+        │                                      │ depth >= 8 (adds +33% nodes at d16 per Horizon).                                │                                                                                    │
+   5    │ Runtime: Attack & SEE Ray Guards     │ Board.isSquareAttackedBy                                                        │ SEEUtil                                                                            │ Flux B2a (ray guards) was not
+        │                                      │ (engine-core/src/main/java/coeusyk/game/chess │ (ches │ merged in v0.8.0; SEE +
+        │                                      │ /core/models/Board.java:1201-1210) queries ~860 KB magic tables before N/K/P    │ s22k-1.14/src/main/java/nl/s22k/chess/eval/SEEUtil.java:21-70) checks P/N first,   │ isSquareAttackedBy still pay heavy
+        │                                      │ and without ray masks. StaticExchangeEvaluator.exchange (L177,210-239) calls    │ guards all slider magics with slidingMask = getQueenMovesEmptyBoard(sq) &          │ L2/L3 magic table misses.
+        │                                      │ unguarded magics + isAttacked pin check at every SEE ply.                       │ allPieces, and skips per-ply king-pin recomputation.                               │
+   6    │ Runtime: Eval Caching & Pawn Hash    │ No evalCache and no materialCache; pawnTable uses 3 arrays, PawnStructure       │ evalCache (4K entries on zobristKey), pawnCache (4K entries), materialCache (2K    │ Vex recomputes full classical eval
+        │                                      │ allocates int[2] on misses                                                      │ entries) in ThreadData                                                             │ on transpositions and rescans pawns
+        │                                      │ (engine-core/src/main/java/coeusyk/game/chess │ (ches │ every leaf.
+        │                                      │ /core/eval/PawnStructure.java:39-71), connectedPawnCount is uncached, and       │ s22k-1.14/src/main/java/nl/s22k/chess/search/ThreadData.java:48-52); incremental   │
+        │                                      │ getPawnZobristHash() rescans all pawns                                          │ pawnZobristKey in ChessBoard.doMove.                                               │
+        │                                      │ (engine-core/src/main/java/coeusyk/game/chess │                                                                                    │
+        │                                      │ /core/models/Board.java:1361).                                                  │                                                                                    │
+   7    │ Eval: Classical Features             │ Documented in Equilibrium: no endgame scaling, ATK_WEIGHT_QUEEN = 0, linear     │ Endgame scaling (adjustEndgame, OCB /2, KPKBitbase, EndGameEvaluator), safe-       │ Contributes to positional/endgame
+        │                                      │ mobility, no safe checks/pawn storm, rank-only passed pawns, broad knight       │ check/queen-tropism king safety, non-linear mobility, dynamic passed pawns +       │ edge alongside depth gap; requires
+        │                                      │ outpost proxy.                                                                  │ unstoppable race, space, threats, Kaufman imbalances.                              │ Equilibrium Track A/B gating.
+   8    │ Search: History & Countermove        │ QuietHistory (14x64, SIDE_AWARE = false,                                        │ Countermove [2][7][64] + butterfly-normalized 100 * HH / BF [2][64*64]             │ Better quiet move ordering improves
+        │                                      │ engine-core/src/main/java/coeusyk/game/chess/ │ (ThreadData.java:42-45,136-160).                                                   │ beta-cutoff rate and LMR accuracy.
+        │                                      │ core/search/QuietHistory.java:40); no countermove heuristic.                    │                                                                                    │
+  ──────                                                                                                                                                                                                                                                    
+  2. Concrete Failure Scenarios & Avoidable Computational Costs                                                                                                                                                                                             
+                                                                                                                                                                                                                                                            
+  1. TT-Cutoff Move Generation Waste (Avoidable Cost): At cut nodes with a valid ttMove, Vex generates all legal moves (MovesGenerator.generate), runs StaticExchangeEvaluator.evaluate (with full magic lookups + king-pin isAttacked) on every capture,   
+  and insertion-sorts the list (engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java:1496-1500) before searching ttMoveInt.                                                                             
+  2. Redundant hasLegalMove Check in RFP (Avoidable Cost): Searcher.reverseFutilityScore already requires !inCheck, yet MovesGenerator.hasLegalMove(board, dest)                                                                                            
+  (engine-core/src/main/java/coeusyk/game/chess/core/movegen/MovesGenerator.java:606-608) re-runs board.isColorKingInCheck(activeColor) on every RFP exit (~14.6M/bench in v0.7.0), hitting unguarded magic tables in     
+  Board.isSquareAttackedBy.                                                                                                                                                                                                                                 
+  3. QSearch Check-Evasion & Uncached Transpositions (Avoidable Cost): Chess22k's QuiescenceUtil probes TT (cutting QSearch transpositions) and returns alpha when cb.checkingPieces != 0                                                                   
+  (chess22k-1.14/src/main/java/nl/s22k/chess/search/QuiescenceUtil.java:44-46), whereas Vex runs no TT probe in QSearch and generates/searches all legal evasions on check.    
+  (Note: returning alpha on check in QSearch risks missing checkmates/forced lines; do not copy blindly.)                                                                                                                                                   
+  4. 1-Way TT Thrashing + Volatile Store Barriers (Avoidable Cost): Under Hash 16 or Hash 64 at depth 16+, Vex's 1-way TT (TranspositionTable.store, L267-290) cannot retain a shallower/older entry alongside a colliding key, and table.set() emits       
+  volatile store fences on every write.                                                                                                                                                                                                                     
+  5. Tactical/Positional Blindness at Shallow Effective Depth (Failure Mode): In white_games_ponder_off.stamped.pgn (24. Qf2 {0.00/19} vs. {+0.64/24}) and black_games_ponder_off.stamped.pgn (23...Rfd8 {-0.75/20} vs. {+1.31/25}), Vex's 4–7 ply depth    
+  deficit combines with Equilibrium-documented eval blind spots (ATK_WEIGHT_QUEEN = 0, linear mobility, static passed pawns).                                                                                                                               
+  ──────                                                                                                                                                                                                                                                    
+  3. High-Value Performance Candidates (Max 5)                                                                                                                                                                                                              
+                                                                                                                                                                                                                                                            
+  All performance candidates below are behavior-preserving (Kind 1) except where noted; none duplicate already-merged Flux PRs (#420, #421, #425, #431, #434).                                                                                              
+                                                                                                                                                                                                                                                            
+  1. Staged TT-First Move Generation & Lazy SEE (Searcher + MoveOrderer + MovesGenerator)                                                                                                                                                                   
+      • Why: Eliminates full movegen, legality filtering, SEE, and sorting on TT cutoffs, and removes eager SEE from captures in both alphaBeta and quiescence (order captures by MVV-LVA first; compute SEE only when needed for canPruneLosingCapture or  
+      QSearch bad-capture filtering).                                                                                                                                                                                                                       
+      • Complexity: Medium-High (requires Board.isPseudoLegalOrLegal(ttMove) validation and staged generator state).                                                                                                                                        
+      • Correctness Risks: Invalid ttMove legality (must validate castling, EP, pins, check evasions); quiescence capture ordering parity.                                                                                                                  
+      • Minimal Validation: Perft + SearchRegressionTest + mate_2_3_50.epd + native tools/native-bench-pairs.ps1 (tools/bench_gate.py) + Kind 2/4 SPRT (since capture order changes if SEE is removed from sort key).                                       
+  2. Board.isSquareAttackedBy & StaticExchangeEvaluator Ray Guards + Cheap-Attackers-First (Flux B2a + SEE guard)                                                                                                                                           
+      • Why: Board.isSquareAttackedBy (engine-core/src/main/java/coeusyk/game/chess/core/models/Board.java:1201) and StaticExchangeEvaluator.leastValuableAttacker                                                        
+      (engine-core/src/main/java/coeusyk/game/chess/core/search/StaticExchangeEvaluator.java:210-239) still query ~860 KB magic tables unconditionally. Checking P/N/K first and guarding slider magics with              
+      ROOK_RAYS/BISHOP_RAYS (and MovesGenerator.hasLegalMoveNotInCheck for RFP) avoids cache misses on every RFP exit and SEE call.                                                                                                                         
+      • Complexity: Low.                                                                                                                                                                                                                                    
+      • Correctness Risks: Bitboard mask off-by-one or missing queen bitboard in ray guard.                                                                                                                                                                 
+      • Minimal Validation: Exact node-count & signature equivalence on 31 bench positions (same_nodes = true), Perft, StaticExchangeEvaluator equivalence tests, native bench gate.                                                                        
+  3. 4-Way Set-Associative Transposition Table (TranspositionTable)                                                                                                                                                                                         
+      • Why: Replacing 1-way direct-mapped slots with 4-entry buckets (64-byte cache line aligned: 4 × 16-byte (check, data) pairs) and depth-preferred replacement within the bucket reduces collision evictions under Hash 16/Hash 64 at negligible extra 
+      probe cost.
+      • Complexity: Medium.
+      • Correctness Risks: XOR key/data pairing under Lazy SMP (#266 unsigned age wrap, #287 mate-score guard).
+      • Minimal Validation: TranspositionTable unit/concurrency tests, SearchRegressionTest, native bench gate, [0, 5] SPRT.
+  4. Classical Pawn-Hash Consolidation + Incremental pawnZobristHash (Board + Evaluator + PawnStructure)
+      • Why: Eliminates the 3 int[2] allocations per miss in PawnStructure.evaluate, moves connectedPawnCount inside the pawn hash, packs [key, mg, eg] into a 2-long interleaved array, and updates pawnZobristHash incrementally in Board.
+      makeMove/unmakeMove.
+      • Complexity: Low-Medium.
+      • Correctness Risks: EvalParams override invalidation (clearPawnHash()), CoreTunerParityTest drift.
+      • Minimal Validation: EvalMirrorSymmetryPropertyTest, CoreTunerParityTest, exact same_nodes = true bench equivalence, native bench gate.
+  5. Board Occupancy/Castling Cleanup & Null-Move Allocation Removal (Board + Searcher)
+      • Why: Replace boolean[4] castling arrays in UnmakeInfo with a 4-bit int mask, replace recomputeOccupancies() + 12-field switch with long[13] + incremental occupancies, replace new NullMoveState(...) with a primitive ply stack, and make          
+      lmrReductions static final (or cached by lmrLogDivisor).
+      • Complexity: Medium.
+      • Correctness Risks: Castling rights mask corruption on rook capture/promotion; unmake state desync.
+      • Minimal Validation: Full Perft suite, Board undo invariant tests, exact same_nodes = true bench equivalence, native bench gate.
+  
+
+  (Rejected as standalone perf candidates: applyTtBound Integer unboxing alone — #368 showed 20x larger allocation cut gave 1.008 time ratio; evalCache — high risk of masking Evaluator bugs or correctionHistory interactions for modest gain vs. staged  
+  movegen.)
+  ──────
+  4. High-Value Search or Evaluation Candidates (Max 5)
+  
+  Rejecting proposals already implemented (correctionHistory #461, PV-node TT #453, RFP, LMP) or previously disproven without joint retuning (#278 alone lost -24.4 Elo, SIDE_AWARE history lost mates in #352):
+  
+  1. Re-tune & Widen LMR, NMP, and Futility/SEE Pruning (Searcher)
+      • Why: Chess22k's 4–9 ply depth lead in 15s/move games is primarily driven by earlier LMR (moveIndex >= 1 vs. Vex's >= 4, with PV/history/killer adjustments), deeper NMP (R = 3 + d/4 + (eval-beta)/80 from d >= 1 vs. Vex's R = 2..3 from d >= 4),  
+      and deeper futility/SEE pruning (d <= 6 vs. d <= 2). Vex already exposed 21 search constants in #452 and qualified SPSA in #410.
+      • Complexity: Low-Medium (code), Medium (tuning).
+      • Correctness Risks: Over-pruning tactical mates (mate_2_3_50.epd, Horizon check_ext interaction); NMP zugzwang/PV-node risks (Searcher.java:1462 already runs NMP on PV nodes — verify !isPvNode guard).
+      • Minimal Validation: mate_2_3_50.epd, SearchRegressionTest, SPSA + independent [0, 5] SPRT (5+0.05 and 60+0.6 LTC).
+  2. Quiescence TT Probe/Store + TT-Refined Static Eval (Searcher)
+      • Why: Chess22k probes TT in QuiescenceUtil (cutting transposed capture trees) and refines staticEval using usable TT bounds (USE_TT_SCORE_AS_EVAL).
+      • Complexity: Low.
+      • Correctness Risks: #259 50-move sensitivity and #287 mate-score repetition guard must be preserved in QSearch TT probes; QSearch depth-0 TT collisions must not overwrite deeper AB entries.
+      • Minimal Validation: SearchRegressionTest, #259/#287 regression tests, [0, 5] SPRT.
+  3. Countermove Heuristic + Butterfly-Normalized Quiet History (Searcher + MoveOrderer)
+      • Why: Chess22k pairs [2][7][64] countermoves (ordered right after killers, before quiets) with HH/BF history. Vex lacks countermoves entirely, which directly improves quiet move ordering and reduces LMR researches.
+      • Complexity: Low.
+      • Correctness Risks: Minimal (move ordering only; ensure previousMove is tracked cleanly across null moves).
+      • Minimal Validation: Bench first-move cutoff % / node reduction, [0, 5] SPRT.
+  4. Conservative Endgame Scaling (Equilibrium Track A)
+      • Why: Chess22k implements EndGameEvaluator, adjustEndgame (/ 8), OCB / 2, and KPKBitbase. Vex has zero endgame scaling (causing 5/6 false resignations in #262) and no local Syzygy.
+      • Complexity: Low (O(1) bitwise checks).
+      • Correctness Risks: Blindly zeroing tactical mate/win positions (KNN vs K, KBB vs KB, KRB vs KR traps).
+      • Minimal Validation: #262 drawn-endgame + mate-trap unit tests, EvalMirrorSymmetryPropertyTest, [0, 5] SPRT + 400-game 60+0.6 LTC.
+  5. Equilibrium Track B Calibration -> Passed-Pawn Dynamics & King-Safety Structure
+      • Why: Chess22k's classical eval includes ATK_WEIGHT_QUEEN-equivalent queen checks/tropism, queenless shield halving, non-linear mobility, real outposts, and dynamic passed pawns (blockader, safe advance, king distance, unstoppable race). Vex's  
+      ATK_WEIGHT_QUEEN = 0 and uncalibrated T-pre/C-inv weights must be retuned jointly first (Equilibrium §6) before adding new features.
+      • Complexity: High (requires Vertex prerequisites + #354 corpus / SPSA).
+      • Correctness Risks: Collinearity with PSTs (#386 -24.4 Elo lesson) and RFP/NMP pruning cliffs.
+      • Minimal Validation: CoreTunerParityTest, EvalMirrorSymmetryPropertyTest, explainEval diagnostics, [0, 5] SPRT + 60+0.6 LTC.
+  
+
+  (Rejected/deferred: rule50 inside TT-cached eval, binary bad-bishop flag, distance king tropism, and removing singular extension without an explicit Horizon #445 strength screen.)
+  ──────
+  5. Minimal Controlled Benchmark Design (Isolating the NPS & Depth Gap)
+  
+  To separate node-counting conventions, search-tree shape, and per-node runtime speed without conflating them:
+  
+  1. Fixed Corpus & Environment: Run the 31 positions of BenchRunner.BENCH_FENS on native Windows (1T, Hash=64, EvalType=Classical, single process, JVM warmed with 1 full pass before timing).
+  2. Equalize Accounting (Diagnostic Instrumentation):
+      • On a local diagnostic build of Vex, log totalMovesMade (incremented in Board.makeMove, matching Chess22k's ChessBoard.moveCount) alongside Vex's nodesVisited and quiescenceNodes.
+      • Compute trueEffectiveNPS = totalMovesMade / elapsedSeconds for both Vex and Chess22k. This eliminates the Rank-1 accounting artifact.
+  3. Fixed-Depth Tree-Size vs. Speed Decomposition (Depths 10, 13, 15):
+      • For each position at fixed depth D, record for both engines: wallTimeMs, totalMovesMade, abNodes, qNodes, evalCalls, and reachedDepth.
+      • Tree-shape ratio: Chess22k.totalMovesMade / Vex.totalMovesMade at depth D isolates how much of Chess22k's depth lead comes from aggressive pruning/LMR/NMP/QSearch-TT.
+      • Per-node runtime ratio: Vex.trueEffectiveNPS / Chess22k.trueEffectiveNPS isolates pure JVM/data-structure/movegen/eval speed.
+  4. Fixed-Time Depth Parity Check (go movetime 1000):
+      • Run 30 positions at movetime 1000 (matching Hash=64, 1T) and record mean completedDepth and totalMovesMade/s to confirm how the two ratios combine into the observed +4 to +9 ply gap.

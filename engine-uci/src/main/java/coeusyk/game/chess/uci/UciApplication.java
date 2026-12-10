@@ -188,6 +188,11 @@ public class UciApplication {
     }
 
     public static void main(String[] args) throws IOException {
+        // The node accounting counters are compiled in or out by a static final of Board, read when that class is first
+        // used, so the property has to be set before anything below touches the board or the search.
+        if (java.util.Arrays.asList(args).contains("--bench-node-accounting")) {
+            System.setProperty("vex.nodeAccounting", "true");
+        }
         // Heap cap sanity check — must run before any large allocation.
         // Written to stderr with "info string" prefix so GUI logs see it without
         // breaking the UCI protocol (UCI parsers ignore unrecognised info tokens
@@ -255,6 +260,8 @@ public class UciApplication {
             }
         }
         boolean reportSearchTiming = java.util.Arrays.asList(args).contains("--bench-timing");
+        // Diagnostic only: adds a node accounting summary after the bench output, which is otherwise unchanged.
+        boolean reportNodeAccounting = java.util.Arrays.asList(args).contains("--bench-node-accounting");
         for (int i = 0; i < args.length; i++) {
             // --bench-raw: same 31-position suite/protocol as --bench, with the
             // per-node eval-timing instrumentation disabled (Phase 16 P16-2: a
@@ -270,7 +277,7 @@ public class UciApplication {
                     } catch (NumberFormatException ignored) {
                     }
                 }
-                app.runBench(depth, false, reportSearchTiming);
+                app.runBench(depth, false, reportSearchTiming, reportNodeAccounting);
                 return;
             }
             if ("--bench".equals(args[i])) {
@@ -282,7 +289,7 @@ public class UciApplication {
                     } catch (NumberFormatException ignored) {
                     }
                 }
-                app.runBench(depth, true, reportSearchTiming);
+                app.runBench(depth, true, reportSearchTiming, reportNodeAccounting);
                 return;
             }
         }
@@ -1430,19 +1437,27 @@ public class UciApplication {
     }
 
     private void runBench(int depth, boolean instrumentationEnabled, boolean reportSearchTiming) {
+        runBench(depth, instrumentationEnabled, reportSearchTiming, false);
+    }
+
+    private void runBench(int depth, boolean instrumentationEnabled, boolean reportSearchTiming,
+                          boolean reportNodeAccounting) {
         printSearchSwitchesEcho();
         if (!"NNUE".equals(evalType)) {
-            new BenchRunner().run(depth, null, "Classical", instrumentationEnabled, reportSearchTiming);
+            new BenchRunner().run(depth, null, "Classical", instrumentationEnabled, reportSearchTiming,
+                    reportNodeAccounting);
             return;
         }
         NnueNetwork network = resolveNnueNetworkForSearch();
         if (network == null) {
             // resolveNnueNetworkForSearch() already printed its own fallback info string.
-            new BenchRunner().run(depth, null, "Classical", instrumentationEnabled, reportSearchTiming);
+            new BenchRunner().run(depth, null, "Classical", instrumentationEnabled, reportSearchTiming,
+                    reportNodeAccounting);
             return;
         }
         new BenchRunner().run(depth, () -> new NnueEvaluator(network),
-                "NNUE (" + network.networkUuid() + ")", instrumentationEnabled, reportSearchTiming);
+                "NNUE (" + network.networkUuid() + ")", instrumentationEnabled, reportSearchTiming,
+                reportNodeAccounting);
     }
 
     private void printInfoLine(IterationInfo info) {

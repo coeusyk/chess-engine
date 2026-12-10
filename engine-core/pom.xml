@@ -62,6 +62,10 @@
                         <!-- This build is the vector-qualified configuration: wide-network NNUE
                              tests fail instead of quietly running scalar if the module is absent. -->
                         <nnue.requireVector>true</nnue.requireVector>
+                        <!-- NodeAccountingTest reads the node accounting counters, which a default JVM compiles
+                             out (Board.NODE_ACCOUNTING). The off-by-default behaviour is tested in child JVMs
+                             that do not inherit this property (NodeAccountingSwitchTest). -->
+                        <vex.nodeAccounting>true</vex.nodeAccounting>
                     </systemPropertyVariables>
                     <!-- Same reasoning as the compiler plugin above: the forked test JVM must
                          also resolve jdk.incubator.vector for VectorCapabilitiesTest to observe
