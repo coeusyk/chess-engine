@@ -139,7 +139,9 @@ Selection carve (29,750 positions), where the candidate was selected, so optimis
 | adjudicated | 24,620 | 2,382 | 1.785165 | 0.17567546 | 0.17513222 | -0.00054325 (-0.00116538 to +0.00005764) |
 | mixed | 13 | 9 | 2.386881 | 0.08920050 | 0.09110471 | +0.00190421 (-0.01202764 to +0.02001053) |
 
-Preregistered test gate: the point estimate of the all-positions difference is below zero (met, -0.000225, interval containing zero) and no stratum interval may lie wholly above zero (not met: at the frozen K the natural stratum, +0.000264 to +0.000692, lies wholly above zero). The gate is therefore not met at the frozen K. At the per-stratum K the natural interval contains zero. No other candidate was taken from the test split.
+Preregistered test gate: the point estimate of the all-positions difference is below zero (met, -0.000225, interval containing zero) and no stratum interval may lie wholly above zero (not met: at the frozen K the natural stratum, +0.000264 to +0.000692, lies wholly above zero). The gate is therefore not met at the frozen K. At the per-stratum K the natural interval contains zero. No other candidate was taken from the test split. The K scheme of the gate is the frozen one: `PREREGISTRATION.md` fixes K at 1.128359 for the primary stratified tables, so the offline result is recorded as a null result at the test gate. The pass of arm A1 was marginal on natural results (interval lower bound -0.0000098 on the carve).
+
+Ordering of events (commit committer times, UTC): preregistration commit `5c061e3` at 09:28:12, first arm started 09:28:16; freeze commit `401cca8` at 09:34:02, `test.epd` read 09:34:10 and `singular-296` read 09:34:31.
 
 `singular-296` (`confirmation.epd`), read once after the freeze, supporting evidence only (112,130 positions, 10,690 games):
 
