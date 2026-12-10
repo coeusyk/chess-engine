@@ -1,0 +1,21 @@
+{
+  "rounds": 7,
+  "ratios": [
+    0.957,
+    0.974,
+    0.975,
+    0.988,
+    0.977,
+    0.947,
+    0.931
+  ],
+  "median_time_ratio": 0.9739,
+  "nodes": {
+    "base": 4439253,
+    "pawnhash": 4439253
+  },
+  "same_nodes": true,
+  "nps_ratio": 1.0451,
+  "verdict": "PASS",
+  "reasons": []
+}
