@@ -138,3 +138,26 @@ Opened 2026-12-10 by the owner. Phase 23 (External Strength Calibration) keeps i
   - Total node ratio 0.904; median per-search ratio 0.971.
   - 2,018 searches with a different node count; 1,336 with the same best move; 14 forced moves on each side.
 - **Screen:** not played.
+
+### [2026-12-11] #489 and #490 qualified, the #495 attempt finds nothing at the root, WSL resource settings changed
+
+**Built:** Nothing merged into the engine. #497 (the #480 records) and #498 (the warm-table forced-move fix) were merged, both outside `engine-core` and `engine-uci`. The #489 screen ran from its prepared run folder. #490 was rebased onto `aab23b8` (`e8a06d2`) and taken through its four preregistered steps. A throwaway probe for #495 was run and removed; its source is on #495. The Windows `.wslconfig` was rewritten after the last measurement.
+
+**Decisions Made:**
+- **The host was rechecked after a restart, and the screens ran unchanged.** The restarted host had 13.5 GiB available. Before the first screen, a game was started on the host and took about 7 GiB, so the native steps waited until it closed. Each native step then passed its own preflight with at least 17.6 GiB free. No threshold, seed or setting was changed. The cause of the 2026-12-10 memory decline is not established.
+- **#489 kept its overnight preparation.** The jars, the openings file and the seed were checked against the record (SHA-256 `eafe0a1d...4155`, `a044364e...f87a`, `1f055af4...41e5`, seed 20261221), and the copies of the match tools in the run folder were confirmed identical to the repository. Nothing was rebuilt or re-prepared. The watcher's hard stop was set to 3 hours, well above the expected 80 minutes. The value used for the overnight attempt was not recorded.
+- **#490 shares #489's baseline jar.** That is the preregistered baseline. The baseline's depth-13 bench from the #489 run folder was reused, and the baseline jar was rerun once and reproduced its 4,439,253 nodes exactly.
+- **The #495 attempt stopped at about 10 of its 30 minutes.** Two passes over the whole corpus found no candidate. Instrumenting `Searcher` to look below the root was outside the approved attempt.
+- **The WSL resource settings were changed after all measurements.** The new `.wslconfig` keeps `networkingMode=mirrored` and adds `memory=12GB`, `swap=4GB` and `processors=16` under `[wsl2]`, and `autoMemoryReclaim=dropCache` under `[experimental]`. Before the change the VM ran with the defaults (about 15.6 GB of memory, 4 GB of swap, 16 processors). The only effective change is the memory cap. For `autoMemoryReclaim` the documentation gives `dropCache` as the default, so that key may change nothing. The settings apply after the next `wsl --shutdown`, which the owner runs. The WSL2 qualification (`docs/engineering/investigations/2026-11-24-wsl2-operational-qualification.md`) describes a VM with default resource settings. Qualified WSL runs made after the restart run on a 12 GB VM, and that difference should be recorded with them. The cap was not chosen as a remedy for the 2026-12-10 decline: during that decline the WSL VM's working set stayed at about 7.4 GiB.
+
+**Broke / Fixed:** None.
+
+**Measurements:**
+- **#489 screen:** `COMPLETE_CAP`, 2,000 games, 1,000 pairs, no illegal moves. 636 wins, 560 losses and 804 draws for the candidate. Mean pair score 0.5190, se 0.00839, m + 1.645 x se = 0.5328: **PASS**. +13.2 Elo, 95 percent interval +1.8 to +24.7. PGN SHA-256 `baa634a8...9664`. Free host RAM 14,216 to 17,702 MiB, no VM swap.
+- **#490 verification:** `mvn -B clean verify` passed on `e8a06d2`. engine-core 905, engine-uci 158, chess-engine-api 44 and engine-tuner 206 tests, 0 failures. Candidate jar `dcb7cc7d...e891`.
+- **#490 bench, depth 13:** 4,439,253 nodes for the baseline against 4,202,593 for the candidate (-5.3 percent), with 26 of 31 positions different.
+- **#490 native time to depth:** median ratio 0.976 (0.930 to 0.996) over 7 rounds, NPS ratio 0.978, **PASS**. The native node counts match the bench.
+- **#490 screen:** `COMPLETE_CAP`, 1,000 games, 500 pairs, no illegal moves. 322 wins, 258 losses and 420 draws for the candidate. Mean pair score 0.5320, se 0.01211, m + 1.645 x se = 0.5519: **PASS**. +22.3 Elo, 95 percent interval +5.7 to +38.9. PGN SHA-256 `129f450b...8837`. Free host RAM 12,215 to 15,638 MiB, no VM swap.
+- Both screens are bounded regression screens. Their intervals lie above zero, but neither was designed as a gain test, and neither result is a measured gain.
+- **#495 probe:** 4,147 positions (the 40 games of the #489 warm-table sequence and the two EPD suites). Production searches were compared with searches with losing-capture pruning off. At depths 6 and 8 (16,588 searches), 114 production mate-range root scores occurred, all identical with the rule off. At depth 10 (8,294 searches) there were 70, also all identical. No candidates. The rule changed 3,871 and 3,108 root scores in the two passes.
+- **Host memory, 10:18Z to 14:13Z (snapshots every 10 minutes during the runs):** available physical 6.7 to 18.7 GiB, the low point while the game ran; commit 18.7 to 31.4 GiB; nonpaged pool 923 to 1,093 MiB, a slow rise; paged pool 979 to 1,068 MiB; vmmemWSL working set 1.1 to 6.7 GiB. These are recorded as separate series. No cause is attributed from them.
