@@ -56,3 +56,85 @@ Opened 2026-12-10 by the owner. Phase 23 (External Strength Calibration) keeps i
 **Broke / Fixed:** An independent source review refuted one lemma of the first draft for nodes entered by a null move, and refuted the transfer of the other to Vex's entries, since a mate-range score can come from selective search with no proof below it (#495). The premise that every stored score fits 21 bits turned out to be an expectation about the shipped evaluators and no property of the code: the evaluator is pluggable and unclamped. The study now says that a narrower score field needs a guard at the store.
 
 **Measurements:** None. Every figure in the study is quoted from an earlier record or derived from a cost model, and the derived ones are predictions.
+
+### [2026-12-10] Launcher options for the acceptance runs, ordering-fix preregistrations and two structural search candidates
+
+**Built:**
+- **PR #491 (merged, `b94f151`).** Opt-in two-sided resign for `sprt_linux.py`, `fixed_count_match.py` and `spsa_tune.py` (`resign_twosided`, no default entry). Override files for `sprt_linux.py` (`--new-param-overrides`, `--old-param-overrides`), with the engine echo check moved there from `fixed_count_match.py`. A `clipped` list in every SPSA `iteration_start` record.
+- **PR #492 (merged, `c94bf6e`).** `tools/warm_tt_sequence.py`: fixed-depth searches of real games with one engine process per game and the table kept between moves, reporting node ratios, best-move agreement and the number of searches whose node count changed.
+- **Draft PR #493.** Adaptive null-move reduction.
+- **PR #494, closed unmerged.** PV-aware LMR with earlier eligibility, archived as `archive/pv-aware-lmr-494`.
+- **A draft E-A configuration**, posted on #403 and not frozen.
+
+**Decisions Made:**
+- **#480's acceptance SPRT needed #491.** It was preregistered as the end vector applied as an override file on the baseline jar, and the native SPRT launcher had no override option. Two-sided resign stays off for #480, because that campaign was preregistered without it.
+- **The new SPSA key changes no existing hash.** `resign_twosided` has no default entry so that existing configs keep their canonical form. Loading the #480 config and the recovery-loop config with the new code reproduces their recorded config hashes (`6cb8dd7d...` and `60239091...`).
+- **The #489 and #490 qualifications were preregistered on the PRs before any run.** The rule, from the paired-opening results as the strength policy asks: fail if m + 1.645 x se < 0.5, where m is the mean pair score and se its standard error from the sample variance of the pair scores.
+  - The rule is a bounded regression screen. A pass is not a non-inferiority result.
+  - #489 adds a warm-table sequence: the first 40 games of the #469 SPRT PGN at depth 10, Hash 16. A zero count of changed searches means that the screen cannot test the mechanism.
+  - The #489 text was amended twice the same day, before any run. The PGN location was wrong, and the bench equality became a recorded comparison. The amendments are stated in the comment.
+- **#493 changes the reduction amount only.** R = 3 + depth / 6 + min(3, (staticEval - beta) / 200), and the null child depth is clamped at 0, because `alphaBeta` hands only a depth of exactly 0 to quiescence. The eligibility and safeguards stay as on develop. The #401 note of eligibility from depth 3 is not taken, because the threshold is a tuned parameter with a minimum of 4. The owner accepted it as a candidate for later qualification, with targeted zugzwang and tactical checks added to its validation.
+- **#494 was held by the owner, then closed.** Its three failing expectations stay unchanged. A factor split was run on the three tests: earlier eligibility alone, and the PV step alone.
+  - The root mate delay follows the earlier eligibility.
+  - The extra nodes from LMP appear only when the two are combined.
+  - Each factor alone makes one search on the ply 109 line return a principal variation two plies longer than the forced mate in six.
+  - No narrower candidate was prepared, because neither single factor passes the mate suite.
+  - The owner then closed #494 unmerged. The tested implementation failed. PV-aware LMR as a general mechanism is not rejected.
+  - The exact candidate `61ac650`, its unchanged failing expectations and the factor findings are preserved in the annotated tag `archive/pv-aware-lmr-494`. The raw test logs are kept on the bench host with checksums.
+  - No further LMR investigation is planned now.
+- **The E-A configuration uses seed 20261223.** Its pairs were checked offline over 600 planned iterations from six starting points: no negative value, and every pair distinct. The preview is not evidence of what the optimizer will do, so the actual pairs and clips are recorded and checked during the run.
+
+**Broke / Fixed:** The tools suite has one local error, `test_release_workflow`, which needs PyYAML (CI installs it). It fails the same way on develop.
+
+**Measurements:**
+- #491: 151 tests in the three launcher suites pass.
+- #493: engine-core 904 tests, 0 failures. The node-count goldens move from 5536, 1274, 9579, 2729, 2056 to 5805, 1274, 7298, 2082, 1788, with the same five moves.
+- #494: 904 tests, 3 failures, recorded on the PR.
+
+### [2026-12-10] Production SPSA campaign (#480): null result at the acceptance SPRT cap
+
+**Built:** The evidence folder `docs/engineering/investigations/2026-12-10-spsa-480-production-data/`, with `MANIFEST.md` and `SHA256SUMS`. It holds the SPSA config, log, iteration records and monitor files, and the acceptance SPRT's provenance, override file, wrapper and monitor files. The 10,000-game SPRT PGN and log stay in the run folder on the bench host and are listed by hash.
+
+**Decisions Made:**
+- **The candidate is not promoted.** The acceptance SPRT ([0, 5], cap 10,000, native, 5+0.05) reached its cap with LLR 0.393, inside the bounds of ±2.94. The preregistration in #480 says that H0 or the cap ends the candidate as a null result, so production parameters stay as they are. The 60+0.6 games, conditional on H1, were not played.
+- **No retuning, no extension and no second SPRT.** The final vector is exactly the preregistered mean of iterates 81 to 100: `LMR_LOG_DIVISOR_X100` 181, `RFP_MARGIN` 80, `FUTILITY_MARGIN_DEPTH_1` 140, `RAZOR_MARGIN_DEPTH_1` 287. It was neither changed nor rounded differently.
+- **Two-sided resign stayed off**, as preregistered.
+- **The first SPRT launch did not start.** The host preflight measured a free host RAM minimum of 8,145 MiB against its 8,192 MiB floor. Following the WSL2 qualification precedent, the attempt was archived and the unchanged protocol was retried after a few minutes. The retry passed at 8,286 MiB.
+- **Host memory pressure is recorded and not attributed.** The free host RAM minimum was 2,318 MiB during the SPSA and 2,590 MiB during the SPRT, with no swap at any point. A read-only inspection during the SPRT found the 12 engine JVMs (4.5 GiB private), the WSL VM (6.7 GiB private, of which Linux used about 5 GiB) and a browser (3 GiB) as the largest Windows allocations. The cause of the minima is not established.
+
+**Broke / Fixed:** Nothing broke. No iteration was discarded and no game was forfeited, illegal or left unterminated.
+
+**Measurements:**
+- **SPSA:** 100 iterations and 6,400 games in 4 h 33.7 min; draw ratio 0.395; SD of the per-iteration plus/minus Elo difference 33.6.
+  - Final theta +0.2636, -0.0227, -0.2468 and -0.2105.
+  - No iterate at a range edge and no clipped perturbation.
+  - Slopes over iterations 81 to 100: +0.0004, +0.0014, -0.0001 and -0.0035 theta per iteration.
+- **SPRT:** 10,000 games, 2,983 wins, 2,895 losses, 4,122 draws for the candidate (50.4 percent), Elo +3.1 ± 5.2 (Cute Chess).
+  - 5,000 complete pairs, mean pair score 0.5044, SE 0.0038, 95 percent interval -2.1 to +8.2 Elo.
+  - `COMPLETE_CAP`.
+  - 6 h 23 min from the first game; host CPU mean 49.2 percent.
+- **What it shows:** no gain of the size the test was built for was established. A small effect in either direction is not excluded.
+
+### [2026-12-10] Overnight qualification of #489: four steps done, the screen blocked by host memory
+
+**Built:** Nothing merged. PR #498 fixes `tools/warm_tt_sequence.py`, which stopped at the first position with one legal move: Vex plays such a move without searching and prints no score. The fix records such a move as a forced row with 0 nodes. The #489 run folder on the bench host holds the jars, bench outputs, time-to-depth records, the warm-table sequence and results, and the prepared screen manifest.
+
+**Decisions Made:**
+- **The overnight plan ran in order, one workload at a time.** #480 came first. Its SPRT ended at the cap, so the 60+0.6 screen did not run. Then #489.
+- **The #489 baseline is develop `aab23b8`, built once.** The preregistration names develop after #480's decision, and develop's engine sources are unchanged since `79edf3b`.
+- **The bench difference was recorded and the sequence continued.** The candidate's bench differs from the baseline at 10 of 31 positions. The amended preregistration made bench equality a recorded comparison, so this did not stop the run. The preregistered expectation, that the change does nothing on a cold table, was wrong. The mechanism inside one search is inferred and not traced.
+- **The forced-move failure was fixed, not worked around.** The warm-table step was rerun with the fix of #498, recorded by commit and hash. The stopped first attempt is archived.
+- **The screen waits.** The host preflight refused at 3,403 MiB against the 8,192 MiB floor. The unchanged protocol was retried once memory recovered, checking every 10 minutes for 2 hours. Windows available memory instead fell steadily from 3,535 to 2,161 MiB with no workload running, while the per-process totals stayed level (about 18.1 GiB private, the WSL VM at 7.4 GiB). The consumption is not attributed.
+  - Freeing memory (dropping caches, changing WSL settings, stopping processes) was outside the authorized scope, so the overnight plan stopped here as a genuine blocker.
+  - #490 and the #495 attempt were not started.
+
+**Broke / Fixed:** `tools/warm_tt_sequence.py` stopped on forced moves. The fix is in #498, not merged.
+
+**Measurements:**
+- **Verification:** `mvn -B clean verify` passed. engine-core 907, engine-uci 158, chess-engine-api 44 and engine-tuner 206 tests, 0 failures.
+- **Bench, depth 13:** 4,439,253 nodes for the baseline against 4,363,463 for the candidate.
+- **Native time to depth:** median ratio 0.984, PASS. The nodes differ, so this is a slowdown guard only.
+- **Warm-table sequence:** 2,084 searches at depth 10.
+  - Total node ratio 0.904; median per-search ratio 0.971.
+  - 2,018 searches with a different node count; 1,336 with the same best move; 14 forced moves on each side.
+- **Screen:** not played.

@@ -1,0 +1,106 @@
+{
+  "schema": "sprt-linux-provenance/1",
+  "authoritative": true,
+  "authoritative_reason": "Native Windows, the platform CLAUDE.md section 6 requires for deciding runs.",
+  "launcher": {
+    "file": "sprt_linux.py",
+    "sha256": "7eb7c42c1baf570ba7f6129d568754f0f0360500d041df65338bf2bdd5f6547e",
+    "git_commit": "fatal: not a git repository (or any of the parent directories): .git"
+  },
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.13.8",
+    "wsl": false,
+    "wsl_distro": null
+  },
+  "java_version_line": "NOTE: Picked up JDK_JAVA_OPTIONS: -Xms256m -Xmx512m -XX:-UsePerfData",
+  "cutechess_version_line": "cutechess-cli 1.5.1",
+  "engines": {
+    "new": {
+      "file": "base.jar",
+      "sha256": "eb693075e76c28b17ce9a5b28aba55e49d02948dfd33409d85781873660acce6"
+    },
+    "old": {
+      "file": "base.jar",
+      "sha256": "eb693075e76c28b17ce9a5b28aba55e49d02948dfd33409d85781873660acce6"
+    }
+  },
+  "opening_book": {
+    "file": "8moves_v3.epd",
+    "sha256": "1f055af431656f09ee6a09d2448e0b876125f78bb7b404fca2031c403a1541e5"
+  },
+  "parameters": {
+    "tc": "5+0.05",
+    "concurrency": 6,
+    "engine_threads": 1,
+    "elo0": 0.0,
+    "elo1": 5.0,
+    "alpha": 0.05,
+    "beta": 0.05,
+    "max_games": 10000,
+    "opening_order": "random",
+    "seed": 20261224,
+    "new_options": [
+      "Hash=16",
+      "PawnHashSize=1",
+      "MultiPV=1",
+      "Contempt=0",
+      "OwnBook=false",
+      "SyzygyOnline=false",
+      "EvalType=Classical"
+    ],
+    "old_options": [
+      "Hash=16",
+      "PawnHashSize=1",
+      "MultiPV=1",
+      "Contempt=0",
+      "OwnBook=false",
+      "SyzygyOnline=false",
+      "EvalType=Classical"
+    ]
+  },
+  "argument_array_sha256": "f9f9abc604b9f616a72290f1bf2b12f0126af1181a5b0cfb6e0e33d497642c94",
+  "host": {
+    "cpu_count": 16,
+    "mem_total_kb": null,
+    "swap_total_kb": null,
+    "loadavg": null,
+    "pressure_cpu": null,
+    "pressure_memory": null
+  },
+  "started_utc": "2026-12-10T14:39:06Z",
+  "finished_utc": "2026-12-10T20:59:46Z",
+  "exit_code": 0,
+  "param_overrides": {
+    "new": {
+      "applied": {
+        "LMR_LOG_DIVISOR_X100": 181,
+        "RFP_MARGIN": 80,
+        "FUTILITY_MARGIN_DEPTH_1": 140,
+        "RAZOR_MARGIN_DEPTH_1": 287
+      },
+      "file_sha256": "4d7e9bb9c8a105d3ea76dcd19a21165de2cc3c4af9e661bceb97edfb90c8a13d"
+    }
+  },
+  "completion": {
+    "state": "COMPLETE_CAP",
+    "games": 10000,
+    "abandoned": 0,
+    "unterminated": 0,
+    "complete_pairs": 5000,
+    "reasons": [],
+    "notes": []
+  },
+  "postprocess": {
+    "schema": "postprocess-status/1",
+    "mode": "light",
+    "ok": true,
+    "error": null,
+    "output_dir": "match.postprocess",
+    "games": 10000,
+    "quarantine_count": 0,
+    "manifest_sha256": "34f2615f568054bd2d1c6b62c4fea49578048e729bdea1b2cff930b21d4a6c3d"
+  }
+}
