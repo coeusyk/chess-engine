@@ -375,7 +375,7 @@ class TranspositionTableBucketTest {
             put(table, TtBuckets.keyInBucket(0, hi), 5);
         }
         long[] before = TtBuckets.snapshot(raw, base, ways);
-        table.store(0L, Move.NONE, 40, 2, TTBound.LOWER);
+        table.store(0L, Move.NONE, 40, 2, TTBound.LOWER_BOUND);
         assertArrayEquals(before, TtBuckets.snapshot(raw, base, ways), "no live entry is evicted");
         assertNull(table.probe(0L));
         for (long hi = 1; hi <= ways; hi++) {
