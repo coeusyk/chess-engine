@@ -88,6 +88,7 @@ public class TtWarmTableDriver {
 
         long totalNodes = 0;
         long totalNanos = 0;
+        long mateEnds = 0;
         for (int seq = 0; seq < sequences.size(); seq++) {
             List<String> fens = sequences.get(seq);
             TranspositionTable table = newTable(hashMb);
@@ -104,8 +105,14 @@ public class TtWarmTableDriver {
                     long start = System.nanoTime();
                     SearchResult result = searcher.searchDepth(board, depth);
                     long elapsed = System.nanoTime() - start;
-                    if (result.aborted() || result.depthReached() != depth) {
+                    // A search that finds a forced mate stops before the requested depth by design, so a mate range
+                    // score with a shallower depth is a complete search. Any other early end, or an abort, is not.
+                    boolean mateEnd = result.depthReached() < depth && Math.abs(result.scoreCp()) >= MATE_SCORE - MAX_PLY;
+                    if (result.aborted() || (result.depthReached() != depth && !mateEnd)) {
                         throw new AssertionError("Incomplete search at sequence " + seq + " index " + i);
+                    }
+                    if (mateEnd) {
+                        mateEnds++;
                     }
                     NodeAccounting acct = searcher.nodeAccounting(result);
                     // The searcher resets the table counters when a search starts, so these are the counts of this
@@ -126,8 +133,13 @@ public class TtWarmTableDriver {
             }
         }
         System.err.println("TOTAL nodes=" + totalNodes + " elapsed_ms=" + totalNanos / 1_000_000
-                + " nps=" + (totalNanos > 0 ? totalNodes * 1_000_000_000L / totalNanos : 0));
+                + " nps=" + (totalNanos > 0 ? totalNodes * 1_000_000_000L / totalNanos : 0)
+                + " mate_ended_searches=" + mateEnds);
     }
+
+    /** The engine's mate score and ply bound (Searcher.MATE_SCORE and MAX_PLY, which are package private). */
+    private static final int MATE_SCORE = 100_000;
+    private static final int MAX_PLY = 128;
 
     /** True in a counter run. A timing run leaves the table statistics off, as the production engine does. */
     private static boolean stats;
