@@ -33,6 +33,8 @@ Refs #397. The experiment lives on branch `perf/tt-four-way-bucket` in its own w
 
 ### Status
 
+Update of 2026-12-11: the paragraphs of this section describe the state on 2026-12-10 and are kept as the history of the design. The candidate has since been rebased, compiled and tested at all three widths, and qualified through stage S2 on native Windows. The outcome is no selected width and the direct-mapped table kept (see "Qualification results, S0 to S2" below).
+
 The implementation and its tests are written for all three widths. Nothing has been compiled or run: the host is occupied by the production SPSA of #480, and a Maven build or a JVM test run would compete for CPU with time-controlled games. The editor performed syntax checks only. Every command below is therefore pending, and every statement about behavior is a reading of the code until those commands have run.
 
 A second read-only static review of the width-generic version found no compile error, no width 1 equivalence defect apart from the zero key, no `hashfull` bound error and no wrong hand-traced expectation. It found three real problems, all corrected. The width property was read with `Integer.getInteger`, which returns the default for an unparseable value, so `-Dvex.tt.ways=w2` silently ran the default width under a variant labelled `w2`: the value is now compared as a string and anything but `1`, `2` or `4` fails at class initialization. The default width was 4, which changed the engine for any build without the flag and made step 3 below fail on pinned values by construction: the default is now 1, so a build without the flag is the direct-mapped table. The signature step named columns that `--bench` does not print (they come from `tools/ReleaseComparisonHarness.java`): step 5 now uses the harness. Smaller corrections: the test lists of steps 1 and 2 are replaced by whole module runs per width, and a store of the zero key no longer counts as a helper write.
@@ -89,6 +91,97 @@ Results (width 1 at Hash 16 against widths 2 and 4 at Hash 16; the two wider wid
 | 4 | d7d2, 1567 | 2,056 / 2,056 | 3,595 / 3,595 | 649 / 649 | 0 / 0 |
 
 Classification: a search shape shift caused by retention, not a defect, and not evaluation drift (no evaluation change is involved). Every best move and score is identical at all widths. The counts differ only in the positions where width 1 evicted entries (the two positions with no eviction at width 1 are identical in every column at all widths), and at widths 2 and 4 no store evicted anything in any position, so the entries that the direct-mapped table lost were kept and were used (one more or three more cutoffs, two fewer nodes or quiescence nodes). The pinned value of the only pinned quantity that moved is FEN[2] nodes. At Hash 256 width 1 still evicts in FEN[3] (4 fresh evictions, 2 of a deeper entry, with 2^24 entries), so some collisions come from how the key folds to an index and do not disappear with table size, and a larger direct-mapped table is not the same as a bucketed one. No assertion was changed: the pins hold at the default width 1, which is what the branch runs, and at widths 2 and 4 the one moved value is recorded here. When a width is chosen and integrated, the pin is re-captured at that width in the same change, with this classification as the reason.
+
+### Qualification results, S0 to S2 (2026-12-11)
+
+Outcome under the preregistered rule: no width is selected, and the direct-mapped table (width 1) is kept. Width 2 was screened out at S1. Width 4 passed S1 and went through S2, where the evidence of E1 and E2 disagrees, which the rule resolves as no selection. This is a null result of the experiment, not a finding that the buckets do nothing: the retention effect is large and deterministic (below), but it does not turn into a consistent gain in nodes or time to depth under this instrument. Per the rule it is not retried with other conditions. The raw data, one record per run, are in `docs/engineering/investigations/2026-12-11-tt-bucket-width-qualification-data/` (see its MANIFEST.md); every record stores the command line with the exact width flag (`-Dvex.tt.ways=1`, `2` or `4`) and the SHA-256 of the jar and of the inputs.
+
+Conditions. All measurement runs were native Windows under the platform amendment above: one host, `java` resolving to the Zulu 21.0.10+7 of the session, `--add-modules jdk.incubator.vector`, one search thread, the same jars for every width (the reference jar `316641aba767...`, the candidate jar `3113a70bd145...`, built from `d359f00`), one run at a time, each run behind the preflight (mean host CPU at most 15 percent over 30 s, at least 4,096 MiB free) and the Rocket League check before and after. 56 guarded runs were recorded, all with exit code 0 and none discarded, plus the bench, signature and paired gate runs. The preflight refused to start a run several times (mean CPU of 18.6 to 44.3 percent from other sessions); those refusals are not runs, and the start was retried with the same thresholds.
+
+Host restart and memory configuration. After the first 35 guarded runs, the owner restarted WSL with a new memory configuration (`memory=12GB`, `swap=4GB`, `processors=16` and `autoMemoryReclaim=dropCache` under the WSL settings, from the earlier default of about 15.6 GB, 4 GB of swap and 16 processors), after a report of a memory problem; the cause was not established here. The effective VM afterwards read 11,959 MiB of memory, 4 GiB of swap and 16 processors, and the repository state, the jars, the tools and the inputs were verified against their recorded SHA-256 and the 35 earlier run records were checked as valid before work resumed. The 21 later guarded runs (the `w4` depth 15 Hash 256 counter run and the 20 paired timing runs) ran on the restarted host. Host free memory during the earlier runs was 5,408 MiB at the lowest and 10,848 MiB at the lowest afterwards; the preflight CPU mean was at most 13.5 percent before and 6.3 percent after. No completed run was repeated because of the restart (the one run that was interrupted was run again). The counter runs are deterministic and do not depend on the host state. All timing rounds were taken after the restart, and each round runs the two widths back to back, so a host shift between the two periods does not enter a ratio.
+
+Interrupted attempts, kept as incomplete evidence and not as results: the first S0 attempt (exit code 1, the driver rejected a forced mate that ends the search early, fixed in `c544a99`); the warm depth 15 Hash 16 `w1` run cut by the time limit of the launching tool (its java process was stopped by process id); the warm depth 15 Hash 256 `w4` run that was running when WSL was restarted (its java process was stopped by process id before the restart). All three were repeated, and only the repeated runs are used.
+
+#### Equivalence of width 1 and the reference (step 5 and the bench)
+
+- `--bench 13` (31 positions, Hash 16) on native Windows: the reference jar, the candidate with no flag and the candidate with `-Dvex.tt.ways=1` all give 4,363,463 nodes with all 31 per position counts equal to the baseline signature recorded by the baseline freeze (taken on WSL). The width 2 and width 4 runs give 4,179,418 nodes (-4.22 percent) and 4,155,482 nodes (-4.77 percent), with all 31 positions different, so the flag reached the JVM (P2).
+- Signature of step 5, `ReleaseComparisonHarness` over the 31 position corpus at depth 13 and Hash 16: the reference and `w1` have no differing cell in any column other than `elapsed_ns`, over all 31 rows, principal variations included (criterion 2). Totals: nodes 4,363,463, quiescence nodes 6,835,761 and 892,193 depth qualified hits for both. Width 2: 4,179,418 nodes and 865,597 hits; width 4: 4,155,482 nodes and 896,885 hits. Against `w1`, width 2 differs in the best move of 7 positions and in the score of 29, and width 4 in 8 and 28; width 2 has fewer nodes in 13 of 31 positions and width 4 in 14.
+
+#### Paired native time to depth gate (step 6)
+
+`tools/native-bench-pairs.ps1 -Pairs 7 -Depth 13 -MinFreeMiB 4096` (preflight 10.6 percent CPU, 7,898 MiB free), four variants with the order rotated each round, judged by `tools/bench_gate.py`:
+
+| Pair (reference, candidate) | Median time ratio | NPS ratio | Same nodes | Verdict |
+|---|---|---|---|---|
+| reference, `w1` | 0.9893 | 0.9998 | yes | PASS |
+| reference, `w2` | 1.0020 | 0.9645 | no | PASS |
+| reference, `w4` | 1.0024 | 0.9366 | no | PASS |
+| `w1`, `w2` | 0.9925 | 0.9647 | no | PASS |
+| `w1`, `w4` | 1.0136 | 0.9368 | no | PASS |
+
+P1 holds (the scaffolding is not measurably costly: reference against `w1` is 0.9893 with equal nodes, below the warn line of 1.03). Criterion 5 holds (neither wider width fails the gate against the reference). The ratios of single rounds range from about 0.96 to 1.04, so the medians of the wider widths are within the spread. Median time ratio against `w1` is 0.9925 for width 2 (4.2 percent fewer nodes at a 3.5 percent lower NPS, a gain by sign of 0.75 percent) and 1.0136 for width 4 (4.8 percent fewer nodes at a 6.3 percent lower NPS, a net cost of about 1.4 percent).
+
+#### S0 (smoke)
+
+Passed for the three widths: each counter run has the CONFIG tokens `run=counter`, `tt_stats=on` and `node_accounting=on`; each timing run has `run=timing`, `tt_stats=off`, `node_accounting=off` and `instrumentation=off` (as tokens of the CONFIG line, which also carries `mode`, `depth` and other fields between them, so the phrase of criterion 6 is read as the set of tokens), with the table and replacement counters at -1; the store counters of every counter row sum to the store calls; the node counts of the counter and the timing run are equal at every width. `tt_cutoffs` is the search's own `ttHits` and is real in a timing run, as is `hashfull`. Nothing in S0 is a result.
+
+#### S1 (screening, 144 positions in 6 sequences, depth 13, one pass)
+
+Warm runs, `w2` and `w4` against `w1` (nodes summed over the six sequences; "lower in k of 6" counts sequences with fewer nodes than `w1`; hit rate is the share of probes that matched a key; second half is positions 13 to 24 of each sequence):
+
+| Hash | Width | Nodes | Against `w1` | Lower in | Hit rate | Cutoffs per probe | Second half hit rate | Second half cutoffs per probe | Fresh evictions of a deeper entry per 1,000 stores |
+|---|---|---|---|---|---|---|---|---|---|
+| 16 | 1 | 23,914,042 | | | 0.1700 | 0.0876 | 0.1950 | 0.1060 | 84.2 |
+| 16 | 2 | 23,432,105 | -2.0% | 3 of 6 | 0.1781 | 0.0896 | 0.2142 | 0.1127 | 27.4 |
+| 16 | 4 | 35,043,851 | +46.5% | 2 of 6 | 0.1792 | 0.0975 | 0.2020 | 0.1164 | 11.1 |
+| 64 | 1 | 42,198,616 | | | 0.1778 | 0.1030 | 0.1967 | 0.1218 | 38.1 |
+| 64 | 2 | 27,471,381 | -34.9% | 3 of 6 | 0.1812 | 0.0963 | 0.2141 | 0.1212 | 3.4 |
+| 64 | 4 | 17,540,068 | -58.4% | 5 of 6 | 0.1784 | 0.0859 | 0.2217 | 0.1095 | 0.054 |
+
+Cold control at Hash 16 (a fresh table for every search): nodes 40,835,966 for `w1`, 27,941,350 for `w2` (-31.6%, lower in 5 of 6) and 34,048,755 for `w4` (-16.6%, lower in 4 of 6); fresh evictions of a deeper entry per 1,000 stores 37.4, 5.2 and 0.97.
+
+Screen, as worded (not dropped by D1, D2 or D4; P1 and P2 hold; warm total of nodes lower than `w1` at Hash 16 or 64 and lower in at least 4 of the 6 sequences at that Hash; fresh evictions of a deeper entry per 1,000 stores lower than `w1` at Hash 16):
+
+- Width 2: screened out. Its total is lower at both Hash values but in 3 of 6 sequences at each, below the 4 of 6 the rule requires. No S2 run was made for it.
+- Width 4: passes. Total lower at Hash 64 (-58.4 percent) and in 5 of 6 sequences there, and the evictions of a deeper entry are lower at Hash 16 (11.1 against 84.2). It went to S2 with `w1` as the comparison.
+
+#### S2 (expansion for width 4, `w1` as the comparison)
+
+Counter runs (nodes summed over the six sequences; the second half columns are pooled over the sequences):
+
+| Run | Nodes `w1` | Nodes `w4` | Against `w1` | `w4` lower in | Second half hit rate `w1` / `w4` | Second half cutoffs per probe `w1` / `w4` | Fresh evictions of a deeper entry per 1,000 stores `w1` / `w4` |
+|---|---|---|---|---|---|---|---|
+| warm, depth 15, Hash 16 | 311,688,287 | 134,464,752 | -56.9% | 4 of 6 | 0.1978 / 0.2210 | 0.1447 / 0.1352 | 93.0 / 65.9 |
+| warm, depth 15, Hash 64 | 167,661,296 | 96,490,263 | -42.5% | 2 of 6 | 0.2123 / 0.2447 | 0.1416 / 0.1397 | 69.2 / 7.2 |
+| warm, depth 15, Hash 256 | 169,707,343 | 89,850,570 | -47.1% | 3 of 6 | 0.2389 / 0.2733 | 0.1571 / 0.1444 | 45.7 / 0.18 |
+| warm, depth 13, Hash 256 | 27,314,923 | 32,424,213 | +18.7% | 2 of 6 | 0.2114 / 0.1980 | 0.1205 / 0.1159 | 9.4 / 0.00 |
+| cold, depth 13, Hash 64 | 32,204,562 | 31,676,971 | -1.6% | 3 of 6 | 0.1818 / 0.1839 | 0.1024 / 0.1060 | 11.2 / 0.00 |
+| cold, depth 13, Hash 256 | 42,043,239 | 31,553,004 | -25.0% | 2 of 6 | 0.1964 / 0.1844 | 0.1156 / 0.1064 | 6.1 / 0.00 |
+
+Warm timing runs (`-Dttdriver.timing=true`, depth 13, the 144 positions, five rounds with the order of the two widths alternated; every file has the CONFIG tokens of a timing run and the node totals are identical in all rounds and equal to the S1 counter runs, as determinism requires). Time to depth is the sum of `elapsed_ns`; NPS is nodes over that time:
+
+| Hash | Nodes `w4` / `w1` | Time ratio `w4` / `w1`, rounds 1 to 5 | Median time ratio | Median NPS ratio |
+|---|---|---|---|---|
+| 16 | 1.465 | 1.574, 1.461, 1.581, 1.550, 1.524 | 1.5502 | 0.9453 |
+| 64 | 0.416 | 0.389, 0.398, 0.372, 0.390, 0.394 | 0.3897 | 1.0665 |
+
+Times of a run (seconds): Hash 16, `w1` 42.4 to 46.0 and `w4` 66.8 to 71.7; Hash 64, `w1` 82.2 to 88.6 and `w4` 32.0 to 34.8. The rounds agree closely, so the timing noise is small; the difference between the two Hash values is a difference of the search work (nodes), not of the timing.
+
+#### Application of the selection rule
+
+- P1 and P2 hold. D1 does not apply (the failures of widths 2 and 4 are one classified retention shift, perft and mirror symmetry pass). D2 does not apply (gate against the reference: 1.0020 and 1.0024). D4 does not apply (the hit rate of `w2` and `w4` is above `w1` at both Hash values in S1, and the rule needs it below at every Hash value tested). D3 is not evaluated: the driver carries no game history, and the history preserving replay and the contamination probe belong to stage S3, which was not run. A width could not be cleared on D3 by this evidence in any case.
+- E1 (retention and pressure at Hash 16 and 64). Fresh evictions of a deeper entry per 1,000 stores are lower than at `w1` at both Hash values, by a large margin, and the second half hit rate is not lower. The second half cutoffs per probe are not lower at Hash 16 (0.1164 against 0.1060) but are lower at Hash 64 (0.1095 against 0.1218, and lower in 5 of 6 sequences). E1 therefore holds at Hash 16 and does not hold in full at Hash 64.
+- E2 (cost to a fixed depth). By its definition (lower in total and in at least 4 of 6 sequences, with a median time ratio of 1.00 or below) width 4 shows a net gain at Hash 64, depth 13 (-58.4 percent nodes, 5 of 6, time ratio 0.3897). It does not at Hash 16, depth 13 (+46.5 percent nodes, 2 of 6, time ratio 1.5502, and 1.0136 in the paired gate of the 31 position bench). At depth 15 the totals are lower by 56.9, 42.5 and 47.1 percent at Hash 16, 64 and 256, but only the first is lower in 4 of 6 sequences, and depth 15 is not timed in the plan.
+- E3 (probe overhead). NPS against `w1` is 0.9453 at Hash 16 and 1.0665 at Hash 64 in the warm timing runs, and 0.9368 in the paired gate. A fall in NPS is acceptable only when the nodes to depth fall by more; at Hash 16 the nodes rose.
+- E4 (Hash 256). The rule names no run and no metric for it. Read on the warm depth 13 run, `w4` is worse than `w1` by more than the warn line (+18.7 percent nodes, lower in 2 of 6) and would be dropped; read on the warm depth 15 run (-47.1 percent) or the cold depth 13 run (-25.0 percent) it would not. The expected result at Hash 256 was a difference near zero, and none of the three is near zero. Whichever reading is taken, the outcome below does not change.
+- Choice. E1 and E2 disagree for width 4: E2 shows a gain at Hash 64 and a cost at Hash 16 (the Hash of the gate and of the bench), and E1 holds at Hash 16 and not in full at Hash 64. The rule says that when the evidence of E1 and E2 disagrees, no width is selected and the direct-mapped table is kept. Width 2 never reached the choice (screened out). The outcome is no width.
+
+#### What the data do and do not show
+
+- The retention effect is real and deterministic. Fresh evictions of a deeper entry per 1,000 stores fall from 84.2 (`w1`) to 27.4 (`w2`) and 11.1 (`w4`) at Hash 16, and from 38.1 to 3.4 and 0.054 at Hash 64, and the second half hit rate rises at both Hash values (0.1950 to 0.2142 and 0.2020 at Hash 16; 0.1967 to 0.2141 and 0.2217 at Hash 64). Width 4 at depth 13 evicts nothing deeper at Hash 256 where `w1` still does (9.4 per 1,000), which is the fold collision effect found in the probe of the pin shift: a larger direct-mapped table does not remove all collisions.
+- The effect on the node count of a search to a fixed depth is not stable enough to read a gain or a loss. The sums of 144 depth 13 and 15 searches are dominated by a few very large searches (one or two of the six sequences hold a large share of the nodes, for example sequence 1 holds 205 of the 312 million nodes of `w1` in the warm depth 15 Hash 16 run), and a small change of table contents moves one of them by a factor of two or more. The direct-mapped build itself shows this: the cold depth 13 nodes of sequence 0 are 16.6 million at Hash 16, 11.0 million at Hash 64 and 21.5 million at Hash 256 for `w1`, while for `w4` they are 8.9, 8.5 and 8.5 million. The Hash 256 differences of the table above (+18.7, -47.1 and -25.0 percent, where pressure should be near nil) show the same: the noise of this node comparison is far above the warn line of 3 percent. The plan has no repeat or perturbation that could estimate it (the counter runs are deterministic, so a repeat gives the same number), and none was added, because the rule forbids retrying with other conditions. The consequence is that neither the Hash 64 gain nor the Hash 16 cost of width 4 is an established effect, and the rule's own disagreement of E1 and E2 reflects that.
+- The 31 position paired gate, which is the established time to depth instrument, shows width 2 at 0.9925 and width 4 at 1.0136 against `w1` (reference against either, 1.0020 and 1.0024), all within the spread of the rounds and none failing. It supports neither a gain nor a cost of a size that matters.
+- Not run, by plan or by scope: stage S3 and the D3 evaluation, a depth 15 timing run and the depth 16 tier of the gate, any strength test (no SPRT or match was started), and any other table design. A strength decision is for the owner, and under this outcome there is no selected width to put forward.
 
 ### Why the direct-mapped table is a candidate for change
 
