@@ -1,0 +1,3 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+CONFIG run=timing mode=warm depth=13 hash_mb=16 ways=4 sequences=6 positions=144 passes=1 threads=1 contempt=0 tt_stats=off node_accounting=off instrumentation=off
+TOTAL nodes=35043851 elapsed_ms=71724 nps=488587 mate_ended_searches=3
