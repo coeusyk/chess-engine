@@ -57,6 +57,25 @@ class WarmTtSequence(unittest.TestCase):
         with self.assertRaises(SystemExit):
             wts.parse_replay(REPLAY, 4)
 
+    def test_a_forced_move_without_a_score_is_recorded_and_the_run_continues(self):
+        # Like Vex's single-legal-move shortcut: at one move of history the fake prints bestmove with no info line.
+        forced = FAKE.replace('    elif line.startswith("go depth"):\n',
+                              '    elif line.startswith("go depth") and moves == 1:\n        print("bestmove d7d5")\n'
+                              '    elif line.startswith("go depth"):\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            engine = tmp / "fake_engine.py"
+            engine.write_text(forced, encoding="utf-8")
+            sequence = tmp / "sequence.json"
+            sequence.write_text(json.dumps({"schema": wts.SCHEMA, "games": wts.parse_replay(REPLAY, 2)}), encoding="utf-8")
+            out = tmp / "out.jsonl"
+            wts.run(str(sequence), str(engine), 7, str(out))
+            rows = [json.loads(line) for line in out.read_text().splitlines()]
+            self.assertEqual([(0, 0, 1001), (0, 2, 1020), (1, 1, 0)], [(r["game"], r["ply"], r["nodes"]) for r in rows])
+            self.assertTrue(rows[2]["forced"])
+            summary = wts.compare(str(out), str(out))
+            self.assertEqual(([1, 1], 3, 2021), (summary["forced_moves"], summary["same_bestmove"], summary["base_nodes"]))
+
     def test_one_side_is_searched_per_game_alternating_between_games(self):
         self.assertEqual([0, 2, 4], wts.searched_plies(0, ["m"] * 5))
         self.assertEqual([1, 3], wts.searched_plies(1, ["m"] * 5))
@@ -77,7 +96,8 @@ class WarmTtSequence(unittest.TestCase):
             self.assertEqual({7}, {r["depth"] for r in rows})
             summary = wts.compare(str(out), str(out))
             self.assertEqual({"searches": 3, "base_nodes": 3032, "candidate_nodes": 3032, "total_ratio": 1.0,
-                              "median_ratio": 1.0, "searches_with_different_nodes": 0, "same_bestmove": 3}, summary)
+                              "median_ratio": 1.0, "searches_with_different_nodes": 0, "same_bestmove": 3,
+                              "forced_moves": [0, 0]}, summary)
             other = tmp / "other.jsonl"
             changed = rows[:1] + [dict(rows[1], nodes=2040)] + rows[2:]
             other.write_text("".join(json.dumps(r) + "\n" for r in changed), encoding="utf-8")
