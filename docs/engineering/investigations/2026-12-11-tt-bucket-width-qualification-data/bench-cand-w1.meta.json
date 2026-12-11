@@ -1,0 +1,24 @@
+{
+  "name": "bench-cand-w1",
+  "command": "java --add-modules jdk.incubator.vector -Dvex.tt.ways=1 -jar vex-tt-bucket-d359f00.jar --bench 13",
+  "working_directory": "the run folder",
+  "start_utc": "2026-12-11T15:32:33.8640223Z",
+  "end_utc": "2026-12-11T15:32:44.2102228Z",
+  "exit_code": 0,
+  "preflight": {
+    "cpu_mean_percent": 5.4,
+    "free_mib": 6576.0,
+    "max_cpu": 15.0,
+    "min_free_mib": 4096
+  },
+  "host_free_mib_min_during_run": 6295.0,
+  "polls": 2,
+  "poll_seconds": 5,
+  "rocket_league_before": false,
+  "rocket_league_during": false,
+  "rocket_league_after": false,
+  "discard": false,
+  "input_sha256": {
+    "vex-tt-bucket-d359f00.jar": "3113a70bd1459109489a388b8111367bc3ff100c1c43f60cdace5d128991cd34"
+  }
+}

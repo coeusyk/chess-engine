@@ -1,0 +1,26 @@
+{
+  "name": "s0-counter-w1",
+  "command": "java --add-modules jdk.incubator.vector -cp vex-tt-bucket-d359f00.jar -Dvex.tt.ways=1 -Dvex.nodeAccounting=true TtWarmTableDriver.java fens-s0.txt warm 6 16 1",
+  "working_directory": "the run folder",
+  "start_utc": "2026-12-11T15:44:54.3342699Z",
+  "end_utc": "2026-12-11T15:44:59.5401861Z",
+  "exit_code": 0,
+  "preflight": {
+    "cpu_mean_percent": 6.6,
+    "free_mib": 9158.0,
+    "max_cpu": 15.0,
+    "min_free_mib": 4096
+  },
+  "host_free_mib_min_during_run": 9143.0,
+  "polls": 1,
+  "poll_seconds": 5,
+  "rocket_league_before": false,
+  "rocket_league_during": false,
+  "rocket_league_after": false,
+  "discard": false,
+  "input_sha256": {
+    "vex-tt-bucket-d359f00.jar": "3113a70bd1459109489a388b8111367bc3ff100c1c43f60cdace5d128991cd34",
+    "TtWarmTableDriver.java": "1c1d84c7bbc2322f4c4e0ebe4e854f12a979696215186d0db95926bcc9ee7d3c",
+    "fens-s0.txt": "7c7a2c3e5ced6eefd5e2e0e9862295a3d2984a7a2eadb4d0c4431ca8cbb52ab7"
+  }
+}
