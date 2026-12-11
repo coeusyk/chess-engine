@@ -187,3 +187,35 @@ Opened 2026-12-10 by the owner. Phase 23 (External Strength Calibration) keeps i
 
 - In both searches the ply 109 warm first search and the cold search are unchanged (mate in 6, depth 10), and so is the ply 123 mate distance at depth 14 (mate in 8). Both new lines pass through the quiet queen promotion `f2f1`, which is the move #490 reorders. This mechanism is inferred, not traced.
 - **#493 trace** (`go mate 2` on `1N3B2/5p2/2R2p2/1p1kpp2/1P2rp2/2P1pB2/2P1P1K1/8 w - - 0 1`, where only a mate in 3 exists): the baseline jar `eafe0a1d...4155`, whose engine is identical to #493's base `e7dedb9`, first reports the mate in 3 at depth 9 (134,256 nodes, 0.4 s). `e95b15d` first reports it at depth 12 (7,987,945 nodes, 13.4 s), then depth 13 at 42.5 s.
+
+### [2026-12-11] #490 deferred, new engine baseline frozen at develop `51a56af`
+
+**Built:** A new baseline jar was built from a clean detached worktree at develop `51a56af` and passed `mvn -B clean verify`. The combined #490 candidate `3cccf01` is kept as the annotated tag `archive/490-combined-on-489`, with its failing-test evidence in the tag message. The standalone candidate stays at the head of PR #490 and as `archive/490-standalone-qualified`. A bounded diagnostic plan for #493 was posted on its PR and has not been run.
+
+**Decisions Made:**
+- **#490 deferred by owner decision.** The ply 123 expectation of `MateTtRepetitionRegressionTest` is stale. The ply 109 warm-table mate distance (a mate in 7 on the repeat search where develop keeps the mate in 6) is a genuine regression against the current test contract. Neither test was changed. No further #490 investigation is planned now. PR #490 stays open with its standalone qualification, and the held seed 20261226 was never used.
+- **The Phase 24 baseline moves to develop `51a56af`, which is #489 alone.** It replaces `79edf3b`, frozen on 2026-12-10. Later candidates, including the associative TT qualification, measure against this jar and leave production unchanged.
+- **#493: the test deficiency and the tactical regression are separate findings.** The wall-clock `UciGoMateTest` check is not extended, because a longer timeout would hide the 59.5 times larger node count to the same mate. The plan tests the reduction terms, the clamp to quiescence, the interaction with the mate-window guard, and the other selective rules. It runs on WSL, takes at most 90 minutes, and uses throwaway variants only.
+
+**Broke / Fixed:** None.
+
+**Measurements (the baseline record):**
+
+| Identity | Value |
+|---|---|
+| Develop commit | `51a56af` (engine sources and POMs identical to `1a41ce8`, the #489 candidate qualified on 2026-12-10 and 2026-12-11). The only engine change since `79edf3b` is #489's `Searcher` root ordering |
+| Baseline jar | `engine-uci-0.8.0.jar` built from `51a56af`, SHA-256 `316641aba76718fcfb9bac761aa9b295ec248691f0408f1ab2659a2b8be86c29`. Its 805 class files are identical to the #489 candidate jar `a044364e...f87a` of the native time to depth and the 2,000-game screen |
+| Verification | `mvn -B clean verify` at `51a56af`: engine-core 907, engine-uci 158, chess-engine-api 44, engine-tuner 206 tests, 0 failures |
+| Bench signature | depth 13, 31 positions, Hash 16, Classical, 4,363,463 nodes, per position identical to the #489 candidate bench |
+| Core parameter source | `engine-core/.../eval/EvalParams.java` blob `eb9f20ed50839e2b38e62030506ff1bb06db4fba` (unchanged) |
+| Tuner parameter source | `engine-tuner/.../tuner/EvalParams.java` blob `720132b0dd3cc023f2f15f15b5750e496c693874` (unchanged) |
+
+Per-position bench nodes, positions 1 to 31:
+```
+177351 237719 8848 235395 69799 246524 72493 174476 142697 90780 200886 110225 25030 72909 201279 90013
+176494 81872 381789 57409 35986 303271 82307 81190 39391 73437 36342 23142 163646 346289 324474
+```
+
+The search keys exposed through `--param-overrides` keep the values and ranges recorded for `79edf3b` on #480. #480's candidate was not promoted, and no parameter source changed. UCI option defaults of the jar: Hash 64, PawnHashSize 1, MultiPV 1, MoveOverhead 30, Threads 1, Contempt 0, EvalType Classical, OwnBook false, Ponder false, SyzygyOnline false, SyzygyProbeDepth 1, Syzygy50MoveRule true, BookDepth 20, BookVariance 50, NnueDebug false, StrictNnue false. Matches and benches set Hash 16 and the option list of their manifests explicitly.
+
+Not in the baseline, and kept recoverable: #490 (deferred), #493 (diagnosis planned), #470, #472, #475 and #476 (open drafts). #494 is archived. The associative TT candidate is rebased onto `51a56af` in its own worktree and has not been compiled or run against this baseline.
