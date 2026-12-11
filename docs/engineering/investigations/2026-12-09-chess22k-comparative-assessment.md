@@ -72,6 +72,24 @@ Whole-module `engine-core` test runs, `mvn -pl engine-core test -Dvex.tt.ways=<N
 
 Both failing tests are on the list of expected shifts above. They are collected and not edited. Their classification (search shape shift or defect) by the depth probe procedure is not made yet. The other classes on that list passed at all three widths in this run. The full regression with the engine-tuner module (step 3) and every measurement stage were not run at the time of writing, because the host headroom gate of the qualified WSL2 setup did not hold (host free memory below 8 GiB).
 
+### Step 3 regression and the classification of the width 2 and 4 pin shift (2026-12-11)
+
+Step 3, `mvn -pl engine-core,engine-tuner -am test` on the committed tip `d359f00`, with no width flag and again with `-Dvex.tt.ways=1` (the surefire report listed the property in the second run only): engine-core 944 tests, engine-tuner 206 tests, 0 failures and 0 errors in both runs. The skipped tests are 6 in engine-core and 1 in engine-tuner, all `@Disabled` manual tools or benchmark classes (for example `SearchRegressionTest.discoverBestMoves`); `PerftHarnessTest` (5 tests) and `EvalMirrorSymmetryPropertyTest` (1 test) ran and none was skipped. Every pinned value held at width 1, so the width 1 build is the old table at the level of the tests.
+
+The two failing pins of widths 2 and 4 are one pin (FEN[2] of `NodeCountRegressionTest`, 9,579 nodes expected and 9,577 observed). The first assertion of that test stopped it, so the moves, scores and counts of the other positions were not seen in the failing runs. The probe therefore ran all five FENs without asserting: `tools/ReleaseComparisonHarness.java` for the move, score and counts, and `tools/TtWarmTableDriver.java` in cold mode (depth 8, Hash 16, one fresh table per position, `-Dvex.nodeAccounting=true` as in the surefire JVM) for the replacement counters, at widths 1, 2 and 4 with the candidate jar built from `d359f00`, and at Hash 256 as a larger table. Width 1 at Hash 16 reproduces all five pinned node counts (5,536, 1,274, 9,579, 2,729 and 2,056), so the probe has the conditions of the test.
+
+Results (width 1 at Hash 16 against widths 2 and 4 at Hash 16; the two wider widths agree in every column, and so do Hash 16 and Hash 256 for them):
+
+| FEN | best move and score, all widths | nodes w1 / w2 and w4 | qnodes w1 / w2 and w4 | depth qualified hits (tt_cutoffs) w1 / w2 and w4 | fresh evictions w1 / w2 and w4 (of a deeper entry) |
+|---|---|---|---|---|---|
+| 0 | e2e4, 25 | 5,536 / 5,536 | 7,390 / 7,390 | 1,571 / 1,572 | 8 (1) / 0 |
+| 1 | e2e4, 122 | 1,274 / 1,274 | 1,936 / 1,936 | 931 / 931 | 0 / 0 |
+| 2 | b4b2, -48 | 9,579 / 9,577 | 13,407 / 13,407 | 3,749 / 3,752 | 26 (8) / 0 |
+| 3 | b4f4, 14 | 2,729 / 2,729 | 4,013 / 4,011 | 589 / 590 | 5 (2) / 0 |
+| 4 | d7d2, 1567 | 2,056 / 2,056 | 3,595 / 3,595 | 649 / 649 | 0 / 0 |
+
+Classification: a search shape shift caused by retention, not a defect, and not evaluation drift (no evaluation change is involved). Every best move and score is identical at all widths. The counts differ only in the positions where width 1 evicted entries (the two positions with no eviction at width 1 are identical in every column at all widths), and at widths 2 and 4 no store evicted anything in any position, so the entries that the direct-mapped table lost were kept and were used (one more or three more cutoffs, two fewer nodes or quiescence nodes). The pinned value of the only pinned quantity that moved is FEN[2] nodes. At Hash 256 width 1 still evicts in FEN[3] (4 fresh evictions, 2 of a deeper entry, with 2^24 entries), so some collisions come from how the key folds to an index and do not disappear with table size, and a larger direct-mapped table is not the same as a bucketed one. No assertion was changed: the pins hold at the default width 1, which is what the branch runs, and at widths 2 and 4 the one moved value is recorded here. When a width is chosen and integrated, the pin is re-captured at that width in the same change, with this classification as the reason.
+
 ### Why the direct-mapped table is a candidate for change
 
 In `TranspositionTable.store` a different key always overwrites the slot it maps to. Depth preference applies only when the same key is stored again, so a depth 1 store evicts a depth 12 entry of another position. Table pressure is documented elsewhere in the repository: the 64 MB table of the horizon ablation reached `hashfull` 995 to 999 on the largest trees (2026-12-07-horizon-ablation-arms.md), the bench gate and the stage 6 tooling use Hash 16, and the phase 20 preregistration expects 4T to saturate 16 MB. The 15 s per move games against chess22k used Hash 256, where pressure is probably much lower. How often a fresh deeper entry is lost in the conditions that matter has not been measured, and the expected gain at low pressure is near zero, so a null strength result is a plausible outcome.
