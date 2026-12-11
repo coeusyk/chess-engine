@@ -1159,6 +1159,27 @@ public class Searcher {
         }
     }
 
+    /**
+     * The move ordered first at the root. The root is never stored in the table, so a root entry comes from an earlier
+     * search (in play, usually ply 2 of the previous move's search) and does not change during this one. Before this
+     * rule the entry outranked the preferred move (the last completed iteration's best) at every later
+     * iteration. The entry is used only when there is no preferred move: the first
+     * iteration and the MultiPV lines after the first.
+     */
+    static Move rootFirstMove(Move testHint, Move preferredMove, long rootTtData) {
+        if (testHint != null) {
+            return testHint;
+        }
+        if (preferredMove != null) {
+            return preferredMove;
+        }
+        if (rootTtData != TranspositionTable.MISS && TranspositionTable.bestMoveOf(rootTtData) != Move.NONE) {
+            int packed = TranspositionTable.bestMoveOf(rootTtData);
+            return new Move(Move.from(packed), Move.to(packed), Move.reactionOf(packed));
+        }
+        return null;
+    }
+
     private RootResult searchRoot(
             Board board,
             int depth,
@@ -1209,11 +1230,7 @@ public class Searcher {
 
         prioritizeMove(moves, preferredMove);
         if (moveOrderingEnabled) {
-            Move ttMove = (rootTtMoveHint != null)
-                    ? rootTtMoveHint
-                    : (rootTtData != TranspositionTable.MISS && TranspositionTable.bestMoveOf(rootTtData) != Move.NONE
-                        ? new Move(Move.from(TranspositionTable.bestMoveOf(rootTtData)), Move.to(TranspositionTable.bestMoveOf(rootTtData)), Move.reactionOf(TranspositionTable.bestMoveOf(rootTtData)))
-                        : preferredMove);
+            Move ttMove = rootFirstMove(rootTtMoveHint, preferredMove, rootTtData);
             moveOrderer.orderMoves(board, moves, 0, ttMove, killerMoves, historyHeuristic);
         }
 
