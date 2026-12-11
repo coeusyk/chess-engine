@@ -161,3 +161,29 @@ Opened 2026-12-10 by the owner. Phase 23 (External Strength Calibration) keeps i
 - Both screens are bounded regression screens. Their intervals lie above zero, but neither was designed as a gain test, and neither result is a measured gain.
 - **#495 probe:** 4,147 positions (the 40 games of the #489 warm-table sequence and the two EPD suites). Production searches were compared with searches with losing-capture pruning off. At depths 6 and 8 (16,588 searches), 114 production mate-range root scores occurred, all identical with the rule off. At depth 10 (8,294 searches) there were 70, also all identical. No candidates. The rule changed 3,871 and 3,108 root scores in the two passes.
 - **Host memory, 10:18Z to 14:13Z (snapshots every 10 minutes during the runs):** available physical 6.7 to 18.7 GiB, the low point while the game ran; commit 18.7 to 31.4 GiB; nonpaged pool 923 to 1,093 MiB, a slow rise; paged pool 979 to 1,068 MiB; vmmemWSL working set 1.1 to 6.7 GiB. These are recorded as separate series. No cause is attributed from them.
+
+### [2026-12-11] #489 merged, the incremental #490 verification fails on two mate pins, #493's CI failure diagnosed, #495 deferred
+
+**Built:** #489 merged into develop (`0ba0aa7`), with #499 (documents) after it (`51a56af`). The standalone #490 candidate `e8a06d2` was published to its PR with a lease pinned to the previous remote head `3b7c6ed`, and kept as the annotated tag `archive/490-standalone-qualified`. #490 was then rebased onto `51a56af` as `3cccf01`, which is local and unpublished.
+
+**Decisions Made:**
+- **#489 merged on owner approval** after its five preregistered steps. #490's standalone pass was not enough to merge it, because both changes touch move ordering and were each screened alone against `aab23b8`.
+- **#490 is qualified incrementally against #489 alone.** The plan is full verification, the depth-13 bench and a 1,000-game screen with the established rule, settings and thresholds. Seed 20261226 was checked as unused (20261223, 20261224 and 20261225 are taken or reserved) and is held for the screen.
+- **The incremental sequence stopped at verification.** Two `MateTtRepetitionRegressionTest` pins fail only for the combination (details under Measurements). The bench and the screen were not run, and the seed stays unused. The ply 123 pin is stale: the same mate is found earlier. The ply 109 warm repeat pin guards the #287 property that a warm table does not degrade the result, so relaxing it would weaken that guard. Re-pinning both, treating ply 109 as an interaction defect, or deferring #490 is left to the owner.
+- **#493's CI failure is a wall-clock test meeting a slower mate discovery.** `UciGoMateTest` waits 30 s for two more iterations after the first longer mate. With the adaptive reduction, that mate appears at depth 12 in place of depth 9, and depth 14 cannot arrive inside the window. The search does not end, which contradicts the test's message. No code or test was changed. The tactical cost belongs to the targeted checks the owner attached to #493's qualification. A decoupled form of the test is decided when #493 is qualified, without loosening what it proves.
+- **#495 deferred by owner decision**, with the negative bounded attempt as its recorded result. No pruning fix is authorized.
+- **No new baseline is frozen yet.** The freeze follows the #490 decision. If #490 is deferred, develop `51a56af` (#489 alone) is the new baseline. The associative TT handoff waits for that freeze.
+
+**Broke / Fixed:** None. The incremental #490 build failed verification and was not changed.
+
+**Measurements:**
+- **Combined #490 verification (`3cccf01`):** engine-core 910 tests, 2 failures, both in `MateTtRepetitionRegressionTest`. The class passes on `51a56af` (5 of 5) and passed on `e8a06d2` alone.
+- **What the failing assertions read, `51a56af` against `3cccf01`:**
+
+| Search | `51a56af` | `3cccf01` |
+|---|---|---|
+| ply 109, warm repeat search | e6e5, mate in 6 (11 plies), depth 10 | d4e3, mate in 7 (13 plies), depth 11, line ends in mate |
+| ply 123, FEN only, forced g7f6, depth 13 | +1116 cp at depth 13 | mate in 8 (15 plies) at depth 12, line ends in mate |
+
+- In both searches the ply 109 warm first search and the cold search are unchanged (mate in 6, depth 10), and so is the ply 123 mate distance at depth 14 (mate in 8). Both new lines pass through the quiet queen promotion `f2f1`, which is the move #490 reorders. This mechanism is inferred, not traced.
+- **#493 trace** (`go mate 2` on `1N3B2/5p2/2R2p2/1p1kpp2/1P2rp2/2P1pB2/2P1P1K1/8 w - - 0 1`, where only a mate in 3 exists): the baseline jar `eafe0a1d...4155`, whose engine is identical to #493's base `e7dedb9`, first reports the mate in 3 at depth 9 (134,256 nodes, 0.4 s). `e95b15d` first reports it at depth 12 (7,987,945 nodes, 13.4 s), then depth 13 at 42.5 s.
