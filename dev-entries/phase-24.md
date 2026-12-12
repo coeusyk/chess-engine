@@ -243,3 +243,48 @@ Not in the baseline, and kept recoverable: #490 (deferred), #493 (diagnosis plan
 | Fresh evictions of a deeper entry per 1,000 stores, warm | Hash 16: 84.2 (width 1), 27.4 (width 2), 11.1 (width 4). Hash 64: 38.1, 3.4, 0.054 |
 | S2 warm timing, width 4 against width 1, 5 paired rounds | Hash 16 median time ratio 1.5502 (NPS ratio 0.9453, nodes ratio 1.465). Hash 64 median time ratio 0.3897 (NPS ratio 1.0665, nodes ratio 0.416) |
 | S2 counter runs, width 4 against width 1 | Warm depth 15: -56.9 percent (Hash 16), -42.5 percent (Hash 64), -47.1 percent (Hash 256). Warm depth 13 Hash 256: +18.7 percent. Cold depth 13: -1.6 percent (Hash 64), -25.0 percent (Hash 256) |
+
+### [2026-12-11] Adaptive null-move reduction (#493) rejected after the bounded diagnosis
+
+**Built:** Nothing merged. A throwaway worktree at `51a56af` with `e95b15d` applied, a static switch for the reduction rule and a counter of null-move attempts at watched positions. The patch, the probe and the raw output are on #493 (comment of 2026-12-11). The worktree was removed afterwards.
+
+**Decisions Made:**
+- **The `UciGoMateTest` failure and the tactical regression are separate findings.** The test is tied to wall-clock time. It was not changed, and its timeout was not extended, because a longer timeout would hide the second finding.
+- **Two mechanisms explain the slower mate discovery.** The margin term gives the defending side the full +3 plies when its static evaluation sits far above a very low null-window beta. The null child then lands in quiescence at depths 4 to 7, which cannot see a quiet mating threat. On the target position every null move of the mated side at ply 1 fails high (4 of 4, 3 children in quiescence), against 2 of 2 at a mean child depth of 3.5 on develop. The mate-window guard plays no part, because beta is an ordinary score before the first mate.
+- **The candidate is rejected as written.** Removing the margin term and flooring the null child at depth 1 removes the large outliers, but a mate is still lost within depth 12 and two arrive one ply later. That corrected rule would be a different candidate with its own full qualification. It is not proposed in this batch, and no strength campaign was run.
+- **The broader selective-rule ablations were not run.** The two mechanisms were already isolated. Compute used was about 39 minutes of the 90-minute ceiling.
+
+**Broke / Fixed:** None.
+
+**Measurements:**
+- **Target position, first iteration with the mate in 3** (16 MB, one thread): develop rule depth 9 (135,530 nodes). #493 depth 12 (9,384,247, 69.2x). No margin term depth 9 (186,763). Develop rule plus margin depth 13 (15,879,818). #493 with the child at depth 1 or more depth 10 (887,269). Both corrections depth 9 (186,769).
+- **Mate suite**, 50 positions, depth cap 12, 45 solved by both: #493 later on 5, same on 39, earlier on 1, median node ratio 1.00, total 115x, worst #3 (14,614 to 595,434,966 nodes, depth 5 to 12). No margin term: total 1.83x, worst #3 217x. Child at depth 1 or more: total 70.5x, worst #43 336x. #28 is solved at depth 10 on develop and by no variant within depth 12.
+- Case study: `docs/engineering/investigations/2026-12-11-adaptive-nmp-mate-discovery.md`.
+
+### [2026-12-12] Equilibrium evaluation candidates #475, #472 and #470 qualified alone against `51a56af`
+
+**Built:** Nothing merged. Each branch was rebased onto `51a56af`. Each rebase only had to resolve a conflict in `dev-entries/phase-23.md` where both sides appended entries, and no code changed. The original heads and the tested commits are annotated tags on origin (`archive/<pr>-original-<sha>`, `archive/<pr>-tested-on-51a56af`). Each candidate was preregistered on its PR before any timing or match evidence, with its own unused seed (20261227, 20261228, 20261229). The records are in `docs/engineering/investigations/2026-12-11-eval-candidates-screen-data/`. The rebased branches were not pushed. The PRs still show the original heads, which the `original` tags also keep.
+
+**Decisions Made:**
+- **Verification uses the owner's criterion:** correctness contracts must hold, and search-tree pin changes are recorded. #475 and #470 passed with no failure.
+- **#472 failed one pin.** `MateTtRepetitionRegressionTest` ply 109 pins the warm search's discovery depth at 10, and the candidate reaches it at 12 (11 on the repeat). It gives the same mate in 6, never `e6f6`, and the cold search stays at depth 10. Every mate-distance and move assertion holds. This was classified as a search-tree pin change, unlike #490, whose warm repeat search returned a longer mate, which breaks the contract. It is recorded that the warm table finds this mate later than the cold table on #472. CI passed on the original head, so the failure is inferred to come from the combination with #489. That is the only engine change between the two bases that alters search behaviour, but it was not isolated directly. No test was edited, and merging would need the pin changed by owner decision. #472 also carries its own earlier test changes: P7 accepts either of two documented winning moves, and the `SearcherTest` move-ordering check runs with all switches off, so it no longer exposes the #477 root score that #478 pins.
+- **Only #475 gives a positive indication.** All three pass the bounded regression screen. #475's 95 percent interval lies above zero. #472 and #470 have negative point estimates and intervals that reach losses of about 16 and 19 Elo. A screen pass is not a confirmed gain, and nothing is promoted without the owner.
+- **Combined qualification is not warranted now.** Only one candidate shows a positive signal, so there is nothing to combine it with.
+
+**Broke / Fixed:** None. #472's time to depth warned and did not fail.
+
+**Measurements:**
+
+| | #475 blocked passer | #472 queen king-zone weight | #470 queen pawn threat |
+|---|---|---|---|
+| Verification (core, uci, api, tuner) | 912, 158, 44, 209, 0 failures | 911 (1 pin failure), 158, 44, 206 | 908, 158, 44, 206, 0 failures |
+| Bench nodes, depth 13 (baseline 4,363,463) | 4,360,731, 30 of 31 differ | 4,468,383 (+2.4 percent), 25 differ | 4,286,733 (-1.8 percent), 14 differ |
+| Native time to depth, median ratio | 0.992 (0.976 to 1.002), PASS | 1.037 (1.007 to 1.048), WARN | 0.995 (0.965 to 1.021), PASS |
+| Screen W-L-D, `COMPLETE_CAP` | 671-577-752 | 586-615-799 | 595-636-769 |
+| Pair score counts 0 / 0.25 / 0.5 / 0.75 / 1 | 85 / 208 / 349 / 244 / 114 | 92 / 232 / 362 / 241 / 73 | 97 / 229 / 375 / 216 / 83 |
+| m, se, m + 1.645 se | 0.5235, 0.00880, 0.5380 | 0.4928, 0.00842, 0.5066 | 0.4898, 0.00853, 0.5038 |
+| Rule | PASS | PASS | PASS |
+| Elo, 95 percent interval | +16.3 (+4.3 to +28.4) | -5.0 (-16.5 to +6.4) | -7.1 (-18.8 to +4.5) |
+| Free host RAM during the screen | 9,421 to 12,671 MiB | 8,611 to 12,251 MiB | 8,604 to 11,480 MiB |
+
+Every screen validated as `COMPLETE_CAP` with 2,000 games, 1,000 complete pairs, no illegal move, no disconnect and no time loss. VM swap stayed at a constant 356 KB during all three. Every preflight passed on its first attempt.
