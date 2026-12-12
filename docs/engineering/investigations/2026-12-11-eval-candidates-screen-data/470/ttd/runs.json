@@ -1,0 +1,100 @@
+[
+  {
+    "pair": 1,
+    "variant": "base",
+    "nodes": 4363463,
+    "time_ms": 8876,
+    "nps": 491602
+  },
+  {
+    "pair": 1,
+    "variant": "qpawn",
+    "nodes": 4286733,
+    "time_ms": 9065,
+    "nps": 472888
+  },
+  {
+    "pair": 2,
+    "variant": "qpawn",
+    "nodes": 4286733,
+    "time_ms": 8794,
+    "nps": 487461
+  },
+  {
+    "pair": 2,
+    "variant": "base",
+    "nodes": 4363463,
+    "time_ms": 8886,
+    "nps": 491049
+  },
+  {
+    "pair": 3,
+    "variant": "base",
+    "nodes": 4363463,
+    "time_ms": 9073,
+    "nps": 480928
+  },
+  {
+    "pair": 3,
+    "variant": "qpawn",
+    "nodes": 4286733,
+    "time_ms": 8759,
+    "nps": 489408
+  },
+  {
+    "pair": 4,
+    "variant": "qpawn",
+    "nodes": 4286733,
+    "time_ms": 8873,
+    "nps": 483121
+  },
+  {
+    "pair": 4,
+    "variant": "base",
+    "nodes": 4363463,
+    "time_ms": 8854,
+    "nps": 492823
+  },
+  {
+    "pair": 5,
+    "variant": "base",
+    "nodes": 4363463,
+    "time_ms": 8929,
+    "nps": 488684
+  },
+  {
+    "pair": 5,
+    "variant": "qpawn",
+    "nodes": 4286733,
+    "time_ms": 8826,
+    "nps": 485693
+  },
+  {
+    "pair": 6,
+    "variant": "qpawn",
+    "nodes": 4286733,
+    "time_ms": 8809,
+    "nps": 486631
+  },
+  {
+    "pair": 6,
+    "variant": "base",
+    "nodes": 4363463,
+    "time_ms": 8798,
+    "nps": 495960
+  },
+  {
+    "pair": 7,
+    "variant": "base",
+    "nodes": 4363463,
+    "time_ms": 8898,
+    "nps": 490386
+  },
+  {
+    "pair": 7,
+    "variant": "qpawn",
+    "nodes": 4286733,
+    "time_ms": 8849,
+    "nps": 484431
+  }
+]
