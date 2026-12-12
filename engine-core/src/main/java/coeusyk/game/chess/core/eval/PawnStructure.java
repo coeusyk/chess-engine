@@ -105,6 +105,39 @@ public final class PawnStructure {
         return new int[]{unpackMg(wp) - unpackMg(bp), unpackEg(wp) - unpackEg(bp)};
     }
 
+    /**
+     * Blockade correction, white minus black, packed as mg in the upper 32 bits and eg in the lower 32
+     * bits (no allocation). A passed pawn whose stop square holds an enemy piece keeps only part of its
+     * rank bonus: the correction removes {@code bonus >> 1} of the {@link #passedPawnResult} contribution
+     * of every such pawn. It depends on piece placement, so it cannot live in the pawn hash and is added
+     * by the caller after the cached pawn-structure score.
+     */
+    public static long blockedPasserPacked(long whitePawns, long blackPawns, long whiteOcc, long blackOcc) {
+        int mg = 0, eg = 0;
+        // White pawn on sq has its stop square at sq-8; black occupancy shifted up by one row lines up with the pawns.
+        long t = whitePawns & (blackOcc << 8);
+        while (t != 0) {
+            int sq = Long.numberOfTrailingZeros(t);
+            if ((blackPawns & WHITE_PASSED_MASKS[sq]) == 0) {
+                int idx = 7 - sq / 8;
+                mg -= EvalParams.PASSED_PAWN_RANK_BONUS_MG[idx] >> 1;
+                eg -= EvalParams.PASSED_PAWN_RANK_BONUS_EG[idx] >> 1;
+            }
+            t &= t - 1;
+        }
+        t = blackPawns & (whiteOcc >>> 8);
+        while (t != 0) {
+            int sq = Long.numberOfTrailingZeros(t);
+            if ((whitePawns & BLACK_PASSED_MASKS[sq]) == 0) {
+                int idx = sq / 8;
+                mg += EvalParams.PASSED_PAWN_RANK_BONUS_MG[idx] >> 1;
+                eg += EvalParams.PASSED_PAWN_RANK_BONUS_EG[idx] >> 1;
+            }
+            t &= t - 1;
+        }
+        return ((long) mg << 32) | (eg & 0xFFFFFFFFL);
+    }
+
     private static int isolatedCount(long pawns) {
         long fill = pawns;
         fill |= fill << 8;

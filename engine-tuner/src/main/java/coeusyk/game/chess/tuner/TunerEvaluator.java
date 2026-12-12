@@ -227,6 +227,11 @@ public final class TunerEvaluator {
         mgScore += pawn[0];
         egScore += pawn[1];
 
+        // --- Blocked passed pawns keep only part of their rank bonus ---
+        int[] blocked = blockedPassers(pos, params);
+        mgScore += blocked[0];
+        egScore += blocked[1];
+
         mgScore += kingSafety(pos, params);
 
         // --- Bishop pair bonus ---
@@ -457,6 +462,41 @@ public final class TunerEvaluator {
                 }
             }
             temp &= temp - 1;
+        }
+        return new int[]{ mg, eg };
+    }
+
+    /**
+     * Blockade correction, white minus black: a passed pawn whose stop square holds an enemy piece loses
+     * {@code bonus >> 1} of its rank bonus. Mirrors {@code PawnStructure.blockedPasserPacked} in the core.
+     */
+    private static int[] blockedPassers(PositionData pos, double[] params) {
+        long wPawns = pos.getWhitePawns();
+        long bPawns = pos.getBlackPawns();
+        int mg = 0, eg = 0;
+        long t = wPawns & (pos.getBlackOccupancy() << 8);
+        while (t != 0) {
+            int sq = Long.numberOfTrailingZeros(t);
+            if ((bPawns & WHITE_PASSED_MASKS[sq]) == 0) {
+                int idx = 7 - sq / 8;
+                if (idx >= 1 && idx <= 6) {
+                    mg -= ((int) params[EvalParams.IDX_PASSED_MG_START + idx - 1]) >> 1;
+                    eg -= ((int) params[EvalParams.IDX_PASSED_EG_START + idx - 1]) >> 1;
+                }
+            }
+            t &= t - 1;
+        }
+        t = bPawns & (pos.getWhiteOccupancy() >>> 8);
+        while (t != 0) {
+            int sq = Long.numberOfTrailingZeros(t);
+            if ((wPawns & BLACK_PASSED_MASKS[sq]) == 0) {
+                int idx = sq / 8;
+                if (idx >= 1 && idx <= 6) {
+                    mg += ((int) params[EvalParams.IDX_PASSED_MG_START + idx - 1]) >> 1;
+                    eg += ((int) params[EvalParams.IDX_PASSED_EG_START + idx - 1]) >> 1;
+                }
+            }
+            t &= t - 1;
         }
         return new int[]{ mg, eg };
     }
@@ -1103,8 +1143,8 @@ public final class TunerEvaluator {
         long bPawns = pos.getBlackPawns();
 
         // Passed pawn bonuses per rank (white and black processed separately)
-        addPassedPawnFeatures(wPawns, bPawns, true,  tmp, mgTaper, egTaper);
-        addPassedPawnFeatures(bPawns, wPawns, false, tmp, mgTaper, egTaper);
+        addPassedPawnFeatures(wPawns, bPawns, pos.getBlackOccupancy(), true,  tmp, mgTaper, egTaper);
+        addPassedPawnFeatures(bPawns, wPawns, pos.getWhiteOccupancy(), false, tmp, mgTaper, egTaper);
 
         // Isolated pawn penalty (net: white count minus black count)
         int netIso = isolatedCount(wPawns) - isolatedCount(bPawns);
@@ -1119,12 +1159,15 @@ public final class TunerEvaluator {
 
     /**
      * Accumulates passed-pawn rank bonus features for one side.
-     * {@code sign} is +1 for white (adds), −1 for black (subtracts).
+     * {@code sign} is +1 for white (adds), −1 for black (subtracts). A pawn whose stop square holds an
+     * enemy piece ({@code enemyOcc}) counts for half, the linear form of the core's {@code bonus >> 1}
+     * blockade correction.
      */
-    private static void addPassedPawnFeatures(long friendly, long enemy, boolean white,
+    private static void addPassedPawnFeatures(long friendly, long enemy, long enemyOcc, boolean white,
                                                float[] tmp, float mgTaper, float egTaper) {
         long[] masks = white ? WHITE_PASSED_MASKS : BLACK_PASSED_MASKS;
         float sign   = white ? 1.0f : -1.0f;
+        long blocked = white ? (enemyOcc << 8) : (enemyOcc >>> 8);
         long temp = friendly;
         while (temp != 0) {
             int sq = Long.numberOfTrailingZeros(temp);
@@ -1132,8 +1175,9 @@ public final class TunerEvaluator {
                 int row = sq / 8;
                 int idx = white ? (7 - row) : row;
                 if (idx >= 1 && idx <= 6) {
-                    tmp[EvalParams.IDX_PASSED_MG_START + idx - 1] += sign * mgTaper;
-                    tmp[EvalParams.IDX_PASSED_EG_START + idx - 1] += sign * egTaper;
+                    float w = ((blocked >>> sq) & 1L) != 0 ? 0.5f : 1.0f;
+                    tmp[EvalParams.IDX_PASSED_MG_START + idx - 1] += sign * w * mgTaper;
+                    tmp[EvalParams.IDX_PASSED_EG_START + idx - 1] += sign * w * egTaper;
                 }
             }
             temp &= temp - 1;
