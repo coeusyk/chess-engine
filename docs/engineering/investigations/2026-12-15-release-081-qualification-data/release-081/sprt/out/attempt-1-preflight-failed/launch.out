@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-14T19:48:19Z",
+  "window_samples": 30,
+  "host_cpu_mean_pct": 15.154,
+  "host_cpu_max_pct": 39.54585,
+  "host_ram_free_min_mib": 10961.0,
+  "thresholds": {
+    "host_cpu_mean_pct_max": 15.0,
+    "host_ram_free_min_mib": 8192.0
+  },
+  "vm_mem_available_mib": 9294.1,
+  "vm_swap_used_kb": 0,
+  "passed": false
+}
+run_with_monitor: the host preflight failed (or the host counters are unreadable); the command was not started

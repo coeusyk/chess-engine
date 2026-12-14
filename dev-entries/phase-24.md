@@ -293,7 +293,14 @@ Every screen validated as `COMPLETE_CAP` with 2,000 games, 1,000 complete pairs,
 
 ### [2026-12-12 to 2026-12-14] #475 accepted, and the v0.8.1 candidate qualified against the published v0.8.0
 
-**Built:** No production merge. The tested commit `7c1570d` was pushed to the #475 branch with a lease pinned to its former head `87515e8`. A local integration branch `release/0.8.1-candidate` at `bfc4afe` (develop `f6cc87f` plus `7c1570d`, `--no-ff`) was built and qualified. It is not pushed. The run folders on the bench host are `sprt-475-20261212`, `sprt-475-20261213`, `ltc-475-20261213` and `release-081-20261215`. Registrations and results are on #475 and #504.
+**Built:** No production merge. The candidate holds every engine change since v0.8.0, each merged with its own evidence:
+- #467, the tuner tool fixes, with an `Evaluator` refactor of the pawn-attack term.
+- #471, incremental pawn hashing.
+- #473, node accounting, which also adds the diagnostic `--bench-node-accounting` flag and leaves default search unchanged.
+- #489, root TT move ordering.
+- #475, the blocked passed-pawn bonus.
+
+Records are in `docs/engineering/investigations/2026-12-15-release-081-qualification-data/`. The tested commit `7c1570d` was pushed to the #475 branch with a lease pinned to its former head `87515e8`. A local integration branch `release/0.8.1-candidate` at `bfc4afe` (develop `f6cc87f` plus `7c1570d`, `--no-ff`) was built and qualified. It is not pushed. The run folders on the bench host are `sprt-475-20261212`, `sprt-475-20261213`, `ltc-475-20261213` and `release-081-20261215`. Registrations and results are on #475 and #504.
 
 **Decisions Made:**
 - **The first acceptance SPRT was interrupted, not read.** It was stopped for a host shutdown through the stop file after 964 games, with LLR 0.375 and no boundary crossed. It is classified as an interrupted run. Cute Chess 1.5.1 cannot resume, so the owner approved a fresh, independent SPRT with seed 20261232. The 964 games were not pooled into it.
@@ -326,7 +333,12 @@ Every screen validated as `COMPLETE_CAP` with 2,000 games, 1,000 complete pairs,
   - `KING_SAFETY_SCALE` (100) was set by hand.
   
   `ATK_WEIGHT_QUEEN` stays out of any SPSA group. Production sits at the meaningful floor of 0, and the only game record, 0 to 4 in #472, is -5.0 Elo (-16.5 to +6.4). An offline sign is not evidence of a game gain. `ATK_WEIGHT_BISHOP` (2) also stays out: the loop's minimum radius of 4 would put half of its range at negative weights.
-- **Proposed design.** Stage 0 is one 2,000-game paired screen of the pre-CLOP phase B values (knight 5, bishop 3, rook 9, hanging 52) against production, through `--param-overrides` with no code change. It tests whether the region has headroom worth an SPSA. Stage 1, only if Stage 0 shows headroom, is the qualified loop of #480 unchanged on `ATK_WEIGHT_KNIGHT` (6, radius 4), `ATK_WEIGHT_ROOK` (12, radius 4), `KING_SAFETY_SCALE` (100, radius 20) and `HANGING_PENALTY` (40, radius 12): 100 iterations of 64 games, followed by the Phase 24 acceptance. Two caveats:
+- **Proposed design.** Stage 0 is one 2,000-game paired screen of the pre-CLOP phase B values (knight 5, bishop 3, rook 9, hanging 52) against production, through `--param-overrides` with no code change. It tests whether the region has headroom worth an SPSA. Bishop stays in Stage 0 because Stage 0 tests the CLOP bake as a whole, not the SPSA group. The decision rule for 2,000 games (pair interval about ±11 Elo):
+  - If the 95 percent interval lies wholly above zero, the reverted vector itself goes to the Phase 24 acceptance, which is cheaper than an SPSA.
+  - If it lies wholly below zero, the region is sensitive and Stage 1 may run.
+  - If it contains zero, no SPSA is run, because a gain small enough to hide in that interval could not be confirmed affordably.
+  
+  Stage 1, only if Stage 0 allows it, is the qualified loop of #480 unchanged on `ATK_WEIGHT_KNIGHT` (6, radius 4), `ATK_WEIGHT_ROOK` (12, radius 4), `KING_SAFETY_SCALE` (100, radius 20) and `HANGING_PENALTY` (40, radius 12): 100 iterations of 64 games, followed by the Phase 24 acceptance. Two caveats:
   - The attack weights and the scale act through the same `SAFETY_TABLE` lookup, so the group is partly redundant and poorly conditioned.
   - #480 found no detectable gain from 6,400 SPSA games near hand-set constants.
 

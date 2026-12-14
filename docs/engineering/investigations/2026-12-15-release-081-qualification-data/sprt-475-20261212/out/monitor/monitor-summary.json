@@ -1,0 +1,15 @@
+{
+  "command": "python3",
+  "started": true,
+  "started_utc": "2026-12-12T06:05:59Z",
+  "finished_utc": "2026-12-12T06:41:26Z",
+  "exit_code": 2,
+  "samples": 66,
+  "host_cpu_mean_pct": 41.756,
+  "host_cpu_max_pct": 87.82,
+  "host_ram_free_min_mib": 6838.0,
+  "vm_mem_available_min_mib": 8554.2,
+  "vm_swap_used_max_kb": 356,
+  "pswpin_delta": 0,
+  "pswpout_delta": 0
+}
