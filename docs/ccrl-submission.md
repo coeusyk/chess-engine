@@ -6,8 +6,8 @@
 |----------------|--------------------------------------------------------------------|
 | Engine name    | Vex                                                                |
 | Author         | Yash Karecha (coeusyk)                                             |
-| Repository     | Private (closed source; JAR distributed directly to testers)       |
-| Language       | Java 17+                                                           |
+| Repository     | Public, https://github.com/coeusyk/chess-engine (GPL-3.0)          |
+| Language       | Java 21+                                                           |
 | Architecture   | Bitboard, Negamax + Alpha-Beta, PVS, aspiration windows, Lazy SMP |
 | Evaluation     | Hand-crafted (HCE), tapered mid/endgame, Texel-tuned parameters   |
 | Tablebases     | None from local files. Optional online probe at the root, off by default |
@@ -28,11 +28,11 @@ This JAR has no external runtime dependencies. It runs directly with:
 java -jar engine-uci-<version>.jar
 ```
 
-**Requirements:** Java 17 or later (Java 21 recommended). No Maven, no classpath setup.
+**Requirements:** Java 21 or later. No Maven, no classpath setup.
 
-**For CCRL testers:** The repository is private. The JAR must be shared directly
-(e.g. by email attachment or file-sharing service). The CCRL tester does not need
-the source code — only the JAR and Java 17+ on their machine.
+**For CCRL testers:** The repository is public. Release JARs are on
+https://github.com/coeusyk/chess-engine/releases. A tester needs only the JAR and
+Java 21 or later.
 
 **On the avx2 requirement:** CCRL prefers avx2-compiled native executables. Vex is
 a JVM-based engine and does not compile to a native binary. The JVM will use
@@ -149,36 +149,35 @@ Required information (per Graham Banks, CCRL — exact fields from t=11975):
 5. Homepage (if any)
 6. For closed source: credit all third-party code used
 7. Executable files (avx2 preferred). For Java engines: the fat JAR + run command.
-   The CCRL tester must have Java 17+ installed.
+   The CCRL tester must have Java 21+ installed.
 
-**On open/closed source:** The repository is private. The engine is built from
-original source code only — no proprietary chess code, no licensed third-party
-chess logic. Standard Maven dependencies (Spring Boot, JUnit, slf4j) are used
+**On open/closed source:** The engine is open source under the GNU General Public
+License v3.0. It is built from original source code only, with no proprietary chess
+code and no licensed third-party chess logic. Standard Maven dependencies (Spring Boot, JUnit, slf4j) are used
 for the UCI interface and tests under their respective open-source licences.
 
 ### Forum Post Template for Vex 0.5.5
 
 _(Update version number once the release workflow completes.)_
 
-**Title:** New engine: Vex 0.5.5 (Java, closed source)
+**Title:** New engine: Vex 0.5.5 (Java, open source)
 
 **Body:**
 
 ```
 Engine:            Vex 0.5.5
 Author:            Yash Karecha (coeusyk), India
-Open source:       No (closed source, private repository)
-Homepage:          N/A
-Download:          JAR provided directly upon request (see attachment / PM)
-Run command:       java -jar engine-uci-0.5.5.jar  (requires Java 17+)
-Estimated strength ~2800–2900 (CCRL scale)
-                   (internal SPRT vs v0.4.9: +149 Elo ±99, 24W-7L-11D, LLR 2.95)
+Open source:       Yes (GPL-3.0)
+Homepage:          https://github.com/coeusyk/chess-engine
+Download:          https://github.com/coeusyk/chess-engine/releases
+Run command:       java -jar engine-uci-0.5.5.jar  (requires Java 21+)
+Estimated strength No CCRL estimate. No rating on the CCRL scale was measured.
 Settings:          Hash 128 MiB, 1 thread
 Architecture:      Bitboard, Negamax/PVS, aspiration windows, Lazy SMP
 Tablebases:        None (local Syzygy files are not supported)
 Evaluation:        HCE tapered mid/endgame, Texel-tuned
 Note:              Java engine — JVM handles SIMD/avx2 at run time via JIT.
-                   Tester needs Java 17+ (Java 21 recommended).
+                   Tester needs Java 21 or later.
 ```
 
 ### Submission record
