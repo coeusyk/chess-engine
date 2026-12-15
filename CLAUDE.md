@@ -86,10 +86,10 @@ record the host memory minimum with the result. Never run two matches at once, i
 beside a native one. Preregistrations that name native Windows keep their wording.
 
 An SPRT may instead be played in segments with `tools/segmented_sprt.py`, qualified by the native drill
-of 2026-12-15. The ordinary SPRT stays available. For now this is limited to bounds [0, 5], 64-game
-segments and a cap of at most 10,000 games. Each campaign needs its own approval, and its
-preregistration names the supervisor, schedule hash, segment size and time-loss limit before the first
-game. Recovery follows `docs/engineering/segmented-sprt.md`: a quarantined segment is never counted.
+of 2026-12-15. The ordinary SPRT stays available. For now this is limited to native Windows, bounds
+[0, 5], 64-game segments and a cap of at most 10,000 games. Each campaign needs its own approval, and
+its preregistration names the supervisor, schedule hash, segment size and time-loss limit before the
+first game. Recovery follows `docs/engineering/segmented-sprt.md`: a quarantined segment is never counted.
 Never pool segmented and ordinary results, and never convert a running ordinary SPRT.
 
 ## 7. Engineering Investigations
