@@ -162,10 +162,30 @@ def assess(row, probe):
     return "changed_inferior"
 
 
-def run(rows, commands, engines, start, emit):
+def resume_index(rows, records):
+    """A gate can stop between positions or between probes. Never revisit a started decision."""
+    offset = 0
+    for i, (row, result) in enumerate(zip(rows, records, strict=True)):
+        if (result["index"] != i + 1 or any(row[k] != result[k] for k in ("game", "opponent", "ply"))):
+            raise ValueError("Resume record does not match selection")
+        if result["classification"] == "unvisited":
+            if result["searches"] or result["stop"] != "Insufficient host memory":
+                raise ValueError("Only untouched positions after a memory stop can resume")
+        elif i != offset or not result["searches"]:
+            raise ValueError("Non-contiguous replay")
+        else:
+            offset += 1
+    if not 0 < offset < len(rows):
+        raise ValueError("No resumable suffix")
+    return offset
+
+
+def run(rows, commands, engines, start, emit, offset=0):
     end = start + 7200
     stopped = None
     for index, (row, command) in enumerate(zip(rows, commands, strict=True)):
+        if index < offset:
+            continue
         searches = {}
         limit = min(end, start + 600) if index == 0 else end
 
@@ -195,6 +215,7 @@ def main():
     parser.add_argument("--vex", type=Path, required=True)
     parser.add_argument("--stockfish", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--resume", type=Path, help="Prior JSONL after a memory stop")
     args = parser.parse_args()
     start = time.monotonic()
     if os.name != "nt":
@@ -212,8 +233,20 @@ def main():
     engines = {"vex": ([java, "--add-modules", "jdk.incubator.vector", "-jar", str(args.vex)],
                        dict(Hash=64, Threads=1, EvalType="Classical", OwnBook="false", SyzygyOnline="false"), 180),
                "sf": ([str(args.stockfish)], dict(Hash=64, Threads=1), 60)}
-    idle()
     rows = selection()
+    prior = []
+    origin = gate["utc"]
+    if args.resume:
+        meta, *prior = map(json.loads, args.resume.read_text(encoding="utf-8").splitlines())
+        if (meta["selected"], meta["vex"], meta["stockfish"]) != (PIN, config["vex"]["sha256"], sf["sha256"]):
+            raise ValueError("Different workload or engine pins")
+        origin = meta.get("origin", meta["preflight"]["utc"])
+    offset = resume_index(rows, prior) if args.resume else 0
+    elapsed = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(origin)).total_seconds()
+    if not 0 <= elapsed < 7200:
+        parser.error("Original window closed")
+    start = time.monotonic() - elapsed
+    idle()
     commands = verify(rows, args.vex, java)
     with (args.out / "replay.jsonl").open("x", encoding="utf-8", newline="\n") as out:
         def emit(record):
@@ -221,10 +254,13 @@ def main():
             if "index" in record:
                 print(record["index"], record["classification"], record["elapsed_s"], flush=True)
 
-        emit(dict(selected=PIN, verified=len(commands), x1=x1.sha256(X1), driver=x1.sha256(__file__),
+        emit(dict(origin=origin, resumed_from=x1.sha256(args.resume) if args.resume else None,
+                  selected=PIN, verified=len(commands), x1=x1.sha256(X1), driver=x1.sha256(__file__),
                   vex=config["vex"]["sha256"], stockfish=sf["sha256"], preflight=gate,
                   options={name: opts for name, (_, opts, _) in engines.items()}))
-        run(rows, commands, engines, start, emit)
+        for record in prior[:offset]:
+            emit(record)
+        run(rows, commands, engines, start, emit, offset)
 
 
 if __name__ == "__main__":
