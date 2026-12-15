@@ -77,7 +77,7 @@ class UciApplicationIntegrationTest {
         assertNotNull(best, "no bestmove");
         String lastInfo = null;
         for (String line : new java.util.ArrayList<>(harness.outputHistory.subList(from, harness.outputHistory.size()))) {
-            if (line.startsWith("info depth ") && line.contains(" nodes ")) {
+            if (line.startsWith("info ") && line.contains(" nodes ")) {
                 lastInfo = line;
             }
         }

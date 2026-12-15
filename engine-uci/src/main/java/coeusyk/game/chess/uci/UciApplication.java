@@ -1290,7 +1290,7 @@ public class UciApplication {
                         ? rootLegalMoves.isEmpty()
                         : rootLegalMoves.stream().anyMatch(move -> moveToUci(move).equals(moveToUci(toEmit)));
                 String mainPv = result == null || result.principalVariation().isEmpty() ? "-"
-                        : result.principalVariation().stream().map(this::moveToUci)
+                        : result.principalVariation().stream().map(UciApplication::moveToUci)
                                 .collect(java.util.stream.Collectors.joining(","));
                 smpDiagnostic("search=" + searchId + " event=bestmove source=" + source
                         + " move=" + (toEmit == null ? "0000" : moveToUci(toEmit))
@@ -1464,12 +1464,41 @@ public class UciApplication {
         if (info.completed() && info.multipv() == 1 && !info.pv().isEmpty()) {
             latestIterativeBestMove = info.pv().get(0);
         }
+        System.out.println(infoLine(info, multiPV > 1));
+    }
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("info depth ").append(info.depth());
+    /**
+     * The info line for an iteration. A discarded one (see {@link IterationInfo}) reports only its totals: its move is
+     * not the one that will be played. Marking its score as a bound would not be enough, because Cute Chess 1.5.1 reads
+     * {@code score cp N upperbound} as an exact score and takes the depth and the variation of any info line.
+     */
+    static String infoLine(IterationInfo info, boolean showMultiPv) {
+        StringBuilder sb = new StringBuilder("info");
+        if (!info.discarded()) {
+            appendResult(sb, info, showMultiPv);
+        }
+
+        long timeMs = info.timeMs();
+        long nps = timeMs > 0 ? info.nodes() * 1000L / timeMs : 0;
+        sb.append(" nodes ").append(info.nodes());
+        sb.append(" nps ").append(nps);
+        sb.append(" time ").append(timeMs);
+        sb.append(" hashfull ").append(info.hashfull());
+
+        if (!info.discarded() && !info.pv().isEmpty()) {
+            sb.append(" pv");
+            for (Move move : info.pv()) {
+                sb.append(' ').append(moveToUci(move));
+            }
+        }
+        return sb.toString();
+    }
+
+    private static void appendResult(StringBuilder sb, IterationInfo info, boolean showMultiPv) {
+        sb.append(" depth ").append(info.depth());
         sb.append(" seldepth ").append(info.seldepth());
 
-        if (multiPV > 1) {
+        if (showMultiPv) {
             sb.append(" multipv ").append(info.multipv());
         }
 
@@ -1484,23 +1513,6 @@ public class UciApplication {
         } else {
             sb.append(" score cp ").append(score);
         }
-
-        sb.append(" nodes ").append(info.nodes());
-
-        long timeMs = info.timeMs();
-        long nps = timeMs > 0 ? info.nodes() * 1000L / timeMs : 0;
-        sb.append(" nps ").append(nps);
-        sb.append(" time ").append(timeMs);
-        sb.append(" hashfull ").append(info.hashfull());
-
-        if (!info.pv().isEmpty()) {
-            sb.append(" pv");
-            for (Move move : info.pv()) {
-                sb.append(' ').append(moveToUci(move));
-            }
-        }
-
-        System.out.println(sb.toString());
     }
 
     private void emitBestMove(Move move) {
@@ -1533,7 +1545,7 @@ public class UciApplication {
         return null;
     }
 
-    private String moveToUci(Move move) {
+    static String moveToUci(Move move) {
         StringBuilder builder = new StringBuilder();
         builder.append(squareToUci(move.startSquare));
         builder.append(squareToUci(move.targetSquare));
@@ -1546,7 +1558,7 @@ public class UciApplication {
         return builder.toString();
     }
 
-    private String squareToUci(int square) {
+    private static String squareToUci(int square) {
         int file = square % 8;
         int rank = 8 - (square / 8);
         char fileChar = (char) ('a' + file);

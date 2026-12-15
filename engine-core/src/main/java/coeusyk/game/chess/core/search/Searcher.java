@@ -928,7 +928,10 @@ public class Searcher {
                 // pass had already found a best move with an exact score (isExactRootScore), that move was fully
                 // searched at this depth and beat every other root move searched so far, so it is a deeper answer
                 // than the previous depth's. The depth reached stays the last completed one.
-                if (pvIndex == 0 && iteration.aborted && iteration.exactPartial && partialRootResultEnabled) {
+                boolean adopted = pvIndex == 0 && iteration.aborted && iteration.exactPartial && partialRootResultEnabled;
+                // Neither adopted nor the fallback answer of a search that has completed nothing yet.
+                boolean discarded = pvIndex == 0 && iteration.aborted && !adopted && previousBestMove != null;
+                if (adopted) {
                     timeStats.partialRootAdopted = true;
                     timeStats.partialRootChangedMove = previousBestMove != null && !sameMove(iteration.bestMove, previousBestMove);
                     previousBestMove = iteration.bestMove;
@@ -951,7 +954,8 @@ public class Searcher {
                             transpositionTable.hashfull(),
                             iteration.principalVariation,
                             pvIndex + 1,
-                            !iteration.aborted
+                            !iteration.aborted,
+                            discarded
                     );
                     listener.onIteration(info);
                 }

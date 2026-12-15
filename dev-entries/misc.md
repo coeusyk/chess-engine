@@ -201,3 +201,12 @@
 
 - Nothing open. On 2026-12-15 the owner accepted the drill and approved the supervisor as an optional method in `CLAUDE.md` section 6, limited to native Windows, bounds [0, 5], 64-game segments and a cap of at most 10,000 games. Each campaign still needs its own approval.
 
+### [2026-12-15] Discarded iterations are no longer reported as results (UCI reporting, follow-up to the #414 replay)
+
+**Built:** `IterationInfo` has a new field `discarded`, set by `Searcher` for a cut-off first line whose move and score the search threw away. `UciApplication.infoLine` prints only `info nodes nps time hashfull` for such a line. Completed iterations, adopted exact partial root results, the fallback answer of a search that completed nothing and the later MultiPV lines are printed as before. Cute Chess behavior is recorded in `docs/engineering/investigations/2026-12-15-cute-chess-bound-scores.md`.
+
+**Decisions Made:** Marking the score `upperbound` was rejected, because Cute Chess 1.5.1 records `score cp N upperbound` as an exact score and takes the depth and variation from any line. Dropping the line altogether was rejected, because it would lose the final node count and time. The classification is made in `Searcher`, since the UCI layer sees `completed=false` both for adopted and for discarded results. Later MultiPV lines are searched with the full window, so a cut-off one holds an exact score for its move and never decides the answer. They stay as they were. The REST analysis stream in `AnalysisService` forwards the same unfinished iterations and is not changed here.
+
+**Broke / Fixed:** The printed score of a discarded iteration was often only an upper bound, and its variation could start with a different move from `bestmove`. PGN scores and depths recorded with Vex up to v0.8.1 can come from such iterations.
+
+**Measurements:** 900 searches on the published v0.8.1 jar and on this build (30 positions of the #414 selection, node limits from 1,000 to 30,000): the last reported variation started with another move than `bestmove` in 54 searches before and in none after, and all 900 `bestmove` lines are identical. Production bench at depth 13: 4,360,731 nodes, unchanged. Tests: engine-core 912, engine-uci 163, chess-engine-api 44 and engine-tuner 209, 0 failures.
