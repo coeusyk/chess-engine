@@ -221,6 +221,22 @@
 
 **Measurements:** `ApiCorrectnessTest.streamSkipsDiscardedIterationsAndKeepsOtherCutOffLines` sends one line of each kind through the method and expects only the discarded one to be missing.
 
+### [2026-12-15] Endgame proficiency assessment: tool and pilot
+
+**Built:** `tools/endgame_assessment.py`, 20 independently built positions in `tools/endgame-positions.csv` and their tests. The plan is in `docs/engineering/2026-12-15-endgame-proficiency-plan.md`.
+
+**Decisions Made:**
+
+- The Chess.com training positions are not used, because the site's terms restrict dataset creation and engine development.
+- The Lichess tablebase alone decides an outcome. Stockfish scores are heuristic bands.
+- Verified draws are played by Stockfish 19 among the drawing moves, because a tablebase rates all of them the same and the first one need not set a problem.
+- Vex gets 2,000,000 nodes a move. Its limit includes quiescence nodes, so the first choice of 200,000 lasted only about 0.06 seconds.
+- The positions are kept out of tuning and training.
+
+**Broke / Fixed:** The review found that a failed request would have removed a position from the denominator. Fixed before the pilot, with a test.
+
+**Measurements:** 8 of 9 verified wins converted, 6 of 9 verified draws held, 18 of 18 first moves correct, 456 requests, 22 minutes. The four failures disappear when the same position is searched from an empty table. Details: `docs/engineering/investigations/2026-12-15-endgame-pilot.md`.
+
 ### [2026-12-15] Why the full search misses Rfb8 after Be2 (#519)
 
 **Built:** a trace of the node after Be2, kept as a patch beside the report. No engine change.
