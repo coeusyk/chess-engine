@@ -38,7 +38,7 @@ def position(row, game):
     return "position fen " + game.start_fen + (" moves " + " ".join(row["moves"]) if i else "")
 
 
-def verify(rows, jar, java):
+def verify(rows, jar, java, end):
     games = {}
     with tempfile.TemporaryDirectory() as tmp:
         for path in sorted(DATA.glob("stage*.zip")):
@@ -46,8 +46,13 @@ def verify(rows, jar, java):
                 pgn = Path(tmp) / "match.pgn"
                 pgn.write_bytes(z.read("match.pgn"))
             digest = x1.sha256(pgn)
+            try:
+                output = archive.run_pgn_replayer(pgn, jar, java, timeout=remaining(end, 60))
+            except RuntimeError:
+                remaining(end, 60)  # distinguish deadline expiry from a failed replay
+                raise
             replayed, skipped = archive.parse_replayer_output(
-                *archive.run_pgn_replayer(pgn, jar, java, timeout=60),
+                *output,
                 source_relpath=path.name, source_sha256=digest, quarantined=False, quarantine_reasons=())
             if skipped or len(replayed) != 100:
                 raise ValueError("Incomplete legal replay")
@@ -64,7 +69,10 @@ def remaining(end, cap):
 
 class Engine(x1.Uci):
     def read_until(self, predicate, timeout):
-        return super().read_until(predicate, remaining(self.end, timeout))
+        lines, last = super().read_until(predicate, remaining(self.end, timeout))
+        if last is None:
+            remaining(self.end, timeout)
+        return lines, last
 
 
 def finish(lines, best, depth):
@@ -82,9 +90,9 @@ def finish(lines, best, depth):
     return dict(info, status=status, move=move, previous=previous)
 
 
-def idle():
+def idle(end):
     tasks = subprocess.run(["tasklist.exe", "/NH", "/FO", "CSV"], capture_output=True,
-                           check=True, timeout=10).stdout.decode("utf-8", "replace")
+                           check=True, timeout=remaining(end, 10)).stdout.decode("utf-8", "replace")
     names = {r[0].lower() for r in csv.reader(tasks.splitlines()) if len(r) == 5}
     if not names or any(n.startswith(("cutechess", "stockfish")) or n in ("java.exe", "javaw.exe") for n in names):
         raise x1.GateFailure("Cannot establish an idle host")
@@ -94,7 +102,7 @@ def idle():
 
 def search(argv, options, command, depth, move, cap, end):
     remaining(end, cap)
-    idle()
+    idle(end)
     remaining(end, cap)
     engine = Engine(argv)
     engine.end = end
@@ -107,6 +115,7 @@ def search(argv, options, command, depth, move, cap, end):
         if engine.read_until(lambda line: line == "readyok", 30)[1] is None:
             raise RuntimeError("Position not acknowledged")
         go = f"go depth {depth}" + (f" searchmoves {move}" if move else "")
+        remaining(end, cap)
         start = time.monotonic()
         engine.send(go)
         lines, best = engine.read_until(lambda s: s.startswith("bestmove "), remaining(start + cap, cap))
@@ -122,7 +131,10 @@ def search(argv, options, command, depth, move, cap, end):
             raise RuntimeError("Restricted search returned another move")
         return dict(result, go=go, seconds=round(elapsed, 3))
     finally:
-        if engine.proc.poll() is None and not engine.close():
+        if engine.proc.poll() is None and time.monotonic() >= end:
+            engine.proc.kill()
+            engine.proc.wait()
+        elif engine.proc.poll() is None and not engine.close():
             raise RuntimeError("Engine did not exit cleanly")
 
 
@@ -183,6 +195,9 @@ def resume_index(rows, records):
 def run(rows, commands, engines, start, emit, offset=0):
     end = start + 7200
     stopped = None
+    if commands is None:
+        stopped = "global_limit" if offset else "first_position_limit"
+        commands = [None] * len(rows)
     for index, (row, command) in enumerate(zip(rows, commands, strict=True)):
         if index < offset:
             continue
@@ -201,7 +216,7 @@ def run(rows, commands, engines, start, emit, offset=0):
             except x1.GateFailure as exc:
                 label = "interrupted" if searches else "unvisited"
                 stopped = str(exc)
-            except TimeoutError:
+            except (TimeoutError, subprocess.TimeoutExpired):
                 label = "deadline" if searches else "unvisited"
                 stopped = "deadline"
             if time.monotonic() >= limit:
@@ -254,8 +269,12 @@ def main():
     if not 0 <= elapsed < 7200:
         parser.error("Original window closed")
     start = time.monotonic() - elapsed
-    idle()
-    commands = verify(rows, args.vex, java)
+    setup_end = start + (7200 if offset else 600)
+    try:
+        idle(setup_end)
+        commands = verify(rows, args.vex, java, setup_end)
+    except (TimeoutError, subprocess.TimeoutExpired):
+        commands = None
     with (args.out / "replay.jsonl").open("x", encoding="utf-8", newline="\n") as out:
         def emit(record):
             print(json.dumps(record, separators=(",", ":")), file=out, flush=True)
@@ -263,7 +282,7 @@ def main():
                 print(record["index"], record["classification"], record["elapsed_s"], flush=True)
 
         emit(dict(origin=origin, resumed_from=x1.sha256(args.resume) if args.resume else None,
-                  selected=PIN, verified=len(commands), x1=x1.sha256(X1), driver=x1.sha256(__file__),
+                  selected=PIN, verified=len(commands) if commands else 0, x1=x1.sha256(X1), driver=x1.sha256(__file__),
                   vex=config["vex"]["sha256"], stockfish=sf["sha256"], preflight=gate,
                   options={name: opts for name, (_, opts, _) in engines.items()}))
         for record in prior[:offset]:

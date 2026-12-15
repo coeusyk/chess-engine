@@ -160,3 +160,29 @@ class RecordedReplay(unittest.TestCase):
 
                 self.assertEqual(replay.assess(row, recorded), record["classification"])
                 self.assertFalse(probes)
+
+
+class Deadline(unittest.TestCase):
+    def test_setup_expiry_records_the_remaining_suffix_without_search(self):
+        rows = replay.selection()
+        records = []
+        with patch.object(replay.time, "monotonic", return_value=7200), patch.object(replay, "search") as search:
+            replay.run(rows, None, {}, 0, records.append, offset=27)
+        search.assert_not_called()
+        self.assertEqual([(r["index"], r["classification"]) for r in records],
+                         [(28, "unvisited"), (29, "unvisited"), (30, "unvisited")])
+
+    def test_pgn_replay_uses_only_the_remaining_second(self):
+        with patch.object(replay.time, "monotonic", side_effect=[99, 100]), \
+                patch.object(replay.archive, "run_pgn_replayer", side_effect=RuntimeError("timed out")) as call:
+            with self.assertRaises(TimeoutError):
+                replay.verify(replay.selection(), Path("unused"), "java", 100)
+        self.assertEqual(call.call_args.kwargs["timeout"], 1)
+
+    def test_handshake_timeout_at_deadline_is_a_recordable_stop(self):
+        engine = replay.Engine.__new__(replay.Engine)
+        engine.end = 100
+        with patch.object(replay.time, "monotonic", side_effect=[99, 100]), \
+                patch.object(replay.x1.Uci, "read_until", return_value=([], None)):
+            with self.assertRaises(TimeoutError):
+                engine.read_until(lambda line: line == "readyok", 30)
