@@ -5,6 +5,70 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [0.8.1] - 2026-12-15
+
+A small release: one evaluation change with its own acceptance tests, one root ordering fix and two speed changes. Evidence kinds are kept apart below. The comparison against the published 0.8.0 stopped early at its SPRT boundary, so its Elo figure is an observation, not a measured size of the gain.
+
+### Highlights
+
+- **Strength:** against the published 0.8.0, a native SPRT (5+0.05, bounds [0, 5]) accepted H1 after 979 games: 366 wins, 235 losses, 378 draws, 56.7 percent. Cute Chess reported +46.8 +/- 17.1 Elo. The test stopped early at its upper bound, so the estimate overstates the effect. It is not a precise or guaranteed gain, and it does not split the gain among the changes below. See the strength test protocol for the host conditions during the match.
+- **Time to depth:** the release candidate reaches depth 13 in 0.953 of 0.8.0's time (median of 7 paired native rounds, 0.941 to 0.976). The trees differ (4,360,731 nodes against 4,439,253), so this is not a same-tree speed figure.
+- Classical evaluation stays the default. NNUE is optional and is not claimed to be stronger.
+
+### Evaluation
+
+- A passed pawn blocked by an enemy piece gets half its rank bonus (#475). It was tested against a frozen build of 0.8.0 plus #489:
+  - A [0, 5] SPRT at 5+0.05 accepted H1 after 3,177 games. The pair-based estimate was +16.2 Elo (95 percent interval +6.9 to +25.5).
+  - 400 games at 60+0.6 scored 53.1 percent (212.5 of 400, rule at least 50 percent).
+  - Host load from outside the match was recorded late in both runs. Both validated without errors.
+
+### Search
+
+- The best move of the last finished iteration is ordered ahead of a stale transposition-table entry at the root (#489). Bench at depth 13: 4,363,463 nodes against 4,439,253. Native time to depth ratio 0.984. A 2,000-game regression screen against its parent gave +13.2 Elo (1.8 to 24.7). That screen tests for regressions and does not confirm a gain.
+
+### Speed (node counts unchanged)
+
+Native time to depth 13 against the develop build before them, with 4,439,253 nodes in every build:
+
+- Incremental pawn Zobrist key and a single-array pawn cache (#471): 0.974.
+- Node accounting compiled out of the default build (#473): 0.992.
+- Both together: 0.968.
+
+### Diagnostics and tuning support (no change to default play)
+
+- `--bench-node-accounting` prints a node accounting summary after the bench (#473). The default bench output is unchanged.
+- Three tuning-tool defects were fixed (#467). The evaluator's pawn-attack term now uses the same signed form the tuner applies, with the same node counts.
+
+### Screened and not included
+
+- Queen weight in king-zone attacks (#472) and queens in the pawn-threat term (#470): both passed a 2,000-game regression screen, with -5.0 and -7.1 Elo and no sign of a gain. Not merged.
+- Adaptive null-move reduction (#493): rejected, because it delayed mate discovery on the tactical suites.
+- Quiet queen promotion ordering (#490): deferred. Combined with #489 it breaks a warm-table mate-distance test.
+- Production SPSA of four search constants (#480): inconclusive at its 10,000-game acceptance cap (+3.1 +/- 5.2 Elo). Production values are unchanged.
+- Texel tuning of the Classical evaluation (#481): rejected offline before any game.
+- A bucketed transposition table: no bucket width was selected, and the direct-mapped table is kept.
+
+### Strength test protocol
+
+- **Conditions:** native Windows, `tools/sprt_linux.py`, 5+0.05, one thread per engine, Hash 16, Classical evaluation, concurrency 6.
+- **Openings:** `noob_3moves.epd` in random order with seed 20261233, each opening played with both colors. SPRT elo0 0, elo1 5, alpha = beta = 0.05.
+- **Adjudication:** resign after 5 moves at 400 cp. Draw after move 40 when scores stay within 10 cp for 8 moves.
+- **Outcome:** no time losses, illegal moves or disconnects. 5 games in progress at the boundary carry no result. The run validated as `COMPLETE_BOUNDARY`.
+- **Host:** the first launch failed the CPU preflight (15.15 percent against a 15 percent limit) before any game was played, and a second launch passed (14.46 percent). One unrelated background process used about one CPU core throughout. Free memory was below the 8,192 MiB match floor in 8 of 75 samples. Host contention may explain part of the observed difference.
+- **Jar identity:** the tested jar (`fd9e0884`, built from `bfc4afe`) has the same 805 class files as the released jar. Only the version metadata differs, plus the build timestamp.
+- **Records:** #504 and `docs/engineering/investigations/2026-12-15-release-081-qualification-data/`.
+
+### Known limitations
+
+- A draw by repetition against the game history can be carried through the transposition table into another path (#287, open).
+- Late move pruning and exchange pruning at depth-1 non-PV nodes can together drop every move that saves an attacked piece (#477, open). It was reproduced with test-only search settings and has not been demonstrated under the shipped settings.
+- The strength results are single measurements on one host. The comparison with 0.8.0 ran at 5+0.05 only. Only #475 was also tested at 60+0.6.
+
+### Runtime
+
+- Requires Java 21 or newer: `java -jar engine-uci-0.8.1.jar`. A UCI client sends `uci` and `isready`. The engine answers `uciok` and `readyok`.
+- Classical evaluation is the default. NNUE users select `EvalType=NNUE` and set `EvalFile` to a compatible network. `--add-modules jdk.incubator.vector` lets its accumulator use the Java vector API.
+
 ## [0.8.0] - 2026-12-10
 
 Evidence kinds are kept apart below: one strength test against the published 0.7.0 that stopped at its SPRT boundary, speed measurements on identical search trees, and one search change with its own non-regression test.
