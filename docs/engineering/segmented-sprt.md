@@ -50,7 +50,14 @@ Exit status of `run`: 0 decided (or already ended), 2 paused or stopped, 3 halte
 
 ## 4. Running a session
 
-Each session goes through `tools/run_with_monitor.py` with its own `--out-dir`, because a reused one overwrites `preflight.json`, and with the match memory floor of 8,192 MiB. The hard stop of `launch.sh` calls `pause`.
+Each session goes through `tools/run_with_monitor.py` with its own `--out-dir`, because a reused one overwrites `preflight.json`, and with the match memory floor of 8,192 MiB.
+
+`pause` is a soft request and not a deadline. The segment in play is finished first, which takes up to one whole segment (about 160 s for 64 games at 5+0.05 and concurrency 6), and nothing limits the wait if a match hangs. `launch.sh` therefore needs two steps at the end of its window:
+
+1. At the planned end, call `pause`. All games played so far are counted.
+2. If the supervisor still runs after a grace time of at least two segments, call `match_stop.py` on the log of the segment in play. In the drill this ended the session in about 2 s. The segment is discarded and replayed on the next resume. A second interruption of the same segment is quarantined.
+
+A hard deadline that must not be passed is the end of step 2, so the pause has to be requested earlier by the grace time.
 
 A native run keeps today's layout. `launch.sh` and `run_with_monitor.py` run under WSL, and the command they wrap is the Windows Python running `segmented_sprt.py run` on a Windows path, so the ledger is written by Windows on its own file system. Under WSL, the commands that write the ledger (`prepare`, `run`, `resolve`, `abandon`) refuse a run folder below `/mnt`, because locking and fsync there are not verified. `pause` and `summary` accept it. `pause` only creates the `PAUSE` file, and `summary` prints without writing `summary.json`.
 
@@ -104,3 +111,18 @@ At the end of a decided run the committed PGNs are joined in segment order into 
 - A real power loss is not part of the drill. Its handling rests on fsync and the torn-tail tests.
 - The host can end a session without telling the supervisor. The ledger shows the gap as a segment that was started and has no outcome.
 - Fastchess and pair-based SPRT models are out of scope. The assessment explains why.
+- A jar or parameter file that is replaced and then restored within one segment is not detected. The same holds if it is replaced, the supervisor dies before it writes the quarantine, and the file is restored before the resume. The review proposed private copies of the jars. Hashing before and after every segment was chosen as the smaller change, so do not build into the folder of a jar under test.
+- A joined `match.pgn` that is lost after the run has ended is not rebuilt. The PGNs of the segments are the evidence and stay in place.
+
+### Review findings accepted without a fix
+
+The independent review of 2026-12-15 rated both as medium. Neither can make the supervisor count a segment twice or count an invalid one.
+
+| Finding | Effect | Severity here | Why it is accepted |
+|---|---|---|---|
+| `RunLog.append` in `spsa_tune.py` does not check how many bytes `os.write` wrote | On a full disk a ledger line can be cut. The next read of the ledger refuses, also during the session. A cut `segment_end` is set aside on resume and the segment is committed again from its archive. A cut `segment_start` leaves an attempt folder that the resume refuses to reuse, so a person has to look at it | Low: it stops the run and does not change a count | `RunLog` is shared with the SPSA loop, which the plan leaves unchanged. The fix belongs to that tool, with its own tests |
+| The guard against writing a ledger on a Windows drive from WSL knows only `/mnt` | With another automount root in `wsl.conf`, the Linux Python could write a ledger on a Windows drive, where locking and fsync are not verified | Low: it needs a changed WSL setting and a run started against this guide | `/mnt` is the default and the setting of the measurement host. Native runs use the Windows Python, which the guard does not concern |
+
+### Running the tests on Windows
+
+The unit tests run on Linux, in CI as well. Their fake Java and Cute Chess are shell scripts, so on native Windows the tests that need them are skipped. This is a limit of the fixture. With `.exe` stand-ins the tests run there, and the test of the WSL guard is skipped because it does not apply. `test_release_workflow` needs PyYAML, which CI installs. Without it that module fails to import, which says nothing about the supervisor.

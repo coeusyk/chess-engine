@@ -37,6 +37,8 @@ def reversed_lines(book: bytes) -> bytes:
 
 
 def fake_executable(path: Path, body: str) -> Path:
+    if os.name == "nt":  # a limit of this fixture and not of the supervisor: replace this function to run the tests on Windows
+        raise unittest.SkipTest("the fake java and Cute Chess are shell scripts, which Windows cannot start")
     path.write_text("#!/bin/sh\n" + body + "\n", encoding="utf-8")
     path.chmod(0o755)
     return path
@@ -1125,6 +1127,7 @@ class ReportTests(SupervisorCase):
         self.assertEqual(main("run", *run_dir, *files, "--resume")[0], 0)
         self.assertEqual(main("abandon", *run_dir, "--reason", "too late")[0], 1)  # a decided run is not abandoned
 
+    @unittest.skipIf(os.name == "nt", "the guard is for the Linux Python under WSL and never applies to the Windows Python")
     def test_wsl_refuses_to_write_a_ledger_on_a_windows_drive(self):
         self.bench.prepare()
         mount = self.bench.dir / "mnt"
