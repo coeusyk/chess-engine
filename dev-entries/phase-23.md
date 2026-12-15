@@ -783,3 +783,13 @@ Native Windows, 2026-12-07, against develop (e0db9ad, engine sources equal to 72
 **Broke / Fixed:** No invalid terminations. Preflight passed at 8.202% mean CPU and 11,915 MiB minimum free. Sampled free memory reached 7,888 MiB during play. All three private process samples stayed local.
 
 **Measurements:** 08:41:34 to 08:50:17 UTC, 523 s, 688 games/hour. W/D/L 42/22/36 (White 23/9/18, Black 19/13/18). Score 53%, pair-based 95% interval 44.64–61.36%, relative Elo +21 (−37 to +80). All 50 reversed pairs matched the pinned EPD, with no overlap with step 1. All 100 games replayed. Of 36 losses, 18 seen, 15 unseen and three unresolved.
+
+### [2026-12-15] #414 replay of the 30 selected external decisions
+
+**Built:** [Diagnostic replay and records](../docs/engineering/investigations/2026-12-15-external-diagnostic-replay.md). The X1 adaptation verifies the EPD root, legal history, decision FEN and game move before search. The historical files are unchanged.
+
+**Decisions Made:** I recommend tracing the played move against the last completed iteration and separating clock stopping from retained search state. This is a recommendation for v0.9.0. No engine change or phase allocation follows from this run.
+
+**Broke / Fixed:** The memory gate stopped work after rows 11, 23 and 27. Each continuation carried finished and capped records forward and kept the first deadline. Two launches failed the timestamp check before search. A small future timestamp now requires a wait and a fresh check.
+
+**Measurements:** 09:16:59 to 09:55:38 UTC, 116 completed searches and four capped. Of 27 decisions with at least 50 cp reference loss, 18 differed in fresh Vex searches at the recorded depth, including two with deeper timeouts. Five reproduced and improved to within 50 cp, one stayed on the inferior move and one changed but remained outside the cutoff. Three reference leaders agreed with play. All 30 remain in the denominator.
