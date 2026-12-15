@@ -36,8 +36,11 @@ class Config(unittest.TestCase):
             self.assertNotIn("UCI_LimitStrength", engine["options"])
 
     def test_the_vex_baseline_is_the_published_release_asset(self):
-        self.assertEqual(CONFIG["vex"]["sha256"], "6897300de233f46d6f2649a3fa026c01acb443f2265fe8fa31711afa97a4574e")
-        self.assertRegex(CONFIG["vex"]["sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(CONFIG["vex"]["sha256"], "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843")
+        self.assertEqual(CONFIG["vex"]["source_commit"], "fbae1780acc37cccb623664b17d49f3275d31392")
+        self.assertEqual(CONFIG["vex"]["version"], "0.8.1")
+        self.assertEqual(CONFIG["vex"]["artifact"], "engine-uci-0.8.1.jar")
+        self.assertEqual(CONFIG["vex"]["source"], "published GitHub release v0.8.1")
 
     def test_ids_are_unique(self):
         ids = [e["id"] for e in CONFIG["engines"]]

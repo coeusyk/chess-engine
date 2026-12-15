@@ -332,6 +332,15 @@ def _jar_or_skip():
 class RealMixedEnginePgn(unittest.TestCase):
     """The recorded Vex against Stockfish 19 games, replayed by the real PgnReplayer."""
 
+    def test_external_screen_preserves_unscored_loss_and_black_history(self):
+        from external_assessment import losses, select
+        from pgn_pipeline.archive import sha256_file
+
+        rows = losses(FIXTURE, _jar_or_skip(), sha256_file(FIXTURE), expected=2)
+        self.assertEqual([r["screen"] for r in rows], ["unresolved", "unseen"])
+        self.assertEqual(select(rows), [rows[1]])
+        self.assertEqual((rows[1]["played"], rows[1]["ply"], len(rows[1]["moves"])), ("b7b5", 14, 13))
+
     def test_legal_replay_attribution_termination_and_perspective(self):
         jar = _jar_or_skip()
         with tempfile.TemporaryDirectory() as tmp:
