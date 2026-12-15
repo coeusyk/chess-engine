@@ -357,6 +357,7 @@ class CoreTunerParityTest {
             if (score == 0) {
                 drawn++;
                 assertEquals(0, features.indices.length, "a drawn ending has no gradient: " + fen);
+                assertEquals(0.0, features.eval(params), 0.0, "a drawn ending is exactly 0: " + fen);
             }
         }
         assertTrue(drawn > 100 && drawn < positions.size() - 100, "drawn: " + drawn);

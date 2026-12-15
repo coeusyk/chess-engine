@@ -70,9 +70,9 @@ class KpkTest {
             for (int wk = 0; wk < 64; wk++) {
                 for (int bk = 0; bk < 64; bk++) {
                     for (int p = 8; p < 56; p++) {
-                        if (!legal(side == 1, wk, bk, p)) {
-                            assertEquals(false, SOLVED[index(side, wk, bk, p)]);
-                        }
+                        if (legal(side == 1, wk, bk, p) || wk == bk || wk == p || bk == p) continue;
+                        assertEquals(DRAWN, adjustWhitePawn(side == 1, wk, bk, p));
+                        assertEquals(DRAWN, adjustBlackPawn(side == 1, wk, bk, p));
                     }
                 }
             }
@@ -167,7 +167,7 @@ class KpkTest {
                             lowest = Math.min(lowest, score);
                             highest = Math.max(highest, score);
                         }
-                        if (s != wk && s != bk && (side == 0 || !hits(true, s, bk, wk)) && (s & 7) < 4) {
+                        if (s != wk && s != bk && (side == 0 || !hits(true, s, bk, wk))) {
                             lowestQueen = Math.min(lowestQueen,
                                     whiteScore(evaluator, new Board(placement(side == 1, wk, bk, s, 'Q'))));
                         }

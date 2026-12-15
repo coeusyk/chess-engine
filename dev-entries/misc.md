@@ -256,3 +256,13 @@
 **Broke / Fixed:** The pilot report had concluded that the failures depend on the retained state. It looked only at positions where the game search had failed. The report has a correction.
 
 **Measurements:** 443 pilot positions: 4 errors with both tables kept, 2 with both cleared. 200 new king and pawn lines: 14 and 15. With the knowledge: 0 in all states. Six recorded matches with 6,364 games reach the ending 177 times, with 5 moves that change the outcome. Details: `docs/engineering/investigations/2026-12-15-retained-state-endgames.md`.
+
+### [2026-12-15] Exact king and pawn against king knowledge in the Classical evaluator
+
+**Built:** `Kpk`, one win bit per position in an embedded 24 KB file. A draw scores 0 and a win adds 400 cp to the ordinary terms. The tuner mirrors the term.
+
+**Decisions Made:** The file is embedded because solving at startup takes 0.3 to 0.4 s, about as long as the engine start. The bonus is 400 cp and not the 600 cp of the probe: with 600 a won pawn ending could score above the queen ending it leads to. The table holds win or draw only, so the fifty-move rule and repetition stay with the search. No strength claim is made.
+
+**Broke / Fixed:** Nine pinned expectations changed (eight moves and one node count), and one mate test allows a warm search a mate in seven. Each new move was checked with Syzygy.
+
+**Measurements:** The file equals one built from Syzygy and one from `kpk_solve.py`. Wrong first moves in 300 fresh positions: 10 before, 0 now. Won endings converted in games at 200,000 nodes: 158 of 166 before, 166 now. Median native time ratio at depth 13: 0.990. Start to `readyok`: 343 ms before, 345 ms now. Details: `docs/engineering/investigations/2026-12-15-kpk-bitbase.md`.

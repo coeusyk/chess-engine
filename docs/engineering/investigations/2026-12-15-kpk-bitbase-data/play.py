@@ -27,11 +27,16 @@ e = chess.engine.SimpleEngine.popen_uci(["java", "--add-modules", "jdk.incubator
 t0 = time.time()
 for line in sys.stdin:
     name, fen, _ = line.rstrip("\n").split("\t"); kind = name.split("|")[0]; b = chess.Board(fen); me = b.turn; winning = "win" in kind; start = b.ply(); gid = object()
-    while not b.is_game_over(claim_draw=True):
+    kept = None  # outcome when the pawn ending was left
+    over = lambda: b.is_game_over() or b.is_repetition(3) or b.halfmove_clock >= 100
+    while not over():
         b.push(e.play(b, chess.engine.Limit(nodes=nodes), game=gid).move if b.turn == me else reply(b, winning))
-    o = b.outcome(claim_draw=True); ok = o.winner == me if winning else o.winner is None
-    r = res.setdefault(kind, [0, 0, []]); r[0] += 1; r[1] += ok; r[2].append(b.ply() - start)
-    if not ok: lost.append((name, fen, o.termination.name, b.ply() - start))
+        if kept is None and not (chess.popcount(b.occupied) == 3 and b.pawns):
+            kept = b.is_checkmate() or b.turn != me and val(b) == -2 or b.turn == me and val(b) == 2
+    o = b.outcome(); ok = (o is not None and o.winner == me) if winning else o is None or o.winner is None
+    r = res.setdefault(kind, [0, 0, [], 0]); r[3] += bool(kept); r[0] += 1; r[1] += ok; r[2].append(b.ply() - start)
+    if not ok:
+        lost.append((name, fen, o.termination.name if o else 'repetition' if b.is_repetition(3) else 'fifty moves', b.ply() - start, 'final', b.board_fen(), 'clock', b.halfmove_clock))
 e.quit()
-for k, (n, ok, l) in sorted(res.items()): print(f"{k}: {ok} of {n} right, game length median {sorted(l)[n//2]} longest {max(l)} half-moves")
-print("failed", lost[:12]); print(f"{time.time()-t0:.0f} s")
+for k, (n, ok, l, won) in sorted(res.items()): print(f"{k}: {ok} of {n} right at the end of the game, won after leaving the pawn ending {won}, game length median {sorted(l)[n//2]} longest {max(l)} half-moves")
+print("failed", chr(10).join(map(str, lost[:60]))); print(f"{time.time()-t0:.0f} s")

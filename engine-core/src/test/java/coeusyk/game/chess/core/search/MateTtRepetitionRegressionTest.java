@@ -137,7 +137,7 @@ class MateTtRepetitionRegressionTest {
         assertEquals(MATE_SCORE - 11, coldResult.scoreCp());
         // Develop finds this mate at depth 10 cold. With the bounded quiet history the cold search needs depth 12 for
         // the same mate in six (measured, #352), so only the mate and its distance are pinned here, and the depth is
-        // bounded rather than fixed. The warm searches above still reach it at depth 10.
+        // bounded rather than fixed. The first warm search above reaches it at depth 10.
         assertTrue(coldResult.depthReached() >= 10 && coldResult.depthReached() <= 12,
                 "cold discovery depth " + coldResult.depthReached());
         assertEquals(11, coldResult.principalVariation().size());
