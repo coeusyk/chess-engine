@@ -33,11 +33,13 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
 import os
 import subprocess
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
@@ -241,6 +243,113 @@ def check_identity(manifest: Mapping[str, Any], run_dir: Path, args: argparse.Na
         changed.append("manifest.json")
     if changed:
         raise ConfigError("the session differs from the prepared run, so it is refused: " + ", ".join(changed))
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# The ledger
+# ----------------------------------------------------------------------------------------------------------------
+
+def repair_tail(path: Path) -> Optional[Path]:
+    """Sets aside what follows the last newline (a line torn by a power loss) and truncates the ledger to its complete
+    lines. This is the only place that shortens the ledger, and only an uncommitted line can be affected."""
+    if not path.is_file():
+        return None
+    data = path.read_bytes()
+    keep = data.rfind(b"\n") + 1
+    if keep == len(data):
+        return None
+    number = 1
+    while (torn := path.with_name(f"{path.name}.torn-{number}")).exists():
+        number += 1
+    with torn.open("xb") as handle:
+        handle.write(data[keep:])
+        handle.flush()
+        os.fsync(handle.fileno())
+    with path.open("r+b") as handle:
+        handle.truncate(keep)
+        os.fsync(handle.fileno())
+    return torn
+
+
+@dataclass
+class State:
+    committed: List[Dict[str, Any]] = field(default_factory=list)  # segment_end records, in order
+    dangling: Optional[Dict[str, Any]] = None  # a segment_start with no outcome
+    quarantined: Optional[Dict[str, Any]] = None  # the open quarantine
+    ended: Optional[Dict[str, Any]] = None
+    attempts: Dict[int, int] = field(default_factory=dict)
+    discards: Dict[int, int] = field(default_factory=dict)
+    sessions: int = 0
+
+    def total(self, key: str) -> int:
+        return sum(record[key] for record in self.committed)
+
+    wins = property(lambda self: self.total("wins"))
+    losses = property(lambda self: self.total("losses"))
+    draws = property(lambda self: self.total("draws"))
+    time_losses = property(lambda self: self.total("time_losses"))
+    games = property(lambda self: self.wins + self.losses + self.draws)
+    next_k = property(lambda self: len(self.committed) + 1)
+
+
+def read_state(records: Sequence[Dict[str, Any]]) -> State:
+    s = State()
+
+    def refuse(why: str):
+        raise ConfigError(f"the ledger cannot be trusted: {why}")
+
+    for number, r in enumerate(records):
+        event = r["event"]
+        if s.ended is not None:
+            refuse(f"{event} follows run_end")
+        if (number == 0) != (event == "run_start"):
+            refuse("run_start must be the first record and only that one")
+        if event == "run_start" or event == "paused":
+            continue
+        if event == "session_start":
+            s.sessions += 1
+        elif event == "segment_start":
+            if s.dangling or s.quarantined or r["k"] != s.next_k:
+                refuse(f"segment_start {r['k']} does not follow the ledger")
+            s.dangling = r
+            s.attempts[r["k"]] = s.attempts.get(r["k"], 0) + 1
+        elif event in ("segment_end", "segment_discarded", "segment_quarantined"):
+            if s.dangling is None or (s.dangling["k"], s.dangling["attempt"]) != (r["k"], r["attempt"]):
+                refuse(f"{event} {r['k']} has no matching segment_start")
+            s.dangling = None
+            if event == "segment_end":
+                s.committed.append(r)
+            elif event == "segment_discarded":
+                s.discards[r["k"]] = s.discards.get(r["k"], 0) + 1
+            else:
+                s.quarantined = r
+        elif event == "quarantine_resolved":
+            q = s.quarantined
+            if q is None or (q["k"], q["attempt"]) != (r["k"], r["attempt"]):
+                refuse("quarantine_resolved without that open quarantine")
+            if r["resolution"] == "invalid":
+                s.quarantined = {**q, "resolution": "invalid"}  # stays open: nothing is ever played after it
+            elif r["resolution"] == "replay" and q.get("resolution") != "invalid":
+                s.quarantined = None
+            else:
+                refuse("an invalid run cannot be replayed, and replay and invalid are the only resolutions")
+        elif event == "run_end":
+            if s.quarantined and r["state"] in ("H1", "H0", "CAP"):
+                refuse(f"the run ends in {r['state']} while a quarantine is open")
+            s.ended = r
+        else:
+            refuse(f"unknown event {event}")
+    return s
+
+
+def decide(wins: int, losses: int, draws: int, manifest: Mapping[str, Any]) -> Tuple[float, Optional[str]]:
+    llr = rsa.cutechess_llr(wins, losses, draws, manifest["elo0"], manifest["elo1"])
+    alpha, beta = manifest["alpha"], manifest["beta"]
+    if llr >= math.log((1 - beta) / alpha):
+        return llr, "H1"
+    if llr <= math.log(beta / (1 - alpha)):
+        return llr, "H0"
+    return llr, "CAP" if wins + losses + draws >= manifest["cap_games"] else None
 
 
 # ----------------------------------------------------------------------------------------------------------------

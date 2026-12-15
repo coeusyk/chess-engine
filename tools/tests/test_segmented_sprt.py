@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import gzip
 import io
 import json
 import os
@@ -153,6 +154,131 @@ class IdentityTests(unittest.TestCase):
         bench.prepare()
         for name in ("manifest.json", "ledger.jsonl"):
             self.assertNotIn(str(bench.dir), (bench.run_dir / name).read_text(encoding="utf-8"))
+
+
+MANIFEST_0_5_CAP_10000 = {"elo0": 0.0, "elo1": 5.0, "alpha": 0.05, "beta": 0.05, "cap_games": 10000}
+ARCHIVES = TESTS.parents[1] / "docs/engineering/investigations/2026-12-15-release-081-qualification-data"
+
+
+def boundary_counts(archive: str, games: int):
+    """W, L, D after every complete boundary of an archived SPRT, in game order, up to its first unterminated game."""
+    text = gzip.decompress((ARCHIVES / archive / "out" / "match.pgn.gz").read_bytes()).decode("utf-8", "replace")
+    wins = losses = draws = 0
+    for number, game in enumerate(seg.rsa.read_pgn(text), start=1):
+        if game["Result"] == "*":
+            return
+        if game["Result"] == "1/2-1/2":
+            draws += 1
+        elif (game["Result"] == "1-0") == (game["White"] == "NEW"):
+            wins += 1
+        else:
+            losses += 1
+        if number % games == 0:
+            yield wins, losses, draws
+
+
+def ledger_with(test, records: int, tail: bytes) -> Path:
+    folder = Path(tempfile.mkdtemp(prefix="seg-ledger-"))
+    test.addCleanup(shutil.rmtree, folder, True)
+    path = folder / "ledger.jsonl"
+    for number in range(records):
+        seg.RunLog(path).append("session_start", session=number + 1)
+    with path.open("ab") as handle:
+        handle.write(tail)
+    return path
+
+
+def history(*events):
+    """Ledger records after a run_start, from (event, fields) pairs."""
+    return [{"seq": i, "event": event, **fields}
+            for i, (event, fields) in enumerate([("run_start", {}), *events], start=1)]
+
+
+START = ("segment_start", {"k": 1, "attempt": 1, "session": 1})
+END = ("segment_end", {"k": 1, "attempt": 1, "session": 1, "wins": 3, "losses": 2, "draws": 1, "time_losses": 0})
+QUARANTINE = ("segment_quarantined", {"k": 1, "attempt": 1, "reasons": ["x"]})
+
+
+def resolved(resolution):
+    return ("quarantine_resolved", {"k": 1, "attempt": 1, "resolution": resolution, "reason": "x"})
+
+
+class LedgerTests(unittest.TestCase):
+    def test_decision_on_archived_counts(self):
+        for counts, llr, state in (((1051, 902, 1224), 2.958, "H1"), ((366, 235, 378), 2.946, "H1"),
+                                   ((1836, 1909, 2712), -2.965, "H0"), ((2983, 2895, 4122), 0.393, "CAP")):
+            value, decision = seg.decide(*counts, MANIFEST_0_5_CAP_10000)
+            self.assertAlmostEqual(value, llr, places=3)
+            self.assertEqual(decision, state)
+
+    def test_a_bound_beats_the_cap(self):
+        self.assertEqual(seg.decide(1051, 902, 1224, {**MANIFEST_0_5_CAP_10000, "cap_games": 3177})[1], "H1")
+
+    def test_archived_sprts_are_undecided_at_every_complete_boundary(self):
+        for archive, boundaries in (("sprt-475-20261213", 49), ("release-081/sprt", 15)):
+            counts = list(boundary_counts(archive, 64))
+            self.assertEqual(len(counts), boundaries)
+            for w, l, d in counts:
+                self.assertIsNone(seg.decide(w, l, d, MANIFEST_0_5_CAP_10000)[1])
+
+    def test_torn_tail_is_set_aside(self):
+        for tail in (b'{"seq": 4, "ev', b"\x00" * 40):
+            path = ledger_with(self, 3, tail)
+            self.assertEqual(seg.repair_tail(path).read_bytes(), tail)
+            self.assertEqual(len(seg.RunLog(path).records()), 3)
+            self.assertIsNone(seg.repair_tail(path))
+
+    def test_an_earlier_torn_file_is_kept(self):
+        path = ledger_with(self, 1, b"first")
+        first = seg.repair_tail(path)
+        with path.open("ab") as handle:
+            handle.write(b"second")
+        second = seg.repair_tail(path)
+        self.assertEqual((first.read_bytes(), second.read_bytes()), (b"first", b"second"))
+
+    def test_a_damaged_line_that_is_not_the_last_still_raises(self):
+        path = ledger_with(self, 1, b"garbage\n")
+        seg.RunLog(path)
+        self.assertIsNone(seg.repair_tail(path))
+        with self.assertRaises(seg.ConfigError):
+            seg.RunLog(path).records()
+
+    def test_state_counts_committed_segments_only(self):
+        state = seg.read_state(history(
+            ("session_start", {"session": 1}), START,
+            ("segment_discarded", {"k": 1, "attempt": 1, "reason": "x"}),
+            ("segment_start", {"k": 1, "attempt": 2, "session": 1}),
+            ("segment_end", {**END[1], "attempt": 2, "time_losses": 1}),
+            ("segment_start", {"k": 2, "attempt": 1, "session": 1}),
+            ("segment_quarantined", {"k": 2, "attempt": 1, "reasons": ["x"]})))
+        self.assertEqual((state.wins, state.losses, state.draws, state.games, state.time_losses), (3, 2, 1, 6, 1))
+        self.assertEqual((state.next_k, state.attempts, state.discards, state.sessions), (2, {1: 2, 2: 1}, {1: 1}, 1))
+        self.assertIsNone(state.dangling)
+        self.assertEqual(state.quarantined["k"], 2)
+
+    def test_state_refuses_an_impossible_history(self):
+        cases = {
+            "second end": (START, END, END),
+            "end without start": (END,),
+            "k out of order": (("segment_start", {"k": 2, "attempt": 1, "session": 1}),),
+            "record after run_end": (("run_end", {"state": "CAP"}), ("session_start", {"session": 2})),
+            "start in quarantine": (START, QUARANTINE, ("segment_start", {"k": 1, "attempt": 2, "session": 1})),
+            "end in quarantine": (START, QUARANTINE, END),
+            "H1 in quarantine": (START, QUARANTINE, ("run_end", {"state": "H1"})),
+            "H0 in quarantine": (START, QUARANTINE, ("run_end", {"state": "H0"})),
+            "CAP in quarantine": (START, QUARANTINE, ("run_end", {"state": "CAP"})),
+            "nothing to resolve": (resolved("replay"),),
+            "replay after invalid": (START, QUARANTINE, resolved("invalid"), resolved("replay")),
+            "second run_start": (("run_start", {}),),
+        }
+        for name, events in cases.items():
+            with self.subTest(name), self.assertRaises(seg.ConfigError):
+                seg.read_state(history(*events))
+
+    def test_an_invalid_resolution_keeps_the_run_blocked(self):
+        state = seg.read_state(history(START, QUARANTINE, resolved("invalid")))
+        self.assertEqual(state.quarantined["resolution"], "invalid")
+        self.assertIsNone(seg.read_state(history(START, QUARANTINE, resolved("replay"))).quarantined)
 
 
 if __name__ == "__main__":
