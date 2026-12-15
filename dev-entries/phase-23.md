@@ -773,3 +773,13 @@ Native Windows, 2026-12-07, against develop (e0db9ad, engine sources equal to 72
 **Broke / Fixed:** Two CPU gates blocked launch (18.208% and 25.527%). The fresh 30-sample gate passed at 4.265% and 11,861 MiB minimum free. During play the minimum sampled was 5,694 MiB. Process records stay local.
 
 **Measurements:** 08:16:29 to 08:25:07 UTC, 518 s, 695 games/hour. Vex W/D/L 3/12/85 (White 1/5/44, Black 2/7/41). Score 9%, pair-based 95% interval 4.86–13.14%, relative Elo −402 (−517 to −328). All 50 distinct openings matched the pinned EPD in both colours. All 100 games replayed with normal terminations. Of 85 losses, 46 seen, 38 unseen and one unresolved. The screen flagged 35 of the 38 unseen in the middlegame. It does not locate the original error.
+
+### [2026-12-15] #414 external assessment, step 2 against Carballo 1.8
+
+**Built:** [Both archives and the combined selection](../docs/engineering/investigations/2026-12-15-external-assessment-data/) using the same published v0.8.1 and protocol, seed 208731649. Carballo is single-threaded. Hash was 64 MiB and OwnBook was off.
+
+**Decisions Made:** Stop at 200 games. Vex is competitive with Carballo at this control, with no clear edge. I selected 15 decisions per opponent from 53 eligible losses. The middlegame accounts for 49 screening events, which does not establish where the errors began. Diagnostic searches await separate approval.
+
+**Broke / Fixed:** No invalid terminations. Preflight passed at 8.202% mean CPU and 11,915 MiB minimum free. Sampled free memory reached 7,888 MiB during play. All three private process samples stayed local.
+
+**Measurements:** 08:41:34 to 08:50:17 UTC, 523 s, 688 games/hour. W/D/L 42/22/36 (White 23/9/18, Black 19/13/18). Score 53%, pair-based 95% interval 44.64–61.36%, relative Elo +21 (−37 to +80). All 50 reversed pairs matched the pinned EPD, with no overlap with step 1. All 100 games replayed. Of 36 losses, 18 seen, 15 unseen and three unresolved.
