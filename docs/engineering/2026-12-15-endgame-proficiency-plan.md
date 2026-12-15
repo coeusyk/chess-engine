@@ -72,7 +72,7 @@ Conversion is completed wins over verified wins. Draw preservation is completed 
 
 **Settings.** Vex is a frozen jar over UCI with one thread, Hash 64, `OwnBook=false`, `SyzygyOnline=false`, an empty `SyzygyPath`, `Contempt=0` and 2,000,000 nodes a move. The run fails if Vex does not list one of these options. Vex does not report tablebase hits, so the isolation rests on the options: the online prober is its only tablebase access and is created only when `SyzygyOnline` is true. Stockfish has one thread, Hash 64, no `SyzygyPath` and 200,000 nodes a move. The cap is 200 plies. Fixed node counts with one thread make the moves independent of the host load, so this is not a timed measurement.
 
-The plan first named 200,000 nodes a move for Vex and 2,000,000 for the deeper first move, meant as about 0.4 seconds a move. That was a wrong estimate. The limit of `go nodes` in Vex includes quiescence nodes, while the reported count leaves them out, and 200,000 last about 0.06 seconds. At 2,000,000 a move takes about 0.45 seconds. The numbers were changed before the pilot, after a trial with three positions that are not in the set.
+The plan first named 200,000 nodes a move for Vex and 2,000,000 for the deeper first move, meant as about 0.4 seconds a move. That was a wrong estimate. The limit of `go nodes` in Vex includes quiescence nodes, while the reported count leaves them out, and 200,000 last about 0.06 seconds. At 2,000,000 a move takes about 0.45 seconds. The numbers were changed before the pilot, after a trial with three positions that are not in the set. These limits are frozen since the pilot and change only with approval.
 
 ## Tablebase requests
 
@@ -80,7 +80,7 @@ Requests are sequential, at least one second apart. Every response is cached on 
 
 ## Implementation
 
-One script, `tools/endgame_assessment.py`, one position file and one unit test file. No engine change, no new dependency, no new CI job. The classification and the request handling use the standard library, so their tests run in the existing CI job within milliseconds. The tests of the game loop need python-chess and are skipped where it is missing, CI included. The 31-position bench in `BenchRunner` is not touched.
+One script, `tools/endgame_assessment.py`, one position file and one unit test file. No engine change, no new dependency, no new CI job. The classification and the request handling use the standard library, so their tests run in the existing CI job within milliseconds. The tests of the game loop need python-chess and are skipped where it is missing, CI included. A change to the outcome logic therefore needs the complete suite run locally with python-chess. The 31-position bench in `BenchRunner` is not touched.
 
 ## Data handling
 

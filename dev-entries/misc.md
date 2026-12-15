@@ -246,3 +246,13 @@
 **Broke / Fixed:** Nothing. The earlier ablation could not name a cause because several features move the search across a margin of 1 cp.
 
 **Measurements:** Rfb8 is searched and reduced by 5 to 7 plies at depths 10 to 13, because its quiet history is negative and it is ordered late. Without that reduction in the last iteration Be2 falls to -395 and -408 at depths 12 and 13. At depth 11 the reduction of Ra7 two plies later has to go as well, and Be2 falls to -381. Details: `docs/engineering/investigations/2026-12-15-hidden-refutation-trace.md`.
+
+### [2026-12-15] The endgame pilot failures do not come from retained search state
+
+**Built:** an offline driver that searches a position from four starting states, and an offline evaluator probe with exact king and pawn against king knowledge. No engine change.
+
+**Decisions Made:** No clearing of the transposition table or the quiet history between moves, because neither reduces the errors. The proposal is a small exact table for king and pawn against king in the Classical evaluator, for correctness and without a strength claim. It waits for approval.
+
+**Broke / Fixed:** The pilot report had concluded that the failures depend on the retained state. It looked only at positions where the game search had failed. The report has a correction.
+
+**Measurements:** 443 pilot positions: 4 errors with both tables kept, 2 with both cleared. 200 new king and pawn lines: 14 and 15. With the knowledge: 0 in all states. Six recorded matches with 6,364 games reach the ending 177 times, with 5 moves that change the outcome. Details: `docs/engineering/investigations/2026-12-15-retained-state-endgames.md`.

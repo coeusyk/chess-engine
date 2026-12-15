@@ -1,0 +1,124 @@
+{"id":"pawn-opposition","ply":2,"state":"kept, table moves only","move":"d5c5","depth":21,"score":-226,"nodes":432072,"iterations":[[1,"d5e5",-74,true],[2,"d5e6",-75,true],[3,"d5e4",-86,true],[4,"d5d6",-82,true],[5,"d5c5",-91,true],[6,"d5d6",-101,true],[7,"d5e6",-120,true],[8,"d5e6",-123,true],[9,"d5e6",-126,true],[10,"d5e6",-150,true],[11,"d5e6",-148,true],[12,"d5e6",-158,true],[13,"d5e6",-181,true],[14,"d5e6",-216,true],[15,"d5e6",-226,true],[16,"d5e6",-232,true],[17,"d5e6",-232,true],[18,"d5e6",-236,true],[19,"d5c5",-226,true],[20,"d5c5",-226,true],[21,"d5c5",-226,true]]}
+{"id":"pawn-opposition","ply":2,"state":"kept, board without game history","move":"d5c6","depth":20,"score":-216,"nodes":386065,"iterations":[[1,"d5e5",-74,true],[2,"d5e5",-82,true],[3,"d5e5",-95,true],[4,"d5c6",-121,true],[5,"d5c6",-150,true],[6,"d5c6",-139,true],[7,"d5c6",-160,true],[8,"d5c6",-173,true],[9,"d5c6",-162,true],[10,"d5c6",-215,true],[11,"d5c6",-215,true],[12,"d5c6",-215,true],[13,"d5c6",-216,true],[14,"d5c6",-216,true],[15,"d5c6",-216,true],[16,"d5c6",-216,true],[17,"d5c6",-216,true],[18,"d5c6",-216,true],[19,"d5c6",-216,true],[20,"d5c6",-216,true]]}
+{"id":"pawn-opposition","ply":2,"state":"kept at 500000","move":"d5c6","depth":18,"score":-216,"nodes":16717,"iterations":[]}
+{"id":"pawn-opposition","ply":2,"state":"both_cleared at 500000","move":"d5e6","depth":17,"score":-207,"nodes":77777,"iterations":[]}
+{"id":"pawn-opposition","ply":2,"state":"kept at 1000000","move":"d5c6","depth":19,"score":-216,"nodes":137718,"iterations":[]}
+{"id":"pawn-opposition","ply":2,"state":"both_cleared at 1000000","move":"d5e6","depth":17,"score":-207,"nodes":77777,"iterations":[]}
+{"id":"pawn-opposition","ply":2,"state":"kept at 1500000","move":"d5c6","depth":19,"score":-216,"nodes":137718,"iterations":[]}
+{"id":"pawn-opposition","ply":2,"state":"both_cleared at 1500000","move":"d5c5","depth":19,"score":-207,"nodes":263585,"iterations":[]}
+{"id":"pawn-opposition","ply":2,"state":"kept at 3000000","move":"d5c6","depth":20,"score":-216,"nodes":386065,"iterations":[]}
+{"id":"pawn-opposition","ply":2,"state":"both_cleared at 3000000","move":"d5c5","depth":20,"score":-206,"nodes":541784,"iterations":[]}
+{"id":"pawn-opposition","ply":2,"state":"kept at 4000000","move":"d5c6","depth":21,"score":-217,"nodes":1013225,"iterations":[]}
+{"id":"pawn-opposition","ply":2,"state":"both_cleared at 4000000","move":"d5c5","depth":20,"score":-206,"nodes":541784,"iterations":[]}
+{"id":"pawn-opposition","ply":2,"state":"kept at 6000000","move":"d5c5","depth":23,"score":-216,"nodes":1441895,"iterations":[]}
+{"id":"pawn-opposition","ply":2,"state":"both_cleared at 6000000","move":"d5c5","depth":21,"score":-207,"nodes":1313013,"iterations":[]}
+{"id":"pawn-opposition","ply":2,"state":"kept at 8000000","move":"d5c5","depth":24,"score":-216,"nodes":1627040,"iterations":[]}
+{"id":"pawn-opposition","ply":2,"state":"both_cleared at 8000000","move":"d5c5","depth":22,"score":-207,"nodes":1554503,"iterations":[]}
+{"id":"pawn-opposition","root_move":"d5d6","entry_before":{"score_for_root":-202,"bound":"LOWER_BOUND","depth":14},"entry_after":{"score_for_root":-216,"bound":"LOWER_BOUND","depth":19},"move":"d5d6","depth":19,"score":-236,"nodes":208901}
+{"id":"pawn-opposition","root_move":"d5e5","entry_before":{"score_for_root":-202,"bound":"LOWER_BOUND","depth":14},"entry_after":{"score_for_root":-216,"bound":"LOWER_BOUND","depth":19},"move":"d5e5","depth":18,"score":-202,"nodes":195293}
+{"id":"pawn-opposition","root_move":"d5c5","entry_before":{"score_for_root":-202,"bound":"LOWER_BOUND","depth":14},"entry_after":{"score_for_root":-216,"bound":"LOWER_BOUND","depth":19},"move":"d5c5","depth":23,"score":-226,"nodes":353387}
+{"id":"pawn-opposition","root_move":"d5c6","entry_before":{"score_for_root":-216,"bound":"UPPER_BOUND","depth":17},"entry_after":{"score_for_root":-216,"bound":"EXACT","depth":19},"move":"d5c6","depth":21,"score":-240,"nodes":164174}
+{"id":"pawn-opposition","root_move":"d5e6","entry_before":{"score_for_root":-202,"bound":"LOWER_BOUND","depth":13},"entry_after":{"score_for_root":-216,"bound":"LOWER_BOUND","depth":19},"move":"d5e6","depth":19,"score":-211,"nodes":213007}
+{"id":"pawn-opposition","root_move":"d5e4","entry_before":{"score_for_root":-199,"bound":"LOWER_BOUND","depth":13},"entry_after":{"score_for_root":-216,"bound":"LOWER_BOUND","depth":19},"move":"d5e4","depth":19,"score":-282,"nodes":153017}
+{"id":"rook-philidor","ply":10,"state":"kept, table moves only","move":"c7d8","depth":16,"score":-207,"nodes":514325,"iterations":[[1,"c7c6",-139,true],[2,"c7c6",-135,true],[3,"c7c6",-148,true],[4,"c7c6",-140,true],[5,"c7c6",-141,true],[6,"c7c6",-149,true],[7,"c7c6",-146,true],[8,"c7c6",-160,true],[9,"c7c6",-172,true],[10,"e1f1",-181,true],[11,"e1e2",-184,true],[12,"e1e2",-184,true],[13,"c7d8",-183,true],[14,"c7d8",-195,true],[15,"c7d8",-195,true],[16,"c7d8",-207,false]]}
+{"id":"rook-philidor","ply":10,"state":"kept, board without game history","move":"e1e3","depth":15,"score":-188,"nodes":498907,"iterations":[[1,"c7c6",-139,true],[2,"c7c6",-135,true],[3,"c7c6",-148,true],[4,"c7c6",-140,true],[5,"c7c6",-162,true],[6,"c7c6",-166,true],[7,"c7c6",-165,true],[8,"c7c6",-181,true],[9,"c7c6",-181,true],[10,"c7c6",-184,true],[11,"c7c6",-184,true],[12,"c7c6",-183,true],[13,"e1d1",-183,true],[14,"e1d1",-189,true],[15,"e1e3",-188,true]]}
+{"id":"rook-philidor","ply":10,"state":"kept at 500000","move":"e1d1","depth":14,"score":-189,"nodes":127718,"iterations":[]}
+{"id":"rook-philidor","ply":10,"state":"both_cleared at 500000","move":"c7c6","depth":13,"score":-184,"nodes":130621,"iterations":[]}
+{"id":"rook-philidor","ply":10,"state":"kept at 1000000","move":"e1d1","depth":14,"score":-189,"nodes":187584,"iterations":[]}
+{"id":"rook-philidor","ply":10,"state":"both_cleared at 1000000","move":"c7c6","depth":14,"score":-201,"nodes":260562,"iterations":[]}
+{"id":"rook-philidor","ply":10,"state":"kept at 1500000","move":"c7c6","depth":15,"score":-194,"nodes":382070,"iterations":[]}
+{"id":"rook-philidor","ply":10,"state":"both_cleared at 1500000","move":"c7d8","depth":15,"score":-198,"nodes":388755,"iterations":[]}
+{"id":"rook-philidor","ply":10,"state":"kept at 3000000","move":"c7d8","depth":17,"score":-192,"nodes":761600,"iterations":[]}
+{"id":"rook-philidor","ply":10,"state":"both_cleared at 3000000","move":"c7d8","depth":18,"score":-201,"nodes":759339,"iterations":[]}
+{"id":"rook-philidor","ply":10,"state":"kept at 4000000","move":"c7d8","depth":19,"score":-184,"nodes":998351,"iterations":[]}
+{"id":"rook-philidor","ply":10,"state":"both_cleared at 4000000","move":"c7d8","depth":18,"score":-201,"nodes":1016558,"iterations":[]}
+{"id":"rook-philidor","ply":10,"state":"kept at 6000000","move":"c7d8","depth":20,"score":-188,"nodes":1364891,"iterations":[]}
+{"id":"rook-philidor","ply":10,"state":"both_cleared at 6000000","move":"e1e2","depth":18,"score":-200,"nodes":1091021,"iterations":[]}
+{"id":"rook-philidor","ply":10,"state":"kept at 8000000","move":"c7d8","depth":20,"score":-188,"nodes":1364891,"iterations":[]}
+{"id":"rook-philidor","ply":10,"state":"both_cleared at 8000000","move":"e1e2","depth":18,"score":-200,"nodes":1091021,"iterations":[]}
+{"id":"rook-philidor","root_move":"c7c8","entry_before":{"score_for_root":-184,"bound":"LOWER_BOUND","depth":2},"entry_after":{"score_for_root":-189,"bound":"LOWER_BOUND","depth":13},"move":"c7c8","depth":16,"score":-270,"nodes":320759}
+{"id":"rook-philidor","root_move":"c7c6","entry_before":{"score_for_root":-177,"bound":"UPPER_BOUND","depth":2},"entry_after":{"score_for_root":-194,"bound":"EXACT","depth":14},"move":"c7c6","depth":16,"score":-197,"nodes":118779}
+{"id":"rook-philidor","root_move":"c7b7","entry_before":null,"entry_after":{"score_for_root":-194,"bound":"LOWER_BOUND","depth":14},"move":"c7b7","depth":18,"score":-247,"nodes":476085}
+{"id":"rook-philidor","root_move":"c7b8","entry_before":null,"entry_after":{"score_for_root":-189,"bound":"LOWER_BOUND","depth":13},"move":"c7b8","depth":16,"score":-269,"nodes":351378}
+{"id":"rook-philidor","root_move":"c7d8","entry_before":{"score_for_root":-183,"bound":"UPPER_BOUND","depth":7},"entry_after":{"score_for_root":-194,"bound":"LOWER_BOUND","depth":14},"move":"c7d8","depth":20,"score":-183,"nodes":445391}
+{"id":"rook-philidor","root_move":"c7b6","entry_before":{"score_for_root":-183,"bound":"UPPER_BOUND","depth":1},"entry_after":{"score_for_root":-194,"bound":"LOWER_BOUND","depth":14},"move":"c7b6","depth":17,"score":-262,"nodes":459535}
+{"id":"rook-philidor","root_move":"e1e5","entry_before":null,"entry_after":{"score_for_root":-188,"bound":"LOWER_BOUND","depth":15},"move":"e1e5","depth":17,"score":-786,"nodes":258757}
+{"id":"rook-philidor","root_move":"e1e4","entry_before":null,"entry_after":{"score_for_root":-194,"bound":"LOWER_BOUND","depth":14},"move":"e1e4","depth":13,"score":-1951,"nodes":37471}
+{"id":"rook-philidor","root_move":"e1e3","entry_before":null,"entry_after":{"score_for_root":-188,"bound":"EXACT","depth":14},"move":"e1e3","depth":16,"score":-196,"nodes":443279}
+{"id":"rook-philidor","root_move":"e1e2","entry_before":{"score_for_root":-180,"bound":"UPPER_BOUND","depth":2},"entry_after":{"score_for_root":-194,"bound":"LOWER_BOUND","depth":14},"move":"e1e2","depth":17,"score":-201,"nodes":258178}
+{"id":"rook-philidor","root_move":"e1a1","entry_before":null,"entry_after":{"score_for_root":-188,"bound":"LOWER_BOUND","depth":14},"move":"e1a1","depth":16,"score":-252,"nodes":351057}
+{"id":"rook-philidor","root_move":"e1b1","entry_before":null,"entry_after":{"score_for_root":-188,"bound":"LOWER_BOUND","depth":14},"move":"e1b1","depth":17,"score":-262,"nodes":467293}
+{"id":"rook-philidor","root_move":"e1c1","entry_before":{"score_for_root":-182,"bound":"UPPER_BOUND","depth":2},"entry_after":{"score_for_root":-188,"bound":"LOWER_BOUND","depth":14},"move":"e1c1","depth":18,"score":-246,"nodes":343473}
+{"id":"rook-philidor","root_move":"e1d1","entry_before":{"score_for_root":-1970,"bound":"UPPER_BOUND","depth":5},"entry_after":{"score_for_root":-202,"bound":"EXACT","depth":14},"move":"e1d1","depth":17,"score":-237,"nodes":403234}
+{"id":"rook-philidor","root_move":"e1f1","entry_before":null,"entry_after":{"score_for_root":-202,"bound":"LOWER_BOUND","depth":14},"move":"e1f1","depth":16,"score":-256,"nodes":473561}
+{"id":"rook-philidor","root_move":"e1g1","entry_before":null,"entry_after":{"score_for_root":-188,"bound":"LOWER_BOUND","depth":14},"move":"e1g1","depth":13,"score":-1930,"nodes":88872}
+{"id":"rook-philidor","root_move":"e1h1","entry_before":null,"entry_after":{"score_for_root":-188,"bound":"LOWER_BOUND","depth":14},"move":"e1h1","depth":14,"score":-207,"nodes":264459}
+{"id":"rook-side-defence","ply":20,"state":"kept, table moves only","move":"e4e5","depth":16,"score":-308,"nodes":321609,"iterations":[[1,"g7f6",-242,true],[2,"e4e5",-249,true],[3,"e4e5",-290,true],[4,"e4e5",-303,true],[5,"e4e5",-308,true],[6,"e4e5",-307,true],[7,"e4e5",-301,true],[8,"e4e5",-308,true],[9,"e4e5",-307,true],[10,"e4e5",-307,true],[11,"e4e5",-308,true],[12,"e4e5",-307,true],[13,"e4e5",-308,true],[14,"e4e5",-307,true],[15,"e4e5",-308,true],[16,"e4e5",-308,true]]}
+{"id":"rook-side-defence","ply":20,"state":"kept, board without game history","move":"e4e2","depth":16,"score":-306,"nodes":143090,"iterations":[[1,"g7f6",-242,true],[2,"g7f6",-295,true],[3,"g7f6",-295,true],[4,"e4e5",-303,true],[5,"e4e5",-306,true],[6,"e4e5",-306,true],[7,"e4e3",-306,true],[8,"e4e1",-306,true],[9,"e4e1",-307,true],[10,"e4e1",-306,true],[11,"e4e1",-306,true],[12,"e4e1",-306,true],[13,"e4e2",-306,true],[14,"e4e2",-306,true],[15,"e4e2",-306,true],[16,"e4e2",-306,true]]}
+{"id":"rook-side-defence","ply":20,"state":"kept at 500000","move":"e4e2","depth":15,"score":-306,"nodes":71708,"iterations":[]}
+{"id":"rook-side-defence","ply":20,"state":"both_cleared at 500000","move":"e4e5","depth":12,"score":-295,"nodes":74210,"iterations":[]}
+{"id":"rook-side-defence","ply":20,"state":"kept at 1000000","move":"e4e2","depth":16,"score":-306,"nodes":143090,"iterations":[]}
+{"id":"rook-side-defence","ply":20,"state":"both_cleared at 1000000","move":"e4e5","depth":14,"score":-305,"nodes":192532,"iterations":[]}
+{"id":"rook-side-defence","ply":20,"state":"kept at 1500000","move":"e4e2","depth":16,"score":-306,"nodes":143090,"iterations":[]}
+{"id":"rook-side-defence","ply":20,"state":"both_cleared at 1500000","move":"e4e5","depth":15,"score":-305,"nodes":267342,"iterations":[]}
+{"id":"rook-side-defence","ply":20,"state":"kept at 3000000","move":"e4e2","depth":16,"score":-306,"nodes":143090,"iterations":[]}
+{"id":"rook-side-defence","ply":20,"state":"both_cleared at 3000000","move":"e4e5","depth":16,"score":-305,"nodes":539108,"iterations":[]}
+{"id":"rook-side-defence","ply":20,"state":"kept at 4000000","move":"e4e5","depth":17,"score":-306,"nodes":730945,"iterations":[]}
+{"id":"rook-side-defence","ply":20,"state":"both_cleared at 4000000","move":"e4e5","depth":17,"score":-305,"nodes":729221,"iterations":[]}
+{"id":"rook-side-defence","ply":20,"state":"kept at 6000000","move":"e4e5","depth":19,"score":-306,"nodes":1054986,"iterations":[]}
+{"id":"rook-side-defence","ply":20,"state":"both_cleared at 6000000","move":"e4e5","depth":17,"score":-305,"nodes":729221,"iterations":[]}
+{"id":"rook-side-defence","ply":20,"state":"kept at 8000000","move":"e4e5","depth":19,"score":-306,"nodes":1054986,"iterations":[]}
+{"id":"rook-side-defence","ply":20,"state":"both_cleared at 8000000","move":"e4e5","depth":18,"score":-306,"nodes":1641968,"iterations":[]}
+{"id":"rook-side-defence","root_move":"g7h7","entry_before":{"score_for_root":-307,"bound":"LOWER_BOUND","depth":5},"entry_after":{"score_for_root":-307,"bound":"LOWER_BOUND","depth":5},"move":"g7h7","depth":15,"score":-654,"nodes":359563}
+{"id":"rook-side-defence","root_move":"g7g6","entry_before":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":15},"entry_after":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":15},"move":"g7g6","depth":16,"score":-705,"nodes":315601}
+{"id":"rook-side-defence","root_move":"g7f7","entry_before":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":10},"entry_after":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":15},"move":"g7f7","depth":15,"score":-664,"nodes":315076}
+{"id":"rook-side-defence","root_move":"g7h6","entry_before":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":9},"entry_after":null,"move":"g7h6","depth":15,"score":-710,"nodes":194476}
+{"id":"rook-side-defence","root_move":"g7f6","entry_before":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":14},"entry_after":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":15},"move":"g7f6","depth":15,"score":-704,"nodes":223531}
+{"id":"rook-side-defence","root_move":"e4e8","entry_before":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":15},"entry_after":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":15},"move":"e4e8","depth":13,"score":-1943,"nodes":89014}
+{"id":"rook-side-defence","root_move":"e4e7","entry_before":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":3},"entry_after":{"score_for_root":-307,"bound":"LOWER_BOUND","depth":8},"move":"e4e7","depth":14,"score":-647,"nodes":312617}
+{"id":"rook-side-defence","root_move":"e4e6","entry_before":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":14},"entry_after":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":14},"move":"e4e6","depth":15,"score":-656,"nodes":369002}
+{"id":"rook-side-defence","root_move":"e4e5","entry_before":{"score_for_root":-306,"bound":"EXACT","depth":17},"entry_after":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":16},"move":"e4e5","depth":15,"score":-297,"nodes":327404}
+{"id":"rook-side-defence","root_move":"e4a4","entry_before":null,"entry_after":null,"move":"e4a4","depth":11,"score":-1900,"nodes":47556}
+{"id":"rook-side-defence","root_move":"e4b4","entry_before":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":16},"entry_after":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":16},"move":"e4b4","depth":12,"score":-1925,"nodes":63138}
+{"id":"rook-side-defence","root_move":"e4c4","entry_before":{"score_for_root":-555,"bound":"LOWER_BOUND","depth":6},"entry_after":{"score_for_root":-307,"bound":"LOWER_BOUND","depth":12},"move":"e4c4","depth":11,"score":-1910,"nodes":50185}
+{"id":"rook-side-defence","root_move":"e4d4","entry_before":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":9},"entry_after":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":15},"move":"e4d4","depth":14,"score":-662,"nodes":280317}
+{"id":"rook-side-defence","root_move":"e4f4","entry_before":{"score_for_root":-307,"bound":"LOWER_BOUND","depth":11},"entry_after":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":15},"move":"e4f4","depth":15,"score":-355,"nodes":245240}
+{"id":"rook-side-defence","root_move":"e4g4","entry_before":{"score_for_root":-307,"bound":"LOWER_BOUND","depth":7},"entry_after":{"score_for_root":-307,"bound":"LOWER_BOUND","depth":12},"move":"e4g4","depth":14,"score":-668,"nodes":367292}
+{"id":"rook-side-defence","root_move":"e4h4","entry_before":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":10},"entry_after":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":15},"move":"e4h4","depth":14,"score":-670,"nodes":338319}
+{"id":"rook-side-defence","root_move":"e4e3","entry_before":{"score_for_root":-306,"bound":"UPPER_BOUND","depth":8},"entry_after":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":14},"move":"e4e3","depth":15,"score":-306,"nodes":354695}
+{"id":"rook-side-defence","root_move":"e4e2","entry_before":{"score_for_root":-307,"bound":"LOWER_BOUND","depth":11},"entry_after":{"score_for_root":-306,"bound":"EXACT","depth":15},"move":"e4e2","depth":14,"score":-324,"nodes":336979}
+{"id":"rook-side-defence","root_move":"e4e1","entry_before":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":16},"entry_after":{"score_for_root":-306,"bound":"LOWER_BOUND","depth":15},"move":"e4e1","depth":15,"score":-303,"nodes":291469}
+{"id":"mate-knbk","ply":56,"state":"kept, table moves only","move":"d7c6","depth":16,"score":912,"nodes":644397,"iterations":[[1,"d6c4",787,true],[2,"d7c6",828,true],[3,"d7c6",822,true],[4,"d7c6",870,true],[5,"d7c6",863,true],[6,"d7c6",854,true],[7,"d7c6",910,true],[8,"d7c6",888,true],[9,"d7c6",884,true],[10,"d7c6",866,true],[11,"d7c6",912,true],[12,"d7c6",885,true],[13,"d7c6",865,true],[14,"d7c6",885,true],[15,"d7c6",902,true],[16,"d7c6",912,false]]}
+{"id":"mate-knbk","ply":56,"state":"kept, board without game history","move":"c7d8","depth":16,"score":899,"nodes":592287,"iterations":[[1,"d6c4",787,true],[2,"d7c6",828,true],[3,"d7c6",822,true],[4,"d7c6",870,true],[5,"d7c6",861,true],[6,"d7c6",854,true],[7,"d7c6",893,true],[8,"d7c6",910,true],[9,"d7c6",888,true],[10,"c7d8",887,true],[11,"c7d8",893,true],[12,"c7d8",899,true],[13,"c7d8",887,true],[14,"c7d8",899,true],[15,"c7d8",893,true],[16,"c7d8",899,false]]}
+{"id":"mate-knbk","ply":56,"state":"kept at 500000","move":"d7e6","depth":13,"score":888,"nodes":156255,"iterations":[]}
+{"id":"mate-knbk","ply":56,"state":"both_cleared at 500000","move":"d7c6","depth":14,"score":882,"nodes":148726,"iterations":[]}
+{"id":"mate-knbk","ply":56,"state":"kept at 1000000","move":"d7e6","depth":14,"score":893,"nodes":309587,"iterations":[]}
+{"id":"mate-knbk","ply":56,"state":"both_cleared at 1000000","move":"d7c6","depth":16,"score":910,"nodes":307906,"iterations":[]}
+{"id":"mate-knbk","ply":56,"state":"kept at 1500000","move":"d7e6","depth":15,"score":899,"nodes":416480,"iterations":[]}
+{"id":"mate-knbk","ply":56,"state":"both_cleared at 1500000","move":"d7c6","depth":17,"score":886,"nodes":460550,"iterations":[]}
+{"id":"mate-knbk","ply":56,"state":"kept at 3000000","move":"d7e6","depth":16,"score":893,"nodes":886098,"iterations":[]}
+{"id":"mate-knbk","ply":56,"state":"both_cleared at 3000000","move":"d7c6","depth":18,"score":911,"nodes":902272,"iterations":[]}
+{"id":"mate-knbk","ply":56,"state":"kept at 4000000","move":"d7e6","depth":17,"score":897,"nodes":1185788,"iterations":[]}
+{"id":"mate-knbk","ply":56,"state":"both_cleared at 4000000","move":"d7c6","depth":18,"score":911,"nodes":1065583,"iterations":[]}
+{"id":"mate-knbk","ply":56,"state":"kept at 6000000","move":"d7e6","depth":18,"score":897,"nodes":1757914,"iterations":[]}
+{"id":"mate-knbk","ply":56,"state":"both_cleared at 6000000","move":"d7c6","depth":19,"score":905,"nodes":1815770,"iterations":[]}
+{"id":"mate-knbk","ply":56,"state":"kept at 8000000","move":"d7e6","depth":19,"score":902,"nodes":2331943,"iterations":[]}
+{"id":"mate-knbk","ply":56,"state":"both_cleared at 8000000","move":"d7c6","depth":19,"score":905,"nodes":2415355,"iterations":[]}
+{"id":"mate-knbk","root_move":"c7b8","entry_before":{"score_for_root":899,"bound":"LOWER_BOUND","depth":11},"entry_after":{"score_for_root":899,"bound":"LOWER_BOUND","depth":14},"move":"c7b8","depth":18,"score":812,"nodes":489063}
+{"id":"mate-knbk","root_move":"c7d8","entry_before":{"score_for_root":899,"bound":"EXACT","depth":15},"entry_after":{"score_for_root":899,"bound":"EXACT","depth":15},"move":"c7d8","depth":19,"score":902,"nodes":418923}
+{"id":"mate-knbk","root_move":"c7b6","entry_before":{"score_for_root":0,"bound":"LOWER_BOUND","depth":13},"entry_after":{"score_for_root":0,"bound":"LOWER_BOUND","depth":14},"move":"c7b6","depth":127,"score":0,"nodes":126}
+{"id":"mate-knbk","root_move":"c7a5","entry_before":{"score_for_root":0,"bound":"LOWER_BOUND","depth":11},"entry_after":{"score_for_root":0,"bound":"LOWER_BOUND","depth":14},"move":"c7a5","depth":74,"score":0,"nodes":568553}
+{"id":"mate-knbk","root_move":"d7d8","entry_before":null,"entry_after":{"score_for_root":893,"bound":"LOWER_BOUND","depth":15},"move":"d7d8","depth":20,"score":896,"nodes":431932}
+{"id":"mate-knbk","root_move":"d7e7","entry_before":{"score_for_root":899,"bound":"LOWER_BOUND","depth":15},"entry_after":{"score_for_root":893,"bound":"LOWER_BOUND","depth":15},"move":"d7e7","depth":20,"score":910,"nodes":415520}
+{"id":"mate-knbk","root_move":"d7c8","entry_before":{"score_for_root":0,"bound":"LOWER_BOUND","depth":15},"entry_after":{"score_for_root":0,"bound":"LOWER_BOUND","depth":15},"move":"d7c8","depth":19,"score":899,"nodes":441876}
+{"id":"mate-knbk","root_move":"d7e8","entry_before":{"score_for_root":899,"bound":"LOWER_BOUND","depth":15},"entry_after":{"score_for_root":899,"bound":"UPPER_BOUND","depth":15},"move":"d7e8","depth":19,"score":890,"nodes":433318}
+{"id":"mate-knbk","root_move":"d7e6","entry_before":{"score_for_root":899,"bound":"LOWER_BOUND","depth":15},"entry_after":{"score_for_root":893,"bound":"EXACT","depth":15},"move":"d7e6","depth":21,"score":899,"nodes":467895}
+{"id":"mate-knbk","root_move":"d7c6","entry_before":{"score_for_root":899,"bound":"LOWER_BOUND","depth":15},"entry_after":{"score_for_root":893,"bound":"LOWER_BOUND","depth":15},"move":"d7c6","depth":19,"score":892,"nodes":465588}
+{"id":"mate-knbk","root_move":"d6b7","entry_before":{"score_for_root":0,"bound":"LOWER_BOUND","depth":17},"entry_after":{"score_for_root":0,"bound":"LOWER_BOUND","depth":14},"move":"d6b7","depth":48,"score":0,"nodes":225572}
+{"id":"mate-knbk","root_move":"d6c8","entry_before":{"score_for_root":899,"bound":"LOWER_BOUND","depth":12},"entry_after":{"score_for_root":899,"bound":"LOWER_BOUND","depth":14},"move":"d6c8","depth":18,"score":803,"nodes":528827}
+{"id":"mate-knbk","root_move":"d6e8","entry_before":{"score_for_root":899,"bound":"LOWER_BOUND","depth":14},"entry_after":{"score_for_root":899,"bound":"LOWER_BOUND","depth":14},"move":"d6e8","depth":19,"score":805,"nodes":539377}
+{"id":"mate-knbk","root_move":"d6f7","entry_before":{"score_for_root":899,"bound":"LOWER_BOUND","depth":14},"entry_after":{"score_for_root":899,"bound":"LOWER_BOUND","depth":14},"move":"d6f7","depth":18,"score":806,"nodes":582159}
+{"id":"mate-knbk","root_move":"d6f5","entry_before":{"score_for_root":899,"bound":"LOWER_BOUND","depth":14},"entry_after":{"score_for_root":899,"bound":"LOWER_BOUND","depth":14},"move":"d6f5","depth":18,"score":833,"nodes":355563}
+{"id":"mate-knbk","root_move":"d6e4","entry_before":{"score_for_root":899,"bound":"LOWER_BOUND","depth":14},"entry_after":{"score_for_root":899,"bound":"LOWER_BOUND","depth":14},"move":"d6e4","depth":19,"score":813,"nodes":552438}
+{"id":"mate-knbk","root_move":"d6c4","entry_before":{"score_for_root":899,"bound":"LOWER_BOUND","depth":14},"entry_after":{"score_for_root":899,"bound":"LOWER_BOUND","depth":14},"move":"d6c4","depth":18,"score":835,"nodes":468107}
+{"id":"mate-knbk","root_move":"d6b5","entry_before":{"score_for_root":0,"bound":"LOWER_BOUND","depth":15},"entry_after":{"score_for_root":0,"bound":"LOWER_BOUND","depth":15},"move":"d6b5","depth":127,"score":0,"nodes":144405}
