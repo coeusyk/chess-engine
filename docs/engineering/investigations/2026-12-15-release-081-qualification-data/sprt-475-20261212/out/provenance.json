@@ -1,0 +1,101 @@
+{
+  "schema": "sprt-linux-provenance/1",
+  "authoritative": true,
+  "authoritative_reason": "Native Windows, the platform CLAUDE.md section 6 requires for deciding runs.",
+  "launcher": {
+    "file": "sprt_linux.py",
+    "sha256": "7eb7c42c1baf570ba7f6129d568754f0f0360500d041df65338bf2bdd5f6547e",
+    "git_commit": "fatal: not a git repository (or any of the parent directories): .git"
+  },
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.13.8",
+    "wsl": false,
+    "wsl_distro": null
+  },
+  "java_version_line": "NOTE: Picked up JDK_JAVA_OPTIONS: -Xms256m -Xmx512m -XX:-UsePerfData",
+  "cutechess_version_line": "cutechess-cli 1.5.1",
+  "engines": {
+    "new": {
+      "file": "candidate.jar",
+      "sha256": "5f2cd96f211cb898db2cb2bfc31ef0c2d920ad0e34349ca892adcd739f2b0133"
+    },
+    "old": {
+      "file": "base.jar",
+      "sha256": "316641aba76718fcfb9bac761aa9b295ec248691f0408f1ab2659a2b8be86c29"
+    }
+  },
+  "opening_book": {
+    "file": "8moves_v3.epd",
+    "sha256": "1f055af431656f09ee6a09d2448e0b876125f78bb7b404fca2031c403a1541e5"
+  },
+  "parameters": {
+    "tc": "5+0.05",
+    "concurrency": 6,
+    "engine_threads": 1,
+    "elo0": 0.0,
+    "elo1": 5.0,
+    "alpha": 0.05,
+    "beta": 0.05,
+    "max_games": 10000,
+    "opening_order": "random",
+    "seed": 20261230,
+    "new_options": [
+      "Hash=16",
+      "PawnHashSize=1",
+      "MultiPV=1",
+      "Contempt=0",
+      "OwnBook=false",
+      "SyzygyOnline=false",
+      "EvalType=Classical"
+    ],
+    "old_options": [
+      "Hash=16",
+      "PawnHashSize=1",
+      "MultiPV=1",
+      "Contempt=0",
+      "OwnBook=false",
+      "SyzygyOnline=false",
+      "EvalType=Classical"
+    ]
+  },
+  "argument_array_sha256": "96ef86b88aa9f6f284ce74bb53f4882c0b32c5792307db1b22d58e79038cf3b1",
+  "host": {
+    "cpu_count": 16,
+    "mem_total_kb": null,
+    "swap_total_kb": null,
+    "loadavg": null,
+    "pressure_cpu": null,
+    "pressure_memory": null
+  },
+  "started_utc": "2026-12-12T06:06:00Z",
+  "finished_utc": "2026-12-12T06:41:26Z",
+  "exit_code": 0,
+  "completion": {
+    "state": "INTERRUPTED",
+    "games": 964,
+    "abandoned": 0,
+    "unterminated": 6,
+    "complete_pairs": 481,
+    "reasons": [
+      "6 game(s) unterminated and no SPRT boundary was reached",
+      "2 orphan opening game(s): the opening pairs are not complete",
+      "964 finished games, fewer than the expected 10000"
+    ],
+    "notes": [
+      "stopped on request: 964 finished games in the PGN, 0 finished but never written to it (games none), 0 in flight and discarded (games none)"
+    ]
+  },
+  "stop": {
+    "requested_utc": "2026-12-12T06:41:25Z",
+    "source": "stop file",
+    "delivered_utc": "2026-12-12T06:41:26Z",
+    "cutechess_exit_code": 0,
+    "finished_games_in_log": 964,
+    "finished_games_unrecorded_in_pgn": [],
+    "games_in_flight_discarded": [],
+    "archive_valid": true
+  }
+}

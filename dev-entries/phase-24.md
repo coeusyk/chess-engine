@@ -288,3 +288,60 @@ Not in the baseline, and kept recoverable: #490 (deferred), #493 (diagnosis plan
 | Free host RAM during the screen | 9,421 to 12,671 MiB | 8,611 to 12,251 MiB | 8,604 to 11,480 MiB |
 
 Every screen validated as `COMPLETE_CAP` with 2,000 games, 1,000 complete pairs, no illegal move, no disconnect and no time loss. VM swap stayed at a constant 356 KB during all three. Every preflight passed on its first attempt.
+
+**Outcome (owner decision, 2026-12-12):** #493, #472 and #470 were closed. Their original and tested commits are kept as the annotated `archive/` tags on origin, and their branches and worktrees were removed after the tags were verified. #475 went on to acceptance.
+
+### [2026-12-12 to 2026-12-14] #475 accepted, and the v0.8.1 candidate qualified against the published v0.8.0
+
+**Built:** No production merge. The candidate holds every engine change since v0.8.0, each merged with its own evidence:
+- #467, the tuner tool fixes, with an `Evaluator` refactor of the pawn-attack term.
+- #471, incremental pawn hashing.
+- #473, node accounting, which also adds the diagnostic `--bench-node-accounting` flag and leaves default search unchanged.
+- #489, root TT move ordering.
+- #475, the blocked passed-pawn bonus.
+
+Records are in `docs/engineering/investigations/2026-12-15-release-081-qualification-data/`. The tested commit `7c1570d` was pushed to the #475 branch with a lease pinned to its former head `87515e8`. A local integration branch `release/0.8.1-candidate` at `bfc4afe` (develop `f6cc87f` plus `7c1570d`, `--no-ff`) was built and qualified. It is not pushed. The run folders on the bench host are `sprt-475-20261212`, `sprt-475-20261213`, `ltc-475-20261213` and `release-081-20261215`. Registrations and results are on #475 and #504.
+
+**Decisions Made:**
+- **The first acceptance SPRT was interrupted, not read.** It was stopped for a host shutdown through the stop file after 964 games, with LLR 0.375 and no boundary crossed. It is classified as an interrupted run. Cute Chess 1.5.1 cannot resume, so the owner approved a fresh, independent SPRT with seed 20261232. The 964 games were not pooled into it.
+- **#475 meets the Phase 24 acceptance rule.** The restarted SPRT accepted H1, and the 60+0.6 confirmation passed (seed 20261231). Its first launch failed the CPU preflight, and its records are kept in `out/attempt-1-preflight-failed/`. Host contention late in the SPRT and during the confirmation is recorded as a caveat. It is not a validity failure, and both runs validated clean.
+- **The integration carries the tested engine code.** `git diff 7c1570d bfc4afe` over all four modules' sources and POMs is empty, and the depth-13 bench equals the tested #475 jar on all 31 positions.
+- **The cumulative comparison followed the v0.7.0 method:** the published jar, checked against its release `.sha256`, as reference, `noob_3moves.epd`, and SPRT [0, 5]. The first launch failed the CPU preflight by 0.15 percentage points. One unrelated background agent used about one core. It was not touched, and the second attempt passed.
+- **Release steps are left to the owner:** merging #475, the version bump, the tag and publication.
+
+**Broke / Fixed:** None.
+
+**Measurements:**
+
+| Run | Result |
+|---|---|
+| #475 acceptance SPRT, restart (seed 20261232) | H1 at 3,177 games, LLR 2.96, W-L-D 1051-902-1224, pair Elo +16.2 (+6.9 to +25.5). 36 consecutive samples below the 8,192 MiB floor in the last 19 min (minimum 6,497 MiB) |
+| #475 confirmation, 60+0.6 (seed 20261231) | `COMPLETE_CAP`, 400 games, 107-82-211, **212.5 of 400** (rule at least 200), pair Elo +21.7 (-0.7 to +44.3). 30 samples below the floor (minimum 6,518 MiB) between 18:29Z and 19:27Z, CPU maximum 95.1 percent |
+| v0.8.1 candidate verification | 912, 158, 44 and 209 tests, 0 failures. Jar `fd9e0884...5c60` |
+| Bench, depth 13 | v0.8.0 4,439,253 nodes, candidate 4,360,731 (30 of 31 positions differ) |
+| Native time to depth against v0.8.0 | PASS, median ratio 0.953 (0.941 to 0.976), NPS ratio 1.031 |
+| Cumulative SPRT against v0.8.0 (seed 20261233) | H1 at 979 games in 40 min, LLR 2.95, W-L-D 366-235-378, Elo +46.8 ± 17.1, pair interval +29.7 to +64.1. Stopped early on a boundary, so the estimate overstates the gain. 8 samples below the floor (minimum 7,626 MiB) |
+
+### [2026-12-15] Resumable SPRT assessment and the next evaluation SPSA proposal
+
+**Built:** `docs/engineering/investigations/2026-12-15-resumable-sprt-feasibility.md`. Nothing was implemented, and no tuning or fitting was run.
+
+**Decisions Made:**
+- **Resumable SPRT is feasible with the current tools.** Use a thin segment supervisor over Cute Chess 1.5.1: a fixed opening schedule with `start=`, an append-only ledger of validated segments, the cumulative LLR from the existing port of the Cute Chess model, and an incomplete segment discarded and replayed. The guarantees hold without a model change (the simulation in the note). Fastchess documents a resume, but it was not verified here, and switching to it would change the qualified pipeline. Estimated effort is 1 to 1.5 days. Awaiting approval.
+- **The proposed evaluation group is reconciled with #472.** The four king-attack weights and `HANGING_PENALTY` were set on 2026-04-12 (`67c6c61`) from CLOP runs whose result columns were later found to be read in the wrong order (#426). They therefore have no sound game record:
+  - knight 5 to 6, bishop 3 to 2, rook 9 to 12, queen 5 to 0, hanging 52 to 40.
+  - `KING_SAFETY_SCALE` (100) was set by hand.
+  
+  `ATK_WEIGHT_QUEEN` stays out of any SPSA group. Production sits at the meaningful floor of 0, and the only game record, 0 to 4 in #472, is -5.0 Elo (-16.5 to +6.4). An offline sign is not evidence of a game gain. `ATK_WEIGHT_BISHOP` (2) also stays out: the loop's minimum radius of 4 would put half of its range at negative weights.
+- **Proposed design.** Stage 0 is one 2,000-game paired screen of the pre-CLOP phase B values (knight 5, bishop 3, rook 9, hanging 52) against production, through `--param-overrides` with no code change. It tests whether the region has headroom worth an SPSA. Bishop stays in Stage 0 because Stage 0 tests the CLOP bake as a whole, not the SPSA group. The decision rule for 2,000 games (pair interval about ±11 Elo):
+  - If the 95 percent interval lies wholly above zero, the reverted vector itself goes to the Phase 24 acceptance, which is cheaper than an SPSA.
+  - If it lies wholly below zero, the region is sensitive and Stage 1 may run.
+  - If it contains zero, no SPSA is run, because a gain small enough to hide in that interval could not be confirmed affordably.
+  
+  Stage 1, only if Stage 0 allows it, is the qualified loop of #480 unchanged on `ATK_WEIGHT_KNIGHT` (6, radius 4), `ATK_WEIGHT_ROOK` (12, radius 4), `KING_SAFETY_SCALE` (100, radius 20) and `HANGING_PENALTY` (40, radius 12): 100 iterations of 64 games, followed by the Phase 24 acceptance. Two caveats:
+  - The attack weights and the scale act through the same `SAFETY_TABLE` lookup, so the group is partly redundant and poorly conditioned.
+  - #480 found no detectable gain from 6,400 SPSA games near hand-set constants.
+
+**Broke / Fixed:** None.
+
+**Measurements:** Stage 0 costs about 1.3 h. Stage 1 costs about 4.5 h for the SPSA, up to 6.5 h for the acceptance SPRT and 3.3 h for the confirmation.
