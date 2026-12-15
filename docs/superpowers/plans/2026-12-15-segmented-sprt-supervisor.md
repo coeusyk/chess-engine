@@ -12,8 +12,8 @@
 
 - **Approved revision and approval reference:** approved by the owner on 2026-12-15 with one correction, the quarantine of invalid segments, which this revision contains. Tasks 1 to 5 are authorized. Task 6 (the native drill) is not: it waits for the implementation, its review and a separate approval.
 - **Implementer:** Sonnet 5.5 at high effort, branch `infra/segmented-sprt` from `develop` once the pull request that adds this plan (#511) is merged, in its own worktree.
-- **Slice progress and verification evidence:** nothing started.
-- **Integrated verification and final review status:** pending.
+- **Slice progress and verification evidence:** Tasks 1 to 5 are implemented on `infra/segmented-sprt` (`e114822`, `83ba9f7`, `eef995e`, `69a780a`, `0949381`, and the review fixes `fcb0364`). Task 6, the native drill, was authorized and passed on 2026-12-15 at `1552b69`: `docs/engineering/investigations/2026-12-15-segmented-sprt-drill.md`.
+- **Integrated verification and final review status:** the tools suite passes on Linux with the PyYAML version that CI installs (845 tests, 36 skipped). Without PyYAML, `test_release_workflow` cannot be imported, which is a missing package on the host and not a defect. On native Windows the tests that need the shell-script fakes are skipped (18 of 67 run). With `.exe` stand-ins 66 pass, and the test of the WSL guard is skipped because it does not apply there. One independent review was made at `0949381`. Of its 15 findings, 13 were fixed, two of them by a smaller change than proposed, and 2 were accepted without a fix. The guide lists them with severity and reasons (section 9). The review was not repeated on the fixes.
 
 ## Global Constraints
 
@@ -259,7 +259,7 @@ def test_kill_at_every_point_counts_each_segment_once(self):
 - `summary` prints and writes the state, counts, LLR, bounds, games per session, and every discard, quarantine, resolution and recovered segment. `INVALID` is reported as such, with no reading of its counts. Any other run without `H1`, `H0` or `CAP` is reported as `INTERRUPTED`, whatever its LLR.
 - The guide says who resolves a quarantine: the owner, on the cause shown by the logs. `--replay` needs a cause outside both engines. An illegal move or a crash of either engine with no such cause means `--invalid`.
 - At `run_end` the committed PGNs are joined in segment order into `match.pgn`, for the existing reporting scripts. `match_validation.py` cannot classify the joined file, because there is no single log. The per-segment verdicts are the evidence.
-- Guide: each session goes through `run_with_monitor.py` with its own `--out-dir` (a reused one overwrites `preflight.json`) and the match floor of 8,192 MiB. The hard stop of `launch.sh` calls `pause`. A native run keeps today's layout: `launch.sh` and `run_with_monitor.py` run under WSL, and the command they wrap is the Windows Python running `segmented_sprt.py run` on a Windows path, so the ledger is written by Windows on its own file system. Under WSL, the commands that write the ledger (`prepare`, `run`, `resolve`, `abandon`) refuse a run folder below `/mnt`, because locking and fsync there are not verified. `pause` and `summary` accept it, since the hard stop of `launch.sh` calls `pause` from WSL: `pause` only creates the `PAUSE` file, and `summary` then prints without writing.
+- Guide: each session goes through `run_with_monitor.py` with its own `--out-dir` (a reused one overwrites `preflight.json`) and the match floor of 8,192 MiB. The hard stop of `launch.sh` calls `pause` (corrected after the drill: `pause` is a soft request, and the guide adds `match_stop.py` as the deadline). A native run keeps today's layout: `launch.sh` and `run_with_monitor.py` run under WSL, and the command they wrap is the Windows Python running `segmented_sprt.py run` on a Windows path, so the ledger is written by Windows on its own file system. Under WSL, the commands that write the ledger (`prepare`, `run`, `resolve`, `abandon`) refuse a run folder below `/mnt`, because locking and fsync there are not verified. `pause` and `summary` accept it, since the hard stop of `launch.sh` calls `pause` from WSL: `pause` only creates the `PAUSE` file, and `summary` then prints without writing.
 
 - [ ] **Step 1: Write the failing tests:** `test_summary_of_a_paused_run_is_interrupted`, `test_abandoned_run_cannot_resume`, `test_summary_and_ledger_contain_no_absolute_path`, `test_joined_pgn_has_every_committed_game_once`, `test_wsl_refuses_to_write_a_ledger_on_a_windows_drive` (and `pause` and `summary` still work there).
 - [ ] **Step 2:** Run the test command. Expected: FAIL.
@@ -271,7 +271,7 @@ def test_kill_at_every_point_counts_each_segment_once(self):
 
 This plays games, so it stops here until a window is approved. Estimated host time is 30 to 40 minutes. It is a check of the tool and gives no strength evidence: both sides are the published v0.8.1 jar.
 
-- [ ] **Step 1:** Prepare a null match, cap 384 games (6 segments), `8moves_v3.epd`, an unused seed.
+- [ ] **Step 1:** Prepare a null match, cap 384 games (6 segments), `8moves_v3.epd`, seed 20261701 (unused on 2026-12-15), `--max-time-losses 0`.
 - [ ] **Step 2:** `pause` during segment 2, then resume. Expected: exit 2 at the boundary, 0 discards.
 - [ ] **Step 3:** During segment 4, end the supervisor process only, by its own PID. Confirm that a resume is refused while `cutechess-cli` is alive, and let that match finish. Resume. Expected: segment 4 is committed with `recovered: true`.
 - [ ] **Step 4:** During segment 5, stop the match with `match_stop.py` on that segment's log, then resume. Expected: one discard, then a commit on attempt 2.

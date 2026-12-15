@@ -1,0 +1,103 @@
+{
+  "schema": "segmented-sprt/1",
+  "seed": 20261701,
+  "cap_games": 384,
+  "segment_pairs": 32,
+  "elo0": 0.0,
+  "elo1": 5.0,
+  "alpha": 0.05,
+  "beta": 0.05,
+  "max_time_losses": 0,
+  "tc": "5+0.05",
+  "concurrency": 6,
+  "hash": 16,
+  "threads": 1,
+  "new_option": [],
+  "old_option": [],
+  "segment_games": [
+    64,
+    64,
+    64,
+    64,
+    64,
+    64
+  ],
+  "schedule_sha256": "10cb06dfa13cfc22b0346a4c7256e42e666a7f541d7b6d4a90715ef531b952ac",
+  "files": {
+    "new jar": {
+      "file": "engine-uci-0.8.1.jar",
+      "sha256": "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843"
+    },
+    "old jar": {
+      "file": "engine-uci-0.8.1.jar",
+      "sha256": "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843"
+    },
+    "openings file": {
+      "file": "8moves_v3.epd",
+      "sha256": "1f055af431656f09ee6a09d2448e0b876125f78bb7b404fca2031c403a1541e5"
+    },
+    "new parameter file": null,
+    "old parameter file": null,
+    "Cute Chess executable": {
+      "file": "cutechess-cli.exe",
+      "sha256": "8889f9582dc688c567704cf083f6025baf77f791cde903698c70b3420caf5d7e"
+    }
+  },
+  "java_version_line": "openjdk version \"21.0.10\" 2026-01-20 LTS",
+  "tools": {
+    "sprt_linux.py": "7eb7c42c1baf570ba7f6129d568754f0f0360500d041df65338bf2bdd5f6547e",
+    "fixed_count_match.py": "7e61204f0407abdbded5c2c8703633303bd4302acfb78c18bd423501ebf4c6f5",
+    "match_validation.py": "4a2f370404cd396f052da68c928128b3b731dd82bd8ded7984bbdb36110bf3a3",
+    "spsa_tune.py": "7d67997f98ae2421540d553b00c738a3fba253e5f38237b1b1277b377ff0761e",
+    "release-sprt-analyze.py": "4963e3721a8b9dd70a008938ab0e432a3542367cb84933de4c9ece43ffe0d3b0",
+    "segmented_sprt.py": "9b05cba35cf16474b5b8eeac6d8866a58e8838de85c2bd4e3dc9f1b633e24b92"
+  },
+  "arguments": [
+    "-engine",
+    "name=NEW",
+    "cmd={java}",
+    "arg=--add-modules",
+    "arg=jdk.incubator.vector",
+    "arg=-jar",
+    "arg={jar}",
+    "proto=uci",
+    "option.Threads=1",
+    "option.Hash=16",
+    "-engine",
+    "name=OLD",
+    "cmd={java}",
+    "arg=--add-modules",
+    "arg=jdk.incubator.vector",
+    "arg=-jar",
+    "arg={jar}",
+    "proto=uci",
+    "option.Threads=1",
+    "option.Hash=16",
+    "-each",
+    "tc=5+0.05",
+    "-games",
+    "{games}",
+    "-repeat",
+    "-recover",
+    "-resign",
+    "movecount=5",
+    "score=400",
+    "-draw",
+    "movenumber=40",
+    "movecount=8",
+    "score=10",
+    "-concurrency",
+    "6",
+    "-ratinginterval",
+    "10",
+    "-pgnout",
+    "{pgn}",
+    "-openings",
+    "file={openings}",
+    "format=epd",
+    "order=sequential",
+    "plies=4",
+    "-srand",
+    "20261701"
+  ]
+}

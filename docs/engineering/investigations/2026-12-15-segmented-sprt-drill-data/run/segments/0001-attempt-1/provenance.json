@@ -1,0 +1,73 @@
+{
+  "schema": "fixed-count-provenance/1",
+  "authoritative": true,
+  "authoritative_reason": "Native Windows, the platform CLAUDE.md section 6 requires for deciding runs.",
+  "launcher": {
+    "file": "fixed_count_match.py",
+    "sha256": "7e61204f0407abdbded5c2c8703633303bd4302acfb78c18bd423501ebf4c6f5",
+    "git_commit": "fatal: not a git repository (or any of the parent directories): .git"
+  },
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.13.8",
+    "wsl": false,
+    "wsl_distro": null
+  },
+  "java_version_line": "openjdk version \"21.0.10\" 2026-01-20 LTS",
+  "cutechess_version_line": "cutechess-cli 1.5.1",
+  "engines": {
+    "new": {
+      "file": "engine-uci-0.8.1.jar",
+      "sha256": "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843"
+    },
+    "old": {
+      "file": "engine-uci-0.8.1.jar",
+      "sha256": "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843"
+    }
+  },
+  "opening_book": {
+    "file": "openings.epd",
+    "sha256": "03b9e74759a9059215d5ff020cc624393d29a4d795768fb70aeb5cea8890b740"
+  },
+  "parameters": {
+    "tc": "5+0.05",
+    "games": 64,
+    "seed": 20261701,
+    "concurrency": 6,
+    "engine_threads": 1,
+    "opening_order": "sequential",
+    "new_options": [
+      "Hash=16"
+    ],
+    "old_options": [
+      "Hash=16"
+    ]
+  },
+  "argument_array_sha256": "37c55e5d1300e429c6546338a63d96ae0d56c144db5e947659cf0038848f555e",
+  "host": {
+    "cpu_count": 16,
+    "mem_total_kb": null,
+    "swap_total_kb": null,
+    "loadavg": null,
+    "pressure_cpu": null,
+    "pressure_memory": null
+  },
+  "started_utc": "2026-12-15T07:05:05Z",
+  "finished_utc": "2026-12-15T07:07:36Z",
+  "exit_code": 0,
+  "cutechess": {
+    "file": "cutechess-cli.exe",
+    "sha256": "8889f9582dc688c567704cf083f6025baf77f791cde903698c70b3420caf5d7e"
+  },
+  "completion": {
+    "state": "COMPLETE_CAP",
+    "games": 64,
+    "abandoned": 0,
+    "unterminated": 0,
+    "complete_pairs": 32,
+    "reasons": [],
+    "notes": []
+  }
+}

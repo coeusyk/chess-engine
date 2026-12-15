@@ -1,0 +1,89 @@
+{
+  "schema": "fixed-count-provenance/1",
+  "authoritative": true,
+  "authoritative_reason": "Native Windows, the platform CLAUDE.md section 6 requires for deciding runs.",
+  "launcher": {
+    "file": "fixed_count_match.py",
+    "sha256": "7e61204f0407abdbded5c2c8703633303bd4302acfb78c18bd423501ebf4c6f5",
+    "git_commit": "fatal: not a git repository (or any of the parent directories): .git"
+  },
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.13.8",
+    "wsl": false,
+    "wsl_distro": null
+  },
+  "java_version_line": "openjdk version \"21.0.10\" 2026-01-20 LTS",
+  "cutechess_version_line": "cutechess-cli 1.5.1",
+  "engines": {
+    "new": {
+      "file": "engine-uci-0.8.1.jar",
+      "sha256": "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843"
+    },
+    "old": {
+      "file": "engine-uci-0.8.1.jar",
+      "sha256": "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843"
+    }
+  },
+  "opening_book": {
+    "file": "openings.epd",
+    "sha256": "92cb850652d43b36b7a644a560e9646fe3e4efb37d28f3652e2f052e6edadf61"
+  },
+  "parameters": {
+    "tc": "5+0.05",
+    "games": 64,
+    "seed": 20261701,
+    "concurrency": 6,
+    "engine_threads": 1,
+    "opening_order": "sequential",
+    "new_options": [
+      "Hash=16"
+    ],
+    "old_options": [
+      "Hash=16"
+    ]
+  },
+  "argument_array_sha256": "6e3e48d9e818bcde07db66d4d25df6461452bf1efa9a1cd9e7985a6d004325c5",
+  "host": {
+    "cpu_count": 16,
+    "mem_total_kb": null,
+    "swap_total_kb": null,
+    "loadavg": null,
+    "pressure_cpu": null,
+    "pressure_memory": null
+  },
+  "started_utc": "2026-12-15T07:17:02Z",
+  "finished_utc": "2026-12-15T07:17:51Z",
+  "exit_code": 0,
+  "cutechess": {
+    "file": "cutechess-cli.exe",
+    "sha256": "8889f9582dc688c567704cf083f6025baf77f791cde903698c70b3420caf5d7e"
+  },
+  "completion": {
+    "state": "INTERRUPTED",
+    "games": 20,
+    "abandoned": 0,
+    "unterminated": 6,
+    "complete_pairs": 9,
+    "reasons": [
+      "6 game(s) unterminated and no SPRT boundary was reached",
+      "2 orphan opening game(s): the opening pairs are not complete",
+      "20 finished games, fewer than the expected 64"
+    ],
+    "notes": [
+      "stopped on request: 20 finished games in the PGN, 0 finished but never written to it (games none), 0 in flight and discarded (games none)"
+    ]
+  },
+  "stop": {
+    "requested_utc": "2026-12-15T07:17:50Z",
+    "source": "stop file",
+    "delivered_utc": "2026-12-15T07:17:51Z",
+    "cutechess_exit_code": 0,
+    "finished_games_in_log": 20,
+    "finished_games_unrecorded_in_pgn": [],
+    "games_in_flight_discarded": [],
+    "archive_valid": true
+  }
+}
