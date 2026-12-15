@@ -1,0 +1,49 @@
+Full search, node after c4e2 (ply 1, Black to move). One thread, Hash 64, book off, start FEN plus the 22 game moves.
+Source: the temporary trace in trace-searcher.patch, run with -Dtrc.line=c4e2. Only the lines that matter for f8b8 are kept.
+Scores in the NODE, MOVE and RESULT lines are from the side to move at that node (Black), so the White score is the negative.
+a and b are the window of the node. "ord" is the move ordering score (quiet moves: piece-to-square history). "idx" is the move number at the node.
+
+TRC i10 NODE ply=1 depth=9 a=-39 b=11 PV nullPrev=false ext=0 nodes=0
+TRC i10   TT EXACT d=8 s=-14 mv=g4f3 usable=true effDepth=9 cutScore=null
+TRC i10   EVAL static=-15 raw=-47 improving=false inCheck=false
+TRC i10   SINGULAR SINGULAR
+TRC i10   MOVE mi=13 idx=13 f8b8 ord=-1017 quiet=true cap=false killer=false ttMove=false quietsSeen=12 best=-6 alpha=-6 beta=11
+TRC i10     LMR f8b8 table=4 improvingAdj=1 reduction=5 childDepth=8 reducedDepth=3 zeroWindow=(-6,-5)
+TRC i10     LMR reduced result f8b8 score=-161 alpha=-6 -> stays reduced (no re-search)
+TRC i10   END best=-6 bestMove=g4f3 alphaOrig=-39 beta=11 bound=EXACT aborted=false
+
+TRC i11 NODE ply=1 depth=10 a=-31 b=19 PV nullPrev=false ext=0 nodes=0
+TRC i11   TT EXACT d=9 s=-6 mv=g4f3 usable=true effDepth=10 cutScore=null
+TRC i11   EVAL static=-15 raw=-47 improving=false inCheck=false
+TRC i11   SINGULAR NOT_SINGULAR
+TRC i11   MOVE mi=0 idx=0 g4f3 ord=2000000 quiet=false cap=true killer=false ttMove=true
+TRC i11     RESULT g4f3 score=-6 lmr=false childDepth=9 alphaBefore=-31
+TRC i11   MOVE mi=9 idx=9 a8b8 ord=-1796 quiet=true  (same history entry as f8b8: the table is keyed by piece and target square)
+TRC i11     LMR a8b8 table=4 improvingAdj=1 reduction=5 childDepth=9 reducedDepth=4 zeroWindow=(-6,-5)
+TRC i11   MOVE mi=10 idx=10 f8b8 ord=-1796 quiet=true cap=false killer=false ttMove=false quietsSeen=9 best=-6 alpha=-6 beta=19
+TRC i11     LMR f8b8 table=4 improvingAdj=1 reduction=5 childDepth=9 reducedDepth=4 zeroWindow=(-6,-5)
+TRC i11     LMR reduced result f8b8 score=-6 alpha=-6 -> stays reduced (no re-search)
+TRC i11     RESULT f8b8 score=-6 lmr=true fullWindowResearch=false childDepth=9 alphaBefore=-6 bestBefore=-6
+TRC i11   (final) END best=-6 bestMove=g4f3 bound=EXACT
+
+TRC i12 NODE ply=1 depth=11 a=-31 b=19 PV nullPrev=false ext=0 nodes=0
+TRC i12   TT EXACT d=10 s=-6 mv=g4f3 usable=true effDepth=11 cutScore=null
+TRC i12   EVAL static=-15 raw=-47 improving=false inCheck=false
+TRC i12   SINGULAR NOT_SINGULAR
+TRC i12   MOVE mi=35 idx=35 f8b8 ord=-4765 quiet=true cap=false killer=false ttMove=false quietsSeen=34 best=-23 alpha=-23 beta=19
+TRC i12     LMR f8b8 table=6 improvingAdj=1 reduction=7 childDepth=10 reducedDepth=3 zeroWindow=(-23,-22)
+TRC i12     LMR reduced result f8b8 score=-53 alpha=-23 -> stays reduced (no re-search)
+TRC i12   END best=-23 bestMove=f6d6 alphaOrig=-31 beta=19 bound=EXACT aborted=false
+
+TRC i13 NODE ply=1 depth=12 a=-48 b=2 PV nullPrev=false ext=0 nodes=0
+TRC i13   TT EXACT d=11 s=-23 mv=f6d6 usable=true effDepth=12 cutScore=null
+TRC i13   EVAL static=-15 raw=-47 improving=false inCheck=false
+TRC i13   SINGULAR NOT_SINGULAR
+TRC i13   MOVE mi=34 idx=34 f8b8 ord=-5312 quiet=true cap=false killer=false ttMove=false quietsSeen=34 best=-15 alpha=-15 beta=2
+TRC i13     LMR f8b8 table=6 improvingAdj=1 reduction=7 childDepth=11 reducedDepth=4 zeroWindow=(-15,-14)
+TRC i13     LMR reduced result f8b8 score=-15 alpha=-15 -> stays reduced (no re-search)
+TRC i13   END best=-15 bestMove=f6d6 alphaOrig=-48 beta=2 bound=EXACT aborted=false
+
+Root windows (from -Dtrc.root=1): iteration 11 searched c4e2 in window (-19,31) and returned +6 with 1,200 nodes.
+No move at this node was skipped by LMP, futility, SEE or a table cutoff at any of the three iterations: the node is a PV node,
+and the table entry (depth 9 to 11) is an exact entry for g4f3 or f6d6 that does not cut inside the window.
