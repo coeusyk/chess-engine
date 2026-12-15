@@ -728,6 +728,168 @@ class ResolveTests(SupervisorCase):
         self.assertEqual([r["k"] for r in self.bench.state().committed], [1])
 
 
+ABSOLUTE_PATH = re.compile(r"(?<![\w.])(?:/(?:tmp|home|mnt|usr|var|opt|etc)/|[A-Za-z]:[\\/])")
+
+
+class ReportTests(SupervisorCase):
+    def pause_in_segment(self, folder="0002-attempt-1"):
+        real = seg.launch
+
+        def launch(command, out_path):
+            if folder in str(out_path):
+                (self.bench.run_dir / "PAUSE").write_text("pause\n")
+            return real(command, out_path)
+
+        return mock.patch.object(seg, "launch", launch)
+
+    def test_summary_of_a_paused_run_is_interrupted(self):
+        self.bench.prepare()
+        with self.pause_in_segment():
+            self.assertEqual(self.bench.run()[0], 2)
+        data = seg.summary(self.bench.run_dir)
+        state = self.bench.state()
+        self.assertEqual((data["state"], data["games"], data["segments_committed"]), ("INTERRUPTED", 128, 2))
+        self.assertEqual((data["wins"], data["losses"], data["draws"]), self.bench.counts())
+        self.assertAlmostEqual(data["llr"], seg.decide(*self.bench.counts(), json.loads(
+            (self.bench.run_dir / "manifest.json").read_text(encoding="utf-8")))[0])
+        self.assertEqual(data["games_per_session"], {"1": 128})
+        self.assertIn("INTERRUPTED", seg.format_summary(data))
+        self.assertEqual(state.ended, None)
+
+    def test_summary_of_a_finished_run_names_its_decision_and_each_session(self):
+        self.bench.prepare()
+        with self.pause_in_segment():
+            self.assertEqual(self.bench.run()[0], 2)
+        self.assertEqual(self.bench.run(resume=True)[0], 0)
+        data = seg.summary(self.bench.run_dir)
+        self.assertEqual((data["state"], data["games"], data["games_per_session"]), ("CAP", 256, {"1": 128, "2": 128}))
+        self.assertEqual(json.loads((self.bench.run_dir / "summary.json").read_text(encoding="utf-8")), data)
+
+    def test_summary_lists_every_discard_quarantine_resolution_and_recovered_segment(self):
+        self.bench.prepare()
+        self.segment_break("0001-attempt-1:stop,0003-attempt-1:illegal")
+        self.assertEqual(self.bench.run()[0], 2)  # segment 1 is discarded
+        self.assertEqual(self.bench.run(resume=True)[0], 3)  # segment 3 is quarantined
+        seg.resolve(self.bench.run_dir, "replay", "the host ran out of memory")
+        self.assertEqual(self.bench.run(resume=True)[0], 0)
+        data = seg.summary(self.bench.run_dir)
+        self.assertEqual([(d["k"], d["attempt"]) for d in data["discarded"]], [(1, 1)])
+        self.assertEqual([(q["k"], q["attempt"]) for q in data["quarantined"]], [(3, 1)])
+        self.assertEqual([(r["k"], r["resolution"], r["reason"]) for r in data["resolved"]], [(3, "replay", "the host ran out of memory")])
+        self.assertEqual(data["recovered"], [])
+        self.assertEqual(data["state"], "CAP")
+        text = seg.format_summary(data)
+        for word in ("discarded", "quarantined", "resolved"):
+            self.assertIn(word, text)
+
+    def test_summary_of_an_invalid_run_reads_no_counts(self):
+        self.segment_break("0002-attempt-1:illegal")
+        self.bench.prepare()
+        self.assertEqual(self.bench.run()[0], 3)
+        seg.resolve(self.bench.run_dir, "invalid", "an engine played an illegal move")
+        data = seg.summary(self.bench.run_dir)
+        self.assertEqual(data["state"], "INVALID")
+        for key in ("wins", "losses", "draws", "games", "llr", "games_per_session"):
+            self.assertNotIn(key, data)
+        text = seg.format_summary(data)
+        self.assertIn("INVALID", text)
+        self.assertNotIn("LLR", text)
+
+    def test_abandoned_run_cannot_resume(self):
+        self.bench.prepare()
+        with self.pause_in_segment():
+            self.assertEqual(self.bench.run()[0], 2)
+        with self.assertRaises(seg.ConfigError):
+            seg.abandon(self.bench.run_dir, "  ")
+        seg.abandon(self.bench.run_dir, "the candidate was withdrawn")
+        self.assertEqual(self.bench.records()[-1]["state"], "ABANDONED")
+        with mock.patch.object(seg, "launch", side_effect=AssertionError("launched")):
+            code, output = self.bench.run(resume=True)
+        self.assertEqual(code, 1)
+        self.assertIn("ABANDONED", output)
+        data = seg.summary(self.bench.run_dir)
+        self.assertEqual((data["state"], data["abandoned"]), ("INTERRUPTED", True))
+        with self.assertRaises(seg.ConfigError):
+            seg.abandon(self.bench.run_dir, "again")
+
+    def test_summary_and_ledger_contain_no_absolute_path(self):
+        self.bench.prepare()
+        self.segment_break("0001-attempt-1:stop,0003-attempt-1:illegal")
+        self.bench.run()
+        self.bench.run(resume=True)
+        seg.resolve(self.bench.run_dir, "replay", "see /tmp/somewhere/log.txt and C:\\Users\\x\\log.txt")
+        self.bench.run(resume=True)
+        seg.summary(self.bench.run_dir)
+        for name in ("ledger.jsonl", "manifest.json", "summary.json"):
+            text = (self.bench.run_dir / name).read_text(encoding="utf-8")
+            self.assertNotIn(str(self.bench.dir), text, name)
+            self.assertIsNone(ABSOLUTE_PATH.search(text), name)
+        self.assertIsNone(ABSOLUTE_PATH.search(seg.format_summary(seg.summary(self.bench.run_dir))))
+
+    def test_joined_pgn_has_every_committed_game_once(self):
+        self.bench.prepare()
+        self.assertEqual(self.bench.run()[0], 0)
+        joined = seg.rsa.read_pgn((self.bench.run_dir / "match.pgn").read_text(encoding="utf-8"))
+        parts = [g for r in self.bench.state().committed for g in seg.rsa.read_pgn(
+            (self.bench.run_dir / "segments" / f"{r['k']:04d}-attempt-{r['attempt']}" / "match.pgn").read_text(encoding="utf-8"))]
+        key = lambda g: (seg.position_key(g["FEN"]), g["White"], g["Result"], g["GameStartTime"])  # noqa: E731
+        self.assertEqual(len(joined), 256)
+        self.assertEqual([key(g) for g in joined], [key(g) for g in parts])
+
+    def test_the_command_line_covers_every_command(self):
+        def main(*argv):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                code = seg.main(list(argv))
+            return code, out.getvalue()
+
+        self.segment_break("0002-attempt-1:illegal")
+        run_dir = ["--run-dir", str(self.bench.run_dir)]
+        files = ["--new", str(self.bench.new), "--old", str(self.bench.old), "--openings-file", str(self.bench.book)]
+        self.assertEqual(main("prepare", *run_dir, *files, "--seed", "11", "--cap-games", "256", "--max-time-losses", "0")[0], 0)
+        self.assertEqual(main("prepare", *run_dir, *files, "--seed", "11", "--cap-games", "256", "--max-time-losses", "0")[0], 1)
+        self.assertEqual(main("pause", *run_dir)[0], 0)
+        self.assertTrue((self.bench.run_dir / "PAUSE").exists())
+        self.assertEqual(main("run", *run_dir, *files)[0], 2)  # the pause requested before the first segment is taken at once
+        self.assertEqual(main("run", *run_dir, *files, "--resume")[0], 3)
+        code, output = main("summary", *run_dir)
+        self.assertEqual(code, 0)
+        self.assertIn("INTERRUPTED", output)
+        self.assertEqual(main("resolve", *run_dir, "--replay", "--reason", "a cause outside both engines")[0], 0)
+        self.assertEqual(main("run", *run_dir, *files, "--resume")[0], 0)
+        self.assertEqual(main("abandon", *run_dir, "--reason", "too late")[0], 1)  # a decided run is not abandoned
+
+    def test_wsl_refuses_to_write_a_ledger_on_a_windows_drive(self):
+        self.bench.prepare()
+        mount = self.bench.dir / "mnt"
+        windows_run = mount / "c" / "run"
+        shutil.copytree(self.bench.run_dir, windows_run)
+        with mock.patch.object(seg, "WINDOWS_MOUNT", mount), mock.patch.object(seg.sprt_linux, "is_wsl", return_value=True):
+            args = self.bench.prepare_args(run_dir=mount / "c" / "other")
+            with self.assertRaises(seg.ConfigError):
+                seg.prepare(args, Path(args.run_dir))
+            self.assertFalse((mount / "c" / "other").exists())
+            code, output = self.bench.run(run_dir=windows_run)
+            self.assertEqual(code, 1)
+            self.assertIn("/mnt", output)
+            for call in (lambda: seg.resolve(windows_run, "replay", "a reason"), lambda: seg.abandon(windows_run, "a reason")):
+                with self.assertRaises(seg.ConfigError):
+                    call()
+            before = (windows_run / "ledger.jsonl").read_bytes()
+            seg.pause(windows_run)
+            self.assertTrue((windows_run / "PAUSE").exists())
+            printed = io.StringIO()
+            with contextlib.redirect_stdout(printed):
+                self.assertEqual(seg.main(["summary", "--run-dir", str(windows_run)]), 0)
+            self.assertIn("INTERRUPTED", printed.getvalue())
+            self.assertFalse((windows_run / "summary.json").exists())  # printed, not written
+            self.assertEqual((windows_run / "ledger.jsonl").read_bytes(), before)
+        with mock.patch.object(seg, "WINDOWS_MOUNT", mount), mock.patch.object(seg.sprt_linux, "is_wsl", return_value=False), \
+                contextlib.redirect_stdout(io.StringIO()):
+            seg.main(["summary", "--run-dir", str(windows_run)])  # outside WSL a folder below that path is an ordinary one
+            self.assertTrue((windows_run / "summary.json").exists())
+
+
 class LiveMatchTests(unittest.TestCase):
     """The real live_matches, which the other tests replace."""
 

@@ -1,0 +1,102 @@
+# Segmented SPRT (#403)
+
+Script: `tools/segmented_sprt.py`. Tests: `tools/tests/test_segmented_sprt.py`, with the match double `tools/tests/sim_cutechess.py`. Plan: `docs/superpowers/plans/2026-12-15-segmented-sprt-supervisor.md`. Assessment: `docs/engineering/investigations/2026-12-15-resumable-sprt-feasibility.md`, with its correction of the same day.
+
+Status: implemented and tested against the match double only. The native interruption drill (Task 6 of the plan) has not been run, so a segmented SPRT is not yet usable for a deciding result. Using it for one needs a passed drill and an owner decision that adds the supervisor to `CLAUDE.md` section 6. The preregistration of such a run names the supervisor, the schedule hash and the segment size before the first game. A running ordinary SPRT is never converted.
+
+## 1. What it does
+
+An SPRT is played as a fixed sequence of short matches called segments. The default segment is 32 opening pairs (64 games), and the default cap is 10,000 games, which is 156 segments of 64 games and one of 16. Cute Chess 1.5.1 has no resume, so the supervisor stops between matches, where nothing is in flight, and continues from a ledger.
+
+- `prepare` orders the opening book once with the run seed into `schedule.epd` and writes `manifest.json`. Each segment plays its own slice of that schedule, written to `openings.epd` in the attempt folder and played with the existing `--opening-order sequential`. Every opening pair is therefore played once.
+- `run` plays segment after segment through the unchanged `tools/fixed_count_match.py`. A segment is counted only after its archive has been validated, by one fsynced line in `ledger.jsonl`. The ledger is the only state.
+- The statistic is the Cute Chess LLR of `tools/release-sprt-analyze.py` evaluated on the summed counts of the committed segments. The bounds are inclusive. A bound beats the cap.
+
+The defaults are elo0 0, elo1 5, alpha and beta 0.05 (bounds +/-2.9444), 5+0.05, concurrency 6, Hash 16 and Threads 1. Everything given to `prepare` is fixed from then on and recorded in the manifest, together with the SHA-256 of both jars, the optional parameter files, the book, the schedule, the Cute Chess executable, the Java version line, the argument array (with every local path replaced by a placeholder) and each tool the run depends on. A session whose files differ from the manifest is refused, and the message names every item that changed.
+
+`prepare` requires `--max-time-losses N`, the limit for the whole run from its preregistration. There is no default. The SPRTs and screens of Phase 24 registered no time loss (0), and the SPSA loop allowed one per iteration.
+
+## 2. What may be claimed
+
+State these limits next to any number from a segmented run. Do not write "statistically equivalent" without them.
+
+| Situation | What holds |
+|---|---|
+| Same counts | The LLR is the function Cute Chess 1.5.1 evaluates (trinomial, Jeffreys +0.5, estimated draw Elo). It matches the printed value to its two decimals on the archived runs |
+| Checking every 64 games and not every game | Simulated only: true Elo 0 and +5, bounds [0, 5], cap 10,000, independent pairs drawn from the #475 distribution, 2,000 trials per cell. Wrong decisions were about 0.02 in both cases, against a nominal 0.05. Other bounds, caps or draw rates are not covered |
+| Pause at a segment boundary | Adds no selection, because the segment in flight is finished and counted. Holds while segments are independent and the run is later continued |
+| Abrupt interruption, discard, replay | Not exactly unbiased. The expected committed total shifts by -Cov(score, duration) / E[duration] per interruption, estimated at 0.004 score points and 0.0002 LLR on the #475 data (`length_bias.py`) |
+| Quarantined segment | Not in the statistic. A replay is valid only when the cause lies outside both engines. If the engines caused it, the run is invalid and is not read, because replaying would hide a defect that may depend on the opening |
+| Paused and never continued | Not a result. It is reported as `INTERRUPTED` with its counts and LLR |
+| Host conditions | Not modelled. Sessions on different days can differ in load and memory. Counts are reported per session so that a difference is visible |
+| Test conditions | Not identical to one long match. Engine JVMs restart with every segment, so more games start on a cold JIT. This affects both sides, but its effect on a given candidate is not measured. A segmented run is never pooled with an ordinary one |
+
+Expect a lower game rate. #480 took 2.57 s per game in its 64-game tuning matches on WSL2 and 2.30 s per game in its 10,000-game SPRT on native Windows. The 12 percent gap mixes the platform with the cost of segments, so the drill has to measure the cost on one platform.
+
+## 3. Commands
+
+Every command takes `--run-dir`.
+
+| Command | Effect |
+|---|---|
+| `prepare` | Needs `--new`, `--old`, `--openings-file`, `--seed` and `--max-time-losses`. Writes the schedule, the manifest and the first ledger record. Never overwrites a prepared folder. Plays nothing |
+| `run [--resume]` | Plays segments until a bound or the cap is reached, a pause is requested, a segment is stopped from outside, or a segment is quarantined. Takes the same `--new`, `--old` and `--openings-file` files again, because the manifest holds names and hashes and no path. `--resume` is needed once the ledger holds a session |
+| `pause` | Creates `PAUSE`. The segment in play is finished and counted, then the run stops with status 2 |
+| `resolve (--replay \| --invalid) --reason TEXT` | Records the decision on an open quarantine |
+| `abandon --reason TEXT` | Ends a run that will not be continued. It is reported as `INTERRUPTED` and cannot be resumed |
+| `summary` | Prints and writes `summary.json` |
+
+Exit status of `run`: 0 decided (or already ended), 2 paused or stopped, 3 halted on a quarantined segment, 1 refused. A decision at a boundary wins over a pending pause, so a `PAUSE` requested during the segment that reaches a bound does not pause the run.
+
+## 4. Running a session
+
+Each session goes through `tools/run_with_monitor.py` with its own `--out-dir`, because a reused one overwrites `preflight.json`, and with the match memory floor of 8,192 MiB. The hard stop of `launch.sh` calls `pause`.
+
+A native run keeps today's layout. `launch.sh` and `run_with_monitor.py` run under WSL, and the command they wrap is the Windows Python running `segmented_sprt.py run` on a Windows path, so the ledger is written by Windows on its own file system. Under WSL, the commands that write the ledger (`prepare`, `run`, `resolve`, `abandon`) refuse a run folder below `/mnt`, because locking and fsync there are not verified. `pause` and `summary` accept it. `pause` only creates the `PAUSE` file, and `summary` prints without writing `summary.json`.
+
+Only one supervisor holds a run at a time (a lock on the ledger), and nothing is ever played beside another match.
+
+## 5. After an interruption
+
+A resume does the following in this order and refuses at the first failure: takes the lock, checks the identity of every file against the manifest, refuses while any `cutechess-cli` is alive (the process list is read with `pgrep` on Linux and `tasklist` on Windows, and under WSL both; a list that cannot be read counts as alive; nothing is ever signalled or stopped), sets aside a torn last ledger line as `ledger.jsonl.torn-N`, checks the recorded hash of every committed file, and then settles the segment that was started and has no outcome.
+
+| Archive of the segment in flight | Action |
+|---|---|
+| Valid and complete | Committed with `recovered: true`. Its finished games are not discarded |
+| Cut short, no validity problem | Discarded with its reason and file hashes, then the same slice is replayed as the next attempt in a new folder |
+| Any validity problem, complete or cut short | Quarantined |
+| Complete, but failing another check | Quarantined |
+| Cut short, and already discarded once | Quarantined as "interrupted twice" |
+
+A stop delivered to the launcher during a segment (`match_stop.py` on that segment's log) discards the segment in the same way and exits with status 2.
+
+No attempt folder is ever deleted, overwritten or reused.
+
+## 6. Quarantine
+
+A segment is valid evidence only when it is a complete match of exactly its slice, played with exactly the registered files and arguments, with no illegal move, no abandoned or disconnected game and no time loss that takes the run above its registered limit. A time loss within the limit is an ordinary result. Anything else is quarantined: the evidence is kept, the segment is not counted, and nothing more is played until it is resolved.
+
+The halt message, the ledger and the summary give the reasons and the files. They never give the score of a quarantined segment, so that the resolution is not made on the result.
+
+The owner resolves a quarantine, on the cause shown by the logs.
+
+- `--replay` needs a cause outside both engines, for example the host shutting down. The same openings are played again in a new attempt folder.
+- An illegal move or a crash of either engine with no such cause means `--invalid`. The run ends as `INVALID`, is reported as such and its counts are not read.
+
+A host shutdown can kill the engines before Cute Chess, so that the archive shows disconnects that look like an engine crash (#296). Such a segment is quarantined, and only a written external cause allows its replay. There is no resolution that counts a quarantined segment.
+
+## 7. Report
+
+`summary` gives the state, the counts, the LLR, the bounds, the games per session, and every discard, quarantine, resolution and recovered segment. Only `H1`, `H0` and `CAP` are results. A run that was paused and never continued, or abandoned, is `INTERRUPTED` whatever its LLR. An `INVALID` run is reported as such, without counts.
+
+At the end of a decided run the committed PGNs are joined in segment order into `match.pgn` for the existing reporting scripts. `match_validation.py` cannot classify the joined file, because there is no single log, so the per-segment verdicts are the evidence.
+
+## 8. Run folder
+
+`manifest.json`, `schedule.epd`, `ledger.jsonl`, `PAUSE` (only while a pause is requested), `segments/NNNN-attempt-M/` (`openings.epd`, `match.log`, `match.pgn`, `provenance.json`, `arguments.json`, `launcher.out`), and at the end `match.pgn` and `summary.json`. The manifest, the ledger and the summary hold no absolute path. `arguments.json`, `match.log` and `launcher.out` are written by the launcher and Cute Chess and do hold local paths, as they do in every other run folder.
+
+## 9. Not covered
+
+- A real power loss is not part of the drill. Its handling rests on fsync and the torn-tail tests.
+- The host can end a session without telling the supervisor. The ledger shows the gap as a segment that was started and has no outcome.
+- Fastchess and pair-based SPRT models are out of scope. The assessment explains why.

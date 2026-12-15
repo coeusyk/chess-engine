@@ -182,8 +182,25 @@ def check_settings(args: argparse.Namespace) -> None:
             raise ConfigError(f"engine option {name} names a local file, which a segmented run does not support")
 
 
+WINDOWS_MOUNT = Path("/mnt")
+
+
+def on_windows_drive(run_dir: Path) -> bool:
+    here = run_dir.resolve()
+    return os.name != "nt" and sprt_linux.is_wsl() and WINDOWS_MOUNT in (here, *here.parents)
+
+
+def refuse_windows_drive(run_dir: Path) -> None:
+    """Locking and fsync below /mnt under WSL are not verified, so a command that writes the ledger refuses such a folder.
+    The native layout runs the Windows Python on a Windows path instead, and `pause` and `summary` are allowed here."""
+    if on_windows_drive(run_dir):
+        raise ConfigError("under WSL a ledger below /mnt is refused, because locking and fsync there are not verified: run the "
+                          "Windows Python on a Windows path, or use a folder on the WSL file system")
+
+
 def prepare(args: argparse.Namespace, run_dir: Path) -> Dict[str, Any]:
     """Writes schedule.epd, manifest.json and the first ledger record. Nothing is played."""
+    refuse_windows_drive(run_dir)
     if any((run_dir / name).exists() for name in ("manifest.json", "schedule.epd", LEDGER, "segments")):
         raise ConfigError("the run folder is already prepared: a run is never overwritten")
     check_settings(args)
@@ -597,6 +614,7 @@ def resolve(run_dir: Path, resolution: str, reason: str) -> None:
     reason = scrub(reason, max(len(reason), 1)).strip()
     if resolution not in ("replay", "invalid") or not reason:
         raise ConfigError("a resolution is replay or invalid, and needs a written reason")
+    refuse_windows_drive(run_dir)
     handle = lock(run_dir / LEDGER)
     try:
         log = RunLog(run_dir / LEDGER)
@@ -609,9 +627,96 @@ def resolve(run_dir: Path, resolution: str, reason: str) -> None:
         log.append("quarantine_resolved", k=q["k"], attempt=q["attempt"], resolution=resolution, reason=reason)
         if resolution == "invalid":
             log.append("run_end", state="INVALID", reason="the run is invalid and its counts are not read: " + reason)
+            write_summary(run_dir)
         say(f"Segment {q['k']} attempt {q['attempt']} was resolved as {resolution}.")
     finally:
         handle.close()
+
+
+def abandon(run_dir: Path, reason: str) -> None:
+    """Ends a run that will not be continued. It is reported as INTERRUPTED, with its counts, and cannot be resumed."""
+    reason = scrub(reason, max(len(reason), 1)).strip()
+    if not reason:
+        raise ConfigError("abandoning a run needs a written reason")
+    refuse_windows_drive(run_dir)
+    handle = lock(run_dir / LEDGER)
+    try:
+        log = RunLog(run_dir / LEDGER)
+        repair_tail(log.path)
+        state = read_state(log.records())
+        if state.ended:
+            raise ConfigError(f"the run already ended in {state.ended['state']}")
+        manifest = load_manifest(run_dir)
+        llr, _ = decide(state.wins, state.losses, state.draws, manifest)
+        log.append("run_end", state="ABANDONED", wins=state.wins, losses=state.losses, draws=state.draws, llr=llr, reason=reason)
+        write_summary(run_dir)
+        say("The run was abandoned. It is reported as INTERRUPTED and cannot be continued.")
+    finally:
+        handle.close()
+
+
+def pause(run_dir: Path) -> None:
+    """Asks the running supervisor to stop at the next segment boundary. Only creates the PAUSE file, so it may be used on
+    a run folder that is not writable as a ledger (under WSL, the hard stop of a native run calls it from there)."""
+    load_manifest(run_dir)
+    (run_dir / "PAUSE").write_text("pause requested\n", encoding="utf-8")
+    say("A pause is requested: the segment in play is finished and counted, then the run stops.")
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# Report
+# ----------------------------------------------------------------------------------------------------------------
+
+def summary(run_dir: Path) -> Dict[str, Any]:
+    """The state of a run. Only H1, H0 and CAP are results: a run that was paused and never continued, or abandoned, is
+    INTERRUPTED whatever its LLR, and an INVALID run is not read at all."""
+    manifest = load_manifest(run_dir)
+    records = RunLog(run_dir / LEDGER).records()
+    state = read_state(records)
+    ended = state.ended["state"] if state.ended else None
+    shown = ended if ended in ("H1", "H0", "CAP", "INVALID") else "INTERRUPTED"
+    data: Dict[str, Any] = {
+        "state": shown, "abandoned": ended == "ABANDONED", "segments_committed": len(state.committed),
+        "segments_planned": len(manifest["segment_games"]),
+        "discarded": [{"k": r["k"], "attempt": r["attempt"], "reason": r["reason"]} for r in records if r["event"] == "segment_discarded"],
+        "quarantined": [{"k": r["k"], "attempt": r["attempt"], "reasons": r["reasons"]} for r in records if r["event"] == "segment_quarantined"],
+        "resolved": [{"k": r["k"], "attempt": r["attempt"], "resolution": r["resolution"], "reason": r["reason"]}
+                     for r in records if r["event"] == "quarantine_resolved"],
+        "recovered": [r["k"] for r in state.committed if r["recovered"]],
+        "open_quarantine": state.quarantined and {"k": state.quarantined["k"], "attempt": state.quarantined["attempt"]}}
+    if shown != "INVALID":
+        per_session: Dict[str, int] = {}
+        for r in state.committed:
+            per_session[str(r["session"])] = per_session.get(str(r["session"]), 0) + r["wins"] + r["losses"] + r["draws"]
+        data.update(wins=state.wins, losses=state.losses, draws=state.draws, games=state.games, time_losses=state.time_losses,
+                    llr=decide(state.wins, state.losses, state.draws, manifest)[0],
+                    lower_bound=math.log(manifest["beta"] / (1 - manifest["alpha"])),
+                    upper_bound=math.log((1 - manifest["beta"]) / manifest["alpha"]), games_per_session=per_session)
+    return data
+
+
+def format_summary(data: Mapping[str, Any]) -> str:
+    lines = [f"state {data['state']}" + (" (abandoned)" if data["abandoned"] else "")
+             + f", {data['segments_committed']} of {data['segments_planned']} segments committed"]
+    if data["state"] == "INVALID":
+        lines.append("the run is invalid and its counts are not read")
+    else:
+        lines += [f"games {data['games']}: wins {data['wins']}, losses {data['losses']}, draws {data['draws']}, time losses {data['time_losses']}",
+                  f"LLR {data['llr']:.3f}, bounds {data['lower_bound']:.3f} and {data['upper_bound']:.3f}",
+                  "games per session: " + ", ".join(f"{s}: {n}" for s, n in data["games_per_session"].items())]
+    if data["state"] == "INTERRUPTED":
+        lines.append("INTERRUPTED is not a result, whatever the LLR")
+    lines += [f"discarded segment {d['k']} attempt {d['attempt']}: {d['reason']}" for d in data["discarded"]]
+    lines += [f"quarantined segment {q['k']} attempt {q['attempt']}: {'; '.join(q['reasons'])}" for q in data["quarantined"]]
+    lines += [f"resolved segment {r['k']} attempt {r['attempt']} as {r['resolution']}: {r['reason']}" for r in data["resolved"]]
+    lines += [f"recovered segment {k} (finished before an interruption and committed on resume)" for k in data["recovered"]]
+    if data["open_quarantine"]:
+        lines.append(f"segment {data['open_quarantine']['k']} is quarantined: nothing is played until it is resolved")
+    return "\n".join(lines)
+
+
+def write_summary(run_dir: Path) -> None:
+    sprt_linux.write_json(run_dir / "summary.json", summary(run_dir))
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -633,6 +738,7 @@ def finish(manifest: Mapping[str, Any], run_dir: Path, log: RunLog, state: State
     (run_dir / "match.pgn").write_bytes(joined)
     log.append("run_end", state=outcome, wins=state.wins, losses=state.losses, draws=state.draws, llr=llr, reason=END_REASONS[outcome])
     (run_dir / "PAUSE").unlink(missing_ok=True)
+    write_summary(run_dir)
     say(f"The run ended in {outcome} ({END_REASONS[outcome]}): {state.games} games, LLR {llr:.3f}.")
 
 
@@ -647,6 +753,7 @@ def halt_message(state: State, llr: float) -> str:
 def run(args: argparse.Namespace, run_dir: Path) -> int:
     """0 decided, 2 paused, 3 halted on a quarantined segment, 1 refused."""
     try:
+        refuse_windows_drive(run_dir)
         manifest = load_manifest(run_dir)
         handle = lock(run_dir / LEDGER)
         try:
@@ -750,4 +857,46 @@ def build_parser() -> argparse.ArgumentParser:
             s.add_argument("--threads", type=int, default=1)
             s.add_argument("--new-option", action="append", default=[], metavar="NAME=VALUE")
             s.add_argument("--old-option", action="append", default=[], metavar="NAME=VALUE")
+    s = sub.add_parser("resolve", help="Record the decision of a person on the open quarantine.")
+    s.add_argument("--run-dir", required=True)
+    way = s.add_mutually_exclusive_group(required=True)
+    way.add_argument("--replay", action="store_true", help="The cause lies outside both engines: play the same openings again.")
+    way.add_argument("--invalid", action="store_true", help="The engines may be the cause: the run ends unread.")
+    s.add_argument("--reason", required=True, help="The written reason, from the logs.")
+    s = sub.add_parser("abandon", help="End a run that will not be continued.")
+    s.add_argument("--run-dir", required=True)
+    s.add_argument("--reason", required=True)
+    for name, text in (("pause", "Stop at the next segment boundary."), ("summary", "Print and write the state of a run.")):
+        sub.add_parser(name, help=text).add_argument("--run-dir", required=True)
     return parser
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    args = build_parser().parse_args(argv)
+    run_dir = Path(args.run_dir)
+    try:
+        if args.command == "run":
+            return run(args, run_dir)
+        if args.command == "prepare":
+            manifest = prepare(args, run_dir)
+            say(f"Prepared {len(manifest['segment_games'])} segments for a cap of {manifest['cap_games']} games. "
+                f"Schedule SHA-256 {manifest['schedule_sha256']}.")
+        elif args.command == "resolve":
+            resolve(run_dir, "replay" if args.replay else "invalid", args.reason)
+        elif args.command == "abandon":
+            abandon(run_dir, args.reason)
+        elif args.command == "pause":
+            pause(run_dir)
+        else:
+            data = summary(run_dir)
+            say(format_summary(data))
+            if not on_windows_drive(run_dir):
+                write_summary(run_dir)
+    except ConfigError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
