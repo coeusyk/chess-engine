@@ -2,6 +2,7 @@ package coeusyk.game.chess.tuner;
 
 import coeusyk.game.chess.core.bitboard.AttackTables;
 import coeusyk.game.chess.core.eval.Attacks;
+import coeusyk.game.chess.core.eval.Kpk;
 import coeusyk.game.chess.core.eval.MopUp;
 import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.models.Piece;
@@ -26,6 +27,9 @@ import java.util.List;
  * production and inactive under a candidate, or the reverse. This bears on #411 criterion 2. It was left out before
  * #411, which made the tuner differ from the production evaluator by 49 to 52 cp on the positions where it is
  * active (14.2 percent of {@code data/quiet-labeled.epd}).
+ *
+ * <p>King and pawn against king follows the production table the same way ({@link #kpk}): a draw is 0 without any
+ * feature, and a win adds a fixed offset.
  */
 public final class TunerEvaluator {
 
@@ -174,6 +178,15 @@ public final class TunerEvaluator {
         throw new IllegalArgumentException("cannot compute mop-up for " + pos.getClass().getName());
     }
 
+    /**
+     * The production king and pawn against king knowledge: 0 for a draw, a fixed offset on {@code score} for a win, and
+     * {@code score} itself for every other position. Like mop-up it has no parameter, so a drawn ending has no gradient.
+     */
+    static int kpk(PositionData pos, int score) {
+        return Kpk.adjust(pos.getWhiteOccupancy() | pos.getBlackOccupancy(), pos.getWhiteKing(), pos.getBlackKing(),
+                pos.getWhitePawns(), pos.getBlackPawns(), Piece.isWhite(pos.getActiveColor()), score);
+    }
+
     // =========================================================================
     // Public API
     // =========================================================================
@@ -287,7 +300,8 @@ public final class TunerEvaluator {
         // --- Hanging piece penalty (applied after phase interpolation, like tempo) ---
         score += hangingPenalty(pos, params);
 
-        return score;
+        // --- King and pawn against king: exact win or draw, no parameter of its own ---
+        return kpk(pos, score);
     }
 
     /**
@@ -962,6 +976,12 @@ public final class TunerEvaluator {
      */
     static PositionFeatures buildFeatures(PositionData pos, float outcome) {
         int phase     = computePhase(pos);
+        int kpkScore  = kpk(pos, 1);
+        if (kpkScore == 0) {
+            // A drawn king and pawn ending scores 0 whatever the parameters are.
+            return new PositionFeatures(outcome, phase, new short[0], new float[0], (short) 0, (short) 0, (short) 0,
+                    (short) 0, (short) 0, (short) 0, (short) 0, (short) 0, 0.0f, (byte) 0, (byte) 0, (byte) 0, (byte) 0, 0.0f);
+        }
         float mgTaper = (float) phase / TOTAL_PHASE;
         float egTaper = 1.0f - mgTaper;
 
@@ -1039,7 +1059,7 @@ public final class TunerEvaluator {
                 oppMgTaper,
                 (byte) ksData[9],  (byte) ksData[10],
                 (byte) ksData[11], (byte) ksData[12],
-                mopUpOffset);
+                mopUpOffset + (kpkScore - 1));
     }
 
     /** Pieces bitboard accessor by type and color (feature extraction helper). */

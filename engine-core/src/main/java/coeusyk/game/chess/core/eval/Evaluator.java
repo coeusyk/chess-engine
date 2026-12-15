@@ -276,6 +276,10 @@ public class Evaluator {
         // --- Hanging piece penalty (undefended attacked non-king pieces) ---
         score += hangingPenalty(board, attackedByWhite, attackedByBlack);
 
+        // --- King and pawn against king: exact win or draw ---
+        score = Kpk.adjust(allOccupancy, board.getWhiteKing(), board.getBlackKing(), board.getWhitePawns(),
+                board.getBlackPawns(), Piece.isWhite(board.getActiveColor()), score);
+
         return Piece.isWhite(board.getActiveColor()) ? score : -score;
     }
 
@@ -371,7 +375,9 @@ public class Evaluator {
         int tempo = Piece.isWhite(board.getActiveColor()) ? EvalParams.TEMPO : -EvalParams.TEMPO;
         int hanging = hangingPenalty(board, attackedByWhite, attackedByBlack);
 
-        int rawScore = interpolated + pap + tempo + hanging;
+        int terms = interpolated + pap + tempo + hanging;
+        int rawScore = Kpk.adjust(allOcc, board.getWhiteKing(), board.getBlackKing(), board.getWhitePawns(),
+                board.getBlackPawns(), Piece.isWhite(board.getActiveColor()), terms);
         int finalScore = Piece.isWhite(board.getActiveColor()) ? rawScore : -rawScore;
 
         String fmt = "  %-18s mg=%+5d  eg=%+5d";
@@ -397,6 +403,7 @@ public class Evaluator {
         sb.append(String.format(fmtFlat, "pawn-atk taper", pap)).append('\n');
         sb.append(String.format(fmtFlat, "tempo", tempo)).append('\n');
         sb.append(String.format(fmtFlat, "hanging", hanging)).append('\n');
+        sb.append(String.format(fmtFlat, "KPK table", rawScore - terms)).append('\n');
         sb.append(String.format("  %-18s %+d cp  (side-to-move relative)", "final", finalScore));
         return sb.toString();
     }

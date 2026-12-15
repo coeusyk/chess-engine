@@ -34,8 +34,10 @@ class NodeCountRegressionTest {
         // to 5536 and the third from 6669 to 9579, the other three, the moves and the scores did not change.
         // A passed pawn blocked by an enemy piece keeps half of its rank bonus (BlockedPasserTest): the second count moved from
         // 1274 to 1278, the fourth from 2729 to 3893 and the fifth from 2056 to 1467; the first and third did not move.
+        // The second position is king and pawn against king. Exact knowledge (Kpk) moved its count from 1278 to 1052, and the move
+        // from e2e4, which throws the win away in Syzygy, to e1d2, which keeps it. The other four did not move.
         5536,
-        1278,
+        1052,
         9579,
         3893,
         1467,
@@ -48,7 +50,7 @@ class NodeCountRegressionTest {
      */
     private static final int[][] EXPECTED_MOVE_AND_SCORE = {
         {52, 36, 25},
-        {52, 36, 122},
+        {60, 51, 520},
         {33, 49, -48},
         {24, 16, 0},
         {11, 51, 1581},

@@ -187,8 +187,10 @@ class SearchRegressionTest {
             //     e1e2 (king toward d2/e2 approach corridor) becomes preferred. Both e1d2 and e1e2 win.
             //     Reverted 2026-04-10: eval-mode PSTs reverted (issue #141 post-mortem); depth-8
             //     preference returns to e1d2. Both e1d2 and e1e2 are equivalent king advances.
-            Arguments.of("P1",  P1_FEN,  "e1d2"),
-            Arguments.of("P2",  P2_FEN,  "d4d5"),
+            // KPK table: a draw in Syzygy, so every move that keeps it scores 0 and the first one stays. e1e2 keeps it.
+            Arguments.of("P1",  P1_FEN,  "e1e2"),
+            // KPK table: a draw in Syzygy, so every move that keeps it scores 0 and the first one stays. c4c3 keeps it.
+            Arguments.of("P2",  P2_FEN,  "c4c3"),
             // P3: 8/8/8/8/4k3/8/3PK3/8 — Ke2+Pd2 vs Ke4. Both d2d3 (pawn advance) and e2f2
             //     (king sidestep) win. Draw detection penalises king-cycling paths from e2f2;
             //     engine prefers d2d3 to avoid repetitions in the search subtree.
@@ -236,8 +238,10 @@ class SearchRegressionTest {
             // The blockade correction (a passed pawn blocked by an enemy piece keeps half its rank bonus) moves the depth-8
             // choice to b4b5. The depth probe agrees that all the pawn and king moves win: depth 8 b4b5 +317, depth 12 c4c5 +403,
             // depth 14 c1c2 +485 (c1d2 +327, +425, +493 before).
-            Arguments.of("P5",  P5_FEN,  "b4b5"),
-            Arguments.of("P6",  P6_FEN,  "f4f5"),
+            // KPK table: lines that lose one pawn are now judged exactly, which moves the depth-8 choice to c1c2 (+353). Both win in Syzygy.
+            Arguments.of("P5",  P5_FEN,  "c1c2"),
+            // KPK table: a draw in Syzygy, so every move that keeps it scores 0 and the first one stays. e4e3 keeps it.
+            Arguments.of("P6",  P6_FEN,  "e4e3"),
             // P7: 8/3P4/8/8/8/8/8/3K1k2 — Kd1+Pd7 vs Kf1. d7d8q (immediate promotion)
             //     and d1d2 (king advance toward f1 before promoting) both win. d7d8q gains
             //     a queen at once; d1d2 brings the king one step closer for the KQK mate
@@ -250,7 +254,9 @@ class SearchRegressionTest {
             //     below the promotion, where White has a queen, so the choice moved and the winning evaluation did not.
             //     A PV node no longer returns an exact table score from inside its window (#267), which moved
             //     the depth-8 choice back to d7d8q. Both moves win, so the winning evaluation did not change.
-            Arguments.of("P7",  P7_FEN,  "d7d8q"),
+            //     KPK table: d1d2 again at depth 8 (1276 cp). At depths 9 and 10 it plays d7d8q
+            //     (1301 and 1323 cp). Both win in Syzygy.
+            Arguments.of("P7",  P7_FEN,  "d1d2"),
             // P8: 8/8/8/8/6k1/8/6PP/6K1 — Kg1+Pg2h2 vs Kg4. Both g1f2 (king activation)
             //     and h2h3 (pawn advance) win in K+2P vs K. Draw detection penalises cycles
             //     that keep the king on g1, making g1f2 score higher at depth 8.
@@ -287,7 +293,8 @@ class SearchRegressionTest {
             // to e3f3 with the same score and PV as the control.
             // The blockade correction moves the depth-8 choice to the mirror-equivalent e3d3 (the base build also plays e3d3
             // at depths 12 and 14, +233 both).
-            Arguments.of("P10", P10_FEN, "e3d3"),
+            // KPK table: a draw in Syzygy, so every move that keeps it scores 0 and the first one stays. e3f3 mirrors e3d3.
+            Arguments.of("P10", P10_FEN, "e3f3"),
             // Endgame
             // E1: 4k3/8/8/8/8/8/8/4KQ2 — KQ vs K. f1f6 (queen to 6th rank, restricts
             //     BK to ranks 7-8) is a textbook technique; f1b5 also wins. Tuned eval
@@ -360,7 +367,8 @@ class SearchRegressionTest {
             //     e4f4 preference confirmed preserved under final production params.
             //     The blockade correction moves the depth-8 choice to the mirror-equivalent e4d4 (the base build also plays
             //     e4d4 at depths 12 and 14, +218 both).
-            Arguments.of("E4",  E4_FEN,  "e4d4"),
+            // KPK table: a draw in Syzygy, so every move that keeps it scores 0 and the first one stays. e4f4 mirrors e4d4.
+            Arguments.of("E4",  E4_FEN,  "e4f4"),
             // Phase 21 PVS chooses Ra6 at depths 8 and 9 (scores +844/+876 versus +989/+1768
             // for Ra2-e2). Its depth-9 PV is truncated to this one legal move. At depth 10
             // the candidate returns to Ra2-e2, 44 cp below the control's Ke1-f1.
@@ -374,7 +382,8 @@ class SearchRegressionTest {
             //     Both pawn advances are correct; c4c5 updated as new preferred order.
             //     Updated Phase 9B #113: LMR formula update (log2-based, moveIndex >= 4) shifts
             //     depth-8 reduction pattern; b4b5 becomes preferred. Both b4b5 and c4c5 win.
-            Arguments.of("E6",  E6_FEN,  "b4b5"),
+            //     KPK table: c4c5 at depth 8 (+394), b4b5 at depth 12 (+539). Both win in Syzygy.
+            Arguments.of("E6",  E6_FEN,  "c4c5"),
             // E7: b2c3 (king advance toward enemy king on e5) is also valid KBN vs K
             //     technique. Both b2c3 and d2f3 (knight centralisation) win; move order
             //     is eval-dependent. Updated 2026-04-01: new eval terms prefer king advance.
