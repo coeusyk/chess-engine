@@ -25,6 +25,15 @@ public class MoveOrderer {
             10_000 // King
     };
 
+    /**
+     * A non-capturing queen promotion, scored with the captures as if it took a piece worth the queen minus the pawn.
+     * Searcher never writes promotions to the killer slots or the quiet history, and every pawn move to the last rank
+     * is a promotion, so as a plain quiet move it scored the zero of an unused history cell and ranked behind both
+     * killers and every positive-history quiet. Under-promotions keep their quiet score.
+     */
+    private static final int QUIET_QUEEN_PROMOTION_SCORE =
+            CAPTURE_BASE + (PIECE_VALUES[Piece.Queen] - PIECE_VALUES[Piece.Pawn]) * 16;
+
     private final StaticExchangeEvaluator staticExchangeEvaluator = new StaticExchangeEvaluator();
 
     // Per-instance scoring buffer avoids allocating ScoredMove objects per orderMoves call.
@@ -247,6 +256,10 @@ public class MoveOrderer {
             return CAPTURE_BASE + mvvLvaScore(board, move) + Math.min(seeScore, 10_000);
         }
 
+        if (Move.flag(move) == Move.FLAG_PROMO_Q) {
+            return QUIET_QUEEN_PROMOTION_SCORE;
+        }
+
         if (killerMoves[ply][0] != Move.NONE && killerMoves[ply][0] == move) {
             return KILLER_1_BONUS;
         }
@@ -293,6 +306,10 @@ public class MoveOrderer {
                 return LOSING_CAPTURE_BASE + seeScore;
             }
             return CAPTURE_BASE + mvvLvaScore(board, move) + Math.min(seeScore, 10_000);
+        }
+
+        if ("promote-q".equals(move.reaction)) {
+            return QUIET_QUEEN_PROMOTION_SCORE;
         }
 
         int packedMove = move.pack();
