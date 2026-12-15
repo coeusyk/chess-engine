@@ -381,7 +381,7 @@ Stage 0 ran as registered on #509. Its records are in `docs/engineering/investig
 
 ### [2026-12-15] Phase 24 closed: both campaigns ended in null results, v0.8.1 accepted, evaluation SPSA shelved
 
-**Built:** No engine change. `docs/superpowers/plans/2026-12-15-segmented-sprt-supervisor.md` is the implementation plan for pausing and resuming an SPRT. It awaits approval and nothing of it is implemented. The resumable SPRT assessment got a correction on selection bias, with `length_bias.py` next to it.
+**Built:** No engine change. `docs/superpowers/plans/2026-12-15-segmented-sprt-supervisor.md` is the implementation plan for pausing and resuming an SPRT. The owner approved it on 2026-12-15 with one correction, that an invalid segment is quarantined and never counted. Its native drill needs a separate approval. Nothing of it is implemented at the closure. The resumable SPRT assessment got a correction on selection bias, with `length_bias.py` next to it.
 
 **Decisions Made:**
 - **The exit condition is met.** It asked for a promoted parameter set or a recorded null result from each campaign. #480 (search SPSA) ended at its acceptance cap without a promotion, and #481 (Texel) failed its offline test gate. Production parameters are unchanged by both.
