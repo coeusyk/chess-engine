@@ -58,7 +58,11 @@ Only one supervisor holds a run at a time (a lock on the ledger), and nothing is
 
 ## 5. After an interruption
 
-A resume does the following in this order and refuses at the first failure: takes the lock, checks the identity of every file against the manifest, refuses while any `cutechess-cli` is alive (the process list is read with `pgrep` on Linux and `tasklist` on Windows, and under WSL both; a list that cannot be read counts as alive; nothing is ever signalled or stopped), sets aside a torn last ledger line as `ledger.jsonl.torn-N`, checks the recorded hash of every committed file, and then settles the segment that was started and has no outcome.
+A resume does the following in this order and refuses at the first failure: takes the lock, checks the identity of every file against the manifest, refuses while any `cutechess-cli` is alive (the process list is read with `pgrep` on Linux and `tasklist` on Windows, and under WSL both; a list that cannot be read counts as alive; nothing is ever signalled or stopped), sets aside a torn last ledger line as `ledger.jsonl.torn-N`, checks the recorded hash of every committed file, checks every committed record against its archive (it must name every evidence file, and its wins, losses, draws and time losses must be what the hash-verified archive gives), refuses while the launcher of the segment in flight still holds its `launcher.out`, and then settles the segment that was started and has no outcome.
+
+A launcher in preflight or finalizing has no `cutechess-cli`, so the process list cannot show it. The launcher inherits `launcher.out` as its stdout, and that file is the interlock. On POSIX the supervisor locks it (`flock`) before it starts the launcher. The lock belongs to the open file description, which the launcher and its children share, so it outlives the supervisor and ends when the last of them has exited. On Windows a file that another process has open cannot be renamed, so a rename onto itself that raises `PermissionError` means the file is held (checked on Windows Python 3.13 with a sleeping child that outlived its parent). A held file refuses the resume without launching, signalling or writing anything. A missing `launcher.out` means that no launcher was started.
+
+The schedule is hash-checked at every read, so a `schedule.epd` that changes during a session stops it. After a match and before its segment is counted, the jars and parameter files are hashed again, and a segment is quarantined when one differs from the manifest, because the launcher hashed them only before the match.
 
 | Archive of the segment in flight | Action |
 |---|---|
@@ -80,8 +84,8 @@ The halt message, the ledger and the summary give the reasons and the files. The
 
 The owner resolves a quarantine, on the cause shown by the logs.
 
-- `--replay` needs a cause outside both engines, for example the host shutting down. The same openings are played again in a new attempt folder.
-- An illegal move or a crash of either engine with no such cause means `--invalid`. The run ends as `INVALID`, is reported as such and its counts are not read.
+- `--replay` needs a cause outside both engines, for example the host shutting down. It also needs the evidence of the quarantined attempt to be what was quarantined: every file is compared with the hash in the `segment_quarantined` record, and a changed or missing file refuses the replay. The same openings are played again in a new attempt folder.
+- An illegal move or a crash of either engine with no such cause means `--invalid`, which stays possible whatever the state of the files. The run ends as `INVALID`, is reported as such and its counts are not read. The run counts as `INVALID` from the moment of the resolution: if the process died before `run_end`, `summary` and the halt message of `run` already give no counts, `abandon` is refused, and running `resolve --invalid` again completes the `run_end`.
 
 A host shutdown can kill the engines before Cute Chess, so that the archive shows disconnects that look like an engine crash (#296). Such a segment is quarantined, and only a written external cause allows its replay. There is no resolution that counts a quarantined segment.
 

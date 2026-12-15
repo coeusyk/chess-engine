@@ -38,6 +38,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
@@ -361,7 +362,15 @@ def read_state(records: Sequence[Dict[str, Any]]) -> State:
     return s
 
 
+def invalid_resolution(state: State) -> bool:
+    """The run is invalid from the moment of the resolution, also when the process died before it wrote run_end."""
+    return bool(state.quarantined and state.quarantined.get("resolution") == "invalid") or \
+        bool(state.ended and state.ended["state"] == "INVALID")
+
+
 def decide(wins: int, losses: int, draws: int, manifest: Mapping[str, Any]) -> Tuple[float, Optional[str]]:
+    if wins + losses + draws == 0:  # no evidence: the estimator's prior must not show as a small negative LLR
+        return 0.0, None
     llr = rsa.cutechess_llr(wins, losses, draws, manifest["elo0"], manifest["elo1"])
     alpha, beta = manifest["alpha"], manifest["beta"]
     if llr >= math.log((1 - beta) / alpha):
@@ -448,14 +457,33 @@ def cut_short(manifest: Mapping[str, Any], folder: Path, k: int) -> bool:
     return not text.rstrip().endswith("Finished match") or len(re.findall(r"^Finished game ", text, re.M)) < manifest["segment_games"][k - 1]
 
 
-def read_schedule(run_dir: Path) -> List[str]:
-    return (run_dir / "schedule.epd").read_text(encoding="utf-8").splitlines()
+def read_schedule(manifest: Mapping[str, Any], run_dir: Path) -> List[str]:
+    """The registered schedule. The file is read again during a session, so its hash is checked at every read."""
+    try:
+        data = (run_dir / "schedule.epd").read_bytes()
+    except OSError as error:
+        raise ConfigError("schedule.epd cannot be read") from error
+    if sha256_of(data) != manifest["schedule_sha256"]:
+        raise ConfigError("schedule.epd is no longer the registered schedule")
+    return data.decode("utf-8").splitlines()
+
+
+def changed_inputs(manifest: Mapping[str, Any], args: argparse.Namespace) -> List[str]:
+    """The jars and parameter files whose content is no longer what the manifest holds (a missing file counts as changed)."""
+    out = []
+    for label, path in (("new jar", args.new), ("old jar", args.old), ("new parameter file", args.new_param_overrides),
+                        ("old parameter file", args.old_param_overrides)):
+        expected = (manifest["files"][label] or {}).get("sha256")
+        got = sprt_linux.file_sha256(Path(path)) if path and Path(path).is_file() else None
+        if got != expected:
+            out.append(label)
+    return out
 
 
 def validate_segment(manifest: Mapping[str, Any], folder: Path, k: int) -> SegmentResult:
     """A complete segment of exactly the registered slice, played with exactly the registered files and arguments."""
     run_dir, games = folder.parent.parent, manifest["segment_games"][k - 1]
-    lines = slice_for(read_schedule(run_dir), manifest["segment_games"], k)
+    lines = slice_for(read_schedule(manifest, run_dir), manifest["segment_games"], k)
     wanted = epd_bytes(lines)
     why: List[str] = []
     if not (folder / "openings.epd").is_file() or (folder / "openings.epd").read_bytes() != wanted:
@@ -502,9 +530,36 @@ def validate_segment(manifest: Mapping[str, Any], folder: Path, k: int) -> Segme
 
 def launch(command: Sequence[str], out_path: Path) -> int:
     """Runs the launcher with its output in a file, not a pipe: it echoes every Cute Chess line, and a broken pipe after the
-    death of this process would raise in it and kill the match. Popen and not subprocess.run, which kills its child on Ctrl+C."""
+    death of this process would raise in it and kill the match. Popen and not subprocess.run, which kills its child on Ctrl+C.
+    On POSIX the file is locked before the launcher starts. The lock belongs to the open file description, which the launcher
+    and its children inherit as stdout, so it outlives this process and ends when the last of them has exited. A resume reads
+    it with `launcher_held`. On Windows the open handle itself plays that part."""
     with Path(out_path).open("wb") as out:
+        if os.name != "nt":
+            import fcntl
+            fcntl.flock(out.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         return subprocess.Popen(list(command), stdout=out, stderr=subprocess.STDOUT).wait()
+
+
+def launcher_held(out_path: Path) -> bool:
+    """True while a launcher of an earlier session, or one of its children, still has its output file open: a launcher in
+    preflight or finalizing has no cutechess-cli, so the process list cannot show it. A missing file means that no launcher
+    was started. Nothing is signalled."""
+    if not out_path.is_file():
+        return False
+    if os.name == "nt":  # a file open in another process cannot be renamed, not even onto itself
+        try:
+            os.rename(out_path, out_path)
+        except PermissionError:
+            return True
+        return False
+    import fcntl
+    with out_path.open("rb") as handle:
+        try:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return True
+    return False
 
 
 def launcher_command(manifest: Mapping[str, Any], args: argparse.Namespace, folder: Path, games: int) -> List[str]:
@@ -530,10 +585,12 @@ def play_segment(manifest: Mapping[str, Any], run_dir: Path, args: argparse.Name
     except FileExistsError as error:
         raise ConfigError(f"{folder.name} already exists: an attempt folder is never reused") from error
     games = manifest["segment_games"][k - 1]
-    (folder / "openings.epd").write_bytes(epd_bytes(slice_for(read_schedule(run_dir), manifest["segment_games"], k)))
+    (folder / "openings.epd").write_bytes(epd_bytes(slice_for(read_schedule(manifest, run_dir), manifest["segment_games"], k)))
     status = launch(launcher_command(manifest, args, folder, games), folder / "launcher.out")
     so_far = read_state(RunLog(run_dir / LEDGER).records()).time_losses
     reasons = validity_problems(manifest, folder, so_far) + ([f"the launcher exited with status {status}"] if status not in (0, 2) else [])
+    # The launcher hashed the files before the match. A change after that is not visible in its provenance.
+    reasons += [f"{label} changed during the segment" for label in changed_inputs(manifest, args)]
     if status == STATUS_PAUSED and not reasons:
         raise SegmentInterrupted("stopped on request", files_of(folder))
     if reasons:
@@ -543,9 +600,13 @@ def play_segment(manifest: Mapping[str, Any], run_dir: Path, args: argparse.Name
 
 def commit(manifest: Mapping[str, Any], run_dir: Path, log: RunLog, result: SegmentResult, k: int, attempt: int,
            session: int, recovered: bool = False) -> None:
-    """The match is validated and counted exactly once: its files are flushed first, then one ledger line is appended."""
-    for name in ("match.log", "match.pgn", "provenance.json"):
-        fd = os.open(folder_of(run_dir, k, attempt) / name, os.O_RDWR)
+    """The match is validated and counted exactly once: every evidence file and, on POSIX, the attempt folder and the segments
+    folder are flushed first, then one ledger line is appended. Windows cannot open a directory for fsync."""
+    folder = folder_of(run_dir, k, attempt)
+    # Files are opened for writing because Windows flushes only a handle that can write.
+    paths = [(folder / name, os.O_RDWR) for name in EVIDENCE] + ([] if os.name == "nt" else [(folder, os.O_RDONLY), (folder.parent, os.O_RDONLY)])
+    for path, mode in paths:
+        fd = os.open(path, mode)
         try:
             os.fsync(fd)
         finally:
@@ -624,6 +685,11 @@ def resolve(run_dir: Path, resolution: str, reason: str) -> None:
             raise ConfigError("there is no open quarantine to resolve")
         if q.get("resolution") == "invalid" and resolution == "replay":
             raise ConfigError("the run was resolved as invalid and cannot be replayed")
+        if resolution == "replay":  # a replay buries this attempt's evidence, so the evidence must be what was quarantined
+            changed = [name for name, sha in q["files"].items()
+                       if not (run_dir / name).is_file() or sprt_linux.file_sha256(run_dir / name) != sha]
+            if changed:
+                raise ConfigError("the quarantined evidence changed or is missing, so it cannot be replayed: " + ", ".join(changed))
         log.append("quarantine_resolved", k=q["k"], attempt=q["attempt"], resolution=resolution, reason=reason)
         if resolution == "invalid":
             log.append("run_end", state="INVALID", reason="the run is invalid and its counts are not read: " + reason)
@@ -646,6 +712,8 @@ def abandon(run_dir: Path, reason: str) -> None:
         state = read_state(log.records())
         if state.ended:
             raise ConfigError(f"the run already ended in {state.ended['state']}")
+        if invalid_resolution(state):
+            raise ConfigError("the run was resolved as invalid and is not abandoned: end it with `resolve --invalid`")
         manifest = load_manifest(run_dir)
         llr, _ = decide(state.wins, state.losses, state.draws, manifest)
         log.append("run_end", state="ABANDONED", wins=state.wins, losses=state.losses, draws=state.draws, llr=llr, reason=reason)
@@ -659,7 +727,11 @@ def pause(run_dir: Path) -> None:
     """Asks the running supervisor to stop at the next segment boundary. Only creates the PAUSE file, so it may be used on
     a run folder that is not writable as a ledger (under WSL, the hard stop of a native run calls it from there)."""
     load_manifest(run_dir)
-    (run_dir / "PAUSE").write_text("pause requested\n", encoding="utf-8")
+    # Written whole and closed first, then renamed over PAUSE: on Windows the supervisor cannot unlink a file that is still open.
+    fd, name = tempfile.mkstemp(dir=run_dir, prefix="PAUSE-", suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write("pause requested\n")
+    os.replace(name, run_dir / "PAUSE")
     say("A pause is requested: the segment in play is finished and counted, then the run stops.")
 
 
@@ -674,7 +746,7 @@ def summary(run_dir: Path) -> Dict[str, Any]:
     records = RunLog(run_dir / LEDGER).records()
     state = read_state(records)
     ended = state.ended["state"] if state.ended else None
-    shown = ended if ended in ("H1", "H0", "CAP", "INVALID") else "INTERRUPTED"
+    shown = "INVALID" if invalid_resolution(state) else ended if ended in ("H1", "H0", "CAP") else "INTERRUPTED"
     data: Dict[str, Any] = {
         "state": shown, "abandoned": ended == "ABANDONED", "segments_committed": len(state.committed),
         "segments_planned": len(manifest["segment_games"]),
@@ -735,7 +807,10 @@ def finish(manifest: Mapping[str, Any], run_dir: Path, log: RunLog, state: State
     """The committed PGNs are joined in segment order for the reporting scripts, then the run ends."""
     joined = b"".join((run_dir / name).read_bytes().rstrip(b"\r\n") + b"\n\n" for r in state.committed
                       for name in [f"{SEGMENTS}/{folder_of(run_dir, r['k'], r['attempt']).name}/match.pgn"])
-    (run_dir / "match.pgn").write_bytes(joined)
+    with (run_dir / "match.pgn").open("wb") as handle:
+        handle.write(joined)
+        handle.flush()
+        os.fsync(handle.fileno())
     log.append("run_end", state=outcome, wins=state.wins, losses=state.losses, draws=state.draws, llr=llr, reason=END_REASONS[outcome])
     (run_dir / "PAUSE").unlink(missing_ok=True)
     write_summary(run_dir)
@@ -744,6 +819,9 @@ def finish(manifest: Mapping[str, Any], run_dir: Path, log: RunLog, state: State
 
 def halt_message(state: State, llr: float) -> str:
     q = state.quarantined
+    if invalid_resolution(state):
+        return (f"Segment {q['k']} attempt {q['attempt']} was resolved as invalid, so the run is invalid and its counts are not "
+                "read. Nothing more is played. Complete it with `resolve --invalid --reason TEXT`.")
     return (f"Segment {q['k']} attempt {q['attempt']} is quarantined and nothing more is played. Reasons: "
             f"{'; '.join(q.get('reasons', []))}. Its evidence is in {SEGMENTS}/{q['k']:04d}-attempt-{q['attempt']}/. "
             f"The committed segments hold {state.games} games with LLR {llr:.3f}, without that segment. "
@@ -765,6 +843,21 @@ def run(args: argparse.Namespace, run_dir: Path) -> int:
         return 1
 
 
+def trust_committed(manifest: Mapping[str, Any], run_dir: Path, r: Mapping[str, Any]) -> None:
+    """A committed record must name every evidence file, and its counts must be what the archive gives (the archive itself
+    has been checked against the recorded hashes). Anything else refuses the resume, naming the segment."""
+    folder = folder_of(run_dir, r["k"], r["attempt"])
+    missing = [n for n in EVIDENCE if f"{SEGMENTS}/{folder.name}/{n}" not in r["files"]]
+    if missing:
+        raise ConfigError(f"committed segment {r['k']} does not name every evidence file: " + ", ".join(missing))
+    try:
+        derived = validate_segment(manifest, folder, r["k"])
+    except SegmentInvalid as error:
+        raise ConfigError(f"committed segment {r['k']} is not valid evidence in its archive: {error}") from error
+    if (derived.wins, derived.losses, derived.draws, derived.time_losses) != tuple(r[key] for key in ("wins", "losses", "draws", "time_losses")):
+        raise ConfigError(f"committed segment {r['k']} has counts that differ from its archive")
+
+
 def supervise(manifest: Mapping[str, Any], run_dir: Path, args: argparse.Namespace) -> int:
     check_identity(manifest, run_dir, args)
     alive = live_matches()
@@ -780,6 +873,8 @@ def supervise(manifest: Mapping[str, Any], run_dir: Path, args: argparse.Namespa
                if not (run_dir / name).is_file() or sprt_linux.file_sha256(run_dir / name) != sha]
     if changed:
         raise ConfigError("a committed file changed or is missing: " + ", ".join(changed))
+    for r in state.committed:  # the ledger is trusted only as far as the hash-verified archive agrees with it
+        trust_committed(manifest, run_dir, r)
     if state.ended:
         if state.ended["state"] in ("INVALID", "ABANDONED"):
             raise ConfigError(f"the run ended as {state.ended['state']} and cannot be continued")
@@ -787,6 +882,9 @@ def supervise(manifest: Mapping[str, Any], run_dir: Path, args: argparse.Namespa
         return 0
     if state.sessions and not args.resume:
         raise ConfigError("the ledger already has a session: pass --resume to continue it")
+    if state.dangling and launcher_held(folder_of(run_dir, state.dangling["k"], state.dangling["attempt"]) / "launcher.out"):
+        raise ConfigError(f"the launcher of segment {state.dangling['k']} attempt {state.dangling['attempt']} still has its "
+                          "launcher.out open, so it may be running: nothing is launched and nothing is stopped")
     session = state.sessions + 1
     log.append("session_start", session=session)
     if state.dangling:

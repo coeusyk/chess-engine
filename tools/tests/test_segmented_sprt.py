@@ -260,11 +260,14 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual((first.read_bytes(), second.read_bytes()), (b"first", b"second"))
 
     def test_a_damaged_line_that_is_not_the_last_still_raises(self):
-        path = ledger_with(self, 1, b"garbage\n")
-        seg.RunLog(path)
+        # The damaged line is complete and a valid record follows it, so it is neither a torn tail nor the last line.
+        path = ledger_with(self, 1, b'garbage\n{"seq": 3, "event": "session_start", "session": 2}\n')
         self.assertIsNone(seg.repair_tail(path))
         with self.assertRaises(seg.ConfigError):
             seg.RunLog(path).records()
+
+    def test_no_game_counted_is_no_evidence(self):
+        self.assertEqual(seg.decide(0, 0, 0, MANIFEST_0_5_CAP_10000), (0.0, None))
 
     def test_state_counts_committed_segments_only(self):
         state = seg.read_state(history(
@@ -312,6 +315,42 @@ def score_of_segment(bench, folder: str):
 
 class Killed(BaseException):
     """The supervisor dies here: nothing in it can catch this."""
+
+
+class Trace:
+    """What reaches the disk, in order: the identity of every fsynced file and every ledger event."""
+
+    def __init__(self, test):
+        self.log = []
+        real_fsync, real_append = os.fsync, seg.RunLog.append
+
+        def fsync(fd):
+            info = os.fstat(fd)
+            self.log.append(("fsync", (info.st_dev, info.st_ino)))
+            return real_fsync(fd)
+
+        def append(log, event, **fields):
+            self.log.append(("event", event, fields.get("k")))
+            return real_append(log, event, **fields)
+
+        for patcher in (mock.patch.object(os, "fsync", fsync), mock.patch.object(seg.RunLog, "append", append)):
+            patcher.start()
+            test.addCleanup(patcher.stop)
+
+    @staticmethod
+    def identity(path):
+        info = os.stat(path)
+        return info.st_dev, info.st_ino
+
+    def fsynced_before(self, event, k=None):
+        """The files fsynced before the first ledger record of that event (and segment), or None if it was never appended."""
+        done = set()
+        for entry in self.log:
+            if entry[0] == "event" and entry[1] == event and entry[2] == k:
+                return done
+            if entry[0] == "fsync":
+                done.add(entry[1])
+        return None
 
 
 class SupervisorCase(unittest.TestCase):
@@ -459,7 +498,14 @@ class RunTests(SupervisorCase):
         w, l, d = score_of_segment(self.bench, "0002-attempt-1")
         manifest = json.loads((self.bench.run_dir / "manifest.json").read_text(encoding="utf-8"))
         with_it = seg.rsa.cutechess_llr(state.wins + w, state.losses + l, state.draws + d, manifest["elo0"], manifest["elo1"])
-        everything = output + (self.bench.run_dir / "ledger.jsonl").read_text(encoding="utf-8")
+        data = seg.summary(self.bench.run_dir)
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            self.assertEqual(seg.main(["summary", "--run-dir", str(self.bench.run_dir)]), 0)
+        self.assertEqual([q["k"] for q in data["quarantined"]], [2])
+        everything = (output + (self.bench.run_dir / "ledger.jsonl").read_text(encoding="utf-8")
+                      + json.dumps(data) + seg.format_summary(data) + printed.getvalue()
+                      + (self.bench.run_dir / "summary.json").read_text(encoding="utf-8"))
         for form in (f"{w} - {l} - {d}", f"{w}-{l}-{d}", f"{w}/{l}/{d}", f"{with_it:.3f}", f"{with_it:.2f}"):
             self.assertNotIn(form, everything)
         for key in ("wins", "losses", "draws", "llr"):
@@ -503,6 +549,78 @@ class RunTests(SupervisorCase):
         self.assertEqual(self.bench.run()[0], 3)
         state = self.bench.state()
         self.assertEqual((state.discards, state.quarantined["k"]), ({}, 2))
+
+    def test_commit_flushes_every_evidence_file_and_the_folders_first(self):
+        trace = Trace(self)
+        self.bench.prepare()
+        self.assertEqual(self.bench.run()[0], 0)
+        done = trace.fsynced_before("segment_end", 1)
+        self.assertIsNotNone(done)
+        folder = self.bench.run_dir / "segments" / "0001-attempt-1"
+        for name in seg.EVIDENCE:
+            self.assertIn(trace.identity(folder / name), done, name)
+        if os.name != "nt":  # a directory cannot be opened for fsync on Windows
+            for directory in (folder, folder.parent):
+                self.assertIn(trace.identity(directory), done, directory.name)
+
+    def test_the_joined_pgn_is_flushed_before_the_run_ends(self):
+        trace = Trace(self)
+        self.bench.prepare()
+        self.assertEqual(self.bench.run()[0], 0)
+        done = trace.fsynced_before("run_end")
+        self.assertIsNotNone(done)
+        self.assertIn(trace.identity(self.bench.run_dir / "match.pgn"), done)
+
+    def test_a_schedule_changed_during_a_session_is_refused(self):
+        self.bench.prepare()
+        real = seg.launch
+
+        def launch(command, out_path):
+            status = real(command, out_path)
+            schedule = self.bench.run_dir / "schedule.epd"
+            lines = schedule.read_text(encoding="utf-8").splitlines()
+            lines[0], lines[1] = lines[1], lines[0]
+            schedule.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            return status
+
+        with mock.patch.object(seg, "launch", launch):
+            code, output = self.bench.run()
+        self.assertEqual(code, 1)
+        self.assertIn("schedule", output)
+        self.assertEqual([r["event"] for r in self.bench.records() if r["event"] in ("segment_end", "segment_quarantined")], [])
+
+    def test_a_jar_that_changes_during_a_segment_is_quarantined(self):
+        self.bench.prepare()
+        real = seg.launch
+
+        def launch(command, out_path):
+            status = real(command, out_path)
+            if "0002-attempt-1" in str(out_path):
+                self.bench.new.write_bytes(b"another engine")
+            return status
+
+        with mock.patch.object(seg, "launch", launch):
+            code, output = self.bench.run()
+        state = self.bench.state()
+        self.assertEqual((code, len(state.committed), state.quarantined["k"]), (3, 1, 2))
+        self.assertTrue(any("new jar" in reason for reason in state.quarantined["reasons"]))
+        self.assertIn("new jar", output)
+
+    def test_changed_inputs_names_every_jar_and_parameter_file(self):
+        parameters = {side: self.bench.dir / f"{side}.params" for side in ("new", "old")}
+        for path in parameters.values():
+            path.write_text("X=1\n", encoding="utf-8")
+        flags = ["--new-param-overrides", str(parameters["new"]), "--old-param-overrides", str(parameters["old"])]
+        self.bench.prepare(*flags)
+        manifest = json.loads((self.bench.run_dir / "manifest.json").read_text(encoding="utf-8"))
+        args = seg.build_parser().parse_args(self.bench.args("run", *flags))
+        self.assertEqual(seg.changed_inputs(manifest, args), [])
+        for path, label in ((self.bench.new, "new jar"), (self.bench.old, "old jar"), (parameters["new"], "new parameter file"),
+                            (parameters["old"], "old parameter file")):
+            original = path.read_bytes()
+            path.write_bytes(original + b"X")
+            self.assertEqual(seg.changed_inputs(manifest, args), [label])
+            path.write_bytes(original)
 
 
 POINTS = ("after segment_start", "mid match", "after match", "after fsync", "after segment_end")
@@ -652,6 +770,88 @@ class ResumeTests(SupervisorCase):
         self.assertIn("segments/0001-attempt-1/match.pgn", output)
         self.assertEqual(self.bench.records(), before)
 
+    def pause_after_first_segment(self):
+        self.bench.prepare()
+        real = seg.launch
+
+        def launch(command, out_path):
+            (self.bench.run_dir / "PAUSE").write_text("pause\n")
+            return real(command, out_path)
+
+        with mock.patch.object(seg, "launch", launch):
+            self.assertEqual(self.bench.run()[0], 2)
+
+    def edit_records(self, event, change):
+        path = self.bench.run_dir / "ledger.jsonl"
+        records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        for record in records:
+            if record["event"] == event:
+                change(record)
+        path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in records), encoding="utf-8")
+
+    def test_a_committed_record_must_match_its_archive(self):
+        for name, change in (("wins", lambda r: r.update(wins=r["wins"] + 1)),
+                             ("time losses", lambda r: r.update(time_losses=1)),
+                             ("evidence file missing from the record", lambda r: r["files"].pop("segments/0001-attempt-1/match.log"))):
+            with self.subTest(name):
+                self.bench = Bench(self)
+                self.pause_after_first_segment()
+                self.edit_records("segment_end", change)
+                before = self.bench.records()
+                with mock.patch.object(seg, "launch", side_effect=AssertionError("launched")):
+                    code, output = self.bench.run(resume=True)
+                self.assertEqual(code, 1)
+                self.assertIn("segment 1", output)
+                self.assertEqual(self.bench.records(), before)
+
+    def test_resume_refuses_while_the_launcher_still_holds_its_output(self):
+        self.bench.prepare()
+        release = self.bench.dir / "release"
+        children = []
+
+        class Detached(subprocess.Popen):
+            """The launcher keeps running after the supervisor has died: waiting for it raises Killed instead."""
+
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                children.append(self)
+
+            def wait(self, *args, **kwargs):
+                raise Killed
+
+        def release_children():
+            release.write_text("go", encoding="utf-8")
+            for child in children:
+                subprocess.Popen.wait(child, timeout=60)
+
+        self.addCleanup(release_children)
+        holder = [sys.executable, "-c", "import os, sys, time\nend = time.time() + 120\n"
+                  "while not os.path.exists(sys.argv[1]) and time.time() < end:\n    time.sleep(0.05)", str(release)]
+        real = seg.launch
+
+        def launch(command, out_path):
+            with mock.patch.object(subprocess, "Popen", Detached):
+                return real(command, out_path)
+
+        with mock.patch.object(seg, "launch", launch), mock.patch.object(seg, "launcher_command", lambda *args: holder):
+            with self.assertRaises(Killed):
+                self.bench.run()
+        self.assertEqual(len(children), 1)
+        self.assertEqual(self.bench.state().dangling["k"], 1)
+        folder = self.bench.run_dir / "segments" / "0001-attempt-1"
+        before = (self.bench.records(), {p.name: p.read_bytes() for p in folder.iterdir()}, sorted(folder.parent.iterdir()))
+        with mock.patch.object(seg, "launch", side_effect=AssertionError("launched")), \
+                mock.patch.object(os, "kill", side_effect=AssertionError("signalled")):
+            code, output = self.bench.run(resume=True)
+        self.assertEqual(code, 1)
+        self.assertIn("launcher.out", output)
+        self.assertEqual(before, (self.bench.records(), {p.name: p.read_bytes() for p in folder.iterdir()},
+                                  sorted(folder.parent.iterdir())))
+        release_children()
+        self.assertEqual(self.bench.run(resume=True)[0], 0)
+        state = self.bench.state()
+        self.assertEqual((state.discards, [r["k"] for r in state.committed]), ({1: 1}, [1, 2, 3, 4]))
+
     def test_a_torn_ledger_tail_is_set_aside_and_the_segment_counts_once(self):
         self.bench.prepare()
         self.kill("after segment_end")
@@ -703,6 +903,55 @@ class ResolveTests(SupervisorCase):
         code, output = self.bench.run(resume=True)
         self.assertEqual(code, 1)
         self.assertIn("INVALID", output)
+
+    def test_replay_needs_the_quarantined_files_unchanged(self):
+        for how in ("changed", "missing"):
+            with self.subTest(how):
+                self.bench = Bench(self)
+                self.quarantined()
+                match_log = self.bench.run_dir / "segments" / "0002-attempt-1" / "match.log"
+                if how == "changed":
+                    match_log.write_bytes(match_log.read_bytes() + b" ")
+                else:
+                    match_log.unlink()
+                before = self.bench.records()
+                with self.assertRaises(seg.ConfigError) as caught:
+                    seg.resolve(self.bench.run_dir, "replay", "the host ran out of memory")
+                self.assertIn("match.log", str(caught.exception))
+                self.assertEqual(self.bench.records(), before)
+                seg.resolve(self.bench.run_dir, "invalid", "an engine played an illegal move")  # still possible
+                self.assertEqual(self.bench.records()[-1]["state"], "INVALID")
+
+    def test_an_invalid_resolution_counts_as_invalid_before_the_run_ends(self):
+        self.quarantined()
+        real = seg.RunLog.append
+
+        def append(log, event, **fields):
+            if event == "run_end":
+                raise Killed  # the process dies between quarantine_resolved and run_end
+            return real(log, event, **fields)
+
+        with mock.patch.object(seg.RunLog, "append", append), self.assertRaises(Killed):
+            seg.resolve(self.bench.run_dir, "invalid", "an engine played an illegal move")
+        self.assertEqual(self.bench.records()[-1]["event"], "quarantine_resolved")
+        data = seg.summary(self.bench.run_dir)
+        self.assertEqual((data["state"], data["abandoned"]), ("INVALID", False))
+        for key in ("wins", "losses", "draws", "games", "llr", "games_per_session"):
+            self.assertNotIn(key, data)
+        self.assertNotIn("LLR", seg.format_summary(data))
+        before = self.bench.records()
+        with self.assertRaises(seg.ConfigError):
+            seg.abandon(self.bench.run_dir, "the candidate was withdrawn")
+        self.assertEqual(self.bench.records(), before)
+        with mock.patch.object(seg, "launch", side_effect=AssertionError("launched")):
+            code, output = self.bench.run(resume=True)
+        self.assertEqual(code, 3)
+        for word in ("LLR", "games"):
+            self.assertNotIn(word, output)
+        seg.resolve(self.bench.run_dir, "invalid", "an engine played an illegal move")  # completes the run
+        last = self.bench.records()[-1]
+        self.assertEqual((last["event"], last["state"]), ("run_end", "INVALID"))
+        self.assertEqual(seg.summary(self.bench.run_dir)["state"], "INVALID")
 
     def test_resolve_needs_an_open_quarantine_and_a_reason(self):
         plain = Bench(self)
@@ -811,6 +1060,23 @@ class ReportTests(SupervisorCase):
         self.assertEqual((data["state"], data["abandoned"]), ("INTERRUPTED", True))
         with self.assertRaises(seg.ConfigError):
             seg.abandon(self.bench.run_dir, "again")
+
+    def test_pause_publishes_a_finished_file_by_replacing(self):
+        self.bench.prepare()
+        real, seen = os.replace, []
+
+        def replace(source, target):
+            seen.append((Path(source), Path(target), Path(source).read_text(encoding="utf-8")))
+            return real(source, target)
+
+        with mock.patch.object(os, "replace", replace), contextlib.redirect_stdout(io.StringIO()):
+            seg.pause(self.bench.run_dir)
+        self.assertEqual(len(seen), 1)
+        source, target, text = seen[0]
+        self.assertEqual((target, source.parent), (self.bench.run_dir / "PAUSE", self.bench.run_dir))
+        self.assertNotEqual(source, target)
+        self.assertTrue(text)
+        self.assertEqual(sorted(p.name for p in self.bench.run_dir.iterdir() if p.name.startswith("PAUSE")), ["PAUSE"])
 
     def test_summary_and_ledger_contain_no_absolute_path(self):
         self.bench.prepare()
