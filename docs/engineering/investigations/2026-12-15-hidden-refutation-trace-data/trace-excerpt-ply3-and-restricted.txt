@@ -1,0 +1,45 @@
+Part A. Node c4e2 f8b8 b7c7 (ply 3, Black to move), full search, with the one counterfactual that exempts f8b8 from LMR at ply 1 in iteration 11
+(-Dtrc.line=c4e2,f8b8,b7c7 -Dtrc.cfSet=c4e2>f8b8 -Dtrc.cfRed=0 -Dtrc.cfIter=11). The remaining lines are unchanged search behaviour.
+The a8a7 move that wins the queen has index 34 (the 35th move tried) and is reduced by 6 plies to depth 1.
+
+TRC i11 NODE ply=3 depth=8 a=-6 b=-5 NONPV nullPrev=false ext=0 nodes=1104
+TRC i11   TT UPPER_BOUND d=2 s=-161 mv=b8f8 usable=true effDepth=8 cutScore=null
+TRC i11   EVAL static=-75 raw=-107 improving=false inCheck=false
+TRC i11   MOVE mi=34 idx=34 a8a7 ord=-2604 quiet=true cap=false killer=false ttMove=false quietsSeen=34 best=-6 alpha=-6 beta=-5
+TRC i11     LMR a8a7 table=5 improvingAdj=1 reduction=6 childDepth=7 reducedDepth=1 zeroWindow=(-6,-5)
+TRC i11     LMR reduced result a8a7 score=-69 alpha=-6 -> stays reduced (no re-search)
+TRC i11   END best=-6 bestMove=b8f8 alphaOrig=-6 beta=-5 bound=UPPER_BOUND aborted=false
+
+Part B. The same node in the search restricted to c4e2, iteration 11 (-Dtrc.line=c4e2,f8b8,b7c7, go depth 13 searchmoves c4e2).
+Here a8a7 has index 6 (the 7th move tried), reduced by 4 to depth 4, and the reduced search already beats alpha, so it is re-searched at full depth and refutes.
+
+TRC i11 NODE ply=3 depth=9 a=-25 b=25 PV nullPrev=false ext=1 nodes=12
+TRC i11   MOVE mi=6 idx=6 a8a7 ord=-1000 quiet=true cap=false killer=false ttMove=false quietsSeen=6 best=0 alpha=0 beta=25
+TRC i11     LMR a8a7 table=3 improvingAdj=1 reduction=4 childDepth=8 reducedDepth=4 zeroWindow=(0,1)
+TRC i11     LMR reduced result a8a7 score=1 alpha=0 -> RESEARCH
+TRC i11     LMR full-depth zero-window re-search a8a7 score=17 alpha=0 beta=25
+TRC i11   END best=25 bestMove=a8a7 alphaOrig=-25 beta=25 bound=LOWER_BOUND aborted=false
+(later visits of the node: a8a7 is the table move and scores 50, then 367 in the full window pass)
+
+Part C. Same node with f8b8 exempt at ply 1 in iteration 12 and 13 only (cfIter=12, cfIter=13). a8a7 is still reduced, and the reduced search
+lands 1 cp above alpha both times, which is what triggers the re-search.
+
+TRC i12 NODE ply=3 depth=9 a=-23 b=-22 NONPV
+TRC i12   MOVE mi=17 idx=17 a8a7 ord=-3302 quiet=true cap=false killer=false ttMove=false
+TRC i12     LMR a8a7 table=4 improvingAdj=1 reduction=5 childDepth=8 reducedDepth=3 zeroWindow=(-23,-22)
+TRC i12     LMR reduced result a8a7 score=-22 alpha=-23 -> RESEARCH
+TRC i12     LMR full-depth zero-window re-search a8a7 score=17 alpha=-23 beta=-22
+TRC i13 NODE ply=3 depth=10 a=-15 b=-14 NONPV
+TRC i13   MOVE mi=26 idx=26 a8a7 ord=-6045 quiet=true cap=false killer=false ttMove=false
+TRC i13     LMR a8a7 table=5 improvingAdj=1 reduction=6 childDepth=9 reducedDepth=3 zeroWindow=(-15,-14)
+TRC i13     LMR reduced result a8a7 score=-14 alpha=-15 -> RESEARCH
+TRC i13     LMR full-depth zero-window re-search a8a7 score=-14 alpha=-15 beta=-14
+
+Part D. Restricted search, ply 1 (node after c4e2): f8b8 is the table move from iteration 10 on and is searched first at full depth, so no reduction applies.
+Its ordering score is positive (history 3196 to 10611 in iterations 5 to 9) while in the full search the same entry is -1796 (i11), -4765 (i12), -5312 (i13).
+
+TRC i9  MOVE mi=3 idx=3 f8b8 ord=4328  ... RESULT f8b8 score=-30 lmr=false childDepth=7
+TRC i10 MOVE mi=3 idx=3 f8b8 ord=4650  ... RESULT f8b8 score=10 lmr=false fullWindowResearch=true childDepth=8 -> best, bound LOWER (fail high)
+TRC i10 NODE ply=1 depth=9 a=-40 b=35 PV : MOVE mi=0 idx=0 f8b8 ord=2000000 ttMove=true ... RESULT f8b8 score=0 childDepth=8
+TRC i11 NODE ply=1 depth=10 a=-1000000 b=1000000 PV : MOVE idx=0 f8b8 ttMove=true ... RESULT f8b8 score=367 childDepth=9 (White -367)
+TRC i12 ... RESULT f8b8 score=398 childDepth=10 ; TRC i13 ... RESULT f8b8 score=386 childDepth=12

@@ -236,3 +236,13 @@
 **Broke / Fixed:** The review found that a failed request would have removed a position from the denominator. Fixed before the pilot, with a test.
 
 **Measurements:** 8 of 9 verified wins converted, 6 of 9 verified draws held, 18 of 18 first moves correct, 456 requests, 22 minutes. The four failures disappear when the same position is searched from an empty table. Details: `docs/engineering/investigations/2026-12-15-endgame-pilot.md`.
+
+### [2026-12-15] Why the full search misses Rfb8 after Be2 (#519)
+
+**Built:** a trace of the node after Be2, kept as a patch beside the report. No engine change.
+
+**Decisions Made:** No production change is proposed. The reduction that hides the move is right in more than 99 percent of the audited cases, and only row 28 of 53 positions loses 100 cp or more this way.
+
+**Broke / Fixed:** Nothing. The earlier ablation could not name a cause because several features move the search across a margin of 1 cp.
+
+**Measurements:** Rfb8 is searched and reduced by 5 to 7 plies at depths 10 to 13, because its quiet history is negative and it is ordered late. Without that reduction in the last iteration Be2 falls to -395 and -408 at depths 12 and 13. At depth 11 the reduction of Ra7 two plies later has to go as well, and Be2 falls to -381. Details: `docs/engineering/investigations/2026-12-15-hidden-refutation-trace.md`.
