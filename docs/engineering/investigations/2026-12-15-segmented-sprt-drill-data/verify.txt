@@ -1,0 +1,31 @@
+PASS settings
+PASS both sides are the published v0.8.1 jar
+PASS schedule rebuilt from the book and the seed
+PASS ledger sequence
+PASS segments 1 to 6 counted once each, in order
+PASS segment 1 attempt 1: PGN +15 -22 =27, cumulative [15, 22, 27], LLR own -0.187189237 ledger -0.187189237
+PASS segment 2 attempt 1: PGN +21 -14 =29, cumulative [36, 36, 56], LLR own -0.023788567 ledger -0.023788567
+PASS segment 3 attempt 1: PGN +23 -14 =27, cumulative [59, 50, 83], LLR own 0.193004513 ledger 0.193004513
+PASS segment 4 attempt 1: PGN +16 -23 =25, cumulative [75, 73, 108], LLR own 0.003660486 ledger 0.003660486
+PASS segment 5 attempt 2: PGN +19 -18 =27, cumulative [94, 91, 135], LLR own 0.017082375 ledger 0.017082375
+PASS segment 6 attempt 1: PGN +16 -20 =28, cumulative [110, 111, 163], LLR own -0.094307971 ledger -0.094307971
+PASS LLR equals the ledger at every boundary: largest difference 7.3e-14
+PASS no boundary before the end reaches a bound
+PASS run_end: CAP
+PASS every scheduled opening counted twice, once per colour: 192 openings, 384 games
+PASS the joined PGN holds the counted games only: 384
+evidence files of counted segments: 24 verified by hash, 6 absent
+
+attempt | status | started | finished | counted
+0001-attempt-1 | segment_end | 64 | 64 | 64
+0002-attempt-1 | segment_end | 64 | 64 | 64
+0003-attempt-1 | segment_end | 64 | 64 | 64
+0004-attempt-1 | segment_end | 64 | 64 | 64
+0005-attempt-1 | segment_discarded | 26 | 20 | 0
+0005-attempt-2 | segment_end | 64 | 64 | 64
+0006-attempt-1 | segment_end | 64 | 64 | 64
+total | | 410 | 404 | 384
+PASS no illegal move, disconnect or time loss in any attempt: 0
+PASS discarded segment 5 attempt 1 is outside the statistic: it holds +6 -6 =8. LLR without it 0.003660, with it 0.000081. The ledger stays at 0.003660
+
+ALL PASS

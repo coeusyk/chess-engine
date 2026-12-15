@@ -1,0 +1,15 @@
+{
+  "command": "python.exe",
+  "started": true,
+  "started_utc": "2026-12-15T07:05:04Z",
+  "finished_utc": "2026-12-15T07:10:15Z",
+  "exit_code": 2,
+  "samples": 10,
+  "host_cpu_mean_pct": 51.899,
+  "host_cpu_max_pct": 90.196,
+  "host_ram_free_min_mib": 5460.0,
+  "vm_mem_available_min_mib": 8839.1,
+  "vm_swap_used_max_kb": 0,
+  "pswpin_delta": 0,
+  "pswpout_delta": 0
+}

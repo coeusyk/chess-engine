@@ -190,13 +190,14 @@
 
 **Broke / Fixed:**
 
-- The independent review found 15 issues, none of them a double count in normal operation. 13 were fixed. The plan records the two that were left.
+- The independent review found 15 issues, none of them a double count in normal operation. 13 were fixed. The guide lists the two that were accepted, with severity and reasons.
 
 **Measurements:**
 
-- Tools suite on Linux: 821 tests, one error (PyYAML is not installed). Supervisor tests on native Windows: 66 of 67 pass, and the other one imitates WSL. No game was played.
+- Tools suite on Linux, with PyYAML as in CI: 845 tests, no failure. Supervisor tests on native Windows with `.exe` stand-ins: 66 pass and 1 is skipped.
+- Native drill (`docs/engineering/investigations/2026-12-15-segmented-sprt-drill.md`): 384 games counted and 404 finished, 410 started. All three interruptions passed, and the LLR was reproduced to 7.3e-14. A pause took 107 s and a match stop 2 s.
 
 **Next:**
 
-- The native interruption drill, after its own approval. Until it has passed, no deciding SPRT uses the supervisor.
+- Use for a deciding SPRT needs an owner decision that adds the supervisor to `CLAUDE.md` section 6.
 

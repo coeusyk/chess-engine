@@ -1,0 +1,247 @@
+Started game 2 of 64 (OLD vs NEW)
+Started game 1 of 64 (NEW vs OLD)
+Started game 3 of 64 (NEW vs OLD)
+Started game 6 of 64 (OLD vs NEW)
+Started game 5 of 64 (NEW vs OLD)
+Started game 4 of 64 (OLD vs NEW)
+Finished game 1 (NEW vs OLD): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 1 - 0 - 0  [1.000] 1
+Started game 7 of 64 (NEW vs OLD)
+Finished game 3 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 1 - 0 - 1  [0.750] 2
+Started game 8 of 64 (OLD vs NEW)
+Finished game 6 (OLD vs NEW): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 1 - 1 - 1  [0.500] 3
+Started game 9 of 64 (NEW vs OLD)
+Finished game 2 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 2 - 1 - 1  [0.625] 4
+Started game 10 of 64 (OLD vs NEW)
+Finished game 5 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 2 - 2 - 1  [0.500] 5
+Started game 11 of 64 (NEW vs OLD)
+Finished game 4 (OLD vs NEW): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 2 - 3 - 1  [0.417] 6
+Started game 12 of 64 (OLD vs NEW)
+Finished game 7 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 2 - 4 - 1  [0.357] 7
+Started game 13 of 64 (NEW vs OLD)
+Finished game 10 (OLD vs NEW): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 2 - 4 - 2  [0.375] 8
+Started game 14 of 64 (OLD vs NEW)
+Finished game 8 (OLD vs NEW): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 2 - 5 - 2  [0.333] 9
+Started game 15 of 64 (NEW vs OLD)
+Finished game 12 (OLD vs NEW): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 2 - 6 - 2  [0.300] 10
+...      NEW playing White: 1 - 2 - 1  [0.375] 4
+...      NEW playing Black: 1 - 4 - 1  [0.250] 6
+...      White vs Black: 5 - 3 - 2  [0.600] 10
+Elo difference: -147.2 +/- 268.0, LOS: 7.9 %, DrawRatio: 20.0 %
+SPRT: llr 0 (0.0%), lbound -inf, ubound inf
+Started game 16 of 64 (OLD vs NEW)
+Finished game 11 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 2 - 7 - 2  [0.273] 11
+Started game 17 of 64 (NEW vs OLD)
+Finished game 13 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 2 - 8 - 2  [0.250] 12
+Started game 18 of 64 (OLD vs NEW)
+Finished game 9 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 2 - 8 - 3  [0.269] 13
+Started game 19 of 64 (NEW vs OLD)
+Finished game 14 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 3 - 8 - 3  [0.321] 14
+Started game 20 of 64 (OLD vs NEW)
+Finished game 15 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 3 - 9 - 3  [0.300] 15
+Started game 21 of 64 (NEW vs OLD)
+Finished game 16 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 4 - 9 - 3  [0.344] 16
+Started game 22 of 64 (OLD vs NEW)
+Finished game 18 (OLD vs NEW): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 4 - 9 - 4  [0.353] 17
+Started game 23 of 64 (NEW vs OLD)
+Finished game 19 (NEW vs OLD): 1/2-1/2 {Draw by adjudication}
+Score of NEW vs OLD: 4 - 9 - 5  [0.361] 18
+Started game 24 of 64 (OLD vs NEW)
+Finished game 20 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 5 - 9 - 5  [0.395] 19
+Started game 25 of 64 (NEW vs OLD)
+Finished game 17 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 5 - 9 - 6  [0.400] 20
+...      NEW playing White: 1 - 5 - 4  [0.300] 10
+...      NEW playing Black: 4 - 4 - 2  [0.500] 10
+...      White vs Black: 5 - 9 - 6  [0.400] 20
+Elo difference: -70.4 +/- 136.0, LOS: 14.3 %, DrawRatio: 30.0 %
+SPRT: llr 0 (0.0%), lbound -inf, ubound inf
+Started game 26 of 64 (OLD vs NEW)
+Finished game 25 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 5 - 9 - 7  [0.405] 21
+Started game 27 of 64 (NEW vs OLD)
+Finished game 21 (NEW vs OLD): 1/2-1/2 {Draw by adjudication}
+Score of NEW vs OLD: 5 - 9 - 8  [0.409] 22
+Started game 28 of 64 (OLD vs NEW)
+Finished game 22 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 6 - 9 - 8  [0.435] 23
+Started game 29 of 64 (NEW vs OLD)
+Finished game 24 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 7 - 9 - 8  [0.458] 24
+Started game 30 of 64 (OLD vs NEW)
+Finished game 26 (OLD vs NEW): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 7 - 9 - 9  [0.460] 25
+Started game 31 of 64 (NEW vs OLD)
+Finished game 28 (OLD vs NEW): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 7 - 9 - 10  [0.462] 26
+Started game 32 of 64 (OLD vs NEW)
+Finished game 27 (NEW vs OLD): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 8 - 9 - 10  [0.481] 27
+Started game 33 of 64 (NEW vs OLD)
+Finished game 23 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 8 - 9 - 11  [0.482] 28
+Started game 34 of 64 (OLD vs NEW)
+Finished game 29 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 8 - 10 - 11  [0.466] 29
+Started game 35 of 64 (NEW vs OLD)
+Finished game 31 (NEW vs OLD): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 9 - 10 - 11  [0.483] 30
+...      NEW playing White: 3 - 6 - 7  [0.406] 16
+...      NEW playing Black: 6 - 4 - 4  [0.571] 14
+...      White vs Black: 7 - 12 - 11  [0.417] 30
+Elo difference: -11.6 +/- 101.6, LOS: 40.9 %, DrawRatio: 36.7 %
+SPRT: llr 0 (0.0%), lbound -inf, ubound inf
+Started game 36 of 64 (OLD vs NEW)
+Finished game 32 (OLD vs NEW): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 9 - 10 - 12  [0.484] 31
+Started game 37 of 64 (NEW vs OLD)
+Finished game 35 (NEW vs OLD): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 10 - 10 - 12  [0.500] 32
+Started game 38 of 64 (OLD vs NEW)
+Finished game 30 (OLD vs NEW): 1/2-1/2 {Draw by adjudication}
+Score of NEW vs OLD: 10 - 10 - 13  [0.500] 33
+Started game 39 of 64 (NEW vs OLD)
+Finished game 33 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 10 - 11 - 13  [0.485] 34
+Started game 40 of 64 (OLD vs NEW)
+Finished game 34 (OLD vs NEW): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 10 - 12 - 13  [0.471] 35
+Started game 41 of 64 (NEW vs OLD)
+Finished game 38 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 11 - 12 - 13  [0.486] 36
+Started game 42 of 64 (OLD vs NEW)
+Finished game 36 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 12 - 12 - 13  [0.500] 37
+Started game 43 of 64 (NEW vs OLD)
+Finished game 39 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 12 - 12 - 14  [0.500] 38
+Started game 44 of 64 (OLD vs NEW)
+Finished game 37 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 12 - 12 - 15  [0.500] 39
+Started game 45 of 64 (NEW vs OLD)
+Finished game 40 (OLD vs NEW): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 12 - 13 - 15  [0.487] 40
+...      NEW playing White: 4 - 7 - 9  [0.425] 20
+...      NEW playing Black: 8 - 6 - 6  [0.550] 20
+...      White vs Black: 10 - 15 - 15  [0.438] 40
+Elo difference: -8.7 +/- 86.8, LOS: 42.1 %, DrawRatio: 37.5 %
+SPRT: llr 0 (0.0%), lbound -inf, ubound inf
+Started game 46 of 64 (OLD vs NEW)
+Finished game 41 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 12 - 14 - 15  [0.476] 41
+Started game 47 of 64 (NEW vs OLD)
+Finished game 42 (OLD vs NEW): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 12 - 14 - 16  [0.476] 42
+Started game 48 of 64 (OLD vs NEW)
+Finished game 43 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 12 - 15 - 16  [0.465] 43
+Started game 49 of 64 (NEW vs OLD)
+Finished game 44 (OLD vs NEW): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 12 - 16 - 16  [0.455] 44
+Started game 50 of 64 (OLD vs NEW)
+Finished game 45 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 12 - 17 - 16  [0.444] 45
+Started game 51 of 64 (NEW vs OLD)
+Finished game 46 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 13 - 17 - 16  [0.457] 46
+Started game 52 of 64 (OLD vs NEW)
+Finished game 49 (NEW vs OLD): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 14 - 17 - 16  [0.468] 47
+Started game 53 of 64 (NEW vs OLD)
+Finished game 50 (OLD vs NEW): 1/2-1/2 {Draw by insufficient mating material}
+Score of NEW vs OLD: 14 - 17 - 17  [0.469] 48
+Started game 54 of 64 (OLD vs NEW)
+Finished game 51 (NEW vs OLD): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 14 - 17 - 18  [0.469] 49
+Started game 55 of 64 (NEW vs OLD)
+Finished game 48 (OLD vs NEW): 1/2-1/2 {Draw by fifty moves rule}
+Score of NEW vs OLD: 14 - 17 - 19  [0.470] 50
+...      NEW playing White: 5 - 10 - 10  [0.400] 25
+...      NEW playing Black: 9 - 7 - 9  [0.540] 25
+...      White vs Black: 12 - 19 - 19  [0.430] 50
+Elo difference: -20.9 +/- 77.0, LOS: 29.5 %, DrawRatio: 38.0 %
+SPRT: llr 0 (0.0%), lbound -inf, ubound inf
+Started game 56 of 64 (OLD vs NEW)
+Finished game 52 (OLD vs NEW): 1/2-1/2 {Draw by 3-fold repetition}
+Score of NEW vs OLD: 14 - 17 - 20  [0.471] 51
+Started game 57 of 64 (NEW vs OLD)
+Finished game 47 (NEW vs OLD): 1/2-1/2 {Draw by insufficient mating material}
+Score of NEW vs OLD: 14 - 17 - 21  [0.471] 52
+Started game 58 of 64 (OLD vs NEW)
+Finished game 56 (OLD vs NEW): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 15 - 17 - 21  [0.481] 53
+Started game 59 of 64 (NEW vs OLD)
+Finished game 53 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 15 - 18 - 21  [0.472] 54
+Started game 60 of 64 (OLD vs NEW)
+Finished game 54 (OLD vs NEW): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 15 - 19 - 21  [0.464] 55
+Started game 61 of 64 (NEW vs OLD)
+Finished game 55 (NEW vs OLD): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 16 - 19 - 21  [0.473] 56
+Started game 62 of 64 (OLD vs NEW)
+Finished game 57 (NEW vs OLD): 1/2-1/2 {Draw by insufficient mating material}
+Score of NEW vs OLD: 16 - 19 - 22  [0.474] 57
+Started game 63 of 64 (NEW vs OLD)
+Finished game 60 (OLD vs NEW): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 16 - 20 - 22  [0.466] 58
+Started game 64 of 64 (OLD vs NEW)
+Finished game 59 (NEW vs OLD): 1/2-1/2 {Draw by adjudication}
+Score of NEW vs OLD: 16 - 20 - 23  [0.466] 59
+Finished game 62 (OLD vs NEW): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 16 - 21 - 23  [0.458] 60
+...      NEW playing White: 6 - 11 - 13  [0.417] 30
+...      NEW playing Black: 10 - 10 - 10  [0.500] 30
+...      White vs Black: 16 - 21 - 23  [0.458] 60
+Elo difference: -29.0 +/- 70.0, LOS: 20.6 %, DrawRatio: 38.3 %
+SPRT: llr 0 (0.0%), lbound -inf, ubound inf
+Finished game 58 (OLD vs NEW): 1/2-1/2 {Draw by fifty moves rule}
+Score of NEW vs OLD: 16 - 21 - 24  [0.459] 61
+Finished game 63 (NEW vs OLD): 0-1 {Black wins by adjudication}
+Score of NEW vs OLD: 16 - 22 - 24  [0.452] 62
+Finished game 61 (NEW vs OLD): 1/2-1/2 {Draw by adjudication}
+Score of NEW vs OLD: 16 - 22 - 25  [0.452] 63
+Finished game 64 (OLD vs NEW): 1-0 {White wins by adjudication}
+Score of NEW vs OLD: 16 - 23 - 25  [0.445] 64
+...      NEW playing White: 6 - 12 - 14  [0.406] 32
+...      NEW playing Black: 10 - 11 - 11  [0.484] 32
+...      White vs Black: 17 - 22 - 25  [0.461] 64
+Elo difference: -38.2 +/- 67.4, LOS: 13.1 %, DrawRatio: 39.1 %
+SPRT: llr 0 (0.0%), lbound -inf, ubound inf
+
+Player: NEW
+   "Draw by 3-fold repetition": 15
+   "Draw by adjudication": 5
+   "Draw by fifty moves rule": 2
+   "Draw by insufficient mating material": 3
+   "Loss: Black wins by adjudication": 12
+   "Loss: White wins by adjudication": 11
+   "Win: Black wins by adjudication": 10
+   "Win: White wins by adjudication": 6
+Player: OLD
+   "Draw by 3-fold repetition": 15
+   "Draw by adjudication": 5
+   "Draw by fifty moves rule": 2
+   "Draw by insufficient mating material": 3
+   "Loss: Black wins by adjudication": 10
+   "Loss: White wins by adjudication": 6
+   "Win: Black wins by adjudication": 12
+   "Win: White wins by adjudication": 11
+Finished match
