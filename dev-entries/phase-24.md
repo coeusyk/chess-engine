@@ -345,3 +345,34 @@ Records are in `docs/engineering/investigations/2026-12-15-release-081-qualifica
 **Broke / Fixed:** None.
 
 **Measurements:** Stage 0 costs about 1.3 h. Stage 1 costs about 4.5 h for the SPSA, up to 6.5 h for the acceptance SPRT and 3.3 h for the confirmation.
+
+### [2026-12-15] v0.8.1 published, and Stage 0 finds the pre-CLOP vector weaker
+
+**Built:** #475 merged into develop (`b31e2ea`). Its engine sources equal `7c1570d` and `bfc4afe` across all four modules and the POMs. v0.8.1 was published from master `fbae178` (tag `v0.8.1`):
+- **Release prep:** #506, the five POMs at 0.8.1, the dated CHANGELOG section and the README.
+- **Workflow:** run 49455546234 built a verified draft.
+- **Back-merge into develop:** #508 (`583a9b6`).
+- **Published:** 2026-12-15 03:38Z, titled "Vex v0.8.1 — Search Efficiency and Positional Evaluation" by owner decision.
+- **Assets:** `engine-uci-0.8.1.jar` `360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843`, its `.sha256` file, and `release-manifest-0.8.1.json` naming source `fbae178`.
+
+Stage 0 ran as registered on #509. Its records are in `docs/engineering/investigations/2026-12-15-stage0-preclop-data/`.
+
+**Decisions Made:**
+- **Release gates.** The source differs from `bfc4afe` only in the five POM version lines, `CHANGELOG.md` and `README.md`. Both the local build and the CI-built release jar:
+  - have the same 831 files as the qualified jar `fd9e0884`, with all 805 class files byte-identical;
+  - search 4,360,731 nodes at depth 13, equal to `bfc4afe` on all 31 positions.
+
+  In the local build, only the version metadata and the build timestamps differ. The CI jar's `MANIFEST.MF` also differs in format (`Created-By: Maven JAR Plugin 3.5.0`, `Java-Version`, `Build-Jdk-Spec`, no timestamp in `pom.properties`). The published v0.8.0 jar has the same CI format. `Main-Class` is identical, and `Implementation-Version` differs only in the version number. The published assets are byte-identical to the verified draft. The v0.8.0 and v0.7.0 tags and v0.8.0's assets are unchanged.
+- **The second launch of the cumulative SPRT is accepted by the owner as a documented procedural deviation.** The release notes report the result with its game count and state that host contention may explain part of the observed difference.
+- **Stage 0.** The pre-CLOP phase B vector (knight 5, bishop 3, rook 9, hanging 52) is weaker than production. The pair interval lies wholly below zero. The values set by the CLOP bake have no sound tuning record (#426), but they are now measured in games as better than their predecessors. Strength is sensitive to these parameters over moves of this size. As registered, this does not show that an SPSA near production would gain anything, and none was started.
+- **Redundancy between the attack weights and the scale.** The penalty is `SAFETY_TABLE[clamp(sum of attackers x weight, 0, 31)] x KING_SAFETY_SCALE / 100`, and the table grows roughly quadratically. Multiplying every weight by k is therefore close to multiplying the scale by k squared, apart from the cap at index 31 and integer rounding. Tuning the weights and the scale together leaves one direction almost unidentifiable. The weights are also small integers on a coarse index. The four-parameter Stage 1 group of the previous entry is withdrawn. If an evaluation SPSA is wanted, the group that avoids the redundancy is `KING_SAFETY_SCALE` (100, radius 20) with `HANGING_PENALTY` (40, radius 12). Both are fine-grained, and they act on different terms. The attack weights are held at the values Stage 0 just supported. Given #480's null result and this group's likely small headroom, the campaign is not recommended ahead of other work. It is recorded as the preferred design if one is approved.
+
+**Broke / Fixed:** None.
+
+**Measurements:**
+
+| Run | Result |
+|---|---|
+| Release prep verification | 912, 158, 44 and 209 tests, 0 failures. CI passed on #506 and #508 |
+| Stage 0 (seed 20261234, 5+0.05, 2,000 games) | `COMPLETE_CAP`. Pre-CLOP 591-663-746 (48.2 percent). Pair counts 100 / 237 / 365 / 231 / 67. Pair Elo **-12.5 (-24.0 to -1.1)**, m + 1.645 se = 0.4958 |
+| Host during Stage 0 | preflight passed at 8,928 MiB and 5.9 percent CPU. Before launch, free memory had been below the floor (8,071 MiB) and recovered within about 13 minutes of watching. During the run, 140 of 141 samples were below the 8,192 MiB floor (minimum 5,547 MiB), mean CPU was 45.5 percent and VM swap stayed at 0. Both sides ran the same jar, and no game was lost on time |
