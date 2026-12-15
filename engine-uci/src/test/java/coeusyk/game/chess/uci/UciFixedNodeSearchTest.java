@@ -85,7 +85,7 @@ class UciFixedNodeSearchTest {
                 .max()
                 .orElse(0);
         assertTrue(maxDepthSeen >= 5, "Expected go nodes 8000 on KPK to search past depth 4, saw " + maxDepthSeen);
-        long lastNodes = parseNodesFromInfoLine(infos.get(infos.size() - 1));
+        long lastNodes = lastReportedNodes();
         assertTrue(lastNodes <= 8000L, "Reported nodes (" + lastNodes + ") must not exceed limit 8000");
     }
 
@@ -171,11 +171,8 @@ class UciFixedNodeSearchTest {
         String bestmove = harness.awaitLine(l -> l.startsWith("bestmove "), TIMEOUT);
         assertNotNull(bestmove);
         assertTrue(isLegalMoveLine(START, bestmove));
-        List<String> infos = harness.history().stream().filter(l -> l.startsWith("info depth ")).toList();
-        if (!infos.isEmpty()) {
-            long lastNodes = parseNodesFromInfoLine(infos.get(infos.size() - 1));
-            assertTrue(lastNodes <= 300L, "Reported nodes (" + lastNodes + ") must not exceed limit 300");
-        }
+        long lastNodes = lastReportedNodes();
+        assertTrue(lastNodes <= 300L, "Reported nodes (" + lastNodes + ") must not exceed limit 300");
     }
 
     @Test
@@ -186,7 +183,7 @@ class UciFixedNodeSearchTest {
             runOne.send("position startpos");
             runOne.send("go nodes 500");
             firstMove = runOne.awaitLine(l -> l.startsWith("bestmove "), TIMEOUT);
-            firstInfos = runOne.history().stream().filter(l -> l.startsWith("info depth ")).toList();
+            firstInfos = runOne.history().stream().filter(UciFixedNodeSearchTest::reportsNodes).toList();
         }
         String secondMove;
         List<String> secondInfos;
@@ -194,12 +191,22 @@ class UciFixedNodeSearchTest {
             runTwo.send("position startpos");
             runTwo.send("go nodes 500");
             secondMove = runTwo.awaitLine(l -> l.startsWith("bestmove "), TIMEOUT);
-            secondInfos = runTwo.history().stream().filter(l -> l.startsWith("info depth ")).toList();
+            secondInfos = runTwo.history().stream().filter(UciFixedNodeSearchTest::reportsNodes).toList();
         }
 
         assertNotNull(firstMove);
         assertEquals(firstMove, secondMove);
         assertEquals(stripTiming(firstInfos), stripTiming(secondInfos));
+    }
+
+    /** A discarded iteration reports its totals without a depth, so the final count can be on a line of either form. */
+    private static boolean reportsNodes(String line) {
+        return line.startsWith("info ") && line.contains(" nodes ");
+    }
+
+    private long lastReportedNodes() {
+        return parseNodesFromInfoLine(harness.history().stream().filter(UciFixedNodeSearchTest::reportsNodes)
+                .reduce((first, second) -> second).orElseThrow());
     }
 
     private static List<String> stripTiming(List<String> infos) {
