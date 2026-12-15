@@ -1,0 +1,172 @@
+{
+  "schema": "fixed-count-provenance/1",
+  "authoritative": true,
+  "authoritative_reason": "Native Windows, the platform CLAUDE.md section 6 requires for deciding runs.",
+  "launcher": {
+    "file": "fixed_count_match.py",
+    "sha256": "7e61204f0407abdbded5c2c8703633303bd4302acfb78c18bd423501ebf4c6f5",
+    "git_commit": "fatal: not a git repository (or any of the parent directories): .git"
+  },
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.13.8",
+    "wsl": false,
+    "wsl_distro": null
+  },
+  "java_version_line": "NOTE: Picked up JDK_JAVA_OPTIONS: -Xms256m -Xmx512m -XX:-UsePerfData",
+  "cutechess_version_line": "cutechess-cli 1.5.1",
+  "engines": {
+    "new": {
+      "file": "vex-0.8.1.jar",
+      "sha256": "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843"
+    },
+    "old": {
+      "file": "vex-0.8.1.jar",
+      "sha256": "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843"
+    }
+  },
+  "opening_book": {
+    "file": "8moves_v3.epd",
+    "sha256": "1f055af431656f09ee6a09d2448e0b876125f78bb7b404fca2031c403a1541e5"
+  },
+  "parameters": {
+    "tc": "5+0.05",
+    "games": 2000,
+    "seed": 20261234,
+    "concurrency": 6,
+    "engine_threads": 1,
+    "opening_order": "random",
+    "new_options": [
+      "Hash=16",
+      "PawnHashSize=1",
+      "MultiPV=1",
+      "Contempt=0",
+      "OwnBook=false",
+      "SyzygyOnline=false",
+      "EvalType=Classical"
+    ],
+    "old_options": [
+      "Hash=16",
+      "PawnHashSize=1",
+      "MultiPV=1",
+      "Contempt=0",
+      "OwnBook=false",
+      "SyzygyOnline=false",
+      "EvalType=Classical"
+    ]
+  },
+  "argument_array_sha256": "51dc6177d5bee21929021ee0463008a62fe86d7b334b3c14dd1424169c410e95",
+  "host": {
+    "cpu_count": 16,
+    "mem_total_kb": null,
+    "swap_total_kb": null,
+    "loadavg": null,
+    "pressure_cpu": null,
+    "pressure_memory": null
+  },
+  "started_utc": "2026-12-15T03:54:04Z",
+  "finished_utc": "2026-12-15T05:09:10Z",
+  "exit_code": 0,
+  "cutechess": {
+    "file": "cutechess-cli.exe",
+    "sha256": "8889f9582dc688c567704cf083f6025baf77f791cde903698c70b3420caf5d7e"
+  },
+  "nnue_preflight": {
+    "new": {
+      "schema": "nnue-preflight/1",
+      "result": "pass",
+      "java": "java",
+      "jvm_args": [
+        "--add-modules",
+        "jdk.incubator.vector"
+      ],
+      "jar": "vex-0.8.1.jar",
+      "jar_sha256": "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843",
+      "options": [
+        "Threads=1",
+        "Hash=16",
+        "PawnHashSize=1",
+        "MultiPV=1",
+        "Contempt=0",
+        "OwnBook=false",
+        "SyzygyOnline=false",
+        "EvalType=Classical"
+      ],
+      "advertised_strict_nnue": true,
+      "readyok": true,
+      "nnue_file": null,
+      "nnue_sha256": null,
+      "pinned_uuid": null,
+      "uuid_reported": null,
+      "provenance": "not-applicable"
+    },
+    "old": {
+      "schema": "nnue-preflight/1",
+      "result": "pass",
+      "java": "java",
+      "jvm_args": [
+        "--add-modules",
+        "jdk.incubator.vector"
+      ],
+      "jar": "vex-0.8.1.jar",
+      "jar_sha256": "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843",
+      "options": [
+        "Threads=1",
+        "Hash=16",
+        "PawnHashSize=1",
+        "MultiPV=1",
+        "Contempt=0",
+        "OwnBook=false",
+        "SyzygyOnline=false",
+        "EvalType=Classical"
+      ],
+      "advertised_strict_nnue": true,
+      "readyok": true,
+      "nnue_file": null,
+      "nnue_sha256": null,
+      "pinned_uuid": null,
+      "uuid_reported": null,
+      "provenance": "not-applicable"
+    }
+  },
+  "param_overrides": {
+    "new": {
+      "file": "pre-clop-phase-b.txt",
+      "sha256": "162602d2f55b3ba659633c6d57a1a2abbb0e20924de24caccf38203d819458f6"
+    }
+  },
+  "param_overrides_echo": {
+    "new": {
+      "applied": {
+        "ATK_WEIGHT_KNIGHT": 5,
+        "ATK_WEIGHT_BISHOP": 3,
+        "ATK_WEIGHT_ROOK": 9,
+        "HANGING_PENALTY": 52
+      },
+      "file_sha256": "162602d2f55b3ba659633c6d57a1a2abbb0e20924de24caccf38203d819458f6"
+    }
+  },
+  "nnue_network_unchanged_after_run": true,
+  "param_overrides_unchanged_after_run": true,
+  "completion": {
+    "state": "COMPLETE_CAP",
+    "games": 2000,
+    "abandoned": 0,
+    "unterminated": 0,
+    "complete_pairs": 1000,
+    "reasons": [],
+    "notes": []
+  },
+  "postprocess": {
+    "schema": "postprocess-status/1",
+    "mode": "light",
+    "ok": true,
+    "error": null,
+    "output_dir": "match.postprocess",
+    "games": 2000,
+    "quarantine_count": 0,
+    "manifest_sha256": "ce9126ea5ef488d6e41499ae2333904f4a49bc81dd49bdd7934a77e439d8da30"
+  }
+}
