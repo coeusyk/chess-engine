@@ -50,7 +50,7 @@ Vex always plays the side to move.
 
 ## Measures
 
-**First move.** Correct if the outcome under the fifty-move rule is the same after the move. Every such move counts. The number of moves that keep the outcome is listed beside it, because a position where all moves draw tests nothing. The first move of the game is the measured one, at 200,000 nodes. A second search in a new process at 2,000,000 nodes separates a lack of depth from a lack of knowledge.
+**First move.** Correct if the outcome under the fifty-move rule is the same after the move. Every such move counts. The number of moves that keep the outcome is listed beside it, because a position where all moves draw tests nothing. The first move of the game is the measured one, at the limit used for play. A second search in a new process at 20,000,000 nodes separates a lack of depth from a lack of knowledge.
 
 **Play.** Vex plays the position out. One request per pair of moves tells the outcome after Vex's move and the replies. The result is one of:
 
@@ -60,7 +60,7 @@ Vex always plays the side to move.
 | completed draw | a draw on the board (stalemate, insufficient material, threefold repetition or the fifty-move rule) in a verified draw |
 | preserved at the cap | the ply cap was reached and the tablebase still gives the outcome of the start |
 | degraded | a move of Vex changed the outcome for the worse, or a verified win ended in a drawn repetition. The move, the old and the new category are recorded, and the game ends there |
-| unresolved | a request or an engine failed, the category does not settle the outcome, the budget ran out, or the cap was reached above seven pieces |
+| unresolved | a request or an engine failed, the category does not settle the outcome, the budget ran out, or the game ended without mate by Vex or reached the cap above seven pieces |
 
 Conversion is completed wins over verified wins. Draw preservation is completed draws plus draws preserved at the cap over verified draws, with the two parts shown. Unresolved positions stay in the denominator and are listed.
 
@@ -70,7 +70,9 @@ Conversion is completed wins over verified wins. Draw preservation is completed 
 - In a verified draw all drawing moves are equal to a tablebase, and the first of them need not set any problem. Stockfish 19 therefore chooses, restricted to the moves that keep the draw, and among these to moves that do not repeat a position where one exists. The opponent can never lose the draw, and it keeps the game going.
 - Above seven pieces Stockfish 19 plays freely.
 
-**Settings.** Vex is a frozen jar over UCI with one thread, Hash 64, `OwnBook=false`, `SyzygyOnline=false`, an empty `SyzygyPath`, `Contempt=0` and 200,000 nodes a move. The run fails if Vex reports a tablebase hit. Stockfish has one thread, Hash 64, no `SyzygyPath` and 200,000 nodes a move. The cap is 200 plies. Fixed node counts with one thread make the moves independent of the host load, so this is not a timed measurement.
+**Settings.** Vex is a frozen jar over UCI with one thread, Hash 64, `OwnBook=false`, `SyzygyOnline=false`, an empty `SyzygyPath`, `Contempt=0` and 2,000,000 nodes a move. The run fails if Vex does not list one of these options. Vex does not report tablebase hits, so the isolation rests on the options: the online prober is its only tablebase access and is created only when `SyzygyOnline` is true. Stockfish has one thread, Hash 64, no `SyzygyPath` and 200,000 nodes a move. The cap is 200 plies. Fixed node counts with one thread make the moves independent of the host load, so this is not a timed measurement.
+
+The plan first named 200,000 nodes a move for Vex and 2,000,000 for the deeper first move, meant as about 0.4 seconds a move. That was a wrong estimate. The limit of `go nodes` in Vex includes quiescence nodes, while the reported count leaves them out, and 200,000 last about 0.06 seconds. At 2,000,000 a move takes about 0.45 seconds. The numbers were changed before the pilot, after a trial with three positions that are not in the set.
 
 ## Tablebase requests
 
@@ -83,7 +85,7 @@ One script, `tools/endgame_assessment.py`, one position file and one unit test f
 ## Data handling
 
 - Illegal and duplicate positions are rejected before anything runs.
-- The keys of all positions are compared, colour-mirrored as well, with the EPD corpora used for Texel tuning. Matches are reported.
+- The keys of all positions are compared, colour-mirrored as well, with the EPD corpora used for Texel tuning. A match stops the run before any search.
 - The positions are never used for Texel tuning, SPSA or NNUE training. The position file is the list to exclude when a new corpus is built.
 
 ## Execution
@@ -91,7 +93,7 @@ One script, `tools/endgame_assessment.py`, one position file and one unit test f
 | Step | Work | Estimate for 20 positions |
 |---|---|---|
 | Labels | one request each, Stockfish for the larger positions | under 1 minute |
-| First moves at 2,000,000 nodes | 20 searches | 2 minutes |
+| First moves at 20,000,000 nodes | 20 searches | 2 minutes |
 | Play | 20 games, mostly limited by one request per second | 10 to 30 minutes |
 
 The pilot runs under the shared host lock, the host preflight and the pressure monitor, and not beside another measurement. It reports reference correctness, conversion, draw preservation, the number of requests and the measured time. The size of the remainder follows from the measured time, within the ceiling of two hours for everything. The remaining positions are collected after the pilot under the same rules.

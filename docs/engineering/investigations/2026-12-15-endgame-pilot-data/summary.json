@@ -1,0 +1,94 @@
+{
+ "vex_sha256": "1c6ec6e670ba667ffa7055af58487d3eb7b3b4b202710e5b40bc8125d70069f3",
+ "stockfish_sha256": "45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0",
+ "positions_sha256": "e1c706f7b3669e3d81e177847cd2c187ee4f250e52efd29a26a39452f57ca734",
+ "corpora_checked": [
+  "quiet-labeled.epd",
+  "quiet-labeled-augmented.epd",
+  "wdl-selfplay.epd"
+ ],
+ "vex_options": {
+  "Threads": 1,
+  "Hash": 64,
+  "OwnBook": "false",
+  "SyzygyOnline": "false",
+  "SyzygyPath": "",
+  "Contempt": 0,
+  "EvalType": "Classical"
+ },
+ "vex_nodes": 2000000,
+ "vex_deep_nodes": 20000000,
+ "stockfish_nodes": 200000,
+ "seconds": 1332.6,
+ "tablebase": {
+  "requests": 456,
+  "cache_hits": 18,
+  "failures": 0,
+  "rate_limited": 0,
+  "seconds": 752.7
+ },
+ "positions": 20,
+ "tablebase_size": 18,
+ "without_verified_outcome": [],
+ "goal_conflicts": [],
+ "win": {
+  "positions": 9,
+  "degraded": 1,
+  "completed win": 8
+ },
+ "draw": {
+  "positions": 9,
+  "completed draw": 6,
+  "degraded": 3
+ },
+ "first_move": {
+  "correct": 18
+ },
+ "first_move_deep": {
+  "correct": 18
+ },
+ "larger positions": [
+  {
+   "id": "pawn-breakthrough",
+   "goal": "win",
+   "band": "winning",
+   "result": "completed win",
+   "outcome_when_reached": "win"
+  },
+  {
+   "id": "rook-four-three",
+   "goal": "draw",
+   "band": "level",
+   "result": "unresolved",
+   "outcome_when_reached": null
+  }
+ ],
+ "families": {
+  "imbalance": {
+   "completed win": 1,
+   "completed draw": 2
+  },
+  "mate": {
+   "degraded": 1,
+   "completed win": 1
+  },
+  "minor": {
+   "completed win": 1,
+   "completed draw": 2
+  },
+  "pawn": {
+   "completed win": 2,
+   "completed draw": 1,
+   "degraded": 1
+  },
+  "queen": {
+   "completed win": 2,
+   "completed draw": 1
+  },
+  "rook": {
+   "completed win": 2,
+   "degraded": 2,
+   "unresolved": 1
+  }
+ }
+}
