@@ -3,13 +3,20 @@ package coeusyk.game.chess.services;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import coeusyk.game.chess.controllers.AnalysisController;
 import coeusyk.game.chess.core.models.InvalidFenException;
+import coeusyk.game.chess.core.models.Move;
+import coeusyk.game.chess.core.search.IterationInfo;
 import coeusyk.game.chess.utils.FENStringHandler;
 import coeusyk.game.chess.utils.MoveHandler;
 import coeusyk.game.chess.utils.ResponseContainer;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -183,6 +190,43 @@ class ApiCorrectnessTest {
             assertInstanceOf(SearchAbortedException.class, firstOutcome.get());
             assertNotNull(second.bestMove());
             assertNotEquals("0000", second.bestMove().uci());
+        } finally {
+            analysis.shutdown();
+        }
+    }
+
+    // A cut-off first line whose move and score the search threw away must not reach the stream, or the last info
+    // event can show another move and score than the bestmove event. Cut-off lines the search keeps still go out.
+    @Test
+    void streamSkipsDiscardedIterationsAndKeepsOtherCutOffLines() {
+        AnalysisService analysis = new AnalysisService();
+        try {
+            List<Map<?, ?>> sent = new ArrayList<>();
+            SseEmitter emitter = new SseEmitter() {
+                @Override
+                public void send(SseEventBuilder builder) {
+                    // The builder also yields the text framing of the event. Only its payload is a map.
+                    builder.build().forEach(part -> {
+                        if (part.getData() instanceof Map<?, ?> payload) sent.add(payload);
+                    });
+                }
+            };
+            AtomicBoolean cancelled = new AtomicBoolean(false);
+            List<Move> pv = List.of(new Move(52, 36));
+
+            // Same shape as a completed line, an adopted or fallback cut-off line (completed false, discarded false),
+            // a cut-off later MultiPV line, and the discarded cut-off first line.
+            analysis.sendInfoEvent(emitter, new IterationInfo(7, 9, 20, 500, 40, 1, pv, 1, true, false), cancelled, START);
+            analysis.sendInfoEvent(emitter, new IterationInfo(8, 12, 35, 900, 100, 3, pv, 1, false, false), cancelled, START);
+            analysis.sendInfoEvent(emitter, new IterationInfo(8, 12, 10, 950, 105, 3, pv, 2, false, false), cancelled, START);
+            analysis.sendInfoEvent(emitter, new IterationInfo(9, 12, -55, 1200, 130, 4, pv, 1, false, true), cancelled, START);
+
+            assertEquals(3, sent.size(), "only the discarded iteration is left out: " + sent);
+            for (Map<?, ?> info : sent) {
+                assertEquals("info", info.get("type"));
+                assertNotEquals(9, info.get("depth"), "the discarded iteration was streamed: " + info);
+            }
+            assertEquals(35, ((Map<?, ?>) sent.get(1).get("score")).get("value"));
         } finally {
             analysis.shutdown();
         }

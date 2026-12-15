@@ -210,3 +210,13 @@
 **Broke / Fixed:** The printed score of a discarded iteration was often only an upper bound, and its variation could start with a different move from `bestmove`. PGN scores and depths recorded with Vex up to v0.8.1 can come from such iterations.
 
 **Measurements:** 900 searches on the published v0.8.1 jar and on this build (30 positions of the #414 selection, node limits from 1,000 to 30,000): the last reported variation started with another move than `bestmove` in 54 searches before and in none after, and all 900 `bestmove` lines are identical. Production bench at depth 13: 4,360,731 nodes, unchanged. Tests: engine-core 912, engine-uci 163, chess-engine-api 44 and engine-tuner 209, 0 failures.
+
+### [2026-12-15] The REST analysis stream skips discarded iterations (follow-up to #520)
+
+**Built:** `AnalysisService.sendInfoEvent` sends no `info` event for an iteration with `IterationInfo.discarded()`. The event schema is unchanged. The method is package-private so that a test can call it without a running search.
+
+**Decisions Made:** Every `info` event carries a depth, a score and a variation, so an event with totals only would have changed the schema. The UCI output needs such a line for the final node count, while the stream has no consumer in this repository that reads totals. Adopted partial results, the fallback result and cut-off later MultiPV lines are still sent. `evaluate()` is unchanged: its search stops early only through the cancel flag, and a cancelled call throws before it builds a response.
+
+**Broke / Fixed:** With a `movetime` limit the last `info` event could show a move and score that the search had thrown away, next to a different `bestmove` event.
+
+**Measurements:** `ApiCorrectnessTest.streamSkipsDiscardedIterationsAndKeepsOtherCutOffLines` sends one line of each kind through the method and expects only the discarded one to be missing.

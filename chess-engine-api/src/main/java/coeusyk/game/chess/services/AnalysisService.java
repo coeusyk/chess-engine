@@ -145,8 +145,9 @@ public class AnalysisService {
     }
 
     @SuppressWarnings("null")
-    private void sendInfoEvent(SseEmitter emitter, IterationInfo info, AtomicBoolean cancelled, String fen) {
-        if (cancelled.get()) return;
+    void sendInfoEvent(SseEmitter emitter, IterationInfo info, AtomicBoolean cancelled, String fen) {
+        // The search answers with an earlier result, so this move and score would contradict the bestmove event.
+        if (info.discarded() || cancelled.get()) return;
         synchronized (emitter) {
             if (cancelled.get()) return;
             try {
