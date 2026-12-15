@@ -1,6 +1,6 @@
 # External competitive assessment of v0.8.1: qualification plan (#414)
 
-Written 2026-12-15. This is a plan. No external game has been played, and this document authorizes none. It updates the ladder proposed in `docs/engineering/investigations/2026-12-06-phase-23-external-engines.md` and stays inside #414. It allocates no phase.
+Written 2026-12-15. No formal calibration game has been played or authorized. It updates the ladder proposed in `docs/engineering/investigations/2026-12-06-phase-23-external-engines.md` and stays inside #414. It allocates no phase.
 
 ## Question
 
@@ -53,26 +53,26 @@ CCRL orders the opponents and is used for nothing else. Two limits go with the r
 
 Estimated host time is about 20 minutes per 100 games. That extrapolates from 2.3 s per game at 5+0.05 with adjudication. Step 1 replaces it with a measurement.
 
-**Before step 1.** `tools/external-engines.json` still pins v0.7.0 as the Vex jar. Moving it to v0.8.1 is a small change to that file, to two texts in the launcher and to one test. It is not made here.
+## Offline report (#414)
+
+The launcher pins the published jar from `fbae1780acc37cccb623664b17d49f3275d31392`. Use the WSL monitor with `--min-free-mib 8192 --process-top 10` around the native Windows launcher. Check host records, arguments, seed history, opponent registration and games per hour separately.
+
+After the light pass, keep the PGN beside its `.postprocess` directory. Run once for step 1, then repeat with a second `--stage PGN LOG PROVENANCE` for the combined selection.
+
+```sh
+python3 tools/external_assessment.py --vex engine-uci-0.8.1.jar --stage match.pgn match.log provenance.json
+```
+
+The JSON report checks archive identity, completion, terminations and distinct colour pairs. An opponent flag stays in the primary pair. Only the sensitivity score drops flagged games and counts broken pairs. The 95% interval uses the sample variance of pair means and a normal approximation. Zero variance gives no interval. Unbounded Elo endpoints are null. A replay error blocks selection and leaves the competitive result intact. A nonzero exit requires review.
 
 ## From losses to priorities
 
-The rule is fixed before any game, so the reading does not follow the result. It uses the evaluations that both engines write into the PGN.
+1. In each loss find the first three consecutive opponent moves at +150 cp or more from that engine’s perspective. Missing scores and mate scores (including values of magnitude 10,000 cp or more) interrupt the run. Take the Vex decision immediately before the first move of that run. Above −50 cp is **unseen**, otherwise **seen**. Keep losses without usable evidence as **unresolved**. Check earlier deterioration too. The threshold can lag the mistake.
+2. Select at most 30 unseen decisions across the two stages. Alternate opponents in engine-id order, taking games in PGN order and skipping openings already selected. Keep the EPD root and preceding moves. Report counts by opponent, including unresolved and unselected losses.
+3. Only with separate compute approval, compare Stockfish 19’s best and restricted played move at depth 24 from the same root. Screen for at least 50 cp lost on its own scale. A large disagreement between engines can occur even when both choose the same move.
+4. Replay v0.8.1 at the recorded depth and six plies deeper. Count only completed iterations. If the original preference reproduces and deeper Vex finds a move within 50 cp of the reference best, call it **depth-sensitive**. A persistently inferior move is a **persistent disagreement**. Capped, unstable or non-reproducing probes stay unresolved.
 
-1. In each Vex loss, find the first move from which the opponent's evaluation stays at 1.5 pawns or more in its favour for three moves. Record Vex's own evaluation at that move and the game phase.
-2. Call the loss **unseen** if Vex's evaluation was above -0.5 there, and **seen** otherwise.
-3. Take at most 30 unseen losses, one position each, shortly before that move. Re-search them with v0.8.1 at the game's depth and at 6 plies more, with the pinned Stockfish 19 as reference. This is the method of the 34-position replay. It plays no games and needs its own approval of compute.
-4. A position is **search-limited** if the deeper search moves to a choice the reference accepts, and **evaluation-limited** if the deeper search keeps both the choice and the score.
-
-| Pattern | What it would support |
-|---|---|
-| Any Vex illegal move, crash or time loss | Reliability first, before anything else |
-| At least two thirds of the sample evaluation-limited, mostly in one phase or structure | Classical evaluation terms for that phase or structure |
-| At least two thirds search-limited | Search or speed work. More threads would help only multi-threaded play |
-| Most losses seen by Vex in time | Neither. The positions were already worse, so look at the opening and early middlegame separately |
-| No class reaches two thirds | No priority follows. Say so |
-
-The two-thirds line is a proposal. With 30 positions, a share of 67 percent has an interval of about 50 to 84 percent, so a smaller majority would not separate the classes. The engines' evaluation scales also differ, so the 1.5 pawn mark does not mean the same for each opponent. The sample is taken from losses, so it says nothing about positions Vex handles well.
+Any Vex crash, flag or illegal move takes priority. Otherwise use two thirds of the selected sample, including unresolved probes in the denominator, only to prioritize investigation. Report the sample size and check consistency across opponents. A forcing refutation suggests tactical work. Persistent errors in quiet structures warrant controlled evaluation probes. Check clock allocation and nodes to depth separately before attributing errors to time management or search cost. These selected losses cannot establish prevalence or decide SMP or NNUE.
 
 ## Stop rules
 
@@ -80,9 +80,4 @@ The two-thirds line is a proposal. With 30 positions, a share of 67 percent has 
 - An invalid step is reported and not repeated without a new approval.
 - After step 2 the assessment ends with a report. A longer control or a larger match is a new proposal.
 
-## Decisions needed
-
-1. The choice of the second opponent by result, in place of fixed Carballo.
-2. The re-pin of the Vex jar to v0.8.1.
-3. The loss classification and its two-thirds line.
-4. The window for step 1.
+Preparation and the revised diagnostic method are approved. The first window, each subsequent stage and any diagnostic searches still need owner approval.

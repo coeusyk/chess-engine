@@ -17,11 +17,11 @@
   "never_send_options": ["UCI_LimitStrength", "UCI_Elo", "Skill Level", "nodestime"],
   "vex": {
     "name": "Vex",
-    "version": "0.7.0",
-    "artifact": "engine-uci-0.7.0.jar",
-    "sha256": "6897300de233f46d6f2649a3fa026c01acb443f2265fe8fa31711afa97a4574e",
-    "source_commit": "94cf0ed6d1346d05bd4198d83332a9fccdc0e369",
-    "source": "published GitHub release v0.7.0",
+    "version": "0.8.1",
+    "artifact": "engine-uci-0.8.1.jar",
+    "sha256": "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843",
+    "source_commit": "fbae1780acc37cccb623664b17d49f3275d31392",
+    "source": "published GitHub release v0.8.1",
     "options": {"Hash": 64, "Threads": 1, "EvalType": "Classical", "OwnBook": false, "SyzygyOnline": false}
   },
   "ccrl_reference": "CCRL 40/15 list, computed 2026-12-04 (computerchess.org.uk/ccrl/4040/). Single CPU rows. Conditions: 40 moves in 15 minutes scaled to an i7-4770k, ponder off, general book up to 12 moves, 3-4-5 piece tablebases, 256 or 512 MB hash.",

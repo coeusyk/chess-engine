@@ -3,7 +3,7 @@
 
 The engines are described in tools/external-engines.json and live outside the repository, in the folder named by
 VEX_EXTERNAL_ENGINES. Every artifact is checked against its pinned SHA-256 before anything launches, and so is the Vex
-jar (the Phase 23 baseline is the published v0.7.0 jar).
+jar (the Phase 23 baseline is the published v0.8.1 jar).
 
 It reuses sprt_linux.py for the opening resolution, the Cute Chess lookup, hashing, the provenance record, the process
 streaming, stop handling and the completion validation, so a run leaves the same kind of archive as
@@ -193,7 +193,7 @@ def verify_pin(label: str, path: Path, expected: str) -> None:
 def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Fixed-count match of the pinned Vex jar against one external engine.")
     p.add_argument("--engine", required=True, help="Engine id from tools/external-engines.json.")
-    p.add_argument("--vex", required=True, help="The Vex jar (must be the pinned v0.7.0 release asset).")
+    p.add_argument("--vex", required=True, help="The Vex jar (must be the pinned v0.8.1 release asset).")
     p.add_argument("--games", type=int, required=True, help="Total games, an even number (pairs of openings).")
     p.add_argument("--seed", type=int, required=True, help="Opening seed for -srand, recorded in the provenance.")
     p.add_argument("--tc", default=None, help="Time control, default from the config.")
