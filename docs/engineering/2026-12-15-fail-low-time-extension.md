@@ -1,6 +1,6 @@
 # Fail-low time extension: candidate and validation protocol
 
-Experimental candidate on `feat/fail-low-time-extension`, base develop `47a2a951`. No strength result exists. Merging needs the stages below and a separate approval for each.
+Experimental candidate on `feat/fail-low-time-extension`, base develop `47a2a951`. No strength result exists. Stage 1 ran on 2026-12-15 and passed its registered rules, but one of its two candidate runs was disturbed by host load and the undisturbed one is inconclusive. Merging needs the further stages below and a separate approval for each.
 
 ## Problem
 
@@ -71,6 +71,38 @@ Continue only if the speed gate passes, no search overruns, the mean time per mo
 **Context.** Every position starts from a cleared table, with its FEN and no move history, as the position tool has always done. The result covers ordinary positions and clocks, and it does not reproduce the retained state of a game. Stage 2 does.
 
 The driver is [stage1.py](investigations/2026-12-15-fail-low-stage1-data/stage1.py).
+
+### Stage 1 result (2026-12-15)
+
+**Registered outcome: PASS. Reading: inconclusive.** The run took 18 minutes, 12:26 to 12:44 UTC, native Windows under the host lock. Jars: develop `47a2a951` (SHA-256 `1c6ec6e6...`) and candidate `65753347` (`7c5575f1...`). [Records](investigations/2026-12-15-fail-low-stage1-data/summary.json).
+
+| Rule | Result |
+|---|---|
+| Speed gate, median time ratio at most 1.05 | 1.024 over 7 pairs, 4,360,731 nodes on both sides |
+| No search more than 20 ms past its extended limit | none in 3,000 candidate searches |
+| Mean time per move at most 8 percent higher | 2.0 percent |
+| At least 10 changed moves judged, as many better as worse | 17 judged: 6 better, 4 worse, 7 level |
+
+| Run | Extended | Changed the move | Better | Worse | Level |
+|---|---:|---:|---:|---:|---:|
+| Candidate 1, undisturbed | 45 of 1,500 | 9 | 2 | 3 | 4 |
+| Candidate 2, host under load | 42 of 1,500 | 9 | 4 | 1 | 4 |
+
+One decision is in both runs, so the rows add up to 18.
+
+**Host load.** Between 12:37 and 12:39 UTC the host CPU stood at 61 to 79 percent, with a WSL load average of up to 8. The source was not identified. The second candidate run lasted from 12:36:14 to 12:39:30 and holds the whole burst. The preflight checks the host before the start only, and the protocol had no rule for load during a run, so the registered outcome stands as it is. The first candidate run alone has 9 judged moves, below the 10 needed, and more worse than better.
+
+**Other limits**
+
+- The mean change is +27 cp and the median is +1 cp. Four moves with gains of 127 to 228 cp carry the mean. Two of those four were in positions where the deadline move already scored below -550 cp.
+- Only 1 of the 17 decisions occurred in both candidate runs, and 26 of 61 extended positions were extended in both. Whether the extension fires depends on where the clock falls.
+- For 7 of the 17 decisions at least one reference run played the final move without any extension.
+- The two reference runs differ in 2.0 percent of positions, the two candidate runs in 5.0 percent and the cross pairs in 2.9 to 4.3 percent. The load in the second candidate run is part of that spread.
+- Two gate pairs read 1.10 and 1.17, well outside the usual spread. The search trees are identical, so this is timing noise, and the median rule absorbs it. Free host memory fell to 3,811 MiB during the gate, below the 4,096 MiB required at its start.
+- The extension changed 9 of 1,500 moves in each run, 0.6 percent. An effect on strength can only be small, and a 2,000 game screen could not resolve it.
+- A trial of the driver with 150 positions ran before the registered run and was discarded. The only later change was the interpolation of the reported deciles.
+
+Nothing here supports a claim of a gain, and stage 2 has not been authorized.
 
 ### Stage 2: screen with clock accounting (2,000 games, about 80 minutes)
 

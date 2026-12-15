@@ -95,7 +95,7 @@ def timing(runs):
                   "extra_ms_total": round(sum(extra), 1),
                   "extra_share_of_time": round(sum(extra) / sum(float(r["elapsed_ms"]) for r in rs), 4),
                   "extra_ms_median_max": [statistics.median(extra), extra[-1]] if extra else None,
-                  "extra_ms_deciles": [round(v, 1) for v in statistics.quantiles(extra, n=10)] if len(extra) > 1 else None,
+                  "extra_ms_deciles": [round(v, 1) for v in statistics.quantiles(extra, n=10, method="inclusive")] if len(extra) > 1 else None,
                   "overruns": sum(float(r["elapsed_ms"]) > float(r["fail_low_hard_ms"]) + OVERRUN_MS for r in rs)}
     out["past_base_limit_without_extension"] = {
         n: sum(float(r["elapsed_ms"]) > float(r["hard_ms"]) + OVERRUN_MS for r in runs[n].values()
