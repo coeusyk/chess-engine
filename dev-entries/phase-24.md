@@ -1,5 +1,7 @@
 # Phase 24. Production Parameter Optimization
 
+Closed 2026-12-15 by the owner. The closing decision is the last entry of this file.
+
 Opened 2026-12-10 by the owner. Phase 23 (External Strength Calibration) keeps its historical scope and its record in `dev-entries/phase-23.md`; the work already approved under it (the v0.8.0 release, the #469 SPRT, the runtime qualification of #471, #473 and #474 under Flux #400, and the remaining Parallax searches) finishes there.
 
 ## Plan
@@ -376,3 +378,20 @@ Stage 0 ran as registered on #509. Its records are in `docs/engineering/investig
 | Release prep verification | 912, 158, 44 and 209 tests, 0 failures. CI passed on #506 and #508 |
 | Stage 0 (seed 20261234, 5+0.05, 2,000 games) | `COMPLETE_CAP`. Pre-CLOP 591-663-746 (48.2 percent). Pair counts 100 / 237 / 365 / 231 / 67. Pair Elo **-12.5 (-24.0 to -1.1)**, m + 1.645 se = 0.4958 |
 | Host during Stage 0 | preflight passed at 8,928 MiB and 5.9 percent CPU. Before launch, free memory had been below the floor (8,071 MiB) and recovered within about 13 minutes of watching. During the run, 140 of 141 samples were below the 8,192 MiB floor (minimum 5,547 MiB), mean CPU was 45.5 percent and VM swap stayed at 0. Both sides ran the same jar, and no game was lost on time |
+
+### [2026-12-15] Phase 24 closed: both campaigns ended in null results, v0.8.1 accepted, evaluation SPSA shelved
+
+**Built:** No engine change. `docs/superpowers/plans/2026-12-15-segmented-sprt-supervisor.md` is the implementation plan for pausing and resuming an SPRT. The owner approved it on 2026-12-15 with one correction, that an invalid segment is quarantined and never counted. Its native drill needs a separate approval. Nothing of it is implemented at the closure. The resumable SPRT assessment got a correction on selection bias, with `length_bias.py` next to it.
+
+**Decisions Made:**
+- **The exit condition is met.** It asked for a promoted parameter set or a recorded null result from each campaign. #480 (search SPSA) ended at its acceptance cap without a promotion, and #481 (Texel) failed its offline test gate. Production parameters are unchanged by both.
+- **The strength changes that shipped were structural.** #489 (root TT move ordering) and #475 (blocked passed pawn) are in v0.8.1, and the owner accepted that release (#504). The other engine candidates of the phase were rejected, closed or deferred, as their entries above record.
+- **Stage 0 accepted (#509).** Production outperforms the tested historical parameter group, -12.5 Elo (-24.0 to -1.1) for the historical values. It does not establish a local optimization opportunity around production.
+- **The evaluation SPSA is shelved and not launched.** The two-parameter design (`KING_SAFETY_SCALE` 100 with radius 20, `HANGING_PENALTY` 40 with radius 12) stays in the deferred list of #403. Its description is in the previous entry. Reopening it needs new evidence of headroom near production and a separate approval.
+- **No phase follows automatically.** Phase 25 is not allocated. The v0.9.0 direction is a separate owner decision. Until then, repository-wide decisions go to `dev-entries/misc.md`.
+
+**Left open, unchanged by the closure:** the drafts #476, #478 and #490, and the issues #287, #477 and #495. None of them is queued.
+
+**Broke / Fixed:** The assessment had called discard and replay unbiased. It is not exactly unbiased when a segment's score is correlated with its duration. The estimated shift is about 0.0002 LLR per interruption on the #475 data. A pause at a completed segment boundary avoids it.
+
+**Measurements:** None beyond the entries above and the bias estimate. No game was played for the closure.
