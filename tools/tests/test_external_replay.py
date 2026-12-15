@@ -77,3 +77,86 @@ class Replay(unittest.TestCase):
         self.assertEqual(search.call_count, 1)
         self.assertEqual([r["classification"] for r in records], ["unvisited"]*3)
         self.assertEqual(records[0]["stop"], "busy")
+
+    def test_resume_only_untouched_suffix_after_memory_gate(self):
+        rows = replay.selection()
+        records = [dict(index=i, game=r["game"], opponent=r["opponent"], ply=r["ply"],
+                        searches={}, classification="unvisited", stop="Insufficient host memory")
+                   for i, r in enumerate(rows, 1)]
+        records[0].update(classification="vex_deep_capped", searches={"vex_deep": {"status": "capped"}}, stop=None)
+        self.assertEqual(replay.resume_index(rows, records), 1)
+        records[1]["searches"] = {"reference": {}}
+        with self.assertRaises(ValueError):
+            replay.resume_index(rows, records)
+        records[1]["searches"] = {}
+        records[1]["stop"] = "first_position_limit"
+        with self.assertRaises(ValueError):
+            replay.resume_index(rows, records)
+
+    def test_resume_keeps_original_absolute_deadline(self):
+        records = []
+        with patch.object(replay, "search", return_value={"status": "mate"}) as search, \
+                patch.object(replay.time, "monotonic", return_value=4000):
+            replay.run([self.row]*2, ["fen"]*2, {"sf": ([], {}, 60)}, 100, records.append, offset=1)
+        self.assertEqual(search.call_args.args[-1], 7300)
+        self.assertEqual([r["index"] for r in records], [2])
+
+    def test_small_clock_skew_waits_and_rechecks(self):
+        with patch.object(replay.time, "time", side_effect=[99.8, 100.01]), patch.object(replay.time, "sleep") as sleep:
+            self.assertTrue(replay.fresh(100))
+            self.assertAlmostEqual(sleep.call_args.args[0], .2)
+        for now in (97, 161):
+            with patch.object(replay.time, "time", return_value=now):
+                self.assertFalse(replay.fresh(100))
+
+
+class RecordedReplay(unittest.TestCase):
+    def test_reconstruct_every_probe_and_classification_offline(self):
+        import json
+        import zipfile
+
+        evidence = replay.INV / "2026-12-15-external-diagnostic-replay-data" / "records.zip"
+        rows = replay.selection()
+        with zipfile.ZipFile(evidence) as z:
+            self.assertIsNone(z.testzip())
+            self.assertFalse(any("processes.jsonl" in f for f in z.namelist()))
+            prior = None
+            for attempt in (2, 4, 5, 7):
+                blob = z.read(f"{attempt}/replay.jsonl")
+                meta, *records = map(json.loads, blob.splitlines())
+                self.assertEqual(meta["selected"], replay.PIN)
+                self.assertEqual(meta["verified"], 30)
+                self.assertTrue(meta["preflight"]["passed"])
+                self.assertEqual(len(records), 30)
+                if prior:
+                    import hashlib
+                    self.assertEqual(meta["resumed_from"], hashlib.sha256(prior).hexdigest())
+                    count = replay.resume_index(rows, previous)
+                    self.assertEqual(records[:count], previous[:count])
+                prior, previous = blob, records
+        self.assertLess(records[-1]["elapsed_s"], 7200)
+        self.assertLess(records[0]["elapsed_s"], 600)
+        for i, (row, record) in enumerate(zip(rows, records), 1):
+            with self.subTest(index=i):
+                self.assertEqual(record["index"], i)
+                for k in ("opponent", "game", "ply"):
+                    self.assertEqual(record[k], row[k])
+                probes = dict(record["searches"])
+
+                def recorded(key, depth, move):
+                    result = probes.pop(key)
+                    self.assertEqual(result["go"], f"go depth {depth}" + (f" searchmoves {move}" if move else ""))
+                    if result["status"] == "ok":
+                        self.assertEqual(result["depth"], depth)
+                        self.assertEqual(result["move"], result["pv"][0])
+                        self.assertEqual(result["score_kind"], "cp")
+                        self.assertLessEqual(result["seconds"], 180 if key.startswith("vex") else 60)
+                        if move:
+                            self.assertEqual(result["move"], move)
+                    else:
+                        self.assertEqual(result["status"], "capped")
+                        self.assertNotIn("score", result)
+                    return result
+
+                self.assertEqual(replay.assess(row, recorded), record["classification"])
+                self.assertFalse(probes)

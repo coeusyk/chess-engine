@@ -210,6 +210,15 @@ def run(rows, commands, engines, start, emit, offset=0):
                   elapsed_s=round(time.monotonic() - start, 3), classification=label, searches=searches, stop=stopped))
 
 
+def fresh(stamp):
+    # WSL can be slightly ahead of Windows. Never accept a future timestamp.
+    age = time.time() - stamp
+    if -2 <= age < 0:
+        time.sleep(-age)
+        age = time.time() - stamp
+    return 0 <= age <= 60
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vex", type=Path, required=True)
@@ -217,13 +226,12 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--resume", type=Path, help="Prior JSONL after a memory stop")
     args = parser.parse_args()
-    start = time.monotonic()
     if os.name != "nt":
         parser.error("Run natively under the Windows host preflight")
     gate = json.loads((args.out / "preflight.json").read_text())
-    age = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(gate["utc"])).total_seconds()
+    stamp = datetime.datetime.fromisoformat(gate["utc"]).timestamp()
     if not (gate["passed"] and gate["window_samples"] == 30 and gate["host_cpu_mean_pct"] <= 15
-            and gate["host_ram_free_min_mib"] >= 8192 and 0 <= age <= 60):
+            and gate["host_ram_free_min_mib"] >= 8192 and fresh(stamp)):
         parser.error("A fresh successful 30-second preflight is required")
     config = external_match.load_config()
     sf = external_match.find_engine(config, "stockfish-19")
