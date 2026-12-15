@@ -28,12 +28,13 @@ Use the active phase file for ongoing updates and outcomes.
 - [dev-entries/phase-21.md](dev-entries/phase-21.md)
 - [dev-entries/phase-22.md](dev-entries/phase-22.md) (closed 2026-12-06)
 - [dev-entries/phase-23.md](dev-entries/phase-23.md)
-- [dev-entries/phase-24.md](dev-entries/phase-24.md)
+- [dev-entries/phase-24.md](dev-entries/phase-24.md) (closed 2026-12-15)
 
 ## Logging Rule
-- Phase 23 (External Strength Calibration) is the active log. Add new entries there.
+- No phase is active for engine work. Phase 24 (Production Parameter Optimization) closed on 2026-12-15 with v0.8.1 and is historical. Until a roadmap decision opens the next phase, repository-wide decisions go to `misc.md`.
+- Phase 23 (External Strength Calibration) keeps its scope. Add entries there only for the external calibration work it covers.
 - Phase 22 (Post-0.6.0 Engineering Hardening) closed on 2026-12-06 with v0.7.0 and is historical. Its file changes only to correct its own record.
-- Phase numbers are allocated only by an explicit roadmap decision, never by creating a branch. None beyond 23 is allocated.
+- Phase numbers are allocated only by an explicit roadmap decision, never by creating a branch. None beyond 24 is allocated.
 - Phases 15 and 17 have no file here. Their records are `docs/architecture/research/phase15-nnue-closeout.md` and `docs/architecture/research/phase17-closure.md`, and they keep their historical statuses.
 - Add entries to the active phase file (`phase-N.md`) for earlier phases only when correcting their record.
 - Use `pre-phase.md` for work done before formal phase tracking.
