@@ -176,3 +176,27 @@
 
 - Keep README phase status aligned as Phase 3 implementation work lands.
 
+### [2026-12-15] Segmented SPRT supervisor (#403)
+
+**Built:**
+
+- `tools/segmented_sprt.py`, which plays an SPRT as 64-game segments, pauses between them and resumes from an append-only ledger. Guide: `docs/engineering/segmented-sprt.md`. Plan: `docs/superpowers/plans/2026-12-15-segmented-sprt-supervisor.md`.
+
+**Decisions Made:**
+
+- An invalid segment is quarantined and never counted. The run halts until a person records a replay, with a cause outside both engines, or an invalid run.
+- A resume refuses while the launcher of an interrupted segment still holds its output file, because a launcher in preflight has no Cute Chess process to find.
+- Engine jars are hashed again after every segment. Private copies of the jars were not added: a file replaced and restored during one segment stays undetected.
+
+**Broke / Fixed:**
+
+- The independent review found 15 issues, none of them a double count in normal operation. 13 were fixed. The plan records the two that were left.
+
+**Measurements:**
+
+- Tools suite on Linux: 821 tests, one error (PyYAML is not installed). Supervisor tests on native Windows: 66 of 67 pass, and the other one imitates WSL. No game was played.
+
+**Next:**
+
+- The native interruption drill, after its own approval. Until it has passed, no deciding SPRT uses the supervisor.
+

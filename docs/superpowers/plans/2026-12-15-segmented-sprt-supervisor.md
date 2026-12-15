@@ -12,8 +12,8 @@
 
 - **Approved revision and approval reference:** approved by the owner on 2026-12-15 with one correction, the quarantine of invalid segments, which this revision contains. Tasks 1 to 5 are authorized. Task 6 (the native drill) is not: it waits for the implementation, its review and a separate approval.
 - **Implementer:** Sonnet 5.5 at high effort, branch `infra/segmented-sprt` from `develop` once the pull request that adds this plan (#511) is merged, in its own worktree.
-- **Slice progress and verification evidence:** nothing started.
-- **Integrated verification and final review status:** pending.
+- **Slice progress and verification evidence:** Tasks 1 to 5 are implemented on `infra/segmented-sprt` (`e114822`, `83ba9f7`, `eef995e`, `69a780a`, `0949381`, and the review fixes `fcb0364`). Task 6 is not started.
+- **Integrated verification and final review status:** at `fcb0364` the tools suite ran 821 tests on Linux with one error, `test_release_workflow` (PyYAML is not installed). The 67 supervisor tests pass there. On native Windows 66 of them pass with `.exe` stand-ins for the shell-script fakes, and the remaining one imitates WSL. One independent review was made at `0949381`. Of its 15 findings, 13 were fixed and 2 were left: short writes in `spsa_tune.RunLog`, which this plan does not change and after which a resume refuses, and Windows drives mounted outside `/mnt`. The review was not repeated on the fixes.
 
 ## Global Constraints
 
@@ -271,7 +271,7 @@ def test_kill_at_every_point_counts_each_segment_once(self):
 
 This plays games, so it stops here until a window is approved. Estimated host time is 30 to 40 minutes. It is a check of the tool and gives no strength evidence: both sides are the published v0.8.1 jar.
 
-- [ ] **Step 1:** Prepare a null match, cap 384 games (6 segments), `8moves_v3.epd`, an unused seed.
+- [ ] **Step 1:** Prepare a null match, cap 384 games (6 segments), `8moves_v3.epd`, seed 20261701 (unused on 2026-12-15), `--max-time-losses 0`.
 - [ ] **Step 2:** `pause` during segment 2, then resume. Expected: exit 2 at the boundary, 0 discards.
 - [ ] **Step 3:** During segment 4, end the supervisor process only, by its own PID. Confirm that a resume is refused while `cutechess-cli` is alive, and let that match finish. Resume. Expected: segment 4 is committed with `recovered: true`.
 - [ ] **Step 4:** During segment 5, stop the match with `match_stop.py` on that segment's log, then resume. Expected: one discard, then a commit on attempt 2.
