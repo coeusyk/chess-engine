@@ -483,15 +483,6 @@ def validate_segment(manifest: Mapping[str, Any], folder: Path, k: int) -> Segme
     return SegmentResult(verdict.score[1], verdict.score[2], verdict.score[3], abnormal_counts(folder)[2], files_of(folder, EVIDENCE))
 
 
-def judge(manifest: Mapping[str, Any], run_dir: Path, k: int, attempt: int, time_losses_so_far: int) -> SegmentResult:
-    """Validity comes before counting: a segment with a problem is never a result, whatever else it satisfies."""
-    folder = folder_of(run_dir, k, attempt)
-    problems = validity_problems(manifest, folder, time_losses_so_far)
-    if problems:
-        raise SegmentInvalid(problems, files_of(folder))
-    return validate_segment(manifest, folder, k)
-
-
 def launch(command: Sequence[str], out_path: Path) -> int:
     """Runs the launcher with its output in a file, not a pipe: it echoes every Cute Chess line, and a broken pipe after the
     death of this process would raise in it and kill the match. Popen and not subprocess.run, which kills its child on Ctrl+C."""
@@ -552,6 +543,77 @@ def quarantine(log: RunLog, k: int, attempt: int, error: SegmentInvalid) -> None
     log.append("segment_quarantined", k=k, attempt=attempt, reasons=error.reasons, files=error.files)
 
 
+def live_matches() -> List[str]:
+    """Cute Chess processes that are alive. A process list that cannot be read counts as a live match, because a match that
+    is still playing would write into the archive that a resume is about to judge. Nothing is ever signalled."""
+    checks = [["tasklist", "/FI", "IMAGENAME eq cutechess-cli.exe", "/NH", "/FO", "CSV"]] if os.name == "nt" else [["pgrep", "-x", "cutechess-cli"]]
+    if os.name != "nt" and sprt_linux.is_wsl():
+        checks.append(["tasklist.exe", "/FI", "IMAGENAME eq cutechess-cli.exe", "/NH", "/FO", "CSV"])
+    found = []
+    for command in checks:
+        try:
+            done = subprocess.run(command, capture_output=True, text=True, timeout=30)
+        except (OSError, subprocess.SubprocessError):
+            found.append(f"unknown: {command[0]} could not be run")
+            continue
+        if command[0] == "pgrep":  # 0 a process matched, 1 none, anything else is an error
+            found += [f"cutechess-cli pid {pid}" for pid in done.stdout.split()] if done.returncode == 0 else \
+                [] if done.returncode == 1 else [f"unknown: pgrep exited with {done.returncode}"]
+        else:
+            rows = [row for row in done.stdout.splitlines() if "cutechess-cli.exe" in row.lower()]
+            found += [f"cutechess-cli.exe pid {row.split(',')[1].strip(chr(34))}" for row in rows]
+            if done.returncode != 0 and not rows:
+                found.append(f"unknown: tasklist exited with {done.returncode}")
+    return found
+
+
+def recover(manifest: Mapping[str, Any], run_dir: Path, state: State, log: RunLog) -> None:
+    """Settles the segment that was started and has no outcome, after a stop or a crash of the supervisor. The archive
+    decides, and no choice is left to a person: a valid complete one is committed, a cut one that is clean is discarded and
+    replayed once, and anything that holds a problem is quarantined."""
+    d = state.dangling
+    k, attempt = d["k"], d["attempt"]
+    folder = folder_of(run_dir, k, attempt)
+    problems = validity_problems(manifest, folder, state.time_losses)
+    if problems:
+        say(f"Segment {k} attempt {attempt} was found in flight and holds a validity problem: {'; '.join(problems)}.")
+        return quarantine(log, k, attempt, SegmentInvalid(problems, files_of(folder)))
+    try:
+        result = validate_segment(manifest, folder, k)
+    except SegmentInvalid as invalid:
+        if not cut_short(manifest, folder, k):
+            return quarantine(log, k, attempt, invalid)
+        if state.discards.get(k, 0) >= 1:
+            return quarantine(log, k, attempt, SegmentInvalid(["interrupted twice"], files_of(folder)))
+        reason = "found cut short after an interruption of the supervisor or the match"
+        say(f"Segment {k} attempt {attempt} was {reason}: it is discarded and replayed. Nothing of it is counted.")
+        return log.append("segment_discarded", k=k, attempt=attempt, reason=reason, files=files_of(folder))
+    say(f"Segment {k} attempt {attempt} finished before the interruption and is valid: it is committed, not replayed.")
+    commit(manifest, run_dir, log, result, k, attempt, d["session"], recovered=True)
+
+
+def resolve(run_dir: Path, resolution: str, reason: str) -> None:
+    """Records the decision of a person on the open quarantine. There is no resolution that counts the segment."""
+    reason = scrub(reason, max(len(reason), 1)).strip()
+    if resolution not in ("replay", "invalid") or not reason:
+        raise ConfigError("a resolution is replay or invalid, and needs a written reason")
+    handle = lock(run_dir / LEDGER)
+    try:
+        log = RunLog(run_dir / LEDGER)
+        repair_tail(log.path)
+        q = read_state(log.records()).quarantined
+        if q is None:
+            raise ConfigError("there is no open quarantine to resolve")
+        if q.get("resolution") == "invalid" and resolution == "replay":
+            raise ConfigError("the run was resolved as invalid and cannot be replayed")
+        log.append("quarantine_resolved", k=q["k"], attempt=q["attempt"], resolution=resolution, reason=reason)
+        if resolution == "invalid":
+            log.append("run_end", state="INVALID", reason="the run is invalid and its counts are not read: " + reason)
+        say(f"Segment {q['k']} attempt {q['attempt']} was resolved as {resolution}.")
+    finally:
+        handle.close()
+
+
 # ----------------------------------------------------------------------------------------------------------------
 # The run
 # ----------------------------------------------------------------------------------------------------------------
@@ -598,11 +660,19 @@ def run(args: argparse.Namespace, run_dir: Path) -> int:
 
 def supervise(manifest: Mapping[str, Any], run_dir: Path, args: argparse.Namespace) -> int:
     check_identity(manifest, run_dir, args)
+    alive = live_matches()
+    if alive:
+        raise ConfigError("a Cute Chess match is alive or cannot be ruled out, so nothing is launched and nothing is stopped: "
+                          + "; ".join(alive))
     log = RunLog(run_dir / LEDGER)
     torn = repair_tail(log.path)
     if torn:
         say(f"A torn last ledger line was set aside as {torn.name}.")
     state = read_state(log.records())
+    changed = [name for r in state.committed for name, sha in r["files"].items()
+               if not (run_dir / name).is_file() or sprt_linux.file_sha256(run_dir / name) != sha]
+    if changed:
+        raise ConfigError("a committed file changed or is missing: " + ", ".join(changed))
     if state.ended:
         if state.ended["state"] in ("INVALID", "ABANDONED"):
             raise ConfigError(f"the run ended as {state.ended['state']} and cannot be continued")
@@ -610,10 +680,10 @@ def supervise(manifest: Mapping[str, Any], run_dir: Path, args: argparse.Namespa
         return 0
     if state.sessions and not args.resume:
         raise ConfigError("the ledger already has a session: pass --resume to continue it")
-    if state.dangling:
-        raise ConfigError(f"segment {state.dangling['k']} was started and has no outcome")
-    log.append("session_start", session=state.sessions + 1)
     session = state.sessions + 1
+    log.append("session_start", session=session)
+    if state.dangling:
+        recover(manifest, run_dir, state, log)
     while True:
         state = read_state(log.records())
         llr, outcome = decide(state.wins, state.losses, state.draws, manifest)

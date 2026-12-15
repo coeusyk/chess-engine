@@ -9,6 +9,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -20,6 +21,8 @@ TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS))
 sys.path.insert(0, str(TESTS.parent))
 import segmented_sprt as seg  # noqa: E402
+
+REAL_LIVE_MATCHES = getattr(seg, "live_matches", None)  # the supervisor tests replace seg.live_matches
 
 RANKS = ["P7", "1P6", "2P5", "3P4", "4P3", "5P2", "6P1", "7P", "N7", "1N6", "2N5", "3N4", "4N3", "5N2", "6N1"]
 # 200 textually distinct positions. The simulator does not check that they are legal chess.
@@ -307,10 +310,18 @@ def score_of_segment(bench, folder: str):
     return tuple(int(x) for x in re.findall(r"^Score of NEW vs OLD: (\d+) - (\d+) - (\d+)", log, re.M)[-1])
 
 
-class RunTests(unittest.TestCase):
+class Killed(BaseException):
+    """The supervisor dies here: nothing in it can catch this."""
+
+
+class SupervisorCase(unittest.TestCase):
     def setUp(self):
         self.bench = Bench(self)
         self.addCleanup(os.environ.pop, "SIM_BREAK_SEGMENT", None)
+        # Under WSL the process list of the Windows host is read, so a real match there would fail these tests.
+        patcher = mock.patch.object(seg, "live_matches", return_value=[])
+        self.live = patcher.start()
+        self.addCleanup(patcher.stop)
 
     def segment_break(self, text):
         os.environ["SIM_BREAK_SEGMENT"] = text
@@ -321,6 +332,8 @@ class RunTests(unittest.TestCase):
         self.assertEqual(other.run()[0], 0)
         return other
 
+
+class RunTests(SupervisorCase):
     def test_uninterrupted_run_counts_each_opening_twice(self):
         self.bench.prepare()
         code, _ = self.bench.run()
@@ -490,6 +503,256 @@ class RunTests(unittest.TestCase):
         self.assertEqual(self.bench.run()[0], 3)
         state = self.bench.state()
         self.assertEqual((state.discards, state.quarantined["k"]), ({}, 2))
+
+
+POINTS = ("after segment_start", "mid match", "after match", "after fsync", "after segment_end")
+
+
+class ResumeTests(SupervisorCase):
+    def kill(self, point, segment=2, attempt=1):
+        """One session that dies at `point` of the segment. `mid match` leaves a cut archive, as a power loss would."""
+        folder = f"{segment:04d}-attempt-{attempt}"
+        real_launch, real_append = seg.launch, seg.RunLog.append
+        if point == "mid match" and not os.environ.get("SIM_BREAK_SEGMENT"):
+            self.segment_break(f"{folder}:cut")
+
+        def launch(command, out_path):
+            status = real_launch(command, out_path)
+            if point in ("mid match", "after match") and folder in str(out_path):
+                raise Killed  # the supervisor dies as soon as the match is over, before it looks at the archive
+            return status
+
+        def append(log, event, **fields):
+            if event == "segment_start" and point == "after segment_start" and fields["k"] == segment and fields["attempt"] == attempt:
+                real_append(log, event, **fields)
+                raise Killed
+            if event == "segment_end" and fields["k"] == segment and fields["attempt"] == attempt:
+                if point == "after fsync":
+                    raise Killed
+                if point == "after segment_end":
+                    real_append(log, event, **fields)
+                    raise Killed
+            return real_append(log, event, **fields)
+
+        with mock.patch.object(seg, "launch", launch), mock.patch.object(seg.RunLog, "append", append):
+            with self.assertRaises(Killed):
+                self.bench.run()
+
+    def test_kill_at_every_point_counts_each_segment_once(self):
+        reference = self.uninterrupted(seed=11).counts()
+        for point in POINTS:
+            with self.subTest(point=point):
+                bench = self.bench = Bench(self)
+                bench.prepare(seed=11)
+                self.kill(point)
+                os.environ.pop("SIM_BREAK_SEGMENT", None)
+                self.assertEqual(bench.run(resume=True)[0], 0)
+                state = bench.state()
+                self.assertEqual([r["k"] for r in state.committed], [1, 2, 3, 4])
+                self.assertEqual(bench.counts(), reference)
+                self.assertEqual(state.ended["state"], "CAP")
+
+    def test_a_complete_valid_segment_is_committed_not_replayed(self):
+        self.bench.prepare()
+        self.kill("after match")
+        self.assertEqual(self.bench.run(resume=True)[0], 0)
+        state = self.bench.state()
+        recovered = [r for r in state.committed if r["recovered"]]
+        self.assertEqual([(r["k"], r["attempt"]) for r in recovered], [(2, 1)])
+        self.assertEqual((state.discards, state.attempts[2]), ({}, 1))
+        self.assertFalse((self.bench.run_dir / "segments" / "0002-attempt-2").exists())
+
+    def test_a_cut_short_segment_is_discarded_and_replayed_in_a_new_folder(self):
+        self.bench.prepare()
+        self.kill("mid match")
+        first = self.bench.run_dir / "segments" / "0002-attempt-1"
+        before = {p.name: p.read_bytes() for p in first.iterdir()}
+        os.environ.pop("SIM_BREAK_SEGMENT")
+        code, output = self.bench.run(resume=True)
+        self.assertEqual(code, 0)
+        self.assertIn("discarded", output)
+        discarded = [r for r in self.bench.records() if r["event"] == "segment_discarded"]
+        self.assertEqual([(r["k"], r["attempt"]) for r in discarded], [(2, 1)])
+        self.assertTrue(discarded[0]["reason"])
+        self.assertEqual(discarded[0]["files"]["segments/0002-attempt-1/match.log"],
+                         seg.sprt_linux.file_sha256(first / "match.log"))
+        self.assertEqual(before, {p.name: p.read_bytes() for p in first.iterdir()})
+        self.assertEqual((self.bench.run_dir / "segments" / "0002-attempt-2" / "openings.epd").read_bytes(),
+                         (first / "openings.epd").read_bytes())
+        self.assertEqual([r["k"] for r in self.bench.state().committed], [1, 2, 3, 4])
+
+    def test_a_validity_problem_in_a_dangling_segment_is_quarantined(self):
+        for point, mode in (("after match", "illegal"), ("mid match", "cut+illegal"), ("after match", "abandon"),
+                            ("mid match", "cut+forfeit")):
+            with self.subTest(point=point, mode=mode):
+                bench = self.bench = Bench(self)
+                self.segment_break(f"0002-attempt-1:{mode}")
+                bench.prepare()
+                self.kill(point)
+                os.environ.pop("SIM_BREAK_SEGMENT")
+                code, output = bench.run(resume=True)
+                state = bench.state()
+                self.assertEqual((code, len(state.committed), state.quarantined["k"], state.discards), (3, 1, 2, {}))
+                self.assertIn("quarantine", output)
+
+    def test_a_complete_segment_that_fails_another_check_is_quarantined(self):
+        self.bench.prepare()
+        self.segment_break("0002-attempt-1:stray")
+        self.kill("after match")
+        os.environ.pop("SIM_BREAK_SEGMENT")
+        self.assertEqual(self.bench.run(resume=True)[0], 3)
+        self.assertEqual(self.bench.state().quarantined["k"], 2)
+
+    def test_a_segment_interrupted_twice_is_quarantined(self):
+        self.bench.prepare()
+        self.segment_break("0002-attempt-1:cut,0002-attempt-2:cut")
+        self.kill("mid match")
+        real_launch = seg.launch
+
+        def launch(command, out_path):
+            real_launch(command, out_path)
+            raise Killed  # the replay is cut short as well
+
+        with mock.patch.object(seg, "launch", launch), self.assertRaises(Killed):
+            self.bench.run(resume=True)
+        self.assertEqual(self.bench.state().discards, {2: 1})
+        code, _ = self.bench.run(resume=True)
+        state = self.bench.state()
+        self.assertEqual((code, state.quarantined["k"], state.quarantined["reasons"]), (3, 2, ["interrupted twice"]))
+
+    def test_resume_refuses_while_a_match_is_alive(self):
+        self.bench.prepare()
+        self.kill("mid match")
+        os.environ.pop("SIM_BREAK_SEGMENT")
+        before = self.bench.records()
+        self.live.return_value = ["cutechess-cli pid 1"]
+        with mock.patch.object(seg, "launch", side_effect=AssertionError("launched")), \
+                mock.patch.object(os, "kill", side_effect=AssertionError("signalled")):
+            code, output = self.bench.run(resume=True)
+        self.assertEqual(code, 1)
+        self.assertIn("cutechess-cli pid 1", output)
+        self.assertEqual(self.bench.records(), before)
+
+    def test_a_changed_committed_pgn_is_refused(self):
+        self.bench.prepare()
+        real = seg.launch
+
+        def launch(command, out_path):
+            (self.bench.run_dir / "PAUSE").write_text("pause\n")
+            return real(command, out_path)
+
+        with mock.patch.object(seg, "launch", launch):
+            self.assertEqual(self.bench.run()[0], 2)
+        pgn = self.bench.run_dir / "segments" / "0001-attempt-1" / "match.pgn"
+        pgn.write_bytes(pgn.read_bytes() + b" ")
+        before = self.bench.records()
+        with mock.patch.object(seg, "launch", side_effect=AssertionError("launched")):
+            code, output = self.bench.run(resume=True)
+        self.assertEqual(code, 1)
+        self.assertIn("segments/0001-attempt-1/match.pgn", output)
+        self.assertEqual(self.bench.records(), before)
+
+    def test_a_torn_ledger_tail_is_set_aside_and_the_segment_counts_once(self):
+        self.bench.prepare()
+        self.kill("after segment_end")
+        with (self.bench.run_dir / "ledger.jsonl").open("ab") as handle:
+            handle.write(b'{"seq": 99, "ev')
+        self.assertEqual(self.bench.run(resume=True)[0], 0)
+        self.assertEqual((self.bench.run_dir / "ledger.jsonl.torn-1").read_bytes(), b'{"seq": 99, "ev')
+        self.assertEqual([r["k"] for r in self.bench.state().committed], [1, 2, 3, 4])
+
+    def test_second_supervisor_is_refused(self):
+        self.bench.prepare()
+        handle = seg.lock(self.bench.run_dir / "ledger.jsonl")
+        self.addCleanup(handle.close)
+        with mock.patch.object(seg, "launch", side_effect=AssertionError("launched")):
+            code, output = self.bench.run()
+        self.assertEqual(code, 1)
+        self.assertIn("another process", output)
+
+
+class ResolveTests(SupervisorCase):
+    def quarantined(self, mode="illegal"):
+        self.segment_break(f"0002-attempt-1:{mode}")
+        self.bench.prepare()
+        self.assertEqual(self.bench.run()[0], 3)
+        os.environ.pop("SIM_BREAK_SEGMENT")
+
+    def test_resolve_replay_plays_the_same_openings_in_a_new_folder(self):
+        self.quarantined()
+        first = self.bench.run_dir / "segments" / "0002-attempt-1"
+        before = {p.name: p.read_bytes() for p in first.iterdir()}
+        seg.resolve(self.bench.run_dir, "replay", "the host ran out of memory")
+        self.assertEqual(self.bench.run(resume=True)[0], 0)
+        self.assertEqual(before, {p.name: p.read_bytes() for p in first.iterdir()})
+        self.assertEqual((self.bench.run_dir / "segments" / "0002-attempt-2" / "openings.epd").read_bytes(),
+                         (first / "openings.epd").read_bytes())
+        events = [r["event"] for r in self.bench.records()]
+        self.assertEqual(events.count("quarantine_resolved"), 1)
+        state = self.bench.state()
+        self.assertEqual(([r["k"] for r in state.committed], state.quarantined), ([1, 2, 3, 4], None))
+        self.assertEqual(self.bench.records()[events.index("quarantine_resolved")]["reason"], "the host ran out of memory")
+
+    def test_resolve_invalid_ends_the_run_unread(self):
+        self.quarantined()
+        seg.resolve(self.bench.run_dir, "invalid", "an engine played an illegal move")
+        last = self.bench.records()[-1]
+        self.assertEqual((last["event"], last["state"]), ("run_end", "INVALID"))
+        for key in ("wins", "losses", "draws", "llr"):
+            self.assertNotIn(key, last)
+        code, output = self.bench.run(resume=True)
+        self.assertEqual(code, 1)
+        self.assertIn("INVALID", output)
+
+    def test_resolve_needs_an_open_quarantine_and_a_reason(self):
+        plain = Bench(self)
+        plain.prepare()
+        for resolution, reason in (("replay", "a reason"), ("invalid", "a reason")):
+            with self.assertRaises(seg.ConfigError):
+                seg.resolve(plain.run_dir, resolution, reason)  # nothing is quarantined
+        self.assertEqual(len(plain.records()), 1)
+        self.quarantined()
+        for resolution, reason in (("replay", ""), ("invalid", "   "), ("count", "a reason")):
+            with self.assertRaises(seg.ConfigError):
+                seg.resolve(self.bench.run_dir, resolution, reason)
+        count = len(self.bench.records())
+        seg.resolve(self.bench.run_dir, "replay", "a reason")
+        with self.assertRaises(seg.ConfigError):
+            seg.resolve(self.bench.run_dir, "replay", "a second time")
+        self.assertEqual(len(self.bench.records()), count + 1)
+
+    def test_there_is_no_resolution_that_counts_the_segment(self):
+        self.quarantined()
+        with self.assertRaises(seg.ConfigError):
+            seg.resolve(self.bench.run_dir, "count", "the score looks fine")
+        self.assertEqual([r["k"] for r in self.bench.state().committed], [1])
+
+
+class LiveMatchTests(unittest.TestCase):
+    """The real live_matches, which the other tests replace."""
+
+    def check(self, code, out="", is_wsl=False, side_effect=None):
+        with mock.patch.object(seg.sprt_linux, "is_wsl", return_value=is_wsl), mock.patch.object(os, "name", "posix"), \
+                mock.patch.object(seg.subprocess, "run", side_effect=side_effect,
+                                  return_value=subprocess.CompletedProcess([], code, out, "")) as run:
+            return REAL_LIVE_MATCHES(), run
+
+    def test_nothing_alive(self):
+        self.assertEqual(self.check(1)[0], [])
+
+    def test_a_live_match_is_named(self):
+        found, run = self.check(0, "123\n456\n")
+        self.assertEqual(found, ["cutechess-cli pid 123", "cutechess-cli pid 456"])
+        self.assertEqual(run.call_args.args[0], ["pgrep", "-x", "cutechess-cli"])
+
+    def test_a_command_that_cannot_run_counts_as_alive(self):
+        self.assertTrue(self.check(0, side_effect=OSError)[0])
+        self.assertTrue(self.check(2)[0])  # pgrep failed for another reason than "no process"
+
+    def test_wsl_also_reads_the_windows_process_list(self):
+        found, run = self.check(0, '"cutechess-cli.exe","4242","Console","1","20,000 K"\n', is_wsl=True)
+        self.assertEqual([call.args[0][0] for call in run.call_args_list], ["pgrep", "tasklist.exe"])
+        self.assertTrue(any("4242" in line for line in found))
 
 
 if __name__ == "__main__":
