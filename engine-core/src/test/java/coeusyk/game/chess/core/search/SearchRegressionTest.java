@@ -233,7 +233,10 @@ class SearchRegressionTest {
             // the same score and continuation structure as c1d2; both king approaches win.
             // Bounded quiet history changes the depth-8 order of equally winning king approaches: c1d2 is
             // played, as under Phase 14 A-4 above. c1b2, c1c2, c1d2, c4c5 and b4b5 all win.
-            Arguments.of("P5",  P5_FEN,  "c1d2"),
+            // The blockade correction (a passed pawn blocked by an enemy piece keeps half its rank bonus) moves the depth-8
+            // choice to b4b5. The depth probe agrees that all the pawn and king moves win: depth 8 b4b5 +317, depth 12 c4c5 +403,
+            // depth 14 c1c2 +485 (c1d2 +327, +425, +493 before).
+            Arguments.of("P5",  P5_FEN,  "b4b5"),
             Arguments.of("P6",  P6_FEN,  "f4f5"),
             // P7: 8/3P4/8/8/8/8/8/3K1k2 — Kd1+Pd7 vs Kf1. d7d8q (immediate promotion)
             //     and d1d2 (king advance toward f1 before promoting) both win. d7d8q gains
@@ -282,7 +285,9 @@ class SearchRegressionTest {
             //     Both e3d3 and e3f3 are provably equivalent king moves.
             // Phase 21 PVS chooses the mirror-equivalent e3d3 at depth 8; depth 9 returns
             // to e3f3 with the same score and PV as the control.
-            Arguments.of("P10", P10_FEN, "e3f3"),
+            // The blockade correction moves the depth-8 choice to the mirror-equivalent e3d3 (the base build also plays e3d3
+            // at depths 12 and 14, +233 both).
+            Arguments.of("P10", P10_FEN, "e3d3"),
             // Endgame
             // E1: 4k3/8/8/8/8/8/8/4KQ2 — KQ vs K. f1f6 (queen to 6th rank, restricts
             //     BK to ranks 7-8) is a textbook technique; f1b5 also wins. Tuned eval
@@ -353,7 +358,9 @@ class SearchRegressionTest {
             //     Eval shift returns preference to e4f4. Both e4d4 and e4f4 win; equivalent.
             //     Updated 2026-04-12: final two-phase CLOP baked in (Q=0,K=6,B=2,R=12,H=40,T=17).
             //     e4f4 preference confirmed preserved under final production params.
-            Arguments.of("E4",  E4_FEN,  "e4f4"),
+            //     The blockade correction moves the depth-8 choice to the mirror-equivalent e4d4 (the base build also plays
+            //     e4d4 at depths 12 and 14, +218 both).
+            Arguments.of("E4",  E4_FEN,  "e4d4"),
             // Phase 21 PVS chooses Ra6 at depths 8 and 9 (scores +844/+876 versus +989/+1768
             // for Ra2-e2). Its depth-9 PV is truncated to this one legal move. At depth 10
             // the candidate returns to Ra2-e2, 44 cp below the control's Ke1-f1.
