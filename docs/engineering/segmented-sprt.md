@@ -2,7 +2,7 @@
 
 Script: `tools/segmented_sprt.py`. Tests: `tools/tests/test_segmented_sprt.py`, with the match double `tools/tests/sim_cutechess.py`. Plan: `docs/superpowers/plans/2026-12-15-segmented-sprt-supervisor.md`. Assessment: `docs/engineering/investigations/2026-12-15-resumable-sprt-feasibility.md`, with its correction of the same day.
 
-Status: implemented and tested against the match double only. The native interruption drill (Task 6 of the plan) has not been run, so a segmented SPRT is not yet usable for a deciding result. Using it for one needs a passed drill and an owner decision that adds the supervisor to `CLAUDE.md` section 6. The preregistration of such a run names the supervisor, the schedule hash and the segment size before the first game. A running ordinary SPRT is never converted.
+Status: the native interruption drill passed on 2026-12-15 (`docs/engineering/investigations/2026-12-15-segmented-sprt-drill.md`), and `CLAUDE.md` section 6 allows the supervisor as an option beside the ordinary SPRT. It is limited to native Windows, bounds [0, 5], 64-game segments and a cap of at most 10,000 games, and each campaign needs its own approval. The script does not enforce these limits, so the preregistration has to. The preregistration of such a run names the supervisor, the schedule hash, the segment size and the time-loss limit before the first game. A running ordinary SPRT is never converted.
 
 ## 1. What it does
 

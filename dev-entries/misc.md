@@ -199,5 +199,5 @@
 
 **Next:**
 
-- Use for a deciding SPRT needs an owner decision that adds the supervisor to `CLAUDE.md` section 6.
+- Nothing open. On 2026-12-15 the owner accepted the drill and approved the supervisor as an optional method in `CLAUDE.md` section 6, limited to native Windows, bounds [0, 5], 64-game segments and a cap of at most 10,000 games. Each campaign still needs its own approval.
 
