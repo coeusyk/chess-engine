@@ -283,6 +283,8 @@ public class Searcher {
     private boolean syzygy50MoveRule = true;
 
     private boolean aborted;
+    /** Root scores at or below this mark the iteration as failing low for the {@link TimeManager}. */
+    private int rootFailLowScore;
     // Where the time of the last search went; written at the root only (see SearchTimeStats).
     private final SearchTimeStats timeStats = new SearchTimeStats();
     // Set by searchRoot when the root position itself has no legal moves (checkmate or
@@ -785,6 +787,7 @@ public class Searcher {
         int stableDepthCount = 0;
         if (timeManager != null) {
             timeManager.setStabilityScale(1.0);
+            timeManager.resetFailLow();
         }
 
         for (int depth = effectiveStartDepth; depth <= effectiveMaxDepth; depth++) {
@@ -847,6 +850,9 @@ public class Searcher {
                 phase21NonPvRazoringReturns = 0;
                 phase21NonPvFutilitySkips = 0;
                 phase21NonPvLosingCaptureSkips = 0;
+                // The same drop that fails the first aspiration pass, and the same first depth as the stability scale.
+                rootFailLowScore = pvIndex == 0 && depth >= 5 && previousBestMove != null
+                        ? bestScore - aspirationInitialDeltaCp : Integer.MIN_VALUE;
                 // pvTable and pvLength are pre-allocated; no per-depth allocation needed.
                 RootResult iteration;
                 if (pvIndex == 0 && aspirationWindowsEnabled && depth >= 4 && previousBestMove != null) {
@@ -854,6 +860,13 @@ public class Searcher {
                 } else {
                     Move preferred = pvIndex == 0 ? previousBestMove : null;
                     iteration = searchRoot(board, depth, preferred, shouldStopHard, -INF, INF, maxCheckExtensions, excludedMoves);
+                }
+
+                boolean extendedNow = false;
+                if (timeManager != null) {
+                    timeManager.setRootFailingLow(false);
+                    extendedNow = !timeStats.failLowExtended && timeManager.failLowExtensionUsed();
+                    timeStats.failLowExtended |= extendedNow;
                 }
 
                 totalNodes += nodesVisited;
@@ -937,6 +950,10 @@ public class Searcher {
                     previousBestMove = iteration.bestMove;
                     bestScore = iteration.bestScore;
                     bestPrincipalVariation = iteration.principalVariation;
+                }
+
+                if (extendedNow) {
+                    timeStats.failLowExtendedChangedMove = !sameMove(previousBestMove, bestMoveBeforeDepth);
                 }
 
                 excludedMoves.add(iteration.bestMove);
@@ -1344,6 +1361,12 @@ public class Searcher {
                     pvTable[0][i + 1] = pvTable[1][i];
                 }
                 pvLength[0] = 1 + childPvLength;
+            }
+
+            // A fail high leaves the state alone: its move is not usable before the next pass gives it an exact score,
+            // so a search cut here would still play the failing move.
+            if (timeManager != null && bestScore < rootBeta) {
+                timeManager.setRootFailingLow(bestScore <= rootFailLowScore);
             }
 
             if (score > alpha) {

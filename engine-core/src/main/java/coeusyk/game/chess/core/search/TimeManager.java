@@ -15,6 +15,16 @@ public class TimeManager {
     private long pendingOriginNanos;
     private long ponderSoftLimitMs;
     private long ponderHardLimitMs;
+    private long ponderFailLowHardLimitMs;
+
+    /**
+     * The hard limit while the root is failing low: fixed when the clock is configured, never above its safety cap.
+     * Equal to {@link #hardLimitMs} when there is nothing to extend (movetime, a low clock).
+     */
+    private volatile long failLowHardLimitMs = 1;
+    /** Set by the search thread after a root move, see {@link #setRootFailingLow}. */
+    private volatile boolean rootFailingLow;
+    private volatile boolean failLowExtensionUsed;
 
     /**
      * Multiplier applied to softLimitMs inside shouldStopSoft().
@@ -57,7 +67,30 @@ public class TimeManager {
         long usable = Math.max(1, movetimeMs - moveOverheadMs);
         softLimitMs = usable;
         hardLimitMs = usable;
+        failLowHardLimitMs = usable;
         stabilityScale = 1.0;
+        resetFailLow();
+    }
+
+    /**
+     * Tells the manager whether the iteration being searched has lost ground against the last completed one without an
+     * exact better answer so far. While it has, {@link #shouldStopHard()} uses the extended limit. This is a state and
+     * not a grant: the limit is always one of two values fixed by {@link #configureClock}, so repeated fail lows cannot
+     * add up, and a search that resolves the fail low after the base limit stops at its next clock read.
+     */
+    void setRootFailingLow(boolean failingLow) {
+        rootFailingLow = failingLow;
+    }
+
+    /** Whether this search ran past its base hard limit because the root was failing low. */
+    boolean failLowExtensionUsed() {
+        return failLowExtensionUsed;
+    }
+
+    /** Called at the start of a search and whenever the limits are set. */
+    void resetFailLow() {
+        rootFailingLow = false;
+        failLowExtensionUsed = false;
     }
 
     /**
@@ -66,9 +99,12 @@ public class TimeManager {
     public void configurePonder() {
         ponderSoftLimitMs = softLimitMs;
         ponderHardLimitMs = hardLimitMs;
+        ponderFailLowHardLimitMs = failLowHardLimitMs;
         softLimitMs = Long.MAX_VALUE / 2;
         hardLimitMs = Long.MAX_VALUE / 2;
+        failLowHardLimitMs = Long.MAX_VALUE / 2;
         stabilityScale = 1.0;
+        resetFailLow();
     }
 
     /** Restores the original budget and charges it from receipt of {@code ponderhit}. */
@@ -79,7 +115,10 @@ public class TimeManager {
         }
         startNanos = receivedNanos;
         stabilityScale = 1.0;
+        resetFailLow();
         softLimitMs = ponderSoftLimitMs;
+        // The base limit last: once it applies, the extended one must no longer be the ponder value.
+        failLowHardLimitMs = ponderFailLowHardLimitMs;
         hardLimitMs = ponderHardLimitMs;
     }
 
@@ -122,8 +161,13 @@ public class TimeManager {
         softLimitMs = Math.min(softLimitMs, safetyMax);
         hardLimitMs = Math.min(hardLimitMs, safetyMax);
 
-        // Reset stability scale for the new position.
+        // Half as much again while the root is failing low, under the same safety cap. When a floor above set the base
+        // limit, the clock is too low to spend more on one move and there is no extension.
+        failLowHardLimitMs = hardLimitMs > hard ? hardLimitMs : Math.min(hard * 3 / 2, safetyMax);
+
+        // Reset the per-search state for the new position.
         stabilityScale = 1.0;
+        resetFailLow();
 
         LOG.debug(String.format("[TIME] move=%d divisor=%d allocated soft=%dms hard=%dms",
                 moveNumber, divisor, softLimitMs, hardLimitMs));
@@ -150,7 +194,15 @@ public class TimeManager {
     }
 
     public boolean shouldStopHard() {
-        return hardLimitMs <= elapsedMs();
+        long elapsed = elapsedMs();
+        if (elapsed < hardLimitMs) {
+            return false;
+        }
+        if (!rootFailingLow || failLowHardLimitMs <= elapsed) {
+            return true;
+        }
+        failLowExtensionUsed = true;
+        return false;
     }
 
     public long getSoftLimitMs() {
@@ -159,6 +211,10 @@ public class TimeManager {
 
     public long getHardLimitMs() {
         return hardLimitMs;
+    }
+
+    public long getFailLowHardLimitMs() {
+        return failLowHardLimitMs;
     }
 
     public long elapsedMs() {
