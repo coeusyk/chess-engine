@@ -11,7 +11,7 @@
 **Spec:** `docs/engineering/investigations/2026-12-15-resumable-sprt-feasibility.md`, with its correction of 2026-12-15. Where the two differ, this plan applies (see "Changes from the assessment").
 
 - **Approved revision and approval reference:** none yet. The plan and its test seams await owner approval.
-- **Implementer:** Sonnet 5.5 at high effort, branch `infra/segmented-sprt` from `develop`, in its own worktree.
+- **Implementer:** Sonnet 5.5 at high effort, branch `infra/segmented-sprt` from `develop` once the pull request that adds this plan (#511) is merged, in its own worktree.
 - **Slice progress and verification evidence:** nothing started.
 - **Integrated verification and final review status:** pending.
 
@@ -40,7 +40,7 @@ State these limits in the module docstring and in the guide. Do not write "stati
 | Host conditions | Not modelled. Sessions on different days can differ in load and memory. Counts are reported per session so that a difference is visible |
 | Test conditions | Not identical to one long match. Engine JVMs restart with every segment, so more games start on a cold JIT. This affects both sides, but its effect on a given candidate is not measured. A segmented run is never pooled with an ordinary one |
 
-Expect a lower game rate. #480 took 2.57 s per game in 64-game matches and 2.30 s per game in its 10,000-game SPRT. The engines' settings differed, so the 12 percent gap is only an indication.
+Expect a lower game rate. #480 took 2.57 s per game in its 64-game tuning matches and 2.30 s per game in its 10,000-game SPRT. The first ran on WSL2 and the second on native Windows, so the 12 percent gap mixes the platform with the cost of segments. The drill measures the cost on one platform.
 
 ## Changes from the assessment
 
@@ -246,9 +246,9 @@ def test_kill_at_every_point_counts_each_segment_once(self):
 
 - `summary` prints and writes the state, counts, LLR, bounds, games per session, and every discard, halt, acknowledgement and recovered segment. A run without `H1`, `H0` or `CAP` is reported as `INTERRUPTED`, whatever its LLR.
 - At `run_end` the committed PGNs are joined in segment order into `match.pgn`, for the existing reporting scripts. `match_validation.py` cannot classify the joined file, because there is no single log. The per-segment verdicts are the evidence.
-- Guide: each session goes through `run_with_monitor.py` with its own `--out-dir` (a reused one overwrites `preflight.json`) and the match floor of 8,192 MiB. The hard stop of `launch.sh` calls `pause`. The run folder is on the file system of the system that runs Cute Chess. Under WSL the script refuses a run folder below `/mnt`, because locking and fsync there are not verified. A native run uses the Windows Python.
+- Guide: each session goes through `run_with_monitor.py` with its own `--out-dir` (a reused one overwrites `preflight.json`) and the match floor of 8,192 MiB. The hard stop of `launch.sh` calls `pause`. A native run keeps today's layout: `launch.sh` and `run_with_monitor.py` run under WSL, and the command they wrap is the Windows Python running `segmented_sprt.py run` on a Windows path, so the ledger is written by Windows on its own file system. Under WSL, the commands that write the ledger (`prepare`, `run`, `abandon`) refuse a run folder below `/mnt`, because locking and fsync there are not verified. `pause` and `summary` accept it, since the hard stop of `launch.sh` calls `pause` from WSL: `pause` only creates the `PAUSE` file, and `summary` then prints without writing.
 
-- [ ] **Step 1: Write the failing tests:** `test_summary_of_a_paused_run_is_interrupted`, `test_abandoned_run_cannot_resume`, `test_summary_and_ledger_contain_no_absolute_path`, `test_joined_pgn_has_every_committed_game_once`, `test_wsl_refuses_a_windows_drive`.
+- [ ] **Step 1: Write the failing tests:** `test_summary_of_a_paused_run_is_interrupted`, `test_abandoned_run_cannot_resume`, `test_summary_and_ledger_contain_no_absolute_path`, `test_joined_pgn_has_every_committed_game_once`, `test_wsl_refuses_to_write_a_ledger_on_a_windows_drive` (and `pause` and `summary` still work there).
 - [ ] **Step 2:** Run the test command. Expected: FAIL.
 - [ ] **Step 3: Implement**, and write the guide.
 - [ ] **Step 4:** Run `python3 -m unittest discover -s tools/tests -v`. Expected: PASS, apart from `test_release_workflow`, which needs PyYAML and fails the same way on `develop`.

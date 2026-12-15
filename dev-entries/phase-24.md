@@ -385,7 +385,7 @@ Stage 0 ran as registered on #509. Its records are in `docs/engineering/investig
 
 **Decisions Made:**
 - **The exit condition is met.** It asked for a promoted parameter set or a recorded null result from each campaign. #480 (search SPSA) ended at its acceptance cap without a promotion, and #481 (Texel) failed its offline test gate. Production parameters are unchanged by both.
-- **What did ship came from structural changes.** #489 (root TT move ordering) and #475 (blocked passed pawn) are in v0.8.1, and the owner accepted that release (#504). The other engine candidates of the phase were rejected, closed or deferred, as their entries above record.
+- **The strength changes that shipped were structural.** #489 (root TT move ordering) and #475 (blocked passed pawn) are in v0.8.1, and the owner accepted that release (#504). The other engine candidates of the phase were rejected, closed or deferred, as their entries above record.
 - **Stage 0 accepted (#509).** Production outperforms the tested historical parameter group, -12.5 Elo (-24.0 to -1.1) for the historical values. It does not establish a local optimization opportunity around production.
 - **The evaluation SPSA is shelved and not launched.** The two-parameter design (`KING_SAFETY_SCALE` 100 with radius 20, `HANGING_PENALTY` 40 with radius 12) stays in the deferred list of #403. Its description is in the previous entry. Reopening it needs new evidence of headroom near production and a separate approval.
 - **No phase follows automatically.** Phase 25 is not allocated. The v0.9.0 direction is a separate owner decision. Until then, repository-wide decisions go to `dev-entries/misc.md`.
