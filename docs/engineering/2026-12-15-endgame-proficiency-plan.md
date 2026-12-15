@@ -1,6 +1,6 @@
-# Endgame proficiency assessment: proposal
+# Endgame proficiency assessment
 
-Proposed, nothing has run. The dataset is not in yet, and the full assessment needs the dataset and an approved compute budget. The result would be a diagnosis of where Vex loses half points in endings. It is no strength measurement and no CI gate.
+Approved on 2026-12-15 with a ceiling of two hours of compute, beginning with a pilot of 20 positions. The work stops after the pilot for a report, and the remainder needs a separate go-ahead. The result is a diagnosis of where Vex loses half points in endings. It is no strength measurement and no CI gate.
 
 ## Question
 
@@ -8,66 +8,94 @@ Given an ending with a known theoretical outcome, does Vex choose a first move t
 
 ## What exists
 
-| Need | Reused as it is | Missing |
+| Need | Reused | Missing |
 |---|---|---|
-| Search from a FEN over UCI with a fixed node count | `tools/uci_driver.py`, or the client in `tools/external_replay.py` | a loop over a FEN set |
-| Pinned opponent and fallback reference | Stockfish 19 in `tools/external-engines.json` | |
-| WDL and DTZ for every legal move | the Lichess tablebase request in `kpk_tablebase_check.py` (evidence of 2026-12-02) | a cache and a classifier |
+| A UCI client that keeps one engine process through a game | `Uci` and `parse_info` in `x1_probe.py`, already shared by `tools/external_replay.py` | a game loop |
+| Opponent and reference for larger positions | Stockfish 19, pinned in `tools/external-engines.json` | |
+| Outcome of a position and of every legal move | the Lichess tablebase request in `kpk_tablebase_check.py` (evidence of 2026-12-02) | a cache, rate handling and a classifier |
 | Legal play, fifty-move rule, repetition | python-chess 1.11.2, installed for the pyenv interpreter | |
-| Leakage check | `canonical_key` in `tools/position_identity.py` and the key comparison in `tools/corpus_audit.py` | a call on the new set |
+| Leakage check | `canonical_key` in `tools/position_identity.py` | a call on the new set |
 
 The existing endgame tests do not answer the question. `EndgameHandlingTest` mates with KQK and KRK and has KBNK disabled. The endgame rows of `SearchRegressionTest` expect one named move, although several moves often win.
 
-Two findings affect the setup. Vex stores `SyzygyPath` and never uses it, so `docs/ccrl-submission.md` describes an option that does nothing. Its only tablebase access is the online prober behind `SyzygyOnline`, which is off by default. Local Syzygy files on this machine cover four pieces at most.
+Vex has no local tablebase access. The `SyzygyPath` option is stored and never used, and the online prober behind `SyzygyOnline` is off by default.
 
-## Design
+## Positions
 
-**Engine under test.** A frozen jar over UCI with one thread, Hash 64, `OwnBook=false`, `SyzygyOnline=false` and `Contempt=0`. The options are read back and logged. The run stops if a search reports a tablebase score, since none can occur natively.
+The set is built independently. The Chess.com training positions considered at first are not used: the site's terms restrict automated and AI-assisted dataset creation and use for chess engine development. Nothing from that collection is ingested, sent to a service or published.
 
-**Reference.** For positions with at most seven pieces, the Lichess tablebase gives a category and DTZ for the position and for every legal move in one request. Responses are cached to a file with its hash, so scoring is repeatable offline. The cache is independent of Vex's own prober code, though the service is the same. For larger positions two Stockfish 19 searches at different node counts give a provisional label: win from +300 cp, draw within 50 cp, anything else or any disagreement unresolved. A provisional label is never called verified.
+Each position has one of three kinds of origin, recorded in its row:
 
-**Goal and outcome are separate columns.** The source's win or draw goal is stored as given. The verified outcome comes from the tablebase alone. A conflict between them is reported and the position is scored against the verified outcome. Cursed wins and blessed losses are kept as their own categories. They count as draws under the fifty-move rule, and they are listed so that a source goal of "win" is not silently marked wrong.
+- **constructed**: composed for this set to show a named idea, then checked with the tablebase.
+- **classical**: an established textbook position or a study old enough to be in the public domain, with its author and year.
+- **licensed**: material with a license that allows this use, named with its source. None is in the pilot.
 
-**Measures**
+A position is accepted for what it asks. It must pose a recognizable task, such as winning the opposition, building a bridge or reaching a fortress. Random placements of pieces are not used. The set is balanced between wins and draws and spread over pawn, minor-piece, rook and queen endings, elementary mates and material imbalances. Selection uses the tablebase and the number of moves that keep the outcome. It does not use any result of Vex.
 
-1. **First move.** Correct if it keeps the verified category. Any such move counts, including several per position. A winning move that loses DTZ is still correct and its DTZ loss is noted.
-2. **Conversion.** Verified wins are played out by Vex against Stockfish 19 at a fixed node count. Success is mate. Draws by rule and losses are failures.
-3. **Draw preservation.** Verified draws are played out the same way. Success is a draw by rule or a game that reaches the ply cap with the tablebase still showing a draw.
-4. **Unresolved.** No verified outcome, a reference failure or the ply cap without a decided result. Unresolved positions stay in the denominator and are listed.
+Vex always plays the side to move.
 
-Every failed game with at most seven pieces on the board is checked afterwards for the first move that changed the category. Results are reported by ending type and by outcome, with counts next to every percentage. Groups below ten positions get counts only.
+## Outcomes
 
-**Budget per move.** 200,000 nodes for Vex, about 0.4 seconds, near a middle-game move at 10+0.1. First moves are also searched at 2,000,000 nodes, which separates a lack of depth from a lack of knowledge. Fixed node counts with one thread make the result independent of host load, so this is not a timed measurement.
+**Tablebase.** For positions with at most seven pieces the Lichess tablebase gives a category and DTZ for the position and for each legal move.
+
+- The category of a position is stated for its side to move. The category listed for a move is that of the position after the move, so it is stated for the opponent and has to be inverted: a move listed as `loss` wins.
+- The service counts the halfmove clock of the FEN. KRK with DTZ 19 is a win with the clock at 0, and at clock 80 a slower move in it is listed as `blessed-loss`. Every request therefore carries the true clock.
+- Under the fifty-move rule a cursed win and a blessed loss are draws. They are counted as draws, and the category is stored so that they can be listed separately.
+- `maybe-win`, `maybe-loss`, `syzygy-win`, `syzygy-loss` and `unknown` do not settle the outcome under the fifty-move rule. They are unresolved.
+- The tablebase does not know the game's repetitions. These are tracked on the board.
+
+**Goal and outcome are separate.** The goal intended by the source is stored as given. The verified outcome comes from the tablebase alone. A conflict is reported, and the position is scored against the verified outcome.
+
+**Larger positions.** Stockfish 19 searches the position at two node counts. Both scores at +300 cp or more give the band "winning", both within 50 cp of zero give the band "level", and anything else gives none. These are heuristic reference bands. They are no theoretical outcomes, and no threshold turns a score into one. Such positions are reported in a table of their own and never enter the counts of verified positions until a game reaches seven pieces.
+
+## Measures
+
+**First move.** Correct if the outcome under the fifty-move rule is the same after the move. Every such move counts. The number of moves that keep the outcome is listed beside it, because a position where all moves draw tests nothing. The first move of the game is the measured one, at 200,000 nodes. A second search in a new process at 2,000,000 nodes separates a lack of depth from a lack of knowledge.
+
+**Play.** Vex plays the position out. One request per pair of moves tells the outcome after Vex's move and the replies. The result is one of:
+
+| Result | Meaning |
+|---|---|
+| completed win | Vex gave mate |
+| completed draw | a draw on the board (stalemate, insufficient material, threefold repetition or the fifty-move rule) in a verified draw |
+| preserved at the cap | the ply cap was reached and the tablebase still gives the outcome of the start |
+| degraded | a move of Vex changed the outcome for the worse, or a verified win ended in a drawn repetition. The move, the old and the new category are recorded, and the game ends there |
+| unresolved | a request or an engine failed, the category does not settle the outcome, the budget ran out, or the cap was reached above seven pieces |
+
+Conversion is completed wins over verified wins. Draw preservation is completed draws plus draws preserved at the cap over verified draws, with the two parts shown. Unresolved positions stay in the denominator and are listed.
+
+**Opponent.**
+
+- In a verified win Vex faces tablebase-optimal defence: the first move of the service's list, which is sorted best first and resists longest by DTZ.
+- In a verified draw all drawing moves are equal to a tablebase, and the first of them need not set any problem. Stockfish 19 therefore chooses, restricted to the moves that keep the draw, and among these to moves that do not repeat a position where one exists. The opponent can never lose the draw, and it keeps the game going.
+- Above seven pieces Stockfish 19 plays freely.
+
+**Settings.** Vex is a frozen jar over UCI with one thread, Hash 64, `OwnBook=false`, `SyzygyOnline=false`, an empty `SyzygyPath`, `Contempt=0` and 200,000 nodes a move. The run fails if Vex reports a tablebase hit. Stockfish has one thread, Hash 64, no `SyzygyPath` and 200,000 nodes a move. The cap is 200 plies. Fixed node counts with one thread make the moves independent of the host load, so this is not a timed measurement.
+
+## Tablebase requests
+
+Requests are sequential, at least one second apart. Every response is cached on disk by the full FEN with its clock, so scoring can be repeated offline and a position is never requested twice. Lichess asks clients to wait a full minute after status 429, and the client does so. Other failures wait 2 and then 4 seconds. After three attempts the position is unresolved. A run has a limit on requests and a deadline. The requests carry a FEN and a generic client name only.
 
 ## Implementation
 
-One script, `tools/endgame_assessment.py`, with the steps `label`, `first-move`, `play` and `report`, and one unit test file with a handful of hand-checked positions and a recorded tablebase response. About 300 lines in total. No engine change, no new dependency, no new CI job. The 31-position bench in `BenchRunner` is not touched.
+One script, `tools/endgame_assessment.py`, one position file and one unit test file. No engine change, no new dependency, no new CI job. The classification and the request handling use the standard library, so their tests run in the existing CI job within milliseconds. The tests of the game loop need python-chess and are skipped where it is missing, CI included. The 31-position bench in `BenchRunner` is not touched.
 
 ## Data handling
 
-- The input is a CSV or EPD with id, FEN, ending type, source goal and source reference. Illegal or duplicate positions are rejected by a report before anything runs.
-- Keys of all positions are compared, exact and colour-mirrored, with the Texel corpora, the self-play corpus and the NNUE shards. Matches are listed. The keys go into a held-out list, so that later corpus builds can exclude them.
-- The repository is public and the positions come from a commercial training site. The dataset stays outside the repository until its terms have been checked. Reports refer to positions by id, and the aggregate results can be published.
+- Illegal and duplicate positions are rejected before anything runs.
+- The keys of all positions are compared, colour-mirrored as well, with the EPD corpora used for Texel tuning. Matches are reported.
+- The positions are never used for Texel tuning, SPSA or NNUE training. The position file is the list to exclude when a new corpus is built.
 
-## Execution and budget
+## Execution
 
-For 150 positions on this host:
-
-| Step | Work | Estimate |
+| Step | Work | Estimate for 20 positions |
 |---|---|---|
-| Labels | 150 tablebase requests at one per second, Stockfish for the larger positions | 10 minutes |
-| First moves | 300 searches, about 12 minutes of single-thread work | 3 to 12 minutes |
-| Play-outs | 150 games of at most 200 plies, 0.3 to 0.4 seconds a move, four at a time | 20 to 45 minutes |
-| Failure checks | about ten requests per failed game | 10 minutes |
+| Labels | one request each, Stockfish for the larger positions | under 1 minute |
+| First moves at 2,000,000 nodes | 20 searches | 2 minutes |
+| Play | 20 games, mostly limited by one request per second | 10 to 30 minutes |
 
-The proposed cap is two hours in total. It starts with a pilot of 20 positions across all ending types, which takes about 15 minutes and is checked by hand before the rest. The games use four threads, so they do not run beside a clocked measurement.
-
-## Decisions needed
-
-1. Whether sending the FENs to the Lichess tablebase service is acceptable. The alternative is a local five-piece set of about 1 GB, which leaves six and seven pieces to Stockfish.
-2. Whether the positions may be committed, or only their ids and results.
-3. The two hour cap.
+The pilot runs under the shared host lock, the host preflight and the pressure monitor, and not beside another measurement. It reports reference correctness, conversion, draw preservation, the number of requests and the measured time. The size of the remainder follows from the measured time, within the ceiling of two hours for everything. The remaining positions are collected after the pilot under the same rules.
 
 ## After the result
 
-A group with clear failures becomes one issue with its positions as evidence. Positions can be promoted to a small regression test one at a time, together with the change that fixes them, and scored by outcome. The set is never used for Texel tuning, SPSA or NNUE training.
+A group with clear failures becomes one issue with its positions as evidence. A position can be promoted to a small regression test together with the change that fixes it, scored by outcome. Twenty positions can show a failure. They cannot give a rate for an ending type, so the pilot reports counts.
