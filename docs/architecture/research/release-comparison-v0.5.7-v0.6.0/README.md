@@ -257,8 +257,8 @@ Expected totals, as main nodes, quiescence nodes and TT hits: v0.5.7 `59793662 1
 
 ```powershell
 git fetch origin --tags
-git fetch origin research/release-comparison-v0.5.7-v0.6.0
-git worktree add ../release-comparison-run FETCH_HEAD
+git fetch origin tag archive/release-comparison-bfirst-preservation
+git worktree add ../release-comparison-run archive/release-comparison-bfirst-preservation
 cd ../release-comparison-run
 pwsh -NoProfile -File tools/release-comparison.ps1 -ValidateOnly
 # A-first measured pairs (the archived first run used -OutDir tools/results/release-comparison-20261012)

@@ -54,7 +54,10 @@ import tuning_qualification as tq  # noqa: E402
 SCHEMA = "spsa-log/1"
 LOG_NAME = "spsa-log.jsonl"
 KEYS = {"parameters", "start", "seed", "budget_games", "games_per_iteration", "a", "c", "alpha", "gamma",
-        "stability_fraction", "tail_fraction", "tc", "concurrency", "max_time_forfeits_per_iteration", "hash_mb"}
+        "stability_fraction", "tail_fraction", "tc", "concurrency", "max_time_forfeits_per_iteration", "hash_mb",
+        "resign_twosided"}
+# resign_twosided (#403) has no DEFAULTS entry on purpose: absent means the one-sided rule of every qualified run, and a
+# config that leaves it out keeps the canonical form, and so the config_sha256, it had before the key existed.
 # Settings of the #443 comparison, fixed before any simulated or real run: no grid search is run here.
 # An iteration with more time forfeits than max_time_forfeits_per_iteration, or with any illegal move, is a discard.
 DEFAULTS = {"a": 0.002, "c": 0.5, "alpha": 0.602, "gamma": 0.101, "stability_fraction": 0.1, "tail_fraction": 0.2,
@@ -96,6 +99,7 @@ class Config:
     max_time_forfeits: int
     hash_mb: int
     canonical: Dict[str, Any]
+    resign_twosided: bool = False
 
     @property
     def iterations(self) -> int:
@@ -140,13 +144,16 @@ def load_config(raw: Dict[str, Any]) -> Config:
     for name in ("concurrency", "max_time_forfeits_per_iteration", "hash_mb"):
         if isinstance(merged[name], bool) or not isinstance(merged[name], int):
             raise ConfigError(f"{name} must be an integer, got {merged[name]!r}")
+    if "resign_twosided" in merged and not isinstance(merged["resign_twosided"], bool):
+        raise ConfigError(f"resign_twosided must be true or false, got {merged['resign_twosided']!r}")
     for name in ("a", "c", "alpha", "gamma", "stability_fraction", "tail_fraction"):
         if isinstance(merged[name], bool) or not isinstance(merged[name], (int, float)) or not math.isfinite(merged[name]):
             raise ConfigError(f"{name} must be a finite number, got {merged[name]!r}")
     cfg = Config(tuple(params), start, int(merged["seed"]), budget, gpi, float(merged["a"]), float(merged["c"]),
                  float(merged["alpha"]), float(merged["gamma"]), float(merged["stability_fraction"]),
                  float(merged["tail_fraction"]), str(merged["tc"]), int(merged["concurrency"]),
-                 int(merged["max_time_forfeits_per_iteration"]), int(merged["hash_mb"]), {**merged, "start": start})
+                 int(merged["max_time_forfeits_per_iteration"]), int(merged["hash_mb"]), {**merged, "start": start},
+                 resign_twosided=bool(merged.get("resign_twosided", False)))
     if cfg.a <= 0 or cfg.c <= 0 or not 0 < cfg.tail_fraction <= 1:
         raise ConfigError("a and c must be positive and tail_fraction in (0, 1]")
     # Ranges of the SPSA gain exponents (Spall: alpha in (0.5, 1], gamma in (0, alpha)), of the stability constant
@@ -201,8 +208,12 @@ def plan_iteration(cfg: Config, k: int, theta: Sequence[float]) -> Dict[str, Any
     if same:
         raise ConfigError(f"iteration {k}: the plus and minus values of {same} round to the same integer, so the "
                           "perturbation would measure nothing; widen the radius or c")
+    # The keys whose plus or minus side hit the edge of production +/- radius this iteration: their perturbation is
+    # one-sided, so the pair is still distinct but the gradient of that key is biased. Recorded with the actual pair in
+    # every iteration_start record, so saturation is read from the run, not inferred from a preview.
+    clipped = [p.name for p, t, d in zip(cfg.params, theta, delta) if abs(t + c_k * d) > 1.0 or abs(t - c_k * d) > 1.0]
     return {"k": k, "a_k": a_k, "c_k": c_k, "delta": delta, "plus_values": plus_values, "minus_values": minus_values,
-            "match_seed": (cfg.seed * 1_000_003 + k) % (2 ** 31 - 1)}
+            "clipped": clipped, "match_seed": (cfg.seed * 1_000_003 + k) % (2 ** 31 - 1)}
 
 
 def next_theta(cfg: Config, theta: Sequence[float], plan: Dict[str, Any], diff_elo: float) -> List[float]:
@@ -334,12 +345,13 @@ def write_overrides(path: Path, cfg: Config, values: Dict[str, int]) -> None:
 
 def match_command(cfg: Config, jar: str, book: str, games: int, seed: int, folder: Path, new_file: Path, old_file: Path,
                   postprocess: bool) -> List[str]:
-    return [sys.executable, "-I", str(Path(fcm.__file__).resolve()), "--new", jar, "--old", jar, "--games", str(games),
+    return ([sys.executable, "-I", str(Path(fcm.__file__).resolve()), "--new", jar, "--old", jar, "--games", str(games),
             "--seed", str(seed), "--tc", cfg.tc, "--concurrency", str(cfg.concurrency), "--openings-file", book,
             "--new-option", f"Hash={cfg.hash_mb}", "--old-option", f"Hash={cfg.hash_mb}",
             "--log-path", str(folder / "match.log"), "--pgn-path", str(folder / "match.pgn"),
             "--provenance-path", str(folder / "provenance.json"), "--new-param-overrides", str(new_file),
             "--old-param-overrides", str(old_file)] + ([] if postprocess else ["--no-postprocess"])
+            + (["--resign-twosided"] if cfg.resign_twosided else []))
 
 
 def fixed_count_player(cfg: Config, jar: str, book: str, run_dir: Path, shared_file: bool = False,

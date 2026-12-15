@@ -1,0 +1,122 @@
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/eval/EvaluatorTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/eval/EvaluatorTest.java
+index d9dc69e..78816aa 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/eval/EvaluatorTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/eval/EvaluatorTest.java
+@@ -305,8 +305,10 @@ class EvaluatorTest {
+         // found a tiny MG bonus for doubled pawns, likely absorbing a structural trade-off).
+         // mg -= (wd-bd) * (-2) = mg += 2 for the doubled position. Doubled MG >= spread MG.
+         // The doubled-pawn downside is captured entirely by DOUBLED_EG=23 (penalty).
+-        assertTrue(scoreDoubled[0] >= scoreSpread[0],
+-                "Doubled pawns MG: with DOUBLED_MG=-2 (tuned tiny bonus), doubled >= spread");
++        // Updated for the production Texel candidate of #481 (DOUBLED_MG=5): the middlegame term is a penalty
++        // again, so a doubled pair scores lower than a spread pair in both phases.
++        assertTrue(scoreSpread[0] > scoreDoubled[0],
++                "Doubled pawns MG: with DOUBLED_MG=5 (a penalty), doubled < spread");
+         assertTrue(scoreSpread[1] > scoreDoubled[1],
+                 "Doubled pawns should score lower in EG");
+     }
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/NodeCountRegressionTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/NodeCountRegressionTest.java
+index a59246e..279a5b1 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/search/NodeCountRegressionTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/NodeCountRegressionTest.java
+@@ -32,11 +32,14 @@ class NodeCountRegressionTest {
+         // from 2744 (kings on opposite flanks) and nothing else.
+         // A PV node no longer returns an exact table score from inside its window (#267): the first count moved from 5534
+         // to 5536 and the third from 6669 to 9579, the other three, the moves and the scores did not change.
+-        5536,
++        // The pawn structure candidate of #481 (isolated 5/4, doubled 5/9, connected 11/11, backward 14/13) moved four
++        // counts, 5536 to 5496, 9579 to 6548, 2729 to 3312 and 2056 to 1975, and the second one (king and pawn against
++        // king) did not move.
++        5496,
+         1274,
+-        9579,
+-        2729,
+-        2056,
++        6548,
++        3312,
++        1975,
+     };
+ 
+     /**
+@@ -45,11 +48,12 @@ class NodeCountRegressionTest {
+      * and the fourth from 1 to 14, which is the score the position had on develop before the history candidate.
+      */
+     private static final int[][] EXPECTED_MOVE_AND_SCORE = {
+-        {52, 36, 25},
+-        {52, 36, 122},
+-        {33, 49, -48},
+-        {33, 37, 14},
+-        {11, 51, 1567},
++        // The moves are unchanged by the pawn structure candidate of #481. The scores moved from 25, 122, -48, 14 and 1567.
++        {52, 36, 23},
++        {52, 36, 125},
++        {33, 49, -37},
++        {33, 37, 19},
++        {11, 51, 1576},
+     };
+ 
+     @Test
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchRegressionTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchRegressionTest.java
+index fec170a..fee98f8 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchRegressionTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchRegressionTest.java
+@@ -233,7 +233,11 @@ class SearchRegressionTest {
+             // the same score and continuation structure as c1d2; both king approaches win.
+             // Bounded quiet history changes the depth-8 order of equally winning king approaches: c1d2 is
+             // played, as under Phase 14 A-4 above. c1b2, c1c2, c1d2, c4c5 and b4b5 all win.
+-            Arguments.of("P5",  P5_FEN,  "c1d2"),
++            // Pawn structure candidate of #481 (isolated, doubled, connected, backward pawn terms): the depth-8 choice
++            // moves from c1d2 to c1c2. A depth probe of the position shows c1d2, c1c2 and c4c5 alternating between
++            // depths 6 and 12 with scores of 312 to 491 cp for White at the candidate and 301 to 460 cp on develop, so
++            // the choice among equally winning king approaches changed and no win was lost.
++            Arguments.of("P5",  P5_FEN,  "c1c2"),
+             Arguments.of("P6",  P6_FEN,  "f4f5"),
+             // P7: 8/3P4/8/8/8/8/8/3K1k2 — Kd1+Pd7 vs Kf1. d7d8q (immediate promotion)
+             //     and d1d2 (king advance toward f1 before promoting) both win. d7d8q gains
+@@ -399,7 +403,10 @@ class SearchRegressionTest {
+             //     Higher rook weight (9→12) increases rook-activity evaluation; rook activation
+             //     g1g5 (centralising rook to 5th) is now preferred over pawn push h2h4.
+             //     Both g1g5 and h2h4 win; choice is eval-dependent.
+-            Arguments.of("E8",  E8_FEN,  "g1g5"),
++            //     Updated for the pawn structure candidate of #481: the depth-8 choice moves from g1g5 to h1g2. A depth
++            //     probe shows g1g5, g1a1 and h1g2 alternating between depths 6 and 12 with scores of 708 to 883 cp for
++            //     White at the candidate and 706 to 847 cp on develop, so all of them keep the win.
++            Arguments.of("E8",  E8_FEN,  "h1g2"),
+             Arguments.of("E9",  E9_FEN,  "d3e3"),
+             Arguments.of("E10", E10_FEN, "a2a6")
+         );
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchEffectTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchEffectTest.java
+index 1f874f4..3b390b6 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchEffectTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchEffectTest.java
+@@ -97,7 +97,7 @@ class SearchSwitchEffectTest {
+         assertEquals(production.result().nodesVisited(), result.nodesVisited());
+         assertEquals(production.tree(), new Run(result, 0, 0, 0).tree());
+         // The same node count NodeCountRegressionTest pins for this position.
+-        assertEquals(9579, result.nodesVisited());
++        assertEquals(6548, result.nodesVisited());
+     }
+ 
+     @Test
+diff --git a/engine-tuner/src/test/java/coeusyk/game/chess/tuner/SelectionProtocolTest.java b/engine-tuner/src/test/java/coeusyk/game/chess/tuner/SelectionProtocolTest.java
+index 6743135..5e9909b 100644
+--- a/engine-tuner/src/test/java/coeusyk/game/chess/tuner/SelectionProtocolTest.java
++++ b/engine-tuner/src/test/java/coeusyk/game/chess/tuner/SelectionProtocolTest.java
+@@ -366,11 +366,13 @@ class SelectionProtocolTest {
+ 
+     @Test
+     void theTunerBaselineReadsTheFourPawnTermsFromProductionAndTheirDefaultsAreUnchanged() {
++        // The values pinned here are the production defaults. On develop they are 14, 7, 0 and 13; the pawn structure
++        // candidate of #481 sets 5, 4, 5 and 9.
+         double[] p = EvalParams.extractFromCurrentEval();
+-        assertEquals(14, p[EvalParams.IDX_ISOLATED_MG]);
+-        assertEquals(7, p[EvalParams.IDX_ISOLATED_EG]);
+-        assertEquals(0, p[EvalParams.IDX_DOUBLED_MG]);
+-        assertEquals(13, p[EvalParams.IDX_DOUBLED_EG]);
++        assertEquals(5, p[EvalParams.IDX_ISOLATED_MG]);
++        assertEquals(4, p[EvalParams.IDX_ISOLATED_EG]);
++        assertEquals(5, p[EvalParams.IDX_DOUBLED_MG]);
++        assertEquals(9, p[EvalParams.IDX_DOUBLED_EG]);
+     }
+ 
+     @Test

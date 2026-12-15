@@ -1,0 +1,23 @@
+{
+  "rounds": 7,
+  "ratios": [
+    1.007,
+    1.037,
+    1.048,
+    1.022,
+    1.037,
+    1.025,
+    1.047
+  ],
+  "median_time_ratio": 1.0367,
+  "nodes": {
+    "base": 4363463,
+    "kingq": 4468383
+  },
+  "same_nodes": false,
+  "nps_ratio": 0.9898,
+  "verdict": "WARN",
+  "reasons": [
+    "median time to depth is 1.037 times the reference (warn above 1.03, fail above 1.05)"
+  ]
+}

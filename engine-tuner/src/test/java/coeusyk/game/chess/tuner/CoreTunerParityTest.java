@@ -193,6 +193,60 @@ class CoreTunerParityTest {
         return positions;
     }
 
+    /**
+     * PIECE_ATTACKED_BY_PAWN_MG is a signed score the same way in both evaluators. The core once read it through
+     * Math.abs, so a positive override still penalised the side with a pawn-attacked piece in the core while the
+     * tuner rewarded it. Every value in the parameter's range must give the same score in both, and the score must
+     * move monotonically with the value.
+     */
+    @Test
+    void pawnAttackedPieceTermMatchesAcrossTheWholeParameterRange() {
+        String fen = "1b4k1/3Q3p/p3p1p1/1Np2pq1/P7/2P1P1nP/1P6/5N1K w - - 68 35";
+        List<String> fens = new ArrayList<>(List.of(HAND_PICKED));
+        fens.add(fen);
+        fens.addAll(seededPositions(40, 20261209L));
+        int old = coeusyk.game.chess.core.eval.EvalParams.PIECE_ATTACKED_BY_PAWN_MG;
+        try {
+            int first = 0;
+            int previous = Integer.MIN_VALUE;
+            for (int value : new int[]{-60, -20, -1, 0, 1, 20}) {
+                coeusyk.game.chess.core.eval.EvalParams.PIECE_ATTACKED_BY_PAWN_MG = value;
+                assertParity(fens, "PIECE_ATTACKED_BY_PAWN_MG=" + value, 20);
+                int score = coreWhitePov(new Evaluator(), fen);
+                // White holds the pawn-attacked piece in this position, so a larger value never lowers White's score.
+                assertTrue(score >= previous,
+                        "the score must not fall as PIECE_ATTACKED_BY_PAWN_MG rises, got " + score + " after " + previous + " at " + value);
+                if (previous == Integer.MIN_VALUE) first = score;
+                previous = score;
+            }
+            assertTrue(previous > first, "the term did not move the score of " + fen + " (" + first + " to " + previous + ")");
+        } finally {
+            coeusyk.game.chess.core.eval.EvalParams.PIECE_ATTACKED_BY_PAWN_MG = old;
+        }
+    }
+
+    /** Passed pawns blocked by an enemy piece, own piece, king or nothing, for both colours, plus a blocked pawn that is not passed. */
+    @Test
+    void blockedPassedPawnsMatchTheProductionEvaluator() {
+        List<String> fens = new ArrayList<>(List.of(
+                "4k3/8/4n3/4P3/8/8/8/4K3 w - - 0 1",
+                "4k3/8/n7/4P3/8/8/8/4K3 w - - 0 1",
+                "4k3/3p4/4n3/4P3/8/8/8/4K3 w - - 0 1",
+                "4k3/8/4N3/4P3/8/8/8/4K3 w - - 0 1",
+                "8/8/8/3k4/3P4/3K4/8/8 b - - 0 1",
+                "8/3k4/3P4/8/8/8/8/4K3 b - - 0 1",
+                "4k3/8/8/8/4p3/4R3/8/4K3 b - - 0 1",
+                "r3k3/1P6/1n6/8/8/8/8/R3K3 w - - 0 1",
+                "4k3/1p3p2/8/8/8/5B2/1P3P2/4K3 w - - 0 1",
+                "2r1k3/2P5/3p4/8/8/3B4/2p5/4K3 w - - 0 1",
+                "r1bq1rk1/pp3ppp/2n1pn2/3pP3/3P4/2N2N2/PP3PPP/R1BQ1RK1 w - - 0 1"));
+        fens.addAll(lopsided("PN", "pn", 80, 4601));
+        fens.addAll(lopsided("PPR", "pb", 80, 4602));
+        fens.addAll(lopsided("PQ", "pppr", 80, 4603));
+        fens.addAll(placements("pnbr", 80, 4604));
+        assertParity(fens, "blocked passed pawns", 200);
+    }
+
     @Test
     void positionsWithMopUpMatchTheProductionEvaluator() {
         List<String> positions = mopUpPositions();

@@ -119,29 +119,98 @@ def check_jvm_args(jvm_args: Sequence[str]) -> Sequence[str]:
     return jvm_args
 
 
+def engine_segments(cc_args: Sequence[str]) -> List[range]:
+    """The index range of each `-engine` group of the argument array (the tokens up to the next option that starts with `-`;
+    `arg=-jar` starts with `arg=` and so stays inside its group)."""
+    out = []
+    for start in [i for i, token in enumerate(cc_args) if token == "-engine"]:
+        end = start + 1
+        while end < len(cc_args) and not cc_args[end].startswith("-"):
+            end += 1
+        out.append(range(start, end))
+    return out
+
+
+PARAM_ECHO = re.compile(r"^info string param-overrides applied: \{(.*)\}$")
+
+
+def read_overrides(path: str) -> Dict[str, int]:
+    """KEY=VALUE lines of an override file, as the engine reads them (blank lines and `#` comments skipped)."""
+    out: Dict[str, int] = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            key, _, value = line.partition("=")
+            out[key.strip()] = int(value.strip())
+    return out
+
+
+def verify_param_overrides(cc_args: Sequence[str], files: Mapping[int, str], timeout: float = 60.0) -> Dict[str, Any]:
+    """Starts each side's engine command exactly as Cute Chess will (taken from `cc_args`), lets it read its override
+    file, and refuses unless the engine echoed exactly the parameters of the file. An engine that rejects a key exits
+    non-zero, an engine without the option prints no echo, and a parameter the engine accepts but ignores (the engine
+    says so in a WARNING line) is refused as well. Searches nothing: the engine gets `uci` and `quit` only."""
+    segments = engine_segments(cc_args)
+    records: Dict[str, Any] = {}
+    for side, path in files.items():
+        tokens = [cc_args[i] for i in segments[side]]
+        command = [t[4:] for t in tokens if t.startswith("cmd=")] + [t[4:] for t in tokens if t.startswith("arg=")]
+        expected = read_overrides(path)
+        try:
+            done = subprocess.run(command, input="uci\nquit\n", capture_output=True, text=True, timeout=timeout)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise LauncherError(f"The engine of side {side} could not be started to check its parameters: {type(error).__name__}.") from error
+        stderr = done.stderr.splitlines()
+        if done.returncode != 0:
+            raise LauncherError(f"The engine of side {side} exited with {done.returncode} on its parameter file: "
+                                f"{(stderr[-1] if stderr else 'no message')[:200]}")
+        ignored = [line for line in stderr if "WARNING" in line and "has no effect" in line]
+        if ignored:
+            raise LauncherError(f"The engine of side {side} accepted but ignores a parameter: {ignored[0][:200]}")
+        echo = next((m for m in map(PARAM_ECHO.match, (l.strip() for l in stderr)) if m), None)
+        if echo is None:
+            raise LauncherError(f"The engine of side {side} did not echo its parameters: this jar does not apply --param-overrides.")
+        applied = {k.strip(): int(v) for k, _, v in (item.partition("=") for item in echo.group(1).split(",") if item.strip())}
+        if applied != expected:
+            raise LauncherError(f"The engine of side {side} applied {applied}, the file asks for {expected}.")
+        records["new" if side == 0 else "old"] = {"applied": applied, "file_sha256": file_sha256(Path(path))}
+    return records
+
+
 def build_arguments(java: str, new_jar: str, old_jar: str, tc: str, max_games: int, elo0: float,
                     elo1: float, alpha: float, beta: float, concurrency: int, engine_threads: int,
                     new_options: Sequence[str], old_options: Sequence[str], pgn_out: str,
                     openings_file: Optional[str], opening_order: str, seed: Optional[int] = None,
-                    new_jvm_args: Sequence[str] = (), old_jvm_args: Sequence[str] = ()) -> List[str]:
+                    new_jvm_args: Sequence[str] = (), old_jvm_args: Sequence[str] = (),
+                    resign_twosided: bool = False, new_param_overrides: Optional[str] = None,
+                    old_param_overrides: Optional[str] = None) -> List[str]:
     """The cutechess argument array, in the order sprt.ps1 builds it. `seed` is opt-in (#319): absent by
     default, so the arguments of every existing run are unchanged, and `-srand N` is appended last when given.
     `new_jvm_args` and `old_jvm_args` are opt-in (#412): `-D` system properties placed between
     `--add-modules jdk.incubator.vector` and `-jar`, which is how a search feature is switched off for one side
-    (`-Dvex.off=lmr`). Empty by default, so the arguments of every existing run are unchanged."""
-    def engine(name: str, jar: str, options: Sequence[str], jvm_args: Sequence[str]) -> List[str]:
+    (`-Dvex.off=lmr`). Empty by default, so the arguments of every existing run are unchanged.
+    `resign_twosided` is opt-in (#403): it appends `twosided=true` to the resign rule, so a game is adjudicated only
+    when the winner's score also shows the win, not on the loser's score alone. Off by default, so the arguments of
+    every existing run are unchanged.
+    The parameter override files are opt-in (#410, here for SPRTs since #480): `arg=--param-overrides arg=FILE` right
+    after the jar of their side, which is the engine's startup route for evaluation and search parameters. The path is
+    absolute because Cute Chess starts the engine in its own working directory. Absent by default."""
+    def engine(name: str, jar: str, options: Sequence[str], jvm_args: Sequence[str], overrides: Optional[str]) -> List[str]:
         return (["-engine", f"name={name}", f"cmd={java}", "arg=--add-modules",
                  "arg=jdk.incubator.vector"] + [f"arg={a}" for a in check_jvm_args(jvm_args)]
-                + ["arg=-jar", f"arg={jar}", "proto=uci", f"option.Threads={engine_threads}"]
+                + ["arg=-jar", f"arg={jar}"]
+                + (["arg=--param-overrides", f"arg={os.path.abspath(overrides)}"] if overrides else [])
+                + ["proto=uci", f"option.Threads={engine_threads}"]
                 + [f"option.{o}" for o in options])
 
-    args = engine("NEW", new_jar, new_options, new_jvm_args) + engine("OLD", old_jar, old_options, old_jvm_args)
+    args = (engine("NEW", new_jar, new_options, new_jvm_args, new_param_overrides)
+            + engine("OLD", old_jar, old_options, old_jvm_args, old_param_overrides))
     args += [
         "-each", f"tc={tc}",
         "-games", str(max_games),
         "-repeat",
         "-recover",
-        "-resign", "movecount=5", "score=400",
+        "-resign", "movecount=5", "score=400", *(["twosided=true"] if resign_twosided else []),
         "-draw", "movenumber=40", "movecount=8", "score=10",
         "-sprt", f"elo0={ps_number(elo0)}", f"elo1={ps_number(elo1)}",
         f"alpha={ps_number(alpha)}", f"beta={ps_number(beta)}",
@@ -369,6 +438,12 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
                    help="Opt-in: a -D system property for the NEW engine JVM only, e.g. -Dvex.off=lmr (#412).")
     p.add_argument("--old-jvm-arg", action="append", default=[], metavar="-DNAME=VALUE",
                    help="Opt-in: a -D system property for the OLD engine JVM only.")
+    p.add_argument("--resign-twosided", action="store_true",
+                   help="Opt-in (#403): two-sided resign adjudication, twosided=true. Off by default.")
+    p.add_argument("--new-param-overrides", default="", metavar="FILE",
+                   help="Opt-in (#480): a KEY=VALUE parameter file for the candidate only (--param-overrides of the engine). "
+                        "The launch is refused unless the engine echoes exactly these parameters.")
+    p.add_argument("--old-param-overrides", default="", metavar="FILE", help="Opt-in: the same for the baseline.")
     for side in ("new", "old"):
         p.add_argument(f"--{side}-nnue-uuid", default="")
         p.add_argument(f"--{side}-nnue-sha256", default="")
@@ -419,15 +494,30 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
     max_games = max_games_for(args.max_games, args.min_games)
     cc_args = build_arguments(java, new_jar, old_jar, args.tc, max_games, args.elo0, args.elo1, alpha, beta,
                               args.concurrency, args.engine_threads, args.new_option, args.old_option,
-                              pgn_out, book, args.opening_order, args.seed, args.new_jvm_arg, args.old_jvm_arg)
+                              pgn_out, book, args.opening_order, args.seed, args.new_jvm_arg, args.old_jvm_arg,
+                              resign_twosided=args.resign_twosided,
+                              new_param_overrides=args.new_param_overrides or None,
+                              old_param_overrides=args.old_param_overrides or None)
 
     if args.prepare_only and not args.argument_manifest_path:
         raise LauncherError("--prepare-only requires --argument-manifest-path.")
-    manifest = {"Executable": os.path.abspath(cutechess), "Arguments": cc_args}
+    override_files = {side: path for side, path in ((0, args.new_param_overrides), (1, args.old_param_overrides)) if path}
+    for path in override_files.values():
+        if not Path(path).is_file():
+            raise LauncherError(f"Parameter override file not found: {path}")
+    manifest: Dict[str, Any] = {"Executable": os.path.abspath(cutechess), "Arguments": cc_args}
+    if override_files:
+        # Only when overrides are used, so the manifest of every other run keeps its exact form. The argument array names
+        # the files by path; their hashes make a changed file under the same path a refused launch.
+        manifest["ParamOverrides"] = {("new" if side == 0 else "old"): file_sha256(Path(path))
+                                      for side, path in override_files.items()}
     if args.expected_argument_manifest_path:
         expected = json.loads(Path(args.expected_argument_manifest_path).read_text(encoding="utf-8-sig"))
         if expected.get("Executable") != manifest["Executable"] or list(expected.get("Arguments", [])) != cc_args:
             raise LauncherError("Actual Cute Chess arguments differ from the prepared manifest.")
+        if expected.get("ParamOverrides") != manifest.get("ParamOverrides"):
+            raise LauncherError("The parameter override files differ from the prepared manifest.")
+    override_records = verify_param_overrides(cc_args, override_files) if override_files else {}
     preflight = load_nnue_preflight()
     try:
         pins = preflight.match_pins(args)
@@ -480,6 +570,10 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
             started_utc=utc_now())
         if nnue_records:
             provenance["nnue_preflight"] = nnue_records
+        if override_records:
+            provenance["param_overrides"] = override_records
+        if args.resign_twosided:
+            provenance["parameters"]["resign_twosided"] = True
         write_json(Path(args.provenance_path), provenance)
 
     try:

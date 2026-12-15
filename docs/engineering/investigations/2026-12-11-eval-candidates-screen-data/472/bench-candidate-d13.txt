@@ -1,0 +1,38 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=103439        depth=13
+   2/31  nodes=273604        depth=13
+   3/31  nodes=8848          depth=13
+   4/31  nodes=143662        depth=13
+   5/31  nodes=71035         depth=13
+   6/31  nodes=118213        depth=13
+   7/31  nodes=106962        depth=13
+   8/31  nodes=194506        depth=13
+   9/31  nodes=143824        depth=13
+  10/31  nodes=90779         depth=13
+  11/31  nodes=268710        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=25030         depth=13
+  14/31  nodes=72903         depth=13
+  15/31  nodes=239241        depth=13
+  16/31  nodes=115339        depth=13
+  17/31  nodes=176493        depth=13
+  18/31  nodes=98353         depth=13
+  19/31  nodes=318939        depth=13
+  20/31  nodes=87859         depth=13
+  21/31  nodes=85168         depth=13
+  22/31  nodes=226633        depth=13
+  23/31  nodes=113115        depth=13
+  24/31  nodes=81190         depth=13
+  25/31  nodes=39391         depth=13
+  26/31  nodes=37678         depth=13
+  27/31  nodes=36341         depth=13
+  28/31  nodes=23142         depth=13
+  29/31  nodes=135314        depth=13
+  30/31  nodes=386363        depth=13
+  31/31  nodes=536084        depth=13
+
+Nodes searched: 4468383
+Time  : 9791 ms
+NPS   : 456376
+Eval time: 20.3% | Accumulator-update time: 0.0% | PV evals: 21874 | Cut evals: 12471606

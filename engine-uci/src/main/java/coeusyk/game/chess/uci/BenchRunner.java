@@ -2,6 +2,7 @@ package coeusyk.game.chess.uci;
 
 import coeusyk.game.chess.core.eval.EvaluatorStrategy;
 import coeusyk.game.chess.core.models.Board;
+import coeusyk.game.chess.core.search.NodeAccounting;
 import coeusyk.game.chess.core.search.SearchResult;
 import coeusyk.game.chess.core.search.Searcher;
 
@@ -176,6 +177,17 @@ public class BenchRunner {
 
     void run(int depth, Supplier<EvaluatorStrategy> evaluatorFactory, String evaluatorLabel,
              boolean instrumentationEnabled, boolean reportSearchTiming) {
+        run(depth, evaluatorFactory, evaluatorLabel, instrumentationEnabled, reportSearchTiming, false);
+    }
+
+    /**
+     * Same as above, with the opt-in node accounting summary ({@code --bench-node-accounting}): after the usual output,
+     * one extra block of lines that sums the {@link NodeAccounting} counters over the suite. The per-position lines
+     * and the totals above it are unchanged either way.
+     */
+    void run(int depth, Supplier<EvaluatorStrategy> evaluatorFactory, String evaluatorLabel,
+             boolean instrumentationEnabled, boolean reportSearchTiming, boolean reportNodeAccounting) {
+        NodeAccounting accounting = NodeAccounting.ZERO;
         long totalNodes = 0L;
         long totalEvalNanos = 0L;
         long totalAccumulatorNanos = 0L;
@@ -227,6 +239,9 @@ public class BenchRunner {
                 minReachedDepth = Math.min(minReachedDepth, result.depthReached());
                 maxReachedDepth = Math.max(maxReachedDepth, result.depthReached());
             }
+            if (reportNodeAccounting) {
+                accounting = accounting.plus(searcher.nodeAccounting(result));
+            }
             totalNodes += result.nodesVisited();
             totalEvalNanos += result.evalNanos();
             totalAccumulatorNanos += result.accumulatorNanos();
@@ -255,7 +270,39 @@ public class BenchRunner {
                 searchNanos, totalNodes, quiescenceNodes, minReachedDepth, maxReachedDepth,
                 (long) (totalNodes * 1_000_000_000.0 / Math.max(1L, searchNanos)));
         }
+        if (reportNodeAccounting) {
+            printNodeAccounting(accounting);
+        }
         System.out.flush();
+    }
+
+    /** Counts only (search timing is not involved), one line per group, totals over the suite and all iterations. */
+    private static void printNodeAccounting(NodeAccounting a) {
+        if (!Board.NODE_ACCOUNTING) {
+            System.out.println("Node-accounting: disabled (the counters run only with -Dvex.nodeAccounting=true set"
+                + " before the first search class is used; --bench-node-accounting sets it)");
+            return;
+        }
+        System.out.printf(Locale.US,
+            "Node-accounting: nodes=%d | qnodes=%d | ab-entries=%d | root-makes=%d | ab-makes=%d | singular-makes=%d"
+                + " | null-makes=%d | q-makes=%d | legality-makes=%d | root-re-searches=%d | re-searches=%d%n",
+            a.nodesVisited(), a.quiescenceNodes(), a.abEntries(), a.rootMakes(), a.abMakes(), a.singularMakes(),
+            a.nullMakes(), a.qMakes(), a.legalityMakes(), a.rootReSearches(), a.reSearches());
+        System.out.printf(Locale.US,
+            "Node-accounting-exits: draw-or-boundary=%d | horizon-to-q=%d | tt-cuts=%d | syzygy=%d | rfp=%d"
+                + " | razor-q-calls=%d | razor-returns=%d | null-cuts=%d | abort=%d | entry-residual=%d"
+                + " | q-residual=%d | call-residual=%d%n",
+            a.drawOrBoundary(), a.horizonToQ(), a.ttCuts(), a.syzygyReturns(), a.rfpCuts(), a.razorQCalls(),
+            a.razorReturns(), a.nullCuts(), a.abortReturns(), a.entryResidual(), a.quiescenceResidual(),
+            a.callResidual());
+        double nodes = Math.max(1L, a.nodesVisited());
+        System.out.printf(Locale.US,
+            "Node-accounting-ratios: (ab-makes+singular+q-makes)/nodes=%.3f | (root+ab+singular+null+q makes)/nodes=%.3f"
+                + " | (all makes+legality-makes)/nodes=%.3f | rfp/nodes=%.3f | ab-entries/nodes=%.3f"
+                + " | (nodes+qnodes)/nodes=%.3f%n",
+            (a.searchEdges() + a.qMakes()) / nodes, a.allSearchMakes() / nodes,
+            (a.allSearchMakes() + a.legalityMakes()) / nodes, a.rfpCuts() / nodes, a.abEntries() / nodes,
+            (a.nodesVisited() + a.quiescenceNodes()) / nodes);
     }
 
     private Searcher newSearcher(Supplier<EvaluatorStrategy> evaluatorFactory, boolean instrumentationEnabled) {

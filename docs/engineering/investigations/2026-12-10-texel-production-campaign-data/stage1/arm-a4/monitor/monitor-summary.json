@@ -1,0 +1,15 @@
+{
+  "command": "java",
+  "started": true,
+  "started_utc": "2026-12-10T09:30:47Z",
+  "finished_utc": "2026-12-10T09:31:24Z",
+  "exit_code": 0,
+  "samples": 2,
+  "host_cpu_mean_pct": 54.115,
+  "host_cpu_max_pct": 82.256,
+  "host_ram_free_min_mib": 5411.0,
+  "vm_mem_available_min_mib": 11056.6,
+  "vm_swap_used_max_kb": 0,
+  "pswpin_delta": 0,
+  "pswpout_delta": 0
+}

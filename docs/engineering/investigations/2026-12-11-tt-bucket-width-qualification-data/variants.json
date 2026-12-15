@@ -1,0 +1,6 @@
+[
+  { "name": "reference", "jar": "vex-reference-51a56af.jar", "jvmArgs": [] },
+  { "name": "w1", "jar": "vex-tt-bucket-d359f00.jar", "jvmArgs": ["-Dvex.tt.ways=1"] },
+  { "name": "w2", "jar": "vex-tt-bucket-d359f00.jar", "jvmArgs": ["-Dvex.tt.ways=2"] },
+  { "name": "w4", "jar": "vex-tt-bucket-d359f00.jar", "jvmArgs": ["-Dvex.tt.ways=4"] }
+]

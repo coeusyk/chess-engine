@@ -1,0 +1,37 @@
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+   1/31  nodes=123787        depth=13
+   2/31  nodes=244931        depth=13
+   3/31  nodes=8857          depth=13
+   4/31  nodes=212984        depth=13
+   5/31  nodes=82556         depth=13
+   6/31  nodes=188669        depth=13
+   7/31  nodes=83406         depth=13
+   8/31  nodes=264003        depth=13
+   9/31  nodes=203816        depth=13
+  10/31  nodes=66313         depth=13
+  11/31  nodes=308240        depth=13
+  12/31  nodes=111885        depth=13
+  13/31  nodes=21810         depth=13
+  14/31  nodes=83760         depth=13
+  15/31  nodes=269329        depth=13
+  16/31  nodes=100383        depth=13
+  17/31  nodes=131050        depth=13
+  18/31  nodes=121229        depth=13
+  19/31  nodes=266770        depth=13
+  20/31  nodes=95237         depth=13
+  21/31  nodes=63589         depth=13
+  22/31  nodes=185589        depth=13
+  23/31  nodes=91410         depth=13
+  24/31  nodes=81822         depth=13
+  25/31  nodes=46253         depth=13
+  26/31  nodes=67830         depth=13
+  27/31  nodes=38768         depth=13
+  28/31  nodes=22595         depth=13
+  29/31  nodes=111502        depth=13
+  30/31  nodes=269335        depth=13
+  31/31  nodes=211710        depth=13
+
+Nodes searched: 4179418
+Time  : 9908 ms
+NPS   : 421822
+Eval time: 19.1% | Accumulator-update time: 0.0% | PV evals: 21527 | Cut evals: 11565396

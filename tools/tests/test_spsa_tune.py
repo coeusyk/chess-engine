@@ -127,6 +127,21 @@ class ConfigTests(unittest.TestCase):
                      {"concurrency": 1}, {"max_time_forfeits_per_iteration": 0}):
             spsa.load_config(config(**over))
 
+    def test_two_sided_resign_is_opt_in_and_leaves_existing_configs_and_their_hash_unchanged(self):
+        plain = spsa.load_config(config())
+        self.assertNotIn("resign_twosided", plain.canonical)  # no default entry, so the config_sha256 is the old one
+        self.assertFalse(plain.resign_twosided)
+        command = spsa.match_command(plain, "vex.jar", "book.epd", 2, 1, Path("out"), Path("a.txt"), Path("b.txt"), False)
+        self.assertNotIn("--resign-twosided", command)
+        armed = spsa.load_config(config(resign_twosided=True))
+        self.assertTrue(armed.resign_twosided)
+        self.assertNotEqual(plain.sha256, armed.sha256)
+        command = spsa.match_command(armed, "vex.jar", "book.epd", 2, 1, Path("out"), Path("a.txt"), Path("b.txt"), False)
+        self.assertEqual(1, command.count("--resign-twosided"))
+        for bad in (1, "true", None):
+            with self.assertRaises(spsa.ConfigError, msg=repr(bad)):
+                spsa.load_config(config(resign_twosided=bad))
+
     def test_every_match_passes_hash_16_to_both_engines_and_a_non_positive_hash_is_refused(self):
         for hash_mb in (None, 32):
             cfg = spsa.load_config(config() if hash_mb is None else config(hash_mb=hash_mb))
@@ -168,6 +183,20 @@ class PlanTests(unittest.TestCase):
                     self.assertNotEqual(plan["plus_values"][p.name], plan["minus_values"][p.name])
                     for side in ("plus_values", "minus_values"):
                         self.assertLessEqual(abs(plan[side][p.name] - p.production), p.radius)
+
+    def test_every_plan_names_the_keys_whose_perturbation_was_clipped_at_the_range_edge(self):
+        cfg = spsa.load_config(config(budget_games=6400))
+        centre = spsa.plan_iteration(cfg, 1, [0.0] * 3)
+        self.assertEqual([], centre["clipped"])  # c_1 = 0.5 from theta 0 stays inside [-1, 1]
+        for k in range(1, cfg.iterations + 1):
+            edge = spsa.plan_iteration(cfg, k, [1.0, -1.0, 0.0])
+            self.assertEqual(["ATK_A", "ATK_B"], edge["clipped"], k)
+            # the pair of a clipped key is still distinct and one side sits on the range edge
+            for name, bound in (("ATK_A", "max"), ("ATK_B", "min")):
+                values = (edge["plus_values"][name], edge["minus_values"][name])
+                self.assertNotEqual(*values)
+                p = next(p for p in cfg.params if p.name == name)
+                self.assertIn(p.production + p.radius if bound == "max" else p.production - p.radius, values)
 
     def test_a_perturbation_that_could_round_to_nothing_is_refused_by_the_config(self):
         with self.assertRaisesRegex(spsa.ConfigError, "shrinks below one whole value"):

@@ -1,0 +1,4 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+CONFIG run=timing mode=warm depth=6 hash_mb=16 ways=1 sequences=1 positions=24 passes=1 threads=1 contempt=0 tt_stats=off node_accounting=off instrumentation=off
+Exception in thread "main" java.lang.AssertionError: Incomplete search at sequence 0 index 23
+	at TtWarmTableDriver.main(TtWarmTableDriver.java:108)

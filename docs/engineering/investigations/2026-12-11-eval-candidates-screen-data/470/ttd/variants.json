@@ -1,0 +1,4 @@
+[
+  {"name": "base", "jar": "vex-base.jar", "jvmArgs": []},
+  {"name": "qpawn", "jar": "vex-qpawn.jar", "jvmArgs": []}
+]

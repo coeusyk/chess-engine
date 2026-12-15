@@ -1,0 +1,26 @@
+{
+  "name": "sig-ref",
+  "command": "java --add-modules jdk.incubator.vector -cp vex-reference-51a56af.jar ReleaseComparisonHarness.java corpus.txt 13 16",
+  "working_directory": "the run folder",
+  "start_utc": "2026-12-11T15:35:15.1176953Z",
+  "end_utc": "2026-12-11T15:35:30.7347929Z",
+  "exit_code": 0,
+  "preflight": {
+    "cpu_mean_percent": 7.2,
+    "free_mib": 6609.0,
+    "max_cpu": 15.0,
+    "min_free_mib": 4096
+  },
+  "host_free_mib_min_during_run": 6154.0,
+  "polls": 3,
+  "poll_seconds": 5,
+  "rocket_league_before": false,
+  "rocket_league_during": false,
+  "rocket_league_after": false,
+  "discard": false,
+  "input_sha256": {
+    "vex-reference-51a56af.jar": "316641aba76718fcfb9bac761aa9b295ec248691f0408f1ab2659a2b8be86c29",
+    "ReleaseComparisonHarness.java": "b5044928e603d60c8879f6ce6638353109a89f8a5e1c59438f920770d5e68574",
+    "corpus.txt": "a5d884c312dc519f4a6c173d456cadf6c7a2ab59a42d5e80cbe2c328299169c8"
+  }
+}

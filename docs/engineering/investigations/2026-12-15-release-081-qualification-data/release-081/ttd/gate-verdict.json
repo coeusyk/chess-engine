@@ -1,0 +1,21 @@
+{
+  "rounds": 7,
+  "ratios": [
+    0.958,
+    0.951,
+    0.952,
+    0.941,
+    0.953,
+    0.969,
+    0.976
+  ],
+  "median_time_ratio": 0.9526,
+  "nodes": {
+    "v080": 4439253,
+    "rc081": 4360731
+  },
+  "same_nodes": false,
+  "nps_ratio": 1.0306,
+  "verdict": "PASS",
+  "reasons": []
+}

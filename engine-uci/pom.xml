@@ -7,7 +7,7 @@
     <parent>
         <groupId>coeusyk.spring</groupId>
         <artifactId>chess-engine</artifactId>
-        <version>0.8.0</version>
+        <version>0.8.1</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -55,6 +55,9 @@
                     <argLine>--add-modules jdk.incubator.vector</argLine>
                     <systemPropertyVariables>
                         <nnue.requireVector>true</nnue.requireVector>
+                        <!-- BenchRunnerTest runs the node accounting summary in process; see Board.NODE_ACCOUNTING.
+                             The flag ordering through UciApplication.main is tested in child JVMs. -->
+                        <vex.nodeAccounting>true</vex.nodeAccounting>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

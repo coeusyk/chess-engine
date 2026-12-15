@@ -149,6 +149,7 @@ public class MovesGenerator {
             }
 
             // Slow path: verify via make/unmake.
+            board.noteLegalityMake();
             board.makeMove(move);
             if (board.isColorKingInCheck(activeColor)) {
                 it.remove();
@@ -1013,6 +1014,7 @@ public class MovesGenerator {
             int flag = Move.flag(packed);
             boolean keep;
             if (flag == Move.FLAG_EN_PASSANT || flag == Move.FLAG_CASTLING_K || flag == Move.FLAG_CASTLING_Q) {
+                board.noteLegalityMake();
                 board.makeMove(packed);
                 keep = !board.isColorKingInCheck(activeColor);
                 board.unmakeMove();

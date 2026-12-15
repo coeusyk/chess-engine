@@ -1,0 +1,37 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/eval/EvalParams.java b/engine-core/src/main/java/coeusyk/game/chess/core/eval/EvalParams.java
+index eb9f20e..eacdbf0 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/eval/EvalParams.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/eval/EvalParams.java
+@@ -175,13 +175,13 @@ public final class EvalParams {
+     public static int[] PASSED_PAWN_RANK_BONUS_EG = {0, 5, 11, 32, 59, 129, 129, 0};
+ 
+     /** Penalty per isolated pawn, middlegame, centipawns. Was a compile-time constant of {@code PawnStructure} (#411). */
+-    public static int ISOLATED_MG = 14;
++    public static int ISOLATED_MG = 5;
+     /** Penalty per isolated pawn, endgame, centipawns. */
+-    public static int ISOLATED_EG = 7;
++    public static int ISOLATED_EG = 4;
+     /** Penalty per doubled pawn, middlegame, centipawns. Zero in production; a tuned value may be negative (a bonus). */
+-    public static int DOUBLED_MG = 0;
++    public static int DOUBLED_MG = 5;
+     /** Penalty per doubled pawn, endgame, centipawns. */
+-    public static int DOUBLED_EG = 13;
++    public static int DOUBLED_EG = 9;
+ 
+     // -----------------------------------------------------------------------
+ 
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/eval/Evaluator.java b/engine-core/src/main/java/coeusyk/game/chess/core/eval/Evaluator.java
+index 84e1af4..6f29ff9 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/eval/Evaluator.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/eval/Evaluator.java
+@@ -64,8 +64,8 @@ public class Evaluator {
+         /* rookOpenMg/Eg     */ 50, 0,
+         /* rookSemiMg/Eg     */ 18, 19,
+         /* knightOutpostMg/Eg*/ 40, 30,
+-        /* connectedPawnMg/Eg*/ 9, 4,
+-        /* backwardPawnMg/Eg */ 0, 0,
++        /* connectedPawnMg/Eg*/ 11, 11,
++        /* backwardPawnMg/Eg */ 14, 13,
+         /* rookBehindMg/Eg   */ 12, 4
+     );
+ 

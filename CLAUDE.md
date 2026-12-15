@@ -17,10 +17,23 @@ Branch convention: independent branches named by scope, `fix/`, `perf/`, `feat/`
 branch. Branch creation never allocates a phase. Phase numbers come only from an explicit roadmap
 decision, recorded in the phase log (Section 9).
 
-Current phase: Phase 23, External Strength Calibration. It measures the published v0.7.0 jar
-against other engines (Carballo, chess22k, Bagatur, Stockfish 4, 8, 11 and 19) kept outside this
-repository, and changes no engine behavior. Its plan, gates and exit criteria are in
-`dev-entries/phase-23.md`. No phase 24 onward exists without a roadmap decision. Phase 22,
+Branch lifecycle: only active development branches are kept. A merged branch is deleted, locally and
+on origin, once its integration is verified (ancestry or `git cherry`, not the PR status alone).
+Rejected or deferred work with unique commits is first preserved by an annotated `archive/<name>` tag
+that cites the issue or PR and the original tip SHA, and only then is its branch deleted.
+
+Current phase: Phase 24, Production Parameter Optimization, opened by owner decision on 2026-12-10.
+It produces validated production parameter improvements from the qualified tuning tools: the
+production SPSA of #480 (Horizon, #401) and the production Texel campaign of #481 (Equilibrium,
+#403), each against one frozen integrated baseline, with promotion only after native acceptance and
+owner approval. Its plan, gates and boundaries are in `dev-entries/phase-24.md`. No phase 25 onward
+exists without a roadmap decision.
+
+Phase 23, External Strength Calibration, keeps its historical scope: it measures the published
+v0.7.0 jar against other engines (Carballo, chess22k, Bagatur, Stockfish 4, 8, 11 and 19) kept
+outside this repository, and changes no engine behavior. Its plan, gates and exit criteria are in
+`dev-entries/phase-23.md`. The work already approved under it (the v0.8.0 release, the #469 SPRT,
+the runtime qualification of #471, #473 and #474, the Parallax searches) is recorded there. Phase 22,
 Post-0.6.0 Engineering Hardening, closed on 2026-12-06 with v0.7.0 and is historical: it exited on
 outcomes, not issue counts, and its closing decision and the issues it left open are recorded in
 `dev-entries/phase-22.md`.
@@ -98,7 +111,8 @@ Closes #N Phase: N — name
 ## 9. Dev Entries (Decision Log)
 
 `dev-entries/` holds the development log, split one file per phase (`dev-entries/phase-N.md`).
-Phase 23 is the active log: record new decisions there. Phase 22 is closed. The
+Phase 24 is the active log for parameter optimization decisions. Decisions of the work already
+approved under Phase 23 (listed in Section 2) stay in `dev-entries/phase-23.md`. Phase 22 is closed. The
 log follows `dev-entries/README.md`. This is where phase decisions, rationale, and measurements are
 recorded — separate from `docs/engineering/investigations/` (Section 7, standalone case studies for
 reusable methodology) and separate from GitHub issues (which track task state, not decision

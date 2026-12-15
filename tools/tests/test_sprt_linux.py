@@ -271,6 +271,86 @@ class JvmArgumentWiring(unittest.TestCase):
         self.assertNotIn("old_jvm_args", parameters)
 
 
+class OptInMatchOptions(unittest.TestCase):
+    """Two-sided resign adjudication (#403) and parameter override files on an SPRT (#480). Both are opt-in: without them
+    the argument array, the manifest and the provenance of every existing run keep their exact form."""
+
+    PLAIN = ("java", "/w/a.jar", "/w/b.jar", "1+0", 10, 0, 10, 0.05, 0.05, 1, 1, [], [], "p", None, "random")
+
+    def test_two_sided_resign_adds_one_token_after_the_resign_score_and_nothing_else(self):
+        plain = sprt_linux.build_arguments(*self.PLAIN)
+        self.assertEqual(plain, sprt_linux.build_arguments(*self.PLAIN, resign_twosided=False))
+        armed = sprt_linux.build_arguments(*self.PLAIN, resign_twosided=True)
+        at = armed.index("-resign")
+        self.assertEqual(["-resign", "movecount=5", "score=400", "twosided=true", "-draw"], armed[at:at + 5])
+        self.assertEqual(plain, [t for t in armed if t != "twosided=true"])
+
+    def test_override_files_follow_the_jar_of_their_side_as_absolute_paths(self):
+        plain = sprt_linux.build_arguments(*self.PLAIN)
+        armed = sprt_linux.build_arguments(*self.PLAIN, new_param_overrides="vec.txt")
+        new_side = armed[:armed.index("name=OLD") - 1]
+        at = new_side.index("arg=/w/a.jar")
+        self.assertEqual(["arg=--param-overrides", "arg=" + os.path.abspath("vec.txt")], new_side[at + 1:at + 3])
+        self.assertEqual(plain, [t for t in armed if t not in ("arg=--param-overrides", "arg=" + os.path.abspath("vec.txt"))])
+        both = sprt_linux.build_arguments(*self.PLAIN, new_param_overrides="n.txt", old_param_overrides="o.txt")
+        old_side = both[both.index("name=OLD") - 1:both.index("-each")]
+        self.assertEqual(["arg=/w/b.jar", "arg=--param-overrides", "arg=" + os.path.abspath("o.txt")],
+                         old_side[old_side.index("arg=/w/b.jar"):old_side.index("arg=/w/b.jar") + 3])
+
+    def run_prepare(self, ws, *extra, expected=None):
+        manifest, provenance = ws.dir / "m.json", ws.dir / "provenance.json"
+        argv = ws.argv("--prepare-only", "--argument-manifest-path", str(manifest), "--provenance-path", str(provenance),
+                       *extra, *(["--expected-argument-manifest-path", str(expected)] if expected else []))
+        with mock.patch.object(sprt_linux, "first_line_of", return_value="x"), contextlib.redirect_stdout(io.StringIO()):
+            code = sprt_linux.run(argv, env=ws.env)
+        return code, json.loads(manifest.read_text()), json.loads(provenance.read_text())
+
+    def test_without_the_options_the_manifest_and_provenance_keep_their_form(self):
+        ws = Workspace(self)
+        code, manifest, provenance = self.run_prepare(ws)
+        self.assertEqual(0, code)
+        self.assertEqual({"Executable", "Arguments"}, set(manifest))
+        self.assertNotIn("twosided=true", manifest["Arguments"])
+        self.assertNotIn("resign_twosided", provenance["parameters"])
+        self.assertNotIn("param_overrides", provenance)
+
+    def test_the_resign_flag_reaches_the_arguments_and_the_provenance(self):
+        ws = Workspace(self)
+        code, manifest, provenance = self.run_prepare(ws, "--resign-twosided")
+        self.assertEqual(0, code)
+        self.assertIn("twosided=true", manifest["Arguments"])
+        self.assertIs(True, provenance["parameters"]["resign_twosided"])
+
+    def test_an_override_file_is_echo_checked_hashed_in_the_manifest_and_recorded(self):
+        ws = Workspace(self)
+        vector = ws.dir / "vector.txt"
+        vector.write_text("RFP_MARGIN=86\n")
+        echoed = {"new": {"applied": {"RFP_MARGIN": 86}, "file_sha256": sprt_linux.file_sha256(vector)}}
+        with mock.patch.object(sprt_linux, "verify_param_overrides", return_value=echoed) as check:
+            code, manifest, provenance = self.run_prepare(ws, "--new-param-overrides", str(vector))
+        self.assertEqual(0, code)
+        self.assertEqual({0: str(vector)}, check.call_args.args[1])
+        self.assertEqual({"new": sprt_linux.file_sha256(vector)}, manifest["ParamOverrides"])
+        self.assertEqual(echoed, provenance["param_overrides"])
+
+    def test_a_changed_override_file_under_the_same_path_is_refused_against_the_prepared_manifest(self):
+        ws = Workspace(self)
+        vector = ws.dir / "vector.txt"
+        vector.write_text("RFP_MARGIN=86\n")
+        with mock.patch.object(sprt_linux, "verify_param_overrides", return_value={}):
+            self.run_prepare(ws, "--new-param-overrides", str(vector))
+            prepared = ws.dir / "prepared.json"
+            prepared.write_text((ws.dir / "m.json").read_text())
+            vector.write_text("RFP_MARGIN=87\n")
+            with self.assertRaisesRegex(sprt_linux.LauncherError, "override files differ"):
+                self.run_prepare(ws, "--new-param-overrides", str(vector), expected=prepared)
+
+    def test_a_missing_override_file_is_refused(self):
+        ws = Workspace(self)
+        with self.assertRaisesRegex(sprt_linux.LauncherError, "override file not found"):
+            self.run_prepare(ws, "--new-param-overrides", str(ws.dir / "absent.txt"))
+
+
 class LauncherBehaviour(unittest.TestCase):
     def test_match_validation_is_registered_in_sys_modules_when_loaded(self):
         # dataclasses looks its module up in sys.modules. A loader that does not register the module it executes

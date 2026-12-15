@@ -1,0 +1,39 @@
+Applied build: branch research/texel-production-candidate-applied, commit 5bcd671 (parameters) with the test commit 1f89b71 on top.
+Command of every run, from the repository root: mvn -B clean verify (through rtk proxy). Times are UTC, 2026-12-10.
+
+Run 1, on commit 5bcd671 only (parameters applied, goldens not yet moved), 09:36:21 to 09:38:11, BUILD FAILURE in engine-core, the reactor stopped there.
+  Tests run: 902, Failures: 5, Errors: 0, Skipped: 6
+  EvaluatorTest.doubledPawnPenaltyFires:308 Doubled pawns MG: with DOUBLED_MG=-2 (tuned tiny bonus), doubled >= spread ==> expected: <true> but was: <false>
+  NodeCountRegressionTest.nodeCountsAreStableForPhase21Pvs:66 Node count drifted for FEN[0]=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 (expected 5536, was 5496)
+  SearchRegressionTest.bestMoveIsStable:154 Regression: bestmove changed for P5 | 8/8/3k4/8/1PP5/8/8/2K5 w - - 0 1 ==> expected: <c1d2> but was: <c1c2>
+  SearchRegressionTest.bestMoveIsStable:154 Regression: bestmove changed for E8 | 7k/p7/8/8/8/8/7P/6RK w - - 0 1 ==> expected: <g1g5> but was: <h1g2>
+  SearchSwitchEffectTest.productionSwitchesGiveTheSameTreeAsTheDefaultConstructor:100 expected: <9579> but was: <6548>
+  Not failing in engine-core: EvalMirrorSymmetryPropertyTest, PerftHarnessTest, EvalParamsOverrideTest, the rest of the suite.
+
+Depth probe used for the moved search goldens (Searcher.searchDepth, depths 6 to 12, develop classes and candidate classes, same JVM options):
+  P5 on develop:   d6 c4c5 301, d7 c1d2 331, d8 c1d2 327, d9 c1d2 340, d10 c4c5 403, d11 c4c5 449, d12 c4c5 460
+  P5 candidate:    d6 c1d2 312, d7 c1c2 337, d8 c1c2 353, d9 c1d2 368, d10 c1c2 416, d11 c1c2 410, d12 c4c5 491
+  E8 on develop:   d6 g1g5 706, d7 g1g5 735, d8 g1g5 757, d9 g1g5 772, d10 g1a1 819, d11 g1a1 847, d12 g1a1 845
+  E8 candidate:    d6 h1g2 708, d7 h1g2 741, d8 h1g2 741, d9 g1g5 775, d10 g1g5 794, d11 g1a1 837, d12 g1g5 883
+  NodeCountRegressionTest positions at depth 8, develop (reproduces the old goldens exactly): 5536 / 1274 / 9579 / 2729 / 2056 nodes, scores 25 / 122 / -48 / 14 / 1567
+  NodeCountRegressionTest positions at depth 8, candidate: 5496 / 1274 / 6548 / 3312 / 1975 nodes, scores 23 / 125 / -37 / 19 / 1576, best moves unchanged
+
+Run 2, after the five engine-core goldens were moved, 09:39:33 to 09:42:42, BUILD FAILURE in engine-tuner.
+  engine-core Tests run: 902, Failures: 0, Errors: 0, Skipped: 6
+  engine-uci Tests run: 158, Failures: 0, Errors: 0, Skipped: 8
+  chess-engine-api Tests run: 44, Failures: 0, Errors: 0, Skipped: 0
+  engine-tuner Tests run: 206, Failures: 1, Errors: 0, Skipped: 1
+  SelectionProtocolTest.theTunerBaselineReadsTheFourPawnTermsFromProductionAndTheirDefaultsAreUnchanged:370 expected: <14.0> but was: <5.0>
+
+Run 3, after SelectionProtocolTest pinned 5, 4, 5 and 9, 09:42:57 to 09:46:07, BUILD SUCCESS.
+  engine-core Tests run: 902, Failures: 0, Errors: 0, Skipped: 6 (01:45 min)
+  engine-uci Tests run: 158, Failures: 0, Errors: 0, Skipped: 8 (01:15 min)
+  chess-engine-api Tests run: 44, Failures: 0, Errors: 0, Skipped: 0
+  engine-tuner Tests run: 206, Failures: 0, Errors: 0, Skipped: 1
+  EvalMirrorSymmetryPropertyTest: 1 test, 0 failures (19.41 s)
+  PerftHarnessTest: 5 tests, 0 failures
+  CoreTunerParityTest: 12 tests, 0 failures
+  EvalParamsOverrideTest: 71 tests, 0 failures
+  Built jar: engine-uci/target/engine-uci-0.8.0.jar, SHA-256 e4020dd558373fba67b88f6b35f8a9352deae86267b174f7c44fcfbee1ba9563
+
+The skipped tests were not enumerated and were not compared with the skipped count of develop.

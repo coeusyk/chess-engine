@@ -1,0 +1,100 @@
+[
+  {
+    "pair": 1,
+    "variant": "base",
+    "nodes": 4439253,
+    "time_ms": 10398,
+    "nps": 426933
+  },
+  {
+    "pair": 1,
+    "variant": "pawnhash",
+    "nodes": 4439253,
+    "time_ms": 9949,
+    "nps": 446200
+  },
+  {
+    "pair": 2,
+    "variant": "pawnhash",
+    "nodes": 4439253,
+    "time_ms": 10125,
+    "nps": 438444
+  },
+  {
+    "pair": 2,
+    "variant": "base",
+    "nodes": 4439253,
+    "time_ms": 10396,
+    "nps": 427015
+  },
+  {
+    "pair": 3,
+    "variant": "base",
+    "nodes": 4439253,
+    "time_ms": 10473,
+    "nps": 423875
+  },
+  {
+    "pair": 3,
+    "variant": "pawnhash",
+    "nodes": 4439253,
+    "time_ms": 10216,
+    "nps": 434539
+  },
+  {
+    "pair": 4,
+    "variant": "pawnhash",
+    "nodes": 4439253,
+    "time_ms": 10183,
+    "nps": 435947
+  },
+  {
+    "pair": 4,
+    "variant": "base",
+    "nodes": 4439253,
+    "time_ms": 10311,
+    "nps": 430535
+  },
+  {
+    "pair": 5,
+    "variant": "base",
+    "nodes": 4439253,
+    "time_ms": 10156,
+    "nps": 437106
+  },
+  {
+    "pair": 5,
+    "variant": "pawnhash",
+    "nodes": 4439253,
+    "time_ms": 9922,
+    "nps": 447415
+  },
+  {
+    "pair": 6,
+    "variant": "pawnhash",
+    "nodes": 4439253,
+    "time_ms": 9923,
+    "nps": 447370
+  },
+  {
+    "pair": 6,
+    "variant": "base",
+    "nodes": 4439253,
+    "time_ms": 10474,
+    "nps": 423835
+  },
+  {
+    "pair": 7,
+    "variant": "base",
+    "nodes": 4439253,
+    "time_ms": 10620,
+    "nps": 418008
+  },
+  {
+    "pair": 7,
+    "variant": "pawnhash",
+    "nodes": 4439253,
+    "time_ms": 9885,
+    "nps": 449089
+  }
+]

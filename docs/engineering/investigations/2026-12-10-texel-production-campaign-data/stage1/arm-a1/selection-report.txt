@@ -1,0 +1,19 @@
+k=1.128359
+k_basis=the K of the starting (production) parameters before tuning, calibrated on the validation corpus unless --k was given, and used for every candidate
+selection_metric=production evaluator MSE on the selection set with all 832 parameters of the candidate loaded; the tuner's integer static MSE is reported beside it
+candidate=start iteration=0 production_mse=0.12787198 tuner_mse=0.12787198 production_minus_tuner=0.000e+00
+candidate=checkpoint-5 iteration=5 production_mse=0.12764408 tuner_mse=0.12764408 production_minus_tuner=0.000e+00
+candidate=checkpoint-10 iteration=10 production_mse=0.12750347 tuner_mse=0.12750347 production_minus_tuner=0.000e+00
+candidate=checkpoint-25 iteration=25 production_mse=0.12749447 tuner_mse=0.12749447 production_minus_tuner=0.000e+00
+candidate=checkpoint-50 iteration=50 production_mse=0.12746963 tuner_mse=0.12746963 production_minus_tuner=0.000e+00
+candidate=checkpoint-100 iteration=100 production_mse=0.12747333 tuner_mse=0.12747333 production_minus_tuner=0.000e+00
+candidate=checkpoint-200 iteration=200 production_mse=0.12747333 tuner_mse=0.12747333 production_minus_tuner=0.000e+00
+candidate=checkpoint-400 iteration=400 production_mse=0.12747333 tuner_mse=0.12747333 production_minus_tuner=0.000e+00
+candidate=final iteration=400 production_mse=0.12747333 tuner_mse=0.12747333 production_minus_tuner=0.000e+00
+selected=checkpoint-50 production_mse=0.12746963 tuner_mse=0.12746963
+final_iterate production_mse=0.12747333 tuner_mse=0.12747333
+selected_passes_gates=true (smoke match not run for the selected candidate)
+checkpoint_iterations_fixed_in_advance=[5, 10, 25, 50, 100, 200, 400]
+min_iterations_before_convergence=400 (experiment-specific: the convergence rule could not stop the run earlier)
+exported=tuned_params.txt is the selected candidate (checkpoint-50), the lowest production evaluator MSE on the selection set
+final_iterate=final_iterate_params.txt is the final iterate (iteration 400), written beside the export for comparison and not exported

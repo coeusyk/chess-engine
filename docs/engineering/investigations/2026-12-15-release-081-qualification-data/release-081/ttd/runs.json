@@ -1,0 +1,100 @@
+[
+  {
+    "pair": 1,
+    "variant": "v080",
+    "nodes": 4439253,
+    "time_ms": 9578,
+    "nps": 463484
+  },
+  {
+    "pair": 1,
+    "variant": "rc081",
+    "nodes": 4360731,
+    "time_ms": 9171,
+    "nps": 475491
+  },
+  {
+    "pair": 2,
+    "variant": "rc081",
+    "nodes": 4360731,
+    "time_ms": 9042,
+    "nps": 482275
+  },
+  {
+    "pair": 2,
+    "variant": "v080",
+    "nodes": 4439253,
+    "time_ms": 9506,
+    "nps": 466994
+  },
+  {
+    "pair": 3,
+    "variant": "v080",
+    "nodes": 4439253,
+    "time_ms": 9682,
+    "nps": 458505
+  },
+  {
+    "pair": 3,
+    "variant": "rc081",
+    "nodes": 4360731,
+    "time_ms": 9222,
+    "nps": 472861
+  },
+  {
+    "pair": 4,
+    "variant": "rc081",
+    "nodes": 4360731,
+    "time_ms": 9002,
+    "nps": 484418
+  },
+  {
+    "pair": 4,
+    "variant": "v080",
+    "nodes": 4439253,
+    "time_ms": 9562,
+    "nps": 464259
+  },
+  {
+    "pair": 5,
+    "variant": "v080",
+    "nodes": 4439253,
+    "time_ms": 9418,
+    "nps": 471358
+  },
+  {
+    "pair": 5,
+    "variant": "rc081",
+    "nodes": 4360731,
+    "time_ms": 8972,
+    "nps": 486037
+  },
+  {
+    "pair": 6,
+    "variant": "rc081",
+    "nodes": 4360731,
+    "time_ms": 9061,
+    "nps": 481263
+  },
+  {
+    "pair": 6,
+    "variant": "v080",
+    "nodes": 4439253,
+    "time_ms": 9355,
+    "nps": 474532
+  },
+  {
+    "pair": 7,
+    "variant": "v080",
+    "nodes": 4439253,
+    "time_ms": 9303,
+    "nps": 477185
+  },
+  {
+    "pair": 7,
+    "variant": "rc081",
+    "nodes": 4360731,
+    "time_ms": 9084,
+    "nps": 480045
+  }
+]
