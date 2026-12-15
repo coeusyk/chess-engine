@@ -36,7 +36,9 @@ These are counts from a few positions each. They show failures and give no rate 
 
 In the bishop and knight mate 56 of the 100 half-moves were already used. The last move only made the loss of the win final.
 
-**The errors depend on what the search kept from earlier moves.** Each position was searched again with the same history from an empty table, at 2,000,000, 20,000,000 and 60,000,000 nodes. In each of them exactly one move keeps the outcome, out of 18, 6, 17 and 19 legal moves. From an empty table Vex found that move in all four positions at every limit (Kc6, Kc5, Kd8 and Re5). Replayed in one process from the start of the game, it repeated all 48 of its moves, the four errors included. The result is therefore reproducible, and more depth is not what is missing.
+**The errors depend on what the search kept from earlier moves.** Each position was searched again with the same history from an empty table, at 2,000,000, 20,000,000 and 60,000,000 nodes. In each of them exactly one move keeps the outcome, out of 18, 6, 17 and 19 legal moves. From an empty table Vex found that move in all four positions at every limit (Kc6, Kc5, Kd8 and Re5). Replayed in one process from the start of the game, it repeated all 48 of its moves, the four errors included. The result is therefore reproducible.
+
+**Correction (2026-12-15).** The [follow-up](2026-12-15-retained-state-endgames.md) searched every position of these games both ways. The search from an empty table loses the outcome in two other positions where the game search was right. The retained state is therefore not the cause of the failures. Vex scores the right and the wrong moves almost alike, and the choice between them is unstable.
 
 **The scores hardly show the difference.** At the limit used for play the wrong and the right move were scored within 12 cp of each other in every case: -216 and -207 in the pawn ending, -188 and -200 in the Philidor position, -306 and -305 in the side defence, 893 and 886 in the mate. Vex gives no sign that it has lost the draw.
 
@@ -46,7 +48,7 @@ In the bishop and knight mate 56 of the 100 half-moves were already used. The la
 
 - All 18 positions with at most seven pieces got a settled category, and every goal agreed with it.
 - The cached answers for at most four pieces were compared with local Syzygy files through python-chess, clock included: 297 positions and 2,431 moves, no difference. The answers for five to seven pieces have no such second source here.
-- None of the positions occurs in the three EPD corpora used for tuning, colour-mirrored as well. The NNUE training shards were not checked.
+- None of the positions occurs in the three EPD corpora used for tuning, colour-mirrored as well. The historical NNUE training shards were not checked, so the set is not fully verified as held out.
 
 ## Cost
 

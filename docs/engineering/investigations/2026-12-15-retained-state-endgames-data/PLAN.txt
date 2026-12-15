@@ -1,0 +1,5 @@
+Fixed before the run. 200 new king and pawn lines (seed 519287), pawn on its second to fourth rank at the end, three earlier searches by the
+tested side, last position with one move that keeps the outcome (no capture, no promotion), 100 defending a draw and 100 keeping a win.
+Every line: five starting states for the last position, 2,000,000 nodes. Count: moves that lose the outcome.
+Primary: both kept against history cleared. Secondary: both kept against both cleared, and against table moves only. Two-sided sign test on the
+positions where the two differ. Primary is called an effect at p below 0.05; the two secondary ones at p below 0.025.
