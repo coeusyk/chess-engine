@@ -7,10 +7,12 @@ import gzip
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 from unittest import mock
 
@@ -73,6 +75,24 @@ class Bench:
     def prepare(self, *extra, **kw):
         args = self.prepare_args(*extra, **kw)
         return seg.prepare(args, Path(args.run_dir))
+
+    def run(self, *extra, resume=False, run_dir=None):
+        """One supervisor session: (exit status, console output)."""
+        args = seg.build_parser().parse_args(self.args("run", *(["--resume"] if resume else []), *extra, run_dir=run_dir))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = seg.run(args, Path(args.run_dir))
+        return code, out.getvalue()
+
+    def records(self):
+        return seg.RunLog(self.run_dir / "ledger.jsonl").records()
+
+    def state(self):
+        return seg.read_state(self.records())
+
+    def counts(self):
+        s = self.state()
+        return s.wins, s.losses, s.draws
 
 
 class ScheduleTests(unittest.TestCase):
@@ -279,6 +299,197 @@ class LedgerTests(unittest.TestCase):
         state = seg.read_state(history(START, QUARANTINE, resolved("invalid")))
         self.assertEqual(state.quarantined["resolution"], "invalid")
         self.assertIsNone(seg.read_state(history(START, QUARANTINE, resolved("replay"))).quarantined)
+
+
+def score_of_segment(bench, folder: str):
+    """W, L, D of NEW in the log of a segment folder, whether or not the supervisor counted it."""
+    log = (bench.run_dir / "segments" / folder / "match.log").read_text(encoding="utf-8")
+    return tuple(int(x) for x in re.findall(r"^Score of NEW vs OLD: (\d+) - (\d+) - (\d+)", log, re.M)[-1])
+
+
+class RunTests(unittest.TestCase):
+    def setUp(self):
+        self.bench = Bench(self)
+        self.addCleanup(os.environ.pop, "SIM_BREAK_SEGMENT", None)
+
+    def segment_break(self, text):
+        os.environ["SIM_BREAK_SEGMENT"] = text
+
+    def uninterrupted(self, seed=11, cap=256):
+        other = Bench(self)
+        other.prepare(seed=seed, cap=cap)
+        self.assertEqual(other.run()[0], 0)
+        return other
+
+    def test_uninterrupted_run_counts_each_opening_twice(self):
+        self.bench.prepare()
+        code, _ = self.bench.run()
+        self.assertEqual(code, 0)
+        state = self.bench.state()
+        self.assertEqual((len(state.committed), state.games, state.ended["state"]), (4, 256, "CAP"))
+        played = Counter(seg.position_key(g["FEN"]) for k in range(1, 5) for g in seg.rsa.read_pgn(
+            (self.bench.run_dir / "segments" / f"{k:04d}-attempt-1" / "match.pgn").read_text(encoding="utf-8")))
+        schedule = (self.bench.run_dir / "schedule.epd").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(played, Counter({seg.position_key(line): 2 for line in schedule}))
+        self.assertEqual(len(schedule), 128)
+        self.assertEqual(len(seg.rsa.read_pgn((self.bench.run_dir / "match.pgn").read_text(encoding="utf-8"))), 256)
+
+    def test_pause_finishes_the_segment_then_stops(self):
+        self.bench.prepare()
+        real = seg.launch
+
+        def launch(command, out_path):
+            if "0002-attempt-1" in str(out_path):
+                (self.bench.run_dir / "PAUSE").write_text("pause\n")
+            return real(command, out_path)
+
+        with mock.patch.object(seg, "launch", launch):
+            self.assertEqual(self.bench.run()[0], 2)
+        state = self.bench.state()
+        self.assertEqual((len(state.committed), state.discards, state.dangling), (2, {}, None))
+        self.assertFalse((self.bench.run_dir / "PAUSE").exists())
+        self.assertEqual(self.bench.records()[-1]["event"], "paused")
+        self.assertEqual(self.bench.run(resume=True)[0], 0)
+        self.assertEqual(self.bench.counts(), self.uninterrupted().counts())
+
+    def test_a_run_needs_resume_to_continue_a_ledger(self):
+        self.bench.prepare()
+        (self.bench.run_dir / "PAUSE").write_text("pause\n")
+        self.assertEqual(self.bench.run()[0], 2)
+        code, output = self.bench.run()
+        self.assertEqual(code, 1)
+        self.assertIn("--resume", output)
+        self.assertEqual(self.bench.run(resume=True)[0], 0)
+        self.assertEqual(self.bench.run(resume=True)[0], 0)  # an ended run is reported, not replayed
+        self.assertEqual(len(self.bench.state().committed), 4)
+
+    def crossing(self):
+        """A run whose bounds are crossed at a late segment: wide hypotheses and true Elo 0 end in H0."""
+        os.environ["SIM_EDGE"] = "0"
+        self.addCleanup(os.environ.pop, "SIM_EDGE", None)
+        self.bench.prepare("--segment-pairs", "8", "--elo1", "100", cap=400)
+
+    def test_decision_wins_over_a_pending_pause(self):
+        self.crossing()
+        real = seg.launch
+        crossing = {}
+
+        def launch(command, out_path):
+            if "0001-attempt-1" not in str(out_path):  # the pause is requested in every segment but the first
+                (self.bench.run_dir / "PAUSE").write_text("pause\n")
+            crossing["folder"] = Path(out_path).parent.name
+            return real(command, out_path)
+
+        with mock.patch.object(seg, "launch", launch):
+            code = self.bench.run()[0]
+            while code == 2:
+                code = self.bench.run(resume=True)[0]
+        state = self.bench.state()
+        self.assertEqual((code, state.ended["state"]), (0, "H0"))
+        self.assertGreaterEqual(len(state.committed), 3)
+        # A pause was requested in every segment from the second on: it took effect after each one but the last.
+        self.assertEqual(len([r for r in self.bench.records() if r["event"] == "paused"]), len(state.committed) - 2)
+        self.assertEqual(self.bench.records()[-1]["event"], "run_end")
+        self.assertFalse((self.bench.run_dir / "PAUSE").exists())
+
+    def test_time_loss_follows_the_registered_limit(self):
+        second, third = Bench(self), Bench(self)  # a Bench clears the simulator's environment, so create them first
+        self.segment_break("0001-attempt-1:forfeit")
+        self.bench.prepare(max_time_losses=0)
+        self.assertEqual(self.bench.run()[0], 3)
+        self.assertEqual(self.bench.state().committed, [])
+
+        second.prepare(max_time_losses=1)
+        self.assertEqual(second.run()[0], 0)
+        committed = second.state().committed
+        self.assertEqual([r["time_losses"] for r in committed], [1, 0, 0, 0])
+        self.assertEqual(second.state().time_losses, 1)
+
+        self.segment_break("0001-attempt-1:forfeit,0003-attempt-1:forfeit")
+        third.prepare(max_time_losses=1)
+        self.assertEqual(third.run()[0], 3)
+        state = third.state()
+        self.assertEqual((len(state.committed), state.time_losses, state.quarantined["k"]), (2, 1, 3))
+
+    def quarantined(self, mode, folder="0002-attempt-1"):
+        self.segment_break(f"{folder}:{mode}")
+        self.bench.prepare()
+        code, output = self.bench.run()
+        state = self.bench.state()
+        self.assertEqual(code, 3)
+        self.assertEqual((len(state.committed), state.quarantined["k"], state.ended), (1, 2, None))
+        self.assertNotIn("segment_end", [r["event"] for r in self.bench.records() if r.get("k") == 2])
+        record = state.quarantined
+        for name, sha in record["files"].items():
+            self.assertEqual(seg.sprt_linux.file_sha256(self.bench.run_dir / name), sha)
+        self.assertIn("segments/0002-attempt-1/match.pgn", record["files"])
+        return state, output
+
+    def test_illegal_move_is_quarantined(self):
+        state, _ = self.quarantined("illegal")
+        self.assertTrue(any("illegal" in reason for reason in state.quarantined["reasons"]))
+        first = state.committed[0]
+        self.assertEqual(self.bench.counts(), (first["wins"], first["losses"], first["draws"]))
+        self.assertEqual(first["llr"], seg.decide(*self.bench.counts(), json.loads(
+            (self.bench.run_dir / "manifest.json").read_text(encoding="utf-8")))[0])
+
+    def test_disconnect_is_quarantined(self):
+        state, _ = self.quarantined("abandon")
+        self.assertTrue(any("disconnect" in reason for reason in state.quarantined["reasons"]))
+
+    def test_wrong_opening_is_quarantined(self):
+        state, _ = self.quarantined("stray")
+        self.assertTrue(state.quarantined["reasons"])
+
+    def test_quarantine_hides_the_score(self):
+        state, output = self.quarantined("illegal")
+        w, l, d = score_of_segment(self.bench, "0002-attempt-1")
+        manifest = json.loads((self.bench.run_dir / "manifest.json").read_text(encoding="utf-8"))
+        with_it = seg.rsa.cutechess_llr(state.wins + w, state.losses + l, state.draws + d, manifest["elo0"], manifest["elo1"])
+        everything = output + (self.bench.run_dir / "ledger.jsonl").read_text(encoding="utf-8")
+        for form in (f"{w} - {l} - {d}", f"{w}-{l}-{d}", f"{w}/{l}/{d}", f"{with_it:.3f}", f"{with_it:.2f}"):
+            self.assertNotIn(form, everything)
+        for key in ("wins", "losses", "draws", "llr"):
+            self.assertNotIn(key, state.quarantined)
+
+    def test_quarantine_blocks_play(self):
+        self.quarantined("illegal")
+        with mock.patch.object(seg, "launch", side_effect=AssertionError("nothing may be launched")):
+            code, output = self.bench.run(resume=True)
+        self.assertEqual(code, 3)
+        self.assertIn("quarantine", output)
+        self.assertEqual(len(self.bench.state().committed), 1)
+
+    def test_a_crossing_segment_that_is_invalid_decides_nothing(self):
+        os.environ["SIM_EDGE"] = "0"
+        self.addCleanup(os.environ.pop, "SIM_EDGE", None)
+        undamaged = Bench(self)
+        undamaged.prepare("--segment-pairs", "8", "--elo1", "100", cap=400)
+        self.assertEqual(undamaged.run()[0], 0)
+        crossing = len(undamaged.state().committed)  # the segment that ends the run when nothing is wrong with it
+        self.assertEqual(undamaged.state().ended["state"], "H0")
+        self.assertGreaterEqual(crossing, 2)
+        self.segment_break(f"{crossing:04d}-attempt-1:illegal")
+        self.bench.prepare("--segment-pairs", "8", "--elo1", "100", cap=400)
+        code, _ = self.bench.run()
+        state = self.bench.state()
+        self.assertEqual((code, state.ended, len(state.committed), state.quarantined["k"]), (3, None, crossing - 1, crossing))
+
+    def test_a_stop_discards_the_segment_and_pauses(self):
+        self.segment_break("0002-attempt-1:stop")
+        self.bench.prepare()
+        code, _ = self.bench.run()
+        state = self.bench.state()
+        self.assertEqual((code, len(state.committed), state.discards, state.dangling, state.quarantined), (2, 1, {2: 1}, None, None))
+        discarded = [r for r in self.bench.records() if r["event"] == "segment_discarded"][0]
+        self.assertIn("segments/0002-attempt-1/match.log", discarded["files"])
+
+    def test_a_stop_with_an_illegal_move_is_quarantined(self):
+        self.segment_break("0002-attempt-1:stop+illegal")
+        self.bench.prepare()
+        self.assertEqual(self.bench.run()[0], 3)
+        state = self.bench.state()
+        self.assertEqual((state.discards, state.quarantined["k"]), ({}, 2))
 
 
 if __name__ == "__main__":

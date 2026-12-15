@@ -15,13 +15,21 @@ the values the simulated engine accepts}. SIM_BREAK = "<srand>:<mode>" damages t
 disconnect), `short` (no `Finished match`), `crash` (exit status 1), `forfeit` / `forfeit2` (one or two games lost on time),
 `illegal` (one illegal move) and `orphan` (an opening whose colour-reversed twin is missing).
 SIM_ENGINE = ok | ignore (no echo) | warn (an ignored-parameter warning) decides how the engine mode behaves.
+
+Segmented SPRT tests (tools/segmented_sprt.py): with `order=sequential` the n-th pair is the n-th line of the -openings file
+and its draws depend on the -srand and that line. SIM_EDGE is the true Elo of NEW over OLD (default: from the override
+files). SIM_BREAK_SEGMENT = "<text of the -pgnout path>:<mode>[,...]" damages the matches whose PGN path holds that text,
+with the modes above, `cut` (half the games and no `Finished match`), `stop` (writes the stop file, waits for SIGINT, then
+finishes half way) and `stray` (one opening that is not in the file). Modes combine with "+", for example `cut+illegal`.
 """
 
 import json
 import math
 import os
 import random
+import signal
 import sys
+import threading
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -103,18 +111,36 @@ def cutechess_main(args):
     pgn_out = args[args.index("-pgnout") + 1]
     new_values, old_values = side_values(args)
     edge = true_elo(m, new_values) - true_elo(m, old_values)
+    if "SIM_EDGE" in os.environ:  # the segmented SPRT tests have no parameter files, so the edge comes from here
+        edge = float(os.environ["SIM_EDGE"])
     p = min(max(1.0 / (1.0 + 10.0 ** (-edge / 400.0)), 0.17), 0.83)
     p_win = p - m.get("draw", 0.33) / 2.0
     p_draw = p_win + m.get("draw", 0.33)
     fens = [OPEN_A, OPEN_B, "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
             "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq - 0 1"]
+    # Sequential order (the segmented SPRT): the n-th pair is the n-th line of the -openings file, and its draws depend on
+    # the srand and the line, so a replay of a segment gives the same games and two segments never give the same ones.
+    sequential = "order=sequential" in args
+    book = []
+    if sequential:
+        book_file = next(a[5:] for a in args if a.startswith("file="))
+        book = [line for line in Path(book_file).read_text(encoding="utf-8").splitlines() if line.strip()]
     break_mode = None
     if os.environ.get("SIM_BREAK", "").startswith(f"{srand}:"):
         break_mode = os.environ["SIM_BREAK"].split(":", 1)[1]
+    # SIM_BREAK_SEGMENT = "<text of the -pgnout path>:<mode>,..." damages the matches whose PGN path holds that text, for
+    # instance "0002-attempt-1:illegal". Modes combine with "+". `cut` ends the match half way with no `Finished match`,
+    # `stop` asks for a stop and finishes half way as a stopped Cute Chess does, and `stray` plays one opening that is not
+    # in the file.
+    for entry in os.environ.get("SIM_BREAK_SEGMENT", "").split(","):
+        text, _, mode = entry.partition(":")
+        if text and text in pgn_out:
+            break_mode = mode
+    modes = set((break_mode or "").split("+"))
     games = []
     for pair in range(games_n // 2):
-        rng = random.Random(f"{srand}-{pair}")
-        fen = fens[rng.randrange(len(fens))]
+        rng = random.Random(f"{srand}-{book[pair % len(book)]}" if sequential else f"{srand}-{pair}")
+        fen = book[pair % len(book)] if sequential else fens[rng.randrange(len(fens))]
         for half in range(2):
             u = rng.random()
             new_result = "W" if u < p_win else "D" if u < p_draw else "L"
@@ -127,25 +153,37 @@ def cutechess_main(args):
             else:
                 result, text = "0-1", "Black mates"
             games.append([2 * pair + half + 1, white, black, result, text, fen, None])
-    if break_mode == "abandon":
+    if "stop" in modes:
+        stop_file = Path(pgn_out).with_name("match.log.stop")  # the launcher watches <log path>.stop
+        stop_file.write_text("stop requested\n", encoding="utf-8")
+        interrupted = threading.Event()
+        signal.signal(signal.SIGINT, lambda *_: interrupted.set())
+        interrupted.wait(30)
+    if modes & {"cut", "stop"}:
+        games = games[:max(2, games_n // 4 * 2)]
+    if "stray" in modes:
+        for index in (-2, -1):
+            games[index][5] = "4k3/8/8/8/8/8/8/4K3 w - - 0 1"
+    if "abandon" in modes:
         number, white, black, _, _, fen, _ = games[-1]
         games[-1] = [number, white, black, "0-1" if white == "NEW" else "1-0", "White disconnects" if white == "NEW" else "Black disconnects", fen, "abandoned"]
-    if break_mode in ("forfeit", "forfeit2", "illegal"):
-        # Finished games in the eyes of match_validation: the log text and the PGN termination say how they ended.
-        text, term = (("White loses on time", "time forfeit") if break_mode.startswith("forfeit")
-                      else ("White makes an illegal move: e2e5", "rules infraction"))
-        for index in range(-2 if break_mode == "forfeit2" else -1, 0):
-            number, white, black, _, _, fen, _ = games[index]
-            games[index] = [number, white, black, "0-1", text, fen, term]
-    if break_mode == "orphan":
+    for mode in ("forfeit", "forfeit2", "illegal"):
+        if mode in modes:
+            # Finished games in the eyes of match_validation: the log text and the PGN termination say how they ended.
+            text, term = (("White loses on time", "time forfeit") if mode.startswith("forfeit")
+                          else ("White makes an illegal move: e2e5", "rules infraction"))
+            for index in range(-2 if mode == "forfeit2" else -1, 0):
+                number, white, black, _, _, fen, _ = games[index]
+                games[index] = [number, white, black, "0-1", text, fen, term]
+    if "orphan" in modes:
         # The last opening is played twice by the same side as White: a game without its colour-reversed twin.
         number, white, black, result, text, fen, term = games[-1]
         games[-1] = [number, games[-2][1], games[-2][2], result, text, fen, term]
-    log, pgn = build([tuple(g) for g in games], finished_match=break_mode != "short")
+    log, pgn = build([tuple(g) for g in games], finished_match=not modes & {"short", "cut"})
     sys.stdout.write(log)
     sys.stdout.flush()
     Path(pgn_out).write_text(pgn, encoding="utf-8")
-    return 1 if break_mode == "crash" else 0
+    return 1 if modes & {"crash", "cut"} else 0
 
 
 if __name__ == "__main__":

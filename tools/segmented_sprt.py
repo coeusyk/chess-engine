@@ -35,6 +35,7 @@ import importlib.util
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -164,8 +165,8 @@ def normalize(arguments: Sequence[str], games: int) -> List[str]:
     return out
 
 
-def engine_options(args: argparse.Namespace, side: str) -> List[str]:
-    return [f"Hash={args.hash}"] + list(getattr(args, f"{side}_option"))
+def engine_options(hash_mb: int, extra: Sequence[str]) -> List[str]:
+    return [f"Hash={hash_mb}"] + list(extra)
 
 
 def check_settings(args: argparse.Namespace) -> None:
@@ -190,7 +191,8 @@ def prepare(args: argparse.Namespace, run_dir: Path) -> Dict[str, Any]:
     current = identity(args)
     schedule = epd_bytes(build_schedule(Path(args.openings_file).read_bytes(), args.seed, args.cap_games // 2))
     template = fcm.build_arguments("java", "new.jar", "old.jar", args.tc, sizes[0], args.concurrency, args.threads,
-                                   engine_options(args, "new"), engine_options(args, "old"), "match.pgn", "openings.epd",
+                                   engine_options(args.hash, args.new_option), engine_options(args.hash, args.old_option),
+                                   "match.pgn", "openings.epd",
                                    "sequential", args.seed, new_param_overrides=args.new_param_overrides or None,
                                    old_param_overrides=args.old_param_overrides or None)
     manifest = {"schema": SCHEMA, **{name: getattr(args, name) for name in SETTINGS}, "segment_games": sizes,
@@ -353,13 +355,307 @@ def decide(wins: int, losses: int, draws: int, manifest: Mapping[str, Any]) -> T
 
 
 # ----------------------------------------------------------------------------------------------------------------
+# Playing and validating a segment
+# ----------------------------------------------------------------------------------------------------------------
+
+SEGMENTS = "segments"
+EVIDENCE = ("openings.epd", "match.log", "match.pgn", "provenance.json", "arguments.json")  # hashed when a segment is counted
+STATUS_PAUSED, STATUS_HALTED = 2, 3
+_RESULT_TEXT = re.compile(r"^Finished game \d+ \(.*\): \S+ \{(.*)\}$", re.M)
+_TERMINATION = re.compile(r'^\[Termination "(.*)"\]', re.M)
+
+
+@dataclass
+class SegmentResult:
+    wins: int
+    losses: int
+    draws: int
+    time_losses: int
+    files: Dict[str, str]
+
+
+class SegmentInvalid(Exception):
+    """The segment is not valid evidence. The reasons are fixed categories and counts of abnormal games, never a score."""
+
+    def __init__(self, reasons: Sequence[str], files: Mapping[str, str]):
+        super().__init__("; ".join(reasons))
+        self.reasons, self.files = [scrub(r, 1000) for r in reasons], dict(files)
+
+
+class SegmentInterrupted(Exception):
+    """Stopped from outside while nothing in the archive is wrong: the segment is discarded and replayed."""
+
+    def __init__(self, reason: str, files: Mapping[str, str]):
+        super().__init__(reason)
+        self.reason, self.files = reason, dict(files)
+
+
+def folder_of(run_dir: Path, k: int, attempt: int) -> Path:
+    return run_dir / SEGMENTS / f"{k:04d}-attempt-{attempt}"
+
+
+def files_of(folder: Path, names: Sequence[str] = EVIDENCE + ("launcher.out",)) -> Dict[str, str]:
+    """Run-folder-relative name to SHA-256 of the files of an attempt folder that exist."""
+    return {f"{SEGMENTS}/{folder.name}/{n}": sprt_linux.file_sha256(folder / n) for n in names if (folder / n).is_file()}
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
+
+
+def abnormal_counts(folder: Path) -> Tuple[int, int, int]:
+    """Illegal moves, abandoned or disconnected games and time losses. Either file can be cut short, so the larger count of
+    the log and the PGN stands."""
+    texts, ends = _RESULT_TEXT.findall(read(folder / "match.log")), _TERMINATION.findall(read(folder / "match.pgn"))
+    return (max(sum("illegal move" in t for t in texts), ends.count("rules infraction")),
+            max(sum("disconnects" in t or "connection stalls" in t for t in texts), ends.count("abandoned")),
+            max(sum("loses on time" in t for t in texts), ends.count("time forfeit")))
+
+
+def validity_problems(manifest: Mapping[str, Any], folder: Path, time_losses_so_far: int) -> List[str]:
+    """What makes a segment, complete or cut short, unusable as evidence. A time loss within the registered limit of the whole
+    run is an ordinary result."""
+    illegal, abandoned, timed = abnormal_counts(folder)
+    problems = []
+    if illegal:
+        problems.append(f"{illegal} illegal move(s)")
+    if abandoned:
+        problems.append(f"{abandoned} game(s) abandoned or disconnected")
+    if time_losses_so_far + timed > manifest["max_time_losses"]:
+        problems.append(f"{time_losses_so_far + timed} time loss(es) in the run against the registered limit of {manifest['max_time_losses']}")
+    return problems
+
+
+def cut_short(manifest: Mapping[str, Any], folder: Path, k: int) -> bool:
+    text = read(folder / "match.log")
+    return not text.rstrip().endswith("Finished match") or len(re.findall(r"^Finished game ", text, re.M)) < manifest["segment_games"][k - 1]
+
+
+def read_schedule(run_dir: Path) -> List[str]:
+    return (run_dir / "schedule.epd").read_text(encoding="utf-8").splitlines()
+
+
+def validate_segment(manifest: Mapping[str, Any], folder: Path, k: int) -> SegmentResult:
+    """A complete segment of exactly the registered slice, played with exactly the registered files and arguments."""
+    run_dir, games = folder.parent.parent, manifest["segment_games"][k - 1]
+    lines = slice_for(read_schedule(run_dir), manifest["segment_games"], k)
+    wanted = epd_bytes(lines)
+    why: List[str] = []
+    if not (folder / "openings.epd").is_file() or (folder / "openings.epd").read_bytes() != wanted:
+        why.append("the opening file is not the slice of the schedule")
+    # The reasons of match_validation can carry the score, so only its state is used.
+    verdict = spsa_tune.mv.classify_files(str(folder / "match.log"), str(folder / "match.pgn"), games,
+                                          max_unterminated=manifest["concurrency"])
+    if verdict.state != spsa_tune.mv.COMPLETE_CAP or verdict.complete_pairs * 2 != games or verdict.orphan_openings:
+        why.append(f"the archive is {verdict.state}, not a complete fixed-count match")
+    elif verdict.score[0] != "NEW":
+        why.append("the first engine of the match is not NEW")
+    try:
+        prov = json.loads(read(folder / "provenance.json"))
+        for label, got, expected in (
+                ("candidate jar", prov["engines"]["new"]["sha256"], manifest["files"]["new jar"]["sha256"]),
+                ("baseline jar", prov["engines"]["old"]["sha256"], manifest["files"]["old jar"]["sha256"]),
+                ("opening slice", prov["opening_book"]["sha256"], sha256_of(wanted)),
+                ("Cute Chess executable", prov["cutechess"]["sha256"], manifest["files"]["Cute Chess executable"]["sha256"]),
+                ("launcher", prov["launcher"]["sha256"], manifest["tools"]["fixed_count_match.py"]),
+                ("exit status", prov.get("exit_code", 0) or 0, 0),
+                ("parameter files unchanged", prov.get("param_overrides_unchanged_after_run", True), True)):
+            if got != expected:
+                why.append(f"the provenance differs from the prepared run: {label}")
+        for side in ("new", "old"):
+            expected = (manifest["files"][f"{side} parameter file"] or {}).get("sha256")
+            if ((prov.get("param_overrides") or {}).get(side) or {}).get("sha256") != expected:
+                why.append(f"the provenance differs from the prepared run: {side} parameter file")
+    except (KeyError, TypeError, ValueError):
+        why.append("provenance.json is missing or unreadable")
+    try:
+        if normalize(json.loads(read(folder / "arguments.json"))["Arguments"], games) != manifest["arguments"]:
+            why.append("the Cute Chess arguments differ from the prepared ones")
+    except (KeyError, TypeError, ValueError):
+        why.append("arguments.json is missing or unreadable")
+    by_opening: Dict[str, List[str]] = {}
+    for game in rsa.read_pgn(read(folder / "match.pgn")):
+        by_opening.setdefault(position_key(game["FEN"]), []).append(game["White"])
+    if set(by_opening) != {position_key(line) for line in lines} or any(sorted(w) != ["NEW", "OLD"] for w in by_opening.values()):
+        why.append("the PGN does not play every opening of the slice exactly twice with the colours reversed")
+    if why:
+        raise SegmentInvalid(why, files_of(folder))
+    return SegmentResult(verdict.score[1], verdict.score[2], verdict.score[3], abnormal_counts(folder)[2], files_of(folder, EVIDENCE))
+
+
+def judge(manifest: Mapping[str, Any], run_dir: Path, k: int, attempt: int, time_losses_so_far: int) -> SegmentResult:
+    """Validity comes before counting: a segment with a problem is never a result, whatever else it satisfies."""
+    folder = folder_of(run_dir, k, attempt)
+    problems = validity_problems(manifest, folder, time_losses_so_far)
+    if problems:
+        raise SegmentInvalid(problems, files_of(folder))
+    return validate_segment(manifest, folder, k)
+
+
+def launch(command: Sequence[str], out_path: Path) -> int:
+    """Runs the launcher with its output in a file, not a pipe: it echoes every Cute Chess line, and a broken pipe after the
+    death of this process would raise in it and kill the match. Popen and not subprocess.run, which kills its child on Ctrl+C."""
+    with Path(out_path).open("wb") as out:
+        return subprocess.Popen(list(command), stdout=out, stderr=subprocess.STDOUT).wait()
+
+
+def launcher_command(manifest: Mapping[str, Any], args: argparse.Namespace, folder: Path, games: int) -> List[str]:
+    path = lambda name: os.path.abspath(folder / name)  # noqa: E731
+    command = [sys.executable, "-I", str(Path(fcm.__file__).resolve()), "--new", os.path.abspath(args.new), "--old",
+               os.path.abspath(args.old), "--games", str(games), "--seed", str(manifest["seed"]), "--tc", manifest["tc"],
+               "--concurrency", str(manifest["concurrency"]), "--engine-threads", str(manifest["threads"]),
+               "--openings-file", path("openings.epd"), "--opening-order", "sequential", "--log-path", path("match.log"),
+               "--pgn-path", path("match.pgn"), "--provenance-path", path("provenance.json"),
+               "--argument-manifest-path", path("arguments.json"), "--no-postprocess"]
+    for side in ("new", "old"):
+        for option in engine_options(manifest["hash"], manifest[f"{side}_option"]):
+            command += [f"--{side}-option", option]
+        if manifest["files"][f"{side} parameter file"]:
+            command += [f"--{side}-param-overrides", os.path.abspath(getattr(args, f"{side}_param_overrides"))]
+    return command
+
+
+def play_segment(manifest: Mapping[str, Any], run_dir: Path, args: argparse.Namespace, k: int, attempt: int) -> SegmentResult:
+    folder = folder_of(run_dir, k, attempt)
+    try:
+        folder.mkdir(parents=True)
+    except FileExistsError as error:
+        raise ConfigError(f"{folder.name} already exists: an attempt folder is never reused") from error
+    games = manifest["segment_games"][k - 1]
+    (folder / "openings.epd").write_bytes(epd_bytes(slice_for(read_schedule(run_dir), manifest["segment_games"], k)))
+    status = launch(launcher_command(manifest, args, folder, games), folder / "launcher.out")
+    so_far = read_state(RunLog(run_dir / LEDGER).records()).time_losses
+    reasons = validity_problems(manifest, folder, so_far) + ([f"the launcher exited with status {status}"] if status not in (0, 2) else [])
+    if status == STATUS_PAUSED and not reasons:
+        raise SegmentInterrupted("stopped on request", files_of(folder))
+    if reasons:
+        raise SegmentInvalid(reasons, files_of(folder))
+    return validate_segment(manifest, folder, k)
+
+
+def commit(manifest: Mapping[str, Any], run_dir: Path, log: RunLog, result: SegmentResult, k: int, attempt: int,
+           session: int, recovered: bool = False) -> None:
+    """The match is validated and counted exactly once: its files are flushed first, then one ledger line is appended."""
+    for name in ("match.log", "match.pgn", "provenance.json"):
+        fd = os.open(folder_of(run_dir, k, attempt) / name, os.O_RDWR)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    s = read_state(log.records())
+    llr, _ = decide(s.wins + result.wins, s.losses + result.losses, s.draws + result.draws, manifest)
+    log.append("segment_end", k=k, attempt=attempt, session=session, wins=result.wins, losses=result.losses, draws=result.draws,
+               time_losses=result.time_losses, recovered=recovered, files=result.files, llr=llr)
+
+
+def quarantine(log: RunLog, k: int, attempt: int, error: SegmentInvalid) -> None:
+    log.append("segment_quarantined", k=k, attempt=attempt, reasons=error.reasons, files=error.files)
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# The run
+# ----------------------------------------------------------------------------------------------------------------
+
+END_REASONS = {"H1": "the LLR reached the upper bound", "H0": "the LLR reached the lower bound",
+               "CAP": "the cap of games was reached without a bound"}
+
+
+def say(text: str) -> None:
+    print(text, flush=True)
+
+
+def finish(manifest: Mapping[str, Any], run_dir: Path, log: RunLog, state: State, llr: float, outcome: str) -> None:
+    """The committed PGNs are joined in segment order for the reporting scripts, then the run ends."""
+    joined = b"".join((run_dir / name).read_bytes().rstrip(b"\r\n") + b"\n\n" for r in state.committed
+                      for name in [f"{SEGMENTS}/{folder_of(run_dir, r['k'], r['attempt']).name}/match.pgn"])
+    (run_dir / "match.pgn").write_bytes(joined)
+    log.append("run_end", state=outcome, wins=state.wins, losses=state.losses, draws=state.draws, llr=llr, reason=END_REASONS[outcome])
+    (run_dir / "PAUSE").unlink(missing_ok=True)
+    say(f"The run ended in {outcome} ({END_REASONS[outcome]}): {state.games} games, LLR {llr:.3f}.")
+
+
+def halt_message(state: State, llr: float) -> str:
+    q = state.quarantined
+    return (f"Segment {q['k']} attempt {q['attempt']} is quarantined and nothing more is played. Reasons: "
+            f"{'; '.join(q.get('reasons', []))}. Its evidence is in {SEGMENTS}/{q['k']:04d}-attempt-{q['attempt']}/. "
+            f"The committed segments hold {state.games} games with LLR {llr:.3f}, without that segment. "
+            "Resolve it with `resolve --replay --reason TEXT` (a cause outside both engines) or `resolve --invalid --reason TEXT`.")
+
+
+def run(args: argparse.Namespace, run_dir: Path) -> int:
+    """0 decided, 2 paused, 3 halted on a quarantined segment, 1 refused."""
+    try:
+        manifest = load_manifest(run_dir)
+        handle = lock(run_dir / LEDGER)
+        try:
+            return supervise(manifest, run_dir, args)
+        finally:
+            handle.close()
+    except ConfigError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+
+
+def supervise(manifest: Mapping[str, Any], run_dir: Path, args: argparse.Namespace) -> int:
+    check_identity(manifest, run_dir, args)
+    log = RunLog(run_dir / LEDGER)
+    torn = repair_tail(log.path)
+    if torn:
+        say(f"A torn last ledger line was set aside as {torn.name}.")
+    state = read_state(log.records())
+    if state.ended:
+        if state.ended["state"] in ("INVALID", "ABANDONED"):
+            raise ConfigError(f"the run ended as {state.ended['state']} and cannot be continued")
+        say(f"The run already ended in {state.ended['state']}.")
+        return 0
+    if state.sessions and not args.resume:
+        raise ConfigError("the ledger already has a session: pass --resume to continue it")
+    if state.dangling:
+        raise ConfigError(f"segment {state.dangling['k']} was started and has no outcome")
+    log.append("session_start", session=state.sessions + 1)
+    session = state.sessions + 1
+    while True:
+        state = read_state(log.records())
+        llr, outcome = decide(state.wins, state.losses, state.draws, manifest)
+        if state.quarantined:
+            say(halt_message(state, llr))
+            return STATUS_HALTED
+        if outcome:  # a decision wins over a pending pause
+            finish(manifest, run_dir, log, state, llr, outcome)
+            return 0
+        if (run_dir / "PAUSE").exists():
+            log.append("paused", next_k=state.next_k)
+            (run_dir / "PAUSE").unlink()
+            say(f"Paused after {len(state.committed)} segment(s): {state.games} games, LLR {llr:.3f}. Continue with `run --resume`.")
+            return STATUS_PAUSED
+        k = state.next_k
+        attempt = state.attempts.get(k, 0) + 1
+        log.append("segment_start", k=k, attempt=attempt, session=session)
+        try:
+            result = play_segment(manifest, run_dir, args, k, attempt)
+        except SegmentInterrupted as stop:
+            if state.discards.get(k, 0) >= 1:
+                quarantine(log, k, attempt, SegmentInvalid(["interrupted twice"], stop.files))
+                continue
+            log.append("segment_discarded", k=k, attempt=attempt, reason=stop.reason, files=stop.files)
+            say(f"Segment {k} was stopped from outside and discarded; it is replayed on the next run. Nothing of it is counted.")
+            return STATUS_PAUSED
+        except SegmentInvalid as invalid:
+            quarantine(log, k, attempt, invalid)
+            continue
+        commit(manifest, run_dir, log, result, k, attempt, session)
+        state = read_state(log.records())
+        say(f"Segment {k} of {len(manifest['segment_games'])} counted: {state.games} games, LLR {decide(state.wins, state.losses, state.draws, manifest)[0]:.3f}.")
+
+
+# ----------------------------------------------------------------------------------------------------------------
 # Command line
 # ----------------------------------------------------------------------------------------------------------------
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("prepare",):
+    for name in ("prepare", "run"):
         s = sub.add_parser(name)
         s.add_argument("--run-dir", required=True)
         s.add_argument("--new", required=True, help="Candidate engine jar.")
@@ -367,6 +663,8 @@ def build_parser() -> argparse.ArgumentParser:
         s.add_argument("--openings-file", required=True, help="EPD book.")
         s.add_argument("--new-param-overrides", default="", metavar="FILE")
         s.add_argument("--old-param-overrides", default="", metavar="FILE")
+        if name == "run":
+            s.add_argument("--resume", action="store_true", help="Continue a ledger that already has a session.")
         if name == "prepare":
             s.add_argument("--seed", type=int, required=True)
             s.add_argument("--max-time-losses", type=int, required=True, help="Limit for the whole run, from its preregistration.")
