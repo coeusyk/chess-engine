@@ -1,5 +1,7 @@
 package coeusyk.game.chess.core.search;
 
+import coeusyk.game.chess.core.models.Move;
+
 /**
  * Where the time of one search went, for measuring before anything in time allocation changes (the no-game measurement of #356).
  *
@@ -39,7 +41,9 @@ public final class SearchTimeStats {
     public boolean partialRootChangedMove;
     /** The search ran past its base hard limit because the root was failing low (see {@link TimeManager}). */
     public boolean failLowExtended;
-    /** The iteration that was extended ended with another move than the last completed depth before it. */
+    /** The answer an extended search would have given by stopping at its base hard limit, null without an extension. */
+    public Move failLowDeadlineMove;
+    /** The search answered with another move than {@link #failLowDeadlineMove}. */
     public boolean failLowExtendedChangedMove;
     public int aspirationFailLows;
     public int aspirationFailHighs;
@@ -66,6 +70,7 @@ public final class SearchTimeStats {
         partialRootAdopted = false;
         partialRootChangedMove = false;
         failLowExtended = false;
+        failLowDeadlineMove = null;
         failLowExtendedChangedMove = false;
         aspirationFailLows = 0;
         aspirationFailHighs = 0;

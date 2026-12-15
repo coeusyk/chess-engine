@@ -285,6 +285,9 @@ public class Searcher {
     private boolean aborted;
     /** Root scores at or below this mark the iteration as failing low for the {@link TimeManager}. */
     private int rootFailLowScore;
+    /** The exact partial root result that a stop at the base hard limit would have adopted, null when there was none. */
+    private Move failLowDeadlinePartial;
+    private boolean failLowDeadlineSeen;
     // Where the time of the last search went; written at the root only (see SearchTimeStats).
     private final SearchTimeStats timeStats = new SearchTimeStats();
     // Set by searchRoot when the root position itself has no legal moves (checkmate or
@@ -789,6 +792,7 @@ public class Searcher {
             timeManager.setStabilityScale(1.0);
             timeManager.resetFailLow();
         }
+        failLowDeadlineSeen = false;
 
         for (int depth = effectiveStartDepth; depth <= effectiveMaxDepth; depth++) {
             // The soft limit only decides whether to start one more iteration. Before the first completes there is no
@@ -862,11 +866,12 @@ public class Searcher {
                     iteration = searchRoot(board, depth, preferred, shouldStopHard, -INF, INF, maxCheckExtensions, excludedMoves);
                 }
 
-                boolean extendedNow = false;
                 if (timeManager != null) {
                     timeManager.setRootFailingLow(false);
-                    extendedNow = !timeStats.failLowExtended && timeManager.failLowExtensionUsed();
-                    timeStats.failLowExtended |= extendedNow;
+                }
+                if (failLowDeadlineSeen && !timeStats.failLowExtended) {
+                    timeStats.failLowExtended = true;
+                    timeStats.failLowDeadlineMove = failLowDeadlinePartial != null ? failLowDeadlinePartial : previousBestMove;
                 }
 
                 totalNodes += nodesVisited;
@@ -950,10 +955,6 @@ public class Searcher {
                     previousBestMove = iteration.bestMove;
                     bestScore = iteration.bestScore;
                     bestPrincipalVariation = iteration.principalVariation;
-                }
-
-                if (extendedNow) {
-                    timeStats.failLowExtendedChangedMove = !sameMove(previousBestMove, bestMoveBeforeDepth);
                 }
 
                 excludedMoves.add(iteration.bestMove);
@@ -1079,6 +1080,8 @@ public class Searcher {
         if (resultMove == null && aborted) {
             resultMove = partialBestMove != null ? partialBestMove : firstLegalRootMove(board);
         }
+
+        timeStats.failLowExtendedChangedMove = timeStats.failLowExtended && !sameMove(resultMove, timeStats.failLowDeadlineMove);
 
         double ebf = 0.0;
         if (depthReached >= 3 && nodesPerDepth[depthReached - 2] > 0) {
@@ -1336,6 +1339,13 @@ public class Searcher {
             evaluator.onUnmake();
             board.unmakeMove();
             rootMoveIndex++;
+
+            if (timeManager != null && !failLowDeadlineSeen && timeManager.failLowExtensionUsed()) {
+                // The base limit passed while this move was searched, so the pass is still as it was at that moment.
+                failLowDeadlineSeen = true;
+                failLowDeadlinePartial = partialRootResultEnabled
+                        && isExactRootScore(bestMove, bestScore, rootAlpha, rootBeta) ? bestMove : null;
+            }
 
             if (aborted) {
                 // The move that was being searched did not finish, so it is not counted as done.

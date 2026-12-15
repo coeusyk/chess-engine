@@ -1255,7 +1255,10 @@ public class UciApplication {
                 System.err.println("TIMEDIAG " + searcher.timeStats().toLine(result.depthReached(),
                         tm != null ? tm.elapsedMs() : -1L,
                         tm != null ? tm.getSoftLimitMs() : -1L,
-                        tm != null ? tm.getHardLimitMs() : -1L));
+                        tm != null ? tm.getHardLimitMs() : -1L)
+                        + " fail_low_hard_ms=" + (tm != null ? tm.getFailLowHardLimitMs() : -1L)
+                        + " fail_low_deadline_move=" + (searcher.timeStats().failLowDeadlineMove == null
+                                ? "-" : moveToUci(searcher.timeStats().failLowDeadlineMove)));
             }
         } finally {
             // Emit the main-thread result promptly, then drain owned helpers before

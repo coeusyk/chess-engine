@@ -1,6 +1,7 @@
 package coeusyk.game.chess.core.search;
 
 import coeusyk.game.chess.core.models.Board;
+import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.models.Piece;
 import org.junit.jupiter.api.Test;
 
@@ -16,6 +17,7 @@ class FailLowExtensionTest {
     private static final String ROW_12_RESOLVES_EARLY = "r2qr1k1/pp4bp/n1bp2p1/2p2p2/P1P1nP2/1PNQPNP1/1B4BP/R4RK1 w - - 6 15";
     private static final String ROW_13_CUT_WITHOUT_A_DROP = "r4rk1/pp6/2n3pb/2Pp2q1/3Np3/N1P3Pb/PP2BP1P/R2QK2R w KQ - 1 12";
     private static final String ROW_14_FINDS_ANOTHER_MOVE = "3r2k1/pbqrnpb1/1p4p1/2p1p3/P1N1NnPB/1PPP3P/2Q2PB1/R2R2K1 w - - 1 21";
+    private static final String ROW_27_BASE_ADOPTS_ANOTHER_MOVE = "R7/5R2/8/6K1/2p5/p4p1p/1k1n4/8 w - - 0 53";
 
     /** Time set by hand. It also counts how often the search reported a fail low and keeps the last report. */
     private static final class ManualClock extends TimeManager {
@@ -206,6 +208,37 @@ class FailLowExtensionTest {
         assertTrue(extended.stats.failLowExtendedChangedMove);
         assertFalse(base.move().equals(extended.move()), "both played " + base.move());
         assertTrue(extended.clock.now() < extended.clock.getFailLowHardLimitMs(), "it stops when the iteration is done");
+    }
+
+    /**
+     * Up to the base limit an extended search and a base search are the same search, so the recorded deadline move must
+     * be the move the base search plays. Some of the cases must change the answer and some must not, and in at least one
+     * the base search must answer with an exact partial result instead of the last completed iteration's move.
+     */
+    @Test
+    void theDeadlineMoveIsWhatTheBaseSearchPlays() {
+        int changed = 0;
+        int kept = 0;
+        int partial = 0;
+        for (String fen : new String[] {ROW_8_NEVER_RESOLVES, ROW_12_RESOLVES_EARLY, ROW_14_FINDS_ANOTHER_MOVE,
+                ROW_27_BASE_ADOPTS_ANOTHER_MOVE}) {
+            for (long clockMs = 4_000; clockMs <= 10_000; clockMs += 1_000) {
+                Timed extended = search(fen, clockMs, true);
+                if (!extended.stats.failLowExtended) {
+                    assertEquals(null, extended.stats.failLowDeadlineMove);
+                    continue;
+                }
+                Timed base = search(fen, clockMs, false);
+                Move deadline = extended.stats.failLowDeadlineMove;
+                assertEquals(base.move(), deadline.startSquare + "-" + deadline.targetSquare, fen + " at " + clockMs);
+                assertEquals(!base.move().equals(extended.move()), extended.stats.failLowExtendedChangedMove);
+                partial += base.stats.partialRootChangedMove ? 1 : 0;
+                changed += extended.stats.failLowExtendedChangedMove ? 1 : 0;
+                kept += extended.stats.failLowExtendedChangedMove ? 0 : 1;
+            }
+        }
+        assertTrue(changed > 0 && kept > 0, changed + " changed, " + kept + " kept");
+        assertTrue(partial > 0, "no base search adopted a partial result with another move");
     }
 
     @Test

@@ -1,6 +1,6 @@
 # Fail-low time extension: candidate and validation protocol
 
-Experimental candidate on `feat/fail-low-time-extension`, base develop `8abfb0cc`. No strength result exists. Merging needs the stages below and a separate approval for each.
+Experimental candidate on `feat/fail-low-time-extension`, base develop `47a2a951`. No strength result exists. Merging needs the stages below and a separate approval for each.
 
 ## Problem
 
@@ -43,11 +43,11 @@ The diagnostic work on the [30 external loss decisions](investigations/2026-12-1
 
 A throwaway sweep of the 30 decisions with eight simulated clocks each (240 searches) extended 29 searches on 13 rows. The move changed in 9 of them, on 6 rows, and 18 ran to the extended limit. The extra time was 6.9 percent of all simulated time. These positions were selected from lost games, so the shares are expected to overstate what ordinary play shows. Whether the new moves are better was not examined, and the sweep was not kept as a script. Stage 1 replaces it.
 
-`-Dvex.time.diagnostics=true` now also prints `fail_low_extended` and `fail_low_extended_changed_move`. The extra time of a search is `elapsed_ms` minus `hard_ms`.
+`-Dvex.time.diagnostics=true` now also prints `fail_low_extended`, `fail_low_extended_changed_move`, `fail_low_deadline_move` and `fail_low_hard_ms`. The extra time of a search is `elapsed_ms` minus `hard_ms`.
 
 ## Validation protocol
 
-Every stage is native Windows, one at a time, under the shared host lock with the standard preflight, and needs its own approval. The candidate is one frozen jar. Its reference is the develop commit the candidate sits on, `8abfb0cc` at present. If develop moves and the candidate is rebased, both jars are rebuilt and frozen again before the first run. SHA-256 sums of both go into the record. The thresholds below are engineering choices made before any clocked run.
+Every stage is native Windows, one at a time, under the shared host lock with the standard preflight, and needs its own approval. The candidate is one frozen jar. Its reference is the develop commit the candidate sits on, `47a2a951`. If develop moves and the candidate is rebased, both jars are rebuilt and frozen again before the first run. SHA-256 sums of both go into the record. The thresholds below are engineering choices made before any clocked run.
 
 ### Stage 1: decisions and time, no games (cap 90 minutes)
 
@@ -56,9 +56,21 @@ Every stage is native Windows, one at a time, under the shared host lock with th
    - the share of searches extended, and the share of those that changed the move
    - the mean time per move on both sides, and the distribution of `elapsed_ms - hard_ms` for extended searches
    - any search that ends more than 20 ms after its extended limit
-3. **Decision recovery.** For each extended search whose move changed, up to 40, the abandoned move is recovered with a fixed search to the depth before the extended one on a cleared table. That is the move of the last completed iteration. The base search could have played another one only if it had adopted an exact partial result that was itself below the threshold, and such cases are counted with the rest. Stockfish 19 scores both moves with a search restricted to each, depth 24, at most 30 seconds. Report better, worse and within 20 cp, and the mean difference. Unresolved cases stay in the denominator.
+3. **Decision recovery.** The compared moves are the ones the clocked searches held, as described below. Each distinct changed decision of the two candidate runs counts once. The list is ordered by the SHA-256 of position, deadline move and final move, and it is written and hashed before any scoring. Stockfish 19 scores both moves of the first 40, each with a search restricted to that move in a new process, depth 24, at most 30 seconds. Report better, worse and within 20 cp, and the mean difference. Unresolved cases stay in the denominator.
 
-Continue only if the speed gate passes, no search overruns, the mean time per move grows by at most 8 percent, and at least as many changed moves are better as worse with at least 10 changed moves judged. This is a check against harm and gives no evidence of a gain. With fewer than 10 the stage is inconclusive, and the owner decides whether the effect is large enough to test at all.
+Continue only if the speed gate passes, no search overruns, the mean time per move grows by at most 8 percent, and at least as many changed moves are better as worse with at least 10 changed moves judged. This is a check against harm and gives no evidence of a gain. With fewer than 10, or with more unresolved than judged moves, the stage is inconclusive, and the owner decides whether the effect is large enough to test at all.
+
+**What is compared.** The first version of this protocol rebuilt the abandoned move with a fresh fixed-depth search. The [external replay](investigations/2026-12-15-external-diagnostic-replay.md) showed that such a search is a different context from a clocked one, so that step was removed before anything ran. Three kinds of move are recorded instead and are kept apart:
+
+- **Played moves.** The `bestmove` of every clocked search of both jars.
+- **Deadline moves.** Until its base hard limit passes, an extended search runs the same code on the same state as a base search. At that clock read the base search would stop and answer. The candidate records the answer it holds at that moment: the exact partial root result if there is one, otherwise the move of the last completed iteration. It is printed as `fail_low_deadline_move`. No second search is involved. `FailLowExtensionTest` checks under a simulated clock that this move equals the one a base search plays.
+- **Reconstructed moves.** None are used.
+
+**Timed-search variability.** Two clocked searches of the same position can stop at different points and differ without any change in the code. The deadline move and the final move come from one search, so this does not enter their comparison. It does enter any comparison between jars. The share of positions with different moves is therefore reported for the two reference runs, the two candidate runs and the four cross pairs, and the moves all four runs played are listed for every changed decision.
+
+**Context.** Every position starts from a cleared table, with its FEN and no move history, as the position tool has always done. The result covers ordinary positions and clocks, and it does not reproduce the retained state of a game. Stage 2 does.
+
+The driver is [stage1.py](investigations/2026-12-15-fail-low-stage1-data/stage1.py).
 
 ### Stage 2: screen with clock accounting (2,000 games, about 80 minutes)
 
