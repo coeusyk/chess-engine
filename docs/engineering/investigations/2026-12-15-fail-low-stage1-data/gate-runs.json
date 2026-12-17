@@ -1,0 +1,100 @@
+[
+  {
+    "pair": 1,
+    "variant": "develop-47a2a951",
+    "nodes": 4360731,
+    "time_ms": 10184,
+    "nps": 428194
+  },
+  {
+    "pair": 1,
+    "variant": "candidate-65753347",
+    "nodes": 4360731,
+    "time_ms": 9813,
+    "nps": 444383
+  },
+  {
+    "pair": 2,
+    "variant": "candidate-65753347",
+    "nodes": 4360731,
+    "time_ms": 9594,
+    "nps": 454526
+  },
+  {
+    "pair": 2,
+    "variant": "develop-47a2a951",
+    "nodes": 4360731,
+    "time_ms": 9730,
+    "nps": 448173
+  },
+  {
+    "pair": 3,
+    "variant": "develop-47a2a951",
+    "nodes": 4360731,
+    "time_ms": 9233,
+    "nps": 472298
+  },
+  {
+    "pair": 3,
+    "variant": "candidate-65753347",
+    "nodes": 4360731,
+    "time_ms": 9540,
+    "nps": 457099
+  },
+  {
+    "pair": 4,
+    "variant": "candidate-65753347",
+    "nodes": 4360731,
+    "time_ms": 9528,
+    "nps": 457675
+  },
+  {
+    "pair": 4,
+    "variant": "develop-47a2a951",
+    "nodes": 4360731,
+    "time_ms": 9362,
+    "nps": 465790
+  },
+  {
+    "pair": 5,
+    "variant": "develop-47a2a951",
+    "nodes": 4360731,
+    "time_ms": 9241,
+    "nps": 471889
+  },
+  {
+    "pair": 5,
+    "variant": "candidate-65753347",
+    "nodes": 4360731,
+    "time_ms": 10184,
+    "nps": 428194
+  },
+  {
+    "pair": 6,
+    "variant": "candidate-65753347",
+    "nodes": 4360731,
+    "time_ms": 10813,
+    "nps": 403285
+  },
+  {
+    "pair": 6,
+    "variant": "develop-47a2a951",
+    "nodes": 4360731,
+    "time_ms": 9231,
+    "nps": 472400
+  },
+  {
+    "pair": 7,
+    "variant": "develop-47a2a951",
+    "nodes": 4360731,
+    "time_ms": 10240,
+    "nps": 425852
+  },
+  {
+    "pair": 7,
+    "variant": "candidate-65753347",
+    "nodes": 4360731,
+    "time_ms": 10486,
+    "nps": 415862
+  }
+]

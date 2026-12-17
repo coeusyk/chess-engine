@@ -283,6 +283,11 @@ public class Searcher {
     private boolean syzygy50MoveRule = true;
 
     private boolean aborted;
+    /** Root scores at or below this mark the iteration as failing low for the {@link TimeManager}. */
+    private int rootFailLowScore;
+    /** The exact partial root result that a stop at the base hard limit would have adopted, null when there was none. */
+    private Move failLowDeadlinePartial;
+    private boolean failLowDeadlineSeen;
     // Where the time of the last search went; written at the root only (see SearchTimeStats).
     private final SearchTimeStats timeStats = new SearchTimeStats();
     // Set by searchRoot when the root position itself has no legal moves (checkmate or
@@ -785,7 +790,9 @@ public class Searcher {
         int stableDepthCount = 0;
         if (timeManager != null) {
             timeManager.setStabilityScale(1.0);
+            timeManager.resetFailLow();
         }
+        failLowDeadlineSeen = false;
 
         for (int depth = effectiveStartDepth; depth <= effectiveMaxDepth; depth++) {
             // The soft limit only decides whether to start one more iteration. Before the first completes there is no
@@ -847,6 +854,9 @@ public class Searcher {
                 phase21NonPvRazoringReturns = 0;
                 phase21NonPvFutilitySkips = 0;
                 phase21NonPvLosingCaptureSkips = 0;
+                // The same drop that fails the first aspiration pass, and the same first depth as the stability scale.
+                rootFailLowScore = pvIndex == 0 && depth >= 5 && previousBestMove != null
+                        ? bestScore - aspirationInitialDeltaCp : Integer.MIN_VALUE;
                 // pvTable and pvLength are pre-allocated; no per-depth allocation needed.
                 RootResult iteration;
                 if (pvIndex == 0 && aspirationWindowsEnabled && depth >= 4 && previousBestMove != null) {
@@ -854,6 +864,14 @@ public class Searcher {
                 } else {
                     Move preferred = pvIndex == 0 ? previousBestMove : null;
                     iteration = searchRoot(board, depth, preferred, shouldStopHard, -INF, INF, maxCheckExtensions, excludedMoves);
+                }
+
+                if (timeManager != null) {
+                    timeManager.setRootFailingLow(false);
+                }
+                if (failLowDeadlineSeen && !timeStats.failLowExtended) {
+                    timeStats.failLowExtended = true;
+                    timeStats.failLowDeadlineMove = failLowDeadlinePartial != null ? failLowDeadlinePartial : previousBestMove;
                 }
 
                 totalNodes += nodesVisited;
@@ -1062,6 +1080,8 @@ public class Searcher {
         if (resultMove == null && aborted) {
             resultMove = partialBestMove != null ? partialBestMove : firstLegalRootMove(board);
         }
+
+        timeStats.failLowExtendedChangedMove = timeStats.failLowExtended && !sameMove(resultMove, timeStats.failLowDeadlineMove);
 
         double ebf = 0.0;
         if (depthReached >= 3 && nodesPerDepth[depthReached - 2] > 0) {
@@ -1320,6 +1340,13 @@ public class Searcher {
             board.unmakeMove();
             rootMoveIndex++;
 
+            if (timeManager != null && !failLowDeadlineSeen && timeManager.failLowExtensionUsed()) {
+                // The base limit passed while this move was searched, so the pass is still as it was at that moment.
+                failLowDeadlineSeen = true;
+                failLowDeadlinePartial = partialRootResultEnabled
+                        && isExactRootScore(bestMove, bestScore, rootAlpha, rootBeta) ? bestMove : null;
+            }
+
             if (aborted) {
                 // The move that was being searched did not finish, so it is not counted as done.
                 timeStats.abortedRootMovesDone = rootMoveIndex - 1;
@@ -1344,6 +1371,12 @@ public class Searcher {
                     pvTable[0][i + 1] = pvTable[1][i];
                 }
                 pvLength[0] = 1 + childPvLength;
+            }
+
+            // A fail high leaves the state alone: its move is not usable before the next pass gives it an exact score,
+            // so a search cut here would still play the failing move.
+            if (timeManager != null && bestScore < rootBeta) {
+                timeManager.setRootFailingLow(bestScore <= rootFailLowScore);
             }
 
             if (score > alpha) {

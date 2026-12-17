@@ -153,7 +153,7 @@ def main(argv) -> int:
         send("position fen " + fen)
         wtime, btime = clocks[index]
         send(f"go wtime {wtime} btime {btime} winc {inc_ms} binc {inc_ms}")
-        wait_for("bestmove", BESTMOVE_TIMEOUT_S)
+        bestmove = wait_for("bestmove", BESTMOVE_TIMEOUT_S).split()[1]
         diag, end = None, time.time() + TIMEDIAG_WAIT_S
         while diag is None and time.time() < end:
             try:
@@ -164,6 +164,7 @@ def main(argv) -> int:
                 diag = parse_timediag(line)
         if index >= warmup and diag is not None:
             diag["fen"] = fen
+            diag["bestmove"] = bestmove
             diag["clock_ms"] = wtime if fen.split()[1] == "w" else btime
             records.append(diag)
     send("quit")
