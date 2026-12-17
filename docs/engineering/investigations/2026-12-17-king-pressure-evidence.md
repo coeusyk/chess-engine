@@ -99,18 +99,26 @@ What held: the three counts equal those of the feature script on all 41,045 posi
 | Assertion | Develop | Candidate | Deeper probe |
 |---|---|---|---|
 | `MateTtRepetitionRegressionTest`, ply 123 with a forced move, warm table, must find the mate in 8 by depth 14 | depth 13 | +1151 at depth 14, same mate at depth 16 | same mate and distance. From an empty table both find it at depth 13 |
-| `UciApplicationIntegrationTest`, ply 109, warm table, must report mate in 6 | mate in 6 | mate in 7 at depth 11 with `e6e5` | not probed deeper. The move still mates and is not the trap `e6f6` |
+| `UciApplicationIntegrationTest`, ply 109, warm table, must report mate in 6 | mate in 6 | mate in 7 at depth 11 with `e6e5` | not probed deeper, so unclear. The move still mates and is not the trap `e6f6` |
 | `NodeCountRegressionTest`, exact node counts | 5,536 for the first position | 5,195 | same move in all five positions at depths 10 and 14 |
 | `SearchSwitchEffectTest`, exact node count | 9,579 | 6,076 | the third position above |
 | `UciInfoLineTest`, two sweeps of cut-off searches | hit the case they look for | never hit it | the checks on every cut passed, only the guard that the case occurs failed |
 
 The first two come from one game, a bishop ending without queens at phase 2 of 24, where the term is nearly switched off. With every move allowed at ply 123 both builds play `f7f5` and mate. The candidate does so with fewer nodes, but from an empty table its mate is one move longer (7 instead of 6).
 
-By the rule written beforehand, a case is a degradation if a mate, win or draw is lost at the deeper probe, and none was. The ply 123 case is still a real cost and not only a moved number: the test asks for the mate by depth 14, and the candidate needs depth 16 and about 19 times the nodes (302,739 against 15,626).
+By the rule written beforehand, a case is a degradation if a mate, win or draw is lost at the deeper probe, and an unclear case counts as one too. The ply 123 mate is not lost, but it is a real cost: the test asks for it by depth 14, and the candidate needs depth 16 and about 19 times the nodes (302,739 against 15,626). The ply 109 case was not probed deeper and therefore counts as a degradation. Whether the candidate would still find the mate in six there when the search goes on is not known. Together they show slower mate discovery in one ending. How common that is elsewhere was not measured.
 
 **The comparison on 3,000 mate positions was not completed.** Both builds were to search each position at depth 10. One develop process stayed on a single position for more than two hours, and the run was stopped. Some of these positions have many queens, where the capture search grows without a useful limit, and the script had no node limit per position. No result was computed and the partial outputs were not read. Whether the candidate loses mates in general is therefore open.
 
 **Two faults in the gate itself.** The rule "no existing assertion may fail" includes exact node counts, which nearly every evaluation change moves, so the gate was close to impossible to pass as written. The mate comparison needed a node limit. Neither was repaired after the fact, because the gates were to be run once.
+
+**Independent review.** Another model read the code, the tests and the records without running them. It found the implementation equal to the frozen definition and no change to an existing term. It confirmed these gaps:
+- An earlier version of this report cleared both mate cases, although only one had been probed. This is corrected above.
+- The board tests have no position without queens that has ring hits, and the endgame test position has no pressure at all, so it would not notice a wrong taper. The plan says both are pinned. Only the formula test covers the case without queens. The tuner test pins the taper for the feature objective.
+- For the 41,045 positions `gates9.sh` would have printed a stricter verdict than the rules ask for, because it also applies the 0.5 percent minimum. That step never ran.
+- The invalid tuning runs behind the queen weight also had draws and losses swapped, which the plan now says.
+
+The reviewer would close the candidate under the frozen plan.
 
 ## Reproduction
 

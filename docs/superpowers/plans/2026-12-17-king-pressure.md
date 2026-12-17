@@ -36,7 +36,7 @@
 | up to 2026-04-10 | 6 | hand-set |
 | 2026-04-10 (`b50dbe59`) | -1 | best single 16-game result of 300 random samples. The Phase 13 log explains it as avoiding a double count with queen mobility and the piece tables |
 | 2026-04-10 (`ac809eba`) | +5 | -1 was called a sign error: a queen near the king lowered the pressure |
-| 2026-04-12 (`67c6c617`) | 0 | a queen-only run of the same random search. The same day's log declares those runs invalid, because both sides used the same jar with the same values |
+| 2026-04-12 (`67c6c617`) | 0 | a queen-only run of the same random search. The same day's log declares those runs invalid, because both sides used the same jar. A later audit found that the script also swapped draws and losses when it ranked the samples (`2026-12-07-tuning-result-ingestion-audit.md`) |
 | 2026-12-11 (#472) | 4, not merged | 2,000 games against develop: -5.0 Elo (-16.5 to +6.4) |
 
 So the zero has no valid test behind it. The only sizeable test of a higher value gave no gain. `ATK_WEIGHT_QUEEN` therefore stays at 0, and the queen count goes into a counter of its own. It is never added to the attack weight, which also decides whose pawn shield is discounted when the kings stand on opposite flanks.
@@ -170,4 +170,4 @@ The option lists (Hash 16, Classical) and the resign and draw rules are those of
 - **Approved revision and approval reference:** owner approval of 2026-12-17 for Tasks 1 and 2, with added requirements that this revision implements
 - **Slice progress and verification evidence:** Task 1 done in `a26b6223`. Deviations: the board tests read the public `explainEval` line, so `Evaluator.kingPressureMg` was not added, and the tuner holds the term in its own field, because existing tests pin `fixedOffset` to mop-up alone. Task 2, step 1: gate 1 did not pass. Six existing assertions fail (two on mates in one ending, two exact node counts, two sweep guards), and the comparison of 3,000 mate positions was stopped unfinished. Steps 2 and 3 were not run
 - **Outstanding work and next action:** none without the owner's decision. Nothing was retuned
-- **Integrated verification and final review status:** pending
+- **Integrated verification and final review status:** gate 1 failed. One independent review by another model is done, its confirmed findings are in the report, and it advises closing the candidate

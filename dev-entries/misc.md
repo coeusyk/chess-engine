@@ -322,6 +322,6 @@
 - No existing assertion was edited. Gate 1 failed on six of them, so the offline error and the native time to depth were not measured and nothing was retuned.
 - The rule of 50 percent over 400 games at 60+0.6 is replaced in the plan by a screen for a loss of 20 Elo or more.
 
-**Broke / Fixed:** Two mate tests in one bishop ending fail. One mate in 8 needs depth 16 instead of 13 from a warm table, and one search reports mate in 7 instead of 6. Two exact node counts and two sweep guards also moved. The gate was close to impossible to pass, since it counted exact node counts as assertions, and its comparison of 3,000 mate positions had no node limit and was stopped unfinished.
+**Broke / Fixed:** Two mate tests in one bishop ending fail. One mate in 8 needs depth 16 instead of 13 from a warm table, and one search reports mate in 7 instead of 6. The second was not probed deeper and counts as a degradation by the plan's rule. Two exact node counts and two sweep guards also moved. The gate was close to impossible to pass, since it counted exact node counts as assertions, and its comparison of 3,000 mate positions had no node limit and was stopped unfinished.
 
 **Measurements:** 0 of 41,045 positions differ from the study's counts. Existing terms explain 51 percent of the new term's variance. No Elo, no offline error and no speed figure exists for the candidate. Details: `docs/engineering/investigations/2026-12-17-king-pressure-evidence.md`.
