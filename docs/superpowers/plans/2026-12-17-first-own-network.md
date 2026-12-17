@@ -44,8 +44,8 @@ No minimum depth is set: 0.3 percent of the pilot labels are below depth 15 and 
 - [x] **1. Trainer qualified** (evidence below). Stops: full schedule over 12 hours, setup over one working day.
 - [x] **2. Data.** Whole export, rules above, audit of depth, score, material, phase, duplicates and orientation. Stop if fewer than 100 million training positions remain, or if either colour's labels do not follow material in the mover's favour.
 - [x] **3. Independent review** of the data, target and export contracts (result below).
-- [x] **4. One training run** (accepted after 244,160 of 244,160 batches, under 8 minutes) through `run.py`: killed at 12 hours, on a loss that is not finite, or when a superbatch's mean loss is over twice the lowest so far. The last checkpoint counts only if every batch was logged, the data file is unchanged and the export matches the weights. No second run.
-- [x] **5. Scale** (444, frozen at 21:02:35 UTC before the yardstick was used). `calibrate.py` fits the integer output scale once on 200,000 holdout positions, with K fixed to Classical's. It is frozen with the network's hash before the yardstick is touched.
+- [x] **4. One training run** (accepted after 244,160 of 244,160 batches, under 8 minutes. A 4-second probe of 1,500 batches on the same file measured speed and memory just before, and its weights were deleted) through `run.py`: killed at 12 hours, on a loss that is not finite, or when a superbatch's mean loss is over twice the lowest so far. The last checkpoint counts only if the last batch of every superbatch was logged (the trainer logs every 32nd batch and the last), the data file is unchanged and the export matches the weights. No second run.
+- [x] **5. Scale** (444, frozen with the network's hash at 21:02:35 UTC, before any score of the candidate on the yardstick. Classical had been scored on it before, for the baseline). `calibrate.py` fits the integer output scale once on 200,000 holdout positions, with K fixed to Classical's. It is frozen with the network's hash before the yardstick is touched.
 - [x] **6. Offline gate** (passed: 19,050 and 10,501). On the 41,045 positions the error must be below Classical, without a search (32,279) and after 10,000 nodes (18,495), each with its 95 percent interval of the paired difference wholly below zero (`gate.py`, resampling the 7,255 source games and refitting K). Both evaluators are scored with one jar built from commit `052004a7`, which is v0.8.1 except for the display of discarded iterations. Stop if either fails. Nothing is retuned afterwards.
 - [x] **7. One match** (326 wins, 34 draws, 40 losses, no faults). 400 games against Classical with the configuration, launcher, evaluator check, host check and void rule of the feasibility match, and seed 20261218.
 
@@ -90,7 +90,7 @@ One read-only review by `gpt-6.2-sol` at medium effort, confirmed in its session
 | The interval ignored that positions share games | Fixed. The interval resamples games and refits K. `gate.py selftest` covers it |
 | Missing or repeated score rows could change the comparison silently | Fixed. Each row needs exactly one score |
 | Write and read errors could pass unnoticed, and bullet can report success without an export | Fixed outside bullet, which stays at its pinned commit: sizes and counts are checked when the data is written, and `run.py` checks the result. Its time limit was tested on a real run |
-| The scale was a ratio of two fits | Replaced by a direct fit of the integer scale. 444 instead of 445 for the pilot network |
+| The scale was a ratio of two fits | Replaced by a direct fit of the integer scale. For the first pilot network, on 200,000 holdout positions of its own sample, 444 instead of 445 |
 | Equal depth and node counts are broken by the lower score | Kept. One such case was found in the pilot, 13 centipawns apart |
 
 The data files are byte-identical with one thread and the input files in reverse order. The pilot sample was rebuilt with the final rules (21,384,661 training positions).
@@ -126,6 +126,6 @@ The identities are in `data/`. Training reads `train.bf` with SHA-256 `05458d8a1
 
 ## Outstanding
 
-Final independent review of the finished work: not run, pending. The review above covered the data, target, export and gate contracts before the run, and not the qualification, the match or the report.
+Final independent review of the finished work: done on 2026-12-18 by `gpt-6.2-sol` at medium effort (confirmed in its session record), read-only, from the primary evidence. It recomputed the data and checkpoint checksums, the separation of all 253,793,559 training positions from the holdout and the yardstick, the export against checkpoint 40, both gates and the match statistics, and found the registered success supported. Its findings, all on reporting, were applied: the throughput probe is disclosed, the freeze is stated as before any candidate score, the per-side depth figures were corrected (`move_stats.py`), the external inputs are listed with their hashes, the offline scores are included, the shared opening and the start times are stated, and the claims about the earlier networks were narrowed. Not verifiable from the files: that no unlogged run took place.
 
 Nothing else under this approval. Making the network the default, distributing it, training another or playing another match each needs a new decision by the owner. The files of this work are not committed.

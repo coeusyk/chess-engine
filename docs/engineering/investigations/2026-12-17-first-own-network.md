@@ -47,13 +47,15 @@ The run is not bit-repeatable. GPU runs with the same seed and file give slightl
 
 ## Training and validation
 
+Other GPU work on the final training file: a 4-second probe of 1,500 batches just before the run measured speed (7.6 million positions a second) and memory (730 MB). Its weights were deleted and nothing else came from it. All other trainer runs used the 21.4 million-position pilot sample, including the test that `run.py` stops a run at its time limit.
+
 bullet at this commit cannot compute a validation loss, so every checkpoint was scored on the 1,000,000 holdout positions after the match, for this table only.
 
 | After superbatch | 1 | 2 | 10 | 18 | 19 | 30 | 37 | 40 |
 |---|---|---|---|---|---|---|---|---|
 | Holdout loss | 0.008314 | 0.007942 | 0.007483 | 0.007413 | 0.007268 | 0.007235 | 0.007216 | 0.007215 |
 
-A constant prediction scores 0.025189. The mean training loss of the last superbatch was 0.007173, so there is almost no overfitting. The last three checkpoints share the lowest holdout loss. The curve is nearly flat after the first drop of the learning rate, so more of the same schedule would probably gain little. Width, data and the learning rate were not varied, and nothing here says which of them limits the network.
+A constant prediction scores 0.025189. The mean training loss of the last superbatch was 0.007173, so the gap between training and holdout data from the same source is small. The holdout says nothing about positions from other sources, such as Vex's own games. Checkpoint 40 has the lowest holdout loss, by a margin far below any meaningful size (0.0072147 against 0.0072150 and 0.0072153 for checkpoints 39 and 38). The curve is nearly flat after the first drop of the learning rate, so more of the same schedule would probably gain little. Width, data and the learning rate were not varied, and nothing here says which of them limits the network.
 
 Before the yardstick was used, the final weights matched an independent integer calculation on 2,000 of 2,000 positions and on their 2,000 colour-flipped twins, at output scale 400 and again at 444. Incremental updates showed no difference from full rebuilds in 100 searches (4,545,591 nodes, one evaluation in 256 checked). Integer weights cost 5.8 centipawns on average against the float network.
 
@@ -61,7 +63,7 @@ Before the yardstick was used, the final weights matched an independent integer 
 
 | | |
 |---|---|
-| Games | 400 of 400, 200 complete colour-reversed pairs, seed 20261218 |
+| Games | 400 of 400, 200 complete colour-reversed pairs, seed 20261218, not used before. One of the 200 openings also occurred in the feasibility match. Without that pair the result is +311 (269 to 361) |
 | Network wins, draws, losses | 326, 34, 40 |
 | Score | 85.8 percent (82.6 to 88.9) |
 | Elo | **+312 (+270 to +362)**. Resampling the pairs gives 269 to 359 |
@@ -69,7 +71,7 @@ Before the yardstick was used, the final weights matched an independent integer 
 | As White, as Black | 85.3 and 86.3 percent |
 | Endings | 366 mates, 13 repetitions, 13 by the fifty-move rule, 8 with insufficient material |
 | Time losses, illegal moves, disconnects, crashes | none |
-| Mean depth | 11.1 plies on both sides |
+| Mean depth | 11.0 plies for the network and 11.15 for Classical (`match/move-stats.txt`). `result.json` shows 11.06 and 11.07, because its script can give a move's figures to the wrong side after a move without a comment |
 | Evaluator check | Passed. The network side matched the network in 192 of 200 first searches and Classical in 3. The Classical side matched Classical in 197 and the network in 7 |
 | Native speed | 410,000 nodes per second against 456,000 for Classical (medians of 3), a ratio of 0.90 |
 | Host | 11.3 percent mean CPU and 14,593 MiB free before the start, at least 10,810 MiB free during the match. No Minecraft |
@@ -78,7 +80,7 @@ Conditions were those of the feasibility match: native Windows, 5+0.05, one thre
 
 ## What this does and does not show
 
-- Vex can make a network that is far stronger than its hand-written evaluation. The earlier 17 networks did not fail because of the engine. Trainer, amount of data, filtering and schedule all changed at once here, so their separate effects are not known.
+- The v0.8.1 engine can use a much stronger evaluator, and this recipe produced one. Why the earlier 17 networks failed is not isolated: trainer, amount of data, filtering and schedule all changed at once.
 - A gap between two versions of one engine is usually larger than the gain against other engines. Strength against other engines was not measured.
 - Only 5+0.05 with one thread was tested. Longer time controls and several threads were not.
 - The output scale was fitted on Lichess positions, as registered. On the labelled positions, which come from Vex's own games, the fitted K is 0.98 for the network and 1.30 for Classical, so the network's centipawns run about 1.3 times larger there, and the search's pruning margins are in centipawns. Whether another scale plays better was not tested and nothing was retuned.
@@ -105,4 +107,6 @@ The schedule was not extended although the run took about 1 percent of the allow
 
 ## Evidence
 
-Everything is in `2026-12-17-first-own-network-data/`: the programs (`vexnet/`, `prepare-data.sh`, `run.py`, `qualify.sh`, `offline-gate.sh` and the scripts they call), `data/` (file checksums, audit, comparison with the server export), `run/` (environment, loss curve, holdout loss and checksum of every checkpoint), `candidate/` (scale, parity, gates) and `match/` (frozen record, settings, start and end times, PGN, log, result). In its `arguments.json` the local folders are replaced by `RUN` and `TOOLS`, so its hash differs from the frozen one. The weights, all 40 checkpoints and the data files are kept outside the repository.
+The repository holds, in `2026-12-17-first-own-network-data/`: the programs (`vexnet/`, `prepare-data.sh`, `run.py`, `qualify.sh`, `offline-gate.sh` and the scripts they call), `data/` (file checksums, audit, comparison with the server export), `run/` (environment, loss curve, holdout loss and checksum of every checkpoint), `candidate/` (scale, parity, gates) and `match/` (frozen record, settings, start and end times, PGN, log, result). In its `arguments.json` the local folders are replaced by `RUN` and `TOOLS`, so its hash differs from the frozen one. `candidate/offline-scores.zip` holds every score behind the two offline gates, so `gate.py` reproduces them without an engine.
+
+Kept outside the repository and identified by hash: the 20 data files (`data/shards.sha256`), `train.bf` and `holdout.bf` (`data/SHA256SUMS`), the 40 checkpoints (`run/checkpoints.sha256`), the network (`docs/architecture/research/nnue/empyrean-1.md`), the published v0.8.1 jar of the match (`match/run.json`) and the scorer jar built from commit `052004a7`, SHA-256 `dfe52fab20b32d6cdef2068c7925a401ad6198b6cfaa9bf27483e3965d1bc5e9`. That jar's manifest does not name the commit. The weights, all 40 checkpoints and the data files are kept outside the repository.

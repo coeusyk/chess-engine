@@ -24,7 +24,7 @@ The name `vex-own-1` is also stored inside the file, so the engine prints `NNUE 
 |---|---|
 | Vex can use a good network | A borrowed network (Leorik 3.0) beat Classical by 446 Elo (394 to 517), `docs/engineering/investigations/2026-12-17-playing-strength-direction.md` |
 | Vex can train one | Empyrean I beat Classical by 312 Elo (270 to 362) in 400 games at 5+0.05 and passed both offline gates, `docs/engineering/investigations/2026-12-17-first-own-network.md` |
-| Its offline error is lower than that of the borrowed network | 19,050 against 20,123 without a search, 10,501 against 10,994 after 10,000 nodes |
+| Its offline error is lower than that of the borrowed network | 19,050 against 20,123 without a search, 10,501 against 10,994 after 10,000 nodes. Every score is in the two `offline-scores.zip` files |
 
 Not established: strength against other engines, strength at longer time controls or with several threads, behaviour on current develop (the match used the v0.8.1 jar), and whether the recipe or the shape is close to the best possible. Nothing was varied. The two matches are separate and do not rank the two networks. Classical is still the default evaluator.
 
@@ -45,6 +45,6 @@ Steps 3 to 6 take under half an hour. The learning rate, width, filters and targ
 
 ## Preservation
 
-The network, the final checkpoint with its optimiser state, the holdout and training files, the export, all 40 checkpoints and the tools are kept outside the repository. A recovery copy on a second physical disk of the same machine holds the network, the final checkpoint with its optimiser state, the calibration records, the data checksums, the scorer build and a git bundle of the trainer at the pinned commit. Both copies of the network were verified against the checksum above.
+The network, the final checkpoint with its optimiser state, the holdout and training files, the export, all 40 checkpoints and the tools are kept outside the repository. A recovery copy on a second physical disk of the same machine (the Linux files sit on one SSD, and Windows lists the recovery folder's drive on another) holds the network, the final checkpoint with its optimiser state, the calibration records, the data checksums, the scorer build and a git bundle of the trainer at the pinned commit. Both copies of the network were verified against the checksum above.
 
 Both disks are in one computer. Until a copy exists elsewhere, losing that machine loses the network. Publishing or uploading it needs a decision by the owner.

@@ -1,7 +1,7 @@
 """Run the one training under its limits. Usage: run.py TRAIN_PROGRAM DATA_DIR OUT_DIR NAME SUPERBATCHES BATCHES HOURS   (standard library only)
 
 Refuses an existing OUT_DIR. Kills the run at HOURS, on a non-finite loss, or when the mean loss of a superbatch is over twice the lowest one so
-far. Accepts it only if every batch was logged, the data file did not change, and the last checkpoint holds finite weights whose rounding gives
+far. Accepts it only if the last batch of every superbatch was logged, the data file did not change, and the last checkpoint holds finite weights whose rounding gives
 the exported file byte for byte. Writes OUT_DIR/accepted.json.
 """
 import array

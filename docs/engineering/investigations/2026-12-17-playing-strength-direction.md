@@ -2,7 +2,7 @@
 
 **Result: success. With a good network, Vex beats its own Classical evaluation by 446 Elo (95 percent interval 394 to 517) over 400 games, well above the +100 required in advance.** The network came from another engine, Leorik 3.0, and was loaded into the unchanged v0.8.1 jar. The existing NNUE evaluator and search can use a good network. What this match left open is whether Vex can make one. That was approved separately and answered afterwards in `2026-12-17-first-own-network.md`.
 
-Nothing was trained, the default evaluator is still Classical, the imported network is not in the repository, and no production code or repository tool was changed. The rules under "The match" were frozen by hash at 18:51:03 UTC on 2026-12-17, before the first game at 18:53:43. The frozen text is kept as `decision-record-frozen.md` in the match folder. This version adds the result and corrects statements outside that section that the match has overtaken.
+Nothing was trained, the default evaluator is still Classical, the imported network is not in the repository, and no production code or repository tool was changed. The rules under "The match" were frozen by hash at 18:51:03 UTC on 2026-12-17, before the first game, which began at 18:53:38 by the PGN. The frozen text is kept as `decision-record-frozen.md` in the match folder. This version adds the result and corrects statements outside that section that the match has overtaken.
 
 ## Result of the match
 
@@ -19,7 +19,7 @@ Nothing was trained, the default evaluator is still Classical, the imported netw
 
 **The intended evaluators played.** All 200 repeated first searches of the network side gave the network's score, and 196 of 200 of the Classical side gave Classical's (5 and 4 matched the other evaluator). The network file had the same hash after the run, and no output mentions a strict-mode stop or a fallback.
 
-**Depth was equal, so the gain is in the evaluation.** Both sides averaged 11.0 plies per move (median 11, middle 80 percent from 8 to 13) and 0.118 seconds. The native bench gave medians of 418,000 nodes per second for the network and 460,000 for Classical, a ratio of 0.91. WSL had shown 0.94.
+**Classical searched slightly deeper, so the gain is in the evaluation.** The network side averaged 10.9 plies per move and Classical 11.1 (both a median of 11), at 0.117 and 0.119 seconds. These figures come from `match/move-stats.txt`. `result.json` gives 11.0 for both, because its script can give a move's figures to the wrong side after a move without a comment. The native bench gave medians of 418,000 nodes per second for the network and 460,000 for Classical, a ratio of 0.91. WSL had shown 0.94.
 
 **Host.** Minecraft was open with the owner's approval. The check before launch passed at 13.2 percent mean CPU and 10,660 MiB free. During the match the host averaged 52 percent CPU, and free memory never fell below 7,147 MiB. The run took 16 minutes on native Windows.
 
@@ -48,7 +48,7 @@ The yardstick is the one used for the king-pressure question: 41,045 positions w
 
 **NNUE.** The engine side is usable: loader, incremental updates, vector inference and strict mode all worked with this network. The training side is what failed. The best network made here is no better than counting material. Those networks saw at most 1 million positions, mostly unfiltered, against 250 million (Calvin 4.0.0) and 622 million (Leorik 3.0) for first networks of this shape, and they were selected by a correlation on which a material count already scores 0.555. Two reasons for deferring no longer hold, inference speed and the scale mismatch. Data was never the obstacle in itself, since the Lichess evaluations are CC0 and hold 418 million positions. The amount used, the filtering and the recipe were. The main reason still stood at the time of this match: the project had not shown that it can train a good network.
 
-**Classical evaluation.** The error splits into three parts. Poor parameter values are the largest identified one (675), missing knowledge of the tested kinds is at most 501, and the rest of the distance to the network is out of reach for either. That rest is representation: one hand-written term per idea cannot express how pieces work together. This does not disprove the king-pressure hypothesis, which never reached a game. It puts a ceiling on what its whole family can return.
+**Classical evaluation.** The error splits into three parts. Poor parameter values are the largest identified one (675), missing knowledge of the tested kinds is at most 501, and the rest of the distance to the network is out of reach for either. That rest is representation: one hand-written term per idea cannot express how pieces work together. This does not disprove the king-pressure hypothesis, which never reached a game. It suggests, without proving it, a limit on what its whole family can return.
 
 **Search.** Vex lacks several things stronger engines have (internal iterative reduction, ProbCut, continuation and capture history). They are refinements and not a design fault. The same search produced 41 percent less error when only the evaluation was exchanged, pruning already repays its cost at about a ninth of the nodes, and most losses to chess22k are slow drifts with no single blunder.
 
@@ -107,7 +107,7 @@ An own network would have the same shape and use filtered public or self-play da
 
 ## Reproduction
 
-The measurement scripts are in `2026-12-17-playing-strength-direction-data/`: `convert.py` (re-encoding), `reference.py` (Leorik's formula on the original file), `score.py` (drives the engine) and `err.py` (error and intervals). The match files are in its `match/` folder. Labels: `2026-12-08-reference-label-audit-data/labels.tsv`.
+The measurement scripts are in `2026-12-17-playing-strength-direction-data/`, and `offline-scores.zip` there holds every offline score of Classical, Leorik's network and the best earlier own network: `convert.py` (re-encoding), `reference.py` (Leorik's formula on the original file), `score.py` (drives the engine) and `err.py` (error and intervals). The match files are in its `match/` folder. Labels: `2026-12-08-reference-label-audit-data/labels.tsv`.
 
 | File | SHA-256 |
 |---|---|
