@@ -94,3 +94,5 @@ Source of the first two: the Lichess evaluation database as already stored for t
 **Definition check, before either gate result is read.** The three counts of the implemented evaluator must equal `K.multi`, `K.ringHits` and `K.weakRing` of `FeatureDump.java` on all 41,045 positions. Otherwise the evidence does not describe the code.
 
 One run each. No weight, count, sample, depth or threshold is changed afterwards.
+
+Result of step 9: the definition check passed (0 of 41,045 positions differ). Gate 1 failed on six existing assertions. The mate comparison was stopped unfinished, because one position at depth 10 did not end within two hours, and no result was read. The offline error gate was not run. Details are in the report.

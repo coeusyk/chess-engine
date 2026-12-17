@@ -168,6 +168,6 @@ The option lists (Hash 16, Classical) and the resign and draw rules are those of
 ## Execution record
 
 - **Approved revision and approval reference:** owner approval of 2026-12-17 for Tasks 1 and 2, with added requirements that this revision implements
-- **Slice progress and verification evidence:** none yet
-- **Outstanding work and next action:** Task 1
+- **Slice progress and verification evidence:** Task 1 done in `a26b6223`. Deviations: the board tests read the public `explainEval` line, so `Evaluator.kingPressureMg` was not added, and the tuner holds the term in its own field, because existing tests pin `fixedOffset` to mop-up alone. Task 2, step 1: gate 1 did not pass. Six existing assertions fail (two on mates in one ending, two exact node counts, two sweep guards), and the comparison of 3,000 mate positions was stopped unfinished. Steps 2 and 3 were not run
+- **Outstanding work and next action:** none without the owner's decision. Nothing was retuned
 - **Integrated verification and final review status:** pending

@@ -2,7 +2,7 @@
 
 The evaluator undercounts pressure on the king. It records only whether a piece touches the king zone, gives the queen nothing, and ignores how many pieces attack together or which squares beside the king are left undefended. A correction for this still lowers the error after a search to depth 8 or 10, and it predicts how real games of v0.8.1 against two other engines go on. Whether it gains Elo is not known. One change with a similar offline gain won nothing in games, so only a match can decide.
 
-No engine code was changed and no game was played. Plan for the candidate: `docs/superpowers/plans/2026-12-17-king-pressure.md`.
+The candidate was then implemented on the local branch `feat/king-pressure` (`a26b6223`) and stopped at its first gate, see "Result of the gates". No game was played. Plan for the candidate: `docs/superpowers/plans/2026-12-17-king-pressure.md`.
 
 ## Data and method
 
@@ -90,6 +90,28 @@ The corrections of the refit and of the other families predict the later score a
 - Three terms and their weights were chosen on the same positions. Only the external games are independent.
 - #469 shows that a clear offline gain can be worth nothing.
 
+## Result of the gates
+
+**Gate 1 did not pass, so gates 2 and 3 were not run.** The candidate (`a26b6223`) was compared with develop (`bdc77be7`, the same engine code as `bb984213`). The offline error on the independent positions and the time to depth are therefore unknown for the implemented term.
+
+What held: the three counts equal those of the feature script on all 41,045 positions (the term is not zero in 30,369 of them). The symmetry, allocation, `explainEval` and tuner parity tests pass. The whole suite fails in six assertions, all of which stay as they were:
+
+| Assertion | Develop | Candidate | Deeper probe |
+|---|---|---|---|
+| `MateTtRepetitionRegressionTest`, ply 123 with a forced move, warm table, must find the mate in 8 by depth 14 | depth 13 | +1151 at depth 14, same mate at depth 16 | same mate and distance. From an empty table both find it at depth 13 |
+| `UciApplicationIntegrationTest`, ply 109, warm table, must report mate in 6 | mate in 6 | mate in 7 at depth 11 with `e6e5` | not probed deeper. The move still mates and is not the trap `e6f6` |
+| `NodeCountRegressionTest`, exact node counts | 5,536 for the first position | 5,195 | same move in all five positions at depths 10 and 14 |
+| `SearchSwitchEffectTest`, exact node count | 9,579 | 6,076 | the third position above |
+| `UciInfoLineTest`, two sweeps of cut-off searches | hit the case they look for | never hit it | the checks on every cut passed, only the guard that the case occurs failed |
+
+The first two come from one game, a bishop ending without queens at phase 2 of 24, where the term is nearly switched off. With every move allowed at ply 123 both builds play `f7f5` and mate. The candidate does so with fewer nodes, but from an empty table its mate is one move longer (7 instead of 6).
+
+By the rule written beforehand, a case is a degradation if a mate, win or draw is lost at the deeper probe, and none was. The ply 123 case is still a real cost and not only a moved number: the test asks for the mate by depth 14, and the candidate needs depth 16 and about 19 times the nodes (302,739 against 15,626).
+
+**The comparison on 3,000 mate positions was not completed.** Both builds were to search each position at depth 10. One develop process stayed on a single position for more than two hours, and the run was stopped. Some of these positions have many queens, where the capture search grows without a useful limit, and the script had no node limit per position. No result was computed and the partial outputs were not read. Whether the candidate loses mates in general is therefore open.
+
+**Two faults in the gate itself.** The rule "no existing assertion may fail" includes exact node counts, which nearly every evaluation change moves, so the gate was close to impossible to pass as written. The mate comparison needed a node limit. Neither was repaired after the fact, because the gates were to be run once.
+
 ## Reproduction
 
-The scripts take their folders as arguments. `build.sh` compiles fixed commits, `SearchDump.java` runs the searches and `FeatureDump.java` writes the features, with a check that swapping colours negates every one. `controls.py` and `controls8.py` give the first table, `step2.py` the second, `families.py` the third, `split.py`, `mini.py` and `frozen.py` the fourth, and `step7.py` and `step8.py` the last. The searches ran as two to eight single-threaded processes at low priority. Their raw outputs are not kept, since the scripts rebuild them.
+The scripts take their folders as arguments. `build.sh` compiles fixed commits, `SearchDump.java` runs the searches and `FeatureDump.java` writes the features, with a check that swapping colours negates every one. `controls.py` and `controls8.py` give the first table, `step2.py` the second, `families.py` the third, `split.py`, `mini.py` and `frozen.py` the fourth, and `step7.py` and `step8.py` the last. `pick9.py`, `gates9.sh` and `gates9.py` hold the gates, `CountCheck.java` the comparison of the counts, `redundancy.py` the overlap with existing terms and `MateTrace.java` the ply 123 probe. The searches ran as two to eight single-threaded processes at low priority. Their raw outputs are not kept, since the scripts rebuild them.
