@@ -1,0 +1,2 @@
+eval  rows 41045 games 7255  classical 32279 (K 1.30)  network 19050 (K 0.98)  difference -13229 (-13884 to -12554)  PASS
+10000  rows 41045 games 7255  classical 18495 (K 1.46)  network 10501 (K 1.02)  difference -7994 (-8449 to -7513)  PASS

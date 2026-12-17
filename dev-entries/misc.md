@@ -328,3 +328,20 @@
 **Broke / Fixed:** Two mate tests in one bishop ending fail. One mate in 8 needs depth 16 instead of 13 from a warm table, and one search reports mate in 7 instead of 6. The second was not probed deeper and counts as a degradation by the plan's rule. Two exact node counts and two sweep guards also moved. The gate was close to impossible to pass, since it counted exact node counts as assertions, and its comparison of 3,000 mate positions had no node limit, was aborted by hand and is inconclusive. The original raw search outputs were not preserved.
 
 **Measurements:** 0 of 41,045 positions differ from the study's counts. Existing terms explain 51 percent of the new term's variance. No Elo, no offline error and no speed figure exists for the candidate. Details: `docs/engineering/investigations/2026-12-17-king-pressure-evidence.md`.
+
+### [2026-12-18] Empyrean I, the first network trained by Vex: +312 Elo against Classical (Synapse)
+
+**Built:** Empyrean I (`vex-own-1` during the experiment), a (768 to 256) x 2 to 1 network trained once with bullet on 253,793,559 filtered Lichess evaluations, with the data, training, qualification and gate programs in `docs/engineering/investigations/2026-12-17-first-own-network-data/`. No production code changed, Classical stays the default, and the network is not in the repository.
+
+**Decisions Made:**
+
+- Synapse is the primary playing-strength direction. Discretionary work on classical terms and search heuristics was deferred for it, after a borrowed network beat Classical by 446 Elo in the unchanged engine.
+- The data comes from Lichess's Hugging Face copy of 2026-10-07 and not from the server export of 2026-12-02, whose server sent about 95 KB a second. On 2,471,058 positions 99.7 percent of the labels are the same.
+- The offline gate scores both evaluators with a build of `052004a7` and resamples whole games. The published v0.8.1 jar prints scores of discarded iterations, and Classical read that way passed the gate against itself.
+- The output scale is fitted once on the holdout, and the last checkpoint is the candidate. Neither is chosen by the yardstick.
+- The network family is named Empyrean and this network Empyrean I, file `empyrean-1.nnue`. The file was not changed for the name. The records of the experiment keep `vex-own-1`, and `docs/architecture/research/nnue/empyrean-1.md` maps one to the other.
+- Minecraft was refused during the match. The exception for the feasibility match was given for that match only.
+
+**Broke / Fixed:** The first data program read every search depth as missing, because it did not know the column's integer type. Its audit showed it, and unknown types now stop it. An independent review before the run found the display problem above, missing legality checks and silent input and output errors. All were fixed before the candidate existed.
+
+**Measurements:** Training took under 8 minutes on an RTX 4060, and the holdout loss is 0.007215. The error on 41,045 labelled positions is 19,050 against 32,279 without a search and 10,501 against 18,495 after 10,000 nodes. The match ended 326 wins, 34 draws and 40 losses in 400 games at 5+0.05, +312 Elo (270 to 362), without a fault. Details: `docs/engineering/investigations/2026-12-17-first-own-network.md`.

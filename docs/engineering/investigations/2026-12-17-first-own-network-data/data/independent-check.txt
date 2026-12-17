@@ -1,0 +1,1 @@
+raw rows 30000000  positions found in the training sample 161727 (black to move 79392)  same label 160900  other label 827  opposite sign 0

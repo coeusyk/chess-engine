@@ -1,0 +1,2 @@
+eval  rows 41045 games 7255  classical 32279 (K 1.30)  network 32279 (K 1.30)  difference +0 (+0 to +0)  FAIL
+10000  rows 41045 games 7255  classical 18495 (K 1.46)  network 18495 (K 1.46)  difference +0 (+0 to +0)  FAIL
