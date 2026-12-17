@@ -57,7 +57,7 @@ bullet at this commit cannot compute a validation loss, so every checkpoint was 
 
 A constant prediction scores 0.025189. The mean training loss of the last superbatch was 0.007173, so the gap between training and holdout data from the same source is small. The holdout says nothing about positions from other sources, such as Vex's own games. Checkpoint 40 has the lowest holdout loss, by a margin far below any meaningful size (0.0072147 against 0.0072150 and 0.0072153 for checkpoints 39 and 38). The curve is nearly flat after the first drop of the learning rate, so more of the same schedule would probably gain little. Width, data and the learning rate were not varied, and nothing here says which of them limits the network.
 
-Before the yardstick was used, the final weights matched an independent integer calculation on 2,000 of 2,000 positions and on their 2,000 colour-flipped twins, at output scale 400 and again at 444. Incremental updates showed no difference from full rebuilds in 100 searches (4,545,591 nodes, one evaluation in 256 checked). Integer weights cost 5.8 centipawns on average against the float network.
+Before any score of the candidate on the yardstick, the final weights matched an independent integer calculation on 2,000 of 2,000 positions and on their 2,000 colour-flipped twins, at output scale 400 and again at 444. Incremental updates showed no difference from full rebuilds in 100 searches (4,545,591 nodes, one evaluation in 256 checked). Integer weights cost 5.8 centipawns on average against the float network.
 
 ## Match
 
