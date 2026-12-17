@@ -1,0 +1,95 @@
+# What is missing from the evaluation that the search does not repair? (2026-12-17)
+
+The evaluator undercounts pressure on the king. It records only whether a piece touches the king zone, gives the queen nothing, and ignores how many pieces attack together or which squares beside the king are left undefended. A correction for this still lowers the error after a search to depth 8 or 10, and it predicts how real games of v0.8.1 against two other engines go on. Whether it gains Elo is not known. One change with a similar offline gain won nothing in games, so only a match can decide.
+
+No engine code was changed and no game was played. Plan for the candidate: `docs/superpowers/plans/2026-12-17-king-pressure.md`.
+
+## Data and method
+
+The positions are the 41,045 of the TEMPO audit, which already carry a Stockfish 19 score at depth 16 (`2026-12-08-reference-label-audit-data/labels.tsv`). Nothing was labelled again. The error is the mean squared difference between the expected score from Vex and from Stockfish, with the scale fitted each time. Intervals are 95 percent and resample games. The second source is the 200 external games of #414.
+
+The rules were written before each computation and are in [RULES.md](2026-12-17-king-pressure-evidence-data/RULES.md), including the steps that were added later. Errors below are in millionths, and negative is better.
+
+## Can an offline error be trusted?
+
+Six earlier evaluation changes have known game results, so they were scored first.
+
+| Change | Elo in games | Static score | After a depth-8 search |
+|---|---|---|---|
+| Blocked passer (#475, accepted) | +16.2 (+6.9 to +25.5) | -179 (-274 to -79) | **-153 (-268 to -45)** |
+| Queen king-zone weight (#472) | -5.0 (-16.5 to +6.4) | -146 (-179 to -115) | -30 (-119 to +62) |
+| Queen pawn threat (#470) | -7.1 (-18.8 to +4.5) | -2 (-5 to +1) | not run |
+| Drawish endgame scaling (#469) | -3.9 +/- 6.4, H0 | -158 (-235 to -92) | **-279 (-377 to -196)** |
+| King weights before the CLOP bake | -12.5 (-24.0 to -1.1) | +374 (+310 to +438) | +77 (-49 to +201) |
+| Rook behind passer predicate (#386) | -24.4 +/- 8.5 | +46 (+10 to +82) | 0 (-79 to +80) |
+
+The static score calls #472 and #469 improvements, and neither gained in games. After a search #472 is no longer a clear improvement, but #469 still is. Asking for an interval wholly below zero after a search would have passed the accepted change and stopped three of the other four that were searched. The conclusion fixed in advance for that case applies: **the measure can reject a candidate, and it cannot rank candidates or promise Elo.**
+
+## Does selective search create the error?
+
+The same 5,864 positions were searched with the production search and with null move, reverse futility, razoring, futility, late move pruning, late move reduction and SEE pruning switched off.
+
+| Search | Error | Mean nodes |
+|---|---:|---:|
+| No search | 32,182 | |
+| Production, depth 6 | 17,000 | 5,944 |
+| Production, depth 8 | 14,654 | 20,806 |
+| Production, depth 10 | 12,372 | 138,461 |
+| Unpruned, depth 6 | 14,801 | 180,185 |
+
+Pruning does cost accuracy at equal depth: 2,199 (1,804 to 2,632) at depth 6. The production search buys that back with two more plies at about a ninth of the nodes. On these positions the selective rules are a good trade, and nothing here supports loosening them.
+
+The external games point the same way. In the 85 losses to chess22k, its score goes from below +1 to +3 over a median of 9 Vex moves, and 22 of the 85 contain a single step of 200 cp or more. Most of these games drift away. The hidden refutation of #519 is real and not the usual pattern.
+
+## Which knowledge is missing?
+
+Feature families were fitted on top of the Vex score, with five folds split by game. Gains are on positions the fit had not seen.
+
+| Family | Static | After depth 8 | After depth 10 (5,864 positions) |
+|---|---:|---:|---:|
+| Refit of the existing terms | 1,359 | 675 | 440 |
+| King pressure and safe checks, beyond the refit | 796 | **157** (115 to 200) | **124** (37 to 214) |
+| Piece quality, beyond the refit | 363 | 139 (95 to 183) | 107 (14 to 197) |
+| Pawn structure, beyond the refit | 443 | 138 (91 to 186) | 91 (10 to 181) |
+| Passers, beyond the refit | 417 | 51 (17 to 87) | -6 (-70 to 56) |
+| Threats, beyond the refit | 448 | 16 (0 to 31) | -56 (-128 to 11) |
+
+Threat terms look valuable on the static score and the search already finds nearly all of it, which fits the result of #470. Passer terms, including the distance of the kings, do not survive depth 10.
+
+The largest gain is the refit of terms that exist. It is spread over material, mobility, king, pawn and passer weights with no single source. That is a statement about parameter quality. Acting on it would need a new broad fit on reference labels. The earlier campaign (#481) failed on game labels, so it says nothing for or against that route.
+
+Inside the king family the checks were not the main part:
+
+| Terms alone, after depth 8 | Gain |
+|---|---:|
+| Queen touches the king zone (the idea of #472) | 29 |
+| Safe checks by all four pieces | 53 |
+| Extra attackers, hits beside the king and undefended squares beside the king, middlegame only | **188** (140 to 238) |
+| The same three with fixed weights 12, 5 and 3 | **185** (135 to 239), and 164 (75 to 248) after depth 10 |
+
+This split was chosen after looking at the data, so it is a description and not a test.
+
+## Does it show in real games?
+
+For about 9,100 positions before a Vex move in the 200 external games, the opponent's score four Vex moves later was regressed on Vex's own score and on the corrections. Nothing but one coefficient per correction was fitted on these games. The opponent's score was used because scores Vex printed up to v0.8.1 can come from discarded iterations.
+
+| Correction | Coefficient | chess22k | Carballo |
+|---|---|---:|---:|
+| King pressure, three terms | +0.84 (+0.50 to +1.21) | +0.98 | +0.76 |
+| King centralisation | +0.81 (+0.12 to +1.51) | +1.25 | +0.39 |
+
+A coefficient of 1 means that the later score moves by the full correction. Both hold against both engines. King pressure has the larger effect by the rule set beforehand, 12.7 cp against 7.7 cp per standard deviation. King centralisation (worse in the middlegame and better in the endgame than the king tables say) is the runner-up. It corrects existing tables and adds no knowledge.
+
+The corrections of the refit and of the other families predict the later score as well. This test shows that the corrections carry over to real games. It does not show that a structural term is better than a refit.
+
+## Limits
+
+- The labelled positions come from self-play of builds before v0.7.0. The sample favours rare kinds of position by design and was not weighted back.
+- The reference is one engine at depth 16.
+- The corrections were added to finished search scores. A term inside the evaluator also changes pruning, and nothing here measures that.
+- Three terms and their weights were chosen on the same positions. Only the external games are independent.
+- #469 shows that a clear offline gain can be worth nothing.
+
+## Reproduction
+
+The scripts take their folders as arguments. `build.sh` compiles fixed commits, `SearchDump.java` runs the searches and `FeatureDump.java` writes the features, with a check that swapping colours negates every one. `controls.py` and `controls8.py` give the first table, `step2.py` the second, `families.py` the third, `split.py`, `mini.py` and `frozen.py` the fourth, and `step7.py` and `step8.py` the last. The searches ran as two to eight single-threaded processes at low priority. Their raw outputs are not kept, since the scripts rebuild them.
