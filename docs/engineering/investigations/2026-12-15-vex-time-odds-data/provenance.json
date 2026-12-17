@@ -1,0 +1,140 @@
+{
+  "schema": "fixed-count-provenance/1",
+  "authoritative": true,
+  "authoritative_reason": "Native Windows, the platform CLAUDE.md section 6 requires for deciding runs.",
+  "launcher": {
+    "file": "fixed_count_match.py",
+    "sha256": "7e61204f0407abdbded5c2c8703633303bd4302acfb78c18bd423501ebf4c6f5",
+    "git_commit": "fatal: not a git repository (or any of the parent directories): .git"
+  },
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.13.8",
+    "wsl": false,
+    "wsl_distro": null
+  },
+  "java_version_line": "NOTE: Picked up JDK_JAVA_OPTIONS: -Xms256m -Xmx512m -XX:-UsePerfData",
+  "cutechess_version_line": "cutechess-cli 1.5.1",
+  "engines": {
+    "new": {
+      "file": "engine-uci-0.8.1.jar",
+      "sha256": "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843"
+    },
+    "old": {
+      "file": "engine-uci-0.8.1.jar",
+      "sha256": "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843"
+    }
+  },
+  "opening_book": {
+    "file": "noob_3moves.epd",
+    "sha256": "2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347"
+  },
+  "parameters": {
+    "tc": "6+0.06 vs 60+0.6",
+    "games": 400,
+    "seed": 386587536,
+    "concurrency": 6,
+    "engine_threads": 1,
+    "opening_order": "random",
+    "new_jvm_args": [
+      "-Dvex.time.diagnostics=true"
+    ],
+    "old_jvm_args": [
+      "-Dvex.time.diagnostics=true"
+    ],
+    "new_options": [
+      "Hash=64",
+      "EvalType=Classical",
+      "OwnBook=false",
+      "SyzygyOnline=false"
+    ],
+    "old_options": [
+      "Hash=64",
+      "EvalType=Classical",
+      "OwnBook=false",
+      "SyzygyOnline=false"
+    ]
+  },
+  "argument_array_sha256": "5a692d8ef402f02d9d01f216c075e7abef63050754f2264b801fa4c075b1cbb5",
+  "host": {
+    "cpu_count": 16,
+    "mem_total_kb": null,
+    "swap_total_kb": null,
+    "loadavg": null,
+    "pressure_cpu": null,
+    "pressure_memory": null
+  },
+  "started_utc": "2026-12-17T05:02:31Z",
+  "finished_utc": "2026-12-17T06:53:04Z",
+  "exit_code": 0,
+  "cutechess": {
+    "file": "cutechess-cli.exe",
+    "sha256": "8889f9582dc688c567704cf083f6025baf77f791cde903698c70b3420caf5d7e"
+  },
+  "nnue_preflight": {
+    "new": {
+      "schema": "nnue-preflight/1",
+      "result": "pass",
+      "java": "java",
+      "jvm_args": [
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-Dvex.time.diagnostics=true"
+      ],
+      "jar": "engine-uci-0.8.1.jar",
+      "jar_sha256": "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843",
+      "options": [
+        "Threads=1",
+        "Hash=64",
+        "EvalType=Classical",
+        "OwnBook=false",
+        "SyzygyOnline=false"
+      ],
+      "advertised_strict_nnue": true,
+      "readyok": true,
+      "nnue_file": null,
+      "nnue_sha256": null,
+      "pinned_uuid": null,
+      "uuid_reported": null,
+      "provenance": "not-applicable"
+    },
+    "old": {
+      "schema": "nnue-preflight/1",
+      "result": "pass",
+      "java": "java",
+      "jvm_args": [
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-Dvex.time.diagnostics=true"
+      ],
+      "jar": "engine-uci-0.8.1.jar",
+      "jar_sha256": "360c6b38178b38878960a28550e3e1341d5eca85698c3c11cbcfcb08c9663843",
+      "options": [
+        "Threads=1",
+        "Hash=64",
+        "EvalType=Classical",
+        "OwnBook=false",
+        "SyzygyOnline=false"
+      ],
+      "advertised_strict_nnue": true,
+      "readyok": true,
+      "nnue_file": null,
+      "nnue_sha256": null,
+      "pinned_uuid": null,
+      "uuid_reported": null,
+      "provenance": "not-applicable"
+    }
+  },
+  "nnue_network_unchanged_after_run": true,
+  "completion": {
+    "state": "COMPLETE_CAP",
+    "games": 400,
+    "abandoned": 0,
+    "unterminated": 0,
+    "complete_pairs": 200,
+    "reasons": [],
+    "notes": []
+  }
+}

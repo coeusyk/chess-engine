@@ -1,0 +1,139 @@
+{
+  "schema": "time-odds-result/1",
+  "valid": true,
+  "invalid_reasons": [],
+  "caveats": [],
+  "elo_new_minus_old": {
+    "observations": 200,
+    "score": 0.08625,
+    "elo": -410.02731448824204,
+    "elo_95_low": -459.14605305748825,
+    "elo_95_high": -370.2627969488149,
+    "interval_basis": "nominal fixed-sample normal approximation; not corrected for sequential stopping; sample variance (n - 1)",
+    "wins": 6,
+    "draws": 57,
+    "losses": 337,
+    "pair_scores": {
+      "0.0": 140,
+      "0.25": 52,
+      "0.5": 7,
+      "0.75": 1,
+      "1.0": 0
+    },
+    "unpaired_games": 0,
+    "cancelled_games": 0
+  },
+  "average_loss_per_doubling": {
+    "nominal_clock": {
+      "factor": 10.0,
+      "doublings": 3.322,
+      "loss": 123.4,
+      "loss_95_low": 111.5,
+      "loss_95_high": 138.2
+    },
+    "measured_time_per_move": {
+      "factor": 10.12,
+      "doublings": 3.339,
+      "loss": 122.8,
+      "loss_95_low": 110.9,
+      "loss_95_high": 137.5
+    },
+    "measured_nodes_per_search": {
+      "factor": 9.86,
+      "doublings": 3.301,
+      "loss": 124.2,
+      "loss_95_low": 112.2,
+      "loss_95_high": 139.1
+    }
+  },
+  "clock_use": {
+    "NEW": {
+      "moves": 24147,
+      "seconds": 3449.9,
+      "mean_seconds_per_move": 0.1429,
+      "mean_share_of_clock": 0.885,
+      "mean_depth": 11.84
+    },
+    "OLD": {
+      "moves": 24850,
+      "seconds": 35937.9,
+      "mean_seconds_per_move": 1.4462,
+      "mean_share_of_clock": 0.915,
+      "mean_depth": 15.29
+    }
+  },
+  "time_losses": {},
+  "time_diag": {
+    "NEW": {
+      "searches": 24147,
+      "unreadable_lines": 0,
+      "nodes": 1404831798,
+      "search_seconds": 3440.8,
+      "nodes_per_search": 58178,
+      "nodes_per_second": 408285,
+      "searches_per_move": 1.0,
+      "outside_search_seconds_per_move": 0.0004
+    },
+    "OLD": {
+      "searches": 24850,
+      "unreadable_lines": 0,
+      "nodes": 14251943986,
+      "search_seconds": 35929.8,
+      "nodes_per_search": 573519,
+      "nodes_per_second": 396661,
+      "searches_per_move": 1.0,
+      "outside_search_seconds_per_move": 0.0003
+    }
+  },
+  "terminations": {
+    "normal": 400
+  },
+  "sensitivity": {
+    "without_time_loss_pairs": {
+      "observations": 200,
+      "score": 0.08625,
+      "elo": -410.02731448824204,
+      "elo_95_low": -459.14605305748825,
+      "elo_95_high": -370.2627969488149,
+      "interval_basis": "nominal fixed-sample normal approximation; not corrected for sequential stopping; sample variance (n - 1)",
+      "wins": 6,
+      "draws": 57,
+      "losses": 337,
+      "pair_scores": {
+        "0.0": 140,
+        "0.25": 52,
+        "0.5": 7,
+        "0.75": 1,
+        "1.0": 0
+      },
+      "unpaired_games": 0,
+      "cancelled_games": 0
+    },
+    "without_first_pairs": {
+      "observations": 194,
+      "score": 0.08891752577319588,
+      "elo": -404.22812922385765,
+      "elo_95_low": -453.16133243469227,
+      "elo_95_high": -364.5364858471104,
+      "interval_basis": "nominal fixed-sample normal approximation; not corrected for sequential stopping; sample variance (n - 1)",
+      "wins": 6,
+      "draws": 57,
+      "losses": 325,
+      "pair_scores": {
+        "0.0": 134,
+        "0.25": 52,
+        "0.5": 7,
+        "0.75": 1,
+        "1.0": 0
+      },
+      "unpaired_games": 0,
+      "cancelled_games": 0
+    }
+  },
+  "host": {
+    "free_memory_min_mib": 6808.0,
+    "cpu_mean_pct": 47.3,
+    "cpu_max_pct": 85.113,
+    "samples": 201
+  }
+}

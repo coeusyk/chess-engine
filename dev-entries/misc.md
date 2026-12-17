@@ -266,3 +266,47 @@
 **Broke / Fixed:** Nine pinned expectations changed (eight moves and one node count), and one mate test allows a warm search to stop at a mate in seven. The same test requires that the search still finds the mate in six when it goes on. Each new move was checked with Syzygy.
 
 **Measurements:** The file equals one built from Syzygy and one from `kpk_solve.py`. Wrong first moves in 300 new random positions: 10 before, 0 now. In the 286 that do not repeat an earlier position: 7 before, 0 now. Won endings converted in games at 200,000 nodes: 158 of 166 before, 166 now. Median native time ratio at depth 13: 0.990. Start to `readyok`: 343 ms before, 345 ms now. Details: `docs/engineering/investigations/2026-12-15-kpk-bitbase.md`.
+
+### [2026-12-15] Tenfold efficiency investigation accepted, time-odds match prepared
+
+**Built:** the investigation report and the protocol of one match, the published v0.8.1 at 6+0.06 against itself at 60+0.6. The run folder is prepared with both argument manifests. No engine or repository tool change, and no game played.
+
+**Decisions Made:**
+
+- The report is accepted as a completed exploratory investigation. Ten times the single-thread throughput is closed as an active goal. The smaller optimization findings stay in the report, and no backlog is created from them.
+- The match measures how Vex's own strength depends on its clock. It has no continuation or funding threshold. The earlier proposal to stop above a loss of 402 Elo is withdrawn, because chess22k's lead sets no ceiling on what an evaluation could gain.
+- Games are played without adjudication, because the usual resign rule would trust the shallow scores of the short-clock side.
+
+**Broke / Fixed:** Cute Chess applies `-each` after the engine groups, so `-each tc=` would replace both clocks. The driver sets `tc=` per engine and removes `-each`.
+
+**Measurements:** None yet. Expected cost is about 2 hours (estimate). Details: `docs/engineering/investigations/2026-12-15-tenfold-efficiency-research.md` and `docs/superpowers/plans/2026-12-15-vex-time-odds-match.md`.
+
+### [2026-12-17] Time-odds match played
+
+**Built:** the report and a portable copy of the data. The match ran once, with the approved settings and validity rules.
+
+**Decisions Made:**
+
+- A game client stayed open during the match as an approved condition, and its CPU use was sampled once a minute. Another development session also ran work in WSL for 24 minutes without knowing about the match. Both are reported, and the result uses all 400 games.
+- The owner accepted the match as valid and complete.
+- The data folder holds the compressed logs and a script that rebuilds the reported statistics.
+- The efficiency investigation is repriced with Vex's own slope. At 123.4 Elo per doubling, a transferred gain of 250 Elo is worth about 4.1x and no longer 10.9x. The report recommends stopping active work on the tenfold challenge and not running its second experiment. The owner accepted that reassessment. The learned-evaluation route is less plausible and has not been falsified.
+
+**Broke / Fixed:** The analysis script assigned moves to a side by counting PGN comments. Cute Chess writes none for a move played without a search, so the sides swapped for the rest of the game and the smoke pair failed its time ratio check. The script now counts moves and has a regression check. The smoke games were analysed again without a replay. The score never depended on this code.
+
+**Measurements:** 6 wins, 57 draws and 337 losses for the short clock: -410 Elo (-459 to -370), on average 123 Elo per doubling. Time per move ratio 10.12, reported node ratio 9.86, no time loss, 1 h 51 min. Details: `docs/engineering/investigations/2026-12-15-vex-time-odds.md`.
+
+### [2026-12-17] External methods pass, tenfold research track closed
+
+**Built:** an addendum on techniques from outside chess programming. Literature only.
+
+**Decisions Made:**
+
+- The owner had deferred permanent closure until this pass was done, and accepted the addendum afterwards.
+- The tenfold research track is permanently closed. That covers Challenge A (the same tree in a tenth of the time) and Challenge B (the same strength on a tenth of the time). It is a decision to stop on the evidence and no proof that a tenfold improvement is impossible.
+- Vectorized search on one core, learned control of alpha-beta and interval or dual bounds stay undetermined.
+- No follow-up work, issue or experiment was created.
+
+**Broke / Fixed:** The earlier study had dropped best-first search on the ground that published attempts lost to alpha-beta, and its report did not say so. In one published Othello comparison alpha-beta needed about 5 to 14 times more time to draw level with such a search. The addendum corrects the reason. The idea still does not fit an engine with a fast evaluation and strong pruning. A policy network without search had not been assessed. It is a different design from NNUE, and it would need a large trained network.
+
+**Measurements:** No new ones. In the existing match logs, earlier iterations hold 43 percent of the reported nodes at both clocks. Details: `docs/engineering/investigations/2026-12-17-tenfold-external-methods.md`.
