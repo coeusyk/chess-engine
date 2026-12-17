@@ -124,11 +124,23 @@ class MateTtRepetitionRegressionTest {
         assertEquals(10, warmResult.depthReached());
         assertEquals(11, warmResult.principalVariation().size());
 
-        // Same-history warm repeat still mates. Iterative deepening stops at the first mate it proves, and with the king
-        // and pawn table that is a mate in seven at depth 11 (a mate in six at depth 10 before).
+        // Same-history warm repeat still mates and avoids the trap. Iterative deepening stops at the first mate it proves,
+        // and with the king and pawn table that is a mate in seven at depth 11 (a mate in six at depth 10 before).
         warmTable.incrementGeneration();
         SearchResult repeatResult = newConfiguredSearcher(warmTable).iterativeDeepening(replayThroughPly(109), 13);
         assertForcedMate(replayThroughPly(109), repeatResult, 13, "repeat search");
+
+        // The longer mate is only where that search stopped. The table must not hide the mate in six: from the same warm
+        // state, a repeat that accepts nothing longer finds it within the same depth.
+        TranspositionTable sameWarmTable = warmTableAcrossBlackTurns(93, 109);
+        sameWarmTable.incrementGeneration();
+        newConfiguredSearcher(sameWarmTable).iterativeDeepening(replayThroughPly(109), 13);
+        sameWarmTable.incrementGeneration();
+        Searcher untilMateInSix = newConfiguredSearcher(sameWarmTable);
+        untilMateInSix.setMateLimit(6);
+        SearchResult limitedResult = untilMateInSix.iterativeDeepening(replayThroughPly(109), 13);
+        assertForcedMate(replayThroughPly(109), limitedResult, 11, "repeat search until a mate in six");
+        assertEquals(MATE_SCORE - 11, limitedResult.scoreCp());
 
         // Same-history cold control agrees on the winning move and mate distance.
         SearchResult coldResult = newConfiguredSearcher(new TranspositionTable(64))

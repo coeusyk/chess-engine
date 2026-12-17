@@ -263,6 +263,6 @@
 
 **Decisions Made:** The file is embedded because solving at startup takes 0.3 to 0.4 s, about as long as the engine start. The bonus is 400 cp and not the 600 cp of the probe: with 600 a won pawn ending could score above the queen ending it leads to. The table holds win or draw only, so the fifty-move rule and repetition stay with the search. No strength claim is made.
 
-**Broke / Fixed:** Nine pinned expectations changed (eight moves and one node count), and one mate test allows a warm search a mate in seven. Each new move was checked with Syzygy.
+**Broke / Fixed:** Nine pinned expectations changed (eight moves and one node count), and one mate test allows a warm search to stop at a mate in seven. The same test requires that the search still finds the mate in six when it goes on. Each new move was checked with Syzygy.
 
-**Measurements:** The file equals one built from Syzygy and one from `kpk_solve.py`. Wrong first moves in 300 fresh positions: 10 before, 0 now. Won endings converted in games at 200,000 nodes: 158 of 166 before, 166 now. Median native time ratio at depth 13: 0.990. Start to `readyok`: 343 ms before, 345 ms now. Details: `docs/engineering/investigations/2026-12-15-kpk-bitbase.md`.
+**Measurements:** The file equals one built from Syzygy and one from `kpk_solve.py`. Wrong first moves in 300 new random positions: 10 before, 0 now. In the 286 that do not repeat an earlier position: 7 before, 0 now. Won endings converted in games at 200,000 nodes: 158 of 166 before, 166 now. Median native time ratio at depth 13: 0.990. Start to `readyok`: 343 ms before, 345 ms now. Details: `docs/engineering/investigations/2026-12-15-kpk-bitbase.md`.

@@ -2,7 +2,7 @@
 
 The [retained-state study](2026-12-15-retained-state-endgames.md) showed that Vex scores drawn and won king and pawn endings almost alike. This change gives the Classical evaluator the exact outcome of that ending.
 
-**Result.** The table agrees with Syzygy on every legal position. Wrong first moves fell from 10 to 0 in 300 fresh positions. In games from the 166 won ones, all were converted into a won ending, against 147 and 158 before. Startup time and time to depth did not get worse. No strength match was played and no Elo gain is claimed.
+**Result.** The table agrees with Syzygy on every legal position. Wrong first moves fell from 10 to 0 in 300 new random positions, and from 7 to 0 in the 286 of them that do not repeat an earlier position. In games from the 166 won ones, all were converted into a won ending, against 147 and 158 before. Startup time and time to depth did not get worse. No strength match was played and no Elo gain is claimed.
 
 ## Design
 
@@ -38,14 +38,17 @@ First moves from empty tables, judged by Syzygy:
 
 | Positions | Nodes | Wrong before | Wrong now |
 |---|---:|---:|---:|
-| 300 fresh, one saving move | 200,000 | 10 | 0 |
-| 240 fresh with four pieces and a capture into the ending | 200,000 | 0 | 0 |
+| 300 new random, one saving move | 200,000 | 10 | 0 |
+| 286 of these, disjoint from the earlier study | 200,000 | 7 | 0 |
+| 240 new with four pieces and a capture into the ending | 200,000 | 0 | 0 |
 | 300 of the earlier study | 2,000,000 | 8 | 0 |
 | 200 lines of the earlier study, five starting states | 2,000,000 | 12 to 17 | 0 |
 
 In the four-piece positions the moves were right before as well. The scores were not: drawn positions reached 283 cp, and all 33 are now 0.
 
-The 300 fresh positions were then played to the end against a Syzygy opponent that chooses the longest resistance.
+The 300 new positions were sampled without checking them against the earlier study. Up to colour reversal and file mirroring, 12 of them had been seen there: draws 1, 72 and 113 and wins 194, 228 and 255 among its 300 positions, and draws 62 and 243 and wins 52, 92, 103 and 134 somewhere in its 200 lines. Draws 186 and 250 repeat draws 74 and 163. Without these 14 rows, 286 positions remain, 127 draws and 159 wins. The 240 positions with four pieces do not overlap. Neither the table nor the bonus was fitted to any of them.
+
+The 300 new positions were then played to the end against a Syzygy opponent that chooses the longest resistance.
 
 | Nodes per move | Engine | Draws held | Left the pawn ending with a win | Mated |
 |---:|---|---:|---:|---:|
@@ -53,6 +56,8 @@ The 300 fresh positions were then played to the end against a Syzygy opponent th
 | 20,000 | now | 134 of 134 | 166 of 166 | 165 |
 | 200,000 | before | 134 of 134 | 158 of 166 | 157 |
 | 200,000 | now | 134 of 134 | 166 of 166 | 166 |
+
+In the 286 disjoint positions all 127 draws were held in every run. Of the 159 wins, 142 left the pawn ending with a win before and 159 now at 20,000 nodes, and 152 and 159 at 200,000 nodes. These counts come from the same recorded games.
 
 The one game that was not mated at 20,000 nodes ended by the fifty-move rule with queen against king. Both engines have such a case.
 
@@ -92,7 +97,7 @@ The table is loaded before `readyok`, so the first search does not wait for it.
 
 - **Pinned moves.** Eight moves in `SearchRegressionTest` changed. Syzygy confirms that each new move keeps the outcome. Five of the positions are draws, where every saving move now scores 0.
 - **Node count.** One row in `NodeCountRegressionTest` changed. The old move e2e4 gave the win away and the new move Kd2 keeps it.
-- **Mate after a warm search.** In `MateTtRepetitionRegressionTest` the first and the cold search still find mate in six. The repeated search now stops at a mate in seven. The line is played out and ends in mate, and the trap that the test guards against is still avoided. The limit for this search went from 11 to 13 half-moves.
+- **Mate after a warm search.** In `MateTtRepetitionRegressionTest` the first and the cold search still find mate in six. The repeated search now stops at a mate in seven. The line is played out and ends in mate, and the trap that the test guards against is still avoided. The limit for this search went from 11 to 13 half-moves. This is where the search stops and not what the table hides: from the same warm state, a repeat that goes on until it has a mate in six finds it at depth 12, and the test now requires that. The distance at which a warm search stops also varies on develop. Over 17 settings of hash size, warm-up length and contempt, 8 of 51 warm searches there stopped at the mate in seven, against 11 of 51 with the table. All 17 cold searches of each build found the mate in six, and no search chose the trap.
 
 ## Limits
 

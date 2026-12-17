@@ -1,7 +1,7 @@
-"""Plays fresh king and pawn endings to the end against a Syzygy opponent. The engine converts wins and holds draws.
+"""Plays king and pawn endings to the end against a Syzygy opponent and counts the wins converted and the draws held.
 
 The opponent of a win resists longest (largest distance to zeroing after its move, promotion endings included), the opponent of a draw
-keeps the most moves losing for the engine. A game ends by the rules of chess. Usage: python play.py SYZYGY_DIR JAR NODES [CLOCK] < positions"""
+keeps the most moves losing for the engine. A game ends by the rules of chess. Usage: python play.py SYZYGY_DIR JAR NODES < positions"""
 import random, sys, time, chess, chess.engine, chess.syzygy
 tb, jar, nodes = chess.syzygy.open_tablebase(sys.argv[1]), sys.argv[2], int(sys.argv[3])
 rng = random.Random(7); res = {}; slow = []; lost = []
