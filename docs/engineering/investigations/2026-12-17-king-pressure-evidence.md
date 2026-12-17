@@ -2,7 +2,7 @@
 
 The evaluator undercounts pressure on the king. It records only whether a piece touches the king zone, gives the queen nothing, and ignores how many pieces attack together or which squares beside the king are left undefended. A correction for this still lowers the error after a search to depth 8 or 10, and it predicts how real games of v0.8.1 against two other engines go on. Whether it gains Elo is not known. One change with a similar offline gain won nothing in games, so only a match can decide.
 
-The candidate was then implemented on the local branch `feat/king-pressure` (`a26b6223`) and stopped at its first gate, see "Result of the gates". No game was played. Plan for the candidate: `docs/superpowers/plans/2026-12-17-king-pressure.md`.
+The candidate was then implemented (`a26b6223`), stopped at its first gate and was rejected on 2026-12-17, see "Result of the gates" and "Disposition". Its code is not in develop and is kept under the tag `archive/king-pressure-rejected`. No game was played. Plan for the candidate: `docs/superpowers/plans/2026-12-17-king-pressure.md`.
 
 ## Data and method
 
@@ -108,7 +108,7 @@ The first two come from one game, a bishop ending without queens at phase 2 of 2
 
 By the rule written beforehand, a case is a degradation if a mate, win or draw is lost at the deeper probe, and an unclear case counts as one too. The ply 123 mate is not lost, but it is a real cost: the test asks for it by depth 14, and the candidate needs depth 16 and about 19 times the nodes (302,739 against 15,626). The ply 109 case was not probed deeper and therefore counts as a degradation. Whether the candidate would still find the mate in six there when the search goes on is not known. Together they show slower mate discovery in one ending. How common that is elsewhere was not measured.
 
-**The comparison on 3,000 mate positions was not completed.** Both builds were to search each position at depth 10. One develop process stayed on a single position for more than two hours, and the run was stopped. Some of these positions have many queens, where the capture search grows without a useful limit, and the script had no node limit per position. No result was computed and the partial outputs were not read. Whether the candidate loses mates in general is therefore open.
+**The comparison on 3,000 mate positions was not completed.** Both builds were to search each position at depth 10. One of the eight processes, a develop one, stayed on a single position for about two and a half hours, and the run was stopped by hand. That position is a capped observation: its search took longer than the time it was given, and nothing else is known about it. Some of these positions have many queens, where the capture search grows very large, and the script had no node or time limit. The other seven processes had ended by then, but no comparison was computed and their outputs were not read. Whether the candidate loses mates in general is therefore open.
 
 **Two faults in the gate itself.** The rule "no existing assertion may fail" includes exact node counts, which nearly every evaluation change moves, so the gate was close to impossible to pass as written. The mate comparison needed a node limit. Neither was repaired after the fact, because the gates were to be run once.
 
@@ -120,6 +120,23 @@ By the rule written beforehand, a case is a degradation if a mate, win or draw i
 
 The reviewer would close the candidate under the frozen plan.
 
+## Disposition
+
+**Rejected on 2026-12-17 and closed.** The reasons are the failed qualification that was fixed beforehand and the slower mate discovery at ply 123, about 19 times the nodes. The offline error gate, the speed gate and all matches were not run. The weights were not changed and no other variant follows from this work.
+
+Two conclusions are not supported and are not drawn:
+- The implementation is not shown to be wrong. It equals the frozen definition on every position checked.
+- The candidate is not shown to be weaker. No game was played.
+
+The king-pressure hypothesis and the offline screening method both stay exploratory. This rejection does not show that either is invalid.
+
+## Lessons for later experiments
+
+- **Exact node counts belong to changes that should keep the tree.** For a change to the evaluation a different tree is expected, so an unchanged node count is no general requirement. Here it was made one by accident.
+- **A changed search shape is not a defect by itself.** A severe tactical regression has to be assessed on its own, with its size stated. The ply 123 mate is such a case, and the moved node counts are not.
+- **Diagnostic searches need limits that are enforced,** one per position and one for the whole run. A position that reaches its limit is reported as capped and is not dropped or read as a result.
+- **The screen at 60+0.6 in the plan rejects many equal candidates.** At about 11.5 Elo standard error, a candidate of equal strength passes only about 54 times in 100. It was written for this candidate and is not adopted as a rule for the project.
+
 ## Reproduction
 
-The scripts take their folders as arguments. `build.sh` compiles fixed commits, `SearchDump.java` runs the searches and `FeatureDump.java` writes the features, with a check that swapping colours negates every one. `controls.py` and `controls8.py` give the first table, `step2.py` the second, `families.py` the third, `split.py`, `mini.py` and `frozen.py` the fourth, and `step7.py` and `step8.py` the last. `pick9.py`, `gates9.sh` and `gates9.py` hold the gates, `CountCheck.java` the comparison of the counts, `redundancy.py` the overlap with existing terms and `MateTrace.java` the ply 123 probe. The searches ran as two to eight single-threaded processes at low priority. Their raw outputs are not kept, since the scripts rebuild them.
+The scripts take their folders as arguments. `build.sh` compiles fixed commits, `SearchDump.java` runs the searches and `FeatureDump.java` writes the features, with a check that swapping colours negates every one. `controls.py` and `controls8.py` give the first table, `step2.py` the second, `families.py` the third, `split.py`, `mini.py` and `frozen.py` the fourth, and `step7.py` and `step8.py` the last. `pick9.py`, `gates9.sh` and `gates9.py` hold the gates, `CountCheck.java` the comparison of the counts, `redundancy.py` the overlap with existing terms and `MateTrace.java` and `PinProbe.java` the deeper probes, with their outputs in `gate1-probes.txt`. `gate1-failures.txt` has the failed assertions, and `plan-first-draft.md` is the plan as first proposed, before the approval added requirements. `CountCheck.java` compiles only against the archived candidate. The searches ran as two to eight single-threaded processes at low priority. Their raw outputs are not kept, since the scripts rebuild them.

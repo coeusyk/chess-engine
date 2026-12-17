@@ -4,6 +4,8 @@
 
 **Status:** approved by the owner on 2026-12-17 for implementation, local commits and the three gates before any game, with the requirements that this revision adds. Pushing, merging and every match need a separate approval.
 
+**Disposition:** closed on 2026-12-17, candidate rejected. Gate 1 failed, and gates 2 to 5 were not run. The gates and rules below are the text committed in `dfefe7b4` before the candidate was built, and they are kept as they were. Later edits are limited to this paragraph, the execution record and one sentence about the old tuning runs. The 60+0.6 screen applies to this candidate only and is not a project rule. The code is kept under the tag `archive/king-pressure-rejected`.
+
 **Goal:** Find out with one small evaluation term, and at most one SPRT, whether counting coordinated pressure on the king makes Vex stronger.
 
 **Architecture:** The mobility pass of `Evaluator` already has every attack bitboard that is needed. It gets two more counters per side. A pure function in `KingSafety` turns them into a middlegame bonus for the attacker, and the tuner calls the same function. The existing attacker table and its weights stay as they are.
@@ -169,5 +171,5 @@ The option lists (Hash 16, Classical) and the resign and draw rules are those of
 
 - **Approved revision and approval reference:** owner approval of 2026-12-17 for Tasks 1 and 2, with added requirements that this revision implements
 - **Slice progress and verification evidence:** Task 1 done in `a26b6223`. Deviations: the board tests read the public `explainEval` line, so `Evaluator.kingPressureMg` was not added, and the tuner holds the term in its own field, because existing tests pin `fixedOffset` to mop-up alone. Task 2, step 1: gate 1 did not pass. Six existing assertions fail (two on mates in one ending, two exact node counts, two sweep guards), and the comparison of 3,000 mate positions was stopped unfinished. Steps 2 and 3 were not run
-- **Outstanding work and next action:** none without the owner's decision. Nothing was retuned
+- **Outstanding work and next action:** none. The owner closed the candidate as rejected on 2026-12-17. Nothing was retuned
 - **Integrated verification and final review status:** gate 1 failed. One independent review by another model is done, its confirmed findings are in the report, and it advises closing the candidate

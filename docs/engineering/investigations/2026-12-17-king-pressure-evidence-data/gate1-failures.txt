@@ -1,0 +1,28 @@
+Failed assertions of the full test run of a26b6223 (Surefire reports of the second run, stack traces left out, one long dash typed as a hyphen).
+
+Test set: coeusyk.game.chess.core.search.MateTtRepetitionRegressionTest
+Tests run: 5, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 55.16 s <<< FAILURE! -- in coeusyk.game.chess.core.search.MateTtRepetitionRegressionTest
+coeusyk.game.chess.core.search.MateTtRepetitionRegressionTest.ply123ForcedKf6AdjudicatesRepetitionWithFullHistoryAndMatesFromFenOnly -- Time elapsed: 36.42 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <99985> but was: <1151>
+
+Test set: coeusyk.game.chess.core.search.NodeCountRegressionTest
+Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.018 s <<< FAILURE! -- in coeusyk.game.chess.core.search.NodeCountRegressionTest
+coeusyk.game.chess.core.search.NodeCountRegressionTest.nodeCountsAreStableForPhase21Pvs -- Time elapsed: 0.018 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Node count drifted for FEN[0]=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 - a search-shape change occurred. If intentional, re-capture golden values; otherwise this is a regression. ==> expected: <5536> but was: <5195>
+
+Test set: coeusyk.game.chess.core.search.SearchSwitchEffectTest
+Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.416 s <<< FAILURE! -- in coeusyk.game.chess.core.search.SearchSwitchEffectTest
+coeusyk.game.chess.core.search.SearchSwitchEffectTest.productionSwitchesGiveTheSameTreeAsTheDefaultConstructor -- Time elapsed: 0.053 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <9579> but was: <6076>
+
+Test set: coeusyk.game.chess.uci.UciApplicationIntegrationTest
+Tests run: 38, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 26.25 s <<< FAILURE! -- in coeusyk.game.chess.uci.UciApplicationIntegrationTest
+coeusyk.game.chess.uci.UciApplicationIntegrationTest.warmTableAndFullPositionHistoryRejectPrematureMateCutoff -- Time elapsed: 4.512 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: UCI ply 109 must report score mate 6: [info depth 1 seldepth 2 score cp 962 nodes 0 nps 0 time 0 hashfull 106 pv d4e5, info depth 2 seldepth 4 score cp 996 nodes 37 nps 0 time 0 hashfull 106 pv e6f5 g3h3, info depth 3 seldepth 5 score cp 1001 nodes 152 nps 0 time 0 hashfull 106 pv e6f6 g3h2 d4f2, info depth 4 seldepth 6 score cp 1078 nodes 574 nps 574000 time 1 hashfull 106 pv e6f5 g3h3 d4f2 h3h2, info depth 5 seldepth 9 score cp 1078 nodes 1474 nps 737000 time 2 hashfull 106 pv e6f5 g3h3 d4f2 h3h2 f2h4, info depth 6 seldepth 11 score cp 1084 nodes 3712 nps 618666 time 6 hashfull 106 pv e6f6 g3h2 d4f2 h2h3 f6e5 h3h2, info depth 7 seldepth 11 score cp 2024 nodes 7911 nps 719181 time 11 hashfull 106 pv f7f5 g3h3 f5f4 h3h2 f4f3 h2g3 f3f2 g3f4, info depth 8 seldepth 13 score cp 1101 nodes 22605 nps 982826 time 23 hashfull 107 pv f7f5 g3h3 e6f6 h3g3 f6e5 g3h3 d4f2 h3h2, info depth 9 seldepth 14 score cp 2028 nodes 26825 nps 958035 time 28 hashfull 109 pv f7f5 g3h2 e6f6 h2h3 f5f4 h3h2 f4f3 h2h3 f3f2 h3g3, info depth 10 seldepth 18 score cp 1570 nodes 65082 nps 793682 time 82 hashfull 112 pv f7f5 g3f4 d4e5 f4e3 f5f4 e3e2 f4f3 e2e3 e5d4 e3d4 f3f2 d4c5 c6d5 c5d4 f2f1q, info depth 11 seldepth 19 score mate 7 nodes 145243 nps 462557 time 314 hashfull 121 pv e6e5 g3h2 f7f5 h2g3 f5f4 g3h2 f4f3 h2g3 f3f2 g3h3 f2f1q h3g3 f1g2, bestmove e6e5 ponder g3h2] ==> expected: <true> but was: <false>
+
+Test set: coeusyk.game.chess.uci.UciInfoLineTest
+Tests run: 5, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 2.490 s <<< FAILURE! -- in coeusyk.game.chess.uci.UciInfoLineTest
+coeusyk.game.chess.uci.UciInfoLineTest.multiPvKeepsEveryLineExceptADiscardedFirstOne -- Time elapsed: 1.101 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: the sweep never discarded a first line ==> expected: <true> but was: <false>
+coeusyk.game.chess.uci.UciInfoLineTest.theLastReportedLineIsTheAnswerWhereverTheSearchIsCut -- Time elapsed: 1.383 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: the sweep never discarded a partial result with another move ==> expected: <true> but was: <false>

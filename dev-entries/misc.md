@@ -311,16 +311,19 @@
 
 **Measurements:** No new ones. In the existing match logs, earlier iterations hold 43 percent of the reported nodes at both clocks. Details: `docs/engineering/investigations/2026-12-17-tenfold-external-methods.md`.
 
-### [2026-12-17] King-pressure evaluation candidate stopped at its first gate
+### [2026-12-17] King-pressure evaluation candidate rejected at its first gate
 
-**Built:** a middlegame term for coordinated pressure on the king (extra attackers, hits beside the king, squares only the king defends) with fixed weights 12, 5 and 3, in core and tuner, on the local branch `feat/king-pressure` (`a26b6223`). It is a strength candidate under #403. Plan, samples and thresholds were committed first (`dfefe7b4`).
+**Built:** a middlegame term for coordinated pressure on the king (extra attackers, hits beside the king, squares only the king defends) with fixed weights 12, 5 and 3, in core and tuner, as commit `a26b6223`. The code is not in develop and is kept under the tag `archive/king-pressure-rejected`. It was a strength candidate under #403. Plan, samples and thresholds were committed first (`dfefe7b4`).
 
 **Decisions Made:**
 
 - The queen king-attack weight stays at 0. The value comes from runs that the Phase 13 log declares invalid, but the only sizeable test of a higher value (#472) gave no gain.
 - Because the counts were chosen on the 41,045 labelled positions, the offline gate was moved to 60,000 independent Lichess positions.
 - No existing assertion was edited. Gate 1 failed on six of them, so the offline error and the native time to depth were not measured and nothing was retuned.
-- The rule of 50 percent over 400 games at 60+0.6 is replaced in the plan by a screen for a loss of 20 Elo or more.
+- The candidate is rejected and closed, for the failed qualification and for a forced mate that needs about 19 times the nodes. This does not show that the implementation is wrong or that it costs strength. The hypothesis and the offline screening method stay exploratory.
+- Exact node counts are a fitting check for changes that should keep the tree, and no general requirement for evaluation changes. Severe tactical regressions are assessed on their own.
+- Diagnostic searches get an enforced limit per position and per run, and capped positions are reported as capped.
+- The plan replaced the rule of 50 percent over 400 games at 60+0.6 with a screen for a loss of 20 Elo or more. It would reject an equal candidate nearly half of the time, and it is not adopted for the project.
 
 **Broke / Fixed:** Two mate tests in one bishop ending fail. One mate in 8 needs depth 16 instead of 13 from a warm table, and one search reports mate in 7 instead of 6. The second was not probed deeper and counts as a degradation by the plan's rule. Two exact node counts and two sweep guards also moved. The gate was close to impossible to pass, since it counted exact node counts as assertions, and its comparison of 3,000 mate positions had no node limit and was stopped unfinished.
 
