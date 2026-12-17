@@ -95,4 +95,4 @@ Source of the first two: the Lichess evaluation database as already stored for t
 
 One run each. No weight, count, sample, depth or threshold is changed afterwards.
 
-Result of step 9: the definition check passed (0 of 41,045 positions differ). Gate 1 failed on six existing assertions. The mate comparison was stopped unfinished, because one position at depth 10 did not end within two hours, and no result was read. The offline error gate was not run. Details are in the report.
+Result of step 9: the definition check passed (0 of 41,045 positions differ). Gate 1 failed on six existing assertions. The mate comparison was aborted by hand, because one position at depth 10 did not end within two hours, and is inconclusive. No limit had been set beforehand and no result was read. The offline error gate was not run. Details are in the report.

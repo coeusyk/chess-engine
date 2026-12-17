@@ -108,7 +108,7 @@ The first two come from one game, a bishop ending without queens at phase 2 of 2
 
 By the rule written beforehand, a case is a degradation if a mate, win or draw is lost at the deeper probe, and an unclear case counts as one too. The ply 123 mate is not lost, but it is a real cost: the test asks for it by depth 14, and the candidate needs depth 16 and about 19 times the nodes (302,739 against 15,626). The ply 109 case was not probed deeper and therefore counts as a degradation. Whether the candidate would still find the mate in six there when the search goes on is not known. Together they show slower mate discovery in one ending. How common that is elsewhere was not measured.
 
-**The comparison on 3,000 mate positions was not completed.** Both builds were to search each position at depth 10. One of the eight processes, a develop one, stayed on a single position for about two and a half hours, and the run was stopped by hand. That position is a capped observation: its search took longer than the time it was given, and nothing else is known about it. Some of these positions have many queens, where the capture search grows very large, and the script had no node or time limit. The other seven processes had ended by then, but no comparison was computed and their outputs were not read. Whether the candidate loses mates in general is therefore open.
+**The comparison on 3,000 mate positions was aborted and is inconclusive.** Both builds were to search each position at depth 10. One of the eight processes, a develop one, stayed on a single position for about two and a half hours, and the run was stopped by hand. No limit had been set beforehand, so this was a manual abort and not a capped observation. Some of these positions have many queens, where the capture search grows very large, and the script had no node or time limit, which is a likely cause and was not checked. The other seven processes had ended by then, but no comparison was computed and their outputs were not read. Whether the candidate loses mates in general is therefore open.
 
 **Two faults in the gate itself.** The rule "no existing assertion may fail" includes exact node counts, which nearly every evaluation change moves, so the gate was close to impossible to pass as written. The mate comparison needed a node limit. Neither was repaired after the fact, because the gates were to be run once.
 
@@ -134,9 +134,30 @@ The king-pressure hypothesis and the offline screening method both stay explorat
 
 - **Exact node counts belong to changes that should keep the tree.** For a change to the evaluation a different tree is expected, so an unchanged node count is no general requirement. Here it was made one by accident.
 - **A changed search shape is not a defect by itself.** A severe tactical regression has to be assessed on its own, with its size stated. The ply 123 mate is such a case, and the moved node counts are not.
-- **Diagnostic searches need limits that are enforced,** one per position and one for the whole run. A position that reaches its limit is reported as capped and is not dropped or read as a result.
+- **Diagnostic searches need limits that are enforced,** one per position and one for the whole run. A position that reaches such a limit is reported as capped and is not dropped or read as a result. A run stopped by hand without a limit is reported as aborted.
 - **The screen at 60+0.6 in the plan rejects many equal candidates.** At about 11.5 Elo standard error, a candidate of equal strength passes only about 54 times in 100. It was written for this candidate and is not adopted as a rule for the project.
 
 ## Reproduction
 
-The scripts take their folders as arguments. `build.sh` compiles fixed commits, `SearchDump.java` runs the searches and `FeatureDump.java` writes the features, with a check that swapping colours negates every one. `controls.py` and `controls8.py` give the first table, `step2.py` the second, `families.py` the third, `split.py`, `mini.py` and `frozen.py` the fourth, and `step7.py` and `step8.py` the last. `pick9.py`, `gates9.sh` and `gates9.py` hold the gates, `CountCheck.java` the comparison of the counts, `redundancy.py` the overlap with existing terms and `MateTrace.java` and `PinProbe.java` the deeper probes, with their outputs in `gate1-probes.txt`. `gate1-failures.txt` has the failed assertions, and `plan-first-draft.md` is the plan as first proposed, before the approval added requirements. `CountCheck.java` compiles only against the archived candidate. The searches ran as two to eight single-threaded processes at low priority. Their raw outputs are not kept, since the scripts rebuild them.
+The scripts take their folders as arguments. `build.sh` compiles fixed commits, `SearchDump.java` runs the searches and `FeatureDump.java` writes the features, with a check that swapping colours negates every one. `controls.py` and `controls8.py` give the first table, `step2.py` the second, `families.py` the third, `split.py`, `mini.py` and `frozen.py` the fourth, and `step7.py` and `step8.py` the last. `pick9.py`, `gates9.sh` and `gates9.py` hold the gates, `CountCheck.java` the comparison of the counts, `redundancy.py` the overlap with existing terms and `MateTrace.java` and `PinProbe.java` the deeper probes, with their outputs in `gate1-probes.txt`. `gate1-failures.txt` has the failed assertions, and `plan-first-draft.md` is the plan as first proposed, before the approval added requirements. `CountCheck.java` compiles only against the archived candidate. The searches ran as two to eight single-threaded processes at low priority.
+
+## What is preserved and what is not
+
+**The original raw search outputs were not preserved.** They were written to temporary storage and are not part of this record. This covers the static scores, the extracted features, the scores and node counts of every fixed-depth search, and the partial outputs of the aborted mate comparison. The tables above are the figures read from them. Running the scripts again would be a new execution with its own outputs, and not a recovery of the original evidence.
+
+Preserved are the rules, the scripts, the hashes of the three gate samples, the failed assertions, and the outputs of the two deeper probes as copied from the runs, with repeated rows grouped. The tag `archive/king-pressure-rejected` holds the candidate with its history. The report in that tag still calls the aborted position a capped observation, and the wording here replaces it.
+
+**The Lichess positions** were not downloaded for this work. They come from a file made earlier for the network trainer, which git ignores:
+
+| Item | Value |
+|---|---|
+| Source | `https://database.lichess.org/lichess_db_eval.jsonl.zst`, read as a stream from its start |
+| Dataset id | `stage1-lichess-evals-2026-12-02-ladder-1p3m-mover-relative` |
+| Manifest written | 2026-12-02 18:20:09 UTC |
+| Rows | 1,300,000, the first usable records of the stream |
+| Local file | `trainer/outputs/datasets/stage1-lichess-ladder-1p3m/stage1.csv`, 73,977,007 bytes |
+| SHA-256 | `52ce9117376f0d4724e02c7b3e4b9701b0569b01ba28a8bac8b94c1afb27fd81`, recomputed on 2026-12-17 and equal to the manifest |
+| Script | `trainer/scripts/acquire_stage1_lichess.py` at trainer commit `ede0394a204222e4aacaa6787a3f1becf7c5eadd`, the same text as in develop |
+| Label | the deepest evaluation stored for the position, first line, relative to the side to move |
+
+The version or date of the Lichess dump itself was not recorded, and neither was its checksum. Lichess updates that file, so a new download may give other rows. The exact samples can only be rebuilt from the local file with the checksum above.
