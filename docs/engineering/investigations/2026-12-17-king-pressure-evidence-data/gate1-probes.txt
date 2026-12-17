@@ -1,0 +1,35 @@
+Outputs of the deeper probes of gate 1, copied from the runs of 2026-12-17. Develop is bdc77be7, the candidate a26b6223.
+Columns: move, score, depth reached, nodes.
+
+MateTrace.java, ply 123: 8/5pk1/2b5/7p/7P/4b1K1/8/8 b - - 17 62, depth limits 13, 14, 15, 16, 17 and 18
+setting      limit     develop                        candidate
+forced warm  13        g7f6  99985  13   15626        g7f6   1121  13   53116
+forced warm  14        g7f6  99985  13   15626        g7f6   1151  14   70474
+forced warm  15        g7f6  99985  13   15626        g7f6   1231  15  187260
+forced warm  16 to 18  g7f6  99985  13   15626        g7f6  99985  16  302739
+forced cold  13 to 18  g7f6  99985  13   74284        g7f6  99985  13   71571
+free   warm  13 to 18  f7f5  99989  10   61916        f7f5  99989  10   14902
+free   cold  13 to 18  f7f5  99989  11  219435        f7f5  99987  11  198442
+
+PinProbe.java, the five positions of NodeCountRegressionTest. Columns: move, score, nodes.
+position  depth  develop               candidate
+1          8     e2e4    25    5536    e2e4    30    5195
+1         10     e2e4    25   17071    e2e4    30   17354
+1         12     g1f3    20   90299    e2e4    26   81028
+1         14     e2e4    28  265586    e2e4    36  266375
+2          8     e1d2   520    1052    e1d2   520    1052
+2         10     e1d2   515    2481    e1d2   515    2481
+2         12     e1d2   508    6239    e1d2   508    6239
+2         14     e1d2   516   12930    e1d2   516   12930
+3          8     b4b2   -48    9579    f6g4   -34    6076
+3         10     b4b2   -33   22680    b4b2   -59   34254
+3         12     b4b2   -17   45202    b4b2   -32   77421
+3         14     b4b2   -21  124012    b4b2   -38  177097
+4          8     a5a6     0    3893    b4f4     0    2866
+4         10     b4f4    26   10432    b4f4    26    6616
+4         12     b4f4    61   39784    b4f4    58   24995
+4         14     b4f4    82   74961    b4f4    86   85701
+5          8     d7d2  1581    1467    d7d2  1564    1338
+5         10     d7d2  1560    5119    d7d2  1570    4339
+5         12     d7d2  1593   16743    d7d2  1631   28739
+5         14     d7d2  1631   98776    d7d2  1655  101047
