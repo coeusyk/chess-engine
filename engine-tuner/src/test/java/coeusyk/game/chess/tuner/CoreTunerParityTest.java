@@ -247,6 +247,26 @@ class CoreTunerParityTest {
         assertParity(fens, "blocked passed pawns", 200);
     }
 
+    /** Pressure on the enemy king with and without queens, for both colours, in the static evaluator and the feature objective. */
+    @Test
+    void kingPressureMatchesTheProductionEvaluator() {
+        List<String> fens = new ArrayList<>(List.of(
+                "6k1/5ppp/8/6NQ/8/8/1B3PPP/6K1 w - - 0 1",
+                "6k1/5ppp/5n2/6NQ/8/8/1B3PPP/6K1 w - - 0 1",
+                "6k1/1b3ppp/8/8/6nq/8/5PPP/6K1 b - - 0 1",
+                "7k/8/8/8/8/8/6Q1/K7 w - - 0 1"));
+        fens.addAll(lopsided("QRNBPP", "qrnbpp", 150, 4701));
+        fens.addAll(lopsided("RRNBPP", "qnbbpp", 150, 4702));
+        assertParity(fens, "king pressure", 250);
+
+        double[] params = EvalParams.extractFromCurrentEval();
+        Board attack = new Board(fens.get(0));
+        PositionFeatures pf = TunerEvaluator.buildFeatures(TunerPosition.from(attack), 0.5f);
+        // 58 middlegame centipawns, counted by hand in KingPressureTest.
+        assertEquals(58 * phaseOf(attack) / 24.0, pf.kingPressure, 1e-4);
+        assertEquals(TunerEvaluator.evaluateStatic(attack, params), pf.eval(params), 3.0);
+    }
+
     @Test
     void positionsWithMopUpMatchTheProductionEvaluator() {
         List<String> positions = mopUpPositions();

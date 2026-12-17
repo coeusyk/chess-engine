@@ -190,6 +190,25 @@ public final class KingSafety {
         return base * EvalParams.KING_SAFETY_SCALE / 100;
     }
 
+    private static final int PRESSURE_EXTRA_ATTACKER = 12;
+    private static final int PRESSURE_RING_HIT = 5;
+    private static final int PRESSURE_WEAK_SQUARE = 3;
+
+    /**
+     * Middlegame bonus for coordinated pressure on the enemy king. The safety table counts each attacking piece once
+     * and gives queens no weight; this adds how many pieces attack together and how much of the king's ring they hold.
+     * The weights are fixed, not tuned (2026-12-17 king-pressure study). Also used by the tuner's evaluator.
+     *
+     * @param attackers knights, bishops, rooks and queens that attack the enemy king zone
+     * @param queen     whether the attacking side has a queen; without one the extra attackers earn nothing
+     * @param ringHits  squares beside the enemy king attacked by those pieces, summed over the pieces
+     * @param weakRing  squares beside the enemy king attacked by anything and defended only by that king
+     */
+    public static int pressure(int attackers, boolean queen, int ringHits, int weakRing) {
+        int extra = queen ? Math.max(0, attackers - 1) : 0;
+        return extra * PRESSURE_EXTRA_ATTACKER + ringHits * PRESSURE_RING_HIT + weakRing * PRESSURE_WEAK_SQUARE;
+    }
+
     private static int attackerPenalty(Board board, boolean white, int kingSq) {
         long zone = white ? WHITE_KING_ZONE[kingSq] : BLACK_KING_ZONE[kingSq];
         long allOcc = board.getWhiteOccupancy() | board.getBlackOccupancy();

@@ -2,6 +2,7 @@ package coeusyk.game.chess.tuner;
 
 import coeusyk.game.chess.core.bitboard.AttackTables;
 import coeusyk.game.chess.core.eval.Attacks;
+import coeusyk.game.chess.core.eval.KingSafety;
 import coeusyk.game.chess.core.eval.Kpk;
 import coeusyk.game.chess.core.eval.MopUp;
 import coeusyk.game.chess.core.models.Board;
@@ -29,7 +30,8 @@ import java.util.List;
  * active (14.2 percent of {@code data/quiet-labeled.epd}).
  *
  * <p>King and pawn against king follows the production table the same way ({@link #kpk}): a draw is 0 without any
- * feature, and a win adds a fixed offset.
+ * feature, and a win adds a fixed offset. King pressure ({@link #kingPressure}) has fixed weights as well and enters
+ * the feature objective as {@link PositionFeatures#kingPressure}.
  */
 public final class TunerEvaluator {
 
@@ -245,7 +247,7 @@ public final class TunerEvaluator {
         mgScore += blocked[0];
         egScore += blocked[1];
 
-        mgScore += kingSafety(pos, params);
+        mgScore += kingSafety(pos, params) + kingPressure(pos);
 
         // --- Bishop pair bonus ---
         int[] bpair = bishopPair(pos, params);
@@ -658,17 +660,55 @@ public final class TunerEvaluator {
         int count = 0;
         while (pieces != 0) {
             int sq = Long.numberOfTrailingZeros(pieces);
-            long attacks = switch (pt) {
-                case Piece.Knight -> Attacks.knightAttacks(sq);
-                case Piece.Bishop -> Attacks.bishopAttacks(sq, allOcc);
-                case Piece.Rook   -> Attacks.rookAttacks(sq, allOcc);
-                case Piece.Queen  -> Attacks.queenAttacks(sq, allOcc);
-                default           -> 0L;
-            };
-            if ((attacks & zone) != 0) count++;
+            if ((pieceAttacks(pt, sq, allOcc) & zone) != 0) count++;
             pieces &= pieces - 1;
         }
         return count;
+    }
+
+    /**
+     * The production king pressure term, White-positive and middlegame only. The weights are those of
+     * {@link KingSafety#pressure}, which are not tuned; only the counts are taken here.
+     */
+    static int kingPressure(PositionData pos) {
+        return pressureOn(pos, false) - pressureOn(pos, true);
+    }
+
+    /** Pressure of the other side on the king of {@code white}. Zero when that king is missing. */
+    private static int pressureOn(PositionData pos, boolean white) {
+        long kingBb = white ? pos.getWhiteKing() : pos.getBlackKing();
+        if (kingBb == 0) return 0;
+        int kingSq = Long.numberOfTrailingZeros(kingBb);
+        long zone = white ? WHITE_KING_ZONE[kingSq] : BLACK_KING_ZONE[kingSq];
+        long ring = AttackTables.KING_ATTACKS[kingSq];
+        long allOcc = pos.getWhiteOccupancy() | pos.getBlackOccupancy();
+
+        int attackers = 0, ringHits = 0;
+        for (int pt : new int[]{ Piece.Knight, Piece.Bishop, Piece.Rook, Piece.Queen }) {
+            for (long pieces = getPieces(pos, pt, !white); pieces != 0; pieces &= pieces - 1) {
+                long attacks = pieceAttacks(pt, Long.numberOfTrailingZeros(pieces), allOcc);
+                if ((attacks & zone) != 0) attackers++;
+                ringHits += Long.bitCount(attacks & ring);
+            }
+        }
+        long defended = white ? Attacks.whitePawnAttacks(pos.getWhitePawns()) : Attacks.blackPawnAttacks(pos.getBlackPawns());
+        for (int pt : new int[]{ Piece.Knight, Piece.Bishop, Piece.Rook, Piece.Queen }) {
+            for (long pieces = getPieces(pos, pt, white); pieces != 0; pieces &= pieces - 1) {
+                defended |= pieceAttacks(pt, Long.numberOfTrailingZeros(pieces), allOcc);
+            }
+        }
+        int weak = Long.bitCount(ring & computeAttackedBy(pos, !white, allOcc) & ~defended);
+        return KingSafety.pressure(attackers, getPieces(pos, Piece.Queen, !white) != 0, ringHits, weak);
+    }
+
+    private static long pieceAttacks(int pt, int sq, long allOcc) {
+        return switch (pt) {
+            case Piece.Knight -> Attacks.knightAttacks(sq);
+            case Piece.Bishop -> Attacks.bishopAttacks(sq, allOcc);
+            case Piece.Rook   -> Attacks.rookAttacks(sq, allOcc);
+            case Piece.Queen  -> Attacks.queenAttacks(sq, allOcc);
+            default           -> 0L;
+        };
     }
 
     // =========================================================================
@@ -1059,7 +1099,7 @@ public final class TunerEvaluator {
                 oppMgTaper,
                 (byte) ksData[9],  (byte) ksData[10],
                 (byte) ksData[11], (byte) ksData[12],
-                mopUpOffset + (kpkScore - 1));
+                mopUpOffset + (kpkScore - 1), mgTaper * kingPressure(pos));
     }
 
     /** Pieces bitboard accessor by type and color (feature extraction helper). */

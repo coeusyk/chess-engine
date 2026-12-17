@@ -86,6 +86,9 @@ public final class PositionFeatures {
      */
     final float fixedOffset;
 
+    /** The production king pressure term ({@link TunerEvaluator#kingPressure}) at its middlegame taper. No tuned parameter moves it. */
+    final float kingPressure;
+
     PositionFeatures(float outcome, int phase,
                      short[] indices, float[] weights,
                      short wN, short wB, short wR, short wQ,
@@ -105,7 +108,20 @@ public final class PositionFeatures {
                      byte wS2, byte wS3,
                      byte bS2, byte bS3,
                      float fixedOffset) {
+        this(outcome, phase, indices, weights, wN, wB, wR, wQ, bN, bB, bR, bQ,
+             oppMgTaper, wS2, wS3, bS2, bS3, fixedOffset, 0.0f);
+    }
+
+    PositionFeatures(float outcome, int phase,
+                     short[] indices, float[] weights,
+                     short wN, short wB, short wR, short wQ,
+                     short bN, short bB, short bR, short bQ,
+                     float oppMgTaper,
+                     byte wS2, byte wS3,
+                     byte bS2, byte bS3,
+                     float fixedOffset, float kingPressure) {
         this.fixedOffset = fixedOffset;
+        this.kingPressure = kingPressure;
         this.outcome = outcome;
         this.phase   = phase;
         this.indices = indices;
@@ -162,7 +178,7 @@ public final class PositionFeatures {
      * but costs only a dot product + 8 multiplications per call.
      */
     public double eval(double[] params) {
-        double e = fixedOffset;
+        double e = fixedOffset + kingPressure;
         for (int k = 0; k < indices.length; k++) {
             e += weights[k] * params[indices[k]];
         }

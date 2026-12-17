@@ -42,6 +42,10 @@ public class Evaluator {
     // branchless AND to suppress hanging penalty for mating-net pieces.
     private long tempWhiteKingRingAttackers;
     private long tempBlackKingRingAttackers;
+    // King pressure: pieces that attack the enemy king zone, and the enemy king-ring squares they hit (summed).
+    // Kept apart from the attack weight, which also decides the opposite-flank shield discount.
+    private int  tempWhiteAttackers, tempWhiteRingHits;
+    private int  tempBlackAttackers, tempBlackRingHits;
     // Piece attack bitboards (Knight/Bishop/Rook/Queen) accumulated during computeMobilityAndAttack().
     private long tempWhiteAttacks;
     private long tempBlackAttacks;
@@ -212,6 +216,8 @@ public class Evaluator {
         mgScore += KingSafety.evaluatePawnShieldAndFiles(board, tempWhiteAttackWeight, tempBlackAttackWeight)
                  + KingSafety.safetyTablePenalty(tempWhiteAttackWeight)
                  - KingSafety.safetyTablePenalty(tempBlackAttackWeight);
+        mgScore += kingPressure(board, wKingRingExact, bKingRingExact, whitePawnAtk, blackPawnAtk,
+                attackedByWhite, attackedByBlack);
 
         // --- Bishop pair bonus ---
         if (Long.bitCount(board.getWhiteBishops()) >= 2) {
@@ -317,6 +323,8 @@ public class Evaluator {
         int kingSafetyMg = KingSafety.evaluatePawnShieldAndFiles(board, tempWhiteAttackWeight, tempBlackAttackWeight)
                          + KingSafety.safetyTablePenalty(tempWhiteAttackWeight)
                          - KingSafety.safetyTablePenalty(tempBlackAttackWeight);
+        int pressureMg = kingPressure(board, wKingRing, bKingRing, whitePawnAtk, blackPawnAtk,
+                attackedByWhite, attackedByBlack);
 
         EvalConfig cfg = this.config;
         int bpMg = 0, bpEg = 0;
@@ -361,7 +369,7 @@ public class Evaluator {
         int blkMg = (int) (blockedPasser >> 32);
         int blkEg = (int) blockedPasser;
 
-        int totalMg = mgMat + mobMg + pawnMg + blkMg + kingSafetyMg + bpMg + r7Mg + rfMg + outMg + cpMg + backMg + rbMg;
+        int totalMg = mgMat + mobMg + pawnMg + blkMg + kingSafetyMg + pressureMg + bpMg + r7Mg + rfMg + outMg + cpMg + backMg + rbMg;
         int totalEg = egMat + mobEg + pawnEg + blkEg + bpEg + r7Eg + rfEg + outEg + cpEg + backEg + rbEg;
 
         int phase = computePhase(board);
@@ -390,6 +398,7 @@ public class Evaluator {
         sb.append(String.format(fmt, "  passed pawns",  pp[0],       pp[1])).append('\n');
         sb.append(String.format(fmt, "  blocked passers", blkMg,        blkEg)).append('\n');
         sb.append(String.format(fmt, "king safety",     kingSafetyMg, 0)).append('\n');
+        sb.append(String.format(fmt, "king pressure",   pressureMg,  0)).append('\n');
         sb.append(String.format(fmt, "bishop pair",     bpMg,        bpEg)).append('\n');
         sb.append(String.format(fmt, "rook on 7th",     r7Mg,        r7Eg)).append('\n');
         sb.append(String.format(fmt, "rook on file",    rfMg,        rfEg)).append('\n');
@@ -554,7 +563,7 @@ public class Evaluator {
                                           long enemyKingRing) {
         long friendly = white ? board.getWhiteOccupancy() : board.getBlackOccupancy();
         long safeMask = ~friendly & ~enemyPawnAttacks;
-        int mgMob = 0, egMob = 0, atkWeight = 0;
+        int mgMob = 0, egMob = 0, atkWeight = 0, attackers = 0, ringHits = 0;
         long kingRingAttackers = 0L;
         long pieceAttacks = 0L;
 
@@ -567,8 +576,15 @@ public class Evaluator {
             int delta = Long.bitCount(attacks & safeMask) - MOBILITY_BASELINE[Piece.Knight];
             mgMob += delta * MG_MOBILITY[Piece.Knight];
             egMob += delta * EG_MOBILITY[Piece.Knight];
-            if ((attacks & enemyKingZone) != 0) atkWeight += EvalParams.ATK_WEIGHT_KNIGHT;
-            if ((attacks & enemyKingRing) != 0L) kingRingAttackers |= (1L << sq);
+            if ((attacks & enemyKingZone) != 0) {
+                atkWeight += EvalParams.ATK_WEIGHT_KNIGHT;
+                attackers++;
+            }
+            long ring = attacks & enemyKingRing;
+            if (ring != 0L) {
+                kingRingAttackers |= (1L << sq);
+                ringHits += Long.bitCount(ring);
+            }
             pieces &= pieces - 1;
         }
 
@@ -581,8 +597,15 @@ public class Evaluator {
             int delta = Long.bitCount(attacks & safeMask) - MOBILITY_BASELINE[Piece.Bishop];
             mgMob += delta * MG_MOBILITY[Piece.Bishop];
             egMob += delta * EG_MOBILITY[Piece.Bishop];
-            if ((attacks & enemyKingZone) != 0) atkWeight += EvalParams.ATK_WEIGHT_BISHOP;
-            if ((attacks & enemyKingRing) != 0L) kingRingAttackers |= (1L << sq);
+            if ((attacks & enemyKingZone) != 0) {
+                atkWeight += EvalParams.ATK_WEIGHT_BISHOP;
+                attackers++;
+            }
+            long ring = attacks & enemyKingRing;
+            if (ring != 0L) {
+                kingRingAttackers |= (1L << sq);
+                ringHits += Long.bitCount(ring);
+            }
             pieces &= pieces - 1;
         }
 
@@ -595,12 +618,19 @@ public class Evaluator {
             int delta = Long.bitCount(attacks & safeMask) - MOBILITY_BASELINE[Piece.Rook];
             mgMob += delta * MG_MOBILITY[Piece.Rook];
             egMob += delta * EG_MOBILITY[Piece.Rook];
-            if ((attacks & enemyKingZone) != 0) atkWeight += EvalParams.ATK_WEIGHT_ROOK;
-            if ((attacks & enemyKingRing) != 0L) kingRingAttackers |= (1L << sq);
+            if ((attacks & enemyKingZone) != 0) {
+                atkWeight += EvalParams.ATK_WEIGHT_ROOK;
+                attackers++;
+            }
+            long ring = attacks & enemyKingRing;
+            if (ring != 0L) {
+                kingRingAttackers |= (1L << sq);
+                ringHits += Long.bitCount(ring);
+            }
             pieces &= pieces - 1;
         }
 
-        // Queens — guard king-zone check so the short-circuit fires when ATK_WEIGHT_QUEEN = 0
+        // Queens
         pieces = white ? board.getWhiteQueens() : board.getBlackQueens();
         while (pieces != 0) {
             int sq = Long.numberOfTrailingZeros(pieces);
@@ -609,22 +639,41 @@ public class Evaluator {
             int delta = Long.bitCount(attacks & safeMask) - MOBILITY_BASELINE[Piece.Queen];
             mgMob += delta * MG_MOBILITY[Piece.Queen];
             egMob += delta * EG_MOBILITY[Piece.Queen];
-            if (EvalParams.ATK_WEIGHT_QUEEN != 0 && (attacks & enemyKingZone) != 0)
+            if ((attacks & enemyKingZone) != 0) {
                 atkWeight += EvalParams.ATK_WEIGHT_QUEEN;
-            if ((attacks & enemyKingRing) != 0L) kingRingAttackers |= (1L << sq);
+                attackers++;
+            }
+            long ring = attacks & enemyKingRing;
+            if (ring != 0L) {
+                kingRingAttackers |= (1L << sq);
+                ringHits += Long.bitCount(ring);
+            }
             pieces &= pieces - 1;
         }
 
         if (white) {
             tempWhiteAttackWeight      = atkWeight;
             tempWhiteKingRingAttackers = kingRingAttackers;
+            tempWhiteAttackers         = attackers;
+            tempWhiteRingHits          = ringHits;
             tempWhiteAttacks           = pieceAttacks;
         } else {
             tempBlackAttackWeight      = atkWeight;
             tempBlackKingRingAttackers = kingRingAttackers;
+            tempBlackAttackers         = attackers;
+            tempBlackRingHits          = ringHits;
             tempBlackAttacks           = pieceAttacks;
         }
         return packMobility(mgMob, egMob);
+    }
+
+    /** {@link KingSafety#pressure} of both sides, white minus black. Needs the counters of computeMobilityAndAttack(). */
+    private int kingPressure(Board board, long wKingRing, long bKingRing, long whitePawnAtk, long blackPawnAtk,
+                             long attackedByWhite, long attackedByBlack) {
+        int weakAtBlack = Long.bitCount(bKingRing & attackedByWhite & ~(tempBlackAttacks | blackPawnAtk));
+        int weakAtWhite = Long.bitCount(wKingRing & attackedByBlack & ~(tempWhiteAttacks | whitePawnAtk));
+        return KingSafety.pressure(tempWhiteAttackers, board.getWhiteQueens() != 0L, tempWhiteRingHits, weakAtBlack)
+             - KingSafety.pressure(tempBlackAttackers, board.getBlackQueens() != 0L, tempBlackRingHits, weakAtWhite);
     }
 
     private static long packMobility(int mg, int eg) {
