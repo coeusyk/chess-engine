@@ -342,6 +342,28 @@ class CoreTunerParityTest {
     }
 
     @Test
+    void kingAndPawnEndingsMatchTheProductionEvaluator() {
+        List<String> positions = new ArrayList<>(lopsided("P", "", 400, 530));
+        positions.addAll(lopsided("", "p", 400, 531));
+        assertParity(positions, "king and pawn against king", 700);
+
+        double[] params = EvalParams.extractFromCurrentEval();
+        int drawn = 0;
+        for (String fen : positions) {
+            TunerPosition position = TunerPosition.from(new Board(fen));
+            PositionFeatures features = TunerEvaluator.buildFeatures(position, 0.5f);
+            int score = TunerEvaluator.evaluateStatic(position, params);
+            assertEquals(score, features.eval(params), 25.0, fen);  // loose for the same reason as above
+            if (score == 0) {
+                drawn++;
+                assertEquals(0, features.indices.length, "a drawn ending has no gradient: " + fen);
+                assertEquals(0.0, features.eval(params), 0.0, "a drawn ending is exactly 0: " + fen);
+            }
+        }
+        assertTrue(drawn > 100 && drawn < positions.size() - 100, "drawn: " + drawn);
+    }
+
+    @Test
     void handPickedPositionsMatchTheProductionEvaluator() {
         assertParity(List.of(HAND_PICKED), "hand picked", 8);
     }

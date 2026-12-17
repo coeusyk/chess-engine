@@ -52,17 +52,18 @@ class MateTtRepetitionRegressionTest {
     }
 
     /**
-     * The result is a genuine mate in six: the move is not the cached-mate trap e6f6, and playing the principal
-     * variation out from {@code root} ends in checkmate. e6e5 and e6f5 both mate in six here, so the move is not
-     * pinned; the mate is verified instead.
+     * The result is a genuine mate within {@code plies}: the move is not the cached-mate trap e6f6, and playing the
+     * principal variation out from {@code root} ends in checkmate at the distance of the score. e6e5 and e6f5 both mate
+     * in six here, so the move is not pinned; the mate is verified instead.
      */
-    private static void assertForcedMateInSix(Board root, SearchResult result, String message) {
+    private static void assertForcedMate(Board root, SearchResult result, int plies, String message) {
         assertNotEquals("e6f6", toUci(result.bestMove()), message);
         Board board = new Board(root.toFen());
         for (Move move : result.principalVariation()) {
             board.makeMove(legal(board, toUci(move)));
         }
-        assertEquals(11, result.principalVariation().size(), message);
+        assertTrue(result.principalVariation().size() <= plies, message);
+        assertEquals(MATE_SCORE - result.principalVariation().size(), result.scoreCp(), message);
         assertTrue(board.isCheckmate(), message + ": the principal variation does not end in checkmate");
     }
 
@@ -118,25 +119,37 @@ class MateTtRepetitionRegressionTest {
 
         warmTable.incrementGeneration();
         SearchResult warmResult = newConfiguredSearcher(warmTable).iterativeDeepening(ply109, 13);
-        assertForcedMateInSix(ply109, warmResult, "ply 109 must not reuse the ply-105 cached mate to play e6f6");
+        assertForcedMate(ply109, warmResult, 11, "ply 109 must not reuse the ply-105 cached mate to play e6f6");
         assertEquals(MATE_SCORE - 11, warmResult.scoreCp());
         assertEquals(10, warmResult.depthReached());
         assertEquals(11, warmResult.principalVariation().size());
 
-        // Same-history warm repeat retains the winning line.
+        // Same-history warm repeat still mates and avoids the trap. Iterative deepening stops at the first mate it proves,
+        // and with the king and pawn table that is a mate in seven at depth 11 (a mate in six at depth 10 before).
         warmTable.incrementGeneration();
         SearchResult repeatResult = newConfiguredSearcher(warmTable).iterativeDeepening(replayThroughPly(109), 13);
-        assertForcedMateInSix(replayThroughPly(109), repeatResult, "repeat search");
-        assertEquals(MATE_SCORE - 11, repeatResult.scoreCp());
+        assertForcedMate(replayThroughPly(109), repeatResult, 13, "repeat search");
+
+        // The longer mate is only where that search stopped. The table must not hide the mate in six: from the same warm
+        // state, a repeat that accepts nothing longer finds it within the same depth.
+        TranspositionTable sameWarmTable = warmTableAcrossBlackTurns(93, 109);
+        sameWarmTable.incrementGeneration();
+        newConfiguredSearcher(sameWarmTable).iterativeDeepening(replayThroughPly(109), 13);
+        sameWarmTable.incrementGeneration();
+        Searcher untilMateInSix = newConfiguredSearcher(sameWarmTable);
+        untilMateInSix.setMateLimit(6);
+        SearchResult limitedResult = untilMateInSix.iterativeDeepening(replayThroughPly(109), 13);
+        assertForcedMate(replayThroughPly(109), limitedResult, 11, "repeat search until a mate in six");
+        assertEquals(MATE_SCORE - 11, limitedResult.scoreCp());
 
         // Same-history cold control agrees on the winning move and mate distance.
         SearchResult coldResult = newConfiguredSearcher(new TranspositionTable(64))
                 .iterativeDeepening(replayThroughPly(109), 13);
-        assertForcedMateInSix(replayThroughPly(109), coldResult, "cold control");
+        assertForcedMate(replayThroughPly(109), coldResult, 11, "cold control");
         assertEquals(MATE_SCORE - 11, coldResult.scoreCp());
         // Develop finds this mate at depth 10 cold. With the bounded quiet history the cold search needs depth 12 for
         // the same mate in six (measured, #352), so only the mate and its distance are pinned here, and the depth is
-        // bounded rather than fixed. The warm searches above still reach it at depth 10.
+        // bounded rather than fixed. The first warm search above reaches it at depth 10.
         assertTrue(coldResult.depthReached() >= 10 && coldResult.depthReached() <= 12,
                 "cold discovery depth " + coldResult.depthReached());
         assertEquals(11, coldResult.principalVariation().size());

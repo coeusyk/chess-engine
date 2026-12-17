@@ -1,0 +1,7 @@
+first go to bestmove, pawn ending depth 10, develop            median    31.6 ms  min    30.8  max    33.6  n 15
+first go to bestmove, pawn ending depth 10, kpk                median    26.1 ms  min    24.8  max    26.9  n 15
+first go to bestmove, start position depth 1, develop          median     6.9 ms  min     6.5  max     7.9  n 15
+first go to bestmove, start position depth 1, kpk              median     6.9 ms  min     6.6  max     7.3  n 15
+process start to readyok, develop                              median   343.1 ms  min   331.9  max   360.0  n 30
+process start to readyok, kpk                                  median   345.0 ms  min   333.2  max   366.0  n 30
+3.2488 3.3548 3.4747 3.4772 3.4804 3.5022 3.5213 3.5679 3.5791 3.5932 3.6199 3.684 3.725 4.0129 4.075
