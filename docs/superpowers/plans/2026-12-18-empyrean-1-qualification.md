@@ -111,7 +111,7 @@ The final jar is built from the branch head with the network injected, and its S
 
 ## Step 7: project direction
 
-- #405 gets the P1 priority label and a short comment with the evidence.
+- #405 gets the P1 priority label.
 - #353 is read against the new evidence and reported on, with no edit to its body and no closure.
 
 ## Recommendation rule
@@ -132,10 +132,45 @@ Recommend Empyrean I as the default when steps 1 to 5 all pass. Recommend keepin
 
 **Approved revision:** this revision 2, from the owner's decision of 2026-12-18. Its commit on the local branch is the frozen record of the criteria above.
 
-**Slice progress and evidence:** none yet. Evidence goes to `docs/engineering/investigations/2026-12-18-empyrean-1-qualification.md` and its `-data/` folder.
+**Slice progress and evidence** (report: `docs/engineering/investigations/2026-12-18-empyrean-1-qualification.md`, records in its `-data/` folder):
+
+| Step | Result | Verdict |
+|---|---|---|
+| 1, bench | 3,776,737 nodes on develop, as on v0.8.1 | pass |
+| 1, build and tests | `mvn -B clean verify` and the three CI groups green on develop | pass |
+| 1, network integrity | parity 2,000 of 2,000 exact with colour flips; 100 searches, 0 desync | pass |
+| 1, tactics | no crash, illegal move, wrong line or static mate score; missed mates net 2.10 percent with p = 0.0244, and four mates in 3 or less still missed at 10,000,000 nodes | FAIL |
+| 1, simple mates | rules run: KQK 24 of 25, KRK 25, KBBK 13 against 25, KBNK 0 against 17 | FAIL |
+| 1, endgame assessment | first moves 18 of 18 for both; wins kept 5 of 9 against Classical's 8 (at most one fewer allowed); draws 8 of 9 for both | FAIL |
+| 1, four threads | 50 of 50, no error, illegal move or desync | pass |
+| 2, drawn games | 1 failed conversion, 1 theoretical draw scored as won, 14 not decidable; 261 requests | reported |
+| 3, integration and packaging | every packaging case as required; Classical bench unchanged (4,393,349); 0 desync on the branch jar | pass |
+| 3, KPK compatibility | one won KPK position at -36 for the strong side; the promotion case scores 826 against more than 900 with the right move | FAIL |
+| 4, speed and memory | the host preflight refused at 18.7 percent mean CPU (limit 15) while a game ran on the host; deferred, not retried | not run |
+| 5, matches | not played: their approval depended on the earlier gates | not run |
+| 6, licence and recovery | written in `docs/architecture/research/nnue/empyrean-1.md` | done |
+| 7, #405 and #353 | #405 is P1; #353 reported on, not edited | done |
 
 **Done before this revision:** PR #532 merged as `bfc08c9b` after its head `f89f3d49`, green CI and evidence-only scope were confirmed. Its branch was deleted locally, and the remote branch was already gone. Both copies of the network match the SHA-256 above.
 
-**Next action:** step 1.
+**Deviations, each recorded before the data it affects was read:**
 
-**Integrated verification and final review:** pending.
+- Step 2, tablebase selection. The 16 games hold 776 positions with the network to move and at most 7 pieces, above the ceiling of 400 requests. The queried positions became: the first of each game, every one the network scored at +3.00 or more, every change of piece or pawn count, and every fourth. Where a queried win is followed by a queried draw, the positions between are bisected to find the move that gave the win up. A win that appears and is lost between two sampled positions can be missed, and the report says so. The classes and the ceiling are unchanged.
+
+**Deviations recorded after the data they concern was read** (none changes a rule or a threshold):
+
+- Step 1, simple mates. The first run ended a game when a draw could be claimed, which python-chess also reports one move before a third repetition, so some games were cut short. The harness was changed to end games only by the rules (mate, stalemate, insufficient material, threefold repetition, the fifty-move rule, or no mate within 50 moves) and both evaluators were played again on the same 100 positions. The verdict comes from the second run. Both runs are kept, and the verdict is the same in both.
+- Step 3, KPK. After the scale check, commit `3e0e4daa` replaced decision 5 with sharing the KPK draws only. The registered KPK checks favour the approved variant, so `d2117c2a` restored it. Both variants are reported side by side for an owner decision, and the final jars carry the approved variant.
+- Step 3, the KPK cases over UCI compare the best move by its from and to squares, as `KpkSearchTest` does, so `e7e8q` meets `e7e8`. The move checks and the score thresholds are reported apart, because the thresholds are on Classical's scale.
+- Step 3, tests. Decision 2 replaces the Classical fallback for an empty `EvalFile`, so the tests that asserted that fallback could not stay unchanged as the step 3 table says. `evalTypeNnueWithoutEvalFileFallsBackAtGoTime` and `evalCommandInNnueModeWithoutEvalFileFallsBackToClassicalBreakdown` were removed, the empty-file half of `nonStrictFallbackBehaviorIsUnchanged` was removed and its named-file half kept, and the fallback step of `theTableIsClearedOnlyWhenTheEffectiveEvaluatorChanges` now uses a missing named file. New tests assert the exit for an empty `EvalFile`. No assertion about a named file changed.
+- Step 3, an addition. GUIs send the advertised default `<empty>` literally. It is read as an empty `EvalFile`, so it selects the bundled network and never falls back.
+- Step 7. #405 got the P1 label without a comment.
+- Step 1, tactics. The quiescence share of the stalled searches was first estimated as the node budget minus the reported main nodes. The independent review showed that the method is wrong, and the share was measured with the engine's own counters instead. The verdict does not depend on it.
+- Step 2, the classifier. The code would have put a game with a lost tablebase position into "theoretical draw scored as won", which the registered rule forbids, and a retry after HTTP 429 did not count against the ceiling. Both were fixed, and the corrected code reproduces the recorded classification from the cached answers without a request.
+- Step 3, three packaging defects found by the review were fixed in `b0591ede`, and the KPK cases gained the two fresh winning controls of `KpkSearchTest`. The KPK scale check leaves out the 98 promotions that end the game at once.
+
+**Recommendation by the rule above:** keep Classical as the default. Steps 1 and 3 failed, so the recommendation does not depend on step 4. The decision is the owner's.
+
+**Next action:** owner decisions on the KPK variant, on endgame technique for the network, and on whether the approved matches are to be played as informational measurements. Step 4 can run on a quiet host from its prepared run folder (`bin/run-step4.sh`, final bundled jar `a11f0826...`).
+
+**Integrated verification and final review:** the independent review (Codex, `--fresh --model gpt-6.2-sol --effort medium`) covered `bfc08c9b..d2117c2a` and the evidence. Its findings were addressed in `b0591ede`, in the harnesses and in the report, and the affected checks were run again on the final jars.
