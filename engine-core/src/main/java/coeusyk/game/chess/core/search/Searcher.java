@@ -235,7 +235,8 @@ public class Searcher {
     // is fully functional standalone (tests, tuner) without any wiring.
     private EvaluatorStrategy evaluator = new ClassicalEvaluator();
     // Razoring's margins were set on Classical's scores. On mating lines the network scores nodes far below alpha and
-    // razoring pruned the mate, so the network path searches without it. See
+    // razoring pruned the mate, so the network path razors only where Classical scores the node (the endings
+    // NnueEvaluator hands to Classical, where its search is then Classical's). See
     // docs/engineering/investigations/2026-12-19-empyrean-1-razoring-ablation.md. Set with the evaluator.
     private boolean razoringForEvaluator = true;
     private final MoveOrderer moveOrderer = new MoveOrderer();
@@ -1538,7 +1539,8 @@ public class Searcher {
             return reverseFutilityScore;
         }
 
-        if (canApplyRazoring(effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck, staticEval)) {
+        if (canApplyRazoring(effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck, staticEval)
+                && (razoringForEvaluator || NnueEvaluator.classicalOwns(board))) {
             if (ACCT) acctRazorQCalls++;
             int qScore = quiescence(board, alpha, alpha + 1, ply, 0, shouldStopHard);
             if (aborted) {
@@ -1997,7 +1999,7 @@ public class Searcher {
 
     private boolean canApplyRazoring(int depth, int alpha, int beta, boolean isPvNode,
                                       boolean inCheck, int staticEval) {
-        if (!futilityRazoringEnabled || !razoringEnabled || !razoringForEvaluator || isPvNode) {
+        if (!futilityRazoringEnabled || !razoringEnabled || isPvNode) {
             return false;
         }
 

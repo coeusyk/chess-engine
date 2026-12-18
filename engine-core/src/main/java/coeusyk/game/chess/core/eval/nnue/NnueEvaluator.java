@@ -233,7 +233,7 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
      * below every queen ending, so the bound holds across the promotion as well. The set is closed under every move:
      * a capture or a promotion from it stays in it, so a search inside these endings is Classical's search.
      */
-    static boolean classicalOwns(Board board) {
+    public static boolean classicalOwns(Board board) {
         long pawns = board.getWhitePawns() | board.getBlackPawns();
         if (pawns != 0) {
             return Long.bitCount(pawns) == 1 && Long.bitCount(board.getAllOccupancy()) == 3;
