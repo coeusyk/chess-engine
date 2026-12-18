@@ -230,6 +230,13 @@ The move comparison of the KPK cases over UCI needed a rule. A plain string comp
 - Whether the approved matches should be played anyway as informational measurements, although the gate they were conditional on failed. The plan's rule does not use their result to change the recommendation, but without them the strength of the production build is unmeasured.
 - The quiescence explosion under the network's scores as a search-shape question: whether the margins in centipawns that bound quiescence should be looked at against the network's larger scores, which would need a search-retuning decision that this qualification excluded.
 
+## Corrections from the follow-up investigations
+
+The bounded investigations that followed this qualification (`docs/superpowers/plans/2026-12-18-empyrean-1-reliability-investigations.md`) changed two readings in this report. The measurements above are unchanged. The text above is left as written, and these notes take precedence.
+
+- **The 1.3 scale figure.** This report, and the plan before it, describe the network's scores as about 1.3 times larger than Classical's. Measured directly on 2,861 fixed positions, the network's static scores have a median ratio of 1.00 to Classical's (slope 0.86). The 1.3 comes from the fitted logistic constants of the two evaluators, which describe how scores map to results and are a different quantity. The step 2 share of peaks below +3.90 was computed as the plan registered it, but it is not evidence of a scale difference. What does grow with the size of the advantage is the absolute disagreement between the two evaluators. Source: `2026-12-18-empyrean-1-short-mates-and-pruning.md`.
+- **The quiescence ratio.** The figure of about 25 quiescence nodes per main-search node is right, but it is not a quiescence explosion. Quiescence costs the same per horizon entry for both evaluators, and the ratio measures the branching at the frontier of the main search. The four short mates are lost to razoring and late move pruning on a mating line the network scores far below its preferred line, and to a deep iteration that finds the mate but cannot finish. `mates-60` is lost to reverse futility and null-move pruning in a zugzwang. The open question above about quiescence margins therefore falls away. Source: the same report.
+
 ## Evidence
 
 Everything is in `docs/engineering/investigations/2026-12-18-empyrean-1-qualification-data/`.
