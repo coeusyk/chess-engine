@@ -1,0 +1,50 @@
+Razoring ablation, slice T of docs/superpowers/plans/2026-12-18-empyrean-1-reliability-investigations.md (revision 2).
+Written 2026-12-18T21:32Z, before the first search of this ablation.
+
+Jar: the develop jar at bfc08c9b (SHA-256 42a1291a7db93d5fa483fb8bf7c2b0ef936bd9f5a0bc1c41713a31023f893eb2), the jar of the
+registered step 1 baseline. Network: empyrean-1.nnue (SHA-256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748).
+
+Positions file: mates.tsv written by pick9.py, SHA-256 4074329bbd5ad3e2c071f120818693a206aeaf51db64b9c3260e978dc22efd81,
+the registered file (3,000 rows). The registered set uses rows 0 to 999. The disjoint set is rows 1,000 to 1,499
+(500 positions), chosen now, before any search. pick9.py takes one position per pawn structure, so no disjoint row
+repeats a registered row's pawn structure.
+
+Arms:
+- registered set: the network with -Dvex.off=razoring, at go nodes 1000000 with the 20-second guard, then every mate
+  that only Classical found (Classical's registered records) searched again at go nodes 10000000 movetime 120000;
+- disjoint set: Classical, the network, and the network with -Dvex.off=razoring, at go nodes 1000000 with the
+  20-second guard; every mate that only Classical found searched again at 10,000,000 nodes by each network arm.
+
+Every search: a fresh UCI process state per position (ucinewgame), Hash 64, one thread, StrictNnue for the network,
+the step1.py harness functions unchanged. At most 6 engine processes at once.
+
+Statistics, the registered rule computed the same way for every arm: known mates found by each side, net gap and its
+percentage of known mates, a one-sided sign test on the positions where only one side found the mate, and the mates in
+3 or less that only Classical found and the network arm still misses at 10,000,000 nodes.
+
+Decision rule (copied from the plan, fixed before any result): razoring off becomes a production proposal for the
+network path only if all of these hold: on the registered set the net missed-mate gap falls to 2 percent or less, or the
+sign test reaches p of 0.05 or more; no mate that the network found before is lost, net, on either set; and on the
+disjoint set the network without razoring closes at least half of its net gap to Classical.
+
+Reading of the second condition, fixed now: on each set, count the mates the production network found that the network
+without razoring does not find, against those the network without razoring finds and the production network does not.
+The condition fails when the first count exceeds the second on either set.
+
+Amendment, written 2026-12-18T21:35Z. Every search of this ablation had already finished (the run log's last stamp is
+21:34:40Z). No record, statistic or count of any arm had been read when this was written; only the run log's stage
+stamps had been seen. The amendment fixes how the first and third conditions are computed, which the plan left open:
+- Every gap in the rule is the gap at 1,000,000 nodes, as in the registered rule. The 10,000,000-node re-search only
+  decides the separate rule on mates in 3 or less still missed, and is reported beside it.
+- The third condition holds when the disjoint-set net gap of the network without razoring is at most half the
+  disjoint-set net gap of the production network, by exact division (G_norazor <= G_nnue / 2, no rounding).
+- When the production network's disjoint-set net gap is 0 or negative, there is nothing to close, and the third
+  condition is not met: such a set cannot show that a change generalizes.
+
+Correction to the amendment, written 2026-12-18T21:43Z. The amendment says no record or count of any arm had been read
+before it was written. That is not accurate for the registered set. At about 21:33:39Z, while checking that the first
+stage was running real searches, the first registered-set record of the network without razoring (wac.t01) was
+printed, together with a count of result kinds over that stage's partial output (779 results of kind mate among about
+1,070 lines). No disjoint-set record, count or statistic had been read before the amendment. The third condition
+depends only on disjoint-set gaps. The first condition's use of the 1,000,000-node gap is the basis of the registered
+rule itself, not a choice made after seeing data.
