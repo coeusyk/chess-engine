@@ -256,7 +256,8 @@ public class UciApplication {
         // harmless (the same fields setoption already assigns during a session).
         for (int i = 0; i < args.length - 1; i++) {
             if ("--eval-type".equals(args[i])) {
-                app.evalType = args[i + 1];
+                // Read as setoption reads it, so "nnue" is an NNUE request and an unknown name is reported.
+                app.handleSetOption("setoption name EvalType value " + args[i + 1]);
             }
             if ("--eval-file".equals(args[i])) {
                 app.evalFile = evalFileValue(args[i + 1]);

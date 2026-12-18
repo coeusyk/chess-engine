@@ -225,6 +225,15 @@ class StrictNnueIntegrationTest {
         assertTrue(engine.history().stream().noneMatch(l -> l.startsWith("bestmove ")), engine.history().toString());
     }
 
+    /** The command line reads the evaluator name as setoption does, so a lower case request is still an NNUE request. */
+    @Test
+    void aLowerCaseNnueRequestOnTheCommandLineIsStillAnNnueRequest(@TempDir Path dir) throws Exception {
+        engine = Engine.start("--bench", "1", "--eval-type", "nnue", "--eval-file", dir.resolve("missing.nnue").toString());
+        assertTrue(engine.awaitExit(30), "the bench must exit");
+        assertEquals(2, engine.exitValue(), engine.history().toString());
+        assertTrue(engine.history().stream().noneMatch(l -> l.startsWith("Nodes searched")), engine.history().toString());
+    }
+
     /** EvalType=Classical never loads a network, so an EvalFile that names a missing file is inert for the bench too. */
     @Test
     void classicalWithAMissingEvalFileStillRuns(@TempDir Path dir) throws Exception {
