@@ -21,6 +21,7 @@ import coeusyk.game.chess.uci.syzygy.OnlineSyzygyProber;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,8 +52,9 @@ public class UciApplication {
     private int pawnHashSizeMb = 1;
     // "NNUE" is accepted at setoption time; whether a search actually uses NNUE is
     // resolved lazily at go-time (resolveNnueNetworkForSearch), since EvalFile may
-    // not be set yet, or may point to a file that fails to load — either falls back
-    // to Classical with an info string rather than crashing (PRD US-2).
+    // not be set yet. A named EvalFile that fails to load falls back to Classical with
+    // an info string rather than crashing (PRD US-2). An empty EvalFile means the
+    // network bundled in the jar, which never falls back: the engine exits instead.
     // Volatile because the search worker resolves the network after the command thread has applied later options.
     private volatile String evalType = "Classical";
     private volatile String evalFile = "";
@@ -62,7 +64,8 @@ public class UciApplication {
     // Opt-in (default false): when true, an engine told EvalType=NNUE that cannot use the requested
     // network ends the process (status 2) instead of falling back to Classical, so an NNUE experiment
     // can never silently play Classical. It only covers what the engine is told: an option that arrives
-    // under a misspelled name is ignored under the UCI rules and leaves Classical selected.
+    // under a misspelled name is ignored under the UCI rules and leaves Classical selected. The bundled
+    // network (EvalType=NNUE with an empty EvalFile) is always handled this way.
     private volatile boolean strictNnue = false;
     // The raw value of the last EvalType setoption that was neither Classical nor NNUE (null once a
     // valid value has been set). Only strict mode acts on it.
@@ -714,7 +717,9 @@ public class UciApplication {
                         + "' — expected Classical or NNUE. Keeping " + evalType + ".");
             }
         } else if ("evalfile".equals(optionNameLower)) {
-            evalFile = valuePart.trim();
+            // GUIs often send the advertised default "<empty>" literally: it means no file, so the bundled network.
+            String value = valuePart.trim();
+            evalFile = "<empty>".equals(value) ? "" : value;
         } else if ("nnuedebug".equals(optionNameLower)) {
             nnueDebug = "true".equalsIgnoreCase(valuePart);
         } else if ("strictnnue".equals(optionNameLower)) {
@@ -728,35 +733,59 @@ public class UciApplication {
      * per {@code go} before the main searcher and any Lazy SMP helpers are
      * constructed — not once per thread, so the fallback info string (if any) is
      * printed exactly once, not once per helper. Returns {@code null} whenever the
-     * search should use Classical: {@code EvalType} isn't {@code NNUE}, no
-     * {@code EvalFile} is set, or the file failed to load (PRD US-2: never crash,
-     * always fall back with an info string).
+     * search should use Classical: {@code EvalType} isn't {@code NNUE}, or the file
+     * named in {@code EvalFile} failed to load (PRD US-2: never crash, fall back with
+     * an info string). The bundled network, used when {@code EvalFile} is empty, never
+     * falls back: if it cannot be used the engine exits with status 2.
      */
     private NnueNetwork resolveNnueNetworkForSearch() {
         if (!"NNUE".equals(evalType)) {
-            return null;
-        }
-        if (evalFile.isEmpty()) {
-            System.out.println("info string NNUE evaluator requested but EvalFile is not set; "
-                    + "falling back to Classical.");
             return null;
         }
         if (nnueNetwork != null && evalFile.equals(loadedNnueFilePath)) {
             return nnueNetwork;
         }
         try {
-            NnueNetwork loaded = NnueNetwork.load(Path.of(evalFile));
-            nnueNetwork = loaded;
-            loadedNnueFilePath = evalFile;
-            System.out.println("info string NNUE network loaded: " + loaded.networkUuid());
-            return loaded;
+            return loadAndCacheNetwork();
         } catch (Exception e) {
-            System.out.println("info string Failed to load NNUE network from '" + evalFile
-                    + "' (" + e.getMessage() + "); falling back to Classical.");
             nnueNetwork = null;
             loadedNnueFilePath = null;
+            if (evalFile.isEmpty()) {
+                failNnue(bundledFailure(e));
+            }
+            System.out.println("info string Failed to load NNUE network from '" + evalFile
+                    + "' (" + e.getMessage() + "); falling back to Classical.");
             return null;
         }
+    }
+
+    /**
+     * Loads the network the options ask for, caches it, and prints its stored name and the SHA-256 of its file.
+     * An empty {@code EvalFile} means the network bundled in the jar, checked against its expected SHA-256.
+     */
+    private NnueNetwork loadAndCacheNetwork() throws IOException {
+        NnueNetwork loaded;
+        String sha;
+        if (evalFile.isEmpty()) {
+            loaded = BundledNetwork.load();
+            sha = BundledNetwork.SHA256 + " (bundled)";
+        } else {
+            loaded = NnueNetwork.load(Path.of(evalFile));
+            sha = BundledNetwork.sha256(Files.readAllBytes(Path.of(evalFile)));
+        }
+        nnueNetwork = loaded;
+        loadedNnueFilePath = evalFile;
+        System.out.println("info string NNUE network loaded: " + loaded.networkUuid());
+        System.out.println("info string NNUE network sha256 " + sha);
+        if (ModuleLayer.boot().findModule("jdk.incubator.vector").isEmpty()) {
+            System.out.println("info string NNUE runs without the vector module and is slower; "
+                    + "start java with --add-modules jdk.incubator.vector");
+        }
+        return loaded;
+    }
+
+    private static String bundledFailure(Exception e) {
+        return "EvalType=NNUE was requested, EvalFile is not set and " + e.getMessage();
     }
 
     private void openNewBook() {
@@ -814,45 +843,45 @@ public class UciApplication {
      * Why strict mode cannot use the evaluator the options ask for, or null when strict mode is off or the
      * request can be honoured. A network that loads is cached exactly as the normal resolver does, so the
      * search that follows uses it without reading the file again. Never reports the "falling back" lines
-     * of the non-strict path: strict mode has no fallback.
+     * of the non-strict path: strict mode has no fallback. The bundled network is checked the same way with or
+     * without strict mode.
      */
     String strictNnueFailure() {
-        if (!strictNnue) {
+        boolean bundled = "NNUE".equals(evalType) && evalFile.isEmpty();
+        if (!strictNnue && !bundled) {
             return null;
         }
-        if (rejectedEvalType != null) {
+        if (strictNnue && rejectedEvalType != null) {
             return "unknown EvalType value '" + rejectedEvalType + "', expected Classical or NNUE";
         }
         if (!"NNUE".equals(evalType)) {
             return null;
         }
-        if (evalFile.isEmpty()) {
-            return "EvalType=NNUE was requested but EvalFile is not set";
-        }
         if (nnueNetwork != null && evalFile.equals(loadedNnueFilePath)) {
             return null;
         }
         try {
-            NnueNetwork loaded = NnueNetwork.load(Path.of(evalFile));
-            nnueNetwork = loaded;
-            loadedNnueFilePath = evalFile;
-            System.out.println("info string NNUE network loaded: " + loaded.networkUuid());
+            loadAndCacheNetwork();
             return null;
         } catch (Exception e) {
             nnueNetwork = null;
             loadedNnueFilePath = null;
-            return "cannot load EvalFile '" + evalFile + "': " + e.getMessage();
+            return bundled ? bundledFailure(e) : "cannot load EvalFile '" + evalFile + "': " + e.getMessage();
         }
     }
 
-    /** Ends the process (status 2) when strict mode cannot honour the requested evaluator. */
+    /** Ends the process (status 2) when the requested network cannot be used and Classical must not take its place. */
     private void enforceStrictNnue() {
         String failure = strictNnueFailure();
         if (failure != null) {
-            System.out.println("info string NNUE strict mode: " + failure);
-            System.out.flush();
-            System.exit(2);
+            failNnue(failure);
         }
+    }
+
+    private void failNnue(String reason) {
+        System.out.println("info string NNUE " + (strictNnue ? "strict mode: " : "network unavailable: ") + reason);
+        System.out.flush();
+        System.exit(2);
     }
 
     private boolean warmedUp;

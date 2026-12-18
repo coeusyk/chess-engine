@@ -1,6 +1,7 @@
 package coeusyk.game.chess.uci;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -13,6 +14,8 @@ import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.BlockingQueue;
@@ -35,6 +38,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * #misspelledOptionNameIsOutOfScopeForTheEngine()} pins that limit.
  */
 class StrictNnueIntegrationTest {
+    /** A build made with the bundled-network profile has Empyrean I on its class path. CI builds do not. */
+    private static final boolean BUNDLED =
+            StrictNnueIntegrationTest.class.getClassLoader().getResource(BundledNetwork.RESOURCE) != null;
+
     private Engine engine;
 
     @AfterEach
@@ -53,6 +60,7 @@ class StrictNnueIntegrationTest {
 
     @Test
     void strictWithEmptyEvalFileExitsBeforeReadyok() throws Exception {
+        Assumptions.assumeFalse(BUNDLED, "this build bundles a network");
         engine = Engine.start();
         engine.send("setoption name EvalType value NNUE");
         engine.send("setoption name StrictNnue value true");
@@ -148,6 +156,7 @@ class StrictNnueIntegrationTest {
         assertNotNull(engine.await(l -> l.startsWith("bestmove "), 10));
     }
 
+    /** A network named in EvalFile keeps the PRD's non-strict fallback. An empty EvalFile no longer falls back. */
     @Test
     void nonStrictFallbackBehaviorIsUnchanged() throws Exception {
         for (String strictSetting : new String[]{null, "false"}) {
@@ -156,17 +165,6 @@ class StrictNnueIntegrationTest {
                 engine.send("setoption name StrictNnue value " + strictSetting);
             }
             engine.send("setoption name EvalType value NNUE");
-            engine.send("isready");
-            assertNotNull(engine.await(l -> l.equals("readyok"), 5));
-            engine.send("position startpos");
-            engine.send("go depth 2");
-            assertNotNull(engine.await(l -> l.equals(
-                    "info string NNUE evaluator requested but EvalFile is not set; falling back to Classical."), 10));
-            assertNotNull(engine.await(l -> l.startsWith("bestmove "), 10));
-            engine.close();
-
-            engine = Engine.start();
-            engine.send("setoption name EvalType value NNUE");
             engine.send("setoption name EvalFile value /nonexistent/path/does-not-exist.nnue");
             engine.send("position startpos");
             engine.send("go depth 2");
@@ -174,6 +172,72 @@ class StrictNnueIntegrationTest {
             assertNotNull(engine.await(l -> l.startsWith("bestmove "), 10));
             engine.close();
         }
+    }
+
+    /** EvalType=NNUE without EvalFile asks for the bundled network. A jar without it stops instead of playing Classical. */
+    @Test
+    void withoutABundledNetworkNnueWithoutEvalFileExitsInsteadOfPlayingClassical() throws Exception {
+        Assumptions.assumeFalse(BUNDLED, "this build bundles a network");
+        for (String command : new String[]{"isready", "go depth 2", "eval", "bench 1"}) {
+            engine = Engine.start();
+            engine.send("setoption name EvalType value NNUE");
+            engine.send(command);
+
+            assertTrue(engine.awaitExit(10), command + ": engine must exit");
+            assertEquals(2, engine.exitValue(), command);
+            assertTrue(engine.history().stream().anyMatch(l -> l.startsWith("info string NNUE") && l.contains("no bundled network")),
+                    command + ": " + engine.history());
+            assertFalse(engine.history().contains("readyok"), command);
+            assertFalse(engine.history().stream().anyMatch(l -> l.startsWith("bestmove ") || l.contains("falling back")), command);
+            engine.close();
+            engine = null;
+        }
+    }
+
+    /** GUIs often send the advertised default literally. It must not become a missing file that falls back. */
+    @Test
+    void theAdvertisedEmptyDefaultAlsoMeansTheBundledNetwork() throws Exception {
+        Assumptions.assumeFalse(BUNDLED, "this build bundles a network");
+        engine = Engine.start();
+        engine.send("setoption name EvalType value NNUE");
+        engine.send("setoption name EvalFile value <empty>");
+        engine.send("isready");
+
+        assertTrue(engine.awaitExit(10), "engine must exit");
+        assertEquals(2, engine.exitValue());
+        assertTrue(engine.history().stream().anyMatch(l -> l.contains("no bundled network")), engine.history().toString());
+        assertFalse(engine.history().stream().anyMatch(l -> l.contains("falling back")));
+    }
+
+    @Test
+    void theBundledNetworkLoadsWithItsChecksum() throws Exception {
+        Assumptions.assumeTrue(BUNDLED, "this build has no bundled network");
+        engine = Engine.start();
+        engine.send("setoption name EvalType value NNUE");
+        engine.send("isready");
+
+        assertNotNull(engine.await(l -> l.equals("info string NNUE network loaded: vex-own-1"), 10));
+        assertNotNull(engine.await(l -> l.equals("info string NNUE network sha256 " + BundledNetwork.SHA256 + " (bundled)"), 5));
+        assertNotNull(engine.await(l -> l.equals("readyok"), 5));
+        engine.send("position startpos");
+        engine.send("go depth 2");
+        assertNotNull(engine.await(l -> l.startsWith("bestmove "), 10));
+        assertFalse(engine.history().stream().anyMatch(l -> l.contains("falling back")));
+    }
+
+    @Test
+    void aNamedNetworkPrintsItsChecksum(@TempDir Path dir) throws Exception {
+        Path net = dir.resolve("tiny.nnue");
+        writeTinyNnueFile(net, "55555555-5555-5555-5555-555555555555");
+        String sha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(net)));
+        engine = Engine.start();
+        engine.send("setoption name EvalType value NNUE");
+        engine.send("setoption name EvalFile value " + net);
+        engine.send("position startpos");
+        engine.send("go depth 2");
+
+        assertNotNull(engine.await(l -> l.equals("info string NNUE network sha256 " + sha), 10));
+        assertNotNull(engine.await(l -> l.startsWith("bestmove "), 10));
     }
 
     @Test

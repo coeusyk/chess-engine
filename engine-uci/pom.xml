@@ -100,5 +100,33 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Empyrean I is not in the repository. -Dvex.networkDir=DIR copies DIR/empyrean-1.nnue into the jar as
+             nnue/empyrean-1.nnue, and BundledNetwork checks its SHA-256 when it is loaded. Without the property the
+             jar has no network, and EvalType=NNUE without EvalFile stops the engine. -->
+        <profile>
+            <id>bundled-network</id>
+            <activation>
+                <property>
+                    <name>vex.networkDir</name>
+                </property>
+            </activation>
+            <build>
+                <resources>
+                    <resource>
+                        <directory>src/main/resources</directory>
+                    </resource>
+                    <resource>
+                        <directory>${vex.networkDir}</directory>
+                        <includes>
+                            <include>empyrean-1.nnue</include>
+                        </includes>
+                        <targetPath>nnue</targetPath>
+                    </resource>
+                </resources>
+            </build>
+        </profile>
+    </profiles>
 </project>
 
