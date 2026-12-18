@@ -20,6 +20,16 @@ class BundledNetworkTest {
             "d6-export-fixture.nnue");
 
     @Test
+    void theBuildChecksTheSameNetworkTheEngineChecks() throws Exception {
+        // The bundled-network profile refuses any other file at build time with vex.networkSha256.
+        String pom = Files.readString(Path.of("pom.xml"));
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("<vex.networkSha256>([0-9a-f]{64})</vex.networkSha256>").matcher(pom);
+        assertTrue(m.find(), "engine-uci/pom.xml has no vex.networkSha256");
+        assertEquals(BundledNetwork.SHA256, m.group(1));
+    }
+
+    @Test
     void aNetworkWithTheExpectedChecksumLoads() throws Exception {
         byte[] bytes = Files.readAllBytes(FIXTURE);
 

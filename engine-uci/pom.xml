@@ -126,11 +126,13 @@
             <properties>
                 <!-- Matches nothing, so the network copied below is packaged. -->
                 <vex.networkJarExclude>no-file-has-this-name</vex.networkJarExclude>
+                <!-- The network the jar must carry. BundledNetworkTest fails if this differs from BundledNetwork.SHA256,
+                     which the engine checks again at run time. -->
+                <vex.networkSha256>490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748</vex.networkSha256>
             </properties>
             <build>
                 <plugins>
-                    <!-- A profile that asks for the network must not build a jar without it. The runtime check of the
-                         SHA-256 in BundledNetwork stays the only place that constant lives. -->
+                    <!-- A profile that asks for the network must not build a jar without it, or with another file. -->
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-antrun-plugin</artifactId>
@@ -148,6 +150,15 @@
                                             <condition>
                                                 <not>
                                                     <available file="${vex.networkDir}/empyrean-1.nnue" type="file"/>
+                                                </not>
+                                            </condition>
+                                        </fail>
+                                        <checksum file="${vex.networkDir}/empyrean-1.nnue" algorithm="SHA-256"
+                                                  property="${vex.networkSha256}" verifyproperty="vex.networkMatches"/>
+                                        <fail message="${vex.networkDir}/empyrean-1.nnue is not the network the jar must carry (SHA-256 ${vex.networkSha256})">
+                                            <condition>
+                                                <not>
+                                                    <equals arg1="${vex.networkMatches}" arg2="true"/>
                                                 </not>
                                             </condition>
                                         </fail>
