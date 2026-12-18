@@ -161,13 +161,13 @@ class UciEvaluatorSwitchTest {
         searchToDepth(harness, 3);
         assertEquals(0, cleared(harness), "same evaluator, nothing to clear");
 
-        // NNUE requested from a file that does not exist: the engine falls back to Classical, which is what it
-        // already used. (An empty EvalFile now means the bundled network and never falls back.)
-        harness.send("setoption name EvalType value NNUE");
+        // EvalFile names a file that does not exist while EvalType is still Classical: no network is loaded, the
+        // evaluator is the one already used. (An NNUE request for such a file now ends the engine.)
         harness.send("setoption name EvalFile value " + Path.of("does-not-exist.nnue").toAbsolutePath());
         searchToDepth(harness, 3);
-        assertEquals(0, cleared(harness), "a fallback to the same Classical evaluator must not clear the table");
+        assertEquals(0, cleared(harness), "an EvalFile that is never read must not clear the table");
 
+        harness.send("setoption name EvalType value NNUE");
         harness.send("setoption name EvalFile value " + fixture());
         searchToDepth(harness, 3);
         assertEquals(1, cleared(harness));

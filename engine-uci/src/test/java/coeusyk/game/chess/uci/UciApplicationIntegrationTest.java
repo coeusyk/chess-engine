@@ -287,7 +287,7 @@ class UciApplicationIntegrationTest {
     }
 
     @Test
-    void evalTypeNnueWithInvalidEvalFileFallsBackAtGoTime() throws Exception {
+    void evalTypeNnueWithInvalidEvalFileEndsTheEngineAtGoTimeInsteadOfPlayingClassical() throws Exception {
         harness = UciHarness.start();
 
         harness.send("setoption name EvalType value NNUE");
@@ -295,12 +295,11 @@ class UciApplicationIntegrationTest {
         harness.send("position startpos");
         harness.send("go depth 2");
 
-        assertNotNull(harness.awaitLine(
-                line -> line.startsWith("info string Failed to load NNUE network"),
-                Duration.ofSeconds(5)),
-                "Expected NNUE load-failure fallback info string");
-        assertNotNull(harness.awaitLine(line -> line.startsWith("bestmove "), Duration.ofSeconds(10)),
-                "Engine did not emit bestmove after NNUE load failure");
+        assertTrue(harness.awaitExit(Duration.ofSeconds(10)), "Engine must exit when the requested NNUE network cannot load");
+        assertTrue(harness.history().stream().anyMatch(line -> line.startsWith("info string NNUE")
+                && line.contains("cannot load EvalFile")), "Expected the load-failure reason: " + harness.history());
+        assertTrue(harness.history().stream().noneMatch(line -> line.startsWith("bestmove ")
+                || line.contains("falling back")), "Engine must not play Classical in place of NNUE");
     }
 
     @Test

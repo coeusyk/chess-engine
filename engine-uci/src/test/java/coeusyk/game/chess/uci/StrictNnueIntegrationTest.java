@@ -32,9 +32,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The engine half of fail-closed NNUE experiments: with {@code StrictNnue=true} an engine told
- * {@code EvalType=NNUE} that cannot use the requested network exits with status 2 instead of playing
- * Classical. Every test runs a fresh engine process, because the behavior under test is the process ending.
+ * The engine half of fail-closed NNUE experiments: an engine told {@code EvalType=NNUE} that cannot use the
+ * requested network exits with status 2 instead of playing Classical, whatever {@code StrictNnue} says
+ * (the option stays accepted, and still rejects an unknown EvalType value). Every test runs a fresh engine process, because the behavior under test is the process ending.
  * The engine cannot see an option that arrives under a misspelled name; {@link
  * #misspelledOptionNameIsOutOfScopeForTheEngine()} pins that limit.
  */
@@ -157,22 +157,81 @@ class StrictNnueIntegrationTest {
         assertNotNull(engine.await(l -> l.startsWith("bestmove "), 10));
     }
 
-    /** A network named in EvalFile keeps the PRD's non-strict fallback. An empty EvalFile no longer falls back. */
+    /**
+     * An explicit NNUE request never plays Classical in its place: a named network that is missing, unreadable, of the
+     * wrong size or corrupt ends the engine with status 2 before any search, whatever StrictNnue says.
+     */
     @Test
-    void nonStrictFallbackBehaviorIsUnchanged() throws Exception {
-        for (String strictSetting : new String[]{null, "false"}) {
-            engine = Engine.start();
-            if (strictSetting != null) {
-                engine.send("setoption name StrictNnue value " + strictSetting);
-            }
-            engine.send("setoption name EvalType value NNUE");
-            engine.send("setoption name EvalFile value /nonexistent/path/does-not-exist.nnue");
-            engine.send("position startpos");
-            engine.send("go depth 2");
-            assertNotNull(engine.await(l -> l.startsWith("info string Failed to load NNUE network"), 10));
-            assertNotNull(engine.await(l -> l.startsWith("bestmove "), 10));
-            engine.close();
+    void anExplicitNnueRequestWithAnUnusableFileExitsWhateverStrictNnueSays(@TempDir Path dir) throws Exception {
+        Path corrupt = dir.resolve("corrupt.nnue");
+        Files.write(corrupt, new byte[]{1, 2, 3, 4, 5, 6, 7, 8});
+        Path valid = dir.resolve("valid.nnue");
+        writeNnueFile(valid, "66666666-6666-6666-6666-666666666666", 256); // the width of a production network
+        byte[] bytes = Files.readAllBytes(valid);
+        List<Path> files = new ArrayList<>(List.of(dir.resolve("missing.nnue"), corrupt,
+                Files.write(dir.resolve("empty.nnue"), new byte[0]),
+                Files.createDirectory(dir.resolve("a-directory.nnue"))));
+        for (int cut : new int[]{1, 2, 10, 100, 1000}) {
+            Path wrongSize = dir.resolve("cut-" + cut + ".nnue");
+            Files.write(wrongSize, java.util.Arrays.copyOf(bytes, bytes.length - cut));
+            files.add(wrongSize);
         }
+        Path longer = dir.resolve("longer.nnue");
+        Files.write(longer, java.util.Arrays.copyOf(bytes, bytes.length + 10));
+        files.add(longer);
+        for (String strictSetting : new String[]{null, "false"}) {
+            for (Path file : files) {
+                String what = "StrictNnue=" + strictSetting + " " + file.getFileName();
+                engine = Engine.start();
+                if (strictSetting != null) {
+                    engine.send("setoption name StrictNnue value " + strictSetting);
+                }
+                engine.send("setoption name EvalType value NNUE");
+                engine.send("setoption name EvalFile value " + file);
+                engine.send("position startpos");
+                engine.send("go depth 1");
+
+                assertTrue(engine.awaitExit(10), what + ": engine must exit");
+                assertEquals(2, engine.exitValue(), what);
+                assertTrue(engine.history().stream().anyMatch(l -> l.startsWith("info string NNUE") && l.contains("cannot load EvalFile")),
+                        what + ": " + engine.history());
+                assertTrue(engine.history().stream().noneMatch(l -> l.startsWith("bestmove ") || l.contains("falling back")),
+                        what + ": " + engine.history());
+                assertTrue(engine.history().stream().noneMatch(l -> l.endsWith(": null")),
+                        what + ": the reason must say what failed, not null: " + engine.history());
+                engine.close();
+                engine = null;
+            }
+        }
+    }
+
+    /** The same request made on the command line, for the bench and for a session, ends the process before any search. */
+    @Test
+    void anExplicitNnueRequestOnTheCommandLineWithAMissingFileExits(@TempDir Path dir) throws Exception {
+        String missing = dir.resolve("missing.nnue").toString();
+        engine = Engine.start("--bench", "1", "--eval-type", "NNUE", "--eval-file", missing);
+        assertTrue(engine.awaitExit(30), "the bench must exit");
+        assertEquals(2, engine.exitValue(), engine.history().toString());
+        assertTrue(engine.history().stream().anyMatch(l -> l.contains("cannot load EvalFile")), engine.history().toString());
+        assertTrue(engine.history().stream().noneMatch(l -> l.contains("falling back") || l.startsWith("Nodes searched")),
+                engine.history().toString());
+        engine.close();
+
+        engine = Engine.start("--eval-type", "NNUE", "--eval-file", missing);
+        engine.send("position startpos");
+        engine.send("go depth 1");
+        assertTrue(engine.awaitExit(10), "the session must exit");
+        assertEquals(2, engine.exitValue(), engine.history().toString());
+        assertTrue(engine.history().stream().noneMatch(l -> l.startsWith("bestmove ")), engine.history().toString());
+    }
+
+    /** EvalType=Classical never loads a network, so an EvalFile that names a missing file is inert for the bench too. */
+    @Test
+    void classicalWithAMissingEvalFileStillRuns(@TempDir Path dir) throws Exception {
+        engine = Engine.start("--bench", "1", "--eval-type", "Classical", "--eval-file", dir.resolve("missing.nnue").toString());
+        assertTrue(engine.awaitExit(60), "the bench must finish");
+        assertEquals(0, engine.exitValue(), engine.history().toString());
+        assertTrue(engine.history().stream().anyMatch(l -> l.startsWith("Nodes searched")), engine.history().toString());
     }
 
     /** EvalType=NNUE without EvalFile asks for the bundled network. A jar without it stops instead of playing Classical. */

@@ -52,20 +52,20 @@ public class UciApplication {
     private int pawnHashSizeMb = 1;
     // "NNUE" is accepted at setoption time; whether a search actually uses NNUE is
     // resolved lazily at go-time (resolveNnueNetworkForSearch), since EvalFile may
-    // not be set yet. A named EvalFile that fails to load falls back to Classical with
-    // an info string rather than crashing (PRD US-2). An empty EvalFile means the
-    // network bundled in the jar, which never falls back: the engine exits instead.
+    // not be set yet. An NNUE request never falls back to Classical: a named EvalFile that
+    // fails to load, or a missing or changed bundled network (empty EvalFile), ends the
+    // engine with status 2 and a reason.
     // Volatile because the search worker resolves the network after the command thread has applied later options.
     private volatile String evalType = "Classical";
     private volatile String evalFile = "";
     // PR C-3 (issue #187): gates the sampled rebuild assertion inside NnueEvaluator's
     // onMake (zero overhead when false) and the nnue features/acc/verify UCI commands.
     private boolean nnueDebug = false;
-    // Opt-in (default false): when true, an engine told EvalType=NNUE that cannot use the requested
-    // network ends the process (status 2) instead of falling back to Classical, so an NNUE experiment
-    // can never silently play Classical. It only covers what the engine is told: an option that arrives
-    // under a misspelled name is ignored under the UCI rules and leaves Classical selected. The bundled
-    // network (EvalType=NNUE with an empty EvalFile) is always handled this way.
+    // Accepted so existing launchers keep working. An explicit NNUE request now always fails closed: an
+    // engine told EvalType=NNUE that cannot use the requested network (named or bundled) ends the process
+    // (status 2) instead of falling back to Classical, whatever this says. The only thing it still adds is
+    // the same exit for an unknown EvalType value. The engine only covers what it is told: an option that
+    // arrives under a misspelled name is ignored under the UCI rules and leaves Classical selected.
     private volatile boolean strictNnue = false;
     // The raw value of the last EvalType setoption that was neither Classical nor NNUE (null once a
     // valid value has been set). Only strict mode acts on it.
@@ -340,7 +340,7 @@ public class UciApplication {
                 printSearchSwitchesEcho();
                 System.out.println("uciok");
             } else if ("isready".equals(line)) {
-                enforceStrictNnue();
+                enforceNnueRequest();
                 warmUp();
                 System.out.println("readyok");
             } else if ("ucinewgame".equals(line)) {
@@ -359,10 +359,10 @@ public class UciApplication {
             } else if (line.startsWith("setoption")) {
                 handleSetOption(line);
             } else if (line.startsWith("go")) {
-                enforceStrictNnue();
+                enforceNnueRequest();
                 handleGo(line, receivedNanos);
             } else if (line.startsWith("bench")) {
-                enforceStrictNnue();
+                enforceNnueRequest();
                 String[] benchParts = line.split("\\s+");
                 int benchDepth = DEFAULT_BENCH_DEPTH;
                 if (benchParts.length > 1) {
@@ -381,10 +381,10 @@ public class UciApplication {
             } else if ("quit".equals(line)) {
                 break;
             } else if ("eval".equals(line)) {
-                enforceStrictNnue();
+                enforceNnueRequest();
                 handleEval();
             } else if (line.startsWith("nnue ")) {
-                enforceStrictNnue();
+                enforceNnueRequest();
                 handleNnueDebug(line);
             }
 
@@ -436,10 +436,6 @@ public class UciApplication {
             return;
         }
         NnueEvaluator nnueEvaluator = buildRootNnueEvaluator();
-        if (nnueEvaluator == null) {
-            // resolveNnueNetworkForSearch() already printed its own fallback info string.
-            return;
-        }
 
         String subcommand = line.substring("nnue ".length()).trim();
         if ("features".equals(subcommand)) {
@@ -472,13 +468,8 @@ public class UciApplication {
 
     private void handleEval() {
         if ("NNUE".equals(evalType)) {
-            NnueEvaluator nnueEvaluator = buildRootNnueEvaluator();
-            if (nnueEvaluator != null) {
-                printBreakdown(nnueEvaluator.explainEval(board));
-                return;
-            }
-            // resolveNnueNetworkForSearch() already printed its own fallback info
-            // string (missing/invalid EvalFile) — fall through to Classical below.
+            printBreakdown(buildRootNnueEvaluator().explainEval(board));
+            return;
         }
         coeusyk.game.chess.core.eval.Evaluator ev = new coeusyk.game.chess.core.eval.Evaluator();
         printBreakdown(ev.explainEval(board));
@@ -497,16 +488,11 @@ public class UciApplication {
     /**
      * Shared by {@link #handleEval} and {@link #handleNnueDebug}: a throwaway,
      * non-debug-mode {@link NnueEvaluator} reset over the current root {@link
-     * #board} — never the live search's own evaluator instance. Returns {@code
-     * null} if {@code EvalType} isn't NNUE or the network fails to resolve (the
-     * caller's own fallback/rejection message applies in that case).
+     * #board} — never the live search's own evaluator instance. Callers check that
+     * {@code EvalType} is NNUE first; a network that cannot be used ends the process.
      */
     private NnueEvaluator buildRootNnueEvaluator() {
-        NnueNetwork network = resolveNnueNetworkForSearch();
-        if (network == null) {
-            return null;
-        }
-        NnueEvaluator nnueEvaluator = new NnueEvaluator(network);
+        NnueEvaluator nnueEvaluator = new NnueEvaluator(resolveNnueNetworkForSearch());
         nnueEvaluator.reset(board);
         return nnueEvaluator;
     }
@@ -729,12 +715,11 @@ public class UciApplication {
     /**
      * Resolves which {@link NnueNetwork} (if any) this search should use, called once
      * per {@code go} before the main searcher and any Lazy SMP helpers are
-     * constructed — not once per thread, so the fallback info string (if any) is
-     * printed exactly once, not once per helper. Returns {@code null} whenever the
-     * search should use Classical: {@code EvalType} isn't {@code NNUE}, or the file
-     * named in {@code EvalFile} failed to load (PRD US-2: never crash, fall back with
-     * an info string). The bundled network, used when {@code EvalFile} is empty, never
-     * falls back: if it cannot be used the engine exits with status 2.
+     * constructed — not once per thread, so the network is loaded and its info
+     * strings are printed exactly once, not once per helper. Returns {@code null}
+     * only when {@code EvalType} isn't {@code NNUE}. An NNUE request never falls back
+     * to Classical: if the network named in {@code EvalFile}, or the bundled network
+     * when it is empty, cannot be used, the engine exits with status 2.
      */
     private NnueNetwork resolveNnueNetworkForSearch() {
         if (!"NNUE".equals(evalType)) {
@@ -748,12 +733,8 @@ public class UciApplication {
         } catch (Exception e) {
             nnueNetwork = null;
             loadedNnueFilePath = null;
-            if (evalFile.isEmpty()) {
-                failNnue(bundledFailure(e));
-            }
-            System.out.println("info string Failed to load NNUE network from '" + evalFile
-                    + "' (" + e.getMessage() + "); falling back to Classical.");
-            return null;
+            failNnue(unavailableReason(e));
+            return null; // not reached: failNnue ends the process
         }
     }
 
@@ -790,8 +771,11 @@ public class UciApplication {
         return "<empty>".equals(trimmed) ? "" : trimmed;
     }
 
-    private static String bundledFailure(Exception e) {
-        return "EvalType=NNUE was requested, EvalFile is not set and " + e.getMessage();
+    private String unavailableReason(Exception e) {
+        String why = e.getMessage() != null ? e.getMessage() : e.toString(); // an empty file has no message
+        return evalFile.isEmpty()
+                ? "EvalType=NNUE was requested, EvalFile is not set and " + why
+                : "cannot load EvalFile '" + evalFile + "': " + why;
     }
 
     private void openNewBook() {
@@ -846,17 +830,13 @@ public class UciApplication {
     }
 
     /**
-     * Why strict mode cannot use the evaluator the options ask for, or null when strict mode is off or the
-     * request can be honoured. A network that loads is cached exactly as the normal resolver does, so the
-     * search that follows uses it without reading the file again. Never reports the "falling back" lines
-     * of the non-strict path: strict mode has no fallback. The bundled network is checked the same way with or
-     * without strict mode.
+     * Why the evaluator the options ask for cannot be used, or null when the request can be honoured. An explicit
+     * NNUE request, whether it names a network or asks for the bundled one, never falls back to Classical, so this
+     * does not depend on {@code StrictNnue}. That option only adds the check of an unknown {@code EvalType} value.
+     * A network that loads is cached exactly as the normal resolver does, so the search that follows uses it
+     * without reading the file again.
      */
-    String strictNnueFailure() {
-        boolean bundled = "NNUE".equals(evalType) && evalFile.isEmpty();
-        if (!strictNnue && !bundled) {
-            return null;
-        }
+    String nnueRequestFailure() {
         if (strictNnue && rejectedEvalType != null) {
             return "unknown EvalType value '" + rejectedEvalType + "', expected Classical or NNUE";
         }
@@ -872,13 +852,13 @@ public class UciApplication {
         } catch (Exception e) {
             nnueNetwork = null;
             loadedNnueFilePath = null;
-            return bundled ? bundledFailure(e) : "cannot load EvalFile '" + evalFile + "': " + e.getMessage();
+            return unavailableReason(e);
         }
     }
 
     /** Ends the process (status 2) when the requested network cannot be used and Classical must not take its place. */
-    private void enforceStrictNnue() {
-        String failure = strictNnueFailure();
+    private void enforceNnueRequest() {
+        String failure = nnueRequestFailure();
         if (failure != null) {
             failNnue(failure);
         }
@@ -1058,9 +1038,9 @@ public class UciApplication {
             NnueNetwork nnueNetworkForSearch = resolveNnueNetworkForSearch();
             // The check at go ran on the command thread. An EvalFile or EvalType option that arrived after it
             // (UCI forbids setoption during a search, but nothing here enforces that) must not turn a strict
-            // NNUE request into a Classical search, so strict mode re-checks where the network is resolved.
+            // request into a Classical search, so strict mode re-checks where the network is resolved.
             if (nnueNetworkForSearch == null) {
-                enforceStrictNnue();
+                enforceNnueRequest();
             }
             // Issue #259: the shared table's entries are scores from one particular evaluator, and its
             // key does not say which. When the effective evaluator changes (Classical or NNUE, or a
@@ -1483,13 +1463,7 @@ public class UciApplication {
                     reportNodeAccounting);
             return;
         }
-        NnueNetwork network = resolveNnueNetworkForSearch();
-        if (network == null) {
-            // resolveNnueNetworkForSearch() already printed its own fallback info string.
-            new BenchRunner().run(depth, null, "Classical", instrumentationEnabled, reportSearchTiming,
-                    reportNodeAccounting);
-            return;
-        }
+        NnueNetwork network = resolveNnueNetworkForSearch(); // ends the process when the network cannot be used
         new BenchRunner().run(depth, () -> new NnueEvaluator(network),
                 "NNUE (" + network.networkUuid() + ")", instrumentationEnabled, reportSearchTiming,
                 reportNodeAccounting);
