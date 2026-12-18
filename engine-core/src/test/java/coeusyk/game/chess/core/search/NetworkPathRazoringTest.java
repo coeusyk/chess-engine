@@ -1,0 +1,51 @@
+package coeusyk.game.chess.core.search;
+
+import coeusyk.game.chess.core.eval.ClassicalEvaluator;
+import coeusyk.game.chess.core.eval.EvaluatorStrategy;
+import coeusyk.game.chess.core.eval.nnue.NnueEvaluator;
+import coeusyk.game.chess.core.eval.nnue.NnueNetwork;
+import coeusyk.game.chess.core.eval.nnue.TestNetworks;
+import coeusyk.game.chess.core.models.Board;
+import coeusyk.game.chess.core.search.SearchSwitches.Feature;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
+/**
+ * The network path searches without razoring, Classical keeps it. Razoring's margins were set on Classical's scores,
+ * and on mating lines the network scores nodes far below alpha, so razoring pruned the mate
+ * (docs/engineering/investigations/2026-12-18-empyrean-1-short-mates-and-pruning.md and
+ * 2026-12-19-empyrean-1-razoring-ablation.md). Fixed-depth single-thread searches are deterministic, so the trees are
+ * compared exactly, on the position SearchSwitchEffectTest uses.
+ */
+class NetworkPathRazoringTest {
+
+    private static final String POSITION = "r3r1k1/2p2ppp/p1p1bn2/8/1q2P3/2NPQN2/PPP3PP/R4RK1 b - - 2 24";
+    private static final int DEPTH = 8;
+    // A fixture at a larger scale than the default one, so that its scores reach razoring's margins in this search.
+    private static final NnueNetwork NET = TestNetworks.synthetic(32, 255, 64, 127);
+
+    private static String tree(SearchSwitches switches, EvaluatorStrategy evaluator) {
+        Searcher searcher = new Searcher(true, true, true, true, true, true, switches);
+        searcher.setTranspositionTableSizeMb(16);
+        searcher.setEvaluatorStrategy(evaluator);
+        Board board = new Board(POSITION);
+        board.setSearchMode(true);
+        SearchResult r = searcher.searchDepth(board, DEPTH);
+        return r.nodesVisited() + "/" + r.quiescenceNodes() + "/" + r.leafNodes() + "/" + r.betaCutoffs() + "/"
+                + r.ttHits() + " " + r.bestMove().startSquare + "-" + r.bestMove().targetSquare + " " + r.scoreCp();
+    }
+
+    @Test
+    void theNetworkPathSearchesAsWithRazoringSwitchedOff() {
+        assertEquals(tree(SearchSwitches.withOff(Feature.RAZORING), new NnueEvaluator(NET)),
+                tree(SearchSwitches.production(), new NnueEvaluator(NET)));
+    }
+
+    @Test
+    void classicalStillRazors() {
+        assertNotEquals(tree(SearchSwitches.withOff(Feature.RAZORING), new ClassicalEvaluator()),
+                tree(SearchSwitches.production(), new ClassicalEvaluator()));
+    }
+}
