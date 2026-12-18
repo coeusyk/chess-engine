@@ -1,0 +1,222 @@
+{
+ "mate-knbk/classical": {
+  "plies": 57,
+  "result": "degraded",
+  "material_sequence": [
+   [
+    "BKNk",
+    0
+   ]
+  ],
+  "mopup_active_share": 1.0,
+  "mopup_range": [
+   33,
+   91
+  ],
+  "net_first_last": [
+   512,
+   409
+  ],
+  "tablebase_known_plies": 30,
+  "dtz_first_last": [
+   57,
+   46
+  ],
+  "dtz_min_abs": 38,
+  "final_halfmove": 57
+ },
+ "mate-kbbk/classical": {
+  "plies": 45,
+  "result": "completed win",
+  "material_sequence": [
+   [
+    "BBKk",
+    0
+   ]
+  ],
+  "mopup_active_share": 1.0,
+  "mopup_range": [
+   36,
+   95
+  ],
+  "net_first_last": [
+   783,
+   755
+  ],
+  "tablebase_known_plies": 23,
+  "dtz_first_last": [
+   33,
+   2
+  ],
+  "dtz_min_abs": 2,
+  "final_halfmove": 45
+ },
+ "queen-knight-pawn/classical": {
+  "plies": 43,
+  "result": "completed win",
+  "material_sequence": [
+   [
+    "KQkp",
+    0
+   ]
+  ],
+  "mopup_active_share": 1.0,
+  "mopup_range": [
+   48,
+   76
+  ],
+  "net_first_last": [
+   331,
+   243
+  ],
+  "tablebase_known_plies": 22,
+  "dtz_first_last": [
+   23,
+   2
+  ],
+  "dtz_min_abs": 2,
+  "final_halfmove": 43
+ },
+ "imbalance-saavedra/classical": {
+  "plies": 63,
+  "result": "completed win",
+  "material_sequence": [
+   [
+    "KPkr",
+    0
+   ],
+   [
+    "KQkr",
+    7
+   ],
+   [
+    "KQk",
+    51
+   ]
+  ],
+  "mopup_active_share": 1.0,
+  "mopup_range": [
+   -62,
+   75
+  ],
+  "net_first_last": [
+   150,
+   728
+  ],
+  "tablebase_known_plies": 32,
+  "dtz_first_last": [
+   1,
+   2
+  ],
+  "dtz_min_abs": 1,
+  "final_halfmove": 12
+ },
+ "mate-knbk/nnue": {
+  "plies": 63,
+  "result": "degraded",
+  "material_sequence": [
+   [
+    "BKNk",
+    0
+   ]
+  ],
+  "mopup_active_share": 1.0,
+  "mopup_range": [
+   33,
+   91
+  ],
+  "net_first_last": [
+   512,
+   481
+  ],
+  "tablebase_known_plies": 33,
+  "dtz_first_last": [
+   57,
+   40
+  ],
+  "dtz_min_abs": 38,
+  "final_halfmove": 63
+ },
+ "mate-kbbk/nnue": {
+  "plies": 79,
+  "result": "degraded",
+  "material_sequence": [
+   [
+    "BBKk",
+    0
+   ]
+  ],
+  "mopup_active_share": 1.0,
+  "mopup_range": [
+   36,
+   71
+  ],
+  "net_first_last": [
+   783,
+   797
+  ],
+  "tablebase_known_plies": 41,
+  "dtz_first_last": [
+   33,
+   22
+  ],
+  "dtz_min_abs": 22,
+  "final_halfmove": 79
+ },
+ "queen-knight-pawn/nnue": {
+  "plies": 85,
+  "result": "degraded",
+  "material_sequence": [
+   [
+    "KQkp",
+    0
+   ]
+  ],
+  "mopup_active_share": 1.0,
+  "mopup_range": [
+   46,
+   73
+  ],
+  "net_first_last": [
+   331,
+   525
+  ],
+  "tablebase_known_plies": 44,
+  "dtz_first_last": [
+   23,
+   27
+  ],
+  "dtz_min_abs": 13,
+  "final_halfmove": 85
+ },
+ "imbalance-saavedra/nnue": {
+  "plies": 73,
+  "result": "degraded",
+  "material_sequence": [
+   [
+    "KPkr",
+    0
+   ],
+   [
+    "KQkr",
+    7
+   ]
+  ],
+  "mopup_active_share": 1.0,
+  "mopup_range": [
+   -62,
+   66
+  ],
+  "net_first_last": [
+   150,
+   673
+  ],
+  "tablebase_known_plies": 38,
+  "dtz_first_last": [
+   1,
+   36
+  ],
+  "dtz_min_abs": 1,
+  "final_halfmove": 66
+ }
+}

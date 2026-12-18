@@ -1,0 +1,50 @@
+
+== KQK n=2000
+  net                      mean    886 sd   207 min    136 max   1434
+  net_plus_mopup           mean    940 sd   204 min    204 max   1479
+  classical                mean   1230 sd    56 min   1039 max   1408
+  classical_without_mopup  mean   1176 sd    49 min   1013 max   1345
+  mopup                    mean     53 sd    13 min     23 max     90
+  by cmd: net rho -0.317 slope -40.9  net_plus_mopup rho -0.270 slope -34.3  classical rho +0.572 slope +21.1  classical_without_mopup rho +0.440 slope +14.5
+    bins 0: n101 net 983 cl 1178 cl-mu 1146 | 1: n237 net 971 cl 1189 cl-mu 1150 | 2: n357 net 931 cl 1200 cl-mu 1154 | 3: n519 net 902 cl 1229 cl-mu 1176 | 4: n368 net 841 cl 1240 cl-mu 1181 | 5: n276 net 841 cl 1267 cl-mu 1202 | 6: n142 net 711 cl 1312 cl-mu 1239
+  by kd: net rho -0.064 slope -6.7  net_plus_mopup rho -0.083 slope -8.2  classical rho -0.027 slope -0.8  classical_without_mopup rho +0.036 slope +0.7
+    bins 2: n122 net 886 cl 1241 cl-mu 1178 | 3: n296 net 889 cl 1231 cl-mu 1173 | 4: n301 net 901 cl 1231 cl-mu 1176 | 5: n314 net 908 cl 1226 cl-mu 1174 | 6: n291 net 887 cl 1228 cl-mu 1175 | 7: n267 net 902 cl 1233 cl-mu 1181 | 8: n137 net 851 cl 1223 cl-mu 1175 | 9: n131 net 852 cl 1229 cl-mu 1182 | 10: n63 net 867 cl 1222 cl-mu 1175 | 11: n38 net 866 cl 1224 cl-mu 1177 | 12: n32 net 749 cl 1238 cl-mu 1189 | 13: n6 net 830 cl 1235 cl-mu 1186 | 14: n2 net 728 cl 1184 cl-mu 1134
+
+== KRK n=2000
+  net                      mean    590 sd    97 min    215 max    880
+  net_plus_mopup           mean    649 sd    98 min    288 max    951
+  classical                mean    682 sd    52 min    528 max    840
+  classical_without_mopup  mean    624 sd    42 min    497 max    757
+  mopup                    mean     58 sd    15 min     25 max     99
+  by cmd: net rho -0.059 slope -4.1  net_plus_mopup rho +0.063 slope +3.3  classical rho +0.705 slope +22.8  classical_without_mopup rho +0.590 slope +15.4
+    bins 0: n114 net 582 cl 621 cl-mu 586 | 1: n221 net 589 cl 640 cl-mu 597 | 2: n368 net 584 cl 651 cl-mu 602 | 3: n483 net 613 cl 678 cl-mu 621 | 4: n370 net 595 cl 695 cl-mu 629 | 5: n297 net 592 cl 726 cl-mu 655 | 6: n147 net 524 cl 762 cl-mu 682
+  by kd: net rho -0.129 slope -5.6  net_plus_mopup rho -0.169 slope -7.4  classical rho -0.092 slope -2.0  classical_without_mopup rho -0.013 slope -0.2
+    bins 2: n115 net 581 cl 695 cl-mu 625 | 3: n256 net 592 cl 689 cl-mu 625 | 4: n294 net 609 cl 683 cl-mu 622 | 5: n330 net 604 cl 683 cl-mu 625 | 6: n265 net 604 cl 686 cl-mu 628 | 7: n252 net 592 cl 678 cl-mu 623 | 8: n191 net 581 cl 678 cl-mu 624 | 9: n125 net 554 cl 664 cl-mu 613 | 10: n87 net 569 cl 680 cl-mu 628 | 11: n43 net 556 cl 664 cl-mu 612 | 12: n30 net 517 cl 681 cl-mu 628 | 13: n10 net 496 cl 693 cl-mu 640 | 14: n2 net 408 cl 734 cl-mu 678
+
+== KBBK n=2000
+  net                      mean    706 sd   105 min    322 max   1054
+  net_plus_mopup           mean    765 sd   103 min    377 max   1107
+  classical                mean    815 sd    55 min    651 max    981
+  classical_without_mopup  mean    757 sd    45 min    618 max    901
+  mopup                    mean     59 sd    15 min     22 max     99
+  by cmd: net rho -0.273 slope -20.7  net_plus_mopup rho -0.170 slope -13.1  classical rho +0.705 slope +24.4  classical_without_mopup rho +0.597 slope +16.8
+    bins 0: n96 net 714 cl 751 cl-mu 716 | 1: n213 net 745 cl 764 cl-mu 722 | 2: n361 net 739 cl 782 cl-mu 733 | 3: n523 net 715 cl 812 cl-mu 755 | 4: n356 net 705 cl 829 cl-mu 764 | 5: n296 net 695 cl 862 cl-mu 789 | 6: n155 net 566 cl 893 cl-mu 813
+  by kd: net rho -0.087 slope -5.6  net_plus_mopup rho -0.131 slope -7.5  classical rho -0.070 slope -2.1  classical_without_mopup rho +0.012 slope -0.1
+    bins 2: n96 net 684 cl 827 cl-mu 756 | 3: n259 net 711 cl 817 cl-mu 752 | 4: n325 net 711 cl 821 cl-mu 759 | 5: n304 net 726 cl 817 cl-mu 758 | 6: n272 net 723 cl 820 cl-mu 761 | 7: n252 net 717 cl 814 cl-mu 758 | 8: n192 net 695 cl 810 cl-mu 756 | 9: n145 net 685 cl 803 cl-mu 752 | 10: n81 net 684 cl 806 cl-mu 756 | 11: n32 net 645 cl 796 cl-mu 744 | 12: n30 net 611 cl 813 cl-mu 760 | 13: n10 net 574 cl 828 cl-mu 774 | 14: n2 net 323 cl 744 cl-mu 689
+
+== KBNK n=2000
+  net                      mean    371 sd    98 min    -13 max    693
+  net_plus_mopup           mean    430 sd    99 min     57 max    766
+  classical                mean    730 sd    62 min    478 max    902
+  classical_without_mopup  mean    671 sd    53 min    453 max    822
+  mopup                    mean     59 sd    14 min     22 max     99
+  by cmd: net rho -0.046 slope -3.0  net_plus_mopup rho +0.064 slope +4.3  classical rho +0.664 slope +26.1  classical_without_mopup rho +0.559 slope +18.9
+    bins 0: n95 net 354 cl 655 cl-mu 620 | 1: n239 net 370 cl 675 cl-mu 633 | 2: n331 net 384 cl 699 cl-mu 649 | 3: n484 net 377 cl 725 cl-mu 668 | 4: n406 net 376 cl 743 cl-mu 678 | 5: n284 net 360 cl 776 cl-mu 705 | 6: n161 net 347 cl 819 cl-mu 741
+  by kd: net rho -0.107 slope -4.8  net_plus_mopup rho -0.145 slope -6.4  classical rho -0.002 slope -0.1  classical_without_mopup rho +0.071 slope +1.5
+    bins 2: n110 net 375 cl 735 cl-mu 666 | 3: n266 net 375 cl 734 cl-mu 669 | 4: n296 net 377 cl 727 cl-mu 666 | 5: n294 net 390 cl 730 cl-mu 671 | 6: n289 net 373 cl 732 cl-mu 673 | 7: n244 net 379 cl 727 cl-mu 672 | 8: n189 net 364 cl 729 cl-mu 673 | 9: n143 net 346 cl 723 cl-mu 671 | 10: n80 net 348 cl 730 cl-mu 677 | 11: n57 net 328 cl 728 cl-mu 675 | 12: n25 net 312 cl 752 cl-mu 696 | 13: n4 net 324 cl 796 cl-mu 740 | 14: n3 net 270 cl 765 cl-mu 710
+  by right_corner: net rho +0.182 slope +10.9  net_plus_mopup rho +0.183 slope +11.0  classical rho -0.008 slope +0.1  classical_without_mopup rho -0.007 slope +0.0
+    bins 0: n68 net 286 cl 817 cl-mu 739 | 1: n226 net 347 cl 767 cl-mu 698 | 2: n287 net 370 cl 724 cl-mu 663 | 3: n418 net 363 cl 704 cl-mu 655 | 4: n409 net 372 cl 697 cl-mu 649 | 5: n311 net 394 cl 723 cl-mu 663 | 6: n188 net 401 cl 761 cl-mu 692 | 7: n93 net 391 cl 821 cl-mu 742
+  by wrong_corner: net rho -0.182 slope -10.9  net_plus_mopup rho -0.183 slope -11.0  classical rho +0.008 slope -0.1  classical_without_mopup rho +0.007 slope -0.0
+    bins 0: n93 net 391 cl 821 cl-mu 742 | 1: n188 net 401 cl 761 cl-mu 692 | 2: n311 net 394 cl 723 cl-mu 663 | 3: n409 net 372 cl 697 cl-mu 649 | 4: n418 net 363 cl 704 cl-mu 655 | 5: n287 net 370 cl 724 cl-mu 663 | 6: n226 net 347 cl 767 cl-mu 698 | 7: n68 net 286 cl 817 cl-mu 739
+  near_right_corner: {'n': 234, 'net': 321, 'net_plus_mopup': 394, 'classical': 789}
+  near_wrong_corner: {'n': 211, 'net': 392, 'net_plus_mopup': 467, 'classical': 794}
