@@ -67,7 +67,7 @@
         {
           "text": "{{rm.535}} Bundled build, licensing and preservation (P2)",
           "head": "PACKAGING FIXED, MEMORY RULE FAILS",
-          "detail": "The packaging gaps are fixed. The step 4 peak memory rule fails: +{{rf.s4.peak}} MiB against a limit of {{rf.s4.lim_peak}}, a warm-up peak that develop's network path shows too (+{{rf.s4.peak_dev}}).",
+          "detail": "The packaging gaps are fixed. The step 4 peak memory rule fails: +{{rf.s4.peak}} MiB against a limit of {{rf.s4.lim_peak}}, a peak that develop's network path shows too (+{{rf.s4.peak_dev}}); its cause is not established.",
           "status": "failed",
           "evidence": ["docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md"]
         },

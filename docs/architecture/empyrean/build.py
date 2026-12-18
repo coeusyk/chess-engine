@@ -626,7 +626,7 @@ def build_rev2_facts():
     tx('rf.bench_c', '4,511,289', RF, 'Bench 4,511,289 nodes')
     tx('rf.bench_cls', '4,393,349', RF, 'bench 4,393,349 nodes on every build')
     tx('rf.more', '20 percent', RF, 'searches about 20 percent more nodes')
-    tx('rf.rfp', 'reverse futility pruning', RF, 'Reverse futility pruning cuts the mating line in all three')
+    tx('rf.rfp', 'reverse futility pruning', RF, 'Reverse futility pruning is necessary for each of the three misses')
     ra = jsn(RAS)['registered']
     wr = ra['network_without_razoring']
     fact('ra.found', str(wr['network_found']), RAS, 'registered.network_without_razoring.network_found', 'read', int(wr['network_found']))
@@ -1876,7 +1876,7 @@ def build_report():
       f'Candidate C finds {F("rf.tac.C.found")} of {F("rf.tac.known")} known mates at 1,000,000 nodes against Classical\'s {F("rf.tac.cls")}. '
       f'On those three positions a switch diagnostic found each mate at Classical\'s depth or below with {F("rf.rfp")} switched off; it is a diagnostic on positions chosen because they fail, not a fix, and nothing was changed. '
       f'The memory rule fails: the peak working set is {F("rf.s4.peak")} MiB above Classical\'s against a limit of {F("rf.s4.lim_peak")}, and develop\'s network path measures {F("rf.s4.peak_dev")}, so the failure is older than the fixes. '
-      f'The excess was attributed to warm-up of the vector code before the JIT compiles it (an estimated {F("rf.vec_mb")} MB of allocation, measured in WSL with estimated JFR weights). The other three step 4 rules pass: time to depth {F("rf.s4.ratio")} against develop on the same {F("rf.s4.nodes")} nodes, network speed {F("rf.s4.nps")} of Classical\'s, start-up {F("rf.s4.start")} ms more.</p>')
+      f'Its cause is not established. WSL diagnostics support the hypothesis that the vector code allocates before the JIT compiles it (an estimated {F("rf.vec_mb")} MB of allocation by estimated JFR weights), but WSL reproduces only about half of the native difference. The other three step 4 rules pass: time to depth {F("rf.s4.ratio")} against develop on the same {F("rf.s4.nodes")} nodes, network speed {F("rf.s4.nps")} of Classical\'s, start-up {F("rf.s4.start")} ms more.</p>')
     A(f'<p>No match was played, so the playing strength of candidates A and C is not measured. The +{F("m_c.elo")} Elo of the self-play match (kind c) was measured on develop\'s search and does not carry over.</p>')
     # ---- limits
     A('<h2 id="limits">What this report does not show</h2><ul>'
@@ -1887,7 +1887,7 @@ def build_report():
       f'<li>Confidence intervals for quantities whose records carry none: absolute offline errors, loss curves, counts of positions and games, and node rates. Intervals are drawn only where a record has one; the Leorik error interval is transcribed from the report text.</li>'
       f'<li>The playing strength of candidates A and C, and any external strength. No match was played on either.</li>'
       f'<li>Whether the {F("rf.tac.C.missed")} mates in 3 or less still missed on C matter in games, and what any change to reverse futility pruning would cost in play.</li>'
-      f'<li>A passing memory rule. The attribution to warm-up ran in WSL, not on the native host\'s Java, and JFR allocation weights are estimates; the native measurements are the step 4 records.</li>'
+      f'<li>A passing memory rule, or its cause. The warm-up hypothesis rests on WSL diagnostics, not on the native host\'s Java, and JFR allocation weights are estimates; the native measurements are the step 4 records.</li>'
       f'<li>Pawnless endings that cannot be won (two knights, bishops on one colour) are scored by Classical\'s mop-up term as if won, on both paths.</li>'
       f'<li>The share of the bare material count ({F("psd.material")}, static error) appears in the text of the direction report only and is not drawn.</li></ul>')
     # ---- records and index

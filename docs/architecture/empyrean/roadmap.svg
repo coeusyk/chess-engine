@@ -94,8 +94,8 @@
 <text x="448" y="632" font-size="14" fill="#efefef" font-weight="bold">preservation (P2)</text>
 <text x="448" y="653" font-size="12" fill="#efefef">The packaging gaps are fixed. The step 4 peak</text>
 <text x="448" y="669" font-size="12" fill="#efefef">memory rule fails: +110.2 MiB against a limit of</text>
-<text x="448" y="685" font-size="12" fill="#efefef">32, a warm-up peak that develop's network path</text>
-<text x="448" y="701" font-size="12" fill="#efefef">shows too (+116.5).</text>
+<text x="448" y="685" font-size="12" fill="#efefef">32, a peak that develop's network path shows too</text>
+<text x="448" y="701" font-size="12" fill="#efefef">(+116.5); its cause is not established.</text>
 <text x="448" y="723" font-size="12" fill="#9c9c9c">evidence: 2026-12-19-empyrean-1-reliability-</text>
 <text x="448" y="739" font-size="12" fill="#9c9c9c">fixes.md</text>
 <rect x="432" y="761" width="380" height="140" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>

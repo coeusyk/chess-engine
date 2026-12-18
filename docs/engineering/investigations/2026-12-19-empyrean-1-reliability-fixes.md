@@ -9,7 +9,7 @@ The production qualification of 2026-12-18 failed four registered gates on devel
 Two candidates are kept, both on the local branch `fix/empyrean-reliability`:
 
 - Candidate A, `40da8fd2`: the packaging fixes and the endings scored by Classical on the network path. The network path's search is develop's everywhere else (bench 3,770,100 nodes against develop's 3,776,737, the difference coming from the covered endings).
-- Candidate C, `ee0b7d7b`: candidate A plus razoring switched off on the network path wherever the network scores the node. Bench 4,511,289 nodes. The branch head `0a0e19f7` carries C's engine code and five later commits: three after the independent review (`78ed9507` a build check, `cf9f9423` a test generator, `6c6ade41` comments; step 4 measured `6c6ade41`) and two after step 4 (`0ca4dd19` the command line's evaluator name, `0a0e19f7` a build property the test JVMs must accept). Both bench counts stay 4,393,349 and 4,511,289 on every one of them. At `0a0e19f7` the full build passes with and without the bundled network (engine-core 970 tests, engine-uci 173, API 45, tuner 210), and so do the three CI groups (40, 52, 5).
+- Candidate C, `ee0b7d7b`: candidate A plus razoring switched off on the network path wherever the network scores the node. Bench 4,511,289 nodes. The branch head `0a1abb9d` carries C's engine code and five later commits: three after the independent review (`78ed9507` a build check, `cf9f9423` a test generator, `6c6ade41` comments; step 4 measured `6c6ade41`) and two after step 4 (`0ca4dd19` the command line's evaluator name, `0a1abb9d` a build property the test JVMs must accept). Both bench counts stay 4,393,349 and 4,511,289 on every one of them. At `0a1abb9d` the full build passes with and without the bundled network (engine-core 970 tests, engine-uci 173, API 45, tuner 210), and so do the three CI groups (40, 52, 5).
 
 ## Gates
 
@@ -69,11 +69,15 @@ The memory rule fails as written. The figures below explain the failure and do n
 
 - The failure is older than tonight's changes. The earlier production jar `4320584e`, whose network path searches as develop's, measures 288.3 against 171.8 MiB in the same script.
 - At `go depth 1` the difference is about 24 MiB, so it grows with the search, not with the network's 394,828 bytes.
-- In WSL, with Native Memory Tracking, both evaluators end the depth 13 search with the same committed heap (199,229,440 bytes) and committed totals 5 MB apart. The network path's heap in use at exit is 111.3 MB against Classical's 81.9 MB, after one extra young collection at 0.42 seconds. Over a 15-second search of about 7.5 million nodes there is no collection after that one, on either path.
-- Without the vector module (the scalar network path) there is no extra collection, and the heap in use at exit is 85.8 MB.
-- A JFR allocation profile of the depth 13 network search attributes an estimated 43.9 MB to 132 samples with a `jdk.incubator.vector` frame (the Java fallbacks of shuffles, lane conversions and lane-wise operations), all between 0.33 and 0.43 seconds after the first sample, and none later.
+The following diagnostics ran in WSL, on OpenJDK 21.0.13 rather than the native host's Java, and bear on the cause without establishing it:
 
-So the network path's vector code allocates while it runs before the JIT compiles it, and the heap pages this touches stay in the working set. This is a warm-up effect, and the search allocates nothing measurable once compiled. It was not changed tonight. A launcher setting or an earlier warm-up could lower the peak, and whether the rule should measure warm-up is a question for the owner.
+- Peak resident memory of the same depth 13 search (`/usr/bin/time -v`, medians of 3): Classical 250,184 KiB, the network with the vector module 306,792 KiB (55.3 MiB more), the network without it 258,032 KiB (7.7 MiB more). WSL reproduces about half of the native difference, and almost all of WSL's difference belongs to the vector path.
+- Native Memory Tracking shows the same committed heap for both evaluators (199,229,440 bytes) and committed totals 5 MB apart. It measures committed, not resident, memory.
+- GC logs: the vector network path ends with 111,252 KiB of heap in use against Classical's 81,941 KiB, after one extra young collection at 0.42 seconds. Over a 15-second search of about 7.5 million nodes neither path collects again. The scalar network path has no extra collection and ends with 85,777 KiB in use.
+- A JFR allocation profile of the vector network search attributes an estimated 43.9 MB to 132 samples with a `jdk.incubator.vector` frame (the Java fallbacks of shuffles, lane conversions and lane-wise operations), all between 0.33 and 0.43 seconds after the first sample. JFR's weights are estimates, and 43.9 MB covers only part of the native difference.
+- One confound is not separated: only the network runs send an `EvalType` change, which clears the transposition table.
+
+The working hypothesis is that the vector code allocates while it runs before the JIT compiles it, and that the heap pages this touches stay resident. It fits the WSL measurements, but the native peak was not attributed and the scalar path's peak was not measured natively. Nothing was changed. Whether a launcher setting or an earlier warm-up lowers the peak, and whether the rule should measure warm-up, are questions for the owner.
 
 The first capture of the times without the vector module lost its time lines (its `Select-String` pattern matched only the node counts). The six benches were rerun with an unanchored pattern, and `no-vector-times.txt` is the record: Classical 8,998 ms, the network 29,774 ms (medians of 3). These figures have no limit.
 
@@ -87,7 +91,7 @@ Bounded single searches on candidate C (the registered harness's options, `go no
 | mates-438, mate in 3 (4, 10,554) | missed | missed | mate at depth 4, 11,953 nodes | missed | missed |
 | src-3, mate in 2 (5, 16,190) | missed | mate at depth 8, 429,109 nodes | mate at depth 3, 638 nodes | missed | missed |
 
-Reverse futility pruning cuts the mating line in all three. Where the network's static evaluation stands far above the search value at the defending side's nodes, the margin set on Classical's scores is cleared and the refutation is never searched. This mirrors what razoring did at the attacking side's nodes. These are diagnostics on three positions chosen because they fail, and a mate suite rewards less pruning by construction. They do not show that switching reverse futility pruning off would be right for play, and nothing was changed.
+Reverse futility pruning is necessary for each of the three misses: with it switched off, each mate is found at Classical's depth or below. The switches do not show at which nodes it cuts or why the network's scores clear its margins where Classical's do not. That was not traced. The razoring trace of the short-mates investigation does not carry over to it. These are diagnostics on three positions chosen because they fail, and a mate suite rewards less pruning by construction. They do not show that switching reverse futility pruning off would be right for play, and nothing was changed.
 
 mates-60 is also sensitive to the slice E handover. Searched with razoring off on develop's evaluation and on the slice E build (same switch), the two trees are identical through depth 13 (26,729 nodes) and part at depth 14 (45,545 against 45,342 nodes), the first iteration that reaches a Classical-scored ending. develop's scores then find the mate at depth 15 (372,226 nodes), while the slice E build, B and C still miss it at depth 19 or 20. The razoring ablation therefore had two short misses and C has three. The extra one comes from the handover changing this tree under the same pruning that hides the mate. B and the slice E build with the switch search the same tree node for node, which also confirms that `0e2e2750` switches razoring off exactly as the switch does.
 
@@ -99,12 +103,13 @@ Established, with the evidence above or in the investigation reports:
 - The KPK incompatibility came from adding a bonus to the network's error. With Classical's exact table and bounded scores the registered KPK conditions hold.
 - The KBNK divergence of the first slice E form came from network-scored positions reached by quiescence after a capture, and the KBNK regression of `0e2e2750` from switching razoring off inside Classical-scored endings.
 - The "10,000,000-node" re-search of src-3 stops early because the node budget of `go nodes` counts every alphaBeta and quiescence entry, while the reported nodes do not (about 15 to 1 there). By time, the network without razoring finds its mate in 2 at depth 8.
-- On candidate C, reverse futility pruning is needed for each of the three remaining short misses: with it switched off, each mate is found at Classical's depth or below. mates-60 needs null move pruning as well, and its loss relative to the razoring ablation comes from the slice E handover changing the tree from depth 14 on.
-- The extra peak memory of the network path is heap touched during warm-up, before the JIT compiles the vector code, and it was already there on develop's network path.
+- On candidate C, reverse futility pruning is necessary for each of the three remaining short misses: with it switched off, each mate is found at Classical's depth or below. Null move pruning is necessary for mates-60 as well. mates-60's loss relative to the razoring ablation comes from the slice E handover changing the tree from depth 14 on.
+- The peak memory failure is older than tonight's changes: develop's network path measures 116.5 MiB above Classical in the same script.
 
 Open:
 
-- Why the network's static evaluation stands so far above the search value at the defending side's nodes in these three positions (mates-438 is a composed position with nine white bishops, scored +21 to +23 pawns by the network and about +38 by Classical). Whether reverse futility pruning on the network path costs mates across a wider set, and what any change to it would cost in play, was not measured: a mate suite cannot answer the second question.
+- Where and why reverse futility pruning cuts the mating lines on the network path (mates-438 is a composed position with nine white bishops, scored +21 to +23 pawns by the network and about +38 by Classical). Whether it costs mates across a wider set, and what any change to it would cost in play, was not measured; a mate suite cannot answer the second question.
+- The cause of the extra peak memory. The working hypothesis, vector code allocating before the JIT compiles it, fits the WSL diagnostics but leaves half of the native difference unattributed.
 - The playing strength of A and of C. The network path of C searches about 20 percent more nodes to bench depth 13 than A.
 
 ## Independent review
@@ -131,7 +136,7 @@ One read-only review of `4320584e..ee0b7d7b` and of the records ran with Codex, 
 
 `2026-12-19-empyrean-1-reliability-fixes-data/`:
 
-- `records.zip`: the records of every run named in this report, under `simple/`, `kpk/`, `tactics/`, `endgame/`, `threads/`, `transitions/`, `parity/`, `builds/`, `step4/` (both bench summaries and runs, the gate's verdict, start-up and memory for the candidate and for `4320584e`, the times without the vector module) and `diagnostics/` (`mates/`: the switch searches and the mates-60 tree comparison with the script that ran them; `memory/`: the GC, Native Memory Tracking and JFR allocation outputs).
+- `records.zip`: the records of every run named in this report, under `simple/`, `kpk/`, `tactics/`, `endgame/`, `threads/`, `transitions/`, `parity/`, `builds/`, `step4/` (both bench summaries and runs, the gate's verdict, start-up and memory for the candidate and for `4320584e`, the times without the vector module) and `diagnostics/` (`mates/`: the switch searches and the mates-60 tree comparison with the script that ran them; `memory/`: the GC, Native Memory Tracking, JFR allocation and peak resident memory outputs).
 - `summarize.py`: computes the numbers of this report from `records.zip` into `summary.json`.
 - `transitions.py`, `EvalFens.java`: the score-jump measurement. `simple_fresh.py`: the registered simple-mates harness with another seed.
 - `SHA256SUMS`.

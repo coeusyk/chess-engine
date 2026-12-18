@@ -730,5 +730,10 @@
   "vector_first_s": 0.33,
   "vector_last_s": 0.43,
   "last_sample_s": 0.43
+ },
+ "wsl_peak_rss_kib_median": {
+  "classical": 250184,
+  "nnue-vector": 306792,
+  "nnue-scalar": 258032
  }
 }

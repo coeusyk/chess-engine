@@ -195,7 +195,7 @@
 <p class="sec2" style="font-size:14px;letter-spacing:.08em">WHAT CHANGED</p>
 <p style="font-size:15px;line-height:1.35">Endings scored by Classical on the network path: king and pawn against king and every pawnless position with a bare king, closed under every move.</p>
 <p style="font-size:15px;line-height:1.35">Razoring off where the network scores the node. Packaging: an explicit NNUE request never plays Classical, and the bundled build checks the network file.</p>
-<div class="panel" style="padding:10px 14px"><p style="font-size:15px;line-height:1.35;margin:0"><strong>Still missed on C:</strong> {{rf.tac.C.names}}. Reverse futility pruning cuts each mating line (switch diagnostic on these three positions only, nothing changed). The peak memory excess was already {{rf.s4.peak_dev}} MiB on develop's network path.</p></div>
+<div class="panel" style="padding:10px 14px"><p style="font-size:15px;line-height:1.35;margin:0"><strong>Still missed on C:</strong> {{rf.tac.C.names}}. Switching reverse futility pruning off finds each of them (a switch diagnostic on these three positions only; nothing changed). The peak memory excess was already {{rf.s4.peak_dev}} MiB on develop's network path.</p></div>
 </div></div>
 <div class="foot">Time to depth {{rf.s4.ratio}} against develop on the same {{rf.s4.nodes}} nodes, network speed {{rf.s4.nps}} of Classical's, start-up +{{rf.s4.start}} ms. No match was played; the strength of A and C is unmeasured. Sources: 2026-12-19-empyrean-1-reliability-fixes.md, summary.json.</div>
 </section>

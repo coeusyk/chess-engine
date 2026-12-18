@@ -162,5 +162,9 @@ summary = {
     "transitions": transitions(),
     "step4": step4(),
     "vector_allocation": vector_allocation(),
+    "wsl_peak_rss_kib_median": {
+        v: sorted(int(next(l for l in io.TextIOWrapper(Z.open(f"diagnostics/memory/rss-{v}-{r}.txt"), encoding="utf-8")
+                           if "Maximum resident" in l).split()[-1]) for r in (1, 2, 3))[1]
+        for v in ("classical", "nnue-vector", "nnue-scalar")},
 }
 print(json.dumps(summary, indent=1))

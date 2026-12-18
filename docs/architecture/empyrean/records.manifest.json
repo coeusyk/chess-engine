@@ -142,19 +142,19 @@
     },
     {
       "path": "docs/superpowers/plans/2026-12-18-empyrean-1-reliability-investigations.md",
-      "sha256": "9b3ea82557e40bb181e585d7209b1088e3bff06a76e9f376d6f6f9bb38868215",
+      "sha256": "bcea83d0025e5e72f0a17126214d0e4d12c7424a5616cf6d6a53050e05da565a",
       "provides": "Reliability investigations plan and its revision 2 execution record",
       "use": "transcribed"
     },
     {
       "path": "docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md",
-      "sha256": "8dfa924b9bde5ac337b896a2cc2813a08e70324181417d20f40ae8ac5d7128b6",
+      "sha256": "a0da7f30b9841d9ba022e430fc5fd347a1ce3998b16a0dae87bbd6ceab74718b",
       "provides": "Reliability fixes report: gates, changes, step 4, short mates still missed, limits",
       "use": "transcribed"
     },
     {
       "path": "docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes-data/summary.json",
-      "sha256": "f612aa5430ef6e4131791e6d1791362e81c2c7dd17e37786db8a3327a7caf2e3",
+      "sha256": "0ab8bdf2e9b2c307cbc5c3131d025b9accafa223dfe7a95940bf2801c1adc475",
       "provides": "Reliability fixes: tactics, simple mates, KPK, endgame and step 4 summary",
       "use": "read"
     },
@@ -178,11 +178,11 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.json",
-      "sha256": "013c6b70aa09b4d1dab0f8c336782c163c9f826a2da9124b30b55282b88d5904"
+      "sha256": "2ae75388485d61708375ae44397f065615f321c20b459548621b5078459e2ff1"
     },
     {
       "path": "docs/architecture/empyrean/deck/slides.html",
-      "sha256": "0b511dda6e5767a47ef23f5a42f281d2fce612433c93f60d29b5a5176f555994"
+      "sha256": "39390a8167146a442ff45882375a8129827256a07c63e7674ad18ae2e02b40d9"
     },
     {
       "path": "docs/architecture/empyrean/deck/deck.css",
@@ -192,11 +192,11 @@
   "outputs": [
     {
       "path": "docs/architecture/empyrean/benchmark-report.html",
-      "sha256": "98303e976b43c86bda0441ea2f27439d3f8e0fad6517d138b009abddc0bab073"
+      "sha256": "381b26b099bc297a82423ce43b39111ca1bb0dc7dbd0ba4032fcaddb714baf18"
     },
     {
       "path": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-      "sha256": "39a18d414baa0027610f32b44308af6a7bd291ff7a1e5941070708a5f781a808"
+      "sha256": "296623447c7a3135659689f6ec48f40ff7f4034158c6ce3b2cdd690f5d862eef"
     },
     {
       "path": "docs/architecture/empyrean/figures/fig-f0-why.svg",
@@ -264,12 +264,12 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.svg",
-      "sha256": "a8d10bbf3afa51a08a04cdfd0ff2d7042fbd6a6d8eb8f8be431e768a222b04a0"
+      "sha256": "e05ed41e36f2eebcd56856c5d547933da39283f6729c195ac3d7063412e1445e"
     }
   ],
   "pdf": {
     "source": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-    "source_sha256": "39a18d414baa0027610f32b44308af6a7bd291ff7a1e5941070708a5f781a808",
+    "source_sha256": "296623447c7a3135659689f6ec48f40ff7f4034158c6ce3b2cdd690f5d862eef",
     "chromium": "Google Chrome for Testing 151.0.7922.34",
     "pages": 21,
     "file": "docs/architecture/empyrean/empyrean-research-and-results.pdf"
