@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 820" width="1340" height="820" role="img" font-family='"DejaVu Sans", "Segoe UI", Verdana, sans-serif'>
+<title>Empyrean: System Architecture</title>
+<desc>Offline data preparation on the CPU and offline training on a GPU produce one network file, empyrean-1.nnue, which is the only thing that crosses to the Java CPU run time, where the UCI application, the network loader, the incremental accumulator evaluator and the search use it. The Classical evaluator is the default branch. The bundled-network loader exists only on an unmerged branch and is drawn dashed. Exact king and pawn against king knowledge on the network path was tried and not taken to production.</desc>
+<style>
+.z{fill:#232323}
+.h{font-size:14px;font-weight:bold;fill:#efefef}
+.t{font-size:13px;fill:#efefef}
+.b{font-size:13px;font-weight:bold;fill:#efefef}
+.s{font-size:12px;fill:#9c9c9c}
+.sb{font-size:12px;font-weight:bold;fill:#efefef}
+.m{font-family:"DejaVu Sans Mono", Consolas, monospace}
+.box{fill:#191919;stroke:#474747;stroke-width:1.5}
+.dbox{fill:#191919;stroke:#9c9c9c;stroke-width:1.5;stroke-dasharray:6 4}
+.chip{fill:#232323;stroke:#474747;stroke-width:1}
+.zl{fill:none;stroke:#9c9c9c;stroke-width:1.5;stroke-dasharray:6 4}
+.a{fill:none;stroke:#9c9c9c;stroke-width:1.5;marker-end:url(#ah)}
+.da{fill:none;stroke:#9c9c9c;stroke-width:1.5;stroke-dasharray:6 4;marker-end:url(#ah)}
+.l{fill:none;stroke:#9c9c9c;stroke-width:1.5}
+</style>
+<defs>
+<marker id="ah" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 z" fill="#9c9c9c"/></marker>
+</defs>
+<rect width="1340" height="820" rx="6" fill="#191919"/>
+<text x="24" y="40" font-size="22" font-weight="bold" fill="#efefef">Empyrean: System Architecture</text>
+<text x="24" y="64" class="s">The Empyrean I path as of 2026-12-18: offline GPU training on the left, the Java CPU run time on the right. Classical remains the default evaluator.</text>
+
+<rect class="z" x="24" y="88" width="268" height="620" rx="6"/>
+<text class="h" x="40" y="112">DATA PREPARATION</text>
+<rect class="chip" x="232" y="97" width="44" height="20" rx="3"/><text class="sb m" x="254" y="111" text-anchor="middle">CPU</text>
+
+<rect class="box" x="40" y="134" width="236" height="104" rx="12"/>
+<text class="b" x="52" y="154">Lichess position evaluations</text>
+<text class="t" x="52" y="172">Hugging Face dataset, CC0 1.0</text>
+<text class="t" x="52" y="190">revision 8c52852</text>
+<text class="t" x="52" y="208">416,442,401 positions</text>
+<text class="t" x="52" y="226">20 files, 44 GB</text>
+<path class="a" d="M158,238 V260"/>
+<rect class="box" x="40" y="262" width="236" height="52" rx="2"/>
+<text class="b m" x="52" y="282">fetch.py</text>
+<text class="t" x="52" y="300">pinned revision, files checked</text>
+<path class="a" d="M158,314 V336"/>
+<rect class="box" x="40" y="338" width="236" height="96" rx="2"/>
+<text class="b m" x="52" y="358">prepare-data.sh</text>
+<text class="t" x="52" y="376">filter, remove duplicates,</text>
+<text class="t" x="52" y="394">split, shuffle</text>
+<text class="t" x="52" y="418">4 minutes, 12 GB of memory</text>
+<path class="a" d="M100,434 V456"/>
+<path class="a" d="M220,434 V456"/>
+<rect class="box" x="40" y="458" width="112" height="68" rx="12"/>
+<text class="b m" x="52" y="478">train.bf</text>
+<text class="t" x="52" y="496">253,793,559</text>
+<text class="s" x="52" y="514">positions</text>
+<rect class="box" x="164" y="458" width="112" height="68" rx="12"/>
+<text class="b m" x="176" y="478">holdout.bf</text>
+<text class="t" x="176" y="496">1,000,000</text>
+<text class="s" x="176" y="514">positions</text>
+<rect class="box" x="40" y="578" width="236" height="104" rx="12"/>
+<text class="b" x="52" y="598">Labelled test positions</text>
+<text class="t" x="52" y="616">41,045 positions from Vex</text>
+<text class="t" x="52" y="634">self-play, Stockfish 19 labels,</text>
+<text class="t" x="52" y="652">kept out of training</text>
+
+<rect class="z" x="312" y="88" width="292" height="620" rx="6"/>
+<text class="h" x="328" y="112">OFFLINE TRAINING</text>
+<rect class="chip" x="548" y="97" width="40" height="20" rx="3"/><text class="sb m" x="568" y="111" text-anchor="middle">GPU</text>
+<rect class="box" x="328" y="134" width="260" height="148" rx="2"/>
+<text class="b" x="340" y="154">bullet trainer</text>
+<text class="t" x="340" y="172">run.py drives it through</text>
+<text class="t" x="340" y="190">the vexnet crate</text>
+<text class="t" x="340" y="208">CUDA 13.0, NVIDIA GPU, 8 GB</text>
+<text class="s" x="340" y="226">(RTX 4060 in the run)</text>
+<text class="t" x="340" y="246">40 superbatches</text>
+<text class="t" x="340" y="264">6,104 batches of 16,384</text>
+<path class="a" d="M458,282 V304"/>
+<rect class="box" x="328" y="306" width="260" height="132" rx="2"/>
+<text class="b m" x="340" y="326">qualify.sh</text>
+<rect class="chip" x="540" y="312" width="38" height="20" rx="3"/><text class="sb m" x="559" y="326" text-anchor="middle">CPU</text>
+<text class="t" x="340" y="346">convert the last checkpoint</text>
+<text class="t" x="340" y="363">to the Vex container</text>
+<text class="t" x="340" y="380">independent integer check</text>
+<text class="t" x="340" y="397">fit the output scale on holdout</text>
+<text class="t" x="340" y="414">freeze the network file</text>
+<text class="s" x="328" y="466">Offline validation of the file</text>
+<rect class="box" x="328" y="478" width="260" height="60" rx="2"/>
+<text class="b" x="340" y="496">Offline gate</text>
+<text class="t" x="340" y="513">41,045 positions, Stockfish 19</text>
+<text class="t" x="340" y="530">labels, scored by the Vex jar</text>
+<rect class="box" x="328" y="554" width="260" height="44" rx="2"/>
+<text class="b" x="340" y="572">Parity check</text>
+<text class="t" x="340" y="589">2,000 of 2,000 exact</text>
+<rect class="box" x="328" y="614" width="260" height="60" rx="2"/>
+<text class="b" x="340" y="632">Accumulator check</text>
+<text class="t" x="340" y="649">100 of 100 searches,</text>
+<text class="t" x="340" y="666">0 desync reports</text>
+
+<path class="a" d="M276,492 H302 V208 H326"/>
+<path class="a" d="M276,630 H302 V508 H326"/>
+<path class="a" d="M588,372 H622"/>
+<path class="l" d="M588,508 H614"/>
+<path class="l" d="M588,576 H614"/>
+<path class="l" d="M588,644 H614"/>
+<path class="l" d="M614,644 V432 H624"/>
+
+<rect class="dbox" x="624" y="330" width="132" height="120" rx="12"/>
+<text class="sb m" x="634" y="350">empyrean-1.nnue</text>
+<text class="s" x="634" y="368">394,828 bytes</text>
+<text class="s" x="634" y="386">SHA-256</text>
+<text class="s m" x="634" y="403">490f8216...b8748</text>
+<text class="s" x="634" y="420">kept outside the</text>
+<text class="s" x="634" y="437">repository</text>
+<text class="s" x="690" y="474" text-anchor="middle">the only thing</text>
+<text class="s" x="690" y="490" text-anchor="middle">that crosses from</text>
+<text class="s" x="690" y="506" text-anchor="middle">offline to run time</text>
+
+<rect class="z" x="776" y="88" width="340" height="620" rx="6"/>
+<text class="h" x="792" y="112">RUN TIME: CHESS SEARCH</text>
+<rect class="chip" x="1018" y="97" width="82" height="20" rx="3"/><text class="sb m" x="1059" y="111" text-anchor="middle">CPU, Java</text>
+<text class="s" x="792" y="132">no GPU at run time</text>
+<rect class="box" x="792" y="142" width="308" height="40" rx="2"/>
+<text class="t" x="804" y="167">UCI client (GUI or match runner)</text>
+<path class="a" d="M946,182 V204"/>
+<rect class="box" x="792" y="204" width="308" height="60" rx="2"/>
+<text class="b m" x="804" y="224">UciApplication</text>
+<text class="t" x="804" y="242">options EvalType, EvalFile, StrictNnue</text>
+<path class="a" d="M946,264 V286"/>
+<rect class="box" x="792" y="286" width="308" height="60" rx="2"/>
+<text class="b m" x="804" y="306">NnueNetwork loader</text>
+<text class="t" x="804" y="324">reads and checks the VNUE container</text>
+<path class="a" d="M756,390 H770 V316 H790"/>
+<path class="a" d="M997,346 V366"/>
+<rect class="box" x="792" y="368" width="94" height="72" rx="2"/>
+<text class="b" x="802" y="388">Classical</text>
+<text class="t" x="802" y="405">evaluator</text>
+<text class="s" x="802" y="422">the default</text>
+<rect class="box" x="894" y="368" width="206" height="156" rx="2"/>
+<text class="b m" x="904" y="388">NnueEvaluator</text>
+<text class="t" x="904" y="406">768 inputs per side to 256,</text>
+<text class="t" x="904" y="423">two perspectives to 1 output</text>
+<text class="t" x="904" y="440">clipped ReLU, QA 255, QB 64</text>
+<text class="t" x="904" y="457">output scale 444</text>
+<text class="t" x="904" y="474">incremental accumulators on</text>
+<text class="t" x="904" y="491">make and unmake</text>
+<text class="t" x="904" y="508">optional Vector API</text>
+<path class="a" d="M839,440 V546"/>
+<path class="a" d="M997,524 V546"/>
+<rect class="box" x="792" y="548" width="308" height="68" rx="2"/>
+<text class="b m" x="804" y="568">Searcher</text>
+<text class="t" x="804" y="586">iterative deepening, PVS, transposition</text>
+<text class="t" x="804" y="603">table, quiescence, Lazy SMP threads</text>
+<path class="a" d="M946,616 V638"/>
+<rect class="box" x="792" y="640" width="308" height="36" rx="2"/>
+<text class="t" x="804" y="663">bestmove (UCI output)</text>
+
+<rect class="zl" x="1136" y="204" width="188" height="178" rx="6"/>
+<text class="sb" x="1152" y="228">UNMERGED BRANCH</text>
+<text class="s" x="1152" y="246">not on develop</text>
+<rect class="dbox" x="1148" y="266" width="164" height="100" rx="2"/>
+<text class="sb m" x="1156" y="286">BundledNetwork</text>
+<text class="s" x="1156" y="304">network inside the jar,</text>
+<text class="s" x="1156" y="320">SHA-256 checked, chosen</text>
+<text class="s" x="1156" y="336">by EvalType=NNUE with</text>
+<text class="s" x="1156" y="352">an empty EvalFile</text>
+<path class="da" d="M1148,316 H1102"/>
+
+<rect class="box" x="24" y="732" width="28" height="16" rx="2"/>
+<text class="s" x="60" y="745">process or code</text>
+<rect class="box" x="190" y="732" width="28" height="16" rx="8"/>
+<text class="s" x="226" y="745">data or file</text>
+<rect class="dbox" x="332" y="732" width="28" height="16" rx="8"/>
+<text class="s" x="368" y="745">hand-off file or branch-only item</text>
+<path class="a" d="M612,740 H650"/>
+<text class="s" x="660" y="745">data flow</text>
+<path class="da" d="M752,740 H790"/>
+<text class="s" x="800" y="745">branch-only path</text>
+<text class="s" x="24" y="780">The bundled-network loader exists only on an unmerged branch. KPK on the network path was tried and not taken to production. On develop the network is loaded only through EvalFile.</text>
+<text class="s" x="24" y="800">Shows the bullet trainer and vexnet path that produced Empyrean I, not the older PyTorch trainer in trainer/. It describes structure and implies no timings. Classical remains the default evaluator.</text>
+</svg>
