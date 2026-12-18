@@ -1,0 +1,80 @@
+yardstick canonical keys 41039
+positions crossing a file boundary	0
+positions with more than one run of rows	0
+depth 00	54
+depth 05	6600
+depth 10	729308
+depth 15	14007748
+depth 20	137347817
+depth 25	61136123
+depth 30	21415287
+depth 35	6827175
+depth 40	6119535
+depth 45	3479701
+depth 50	2216023
+depth 55	1475981
+depth 60	925315
+depth 65	547182
+depth 70	303873
+depth 75	163751
+depth 80	86503
+depth 85	46582
+depth 90	25783
+depth 95	34556
+drop best move captures	81778973
+drop best move promotes	685631
+drop in check	25097699
+drop invalid position	211880
+drop mate	51466824
+drop missing or illegal best move	1
+drop score beyond limit	306230
+drop yardstick position	266
+imbalance 0	132027409
+imbalance 1	71764822
+imbalance 2	25364062
+imbalance 3	12417332
+imbalance 4	6322844
+imbalance 5	3391807
+imbalance 6	2527820
+imbalance 7	1101083
+imbalance 8	712000
+imbalance 9	1265718
+kept before deduplication	256894897
+multi-variation evaluations	150788745
+multi-variation, first is best	150722499
+pieces 00	97972
+pieces 04	13323751
+pieces 08	21469171
+pieces 12	27376623
+pieces 16	33484474
+pieces 20	42388300
+pieces 24	53039891
+pieces 28	50751347
+pieces 32	14963368
+positions	416442401
+rows	1003347246
+score 00000	107955583
+score 00050	38696498
+score 00100	31672912
+score 00200	34121826
+score 00400	35104053
+score 00800	5376501
+score 01600	435460
+score 03200	3532064
+sign black agree	18045768
+sign black n	20377188
+sign white agree	19249795
+sign white n	21805505
+material against label, white to move	0.5761
+material against label, black to move	0.5694
+training positions	253793559
+holdout positions	1000000
+held back and unused	142779
+duplicates removed	1958559
+duplicates differing by over 100 cp	70369
+mean difference of duplicates	70.0
+final files	254793559
+training in holdout	0
+training in yardstick	0
+holdout in yardstick	0
+repeated inputs	0

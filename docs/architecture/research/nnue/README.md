@@ -7,6 +7,8 @@ one file as the historical record (moved here unmodified, `git mv`, no content c
 experiment from Phase 4 (P4I) onward gets its own file in this folder**, so no single document
 needs to be read end-to-end to find one result.
 
+**Current state (2026-12-18):** the research below ended without a usable network. The first successful one is [Empyrean I](empyrean-1.md), trained with another trainer, data set and recipe.
+
 ## Reading order
 
 1. **[2026-07-19-nnue-improvement-analysis.md](2026-07-19-nnue-improvement-analysis.md)** — the

@@ -1,0 +1,24 @@
+== 1 classical
+Nodes searched: 4360731
+Time  : 9607 ms
+NPS   : 453911
+== 1 nnue
+Nodes searched: 3776737
+Time  : 9159 ms
+NPS   : 412352
+== 2 classical
+Nodes searched: 4360731
+Time  : 9565 ms
+NPS   : 455904
+== 2 nnue
+Nodes searched: 3776737
+Time  : 9499 ms
+NPS   : 397593
+== 3 classical
+Nodes searched: 4360731
+Time  : 9499 ms
+NPS   : 459072
+== 3 nnue
+Nodes searched: 3776737
+Time  : 9217 ms
+NPS   : 409757
