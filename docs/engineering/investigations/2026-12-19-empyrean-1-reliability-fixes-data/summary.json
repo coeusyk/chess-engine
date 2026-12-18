@@ -1,0 +1,734 @@
+{
+ "simple": {
+  "E1-registered": {
+   "classical": {
+    "KQK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KRK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBBK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBNK": {
+     "mate": 17,
+     "fifty_move_rule": 8,
+     "games": 25
+    }
+   },
+   "nnue": {
+    "KQK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KRK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBBK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBNK": {
+     "mate": 14,
+     "fifty_move_rule": 11,
+     "games": 25
+    }
+   },
+   "network_games_identical_to_classical": 51,
+   "network_games": 100
+  },
+  "E2-registered": {
+   "classical": {
+    "KQK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KRK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBBK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBNK": {
+     "mate": 17,
+     "fifty_move_rule": 8,
+     "games": 25
+    }
+   },
+   "nnue": {
+    "KQK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KRK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBBK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBNK": {
+     "mate": 17,
+     "fifty_move_rule": 8,
+     "games": 25
+    }
+   },
+   "network_games_identical_to_classical": 100,
+   "network_games": 100
+  },
+  "E2-fresh": {
+   "classical": {
+    "KQK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KRK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBBK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBNK": {
+     "mate": 14,
+     "fifty_move_rule": 11,
+     "games": 25
+    }
+   },
+   "nnue": {
+    "KQK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KRK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBBK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBNK": {
+     "mate": 14,
+     "fifty_move_rule": 11,
+     "games": 25
+    }
+   },
+   "network_games_identical_to_classical": 100,
+   "network_games": 100
+  },
+  "B-registered": {
+   "classical": {
+    "KQK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KRK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBBK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBNK": {
+     "mate": 17,
+     "fifty_move_rule": 8,
+     "games": 25
+    }
+   },
+   "nnue": {
+    "KQK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KRK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBBK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBNK": {
+     "mate": 13,
+     "fifty_move_rule": 12,
+     "games": 25
+    }
+   },
+   "network_games_identical_to_classical": 40,
+   "network_games": 100
+  },
+  "B-fresh": {
+   "classical": {
+    "KQK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KRK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBBK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBNK": {
+     "mate": 14,
+     "fifty_move_rule": 11,
+     "games": 25
+    }
+   },
+   "nnue": {
+    "KQK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KRK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBBK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBNK": {
+     "mate": 8,
+     "fifty_move_rule": 17,
+     "games": 25
+    }
+   },
+   "network_games_identical_to_classical": 35,
+   "network_games": 100
+  },
+  "C-registered": {
+   "classical": {
+    "KQK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KRK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBBK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBNK": {
+     "mate": 17,
+     "fifty_move_rule": 8,
+     "games": 25
+    }
+   },
+   "nnue": {
+    "KQK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KRK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBBK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBNK": {
+     "mate": 17,
+     "fifty_move_rule": 8,
+     "games": 25
+    }
+   },
+   "network_games_identical_to_classical": 100,
+   "network_games": 100
+  },
+  "C-fresh": {
+   "classical": {
+    "KQK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KRK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBBK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBNK": {
+     "mate": 14,
+     "fifty_move_rule": 11,
+     "games": 25
+    }
+   },
+   "nnue": {
+    "KQK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KRK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBBK": {
+     "mate": 25,
+     "fifty_move_rule": 0,
+     "games": 25
+    },
+    "KBNK": {
+     "mate": 14,
+     "fifty_move_rule": 11,
+     "games": 25
+    }
+   },
+   "network_games_identical_to_classical": 100,
+   "network_games": 100
+  }
+ },
+ "kpk": {
+  "E1": {
+   "cases": 15,
+   "pass": 15,
+   "move_ok": 15,
+   "score_ok": 15
+  },
+  "E2": {
+   "cases": 15,
+   "pass": 15,
+   "move_ok": 15,
+   "score_ok": 15
+  },
+  "B": {
+   "cases": 15,
+   "pass": 15,
+   "move_ok": 15,
+   "score_ok": 15
+  },
+  "C": {
+   "cases": 15,
+   "pass": 15,
+   "move_ok": 15,
+   "score_ok": 15
+  }
+ },
+ "tactics": {
+  "A": {
+   "known_mates": 1050,
+   "classical_found": 730,
+   "network_found": 708,
+   "classical_only": 66,
+   "network_only": 44,
+   "net_gap_percent": 2.1,
+   "sign_test_p": 0.0224,
+   "researched": 66,
+   "still_missed": 9,
+   "still_missed_mate_le3": [
+    "mates-438-row551320",
+    "mates-443-row56660",
+    "mates-60-row1144629",
+    "mates-704-row374842"
+   ],
+   "errors": 0,
+   "pv_wrong": 0
+  },
+  "B": {
+   "known_mates": 1050,
+   "classical_found": 730,
+   "network_found": 772,
+   "classical_only": 29,
+   "network_only": 71,
+   "net_gap_percent": -4.0,
+   "sign_test_p": 1.0,
+   "researched": 29,
+   "still_missed": 7,
+   "still_missed_mate_le3": [
+    "mates-438-row551320",
+    "mates-60-row1144629",
+    "src-3-ChestUCI_23102018.epd-L7"
+   ],
+   "errors": 0,
+   "pv_wrong": 0
+  },
+  "C": {
+   "known_mates": 1050,
+   "classical_found": 730,
+   "network_found": 771,
+   "classical_only": 30,
+   "network_only": 71,
+   "net_gap_percent": -3.9,
+   "sign_test_p": 1.0,
+   "researched": 30,
+   "still_missed": 7,
+   "still_missed_mate_le3": [
+    "mates-438-row551320",
+    "mates-60-row1144629",
+    "src-3-ChestUCI_23102018.epd-L7"
+   ],
+   "errors": 0,
+   "pv_wrong": 0
+  }
+ },
+ "endgame": {
+  "E1": {
+   "vex_sha256": "f9311bd2316fc861fc0d23a60b89672a9666a47d68e0a3fe2b4399f9851cf1a7",
+   "win": {
+    "positions": 9,
+    "degraded": 2,
+    "completed win": 7
+   },
+   "draw": {
+    "positions": 9,
+    "completed draw": 8,
+    "degraded": 1
+   },
+   "first_move": {
+    "correct": 18
+   },
+   "first_move_deep": {
+    "correct": 18
+   },
+   "tablebase": {
+    "requests": 417,
+    "cache_hits": 124,
+    "failures": 0,
+    "rate_limited": 0,
+    "seconds": 663.8
+   },
+   "results": {
+    "mate-knbk": "degraded",
+    "mate-kbbk": "completed win",
+    "pawn-triangulation": "completed win",
+    "pawn-breakthrough": "completed win",
+    "pawn-reti": "completed draw",
+    "pawn-opposition": "completed draw",
+    "rook-lucena": "completed win",
+    "rook-two-pawns": "completed win",
+    "rook-philidor": "completed draw",
+    "rook-side-defence": "completed draw",
+    "rook-four-three": "unresolved",
+    "minor-two-pawns": "completed win",
+    "minor-opposite": "completed draw",
+    "minor-same-colour": "completed draw",
+    "queen-rook": "completed win",
+    "queen-knight-pawn": "degraded",
+    "queen-rook-pawn": "completed draw",
+    "imbalance-saavedra": "completed win",
+    "imbalance-rook-bishop": "degraded",
+    "imbalance-knight-pawn": "completed draw"
+   }
+  },
+  "E2": {
+   "vex_sha256": "0d18a439b82228437f045e2c6ac21cd4ae2c3adeaf531d205733598717d723c9",
+   "win": {
+    "positions": 9,
+    "degraded": 2,
+    "completed win": 7
+   },
+   "draw": {
+    "positions": 9,
+    "completed draw": 8,
+    "degraded": 1
+   },
+   "first_move": {
+    "correct": 18
+   },
+   "first_move_deep": {
+    "correct": 18
+   },
+   "tablebase": {
+    "requests": 330,
+    "cache_hits": 205,
+    "failures": 0,
+    "rate_limited": 0,
+    "seconds": 480.6
+   },
+   "results": {
+    "mate-knbk": "degraded",
+    "mate-kbbk": "completed win",
+    "pawn-triangulation": "completed win",
+    "pawn-breakthrough": "completed win",
+    "pawn-reti": "completed draw",
+    "pawn-opposition": "completed draw",
+    "rook-lucena": "completed win",
+    "rook-two-pawns": "completed win",
+    "rook-philidor": "completed draw",
+    "rook-side-defence": "completed draw",
+    "rook-four-three": "unresolved",
+    "minor-two-pawns": "completed win",
+    "minor-opposite": "completed draw",
+    "minor-same-colour": "completed draw",
+    "queen-rook": "completed win",
+    "queen-knight-pawn": "degraded",
+    "queen-rook-pawn": "completed draw",
+    "imbalance-saavedra": "completed win",
+    "imbalance-rook-bishop": "degraded",
+    "imbalance-knight-pawn": "completed draw"
+   }
+  },
+  "C": {
+   "vex_sha256": "81415695b86af3a8f5a58b2fc71cb7229a84c1bbc01dde9c11ac7186915ce2a6",
+   "win": {
+    "positions": 9,
+    "degraded": 1,
+    "completed win": 8
+   },
+   "draw": {
+    "positions": 9,
+    "completed draw": 8,
+    "degraded": 1
+   },
+   "first_move": {
+    "correct": 18
+   },
+   "first_move_deep": {
+    "correct": 18
+   },
+   "tablebase": {
+    "requests": 343,
+    "cache_hits": 183,
+    "failures": 0,
+    "rate_limited": 0,
+    "seconds": 518.7
+   },
+   "results": {
+    "mate-knbk": "degraded",
+    "mate-kbbk": "completed win",
+    "pawn-triangulation": "completed win",
+    "pawn-breakthrough": "completed win",
+    "pawn-reti": "completed draw",
+    "pawn-opposition": "completed draw",
+    "rook-lucena": "completed win",
+    "rook-two-pawns": "completed win",
+    "rook-philidor": "completed draw",
+    "rook-side-defence": "completed draw",
+    "rook-four-three": "completed draw",
+    "minor-two-pawns": "completed win",
+    "minor-opposite": "completed draw",
+    "minor-same-colour": "completed draw",
+    "queen-rook": "completed win",
+    "queen-knight-pawn": "completed win",
+    "queen-rook-pawn": "completed draw",
+    "imbalance-saavedra": "completed win",
+    "imbalance-rook-bishop": "degraded",
+    "imbalance-knight-pawn": "completed draw"
+   }
+  }
+ },
+ "threads": {
+  "A": {
+   "searches": 50,
+   "desync": 0,
+   "illegal": 0,
+   "errors": 0,
+   "depth_min": 1,
+   "depth_max": 33
+  },
+  "B": {
+   "searches": 50,
+   "desync": 0,
+   "illegal": 0,
+   "errors": 0,
+   "depth_min": 1,
+   "depth_max": 31
+  },
+  "C": {
+   "searches": 50,
+   "desync": 0,
+   "illegal": 0,
+   "errors": 0,
+   "depth_min": 1,
+   "depth_max": 29
+  }
+ },
+ "transitions": {
+  "classes": {
+   "KQ-KR": {
+    "compared": 846,
+    "inversions": 0,
+    "inversions_network_only": 92,
+    "worst_gap": 381
+   },
+   "KQ-KQ": {
+    "compared": 858,
+    "inversions": 0,
+    "inversions_network_only": 0,
+    "worst_gap": 731
+   },
+   "KQ-KP": {
+    "compared": 919,
+    "inversions": 123,
+    "inversions_network_only": 667,
+    "worst_gap": -416
+   },
+   "KQ-KN": {
+    "compared": 863,
+    "inversions": 10,
+    "inversions_network_only": 535,
+    "worst_gap": -160
+   },
+   "KR-KR": {
+    "compared": 590,
+    "inversions": 0,
+    "inversions_network_only": 0,
+    "worst_gap": 371
+   },
+   "KR-KP": {
+    "compared": 585,
+    "inversions": 169,
+    "inversions_network_only": 290,
+    "worst_gap": -383
+   },
+   "KR-KN": {
+    "compared": 585,
+    "inversions": 1,
+    "inversions_network_only": 6,
+    "worst_gap": -4
+   },
+   "KR-KB": {
+    "compared": 595,
+    "inversions": 0,
+    "inversions_network_only": 0,
+    "worst_gap": 202
+   },
+   "KBN-KP": {
+    "compared": 570,
+    "inversions": 8,
+    "inversions_network_only": 336,
+    "worst_gap": -293
+   },
+   "KBB-KP": {
+    "compared": 319,
+    "inversions": 85,
+    "inversions_network_only": 149,
+    "worst_gap": -444
+   },
+   "KP-KP": {
+    "compared": 179,
+    "inversions": 41,
+    "inversions_network_only": 69,
+    "worst_gap": -329
+   },
+   "KP-KN": {
+    "compared": 157,
+    "inversions": 15,
+    "inversions_network_only": 29,
+    "worst_gap": -309
+   },
+   "KP-KB": {
+    "compared": 160,
+    "inversions": 3,
+    "inversions_network_only": 13,
+    "worst_gap": -224
+   }
+  },
+  "inversions": 455,
+  "inversions_network_only": 2186,
+  "compared": 7226
+ },
+ "step4": {
+  "time_to_depth_gate": {
+   "median_time_ratio": 0.9945,
+   "same_nodes": true,
+   "nodes": {
+    "develop-bfc08c9b": 4393349,
+    "candidate-6c6ade41": 4393349
+   },
+   "verdict": "PASS"
+  },
+  "nnue_against_classical": {
+   "nodes": {
+    "classical": 4393349,
+    "nnue": 4511289
+   },
+   "time_ms_median": {
+    "classical": 9002,
+    "nnue": 10995
+   },
+   "nps_median": {
+    "classical": 488041,
+    "nnue": 410303
+   },
+   "nps_ratio": 0.8407
+  },
+  "startup_ms_median": {
+   "classical": 243.5,
+   "nnue": 333.0,
+   "difference": 89.5
+  },
+  "peak_mib_median": {
+   "classical": 170.1,
+   "nnue": 280.3,
+   "difference": 110.2
+  },
+  "peak_mib_median_develop_network_path_4320584e": {
+   "classical": 171.8,
+   "nnue": 288.3,
+   "difference": 116.5
+  },
+  "no_vector_time_ms_median": {
+   "classical": 8998,
+   "nnue": 29774
+  }
+ },
+ "vector_allocation": {
+  "samples": 180,
+  "estimated_mb": 210.0,
+  "vector_samples": 132,
+  "vector_estimated_mb": 43.9,
+  "vector_first_s": 0.33,
+  "vector_last_s": 0.43,
+  "last_sample_s": 0.43
+ }
+}

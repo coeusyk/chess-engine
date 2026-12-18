@@ -108,10 +108,18 @@ Start 2026-12-18T21:26Z. Deadline 2026-12-19T03:26Z.
 
 | Slice | Status | Evidence |
 |---|---|---|
-| P | started | |
-| E | started | |
-| T | started | |
-| Q | waiting for P and E | |
+| P | done: `5b8e6410` (an explicit NNUE request ends with status 2 on a load failure, whatever `StrictNnue` says), `3178edd9` (the bundled profile fails the build without the network file; existence check only) | the implementer's report and the builds of the integrated heads |
+| E | done: `73356778` (KPK and pawnless endings with a bare king against mating material scored by Classical), `40da8fd2` (the set closed under every move: KPK, or no pawns and a bare king). Candidate A is `40da8fd2` | `2026-12-19-empyrean-1-reliability-fixes.md` |
+| T | done: the decision rule held; `0e2e2750` (22:03:52Z) switched razoring off when the simple mates and KPK had passed on the closed slice E candidate and the endgame assessment only on the first one (7 of 9 wins); the closed candidate's assessment passed with the same counts at 22:18:36Z, which completed the amendment's condition after the commit; that change regressed the KBNK simple mates (13 against 17); `ee0b7d7b` keeps razoring where Classical scores the node. Candidate C is `ee0b7d7b` | `2026-12-19-empyrean-1-razoring-ablation.md`, `2026-12-19-empyrean-1-reliability-fixes.md` |
+| Q | done, with two gates failing on the candidates: the tactical gate (three mates in 3 or less still missed on C, four on A) and step 4's peak memory rule (110.2 MiB more on C; 116.5 MiB more on develop's network path, measured afterwards). Every other gate passes on C. The matches are not started. One independent review ran (seven findings: two fixed in code, one fixed in comments, the timing of `0e2e2750` recorded above, three recorded as limits) | `2026-12-19-empyrean-1-reliability-fixes.md` |
+
+Deviation from the slice table: slice E's first form (`73356778`) left out the positions a capture leads to from its endings (a lone minor piece, two knights, bishops on one colour, bare kings). Quiescence reached them, the network path's search inside KBNK was then not Classical's, and the KBNK simple mates fell three short of the rule (14 against 17). The closure in `40da8fd2` was added for that reason, and the same reasoning gave `ee0b7d7b`.
+
+After the review, `78ed9507` (the build checks the network's SHA-256), `cf9f9423` (the golden generator writes the network's own score) and `6c6ade41` (comments) were added, and step 4 measured `6c6ade41`. After step 4, two packaging fixes were added: the command line reads the evaluator name as `setoption` does, and `vex.networkDir` is accepted by the test JVMs. Neither touches the search or the evaluation, and both benches keep their node counts.
+
+Diagnostics after slice Q, not experiments of this plan: switching reverse futility pruning off on candidate C finds each of the three remaining short mates at Classical's depth or below, and mates-60's tree departs from the razoring ablation's at depth 14 because of the slice E handover. No change followed, because a mate suite rewards less pruning by construction and no remaining gate measures playing strength. The memory failure was attributed to the vector code's warm-up allocation.
+
+Outstanding and next action: none inside this plan. The owner decides the tactical and memory criteria questions, whether a preregistered reverse futility experiment with a strength measurement is wanted, and the push scope.
 
 ## Order and estimate
 
