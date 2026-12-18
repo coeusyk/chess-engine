@@ -236,7 +236,7 @@ public class Searcher {
     private EvaluatorStrategy evaluator = new ClassicalEvaluator();
     // Razoring's margins were set on Classical's scores. On mating lines the network scores nodes far below alpha and
     // razoring pruned the mate, so the network path razors only where Classical scores the node (the endings
-    // NnueEvaluator hands to Classical, where its search is then Classical's). See
+    // NnueEvaluator hands to Classical, where a search that starts inside them is then Classical's). See
     // docs/engineering/investigations/2026-12-19-empyrean-1-razoring-ablation.md. Set with the evaluator.
     private boolean razoringForEvaluator = true;
     private final MoveOrderer moveOrderer = new MoveOrderer();

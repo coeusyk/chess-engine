@@ -231,7 +231,9 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
      * king, which Classical scores with its mop-up term (it drives the bare king to the edge, where the network has no
      * such gradient). Classical's scores here are bounded by its own tests: a won pawn ending lies above a draw and
      * below every queen ending, so the bound holds across the promotion as well. The set is closed under every move:
-     * a capture or a promotion from it stays in it, so a search inside these endings is Classical's search.
+     * a capture or a promotion from it stays in it, so a search that starts inside these endings is Classical's search.
+     * A search of a game that has just entered one can still differ, through what the transposition table and the
+     * history tables kept from the searches before.
      */
     public static boolean classicalOwns(Board board) {
         long pawns = board.getWhitePawns() | board.getBlackPawns();
