@@ -244,3 +244,4 @@ Everything is in `docs/engineering/investigations/2026-12-18-empyrean-1-qualific
 - `KpkScale.java`: the exhaustive check of KPK scores over all positions, for the variant table.
 - `packaging.sh`: the packaging cases, each in a fresh folder, with the exit status of every bench.
 - `native-startup-memory.ps1`: the native Windows script for start-up time and memory.
+- `kpk-candidate-win-bonus.diff` and `kpk-candidate-draws-only.diff`: the two KPK variants for the network, neither chosen for production. The first is the KPK part of `ec98fb1e` (`NnueEvaluator`, `NnueOracle`, `NnueKpkTest`), the second is `3e0e4daa` and applies on top of the first.

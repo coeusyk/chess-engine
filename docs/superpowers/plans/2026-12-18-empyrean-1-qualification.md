@@ -171,6 +171,8 @@ Recommend Empyrean I as the default when steps 1 to 5 all pass. Recommend keepin
 
 **Recommendation by the rule above:** keep Classical as the default. Steps 1 and 3 failed, so the recommendation does not depend on step 4. The decision is the owner's.
 
-**Next action:** owner decisions on the KPK variant, on endgame technique for the network, and on whether the approved matches are to be played as informational measurements. Step 4 can run on a quiet host from its prepared run folder (`bin/run-step4.sh`, final bundled jar `a11f0826...`).
+**Owner decision of 2026-12-18 on the result:** accepted. Classical stays the default until every production gate passes. Neither KPK variant goes to production. The KPK conflict, the reuse of Classical's mop-up and the short-mate failures are investigated under `docs/superpowers/plans/2026-12-18-empyrean-1-reliability-investigations.md` before any experiment is proposed. The three matches stay blocked, the criteria above stay as they are, and the remaining work is tracked in the GitHub milestone `Empyrean: Ascension` under #405.
+
+**Next action:** none in this plan. Step 4 was not run and belongs to the production build without KPK, which the milestone tracks.
 
 **Integrated verification and final review:** the independent review (Codex, `--fresh --model gpt-6.2-sol --effort medium`) covered `bfc08c9b..d2117c2a` and the evidence. Its findings were addressed in `b0591ede`, in the harnesses and in the report, and the affected checks were run again on the final jars.
