@@ -79,6 +79,38 @@ The scale measurement of the short-mates investigation is the one the other two 
 
 **Stop.** When S1 is measured, and each of the four positions is attributed to a named rule or setting, or recorded as not attributable within the budget.
 
+## Revision 2: overnight implementation (2026-12-19)
+
+**Approval reference.** The owner's instruction "Empyrean I: Overnight autonomous engineering session", received at 2026-12-18T21:26Z, authorizes routine engineering decisions, local branches and commits, justified fixes with regression tests, bounded diagnostics, the original qualification gates on a coherent candidate, and the three approved matches only if those gates pass. It forbids training, changes to the network or its metadata, switching the default, publishing the network, pushing or merging production changes, uploads, and larger external request budgets. Deadline 2026-12-19T03:26Z, with the last 30 minutes (from 02:56Z) reserved for verification, evidence and the report. Every delegated agent, experiment and review ends before the deadline.
+
+**Findings this revision builds on** (sections 1 to 3, reported in the three investigation reports): the network scores bare-king endings with no gradient towards the mating edge (falling in KQK and KBBK, the wrong corner in KBNK); an additive KPK bonus keeps the network's error, and the KPK promotion case is decided by the network's queen-ending score; the short mates are removed by razoring and late move pruning on mating lines the network scores far below alpha, and the deep iteration that finds them runs out of budget; `mates-60` is lost to reverse futility and null move in a zugzwang. The measured static scale ratio is 1.00.
+
+**Slices, in dependency order.**
+
+| Slice | Branch | Change | Seam and test | Checks |
+|---|---|---|---|---|
+| P. Packaging gaps | `feat/empyrean-bundled-packaging` | An explicit `EvalType=NNUE` never plays Classical in its place: a named `EvalFile` that fails to load ends the engine with status 2 and a reason, as the bundled path does (the owner's instruction supersedes the PRD US-2 fallback for explicit requests). The bundled-network profile fails the build when the network file is missing or its SHA-256 differs. | UCI child-process tests: named missing or corrupt file with `EvalType=NNUE` exits 2 and never searches. Build with a wrong `-Dvex.networkDir` fails | full build, CI groups, packaging cases |
+| E. Exact-knowledge endings | `fix/empyrean-reliability`, on top of P | On the network path, positions decided by exact or specialised endgame knowledge are scored by Classical's evaluation, which holds that knowledge: king and pawn against king (the exact table), and pawnless endings in which one side has only its king and the other has mating material (a queen, a rook, bishop and knight, bishops on both colours, or more). Every other position keeps the network's score. Parity and the oracle keep testing the raw network score. | `NnueEvaluator.evaluate` with a committed fixture network: covered positions equal `ClassicalEvaluator` for both colours and sides to move; uncovered positions equal the raw network score; the oracle reads the raw score | KPK compatibility check (static and the 15 `KpkSearchTest` cases), simple mates, endgame assessment, symmetry tests, desync run, Classical bench unchanged |
+| T. Tactical ablation | none (measurement) | The network with `-Dvex.off=razoring` (an existing switch) on the 1,070 registered positions and their 10,000,000-node re-search, and on a disjoint set of mates (rows after the registered 1,000 of `mates.tsv`) for Classical, the network and the network without razoring. | none | registered tactical rule, computed the same way on both sets |
+| Q. Qualification of the candidate | `fix/empyrean-reliability` | none | none | every original gate that applies, the native speed and memory step on a quiet host, and the matches only if every gate passes and the time left covers them |
+
+**Semantics of slice E, fixed before any result.** The network is not asked to evaluate positions whose evaluation is decided by exact or specialised knowledge that Classical already carries. In those positions Classical's score is the evaluation, so there is one owner per position and no blend of the two. Within KPK and across the promotion into a queen ending, Classical's scores are bounded by its own tests (`KpkTest`: every won pawn ending above a draw and below every queen ending, every pawn step raising the score). With slice E the queen ending after a promotion is a covered position too, so that bound holds on the network path as well. The network's score jumps where play enters a covered ending. This is reported and not tuned.
+
+**Decision rule for slice T, fixed before any result.** Razoring off becomes a production proposal for the network path only if all of these hold: on the registered set the net missed-mate gap falls to 2 percent or less, or the sign test reaches p of 0.05 or more; no mate that the network found before is lost, net, on either set; and on the disjoint set the network without razoring closes at least half of its net gap to Classical. Even then it is only proposed, because it changes playing strength and no strength match is authorized unless every gate passes. `mates-60` is not addressed by any slice. A change aimed at its zugzwang would be a fix for one position.
+
+**Not in this revision:** margin retuning, mate distance pruning and any other change to the search shared with Classical (they change the default evaluator's search, whose strength could only be checked with an unapproved match), the fixed KPK score proposed in section 1 (superseded by slice E, which keeps Classical's tested bound across the promotion), new networks.
+
+### Execution record of revision 2
+
+Start 2026-12-18T21:26Z. Deadline 2026-12-19T03:26Z.
+
+| Slice | Status | Evidence |
+|---|---|---|
+| P | started | |
+| E | started | |
+| T | started | |
+| Q | waiting for P and E | |
+
 ## Order and estimate
 
 The three investigations are independent and run in parallel, each in its own scratch area, and write only their own report and data folder. About half a day of work in total, within the CPU budgets above. Results go to the owner with the proposed experiments, and nothing changes in the engine before the owner approves an experiment.
