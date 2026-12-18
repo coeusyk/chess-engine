@@ -111,7 +111,7 @@ The final jar is built from the branch head with the network injected, and its S
 
 ## Step 7: project direction
 
-- #405 gets the P1 priority label.
+- #405 gets the P1 priority label and a short comment with the evidence.
 - #353 is read against the new evidence and reported on, with no edit to its body and no closure.
 
 ## Recommendation rule
