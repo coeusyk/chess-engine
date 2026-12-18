@@ -1,6 +1,7 @@
 package coeusyk.game.chess.core.eval.nnue;
 
 import coeusyk.game.chess.core.eval.EvaluatorStrategy;
+import coeusyk.game.chess.core.eval.Kpk;
 import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.models.Piece;
 import org.slf4j.Logger;
@@ -212,8 +213,21 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         addFeature(blackAcc[sp], FeatureExtractor.featureIndex(Piece.Black, pieceColor, pieceType, square), weights);
     }
 
+    /**
+     * The network's score, corrected for king and pawn against king by the same exact table as Classical: 0 for a draw,
+     * 400 more for the side with the pawn in a win. {@link Kpk} works from White's point of view.
+     */
     @Override
     public int evaluate(Board board) {
+        boolean whiteToMove = Piece.isWhite(board.getActiveColor());
+        int score = networkScore(board);
+        int white = Kpk.adjust(board.getAllOccupancy(), board.getWhiteKing(), board.getBlackKing(), board.getWhitePawns(),
+                board.getBlackPawns(), whiteToMove, whiteToMove ? score : -score);
+        return whiteToMove ? white : -white;
+    }
+
+    /** The network's own score for the side to move, read from the accumulators. */
+    int networkScore(Board board) {
         boolean whiteToMove = Piece.isWhite(board.getActiveColor());
         short[] us = whiteToMove ? whiteAcc[sp] : blackAcc[sp];
         short[] them = whiteToMove ? blackAcc[sp] : whiteAcc[sp];
@@ -349,7 +363,8 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
             themContribution += clamp(them[i], qa) * (long) outWeights[width + i];
         }
 
-        int int16Score = evaluate(board);
+        int int16Score = networkScore(board);
+        int finalScore = evaluate(board);
         NnueOracle.OracleResult oracle = NnueOracle.compareInt16VsFloat32(network, board);
 
         StringBuilder sb = new StringBuilder();
@@ -361,6 +376,9 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         sb.append(String.format("  output contribution  us=%d them=%d bias=%d qa=%d qb=%d outputScale=%d\n",
                 usContribution, themContribution, network.outputBias(), qa, network.qb(), network.outputScale()));
         sb.append(String.format("  int16 score           %+d cp\n", int16Score));
+        if (finalScore != int16Score) {
+            sb.append(String.format("  after KPK table       %+d cp\n", finalScore));
+        }
         sb.append(String.format("  float32 oracle score  %+.4f cp  delta=%.4f",
                 oracle.float32Score(), oracle.absoluteError()));
         return sb.toString();

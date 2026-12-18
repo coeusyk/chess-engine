@@ -3,7 +3,7 @@
   Alternating-order native bench runs of several jar and JVM option variants, with a per-variant summary.
 
 .DESCRIPTION
-  Reads a variants file (JSON array of { "name", "jar", "jvmArgs": [..] }), runs `--bench` for every variant
+  Reads a variants file (JSON array of { "name", "jar", "jvmArgs": [..], "appArgs": [..] }), runs `--bench` for every variant
   once per pair, rotates the order each pair so no variant is always first, and writes raw output, one JSON
   record per run and a summary (nodes, time, NPS: median, mean, stdev, min, max) into OutDir.
   Intended for native Windows (the absolute NPS floor in CLAUDE.md section 4 is only valid there).
@@ -59,10 +59,11 @@ for ($pair = 1; $pair -le $Pairs; $pair++) {
     foreach ($v in $order) {
         $jar = Join-Path $baseDir $v.jar
         $jvm = @(); if ($v.jvmArgs) { $jvm = @($v.jvmArgs) }
+        $app = @(); if ($v.appArgs) { $app = @($v.appArgs) }
         $start = (Get-Date).ToUniversalTime().ToString('o')
         # The JVM writes its incubator-module warning to stderr; with 'Stop' that merged stream would abort the run.
         $ErrorActionPreference = 'Continue'
-        $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar --bench $Depth 2>&1 | Out-String
+        $out = & java --add-modules jdk.incubator.vector @jvm -jar $jar --bench $Depth @app 2>&1 | Out-String
         $ErrorActionPreference = 'Stop'
         $end = (Get-Date).ToUniversalTime().ToString('o')
         Add-Content $raw "`n=== PAIR=$pair VARIANT=$($v.name) START=$start END=$end ==="
