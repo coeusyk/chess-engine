@@ -1,0 +1,32 @@
+tactics                            n= 1020 r=0.858 slope=0.78 slope0=0.94 median|N|/median|C|=1.06 ratio q25/med/q75=0.75 1.14 1.54 (n=777) residual sd=499 p90|resid|=902
+tactics |C| 0-100                  n=  102 r=0.066 slope=0.35 slope0=1.56 median|N|/median|C|=5.40 ratio q25/med/q75=- (n=0) residual sd=285 p90|resid|=675
+tactics |C| 100-300                n=  208 r=0.435 slope=0.71 slope0=0.58 median|N|/median|C|=1.64 ratio q25/med/q75=0.77 1.68 2.82 (n=128) residual sd=301 p90|resid|=675
+tactics |C| 300-600                n=  169 r=0.747 slope=0.83 slope0=0.78 median|N|/median|C|=0.95 ratio q25/med/q75=0.60 1.15 1.90 (n=127) residual sd=325 p90|resid|=776
+tactics |C| 600-1000               n=  164 r=0.825 slope=0.82 slope0=0.99 median|N|/median|C|=0.99 ratio q25/med/q75=0.64 1.15 1.50 (n=146) residual sd=449 p90|resid|=1011
+tactics |C| 1000-2000              n=  293 r=0.873 slope=0.89 slope0=1.12 median|N|/median|C|=1.13 ratio q25/med/q75=0.87 1.13 1.39 (n=292) residual sd=519 p90|resid|=949
+tactics |C| 2000-up                n=   84 r=-0.076 slope=-0.06 slope0=0.77 median|N|/median|C|=0.93 ratio q25/med/q75=0.65 0.87 1.13 (n=84) residual sd=883 p90|resid|=1398
+tactics pieces 2-8                 n=  265 r=0.743 slope=0.87 slope0=1.06 median|N|/median|C|=1.15 ratio q25/med/q75=0.81 1.14 1.48 (n=254) residual sd=564 p90|resid|=945
+tactics pieces 9-16                n=  296 r=0.865 slope=0.88 slope0=1.03 median|N|/median|C|=1.11 ratio q25/med/q75=0.88 1.18 1.52 (n=254) residual sd=557 p90|resid|=864
+tactics pieces 17-24               n=  360 r=0.873 slope=0.63 slope0=0.68 median|N|/median|C|=1.17 ratio q25/med/q75=0.59 1.07 1.80 (n=227) residual sd=339 p90|resid|=732
+tactics pieces 25-32               n=   99 r=0.743 slope=0.72 slope0=0.44 median|N|/median|C|=1.62 ratio q25/med/q75=0.38 0.77 2.06 (n=42) residual sd=342 p90|resid|=789
+parity                             n= 1841 r=0.848 slope=0.76 slope0=0.76 median|N|/median|C|=1.06 ratio q25/med/q75=0.58 0.85 1.35 (n=778) residual sd=222 p90|resid|=338
+parity |C| 0-100                   n=  974 r=0.356 slope=0.73 slope0=0.74 median|N|/median|C|=1.21 ratio q25/med/q75=- (n=0) residual sd=97 p90|resid|=132
+parity |C| 100-300                 n=  423 r=0.651 slope=0.97 slope0=0.97 median|N|/median|C|=0.88 ratio q25/med/q75=0.57 1.02 1.73 (n=352) residual sd=201 p90|resid|=318
+parity |C| 300-600                 n=  166 r=0.781 slope=1.00 slope0=0.96 median|N|/median|C|=1.03 ratio q25/med/q75=0.70 1.06 1.52 (n=150) residual sd=336 p90|resid|=528
+parity |C| 600-1000                n=  156 r=0.892 slope=0.86 slope0=0.86 median|N|/median|C|=0.80 ratio q25/med/q75=0.61 0.83 1.05 (n=154) residual sd=336 p90|resid|=539
+parity |C| 1000-2000               n=  117 r=0.929 slope=0.70 slope0=0.71 median|N|/median|C|=0.70 ratio q25/med/q75=0.57 0.66 0.81 (n=117) residual sd=375 p90|resid|=550
+parity pieces 2-8                  n=  318 r=0.875 slope=0.67 slope0=0.68 median|N|/median|C|=0.78 ratio q25/med/q75=0.58 0.72 1.04 (n=269) residual sd=321 p90|resid|=487
+parity pieces 9-16                 n=  193 r=0.921 slope=1.29 slope0=1.28 median|N|/median|C|=1.90 ratio q25/med/q75=1.18 1.52 2.24 (n=126) residual sd=266 p90|resid|=472
+parity pieces 17-24                n=  385 r=0.840 slope=0.86 slope0=0.84 median|N|/median|C|=1.04 ratio q25/med/q75=0.64 1.05 1.44 (n=192) residual sd=219 p90|resid|=370
+parity pieces 25-32                n=  945 r=0.640 slope=0.51 slope0=0.50 median|N|/median|C|=1.00 ratio q25/med/q75=0.46 0.69 1.01 (n=191) residual sd=97 p90|resid|=135
+both sets                          n= 2861 r=0.866 slope=0.86 slope0=0.90 median|N|/median|C|=1.16 ratio q25/med/q75=0.63 1.00 1.49 (n=1555) residual sd=374 p90|resid|=653
+both sets |C| 0-100                n= 1076 r=0.260 slope=0.79 slope0=0.83 median|N|/median|C|=1.27 ratio q25/med/q75=- (n=0) residual sd=148 p90|resid|=203
+both sets |C| 100-300              n=  631 r=0.505 slope=0.84 slope0=0.82 median|N|/median|C|=1.08 ratio q25/med/q75=0.61 1.18 2.02 (n=480) residual sd=266 p90|resid|=521
+both sets |C| 300-600              n=  335 r=0.742 slope=0.93 slope0=0.86 median|N|/median|C|=0.97 ratio q25/med/q75=0.65 1.09 1.65 (n=277) residual sd=365 p90|resid|=689
+both sets |C| 600-1000             n=  320 r=0.838 slope=0.87 slope0=0.93 median|N|/median|C|=0.87 ratio q25/med/q75=0.62 0.89 1.31 (n=300) residual sd=438 p90|resid|=847
+both sets |C| 1000-2000            n=  410 r=0.885 slope=0.87 slope0=1.01 median|N|/median|C|=0.99 ratio q25/med/q75=0.66 0.97 1.32 (n=409) residual sd=535 p90|resid|=894
+both sets |C| 2000-up              n=   89 r=0.508 slope=0.39 slope0=0.76 median|N|/median|C|=0.93 ratio q25/med/q75=0.65 0.86 1.13 (n=89) residual sd=896 p90|resid|=1417
+both sets pieces 2-8               n=  583 r=0.848 slope=0.85 slope0=0.93 median|N|/median|C|=0.91 ratio q25/med/q75=0.63 0.88 1.37 (n=523) residual sd=490 p90|resid|=809
+both sets pieces 9-16              n=  489 r=0.890 slope=0.98 slope0=1.05 median|N|/median|C|=1.43 ratio q25/med/q75=0.92 1.30 1.72 (n=380) residual sd=481 p90|resid|=765
+both sets pieces 17-24             n=  745 r=0.838 slope=0.70 slope0=0.71 median|N|/median|C|=1.23 ratio q25/med/q75=0.61 1.06 1.62 (n=419) residual sd=331 p90|resid|=635
+both sets pieces 25-32             n= 1044 r=0.527 slope=0.50 slope0=0.47 median|N|/median|C|=0.96 ratio q25/med/q75=0.43 0.70 1.06 (n=233) residual sd=177 p90|resid|=220
