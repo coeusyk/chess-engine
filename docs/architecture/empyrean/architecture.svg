@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 820" width="1340" height="820" role="img" font-family='"DejaVu Sans", "Segoe UI", Verdana, sans-serif'>
 <title>Empyrean: System Architecture</title>
-<desc>Offline data preparation on the CPU and offline training on a GPU produce one network file, empyrean-1.nnue, which is the only thing that crosses to the Java CPU run time, where the UCI application, the network loader, the incremental accumulator evaluator and the search use it. The Classical evaluator is the default branch. The bundled-network loader exists only on an unmerged branch and is drawn dashed. Exact king and pawn against king knowledge on the network path was tried and not taken to production.</desc>
+<desc>Offline data preparation on the CPU and offline training on a GPU produce one network file, empyrean-1.nnue, which is the only thing that crosses to the Java CPU run time, where the UCI application, the network loader, the incremental accumulator evaluator and the search use it. The Classical evaluator is the default branch. The bundled-network loader and the hand-over of king and pawn against king and bare-king endings from the network evaluator to Classical's evaluator, with razoring following the evaluator that scores the node, exist only on an unmerged branch and are drawn dashed.</desc>
 <style>
 .z{fill:#232323}
 .h{font-size:14px;font-weight:bold;fill:#efefef}
@@ -22,7 +22,7 @@
 </defs>
 <rect width="1340" height="820" rx="6" fill="#191919"/>
 <text x="24" y="40" font-size="22" font-weight="bold" fill="#efefef">Empyrean: System Architecture</text>
-<text x="24" y="64" class="s">The Empyrean I path as of 2026-12-18: offline GPU training on the left, the Java CPU run time on the right. Classical remains the default evaluator.</text>
+<text x="24" y="64" class="s">The Empyrean I path as of 2026-12-19: offline GPU training on the left, the Java CPU run time on the right. Classical remains the default evaluator.</text>
 
 <rect class="z" x="24" y="88" width="268" height="620" rx="6"/>
 <text class="h" x="40" y="112">DATA PREPARATION</text>
@@ -151,7 +151,7 @@
 <rect class="box" x="792" y="640" width="308" height="36" rx="2"/>
 <text class="t" x="804" y="663">bestmove (UCI output)</text>
 
-<rect class="zl" x="1136" y="204" width="188" height="178" rx="6"/>
+<rect class="zl" x="1136" y="204" width="188" height="330" rx="6"/>
 <text class="sb" x="1152" y="228">UNMERGED BRANCH</text>
 <text class="s" x="1152" y="246">not on develop</text>
 <rect class="dbox" x="1148" y="266" width="164" height="100" rx="2"/>
@@ -161,6 +161,15 @@
 <text class="s" x="1156" y="336">by EvalType=NNUE with</text>
 <text class="s" x="1156" y="352">an empty EvalFile</text>
 <path class="da" d="M1148,316 H1102"/>
+<rect class="dbox" x="1148" y="386" width="164" height="132" rx="2"/>
+<text class="sb m" x="1156" y="406">NnueEvaluator</text>
+<text class="s" x="1156" y="424">hands KPK and the</text>
+<text class="s" x="1156" y="440">bare-king endings to</text>
+<text class="s" x="1156" y="456">Classical's evaluator.</text>
+<text class="s" x="1156" y="476">Razoring follows the</text>
+<text class="s" x="1156" y="492">evaluator that scores</text>
+<text class="s" x="1156" y="508">the node.</text>
+<path class="da" d="M1148,452 H1102"/>
 
 <rect class="box" x="24" y="732" width="28" height="16" rx="2"/>
 <text class="s" x="60" y="745">process or code</text>
@@ -172,6 +181,6 @@
 <text class="s" x="660" y="745">data flow</text>
 <path class="da" d="M752,740 H790"/>
 <text class="s" x="800" y="745">branch-only path</text>
-<text class="s" x="24" y="780">The bundled-network loader exists only on an unmerged branch. KPK on the network path was tried and not taken to production. On develop the network is loaded only through EvalFile.</text>
+<text class="s" x="24" y="780">The bundled-network loader and the hand-over of KPK and bare-king endings to Classical exist only on an unmerged branch. On develop the network is loaded only through EvalFile.</text>
 <text class="s" x="24" y="800">Shows the bullet trainer and vexnet path that produced Empyrean I, not the older PyTorch trainer in trainer/. It describes structure and implies no timings. Classical remains the default evaluator.</text>
 </svg>

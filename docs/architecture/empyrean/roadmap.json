@@ -1,7 +1,7 @@
 {
-  "as_of": "2026-12-18",
-  "sub": "Completed research, the active milestone and future research that is not committed. Statuses as of 2026-12-18.",
-  "footer": "Classical remains the default evaluator and production qualification is not finished. The Elo figures are self-play against Classical in the {{q.jar}} jar and are not measurements against other engines. The reliability investigations are finished, and the experiments they propose are not run and wait for the owner. Nothing in the third column has a date, an issue or an owner.",
+  "as_of": "2026-12-19",
+  "sub": "Completed research, the active milestone and future research that is not committed. Statuses as of 2026-12-19.",
+  "footer": "Classical remains the default evaluator and production qualification is not finished. The Elo figures are self-play against Classical in the {{q.jar}} jar and are not measurements against other engines. The fixes are on an unmerged branch, two gates fail, no match was played and the playing strength of the candidate builds is not measured. Nothing in the third column has a date, an issue or an owner.",
   "columns": [
     {
       "id": "completed",
@@ -33,9 +33,15 @@
         },
         {
           "text": "Reliability investigations",
-          "detail": "Three investigations explain the KPK conflict, the failed bare-king endings and the missed short mates. The experiments they propose are not run.",
+          "detail": "Three investigations explained the KPK conflict, the failed bare-king endings and the missed short mates.",
           "status": "done",
           "evidence": ["docs/engineering/investigations/2026-12-18-empyrean-1-kpk-conflict.md", "docs/engineering/investigations/2026-12-18-empyrean-1-mop-up-reuse.md", "docs/engineering/investigations/2026-12-18-empyrean-1-short-mates-and-pruning.md"]
+        },
+        {
+          "text": "Reliability fixes and ablation (2026-12-19)",
+          "detail": "The razoring ablation ran. Two candidate builds on an unmerged branch pass the simple mates, KPK and endgame gates. The tactical gate still fails, and the step 4 memory rule fails on its first run.",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md", "docs/engineering/investigations/2026-12-19-empyrean-1-razoring-ablation.md"]
         }
       ]
     },
@@ -46,25 +52,29 @@
       "items": [
         {
           "text": "{{rm.533}} Tactical and mate reliability (P1)",
-          "detail": "The short mates are lost to razoring and late move pruning, then to an unfinished iteration. Razoring off and mate distance pruning are proposed, not run.",
-          "status": "investigated",
-          "evidence": ["docs/engineering/investigations/2026-12-18-empyrean-1-short-mates-and-pruning.md"]
+          "head": "TACTICAL GATE STILL FAILS",
+          "detail": "{{rf.tac.C.missed}} short mates still missed on candidate C ({{rf.tac.C.names}}). Reverse futility pruning is implicated; it was not changed.",
+          "status": "failed",
+          "evidence": ["docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md"]
         },
         {
           "text": "{{rm.534}} Endgame conversion and exact KPK (P1)",
-          "detail": "The bare-king gradient and the KPK conflict are explained. Exact KPK on the network score was tried and neither variant goes to production. KPK E1, mop-up E1 and E2 are proposed, not run.",
-          "status": "investigated",
-          "evidence": ["docs/engineering/investigations/2026-12-18-empyrean-1-kpk-conflict.md", "docs/engineering/investigations/2026-12-18-empyrean-1-mop-up-reuse.md"]
+          "head": "GATES PASS ON CANDIDATES, UNMERGED",
+          "detail": "Simple mates, KPK and the endgame assessment pass on candidates A and C, which score KPK and bare-king endings with Classical's evaluator. Not merged.",
+          "status": "branch",
+          "evidence": ["docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md"]
         },
         {
           "text": "{{rm.535}} Bundled build, licensing and preservation (P2)",
-          "detail": "The bundled-network loader exists only on an unmerged local branch. Step 4, native speed and memory, was not run.",
-          "status": "branch",
-          "evidence": ["docs/engineering/investigations/2026-12-18-empyrean-1-qualification.md"]
+          "head": "PACKAGING FIXED, MEMORY RULE FAILS",
+          "detail": "The packaging gaps are fixed. The step 4 peak memory rule fails: +{{rf.s4.peak}} MiB against a limit of {{rf.s4.lim_peak}}, a warm-up peak that develop's network path shows too (+{{rf.s4.peak_dev}}).",
+          "status": "failed",
+          "evidence": ["docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md"]
         },
         {
           "text": "{{rm.536}} Final competitive qualification (P2)",
-          "detail": "The approved matches are blocked until the earlier gates pass.",
+          "head": "BLOCKED BY THE TACTICAL AND MEMORY GATES",
+          "detail": "The approved matches wait until the tactical and memory gates pass.",
           "status": "blocked",
           "evidence": ["docs/superpowers/plans/2026-12-18-empyrean-1-qualification.md"]
         },

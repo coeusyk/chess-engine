@@ -23,7 +23,7 @@ li{font-size:20px;line-height:1.45;margin:0 0 8px}
 .slide.tight{padding:22px 36px 18px}
 .slide.tight .fig svg{max-height:590px}
 .slide.tight .foot{min-height:0}
-.slide.tight .fig.f9 svg,.slide.tight .fig.f10 svg{max-height:540px}
+.slide.tight .fig.f9 svg,.slide.tight .fig.f10 svg,.slide.tight .fig.f11 svg,.slide.tight .fig.f12 svg{max-height:540px}
 .fig.big{flex:0 1 auto;width:100%}
 .fig.big svg{max-height:340px}
 .stat .pass,.stat .fail{font-size:20px}

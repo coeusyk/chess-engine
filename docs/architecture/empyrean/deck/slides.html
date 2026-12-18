@@ -1,5 +1,5 @@
 <section class="slide">
-<div class="sec"><span>Vex chess engine, Empyrean family</span><span>Records as of 2026-12-18</span></div>
+<div class="sec"><span>Vex chess engine, Empyrean family</span><span>Records as of 2026-12-19</span></div>
 <div class="rule"></div>
 <h1 class="big">Empyrean I: Research and Results</h1>
 <p class="lead">The first neural network trained by the Vex project: how it was made, what it showed, and what is not yet shown.</p>
@@ -52,7 +52,7 @@
 <section class="slide tight">
 <div class="sec"><span>System architecture</span><span><span class="kind">STRUCTURE</span>No numbers of strength</span></div>
 <div class="body"><div class="fig arch">{{arch}}</div></div>
-<div class="foot">Offline training uses a GPU. Run time is Java on the CPU with no GPU. The bundled-network loader exists only on an unmerged branch, not on develop. KPK on the network path was tried and not taken to production.</div>
+<div class="foot">Offline training uses a GPU. Run time is Java on the CPU with no GPU. The bundled-network loader and the hand-over of KPK and bare-king endings to Classical's evaluator exist only on an unmerged branch, not on develop.</div>
 </section>
 
 <section class="slide">
@@ -164,7 +164,7 @@
 <div class="sec"><span>Reliability investigation: endgames</span><span><span class="kind">KIND (e)</span>Record-only, no behaviour change</span></div>
 <h1 style="font-size:30px;margin:6px 0 2px">Bare-king endings: only Classical's score rises toward the edge</h1>
 <div class="body"><div class="fig f9">{{fig:fig-f9-mop-up}}</div></div>
-<div class="foot">Static scores through the unchanged develop jar, {{mu.KQK.n}} positions per ending, seed {{mu.seed}}. Explains the failed simple mates (kind (d)); not a result of play. Source: 2026-12-18-empyrean-1-mop-up-reuse.md, gradient.json. Proposed experiments mop-up E1 and E2 are not run and wait for the owner.</div>
+<div class="foot">Static scores through the unchanged develop jar, {{mu.KQK.n}} positions per ending, seed {{mu.seed}}. Explains the failed simple mates (kind (d)); not a result of play. Source: 2026-12-18-empyrean-1-mop-up-reuse.md, gradient.json. What followed: the mop-up reuse became Classical's evaluation in the bare-king endings on an unmerged branch (kind (f), slides 17 and 18).</div>
 </section>
 
 <section class="slide tight">
@@ -174,10 +174,30 @@
 <div class="narrow small" style="flex:0 0 330px;align-self:center">
 <p class="sec2" style="font-size:14px;letter-spacing:.08em">KPK WITH THE NETWORK</p>
 <p style="font-size:15px;line-height:1.35">Lowest won position: network {{kpk.m436}}, bonus {{kpk.b400}}, result {{q.kpk.neg}}. Promotion case at depth 4: {{kpk.promo_dev}} on develop, {{kpk.promo_bonus}} with the bonus, the network's own queen-ending leaf. Median rise at promotion {{kpk.rise}}.</p>
-<p style="font-size:15px;line-height:1.35">Proposed treatment, not run: draws 0, wins {{kpk.base}} + {{kpk.step}} x (rank - 2). Offline: {{kpk.prop_won0}} won positions at or below 0, {{kpk.prop_inv}} of {{q.kpk.inv_n}} promotions inverted, {{kpk.prop_adv0}} of {{kpk.adv_n}} steps not raising. The base {{kpk.base}} is the smallest value above the registered {{kpk.thr}} thresholds of KpkSearchTest.</p>
-<div class="panel" style="padding:10px 14px"><p style="font-size:15px;line-height:1.35;margin:0"><strong>Proposed, not run, awaiting the owner.</strong> KPK E1. Mop-up E1 and E2. Razoring off (existing switch). Mate distance pruning.</p></div>
+<p style="font-size:15px;line-height:1.35">The investigation proposed a fixed score ({{kpk.base}} + {{kpk.step}} x (rank - 2) for wins), with {{kpk.prop_inv}} of {{q.kpk.inv_n}} promotions still inverted offline.</p>
+<div class="panel" style="padding:10px 14px"><p style="font-size:15px;line-height:1.35;margin:0"><strong>What happened to the proposals.</strong> Razoring off: run, results in kind (f) ({{ra.dev_found}} found with razoring, {{ra.found}} without, on develop). Fixed KPK score: superseded by Classical's evaluation in KPK. Mop-up reuse: became Classical's evaluation in bare-king endings. Mate distance pruning: not run, it would change Classical's search.</p></div>
 </div></div>
 <div class="foot">Short mates: summary figures per row, because per-node values are not in the records. Network {{sm.n_300}} of {{sm.n_nodes}} nodes at or above {{sm.razor1}}. Sources: 2026-12-18-empyrean-1-short-mates-and-pruning.md, attribution.txt, 2026-12-18-empyrean-1-kpk-conflict.md.</div>
+</section>
+
+<section class="slide tight">
+<div class="sec"><span>Reliability fixes: gates</span><span><span class="kind">KIND (f)</span>Unmerged branch, no match played</span></div>
+<h1 style="font-size:30px;margin:6px 0 2px">Three failed gates now pass on the candidates, two gates fail</h1>
+<div class="body"><div class="fig f11">{{fig:fig-f11-fix-gates}}</div></div>
+<div class="foot">Registered rules, unchanged. Candidates {{rf.cand_a}} (A) and {{rf.cand_c}} (C) are on a local branch and not merged. Tactics and step 4 memory fail; simple mates, KPK and the endgame assessment pass. Sources: 2026-12-19-empyrean-1-reliability-fixes.md, summary.json.</div>
+</section>
+
+<section class="slide tight">
+<div class="sec"><span>Reliability fixes: counts and changes</span><span><span class="kind">KIND (f)</span>Unmerged branch, no match played</span></div>
+<h1 style="font-size:30px;margin:6px 0 2px">Candidate C finds more mates and still misses {{rf.tac.C.missed}} short ones</h1>
+<div class="body" style="gap:24px;align-items:stretch"><div class="fig f12" style="flex:1 1 840px">{{fig:fig-f12-fix-counts}}</div>
+<div class="narrow small" style="flex:0 0 330px;align-self:center">
+<p class="sec2" style="font-size:14px;letter-spacing:.08em">WHAT CHANGED</p>
+<p style="font-size:15px;line-height:1.35">Endings scored by Classical on the network path: king and pawn against king and every pawnless position with a bare king, closed under every move.</p>
+<p style="font-size:15px;line-height:1.35">Razoring off where the network scores the node. Packaging: an explicit NNUE request never plays Classical, and the bundled build checks the network file.</p>
+<div class="panel" style="padding:10px 14px"><p style="font-size:15px;line-height:1.35;margin:0"><strong>Still missed on C:</strong> {{rf.tac.C.names}}. Reverse futility pruning cuts each mating line (switch diagnostic on these three positions only, nothing changed). The peak memory excess was already {{rf.s4.peak_dev}} MiB on develop's network path.</p></div>
+</div></div>
+<div class="foot">Time to depth {{rf.s4.ratio}} against develop on the same {{rf.s4.nodes}} nodes, network speed {{rf.s4.nps}} of Classical's, start-up +{{rf.s4.start}} ms. No match was played; the strength of A and C is unmeasured. Sources: 2026-12-19-empyrean-1-reliability-fixes.md, summary.json.</div>
 </section>
 
 <section class="slide">
@@ -189,15 +209,18 @@
 <li>Any Elo for a production or bundled build. No match was played.</li>
 <li>That Empyrean I is stronger or weaker than the Leorik network. The matches are separate.</li>
 <li>Longer time controls, several threads, current develop for the matches, or a second training run.</li>
-<li>Any result of an experiment the reliability investigations propose. They are finished, no experiment has been run, and all wait for the owner.</li>
+<li>The playing strength of candidates A and C. No match was played on either; C searches about {{rf.more}} more nodes to depth 13 than A.</li>
+<li>Whether the {{rf.tac.C.missed}} mates in 3 or less that C still misses matter in games, or what changing reverse futility pruning would cost.</li>
+<li>A passing memory rule: the peak working set is {{rf.s4.peak}} MiB above Classical's against a limit of {{rf.s4.lim_peak}}, and the cause was attributed in WSL with estimated JFR weights, not natively.</li>
+<li>Pawnless endings that cannot be won (two knights, bishops on one colour) are scored by Classical's mop-up term as if won, on both paths.</li>
 </ul></div></div>
 <div class="foot">An earlier reading of a scale difference of about {{sm.old13}} between the evaluators was refuted: static scores on {{sm.n_scale}} positions have a median ratio of {{sm.ratio}} and a slope of {{sm.slope}}. Source: 2026-12-18-empyrean-1-qualification.md, "Corrections from the follow-up investigations".</div>
 </section>
 
 <section class="slide">
-<div class="sec"><span>Roadmap</span><span><span class="kind">ROADMAP</span>Status as of 2026-12-18</span></div>
+<div class="sec"><span>Roadmap</span><span><span class="kind">ROADMAP</span>Status as of 2026-12-19</span></div>
 <div class="body"><div class="fig">{{roadmap}}</div></div>
-<div class="foot">Statuses come from committed records. Future research is not committed and has no issue or date. The reliability investigations are finished and their proposed experiments are not run.</div>
+<div class="foot">Statuses come from committed records. Future research is not committed and has no issue or date. The fixes are on an unmerged branch, two gates fail and no match was played.</div>
 </section>
 
 <section class="slide">

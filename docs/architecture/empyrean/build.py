@@ -28,7 +28,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 OUT = 'docs/architecture/empyrean/'
-AS_OF = '2026-12-18'
+AS_OF = '2026-12-19'
+DECISION_DATE = '2026-12-18'
 
 INV = 'docs/engineering/investigations/'
 FON = INV + '2026-12-17-first-own-network.md'
@@ -46,6 +47,10 @@ MUD = INV + '2026-12-18-empyrean-1-mop-up-reuse-data/'
 SMP = INV + '2026-12-18-empyrean-1-short-mates-and-pruning.md'
 SMPD = INV + '2026-12-18-empyrean-1-short-mates-and-pruning-data/'
 RIP = 'docs/superpowers/plans/2026-12-18-empyrean-1-reliability-investigations.md'
+RF = INV + '2026-12-19-empyrean-1-reliability-fixes.md'
+RFS = INV + '2026-12-19-empyrean-1-reliability-fixes-data/summary.json'
+RA = INV + '2026-12-19-empyrean-1-razoring-ablation.md'
+RAS = INV + '2026-12-19-empyrean-1-razoring-ablation-data/summary.json'
 
 RECORDS = [
     (FON, 'Empyrean I training report: recipe, gates, match, cost', 'read and transcribed'),
@@ -71,7 +76,11 @@ RECORDS = [
     (MUD + 'gradient.json', 'Mop-up follow-up: mean scores by centre distance', 'read'),
     (SMP, 'Short mates follow-up: attribution, scale correction, proposed experiments', 'transcribed'),
     (SMPD + 'attribution.txt', 'Short mates follow-up: static evaluation below alpha on the mating line', 'read'),
-    (RIP, 'Reliability investigations plan', 'transcribed'),
+    (RIP, 'Reliability investigations plan and its revision 2 execution record', 'transcribed'),
+    (RF, 'Reliability fixes report: gates, changes, step 4, short mates still missed, limits', 'transcribed'),
+    (RFS, 'Reliability fixes: tactics, simple mates, KPK, endgame and step 4 summary', 'read'),
+    (RA, 'Razoring ablation report: question, decision rule, results', 'transcribed'),
+    (RAS, 'Razoring ablation: counts for the registered set', 'read'),
 ]
 
 FONT = '"DejaVu Sans", "Segoe UI", Verdana, sans-serif'
@@ -89,6 +98,7 @@ KINDS = {
     'd': 'Production qualification on develop (failed gates, no match played)',
     'x': 'Context: earlier networks and the reason for the work',
     'e': 'Reliability investigations (record-only measurements, no behaviour change)',
+    'f': 'Reliability fixes on an unmerged branch (gates re-run, no match played)',
 }
 
 # ---------------------------------------------------------------- records
@@ -420,6 +430,8 @@ def build_facts():
         ok = sum(1 for r in rows if r['score_ok'])
         fact(f'q.kpk.{tag}.score_ok', str(ok), z1 + f' > kpk-{tag}.jsonl', 'score_ok', 'computed', ok)
         fact(f'q.kpk.{tag}.n', str(len(rows)), z1 + f' > kpk-{tag}.jsonl', 'rows', 'computed', len(rows))
+        cases = sum(1 for r in rows if r['pass'])
+        fact(f'q.kpk.{tag}.pass', str(cases), z1 + f' > kpk-{tag}.jsonl', 'pass', 'computed', cases)
         mv = sum(1 for r in rows if 'move' in r['rule'] and r['move_ok'])
         fact(f'q.kpk.{tag}.move_ok', str(mv), z1 + f' > kpk-{tag}.jsonl', 'move_ok where the rule names a move', 'computed', mv)
     tx('q.kpk.won_dev', '1,742', QR, '| Won KPK positions (222,564) at or below 0')
@@ -560,6 +572,67 @@ def build_followup_facts():
     tx('rm.405', '#405', QR, 'Issue #405 now carries')
     for k, v in (('rm.533', '#533'), ('rm.534', '#534'), ('rm.535', '#535'), ('rm.536', '#536'), ('rm.537', '#537')):
         fact(k, v, '(no committed record: supplied with the revision request, GitHub not queried)', 'milestone Empyrean: Ascension', 'supplied')
+    build_rev2_facts()
+
+
+CAND = (('A', 'E2'), ('C', 'C'))   # candidate name, key of the same jar in summary.json (simple, kpk, endgame)
+
+
+def build_rev2_facts():
+    s = jsn(RFS)
+    for c, sk in CAND:
+        t = s['tactics'][c]
+        fact(f'rf.tac.{c}.found', str(t['network_found']), RFS, f'tactics.{c}.network_found', 'read', int(t['network_found']))
+        fact(f'rf.tac.{c}.missed', str(len(t['still_missed_mate_le3'])), RFS, f'tactics.{c}.still_missed_mate_le3 (length)', 'read', len(t['still_missed_mate_le3']))
+        fact(f'rf.tac.{c}.gap', str(t['net_gap_percent']), RFS, f'tactics.{c}.net_gap_percent', 'read')
+        fact(f'rf.tac.{c}.p', str(t['sign_test_p']), RFS, f'tactics.{c}.sign_test_p', 'read')
+        for kk, label in (('registered', 'registered'), ('fresh', 'fresh')):
+            blk = s['simple'][f'{sk}-{kk}']
+            for e in ENDINGS:
+                fact(f'rf.sm.{c}.{kk}.{e}', str(blk['nnue'][e]['mate']), RFS, f'simple.{sk}-{kk}.nnue.{e}.mate', 'read', int(blk['nnue'][e]['mate']))
+                fact(f'rf.sm.cls.{kk}.{e}', str(blk['classical'][e]['mate']), RFS, f'simple.{sk}-{kk}.classical.{e}.mate', 'read', int(blk['classical'][e]['mate']))
+            fact(f'rf.sm.{c}.{kk}.same', f'{blk["network_games_identical_to_classical"]} of {blk["network_games"]}', RFS,
+                 f'simple.{sk}-{kk}.network_games_identical_to_classical', 'read')
+        k = s['kpk'][sk]
+        fact(f'rf.kpk.{c}', f'{k["pass"]} of {k["cases"]}', RFS, f'kpk.{sk}.pass', 'read', int(k['pass']))
+        e = s['endgame'][sk]
+        fact(f'rf.eg.{c}.win', str(e['win']['completed win']), RFS, f'endgame.{sk}.win["completed win"]', 'read', int(e['win']['completed win']))
+        fact(f'rf.eg.{c}.draw', str(e['draw']['completed draw']), RFS, f'endgame.{sk}.draw["completed draw"]', 'read', int(e['draw']['completed draw']))
+        fact(f'rf.eg.{c}.first', str(e['first_move']['correct']), RFS, f'endgame.{sk}.first_move.correct', 'read', int(e['first_move']['correct']))
+    assert s['tactics']['A']['classical_found'] == 730 and s['tactics']['C']['classical_found'] == 730
+    assert s['tactics']['A']['network_found'] == s['tactics']['C']['network_found'] - 63
+    fact('rf.tac.cls', '730', RFS, 'tactics.C.classical_found', 'read', 730)
+    fact('rf.tac.known', comma(s['tactics']['C']['known_mates']), RFS, 'tactics.C.known_mates', 'read', int(s['tactics']['C']['known_mates']))
+    fact('rf.tac.C.names', 'mates-438, mates-60, src-3', RFS, 'tactics.C.still_missed_mate_le3', 'read')
+    assert [x.split('-row')[0].split('-ChestUCI')[0] for x in s['tactics']['C']['still_missed_mate_le3']] == ['mates-438', 'mates-60', 'src-3']
+    p = s['step4']
+    fact('rf.s4.ratio', str(p['time_to_depth_gate']['median_time_ratio']), RFS, 'step4.time_to_depth_gate.median_time_ratio', 'read')
+    fact('rf.s4.nodes', comma(p['time_to_depth_gate']['nodes']['candidate-6c6ade41']), RFS, 'step4.time_to_depth_gate.nodes', 'read')
+    fact('rf.s4.nps', rnd(p['nnue_against_classical']['nps_ratio'], 3), RFS, 'step4.nnue_against_classical.nps_ratio (rounded to 3 places)', 'computed',
+         p['nnue_against_classical']['nps_ratio'])
+    fact('rf.s4.start', str(p['startup_ms_median']['difference']), RFS, 'step4.startup_ms_median.difference', 'read')
+    fact('rf.s4.peak', str(p['peak_mib_median']['difference']), RFS, 'step4.peak_mib_median.difference', 'read', p['peak_mib_median']['difference'])
+    fact('rf.s4.peak_dev', str(p['peak_mib_median_develop_network_path_4320584e']['difference']), RFS,
+         'step4.peak_mib_median_develop_network_path_4320584e.difference', 'read', p['peak_mib_median_develop_network_path_4320584e']['difference'])
+    tx('rf.s4.lim_ratio', '1.05', RF, 'median time ratio (fail above 1.05)')
+    tx('rf.s4.lim_nps', '0.80', RF, 'against Classical\'s, same jar (at least 0.80)')
+    tx('rf.s4.lim_start', '300', RF, 'at most 300 ms more')
+    tx('rf.s4.lim_peak', '32', RF, 'at most 32 MB more')
+    tx('rf.dev_jar', '4320584e', RF, 'The earlier production jar `4320584e`')
+    tx('rf.cand_a', '40da8fd2', RF, 'Candidate A, `40da8fd2`')
+    tx('rf.cand_c', 'ee0b7d7b', RF, 'Candidate C, `ee0b7d7b`')
+    tx('rf.vec_mb', '43.9', RF, 'attributes an estimated 43.9 MB')
+    tx('rf.bench_a', '3,770,100', RF, 'bench 3,770,100 nodes')
+    tx('rf.bench_c', '4,511,289', RF, 'Bench 4,511,289 nodes')
+    tx('rf.bench_cls', '4,393,349', RF, 'bench 4,393,349 nodes on every build')
+    tx('rf.more', '20 percent', RF, 'searches about 20 percent more nodes')
+    tx('rf.rfp', 'reverse futility pruning', RF, 'Reverse futility pruning cuts the mating line in all three')
+    ra = jsn(RAS)['registered']
+    wr = ra['network_without_razoring']
+    fact('ra.found', str(wr['network_found']), RAS, 'registered.network_without_razoring.network_found', 'read', int(wr['network_found']))
+    fact('ra.missed', str(len(wr['still_missed_mate_le3'])), RAS, 'registered.network_without_razoring.still_missed_mate_le3 (length)', 'read', len(wr['still_missed_mate_le3']))
+    fact('ra.dev_found', str(ra['network']['network_found']), RAS, 'registered.network.network_found', 'read', int(ra['network']['network_found']))
+    fact('ra.dev_missed', str(len(ra['network']['still_missed_mate_le3'])), RAS, 'registered.network.still_missed_mate_le3 (length)', 'read', len(ra['network']['still_missed_mate_le3']))
 
 
 def F_raw(key):
@@ -663,6 +736,7 @@ SHORT = {
     'd': 'Production qualification on develop',
     'x': 'Context',
     'e': 'Reliability investigations, record-only',
+    'f': 'Fixes on an unmerged branch, no match',
     'ac': 'Two separate experiments, not ranked',
 }
 HATCH = (f'<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
@@ -1226,7 +1300,132 @@ def fig_f10():
                 desc='Range and median of alpha minus static evaluation on the mating line for nine position and iteration rows. The network rows lie beyond the razoring margins of 300 and 600 and the Classical rows do not.')
 
 
+def mate_list(who, kk):
+    """Mated counts of KQK, KRK, KBBK, KBNK as 'a, b, c, d' from the registry (who: A, C or cls)."""
+    return ', '.join(F(f'rf.sm.{who}.{kk}.{e}') for e in ENDINGS)
+
+
+def gate_rows():
+    """Rows of the gate matrix: (label, detail, [(text, verdict)] for develop, A, C). verdict: True pass, False fail, None none, 'na' not run."""
+    nr = 'not run'
+    return [
+        ('Mates found at 1,000,000 nodes', f'of {F("rf.tac.known")}; Classical {F("rf.tac.cls")}',
+         [(F('q.net_found'), None), (F('rf.tac.A.found'), None), (F('rf.tac.C.found'), None)]),
+        ('Mates in 3 or less still missed', 'after the 10,000,000-node re-search',
+         [(F('q.re_short'), False), (F('rf.tac.A.missed'), False), (F('rf.tac.C.missed'), False)]),
+        ('Simple mates, registered seed', f'mated of {F("q.sm.n")}: KQK, KRK, KBBK, KBNK; Classical {mate_list("cls", "registered")}',
+         [(', '.join(F(f'q.sm.{e}.nnue.mate') for e in ENDINGS), False), (mate_list('A', 'registered'), True), (mate_list('C', 'registered'), True)]),
+        ('Simple mates, fresh seed', f'Classical {mate_list("cls", "fresh")}; seed {F("mu.seed")}',
+         [(nr, 'na'), (mate_list('A', 'fresh'), None), (mate_list('C', 'fresh'), None)]),
+        ('KPK cases over UCI', 'cases that pass every move and score assertion',
+         [(f'{F("q.kpk.develop.pass")} of {F("q.kpk.develop.n")}', False), (F('rf.kpk.A'), True), (F('rf.kpk.C'), True)]),
+        ('Endgame assessment, wins kept', f'of {F("q.eg.nnue.win_n")}; Classical {F("q.eg.classical.win")}',
+         [(F('q.eg.nnue.win'), False), (F('rf.eg.A.win'), True), (F('rf.eg.C.win'), True)]),
+        ('Step 4: time to depth', f'ratio to develop; fail above {F("rf.s4.lim_ratio")}', [(nr, 'na'), (nr, 'na'), (F('rf.s4.ratio'), True)]),
+        ('Step 4: network speed', f'nodes a second against Classical; at least {F("rf.s4.lim_nps")}', [(nr, 'na'), (nr, 'na'), (F('rf.s4.nps'), True)]),
+        ('Step 4: start-up', f'ms more than Classical; at most {F("rf.s4.lim_start")}', [(nr, 'na'), (nr, 'na'), ('+' + F('rf.s4.start'), True)]),
+        ('Step 4: peak working set', f'MiB more than Classical; at most {F("rf.s4.lim_peak")}',
+         [('+' + F('rf.s4.peak_dev') + ' (' + F('rf.dev_jar') + ')', None), (nr, 'na'), ('+' + F('rf.s4.peak'), False)]),
+    ]
+
+
+def fig_f11():
+    ca, cc = F('rf.cand_a'), F('rf.cand_c')
+    cx = (452, 632, 812)
+    heads = (('Develop', 'registered 2026-12-18'), ('Candidate A', ca), ('Candidate C', cc))
+    out = [T(x, 18, h, 14, TEXT, 'start', 'bold') for x, (h, _) in zip(cx, heads)]
+    out += [T(x, 34, s, 12, SEC, 'start', None, True) if i else T(x, 34, s, 12, SEC) for i, (x, (_, s)) in enumerate(zip(cx, heads))]
+    rows = gate_rows()
+    y0, pitch = 54, 40
+    for i, (lab, sub, cells) in enumerate(rows):
+        y = y0 + i * pitch
+        if i in (1, 2, 4, 5, 6):
+            out.append(L(32, y - 14, 928, y - 14, GRID if i != 6 else AXIS, 1))
+        out.append(T(32, y + 4, lab, 13, TEXT, 'start', 'bold'))
+        out.append(T(32, y + 21, sub, 11, SEC))
+        for x, (txt_, ok) in zip(cx, cells):
+            if ok is True or ok is False:
+                out.append(status_icon(x + 8, y + 8, ok, 8))
+                out.append(T(x + 24, y + 13, txt_, 13, TEXT))
+            else:
+                out.append(T(x, y + 13, txt_, 13, SEC if ok == 'na' else TEXT))
+    yb = y0 + len(rows) * pitch + 4
+    out.append(status_icon(40, yb + 4, True, 8) + T(54, yb + 8, 'passes the registered rule', 12, SEC))
+    out.append(status_icon(250, yb + 4, False, 8) + T(264, yb + 8, 'fails it', 12, SEC))
+    out.append(T(340, yb + 8, 'No marker: the record gives no verdict for that cell, or it was not run.', 12, SEC))
+    out.append(T(32, yb + 32, 'Two gates fail on candidate C: the tactical gate (mates in 3 or less) and the step 4 memory rule. No match was played.', 13, TEXT, 'start', 'bold'))
+    out.append(T(32, yb + 50, 'The playing strength of candidates A and C is not measured.', 13, TEXT))
+    cap = (f'Registered rules unchanged. Develop is the registered result of 2026-12-18. Candidate A, {ca}, and candidate C, {cc}, are on the local branch fix/empyrean-reliability, not merged. '
+           f'Candidate A\'s simple mates, KPK and endgame cells come from the jar of the same engine code that the report names. Step 4 ran once, on C. '
+           f'The memory cell for develop is a measurement of the earlier production jar made afterwards, not a registered gate result. '
+           f'Sources: {RFS.replace(INV, "")}, {RF.replace(INV, "")}.')
+    return dict(title='Reliability fixes: the gates on develop and on two candidate builds',
+                sub='Gate results as registered, per build. PASS and FAIL follow the registered rules.',
+                kind='f', body=''.join(out), bh=yb + 62, caption=cap,
+                desc='Matrix of gate results for develop and two candidate builds. Simple mates, KPK and the endgame assessment pass on both candidates. The tactical gate and the step 4 memory rule fail.')
+
+
+def bar_panel(x0, y0, title, sub, rows, vmax, limit=None, lim_label=None):
+    """Horizontal bars from zero. rows: (label, value, colour, text)."""
+    bx0, bx1 = x0 + 118, x0 + 360
+    sx = lin(0, vmax, bx0, bx1)
+    out = [T(x0, y0, title, 14, TEXT, 'start', 'bold'), T(x0, y0 + 17, sub, 12, SEC)]
+    y = y0 + 38
+    for lab, v, col, txt_ in rows:
+        out.append(T(x0, y + 12, lab, 12, TEXT))
+        out.append(hbar(bx0, max(sx(v), bx0 + 2), y, 18, col))
+        out.append(T(max(sx(v), bx0 + 2) + 8, y + 13, txt_, 13, TEXT, 'start', 'bold'))
+        y += 28
+    out.append(L(bx0, y0 + 32, bx0, y - 4, AXIS, 1))
+    if limit is not None:
+        out.append(L(sx(limit), y0 + 30, sx(limit), y - 2, TEXT, 1.5, '5 4'))
+        out.append(T(sx(limit) + 4, y + 10, lim_label, 12, TEXT))
+    return ''.join(out)
+
+
+DEV_C = '#8a8a8a'
+
+
+def fig_f12():
+    a = F('rf.tac.A.found'); c = F('rf.tac.C.found')
+    out = [R(32, 6, 12, 12, CLS, 2), T(50, 17, 'Classical', 12, TEXT), R(130, 6, 12, 12, DEV_C, 2), T(148, 17, 'Develop', 12, TEXT),
+           R(226, 6, 12, 12, EMP_L, 2), T(244, 17, 'Candidate A', 12, TEXT), R(352, 6, 12, 12, EMP, 2), T(370, 17, 'Candidate C', 12, TEXT)]
+    # panel 1: dot plot of mates found (axis does not start at zero)
+    x0, y0 = 32, 50
+    sx = lin(650, 800, x0 + 118, x0 + 400)
+    out += [T(x0, y0, 'Mates found at 1,000,000 nodes', 14, TEXT, 'start', 'bold'), T(x0, y0 + 17, f'of {F("rf.tac.known")} known; the axis starts at 650', 12, SEC)]
+    y = y0 + 40
+    for lab, v, col in (('Classical', F('rf.tac.cls'), CLS), ('Develop', F('q.net_found'), DEV_C), ('Candidate A', a, EMP_L), ('Candidate C', c, EMP)):
+        out += [T(x0, y + 4, lab, 12, TEXT), L(x0 + 118, y, x0 + 400, y, GRID, 1), dot(sx(int(v)), y, col, 6), T(sx(int(v)) + 12, y + 4, v, 13, TEXT, 'start', 'bold')]
+        y += 28
+    out.append(xaxis(sx, 650, 800, 50, y - 8, lambda v: str(int(v))))
+    # panel 2: still missed
+    out.append(bar_panel(500, y0, 'Mates in 3 or less still missed', 'after the 10,000,000-node re-search; fewer is better',
+                         [('Develop', int(F('q.re_short')), DEV_C, F('q.re_short')), ('Candidate A', int(F('rf.tac.A.missed')), EMP_L, F('rf.tac.A.missed')),
+                          ('Candidate C', int(F('rf.tac.C.missed')), EMP, F('rf.tac.C.missed'))], 5))
+    # panel 3: endgame wins
+    y3 = 232
+    out.append(bar_panel(32, y3, 'Endgame assessment: wins kept', f'of {F("q.eg.nnue.win_n")} won positions; the rule compares with Classical',
+                         [('Classical', int(F('q.eg.classical.win')), CLS, F('q.eg.classical.win')), ('Develop', int(F('q.eg.nnue.win')), DEV_C, F('q.eg.nnue.win')),
+                          ('Candidate A', int(F('rf.eg.A.win')), EMP_L, F('rf.eg.A.win')), ('Candidate C', int(F('rf.eg.C.win')), EMP, F('rf.eg.C.win'))], 9))
+    # panel 4: memory
+    out.append(bar_panel(500, y3, 'Step 4: peak working set', 'MiB more than Classical at depth 13; the rule allows 32',
+                         [('Jar ' + F('rf.dev_jar'), float(V['rf.s4.peak_dev']), DEV_C, '+' + F('rf.s4.peak_dev')), ('Candidate C', float(V['rf.s4.peak']), EMP, '+' + F('rf.s4.peak'))],
+                         130, limit=float(F('rf.s4.lim_peak')), lim_label=f'limit {F("rf.s4.lim_peak")}'))
+    out.append(T(500, y3 + 120, 'Jar ' + F('rf.dev_jar') + ': develop\'s network path, measured afterwards.', 12, SEC))
+    out.append(T(32, 410, 'Candidate A and C bench: ' + F('rf.bench_a') + ' and ' + F('rf.bench_c') + ' nodes to depth 13; Classical ' + F('rf.bench_cls') + ' on every build.', 12, SEC))
+    cap = (f'Counts from the gate results of the reliability fixes: tactics at 1,000,000 nodes and the 10,000,000-node re-search of the mates Classical alone found, the endgame assessment, and step 4 on native Windows. '
+           f'Gate rules are the registered ones and were not changed. No match was played, so these figures say nothing about playing strength. '
+           f'Sources: {RFS.replace(INV, "")}, {RF.replace(INV, "")}.')
+    return dict(title='Reliability fixes: counts behind the gates',
+                sub='Mates found, mates still missed, endgame wins and peak memory, develop against the two candidate builds.',
+                kind='f', body=''.join(out), bh=424, caption=cap,
+                desc='Four panels. Candidate C finds more mates at one million nodes than Classical, still misses three short mates against four on develop, keeps eight of nine endgame wins, and exceeds the memory limit by about 110 MiB as develop does.')
+
+
 FIGS = {
+    'fig-f11-fix-gates': lambda: fig_f11(),
+    'fig-f12-fix-counts': lambda: fig_f12(),
     'fig-f9-mop-up': lambda: fig_f9(),
     'fig-f10-short-mates': lambda: fig_f10(),
     'fig-f0-why': lambda: fig_f0(),
@@ -1332,7 +1531,7 @@ def build_roadmap(compact=False):
             dash = '6 4' if st in ('not committed', 'branch') else None
             out.append(R(x, y, cw, h, PANEL, 6, AXIS if not dash else SEC, 1, dash))
             out.append(status_marker(x + 22, y + 22, st))
-            out.append(T(x + 38, y + 26, STATUS_HEAD[st], 12, SEC, 'start', 'bold', True))
+            out.append(T(x + 38, y + 26, it.get('head', STATUS_HEAD[st]), 12, SEC, 'start', 'bold', True))
             yy = y + 52
             for ln in title:
                 out.append(T(x + 16, yy, ln, 16 if compact else 14, TEXT, 'start', 'bold'))
@@ -1351,7 +1550,7 @@ def build_roadmap(compact=False):
     note_y = ymax + 8
     out.append(L(32, note_y, W2 - 32, note_y, GRID, 1))
     lx = 32
-    for st in STATUSES:
+    for st in [s for s in STATUSES if any(it['status'] == s for c in cols for it in c['items'])]:
         out.append(status_marker(lx + 8, note_y + 22, st))
         out.append(T(lx + 22, note_y + 26, STATUS_LEG[st], 12, SEC))
         lx += 22 + 8 * len(STATUS_LEG[st]) + 24
@@ -1433,7 +1632,7 @@ def table(head, rows, cls=''):
 
 
 NUMCOLS = {'num': (1, 2, 3, 4, 5), 'num1': (1,), 'num2': (1, 2), 'num3': (1, 2, 3), 'col2': (2,),
-           'num8': tuple(range(1, 9)), 'cols3': (3, 4, 5, 6, 7)}
+           'num8': tuple(range(1, 9)), 'cols3': (3, 4, 5, 6, 7), 'col234': (), 'num4': (1, 2, 3, 4)}
 
 
 def verdict(word):
@@ -1472,19 +1671,22 @@ def build_report():
       'The production qualification on current develop failed registered gates (missed mates, simple mates, the endgame assessment and, '
       'on an unmerged branch, KPK compatibility). '
       f'The {F("q.matches")} approved matches were not played, so there is no Elo figure for a production build and no measurement against any other engine. '
-      'Speed and memory on native Windows were not measured. '
-      'The three reliability investigations that followed the qualification are finished. They explain several of the failures and propose experiments, '
-      'and none of those experiments has been run: they wait for the owner. '
-      f'The owner accepted the qualification result on {AS_OF} and decided that neither KPK variant goes to production.</p></div>')
+      f'The owner accepted the qualification result on {DECISION_DATE} and decided that neither KPK variant goes to production. '
+      'The three reliability investigations that followed explained several of the failures (kind e). '
+      f'Two candidate builds on an unmerged branch ({F("rf.cand_a")}, {F("rf.cand_c")}) were then gated again (kind f): the simple mates, the KPK cases and the endgame assessment pass, '
+      f'the tactical gate still fails ({F("rf.tac.C.missed")} mates in 3 or less still missed on candidate C, {F("q.re_short")} on develop), and step 4, run for the first time, '
+      f'fails its peak memory rule ({F("rf.s4.peak")} MiB more than Classical against a limit of {F("rf.s4.lim_peak")}; develop\'s network path measures {F("rf.s4.peak_dev")}). '
+      'No candidate passes every gate, no match was played, and the playing strength of the candidates is not measured.</p></div>')
     A('<nav><a href="#a">Kind (a)</a><a href="#b">Kind (b)</a><a href="#c">Kind (c)</a><a href="#both">Both matches</a>'
-      '<a href="#d">Kind (d)</a><a href="#e">Kind (e)</a><a href="#limits">Limits</a><a href="#records">Records</a><a href="#index">Number index</a></nav>')
-    A('<h2 id="read">Five kinds of evidence</h2><p>The kinds are kept apart in every figure and table. They are not combined into one number.</p>')
+      '<a href="#d">Kind (d)</a><a href="#e">Kind (e)</a><a href="#f">Kind (f)</a><a href="#limits">Limits</a><a href="#records">Records</a><a href="#index">Number index</a></nav>')
+    A('<h2 id="read">Six kinds of evidence</h2><p>The kinds are kept apart in every figure and table. They are not combined into one number.</p>')
     A(table(['Kind', 'What it is', 'What it can support'], [
         ['<span class="k">(a)</span>', KINDS['a'], 'The engine side can use a good network. Not a trained result, not a ranking of networks.'],
         ['<span class="k">(b)</span>', KINDS['b'], 'The recipe produced a network with lower offline error than Classical, on Lichess-trained scale and Vex-game positions.'],
         ['<span class="k">(c)</span>', KINDS['c'] + f' ({F("m_c.games")} games, {F("q.tc")}, {F("q.jar")} jar)', 'A gain over Vex\'s own evaluator in one jar at one time control. Not strength against other engines.'],
         ['<span class="k">(d)</span>', KINDS['d'], 'Whether the network can be used in production. It cannot yet: gates failed.'],
-        ['<span class="k">(e)</span>', KINDS['e'], 'Why some of the failed gates failed. Static scores and traces from the unchanged develop jar, no search or evaluation decision changed, no experiment run, no match.'],
+        ['<span class="k">(e)</span>', KINDS['e'], 'Why some of the failed gates failed. Static scores and traces from the unchanged develop jar, no search or evaluation decision changed, no match.'],
+        ['<span class="k">(f)</span>', KINDS['f'], 'Whether the changes close the failed gates. Registered rules re-run on candidate builds. Not playing strength: no match was played.'],
     ]))
     # ---- kind a
     A('<h2 id="a">Kind (a): Leorik feasibility</h2><p class="lab">Borrowed network, self-play against Classical</p><div class="rule"></div>')
@@ -1602,7 +1804,8 @@ def build_report():
     A('<h2 id="e">Kind (e): reliability investigations</h2><p class="lab">Record-only measurements, no behaviour change, no experiment run</p><div class="rule"></div>')
     A(f'<p>Three bounded investigations followed the qualification: why exact KPK conflicts with the network, whether Classical\'s mop-up knowledge can be reused, and why four short mates are missed. '
       f'They measured static scores and traced searches through the unchanged develop jar. Nothing in any build was changed, no experiment was run, no tablebase request was made and no match was played. '
-      f'They are finished. They explain several failures and propose experiments, and all of those wait for the owner. A kind (e) result is an explanation of a failure, not a measure of strength.</p>')
+      f'They are finished. They explain several failures and propose experiments. What became of the proposals is listed at the end of this section, and the changes that followed are kind (f). '
+      f'A kind (e) result is an explanation of a failure, not a measure of strength.</p>')
     A('<h3>Bare-king endings</h3>')
     rows = []
     for d in range(7):
@@ -1636,18 +1839,45 @@ def build_report():
         ['The one won position the bonus leaves below 0', f'the network scores {F("kpk.m436")}, plus the bonus {F("kpk.b400")}, gives {F("q.kpk.neg")}'],
         ['Promotion case root score, depth 4', f'{F("kpk.promo_dev")} on develop and {F("kpk.promo_bonus")} with the bonus: the network\'s own score of a queen ending, not a KPK score'],
         ['Network score from the pawn on the seventh to the queen ending after promotion', f'median rise of {F("kpk.rise")}; a bonus of {F("kpk.b400")} exceeds it in {F("q.kpk.inv_bonus")} of {F("q.kpk.inv_n")} cases'],
-        ['Proposed treatment, not run', f'draws score 0, wins score {F("kpk.base")} + {F("kpk.step")} x (rank - 2), instead of the network\'s score'],
+        ['Fixed score proposed in the investigation (superseded, see below)', f'draws score 0, wins score {F("kpk.base")} + {F("kpk.step")} x (rank - 2), instead of the network\'s score'],
         ['Its offline figures', f'{F("kpk.prop_won0")} won positions at or below 0, highest score {F("kpk.top")}, {F("kpk.prop_inv")} of {F("q.kpk.inv_n")} promotions inverted, {F("kpk.prop_adv0")} of {F("kpk.adv_n")} pawn steps not raising the score'],
     ]) + f'<p>The base {F("kpk.base")} is the smallest value above the registered thresholds of {F("kpk.thr")} in <code>KpkSearchTest</code>, which are not relaxed. '
          f'The score part of the promotion case cannot be reached by any KPK treatment, because it is decided by the network\'s queen endings.</p>')
-    A('<h3>Proposed experiments, not run</h3>')
-    A(table(['Experiment', 'Single change', 'Status'], [
-        ['KPK E1', f'in <code>NnueEvaluator.evaluate</code>, positions the KPK table covers return the table\'s score: 0 for a draw and {F("kpk.base")} + {F("kpk.step")} x (rank - 2) for a win, instead of the network\'s', 'Proposed, not run, awaiting the owner'],
-        ['Mop-up E1', 'Classical\'s score in won, pawnless bare-king endings (queen, rook, two bishops, bishop and knight against a bare king)', 'Proposed, not run, awaiting the owner'],
-        ['Mop-up E2', 'Classical\'s mop-up term unchanged outside bare-king endings; run only if an offline sample shows it turns the gradient positive', 'Proposed, not run, awaiting the owner'],
-        ['Razoring off', 'the existing switch <code>-Dvex.off=razoring</code> of the production jar, for the network process only, judged by the registered tactical rules; a production change would still need an SPRT and the performance gate', 'Proposed, not run, awaiting the owner'],
-        ['Mate distance pruning', 'mate distance pruning at the entry of the search; both evaluators re-run because node counts change for both', 'Proposed, not run, awaiting the owner'],
+    A('<h3>What became of the proposals</h3>')
+    A(table(['Proposal', 'Outcome'], [
+        ['Razoring off (existing switch <code>-Dvex.off=razoring</code>)', f'Run, in the razoring ablation on develop: {F("ra.dev_found")} mates found with razoring and {F("ra.found")} without at 1,000,000 nodes, and {F("ra.missed")} mates in 3 or less still missed against {F("ra.dev_missed")}. The change that followed is in kind (f).'],
+        ['Fixed KPK score (KPK E1)', 'Superseded by Classical\'s evaluation in king and pawn against king on the network path, which keeps Classical\'s tested bound and exact table (kind f).'],
+        ['Mop-up reuse (mop-up E1 and E2)', 'Became Classical\'s evaluation in every pawnless position where one side has only its king, on the network path (kind f).'],
+        ['Mate distance pruning', 'Not run: it changes the search that Classical shares, and its strength could only be checked with an unapproved match.'],
     ]))
+    # ---- kind f
+    A('<h2 id="f">Kind (f): reliability fixes on an unmerged branch</h2><p class="lab">Registered gates re-run on candidate builds, no match played</p><div class="rule"></div>')
+    A(f'<p>Two candidate builds on the local branch <code>fix/empyrean-reliability</code>, not merged, were gated again with the registered rules unchanged. '
+      f'Candidate A ({F("rf.cand_a")}) holds the packaging fixes and the endings scored by Classical on the network path. '
+      f'Candidate C ({F("rf.cand_c")}) adds razoring switched off on the network path wherever the network scores the node. Bench to depth 13: {F("rf.bench_a")} nodes on A, {F("rf.bench_c")} on C, {F("rf.bench_cls")} on Classical and on every build of Classical.</p>')
+    A('<ul><li>Endings scored by Classical on the network path: king and pawn against king and every pawnless position where one side has only its king. The set is closed under every move, so a search that starts inside it is Classical\'s search.</li>'
+      '<li>Razoring off where the network scores the node, and kept wherever Classical scores it.</li>'
+      '<li>Packaging: an explicit <code>EvalType=NNUE</code> never plays Classical, a named <code>EvalFile</code> that cannot be loaded ends the engine with status 2, and the bundled build checks that the network file is Empyrean I\'s.</li></ul>')
+    A('<h3>Gates</h3>')
+    rows = []
+    for lab, sub, cells in gate_rows():
+        rows.append([lab + ' (' + sub + ')'] + [(t + (' PASS' if ok is True else ' FAIL' if ok is False else '')) for t, ok in cells])
+    A(fig_block('fig-f11-fix-gates', rows, ['Gate', 'Develop', 'Candidate A', 'Candidate C'], 'col234', note='<p class="sec">PASS and FAIL follow the registered rules. A cell without either has no verdict in the record, or was not run.</p>'))
+    A('<h3>Counts behind the gates</h3>')
+    rows = [
+        ['Mates found at 1,000,000 nodes', F('rf.tac.cls'), F('q.net_found'), F('rf.tac.A.found'), F('rf.tac.C.found')],
+        ['Mates in 3 or less still missed', '-', F('q.re_short'), F('rf.tac.A.missed'), F('rf.tac.C.missed')],
+        ['Endgame assessment, wins kept of 9', F('q.eg.classical.win'), F('q.eg.nnue.win'), F('rf.eg.A.win'), F('rf.eg.C.win')],
+        ['Step 4 peak working set, MiB more than Classical', '-', '+' + F('rf.s4.peak_dev') + ' (' + F('rf.dev_jar') + ')', 'not run', '+' + F('rf.s4.peak')],
+    ]
+    A(fig_block('fig-f12-fix-counts', rows, ['Measure', 'Classical', 'Develop', 'Candidate A', 'Candidate C'], 'num4',
+                note=f'<p class="sec">Step 4 limit: {F("rf.s4.lim_peak")} MiB more.</p>'))
+    A(f'<p>Two gates fail. The tactical gate fails on its own rule because {F("rf.tac.C.missed")} mates in 3 or less ({F("rf.tac.C.names")}) stay missed on C ({F("q.re_short")} on develop). '
+      f'Candidate C finds {F("rf.tac.C.found")} of {F("rf.tac.known")} known mates at 1,000,000 nodes against Classical\'s {F("rf.tac.cls")}. '
+      f'On those three positions a switch diagnostic found each mate at Classical\'s depth or below with {F("rf.rfp")} switched off; it is a diagnostic on positions chosen because they fail, not a fix, and nothing was changed. '
+      f'The memory rule fails: the peak working set is {F("rf.s4.peak")} MiB above Classical\'s against a limit of {F("rf.s4.lim_peak")}, and develop\'s network path measures {F("rf.s4.peak_dev")}, so the failure is older than the fixes. '
+      f'The excess was attributed to warm-up of the vector code before the JIT compiles it (an estimated {F("rf.vec_mb")} MB of allocation, measured in WSL with estimated JFR weights). The other three step 4 rules pass: time to depth {F("rf.s4.ratio")} against develop on the same {F("rf.s4.nodes")} nodes, network speed {F("rf.s4.nps")} of Classical\'s, start-up {F("rf.s4.start")} ms more.</p>')
+    A(f'<p>No match was played, so the playing strength of candidates A and C is not measured. The +{F("m_c.elo")} Elo of the self-play match (kind c) was measured on develop\'s search and does not carry over.</p>')
     # ---- limits
     A('<h2 id="limits">What this report does not show</h2><ul>'
       '<li>Strength against any other engine. No external competitive measurement of Empyrean I exists.</li>'
@@ -1655,7 +1885,10 @@ def build_report():
       '<li>Whether Empyrean I is stronger or weaker than the Leorik 3.0 network. The two matches are separate experiments.</li>'
       '<li>Longer time controls, several threads, current develop for the matches (they used the v0.8.1 jar), or the spread between training runs (one run, one seed, not bit-repeatable).</li>'
       f'<li>Confidence intervals for quantities whose records carry none: absolute offline errors, loss curves, counts of positions and games, and node rates. Intervals are drawn only where a record has one; the Leorik error interval is transcribed from the report text.</li>'
-      f'<li>Any result of an experiment proposed by the reliability investigations. They are finished, and none of the experiments has been run.</li>'
+      f'<li>The playing strength of candidates A and C, and any external strength. No match was played on either.</li>'
+      f'<li>Whether the {F("rf.tac.C.missed")} mates in 3 or less still missed on C matter in games, and what any change to reverse futility pruning would cost in play.</li>'
+      f'<li>A passing memory rule. The attribution to warm-up ran in WSL, not on the native host\'s Java, and JFR allocation weights are estimates; the native measurements are the step 4 records.</li>'
+      f'<li>Pawnless endings that cannot be won (two knights, bishops on one colour) are scored by Classical\'s mop-up term as if won, on both paths.</li>'
       f'<li>The share of the bare material count ({F("psd.material")}, static error) appears in the text of the direction report only and is not drawn.</li></ul>')
     # ---- records and index
     A('<h2 id="records">Records and hashes</h2><p>The generator refuses to run if a record differs from <code>records.manifest.json</code>.</p>')
@@ -1713,7 +1946,7 @@ def check_architecture():
         if needle not in svg:
             raise SystemExit(f'architecture.svg: "{needle}" (fact {key}) not found')
     for need in ('UNMERGED BRANCH', 'not on develop', 'BundledNetwork', 'no GPU at run time', 'the default',
-                 'KPK on the network path was tried and not taken to production'):
+                 'bare-king endings to Classical', 'follows the', 'exist only on an unmerged branch'):
         if need not in svg:
             raise SystemExit(f'architecture.svg: required text "{need}" missing')
     if 'Kpk.adjust' in svg:
