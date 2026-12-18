@@ -1,5 +1,6 @@
 package coeusyk.game.chess.core.eval.nnue;
 
+import coeusyk.game.chess.core.eval.ClassicalEvaluator;
 import coeusyk.game.chess.core.eval.EvaluatorStrategy;
 import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.models.Piece;
@@ -48,7 +49,13 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
     // its default — reproduced the pre-PR node count exactly, see PR C-3's commit).
     private static final int DEBUG_ASSERTION_SAMPLE_PERIOD = 256;
 
+    /** Squares of one colour (a8 = 0 is in this set). Only "bishops on both colours" is asked, so which colour is moot. */
+    private static final long ONE_COLOUR = 0xAA55AA55AA55AA55L;
+
     private final NnueNetwork network;
+    // Scores the endings Classical has exact or specialised knowledge of (see classicalOwns). Per instance, so per
+    // thread like the accumulators; it allocates only its own small pawn table, once.
+    private final ClassicalEvaluator classical = new ClassicalEvaluator();
     private final int width;
     private final short[][] whiteAcc;
     private final short[][] blackAcc;
@@ -212,8 +219,47 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         addFeature(blackAcc[sp], FeatureExtractor.featureIndex(Piece.Black, pieceColor, pieceType, square), weights);
     }
 
+    /**
+     * The network's score, except where exact or specialised endgame knowledge decides the position: there Classical's
+     * evaluation, which carries that knowledge, is the score (see {@link #classicalOwns}). One evaluator per position,
+     * never a blend. The accumulators are still kept up to date by onMake and onUnmake, and are simply not read here.
+     */
     @Override
     public int evaluate(Board board) {
+        return classicalOwns(board) ? classical.evaluate(board) : networkScore(board);
+    }
+
+    /**
+     * King and pawn against king, which Classical scores with its exact table, or no pawns and one side with only its
+     * king against mating material (a queen, a rook, bishop and knight, or bishops on both colours), which Classical
+     * scores with its mop-up term. In both, Classical's scores are bounded by its own tests: a won pawn ending lies
+     * above a draw and below every queen ending, so the bound holds across the promotion as well.
+     */
+    static boolean classicalOwns(Board board) {
+        long pawns = board.getWhitePawns() | board.getBlackPawns();
+        if (pawns != 0) {
+            return Long.bitCount(pawns) == 1 && Long.bitCount(board.getAllOccupancy()) == 3;
+        }
+        boolean whiteBare = board.getWhiteOccupancy() == board.getWhiteKing();
+        boolean blackBare = board.getBlackOccupancy() == board.getBlackKing();
+        if (whiteBare == blackBare) {
+            return false;
+        }
+        return whiteBare
+                ? canForceMate(board.getBlackQueens() | board.getBlackRooks(), board.getBlackBishops(), board.getBlackKnights())
+                : canForceMate(board.getWhiteQueens() | board.getWhiteRooks(), board.getWhiteBishops(), board.getWhiteKnights());
+    }
+
+    private static boolean canForceMate(long majors, long bishops, long knights) {
+        if (majors != 0) {
+            return true;
+        }
+        boolean bothColours = (bishops & ONE_COLOUR) != 0 && (bishops & ~ONE_COLOUR) != 0;
+        return bothColours || (bishops != 0 && knights != 0);
+    }
+
+    /** The network's own score for the side to move, read from the accumulators. */
+    int networkScore(Board board) {
         boolean whiteToMove = Piece.isWhite(board.getActiveColor());
         short[] us = whiteToMove ? whiteAcc[sp] : blackAcc[sp];
         short[] them = whiteToMove ? blackAcc[sp] : whiteAcc[sp];
@@ -349,7 +395,8 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
             themContribution += clamp(them[i], qa) * (long) outWeights[width + i];
         }
 
-        int int16Score = evaluate(board);
+        int int16Score = networkScore(board);
+        boolean classicalScored = classicalOwns(board);
         NnueOracle.OracleResult oracle = NnueOracle.compareInt16VsFloat32(network, board);
 
         StringBuilder sb = new StringBuilder();
@@ -361,6 +408,9 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         sb.append(String.format("  output contribution  us=%d them=%d bias=%d qa=%d qb=%d outputScale=%d\n",
                 usContribution, themContribution, network.outputBias(), qa, network.qb(), network.outputScale()));
         sb.append(String.format("  int16 score           %+d cp\n", int16Score));
+        if (classicalScored) {
+            sb.append(String.format("  search uses Classical %+d cp (exact-knowledge ending)\n", classical.evaluate(board)));
+        }
         sb.append(String.format("  float32 oracle score  %+.4f cp  delta=%.4f",
                 oracle.float32Score(), oracle.absoluteError()));
         return sb.toString();

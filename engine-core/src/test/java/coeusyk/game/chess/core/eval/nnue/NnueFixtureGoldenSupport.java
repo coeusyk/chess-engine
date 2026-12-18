@@ -44,6 +44,7 @@ final class NnueFixtureGoldenSupport {
     static int evaluate(NnueEvaluator evaluator, String fourFieldFen) {
         Board board = NnueCorpusCategories.toBoard(fourFieldFen);
         evaluator.reset(board);
-        return evaluator.evaluate(board);
+        // The network's own output: evaluate() hands exact-knowledge endings to Classical.
+        return evaluator.networkScore(board);
     }
 }

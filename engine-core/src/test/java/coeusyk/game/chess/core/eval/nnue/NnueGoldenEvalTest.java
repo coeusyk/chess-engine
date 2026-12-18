@@ -39,7 +39,8 @@ class NnueGoldenEvalTest {
 
             Board board = NnueCorpusCategories.toBoard(fen);
             evaluator.reset(board);
-            short actual = (short) evaluator.evaluate(board);
+            // The network's own output: evaluate() hands exact-knowledge endings to Classical.
+            short actual = (short) evaluator.networkScore(board);
 
             assertEquals(expected, actual, "golden-eval mismatch for FEN: " + fen);
         }

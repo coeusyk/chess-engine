@@ -59,7 +59,7 @@ public final class NnueOracle {
     }
 
     private static OracleResult compare(NnueEvaluator int16Evaluator, NnueNetwork network, Board board) {
-        int int16Score = int16Evaluator.evaluate(board);
+        int int16Score = int16Evaluator.networkScore(board);
         double float32Score = float32Evaluate(network, board);
         return new OracleResult(int16Score, float32Score, Math.abs(float32Score - int16Score));
     }
