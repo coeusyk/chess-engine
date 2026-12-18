@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
@@ -192,6 +193,19 @@ class StrictNnueIntegrationTest {
             engine.close();
             engine = null;
         }
+    }
+
+    /** The command-line bench reads the advertised default the same way as setoption does. */
+    @Test
+    void theCommandLineBenchReadsTheEmptyMarkerAsTheBundledNetwork() throws Exception {
+        Assumptions.assumeFalse(BUNDLED, "this build bundles a network");
+        engine = Engine.start("--bench", "1", "--eval-type", "NNUE", "--eval-file", "<empty>");
+
+        assertTrue(engine.awaitExit(30), "engine must exit");
+        assertEquals(2, engine.exitValue(), engine.history().toString());
+        assertTrue(engine.history().stream().anyMatch(l -> l.contains("no bundled network")), engine.history().toString());
+        assertFalse(engine.history().stream().anyMatch(l -> l.contains("falling back") || l.startsWith("Nodes searched")),
+                engine.history().toString());
     }
 
     /** GUIs often send the advertised default literally. It must not become a missing file that falls back. */
@@ -396,13 +410,14 @@ class StrictNnueIntegrationTest {
             reader.start();
         }
 
-        static Engine start() throws IOException {
+        static Engine start(String... programArgs) throws IOException {
             String javaBinary = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win") ? "java.exe" : "java";
-            List<String> command = List.of(
+            List<String> command = new ArrayList<>(List.of(
                     Path.of(System.getProperty("java.home"), "bin", javaBinary).toString(),
                     "--add-modules", "jdk.incubator.vector",
                     "-cp", System.getProperty("java.class.path"),
-                    "coeusyk.game.chess.uci.UciApplication");
+                    "coeusyk.game.chess.uci.UciApplication"));
+            command.addAll(List.of(programArgs));
             ProcessBuilder builder = new ProcessBuilder(command);
             builder.redirectError(ProcessBuilder.Redirect.DISCARD);
             return new Engine(builder.start());
