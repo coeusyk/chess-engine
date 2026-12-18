@@ -214,16 +214,17 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
     }
 
     /**
-     * The network's score, corrected for king and pawn against king by the same exact table as Classical: 0 for a draw,
-     * 400 more for the side with the pawn in a win. {@link Kpk} works from White's point of view.
+     * The network's score, except that a drawn king and pawn against king ending scores 0, from the same exact table as
+     * Classical. Classical's win bonus is not applied: Empyrean I scores most queen endings below its own won pawn
+     * endings plus that bonus, which would make keeping the pawn look better than promoting it.
      */
     @Override
     public int evaluate(Board board) {
-        boolean whiteToMove = Piece.isWhite(board.getActiveColor());
-        int score = networkScore(board);
-        int white = Kpk.adjust(board.getAllOccupancy(), board.getWhiteKing(), board.getBlackKing(), board.getWhitePawns(),
-                board.getBlackPawns(), whiteToMove, whiteToMove ? score : -score);
-        return whiteToMove ? white : -white;
+        if (Kpk.drawn(board.getAllOccupancy(), board.getWhiteKing(), board.getBlackKing(), board.getWhitePawns(),
+                board.getBlackPawns(), Piece.isWhite(board.getActiveColor()))) {
+            return 0;
+        }
+        return networkScore(board);
     }
 
     /** The network's own score for the side to move, read from the accumulators. */

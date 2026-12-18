@@ -57,6 +57,13 @@ public final class Kpk {
         return white ? score + WIN_BONUS : score - WIN_BONUS;
     }
 
+    /** True when the position is king and pawn against king and a draw with best play. */
+    public static boolean drawn(long occupied, long whiteKing, long blackKing, long whitePawns, long blackPawns,
+                                boolean whiteToMove) {
+        // A score of 1 comes back as 0 only for a draw: a win moves it by WIN_BONUS, anything else keeps it.
+        return adjust(occupied, whiteKing, blackKing, whitePawns, blackPawns, whiteToMove, 1) == 0;
+    }
+
     /** Word of the table for a pawn on files a to d and ranks 2 to 7. */
     static int word(boolean strongToMove, int pawnSq, int strongKing) {
         int pawnIndex = ((pawnSq >> 3) - 1) * 4 + (pawnSq & 7);
