@@ -43,8 +43,43 @@ The programs are in `docs/engineering/investigations/2026-12-17-first-own-networ
 
 Steps 3 to 6 take under half an hour. The learning rate, width, filters and target are starting points that worked once and were not tuned.
 
+## Attribution and licences
+
+The network is a set of weights trained by this project. This section records what was used to train it and the licence each source declares, as read from the source itself. It states what the licence texts say and gives no legal opinion.
+
+| Item | Use | What the source says |
+|---|---|---|
+| Lichess evaluations, Hugging Face dataset `Lichess/chess-position-evaluations`, revision `8c5285259fdbf3218bf2582de9775dd1378f520b` | Training data | The dataset card at that revision declares `license: cc0-1.0`. It describes 416,442,401 positions evaluated with Stockfish at various depths and node counts, "Produced by, and for, the Lichess analysis board, running various flavours of Stockfish within user browsers", as a de-normalized version of the original Lichess evaluations database. `fetch.py` pins the same revision and checks every file. |
+| bullet at commit `d8a6bee2654fa47c2ac826a5562d72287d703016` | Trainer, run on the training machine only | `LICENSE` at that commit is the MIT licence, "Copyright (c) 2023 Jamie Whiting", and the workspace `Cargo.toml` declares `license = "MIT"`. Read from a clone of the trainer git bundle in the recovery folder, which matches the commit above. |
+| Rust dependencies of the trainer | Training only | Pinned by `Cargo.lock` in `vexnet/`. Their licences were not reviewed. |
+| CUDA 13.0 runtime libraries (cudart 13.0.96, nvrtc 13.0.88, cublas 13.1.0.3, crt 13.0.88) | Training only | Four NVIDIA archives listed in `run/environment.json` and in the release manifest `redistrib_13.0.2.json`, which labels each one "CUDA Toolkit". Their terms were not reviewed. |
+
+bullet, its dependencies and the CUDA libraries ran only on the training machine. The repository holds the `vexnet` source and `Cargo.lock`, which name bullet by commit, but no copy of bullet, its dependencies or the CUDA libraries, and no Vex jar contains them.
+
+The plan for the run states that the Leorik network was not used for labels, starting weights, filtering or selection (`docs/superpowers/plans/2026-12-17-first-own-network.md`). The labels come from the Lichess evaluations, and the offline gate scores Empyrean I against Classical only (`offline-gate.sh`). Leorik 3.0 appears in two places. It is the network of the separate earlier match (`2026-12-17-playing-strength-direction.md`), and its offline scores are quoted above as a comparison. The plan also names Leorik and Calvin as earlier projects that trained networks of this shape with bullet. No Leorik weight or output was used for Empyrean I.
+
+The MIT text asks that its copyright and permission notice be included in all copies or substantial portions of the Software, here bullet. bullet is not distributed with Vex. The card for the evaluations declares CC0 1.0 and states no attribution condition. Lichess is credited here as the source of the evaluations. The licence texts read for this section say nothing about trained weights. Whether the weights carry any obligation from the trainer or the data is not settled here and is part of the distribution decision.
+
+`empyrean-1.nnue` (SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`) was trained by this project. Its distribution terms are not yet decided by the owner. The network is neither committed nor distributed today. A Vex jar that bundles it is part of the GPL-3.0 project (`LICENSE`), so such a jar would be distributed under GPL-3.0 with the network inside it.
+
 ## Preservation
 
 The network, the final checkpoint with its optimiser state, the holdout and training files, the export, all 40 checkpoints and the tools are kept outside the repository. A recovery copy on a second physical disk of the same machine (the Linux files sit on one SSD, and Windows lists the recovery folder's drive on another) holds the network, the final checkpoint with its optimiser state, the calibration records, the data checksums, the scorer build and a git bundle of the trainer at the pinned commit. Both copies of the network were verified against the checksum above.
 
 Both disks are in one computer. Until a copy exists elsewhere, losing that machine loses the network. Publishing or uploading it needs a decision by the owner.
+
+### Recovery bundle
+
+The recovery folder is `empyrean-1` under the `vex-networks` folder in the Windows tools folder. It holds 20 files, 11,227,453 bytes in total. Its top-level `SHA256SUMS` lists all 20 files, and `sha256sum -c` on 2026-12-18 reported OK for every one of them.
+
+| Part | Files | Bytes |
+|---|---|---|
+| Network and its records | `empyrean-1.nnue` (394,828), `SHA256SUMS`, `frozen.json`, `calibration.txt`, `parity.txt`, `accumulators.txt` | 397,251 |
+| Final checkpoint (`final-checkpoint/`) | `quantised.bin`, `raw.bin`, `accepted.json`, `log.txt`, `console.log`, and `optimiser_state/` with `weights.bin`, `momentum.bin` and `velocity.bin` | 4,028,447 |
+| Recipe (`recipe/`) | `bullet-d8a6bee2.bundle` (4,384,245), `scorer-052004a7.jar` (2,359,235), `audit.txt`, `fetch.log`, `tree.json`, `redistrib_13.0.2.json`, `SHA256SUMS` | 6,801,755 |
+
+The network and its checksum are the minimum that keeps Empyrean I usable. The final checkpoint with its optimiser state, the calibration records, the scorer jar and the trainer git bundle keep the training reproducible in kind, meaning the same recipe can be run again, although it will not give the same weights (see above). The whole folder is about 11 MB, so splitting it into tiers saves nothing and the recommendation is to copy it whole.
+
+The top-level check does not use `recipe/SHA256SUMS`, which lists `train.bf` (`05458d8a1db8725358e76bea82c110f6fbe6075f3d747ca1e67fb43bab8fbba3`) and `holdout.bf` (`10574bb8f10386ebd55767e0002a2b83620396adf864ffc5dd793481fc6b058a`). Neither file is in the folder, so `sha256sum -c` run inside `recipe/` reports both as missing. This is expected. `fetch.py` and `prepare-data.sh` rebuild both files from the pinned dataset revision, and the same two checksums are in `data/SHA256SUMS` in the repository. The 44 GB of downloaded evaluations, the other 39 checkpoints and the match records are not in the folder and are not needed to keep the network.
+
+Recommendation: keep one more copy of the whole `empyrean-1` folder off this computer, on storage the owner controls, such as an external drive or a private cloud folder, and run `sha256sum -c SHA256SUMS` on that copy after it is made. The copy should stay private until the distribution terms of the network are decided. Nothing has been copied or uploaded yet.
