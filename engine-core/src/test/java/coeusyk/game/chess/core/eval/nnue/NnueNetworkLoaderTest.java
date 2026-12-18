@@ -320,6 +320,9 @@ class NnueNetworkLoaderTest {
 
         IOException thrown = assertThrows(IOException.class, () -> NnueNetwork.load(truncated));
         assertTrue(thrown.getMessage().contains("does not match expected size"));
+        // The byte-array entry point applies the same check to a file read whole.
+        IOException fromBytes = assertThrows(IOException.class, () -> NnueNetwork.load(shortBytes));
+        assertTrue(fromBytes.getMessage().contains("does not match expected size"), fromBytes.getMessage());
     }
 
     // ---- Issue #264: load-time int16 accumulator bound (<= 32 active features) ----

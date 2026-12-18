@@ -2,7 +2,6 @@ package coeusyk.game.chess.uci;
 
 import coeusyk.game.chess.core.eval.nnue.NnueNetwork;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.MessageDigest;
@@ -38,7 +37,7 @@ final class BundledNetwork {
         if (!actual.equals(expectedSha256)) {
             throw new IOException("the bundled network " + RESOURCE + " has SHA-256 " + actual + ", expected " + expectedSha256);
         }
-        return NnueNetwork.load(new ByteArrayInputStream(bytes));
+        return NnueNetwork.load(bytes);
     }
 
     static String sha256(byte[] bytes) {

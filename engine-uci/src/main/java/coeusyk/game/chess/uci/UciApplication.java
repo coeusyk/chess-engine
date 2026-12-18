@@ -259,7 +259,7 @@ public class UciApplication {
                 app.evalType = args[i + 1];
             }
             if ("--eval-file".equals(args[i])) {
-                app.evalFile = args[i + 1];
+                app.evalFile = evalFileValue(args[i + 1]);
             }
         }
         boolean reportSearchTiming = java.util.Arrays.asList(args).contains("--bench-timing");
@@ -717,9 +717,7 @@ public class UciApplication {
                         + "' — expected Classical or NNUE. Keeping " + evalType + ".");
             }
         } else if ("evalfile".equals(optionNameLower)) {
-            // GUIs often send the advertised default "<empty>" literally: it means no file, so the bundled network.
-            String value = valuePart.trim();
-            evalFile = "<empty>".equals(value) ? "" : value;
+            evalFile = evalFileValue(valuePart);
         } else if ("nnuedebug".equals(optionNameLower)) {
             nnueDebug = "true".equalsIgnoreCase(valuePart);
         } else if ("strictnnue".equals(optionNameLower)) {
@@ -770,8 +768,10 @@ public class UciApplication {
             loaded = BundledNetwork.load();
             sha = BundledNetwork.SHA256 + " (bundled)";
         } else {
-            loaded = NnueNetwork.load(Path.of(evalFile));
-            sha = BundledNetwork.sha256(Files.readAllBytes(Path.of(evalFile)));
+            // One read, so the network and the printed checksum come from the same bytes.
+            byte[] bytes = Files.readAllBytes(Path.of(evalFile));
+            loaded = NnueNetwork.load(bytes);
+            sha = BundledNetwork.sha256(bytes);
         }
         nnueNetwork = loaded;
         loadedNnueFilePath = evalFile;
@@ -782,6 +782,12 @@ public class UciApplication {
                     + "start java with --add-modules jdk.incubator.vector");
         }
         return loaded;
+    }
+
+    /** GUIs often send the advertised default "<empty>" literally: it means no file, so the bundled network. */
+    private static String evalFileValue(String value) {
+        String trimmed = value.trim();
+        return "<empty>".equals(trimmed) ? "" : trimmed;
     }
 
     private static String bundledFailure(Exception e) {
