@@ -49,9 +49,6 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
     // its default — reproduced the pre-PR node count exactly, see PR C-3's commit).
     private static final int DEBUG_ASSERTION_SAMPLE_PERIOD = 256;
 
-    /** Squares of one colour (a8 = 0 is in this set). Only "bishops on both colours" is asked, so which colour is moot. */
-    private static final long ONE_COLOUR = 0xAA55AA55AA55AA55L;
-
     private final NnueNetwork network;
     // Scores the endings Classical has exact or specialised knowledge of (see classicalOwns). Per instance, so per
     // thread like the accumulators; it allocates only its own small pawn table, once.
@@ -231,31 +228,17 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
 
     /**
      * King and pawn against king, which Classical scores with its exact table, or no pawns and one side with only its
-     * king against mating material (a queen, a rook, bishop and knight, or bishops on both colours), which Classical
-     * scores with its mop-up term. In both, Classical's scores are bounded by its own tests: a won pawn ending lies
-     * above a draw and below every queen ending, so the bound holds across the promotion as well.
+     * king, which Classical scores with its mop-up term (it drives the bare king to the edge, where the network has no
+     * such gradient). Classical's scores here are bounded by its own tests: a won pawn ending lies above a draw and
+     * below every queen ending, so the bound holds across the promotion as well. The set is closed under every move:
+     * a capture or a promotion from it stays in it, so a search inside these endings is Classical's search.
      */
     static boolean classicalOwns(Board board) {
         long pawns = board.getWhitePawns() | board.getBlackPawns();
         if (pawns != 0) {
             return Long.bitCount(pawns) == 1 && Long.bitCount(board.getAllOccupancy()) == 3;
         }
-        boolean whiteBare = board.getWhiteOccupancy() == board.getWhiteKing();
-        boolean blackBare = board.getBlackOccupancy() == board.getBlackKing();
-        if (whiteBare == blackBare) {
-            return false;
-        }
-        return whiteBare
-                ? canForceMate(board.getBlackQueens() | board.getBlackRooks(), board.getBlackBishops(), board.getBlackKnights())
-                : canForceMate(board.getWhiteQueens() | board.getWhiteRooks(), board.getWhiteBishops(), board.getWhiteKnights());
-    }
-
-    private static boolean canForceMate(long majors, long bishops, long knights) {
-        if (majors != 0) {
-            return true;
-        }
-        boolean bothColours = (bishops & ONE_COLOUR) != 0 && (bishops & ~ONE_COLOUR) != 0;
-        return bothColours || (bishops != 0 && knights != 0);
+        return board.getWhiteOccupancy() == board.getWhiteKing() || board.getBlackOccupancy() == board.getBlackKing();
     }
 
     /** The network's own score for the side to move, read from the accumulators. */
