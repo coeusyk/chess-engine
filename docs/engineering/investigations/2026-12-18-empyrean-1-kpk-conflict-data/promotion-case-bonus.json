@@ -1,0 +1,157 @@
+[
+ {
+  "evaluator": "Classical",
+  "depth": 1,
+  "bestmove": "e7e8q",
+  "score": [
+   "cp",
+   "1090"
+  ],
+  "pv": [
+   "e7e8q"
+  ],
+  "pv_end_fen": "4Q3/8/8/8/8/8/5k2/K7 b - - 0 1",
+  "info": [
+   "info depth 1 seldepth 1 score cp 1090 nodes 0 nps 0 time 0 hashfull 0 pv e7e8q"
+  ]
+ },
+ {
+  "evaluator": "Classical",
+  "depth": 2,
+  "bestmove": "a1b2",
+  "score": [
+   "cp",
+   "1124"
+  ],
+  "pv": [
+   "a1b2",
+   "f2f3"
+  ],
+  "pv_end_fen": "8/4P3/8/8/8/5k2/1K6/8 w - - 2 2",
+  "info": [
+   "info depth 1 seldepth 1 score cp 1090 nodes 0 nps 0 time 0 hashfull 0 pv e7e8q",
+   "info depth 2 seldepth 4 score cp 1124 nodes 7 nps 2333 time 3 hashfull 0 pv a1b2 f2f3"
+  ]
+ },
+ {
+  "evaluator": "Classical",
+  "depth": 3,
+  "bestmove": "e7e8q",
+  "score": [
+   "cp",
+   "1149"
+  ],
+  "pv": [
+   "e7e8q",
+   "f2f3",
+   "e8h5",
+   "f3f4"
+  ],
+  "pv_end_fen": "8/8/8/7Q/5k2/8/8/K7 w - - 3 3",
+  "info": [
+   "info depth 1 seldepth 1 score cp 1090 nodes 0 nps 0 time 0 hashfull 0 pv e7e8q",
+   "info depth 2 seldepth 4 score cp 1124 nodes 7 nps 2333 time 3 hashfull 0 pv a1b2 f2f3",
+   "info depth 3 seldepth 4 score cp 1149 nodes 43 nps 10750 time 4 hashfull 0 pv e7e8q f2f3 e8h5 f3f4"
+  ]
+ },
+ {
+  "evaluator": "Classical",
+  "depth": 4,
+  "bestmove": "e7e8q",
+  "score": [
+   "cp",
+   "1182"
+  ],
+  "pv": [
+   "e7e8q",
+   "f2g3",
+   "e8e5",
+   "g3f3",
+   "a1b2"
+  ],
+  "pv_end_fen": "8/8/8/4Q3/8/5k2/1K6/8 b - - 4 3",
+  "info": [
+   "info depth 1 seldepth 1 score cp 1090 nodes 0 nps 0 time 0 hashfull 0 pv e7e8q",
+   "info depth 2 seldepth 4 score cp 1124 nodes 7 nps 2333 time 3 hashfull 0 pv a1b2 f2f3",
+   "info depth 3 seldepth 4 score cp 1149 nodes 43 nps 10750 time 4 hashfull 0 pv e7e8q f2f3 e8h5 f3f4",
+   "info depth 4 seldepth 6 score cp 1182 nodes 260 nps 43333 time 6 hashfull 0 pv e7e8q f2g3 e8e5 g3f3 a1b2"
+  ]
+ },
+ {
+  "evaluator": "NNUE",
+  "depth": 1,
+  "bestmove": "a1a2",
+  "score": [
+   "cp",
+   "692"
+  ],
+  "pv": [
+   "a1a2"
+  ],
+  "pv_end_fen": "8/4P3/8/8/8/8/K4k2/8 b - - 1 1",
+  "info": [
+   "info depth 1 seldepth 1 score cp 692 nodes 0 nps 0 time 19 hashfull 0 pv a1a2"
+  ]
+ },
+ {
+  "evaluator": "NNUE",
+  "depth": 2,
+  "bestmove": "a1a2",
+  "score": [
+   "cp",
+   "846"
+  ],
+  "pv": [
+   "a1a2",
+   "f2g1"
+  ],
+  "pv_end_fen": "8/4P3/8/8/8/8/K7/6k1 w - - 2 2",
+  "info": [
+   "info depth 1 seldepth 1 score cp 692 nodes 0 nps 0 time 18 hashfull 0 pv a1a2",
+   "info depth 2 seldepth 4 score cp 846 nodes 5 nps 125 time 40 hashfull 0 pv a1a2 f2g1"
+  ]
+ },
+ {
+  "evaluator": "NNUE",
+  "depth": 3,
+  "bestmove": "a1a2",
+  "score": [
+   "cp",
+   "846"
+  ],
+  "pv": [
+   "a1a2",
+   "f2g1",
+   "e7e8q"
+  ],
+  "pv_end_fen": "4Q3/8/8/8/8/8/K7/6k1 b - - 0 2",
+  "info": [
+   "info depth 1 seldepth 1 score cp 692 nodes 0 nps 0 time 19 hashfull 0 pv a1a2",
+   "info depth 2 seldepth 4 score cp 846 nodes 5 nps 121 time 41 hashfull 0 pv a1a2 f2g1",
+   "info depth 3 seldepth 4 score cp 846 nodes 30 nps 535 time 56 hashfull 0 pv a1a2 f2g1 e7e8q"
+  ]
+ },
+ {
+  "evaluator": "NNUE",
+  "depth": 4,
+  "bestmove": "e7e8q",
+  "score": [
+   "cp",
+   "826"
+  ],
+  "pv": [
+   "e7e8q",
+   "f2g2",
+   "e8e4",
+   "g2h2",
+   "a1b2"
+  ],
+  "pv_end_fen": "8/8/8/8/4Q3/8/1K5k/8 b - - 4 3",
+  "info": [
+   "info depth 1 seldepth 1 score cp 692 nodes 0 nps 0 time 18 hashfull 0 pv a1a2",
+   "info depth 2 seldepth 4 score cp 846 nodes 5 nps 119 time 42 hashfull 0 pv a1a2 f2g1",
+   "info depth 3 seldepth 4 score cp 846 nodes 30 nps 500 time 60 hashfull 0 pv a1a2 f2g1 e7e8q",
+   "info depth 4 seldepth 6 score cp 826 nodes 221 nps 2870 time 77 hashfull 0 pv e7e8q f2g2 e8e4 g2h2 a1b2"
+  ]
+ }
+]
