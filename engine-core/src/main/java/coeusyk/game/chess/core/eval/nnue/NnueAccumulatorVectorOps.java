@@ -3,7 +3,6 @@ package coeusyk.game.chess.core.eval.nnue;
 import jdk.incubator.vector.IntVector;
 import jdk.incubator.vector.ShortVector;
 import jdk.incubator.vector.VectorOperators;
-import jdk.incubator.vector.VectorShape;
 import jdk.incubator.vector.VectorSpecies;
 
 /**
@@ -29,12 +28,18 @@ final class NnueAccumulatorVectorOps {
     /** Same register size as {@link #SPECIES}, so a short vector widens into two of these. */
     private static final VectorSpecies<Integer> INT_SPECIES = VectorSpecies.of(int.class, SPECIES.vectorShape());
     /**
-     * True when the output-layer kernel can run: it loads {@code short}s at half the preferred width, so that one
-     * widening fills {@link #INT_SPECIES}, and no shape below 64 bits exists. Otherwise the scalar kernel runs.
+     * The output-layer kernel loads {@code short}s at half the preferred width, so that one widening fills exactly
+     * {@link #INT_SPECIES}. Only the standard 128, 256 and 512-bit shapes have such a half; any other shape (64 bits,
+     * or a non-standard SVE length reported as the max shape) has none, and then {@link #DOT_SUPPORTED} is false and
+     * the scalar kernel runs.
      */
-    static final boolean DOT_SUPPORTED = SPECIES.vectorBitSize() >= 128;
-    private static final VectorSpecies<Short> HALF_SPECIES = DOT_SUPPORTED
-            ? VectorSpecies.of(short.class, VectorShape.forBitSize(SPECIES.vectorBitSize() / 2)) : SPECIES;
+    private static final VectorSpecies<Short> HALF_SPECIES = switch (SPECIES.vectorShape()) {
+        case S_128_BIT -> ShortVector.SPECIES_64;
+        case S_256_BIT -> ShortVector.SPECIES_128;
+        case S_512_BIT -> ShortVector.SPECIES_256;
+        default -> null;
+    };
+    static final boolean DOT_SUPPORTED = HALF_SPECIES != null && HALF_SPECIES.length() == INT_SPECIES.length();
 
     private NnueAccumulatorVectorOps() {
     }

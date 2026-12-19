@@ -107,8 +107,8 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
 
     @Test
     void vectorDotCreluMatchesScalarAcrossWidthsAndQa() {
-        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE,
-                "jdk.incubator.vector not available");
+        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED,
+                "vector output layer not used on this JVM");
         Random random = new Random(272L);
         for (int width : WIDTHS) {
             for (int qa : new int[] {127, 255, 1016}) {
@@ -127,8 +127,8 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
 
     @Test
     void vectorDotCreluAgreesOnTheShortBoundaryValues() {
-        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE,
-                "jdk.incubator.vector not available");
+        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED,
+                "vector output layer not used on this JVM");
         int width = 256;
         int qa = 255;
         short[] weights = new short[2 * width];
@@ -195,8 +195,8 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
 
     @Test
     void guardRejectsAnOutputLayerThatExceedsInt32AndEvaluationFallsBackToTheScalarResult() throws java.io.IOException {
-        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE,
-                "jdk.incubator.vector not available");
+        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED,
+                "vector output layer not used on this JVM");
         // Wide enough that each perspective's half of the sum overflows an int on its own: the kernel sums the two
         // halves separately, so at width 64 (64 * 1016 * 32767 fits) it would be exact and the control below vacuous.
         int width = 128;
