@@ -1,0 +1,171 @@
+# Empyrean I reliability investigations
+
+**Goal:** explain three failures of the Empyrean I production qualification well enough to propose the smallest justified experiments, without running them. The failures are recorded in `docs/engineering/investigations/2026-12-18-empyrean-1-qualification.md`, against the rules of `docs/superpowers/plans/2026-12-18-empyrean-1-qualification.md`.
+
+Status: investigation plan, written before any investigation result. It needs no approval of its own, because nothing in it changes engine behaviour. Every experiment it leads to is proposed to the owner with its own bounds and is not run here.
+
+## Owner decisions of 2026-12-18 that bound this work
+
+- The qualification result is accepted. Classical stays the default until every production gate passes.
+- Neither KPK variant that failed (the network score plus Classical's 400 win bonus, or draws only) is chosen for production. The conflict between exact KPK knowledge and the network's scores is investigated first, and the simplest justified solution is proposed.
+- Whether Classical's existing mop-up knowledge can be reused selectively with the network is investigated.
+- The short-mate failures and possible interactions between the network's score scale and search pruning are investigated separately.
+- These are hypotheses, not established root causes.
+- No new network, no broad search retuning, no relaxed criteria, and none of the three blocked matches.
+
+## Rules common to all three investigations
+
+**Allowed:** reading code and records; offline computation with the unchanged network and evaluators (static evaluations, enumeration of exact tables, the existing node-limited searches through UCI or the engine API); instrumentation that records what the search decides without changing any decision, built in a scratch worktree and never committed to a production branch; Lichess tablebase requests, sequential, cached, at most one a second, within the budget of each investigation.
+
+**Not allowed:** any change to a search or evaluation decision, even in a scratch build; a new or retrained network; a match; a native timing run; changes to the registered rules.
+
+**Outputs:** one report per investigation under `docs/engineering/investigations/`, with a `-data/` folder holding the programs and records it used, a `SHA256SUMS` file and no local paths. Each report separates measured facts, explanations that the measurements support, and hypotheses still open. Each proposed experiment states its hypothesis, the single change, the registered checks it would be judged by (unchanged), its compute budget, its stop condition and what result would support or refute the hypothesis.
+
+**Ownership,** so that no two investigations answer the same question:
+
+| Question | Owner |
+|---|---|
+| KPK positions, the promotion case of `KpkSearchTest`, the network's scores right after a promotion from KPK | KPK |
+| Bare-king endings (queen, rook, two bishops, bishop and knight against a king), Classical's mop-up term, the four wins the network did not keep in the endgame assessment | Mop-up |
+| Missed mates in the tactical set, the network's score scale against Classical's, every pruning rule with a centipawn margin | Short mates |
+
+The scale measurement of the short-mates investigation is the one the other two cite.
+
+## 1. KPK: why exact KPK knowledge conflicts with the network's scores
+
+**Question.** Why do both failed variants fail the registered KPK compatibility check (step 3 of the qualification plan), and which treatment of exact KPK knowledge on the network path is the simplest one that can meet that check?
+
+**Hypotheses.**
+- K1. The one won position at -36 with the bonus is the network scoring a won position at -436. An additive bonus cannot keep every won position above 0 while the network's own error in KPK is larger than the bonus.
+- K2. The promotion case (`8/4P3/8/8/8/8/5k2/K7 w`, depth 4, rule "move e7e8, score > 900") is decided by the network's score of the queen ending after the promotion, not by the KPK table. If so, no KPK treatment can change it, and its threshold of 900 is a constant chosen on Classical's scale.
+- K3. The inversions (a won pawn ending scored above the network's own score after the promotion) come from adding a fixed bonus to a network score whose level in KPK differs from its level in the resulting queen endings.
+- K4. A treatment that replaces the network's score in exact KPK wins by a bounded score (above 0, rising with the pawn's progress, below the network's own scores after promotion) meets every static part of the check. Draws stay at 0, as in both variants.
+
+**Allowed work.** Enumerate every legal KPK position with the committed `Kpk` table and the network (as `KpkScale.java` does). Enumerate the queen endings reachable by a promotion from won KPK positions and record the network's scores there. Evaluate candidate KPK formulas offline against the static parts of the check: won positions above 0, inversions, distance from the mate and tablebase ranges. Run the `KpkSearchTest` positions on the unchanged jars to read the principal variations and leaf scores. No tablebase requests (the KPK table is exact, and a queen ending after a safe promotion is a known win).
+
+**Budget.** 2 hours of CPU. No search-based test of a candidate formula, because that needs a changed evaluator and is an experiment.
+
+**Stop.** When K1 to K3 are each confirmed or refuted from the enumerations, and either a candidate meets every static part of the check or it is shown that no function of the KPK table alone can.
+
+## 2. Mop-up: can Classical's mop-up knowledge be reused selectively with the network?
+
+**Question.** What does Classical's mop-up term do, when does it apply and on what scale, does the network's score already guide the attacker in bare-king endings, and could the term, or a part of it, be added to the network's score without breaking the network path's contracts?
+
+**Hypotheses.**
+- M1. The network's score in KBNK and KBBK does not rise as the defending king is driven to the mating corner or edge, so the search has no gradient to follow. This would explain 0 of 25 KBNK and 13 of 25 KBBK mates against Classical's 17 and 25.
+- M2. In KQK and KRK the network's score gives enough guidance, which would explain 24 and 25 of 25.
+- M3. Two of the four wins the network did not keep in the endgame assessment (bishop and knight, two bishops) are mop-up positions. The other two (`queen-knight-pawn`, `imbalance-saavedra`) are not, and mop-up would not reach them.
+- M4. Classical's term is a function of the board alone, so adding it on the network path, restricted to bare-king endings, leaves the accumulator contract, the mirror symmetry and the mate range untouched. Its scale has to be checked against the network's.
+
+**Allowed work.** Read Classical's term and its conditions. For each of the four endings draw 2,000 legal positions with a fixed seed, and record the network's score, Classical's score and the term's own value against the defending king's distance to the mating corner or edge and against the distance between the kings. Read the recorded games of the simple-mates run and the endgame assessment (`step1-results.zip`, `endgame-results.zip`). Up to 100 tablebase requests for positions of the four lost wins that the cached answers do not cover.
+
+**Budget.** 2 hours of CPU, 100 tablebase requests.
+
+**Stop.** When M1 to M3 are each confirmed or refuted for every ending and every lost win, and the compatibility questions of M4 are answered from the code.
+
+## 3. Short mates: the missed mates and the score scale in pruning
+
+**Question.** Why does the search with the network miss four mates in 3 or less that Classical finds, and does the network's score scale interact with the search's centipawn margins?
+
+**Hypotheses.**
+- S1. The network's scores are larger than Classical's on the same positions (about 1.3 times, a figure that predates this work and is untested here).
+- S2. In `mates-438-row551320` and `mates-443-row56660` the search stalls in quiescence (about 25 quiescence nodes per main-search node were measured), and a margin in centipawns, such as delta pruning, behaves differently under the network's scores.
+- S3. `mates-704-row374842` stalls in the registered UCI search but found its mate in the measurement through the engine API. The difference comes from a setting or state that differs between the two (hash size, a new game, threads, time control or search entry point), not from the evaluator alone.
+- S4. `mates-60-row1144629` reaches depth 21 without the mate in 3 that Classical finds at depth 5. A reduction or pruning rule removes the mating line, or the network's scores order moves so that the line is never searched at full depth. This position does not stall and is kept apart from S2.
+
+**Allowed work.** Static evaluations of both evaluators on one fixed set of positions (the 1,070 tactical positions of step 1 and the 2,000 parity positions), with the ratio and its spread reported. An inventory of every search rule that compares a score with a centipawn margin, with file and line. Instrumentation in a scratch build that records, along the known mating line of each of the four positions, whether each move was searched, reduced or pruned and by which rule, and the static scores and margins involved, at the registered node limits. Searches of the four positions on the unchanged jars through UCI and the API with the settings recorded side by side.
+
+**Budget.** 3 hours of CPU, no tablebase requests (the mates are known from the positions file).
+
+**Stop.** When S1 is measured, and each of the four positions is attributed to a named rule or setting, or recorded as not attributable within the budget.
+
+## Revision 2: overnight implementation (2026-12-19)
+
+**Approval reference.** The owner's instruction "Empyrean I: Overnight autonomous engineering session", received at 2026-12-18T21:26Z, authorizes routine engineering decisions, local branches and commits, justified fixes with regression tests, bounded diagnostics, the original qualification gates on a coherent candidate, and the three approved matches only if those gates pass. It forbids training, changes to the network or its metadata, switching the default, publishing the network, pushing or merging production changes, uploads, and larger external request budgets. Deadline 2026-12-19T03:26Z, with the last 30 minutes (from 02:56Z) reserved for verification, evidence and the report. Every delegated agent, experiment and review ends before the deadline.
+
+**Findings this revision builds on** (sections 1 to 3, reported in the three investigation reports): the network scores bare-king endings with no gradient towards the mating edge (falling in KQK and KBBK, the wrong corner in KBNK); an additive KPK bonus keeps the network's error, and the KPK promotion case is decided by the network's queen-ending score; the short mates are removed by razoring and late move pruning on mating lines the network scores far below alpha, and the deep iteration that finds them runs out of budget; `mates-60` is lost to reverse futility and null move in a zugzwang. The measured static scale ratio is 1.00.
+
+**Slices, in dependency order.**
+
+| Slice | Branch | Change | Seam and test | Checks |
+|---|---|---|---|---|
+| P. Packaging gaps | `feat/empyrean-bundled-packaging` | An explicit `EvalType=NNUE` never plays Classical in its place: a named `EvalFile` that fails to load ends the engine with status 2 and a reason, as the bundled path does (the owner's instruction supersedes the PRD US-2 fallback for explicit requests). The bundled-network profile fails the build when the network file is missing or its SHA-256 differs. | UCI child-process tests: named missing or corrupt file with `EvalType=NNUE` exits 2 and never searches. Build with a wrong `-Dvex.networkDir` fails | full build, CI groups, packaging cases |
+| E. Exact-knowledge endings | `fix/empyrean-reliability`, on top of P | On the network path, positions decided by exact or specialised endgame knowledge are scored by Classical's evaluation, which holds that knowledge: king and pawn against king (the exact table), and pawnless endings in which one side has only its king and the other has mating material (a queen, a rook, bishop and knight, bishops on both colours, or more). Every other position keeps the network's score. Parity and the oracle keep testing the raw network score. | `NnueEvaluator.evaluate` with a committed fixture network: covered positions equal `ClassicalEvaluator` for both colours and sides to move; uncovered positions equal the raw network score; the oracle reads the raw score | KPK compatibility check (static and the 15 `KpkSearchTest` cases), simple mates, endgame assessment, symmetry tests, desync run, Classical bench unchanged |
+| T. Tactical ablation | none (measurement) | The network with `-Dvex.off=razoring` (an existing switch) on the 1,070 registered positions and their 10,000,000-node re-search, and on a disjoint set of mates (rows after the registered 1,000 of `mates.tsv`) for Classical, the network and the network without razoring. | none | registered tactical rule, computed the same way on both sets |
+| Q. Qualification of the candidate | `fix/empyrean-reliability` | none | none | every original gate that applies, the native speed and memory step on a quiet host, and the matches only if every gate passes and the time left covers them |
+
+**Semantics of slice E, fixed before any result.** The network is not asked to evaluate positions whose evaluation is decided by exact or specialised knowledge that Classical already carries. In those positions Classical's score is the evaluation, so there is one owner per position and no blend of the two. Within KPK and across the promotion into a queen ending, Classical's scores are bounded by its own tests (`KpkTest`: every won pawn ending above a draw and below every queen ending, every pawn step raising the score). With slice E the queen ending after a promotion is a covered position too, so that bound holds on the network path as well. The network's score jumps where play enters a covered ending. This is reported and not tuned.
+
+**Decision rule for slice T, fixed before any result.** Razoring off becomes a production proposal for the network path only if all of these hold: on the registered set the net missed-mate gap falls to 2 percent or less, or the sign test reaches p of 0.05 or more; no mate that the network found before is lost, net, on either set; and on the disjoint set the network without razoring closes at least half of its net gap to Classical. Even then it is only proposed, because it changes playing strength and no strength match is authorized unless every gate passes. `mates-60` is not addressed by any slice. A change aimed at its zugzwang would be a fix for one position.
+
+**Amendment of 2026-12-18T21:45Z to the slice T rule, recorded before slice T reported any result.** As first written, a passing slice T could only be proposed, so the tactical gate could not pass tonight by construction and the approved matches could never start. That made the rule circular: the approved 200-game match against Classical is the measurement of the production build's strength, and it is authorized only once every gate passes. The rule is therefore: if slice T's decision rule holds, and the gates slice E can change (simple mates, endgame assessment, KPK compatibility) pass on the slice E candidate, razoring is switched off on the network path only, Classical's search stays as it is (its bench stays at 4,393,349 nodes), and the registered tactical gate is run again on that build with its original rule. If either condition fails, the search is not changed tonight, and the evidence is reported. Whether the full path still fits before 02:56Z is checked before each step is started.
+
+**Not in this revision:** margin retuning, mate distance pruning and any other change to the search shared with Classical (they change the default evaluator's search, whose strength could only be checked with an unapproved match), the fixed KPK score proposed in section 1 (superseded by slice E, which keeps Classical's tested bound across the promotion), new networks.
+
+### Execution record of revision 2
+
+Start 2026-12-18T21:26Z. Deadline 2026-12-19T03:26Z.
+
+| Slice | Status | Evidence |
+|---|---|---|
+| P | done: `5b8e6410` (an explicit NNUE request ends with status 2 on a load failure, whatever `StrictNnue` says), `3178edd9` (the bundled profile fails the build without the network file; existence check only) | the implementer's report and the builds of the integrated heads |
+| E | done: `73356778` (KPK and pawnless endings with a bare king against mating material scored by Classical), `40da8fd2` (the set closed under every move: KPK, or no pawns and a bare king). Candidate A is `40da8fd2` | `2026-12-19-empyrean-1-reliability-fixes.md` |
+| T | done: the decision rule held; `0e2e2750` (22:03:52Z) switched razoring off when the simple mates and KPK had passed on the closed slice E candidate and the endgame assessment only on the first one (7 of 9 wins); the closed candidate's assessment passed with the same counts at 22:18:36Z, which completed the amendment's condition after the commit; that change regressed the KBNK simple mates (13 against 17); `ee0b7d7b` keeps razoring where Classical scores the node. Candidate C is `ee0b7d7b` | `2026-12-19-empyrean-1-razoring-ablation.md`, `2026-12-19-empyrean-1-reliability-fixes.md` |
+| Q | done, with two gates failing on the candidates: the tactical gate (three mates in 3 or less still missed on C, four on A) and step 4's peak memory rule (110.2 MiB more on C; 116.5 MiB more on develop's network path, measured afterwards). Every other gate passes on C. The matches are not started. One independent review ran (seven findings: two fixed in code, one fixed in comments, the timing of `0e2e2750` recorded above, three recorded as limits) | `2026-12-19-empyrean-1-reliability-fixes.md` |
+
+Deviation from the slice table: slice E's first form (`73356778`) left out the positions a capture leads to from its endings (a lone minor piece, two knights, bishops on one colour, bare kings). Quiescence reached them, the network path's search inside KBNK was then not Classical's, and the KBNK simple mates fell three short of the rule (14 against 17). The closure in `40da8fd2` was added for that reason, and the same reasoning gave `ee0b7d7b`.
+
+After the review, `78ed9507` (the build checks the network's SHA-256), `cf9f9423` (the golden generator writes the network's own score) and `6c6ade41` (comments) were added, and step 4 measured `6c6ade41`. After step 4, two packaging fixes were added: the command line reads the evaluator name as `setoption` does, and `vex.networkDir` is accepted by the test JVMs. Neither touches the search or the evaluation, and both benches keep their node counts.
+
+Diagnostics after slice Q, not experiments of this plan: switching reverse futility pruning off on candidate C finds each of the three remaining short mates at Classical's depth or below, and mates-60's tree departs from the razoring ablation's at depth 14 because of the slice E handover. No change followed, because a mate suite rewards less pruning by construction and no remaining gate measures playing strength. For the memory failure, WSL diagnostics support the hypothesis that the vector code allocates before the JIT compiles it, but they reproduce only about half of the native difference, so the cause is not established.
+
+Outstanding and next action: none inside this plan. The owner decides the tactical and memory criteria questions, whether a preregistered reverse futility experiment with a strength measurement is wanted, and the push scope.
+
+## Revision 3: the two remaining blockers (2026-12-19)
+
+**Approval reference.** The owner's instruction of 2026-12-19, received at 15:44Z, accepts the overnight outcome and approves: the documentation PR of `research/empyrean-1-qualification-record` at `48efd475` with issue links and embedded figures; candidate C (`ee0b7d7b`) as the working qualification candidate with candidate A (`40da8fd2`) as the experimental control; a bounded, preregistered trace of the reverse futility pruning decisions behind the three remaining short-mate misses and the smallest justified evaluator-aware correction; an investigation of the network path's peak-memory overhead on the native host; and a rerun of the applicable gates if both blockers are resolved. It forbids retraining, speculative architecture changes, publishing weights, merging production changes, switching the default, relaxing the +32 MB rule or excluding startup peaks without a separate decision, broad search retuning, disabling reverse futility pruning globally, a general rewrite of Classical's endgame, and any strength match beyond the three approved ones without approval. The production branch stays local. The owner keeps a game running on the measurement host (2026-12-19), so the native preflight may refuse timing runs. It is not bypassed.
+
+**Slices, in dependency order.**
+
+| Slice | Where | Work | Checks |
+|---|---|---|---|
+| D. Evidence and tracking | `research/empyrean-1-qualification-record`, GitHub | Push at `48efd475`, open the documentation PR, update the bodies of #405 and #533 to #537 to the measured status with figures pinned to `48efd475`, attach the benchmark report and a deck link to #405 | diff audit: documentation only, no weights, checkpoints, datasets, credentials or local paths |
+| R1. Reverse futility trace | scratch worktree at `ee0b7d7b` plus the record-only `instrumentation.diff` of the short-mates investigation, extended to print each reverse futility exit's margin, `improving` flag and side to move | For `mates-60` (root move `c3c4`), `mates-438` (`e8c6`) and `src-3` (`d8b7`): trace the mating root move's subtree to ply 6 in every iteration from 3 to the first iteration in which C with `vex.off=rfp` finds the mate, plus one. Run the same traces on C with `vex.off=rfp`, on Classical (same jar) and on A. For every reverse futility exit in a traced subtree, record ply, side to move relative to the mating side, depth, window, the network's static evaluation, margin and clearance (`se - margin - beta`), Classical's static evaluation of the same position, and Stockfish 19's verdict on that position (`go depth 18`, local, mate or not) | record-only: the instrumented jar's bench counts equal C's (4,393,349 and 4,511,289) and its untraced UCI results on the three positions equal C's |
+| R2. Correction, conditional | `fix/empyrean-reliability` | Only if R1 meets the rule below: the smallest change that removes the classified causal cuts, on the network path only | the validation rule below, the full build and CI groups, Classical's bench unchanged |
+| M. Memory overhead | native host and WSL, scratch folders, the run folder of step 4 | M1: the method, units, Java, heap defaults and reproducibility of the step 4 memory rule. M2: working set, private bytes and paged memory sampled every 100 ms through a 30-second search for Classical, the vector network path and the scalar network path, natively, to separate the load, the first second and the sustained search. M3: attribution natively with Native Memory Tracking, the GC log and a JFR allocation profile, and the static size of the accumulators and the network. M4: launcher settings (young generation size, fixed initial heap, C1 only) as diagnostics, never adopted | the registered script's memory rule, unchanged |
+| Q3. Requalification, conditional | the exact final candidate | Only if R2 and M resolve both blockers: the gates the changes can affect, again with their rules unchanged; unchanged components keep their evidence | as in revision 2 |
+
+**Classification of a reverse futility cut, fixed before any trace.** A cut is causal for a miss when all of these hold: it is in the mating root move's subtree in an iteration at or beyond the depth at which Classical finds that mate; Stockfish 19 reports a forced mate for the mating side in the cut node's position; the cut returns a centipawn bound where the same node in the `vex.off=rfp` trace, in the same iteration, returns a mate score or lies on the line that does. Each causal cut is then labelled with one of three mechanisms. Calibration: the network's static evaluation clears `beta + margin` and Classical's static evaluation of the same position does not. Shared: both evaluations clear it, so Classical would cut there too and finds the mate by another route. Other: neither applies, with the reason recorded. "Necessary" stays what the switch searches showed. The trace adds where and why, and any reading beyond these labels is reported as a hypothesis.
+
+**Rule for a correction, fixed before any trace.** A correction is made only if, in at least two of the three positions, every causal cut carries the same mechanism label, and that mechanism names a condition the engine can test at the node without knowing the position (no position list, no constant fitted to these three positions). The correction applies only where the network scores the node, so Classical's search and bench stay unchanged, and it changes the reverse futility decision only, not its margin table for Classical. If no such correction exists, none is made and the report hands the mechanism to the owner. A correction is kept only if all of these hold on the corrected build:
+
+1. The registered tactical rule passes as written: the net gap within 2 percent or a sign test p of 0.05 or more, and no mate in 3 or less still missed after the 10,000,000-node re-search.
+2. On the disjoint set of the razoring ablation (500 known mates after the registered 1,000 rows of `mates.tsv`), it finds at least as many mates as C, and loses none of C's mates in 3 or less.
+3. Classical's bench is 4,393,349 nodes, and the full build and the three CI groups pass.
+4. Its network bench node count to depth 13 and, if the native preflight admits it, its native time to depth are reported against C. They are not limits, but they feed the strength proposal.
+
+A kept correction still shows nothing about playing strength. A preregistered match proposal (the corrected build against C, and against A as the control, at equal thinking time, with sample size, resource cost, acceptance rule and stopping conditions) is written and not launched.
+
+**Rule for the memory work, fixed before any measurement.** The +32 MB rule and its inclusion of startup and warm-up peaks stay. A cause counts as established only when a native measurement shows it: the share of the native difference it accounts for is reported, and the unexplained rest is stated. A JVM launch option is a diagnostic only, because the jar cannot set it and a setting that lowers the peak by moving or hiding the cost is not a fix. An engine change is considered only when the attribution puts the overhead in Vex's own code or in how that code drives the vector library. It is kept only if parity stays exact on the 2,000 positions and their colour flips, the accumulator check shows no desync, the network's native time to depth is not worse than C's beyond the gate's 1.05 ratio, and the registered memory rule passes on the step 4 script.
+
+**Stopping conditions.** Work stops when both blockers are resolved and the affected gates pass, when a consequential decision falls to the owner (a strength match, a change to a rule, a performance trade-off), or when the next step cannot change a decision. Specifically, R2 is not attempted if R1's rule fails, and M stops after M3 if the overhead sits in the JDK itself with no engine-side handle.
+
+**Evidence.** R1 and R2: `docs/engineering/investigations/2026-12-19-empyrean-1-rfp-trace.md` with its data folder. M: `docs/engineering/investigations/2026-12-19-empyrean-1-nnue-memory.md` with its data folder. Both on the local branch `research/empyrean-1-rfp-and-memory`, which starts at `48efd475`. This revision is committed there before any R1 or M result exists.
+
+### Execution record of revision 3
+
+Start 2026-12-19T15:44Z.
+
+| Slice | Status | Evidence |
+|---|---|---|
+| D | done: PR #538 at `48efd475` (101 files, documentation only, audited), bodies of #405 and #533 to #537 updated with figures pinned to `48efd475`, the benchmark report and a deck link attached to #405 | PR #538 |
+| R1 | in progress. The instrumented jar (`ee0b7d7b` plus `instrumentation.diff` plus the extended reverse futility line) gives C's bench counts and C's UCI results on the three positions, iteration for iteration. Correction made before any trace ran: the range "from 3 to the first iteration in which C with `vex.off=rfp` finds the mate, plus one" cannot reach Classical's own depth in src-3 (Classical at depth 5, C without the pruning at depth 3), which the causal rule requires, so each range runs from 3 to one past the later of the two: mates-60 3 to 6, mates-438 3 to 5, src-3 3 to 6. Done: mates-438 has three causal cuts, all calibration; mates-60 and src-3 have none. Two deviations, both recorded in the report: Stockfish 19 cannot load mates-438 (an impossible material count), so the exact check of the short-mates investigation gave condition 2 there; and the classification rule cannot be met where the search without reverse futility stops at its mate before Classical's mate depth (src-3, and mates-60 except iteration 5). That defect is recorded and the rule left unchanged | `2026-12-19-empyrean-1-rfp-trace.md` |
+| R2 | not attempted: the rule for a correction needs causal cuts with one mechanism in at least two positions, and only mates-438 has any. The tactical gate stays failed on C | `2026-12-19-empyrean-1-rfp-trace.md` |
+| M | done. M1: the rule reads MiB against a limit written in MB (30.5 MiB), and each measured process lives under 1.1 s, so the rule's peak is the start-up and warm-up peak; the failure reproduces (+108.2 MiB with the registered script rerun unchanged, +110.2 in step 4). M2: the excess persists, about 79 MiB from 10 to 30 s. M3: about 83 of the 101 MiB are heap pages touched by garbage from the vector output layer (`dotCrelu`) before C2 compiles it with the intrinsics; about 18 MiB lies outside the heap; the table-clearing confound is refuted. M4: launch options only as diagnostics, none adopted. Engine-side, an allocation-free output layer cuts the gap to +24.5 MiB but searches 1.50 or 2.15 times slower to the same depth (WSL screen), so the rule's 1.05 condition rejects it and no engine change was kept. The owner was gaming on the host during every native run (CPU 11.1 to 15.0 percent); no timing gate was judged | `2026-12-19-empyrean-1-nnue-memory.md` |
+| Q3 | not started: neither blocker is resolved, so no gate is rerun and the matches stay blocked | |
+
+Outstanding and next action: owner decisions. For the tactical gate: whether to preregister a new experiment on the calibration mechanism seen in mates-438 and src-3, given that the rule of this revision could not judge two of the three positions. For the memory rule: keep the vector output layer and decide on the rule, take an exact allocation-free output layer that is 1.5 times slower, or open separate performance work on a faster allocation-free kernel. Push of `research/empyrean-1-rfp-and-memory` (documentation only) is not approved yet.
+
+## Order and estimate
+
+The three investigations are independent and run in parallel, each in its own scratch area, and write only their own report and data folder. About half a day of work in total, within the CPU budgets above. Results go to the owner with the proposed experiments, and nothing changes in the engine before the owner approves an experiment.

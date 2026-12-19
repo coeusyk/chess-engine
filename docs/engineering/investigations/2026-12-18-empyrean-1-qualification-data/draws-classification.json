@@ -1,0 +1,2571 @@
+[
+ {
+  "round": 49,
+  "new_colour": "white",
+  "peak_cp": 930,
+  "peak_ply": 116,
+  "peak_pieces": 8,
+  "plies": 217,
+  "ending": "0.00/26 0.047s, Draw by fifty moves rule",
+  "material_at_end": "KRPvKPPP",
+  "tablebase": [
+   {
+    "ply": 118,
+    "fen": "8/8/6k1/6pp/5p2/3R1P2/6K1/8 w - - 1 60",
+    "category": "win",
+    "after_move": "loss",
+    "move": "d3d6",
+    "score_cp": 930,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 120,
+    "fen": "8/6k1/3R4/6pp/5p2/5P2/6K1/8 w - - 3 61",
+    "category": "win",
+    "after_move": "loss",
+    "move": "d6d5",
+    "score_cp": 923,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 122,
+    "fen": "8/8/5k2/3R2pp/5p2/5P2/6K1/8 w - - 5 62",
+    "category": "win",
+    "after_move": "loss",
+    "move": "d5a5",
+    "score_cp": 924,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 124,
+    "fen": "8/8/6k1/R5pp/5p2/5P2/6K1/8 w - - 7 63",
+    "category": "win",
+    "after_move": "loss",
+    "move": "a5a6",
+    "score_cp": 925,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 126,
+    "fen": "8/6k1/R7/6pp/5p2/5P2/6K1/8 w - - 9 64",
+    "category": "win",
+    "after_move": "loss",
+    "move": "g2f2",
+    "score_cp": 926,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 128,
+    "fen": "8/7k/R7/6pp/5p2/5P2/5K2/8 w - - 11 65",
+    "category": "win",
+    "after_move": "loss",
+    "move": "a6a5",
+    "score_cp": 925,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 130,
+    "fen": "8/8/6k1/R5pp/5p2/5P2/5K2/8 w - - 13 66",
+    "category": "win",
+    "after_move": "loss",
+    "move": "a5a6",
+    "score_cp": 924,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 132,
+    "fen": "8/7k/R7/6pp/5p2/5P2/5K2/8 w - - 15 67",
+    "category": "win",
+    "after_move": "loss",
+    "move": "a6a5",
+    "score_cp": 901,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 134,
+    "fen": "8/8/7k/R5pp/5p2/5P2/5K2/8 w - - 17 68",
+    "category": "win",
+    "after_move": "loss",
+    "move": "a5c5",
+    "score_cp": 876,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 136,
+    "fen": "8/8/6k1/2R3pp/5p2/5P2/5K2/8 w - - 19 69",
+    "category": "win",
+    "after_move": "loss",
+    "move": "c5c6",
+    "score_cp": 906,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 138,
+    "fen": "8/6k1/2R5/6pp/5p2/5P2/5K2/8 w - - 21 70",
+    "category": "win",
+    "after_move": "loss",
+    "move": "c6c5",
+    "score_cp": 900,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 140,
+    "fen": "8/8/5k2/2R3pp/5p2/5P2/5K2/8 w - - 23 71",
+    "category": "win",
+    "after_move": "loss",
+    "move": "f2g1",
+    "score_cp": 906,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 142,
+    "fen": "8/8/6k1/2R3pp/5p2/5P2/8/6K1 w - - 25 72",
+    "category": "win",
+    "after_move": "loss",
+    "move": "c5c6",
+    "score_cp": 891,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 144,
+    "fen": "8/7k/2R5/6pp/5p2/5P2/8/6K1 w - - 27 73",
+    "category": "win",
+    "after_move": "loss",
+    "move": "c6f6",
+    "score_cp": 900,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 146,
+    "fen": "8/6k1/5R2/6pp/5p2/5P2/8/6K1 w - - 29 74",
+    "category": "win",
+    "after_move": "loss",
+    "move": "f6f5",
+    "score_cp": 876,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 148,
+    "fen": "8/8/6k1/5Rpp/5p2/5P2/8/6K1 w - - 31 75",
+    "category": "win",
+    "after_move": "loss",
+    "move": "f5a5",
+    "score_cp": 899,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 150,
+    "fen": "8/8/7k/R5pp/5p2/5P2/8/6K1 w - - 33 76",
+    "category": "win",
+    "after_move": "loss",
+    "move": "a5a6",
+    "score_cp": 891,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 152,
+    "fen": "8/7k/R7/6pp/5p2/5P2/8/6K1 w - - 35 77",
+    "category": "win",
+    "after_move": "loss",
+    "move": "a6a5",
+    "score_cp": 891,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 154,
+    "fen": "8/8/6k1/R5pp/5p2/5P2/8/6K1 w - - 37 78",
+    "category": "win",
+    "after_move": "loss",
+    "move": "a5a4",
+    "score_cp": 889,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 156,
+    "fen": "8/6k1/8/6pp/R4p2/5P2/8/6K1 w - - 39 79",
+    "category": "win",
+    "after_move": "loss",
+    "move": "g1g2",
+    "score_cp": 887,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 158,
+    "fen": "8/8/6k1/6pp/R4p2/5P2/6K1/8 w - - 41 80",
+    "category": "win",
+    "after_move": "loss",
+    "move": "a4a6",
+    "score_cp": 889,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 160,
+    "fen": "8/7k/R7/6pp/5p2/5P2/6K1/8 w - - 43 81",
+    "category": "win",
+    "after_move": "loss",
+    "move": "a6f6",
+    "score_cp": 891,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 162,
+    "fen": "8/6k1/5R2/6pp/5p2/5P2/6K1/8 w - - 45 82",
+    "category": "win",
+    "after_move": "loss",
+    "move": "f6d6",
+    "score_cp": 891,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 164,
+    "fen": "8/7k/3R4/6pp/5p2/5P2/6K1/8 w - - 47 83",
+    "category": "win",
+    "after_move": "loss",
+    "move": "g2g1",
+    "score_cp": 890,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 166,
+    "fen": "8/6k1/3R4/6pp/5p2/5P2/8/6K1 w - - 49 84",
+    "category": "win",
+    "after_move": "loss",
+    "move": "d6d5",
+    "score_cp": 897,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 168,
+    "fen": "8/8/5k2/3R2pp/5p2/5P2/8/6K1 w - - 51 85",
+    "category": "win",
+    "after_move": "loss",
+    "move": "d5b5",
+    "score_cp": 896,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 170,
+    "fen": "8/8/6k1/1R4pp/5p2/5P2/8/6K1 w - - 53 86",
+    "category": "win",
+    "after_move": "loss",
+    "move": "b5b4",
+    "score_cp": 890,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 172,
+    "fen": "8/8/7k/6pp/1R3p2/5P2/8/6K1 w - - 55 87",
+    "category": "win",
+    "after_move": "loss",
+    "move": "b4b8",
+    "score_cp": 891,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 174,
+    "fen": "1R6/6k1/8/6pp/5p2/5P2/8/6K1 w - - 57 88",
+    "category": "win",
+    "after_move": "loss",
+    "move": "g1f2",
+    "score_cp": 890,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 176,
+    "fen": "1R6/7k/8/6pp/5p2/5P2/5K2/8 w - - 59 89",
+    "category": "win",
+    "after_move": "loss",
+    "move": "f2f1",
+    "score_cp": 890,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 178,
+    "fen": "1R6/6k1/8/6pp/5p2/5P2/8/5K2 w - - 61 90",
+    "category": "win",
+    "after_move": "loss",
+    "move": "b8b5",
+    "score_cp": 891,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 180,
+    "fen": "8/8/6k1/1R4pp/5p2/5P2/8/5K2 w - - 63 91",
+    "category": "win",
+    "after_move": "loss",
+    "move": "b5e5",
+    "score_cp": 892,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 182,
+    "fen": "8/8/7k/4R1pp/5p2/5P2/8/5K2 w - - 65 92",
+    "category": "win",
+    "after_move": "loss",
+    "move": "f1f2",
+    "score_cp": 893,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 184,
+    "fen": "8/8/6k1/4R1pp/5p2/5P2/5K2/8 w - - 67 93",
+    "category": "win",
+    "after_move": "loss",
+    "move": "e5e6",
+    "score_cp": 896,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 186,
+    "fen": "8/7k/4R3/6pp/5p2/5P2/5K2/8 w - - 69 94",
+    "category": "win",
+    "after_move": "loss",
+    "move": "e6f6",
+    "score_cp": 895,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 188,
+    "fen": "8/6k1/5R2/6pp/5p2/5P2/5K2/8 w - - 71 95",
+    "category": "win",
+    "after_move": "loss",
+    "move": "f6d6",
+    "score_cp": 896,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 190,
+    "fen": "8/7k/3R4/6pp/5p2/5P2/5K2/8 w - - 73 96",
+    "category": "win",
+    "after_move": "loss",
+    "move": "d6e6",
+    "score_cp": 895,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 192,
+    "fen": "8/6k1/4R3/6pp/5p2/5P2/5K2/8 w - - 75 97",
+    "category": "win",
+    "after_move": "loss",
+    "move": "e6e5",
+    "score_cp": 891,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 194,
+    "fen": "8/8/5k2/4R1pp/5p2/5P2/5K2/8 w - - 77 98",
+    "category": "win",
+    "after_move": "loss",
+    "move": "e5c5",
+    "score_cp": 891,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 196,
+    "fen": "8/8/6k1/2R3pp/5p2/5P2/5K2/8 w - - 79 99",
+    "category": "win",
+    "after_move": "loss",
+    "move": "c5c6",
+    "score_cp": 892,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 198,
+    "fen": "8/6k1/2R5/6pp/5p2/5P2/5K2/8 w - - 81 100",
+    "category": "win",
+    "after_move": "loss",
+    "move": "f2g2",
+    "score_cp": 895,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 200,
+    "fen": "8/7k/2R5/6pp/5p2/5P2/6K1/8 w - - 83 101",
+    "category": "win",
+    "after_move": "loss",
+    "move": "c6a6",
+    "score_cp": 897,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 202,
+    "fen": "8/6k1/R7/6pp/5p2/5P2/6K1/8 w - - 85 102",
+    "category": "win",
+    "after_move": "loss",
+    "move": "a6a7",
+    "score_cp": 895,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 204,
+    "fen": "8/R7/6k1/6pp/5p2/5P2/6K1/8 w - - 87 103",
+    "category": "win",
+    "after_move": "blessed-loss",
+    "move": "a7a4",
+    "score_cp": 895,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 206,
+    "fen": "8/8/5k2/6pp/R4p2/5P2/6K1/8 w - - 89 104",
+    "category": "cursed-win",
+    "after_move": "blessed-loss",
+    "move": "a4a8",
+    "score_cp": 896,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 208,
+    "fen": "R7/6k1/8/6pp/5p2/5P2/6K1/8 w - - 91 105",
+    "category": "cursed-win",
+    "after_move": "blessed-loss",
+    "move": "g2f2",
+    "score_cp": 896,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 210,
+    "fen": "R7/7k/8/6pp/5p2/5P2/5K2/8 w - - 93 106",
+    "category": "cursed-win",
+    "after_move": "blessed-loss",
+    "move": "a8d8",
+    "score_cp": 846,
+    "material": "KRPvKPPP"
+   },
+   {
+    "ply": 214,
+    "fen": "3R4/8/5k2/6pp/5p2/5P2/6K1/8 w - - 97 108",
+    "category": "cursed-win",
+    "after_move": "blessed-loss",
+    "move": "d8h8",
+    "score_cp": null,
+    "material": "KRPvKPPP"
+   }
+  ],
+  "class": "failed conversion",
+  "detail": "won for the network at ply 118 (KRPvKPPP, win); the win was given up at ply 204 by a7a4 (blessed-loss for the opponent afterwards)"
+ },
+ {
+  "round": 68,
+  "new_colour": "black",
+  "peak_cp": 475,
+  "peak_ply": 59,
+  "peak_pieces": 13,
+  "plies": 119,
+  "ending": "0.00/23 0.053s, Draw by 3-fold repetition",
+  "material_at_end": "KPvKP",
+  "tablebase": [
+   {
+    "ply": 85,
+    "fen": "8/5k2/8/1p6/4KPp1/P7/8/8 b - - 0 43",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f7f6",
+    "score_cp": 174,
+    "material": "KPPvKPP"
+   },
+   {
+    "ply": 93,
+    "fen": "8/8/6k1/1p6/4KPp1/P7/8/8 b - - 8 47",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g6h5",
+    "score_cp": 98,
+    "material": "KPPvKPP"
+   },
+   {
+    "ply": 99,
+    "fen": "8/8/8/1p3Pk1/8/P5K1/8/8 b - - 0 50",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g5f5",
+    "score_cp": null,
+    "material": "KPPvKP"
+   },
+   {
+    "ply": 101,
+    "fen": "8/8/8/1p3k2/8/P4K2/8/8 b - - 1 51",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f5e5",
+    "score_cp": null,
+    "material": "KPvKP"
+   },
+   {
+    "ply": 109,
+    "fen": "8/8/8/1pk5/8/P2K4/8/8 b - - 9 55",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c5b6",
+    "score_cp": null,
+    "material": "KPvKP"
+   },
+   {
+    "ply": 117,
+    "fen": "8/8/8/kp6/8/PK6/8/8 b - - 17 59",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a5b6",
+    "score_cp": null,
+    "material": "KPvKP"
+   }
+  ],
+  "class": "not decidable",
+  "detail": "peak with 13 pieces; the first tablebase position (ply 85, KPPvKPP) is draw and none was scored +3 or more"
+ },
+ {
+  "round": 75,
+  "new_colour": "white",
+  "peak_cp": 495,
+  "peak_ply": 154,
+  "peak_pieces": 8,
+  "plies": 183,
+  "ending": "0.00/64 0.002s, Draw by fifty moves rule",
+  "material_at_end": "KRBPvKRPP",
+  "tablebase": [],
+  "class": "not decidable",
+  "detail": "never reached 7 pieces with the network to move"
+ },
+ {
+  "round": 125,
+  "new_colour": "white",
+  "peak_cp": 541,
+  "peak_ply": 194,
+  "peak_pieces": 8,
+  "plies": 413,
+  "ending": "0.00/64 0.002s, Draw by fifty moves rule",
+  "material_at_end": "KBvKB",
+  "tablebase": [
+   {
+    "ply": 208,
+    "fen": "8/8/6B1/3k4/7b/4p2P/4K3/8 w - - 0 105",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g6h7",
+    "score_cp": 52,
+    "material": "KBPvKBP"
+   },
+   {
+    "ply": 214,
+    "fen": "8/8/6B1/8/3k3b/4p3/4K3/8 w - - 0 108",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g6c2",
+    "score_cp": 136,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 216,
+    "fen": "8/4b3/8/8/3k4/4p3/2B1K3/8 w - - 2 109",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c2a4",
+    "score_cp": 134,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 224,
+    "fen": "8/8/8/8/1b1k4/4p3/4K3/7B w - - 10 113",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h1b7",
+    "score_cp": 137,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 232,
+    "fen": "8/8/8/8/3k4/4p3/4K2b/1B6 w - - 18 117",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b1f5",
+    "score_cp": 135,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 240,
+    "fen": "8/8/8/8/3k1b2/4p3/4K3/1B6 w - - 26 121",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b1h7",
+    "score_cp": 144,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 248,
+    "fen": "8/8/8/2b5/3k4/3Bp3/4K3/8 w - - 34 125",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d3b1",
+    "score_cp": 139,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 256,
+    "fen": "8/8/7b/8/3k4/4p2B/4K3/8 w - - 42 129",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h3f5",
+    "score_cp": 140,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 264,
+    "fen": "1b6/8/8/8/3k4/4p3/4K3/1B6 w - - 50 133",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b1h7",
+    "score_cp": 137,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 272,
+    "fen": "8/7B/8/8/1b1k4/4p3/4K3/8 w - - 58 137",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h7b1",
+    "score_cp": 137,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 280,
+    "fen": "8/8/8/8/1b3k2/4p3/2B1K3/8 w - - 66 141",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c2b1",
+    "score_cp": 137,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 288,
+    "fen": "8/8/1b4B1/8/5k2/4p3/4K3/8 w - - 74 145",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g6e8",
+    "score_cp": 141,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 296,
+    "fen": "8/8/1b6/4k2B/8/4p3/4K3/8 w - - 82 149",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h5f7",
+    "score_cp": 163,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 304,
+    "fen": "8/8/8/2b5/3k4/4p3/B3K3/8 w - - 90 153",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a2f7",
+    "score_cp": 183,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 312,
+    "fen": "8/8/8/4k3/1bB5/8/4p3/5K2 w - - 0 157",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c4e2",
+    "score_cp": null,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 314,
+    "fen": "8/8/8/8/1b3k2/8/4B3/5K2 w - - 1 158",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f1g1",
+    "score_cp": null,
+    "material": "KBvKB"
+   },
+   {
+    "ply": 320,
+    "fen": "8/8/8/3B4/8/b3k3/8/6K1 w - - 7 161",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g1h2",
+    "score_cp": null,
+    "material": "KBvKB"
+   },
+   {
+    "ply": 328,
+    "fen": "B7/8/8/2b5/5k1K/8/8/8 w - - 15 165",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h4h5",
+    "score_cp": null,
+    "material": "KBvKB"
+   },
+   {
+    "ply": 336,
+    "fen": "8/4b3/8/4k1K1/B7/8/8/8 w - - 23 169",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g5g6",
+    "score_cp": null,
+    "material": "KBvKB"
+   },
+   {
+    "ply": 344,
+    "fen": "8/3B3K/5k2/8/1b6/8/8/8 w - - 31 173",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d7c8",
+    "score_cp": null,
+    "material": "KBvKB"
+   },
+   {
+    "ply": 352,
+    "fen": "2B5/8/3b1k2/8/7K/8/8/8 w - - 39 177",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c8b7",
+    "score_cp": null,
+    "material": "KBvKB"
+   },
+   {
+    "ply": 360,
+    "fen": "8/8/8/8/5k2/4b2K/6B1/8 w - - 47 181",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g2h1",
+    "score_cp": null,
+    "material": "KBvKB"
+   },
+   {
+    "ply": 368,
+    "fen": "8/8/8/8/3b1k2/7K/8/7B w - - 55 185",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h1c6",
+    "score_cp": null,
+    "material": "KBvKB"
+   },
+   {
+    "ply": 376,
+    "fen": "8/8/8/2b1k3/8/5K2/8/7B w - - 63 189",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f3g3",
+    "score_cp": null,
+    "material": "KBvKB"
+   },
+   {
+    "ply": 384,
+    "fen": "8/8/8/8/1b6/4k3/8/6KB w - - 71 193",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h1c6",
+    "score_cp": null,
+    "material": "KBvKB"
+   },
+   {
+    "ply": 392,
+    "fen": "8/8/2B5/8/5k2/4b3/7K/8 w - - 79 197",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c6b7",
+    "score_cp": 3,
+    "material": "KBvKB"
+   },
+   {
+    "ply": 400,
+    "fen": "8/1B2b3/8/5k1K/8/8/8/8 w - - 87 201",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b7g2",
+    "score_cp": 30,
+    "material": "KBvKB"
+   },
+   {
+    "ply": 408,
+    "fen": "8/4b3/8/5k2/8/5K2/8/7B w - - 95 205",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f3e2",
+    "score_cp": null,
+    "material": "KBvKB"
+   }
+  ],
+  "class": "not decidable",
+  "detail": "peak with 8 pieces; the first tablebase position (ply 208, KBPvKBP) is draw and none was scored +3 or more"
+ },
+ {
+  "round": 143,
+  "new_colour": "white",
+  "peak_cp": 320,
+  "peak_ply": 30,
+  "peak_pieces": 25,
+  "plies": 303,
+  "ending": "0.00/64 0.002s, Draw by fifty moves rule",
+  "material_at_end": "KRvKR",
+  "tablebase": [
+   {
+    "ply": 96,
+    "fen": "6k1/8/4R3/p7/6p1/6K1/r6P/8 w - - 0 49",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e6a6",
+    "score_cp": null,
+    "material": "KRPvKRPP"
+   },
+   {
+    "ply": 100,
+    "fen": "6k1/8/R7/8/6K1/p7/r6P/8 w - - 0 51",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g4f3",
+    "score_cp": -14,
+    "material": "KRPvKRP"
+   },
+   {
+    "ply": 102,
+    "fen": "6k1/8/R7/8/8/p4K2/7r/8 w - - 0 52",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f3g3",
+    "score_cp": -39,
+    "material": "KRvKRP"
+   },
+   {
+    "ply": 104,
+    "fen": "6k1/8/R7/8/8/p5K1/r7/8 w - - 2 53",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g3f3",
+    "score_cp": -39,
+    "material": "KRvKRP"
+   },
+   {
+    "ply": 112,
+    "fen": "8/4k3/8/8/R7/8/p5K1/r7 w - - 4 57",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g2h2",
+    "score_cp": -248,
+    "material": "KRvKRP"
+   },
+   {
+    "ply": 120,
+    "fen": "8/8/8/2k5/8/R7/p6K/r7 w - - 12 61",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a3a8",
+    "score_cp": -248,
+    "material": "KRvKRP"
+   },
+   {
+    "ply": 128,
+    "fen": "8/2R5/8/8/8/8/pk5K/r7 w - - 20 65",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c7b7",
+    "score_cp": -175,
+    "material": "KRvKRP"
+   },
+   {
+    "ply": 136,
+    "fen": "8/R7/8/8/3k4/8/p6K/r7 w - - 28 69",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a7d7",
+    "score_cp": -210,
+    "material": "KRvKRP"
+   },
+   {
+    "ply": 144,
+    "fen": "8/R7/8/8/8/3k4/p6K/r7 w - - 36 73",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a7a8",
+    "score_cp": -200,
+    "material": "KRvKRP"
+   },
+   {
+    "ply": 152,
+    "fen": "8/R7/8/8/8/8/p2k3K/r7 w - - 44 77",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a7a8",
+    "score_cp": -145,
+    "material": "KRvKRP"
+   },
+   {
+    "ply": 160,
+    "fen": "8/R7/8/8/8/8/p1k4K/r7 w - - 52 81",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a7c7",
+    "score_cp": -164,
+    "material": "KRvKRP"
+   },
+   {
+    "ply": 168,
+    "fen": "8/8/8/8/8/R7/p4k1K/r7 w - - 60 85",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a3a5",
+    "score_cp": -145,
+    "material": "KRvKRP"
+   },
+   {
+    "ply": 176,
+    "fen": "8/8/8/8/R7/8/p4k1K/r7 w - - 68 89",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a4a6",
+    "score_cp": -189,
+    "material": "KRvKRP"
+   },
+   {
+    "ply": 184,
+    "fen": "8/2R5/8/8/8/8/p6K/r2k4 w - - 76 93",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c7a7",
+    "score_cp": -147,
+    "material": "KRvKRP"
+   },
+   {
+    "ply": 192,
+    "fen": "8/R7/8/3k4/8/8/p6K/r7 w - - 84 97",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a7a5",
+    "score_cp": -175,
+    "material": "KRvKRP"
+   },
+   {
+    "ply": 200,
+    "fen": "8/8/R7/1k6/8/8/p6K/r7 w - - 92 101",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a6a8",
+    "score_cp": -10,
+    "material": "KRvKRP"
+   },
+   {
+    "ply": 204,
+    "fen": "8/8/8/1k6/8/1r6/R6K/8 w - - 1 103",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a2a1",
+    "score_cp": null,
+    "material": "KRvKR"
+   },
+   {
+    "ply": 208,
+    "fen": "8/8/2k5/8/8/1r6/7K/3R4 w - - 5 105",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h2g2",
+    "score_cp": null,
+    "material": "KRvKR"
+   },
+   {
+    "ply": 216,
+    "fen": "8/8/8/4k3/8/r7/5K2/7R w - - 13 109",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f2e2",
+    "score_cp": 19,
+    "material": "KRvKR"
+   },
+   {
+    "ply": 224,
+    "fen": "r7/8/2R5/8/5k2/8/4K3/8 w - - 21 113",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c6c3",
+    "score_cp": 15,
+    "material": "KRvKR"
+   },
+   {
+    "ply": 232,
+    "fen": "8/8/8/7R/5k2/8/6r1/3K4 w - - 29 117",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d1e1",
+    "score_cp": 25,
+    "material": "KRvKR"
+   },
+   {
+    "ply": 240,
+    "fen": "8/8/8/8/5k2/7R/1r6/4K3 w - - 37 121",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h3d3",
+    "score_cp": 18,
+    "material": "KRvKR"
+   },
+   {
+    "ply": 248,
+    "fen": "8/8/8/8/5k2/1R6/r7/5K2 w - - 45 125",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b3h3",
+    "score_cp": 12,
+    "material": "KRvKR"
+   },
+   {
+    "ply": 256,
+    "fen": "8/4R3/8/8/8/5k2/1r6/4K3 w - - 53 129",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e7e6",
+    "score_cp": 22,
+    "material": "KRvKR"
+   },
+   {
+    "ply": 264,
+    "fen": "8/8/8/8/4k3/7R/r7/3K4 w - - 61 133",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h3h5",
+    "score_cp": 18,
+    "material": "KRvKR"
+   },
+   {
+    "ply": 272,
+    "fen": "8/8/8/7R/8/3k4/2r5/2K5 w - - 69 137",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c1b1",
+    "score_cp": 20,
+    "material": "KRvKR"
+   },
+   {
+    "ply": 280,
+    "fen": "8/8/8/8/4k3/7R/6r1/1K6 w - - 77 141",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b1c1",
+    "score_cp": 28,
+    "material": "KRvKR"
+   },
+   {
+    "ply": 288,
+    "fen": "8/8/8/7R/5k2/8/r7/2K5 w - - 85 145",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h5h8",
+    "score_cp": 41,
+    "material": "KRvKR"
+   },
+   {
+    "ply": 296,
+    "fen": "1R6/8/8/8/8/4k3/7r/2K5 w - - 93 149",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b8e8",
+    "score_cp": null,
+    "material": "KRvKR"
+   }
+  ],
+  "class": "not decidable",
+  "detail": "peak with 25 pieces; the first tablebase position (ply 96, KRPvKRPP) is draw and none was scored +3 or more"
+ },
+ {
+  "round": 150,
+  "new_colour": "black",
+  "peak_cp": 497,
+  "peak_ply": 33,
+  "peak_pieces": 25,
+  "plies": 370,
+  "ending": "0.00/64 0.003s, Draw by fifty moves rule",
+  "material_at_end": "KBPvKBP",
+  "tablebase": [
+   {
+    "ply": 269,
+    "fen": "8/2P5/3kb1p1/6P1/3B4/8/5K2/8 b - - 0 135",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d6c7",
+    "score_cp": 80,
+    "material": "KBPPvKBP"
+   },
+   {
+    "ply": 271,
+    "fen": "8/2k5/4b1p1/6P1/3B4/8/4K3/8 b - - 1 136",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c7d7",
+    "score_cp": 77,
+    "material": "KBPvKBP"
+   },
+   {
+    "ply": 277,
+    "fen": "4k3/8/4b1p1/2B3P1/5K2/8/8/8 b - - 7 139",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e8f7",
+    "score_cp": 77,
+    "material": "KBPvKBP"
+   },
+   {
+    "ply": 285,
+    "fen": "8/5k2/6p1/3K2P1/3B4/8/8/3b4 b - - 15 143",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d1c2",
+    "score_cp": 77,
+    "material": "KBPvKBP"
+   },
+   {
+    "ply": 293,
+    "fen": "8/5k2/3K2p1/6P1/8/4B3/8/1b6 b - - 23 147",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b1f5",
+    "score_cp": 77,
+    "material": "KBPvKBP"
+   },
+   {
+    "ply": 301,
+    "fen": "8/5k2/3K2p1/6P1/8/4B2b/8/8 b - - 31 151",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h3f5",
+    "score_cp": 78,
+    "material": "KBPvKBP"
+   },
+   {
+    "ply": 309,
+    "fen": "8/5k2/3K2p1/6P1/3B2b1/8/8/8 b - - 39 155",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g4d1",
+    "score_cp": 77,
+    "material": "KBPvKBP"
+   },
+   {
+    "ply": 317,
+    "fen": "8/5k2/3K2p1/6Pb/1B6/8/8/8 b - - 47 159",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h5g4",
+    "score_cp": 77,
+    "material": "KBPvKBP"
+   },
+   {
+    "ply": 325,
+    "fen": "8/5k2/1B1K2p1/6P1/b7/8/8/8 b - - 55 163",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a4d1",
+    "score_cp": 76,
+    "material": "KBPvKBP"
+   },
+   {
+    "ply": 333,
+    "fen": "8/5k2/3K2p1/6P1/3B4/8/8/5b2 b - - 63 167",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f1c4",
+    "score_cp": 77,
+    "material": "KBPvKBP"
+   },
+   {
+    "ply": 341,
+    "fen": "2b5/5k2/6p1/4K1P1/3B4/8/8/8 b - - 71 171",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c8d7",
+    "score_cp": 72,
+    "material": "KBPvKBP"
+   },
+   {
+    "ply": 349,
+    "fen": "8/5k2/1B1K2p1/6P1/6b1/8/8/8 b - - 79 175",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g4c8",
+    "score_cp": 84,
+    "material": "KBPvKBP"
+   },
+   {
+    "ply": 357,
+    "fen": "8/5k2/6p1/4K1P1/8/3b4/8/6B1 b - - 87 179",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d3b5",
+    "score_cp": 102,
+    "material": "KBPvKBP"
+   },
+   {
+    "ply": 365,
+    "fen": "8/5k2/6p1/4K1P1/8/4B3/8/1b6 b - - 95 183",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f7g7",
+    "score_cp": null,
+    "material": "KBPvKBP"
+   }
+  ],
+  "class": "not decidable",
+  "detail": "peak with 25 pieces; the first tablebase position (ply 269, KBPPvKBP) is draw and none was scored +3 or more"
+ },
+ {
+  "round": 151,
+  "new_colour": "white",
+  "peak_cp": 417,
+  "peak_ply": 32,
+  "peak_pieces": 21,
+  "plies": 242,
+  "ending": "0.00/64 0.002s, Draw by fifty moves rule",
+  "material_at_end": "KNvKR",
+  "tablebase": [
+   {
+    "ply": 128,
+    "fen": "4N3/3K4/6p1/B7/P7/5k2/8/r7 w - - 1 65",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d7e6",
+    "score_cp": -109,
+    "material": "KBNPvKRP"
+   },
+   {
+    "ply": 136,
+    "fen": "8/8/4KN2/4B3/P7/5kp1/8/2r5 w - - 0 69",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e5g3",
+    "score_cp": -48,
+    "material": "KBNPvKRP"
+   },
+   {
+    "ply": 138,
+    "fen": "8/8/4KN2/8/P7/6k1/8/2r5 w - - 0 70",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f6d7",
+    "score_cp": null,
+    "material": "KNPvKR"
+   },
+   {
+    "ply": 142,
+    "fen": "8/8/4KN2/8/r7/6k1/8/8 w - - 0 72",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e6f5",
+    "score_cp": -112,
+    "material": "KNvKR"
+   },
+   {
+    "ply": 144,
+    "fen": "8/8/5N2/5K2/r7/5k2/8/8 w - - 2 73",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f6d5",
+    "score_cp": -129,
+    "material": "KNvKR"
+   },
+   {
+    "ply": 152,
+    "fen": "8/8/8/r2NK3/8/5k2/8/8 w - - 10 77",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e5d4",
+    "score_cp": -122,
+    "material": "KNvKR"
+   },
+   {
+    "ply": 160,
+    "fen": "8/8/8/3Nk3/4r3/3K4/8/8 w - - 18 81",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d5e3",
+    "score_cp": -122,
+    "material": "KNvKR"
+   },
+   {
+    "ply": 168,
+    "fen": "8/8/8/4k3/8/4Nr2/3K4/8 w - - 26 85",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d2e2",
+    "score_cp": -132,
+    "material": "KNvKR"
+   },
+   {
+    "ply": 176,
+    "fen": "8/8/8/8/4k3/r7/4K3/3N4 w - - 34 89",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d1f2",
+    "score_cp": -147,
+    "material": "KNvKR"
+   },
+   {
+    "ply": 184,
+    "fen": "8/8/8/8/3k4/1r6/3K1N2/8 w - - 42 93",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f2d1",
+    "score_cp": -147,
+    "material": "KNvKR"
+   },
+   {
+    "ply": 192,
+    "fen": "8/8/8/8/3k4/1r6/4K3/3N4 w - - 50 97",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d1f2",
+    "score_cp": -141,
+    "material": "KNvKR"
+   },
+   {
+    "ply": 200,
+    "fen": "8/8/8/8/3k4/3r4/4K3/3N4 w - - 58 101",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e2e1",
+    "score_cp": -145,
+    "material": "KNvKR"
+   },
+   {
+    "ply": 208,
+    "fen": "8/8/8/8/3k4/4N3/7r/4K3 w - - 66 105",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e3g4",
+    "score_cp": -156,
+    "material": "KNvKR"
+   },
+   {
+    "ply": 216,
+    "fen": "8/8/8/8/8/4k2N/7r/5K2 w - - 74 109",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h3g1",
+    "score_cp": -182,
+    "material": "KNvKR"
+   },
+   {
+    "ply": 224,
+    "fen": "8/8/8/8/8/4k3/6r1/4K1N1 w - - 82 113",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e1f1",
+    "score_cp": -169,
+    "material": "KNvKR"
+   },
+   {
+    "ply": 232,
+    "fen": "8/8/8/8/8/4k3/6r1/4K1N1 w - - 90 117",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e1f1",
+    "score_cp": -179,
+    "material": "KNvKR"
+   },
+   {
+    "ply": 240,
+    "fen": "8/8/8/8/8/4k3/5r2/4K1N1 w - - 98 121",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g1h3",
+    "score_cp": null,
+    "material": "KNvKR"
+   }
+  ],
+  "class": "not decidable",
+  "detail": "peak with 21 pieces; the first tablebase position (ply 128, KBNPvKRP) is draw and none was scored +3 or more"
+ },
+ {
+  "round": 153,
+  "new_colour": "white",
+  "peak_cp": 392,
+  "peak_ply": 34,
+  "peak_pieces": 24,
+  "plies": 337,
+  "ending": "0.00/64 0.002s, Draw by fifty moves rule",
+  "material_at_end": "KBvKBP",
+  "tablebase": [
+   {
+    "ply": 98,
+    "fen": "4k3/8/p7/5b2/p1p5/8/3BK3/8 w - - 0 50",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e2d1",
+    "score_cp": 61,
+    "material": "KBvKBPPP"
+   },
+   {
+    "ply": 106,
+    "fen": "4k3/8/p7/8/b1p5/2B5/p1K5/8 w - - 4 54",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c2b2",
+    "score_cp": 131,
+    "material": "KBvKBPPP"
+   },
+   {
+    "ply": 114,
+    "fen": "8/8/pk6/8/2p5/1bB5/p7/K7 w - - 12 58",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c3d4",
+    "score_cp": null,
+    "material": "KBvKBPPP"
+   },
+   {
+    "ply": 122,
+    "fen": "8/8/8/1k6/2p5/pb6/p2B4/K7 w - - 0 62",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d2c3",
+    "score_cp": null,
+    "material": "KBvKBPPP"
+   },
+   {
+    "ply": 130,
+    "fen": "8/8/4k3/8/8/Bbp5/p7/K7 w - - 1 66",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a3c1",
+    "score_cp": null,
+    "material": "KBvKBPP"
+   },
+   {
+    "ply": 138,
+    "fen": "8/8/7B/8/8/1bp5/p3k3/K7 w - - 9 70",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h6g7",
+    "score_cp": null,
+    "material": "KBvKBPP"
+   },
+   {
+    "ply": 146,
+    "fen": "8/8/8/3b2B1/4k3/8/pKp5/8 w - - 6 74",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b2a1",
+    "score_cp": null,
+    "material": "KBvKBPP"
+   },
+   {
+    "ply": 154,
+    "fen": "8/8/4b3/6B1/8/3k4/pKp5/8 w - - 14 78",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g5h6",
+    "score_cp": null,
+    "material": "KBvKBPP"
+   },
+   {
+    "ply": 162,
+    "fen": "8/8/8/3b4/4kB2/8/pKp5/8 w - - 22 82",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f4c1",
+    "score_cp": null,
+    "material": "KBvKBPP"
+   },
+   {
+    "ply": 170,
+    "fen": "8/8/7B/8/8/1b1k4/pKp5/8 w - - 30 86",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h6g5",
+    "score_cp": null,
+    "material": "KBvKBPP"
+   },
+   {
+    "ply": 178,
+    "fen": "6b1/8/8/8/4k3/8/pKp5/2B5 w - - 38 90",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b2a1",
+    "score_cp": null,
+    "material": "KBvKBPP"
+   },
+   {
+    "ply": 186,
+    "fen": "8/8/8/8/2b2B2/3k4/pKp5/8 w - - 46 94",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f4c1",
+    "score_cp": null,
+    "material": "KBvKBPP"
+   },
+   {
+    "ply": 194,
+    "fen": "8/8/7B/3b4/6k1/8/p1p5/K7 w - - 54 98",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h6d2",
+    "score_cp": null,
+    "material": "KBvKBPP"
+   },
+   {
+    "ply": 202,
+    "fen": "8/8/7B/8/4k3/1b6/p1p5/K7 w - - 62 102",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a1b2",
+    "score_cp": null,
+    "material": "KBvKBPP"
+   },
+   {
+    "ply": 210,
+    "fen": "6b1/8/7B/8/8/3k4/p1p5/K7 w - - 70 106",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a1b2",
+    "score_cp": null,
+    "material": "KBvKBPP"
+   },
+   {
+    "ply": 218,
+    "fen": "8/8/7B/8/2b5/3k4/p1p5/K7 w - - 78 110",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a1b2",
+    "score_cp": null,
+    "material": "KBvKBPP"
+   },
+   {
+    "ply": 226,
+    "fen": "8/8/8/3b4/8/3k4/p1p5/K1B5 w - - 86 114",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a1b2",
+    "score_cp": null,
+    "material": "KBvKBPP"
+   },
+   {
+    "ply": 234,
+    "fen": "8/8/4b3/8/8/3k4/p1p5/K1B5 w - - 94 118",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c1f4",
+    "score_cp": null,
+    "material": "KBvKBPP"
+   },
+   {
+    "ply": 236,
+    "fen": "8/8/4b3/8/5B2/3k4/p7/K1q5 w - - 0 119",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f4c1",
+    "score_cp": null,
+    "material": "KBvKQBP"
+   },
+   {
+    "ply": 238,
+    "fen": "8/5b2/8/8/8/3k4/p7/K1B5 w - - 1 120",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c1g5",
+    "score_cp": 153,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 242,
+    "fen": "8/8/4b2B/8/8/8/p1k5/K7 w - - 5 122",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h6g7",
+    "score_cp": 153,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 250,
+    "fen": "8/4B3/8/8/2b5/1k6/p7/K7 w - - 13 126",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e7f6",
+    "score_cp": 153,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 258,
+    "fen": "8/8/5B2/3b4/8/8/p1k5/K7 w - - 21 130",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f6d8",
+    "score_cp": 153,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 266,
+    "fen": "8/4B3/8/8/2b5/1k6/p7/K7 w - - 29 134",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e7f8",
+    "score_cp": 153,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 274,
+    "fen": "8/8/4b3/6B1/8/1k6/p7/K7 w - - 37 138",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g5h4",
+    "score_cp": 153,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 282,
+    "fen": "8/6B1/4b3/8/8/8/p1k5/K7 w - - 45 142",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g7f6",
+    "score_cp": 153,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 290,
+    "fen": "8/5b2/8/4B3/8/8/p1k5/K7 w - - 53 146",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e5h8",
+    "score_cp": 153,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 298,
+    "fen": "8/8/5B2/3b4/8/1k6/p7/K7 w - - 61 150",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f6g7",
+    "score_cp": 153,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 306,
+    "fen": "8/8/8/3b4/5B2/8/p1k5/K7 w - - 69 154",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f4h6",
+    "score_cp": 161,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 314,
+    "fen": "8/8/4b3/6B1/4k3/8/p7/K7 w - - 77 158",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g5f6",
+    "score_cp": 167,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 322,
+    "fen": "6b1/6B1/8/8/8/3k4/p7/K7 w - - 85 162",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g7e5",
+    "score_cp": 167,
+    "material": "KBvKBP"
+   },
+   {
+    "ply": 330,
+    "fen": "8/8/3B4/3b4/4k3/8/p7/K7 w - - 93 166",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d6e7",
+    "score_cp": null,
+    "material": "KBvKBP"
+   }
+  ],
+  "class": "not decidable",
+  "detail": "peak with 24 pieces; the first tablebase position (ply 98, KBvKBPPP) is draw and none was scored +3 or more"
+ },
+ {
+  "round": 155,
+  "new_colour": "white",
+  "peak_cp": 332,
+  "peak_ply": 166,
+  "peak_pieces": 5,
+  "plies": 237,
+  "ending": "0.00/64 0.041s, Draw by insufficient mating material",
+  "material_at_end": "KvK",
+  "tablebase": [
+   {
+    "ply": 158,
+    "fen": "8/8/2p1k3/2p5/2N5/4r3/4p3/4K3 w - - 0 80",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c4e3",
+    "score_cp": 277,
+    "material": "KNvKRPPP"
+   },
+   {
+    "ply": 160,
+    "fen": "8/8/2p5/2p1k3/8/4N3/4p3/4K3 w - - 1 81",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e1e2",
+    "score_cp": 273,
+    "material": "KNvKPPP"
+   },
+   {
+    "ply": 162,
+    "fen": "8/8/2p5/4k3/2p5/4N3/4K3/8 w - - 0 82",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e2d2",
+    "score_cp": 276,
+    "material": "KNvKPP"
+   },
+   {
+    "ply": 166,
+    "fen": "8/8/2p5/8/4k3/2p5/2NK4/8 w - - 0 84",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d2c1",
+    "score_cp": 332,
+    "material": "KNvKPP"
+   },
+   {
+    "ply": 168,
+    "fen": "8/8/2p5/8/8/2pk4/2N5/2K5 w - - 2 85",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c2b4",
+    "score_cp": 316,
+    "material": "KNvKPP"
+   },
+   {
+    "ply": 170,
+    "fen": "8/8/2p5/8/1Nk5/2p5/8/2K5 w - - 4 86",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b4c6",
+    "score_cp": 308,
+    "material": "KNvKPP"
+   },
+   {
+    "ply": 172,
+    "fen": "8/8/2N5/8/2k5/8/2p5/2K5 w - - 0 87",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c6e5",
+    "score_cp": 303,
+    "material": "KNvKP"
+   },
+   {
+    "ply": 174,
+    "fen": "8/8/8/3kN3/8/8/2p5/2K5 w - - 2 88",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e5f3",
+    "score_cp": 303,
+    "material": "KNvKP"
+   },
+   {
+    "ply": 176,
+    "fen": "8/8/8/8/4k3/5N2/2p5/2K5 w - - 4 89",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f3g5",
+    "score_cp": 303,
+    "material": "KNvKP"
+   },
+   {
+    "ply": 178,
+    "fen": "8/8/8/4k1N1/8/8/2p5/2K5 w - - 6 90",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g5f7",
+    "score_cp": 303,
+    "material": "KNvKP"
+   },
+   {
+    "ply": 180,
+    "fen": "8/5N2/8/3k4/8/8/2p5/2K5 w - - 8 91",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f7h8",
+    "score_cp": 301,
+    "material": "KNvKP"
+   },
+   {
+    "ply": 182,
+    "fen": "7N/8/4k3/8/8/8/2p5/2K5 w - - 10 92",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h8g6",
+    "score_cp": 301,
+    "material": "KNvKP"
+   },
+   {
+    "ply": 184,
+    "fen": "8/8/6N1/3k4/8/8/2p5/2K5 w - - 12 93",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g6f4",
+    "score_cp": 301,
+    "material": "KNvKP"
+   },
+   {
+    "ply": 186,
+    "fen": "8/8/8/4k3/5N2/8/2p5/2K5 w - - 14 94",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f4g6",
+    "score_cp": 301,
+    "material": "KNvKP"
+   },
+   {
+    "ply": 190,
+    "fen": "5N2/8/8/4k3/8/8/2p5/2K5 w - - 18 96",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f8d7",
+    "score_cp": 299,
+    "material": "KNvKP"
+   },
+   {
+    "ply": 198,
+    "fen": "8/8/3k1N2/8/8/8/2p5/2K5 w - - 26 100",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f6g4",
+    "score_cp": 296,
+    "material": "KNvKP"
+   },
+   {
+    "ply": 206,
+    "fen": "8/8/3k4/8/8/4N3/2p5/2K5 w - - 34 104",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e3f1",
+    "score_cp": 260,
+    "material": "KNvKP"
+   },
+   {
+    "ply": 214,
+    "fen": "8/8/8/8/5k1N/8/2p5/2K5 w - - 42 108",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h4g6",
+    "score_cp": 218,
+    "material": "KNvKP"
+   },
+   {
+    "ply": 222,
+    "fen": "8/8/3N4/3k4/8/8/2p5/2K5 w - - 50 112",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d6b5",
+    "score_cp": null,
+    "material": "KNvKP"
+   },
+   {
+    "ply": 230,
+    "fen": "8/2N5/8/8/3k4/8/2p5/2K5 w - - 58 116",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c7b5",
+    "score_cp": null,
+    "material": "KNvKP"
+   },
+   {
+    "ply": 236,
+    "fen": "8/8/8/8/2k5/8/2p5/2K5 w - - 0 119",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c1c2",
+    "score_cp": null,
+    "material": "KvKP"
+   }
+  ],
+  "class": "theoretical draw scored as won",
+  "detail": "drawn KNvKPP scored 332 at ply 166, 11 such positions"
+ },
+ {
+  "round": 185,
+  "new_colour": "white",
+  "peak_cp": 310,
+  "peak_ply": 138,
+  "peak_pieces": 8,
+  "plies": 196,
+  "ending": "0.00/64 0.003s, Draw by insufficient mating material",
+  "material_at_end": "KvK",
+  "tablebase": [
+   {
+    "ply": 142,
+    "fen": "8/5Q2/8/6p1/1P4k1/5q1p/8/6K1 w - - 0 72",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f7f3",
+    "score_cp": -28,
+    "material": "KQPvKQPP"
+   },
+   {
+    "ply": 144,
+    "fen": "8/8/8/6p1/1P6/5k1p/8/6K1 w - - 0 73",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b4b5",
+    "score_cp": -41,
+    "material": "KPvKPP"
+   },
+   {
+    "ply": 150,
+    "fen": "8/1P6/8/8/8/5kp1/7p/6K1 w - - 0 76",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g1h1",
+    "score_cp": -12,
+    "material": "KPvKPP"
+   },
+   {
+    "ply": 154,
+    "fen": "8/1P6/8/8/8/8/5kpK/8 w - - 1 78",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h2h3",
+    "score_cp": -16,
+    "material": "KPvKP"
+   },
+   {
+    "ply": 156,
+    "fen": "8/1P6/8/8/8/7K/5k2/6q1 w - - 0 79",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b7b8q",
+    "score_cp": null,
+    "material": "KPvKQ"
+   },
+   {
+    "ply": 158,
+    "fen": "1Q6/8/8/8/8/7K/5kq1/8 w - - 1 80",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h3h4",
+    "score_cp": null,
+    "material": "KQvKQ"
+   },
+   {
+    "ply": 166,
+    "fen": "8/8/4q1K1/8/8/5k2/7Q/8 w - - 9 84",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g6g7",
+    "score_cp": null,
+    "material": "KQvKQ"
+   },
+   {
+    "ply": 174,
+    "fen": "8/5K2/8/8/8/1q3k2/7Q/8 w - - 17 88",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f7f6",
+    "score_cp": null,
+    "material": "KQvKQ"
+   },
+   {
+    "ply": 182,
+    "fen": "8/4K3/8/8/6q1/5k2/7Q/8 w - - 25 92",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h2h1",
+    "score_cp": null,
+    "material": "KQvKQ"
+   },
+   {
+    "ply": 190,
+    "fen": "8/4K3/8/8/6q1/6k1/8/2Q5 w - - 33 96",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c1g1",
+    "score_cp": null,
+    "material": "KQvKQ"
+   }
+  ],
+  "class": "not decidable",
+  "detail": "peak with 8 pieces; the first tablebase position (ply 142, KQPvKQPP) is draw and none was scored +3 or more"
+ },
+ {
+  "round": 270,
+  "new_colour": "black",
+  "peak_cp": 346,
+  "peak_ply": 91,
+  "peak_pieces": 8,
+  "plies": 281,
+  "ending": "0.00/64 0.002s, Draw by fifty moves rule",
+  "material_at_end": "KRNvKR",
+  "tablebase": [
+   {
+    "ply": 103,
+    "fen": "7R/8/6p1/5p2/4r1kN/3K4/8/8 b - - 0 52",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e4e6",
+    "score_cp": 138,
+    "material": "KRNvKRPP"
+   },
+   {
+    "ply": 111,
+    "fen": "4r3/7R/6p1/5p2/6k1/3KN3/8/8 b - - 8 56",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g4g3",
+    "score_cp": 96,
+    "material": "KRNvKRPP"
+   },
+   {
+    "ply": 119,
+    "fen": "4r3/R7/1N3kp1/5p2/8/3K4/8/8 b - - 16 60",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f6g5",
+    "score_cp": 82,
+    "material": "KRNvKRPP"
+   },
+   {
+    "ply": 127,
+    "fen": "8/8/4r1p1/5p2/3K2k1/4N3/8/R7 b - - 24 64",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g4g3",
+    "score_cp": 59,
+    "material": "KRNvKRPP"
+   },
+   {
+    "ply": 135,
+    "fen": "8/8/5R2/2KN1pp1/4r3/8/6k1/8 b - - 1 68",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f5f4",
+    "score_cp": 56,
+    "material": "KRNvKRPP"
+   },
+   {
+    "ply": 143,
+    "fen": "8/8/5N2/1K4R1/5r2/5p2/6k1/8 b - - 0 72",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g2f1",
+    "score_cp": 14,
+    "material": "KRNvKRP"
+   },
+   {
+    "ply": 151,
+    "fen": "6R1/1r6/8/2K5/8/5pN1/5k2/8 b - - 8 76",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b7b1",
+    "score_cp": 53,
+    "material": "KRNvKRP"
+   },
+   {
+    "ply": 159,
+    "fen": "6R1/8/8/8/2K5/r4pN1/5k2/8 b - - 16 80",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a3e3",
+    "score_cp": 15,
+    "material": "KRNvKRP"
+   },
+   {
+    "ply": 167,
+    "fen": "5R2/3r4/8/2K2N2/8/5p2/5k2/8 b - - 24 84",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f2e1",
+    "score_cp": 24,
+    "material": "KRNvKRP"
+   },
+   {
+    "ply": 175,
+    "fen": "4R3/3r4/2K5/8/6N1/5p2/3k4/8 b - - 32 88",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d7h7",
+    "score_cp": 16,
+    "material": "KRNvKRP"
+   },
+   {
+    "ply": 181,
+    "fen": "8/7r/2K5/8/6N1/5R2/1k6/8 b - - 0 91",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h7e7",
+    "score_cp": -40,
+    "material": "KRNvKR"
+   },
+   {
+    "ply": 183,
+    "fen": "8/4r3/2K5/8/8/4NR2/1k6/8 b - - 2 92",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e7e6",
+    "score_cp": -40,
+    "material": "KRNvKR"
+   },
+   {
+    "ply": 191,
+    "fen": "R7/6r1/8/8/3K4/4N3/1k6/8 b - - 10 96",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b2c1",
+    "score_cp": -39,
+    "material": "KRNvKR"
+   },
+   {
+    "ply": 199,
+    "fen": "R7/7r/8/4KN2/8/8/8/1k6 b - - 18 100",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h7b7",
+    "score_cp": -36,
+    "material": "KRNvKR"
+   },
+   {
+    "ply": 207,
+    "fen": "8/2R5/8/3K4/3N4/8/7r/1k6 b - - 26 104",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h2h4",
+    "score_cp": -25,
+    "material": "KRNvKR"
+   },
+   {
+    "ply": 215,
+    "fen": "8/3R4/5K2/5N2/8/8/2r5/1k6 b - - 34 108",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b1a2",
+    "score_cp": -39,
+    "material": "KRNvKR"
+   },
+   {
+    "ply": 223,
+    "fen": "8/1R6/5K2/5N2/8/8/2r5/1k6 b - - 42 112",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b1a2",
+    "score_cp": -28,
+    "material": "KRNvKR"
+   },
+   {
+    "ply": 231,
+    "fen": "8/8/R4K2/5N2/8/8/1r6/k7 b - - 50 116",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a1b1",
+    "score_cp": -40,
+    "material": "KRNvKR"
+   },
+   {
+    "ply": 239,
+    "fen": "8/8/2R2K2/5N2/8/8/k7/6r1 b - - 58 120",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a2b1",
+    "score_cp": -48,
+    "material": "KRNvKR"
+   },
+   {
+    "ply": 247,
+    "fen": "8/2R5/8/8/3NK3/8/5r2/1k6 b - - 66 124",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f2h2",
+    "score_cp": -32,
+    "material": "KRNvKR"
+   },
+   {
+    "ply": 255,
+    "fen": "8/R7/8/8/1r1NK3/8/8/2k5 b - - 74 128",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c1b2",
+    "score_cp": -44,
+    "material": "KRNvKR"
+   },
+   {
+    "ply": 263,
+    "fen": "7r/2R5/8/8/2KN4/8/8/1k6 b - - 82 132",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b1c1",
+    "score_cp": -43,
+    "material": "KRNvKR"
+   },
+   {
+    "ply": 271,
+    "fen": "8/8/8/8/3NK3/2r5/R7/3k4 b - - 90 136",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c3h3",
+    "score_cp": null,
+    "material": "KRNvKR"
+   },
+   {
+    "ply": 279,
+    "fen": "8/8/R4K2/5N2/8/1r6/8/1k6 b - - 98 140",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b3h3",
+    "score_cp": null,
+    "material": "KRNvKR"
+   }
+  ],
+  "class": "not decidable",
+  "detail": "peak with 8 pieces; the first tablebase position (ply 103, KRNvKRPP) is draw and none was scored +3 or more"
+ },
+ {
+  "round": 276,
+  "new_colour": "black",
+  "peak_cp": 335,
+  "peak_ply": 45,
+  "peak_pieces": 21,
+  "plies": 340,
+  "ending": "0.00/64 0.003s, Draw by fifty moves rule",
+  "material_at_end": "KBPvKB",
+  "tablebase": [
+   {
+    "ply": 141,
+    "fen": "7k/7P/3K2P1/8/4B3/8/1b6/8 b - - 0 71",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b2c3",
+    "score_cp": 46,
+    "material": "KBPPvKB"
+   },
+   {
+    "ply": 149,
+    "fen": "7k/5K1P/6P1/8/4B3/8/8/b7 b - - 8 75",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a1g7",
+    "score_cp": 37,
+    "material": "KBPPvKB"
+   },
+   {
+    "ply": 157,
+    "fen": "7k/5K1P/6P1/8/8/5B2/1b6/8 b - - 16 79",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b2d4",
+    "score_cp": 29,
+    "material": "KBPPvKB"
+   },
+   {
+    "ply": 165,
+    "fen": "7k/5K1P/6P1/1B6/8/2b5/8/8 b - - 24 83",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c3g7",
+    "score_cp": null,
+    "material": "KBPPvKB"
+   },
+   {
+    "ply": 173,
+    "fen": "7k/5K1P/4B1P1/8/8/8/1b6/8 b - - 32 87",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b2g7",
+    "score_cp": null,
+    "material": "KBPPvKB"
+   },
+   {
+    "ply": 181,
+    "fen": "7k/5K1P/6P1/8/4B3/2b5/8/8 b - - 40 91",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c3g7",
+    "score_cp": null,
+    "material": "KBPPvKB"
+   },
+   {
+    "ply": 189,
+    "fen": "7k/5KbP/6P1/8/8/7B/8/8 b - - 48 95",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g7c3",
+    "score_cp": null,
+    "material": "KBPPvKB"
+   },
+   {
+    "ply": 197,
+    "fen": "7k/5K1P/6P1/8/8/1B6/1b6/8 b - - 56 99",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b2c3",
+    "score_cp": null,
+    "material": "KBPPvKB"
+   },
+   {
+    "ply": 205,
+    "fen": "7k/5KbP/6P1/8/8/8/6B1/8 b - - 64 103",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g7c3",
+    "score_cp": null,
+    "material": "KBPPvKB"
+   },
+   {
+    "ply": 213,
+    "fen": "7k/5K1P/6P1/8/B7/8/8/b7 b - - 72 107",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a1g7",
+    "score_cp": null,
+    "material": "KBPPvKB"
+   },
+   {
+    "ply": 221,
+    "fen": "7k/5K1P/6P1/8/3b4/5B2/8/8 b - - 80 111",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d4g7",
+    "score_cp": 67,
+    "material": "KBPPvKB"
+   },
+   {
+    "ply": 229,
+    "fen": "7k/1B3K1P/6P1/4b3/8/8/8/8 b - - 88 115",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e5c3",
+    "score_cp": null,
+    "material": "KBPPvKB"
+   },
+   {
+    "ply": 237,
+    "fen": "7k/5K1P/6P1/8/3b4/8/8/1B6 b - - 96 119",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d4b2",
+    "score_cp": null,
+    "material": "KBPPvKB"
+   },
+   {
+    "ply": 241,
+    "fen": "7k/5KbP/8/8/8/3B4/8/8 b - - 1 121",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g7a1",
+    "score_cp": 223,
+    "material": "KBPvKB"
+   },
+   {
+    "ply": 245,
+    "fen": "7k/7P/6K1/8/4B3/8/1b6/8 b - - 5 123",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "b2e5",
+    "score_cp": 223,
+    "material": "KBPvKB"
+   },
+   {
+    "ply": 253,
+    "fen": "7k/7P/6K1/8/3b4/1B6/8/8 b - - 13 127",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "d4g1",
+    "score_cp": 223,
+    "material": "KBPvKB"
+   },
+   {
+    "ply": 261,
+    "fen": "7k/7P/6K1/1B2b3/8/8/8/8 b - - 21 131",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "e5c3",
+    "score_cp": 223,
+    "material": "KBPvKB"
+   },
+   {
+    "ply": 269,
+    "fen": "7k/6bP/6K1/8/8/1B6/8/8 b - - 29 135",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g7c3",
+    "score_cp": 223,
+    "material": "KBPvKB"
+   },
+   {
+    "ply": 277,
+    "fen": "7k/b6P/6K1/8/6B1/8/8/8 b - - 37 139",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "a7f2",
+    "score_cp": 223,
+    "material": "KBPvKB"
+   },
+   {
+    "ply": 285,
+    "fen": "7k/7P/6K1/8/8/3B4/5b2/8 b - - 45 143",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "f2h4",
+    "score_cp": 223,
+    "material": "KBPvKB"
+   },
+   {
+    "ply": 293,
+    "fen": "7k/7P/6K1/1B6/8/2b5/8/8 b - - 53 147",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c3a1",
+    "score_cp": 223,
+    "material": "KBPvKB"
+   },
+   {
+    "ply": 301,
+    "fen": "7k/7P/B5K1/8/8/8/8/6b1 b - - 61 151",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g1b6",
+    "score_cp": 223,
+    "material": "KBPvKB"
+   },
+   {
+    "ply": 309,
+    "fen": "7k/7P/6K1/2b5/6B1/8/8/8 b - - 69 155",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c5d4",
+    "score_cp": 231,
+    "material": "KBPvKB"
+   },
+   {
+    "ply": 317,
+    "fen": "6Bk/7P/6K1/8/8/2b5/8/8 b - - 77 159",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c3d2",
+    "score_cp": 231,
+    "material": "KBPvKB"
+   },
+   {
+    "ply": 325,
+    "fen": "7k/7P/6K1/8/8/1Bb5/8/8 b - - 85 163",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "c3d4",
+    "score_cp": 223,
+    "material": "KBPvKB"
+   },
+   {
+    "ply": 333,
+    "fen": "7k/6bP/6K1/8/8/8/2B5/8 b - - 93 167",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g7f8",
+    "score_cp": null,
+    "material": "KBPvKB"
+   }
+  ],
+  "class": "not decidable",
+  "detail": "peak with 21 pieces; the first tablebase position (ply 141, KBPPvKB) is draw and none was scored +3 or more"
+ },
+ {
+  "round": 301,
+  "new_colour": "white",
+  "peak_cp": 565,
+  "peak_ply": 102,
+  "peak_pieces": 14,
+  "plies": 136,
+  "ending": "0.00/14 0.053s, Draw by 3-fold repetition",
+  "material_at_end": "KRBNPvKQPPPP",
+  "tablebase": [],
+  "class": "not decidable",
+  "detail": "never reached 7 pieces with the network to move"
+ },
+ {
+  "round": 332,
+  "new_colour": "black",
+  "peak_cp": 456,
+  "peak_ply": 43,
+  "peak_pieces": 18,
+  "plies": 62,
+  "ending": "0.00/16 0.21s, Draw by 3-fold repetition",
+  "material_at_end": "KQBNPPPPvKQBBNP",
+  "tablebase": [],
+  "class": "not decidable",
+  "detail": "never reached 7 pieces with the network to move"
+ },
+ {
+  "round": 337,
+  "new_colour": "white",
+  "peak_cp": 1042,
+  "peak_ply": 62,
+  "peak_pieces": 17,
+  "plies": 110,
+  "ending": "0.00/15 0.11s, Draw by 3-fold repetition",
+  "material_at_end": "KBPPPPvKRP",
+  "tablebase": [],
+  "class": "not decidable",
+  "detail": "never reached 7 pieces with the network to move"
+ },
+ {
+  "round": 355,
+  "new_colour": "white",
+  "peak_cp": 513,
+  "peak_ply": 100,
+  "peak_pieces": 11,
+  "plies": 146,
+  "ending": "0.00/24 0.049s, Draw by 3-fold repetition",
+  "material_at_end": "KPPvKPP",
+  "tablebase": [
+   {
+    "ply": 110,
+    "fen": "8/8/6p1/5kP1/4p3/4P1K1/5P2/8 w - - 1 56",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g3h4",
+    "score_cp": 99,
+    "material": "KPPPvKPP"
+   },
+   {
+    "ply": 118,
+    "fen": "8/8/4k1p1/6P1/4p2K/4P3/5P2/8 w - - 9 60",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h4g4",
+    "score_cp": null,
+    "material": "KPPPvKPP"
+   },
+   {
+    "ply": 124,
+    "fen": "8/8/6p1/6k1/4p3/4P1K1/5P2/8 w - - 0 63",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g3h3",
+    "score_cp": null,
+    "material": "KPPvKPP"
+   },
+   {
+    "ply": 126,
+    "fen": "8/8/6p1/7k/4p3/4P2K/5P2/8 w - - 2 64",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h3g3",
+    "score_cp": null,
+    "material": "KPPvKPP"
+   },
+   {
+    "ply": 134,
+    "fen": "8/8/8/6k1/4p1p1/4P1K1/5P2/8 w - - 4 68",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "g3g2",
+    "score_cp": null,
+    "material": "KPPvKPP"
+   },
+   {
+    "ply": 142,
+    "fen": "8/8/8/4k3/4p1p1/4P3/5P2/7K w - - 12 72",
+    "category": "draw",
+    "after_move": "draw",
+    "move": "h1g2",
+    "score_cp": null,
+    "material": "KPPvKPP"
+   }
+  ],
+  "class": "not decidable",
+  "detail": "peak with 11 pieces; the first tablebase position (ply 110, KPPPvKPP) is draw and none was scored +3 or more"
+ }
+]

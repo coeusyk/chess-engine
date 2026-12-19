@@ -1,0 +1,101 @@
+{
+  "as_of": "2026-12-19",
+  "sub": "Completed research, the active milestone and future research that is not committed. Statuses as of 2026-12-19.",
+  "footer": "Classical remains the default evaluator and production qualification is not finished. The Elo figures are self-play against Classical in the {{q.jar}} jar and are not measurements against other engines. The fixes are on an unmerged branch, two gates fail, no match was played and the playing strength of the candidate builds is not measured. Nothing in the third column has a date, an issue or an owner.",
+  "columns": [
+    {
+      "id": "completed",
+      "title": "Completed research",
+      "items": [
+        {
+          "text": "Earlier line of networks",
+          "detail": "{{psd.n17}} networks were trained in all, and the best was no better than counting material. {{sa.zero}} networks in the Stage 1 screen passed the {{sa.cutoff}} cutoff.",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-17-playing-strength-direction.md", "docs/engineering/investigations/2026-11-27-nnue-strength-assessment.md"]
+        },
+        {
+          "text": "Leorik feasibility match",
+          "detail": "A borrowed network in the {{q.jar}} jar gained +{{m_a.elo}} Elo ({{m_a.elo_lo}} to {{m_a.elo_hi}}) in self-play against Classical. It shows the engine can use a good network.",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-17-playing-strength-direction.md", "docs/engineering/investigations/2026-12-17-playing-strength-direction-data/match/result.json"]
+        },
+        {
+          "text": "Empyrean I trained, gated and played",
+          "detail": "Both offline gates passed. +{{m_c.elo}} Elo ({{m_c.elo_lo}} to {{m_c.elo_hi}}) in self-play against Classical over {{m_c.games}} games.",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-17-first-own-network.md", "docs/engineering/investigations/2026-12-17-first-own-network-data/match/result.json"]
+        },
+        {
+          "text": "Production qualification run",
+          "detail": "Registered gates failed: missed mates, simple mates, the endgame assessment and KPK compatibility. The three approved matches were not played.",
+          "status": "failed",
+          "evidence": ["docs/engineering/investigations/2026-12-18-empyrean-1-qualification.md"]
+        },
+        {
+          "text": "Reliability investigations",
+          "detail": "Three investigations explained the KPK conflict, the failed bare-king endings and the missed short mates.",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-18-empyrean-1-kpk-conflict.md", "docs/engineering/investigations/2026-12-18-empyrean-1-mop-up-reuse.md", "docs/engineering/investigations/2026-12-18-empyrean-1-short-mates-and-pruning.md"]
+        },
+        {
+          "text": "Reliability fixes and ablation (2026-12-19)",
+          "detail": "The razoring ablation ran. Two candidate builds on an unmerged branch pass the simple mates, KPK and endgame gates. The tactical gate still fails, and the step 4 memory rule fails on its first run.",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md", "docs/engineering/investigations/2026-12-19-empyrean-1-razoring-ablation.md"]
+        }
+      ]
+    },
+    {
+      "id": "active",
+      "title": "Active: milestone {{q.milestone}}",
+      "sub": "Under the Synapse initiative ({{rm.405}}). Classical stays the default until every production gate passes.",
+      "items": [
+        {
+          "text": "{{rm.533}} Tactical and mate reliability (P1)",
+          "head": "TACTICAL GATE STILL FAILS",
+          "detail": "{{rf.tac.C.missed}} short mates still missed on candidate C ({{rf.tac.C.names}}). Reverse futility pruning is implicated; it was not changed.",
+          "status": "failed",
+          "evidence": ["docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md"]
+        },
+        {
+          "text": "{{rm.534}} Endgame conversion and exact KPK (P1)",
+          "head": "GATES PASS ON CANDIDATES, UNMERGED",
+          "detail": "Simple mates, KPK and the endgame assessment pass on candidates A and C, which score KPK and bare-king endings with Classical's evaluator. Not merged.",
+          "status": "branch",
+          "evidence": ["docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md"]
+        },
+        {
+          "text": "{{rm.535}} Bundled build, licensing and preservation (P2)",
+          "head": "PACKAGING FIXED, MEMORY RULE FAILS",
+          "detail": "The packaging gaps are fixed. The step 4 peak memory rule fails: +{{rf.s4.peak}} MiB against a limit of {{rf.s4.lim_peak}}, a peak that develop's network path shows too (+{{rf.s4.peak_dev}}); its cause is not established.",
+          "status": "failed",
+          "evidence": ["docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md"]
+        },
+        {
+          "text": "{{rm.536}} Final competitive qualification (P2)",
+          "head": "BLOCKED BY THE TACTICAL AND MEMORY GATES",
+          "detail": "The approved matches wait until the tactical and memory gates pass.",
+          "status": "blocked",
+          "evidence": ["docs/superpowers/plans/2026-12-18-empyrean-1-qualification.md"]
+        },
+        {
+          "text": "{{rm.537}} The default-evaluator decision (P2)",
+          "detail": "Owner decision, after every production gate passes.",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "future",
+      "title": "Future research",
+      "sub": "Not committed.",
+      "items": [
+        {
+          "text": "Network improvement research",
+          "detail": "No issue, no date, no owner. It is a direction and not a plan.",
+          "status": "not committed"
+        }
+      ]
+    }
+  ]
+}

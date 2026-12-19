@@ -1,0 +1,129 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java b/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java
+index 3de3e2a2..d5828798 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java
+@@ -1,6 +1,7 @@
+ package coeusyk.game.chess.core.eval.nnue;
+ 
+ import coeusyk.game.chess.core.eval.EvaluatorStrategy;
++import coeusyk.game.chess.core.eval.Kpk;
+ import coeusyk.game.chess.core.models.Board;
+ import coeusyk.game.chess.core.models.Piece;
+ import org.slf4j.Logger;
+@@ -212,8 +213,21 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
+         addFeature(blackAcc[sp], FeatureExtractor.featureIndex(Piece.Black, pieceColor, pieceType, square), weights);
+     }
+ 
++    /**
++     * The network's score, corrected for king and pawn against king by the same exact table as Classical: 0 for a draw,
++     * 400 more for the side with the pawn in a win. {@link Kpk} works from White's point of view.
++     */
+     @Override
+     public int evaluate(Board board) {
++        boolean whiteToMove = Piece.isWhite(board.getActiveColor());
++        int score = networkScore(board);
++        int white = Kpk.adjust(board.getAllOccupancy(), board.getWhiteKing(), board.getBlackKing(), board.getWhitePawns(),
++                board.getBlackPawns(), whiteToMove, whiteToMove ? score : -score);
++        return whiteToMove ? white : -white;
++    }
++
++    /** The network's own score for the side to move, read from the accumulators. */
++    int networkScore(Board board) {
+         boolean whiteToMove = Piece.isWhite(board.getActiveColor());
+         short[] us = whiteToMove ? whiteAcc[sp] : blackAcc[sp];
+         short[] them = whiteToMove ? blackAcc[sp] : whiteAcc[sp];
+@@ -349,7 +363,8 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
+             themContribution += clamp(them[i], qa) * (long) outWeights[width + i];
+         }
+ 
+-        int int16Score = evaluate(board);
++        int int16Score = networkScore(board);
++        int finalScore = evaluate(board);
+         NnueOracle.OracleResult oracle = NnueOracle.compareInt16VsFloat32(network, board);
+ 
+         StringBuilder sb = new StringBuilder();
+@@ -361,6 +376,9 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
+         sb.append(String.format("  output contribution  us=%d them=%d bias=%d qa=%d qb=%d outputScale=%d\n",
+                 usContribution, themContribution, network.outputBias(), qa, network.qb(), network.outputScale()));
+         sb.append(String.format("  int16 score           %+d cp\n", int16Score));
++        if (finalScore != int16Score) {
++            sb.append(String.format("  after KPK table       %+d cp\n", finalScore));
++        }
+         sb.append(String.format("  float32 oracle score  %+.4f cp  delta=%.4f",
+                 oracle.float32Score(), oracle.absoluteError()));
+         return sb.toString();
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueOracle.java b/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueOracle.java
+index e9d7d96d..488ccaf8 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueOracle.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueOracle.java
+@@ -59,7 +59,7 @@ public final class NnueOracle {
+     }
+ 
+     private static OracleResult compare(NnueEvaluator int16Evaluator, NnueNetwork network, Board board) {
+-        int int16Score = int16Evaluator.evaluate(board);
++        int int16Score = int16Evaluator.networkScore(board);
+         double float32Score = float32Evaluate(network, board);
+         return new OracleResult(int16Score, float32Score, Math.abs(float32Score - int16Score));
+     }
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/eval/nnue/NnueKpkTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/eval/nnue/NnueKpkTest.java
+new file mode 100644
+index 00000000..19abecc6
+--- /dev/null
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/eval/nnue/NnueKpkTest.java
+@@ -0,0 +1,56 @@
++package coeusyk.game.chess.core.eval.nnue;
++
++import coeusyk.game.chess.core.models.Board;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.ValueSource;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++
++/**
++ * The network's score gets the same exact king and pawn against king knowledge as Classical's: 0 for a draw, 400 more
++ * for the side with the pawn in a win. Outcomes are those of KpkSearchTest, taken from Syzygy.
++ */
++class NnueKpkTest {
++
++    private static final NnueNetwork NET = TestNetworks.synthetic(32);
++
++    @ParameterizedTest
++    @ValueSource(strings = {"8/2p1k3/8/8/8/4K3/8/8 w - - 0 1", "8/8/8/8/8/6k1/P2K4/8 b - - 0 1",
++            "8/6k1/8/8/8/2P3K1/8/8 b - - 0 1"})
++    void aDrawnPawnEndingScoresZero(String fen) {
++        assertEquals(0, evaluate(fen));
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {"8/8/5k2/8/8/4KP2/8/8 w - - 0 1", "8/8/4kp2/8/8/5K2/8/8 b - - 0 1"})
++    void aWonPawnEndingGetsTheBonusWhenTheWinnerIsToMove(String fen) {
++        assertEquals(networkScore(fen) + 400, evaluate(fen));
++    }
++
++    @Test
++    void aWonPawnEndingLosesTheBonusWhenTheLoserIsToMove() {
++        String fen = "8/8/5k2/8/5K2/5P2/8/8 b - - 1 1";
++        assertEquals(networkScore(fen) - 400, evaluate(fen));
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {"8/8/5k2/8/8/4KR2/8/8 w - - 0 1", "8/8/5k2/8/8/4KPP1/8/8 b - - 0 1"})
++    void otherEndingsKeepTheNetworkScore(String fen) {
++        assertEquals(networkScore(fen), evaluate(fen));
++    }
++
++    private static int evaluate(String fen) {
++        Board board = new Board(fen);
++        NnueEvaluator evaluator = new NnueEvaluator(NET);
++        evaluator.reset(board);
++        return evaluator.evaluate(board);
++    }
++
++    private static int networkScore(String fen) {
++        Board board = new Board(fen);
++        NnueEvaluator evaluator = new NnueEvaluator(NET);
++        evaluator.reset(board);
++        return evaluator.networkScore(board);
++    }
++}

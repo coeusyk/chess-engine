@@ -1,0 +1,830 @@
+{
+  "summary": {
+    "jar_sha256": "5e97f8ea8f7348698b2bc60089ded509c93d03bd8624e1d003f776d078285c4a",
+    "rounds": 3,
+    "classical-nmt_peak_mib_median": 170.3,
+    "classical-nmt_ms_median": 948.0,
+    "nnue-nmt_peak_mib_median": 273.9,
+    "nnue-nmt_ms_median": 1128.0,
+    "nnue-scalar-nmt_peak_mib_median": 185.6,
+    "nnue-scalar-nmt_ms_median": 1495.0,
+    "classical-gc_peak_mib_median": 170.4,
+    "classical-gc_ms_median": 978.0,
+    "nnue-gc_peak_mib_median": 271.5,
+    "nnue-gc_ms_median": 1148.0,
+    "nnue-scalar-gc_peak_mib_median": 186.0,
+    "nnue-scalar-gc_ms_median": 1511.0
+  },
+  "variants": [
+    {
+      "name": "classical-nmt",
+      "jvm": [
+        "-XX:NativeMemoryTracking=summary",
+        "-XX:+UnlockDiagnosticVMOptions",
+        "-XX:+PrintNMTStatistics",
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [],
+      "go": "go depth 13",
+      "keep_output": true
+    },
+    {
+      "name": "nnue-nmt",
+      "jvm": [
+        "-XX:NativeMemoryTracking=summary",
+        "-XX:+UnlockDiagnosticVMOptions",
+        "-XX:+PrintNMTStatistics",
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [
+        "setoption name EvalType value NNUE"
+      ],
+      "go": "go depth 13",
+      "keep_output": true
+    },
+    {
+      "name": "nnue-scalar-nmt",
+      "jvm": [
+        "-XX:NativeMemoryTracking=summary",
+        "-XX:+UnlockDiagnosticVMOptions",
+        "-XX:+PrintNMTStatistics",
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [
+        "setoption name EvalType value NNUE"
+      ],
+      "go": "go depth 13",
+      "keep_output": true
+    },
+    {
+      "name": "classical-gc",
+      "jvm": [
+        "-Xlog:gc*,gc+heap+exit:file=out/gc-{run}.log",
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [],
+      "go": "go depth 13"
+    },
+    {
+      "name": "nnue-gc",
+      "jvm": [
+        "-Xlog:gc*,gc+heap+exit:file=out/gc-{run}.log",
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [
+        "setoption name EvalType value NNUE"
+      ],
+      "go": "go depth 13"
+    },
+    {
+      "name": "nnue-scalar-gc",
+      "jvm": [
+        "-Xlog:gc*,gc+heap+exit:file=out/gc-{run}.log",
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [
+        "setoption name EvalType value NNUE"
+      ],
+      "go": "go depth 13"
+    }
+  ],
+  "records": [
+    {
+      "round": 1,
+      "variant": "classical-nmt",
+      "ms": 948,
+      "peak_mib": 170.3,
+      "ws_end_mib": 160.4,
+      "private_end_mib": 636.2,
+      "samples": [
+        [
+          123,
+          51.9,
+          606.4
+        ],
+        [
+          248,
+          127.4,
+          612.0
+        ],
+        [
+          684,
+          169.8,
+          645.7
+        ],
+        [
+          889,
+          165.9,
+          641.7
+        ]
+      ],
+      "output": "\nNative Memory Tracking:\n\nTotal: reserved=10057455705, committed=656742489\n       malloc: 57505881 #34596\n       mmap:   reserved=9999949824, committed=599236608\n\n-                 Java Heap (reserved=8367636480, committed=524288000)\n                            (mmap: reserved=8367636480, committed=524288000, at peak) \n \n-                     Class (reserved=1073994202, committed=1104346)\n                            (classes #2391)\n                            (  instance classes #2172, array classes #219)\n                            (malloc=252378 #6528) (peak=252978 #6526) \n                            (mmap: reserved=1073741824, committed=851968, at peak) \n                            (  Metadata:   )\n                            (    reserved=67108864, committed=5636096)\n                            (    used=5526136)\n                            (    waste=109960 =1.95%)\n                            (  Class space:)\n                            (    reserved=1073741824, committed=851968)\n                            (    used=747448)\n                            (    waste=104520 =12.27%)\n \n-                    Thread (reserved=23136416, committed=1190048)\n                            (threads #21)\n                            (stack: reserved=23068672, committed=1122304, peak=1122304)\n                            (malloc=46384 #161) (peak=60624 #183) \n                            (arena=21360 #42) (peak=281888 #36)\n \n-                      Code (reserved=254111660, committed=9605036)\n                            (malloc=421804 #3108) (at peak) \n                            (mmap: reserved=253689856, committed=9183232, at peak) \n                            (arena=0 #0) (peak=33712 #1)\n \n-                        GC (reserved=226409435, committed=73137115)\n                            (malloc=28556251 #2077) (peak=28556291 #2078) \n                            (mmap: reserved=197853184, committed=44580864, at peak) \n \n-                 GCCardSet (reserved=29232, committed=29232)\n                            (malloc=29232 #378) (at peak) \n \n-                  Compiler (reserved=185416, committed=185416)\n                            (malloc=9968 #86) (peak=55032 #142) \n                            (arena=175448 #12) (peak=34941816 #42)\n \n-                  Internal (reserved=297546, committed=297546)\n                            (malloc=232010 #2787) (peak=238960 #2803) \n                            (mmap: reserved=65536, committed=65536, at peak) \n \n-                     Other (reserved=0, committed=0)\n                            (malloc=0) (peak=16384 #5) \n \n-                    Symbol (reserved=2359806, committed=2359806)\n                            (malloc=1729342 #15630) (at peak) \n                            (arena=630464 #1) (at peak)\n \n-    Native Memory Tracking (reserved=565192, committed=565192)\n                            (malloc=11656 #187) (peak=12440 #197) \n                            (tracking overhead=553536)\n \n-        Shared class space (reserved=16777216, committed=13500416, readonly=0)\n                            (mmap: reserved=16777216, committed=13500416, peak=13762560) \n \n-               Arena Chunk (reserved=24556536, committed=24556536)\n                            (malloc=24556536 #870) (peak=36681040 #939) \n \n-                   Tracing (reserved=313, committed=313)\n                            (malloc=313 #9) (at peak) \n \n-                Statistics (reserved=128, committed=128)\n                            (malloc=128 #2) (at peak) \n \n-                 Arguments (reserved=143, committed=143)\n                            (malloc=143 #5) (at peak) \n \n-                    Module (reserved=193504, committed=193504)\n                            (malloc=193504 #2293) (at peak) \n \n-                 Safepoint (reserved=8192, committed=8192)\n                            (mmap: reserved=8192, committed=8192, at peak) \n \n-           Synchronization (reserved=29512, committed=29512)\n                            (malloc=29512 #423) (at peak) \n \n-            Serviceability (reserved=17080, committed=17080)\n                            (malloc=17080 #9) (peak=17224 #11) \n \n-                 Metaspace (reserved=67146880, committed=5674112)\n                            (malloc=38016 #34) (at peak) \n                            (mmap: reserved=67108864, committed=5636096, at peak) \n \n-      String Deduplication (reserved=608, committed=608)\n                            (malloc=608 #8) (at peak) \n \n-           Object Monitors (reserved=208, committed=208)\n                            (malloc=208 #1) (at peak) \n \n-                   Unknown (reserved=0, committed=0)\n                            (mmap: reserved=0, committed=0, peak=20480) \n \n"
+    },
+    {
+      "round": 1,
+      "variant": "nnue-nmt",
+      "ms": 1294,
+      "peak_mib": 269.2,
+      "ws_end_mib": 266.3,
+      "private_end_mib": 654.6,
+      "samples": [
+        [
+          114,
+          45.6,
+          602.7
+        ],
+        [
+          226,
+          57.6,
+          608.1
+        ],
+        [
+          883,
+          265.7,
+          655.2
+        ],
+        [
+          1055,
+          267.5,
+          656.7
+        ],
+        [
+          1227,
+          262.6,
+          651.0
+        ]
+      ],
+      "output": "\nNative Memory Tracking:\n\nTotal: reserved=10078920047, committed=674245999\n       malloc: 70581615 #39151\n       mmap:   reserved=10008338432, committed=603664384\n\n-                 Java Heap (reserved=8367636480, committed=524288000)\n                            (mmap: reserved=8367636480, committed=524288000, at peak) \n \n-                     Class (reserved=1074054298, committed=1361050)\n                            (classes #2702)\n                            (  instance classes #2456, array classes #246)\n                            (malloc=312474 #7706) (peak=313250 #7669) \n                            (mmap: reserved=1073741824, committed=1048576, at peak) \n                            (  Metadata:   )\n                            (    reserved=67108864, committed=8323072)\n                            (    used=8177960)\n                            (    waste=145112 =1.74%)\n                            (  Class space:)\n                            (    reserved=1073741824, committed=1048576)\n                            (    used=949616)\n                            (    waste=98960 =9.44%)\n \n-                    Thread (reserved=31544224, committed=1364896)\n                            (threads #29)\n                            (stack: reserved=31457280, committed=1277952, peak=1277952)\n                            (malloc=53032 #208) (peak=73736 #249) \n                            (arena=33912 #61) (peak=281888 #36)\n \n-                      Code (reserved=254292364, committed=11174284)\n                            (malloc=602508 #3645) (at peak) \n                            (mmap: reserved=253689856, committed=10571776, at peak) \n                            (arena=0 #0) (peak=67424 #2)\n \n-                        GC (reserved=226482736, committed=73210416)\n                            (malloc=28629552 #2229) (peak=28675690 #2141) \n                            (mmap: reserved=197853184, committed=44580864, at peak) \n \n-                 GCCardSet (reserved=29232, committed=29232)\n                            (malloc=29232 #378) (at peak) \n \n-                  Compiler (reserved=19159004, committed=19159004)\n                            (malloc=15340 #145) (peak=59840 #167) \n                            (arena=19143664 #17) (peak=37519368 #68)\n \n-                  Internal (reserved=314233, committed=314233)\n                            (malloc=248697 #3369) (peak=259539 #3394) \n                            (mmap: reserved=65536, committed=65536, at peak) \n \n-                     Other (reserved=0, committed=0)\n                            (malloc=0) (peak=12288 #3) \n \n-                    Symbol (reserved=3228236, committed=3228236)\n                            (malloc=1812300 #17240) (at peak) \n                            (arena=1415936 #1) (at peak)\n \n-    Native Memory Tracking (reserved=642192, committed=642192)\n                            (malloc=15776 #256) (peak=16880 #270) \n                            (tracking overhead=626416)\n \n-        Shared class space (reserved=16777216, committed=13500416, readonly=0)\n                            (mmap: reserved=16777216, committed=13500416, peak=13762560) \n \n-               Arena Chunk (reserved=17349856, committed=17349856)\n                            (malloc=17349856 #1121) (peak=43301312 #1193) \n \n-                   Tracing (reserved=313, committed=313)\n                            (malloc=313 #9) (at peak) \n \n-                Statistics (reserved=128, committed=128)\n                            (malloc=128 #2) (at peak) \n \n-                 Arguments (reserved=143, committed=143)\n                            (malloc=143 #5) (at peak) \n \n-                    Module (reserved=193504, committed=193504)\n                            (malloc=193504 #2293) (at peak) \n \n-                 Safepoint (reserved=8192, committed=8192)\n                            (mmap: reserved=8192, committed=8192, at peak) \n \n-           Synchronization (reserved=33992, committed=33992)\n                            (malloc=33992 #493) (at peak) \n \n-            Serviceability (reserved=17080, committed=17080)\n                            (malloc=17080 #9) (peak=17224 #11) \n \n-                 Metaspace (reserved=67155808, committed=8370016)\n                            (malloc=46944 #34) (at peak) \n                            (mmap: reserved=67108864, committed=8323072, at peak) \n \n-      String Deduplication (reserved=608, committed=608)\n                            (malloc=608 #8) (at peak) \n \n-           Object Monitors (reserved=208, committed=208)\n                            (malloc=208 #1) (at peak) \n \n-                   Unknown (reserved=0, committed=0)\n                            (mmap: reserved=0, committed=0, peak=20480) \n \n"
+    },
+    {
+      "round": 1,
+      "variant": "nnue-scalar-nmt",
+      "ms": 1450,
+      "peak_mib": 180.8,
+      "ws_end_mib": 171.0,
+      "private_end_mib": 642.5,
+      "samples": [
+        [
+          113,
+          51.5,
+          606.4
+        ],
+        [
+          241,
+          132.4,
+          615.9
+        ],
+        [
+          649,
+          178.2,
+          651.7
+        ],
+        [
+          791,
+          174.7,
+          648.3
+        ],
+        [
+          1013,
+          172.6,
+          644.8
+        ],
+        [
+          1124,
+          168.6,
+          640.4
+        ],
+        [
+          1266,
+          171.0,
+          642.8
+        ],
+        [
+          1376,
+          171.1,
+          642.8
+        ]
+      ],
+      "output": "\nNative Memory Tracking:\n\nTotal: reserved=10056398964, committed=661575796\n       malloc: 62740596 #35404\n       mmap:   reserved=9993658368, committed=598835200\n\n-                 Java Heap (reserved=8367636480, committed=524288000)\n                            (mmap: reserved=8367636480, committed=524288000, at peak) \n \n-                     Class (reserved=1073996778, committed=1172458)\n                            (classes #2452)\n                            (  instance classes #2230, array classes #222)\n                            (malloc=254954 #6675) (peak=255970 #6668) \n                            (mmap: reserved=1073741824, committed=917504, at peak) \n                            (  Metadata:   )\n                            (    reserved=67108864, committed=5963776)\n                            (    used=5831728)\n                            (    waste=132048 =2.21%)\n                            (  Class space:)\n                            (    reserved=1073741824, committed=917504)\n                            (    used=793112)\n                            (    waste=124392 =13.56%)\n \n-                    Thread (reserved=16831368, committed=906120)\n                            (threads #15)\n                            (stack: reserved=16777216, committed=851968, peak=851968)\n                            (malloc=34088 #124) (peak=58672 #177) \n                            (arena=20064 #36) (peak=281888 #36)\n \n-                      Code (reserved=254143708, committed=9112796)\n                            (malloc=453852 #3071) (at peak) \n                            (mmap: reserved=253689856, committed=8658944, at peak) \n                            (arena=0 #0) (peak=33712 #1)\n \n-                        GC (reserved=226405099, committed=73132779)\n                            (malloc=28551915 #1889) (peak=28554683 #1808) \n                            (mmap: reserved=197853184, committed=44580864, at peak) \n \n-                 GCCardSet (reserved=29232, committed=29232)\n                            (malloc=29232 #378) (at peak) \n \n-                  Compiler (reserved=177560, committed=177560)\n                            (malloc=8016 #71) (peak=54092 #131) \n                            (arena=169544 #6) (peak=44219760 #34)\n \n-                  Internal (reserved=291819, committed=291819)\n                            (malloc=226283 #2749) (peak=238589 #2789) \n                            (mmap: reserved=65536, committed=65536, at peak) \n \n-                     Other (reserved=0, committed=0)\n                            (malloc=0) (peak=12288 #3) \n \n-                    Symbol (reserved=2488016, committed=2488016)\n                            (malloc=1759368 #16470) (at peak) \n                            (arena=728648 #1) (at peak)\n \n-    Native Memory Tracking (reserved=577648, committed=577648)\n                            (malloc=11184 #182) (peak=12520 #199) \n                            (tracking overhead=566464)\n \n-        Shared class space (reserved=16777216, committed=13500416, readonly=0)\n                            (mmap: reserved=16777216, committed=13500416, peak=13762560) \n \n-               Arena Chunk (reserved=29649184, committed=29649184)\n                            (malloc=29649184 #1024) (peak=45395496 #1125) \n \n-                   Tracing (reserved=313, committed=313)\n                            (malloc=313 #9) (at peak) \n \n-                Statistics (reserved=128, committed=128)\n                            (malloc=128 #2) (at peak) \n \n-                 Arguments (reserved=143, committed=143)\n                            (malloc=143 #5) (at peak) \n \n-                    Module (reserved=191744, committed=191744)\n                            (malloc=191744 #2283) (at peak) \n \n-                 Safepoint (reserved=8192, committed=8192)\n                            (mmap: reserved=8192, committed=8192, at peak) \n \n-           Synchronization (reserved=29256, committed=29256)\n                            (malloc=29256 #419) (at peak) \n \n-            Serviceability (reserved=17080, committed=17080)\n                            (malloc=17080 #9) (peak=17224 #11) \n \n-                 Metaspace (reserved=67147184, committed=6002096)\n                            (malloc=38320 #35) (at peak) \n                            (mmap: reserved=67108864, committed=5963776, at peak) \n \n-      String Deduplication (reserved=608, committed=608)\n                            (malloc=608 #8) (at peak) \n \n-           Object Monitors (reserved=208, committed=208)\n                            (malloc=208 #1) (at peak) \n \n-                   Unknown (reserved=0, committed=0)\n                            (mmap: reserved=0, committed=0, peak=20480) \n \n"
+    },
+    {
+      "round": 1,
+      "variant": "classical-gc",
+      "ms": 989,
+      "peak_mib": 171.3,
+      "ws_end_mib": 169.7,
+      "private_end_mib": 645.5,
+      "samples": [
+        [
+          113,
+          50.1,
+          604.8
+        ],
+        [
+          223,
+          126.6,
+          610.5
+        ],
+        [
+          677,
+          161.6,
+          639.9
+        ],
+        [
+          898,
+          163.0,
+          639.1
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 1,
+      "variant": "nnue-gc",
+      "ms": 1158,
+      "peak_mib": 269.7,
+      "ws_end_mib": 265.7,
+      "private_end_mib": 654.6,
+      "samples": [
+        [
+          110,
+          50.5,
+          605.3
+        ],
+        [
+          236,
+          128.5,
+          611.5
+        ],
+        [
+          954,
+          267.7,
+          656.4
+        ],
+        [
+          1081,
+          261.9,
+          650.7
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 1,
+      "variant": "nnue-scalar-gc",
+      "ms": 1511,
+      "peak_mib": 186.0,
+      "ws_end_mib": 170.8,
+      "private_end_mib": 642.3,
+      "samples": [
+        [
+          125,
+          51.5,
+          605.6
+        ],
+        [
+          250,
+          131.8,
+          615.7
+        ],
+        [
+          657,
+          178.8,
+          652.2
+        ],
+        [
+          783,
+          170.5,
+          644.0
+        ],
+        [
+          893,
+          177.8,
+          651.0
+        ],
+        [
+          1004,
+          179.4,
+          652.8
+        ],
+        [
+          1114,
+          169.8,
+          641.7
+        ],
+        [
+          1254,
+          171.3,
+          643.0
+        ],
+        [
+          1366,
+          174.1,
+          646.0
+        ],
+        [
+          1475,
+          175.4,
+          647.3
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "nnue-nmt",
+      "ms": 1095,
+      "peak_mib": 278.7,
+      "ws_end_mib": 275.5,
+      "private_end_mib": 660.1,
+      "samples": [
+        [
+          101,
+          49.8,
+          605.2
+        ],
+        [
+          211,
+          131.2,
+          614.7
+        ],
+        [
+          1045,
+          272.6,
+          657.4
+        ]
+      ],
+      "output": "\nNative Memory Tracking:\n\nTotal: reserved=10086048844, committed=679429196\n       malloc: 75613260 #39372\n       mmap:   reserved=10010435584, committed=603815936\n\n-                 Java Heap (reserved=8367636480, committed=524288000)\n                            (mmap: reserved=8367636480, committed=524288000, at peak) \n \n-                     Class (reserved=1074052834, committed=1359586)\n                            (classes #2702)\n                            (  instance classes #2456, array classes #246)\n                            (malloc=311010 #7695) (peak=312122 #7690) \n                            (mmap: reserved=1073741824, committed=1048576, at peak) \n                            (  Metadata:   )\n                            (    reserved=67108864, committed=8323072)\n                            (    used=8172320)\n                            (    waste=150752 =1.81%)\n                            (  Class space:)\n                            (    reserved=1073741824, committed=1048576)\n                            (    used=949616)\n                            (    waste=98960 =9.44%)\n \n-                    Thread (reserved=33646328, committed=1521400)\n                            (threads #31)\n                            (stack: reserved=33554432, committed=1429504, peak=1429504)\n                            (malloc=57552 #221) (peak=73736 #249) \n                            (arena=34344 #63) (peak=249376 #37)\n \n-                      Code (reserved=254292100, committed=11174020)\n                            (malloc=602244 #3643) (at peak) \n                            (mmap: reserved=253689856, committed=10571776, at peak) \n                            (arena=0 #0) (peak=68408 #3)\n \n-                        GC (reserved=226491200, committed=73218880)\n                            (malloc=28638016 #2290) (peak=28678634 #2120) \n                            (mmap: reserved=197853184, committed=44580864, at peak) \n \n-                 GCCardSet (reserved=29232, committed=29232)\n                            (malloc=29232 #378) (at peak) \n \n-                  Compiler (reserved=19436028, committed=19436028)\n                            (malloc=14956 #146) (peak=58984 #165) \n                            (arena=19421072 #19) (peak=44320944 #66)\n \n-                  Internal (reserved=317062, committed=317062)\n                            (malloc=251526 #3371) (peak=260692 #3405) \n                            (mmap: reserved=65536, committed=65536, at peak) \n \n-                     Other (reserved=0, committed=0)\n                            (malloc=0) (peak=12288 #3) \n \n-                    Symbol (reserved=3228220, committed=3228220)\n                            (malloc=1812284 #17241) (at peak) \n                            (arena=1415936 #1) (at peak)\n \n-    Native Memory Tracking (reserved=646240, committed=646240)\n                            (malloc=16288 #264) (peak=17216 #276) \n                            (tracking overhead=629952)\n \n-        Shared class space (reserved=16777216, committed=13500416, readonly=0)\n                            (mmap: reserved=16777216, committed=13500416, peak=13762560) \n \n-               Arena Chunk (reserved=22086248, committed=22086248)\n                            (malloc=22086248 #1274) (peak=48215632 #1345) \n \n-                   Tracing (reserved=313, committed=313)\n                            (malloc=313 #9) (at peak) \n \n-                Statistics (reserved=128, committed=128)\n                            (malloc=128 #2) (at peak) \n \n-                 Arguments (reserved=143, committed=143)\n                            (malloc=143 #5) (at peak) \n \n-                    Module (reserved=193504, committed=193504)\n                            (malloc=193504 #2293) (at peak) \n \n-                 Safepoint (reserved=8192, committed=8192)\n                            (mmap: reserved=8192, committed=8192, at peak) \n \n-           Synchronization (reserved=33672, committed=33672)\n                            (malloc=33672 #488) (at peak) \n \n-            Serviceability (reserved=17080, committed=17080)\n                            (malloc=17080 #9) (peak=17224 #11) \n \n-                 Metaspace (reserved=67155808, committed=8370016)\n                            (malloc=46944 #34) (at peak) \n                            (mmap: reserved=67108864, committed=8323072, at peak) \n \n-      String Deduplication (reserved=608, committed=608)\n                            (malloc=608 #8) (at peak) \n \n-           Object Monitors (reserved=208, committed=208)\n                            (malloc=208 #1) (at peak) \n \n-                   Unknown (reserved=0, committed=0)\n                            (mmap: reserved=0, committed=0, peak=20480) \n \n"
+    },
+    {
+      "round": 2,
+      "variant": "nnue-scalar-nmt",
+      "ms": 1533,
+      "peak_mib": 187.6,
+      "ws_end_mib": 171.7,
+      "private_end_mib": 643.9,
+      "samples": [
+        [
+          107,
+          50.3,
+          605.5
+        ],
+        [
+          233,
+          131.9,
+          615.7
+        ],
+        [
+          638,
+          178.8,
+          653.2
+        ],
+        [
+          779,
+          171.7,
+          644.4
+        ],
+        [
+          888,
+          178.1,
+          651.7
+        ],
+        [
+          1046,
+          171.2,
+          643.8
+        ],
+        [
+          1170,
+          171.2,
+          643.3
+        ],
+        [
+          1310,
+          172.5,
+          644.5
+        ],
+        [
+          1435,
+          178.7,
+          651.7
+        ]
+      ],
+      "output": "\nNative Memory Tracking:\n\nTotal: reserved=10060286144, committed=665049280\n       malloc: 65579200 #35563\n       mmap:   reserved=9994706944, committed=599470080\n\n-                 Java Heap (reserved=8367636480, committed=524288000)\n                            (mmap: reserved=8367636480, committed=524288000, at peak) \n \n-                     Class (reserved=1073998866, committed=1174546)\n                            (classes #2455)\n                            (  instance classes #2233, array classes #222)\n                            (malloc=257042 #6694) (peak=257698 #6654) \n                            (mmap: reserved=1073741824, committed=917504, at peak) \n                            (  Metadata:   )\n                            (    reserved=67108864, committed=5963776)\n                            (    used=5837800)\n                            (    waste=125976 =2.11%)\n                            (  Class space:)\n                            (    reserved=1073741824, committed=917504)\n                            (    used=795464)\n                            (    waste=122040 =13.30%)\n \n-                    Thread (reserved=17882104, committed=949240)\n                            (threads #16)\n                            (stack: reserved=17825792, committed=892928, peak=892928)\n                            (malloc=36032 #130) (peak=60624 #183) \n                            (arena=20280 #37) (peak=248944 #35)\n \n-                      Code (reserved=254141788, committed=9704796)\n                            (malloc=451932 #3084) (at peak) \n                            (mmap: reserved=253689856, committed=9252864, at peak) \n                            (arena=0 #0) (peak=33712 #1)\n \n-                        GC (reserved=226405075, committed=73132755)\n                            (malloc=28551891 #1894) (peak=28552091 #1897) \n                            (mmap: reserved=197853184, committed=44580864, at peak) \n \n-                 GCCardSet (reserved=29232, committed=29232)\n                            (malloc=29232 #378) (at peak) \n \n-                  Compiler (reserved=178876, committed=178876)\n                            (malloc=8348 #73) (peak=53968 #138) \n                            (arena=170528 #7) (peak=50718776 #38)\n \n-                  Internal (reserved=293507, committed=293507)\n                            (malloc=227971 #2763) (peak=238705 #2788) \n                            (mmap: reserved=65536, committed=65536, at peak) \n \n-                     Other (reserved=0, committed=0)\n                            (malloc=0) (peak=12288 #3) \n \n-                    Symbol (reserved=2488136, committed=2488136)\n                            (malloc=1759488 #16471) (at peak) \n                            (arena=728648 #1) (at peak)\n \n-    Native Memory Tracking (reserved=580336, committed=580336)\n                            (malloc=11328 #184) (peak=12552 #199) \n                            (tracking overhead=569008)\n \n-        Shared class space (reserved=16777216, committed=13500416, readonly=0)\n                            (mmap: reserved=16777216, committed=13500416, peak=13762560) \n \n-               Arena Chunk (reserved=32479416, committed=32479416)\n                            (malloc=32479416 #1117) (peak=51987496 #1236) \n \n-                   Tracing (reserved=313, committed=313)\n                            (malloc=313 #9) (at peak) \n \n-                Statistics (reserved=128, committed=128)\n                            (malloc=128 #2) (at peak) \n \n-                 Arguments (reserved=143, committed=143)\n                            (malloc=143 #5) (at peak) \n \n-                    Module (reserved=191744, committed=191744)\n                            (malloc=191744 #2283) (at peak) \n \n-                 Safepoint (reserved=8192, committed=8192)\n                            (mmap: reserved=8192, committed=8192, at peak) \n \n-           Synchronization (reserved=29512, committed=29512)\n                            (malloc=29512 #423) (at peak) \n \n-            Serviceability (reserved=17080, committed=17080)\n                            (malloc=17080 #9) (peak=17224 #11) \n \n-                 Metaspace (reserved=67147184, committed=6002096)\n                            (malloc=38320 #35) (at peak) \n                            (mmap: reserved=67108864, committed=5963776, at peak) \n \n-      String Deduplication (reserved=608, committed=608)\n                            (malloc=608 #8) (at peak) \n \n-           Object Monitors (reserved=208, committed=208)\n                            (malloc=208 #1) (at peak) \n \n-                   Unknown (reserved=0, committed=0)\n                            (mmap: reserved=0, committed=0, peak=20480) \n \n"
+    },
+    {
+      "round": 2,
+      "variant": "classical-gc",
+      "ms": 970,
+      "peak_mib": 167.8,
+      "ws_end_mib": 163.7,
+      "private_end_mib": 639.5,
+      "samples": [
+        [
+          120,
+          51.9,
+          606.2
+        ],
+        [
+          228,
+          127.1,
+          611.1
+        ],
+        [
+          683,
+          163.4,
+          639.3
+        ],
+        [
+          875,
+          166.2,
+          642.1
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "nnue-gc",
+      "ms": 1141,
+      "peak_mib": 271.5,
+      "ws_end_mib": 258.7,
+      "private_end_mib": 651.4,
+      "samples": [
+        [
+          115,
+          50.2,
+          605.3
+        ],
+        [
+          226,
+          127.9,
+          611.2
+        ],
+        [
+          915,
+          258.2,
+          651.1
+        ],
+        [
+          1042,
+          267.1,
+          660.5
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "nnue-scalar-gc",
+      "ms": 1467,
+      "peak_mib": 186.1,
+      "ws_end_mib": 171.9,
+      "private_end_mib": 644.2,
+      "samples": [
+        [
+          118,
+          49.9,
+          605.0
+        ],
+        [
+          229,
+          130.6,
+          615.0
+        ],
+        [
+          653,
+          173.1,
+          646.9
+        ],
+        [
+          795,
+          171.4,
+          644.3
+        ],
+        [
+          1029,
+          174.8,
+          647.7
+        ],
+        [
+          1153,
+          170.5,
+          643.1
+        ],
+        [
+          1279,
+          171.8,
+          644.4
+        ],
+        [
+          1402,
+          171.9,
+          644.3
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "classical-nmt",
+      "ms": 1000,
+      "peak_mib": 166.8,
+      "ws_end_mib": 159.5,
+      "private_end_mib": 634.7,
+      "samples": [
+        [
+          120,
+          52.6,
+          606.6
+        ],
+        [
+          231,
+          127.5,
+          610.9
+        ],
+        [
+          574,
+          164.4,
+          641.0
+        ],
+        [
+          700,
+          163.1,
+          640.0
+        ],
+        [
+          907,
+          165.4,
+          641.6
+        ]
+      ],
+      "output": "\nNative Memory Tracking:\n\nTotal: reserved=10054607756, committed=654955404\n       malloc: 55706508 #34462\n       mmap:   reserved=9998901248, committed=599248896\n\n-                 Java Heap (reserved=8367636480, committed=524288000)\n                            (mmap: reserved=8367636480, committed=524288000, at peak) \n \n-                     Class (reserved=1073992306, committed=1102450)\n                            (classes #2388)\n                            (  instance classes #2169, array classes #219)\n                            (malloc=250482 #6517) (peak=250938 #6509) \n                            (mmap: reserved=1073741824, committed=851968, at peak) \n                            (  Metadata:   )\n                            (    reserved=67108864, committed=5636096)\n                            (    used=5515856)\n                            (    waste=120240 =2.13%)\n                            (  Class space:)\n                            (    reserved=1073741824, committed=851968)\n                            (    used=745672)\n                            (    waste=106296 =12.48%)\n \n-                    Thread (reserved=22085680, committed=1130544)\n                            (threads #20)\n                            (stack: reserved=22020096, committed=1064960, peak=1064960)\n                            (malloc=44440 #155) (peak=60624 #183) \n                            (arena=21144 #41) (peak=282104 #37)\n \n-                      Code (reserved=254120548, committed=9683556)\n                            (malloc=430692 #3095) (peak=430740 #3096) \n                            (mmap: reserved=253689856, committed=9252864, at peak) \n                            (arena=0 #0) (peak=33712 #1)\n \n-                        GC (reserved=226408435, committed=73136115)\n                            (malloc=28555251 #2056) (at peak) \n                            (mmap: reserved=197853184, committed=44580864, at peak) \n \n-                 GCCardSet (reserved=29232, committed=29232)\n                            (malloc=29232 #378) (at peak) \n \n-                  Compiler (reserved=184236, committed=184236)\n                            (malloc=9772 #84) (peak=54424 #109) \n                            (arena=174464 #11) (peak=30216952 #76)\n \n-                  Internal (reserved=297031, committed=297031)\n                            (malloc=231495 #2772) (peak=238599 #2789) \n                            (mmap: reserved=65536, committed=65536, at peak) \n \n-                     Other (reserved=0, committed=0)\n                            (malloc=0) (peak=16384 #5) \n \n-                    Symbol (reserved=2359328, committed=2359328)\n                            (malloc=1728864 #15620) (at peak) \n                            (arena=630464 #1) (at peak)\n \n-    Native Memory Tracking (reserved=563072, committed=563072)\n                            (malloc=11680 #188) (peak=12440 #197) \n                            (tracking overhead=551392)\n \n-        Shared class space (reserved=16777216, committed=13500416, readonly=0)\n                            (mmap: reserved=16777216, committed=13500416, peak=13762560) \n \n-               Arena Chunk (reserved=22757816, committed=22757816)\n                            (malloc=22757816 #816) (peak=32653344 #877) \n \n-                   Tracing (reserved=313, committed=313)\n                            (malloc=313 #9) (at peak) \n \n-                Statistics (reserved=128, committed=128)\n                            (malloc=128 #2) (at peak) \n \n-                 Arguments (reserved=143, committed=143)\n                            (malloc=143 #5) (at peak) \n \n-                    Module (reserved=193504, committed=193504)\n                            (malloc=193504 #2293) (at peak) \n \n-                 Safepoint (reserved=8192, committed=8192)\n                            (mmap: reserved=8192, committed=8192, at peak) \n \n-           Synchronization (reserved=29320, committed=29320)\n                            (malloc=29320 #420) (at peak) \n \n-            Serviceability (reserved=17080, committed=17080)\n                            (malloc=17080 #9) (peak=17224 #11) \n \n-                 Metaspace (reserved=67146880, committed=5674112)\n                            (malloc=38016 #34) (at peak) \n                            (mmap: reserved=67108864, committed=5636096, at peak) \n \n-      String Deduplication (reserved=608, committed=608)\n                            (malloc=608 #8) (at peak) \n \n-           Object Monitors (reserved=208, committed=208)\n                            (malloc=208 #1) (at peak) \n \n-                   Unknown (reserved=0, committed=0)\n                            (mmap: reserved=0, committed=0, peak=20480) \n \n"
+    },
+    {
+      "round": 3,
+      "variant": "nnue-scalar-nmt",
+      "ms": 1495,
+      "peak_mib": 185.6,
+      "ws_end_mib": 171.3,
+      "private_end_mib": 643.3,
+      "samples": [
+        [
+          110,
+          50.3,
+          605.7
+        ],
+        [
+          219,
+          129.8,
+          613.7
+        ],
+        [
+          646,
+          175.7,
+          648.8
+        ],
+        [
+          773,
+          170.9,
+          644.3
+        ],
+        [
+          884,
+          178.6,
+          652.5
+        ],
+        [
+          1010,
+          179.9,
+          653.5
+        ],
+        [
+          1138,
+          170.8,
+          642.8
+        ],
+        [
+          1263,
+          172.0,
+          643.9
+        ],
+        [
+          1389,
+          178.7,
+          651.1
+        ]
+      ],
+      "output": "\nNative Memory Tracking:\n\nTotal: reserved=10059374938, committed=664531290\n       malloc: 65716570 #35554\n       mmap:   reserved=9993658368, committed=598814720\n\n-                 Java Heap (reserved=8367636480, committed=524288000)\n                            (mmap: reserved=8367636480, committed=524288000, at peak) \n \n-                     Class (reserved=1073998794, committed=1174474)\n                            (classes #2455)\n                            (  instance classes #2233, array classes #222)\n                            (malloc=256970 #6700) (peak=257626 #6660) \n                            (mmap: reserved=1073741824, committed=917504, at peak) \n                            (  Metadata:   )\n                            (    reserved=67108864, committed=5963776)\n                            (    used=5840376)\n                            (    waste=123400 =2.07%)\n                            (  Class space:)\n                            (    reserved=1073741824, committed=917504)\n                            (    used=795464)\n                            (    waste=122040 =13.30%)\n \n-                    Thread (reserved=16831368, committed=885640)\n                            (threads #15)\n                            (stack: reserved=16777216, committed=831488, peak=831488)\n                            (malloc=34088 #124) (peak=58672 #177) \n                            (arena=20064 #36) (peak=281888 #36)\n \n-                      Code (reserved=254146428, committed=9115516)\n                            (malloc=456572 #3076) (at peak) \n                            (mmap: reserved=253689856, committed=8658944, at peak) \n                            (arena=0 #0) (peak=33712 #1)\n \n-                        GC (reserved=226413563, committed=73141243)\n                            (malloc=28560379 #1898) (peak=28567699 #1847) \n                            (mmap: reserved=197853184, committed=44580864, at peak) \n \n-                 GCCardSet (reserved=29232, committed=29232)\n                            (malloc=29232 #378) (at peak) \n \n-                  Compiler (reserved=177728, committed=177728)\n                            (malloc=8184 #72) (peak=53900 #137) \n                            (arena=169544 #6) (peak=48633936 #34)\n \n-                  Internal (reserved=292315, committed=292315)\n                            (malloc=226779 #2760) (peak=237549 #2784) \n                            (mmap: reserved=65536, committed=65536, at peak) \n \n-                     Other (reserved=0, committed=0)\n                            (malloc=0) (peak=12288 #3) \n \n-                    Symbol (reserved=2488406, committed=2488406)\n                            (malloc=1759758 #16474) (at peak) \n                            (arena=728648 #1) (at peak)\n \n-    Native Memory Tracking (reserved=579936, committed=579936)\n                            (malloc=11072 #180) (peak=12408 #197) \n                            (tracking overhead=568864)\n \n-        Shared class space (reserved=16777216, committed=13500416, readonly=0)\n                            (mmap: reserved=16777216, committed=13500416, peak=13762560) \n \n-               Arena Chunk (reserved=32608360, committed=32608360)\n                            (malloc=32608360 #1117) (peak=50245344 #1225) \n \n-                   Tracing (reserved=313, committed=313)\n                            (malloc=313 #9) (at peak) \n \n-                Statistics (reserved=128, committed=128)\n                            (malloc=128 #2) (at peak) \n \n-                 Arguments (reserved=143, committed=143)\n                            (malloc=143 #5) (at peak) \n \n-                    Module (reserved=191744, committed=191744)\n                            (malloc=191744 #2283) (at peak) \n \n-                 Safepoint (reserved=8192, committed=8192)\n                            (mmap: reserved=8192, committed=8192, at peak) \n \n-           Synchronization (reserved=29512, committed=29512)\n                            (malloc=29512 #423) (at peak) \n \n-            Serviceability (reserved=17080, committed=17080)\n                            (malloc=17080 #9) (peak=17224 #11) \n \n-                 Metaspace (reserved=67147184, committed=6002096)\n                            (malloc=38320 #35) (at peak) \n                            (mmap: reserved=67108864, committed=5963776, at peak) \n \n-      String Deduplication (reserved=608, committed=608)\n                            (malloc=608 #8) (at peak) \n \n-           Object Monitors (reserved=208, committed=208)\n                            (malloc=208 #1) (at peak) \n \n-                   Unknown (reserved=0, committed=0)\n                            (mmap: reserved=0, committed=0, peak=20480) \n \n"
+    },
+    {
+      "round": 3,
+      "variant": "classical-gc",
+      "ms": 978,
+      "peak_mib": 170.4,
+      "ws_end_mib": 169.9,
+      "private_end_mib": 645.3,
+      "samples": [
+        [
+          126,
+          52.5,
+          606.3
+        ],
+        [
+          237,
+          127.0,
+          610.9
+        ],
+        [
+          660,
+          161.2,
+          637.7
+        ],
+        [
+          880,
+          162.1,
+          638.0
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 3,
+      "variant": "nnue-gc",
+      "ms": 1148,
+      "peak_mib": 273.9,
+      "ws_end_mib": 270.2,
+      "private_end_mib": 655.3,
+      "samples": [
+        [
+          114,
+          50.2,
+          604.9
+        ],
+        [
+          224,
+          127.7,
+          610.7
+        ],
+        [
+          832,
+          269.5,
+          655.0
+        ],
+        [
+          940,
+          272.1,
+          657.0
+        ],
+        [
+          1065,
+          263.6,
+          648.4
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 3,
+      "variant": "nnue-scalar-gc",
+      "ms": 1555,
+      "peak_mib": 185.2,
+      "ws_end_mib": 170.5,
+      "private_end_mib": 642.1,
+      "samples": [
+        [
+          110,
+          48.0,
+          604.1
+        ],
+        [
+          221,
+          129.3,
+          613.4
+        ],
+        [
+          661,
+          173.0,
+          646.0
+        ],
+        [
+          786,
+          170.9,
+          644.4
+        ],
+        [
+          896,
+          177.9,
+          650.7
+        ],
+        [
+          1022,
+          179.7,
+          652.3
+        ],
+        [
+          1133,
+          176.3,
+          649.5
+        ],
+        [
+          1288,
+          171.6,
+          643.5
+        ],
+        [
+          1397,
+          174.2,
+          646.2
+        ],
+        [
+          1507,
+          179.9,
+          652.3
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 3,
+      "variant": "classical-nmt",
+      "ms": 935,
+      "peak_mib": 171.3,
+      "ws_end_mib": 161.4,
+      "private_end_mib": 636.9,
+      "samples": [
+        [
+          105,
+          49.3,
+          604.9
+        ],
+        [
+          232,
+          127.3,
+          611.1
+        ],
+        [
+          668,
+          165.8,
+          641.9
+        ],
+        [
+          887,
+          161.3,
+          637.0
+        ]
+      ],
+      "output": "\nNative Memory Tracking:\n\nTotal: reserved=10059289534, committed=657593278\n       malloc: 58291134 #34571\n       mmap:   reserved=10000998400, committed=599302144\n\n-                 Java Heap (reserved=8367636480, committed=524288000)\n                            (mmap: reserved=8367636480, committed=524288000, at peak) \n \n-                     Class (reserved=1073994322, committed=1104466)\n                            (classes #2391)\n                            (  instance classes #2172, array classes #219)\n                            (malloc=252498 #6524) (peak=253098 #6522) \n                            (mmap: reserved=1073741824, committed=851968, at peak) \n                            (  Metadata:   )\n                            (    reserved=67108864, committed=5636096)\n                            (    used=5521552)\n                            (    waste=114544 =2.03%)\n                            (  Class space:)\n                            (    reserved=1073741824, committed=851968)\n                            (    used=747448)\n                            (    waste=104520 =12.27%)\n \n-                    Thread (reserved=24187152, committed=1257744)\n                            (threads #22)\n                            (stack: reserved=24117248, committed=1187840, peak=1187840)\n                            (malloc=48328 #167) (peak=60624 #183) \n                            (arena=21576 #43) (peak=281888 #36)\n \n-                      Code (reserved=254113204, committed=9606580)\n                            (malloc=423348 #3096) (at peak) \n                            (mmap: reserved=253689856, committed=9183232, at peak) \n                            (arena=0 #0) (peak=33712 #1)\n \n-                        GC (reserved=226403555, committed=73131235)\n                            (malloc=28550371 #2032) (peak=28550411 #2033) \n                            (mmap: reserved=197853184, committed=44580864, at peak) \n \n-                 GCCardSet (reserved=29232, committed=29232)\n                            (malloc=29232 #378) (at peak) \n \n-                  Compiler (reserved=186668, committed=186668)\n                            (malloc=10236 #86) (peak=54448 #109) \n                            (arena=176432 #13) (peak=35681632 #40)\n \n-                  Internal (reserved=298899, committed=298899)\n                            (malloc=233363 #2788) (peak=239553 #2810) \n                            (mmap: reserved=65536, committed=65536, at peak) \n \n-                     Other (reserved=0, committed=0)\n                            (malloc=0) (peak=16384 #5) \n \n-                    Symbol (reserved=2359934, committed=2359934)\n                            (malloc=1729470 #15630) (at peak) \n                            (arena=630464 #1) (at peak)\n \n-    Native Memory Tracking (reserved=565048, committed=565048)\n                            (malloc=11912 #191) (peak=12552 #199) \n                            (tracking overhead=553136)\n \n-        Shared class space (reserved=16777216, committed=13500416, readonly=0)\n                            (mmap: reserved=16777216, committed=13500416, peak=13762560) \n \n-               Arena Chunk (reserved=25341192, committed=25341192)\n                            (malloc=25341192 #894) (peak=37466896 #963) \n \n-                   Tracing (reserved=313, committed=313)\n                            (malloc=313 #9) (at peak) \n \n-                Statistics (reserved=128, committed=128)\n                            (malloc=128 #2) (at peak) \n \n-                 Arguments (reserved=143, committed=143)\n                            (malloc=143 #5) (at peak) \n \n-                    Module (reserved=193504, committed=193504)\n                            (malloc=193504 #2293) (at peak) \n \n-                 Safepoint (reserved=8192, committed=8192)\n                            (mmap: reserved=8192, committed=8192, at peak) \n \n-           Synchronization (reserved=29576, committed=29576)\n                            (malloc=29576 #424) (at peak) \n \n-            Serviceability (reserved=17080, committed=17080)\n                            (malloc=17080 #9) (peak=17224 #11) \n \n-                 Metaspace (reserved=67146880, committed=5674112)\n                            (malloc=38016 #34) (at peak) \n                            (mmap: reserved=67108864, committed=5636096, at peak) \n \n-      String Deduplication (reserved=608, committed=608)\n                            (malloc=608 #8) (at peak) \n \n-           Object Monitors (reserved=208, committed=208)\n                            (malloc=208 #1) (at peak) \n \n-                   Unknown (reserved=0, committed=0)\n                            (mmap: reserved=0, committed=0, peak=20480) \n \n"
+    },
+    {
+      "round": 3,
+      "variant": "nnue-nmt",
+      "ms": 1128,
+      "peak_mib": 273.9,
+      "ws_end_mib": 264.8,
+      "private_end_mib": 649.1,
+      "samples": [
+        [
+          108,
+          50.6,
+          606.2
+        ],
+        [
+          235,
+          133.2,
+          616.7
+        ],
+        [
+          803,
+          269.9,
+          654.8
+        ],
+        [
+          929,
+          271.8,
+          656.7
+        ],
+        [
+          1038,
+          273.0,
+          657.7
+        ]
+      ],
+      "output": "\nNative Memory Tracking:\n\nTotal: reserved=10071827534, committed=669131854\n       malloc: 65586254 #39183\n       mmap:   reserved=10006241280, committed=603545600\n\n-                 Java Heap (reserved=8367636480, committed=524288000)\n                            (mmap: reserved=8367636480, committed=524288000, at peak) \n \n-                     Class (reserved=1074055186, committed=1361938)\n                            (classes #2702)\n                            (  instance classes #2456, array classes #246)\n                            (malloc=313362 #7711) (peak=314778 #7681) \n                            (mmap: reserved=1073741824, committed=1048576, at peak) \n                            (  Metadata:   )\n                            (    reserved=67108864, committed=8323072)\n                            (    used=8175408)\n                            (    waste=147664 =1.77%)\n                            (  Class space:)\n                            (    reserved=1073741824, committed=1048576)\n                            (    used=949616)\n                            (    waste=98960 =9.44%)\n \n-                    Thread (reserved=29442752, committed=1241792)\n                            (threads #27)\n                            (stack: reserved=29360128, committed=1159168, peak=1159168)\n                            (malloc=49144 #196) (peak=73736 #249) \n                            (arena=33480 #59) (peak=249592 #38)\n \n-                      Code (reserved=254287404, committed=11169324)\n                            (malloc=597548 #3641) (at peak) \n                            (mmap: reserved=253689856, committed=10571776, at peak) \n                            (arena=0 #0) (peak=67424 #2)\n \n-                        GC (reserved=226479808, committed=73207488)\n                            (malloc=28626624 #2292) (peak=28676098 #2179) \n                            (mmap: reserved=197853184, committed=44580864, at peak) \n \n-                 GCCardSet (reserved=29232, committed=29232)\n                            (malloc=29232 #378) (at peak) \n \n-                  Compiler (reserved=184908, committed=184908)\n                            (malloc=14380 #139) (peak=59224 #164) \n                            (arena=170528 #7) (peak=40282176 #71)\n \n-                  Internal (reserved=311374, committed=311374)\n                            (malloc=245838 #3352) (peak=259606 #3396) \n                            (mmap: reserved=65536, committed=65536, at peak) \n \n-                     Other (reserved=0, committed=0)\n                            (malloc=0) (peak=12288 #3) \n \n-                    Symbol (reserved=3228206, committed=3228206)\n                            (malloc=1812270 #17241) (at peak) \n                            (arena=1415936 #1) (at peak)\n \n-    Native Memory Tracking (reserved=642696, committed=642696)\n                            (malloc=15768 #257) (peak=17160 #275) \n                            (tracking overhead=626928)\n \n-        Shared class space (reserved=16777216, committed=13500416, readonly=0)\n                            (mmap: reserved=16777216, committed=13500416, peak=13762560) \n \n-               Arena Chunk (reserved=31342280, committed=31342280)\n                            (malloc=31342280 #1124) (peak=44442360 #1231) \n \n-                   Tracing (reserved=313, committed=313)\n                            (malloc=313 #9) (at peak) \n \n-                Statistics (reserved=128, committed=128)\n                            (malloc=128 #2) (at peak) \n \n-                 Arguments (reserved=143, committed=143)\n                            (malloc=143 #5) (at peak) \n \n-                    Module (reserved=193504, committed=193504)\n                            (malloc=193504 #2293) (at peak) \n \n-                 Safepoint (reserved=8192, committed=8192)\n                            (mmap: reserved=8192, committed=8192, at peak) \n \n-           Synchronization (reserved=33800, committed=33800)\n                            (malloc=33800 #490) (at peak) \n \n-            Serviceability (reserved=17080, committed=17080)\n                            (malloc=17080 #9) (peak=17224 #11) \n \n-                 Metaspace (reserved=67155808, committed=8370016)\n                            (malloc=46944 #34) (at peak) \n                            (mmap: reserved=67108864, committed=8323072, at peak) \n \n-      String Deduplication (reserved=608, committed=608)\n                            (malloc=608 #8) (at peak) \n \n-           Object Monitors (reserved=416, committed=416)\n                            (malloc=416 #2) (at peak) \n \n-                   Unknown (reserved=0, committed=0)\n                            (mmap: reserved=0, committed=0, peak=20480) \n \n"
+    }
+  ]
+}

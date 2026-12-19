@@ -1,0 +1,195 @@
+{
+  "summary": {
+    "jar_sha256": "5e97f8ea8f7348698b2bc60089ded509c93d03bd8624e1d003f776d078285c4a",
+    "runs": 10,
+    "memory_runs": 3,
+    "startup_ms_median_classical": 291.0,
+    "peak_mib_median_classical": 171.0,
+    "startup_ms_median_nnue": 402.0,
+    "peak_mib_median_nnue": 279.2
+  },
+  "records": [
+    {
+      "kind": "startup",
+      "round": 1,
+      "evaluator": "classical",
+      "ms": 388,
+      "peak_mib": 138.2
+    },
+    {
+      "kind": "startup",
+      "round": 1,
+      "evaluator": "nnue",
+      "ms": 436,
+      "peak_mib": 160.8
+    },
+    {
+      "kind": "startup",
+      "round": 2,
+      "evaluator": "nnue",
+      "ms": 400,
+      "peak_mib": 162.3
+    },
+    {
+      "kind": "startup",
+      "round": 2,
+      "evaluator": "classical",
+      "ms": 306,
+      "peak_mib": 136.6
+    },
+    {
+      "kind": "startup",
+      "round": 3,
+      "evaluator": "classical",
+      "ms": 307,
+      "peak_mib": 137.6
+    },
+    {
+      "kind": "startup",
+      "round": 3,
+      "evaluator": "nnue",
+      "ms": 408,
+      "peak_mib": 161.3
+    },
+    {
+      "kind": "startup",
+      "round": 4,
+      "evaluator": "nnue",
+      "ms": 404,
+      "peak_mib": 161.3
+    },
+    {
+      "kind": "startup",
+      "round": 4,
+      "evaluator": "classical",
+      "ms": 289,
+      "peak_mib": 136.3
+    },
+    {
+      "kind": "startup",
+      "round": 5,
+      "evaluator": "classical",
+      "ms": 289,
+      "peak_mib": 138.0
+    },
+    {
+      "kind": "startup",
+      "round": 5,
+      "evaluator": "nnue",
+      "ms": 399,
+      "peak_mib": 159.9
+    },
+    {
+      "kind": "startup",
+      "round": 6,
+      "evaluator": "nnue",
+      "ms": 408,
+      "peak_mib": 162.1
+    },
+    {
+      "kind": "startup",
+      "round": 6,
+      "evaluator": "classical",
+      "ms": 293,
+      "peak_mib": 138.1
+    },
+    {
+      "kind": "startup",
+      "round": 7,
+      "evaluator": "classical",
+      "ms": 289,
+      "peak_mib": 138.1
+    },
+    {
+      "kind": "startup",
+      "round": 7,
+      "evaluator": "nnue",
+      "ms": 397,
+      "peak_mib": 159.0
+    },
+    {
+      "kind": "startup",
+      "round": 8,
+      "evaluator": "nnue",
+      "ms": 398,
+      "peak_mib": 160.2
+    },
+    {
+      "kind": "startup",
+      "round": 8,
+      "evaluator": "classical",
+      "ms": 303,
+      "peak_mib": 138.3
+    },
+    {
+      "kind": "startup",
+      "round": 9,
+      "evaluator": "classical",
+      "ms": 287,
+      "peak_mib": 138.0
+    },
+    {
+      "kind": "startup",
+      "round": 9,
+      "evaluator": "nnue",
+      "ms": 404,
+      "peak_mib": 162.4
+    },
+    {
+      "kind": "startup",
+      "round": 10,
+      "evaluator": "nnue",
+      "ms": 398,
+      "peak_mib": 162.2
+    },
+    {
+      "kind": "startup",
+      "round": 10,
+      "evaluator": "classical",
+      "ms": 285,
+      "peak_mib": 137.9
+    },
+    {
+      "kind": "memory",
+      "round": 1,
+      "evaluator": "classical",
+      "ms": 919,
+      "peak_mib": 171.0
+    },
+    {
+      "kind": "memory",
+      "round": 1,
+      "evaluator": "nnue",
+      "ms": 1195,
+      "peak_mib": 279.2
+    },
+    {
+      "kind": "memory",
+      "round": 2,
+      "evaluator": "nnue",
+      "ms": 1085,
+      "peak_mib": 279.7
+    },
+    {
+      "kind": "memory",
+      "round": 2,
+      "evaluator": "classical",
+      "ms": 969,
+      "peak_mib": 168.3
+    },
+    {
+      "kind": "memory",
+      "round": 3,
+      "evaluator": "classical",
+      "ms": 1029,
+      "peak_mib": 171.8
+    },
+    {
+      "kind": "memory",
+      "round": 3,
+      "evaluator": "nnue",
+      "ms": 1125,
+      "peak_mib": 276.4
+    }
+  ]
+}

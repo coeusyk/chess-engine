@@ -1,0 +1,137 @@
+{
+  "summary": {
+    "jar_sha256": "5e97f8ea8f7348698b2bc60089ded509c93d03bd8624e1d003f776d078285c4a",
+    "rounds": 1,
+    "classical-jfr_peak_mib_median": 189.5,
+    "classical-jfr_ms_median": 1341.0,
+    "nnue-jfr_peak_mib_median": 270.7,
+    "nnue-jfr_ms_median": 1532.0
+  },
+  "variants": [
+    {
+      "name": "classical-jfr",
+      "jvm": [
+        "-XX:StartFlightRecording:filename=out/{run}.jfr,settings=profile",
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [],
+      "go": "go depth 13"
+    },
+    {
+      "name": "nnue-jfr",
+      "jvm": [
+        "-XX:StartFlightRecording:filename=out/{run}.jfr,settings=profile",
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [
+        "setoption name EvalType value NNUE"
+      ],
+      "go": "go depth 13"
+    }
+  ],
+  "records": [
+    {
+      "round": 1,
+      "variant": "classical-jfr",
+      "ms": 1341,
+      "peak_mib": 189.5,
+      "ws_end_mib": 189.3,
+      "private_end_mib": 667.7,
+      "samples": [
+        [
+          133,
+          53.9,
+          623.3
+        ],
+        [
+          257,
+          79.1,
+          636.7
+        ],
+        [
+          461,
+          114.4,
+          659.9
+        ],
+        [
+          570,
+          174.8,
+          655.0
+        ],
+        [
+          928,
+          186.9,
+          666.7
+        ],
+        [
+          1053,
+          184.6,
+          664.1
+        ],
+        [
+          1271,
+          187.3,
+          667.9
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 1,
+      "variant": "nnue-jfr",
+      "ms": 1532,
+      "peak_mib": 270.7,
+      "ws_end_mib": 270.6,
+      "private_end_mib": 681.1,
+      "samples": [
+        [
+          119,
+          59.3,
+          628.0
+        ],
+        [
+          230,
+          77.6,
+          635.6
+        ],
+        [
+          435,
+          113.6,
+          659.4
+        ],
+        [
+          562,
+          176.4,
+          656.6
+        ],
+        [
+          686,
+          178.3,
+          658.6
+        ],
+        [
+          1217,
+          266.2,
+          678.3
+        ],
+        [
+          1374,
+          263.4,
+          674.4
+        ],
+        [
+          1517,
+          270.7,
+          681.3
+        ]
+      ],
+      "output": null
+    }
+  ]
+}

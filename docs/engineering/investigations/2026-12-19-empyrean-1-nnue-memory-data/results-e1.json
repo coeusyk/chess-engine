@@ -1,0 +1,1261 @@
+{
+  "summary": {
+    "jar_sha256": "5e97f8ea8f7348698b2bc60089ded509c93d03bd8624e1d003f776d078285c4a",
+    "rounds": 5,
+    "classical_peak_mib_median": 171.6,
+    "classical_ms_median": 923.0,
+    "nnue_peak_mib_median": 272.6,
+    "nnue_ms_median": 1131.0,
+    "classical-ung_peak_mib_median": 169.9,
+    "classical-ung_ms_median": 929.0,
+    "nnue-ung_peak_mib_median": 271.8,
+    "nnue-ung_ms_median": 1107.0,
+    "nnue-scalar_peak_mib_median": 185.8,
+    "nnue-scalar_ms_median": 1422.0,
+    "nnue-scalar-ung_peak_mib_median": 185.7,
+    "nnue-scalar-ung_ms_median": 1414.0
+  },
+  "variants": [
+    {
+      "name": "classical",
+      "jvm": [
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [],
+      "go": "go depth 13"
+    },
+    {
+      "name": "nnue",
+      "jvm": [
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [
+        "setoption name EvalType value NNUE"
+      ],
+      "go": "go depth 13"
+    },
+    {
+      "name": "classical-ung",
+      "jvm": [
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [
+        "ucinewgame"
+      ],
+      "go": "go depth 13"
+    },
+    {
+      "name": "nnue-ung",
+      "jvm": [
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [
+        "setoption name EvalType value NNUE",
+        "ucinewgame"
+      ],
+      "go": "go depth 13"
+    },
+    {
+      "name": "nnue-scalar",
+      "jvm": [
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [
+        "setoption name EvalType value NNUE"
+      ],
+      "go": "go depth 13"
+    },
+    {
+      "name": "nnue-scalar-ung",
+      "jvm": [
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [
+        "setoption name EvalType value NNUE",
+        "ucinewgame"
+      ],
+      "go": "go depth 13"
+    }
+  ],
+  "records": [
+    {
+      "round": 1,
+      "variant": "classical",
+      "ms": 923,
+      "peak_mib": 166.6,
+      "ws_end_mib": 165.0,
+      "private_end_mib": 640.3,
+      "samples": [
+        [
+          120,
+          51.5,
+          606.2
+        ],
+        [
+          244,
+          128.9,
+          613.0
+        ],
+        [
+          681,
+          162.6,
+          638.1
+        ],
+        [
+          856,
+          164.0,
+          639.7
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 1,
+      "variant": "nnue",
+      "ms": 1081,
+      "peak_mib": 272.0,
+      "ws_end_mib": 267.8,
+      "private_end_mib": 653.0,
+      "samples": [
+        [
+          106,
+          49.6,
+          604.3
+        ],
+        [
+          218,
+          127.6,
+          611.4
+        ],
+        [
+          926,
+          271.3,
+          656.5
+        ],
+        [
+          1034,
+          263.3,
+          648.2
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 1,
+      "variant": "classical-ung",
+      "ms": 912,
+      "peak_mib": 169.2,
+      "ws_end_mib": 160.0,
+      "private_end_mib": 635.9,
+      "samples": [
+        [
+          107,
+          48.3,
+          604.2
+        ],
+        [
+          218,
+          125.7,
+          611.0
+        ],
+        [
+          673,
+          168.2,
+          644.6
+        ],
+        [
+          861,
+          159.8,
+          635.9
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 1,
+      "variant": "nnue-ung",
+      "ms": 1048,
+      "peak_mib": 271.8,
+      "ws_end_mib": 269.0,
+      "private_end_mib": 653.8,
+      "samples": [
+        [
+          103,
+          49.6,
+          604.7
+        ],
+        [
+          215,
+          126.5,
+          611.9
+        ],
+        [
+          811,
+          265.8,
+          651.0
+        ],
+        [
+          1031,
+          268.2,
+          653.1
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 1,
+      "variant": "nnue-scalar",
+      "ms": 1452,
+      "peak_mib": 186.7,
+      "ws_end_mib": 172.1,
+      "private_end_mib": 644.5,
+      "samples": [
+        [
+          112,
+          51.1,
+          606.7
+        ],
+        [
+          237,
+          131.2,
+          615.1
+        ],
+        [
+          645,
+          180.6,
+          654.6
+        ],
+        [
+          770,
+          170.6,
+          644.0
+        ],
+        [
+          894,
+          179.9,
+          653.2
+        ],
+        [
+          1053,
+          177.4,
+          650.4
+        ],
+        [
+          1257,
+          172.0,
+          644.6
+        ],
+        [
+          1367,
+          172.1,
+          644.6
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 1,
+      "variant": "nnue-scalar-ung",
+      "ms": 1423,
+      "peak_mib": 185.7,
+      "ws_end_mib": 170.8,
+      "private_end_mib": 642.2,
+      "samples": [
+        [
+          116,
+          51.6,
+          606.2
+        ],
+        [
+          227,
+          128.2,
+          613.6
+        ],
+        [
+          651,
+          177.6,
+          650.8
+        ],
+        [
+          776,
+          172.4,
+          645.2
+        ],
+        [
+          980,
+          181.2,
+          653.7
+        ],
+        [
+          1091,
+          170.2,
+          642.0
+        ],
+        [
+          1202,
+          172.4,
+          644.2
+        ],
+        [
+          1312,
+          176.0,
+          648.3
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "nnue",
+      "ms": 1071,
+      "peak_mib": 272.6,
+      "ws_end_mib": 269.1,
+      "private_end_mib": 654.3,
+      "samples": [
+        [
+          106,
+          50.1,
+          604.9
+        ],
+        [
+          215,
+          127.6,
+          611.5
+        ],
+        [
+          1033,
+          264.6,
+          649.6
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "classical-ung",
+      "ms": 943,
+      "peak_mib": 171.2,
+      "ws_end_mib": 167.8,
+      "private_end_mib": 643.0,
+      "samples": [
+        [
+          110,
+          50.4,
+          605.2
+        ],
+        [
+          222,
+          126.5,
+          610.8
+        ],
+        [
+          678,
+          161.9,
+          638.3
+        ],
+        [
+          870,
+          162.2,
+          637.4
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "nnue-ung",
+      "ms": 1107,
+      "peak_mib": 268.9,
+      "ws_end_mib": 265.0,
+      "private_end_mib": 654.1,
+      "samples": [
+        [
+          114,
+          51.3,
+          605.8
+        ],
+        [
+          223,
+          126.8,
+          610.8
+        ],
+        [
+          916,
+          267.7,
+          656.8
+        ],
+        [
+          1026,
+          259.6,
+          648.1
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "nnue-scalar",
+      "ms": 1421,
+      "peak_mib": 186.1,
+      "ws_end_mib": 170.6,
+      "private_end_mib": 642.7,
+      "samples": [
+        [
+          109,
+          50.2,
+          605.4
+        ],
+        [
+          219,
+          130.1,
+          614.9
+        ],
+        [
+          628,
+          176.8,
+          651.4
+        ],
+        [
+          755,
+          175.8,
+          649.2
+        ],
+        [
+          866,
+          177.8,
+          651.0
+        ],
+        [
+          992,
+          180.0,
+          653.1
+        ],
+        [
+          1229,
+          171.8,
+          644.0
+        ],
+        [
+          1354,
+          178.1,
+          650.7
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "nnue-scalar-ung",
+      "ms": 1433,
+      "peak_mib": 185.7,
+      "ws_end_mib": 170.5,
+      "private_end_mib": 642.0,
+      "samples": [
+        [
+          122,
+          51.5,
+          606.2
+        ],
+        [
+          232,
+          128.7,
+          612.9
+        ],
+        [
+          640,
+          176.7,
+          649.7
+        ],
+        [
+          783,
+          172.3,
+          645.6
+        ],
+        [
+          984,
+          176.8,
+          649.9
+        ],
+        [
+          1187,
+          171.9,
+          643.6
+        ],
+        [
+          1297,
+          179.2,
+          651.3
+        ],
+        [
+          1409,
+          170.5,
+          642.1
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "classical",
+      "ms": 867,
+      "peak_mib": 172.8,
+      "ws_end_mib": 169.5,
+      "private_end_mib": 645.3,
+      "samples": [
+        [
+          115,
+          51.1,
+          605.7
+        ],
+        [
+          224,
+          126.3,
+          610.3
+        ],
+        [
+          648,
+          166.5,
+          643.1
+        ],
+        [
+          821,
+          164.2,
+          639.8
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 3,
+      "variant": "classical-ung",
+      "ms": 912,
+      "peak_mib": 172.8,
+      "ws_end_mib": 162.1,
+      "private_end_mib": 636.9,
+      "samples": [
+        [
+          115,
+          52.0,
+          606.4
+        ],
+        [
+          226,
+          126.4,
+          610.3
+        ],
+        [
+          668,
+          172.8,
+          649.1
+        ],
+        [
+          874,
+          162.0,
+          637.0
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 3,
+      "variant": "nnue-ung",
+      "ms": 1153,
+      "peak_mib": 270.8,
+      "ws_end_mib": 269.2,
+      "private_end_mib": 657.8,
+      "samples": [
+        [
+          102,
+          49.8,
+          604.9
+        ],
+        [
+          214,
+          127.3,
+          612.7
+        ],
+        [
+          826,
+          267.6,
+          658.1
+        ],
+        [
+          982,
+          261.7,
+          650.7
+        ],
+        [
+          1122,
+          266.7,
+          655.5
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 3,
+      "variant": "nnue-scalar",
+      "ms": 1401,
+      "peak_mib": 185.8,
+      "ws_end_mib": 169.7,
+      "private_end_mib": 641.9,
+      "samples": [
+        [
+          111,
+          50.5,
+          605.5
+        ],
+        [
+          222,
+          131.3,
+          615.4
+        ],
+        [
+          643,
+          178.2,
+          651.5
+        ],
+        [
+          784,
+          169.2,
+          643.3
+        ],
+        [
+          972,
+          170.9,
+          643.5
+        ],
+        [
+          1082,
+          169.1,
+          641.5
+        ],
+        [
+          1191,
+          171.1,
+          643.5
+        ],
+        [
+          1301,
+          177.1,
+          649.9
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 3,
+      "variant": "nnue-scalar-ung",
+      "ms": 1412,
+      "peak_mib": 182.5,
+      "ws_end_mib": 172.1,
+      "private_end_mib": 644.3,
+      "samples": [
+        [
+          118,
+          49.7,
+          604.9
+        ],
+        [
+          243,
+          129.9,
+          614.3
+        ],
+        [
+          668,
+          176.7,
+          650.4
+        ],
+        [
+          780,
+          177.5,
+          651.3
+        ],
+        [
+          983,
+          178.0,
+          651.2
+        ],
+        [
+          1093,
+          177.0,
+          650.0
+        ],
+        [
+          1220,
+          171.9,
+          644.3
+        ],
+        [
+          1331,
+          172.0,
+          644.3
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 3,
+      "variant": "classical",
+      "ms": 919,
+      "peak_mib": 170.8,
+      "ws_end_mib": 167.9,
+      "private_end_mib": 643.6,
+      "samples": [
+        [
+          106,
+          50.3,
+          605.3
+        ],
+        [
+          216,
+          128.0,
+          612.0
+        ],
+        [
+          671,
+          161.9,
+          638.2
+        ],
+        [
+          874,
+          164.0,
+          639.6
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 3,
+      "variant": "nnue",
+      "ms": 1138,
+      "peak_mib": 271.7,
+      "ws_end_mib": 267.8,
+      "private_end_mib": 657.0,
+      "samples": [
+        [
+          113,
+          50.7,
+          605.3
+        ],
+        [
+          222,
+          129.1,
+          612.4
+        ],
+        [
+          915,
+          271.7,
+          660.7
+        ],
+        [
+          1070,
+          267.8,
+          657.2
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 4,
+      "variant": "nnue-ung",
+      "ms": 1095,
+      "peak_mib": 271.9,
+      "ws_end_mib": 269.1,
+      "private_end_mib": 658.0,
+      "samples": [
+        [
+          126,
+          52.2,
+          606.1
+        ],
+        [
+          251,
+          128.2,
+          610.8
+        ],
+        [
+          906,
+          271.6,
+          661.2
+        ],
+        [
+          1017,
+          263.2,
+          651.9
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 4,
+      "variant": "nnue-scalar",
+      "ms": 1461,
+      "peak_mib": 183.6,
+      "ws_end_mib": 169.6,
+      "private_end_mib": 641.0,
+      "samples": [
+        [
+          112,
+          50.5,
+          605.4
+        ],
+        [
+          222,
+          129.8,
+          613.2
+        ],
+        [
+          658,
+          175.9,
+          649.3
+        ],
+        [
+          782,
+          179.9,
+          652.3
+        ],
+        [
+          893,
+          175.9,
+          649.6
+        ],
+        [
+          1001,
+          177.4,
+          650.9
+        ],
+        [
+          1111,
+          168.6,
+          640.5
+        ],
+        [
+          1252,
+          170.6,
+          642.6
+        ],
+        [
+          1361,
+          176.4,
+          648.2
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 4,
+      "variant": "nnue-scalar-ung",
+      "ms": 1414,
+      "peak_mib": 182.6,
+      "ws_end_mib": 169.4,
+      "private_end_mib": 641.1,
+      "samples": [
+        [
+          102,
+          49.6,
+          605.1
+        ],
+        [
+          212,
+          128.2,
+          613.3
+        ],
+        [
+          634,
+          176.2,
+          649.2
+        ],
+        [
+          776,
+          170.2,
+          643.4
+        ],
+        [
+          980,
+          179.4,
+          651.9
+        ],
+        [
+          1091,
+          168.7,
+          640.3
+        ],
+        [
+          1217,
+          170.0,
+          641.5
+        ],
+        [
+          1326,
+          177.0,
+          649.0
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 4,
+      "variant": "classical",
+      "ms": 1021,
+      "peak_mib": 171.6,
+      "ws_end_mib": 165.0,
+      "private_end_mib": 640.9,
+      "samples": [
+        [
+          117,
+          51.7,
+          606.1
+        ],
+        [
+          226,
+          127.0,
+          610.6
+        ],
+        [
+          670,
+          161.6,
+          638.2
+        ],
+        [
+          781,
+          168.3,
+          644.8
+        ],
+        [
+          922,
+          167.5,
+          643.6
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 4,
+      "variant": "nnue",
+      "ms": 1192,
+      "peak_mib": 273.0,
+      "ws_end_mib": 270.4,
+      "private_end_mib": 656.0,
+      "samples": [
+        [
+          112,
+          50.8,
+          605.7
+        ],
+        [
+          222,
+          128.6,
+          612.1
+        ],
+        [
+          813,
+          269.4,
+          655.0
+        ],
+        [
+          922,
+          271.9,
+          657.1
+        ],
+        [
+          1031,
+          262.7,
+          647.5
+        ],
+        [
+          1141,
+          270.4,
+          656.2
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 4,
+      "variant": "classical-ung",
+      "ms": 929,
+      "peak_mib": 167.0,
+      "ws_end_mib": 158.7,
+      "private_end_mib": 634.6,
+      "samples": [
+        [
+          109,
+          50.5,
+          605.4
+        ],
+        [
+          217,
+          126.0,
+          611.1
+        ],
+        [
+          653,
+          163.1,
+          639.3
+        ],
+        [
+          840,
+          163.9,
+          640.0
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 5,
+      "variant": "nnue-scalar",
+      "ms": 1422,
+      "peak_mib": 184.2,
+      "ws_end_mib": 170.8,
+      "private_end_mib": 642.3,
+      "samples": [
+        [
+          115,
+          51.1,
+          605.7
+        ],
+        [
+          226,
+          131.2,
+          614.6
+        ],
+        [
+          616,
+          177.0,
+          649.9
+        ],
+        [
+          742,
+          174.1,
+          647.2
+        ],
+        [
+          853,
+          180.4,
+          653.5
+        ],
+        [
+          978,
+          171.7,
+          643.7
+        ],
+        [
+          1086,
+          170.2,
+          642.1
+        ],
+        [
+          1197,
+          171.8,
+          643.4
+        ],
+        [
+          1306,
+          178.5,
+          650.6
+        ],
+        [
+          1417,
+          170.8,
+          642.3
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 5,
+      "variant": "nnue-scalar-ung",
+      "ms": 1400,
+      "peak_mib": 186.0,
+      "ws_end_mib": 170.8,
+      "private_end_mib": 642.6,
+      "samples": [
+        [
+          104,
+          49.9,
+          605.1
+        ],
+        [
+          214,
+          125.8,
+          611.5
+        ],
+        [
+          641,
+          180.2,
+          655.4
+        ],
+        [
+          766,
+          171.2,
+          644.9
+        ],
+        [
+          985,
+          170.9,
+          643.2
+        ],
+        [
+          1205,
+          171.8,
+          644.2
+        ],
+        [
+          1331,
+          179.1,
+          651.6
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 5,
+      "variant": "classical",
+      "ms": 933,
+      "peak_mib": 171.6,
+      "ws_end_mib": 169.1,
+      "private_end_mib": 645.0,
+      "samples": [
+        [
+          102,
+          49.8,
+          604.8
+        ],
+        [
+          212,
+          126.4,
+          611.7
+        ],
+        [
+          651,
+          171.2,
+          646.9
+        ],
+        [
+          857,
+          161.8,
+          637.4
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 5,
+      "variant": "nnue",
+      "ms": 1131,
+      "peak_mib": 276.9,
+      "ws_end_mib": 275.0,
+      "private_end_mib": 660.4,
+      "samples": [
+        [
+          113,
+          50.8,
+          605.4
+        ],
+        [
+          222,
+          129.9,
+          613.2
+        ],
+        [
+          901,
+          275.9,
+          661.0
+        ],
+        [
+          1026,
+          272.1,
+          659.4
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 5,
+      "variant": "classical-ung",
+      "ms": 1032,
+      "peak_mib": 169.9,
+      "ws_end_mib": 161.3,
+      "private_end_mib": 636.9,
+      "samples": [
+        [
+          111,
+          51.3,
+          605.9
+        ],
+        [
+          237,
+          126.7,
+          610.3
+        ],
+        [
+          676,
+          160.8,
+          636.8
+        ],
+        [
+          786,
+          168.5,
+          644.5
+        ],
+        [
+          990,
+          168.7,
+          644.6
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 5,
+      "variant": "nnue-ung",
+      "ms": 1129,
+      "peak_mib": 272.9,
+      "ws_end_mib": 268.5,
+      "private_end_mib": 653.9,
+      "samples": [
+        [
+          115,
+          51.9,
+          606.4
+        ],
+        [
+          225,
+          127.5,
+          611.7
+        ],
+        [
+          820,
+          266.1,
+          651.2
+        ],
+        [
+          931,
+          271.4,
+          656.6
+        ],
+        [
+          1041,
+          262.3,
+          646.9
+        ]
+      ],
+      "output": null
+    }
+  ]
+}

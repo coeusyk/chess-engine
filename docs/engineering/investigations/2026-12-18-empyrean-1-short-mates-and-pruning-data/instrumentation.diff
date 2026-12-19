@@ -1,0 +1,224 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+index c091e18e..27bbd6b0 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -1184,6 +1184,43 @@ public class Searcher {
+         return null;
+     }
+ 
++    // ---- DIAGNOSTIC TRACE (investigation only, never committed): records search decisions, changes none. ----
++    static final String TRACE_ROOT = System.getProperty("diag.trace.root");
++    static final int TRACE_MAX_PLY = Integer.getInteger("diag.trace.maxPly", 4);
++    static final java.util.Set<Integer> TRACE_ITERS = new java.util.HashSet<>();
++    static final boolean TRACE_ROOTS = Boolean.getBoolean("diag.trace.roots");
++    static {
++        String it = System.getProperty("diag.trace.iters", "");
++        for (String s : it.split(",")) if (!s.isBlank()) TRACE_ITERS.add(Integer.parseInt(s.trim()));
++    }
++    private int traceIter;
++    private int tracePass;
++    private boolean traceSubtree;
++    private final int[] traceMove = new int[MAX_PLY + 64];
++
++    static String traceUci(int packed) {
++        if (packed == 0) return "null";
++        int f = Move.from(packed), t = Move.to(packed);
++        String s = "" + (char) ('a' + f % 8) + (8 - f / 8) + (char) ('a' + t % 8) + (8 - t / 8);
++        String r = Move.reactionOf(packed);
++        return r != null && r.startsWith("promote-") ? s + r.charAt(8) : s;
++    }
++
++    private boolean traced(int ply) {
++        return traceSubtree && ply <= TRACE_MAX_PLY;
++    }
++
++    private String tracePath(int ply) {
++        StringBuilder sb = new StringBuilder();
++        for (int p = 0; p < ply; p++) sb.append(p == 0 ? "" : "-").append(traceUci(traceMove[p]));
++        return sb.toString();
++    }
++
++    private void trace(int ply, String what) {
++        System.err.println("T it=" + traceIter + " pass=" + tracePass + " ply=" + ply + " path=" + tracePath(ply) + " " + what);
++    }
++    // ---- END DIAGNOSTIC TRACE ----
++
+     private RootResult searchRoot(
+             Board board,
+             int depth,
+@@ -1194,6 +1231,12 @@ public class Searcher {
+             int maxCheckExtensions,
+             List<Move> excludedRootMoves
+     ) {
++        traceIter = depth;
++        tracePass++;
++        if (TRACE_ROOTS && TRACE_ITERS.contains(depth)) {
++            System.err.println("R it=" + depth + " pass=" + tracePass + " window=" + rootAlpha + "," + rootBeta
++                    + " consumed=" + (nodeBudget == null ? -1 : nodeBudget.nodesConsumed()));
++        }
+         ArrayList<Move> moves = rootMoveList;
+         moves.clear();
+         new MovesGenerator(board, moves);
+@@ -1259,6 +1302,10 @@ public class Searcher {
+             }
+ 
+             if (ACCT) acctRootMakes++;
++            traceMove[0] = move.pack();
++            traceSubtree = TRACE_ROOT != null && TRACE_ITERS.contains(depth) && TRACE_ROOT.equals(traceUci(move.pack()));
++            long traceConsumedBefore = nodeBudget == null ? -1 : nodeBudget.nodesConsumed();
++            int traceAlphaBefore = alpha;
+             board.makeMove(move);
+             evaluator.onMake(board, move.pack(), board.lastCapturedPiece());
+             boolean fullWindowResearch = false;
+@@ -1318,6 +1365,12 @@ public class Searcher {
+             }
+             evaluator.onUnmake();
+             board.unmakeMove();
++            if (TRACE_ROOTS && TRACE_ITERS.contains(depth)) {
++                System.err.println("R it=" + depth + " pass=" + tracePass + " idx=" + rootMoveIndex + " move=" + traceUci(move.pack())
++                        + " alpha=" + traceAlphaBefore + " beta=" + beta + " score=" + score + " research=" + fullWindowResearch
++                        + " aborted=" + aborted + " consumed=" + (nodeBudget == null ? -1 : nodeBudget.nodesConsumed() - traceConsumedBefore));
++            }
++            traceSubtree = false;
+             rootMoveIndex++;
+ 
+             if (aborted) {
+@@ -1405,8 +1458,11 @@ public class Searcher {
+         if ((nodeBudget != null && !nodeBudget.tryConsume()) || shouldStopHard.getAsBoolean()) {
+             aborted = true;
+             if (ACCT) acctAbortReturns++;
++            if (traced(ply)) trace(ply, "exit=ABORT");
+             return alpha;
+         }
++        final boolean tr = traced(ply);
++        final String trHead = tr ? "d=" + depth + " a=" + alpha + " b=" + beta + " pv=" + (isPvNode ? 1 : 0) : null;
+ 
+         // Draw detection: return a contempt-adjusted score for avoidable draws, 0 for genuine draws.
+         // (Skip at root so searchRoot always returns a bestMove, never a raw draw score.)
+@@ -1459,7 +1515,9 @@ public class Searcher {
+                 matingThreatExtensionsApplied++;
+             } else {
+                 if (ACCT) acctHorizonToQ++;
+-                return quiescence(board, alpha, beta, ply, 0, shouldStopHard);
++                int traceQ = quiescence(board, alpha, beta, ply, 0, shouldStopHard);
++                if (tr) trace(ply, trHead + " exit=HORIZON q=" + traceQ + " check=" + sideToMoveInCheck);
++                return traceQ;
+             }
+         }
+ 
+@@ -1483,6 +1541,8 @@ public class Searcher {
+         if (ttScore != null && !(isPvNode && ttScore > alpha && ttScore < beta)) {
+             ttHits++;
+             if (ACCT) acctTtCuts++;
++            if (tr) trace(ply, trHead + " ed=" + effectiveDepth + " exit=TT score=" + ttScore + " ttDepth=" + TranspositionTable.depthOf(ttData)
++                    + " bound=" + TranspositionTable.boundOf(ttData) + " ttMove=" + traceUci(TranspositionTable.bestMoveOf(ttData)));
+             return ttScore;
+         }
+ 
+@@ -1530,6 +1590,7 @@ public class Searcher {
+                 sideToMoveInCheck, inSingularitySearch, improving && ply > 2, staticEval);
+         if (reverseFutilityScore != NO_REVERSE_FUTILITY_CUT) {
+             if (ACCT) acctRfpCuts++;
++            if (tr) trace(ply, trHead + " ed=" + effectiveDepth + " se=" + staticEval + " raw=" + staticEvalRaw + " exit=RFP score=" + reverseFutilityScore);
+             return reverseFutilityScore;
+         }
+ 
+@@ -1542,6 +1603,7 @@ public class Searcher {
+             }
+ 
+             if (qScore <= alpha) {
++                if (tr) trace(ply, trHead + " ed=" + effectiveDepth + " se=" + staticEval + " exit=RAZOR q=" + qScore);
+                 if (ACCT) acctRazorReturns++;
+                 if (instrumentationEnabled && !isPvNode) phase21NonPvRazoringReturns++;
+                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
+@@ -1555,6 +1617,7 @@ public class Searcher {
+                 sideToMoveInCheck, staticEval)) {
+             int nullReduction = effectiveDepth > 6 ? 3 : 2;
+             if (ACCT) acctNullMakes++;
++            traceMove[ply] = 0;
+             Board.NullMoveState nullMoveState = board.makeNullMove();
+             evaluator.onMakeNull();
+             int nullScore = -alphaBeta(
+@@ -1580,8 +1643,10 @@ public class Searcher {
+             if (nullScore >= beta) {
+                 nullMoveCutoffs++;
+                 if (ACCT) acctNullCuts++;
++                if (tr) trace(ply, trHead + " ed=" + effectiveDepth + " se=" + staticEval + " exit=NULLCUT null=" + nullScore);
+                 return beta;
+             }
++            if (tr) trace(ply, trHead + " ed=" + effectiveDepth + " se=" + staticEval + " null-tried=" + nullScore);
+         }
+ 
+         nodesVisited++;
+@@ -1597,8 +1662,11 @@ public class Searcher {
+ 
+         if (moveCount == 0) {
+             leafNodes++;
++            if (tr) trace(ply, trHead + " exit=TERMINAL score=" + evaluateTerminal(board, ply));
+             return evaluateTerminal(board, ply);
+         }
++        if (tr) trace(ply, trHead + " ed=" + effectiveDepth + " se=" + staticEval + " raw=" + staticEvalRaw + " check=" + sideToMoveInCheck
++                + " improving=" + improving + " moves=" + moveCount + " ttMove=" + traceUci(ttMoveInt == Move.NONE ? 0 : ttMoveInt) + " exit=EXPAND");
+ 
+         int singularMoveToExtend = Move.NONE;
+         if (ttScoreUsable && canAttemptSingularity(effectiveDepth, ttData, inSingularitySearch, sideToMoveInCheck, alpha, beta)) {
+@@ -1663,6 +1731,7 @@ public class Searcher {
+                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
+                     phase21WideLosingCaptureSkips++;
+                 }
++                if (tr) trace(ply, "  move=" + traceUci(move) + " idx=" + moveIndex + " skip=SEE");
+                 moveIndex++;
+                 continue;
+             }
+@@ -1673,6 +1742,7 @@ public class Searcher {
+                         isKiller, isTtMove, alpha, beta, bestScore, moverHasNonPawnMaterial)
+                         && !board.givesCheck(move)) {
+                     lmpSkips++;
++                    if (tr) trace(ply, "  move=" + traceUci(move) + " idx=" + moveIndex + " skip=LMP");
+                     moveIndex++;
+                     continue;
+                 }
+@@ -1693,11 +1763,14 @@ public class Searcher {
+                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
+                     phase21WideFutilitySkips++;
+                 }
++                if (tr) trace(ply, "  move=" + traceUci(move) + " idx=" + moveIndex + " skip=FUTILITY se=" + staticEval + " alpha=" + alpha);
+                 moveIndex++;
+                 continue;
+             }
+ 
+             if (ACCT) acctAbMakes++;
++            traceMove[ply] = move;
++            int traceAlphaAtMove = alpha;
+             board.makeMove(move);
+             evaluator.onMake(board, move, board.lastCapturedPiece());
+ 
+@@ -1847,6 +1920,9 @@ public class Searcher {
+ 
+             evaluator.onUnmake();
+             board.unmakeMove();
++            if (tr) trace(ply, "  move=" + traceUci(move) + " idx=" + moveIndex + " child=" + childDepth
++                    + (lmrMove ? " lmr=" + Math.max(1, childDepth - (lmrReductions[Math.min(effectiveDepth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)] + (improving ? 0 : 1))) : "")
++                    + " alpha=" + traceAlphaAtMove + " score=" + score + " full=" + fullWindowResearch + (aborted ? " ABORTED" : ""));
+             moveIndex++;
+ 
+             if (aborted) {
+@@ -1889,8 +1965,10 @@ public class Searcher {
+         }
+ 
+         if (bestScore == -INF) {
++            if (tr) trace(ply, trHead + " exit=ALLPRUNED return=" + alpha);
+             return alpha;
+         }
++        if (tr) trace(ply, trHead + " exit=END best=" + traceUci(bestMove) + " score=" + bestScore);
+ 
+         if (!aborted && bestScore != -INF) {
+             TTBound bound = resolveBound(bestScore, alphaOrig, beta);
+@@ -2160,6 +2238,7 @@ public class Searcher {
+ 
+             searchedAlternative = true;
+             if (ACCT) acctSingularMakes++;
++            traceMove[ply] = move;
+             board.makeMove(move);
+             evaluator.onMake(board, move, board.lastCapturedPiece());
+             int score = -alphaBeta(

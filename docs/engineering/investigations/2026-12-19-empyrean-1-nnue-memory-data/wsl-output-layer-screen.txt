@@ -1,0 +1,23 @@
+WSL screen of two output-layer variants against the production head 0a1abb9d (2026-12-19). Diagnostic only.
+Command per run: java --add-modules jdk.incubator.vector -jar <jar> --bench 13 --eval-type NNUE --eval-file empyrean-1.nnue
+Jars: base = 0a1abb9d unchanged; scalardot = vectorDot forced false (the long reference loop dotCreluScalar);
+intdot = vectorDot forced false and the scalar branch calling an int-accumulating loop (output-layer-variants.diff).
+Runs alternate within each round. Every run searched 4,511,289 nodes.
+
+Screen 1 (scalardot)
+1 base       11516 ms
+1 scalardot  25281 ms
+2 scalardot  24490 ms
+2 base       11330 ms
+3 base       12451 ms
+3 scalardot  24720 ms
+median base 11516, scalardot 24720, ratio 2.15
+
+Screen 2 (intdot)
+1 base       12203 ms
+1 intdot     18402 ms
+2 base       12281 ms
+2 intdot     18236 ms
+3 base       12287 ms
+3 intdot     18814 ms
+median base 12281, intdot 18402, ratio 1.50

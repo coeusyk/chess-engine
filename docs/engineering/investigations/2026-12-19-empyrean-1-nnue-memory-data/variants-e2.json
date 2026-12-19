@@ -1,0 +1,5 @@
+[
+ {"name":"classical-30s","jvm":["--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":[],"go":"go movetime 30000"},
+ {"name":"nnue-30s","jvm":["--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":["setoption name EvalType value NNUE"],"go":"go movetime 30000"},
+ {"name":"nnue-scalar-30s","jvm":["-jar", "../assets/candidate-6c6ade41.jar"],"commands":["setoption name EvalType value NNUE"],"go":"go movetime 30000"}
+]
