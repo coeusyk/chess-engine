@@ -1,0 +1,8 @@
+[
+ {"name":"classical-c1","jvm":["-XX:TieredStopAtLevel=1","--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":[],"go":"go depth 13"},
+ {"name":"nnue-c1","jvm":["-XX:TieredStopAtLevel=1","--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":["setoption name EvalType value NNUE"],"go":"go depth 13"},
+ {"name":"classical-xmn32","jvm":["-Xmn32m","--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":[],"go":"go depth 13"},
+ {"name":"nnue-xmn32","jvm":["-Xmn32m","--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":["setoption name EvalType value NNUE"],"go":"go depth 13"},
+ {"name":"classical-xms188","jvm":["-Xms188m","--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":[],"go":"go depth 13"},
+ {"name":"nnue-xms188","jvm":["-Xms188m","--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":["setoption name EvalType value NNUE"],"go":"go depth 13"}
+]

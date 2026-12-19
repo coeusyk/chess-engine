@@ -1,0 +1,8 @@
+[
+ {"name":"classical-nmt","jvm":["-XX:NativeMemoryTracking=summary", "-XX:+UnlockDiagnosticVMOptions", "-XX:+PrintNMTStatistics","--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":[],"go":"go depth 13","keep_output":true},
+ {"name":"nnue-nmt","jvm":["-XX:NativeMemoryTracking=summary", "-XX:+UnlockDiagnosticVMOptions", "-XX:+PrintNMTStatistics","--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":["setoption name EvalType value NNUE"],"go":"go depth 13","keep_output":true},
+ {"name":"nnue-scalar-nmt","jvm":["-XX:NativeMemoryTracking=summary", "-XX:+UnlockDiagnosticVMOptions", "-XX:+PrintNMTStatistics","-jar", "../assets/candidate-6c6ade41.jar"],"commands":["setoption name EvalType value NNUE"],"go":"go depth 13","keep_output":true},
+ {"name":"classical-gc","jvm":["-Xlog:gc*,gc+heap+exit:file=out/gc-{run}.log","--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":[],"go":"go depth 13"},
+ {"name":"nnue-gc","jvm":["-Xlog:gc*,gc+heap+exit:file=out/gc-{run}.log","--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":["setoption name EvalType value NNUE"],"go":"go depth 13"},
+ {"name":"nnue-scalar-gc","jvm":["-Xlog:gc*,gc+heap+exit:file=out/gc-{run}.log","-jar", "../assets/candidate-6c6ade41.jar"],"commands":["setoption name EvalType value NNUE"],"go":"go depth 13"}
+]

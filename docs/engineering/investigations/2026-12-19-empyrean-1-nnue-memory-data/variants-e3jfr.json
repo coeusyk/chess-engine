@@ -1,0 +1,4 @@
+[
+ {"name":"classical-jfr","jvm":["-XX:StartFlightRecording:filename=out/{run}.jfr,settings=profile","--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":[],"go":"go depth 13"},
+ {"name":"nnue-jfr","jvm":["-XX:StartFlightRecording:filename=out/{run}.jfr,settings=profile","--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":["setoption name EvalType value NNUE"],"go":"go depth 13"}
+]

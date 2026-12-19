@@ -1,0 +1,8 @@
+[
+  {"name": "classical", "jvm": ["--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"], "commands": [], "go": "go depth 13"},
+  {"name": "nnue", "jvm": ["--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"], "commands": ["setoption name EvalType value NNUE"], "go": "go depth 13"},
+  {"name": "classical-ung", "jvm": ["--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"], "commands": ["ucinewgame"], "go": "go depth 13"},
+  {"name": "nnue-ung", "jvm": ["--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"], "commands": ["setoption name EvalType value NNUE", "ucinewgame"], "go": "go depth 13"},
+  {"name": "nnue-scalar", "jvm": ["-jar", "../assets/candidate-6c6ade41.jar"], "commands": ["setoption name EvalType value NNUE"], "go": "go depth 13"},
+  {"name": "nnue-scalar-ung", "jvm": ["-jar", "../assets/candidate-6c6ade41.jar"], "commands": ["setoption name EvalType value NNUE", "ucinewgame"], "go": "go depth 13"}
+]

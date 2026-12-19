@@ -1,0 +1,28 @@
+nnue-jfr-r1.jfr: 228 allocation samples, total sampled weight 269.4 MiB
+by time from the first sample (s): 0.0: 21.7, 0.1: 2.6, 0.2: 68.4, 0.3: 0.9, 0.4: 9.3, 0.5: 12.8, 0.6: 153.6
+by class (MiB): [S 140.3, [J 69.8, [Ljava/util/concurrent/ConcurrentHashMap$Node; 20.5, [I 19.8, [B 7.0, jdk/incubator/vector/Int512Vector 4.1
+by engine call site (MiB):
+    129.8  NnueAccumulatorVectorOps.dotCrelu:78 <- NnueEvaluator.networkScore:255 <- NnueEvaluator.evaluate:226
+     64.0  TranspositionTable.resize:130 <- TranspositionTable.<init>:108 <- UciApplication.<init>:96
+     25.6  (no engine frame in 30)
+     12.7  NnueAccumulatorVectorOps.dotCrelu:80 <- NnueEvaluator.networkScore:255 <- NnueEvaluator.evaluate:226
+      4.3  NnueAccumulatorVectorOps.product:97 <- NnueAccumulatorVectorOps.dotCrelu:78 <- NnueEvaluator.networkScore:255
+      3.3  NnueAccumulatorVectorOps.dotCrelu:81 <- NnueEvaluator.networkScore:255 <- NnueEvaluator.evaluate:226
+      3.1  NnueAccumulatorVectorOps.product:96 <- NnueAccumulatorVectorOps.dotCrelu:78 <- NnueEvaluator.networkScore:255
+      2.6  NnueAccumulatorVectorOps.product:97 <- NnueAccumulatorVectorOps.dotCrelu:80 <- NnueEvaluator.networkScore:255
+GC heap summaries (s from the first sample, when, heap used MiB): (0.50, Before GC, 108.0), (0.51, After GC, 76.4), (0.57, Before GC, 144.4), (0.57, After GC, 76.8)
+
+classical-jfr-r1.jfr: 57 allocation samples, total sampled weight 99.5 MiB
+by time from the first sample (s): 0.0: 21.7, 0.1: 2.9, 0.2: 68.9, 0.3: 5.3
+by class (MiB): [J 69.1, [Ljava/util/concurrent/ConcurrentHashMap$Node; 20.5, [B 4.7, jdk/internal/org/objectweb/asm/SymbolTable$Entry 0.6, [Ljdk/internal/org/objectweb/asm/SymbolTable$Entry; 0.6, coeusyk/game/chess/core/models/Board$NullMoveState 0.6
+by engine call site (MiB):
+     64.4  TranspositionTable.resize:130 <- TranspositionTable.<init>:108 <- UciApplication.<init>:96
+     25.9  (no engine frame in 30)
+      1.1  UciApplication.<clinit>:40
+      1.0  Evaluator.setPawnHashSizeMb:131 <- Evaluator.<init>:114 <- Evaluator.<init>:108
+      1.0  TranspositionTable.resize:130 <- TranspositionTable.<init>:108 <- TranspositionTable.<init>:102
+      1.0  Evaluator.setPawnHashSizeMb:131 <- ClassicalEvaluator.setPawnHashSizeMb:21 <- Searcher.setPawnHashSizeMb:535
+      0.9  MagicBitboards.enumerateBlockers:163 <- MagicBitboards.initAttackTables:99 <- MagicBitboards.<clinit>:63
+      0.5  MagicBitboards.initAttackTables:98 <- MagicBitboards.<clinit>:63 <- MovesGenerator.generateSlidingMoves:296
+GC heap summaries (s from the first sample, when, heap used MiB): 
+

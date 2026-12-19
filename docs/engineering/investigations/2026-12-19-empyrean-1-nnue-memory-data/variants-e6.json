@@ -1,0 +1,5 @@
+[
+ {"name":"base-classical","jvm":["--add-modules","jdk.incubator.vector","-jar","assets/base-0a1abb9d.jar"],"commands":[],"go":"go depth 13"},
+ {"name":"base-nnue","jvm":["--add-modules","jdk.incubator.vector","-jar","assets/base-0a1abb9d.jar"],"commands":["setoption name EvalFile value ../../../vex-networks/empyrean-1/empyrean-1.nnue", "setoption name EvalType value NNUE", "setoption name StrictNnue value true"],"go":"go depth 13"},
+ {"name":"intdot-nnue","jvm":["--add-modules","jdk.incubator.vector","-jar","assets/intdot.jar"],"commands":["setoption name EvalFile value ../../../vex-networks/empyrean-1/empyrean-1.nnue", "setoption name EvalType value NNUE", "setoption name StrictNnue value true"],"go":"go depth 13"}
+]

@@ -1,0 +1,226 @@
+{
+  "summary": {
+    "jar_sha256": "5e97f8ea8f7348698b2bc60089ded509c93d03bd8624e1d003f776d078285c4a",
+    "rounds": 3,
+    "classical-pretouch_peak_mib_median": 601.8,
+    "classical-pretouch_ms_median": 998.0,
+    "nnue-pretouch_peak_mib_median": 619.8,
+    "nnue-pretouch_ms_median": 1158.0
+  },
+  "variants": [
+    {
+      "name": "classical-pretouch",
+      "jvm": [
+        "-XX:+AlwaysPreTouch",
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [],
+      "go": "go depth 13"
+    },
+    {
+      "name": "nnue-pretouch",
+      "jvm": [
+        "-XX:+AlwaysPreTouch",
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "../assets/candidate-6c6ade41.jar"
+      ],
+      "commands": [
+        "setoption name EvalType value NNUE"
+      ],
+      "go": "go depth 13"
+    }
+  ],
+  "records": [
+    {
+      "round": 1,
+      "variant": "classical-pretouch",
+      "ms": 998,
+      "peak_mib": 602.3,
+      "ws_end_mib": 600.8,
+      "private_end_mib": 645.4,
+      "samples": [
+        [
+          131,
+          556.5,
+          601.8
+        ],
+        [
+          255,
+          564.8,
+          608.3
+        ],
+        [
+          364,
+          567.9,
+          611.3
+        ],
+        [
+          754,
+          593.3,
+          637.0
+        ],
+        [
+          943,
+          594.2,
+          638.7
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 1,
+      "variant": "nnue-pretouch",
+      "ms": 1158,
+      "peak_mib": 615.7,
+      "ws_end_mib": 611.8,
+      "private_end_mib": 654.8,
+      "samples": [
+        [
+          103,
+          556.5,
+          601.6
+        ],
+        [
+          212,
+          564.4,
+          607.9
+        ],
+        [
+          903,
+          611.2,
+          655.0
+        ],
+        [
+          1122,
+          607.6,
+          650.7
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "nnue-pretouch",
+      "ms": 1229,
+      "peak_mib": 619.8,
+      "ws_end_mib": 608.2,
+      "private_end_mib": 651.4,
+      "samples": [
+        [
+          106,
+          557.2,
+          602.0
+        ],
+        [
+          218,
+          563.7,
+          607.2
+        ],
+        [
+          1143,
+          617.3,
+          660.7
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "classical-pretouch",
+      "ms": 1004,
+      "peak_mib": 601.8,
+      "ws_end_mib": 592.4,
+      "private_end_mib": 636.3,
+      "samples": [
+        [
+          112,
+          558.7,
+          603.4
+        ],
+        [
+          237,
+          565.2,
+          608.8
+        ],
+        [
+          739,
+          596.9,
+          641.2
+        ],
+        [
+          927,
+          601.7,
+          645.7
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 3,
+      "variant": "classical-pretouch",
+      "ms": 983,
+      "peak_mib": 598.9,
+      "ws_end_mib": 590.4,
+      "private_end_mib": 634.4,
+      "samples": [
+        [
+          104,
+          557.6,
+          602.2
+        ],
+        [
+          213,
+          564.2,
+          607.7
+        ],
+        [
+          323,
+          571.8,
+          615.6
+        ],
+        [
+          729,
+          594.9,
+          638.8
+        ],
+        [
+          919,
+          598.7,
+          643.5
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 3,
+      "variant": "nnue-pretouch",
+      "ms": 1119,
+      "peak_mib": 624.6,
+      "ws_end_mib": 620.6,
+      "private_end_mib": 663.7,
+      "samples": [
+        [
+          107,
+          557.8,
+          602.4
+        ],
+        [
+          217,
+          564.7,
+          608.2
+        ],
+        [
+          1082,
+          617.7,
+          661.0
+        ]
+      ],
+      "output": null
+    }
+  ]
+}
