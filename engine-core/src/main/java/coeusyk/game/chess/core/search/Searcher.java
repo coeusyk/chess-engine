@@ -56,6 +56,10 @@ public class Searcher {
     // -Dvex.rfp=off (or -Dvex.off=rfp) starts every Searcher with reverse futility pruning disabled, see
     // SearchSwitches. The default is on.
     static final int NO_REVERSE_FUTILITY_CUT = Integer.MIN_VALUE;
+    // Where the network scores a node, a reverse futility cut needs its static eval to clear margin plus beta by
+    // this much. 63 is one more than the largest clearance among the network's false cuts in an independent sample
+    // (docs/engineering/investigations/2026-12-19-empyrean-1-rfp-interventions.md, B3); Classical had none.
+    static final int NETWORK_RFP_MIN_CLEARANCE = 63;
     // Late move pruning: at a non-PV node with 1 to 3 plies left, a quiet move that comes late in the ordering is
     // skipped without a search. The quiet-move counts are the established ones (Ethereal) for depth 1 to 3, in
     // position 0 for a node that is not improving and in position 1 for one that is (EvalParams.LMP_COUNT_* and
@@ -1962,7 +1966,11 @@ public class Searcher {
         if (fiftyMoveSensitive(board.getHalfmoveClock(), depth)) {
             return false;
         }
-        return staticEval - reverseFutilityMargin(depth, improving) >= beta;
+        int clearance = staticEval - reverseFutilityMargin(depth, improving) - beta;
+        if (clearance < 0) {
+            return false;
+        }
+        return clearance >= NETWORK_RFP_MIN_CLEARANCE || razoringForEvaluator || NnueEvaluator.classicalOwns(board);
     }
 
     /** Margin per remaining ply, one ply less when improving. At depth 1 there is no discount, so it never reaches zero. */

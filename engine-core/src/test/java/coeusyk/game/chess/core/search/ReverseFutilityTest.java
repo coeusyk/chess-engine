@@ -1,5 +1,7 @@
 package coeusyk.game.chess.core.search;
 
+import coeusyk.game.chess.core.eval.nnue.NnueEvaluator;
+import coeusyk.game.chess.core.eval.nnue.TestNetworks;
 import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.movegen.MovesGenerator;
 import org.junit.jupiter.api.Test;
@@ -70,6 +72,37 @@ class ReverseFutilityTest {
         assertFalse(gate(searcher, board, depth, -1, beta, false, false, false, false, justEnough - 1));
         assertTrue(gate(searcher, board, depth, -1, beta, false, false, false, true, justEnough - 80));
         assertFalse(gate(searcher, board, depth, -1, beta, false, false, false, true, justEnough - 81));
+    }
+
+    @Test
+    void whereTheNetworkScoresTheNodeACutNeedsSixtyThreeCentipawnsOfClearance() {
+        Searcher network = new Searcher();
+        network.setEvaluatorStrategy(new NnueEvaluator(TestNetworks.synthetic(32, 255, 64, 127)));
+        Board board = new Board(MIDDLEGAME);
+        int depth = 4;
+        int beta = 100;
+        int noClearance = beta + 80 * depth;
+        assertFalse(gate(network, board, depth, -1, beta, false, false, false, false, noClearance));
+        assertFalse(gate(network, board, depth, -1, beta, false, false, false, false, noClearance + 62));
+        assertTrue(gate(network, board, depth, -1, beta, false, false, false, false, noClearance + 63));
+        assertFalse(gate(network, board, depth, -1, beta, false, false, false, true, noClearance - 80 + 62),
+                "the clearance is measured from the improving margin");
+        assertTrue(gate(network, board, depth, -1, beta, false, false, false, true, noClearance - 80 + 63));
+        assertTrue(gate(new Searcher(), board, depth, -1, beta, false, false, false, false, noClearance),
+                "Classical keeps its boundary");
+    }
+
+    @Test
+    void inAnEndingClassicalScoresTheNetworkPathKeepsClassicalsBoundary() {
+        Searcher network = new Searcher();
+        network.setEvaluatorStrategy(new NnueEvaluator(TestNetworks.synthetic(32, 255, 64, 127)));
+        // King, bishop and knight against king, white to move: Classical scores it on the network path.
+        Board board = new Board("8/5N2/8/8/K3B3/8/5k2/8 w - - 0 1");
+        int depth = 4;
+        int beta = 100;
+        int noClearance = beta + 80 * depth;
+        assertTrue(gate(network, board, depth, -1, beta, false, false, false, false, noClearance));
+        assertFalse(gate(network, board, depth, -1, beta, false, false, false, false, noClearance - 1));
     }
 
     @Test
