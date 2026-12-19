@@ -339,8 +339,13 @@ One Codex review (GPT-6.2 Sol, medium) covers whatever engine change is retained
 
 | Slice | Status | Evidence |
 |---|---|---|
-| Evidence PR | #539 open at `2f3ec692`, CI running | PR #539 |
-| M, S, P, G | not started | |
+| Evidence PR | #539 merged as `ceb03c8f` (head `2f3ec692`, CI green); its branch deleted locally and on origin; the #533 and #535 comments now link the merged files | PR #539 |
+| M1 | done: `e178d26f` on `fix/empyrean-output-layer-v8`. Equivalence tests 8 of 8; network bench 4,511,289 with and without the vector module, Classical 4,393,349; parity scores identical to the base on 2,000 positions and their flips; 100 of 100 debug searches without desync; `mvn -B clean verify` (970, 173, 45, 210 tests, 0 failures) and the groups (40, 52, 5) green. Bundled jars of V8 and of `0a1abb9d` built and checked (network SHA-256 verified, bench 4,511,289) | `2026-12-19-empyrean-1-v8-full-engine.md` |
+| M2 | done, serialized: V8 32.7 ns per call against V0's 33.6 (0.97); 32 to 35 MiB over the first 100,000 calls against 117 to 140 | same |
+| M3 | waiting for a qualified host: at 11:12 PM, 11:33 PM and 11:37 PM IST Rocket League was running and the 30-second CPU mean was 16.1, 17.2 and 17.3 percent, above the 15 percent gate | |
+| S | done: S2 (`e68ae600`, local) rejected. On 1,499 new positions (one dropped for overlap with the parity set) it finds 1,144 mates against C's 1,138 but loses four mates in 3 that C finds; bench 5,208,839. All 13 losses are found at 10,000,000 nodes. Registered: still missed `mates-438`, `mates-60`, `mates-929`. Candidate A finds 58 fewer new mates than C. The margin line stops | `2026-12-19-empyrean-1-rfp-shallow.md` |
+| P | proposal written: `mates-438` fails the reachability conditions (nine pawn units for white), the only registered position that does; three categories proposed; C would still fail category 2 on `mates-60` and `src-3` | `2026-12-19-empyrean-1-tactical-policy.md` |
+| G | waiting for M3 and a qualified host. Run folder prepared, not frozen | |
 
 ## Order and estimate
 
