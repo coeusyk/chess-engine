@@ -35,8 +35,14 @@ INTERNAL = {"Executable": "cutechess-cli", "Arguments": [
     "-each", "tc=20+0.2", "-games", "200", "-repeat", "-concurrency", "6", "-srand", "20261222"]}
 EXTERNAL = {"Executable": "cutechess-cli", "Arguments": [
     *vex("Vex", "Hash=64", "Threads=1", "EvalType=NNUE", "StrictNnue=true", "OwnBook=false", "SyzygyOnline=false"),
-    "-engine", "name=chess22k-1.14", "cmd=ENGINE", "proto=uci", "option.Hash=64", "option.Threads=1",
+    "-engine", "name=chess22k-1.14", "cmd=JAVA", "arg=-jar", "arg=EXT\\chess22k-1.14.jar", "dir=EXT", "proto=uci",
+    "option.Hash=64", "option.Threads=1",
     "-each", "tc=10+0.1", "-games", "100", "-repeat", "-srand", "176428391"]}
+CARBALLO = {"Executable": "cutechess-cli", "Arguments": [
+    *vex("Vex", "Hash=64", "Threads=1", "EvalType=NNUE", "StrictNnue=true", "OwnBook=false", "SyzygyOnline=false"),
+    "-engine", "name=carballo-1.8", "cmd=JAVA", "arg=-jar", "arg=EXT\\carballo-1.8.jar", "dir=EXT", "proto=uci",
+    "option.Hash=64", "option.OwnBook=false",
+    "-each", "tc=10+0.1", "-games", "100", "-repeat", "-srand", "208731649"]}
 
 
 def fixed_hash_16(options, evaluator, network):
@@ -54,8 +60,9 @@ class Manifest(unittest.TestCase):
         self.assertEqual(sides["NEW"]["EvalType"], "NNUE")
         self.assertEqual(sides["OLD"]["EvalType"], "Classical")
 
-    def test_an_external_engine_is_not_a_vex_side(self):
+    def test_an_external_java_engine_is_not_a_vex_side(self):
         self.assertEqual(sorted(check.vex_sides(EXTERNAL)), ["Vex"])
+        self.assertEqual(sorted(check.vex_sides(CARBALLO)), ["Vex"])
 
     def test_options_after_each_apply_to_every_engine(self):
         manifest = {"Arguments": [*vex("Vex", "EvalType=NNUE"), "-each", "option.Hash=32", "tc=1+0.01"]}
@@ -103,6 +110,7 @@ class Preflight(unittest.TestCase):
     def test_the_replay_derived_from_the_manifest_passes(self):
         self.assertEqual(check.preflight(INTERNAL, network="local.nnue"), [])
         self.assertEqual(check.preflight(EXTERNAL, network=None), [])
+        self.assertEqual(check.preflight(CARBALLO, network=None), [])  # Carballo has no Threads option, and is not checked
 
     def test_a_vex_side_without_hash_or_threads_is_refused(self):
         manifest = {"Arguments": vex("Vex", "EvalType=NNUE", "StrictNnue=true")}
@@ -111,8 +119,9 @@ class Preflight(unittest.TestCase):
         self.assertIn("Vex: the manifest sets no Threads, so a replay cannot be held to it", errors)
 
     def test_a_manifest_without_a_vex_side_is_refused(self):
-        manifest = {"Arguments": ["-engine", "name=a", "cmd=ENGINE", "proto=uci", "option.Hash=64", "option.Threads=1"]}
-        self.assertEqual(check.preflight(manifest, network=None), ["no Vex side (a java -jar engine) in the manifest"])
+        manifest = {"Arguments": ["-engine", "name=a", "cmd=JAVA", "arg=-jar", "arg=a.jar", "proto=uci", "option.Hash=64"]}
+        self.assertEqual(check.preflight(manifest, network=None),
+                         ["no Vex side (an engine given Vex's EvalType option) in the manifest"])
 
     def test_a_side_with_an_evalfile_replays_that_file_by_default(self):
         self.assertEqual(check.replay_options(check.vex_sides(INTERNAL)["NEW"], "nnue")["EvalFile"], "RUN\\net.nnue")

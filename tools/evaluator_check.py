@@ -61,8 +61,9 @@ def engines(manifest: Mapping) -> Dict[str, Dict]:
 
 
 def vex_sides(manifest: Mapping) -> Dict[str, Dict[str, str]]:
-    """The options of every engine that is a Java jar, that is every Vex side."""
-    return {name: block["options"] for name, block in engines(manifest).items() if "-jar" in block["args"]}
+    """The options of every Vex side: an engine the match gives Vex's EvalType option. Being a Java jar is not enough,
+    since chess22k and Carballo are jars too. Both launchers always name the evaluator."""
+    return {name: block["options"] for name, block in engines(manifest).items() if "EvalType" in block["options"]}
 
 
 def replay_options(options: Mapping[str, str], evaluator: str, network: Optional[str] = None) -> Dict[str, str]:
@@ -92,7 +93,7 @@ def preflight(manifest: Mapping, network: Optional[str],
     except ValueError as error:
         return [str(error)]
     if not sides:
-        return ["no Vex side (a java -jar engine) in the manifest"]
+        return ["no Vex side (an engine given Vex's EvalType option) in the manifest"]
     errors = []
     for side, options in sorted(sides.items()):
         errors += [f"{side}: the manifest sets no {k}, so a replay cannot be held to it" for k in REQUIRED if k not in options]

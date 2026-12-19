@@ -195,7 +195,10 @@ class VexProfiles(unittest.TestCase):
 
     def test_every_built_match_passes_the_identity_check_preflight(self):
         for config in (CONFIG, ext.with_vex(CONFIG, "empyrean-1-v8")):
-            self.assertEqual(ext.evaluator_check.preflight({"Arguments": built(config=config)}, None), [])
+            for engine in CONFIG["engines"]:  # chess22k and Carballo are Java jars too, and must not count as Vex
+                manifest = {"Arguments": built(engine=engine, config=config)}
+                self.assertEqual(ext.evaluator_check.preflight(manifest, None), [], engine["id"])
+                self.assertEqual(sorted(ext.evaluator_check.vex_sides(manifest)), ["Vex"], engine["id"])
 
     def test_a_launch_whose_identity_replay_would_differ_is_refused_before_any_game(self):
         def hash_16(options, evaluator, network):
