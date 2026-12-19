@@ -56,16 +56,16 @@ li{font-size:20px;line-height:1.45;margin:0 0 8px}
 .small li,.small p{font-size:18px}
 </style></head><body>
 <section class="slide">
-<div class="sec"><span>Vex chess engine, Empyrean family</span><span>Records as of 2026-12-19</span></div>
+<div class="sec"><span>Vex chess engine, Empyrean family</span><span>Records as of 2026-12-20</span></div>
 <div class="rule"></div>
 <h1 class="big">Empyrean I: Research and Results</h1>
 <p class="lead">The first neural network trained by the Vex project: how it was made, what it showed, and what is not yet shown.</p>
 <div class="status3">
 <div class="stat"><div class="k">Research result</div><div class="v">Gained +312 Elo over Classical in self-play</div></div>
-<div class="stat"><div class="k">Production qualification</div><div class="v"><span class="fail">FAIL</span> Registered gates failed, matches not played</div></div>
+<div class="stat"><div class="k">Production qualification</div><div class="v"><span class="fail">FAIL</span> Tactical and peak-memory gates failed as registered</div></div>
 <div class="stat"><div class="k">Default evaluator</div><div class="v">Classical, unchanged</div></div>
 </div>
-<div class="foot" style="margin-top:auto">Self-play against Vex's own Classical evaluator only. No external competitive measurement of Empyrean I exists.</div>
+<div class="foot" style="margin-top:auto">The +312 Elo is self-play against Vex's own Classical evaluator and is not strength against other engines. A later candidate, V8, was also measured against two external engines (kind (g2), slide 19): 100 games each, not a rating.</div>
 </section>
 
 <section class="slide">
@@ -407,9 +407,9 @@ li{font-size:20px;line-height:1.45;margin:0 0 8px}
 <tr><td>KPK compatibility, unmerged branch</td><td class="r"><span class="fail">FAIL</span></td></tr>
 <tr><td>Bench, parity, accumulators, four threads</td><td class="r"><span class="pass">PASS</span></td></tr>
 <tr><td>Speed and memory on native Windows</td><td class="r"><span class="na">NOT MEASURED</span></td></tr>
-<tr><td>The three approved matches</td><td class="r"><span class="na">NOT PLAYED</span></td></tr>
+<tr><td>The three approved matches, on develop</td><td class="r"><span class="na">NOT PLAYED</span></td></tr>
 </table></div>
-<div class="narrow small"><p>No Elo figure exists for a production build, and nothing was measured against another engine.</p><p><strong>Classical stays the default evaluator.</strong></p></div></div>
+<div class="narrow small"><p>No match was played on develop. The V8 candidate was measured afterwards (kind (g), slide 19), and that waives no failed gate.</p><p><strong>Classical stays the default evaluator.</strong></p></div></div>
 <div class="foot">Rules were registered before any result. Step 1 ran on develop with the network loaded by EvalFile. Sources: 2026-12-18-empyrean-1-qualification.md, its data folder, and the qualification plan.</div>
 </section>
 
@@ -521,25 +521,78 @@ li{font-size:20px;line-height:1.45;margin:0 0 8px}
 <div class="foot">Time to depth 0.9945 against develop on the same 4,393,349 nodes, network speed 0.841 of Classical's, start-up +89.5 ms. No match was played; the strength of A and C is unmeasured. Sources: 2026-12-19-empyrean-1-reliability-fixes.md, summary.json.</div>
 </section>
 
+<section class="slide tight">
+<div class="sec"><span>Competitive measurements</span><span><span class="kind">KIND (g1)</span><span class="kind">KIND (g2)</span>Two parts, never combined</span></div>
+<h1 style="font-size:30px;margin:6px 0 2px">V8 against Classical, and against two external engines</h1>
+<div class="body" style="gap:24px;align-items:stretch"><div class="narrow" style="flex:0 0 310px;align-self:center">
+<p class="sec2" style="font-size:14px;letter-spacing:.08em;margin:0 0 6px">(G1) SELF-PLAY, SAME JAR</p>
+<div class="stat" style="padding:14px 16px;margin-bottom:12px"><div class="k">V8 against Classical</div><div class="v">+308 Elo</div><div class="l">251 to 383, 95% interval.<br>164 / 14 / 22 (W / D / L), 200 games at 20+0.2.</div></div>
+<div class="panel" style="padding:10px 14px"><p style="font-size:15px;line-height:1.35;margin:0">Relative to Vex's own evaluator, not strength against other engines. <strong>Void by its frozen check; accepted through a documented protocol deviation.</strong> The check replayed at Hash 16 and the match ran at Hash 64. The corrected native check reproduced 100 of 100 searches for each side.</p></div>
+</div>
+<div class="fig g2" style="flex:1 1 840px"><p class="sec2" style="font-size:14px;letter-spacing:.08em;margin:0 0 4px;align-self:stretch">(G2) EXTERNAL ENGINES, PAIRED WITH THE v0.8.1 BASELINES</p><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" font-family='"DejaVu Sans", "Segoe UI", Verdana, sans-serif'>
+<title>External matches: score and paired difference per opponent</title>
+<desc>Score of the V8 candidate and of the v0.8.1 Classical baseline against chess22k 1.14 and Carballo 1.8 with 95 percent intervals on a 0 to 1 scale with a marker at 0.5, and the paired difference per opening with its interval for each opponent and for both together.</desc>
+<rect x="0" y="0" width="960" height="520" fill="#191919" rx="6"/>
+<g transform="translate(0,12)"><text x="32" y="14" font-size="14" fill="#efefef" font-weight="bold">Score per opponent, 100 games each</text><text x="668" y="14" font-size="12" fill="#9c9c9c">Score (95% interval)</text><text x="852" y="14" font-size="12" fill="#9c9c9c">W / D / L</text><line x1="236" y1="28" x2="236" y2="222" stroke="#303030" stroke-width="1"/><line x1="236" y1="222" x2="236" y2="226" stroke="#474747" stroke-width="1"/><text x="236" y="241" font-size="12" fill="#9c9c9c" text-anchor="middle">0.0</text><line x1="276.4" y1="28" x2="276.4" y2="222" stroke="#303030" stroke-width="1"/><line x1="276.4" y1="222" x2="276.4" y2="226" stroke="#474747" stroke-width="1"/><text x="276.4" y="241" font-size="12" fill="#9c9c9c" text-anchor="middle">0.1</text><line x1="316.8" y1="28" x2="316.8" y2="222" stroke="#303030" stroke-width="1"/><line x1="316.8" y1="222" x2="316.8" y2="226" stroke="#474747" stroke-width="1"/><text x="316.8" y="241" font-size="12" fill="#9c9c9c" text-anchor="middle">0.2</text><line x1="357.2" y1="28" x2="357.2" y2="222" stroke="#303030" stroke-width="1"/><line x1="357.2" y1="222" x2="357.2" y2="226" stroke="#474747" stroke-width="1"/><text x="357.2" y="241" font-size="12" fill="#9c9c9c" text-anchor="middle">0.3</text><line x1="397.6" y1="28" x2="397.6" y2="222" stroke="#303030" stroke-width="1"/><line x1="397.6" y1="222" x2="397.6" y2="226" stroke="#474747" stroke-width="1"/><text x="397.6" y="241" font-size="12" fill="#9c9c9c" text-anchor="middle">0.4</text><line x1="438" y1="28" x2="438" y2="222" stroke="#efefef" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="438" y1="222" x2="438" y2="226" stroke="#474747" stroke-width="1"/><text x="438" y="241" font-size="12" fill="#9c9c9c" text-anchor="middle">0.5</text><line x1="478.4" y1="28" x2="478.4" y2="222" stroke="#303030" stroke-width="1"/><line x1="478.4" y1="222" x2="478.4" y2="226" stroke="#474747" stroke-width="1"/><text x="478.4" y="241" font-size="12" fill="#9c9c9c" text-anchor="middle">0.6</text><line x1="518.8" y1="28" x2="518.8" y2="222" stroke="#303030" stroke-width="1"/><line x1="518.8" y1="222" x2="518.8" y2="226" stroke="#474747" stroke-width="1"/><text x="518.8" y="241" font-size="12" fill="#9c9c9c" text-anchor="middle">0.7</text><line x1="559.2" y1="28" x2="559.2" y2="222" stroke="#303030" stroke-width="1"/><line x1="559.2" y1="222" x2="559.2" y2="226" stroke="#474747" stroke-width="1"/><text x="559.2" y="241" font-size="12" fill="#9c9c9c" text-anchor="middle">0.8</text><line x1="599.6" y1="28" x2="599.6" y2="222" stroke="#303030" stroke-width="1"/><line x1="599.6" y1="222" x2="599.6" y2="226" stroke="#474747" stroke-width="1"/><text x="599.6" y="241" font-size="12" fill="#9c9c9c" text-anchor="middle">0.9</text><line x1="640" y1="28" x2="640" y2="222" stroke="#303030" stroke-width="1"/><line x1="640" y1="222" x2="640" y2="226" stroke="#474747" stroke-width="1"/><text x="640" y="241" font-size="12" fill="#9c9c9c" text-anchor="middle">1.0</text><line x1="236" y1="222" x2="640" y2="222" stroke="#474747" stroke-width="1"/><text x="438" y="259" font-size="12" fill="#efefef" text-anchor="middle">dashed line: score 0.5, equal to the opponent</text><text x="32" y="48" font-size="13" fill="#efefef" font-weight="bold">chess22k 1.14: 100 games, 50 opening pairs</text><text x="32" y="78" font-size="12" fill="#efefef">V8 candidate</text><line x1="443.5" y1="74" x2="509.3" y2="74" stroke="#338ced" stroke-width="2"/><line x1="443.5" y1="68" x2="443.5" y2="80" stroke="#338ced" stroke-width="2"/><line x1="509.3" y1="68" x2="509.3" y2="80" stroke="#338ced" stroke-width="2"/><circle cx="476.4" cy="74" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/><text x="668" y="78" font-size="13" fill="#efefef" font-weight="bold">0.595 (0.513 to 0.677)</text><text x="852" y="78" font-size="13" fill="#efefef">48 / 23 / 29</text><text x="32" y="106" font-size="12" fill="#efefef">v0.8.1 Classical, baseline</text><line x1="255.6" y1="102" x2="289.1" y2="102" stroke="#e76624" stroke-width="2"/><line x1="255.6" y1="96" x2="255.6" y2="108" stroke="#e76624" stroke-width="2"/><line x1="289.1" y1="96" x2="289.1" y2="108" stroke="#e76624" stroke-width="2"/><circle cx="272.4" cy="102" r="6" fill="#e76624" stroke="#191919" stroke-width="2"/><text x="668" y="106" font-size="13" fill="#efefef" font-weight="bold">0.090 (0.049 to 0.131)</text><text x="852" y="106" font-size="13" fill="#efefef">3 / 12 / 85</text><text x="32" y="142" font-size="13" fill="#efefef" font-weight="bold">Carballo 1.8: 100 games, 50 opening pairs</text><text x="32" y="172" font-size="12" fill="#efefef">V8 candidate</text><line x1="561.4" y1="168" x2="613.5" y2="168" stroke="#338ced" stroke-width="2"/><line x1="561.4" y1="162" x2="561.4" y2="174" stroke="#338ced" stroke-width="2"/><line x1="613.5" y1="162" x2="613.5" y2="174" stroke="#338ced" stroke-width="2"/><circle cx="587.5" cy="168" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/><text x="668" y="172" font-size="13" fill="#efefef" font-weight="bold">0.870 (0.805 to 0.935)</text><text x="852" y="172" font-size="13" fill="#efefef">83 / 8 / 9</text><text x="32" y="200" font-size="12" fill="#efefef">v0.8.1 Classical, baseline</text><line x1="416.4" y1="196" x2="483.9" y2="196" stroke="#e76624" stroke-width="2"/><line x1="416.4" y1="190" x2="416.4" y2="202" stroke="#e76624" stroke-width="2"/><line x1="483.9" y1="190" x2="483.9" y2="202" stroke="#e76624" stroke-width="2"/><circle cx="450.1" cy="196" r="6" fill="#e76624" stroke="#191919" stroke-width="2"/><text x="668" y="200" font-size="13" fill="#efefef" font-weight="bold">0.530 (0.446 to 0.614)</text><text x="852" y="200" font-size="13" fill="#efefef">42 / 22 / 36</text><text x="32" y="286" font-size="14" fill="#efefef" font-weight="bold">Paired difference per opening pair: candidate minus v0.8.1 Classical, points per game</text><text x="668" y="308" font-size="12" fill="#9c9c9c">Difference (95% interval)</text><line x1="236" y1="320" x2="236" y2="436" stroke="#303030" stroke-width="1"/><line x1="236" y1="436" x2="236" y2="440" stroke="#474747" stroke-width="1"/><text x="236" y="455" font-size="12" fill="#9c9c9c" text-anchor="middle">-0.1</text><line x1="286.5" y1="320" x2="286.5" y2="436" stroke="#efefef" stroke-width="1.5"/><line x1="286.5" y1="436" x2="286.5" y2="440" stroke="#474747" stroke-width="1"/><text x="286.5" y="455" font-size="12" fill="#9c9c9c" text-anchor="middle">0</text><line x1="337" y1="320" x2="337" y2="436" stroke="#303030" stroke-width="1"/><line x1="337" y1="436" x2="337" y2="440" stroke="#474747" stroke-width="1"/><text x="337" y="455" font-size="12" fill="#9c9c9c" text-anchor="middle">0.1</text><line x1="387.5" y1="320" x2="387.5" y2="436" stroke="#303030" stroke-width="1"/><line x1="387.5" y1="436" x2="387.5" y2="440" stroke="#474747" stroke-width="1"/><text x="387.5" y="455" font-size="12" fill="#9c9c9c" text-anchor="middle">0.2</text><line x1="438" y1="320" x2="438" y2="436" stroke="#303030" stroke-width="1"/><line x1="438" y1="436" x2="438" y2="440" stroke="#474747" stroke-width="1"/><text x="438" y="455" font-size="12" fill="#9c9c9c" text-anchor="middle">0.3</text><line x1="488.5" y1="320" x2="488.5" y2="436" stroke="#303030" stroke-width="1"/><line x1="488.5" y1="436" x2="488.5" y2="440" stroke="#474747" stroke-width="1"/><text x="488.5" y="455" font-size="12" fill="#9c9c9c" text-anchor="middle">0.4</text><line x1="539" y1="320" x2="539" y2="436" stroke="#303030" stroke-width="1"/><line x1="539" y1="436" x2="539" y2="440" stroke="#474747" stroke-width="1"/><text x="539" y="455" font-size="12" fill="#9c9c9c" text-anchor="middle">0.5</text><line x1="589.5" y1="320" x2="589.5" y2="436" stroke="#303030" stroke-width="1"/><line x1="589.5" y1="436" x2="589.5" y2="440" stroke="#474747" stroke-width="1"/><text x="589.5" y="455" font-size="12" fill="#9c9c9c" text-anchor="middle">0.6</text><line x1="640" y1="320" x2="640" y2="436" stroke="#303030" stroke-width="1"/><line x1="640" y1="436" x2="640" y2="440" stroke="#474747" stroke-width="1"/><text x="640" y="455" font-size="12" fill="#9c9c9c" text-anchor="middle">0.7</text><line x1="236" y1="436" x2="640" y2="436" stroke="#474747" stroke-width="1"/><text x="280.5" y="473" font-size="12" fill="#efefef" text-anchor="end">zero: no difference</text><text x="32" y="338" font-size="12" fill="#efefef">chess22k 1.14, 50 pairs</text><line x1="498.2" y1="334" x2="584.8" y2="334" stroke="#338ced" stroke-width="2"/><line x1="498.2" y1="328" x2="498.2" y2="340" stroke="#338ced" stroke-width="2"/><line x1="584.8" y1="328" x2="584.8" y2="340" stroke="#338ced" stroke-width="2"/><circle cx="541.5" cy="334" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/><text x="668" y="338" font-size="13" fill="#efefef" font-weight="bold">+0.505 (+0.419 to +0.591)</text><text x="32" y="372" font-size="12" fill="#efefef">Carballo 1.8, 50 pairs</text><line x1="401.3" y1="368" x2="515.1" y2="368" stroke="#338ced" stroke-width="2"/><line x1="401.3" y1="362" x2="401.3" y2="374" stroke="#338ced" stroke-width="2"/><line x1="515.1" y1="362" x2="515.1" y2="374" stroke="#338ced" stroke-width="2"/><circle cx="458.2" cy="368" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/><text x="668" y="372" font-size="13" fill="#efefef" font-weight="bold">+0.340 (+0.227 to +0.453)</text><text x="32" y="414" font-size="13" fill="#efefef" font-weight="bold">Both opponents, 100 pairs</text><line x1="463.4" y1="410" x2="536.4" y2="410" stroke="#efefef" stroke-width="2"/><line x1="463.4" y1="404" x2="463.4" y2="416" stroke="#efefef" stroke-width="2"/><line x1="536.4" y1="404" x2="536.4" y2="416" stroke="#efefef" stroke-width="2"/><circle cx="499.9" cy="410" r="6" fill="#efefef" stroke="#191919" stroke-width="2"/><text x="668" y="414" font-size="13" fill="#efefef" font-weight="bold">+0.4225 (+0.350 to +0.495)</text><text x="668" y="432" font-size="12" fill="#9c9c9c">Rule: lower bound above zero. Met.</text></g>
+</svg>
+</div></div>
+<div class="foot">(g2): commit e5db07c7, jar aa49aa65..., against chess22k 1.14 and Carballo 1.8, 100 games each at 10+0.1, one thread, on the openings of the published baselines of 2026-12-15. The paired difference is the registered measure and the rule is met over 100 pairs. Elo figures of different matches are not subtracted. Two engines: not a rating. Informational: no failed gate is waived. Sources: 2026-12-20-empyrean-1-external-matches.md, 2026-12-19-empyrean-1-informational-match.md.</div>
+</section>
+
+<section class="slide tight">
+<div class="sec"><span>Memory after V8</span><span><span class="kind">KIND (f)</span>Step 4, C and V8 in one session</span></div>
+<h1 style="font-size:30px;margin:6px 0 2px">Memory after V8: +53.3 MiB, limit 30.52 MiB</h1>
+<div class="body" style="gap:24px;align-items:stretch"><div class="fig f12" style="flex:1 1 840px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 484" width="960" height="484" role="img" font-family='"DejaVu Sans", "Segoe UI", Verdana, sans-serif'>
+<title>Memory after V8: still above the limit</title>
+<desc>Horizontal bars of the extra peak working set: develop 116.5 MiB in an earlier session, candidate C 104.4 and V8 53.3 MiB in the same session, with the 30.52 MiB limit marked, and the four step 4 rule results for V8, of which only the memory rule fails.</desc>
+<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#8a8a8a"/><line x1="0" y1="0" x2="0" y2="6" stroke="#191919" stroke-width="2"/></pattern></defs><rect x="0" y="0" width="960" height="484" fill="#191919" rx="6"/>
+<g transform="translate(0,12)"><text x="32" y="14" font-size="14" fill="#efefef" font-weight="bold">Peak working set, MiB more than Classical on the same jar</text><line x1="330" y1="36" x2="330" y2="182" stroke="#303030" stroke-width="1"/><line x1="330" y1="182" x2="330" y2="186" stroke="#474747" stroke-width="1"/><text x="330" y="201" font-size="12" fill="#9c9c9c" text-anchor="middle">0</text><line x1="396.2" y1="36" x2="396.2" y2="182" stroke="#303030" stroke-width="1"/><line x1="396.2" y1="182" x2="396.2" y2="186" stroke="#474747" stroke-width="1"/><text x="396.2" y="201" font-size="12" fill="#9c9c9c" text-anchor="middle">20</text><line x1="462.3" y1="36" x2="462.3" y2="182" stroke="#303030" stroke-width="1"/><line x1="462.3" y1="182" x2="462.3" y2="186" stroke="#474747" stroke-width="1"/><text x="462.3" y="201" font-size="12" fill="#9c9c9c" text-anchor="middle">40</text><line x1="528.5" y1="36" x2="528.5" y2="182" stroke="#303030" stroke-width="1"/><line x1="528.5" y1="182" x2="528.5" y2="186" stroke="#474747" stroke-width="1"/><text x="528.5" y="201" font-size="12" fill="#9c9c9c" text-anchor="middle">60</text><line x1="594.6" y1="36" x2="594.6" y2="182" stroke="#303030" stroke-width="1"/><line x1="594.6" y1="182" x2="594.6" y2="186" stroke="#474747" stroke-width="1"/><text x="594.6" y="201" font-size="12" fill="#9c9c9c" text-anchor="middle">80</text><line x1="660.8" y1="36" x2="660.8" y2="182" stroke="#303030" stroke-width="1"/><line x1="660.8" y1="182" x2="660.8" y2="186" stroke="#474747" stroke-width="1"/><text x="660.8" y="201" font-size="12" fill="#9c9c9c" text-anchor="middle">100</text><line x1="726.9" y1="36" x2="726.9" y2="182" stroke="#303030" stroke-width="1"/><line x1="726.9" y1="182" x2="726.9" y2="186" stroke="#474747" stroke-width="1"/><text x="726.9" y="201" font-size="12" fill="#9c9c9c" text-anchor="middle">120</text><line x1="330" y1="182" x2="760" y2="182" stroke="#474747" stroke-width="1"/><text x="32" y="58" font-size="14" fill="#efefef">Develop, network path</text><text x="32" y="74" font-size="12" fill="#9c9c9c">jar 4320584e, an earlier session</text><path d="M330,46 H711.3 a4,4 0 0 1 4,4 V68 a4,4 0 0 1 -4,4 H330 Z" fill="url(#hatch)"><title>Develop, network path: +116.5 MiB</title></path><text x="727.3" y="65" font-size="14" fill="#efefef" font-weight="bold">+116.5 MiB</text><text x="32" y="104" font-size="14" fill="#efefef">Candidate C</text><text x="32" y="120" font-size="12" fill="#9c9c9c">0a1abb9d, same session as V8</text><path d="M330,92 H671.3 a4,4 0 0 1 4,4 V114 a4,4 0 0 1 -4,4 H330 Z" fill="#2a5b8f"><title>Candidate C: +104.4 MiB</title></path><text x="687.3" y="111" font-size="14" fill="#efefef" font-weight="bold">+104.4 MiB</text><text x="32" y="150" font-size="14" fill="#efefef">V8 candidate</text><text x="32" y="166" font-size="12" fill="#9c9c9c">e5db07c7, same session as C</text><path d="M330,138 H502.3 a4,4 0 0 1 4,4 V160 a4,4 0 0 1 -4,4 H330 Z" fill="#338ced"><title>V8 candidate: +53.3 MiB</title></path><text x="518.3" y="157" font-size="14" fill="#efefef" font-weight="bold">+53.3 MiB</text><line x1="431" y1="34" x2="431" y2="182" stroke="#efefef" stroke-width="1.5" stroke-dasharray="5 4"/><text x="437" y="176" font-size="12" fill="#efefef">limit 30.52 MiB (32 MB)</text><text x="32" y="222" font-size="12" fill="#9c9c9c">Hatched bar: the develop figure comes from an earlier session and is not</text><text x="32" y="238" font-size="12" fill="#9c9c9c">a paired measurement with the candidate C and V8 figures of one session.</text><text x="32" y="266" font-size="14" fill="#efefef" font-weight="bold">Step 4 rules for the V8 candidate, same session</text><circle cx="42" cy="290" r="8" fill="#dc3c3d"/><path d="M38.5,286.5 l7,7 M45.5,286.5 l-7,7" fill="none" stroke="#191919" stroke-width="2"/><text x="62" y="294" font-size="12" fill="#efefef" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>FAIL</text><text x="124" y="294" font-size="13" fill="#efefef">Peak working set, MiB more than Classical</text><text x="928" y="294" font-size="13" fill="#efefef" text-anchor="end" font-weight="bold">+53.3, at most 30.52</text><circle cx="42" cy="318" r="8" fill="#0aac23"/><path d="M38,318 l3,3.5 l5,-7" fill="none" stroke="#191919" stroke-width="2"/><text x="62" y="322" font-size="12" fill="#efefef" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>PASS</text><text x="124" y="322" font-size="13" fill="#efefef">Network nodes a second, against Classical</text><text x="928" y="322" font-size="13" fill="#efefef" text-anchor="end" font-weight="bold">0.863, at least 0.80</text><circle cx="42" cy="346" r="8" fill="#0aac23"/><path d="M38,346 l3,3.5 l5,-7" fill="none" stroke="#191919" stroke-width="2"/><text x="62" y="350" font-size="12" fill="#efefef" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>PASS</text><text x="124" y="350" font-size="13" fill="#efefef">Start-up to the first move, ms more than Classical</text><text x="928" y="350" font-size="13" fill="#efefef" text-anchor="end" font-weight="bold">+91, at most +300</text><circle cx="42" cy="374" r="8" fill="#0aac23"/><path d="M38,374 l3,3.5 l5,-7" fill="none" stroke="#191919" stroke-width="2"/><text x="62" y="378" font-size="12" fill="#efefef" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>PASS</text><text x="124" y="378" font-size="13" fill="#efefef">Time to depth 13, repository gate against develop</text><text x="928" y="378" font-size="13" fill="#efefef" text-anchor="end" font-weight="bold">0.9955, at most 1.05</text><text x="32" y="418" font-size="13" fill="#efefef" font-weight="bold">The rule failed as registered and no rule has been replaced.</text><text x="32" y="436" font-size="13" fill="#efefef" font-weight="bold">Whether to accept the cost is a budget decision for the owner.</text></g>
+</svg>
+</div>
+<div class="narrow small" style="flex:0 0 330px;align-self:center">
+<p class="sec2" style="font-size:14px;letter-spacing:.08em">WHAT CHANGED</p>
+<p style="font-size:15px;line-height:1.35">V8 is candidate C with a different output layer. Its scores are identical to C's. In the same session its peak is 53.3 MiB above Classical's, against 104.4 for C.</p>
+<p style="font-size:15px;line-height:1.35">Network speed 0.863 of Classical's, start-up +91 ms and time to depth 0.9955 all pass.</p>
+<div class="panel" style="padding:10px 14px"><p style="font-size:15px;line-height:1.35;margin:0"><strong>The peak-memory rule still fails as registered.</strong> A resource contract is proposed in its place and is not approved. Whether to accept the cost is a budget decision for the owner.</p></div>
+</div></div>
+<div class="foot">Peak working set at depth 13, one thread, median of three runs, MiB more than Classical on the same jar. The develop figure (4320584e) comes from an earlier session. Sources: 2026-12-19-empyrean-1-v8-full-engine.md, startup-memory-c.json, startup-memory-v8.json, 2026-12-19-empyrean-1-reliability-fixes-data/summary.json.</div>
+</section>
+
+<section class="slide">
+<div class="sec"><span>What remains for adoption</span><span><span class="kind">DECISIONS</span>Owner decisions</span></div>
+<div class="rule"></div>
+<h1>What remains is decisions, not research</h1>
+<div class="body top"><div class="col"><table class="tbl">
+<tr><td>Merge production PR #541: the V8 candidate as an opt-in evaluator, Classical the default</td><td class="r"><span class="na">OPEN, NOT MERGED</span></td></tr>
+<tr><td>Approve, amend or reject the proposed resource contract and tactical policy</td><td class="r"><span class="na">PROPOSED</span></td></tr>
+<tr><td>Accept +53.3 MiB as a memory budget, or not (the registered rule failed)</td><td class="r"><span class="na">UNDECIDED</span></td></tr>
+<tr><td>Licence of the network file, release route, notice wording and authorization to distribute</td><td class="r"><span class="na">UNDECIDED</span></td></tr>
+<tr><td>The default evaluator (#537). Recommendation: option B, an optional evaluator with Classical as the default</td><td class="r"><span class="na">PENDING</span></td></tr>
+</table>
+<p class="sec2" style="font-size:16px;margin-top:12px">The recommendation is for the owner's decision and is not a decision. A default would also need the mates-60 defect fixed (a forced mate in 3 given away), which needs its own authorization (#533).</p></div></div>
+<div class="foot">Sources: 2026-12-20-empyrean-1-adoption-recommendation.md, 2026-12-20-empyrean-1-adoption-policies.md, 2026-12-20-empyrean-1-distribution-readiness.md. The documentation pull request #542 carries these records.</div>
+</section>
+
 <section class="slide">
 <div class="sec"><span>What is not shown</span><span><span class="kind">LIMITS</span>All kinds</span></div>
 <div class="rule"></div>
 <h1>What these results do not show</h1>
-<div class="body top"><div class="col"><ul>
-<li>Strength against other engines. It was not measured.</li>
-<li>Any Elo for a production or bundled build. No match was played.</li>
+<div class="body top"><div class="col small"><ul>
+<li>A rating, or strength against engines other than chess22k 1.14 and Carballo 1.8. Only the V8 candidate was measured against them: 100 games each at 10+0.1, one thread.</li>
+<li>Any Elo for a production build on develop. No match was played on develop; the V8 matches apply to its jar only.</li>
 <li>That Empyrean I is stronger or weaker than the Leorik network. The matches are separate.</li>
-<li>Longer time controls, several threads, current develop for the matches, or a second training run.</li>
+<li>The network's own share of the V8 results: the candidate also changes razoring, KPK and bare-king endings, and the baseline jar is an earlier build.</li>
+<li>Longer time controls, several threads, or a second training run.</li>
 <li>The playing strength of candidates A and C. No match was played on either; C searches about 20 percent more nodes to depth 13 than A.</li>
 <li>Whether the 3 mates in 3 or less that C still misses matter in games, or what changing reverse futility pruning would cost.</li>
-<li>A passing memory rule: the peak working set is 110.2 MiB above Classical's against a limit of 32, and the cause was attributed in WSL with estimated JFR weights, not natively.</li>
+<li>A passing memory rule: the peak is 104.4 MiB above Classical's on C and 53.3 on V8 against 30.52, and the cause was attributed in WSL with estimated JFR weights, not natively.</li>
 <li>Pawnless endings that cannot be won (two knights, bishops on one colour) are scored by Classical's mop-up term as if won, on both paths.</li>
 </ul></div></div>
 <div class="foot">An earlier reading of a scale difference of about 1.3 between the evaluators was refuted: static scores on 2,861 positions have a median ratio of 1.00 and a slope of 0.86. Source: 2026-12-18-empyrean-1-qualification.md, "Corrections from the follow-up investigations".</div>
 </section>
 
 <section class="slide">
-<div class="sec"><span>Roadmap</span><span><span class="kind">ROADMAP</span>Status as of 2026-12-19</span></div>
+<div class="sec"><span>Roadmap</span><span><span class="kind">ROADMAP</span>Status as of 2026-12-20</span></div>
 <div class="body"><div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1244 642" width="1244" height="642" role="img" font-family='"DejaVu Sans", "Segoe UI", Verdana, sans-serif'>
 <title>Empyrean: Development Roadmap</title>
 <desc>Three columns: completed research, the active milestone Empyrean: Ascension with its five issues and their statuses, and future network improvement research that is not committed and has no date.</desc>
@@ -577,27 +630,27 @@ li{font-size:20px;line-height:1.45;margin:0 0 8px}
 <line x1="432" y1="46" x2="812" y2="46" stroke="#474747" stroke-width="1"/>
 <rect x="432" y="66" width="380" height="90" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
 <circle cx="454" cy="88" r="7" fill="#dc3c3d"/><path d="M450.5,84.5 l7,7 M457.5,84.5 l-7,7" fill="none" stroke="#191919" stroke-width="2"/>
-<text x="470" y="92" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>TACTICAL GATE STILL FAILS</text>
+<text x="470" y="92" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>GATE FAILED, POLICY PROPOSED</text>
 <text x="448" y="118" font-size="16" fill="#efefef" font-weight="bold">#533 Tactical and mate reliability</text>
 <text x="448" y="139" font-size="16" fill="#efefef" font-weight="bold">(P1)</text>
 <rect x="432" y="168" width="380" height="90" fill="#232323" rx="6" stroke="#9c9c9c" stroke-width="1" stroke-dasharray="6 4"/>
 <circle cx="454" cy="190" r="7" fill="none" stroke="#efefef" stroke-width="2" stroke-dasharray="3 3"/><circle cx="454" cy="190" r="3" fill="#efefef"/>
-<text x="470" y="194" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>GATES PASS ON CANDIDATES, UNMERGED</text>
+<text x="470" y="194" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>GATES PASS ON THE CANDIDATE</text>
 <text x="448" y="220" font-size="16" fill="#efefef" font-weight="bold">#534 Endgame conversion and exact</text>
 <text x="448" y="241" font-size="16" fill="#efefef" font-weight="bold">KPK (P1)</text>
 <rect x="432" y="270" width="380" height="90" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
 <circle cx="454" cy="292" r="7" fill="#dc3c3d"/><path d="M450.5,288.5 l7,7 M457.5,288.5 l-7,7" fill="none" stroke="#191919" stroke-width="2"/>
-<text x="470" y="296" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>PACKAGING FIXED, MEMORY RULE FAILS</text>
+<text x="470" y="296" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>MEMORY RULE FAILED, CONTRACT PROPOSED</text>
 <text x="448" y="322" font-size="16" fill="#efefef" font-weight="bold">#535 Bundled build, licensing and</text>
 <text x="448" y="343" font-size="16" fill="#efefef" font-weight="bold">preservation (P2)</text>
 <rect x="432" y="372" width="380" height="90" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
-<circle cx="454" cy="394" r="7" fill="none" stroke="#9c9c9c" stroke-width="2"/><path d="M450,394 H458" stroke="#9c9c9c" stroke-width="2"/>
-<text x="470" y="398" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>BLOCKED BY THE TACTICAL AND MEMORY GATES</text>
+<circle cx="454" cy="394" r="7" fill="none" stroke="#efefef" stroke-width="2"/><circle cx="454" cy="394" r="3" fill="#efefef"/>
+<text x="470" y="398" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>ALL THREE MATCHES MEASURED</text>
 <text x="448" y="424" font-size="16" fill="#efefef" font-weight="bold">#536 Final competitive</text>
 <text x="448" y="445" font-size="16" fill="#efefef" font-weight="bold">qualification (P2)</text>
 <rect x="432" y="474" width="380" height="90" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
 <circle cx="454" cy="496" r="7" fill="none" stroke="#9c9c9c" stroke-width="2"/>
-<text x="470" y="500" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>OPEN</text>
+<text x="470" y="500" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>PENDING, RECOMMENDATION WRITTEN</text>
 <text x="448" y="526" font-size="16" fill="#efefef" font-weight="bold">#537 The default-evaluator</text>
 <text x="448" y="547" font-size="16" fill="#efefef" font-weight="bold">decision (P2)</text>
 <text x="832" y="36" font-size="16" fill="#efefef" font-weight="bold">Future research</text>
@@ -611,17 +664,17 @@ li{font-size:20px;line-height:1.45;margin:0 0 8px}
 <text x="54" y="628" font-size="12" fill="#9c9c9c">done</text>
 <circle cx="118" cy="624" r="7" fill="#dc3c3d"/><path d="M114.5,620.5 l7,7 M121.5,620.5 l-7,7" fill="none" stroke="#191919" stroke-width="2"/>
 <text x="132" y="628" font-size="12" fill="#9c9c9c">failed</text>
-<circle cx="212" cy="624" r="7" fill="none" stroke="#efefef" stroke-width="2" stroke-dasharray="3 3"/><circle cx="212" cy="624" r="3" fill="#efefef"/>
-<text x="226" y="628" font-size="12" fill="#9c9c9c">on a branch</text>
-<circle cx="346" cy="624" r="7" fill="none" stroke="#9c9c9c" stroke-width="2"/><path d="M342,624 H350" stroke="#9c9c9c" stroke-width="2"/>
-<text x="360" y="628" font-size="12" fill="#9c9c9c">blocked</text>
-<circle cx="448" cy="624" r="7" fill="none" stroke="#9c9c9c" stroke-width="2"/>
-<text x="462" y="628" font-size="12" fill="#9c9c9c">open</text>
-<circle cx="526" cy="624" r="7" fill="none" stroke="#9c9c9c" stroke-width="2" stroke-dasharray="3 3"/>
-<text x="540" y="628" font-size="12" fill="#9c9c9c">not committed</text>
+<circle cx="212" cy="624" r="7" fill="none" stroke="#efefef" stroke-width="2"/><circle cx="212" cy="624" r="3" fill="#efefef"/>
+<text x="226" y="628" font-size="12" fill="#9c9c9c">measured</text>
+<circle cx="322" cy="624" r="7" fill="none" stroke="#efefef" stroke-width="2" stroke-dasharray="3 3"/><circle cx="322" cy="624" r="3" fill="#efefef"/>
+<text x="336" y="628" font-size="12" fill="#9c9c9c">on a branch</text>
+<circle cx="456" cy="624" r="7" fill="none" stroke="#9c9c9c" stroke-width="2"/>
+<text x="470" y="628" font-size="12" fill="#9c9c9c">open</text>
+<circle cx="534" cy="624" r="7" fill="none" stroke="#9c9c9c" stroke-width="2" stroke-dasharray="3 3"/>
+<text x="548" y="628" font-size="12" fill="#9c9c9c">not committed</text>
 </svg>
 </div></div>
-<div class="foot">Statuses come from committed records. Future research is not committed and has no issue or date. The fixes are on an unmerged branch, two gates fail and no match was played.</div>
+<div class="foot">Statuses come from committed records. Future research is not committed and has no issue or date. The three matches are measured, the tactical gate and the peak-memory rule failed as registered, and production PR #541 is open and not merged. The default decision is pending, with a recommendation written.</div>
 </section>
 
 <section class="slide">

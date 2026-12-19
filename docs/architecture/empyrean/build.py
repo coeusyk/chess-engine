@@ -28,7 +28,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 OUT = 'docs/architecture/empyrean/'
-AS_OF = '2026-12-19'
+AS_OF = '2026-12-20'
 DECISION_DATE = '2026-12-18'
 
 INV = 'docs/engineering/investigations/'
@@ -51,6 +51,15 @@ RF = INV + '2026-12-19-empyrean-1-reliability-fixes.md'
 RFS = INV + '2026-12-19-empyrean-1-reliability-fixes-data/summary.json'
 RA = INV + '2026-12-19-empyrean-1-razoring-ablation.md'
 RAS = INV + '2026-12-19-empyrean-1-razoring-ablation-data/summary.json'
+IM = INV + '2026-12-19-empyrean-1-informational-match.md'
+IMR = INV + '2026-12-19-empyrean-1-informational-match-data/match/result.json'
+EM = INV + '2026-12-20-empyrean-1-external-matches.md'
+EMJ = INV + '2026-12-20-empyrean-1-external-matches-data/analysis/external.json'
+V8R = INV + '2026-12-19-empyrean-1-v8-full-engine.md'
+V8D = INV + '2026-12-19-empyrean-1-v8-full-engine-data/m3/'
+AP = INV + '2026-12-20-empyrean-1-adoption-policies.md'
+AR = INV + '2026-12-20-empyrean-1-adoption-recommendation.md'
+DRR = INV + '2026-12-20-empyrean-1-distribution-readiness.md'
 
 RECORDS = [
     (FON, 'Empyrean I training report: recipe, gates, match, cost', 'read and transcribed'),
@@ -76,11 +85,21 @@ RECORDS = [
     (MUD + 'gradient.json', 'Mop-up follow-up: mean scores by centre distance', 'read'),
     (SMP, 'Short mates follow-up: attribution, scale correction, proposed experiments', 'transcribed'),
     (SMPD + 'attribution.txt', 'Short mates follow-up: static evaluation below alpha on the mating line', 'read'),
-    (RIP, 'Reliability investigations plan and its revision 2 execution record', 'transcribed'),
+    (RIP, 'Reliability investigations plan, revisions 2 to 6 and their execution records', 'transcribed'),
     (RF, 'Reliability fixes report: gates, changes, step 4, short mates still missed, limits', 'transcribed'),
     (RFS, 'Reliability fixes: tactics, simple mates, KPK, endgame and step 4 summary', 'read'),
     (RA, 'Razoring ablation report: question, decision rule, results', 'transcribed'),
     (RAS, 'Razoring ablation: counts for the registered set', 'read'),
+    (IM, 'Internal match of the V8 candidate against Classical, and its protocol deviation', 'transcribed'),
+    (IMR, 'Internal match: games, Elo, intervals, pair points', 'read'),
+    (EM, 'External matches of the V8 candidate against chess22k 1.14 and Carballo 1.8', 'transcribed'),
+    (EMJ, 'External matches: per opponent scores, baselines and paired differences', 'read'),
+    (V8R, 'V8 in the full engine: step 4 rules and the peak memory result', 'transcribed'),
+    (V8D + 'startup-memory-c.json', 'Step 4 start-up and peak working set, candidate C, same session as V8', 'read'),
+    (V8D + 'startup-memory-v8.json', 'Step 4 start-up and peak working set, V8 candidate', 'read'),
+    (AP, 'Proposed resource contract and tactical policy, with their effect on V8', 'transcribed'),
+    (AR, 'Adoption recommendation: options A, B and C', 'transcribed'),
+    (DRR, 'Distribution, licensing and backup readiness: open owner decisions', 'transcribed'),
 ]
 
 FONT = '"DejaVu Sans", "Segoe UI", Verdana, sans-serif'
@@ -95,10 +114,13 @@ KINDS = {
     'a': 'Leorik feasibility (borrowed network, self-play against Classical)',
     'b': 'Empyrean I training and offline gates',
     'c': 'Empyrean I self-play against Classical',
-    'd': 'Production qualification on develop (failed gates, no match played)',
+    'd': 'Production qualification on develop (failed gates, no match played on develop)',
     'x': 'Context: earlier networks and the reason for the work',
     'e': 'Reliability investigations (record-only measurements, no behaviour change)',
-    'f': 'Reliability fixes on an unmerged branch (gates re-run, no match played)',
+    'f': 'Reliability fixes on unmerged branches (gates re-run; no match on candidates A and C)',
+    'g': 'Competitive measurements of the integrated V8 candidate (two parts, never combined)',
+    'g1': 'Self-play against Classical on the same jar (relative to Vex\'s own evaluator)',
+    'g2': 'External matches against chess22k 1.14 and Carballo 1.8 (paired with the v0.8.1 baselines)',
 }
 
 # ---------------------------------------------------------------- records
@@ -177,7 +199,8 @@ def build_facts():
     V.clear()
     # --- the two matches, read from result.json
     for tag, path, label in (('c', FOND + 'match/result.json', 'Empyrean I'),
-                             ('a', PSDD + 'match/result.json', 'Leorik 3.0')):
+                             ('a', PSDD + 'match/result.json', 'Leorik 3.0'),
+                             ('g', IMR, 'V8 candidate, internal match')):
         r = jsn(path)
         p = f'm_{tag}.'
         fact(p + 'games', comma(r['games']), path, 'games', 'read', int(r['games']))
@@ -196,7 +219,7 @@ def build_facts():
         for k, name in (('2.0', 'pp2'), ('1.5', 'pp15'), ('1.0', 'pp1'), ('0.5', 'pp05'), ('0.0', 'pp0')):
             fact(p + name, comma(r['pair_points'][k]), path, f'pair_points["{k}"]', 'read', int(r['pair_points'][k]))
         fact(p + 'mates', comma(r['endings']['mates']), path, 'endings.mates', 'read')
-        assert r['verdict'] == 'SUCCESS' and r['completion'] == 'COMPLETE_CAP'
+        assert r.get('verdict', 'SUCCESS') == 'SUCCESS' and r['completion'] == 'COMPLETE_CAP'
     # the report prints these two results to one decimal, so the registry must agree
     assert F_raw('m_c.white') == '85.3' and F_raw('m_c.black') == '86.3'
     assert F_raw('m_c.score') == '85.8' and F_raw('m_c.score_lo') == '82.6' and F_raw('m_c.score_hi') == '88.9'
@@ -633,6 +656,87 @@ def build_rev2_facts():
     fact('ra.missed', str(len(wr['still_missed_mate_le3'])), RAS, 'registered.network_without_razoring.still_missed_mate_le3 (length)', 'read', len(wr['still_missed_mate_le3']))
     fact('ra.dev_found', str(ra['network']['network_found']), RAS, 'registered.network.network_found', 'read', int(ra['network']['network_found']))
     fact('ra.dev_missed', str(len(ra['network']['still_missed_mate_le3'])), RAS, 'registered.network.still_missed_mate_le3 (length)', 'read', len(ra['network']['still_missed_mate_le3']))
+    build_g_facts()
+
+
+def sg(x, nd=0):
+    s = rnd(x, nd)
+    return s if s.startswith('-') else '+' + s
+
+
+EXT = (('x1', 'chess22k-1.14', 'chess22k 1.14'), ('x2', 'carballo-1.8', 'Carballo 1.8'))
+
+
+def build_g_facts():
+    """Facts of kind (g): the internal match, the two external matches, step 4 of V8, and the status statements."""
+    assert (F_raw('m_g.elo'), F_raw('m_g.elo_lo'), F_raw('m_g.elo_hi')) == ('308', '251', '383')
+    assert (F_raw('m_g.wins'), F_raw('m_g.draws'), F_raw('m_g.losses'), F_raw('m_g.games')) == ('164', '14', '22', '200')
+    tx('g.tc', '20+0.2', IM, '20+0.2, concurrency 6')
+    tx('g.commit', 'e5db07c7', IM, 'V8, commit `e5db07c7`')
+    tx('g.jar', 'aa49aa65...', IM, 'Jar SHA-256 `aa49aa65...`')
+    tx('g.h16', '16', IM, 'sends `setoption name Hash value 16`')
+    tx('g.h64', '64', IM, 'The match played at Hash 64 on both sides')
+    tx('g.fz_new', '9', IM, '| Frozen, Hash 16, WSL OpenJDK 21.0.13 | 9 / 3 of 100 | 13 / 2 of 100 |')
+    tx('g.fz_old', '13', IM, '| Frozen, Hash 16, WSL OpenJDK 21.0.13 | 9 / 3 of 100 | 13 / 2 of 100 |')
+    tx('g.diag', '100', IM, '| Diagnostic, Hash 64, WSL OpenJDK 21.0.13 | 100 / 3 of 100 | 100 / 2 of 100 |')
+    tx('g.corr', '100', IM, '| 100 / 3 of 100 | 100 / 2 of 100 | **pass** |')
+    tx('g.n_search', '100', IM, 'counts how often the printed score equals the one in the PGN')
+    tx('ex.tc', '10+0.1', EM, 'Both matches were 10+0.1 on one thread')
+    tx('ex.base_date', '2026-12-15', EM, 'baselines of 2026-12-15')
+    tx('ex.engine1', 'chess22k 1.14', EM, '| | chess22k 1.14 | Carballo 1.8 |')
+    tx('ex.engine2', 'Carballo 1.8', EM, '| | chess22k 1.14 | Carballo 1.8 |')
+    ex = jsn(EMJ)
+    for tag, key, nm in EXT:
+        o = ex[key]
+        d = o['paired_difference_points_per_game']
+        assert o['candidate']['valid'] and o['baseline']['valid'] and not o['fault_rule_void'] and o['faults'] == 0
+        for side, blk, word in (('c', o['candidate'], 'candidate'), ('b', o['baseline'], 'baseline')):
+            p = f'ex.{tag}.{side}.'
+            loc = f'{key}.{word}'
+            for k in ('wins', 'draws', 'losses'):
+                fact(p + k, str(blk[k]), EMJ, f'{loc}.{k}', 'read', int(blk[k]))
+            fact(p + 'score', rnd(blk['score'], 3), EMJ, f'{loc}.score', 'read', blk['score'])
+            fact(p + 'score_lo', rnd(blk['score_95'][0], 3), EMJ, f'{loc}.score_95[0]', 'read', blk['score_95'][0])
+            fact(p + 'score_hi', rnd(blk['score_95'][1], 3), EMJ, f'{loc}.score_95[1]', 'read', blk['score_95'][1])
+            fact(p + 'elo', sg(blk['elo']), EMJ, f'{loc}.elo', 'read', blk['elo'])
+            fact(p + 'elo_lo', sg(blk['elo_95'][0]), EMJ, f'{loc}.elo_95[0]', 'read', blk['elo_95'][0])
+            fact(p + 'elo_hi', sg(blk['elo_95'][1]), EMJ, f'{loc}.elo_95[1]', 'read', blk['elo_95'][1])
+        c = o['candidate']
+        fact(f'ex.{tag}.white', rnd(c['score_by_colour']['white'], 2), EMJ, f'{key}.candidate.score_by_colour.white', 'read')
+        fact(f'ex.{tag}.black', rnd(c['score_by_colour']['black'], 2), EMJ, f'{key}.candidate.score_by_colour.black', 'read')
+        fact(f'ex.{tag}.games', str(o['games']), EMJ, f'{key}.games', 'read', int(o['games']))
+        fact(f'ex.{tag}.pairs', str(d['n']), EMJ, f'{key}.paired_difference_points_per_game.n', 'read', int(d['n']))
+        fact(f'ex.{tag}.matched', str(o['openings']['matched']), EMJ, f'{key}.openings.matched', 'read', int(o['openings']['matched']))
+        fact(f'ex.{tag}.d', sg(d['mean'], 3), EMJ, f'{key}.paired_difference_points_per_game.mean', 'read', d['mean'])
+        fact(f'ex.{tag}.d_lo', sg(d['low'], 3), EMJ, f'{key}.paired_difference_points_per_game.low', 'read', d['low'])
+        fact(f'ex.{tag}.d_hi', sg(d['high'], 3), EMJ, f'{key}.paired_difference_points_per_game.high', 'read', d['high'])
+    b = ex['both']['paired_difference_points_per_game']
+    assert ex['both']['rule_above_zero'] is True and b['low'] > 0
+    fact('ex.both.n', str(b['n']), EMJ, 'both.paired_difference_points_per_game.n', 'read', int(b['n']))
+    fact('ex.both.d', sg(b['mean'], 4), EMJ, 'both.paired_difference_points_per_game.mean', 'read', b['mean'])
+    fact('ex.both.d_lo', sg(b['low'], 3), EMJ, 'both.paired_difference_points_per_game.low', 'read', b['low'])
+    fact('ex.both.d_hi', sg(b['high'], 3), EMJ, 'both.paired_difference_points_per_game.high', 'read', b['high'])
+    # step 4 of V8, same session as C
+    for tag, name in (('c', 'startup-memory-c.json'), ('v8', 'startup-memory-v8.json')):
+        s = jsn(V8D + name)['summary']
+        cl, nn = s['peak_mib_median_classical'], s['peak_mib_median_nnue']
+        fact(f'mem.{tag}.cls', str(cl), V8D + name, 'summary.peak_mib_median_classical', 'read', cl)
+        fact(f'mem.{tag}.nnue', str(nn), V8D + name, 'summary.peak_mib_median_nnue', 'read', nn)
+        fact(f'mem.{tag}', str(nn - cl), V8D + name, 'summary.peak_mib_median_nnue minus summary.peak_mib_median_classical', 'computed', nn - cl)
+    assert (F_raw('mem.c'), F_raw('mem.v8')) == ('104.4', '53.3')
+    tx('mem.lim', '30.52', V8R, 'The limit is 32 MB (30.52 MiB)')
+    tx('mem.c_commit', '0a1abb9d', V8R, '- C `0a1abb9d`: SHA-256')
+    tx('mem.v8_commit', 'e5db07c7', V8R, '- V8 `e5db07c7`: SHA-256')
+    tx('v8.gate', '0.9955', V8R, '0.9955 (same nodes)')
+    tx('v8.nps', '0.863', V8R, '| 0.863 (369,808 against 428,410)')
+    tx('v8.start', '91', V8R, '+91 ms (402 against 311)')
+    tx('v8.vs_c', '0.984', V8R, 'the median of the seven paired ratios is 0.984')
+    # status statements
+    tx('adopt.opt', 'option B', AR, 'Introduce Empyrean I as an optional evaluator (option B)')
+    tx('pr.prod', '#541', AR, 'Merge PR #541')
+    fact('pr.docs', '#542', '(no committed record: supplied with the task, GitHub state read once)', 'documentation PR that carries these records', 'supplied')
+    tx('ap.m60', 'mates-60', AP, 'The failure is `mates-60`')
+    tx('ap.src3', 'src-3', AP, '`src-3` and `src-35` budget misses')
 
 
 def F_raw(key):
@@ -736,7 +840,9 @@ SHORT = {
     'd': 'Production qualification on develop',
     'x': 'Context',
     'e': 'Reliability investigations, record-only',
-    'f': 'Fixes on an unmerged branch, no match',
+    'f': 'Fixes on unmerged branches, gates re-run',
+    'g1': 'V8 self-play against Classical, same jar',
+    'g2': 'V8 against external engines, paired with v0.8.1',
     'ac': 'Two separate experiments, not ranked',
 }
 HATCH = (f'<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
@@ -784,11 +890,11 @@ P_SRC = {
 }
 
 
-def elo_panel(tag, y0, color, name):
+def elo_panel(tag, y0, color, name, lab=None):
     p = f'm_{tag}.'
     sx = lin(0, 600, 56, 760)
     elo, lo, hi = float(V[p + 'elo']), float(V[p + 'elo_lo']), float(V[p + 'elo_hi'])
-    out = [T(32, y0 + 16, f'({tag}) {name}', 14, TEXT, 'start', 'bold')]
+    out = [T(32, y0 + 16, f'({lab or tag}) {name}', 14, TEXT, 'start', 'bold')]
     ya = y0 + 96
     for v in range(0, 601, 100):
         out.append(L(sx(v), y0 + 34, sx(v), ya, GRID if v else AXIS, 1))
@@ -1423,7 +1529,153 @@ def fig_f12():
                 desc='Four panels. Candidate C finds more mates at one million nodes than Classical, still misses three short mates against four on develop, keeps eight of nine endgame wins, and exceeds the memory limit by about 110 MiB as develop does.')
 
 
+def dashed_icon(x, y, r=8):
+    return f'<circle cx="{n(x)}" cy="{n(y)}" r="{r}" fill="none" stroke="{SEC}" stroke-width="2" stroke-dasharray="3 3"/>'
+
+
+def fig_g1():
+    out = [elo_panel('g', 0, EMP, 'V8 candidate (Empyrean I bundled) against Classical, one jar', 'g1')]
+    y = 170
+    nsr = F('g.n_search')
+    out.append(T(32, y, 'Evaluator check: searches in which each side reproduces its own evaluator\'s score', 14, TEXT, 'start', 'bold'))
+    rows = [(False, 'FAIL', f'Frozen check, replayed at Hash {F("g.h16")}; the match was played at Hash {F("g.h64")}',
+             f'{F("g.fz_new")} and {F("g.fz_old")} of {nsr}'),
+            (None, 'DIAGNOSTIC', f'The same check at Hash {F("g.h64")}, a different Java runtime (WSL)', f'{F("g.diag")} of {nsr} each'),
+            (True, 'PASS', 'Corrected check: the match\'s own command, options and Java runtime, native', f'{F("g.corr")} of {nsr} each')]
+    for i, (ok, lab, txt_, res) in enumerate(rows):
+        yy = y + 30 + i * 30
+        out.append(status_icon(42, yy - 4, ok) if ok is not None else dashed_icon(42, yy - 4))
+        out.append(T(62, yy, lab, 12, TEXT, 'start', 'bold', True))
+        out.append(T(164, yy, txt_, 13, TEXT))
+        out.append(T(928, yy, res, 13, TEXT, 'end', 'bold'))
+    yb = y + 30 + 3 * 30 + 14
+    out.append(T(32, yb, 'Void by its frozen check; accepted through a documented protocol deviation. Both facts stay on record.', 14, TEXT, 'start', 'bold'))
+    out.append(T(32, yb + 20, 'Self-play: relative to Vex\'s own evaluator, not strength against other engines. It waives no failed gate.', 13, TEXT))
+    cap = (f'One jar ({F("g.jar")}, commit {F("g.commit")}): the V8 candidate with Empyrean I bundled as the network side, Classical as the other side, {F("g.tc")}, '
+           f'one thread, Hash {F("g.h64")}, {F("m_g.games")} games as {F("m_g.pairs")} colour-reversed pairs, no adjudication. Interval: mean pair score plus or minus '
+           f'{F("psd.se")} standard errors, converted to Elo. The frozen decision record made the match void when its evaluator check failed. '
+           f'That check replayed searches at Hash {F("g.h16")} while the match ran at Hash {F("g.h64")}; Hash was the only engine setting that differed. '
+           f'The owner authorized acceptance through a documented protocol deviation if that was the sole cause and a corrected verification reproduced every '
+           f'required identity: it did, with the match\'s own jar, network, Java runtime and options. The match was not repeated, and the original failed check stays recorded. '
+           f'Sources: {IMR.replace(INV, "")}, {IM.replace(INV, "")}. Applies to this jar only.')
+    return dict(title='V8 candidate against Classical on the same jar', sub=f'Self-play at {F("g.tc")}, with the evaluator check and the protocol deviation. Kind (g1).',
+                kind='g1', body=''.join(out), bh=yb + 30, caption=cap,
+                desc='Dot and whisker chart of the Elo gain of the V8 candidate against Classical on the same jar with its 95 percent interval, and the three evaluator checks: the frozen one failed, the corrected one passed.')
+
+
+def fig_g2():
+    sx = lin(0, 1, 236, 640)
+    ya = 222
+    out = [T(32, 14, f'Score per opponent, {F("ex.x1.games")} games each', 14, TEXT, 'start', 'bold'),
+           T(668, 14, 'Score (95% interval)', 12, SEC), T(852, 14, 'W / D / L', 12, SEC)]
+    for i in range(11):
+        v = i / 10
+        out.append(L(sx(v), 28, sx(v), ya, GRID if i != 5 else TEXT, 1 if i != 5 else 1.5, None if i != 5 else '5 4'))
+        out.append(L(sx(v), ya, sx(v), ya + 4, AXIS, 1))
+        out.append(T(sx(v), ya + 19, f'{v:.1f}', 12, SEC, 'middle'))
+    out.append(L(sx(0), ya, sx(1), ya, AXIS, 1))
+    out.append(T(sx(0.5), ya + 37, 'dashed line: score 0.5, equal to the opponent', 12, TEXT, 'middle'))
+    for k, (tag, key, nm) in enumerate(EXT):
+        by = 34 + k * 94
+        out.append(T(32, by + 14, f'{nm}: {F(f"ex.{tag}.games")} games, {F(f"ex.{tag}.pairs")} opening pairs', 13, TEXT, 'start', 'bold'))
+        for j, (side, col, lab) in enumerate((('c', EMP, 'V8 candidate'), ('b', CLS, 'v0.8.1 Classical, baseline'))):
+            y = by + 40 + j * 28
+            p = f'ex.{tag}.{side}.'
+            lo, hi, sc = float(V[p + 'score_lo']), float(V[p + 'score_hi']), float(V[p + 'score'])
+            out.append(T(32, y + 4, lab, 12, TEXT))
+            out.append(whisker(sx(lo), sx(hi), y, col))
+            out.append(dot(sx(sc), y, col, 6))
+            out.append(T(668, y + 4, f'{F(p + "score")} ({F(p + "score_lo")} to {F(p + "score_hi")})', 13, TEXT, 'start', 'bold'))
+            out.append(T(852, y + 4, f'{F(p + "wins")} / {F(p + "draws")} / {F(p + "losses")}', 13, TEXT))
+    y2 = ya + 64
+    sd = lin(-0.1, 0.7, 236, 640)
+    out.append(T(32, y2, 'Paired difference per opening pair: candidate minus v0.8.1 Classical, points per game', 14, TEXT, 'start', 'bold'))
+    out.append(T(668, y2 + 22, 'Difference (95% interval)', 12, SEC))
+    rows = [('x1', f'chess22k 1.14, {F("ex.x1.pairs")} pairs', 'ex.x1.d', EMP, False), ('x2', f'Carballo 1.8, {F("ex.x2.pairs")} pairs', 'ex.x2.d', EMP, False),
+            ('both', f'Both opponents, {F("ex.both.n")} pairs', 'ex.both.d', TEXT, True)]
+    ytop = y2 + 34
+    yrows = [ytop + 14, ytop + 48, ytop + 90]
+    yax = yrows[-1] + 26
+    for i in range(9):
+        v = -0.1 + i / 10
+        out.append(L(sd(v), ytop, sd(v), yax, GRID if abs(v) > 1e-9 else TEXT, 1 if abs(v) > 1e-9 else 1.5))
+        out.append(L(sd(v), yax, sd(v), yax + 4, AXIS, 1))
+        out.append(T(sd(v), yax + 19, f'{v:.1f}' if abs(v) > 1e-9 else '0', 12, SEC, 'middle'))
+    out.append(L(sd(-0.1), yax, sd(0.7), yax, AXIS, 1))
+    out.append(T(sd(0.0) - 6, yax + 37, 'zero: no difference', 12, TEXT, 'end'))
+    for (tag, lab, key, col, bold), y in zip(rows, yrows):
+        lo, hi, m = float(V[key + '_lo']), float(V[key + '_hi']), float(V[key])
+        out.append(T(32, y + 4, lab, 12 if not bold else 13, TEXT, 'start', 'bold' if bold else None))
+        out.append(whisker(sd(lo), sd(hi), y, col))
+        out.append(dot(sd(m), y, col, 6))
+        out.append(T(668, y + 4, f'{F(key)} ({F(key + "_lo")} to {F(key + "_hi")})', 13, TEXT, 'start', 'bold'))
+    out.append(T(668, yrows[-1] + 22, 'Rule: lower bound above zero. Met.', 12, SEC))
+    cap = (f'The V8 candidate (commit {F("g.commit")}, jar {F("g.jar")}, Empyrean I bundled) against {F("ex.engine1")} and {F("ex.engine2")}, {F("ex.x1.games")} games each at {F("ex.tc")}, '
+           f'one thread, {F("ex.x1.pairs")} colour-reversed opening pairs each. The baseline is the published {F("q.jar")} jar with Classical on the same openings, seeds and time control, '
+           f'played on {F("ex.base_date")}. The candidate is a later build, so the comparison measures the build as a whole and not the network alone. Score intervals are pair-based. '
+           f'The paired difference per opening is the registered measure. The Elo figures of the two matches are not subtracted: they come from different matches with their own uncertainty. '
+           f'Two engines at one thread are not a rating. These matches waive neither the failed tactical gate nor the failed peak-memory rule. Sources: {EMJ.replace(INV, "")}, {EM.replace(INV, "")}.')
+    return dict(title='External matches: score and paired difference per opponent',
+                sub='The V8 candidate and the v0.8.1 Classical baseline on the same openings, with 95 percent intervals. Kind (g2).',
+                kind='g2', body=''.join(out), bh=yax + 50, caption=cap,
+                desc='Score of the V8 candidate and of the v0.8.1 Classical baseline against chess22k 1.14 and Carballo 1.8 with 95 percent intervals on a 0 to 1 scale with a marker at 0.5, and the paired difference per opening with its interval for each opponent and for both together.')
+
+
+def fig_f13():
+    sx = lin(0, 130, 330, 760)
+    out = [T(32, 14, 'Peak working set, MiB more than Classical on the same jar', 14, TEXT, 'start', 'bold')]
+    rows = [('Develop, network path', f'jar {F("rf.dev_jar")}, an earlier session', float(V['rf.s4.peak_dev']), 'url(#hatch)', '+' + F('rf.s4.peak_dev')),
+            ('Candidate C', f'{F("mem.c_commit")}, same session as V8', float(V['mem.c']), EMP_L, '+' + F('mem.c')),
+            ('V8 candidate', f'{F("mem.v8_commit")}, same session as C', float(V['mem.v8']), EMP, '+' + F('mem.v8'))]
+    ya = 40 + 3 * 46 + 4
+    for v in range(0, 121, 20):
+        out.append(L(sx(v), 36, sx(v), ya, GRID, 1))
+        out.append(L(sx(v), ya, sx(v), ya + 4, AXIS, 1))
+        out.append(T(sx(v), ya + 19, str(v), 12, SEC, 'middle'))
+    out.append(L(sx(0), ya, sx(130), ya, AXIS, 1))
+    for i, (l1, l2, val, col, lab) in enumerate(rows):
+        yy = 46 + i * 46
+        out.append(T(32, yy + 12, l1, 14, TEXT))
+        out.append(T(32, yy + 28, l2, 12, SEC))
+        out.append(hbar(sx(0), sx(val), yy, 26, col, f'{l1}: {lab} MiB'))
+        out.append(T(sx(val) + 12, yy + 19, lab + ' MiB', 14, TEXT, 'start', 'bold'))
+    lim = float(V['mem.lim'])
+    out.append(L(sx(lim), 34, sx(lim), ya, TEXT, 1.5, '5 4'))
+    out.append(T(sx(lim) + 6, ya - 6, f'limit {F("mem.lim")} MiB ({F("rf.s4.lim_peak")} MB)', 12, TEXT))
+    out.append(T(sx(0) - 298, ya + 40, 'Hatched bar: the develop figure comes from an earlier session and is not', 12, SEC))
+    out.append(T(sx(0) - 298, ya + 56, 'a paired measurement with the candidate C and V8 figures of one session.', 12, SEC))
+    y = ya + 84
+    out.append(T(32, y, 'Step 4 rules for the V8 candidate, same session', 14, TEXT, 'start', 'bold'))
+    rules = [(False, 'Peak working set, MiB more than Classical', f'+{F("mem.v8")}, at most {F("mem.lim")}'),
+             (True, 'Network nodes a second, against Classical', f'{F("v8.nps")}, at least {F("rf.s4.lim_nps")}'),
+             (True, 'Start-up to the first move, ms more than Classical', f'+{F("v8.start")}, at most +{F("rf.s4.lim_start")}'),
+             (True, f'Time to depth {F("nps.depth")}, repository gate against develop', f'{F("v8.gate")}, at most {F("rf.s4.lim_ratio")}')]
+    for i, (ok, lab, res) in enumerate(rules):
+        yy = y + 28 + i * 28
+        out.append(status_icon(42, yy - 4, ok))
+        out.append(T(62, yy, 'PASS' if ok else 'FAIL', 12, TEXT, 'start', 'bold', True))
+        out.append(T(124, yy, lab, 13, TEXT))
+        out.append(T(928, yy, res, 13, TEXT, 'end', 'bold'))
+    yb = y + 28 + 4 * 28 + 12
+    out.append(T(32, yb, 'The rule failed as registered and no rule has been replaced.', 13, TEXT, 'start', 'bold'))
+    out.append(T(32, yb + 18, 'Whether to accept the cost is a budget decision for the owner.', 13, TEXT, 'start', 'bold'))
+    yb += 18
+    cap = (f'Peak working set at depth 13, one thread, Hash {F("g.h64")}, median of three runs, in MiB more than Classical on the same jar. Candidate C ({F("mem.c_commit")}) and the V8 '
+           f'candidate ({F("mem.v8_commit")}) were measured in one session on native Windows through step 4\'s own scripts: C {F("mem.c.nnue")} against {F("mem.c.cls")}, V8 {F("mem.v8.nnue")} '
+           f'against {F("mem.v8.cls")}. The develop figure is a measurement of the earlier production jar {F("rf.dev_jar")} made in a different session, so only C and V8 are compared directly. '
+           f'The limit is the registered one and is unchanged. Medians of three runs, so no interval. Sources: {V8D.replace(INV, "")}startup-memory-c.json, startup-memory-v8.json, '
+           f'{V8R.replace(INV, "")}, {RFS.replace(INV, "")}.')
+    return dict(title='Memory after V8: still above the limit',
+                sub='Peak working set of the network path against Classical, develop, candidate C and the V8 candidate. Kind (f).',
+                kind='f', body=''.join(out), bh=yb + 14, caption=cap, hatch=True,
+                desc=(f'Horizontal bars of the extra peak working set: develop {F("rf.s4.peak_dev")} MiB in an earlier session, candidate C {F("mem.c")} and V8 {F("mem.v8")} MiB '
+                      f'in the same session, with the {F("mem.lim")} MiB limit marked, and the four step 4 rule results for V8, of which only the memory rule fails.'))
+
+
 FIGS = {
+    'fig-g1-internal': lambda: fig_g1(),
+    'fig-g2-external': lambda: fig_g2(),
+    'fig-f13-memory-v8': lambda: fig_f13(),
     'fig-f11-fix-gates': lambda: fig_f11(),
     'fig-f12-fix-counts': lambda: fig_f12(),
     'fig-f9-mop-up': lambda: fig_f9(),
@@ -1475,12 +1727,12 @@ ROADMAP_SVG = ['']
 
 # ---------------------------------------------------------------- roadmap
 
-STATUSES = ('done', 'failed', 'investigated', 'branch', 'blocked', 'open', 'not committed')
+STATUSES = ('done', 'failed', 'investigated', 'measured', 'branch', 'blocked', 'open', 'not committed')
 # card header text and short legend label per status
-STATUS_HEAD = {'done': 'DONE', 'failed': 'FAILED', 'investigated': 'INVESTIGATED, EXPERIMENTS PROPOSED',
+STATUS_HEAD = {'done': 'DONE', 'failed': 'FAILED', 'investigated': 'INVESTIGATED, EXPERIMENTS PROPOSED', 'measured': 'MEASURED',
                'branch': 'IMPLEMENTED ON A BRANCH, STEP 4 NOT RUN', 'blocked': 'BLOCKED', 'open': 'OPEN', 'not committed': 'NOT COMMITTED'}
-STATUS_LEG = {'done': 'done', 'failed': 'failed', 'investigated': 'investigated', 'branch': 'on a branch',
-              'blocked': 'blocked', 'open': 'open', 'not committed': 'not committed'}
+STATUS_LEG = {'done': 'done', 'failed': 'failed', 'investigated': 'investigated', 'measured': 'measured',
+              'branch': 'on a branch', 'blocked': 'blocked', 'open': 'open', 'not committed': 'not committed'}
 
 
 def status_marker(x, y, status):
@@ -1489,7 +1741,7 @@ def status_marker(x, y, status):
         return status_icon(x, y, True, 7)
     if status == 'failed':
         return status_icon(x, y, False, 7)
-    if status == 'investigated':
+    if status in ('investigated', 'measured'):
         return f'<circle {c} r="7" fill="none" stroke="{TEXT}" stroke-width="2"/><circle {c} r="3" fill="{TEXT}"/>'
     if status == 'branch':
         return f'<circle {c} r="7" fill="none" stroke="{TEXT}" stroke-width="2" stroke-dasharray="3 3"/><circle {c} r="3" fill="{TEXT}"/>'
@@ -1640,6 +1892,10 @@ def verdict(word):
     return f'<span class="{cls}">{word}</span>'
 
 
+def status_word(word, cls='na'):
+    return f'<span class="{cls}">{word}</span>'
+
+
 def fig_block(name, rows=None, head=None, cls='', open_=True, note=''):
     svg = render_fig(name)
     tb = ''
@@ -1669,24 +1925,49 @@ def build_report():
       f'Records are as of {AS_OF}. Regenerate with <code>python build.py</code> and verify with <code>python build.py --check</code>.</p>')
     A('<div class="panel"><p><strong>Status.</strong> Classical remains the default evaluator. Empyrean I is a research result. '
       'The production qualification on current develop failed registered gates (missed mates, simple mates, the endgame assessment and, '
-      'on an unmerged branch, KPK compatibility). '
-      f'The {F("q.matches")} approved matches were not played, so there is no Elo figure for a production build and no measurement against any other engine. '
+      f'on an unmerged branch, KPK compatibility). On develop the {F("q.matches")} approved matches were not played. '
       f'The owner accepted the qualification result on {DECISION_DATE} and decided that neither KPK variant goes to production. '
       'The three reliability investigations that followed explained several of the failures (kind e). '
       f'Two candidate builds on an unmerged branch ({F("rf.cand_a")}, {F("rf.cand_c")}) were then gated again (kind f): the simple mates, the KPK cases and the endgame assessment pass, '
       f'the tactical gate still fails ({F("rf.tac.C.missed")} mates in 3 or less still missed on candidate C, {F("q.re_short")} on develop), and step 4, run for the first time, '
       f'fails its peak memory rule ({F("rf.s4.peak")} MiB more than Classical against a limit of {F("rf.s4.lim_peak")}; develop\'s network path measures {F("rf.s4.peak_dev")}). '
-      'No candidate passes every gate, no match was played, and the playing strength of the candidates is not measured.</p></div>')
-    A('<nav><a href="#a">Kind (a)</a><a href="#b">Kind (b)</a><a href="#c">Kind (c)</a><a href="#both">Both matches</a>'
-      '<a href="#d">Kind (d)</a><a href="#e">Kind (e)</a><a href="#f">Kind (f)</a><a href="#limits">Limits</a><a href="#records">Records</a><a href="#index">Number index</a></nav>')
-    A('<h2 id="read">Six kinds of evidence</h2><p>The kinds are kept apart in every figure and table. They are not combined into one number.</p>')
+      f'A later candidate, V8 (commit {F("g.commit")}, bundled jar {F("g.jar")}), reduces that excess to {F("mem.v8")} MiB (the C build {F("mem.c_commit")}: {F("mem.c")} in the same session) against {F("mem.lim")} MiB, which still fails, and was then measured in three matches (kind g). '
+      f'In self-play against Classical on the same jar it scored +{F("m_g.elo")} Elo ({F("m_g.elo_lo")} to {F("m_g.elo_hi")}); that match was void by its frozen check and is accepted through a documented protocol deviation. '
+      f'Against chess22k 1.14 and Carballo 1.8 it scored more than the v0.8.1 baseline did, by {F("ex.both.d")} points per game over {F("ex.both.n")} opening pairs (interval {F("ex.both.d_lo")} to {F("ex.both.d_hi")}). '
+      'These are informational measurements and waive no failed gate. Self-play Elo is relative to Vex\'s own evaluator and is not strength against other engines. '
+      f'The tactical gate and the peak-memory rule failed as registered. Replacement policies are proposed and await the owner. The recommendation, for the owner\'s decision, is {F("adopt.opt")}: '
+      f'an optional evaluator with Classical as the default. The production pull request {F("pr.prod")} is open and not merged.</p></div>')
+    A('<nav><a href="#board">Status board</a><a href="#a">Kind (a)</a><a href="#b">Kind (b)</a><a href="#c">Kind (c)</a><a href="#both">Both matches</a>'
+      '<a href="#d">Kind (d)</a><a href="#e">Kind (e)</a><a href="#f">Kind (f)</a><a href="#g">Kind (g)</a><a href="#limits">Limits</a><a href="#records">Records</a><a href="#index">Number index</a></nav>')
+    A(f'<h2 id="board">Status board as of {AS_OF}</h2><p>Each line states what the committed records support and nothing more. A neutral marker is not a pass.</p>')
+    A(table(['Item', 'State', 'What the records say'], [
+        ['External measurements (g2)', status_word('MEASURED'),
+         f'Both registered matches were played and are valid: {F("ex.engine1")} and {F("ex.engine2")}, {F("ex.x1.games")} games each at {F("ex.tc")}. The registered paired rule over both opponents is met: '
+         f'{F("ex.both.d")} points per game, interval {F("ex.both.d_lo")} to {F("ex.both.d_hi")}. Two engines, one thread: not a rating.'],
+        ['Internal match (g1)', status_word('ACCEPTED THROUGH A DEVIATION'),
+         f'{F("m_g.games")} games at {F("g.tc")} on one jar. Void by its frozen check; accepted through a documented protocol deviation, owner-authorized, after a native re-check with the match\'s own settings. The original failed check stays recorded.'],
+        ['Tactical gate', status_word('FAILED AS REGISTERED', 'fail'),
+         f'{F("rf.tac.C.names")} are the mates in 3 or less still missed on candidate C, whose search the V8 candidate shares on this point. The gate fails on its own rule and stays failed.'],
+        ['Peak-memory rule', status_word('FAILED AS REGISTERED', 'fail'),
+         f'V8 peaks {F("mem.v8")} MiB above Classical against a limit of {F("mem.lim")} MiB; the C build {F("mem.c_commit")} measured {F("mem.c")} in the same session. The other three step 4 rules pass.'],
+        ['Replacement policies', status_word('PROPOSED, AWAITING THE OWNER'),
+         f'A resource contract and a tactical acceptance policy, neither approved. Under the proposed tactical policy the V8 search still fails its severity rule on {F("ap.m60")}. No recorded result was changed.'],
+        ['Recommendation', status_word('FOR THE OWNER\'S DECISION'),
+         f'{F("adopt.opt")}: introduce Empyrean I as an optional evaluator and keep Classical as the default. It is a recommendation and not a decision.'],
+        ['Distribution and the default decision', status_word('PENDING'),
+         f'The licence of the network file, the release route and the notice wording are undecided, and so is the default evaluator ({F("rm.537")}). The current approval allows no release and no distribution of a bundled jar without a separate authorization.'],
+        ['Production pull request', status_word('OPEN, NOT MERGED'),
+         f'{F("pr.prod")} carries the V8 candidate as an opt-in evaluator; it is not to be merged without the owner\'s approval. The documentation pull request {F("pr.docs")} carries these records.'],
+    ]))
+    A('<h2 id="read">Seven kinds of evidence</h2><p>The kinds are kept apart in every figure and table. They are not combined into one number.</p>')
     A(table(['Kind', 'What it is', 'What it can support'], [
         ['<span class="k">(a)</span>', KINDS['a'], 'The engine side can use a good network. Not a trained result, not a ranking of networks.'],
         ['<span class="k">(b)</span>', KINDS['b'], 'The recipe produced a network with lower offline error than Classical, on Lichess-trained scale and Vex-game positions.'],
         ['<span class="k">(c)</span>', KINDS['c'] + f' ({F("m_c.games")} games, {F("q.tc")}, {F("q.jar")} jar)', 'A gain over Vex\'s own evaluator in one jar at one time control. Not strength against other engines.'],
         ['<span class="k">(d)</span>', KINDS['d'], 'Whether the network can be used in production. It cannot yet: gates failed.'],
         ['<span class="k">(e)</span>', KINDS['e'], 'Why some of the failed gates failed. Static scores and traces from the unchanged develop jar, no search or evaluation decision changed, no match.'],
-        ['<span class="k">(f)</span>', KINDS['f'], 'Whether the changes close the failed gates. Registered rules re-run on candidate builds. Not playing strength: no match was played.'],
+        ['<span class="k">(f)</span>', KINDS['f'], 'Whether the changes close the failed gates. Registered rules re-run on candidate builds, and step 4 on candidate C and on V8. Not playing strength: no match was played on candidates A and C.'],
+        ['<span class="k">(g)</span>', KINDS['g'], '(g1): a gain over Vex\'s own evaluator on one jar, not strength against other engines. (g2): progress against two named engines over the v0.8.1 baselines, by the registered paired difference. Not a rating, and no failed gate is waived.'],
     ]))
     # ---- kind a
     A('<h2 id="a">Kind (a): Leorik feasibility</h2><p class="lab">Borrowed network, self-play against Classical</p><div class="rule"></div>')
@@ -1733,7 +2014,7 @@ def build_report():
     # ---- kind c
     A('<h2 id="c">Kind (c): Empyrean I self-play against Classical</h2><p class="lab">400 games, 5+0.05, one thread, v0.8.1 jar</p><div class="rule"></div>')
     A('<p>Both sides ran the same published jar, one as Empyrean I and one as Classical. This measures a gain over Vex\'s own evaluator. '
-      'No external engine was measured, so these figures say nothing about strength against other engines.</p>')
+      'No external engine was measured in this match, so these figures say nothing about strength against other engines. The V8 candidate was measured against two external engines later (kind g2).</p>')
     A(fig_block('fig-f1c-empyrean', [
         ['Empyrean I against Classical', '+' + F('m_c.elo'), f'{F("m_c.elo_lo")} to {F("m_c.elo_hi")}',
          f'{F("m_c.wins")} / {F("m_c.draws")} / {F("m_c.losses")}', f'{F("m_c.score")} ({F("m_c.score_lo")} to {F("m_c.score_hi")})']],
@@ -1765,7 +2046,7 @@ def build_report():
         ['Four threads', f'{F("q.threads")} of {F("q.threads_n")} searches without error, illegal move or desync', verdict('PASS')],
         ['KPK compatibility, step 3 on the unmerged branch', 'registered checks failed for the approved variant and by more for the draws-only variant', verdict('FAIL')],
         ['Speed and memory on native Windows', F('q.speed_na') + ': the host preflight refused to start', verdict('NOT MEASURED')],
-        [f'The {F("q.matches")} approved matches', 'conditional on the earlier gates, so none was frozen or played', verdict('NOT PLAYED')],
+        [f'The {F("q.matches")} approved matches, at the time of this qualification', 'conditional on the earlier gates, so none was frozen or played on develop. The V8 candidate was measured in three matches afterwards (kind g), and those waive no failed gate', verdict('NOT PLAYED ON DEVELOP')],
     ]))
     A(fig_block('fig-f6-missed-mates', [
         ['Found by both', F('q.both')], ['Found by Classical only', F('q.cls_only')], ['Found by Empyrean I only', F('q.net_only')],
@@ -1877,17 +2158,74 @@ def build_report():
       f'On those three positions a switch diagnostic found each mate at Classical\'s depth or below with {F("rf.rfp")} switched off; it is a diagnostic on positions chosen because they fail, not a fix, and nothing was changed. '
       f'The memory rule fails: the peak working set is {F("rf.s4.peak")} MiB above Classical\'s against a limit of {F("rf.s4.lim_peak")}, and develop\'s network path measures {F("rf.s4.peak_dev")}, so the failure is older than the fixes. '
       f'Its cause is not established. WSL diagnostics support the hypothesis that the vector code allocates before the JIT compiles it (an estimated {F("rf.vec_mb")} MB of allocation by estimated JFR weights), but WSL reproduces only about half of the native difference. The other three step 4 rules pass: time to depth {F("rf.s4.ratio")} against develop on the same {F("rf.s4.nodes")} nodes, network speed {F("rf.s4.nps")} of Classical\'s, start-up {F("rf.s4.start")} ms more.</p>')
-    A(f'<p>No match was played, so the playing strength of candidates A and C is not measured. The +{F("m_c.elo")} Elo of the self-play match (kind c) was measured on develop\'s search and does not carry over.</p>')
+    A(f'<p>No match was played on candidates A and C, so their playing strength is not measured. The +{F("m_c.elo")} Elo of the self-play match (kind c) was measured on develop\'s search and does not carry over. '
+      f'A later candidate, V8, was measured in matches: see kind (g).</p>')
+    A('<h3>V8: the output layer in the full engine, and the memory rule</h3>')
+    A(f'<p>The V8 candidate (commit <code>{F("mem.v8_commit")}</code>) is candidate C ({F("mem.c_commit")}) with an output layer that sums each perspective in its own small method. Scores are bit-identical to C\'s. '
+      f'That C build is not the {F("rf.cand_c")} of the gate matrix above, so its memory figure ({F("mem.c")}) is a separate measurement from the {F("rf.s4.peak")} recorded there. '
+      f'It is on the branch of the open production pull request {F("pr.prod")}. Four step 4 rules were run on it and on C in one session on native Windows. Three pass: network speed {F("v8.nps")} of Classical\'s, '
+      f'start-up {F("v8.start")} ms more than Classical, and the repository time-to-depth gate {F("v8.gate")}; V8 reaches depth {F("nps.depth")} in {F("v8.vs_c")} of C\'s time. '
+      f'The peak working set fails: {F("mem.v8")} MiB above Classical against a limit of {F("mem.lim")} MiB (candidate C: {F("mem.c")}). The rule is unchanged and the result stays failed. '
+      f'The cost is fixed, and what to accept as a memory budget is a decision for the owner under the proposed resource contract.</p>')
+    A(fig_block('fig-f13-memory-v8', [
+        [f'Develop network path, jar {F("rf.dev_jar")}, an earlier session', F('rf.s4.peak_dev')],
+        [f'Candidate C ({F("mem.c_commit")}), same session as V8', F('mem.c')],
+        [f'V8 candidate ({F("mem.v8_commit")}), same session as C', F('mem.v8')],
+        ['Limit of the registered rule, MiB', F('mem.lim')]],
+        ['Build', 'MiB more than Classical at depth 13'], 'num1',
+        note=f'<p class="sec">Medians of three runs. Absolute peaks, MiB: C {F("mem.c.nnue")} against Classical {F("mem.c.cls")}; V8 {F("mem.v8.nnue")} against Classical {F("mem.v8.cls")}.</p>'))
+    # ---- kind g
+    A('<h2 id="g">Kind (g): competitive measurements of the integrated V8 candidate</h2><p class="lab">Two parts that are never combined</p><div class="rule"></div>')
+    A(f'<p>The candidate is the V8 build, commit <code>{F("g.commit")}</code>, with Empyrean I bundled, jar <code>{F("g.jar")}</code>. All three matches used this one jar. They were played as informational measurements '
+      f'and waive neither the failed tactical gate nor the failed peak-memory rule. (g1) is a match against Vex\'s own evaluator and (g2) is a pair of matches against other engines. '
+      f'The two parts differ in opponent, time control and openings and are shown on separate figures with no common axis.</p>')
+    A('<h3>(g1) Self-play against Classical on the same jar</h3>')
+    A(f'<p>{F("m_g.games")} games at {F("g.tc")}, one thread, one jar, one side as Empyrean I and one as Classical. This is relative to Vex\'s own evaluator and is not strength against other engines. '
+      f'<strong>The match was void by its frozen check and is accepted through a documented protocol deviation.</strong> The frozen evaluator check replayed searches at Hash {F("g.h16")} while the match ran at Hash {F("g.h64")}, '
+      f'and it failed ({F("g.fz_new")} and {F("g.fz_old")} of {F("g.n_search")} searches reproduced). The owner authorized acceptance if that mismatch was the sole cause and a corrected verification reproduced every required identity. '
+      f'It did: the corrected check, run natively with the match\'s own command, options and Java runtime, reproduced {F("g.corr")} of {F("g.n_search")} searches for each side. The match was not repeated and the original verdict stays recorded.</p>')
+    A(fig_block('fig-g1-internal', [
+        ['V8 candidate against Classical, same jar', '+' + F('m_g.elo'), f'{F("m_g.elo_lo")} to {F("m_g.elo_hi")}',
+         f'{F("m_g.wins")} / {F("m_g.draws")} / {F("m_g.losses")}', f'{F("m_g.score")} ({F("m_g.score_lo")} to {F("m_g.score_hi")})']],
+        ['Match', 'Elo', '95% interval', 'Wins / draws / losses', 'Score, percent'], 'num2'))
+    A(table(['Check of the 200 first moves', 'Reproduced, side as network', 'Reproduced, side as Classical', 'Result'], [
+        [f'Frozen, replay at Hash {F("g.h16")} (match at Hash {F("g.h64")})', f'{F("g.fz_new")} of {F("g.n_search")}', f'{F("g.fz_old")} of {F("g.n_search")}', verdict('FAIL')],
+        [f'Diagnostic, Hash {F("g.h64")}, other Java runtime', f'{F("g.diag")} of {F("g.n_search")}', f'{F("g.diag")} of {F("g.n_search")}', verdict('DIAGNOSTIC')],
+        ['Corrected procedure, the match\'s own command, options and runtime, native', f'{F("g.corr")} of {F("g.n_search")}', f'{F("g.corr")} of {F("g.n_search")}', verdict('PASS')]]))
+    A('<h3>(g2) External engines, paired with the v0.8.1 baselines</h3>')
+    A(f'<p>{F("ex.engine1")} and {F("ex.engine2")}, {F("ex.x1.games")} games each at {F("ex.tc")}, one thread, {F("ex.x1.pairs")} colour-reversed opening pairs each, on the same openings, colours and seeds as the published baselines of {F("ex.base_date")}, '
+      f'which were played by the {F("q.jar")} jar with Classical. The registered measure is the paired difference per opening. Both matches are valid and all {F("ex.x1.matched")} openings matched for each. '
+      f'The registered rule over both opponents asks for a lower bound above zero, and it is met: {F("ex.both.d")} points per game over {F("ex.both.n")} pairs (interval {F("ex.both.d_lo")} to {F("ex.both.d_hi")}). '
+      f'The gain holds for each opponent on its own.</p>')
+    rows = []
+    for tag, key, nm in EXT:
+        rows.append([nm, f'{F(f"ex.{tag}.c.wins")} / {F(f"ex.{tag}.c.draws")} / {F(f"ex.{tag}.c.losses")}',
+                     f'{F(f"ex.{tag}.c.score")} ({F(f"ex.{tag}.c.score_lo")} to {F(f"ex.{tag}.c.score_hi")})',
+                     f'{F(f"ex.{tag}.b.wins")} / {F(f"ex.{tag}.b.draws")} / {F(f"ex.{tag}.b.losses")}',
+                     f'{F(f"ex.{tag}.b.score")} ({F(f"ex.{tag}.b.score_lo")} to {F(f"ex.{tag}.b.score_hi")})',
+                     f'{F(f"ex.{tag}.d")} ({F(f"ex.{tag}.d_lo")} to {F(f"ex.{tag}.d_hi")}), {F(f"ex.{tag}.pairs")} pairs'])
+    rows.append(['Both opponents', '', '', '', '', f'{F("ex.both.d")} ({F("ex.both.d_lo")} to {F("ex.both.d_hi")}), {F("ex.both.n")} pairs'])
+    A(fig_block('fig-g2-external', rows, ['Opponent', 'Candidate W / D / L', 'Candidate score (95% interval)', 'Baseline W / D / L', 'Baseline score (95% interval)', 'Paired difference per game (95% interval)'], ''))
+    rows = []
+    for tag, key, nm in EXT:
+        rows.append([nm, f'{F(f"ex.{tag}.c.elo")} ({F(f"ex.{tag}.c.elo_lo")} to {F(f"ex.{tag}.c.elo_hi")})', f'{F(f"ex.{tag}.b.elo")} ({F(f"ex.{tag}.b.elo_lo")} to {F(f"ex.{tag}.b.elo_hi")})',
+                     f'{F(f"ex.{tag}.white")}, {F(f"ex.{tag}.black")}'])
+    A('<p>Elo of each match against its opponent, with its own interval, for reference. The two figures of one opponent come from different matches, so their difference is not reported and is not an improvement estimate. The paired difference above is.</p>')
+    A(table(['Opponent', 'Candidate Elo (95% interval)', 'Baseline Elo (95% interval)', 'Candidate score with White, with Black'], rows))
+    A(f'<p>What these matches do not show: a rating (two engines, one thread, {F("ex.tc")}), the strength of the network alone (the candidate is a later build than the baseline jar and also changes KPK and bare-king endings and razoring on the network path), '
+      f'or a passed qualification. The candidate searches about {F("v8.nps")} of Classical\'s nodes per second, and equal-time matches include that cost.</p>')
     # ---- limits
     A('<h2 id="limits">What this report does not show</h2><ul>'
-      '<li>Strength against any other engine. No external competitive measurement of Empyrean I exists.</li>'
-      '<li>Any Elo figure for a production or bundled build. The matches were not played.</li>'
+      f'<li>A rating, or strength against any engine other than {F("ex.engine1")} and {F("ex.engine2")}. Only the V8 candidate was measured against them (kind g2), {F("ex.x1.games")} games each at {F("ex.tc")} on one thread. The earlier matches (kinds a and c) are self-play only.</li>'
+      '<li>Any Elo figure for a production build on develop. No match was played on develop. The matches of the V8 candidate (kind g) apply to its jar only and do not transfer to a changed candidate.</li>'
       '<li>Whether Empyrean I is stronger or weaker than the Leorik 3.0 network. The two matches are separate experiments.</li>'
-      '<li>Longer time controls, several threads, current develop for the matches (they used the v0.8.1 jar), or the spread between training runs (one run, one seed, not bit-repeatable).</li>'
+      f'<li>Longer time controls, several threads, current develop for the matches (kinds a and c used the v0.8.1 jar; kind g used the V8 jar at {F("g.tc")} and {F("ex.tc")}), or the spread between training runs (one run, one seed, not bit-repeatable).</li>'
+      '<li>The network\'s own contribution to the matches of kind (g): the candidate also changes razoring, KPK and bare-king endings and the selection logic, and the baseline jar is an earlier build.</li>'
+      '<li>That the proposed resource contract and tactical policy are approved. They are proposals.</li>'
       f'<li>Confidence intervals for quantities whose records carry none: absolute offline errors, loss curves, counts of positions and games, and node rates. Intervals are drawn only where a record has one; the Leorik error interval is transcribed from the report text.</li>'
-      f'<li>The playing strength of candidates A and C, and any external strength. No match was played on either.</li>'
+      f'<li>The playing strength of candidates A and C. No match was played on either.</li>'
       f'<li>Whether the {F("rf.tac.C.missed")} mates in 3 or less still missed on C matter in games, and what any change to reverse futility pruning would cost in play.</li>'
-      f'<li>A passing memory rule, or its cause. The warm-up hypothesis rests on WSL diagnostics, not on the native host\'s Java, and JFR allocation weights are estimates; the native measurements are the step 4 records.</li>'
+      f'<li>A passing memory rule, or its cause (it fails for candidate C and for V8 alike). The warm-up hypothesis rests on WSL diagnostics, not on the native host\'s Java, and JFR allocation weights are estimates; the native measurements are the step 4 records.</li>'
       f'<li>Pawnless endings that cannot be won (two knights, bishops on one colour) are scored by Classical\'s mop-up term as if won, on both paths.</li>'
       f'<li>The share of the bare material count ({F("psd.material")}, static error) appears in the text of the direction report only and is not drawn.</li></ul>')
     # ---- records and index

@@ -1,16 +1,16 @@
 # Empyrean visual record
 
-This folder holds the visual record of the Empyrean network work: a research deck, a system architecture diagram, a benchmark report and a roadmap. Every number in it comes from a committed record. The records are named in the benchmark report (section "Records and hashes", with SHA-256 values) and in `records.manifest.json`. Records are as of 2026-12-19.
+This folder holds the visual record of the Empyrean network work: a research deck, a system architecture diagram, a benchmark report and a roadmap. Every number in it comes from a committed record. The records are named in the benchmark report (section "Records and hashes", with SHA-256 values) and in `records.manifest.json`. Records are as of 2026-12-20.
 
-Classical remains the default evaluator. Empyrean I is a research result. The production qualification on develop failed its registered gates and the three approved matches were not played, so none of these files states an Elo figure for a production build, and none states strength against another engine. The three reliability investigations that followed the qualification are finished and are shown as kind (e), record-only measurements. The fixes that followed are on an unmerged branch and are shown as kind (f): simple mates, KPK and the endgame assessment pass on two candidate builds, the tactical gate still fails and the step 4 memory rule fails on its first run, no match was played and the playing strength of the candidates is not measured.
+Classical remains the default evaluator. Empyrean I is a research result. The production qualification on develop failed its registered gates and no match was played on develop, so none of these files states an Elo figure for a production build on develop. The three reliability investigations that followed the qualification are finished and are shown as kind (e), record-only measurements. The fixes that followed are shown as kind (f): simple mates, KPK and the endgame assessment pass on the candidates, the tactical gate still fails and the step 4 peak-memory rule fails for candidate C and for the V8 candidate (+53.3 MiB against a limit of 30.52 MiB, where C measured +104.4 in the same session). The V8 candidate was then measured in three matches, shown as kind (g) in two parts that are never combined: (g1) self-play against Classical on the same jar, which was void by its frozen evaluator check and is accepted through a documented protocol deviation, and (g2) matches against chess22k 1.14 and Carballo 1.8, paired with the published v0.8.1 baselines. Those matches are informational and waive no failed gate. Self-play Elo is relative to Vex's own evaluator and is not strength against other engines. The tactical gate and the peak-memory rule failed as registered. Replacement policies are proposed and await the owner. The recommendation, option B (an optional evaluator with Classical as the default), is for the owner's decision. Distribution and the default decision are pending, and the production pull request #541 is open and not merged.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `empyrean-research-and-results.pdf` | The deck, 21 slides at 1280 by 720, printed from `deck/empyrean-research-and-results.html` with headless Chromium. |
+| `empyrean-research-and-results.pdf` | The deck, 24 slides at 1280 by 720, printed from `deck/empyrean-research-and-results.html` with headless Chromium. |
 | `architecture.svg` | System architecture, hand authored. Offline GPU training on the left, the Java CPU run time on the right. The bundled-network loader and the hand-over of KPK and bare-king endings to Classical's evaluator are shown as items of an unmerged branch, not on develop. |
-| `roadmap.svg` | Completed research, the active milestone `Empyrean: Ascension` with its five issues, and future research that is not committed. Generated from `roadmap.json`. |
+| `roadmap.svg` | Completed research, the active milestone `Empyrean: Ascension` with its five issues and their current state, and future research that is not committed. Generated from `roadmap.json`. |
 | `benchmark-report.html` | Self-contained report (no script, no external request) with the figures below, a table view under each, the status board, the record hashes and an index of every number with its record and location. |
 | `figures/*.svg` | The figures of the report, one file each. |
 | `records.manifest.json` | SHA-256 of every record read, every hand-written source and every generated file, and the details of the PDF print. |
@@ -18,16 +18,17 @@ Classical remains the default evaluator. Empyrean I is a research result. The pr
 | `deck/slides.html`, `deck/deck.css` | Deck source. Numbers are `{{key}}` placeholders resolved by `build.py`. |
 | `roadmap.json` | Roadmap source. |
 
-## Six kinds of evidence
+## Seven kinds of evidence
 
-Every figure and every slide carrying a number is labelled with one of six kinds, and the kinds are never combined.
+Every figure and every slide carrying a number is labelled with one of seven kinds, and the kinds are never combined.
 
 * (a) Leorik feasibility: a borrowed, re-encoded network in the v0.8.1 jar against Classical.
 * (b) Empyrean I training and offline gates: one run, scored without games.
 * (c) Empyrean I against Classical in self-play: 400 games at 5+0.05 with the v0.8.1 jar. A gain over Vex's own evaluator, not strength against other engines.
-* (d) Production qualification on develop: failed gates, no match played.
+* (d) Production qualification on develop: failed gates, no match played on develop.
 * (e) Reliability investigations: static scores and traces from the unchanged develop jar that explain failures of (d). No behaviour change, no match.
-* (f) Reliability fixes on an unmerged branch: the registered gates re-run on two candidate builds, and step 4 (speed and memory) run for the first time. Two gates fail. No match was played, so this is not playing strength.
+* (f) Reliability fixes on unmerged branches: the registered gates re-run on two candidate builds, and step 4 (speed and memory) run for the first time and again for the V8 candidate. Two gates fail, the tactical gate and the peak-memory rule. No match was played on candidates A and C, so this is not playing strength.
+* (g) Competitive measurements of the integrated V8 candidate (commit `e5db07c7`, bundled jar `aa49aa65...`), in two parts that are never combined. (g1) self-play against Classical on the same jar, 200 games at 20+0.2: relative to Vex's own evaluator, not strength against other engines; void by its frozen check and accepted through a documented protocol deviation. (g2) external matches against chess22k 1.14 and Carballo 1.8, 100 games each at 10+0.1, with the score and interval per opponent, the v0.8.1 Classical baseline beside it, and the registered paired difference per opening. Not a rating, and no failed gate is waived.
 
 ## Figures
 
@@ -50,6 +51,12 @@ Every figure and every slide carrying a number is labelled with one of six kinds
 ![Gates after the reliability fixes](figures/fig-f11-fix-gates.svg)
 
 ![Counts behind the gates](figures/fig-f12-fix-counts.svg)
+
+![Memory after V8](figures/fig-f13-memory-v8.svg)
+
+![V8 against Classical on the same jar, kind g1](figures/fig-g1-internal.svg)
+
+![External matches, kind g2](figures/fig-g2-external.svg)
 
 ## Regenerating and checking
 

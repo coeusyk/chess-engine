@@ -9,12 +9,12 @@ Both matches are valid and the registered external rule is met. Against the same
 | | chess22k 1.14 | Carballo 1.8 |
 |---|---|---|
 | Candidate: wins, draws, losses | 48, 23, 29 | 83, 8, 9 |
-| Candidate: score, pair-based 95 percent interval | 0.595 (0.514 to 0.677) | 0.870 (0.806 to 0.935) |
+| Candidate: score, pair-based 95 percent interval | 0.595 (0.5135 to 0.6765) | 0.870 (0.8055 to 0.9345) |
 | Candidate: Elo, interval | +67 (+9 to +128) | +330 (+247 to +462) |
 | Candidate: score with White, with Black | 0.63, 0.56 | 0.91, 0.83 |
 | Candidate: pairs scoring 0, 0.5, 1, 1.5, 2 points | 4, 5, 20, 10, 11 | 1, 1, 6, 7, 35 |
 | Baseline v0.8.1 Classical: wins, draws, losses | 3, 12, 85 | 42, 22, 36 |
-| Baseline: score, interval | 0.090 (0.049 to 0.131) | 0.530 (0.446 to 0.614) |
+| Baseline: score, interval | 0.090 (0.0486 to 0.1314) | 0.530 (0.4464 to 0.6136) |
 | Baseline: Elo, interval | -402 (-517 to -328) | +21 (-37 to +80) |
 | Paired difference per game, interval (50 pairs) | +0.505 (+0.419 to +0.591) | +0.340 (+0.227 to +0.453) |
 

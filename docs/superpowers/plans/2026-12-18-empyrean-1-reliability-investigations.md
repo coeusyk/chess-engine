@@ -409,7 +409,7 @@ It does not authorize any of these: training, any change to Empyrean I's weights
 | E7 | done: 13 packaging cases on the frozen jars as intended. Recovery folder 20 of 20 OK, anchor hash unchanged. The jar's only licence file is an MIT notice; no NOTICE file | `2026-12-20-empyrean-1-distribution-readiness.md` |
 | E8 | in progress: PR #541 opened (base develop, head `e5db07c7`, not merged); its description states that the original production gates did not pass | PR #541 |
 | E9 | pending | |
-| E10 | in progress: recommendation written (option B); issues, visuals and the second evidence PR follow | `2026-12-20-empyrean-1-adoption-recommendation.md` |
+| E10 | in progress: recommendation written (option B). Second evidence PR #542 opened from `research/empyrean-1-consolidation`. Issues and visuals follow | `2026-12-20-empyrean-1-adoption-recommendation.md`, PR #542 |
 
 ## Order and estimate
 

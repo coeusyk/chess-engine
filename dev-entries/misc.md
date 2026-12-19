@@ -480,8 +480,13 @@
 - **Categories:** 12 of the 17 category 3 positions are there only because their FEN gives castling rights the position does not allow. The sensitivity is reported, and no verdict depends on it.
 
 **Measurements:**
-- chess22k 1.14: 48-23-29, 0.595 (0.514 to 0.677), +67 (+9 to +128). Baseline 3-12-85. Paired difference +0.505 (+0.419 to +0.591).
-- Carballo 1.8: 83-8-9, 0.870 (0.806 to 0.935), +330 (+247 to +462). Baseline 42-22-36. Paired difference +0.340 (+0.227 to +0.453).
+- All three matches of step 5 played the same jar, `vex-v8-e5db07c7-bundled.jar`:
+  - jar SHA-256 `aa49aa650b5d753ad3b372685d6fc31da8f99ffc885f5dec90ed0eab6eda0c71`;
+  - built from commit `e5db07c7289506002ce59486c43006277ab71f1d`;
+  - network SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`.
+- Internal match, 200 games at 20+0.2: 164-14-22, +308 (+251 to +383). Its rule (interval above 0) is met, and it is accepted through the deviation above.
+- chess22k 1.14: 48-23-29, 0.595 (0.5135 to 0.6765), +67 (+9 to +128). Baseline 3-12-85. Paired difference +0.505 (+0.419 to +0.591).
+- Carballo 1.8: 83-8-9, 0.870 (0.8055 to 0.9345), +330 (+247 to +462). Baseline 42-22-36. Paired difference +0.340 (+0.227 to +0.453).
 - Both opponents: +0.4225 points per game (+0.350 to +0.495) over 100 pairs.
 - Both matches: evaluator checks 50 of 50, no faults.
 - **Tactical policy on V8's search:**
