@@ -291,6 +291,28 @@ class StrictNnueIntegrationTest {
         assertFalse(engine.history().stream().anyMatch(l -> l.contains("falling back")));
     }
 
+    /** A GUI clears EvalFile by sending "value" with nothing after it. The old path must go, not stay in force. */
+    @Test
+    void anEvalFileValueWithNothingAfterItClearsTheOptionToTheBundledNetwork(@TempDir Path dir) throws Exception {
+        String stale = dir.resolve("stale-choice.nnue").toString();
+        engine = Engine.start();
+        engine.send("setoption name EvalType value NNUE");
+        engine.send("setoption name EvalFile value " + stale);
+        engine.send("setoption name EvalFile value");
+        engine.send("isready");
+
+        if (BUNDLED) {
+            assertNotNull(engine.await(l -> l.equals("info string NNUE network sha256 " + BundledNetwork.SHA256 + " (bundled)"), 10),
+                    engine.history().toString());
+            assertNotNull(engine.await(l -> l.equals("readyok"), 5));
+        } else {
+            assertTrue(engine.awaitExit(10), "engine must exit");
+            assertEquals(2, engine.exitValue());
+            assertTrue(engine.history().stream().anyMatch(l -> l.contains("no bundled network")), engine.history().toString());
+        }
+        assertTrue(engine.history().stream().noneMatch(l -> l.contains("stale-choice")), engine.history().toString());
+    }
+
     @Test
     void theBundledNetworkLoadsWithItsChecksum() throws Exception {
         Assumptions.assumeTrue(BUNDLED, "this build has no bundled network");

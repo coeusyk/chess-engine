@@ -599,6 +599,9 @@ public class UciApplication {
             }
             valuePart = valueBuilder.toString();
         }
+        if (valuePart == null && valueIndex >= 0 && "evalfile".equals(optionNameLower)) {
+            valuePart = ""; // a GUI clears EvalFile with a bare "value": the bundled network, as with <empty>
+        }
         if (valuePart == null) {
             return;
         }
