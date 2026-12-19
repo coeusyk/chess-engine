@@ -290,7 +290,8 @@ The two workstreams run independently: B mostly in a subagent, A in the coordina
 | Slice | Status | Evidence |
 |---|---|---|
 | Evidence PR | `6330b007` pushed to the PR branch after a diff audit; merge after CI | PR #538 |
-| A1 to A5 | A1's compilation logs were taken while this revision was being written, before its commit. They feed no decision rule of A2 to A5. Variants added to A2 before it ran: V6, the clamp into a reused `int[]` buffer and then an `int` dot product with the weights widened to `int` once at network load (all-`int` loops, which JDK 21's auto-vectorizer handles); V7, V6 fused into one loop that loads `short` activations and multiplies by the `int` weights | |
+| A1 to A5 | A1's compilation logs were taken while this revision was being written, before its commit. They feed no decision rule of A2 to A5. Variants added to A2 before it ran: V6, the clamp into a reused `int[]` buffer and then an `int` dot product with the weights widened to `int` once at network load (all-`int` loops, which JDK 21's auto-vectorizer handles); V7, V6 fused into one loop that loads `short` activations and multiplies by the `int` weights. Added after V0 to V7 had run and none had passed: V8, the V5 kernel split into one small method per perspective that returns an `int` partial sum, to measure whether a smaller compile unit shortens the window before C2; and a diagnostic (not a variant) of V6 with `-XX:-UseSuperWord`, to see whether C2 vectorizes the plain loops at all | |
+| Evidence PR | merged: `51b7d11c` (merge commit of #538, head `6330b007`, CI green); the two evidence branches deleted locally and on origin | PR #538 |
 | B1 to B4 | not started | |
 
 ## Order and estimate
