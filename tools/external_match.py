@@ -77,12 +77,22 @@ def with_vex(config: Mapping[str, Any], profile: Optional[str]) -> Dict[str, Any
     return {**config, "vex": select_vex(config, profile)}
 
 
-def refuse_unverifiable(cc_args: Sequence[str], replay=evaluator_check.replay_options) -> None:
+def refuse_unverifiable(cc_args: Sequence[str], replay=evaluator_check.replay_options, probe=evaluator_check.probe) -> None:
     """The evaluator check replays first moves from this very argument list. Refuse before any game if a replay would
-    send other options than the match does, or if the list gives it nothing to hold the replay to."""
-    errors = evaluator_check.preflight({"Arguments": list(cc_args)}, None, replay)
+    send other options or start differently than the match does, if the list gives it nothing to hold the replay to, or
+    if an arm the check needs does not start (the check's network arm on a jar without a usable network)."""
+    errors = evaluator_check.preflight({"Arguments": list(cc_args)}, None, replay, probe)
     if errors:
         raise LauncherError("The evaluator check could not stand for this match: " + "; ".join(errors))
+
+
+def refuse_jvm_environment(env: Mapping[str, str]) -> None:
+    """JVM option variables change every Java engine of the match in ways no argument list records, and the replay would
+    not see them."""
+    set_here = [name for name in evaluator_check.JVM_ENV if name in {k.upper() for k in env}]
+    if set_here:
+        raise LauncherError("Unset " + ", ".join(set_here) + " before a match: JVM option variables change the engines in a way the "
+                            "argument manifest does not record, and the evaluator check removes them from its replays.")
 
 
 def fill(text: str, root: str, java: str) -> str:
@@ -193,8 +203,9 @@ def build_arguments(config: Mapping[str, Any], engine: Mapping[str, Any], *, roo
                     opening_order: str = "random") -> List[str]:
     check_options(config, engine)
     launch = engine["launch"]
+    # The command, arguments and working directory are all explicit, so the evaluator check replays under exactly these.
     vex = ["-engine", "name=Vex", f"cmd={java}", "arg=--add-modules", "arg=jdk.incubator.vector", "arg=-jar", f"arg={vex_jar}",
-           "proto=uci"] + option_tokens(config["vex"]["options"])
+           f"dir={os.path.dirname(vex_jar)}", "proto=uci"] + option_tokens(config["vex"]["options"])
     # The id, not the display name: tools/match_validation.py parses "Finished game N (A vs B)" with \S+ names.
     other = (["-engine", f"name={engine['id']}", f"cmd={fill(launch['cmd'], root, java)}"]
              + [f"arg={fill(a, root, java)}" for a in launch["args"]] + [f"dir={fill(launch['dir'], root, java)}", "proto=uci"]
@@ -236,6 +247,7 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
 def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] = None) -> int:
     args = parse_args(argv)
     env = dict(os.environ if env is None else env)
+    refuse_jvm_environment(env)
     config = with_vex(load_config(), args.vex_profile)
     match = config["match"]
     tc = args.tc or match["tc"]

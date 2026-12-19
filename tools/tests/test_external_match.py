@@ -21,6 +21,11 @@ CONFIG = ext.load_config()
 ENGINE = ext.find_engine(CONFIG, "stockfish-19")
 
 
+def no_probe(block, options):
+    """A probe that finds every arm startable: no test here starts an engine."""
+    return None
+
+
 def built(engine=ENGINE, config=CONFIG, **override):
     kw = dict(root="/ext", java="java", vex_jar="/w/vex.jar", games=200, seed=7, tc="5+0.05", concurrency=6,
               pgn_out="/w/m.pgn", openings_file="/w/book.epd")
@@ -197,14 +202,32 @@ class VexProfiles(unittest.TestCase):
         for config in (CONFIG, ext.with_vex(CONFIG, "empyrean-1-v8")):
             for engine in CONFIG["engines"]:  # chess22k and Carballo are Java jars too, and must not count as Vex
                 manifest = {"Arguments": built(engine=engine, config=config)}
-                self.assertEqual(ext.evaluator_check.preflight(manifest, None), [], engine["id"])
+                self.assertEqual(ext.evaluator_check.preflight(manifest, None, probe=no_probe), [], engine["id"])
                 self.assertEqual(sorted(ext.evaluator_check.vex_sides(manifest)), ["Vex"], engine["id"])
 
     def test_a_launch_whose_identity_replay_would_differ_is_refused_before_any_game(self):
         def hash_16(options, evaluator, network):
             return {**ext.evaluator_check.replay_options(options, evaluator, network), "Hash": "16"}
         with self.assertRaisesRegex(LauncherError, "Hash: match 64, replay 16"):
-            ext.refuse_unverifiable(built(config=ext.with_vex(CONFIG, "empyrean-1-v8")), replay=hash_16)
+            ext.refuse_unverifiable(built(config=ext.with_vex(CONFIG, "empyrean-1-v8")), replay=hash_16, probe=no_probe)
+
+    def test_a_launch_whose_replay_arm_cannot_start_is_refused_before_any_game(self):
+        def network_arm_exits(block, options):
+            return "exited before readyok" if options["EvalType"] == "NNUE" else None
+        with self.assertRaisesRegex(LauncherError, "Vex nnue replay: exited before readyok"):
+            ext.refuse_unverifiable(built(), probe=network_arm_exits)
+
+    def test_the_vex_side_is_started_from_an_explicit_working_directory_and_command(self):
+        args = built()
+        vex_side = args[:args.index("name=stockfish-19")]
+        self.assertIn("dir=/w", vex_side)  # the folder of the Vex jar
+        self.assertTrue(any(a.startswith("cmd=") for a in vex_side))
+
+    def test_a_match_is_refused_while_a_jvm_option_variable_is_set(self):
+        ext.refuse_jvm_environment({"PATH": "/usr/bin"})
+        for name in ("JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS", "JDK_JAVA_OPTIONS"):
+            with self.assertRaisesRegex(LauncherError, name):
+                ext.refuse_jvm_environment({"PATH": "/usr/bin", name: "-Xmx1g"})
 
 
 if __name__ == "__main__":
