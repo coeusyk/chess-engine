@@ -1,0 +1,9 @@
+round=1 V0 width=256 qa=255 maxAbsW=127 species=Species[short, 32, S_512_BIT] first100k_bytes=132570200 first100k_ms=82.3 mismatches=0 ns_per_call_median=35.41 ns_min=34.70 ns_max=36.82 steady_bytes=0 sink=-26342593550
+round=1 V5 width=256 qa=255 maxAbsW=127 species=Species[short, 32, S_512_BIT] first100k_bytes=53195120 first100k_ms=47.8 mismatches=0 ns_per_call_median=28.63 ns_min=26.54 ns_max=28.81 steady_bytes=0 sink=-26342593550
+round=1 V8 width=256 qa=255 maxAbsW=127 species=Species[short, 32, S_512_BIT] first100k_bytes=34771888 first100k_ms=38.8 mismatches=0 ns_per_call_median=30.85 ns_min=30.30 ns_max=39.16 steady_bytes=0 sink=-26342593550
+round=2 V5 width=256 qa=255 maxAbsW=127 species=Species[short, 32, S_512_BIT] first100k_bytes=60491200 first100k_ms=45.1 mismatches=0 ns_per_call_median=28.46 ns_min=27.67 ns_max=28.57 steady_bytes=0 sink=-26342593550
+round=2 V8 width=256 qa=255 maxAbsW=127 species=Species[short, 32, S_512_BIT] first100k_bytes=37546296 first100k_ms=42.8 mismatches=0 ns_per_call_median=34.33 ns_min=32.26 ns_max=40.93 steady_bytes=0 sink=-26342593550
+round=2 V0 width=256 qa=255 maxAbsW=127 species=Species[short, 32, S_512_BIT] first100k_bytes=159654552 first100k_ms=84.8 mismatches=0 ns_per_call_median=34.48 ns_min=33.31 ns_max=35.69 steady_bytes=0 sink=-26342593550
+round=3 V8 width=256 qa=255 maxAbsW=127 species=Species[short, 32, S_512_BIT] first100k_bytes=38875832 first100k_ms=40.2 mismatches=0 ns_per_call_median=36.58 ns_min=34.04 ns_max=38.06 steady_bytes=0 sink=-26342593550
+round=3 V0 width=256 qa=255 maxAbsW=127 species=Species[short, 32, S_512_BIT] first100k_bytes=149254256 first100k_ms=87.9 mismatches=0 ns_per_call_median=39.03 ns_min=37.49 ns_max=40.99 steady_bytes=0 sink=-26342593550
+round=3 V5 width=256 qa=255 maxAbsW=127 species=Species[short, 32, S_512_BIT] first100k_bytes=62000592 first100k_ms=43.7 mismatches=0 ns_per_call_median=36.12 ns_min=33.48 ns_max=38.03 steady_bytes=0 sink=-26342593550

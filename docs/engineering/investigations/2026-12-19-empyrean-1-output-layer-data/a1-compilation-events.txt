@@ -1,0 +1,30 @@
+424 1640       3       coeusyk.game.chess.core.eval.nnue.NnueAccumulatorVectorOps::product (70 bytes)
+450 1725       3       coeusyk.game.chess.core.eval.nnue.NnueAccumulatorVectorOps::addFeature (113 bytes)
+456 1742       3       coeusyk.game.chess.core.eval.nnue.NnueAccumulatorVectorOps::subtractFeature (113 bytes)
+468 1781       3       coeusyk.game.chess.core.eval.nnue.NnueAccumulatorVectorOps::dotCrelu (216 bytes)
+468 1778       3       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::evaluate (24 bytes)
+468 1780       3       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::networkScore (150 bytes)
+483 1830       4       coeusyk.game.chess.core.eval.nnue.NnueAccumulatorVectorOps::product (70 bytes)
+488 1640       3       coeusyk.game.chess.core.eval.nnue.NnueAccumulatorVectorOps::product (70 bytes)   made not entrant
+504 1873       4       coeusyk.game.chess.core.eval.nnue.NnueAccumulatorVectorOps::subtractFeature (113 bytes)
+506 1881       4       coeusyk.game.chess.core.eval.nnue.NnueAccumulatorVectorOps::addFeature (113 bytes)
+507 1742       3       coeusyk.game.chess.core.eval.nnue.NnueAccumulatorVectorOps::subtractFeature (113 bytes)   made not entrant
+509 1725       3       coeusyk.game.chess.core.eval.nnue.NnueAccumulatorVectorOps::addFeature (113 bytes)   made not entrant
+522 1912       4       coeusyk.game.chess.core.eval.nnue.NnueAccumulatorVectorOps::dotCrelu (216 bytes)
+537 1781       3       coeusyk.game.chess.core.eval.nnue.NnueAccumulatorVectorOps::dotCrelu (216 bytes)   made not entrant
+560 1978       4       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::evaluate (24 bytes)
+560 1979       4       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::networkScore (150 bytes)
+562 1778       3       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::evaluate (24 bytes)   made not entrant
+562 1780       3       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::networkScore (150 bytes)   made not entrant
+2489 1978       4       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::evaluate (24 bytes)   made not entrant
+2491 2289       3       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::evaluate (24 bytes)
+2506 2362       4       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::evaluate (24 bytes)
+2507 2289       3       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::evaluate (24 bytes)   made not entrant
+5026 2362       4       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::evaluate (24 bytes)   made not entrant
+5027 2492       3       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::evaluate (24 bytes)
+5038 2501       4       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::evaluate (24 bytes)
+5039 2492       3       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::evaluate (24 bytes)   made not entrant
+5056 2501       4       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::evaluate (24 bytes)   made not entrant
+5057 2511       3       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::evaluate (24 bytes)
+5091 2513       4       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::evaluate (24 bytes)
+5092 2511       3       coeusyk.game.chess.core.eval.nnue.NnueEvaluator::evaluate (24 bytes)   made not entrant
