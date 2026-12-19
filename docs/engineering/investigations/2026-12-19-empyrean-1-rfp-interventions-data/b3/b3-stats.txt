@@ -1,0 +1,53 @@
+Classical: 1519 sampled cuts from 967 distinct positions, 0 verifications incomplete, 0 verification searches that still made a reverse futility cut (must be 0)
+network: 1534 sampled cuts from 988 distinct positions, 0 verifications incomplete, 0 verification searches that still made a reverse futility cut (must be 0)
+Classical overall false-cut rate 0/1519 = 0.0000 (95% Wilson 0.0000 to 0.0025)
+network overall false-cut rate 7/1534 = 0.0046 (95% Wilson 0.0022 to 0.0094)
+
+Overall (the preregistered test)
+group	Classical false/n	Classical rate	network false/n	network rate	rate ratio	Fisher one-sided p	Fisher two-sided p
+overall	0/1519	0.0000	7/1534	0.0046	inf	0.0080	0.0155
+H-margin: rate ratio inf (continuity-corrected 14.9), one-sided p 0.0080, two-sided p 0.0155; supported = True
+Sensitivity: counting the 0 incomplete Classical verifications as false and the 0 incomplete network ones as not false gives one-sided p 0.0080; counting the network ones as false and Classical's as not false gives 0.0080
+
+By remaining depth of the cut
+group	Classical false/n	Classical rate	network false/n	network rate	rate ratio	Fisher one-sided p	Fisher two-sided p
+1	0/1199	0.0000	3/1206	0.0025	inf	0.1259	0.2497
+2	0/201	0.0000	4/217	0.0184	inf	0.0717	0.1243
+3	0/69	0.0000	0/74	0.0000	nan	1.0000	1.0000
+4	0/34	0.0000	0/17	0.0000	nan	1.0000	1.0000
+5	0/12	0.0000	0/19	0.0000	nan	1.0000	1.0000
+6	0/4	0.0000	0/1	0.0000	nan	1.0000	1.0000
+
+By |static evaluation| at the cut
+group	Classical false/n	Classical rate	network false/n	network rate	rate ratio	Fisher one-sided p	Fisher two-sided p
+0-200	0/490	0.0000	3/449	0.0067	inf	0.1089	0.1089
+200-500	0/476	0.0000	3/474	0.0063	inf	0.1238	0.1238
+500-1000	0/292	0.0000	1/417	0.0024	inf	0.5882	1.0000
+1000-2000	0/255	0.0000	0/182	0.0000	nan	1.0000	1.0000
+2000+	0/6	0.0000	0/12	0.0000	nan	1.0000	1.0000
+
+By clearance (static evaluation minus margin minus beta)
+group	Classical false/n	Classical rate	network false/n	network rate	rate ratio	Fisher one-sided p	Fisher two-sided p
+0-100	0/477	0.0000	7/420	0.0167	inf	0.0048	0.0048
+100-300	0/362	0.0000	0/429	0.0000	nan	1.0000	1.0000
+300-1000	0/460	0.0000	0/546	0.0000	nan	1.0000	1.0000
+1000+	0/220	0.0000	0/139	0.0000	nan	1.0000	1.0000
+
+By material
+group	Classical false/n	Classical rate	network false/n	network rate	rate ratio	Fisher one-sided p	Fisher two-sided p
+pawn ending	0/0	nan	0/0	nan	nan	nan	nan
+at most one minor piece per side	0/40	0.0000	2/47	0.0426	inf	0.2890	0.4975
+other	0/1479	0.0000	5/1487	0.0034	inf	0.0316	0.0623
+
+By side to move
+group	Classical false/n	Classical rate	network false/n	network rate	rate ratio	Fisher one-sided p	Fisher two-sided p
+w	0/712	0.0000	4/703	0.0057	inf	0.0607	0.0607
+b	0/807	0.0000	3/831	0.0036	inf	0.1303	0.2497
+
+By source set
+group	Classical false/n	Classical rate	network false/n	network rate	rate ratio	Fisher one-sided p	Fisher two-sided p
+mates	0/38	0.0000	0/30	0.0000	nan	1.0000	1.0000
+par	0/1481	0.0000	7/1504	0.0047	inf	0.0082	0.0155
+Classical false cuts whose verified score is a mate score: 0
+network false cuts: beta minus verified score, median 19, 90th percentile 38, maximum 50
+network false cuts whose verified score is a mate score: 0

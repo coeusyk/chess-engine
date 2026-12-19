@@ -108,7 +108,7 @@ Established, with the evidence above or in the investigation reports:
 
 Open:
 
-- Where and why reverse futility pruning cuts the mating lines on the network path (mates-438 is a composed position with nine white bishops, scored +21 to +23 pawns by the network and about +38 by Classical). Whether it costs mates across a wider set, and what any change to it would cost in play, was not measured; a mate suite cannot answer the second question.
+- Where and why reverse futility pruning cuts the mating lines on the network path (mates-438 is a composed position with eight white bishops, scored +21 to +23 pawns by the network and about +38 by Classical). Whether it costs mates across a wider set, and what any change to it would cost in play, was not measured; a mate suite cannot answer the second question.
 - The cause of the extra peak memory. The working hypothesis, vector code allocating before the JIT compiles it, fits the WSL diagnostics but leaves half of the native difference unattributed.
 - The playing strength of A and of C. The network path of C searches about 20 percent more nodes to bench depth 13 than A.
 

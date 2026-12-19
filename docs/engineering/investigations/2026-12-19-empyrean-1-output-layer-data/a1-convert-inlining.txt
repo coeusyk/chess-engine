@@ -1,0 +1,48 @@
+7998: @ 257   jdk.internal.vm.vector.VectorSupport::convert      (36 bytes)   callee is too large
+8016: @ 4   java.lang.invoke.LambdaForm$MH/0x000076ed0c000800::                      @ 322   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   callee is too large
+8020: @ 4                   @ 5   jdk.incubator.vector.LaneType::asIntegral@ 257   jdk.incubator.vector.AbstractSpecies::dummyVector   jdk.internal.vm.vector.VectorSupport::convert (16 bytes) (36 bytes)   callee is too large   no static binding
+8023:@ 257   jdk.internal.vm.vector.VectorSupport::convert                                   (36 bytes)                          callee is too large  
+8076: @ 322   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   callee is too large
+8155: @ 92   jdk.incubator.vector.AbstractSpecies::               elementType (8 bytes)   no static binding             @ 12   jdk.incubator.vector.Short512Vector::length      @ 167   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   callee is too large               
+8312: @ 322   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   callee is too large@ 2   jdk.internal.vm.vector.VectorSupport$VectorPayload::<init> (10 bytes)   inline
+8346: @ 322                jdk.internal.vm.vector.VectorSupport::convert                            (36 bytes)   callee is too large
+8350: @ 167   jdk.internal.vm.vector.VectorSupport::convert       (36 bytes)   callee is too large
+8406: jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   callee is too large
+8508: @ 257   jdk.internal.vm.vector.VectorSupport::convert            (36 bytes)   callee is too large
+8548: jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   callee is too large
+8707: @ 225   jdk.incubator.vector.Short512Vector::@ 322   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)                                             callee is too large
+9072: jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   callee is too large
+9105: @ 322   jdk.internal.vm.vector.VectorSupport::convert                              @ 2   jdk.incubator.vector.AbstractSpecies::length (5 bytes)   accessor
+9267: jdk.internal.vm.vector.VectorSupport::convert                                         (36 bytes)    @ 13     callee is too large
+9305: @ 6   jdk.incubator.vector.AbstractMask::<init> (6 bytes)           @ 167   jdk.internal.vm.vector.VectorSupport::convert       inline
+9349: @ 322   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   callee is too large
+9363: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   callee is too large
+9381: @ 322   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   callee is too large
+9452: @ 167   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   callee is too large
+9612: @ 4          @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   callee is too large
+9641: jdk.internal.vm.vector.VectorSupport::convert (36 bytes) java.lang.Object::   callee is too large                                  getClass     (0 bytes)
+9681: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   failed to inline (intrinsic)
+9806: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   failed to inline (intrinsic)
+9891: @ 1   jdk.incubator.vector.AbstractSpecies::dummyVector                                 (16 bytes)    @ 19       jdk.incubator.vector.ShortVector$ShortSpecies::dummyVector (8 bytes)   force inline by annotation@ 167   jdk.internal.vm.vector.VectorSupport::convert
+10414: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   failed to inline (intrinsic)
+10539: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   failed to inline (intrinsic)
+11762: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+11785: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+11939: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+12072: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+14588: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+14610: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+14764: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+14897: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+15060: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+15082: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+15236: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+15369: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+19011: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+19033: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+19187: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+19320: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+19483: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+19505: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+19659: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)
+19793: @ 257   jdk.internal.vm.vector.VectorSupport::convert (36 bytes)   (intrinsic)

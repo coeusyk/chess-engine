@@ -166,6 +166,136 @@ Start 2026-12-19T15:44Z.
 
 Outstanding and next action: owner decisions. For the tactical gate: whether to preregister a new experiment on the calibration mechanism seen in mates-438 and src-3, given that the rule of this revision could not judge two of the three positions. For the memory rule: keep the vector output layer and decide on the rule, take an exact allocation-free output layer that is 1.5 times slower, or open separate performance work on a faster allocation-free kernel. Push of `research/empyrean-1-rfp-and-memory` (documentation only) is not approved yet.
 
+Superseded on 2026-12-19 by revision 4: the push was approved and the branch merged through PR #538, and the owner opened workstreams A and B below. The results and the rules of revision 3 stay as recorded, including the failed attribution rule.
+
+## Revision 4: an allocation-free output layer and a corrected reverse futility attribution (2026-12-19)
+
+**Approval reference.** The owner's instruction of 2026-12-19, received after revision 3 reported, accepts its findings and approves:
+
+- workstream A: keep vectorized inference speed while removing or materially reducing the output layer's allocation, screened by microbenchmarks and verified in the full engine, with final acceptance on a quiet, qualified native host;
+- workstream B: a new preregistered reverse futility investigation with an attribution method that survives early mate termination and different search trees, treating scale disagreement, margin assumptions and zugzwang as possibly distinct mechanisms.
+
+It forbids retraining, new datasets, relaxed thresholds, publishing weights, merging production changes and switching the default. It also excludes general throughput work, the closed tenfold track, position-specific exceptions, unrestricted tuning, disabling pruning wholesale, and any match beyond the three approved without a separate frozen proposal. The memory blocker stays in #535 and the tactical blocker in #533. #272 keeps its own scope. Measurements made while the owner's game runs on the host are diagnostics only.
+
+### Workstream A: the output layer
+
+**Facts it starts from** (revision 3): the vector kernel `NnueAccumulatorVectorOps.dotCrelu` builds Vector API objects on the heap until C2 compiles it with the intrinsics. About 83 of the 101 MiB of excess are heap pages touched by that garbage, and the excess persists. The exact `int` loop gives +24.5 MiB at 1.50 times the time to depth (WSL), and the `long` reference 2.15 times. The network has QA 255, QB 64 and width 256. The vector kernel is used only when `dotFitsInt` holds, so any `int`-accumulating kernel is exact under the same check.
+
+**A1, inspection** (diagnostic, no engine change): the compilation history of `dotCrelu` in a bench run (`-XX:+PrintCompilation`; `-XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining` for intrinsics that fail to inline), to see when it reaches C2, whether it deoptimizes, and which operations run outside the intrinsics. No disassembler is installed, so generated code is judged by those logs and by measured speed.
+
+**A2, microbenchmark screen.** A harness compiled against the engine jar, one fresh JVM per variant, with inputs taken from real accumulators of at least 2,000 positions. For each variant it records:
+
+- exactness against `dotCreluScalar` on every input;
+- the bytes the calling thread allocates over its first 100,000 calls (`ThreadMXBean.getThreadAllocatedBytes`);
+- steady-state time per call, the median of 7 batches of 1,000,000 calls after 2,000,000 warm-up calls.
+
+Variants, in this order:
+
+| Variant | Kernel |
+|---|---|
+| V0 | the current vector kernel, the control |
+| V1 | the `long` reference loop |
+| V2 | the `int` loop of revision 3 |
+| V3 | the clamp into a reused `short[]` buffer held by the evaluator, then a plain `int` dot product |
+| V4 | V3 with the dot product in the paired multiply-add form that C2 can map to a widening multiply-add instruction |
+| V5 | the vector kernel restructured to fewer temporary vectors per lane block, such as weights widened to `int` once at network load and the clamp folded into the widening step |
+
+At most four more variants may be added during the screen, each recorded before it is run. A variant passes the screen if it is exact, allocates at most 1 MiB over its first 100,000 calls (V0's figure is reported for comparison), and costs at most 1.25 times V0's steady-state time per call.
+
+**A3, full-engine screen** (WSL, qualified relative comparison) of at most three screened variants. The candidate is the production head `0a1abb9d` with the variant swapped in. The network bench to depth 13, 5 alternating pairs against `0a1abb9d`, must give:
+
+- the same node count (4,511,289), which shows exactness in the search;
+- a median time ratio of at most 1.05.
+
+A3 is followed by a native memory diagnostic with `mem-series.ps1` under the registered protocol, whatever the host state.
+
+**A4, implementation.** For the best variant that passes A3, on a local branch from `fix/empyrean-reliability`, test first:
+
+- `NnueAccumulatorVectorOpsEquivalenceTest` or its successor extended to the new kernel at widths 8, 16, 32, 256 and 264 with the bounds -32767 and 32767;
+- the scalar fallback (no vector module) giving the same bench node count;
+- parity 2,000 of 2,000 exact with colour flips;
+- the accumulator desync check;
+- the full build and the three CI groups;
+- Classical's bench unchanged at 4,393,349;
+- the network format untouched.
+
+**A5, final acceptance** on a quiet, qualified native host: the registered preflight passes, and no game or other heavy process runs on the host (the owner's game counts). The rules are step 4's, unchanged, applied to the exact final jar:
+
+- the repository gate, Classical's median time ratio at most 1.05;
+- the network's NPS at least 0.80 of Classical's;
+- start-up at most 300 ms more;
+- peak working set at most 32 MB more at one thread, read in one unit: 32 MB is 30.52 MiB, and the script reports MiB.
+
+The plan's own condition also applies: the network's native time to depth is not worse than C's beyond 1.05. If the host cannot be made quiet, A5 waits, and its absence is reported.
+
+**Stopping rules for A.**
+
+- If no variant passes A2, A stops and reports what each design costs.
+- If no variant passes A3, A stops after the native memory diagnostic of the best one.
+- A never changes the search, the accumulator update kernels, the network format or the launch options.
+
+### Workstream B: reverse futility and the three missed mates
+
+**What it replaces.** Revision 3's causal rule compared iterations of two searches, and it fails whenever the comparison search stops at its mate. It stays recorded as it is. Revision 4 attributes by intervention: a pruning decision is causal for a miss if removing it, and only it, lets the registered search find the mate.
+
+**B1, interventions** on candidate C, A as the control, with the registered re-search (`go nodes 10000000 movetime 120000`, Threads 1, Hash 64, `ucinewgame`). A diagnostic build adds a switch that disables reverse futility pruning, null move pruning, or both, only at positions whose Zobrist key is listed in a file. It is checked to search exactly as the base jar when the file is empty. For each of `mates-438`, `mates-60` and `src-3`, the target set S is the positions of the reverse futility exits that revision 3's traces put on the mating track (the mate still holds from them). Each position gets these runs:
+
+- **I-S:** reverse futility off at S only.
+- **I-R:** three runs, each with reverse futility off at a random set of the same size, drawn with fixed seeds 1, 2 and 3 from that search's reverse futility exits off the mating track.
+- **mates-60 only:** null move off at S, and both off at S, because its traces show null move cutting the same node from iteration 5.
+
+A set S is causal for a miss when I-S finds the mate within the budget and none of the I-R runs does. When I-S does not find it, the trace of the I-S run names the next decision that blocks the mate. That decision's position joins S once, and the test is rerun. That makes at most two rounds per position.
+
+**B2, evaluation scale on independent positions.** The positions are rows 1,001 to 1,500 of `mates.tsv` (seen by the razoring ablation, never used for a scale decision) and the 2,000 parity positions. For each, Classical's and the network's static evaluations are compared, in bins of Classical's absolute evaluation: 0 to 200, 200 to 500, 500 to 1,000, 1,000 to 2,000, and above 2,000. The report gives the median ratio and the spread per bin. A scale difference alone justifies no change, because what matters is how each evaluator's static evaluation relates to its own search result (B3).
+
+**B3, reverse futility error rates on independent positions.** Searches of the same independent positions sample reverse futility cuts for C and for Classical: every cut with probability p, fixed before the run so that each evaluator yields 1,000 to 2,000 sampled cuts, seed 20261219. A sampled cut is false when a search of its position without reverse futility, to the cut's depth with the window (beta minus 1, beta), scores below beta. If the engine API cannot set that window, a full-window search to the same depth replaces it, and the report states which was used. The report gives false-cut rates per evaluator by depth, by bin of static evaluation, and by material (pawn endings and positions with at most one minor piece per side reported apart, for zugzwang).
+
+Hypothesis H-margin: the network's false-cut rate exceeds Classical's at the same margin. Fisher's exact test per depth and overall, alpha 0.05. It counts as supported only when the overall rate ratio is also at least 1.5.
+
+**B4, zugzwang.** From B1's mates-60 runs and B3's material bins: whether reverse futility or null move in reduced material accounts for mates-60, and whether that pattern is specific to the network.
+
+**Rule for a correction**, fixed now. Each mechanism is judged on its own; no two defects need share one. A correction may be proposed when all of these hold:
+
+1. B1 shows a causal set in at least one of the three positions whose cuts the correction would remove.
+2. B3 (or B2 for a scale mechanism) shows the same mechanism on the independent positions, at the significance and size above.
+3. The correction is a condition the engine tests at the node, derived from the B3 measurements and not from the three positions. It applies only where the network scores the node, so Classical's bench stays 4,393,349. It is not a list of positions and not a free parameter tuned on the qualification suite.
+
+**Validation of a proposed correction:**
+
+- the registered tactical rule as written, unchanged;
+- the held-out rows 1,501 to 3,000 of `mates.tsv`, never used for any decision until then: the corrected build finds at least as many mates as C at 1,000,000 nodes, and loses no mate in 3 or less that C finds;
+- the full build, the CI groups and Classical's bench;
+- a frozen match proposal (configuration, openings, sample size, acceptance rule, stopping rule and resource cost), written and not launched, because the change alters selective search.
+
+**Stopping rules for B.**
+
+- If B1 finds no causal set in any position, no correction is proposed.
+- If H-margin is not supported, no margin or calibration change is proposed.
+- Zugzwang findings that are not specific to the network lead to no change in this revision.
+
+### Shared resources and budgets
+
+The two workstreams run independently: B mostly in a subagent, A in the coordinating session.
+
+- A's timing runs (A2, A3) and B's searches never overlap. The job's `locks/` folder holds `timing.lock` while A times, and `heavy-b.lock` while B searches. Each waits for the other's lock to clear.
+- Native runs are A's only.
+- No match is played.
+- A has at most 10 microbenchmark variants and 3 full-engine screens. B has at most 2 intervention rounds per position, 2,000 sampled cuts per evaluator, and one validation run of one correction on the held-out set.
+- One independent review (Codex, GPT-6.2 Sol, medium effort) covers any engine change A4 or B produces, after integrated verification.
+
+**Evidence.** A: `docs/engineering/investigations/2026-12-19-empyrean-1-output-layer.md` with its data. B: `docs/engineering/investigations/2026-12-19-empyrean-1-rfp-interventions.md` with its data. This revision is committed before any A or B result exists.
+
+### Execution record of revision 4
+
+| Slice | Status | Evidence |
+|---|---|---|
+| Evidence PR | `6330b007` pushed to the PR branch after a diff audit; merge after CI | PR #538 |
+| A1 to A5 | A1's compilation logs were taken while this revision was being written, before its commit. They feed no decision rule of A2 to A5. Variants added to A2 before it ran: V6, the clamp into a reused `int[]` buffer and then an `int` dot product with the weights widened to `int` once at network load (all-`int` loops, which JDK 21's auto-vectorizer handles); V7, V6 fused into one loop that loads `short` activations and multiplies by the `int` weights. Added after V0 to V7 had run and none had passed: V8, the V5 kernel split into one small method per perspective that returns an `int` partial sum, to measure whether a smaller compile unit shortens the window before C2; and a diagnostic (not a variant) of V6 with `-XX:-UseSuperWord`, to see whether C2 vectorizes the plain loops at all. Done through A2, stopped by rule: no variant passed. The plain-Java kernels allocate nothing but cost 8.9 to 12.9 times V0 per call. The vector kernels are exact and as fast or faster (V5 0.81 to 0.88, V8 0.97) but allocate 33 to 63 MiB over their first 100,000 calls, against V0's 125 to 152. A3 to A5 were not run, and no engine code changed. Whether V8 or V5 meets step 4's memory rule in the full engine is untested and needs an amendment the owner decides | `2026-12-19-empyrean-1-output-layer.md` |
+| Evidence PR | merged: `51b7d11c` (merge commit of #538, head `6330b007`, CI green); the two evidence branches deleted locally and on origin | PR #538 |
+| B1 to B4 | done, in a subagent, with ten recorded deviations (among them: whole-search exits for the random controls, full-window B3 verification, a discarded first sampling run, a zero denominator read as unbounded after the fact). B1: S causal in all three positions under the registered controls (a supplementary matched control found `mates-60` once in three). B2: no general scale difference from 500 cp up; five extreme positions compressed. B3: 7 of 1,534 network cuts false, 0 of 1,519 Classical, one-sided Fisher p 0.0080, all false cuts at clearance 62 or less; H-margin supported on that reading. B4: zugzwang not specific to the network. The rule for a correction held for the margin mechanism, not for `mates-438` (causal cuts at clearance 604 to 869) | `2026-12-19-empyrean-1-rfp-interventions.md` |
+| B validation | the clearance correction (63 cp, network path only) implemented as `2407f24f` (local branch `fix/empyrean-rfp-clearance`; bench network 6,253,572 and Classical 4,393,349, equal to the diagnostic). Validation frozen in `327a294d` and run once. Held-out rows 1,501 to 3,000: 1,139 mates against C's 1,125, but `mates-1506` (mate in 3) lost at 1,000,000 nodes, so the rule fails and the correction is rejected. Registered set: 781 against Classical's 730; still missed `mates-438` only, so the tactical gate still fails. No match proposal, no review (no engine change kept). The held-out rows are spent | same report, `validation/` |
+| Outstanding | Both blockers remain. Tactical: `mates-438`, outside every measured mechanism, plus whatever a cheaper margin correction would need, which can no longer be validated on unused rows of `mates.tsv`. Memory: no kernel passes A2. Each next step is an owner decision; see the reports | |
+
 ## Order and estimate
 
 The three investigations are independent and run in parallel, each in its own scratch area, and write only their own report and data folder. About half a day of work in total, within the CPU budgets above. Results go to the owner with the proposed experiments, and nothing changes in the engine before the owner approves an experiment.

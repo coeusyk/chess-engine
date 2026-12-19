@@ -1,0 +1,44 @@
+Validation of the reverse futility clearance correction, workstream B of revision 4 of
+docs/superpowers/plans/2026-12-18-empyrean-1-reliability-investigations.md.
+Written 2026-12-19T17:25Z, before any search of the held-out rows and before the corrected build's registered run.
+Nobody has read rows 1,501 to 3,000 of mates.tsv in this workstream.
+
+Correction under test: commit 2407f24f on the local branch fix/empyrean-rfp-clearance (parent 0a1abb9d). Where the
+network scores a node, a reverse futility cut needs static eval minus margin minus beta of at least 63. Its jar
+searches exactly as the diagnostic candidate: network bench to depth 13 6,253,572 nodes, Classical 4,393,349.
+
+Inputs (SHA-256):
+- C, the comparison: the jar of 0a1abb9d, 7a12ab1b2856789d7f560971467de69fc527c664562fa0150821a7e15ba61467
+  (its network bench is 4,511,289, the same as candidate C at ee0b7d7b);
+- K63, the corrected build: d2f7052eb7a35372cb07a3346d42c4deb75713c540e7e36f19d19fe093236b8c;
+- network empyrean-1.nnue: 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748;
+- mates.tsv: 4074329bbd5ad3e2c071f120818693a206aeaf51db64b9c3260e978dc22efd81;
+- registered Classical records (from step 1 of the qualification, as used by the razoring ablation):
+  3c2761f9299abbda3cd84f4eb0902fd0a6c14c910acb3c5c0ad128a3f50e5e0c, 1,070 lines;
+- registered rows: 5a917364d8886303e1d1d1c5db3a1381c873522fa7f54658ac28d59daebca597.
+
+Harness: ablation.py of the razoring ablation (2026-12-19-empyrean-1-razoring-ablation-data), which runs step1.py of
+the qualification unchanged: ucinewgame per position, Hash 64, one thread, StrictNnue, go nodes 1000000 with the
+20-second guard, and the re-search at go nodes 10000000 movetime 120000. Six engine processes at a time.
+
+Runs, in this order:
+1. held-out rows (0-based indices 1,500 to 2,999, rows 1,501 to 3,000), C at 1,000,000 nodes;
+2. the same rows, K63;
+3. the registered set, K63 at 1,000,000 nodes, then every mate only Classical found searched again by K63 at
+   10,000,000 nodes.
+
+Decision rule, copied from the plan (fixed before any B result):
+- the registered tactical rule as written: the net gap at 1,000,000 nodes within 2 percent or a sign test p of 0.05
+  or more, and no mate in 3 or less still missed after the 10,000,000-node re-search;
+- on the held-out rows, K63 finds at least as many mates as C at 1,000,000 nodes, and loses no mate in 3 or less that
+  C finds.
+
+Readings fixed now, which the plan left open:
+- "Finds" is step1.found, as in every earlier tactical record. The held-out comparison counts known mates of both
+  files.
+- "Loses no mate in 3 or less that C finds" is judged at 1,000,000 nodes, the budget the plan names for the held-out
+  rows. No re-search is run on the held-out rows.
+- The correction already cannot satisfy the registered rule's second clause: mates-438 stays missed under it (B1,
+  CANDIDATE-PREREGISTRATION.md). The registered run is still made, as the plan requires, and reported whole.
+- If the held-out conditions fail, the correction is rejected and stays local. If they hold, the correction stays a
+  proposal: playing strength needs a separately approved match.
