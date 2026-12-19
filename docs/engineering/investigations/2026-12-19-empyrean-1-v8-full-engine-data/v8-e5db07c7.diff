@@ -1,0 +1,209 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueAccumulatorVectorOps.java b/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueAccumulatorVectorOps.java
+index fc82b1e0..ec1f6834 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueAccumulatorVectorOps.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueAccumulatorVectorOps.java
+@@ -27,6 +27,19 @@ final class NnueAccumulatorVectorOps {
+     private static final VectorSpecies<Short> SPECIES = ShortVector.SPECIES_PREFERRED;
+     /** Same register size as {@link #SPECIES}, so a short vector widens into two of these. */
+     private static final VectorSpecies<Integer> INT_SPECIES = VectorSpecies.of(int.class, SPECIES.vectorShape());
++    /**
++     * The output-layer kernel loads {@code short}s at half the preferred width, so that one widening fills exactly
++     * {@link #INT_SPECIES}. Only the standard 128, 256 and 512-bit shapes have such a half; any other shape (64 bits,
++     * or a non-standard SVE length reported as the max shape) has none, and then {@link #DOT_SUPPORTED} is false and
++     * the scalar kernel runs.
++     */
++    private static final VectorSpecies<Short> HALF_SPECIES = switch (SPECIES.vectorShape()) {
++        case S_128_BIT -> ShortVector.SPECIES_64;
++        case S_256_BIT -> ShortVector.SPECIES_128;
++        case S_512_BIT -> ShortVector.SPECIES_256;
++        default -> null;
++    };
++    static final boolean DOT_SUPPORTED = HALF_SPECIES != null && HALF_SPECIES.length() == INT_SPECIES.length();
+ 
+     private NnueAccumulatorVectorOps() {
+     }
+@@ -63,38 +76,45 @@ final class NnueAccumulatorVectorOps {
+ 
+     /**
+      * Output layer: {@code sum(clamp(us[i], 0, qa) * w[i]) + sum(clamp(them[i], 0, qa) * w[width + i])},
+-     * exactly equal to {@link NnueEvaluator#dotCreluScalar}. The products are summed in {@code int} lanes, so the
+-     * caller must have checked {@link NnueEvaluator#dotFitsInt}: when {@code qa * sum(|w|)} fits in an int, no
+-     * lane or partial sum can overflow, and the result is the same integer the {@code long} loop gives (#272).
++     * exactly equal to {@link NnueEvaluator#dotCreluScalar}, with {@code outWeights} the output weights widened by
++     * {@link #widen}. Each perspective is summed in {@code int} lanes, so the caller must have checked
++     * {@link NnueEvaluator#dotFitsInt}: when {@code qa * sum(|w|)} fits in an int, no lane or partial sum can
++     * overflow, and the result is the same integer the {@code long} loop gives (#272).
++     *
++     * <p>One small method per perspective, half-width activations widened once and weights already in {@code int}:
++     * the form that, of the kernels screened on 2026-12-19, allocated least before C2 compiles it at an unchanged
++     * steady-state speed (docs/engineering/investigations/2026-12-19-empyrean-1-output-layer.md, V8).
+      */
+-    static long dotCrelu(short[] us, short[] them, short[] outWeights, int qa) {
+-        int width = us.length;
+-        int bound = SPECIES.loopBound(width);
+-        ShortVector zero = ShortVector.zero(SPECIES);
+-        ShortVector top = ShortVector.broadcast(SPECIES, (short) qa);
+-        IntVector acc = IntVector.zero(INT_SPECIES);
++    static long dotCrelu(short[] us, short[] them, int[] outWeights, int qa) {
++        return (long) dotHalf(us, outWeights, 0, qa) + dotHalf(them, outWeights, us.length, qa);
++    }
++
++    private static int dotHalf(short[] acc, int[] outWeights, int offset, int qa) {
++        int width = acc.length;
++        int bound = HALF_SPECIES.loopBound(width);
++        ShortVector zero = ShortVector.zero(HALF_SPECIES);
++        ShortVector top = ShortVector.broadcast(HALF_SPECIES, (short) qa);
++        IntVector sum = IntVector.zero(INT_SPECIES);
+         int i = 0;
+-        for (; i < bound; i += SPECIES.length()) {
+-            acc = acc.add(product(ShortVector.fromArray(SPECIES, us, i).max(zero).min(top),
+-                    ShortVector.fromArray(SPECIES, outWeights, i)));
+-            acc = acc.add(product(ShortVector.fromArray(SPECIES, them, i).max(zero).min(top),
+-                    ShortVector.fromArray(SPECIES, outWeights, width + i)));
++        for (; i < bound; i += HALF_SPECIES.length()) {
++            IntVector activation = (IntVector) ShortVector.fromArray(HALF_SPECIES, acc, i).max(zero).min(top)
++                    .convertShape(VectorOperators.S2I, INT_SPECIES, 0);
++            sum = activation.mul(IntVector.fromArray(INT_SPECIES, outWeights, offset + i)).add(sum);
+         }
+-        long sum = acc.reduceLanesToLong(VectorOperators.ADD);
++        int result = sum.reduceLanes(VectorOperators.ADD);
+         for (; i < width; i++) {
+-            sum += (long) clampScalar(us[i], qa) * outWeights[i];
+-            sum += (long) clampScalar(them[i], qa) * outWeights[width + i];
++            result += clampScalar(acc[i], qa) * outWeights[offset + i];
+         }
+-        return sum;
++        return result;
+     }
+ 
+-    /** Widens both short vectors to int halves and returns the sum of the two halves' elementwise products. */
+-    private static IntVector product(ShortVector activation, ShortVector weight) {
+-        IntVector low = ((IntVector) activation.convertShape(VectorOperators.S2I, INT_SPECIES, 0))
+-                .mul((IntVector) weight.convertShape(VectorOperators.S2I, INT_SPECIES, 0));
+-        IntVector high = ((IntVector) activation.convertShape(VectorOperators.S2I, INT_SPECIES, 1))
+-                .mul((IntVector) weight.convertShape(VectorOperators.S2I, INT_SPECIES, 1));
+-        return low.add(high);
++    /** The output weights as {@code int}, made once per evaluator so that the kernel loads them without widening. */
++    static int[] widen(short[] weights) {
++        int[] widened = new int[weights.length];
++        for (int i = 0; i < weights.length; i++) {
++            widened[i] = weights[i];
++        }
++        return widened;
+     }
+ 
+     private static int clampScalar(short value, int qa) {
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java b/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java
+index b7913fb7..ad80392c 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java
+@@ -67,6 +67,8 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
+     // instance's lifetime; callers wanting a single search's contribution take a
+     // before/after delta (see Searcher's own use of this).
+     private final boolean vectorDot;
++    /** The output weights widened to int for the vector kernel; null when the scalar kernel runs. */
++    private final int[] outWeightsInt;
+     private boolean accumulatorTimingEnabled;
+     private long accumulatorNanos;
+ 
+@@ -88,7 +90,10 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
+         this.blackAcc = new short[ACCUMULATOR_POOL_SIZE][width];
+         this.sp = 0;
+         this.debugMode = debugMode;
+-        this.vectorDot = VectorCapabilities.AVAILABLE && dotFitsInt(network.outputWeights(), network.qa());
++        // Short-circuit order matters: NnueAccumulatorVectorOps may only load when the vector module is present.
++        this.vectorDot = VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED
++                && dotFitsInt(network.outputWeights(), network.qa());
++        this.outWeightsInt = vectorDot ? NnueAccumulatorVectorOps.widen(network.outputWeights()) : null;
+     }
+ 
+     @Override
+@@ -252,7 +257,7 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
+         int qa = network.qa();
+ 
+         long sum = vectorDot
+-                ? NnueAccumulatorVectorOps.dotCrelu(us, them, outWeights, qa)
++                ? NnueAccumulatorVectorOps.dotCrelu(us, them, outWeightsInt, qa)
+                 : dotCreluScalar(us, them, outWeights, qa);
+         sum += network.outputBias();
+         return (int) (sum * network.outputScale() / ((long) qa * network.qb()));
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/eval/nnue/NnueAccumulatorVectorOpsEquivalenceTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/eval/nnue/NnueAccumulatorVectorOpsEquivalenceTest.java
+index bfffe9c8..e426d2fa 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/eval/nnue/NnueAccumulatorVectorOpsEquivalenceTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/eval/nnue/NnueAccumulatorVectorOpsEquivalenceTest.java
+@@ -107,8 +107,8 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
+ 
+     @Test
+     void vectorDotCreluMatchesScalarAcrossWidthsAndQa() {
+-        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE,
+-                "jdk.incubator.vector not available");
++        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED,
++                "vector output layer not used on this JVM");
+         Random random = new Random(272L);
+         for (int width : WIDTHS) {
+             for (int qa : new int[] {127, 255, 1016}) {
+@@ -118,7 +118,7 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
+                     short[] weights = weightsFittingInt(random, width, qa);
+                     assertTrue(NnueEvaluator.dotFitsInt(weights, qa), "test weights must satisfy the guard");
+                     assertEquals(NnueEvaluator.dotCreluScalar(us, them, weights, qa),
+-                            NnueAccumulatorVectorOps.dotCrelu(us, them, weights, qa),
++                            NnueAccumulatorVectorOps.dotCrelu(us, them, NnueAccumulatorVectorOps.widen(weights), qa),
+                             "width=" + width + " qa=" + qa + " trial=" + trial);
+                 }
+             }
+@@ -127,8 +127,8 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
+ 
+     @Test
+     void vectorDotCreluAgreesOnTheShortBoundaryValues() {
+-        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE,
+-                "jdk.incubator.vector not available");
++        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED,
++                "vector output layer not used on this JVM");
+         int width = 256;
+         int qa = 255;
+         short[] weights = new short[2 * width];
+@@ -142,7 +142,8 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
+             java.util.Arrays.fill(us, value);
+             java.util.Arrays.fill(them, (short) -value);
+             assertEquals(NnueEvaluator.dotCreluScalar(us, them, weights, qa),
+-                    NnueAccumulatorVectorOps.dotCrelu(us, them, weights, qa), "value=" + value);
++                    NnueAccumulatorVectorOps.dotCrelu(us, them, NnueAccumulatorVectorOps.widen(weights), qa),
++                    "value=" + value);
+         }
+     }
+ 
+@@ -194,9 +195,11 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
+ 
+     @Test
+     void guardRejectsAnOutputLayerThatExceedsInt32AndEvaluationFallsBackToTheScalarResult() throws java.io.IOException {
+-        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE,
+-                "jdk.incubator.vector not available");
+-        int width = 64;
++        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED,
++                "vector output layer not used on this JVM");
++        // Wide enough that each perspective's half of the sum overflows an int on its own: the kernel sums the two
++        // halves separately, so at width 64 (64 * 1016 * 32767 fits) it would be exact and the control below vacuous.
++        int width = 128;
+         int qa = 1016;
+         Random random = new Random(1016L);
+         short[] ftWeights = randomShorts(random, FeatureExtractor.FEATURES_PER_PERSPECTIVE * width, 160);
+@@ -221,7 +224,8 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
+                 beyondInt32++;
+             }
+             // Negative control: the int-lane kernel really is wrong on this network, so equality below is not vacuous.
+-            if (NnueAccumulatorVectorOps.dotCrelu(acc[0], acc[1], outputWeights, qa) != reference) {
++            if (NnueAccumulatorVectorOps.dotCrelu(acc[0], acc[1], NnueAccumulatorVectorOps.widen(outputWeights), qa)
++                    != reference) {
+                 vectorWouldDiffer++;
+             }
+             evaluator.reset(board);
+@@ -245,7 +249,8 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
+         for (String fen : fens) {
+             short[][] acc = accumulators(network, NnueCorpusCategories.toBoard(fen));
+             assertEquals(NnueEvaluator.dotCreluScalar(acc[0], acc[1], network.outputWeights(), network.qa()),
+-                    NnueAccumulatorVectorOps.dotCrelu(acc[0], acc[1], network.outputWeights(), network.qa()), fen);
++                    NnueAccumulatorVectorOps.dotCrelu(acc[0], acc[1],
++                            NnueAccumulatorVectorOps.widen(network.outputWeights()), network.qa()), fen);
+         }
+     }
+ }

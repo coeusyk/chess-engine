@@ -1,0 +1,2 @@
+e5db07c7 fix(nnue): take the output layer's half shape only from standard shapes
+e178d26f perf(nnue): output layer per perspective with int weights, less garbage
