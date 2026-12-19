@@ -55,7 +55,20 @@ They do not show:
 
 The three void rules were fixed before the first game: an evaluator check below 90 percent for the Vex side's own evaluator or above 20 percent for the other, incomplete games, and more than 1 percent of games lost on time, by crash, by disconnect or by an illegal move. None applies to either match. Neither match was repeated or extended, they ran one at a time, and neither came near its hard stop.
 
-Before each launch the hardened match harness compared every evaluator-check replay with the match's own engine options. It printed "every replay sends the match's options except the evaluator (Vex)". This is the check added after the Hash 16 fault of the internal match's frozen verification. It now refuses a match before any game when a replay would differ.
+Before each launch the hardened match harness compared every evaluator-check replay with the match's own engine options. It printed "every replay sends the match's options except the evaluator (Vex)". This is the check added after the Hash 16 fault of the internal match's frozen verification. It refuses a match before any game when a replay's options differ in the ways it compares. The independent review found differences it did not compare (below).
+
+**The independent review of 2026-12-20.**
+- **What the reviewer reproduced:** it replayed every archived first move on Linux with the frozen jar, and got the recorded counts of both matches: 50 matching the network with 1 also matching Classical for chess22k, and 50 with 0 for Carballo.
+- **What it found:** the harness that ran these matches was weaker than the paragraph above first said.
+  - The preflight compared options in one direction only, and did not compare launch settings or `EvalFile`.
+  - The replay could take a score from the wrong move, or from a lower-ranked line.
+- **Why these matches are unaffected:**
+  - the replay reproduced their counts;
+  - every game has a `FEN` tag;
+  - no game set `MultiPV`;
+  - no `EvalFile` was sent.
+
+The copy in `launcher/` stays as it ran. The fixes are on the local branch `infra/match-identity-preflight`, which is not part of this record.
 
 For comparison, the baselines' hosts during play: 52.6 and 48.3 percent mean CPU, lowest free memory 5,694 and 7,888 MiB.
 

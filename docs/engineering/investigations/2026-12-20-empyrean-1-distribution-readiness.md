@@ -81,6 +81,12 @@ The cases were run with the committed script `docs/engineering/investigations/20
 | bench (plain, NNUE) | plain | `--bench 13 --eval-type NNUE` | 2 | Same "no bundled network" refusal as plain-jar-nnue. No bench output. |
 | bench (plain, NNUE, EvalFile `<empty>`) | plain | same, with `--eval-file '<empty>'` | 2 | Same refusal. |
 
+**After the independent review (2026-12-20).** The review found a case the table lacks:
+- A GUI that clears `EvalFile` sends `setoption name EvalFile value` with nothing after `value`, and the parser dropped that command.
+- On the frozen bundled jar, `EvalFile` set to a missing file and then cleared this way still ended the engine with status 2, naming the stale file.
+
+The fix is `9b354335` on #541. On jars built from it (bundled `22e3a03c...`, plain `bb9d6699...`), the same commands load the bundled network and play. The 13 cases above give byte-identical output on those jars: SHA-256 `64f43892...`, the file `packaging-e5db07c7.txt`.
+
 Behaviour change against develop. A named `EvalFile` that fails to load ends the engine with status 2. On develop the engine fell back to Classical with one info line. The named-missing-file case shows the new behaviour. Every explicit NNUE request now either loads the network it names or ends the engine with a reason.
 
 Limits of this run:

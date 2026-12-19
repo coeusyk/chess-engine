@@ -134,19 +134,44 @@ Computed on 2026-12-19 from 22:20 to 22:21 UTC, after part 2's text was committe
 
 ### Under part 2 as written, V8's search fails on one position
 
-| Rule | Registered suite: 1,063 of 1,070 positions in category 2 | Independent set: 1,489 of 1,499 positions in category 2 |
+| Rule | Registered suite: 1,063 of 1,070 positions in category 2 | Further set, already used (see the corrections below): 1,489 of 1,499 positions in category 2 |
 |---|---|---|
 | Category 1 | none for either side, re-searches included: pass | none: pass |
 | 2a | of 1,043 known mates, Classical 723 and the network 765; only Classical 29, only the network 71; net gap -4.03 percent: pass | of 1,489, Classical 1,101 and the network 1,134; only Classical 43, only the network 76; net gap -2.22 percent: pass |
 | 2b | 581 short mates. At 1,000,000 nodes 549 and 555. After both re-searches 569 and 569. Only Classical: `mates-60`, `src-3`, `src-35`. Only the network: `mates-263`, `mirror-3-of-ChestUCI_23102018.epd-L7`, `src-37`. 3 against 3: pass at zero margin | 838 short mates. 806 and 813, then 827 and 831. Only Classical: none. Only the network: `new-1025`, `new-155`, `new-602`, `new-986`: pass |
 | 2c | `mates-60` severe; `src-3` and `src-35` budget misses: **fail** | nothing to check: pass |
-| 2d | | 2a and 2b hold on the independent set: pass |
+| 2d | | **not established.** 2a and 2b hold on this set, but it is not independent in 2d's sense. First recorded as a pass |
 
 The failure is `mates-60`. Classical finds its mate in 3 at 1,000,000 nodes with 751 printed nodes. The network's search plays `Bd6-b4`, scores it +48 centipawns at 10,000,000 nodes, and Stockfish 19 scores the position after that move 0.00 at depth 55: the forced win is gone. The other two are budget misses. After the network's `Nd8-c6` in `src-3`, Stockfish 19 reports mate in 5 for the attacker, and after `Bh3-g4` in `src-35`, mate in 15. So part 2 confirms `mates-60` as a severe regression and classifies `src-3` as a budget miss. Neither result changes what the registered gate recorded.
 
+### Corrections after the independent review (2026-12-20)
+
+The first version of this part (commit `d8c02e3e`) called the second set independent and recorded 2d as a pass. The independent review of the consolidation batch found two problems with that version, and both are corrected here. Neither changes the result, because part 2 fails through 2c on `mates-60` either way.
+
+- **The further set is not independent in 2d's sense.**
+  - The 1,499 positions are rows 1,501 to 3,000 of `mates.tsv`, the validation set of the shallow reverse futility correction (`2026-12-19-empyrean-1-rfp-shallow.md`).
+  - That correction was rejected on them. It lost four mates there, `new-986` among them. Its rejection kept candidate C's search, which V8 inherits.
+  - So the set played a part in choosing the candidate, and 2d asks for a set that played none. The decision log had already recorded the set as spent, and that a later correction needs a new independent set (`dev-entries/misc.md`, 2026-12-19).
+  - The 2a and 2b figures above stand as a comparison on a set used before. 2d is not established. It needs positions that no experiment has used.
+- **What "finds" means in 2b.**
+  - Part 2's text does not define it. The effect used the registered gate's definition (`found()` in `step1.py` and in `policy_effect.py`): a side finds a mate when it reports a forced mate for the attacker, of any length.
+  - A labelled mate in 3 that a side reports as a mate in 4 at 1,000,000 nodes therefore counted as found and was not searched again.
+  - A stricter reading would need re-searches that were not run:
+
+  | Results at 1,000,000 nodes with a found mate longer than the label | Classical | Network |
+  |---|---|---|
+  | Registered suite | 12 | 7 |
+  | Further set | 6 | 8 |
+
+  - In each of the four groups, one result is a labelled mate in 2 reported as a mate in 3. The others are labelled mates in 3 reported as mates in 4.
+  - A reading that requires a reported mate in 3 or less would leave 11, 6, 5 and 7 of these results without a re-search. A reading that requires the labelled distance would leave all 12, 7, 6 and 8.
+  - Under either stricter reading, 2b's counts are unknown. The table's 2b counts hold under the registered definition only, which asks whether the engine finds a forced win, not the shortest one.
+  - If part 2 is approved, its text needs the definition stated.
+  - The counts come from the saved records, with `strict_recount.py` in the data folder.
+
 Category 3, reported only:
 - **Registered suite:** `mates-438` (mate in 3) is missed by the network and found by Classical. Both sides find the other six.
-- **Independent set:** `new-988` (mate in 6) is missed by the network and found by Classical. `new-193`, `new-215` and `new-302` (mates in 5 and 6) are missed by both.
+- **Further set:** `new-988` (mate in 6) is missed by the network and found by Classical. `new-193`, `new-215` and `new-302` (mates in 5 and 6) are missed by both.
 
 Under part 2, a category 3 miss that the accepted build (Classical) does not have is flagged for investigation, so `mates-438` and `new-988` are flagged.
 
@@ -160,10 +185,10 @@ Under either reading `mates-60` stays a severe regression, so no wording of 2c c
 
 - **Searches:**
   - V8 was not searched separately. It changes only the output layer's arithmetic, which is bit-exact to the scalar kernel, and both benches keep their node counts (4,511,289 and 4,393,349). So its searches are candidate C's.
-  - The network side reuses C's existing 1,000,000-node records: `candC-ee0b7d7b` on the registered suite and `0a1abb9d` on the independent set (the 1,499 positions of `2026-12-19-empyrean-1-rfp-shallow.md`).
+  - The network side reuses C's existing 1,000,000-node records: `candC-ee0b7d7b` on the registered suite and `0a1abb9d` on the further set (the 1,499 positions of `2026-12-19-empyrean-1-rfp-shallow.md`).
   - As a direct check, the frozen V8 jar (`aa49aa65...`) was run on `src-35` at both budgets and reproduced C's record exactly.
-  - Classical uses develop's jar (`bfc08c9b`): the registered records on the registered suite, and a new 1,000,000-node run on the independent set. Classical's search is the same on develop and on the candidate, because the candidate's changes apply only on the network path and Classical's bench is 4,393,349 on both.
-- **Re-searches:** every mate in 3 or less that a side missed at 1,000,000 nodes was searched again by that side at 10,000,000 nodes with the registered harness (`ablation.py`'s re-search, one fresh table per position). That is 32 and 16 positions on the registered suite (C's 30 earlier re-searches reused) and 32 and 27 on the independent set.
+  - Classical uses develop's jar (`bfc08c9b`): the registered records on the registered suite, and a new 1,000,000-node run on the further set. Classical's search is the same on develop and on the candidate, because the candidate's changes apply only on the network path and Classical's bench is 4,393,349 on both.
+- **Re-searches:** every mate in 3 or less that a side missed at 1,000,000 nodes was searched again by that side at 10,000,000 nodes with the registered harness (`ablation.py`'s re-search, one fresh table per position). That is 32 and 16 positions on the registered suite (C's 30 earlier re-searches reused) and 32 and 27 on the further set.
 - **Severity check:** Stockfish 19 (`45bc8e49...`, the pinned build) at 10,000,000 nodes, one thread, Hash 64.
 - **Category 1 coverage:**
   - `policy_effect.py` checks illegal moves, reported mates whose principal variation does not end in mate, errors and desyncs, on every record of both sides, re-searches included.
@@ -174,7 +199,7 @@ Under either reading `mates-60` stays a severe regression, so no wording of 2c c
 - **Categories:**
   - Legality and reachability as part 2 defines them. Neither suite declares stress tests.
   - Of the 17 positions in category 3, 12 are there only because their FEN gives castling rights that the placement of kings and rooks does not allow (python-chess `STATUS_BAD_CASTLING_RIGHTS`). The positions themselves are legal.
-  - Part 2 is applied as written, but its sensitivity is reported here. Counting those 12 in category 2 changes no verdict. Both sides find the 6 registered ones. On the independent set, the only one with a different result is `new-988`, which would make 2a's net gap -2.15 percent instead of -2.22.
+  - Part 2 is applied as written, but its sensitivity is reported here. Counting those 12 in category 2 changes no verdict. Both sides find the 6 registered ones. On the further set, the only one with a different result is `new-988`, which would make 2a's net gap -2.15 percent instead of -2.22.
   - Part 2's rationale counted 585 short mates by reachability alone. 4 of them have such castling rights, which leaves the 581 of 2b.
 
 ### What "nodes" means in these records

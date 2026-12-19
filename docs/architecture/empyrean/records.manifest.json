@@ -142,7 +142,7 @@
     },
     {
       "path": "docs/superpowers/plans/2026-12-18-empyrean-1-reliability-investigations.md",
-      "sha256": "4e01999959159d0f7bd328219f09e01d641c7d5315797e474af0c329611de80d",
+      "sha256": "1fff61868ff73f47a2a46c386b25dd9dfee560a25ce5d1881924b67fbacc354f",
       "provides": "Reliability investigations plan, revisions 2 to 6 and their execution records",
       "use": "transcribed"
     },
@@ -184,7 +184,7 @@
     },
     {
       "path": "docs/engineering/investigations/2026-12-20-empyrean-1-external-matches.md",
-      "sha256": "2e394a43676dfcfb4a3cc877e72208e1f16c334416536578f25bef829bb476e1",
+      "sha256": "9d8be5a6b3347a821a53a7ce0a7eb6b0ba312319c2c70776343141f78a673f61",
       "provides": "External matches of the V8 candidate against chess22k 1.14 and Carballo 1.8",
       "use": "transcribed"
     },
@@ -214,19 +214,19 @@
     },
     {
       "path": "docs/engineering/investigations/2026-12-20-empyrean-1-adoption-policies.md",
-      "sha256": "3e578ee95f8a7c02fc64aa21f816bdfaf3fea565572e1febd9849826858e5b42",
+      "sha256": "ed8a236f613d36d304323e3580013348b5d95e827153686e5392b7f61385f6cf",
       "provides": "Proposed resource contract and tactical policy, with their effect on V8",
       "use": "transcribed"
     },
     {
       "path": "docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md",
-      "sha256": "d43e97a249d5fa15eba417369b8c3c17b91016d7245c9496a28a39511186e583",
+      "sha256": "c9cdfd4542bee1e320c5a24c68165daa2167ef44e650fd3a7b0fcadcaa99d3fc",
       "provides": "Adoption recommendation: options A, B and C",
       "use": "transcribed"
     },
     {
       "path": "docs/engineering/investigations/2026-12-20-empyrean-1-distribution-readiness.md",
-      "sha256": "185368720f27948e0a9fbb7bd860512d597fa7a72fc73db90d4095120fbe5839",
+      "sha256": "5e93f1f57b2df8dc13457611e357621ba3853feb5ccbac6b3485b0bf0ec5334b",
       "provides": "Distribution, licensing and backup readiness: open owner decisions",
       "use": "transcribed"
     }
@@ -242,7 +242,7 @@
     },
     {
       "path": "docs/architecture/empyrean/deck/slides.html",
-      "sha256": "3b381d9b3272c39fce2cec1e048bcc9e06814aee79c46754221132469bf27594"
+      "sha256": "c956d719de421686975a0c4fd5837f0ff66ddbe0b43e6d2a9f45e41c731dce36"
     },
     {
       "path": "docs/architecture/empyrean/deck/deck.css",
@@ -252,11 +252,11 @@
   "outputs": [
     {
       "path": "docs/architecture/empyrean/benchmark-report.html",
-      "sha256": "b938f6fd989ab147e971f6b1e43cd1915685d338b8d3813d5e923dc14c0f1320"
+      "sha256": "c2f8bf640dcd63bfb738df1fffee8b680038129087ff85ab0fa2ca25792bb66d"
     },
     {
       "path": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-      "sha256": "6d006f72122520cea9bacbb4714decd2fd063f6e342be43701ac1b5a8c05cc3b"
+      "sha256": "b075e11ef846fdf1fd15bc3a6ba60699f9c1d297149c941506f6cb14a994a089"
     },
     {
       "path": "docs/architecture/empyrean/figures/fig-f0-why.svg",
@@ -341,7 +341,7 @@
   ],
   "pdf": {
     "source": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-    "source_sha256": "6d006f72122520cea9bacbb4714decd2fd063f6e342be43701ac1b5a8c05cc3b",
+    "source_sha256": "b075e11ef846fdf1fd15bc3a6ba60699f9c1d297149c941506f6cb14a994a089",
     "chromium": "Google Chrome for Testing 151.0.7922.34",
     "pages": 24,
     "file": "docs/architecture/empyrean/empyrean-research-and-results.pdf"
