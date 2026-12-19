@@ -1,6 +1,6 @@
 #!/bin/bash
 # Waits for a free host and then starts the match once. It never stops another program. Cancel: create the file CANCEL in this folder.
-# Free means, for three checks in a row one minute apart: no java or javaw (so no Minecraft), Cute Chess or Stockfish process and at least 9,000 MiB free.
+# Free means, for three checks in a row one minute apart: no java or javaw (so no other Java application), Cute Chess or Stockfish process and at least 9,000 MiB free.
 # launch.sh still runs the real host preflight. A failed preflight (97) plays nothing: its record is kept and the wait goes on.
 set -u
 R="$(cd "$(dirname "$0")" && pwd)"; cd "$R"

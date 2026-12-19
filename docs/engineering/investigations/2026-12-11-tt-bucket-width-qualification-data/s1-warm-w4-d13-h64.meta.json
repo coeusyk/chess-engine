@@ -14,9 +14,9 @@
   "host_free_mib_min_during_run": 7626.0,
   "polls": 7,
   "poll_seconds": 5,
-  "rocket_league_before": false,
-  "rocket_league_during": false,
-  "rocket_league_after": false,
+  "excluded_app_before": false,
+  "excluded_app_during": false,
+  "excluded_app_after": false,
   "discard": false,
   "input_sha256": {
     "vex-tt-bucket-d359f00.jar": "3113a70bd1459109489a388b8111367bc3ff100c1c43f60cdace5d128991cd34",

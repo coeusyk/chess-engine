@@ -51,7 +51,7 @@ The planned sensitivity analysis without the first 12 games gives -404.2 (-453.2
 
 The protocol asked for a host without other heavy work. Two things departed from that, and neither broke a validity rule.
 
-**A game client.** Minecraft stayed open for the whole match, as an approved condition. It used 0.73 cores on average. It was almost idle until 05:42 UTC and then used more than half a core in all but a few minutes, with a peak of 1.70.
+**A desktop application.** A separate Java application stayed open for the whole match, as an approved condition. It used 0.73 cores on average. It was almost idle until 05:42 UTC and then used more than half a core in all but a few minutes, with a peak of 1.70.
 
 **Another development session.** Single-threaded search probes, a short Stockfish run and three Maven test runs took place in WSL from 05:12 to 05:36 UTC. The session did not know about the match. This was not planned. The lowest free memory falls in this window.
 
@@ -96,6 +96,6 @@ Both versions of the script and both smoke results are kept with the data.
 
 `python3 -B reproduce.py` in the data folder rebuilds the statistics from committed files. It checks the hashes and reruns the unchanged analysis script on the match and the smoke pair. The output must equal the committed results. It also repeats the failed smoke result with the original script, and prints the exclusion added after the match and the split by period. The share of the work in earlier iterations, which the addendum on outside methods uses, is printed as well. The opening book and two helper modules are read from `tools/`, at the versions used for the run.
 
-`SHA256SUMS` covers the copied files. `result.json` is the output of the corrected script, `pressure.jsonl` has the host samples every 30 seconds, and `contention.csv` has the samples once a minute, where `javaw` is the game client and `java` the engines. `records.zip` holds the Cute Chess logs and the engine time records of both runs. `time_odds.py` is a copy for reading, because launching needs the local run folder `time-odds-20261215`.
+`SHA256SUMS` covers the copied files. `result.json` is the output of the corrected script, `pressure.jsonl` has the host samples every 30 seconds, and `contention.csv` has the samples once a minute, where `javaw` is that desktop application and `java` the engines. `records.zip` holds the Cute Chess logs and the engine time records of both runs. `time_odds.py` is a copy for reading, because launching needs the local run folder `time-odds-20261215`.
 
 Left out are the file with the largest processes on the host and the argument manifests, which contain local paths. The argument array is printed in the protocol, and its hash is in `provenance.json`.

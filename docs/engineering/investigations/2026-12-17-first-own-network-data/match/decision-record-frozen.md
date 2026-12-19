@@ -11,9 +11,9 @@ Frozen before the first game. The owner approved this match on 2026-12-17, on th
 | Games | 400, as 200 colour-reversed pairs from `noob_3moves.epd` in random order, seed 20261218, not used before |
 | Conditions | native Windows, 5+0.05, concurrency 6, Cute Chess 1.5.1 |
 | Adjudication | none. Games end on the board or on the clock |
-| Host | mean CPU at most 15 percent and at least 8,192 MiB free over 30 seconds, no other engine and no Minecraft running, pressure recorded during the match |
+| Host | mean CPU at most 15 percent and at least 8,192 MiB free over 30 seconds, no other engine and no other Java application running, pressure recorded during the match |
 
-The setup is that of the feasibility match of 2026-12-17 except for the network, the seed and the success threshold, and Minecraft is refused again. That exception was given for the earlier match only.
+The setup is that of the feasibility match of 2026-12-17 except for the network, the seed and the success threshold, and the desktop application allowed then is refused again. That exception was given for the earlier match only.
 
 The two games of an opening are one observation. The interval is the mean pair score plus or minus 1.96 standard errors with the sample variance, converted to Elo (`analyze.py RUN 400 0`).
 

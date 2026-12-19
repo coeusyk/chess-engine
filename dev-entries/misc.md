@@ -287,7 +287,7 @@
 
 **Decisions Made:**
 
-- A game client stayed open during the match as an approved condition, and its CPU use was sampled once a minute. Another development session also ran work in WSL for 24 minutes without knowing about the match. Both are reported, and the result uses all 400 games.
+- A desktop application stayed open during the match as an approved condition, and its CPU use was sampled once a minute. Another development session also ran work in WSL for 24 minutes without knowing about the match. Both are reported, and the result uses all 400 games.
 - The owner accepted the match as valid and complete.
 - The data folder holds the compressed logs and a script that rebuilds the reported statistics.
 - The efficiency investigation is repriced with Vex's own slope. At 123.4 Elo per doubling, a transferred gain of 250 Elo is worth about 4.1x and no longer 10.9x. The report recommends stopping active work on the tenfold challenge and not running its second experiment. The owner accepted that reassessment. The learned-evaluation route is less plausible and has not been falsified.
@@ -340,7 +340,7 @@
 - The offline gate scores both evaluators with a build of `052004a7` and resamples whole games. The published v0.8.1 jar prints scores of discarded iterations, and Classical read that way passed the gate against itself.
 - The output scale is fitted once on the holdout, and the last checkpoint is the candidate. Neither is chosen by the yardstick.
 - The network family is named Empyrean and this network Empyrean I, file `empyrean-1.nnue`. The file was not changed for the name. The records of the experiment keep `vex-own-1`, and `docs/architecture/research/nnue/empyrean-1.md` maps one to the other.
-- Minecraft was refused during the match. The exception for the feasibility match was given for that match only.
+- The desktop application allowed beside the feasibility match was refused during this match. That exception was given for that match only.
 
 **Broke / Fixed:** The first data program read every search depth as missing, because it did not know the column's integer type. Its audit showed it, and unknown types now stop it. An independent review before the run found the display problem above, missing legality checks and silent input and output errors. All were fixed before the candidate existed.
 
