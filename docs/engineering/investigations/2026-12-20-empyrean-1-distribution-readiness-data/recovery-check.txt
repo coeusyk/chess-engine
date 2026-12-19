@@ -1,0 +1,29 @@
+Recovery folder check, read-only. Folder: empyrean-1 inside vex-networks in the native host's tools folder.
+Run at 2026-12-19T22:33:09Z (UTC), from inside the folder.
+
+$ sha256sum -c SHA256SUMS
+./accumulators.txt: OK
+./calibration.txt: OK
+./empyrean-1.nnue: OK
+./final-checkpoint/accepted.json: OK
+./final-checkpoint/console.log: OK
+./final-checkpoint/log.txt: OK
+./final-checkpoint/optimiser_state/momentum.bin: OK
+./final-checkpoint/optimiser_state/velocity.bin: OK
+./final-checkpoint/optimiser_state/weights.bin: OK
+./final-checkpoint/quantised.bin: OK
+./final-checkpoint/raw.bin: OK
+./frozen.json: OK
+./parity.txt: OK
+./recipe/SHA256SUMS: OK
+./recipe/audit.txt: OK
+./recipe/bullet-d8a6bee2.bundle: OK
+./recipe/fetch.log: OK
+./recipe/redistrib_13.0.2.json: OK
+./recipe/scorer-052004a7.jar: OK
+./recipe/tree.json: OK
+exit status 0 (20 OK, 0 FAILED)
+
+$ sha256sum SHA256SUMS empyrean-1.nnue
+3ce87bd9185e254c9a21c7ce01844f6f577e298a64041e6ac18210f4b3c7205f  SHA256SUMS
+490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748  empyrean-1.nnue

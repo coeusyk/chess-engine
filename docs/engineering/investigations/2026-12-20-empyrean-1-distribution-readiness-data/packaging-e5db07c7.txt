@@ -1,0 +1,56 @@
+== clean-install-default (exit 0)
+option name EvalType type combo default Classical var Classical var NNUE
+option name EvalFile type string default <empty>
+readyok
+bestmove b1c3 ponder e7e5
+== clean-install-nnue (exit 0)
+info string NNUE network loaded: vex-own-1
+info string NNUE network sha256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748 (bundled)
+readyok
+info string transposition table cleared: evaluator changed
+bestmove c2c4 ponder c7c5
+== empty-marker (exit 0)
+info string NNUE network loaded: vex-own-1
+info string NNUE network sha256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748 (bundled)
+readyok
+== no-vector-module (exit 0)
+info string NNUE network loaded: vex-own-1
+info string NNUE network sha256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748 (bundled)
+info string NNUE runs without the vector module and is slower; start java with --add-modules jdk.incubator.vector
+readyok
+info string transposition table cleared: evaluator changed
+bestmove c2c4 ponder c7c5
+== plain-jar-nnue (exit 2)
+info string NNUE network unavailable: EvalType=NNUE was requested, EvalFile is not set and this jar has no bundled network (nnue/empyrean-1.nnue)
+== plain-jar-named-file (exit 0)
+info string NNUE network loaded: vex-own-1
+info string NNUE network sha256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748
+readyok
+info string transposition table cleared: evaluator changed
+bestmove c2c4 ponder c7c5
+== named-missing-file (exit 2)
+info string NNUE network unavailable: cannot load EvalFile 'TMP/none.nnue': TMP/none.nnue
+== corrupt-network (exit 2)
+info string NNUE network unavailable: EvalType=NNUE was requested, EvalFile is not set and the bundled network nnue/empyrean-1.nnue has SHA-256 968308a0f6a8794d0837fe4686225f3132258e2e1af4caab78a29bc1ec3631da, expected 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748
+== bench (bundled, NNUE)
+info string NNUE network loaded: vex-own-1
+info string NNUE network sha256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748 (bundled)
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator NNUE (vex-own-1) | instrumentation on
+Nodes searched: 4511289
+exit 0
+== bench (bundled, NNUE, EvalFile <empty>)
+info string NNUE network loaded: vex-own-1
+info string NNUE network sha256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748 (bundled)
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator NNUE (vex-own-1) | instrumentation on
+Nodes searched: 4511289
+exit 0
+== bench (bundled, Classical)
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+Nodes searched: 4393349
+exit 0
+== bench (plain, NNUE)
+info string NNUE network unavailable: EvalType=NNUE was requested, EvalFile is not set and this jar has no bundled network (nnue/empyrean-1.nnue)
+exit 2
+== bench (plain, NNUE, EvalFile <empty>)
+info string NNUE network unavailable: EvalType=NNUE was requested, EvalFile is not set and this jar has no bundled network (nnue/empyrean-1.nnue)
+exit 2

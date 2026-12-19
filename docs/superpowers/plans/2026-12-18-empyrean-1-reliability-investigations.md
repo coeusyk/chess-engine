@@ -348,6 +348,69 @@ One Codex review (GPT-6.2 Sol, medium) covers whatever engine change is retained
 | P | proposal written: `mates-438` fails the reachability conditions (nine pawn units for white), the only registered position that does; three categories proposed; C would still fail category 2 on `mates-60` and `src-3` | `2026-12-19-empyrean-1-tactical-policy.md` |
 | G | played, **void by its frozen evaluator check**. Frozen at 2:05 AM IST (`FROZEN.sha256` of 27 files, SHA-256 `7f506624...`), candidate V8 `e5db07c7` bundled (`aa49aa65...`), 200 games from 2:06 to 2:37 AM, no faults. Score 164-14-22, 0.855, +308 Elo (+251 to +383). The frozen check replays at Hash 16 while the match ran at the registered Hash 64 (the check script was not adapted), and failed: 9 and 13 of 100. A diagnostic with that one line set to 64 gives 100 of 100 for each side's own evaluator. The void verdict stands; whether the diagnostic resolves it is the owner's decision | `2026-12-19-empyrean-1-informational-match.md` |
 
+## Revision 6 (2026-12-20): consolidation, external measurement and adoption readiness
+
+**Approval.** The owner's batch "Overnight consolidation, external validation and adoption readiness" of 2026-12-20 accepts revision 5's outcomes. It runs within eight hours, 3:02 AM to 11:02 AM IST, with the last 45 minutes kept for evidence, cleanup and the report. It authorizes the following:
+
+- merging the documentation PR of `research/empyrean-1-qualification-resolution` (#540);
+- the corrected verification of the internal match, and its acceptance through a documented protocol deviation if the Hash setting was the sole cause of the failed check;
+- an automated check, with a regression test, that a match runner and its identity verifier use the same engine settings;
+- freezing the integrated V8 candidate;
+- the two registered external matches on that candidate, chess22k 1.14 first and then Carballo 1.8;
+- a prospective resource contract to replace the flat +32 MB rule as an adoption requirement, with the original result kept as failed;
+- a prospective tactical acceptance policy;
+- a distribution, licensing and backup readiness review, without uploads or publication;
+- pushing the production implementation PR without merging it;
+- one Codex review;
+- an adoption recommendation comparing default, optional and deferred adoption.
+
+It does not authorize any of these: training, any change to Empyrean I's weights or metadata, new large datasets, speculative search or memory optimization, publishing weights, uploads, switching the default, merging production changes, a release, destructive operations, further matches, or rewriting historical outcomes.
+
+**Resource rule.** Revision 5's rule stands: every resource-intensive step runs through `flock` on the job's one host lock, by the coordinator, one at a time. During a match nothing starts a JVM or a build on the host. Documents, analysis and research run beside it.
+
+### Slices
+
+- **E1, evidence PR.** Push `d7ed5cf2`, verify its scope (documentation only, no weights, paths or names), merge once CI is green.
+- **E2, the internal match's verification.** Acceptance needs all of the following, and any other material discrepancy leaves the match unaccepted:
+  - From the original records: the match ran at Hash 64 on both sides, and only the check used Hash 16.
+  - The diagnostic differs from the frozen check in that one line, and every option it left unsent has an engine default equal to the match's value.
+  - The same jar, network, PGN and sampled positions were used.
+  - The statistics recompute from the PGN to 164-14-22 with the recorded interval.
+  - Added when the records showed it: the frozen check and the diagnostic ran on the WSL side's OpenJDK, not the match's runtime. So the corrected procedure is repeated natively by the hardened check of E3, which replays with the match's own command, jar and options.
+- **E3, harness.**
+  - `tools/evaluator_check.py` replays first moves from the match's own Cute Chess argument manifest and changes only the evaluator. Its preflight refuses any replay option that differs from the match's.
+  - `tools/external_match.py` runs that preflight before any game and takes a named Vex profile from `tools/external-engines.json`.
+  - A regression test shows that a Hash 16 replay against a Hash 64 match is refused before games, checked red without the preflight. The check is exercised on the internal match's manifest and in prepare-only for both external matches.
+  - Local branch `infra/match-identity-preflight`.
+- **E4, candidate freeze.** `e5db07c7289506002ce59486c43006277ab71f1d`: candidate C (`0a1abb9d`) plus V8 and its review fix, with no rejected experiment in its ancestry.
+  - Jar `aa49aa65...`, network `490f8216...`. The build command is in the frozen decision record.
+  - M1's and the review's verification on `e5db07c7` is reused.
+  - The packaging cases are re-run on the frozen jars, because `5b8e6410` changed how a failing named network is handled after the recorded packaging checks.
+- **E5, the external matches.** Step 5's registered conditions and rules, a frozen decision record and `FROZEN.sha256` in the run folder before the first game, and the analysis fixed in advance there. chess22k runs first. Carballo starts only after chess22k completes with a passing evaluator check. A match that cannot finish before 10:17 AM IST is not started.
+- **E6, policies.** A prospective resource contract and tactical policy, for the owner's approval. The original results stay recorded.
+- **E7, distribution readiness.** Licence table, provenance of the weights, verification of the recovery folder, an off-machine backup procedure for the owner, packaging behaviour on the frozen jars, and release blockers.
+- **E8, production PR.** `fix/empyrean-output-layer-v8` into develop, pushed with CI green and not merged. Its description states that the original production gates did not pass.
+- **E9, review.** One Codex review (GPT-6.2 Sol, medium) of the new harness, the production diff's integration, packaging and selection guarantees, platform compatibility, and the claims of the PR and the recommendation. Reviews of unchanged code are reused.
+- **E10, recommendation and records.**
+  - The adoption recommendation.
+  - Issue, milestone and visual updates where results change their content.
+  - The second evidence PR.
+
+### Execution record of revision 6
+
+| Slice | Status | Evidence |
+|---|---|---|
+| E1 | done: PR #540 at `d7ed5cf2` (155 files, all under `docs/` and `dev-entries/`, no weights, paths or names; CI green) merged as `aa7c99aa`; the branch was deleted on origin by the merge and locally after the ancestry check | PR #540 |
+| E2 | done: accepted through the documented protocol deviation. The match ran at Hash 64 on both sides (arguments and provenance). Only the check sent Hash 16, and every option it left unsent defaults to the match's value. Jar, network, PGN and positions are unchanged (`FROZEN.sha256` and `RESULTS.sha256` verify). Statistics recompute to 164-14-22, +308.2 (+251.0 to +383.2). The frozen check and the diagnostic had run on WSL's OpenJDK 21.0.13, not the match's Zulu 21.0.10. The native repeat with the match's own command, options and runtime gave 100 of 100 (other 3) and 100 of 100 (other 2). The original void verdict and failed check stay recorded | `2026-12-19-empyrean-1-informational-match.md`, protocol deviation section |
+| E3 | done on the local branch `infra/match-identity-preflight`: `1d856eb1`, then `b0873add`, which tells Vex from external engines that are Java jars too. Found while preparing the external run folder, before any game. Tools suite 891 tests green (the PyYAML-dependent release workflow test needs CI's install). The regression test fails with the preflight removed. Preflight passes on the internal manifest and in prepare-only for both external matches | this plan |
+| E4 | done: candidate frozen as above; ancestry inspected (`git log develop..e5db07c7`, 15 commits) | frozen decision record of the external run folder |
+| E5 | done: both matches valid. chess22k 48-23-29 (2026-12-19, 21:59 to 22:08 UTC), Carballo 83-8-9 (22:09 to 22:18 UTC). Evaluator checks 50 of 50 each, no faults, all 50 openings matched for both. Registered paired rule met: +0.4225 points per game (+0.350 to +0.495) over 100 pairs | `2026-12-20-empyrean-1-external-matches.md` |
+| E6 | done: policy text committed (`60afa4f8`, section hash recorded) before its effect was computed. Under part 2, V8's search fails 2c on `mates-60`. 2a, 2b (3 against 3; 0 against 4), category 1 and 2d pass. Recorded alongside: the node-budget definition, the castling-flag classification and an informational mirror of 2c. The first background attempt deadlocked on the host lock before any search and was rerun alone | `2026-12-20-empyrean-1-adoption-policies.md`, part 3 |
+| E7 | done: 13 packaging cases on the frozen jars as intended. Recovery folder 20 of 20 OK, anchor hash unchanged. The jar's only licence file is an MIT notice; no NOTICE file | `2026-12-20-empyrean-1-distribution-readiness.md` |
+| E8 | in progress: PR #541 opened (base develop, head `e5db07c7`, not merged); its description states that the original production gates did not pass | PR #541 |
+| E9 | pending | |
+| E10 | in progress: recommendation written (option B); issues, visuals and the second evidence PR follow | `2026-12-20-empyrean-1-adoption-recommendation.md` |
+
 ## Order and estimate
 
 The three investigations are independent and run in parallel, each in its own scratch area, and write only their own report and data folder. About half a day of work in total, within the CPU budgets above. Results go to the owner with the proposed experiments, and nothing changes in the engine before the owner approves an experiment.

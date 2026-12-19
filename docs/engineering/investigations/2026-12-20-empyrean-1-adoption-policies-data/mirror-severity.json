@@ -1,0 +1,114 @@
+{
+ "registered:mates-263-row1042451": {
+  "after": "8/1n3Np1/1N4Q1/1bkP4/p1p2R2/P1P5/3P2PK/B2R4 b - - 0 1",
+  "score": [
+   "mate",
+   -3
+  ],
+  "depth": 245,
+  "classical_move": "f3f4",
+  "classical_score": [
+   "cp",
+   3542
+  ],
+  "mate": 3,
+  "searched_at": 10000000,
+  "attacker_keeps_forced_mate": true
+ },
+ "registered:mirror-3-of-ChestUCI_23102018.epd-L7": {
+  "after": "K3N3/2BRb2B/p4pQ1/1pppp2R/3k2P1/1PNp3r/3P1P2/q3r2b b - - 1 1",
+  "score": [
+   "cp",
+   -1451
+  ],
+  "depth": 29,
+  "classical_move": "g5h5",
+  "classical_score": [
+   "cp",
+   1063
+  ],
+  "mate": 2,
+  "searched_at": 10000000,
+  "attacker_keeps_forced_mate": false
+ },
+ "registered:src-37-ChestUCI_23102018.epd-L41": {
+  "after": "KQR5/3r1n2/1pR3N1/2p1p2r/1BpkBp1N/1bp2Q2/2P2P2/1n2b3 b - - 0 1",
+  "score": [
+   "mate",
+   -3
+  ],
+  "depth": 245,
+  "classical_move": "b7b8q",
+  "classical_score": [
+   "cp",
+   2231
+  ],
+  "mate": 3,
+  "searched_at": 10000000,
+  "attacker_keeps_forced_mate": true
+ },
+ "new:new-1025-row551445": {
+  "after": "5r2/1N3pkp/5np1/p7/K2p1P2/2rP2PP/1qPQ4/2R3NR w - - 1 2",
+  "score": [
+   "mate",
+   -5
+  ],
+  "depth": 126,
+  "classical_move": "c8c3",
+  "classical_score": [
+   "cp",
+   1216
+  ],
+  "mate": 3,
+  "searched_at": 10000000,
+  "attacker_keeps_forced_mate": true
+ },
+ "new:new-155-row747508": {
+  "after": "r4rk1/pp3pp1/6Rp/q7/2BQP1bP/2N5/PPP3P1/2K4n b - - 1 1",
+  "score": [
+   "mate",
+   -2
+  ],
+  "depth": 245,
+  "classical_move": "d6g6",
+  "classical_score": [
+   "cp",
+   943
+  ],
+  "mate": 3,
+  "searched_at": 10000000,
+  "attacker_keeps_forced_mate": true
+ },
+ "new:new-602-row905149": {
+  "after": "rnb2rk1/ppqn1pp1/4p3/2ppP1PQ/3P4/2P1B3/PP3PP1/RN2K2R b KQ - 0 1",
+  "score": [
+   "mate",
+   -2
+  ],
+  "depth": 245,
+  "classical_move": "h4g5",
+  "classical_score": [
+   "cp",
+   195
+  ],
+  "mate": 3,
+  "searched_at": 10000000,
+  "attacker_keeps_forced_mate": true
+ },
+ "new:new-986-row499813": {
+  "after": "1k2r3/pP3pp1/8/4q3/7p/N1P2b2/PP3PpK/R7 w - - 1 2",
+  "score": [
+   "mate",
+   -3
+  ],
+  "depth": 245,
+  "classical_move": "e6e5",
+  "classical_score": [
+   "cp",
+   1895
+  ],
+  "mate": 3,
+  "searched_at": 10000000,
+  "attacker_keeps_forced_mate": true
+ }
+}

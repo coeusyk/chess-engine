@@ -130,4 +130,57 @@ Positions: the legal, reachable positions not declared stress tests, in the regi
 
 ## Part 3: the effect of part 2 on V8's search, for information
 
-[Computed after the criteria above were hashed. See the next section.]
+Computed on 2026-12-19 from 22:20 to 22:21 UTC, after part 2's text was committed (`60afa4f8`, section hash `839788604430958470ca2c333a27e80baf1b56882e7dd33095056339ab3d0a7d` in the plan's execution record). Records and script: `2026-12-20-empyrean-1-adoption-policies-data/`.
+
+### Under part 2 as written, V8's search fails on one position
+
+| Rule | Registered suite: 1,063 of 1,070 positions in category 2 | Independent set: 1,489 of 1,499 positions in category 2 |
+|---|---|---|
+| Category 1 | none for either side, re-searches included: pass | none: pass |
+| 2a | of 1,043 known mates, Classical 723 and the network 765; only Classical 29, only the network 71; net gap -4.03 percent: pass | of 1,489, Classical 1,101 and the network 1,134; only Classical 43, only the network 76; net gap -2.22 percent: pass |
+| 2b | 581 short mates. At 1,000,000 nodes 549 and 555. After both re-searches 569 and 569. Only Classical: `mates-60`, `src-3`, `src-35`. Only the network: `mates-263`, `mirror-3-of-ChestUCI_23102018.epd-L7`, `src-37`. 3 against 3: pass at zero margin | 838 short mates. 806 and 813, then 827 and 831. Only Classical: none. Only the network: `new-1025`, `new-155`, `new-602`, `new-986`: pass |
+| 2c | `mates-60` severe; `src-3` and `src-35` budget misses: **fail** | nothing to check: pass |
+| 2d | | 2a and 2b hold on the independent set: pass |
+
+The failure is `mates-60`. Classical finds its mate in 3 at 1,000,000 nodes with 751 printed nodes. The network's search plays `Bd6-b4`, scores it +48 centipawns at 10,000,000 nodes, and Stockfish 19 scores the position after that move 0.00 at depth 55: the forced win is gone. The other two are budget misses. After the network's `Nd8-c6` in `src-3`, Stockfish 19 reports mate in 5 for the attacker, and after `Bh3-g4` in `src-35`, mate in 15. So part 2 confirms `mates-60` as a severe regression and classifies `src-3` as a budget miss. Neither result changes what the registered gate recorded.
+
+Category 3, reported only:
+- **Registered suite:** `mates-438` (mate in 3) is missed by the network and found by Classical. Both sides find the other six.
+- **Independent set:** `new-988` (mate in 6) is missed by the network and found by Classical. `new-193`, `new-215` and `new-302` (mates in 5 and 6) are missed by both.
+
+Under part 2, a category 3 miss that the accepted build (Classical) does not have is flagged for investigation, so `mates-438` and `new-988` are flagged.
+
+**For information, outside part 2's rules: the mirror of 2c.** 2c checks only the candidate's moves. The same check was run on Classical's moves in the 7 short mates only the network finds (`mirror_severity.py`, `mirror-severity.json`).
+- In 6 of the 7, Stockfish 19 still reports a forced mate for the attacker after Classical's move.
+- In `mirror-3-of-ChestUCI_23102018.epd-L7`, Classical's `Rg5-h5` leaves the attacker 14.5 pawns ahead with no mate found at depth 29. 2c's wording would call that severe too, but the win itself is not in doubt. In `mates-60`, the win itself is gone (0.00).
+
+Under either reading `mates-60` stays a severe regression, so no wording of 2c changes the result above. The rules of part 2 are unchanged by this check.
+
+### How it was computed
+
+- **Searches:**
+  - V8 was not searched separately. It changes only the output layer's arithmetic, which is bit-exact to the scalar kernel, and both benches keep their node counts (4,511,289 and 4,393,349). So its searches are candidate C's.
+  - The network side reuses C's existing 1,000,000-node records: `candC-ee0b7d7b` on the registered suite and `0a1abb9d` on the independent set (the 1,499 positions of `2026-12-19-empyrean-1-rfp-shallow.md`).
+  - As a direct check, the frozen V8 jar (`aa49aa65...`) was run on `src-35` at both budgets and reproduced C's record exactly.
+  - Classical uses develop's jar (`bfc08c9b`): the registered records on the registered suite, and a new 1,000,000-node run on the independent set. Classical's search is the same on develop and on the candidate, because the candidate's changes apply only on the network path and Classical's bench is 4,393,349 on both.
+- **Re-searches:** every mate in 3 or less that a side missed at 1,000,000 nodes was searched again by that side at 10,000,000 nodes with the registered harness (`ablation.py`'s re-search, one fresh table per position). That is 32 and 16 positions on the registered suite (C's 30 earlier re-searches reused) and 32 and 27 on the independent set.
+- **Severity check:** Stockfish 19 (`45bc8e49...`, the pinned build) at 10,000,000 nodes, one thread, Hash 64.
+- **Category 1 coverage:**
+  - `policy_effect.py` checks illegal moves, reported mates whose principal variation does not end in mate, errors and desyncs, on every record of both sides, re-searches included.
+  - The other conditions were checked afterwards on the same records:
+    - No record has a mate score for the side being mated.
+    - The largest absolute static score is 5,877 for Classical and 3,646 for the network, far below the mate range (100,000 less the ply bound).
+  - The evaluator identity check applies to matches, not to these searches.
+- **Categories:**
+  - Legality and reachability as part 2 defines them. Neither suite declares stress tests.
+  - Of the 17 positions in category 3, 12 are there only because their FEN gives castling rights that the placement of kings and rooks does not allow (python-chess `STATUS_BAD_CASTLING_RIGHTS`). The positions themselves are legal.
+  - Part 2 is applied as written, but its sensitivity is reported here. Counting those 12 in category 2 changes no verdict. Both sides find the 6 registered ones. On the independent set, the only one with a different result is `new-988`, which would make 2a's net gap -2.15 percent instead of -2.22.
+  - Part 2's rationale counted 585 short mates by reachability alone. 4 of them have such castling rights, which leaves the 581 of 2b.
+
+### What "nodes" means in these records
+
+`go nodes N` gives the engine a budget that counts every `alphaBeta` and every `quiescence` entry (`SearchNodeBudget`). The `nodes` value printed in an info line counts only `alphaBeta` nodes past their early exits (`nodesVisited`), and the records keep the value from the last line with a principal variation. Two measurements show the gap:
+- From the start position, `go nodes 1000000` ends at 229,249 printed nodes for Classical and 228,946 for the network.
+- In capture-heavy positions the printed count can be about 5 percent of the budget. In `src-35` the network's 1,000,000 and 10,000,000 budgets ran out at 52,343 and 484,316 printed nodes, and neither finished depth 9.
+
+Every registered tactical result used this same definition for both evaluators, so no result changes. It does mean a re-search at "10,000,000 nodes" is less search than the number suggests. For example, Classical's 10,000,000-node search of `src-13` (a mate in 2) stops inside depth 7 at 501,370 printed nodes, and `go movetime 8000` finds the mate in that iteration after 1,358,626 printed nodes. The difference between the two counters is engine behaviour from before this work and is reported here, not changed.

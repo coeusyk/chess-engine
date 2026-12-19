@@ -1,0 +1,155 @@
+{
+ "chess22k-1.14": {
+  "candidate": {
+   "valid": true,
+   "completion": "COMPLETE_CAP",
+   "reasons": [],
+   "wins": 48,
+   "draws": 23,
+   "losses": 29,
+   "pairs": 50,
+   "score": 0.595,
+   "score_95": [
+    0.5134988343641638,
+    0.6765011656358362
+   ],
+   "elo": 66.82477700555239,
+   "elo_95": [
+    9.382230773986521,
+    128.1583316352511
+   ],
+   "score_by_colour": {
+    "white": 0.63,
+    "black": 0.56
+   },
+   "pair_points": {
+    "0.0": 4,
+    "0.5": 5,
+    "1.0": 20,
+    "1.5": 10,
+    "2.0": 11
+   },
+   "exceptions": []
+  },
+  "baseline": {
+   "valid": true,
+   "wins": 3,
+   "draws": 12,
+   "losses": 85,
+   "pairs": 50,
+   "score": 0.09,
+   "score_95": [
+    0.04856378395654352,
+    0.13143621604345648
+   ],
+   "elo": -401.91955315270746,
+   "elo_95": [
+    -516.8268640914209,
+    -328.0346677135319
+   ]
+  },
+  "termination_classes": {
+   "normal": 100
+  },
+  "faults": 0,
+  "fault_rule_void": false,
+  "games": 100,
+  "openings": {
+   "candidate": 50,
+   "baseline": 50,
+   "matched": 50,
+   "candidate_only": 0,
+   "baseline_only": 0
+  },
+  "paired_difference_points_per_game": {
+   "n": 50,
+   "mean": 0.505,
+   "sd": 0.3093,
+   "se": 0.0437,
+   "low": 0.4193,
+   "high": 0.5907
+  }
+ },
+ "carballo-1.8": {
+  "candidate": {
+   "valid": true,
+   "completion": "COMPLETE_CAP",
+   "reasons": [],
+   "wins": 83,
+   "draws": 8,
+   "losses": 9,
+   "pairs": 50,
+   "score": 0.87,
+   "score_95": [
+    0.8054783757179037,
+    0.9345216242820963
+   ],
+   "elo": 330.2303601247128,
+   "elo_95": [
+    246.8343993167107,
+    461.7965830220835
+   ],
+   "score_by_colour": {
+    "white": 0.91,
+    "black": 0.83
+   },
+   "pair_points": {
+    "0.0": 1,
+    "0.5": 1,
+    "1.0": 6,
+    "1.5": 7,
+    "2.0": 35
+   },
+   "exceptions": []
+  },
+  "baseline": {
+   "valid": true,
+   "wins": 42,
+   "draws": 22,
+   "losses": 36,
+   "pairs": 50,
+   "score": 0.53,
+   "score_95": [
+    0.44642105528304393,
+    0.6135789447169561
+   ],
+   "elo": 20.87120466602867,
+   "elo_95": [
+    -37.37395747767052,
+    80.32386638351353
+   ]
+  },
+  "termination_classes": {
+   "normal": 100
+  },
+  "faults": 0,
+  "fault_rule_void": false,
+  "games": 100,
+  "openings": {
+   "candidate": 50,
+   "baseline": 50,
+   "matched": 50,
+   "candidate_only": 0,
+   "baseline_only": 0
+  },
+  "paired_difference_points_per_game": {
+   "n": 50,
+   "mean": 0.34,
+   "sd": 0.4065,
+   "se": 0.0575,
+   "low": 0.2273,
+   "high": 0.4527
+  }
+ },
+ "both": {
+  "paired_difference_points_per_game": {
+   "n": 100,
+   "mean": 0.4225,
+   "sd": 0.3688,
+   "se": 0.0369,
+   "low": 0.3502,
+   "high": 0.4948
+  },
+  "rule_above_zero": true
+ }
+}

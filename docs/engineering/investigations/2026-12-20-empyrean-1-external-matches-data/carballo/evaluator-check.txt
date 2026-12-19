@@ -1,0 +1,14 @@
+preflight: every replay sends the match's options except the evaluator (Vex)
+{
+ "own": {
+  "Vex": "nnue"
+ },
+ "results": {
+  "Vex": {
+   "searches": 50,
+   "classical": 0,
+   "nnue": 50
+  }
+ }
+}
+evaluator check: PASS (own evaluator at least 90 percent, the other at most 20 percent)
