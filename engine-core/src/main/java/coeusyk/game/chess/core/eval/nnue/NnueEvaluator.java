@@ -67,6 +67,8 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
     // instance's lifetime; callers wanting a single search's contribution take a
     // before/after delta (see Searcher's own use of this).
     private final boolean vectorDot;
+    /** The output weights widened to int for the vector kernel; null when the scalar kernel runs. */
+    private final int[] outWeightsInt;
     private boolean accumulatorTimingEnabled;
     private long accumulatorNanos;
 
@@ -88,7 +90,10 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         this.blackAcc = new short[ACCUMULATOR_POOL_SIZE][width];
         this.sp = 0;
         this.debugMode = debugMode;
-        this.vectorDot = VectorCapabilities.AVAILABLE && dotFitsInt(network.outputWeights(), network.qa());
+        // Short-circuit order matters: NnueAccumulatorVectorOps may only load when the vector module is present.
+        this.vectorDot = VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED
+                && dotFitsInt(network.outputWeights(), network.qa());
+        this.outWeightsInt = vectorDot ? NnueAccumulatorVectorOps.widen(network.outputWeights()) : null;
     }
 
     @Override
@@ -252,7 +257,7 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         int qa = network.qa();
 
         long sum = vectorDot
-                ? NnueAccumulatorVectorOps.dotCrelu(us, them, outWeights, qa)
+                ? NnueAccumulatorVectorOps.dotCrelu(us, them, outWeightsInt, qa)
                 : dotCreluScalar(us, them, outWeights, qa);
         sum += network.outputBias();
         return (int) (sum * network.outputScale() / ((long) qa * network.qb()));
