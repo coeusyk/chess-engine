@@ -1,6 +1,6 @@
 # Empyrean I: reverse futility interventions behind the three remaining short mates
 
-Date: 2026-12-19. Plan: revision 4, workstream B, of `docs/superpowers/plans/2026-12-18-empyrean-1-reliability-investigations.md` (slices B1 to B4). Tracking: #533. Draft, not committed.
+Date: 2026-12-19. Plan: revision 4, workstream B, of `docs/superpowers/plans/2026-12-18-empyrean-1-reliability-investigations.md` (slices B1 to B4, then the validation of the correction). Tracking: #533.
 
 ## Summary
 
@@ -10,9 +10,11 @@ Candidate C (`ee0b7d7b`) still misses three mates in 3 or less after the registe
 - **B2.** On 485 mate positions (rows 1,001 to 1,500 of `mates.tsv`) and 1,841 parity positions, the network's static evaluation is about equal to Classical's from 500 centipawns upward (median ratio 1.00 to 0.95) and larger in magnitude below that. Five positions with |Classical| of 4,000 or more are scored at 0.09 to 0.72 of Classical's value. No change follows from B2 alone.
 - **B3.** Among 1,519 sampled Classical reverse futility cuts, none was false. Among 1,534 sampled network cuts, 7 were false (0.46 percent). One-sided Fisher exact p is 0.0080 (two-sided 0.0155). The rate ratio is unbounded because Classical's count is zero (14.9 with a continuity correction). All 7 false network cuts have a clearance (static evaluation minus margin minus beta) below 63 centipawns and a verified score within 50 centipawns of beta, and none verifies to a mate score. H-margin is supported under the preregistered rule, on 7 events.
 - **B4.** In `mates-60` the node after `c3c4` is cut by reverse futility in iterations 3 and 4 and by null move from iteration 5. Switching off either decision at that node is enough for C to find the mate. Classical's own trace cuts the same node by null move in iteration 5 as well, so the null move part is not specific to the network. The reverse futility part is the low-clearance mechanism of B3. In the material classes of B3, the network's false-cut rate is higher with at most one minor piece per side (2 of 47 against 0 of 40) but not significantly (p 0.29).
-- **Rule for a correction.** It holds, for a margin mechanism, under the readings stated below. A candidate derived from B3 alone (an extra 63 centipawns of reverse futility clearance on the network path) finds `mates-60` (depth 5) and `src-3` (depth 4) in the registered search, and leaves `mates-438` unfound. It raises the network bench node count to depth 13 from 4,511,289 to 6,253,572 (+38.6 percent) and leaves Classical's 4,393,349 unchanged. It would therefore not clear the tactical gate by itself, since `mates-438` remains. The cause of `mates-438` is a clearance of 614 to 869 centipawns, far outside the mechanism measured in B3.
+- **Rule for a correction.** It holds, for a margin mechanism, under the readings stated below. A candidate derived from B3 alone (an extra 63 centipawns of reverse futility clearance on the network path) finds `mates-60` (depth 5) and `src-3` (depth 4) in the registered search, and leaves `mates-438` unfound. It raises the network bench node count to depth 13 from 4,511,289 to 6,253,572 (+38.6 percent) and leaves Classical's 4,393,349 unchanged. It would therefore not clear the tactical gate by itself, since `mates-438` remains. The causal cuts of `mates-438` clear the margin by 604 to 869 centipawns, far outside the mechanism measured in B3.
 
-The candidate is described in "A correction candidate" below. It is not implemented in the engine.
+- **Validation: rejected.** The correction was implemented in production form (`2407f24f`, local, searching exactly as the diagnostic) and run once through the plan's validation, frozen beforehand. On the held-out rows 1,501 to 3,000 of `mates.tsv` it finds more mates than C at 1,000,000 nodes (1,139 against 1,125: 31 gained, 17 lost), but it loses `mates-1506`, a mate in 3 that C finds, and the rule allows no such loss. On the registered set it finds 781 mates against Classical's 730 (C: 771) and no longer misses `mates-60` and `src-3`, but `mates-438` stays missed, so the tactical gate still fails. The correction stays local and is not proposed.
+
+The candidate is described in "A correction candidate" below; its validation follows it.
 
 ## Method
 
@@ -144,6 +146,27 @@ For the owner and the coordinator to implement and validate. Not implemented in 
 - **Expected effect on the plan's checks (hypothesis, not measured).** The tactical gate still fails because of `mates-438`. The extra search has a time cost that the 1.05 condition of the time-to-depth gate would need to judge on the quiet native host. All 7 false cuts of B3 have a remaining depth of 1 or 2, so a version limited to those depths would cost less; it was not tested and is not part of the preregistered candidate.
 - **Validation** is the coordinator's and is unchanged from the plan: the registered tactical rule, rows 1,501 to 3,000 of `mates.tsv` (read by nobody in this workstream), the full build and CI groups, Classical's bench, and a frozen match proposal. No match is proposed here.
 
+## Validation of the correction
+
+**Production form.** Commit `2407f24f` on the local branch `fix/empyrean-rfp-clearance` (parent `0a1abb9d`, the production candidate) adds the condition to `Searcher.canApplyReverseFutility`. The gate's last test becomes: the clearance is at least 0, and it is at least 63 unless Classical's evaluator is in use or `NnueEvaluator.classicalOwns(board)` holds. Two tests in `ReverseFutilityTest` fix the boundary at 62 and 63 cp on the network path (also from the improving margin) and Classical's unchanged boundary, both for Classical and for an ending Classical owns. The first failed before the change and passed after it. The jar's bench counts equal the diagnostic's exactly: network 6,253,572, Classical 4,393,349.
+
+**Preregistration.** `validation/PREREGISTRATION.txt`, committed (`327a294d`) before any held-out search, fixes the jars by SHA-256, the run order, the harness (`ablation.py` of the razoring ablation over `step1.py`, unchanged) and three readings the plan left open: "finds" is `step1.found`; the loss of a mate in 3 or less is judged at the plan's 1,000,000 nodes, with no re-search; a failed held-out condition rejects the correction.
+
+**Runs.** The first launch stopped at import, before any search: the interpreter named in the runner had no `python-chess`. It was rerun unchanged with the interpreter the earlier harness runs used (17:25 to 17:27 UTC, six engine processes).
+
+| Check | C (`0a1abb9d`) | Corrected build | Rule | Result |
+|---|---|---|---|---|
+| Held-out rows 1,501 to 3,000, mates found at 1,000,000 nodes (1,500 known) | 1,125 | 1,139 (31 gained, 17 lost) | at least as many as C | holds |
+| Held-out mates in 3 or less found by C and lost | | `mates-1506` (mate in 3) | none | **fails** |
+| Registered set, mates found at 1,000,000 nodes (1,050 known; Classical 730) | 771, gap -3.90 percent | 781, gap -4.86 percent, sign test p 1.0 | gap within 2 percent or p of 0.05 or more | holds |
+| Registered mates in 3 or less still missed at 10,000,000 nodes | `mates-438`, `mates-60`, `src-3` | `mates-438` | none | **fails** |
+
+The 17 lost held-out mates are mates in 3 to 6; the 31 gained are mates in 2 to 6. The 1,000,000-node searches of the held-out rows reported 24,941,699 nodes for C and 24,583,087 for the corrected build in all.
+
+**The lost mate.** On `mates-1506` C completes depth 5 within the budget and finds the mate (`f4e5`, 16,331 reported nodes). The corrected build's last completed depth is 4 (850 reported nodes, best move `g2h3`, +20 pawns). One diagnostic re-search at the registered 10,000,000 nodes, made after the rule had been applied, finds the same mate at depth 5 (18,263 reported nodes). The two searches differ only in the node limit, so the loss comes from the budget running out inside a larger depth-5 tree, not from a pruned mate. That is the cost side of the correction, and the rule judges at 1,000,000 nodes as written. The outcome stands.
+
+**Disposition.** Rejected by the preregistered rule. The branch and commit stay local, and the patch is kept in `validation/correction-2407f24f.patch`. No match proposal is written, because the plan writes one only for a correction that passes. The held-out rows are now used, so a later correction cannot be validated on them.
+
 ## Deviations from the plan
 
 1. **Parity positions.** The brief says they are drawn from `pool.tsv` as in `step1.py`. `step1.py` does not draw them; they are `par.fens` of the 2026-12-17 work folder, whose SHA-256 equals the one recorded in the 2026-12-18 investigation. That file was used.
@@ -169,4 +192,5 @@ In `2026-12-19-empyrean-1-rfp-interventions-data/`. The scripts expect a work fo
 - `b1/`: `summary-r1.jsonl` (registered runs and controls), `summary-r2.jsonl` (A, round 2), `summary-r3.jsonl` (T1 and candidate runs), `runs.zip` (every search's output and trace), `baseline-traces.zip`, `rfp-dumps.zip`, `identity.zip`.
 - `b2/`: `static-scale-b2.tsv`, `b2-stats.tsv`, the FENs of rows 1,001 to 1,500.
 - `b3/`: samples, verifications, per-position sampling results, pilot counts and `b3-stats.txt`.
+- `validation/`: `PREREGISTRATION.txt`, `run-validation.sh`, `records.zip` (the held-out rows, every search record of both builds, the registered run and re-search, the diagnostic re-search of `mates-1506`), `heldout-compare.json` and `registered-stats.json` (the harness's own `compare` and `stats` output), `correction-2407f24f.patch`.
 - `B3-PREREGISTRATION.md`, `CANDIDATE-PREREGISTRATION.md`, `SHA256SUMS`.

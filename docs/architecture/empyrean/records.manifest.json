@@ -142,13 +142,13 @@
     },
     {
       "path": "docs/superpowers/plans/2026-12-18-empyrean-1-reliability-investigations.md",
-      "sha256": "1418a38a959beb87a45a82f70fb32c4e97121152c1d71586963f61edc292a19d",
+      "sha256": "8143208dbdd40a28b972f5b3f84cb0e55b28edeca90e8b5e80bce11152136642",
       "provides": "Reliability investigations plan and its revision 2 execution record",
       "use": "transcribed"
     },
     {
       "path": "docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md",
-      "sha256": "a0da7f30b9841d9ba022e430fc5fd347a1ce3998b16a0dae87bbd6ceab74718b",
+      "sha256": "9973f2c9f52af7adb43b03a5ed77e85a99f7d857f4f9313080e5560d0e09e92e",
       "provides": "Reliability fixes report: gates, changes, step 4, short mates still missed, limits",
       "use": "transcribed"
     },
@@ -160,7 +160,7 @@
     },
     {
       "path": "docs/engineering/investigations/2026-12-19-empyrean-1-razoring-ablation.md",
-      "sha256": "1774edd3fa926443ea3f52be46440ddbd3c77660376033e7105c3d852142d981",
+      "sha256": "43b3de648d05c7f19562c9e0208ccae61c31f21d43d66bec5b2b78bd27fcb119",
       "provides": "Razoring ablation report: question, decision rule, results",
       "use": "transcribed"
     },
@@ -192,7 +192,7 @@
   "outputs": [
     {
       "path": "docs/architecture/empyrean/benchmark-report.html",
-      "sha256": "265163b92cd8d4e403ec0e2c155b8a301b6bbf089d0a1c36f03166ea57351037"
+      "sha256": "f4166706b78773af02cd2f3c5da62a1e3716aea625eba83c864c2b3eb0c227ab"
     },
     {
       "path": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",

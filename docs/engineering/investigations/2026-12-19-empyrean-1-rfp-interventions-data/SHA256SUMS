@@ -64,3 +64,9 @@ d1de03fa9a87bbd7b2afb0f3aa43a637bb654f936c321344d5b45a3cdab0afb8  ./sets/S-438.t
 a833d6ed47efb00f7313b75a94af93428f94a91c1d649523d185dba188f2b64b  ./sets/S-60.txt
 a01f92023e4e745b7e0e5dfc3e63d975697ab49321090aa92d6e186920b698cf  ./sets/S-src3-paths.tsv
 e213259ff99b935e51dd3e2aaaa137300858519c1b682b702149b05ca176d551  ./sets/S-src3.txt
+2599cc8f69dcf95318e8d9d1cfc1aeac96a55f1a91d989c23ff6239b18eeccf4  ./validation/PREREGISTRATION.txt
+f7c19668d2eb2ae106de57cc902f1d15bbb6fe111c6ce08f9055c61ad43619fa  ./validation/correction-2407f24f.patch
+a174e2d56989f3960058c975a7d77f231164fcf5d03557b37c8a11b8b913de5c  ./validation/heldout-compare.json
+eb57e127783a2ad49764b165df494d1fe3888ac4acc9a30cd2fb334a61a39f8a  ./validation/records.zip
+512d07dfecf4eb40a95bea7bf5d0bd0e9608d55667dd2671c9e2b8698c3e4327  ./validation/registered-stats.json
+c3544371583f5b8bc96b589fda99edd339ff106e07efdc854c3a1a1bea358643  ./validation/run-validation.sh
