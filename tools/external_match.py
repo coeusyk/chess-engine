@@ -47,6 +47,7 @@ def _load(name: str):
 
 
 sprt_linux = _load("sprt_linux")
+evaluator_check = _load("evaluator_check")
 LauncherError = sprt_linux.LauncherError
 
 
@@ -59,6 +60,29 @@ def find_engine(config: Mapping[str, Any], engine_id: str) -> Dict[str, Any]:
         if engine["id"] == engine_id:
             return engine
     raise LauncherError(f"Unknown engine '{engine_id}'. Known: " + ", ".join(e["id"] for e in config["engines"]))
+
+
+def select_vex(config: Mapping[str, Any], profile: Optional[str]) -> Dict[str, Any]:
+    """The Vex side: the published baseline, or a named profile from the config's vex_profiles."""
+    if profile is None:
+        return config["vex"]
+    profiles = config.get("vex_profiles", {})
+    if profile not in profiles:
+        raise LauncherError(f"Unknown Vex profile '{profile}'. Known: " + ", ".join(sorted(profiles)))
+    return profiles[profile]
+
+
+def with_vex(config: Mapping[str, Any], profile: Optional[str]) -> Dict[str, Any]:
+    """A copy of the config whose Vex side is the profile, so every pin and option check applies to it unchanged."""
+    return {**config, "vex": select_vex(config, profile)}
+
+
+def refuse_unverifiable(cc_args: Sequence[str], replay=evaluator_check.replay_options) -> None:
+    """The evaluator check replays first moves from this very argument list. Refuse before any game if a replay would
+    send other options than the match does, or if the list gives it nothing to hold the replay to."""
+    errors = evaluator_check.preflight({"Arguments": list(cc_args)}, None, replay)
+    if errors:
+        raise LauncherError("The evaluator check could not stand for this match: " + "; ".join(errors))
 
 
 def fill(text: str, root: str, java: str) -> str:
@@ -193,7 +217,8 @@ def verify_pin(label: str, path: Path, expected: str) -> None:
 def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Fixed-count match of the pinned Vex jar against one external engine.")
     p.add_argument("--engine", required=True, help="Engine id from tools/external-engines.json.")
-    p.add_argument("--vex", required=True, help="The Vex jar (must be the pinned v0.8.1 release asset).")
+    p.add_argument("--vex", required=True, help="The Vex jar (the pinned v0.8.1 release asset, or the profile's jar).")
+    p.add_argument("--vex-profile", default=None, help="A Vex side from vex_profiles in the config, default the baseline.")
     p.add_argument("--games", type=int, required=True, help="Total games, an even number (pairs of openings).")
     p.add_argument("--seed", type=int, required=True, help="Opening seed for -srand, recorded in the provenance.")
     p.add_argument("--tc", default=None, help="Time control, default from the config.")
@@ -211,7 +236,7 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
 def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] = None) -> int:
     args = parse_args(argv)
     env = dict(os.environ if env is None else env)
-    config = load_config()
+    config = with_vex(load_config(), args.vex_profile)
     match = config["match"]
     tc = args.tc or match["tc"]
     concurrency = args.concurrency or match["concurrency"]
@@ -241,6 +266,7 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         Path(output).parent.mkdir(parents=True, exist_ok=True)
     cc_args = build_arguments(config, engine, root=root, java=java, vex_jar=os.path.abspath(args.vex), games=args.games,
                               seed=args.seed, tc=tc, concurrency=concurrency, pgn_out=pgn_out, openings_file=book)
+    refuse_unverifiable(cc_args)
 
     parameters = {"tc": tc, "games": args.games, "seed": args.seed, "concurrency": concurrency,
                   "threads_per_engine": match["threads_per_engine"], "opening_order": "random", "adjudication": match["adjudication"]}
@@ -254,7 +280,8 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
     native_windows = platform.system() == "Windows" and not record["platform"]["wsl"]
     record.update({"schema": SCHEMA, "authoritative": native_windows,
                    "authoritative_reason": "Native Windows." if native_windows else sprt_linux.AUTHORITATIVE_REASON,
-                   "config_sha256": sprt_linux.file_sha256(CONFIG),
+                   "config_sha256": sprt_linux.file_sha256(CONFIG), "vex_profile": args.vex_profile,
+                   "vex": {k: config["vex"].get(k) for k in ("name", "version", "artifact", "sha256", "source_commit", "source")},
                    "external_engine": {k: engine[k] for k in ("id", "name", "provenance", "source", "options", "ccrl")}})
     record["engines"]["new"]["name"], record["engines"]["old"]["name"] = "Vex", engine["name"]
     if args.argument_manifest_path:

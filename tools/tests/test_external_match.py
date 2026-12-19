@@ -173,5 +173,36 @@ class Arguments(unittest.TestCase):
             ext.find_engine(CONFIG, "nope")
 
 
+class VexProfiles(unittest.TestCase):
+    def test_without_a_profile_vex_is_the_published_classical_baseline(self):
+        self.assertIs(ext.select_vex(CONFIG, None), CONFIG["vex"])
+        self.assertIn("option.EvalType=Classical", built())
+
+    def test_the_empyrean_profile_plays_the_bundled_network_strictly_under_the_same_match_values(self):
+        config = ext.with_vex(CONFIG, "empyrean-1-v8")
+        self.assertEqual(config["vex"]["sha256"], "aa49aa650b5d753ad3b372685d6fc31da8f99ffc885f5dec90ed0eab6eda0c71")
+        self.assertEqual(config["vex"]["source_commit"], "e5db07c7289506002ce59486c43006277ab71f1d")
+        args = built(config=config)
+        vex_side = args[:args.index("name=stockfish-19")]
+        for token in ("option.EvalType=NNUE", "option.StrictNnue=true", "option.Hash=64", "option.Threads=1"):
+            self.assertIn(token, vex_side)
+        self.assertFalse(any(a.startswith("option.EvalFile=") for a in vex_side))  # the network bundled in the jar
+        self.assertIs(CONFIG["vex"], ext.select_vex(CONFIG, None))  # the shared config is not changed
+
+    def test_an_unknown_profile_names_the_known_ones(self):
+        with self.assertRaisesRegex(LauncherError, "empyrean-1-v8"):
+            ext.with_vex(CONFIG, "nope")
+
+    def test_every_built_match_passes_the_identity_check_preflight(self):
+        for config in (CONFIG, ext.with_vex(CONFIG, "empyrean-1-v8")):
+            self.assertEqual(ext.evaluator_check.preflight({"Arguments": built(config=config)}, None), [])
+
+    def test_a_launch_whose_identity_replay_would_differ_is_refused_before_any_game(self):
+        def hash_16(options, evaluator, network):
+            return {**ext.evaluator_check.replay_options(options, evaluator, network), "Hash": "16"}
+        with self.assertRaisesRegex(LauncherError, "Hash: match 64, replay 16"):
+            ext.refuse_unverifiable(built(config=ext.with_vex(CONFIG, "empyrean-1-v8")), replay=hash_16)
+
+
 if __name__ == "__main__":
     unittest.main()
