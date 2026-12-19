@@ -290,7 +290,7 @@ The two workstreams run independently: B mostly in a subagent, A in the coordina
 | Slice | Status | Evidence |
 |---|---|---|
 | Evidence PR | `6330b007` pushed to the PR branch after a diff audit; merge after CI | PR #538 |
-| A1 to A5 | A1's compilation logs were taken while this revision was being written, before its commit. They feed no decision rule of A2 to A5 | |
+| A1 to A5 | A1's compilation logs were taken while this revision was being written, before its commit. They feed no decision rule of A2 to A5. Variants added to A2 before it ran: V6, the clamp into a reused `int[]` buffer and then an `int` dot product with the weights widened to `int` once at network load (all-`int` loops, which JDK 21's auto-vectorizer handles); V7, V6 fused into one loop that loads `short` activations and multiplies by the `int` weights | |
 | B1 to B4 | not started | |
 
 ## Order and estimate
