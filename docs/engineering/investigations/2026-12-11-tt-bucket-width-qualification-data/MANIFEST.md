@@ -26,14 +26,14 @@ The experimental tools exist only in the annotated tag `archive/tt-bucket-width-
 | `s1-warm-w<N>-d13-h<16 or 64>`, `s1-cold-w<N>-d13-h16` | Stage S1 counter runs (`-Dvex.nodeAccounting=true`), all three widths. |
 | `s2-warm-w<1 or 4>-d<13 or 15>-h<H>`, `s2-cold-w<1 or 4>-d13-h<H>` | Stage S2 counter runs for the width that passed S1 (`w4`) and for `w1`. |
 | `s2-timing-r<round>-h<16 or 64>-w<1 or 4>` | Stage S2 warm timing runs (`-Dttdriver.timing=true`, depth 13), five rounds, the order of the two widths alternated from round to round (`w1` first in rounds 1, 3 and 5). |
-| `<name>.out`, `<name>.err`, `<name>.meta.json` | Standard output (the TSV), standard error (the CONFIG line, the TOTAL line, JVM warnings) and the run record of `tools/tt-guarded-run.ps1`: command, exit code, preflight reading, host free memory minimum during the run, the Rocket League checks, `discard` and input hashes. |
+| `<name>.out`, `<name>.err`, `<name>.meta.json` | Standard output (the TSV), standard error (the CONFIG line, the TOTAL line, JVM warnings) and the run record of `tools/tt-guarded-run.ps1`: command, exit code, preflight reading, host free memory minimum during the run, the checks for an excluded desktop application (`excluded_app_before`, `excluded_app_during`, `excluded_app_after`), `discard` and input hashes. The tool wrote those three keys under names that named the application; they were renamed on 2026-12-20, values unchanged. |
 | `fens.txt`, `fens-s0.txt`, `corpus.txt`, `variants.json` | Inputs. `fens.txt` is 6 sequences and 144 positions from the first 6 games of `docs/engineering/investigations/2026-11-27-manual-games/games` (plies 20 to 66, stride 2), made by `tools/tt_fen_sequences.py`. `corpus.txt` is the 31 position bench corpus. |
 | `java-version.txt` | The `java -version` of the session (Zulu 21.0.10+7). |
 | `attempt-1-driver-assertion/`, `attempt-2-tool-timeout/`, `attempt-3-wsl-restart/` | Incomplete attempts, kept as evidence. They carry no measurement result (below). |
 
 ## Valid runs and incomplete evidence
 
-The record has 56 guarded runs, all with exit code 0 and none marked `discard` (Rocket League was not running before, during or after any of them): 35 taken before the WSL restart of 2026-12-11 and 21 after it (the `w4` depth 15 Hash 256 counter run and the 20 timing runs). The bench, signature and gate runs are the other files above. The preflight of `tt-guarded-run.ps1` refused a start several times (mean host CPU of 18.6 to 44.3 percent against the limit of 15, with free memory above the floor); those refusals started no run and are not recorded as runs, and the start was retried with the same thresholds.
+The record has 56 guarded runs, all with exit code 0 and none marked `discard` (the excluded desktop application was not running before, during or after any of them): 35 taken before the WSL restart of 2026-12-11 and 21 after it (the `w4` depth 15 Hash 256 counter run and the 20 timing runs). The bench, signature and gate runs are the other files above. The preflight of `tt-guarded-run.ps1` refused a start several times (mean host CPU of 18.6 to 44.3 percent against the limit of 15, with free memory above the floor); those refusals started no run and are not recorded as runs, and the start was retried with the same thresholds.
 
 Incomplete attempts, none of which is used for any result:
 

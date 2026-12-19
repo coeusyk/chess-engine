@@ -1,0 +1,6 @@
+[
+  {"name": "c-classical", "jvm": ["--add-modules", "jdk.incubator.vector", "-jar", "../assets/base-0a1abb9d-bundled.jar"], "commands": [], "go": "go movetime 30000"},
+  {"name": "c-nnue", "jvm": ["--add-modules", "jdk.incubator.vector", "-jar", "../assets/base-0a1abb9d-bundled.jar"], "commands": ["setoption name EvalType value NNUE"], "go": "go movetime 30000"},
+  {"name": "v8-classical", "jvm": ["--add-modules", "jdk.incubator.vector", "-jar", "../assets/v8-bundled.jar"], "commands": [], "go": "go movetime 30000"},
+  {"name": "v8-nnue", "jvm": ["--add-modules", "jdk.incubator.vector", "-jar", "../assets/v8-bundled.jar"], "commands": ["setoption name EvalType value NNUE"], "go": "go movetime 30000"}
+]

@@ -1,0 +1,12 @@
+known mates 1499 found at 1,000,000 nodes {'C': 1138, 'S2': 1144, 'A': 1080, 'K63': 1148}
+S2 against C: gained 19, lost 13, net 6, two-sided sign test p 0.3771, mates in 3 or less lost 4 ['new-1154-row266047', 'new-61-row624533', 'new-631-row264312', 'new-986-row499813']
+   lost by mate distance [3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 6, 6]; gained by mate distance [2, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6]
+   reported nodes over all positions: C 26627118, S2 24227141
+K63 against C: gained 30, lost 20, net 10, two-sided sign test p 0.2026, mates in 3 or less lost 4 ['new-1154-row266047', 'new-61-row624533', 'new-631-row264312', 'new-986-row499813']
+   lost by mate distance [3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6]; gained by mate distance [2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6]
+   reported nodes over all positions: C 26627118, K63 24980539
+A against C: gained 19, lost 77, net -58, two-sided sign test p 0.0000, mates in 3 or less lost 21 ['new-1098-row306582', 'new-1122-row294070', 'new-1157-row87506', 'new-1158-row1073374', 'new-1364-row111515', 'new-1475-row20041', 'new-155-row747508', 'new-159-row364689', 'new-234-row119948', 'new-3-row1243946', 'new-38-row1204589', 'new-423-row1087549', 'new-43-row257459', 'new-61-row624533', 'new-631-row264312', 'new-637-row1004194', 'new-645-row871668', 'new-648-row565314', 'new-683-row98041', 'new-858-row950047', 'new-985-row62635']
+   lost by mate distance [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6]; gained by mate distance [2, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6]
+   reported nodes over all positions: C 26627118, A 27666039
+rule: S2 finds at least as many as C: True | no mate in 3 or less lost: False
+diagnostic: S2's 13 losses searched again at 10,000,000 nodes, found 13

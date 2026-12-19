@@ -287,7 +287,7 @@
 
 **Decisions Made:**
 
-- A game client stayed open during the match as an approved condition, and its CPU use was sampled once a minute. Another development session also ran work in WSL for 24 minutes without knowing about the match. Both are reported, and the result uses all 400 games.
+- A desktop application stayed open during the match as an approved condition, and its CPU use was sampled once a minute. Another development session also ran work in WSL for 24 minutes without knowing about the match. Both are reported, and the result uses all 400 games.
 - The owner accepted the match as valid and complete.
 - The data folder holds the compressed logs and a script that rebuilds the reported statistics.
 - The efficiency investigation is repriced with Vex's own slope. At 123.4 Elo per doubling, a transferred gain of 250 Elo is worth about 4.1x and no longer 10.9x. The report recommends stopping active work on the tenfold challenge and not running its second experiment. The owner accepted that reassessment. The learned-evaluation route is less plausible and has not been falsified.
@@ -340,7 +340,7 @@
 - The offline gate scores both evaluators with a build of `052004a7` and resamples whole games. The published v0.8.1 jar prints scores of discarded iterations, and Classical read that way passed the gate against itself.
 - The output scale is fitted once on the holdout, and the last checkpoint is the candidate. Neither is chosen by the yardstick.
 - The network family is named Empyrean and this network Empyrean I, file `empyrean-1.nnue`. The file was not changed for the name. The records of the experiment keep `vex-own-1`, and `docs/architecture/research/nnue/empyrean-1.md` maps one to the other.
-- Minecraft was refused during the match. The exception for the feasibility match was given for that match only.
+- The desktop application allowed beside the feasibility match was refused during this match. That exception was given for that match only.
 
 **Broke / Fixed:** The first data program read every search depth as missing, because it did not know the column's integer type. Its audit showed it, and unknown types now stop it. An independent review before the run found the display problem above, missing legality checks and silent input and output errors. All were fixed before the candidate existed.
 
@@ -424,3 +424,30 @@
 **Broke / Fixed:** the first validation launch stopped at import (no `python-chess` in the named interpreter) before any search, and was rerun unchanged with the right one. The lock protocol between the workstreams did not keep them apart: B's searches ran through A's second screen session. The A report records it, with why the screen's outcome stands. Two merged reports called `mates-438` a position with nine white bishops; its FEN has eight, and both are corrected. The first version of the validation patch carried the author line and was replaced by one headed only by the commit hash.
 
 **Measurements:** screen, steady ns per call against V0's 33.5: V1 431.5, V2 404.4, V3 423.8, V4 382.7, V6 297.2, V7 350.0, V5 29.6 (second session V5 28.6, V8 34.3, V0 35.4). MiB over the first 100,000 calls: V0 125 to 152, V5 48 to 63, V8 33 to 37, plain kernels 0. B3: network 7 of 1,534 false cuts, Classical 0 of 1,519, one-sided Fisher p 0.0080. Correction: network bench to depth 13 6,253,572 nodes (C 4,511,289), Classical 4,393,349 unchanged. Held-out at 1,000,000 nodes: 1,139 mates against C's 1,125 (31 gained, 17 lost, `mates-1506` among the lost; found at 10,000,000 nodes). Registered: 781 against Classical's 730, still missed `mates-438` only.
+
+### [2026-12-20] Empyrean I qualification resolution: V8 halves the memory excess but fails, the shallow correction fails, the informational match is void by its check (Synapse)
+
+**Built:** revision 5 of the reliability plan (`1573d56d`, before any run), with four slices.
+- The evidence PR #539 was merged (`ceb03c8f`).
+- M: V8 output layer, on the local branch `fix/empyrean-output-layer-v8` (`e178d26f`, review fix `e5db07c7`); report `docs/engineering/investigations/2026-12-19-empyrean-1-v8-full-engine.md`.
+- S: shallow reverse futility correction, `e68ae600` on `fix/empyrean-rfp-shallow`, rejected and kept local; report `2026-12-19-empyrean-1-rfp-shallow.md`.
+- P: a prospective tactical qualification policy, `2026-12-19-empyrean-1-tactical-policy.md`.
+- G: one informational 200-game match at 20+0.2, `2026-12-19-empyrean-1-informational-match.md`.
+
+**Decisions Made:**
+- V8 is kept as the working implementation, though it fails the peak-memory rule: +53.3 MiB against 30.52, with C at +104.4 in the same session. It is exact, reaches depth 13 in 0.984 of C's time, and passes the other step 4 rules. The failure is outside the narrow band, so no further output-layer change was made. Whether the 32 MB budget fits any stated deployment requirement is put to the owner; the rule is unchanged.
+- S2 was tested once on 1,499 new positions drawn by `pick9.py`'s own rule (entries 3,001 to 4,500, one dropped for overlap with the parity set). It finds 6 more mates than C but loses four mates in 3, so it is rejected and the margin line stops as fixed in advance. Its losses are all found at 10,000,000 nodes. Candidate A loses 58 mates net to C there, replicating the razoring result on unseen positions.
+- The tactical policy is only a proposal. `mates-438` cannot arise in play (white needs nine pawn units), and it is the only registered position that fails the reachability conditions. Three evaluator-neutral categories are proposed. C would still fail the practical category on `mates-60` and `src-3`, and the recorded verdicts stand.
+- V8 played the match by the rule fixed before M3. All 200 games were played (+308 Elo, +251 to +383), but the frozen evaluator check failed, so the match is void. A diagnostic replay at the match's own table size reproduces both evaluators in 100 of 100 searches. The verdict is left void for the owner to rule on, and the match is not repeated.
+
+**Broke / Fixed:**
+- The evaluator check copied from the earlier match replays at Hash 16, but this match ran at Hash 64. Only `screen.py` was adapted, and no dry run of the check was made before freezing. That voided the match.
+- The review of V8 found that the half-width vector species was undefined on non-standard SVE lengths, and that three tests called the vector kernel where production would not. Both are fixed in `e5db07c7`.
+- The first hard-stop time written into the match launcher pointed a year early; it was corrected before the freeze.
+- A heavy desktop application held the host above its CPU gate from 11:12 PM to 1:45 AM IST, so the native work waited for the host rather than running beside it.
+- Fourteen earlier documents and 60 run records named personal desktop applications. They now describe them neutrally (`76ae5c61`).
+
+**Measurements:**
+- V8 against Classical, native: gate 0.9955, network speed 0.863, start-up +91 ms, peak +53.3 MiB. 30-second sustained excess: V8 about 56 MiB, C about 79. Per call: V8 32.7 ns against V0's 33.6, 31.6 to 35.4 MiB over the first 100,000 calls against 117.4 to 139.8.
+- S2: network bench 5,208,839 nodes. New set at 1,000,000 nodes: C 1,138, S2 1,144 (19 gained, 13 lost, sign test p 0.38), all-depth correction 1,148, A 1,080. Registered: S2 775 against Classical's 730.
+- Match: 164-14-22, score 0.855 (0.809 to 0.901), 0 faults, mean depth 12.43 against 12.79 (`move_stats.py`), host mean CPU 45.5 percent.

@@ -1,0 +1,100 @@
+[
+  {
+    "pair": 1,
+    "variant": "develop-bfc08c9b",
+    "nodes": 4393349,
+    "time_ms": 10706,
+    "nps": 410363
+  },
+  {
+    "pair": 1,
+    "variant": "v8",
+    "nodes": 4393349,
+    "time_ms": 10481,
+    "nps": 419172
+  },
+  {
+    "pair": 2,
+    "variant": "v8",
+    "nodes": 4393349,
+    "time_ms": 10518,
+    "nps": 417698
+  },
+  {
+    "pair": 2,
+    "variant": "develop-bfc08c9b",
+    "nodes": 4393349,
+    "time_ms": 10479,
+    "nps": 419252
+  },
+  {
+    "pair": 3,
+    "variant": "develop-bfc08c9b",
+    "nodes": 4393349,
+    "time_ms": 10530,
+    "nps": 417222
+  },
+  {
+    "pair": 3,
+    "variant": "v8",
+    "nodes": 4393349,
+    "time_ms": 10282,
+    "nps": 427285
+  },
+  {
+    "pair": 4,
+    "variant": "v8",
+    "nodes": 4393349,
+    "time_ms": 10338,
+    "nps": 424970
+  },
+  {
+    "pair": 4,
+    "variant": "develop-bfc08c9b",
+    "nodes": 4393349,
+    "time_ms": 10429,
+    "nps": 421262
+  },
+  {
+    "pair": 5,
+    "variant": "develop-bfc08c9b",
+    "nodes": 4393349,
+    "time_ms": 10214,
+    "nps": 430130
+  },
+  {
+    "pair": 5,
+    "variant": "v8",
+    "nodes": 4393349,
+    "time_ms": 10311,
+    "nps": 426083
+  },
+  {
+    "pair": 6,
+    "variant": "v8",
+    "nodes": 4393349,
+    "time_ms": 10337,
+    "nps": 425011
+  },
+  {
+    "pair": 6,
+    "variant": "develop-bfc08c9b",
+    "nodes": 4393349,
+    "time_ms": 10157,
+    "nps": 432543
+  },
+  {
+    "pair": 7,
+    "variant": "develop-bfc08c9b",
+    "nodes": 4393349,
+    "time_ms": 10321,
+    "nps": 425670
+  },
+  {
+    "pair": 7,
+    "variant": "v8",
+    "nodes": 4393349,
+    "time_ms": 10275,
+    "nps": 427576
+  }
+]

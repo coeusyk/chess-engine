@@ -74,7 +74,7 @@ Before any score of the candidate on the yardstick, the final weights matched an
 | Mean depth | 11.0 plies for the network and 11.15 for Classical (`match/move-stats.txt`). `result.json` shows 11.06 and 11.07, because its script can give a move's figures to the wrong side after a move without a comment |
 | Evaluator check | Passed. The network side matched the network in 192 of 200 first searches and Classical in 3. The Classical side matched Classical in 197 and the network in 7 |
 | Native speed | 410,000 nodes per second against 456,000 for Classical (medians of 3), a ratio of 0.90 |
-| Host | 11.3 percent mean CPU and 14,593 MiB free before the start, at least 10,810 MiB free during the match. No Minecraft |
+| Host | 11.3 percent mean CPU and 14,593 MiB free before the start, at least 10,810 MiB free during the match. No other Java application |
 
 Conditions were those of the feasibility match: native Windows, 5+0.05, one thread, six games at once, no adjudication.
 
@@ -84,7 +84,7 @@ Conditions were those of the feasibility match: native Windows, 5+0.05, one thre
 - A gap between two versions of one engine is usually larger than the gain against other engines. Strength against other engines was not measured.
 - Only 5+0.05 with one thread was tested. Longer time controls and several threads were not.
 - The output scale was fitted on Lichess positions, as registered. On the labelled positions, which come from Vex's own games, the fitted K is 0.98 for the network and 1.30 for Classical, so the network's centipawns run about 1.3 times larger there, and the search's pruning margins are in centipawns. Whether another scale plays better was not tested and nothing was retuned.
-- The network scored +312 and Leorik's network +446, although this network has the lower error on the labelled positions (19,050 against 20,123, and 10,501 against 10,994 after a search). The two matches do not compare the networks. Leorik's ran at a scale that matches Classical on Vex positions (K 1.32 and 1.30), which the offline error ignores because it refits K. The openings also differed, and Minecraft ran beside the first match only. Which network is stronger, and why, is open.
+- The network scored +312 and Leorik's network +446, although this network has the lower error on the labelled positions (19,050 against 20,123, and 10,501 against 10,994 after a search). The two matches do not compare the networks. Leorik's ran at a scale that matches Classical on Vex positions (K 1.32 and 1.30), which the offline error ignores because it refits K. The openings also differed, and a desktop application ran beside the first match only. Which network is stronger, and why, is open.
 - One run was made with one seed. The spread between runs is unknown. Nothing shows that the recipe or the shape is the best available.
 - The match used the v0.8.1 jar. Current develop differs from it, and Empyrean I has not been qualified there.
 

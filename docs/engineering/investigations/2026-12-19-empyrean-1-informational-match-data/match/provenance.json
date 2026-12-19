@@ -1,0 +1,158 @@
+{
+  "schema": "fixed-count-provenance/1",
+  "authoritative": true,
+  "authoritative_reason": "Native Windows, the platform CLAUDE.md section 6 requires for deciding runs.",
+  "launcher": {
+    "file": "fixed_count_match.py",
+    "sha256": "7e61204f0407abdbded5c2c8703633303bd4302acfb78c18bd423501ebf4c6f5",
+    "git_commit": "fatal: not a git repository (or any of the parent directories): .git"
+  },
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.13.8",
+    "wsl": false,
+    "wsl_distro": null
+  },
+  "java_version_line": "NOTE: Picked up JDK_JAVA_OPTIONS: -Xms256m -Xmx512m",
+  "cutechess_version_line": "cutechess-cli 1.5.1",
+  "engines": {
+    "new": {
+      "file": "vex-v8-e5db07c7-bundled.jar",
+      "sha256": "aa49aa650b5d753ad3b372685d6fc31da8f99ffc885f5dec90ed0eab6eda0c71"
+    },
+    "old": {
+      "file": "vex-v8-e5db07c7-bundled.jar",
+      "sha256": "aa49aa650b5d753ad3b372685d6fc31da8f99ffc885f5dec90ed0eab6eda0c71"
+    }
+  },
+  "opening_book": {
+    "file": "noob_3moves.epd",
+    "sha256": "2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347"
+  },
+  "parameters": {
+    "tc": "20+0.2",
+    "games": 200,
+    "seed": 20261222,
+    "concurrency": 6,
+    "engine_threads": 1,
+    "opening_order": "random",
+    "new_options": [
+      "Hash=64",
+      "PawnHashSize=1",
+      "MultiPV=1",
+      "Contempt=0",
+      "OwnBook=false",
+      "SyzygyOnline=false",
+      "EvalType=NNUE",
+      "EvalFile=<path omitted: empyrean-1.nnue>",
+      "StrictNnue=true"
+    ],
+    "old_options": [
+      "Hash=64",
+      "PawnHashSize=1",
+      "MultiPV=1",
+      "Contempt=0",
+      "OwnBook=false",
+      "SyzygyOnline=false",
+      "EvalType=Classical"
+    ]
+  },
+  "argument_array_sha256": "6967ad16926fedadf894a6657e4f03d6ccf863c847fca7f5c59e34d134c6d274",
+  "host": {
+    "cpu_count": 16,
+    "mem_total_kb": null,
+    "swap_total_kb": null,
+    "loadavg": null,
+    "pressure_cpu": null,
+    "pressure_memory": null
+  },
+  "started_utc": "2026-12-19T20:36:21Z",
+  "finished_utc": "2026-12-19T21:07:19Z",
+  "exit_code": 0,
+  "cutechess": {
+    "file": "cutechess-cli.exe",
+    "sha256": "8889f9582dc688c567704cf083f6025baf77f791cde903698c70b3420caf5d7e"
+  },
+  "nnue_preflight": {
+    "new": {
+      "schema": "nnue-preflight/1",
+      "result": "pass",
+      "java": "java",
+      "jvm_args": [
+        "--add-modules",
+        "jdk.incubator.vector"
+      ],
+      "jar": "vex-v8-e5db07c7-bundled.jar",
+      "jar_sha256": "aa49aa650b5d753ad3b372685d6fc31da8f99ffc885f5dec90ed0eab6eda0c71",
+      "options": [
+        "Threads=1",
+        "Hash=64",
+        "PawnHashSize=1",
+        "MultiPV=1",
+        "Contempt=0",
+        "OwnBook=false",
+        "SyzygyOnline=false",
+        "EvalType=NNUE",
+        "EvalFile=empyrean-1.nnue",
+        "StrictNnue=true"
+      ],
+      "advertised_strict_nnue": true,
+      "readyok": true,
+      "nnue_file": "empyrean-1.nnue",
+      "nnue_sha256": "490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748",
+      "pinned_uuid": "vex-own-1",
+      "uuid_reported": "vex-own-1",
+      "provenance": "unverified-manifest-absent"
+    },
+    "old": {
+      "schema": "nnue-preflight/1",
+      "result": "pass",
+      "java": "java",
+      "jvm_args": [
+        "--add-modules",
+        "jdk.incubator.vector"
+      ],
+      "jar": "vex-v8-e5db07c7-bundled.jar",
+      "jar_sha256": "aa49aa650b5d753ad3b372685d6fc31da8f99ffc885f5dec90ed0eab6eda0c71",
+      "options": [
+        "Threads=1",
+        "Hash=64",
+        "PawnHashSize=1",
+        "MultiPV=1",
+        "Contempt=0",
+        "OwnBook=false",
+        "SyzygyOnline=false",
+        "EvalType=Classical"
+      ],
+      "advertised_strict_nnue": true,
+      "readyok": true,
+      "nnue_file": null,
+      "nnue_sha256": null,
+      "pinned_uuid": null,
+      "uuid_reported": null,
+      "provenance": "not-applicable"
+    }
+  },
+  "nnue_network_unchanged_after_run": true,
+  "completion": {
+    "state": "COMPLETE_CAP",
+    "games": 200,
+    "abandoned": 0,
+    "unterminated": 0,
+    "complete_pairs": 100,
+    "reasons": [],
+    "notes": []
+  },
+  "postprocess": {
+    "schema": "postprocess-status/1",
+    "mode": "light",
+    "ok": true,
+    "error": null,
+    "output_dir": "match.postprocess",
+    "games": 200,
+    "quarantine_count": 0,
+    "manifest_sha256": "31bb0e86bdf1402562876ef903967b767a83226fbdc7ae68c25a8fecb62ae094"
+  }
+}

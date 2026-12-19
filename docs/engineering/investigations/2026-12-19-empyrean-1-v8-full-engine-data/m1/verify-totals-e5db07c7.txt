@@ -1,0 +1,12 @@
+== e5db07c7 (after the review fix)
+[WARNING] Tests run: 970, Failures: 0, Errors: 0, Skipped: 6
+[WARNING] Tests run: 173, Failures: 0, Errors: 0, Skipped: 9
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+[WARNING] Tests run: 210, Failures: 0, Errors: 0, Skipped: 1
+verify exit 0
+group regression exit 0
+group nnue-mode exit 0
+group nnue-golden exit 0
+regression: [WARNING] Tests run: 40, Failures: 0, Errors: 0, Skipped: 1
+nnue-mode: [INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0
+nnue-golden: [INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0

@@ -1,0 +1,4 @@
+[
+  { "name": "classical", "jar": "assets/v8-bundled.jar" },
+  { "name": "nnue", "jar": "assets/v8-bundled.jar", "appArgs": ["--eval-type", "NNUE"] }
+]

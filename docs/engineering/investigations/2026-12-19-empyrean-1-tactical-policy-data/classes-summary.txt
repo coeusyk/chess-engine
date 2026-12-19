@@ -1,0 +1,12 @@
+kind	source	positions	known mates	mates <= 3	Classical found	C found at 1M	C still missing mates <= 3 found by Classical
+practical	mates	918	918	476	633	667	['mates-60-row1144629']
+practical	src	32	32	32	19	23	['src-3-ChestUCI_23102018.epd-L7']
+practical	mirror	5	5	5	3	4	[]
+practical	wac	20	0	0	0	0	[]
+extreme	mates	53	53	37	38	40	[]
+extreme	src	7	7	7	7	7	[]
+extreme	mirror	5	5	5	5	5	[]
+promoted	mates	28	28	22	24	24	[]
+promoted	src	1	1	1	0	1	[]
+unreachable	mates	1	1	1	1	0	['mates-438-row551320']
+unreachable: mates-438-row551320 promotions w/b 6 0 pawns w/b 3 5 Classical True C False

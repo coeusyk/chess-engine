@@ -63,7 +63,7 @@ Sample: shards 0 and 10 of the 20 that Lichess publishes as parquet, 36.4 millio
 
 | Check | Result |
 |---|---|
-| Throughput | 3.8 million positions a second with loading, with Minecraft open. The requirement is 92,600. The schedule needs about 18 minutes |
+| Throughput | 3.8 million positions a second with loading, with a desktop application open. The requirement is 92,600. The schedule needs about 18 minutes |
 | Learning | Holdout loss 0.0083 against 0.0256 for a constant |
 | Independent loss | 0.0079 from own code on the rows of the last 32 batches, bullet logged about 0.0082 while still learning them |
 | Game results have no influence | Two runs with all results set to draw or to win differ by 0.0023 (root mean square), the same as two runs on one file (0.0022 to 0.0023). The formula multiplies the result by zero |
