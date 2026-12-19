@@ -36,11 +36,13 @@ The host qualified at launch. The match preflight read a mean CPU of 10.7 percen
 | Endings | 186 mates, 10 threefold repetitions, 4 fifty-move draws |
 | Time losses, crashes, disconnects, illegal moves | 0 |
 | Mean game length | 109.3 plies |
-| Mean depth, NEW / OLD | 12.55 / 12.66 (first ten moves 13.94 / 14.10) |
-| Seconds per move, NEW / OLD | 0.4985 / 0.5004 |
+| Mean depth, NEW / OLD | 12.43 / 12.79, median 13 / 13 (`move-stats.txt`) |
+| Seconds per move, NEW / OLD | 0.4935 / 0.5055 (`move-stats.txt`) |
 | Host during the match | mean CPU 45.5 percent (max 59.4), free memory at least 10,209 MiB, no swap |
 
 The interval lies entirely above 0, which the decision record would call "above 0" had the match not been void.
+
+Depth and time per move come from `move_stats.py` (the script of the 2026-12-17 match, which counts moves without a comment correctly). `result.json` shows 12.55 / 12.66 and 0.4985 / 0.5004 instead: its script can credit a move's figures to the wrong side after a move without a comment.
 
 ## The evaluator check
 
@@ -68,5 +70,5 @@ In `2026-12-19-empyrean-1-informational-match-data/match/`:
 - **Frozen:** `decision-record-frozen.md`, `run.json`, `launch.sh` and `FROZEN.sha256` with `FROZEN.id`.
 - **Arguments:** `arguments.json`, the Cute Chess arguments with the local folders written as `TOOLS` and `RUN`. Its hash in `FROZEN.sha256` is that of the unredacted file.
 - **Scripts:** `screen.py` (the runner, Hash 64), `no_adjudication_match.py`, `analyze.py`, `evaluator_check.py` (the frozen check, Hash 16) and `evaluator_check_hash64.py` (the diagnostic copy).
-- **Results:** `match-pgn-log.zip` (PGN and Cute Chess log), `result.json`, `evaluator-check.txt`, `evaluator-check-hash64-diagnostic.txt`, `provenance.json`, the pressure monitor's `monitor-summary.json` and `preflight.json`, and `watch.out`.
+- **Results:** `match-pgn-log.zip` (PGN and Cute Chess log), `result.json`, `move-stats.txt`, `evaluator-check.txt`, `evaluator-check-hash64-diagnostic.txt`, `provenance.json`, the pressure monitor's `monitor-summary.json` and `preflight.json`, and `watch.out`.
 - **Hashes:** `RESULTS.sha256` (the run folder's original outputs) and `SHA256SUMS` (this folder).

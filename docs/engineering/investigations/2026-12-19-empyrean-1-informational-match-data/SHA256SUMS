@@ -11,6 +11,7 @@ f3fbb5dd10426a023ae16ec790962f93d44e6b3321b28de5a9a2002e63ed56ab  ./match/decisi
 26529c0988cd7060f23ae9c8a1dffed982fb2bad534264535390e5efaf2a33bc  ./match/launch.sh
 31784624c19cb95654d1290425b1731f61084d1e64843515ab72053552084680  ./match/match-pgn-log.zip
 53f0dd84a93674ca9bdaf2f186889104db9db58d19d9faa03af83a3a9589c477  ./match/monitor-summary.json
+c60612721d33ccc7108285b47f951a74d765c527f27df0961c7f7390f86a5621  ./match/move-stats.txt
 20cc323a628acbb945feb71070a867575be27fb4b815f1746ecb24f69381fc14  ./match/no_adjudication_match.py
 93d2b445d1982552b3fdd5104597bef0dade6a710e69152f606b4897ec59dfa5  ./match/preflight.json
 b3dcf50dea4a3882ce1eecebf32e89f7a55421d4cf0ebaeec9c1cb0cc2a1aa18  ./match/provenance.json

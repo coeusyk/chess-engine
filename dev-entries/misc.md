@@ -450,4 +450,4 @@
 **Measurements:**
 - V8 against Classical, native: gate 0.9955, network speed 0.863, start-up +91 ms, peak +53.3 MiB. 30-second sustained excess: V8 about 56 MiB, C about 79. Per call: V8 32.7 ns against V0's 33.6, 31.6 to 35.4 MiB over the first 100,000 calls against 117.4 to 139.8.
 - S2: network bench 5,208,839 nodes. New set at 1,000,000 nodes: C 1,138, S2 1,144 (19 gained, 13 lost, sign test p 0.38), all-depth correction 1,148, A 1,080. Registered: S2 775 against Classical's 730.
-- Match: 164-14-22, score 0.855 (0.809 to 0.901), 0 faults, mean depth 12.55 against 12.66, host mean CPU 45.5 percent.
+- Match: 164-14-22, score 0.855 (0.809 to 0.901), 0 faults, mean depth 12.43 against 12.79 (`move_stats.py`), host mean CPU 45.5 percent.
