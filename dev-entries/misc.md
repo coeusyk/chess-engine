@@ -451,3 +451,95 @@
 - V8 against Classical, native: gate 0.9955, network speed 0.863, start-up +91 ms, peak +53.3 MiB. 30-second sustained excess: V8 about 56 MiB, C about 79. Per call: V8 32.7 ns against V0's 33.6, 31.6 to 35.4 MiB over the first 100,000 calls against 117.4 to 139.8.
 - S2: network bench 5,208,839 nodes. New set at 1,000,000 nodes: C 1,138, S2 1,144 (19 gained, 13 lost, sign test p 0.38), all-depth correction 1,148, A 1,080. Registered: S2 775 against Classical's 730.
 - Match: 164-14-22, score 0.855 (0.809 to 0.901), 0 faults, mean depth 12.43 against 12.79 (`move_stats.py`), host mean CPU 45.5 percent.
+
+### [2026-12-20] Empyrean I consolidation: the internal match accepted, both external matches played, option B recommended (Synapse)
+
+**Built:** revision 6 of the reliability plan.
+- The evidence PR #540 was merged (`aa7c99aa`).
+- **Internal match:** the 200-game match was accepted through a documented protocol deviation (`2026-12-19-empyrean-1-informational-match.md`).
+- **Harness:** a check that a match and its evaluator check use the same engine settings, on the local branch `infra/match-identity-preflight` (`b0873add`), with a regression test.
+- **Candidate:** frozen at `e5db07c7`.
+- **External matches:** chess22k and Carballo were played (`2026-12-20-empyrean-1-external-matches.md`).
+- **Records:**
+  - the prospective resource contract and tactical policy with their effect (`2026-12-20-empyrean-1-adoption-policies.md`);
+  - distribution readiness (`2026-12-20-empyrean-1-distribution-readiness.md`);
+  - the adoption recommendation (`2026-12-20-empyrean-1-adoption-recommendation.md`).
+- **Production PR:** #541, opened and not merged.
+
+**Decisions Made:**
+- **The internal match is accepted** as an informational result through a documented protocol deviation. The records show Hash 64 on both sides of the match and Hash 16 only in the frozen check. Jar, network, games and positions were unchanged. A native replay with the match's own command, options and runtime reproduced both evaluators in 100 of 100 searches. The original void verdict and failed check stay in the record. The match was not repeated.
+- **The evaluator check now replays from the match's own argument manifest** and changes only the evaluator. The launcher refuses a match before any game when a replay option it compares would differ. The independent review found gaps in what it compares (entry below). A Vex side is recognized by its `EvalType` option, because chess22k and Carballo are Java jars too. That case was found while preparing the run folder, before any game.
+- **Both external matches ran under the registered step 5 rules**, from a frozen decision record. Both are valid, and the registered paired rule is met. The comparison is reported as the paired difference, not as a difference of Elo estimates.
+- **The tactical policy's effect was computed only after its text was committed.** Under it, V8's search still fails, on `mates-60`, where its move turns a mate in 3 into a draw. Its aggregate and short-mate rules pass on the registered suite and on 1,499 further positions. Those positions had decided the shallow correction, so its independent validation (2d) is not established. That was corrected after the review (entry below). The policy was not changed after the result.
+- **Option B is recommended:** Empyrean I as an optional evaluator, with Classical as the default. The default (A) stays blocked by `mates-60`, the memory budget, distribution and missing multi-thread evidence. Deferral (C) is not justified.
+
+**Broke / Fixed:**
+- **Policy effect:** a background job ran the effect script under an outer `flock` on the same lock that its steps take, so the steps waited forever. The waiting processes were stopped before any search, and the script was run alone.
+- **Brief:** a subagent brief was written to a path where an older brief existed, and the write failed after the agent had started. The agent was stopped before it changed anything, and a new brief at a new path was used.
+- **Node counts:** `go nodes N` counts every `alphaBeta` and `quiescence` entry, while the printed `nodes` counts only `nodesVisited`. From the start position, a 1,000,000 budget prints 229,249 nodes. Registered results are unaffected, since both evaluators used the same definition. The difference is recorded in the policy's part 3 and is not changed.
+- **Categories:** 12 of the 17 category 3 positions are there only because their FEN gives castling rights the position does not allow. The sensitivity is reported, and no verdict depends on it.
+
+**Measurements:**
+- All three matches of step 5 played the same jar, `vex-v8-e5db07c7-bundled.jar`:
+  - jar SHA-256 `aa49aa650b5d753ad3b372685d6fc31da8f99ffc885f5dec90ed0eab6eda0c71`;
+  - built from commit `e5db07c7289506002ce59486c43006277ab71f1d`;
+  - network SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`.
+- Internal match, 200 games at 20+0.2: 164-14-22, +308 (+251 to +383). Its rule (interval above 0) is met, and it is accepted through the deviation above.
+- chess22k 1.14: 48-23-29, 0.595 (0.5135 to 0.6765), +67 (+9 to +128). Baseline 3-12-85. Paired difference +0.505 (+0.419 to +0.591).
+- Carballo 1.8: 83-8-9, 0.870 (0.8055 to 0.9345), +330 (+247 to +462). Baseline 42-22-36. Paired difference +0.340 (+0.227 to +0.453).
+- Both opponents: +0.4225 points per game (+0.350 to +0.495) over 100 pairs.
+- Both matches: evaluator checks 50 of 50, no faults.
+- **Tactical policy on V8's search:**
+  - Registered suite: 2a 765 against 723 of 1,043. 2b 3 against 3 after both re-searches. 2c fails on `mates-60`.
+  - Further set, already used: 2a 1,134 against 1,101 of 1,489. 2b 0 against 4. 2d not established.
+- **Packaging:** 13 cases on the frozen jars, all as intended. Recovery folder: 20 of 20 OK.
+
+### [2026-12-20] Independent review of the Empyrean I consolidation: five findings, one production fix (Synapse)
+
+**Built:**
+- **The review:** one independent review by Codex, GPT-6.2 Sol at medium effort, fresh and read-only. The model and effort were confirmed from the session rollout, and its processes were stopped afterwards. It covered the match harness, the production integration with its packaging and selection, platform compatibility, and the claims of #541 and of the consolidation records.
+- **`9b354335` on #541:** a bare `setoption name EvalFile value` clears the option to the bundled network. One regression test was added to `StrictNnueIntegrationTest`.
+- **`15545d49` on the local branch `infra/match-identity-preflight`:** the evaluator check's preflight and replay were hardened, with 41 new tests.
+- **Corrections:** to the policy record (part 3), the recommendation, the distribution record and the external-match record. `strict_recount.py` was added to the policy data folder. Slide 21 of the deck now names the qualification evidence a default would still need.
+
+**Decisions Made:**
+- **Finding 1, high: a cleared `EvalFile` stayed in force.**
+  - The parser dropped `setoption name EvalFile value` when nothing followed `value`. A GUI that cleared the option kept the old file. If that file existed, the engine played a wrong network. If it did not, the engine ended with status 2, although the bundled network was there.
+  - Fixed for `EvalFile` only, the option whose empty value this PR defines. SyzygyPath and BookFile drop a bare value the same way on develop. That older behaviour is left unchanged and noted.
+  - The fix changes no search, so the three matches played on `e5db07c7` apply to `9b354335`. No match sent a bare `EvalFile`, and the measurements below are unchanged.
+- **Finding 2, high: the policy's independent validation had no independent set.**
+  - The 1,499 further positions were the validation set that rejected the shallow reverse futility correction. That rejection kept candidate C's search. Rule 2d asks for positions that played no part in choosing the candidate, so 2d is "not established", not "pass".
+  - This log had already recorded the set as spent (entry of 2026-12-19).
+  - The recommendation's statement that the research phase was complete went beyond the evidence, and is narrowed. No research result is needed to choose between A, B and C, but a later default needs new qualification evidence.
+  - The first versions stay in `d8c02e3e`. Option B is unchanged.
+- **Findings 3 and 4, high and medium: the harness's preflight and replay had gaps.**
+  - The preflight compared options one way, ignored launch settings and `EvalFile`, depended on the spelling `EvalType`, and could pass a replay arm that cannot start.
+  - The replay could read another move's score or a lower-ranked line.
+  - Both are fixed on the local branch. The archived matches are unaffected: the reviewer's replay reproduced every count, every game has a `FEN` tag, no game set `MultiPV`, and no `EvalFile` was sent. The copies of the harness that ran stay in the data folders.
+- **Finding 5, medium: 2b's "found" counted any forced mate.** That is the registered gate's definition, and it is now stated. The stricter readings were counted but not searched. The policy's verdict does not depend on them, since 2c fails, and choosing the reading belongs to the owner's decision on the policy.
+- **The recommendation's own condition was met once.** The condition reads "B to C if the review finds a correctness defect in the integration". The defect was fixed before any merge, the record says so, and the condition stays as written.
+- **Open after the harness fix:**
+  - A Classical side on a jar without a network now fails preflight, because the check's NNUE arm cannot start, although such a side cannot play the network. A `--check-network` option or an explicit rule for that case is a decision for the next match that needs it.
+  - `tools/sprt_linux.py` writes Vex engine blocks without `dir=`, which the hardened check refuses.
+  - Cute Chess's mate notation in PGN comments is compared by sign and number, and has not been checked against its source.
+  - A replay now needs the match's own launch settings, so it runs on the host where the match ran.
+  - The branch is not pushed.
+
+**Broke / Fixed:**
+- **Recount mismatch:** the review's counts for finding 5 (11, 6, 5 and 7) and the recount here (12, 7, 6 and 8) differ by one in each group. Both are right. In each group, one labelled mate in 2 was reported as a mate in 3. That result passes a "mate in 3 or less" threshold and fails a "labelled distance" one.
+
+**Measurements:**
+- **`9b354335`, tests:** the new test failed before the parser change, naming the stale path, and passes after. engine-uci: 174 tests, 0 failures. With the network bundled, `StrictNnueIntegrationTest`: 24 run, 0 failures, 4 skipped (the tests for unbundled builds). CI build-and-test passed on #541 at `9b354335`.
+- **Jars built from `9b354335`:**
+  - bundled `22e3a03cd6ff6387b8b13aadbd66c59ddd8eb2a8e1d906c2d7308aa583c3ffb8`, plain `bb9d6699937142808e15a82f72325b24ff28ec06e51ecb5166c8e30871f3bc84`;
+  - bench 4,511,289 nodes with the network (with and without `EvalFile <empty>`) and 4,393,349 with Classical;
+  - the 13 packaging cases give output byte-identical to `e5db07c7`'s (SHA-256 `64f4389289a570b98864e8191924964a3ef3803968c11344b41e2af656d49652`);
+  - the jar entries differ from `e5db07c7`'s only in `UciApplication` (the new check), its nested `GoLimits` (line numbers) and the build timestamps.
+- **The clear sequence** (`EvalFile` set to a missing file, then a bare `value`): `e5db07c7`'s bundled jar exits with status 2, naming the stale file. `9b354335`'s loads `vex-own-1` (bundled) and plays.
+- **Harness, `15545d49`:**
+  - the tests were written first; on the unchanged code they gave 18 failures and 30 errors;
+  - after the fix, 933 tests: 47 skipped, and 1 error from a missing PyYAML on this host, in a module the commit does not touch;
+  - the two changed test modules pass, 82 of 82.
+- **Strict recount** (`strict_recount.py`, from `records.zip`):
+  - found mates longer than the label: 12 for Classical and 7 for the network on the registered suite, 6 and 8 on the further set;
+  - longer than 3 moves: 11, 6, 5 and 7.

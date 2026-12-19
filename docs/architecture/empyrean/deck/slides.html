@@ -1,14 +1,14 @@
 <section class="slide">
-<div class="sec"><span>Vex chess engine, Empyrean family</span><span>Records as of 2026-12-19</span></div>
+<div class="sec"><span>Vex chess engine, Empyrean family</span><span>Records as of 2026-12-20</span></div>
 <div class="rule"></div>
 <h1 class="big">Empyrean I: Research and Results</h1>
 <p class="lead">The first neural network trained by the Vex project: how it was made, what it showed, and what is not yet shown.</p>
 <div class="status3">
 <div class="stat"><div class="k">Research result</div><div class="v">Gained +{{m_c.elo}} Elo over Classical in self-play</div></div>
-<div class="stat"><div class="k">Production qualification</div><div class="v"><span class="fail">FAIL</span> Registered gates failed, matches not played</div></div>
+<div class="stat"><div class="k">Production qualification</div><div class="v"><span class="fail">FAIL</span> Tactical and peak-memory gates failed as registered</div></div>
 <div class="stat"><div class="k">Default evaluator</div><div class="v">Classical, unchanged</div></div>
 </div>
-<div class="foot" style="margin-top:auto">Self-play against Vex's own Classical evaluator only. No external competitive measurement of Empyrean I exists.</div>
+<div class="foot" style="margin-top:auto">The +{{m_c.elo}} Elo is self-play against Vex's own Classical evaluator and is not strength against other engines. A later candidate, V8, was also measured against two external engines (kind (g2), slide 19): {{ex.x1.games}} games each, not a rating.</div>
 </section>
 
 <section class="slide">
@@ -128,9 +128,9 @@
 <tr><td>KPK compatibility, unmerged branch</td><td class="r"><span class="fail">FAIL</span></td></tr>
 <tr><td>Bench, parity, accumulators, four threads</td><td class="r"><span class="pass">PASS</span></td></tr>
 <tr><td>Speed and memory on native Windows</td><td class="r"><span class="na">NOT MEASURED</span></td></tr>
-<tr><td>The {{q.matches}} approved matches</td><td class="r"><span class="na">NOT PLAYED</span></td></tr>
+<tr><td>The {{q.matches}} approved matches, on develop</td><td class="r"><span class="na">NOT PLAYED</span></td></tr>
 </table></div>
-<div class="narrow small"><p>No Elo figure exists for a production build, and nothing was measured against another engine.</p><p><strong>Classical stays the default evaluator.</strong></p></div></div>
+<div class="narrow small"><p>No match was played on develop. The V8 candidate was measured afterwards (kind (g), slide 19), and that waives no failed gate.</p><p><strong>Classical stays the default evaluator.</strong></p></div></div>
 <div class="foot">Rules were registered before any result. Step 1 ran on develop with the network loaded by EvalFile. Sources: 2026-12-18-empyrean-1-qualification.md, its data folder, and the qualification plan.</div>
 </section>
 
@@ -200,27 +200,68 @@
 <div class="foot">Time to depth {{rf.s4.ratio}} against develop on the same {{rf.s4.nodes}} nodes, network speed {{rf.s4.nps}} of Classical's, start-up +{{rf.s4.start}} ms. No match was played; the strength of A and C is unmeasured. Sources: 2026-12-19-empyrean-1-reliability-fixes.md, summary.json.</div>
 </section>
 
+<section class="slide tight">
+<div class="sec"><span>Competitive measurements</span><span><span class="kind">KIND (g1)</span><span class="kind">KIND (g2)</span>Two parts, never combined</span></div>
+<h1 style="font-size:30px;margin:6px 0 2px">V8 against Classical, and against two external engines</h1>
+<div class="body" style="gap:24px;align-items:stretch"><div class="narrow" style="flex:0 0 310px;align-self:center">
+<p class="sec2" style="font-size:14px;letter-spacing:.08em;margin:0 0 6px">(G1) SELF-PLAY, SAME JAR</p>
+<div class="stat" style="padding:14px 16px;margin-bottom:12px"><div class="k">V8 against Classical</div><div class="v">+{{m_g.elo}} Elo</div><div class="l">{{m_g.elo_lo}} to {{m_g.elo_hi}}, 95% interval.<br>{{m_g.wins}} / {{m_g.draws}} / {{m_g.losses}} (W / D / L), {{m_g.games}} games at {{g.tc}}.</div></div>
+<div class="panel" style="padding:10px 14px"><p style="font-size:15px;line-height:1.35;margin:0">Relative to Vex's own evaluator, not strength against other engines. <strong>Void by its frozen check; accepted through a documented protocol deviation.</strong> The check replayed at Hash {{g.h16}} and the match ran at Hash {{g.h64}}. The corrected native check reproduced {{g.corr}} of {{g.n_search}} searches for each side.</p></div>
+</div>
+<div class="fig g2" style="flex:1 1 840px"><p class="sec2" style="font-size:14px;letter-spacing:.08em;margin:0 0 4px;align-self:stretch">(G2) EXTERNAL ENGINES, PAIRED WITH THE {{q.jar}} BASELINES</p>{{fig:fig-g2-external}}</div></div>
+<div class="foot">(g2): commit {{g.commit}}, jar {{g.jar}}, against {{ex.engine1}} and {{ex.engine2}}, {{ex.x1.games}} games each at {{ex.tc}}, one thread, on the openings of the published baselines of {{ex.base_date}}. The paired difference is the registered measure and the rule is met over {{ex.both.n}} pairs. Elo figures of different matches are not subtracted. Two engines: not a rating. Informational: no failed gate is waived. Sources: 2026-12-20-empyrean-1-external-matches.md, 2026-12-19-empyrean-1-informational-match.md.</div>
+</section>
+
+<section class="slide tight">
+<div class="sec"><span>Memory after V8</span><span><span class="kind">KIND (f)</span>Step 4, C and V8 in one session</span></div>
+<h1 style="font-size:30px;margin:6px 0 2px">Memory after V8: +{{mem.v8}} MiB, limit {{mem.lim}} MiB</h1>
+<div class="body" style="gap:24px;align-items:stretch"><div class="fig f12" style="flex:1 1 840px">{{fig:fig-f13-memory-v8}}</div>
+<div class="narrow small" style="flex:0 0 330px;align-self:center">
+<p class="sec2" style="font-size:14px;letter-spacing:.08em">WHAT CHANGED</p>
+<p style="font-size:15px;line-height:1.35">V8 is candidate C with a different output layer. Its scores are identical to C's. In the same session its peak is {{mem.v8}} MiB above Classical's, against {{mem.c}} for C.</p>
+<p style="font-size:15px;line-height:1.35">Network speed {{v8.nps}} of Classical's, start-up +{{v8.start}} ms and time to depth {{v8.gate}} all pass.</p>
+<div class="panel" style="padding:10px 14px"><p style="font-size:15px;line-height:1.35;margin:0"><strong>The peak-memory rule still fails as registered.</strong> A resource contract is proposed in its place and is not approved. Whether to accept the cost is a budget decision for the owner.</p></div>
+</div></div>
+<div class="foot">Peak working set at depth {{nps.depth}}, one thread, median of three runs, MiB more than Classical on the same jar. The develop figure ({{rf.dev_jar}}) comes from an earlier session. Sources: 2026-12-19-empyrean-1-v8-full-engine.md, startup-memory-c.json, startup-memory-v8.json, 2026-12-19-empyrean-1-reliability-fixes-data/summary.json.</div>
+</section>
+
+<section class="slide">
+<div class="sec"><span>What remains for adoption</span><span><span class="kind">DECISIONS</span>Owner decisions</span></div>
+<div class="rule"></div>
+<h1>What remains is decisions, not research</h1>
+<div class="body top"><div class="col"><table class="tbl">
+<tr><td>Merge production PR {{pr.prod}}: the V8 candidate as an opt-in evaluator, Classical the default</td><td class="r"><span class="na">OPEN, NOT MERGED</span></td></tr>
+<tr><td>Approve, amend or reject the proposed resource contract and tactical policy</td><td class="r"><span class="na">PROPOSED</span></td></tr>
+<tr><td>Accept +{{mem.v8}} MiB as a memory budget, or not (the registered rule failed)</td><td class="r"><span class="na">UNDECIDED</span></td></tr>
+<tr><td>Licence of the network file, release route, notice wording and authorization to distribute</td><td class="r"><span class="na">UNDECIDED</span></td></tr>
+<tr><td>The default evaluator ({{rm.537}}). Recommendation: {{adopt.opt}}, an optional evaluator with Classical as the default</td><td class="r"><span class="na">PENDING</span></td></tr>
+</table>
+<p class="sec2" style="font-size:16px;margin-top:12px">The recommendation is for the owner's decision and is not a decision. A default would also need the {{ap.m60}} defect fixed (a forced mate in 3 given away), which needs its own authorization ({{rm.533}}). It would also need qualification evidence that does not exist yet: matches with more than one thread and above 20+0.2 and, if the tactical policy is approved, positions no experiment has used.</p></div></div>
+<div class="foot">Sources: 2026-12-20-empyrean-1-adoption-recommendation.md, 2026-12-20-empyrean-1-adoption-policies.md, 2026-12-20-empyrean-1-distribution-readiness.md. The documentation pull request {{pr.docs}} carries these records.</div>
+</section>
+
 <section class="slide">
 <div class="sec"><span>What is not shown</span><span><span class="kind">LIMITS</span>All kinds</span></div>
 <div class="rule"></div>
 <h1>What these results do not show</h1>
-<div class="body top"><div class="col"><ul>
-<li>Strength against other engines. It was not measured.</li>
-<li>Any Elo for a production or bundled build. No match was played.</li>
+<div class="body top"><div class="col small"><ul>
+<li>A rating, or strength against engines other than {{ex.engine1}} and {{ex.engine2}}. Only the V8 candidate was measured against them: {{ex.x1.games}} games each at {{ex.tc}}, one thread.</li>
+<li>Any Elo for a production build on develop. No match was played on develop; the V8 matches apply to its jar only.</li>
 <li>That Empyrean I is stronger or weaker than the Leorik network. The matches are separate.</li>
-<li>Longer time controls, several threads, current develop for the matches, or a second training run.</li>
+<li>The network's own share of the V8 results: the candidate also changes razoring, KPK and bare-king endings, and the baseline jar is an earlier build.</li>
+<li>Longer time controls, several threads, or a second training run.</li>
 <li>The playing strength of candidates A and C. No match was played on either; C searches about {{rf.more}} more nodes to depth 13 than A.</li>
 <li>Whether the {{rf.tac.C.missed}} mates in 3 or less that C still misses matter in games, or what changing reverse futility pruning would cost.</li>
-<li>A passing memory rule: the peak working set is {{rf.s4.peak}} MiB above Classical's against a limit of {{rf.s4.lim_peak}}, and the cause was attributed in WSL with estimated JFR weights, not natively.</li>
+<li>A passing memory rule: the peak is {{mem.c}} MiB above Classical's on C and {{mem.v8}} on V8 against {{mem.lim}}, and the cause was attributed in WSL with estimated JFR weights, not natively.</li>
 <li>Pawnless endings that cannot be won (two knights, bishops on one colour) are scored by Classical's mop-up term as if won, on both paths.</li>
 </ul></div></div>
 <div class="foot">An earlier reading of a scale difference of about {{sm.old13}} between the evaluators was refuted: static scores on {{sm.n_scale}} positions have a median ratio of {{sm.ratio}} and a slope of {{sm.slope}}. Source: 2026-12-18-empyrean-1-qualification.md, "Corrections from the follow-up investigations".</div>
 </section>
 
 <section class="slide">
-<div class="sec"><span>Roadmap</span><span><span class="kind">ROADMAP</span>Status as of 2026-12-19</span></div>
+<div class="sec"><span>Roadmap</span><span><span class="kind">ROADMAP</span>Status as of 2026-12-20</span></div>
 <div class="body"><div class="fig">{{roadmap}}</div></div>
-<div class="foot">Statuses come from committed records. Future research is not committed and has no issue or date. The fixes are on an unmerged branch, two gates fail and no match was played.</div>
+<div class="foot">Statuses come from committed records. Future research is not committed and has no issue or date. The three matches are measured, the tactical gate and the peak-memory rule failed as registered, and production PR {{pr.prod}} is open and not merged. The default decision is pending, with a recommendation written.</div>
 </section>
 
 <section class="slide">

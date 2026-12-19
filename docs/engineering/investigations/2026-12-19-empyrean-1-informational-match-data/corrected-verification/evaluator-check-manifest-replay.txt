@@ -1,0 +1,20 @@
+preflight: every replay sends the match's options except the evaluator (NEW, OLD)
+{
+ "own": {
+  "NEW": "nnue",
+  "OLD": "classical"
+ },
+ "results": {
+  "NEW": {
+   "searches": 100,
+   "classical": 3,
+   "nnue": 100
+  },
+  "OLD": {
+   "searches": 100,
+   "classical": 100,
+   "nnue": 2
+  }
+ }
+}
+evaluator check: PASS (own evaluator at least 90 percent, the other at most 20 percent)
