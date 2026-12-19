@@ -142,7 +142,7 @@
     },
     {
       "path": "docs/superpowers/plans/2026-12-18-empyrean-1-reliability-investigations.md",
-      "sha256": "bcea83d0025e5e72f0a17126214d0e4d12c7424a5616cf6d6a53050e05da565a",
+      "sha256": "25b2b345ffad6e7e7e14d391f7b783e5c13aa768b8a041fd4aa7ee3fe9c95585",
       "provides": "Reliability investigations plan and its revision 2 execution record",
       "use": "transcribed"
     },
@@ -192,7 +192,7 @@
   "outputs": [
     {
       "path": "docs/architecture/empyrean/benchmark-report.html",
-      "sha256": "381b26b099bc297a82423ce43b39111ca1bb0dc7dbd0ba4032fcaddb714baf18"
+      "sha256": "cc664f7aa25c014e42355fbc04847591c5188b4ada542d144415576c396a2164"
     },
     {
       "path": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",

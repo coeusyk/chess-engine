@@ -121,6 +121,49 @@ Diagnostics after slice Q, not experiments of this plan: switching reverse futil
 
 Outstanding and next action: none inside this plan. The owner decides the tactical and memory criteria questions, whether a preregistered reverse futility experiment with a strength measurement is wanted, and the push scope.
 
+## Revision 3: the two remaining blockers (2026-12-19)
+
+**Approval reference.** The owner's instruction of 2026-12-19, received at 15:44Z, accepts the overnight outcome and approves: the documentation PR of `research/empyrean-1-qualification-record` at `48efd475` with issue links and embedded figures; candidate C (`ee0b7d7b`) as the working qualification candidate with candidate A (`40da8fd2`) as the experimental control; a bounded, preregistered trace of the reverse futility pruning decisions behind the three remaining short-mate misses and the smallest justified evaluator-aware correction; an investigation of the network path's peak-memory overhead on the native host; and a rerun of the applicable gates if both blockers are resolved. It forbids retraining, speculative architecture changes, publishing weights, merging production changes, switching the default, relaxing the +32 MB rule or excluding startup peaks without a separate decision, broad search retuning, disabling reverse futility pruning globally, a general rewrite of Classical's endgame, and any strength match beyond the three approved ones without approval. The production branch stays local. The owner keeps a game running on the measurement host (2026-12-19), so the native preflight may refuse timing runs. It is not bypassed.
+
+**Slices, in dependency order.**
+
+| Slice | Where | Work | Checks |
+|---|---|---|---|
+| D. Evidence and tracking | `research/empyrean-1-qualification-record`, GitHub | Push at `48efd475`, open the documentation PR, update the bodies of #405 and #533 to #537 to the measured status with figures pinned to `48efd475`, attach the benchmark report and a deck link to #405 | diff audit: documentation only, no weights, checkpoints, datasets, credentials or local paths |
+| R1. Reverse futility trace | scratch worktree at `ee0b7d7b` plus the record-only `instrumentation.diff` of the short-mates investigation, extended to print each reverse futility exit's margin, `improving` flag and side to move | For `mates-60` (root move `c3c4`), `mates-438` (`e8c6`) and `src-3` (`d8b7`): trace the mating root move's subtree to ply 6 in every iteration from 3 to the first iteration in which C with `vex.off=rfp` finds the mate, plus one. Run the same traces on C with `vex.off=rfp`, on Classical (same jar) and on A. For every reverse futility exit in a traced subtree, record ply, side to move relative to the mating side, depth, window, the network's static evaluation, margin and clearance (`se - margin - beta`), Classical's static evaluation of the same position, and Stockfish 19's verdict on that position (`go depth 18`, local, mate or not) | record-only: the instrumented jar's bench counts equal C's (4,393,349 and 4,511,289) and its untraced UCI results on the three positions equal C's |
+| R2. Correction, conditional | `fix/empyrean-reliability` | Only if R1 meets the rule below: the smallest change that removes the classified causal cuts, on the network path only | the validation rule below, the full build and CI groups, Classical's bench unchanged |
+| M. Memory overhead | native host and WSL, scratch folders, the run folder of step 4 | M1: the method, units, Java, heap defaults and reproducibility of the step 4 memory rule. M2: working set, private bytes and paged memory sampled every 100 ms through a 30-second search for Classical, the vector network path and the scalar network path, natively, to separate the load, the first second and the sustained search. M3: attribution natively with Native Memory Tracking, the GC log and a JFR allocation profile, and the static size of the accumulators and the network. M4: launcher settings (young generation size, fixed initial heap, C1 only) as diagnostics, never adopted | the registered script's memory rule, unchanged |
+| Q3. Requalification, conditional | the exact final candidate | Only if R2 and M resolve both blockers: the gates the changes can affect, again with their rules unchanged; unchanged components keep their evidence | as in revision 2 |
+
+**Classification of a reverse futility cut, fixed before any trace.** A cut is causal for a miss when all of these hold: it is in the mating root move's subtree in an iteration at or beyond the depth at which Classical finds that mate; Stockfish 19 reports a forced mate for the mating side in the cut node's position; the cut returns a centipawn bound where the same node in the `vex.off=rfp` trace, in the same iteration, returns a mate score or lies on the line that does. Each causal cut is then labelled with one of three mechanisms. Calibration: the network's static evaluation clears `beta + margin` and Classical's static evaluation of the same position does not. Shared: both evaluations clear it, so Classical would cut there too and finds the mate by another route. Other: neither applies, with the reason recorded. "Necessary" stays what the switch searches showed. The trace adds where and why, and any reading beyond these labels is reported as a hypothesis.
+
+**Rule for a correction, fixed before any trace.** A correction is made only if, in at least two of the three positions, every causal cut carries the same mechanism label, and that mechanism names a condition the engine can test at the node without knowing the position (no position list, no constant fitted to these three positions). The correction applies only where the network scores the node, so Classical's search and bench stay unchanged, and it changes the reverse futility decision only, not its margin table for Classical. If no such correction exists, none is made and the report hands the mechanism to the owner. A correction is kept only if all of these hold on the corrected build:
+
+1. The registered tactical rule passes as written: the net gap within 2 percent or a sign test p of 0.05 or more, and no mate in 3 or less still missed after the 10,000,000-node re-search.
+2. On the disjoint set of the razoring ablation (500 known mates after the registered 1,000 rows of `mates.tsv`), it finds at least as many mates as C, and loses none of C's mates in 3 or less.
+3. Classical's bench is 4,393,349 nodes, and the full build and the three CI groups pass.
+4. Its network bench node count to depth 13 and, if the native preflight admits it, its native time to depth are reported against C. They are not limits, but they feed the strength proposal.
+
+A kept correction still shows nothing about playing strength. A preregistered match proposal (the corrected build against C, and against A as the control, at equal thinking time, with sample size, resource cost, acceptance rule and stopping conditions) is written and not launched.
+
+**Rule for the memory work, fixed before any measurement.** The +32 MB rule and its inclusion of startup and warm-up peaks stay. A cause counts as established only when a native measurement shows it: the share of the native difference it accounts for is reported, and the unexplained rest is stated. A JVM launch option is a diagnostic only, because the jar cannot set it and a setting that lowers the peak by moving or hiding the cost is not a fix. An engine change is considered only when the attribution puts the overhead in Vex's own code or in how that code drives the vector library. It is kept only if parity stays exact on the 2,000 positions and their colour flips, the accumulator check shows no desync, the network's native time to depth is not worse than C's beyond the gate's 1.05 ratio, and the registered memory rule passes on the step 4 script.
+
+**Stopping conditions.** Work stops when both blockers are resolved and the affected gates pass, when a consequential decision falls to the owner (a strength match, a change to a rule, a performance trade-off), or when the next step cannot change a decision. Specifically, R2 is not attempted if R1's rule fails, and M stops after M3 if the overhead sits in the JDK itself with no engine-side handle.
+
+**Evidence.** R1 and R2: `docs/engineering/investigations/2026-12-19-empyrean-1-rfp-trace.md` with its data folder. M: `docs/engineering/investigations/2026-12-19-empyrean-1-nnue-memory.md` with its data folder. Both on the local branch `research/empyrean-1-rfp-and-memory`, which starts at `48efd475`. This revision is committed there before any R1 or M result exists.
+
+### Execution record of revision 3
+
+Start 2026-12-19T15:44Z.
+
+| Slice | Status | Evidence |
+|---|---|---|
+| D | done: PR #538 at `48efd475` (101 files, documentation only, audited), bodies of #405 and #533 to #537 updated with figures pinned to `48efd475`, the benchmark report and a deck link attached to #405 | PR #538 |
+| R1 | not started | |
+| R2 | not started | |
+| M | not started | |
+| Q3 | not started | |
+
 ## Order and estimate
 
 The three investigations are independent and run in parallel, each in its own scratch area, and write only their own report and data folder. About half a day of work in total, within the CPU budgets above. Results go to the owner with the proposed experiments, and nothing changes in the engine before the owner approves an experiment.
