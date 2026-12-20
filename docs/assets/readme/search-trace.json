@@ -1,0 +1,28 @@
+{
+  "what": "One search by Vex from the starting position to depth 14, the data behind docs/assets/readme/vex-hero.svg.",
+  "engine": "engine-uci-0.9.0.jar, the v0.9.0 release asset, SHA-256 edd825ba7827470695da19cb1c471117a94dfaa6977ff4ba38546df26d565526, default evaluator (Classical)",
+  "captured": "2026-12-20, java -jar engine-uci-0.9.0.jar, fresh process",
+  "commands": ["uci", "setoption name Threads value 1", "setoption name Hash value 64", "isready", "position startpos", "go depth 14"],
+  "repeatability": "Three fresh runs gave the same depth and node count on every line. The nps and time fields depend on the machine and are not used by the figure.",
+  "info": [
+    "info depth 1 seldepth 1 score cp 47 nodes 0 nps 0 time 0 hashfull 0 pv e2e4",
+    "info depth 2 seldepth 4 score cp 17 nodes 24 nps 8000 time 3 hashfull 0 pv d2d4 g8f6",
+    "info depth 3 seldepth 4 score cp 40 nodes 92 nps 23000 time 4 hashfull 0 pv d2d4 g8f6 g1f3",
+    "info depth 4 seldepth 7 score cp 22 nodes 311 nps 44428 time 7 hashfull 1 pv e2e3 e7e5 d2d4 b8c6",
+    "info depth 5 seldepth 8 score cp 27 nodes 748 nps 62333 time 12 hashfull 1 pv e2e3 e7e6 d2d4 d7d5 g1f3",
+    "info depth 6 seldepth 10 score cp 19 nodes 1554 nps 67565 time 23 hashfull 1 pv b1c3 e7e5 g1f3 b8c6 d2d4 e5d4",
+    "info depth 7 seldepth 14 score cp 25 nodes 3131 nps 84621 time 37 hashfull 2 pv e2e4 e7e5 b1c3 b8c6 g1f3 g8f6 d2d4",
+    "info depth 8 seldepth 14 score cp 25 nodes 5536 nps 106461 time 52 hashfull 2 pv e2e4 e7e5 b1c3 b8c6 g1f3 g8f6 d2d4 e5d4",
+    "info depth 9 seldepth 15 score cp 25 nodes 9465 nps 121346 time 78 hashfull 3 pv e2e4 e7e5 b1c3 b8c6 g1f3 g8f6 d2d4 e5d4 f3d4",
+    "info depth 10 seldepth 18 score cp 25 nodes 17280 nps 138240 time 125 hashfull 3 pv e2e4 e7e5 b1c3 b8c6 g1f3 g8f6 d2d4 e5d4 f3d4 c6d4",
+    "info depth 11 seldepth 19 score cp 25 nodes 36165 nps 164386 time 220 hashfull 4 pv e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 g8f6 b1c3 c6d4 d1d4",
+    "info depth 12 seldepth 20 score cp 19 nodes 94166 nps 264511 time 356 hashfull 16 pv e2e4 e7e5 d2d4 e5d4 c2c3 d4c3 b1c3 b8c6 g1f3 a7a6 c1e3 g8f6",
+    "info depth 13 seldepth 22 score cp 29 nodes 151457 nps 309095 time 490 hashfull 28 pv e2e4 e7e5 g1f3 g8f6 b1c3 b8c6 d2d4 e5d4 f3d4 c6d4 d1d4 c7c6 f1e2",
+    "info depth 14 seldepth 23 score cp 17 nodes 282969 nps 390302 time 725 hashfull 52 pv d2d4 g8f6 g1f3 d7d5 b1c3 e7e6 e2e3 b8c6 a2a3 f8d6 f1d3 e8g8 e1g1 a7a6"
+  ],
+  "san": {
+    "note": "Converted once from the UCI moves above with python-chess 1.11.2, so the generator needs no chess library. Depth 1 reports 0 nodes and is not plotted.",
+    "first_move_by_depth": {"2": "d4", "3": "d4", "4": "e3", "5": "e3", "6": "Nc3", "7": "e4", "8": "e4", "9": "e4", "10": "e4", "11": "e4", "12": "e4", "13": "e4", "14": "d4"},
+    "final_pv": "1.d4 Nf6 2.Nf3 d5 3.Nc3 e6 4.e3 Nc6 5.a3 Bd6 6.Bd3 O-O 7.O-O a6"
+  }
+}

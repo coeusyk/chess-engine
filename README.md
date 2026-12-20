@@ -1,20 +1,8 @@
-# Vex
+# ![Vex: an independently engineered chess engine, written in Java.](docs/assets/readme/vex-hero.svg)
 
 Vex is an independently developed Java 21 chess engine with its own move generator, search, Classical evaluation, and neural network inference. You can play or analyze with it through a UCI chess GUI, or build on the separate Spring Boot API. The repository also includes the tools used to tune evaluation, train networks, and run controlled engine matches.
 
-## Engine highlights
-
-- **Search.** Iterative deepening, principal variation search, transposition tables, aspiration windows, selective pruning, and search extensions.
-- **Two evaluators.** Classical is the default. NNUE is optional and runs Empyrean I, the first network trained by this project, or another compatible Vex network. Both share the same search core.
-- **JVM-native performance.** Bitboards, magic-bitboard sliding attacks, packed moves, incremental state updates, and optional Java Vector API acceleration for NNUE.
-- **Parallel search.** Lazy SMP uses private board and search state for each worker and a shared transposition table.
-- **Training and tuning.** A PyTorch NNUE pipeline and an offline Java optimizer for Classical evaluation.
-- **Reproducible experiments.** Fixed-depth and fixed-node searches, regression suites, cross-language inference checks, profiling, and paired SPRT strength tests.
-- **Interfaces.** Standard UCI for chess GUIs and a separate Spring Boot API for game state and analysis.
-
-These highlights describe `develop`. The published [v0.9.0 release](https://github.com/coeusyk/chess-engine/releases/tag/v0.9.0) documents the features available in that build.
-
-Vex implements established chess-programming techniques independently. See the [engine architecture overview](docs/architecture/ENGINE_OVERVIEW.md) for a walkthrough of how it selects a move.
+[Build and run](#build-and-run) | [Use over UCI](#use-vex-over-uci) | [Evaluators](#choose-an-evaluator) | [Empyrean I](#empyrean-i) | [Architecture](#how-the-pieces-fit) | [Validation](#how-vex-is-validated) | [Limits](#current-limits) | [Releases](https://github.com/coeusyk/chess-engine/releases)
 
 ## Build and run
 
@@ -51,10 +39,42 @@ Wait for `uciok` after `uci` and `readyok` after `isready`. The search can emit 
 
 Send `uci` for the full option list. `Hash` sizes the transposition table, `MultiPV` requests multiple candidate lines, `Threads` enables Lazy SMP above one thread when cores are available, and `MoveOverhead` reserves time for move delivery. The optional Polyglot opening book and online Syzygy probing are disabled by default.
 
-### Choose an evaluator
+The figure at the top of this page is one such search: `position startpos`, then `go depth 14` with one thread and `Hash` 64, from the v0.9.0 release jar. For each depth from 2 to 14 it plots the nodes searched to complete that depth on a logarithmic scale (24 at depth 2, 282,969 at depth 14) and the move preferred, which changes from d4 to e3, Nc3 and e4 before returning to d4. The line in blue is the principal variation at depth 14: 1.d4 Nf6 2.Nf3 d5 3.Nc3 e6 4.e3 Nc6 5.a3 Bd6 6.Bd3 O-O 7.O-O a6. Its `info` lines are recorded in [`docs/assets/readme/search-trace.json`](docs/assets/readme/search-trace.json).
+
+## Engine highlights
+
+- **Search.** Iterative deepening, principal variation search, transposition tables, aspiration windows, selective pruning, and search extensions.
+- **Two evaluators.** Classical is the default. NNUE is optional and runs Empyrean I, the first network trained by this project, or another compatible Vex network. Both share the same search core.
+- **JVM-native performance.** Bitboards, magic-bitboard sliding attacks, packed moves, incremental state updates, and optional Java Vector API acceleration for NNUE.
+- **Parallel search.** Lazy SMP uses private board and search state for each worker and a shared transposition table.
+- **Training and tuning.** A PyTorch NNUE pipeline and an offline Java optimizer for Classical evaluation.
+- **Reproducible experiments.** Fixed-depth and fixed-node searches, regression suites, cross-language inference checks, profiling, and paired SPRT strength tests.
+- **Interfaces.** Standard UCI for chess GUIs and a separate Spring Boot API for game state and analysis.
+
+These highlights describe `develop`. The published [v0.9.0 release](https://github.com/coeusyk/chess-engine/releases/tag/v0.9.0) documents the features available in that build.
+
+Vex implements established chess-programming techniques independently. See the [engine architecture overview](docs/architecture/ENGINE_OVERVIEW.md) for a walkthrough of how it selects a move.
+
+## Choose an evaluator
 
 - **Classical** is the default and works without external files. It scores material, placement, pawn structure, king safety, and other positional features, with different weights by game phase.
 - **NNUE** is optional. It runs a Vex-format `.nnue` network with an integer forward pass: Empyrean I, or another compatible file. Add the Java Vector API module with `java --add-modules jdk.incubator.vector -jar <path-to-jar>` to enable vector processing on supported hardware. A scalar implementation is available.
+
+An explicit NNUE request always fails closed: if the network named in `EvalFile` (or `--eval-file`) cannot be loaded, Vex reports the reason and exits with status 2 before any search, and it never plays Classical in its place. `StrictNnue` is still accepted so existing launchers keep working, and it no longer changes this; it only adds the same exit for an unknown `EvalType` value. Stockfish is an optional labeling and diagnostic reference for offline work. Playing or analyzing with Vex does not require it.
+
+## Empyrean I
+
+![How Empyrean I evaluates a position: the position, its 21 active inputs among 768, the two 256-value views, and the evaluation of +12.32 pawns for white.](docs/assets/readme/empyrean-forward.svg)
+
+Empyrean I is the first neural network trained by this project and Vex's optional NNUE evaluator since v0.9.0. It has 768 inputs for each side, a 256-wide accumulator per side and one output (768 -> 256 x 2 -> 1), and was trained with the bullet trainer on evaluations from the Lichess evaluations database. The [network page](docs/architecture/research/nnue/empyrean-1.md) records its identity, training and costs.
+
+The figure follows the network from a position to a score. The position is from game 3 of the match against Classical, before 27.Rh7+, with white to move. Each of the 768 inputs records that a piece of one type and colour stands on one square. The twelve small boards show where each kind of piece stands, and 21 inputs are on, one for each piece on the board.
+
+Both accumulators read all 21 inputs. White's view reads the board as it stands. Black's view reads the same pieces with the board turned around and the colours swapped, so that each side sees its own pieces as "ours". Each view adds the learned weights of the active inputs into 256 values and clips them to the range 0 to 255; most of them are 0. A weighted sum of the two views gives the evaluation, +12.32 pawns for white. That is the score the engine itself reports for this position, and [`docs/architecture/empyrean/forward_pass.py`](docs/architecture/empyrean/forward_pass.py), which computes the figure from the released network, refuses any other.
+
+During search a move changes only a few inputs, so the engine updates the two accumulators move by move instead of recomputing them.
+
+### Use Empyrean I
 
 Empyrean I is in [`networks/empyrean-1/`](networks/empyrean-1/README.md), with the float weights it was quantised from. A plain build leaves it out. A jar built with it carries the file as `nnue/empyrean-1.nnue`, under the jar's GPL-3.0 and `NOTICE`, and the build refuses any file whose SHA-256 is not `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`. From the repository root (the folder must be an absolute path):
 
@@ -71,9 +91,7 @@ isready
 
 The engine then prints `info string NNUE network loaded: vex-own-1`, the name stored inside the file, and the file's SHA-256 followed by `(bundled)`. To run another network, also set `EvalFile` to its absolute path. A jar built without `-Dvex.networkDir` has no network, so there `EvalType=NNUE` needs `EvalFile`.
 
-An explicit NNUE request always fails closed: if the network named in `EvalFile` (or `--eval-file`) cannot be loaded, Vex reports the reason and exits with status 2 before any search, and it never plays Classical in its place. `StrictNnue` is still accepted so existing launchers keep working, and it no longer changes this; it only adds the same exit for an unknown `EvalType` value. Stockfish is an optional labeling and diagnostic reference for offline work. Playing or analyzing with Vex does not require it.
-
-#### What Empyrean I costs
+### What Empyrean I costs
 
 Empyrean I is an option, and Classical stays the default, because the network failed two of its registered qualification gates. The figures below were measured on the qualified jar and are explained in the [adoption recommendation](docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md).
 
@@ -113,3 +131,5 @@ Correctness tests, fixed-depth or fixed-node performance checks, and playing-str
 ## Licence
 
 Vex is distributed under the GNU General Public License, version 3 ([LICENSE](LICENSE)). The UCI jar also contains SLF4J (MIT, text in [licenses/](licenses/)) and Logback, whose copy in the jar is distributed under the GPL-3.0 as section 3 of its LGPL 2.1 allows. [NOTICE](NOTICE) lists both with their sources. The Empyrean I network (`empyrean-1.nnue`, SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`) is Copyright (c) 2026 Yash Karecha (coeusyk) and is distributed under the GNU General Public License, version 3, like Vex. The network, the float weights it was quantised from and the programs that trained it are part of this repository, and [NOTICE](NOTICE) lists them with the pinned data and trainer. Each release also carries the sources jars of SLF4J and Logback as `engine-uci-<version>-third-party-sources.zip`.
+
+The artwork on this page and on the release pages is drawn by [`tools/readme_art.py`](tools/readme_art.py) and [`tools/release_card.py`](tools/release_card.py) from committed records, with lettering outlined from the Archivo and Gloock fonts (SIL Open Font License 1.1). Their authors and licences are in [`tools/release_card_assets/`](tools/release_card_assets/README.md) and [NOTICE](NOTICE).
