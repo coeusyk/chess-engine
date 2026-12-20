@@ -56,7 +56,7 @@ Send `uci` for the full option list. `Hash` sizes the transposition table, `Mult
 - **Classical** is the default and works without external files. It scores material, placement, pawn structure, king safety, and other positional features, with different weights by game phase.
 - **NNUE** is optional. It runs a Vex-format `.nnue` network with an integer forward pass: Empyrean I, or another compatible file. Add the Java Vector API module with `java --add-modules jdk.incubator.vector -jar <path-to-jar>` to enable vector processing on supported hardware. A scalar implementation is available.
 
-Empyrean I is not stored in this repository. A jar built with it carries the file as `nnue/empyrean-1.nnue`, together with its licence, and the build refuses any file whose SHA-256 is not `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`:
+Empyrean I is not stored in this repository. A jar built with it carries the file as `nnue/empyrean-1.nnue`, under the jar's GPL-3.0 and `NOTICE`, and the build refuses any file whose SHA-256 is not `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`:
 
 ```bash
 mvn -pl engine-uci -am package -DskipTests -Dvex.networkDir=/path/to/folder/with/empyrean-1.nnue
@@ -112,4 +112,4 @@ Correctness tests, fixed-depth or fixed-node performance checks, and playing-str
 
 ## Licence
 
-Vex is distributed under the GNU General Public License, version 3 ([LICENSE](LICENSE)). The UCI jar also contains SLF4J (MIT, text in [licenses/](licenses/)) and Logback, whose copy in the jar is distributed under the GPL-3.0 as section 3 of its LGPL 2.1 allows. [NOTICE](NOTICE) lists both with their sources. The Empyrean I network is licensed under the MIT licence ([licenses/Empyrean-1-MIT.txt](licenses/Empyrean-1-MIT.txt)).
+Vex is distributed under the GNU General Public License, version 3 ([LICENSE](LICENSE)). The UCI jar also contains SLF4J (MIT, text in [licenses/](licenses/)) and Logback, whose copy in the jar is distributed under the GPL-3.0 as section 3 of its LGPL 2.1 allows. [NOTICE](NOTICE) lists both with their sources. The Empyrean I network (`empyrean-1.nnue`, SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`) is Copyright (c) 2026 Yash Karecha (coeusyk) and is distributed under the GNU General Public License, version 3, like Vex. The programs that trained it are part of this repository, and [NOTICE](NOTICE) lists them with the pinned data and trainer.

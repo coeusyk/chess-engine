@@ -176,9 +176,9 @@ jobs:
             grep -Fxq "$ENTRY" <<< "$ENTRIES" || fail "$JAR has no $ENTRY"
           done
           if [[ -n "$NETWORK_SHA256" ]]; then
-            for ENTRY in nnue/empyrean-1.nnue nnue/Empyrean-1-MIT.txt; do
-              grep -Fxq "$ENTRY" <<< "$ENTRIES" || fail "$JAR has no $ENTRY"
-            done
+            # The network is GPL-3.0 like the rest of the jar (META-INF/LICENSE, NOTICE), so nnue/ holds it alone.
+            NNUE="$(grep '^nnue/.' <<< "$ENTRIES" || true)"
+            [[ "$NNUE" == "nnue/empyrean-1.nnue" ]] || fail "$JAR must carry exactly nnue/empyrean-1.nnue under nnue/, not: ${NNUE:-nothing}"
             BUNDLED="$(unzip -p "$JAR" nnue/empyrean-1.nnue | sha256sum | cut -d' ' -f1)"
             [[ "$BUNDLED" == "$NETWORK_SHA256" ]] || fail "$JAR bundles a network with SHA-256 $BUNDLED, not $NETWORK_SHA256"
           elif grep -q '^nnue/' <<< "$ENTRIES"; then

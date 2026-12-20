@@ -613,3 +613,27 @@
   - anchor `3ce87bd9...` unchanged, network `490f8216...`;
   - 11,227,453 bytes;
   - the trainer bundle verifies, head `d8a6bee2`.
+
+### [2026-12-20] Empyrean I licensed under GPL-3.0; the evaluator check and the distribution merged (Synapse)
+
+**Built:**
+- **#543 merged** into develop as `af49ef2b`, at the head `dfd797b1` that CI passed.
+- **The distribution branch moves the network to GPL-3.0:**
+  - `licenses/Empyrean-1-MIT.txt` and its copy into `nnue/` are removed.
+  - `NOTICE` carries the copyright line "Copyright (c) 2026 Yash Karecha (coeusyk)", GPL-3.0, and the training programs, with the data revision and bullet commit they pin.
+  - The release jar check accepts only the network under `nnue/`.
+  - README and the network page state the licence.
+- **Records:** section 10.9 (decision and corresponding source) and 10.10 (backup commands) of the distribution record, and revision 8 of the plan.
+
+**Decisions Made:**
+- **Owner: GPL-3.0 for the weights, the same designation as Vex** ("version 3", no "or later"). MIT is not approved, and no further comparison was requested. The network's bytes, stored name and SHA-256 are unchanged.
+- **No separate licence file for the network.** The network is under the same licence as the jar, so `META-INF/LICENSE` and `META-INF/NOTICE` cover it. A file beside the network would only repeat them.
+- **The release manifest unchanged.** It never named a licence, and its `source_commit`, `tag` and `network_sha256` already identify the corresponding source and the network.
+- **The weights' preferred form, flagged and not settled.** The `.nnue` is bullet's quantised output, re-encoded unchanged. Further training would start from the float weights in `raw.bin`. If those are the preferred form for modification, redistributors of a bundled release jar would need them as Corresponding Source. Publishing `raw.bin` is the owner's decision before the first bundled release.
+
+**Broke / Fixed:**
+- Nothing broke. The jar check's tests failed first on the MIT requirement and on a jar carrying a leftover MIT file, then passed.
+
+**Measurements:**
+- Backup verification commands, run read-only on the recovery folder at 2026-12-20T07:06:54Z: 20 of 20 OK, `SHA256SUMS` `3ce87bd9...`, network `490f8216...`, 21 files and 11,227,453 bytes, bundle head `d8a6bee2`.
+- Packaging and CI results of the GPL change are in PR #544.

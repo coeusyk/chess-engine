@@ -221,14 +221,7 @@
                         </includes>
                         <targetPath>nnue</targetPath>
                     </resource>
-                    <!-- The network's own licence travels beside it, so the plain build's nnue/** exclude drops both. -->
-                    <resource>
-                        <directory>${project.basedir}/../licenses</directory>
-                        <includes>
-                            <include>Empyrean-1-MIT.txt</include>
-                        </includes>
-                        <targetPath>nnue</targetPath>
-                    </resource>
+                    <!-- The network is GPL-3.0 like the rest of the jar, so META-INF/LICENSE and META-INF/NOTICE cover it. -->
                 </resources>
             </build>
         </profile>

@@ -30,11 +30,20 @@ Logback classic and Logback core 1.4.14
   https://github.com/qos-ch/logback (tag v_1.4.14).
 
 Empyrean I network (only in a jar built with -Dvex.networkDir, where it is
-nnue/empyrean-1.nnue and its licence is nnue/Empyrean-1-MIT.txt)
-  Copyright (c) 2026 coeusyk
-  MIT licence: licenses/Empyrean-1-MIT.txt
+nnue/empyrean-1.nnue)
+  Copyright (c) 2026 Yash Karecha (coeusyk)
+  Distributed under the GNU General Public License, version 3 (LICENSE), like
+  Vex.
   SHA-256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748
   Empyrean I (stored name vex-own-1) was trained by the Vex project with the
   bullet trainer (MIT, Copyright (c) 2023 Jamie Whiting) on evaluations from
   the Lichess evaluations database (CC0 1.0), which were produced with
   Stockfish. Neither bullet nor Stockfish is part of Vex or of any Vex jar.
+  The programs and settings that fetched and prepared the data, trained the
+  network and exported it are part of Vex's source, in
+  docs/engineering/investigations/2026-12-17-first-own-network-data/ (fetch.py,
+  prepare-data.sh, vexnet/, run.py, qualify.sh). They pin the data to revision
+  8c5285259fdbf3218bf2582de9775dd1378f520b of the Hugging Face dataset
+  Lichess/chess-position-evaluations and bullet to commit
+  d8a6bee2654fa47c2ac826a5562d72287d703016 of
+  https://github.com/jw1912/bullet.

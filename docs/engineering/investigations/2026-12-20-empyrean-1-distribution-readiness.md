@@ -180,6 +180,8 @@ Plan revision 7 of `docs/superpowers/plans/2026-12-18-empyrean-1-reliability-inv
 
 ### 10.2 The weights' licence: MIT proposed, no conflict found
 
+**Superseded by 10.9.** The owner chose GPL-3.0 for the weights on 2026-12-20, and MIT was not approved. This section stays as the review that was written. Its finding that no source conflicts holds for GPL-3.0 as well.
+
 The owner prefers MIT for the weights if the provenance and the applicable terms allow it. Each source was read again on 2026-12-20, apart from the two noted at the end:
 
 | Source | What it says | Effect on MIT for the weights |
@@ -356,8 +358,73 @@ The first CI run of this branch also failed on its own (10.4, the bundling refus
 
 Verification after the fixes:
 - `tools.tests.test_release_workflow`: 35 tests. The six new or changed assertions failed on the reviewed workflow and pass now.
-- Full `mvn -B clean verify`, plain and bundled, after the fixes: results in the PR.
+- Full `mvn -B clean verify`, plain and bundled, after the fixes: BUILD SUCCESS both, engine-core 970, engine-uci 174, chess-engine-api 45, engine-tuner 210, with no failures or errors.
 - Real jars of both flavours, built after the fixes: the plain jar is repeatable, and the bundled jar of a non-clean build equals the clean one (10.3).
 - #543: the tools suite runs 985 tests, all OK, with 37 skipped. Real-jar preflight passes all nine cases, the padded value included.
 
 The review was not repeated.
+
+### 10.9 Owner decision: GPL-3.0 for the weights (2026-12-20)
+
+The owner licensed Empyrean I under the GNU General Public License, version 3, the same designation Vex uses: "version 3" with no "or later" clause, as in `README.md` and `NOTICE`. MIT was not approved, and no further comparison of licences was requested. The copyright line is "Copyright (c) 2026 Yash Karecha (coeusyk)". The network file itself is unchanged: the same bytes, the same stored name `vex-own-1`, and the same SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`.
+
+What changed on the distribution branch:
+- `licenses/Empyrean-1-MIT.txt` is removed, and so is the bundling profile's copy of it into `nnue/`. A bundled jar now carries exactly `nnue/empyrean-1.nnue` under `nnue/`, covered by the jar's `META-INF/LICENSE` and `META-INF/NOTICE`.
+- `NOTICE` states the copyright line and GPL-3.0 for the network. It also names the programs that produced it: they are part of Vex's source, with the data revision and the bullet commit they pin.
+- The release workflow's jar check requires that a bundled jar holds exactly the network under `nnue/`. A leftover MIT file, or any other file there, is refused. The tests cover both, and they failed before the change.
+- `README.md` and `docs/architecture/research/nnue/empyrean-1.md` state the licence and the copyright line.
+- The release manifest needed no change, because it never named a licence. Its `source_commit` and `tag` identify the corresponding source, and its `network_sha256` identifies the network.
+
+Statements of 10.2, 10.3 (the `nnue/Empyrean-1-MIT.txt` row), 10.4 (the jar check's licence file) and 10.7 (step 1) that assume MIT no longer hold.
+
+**Corresponding source.** GPL-3.0 section 1 defines source code as "the preferred form of the work for making modifications to it", and section 6 requires anyone who conveys object code to provide the Corresponding Source. For a release jar:
+
+| Part | Corresponding source | Status |
+|---|---|---|
+| Vex | the source archive of the release tag | provided by every tag; `NOTICE` points to it |
+| SLF4J, Logback | sources jars on Maven Central and the upstream tags (10.2) | directions in `NOTICE`, allowed by section 6(d) on a third-party server; the obligation to keep it available stays |
+| The programs that trained the network | `docs/engineering/investigations/2026-12-17-first-own-network-data/` in the tag | provided by the tag |
+| The training data | revision `8c528525...` of the CC0 dataset `Lichess/chess-position-evaluations` | named and checksummed; held by a third party, 44 GB, not copied |
+| The network's weights in their preferred form for modification | open, see below | not published |
+
+The `.nnue` file is bullet's quantised integer output, `final-checkpoint/quantised.bin`, re-encoded by `convert.py` (called from `qualify.sh`) with the weights unchanged. bullet quantised those integers from the float weights in `final-checkpoint/raw.bin` (789,508 bytes). Further training or fine-tuning would start from the float weights, not from the quantised file. On that reading `raw.bin` is the preferred form, and the optimiser state (three files of 789,556 bytes) is what exact resumption needs. Neither is published, and the boundaries of this batch forbid publishing a checkpoint without separate authorization.
+
+**Material obligation, flagged for the owner.** The owner is the only author of the weights and licenses them. The GPL's conditions bind the recipients who redistribute, not the licensor's own distribution of its own work. Anyone who passes on a bundled release jar, however, must convey its Corresponding Source, and can only pass on what the release provides. If the float weights are the preferred form, releasing the bundled jar without them would leave redistributors unable to comply fully. Publishing `raw.bin` (under 1 MB) with any bundled release would close that question, at the cost of publishing a checkpoint. This is an owner decision, needed before the first bundled release. It does not block anything else in this batch. This reading is not legal advice.
+
+### 10.10 Backup commands
+
+The same procedure as section 8, as commands. `SRC` is the recovery folder (`TOOLS\vex-networks\empyrean-1`, reached from WSL under `/mnt/`), and `DEST` is a new folder on the backup medium. All commands run in WSL bash. Nothing here was executed against a backup medium. The verification commands were run read-only against `SRC` on 2026-12-20T07:06:54Z and gave the expected values below.
+
+Copy:
+```bash
+cd "$SRC" && sha256sum -c --quiet SHA256SUMS && echo "source verified"
+mkdir -p "$(dirname "$DEST")" && cp -a "$SRC" "$DEST"
+```
+
+Verify the copy (each line must give the value shown):
+```bash
+cd "$DEST"
+sha256sum -c SHA256SUMS                                        # 20 lines, each OK, no FAILED
+sha256sum SHA256SUMS empyrean-1.nnue                           # 3ce87bd9185e254c... and 490f82163824db48...
+find . -type f -printf '%s\n' | awk '{s+=$1} END {print NR, s}' # 21 11227453
+git bundle verify recipe/bullet-d8a6bee2.bundle                # "records a complete history"
+git bundle list-heads recipe/bullet-d8a6bee2.bundle            # d8a6bee2654fa47c2ac826a5562d72287d703016
+```
+
+A single-file form, for storage that takes one file better than a folder:
+```bash
+cd "$(dirname "$SRC")" && tar -cf "$OUT/empyrean-1-recovery.tar" empyrean-1
+cd "$OUT" && sha256sum empyrean-1-recovery.tar > empyrean-1-recovery.tar.sha256
+# restore: sha256sum -c empyrean-1-recovery.tar.sha256 && tar -xf empyrean-1-recovery.tar, then verify as above
+```
+
+Restore check, on a checkout of develop that includes the distribution branch:
+```bash
+mvn -B -pl engine-core,engine-uci -am clean package -DskipTests -Dvex.networkDir="$DEST"
+printf 'uci\nsetoption name EvalType value NNUE\nisready\nquit\n' \
+  | java --add-modules jdk.incubator.vector -jar engine-uci/target/engine-uci-0.8.1.jar \
+  | grep -E 'NNUE network sha256|readyok'
+# info string NNUE network sha256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748 (bundled)
+# readyok
+```
+The build refuses a file with any other SHA-256 before it packages anything. Storage: 11,227,453 bytes for each copy, and the tar file is a few kilobytes larger. Two copies on two independent media are recommended. The 44 GB of training data stays out of the backup: `recipe/tree.json` and `recipe/fetch.log` pin it file by file to the public revision.

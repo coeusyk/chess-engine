@@ -361,7 +361,7 @@ NETWORK = b"network fixture"
 NETWORK_SHA = hashlib.sha256(NETWORK).hexdigest()
 CLASSES = ("coeusyk/game/chess/uci/UciApplication.class", "coeusyk/game/chess/core/search/Searcher.class")
 LICENCES = ("META-INF/LICENSE", "META-INF/NOTICE", "META-INF/licenses/SLF4J-MIT.txt")
-BUNDLED = {"nnue/empyrean-1.nnue": NETWORK, "nnue/Empyrean-1-MIT.txt": b"MIT"}
+BUNDLED = {"nnue/empyrean-1.nnue": NETWORK}  # GPL-3.0 like the jar: META-INF/LICENSE and NOTICE cover it
 # Answers a UCI session the way the engine does. TEST_ENGINE says what an EvalType=NNUE request gets: the bundled
 # network, a silent fall back to Classical, or the fail-closed exit with status 2.
 FAKE_JAVA = r'''input="$(cat)"
@@ -486,7 +486,8 @@ class NetworkReleaseTests(unittest.TestCase):
             ("plain with a network", (*CLASSES, *LICENCES), BUNDLED, "", False),
             ("bundled", (*CLASSES, *LICENCES), BUNDLED, NETWORK_SHA, True),
             ("bundled, other bytes", (*CLASSES, *LICENCES), dict(BUNDLED, **{"nnue/empyrean-1.nnue": b"other"}), NETWORK_SHA, False),
-            ("bundled without its licence", (*CLASSES, *LICENCES), {"nnue/empyrean-1.nnue": NETWORK}, NETWORK_SHA, False),
+            ("bundled with a leftover MIT licence", (*CLASSES, *LICENCES), dict(BUNDLED, **{"nnue/Empyrean-1-MIT.txt": b"MIT"}), NETWORK_SHA, False),
+            ("bundled with another file", (*CLASSES, *LICENCES), dict(BUNDLED, **{"nnue/other.nnue": b"x"}), NETWORK_SHA, False),
             ("selected but not bundled", (*CLASSES, *LICENCES), None, NETWORK_SHA, False),
         )
         for label, names, extra, network, passes in cases:

@@ -461,6 +461,19 @@ Verification commands: `mvn -B clean verify` (the full reactor, as the release w
 | F7 | done: `a4b8a3ad`, `7b463c68` and, after the review, `dfd797b1` on `infra/match-identity-preflight`, pushed as #543 (not merged); tools suite 985 tests OK, 37 skipped; real-jar preflight 9 cases as required, no games | PR #543 |
 | F8 | done: one Codex review (GPT-6.2 Sol, medium effort, confirmed from the session record) of F4, F5 and F7, ten findings, all confirmed; nine fixed and one narrowed claim kept with its reason, each fix with a test or a direct check, review not repeated; the first CI run's own failure fixed; issues and milestone updated | distribution record, section 10.8 |
 
+## Revision 8 (2026-12-20): GPL-3.0 for the weights, both PRs merged
+
+Approval: the owner's batch of 2026-12-20 that follows revision 7. It licenses Empyrean I under GPL-3.0, the same designation as Vex, with the copyright line "Copyright (c) 2026 Yash Karecha (coeusyk)", and it does not approve MIT. It approves merging #543 and, once verified with CI green, #544. It asks for the backup commands and the tracking updates. Publishing the network, a checkpoint or a backup, and any release, still need separate authorization. No strength research and no match.
+
+| Slice | Done | Evidence |
+|---|---|---|
+| G1 | #543 merged as `af49ef2b` after its head `dfd797b1`, its scope (five files under `tools/`) and its mergeability were checked | PR #543 |
+| G2 | GPL-3.0 on the distribution branch: MIT file and its packaging removed, `NOTICE`, README and network page updated, the jar check holds `nnue/` to the network alone (tests red first), the release manifest unchanged with its reason; the corresponding-source question flagged | distribution record, section 10.9 |
+| G3 | backup commands, dry-run read-only against the recovery folder | distribution record, section 10.10 |
+| G4 | #544 merged once the full verification passed and CI was green; the merge commit is recorded on the PR and in the issues, which were updated | PR #544, issues |
+
+Outstanding after revision 8, all owner decisions: whether to publish `raw.bin` with a bundled release (10.9); the private network location for the release runner; the off-machine backup; authorization to distribute; the release itself.
+
 ## Order and estimate
 
 The three investigations are independent and run in parallel, each in its own scratch area, and write only their own report and data folder. About half a day of work in total, within the CPU budgets above. Results go to the owner with the proposed experiments, and nothing changes in the engine before the owner approves an experiment.
