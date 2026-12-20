@@ -1,27 +1,33 @@
 Vex chess engine
 
 Vex is distributed under the GNU General Public License, version 3. The full
-text is in LICENSE, and in META-INF/LICENSE inside an engine-uci jar.
+text is in LICENSE, and in META-INF/LICENSE inside an engine-uci jar. The
+corresponding source of Vex is the source archive of the release's tag at
+https://github.com/coeusyk/chess-engine.
 
-The engine-uci jar also contains the third-party software below. Each part
-keeps its own licence. Inside a jar, the SLF4J and Logback licence texts are
-under META-INF/licenses/.
+The engine-uci jar also contains the third-party software below. The
+corresponding source of each part is named with it.
 
 SLF4J API 2.0.16
   Copyright (c) 2004-2022 QOS.ch Sarl (Switzerland). All rights reserved.
-  MIT licence: licenses/SLF4J-MIT.txt
+  MIT licence: licenses/SLF4J-MIT.txt (META-INF/licenses/SLF4J-MIT.txt inside
+  a jar).
   Source: https://github.com/qos-ch/slf4j (tag v_2.0.16), and
-  slf4j-api-2.0.16-sources.jar on Maven Central.
+  slf4j-api-2.0.16-sources.jar on Maven Central
+  (https://repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.16/).
 
 Logback classic and Logback core 1.4.14
   Copyright (C) 1999-2023, QOS.ch. All rights reserved.
   Logback's source files offer it under the Eclipse Public License v1.0 or,
   at the licensee's choice, the GNU Lesser General Public License version 2.1.
-  Vex uses Logback under the GNU Lesser General Public License version 2.1:
-  licenses/LGPL-2.1.txt
-  Source: https://github.com/qos-ch/logback (tag v_1.4.14), and
-  logback-classic-1.4.14-sources.jar and logback-core-1.4.14-sources.jar on
-  Maven Central.
+  Section 3 of the LGPL 2.1 lets a copy be distributed under the ordinary GNU
+  General Public License instead, naming a later version. The copy of Logback
+  in an engine-uci jar is distributed under the GNU General Public License,
+  version 3 (LICENSE), like the rest of the jar.
+  Corresponding source of this copy: logback-classic-1.4.14-sources.jar and
+  logback-core-1.4.14-sources.jar on Maven Central
+  (https://repo1.maven.org/maven2/ch/qos/logback/), and
+  https://github.com/qos-ch/logback (tag v_1.4.14).
 
 Empyrean I network (only in a jar built with -Dvex.networkDir, where it is
 nnue/empyrean-1.nnue and its licence is nnue/Empyrean-1-MIT.txt)

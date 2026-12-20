@@ -78,7 +78,7 @@ An explicit NNUE request always fails closed: if the network named in `EvalFile`
 Empyrean I is an option, and Classical stays the default, because the network failed two of its registered qualification gates. The figures below were measured on the qualified jar and are explained in the [adoption recommendation](docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md).
 
 - **Strength.** It scored 164 wins, 14 draws and 22 losses against Classical in 200 games at 20+0.2 on the same jar (+308 Elo, self-play). Against two other engines at 10+0.1 it scored 0.42 points per game more than v0.8.1's Classical. These are one-thread matches at short time controls, not a rating.
-- **Missed mates.** It misses some short forced mates that Classical finds. In one recorded position its move turns a forced mate in 3 into a draw. In another, Classical finds a mate in 2 and the network's move keeps only a mate in 5. Prefer Classical for mate finding and puzzle analysis.
+- **Missed mates.** It misses some short forced mates that Classical finds. In one recorded position its move gives up a forced mate in 3: Stockfish 19 scores the position after it 0.00 at depth 55. In another, Classical finds a mate in 2 and the network's move keeps only a mate in 5. Prefer Classical for mate finding and puzzle analysis.
 - **Memory.** Each engine process uses about 53 MiB more at its peak, measured at `Hash` 64 with one thread. Every process that runs the network pays it, so a tournament or match with several engine processes at once pays it several times. On a machine with little free memory, use Classical or run fewer processes at once.
 - **Speed.** It searches about 0.86 times as many nodes per second as Classical.
 - **Failure.** A failed explicit request ends the engine with status 2 and never plays Classical in its place. A GUI shows that as the engine stopping, with the reason in an `info string` line.
@@ -112,4 +112,4 @@ Correctness tests, fixed-depth or fixed-node performance checks, and playing-str
 
 ## Licence
 
-Vex is distributed under the GNU General Public License, version 3 ([LICENSE](LICENSE)). The UCI jar also contains SLF4J (MIT) and Logback (used under the GNU LGPL 2.1). [NOTICE](NOTICE) lists them, and their licence texts are in [licenses/](licenses/). The Empyrean I network is licensed under the MIT licence ([licenses/Empyrean-1-MIT.txt](licenses/Empyrean-1-MIT.txt)).
+Vex is distributed under the GNU General Public License, version 3 ([LICENSE](LICENSE)). The UCI jar also contains SLF4J (MIT, text in [licenses/](licenses/)) and Logback, whose copy in the jar is distributed under the GPL-3.0 as section 3 of its LGPL 2.1 allows. [NOTICE](NOTICE) lists both with their sources. The Empyrean I network is licensed under the MIT licence ([licenses/Empyrean-1-MIT.txt](licenses/Empyrean-1-MIT.txt)).

@@ -6,6 +6,9 @@ on:
       # none: the Classical-only jar. empyrean-1: the same jar with Empyrean I bundled, fetched from the private
       # location in the EMPYREAN_NETWORK_URL secret and accepted only if its SHA-256 is the one engine-uci/pom.xml pins.
       # Classical stays the default evaluator in both.
+      # A run with empyrean-1 distributes the network: the build job uploads the jar as an Actions artifact, which any
+      # signed-in GitHub user can download from this public repository for the artifact's retention, before and
+      # whether or not the draft is published. Start such a run only once distributing the network is authorized.
       network:
         description: Network to bundle in the jar
         type: choice
@@ -127,9 +130,13 @@ jobs:
             exit 1
           fi
           mkdir -p "$RUNNER_TEMP/network"
-          # The URL is not trusted for content: the build refuses any file whose SHA-256 is not the pinned one.
-          curl --fail --silent --show-error --location --proto =https --max-filesize 1048576 \
-            --output "$RUNNER_TEMP/network/empyrean-1.nnue" "$NETWORK_URL"
+          # The URL is not trusted for content: the build refuses any file whose SHA-256 is not the pinned one. It reaches
+          # curl on standard input, not on its command line, and a failure is reported without curl's own message.
+          if ! printf 'url = "%s"\n' "$NETWORK_URL" | curl --config - --fail --silent --location --proto =https \
+              --max-filesize 1048576 --output "$RUNNER_TEMP/network/empyrean-1.nnue"; then
+            echo "Fetching empyrean-1.nnue from EMPYREAN_NETWORK_URL failed." >&2
+            exit 1
+          fi
 
       - name: Build and verify all modules
         shell: bash
@@ -138,7 +145,8 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -n "$NETWORK_SHA256" ]]; then
-            # Fails at validate, before any test, if the file is missing or is not the pinned network.
+            # engine-uci's validate refuses a missing file or one that is not the pinned network, before engine-uci's
+            # tests and packaging (engine-core is built and tested first).
             mvn -B clean verify -Dvex.networkDir="$RUNNER_TEMP/network"
           else
             mvn -B clean verify
@@ -164,7 +172,7 @@ jobs:
           unzip -p "$JAR" META-INF/MANIFEST.MF | tr -d '\r' | grep -Fxq 'Main-Class: coeusyk.game.chess.uci.UciApplication'
           ENTRIES="$(unzip -Z1 "$JAR")"
           for ENTRY in coeusyk/game/chess/uci/UciApplication.class coeusyk/game/chess/core/search/Searcher.class \
-                       META-INF/LICENSE META-INF/NOTICE META-INF/licenses/LGPL-2.1.txt META-INF/licenses/SLF4J-MIT.txt; do
+                       META-INF/LICENSE META-INF/NOTICE META-INF/licenses/SLF4J-MIT.txt; do
             grep -Fxq "$ENTRY" <<< "$ENTRIES" || fail "$JAR has no $ENTRY"
           done
           if [[ -n "$NETWORK_SHA256" ]]; then
@@ -426,6 +434,7 @@ jobs:
               matches = [r for r in pages(f"{repo}/releases") if r["tag_name"] == tag]
               require(len(matches) <= 1, "Multiple releases match the tag")
               release_files = set(expected) - {"release-notes.md"}
+              manifest_name = f"release-manifest-{manifest['version']}.json"
               if matches:
                   release = matches[0]
                   require(release["draft"] is True, "A published release already exists")
@@ -433,8 +442,10 @@ jobs:
                   assets = pages(f"{repo}/releases/{release_id}/assets")
                   require(len({a['name'] for a in assets}) == len(assets), "Duplicate draft asset names")
                   require({a['name'] for a in assets} <= release_files, "Unexpected draft assets require manual review")
+                  # The manifest is uploaded first, so a draft with assets but no manifest was not made by this workflow.
+                  require(not assets or manifest_name in {a['name'] for a in assets}, "A draft with assets but no manifest requires manual review")
                   for asset in assets:
-                      if asset["name"] == f"release-manifest-{manifest['version']}.json":
+                      if asset["name"] == manifest_name:
                           previous = json.loads(api(f"{repo}/releases/assets/{asset['id']}", binary=True))
                           require(all(previous.get(k) == manifest[k] for k in ("version", "tag", "source_commit", "minimum_java_version", "artifact", "network_sha256")), "Existing draft has different source provenance")
                   require_draft(repo, release_id, tag)
@@ -448,7 +459,9 @@ jobs:
                       "name": f"Vex Chess Engine {tag}", "body": notes, "draft": True,
                   })
                   release_id = release["id"]
-              for name in sorted(release_files):
+              # Manifest first: an interrupted run then always leaves the draft's provenance, network included, for the
+              # retry to compare before it replaces the jar.
+              for name in [manifest_name, *sorted(release_files - {manifest_name})]:
                   require_draft(repo, release_id, tag)
                   verify_tag(repo, manifest)
                   subprocess.run(["gh", "release", "upload", tag, str(directory / name), "--clobber"], check=True)

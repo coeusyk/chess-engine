@@ -43,7 +43,8 @@
             <resource>
                 <directory>src/main/resources</directory>
             </resource>
-            <!-- Every jar carries the GPL-3.0 text, the NOTICE and the licence texts of the shaded libraries. -->
+            <!-- Every jar carries the GPL-3.0 text, the NOTICE and SLF4J's MIT text. Logback's copy is distributed under
+                 the GPL-3.0 (NOTICE), so LICENSE covers it. -->
             <resource>
                 <directory>${project.basedir}/..</directory>
                 <includes>
@@ -56,7 +57,6 @@
                 <directory>${project.basedir}/../licenses</directory>
                 <includes>
                     <include>SLF4J-MIT.txt</include>
-                    <include>LGPL-2.1.txt</include>
                 </includes>
                 <targetPath>META-INF/licenses</targetPath>
             </resource>
@@ -87,6 +87,15 @@
                              The flag ordering through UciApplication.main is tested in child JVMs. -->
                         <vex.nodeAccounting>true</vex.nodeAccounting>
                     </systemPropertyVariables>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <configuration>
+                    <!-- Copy every time: the bundling check hashes the source file, so a newer, different copy already in
+                         target/classes/nnue must not be kept and packaged instead. -->
+                    <overwrite>true</overwrite>
                 </configuration>
             </plugin>
             <plugin>

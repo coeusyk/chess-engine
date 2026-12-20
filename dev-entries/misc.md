@@ -549,13 +549,13 @@
 **Built:**
 - **#541 merged into develop** as `ea4ea189`, with a merge commit pinned to the reviewed head `9b354335`. Post-merge CI on develop passed. The merged branches were deleted after the ancestry check: `fix/empyrean-output-layer-v8`, `feat/empyrean-bundled-packaging` and `fix/empyrean-reliability`.
 - **Branch `infra/empyrean-distribution`:**
-  - `NOTICE` and `licenses/`: SLF4J's MIT text, the LGPL 2.1 text, and the proposed MIT licence of the weights.
+  - `NOTICE` and `licenses/`: SLF4J's MIT text and the proposed MIT licence of the weights. `NOTICE` names the corresponding source of each shaded library.
   - The licence material is in every UCI jar, and the network's licence is beside the network in a bundled jar.
   - The jars are reproducible.
   - The release workflow has an opt-in bundled route.
   - A CI step checks the bundling refusals and the licence entries.
   - The README describes the opt-in and its costs.
-- **#543, the evaluator check:** `a4b8a3ad` pins the network of an NNUE side and lets a Classical side on a jar without a network be checked on its own evaluator. `7b463c68` limits that exception to an engine that ended on its own.
+- **#543, the evaluator check:** `a4b8a3ad` pins the network of an NNUE side and lets a Classical side on a jar without a network be checked on its own evaluator. `7b463c68` limits that exception to an engine that ended on its own. `dfd797b1`, after the review, reads `EvalType` as Vex does and limits the exception to a non-zero exit.
 - **Records:**
   - the owner's decisions in the policy and recommendation records;
   - section 10 of the distribution record;
@@ -573,13 +573,15 @@
   - An MIT file may sit inside the GPL-3.0 jar, because GPL-3.0 section 7(b) allows keeping its notice.
   - The copyright line is drafted with the account that owns the repository, and the owner confirms it.
   - The alternatives were GPL-3.0 (copyleft for derived networks, with an unclear source duty for weights) and CC0 (no attribution).
-- **Logback under the LGPL 2.1.** Its section 3 lets a copy be used under the GPL. Of the two licences Logback offers, LGPL 2.1 is the one this reading confirmed against the jar's GPL-3.0.
+- **Logback's copy distributed under the GPL-3.0.** Logback offers EPL v1.0 or LGPL 2.1. Section 3 of the LGPL 2.1 lets a copy be distributed under the ordinary GPL, provided its notices say so. `NOTICE` says so and names the corresponding source on Maven Central. The first draft shipped the LGPL text and kept the LGPL terms, which the review found incomplete: they would have required relinking material under section 6.
 - **One release jar, opt-in network.**
   - A release keeps the asset name `engine-uci-<version>.jar`, and the manifest's `network_sha256` says whether it holds the network. The bundled jar behaves like the plain one until NNUE is requested, so a second jar would add no capability.
   - The runner fetches the file from a private HTTPS location named only by the secret `EMPYREAN_NETWORK_URL`. The URL is not trusted for content: the POM's pinned hash is the single source and refuses any other file.
   - Committing the file was not chosen: it would publish the network in the history for good, which needs the owner's decision.
-- **The evaluator check.** A Classical side's network arm may be unavailable only when the engine ends on its own without `readyok`. A timeout or a failed start still refuses the run. Every NNUE side needs a pinned hash. A real run showed that a one-byte-corrupted `EvalFile` still loads, so only the pin catches it.
+- **The evaluator check.** A Classical side's network arm may be unavailable only when the engine ends on its own without `readyok` and with a non-zero status. A timeout, a failed start or a status-0 exit still refuses the run. Every NNUE side needs a pinned hash. A real run showed that a one-byte-corrupted `EvalFile` still loads, so only the pin catches it.
 - **`StrictNnue` left in place.** Retiring it would also change the launchers that send it, so it belongs in its own change.
+- **A bundled release run is itself distribution.** The build job's Actions artifact of a public repository can be downloaded for 7 days, before any draft is published. The artifact stays, because the publish job verifies exactly the bytes the build made, and the workflow input says the run needs the owner's authorization.
+- **The README states MIT as the weights' licence.** It describes the state once the distribution PR merges, and merging it adopts MIT. The review asked for "proposed". That wording would be wrong after the merge.
 
 **Broke / Fixed:**
 - **Builds were not reproducible.** Two clean builds of one commit gave different jars (`eee6e81f...`, `19f808aa...`). The causes were the default `maven-jar-plugin` 2.4, which predates `project.build.outputTimestamp`, and shade 3.5.1, which `check-buildplan` flagged.
@@ -589,6 +591,8 @@
   - Logback 1.4.14's headers name EPL v1.0.
 - **The first harness change** recorded any failure of a Classical side's network arm as unavailable, a 60-second timeout included. Fixed in `7b463c68`, with a red test for the timeout and for a failed start.
 - **The first corrupted-network check** wrote a zero over byte 1,000, which was already zero, so the file was unchanged and the build accepted it. The check was rerun with `0x5a`, and the hash changed and was refused.
+- **The first CI run of the distribution branch failed** in its own new step. `mvn -pl engine-uci -am validate` on a clean runner cannot resolve engine-core, because a validate-only reactor produces no engine-core jar, so the refusal never ran. The step now runs `compile`. The failure and the fix were both reproduced locally against a Maven repository without the project's own artifacts.
+- **The independent review** (Codex, GPT-6.2 Sol, medium effort, confirmed from the session record) found ten defects, all confirmed. Fixed: the Logback notice; the draft identity (manifest uploaded first); a stale staged network in non-clean builds (`overwrite`); the URL in curl's arguments; the missing wiring tests; and in #543 the padded `EvalType` and the `quit`-driven exit. The rest were wording. Disposition in section 10.8 of the distribution record.
 
 **Measurements:**
 - **#541 before the merge:**
@@ -596,14 +600,14 @@
   - none of the rejected `2407f24f`, `e68ae600`, `3e0e4daa`, `d2117c2a` or `b0591ede` in its ancestry;
   - `git merge-tree` clean, and CI green on the head;
   - a plain jar from the head defaults to Classical and plays, and `EvalType=NNUE` ends with status 2 and no move.
-- **Reproducible jars** (WSL OpenJDK 21.0.13, Maven 3.8.7): three clean builds each give plain `53ee332312a0793d...` and bundled `12c0589b31956b10...`. A plain build over a stale bundled `target/` gives the same plain hash.
+- **Repeatable jars** on this host (WSL OpenJDK 21.0.13, Maven 3.8.7, LF checkout): three clean builds each give plain `53ee332312a0793d...` and bundled `12c0589b31956b10...`. A plain build over a stale bundled `target/` gives the same plain hash. After the review fixes, two clean plain builds give `f04ec605950d2ea9...`. A clean bundled build and a non-clean bundled build over a planted, newer, altered copy give the same `a70c9ed7689a6e2f...`, with the network at `490f8216...`. Byte identity with another JDK or checkout was not tested.
 - **Full reactor `mvn -B clean verify`**, plain and with `-Dvex.networkDir`: BUILD SUCCESS both. engine-core 970, engine-uci 174, chess-engine-api 45, engine-tuner 210, with no failure or error. With the network, `StrictNnueIntegrationTest` runs `theBundledNetworkLoadsWithItsChecksum` and skips its 4 plain-only tests. Without it, the reverse.
-- **Release workflow tests:** 33 of 33. The new ones gave 11 failures and 5 errors before the change. The workflow's jar-check and smoke-test scripts pass on the real jars of their own flavour and refuse the other flavour.
+- **Release workflow tests:** 33 of 33 at first. The new ones gave 11 failures and 5 errors before the change. After the review there are 35, and the six new or changed assertions failed on the reviewed workflow. The workflow's jar-check and smoke-test scripts pass on the real jars of their own flavour and refuse the other flavour.
 - **Harness:**
-  - tools suite 981 tests, OK, 37 skipped;
-  - the two modules hold 106 tests;
-  - a real-jar preflight of 8 cases, no games: Classical on a plain jar passes with the contrast recorded unavailable, and NNUE with the right pin passes;
-  - a wrong pin, no pin, no network, a corrupted `EvalFile` (`99445dff...`) and a missing `EvalFile` are refused.
+  - tools suite 985 tests after `dfd797b1`, OK, 37 skipped;
+  - the two modules hold 110 tests;
+  - a real-jar preflight of 9 cases, no games: Classical on a plain jar passes with the contrast recorded unavailable (exit status 2), and NNUE with the right pin passes;
+  - a wrong pin, a wrong pin behind `EvalType=NNUE ` with a trailing space, no pin, no network, a corrupted `EvalFile` (`99445dff...`) and a missing `EvalFile` are refused.
 - **Recovery folder,** 2026-12-20T06:15:02Z:
   - 20 of 20 OK;
   - anchor `3ce87bd9...` unchanged, network `490f8216...`;

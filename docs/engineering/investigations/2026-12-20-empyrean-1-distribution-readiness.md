@@ -196,9 +196,21 @@ Not read: the trainer's Rust dependencies and the CUDA terms, which were used on
 Proposal, as drafted in `licenses/Empyrean-1-MIT.txt`: the weights `empyrean-1.nnue` (SHA-256 `490f8216...b8748`) under the MIT licence, "Copyright (c) 2026 coeusyk". Questions the owner still has to settle, none of them a conflict:
 1. **The copyright line.** The draft names the GitHub account that owns the repository. A legal name or "the Vex authors" would also work.
 2. **Copyright in weights.** Whether trained weights are protected by copyright at all differs between jurisdictions. The MIT text still grants permission and disclaims warranty either way.
-3. **The training checkpoint.** The final checkpoint and its optimiser state are not published. Someone who redistributes a bundled jar owes the GPL-3.0 source of its GPL parts. The network inside it is separately licensed under MIT, so this reading does not treat the network as object code that needs source. Publishing the checkpoint would remove any doubt. It is a separate owner decision and is not needed for MIT.
+3. **The training checkpoint, and the network as separate material.** The final checkpoint and its optimiser state are not published. Someone who redistributes a bundled jar owes the Corresponding Source of the jar's GPL parts (GPL-3.0 section 6). This reading treats the network as separate material on these grounds:
+   - it is a data file, under its own MIT licence;
+   - it is not built from the GPL sources;
+   - the program reads it as input;
+   - other programs can read it too;
+   - it travels inside the jar in the form in which it is used and changed.
 
-Logback is offered under EPL v1.0 or LGPL 2.1. Vex takes it under the LGPL 2.1, because section 3 of that licence lets a copy be used under the GPL instead (`licenses/LGPL-2.1.txt`), and the jar as a whole is distributed under the GPL-3.0. The EPL branch was not needed, and its compatibility was not assessed.
+   GPL-3.0 does not settle that reading for model weights, and the reading is not legal advice. Publishing the final checkpoint would remove any doubt about a "preferred form for making modifications". That is a separate owner decision and is not needed for MIT.
+
+**Logback, revised after the independent review (10.8).** Logback is offered under EPL v1.0 or LGPL 2.1. The first draft of this section took it under the LGPL 2.1 and shipped the LGPL text, while citing section 3 of that licence. Section 3 lets a copy be distributed under the ordinary GPL instead, with a later version named, but it requires the copy's notices to say so. The jar now does that:
+- `NOTICE` states that the copy of Logback in an engine-uci jar is distributed under the GPL-3.0 through LGPL 2.1 section 3, like the rest of the jar.
+- `NOTICE` names the corresponding source: the sources jars on Maven Central and the `v_1.4.14` tag.
+- The LGPL text was removed from the repository and the jar.
+
+GPL-3.0 section 6(d) allows the Corresponding Source to sit on a third-party server, with clear directions next to the object code, and it leaves the distributor obliged to keep it available. Relying on Maven Central meets the first part. Attaching the SLF4J and Logback sources jars to each release would remove the reliance on a third party. That is an option for the owner, not a gap. The EPL branch was not used, and its compatibility was not assessed. Every earlier published Vex jar shaded Logback with no notice at all, so the question is not new with Empyrean I.
 
 ### 10.3 Licence material and reproducible jars
 
@@ -209,38 +221,45 @@ Built on branch `infra/empyrean-distribution`:
 | `META-INF/LICENSE` | the repository's GPL-3.0 text | yes | yes |
 | `META-INF/NOTICE` | `NOTICE`: the third-party parts, their licences and source locations, and the network's attribution | yes | yes |
 | `META-INF/licenses/SLF4J-MIT.txt` | SLF4J's MIT text, the same words as its jar's `META-INF/LICENSE.txt` | yes | yes |
-| `META-INF/licenses/LGPL-2.1.txt` | the LGPL 2.1 text | yes | yes |
 | `nnue/empyrean-1.nnue` | the network | no | yes |
 | `nnue/Empyrean-1-MIT.txt` | the network's MIT licence | no | yes |
 | `META-INF/LICENSE.txt` | SLF4J's MIT text, unattributed | removed by a shade filter | removed |
 
-The network's licence sits under `nnue/`, so the existing exclude for plain builds drops it together with the network. A plain build over a stale bundled `target/` carries neither, and its jar is byte-identical to a clean plain build.
+The network's licence sits under `nnue/`, so the existing exclude for plain builds drops it together with the network. A plain build over a stale bundled `target/` carries neither, and its jar is byte-identical to a clean plain build. The resources plugin copies with `overwrite` on, so a newer, different file already in `target/classes/nnue/` is replaced and never packaged: a staged copy with byte 1,000 changed and a time stamp an hour ahead was replaced in a build without `clean`, and that jar equals the clean one. The plugin's default (`overwrite` false) keeps a newer destination, as the review pointed out. That was not reproduced here before the change.
 
-Reproducible jars: `project.build.outputTimestamp` in the parent POM, `maven-jar-plugin` 3.4.2 and `maven-resources-plugin` 3.3.1 pinned (Maven's defaults, 2.4 and 2.6, predate the property), and `maven-shade-plugin` 3.6.0. `maven-artifact-plugin` `check-buildplan` flagged shade 3.5.1, which needs at least 3.5.3. Before the change, two clean builds gave different jars. After it, on WSL OpenJDK 21.0.13 with Maven 3.8.7:
+Reproducible jars: `project.build.outputTimestamp` in the parent POM, `maven-jar-plugin` 3.4.2 and `maven-resources-plugin` 3.3.1 pinned (Maven's defaults, 2.4 and 2.6, predate the property), and `maven-shade-plugin` 3.6.0. `maven-artifact-plugin` `check-buildplan` flagged shade 3.5.1, which needs at least 3.5.3. Before the change, two clean builds gave different jars. After it, repeated builds on this host (WSL, OpenJDK 21.0.13, Maven 3.8.7, LF checkout) gave the same jar each time:
 
-| Jar | SHA-256 in each of three clean builds |
+| Jar (head after the review fixes) | SHA-256 |
 |---|---|
-| plain | `53ee332312a0793d...` |
-| bundled | `12c0589b31956b10...` |
+| plain, two clean builds | `f04ec605950d2ea9...` |
+| bundled, one clean and one non-clean build | `a70c9ed7689a6e2f...` |
 
-The bundled jar's `nnue/empyrean-1.nnue` is `490f8216...b8748`. A build with another JDK can still differ, because the compiled classes depend on `javac`. The release manifest therefore records the jar's hash, and the runner's JDK is Temurin 21.
+Before the review fixes, three builds each gave plain `53ee3323...` and bundled `12c0589b...`. The bundled jar's `nnue/empyrean-1.nnue` is `490f8216...b8748`. This shows repeatability on one setup, not byte identity everywhere:
+- The compiled classes depend on the JDK.
+- Text files such as `LICENSE` take the checkout's line endings.
+- The release runner's Temurin 21 floats with its patch release.
+
+The release manifest therefore records the jar's own hash.
 
 ### 10.4 The release route
 
 `.github/workflows/release.yml` gains a `network` input with the choices `none` (the default) and `empyrean-1`:
-- **`none`**: the release is the Classical-only jar, built as before. The jar check now also requires the four licence entries and refuses any `nnue/` entry.
+- **`none`**: the release is the Classical-only jar, built as before. The jar check now also requires the three licence entries and refuses any `nnue/` entry.
 - **`empyrean-1`**:
   - The build job reads the pinned hash from the bundling profile of `engine-uci/pom.xml`.
-  - It fetches the file over HTTPS from the private location in the repository secret `EMPYREAN_NETWORK_URL`, with no other step seeing the secret, a 1 MiB size cap, and a hard failure when the secret is empty.
-  - It builds with `-Dvex.networkDir`, so the POM refuses a missing or different file before any test runs, and the bundled-network test runs inside `mvn clean verify`.
+  - It fetches the file over HTTPS from the private location in the repository secret `EMPYREAN_NETWORK_URL`, with no other step seeing the secret, a 1 MiB size cap, and a hard failure when the secret is empty. The URL reaches curl on standard input (`--config -`), not on its command line, and a failed download is reported without curl's own message.
+  - It builds with `-Dvex.networkDir`. engine-uci's validate refuses a missing or different file before engine-uci's tests and packaging. engine-core is built and tested before that, in the same reactor. The bundled-network test runs inside `mvn clean verify`.
   - The jar check requires `nnue/empyrean-1.nnue` with the pinned hash and `nnue/Empyrean-1-MIT.txt`.
 - **Smoke test, both flavours.** Two fresh engines. On the defaults, Classical must be the advertised default and play a move without loading a network. With `EvalType=NNUE`, a bundled jar must print `info string NNUE network sha256 <pinned> (bundled)`, answer `readyok` and play. A plain jar must end with status 2 and a reason and play nothing.
-- **Manifest.** The release manifest gains `network_sha256` (null for `none`). The publish job holds the manifest to the build's value and refuses to resume a draft built with another network.
+- **Manifest.**
+  - The release manifest gains `network_sha256` (null for `none`), and the publish job holds it to the build's value.
+  - The publish job uploads the manifest first. A retry therefore always finds the draft's provenance, network included, before it replaces the jar.
+  - It refuses to resume a draft built with another network, and a draft that has assets but no manifest.
 - **Asset names** are unchanged: a release carries one `engine-uci-<version>.jar`, and its manifest says whether a network is inside.
 
-The workflow publishes nothing by itself. It still ends in a draft that the maintainer publishes. Running it with `empyrean-1` and then publishing the draft would distribute the network, which needs the owner's authorization.
+**A run with `empyrean-1` distributes the network.** The build job hands the jar to the publish job as an Actions artifact, kept for 7 days. GitHub lets any signed-in user download the artifacts of a public repository, so the network is downloadable from the moment the build job finishes, before and whether or not the draft is published (finding 1 of the review, 10.8). The workflow input says so, and such a run needs the owner's authorization to distribute. The draft itself still waits for the maintainer to publish it.
 
-CI (`.github/workflows/ci.yml`) cannot build a bundled jar, because the file is not in the repository. A new step checks the plain jar's licence entries and the absence of `nnue/`, and runs the bundling profile's validation twice: once with no file, refused with "does not exist", and once with a 394,828-byte file of zeros, refused with "is not the network the jar must carry".
+CI (`.github/workflows/ci.yml`) cannot build a bundled jar, because the file is not in the repository. A new step checks the plain jar's licence entries and the absence of `nnue/`, and runs the bundling profile twice: once with no file, refused with "does not exist", and once with a 394,828-byte file of zeros, refused with "is not the network the jar must carry". It runs `compile`, not `validate`. On a clean runner engine-uci's validate check needs engine-core from the reactor, and a validate-only reactor produces nothing. The first CI run of this branch failed on exactly that, reporting "failed for another reason". The same failure and the fix were reproduced locally with a Maven repository that holds none of the project's own artifacts.
 
 Tests: `tools/tests/test_release_workflow.py` runs the workflow's own step scripts with stub commands. It covers the input, the selection, the secret-only fetch, the conditional build, the jar check (7 cases), the smoke test (7 cases, among them a silent fall back and a different network), the manifest and publisher (4 cases), and the CI step (4 cases). Every new test failed before the workflow change (11 failures and 5 errors), and 33 of 33 pass after it.
 
@@ -303,8 +322,42 @@ Repeat the check after every copy or media change, and note the date. Nothing wa
 Engineering work for the opt-in is complete on two open PRs: the distribution branch and the evaluator check (#543). What remains is decisions and the release itself:
 1. **Licence.** Confirm MIT for the weights and the copyright line (10.2), or choose another licence. The files change in one place each.
 2. **Merge the distribution PR** into develop.
-3. **Network source for the runner.** Choose a private HTTPS location for `empyrean-1.nnue` and set `EMPYREAN_NETWORK_URL`. Alternatively, build the bundled jar locally with the same command and attach it to the draft by hand.
-4. **Authorization to distribute.** A release with the network makes the file public for good, because anyone can extract it from the jar.
+3. **Network source for the runner.** Choose a private HTTPS location for `empyrean-1.nnue` and set `EMPYREAN_NETWORK_URL`. Attaching a locally built jar to a draft by hand would bypass the checksum file, the manifest and the publisher's checks, so the workflow is the route.
+4. **Authorization to distribute.** It is needed before the workflow is run with `empyrean-1`, because the run's Actions artifact already makes the network downloadable (10.4). A release with the network makes the file public for good, because anyone can extract it from the jar.
 5. **The release itself.** A version, a `CHANGELOG.md` section that states the opt-in and its costs (the release workflow refuses a release without one), the release commit on `master`, a tag, a run with `network: empyrean-1`, and review and publication of the draft.
 
 The failed tactical and memory gates are accepted trade-offs for the opt-in (`2026-12-20-empyrean-1-adoption-policies.md`, owner decisions). They block only a change of default.
+
+### 10.8 Independent review
+
+One read-only review by Codex covered this branch at `5ea064e2` and the evaluator check's commits `a4b8a3ad` and `7b463c68` (#543). The session record confirms GPT-6.2 Sol at medium effort. The review returned ten findings. Its confirmations are not repeated here:
+- the jar check;
+- the publisher's digest binding;
+- the CI refusals;
+- the pipe handling of the smoke test;
+- the SLF4J and Logback notices;
+- the GPL section 2 reading;
+- the README figures.
+
+The first CI run of this branch also failed on its own (10.4, the bundling refusals), and that is fixed with the findings.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | high: a run with `empyrean-1` exposes the bundled jar as a 7-day Actions artifact of a public repository, before any draft is published | Confirmed. The release route keeps the artifact, because the publish job verifies exactly the bytes the build job made. The workflow input and 10.4 now say that such a run distributes the network, so it needs the owner's authorization first (10.7, step 4) |
+| 2 | high: the jar used Logback under the LGPL 2.1 without its section 3 notice change or section 6 relinking material | Confirmed. The copy is now distributed under the GPL-3.0 through section 3, which `NOTICE` states together with the corresponding source. The LGPL text was removed (10.2) |
+| 3 | medium (#543): `EvalType=NNUE ` with a trailing space escaped the network pin | Confirmed and fixed in `dfd797b1` on #543 |
+| 4 | medium: an interrupted draft could be resumed with the other flavour, because the manifest was uploaded last; the "attach by hand" route skipped every check | Confirmed. The manifest is now uploaded first, a draft with assets but no manifest is refused, and the hand route is withdrawn (10.4, 10.7) |
+| 5 | medium (#543): the probe sends `isready` and `quit` together, so an arm that obeys only `quit` was recorded unavailable | Confirmed and fixed in `dfd797b1`: only a non-zero exit counts, and the hash is read only before `readyok` |
+| 6 | medium: a build without `clean` could package a newer, different network already in `target/classes` | Confirmed against the plugin's documented default. `overwrite` is now on, and a planted newer copy was replaced (10.3) |
+| 7 | medium: no test held the selection, build output and publisher together | Confirmed. A test now checks the hash's path through every step and into the publisher, and another refuses a draft of another network |
+| 8 | low: the network's URL was visible in curl's arguments | Confirmed. It now reaches curl on standard input, and a failure prints no curl message |
+| 9 | low: "before any test" overstated the bundling check | Confirmed and reworded: engine-core is built and tested first |
+| 10 | low: three claims too broad (repeatable jars everywhere; the mate in 3 "turned into a draw"; the README stating MIT as decided) | The first two are narrowed (10.3, README). The third was kept. The README describes the state after this branch merges, and merging it adopts MIT for the weights. The PR says so, and a different licence would have to be chosen before the merge |
+
+Verification after the fixes:
+- `tools.tests.test_release_workflow`: 35 tests. The six new or changed assertions failed on the reviewed workflow and pass now.
+- Full `mvn -B clean verify`, plain and bundled, after the fixes: results in the PR.
+- Real jars of both flavours, built after the fixes: the plain jar is repeatable, and the bundled jar of a non-clean build equals the clean one (10.3).
+- #543: the tools suite runs 985 tests, all OK, with 37 skipped. Real-jar preflight passes all nine cases, the padded value included.
+
+The review was not repeated.

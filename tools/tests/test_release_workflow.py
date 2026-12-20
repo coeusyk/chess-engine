@@ -283,7 +283,7 @@ class BundleTests(unittest.TestCase):
         remote.fail_upload = 2
         with self.assertRaises(subprocess.CalledProcessError): self.publish(remote)
         self.assertTrue(remote.release["draft"])
-        self.assertEqual(len(remote.assets), 1)
+        self.assertEqual(list(remote.assets), ["release-manifest-0.6.0.json"])  # the manifest goes first
         remote.fail_upload = None
         self.publish(remote)
         self.assertEqual(len(remote.assets), 3)
@@ -306,6 +306,20 @@ class BundleTests(unittest.TestCase):
                     remote.release = {"id": 1, "tag_name": "v0.6.0", "draft": True}
                     remote.duplicate = True
                 with self.assertRaises((RuntimeError, subprocess.CalledProcessError)): self.publish(remote)
+                self.assertEqual(remote.mutations, 0)
+
+    def test_a_draft_of_another_network_or_without_a_manifest_is_not_resumed(self):
+        other = json.loads((self.directory / "release-manifest-0.6.0.json").read_text())
+        other["network_sha256"] = "b" * 64
+        for case in ("another network", "assets without a manifest"):
+            with self.subTest(case=case):
+                remote = self.github()
+                remote.release = {"id": 1, "tag_name": "v0.6.0", "draft": True}
+                if case == "another network":
+                    remote.add("release-manifest-0.6.0.json", json.dumps(other).encode())
+                else:
+                    remote.add("engine-uci-0.6.0.jar", b"a jar of unknown provenance")
+                with self.assertRaisesRegex(RuntimeError, "different source provenance|no manifest"): self.publish(remote)
                 self.assertEqual(remote.mutations, 0)
 
     def test_annotated_tag_is_peeled(self):
@@ -346,7 +360,7 @@ class BundleTests(unittest.TestCase):
 NETWORK = b"network fixture"
 NETWORK_SHA = hashlib.sha256(NETWORK).hexdigest()
 CLASSES = ("coeusyk/game/chess/uci/UciApplication.class", "coeusyk/game/chess/core/search/Searcher.class")
-LICENCES = ("META-INF/LICENSE", "META-INF/NOTICE", "META-INF/licenses/LGPL-2.1.txt", "META-INF/licenses/SLF4J-MIT.txt")
+LICENCES = ("META-INF/LICENSE", "META-INF/NOTICE", "META-INF/licenses/SLF4J-MIT.txt")
 BUNDLED = {"nnue/empyrean-1.nnue": NETWORK, "nnue/Empyrean-1-MIT.txt": b"MIT"}
 # Answers a UCI session the way the engine does. TEST_ENGINE says what an EvalType=NNUE request gets: the bundled
 # network, a silent fall back to Classical, or the fail-closed exit with status 2.
@@ -424,18 +438,36 @@ class NetworkReleaseTests(unittest.TestCase):
         self.assertEqual(fetch["env"], {"NETWORK_URL": "${{ secrets.EMPYREAN_NETWORK_URL }}"})
         others = [s for job in RELEASE["jobs"].values() for s in job["steps"] if s is not fetch]
         self.assertFalse([s["name"] for s in others if "EMPYREAN_NETWORK_URL" in json.dumps(s)])
-        self.stub("curl", 'echo "$@" > "$RUNNER_TEMP/curl-args"\n'
-                          'while [[ $# -gt 0 ]]; do [[ $1 == --output ]] && out=$2; shift; done\nprintf x > "$out"')
+        self.stub("curl", 'echo "$@" > "$RUNNER_TEMP/curl-args"\ncat > "$RUNNER_TEMP/curl-config"\n'
+                          'while [[ $# -gt 0 ]]; do [[ $1 == --output ]] && out=$2; shift; done\n'
+                          'echo "curl: (22) error for some host" >&2\nprintf x > "$out"\nexit "${TEST_CURL_STATUS:-0}"')
         result = self.run_step(RELEASE, "build", fetch["name"], NETWORK_URL="")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("EMPYREAN_NETWORK_URL", result.stderr)
         self.assertFalse((self.temp / "curl-args").exists())
-        result = self.run_step(RELEASE, "build", fetch["name"], NETWORK_URL="https://storage.example/empyrean-1.nnue")
+        url = "https://storage.example/empyrean-1.nnue?signature=secret"
+        result = self.run_step(RELEASE, "build", fetch["name"], NETWORK_URL=url)
         self.assertEqual(result.returncode, 0, result.stderr)
-        arguments = (self.temp / "curl-args").read_text().split()
-        for flag in ("--fail", "--proto", "=https", "--max-filesize"):
+        arguments = (self.temp / "curl-args").read_text()
+        for flag in ("--config -", "--fail", "--proto =https", "--max-filesize"):
             self.assertIn(flag, arguments)
+        self.assertNotIn("storage.example", arguments)  # the URL reaches curl on standard input only
+        self.assertEqual((self.temp / "curl-config").read_text(), f'url = "{url}"\n')
         self.assertTrue((self.temp / "network/empyrean-1.nnue").is_file())
+        result = self.run_step(RELEASE, "build", fetch["name"], NETWORK_URL=url, TEST_CURL_STATUS="22")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("storage.example", result.stdout + result.stderr)
+
+    def test_the_selected_hash_reaches_every_step_and_the_publisher(self):
+        build = RELEASE["jobs"]["build"]
+        selected = "${{ steps.network.outputs.sha256 }}"
+        self.assertEqual(build["outputs"]["network_sha256"], selected)
+        for name in ("Build and verify all modules", "Verify the exact UCI executable JAR", "Smoke-test the UCI protocol",
+                     "Prepare versioned JAR, checksum, and source manifest"):
+            with self.subTest(step=name):
+                self.assertEqual(step(RELEASE, "build", name)["env"]["NETWORK_SHA256"], selected)
+        publisher = step(RELEASE, "publish", "Verify bundle and create or resume the draft")["env"]
+        self.assertEqual(publisher["NETWORK_SHA256"], "${{ needs.build.outputs.network_sha256 }}")
 
     def test_only_a_selected_network_is_bundled_and_the_build_checks_its_hash(self):
         self.stub("mvn", 'echo "$@" >> "$RUNNER_TEMP/mvn-args"')

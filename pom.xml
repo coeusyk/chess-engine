@@ -24,8 +24,9 @@
         <maven.compiler.release>${java.version}</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <spring-boot.version>3.2.12</spring-boot.version>
-        <!-- Fixed time stamp for every archive entry, so two builds of one commit with the same JDK give the same jar
-             (Maven's reproducible builds guide). It is not the build time and need not change between releases. -->
+        <!-- Fixed time stamp for every archive entry (Maven's reproducible builds guide). Two builds of one commit then
+             give the same jar when the JDK and the checkout's line endings are the same too; packaged text files such as
+             LICENSE take the checkout's line endings. It is not the build time and need not change between releases. -->
         <project.build.outputTimestamp>2026-12-20T00:00:00Z</project.build.outputTimestamp>
     </properties>
 

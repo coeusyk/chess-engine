@@ -96,14 +96,16 @@ jobs:
           fail() { echo "$*" >&2; exit 1; }
           JAR="$(find engine-uci/target -maxdepth 1 -name 'engine-uci-*.jar')"
           ENTRIES="$(unzip -Z1 "$JAR")"
-          for ENTRY in META-INF/LICENSE META-INF/NOTICE META-INF/licenses/LGPL-2.1.txt META-INF/licenses/SLF4J-MIT.txt; do
+          for ENTRY in META-INF/LICENSE META-INF/NOTICE META-INF/licenses/SLF4J-MIT.txt; do
             grep -Fxq "$ENTRY" <<< "$ENTRIES" || fail "$JAR has no $ENTRY"
           done
           if grep -q '^nnue/' <<< "$ENTRIES"; then fail "the plain jar $JAR carries nnue/ entries"; fi
           mkdir -p "$RUNNER_TEMP/no-network" "$RUNNER_TEMP/wrong-network"
           head -c 394828 /dev/zero > "$RUNNER_TEMP/wrong-network/empyrean-1.nnue"
+          # compile, not validate: engine-uci's validate check resolves engine-core, which a clean runner has only
+          # from the reactor, and a validate-only reactor produces nothing. engine-core compiles; engine-uci stops at validate.
           refuses() {
-            if mvn -B -pl engine-uci -am validate -Dvex.networkDir="$1" > "$RUNNER_TEMP/bundling.log" 2>&1; then
+            if mvn -B -pl engine-uci -am compile -Dvex.networkDir="$1" > "$RUNNER_TEMP/bundling.log" 2>&1; then
               fail "a bundled build accepted $1"
             fi
             grep -Fq "$2" "$RUNNER_TEMP/bundling.log" || { cat "$RUNNER_TEMP/bundling.log"; fail "a bundled build of $1 failed for another reason"; }
