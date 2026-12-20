@@ -428,3 +428,19 @@ printf 'uci\nsetoption name EvalType value NNUE\nisready\nquit\n' \
 # readyok
 ```
 The build refuses a file with any other SHA-256 before it packages anything. Storage: 11,227,453 bytes for each copy, and the tar file is a few kilobytes larger. Two copies on two independent media are recommended. The 44 GB of training data stays out of the backup: `recipe/tree.json` and `recipe/fetch.log` pin it file by file to the public revision.
+
+### 10.11 The backup made for v0.9.0 (2026-12-20)
+
+**Owner decision.** The owner revised the backup condition for v0.9.0: a copy on a second internal drive of the same machine, on a physically separate NVMe device and outside the WSL virtual disk, is accepted as sufficient preservation for this release. It protects against the failure of one drive. It does not protect against the loss of the whole machine (theft, fire, a power fault that damages both drives, or a fault in the operating system that reaches both). An additional off-machine copy remains recommended and is no longer a release blocker.
+
+**Drives.** Windows reports the source volume `C:` on physical disk 0, a Samsung SSD 990 PRO 1TB, and the backup volume `D:` on physical disk 1, a Crucial CT1000P310SSD8. Both are NVMe, both healthy, with different serial numbers. The WSL distribution's virtual disk is in a folder on `D:`, and the backup is a separate NTFS folder beside it, not inside the virtual disk.
+
+**Copy.** `robocopy` of the recovery folder (`TOOLS\vex-networks\empyrean-1` on `C:`) to `D:\vex-backup\empyrean-1` at 2026-12-20T08:46Z: 4 folders and 21 files copied, none failed.
+
+**Verification of the copy, run in WSL against `D:`:**
+- `sha256sum -c SHA256SUMS`: 20 of 20 OK.
+- `SHA256SUMS` `3ce87bd9185e254c9a21c7ce01844f6f577e298a64041e6ac18210f4b3c7205f`, `empyrean-1.nnue` `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`.
+- 21 files, 11,227,453 bytes; the SHA-256 of every file equals the source's.
+- `git bundle verify recipe/bullet-d8a6bee2.bundle`: "records a complete history", head `d8a6bee2654fa47c2ac826a5562d72287d703016`.
+- Restore: the network copied out of the backup and loaded through `EvalFile` by the 0.9.0 jar printed `NNUE network loaded: vex-own-1` and `NNUE network sha256 490f8216...8748`, then `readyok`.
+- `final-checkpoint/` holds `raw.bin`, `quantised.bin` and `optimiser_state` with the logs, so the network, the final checkpoint with its optimizer state, the calibration and provenance records and the trainer revision are all recoverable from this copy.
