@@ -7,6 +7,19 @@ Date: 2026-12-20. Plan: revision 6, slice E6, of `docs/superpowers/plans/2026-12
 
 The tactical criteria in part 2 were written and their text hashed (in the plan's execution record) before their effect on any candidate was computed. Part 3 reports that effect.
 
+## Owner decisions of 2026-12-20 (plan revision 7)
+
+The owner's batch "Empyrean I: Optional adoption and distribution readiness" introduced Empyrean I as an optional evaluator with Classical as the default (#541, merged as `ea4ea189`) and decided the following on these proposals. Parts 1 to 3 below are unchanged, and no recorded result changes.
+
+**Memory, for the optional evaluator only.** The owner accepts V8's measured peak cost of +53.3 MiB (Hash 64, one thread) for optional desktop use of Empyrean I. This is a product trade-off and not a retroactive pass: the peak-memory rule of step 4 stays failed for candidate C and for V8. The decision accepts this cost for the opt-in. It does not approve part 1's contract as a general rule, and it does not settle the budget question that a default would raise.
+
+What the accepted cost means in practice:
+- It is paid once per engine process that runs the network, and it does not grow over a game (part 1). A machine that runs several engine processes at once pays it once for each: six concurrent games with one network side each add about 320 MiB over Classical, and twelve network processes add about 640 MiB.
+- Nothing was measured with more than one thread, at a Hash other than 64, under a `-Xmx` limit or a container memory limit, or without the vector module (part 1, "Data that does not exist yet"). For a constrained host the figure is a measured lower bound for one configuration, not a ceiling. Such a host should keep Classical, or run fewer engine processes at once.
+- The match tooling checks free host memory before a run (`min_free_memory_mib` 8,192 in `tools/external-engines.json`). That check is taken once, at the start, so a run with many network processes still needs its own headroom.
+
+**Tactics.** Accepted: the evaluator-neutral distinction between correctness failures (category 1), practical tactical performance (category 2) and extreme-position stress tests (category 3), applied in the same way to every evaluator. Not approved: the replacement acceptance thresholds of category 2 (rules 2a to 2d). The validation that 2d claimed was not independent, because an earlier experiment had used its positions, and that limitation stays recorded (part 3, corrections after the independent review). Every original tactical case and every recorded failure stays, and the registered tactical gate stays failed on V8's search. `mates-60` and `src-3` are known practical tactical weaknesses. They are accepted for the optional evaluator only and not for a change of default. The batch authorized no tactical-margin experiment and no new validation data.
+
 ## Part 1: a resource contract in place of the flat +32 MB rule
 
 ### What the rule was and why it is replaced

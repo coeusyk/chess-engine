@@ -5,7 +5,7 @@ Vex is an independently developed Java 21 chess engine with its own move generat
 ## Engine highlights
 
 - **Search.** Iterative deepening, principal variation search, transposition tables, aspiration windows, selective pruning, and search extensions.
-- **Two evaluators.** The default Classical evaluator and experimental NNUE share the same search core. NNUE loads a compatible Vex network.
+- **Two evaluators.** Classical is the default. NNUE is optional and runs Empyrean I, the first network trained by this project, or another compatible Vex network. Both share the same search core.
 - **JVM-native performance.** Bitboards, magic-bitboard sliding attacks, packed moves, incremental state updates, and optional Java Vector API acceleration for NNUE.
 - **Parallel search.** Lazy SMP uses private board and search state for each worker and a shared transposition table.
 - **Training and tuning.** A PyTorch NNUE pipeline and an offline Java optimizer for Classical evaluation.
@@ -54,18 +54,34 @@ Send `uci` for the full option list. `Hash` sizes the transposition table, `Mult
 ### Choose an evaluator
 
 - **Classical** is the default and works without external files. It scores material, placement, pawn structure, king safety, and other positional features, with different weights by game phase.
-- **NNUE** uses a compatible Vex-format `.nnue` file and an integer forward pass. Add the Java Vector API module with `java --add-modules jdk.incubator.vector -jar <path-to-jar>` to enable vector processing on supported hardware. A scalar implementation is available.
+- **NNUE** is optional. It runs a Vex-format `.nnue` network with an integer forward pass: Empyrean I, or another compatible file. Add the Java Vector API module with `java --add-modules jdk.incubator.vector -jar <path-to-jar>` to enable vector processing on supported hardware. A scalar implementation is available.
 
-For a session that must use NNUE, set these options before `isready`:
+Empyrean I is not stored in this repository. A jar built with it carries the file as `nnue/empyrean-1.nnue`, together with its licence, and the build refuses any file whose SHA-256 is not `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`:
+
+```bash
+mvn -pl engine-uci -am package -DskipTests -Dvex.networkDir=/path/to/folder/with/empyrean-1.nnue
+```
+
+With such a jar, `EvalType` alone selects the network. Set it before `isready`:
 
 ```text
-setoption name EvalFile value /absolute/path/to/network.nnue
 setoption name EvalType value NNUE
-setoption name StrictNnue value true
 isready
 ```
 
-An explicit NNUE request always fails closed: if the network named in `EvalFile` (or `--eval-file`) cannot be loaded, Vex reports the reason and exits with status 2 before any search, and it never plays Classical in its place. `StrictNnue` is still accepted so existing launchers keep working, and it no longer changes this; it only adds the same exit for an unknown `EvalType` value. A successful load reports the network UUID. Stockfish is an optional labeling and diagnostic reference for offline work. Playing or analyzing with Vex does not require it.
+The engine then prints `info string NNUE network loaded: vex-own-1`, the name stored inside the file, and the file's SHA-256 followed by `(bundled)`. To run another network, also set `EvalFile` to its absolute path. A jar built without `-Dvex.networkDir` has no network, so there `EvalType=NNUE` needs `EvalFile`.
+
+An explicit NNUE request always fails closed: if the network named in `EvalFile` (or `--eval-file`) cannot be loaded, Vex reports the reason and exits with status 2 before any search, and it never plays Classical in its place. `StrictNnue` is still accepted so existing launchers keep working, and it no longer changes this; it only adds the same exit for an unknown `EvalType` value. Stockfish is an optional labeling and diagnostic reference for offline work. Playing or analyzing with Vex does not require it.
+
+#### What Empyrean I costs
+
+Empyrean I is an option, and Classical stays the default, because the network failed two of its registered qualification gates. The figures below were measured on the qualified jar and are explained in the [adoption recommendation](docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md).
+
+- **Strength.** It scored 164 wins, 14 draws and 22 losses against Classical in 200 games at 20+0.2 on the same jar (+308 Elo, self-play). Against two other engines at 10+0.1 it scored 0.42 points per game more than v0.8.1's Classical. These are one-thread matches at short time controls, not a rating.
+- **Missed mates.** It misses some short forced mates that Classical finds. In one recorded position its move turns a forced mate in 3 into a draw. In another, Classical finds a mate in 2 and the network's move keeps only a mate in 5. Prefer Classical for mate finding and puzzle analysis.
+- **Memory.** Each engine process uses about 53 MiB more at its peak, measured at `Hash` 64 with one thread. Every process that runs the network pays it, so a tournament or match with several engine processes at once pays it several times. On a machine with little free memory, use Classical or run fewer processes at once.
+- **Speed.** It searches about 0.86 times as many nodes per second as Classical.
+- **Failure.** A failed explicit request ends the engine with status 2 and never plays Classical in its place. A GUI shows that as the engine stopping, with the reason in an `info string` line.
 
 ## How the pieces fit
 
@@ -90,6 +106,10 @@ Correctness tests, fixed-depth or fixed-node performance checks, and playing-str
 
 ## Current limits
 
-- Classical remains the default. The [NNUE strength assessment](docs/engineering/investigations/2026-11-27-nnue-strength-assessment.md) explains why the historical parity claim was withdrawn. Vex has no established competitive NNUE network.
+- Classical remains the default. Empyrean I is the first network with measured gains over Classical, and it is optional with the costs listed above. Its strength has been measured only with one thread and at short time controls. Whether it becomes the default is tracked in [#537](https://github.com/coeusyk/chess-engine/issues/537). The [NNUE strength assessment](docs/engineering/investigations/2026-11-27-nnue-strength-assessment.md) explains why the earlier parity claim for older networks was withdrawn.
 - Fixed-node searches at one thread are repeatable under identical fixed-work conditions and starting state. With active Lazy SMP helpers, the budget caps aggregate work and scheduling can change the result.
 - NNUE training, net qualification, and Classical parameter tuning are offline workflows. Improvements on held-out labels or a benchmark need separate evidence before they support a playing-strength claim.
+
+## Licence
+
+Vex is distributed under the GNU General Public License, version 3 ([LICENSE](LICENSE)). The UCI jar also contains SLF4J (MIT) and Logback (used under the GNU LGPL 2.1). [NOTICE](NOTICE) lists them, and their licence texts are in [licenses/](licenses/). The Empyrean I network is licensed under the MIT licence ([licenses/Empyrean-1-MIT.txt](licenses/Empyrean-1-MIT.txt)).

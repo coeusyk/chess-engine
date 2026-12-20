@@ -543,3 +543,69 @@
 - **Strict recount** (`strict_recount.py`, from `records.zip`):
   - found mates longer than the label: 12 for Classical and 7 for the network on the registered suite, 6 and 8 on the further set;
   - longer than 3 moves: 11, 6, 5 and 7.
+
+### [2026-12-20] Empyrean I becomes an optional evaluator; distribution prepared, nothing published (Synapse)
+
+**Built:**
+- **#541 merged into develop** as `ea4ea189`, with a merge commit pinned to the reviewed head `9b354335`. Post-merge CI on develop passed. The merged branches were deleted after the ancestry check: `fix/empyrean-output-layer-v8`, `feat/empyrean-bundled-packaging` and `fix/empyrean-reliability`.
+- **Branch `infra/empyrean-distribution`:**
+  - `NOTICE` and `licenses/`: SLF4J's MIT text, the LGPL 2.1 text, and the proposed MIT licence of the weights.
+  - The licence material is in every UCI jar, and the network's licence is beside the network in a bundled jar.
+  - The jars are reproducible.
+  - The release workflow has an opt-in bundled route.
+  - A CI step checks the bundling refusals and the licence entries.
+  - The README describes the opt-in and its costs.
+- **#543, the evaluator check:** `a4b8a3ad` pins the network of an NNUE side and lets a Classical side on a jar without a network be checked on its own evaluator. `7b463c68` limits that exception to an engine that ended on its own.
+- **Records:**
+  - the owner's decisions in the policy and recommendation records;
+  - section 10 of the distribution record;
+  - the licence proposal and the manifest's anchor hash in `docs/architecture/research/nnue/empyrean-1.md`;
+  - revision 7 of the reliability plan.
+
+**Decisions Made:**
+- **Owner, batch "Empyrean I: Optional adoption and distribution readiness":**
+  - Option B: Empyrean I is optional and Classical stays the default.
+  - The +53.3 MiB peak is accepted for optional desktop use, as a trade-off with the gate kept failed.
+  - The three tactical categories are accepted and the replacement thresholds are not approved.
+  - `mates-60` and `src-3` are known weaknesses, accepted for the opt-in only.
+- **MIT proposed for the weights.**
+  - No source conflicts: CC0 data, and Stockfish labels that GPL-3.0 section 2 leaves uncovered because they are not a covered work. The bullet trainer (MIT) contributes no part of its code to the weights, and Leorik was not used.
+  - An MIT file may sit inside the GPL-3.0 jar, because GPL-3.0 section 7(b) allows keeping its notice.
+  - The copyright line is drafted with the account that owns the repository, and the owner confirms it.
+  - The alternatives were GPL-3.0 (copyleft for derived networks, with an unclear source duty for weights) and CC0 (no attribution).
+- **Logback under the LGPL 2.1.** Its section 3 lets a copy be used under the GPL. Of the two licences Logback offers, LGPL 2.1 is the one this reading confirmed against the jar's GPL-3.0.
+- **One release jar, opt-in network.**
+  - A release keeps the asset name `engine-uci-<version>.jar`, and the manifest's `network_sha256` says whether it holds the network. The bundled jar behaves like the plain one until NNUE is requested, so a second jar would add no capability.
+  - The runner fetches the file from a private HTTPS location named only by the secret `EMPYREAN_NETWORK_URL`. The URL is not trusted for content: the POM's pinned hash is the single source and refuses any other file.
+  - Committing the file was not chosen: it would publish the network in the history for good, which needs the owner's decision.
+- **The evaluator check.** A Classical side's network arm may be unavailable only when the engine ends on its own without `readyok`. A timeout or a failed start still refuses the run. Every NNUE side needs a pinned hash. A real run showed that a one-byte-corrupted `EvalFile` still loads, so only the pin catches it.
+- **`StrictNnue` left in place.** Retiring it would also change the launchers that send it, so it belongs in its own change.
+
+**Broke / Fixed:**
+- **Builds were not reproducible.** Two clean builds of one commit gave different jars (`eee6e81f...`, `19f808aa...`). The causes were the default `maven-jar-plugin` 2.4, which predates `project.build.outputTimestamp`, and shade 3.5.1, which `check-buildplan` flagged.
+- **Three corrections to the distribution record (section 10.1):**
+  - the jar's MIT file is SLF4J's, not logback-core's;
+  - the shaded SLF4J is 2.0.16;
+  - Logback 1.4.14's headers name EPL v1.0.
+- **The first harness change** recorded any failure of a Classical side's network arm as unavailable, a 60-second timeout included. Fixed in `7b463c68`, with a red test for the timeout and for a failed start.
+- **The first corrupted-network check** wrote a zero over byte 1,000, which was already zero, so the file was unchanged and the build accepted it. The check was rerun with `0x5a`, and the hash changed and was refused.
+
+**Measurements:**
+- **#541 before the merge:**
+  - head `9b354335`, 16 commits and 25 files, no binary file;
+  - none of the rejected `2407f24f`, `e68ae600`, `3e0e4daa`, `d2117c2a` or `b0591ede` in its ancestry;
+  - `git merge-tree` clean, and CI green on the head;
+  - a plain jar from the head defaults to Classical and plays, and `EvalType=NNUE` ends with status 2 and no move.
+- **Reproducible jars** (WSL OpenJDK 21.0.13, Maven 3.8.7): three clean builds each give plain `53ee332312a0793d...` and bundled `12c0589b31956b10...`. A plain build over a stale bundled `target/` gives the same plain hash.
+- **Full reactor `mvn -B clean verify`**, plain and with `-Dvex.networkDir`: BUILD SUCCESS both. engine-core 970, engine-uci 174, chess-engine-api 45, engine-tuner 210, with no failure or error. With the network, `StrictNnueIntegrationTest` runs `theBundledNetworkLoadsWithItsChecksum` and skips its 4 plain-only tests. Without it, the reverse.
+- **Release workflow tests:** 33 of 33. The new ones gave 11 failures and 5 errors before the change. The workflow's jar-check and smoke-test scripts pass on the real jars of their own flavour and refuse the other flavour.
+- **Harness:**
+  - tools suite 981 tests, OK, 37 skipped;
+  - the two modules hold 106 tests;
+  - a real-jar preflight of 8 cases, no games: Classical on a plain jar passes with the contrast recorded unavailable, and NNUE with the right pin passes;
+  - a wrong pin, no pin, no network, a corrupted `EvalFile` (`99445dff...`) and a missing `EvalFile` are refused.
+- **Recovery folder,** 2026-12-20T06:15:02Z:
+  - 20 of 20 OK;
+  - anchor `3ce87bd9...` unchanged, network `490f8216...`;
+  - 11,227,453 bytes;
+  - the trainer bundle verifies, head `d8a6bee2`.

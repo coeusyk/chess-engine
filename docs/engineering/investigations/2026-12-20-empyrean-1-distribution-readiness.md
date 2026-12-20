@@ -166,3 +166,145 @@ What to copy: the whole recovery folder, 11,227,453 bytes. It is small enough th
 - The jar hashes, the 824-entry comparison and the match and gate figures are taken from the cited records and were not recomputed for this record.
 - The `META-INF` listing of the frozen bundled jar and the `StrictNnue` line of the source at `e5db07c7` were checked when this record was finalized. The licence files of the plain jar were not listed separately, because its other 824 entries are byte-identical to the bundled jar's.
 - No Java, Maven or match was run for this record. The fresh checks are the recovery folder verification (section 6) and the two inspections above.
+
+## 10. Revision 7: licence proposal, release route and preservation (2026-12-20)
+
+Plan revision 7 of `docs/superpowers/plans/2026-12-18-empyrean-1-reliability-investigations.md`. #541 is merged (`ea4ea189`), so the evaluator and the bundling profile are on develop. This section records the distribution work that followed. Sections 1 to 9 stay as they were written, except where 10.1 corrects them.
+
+### 10.1 Corrections to section 2
+
+- **The jar's MIT file belongs to SLF4J.** The `META-INF/LICENSE.txt` that section 2 assigned to logback-core comes from `slf4j-api`. The logback-core and logback-classic 1.4.14 jars carry no licence file.
+- **SLF4J version.** The jar shades SLF4J API 2.0.16 (its `META-INF/maven/org.slf4j/slf4j-api/pom.properties`), not 2.0.13. `engine-core` declares 2.0.13, and `engine-uci` resolves 2.0.16 through the Spring Boot bill of materials.
+- **Logback's licence.** All 366 source headers of logback-core 1.4.14 and all 155 of logback-classic say "dual-licensed under either the terms of the Eclipse Public License v1.0 ... or (per the licensee's choosing) under the terms of the GNU Lesser General Public License version 2.1", with copyright years up to 1999-2023, QOS.ch. The project website (https://logback.qos.ch/license.html, read 2026-12-20) now names EPL v2.0 for current releases. Section 2 said EPL 2.0.
+- **The Stockfish question is answered by the GPL-3.0 text itself.** Section 2 left open whether labels produced with Stockfish carry Stockfish's licence. GPL-3.0 section 2 (`LICENSE`, lines 159 to 161) says: "The output from running a covered work is covered by this License only if the output, given its content, constitutes a covered work." The labels are scores and moves and contain no Stockfish code.
+
+### 10.2 The weights' licence: MIT proposed, no conflict found
+
+The owner prefers MIT for the weights if the provenance and the applicable terms allow it. Each source was read again on 2026-12-20, apart from the two noted at the end:
+
+| Source | What it says | Effect on MIT for the weights |
+|---|---|---|
+| Training data: Lichess evaluations | https://database.lichess.org/: "Database exports are released under the Creative Commons CC0 license." The evaluations were "Produced by, and for, the Lichess analysis board, running various flavours of Stockfish within user browsers." The dataset card at the pinned revision declares `cc0-1.0` (`docs/architecture/research/nnue/empyrean-1.md`) | none: CC0 sets no condition |
+| Labels from Stockfish (GPL-3.0) | GPL-3.0 section 2, quoted in 10.1 | none: the labels are not a covered work |
+| Trainer: bullet at `d8a6bee2` | https://github.com/jw1912/bullet/blob/main/LICENSE: MIT, "Copyright (c) 2023 Jamie Whiting". The notice must be kept in "all copies or substantial portions of the Software" | none: the weights contain no part of bullet. Credited in `NOTICE` all the same |
+| Trainer source in this repository (`vexnet/`, `run.py`), GPL-3.0 | GPL-3.0 section 2 | none: the weights are the trainer's output |
+| Starting weights and selection | random initialisation; no Leorik weight or output was used (section 2, Leorik) | none |
+| A bundled jar: an MIT file inside a GPL-3.0 work | MIT's one condition is to keep the notice. GPL-3.0 section 7(b) (`LICENSE`, lines 368 to 370) allows "Requiring preservation of specified reasonable legal notices or author attributions" in added material | none: the jar carries the MIT text beside the network (10.3) |
+
+Not read: the trainer's Rust dependencies and the CUDA terms, which were used only for training and are in no Vex file, and GNU's licence list and GPL FAQ, which did not answer from this host or from the fetch tool. No obligation from those was found or assumed.
+
+Proposal, as drafted in `licenses/Empyrean-1-MIT.txt`: the weights `empyrean-1.nnue` (SHA-256 `490f8216...b8748`) under the MIT licence, "Copyright (c) 2026 coeusyk". Questions the owner still has to settle, none of them a conflict:
+1. **The copyright line.** The draft names the GitHub account that owns the repository. A legal name or "the Vex authors" would also work.
+2. **Copyright in weights.** Whether trained weights are protected by copyright at all differs between jurisdictions. The MIT text still grants permission and disclaims warranty either way.
+3. **The training checkpoint.** The final checkpoint and its optimiser state are not published. Someone who redistributes a bundled jar owes the GPL-3.0 source of its GPL parts. The network inside it is separately licensed under MIT, so this reading does not treat the network as object code that needs source. Publishing the checkpoint would remove any doubt. It is a separate owner decision and is not needed for MIT.
+
+Logback is offered under EPL v1.0 or LGPL 2.1. Vex takes it under the LGPL 2.1, because section 3 of that licence lets a copy be used under the GPL instead (`licenses/LGPL-2.1.txt`), and the jar as a whole is distributed under the GPL-3.0. The EPL branch was not needed, and its compatibility was not assessed.
+
+### 10.3 Licence material and reproducible jars
+
+Built on branch `infra/empyrean-distribution`:
+
+| Jar entry | Content | In plain jar | In bundled jar |
+|---|---|---|---|
+| `META-INF/LICENSE` | the repository's GPL-3.0 text | yes | yes |
+| `META-INF/NOTICE` | `NOTICE`: the third-party parts, their licences and source locations, and the network's attribution | yes | yes |
+| `META-INF/licenses/SLF4J-MIT.txt` | SLF4J's MIT text, the same words as its jar's `META-INF/LICENSE.txt` | yes | yes |
+| `META-INF/licenses/LGPL-2.1.txt` | the LGPL 2.1 text | yes | yes |
+| `nnue/empyrean-1.nnue` | the network | no | yes |
+| `nnue/Empyrean-1-MIT.txt` | the network's MIT licence | no | yes |
+| `META-INF/LICENSE.txt` | SLF4J's MIT text, unattributed | removed by a shade filter | removed |
+
+The network's licence sits under `nnue/`, so the existing exclude for plain builds drops it together with the network. A plain build over a stale bundled `target/` carries neither, and its jar is byte-identical to a clean plain build.
+
+Reproducible jars: `project.build.outputTimestamp` in the parent POM, `maven-jar-plugin` 3.4.2 and `maven-resources-plugin` 3.3.1 pinned (Maven's defaults, 2.4 and 2.6, predate the property), and `maven-shade-plugin` 3.6.0. `maven-artifact-plugin` `check-buildplan` flagged shade 3.5.1, which needs at least 3.5.3. Before the change, two clean builds gave different jars. After it, on WSL OpenJDK 21.0.13 with Maven 3.8.7:
+
+| Jar | SHA-256 in each of three clean builds |
+|---|---|
+| plain | `53ee332312a0793d...` |
+| bundled | `12c0589b31956b10...` |
+
+The bundled jar's `nnue/empyrean-1.nnue` is `490f8216...b8748`. A build with another JDK can still differ, because the compiled classes depend on `javac`. The release manifest therefore records the jar's hash, and the runner's JDK is Temurin 21.
+
+### 10.4 The release route
+
+`.github/workflows/release.yml` gains a `network` input with the choices `none` (the default) and `empyrean-1`:
+- **`none`**: the release is the Classical-only jar, built as before. The jar check now also requires the four licence entries and refuses any `nnue/` entry.
+- **`empyrean-1`**:
+  - The build job reads the pinned hash from the bundling profile of `engine-uci/pom.xml`.
+  - It fetches the file over HTTPS from the private location in the repository secret `EMPYREAN_NETWORK_URL`, with no other step seeing the secret, a 1 MiB size cap, and a hard failure when the secret is empty.
+  - It builds with `-Dvex.networkDir`, so the POM refuses a missing or different file before any test runs, and the bundled-network test runs inside `mvn clean verify`.
+  - The jar check requires `nnue/empyrean-1.nnue` with the pinned hash and `nnue/Empyrean-1-MIT.txt`.
+- **Smoke test, both flavours.** Two fresh engines. On the defaults, Classical must be the advertised default and play a move without loading a network. With `EvalType=NNUE`, a bundled jar must print `info string NNUE network sha256 <pinned> (bundled)`, answer `readyok` and play. A plain jar must end with status 2 and a reason and play nothing.
+- **Manifest.** The release manifest gains `network_sha256` (null for `none`). The publish job holds the manifest to the build's value and refuses to resume a draft built with another network.
+- **Asset names** are unchanged: a release carries one `engine-uci-<version>.jar`, and its manifest says whether a network is inside.
+
+The workflow publishes nothing by itself. It still ends in a draft that the maintainer publishes. Running it with `empyrean-1` and then publishing the draft would distribute the network, which needs the owner's authorization.
+
+CI (`.github/workflows/ci.yml`) cannot build a bundled jar, because the file is not in the repository. A new step checks the plain jar's licence entries and the absence of `nnue/`, and runs the bundling profile's validation twice: once with no file, refused with "does not exist", and once with a 394,828-byte file of zeros, refused with "is not the network the jar must carry".
+
+Tests: `tools/tests/test_release_workflow.py` runs the workflow's own step scripts with stub commands. It covers the input, the selection, the secret-only fetch, the conditional build, the jar check (7 cases), the smoke test (7 cases, among them a silent fall back and a different network), the manifest and publisher (4 cases), and the CI step (4 cases). Every new test failed before the workflow change (11 failures and 5 errors), and 33 of 33 pass after it.
+
+The same jar-check and smoke-test scripts, run by hand on real jars from this branch:
+
+| Jar | As its own flavour | As the other flavour |
+|---|---|---|
+| plain (`53ee3323...`) | jar check passes; Classical plays `bestmove d2d4`; `EvalType=NNUE` ends with status 2, "NNUE network unavailable" | refused: no `nnue/empyrean-1.nnue` |
+| bundled (`12c0589b...`) | jar check passes; Classical plays `bestmove d2d4`; `EvalType=NNUE` loads `vex-own-1`, `490f8216... (bundled)`, plays `bestmove c2c4` | refused: carries `nnue/` entries |
+
+The bundling profile was also checked directly: a folder without the file fails at validate with "does not exist, so the jar would carry no network", and a copy with byte 1,000 changed (SHA-256 `99445dff...`) fails with "is not the network the jar must carry (SHA-256 490f8216...)".
+
+### 10.5 Gaps of section 5, now
+
+| Gap | Now |
+|---|---|
+| 1. CI never builds a bundled jar | Narrowed. CI checks both refusals and the licence entries. A positive bundled build runs where the file is: locally, or in a release run with the secret set |
+| 2. No real GUI tried | open |
+| 3. No NOTICE or third-party licence file | closed on this branch (10.3) |
+| 4. The release workflow cannot ship the network | closed on this branch (10.4); using it is the owner's decision |
+| 5. `StrictNnue` still advertised | open and unchanged. The README states its narrow meaning. Retiring it would also change the launchers that send it (the `empyrean-1-v8` profile and the evaluator check), so it belongs in its own change |
+| 6. Packaging not repeated on the native runtime | open |
+| 7. No evidence at longer time controls | open, and not authorized in this batch |
+
+### 10.6 Preservation: fresh check and backup
+
+A read-only check of the recovery folder ran at 2026-12-20T06:15:02Z (UTC), from inside the folder:
+- `sha256sum -c SHA256SUMS`: 20 of 20 OK, exit status 0.
+- `SHA256SUMS` is still `3ce87bd9185e254c9a21c7ce01844f6f577e298a64041e6ac18210f4b3c7205f`.
+- `empyrean-1.nnue` is `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`.
+- 21 files, 11,227,453 bytes.
+- The trainer bundle's head is `d8a6bee2654fa47c2ac826a5562d72287d703016`, the pinned bullet commit. `git bundle verify` reports a complete history and exits with status 0.
+
+| Needed to recover | Where |
+|---|---|
+| The exact network | `empyrean-1.nnue` in the folder |
+| The final training checkpoint | `final-checkpoint/raw.bin` and `quantised.bin` |
+| Its optimiser state | `final-checkpoint/optimiser_state/weights.bin`, `momentum.bin`, `velocity.bin` |
+| The training configuration | in git: `docs/engineering/investigations/2026-12-17-first-own-network-data/run.py` with the recorded arguments, `vexnet/` with `Cargo.lock`, `run/environment.json`, `run/accepted.json`; in the folder: `final-checkpoint/accepted.json`, `log.txt` and `console.log` |
+| The calibration records | `calibration.txt`, `parity.txt`, `accumulators.txt` |
+| The provenance manifests | `frozen.json`, `SHA256SUMS`, `recipe/SHA256SUMS`, `recipe/fetch.log`, `recipe/tree.json` (size and LFS SHA-256 of every file of the pinned dataset revision), `recipe/audit.txt`, `recipe/redistrib_13.0.2.json` |
+| The trainer revision | `recipe/bullet-d8a6bee2.bundle`, and `Cargo.lock` in git |
+
+**The smallest sufficient off-machine set is the whole recovery folder, 11,227,453 bytes (10.7 MiB).** The network alone (394,828 bytes) restores the shipped file. The rest is under 11 MB and keeps training resumable from the exact final state, so leaving any of it out saves nothing worth having. Nothing else needs a copy:
+- The parts held in git are already off this machine in the GitHub repository.
+- The 44 GB of training data can be fetched again from the pinned Hugging Face revision and checked file by file against `recipe/tree.json` and `recipe/fetch.log`.
+- The CUDA libraries are pinned by `recipe/redistrib_13.0.2.json`.
+- The 39 earlier checkpoints and the working copy are not needed.
+
+Storage: about 11.2 MB for one copy, 22.5 MB for two independent copies, for example an external drive and a private cloud folder.
+
+Copy: follow section 8, steps 1 to 5 and 7, unchanged. Then two additions to the restore check:
+- **The restored network works.** On a checkout of develop at or after `ea4ea189`, build with `mvn -pl engine-core,engine-uci -am package -DskipTests -Dvex.networkDir=<restored folder>`. The build itself refuses a file with any other SHA-256. Then start the jar and send `uci`, `setoption name EvalType value NNUE` and `isready`. Expect `info string NNUE network sha256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748 (bundled)` and `readyok`.
+- **The trainer bundle is intact.** `git bundle verify recipe/bullet-d8a6bee2.bundle` must pass, and `git bundle list-heads` must show `d8a6bee2654fa47c2ac826a5562d72287d703016`.
+
+Repeat the check after every copy or media change, and note the date. Nothing was uploaded or copied off the machine in this revision. The anchor hash of `SHA256SUMS` is now recorded in `docs/architecture/research/nnue/empyrean-1.md`, so a copy can be checked against an independent record and not only against its own manifest.
+
+### 10.7 What still stands between Empyrean I and users
+
+Engineering work for the opt-in is complete on two open PRs: the distribution branch and the evaluator check (#543). What remains is decisions and the release itself:
+1. **Licence.** Confirm MIT for the weights and the copyright line (10.2), or choose another licence. The files change in one place each.
+2. **Merge the distribution PR** into develop.
+3. **Network source for the runner.** Choose a private HTTPS location for `empyrean-1.nnue` and set `EMPYREAN_NETWORK_URL`. Alternatively, build the bundled jar locally with the same command and attach it to the draft by hand.
+4. **Authorization to distribute.** A release with the network makes the file public for good, because anyone can extract it from the jar.
+5. **The release itself.** A version, a `CHANGELOG.md` section that states the opt-in and its costs (the release workflow refuses a release without one), the release commit on `master`, a tag, a run with `network: empyrean-1`, and review and publication of the draft.
+
+The failed tactical and memory gates are accepted trade-offs for the opt-in (`2026-12-20-empyrean-1-adoption-policies.md`, owner decisions). They block only a change of default.
