@@ -138,6 +138,33 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
         }
     }
 
+    @Test
+    void fusedCopyDeltaMatchesAtMinAndMaxShortBoundaries() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE,
+                "jdk.incubator.vector not available in this environment -- nothing to compare");
+        int width = 256;
+        short[] weights = new short[width * 4];
+        short[] src = new short[width];
+        for (int i = 0; i < width; i++) {
+            src[i] = (i % 2 == 0) ? Short.MIN_VALUE : Short.MAX_VALUE;
+            weights[i] = (i % 2 == 0) ? Short.MAX_VALUE : Short.MIN_VALUE;
+            weights[width + i] = Short.MIN_VALUE;
+            weights[2 * width + i] = Short.MAX_VALUE;
+            weights[3 * width + i] = Short.MIN_VALUE;
+        }
+        short[] ref4 = src.clone();
+        NnueEvaluator.subtractFeatureScalar(ref4, 0, weights);
+        NnueEvaluator.addFeatureScalar(ref4, 1, weights);
+        NnueEvaluator.subtractFeatureScalar(ref4, 2, weights);
+        NnueEvaluator.addFeatureScalar(ref4, 3, weights);
+        short[] sc4 = new short[width];
+        short[] vec4 = new short[width];
+        NnueEvaluator.copySubAddSubAddScalar(sc4, src, 0, 1, 2, 3, weights);
+        NnueAccumulatorVectorOps.copySubAddSubAdd(vec4, src, 0, 1, 2, 3, weights);
+        assertArrayEquals(ref4, sc4);
+        assertArrayEquals(ref4, vec4);
+    }
+
     private static short[] randomShorts(Random random, int count, int bound) {
         short[] values = new short[count];
         for (int i = 0; i < count; i++) {

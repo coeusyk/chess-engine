@@ -101,6 +101,7 @@ public final class FeatureExtractor {
      * <p>Per-perspective feature indices are derived from these absolute facts via
      * {@link #featureIndex} — this method runs its move-type branch once, not once per
      * perspective, so the branching isn't duplicated for the two accumulators.
+     * Keep in sync with {@code NnueEvaluator.applyFusedMoveDelta}.
      */
     public static void forEachChange(Board board, int move, int capturedPiece, ChangeVisitor visitor) {
         int from = Move.from(move);

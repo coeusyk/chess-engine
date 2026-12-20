@@ -132,6 +132,10 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         }
     }
 
+    /**
+     * Computes fused copy-and-delta directly into {@code wDst}/{@code bDst}. Must stay in sync with
+     * {@link FeatureExtractor#forEachChange} (same move-type decoding and feature-index formula).
+     */
     private void applyFusedMoveDelta(Board board, int move, int capturedPiece,
                                      short[] wSrc, short[] wDst, short[] bSrc, short[] bDst) {
         short[] weights = network.ftWeights();
@@ -210,7 +214,7 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
      * #onMakeNull}/{@link #onUnmakeNull} do move {@link #sp}. Warns on the same
      * failure mode (unbalanced onMake/onUnmake calls) without widening Board's API
      * — advisory only: an actual overflow still throws {@link
-     * ArrayIndexOutOfBoundsException} from the arraycopy immediately below (this
+     * ArrayIndexOutOfBoundsException} when indexing {@code whiteAcc}/{@code blackAcc} (this
      * check runs first purely so that crash is preceded by a clear diagnostic
      * instead of a bare stack trace, not to prevent it). Runs every debug-mode
      * {@link #onMake} call (O(1), no allocation) rather than only on the sampled
