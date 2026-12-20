@@ -1,12 +1,14 @@
 # Flux, second phase: measured throughput after Empyrean I
 
-Status: proposed 2026-12-20 for execution under the Flux epic (#400). Revision 1. Execution starts when the owner sends the execution prompt that names this file; that prompt is the approval of this revision. Any change to the objective, the keep rule, the stopping conditions or the authorization boundaries below is a new revision and needs the owner's approval before it is used.
+Status: revision 2, 2026-12-20, under the Flux epic (#400), tracked in #545. The owner accepted revision 1 in principle and asked for the amendments listed in section 12. Execution starts when the owner sends the execution prompt that names this file and revision 2; that prompt is the approval of this revision. Any change to the objective, the retention rule, the stopping conditions or the authorization boundaries below is a new revision and needs the owner's approval before it is used.
 
 This plan is self-contained. It assumes no knowledge of the conversation that produced it. Every path is relative to the repository root. The evidence behind each statement is in `docs/superpowers/plans/2026-12-20-throughput-initiative-evidence.md` (cited below as "the inventory", with its section numbers), which in turn cites the primary records.
 
 ## 1. Objective and non-goals
 
-Objective: find and keep computational changes that make Vex finish the same search in less time, measured independently on native Windows, for both evaluators (Classical, the default, and the optional Empyrean I network). The research target is about 20 percent less time to complete the same tree (a median paired time ratio near 0.83 against the frozen baseline). The target is an aim, not a requirement. Every verified improvement that passes the keep rule is kept even if the combined result stays far from 20 percent.
+Objective: find and keep computational changes that make Vex finish the same search in less time, measured independently on native Windows, for both evaluators (Classical, the default, and the optional Empyrean I network). The research target is about 20 percent less time to complete the same tree (a median paired time ratio near 0.83 against the frozen baseline). The target is an aim, not a requirement. Every verified improvement that meets the retention rule of slice 2 is kept even if the combined result stays far from 20 percent.
+
+Each evaluator is measured against its own frozen baseline: Classical candidates against the reference jar running Classical, network candidates against the same reference jar running Empyrean I. A ratio is never formed across evaluators. Three quantities are kept apart throughout: nodes per second (a diagnostic, comparable only for equal node counts), time to complete the same tree at a fixed depth (the measure of this plan), and playing strength (not measured here; it needs games).
 
 Non-goals:
 - The closed tenfold study (`docs/engineering/investigations/2026-12-15-tenfold-efficiency-research.md`) stays closed. Nothing here revives the tenfold target or its challenges.
@@ -20,9 +22,9 @@ Non-goals:
 Read inventory sections 1 to 6 before any work. The short form:
 
 - About 36 percent of the time to depth was removed from the Classical path in the first Flux phase (paired native ratio 0.639 against v0.7.0), then another 3 percent (#471 with #473, 0.9681). The cheap same-tree items are done: #371, #420, #421, #425, #431, #434, #471 (inventory 3, hypothesis 2).
-- Rejected on the gate, do not retry without new evidence: staged TT-first move generation (#474, 0.9943 against a keep rule of 0.97), cheap-first `isSquareAttackedBy` (1.004), lazy move selection (#440, 1.060), bucketed transposition-table layouts (no width selected, and a tree change), TT-stored static evaluation (predicted 1 to 2 percent, "not recommended"). Allocation-only wins do not show in time (#368, 1.008).
+- Rejected on the gate, do not retry without new evidence: staged TT-first move generation (#474, 0.9943 against a keep rule of 0.97 at the time; a 0.6 percent gain is also inside this plan's measurement uncertainty, and the change was not simple), cheap-first `isSquareAttackedBy` (1.004), lazy move selection (#440, 1.060), bucketed transposition-table layouts (no width selected, and a tree change), TT-stored static evaluation (predicted 1 to 2 percent, "not recommended"). Allocation-only wins do not show in time (#368, 1.008).
 - Every CPU profile on record is of Classical, the newest from 2026-12-07 (717 samples) and older than #471 and #473. No CPU profile of the network path exists. No hardware-counter data exists (inventory 5).
-- On the same jar the network searches at 0.863 of Classical's nodes per second (369,808 against 428,410). Raising the network to Classical's speed would be at most 1/0.863, about 1.16 times (inventory 5 and 6, a derived bound that assumes the whole gap is evaluator cost).
+- On the same jar the network searches at 0.863 of Classical's nodes per second (369,808 against 428,410). Raising the network's rate to Classical's measured rate would be 1/0.863, about 1.16 times (inventory 5 and 6). That figure is only a comparison with Classical's current throughput. It is not an upper bound on network-path optimization: the network path shares the search, move generation and table with Classical, and its own evaluator cost can in principle fall below today's, so improvements on the network path are measured against its own baseline and may exceed 1.16 times.
 - The tenfold study's favourable Java-only ledger totals 1.32 times and a second critic's central estimate 1.15 times. No single unbuilt item is measured above a few percent. Twenty percent therefore needs several independent wins that add up (inventory 1).
 - The price of speed in Elo was measured once: 123.4 Elo per doubling on average (410 Elo between 6+0.06 and 60+0.6). Twenty percent less time is worth roughly 32 Elo at that average slope, a derived figure only (inventory 1, item 6).
 
@@ -80,7 +82,7 @@ Measure the engine as it is now, for both evaluators:
 - Hardware counters if a tool is available (for example AMD uProf on native Windows, or `perf stat` on WSL2 as a diagnostic). If none works, record that and continue.
 - Timed play: per-`go` costs (Searcher construction, `position` replay, snapshot round trip, first-iteration latency, JIT warm-up) with `tools/measure-307/timed_uci.py` or the flux `timed.ps1`, because `--bench` cannot see them (inventory 4, W2-4).
 
-Output of slice 1: a cost table per evaluator (self and inclusive shares with sample counts) and a ranked hypothesis list. Each hypothesis states its measured cost share, the fraction it can plausibly remove, the predicted time ratio, the evaluator(s) it affects, its complexity, its correctness risk and the experiment that isolates it. The ranking is committed before any slice 2 implementation starts, and the keep rule below is not changed after the ranking is seen.
+Output of slice 1: a cost table per evaluator (self and inclusive shares with sample counts) and a ranked hypothesis list. Each hypothesis states its measured cost share, the fraction it can plausibly remove, the predicted time ratio, the evaluator(s) it affects, its complexity, its correctness risk and the experiment that isolates it. The ranking is committed before any slice 2 implementation starts, and the retention rule below is not changed after the ranking is seen.
 
 ### Slice 2: one isolated experiment per hypothesis
 
@@ -88,7 +90,7 @@ Starting candidates from the records, to be re-ranked by slice 1 (inventory 6):
 
 | Candidate | Affects | Record estimate | Notes |
 |---|---|---|---|
-| Accumulator mechanics on the network path: fused copy and delta in `onMake`, O(1) null move through an index stack, lazy materialization of plies never read (#272 steps 2 to 4) | Network only | Up to 1.16 times in total if the whole gap is evaluator cost; the share is unmeasured | Revisits ADR-003 and ADR-004. Bit-exactness is mandatory. |
+| Accumulator mechanics on the network path: fused copy and delta in `onMake`, O(1) null move through an index stack, lazy materialization of plies never read (#272 steps 2 to 4) | Network only | Unmeasured; slice 1 prices it from the network path's own profile (the 1.16 times comparison with Classical is not its bound) | Revisits ADR-003 and ADR-004. Bit-exactness is mandatory. |
 | Evaluation memoization or incremental attack information in Classical (tenfold H03, H06; W2-3 remainder) | Classical; attack tests for legality, check and SEE are shared | 1.10 to 1.15 each on paper, evaluation 21.1 percent inclusive in the old profile | Needs the repeat-rate count from slice 1 first. A cache must return the exact same score. |
 | Table access: weaker memory ordering for `TranspositionTable` (W2-5), early load of the probe (H01), large pages as a JVM flag | Both | 1.05 to 1.09 bound for early load, ordering unmeasured | Ordering needs a written Java Memory Model and publication analysis (resize, clear, generation, Lazy SMP). Large pages is a launch flag and is reported as a deployment recommendation, not a code change. |
 | Board state: 4-bit castling mask, no `NullMoveState` allocation, flat `long[13]` bitboards (W2-2, W2-6) | Both | 1.04 (H04) | Low priority unless slice 1 shows a larger share. |
@@ -97,8 +99,13 @@ Starting candidates from the records, to be re-ranked by slice 1 (inventory 6):
 For each experiment:
 - Branch `perf/<short-name>` from the frozen baseline commit, one hypothesis per branch, in a separate worktree.
 - Write the item's differential test first (section 5), then the change.
-- Keep rule (preregistered, unchanged during the plan): the median paired native time ratio against the reference is 0.97 or lower on the evaluator the change targets, with every correctness rule of section 5 met, and the other evaluator not slower (gate PASS, median at most 1.03). A change that affects both evaluators is judged on both.
-- A candidate between 0.97 and 0.99 is recorded with its numbers as not kept. It may be retained only if the owner decides so on the evidence (escalation).
+- Retention rule (preregistered, unchanged during the plan). A change is retained when all of these hold:
+  1. Every correctness rule of section 5 is met.
+  2. The improvement is real: in two independent paired native sessions (7 rounds each, run on different days or after a reboot), the median time ratio on the targeted evaluator is below 1.00 both times, and a 95 percent interval of the pooled per-round log ratios (a bootstrap over rounds, or a Wilcoxon signed-rank interval; name the method before the first session) lies entirely below 1.00.
+  3. The other evaluator is not slower (gate PASS, median at most 1.03, against its own baseline).
+  4. The gain is worth its cost. A 3 percent gain (median 0.97 or better) is a prioritization guideline, not a threshold. A smaller confirmed gain may be retained when the change is simple to maintain (small, local, no new shared state, no concurrency or memory-ordering reasoning) and worthwhile in combination. A gain above 3 percent does not by itself justify a complex change: the record weighs the size of the change, new invariants, concurrency risk and test burden against the gain.
+- A change that affects both evaluators is judged on both, each against its own baseline.
+- Every candidate's record states its median ratios, round ranges, interval, the size of the diff and the retention reasoning. A candidate that is not retained is recorded with its numbers.
 - A rejected candidate keeps its branch only as an annotated `archive/<name>` tag citing the issue and tip SHA, per CLAUDE.md section 2.
 - Record each experiment in a case study under `docs/engineering/investigations/` with the hypothesis, the prediction made before the run, the commands, the jar hashes, `runs.json`, the verdict, and any disproven assumption.
 
@@ -117,9 +124,9 @@ For each experiment:
 ## 7. Stopping conditions
 
 Stop and report when any of these holds:
-1. Slice 1 finds no hypothesis whose predicted time ratio is 0.97 or better on either evaluator. Report the profile and the ranking. Do not build on weaker hypotheses.
-2. Every ranked hypothesis predicted at 0.97 or better has been tested.
-3. Three consecutive candidates miss the keep rule, each measuring less than 1 percent. Report and ask whether to continue.
+1. Slice 1 finds no hypothesis whose predicted gain exceeds the measurement uncertainty (about 1 percent of time to depth) on either evaluator. Report the profile and the ranking.
+2. Every ranked hypothesis with a predicted gain above that uncertainty has been tested, in ranked order (3 percent and above first).
+3. Three consecutive candidates are not retained, each measuring less than 1 percent. Report and ask whether to continue.
 4. A candidate needs a tree change to work. Drop it from this plan and note it for Horizon (#401).
 5. The measurement budget is used: 12 native paired sessions (about 20 minutes each at depth 13) or 20 working days from the start of slice 0, whichever comes first. Ask the owner before exceeding it.
 6. The combined validation is done.
@@ -133,9 +140,9 @@ The successor research (`docs/superpowers/plans/2026-12-20-empyrean-successor.md
 - Branches and directories: this plan uses `perf/*` branches and its own worktrees. The successor plan uses `research/empyrean-successor-*` branches, its own worktrees and a data folder outside the repository. Neither writes to the other's branches or folders.
 - Frozen identities: this plan freezes Empyrean I (`490f8216...`) and the baseline commit of section 3. It must not change the network, the `.nnue` format, `NnueEvaluator`'s numerical results or the bundled-network build. The successor plan evaluates its candidates on its own frozen jar, so a change merged by this plan does not move its baseline unless the owner decides so and the decision is recorded in both plans.
 - Shared infrastructure that both may use read-only: `tools/native-bench-pairs.ps1`, `tools/bench_gate.py`, `tools/ReleaseComparisonHarness.java`, the parity and accumulator scripts, the match tooling. A change to any of these is its own reviewed PR, and neither workstream changes them in the middle of the other's measurement.
-- Host contention (one machine: Ryzen 7 7700X, RTX 4060, WSL2 on Windows): a native benchmark or profiling session runs with nothing else on the host. No GPU training, no data preparation, no Maven build, no test suite, no match and no download beside it. The preflight of `native-bench-pairs.ps1` (CPU at most 15 percent, at least 4,096 MiB free) is necessary but not sufficient; check that the other workstream is idle before starting and record it.
+- Host contention (one machine: Ryzen 7 7700X, RTX 4060, WSL2 on Windows): both workstreams follow the host reservation contract in `docs/engineering/host-reservation.md`. Every native benchmark or profiling session is launched from WSL while holding the exclusive host lock for its whole duration, so no GPU training, data preparation, Maven build, test suite, match or other measurement can start beside it. The preflight of `native-bench-pairs.ps1` (CPU at most 15 percent, at least 4,096 MiB free) still runs inside the reservation.
 - Matches are never run beside a benchmark, a profile or training, and never two at once (CLAUDE.md section 6).
-- What can run at the same time: code edits, reading, writing records and small unit tests while no timing or match session is running; GPU training of the other workstream while this one is only editing code. A WSL diagnostic run counts as a CPU load and follows the same exclusion during the other workstream's native sessions.
+- What can run at the same time: reading, code edits and writing records need no reservation. Builds, unit tests and WSL diagnostics take the shared reservation, so they run beside each other and beside the other workstream's light work, but never during an exclusive reservation.
 - Integration: each workstream merges to develop only through its own PR with the owner's approval. Before a merge that touches `engine-core` evaluation or search, the other workstream is told which commit it is, so it can decide whether to keep its frozen jar.
 
 ## 9. Authorization boundaries
@@ -151,7 +158,7 @@ Not authorized without a new owner decision:
 - Merging into develop or master, releasing, tagging a version.
 - Any match or SPRT, including a confirmatory one.
 - Any change that alters the search tree, Classical's evaluation values, the network, its file format or the default evaluator.
-- Changing the keep rule, the stopping conditions or the budget.
+- Changing the retention rule, the stopping conditions or the budget.
 - Native or architectural rewrites (section 1).
 - Editing another workstream's branch, folder or frozen baseline.
 
@@ -159,11 +166,12 @@ Not authorized without a new owner decision:
 
 Helium may decide alone, and records each decision with its reason in the execution record:
 - The order of experiments after the slice 1 ranking, the implementation approach of each, the profiling method and sample counts, the instrumentation design, test design at the item's seam, and which counters to add.
-- To drop a hypothesis whose measured share makes it unable to reach 0.97.
+- To drop a hypothesis whose measured share makes a gain beyond the measurement uncertainty implausible.
+- To retain a small, simple change that meets rules 1 to 3 of the retention rule, with the reasoning recorded.
 - To split or merge PRs.
 
 Escalate to the owner, with the evidence, and wait:
-- A candidate between 0.97 and 0.99, or one that wins on one evaluator and loses on the other.
+- One that wins on one evaluator and loses on the other, or a retention that depends on weighing a complex change (concurrency, memory ordering, or a new shared structure) against its gain.
 - Anything in section 9's second list.
 - A failure of an identity check whose cause is not understood.
 - A bench signature in slice 0 that differs from section 3.
@@ -184,9 +192,18 @@ python tools/bench_gate.py <out>/runs.json --reference <reference> --candidate <
 
 On WSL use `/usr/bin/mvn` if a wrapper rewrites `mvn`. The network bench and parity checks need the bundled jar or `--eval-file` with the verified network.
 
-## 12. Execution record
+## 12. Revision 2 amendments (2026-12-20)
 
-- Approved revision and approval reference: none yet (revision 1 proposed 2026-12-20).
+- The 0.97 keep rule became a retention rule (slice 2): 3 percent is a prioritization guideline, smaller confirmed gains may be retained when simple and worthwhile in combination, and a gain above 3 percent does not by itself justify a complex change. A confirmed gain needs two independent paired sessions and an interval below 1.00.
+- The 1.16 times figure is a comparison with Classical's measured throughput, not a bound on network-path optimization (section 2).
+- Each evaluator is measured against its own frozen baseline; nodes per second, time to depth and playing strength are kept apart (section 1).
+- Host contention follows the shared reservation contract `docs/engineering/host-reservation.md` (section 8).
+- Stopping conditions 1 to 3 and the decision lists follow the retention rule (sections 7 and 10).
+- Unchanged: the objective, fresh profiling of both evaluators, isolated experiments, same-tree and bit-exactness checks, full-engine measurement, the closed tenfold study.
+
+## 13. Execution record
+
+- Approved revision and approval reference: revision 1 accepted in principle by the owner on 2026-12-20 with amendments; revision 2 awaits the execution prompt.
 - Slice progress and verification evidence: none.
 - Outstanding work and next action: slice 0.
 - Integrated verification and final review status: not started. One independent read-only review of the combined change is required before the integration PR merges.

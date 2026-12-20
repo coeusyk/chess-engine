@@ -1,6 +1,6 @@
 # Empyrean successor: targeted endgame and mating data
 
-Status: proposed 2026-12-20 under the Synapse epic (#405). Revision 1. Execution starts when the owner sends the execution prompt that names this file; that prompt is the approval of this revision. Any change to the objective, the arms, the acceptance criteria, the stopping conditions or the authorization boundaries is a new revision and needs the owner's approval first.
+Status: revision 2, 2026-12-20, under the Synapse epic (#405), tracked in #546. The owner accepted revision 1 in principle and asked for the amendments listed in section 12. Execution starts when the owner sends the execution prompt that names this file and revision 2; that prompt is the approval of this revision. Any change to the objective, the arms, the acceptance criteria, the stopping conditions or the authorization boundaries is a new revision and needs the owner's approval first.
 
 This plan is self-contained and assumes no knowledge of the conversation that produced it. Paths are relative to the repository root. `INV` means `docs/engineering/investigations`. Two evidence files belong to it and are cited by section:
 - `docs/superpowers/plans/2026-12-20-empyrean-successor-evidence.md` ("internal evidence"): Empyrean I's corpus, filters, labels, schedule, the qualification records, the causal findings for the missed mates, the Classical handover, the position-set ledger.
@@ -27,25 +27,29 @@ Read internal evidence sections 1 to 3 first. The facts that shape this plan:
 - The missed short mates: the proximate cause is pruning. For mates-60, mates-438 and src-3, switching reverse futility off finds the mate at Classical's depth or below, and null move off also fixes mates-60. The network's static scores at the cut nodes clear the margins where Classical's do not (mates-60: +256 against +195; src-3: -64 against -347). Whether the data or what the network learned causes those scores has never been tested. src-3 also loses part of its search to node-budget accounting. mates-438 is unreachable in a game (eight white bishops). In mates-60 both evaluations misjudge a zugzwang (internal evidence 2.3).
 - The network's own scores in bare-king endings have no gradient towards the edge, and in KPK it misjudges many drawn positions as good for the pawn side (internal evidence 2.2). On the production path Classical scores KPK and any pawnless position with a bare king (`NnueEvaluator.classicalOwns`), so production-path gates do not see the network's own competence there. Every measurement in this plan states whether it read `networkScore` (the network alone) or `evaluate` (the production path).
 - Tablebases: Vex has no local Syzygy reader (`SyzygyPath` is a stub, #524). Labels and checks for 7 or fewer men go through python-chess with local files or the rate-limited Lichess API (internal evidence 5).
-- The "124 unique manually curated endgame positions" collection was not found in the repository, its issues and PRs, or the public Veyrath export (internal evidence 4.7). This plan does not depend on it. If the owner supplies it, it enters at slice 1 under the same contamination checks as every other set, and its provenance is recorded before any use.
+- The filters' reason is not written down. The plan that set them (`docs/superpowers/plans/2026-12-17-first-own-network.md`, "Data rules") lists the rules without a rationale. They match the common practice of training a static evaluator on quiet positions: a position whose best move is a capture or promotion, or whose side to move is in check, has a score that depends on the next exchange rather than on the static picture, and a mate label has no centipawn value under the sigmoid(cp/400) target. This plan does not assume the filters were wrong. Slice 1 establishes their effect before any arm uses the dropped positions.
+- The "124 unique manually curated endgame positions" collection could not be found. A bounded search on 2026-12-20 covered the repository's text and its issues and PRs, the public Veyrath export, every file in every git ref (branches, remote branches and archive tags) holding 118 to 130 unique FENs, the work folder beside the repository, the native tools folder and checkout, and the local agent session records. Nothing matched. This plan does not depend on the collection. If the owner supplies it later, it enters slice 1 under the same contamination checks as every other set, with its provenance recorded first.
 
 ## 3. Hypotheses
 
-Each arm or measurement below is tied to one of these. None is assumed true.
+Each arm or measurement below is tied to one of these. None is assumed true. The first three are the experimental hypotheses, each tested by its own isolated arm; the last three are the alternative explanations the measurements must be able to tell apart from them.
 
-- H1, coverage: the filters and the source mix leave the network with too few lopsided, endgame and mating positions, so its scores there are poor.
-- H2, labels: removing every mate-labelled and forcing position, rather than giving it a bounded target, leaves the network without a signal for won-by-force positions.
+- HM, mating-pattern knowledge: the network never saw a position labelled as a forced mate (51.5 million dropped), so it underrates positions where one side has a forced mate. Data: the mate-labelled positions the filter dropped, with a bounded target.
+- HU, tactically unstable positions: positions whose best move is a capture or promotion, or whose side to move is in check (about 107.6 million dropped), are the ones the search reaches on mating and attacking lines, and the network scores them poorly because it never saw them. Data: those dropped positions with their labels as they are.
+- HE, endgame knowledge: endings with few men, and lopsided material, are rare in the corpus (2 to 7 men 5.22 percent, 2 to 3 men 0.04 percent before deduplication), so the network's endgame scores are poor. Data: low-man and lopsided positions already in the corpus, raised to a share set by the audit, and if the corpus cannot supply a class, generated positions labelled by Syzygy WDL.
 - H3, calibration: the network's scale is wrong where the advantage is large (five positions with Classical scores of 4,000 or more were scored at 0.09 to 0.72 of Classical's value), which tips the pruning margins.
-- H4, capacity: a 256-wide single layer cannot represent the needed distinctions. This plan tests H4 only indirectly: if H1 to H3 arms improve the targeted metrics without general loss, capacity is not the binding limit for them. A direct capacity test is out of scope (section 1).
+- H4, capacity: a 256-wide single layer cannot represent the needed distinctions. This plan tests H4 only indirectly: if the HM, HU or HE arms improve the targeted metrics without general loss, capacity is not the binding limit for them. A direct capacity test is out of scope (section 1).
 - H5, search: the failures are interactions of pruning with ordinary score noise, and no data change fixes them. A candidate that improves static scores on the targeted sets but leaves the diagnostic cut-node clearances and the missed mates unchanged supports H5.
 
 ## 4. Data sources and what each is for
+
+Order of use: the locally available dropped positions come first. Generated positions labelled by Syzygy are used where the corpus cannot supply a class the audit shows is needed. An external dataset is acquired only when slice 1 records a demonstrated gap that neither the local corpus nor generated positions can fill, with the gap named in the record. The one planned exception is the reserved mate validation set (slice 1): the Lichess evaluation data has no game identifiers, so a validation set drawn from it cannot be split by game against its own training neighbours, and the puzzle database's game split is what makes that set independent.
 
 From the data sources file (sections 0 to 6):
 
 | Source | Status | Use in this plan |
 |---|---|---|
-| Positions dropped from Empyrean I's own source by the filters (mate labels, captures, promotions, checks) | Already on disk in the work folder beside the repository (`../vex-nnue-work/mirror`, about 42 GB of the pinned parquet, and `../vex-nnue-work/full`, about 7.6 GB of prepared files). Verify the parquet's LFS hashes again before use. | The main enrichment source for H1 and H2. No download needed. Same licence (CC0) and the same population as the original corpus, so a matched control is clean. |
+| Positions dropped from Empyrean I's own source by the filters (mate labels, captures, promotions, checks) | Already on disk in the work folder beside the repository (`../vex-nnue-work/mirror`, about 42 GB of the pinned parquet, and `../vex-nnue-work/full`, about 7.6 GB of prepared files). Verify the parquet's LFS hashes again before use. | The main enrichment source for HM and HU, and for HE where the corpus has the classes. No download needed. Same licence (CC0) and the same population as the original corpus, so a matched control is clean. |
 | Syzygy 3 to 5 men (145 tables, 939 MiB), probed with python-chess | Not downloaded. Data files carry no explicit licence statement; the generator is GPL-2.0 | Exact WDL labels for generated legal positions, for the reserved endgame validation set and, if slice 2 justifies it, a small enrichment. WDL is from the side to move under the 50-move rule; cursed wins and blessed losses (plus or minus 1) need a stated mapping. DTZ is distance to zeroing, not distance to mate, and must never be used as a mate distance. |
 | Lichess puzzle database (CC0, about 6.2 million puzzles, 311 MB compressed) | Not downloaded | Reserved validation of mating play (themes `mateIn1` to `mateIn5`, named mates, endgame themes). The position to evaluate is the FEN after applying the first move of `Moves`. Split by game. Training use only after the validation reserve is cut and frozen. |
 | Lichess tablebase API | Live, single requests only | Spot checks and DTM values for a few positions (its `dtm` field), one request at a time, with a User-Agent, waiting a minute after a 429. Never for bulk labelling. |
@@ -74,6 +78,16 @@ From the data sources file (sections 0 to 6):
 
 ### Slice 1: audit and reserved sets (CPU only, no training)
 
+The audit of the locally available dropped positions comes first and is finished before any external data is downloaded. For each filter class (mate labels, best-move captures, best-move promotions, side to move in check), from the pinned parquet with the original program's label selection:
+- Counts: recompute them and reconcile with the recorded 51,466,824, 81,778,973, 685,631 and 25,097,699. A position can fail more than one filter; report the overlaps between classes, because the recorded counts follow the program's filter order.
+- Overlap with the training file: canonical-key collisions with `train.bf` and the holdout (a colour flip or file mirror of a dropped position may have been kept).
+- Label quality: search depth and node distribution, agreement between variations of the same position, and for mates whether the shortest mate is stable across depths. Compare with the kept positions.
+- Position character: men, material class, imbalance, phase, and for mates the distance. Check whether positions resembling the recorded weaknesses (lopsided mating attacks, zugzwang, KPK, bare-king endings) are present.
+- Provenance: the same dataset and revision as the original corpus; record any subset whose origin differs.
+- Trainer compatibility: what each class needs from the preparation program and bullet's data format (a bounded target for mates; nothing extra for captures, promotions and checks), and whether the existing program can emit them behind a flag without changing its default output.
+- The filters' rationale and effect: state what each filter was protecting against and measure it (for example the label noise of best-move-capture positions against their quiet neighbours), so that an arm that restores a class has a reason recorded for why it could help or hurt.
+
+Then:
 - Audit the final `train.bf`: counts by men, by material class (at least KPK, KPPK, KRK, KRPKR, KRKP, KQK, KQKR, KBNK, minor-piece endings, pawn endings with 2 or more pawns), by material imbalance and by score band. Audit the dropped positions the same way, by filter reason.
 - Measure how the original corpus compares with a reference of positions that occur in play: Vex's own self-play positions (`data/wdl-selfplay.epd`) and the 7,255-game frame behind the yardstick. This comparison is the evidence for the enrichment mixture of slice 2, so the mixture is not chosen arbitrarily.
 - Cut and freeze the reserved sets, with the rules of section 5:
@@ -88,19 +102,26 @@ From the data sources file (sections 0 to 6):
 
 Training is cheap (about 8 minutes per full run on the RTX 4060); evaluation is the expensive part. Every arm uses the same architecture, the same quantization and the same calibration procedure (`calibrate.py`, K fixed to Classical's, on the same 200,000 holdout positions).
 
+The interventions are isolated first and combined only when isolated arms justify it:
+
 | Arm | Start | Data | Purpose |
 |---|---|---|---|
 | E1 | Empyrean I (no training) | none | Baseline |
-| C1 | Fine-tune from Empyrean I's final checkpoint, N superbatches | Original training file only | Matched control: more training, same data |
+| C1 | Fine-tune from Empyrean I's final checkpoint, N superbatches | Original training file only | Matched control: the same amount of additional training, same data |
 | C1b | As C1, different seed | Original training file only | Noise band of the fine-tune itself |
-| T1 | As C1, same N, same schedule | Original training file plus the enrichment set at fraction f | Targeted data (H1 and H2) |
-| S1 | From scratch, Empyrean I's full schedule | Original plus enrichment at fraction f | Fine-tune against retrain; also tests whether forgetting comes from fine-tuning |
-| S0 | From scratch, Empyrean I's full schedule, a new seed | Original training file only | Control for S1 (a new Empyrean I-like network) |
+| TM | As C1, same N, same schedule | Original plus the mate-labelled positions (HM) at fraction fM | Mating-pattern knowledge alone |
+| TU | As C1 | Original plus the capture, promotion and in-check positions (HU) at fraction fU | Tactically unstable positions alone |
+| TE | As C1 | Original plus the endgame enrichment (HE) at fraction fE | Endgame knowledge alone |
+| TC | As C1 | Original plus the enrichments of the isolated arms that passed slice 3, each at its own fraction | Run only if two or more isolated arms pass; tests whether their effects add up or interfere |
+| S1 | From scratch, Empyrean I's full schedule | Original plus the best passing configuration | Run only for a configuration that passed; fine-tune against retrain, and whether forgetting comes from fine-tuning |
+| S0 | From scratch, Empyrean I's full schedule, a new seed | Original training file only | Control for S1 |
+
+Every targeted arm is compared with C1 and C1b, which received the same additional training on the original data. That separates the effect of the enrichment from the effect of more training.
 
 Rules for the arms:
-- N, the fine-tune learning rate and its schedule are fixed once, before T1 runs, and justified by C1's own holdout loss curve (for example the point where C1 stops improving). C1, C1b and T1 use the same N and schedule.
-- The enrichment set and f are fixed by a rule written down after slice 1 and before training, derived from the audit: for example raise each under-represented material class to its share in the play reference, and restore mate-labelled positions at their share in the source. One f only. A second f needs the owner's approval and a result from T1 that justifies it.
-- Mate and tablebase targets: a mate for the side to move maps to a bounded target, and tablebase WDL maps to a target by a stated rule (cursed and blessed results treated as draws unless the slice records a reason). The mapping is written down before training and is the same in T1 and S1. No target ever uses DTZ as a mate distance.
+- N, the fine-tune learning rate and its schedule are fixed once, before the first targeted arm runs, and justified by C1's own holdout loss curve (for example the point where C1 stops improving). C1, C1b, TM, TU, TE and TC use the same N and schedule.
+- Each fraction (fM, fU, fE) is fixed by a rule written down after slice 1 and before training, derived from the audit: for example restore a dropped class at its share in the source, or raise an under-represented material class to its share in the play reference. One fraction per class. A second fraction needs the owner's approval and a result that justifies it.
+- Mate and tablebase targets: a mate for the side to move maps to a bounded target, and tablebase WDL maps to a target by a stated rule (cursed and blessed results treated as draws unless the slice records a reason). The mapping is written down before training and is the same in every arm that uses it. No target ever uses DTZ as a mate distance.
 - Output scale: fit it for each candidate with the same calibration procedure. The scale must be reported, because a changed scale alone moves the pruning margins (H3).
 - The trainer program's filter changes, if any, are new programs or flags beside the original `prep.rs`. The original program and its outputs are not changed.
 
@@ -141,15 +162,15 @@ A candidate is a success for this plan when all of these hold:
 5. The slice 5 SPRT accepts H1 (no regression), if the owner approves running it.
 
 Stop and report when any of these holds:
-- Slice 1 shows the targeted classes are not under-represented and the dropped forcing positions are few: H1 and H2 have no basis, so T1 is not run without the owner's decision.
-- No arm passes slice 3. Report the null result; do not try further mixtures.
-- T1 passes but S1 fails, or the reverse: report it as the finding and ask before more arms.
+- Slice 1 shows that a hypothesis has no basis (for example the dropped class holds nothing resembling the demonstrated weaknesses, or its labels are too noisy to use): its arm is not run without the owner's decision. If all three lack a basis, stop.
+- No isolated arm passes slice 3. Report the null result; do not try further mixtures.
+- A fine-tuned configuration passes but its retrain S1 fails, or the reverse: report it as the finding and ask before more arms.
 - Every candidate improves static scores but leaves the diagnostic cut nodes and the missed mates unchanged (support for H5). Report it; data work is then the wrong lever for those failures.
 - The budget is reached: 10 training runs, 3 GPU hours in total, 150 GB of new disk use, or 20 working days. Ask before exceeding it.
 
 ## 8. Resources
 
-- GPU: RTX 4060, 8 GB. A full 40-superbatch run took 471 seconds; fine-tunes take less. Expected total for the six arms: under one GPU hour.
+- GPU: RTX 4060, 8 GB. A full 40-superbatch run took 471 seconds; fine-tunes take less. Expected total for the at most nine arms: about one GPU hour.
 - CPU and memory: data preparation of the original corpus took about 4 minutes and 12 GB of memory; enrichment sets are smaller.
 - Disk: the original parquet (about 42 GB) and prepared files (about 7.6 GB) already exist outside the repository. New: Syzygy 3 to 5 men about 1 GB, puzzles about 0.3 GB compressed, one enriched training file of a similar size to `train.bf` (about 8 GB) per mixture, checkpoints. Large data stays outside the repository in the work folder beside it, never committed.
 - 6- and 7-man tablebases (149 GiB and 16.7 TiB) are out of scope; escalate if a result depends on them.
@@ -159,8 +180,8 @@ Stop and report when any of these holds:
 The computational plan (`docs/superpowers/plans/2026-12-20-throughput-after-empyrean.md`) is a separate workstream.
 - Branches and folders: this plan uses `research/empyrean-successor-*` branches, its own worktrees, and a data folder outside the repository (for example `../vex-nnue-work/successor/`). It does not touch `perf/*` branches.
 - Frozen identities: Empyrean I (`490f8216...`) and the frozen jar of slice 0. If the throughput work merges into develop during this plan, this plan keeps its frozen jar for all comparisons unless the owner decides otherwise, and the decision is recorded in both plans. Throughput changes must keep Empyrean I's outputs bit-exact, so the network files of this plan stay compatible with any later develop build.
-- Host contention: one machine (Ryzen 7 7700X, RTX 4060, WSL2). GPU training and data preparation load the CPU and memory heavily. They never run during the other workstream's native benchmark or profiling sessions, and never beside a match. Check that the other workstream is idle before starting a training run or a heavy preparation job, and record it.
-- What can run together: GPU training here while the throughput workstream only edits code or reads; offline evaluation scripts here while the other side is idle. Never two matches at once, and never a match beside training or a benchmark (CLAUDE.md section 6).
+- Host contention: one machine (Ryzen 7 7700X, RTX 4060, WSL2). Both workstreams follow the host reservation contract in `docs/engineering/host-reservation.md`. GPU training, heavy data preparation, the slice 4 engine runs and any match take the exclusive host lock for their whole duration, so they cannot start beside the other workstream's native benchmarks or profiles, and the other workstream's measurements cannot start beside them. The lock is atomic: neither agent starts work because it observed an idle machine.
+- What can run together: reading, editing and records need no reservation. Builds, test suites and light offline evaluation scripts take the shared reservation and may run beside the other workstream's light work, never during an exclusive reservation. Never two matches at once (CLAUDE.md section 6).
 - Shared tooling (`parity.py`, `accumulators.sh`, the match and benchmark scripts) is used read-only. A change to it is its own PR.
 
 ## 10. Authorization boundaries and decisions
@@ -195,9 +216,18 @@ mvn -B -pl engine-core -am test -Dtest='Nnue*' -Dsurefire.failIfNoSpecifiedTests
 
 The parity and accumulator checks are run as described in `INV/2026-12-17-first-own-network-data/` (`parity.py`, `accumulators.sh`, `qualify.sh`). The `-Dvex.networkDir` folder must be an absolute path. On WSL use `/usr/bin/mvn` if a wrapper rewrites `mvn`.
 
-## 12. Execution record
+## 12. Revision 2 amendments (2026-12-20)
 
-- Approved revision and approval reference: none yet (revision 1 proposed 2026-12-20).
+- The locally available dropped positions (51.5 million mate labels, 81.8 million best-move captures, plus promotions and in-check positions) are audited first: counts, overlaps, label quality, position character, provenance, trainer compatibility, and the filters' rationale and effect (slice 1). The original filtering is not assumed wrong.
+- Three experimental hypotheses are tested separately: mating-pattern knowledge (HM), tactically unstable positions (HU) and endgame knowledge (HE). Each has its own isolated arm, compared with the same fine-tune controls. A combined arm runs only if two or more isolated arms pass; retrains run only for a passing configuration (slice 2).
+- External datasets are acquired only for a demonstrated gap that the local corpus and generated positions cannot fill, except the puzzle database for the independent reserved mate set (section 4).
+- The bounded search for the 124-position collection found nothing; the limitation is recorded and is not a blocker (section 2).
+- Host contention follows the shared reservation contract `docs/engineering/host-reservation.md` (section 9).
+- Unchanged: Empyrean I immutable, the architecture, the reserved sets cut before training, the failing positions as diagnostics only, and the authorization boundaries.
+
+## 13. Execution record
+
+- Approved revision and approval reference: revision 1 accepted in principle by the owner on 2026-12-20 with amendments; revision 2 awaits the execution prompt.
 - Slice progress and verification evidence: none.
 - Outstanding work and next action: slice 0.
 - Integrated verification and final review status: not started. One independent read-only review of the final record and any candidate is required before a candidate is proposed for release.
