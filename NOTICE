@@ -56,6 +56,6 @@ Release card and documentation assets (in the source only, not in any jar)
   tools/release_card_assets/ holds the Archivo and Gloock fonts (SIL Open Font
   License 1.1, subset to ASCII) and the cburnett chess pieces by Colin M.L.
   Burnett (GNU GPL version 2 or later, used under version 3). The release
-  cards in docs/releases/ and the figure
-  docs/architecture/empyrean/forward-pass.svg are drawn from them. Authors,
-  sources and changes: tools/release_card_assets/README.md.
+  cards in docs/releases/, the README artwork in docs/assets/readme/ and the
+  figure docs/architecture/empyrean/forward-pass.svg are drawn from them.
+  Authors, sources and changes: tools/release_card_assets/README.md.
