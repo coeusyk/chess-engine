@@ -86,8 +86,8 @@ jobs:
           mvn -B -pl engine-core,engine-uci -am package -DskipTests
           REQUIRE_JAVA_INTEGRATION=1 python3 -m unittest tools/tests/test_pgn_pipeline_integration.py -v
 
-      # Empyrean I is not in the repository, so CI cannot build a bundled jar. It checks the plain jar's licence files
-      # and the two ways a bundled build must refuse: no network file, and a file that is not Empyrean I.
+      # The plain jar's licence files and the two ways a bundled build must refuse: no network file, and a file that is
+      # not Empyrean I. The bundled jar itself is built and checked by the last step.
       - name: Check the jar's licence files and the bundled-network refusals
         if: steps.scope.outputs.backend == 'true'
         shell: bash
@@ -160,15 +160,25 @@ jobs:
           fail() { echo "$*" >&2; exit 1; }
           (cd networks/empyrean-1 && sha256sum --check SHA256SUMS)
           SHA="$(mvn -q -f engine-uci/pom.xml help:evaluate -Dexpression=vex.networkSha256 -DforceStdout -Dvex.networkDir=unused)"
+          [[ "$SHA" =~ ^[0-9a-f]{64}$ ]] || fail "engine-uci/pom.xml gives no network SHA-256"
           mvn -B -pl engine-uci -am package -Dvex.networkDir="$PWD/networks/empyrean-1" \
             -Dtest=StrictNnueIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false
           JAR="$(find engine-uci/target -maxdepth 1 -name 'engine-uci-*.jar')"
-          [[ "$(unzip -Z1 "$JAR" | grep '^nnue/.')" == "nnue/empyrean-1.nnue" ]] || fail "$JAR must carry exactly the network under nnue/"
-          [[ "$(unzip -p "$JAR" nnue/empyrean-1.nnue | sha256sum | cut -d' ' -f1)" == "$SHA" ]] || fail "$JAR bundles another network"
+          # Each capture is its own checked assignment, so a failed extraction fails the step before any comparison.
+          ENTRIES="$(unzip -Z1 "$JAR")"
+          NNUE_ENTRIES="$(grep '^nnue/.' <<< "$ENTRIES" || true)"
+          [[ "$NNUE_ENTRIES" == "nnue/empyrean-1.nnue" ]] || fail "$JAR must carry exactly the network under nnue/"
+          unzip -p "$JAR" nnue/empyrean-1.nnue > "$RUNNER_TEMP/bundled.nnue"
+          BUNDLED="$(sha256sum "$RUNNER_TEMP/bundled.nnue" | cut -d' ' -f1)"
+          [[ "$BUNDLED" == "$SHA" ]] || fail "$JAR bundles another network"
           session() { { printf '%s\n' "$@"; sleep 4; echo quit; } | timeout 30s java --add-modules jdk.incubator.vector -jar "$JAR" 2>&1; }
-          DEFAULT="$(session uci isready 'go depth 2')"
+          DEFAULT="$(session uci isready 'position startpos' 'go depth 2')"
+          grep -Fxq 'uciok' <<< "$DEFAULT" || fail "no uciok on the defaults"
+          grep -Fxq 'readyok' <<< "$DEFAULT" || fail "no readyok on the defaults"
           grep -Fxq 'option name EvalType type combo default Classical var Classical var NNUE' <<< "$DEFAULT" || fail "Classical is not the default"
+          grep -q '^bestmove ' <<< "$DEFAULT" || fail "no bestmove on the defaults"
           if grep -q 'NNUE network loaded' <<< "$DEFAULT"; then fail "the defaults loaded a network"; fi
-          NNUE="$(session uci 'setoption name EvalType value NNUE' isready 'go depth 2')"
+          NNUE="$(session uci 'setoption name EvalType value NNUE' isready 'position startpos' 'go depth 2')"
           grep -Fxq "info string NNUE network sha256 $SHA (bundled)" <<< "$NNUE" || fail "EvalType=NNUE did not load $SHA"
+          grep -Fxq 'readyok' <<< "$NNUE" || fail "no readyok with EvalType=NNUE"
           grep -q '^bestmove ' <<< "$NNUE" || fail "no bestmove with EvalType=NNUE"

@@ -3,17 +3,17 @@ name: Release Chess Engine
 on:
   workflow_dispatch:
     inputs:
-      # none: the Classical-only jar. empyrean-1: the same jar with Empyrean I bundled from networks/empyrean-1/ in the
-      # tagged source, accepted only if its SHA-256 is the one engine-uci/pom.xml pins. Classical stays the default
-      # evaluator in both. The build job uploads the jar as an Actions artifact, which any signed-in GitHub user can
+      # empyrean-1 (the default from 0.9.0, whose release notes describe it): the jar with Empyrean I bundled from
+      # networks/empyrean-1/ in the tagged source, accepted only if its SHA-256 is the one engine-uci/pom.xml pins.
+      # none: the Classical-only jar, chosen explicitly. Classical stays the default evaluator in both. The build job uploads the jar as an Actions artifact, which any signed-in GitHub user can
       # download from this public repository for the artifact's retention, before the draft is published.
       network:
         description: Network to bundle in the jar
         type: choice
         options:
-          - none
           - empyrean-1
-        default: none
+          - none
+        default: empyrean-1
 
 concurrency:
   group: release-${{ github.ref }}
@@ -123,12 +123,13 @@ jobs:
           NETWORK_SHA256: ${{ steps.network.outputs.sha256 }}
         run: |
           set -euo pipefail
+          # The log keeps the shade plugin's list of the libraries it put in the jar, which the sources step reads.
           if [[ -n "$NETWORK_SHA256" ]]; then
             # The network is part of the tagged source. engine-uci's validate refuses a missing file or one that is not
             # the pinned network, before engine-uci's tests and packaging (engine-core is built and tested first).
-            mvn -B clean verify -Dvex.networkDir="$PWD/networks/empyrean-1"
+            mvn -B clean verify -Dvex.networkDir="$PWD/networks/empyrean-1" 2>&1 | tee "$RUNNER_TEMP/build.log"
           else
-            mvn -B clean verify
+            mvn -B clean verify 2>&1 | tee "$RUNNER_TEMP/build.log"
           fi
 
       - name: Run the CI regression groups
@@ -166,30 +167,55 @@ jobs:
           echo "path=$JAR" >> "$GITHUB_OUTPUT"
 
       # The corresponding source of every third-party library shaded into the jar, attached to the release so it does
-      # not depend on Maven Central staying available. The libraries and versions are read from the jar itself, and
-      # Maven checks each download against the repository's checksum (-C).
+      # not depend on Maven Central staying available. The inventory is the shade plugin's own list of what it put in
+      # the jar, and it must equal the libraries the jar's META-INF/maven metadata names, so a library cannot be left
+      # out silently. Each sources jar is stored under its groupId, and Maven checks each download against the
+      # repository's checksum (-C).
       - name: Collect the shaded libraries' sources
         shell: bash
         env:
           JAR: ${{ steps.jar.outputs.path }}
         run: |
           set -euo pipefail
+          fail() { echo "$*" >&2; exit 1; }
           OUT="$RUNNER_TEMP/third-party-sources"
           mkdir -p "$OUT"
-          COUNT=0
+          OWN_GROUP="$(mvn -q help:evaluate -Dexpression=project.groupId -DforceStdout)"
+          [[ -n "$OWN_GROUP" ]] || fail "No project groupId"
+          # Every capture is a checked assignment before it is filtered or compared.
+          LOG="$(tr -d '\r' < "$RUNNER_TEMP/build.log")"
+          SHADED_ALL="$(sed -n 's/^\[INFO\] Including \([^ ]*\) in the shaded jar\.$/\1/p' <<< "$LOG" | sort -u)"
+          [[ -n "$SHADED_ALL" ]] || fail "The build log names no shaded artifact."
+          SHADED=""
+          while IFS=: read -r GROUP ARTIFACT TYPE VERSION EXTRA; do
+            [[ "$TYPE" == jar && -n "$VERSION" && -z "$EXTRA" ]] || fail "Unexpected shaded artifact $GROUP:$ARTIFACT:$TYPE:$VERSION:$EXTRA"
+            [[ "$GROUP" == "$OWN_GROUP" ]] && continue
+            SHADED+="$GROUP:$ARTIFACT:$VERSION"$'\n'
+          done <<< "$SHADED_ALL"
+          SHADED="$(sort -u <<< "$SHADED" | sed '/^$/d')"
+          [[ -n "$SHADED" ]] || fail "The jar shades no third-party library."
+          ENTRIES="$(unzip -Z1 "$JAR")"
+          PROPS_LIST="$(grep '^META-INF/maven/.*/pom.properties$' <<< "$ENTRIES" || true)"
+          NAMED=""
           while read -r PROPS; do
-            CONTENT="$(unzip -p "$JAR" "$PROPS" | tr -d '\r')"
+            [[ -n "$PROPS" ]] || continue
+            CONTENT="$(unzip -p "$JAR" "$PROPS")"
+            CONTENT="$(tr -d '\r' <<< "$CONTENT")"
             GROUP="$(sed -n 's/^groupId=//p' <<< "$CONTENT")"
             ARTIFACT="$(sed -n 's/^artifactId=//p' <<< "$CONTENT")"
             VERSION="$(sed -n 's/^version=//p' <<< "$CONTENT")"
-            [[ -n "$GROUP" && -n "$ARTIFACT" && -n "$VERSION" ]] || { echo "Unreadable $PROPS" >&2; exit 1; }
-            [[ "$GROUP" == coeusyk.* ]] && continue
-            mvn -B -q -C dependency:copy -Dartifact="$GROUP:$ARTIFACT:$VERSION:jar:sources" -DoutputDirectory="$OUT"
-            test -s "$OUT/$ARTIFACT-$VERSION-sources.jar"
-            COUNT=$((COUNT + 1))
-          done < <(unzip -Z1 "$JAR" | grep '^META-INF/maven/.*/pom.properties$')
-          [[ $COUNT -gt 0 ]] || { echo "The jar names no third-party library." >&2; exit 1; }
-          ls -l "$OUT"
+            [[ -n "$GROUP" && -n "$ARTIFACT" && -n "$VERSION" ]] || fail "Unreadable $PROPS"
+            [[ "$GROUP" == "$OWN_GROUP" ]] && continue
+            NAMED+="$GROUP:$ARTIFACT:$VERSION"$'\n'
+          done <<< "$PROPS_LIST"
+          NAMED="$(sort -u <<< "$NAMED" | sed '/^$/d')"
+          [[ "$SHADED" == "$NAMED" ]] || fail "The shaded libraries (${SHADED//$'\n'/ }) differ from the libraries the jar's metadata names (${NAMED//$'\n'/ })."
+          while IFS=: read -r GROUP ARTIFACT VERSION; do
+            mkdir -p "$OUT/$GROUP"
+            mvn -B -q -C dependency:copy -Dartifact="$GROUP:$ARTIFACT:$VERSION:jar:sources" -DoutputDirectory="$OUT/$GROUP"
+            test -s "$OUT/$GROUP/$ARTIFACT-$VERSION-sources.jar" || fail "No sources jar for $GROUP:$ARTIFACT:$VERSION"
+          done <<< "$SHADED"
+          ls -lR "$OUT"
 
       # Two fresh engines: one on the defaults, one asked for NNUE. Classical must be the default and must not load a
       # network. An explicit NNUE request must load exactly the selected network, or end with status 2 when none is
@@ -289,13 +315,16 @@ jobs:
               "network_sha256": os.environ.get("NETWORK_SHA256") or None,
           }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
           # One stored zip of the shaded libraries' sources jars, with fixed entry times so its bytes depend only on them.
-          jars = sorted((pathlib.Path(os.environ["RUNNER_TEMP"]) / "third-party-sources").glob("*-sources.jar"))
+          # Entries are <groupId>/<artifactId>-<version>-sources.jar, so two groups' artifacts cannot collide.
+          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "third-party-sources"
+          jars = sorted(root.glob("*/*-sources.jar"))
           if not jars:
               raise SystemExit("No third-party sources were collected")
           sources = directory / f"engine-uci-{version}-third-party-sources.zip"
           with zipfile.ZipFile(sources, "w", zipfile.ZIP_STORED) as archive:
               for path in jars:
-                  info = zipfile.ZipInfo(path.name, date_time=(1980, 1, 1, 0, 0, 0))
+                  info = zipfile.ZipInfo(path.relative_to(root).as_posix(), date_time=(1980, 1, 1, 0, 0, 0))
+                  info.create_system = 3
                   info.external_attr = 0o644 << 16
                   archive.writestr(info, path.read_bytes())
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:

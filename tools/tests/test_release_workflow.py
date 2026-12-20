@@ -142,8 +142,8 @@ class BundleTests(unittest.TestCase):
         self.jar = Path(self.temp.name) / "engine-uci-0.6.0.jar"
         self.jar.write_bytes(b"verified executable fixture")
         (self.directory / "release-notes.md").write_text("## [0.6.0] release\n\nValidated notes.\n")
-        self.sources = Path(self.temp.name) / "third-party-sources"
-        self.sources.mkdir()
+        self.sources = Path(self.temp.name) / "third-party-sources" / "org.example"
+        self.sources.mkdir(parents=True)
         (self.sources / "library-1.0-sources.jar").write_bytes(b"library sources fixture")
         self.output = Path(self.temp.name) / "outputs"
         self.env = {
@@ -174,8 +174,9 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(len(expected), 5)
         self.assertIn("Validated", notes)
         with zipfile.ZipFile(self.directory / "engine-uci-0.6.0-third-party-sources.zip") as archive:
-            self.assertEqual(archive.namelist(), ["library-1.0-sources.jar"])
-            self.assertEqual(archive.read("library-1.0-sources.jar"), b"library sources fixture")
+            self.assertEqual(archive.namelist(), ["org.example/library-1.0-sources.jar"])
+            self.assertEqual(archive.read("org.example/library-1.0-sources.jar"), b"library sources fixture")
+            self.assertTrue(all(info.create_system == 3 for info in archive.infolist()))
 
     def test_the_sources_zip_depends_only_on_the_sources_jars_and_is_required(self):
         zip_path = self.directory / "engine-uci-0.6.0-third-party-sources.zip"
@@ -431,33 +432,64 @@ class NetworkReleaseTests(unittest.TestCase):
                 archive.writestr(name, data)
         return path
 
-    def test_the_sources_of_every_shaded_third_party_library_are_collected_with_strict_checksums(self):
+    def collect_sources(self, shaded, named, **env):
+        """Runs the sources step with a build log listing `shaded` and a jar whose metadata names `named`."""
         props = lambda g, a, v: f"#Generated\r\nversion={v}\r\ngroupId={g}\r\nartifactId={a}\r\n"
-        jar = self.jar(extra={
-            "META-INF/maven/coeusyk.spring/engine-core/pom.properties": props("coeusyk.spring", "engine-core", "0.6.0"),
-            "META-INF/maven/org.slf4j/slf4j-api/pom.properties": props("org.slf4j", "slf4j-api", "2.0.16"),
-            "META-INF/maven/ch.qos.logback/logback-core/pom.properties": props("ch.qos.logback", "logback-core", "1.4.14"),
-        })
-        self.stub("mvn", 'echo "$@" >> "$RUNNER_TEMP/mvn-args"\n'
+        jar = self.jar(extra={f"META-INF/maven/{g}/{a}/pom.properties": props(g, a, v) for g, a, v in named})
+        (self.temp / "build.log").write_text("".join(
+            f"[INFO] Including {g}:{a}:jar:{v} in the shaded jar.\r\n" for g, a, v in shaded * 2))
+        self.stub("mvn", 'if [[ "$*" == *project.groupId* ]]; then printf coeusyk.spring; exit 0; fi\n'
+                         'echo "$@" >> "$RUNNER_TEMP/mvn-args"\n'
                          'for a in "$@"; do case $a in -Dartifact=*) art=${a#-Dartifact=};; -DoutputDirectory=*) out=${a#-DoutputDirectory=};; esac; done\n'
-                         'IFS=: read -r g a v t c <<< "$art"\n[[ -n "$TEST_NO_SOURCES" ]] || printf s > "$out/$a-$v-sources.jar"')
-        name = "Collect the shaded libraries' sources"
-        result = self.run_step(RELEASE, "build", name, JAR=str(jar))
+                         'IFS=: read -r g a v t c <<< "$art"\n[[ -n "$TEST_NO_SOURCES" ]] || printf "$g" > "$out/$a-$v-sources.jar"')
+        shutil.rmtree(self.temp / "third-party-sources", ignore_errors=True)
+        (self.temp / "mvn-args").unlink(missing_ok=True)
+        return self.run_step(RELEASE, "build", "Collect the shaded libraries' sources", JAR=str(jar), **env)
+
+    def test_the_sources_of_every_shaded_third_party_library_are_collected_with_strict_checksums(self):
+        own = ("coeusyk.spring", "engine-core", "0.6.0")
+        slf4j = ("org.slf4j", "slf4j-api", "2.0.16")
+        core = ("ch.qos.logback", "logback-core", "1.4.14")
+        result = self.collect_sources([own, slf4j, core], [own, slf4j, core])
         self.assertEqual(result.returncode, 0, result.stderr)
         calls = (self.temp / "mvn-args").read_text().splitlines()
         self.assertEqual(sorted(calls), sorted(
-            f"-B -q -C dependency:copy -Dartifact={art}:jar:sources -DoutputDirectory={self.temp}/third-party-sources"
-            for art in ("org.slf4j:slf4j-api:2.0.16", "ch.qos.logback:logback-core:1.4.14")))
-        self.assertEqual(sorted(p.name for p in (self.temp / "third-party-sources").iterdir()),
-                         ["logback-core-1.4.14-sources.jar", "slf4j-api-2.0.16-sources.jar"])
-        shutil.rmtree(self.temp / "third-party-sources")
-        self.assertNotEqual(self.run_step(RELEASE, "build", name, JAR=str(jar), TEST_NO_SOURCES="1").returncode, 0)
+            f"-B -q -C dependency:copy -Dartifact={g}:{a}:{v}:jar:sources -DoutputDirectory={self.temp}/third-party-sources/{g}"
+            for g, a, v in (slf4j, core)))
+        self.assertEqual(sorted(p.relative_to(self.temp / "third-party-sources").as_posix()
+                                for p in (self.temp / "third-party-sources").rglob("*.jar")),
+                         ["ch.qos.logback/logback-core-1.4.14-sources.jar", "org.slf4j/slf4j-api-2.0.16-sources.jar"])
+        self.assertNotEqual(self.collect_sources([own, slf4j, core], [own, slf4j, core], TEST_NO_SOURCES="1").returncode, 0)
 
-    def test_the_network_is_opt_in_and_the_default_release_is_classical_only(self):
+    def test_a_shaded_library_missing_from_the_jar_metadata_or_the_build_log_fails(self):
+        own = ("coeusyk.spring", "engine-core", "0.6.0")
+        slf4j = ("org.slf4j", "slf4j-api", "2.0.16")
+        classic = ("ch.qos.logback", "logback-classic", "1.4.14")
+        core = ("ch.qos.logback", "logback-core", "1.4.14")
+        stripped = self.collect_sources([own, slf4j, classic, core], [own, slf4j, core])
+        self.assertNotEqual(stripped.returncode, 0)
+        self.assertIn("differ", stripped.stderr)
+        unlogged = self.collect_sources([own, slf4j], [own, slf4j, core])
+        self.assertNotEqual(unlogged.returncode, 0)
+        self.assertNotEqual(self.collect_sources([own], [own]).returncode, 0)
+        self.assertNotEqual(self.collect_sources([], [own, slf4j]).returncode, 0)
+
+    def test_two_groups_with_the_same_artifact_and_version_keep_separate_sources(self):
+        a = ("org.one", "util", "1.0")
+        b = ("org.two", "util", "1.0")
+        result = self.collect_sources([a, b], [a, b])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        root = self.temp / "third-party-sources"
+        self.assertEqual((root / "org.one/util-1.0-sources.jar").read_text(), "org.one")
+        self.assertEqual((root / "org.two/util-1.0-sources.jar").read_text(), "org.two")
+
+    def test_the_default_release_bundles_empyrean_1_and_classical_only_is_explicit(self):
+        # From 0.9.0 the release notes describe the bundled network, so accepting the default must not give a
+        # Classical-only jar whose documented NNUE command exits with status 2.
         network = RELEASE["on"]["workflow_dispatch"]["inputs"]["network"]
         self.assertEqual(network["type"], "choice")
-        self.assertEqual(network["options"], ["none", "empyrean-1"])
-        self.assertEqual(network["default"], "none")
+        self.assertEqual(network["options"], ["empyrean-1", "none"])
+        self.assertEqual(network["default"], "empyrean-1")
 
     def test_the_selection_takes_the_pinned_hash_from_the_build_and_refuses_unknown_names(self):
         self.stub("mvn", 'echo "$TEST_POM_SHA"')
@@ -496,6 +528,15 @@ class NetworkReleaseTests(unittest.TestCase):
         (self.temp / "mvn-args").unlink()
         self.assertEqual(self.run_step(RELEASE, "build", build, NETWORK_SHA256=NETWORK_SHA).returncode, 0)
         self.assertEqual((self.temp / "mvn-args").read_text(), f"-B clean verify -Dvex.networkDir={self.temp}/networks/empyrean-1\n")
+        self.assertTrue((self.temp / "build.log").exists())
+
+    def test_a_failed_build_fails_the_step_although_its_log_is_kept(self):
+        self.stub("mvn", 'echo "[ERROR] BUILD FAILURE"; exit 1')
+        for sha in ("", NETWORK_SHA):
+            with self.subTest(network=bool(sha)):
+                result = self.run_step(RELEASE, "build", "Build and verify all modules", NETWORK_SHA256=sha)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("BUILD FAILURE", (self.temp / "build.log").read_text())
 
     def test_the_jar_check_requires_the_licences_and_exactly_the_selected_network(self):
         check = "Verify the exact UCI executable JAR"
