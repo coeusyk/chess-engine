@@ -58,6 +58,25 @@ Per-pair times (`d16-nnue`):
 - pair 4: `ref=101,752 ms`, `cand1-fused=89,900 ms` (`0.8835`)
 - pair 5: `ref=103,884 ms`, `cand1-fused=96,620 ms` (`0.9301`)
 
+### Empyrean I Session 2 (`s2-nnue/runs.json`, depth 13, 7 rotating pairs, `4,511,289` nodes)
+- Independence (rule 2): Windows restarted at `2026-12-20T14:46:01Z` (System event 1074, a restart started from the Start menu under the owner's account, not by an agent; `LastBootUpTime` `14:47:10Z`). That is after Session 1 (`13:00Z` to `13:05Z`) and before Session 2. The UTC date was still 2026-12-20, so the restart is the basis, not the calendar day.
+- Exclusive reservation: requested and granted at `2026-12-20T19:43:09Z`, released at `19:46:14Z`, exit 0. Command: `flock -x -w 3600 ../vex-host.lock pwsh -NoProfile -NonInteractive -File C:\tmp\vex-flux2-545\run-s2-nnue.ps1`. GPU at lock time: `8%`, `1,684 MiB`, no compute process. Preflight: CPU `5.6%`, free `14,618.0 MiB`.
+- Same runner and jars as Session 1: `native-bench-pairs.ps1` SHA-256 `739ec416...` (identical to `af6c507f` and develop), `ref` `400df79e...`, `cand1-fused` `9052dc14...` (`s2-nnue/jar-sha256.json`).
+
+| Candidate | Median ratio | Min | Max | 95% CI lo | 95% CI hi | `nps_ratio` (diag) | `bench_gate.py` |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `cand1-fused` | **0.9534** | 0.9351 | 0.9615 | 0.9411 | 0.9549 | 1.0540 | PASS |
+
+Per-pair ratios (`s2-nnue`): `0.962, 0.954, 0.943, 0.935, 0.953, 0.954, 0.936` (7 of 7 below `1.00`).
+
+### Pooled Session 1 and Session 2 (14 rounds, preregistered method)
+
+`python3 bootstrap_ci.py --reference ref --runs s1-nnue/runs.json s2-nnue/runs.json` (10,000 resamples, seed `20261220`):
+
+| Candidate | n | Median ratio | Min | Max | 95% CI lo | 95% CI hi | Time change | Equal-node throughput | Same nodes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `cand1-fused` | 14 | **0.9527** | 0.8955 | 1.0024 | **0.9349** | **0.9592** | -4.73% | +4.96% | True |
+
 ## 3. WSL diagnostic comparisons (5 rotating rounds, depth 13, diagnostic only)
 
 Not used for retention decisions (plan section 4 requires native paired sessions).
@@ -82,7 +101,8 @@ Not used for retention decisions (plan section 4 requires native paired sessions
   - 364-position NNUE `eval` output parity vs `ref`: exact match (`2,192` lines).
   - 100-search `NnueDebug` accumulator rebuild check (`accumulators.sh`, `quiet.epd`): `100 of 100`, `5,407,507` nodes, `0` desync reports.
 - Independent read-only code review (`af6c507f..403a0ca8`): **no confirmed defects found**. Non-blocking notes on rare move-type test coverage, `Short.MIN_VALUE` boundary test, stale `arraycopy` javadoc, and `FeatureExtractor.forEachChange` cross-reference were addressed in `88b0f1c7`.
-- Remaining gate for full retention (plan revision 2 rule 2): **independent native Empyrean I Session 2** (depth 13, 7 pairs, run on a different day or after a reboot), pooled with Session 1 for the final 14-round bootstrap CI.
+- Retention verdict: **retained**. Rule 1, the section 5 checks above, all pass. Rule 2 passes: Session 1 median `0.9521`, independent Session 2 median `0.9534`, and the pooled 14-round 95% CI `[0.9349, 0.9592]` lies entirely below `1.00`. Rule 3 passes: Classical non-target median `1.0281` (at most `1.03`), gate PASS. Rule 4 passes: the gain is above the 3% guideline, and the change is local to the accumulator update, with no new shared state, concurrency or memory-ordering reasoning.
+- Integration: #558 into develop.
 
 ### Candidate 2: `archive/nnue-dot-reduce` (`31c7f4c4`)
 - Prediction (Slice 1): `0.958` to `0.974` on Empyrean I.
@@ -108,4 +128,4 @@ Not used for retention decisions (plan section 4 requires native paired sessions
 
 ## 5. Slice 3 combination note
 
-Because `cand1-fused` is the sole surviving optimization (ranks 2 to 5 rejected and archived; code-level TT work deferred per `2026-12-20-flux-phase2-tt-probe-assessment.md`), there are no other optimizations to stack. Once independent Empyrean I Session 2 passes, `cand1-fused` moves directly to owner-approved integration PR review (and note Classical is unchanged, gate PASS `1.0281` in Session 1).
+Because `cand1-fused` is the sole surviving optimization (ranks 2 to 5 rejected and archived; code-level TT work deferred per `2026-12-20-flux-phase2-tt-probe-assessment.md`), there are no other optimizations to stack. Independent Empyrean I Session 2 passed, so `cand1-fused` went directly to its integration PR (#558) under the owner's authorization. Classical is unchanged (gate PASS `1.0281` in Session 1). The combined result of the phase is therefore the result of `cand1-fused` alone: Empyrean I median `0.9527` at depth 13 (14 rounds) and `0.9274` at depth 16 (5 rounds), and Classical unchanged. That is short of the 20 percent research aim, which plan section 7 does not count as a failure.
