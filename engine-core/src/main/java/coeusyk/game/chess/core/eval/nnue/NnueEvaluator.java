@@ -3,6 +3,7 @@ package coeusyk.game.chess.core.eval.nnue;
 import coeusyk.game.chess.core.eval.ClassicalEvaluator;
 import coeusyk.game.chess.core.eval.EvaluatorStrategy;
 import coeusyk.game.chess.core.models.Board;
+import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.models.Piece;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -118,15 +119,78 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         if (debugMode) {
             assertStackBounds();
         }
-        System.arraycopy(whiteAcc[sp], 0, whiteAcc[sp + 1], 0, width);
-        System.arraycopy(blackAcc[sp], 0, blackAcc[sp + 1], 0, width);
-        sp++;
-        FeatureExtractor.forEachChange(board, move, capturedPiece, this);
+        int parent = sp;
+        int child = sp + 1;
+        sp = child;
+        applyFusedMoveDelta(board, move, capturedPiece, whiteAcc[parent], whiteAcc[child],
+                blackAcc[parent], blackAcc[child]);
         if (debugMode && ++onMakeCount % DEBUG_ASSERTION_SAMPLE_PERIOD == 0) {
             assertIncrementalMatchesRebuild(board);
         }
         if (accumulatorTimingEnabled) {
             accumulatorNanos += System.nanoTime() - start;
+        }
+    }
+
+    /**
+     * Computes fused copy-and-delta directly into {@code wDst}/{@code bDst}. Must stay in sync with
+     * {@link FeatureExtractor#forEachChange} (same move-type decoding and feature-index formula).
+     */
+    private void applyFusedMoveDelta(Board board, int move, int capturedPiece,
+                                     short[] wSrc, short[] wDst, short[] bSrc, short[] bDst) {
+        short[] weights = network.ftWeights();
+        int from = Move.from(move);
+        int to = Move.to(move);
+        int postMovePiece = board.getPiece(to);
+        int moverColor = Piece.color(postMovePiece);
+
+        if (Move.isCastling(move)) {
+            boolean kingside = Move.flag(move) == Move.FLAG_CASTLING_K;
+            int rookFrom = kingside ? from + 3 : from - 4;
+            int rookTo = kingside ? to - 1 : to + 1;
+            int wr1 = FeatureExtractor.featureIndex(Piece.White, moverColor, Piece.King, from);
+            int wa1 = FeatureExtractor.featureIndex(Piece.White, moverColor, Piece.King, to);
+            int wr2 = FeatureExtractor.featureIndex(Piece.White, moverColor, Piece.Rook, rookFrom);
+            int wa2 = FeatureExtractor.featureIndex(Piece.White, moverColor, Piece.Rook, rookTo);
+            int br1 = FeatureExtractor.featureIndex(Piece.Black, moverColor, Piece.King, from);
+            int ba1 = FeatureExtractor.featureIndex(Piece.Black, moverColor, Piece.King, to);
+            int br2 = FeatureExtractor.featureIndex(Piece.Black, moverColor, Piece.Rook, rookFrom);
+            int ba2 = FeatureExtractor.featureIndex(Piece.Black, moverColor, Piece.Rook, rookTo);
+            copySubAddSubAdd(wDst, wSrc, wr1, wa1, wr2, wa2, weights);
+            copySubAddSubAdd(bDst, bSrc, br1, ba1, br2, ba2, weights);
+            return;
+        }
+
+        if (Move.isEnPassant(move)) {
+            int epCaptureSquare = (moverColor == Piece.White) ? to + 8 : to - 8;
+            int opponentColor = (moverColor == Piece.White) ? Piece.Black : Piece.White;
+            int wr1 = FeatureExtractor.featureIndex(Piece.White, moverColor, Piece.Pawn, from);
+            int wa1 = FeatureExtractor.featureIndex(Piece.White, moverColor, Piece.Pawn, to);
+            int wr2 = FeatureExtractor.featureIndex(Piece.White, opponentColor, Piece.Pawn, epCaptureSquare);
+            int br1 = FeatureExtractor.featureIndex(Piece.Black, moverColor, Piece.Pawn, from);
+            int ba1 = FeatureExtractor.featureIndex(Piece.Black, moverColor, Piece.Pawn, to);
+            int br2 = FeatureExtractor.featureIndex(Piece.Black, opponentColor, Piece.Pawn, epCaptureSquare);
+            copySubAddSub(wDst, wSrc, wr1, wa1, wr2, weights);
+            copySubAddSub(bDst, bSrc, br1, ba1, br2, weights);
+            return;
+        }
+
+        int fromPieceType = Move.isPromotion(move) ? Piece.Pawn : Piece.type(postMovePiece);
+        int toPieceType = Piece.type(postMovePiece);
+        int wr1 = FeatureExtractor.featureIndex(Piece.White, moverColor, fromPieceType, from);
+        int wa1 = FeatureExtractor.featureIndex(Piece.White, moverColor, toPieceType, to);
+        int br1 = FeatureExtractor.featureIndex(Piece.Black, moverColor, fromPieceType, from);
+        int ba1 = FeatureExtractor.featureIndex(Piece.Black, moverColor, toPieceType, to);
+        if (capturedPiece != Piece.None) {
+            int capColor = Piece.color(capturedPiece);
+            int capType = Piece.type(capturedPiece);
+            int wr2 = FeatureExtractor.featureIndex(Piece.White, capColor, capType, to);
+            int br2 = FeatureExtractor.featureIndex(Piece.Black, capColor, capType, to);
+            copySubAddSub(wDst, wSrc, wr1, wa1, wr2, weights);
+            copySubAddSub(bDst, bSrc, br1, ba1, br2, weights);
+        } else {
+            copySubAdd(wDst, wSrc, wr1, wa1, weights);
+            copySubAdd(bDst, bSrc, br1, ba1, weights);
         }
     }
 
@@ -150,7 +214,7 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
      * #onMakeNull}/{@link #onUnmakeNull} do move {@link #sp}. Warns on the same
      * failure mode (unbalanced onMake/onUnmake calls) without widening Board's API
      * — advisory only: an actual overflow still throws {@link
-     * ArrayIndexOutOfBoundsException} from the arraycopy immediately below (this
+     * ArrayIndexOutOfBoundsException} when indexing {@code whiteAcc}/{@code blackAcc} (this
      * check runs first purely so that crash is preceded by a clear diagnostic
      * instead of a bare stack trace, not to prevent it). Runs every debug-mode
      * {@link #onMake} call (O(1), no allocation) rather than only on the sampled
@@ -313,6 +377,63 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
             NnueAccumulatorVectorOps.subtractFeature(acc, feature, weights);
         } else {
             subtractFeatureScalar(acc, feature, weights);
+        }
+    }
+
+    private static void copySubAdd(short[] dst, short[] src, int remF, int addF, short[] weights) {
+        if (VectorCapabilities.AVAILABLE) {
+            NnueAccumulatorVectorOps.copySubAdd(dst, src, remF, addF, weights);
+        } else {
+            copySubAddScalar(dst, src, remF, addF, weights);
+        }
+    }
+
+    private static void copySubAddSub(short[] dst, short[] src, int remF1, int addF, int remF2, short[] weights) {
+        if (VectorCapabilities.AVAILABLE) {
+            NnueAccumulatorVectorOps.copySubAddSub(dst, src, remF1, addF, remF2, weights);
+        } else {
+            copySubAddSubScalar(dst, src, remF1, addF, remF2, weights);
+        }
+    }
+
+    private static void copySubAddSubAdd(short[] dst, short[] src, int remF1, int addF1, int remF2, int addF2,
+                                         short[] weights) {
+        if (VectorCapabilities.AVAILABLE) {
+            NnueAccumulatorVectorOps.copySubAddSubAdd(dst, src, remF1, addF1, remF2, addF2, weights);
+        } else {
+            copySubAddSubAddScalar(dst, src, remF1, addF1, remF2, addF2, weights);
+        }
+    }
+
+    static void copySubAddScalar(short[] dst, short[] src, int remF, int addF, short[] weights) {
+        int width = src.length;
+        int remBase = remF * width;
+        int addBase = addF * width;
+        for (int i = 0; i < width; i++) {
+            dst[i] = (short) (src[i] - weights[remBase + i] + weights[addBase + i]);
+        }
+    }
+
+    static void copySubAddSubScalar(short[] dst, short[] src, int remF1, int addF, int remF2, short[] weights) {
+        int width = src.length;
+        int r1Base = remF1 * width;
+        int aBase = addF * width;
+        int r2Base = remF2 * width;
+        for (int i = 0; i < width; i++) {
+            dst[i] = (short) (src[i] - weights[r1Base + i] + weights[aBase + i] - weights[r2Base + i]);
+        }
+    }
+
+    static void copySubAddSubAddScalar(short[] dst, short[] src, int remF1, int addF1, int remF2, int addF2,
+                                       short[] weights) {
+        int width = src.length;
+        int r1Base = remF1 * width;
+        int a1Base = addF1 * width;
+        int r2Base = remF2 * width;
+        int a2Base = addF2 * width;
+        for (int i = 0; i < width; i++) {
+            dst[i] = (short) (src[i] - weights[r1Base + i] + weights[a1Base + i]
+                    - weights[r2Base + i] + weights[a2Base + i]);
         }
     }
 

@@ -89,6 +89,82 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
         assertTrue(scalarAcc[0] < 0, "sanity: this case is expected to wrap negative");
     }
 
+    @Test
+    void fusedCopyDeltaMatchesUnfusedScalarAcrossWidthsAndOverflow() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE,
+                "jdk.incubator.vector not available in this environment -- nothing to compare");
+        Random random = new Random(20261220L);
+        for (int width : WIDTHS) {
+            for (int trial = 0; trial < TRIALS_PER_WIDTH; trial++) {
+                short[] weights = randomShorts(random, width * 4, 32767);
+                short[] src = randomShorts(random, width, 32767);
+
+                // 2-feature (quiet)
+                short[] ref2 = src.clone();
+                NnueEvaluator.subtractFeatureScalar(ref2, 0, weights);
+                NnueEvaluator.addFeatureScalar(ref2, 1, weights);
+                short[] sc2 = new short[width];
+                short[] vec2 = new short[width];
+                NnueEvaluator.copySubAddScalar(sc2, src, 0, 1, weights);
+                NnueAccumulatorVectorOps.copySubAdd(vec2, src, 0, 1, weights);
+                assertArrayEquals(ref2, sc2, "copySubAddScalar width=" + width);
+                assertArrayEquals(ref2, vec2, "copySubAdd vector width=" + width);
+
+                // 3-feature (capture / EP)
+                short[] ref3 = src.clone();
+                NnueEvaluator.subtractFeatureScalar(ref3, 0, weights);
+                NnueEvaluator.addFeatureScalar(ref3, 1, weights);
+                NnueEvaluator.subtractFeatureScalar(ref3, 2, weights);
+                short[] sc3 = new short[width];
+                short[] vec3 = new short[width];
+                NnueEvaluator.copySubAddSubScalar(sc3, src, 0, 1, 2, weights);
+                NnueAccumulatorVectorOps.copySubAddSub(vec3, src, 0, 1, 2, weights);
+                assertArrayEquals(ref3, sc3, "copySubAddSubScalar width=" + width);
+                assertArrayEquals(ref3, vec3, "copySubAddSub vector width=" + width);
+
+                // 4-feature (castling)
+                short[] ref4 = src.clone();
+                NnueEvaluator.subtractFeatureScalar(ref4, 0, weights);
+                NnueEvaluator.addFeatureScalar(ref4, 1, weights);
+                NnueEvaluator.subtractFeatureScalar(ref4, 2, weights);
+                NnueEvaluator.addFeatureScalar(ref4, 3, weights);
+                short[] sc4 = new short[width];
+                short[] vec4 = new short[width];
+                NnueEvaluator.copySubAddSubAddScalar(sc4, src, 0, 1, 2, 3, weights);
+                NnueAccumulatorVectorOps.copySubAddSubAdd(vec4, src, 0, 1, 2, 3, weights);
+                assertArrayEquals(ref4, sc4, "copySubAddSubAddScalar width=" + width);
+                assertArrayEquals(ref4, vec4, "copySubAddSubAdd vector width=" + width);
+            }
+        }
+    }
+
+    @Test
+    void fusedCopyDeltaMatchesAtMinAndMaxShortBoundaries() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE,
+                "jdk.incubator.vector not available in this environment -- nothing to compare");
+        int width = 256;
+        short[] weights = new short[width * 4];
+        short[] src = new short[width];
+        for (int i = 0; i < width; i++) {
+            src[i] = (i % 2 == 0) ? Short.MIN_VALUE : Short.MAX_VALUE;
+            weights[i] = (i % 2 == 0) ? Short.MAX_VALUE : Short.MIN_VALUE;
+            weights[width + i] = Short.MIN_VALUE;
+            weights[2 * width + i] = Short.MAX_VALUE;
+            weights[3 * width + i] = Short.MIN_VALUE;
+        }
+        short[] ref4 = src.clone();
+        NnueEvaluator.subtractFeatureScalar(ref4, 0, weights);
+        NnueEvaluator.addFeatureScalar(ref4, 1, weights);
+        NnueEvaluator.subtractFeatureScalar(ref4, 2, weights);
+        NnueEvaluator.addFeatureScalar(ref4, 3, weights);
+        short[] sc4 = new short[width];
+        short[] vec4 = new short[width];
+        NnueEvaluator.copySubAddSubAddScalar(sc4, src, 0, 1, 2, 3, weights);
+        NnueAccumulatorVectorOps.copySubAddSubAdd(vec4, src, 0, 1, 2, 3, weights);
+        assertArrayEquals(ref4, sc4);
+        assertArrayEquals(ref4, vec4);
+    }
+
     private static short[] randomShorts(Random random, int count, int bound) {
         short[] values = new short[count];
         for (int i = 0; i < count; i++) {
