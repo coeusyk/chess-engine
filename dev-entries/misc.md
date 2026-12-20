@@ -637,3 +637,23 @@
 **Measurements:**
 - Backup verification commands, run read-only on the recovery folder at 2026-12-20T07:06:54Z: 20 of 20 OK, `SHA256SUMS` `3ce87bd9...`, network `490f8216...`, 21 files and 11,227,453 bytes, bundle head `d8a6bee2`.
 - Packaging and CI results of the GPL change are in PR #544.
+
+### [2026-12-20] v0.9.0 held before publication; plans for a throughput phase and an Empyrean successor (Flux, Synapse)
+
+**Built:**
+- **Release preparation of v0.9.0, kept local.** A `release/0.9.0-prep` commit puts `empyrean-1.nnue` and `raw.bin` under `networks/empyrean-1/`, drops the network URL secret from the release workflow, attaches the shaded libraries' sources jars as a release asset, adds a bundled-jar check to CI, and sets version 0.9.0 with its changelog section. It is not pushed: pushing it publishes the network.
+- **Two plans for later execution:** `docs/superpowers/plans/2026-12-20-throughput-after-empyrean.md` (Flux, #400) and `docs/superpowers/plans/2026-12-20-empyrean-successor.md` (Synapse, #405), each with an evidence inventory beside it. The successor plan also has a verified inventory of external endgame and mate data sources.
+
+**Decisions Made:**
+- **Publication waits for an independent backup.** The owner's condition for publishing is a verified backup of the recovery folder on a user-owned device that is not part of this machine. The host has two internal NVMe disks, a 22 KB virtual driver disk of a display, and three cloud-drive mounts. A cloud account is a third-party service, which the condition excludes, and the second internal disk is the same machine. The release stopped there.
+- **The network is hosted in the repository.** At 394,828 bytes for the network and 789,508 for `raw.bin`, committing both is the simplest reproducible mechanism. The tag archive then carries the network's corresponding source, CI can build the bundled jar, and no secret or external host is needed. A GitHub release asset or a separate repository was rejected because it adds a second place to keep in step with the tag.
+- **Dependency sources ship with each release** as a deterministic zip of the Maven sources jars of every library shaded into the jar, so the corresponding source does not depend on Maven Central staying available.
+- **The throughput target is an aim, not a gate.** About 20 percent less time to the same tree. Keep rule: 0.97 or better per change on the evaluator it targets, the same tree, and no slowdown on the other evaluator. Tree-changing ideas go to Horizon (#401).
+- **The successor experiment starts from the positions Empyrean I's filters dropped.** The source dataset is already on disk under the same CC0 terms, so a matched control is clean. The design has a fine-tune control with two seeds, a targeted fine-tune, a targeted retrain and its control, and one mixture fraction derived from an audit. The known failing positions are diagnostics only.
+
+**Broke / Fixed:**
+- Nothing broke. The "124 unique manually curated endgame positions" collection named for the successor was not found in the repository, its issues or the public Veyrath export. The plan does not depend on it.
+
+**Measurements:**
+- Recovery folder at 2026-12-20T08:15:54Z: 20 of 20 OK, anchor `3ce87bd9...`, network `490f8216...`, `raw.bin` `a9956036...`, trainer bundle head `d8a6bee2`.
+- Release branch: full reactor `mvn -B clean verify` passes plain and bundled; release workflow tests 37 of 37; the bundled 0.9.0 jar (`edd825ba...` on this host) defaults to Classical and loads `490f8216...` as bundled under `EvalType=NNUE`.
