@@ -1,0 +1,54 @@
+[
+  {
+    "name": "mates-60_after_c3c4",
+    "fen": "8/3p4/pp1B4/k7/p1P5/P7/2K5/4b3 b - - 0 1",
+    "moves": [
+      "c3c4"
+    ],
+    "classical_ref": 194,
+    "empyrean1_ref": 255
+  },
+  {
+    "name": "src-3_after_d8b7",
+    "fen": "7K/BN1bRB2/1Qp4p/1R1pppp1/1P2k3/r3pNP1/2P1P3/b2r3q b - - 1 1",
+    "moves": [
+      "d8b7"
+    ],
+    "classical_ref": -347,
+    "empyrean1_ref": -32,
+    "empyrean1_search_iters_4_6_note": -64
+  },
+  {
+    "name": "mates-438_after_e5c7",
+    "fen": "8/k1B1B1PK/ppB1B3/8/4p3/4B3/PP2B3/1b2B2B b - - 0 2",
+    "moves": [
+      "e8c6",
+      "a8a7",
+      "e5c7"
+    ],
+    "classical_ref": -2827,
+    "empyrean1_ref": -1190
+  },
+  {
+    "name": "mates-438_after_g7g8q",
+    "fen": "6Q1/k1p1B2K/ppB1B3/4B3/4p3/4B3/PP2B3/1b2B2B b - - 0 2",
+    "moves": [
+      "e8c6",
+      "a8a7",
+      "g7g8q"
+    ],
+    "classical_ref": -3834,
+    "empyrean1_ref": -1108
+  },
+  {
+    "name": "mates-438_after_g7g8r",
+    "fen": "6R1/k1p1B2K/ppB1B3/4B3/4p3/4B3/PP2B3/1b2B2B b - - 0 2",
+    "moves": [
+      "e8c6",
+      "a8a7",
+      "g7g8r"
+    ],
+    "classical_ref": -3237,
+    "empyrean1_ref": -1363
+  }
+]

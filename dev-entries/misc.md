@@ -689,3 +689,27 @@
   - a corrupted and a missing `EvalFile` end with status 2 and no move;
   - native Windows Zulu 21.0.10 runs both modes;
   - two Cute Chess 1.5.1 games between the jar's evaluators at 10+0.1 ended in a mate and a threefold repetition, with no protocol fault. This is a compatibility check and not a strength measure.
+
+### [2026-12-20] Empyrean successor Slice 2/3 — all isolated arms failed Slice 3; stopped per Section 7 (Synapse #405 / #546)
+
+**Built:**
+- Built `slice2_tools` (`prep_slice2`, `train_ft`, `le7_keys`, `run_ft.py`) under `docs/engineering/investigations/2026-12-20-empyrean-successor-data/slice2_tools/` without altering `vexnet` or `train.rs`.
+- Built five exclusion-verified Slice 2 training files (`R = 253,793,432`, `excl_hits = 0` against `1,059,248` canonical keys): `base`, `c1b` (seed `20261221` permutation), `tm` (`fM = 11.24%` `mate_only`, cp `3200..4000`), `tu` (`fU = 29.51%` natural `HU`), and `te` (zero-overshoot fixed-point CC0 `<=7`-man lift, realized `fE = 3.1250%`, Syzygy rows deferred).
+- Evaluated all six arms (`E1`, `C1`, `C1b`, `TM`, `TU`, `TE`) offline on `networkScore` via `eval_slice3.py`, `eval_h5_cut_nodes.py`, and `eval_slice3_paired.py`. Case study: `docs/engineering/investigations/2026-12-20-empyrean-successor-slice2-slice3-result.md`.
+
+**Decisions Made:**
+- **Section 7 stop triggered: retain Empyrean I (`490f8216...`) unchanged; do not advance any Slice 2 arm.** No `TC`, `S1`, `S0`, Slice 4 engine evaluations, Slice 5 matches, or further mixtures run under revision 2.
+- `TM` failed `V-general` (`+9.15%` raw400) and collapsed `V-defence tb_draw` (`<=100 cp`: `0.4167 -> 0.0806`). `TU` failed `V-general` (`+8.38%` raw400) and dropped `V-endgame d>l` (`0.9370 -> 0.9184`). `TE` passed `V-general` (`+0.26%` raw400) and nudged `V-endgame` AUC (`w>d +0.0026`, `d>l +0.0030`), `KPK` (`+15`, `p = 7.286e-4`), and `V-mates def<0` (`+13`, `p = 9.766e-4`), but dropped `V-endgame acc_100cp` (`KRKN -36`, `p = 3.184e-6`), dropped `V-mates att>0` (`-8`, `p = 0.007812`), and regressed `V-defence` beyond the `C1` to `C1b` noise band (`tb_draw <=100`: `0.4167 -> 0.4000`, `p = 0.08843`, `mean|cp| +4.16 cp`, 95% CI `[+2.60, +5.71]` vs `C1b - C1 = -0.87 cp`; `tac_ref >0`: `0.1883 -> 0.1800`, `p = 0.1250`).
+- Syzygy-labelled training rows remained deferred (flat target lacks gradient; HF mirror `jshriver/syzygy` carries `license: odbl` despite `syzygy1/tb` public-domain/no-copyright statement and `290/290` matching embedded checksums).
+
+**Broke / Fixed:**
+- Fixed `h5-cut-nodes.json` reference metadata fields (`src-3` raw `-32` vs search iters 4 to 6 `-64`; `mates-438` `e5c7` `-1190`, `g7g8q` `-3834/-1108`, `g7g8r` `-3237/-1363`) to match `2026-12-19-empyrean-1-rfp-trace.md` verbatim.
+
+**Measurements:**
+- Fine-tuning (`N = 8`, `ConstantLR(1e-5)`, `48,832` batches, `800,063,488` presentations): `C1` `200 s` (scale `445`), `C1b` `194 s` (`443`), `TM` `164 s` (`398`), `TU` `196 s` (`463`), `TE` `164 s` (`444`). Pure training: `918 s` (`15.30 min`).
+- Total GPU reservation wall time (incl. pilot + Slice 3 eval): `1,070 s` (`17.83 min`, `0.30 GPU-hr`) of `3.0 GPU-hr` budget. Training runs: `5` of `10`.
+- New disk usage under `../vex-nnue-work/successor/`: `46,924,627,582` bytes (`46.9 GB` decimal / `43.7 GiB` binary) of `150 GB` budget.
+- Perft / Nodes/sec / Elo vs baseline: Not run (stopped at Slice 3 offline gate per Section 7).
+
+**Next:**
+- Keep draft PR #557 open with the complete Slice 0 to 3 record for owner review; any further training (lower `fM`, split `HU`, from-scratch `S1`/`S0`, or Syzygy/tablebase integration #524) requires a new plan revision and owner approval.

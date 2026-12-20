@@ -1,0 +1,1 @@
+[c1b] positions 200000  classical K 0.736 error 31684  network error 17612  output scale 443
