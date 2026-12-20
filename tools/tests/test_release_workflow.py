@@ -152,6 +152,7 @@ class BundleTests(unittest.TestCase):
             "GITHUB_OUTPUT": str(self.output), "ASSET_DIR": str(self.directory),
             "RELEASE_TAG": "v0.6.0", "RELEASE_SHA": "a" * 40,
             "RELEASE_REF_TYPE": "tag", "GITHUB_REPOSITORY": "example/engine",
+            "RELEASE_NAME": "Vex v0.6.0 \u2014 Example Title",
         }
         self.environment = patch.dict(os.environ, self.env)
         self.environment.start()
@@ -291,6 +292,14 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(sorted(remote.assets), ["engine-uci-0.6.0-third-party-sources.zip", "engine-uci-0.6.0.jar",
                                                  "engine-uci-0.6.0.jar.sha256", "release-manifest-0.6.0.json"])
         self.assertEqual(remote.downloads, 0)
+        self.assertEqual(remote.release["name"], "Vex v0.6.0 \u2014 Example Title")
+
+    def test_a_release_name_for_another_tag_or_without_a_title_is_refused(self):
+        for name in ("Vex v0.5.0 \u2014 Example Title", "Vex v0.6.0 \u2014 ", "Vex Chess Engine v0.6.0", ""):
+            with self.subTest(name=name), patch.dict(os.environ, {"RELEASE_NAME": name}):
+                remote = self.github()
+                with self.assertRaisesRegex(RuntimeError, "Invalid release name"): self.publish(remote)
+                self.assertEqual(remote.mutations, 0)
 
     def test_missing_api_digest_downloads_and_hashes_bytes(self):
         remote = self.github(False)
@@ -431,6 +440,25 @@ class NetworkReleaseTests(unittest.TestCase):
             for name, data in (extra or {}).items():
                 archive.writestr(name, data)
         return path
+
+    def extract_notes(self, card):
+        (self.temp / "CHANGELOG.md").write_text("## [0.6.0] - 2026-01-01\n\n- one\n- two\n")
+        cards = self.temp / "docs/releases"
+        cards.mkdir(parents=True, exist_ok=True)
+        shutil.rmtree(self.temp / "release-assets", ignore_errors=True)
+        if card is not None:
+            (cards / "v0.6.0-card.json").write_text(json.dumps(card))
+        return self.run_step(RELEASE, "build", "Extract release notes from CHANGELOG.md", VERSION="0.6.0")
+
+    def test_the_release_is_named_from_its_card_in_the_form_used_since_v0_7_0(self):
+        result = self.extract_notes({"title": "Empyrean I Neural Evaluator"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("release_name=Vex v0.6.0 \u2014 Empyrean I Neural Evaluator\n", self.output.read_text(encoding="utf-8"))
+
+    def test_a_missing_card_or_an_unusable_title_fails_the_build(self):
+        for card in (None, {}, {"title": ""}, {"title": " padded "}, {"title": "x" * 28}, {"title": "caf\u00e9"}):
+            with self.subTest(card=card):
+                self.assertNotEqual(self.extract_notes(card).returncode, 0)
 
     def collect_sources(self, shaded, named, **env):
         """Runs the sources step with a build log listing `shaded` and a jar whose metadata names `named`."""

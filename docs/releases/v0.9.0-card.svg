@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="Vex v0.9.0: Empyrean I Neural Evaluator">
+<title>Vex v0.9.0: Empyrean I Neural Evaluator</title>
+<defs>
+<linearGradient id="ink" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+<radialGradient id="glow" cx="0.18" cy="0.1" r="0.9"><stop offset="0" stop-color="#38bdf8" stop-opacity="0.22"/><stop offset="0.5" stop-color="#a78bfa" stop-opacity="0.06"/><stop offset="1" stop-color="#0b0d12" stop-opacity="0"/></radialGradient>
+<pattern id="sq" width="96" height="96" patternUnits="userSpaceOnUse"><rect width="48" height="48" fill="#ffffff"/><rect x="48" y="48" width="48" height="48" fill="#ffffff"/></pattern><linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="m"><rect width="1280" height="640" fill="url(#fade)"/></mask>
+</defs>
+<style>text{font-family:Inter,"Segoe UI",Helvetica,Arial,sans-serif}</style>
+<rect width="1280" height="640" fill="#0b0d12"/>
+<rect width="1280" height="640" fill="url(#glow)"/>
+<g transform="translate(700 -40) rotate(12 300 360)" mask="url(#m)" opacity="0.07"><rect width="768" height="768" fill="url(#sq)"/></g>
+<rect x="72" y="70" width="44" height="4" rx="2" fill="url(#ink)"/>
+<text x="72" y="112" fill="#9aa4b2" font-size="20" font-weight="600" letter-spacing="5">VEX CHESS ENGINE</text>
+<text x="72" y="200" fill="#e6edf3" font-size="76" font-weight="800">v0.9.0</text>
+<text x="72" y="282" fill="url(#ink)" font-size="64" font-weight="800">Empyrean I Neural Evaluator</text>
+<text x="72" y="334" fill="#c9d1d9" font-size="26">Vex's first own NNUE network, built in and optional. Classical stays the default.</text>
+<rect x="72" y="392" width="363" height="150" rx="16" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.10"/>
+<rect x="72" y="392" width="6" height="150" rx="3" fill="url(#ink)"/>
+<text x="102" y="458" fill="#e6edf3" font-size="52" font-weight="800">+308</text>
+<text x="102" y="494" fill="#c9d1d9" font-size="21" font-weight="600">Elo against Classical</text>
+<text x="102" y="522" fill="#7d8590" font-size="16">self-play, 200 games at 20+0.2</text>
+<rect x="459" y="392" width="363" height="150" rx="16" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.10"/>
+<rect x="459" y="392" width="6" height="150" rx="3" fill="url(#ink)"/>
+<text x="489" y="458" fill="#e6edf3" font-size="52" font-weight="800">+0.42</text>
+<text x="489" y="494" fill="#c9d1d9" font-size="21" font-weight="600">points a game over v0.8.1</text>
+<text x="489" y="522" fill="#7d8590" font-size="16">vs chess22k and Carballo, 10+0.1</text>
+<rect x="845" y="392" width="363" height="150" rx="16" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.10"/>
+<rect x="845" y="392" width="6" height="150" rx="3" fill="url(#ink)"/>
+<text x="875" y="458" fill="#e6edf3" font-size="52" font-weight="800">+53 MiB</text>
+<text x="875" y="494" fill="#c9d1d9" font-size="21" font-weight="600">peak memory per process</text>
+<text x="875" y="522" fill="#7d8590" font-size="16">the price of running the network</text>
+<text x="72" y="590" fill="#7d8590" font-size="17">Relative match results, not ratings. Known misses of some short mates. GPL-3.0, network included.</text>
+</svg>

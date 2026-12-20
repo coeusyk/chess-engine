@@ -1,0 +1,12 @@
+{
+  "version": "0.9.0",
+  "title": "Empyrean I Neural Evaluator",
+  "tagline": "Vex's first own NNUE network, built in and optional. Classical stays the default.",
+  "accent": ["#38bdf8", "#a78bfa"],
+  "stats": [
+    {"value": "+308", "label": "Elo against Classical", "basis": "self-play, 200 games at 20+0.2"},
+    {"value": "+0.42", "label": "points a game over v0.8.1", "basis": "vs chess22k and Carballo, 10+0.1"},
+    {"value": "+53 MiB", "label": "peak memory per process", "basis": "the price of running the network"}
+  ],
+  "footer": "Relative match results, not ratings. Known misses of some short mates. GPL-3.0, network included."
+}
