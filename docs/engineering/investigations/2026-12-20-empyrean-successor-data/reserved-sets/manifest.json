@@ -1,0 +1,349 @@
+{
+  "seed": 20261220,
+  "puzzle_db_source": "huggingface Lichess/chess-puzzles rev 461725966ea46898ec6481372a6326de3281bfbd (CC0-1.0, 2026-10-07)",
+  "puzzle_db_sha256sums": [
+    "5352e3bff4d6163851c07a0cc922b1ff72875cc6f75d994bdfc3272a37ca9e87  train-00000-of-00003.parquet",
+    "e14fbdbe36691a075d3ee37673111d03d208c17d536b9d52142a8a7e1d7c0715  train-00001-of-00003.parquet",
+    "9fa25137dae8918eeb132c4bb0aaff01b3c5525e6a45f6c06b01fd00a77f10f1  train-00002-of-00003.parquet"
+  ],
+  "puzzle_candidates_tsv_sha256": "4f7ede8114503f7f7ac1f38cc252b74c6b38fb9c7073c17c61e163c15615babd",
+  "puzzle_candidates_rows": 16817,
+  "game_id_split": "vexnet::mix(FNV-1a(base_game_id)) % 20: 0=V-mates reserve, 1=V-defence reserve, 2..19=untouched",
+  "power_sizing": {
+    "delta": 0.05,
+    "alpha_two_sided": 0.05,
+    "power": 0.8,
+    "paired_pd": 0.2,
+    "n_paired_per_class": 626,
+    "n_unpaired_per_stratum": 1565
+  },
+  "counts": {
+    "v_endgame": 9100,
+    "v_mates_attacker": 1000,
+    "v_mates_defender": 1000,
+    "v_mates_total": 2000,
+    "v_defence_tb_draw": 720,
+    "v_defence_tactical": 600,
+    "v_defence_total": 1320
+  },
+  "sha256": {
+    "v-endgame.jsonl": "3d8b74abe540416062e9dd5ac0b729754b09a75b2f0faf80dc487d042a8d9521",
+    "v-mates.jsonl": "6daa0bc9b1140a075ae60867195a5f1030db5f9078bf7d1d35c66d9fc2b34d8f",
+    "v-defence.jsonl": "29587f19d332e34a2baa5a833f97a704064265d651f91289337baa6242085d7b"
+  },
+  "v_endgame_stats": {
+    "KPK": {
+      "attempts": 869,
+      "selected": 650,
+      "removed": {
+        "exact_hit:train.bf": 216,
+        "exact_hit:holdout.bf": 3
+      },
+      "selected_with_1ply_child_in_train_or_hold": 278,
+      "wdl_counts": {
+        "win": 295,
+        "loss": 235,
+        "draw": 120
+      }
+    },
+    "KQK": {
+      "attempts": 652,
+      "selected": 650,
+      "removed": {
+        "dup_internal": 2
+      },
+      "selected_with_1ply_child_in_train_or_hold": 19,
+      "wdl_counts": {
+        "win": 325,
+        "loss": 325
+      }
+    },
+    "KRK": {
+      "attempts": 691,
+      "selected": 650,
+      "removed": {
+        "exact_hit:train.bf": 41
+      },
+      "selected_with_1ply_child_in_train_or_hold": 199,
+      "wdl_counts": {
+        "win": 325,
+        "loss": 305,
+        "draw": 20
+      }
+    },
+    "KBBK": {
+      "attempts": 653,
+      "selected": 650,
+      "removed": {
+        "exact_hit:train.bf": 3
+      },
+      "selected_with_1ply_child_in_train_or_hold": 23,
+      "wdl_counts": {
+        "win": 161,
+        "loss": 139,
+        "draw": 350
+      }
+    },
+    "KBNK": {
+      "attempts": 678,
+      "selected": 650,
+      "removed": {
+        "exact_hit:train.bf": 28
+      },
+      "selected_with_1ply_child_in_train_or_hold": 88,
+      "wdl_counts": {
+        "win": 325,
+        "loss": 273,
+        "draw": 52
+      }
+    },
+    "KPPK": {
+      "attempts": 655,
+      "selected": 650,
+      "removed": {
+        "exact_hit:holdout.bf": 1,
+        "exact_hit:train.bf": 4
+      },
+      "selected_with_1ply_child_in_train_or_hold": 31,
+      "wdl_counts": {
+        "win": 321,
+        "loss": 303,
+        "draw": 26
+      }
+    },
+    "KPvKP": {
+      "attempts": 693,
+      "selected": 650,
+      "removed": {
+        "exact_hit:train.bf": 42,
+        "exact_hit:holdout.bf": 1
+      },
+      "selected_with_1ply_child_in_train_or_hold": 95,
+      "wdl_counts": {
+        "draw": 216,
+        "loss": 166,
+        "win": 268
+      }
+    },
+    "KRKP": {
+      "attempts": 661,
+      "selected": 650,
+      "removed": {
+        "exact_hit:train.bf": 11
+      },
+      "selected_with_1ply_child_in_train_or_hold": 75,
+      "wdl_counts": {
+        "win": 356,
+        "draw": 73,
+        "loss": 221
+      }
+    },
+    "KQKR": {
+      "attempts": 672,
+      "selected": 650,
+      "removed": {
+        "exact_hit:train.bf": 22
+      },
+      "selected_with_1ply_child_in_train_or_hold": 109,
+      "wdl_counts": {
+        "win": 399,
+        "loss": 236,
+        "draw": 15
+      }
+    },
+    "KRKB": {
+      "attempts": 654,
+      "selected": 650,
+      "removed": {
+        "exact_hit:train.bf": 4
+      },
+      "selected_with_1ply_child_in_train_or_hold": 62,
+      "wdl_counts": {
+        "win": 125,
+        "draw": 521,
+        "loss": 4
+      }
+    },
+    "KRKN": {
+      "attempts": 657,
+      "selected": 650,
+      "removed": {
+        "exact_hit:train.bf": 7
+      },
+      "selected_with_1ply_child_in_train_or_hold": 61,
+      "wdl_counts": {
+        "draw": 471,
+        "win": 157,
+        "loss": 22
+      }
+    },
+    "KRPKR": {
+      "attempts": 651,
+      "selected": 650,
+      "removed": {
+        "exact_hit:train.bf": 1
+      },
+      "selected_with_1ply_child_in_train_or_hold": 23,
+      "wdl_counts": {
+        "draw": 294,
+        "loss": 76,
+        "win": 280
+      }
+    },
+    "KPPKP": {
+      "attempts": 651,
+      "selected": 650,
+      "removed": {
+        "exact_hit:train.bf": 1
+      },
+      "selected_with_1ply_child_in_train_or_hold": 9,
+      "wdl_counts": {
+        "win": 321,
+        "draw": 116,
+        "loss": 213
+      }
+    },
+    "KBPKB": {
+      "attempts": 650,
+      "selected": 650,
+      "removed": {},
+      "selected_with_1ply_child_in_train_or_hold": 1,
+      "wdl_counts": {
+        "win": 131,
+        "draw": 475,
+        "loss": 44
+      }
+    }
+  },
+  "v_defence_tb_stats": {
+    "KRKB_draw": {
+      "attempts": 139,
+      "selected": 120,
+      "removed": {
+        "wrong_wdl": 19
+      }
+    },
+    "KRKN_draw": {
+      "attempts": 181,
+      "selected": 120,
+      "removed": {
+        "wrong_wdl": 60,
+        "exact_hit:train.bf": 1
+      }
+    },
+    "KNNK_draw": {
+      "attempts": 122,
+      "selected": 120,
+      "removed": {
+        "exact_hit:train.bf": 2
+      }
+    },
+    "KBBK_same_draw": {
+      "attempts": 239,
+      "selected": 120,
+      "removed": {
+        "class_filter": 119
+      }
+    },
+    "KBPK_wrong_draw": {
+      "attempts": 3218,
+      "selected": 120,
+      "removed": {
+        "class_filter": 2426,
+        "wrong_wdl": 661,
+        "exact_hit:train.bf": 11
+      }
+    },
+    "KQKP_draw": {
+      "attempts": 18366,
+      "selected": 120,
+      "removed": {
+        "class_filter": 12383,
+        "wrong_wdl": 5785,
+        "exact_hit:train.bf": 77,
+        "dup_internal": 1
+      }
+    }
+  },
+  "v_mates_stats": {
+    "mateIn2": {
+      "selected": 250,
+      "removed": {
+        "ply0:train.bf": 1
+      }
+    },
+    "mateIn3": {
+      "selected": 250,
+      "removed": {
+        "ply0:train.bf": 1
+      }
+    },
+    "mateIn4": {
+      "selected": 250,
+      "removed": {
+        "ply3:train.bf": 1,
+        "ply0:train.bf": 1
+      }
+    },
+    "mateIn5": {
+      "selected": 250,
+      "removed": {
+        "ply0:train.bf": 8
+      }
+    }
+  },
+  "v_defence_tactical_removed": {
+    "m0_not_attacking": 1177,
+    "ply0:train.bf": 14,
+    "ply1:train.bf": 15,
+    "ply2:train.bf": 1
+  },
+  "v_mates_endgame_theme_count": 475,
+  "v_mates_named_mate_themes": {
+    "backRankMate": 134,
+    "pillsburysMate": 36,
+    "operaMate": 27,
+    "epauletteMate": 16,
+    "anastasiaMate": 11,
+    "cornerMate": 8,
+    "smotheredMate": 8,
+    "hookMate": 7,
+    "blindSwineMate": 6,
+    "swallowstailMate": 6,
+    "arabianMate": 5,
+    "triangleMate": 5,
+    "killBoxMate": 4,
+    "morphysMate": 4,
+    "bodenMate": 2,
+    "balestraMate": 2,
+    "vukovicMate": 2,
+    "dovetailMate": 2,
+    "doubleBishopMate": 1
+  },
+  "reserved_game_ids_sha256": "01b4ef2f27936926c8068b59c50a7718c3bb4f81ba5f9964078ffb4666572149",
+  "reserved_game_ids_count": 1600,
+  "exclusion_sets_checked": [
+    "bench_endgame_63",
+    "draw_failures_3",
+    "holdout.bf",
+    "mate_2_3_50",
+    "mates_1001_1500",
+    "mates_1501_3000",
+    "mates_new_clean_1499",
+    "mates_registered_1070",
+    "parity_2000",
+    "recovered_114",
+    "simple_mates_20261218",
+    "simple_mates_20261219",
+    "tools_endgame_20",
+    "train.bf",
+    "wac_20",
+    "yardstick_41045"
+  ],
+  "notes": [
+    "pick9.py / stage1.csv was unavailable on disk; V-mates uses the CC0 Lichess puzzle DB alone.",
+    "Syzygy 3-5 man WDL only; DTZ is never used as a distance to mate.",
+    "recovered_114 (local Chess.com-derived diagnostics) keys were excluded; none of its FENs are committed here.",
+    "v-endgame reports 1-ply child overlap with train/holdout diagnostically (no PV line exists for generated positions)."
+  ]
+}

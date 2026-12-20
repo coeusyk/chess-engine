@@ -1,0 +1,5 @@
+c4f3daf0ed21edbe16885c007539d4192e33cca8de12990ed631125be3a5435b  /home/coeusyk/projects/vex-nnue-work/successor/slice2/base/train.bf
+fa247e795c67c5830358ad6436253f2498b6fdbbf98aec877d2d4aa3185cbf54  /home/coeusyk/projects/vex-nnue-work/successor/slice2/c1b/train.bf
+d18f3cf4f03d5195d1e5ccd04bd7a03ba924dc6cd0d92dfb4691063e93f80714  /home/coeusyk/projects/vex-nnue-work/successor/slice2/te/train.bf
+08960a9d52da96470c8995104e03f679517ab46d1e2d72ab949cfc02e8522056  /home/coeusyk/projects/vex-nnue-work/successor/slice2/tm/train.bf
+5d84aede103c7242d73abb387d039dbfcc82a0dded95e06d5a8ee724c75fd42f  /home/coeusyk/projects/vex-nnue-work/successor/slice2/tu/train.bf

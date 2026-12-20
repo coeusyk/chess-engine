@@ -1,0 +1,208 @@
+=== 1. RECONCILIATION WITH prep.rs (full-audit.txt) ===
+  rows                             got=1,003,347,246  want=1,003,347,246  OK
+  positions                        got=  416,442,401  want=  416,442,401  OK
+  positions_crossing_boundary      got=            0  want=            0  OK
+  seq_drop.invalid                 got=      211,880  want=      211,880  OK
+  seq_drop.mate                    got=   51,466,824  want=   51,466,824  OK
+  seq_drop.no_cp                   got=            0  want=            0  OK
+  seq_drop.score_beyond_limit      got=      306,230  want=      306,230  OK
+  seq_drop.in_check                got=   25,097,699  want=   25,097,699  OK
+  seq_drop.bad_best                got=            1  want=            1  OK
+  seq_drop.capture                 got=   81,778,973  want=   81,778,973  OK
+  seq_drop.promotion               got=      685,631  want=      685,631  OK
+  seq_drop.yardstick               got=          266  want=          266  OK
+  seq_drop.kept                    got=  256,894,897  want=  256,894,897  OK
+  ALL_EXACT_MATCH: True
+
+=== 2. INDEPENDENT FILTER BITMASK VENN (valid_positions) ===
+  0x00 NONE(kept)                               256,894,897  (61.719%)
+  0x20 CAP                                       81,778,968  (19.648%)
+  0x03 MATE+NO_CP                                32,530,327  (7.815%)
+  0x08 CHECK                                     18,627,509  (4.475%)
+  0x0b MATE+NO_CP+CHECK                           8,487,739  (2.039%)
+  0x23 MATE+NO_CP+CAP                             7,343,788  (1.764%)
+  0x28 CHECK+CAP                                  6,464,879  (1.553%)
+  0x2b MATE+NO_CP+CHECK+CAP                       1,756,957  (0.422%)
+  0x43 MATE+NO_CP+PROMO                           1,338,635  (0.322%)
+  0x40 PROMO                                        685,627  (0.165%)
+  0x04 CP>10K                                       243,452  (0.058%)
+  0x0c CP>10K+CHECK                                  34,145  (0.008%)
+  0x24 CP>10K+CAP                                    21,728  (0.005%)
+  0x4b MATE+NO_CP+CHECK+PROMO                         9,233  (0.002%)
+  0x48 CHECK+PROMO                                    5,311  (0.001%)
+  0x2c CP>10K+CHECK+CAP                               3,711  (0.001%)
+  0x44 CP>10K+PROMO                                   3,183  (0.001%)
+  0x80 YARD                                             266  (0.000%)
+  0x83 MATE+NO_CP+YARD                                  133  (0.000%)
+  0x4c CP>10K+CHECK+PROMO                                10  (0.000%)
+  0xa3 MATE+NO_CP+CAP+YARD                                9  (0.000%)
+  0xa0 CAP+YARD                                           5  (0.000%)
+  0xc0 PROMO+YARD                                         4  (0.000%)
+  0xc3 MATE+NO_CP+PROMO+YARD                              3  (0.000%)
+  0x10 BAD_BEST                                           1  (0.000%)
+  0x84 CP>10K+YARD                                        1  (0.000%)
+
+=== 3. CLASS COUNTS, COLLISIONS, DEPTH, MULTIPV, MULTI-DEPTH STABILITY ===
+  [kept] n=256,894,897  dmean=25.50  coll(tc=255,743,299 [99.552%], te=255,743,299, hc=1,008,519, he=1,007,680)
+      multipv=109,039,279  first_best_cp=108,985,245  first_best_mate=0  has_second=23,644,296  type_flip=18,372
+      cp_stab n=23,625,924  mean_abs=40.6  >100=2.598%  >300=0.822%  signflip=0.723%
+  [mate_any] n=51,466,824  dmean=81.14  coll(tc=227,741 [0.443%], te=74,733, hc=897, he=313)
+      multipv=17,403,134  first_best_cp=0  first_best_mate=17,381,952  has_second=2,650,206  type_flip=316,573
+      mate_stab n=2,333,633  exact=74.739%  <=1=85.801%  signflip=0.000%
+  [in_check_any] n=35,389,494  dmean=48.02  coll(tc=0 [0.000%], te=0, hc=0, he=0)
+      multipv=12,282,511  first_best_cp=9,238,012  first_best_mate=3,036,027  has_second=1,801,703  type_flip=38,433
+      cp_stab n=1,497,527  mean_abs=112.0  >100=6.157%  >300=2.291%  signflip=0.314%
+      mate_stab n=265,743  exact=71.295%  <=1=83.852%  signflip=0.000%
+  [in_check_cp] n=25,097,699  dmean=26.73  coll(tc=0 [0.000%], te=0, hc=0, he=0)
+      multipv=9,228,060  first_best_cp=9,221,625  first_best_mate=0  has_second=1,497,275  type_flip=2,603
+      cp_stab n=1,494,672  mean_abs=86.4  >100=6.006%  >300=2.133%  signflip=0.314%
+  [capture_any] n=97,370,045  dmean=29.69  coll(tc=106,389 [0.109%], te=87,982, hc=411, he=332)
+      multipv=37,731,277  first_best_cp=34,415,911  first_best_mate=3,309,889  has_second=8,002,244  type_flip=63,741
+      cp_stab n=7,505,169  mean_abs=35.3  >100=2.621%  >300=0.698%  signflip=0.705%
+      mate_stab n=433,334  exact=77.367%  <=1=86.812%  signflip=0.000%
+  [capture_seq] n=81,778,973  dmean=24.54  coll(tc=102,479 [0.125%], te=86,350, hc=401, he=328)
+      multipv=32,086,703  first_best_cp=32,082,721  first_best_mate=0  has_second=7,122,428  type_flip=4,339
+      cp_stab n=7,118,089  mean_abs=30.1  >100=2.481%  >300=0.627%  signflip=0.717%
+  [promo_any] n=2,042,006  dmean=60.39  coll(tc=6,949 [0.340%], te=3,013, hc=38, he=15)
+      multipv=698,615  first_best_cp=289,266  first_best_mate=408,381  has_second=113,049  type_flip=5,111
+      cp_stab n=53,570  mean_abs=269.2  >100=10.448%  >300=5.738%  signflip=0.035%
+      mate_stab n=54,368  exact=75.541%  <=1=87.160%  signflip=0.000%
+  [promo_seq] n=685,631  dmean=30.44  coll(tc=6,534 [0.953%], te=2,863, hc=37, he=15)
+      multipv=286,141  first_best_cp=285,569  first_best_mate=0  has_second=53,265  type_flip=437
+      cp_stab n=52,828  mean_abs=200.6  >100=10.120%  >300=5.353%  signflip=0.036%
+  [score_limit_cp] n=306,230  dmean=31.18  coll(tc=24,010 [7.841%], te=7,081, hc=93, he=21)
+      multipv=148,467  first_best_cp=147,244  first_best_mate=0  has_second=27,654  type_flip=3,488
+      cp_stab n=24,166  mean_abs=13680.3  >100=85.500%  >300=85.496%  signflip=0.004%
+
+=== 4. MATE SIGN & DISTANCE (mate_any) ===
+  mate.best_capture                     9,100,754  (17.683%)
+  mate.best_promo                       1,347,871  (2.619%)
+  mate.in_check                        10,253,929  (19.923%)
+  mate.kpk                                118,579  (0.230%)
+  mate.le5.neg.07_10                      904,674  (1.758%)
+  mate.le5.neg.1                          296,668  (0.576%)
+  mate.le5.neg.11_20                    1,192,337  (2.317%)
+  mate.le5.neg.2                          385,833  (0.750%)
+  mate.le5.neg.21_plus                    288,648  (0.561%)
+  mate.le5.neg.3                          437,880  (0.851%)
+  mate.le5.neg.4                          375,808  (0.730%)
+  mate.le5.neg.5                          309,434  (0.601%)
+  mate.le5.neg.6                          273,720  (0.532%)
+  mate.le5.pos.07_10                    1,010,227  (1.963%)
+  mate.le5.pos.1                          422,764  (0.821%)
+  mate.le5.pos.11_20                    1,309,021  (2.543%)
+  mate.le5.pos.2                          574,166  (1.116%)
+  mate.le5.pos.21_plus                    344,127  (0.669%)
+  mate.le5.pos.3                          649,546  (1.262%)
+  mate.le5.pos.4                          580,667  (1.128%)
+  mate.le5.pos.5                          445,746  (0.866%)
+  mate.le5.pos.6                          348,843  (0.678%)
+  mate.lopsided_1_5.neg                 4,123,887  (8.013%)
+  mate.lopsided_1_5.pos                 5,563,282  (10.809%)
+  mate.sign.neg.07_10                   5,214,481  (10.132%)
+  mate.sign.neg.1                       2,301,244  (4.471%)
+  mate.sign.neg.11_20                   5,467,027  (10.622%)
+  mate.sign.neg.2                       2,000,495  (3.887%)
+  mate.sign.neg.21_plus                 1,344,723  (2.613%)
+  mate.sign.neg.3                       1,821,860  (3.540%)
+  mate.sign.neg.4                       1,635,758  (3.178%)
+  mate.sign.neg.5                       1,552,130  (3.016%)
+  mate.sign.neg.6                       1,539,280  (2.991%)
+  mate.sign.pos.07_10                   5,736,585  (11.146%)
+  mate.sign.pos.1                       3,749,644  (7.286%)
+  mate.sign.pos.11_20                   5,609,105  (10.898%)
+  mate.sign.pos.2                       3,215,731  (6.248%)
+  mate.sign.pos.21_plus                 1,450,795  (2.819%)
+  mate.sign.pos.3                       2,698,836  (5.244%)
+  mate.sign.pos.4                       2,296,989  (4.463%)
+  mate.sign.pos.5                       2,001,478  (3.889%)
+  mate.sign.pos.6                       1,830,663  (3.557%)
+
+=== 5. KNODES DISTRIBUTION BY CLASS (%) ===
+  class               lt10     10_99   100_999    1k_10k  10k_100k   100k_1M   1M_plus
+  kept               0.00%     0.03%     3.47%    47.59%    46.00%     2.76%     0.15%
+  mate_any           6.13%    15.41%    21.19%    33.33%    22.05%     1.84%     0.05%
+  in_check_any       4.88%     4.16%    11.92%    49.17%    28.39%     1.43%     0.05%
+  capture_seq        0.00%     0.02%     4.28%    52.41%    41.22%     1.97%     0.09%
+  promo_seq          0.00%     0.17%     6.47%    54.30%    36.93%     2.08%     0.05%
+  score_limit_cp     0.00%     0.18%     7.13%    38.17%    44.61%     9.56%     0.33%
+
+=== 6. MEN DISTRIBUTION: train.bf vs holdout.bf vs dropped vs play refs (%) ===
+  men        train.bf  holdout.bf        kept    mate_any mate_1_5_po mate_1_5_ne capture_seq   promo_seq in_check_an  wdl_sp100k   yard41045
+  2            0.000%      0.000%      0.000%      0.000%      0.000%      0.000%      0.000%      0.000%      0.000%      0.000%      0.000%
+  3            0.028%      0.026%      0.038%      1.142%      0.518%      0.669%      0.024%      0.096%      0.246%      0.254%      0.049%
+  4            0.781%      0.773%      0.836%     10.790%     12.325%     12.785%      0.197%      8.376%      3.535%      0.796%      0.161%
+  5            1.255%      1.262%      1.316%      7.790%      6.300%      5.937%      0.372%      8.682%      3.384%      1.545%      0.487%
+  6            1.389%      1.378%      1.405%      8.085%      6.893%      5.826%      0.549%      9.632%      3.437%      2.094%      0.660%
+  7            1.630%      1.635%      1.629%      7.192%      5.937%      4.996%      0.710%      8.948%      3.542%      2.925%      1.057%
+  8_11         8.399%      8.396%      8.357%     20.083%     14.270%     14.770%      4.433%     28.275%     14.691%     14.318%     10.094%
+  12_15       10.734%     10.742%     10.657%     14.896%     14.940%     16.261%      7.863%     17.343%     18.354%     18.279%     19.832%
+  16_19       13.124%     13.091%     13.034%     14.709%     17.426%     18.577%     13.134%      9.281%     19.541%     18.621%     20.819%
+  20_23       16.590%     16.590%     16.500%     10.269%     13.252%     13.317%     19.921%      4.982%     16.047%     18.029%     17.162%
+  24_27       20.709%     20.730%     20.647%      4.254%      6.543%      5.849%     25.762%      3.103%     11.297%     17.695%     16.562%
+  28_31       19.655%     19.659%     19.756%      0.759%      1.502%      0.994%     22.733%      1.245%      5.460%      5.444%     11.987%
+  32           5.706%      5.717%      5.825%      0.032%      0.094%      0.019%      4.301%      0.037%      0.465%      0.000%      1.130%
+
+=== 7. MATERIAL CLASSES (counts in train.bf, % in train.bf / mate_any / capture_seq / wdl_sp / yard) ===
+  class                         train_n   train%    mate% cap_seq%     chk%  wdl_sp%    yard%
+  KK                                  0  0.0000%  0.0000%  0.0000%  0.0000%  0.0000%  0.0000%
+  KPK                            61,827  0.0244%  0.2304%  0.0122%  0.0072%  0.2080%  0.0487%
+  KPPK                           26,174  0.0103%  0.3954%  0.0105%  0.0216%  0.0960%  0.0073%
+  KPvKP                         211,335  0.0833%  0.3229%  0.0271%  0.0202%  0.1340%  0.0317%
+  KRK                             9,182  0.0036%  0.3887%  0.0121%  0.0726%  0.0410%  0.0000%
+  KRPKR                       1,129,990  0.4452%  0.6137%  0.0853%  0.9258%  0.3250%  0.1608%
+  KRKP                          168,314  0.0663%  0.3476%  0.0167%  0.1295%  0.0270%  0.0000%
+  KQK                               197  0.0001%  0.5231%  0.0000%  0.1667%  0.0050%  0.0000%
+  KQKR                          211,044  0.0832%  0.3128%  0.0108%  0.4403%  0.0020%  0.0000%
+  KBNK                          370,399  0.1459%  0.4423%  0.0094%  0.1447%  0.0000%  0.0000%
+  KBBK                           29,465  0.0116%  0.4715%  0.0025%  0.0769%  0.0000%  0.0000%
+  KBK                                 0  0.0000%  0.0000%  0.0000%  0.0000%  0.0000%  0.0000%
+  KNK                                 0  0.0000%  0.0000%  0.0000%  0.0000%  0.0000%  0.0000%
+  KNNK                           75,154  0.0296%  0.0004%  0.0017%  0.0194%  0.0000%  0.0000%
+  KRKB                          113,149  0.0446%  0.0458%  0.0060%  0.0564%  0.0910%  0.0049%
+  KRKN                           89,095  0.0351%  0.0737%  0.0043%  0.0668%  0.0000%  0.0122%
+  pawn_2plus                  4,078,263  1.6069%  5.5731%  0.8599%  0.6611%  1.4110%  1.4935%
+  minor_only_le8              4,205,706  1.6571%  4.8883%  0.6840%  1.5159%  3.8750%  0.8113%
+  bare_king_pawnless_other        9,704  0.0038%  6.5976%  0.0036%  1.6660%  0.0020%  0.0000%
+  other_le5                   1,285,201  0.5064%  6.5281%  0.1515%  2.8888%  0.5360%  0.2363%
+  other_6_7                   4,985,621  1.9644% 10.7310%  0.7779%  6.0693%  2.7230%  1.0939%
+  other_8_11                 18,438,652  7.2652% 16.9168%  3.8541% 14.0566% 12.5950%  9.0291%
+  other_12plus              218,295,087 86.0129% 44.5966% 93.4703% 70.9943% 77.9290% 87.0703%
+  bare_king_pawnless_TOT        494,101  0.1947%  8.4236%  0.0293%  2.1463%  0.0480%  0.0000%
+
+=== 8. IMBALANCE & PHASE (%) ===
+  -- imb --
+  0        train= 51.299%  mate=  7.021%  cap_seq= 35.444%  chk= 18.005%  wdl_sp= 31.653%  yard= 43.952%
+  1        train= 27.977%  mate= 12.578%  cap_seq= 27.873%  chk= 24.784%  wdl_sp= 33.838%  yard= 36.911%
+  2        train=  9.901%  mate=  9.900%  cap_seq= 11.375%  chk= 14.217%  wdl_sp= 16.599%  yard= 13.726%
+  3        train=  4.848%  mate=  8.024%  cap_seq= 12.404%  chk= 10.581%  wdl_sp=  9.497%  yard=  4.641%
+  4        train=  2.458%  mate=  7.323%  cap_seq=  4.334%  chk=  6.960%  wdl_sp=  4.438%  yard=  0.602%
+  5        train=  1.327%  mate=  6.194%  cap_seq=  3.010%  chk=  5.286%  wdl_sp=  1.709%  yard=  0.097%
+  6        train=  0.987%  mate=  6.554%  cap_seq=  1.594%  chk=  3.853%  wdl_sp=  0.702%  yard=  0.034%
+  7        train=  0.431%  mate=  4.622%  cap_seq=  0.907%  chk=  2.464%  wdl_sp=  0.449%  yard=  0.024%
+  8        train=  0.275%  mate=  4.943%  cap_seq=  0.908%  chk=  2.419%  wdl_sp=  0.318%  yard=  0.000%
+  9        train=  0.496%  mate= 32.842%  cap_seq=  2.151%  chk= 11.430%  wdl_sp=  0.797%  yard=  0.012%
+  -- phase --
+  00       train=  1.725%  mate=  6.522%  cap_seq=  0.910%  chk=  0.710%  wdl_sp=  1.849%  yard=  1.581%
+  01_04    train= 13.572%  mate= 28.570%  cap_seq=  6.625%  chk= 15.990%  wdl_sp= 20.456%  yard= 14.923%
+  05_08    train= 12.219%  mate= 25.541%  cap_seq=  8.874%  chk= 23.000%  wdl_sp= 21.184%  yard= 21.511%
+  09_16    train= 21.102%  mate= 25.895%  cap_seq= 22.443%  chk= 32.366%  wdl_sp= 27.178%  yard= 26.322%
+  17_24    train= 51.382%  mate= 13.472%  cap_seq= 61.149%  chk= 27.934%  wdl_sp= 29.333%  yard= 35.663%
+
+=== 9. SCORE BANDS (%) IN train.bf vs capture_seq vs in_check_any ===
+  00000      train= 41.851%  cap_seq= 37.467%  chk= 25.379%
+  00050      train= 15.028%  cap_seq= 13.995%  chk=  5.214%
+  00100      train= 12.381%  cap_seq= 12.801%  chk=  5.739%
+  00200      train= 13.349%  cap_seq= 15.429%  chk= 10.396%
+  00400      train= 13.737%  cap_seq= 16.897%  chk= 18.212%
+  00800      train=  2.105%  cap_seq=  2.373%  chk=  3.649%
+  01600      train=  0.170%  cap_seq=  0.165%  chk=  0.329%
+  03200      train=  1.379%  cap_seq=  0.874%  chk=  2.000%
+  10000plus  train=  0.000%  cap_seq=  0.000%  chk=  0.107%
+  mate       train=  0.000%  cap_seq=  0.000%  chk= 28.975%
+  nocp       train=  0.000%  cap_seq=  0.000%  chk=  0.000%
+
+=== 10. TRAIN/HOLDOUT TOTALS & PLAY REF SUMMARY ===
+  train.bf n=253,793,559  holdout.bf n=1,000,000
+  wdl_selfplay_100k: n=100,000 in_check=0 le5=2,595 le7=7,614
+  yardstick_41045:   n=41,045 in_check=0 le5=286 le7=991 sf19_d16_mate=86

@@ -1,0 +1,14 @@
+label=TM
+total_records=253793432
+kept_base=225267987
+kept_pool=28525445
+pool_dedup_available=31937153
+fraction=0.112396
+tag_kept_mate=28525445
+tag_kept_cap=0
+tag_kept_check=0
+tag_kept_promo=0
+tag_avail_mate=31937153
+tag_avail_cap=0
+tag_avail_check=0
+tag_avail_promo=0
