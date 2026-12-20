@@ -85,25 +85,39 @@ final class NnueAccumulatorVectorOps {
      * the form that, of the kernels screened on 2026-12-19, allocated least before C2 compiles it at an unchanged
      * steady-state speed (docs/engineering/investigations/2026-12-19-empyrean-1-output-layer.md, V8).
      */
-    static long dotCrelu(short[] us, short[] them, int[] outWeights, int qa) {
-        return (long) dotHalf(us, outWeights, 0, qa) + dotHalf(them, outWeights, us.length, qa);
+    static int dotScratchLength() {
+        return INT_SPECIES.length();
     }
 
-    private static int dotHalf(short[] acc, int[] outWeights, int offset, int qa) {
-        int width = acc.length;
+    static long dotCrelu(short[] us, short[] them, int[] outWeights, int qa) {
+        return dotCrelu(us, them, outWeights, qa, new int[INT_SPECIES.length()]);
+    }
+
+    static long dotCrelu(short[] us, short[] them, int[] outWeights, int qa, int[] scratch) {
+        int width = us.length;
         int bound = HALF_SPECIES.loopBound(width);
         ShortVector zero = ShortVector.zero(HALF_SPECIES);
         ShortVector top = ShortVector.broadcast(HALF_SPECIES, (short) qa);
         IntVector sum = IntVector.zero(INT_SPECIES);
         int i = 0;
         for (; i < bound; i += HALF_SPECIES.length()) {
-            IntVector activation = (IntVector) ShortVector.fromArray(HALF_SPECIES, acc, i).max(zero).min(top)
+            IntVector aUs = (IntVector) ShortVector.fromArray(HALF_SPECIES, us, i).max(zero).min(top)
                     .convertShape(VectorOperators.S2I, INT_SPECIES, 0);
-            sum = activation.mul(IntVector.fromArray(INT_SPECIES, outWeights, offset + i)).add(sum);
+            IntVector aThem = (IntVector) ShortVector.fromArray(HALF_SPECIES, them, i).max(zero).min(top)
+                    .convertShape(VectorOperators.S2I, INT_SPECIES, 0);
+            sum = aUs.mul(IntVector.fromArray(INT_SPECIES, outWeights, i)).add(sum);
+            sum = aThem.mul(IntVector.fromArray(INT_SPECIES, outWeights, width + i)).add(sum);
         }
-        int result = sum.reduceLanes(VectorOperators.ADD);
+        // Write lanes into caller-owned scratch and sum in scalar registers to avoid
+        // JDK 21 Int512Vector.reduceLanesTemplate overhead (5.3% self in native d16 JFR).
+        sum.intoArray(scratch, 0);
+        int result = 0;
+        for (int k = 0; k < scratch.length; k++) {
+            result += scratch[k];
+        }
         for (; i < width; i++) {
-            result += clampScalar(acc[i], qa) * outWeights[offset + i];
+            result += clampScalar(us[i], qa) * outWeights[i];
+            result += clampScalar(them[i], qa) * outWeights[width + i];
         }
         return result;
     }

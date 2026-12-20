@@ -69,6 +69,8 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
     private final boolean vectorDot;
     /** The output weights widened to int for the vector kernel; null when the scalar kernel runs. */
     private final int[] outWeightsInt;
+    /** Per-instance lane-reduction scratch for dotCrelu; avoids allocation and reduceLanesTemplate. */
+    private final int[] dotScratch;
     private boolean accumulatorTimingEnabled;
     private long accumulatorNanos;
 
@@ -94,6 +96,7 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         this.vectorDot = VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED
                 && dotFitsInt(network.outputWeights(), network.qa());
         this.outWeightsInt = vectorDot ? NnueAccumulatorVectorOps.widen(network.outputWeights()) : null;
+        this.dotScratch = vectorDot ? new int[NnueAccumulatorVectorOps.dotScratchLength()] : null;
     }
 
     @Override
@@ -257,7 +260,7 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         int qa = network.qa();
 
         long sum = vectorDot
-                ? NnueAccumulatorVectorOps.dotCrelu(us, them, outWeightsInt, qa)
+                ? NnueAccumulatorVectorOps.dotCrelu(us, them, outWeightsInt, qa, dotScratch)
                 : dotCreluScalar(us, them, outWeights, qa);
         sum += network.outputBias();
         return (int) (sum * network.outputScale() / ((long) qa * network.qb()));
