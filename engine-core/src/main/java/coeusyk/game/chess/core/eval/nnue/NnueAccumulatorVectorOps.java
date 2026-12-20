@@ -27,6 +27,19 @@ final class NnueAccumulatorVectorOps {
     private static final VectorSpecies<Short> SPECIES = ShortVector.SPECIES_PREFERRED;
     /** Same register size as {@link #SPECIES}, so a short vector widens into two of these. */
     private static final VectorSpecies<Integer> INT_SPECIES = VectorSpecies.of(int.class, SPECIES.vectorShape());
+    /**
+     * The output-layer kernel loads {@code short}s at half the preferred width, so that one widening fills exactly
+     * {@link #INT_SPECIES}. Only the standard 128, 256 and 512-bit shapes have such a half; any other shape (64 bits,
+     * or a non-standard SVE length reported as the max shape) has none, and then {@link #DOT_SUPPORTED} is false and
+     * the scalar kernel runs.
+     */
+    private static final VectorSpecies<Short> HALF_SPECIES = switch (SPECIES.vectorShape()) {
+        case S_128_BIT -> ShortVector.SPECIES_64;
+        case S_256_BIT -> ShortVector.SPECIES_128;
+        case S_512_BIT -> ShortVector.SPECIES_256;
+        default -> null;
+    };
+    static final boolean DOT_SUPPORTED = HALF_SPECIES != null && HALF_SPECIES.length() == INT_SPECIES.length();
 
     private NnueAccumulatorVectorOps() {
     }
@@ -63,38 +76,45 @@ final class NnueAccumulatorVectorOps {
 
     /**
      * Output layer: {@code sum(clamp(us[i], 0, qa) * w[i]) + sum(clamp(them[i], 0, qa) * w[width + i])},
-     * exactly equal to {@link NnueEvaluator#dotCreluScalar}. The products are summed in {@code int} lanes, so the
-     * caller must have checked {@link NnueEvaluator#dotFitsInt}: when {@code qa * sum(|w|)} fits in an int, no
-     * lane or partial sum can overflow, and the result is the same integer the {@code long} loop gives (#272).
+     * exactly equal to {@link NnueEvaluator#dotCreluScalar}, with {@code outWeights} the output weights widened by
+     * {@link #widen}. Each perspective is summed in {@code int} lanes, so the caller must have checked
+     * {@link NnueEvaluator#dotFitsInt}: when {@code qa * sum(|w|)} fits in an int, no lane or partial sum can
+     * overflow, and the result is the same integer the {@code long} loop gives (#272).
+     *
+     * <p>One small method per perspective, half-width activations widened once and weights already in {@code int}:
+     * the form that, of the kernels screened on 2026-12-19, allocated least before C2 compiles it at an unchanged
+     * steady-state speed (docs/engineering/investigations/2026-12-19-empyrean-1-output-layer.md, V8).
      */
-    static long dotCrelu(short[] us, short[] them, short[] outWeights, int qa) {
-        int width = us.length;
-        int bound = SPECIES.loopBound(width);
-        ShortVector zero = ShortVector.zero(SPECIES);
-        ShortVector top = ShortVector.broadcast(SPECIES, (short) qa);
-        IntVector acc = IntVector.zero(INT_SPECIES);
-        int i = 0;
-        for (; i < bound; i += SPECIES.length()) {
-            acc = acc.add(product(ShortVector.fromArray(SPECIES, us, i).max(zero).min(top),
-                    ShortVector.fromArray(SPECIES, outWeights, i)));
-            acc = acc.add(product(ShortVector.fromArray(SPECIES, them, i).max(zero).min(top),
-                    ShortVector.fromArray(SPECIES, outWeights, width + i)));
-        }
-        long sum = acc.reduceLanesToLong(VectorOperators.ADD);
-        for (; i < width; i++) {
-            sum += (long) clampScalar(us[i], qa) * outWeights[i];
-            sum += (long) clampScalar(them[i], qa) * outWeights[width + i];
-        }
-        return sum;
+    static long dotCrelu(short[] us, short[] them, int[] outWeights, int qa) {
+        return (long) dotHalf(us, outWeights, 0, qa) + dotHalf(them, outWeights, us.length, qa);
     }
 
-    /** Widens both short vectors to int halves and returns the sum of the two halves' elementwise products. */
-    private static IntVector product(ShortVector activation, ShortVector weight) {
-        IntVector low = ((IntVector) activation.convertShape(VectorOperators.S2I, INT_SPECIES, 0))
-                .mul((IntVector) weight.convertShape(VectorOperators.S2I, INT_SPECIES, 0));
-        IntVector high = ((IntVector) activation.convertShape(VectorOperators.S2I, INT_SPECIES, 1))
-                .mul((IntVector) weight.convertShape(VectorOperators.S2I, INT_SPECIES, 1));
-        return low.add(high);
+    private static int dotHalf(short[] acc, int[] outWeights, int offset, int qa) {
+        int width = acc.length;
+        int bound = HALF_SPECIES.loopBound(width);
+        ShortVector zero = ShortVector.zero(HALF_SPECIES);
+        ShortVector top = ShortVector.broadcast(HALF_SPECIES, (short) qa);
+        IntVector sum = IntVector.zero(INT_SPECIES);
+        int i = 0;
+        for (; i < bound; i += HALF_SPECIES.length()) {
+            IntVector activation = (IntVector) ShortVector.fromArray(HALF_SPECIES, acc, i).max(zero).min(top)
+                    .convertShape(VectorOperators.S2I, INT_SPECIES, 0);
+            sum = activation.mul(IntVector.fromArray(INT_SPECIES, outWeights, offset + i)).add(sum);
+        }
+        int result = sum.reduceLanes(VectorOperators.ADD);
+        for (; i < width; i++) {
+            result += clampScalar(acc[i], qa) * outWeights[offset + i];
+        }
+        return result;
+    }
+
+    /** The output weights as {@code int}, made once per evaluator so that the kernel loads them without widening. */
+    static int[] widen(short[] weights) {
+        int[] widened = new int[weights.length];
+        for (int i = 0; i < weights.length; i++) {
+            widened[i] = weights[i];
+        }
+        return widened;
     }
 
     private static int clampScalar(short value, int qa) {

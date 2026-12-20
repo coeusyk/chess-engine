@@ -1,0 +1,17 @@
+{"utc": "2026-12-15T07:04:34Z", "t": 1797318274.01, "event": "prepare", "status": 0, "output": "Prepared 6 segments for a cap of 384 games. Schedule SHA-256 10cb06dfa13cfc22b0346a4c7256e42e666a7f541d7b6d4a90715ef531b952ac."}
+{"utc": "2026-12-15T07:05:06Z", "t": 1797318306.53, "event": "session", "session": 1, "gate_attempt": 1}
+{"utc": "2026-12-15T07:08:28Z", "t": 1797318508.69, "event": "pause_requested", "segment": 2, "finished_games": 20}
+{"utc": "2026-12-15T07:10:15Z", "t": 1797318615.72, "event": "session_exit", "what": "session 1 after the pause", "status": 2, "expected": 2}
+{"utc": "2026-12-15T07:10:15Z", "t": 1797318615.72, "event": "pause_latency", "seconds_to_count": 106.8, "seconds_to_exit": 107.3, "games_left": 44}
+{"utc": "2026-12-15T07:11:03Z", "t": 1797318663.27, "event": "session", "session": 2, "gate_attempt": 1}
+{"utc": "2026-12-15T07:14:34Z", "t": 1797318874.78, "event": "supervisor_kill", "segment": 4, "finished_games": 20}
+{"utc": "2026-12-15T07:14:40Z", "t": 1797318880.26, "event": "resume_while_alive", "status": 1, "message": "error: a Cute Chess match is alive or cannot be ruled out, so nothing is launched and nothing is stopped: cutechess-cli.exe pid 116588", "ledger_unchanged": true, "same_match_alive": true, "finished_games": 23}
+{"utc": "2026-12-15T07:16:16Z", "t": 1797318976.33, "event": "orphan_finished", "finished_games": 64, "ledger_unchanged": true}
+{"utc": "2026-12-15T07:17:03Z", "t": 1797319023.58, "event": "session", "session": 3, "gate_attempt": 1}
+{"utc": "2026-12-15T07:17:49Z", "t": 1797319069.72, "event": "match_stop_requested", "segment": 5, "finished_games": 20}
+{"utc": "2026-12-15T07:17:51Z", "t": 1797319071.72, "event": "session_exit", "what": "session 3 after the match stop", "status": 2, "expected": 2}
+{"utc": "2026-12-15T07:17:51Z", "t": 1797319071.72, "event": "match_stop_latency", "seconds_to_exit": 2.1}
+{"utc": "2026-12-15T07:18:40Z", "t": 1797319120.36, "event": "gate_failed", "session": 4, "gate_attempt": 1}
+{"utc": "2026-12-15T07:20:15Z", "t": 1797319215.02, "event": "session", "session": 4, "gate_attempt": 2}
+{"utc": "2026-12-15T07:25:28Z", "t": 1797319528.13, "event": "session_exit", "what": "session 4 to the end", "status": 0, "expected": 0}
+{"utc": "2026-12-15T07:25:28Z", "t": 1797319528.13, "event": "drill_finished"}

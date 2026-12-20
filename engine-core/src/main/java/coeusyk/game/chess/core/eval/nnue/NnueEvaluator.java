@@ -1,5 +1,6 @@
 package coeusyk.game.chess.core.eval.nnue;
 
+import coeusyk.game.chess.core.eval.ClassicalEvaluator;
 import coeusyk.game.chess.core.eval.EvaluatorStrategy;
 import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.models.Piece;
@@ -49,6 +50,9 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
     private static final int DEBUG_ASSERTION_SAMPLE_PERIOD = 256;
 
     private final NnueNetwork network;
+    // Scores the endings Classical has exact or specialised knowledge of (see classicalOwns). Per instance, so per
+    // thread like the accumulators; it allocates only its own small pawn table, once.
+    private final ClassicalEvaluator classical = new ClassicalEvaluator();
     private final int width;
     private final short[][] whiteAcc;
     private final short[][] blackAcc;
@@ -63,6 +67,8 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
     // instance's lifetime; callers wanting a single search's contribution take a
     // before/after delta (see Searcher's own use of this).
     private final boolean vectorDot;
+    /** The output weights widened to int for the vector kernel; null when the scalar kernel runs. */
+    private final int[] outWeightsInt;
     private boolean accumulatorTimingEnabled;
     private long accumulatorNanos;
 
@@ -84,7 +90,10 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         this.blackAcc = new short[ACCUMULATOR_POOL_SIZE][width];
         this.sp = 0;
         this.debugMode = debugMode;
-        this.vectorDot = VectorCapabilities.AVAILABLE && dotFitsInt(network.outputWeights(), network.qa());
+        // Short-circuit order matters: NnueAccumulatorVectorOps may only load when the vector module is present.
+        this.vectorDot = VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED
+                && dotFitsInt(network.outputWeights(), network.qa());
+        this.outWeightsInt = vectorDot ? NnueAccumulatorVectorOps.widen(network.outputWeights()) : null;
     }
 
     @Override
@@ -212,8 +221,35 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         addFeature(blackAcc[sp], FeatureExtractor.featureIndex(Piece.Black, pieceColor, pieceType, square), weights);
     }
 
+    /**
+     * The network's score, except where exact or specialised endgame knowledge decides the position: there Classical's
+     * evaluation, which carries that knowledge, is the score (see {@link #classicalOwns}). One evaluator per position,
+     * never a blend. The accumulators are still kept up to date by onMake and onUnmake, and are simply not read here.
+     */
     @Override
     public int evaluate(Board board) {
+        return classicalOwns(board) ? classical.evaluate(board) : networkScore(board);
+    }
+
+    /**
+     * King and pawn against king, which Classical scores with its exact table, or no pawns and one side with only its
+     * king, which Classical scores with its mop-up term (it drives the bare king to the edge, where the network has no
+     * such gradient). Classical's scores here are bounded by its own tests: a won pawn ending lies above a draw and
+     * below every queen ending, so the bound holds across the promotion as well. The set is closed under every move:
+     * a capture or a promotion from it stays in it, so a search that starts inside these endings is Classical's search.
+     * A search of a game that has just entered one can still differ, through what the transposition table and the
+     * history tables kept from the searches before.
+     */
+    public static boolean classicalOwns(Board board) {
+        long pawns = board.getWhitePawns() | board.getBlackPawns();
+        if (pawns != 0) {
+            return Long.bitCount(pawns) == 1 && Long.bitCount(board.getAllOccupancy()) == 3;
+        }
+        return board.getWhiteOccupancy() == board.getWhiteKing() || board.getBlackOccupancy() == board.getBlackKing();
+    }
+
+    /** The network's own score for the side to move, read from the accumulators. */
+    int networkScore(Board board) {
         boolean whiteToMove = Piece.isWhite(board.getActiveColor());
         short[] us = whiteToMove ? whiteAcc[sp] : blackAcc[sp];
         short[] them = whiteToMove ? blackAcc[sp] : whiteAcc[sp];
@@ -221,7 +257,7 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         int qa = network.qa();
 
         long sum = vectorDot
-                ? NnueAccumulatorVectorOps.dotCrelu(us, them, outWeights, qa)
+                ? NnueAccumulatorVectorOps.dotCrelu(us, them, outWeightsInt, qa)
                 : dotCreluScalar(us, them, outWeights, qa);
         sum += network.outputBias();
         return (int) (sum * network.outputScale() / ((long) qa * network.qb()));
@@ -349,7 +385,8 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
             themContribution += clamp(them[i], qa) * (long) outWeights[width + i];
         }
 
-        int int16Score = evaluate(board);
+        int int16Score = networkScore(board);
+        boolean classicalScored = classicalOwns(board);
         NnueOracle.OracleResult oracle = NnueOracle.compareInt16VsFloat32(network, board);
 
         StringBuilder sb = new StringBuilder();
@@ -361,6 +398,9 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         sb.append(String.format("  output contribution  us=%d them=%d bias=%d qa=%d qb=%d outputScale=%d\n",
                 usContribution, themContribution, network.outputBias(), qa, network.qb(), network.outputScale()));
         sb.append(String.format("  int16 score           %+d cp\n", int16Score));
+        if (classicalScored) {
+            sb.append(String.format("  search uses Classical %+d cp (exact-knowledge ending)\n", classical.evaluate(board)));
+        }
         sb.append(String.format("  float32 oracle score  %+.4f cp  delta=%.4f",
                 oracle.float32Score(), oracle.absoluteError()));
         return sb.toString();

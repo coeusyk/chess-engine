@@ -1,0 +1,92 @@
+== e1
+classical            n=5 peak median  171.6 range 166.6-172.8 ms median     923
+nnue                 n=5 peak median  272.6 range 271.7-276.9 ms median    1131
+classical-ung        n=5 peak median  169.9 range 167.0-172.8 ms median     929
+nnue-ung             n=5 peak median  271.8 range 268.9-272.9 ms median    1107
+nnue-scalar          n=5 peak median  185.8 range 183.6-186.7 ms median    1422
+nnue-scalar-ung      n=5 peak median  185.7 range 182.5-186.0 ms median    1414
+== e3
+classical-nmt        n=3 peak median  170.3 range 166.8-171.3 ms median     948
+    Java Heap                    committed    500.0 MiB  
+    Class                        committed      1.1 MiB  malloc=0.2 MiB peak=0.2 MiB
+    Thread                       committed      1.1 MiB  malloc=0.0 MiB peak=0.1 MiB arena=0.0 MiB peak=0.3 MiB
+    Code                         committed      9.2 MiB  arena=0.0 MiB peak=0.0 MiB
+    GC                           committed     69.7 MiB  malloc=27.2 MiB peak=27.2 MiB
+    Compiler                     committed      0.2 MiB  malloc=0.0 MiB peak=0.1 MiB arena=0.2 MiB peak=33.3 MiB
+    Internal                     committed      0.3 MiB  malloc=0.2 MiB peak=0.2 MiB
+    Symbol                       committed      2.3 MiB  
+    Native Memory Tracking       committed      0.5 MiB  malloc=0.0 MiB peak=0.0 MiB
+    Shared class space (reserved=16777216, committed=13500416, readonly=0)
+                            (mmap: reserved=16777216, committed=13500416, peak=13762560) 
+ 
+-               Arena Chunk committed     23.4 MiB  malloc=23.4 MiB peak=35.0 MiB
+    Serviceability               committed      0.0 MiB  malloc=0.0 MiB peak=0.0 MiB
+    Metaspace                    committed      5.4 MiB  
+    Total committed 626.3 MiB
+nnue-nmt             n=3 peak median  273.9 range 269.2-278.7 ms median    1128
+    Java Heap                    committed    500.0 MiB  
+    Class                        committed      1.3 MiB  malloc=0.3 MiB peak=0.3 MiB
+    Thread                       committed      1.3 MiB  malloc=0.1 MiB peak=0.1 MiB arena=0.0 MiB peak=0.3 MiB
+    Code                         committed     10.7 MiB  arena=0.0 MiB peak=0.1 MiB
+    GC                           committed     69.8 MiB  malloc=27.3 MiB peak=27.3 MiB
+    Compiler                     committed     18.3 MiB  malloc=0.0 MiB peak=0.1 MiB arena=18.3 MiB peak=35.8 MiB
+    Internal                     committed      0.3 MiB  malloc=0.2 MiB peak=0.2 MiB
+    Symbol                       committed      3.1 MiB  
+    Native Memory Tracking       committed      0.6 MiB  malloc=0.0 MiB peak=0.0 MiB
+    Shared class space (reserved=16777216, committed=13500416, readonly=0)
+                            (mmap: reserved=16777216, committed=13500416, peak=13762560) 
+ 
+-               Arena Chunk committed     16.5 MiB  malloc=16.5 MiB peak=41.3 MiB
+    Serviceability               committed      0.0 MiB  malloc=0.0 MiB peak=0.0 MiB
+    Metaspace                    committed      8.0 MiB  
+    Total committed 643.0 MiB
+nnue-scalar-nmt      n=3 peak median  185.6 range 180.8-187.6 ms median    1495
+    Java Heap                    committed    500.0 MiB  
+    Class                        committed      1.1 MiB  malloc=0.2 MiB peak=0.2 MiB
+    Thread                       committed      0.9 MiB  malloc=0.0 MiB peak=0.1 MiB arena=0.0 MiB peak=0.3 MiB
+    Code                         committed      8.7 MiB  arena=0.0 MiB peak=0.0 MiB
+    GC                           committed     69.7 MiB  malloc=27.2 MiB peak=27.2 MiB
+    Compiler                     committed      0.2 MiB  malloc=0.0 MiB peak=0.1 MiB arena=0.2 MiB peak=42.2 MiB
+    Internal                     committed      0.3 MiB  malloc=0.2 MiB peak=0.2 MiB
+    Symbol                       committed      2.4 MiB  
+    Native Memory Tracking       committed      0.6 MiB  malloc=0.0 MiB peak=0.0 MiB
+    Shared class space (reserved=16777216, committed=13500416, readonly=0)
+                            (mmap: reserved=16777216, committed=13500416, peak=13762560) 
+ 
+-               Arena Chunk committed     28.3 MiB  malloc=28.3 MiB peak=43.3 MiB
+    Serviceability               committed      0.0 MiB  malloc=0.0 MiB peak=0.0 MiB
+    Metaspace                    committed      5.7 MiB  
+    Total committed 630.9 MiB
+classical-gc         n=3 peak median  170.4 range 167.8-171.3 ms median     978
+nnue-gc              n=3 peak median  271.5 range 269.7-273.9 ms median    1148
+nnue-scalar-gc       n=3 peak median  186.0 range 185.2-186.1 ms median    1511
+== e3jfr
+classical-jfr        n=1 peak median  189.5 range 189.5-189.5 ms median    1341
+nnue-jfr             n=1 peak median  270.7 range 270.7-270.7 ms median    1532
+== e4
+classical-c1         n=3 peak median  133.7 range 133.6-133.7 ms median     867
+nnue-c1              n=3 peak median  295.1 range 294.9-298.6 ms median   46142
+classical-xmn32      n=3 peak median  170.9 range 167.6-172.6 ms median     917
+nnue-xmn32           n=3 peak median  240.6 range 226.1-245.0 ms median    1133
+classical-xms188     n=3 peak median  169.7 range 166.7-170.5 ms median     914
+nnue-xms188          n=3 peak median  270.1 range 258.1-271.4 ms median    1158
+== e5
+classical-pretouch   n=3 peak median  601.8 range 598.9-602.3 ms median     998
+nnue-pretouch        n=3 peak median  619.8 range 615.7-624.6 ms median    1158
+== e6
+base-classical       n=3 peak median  171.1 range 167.9-172.2 ms median     963
+base-nnue            n=3 peak median  273.2 range 271.5-277.0 ms median    1098
+intdot-nnue          n=3 peak median  195.6 range 195.3-195.8 ms median    1172
+== e2
+classical-30s        n=2 peak median  178.0 range 174.6-181.4 ms median   30184
+    0.5s ws 127 pr 611; 1s ws 168 pr 644; 2s ws 165 pr 638; 5s ws 176 pr 639; 10s ws 154 pr 619; 20s ws 155 pr 613; 29s ws 162 pr 612
+    median working set over 10 to 30 s per run: [156.1, 155.9]; end ws [165.3, 165.8] private [612.5, 612.4]
+nnue-30s             n=2 peak median  272.2 range 269.9-274.6 ms median   30180
+    0.5s ws 130 pr 614; 1s ws 271 pr 659; 2s ws 265 pr 651; 5s ws 265 pr 651; 10s ws 239 pr 625; 20s ws 232 pr 620; 29s ws 239 pr 618
+    median working set over 10 to 30 s per run: [233.9, 236.1]; end ws [233.7, 245.6] private [617.4, 617.6]
+nnue-scalar-30s      n=2 peak median  188.2 range 187.8-188.7 ms median   30179
+    0.5s ws 129 pr 613; 1s ws 180 pr 652; 2s ws 177 pr 649; 5s ws 182 pr 644; 10s ws 157 pr 619; 20s ws 153 pr 614; 29s ws 158 pr 619
+    median working set over 10 to 30 s per run: [152.1, 153.2]; end ws [175.0, 175.8] private [635.9, 637.1]
+gc-classical-gc-r1.log: young pauses []; heap at exit [('512000', '', '90603')] ; young regions at exit [('4096', '6', '24576', '0')]
+gc-nnue-gc-r1.log: young pauses [('92', '74', '500'), ('94', '75', '500'), ('167', '75', '500')]; heap at exit [('512000', '', '126059')] ; young regions at exit [('4096', '13', '53248', '1')]
+gc-nnue-scalar-gc-r1.log: young pauses []; heap at exit [('512000', '', '93594')] ; young regions at exit [('4096', '6', '24576', '0')]

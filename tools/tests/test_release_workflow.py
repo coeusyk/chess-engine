@@ -3,10 +3,12 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
+import zipfile
 
 import yaml
 
@@ -140,6 +142,9 @@ class BundleTests(unittest.TestCase):
         self.jar = Path(self.temp.name) / "engine-uci-0.6.0.jar"
         self.jar.write_bytes(b"verified executable fixture")
         (self.directory / "release-notes.md").write_text("## [0.6.0] release\n\nValidated notes.\n")
+        self.sources = Path(self.temp.name) / "third-party-sources" / "org.example"
+        self.sources.mkdir(parents=True)
+        (self.sources / "library-1.0-sources.jar").write_bytes(b"library sources fixture")
         self.output = Path(self.temp.name) / "outputs"
         self.env = {
             "RUNNER_TEMP": self.temp.name, "JAR": str(self.jar),
@@ -166,8 +171,22 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(directory, self.directory)
         self.assertEqual(manifest["source_commit"], "a" * 40)
         self.assertEqual(manifest["artifact"], "engine-uci-0.6.0.jar")
-        self.assertEqual(len(expected), 4)
+        self.assertEqual(len(expected), 5)
         self.assertIn("Validated", notes)
+        with zipfile.ZipFile(self.directory / "engine-uci-0.6.0-third-party-sources.zip") as archive:
+            self.assertEqual(archive.namelist(), ["org.example/library-1.0-sources.jar"])
+            self.assertEqual(archive.read("org.example/library-1.0-sources.jar"), b"library sources fixture")
+            self.assertTrue(all(info.create_system == 3 for info in archive.infolist()))
+
+    def test_the_sources_zip_depends_only_on_the_sources_jars_and_is_required(self):
+        zip_path = self.directory / "engine-uci-0.6.0-third-party-sources.zip"
+        first = zip_path.read_bytes()
+        os.utime(self.sources / "library-1.0-sources.jar", (0, 0))
+        self.prepare()
+        self.assertEqual(zip_path.read_bytes(), first)
+        (self.sources / "library-1.0-sources.jar").unlink()
+        with self.assertRaisesRegex(SystemExit, "No third-party sources"):
+            self.prepare()
 
     def test_missing_extra_substituted_and_symlinked_files_fail(self):
         for change in ("missing", "extra", "substitute", "symlink", "directory"):
@@ -190,7 +209,8 @@ class BundleTests(unittest.TestCase):
 
     def test_each_transferred_file_is_bound_to_build_digest(self):
         for key, name in (("JAR", self.jar.name), ("CHECKSUM", self.jar.name + ".sha256"),
-                          ("MANIFEST", "release-manifest-0.6.0.json"), ("NOTES", "release-notes.md")):
+                          ("MANIFEST", "release-manifest-0.6.0.json"), ("NOTES", "release-notes.md"),
+                          ("SOURCES", "engine-uci-0.6.0-third-party-sources.zip")):
             with self.subTest(file=name):
                 path = self.directory / name
                 old = path.read_bytes()
@@ -206,7 +226,8 @@ class BundleTests(unittest.TestCase):
         path = self.directory / "release-manifest-0.6.0.json"
         original = path.read_text()
         for key, value in (("tag", "v0.6.1"), ("source_commit", "b" * 40), ("version", "0.6.1"),
-                           ("artifact", "other.jar"), ("minimum_java_version", 17), ("sha256", "b" * 64)):
+                           ("artifact", "other.jar"), ("minimum_java_version", 17), ("sha256", "b" * 64),
+                           ("network_sha256", "b" * 64)):
             with self.subTest(field=key):
                 manifest = json.loads(original)
                 manifest[key] = value
@@ -229,6 +250,25 @@ class BundleTests(unittest.TestCase):
                 path.write_bytes(old)
                 self.anchor(name, key)
 
+    def prepare(self, **env):
+        with patch.dict(os.environ, env):
+            exec(PREPARE, {"__name__": "test"})
+        for line in self.output.read_text().splitlines():
+            key, value = line.split("=", 1)
+            os.environ[key.upper()] = value
+
+    def test_the_manifest_names_the_bundled_network_and_the_publisher_holds_it(self):
+        self.assertIsNone(self.code["verify_bundle"]()[1]["network_sha256"])  # setUp built a release without one
+        network = hashlib.sha256(b"network fixture").hexdigest()
+        self.prepare(NETWORK_SHA256=network)
+        for publisher, error in ((network, None), ("", "Manifest does not match"),
+                                 ("b" * 64, "Manifest does not match"), ("short", "Invalid network")):
+            with self.subTest(publisher=publisher), patch.dict(os.environ, {"NETWORK_SHA256": publisher}):
+                if error is None:
+                    self.assertEqual(self.code["verify_bundle"]()[1]["network_sha256"], network)
+                else:
+                    with self.assertRaisesRegex(RuntimeError, error): self.code["verify_bundle"]()
+
     def test_wrong_event_tag_or_source_fails(self):
         for key, value in (("RELEASE_REF_TYPE", "branch"), ("RELEASE_TAG", "v0.6.0-rc1"),
                            ("RELEASE_TAG", "v00.6.0"), ("RELEASE_SHA", "short")):
@@ -248,23 +288,24 @@ class BundleTests(unittest.TestCase):
         remote = self.github()
         self.publish(remote)
         self.assertTrue(remote.release["draft"])
-        self.assertEqual(len(remote.assets), 3)
+        self.assertEqual(sorted(remote.assets), ["engine-uci-0.6.0-third-party-sources.zip", "engine-uci-0.6.0.jar",
+                                                 "engine-uci-0.6.0.jar.sha256", "release-manifest-0.6.0.json"])
         self.assertEqual(remote.downloads, 0)
 
     def test_missing_api_digest_downloads_and_hashes_bytes(self):
         remote = self.github(False)
         self.publish(remote)
-        self.assertEqual(remote.downloads, 3)
+        self.assertEqual(remote.downloads, 4)
 
     def test_partial_upload_can_be_retried(self):
         remote = self.github()
         remote.fail_upload = 2
         with self.assertRaises(subprocess.CalledProcessError): self.publish(remote)
         self.assertTrue(remote.release["draft"])
-        self.assertEqual(len(remote.assets), 1)
+        self.assertEqual(list(remote.assets), ["release-manifest-0.6.0.json"])  # the manifest goes first
         remote.fail_upload = None
         self.publish(remote)
-        self.assertEqual(len(remote.assets), 3)
+        self.assertEqual(len(remote.assets), 4)
         self.publish(remote)  # Complete-draft retry verifies the old source manifest.
 
     def test_published_release_api_failure_and_tag_mismatch_prevent_mutation(self):
@@ -284,6 +325,20 @@ class BundleTests(unittest.TestCase):
                     remote.release = {"id": 1, "tag_name": "v0.6.0", "draft": True}
                     remote.duplicate = True
                 with self.assertRaises((RuntimeError, subprocess.CalledProcessError)): self.publish(remote)
+                self.assertEqual(remote.mutations, 0)
+
+    def test_a_draft_of_another_network_or_without_a_manifest_is_not_resumed(self):
+        other = json.loads((self.directory / "release-manifest-0.6.0.json").read_text())
+        other["network_sha256"] = "b" * 64
+        for case in ("another network", "assets without a manifest"):
+            with self.subTest(case=case):
+                remote = self.github()
+                remote.release = {"id": 1, "tag_name": "v0.6.0", "draft": True}
+                if case == "another network":
+                    remote.add("release-manifest-0.6.0.json", json.dumps(other).encode())
+                else:
+                    remote.add("engine-uci-0.6.0.jar", b"a jar of unknown provenance")
+                with self.assertRaisesRegex(RuntimeError, "different source provenance|no manifest"): self.publish(remote)
                 self.assertEqual(remote.mutations, 0)
 
     def test_annotated_tag_is_peeled(self):
@@ -319,6 +374,224 @@ class BundleTests(unittest.TestCase):
         remote.publish_after_first_upload = True
         with self.assertRaisesRegex(RuntimeError, "published release"): self.publish(remote)
         self.assertEqual(remote.uploads, 1)
+
+
+NETWORK = b"network fixture"
+NETWORK_SHA = hashlib.sha256(NETWORK).hexdigest()
+CLASSES = ("coeusyk/game/chess/uci/UciApplication.class", "coeusyk/game/chess/core/search/Searcher.class")
+LICENCES = ("META-INF/LICENSE", "META-INF/NOTICE", "META-INF/licenses/SLF4J-MIT.txt")
+BUNDLED = {"nnue/empyrean-1.nnue": NETWORK}  # GPL-3.0 like the jar: META-INF/LICENSE and NOTICE cover it
+# Answers a UCI session the way the engine does. TEST_ENGINE says what an EvalType=NNUE request gets: the bundled
+# network, a silent fall back to Classical, or the fail-closed exit with status 2.
+FAKE_JAVA = r'''input="$(cat)"
+echo "option name EvalType type combo default ${TEST_DEFAULT:-Classical} var Classical var NNUE"
+echo uciok
+if grep -q 'value NNUE' <<< "$input"; then
+  case "$TEST_ENGINE" in
+    bundled) echo "info string NNUE network loaded: vex-own-1"; echo "info string NNUE network sha256 ${TEST_SHA} (bundled)" ;;
+    refuses) echo "info string NNUE network unavailable: EvalType=NNUE was requested"; exit 2 ;;
+  esac
+elif [[ -n "${TEST_DEFAULT_NETWORK:-}" ]]; then
+  echo "info string NNUE network loaded: vex-own-1"
+fi
+echo readyok
+echo "bestmove e2e4"'''
+
+
+class NetworkReleaseTests(unittest.TestCase):
+    """The opt-in bundled release: network selection, its private source, the build, the jar check and the smoke test."""
+
+    def setUp(self):
+        self.temp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.temp)
+        self.bin = self.temp / "bin"
+        self.bin.mkdir()
+        self.output = self.temp / "outputs"
+        self.stub("sleep", "exit 0")  # the UCI sessions wait for a real engine's search; the fake answers at once
+
+    def stub(self, name, body):
+        path = self.bin / name
+        path.write_text("#!/bin/bash\n" + body + "\n")
+        path.chmod(0o700)
+
+    def run_step(self, workflow, job, name, **env):
+        self.output.unlink(missing_ok=True)
+        environment = dict(os.environ, PATH=f"{self.bin}:{os.environ['PATH']}", RUNNER_TEMP=str(self.temp),
+                           GITHUB_OUTPUT=str(self.output), **env)
+        return subprocess.run(["bash", "-e", "-c", step(workflow, job, name)["run"]], env=environment, cwd=self.temp,
+                              capture_output=True, text=True)
+
+    def jar(self, *names, extra=None):
+        path = self.temp / "engine-uci/target/engine-uci-0.6.0.jar"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\r\nMain-Class: coeusyk.game.chess.uci.UciApplication\r\n")
+            for name in names:
+                archive.writestr(name, b"x")
+            for name, data in (extra or {}).items():
+                archive.writestr(name, data)
+        return path
+
+    def collect_sources(self, shaded, named, **env):
+        """Runs the sources step with a build log listing `shaded` and a jar whose metadata names `named`."""
+        props = lambda g, a, v: f"#Generated\r\nversion={v}\r\ngroupId={g}\r\nartifactId={a}\r\n"
+        jar = self.jar(extra={f"META-INF/maven/{g}/{a}/pom.properties": props(g, a, v) for g, a, v in named})
+        (self.temp / "build.log").write_text("".join(
+            f"[INFO] Including {g}:{a}:jar:{v} in the shaded jar.\r\n" for g, a, v in shaded * 2))
+        self.stub("mvn", 'if [[ "$*" == *project.groupId* ]]; then printf coeusyk.spring; exit 0; fi\n'
+                         'echo "$@" >> "$RUNNER_TEMP/mvn-args"\n'
+                         'for a in "$@"; do case $a in -Dartifact=*) art=${a#-Dartifact=};; -DoutputDirectory=*) out=${a#-DoutputDirectory=};; esac; done\n'
+                         'IFS=: read -r g a v t c <<< "$art"\n[[ -n "$TEST_NO_SOURCES" ]] || printf "$g" > "$out/$a-$v-sources.jar"')
+        shutil.rmtree(self.temp / "third-party-sources", ignore_errors=True)
+        (self.temp / "mvn-args").unlink(missing_ok=True)
+        return self.run_step(RELEASE, "build", "Collect the shaded libraries' sources", JAR=str(jar), **env)
+
+    def test_the_sources_of_every_shaded_third_party_library_are_collected_with_strict_checksums(self):
+        own = ("coeusyk.spring", "engine-core", "0.6.0")
+        slf4j = ("org.slf4j", "slf4j-api", "2.0.16")
+        core = ("ch.qos.logback", "logback-core", "1.4.14")
+        result = self.collect_sources([own, slf4j, core], [own, slf4j, core])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        calls = (self.temp / "mvn-args").read_text().splitlines()
+        self.assertEqual(sorted(calls), sorted(
+            f"-B -q -C dependency:copy -Dartifact={g}:{a}:{v}:jar:sources -DoutputDirectory={self.temp}/third-party-sources/{g}"
+            for g, a, v in (slf4j, core)))
+        self.assertEqual(sorted(p.relative_to(self.temp / "third-party-sources").as_posix()
+                                for p in (self.temp / "third-party-sources").rglob("*.jar")),
+                         ["ch.qos.logback/logback-core-1.4.14-sources.jar", "org.slf4j/slf4j-api-2.0.16-sources.jar"])
+        self.assertNotEqual(self.collect_sources([own, slf4j, core], [own, slf4j, core], TEST_NO_SOURCES="1").returncode, 0)
+
+    def test_a_shaded_library_missing_from_the_jar_metadata_or_the_build_log_fails(self):
+        own = ("coeusyk.spring", "engine-core", "0.6.0")
+        slf4j = ("org.slf4j", "slf4j-api", "2.0.16")
+        classic = ("ch.qos.logback", "logback-classic", "1.4.14")
+        core = ("ch.qos.logback", "logback-core", "1.4.14")
+        stripped = self.collect_sources([own, slf4j, classic, core], [own, slf4j, core])
+        self.assertNotEqual(stripped.returncode, 0)
+        self.assertIn("differ", stripped.stderr)
+        unlogged = self.collect_sources([own, slf4j], [own, slf4j, core])
+        self.assertNotEqual(unlogged.returncode, 0)
+        self.assertNotEqual(self.collect_sources([own], [own]).returncode, 0)
+        self.assertNotEqual(self.collect_sources([], [own, slf4j]).returncode, 0)
+
+    def test_two_groups_with_the_same_artifact_and_version_keep_separate_sources(self):
+        a = ("org.one", "util", "1.0")
+        b = ("org.two", "util", "1.0")
+        result = self.collect_sources([a, b], [a, b])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        root = self.temp / "third-party-sources"
+        self.assertEqual((root / "org.one/util-1.0-sources.jar").read_text(), "org.one")
+        self.assertEqual((root / "org.two/util-1.0-sources.jar").read_text(), "org.two")
+
+    def test_the_default_release_bundles_empyrean_1_and_classical_only_is_explicit(self):
+        # From 0.9.0 the release notes describe the bundled network, so accepting the default must not give a
+        # Classical-only jar whose documented NNUE command exits with status 2.
+        network = RELEASE["on"]["workflow_dispatch"]["inputs"]["network"]
+        self.assertEqual(network["type"], "choice")
+        self.assertEqual(network["options"], ["empyrean-1", "none"])
+        self.assertEqual(network["default"], "empyrean-1")
+
+    def test_the_selection_takes_the_pinned_hash_from_the_build_and_refuses_unknown_names(self):
+        self.stub("mvn", 'echo "$TEST_POM_SHA"')
+        result = self.run_step(RELEASE, "build", "Select the network", NETWORK="none", TEST_POM_SHA=NETWORK_SHA)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.output.read_text(), "sha256=\n")
+        result = self.run_step(RELEASE, "build", "Select the network", NETWORK="empyrean-1", TEST_POM_SHA=NETWORK_SHA)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.output.read_text(), f"sha256={NETWORK_SHA}\n")
+        for network, pom in (("empyrean-1", "null object or invalid expression"), ("empyrean-2", NETWORK_SHA), ("", NETWORK_SHA)):
+            with self.subTest(network=network, pom=pom):
+                result = self.run_step(RELEASE, "build", "Select the network", NETWORK=network, TEST_POM_SHA=pom)
+                self.assertNotEqual(result.returncode, 0)
+
+    def test_the_network_comes_from_the_tagged_source_and_no_secret(self):
+        names = [s["name"] for job in RELEASE["jobs"].values() for s in job["steps"]]
+        self.assertNotIn("Fetch the Empyrean I network", names)
+        self.assertNotIn("secrets.", json.dumps(RELEASE))
+
+    def test_the_selected_hash_reaches_every_step_and_the_publisher(self):
+        build = RELEASE["jobs"]["build"]
+        selected = "${{ steps.network.outputs.sha256 }}"
+        self.assertEqual(build["outputs"]["network_sha256"], selected)
+        for name in ("Build and verify all modules", "Verify the exact UCI executable JAR", "Smoke-test the UCI protocol",
+                     "Prepare versioned JAR, checksum, and source manifest"):
+            with self.subTest(step=name):
+                self.assertEqual(step(RELEASE, "build", name)["env"]["NETWORK_SHA256"], selected)
+        publisher = step(RELEASE, "publish", "Verify bundle and create or resume the draft")["env"]
+        self.assertEqual(publisher["NETWORK_SHA256"], "${{ needs.build.outputs.network_sha256 }}")
+
+    def test_only_a_selected_network_is_bundled_and_the_build_checks_its_hash(self):
+        self.stub("mvn", 'echo "$@" >> "$RUNNER_TEMP/mvn-args"')
+        build = "Build and verify all modules"
+        self.assertEqual(self.run_step(RELEASE, "build", build, NETWORK_SHA256="").returncode, 0)
+        self.assertEqual((self.temp / "mvn-args").read_text(), "-B clean verify\n")
+        (self.temp / "mvn-args").unlink()
+        self.assertEqual(self.run_step(RELEASE, "build", build, NETWORK_SHA256=NETWORK_SHA).returncode, 0)
+        self.assertEqual((self.temp / "mvn-args").read_text(), f"-B clean verify -Dvex.networkDir={self.temp}/networks/empyrean-1\n")
+        self.assertTrue((self.temp / "build.log").exists())
+
+    def test_a_failed_build_fails_the_step_although_its_log_is_kept(self):
+        self.stub("mvn", 'echo "[ERROR] BUILD FAILURE"; exit 1')
+        for sha in ("", NETWORK_SHA):
+            with self.subTest(network=bool(sha)):
+                result = self.run_step(RELEASE, "build", "Build and verify all modules", NETWORK_SHA256=sha)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("BUILD FAILURE", (self.temp / "build.log").read_text())
+
+    def test_the_jar_check_requires_the_licences_and_exactly_the_selected_network(self):
+        check = "Verify the exact UCI executable JAR"
+        cases = (
+            ("plain", (*CLASSES, *LICENCES), None, "", True),
+            ("plain without NOTICE", (*CLASSES, *LICENCES[:1], *LICENCES[2:]), None, "", False),
+            ("plain with a network", (*CLASSES, *LICENCES), BUNDLED, "", False),
+            ("bundled", (*CLASSES, *LICENCES), BUNDLED, NETWORK_SHA, True),
+            ("bundled, other bytes", (*CLASSES, *LICENCES), dict(BUNDLED, **{"nnue/empyrean-1.nnue": b"other"}), NETWORK_SHA, False),
+            ("bundled with a leftover MIT licence", (*CLASSES, *LICENCES), dict(BUNDLED, **{"nnue/Empyrean-1-MIT.txt": b"MIT"}), NETWORK_SHA, False),
+            ("bundled with another file", (*CLASSES, *LICENCES), dict(BUNDLED, **{"nnue/other.nnue": b"x"}), NETWORK_SHA, False),
+            ("selected but not bundled", (*CLASSES, *LICENCES), None, NETWORK_SHA, False),
+        )
+        for label, names, extra, network, passes in cases:
+            with self.subTest(case=label):
+                self.jar(*names, extra=extra)
+                result = self.run_step(RELEASE, "build", check, VERSION="0.6.0", NETWORK_SHA256=network)
+                self.assertEqual(result.returncode == 0, passes, result.stderr)
+
+    def test_the_smoke_test_holds_classical_as_default_and_explicit_nnue_to_the_selected_network(self):
+        self.stub("java", FAKE_JAVA)
+        self.stub("timeout", 'shift; exec "$@"')
+        smoke = "Smoke-test the UCI protocol"
+        jar = str(self.jar(*CLASSES))
+        cases = (
+            ("plain jar refuses NNUE", dict(TEST_ENGINE="refuses", NETWORK_SHA256=""), True),
+            ("plain jar falls back silently", dict(TEST_ENGINE="fallback", NETWORK_SHA256=""), False),
+            ("bundled jar loads the selected network", dict(TEST_ENGINE="bundled", TEST_SHA=NETWORK_SHA, NETWORK_SHA256=NETWORK_SHA), True),
+            ("bundled jar loads another network", dict(TEST_ENGINE="bundled", TEST_SHA="b" * 64, NETWORK_SHA256=NETWORK_SHA), False),
+            ("bundled jar falls back silently", dict(TEST_ENGINE="fallback", NETWORK_SHA256=NETWORK_SHA), False),
+            ("default is not Classical", dict(TEST_ENGINE="refuses", TEST_DEFAULT="NNUE", NETWORK_SHA256=""), False),
+            ("default loads a network", dict(TEST_ENGINE="refuses", TEST_DEFAULT_NETWORK="1", NETWORK_SHA256=""), False),
+        )
+        for label, env, passes in cases:
+            with self.subTest(case=label):
+                result = self.run_step(RELEASE, "build", smoke, JAR=jar, **env)
+                self.assertEqual(result.returncode == 0, passes, result.stdout + result.stderr)
+
+    def test_ci_checks_the_licences_and_that_a_bundled_build_refuses_a_missing_or_wrong_network(self):
+        check = "Check the jar's licence files and the bundled-network refusals"
+        self.assertEqual(step(CI, "build-and-test", check)["if"], "steps.scope.outputs.backend == 'true'")
+        self.stub("mvn", 'for a in "$@"; do [[ $a == -Dvex.networkDir=* ]] && dir=${a#*=}; done\n'
+                         'if [[ -f $dir/empyrean-1.nnue ]]; then echo "[ERROR] $dir/empyrean-1.nnue is not the network the jar must carry"\n'
+                         'else echo "[ERROR] $dir/empyrean-1.nnue does not exist, so the jar would carry no network"; fi\n'
+                         'exit "${TEST_MVN_STATUS:-1}"')
+        for label, names, extra, status, passes in (
+                ("refusals and licences", (*CLASSES, *LICENCES), None, "1", True),
+                ("a licence is missing", (*CLASSES, *LICENCES[1:]), None, "1", False),
+                ("the plain jar carries a network", (*CLASSES, *LICENCES), BUNDLED, "1", False),
+                ("a bundled build accepts the wrong network", (*CLASSES, *LICENCES), None, "0", False)):
+            with self.subTest(case=label):
+                shutil.rmtree(self.temp / "engine-uci", ignore_errors=True)
+                self.jar(*names, extra=extra)
+                result = self.run_step(CI, "build-and-test", check, TEST_MVN_STATUS=status)
+                self.assertEqual(result.returncode == 0, passes, result.stdout + result.stderr)
 
 
 class FakeGitHub:

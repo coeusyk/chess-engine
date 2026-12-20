@@ -140,7 +140,8 @@ class NnueCorpusGenerator {
             for (String fen : NnueCorpusCategories.readFens(CORPUS_DIR.resolve(category))) {
                 Board board = NnueCorpusCategories.toBoard(fen);
                 evaluator.reset(board);
-                short eval = (short) evaluator.evaluate(board);
+                // The network's own output, which NnueGoldenEvalTest pins: evaluate() hands some endings to Classical.
+                short eval = (short) evaluator.networkScore(board);
                 lines.add(fen + "," + eval);
             }
         }

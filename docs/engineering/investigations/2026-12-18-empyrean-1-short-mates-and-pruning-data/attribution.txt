@@ -1,0 +1,72 @@
+=== mates-438 network
+it=3 white on-track node exits: {'EXPAND': 1, 'HORIZON': 2, 'END-no-mate': 1} | mating moves skipped: {}
+    alpha minus static eval at depth 1-2: n=1 median=567 min=567 max=567 at least 300: 1
+    HORIZON e.g. e8c6-a8b8-g7g8q-b8a7 [d=0 a=2062 b=2063 pv=0 exit=HORIZON q=1335 check=false]
+it=4 white on-track node exits: {'EXPAND': 3, 'RAZOR': 1, 'END-mate': 2, 'END-no-mate': 1} | mating moves skipped: {}
+    alpha minus static eval at depth 1-2: n=2 median=722 min=582 max=722 at least 300: 2
+    RAZOR e.g. e8c6-a8b8-g7g8q-b8a7 [d=2 a=2057 b=2058 pv=0 ed=2 se=1335 exit=RAZOR q=1335]
+it=5 white on-track node exits: {'EXPAND': 1, 'END-no-mate': 1} | mating moves skipped: {}
+it=6 white on-track node exits: {'EXPAND': 13, 'END-mate': 9, 'END-no-mate': 4} | mating moves skipped: {}
+it=7 white on-track node exits: {'EXPAND': 8, 'END-mate': 6, 'END-no-mate': 2} | mating moves skipped: {}
+it=8 white on-track node exits: {'EXPAND': 22, 'END-mate': 20, 'END-no-mate': 2} | mating moves skipped: {}
+=== mates-438 Classical
+it=3 white on-track node exits: {'EXPAND': 2, 'HORIZON': 5, 'END-no-mate': 2} | mating moves skipped: {}
+    alpha minus static eval at depth 1-2: n=1 median=944 min=944 max=944 at least 300: 1
+    HORIZON e.g. e8c6-a8a7-g7g8q-b1d3 [d=0 a=-1000000 b=1000000 pv=1 exit=HORIZON q=3778 check=false]
+it=4 white on-track node exits: {'EXPAND': 19, 'END-mate': 11, 'RFP': 2, 'END-no-mate': 8, 'TT': 2} | mating moves skipped: {}
+    alpha minus static eval at depth 1-2: n=8 median=-62 min=-134 max=17 at least 300: 0
+    RFP e.g. e8c6-a8a7-g7g8q-b1c2 [d=1 a=3802 b=3803 pv=0 ed=1 se=3887 raw=3855 exit=RFP score=3807]
+    TT e.g. e8c6-a8a7-g7g8q-a6a5 [d=1 a=3827 b=3828 pv=0 ed=1 exit=TT score=3893 ttDepth=1 bound=LOWER_BOUND ttMove=c6e4]
+=== mates-443 network
+it=3 white on-track node exits: {'RAZOR': 1} | mating moves skipped: {}
+    alpha minus static eval at depth 1-2: n=1 median=521 min=521 max=521 at least 300: 1
+    RAZOR e.g. a7a8q-g5g4 [d=1 a=3517 b=3518 pv=0 ed=1 se=2996 exit=RAZOR q=2996]
+it=4 white on-track node exits: {'EXPAND': 6, 'RAZOR': 11, 'END-no-mate': 6} | mating moves skipped: {'FUTILITY': 1, 'LMP': 5}
+    alpha minus static eval at depth 1-2: n=17 median=415 min=136 max=598 at least 300: 13
+    FUTILITY e.g. a7a8q-g5g4-a8d5
+    LMP e.g. a7a8q-g5g4-a8c6
+    RAZOR e.g. a7a8q-g5g4-h8e8-e7d6 [d=1 a=3537 b=3538 pv=0 ed=1 se=3083 exit=RAZOR q=3051]
+it=5 white on-track node exits: {'EXPAND': 18, 'END-no-mate': 17, 'RAZOR': 14, 'END-mate': 1, 'TT': 6, 'HORIZON': 1} | mating moves skipped: {'LMP': 1}
+    alpha minus static eval at depth 1-2: n=24 median=671 min=374 max=945 at least 300: 24
+    HORIZON e.g. a7a8q-g5g4-a8c8-e7d6 [d=0 a=3861 b=3862 pv=0 exit=HORIZON q=3201 check=false]
+    LMP e.g. a7a8q-g5g4-a8c6
+    RAZOR e.g. a7a8q-e7d7-a8c8-d7e7 [d=2 a=3812 b=3813 pv=0 ed=2 se=3157 exit=RAZOR q=3125]
+    TT e.g. a7a8q-e7d6-a8e4-h6h5 [d=1 a=3812 b=3813 pv=0 ed=1 exit=TT score=4046 ttDepth=2 bound=LOWER_BOUND ttMove=h8h5]
+it=6 white on-track node exits: {'EXPAND': 45, 'END-mate': 45} | mating moves skipped: {}
+=== mates-443 Classical
+it=3 white on-track node exits: {'EXPAND': 14, 'END-mate': 2, 'HORIZON': 54, 'END-no-mate': 12} | mating moves skipped: {'LMP': 5}
+    alpha minus static eval at depth 1-2: n=14 median=58 min=14 max=190 at least 300: 0
+    HORIZON e.g. a7a8q-e7e6-h8h6-e6f7 [d=0 a=3136 b=3137 pv=0 exit=HORIZON q=3170 check=false]
+    LMP e.g. a7a8q-e7e6-h8f8
+it=4 white on-track node exits: {'EXPAND': 49, 'END-mate': 36, 'END-no-mate': 13, 'TT': 5, 'HORIZON': 8} | mating moves skipped: {}
+    alpha minus static eval at depth 1-2: n=29 median=101 min=12 max=235 at least 300: 0
+    HORIZON e.g. a7a8q-e7d6-h8h6-d6c7 [d=0 a=3232 b=3233 pv=0 exit=HORIZON q=3227 check=false]
+    TT e.g. a7a8q-e7d7 [d=1 a=3232 b=3233 pv=0 ed=1 exit=TT score=3282 ttDepth=1 bound=EXACT ttMove=a8b7]
+=== mates-704 network
+it=4 white on-track node exits: {'EXPAND': 1, 'RAZOR': 1, 'END-no-mate': 1} | mating moves skipped: {'LMP': 1}
+    alpha minus static eval at depth 1-2: n=2 median=485 min=343 max=485 at least 300: 2
+    LMP e.g. c5d6-d8e8-b3e6
+    RAZOR e.g. c5d6-d8e8-b3a4-e8d8 [d=1 a=2775 b=2776 pv=0 ed=1 se=2290 exit=RAZOR q=2258]
+it=5 white on-track node exits: {'EXPAND': 3, 'END-mate': 2, 'END-no-mate': 1} | mating moves skipped: {'LMP': 1}
+    alpha minus static eval at depth 1-2: n=1 median=503 min=503 max=503 at least 300: 1
+    LMP e.g. c5d6-h6h5-b3e6
+it=6 white on-track node exits: {'EXPAND': 1, 'END-no-mate': 1} | mating moves skipped: {}
+it=7 white on-track node exits: {'EXPAND': 1, 'END-no-mate': 1} | mating moves skipped: {}
+it=8 white on-track node exits: {'EXPAND': 1, 'RAZOR': 1, 'END-no-mate': 1} | mating moves skipped: {}
+    alpha minus static eval at depth 1-2: n=1 median=836 min=836 max=836 at least 300: 1
+    RAZOR e.g. c5d6-h6h5-b3e6-d8e8 [d=1 a=3187 b=3188 pv=0 ed=1 se=2351 exit=RAZOR q=2319]
+it=9 white on-track node exits: {'EXPAND': 1, 'END-mate': 1} | mating moves skipped: {}
+=== mates-704 Classical
+it=4 white on-track node exits: {'EXPAND': 3, 'HORIZON': 2, 'END-mate': 2, 'END-no-mate': 1} | mating moves skipped: {'LMP': 1}
+    alpha minus static eval at depth 1-2: n=3 median=69 min=53 max=113 at least 300: 0
+    HORIZON e.g. c5d6-d8e8-b3e6-h6h5 [d=0 a=1886 b=1887 pv=0 exit=HORIZON q=1799 check=false]
+    LMP e.g. c5d6-g5g4-b3e6
+it=5 white on-track node exits: {'EXPAND': 37, 'END-mate': 37} | mating moves skipped: {}
+    alpha minus static eval at depth 1-2: n=17 median=120 min=43 max=153 at least 300: 0
+=== mates-60 network
+=== mates-60 Classical
+it=4 white on-track node exits: {'EXPAND': 23, 'END-mate': 18, 'HORIZON': 7, 'END-no-mate': 5, 'RAZOR': 1} | mating moves skipped: {}
+    alpha minus static eval at depth 1-2: n=12 median=220 min=115 max=344 at least 300: 3
+    HORIZON e.g. c3c4-e1c3-c2c3-b6b5 [d=0 a=13 b=14 pv=0 exit=HORIZON q=167 check=false]
+    RAZOR e.g. c3c4-e1f2 [d=1 a=168 b=169 pv=0 ed=1 se=-137 exit=RAZOR q=-169]
+it=5 white on-track node exits: {'EXPAND': 16, 'END-mate': 15, 'END-no-mate': 1} | mating moves skipped: {}

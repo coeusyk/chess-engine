@@ -1,0 +1,92 @@
+=== mates-438 root mate-in-3 moves: e8c6 g7g8q
+## network, root lines for e8c6:
+R it=1 pass=1 idx=0 move=e8c6 alpha=-1000000 beta=1000000 score=1709 research=false aborted=false
+R it=2 pass=2 idx=1 move=e8c6 alpha=1840 beta=1000000 score=1495 research=false aborted=false
+R it=3 pass=3 idx=1 move=e8c6 alpha=2062 beta=1000000 score=1789 research=false aborted=false
+R it=4 pass=4 idx=1 move=e8c6 alpha=2057 beta=2087 score=1983 research=false aborted=false
+R it=5 pass=7 idx=1 move=e8c6 alpha=2107 beta=1000000 score=2046 research=false aborted=false
+R it=6 pass=8 idx=1 move=e8c6 alpha=2082 beta=2132 score=2146 research=true aborted=false
+R it=6 pass=9 idx=1 move=e8c6 alpha=2082 beta=2157 score=2162 research=true aborted=false
+R it=6 pass=10 idx=1 move=e8c6 alpha=2114 beta=1000000 score=2092 research=true aborted=false
+R it=7 pass=13 idx=1 move=e8c6 alpha=2240 beta=1000000 score=2337 research=true aborted=false
+R it=8 pass=14 idx=0 move=e8c6 alpha=2312 beta=2362 score=2362 research=false aborted=false
+R it=8 pass=15 idx=0 move=e8c6 alpha=2312 beta=2387 score=2389 research=false aborted=false
+R it=8 pass=16 idx=0 move=e8c6 alpha=-1000000 beta=1000000 score=99995 research=false aborted=false
+## Classical, root lines for e8c6:
+R it=1 pass=1 idx=0 move=e8c6 alpha=-1000000 beta=1000000 score=3834 research=false aborted=false
+R it=2 pass=2 idx=0 move=e8c6 alpha=-1000000 beta=1000000 score=3834 research=false aborted=false
+R it=3 pass=3 idx=0 move=e8c6 alpha=-1000000 beta=1000000 score=3778 research=false aborted=false
+R it=4 pass=4 idx=0 move=e8c6 alpha=3753 beta=3803 score=3807 research=false aborted=false
+R it=4 pass=5 idx=0 move=e8c6 alpha=3753 beta=3828 score=3893 research=false aborted=false
+R it=4 pass=6 idx=0 move=e8c6 alpha=-1000000 beta=1000000 score=99995 research=false aborted=false
+=== mates-443 root mate-in-3 moves: a7a8q
+## network, root lines for a7a8q:
+R it=1 pass=1 idx=14 move=a7a8q alpha=3480 beta=1000000 score=2572 research=false aborted=false
+R it=2 pass=2 idx=14 move=a7a8q alpha=3477 beta=1000000 score=2996 research=false aborted=false
+R it=3 pass=3 idx=13 move=a7a8q alpha=3517 beta=1000000 score=2996 research=false aborted=false
+R it=4 pass=4 idx=9 move=a7a8q alpha=3537 beta=3587 score=3206 research=false aborted=false
+R it=4 pass=5 idx=6 move=a7a8q alpha=3537 beta=3612 score=3206 research=false aborted=false
+R it=4 pass=6 idx=6 move=a7a8q alpha=3495 beta=1000000 score=3206 research=false aborted=false
+R it=5 pass=7 idx=6 move=a7a8q alpha=3812 beta=3862 score=3340 research=true aborted=false
+R it=5 pass=8 idx=7 move=a7a8q alpha=3787 beta=3862 score=3340 research=false aborted=false
+R it=5 pass=9 idx=7 move=a7a8q alpha=3671 beta=1000000 score=3340 research=false aborted=false
+R it=6 pass=12 idx=7 move=a7a8q alpha=99993 beta=1000000 score=99995 research=true aborted=false
+## Classical, root lines for a7a8q:
+R it=1 pass=1 idx=14 move=a7a8q alpha=3136 beta=1000000 score=3039 research=false aborted=false
+R it=2 pass=2 idx=14 move=a7a8q alpha=3136 beta=1000000 score=3136 research=false aborted=false
+R it=3 pass=3 idx=15 move=a7a8q alpha=3136 beta=1000000 score=3208 research=true aborted=false
+R it=4 pass=4 idx=0 move=a7a8q alpha=3183 beta=3233 score=3234 research=false aborted=false
+R it=4 pass=5 idx=0 move=a7a8q alpha=3183 beta=3258 score=3259 research=false aborted=false
+R it=4 pass=6 idx=0 move=a7a8q alpha=-1000000 beta=1000000 score=99995 research=false aborted=false
+=== mates-704 root mate-in-3 moves: c5d6 b3e6
+## network, root lines for c5d6:
+R it=1 pass=1 idx=15 move=c5d6 alpha=2600 beta=1000000 score=2077 research=false aborted=false
+R it=2 pass=2 idx=15 move=c5d6 alpha=2651 beta=1000000 score=2400 research=false aborted=false
+R it=3 pass=3 idx=15 move=c5d6 alpha=2669 beta=1000000 score=2543 research=false aborted=false
+R it=4 pass=4 idx=15 move=c5d6 alpha=2775 beta=2825 score=2606 research=false aborted=false
+R it=5 pass=5 idx=18 move=c5d6 alpha=2793 beta=2843 score=2611 research=false aborted=false
+R it=5 pass=6 idx=28 move=c5d6 alpha=2793 beta=2868 score=2611 research=false aborted=false
+R it=5 pass=7 idx=28 move=c5d6 alpha=2784 beta=1000000 score=2611 research=false aborted=false
+R it=6 pass=8 idx=22 move=c5d6 alpha=2909 beta=2959 score=2639 research=false aborted=false
+R it=6 pass=9 idx=12 move=c5d6 alpha=2884 beta=2959 score=2639 research=false aborted=false
+R it=6 pass=10 idx=12 move=c5d6 alpha=2855 beta=1000000 score=2639 research=false aborted=false
+R it=7 pass=13 idx=13 move=c5d6 alpha=3212 beta=1000000 score=2733 research=false aborted=false
+R it=8 pass=14 idx=24 move=c5d6 alpha=3187 beta=3237 score=2736 research=false aborted=false
+R it=8 pass=15 idx=8 move=c5d6 alpha=3184 beta=3237 score=2736 research=false aborted=false
+R it=9 pass=18 idx=9 move=c5d6 alpha=99993 beta=1000000 score=99993 research=false aborted=false
+## Classical, root lines for c5d6:
+R it=1 pass=1 idx=15 move=c5d6 alpha=1790 beta=1000000 score=1749 research=false aborted=false
+R it=2 pass=2 idx=15 move=c5d6 alpha=1830 beta=1000000 score=1801 research=false aborted=false
+R it=3 pass=3 idx=15 move=c5d6 alpha=1839 beta=1000000 score=1780 research=false aborted=false
+R it=4 pass=4 idx=16 move=c5d6 alpha=1886 beta=1893 score=1836 research=false aborted=false
+R it=5 pass=6 idx=15 move=c5d6 alpha=1922 beta=1936 score=99995 research=false aborted=false
+R it=5 pass=7 idx=16 move=c5d6 alpha=1922 beta=1000000 score=99995 research=true aborted=false
+=== mates-60 root mate-in-3 moves: c3c4
+## network, root lines for c3c4:
+R it=1 pass=1 idx=10 move=c3c4 alpha=-298 beta=1000000 score=-255 research=true aborted=false
+R it=2 pass=2 idx=0 move=c3c4 alpha=-1000000 beta=1000000 score=-283 research=false aborted=false
+R it=3 pass=3 idx=1 move=c3c4 alpha=64 beta=1000000 score=-96 research=false aborted=false
+R it=4 pass=4 idx=1 move=c3c4 alpha=39 beta=89 score=-16 research=false aborted=false
+R it=4 pass=5 idx=1 move=c3c4 alpha=14 beta=89 score=-16 research=false aborted=false
+R it=4 pass=6 idx=1 move=c3c4 alpha=7 beta=1000000 score=-16 research=false aborted=false
+R it=5 pass=7 idx=1 move=c3c4 alpha=27 beta=32 score=27 research=false aborted=false
+R it=6 pass=9 idx=1 move=c3c4 alpha=61 beta=77 score=61 research=false aborted=false
+R it=7 pass=10 idx=1 move=c3c4 alpha=36 beta=86 score=36 research=false aborted=false
+R it=7 pass=11 idx=1 move=c3c4 alpha=11 beta=86 score=11 research=false aborted=false
+R it=7 pass=12 idx=1 move=c3c4 alpha=6 beta=1000000 score=6 research=false aborted=false
+R it=8 pass=14 idx=1 move=c3c4 alpha=50 beta=56 score=50 research=false aborted=false
+R it=9 pass=15 idx=1 move=c3c4 alpha=25 beta=75 score=25 research=false aborted=false
+R it=9 pass=16 idx=2 move=c3c4 alpha=10 beta=75 score=10 research=false aborted=false
+R it=10 pass=18 idx=2 move=c3c4 alpha=50 beta=60 score=50 research=false aborted=false
+R it=11 pass=19 idx=2 move=c3c4 alpha=53 beta=75 score=53 research=false aborted=false
+R it=12 pass=20 idx=2 move=c3c4 alpha=50 beta=78 score=50 research=false aborted=false
+## Classical, root lines for c3c4:
+R it=1 pass=1 idx=10 move=c3c4 alpha=-180 beta=1000000 score=-194 research=false aborted=false
+R it=2 pass=2 idx=10 move=c3c4 alpha=-4 beta=1000000 score=-114 research=false aborted=false
+R it=3 pass=3 idx=1 move=c3c4 alpha=-4 beta=1000000 score=-34 research=false aborted=false
+R it=4 pass=4 idx=1 move=c3c4 alpha=13 beta=21 score=134 research=false aborted=false
+R it=4 pass=5 idx=2 move=c3c4 alpha=13 beta=46 score=134 research=false aborted=false
+R it=4 pass=6 idx=2 move=c3c4 alpha=13 beta=1000000 score=169 research=true aborted=false
+R it=5 pass=7 idx=0 move=c3c4 alpha=144 beta=194 score=144 research=false aborted=false
+R it=5 pass=8 idx=0 move=c3c4 alpha=119 beta=194 score=119 research=false aborted=false
+R it=5 pass=9 idx=0 move=c3c4 alpha=-1000000 beta=1000000 score=99995 research=false aborted=false

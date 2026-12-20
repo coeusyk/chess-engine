@@ -1,0 +1,230 @@
+{
+ "simple": {
+  "KQK/classical": {
+   "games": 25,
+   "mates": 25,
+   "results": [
+    "mate"
+   ],
+   "edge_share_all": 0.325,
+   "edge_share_last20": 0.324,
+   "attacker_moves_to_mate_median": 6
+  },
+  "KQK/nnue": {
+   "games": 25,
+   "mates": 24,
+   "results": [
+    "fifty-move rule",
+    "mate"
+   ],
+   "edge_share_all": 0.185,
+   "edge_share_last20": 0.203,
+   "attacker_moves_to_mate_median": 10.0
+  },
+  "KRK/classical": {
+   "games": 25,
+   "mates": 25,
+   "results": [
+    "mate"
+   ],
+   "edge_share_all": 0.312,
+   "edge_share_last20": 0.394,
+   "attacker_moves_to_mate_median": 10
+  },
+  "KRK/nnue": {
+   "games": 25,
+   "mates": 25,
+   "results": [
+    "mate"
+   ],
+   "edge_share_all": 0.115,
+   "edge_share_last20": 0.225,
+   "attacker_moves_to_mate_median": 20
+  },
+  "KBBK/classical": {
+   "games": 25,
+   "mates": 25,
+   "results": [
+    "mate"
+   ],
+   "edge_share_all": 0.335,
+   "edge_share_last20": 0.482,
+   "attacker_moves_to_mate_median": 15
+  },
+  "KBBK/nnue": {
+   "games": 25,
+   "mates": 13,
+   "results": [
+    "fifty-move rule",
+    "mate"
+   ],
+   "edge_share_all": 0.103,
+   "edge_share_last20": 0.277,
+   "attacker_moves_to_mate_median": 23
+  },
+  "KBNK/classical": {
+   "games": 25,
+   "mates": 17,
+   "results": [
+    "fifty-move rule",
+    "mate"
+   ],
+   "edge_share_all": 0.45,
+   "edge_share_last20": 0.704,
+   "near_right_share": 0.176,
+   "near_wrong_share": 0.312,
+   "failed_games_ending_near_wrong": 6,
+   "failed_games_ending_near_right": 0,
+   "failed_games": 8,
+   "attacker_moves_to_mate_median": 22
+  },
+  "KBNK/nnue": {
+   "games": 25,
+   "mates": 0,
+   "results": [
+    "fifty-move rule"
+   ],
+   "edge_share_all": 0.068,
+   "edge_share_last20": 0.128,
+   "near_right_share": 0.006,
+   "near_wrong_share": 0.102,
+   "failed_games_ending_near_wrong": 4,
+   "failed_games_ending_near_right": 0,
+   "failed_games": 25
+  }
+ },
+ "endgame": {
+  "mate-knbk/classical": {
+   "start": "win",
+   "result": "degraded",
+   "plies": 57,
+   "before": "win",
+   "after": "cursed-win",
+   "final_fen": "8/2B5/k2NK3/8/8/8/8/8 b - - 57 29",
+   "dtz_start": 57,
+   "vex_score_first": 800,
+   "vex_score_last": 893,
+   "vex_score_min": 800,
+   "vex_score_max": 912,
+   "searches": 29,
+   "defender_cmd_last": 4,
+   "defender_edge_share": 0.561,
+   "final_right_corner": 5,
+   "final_wrong_corner": 2
+  },
+  "mate-kbbk/classical": {
+   "start": "win",
+   "result": "completed win",
+   "plies": 45,
+   "before": null,
+   "after": null,
+   "final_fen": "7k/5K2/8/8/3B4/3B4/8/8 b - - 45 23",
+   "dtz_start": 33,
+   "vex_score_first": 865,
+   "vex_score_last": 993,
+   "vex_score_min": 865,
+   "vex_score_max": 995,
+   "searches": 23,
+   "defender_cmd_last": 6,
+   "defender_edge_share": 0.267
+  },
+  "queen-knight-pawn/classical": {
+   "start": "win",
+   "result": "completed win",
+   "plies": 43,
+   "before": null,
+   "after": null,
+   "final_fen": "8/8/8/8/8/3K4/1p6/2k1Q3 b - - 43 22",
+   "dtz_start": 23,
+   "vex_score_first": 1055,
+   "vex_score_last": 1333,
+   "vex_score_min": 1010,
+   "vex_score_max": 1333,
+   "searches": 22,
+   "defender_cmd_last": 4,
+   "defender_edge_share": 0.395
+  },
+  "imbalance-saavedra/classical": {
+   "start": "win",
+   "result": "completed win",
+   "plies": 63,
+   "before": null,
+   "after": null,
+   "final_fen": "8/8/8/8/8/4K3/4Q3/4k3 b - - 12 32",
+   "dtz_start": 1,
+   "vex_score_first": 633,
+   "vex_score_last": 1361,
+   "vex_score_min": 633,
+   "vex_score_max": 1361,
+   "searches": 32,
+   "defender_cmd_last": 3,
+   "defender_edge_share": 0.111
+  },
+  "mate-knbk/nnue": {
+   "start": "win",
+   "result": "degraded",
+   "plies": 63,
+   "before": "win",
+   "after": "cursed-win",
+   "final_fen": "8/k7/2K5/3N4/8/8/5B2/8 b - - 63 32",
+   "dtz_start": 57,
+   "vex_score_first": 610,
+   "vex_score_last": 695,
+   "vex_score_min": 610,
+   "vex_score_max": 709,
+   "searches": 32,
+   "defender_cmd_last": 5,
+   "defender_edge_share": 0.667,
+   "final_right_corner": 6,
+   "final_wrong_corner": 1
+  },
+  "mate-kbbk/nnue": {
+   "start": "win",
+   "result": "degraded",
+   "plies": 79,
+   "before": "win",
+   "after": "cursed-win",
+   "final_fen": "8/8/2B5/8/5B2/2K5/4k3/8 b - - 79 40",
+   "dtz_start": 33,
+   "vex_score_first": 886,
+   "vex_score_last": 947,
+   "vex_score_min": 886,
+   "vex_score_max": 1010,
+   "searches": 40,
+   "defender_cmd_last": 2,
+   "defender_edge_share": 0.0
+  },
+  "queen-knight-pawn/nnue": {
+   "start": "win",
+   "result": "degraded",
+   "plies": 85,
+   "before": "win",
+   "after": "cursed-win",
+   "final_fen": "8/2K5/8/8/Q7/8/1p6/1k6 b - - 85 43",
+   "dtz_start": 23,
+   "vex_score_first": 654,
+   "vex_score_last": 617,
+   "vex_score_min": 525,
+   "vex_score_max": 1282,
+   "searches": 43,
+   "defender_cmd_last": 5,
+   "defender_edge_share": 0.341
+  },
+  "imbalance-saavedra/nnue": {
+   "start": "win",
+   "result": "degraded",
+   "plies": 73,
+   "before": "win",
+   "after": "cursed-win",
+   "final_fen": "8/8/8/8/1K1Q4/8/2r5/2k5 b - - 66 37",
+   "dtz_start": 1,
+   "vex_score_first": 537,
+   "vex_score_last": 654,
+   "vex_score_min": 537,
+   "vex_score_max": 658,
+   "searches": 37,
+   "defender_cmd_last": 4,
+   "defender_edge_share": 0.068
+  }
+ }
+}

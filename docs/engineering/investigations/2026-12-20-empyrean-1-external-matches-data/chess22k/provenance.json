@@ -1,0 +1,109 @@
+{
+  "schema": "external-match-provenance/1",
+  "authoritative": true,
+  "authoritative_reason": "Native Windows.",
+  "launcher": {
+    "file": "external_match.py",
+    "sha256": "e320be22055537b21d9f3928771aa0677057bb788153be7d883317b0e26eec0c",
+    "git_commit": "fatal: not a git repository (or any of the parent directories): .git"
+  },
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.13.8",
+    "wsl": false,
+    "wsl_distro": null
+  },
+  "java_version_line": "openjdk version \"21.0.10\" 2026-01-20 LTS",
+  "cutechess_version_line": "cutechess-cli 1.5.1",
+  "engines": {
+    "new": {
+      "file": "vex-v8-e5db07c7-bundled.jar",
+      "sha256": "aa49aa650b5d753ad3b372685d6fc31da8f99ffc885f5dec90ed0eab6eda0c71",
+      "name": "Vex"
+    },
+    "old": {
+      "file": "chess22k-1.14.jar",
+      "sha256": "3118ed9934082f734a26fb98fd9d9b94c3b845ac3847deae08661d85e873d387",
+      "name": "chess22k 1.14"
+    }
+  },
+  "opening_book": {
+    "file": "noob_3moves.epd",
+    "sha256": "2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347"
+  },
+  "parameters": {
+    "tc": "10+0.1",
+    "games": 100,
+    "seed": 176428391,
+    "concurrency": 6,
+    "threads_per_engine": 1,
+    "opening_order": "random",
+    "adjudication": "none (no -resign, no -draw): the first calibration runs play every game to a rules result"
+  },
+  "argument_array_sha256": "26b088b28fd4c1b18743db6faf9aabd48f5390a47bd43de6d89fbce58df0c098",
+  "host": {
+    "cpu_count": 16,
+    "mem_total_kb": null,
+    "swap_total_kb": null,
+    "loadavg": null,
+    "pressure_cpu": null,
+    "pressure_memory": null
+  },
+  "started_utc": "2026-12-19T21:59:02Z",
+  "finished_utc": "2026-12-19T22:07:48Z",
+  "exit_code": 0,
+  "config_sha256": "68fc4d1d40dd5aa6d8a2577ead82e1aeb5a049559859fb579119dbefd4f4bd55",
+  "vex_profile": "empyrean-1-v8",
+  "vex": {
+    "name": "Vex",
+    "version": "0.8.1-empyrean-1-v8",
+    "artifact": "vex-v8-e5db07c7-bundled.jar",
+    "sha256": "aa49aa650b5d753ad3b372685d6fc31da8f99ffc885f5dec90ed0eab6eda0c71",
+    "source_commit": "e5db07c7289506002ce59486c43006277ab71f1d",
+    "source": "local build of fix/empyrean-output-layer-v8 with Empyrean I bundled (network SHA-256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748), not published"
+  },
+  "external_engine": {
+    "id": "chess22k-1.14",
+    "name": "chess22k 1.14",
+    "provenance": "official distribution",
+    "source": "GitHub release 1.14 of sandermvdb/chess22k, asset chess22k-1.14.jar",
+    "options": {
+      "Hash": 64,
+      "Threads": 1
+    },
+    "ccrl": {
+      "elo": 3115,
+      "games": 1854,
+      "name": "chess22k 1.14 64-bit"
+    }
+  },
+  "pin_recheck": {
+    "ok": true,
+    "error": null
+  },
+  "completion": {
+    "state": "COMPLETE_CAP",
+    "games": 100,
+    "abandoned": 0,
+    "unterminated": 0,
+    "complete_pairs": 50,
+    "reasons": [],
+    "notes": [],
+    "players": [
+      "Vex",
+      "chess22k-1.14"
+    ]
+  },
+  "postprocess": {
+    "schema": "postprocess-status/1",
+    "mode": "light",
+    "ok": true,
+    "error": null,
+    "output_dir": "match.postprocess",
+    "games": 100,
+    "quarantine_count": 0,
+    "manifest_sha256": "b8fdb2d350d7c3f14c47ae72c930577707c520daca68dc8e5ae3880a7a0b0375"
+  }
+}

@@ -1,0 +1,3 @@
+{"engine": "Vex", "vex_side": true, "pass": true, "error": null, "id": ["id name Vex"], "network_lines": ["info string NNUE network loaded: vex-own-1", "info string NNUE network sha256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748 (bundled)"], "bestmove": ["bestmove e2e3 ponder c7c5"]}
+{"engine": "carballo-1.8", "vex_side": false, "pass": true, "error": null, "id": ["id name Carballo Chess Engine v1.8"], "network_lines": [], "bestmove": ["bestmove d2d4 ponder d7d5"]}
+handshake: PASS

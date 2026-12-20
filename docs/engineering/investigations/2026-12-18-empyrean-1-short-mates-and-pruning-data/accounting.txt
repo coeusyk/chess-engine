@@ -1,0 +1,277 @@
+## probe-nnue-64.txt
+mates-438-row551320 iter depth 1 sel 5 score 1870 nodes 0 completed true pv e7f6
+mates-438-row551320 iter depth 2 sel 8 score 2062 nodes 7 completed true pv e6f5 a6a5
+mates-438-row551320 iter depth 3 sel 9 score 2062 nodes 29 completed true pv e6f5 a6a5 h1e4
+mates-438-row551320 iter depth 4 sel 9 score 2057 nodes 106 completed true pv e6f5 a6a5 h1e4 a5a4
+mates-438-row551320 iter depth 5 sel 13 score 2107 nodes 281 completed true pv e6f5 a8b8 e7f6 c6c5 h1e4
+mates-438-row551320 iter depth 6 sel 13 score 2114 nodes 622 completed true pv e6f5 a8b8 e7f6 c6c5 h1e4 b1e4
+mates-438-row551320 iter depth 7 sel 16 score 2337 nodes 2957 completed true pv e8c6 a8a7 e3b6 c7b6 h1e4 b1e4
+mates-438-row551320 iter depth 8 sel 20 score 99995 nodes 347829 completed false pv e8c6 a8a7 e5c7 a6a5 e3b6
+mates-438-row551320 result best e8c6 score 2337 depth 7 main 347829 quiescence 5141616 abEntries 4858384 horizonToQ 4464248 qMakes 677143 ttCuts 35660 rfpCuts 5524 nullMakes 82 nullCuts 55 razorQ 225 razorReturns 205 abortReturns 0 drawOrBoundary 4863 reSearches 144 rootReSearches 7 deltaSkips 1933 futilitySkips 648 lmr 19314
+mates-443-row56660 iter depth 1 sel 8 score 3480 nodes 0 completed true pv h8g7
+mates-443-row56660 iter depth 2 sel 10 score 3477 nodes 49 completed true pv h8e5 e7d7 e5d5
+mates-443-row56660 iter depth 3 sel 10 score 3562 nodes 391 completed true pv h8g7 e7d6 a7a8r d6c6
+mates-443-row56660 iter depth 4 sel 12 score 3837 nodes 3300 completed true pv h8e5 e7f7 e5d5 f7g7 c1d2 g7h8
+mates-443-row56660 iter depth 5 sel 14 score 3738 nodes 9031 completed true pv h8g7 e7d6 a7a8r d6e6 c1d2 e6f5
+mates-443-row56660 iter depth 6 sel 16 score 99995 nodes 233991 completed false pv a7a8q g5g4 h8g7 e7e6 a8d5
+mates-443-row56660 result best h8g7 score 3738 depth 5 main 233991 quiescence 5955834 abEntries 4044166 horizonToQ 3755347 qMakes 2198600 ttCuts 45743 rfpCuts 129 nullMakes 1 nullCuts 1 razorQ 1887 razorReturns 1855 abortReturns 0 drawOrBoundary 7100 reSearches 78 rootReSearches 13 deltaSkips 4330 futilitySkips 985 lmr 8640
+mates-60-row1144629 iter depth 1 sel 2 score -255 nodes 0 completed true pv c3c4
+mates-60-row1144629 iter depth 2 sel 5 score 64 nodes 7 completed true pv d6b4 a5b5 c3c4
+mates-60-row1144629 iter depth 3 sel 5 score 64 nodes 10 completed true pv d6b4 a5b5 c3c4 b5c4
+mates-60-row1144629 iter depth 4 sel 6 score 7 nodes 21 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 5 sel 7 score 27 nodes 33 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 6 sel 9 score 61 nodes 91 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 7 sel 9 score 6 nodes 192 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 8 sel 11 score 50 nodes 358 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 9 sel 14 score 10 nodes 1047 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 10 sel 17 score 50 nodes 3328 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 11 sel 19 score 53 nodes 7741 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 12 sel 21 score 50 nodes 12751 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 13 sel 23 score 63 nodes 26740 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 14 sel 24 score 55 nodes 42366 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 15 sel 26 score 58 nodes 69821 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 16 sel 29 score 58 nodes 98629 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 17 sel 32 score 99995 nodes 1039650 completed false pv c3c4 e1c3 c2c3 b6b5 d6c7
+mates-60-row1144629 result best d6b4 score 58 depth 16 main 1039650 quiescence 4352012 abEntries 5647988 horizonToQ 3913898 qMakes 407718 ttCuts 554678 rfpCuts 74482 nullMakes 13227 nullCuts 7468 razorQ 30396 razorReturns 30112 abortReturns 1 drawOrBoundary 27699 reSearches 3820 rootReSearches 6 deltaSkips 10070 futilitySkips 147548 lmr 300855
+mates-704-row374842 iter depth 1 sel 2 score 2600 nodes 0 completed true pv a7a8
+mates-704-row374842 iter depth 2 sel 8 score 2658 nodes 45 completed true pv b3f7 d8c8
+mates-704-row374842 iter depth 3 sel 8 score 2800 nodes 239 completed true pv a7a8 d8c7 b3d5 h6h5
+mates-704-row374842 iter depth 4 sel 8 score 2818 nodes 977 completed true pv e3d4 g5g4 a7a8 d8c7 b3c4
+mates-704-row374842 iter depth 5 sel 10 score 2934 nodes 3688 completed true pv b3e6 h6h5 e6f5 h5h4 a7a8 d8c7
+mates-704-row374842 iter depth 6 sel 12 score 2855 nodes 8651 completed true pv b3e6 g5g4 e6g4 h6h5 g4f5 h5h4
+mates-704-row374842 iter depth 7 sel 12 score 3212 nodes 20025 completed true pv b3e6 g5g4 e6g4 d8e8 a7a8 e8f7
+mates-704-row374842 iter depth 8 sel 14 score 3184 nodes 52060 completed true pv b3e6 h6h5 e6f5 d8e8 a7a8 e8f7
+mates-704-row374842 iter depth 9 sel 18 score 99993 nodes 456060 completed false pv b3d5 h6h5 d5c6 d8c8 c5b6 c8b8
+mates-704-row374842 result best b3e6 score 3184 depth 8 main 456060 quiescence 4890635 abEntries 5109365 horizonToQ 4505945 qMakes 361807 ttCuts 113776 rfpCuts 81 nullMakes 0 nullCuts 0 razorQ 22883 razorReturns 22883 abortReturns 1 drawOrBoundary 10619 reSearches 74 rootReSearches 10 deltaSkips 10410 futilitySkips 10669 lmr 118257
+## probe-nnue-1.txt
+mates-438-row551320 iter depth 1 sel 5 score 1870 nodes 0 completed true pv e7f6
+mates-438-row551320 iter depth 2 sel 8 score 2062 nodes 7 completed true pv e6f5 a6a5
+mates-438-row551320 iter depth 3 sel 9 score 2062 nodes 29 completed true pv e6f5 a6a5 h1e4
+mates-438-row551320 iter depth 4 sel 9 score 2057 nodes 106 completed true pv e6f5 a6a5 h1e4 a5a4
+mates-438-row551320 iter depth 5 sel 13 score 2107 nodes 281 completed true pv e6f5 a8b8 e7f6 c6c5 h1e4
+mates-438-row551320 iter depth 6 sel 13 score 2114 nodes 622 completed true pv e6f5 a8b8 e7f6 c6c5 h1e4 b1e4
+mates-438-row551320 iter depth 7 sel 16 score 2337 nodes 3005 completed true pv e8c6 a8a7 e3b6 c7b6 h1e4 b1e4
+mates-438-row551320 iter depth 8 sel 15 score 2537 nodes 3892 completed true pv e8c6 a8a7 e3b6 a7b6 h1e4 b1e4
+mates-438-row551320 result best e8c6 score 2537 depth 8 main 212503 quiescence 5237582 abEntries 4762418 horizonToQ 4516500 qMakes 720229 ttCuts 18709 rfpCuts 10315 nullMakes 158 nullCuts 125 razorQ 853 razorReturns 819 abortReturns 1 drawOrBoundary 3446 reSearches 158 rootReSearches 7 deltaSkips 3798 futilitySkips 1054 lmr 26318
+mates-443-row56660 iter depth 1 sel 8 score 3480 nodes 0 completed true pv h8g7
+mates-443-row56660 iter depth 2 sel 10 score 3477 nodes 49 completed true pv h8e5 e7d7 e5d5
+mates-443-row56660 iter depth 3 sel 10 score 3562 nodes 391 completed true pv h8g7 e7d6 a7a8r d6c6
+mates-443-row56660 iter depth 4 sel 12 score 3837 nodes 3266 completed true pv h8e5 e7f7 e5d5 f7g7 c1d2 g7h8
+mates-443-row56660 iter depth 5 sel 14 score 3738 nodes 8380 completed true pv h8g7 e7d6 a7a8r d6e6 c1d2 e6f5
+mates-443-row56660 iter depth 6 sel 16 score 99995 nodes 235876 completed false pv a7a8q e7d7 a8d5 d7e7 h8d8
+mates-443-row56660 result best h8g7 score 3738 depth 5 main 235876 quiescence 5953501 abEntries 4046499 horizonToQ 3761450 qMakes 2190281 ttCuts 39481 rfpCuts 99 nullMakes 1 nullCuts 1 razorQ 1770 razorReturns 1749 abortReturns 1 drawOrBoundary 7842 reSearches 57 rootReSearches 13 deltaSkips 3636 futilitySkips 869 lmr 8391
+mates-60-row1144629 iter depth 1 sel 2 score -255 nodes 0 completed true pv c3c4
+mates-60-row1144629 iter depth 2 sel 5 score 64 nodes 7 completed true pv d6b4 a5b5 c3c4
+mates-60-row1144629 iter depth 3 sel 5 score 64 nodes 10 completed true pv d6b4 a5b5 c3c4 b5c4
+mates-60-row1144629 iter depth 4 sel 6 score 7 nodes 21 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 5 sel 7 score 27 nodes 33 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 6 sel 9 score 61 nodes 91 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 7 sel 9 score 6 nodes 192 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 8 sel 11 score 50 nodes 358 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 9 sel 14 score 10 nodes 1048 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 10 sel 17 score 50 nodes 3348 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 11 sel 19 score 53 nodes 6341 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 12 sel 23 score 59 nodes 12232 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 13 sel 23 score 38 nodes 21052 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 14 sel 23 score 41 nodes 30317 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 15 sel 27 score 43 nodes 69896 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 16 sel 30 score 27 nodes 173002 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 17 sel 30 score 38 nodes 226256 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 18 sel 31 score 31 nodes 280168 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 19 sel 35 score 34 nodes 436473 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 20 sel 35 score 56 nodes 807259 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 21 sel 37 score 31 nodes 1582811 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 result best d6b4 score 31 depth 21 main 3047689 quiescence 2683112 abEntries 7316888 horizonToQ 1882688 qMakes 462896 ttCuts 1426102 rfpCuts 547604 nullMakes 90386 nullCuts 53815 razorQ 337528 razorReturns 333197 abortReturns 1 drawOrBoundary 25792 reSearches 12142 rootReSearches 3 deltaSkips 115570 futilitySkips 1146672 lmr 1286197
+mates-704-row374842 iter depth 1 sel 2 score 2600 nodes 0 completed true pv a7a8
+mates-704-row374842 iter depth 2 sel 8 score 2658 nodes 45 completed true pv b3f7 d8c8
+mates-704-row374842 iter depth 3 sel 8 score 2800 nodes 239 completed true pv a7a8 d8c7 b3d5 h6h5
+mates-704-row374842 iter depth 4 sel 8 score 2818 nodes 977 completed true pv e3d4 g5g4 a7a8 d8c7 b3c4
+mates-704-row374842 iter depth 5 sel 10 score 2934 nodes 3735 completed true pv b3e6 h6h5 e6f5 h5h4 a7a8 d8c7
+mates-704-row374842 iter depth 6 sel 12 score 2855 nodes 8907 completed true pv b3e6 g5g4 e6g4 h6h5 g4f5 h5h4
+mates-704-row374842 iter depth 7 sel 14 score 2955 nodes 23494 completed true pv b3e6 g5g4 e6g4 h6h5 a7a8 d8c7
+mates-704-row374842 iter depth 8 sel 16 score 99995 nodes 193830 completed true pv c5d6 h6h5 b3e6 d8e8 a7a8
+mates-704-row374842 result best c5d6 score 99995 depth 8 main 193830 quiescence 1360045 abEntries 1528311 horizonToQ 1281764 qMakes 64726 ttCuts 35266 rfpCuts 111 nullMakes 2 nullCuts 0 razorQ 13555 razorReturns 13555 abortReturns 0 drawOrBoundary 3785 reSearches 83 rootReSearches 10 deltaSkips 8106 futilitySkips 9011 lmr 43210
+## probe-classical-64.txt
+mates-438-row551320 iter depth 1 sel 7 score 3834 nodes 0 completed true pv e8c6
+mates-438-row551320 iter depth 2 sel 7 score 3834 nodes 5 completed true pv e8c6 a8a7 g7g8q
+mates-438-row551320 iter depth 3 sel 7 score 3778 nodes 22 completed true pv e8c6 a8a7 g7g8q b1d3
+mates-438-row551320 iter depth 4 sel 13 score 99995 nodes 10554 completed true pv e8c6 a8a7 g7g8q a6a5 g8a8
+mates-438-row551320 result best e8c6 score 99995 depth 4 main 10554 quiescence 203585 abEntries 195296 horizonToQ 182576 qMakes 21007 ttCuts 1947 rfpCuts 218 nullMakes 0 nullCuts 0 razorQ 2 razorReturns 1 abortReturns 0 drawOrBoundary 0 reSearches 8 rootReSearches 1 deltaSkips 32 futilitySkips 2 lmr 67
+mates-443-row56660 iter depth 1 sel 8 score 3136 nodes 0 completed true pv h8g7
+mates-443-row56660 iter depth 2 sel 10 score 3136 nodes 43 completed true pv h8g7 e7e6 g7h6
+mates-443-row56660 iter depth 3 sel 8 score 3208 nodes 204 completed true pv a7a8q g5g4 a8e4 e7f7
+mates-443-row56660 iter depth 4 sel 12 score 99995 nodes 7597 completed true pv a7a8q e7e6 a8c8 e6e7 h8f8
+mates-443-row56660 result best a7a8q score 99995 depth 4 main 7597 quiescence 47934 abEntries 41569 horizonToQ 32412 qMakes 15471 ttCuts 1485 rfpCuts 0 nullMakes 0 nullCuts 0 razorQ 51 razorReturns 47 abortReturns 0 drawOrBoundary 28 reSearches 23 rootReSearches 2 deltaSkips 129 futilitySkips 19 lmr 193
+mates-60-row1144629 iter depth 1 sel 2 score -179 nodes 0 completed true pv c2d3
+mates-60-row1144629 iter depth 2 sel 5 score -4 nodes 10 completed true pv d6b4 a5b5 c3c4
+mates-60-row1144629 iter depth 3 sel 5 score -4 nodes 13 completed true pv d6b4 a5b5 c3c4 b5c4
+mates-60-row1144629 iter depth 4 sel 7 score 169 nodes 147 completed true pv c3c4 e1c3 c2c3 b6b5
+mates-60-row1144629 iter depth 5 sel 11 score 99995 nodes 751 completed true pv c3c4 e1c3 c2c3 b6b5 d6c7
+mates-60-row1144629 result best c3c4 score 99995 depth 5 main 751 quiescence 3057 abEntries 3945 horizonToQ 2933 qMakes 120 ttCuts 81 rfpCuts 158 nullMakes 11 nullCuts 11 razorQ 4 razorReturns 3 abortReturns 0 drawOrBoundary 8 reSearches 8 rootReSearches 7 deltaSkips 4 futilitySkips 71 lmr 179
+mates-704-row374842 iter depth 1 sel 2 score 1790 nodes 0 completed true pv a7a6
+mates-704-row374842 iter depth 2 sel 6 score 1830 nodes 45 completed true pv a7h7 g5g4
+mates-704-row374842 iter depth 3 sel 6 score 1868 nodes 315 completed true pv b4b5 g5g4 b5b6
+mates-704-row374842 iter depth 4 sel 8 score 1886 nodes 1310 completed true pv b4b5 g5g4 b5b6 h6h5
+mates-704-row374842 iter depth 5 sel 12 score 99995 nodes 10768 completed true pv c5d6 g5g4 b3e6 d8e8 a7a8
+mates-704-row374842 result best c5d6 score 99995 depth 5 main 10768 quiescence 127168 abEntries 129431 horizonToQ 117139 qMakes 9857 ttCuts 1287 rfpCuts 0 nullMakes 0 nullCuts 0 razorQ 172 razorReturns 172 abortReturns 0 drawOrBoundary 65 reSearches 7 rootReSearches 7 deltaSkips 67 futilitySkips 125 lmr 1060
+## probe-diag-off.txt
+mates-438-row551320 iter depth 1 sel 5 score 1870 nodes 0 completed true pv e7f6
+mates-438-row551320 iter depth 2 sel 8 score 2062 nodes 7 completed true pv e6f5 a6a5
+mates-438-row551320 iter depth 3 sel 9 score 2062 nodes 29 completed true pv e6f5 a6a5 h1e4
+mates-438-row551320 iter depth 4 sel 9 score 2057 nodes 106 completed true pv e6f5 a6a5 h1e4 a5a4
+mates-438-row551320 iter depth 5 sel 13 score 2107 nodes 281 completed true pv e6f5 a8b8 e7f6 c6c5 h1e4
+mates-438-row551320 iter depth 6 sel 13 score 2114 nodes 622 completed true pv e6f5 a8b8 e7f6 c6c5 h1e4 b1e4
+mates-438-row551320 iter depth 7 sel 16 score 2337 nodes 2957 completed true pv e8c6 a8a7 e3b6 c7b6 h1e4 b1e4
+mates-438-row551320 iter depth 8 sel 20 score 99995 nodes 347829 completed false pv e8c6 a8a7 e5c7 a6a5 e3b6
+mates-438-row551320 result best e8c6 score 2337 depth 7 main 347829 quiescence 5141616 abEntries 4858384 horizonToQ 4464248 qMakes 677143 ttCuts 35660 rfpCuts 5524 nullMakes 82 nullCuts 55 razorQ 225 razorReturns 205 abortReturns 0 drawOrBoundary 4863 reSearches 144 rootReSearches 7 deltaSkips 1933 futilitySkips 648 lmr 19314
+mates-443-row56660 iter depth 1 sel 8 score 3480 nodes 0 completed true pv h8g7
+mates-443-row56660 iter depth 2 sel 10 score 3477 nodes 49 completed true pv h8e5 e7d7 e5d5
+mates-443-row56660 iter depth 3 sel 10 score 3562 nodes 391 completed true pv h8g7 e7d6 a7a8r d6c6
+mates-443-row56660 iter depth 4 sel 12 score 3837 nodes 3300 completed true pv h8e5 e7f7 e5d5 f7g7 c1d2 g7h8
+mates-443-row56660 iter depth 5 sel 14 score 3738 nodes 9031 completed true pv h8g7 e7d6 a7a8r d6e6 c1d2 e6f5
+mates-443-row56660 iter depth 6 sel 16 score 99995 nodes 233991 completed false pv a7a8q g5g4 h8g7 e7e6 a8d5
+mates-443-row56660 result best h8g7 score 3738 depth 5 main 233991 quiescence 5955834 abEntries 4044166 horizonToQ 3755347 qMakes 2198600 ttCuts 45743 rfpCuts 129 nullMakes 1 nullCuts 1 razorQ 1887 razorReturns 1855 abortReturns 0 drawOrBoundary 7100 reSearches 78 rootReSearches 13 deltaSkips 4330 futilitySkips 985 lmr 8640
+mates-60-row1144629 iter depth 1 sel 2 score -255 nodes 0 completed true pv c3c4
+mates-60-row1144629 iter depth 2 sel 5 score 64 nodes 7 completed true pv d6b4 a5b5 c3c4
+mates-60-row1144629 iter depth 3 sel 5 score 64 nodes 10 completed true pv d6b4 a5b5 c3c4 b5c4
+mates-60-row1144629 iter depth 4 sel 6 score 7 nodes 21 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 5 sel 7 score 27 nodes 33 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 6 sel 9 score 61 nodes 91 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 7 sel 9 score 6 nodes 192 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 8 sel 11 score 50 nodes 358 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 9 sel 14 score 10 nodes 1047 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 10 sel 17 score 50 nodes 3328 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 11 sel 19 score 53 nodes 7741 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 12 sel 21 score 50 nodes 12751 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 13 sel 23 score 63 nodes 26740 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 14 sel 24 score 55 nodes 42366 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 15 sel 26 score 58 nodes 69821 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 16 sel 29 score 58 nodes 98629 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 17 sel 32 score 99995 nodes 1039650 completed false pv c3c4 e1c3 c2c3 b6b5 d6c7
+mates-60-row1144629 result best d6b4 score 58 depth 16 main 1039650 quiescence 4352012 abEntries 5647988 horizonToQ 3913898 qMakes 407718 ttCuts 554678 rfpCuts 74482 nullMakes 13227 nullCuts 7468 razorQ 30396 razorReturns 30112 abortReturns 1 drawOrBoundary 27699 reSearches 3820 rootReSearches 6 deltaSkips 10070 futilitySkips 147548 lmr 300855
+mates-704-row374842 iter depth 1 sel 2 score 2600 nodes 0 completed true pv a7a8
+mates-704-row374842 iter depth 2 sel 8 score 2658 nodes 45 completed true pv b3f7 d8c8
+mates-704-row374842 iter depth 3 sel 8 score 2800 nodes 239 completed true pv a7a8 d8c7 b3d5 h6h5
+mates-704-row374842 iter depth 4 sel 8 score 2818 nodes 977 completed true pv e3d4 g5g4 a7a8 d8c7 b3c4
+mates-704-row374842 iter depth 5 sel 10 score 2934 nodes 3688 completed true pv b3e6 h6h5 e6f5 h5h4 a7a8 d8c7
+mates-704-row374842 iter depth 6 sel 12 score 2855 nodes 8651 completed true pv b3e6 g5g4 e6g4 h6h5 g4f5 h5h4
+mates-704-row374842 iter depth 7 sel 12 score 3212 nodes 20025 completed true pv b3e6 g5g4 e6g4 d8e8 a7a8 e8f7
+mates-704-row374842 iter depth 8 sel 14 score 3184 nodes 52060 completed true pv b3e6 h6h5 e6f5 d8e8 a7a8 e8f7
+mates-704-row374842 iter depth 9 sel 18 score 99993 nodes 456060 completed false pv b3d5 h6h5 d5c6 d8c8 c5b6 c8b8
+mates-704-row374842 result best b3e6 score 3184 depth 8 main 456060 quiescence 4890635 abEntries 5109365 horizonToQ 4505945 qMakes 361807 ttCuts 113776 rfpCuts 81 nullMakes 0 nullCuts 0 razorQ 22883 razorReturns 22883 abortReturns 1 drawOrBoundary 10619 reSearches 74 rootReSearches 10 deltaSkips 10410 futilitySkips 10669 lmr 118257
+## probe-diag-on.txt
+mates-438-row551320 iter depth 1 sel 5 score 1870 nodes 0 completed true pv e7f6
+mates-438-row551320 iter depth 2 sel 8 score 2062 nodes 7 completed true pv e6f5 a6a5
+mates-438-row551320 iter depth 3 sel 9 score 2062 nodes 29 completed true pv e6f5 a6a5 h1e4
+mates-438-row551320 iter depth 4 sel 9 score 2057 nodes 106 completed true pv e6f5 a6a5 h1e4 a5a4
+mates-438-row551320 iter depth 5 sel 13 score 2107 nodes 281 completed true pv e6f5 a8b8 e7f6 c6c5 h1e4
+mates-438-row551320 iter depth 6 sel 13 score 2114 nodes 622 completed true pv e6f5 a8b8 e7f6 c6c5 h1e4 b1e4
+mates-438-row551320 iter depth 7 sel 16 score 2337 nodes 2957 completed true pv e8c6 a8a7 e3b6 c7b6 h1e4 b1e4
+mates-438-row551320 iter depth 8 sel 20 score 99995 nodes 347829 completed false pv e8c6 a8a7 e5c7 a6a5 e3b6
+mates-438-row551320 result best e8c6 score 2337 depth 7 main 347829 quiescence 5141616 abEntries 4858384 horizonToQ 4464248 qMakes 677143 ttCuts 35660 rfpCuts 5524 nullMakes 82 nullCuts 55 razorQ 225 razorReturns 205 abortReturns 0 drawOrBoundary 4863 reSearches 144 rootReSearches 7 deltaSkips 1933 futilitySkips 648 lmr 19314
+mates-443-row56660 iter depth 1 sel 8 score 3480 nodes 0 completed true pv h8g7
+mates-443-row56660 iter depth 2 sel 10 score 3477 nodes 49 completed true pv h8e5 e7d7 e5d5
+mates-443-row56660 iter depth 3 sel 10 score 3562 nodes 391 completed true pv h8g7 e7d6 a7a8r d6c6
+mates-443-row56660 iter depth 4 sel 12 score 3837 nodes 3300 completed true pv h8e5 e7f7 e5d5 f7g7 c1d2 g7h8
+mates-443-row56660 iter depth 5 sel 14 score 3738 nodes 9031 completed true pv h8g7 e7d6 a7a8r d6e6 c1d2 e6f5
+mates-443-row56660 iter depth 6 sel 16 score 99995 nodes 233991 completed false pv a7a8q g5g4 h8g7 e7e6 a8d5
+mates-443-row56660 result best h8g7 score 3738 depth 5 main 233991 quiescence 5955834 abEntries 4044166 horizonToQ 3755347 qMakes 2198600 ttCuts 45743 rfpCuts 129 nullMakes 1 nullCuts 1 razorQ 1887 razorReturns 1855 abortReturns 0 drawOrBoundary 7100 reSearches 78 rootReSearches 13 deltaSkips 4330 futilitySkips 985 lmr 8640
+mates-60-row1144629 iter depth 1 sel 2 score -255 nodes 0 completed true pv c3c4
+mates-60-row1144629 iter depth 2 sel 5 score 64 nodes 7 completed true pv d6b4 a5b5 c3c4
+mates-60-row1144629 iter depth 3 sel 5 score 64 nodes 10 completed true pv d6b4 a5b5 c3c4 b5c4
+mates-60-row1144629 iter depth 4 sel 6 score 7 nodes 21 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 5 sel 7 score 27 nodes 33 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 6 sel 9 score 61 nodes 91 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 7 sel 9 score 6 nodes 192 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 8 sel 11 score 50 nodes 358 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 9 sel 14 score 10 nodes 1047 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 10 sel 17 score 50 nodes 3328 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 11 sel 19 score 53 nodes 7741 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 12 sel 21 score 50 nodes 12751 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 13 sel 23 score 63 nodes 26740 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 14 sel 24 score 55 nodes 42366 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 15 sel 26 score 58 nodes 69821 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 16 sel 29 score 58 nodes 98629 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 17 sel 32 score 99995 nodes 1039650 completed false pv c3c4 e1c3 c2c3 b6b5 d6c7
+mates-60-row1144629 result best d6b4 score 58 depth 16 main 1039650 quiescence 4352012 abEntries 5647988 horizonToQ 3913898 qMakes 407718 ttCuts 554678 rfpCuts 74482 nullMakes 13227 nullCuts 7468 razorQ 30396 razorReturns 30112 abortReturns 1 drawOrBoundary 27699 reSearches 3820 rootReSearches 6 deltaSkips 10070 futilitySkips 147548 lmr 300855
+mates-704-row374842 iter depth 1 sel 2 score 2600 nodes 0 completed true pv a7a8
+mates-704-row374842 iter depth 2 sel 8 score 2658 nodes 45 completed true pv b3f7 d8c8
+mates-704-row374842 iter depth 3 sel 8 score 2800 nodes 239 completed true pv a7a8 d8c7 b3d5 h6h5
+mates-704-row374842 iter depth 4 sel 8 score 2818 nodes 977 completed true pv e3d4 g5g4 a7a8 d8c7 b3c4
+mates-704-row374842 iter depth 5 sel 10 score 2934 nodes 3688 completed true pv b3e6 h6h5 e6f5 h5h4 a7a8 d8c7
+mates-704-row374842 iter depth 6 sel 12 score 2855 nodes 8651 completed true pv b3e6 g5g4 e6g4 h6h5 g4f5 h5h4
+mates-704-row374842 iter depth 7 sel 12 score 3212 nodes 20025 completed true pv b3e6 g5g4 e6g4 d8e8 a7a8 e8f7
+mates-704-row374842 iter depth 8 sel 14 score 3184 nodes 52060 completed true pv b3e6 h6h5 e6f5 d8e8 a7a8 e8f7
+mates-704-row374842 iter depth 9 sel 18 score 99993 nodes 456060 completed false pv b3d5 h6h5 d5c6 d8c8 c5b6 c8b8
+mates-704-row374842 result best b3e6 score 3184 depth 8 main 456060 quiescence 4890635 abEntries 5109365 horizonToQ 4505945 qMakes 361807 ttCuts 113776 rfpCuts 81 nullMakes 0 nullCuts 0 razorQ 22883 razorReturns 22883 abortReturns 1 drawOrBoundary 10619 reSearches 74 rootReSearches 10 deltaSkips 10410 futilitySkips 10669 lmr 118257
+## probe-diag-1.txt
+mates-438-row551320 iter depth 1 sel 5 score 1870 nodes 0 completed true pv e7f6
+mates-438-row551320 iter depth 2 sel 8 score 2062 nodes 7 completed true pv e6f5 a6a5
+mates-438-row551320 iter depth 3 sel 9 score 2062 nodes 29 completed true pv e6f5 a6a5 h1e4
+mates-438-row551320 iter depth 4 sel 9 score 2057 nodes 106 completed true pv e6f5 a6a5 h1e4 a5a4
+mates-438-row551320 iter depth 5 sel 13 score 2107 nodes 281 completed true pv e6f5 a8b8 e7f6 c6c5 h1e4
+mates-438-row551320 iter depth 6 sel 13 score 2114 nodes 622 completed true pv e6f5 a8b8 e7f6 c6c5 h1e4 b1e4
+mates-438-row551320 iter depth 7 sel 16 score 2337 nodes 3005 completed true pv e8c6 a8a7 e3b6 c7b6 h1e4 b1e4
+mates-438-row551320 iter depth 8 sel 15 score 2537 nodes 3892 completed true pv e8c6 a8a7 e3b6 a7b6 h1e4 b1e4
+mates-438-row551320 result best e8c6 score 2537 depth 8 main 212503 quiescence 5237582 abEntries 4762418 horizonToQ 4516500 qMakes 720229 ttCuts 18709 rfpCuts 10315 nullMakes 158 nullCuts 125 razorQ 853 razorReturns 819 abortReturns 1 drawOrBoundary 3446 reSearches 158 rootReSearches 7 deltaSkips 3798 futilitySkips 1054 lmr 26318
+mates-443-row56660 iter depth 1 sel 8 score 3480 nodes 0 completed true pv h8g7
+mates-443-row56660 iter depth 2 sel 10 score 3477 nodes 49 completed true pv h8e5 e7d7 e5d5
+mates-443-row56660 iter depth 3 sel 10 score 3562 nodes 391 completed true pv h8g7 e7d6 a7a8r d6c6
+mates-443-row56660 iter depth 4 sel 12 score 3837 nodes 3266 completed true pv h8e5 e7f7 e5d5 f7g7 c1d2 g7h8
+mates-443-row56660 iter depth 5 sel 14 score 3738 nodes 8380 completed true pv h8g7 e7d6 a7a8r d6e6 c1d2 e6f5
+mates-443-row56660 iter depth 6 sel 16 score 99995 nodes 235876 completed false pv a7a8q e7d7 a8d5 d7e7 h8d8
+mates-443-row56660 result best h8g7 score 3738 depth 5 main 235876 quiescence 5953501 abEntries 4046499 horizonToQ 3761450 qMakes 2190281 ttCuts 39481 rfpCuts 99 nullMakes 1 nullCuts 1 razorQ 1770 razorReturns 1749 abortReturns 1 drawOrBoundary 7842 reSearches 57 rootReSearches 13 deltaSkips 3636 futilitySkips 869 lmr 8391
+mates-60-row1144629 iter depth 1 sel 2 score -255 nodes 0 completed true pv c3c4
+mates-60-row1144629 iter depth 2 sel 5 score 64 nodes 7 completed true pv d6b4 a5b5 c3c4
+mates-60-row1144629 iter depth 3 sel 5 score 64 nodes 10 completed true pv d6b4 a5b5 c3c4 b5c4
+mates-60-row1144629 iter depth 4 sel 6 score 7 nodes 21 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 5 sel 7 score 27 nodes 33 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 b6b5
+mates-60-row1144629 iter depth 6 sel 9 score 61 nodes 91 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 7 sel 9 score 6 nodes 192 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 8 sel 11 score 50 nodes 358 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 9 sel 14 score 10 nodes 1048 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 10 sel 17 score 50 nodes 3348 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 11 sel 19 score 53 nodes 6341 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 12 sel 23 score 59 nodes 12232 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 13 sel 23 score 38 nodes 21052 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 14 sel 23 score 41 nodes 30317 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 15 sel 27 score 43 nodes 69896 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 16 sel 30 score 27 nodes 173002 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 17 sel 30 score 38 nodes 226256 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 18 sel 31 score 31 nodes 280168 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 19 sel 35 score 34 nodes 436473 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 20 sel 35 score 56 nodes 807259 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 iter depth 21 sel 37 score 31 nodes 1582811 completed true pv d6b4 a5b5 c3c4 b5c4 b4e1 d7d5
+mates-60-row1144629 result best d6b4 score 31 depth 21 main 3047689 quiescence 2683112 abEntries 7316888 horizonToQ 1882688 qMakes 462896 ttCuts 1426102 rfpCuts 547604 nullMakes 90386 nullCuts 53815 razorQ 337528 razorReturns 333197 abortReturns 1 drawOrBoundary 25792 reSearches 12142 rootReSearches 3 deltaSkips 115570 futilitySkips 1146672 lmr 1286197
+mates-704-row374842 iter depth 1 sel 2 score 2600 nodes 0 completed true pv a7a8
+mates-704-row374842 iter depth 2 sel 8 score 2658 nodes 45 completed true pv b3f7 d8c8
+mates-704-row374842 iter depth 3 sel 8 score 2800 nodes 239 completed true pv a7a8 d8c7 b3d5 h6h5
+mates-704-row374842 iter depth 4 sel 8 score 2818 nodes 977 completed true pv e3d4 g5g4 a7a8 d8c7 b3c4
+mates-704-row374842 iter depth 5 sel 10 score 2934 nodes 3735 completed true pv b3e6 h6h5 e6f5 h5h4 a7a8 d8c7
+mates-704-row374842 iter depth 6 sel 12 score 2855 nodes 8907 completed true pv b3e6 g5g4 e6g4 h6h5 g4f5 h5h4
+mates-704-row374842 iter depth 7 sel 14 score 2955 nodes 23494 completed true pv b3e6 g5g4 e6g4 h6h5 a7a8 d8c7
+mates-704-row374842 iter depth 8 sel 16 score 99995 nodes 193830 completed true pv c5d6 h6h5 b3e6 d8e8 a7a8
+mates-704-row374842 result best c5d6 score 99995 depth 8 main 193830 quiescence 1360045 abEntries 1528311 horizonToQ 1281764 qMakes 64726 ttCuts 35266 rfpCuts 111 nullMakes 2 nullCuts 0 razorQ 13555 razorReturns 13555 abortReturns 0 drawOrBoundary 3785 reSearches 83 rootReSearches 10 deltaSkips 8106 futilitySkips 9011 lmr 43210
+## probe-diag-classical.txt
+mates-438-row551320 iter depth 1 sel 7 score 3834 nodes 0 completed true pv e8c6
+mates-438-row551320 iter depth 2 sel 7 score 3834 nodes 5 completed true pv e8c6 a8a7 g7g8q
+mates-438-row551320 iter depth 3 sel 7 score 3778 nodes 22 completed true pv e8c6 a8a7 g7g8q b1d3
+mates-438-row551320 iter depth 4 sel 13 score 99995 nodes 10554 completed true pv e8c6 a8a7 g7g8q a6a5 g8a8
+mates-438-row551320 result best e8c6 score 99995 depth 4 main 10554 quiescence 203585 abEntries 195296 horizonToQ 182576 qMakes 21007 ttCuts 1947 rfpCuts 218 nullMakes 0 nullCuts 0 razorQ 2 razorReturns 1 abortReturns 0 drawOrBoundary 0 reSearches 8 rootReSearches 1 deltaSkips 32 futilitySkips 2 lmr 67
+mates-443-row56660 iter depth 1 sel 8 score 3136 nodes 0 completed true pv h8g7
+mates-443-row56660 iter depth 2 sel 10 score 3136 nodes 43 completed true pv h8g7 e7e6 g7h6
+mates-443-row56660 iter depth 3 sel 8 score 3208 nodes 204 completed true pv a7a8q g5g4 a8e4 e7f7
+mates-443-row56660 iter depth 4 sel 12 score 99995 nodes 7597 completed true pv a7a8q e7e6 a8c8 e6e7 h8f8
+mates-443-row56660 result best a7a8q score 99995 depth 4 main 7597 quiescence 47934 abEntries 41569 horizonToQ 32412 qMakes 15471 ttCuts 1485 rfpCuts 0 nullMakes 0 nullCuts 0 razorQ 51 razorReturns 47 abortReturns 0 drawOrBoundary 28 reSearches 23 rootReSearches 2 deltaSkips 129 futilitySkips 19 lmr 193
+mates-60-row1144629 iter depth 1 sel 2 score -179 nodes 0 completed true pv c2d3
+mates-60-row1144629 iter depth 2 sel 5 score -4 nodes 10 completed true pv d6b4 a5b5 c3c4
+mates-60-row1144629 iter depth 3 sel 5 score -4 nodes 13 completed true pv d6b4 a5b5 c3c4 b5c4
+mates-60-row1144629 iter depth 4 sel 7 score 169 nodes 147 completed true pv c3c4 e1c3 c2c3 b6b5
+mates-60-row1144629 iter depth 5 sel 11 score 99995 nodes 751 completed true pv c3c4 e1c3 c2c3 b6b5 d6c7
+mates-60-row1144629 result best c3c4 score 99995 depth 5 main 751 quiescence 3057 abEntries 3945 horizonToQ 2933 qMakes 120 ttCuts 81 rfpCuts 158 nullMakes 11 nullCuts 11 razorQ 4 razorReturns 3 abortReturns 0 drawOrBoundary 8 reSearches 8 rootReSearches 7 deltaSkips 4 futilitySkips 71 lmr 179
+mates-704-row374842 iter depth 1 sel 2 score 1790 nodes 0 completed true pv a7a6
+mates-704-row374842 iter depth 2 sel 6 score 1830 nodes 45 completed true pv a7h7 g5g4
+mates-704-row374842 iter depth 3 sel 6 score 1868 nodes 315 completed true pv b4b5 g5g4 b5b6
+mates-704-row374842 iter depth 4 sel 8 score 1886 nodes 1310 completed true pv b4b5 g5g4 b5b6 h6h5
+mates-704-row374842 iter depth 5 sel 12 score 99995 nodes 10768 completed true pv c5d6 g5g4 b3e6 d8e8 a7a8
+mates-704-row374842 result best c5d6 score 99995 depth 5 main 10768 quiescence 127168 abEntries 129431 horizonToQ 117139 qMakes 9857 ttCuts 1287 rfpCuts 0 nullMakes 0 nullCuts 0 razorQ 172 razorReturns 172 abortReturns 0 drawOrBoundary 65 reSearches 7 rootReSearches 7 deltaSkips 67 futilitySkips 125 lmr 1060

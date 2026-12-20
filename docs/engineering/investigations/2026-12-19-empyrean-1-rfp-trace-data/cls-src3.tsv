@@ -1,0 +1,7 @@
+id	it	pass	ply	path	stm	depth	alpha	beta	se	raw	margin	clear	classical	classical_clear	sf	in_range	sf_mate	off_mate	causal	mechanism
+src3	3	3	1	d8b7	b	2	-343	-342	-32	-32	160	150	-347	-165	#+1	0	1	1	0	
+src3	4	5	1	d8b7	b	3	-331	-330	-64	-32	240	26	-347	-257	#+1	0	1	0	0	
+src3	5	8	1	d8b7	b	4	-438	-437	-64	-32	320	53	-347	-230	#+1	1	1	0	0	
+src3	6	9	1	d8b7	b	5	-512	-511	-64	-32	400	47	-347	-236	#+1	1	1	0	0	
+src3	6	10	1	d8b7	b	5	-487	-486	-64	-32	400	22	-347	-261	#+1	1	1	0	0	
+src3	6	11	1	d8b7	b	5	-508	-507	-64	-32	400	43	-347	-240	#+1	1	1	0	0	

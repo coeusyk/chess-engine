@@ -1,0 +1,88 @@
+commit 2407f24f587e052ed56dfeb66838e76820b69a41 (parent 0a1abb9dbe13a5c7dc1d0dba3a3d9ec4fdc1d356)
+
+fix(search): require clearance for reverse futility cuts the network scores
+
+Why: in an independent sample of reverse futility cuts, 7 of 1,534 network cuts were false and 0 of 1,519 Classical cuts (one-sided Fisher p 0.0080), all with a clearance (static eval minus margin minus beta) of 62 or less. The same low-clearance cuts are causal for the missed mates in mates-60 and src-3 (switching them off finds the mate; three random controls do not).
+What: where the network scores the node (the network evaluator, outside the endings Classical owns), a cut needs a clearance of at least 63, one more than the largest false-cut clearance of the sample. The returned value stays staticEval minus margin. Classical and the Classical-owned endings keep their boundary, so Classical's bench stays 4,393,349; the network's bench to depth 13 rises from 4,511,289 to 6,253,572 nodes, exactly as the diagnostic build.
+Out of scope: mates-438, whose causal cuts clear the margin by 604 to 869; any other margin, depth or null move change; playing strength, which needs a separately approved match.
+Refs #533 Phase: none
+
+
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+index f7a252fd..a4bdba10 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -56,6 +56,10 @@ public class Searcher {
+     // -Dvex.rfp=off (or -Dvex.off=rfp) starts every Searcher with reverse futility pruning disabled, see
+     // SearchSwitches. The default is on.
+     static final int NO_REVERSE_FUTILITY_CUT = Integer.MIN_VALUE;
++    // Where the network scores a node, a reverse futility cut needs its static eval to clear margin plus beta by
++    // this much. 63 is one more than the largest clearance among the network's false cuts in an independent sample
++    // (docs/engineering/investigations/2026-12-19-empyrean-1-rfp-interventions.md, B3); Classical had none.
++    static final int NETWORK_RFP_MIN_CLEARANCE = 63;
+     // Late move pruning: at a non-PV node with 1 to 3 plies left, a quiet move that comes late in the ordering is
+     // skipped without a search. The quiet-move counts are the established ones (Ethereal) for depth 1 to 3, in
+     // position 0 for a node that is not improving and in position 1 for one that is (EvalParams.LMP_COUNT_* and
+@@ -1962,7 +1966,11 @@ public class Searcher {
+         if (fiftyMoveSensitive(board.getHalfmoveClock(), depth)) {
+             return false;
+         }
+-        return staticEval - reverseFutilityMargin(depth, improving) >= beta;
++        int clearance = staticEval - reverseFutilityMargin(depth, improving) - beta;
++        if (clearance < 0) {
++            return false;
++        }
++        return clearance >= NETWORK_RFP_MIN_CLEARANCE || razoringForEvaluator || NnueEvaluator.classicalOwns(board);
+     }
+ 
+     /** Margin per remaining ply, one ply less when improving. At depth 1 there is no discount, so it never reaches zero. */
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/ReverseFutilityTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/ReverseFutilityTest.java
+index 5113f4dc..1e76fdcb 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/search/ReverseFutilityTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/ReverseFutilityTest.java
+@@ -1,5 +1,7 @@
+ package coeusyk.game.chess.core.search;
+ 
++import coeusyk.game.chess.core.eval.nnue.NnueEvaluator;
++import coeusyk.game.chess.core.eval.nnue.TestNetworks;
+ import coeusyk.game.chess.core.models.Board;
+ import coeusyk.game.chess.core.movegen.MovesGenerator;
+ import org.junit.jupiter.api.Test;
+@@ -72,6 +74,37 @@ class ReverseFutilityTest {
+         assertFalse(gate(searcher, board, depth, -1, beta, false, false, false, true, justEnough - 81));
+     }
+ 
++    @Test
++    void whereTheNetworkScoresTheNodeACutNeedsSixtyThreeCentipawnsOfClearance() {
++        Searcher network = new Searcher();
++        network.setEvaluatorStrategy(new NnueEvaluator(TestNetworks.synthetic(32, 255, 64, 127)));
++        Board board = new Board(MIDDLEGAME);
++        int depth = 4;
++        int beta = 100;
++        int noClearance = beta + 80 * depth;
++        assertFalse(gate(network, board, depth, -1, beta, false, false, false, false, noClearance));
++        assertFalse(gate(network, board, depth, -1, beta, false, false, false, false, noClearance + 62));
++        assertTrue(gate(network, board, depth, -1, beta, false, false, false, false, noClearance + 63));
++        assertFalse(gate(network, board, depth, -1, beta, false, false, false, true, noClearance - 80 + 62),
++                "the clearance is measured from the improving margin");
++        assertTrue(gate(network, board, depth, -1, beta, false, false, false, true, noClearance - 80 + 63));
++        assertTrue(gate(new Searcher(), board, depth, -1, beta, false, false, false, false, noClearance),
++                "Classical keeps its boundary");
++    }
++
++    @Test
++    void inAnEndingClassicalScoresTheNetworkPathKeepsClassicalsBoundary() {
++        Searcher network = new Searcher();
++        network.setEvaluatorStrategy(new NnueEvaluator(TestNetworks.synthetic(32, 255, 64, 127)));
++        // King, bishop and knight against king, white to move: Classical scores it on the network path.
++        Board board = new Board("8/5N2/8/8/K3B3/8/5k2/8 w - - 0 1");
++        int depth = 4;
++        int beta = 100;
++        int noClearance = beta + 80 * depth;
++        assertTrue(gate(network, board, depth, -1, beta, false, false, false, false, noClearance));
++        assertFalse(gate(network, board, depth, -1, beta, false, false, false, false, noClearance - 1));
++    }
++
+     @Test
+     void aStalematedNodeIsNotReturnedAsAWinEvenWhenStaticallyFarAboveBeta() {
+         Board board = new Board(STALEMATE_WITH_MATERIAL);

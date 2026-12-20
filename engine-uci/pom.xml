@@ -7,13 +7,19 @@
     <parent>
         <groupId>coeusyk.spring</groupId>
         <artifactId>chess-engine</artifactId>
-        <version>0.8.1</version>
+        <version>0.9.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>engine-uci</artifactId>
     <name>engine-uci</name>
     <packaging>jar</packaging>
+
+    <properties>
+        <!-- A build without the bundled-network profile leaves nnue/ out of the jar, so a network copied into
+             target/classes by an earlier bundled build in the same checkout is never packaged again. -->
+        <vex.networkJarExclude>nnue/**</vex.networkJarExclude>
+    </properties>
 
     <dependencies>
         <dependency>
@@ -33,6 +39,28 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- Every jar carries the GPL-3.0 text, the NOTICE and SLF4J's MIT text. Logback's copy is distributed under
+                 the GPL-3.0 (NOTICE), so LICENSE covers it. -->
+            <resource>
+                <directory>${project.basedir}/..</directory>
+                <includes>
+                    <include>LICENSE</include>
+                    <include>NOTICE</include>
+                </includes>
+                <targetPath>META-INF</targetPath>
+            </resource>
+            <resource>
+                <directory>${project.basedir}/../licenses</directory>
+                <includes>
+                    <include>SLF4J-MIT.txt</include>
+                </includes>
+                <targetPath>META-INF/licenses</targetPath>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -63,8 +91,22 @@
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <configuration>
+                    <!-- Copy every time: the bundling check hashes the source file, so a newer, different copy already in
+                         target/classes/nnue must not be kept and packaged instead. -->
+                    <overwrite>true</overwrite>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
                 <configuration>
+                    <!-- Rebuilt every time: an up-to-date check would keep a jar packaged with the other exclude. -->
+                    <forceCreation>true</forceCreation>
+                    <excludes>
+                        <exclude>${vex.networkJarExclude}</exclude>
+                    </excludes>
                     <archive>
                         <manifest>
                             <mainClass>coeusyk.game.chess.uci.UciApplication</mainClass>
@@ -75,7 +117,8 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.5.1</version>
+                <!-- 3.5.3 is the first version whose output is reproducible (maven-artifact-plugin check-buildplan). -->
+                <version>3.6.0</version>
                 <executions>
                     <execution>
                         <phase>package</phase>
@@ -93,6 +136,16 @@
                                 </transformer>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                             </transformers>
+                            <filters>
+                                <!-- SLF4J's MIT text would sit at META-INF/LICENSE.txt and read as the jar's own licence. The
+                                     same text is packaged as META-INF/licenses/SLF4J-MIT.txt and named in META-INF/NOTICE. -->
+                                <filter>
+                                    <artifact>org.slf4j:slf4j-api</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/LICENSE.txt</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
                             <createDependencyReducedPom>false</createDependencyReducedPom>
                         </configuration>
                     </execution>
@@ -100,5 +153,78 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Empyrean I is not in the repository. -Dvex.networkDir=DIR copies DIR/empyrean-1.nnue into the jar as
+             nnue/empyrean-1.nnue, and BundledNetwork checks its SHA-256 when it is loaded. Without the property the
+             jar has no network, and EvalType=NNUE without EvalFile stops the engine. -->
+        <profile>
+            <id>bundled-network</id>
+            <activation>
+                <property>
+                    <name>vex.networkDir</name>
+                </property>
+            </activation>
+            <properties>
+                <!-- Matches nothing, so the network copied below is packaged. -->
+                <vex.networkJarExclude>no-file-has-this-name</vex.networkJarExclude>
+                <!-- The network the jar must carry. BundledNetworkTest fails if this differs from BundledNetwork.SHA256,
+                     which the engine checks again at run time. -->
+                <vex.networkSha256>490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748</vex.networkSha256>
+            </properties>
+            <build>
+                <plugins>
+                    <!-- A profile that asks for the network must not build a jar without it, or with another file. -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <version>1.3</version>
+                        <executions>
+                            <execution>
+                                <id>require-bundled-network</id>
+                                <phase>validate</phase>
+                                <goals>
+                                    <goal>run</goal>
+                                </goals>
+                                <configuration>
+                                    <tasks>
+                                        <fail message="vex.networkDir is set but ${vex.networkDir}/empyrean-1.nnue does not exist, so the jar would carry no network">
+                                            <condition>
+                                                <not>
+                                                    <available file="${vex.networkDir}/empyrean-1.nnue" type="file"/>
+                                                </not>
+                                            </condition>
+                                        </fail>
+                                        <checksum file="${vex.networkDir}/empyrean-1.nnue" algorithm="SHA-256"
+                                                  property="${vex.networkSha256}" verifyproperty="vex.networkMatches"/>
+                                        <fail message="${vex.networkDir}/empyrean-1.nnue is not the network the jar must carry (SHA-256 ${vex.networkSha256})">
+                                            <condition>
+                                                <not>
+                                                    <equals arg1="${vex.networkMatches}" arg2="true"/>
+                                                </not>
+                                            </condition>
+                                        </fail>
+                                    </tasks>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+                <resources>
+                    <resource>
+                        <directory>src/main/resources</directory>
+                    </resource>
+                    <resource>
+                        <directory>${vex.networkDir}</directory>
+                        <includes>
+                            <include>empyrean-1.nnue</include>
+                        </includes>
+                        <targetPath>nnue</targetPath>
+                    </resource>
+                    <!-- The network is GPL-3.0 like the rest of the jar, so META-INF/LICENSE and META-INF/NOTICE cover it. -->
+                </resources>
+            </build>
+        </profile>
+    </profiles>
 </project>
 

@@ -1,0 +1,4 @@
+id	name	fen	root	classical_depth	iters
+60	mates-60	8/3p4/pp1B4/k7/p7/P1P5/2K5/4b3 w - - 0 1	c3c4	5	3,4,5,6
+438	mates-438	k3B3/2p1B1PK/ppp1B3/4B3/4p3/4B3/PP2B3/1b2B2B w - - 0 1	e8c6	4	3,4,5
+src3	src-3	3N3K/B2bRB2/1Qp4p/1R1pppp1/1P2k3/r3pNP1/2P1P3/b2r3q w - - 0 1	d8b7	5	3,4,5,6

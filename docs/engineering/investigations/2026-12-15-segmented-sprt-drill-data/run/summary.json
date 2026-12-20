@@ -1,0 +1,32 @@
+{
+  "state": "CAP",
+  "abandoned": false,
+  "segments_committed": 6,
+  "segments_planned": 6,
+  "discarded": [
+    {
+      "k": 5,
+      "attempt": 1,
+      "reason": "stopped on request"
+    }
+  ],
+  "quarantined": [],
+  "resolved": [],
+  "recovered": [
+    4
+  ],
+  "open_quarantine": null,
+  "wins": 110,
+  "losses": 111,
+  "draws": 163,
+  "games": 384,
+  "time_losses": 0,
+  "llr": -0.09430797067168917,
+  "lower_bound": -2.9444389791664403,
+  "upper_bound": 2.9444389791664403,
+  "games_per_session": {
+    "1": 128,
+    "2": 128,
+    "4": 128
+  }
+}

@@ -1,0 +1,7 @@
+{"utc": "2026-12-15T07:11:03Z", "host_cpu_pct": 89.764, "host_ram_free_mib": 8742.0, "vm_mem_available_mib": 8880.7, "vm_swap_used_kb": 0, "loadavg": "0.17 0.42 0.96 2/713 355565", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-15T07:11:37Z", "host_cpu_pct": 41.394, "host_ram_free_mib": 5852.0, "vm_mem_available_mib": 8919.1, "vm_swap_used_kb": 0, "loadavg": "0.41 0.46 0.95 2/707 356374", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-15T07:12:11Z", "host_cpu_pct": 41.727, "host_ram_free_mib": 5945.0, "vm_mem_available_mib": 8943.6, "vm_swap_used_kb": 0, "loadavg": "0.25 0.42 0.92 3/694 356491", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-15T07:12:44Z", "host_cpu_pct": 39.804, "host_ram_free_mib": 5885.0, "vm_mem_available_mib": 8948.4, "vm_swap_used_kb": 0, "loadavg": "0.14 0.37 0.88 2/690 356687", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-15T07:13:18Z", "host_cpu_pct": 39.228, "host_ram_free_mib": 5951.0, "vm_mem_available_mib": 8984.7, "vm_swap_used_kb": 0, "loadavg": "0.27 0.38 0.87 1/661 357270", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-15T07:13:52Z", "host_cpu_pct": 62.603, "host_ram_free_mib": 7734.0, "vm_mem_available_mib": 8914.9, "vm_swap_used_kb": 0, "loadavg": "0.15 0.34 0.84 1/659 358954", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-15T07:14:25Z", "host_cpu_pct": 50.107, "host_ram_free_mib": 5880.0, "vm_mem_available_mib": 8902.9, "vm_swap_used_kb": 0, "loadavg": "0.16 0.32 0.82 2/675 360246", "pswpin": 0, "pswpout": 0}

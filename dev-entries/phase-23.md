@@ -763,3 +763,33 @@ Native Windows, 2026-12-07, against develop (e0db9ad, engine sources equal to 72
 **Measurements:** Evaluator MSE at K 1.5 on `quiet-labeled-augmented.epd`: develop 0.05783034, candidate 0.05761083 overall (-0.38%), and on the 65,412 positions with a blocked passer 0.05912317 to 0.05651899 (-4.4%), unchanged on the other 710,588. On `wdl-selfplay.epd`: 0.15117989 to 0.15096282 overall (-0.14%), blocked subset of 1,428 positions 0.14673085 to 0.14409862 (-1.8%). Bench total 4,271,841 nodes at depth 13 (develop 4,439,253, -3.8%). Strength is not measured, since no match was run. The MSE gain is a check against the labels, not an Elo claim.
 
 **Findings and recommendation:** The candidate changes the search tree, so it needs the paired native time-to-depth gate and a strength screen (Kind 2, 1,000 games) before any promotion. King distance to the stop square (+8.7 cp per square on the quiet corpus) and a safe free path (+39 cp) are the next passer features the residuals point to. Each needs a new weight, so they belong with the joint `PASSED_*` and `EG_KING` retune that Track B item 2 describes, not with this change.
+
+### [2026-12-15] #414 external assessment, step 1 against chess22k 1.14
+
+**Built:** [Stage 1 evidence](../docs/engineering/investigations/2026-12-15-external-assessment-data/) from #515 at `ef683bf`. Published Vex v0.8.1, native Windows, 10+0.1, one thread, Hash 64, concurrency 6, seed 176428391. The live arguments matched the prepared manifest. Both engine pins held after play.
+
+**Decisions Made:** The owner provisionally accepted step 1 and approved Carballo 1.8 under the below-35% rule, subject to a new host confirmation and preflight. Keep the selection provisional until both stages are available.
+
+**Broke / Fixed:** Two CPU gates blocked launch (18.208% and 25.527%). The fresh 30-sample gate passed at 4.265% and 11,861 MiB minimum free. During play the minimum sampled was 5,694 MiB. Process records stay local.
+
+**Measurements:** 08:16:29 to 08:25:07 UTC, 518 s, 695 games/hour. Vex W/D/L 3/12/85 (White 1/5/44, Black 2/7/41). Score 9%, pair-based 95% interval 4.86–13.14%, relative Elo −402 (−517 to −328). All 50 distinct openings matched the pinned EPD in both colours. All 100 games replayed with normal terminations. Of 85 losses, 46 seen, 38 unseen and one unresolved. The screen flagged 35 of the 38 unseen in the middlegame. It does not locate the original error.
+
+### [2026-12-15] #414 external assessment, step 2 against Carballo 1.8
+
+**Built:** [Both archives and the combined selection](../docs/engineering/investigations/2026-12-15-external-assessment-data/) using the same published v0.8.1 and protocol, seed 208731649. Carballo is single-threaded. Hash was 64 MiB and OwnBook was off.
+
+**Decisions Made:** Stop at 200 games. Vex is competitive with Carballo at this control, with no clear edge. I selected 15 decisions per opponent from 53 eligible losses. The middlegame accounts for 49 screening events, which does not establish where the errors began. Diagnostic searches await separate approval.
+
+**Broke / Fixed:** No invalid terminations. Preflight passed at 8.202% mean CPU and 11,915 MiB minimum free. Sampled free memory reached 7,888 MiB during play. All three private process samples stayed local.
+
+**Measurements:** 08:41:34 to 08:50:17 UTC, 523 s, 688 games/hour. W/D/L 42/22/36 (White 23/9/18, Black 19/13/18). Score 53%, pair-based 95% interval 44.64–61.36%, relative Elo +21 (−37 to +80). All 50 reversed pairs matched the pinned EPD, with no overlap with step 1. All 100 games replayed. Of 36 losses, 18 seen, 15 unseen and three unresolved.
+
+### [2026-12-15] #414 replay of the 30 selected external decisions
+
+**Built:** [Diagnostic replay and records](../docs/engineering/investigations/2026-12-15-external-diagnostic-replay.md). The X1 adaptation verifies the EPD root, legal history, decision FEN and game move before search. The historical files are unchanged.
+
+**Decisions Made:** I recommend tracing the played move against the last completed iteration and separating clock stopping from retained search state. This is a recommendation for v0.9.0. No engine change or phase allocation follows from this run.
+
+**Broke / Fixed:** The memory gate stopped work after rows 11, 23 and 27. Each continuation carried finished and capped records forward and kept the first deadline. Two launches failed the timestamp check before search. A small future timestamp now requires a wait and a fresh check.
+
+**Measurements:** 09:16:59 to 09:55:38 UTC, 116 completed searches and four capped. Of 27 decisions with at least 50 cp reference loss, 18 differed in fresh Vex searches at the recorded depth, including two with deeper timeouts. Five reproduced and improved to within 50 cp, one stayed on the inferior move and one changed but remained outside the cutoff. Three reference leaders agreed with play. All 30 remain in the denominator.

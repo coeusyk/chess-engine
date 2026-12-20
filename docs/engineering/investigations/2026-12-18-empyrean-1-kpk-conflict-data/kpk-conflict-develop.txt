@@ -1,0 +1,65 @@
+== 1. network score in KPK, White's view, by the pawn's rank
+group                           count    min     p1     p5 median    p95    p99    max    <=0
+won  rank 2                     30054   -163     79    165    375    605    687    838     59
+won  rank 3                     28936   -243     39    126    360    586    667    824    130
+won  rank 4                     32846   -171     60    154    420    692    785    999    104
+won  rank 5                     37728    -51    114    208    505    804    900   1095     15
+won  rank 6                     43792   -109     81    181    520    845    964   1248     74
+won  rank 7                     49208   -436    -81     62    515    851    974   1298   1360
+won  all                       222564   -436     19    147    447    789    918   1298   1742
+draw rank 2                     25178   -202    -45     23    197    376    444    557    806
+draw rank 3                     26296   -199    -48     10    179    357    419    541   1063
+draw rank 4                     22386   -194    -69      6    189    377    453    579   1027
+draw rank 5                     17504   -222    -92    -36    127    362    464    632   1939
+draw rank 6                     11440   -385   -281   -210      3    246    358    563   5655
+draw rank 7                      5984   -566   -446   -359    -93    129    234    522   4546
+draw all                       108788   -566   -268   -108    156    361    437    632  15036
+won scored <= 0: 1742; <= -400: 1; lowest -436 at 4k3/4P3/8/5K2/8/8/8/8 w - - 0 1
+== 2. network score in KQK, White's view (queen not simply taken, a legal move to play)
+group                           count    min     p1     p5 median    p95    p99    max    <=0
+KQK all                        345040    -70    278    447    823   1133   1254   1591     22
+KQK White to move              144508     17    342    516    900   1192   1301   1591      0
+KQK Black to move              200532    -70    248    414    772   1055   1157   1462     22
+left out: 22176 queen simply taken, 1236 mate or stalemate; lowest -70 at k5K1/8/8/8/8/8/8/Q7 b - - 0 1
+== 3. promotions checked by KpkScale: network before (pawn on the seventh) and after (queen)
+group                           count    min     p1     p5 median    p95    p99    max    <=0
+before                          25402   -296   -109     18    562    896   1018   1298   1055
+after                           25402    -28    298    428    705    944   1028   1161      3
+after - before                  25402   -782   -348   -218    165    613    761    979   6305
+promotions 25402, left out as mate or stalemate at once 98
+== 4. bounds: lowest KQK -70, lowest queen ending after a checked promotion -28. No positive won score lies below every queen ending.
+queen endings after a checked promotion scored below: 0: 3 100: 23 200: 85 300: 259 350: 484 400: 889 500: 2732
+  low queen ending after promotion: -28 at Q4K2/8/8/8/8/8/8/7k b - - 0 1
+  low queen ending after promotion: -9 at Q5K1/8/8/8/8/8/8/7k b - - 0 1
+  low queen ending after promotion: -6 at Q7/6K1/8/8/8/8/8/7k b - - 0 1
+  low queen ending after promotion: +3 at Q7/8/6K1/8/8/8/8/7k b - - 0 1
+  low queen ending after promotion: +6 at Q7/8/8/8/8/8/8/K6k b - - 0 1
+== 5. candidate scores for exact wins (draws 0 in every candidate)
+C0 network alone (develop; draws-only variant for wins)
+  won <= 0: 1742 | won min -436 max 1298 | inversions 6275 of 25402 | below every queen ending (max won 1298 < lowest KQK -70): false | advance to 6th/7th not raising: 29363 of 79280 (all ranks 53899 of 162966) | largest |score| 1298, tablebase and mate range from 99744
+C1 network + 400 (approved variant)
+  won <= 0: 1 | won min -36 max 1698 | inversions 20318 of 25402 | below every queen ending (max won 1698 < lowest KQK -70): false | advance to 6th/7th not raising: 29363 of 79280 (all ranks 53899 of 162966) | largest |score| 1698, tablebase and mate range from 99744
+C2 network, floor 301
+  won <= 0: 0 | won min 301 max 1298 | inversions 6313 of 25402 | below every queen ending (max won 1298 < lowest KQK -70): false | advance to 6th/7th not raising: 32627 of 79280 (all ranks 65063 of 162966) | largest |score| 1298, tablebase and mate range from 99744
+R  1 + 0 * (rank - 2), network not used
+  won <= 0: 0 | won min 1 max 1 | inversions 3 of 25402 | below every queen ending (max won 1 < lowest KQK -70): false | advance to 6th/7th not raising: 79280 of 79280 (all ranks 162966 of 162966) | largest |score| 1, tablebase and mate range from 99744
+R  1 + 10 * (rank - 2), network not used
+  won <= 0: 0 | won min 1 max 51 | inversions 11 of 25402 | below every queen ending (max won 51 < lowest KQK -70): false | advance to 6th/7th not raising: 0 of 79280 (all ranks 0 of 162966) | largest |score| 51, tablebase and mate range from 99744
+R  1 + 20 * (rank - 2), network not used
+  won <= 0: 0 | won min 1 max 101 | inversions 23 of 25402 | below every queen ending (max won 101 < lowest KQK -70): false | advance to 6th/7th not raising: 0 of 79280 (all ranks 0 of 162966) | largest |score| 101, tablebase and mate range from 99744
+R  1 + 50 * (rank - 2), network not used
+  won <= 0: 0 | won min 1 max 251 | inversions 144 of 25402 | below every queen ending (max won 251 < lowest KQK -70): false | advance to 6th/7th not raising: 0 of 79280 (all ranks 0 of 162966) | largest |score| 251, tablebase and mate range from 99744
+R  301 + 0 * (rank - 2), network not used
+  won <= 0: 0 | won min 301 max 301 | inversions 263 of 25402 | below every queen ending (max won 301 < lowest KQK -70): false | advance to 6th/7th not raising: 79280 of 79280 (all ranks 162966 of 162966) | largest |score| 301, tablebase and mate range from 99744
+R  301 + 10 * (rank - 2), network not used
+  won <= 0: 0 | won min 301 max 351 | inversions 492 of 25402 | below every queen ending (max won 351 < lowest KQK -70): false | advance to 6th/7th not raising: 0 of 79280 (all ranks 0 of 162966) | largest |score| 351, tablebase and mate range from 99744
+R  301 + 20 * (rank - 2), network not used
+  won <= 0: 0 | won min 301 max 401 | inversions 900 of 25402 | below every queen ending (max won 401 < lowest KQK -70): false | advance to 6th/7th not raising: 0 of 79280 (all ranks 0 of 162966) | largest |score| 401, tablebase and mate range from 99744
+R  301 + 50 * (rank - 2), network not used
+  won <= 0: 0 | won min 301 max 551 | inversions 4357 of 25402 | below every queen ending (max won 551 < lowest KQK -70): false | advance to 6th/7th not raising: 0 of 79280 (all ranks 0 of 162966) | largest |score| 551, tablebase and mate range from 99744
+K  network clamped to [301, 350]
+  won <= 0: 0 | won min 301 max 350 | inversions 390 of 25402 | below every queen ending (max won 350 < lowest KQK -70): false | advance to 6th/7th not raising: 69601 of 79280 (all ranks 136340 of 162966) | largest |score| 350, tablebase and mate range from 99744
+K  network clamped to [301, 400]
+  won <= 0: 0 | won min 301 max 400 | inversions 577 of 25402 | below every queen ending (max won 400 < lowest KQK -70): false | advance to 6th/7th not raising: 65102 of 79280 (all ranks 124348 of 162966) | largest |score| 400, tablebase and mate range from 99744
+K  network clamped to [301, 500]
+  won <= 0: 0 | won min 301 max 500 | inversions 1318 of 25402 | below every queen ending (max won 500 < lowest KQK -70): false | advance to 6th/7th not raising: 55524 of 79280 (all ranks 101366 of 162966) | largest |score| 500, tablebase and mate range from 99744

@@ -1,0 +1,21 @@
+id,family,goal,fen,origin,note
+mate-knbk,mate,win,8/8/8/3k4/8/2B5/8/3NK3 w - - 0 1,constructed,Bishop and knight mate with the king in the centre
+mate-kbbk,mate,win,8/8/8/4k3/8/8/8/2B1KB2 w - - 0 1,constructed,Two bishops mate with the king in the centre
+pawn-triangulation,pawn,win,2k5/8/p1P5/P2K4/8/8/8/8 w - - 0 1,constructed,Textbook triangulation motif: White has to lose a move
+pawn-breakthrough,pawn,win,8/ppp5/8/PPP5/8/8/8/k6K w - - 0 1,constructed,Textbook three against three breakthrough; eight pieces
+pawn-reti,pawn,draw,7K/8/k1P5/7p/8/8/8/8 w - - 0 1,"classical: Richard Reti, 1921",The king follows two aims on one diagonal
+pawn-opposition,pawn,draw,8/8/8/4k3/8/3K4/3P4/8 b - - 0 1,constructed,Only taking the opposition draws
+rook-lucena,rook,win,1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1,"classical: Lucena position, after Salvio, 1634",Building a bridge
+rook-two-pawns,rook,win,8/5k2/R7/5P2/6P1/6K1/1r6/8 w - - 0 1,constructed,Two connected pawns against an active rook
+rook-philidor,rook,draw,4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1,"classical: Philidor position, 1777",Third rank defence
+rook-side-defence,rook,draw,R7/6k1/P4r2/8/1K6/8/8/8 b - - 0 1,constructed,Side defence against a rook pawn in the manner of Vancura
+rook-four-three,rook,draw,8/5pk1/6p1/7p/r6P/4P1P1/5PK1/1R6 b - - 0 1,constructed,Four pawns against three on one wing; eleven pieces
+minor-two-pawns,minor,win,4k3/8/4b3/4P3/3K1P2/3B4/8/8 w - - 0 1,constructed,Two connected pawns with bishops on the same colour
+minor-opposite,minor,draw,8/8/2k1b3/8/2PPK3/8/5B2/8 b - - 0 1,constructed,Only giving the bishop for a pawn draws
+minor-same-colour,minor,draw,3b4/8/2K1k3/2P5/8/8/8/4B3 b - - 0 1,constructed,The bishop has to keep the pawn in view
+queen-rook,queen,win,1k6/1r6/2K5/Q7/8/8/8/8 w - - 0 1,"classical: Philidor, 1777",Queen against rook with the rook next to its king
+queen-knight-pawn,queen,win,8/4K3/8/8/4Q3/8/1p6/k7 w - - 0 1,constructed,Queen against a knight pawn on the seventh rank
+queen-rook-pawn,queen,draw,8/8/8/4K3/8/1Q6/p7/1k6 b - - 0 1,constructed,The stalemate defence of the rook pawn
+imbalance-saavedra,imbalance,win,8/8/1KP5/3r4/8/8/8/k7 w - - 0 1,"classical: Barbier and Saavedra, 1895",Pawn against rook with an underpromotion
+imbalance-rook-bishop,imbalance,draw,3k4/8/3K4/3B4/8/8/1r6/4R3 b - - 0 1,constructed,Rook against rook and bishop with one saving move
+imbalance-knight-pawn,imbalance,draw,8/8/8/8/1N6/p1k5/8/6K1 w - - 0 1,constructed,The knight has to stop a rook pawn

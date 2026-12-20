@@ -1,0 +1,2 @@
+NEW  moves 24700  depth mean 10.91 median 11.0 p10 8 p90 13  seconds 0.1166  without a comment 67
+OLD  moves 23974  depth mean 11.12 median 11.0 p10 9 p90 13  seconds 0.1187  without a comment 617

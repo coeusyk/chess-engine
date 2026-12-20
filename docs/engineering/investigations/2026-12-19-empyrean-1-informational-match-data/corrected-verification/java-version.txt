@@ -1,0 +1,1 @@
+openjdk version "21.0.10" 2026-01-20 LTS

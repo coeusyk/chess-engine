@@ -119,20 +119,20 @@ def reconcile_openings(games, opening_lines):
     }
 
 
-def analyze(log_text, pgn_text, elo0, elo1, alpha, beta, opening_lines=None, *, sample_variance=False):
+def pair_counts(games, candidate="NEW"):
+    """Count all results and distinct colour-reversed pairs from the candidate's perspective."""
     points = {"1-0": (1.0, 0.0), "0-1": (0.0, 1.0), "1/2-1/2": (0.5, 0.5)}
     game_counts = defaultdict(int)
     pairs = defaultdict(dict)
     cancelled = 0
-    games = read_pgn(pgn_text)
     for g in games:
         if g["Result"] not in points:
             cancelled += 1
             continue
-        new_white = g["White"] == "NEW"
-        got = points[g["Result"]][0 if new_white else 1]
+        candidate_white = g["White"] == candidate
+        got = points[g["Result"]][0 if candidate_white else 1]
         game_counts[got] += 1
-        pairs[position_key(g["FEN"])].setdefault("W" if new_white else "B", []).append(got)
+        pairs[position_key(g["FEN"])].setdefault("W" if candidate_white else "B", []).append(got)
     complete = {0.0: 0, 0.25: 0, 0.5: 0, 0.75: 0, 1.0: 0}
     unpaired = 0
     for sides in pairs.values():
@@ -142,6 +142,12 @@ def analyze(log_text, pgn_text, elo0, elo1, alpha, beta, opening_lines=None, *, 
             complete[(sides["W"][0] + sides["B"][0]) / 2] += 1
         else:
             unpaired += len(sides.get("W", [])) + len(sides.get("B", []))
+    return game_counts, complete, unpaired, cancelled
+
+
+def analyze(log_text, pgn_text, elo0, elo1, alpha, beta, opening_lines=None, *, sample_variance=False):
+    games = read_pgn(pgn_text)
+    game_counts, complete, unpaired, cancelled = pair_counts(games)
     wins, draws, losses = game_counts[1.0], game_counts[0.5], game_counts[0.0]
     out = {"scored_games": wins + draws + losses, "cancelled_games": cancelled, "games_started": len(games),
            "wins": wins, "draws": draws, "losses": losses,

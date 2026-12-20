@@ -1,0 +1,10 @@
+{"utc": "2026-12-15T07:20:15Z", "host_cpu_pct": 90.631, "host_ram_free_mib": 8583.0, "vm_mem_available_mib": 8936.6, "vm_swap_used_kb": 0, "loadavg": "1.60 2.61 1.84 3/639 454378", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-15T07:20:49Z", "host_cpu_pct": 49.434, "host_ram_free_mib": 5550.0, "vm_mem_available_mib": 8970.9, "vm_swap_used_kb": 0, "loadavg": "1.10 2.37 1.78 1/635 455278", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-15T07:21:23Z", "host_cpu_pct": 51.509, "host_ram_free_mib": 5876.0, "vm_mem_available_mib": 8910.0, "vm_swap_used_kb": 0, "loadavg": "0.72 2.16 1.73 3/618 456895", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-15T07:21:56Z", "host_cpu_pct": 48.154, "host_ram_free_mib": 5812.0, "vm_mem_available_mib": 8646.1, "vm_swap_used_kb": 0, "loadavg": "1.43 2.17 1.75 5/660 462027", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-15T07:22:30Z", "host_cpu_pct": 57.833, "host_ram_free_mib": 5744.0, "vm_mem_available_mib": 8866.6, "vm_swap_used_kb": 0, "loadavg": "1.19 2.05 1.72 2/626 465266", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-15T07:23:03Z", "host_cpu_pct": 86.311, "host_ram_free_mib": 5706.0, "vm_mem_available_mib": 8334.8, "vm_swap_used_kb": 0, "loadavg": "2.23 2.19 1.78 7/749 470758", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-15T07:23:37Z", "host_cpu_pct": 52.698, "host_ram_free_mib": 4881.0, "vm_mem_available_mib": 8511.0, "vm_swap_used_kb": 0, "loadavg": "4.01 2.58 1.92 2/746 482212", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-15T07:24:11Z", "host_cpu_pct": 86.734, "host_ram_free_mib": 4290.0, "vm_mem_available_mib": 7765.7, "vm_swap_used_kb": 0, "loadavg": "6.08 3.28 2.18 7/782 497599", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-15T07:24:44Z", "host_cpu_pct": 65.604, "host_ram_free_mib": 4161.0, "vm_mem_available_mib": 7821.5, "vm_swap_used_kb": 0, "loadavg": "6.96 3.78 2.38 4/773 519839", "pswpin": 0, "pswpout": 0}
+{"utc": "2026-12-15T07:25:18Z", "host_cpu_pct": 44.289, "host_ram_free_mib": 4419.0, "vm_mem_available_mib": 8430.5, "vm_swap_used_kb": 0, "loadavg": "4.80 3.58 2.37 4/790 525545", "pswpin": 0, "pswpout": 0}

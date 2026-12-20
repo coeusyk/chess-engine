@@ -1,0 +1,4 @@
+end of partial file JSONDecodeError
+original positions 2471058
+rows read 40000000 joined 2471058 same label, move and depth 2463498 different 7560 of which another depth 6448
+different labels within 25 cp 4495 over 100 cp or mate against score 2562

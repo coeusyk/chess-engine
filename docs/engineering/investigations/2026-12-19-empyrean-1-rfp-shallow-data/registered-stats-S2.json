@@ -1,0 +1,21 @@
+{
+ "known_mates": 1050,
+ "classical_found": 730,
+ "network_found": 775,
+ "both": 698,
+ "classical_only": 32,
+ "network_only": 77,
+ "net_gap": -45,
+ "net_gap_percent": -4.29,
+ "sign_test_p": 1.0,
+ "researched": 32,
+ "still_missed": 3,
+ "still_missed_mate_le3": [
+  "mates-438-row551320",
+  "mates-60-row1144629",
+  "mates-929-row1035941"
+ ],
+ "guard_hits": [],
+ "pv_wrong": [],
+ "errors": []
+}

@@ -50,6 +50,7 @@ The engine has no formally established rating: it has not undergone a CCRL-style
 - UCI options: `EvalType` (`Classical` | `NNUE`, default `Classical` until the strength gate passes) and `EvalFile` (path to network).
 - NNUE mode performs no blending with classical terms.
 - Invalid/missing/corrupt network file → engine reports the error via UCI `info string` and falls back to Classical rather than crashing.
+  - Amended 2026-12-19: for an explicit NNUE request (`EvalType=NNUE` with a named `EvalFile` or `--eval-file`, or the bundled network) the fallback above no longer applies. The engine prints the reason and exits with status 2 before any search, whatever `StrictNnue` says.
 
 **US-3.** As the maintainer, I want int16 inference validated against a float32 oracle so that quantization and implementation bugs are separable.
 

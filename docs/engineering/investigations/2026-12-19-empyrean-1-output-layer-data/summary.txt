@@ -1,0 +1,16 @@
+== screen-v0-v7.txt
+V0: mismatches=['0', '0', '0'] first100k_MiB=[130.6, 124.9, 149.6] ns_per_call=['36.17', '33.52', '32.77'] median=33.5 ratio_to_V0=1.00 steady_bytes=['0', '0', '0']
+V1: mismatches=['0', '0', '0'] first100k_MiB=[0.0, 0.0, 0.0] ns_per_call=['450.80', '431.49', '424.91'] median=431.5 ratio_to_V0=12.87 steady_bytes=['0', '0', '0']
+V2: mismatches=['0', '0', '0'] first100k_MiB=[0.0, 0.0, 0.0] ns_per_call=['404.42', '398.52', '412.16'] median=404.4 ratio_to_V0=12.07 steady_bytes=['0', '0', '0']
+V3: mismatches=['0', '0', '0'] first100k_MiB=[0.0, 0.0, 0.0] ns_per_call=['430.47', '402.61', '423.78'] median=423.8 ratio_to_V0=12.64 steady_bytes=['0', '0', '0']
+V4: mismatches=['0', '0', '0'] first100k_MiB=[0.0, 0.0, 0.0] ns_per_call=['382.71', '379.75', '387.05'] median=382.7 ratio_to_V0=11.42 steady_bytes=['0', '0', '0']
+V5: mismatches=['0', '0', '0'] first100k_MiB=[48.3, 62.8, 57.1] ns_per_call=['29.56', '31.21', '29.19'] median=29.6 ratio_to_V0=0.88 steady_bytes=['0', '0', '0']
+V6: mismatches=['0', '0', '0'] first100k_MiB=[0.0, 0.0, 0.0] ns_per_call=['294.87', '297.20', '300.05'] median=297.2 ratio_to_V0=8.87 steady_bytes=['0', '0', '0']
+V7: mismatches=['0', '0', '0'] first100k_MiB=[0.0, 0.0, 0.0] ns_per_call=['341.13', '365.17', '349.98'] median=350.0 ratio_to_V0=10.44 steady_bytes=['0', '0', '0']
+== screen-v0-v5-v8.txt
+V0: mismatches=['0', '0', '0'] first100k_MiB=[126.4, 152.3, 142.3] ns_per_call=['35.41', '34.48', '39.03'] median=35.4 ratio_to_V0=1.00 steady_bytes=['0', '0', '0']
+V5: mismatches=['0', '0', '0'] first100k_MiB=[50.7, 57.7, 59.1] ns_per_call=['28.63', '28.46', '36.12'] median=28.6 ratio_to_V0=0.81 steady_bytes=['0', '0', '0']
+V8: mismatches=['0', '0', '0'] first100k_MiB=[33.2, 35.8, 37.1] ns_per_call=['30.85', '34.33', '36.58'] median=34.3 ratio_to_V0=0.97 steady_bytes=['0', '0', '0']
+== superword-v6.txt
+flag=-XX:-UseSuperWord V6: mismatches=['0', '0', '0'] first100k_MiB=[0.0, 0.0, 0.0] ns_per_call=['412.26', '387.08', '393.71'] median=393.7 steady_bytes=['0', '0', '0']
+flag=default V6: mismatches=['0', '0', '0'] first100k_MiB=[0.0, 0.0, 0.0] ns_per_call=['302.93', '311.92', '301.25'] median=302.9 steady_bytes=['0', '0', '0']

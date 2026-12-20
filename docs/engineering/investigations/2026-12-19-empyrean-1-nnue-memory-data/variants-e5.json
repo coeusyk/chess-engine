@@ -1,0 +1,4 @@
+[
+ {"name":"classical-pretouch","jvm":["-XX:+AlwaysPreTouch","--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":[],"go":"go depth 13"},
+ {"name":"nnue-pretouch","jvm":["-XX:+AlwaysPreTouch","--add-modules", "jdk.incubator.vector", "-jar", "../assets/candidate-6c6ade41.jar"],"commands":["setoption name EvalType value NNUE"],"go":"go depth 13"}
+]

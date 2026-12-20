@@ -1,0 +1,13 @@
+off=none         | d11:     6 c4e2 g4f3 f8b8 idx=10 red=5 rd=4 | d12:    23 c4e2 f6d6 f8b8 idx=35 red=7 rd=3 | d13:    15 c4e2 f6d6 f8b8 idx=34 red=7 rd=4
+off=lmr          | d11:   -79 c4d5(!) c6e7 f8b8 idx=0 red=None rd=None | d12:   -95 b7b3(!) c6a5 f8b8 idx=0 red=None rd=None | d13:   -90 b7b3(!) c6a5 f8b8 idx=0 red=None rd=None
+off=quiet_hist   | d11:     8 c4e2 g4f3 f8b8 idx=25 red=6 rd=3 | d12:     4 c4e2 g4f3 f8b8 idx=25 red=6 rd=4 | d13:     4 c4e2 g4f3 f8b8 idx=26 red=6 rd=5
+off=corr_hist    | d11:     4 c4e2 g4f3 f8b8 idx=8 red=4 rd=5 | d12:   -16 c4e2 g4f3 f8b8 idx=11 red=5 rd=5 | d13:    -8 c4e2 g4f3 f8b8 idx=7 red=5 rd=6
+off=singular     | d11:    14 c4e2 g4f3 f8b8 idx=23 red=6 rd=3 | d12:    14 c4e2 f6d6 f8b8 idx=37 red=7 rd=3 | d13:    15 c4e2 f6d6 f8b8 idx=32 red=7 rd=4
+off=nmp          | d11:     0 c4e2 f8b8 f8b8 idx=0 red=4 rd=5 | d12:   -50 f3e1(!) f6d6 f8b8 idx=0 red=None rd=None | d13:   -44 f3e1(!) f6d6 f8b8 idx=0 red=None rd=None
+off=rfp          | d11:   -64 c4d5(!) c6e7 f8b8 n/a | d12:   -61 b7b3(!) c6a5 f8b8 idx=8 red=5 rd=5 | d13:   -69 b7b3(!) c6a5 f8b8 idx=0 red=None rd=None
+off=razoring     | d11:    10 c4e2 g4f3 f8b8 idx=6 red=4 rd=5 | d12:    18 c4e2 g4f3 f8b8 idx=16 red=5 rd=5 | d13:   -73 f3e1(!) c6d4 f8b8 idx=0 red=5 rd=6
+off=futility     | d11:     2 c4e2 g4f3 f8b8 idx=14 red=5 rd=4 | d12:    -1 c4e2 g4f3 f8b8 idx=12 red=5 rd=5 | d13:    -9 c4e2 g4f3 f8b8 idx=20 red=6 rd=5
+off=lmp          | d11:    17 c4e2 g4f3 f8b8 idx=15 red=5 rd=4 | d12:    17 c4e2 g4f3 f8b8 idx=15 red=5 rd=5 | d13:   -57 f3e1(!) c6d4 f8b8 idx=9 red=5 rd=6
+off=see_prune    | d11:    -7 c4e2 f6d6 f8b8 idx=5 red=4 rd=5 | d12:    15 c4e2 f6d6 f8b8 idx=10 red=5 rd=5 | d13:     7 c4e2 f6d6 f8b8 idx=10 red=5 rd=6
+off=check_ext    | d11:    20 c4e2 g4f3 f8b8 idx=8 red=4 rd=5 | d12:   -47 c4d5(!) c6e7 f8b8 idx=24 red=6 rd=4 | d13:   -49 f3e1(!) c6d4 f8b8 n/a
+off=aspiration   | d11:    19 c4e2 g4f3 f8b8 idx=13 red=5 rd=4 | d12:    17 c4e2 g4f3 f8b8 idx=9 red=5 rd=5 | d13:    17 c4e2 g4f3 f8b8 idx=27 red=6 rd=5

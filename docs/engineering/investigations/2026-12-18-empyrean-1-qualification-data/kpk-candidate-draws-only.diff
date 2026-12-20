@@ -1,0 +1,94 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/eval/Kpk.java b/engine-core/src/main/java/coeusyk/game/chess/core/eval/Kpk.java
+index 52eca793..cf5018a3 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/eval/Kpk.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/eval/Kpk.java
+@@ -57,6 +57,13 @@ public final class Kpk {
+         return white ? score + WIN_BONUS : score - WIN_BONUS;
+     }
+ 
++    /** True when the position is king and pawn against king and a draw with best play. */
++    public static boolean drawn(long occupied, long whiteKing, long blackKing, long whitePawns, long blackPawns,
++                                boolean whiteToMove) {
++        // A score of 1 comes back as 0 only for a draw: a win moves it by WIN_BONUS, anything else keeps it.
++        return adjust(occupied, whiteKing, blackKing, whitePawns, blackPawns, whiteToMove, 1) == 0;
++    }
++
+     /** Word of the table for a pawn on files a to d and ranks 2 to 7. */
+     static int word(boolean strongToMove, int pawnSq, int strongKing) {
+         int pawnIndex = ((pawnSq >> 3) - 1) * 4 + (pawnSq & 7);
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java b/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java
+index d5828798..faa9cc65 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java
+@@ -214,16 +214,17 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
+     }
+ 
+     /**
+-     * The network's score, corrected for king and pawn against king by the same exact table as Classical: 0 for a draw,
+-     * 400 more for the side with the pawn in a win. {@link Kpk} works from White's point of view.
++     * The network's score, except that a drawn king and pawn against king ending scores 0, from the same exact table as
++     * Classical. Classical's win bonus is not applied: Empyrean I scores most queen endings below its own won pawn
++     * endings plus that bonus, which would make keeping the pawn look better than promoting it.
+      */
+     @Override
+     public int evaluate(Board board) {
+-        boolean whiteToMove = Piece.isWhite(board.getActiveColor());
+-        int score = networkScore(board);
+-        int white = Kpk.adjust(board.getAllOccupancy(), board.getWhiteKing(), board.getBlackKing(), board.getWhitePawns(),
+-                board.getBlackPawns(), whiteToMove, whiteToMove ? score : -score);
+-        return whiteToMove ? white : -white;
++        if (Kpk.drawn(board.getAllOccupancy(), board.getWhiteKing(), board.getBlackKing(), board.getWhitePawns(),
++                board.getBlackPawns(), Piece.isWhite(board.getActiveColor()))) {
++            return 0;
++        }
++        return networkScore(board);
+     }
+ 
+     /** The network's own score for the side to move, read from the accumulators. */
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/eval/nnue/NnueKpkTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/eval/nnue/NnueKpkTest.java
+index 19abecc6..7b58420f 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/eval/nnue/NnueKpkTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/eval/nnue/NnueKpkTest.java
+@@ -1,15 +1,15 @@
+ package coeusyk.game.chess.core.eval.nnue;
+ 
+ import coeusyk.game.chess.core.models.Board;
+-import org.junit.jupiter.api.Test;
+ import org.junit.jupiter.params.ParameterizedTest;
+ import org.junit.jupiter.params.provider.ValueSource;
+ 
+ import static org.junit.jupiter.api.Assertions.assertEquals;
+ 
+ /**
+- * The network's score gets the same exact king and pawn against king knowledge as Classical's: 0 for a draw, 400 more
+- * for the side with the pawn in a win. Outcomes are those of KpkSearchTest, taken from Syzygy.
++ * The network shares Classical's exact king and pawn against king draws: a drawn ending scores 0. Wins keep the network's
++ * own score, because Classical's win bonus would lift them above the network's queen endings. Outcomes are those of
++ * KpkSearchTest, taken from Syzygy.
+  */
+ class NnueKpkTest {
+ 
+@@ -23,20 +23,9 @@ class NnueKpkTest {
+     }
+ 
+     @ParameterizedTest
+-    @ValueSource(strings = {"8/8/5k2/8/8/4KP2/8/8 w - - 0 1", "8/8/4kp2/8/8/5K2/8/8 b - - 0 1"})
+-    void aWonPawnEndingGetsTheBonusWhenTheWinnerIsToMove(String fen) {
+-        assertEquals(networkScore(fen) + 400, evaluate(fen));
+-    }
+-
+-    @Test
+-    void aWonPawnEndingLosesTheBonusWhenTheLoserIsToMove() {
+-        String fen = "8/8/5k2/8/5K2/5P2/8/8 b - - 1 1";
+-        assertEquals(networkScore(fen) - 400, evaluate(fen));
+-    }
+-
+-    @ParameterizedTest
+-    @ValueSource(strings = {"8/8/5k2/8/8/4KR2/8/8 w - - 0 1", "8/8/5k2/8/8/4KPP1/8/8 b - - 0 1"})
+-    void otherEndingsKeepTheNetworkScore(String fen) {
++    @ValueSource(strings = {"8/8/5k2/8/8/4KP2/8/8 w - - 0 1", "8/8/4kp2/8/8/5K2/8/8 b - - 0 1",
++            "8/8/5k2/8/5K2/5P2/8/8 b - - 1 1", "8/8/5k2/8/8/4KR2/8/8 w - - 0 1", "8/8/5k2/8/8/4KPP1/8/8 b - - 0 1"})
++    void wonPawnEndingsAndOtherEndingsKeepTheNetworkScore(String fen) {
+         assertEquals(networkScore(fen), evaluate(fen));
+     }
+ 

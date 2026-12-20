@@ -1,0 +1,71 @@
+yardstick canonical keys 41039
+depth 05	510
+depth 10	69426
+depth 15	1367472
+depth 20	10883267
+depth 25	5782699
+depth 30	2399545
+depth 35	729235
+depth 40	571037
+depth 45	301977
+depth 50	199759
+depth 55	124250
+depth 60	75320
+depth 65	45381
+depth 70	25864
+depth 75	14284
+depth 80	7702
+depth 85	4351
+depth 90	2453
+depth 95	3626
+drop best move captures	7167182
+drop best move promotes	58280
+drop in check	2254558
+drop invalid position	13509
+drop mate	4279974
+drop score beyond limit	49141
+drop yardstick position	69
+imbalance 0	11723515
+imbalance 1	6233755
+imbalance 2	2226364
+imbalance 3	1068081
+imbalance 4	556818
+imbalance 5	288823
+imbalance 6	245374
+imbalance 7	92728
+imbalance 8	62323
+imbalance 9	110377
+kept before deduplication	22608158
+multi-variation evaluations	13752614
+multi-variation, first is best	13745698
+pieces 00	17825
+pieces 04	1191853
+pieces 08	1826676
+pieces 12	2218011
+pieces 16	2703833
+pieces 20	3526172
+pieces 24	4583618
+pieces 28	4877374
+pieces 32	1662796
+positions	36430871
+rows	106055792
+score 00000	9406682
+score 00050	3545948
+score 00100	2653318
+score 00200	2967635
+score 00400	3177325
+score 00800	551824
+score 01600	37297
+score 03200	268129
+sign black agree	1547394
+sign black n	1780344
+sign white agree	1677233
+sign white n	1932454
+material against label, white to move	0.5615
+material against label, black to move	0.5506
+training positions	21384661
+holdout positions	1000000
+held back and unused	146889
+duplicates removed	76608
+duplicates differing by over 100 cp	2125
+mean difference of duplicates	37.3

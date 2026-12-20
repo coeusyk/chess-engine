@@ -1,0 +1,103 @@
+commit e68ae60017acb1eff0c4bfb5f0b5383d8d610d71 (parent 0a1abb9dbe13a5c7dc1d0dba3a3d9ec4fdc1d356)
+
+fix(search): require clearance for shallow reverse futility cuts the network scores
+
+Why: in an independent sample, all 7 false network reverse futility cuts (against 0 of 1,519 for Classical) lay at remaining depths 1 and 2 with a clearance of 62 or less. The 63 cp correction applied at every depth was rejected; this tests whether restricting it to those depths keeps its coverage gain at a lower search cost.
+What: where the network scores the node and the remaining depth is 1 or 2, a cut needs a clearance of at least 63 (the same derivation as before, so the depth limit is the only change). Classical, the endings Classical owns and depths 3 to 6 keep their boundary. Tests fix the boundary at 62 and 63 at depths 1 and 2, the unchanged boundary from depth 3, and Classical's.
+Out of scope: the causal cuts of mates-60 and src-3, which lie at depths 3 to 5 and are predicted to stay; mates-438; playing strength.
+Refs #533 Phase: none
+
+
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+index f7a252fd..67fa7bc5 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -56,6 +56,11 @@ public class Searcher {
+     // -Dvex.rfp=off (or -Dvex.off=rfp) starts every Searcher with reverse futility pruning disabled, see
+     // SearchSwitches. The default is on.
+     static final int NO_REVERSE_FUTILITY_CUT = Integer.MIN_VALUE;
++    // Where the network scores a node at a remaining depth of 1 or 2, a reverse futility cut needs its static eval to
++    // clear margin plus beta by this much. All 7 false network cuts of an independent sample were at those depths with a
++    // clearance of 62 or less; Classical had none (docs/engineering/investigations/2026-12-19-empyrean-1-rfp-shallow.md).
++    static final int NETWORK_RFP_MIN_CLEARANCE = 63;
++    static final int NETWORK_RFP_CLEARANCE_MAX_DEPTH = 2;
+     // Late move pruning: at a non-PV node with 1 to 3 plies left, a quiet move that comes late in the ordering is
+     // skipped without a search. The quiet-move counts are the established ones (Ethereal) for depth 1 to 3, in
+     // position 0 for a node that is not improving and in position 1 for one that is (EvalParams.LMP_COUNT_* and
+@@ -1962,7 +1967,12 @@ public class Searcher {
+         if (fiftyMoveSensitive(board.getHalfmoveClock(), depth)) {
+             return false;
+         }
+-        return staticEval - reverseFutilityMargin(depth, improving) >= beta;
++        int clearance = staticEval - reverseFutilityMargin(depth, improving) - beta;
++        if (clearance < 0) {
++            return false;
++        }
++        return clearance >= NETWORK_RFP_MIN_CLEARANCE || depth > NETWORK_RFP_CLEARANCE_MAX_DEPTH
++                || razoringForEvaluator || NnueEvaluator.classicalOwns(board);
+     }
+ 
+     /** Margin per remaining ply, one ply less when improving. At depth 1 there is no discount, so it never reaches zero. */
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/ReverseFutilityTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/ReverseFutilityTest.java
+index 5113f4dc..94c48377 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/search/ReverseFutilityTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/ReverseFutilityTest.java
+@@ -1,5 +1,7 @@
+ package coeusyk.game.chess.core.search;
+ 
++import coeusyk.game.chess.core.eval.nnue.NnueEvaluator;
++import coeusyk.game.chess.core.eval.nnue.TestNetworks;
+ import coeusyk.game.chess.core.models.Board;
+ import coeusyk.game.chess.core.movegen.MovesGenerator;
+ import org.junit.jupiter.api.Test;
+@@ -72,6 +74,50 @@ class ReverseFutilityTest {
+         assertFalse(gate(searcher, board, depth, -1, beta, false, false, false, true, justEnough - 81));
+     }
+ 
++    private static Searcher networkSearcher() {
++        Searcher network = new Searcher();
++        network.setEvaluatorStrategy(new NnueEvaluator(TestNetworks.synthetic(32, 255, 64, 127)));
++        return network;
++    }
++
++    @Test
++    void atDepthsOneAndTwoTheNetworkPathNeedsSixtyThreeCentipawnsOfClearance() {
++        Searcher network = networkSearcher();
++        Board board = new Board(MIDDLEGAME);
++        int beta = 100;
++        for (int depth = 1; depth <= 2; depth++) {
++            int noClearance = beta + 80 * depth;
++            assertFalse(gate(network, board, depth, -1, beta, false, false, false, false, noClearance + 62), "d" + depth);
++            assertTrue(gate(network, board, depth, -1, beta, false, false, false, false, noClearance + 63), "d" + depth);
++        }
++        // Depth 2 improving: the clearance is measured from the one-ply margin.
++        assertFalse(gate(network, board, 2, -1, beta, false, false, false, true, beta + 80 + 62));
++        assertTrue(gate(network, board, 2, -1, beta, false, false, false, true, beta + 80 + 63));
++    }
++
++    @Test
++    void fromDepthThreeTheNetworkPathKeepsTheUsualBoundary() {
++        Searcher network = networkSearcher();
++        Board board = new Board(MIDDLEGAME);
++        int beta = 100;
++        for (int depth = 3; depth <= 6; depth++) {
++            int noClearance = beta + 80 * depth;
++            assertTrue(gate(network, board, depth, -1, beta, false, false, false, false, noClearance), "d" + depth);
++            assertFalse(gate(network, board, depth, -1, beta, false, false, false, false, noClearance - 1), "d" + depth);
++        }
++    }
++
++    @Test
++    void classicalAndTheEndingsClassicalOwnsKeepTheUsualBoundaryAtShallowDepth() {
++        int beta = 100;
++        int noClearance = beta + 80;
++        assertTrue(gate(new Searcher(), new Board(MIDDLEGAME), 1, -1, beta, false, false, false, false, noClearance));
++        // King, bishop and knight against king, white to move: Classical scores it on the network path.
++        Board kbnk = new Board("8/5N2/8/8/K3B3/8/5k2/8 w - - 0 1");
++        assertTrue(gate(networkSearcher(), kbnk, 1, -1, beta, false, false, false, false, noClearance));
++        assertFalse(gate(networkSearcher(), kbnk, 1, -1, beta, false, false, false, false, noClearance - 1));
++    }
++
+     @Test
+     void aStalematedNodeIsNotReturnedAsAWinEvenWhenStaticallyFarAboveBeta() {
+         Board board = new Board(STALEMATE_WITH_MATERIAL);

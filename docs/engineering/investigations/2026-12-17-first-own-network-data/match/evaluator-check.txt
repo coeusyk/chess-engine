@@ -1,0 +1,13 @@
+{
+ "NEW": {
+  "searches": 200,
+  "same score with classical": 3,
+  "same score with network": 192
+ },
+ "OLD": {
+  "searches": 200,
+  "same score with classical": 197,
+  "same score with network": 7
+ }
+}
+evaluator check: PASS (own evaluator at least 90 percent, the other at most 20 percent)

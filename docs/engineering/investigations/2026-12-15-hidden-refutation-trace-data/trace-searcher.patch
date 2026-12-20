@@ -1,0 +1,295 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+index c091e18e..94f4da61 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -1259,6 +1259,9 @@ public class Searcher {
+             }
+ 
+             if (ACCT) acctRootMakes++;
++            trcIter = depth; // TRACE-TEMP
++            trcPath[0] = move.startSquare * 64 + move.targetSquare; // TRACE-TEMP
++            if (TRC_ROOT) System.err.println("TRC i" + depth + " ROOT idx=" + rootMoveIndex + " " + trcSq(move.startSquare) + trcSq(move.targetSquare) + " window=(" + alpha + "," + beta + ") rootWindow=(" + rootAlpha + "," + rootBeta + ") nodes=" + nodesVisited); // TRACE-TEMP
+             board.makeMove(move);
+             evaluator.onMake(board, move.pack(), board.lastCapturedPiece());
+             boolean fullWindowResearch = false;
+@@ -1316,6 +1319,7 @@ public class Searcher {
+                     fullWindowResearch = true;
+                 }
+             }
++            if (TRC_ROOT) System.err.println("TRC i" + depth + " ROOT-RESULT " + trcSq(move.startSquare) + trcSq(move.targetSquare) + " score=" + score + " fullWindowResearch=" + fullWindowResearch + " nodes=" + nodesVisited); // TRACE-TEMP
+             evaluator.onUnmake();
+             board.unmakeMove();
+             rootMoveIndex++;
+@@ -1370,6 +1374,85 @@ public class Searcher {
+         return bestMove != null && score > rootAlpha && score < rootBeta && Math.abs(score) < TB_WIN_SCORE;
+     }
+ 
++    // TRACE-TEMP begin: never to be committed. Read-only logging, enabled by -Dtrc.line="c4e2 f8b8 ..." (UCI moves).
++    private static final int[] TRC_LINE = trcParse(System.getProperty("trc.line"));
++    private static final boolean TRC = TRC_LINE != null;
++    private static final int TRC_MIN_ITER = Integer.getInteger("trc.minIter", 0);
++    private static final boolean TRC_ROOT = System.getProperty("trc.root") != null;
++    private final int[] trcPath = new int[MAX_PLY + 8];
++    private static final String CF_MOVE = System.getProperty("trc.cfMove");
++    private static final int CF_RED = Integer.getInteger("trc.cfRed", 0);
++    private static final int CF_ITER = Integer.getInteger("trc.cfIter", 0);
++    private static final int[] CF_LINE = System.getProperty("trc.cfLine") != null ? trcParse(System.getProperty("trc.cfLine")) : TRC_LINE;
++
++    private static final int[] SHADOW_LINE = System.getProperty("trc.shadow") != null ? trcParse(System.getProperty("trc.shadow")) : null;
++
++    private boolean trcShadowPath(int ply) {
++        for (int i = 0; i < ply; i++) if (trcPath[i] != SHADOW_LINE[i]) return false;
++        return true;
++    }
++    private static final String[] CF_SET =System.getProperty("trc.cfSet") == null ? new String[0] : System.getProperty("trc.cfSet").split(";");
++
++    private boolean trcCfNode(int ply) {
++        if (CF_LINE == null || ply != CF_LINE.length) return false;
++        for (int i = 0; i < ply; i++) if (trcPath[i] != CF_LINE[i]) return false;
++        return true;
++    }
++
++    /** True when the move made at this node is one of the counterfactual (node>move) entries. */
++    private boolean trcCfHit(int ply, int move) {
++        if (CF_ITER != 0 && CF_ITER != trcIter) return false;
++        if (CF_MOVE != null && trcCfNode(ply) && trcUci(move).equals(CF_MOVE)) return true;
++        for (String e : CF_SET) {
++            String[] p = e.split(">");
++            int[] line = trcParse(p[0]);
++            if (line.length != ply || !(p[1].equals("*") || trcUci(move).equals(p[1]))) continue;
++            boolean ok = true;
++            for (int i = 0; i < ply; i++) if (trcPath[i] != line[i]) { ok = false; break; }
++            if (ok) return true;
++        }
++        return false;
++    }
++    private int trcIter;
++
++    private static int[] trcParse(String s) {
++        if (s == null) return null;
++        String[] t = s.trim().isEmpty() ? new String[0] : s.trim().split("[ ,]+");
++        int[] r = new int[t.length];
++        for (int i = 0; i < t.length; i++) {
++            int f = (t[i].charAt(0) - 'a') + 8 * (8 - (t[i].charAt(1) - '0'));
++            int to = (t[i].charAt(2) - 'a') + 8 * (8 - (t[i].charAt(3) - '0'));
++            r[i] = f * 64 + to;
++        }
++        return r;
++    }
++
++    private boolean trcMatch(int ply) {
++        if (!TRC || ply != TRC_LINE.length || trcIter < TRC_MIN_ITER) return false;
++        for (int i = 0; i < ply; i++) if (trcPath[i] != TRC_LINE[i]) return false;
++        return true;
++    }
++
++    private static String trcSq(int sq) {
++        return "" + (char) ('a' + sq % 8) + (8 - sq / 8);
++    }
++
++    private static String trcUci(int m) {
++        return trcSq(Move.from(m)) + trcSq(Move.to(m));
++    }
++
++    private static String trcTt(long d) {
++        if (d == TranspositionTable.MISS) return "MISS";
++        int bm = TranspositionTable.bestMoveOf(d);
++        return TranspositionTable.boundOf(d) + " d=" + TranspositionTable.depthOf(d) + " s=" + TranspositionTable.scoreOf(d)
++                + " mv=" + (bm == Move.NONE ? "none" : trcUci(bm));
++    }
++
++    private void trc(String s) {
++        System.err.println("TRC i" + trcIter + " " + s);
++    }
++    // TRACE-TEMP end
++
+     private int alphaBeta(
+             Board board,
+             int depth,
+@@ -1383,6 +1466,8 @@ public class Searcher {
+             boolean inSingularitySearch
+     ) {
+         boolean isPvNode = beta - alpha > 1;
++        final boolean tr = TRC && trcMatch(ply); // TRACE-TEMP
++        if (tr) trc("NODE ply=" + ply + " depth=" + depth + " a=" + alpha + " b=" + beta + (isPvNode ? " PV" : " NONPV") + (inSingularitySearch ? " SING" : "") + " nullPrev=" + previousMoveWasNull + " ext=" + extensionsUsed + " nodes=" + nodesVisited); // TRACE-TEMP
+         // Count every alphaBeta invocation at entry, before horizon/draw/TT/abort
+         // returns, including null-move, singularity, LMR and retry calls. Root
+         // and direct quiescence calls are excluded; this is not nodesVisited.
+@@ -1411,6 +1496,7 @@ public class Searcher {
+         // Draw detection: return a contempt-adjusted score for avoidable draws, 0 for genuine draws.
+         // (Skip at root so searchRoot always returns a bestMove, never a raw draw score.)
+         if (ply > 0) {
++            if (tr && (board.isInsufficientMaterial() || board.isFiftyMoveRuleDraw() || board.isRepetitionDraw())) trc("  RET draw/repetition"); // TRACE-TEMP
+             if (board.isInsufficientMaterial()) {
+                 if (ACCT) acctDrawOrBoundary++;
+                 return 0; // genuine draw — always neutral
+@@ -1459,6 +1545,7 @@ public class Searcher {
+                 matingThreatExtensionsApplied++;
+             } else {
+                 if (ACCT) acctHorizonToQ++;
++                if (tr) trc("  RET horizon->quiescence"); // TRACE-TEMP
+                 return quiescence(board, alpha, beta, ply, 0, shouldStopHard);
+             }
+         }
+@@ -1476,11 +1563,13 @@ public class Searcher {
+         boolean ttScoreUsable = ttHit
+                 && !fiftyMoveSensitive(board.getHalfmoveClock(), TranspositionTable.depthOf(ttData));
+         Integer ttScore = ttScoreUsable ? applyTtBound(ttData, effectiveDepth, alpha, beta, ply) : null;
++        if (tr) trc("  TT " + trcTt(ttData) + " usable=" + ttScoreUsable + " effDepth=" + effectiveDepth + " cutScore=" + ttScore + " zob=" + Long.toHexString(zobrist)); // TRACE-TEMP
+         // A PV node that returns an exact score from inside its window has no line below it: pvLength[ply] is still 0,
+         // so the printed variation ends at this node, and on a warm table every PV node hits (#267). Such a node is
+         // searched instead. A score outside the window (a bound, or an exact score at or beyond alpha or beta) is a
+         // fail low or fail high that is not part of the variation, so it still cuts.
+         if (ttScore != null && !(isPvNode && ttScore > alpha && ttScore < beta)) {
++            if (tr) trc("  RET TT cutoff " + ttScore); // TRACE-TEMP
+             ttHits++;
+             if (ACCT) acctTtCuts++;
+             return ttScore;
+@@ -1528,7 +1617,9 @@ public class Searcher {
+         // staticEvalStack[0] is never written, so `improving` at ply 2 compares against zero and is not used here.
+         int reverseFutilityScore = reverseFutilityScore(board, ply, effectiveDepth, alpha, beta, isPvNode,
+                 sideToMoveInCheck, inSingularitySearch, improving && ply > 2, staticEval);
++        if (tr) trc("  EVAL static=" + staticEval + " raw=" + staticEvalRaw + " improving=" + improving + " inCheck=" + sideToMoveInCheck); // TRACE-TEMP
+         if (reverseFutilityScore != NO_REVERSE_FUTILITY_CUT) {
++            if (tr) trc("  RET RFP " + reverseFutilityScore); // TRACE-TEMP
+             if (ACCT) acctRfpCuts++;
+             return reverseFutilityScore;
+         }
+@@ -1541,6 +1632,7 @@ public class Searcher {
+                 return alpha;
+             }
+ 
++            if (tr) trc("  RAZOR q=" + qScore); // TRACE-TEMP
+             if (qScore <= alpha) {
+                 if (ACCT) acctRazorReturns++;
+                 if (instrumentationEnabled && !isPvNode) phase21NonPvRazoringReturns++;
+@@ -1557,6 +1649,7 @@ public class Searcher {
+             if (ACCT) acctNullMakes++;
+             Board.NullMoveState nullMoveState = board.makeNullMove();
+             evaluator.onMakeNull();
++            trcPath[ply] = -1; // TRACE-TEMP
+             int nullScore = -alphaBeta(
+                     board,
+                 effectiveDepth - nullReduction - 1,
+@@ -1577,6 +1670,7 @@ public class Searcher {
+                 return alpha;
+             }
+ 
++            if (tr) trc("  NMP score=" + nullScore + " beta=" + beta + " reducedDepth=" + (effectiveDepth - nullReduction - 1)); // TRACE-TEMP
+             if (nullScore >= beta) {
+                 nullMoveCutoffs++;
+                 if (ACCT) acctNullCuts++;
+@@ -1626,6 +1720,7 @@ public class Searcher {
+             if (singularity == SingularityResult.SINGULAR) {
+                 singularMoveToExtend = TranspositionTable.bestMoveOf(ttData);
+             }
++            if (tr) trc("  SINGULAR " + singularity); // TRACE-TEMP
+         }
+ 
+         int bestScore = -INF;
+@@ -1649,6 +1744,7 @@ public class Searcher {
+             boolean isLosingCapture = isCapture && seeEnabled && moveOrderingEnabled
+                     && moveOrderer.scoringBufferForPly(orderPly)[mi] < 0;
+ 
++            if (tr) trc("  MOVE mi=" + mi + " idx=" + moveIndex + " " + trcUci(move) + " ord=" + (moveOrderingEnabled ? moveOrderer.scoringBufferForPly(orderPly)[mi] : 0) + " quiet=" + isQuiet + " cap=" + isCapture + " killer=" + isKiller + " ttMove=" + isTtMove + " quietsSeen=" + quietsSeen + " best=" + bestScore + " alpha=" + alpha + " beta=" + beta); // TRACE-TEMP
+             // Pruning is decided before the move is made, so a pruned move costs no make, unmake or evaluator update.
+             // Every prune is off for a checking move, so each asks "would this prune a quiet-side move?" first and
+             // runs the check test only then.
+@@ -1659,6 +1755,7 @@ public class Searcher {
+                     sideToMoveInCheck,
+                     false
+             ) && !board.givesCheck(move)) {
++                if (tr) trc("    SKIP losing-capture(SEE) " + trcUci(move)); // TRACE-TEMP
+                 if (instrumentationEnabled && !isPvNode) phase21NonPvLosingCaptureSkips++;
+                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
+                     phase21WideLosingCaptureSkips++;
+@@ -1672,6 +1769,7 @@ public class Searcher {
+                 if (canPruneLateQuiet(effectiveDepth, quietsSeen, improving, isPvNode, sideToMoveInCheck, false,
+                         isKiller, isTtMove, alpha, beta, bestScore, moverHasNonPawnMaterial)
+                         && !board.givesCheck(move)) {
++                    if (tr) trc("    SKIP LMP " + trcUci(move)); // TRACE-TEMP
+                     lmpSkips++;
+                     moveIndex++;
+                     continue;
+@@ -1688,6 +1786,7 @@ public class Searcher {
+                     isQuiet,
+                     false
+             ) && !board.givesCheck(move)) {
++                if (tr) trc("    SKIP futility " + trcUci(move)); // TRACE-TEMP
+                 futilitySkips++;
+                 if (instrumentationEnabled && !isPvNode) phase21NonPvFutilitySkips++;
+                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
+@@ -1698,6 +1797,7 @@ public class Searcher {
+             }
+ 
+             if (ACCT) acctAbMakes++;
++            trcPath[ply] = Move.from(move) * 64 + Move.to(move); // TRACE-TEMP
+             board.makeMove(move);
+             evaluator.onMake(board, move, board.lastCapturedPiece());
+ 
+@@ -1722,11 +1822,15 @@ public class Searcher {
+             int score;
+             boolean fullWindowResearch = false;
+             boolean lmrMove = canApplyLmr(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck);
++            boolean trcCf = TRC && trcCfHit(ply, move); // TRACE-TEMP
++            if (trcCf && CF_RED <= 0) { if (lmrMove) trc("    COUNTERFACTUAL: LMR exemption for " + trcUci(move)); lmrMove = false; } // TRACE-TEMP
+             if (lmrMove) {
+                 lmrApplications++;
+                 int reduction = lmrReductions[Math.min(effectiveDepth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)];
+                 if (!improving) { reduction++; }
++                if (trcCf) { reduction = CF_RED; trc("    COUNTERFACTUAL: reduction forced to " + CF_RED); } // TRACE-TEMP
+                 int reducedDepth = Math.max(1, childDepth - reduction);
++                if (tr) trc("    LMR " + trcUci(move) + " table=" + lmrReductions[Math.min(effectiveDepth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)] + " improvingAdj=" + (!improving ? 1 : 0) + " reduction=" + reduction + " childDepth=" + childDepth + " reducedDepth=" + reducedDepth + " zeroWindow=(" + (alpha) + "," + (alpha + 1) + ")"); // TRACE-TEMP
+ 
+                 if (instrumentationEnabled) {
+                     phase21ZeroWindowProbes++;
+@@ -1744,6 +1848,17 @@ public class Searcher {
+                         maxExtensions,
+                         false
+                 );
++                if (tr) trc("    LMR reduced result " + trcUci(move) + " score=" + score + " alpha=" + alpha + (score > alpha ? " -> RESEARCH" : " -> stays reduced (no re-search)")); // TRACE-TEMP
++                // TRACE-TEMP shadow audit (does change the search afterwards: the extra search writes the table). Diagnostic only.
++                if (SHADOW_LINE != null && !aborted && ply == SHADOW_LINE.length && trcShadowPath(ply)) {
++                    int reducedScore = score;
++                    int shadow = -alphaBeta(board, childDepth, ply + 1, -(alpha + 1), -alpha, shouldStopHard, false,
++                            childExtensionsUsed, maxExtensions, false);
++                    trc("    SHADOW " + trcUci(move) + " idx=" + moveIndex + " reduction=" + reduction + " reducedDepth=" + reducedDepth
++                            + " reduced=" + reducedScore + " unreduced=" + shadow + " alpha=" + alpha
++                            + " reducedBeatsAlpha=" + (reducedScore > alpha) + " unreducedBeatsAlpha=" + (shadow > alpha));
++                }
++                // TRACE-TEMP end shadow
+                 if (!aborted && score > alpha) {
+                     if (ACCT) acctReSearches++;
+                     if (instrumentationEnabled) phase21LmrFailHighs++;
+@@ -1765,6 +1880,7 @@ public class Searcher {
+                             maxExtensions,
+                             false
+                     );
++                    if (tr) trc("    LMR full-depth zero-window re-search " + trcUci(move) + " score=" + score + " alpha=" + alpha + " beta=" + beta); // TRACE-TEMP
+                     if (!aborted && isPvNode && score > alpha && score < beta) {
+                         if (ACCT) acctReSearches++;
+                         if (instrumentationEnabled) {
+@@ -1839,6 +1955,7 @@ public class Searcher {
+                 }
+             }
+ 
++            if (tr) trc("    RESULT " + trcUci(move) + " score=" + score + " lmr=" + lmrMove + " fullWindowResearch=" + fullWindowResearch + " childDepth=" + childDepth + " alphaBefore=" + alpha + " bestBefore=" + bestScore); // TRACE-TEMP
+             if (instrumentationEnabled && fullWindowResearch && !lmrMove && isPvNode) {
+                 if (score <= alpha) phase21SiblingAtOrBelowAlpha++;
+                 else if (score >= beta) phase21SiblingAtOrAboveBeta++;
+@@ -1892,6 +2009,7 @@ public class Searcher {
+             return alpha;
+         }
+ 
++        if (tr) trc("  END best=" + bestScore + " bestMove=" + (bestMove == Move.NONE ? "none" : trcUci(bestMove)) + " alphaOrig=" + alphaOrig + " beta=" + beta + " bound=" + resolveBound(bestScore, alphaOrig, beta) + " aborted=" + aborted); // TRACE-TEMP
+         if (!aborted && bestScore != -INF) {
+             TTBound bound = resolveBound(bestScore, alphaOrig, beta);
+             // Issue #259: a score the fifty-move rule could have shaped is clock-specific, so it is not
+@@ -2160,6 +2278,7 @@ public class Searcher {
+ 
+             searchedAlternative = true;
+             if (ACCT) acctSingularMakes++;
++            trcPath[ply] = -2; // TRACE-TEMP
+             board.makeMove(move);
+             evaluator.onMake(board, move, board.lastCapturedPiece());
+             int score = -alphaBeta(

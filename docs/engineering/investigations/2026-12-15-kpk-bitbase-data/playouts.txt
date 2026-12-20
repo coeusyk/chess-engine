@@ -1,0 +1,47 @@
+## new, 20000 nodes a move
+KPK draw: 134 of 134 right at the end of the game, won after leaving the pawn ending 0, game length median 3 longest 39 half-moves
+KPK win: 165 of 166 right at the end of the game, won after leaving the pawn ending 166, game length median 27 longest 109 half-moves
+failed ('KPK win|298', '8/8/5K2/p7/8/7k/8/8 b - - 0 1', 'fifty moves', 109, 'final', '8/8/8/8/8/8/4q2k/K7', 'clock', 100)
+21 s
+## base, 20000 nodes a move
+KPK draw: 134 of 134 right at the end of the game, won after leaving the pawn ending 0, game length median 3 longest 52 half-moves
+KPK win: 146 of 166 right at the end of the game, won after leaving the pawn ending 147, game length median 27 longest 109 half-moves
+failed ('KPK win|11', '8/8/5k2/8/8/4KP2/8/8 w - - 0 1', 'repetition', 64, 'final', '8/5k2/5P2/5K2/8/8/8/8', 'clock', 47)
+('KPK win|14', '8/3k1p2/8/6K1/8/8/8/8 b - - 0 1', 'INSUFFICIENT_MATERIAL', 32, 'final', '8/8/8/4k3/8/5K2/8/8', 'clock', 0)
+('KPK win|37', '8/8/8/8/8/k2P4/8/2K5 w - - 0 1', 'INSUFFICIENT_MATERIAL', 106, 'final', '8/8/3k4/8/4K3/8/8/8', 'clock', 0)
+('KPK win|61', '8/8/2K5/8/8/7k/5P2/8 w - - 0 1', 'INSUFFICIENT_MATERIAL', 24, 'final', '8/5k2/8/5K2/8/8/8/8', 'clock', 0)
+('KPK win|92', '8/4k3/4p3/8/8/6K1/8/8 b - - 0 1', 'repetition', 54, 'final', '8/8/8/3k4/8/4p3/4K3/8', 'clock', 35)
+('KPK win|95', '8/8/5k2/8/2P5/4K3/8/8 w - - 0 1', 'repetition', 40, 'final', '2k5/8/2P5/2K5/8/8/8/8', 'clock', 25)
+('KPK win|103', '8/8/8/8/3P2k1/8/4K3/8 w - - 0 1', 'INSUFFICIENT_MATERIAL', 46, 'final', '8/8/3k4/8/4K3/8/8/8', 'clock', 0)
+('KPK win|106', '8/8/8/8/3p4/6k1/8/5K2 b - - 0 1', 'repetition', 40, 'final', '8/8/8/8/3k4/3p4/8/3K4', 'clock', 37)
+('KPK win|129', '5k2/8/8/8/1P6/8/4K3/8 w - - 0 1', 'INSUFFICIENT_MATERIAL', 36, 'final', '8/8/1k6/8/3K4/8/8/8', 'clock', 0)
+('KPK win|136', '8/2p5/8/3K4/k7/8/8/8 b - - 0 1', 'repetition', 54, 'final', '8/8/8/8/2k5/2p5/8/2K5', 'clock', 33)
+('KPK win|143', '8/8/8/8/3P1k2/8/K7/8 w - - 0 1', 'INSUFFICIENT_MATERIAL', 34, 'final', '8/8/3k4/8/4K3/8/8/8', 'clock', 0)
+('KPK win|157', '8/8/2k5/8/8/2K1P3/8/8 w - - 0 1', 'repetition', 36, 'final', '4k3/8/4P3/5K2/8/8/8/8', 'clock', 27)
+('KPK win|175', '8/8/4K3/8/8/8/5kP1/8 w - - 0 1', 'fifty moves', 109, 'final', '8/8/6K1/8/3Q4/8/8/k7', 'clock', 100)
+('KPK win|221', '8/8/6k1/8/8/2P3K1/8/8 w - - 0 1', 'INSUFFICIENT_MATERIAL', 48, 'final', '8/8/2k5/8/4K3/8/8/8', 'clock', 0)
+('KPK win|247', '4k3/8/8/8/8/8/2P5/6K1 w - - 0 1', 'repetition', 34, 'final', '2k5/8/2P5/3K4/8/8/8/8', 'clock', 21)
+('KPK win|251', '8/4K3/2k5/8/8/8/3P4/8 w - - 0 1', 'repetition', 42, 'final', '3k4/8/3P4/3K4/8/8/8/8', 'clock', 33)
+('KPK win|270', '8/4p3/8/3K4/6k1/8/8/8 b - - 0 1', 'repetition', 44, 'final', '8/8/8/8/4k3/4p3/8/4K3', 'clock', 35)
+('KPK win|284', '8/5p2/8/8/8/8/7K/2k5 b - - 0 1', 'INSUFFICIENT_MATERIAL', 44, 'final', '8/8/8/8/5k2/8/5K2/8', 'clock', 0)
+('KPK win|293', '8/8/8/8/k7/8/2P5/5K2 w - - 0 1', 'repetition', 46, 'final', '2k5/8/2P5/1K6/8/8/8/8', 'clock', 27)
+('KPK win|297', '8/4k3/8/5K2/8/1P6/8/8 w - - 0 1', 'INSUFFICIENT_MATERIAL', 44, 'final', '8/8/1k6/8/3K4/8/8/8', 'clock', 0)
+22 s
+## new, 200000 nodes a move
+KPK draw: 134 of 134 right at the end of the game, won after leaving the pawn ending 0, game length median 3 longest 32 half-moves
+KPK win: 166 of 166 right at the end of the game, won after leaving the pawn ending 166, game length median 23 longest 63 half-moves
+failed 
+77 s
+## base, 200000 nodes a move
+KPK draw: 134 of 134 right at the end of the game, won after leaving the pawn ending 0, game length median 3 longest 51 half-moves
+KPK win: 157 of 166 right at the end of the game, won after leaving the pawn ending 158, game length median 25 longest 111 half-moves
+failed ('KPK win|11', '8/8/5k2/8/8/4KP2/8/8 w - - 0 1', 'INSUFFICIENT_MATERIAL', 56, 'final', '8/8/5k2/8/4K3/8/8/8', 'clock', 0)
+('KPK win|14', '8/3k1p2/8/6K1/8/8/8/8 b - - 0 1', 'repetition', 90, 'final', '8/8/8/8/5k2/5p2/5K2/8', 'clock', 39)
+('KPK win|37', '8/8/8/8/8/k2P4/8/2K5 w - - 0 1', 'repetition', 52, 'final', '8/3k4/3P4/3K4/8/8/8/8', 'clock', 29)
+('KPK win|92', '8/4k3/4p3/8/8/6K1/8/8 b - - 0 1', 'repetition', 36, 'final', '8/8/8/8/3kp3/8/4K3/8', 'clock', 27)
+('KPK win|95', '8/8/5k2/8/2P5/4K3/8/8 w - - 0 1', 'INSUFFICIENT_MATERIAL', 58, 'final', '8/8/2k5/8/4K3/8/8/8', 'clock', 0)
+('KPK win|129', '5k2/8/8/8/1P6/8/4K3/8 w - - 0 1', 'INSUFFICIENT_MATERIAL', 56, 'final', '8/8/1k6/8/3K4/8/8/8', 'clock', 0)
+('KPK win|221', '8/8/6k1/8/8/2P3K1/8/8 w - - 0 1', 'INSUFFICIENT_MATERIAL', 80, 'final', '8/8/2k5/8/4K3/8/8/8', 'clock', 0)
+('KPK win|285', '7K/8/8/8/8/1P6/4k3/8 w - - 0 1', 'fifty moves', 111, 'final', '1k6/8/5K2/4Q3/8/8/8/8', 'clock', 100)
+('KPK win|297', '8/4k3/8/5K2/8/1P6/8/8 w - - 0 1', 'INSUFFICIENT_MATERIAL', 36, 'final', '8/8/1k6/8/4K3/8/8/8', 'clock', 0)
+80 s

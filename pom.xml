@@ -6,7 +6,7 @@
 
     <groupId>coeusyk.spring</groupId>
     <artifactId>chess-engine</artifactId>
-    <version>0.8.1</version>
+    <version>0.9.0</version>
     <packaging>pom</packaging>
 
     <name>chess-engine</name>
@@ -24,6 +24,10 @@
         <maven.compiler.release>${java.version}</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <spring-boot.version>3.2.12</spring-boot.version>
+        <!-- Fixed time stamp for every archive entry (Maven's reproducible builds guide). Two builds of one commit then
+             give the same jar when the JDK and the checkout's line endings are the same too; packaged text files such as
+             LICENSE take the checkout's line endings. It is not the build time and need not change between releases. -->
+        <project.build.outputTimestamp>2026-12-20T00:00:00Z</project.build.outputTimestamp>
     </properties>
 
     <dependencyManagement>
@@ -74,6 +78,17 @@
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>
                     <version>${spring-boot.version}</version>
+                </plugin>
+                <!-- Maven's default bindings (jar 2.4, resources 2.6) predate project.build.outputTimestamp. -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>3.4.2</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>3.3.1</version>
                 </plugin>
             </plugins>
         </pluginManagement>

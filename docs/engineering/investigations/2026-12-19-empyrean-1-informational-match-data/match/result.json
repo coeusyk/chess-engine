@@ -1,0 +1,75 @@
+{
+ "completion": "COMPLETE_CAP",
+ "completion_reasons": [],
+ "games": 200,
+ "wins": 164,
+ "draws": 14,
+ "losses": 22,
+ "complete_pairs": 100,
+ "unpaired": 0,
+ "pair_points": {
+  "0.0": 2,
+  "0.5": 0,
+  "1.0": 19,
+  "1.5": 12,
+  "2.0": 67
+ },
+ "score": 0.855,
+ "score_95": [
+  0.8092348595456315,
+  0.9007651404543685
+ ],
+ "elo": 308.2392449972792,
+ "elo_95": [
+  251.0302264154743,
+  383.1789245307177
+ ],
+ "log_score_agrees": true,
+ "endings": {
+  "mates": 186,
+  "Draw by 3-fold repetition": 10,
+  "Draw by fifty moves rule": 4
+ },
+ "faults": {},
+ "white_score_new": 0.875,
+ "black_score_new": 0.835,
+ "depth": {
+  "NEW": {
+   "moves": 10926,
+   "mean": 12.55,
+   "p10": 9,
+   "median": 13.0,
+   "p90": 15
+  },
+  "OLD": {
+   "moves": 10932,
+   "mean": 12.66,
+   "p10": 9,
+   "median": 13.0,
+   "p90": 15
+  }
+ },
+ "depth_first_10_moves": {
+  "NEW": {
+   "moves": 2000,
+   "mean": 13.94,
+   "p10": 13,
+   "median": 14.0,
+   "p90": 15
+  },
+  "OLD": {
+   "moves": 2000,
+   "mean": 14.1,
+   "p10": 13,
+   "median": 14.0,
+   "p90": 15
+  }
+ },
+ "seconds_per_move": {
+  "NEW": 0.4985,
+  "OLD": 0.5004
+ },
+ "mean_plies": 109.3,
+ "fault_games": 0,
+ "verdict": "SUCCESS"
+}
