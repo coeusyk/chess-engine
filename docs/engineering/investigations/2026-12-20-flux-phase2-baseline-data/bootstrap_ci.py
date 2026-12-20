@@ -44,7 +44,7 @@ def main():
     by_cand = load_ratios(args.runs, args.reference)
     rng = random.Random(args.seed)
     print(f"sessions={len(args.runs)} reference={args.reference} resamples={args.resamples}")
-    print(f"{'candidate':<18} {'n':>3} {'median':>8} {'min':>8} {'max':>8} {'ci95_lo':>8} {'ci95_hi':>8} {'same_nodes':>10}")
+    print(f"{'candidate':<18} {'n':>3} {'median':>8} {'min':>8} {'max':>8} {'ci95_lo':>8} {'ci95_hi':>8} {'time_chg':>9} {'thrpt_chg':>10} {'same_nodes':>10}")
     for name in sorted(by_cand):
         items = by_cand[name]
         ratios = [x[2] for x in items]
@@ -58,7 +58,10 @@ def main():
         boots.sort()
         lo = boots[int(0.025 * args.resamples)]
         hi = boots[int(0.975 * args.resamples)]
-        print(f"{name:<18} {n:>3} {statistics.median(ratios):>8.4f} {min(ratios):>8.4f} {max(ratios):>8.4f} {lo:>8.4f} {hi:>8.4f} {str(same):>10}")
+        med = statistics.median(ratios)
+        time_chg = (med - 1.0) * 100.0
+        thrpt_chg = ((1.0 / med) - 1.0) * 100.0 if same else float("nan")
+        print(f"{name:<18} {n:>3} {med:>8.4f} {min(ratios):>8.4f} {max(ratios):>8.4f} {lo:>8.4f} {hi:>8.4f} {time_chg:>+8.2f}% {thrpt_chg:>+9.2f}% {str(same):>10}")
 
 
 if __name__ == "__main__":
