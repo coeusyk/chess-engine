@@ -39,6 +39,28 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- Every jar carries the GPL-3.0 text, the NOTICE and SLF4J's MIT text. Logback's copy is distributed under
+                 the GPL-3.0 (NOTICE), so LICENSE covers it. -->
+            <resource>
+                <directory>${project.basedir}/..</directory>
+                <includes>
+                    <include>LICENSE</include>
+                    <include>NOTICE</include>
+                </includes>
+                <targetPath>META-INF</targetPath>
+            </resource>
+            <resource>
+                <directory>${project.basedir}/../licenses</directory>
+                <includes>
+                    <include>SLF4J-MIT.txt</include>
+                </includes>
+                <targetPath>META-INF/licenses</targetPath>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -69,6 +91,15 @@
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <configuration>
+                    <!-- Copy every time: the bundling check hashes the source file, so a newer, different copy already in
+                         target/classes/nnue must not be kept and packaged instead. -->
+                    <overwrite>true</overwrite>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
                 <configuration>
                     <!-- Rebuilt every time: an up-to-date check would keep a jar packaged with the other exclude. -->
@@ -86,7 +117,8 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.5.1</version>
+                <!-- 3.5.3 is the first version whose output is reproducible (maven-artifact-plugin check-buildplan). -->
+                <version>3.6.0</version>
                 <executions>
                     <execution>
                         <phase>package</phase>
@@ -104,6 +136,16 @@
                                 </transformer>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                             </transformers>
+                            <filters>
+                                <!-- SLF4J's MIT text would sit at META-INF/LICENSE.txt and read as the jar's own licence. The
+                                     same text is packaged as META-INF/licenses/SLF4J-MIT.txt and named in META-INF/NOTICE. -->
+                                <filter>
+                                    <artifact>org.slf4j:slf4j-api</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/LICENSE.txt</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
                             <createDependencyReducedPom>false</createDependencyReducedPom>
                         </configuration>
                     </execution>
@@ -179,6 +221,7 @@
                         </includes>
                         <targetPath>nnue</targetPath>
                     </resource>
+                    <!-- The network is GPL-3.0 like the rest of the jar, so META-INF/LICENSE and META-INF/NOTICE cover it. -->
                 </resources>
             </build>
         </profile>

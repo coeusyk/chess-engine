@@ -60,7 +60,7 @@ The plan for the run states that the Leorik network was not used for labels, sta
 
 The MIT text asks that its copyright and permission notice be included in all copies or substantial portions of the Software, here bullet. bullet is not distributed with Vex. The card for the evaluations declares CC0 1.0 and states no attribution condition. Lichess is credited here as the source of the evaluations. The licence texts read for this section say nothing about trained weights. Whether the weights carry any obligation from the trainer or the data is not settled here and is part of the distribution decision.
 
-`empyrean-1.nnue` (SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`) was trained by this project. Its distribution terms are not yet decided by the owner. The network is neither committed nor distributed today. A Vex jar that bundles it is part of the GPL-3.0 project (`LICENSE`), so such a jar would be distributed under GPL-3.0 with the network inside it.
+`empyrean-1.nnue` (SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`) was trained by this project. It is Copyright (c) 2026 Yash Karecha (coeusyk) and is distributed under the GNU General Public License, version 3, like Vex (`LICENSE`). The owner chose this licence on 2026-12-20, and MIT, proposed earlier, was not approved. No source above conflicts with it. The decision, the attribution in `NOTICE` and the open question about the network's corresponding source are in `docs/engineering/investigations/2026-12-20-empyrean-1-distribution-readiness.md`, section 10.9. The network is neither committed nor distributed today. A Vex jar that bundles it carries it as `nnue/empyrean-1.nnue`, covered by the jar's `META-INF/LICENSE` and `META-INF/NOTICE`.
 
 ## Preservation
 
@@ -70,7 +70,7 @@ Both disks are in one computer. Until a copy exists elsewhere, losing that machi
 
 ### Recovery bundle
 
-The recovery folder is `empyrean-1` under the `vex-networks` folder in the Windows tools folder. It holds 20 files, 11,227,453 bytes in total. Its top-level `SHA256SUMS` lists all 20 files, and `sha256sum -c` on 2026-12-18 reported OK for every one of them.
+The recovery folder is `empyrean-1` under the `vex-networks` folder in the Windows tools folder. It holds 20 files, 11,227,453 bytes in total. Its top-level `SHA256SUMS` lists all 20 files, and `sha256sum -c` on 2026-12-18 reported OK for every one of them. `SHA256SUMS` itself is the 21st file and has the SHA-256 `3ce87bd9185e254c9a21c7ce01844f6f577e298a64041e6ac18210f4b3c7205f`, so a copy of the folder can be checked against this record as well as against its own manifest. The last check, on 2026-12-20, and the backup procedure are in `docs/engineering/investigations/2026-12-20-empyrean-1-distribution-readiness.md`, section 10.6.
 
 | Part | Files | Bytes |
 |---|---|---|

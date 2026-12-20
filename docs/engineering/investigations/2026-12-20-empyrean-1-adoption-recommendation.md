@@ -2,6 +2,8 @@
 
 Date: 2026-12-20. Plan: revision 6, slice E10, of `docs/superpowers/plans/2026-12-18-empyrean-1-reliability-investigations.md`. Tracking: #537 (the default decision), under #405. The decision is the owner's. This record compares the three ways of introducing Empyrean I and recommends one.
 
+**Decision (2026-12-20, plan revision 7).** The owner chose option B. #541 was merged into develop as `ea4ea189`, so Empyrean I is an optional evaluator and Classical stays the default. The owner accepted the +53.3 MiB peak cost for optional use as a product trade-off, with the memory gate kept as failed. The owner also accepted the three tactical categories but did not approve the proposed replacement thresholds (`2026-12-20-empyrean-1-adoption-policies.md`, owner decisions). Distribution is prepared in `2026-12-20-empyrean-1-distribution-readiness.md`, section 10. The analysis below is unchanged.
+
 ## Recommendation
 
 **Introduce Empyrean I as an optional evaluator (option B), with Classical as the default. Do not make it the default now (option A), and do not defer it (option C).**

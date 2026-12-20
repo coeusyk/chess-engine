@@ -86,6 +86,33 @@ jobs:
           mvn -B -pl engine-core,engine-uci -am package -DskipTests
           REQUIRE_JAVA_INTEGRATION=1 python3 -m unittest tools/tests/test_pgn_pipeline_integration.py -v
 
+      # Empyrean I is not in the repository, so CI cannot build a bundled jar. It checks the plain jar's licence files
+      # and the two ways a bundled build must refuse: no network file, and a file that is not Empyrean I.
+      - name: Check the jar's licence files and the bundled-network refusals
+        if: steps.scope.outputs.backend == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail() { echo "$*" >&2; exit 1; }
+          JAR="$(find engine-uci/target -maxdepth 1 -name 'engine-uci-*.jar')"
+          ENTRIES="$(unzip -Z1 "$JAR")"
+          for ENTRY in META-INF/LICENSE META-INF/NOTICE META-INF/licenses/SLF4J-MIT.txt; do
+            grep -Fxq "$ENTRY" <<< "$ENTRIES" || fail "$JAR has no $ENTRY"
+          done
+          if grep -q '^nnue/' <<< "$ENTRIES"; then fail "the plain jar $JAR carries nnue/ entries"; fi
+          mkdir -p "$RUNNER_TEMP/no-network" "$RUNNER_TEMP/wrong-network"
+          head -c 394828 /dev/zero > "$RUNNER_TEMP/wrong-network/empyrean-1.nnue"
+          # compile, not validate: engine-uci's validate check resolves engine-core, which a clean runner has only
+          # from the reactor, and a validate-only reactor produces nothing. engine-core compiles; engine-uci stops at validate.
+          refuses() {
+            if mvn -B -pl engine-uci -am compile -Dvex.networkDir="$1" > "$RUNNER_TEMP/bundling.log" 2>&1; then
+              fail "a bundled build accepted $1"
+            fi
+            grep -Fq "$2" "$RUNNER_TEMP/bundling.log" || { cat "$RUNNER_TEMP/bundling.log"; fail "a bundled build of $1 failed for another reason"; }
+          }
+          refuses "$RUNNER_TEMP/no-network" "does not exist, so the jar would carry no network"
+          refuses "$RUNNER_TEMP/wrong-network" "is not the network the jar must carry"
+
       # The "regression", "nnue-mode" and "nnue-golden" tags are not excluded by the default
       # surefire config, so "Build and test modules" above already runs SearchRegressionTest,
       # EvalMirrorSymmetryPropertyTest, NnueModeSearchRegressionTest and the NNUE golden tests.

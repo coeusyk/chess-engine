@@ -1,0 +1,49 @@
+Vex chess engine
+
+Vex is distributed under the GNU General Public License, version 3. The full
+text is in LICENSE, and in META-INF/LICENSE inside an engine-uci jar. The
+corresponding source of Vex is the source archive of the release's tag at
+https://github.com/coeusyk/chess-engine.
+
+The engine-uci jar also contains the third-party software below. The
+corresponding source of each part is named with it.
+
+SLF4J API 2.0.16
+  Copyright (c) 2004-2022 QOS.ch Sarl (Switzerland). All rights reserved.
+  MIT licence: licenses/SLF4J-MIT.txt (META-INF/licenses/SLF4J-MIT.txt inside
+  a jar).
+  Source: https://github.com/qos-ch/slf4j (tag v_2.0.16), and
+  slf4j-api-2.0.16-sources.jar on Maven Central
+  (https://repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.16/).
+
+Logback classic and Logback core 1.4.14
+  Copyright (C) 1999-2023, QOS.ch. All rights reserved.
+  Logback's source files offer it under the Eclipse Public License v1.0 or,
+  at the licensee's choice, the GNU Lesser General Public License version 2.1.
+  Section 3 of the LGPL 2.1 lets a copy be distributed under the ordinary GNU
+  General Public License instead, naming a later version. The copy of Logback
+  in an engine-uci jar is distributed under the GNU General Public License,
+  version 3 (LICENSE), like the rest of the jar.
+  Corresponding source of this copy: logback-classic-1.4.14-sources.jar and
+  logback-core-1.4.14-sources.jar on Maven Central
+  (https://repo1.maven.org/maven2/ch/qos/logback/), and
+  https://github.com/qos-ch/logback (tag v_1.4.14).
+
+Empyrean I network (only in a jar built with -Dvex.networkDir, where it is
+nnue/empyrean-1.nnue)
+  Copyright (c) 2026 Yash Karecha (coeusyk)
+  Distributed under the GNU General Public License, version 3 (LICENSE), like
+  Vex.
+  SHA-256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748
+  Empyrean I (stored name vex-own-1) was trained by the Vex project with the
+  bullet trainer (MIT, Copyright (c) 2023 Jamie Whiting) on evaluations from
+  the Lichess evaluations database (CC0 1.0), which were produced with
+  Stockfish. Neither bullet nor Stockfish is part of Vex or of any Vex jar.
+  The programs and settings that fetched and prepared the data, trained the
+  network and exported it are part of Vex's source, in
+  docs/engineering/investigations/2026-12-17-first-own-network-data/ (fetch.py,
+  prepare-data.sh, vexnet/, run.py, qualify.sh). They pin the data to revision
+  8c5285259fdbf3218bf2582de9775dd1378f520b of the Hugging Face dataset
+  Lichess/chess-position-evaluations and bullet to commit
+  d8a6bee2654fa47c2ac826a5562d72287d703016 of
+  https://github.com/jw1912/bullet.
