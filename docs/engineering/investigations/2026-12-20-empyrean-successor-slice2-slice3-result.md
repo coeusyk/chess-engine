@@ -22,7 +22,7 @@ Because the preregistered Slice 3 gate rejects `TM`, `TU`, and `TE`, Section 7 r
 
 ## 1. Slice 2 data preparation and experimental controls
 
-All five Slice 2 training files were built by `slice2_tools/src/bin/prep_slice2.rs` (`cargo test --release --offline`: 3/3 passed) under exclusive `VEX_LOCK` (`2026-12-20T13:42:41Z` to `2026-12-20T13:51:44Z`, exit 0). Full log: `slice2-slice3-results/prep.log`.
+All five Slice 2 training files were built by `slice2_tools/src/bin/prep_slice2.rs` (`cargo test --release --offline`: 3/3 passed) under exclusive `VEX_LOCK` (`2026-12-20T13:42:41Z` to `2026-12-20T13:51:44Z`, exit 0). Full log: `slice2-slice3-results/prep-log.txt`.
 
 - Global exclusion file (stored locally outside Git because it includes hashes of `recovered_114`): `slice2-exclusion-canon.u64`, `1,059,248` unique canonical keys (`8,473,984` bytes), covering `holdout.bf`, `yardstick_41045`, `tools_endgame_20`, `recovered_114`, `v-endgame.jsonl`, `v-mates.jsonl`, `v-defence.jsonl`, `5,800` puzzle `b0..b3` 1-ply line neighbors, and all spent sets (`mates_registered_1070`, `mates_1001_1500`, `mates_1501_3000`, `mates_new_clean_1499`, `simple_mates_20261218`, `simple_mates_20261219`, `mate_2_3_50`, `wac_20`, `bench_endgame_63`, `draw_failures_3`). `parity_2000` is not excluded.
 - Post-build `verify-bf` asserted `records = 253,793,432` and `excl_hits = 0` for all five files.
