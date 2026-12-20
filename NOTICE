@@ -51,3 +51,11 @@ nnue/empyrean-1.nnue)
   Lichess/chess-position-evaluations and bullet to commit
   d8a6bee2654fa47c2ac826a5562d72287d703016 of
   https://github.com/jw1912/bullet.
+
+Release card and documentation assets (in the source only, not in any jar)
+  tools/release_card_assets/ holds the Archivo and Gloock fonts (SIL Open Font
+  License 1.1, subset to ASCII) and the cburnett chess pieces by Colin M.L.
+  Burnett (GNU GPL version 2 or later, used under version 3). The release
+  cards in docs/releases/ and the figure
+  docs/architecture/empyrean/forward-pass.svg are drawn from them. Authors,
+  sources and changes: tools/release_card_assets/README.md.

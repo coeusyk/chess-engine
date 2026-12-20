@@ -91,6 +91,13 @@ tools/results/**/*.jfr
 tools/results/**/jars*/*.jar
 tools/results/**/net.nnue
 
+### impeccable design skill ###
+# Working screenshots, mock renders and question logs; PRODUCT.md, DESIGN.md, the surface
+# briefs and .impeccable/design.json are the committed design record.
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/questions/
+
 ### token-savior MCP ###
 # Writes a symbol index into the repo root on first use (~6 MB, grows with the codebase)
 # -- derived data, regenerated on demand, never committed. The daemon also keeps state

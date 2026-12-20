@@ -62,10 +62,12 @@ jobs:
         # ubuntu-latest ships pwsh, so the pwsh-gated comparison test runs here too.
         # REQUIRE_PWSH makes a missing pwsh a failure for test_sprt_linux's differential test
         # (the Linux launcher against the real sprt.ps1 -PrepareOnly) instead of a silent skip.
+        # REQUIRE_RELEASE_CARD does the same for the release card tests, which need the font libraries.
         env:
           REQUIRE_PWSH: "1"
+          REQUIRE_RELEASE_CARD: "1"
         run: |
-          python3 -m pip install --target "$RUNNER_TEMP/workflow-checks" PyYAML==6.0.2
+          python3 -m pip install --target "$RUNNER_TEMP/workflow-checks" PyYAML==6.0.2 fonttools==4.69.1 uharfbuzz==0.57.0
           PYTHONPATH="$RUNNER_TEMP/workflow-checks" python3 -m unittest discover -s tools/tests -v
 
       - name: Set up JDK 21
