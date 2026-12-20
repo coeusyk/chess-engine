@@ -1,0 +1,8 @@
+[
+  { "name": "ref", "jar": "../assets/ref-af6c507f-bundled.jar", "jvmArgs": [], "appArgs": ["--eval-type", "NNUE"] },
+  { "name": "cand1-fused", "jar": "../assets/cand1-fused.jar", "jvmArgs": [], "appArgs": ["--eval-type", "NNUE"] },
+  { "name": "cand2-dot", "jar": "../assets/cand2-dot.jar", "jvmArgs": [], "appArgs": ["--eval-type", "NNUE"] },
+  { "name": "cand3-evcache", "jar": "../assets/cand3-evcache.jar", "jvmArgs": [], "appArgs": ["--eval-type", "NNUE"] },
+  { "name": "cand4-order", "jar": "../assets/cand4-order.jar", "jvmArgs": [], "appArgs": ["--eval-type", "NNUE"] },
+  { "name": "cand5-evmicro", "jar": "../assets/cand5-evmicro.jar", "jvmArgs": [], "appArgs": ["--eval-type", "NNUE"] }
+]

@@ -1,0 +1,10 @@
+{
+  "classical_start": "2026-12-20T12:05:56.5443437Z",
+  "classical_end": "2026-12-20T12:06:53.1091923Z",
+  "classical_jfr_sha256": "1b29d84e03a0f9621362c8da836542c113ba266831b92c5be46995f3063b14ee",
+  "classical_jfr_bytes": 1452645,
+  "nnue_start": "2026-12-20T12:06:53.1135948Z",
+  "nnue_end": "2026-12-20T12:08:10.9738309Z",
+  "nnue_jfr_sha256": "2fbe30444b2fce52ee79b6b9004d714c484f505863fddda54426c1b7cbc0f9e9",
+  "nnue_jfr_bytes": 1848987
+}

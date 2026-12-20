@@ -1,0 +1,71 @@
+samples 4817, truncated stacks 0
+--- self
+ 14.1% ShortVector.intoArray
+  8.0% MoveOrderer.orderMoves
+  7.6% TranspositionTable.probeData
+  6.2% Searcher.alphaBeta
+  5.3% IntVector.reduceLanesTemplate
+  3.5% MovesGenerator.filterLegal
+  3.5% Board.isSquareAttackedBy
+  3.3% MoveOrderer.scoreMove
+  2.8% Piece.type
+  2.4% MagicBitboards.getRookAttacks
+  2.2% MovesGenerator.genPawn
+  2.1% Board.givesCheck
+  2.0% Board.incAdjust
+  1.6% Board.getPiece
+  1.4% MagicBitboards.getBishopAttacks
+  1.3% Searcher.isKillerMove
+  1.3% Board.getBitboard
+  1.3% Board.makeMove
+  1.3% MovesGenerator.generate
+  1.1% Board.unmakeMove
+--- inclusive (lower bounds when stacks are truncated)
+ 72.5% Searcher.alphaBeta
+ 16.1% MovesGenerator.generate
+ 15.3% FeatureExtractor.forEachChange
+ 14.2% MoveOrderer.orderMoves
+ 14.1% ShortVector.intoArray
+ 12.5% NnueEvaluator.remove
+ 12.5% NnueAccumulatorVectorOps.subtractFeature
+ 12.5% NnueEvaluator.subtractFeature
+  9.2% Board.makeMove
+  8.1% TranspositionTable.probeData
+  8.0% MovesGenerator.filterLegal
+  7.6% Searcher.quiescence
+  6.9% MoveOrderer.scoreMove
+  6.2% NnueAccumulatorVectorOps.dotHalf
+  5.7% NnueEvaluator.networkScore
+  5.7% NnueAccumulatorVectorOps.dotCrelu
+  5.3% IntVector.reduceLanesTemplate
+  5.3% Int512Vector.reduceLanes
+  4.4% Board.isSquareAttackedBy
+  4.0% Board.unmakeMove
+  3.8% StaticExchangeEvaluator.evaluate
+  3.6% StaticExchangeEvaluator.exchange
+--- NnueEvaluator.onMake: 1.4% inclusive, by caller
+  1.1% <- (stack ends)
+--- NnueEvaluator.onMakeNull: 0.0% inclusive, by caller
+--- NnueEvaluator.evaluate: 0.5% inclusive, by caller
+  0.5% <- Searcher.evaluate
+--- NnueEvaluator.networkScore: 5.7% inclusive, by caller
+  5.3% <- (stack ends)
+  0.4% <- NnueEvaluator.evaluate
+--- NnueEvaluator.add: 2.8% inclusive, by caller
+  2.8% <- FeatureExtractor.forEachChange
+--- NnueEvaluator.remove: 12.5% inclusive, by caller
+ 12.5% <- FeatureExtractor.forEachChange
+--- NnueAccumulatorVectorOps.addFeature: 2.7% inclusive, by caller
+  2.7% <- NnueEvaluator.addFeature
+--- NnueAccumulatorVectorOps.subtractFeature: 12.5% inclusive, by caller
+ 12.5% <- NnueEvaluator.subtractFeature
+--- NnueAccumulatorVectorOps.dotCrelu: 5.7% inclusive, by caller
+  5.7% <- NnueEvaluator.networkScore
+--- TranspositionTable.probeData: 8.1% inclusive, by caller
+  8.1% <- Searcher.alphaBeta
+--- Board.makeMove: 9.2% inclusive, by caller
+  8.0% <- Searcher.alphaBeta
+  0.9% <- Searcher.quiescence
+--- Board.unmakeMove: 4.0% inclusive, by caller
+  3.3% <- Searcher.alphaBeta
+  0.5% <- Searcher.quiescence

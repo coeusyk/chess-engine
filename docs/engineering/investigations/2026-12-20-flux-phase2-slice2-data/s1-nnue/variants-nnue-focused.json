@@ -1,0 +1,5 @@
+[
+  { "name": "ref", "jar": "../assets/ref-af6c507f-bundled.jar", "jvmArgs": [], "appArgs": ["--eval-type", "NNUE"] },
+  { "name": "cand1-fused", "jar": "../assets/cand1-fused.jar", "jvmArgs": [], "appArgs": ["--eval-type", "NNUE"] },
+  { "name": "cand2-dot", "jar": "../assets/cand2-dot.jar", "jvmArgs": [], "appArgs": ["--eval-type", "NNUE"] }
+]

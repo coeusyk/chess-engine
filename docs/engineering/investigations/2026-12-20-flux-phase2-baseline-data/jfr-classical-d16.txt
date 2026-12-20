@@ -1,0 +1,67 @@
+samples 3638, truncated stacks 0
+--- self
+  9.3% MoveOrderer.orderMoves
+  8.0% Searcher.alphaBeta
+  6.4% TranspositionTable.probeData
+  4.8% Evaluator.computeMobilityAndAttack
+  4.0% Board.isSquareAttackedBy
+  3.8% Evaluator.evaluate
+  3.6% MagicBitboards.getRookAttacks
+  3.4% MoveOrderer.scoreMove
+  2.5% Piece.type
+  2.3% MovesGenerator.filterLegal
+  2.2% MovesGenerator.genPawn
+  2.0% MagicBitboards.getBishopAttacks
+  1.8% Board.getBitboard
+  1.7% Board.makeMove
+  1.7% Board.getPiece
+  1.6% Board.incAdjust
+  1.6% Board.unmakeMove
+  1.3% Searcher.quiescence
+  1.2% StaticExchangeEvaluator.leastValuableAttacker
+  1.2% Evaluator.rookBehindPasserPacked
+--- inclusive (lower bounds when stacks are truncated)
+ 82.0% Searcher.alphaBeta
+ 20.5% Evaluator.evaluate
+ 19.7% ClassicalEvaluator.evaluate
+ 17.6% Searcher.quiescence
+ 16.7% Searcher.evaluate
+ 15.2% MoveOrderer.orderMoves
+ 14.6% MovesGenerator.generate
+ 10.3% Board.makeMove
+  7.6% MovesGenerator.filterLegal
+  7.3% Evaluator.computeMobilityAndAttack
+  6.9% TranspositionTable.probeData
+  6.5% MoveOrderer.scoreMove
+  5.2% Board.isSquareAttackedBy
+  4.5% Board.unmakeMove
+  4.1% StaticExchangeEvaluator.evaluate
+  3.7% StaticExchangeEvaluator.exchange
+  3.6% MagicBitboards.getRookAttacks
+  2.9% MovesGenerator.genPawn
+  2.9% Board.isActiveColorInCheck
+  2.5% Piece.type
+  2.5% Board.incAdjust
+  2.4% KingSafety.evaluatePawnShieldAndFiles
+--- Evaluator.evaluate: 20.5% inclusive, by caller
+ 19.6% <- ClassicalEvaluator.evaluate
+  0.8% <- (stack ends)
+--- Evaluator.computeMobilityAndAttack: 7.3% inclusive, by caller
+  7.3% <- Evaluator.evaluate
+--- TranspositionTable.probeData: 6.9% inclusive, by caller
+  6.8% <- Searcher.alphaBeta
+--- TranspositionTable.store: 0.7% inclusive, by caller
+  0.7% <- Searcher.alphaBeta
+--- Board.makeMove: 10.3% inclusive, by caller
+  8.2% <- Searcher.alphaBeta
+  1.5% <- Searcher.quiescence
+  0.5% <- MovesGenerator.filterLegal
+--- Board.unmakeMove: 4.5% inclusive, by caller
+  3.5% <- Searcher.alphaBeta
+  0.9% <- Searcher.quiescence
+--- Board.isSquareAttackedBy: 5.2% inclusive, by caller
+  2.6% <- Board.isSquareAttackedBy
+  2.3% <- MovesGenerator.filterLegal
+--- MoveOrderer.orderMoves: 15.2% inclusive, by caller
+ 14.3% <- Searcher.alphaBeta
+  0.8% <- (stack ends)
