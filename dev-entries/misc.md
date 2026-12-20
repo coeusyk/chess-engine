@@ -713,3 +713,26 @@
 
 **Next:**
 - Keep draft PR #557 open with the complete Slice 0 to 3 record for owner review; any further training (lower `fM`, split `HU`, from-scratch `S1`/`S0`, or Syzygy/tablebase integration #524) requires a new plan revision and owner approval.
+
+### [2026-12-20] Flux second phase closed: fused NNUE onMake retained at 4.7 percent less time with Empyrean I, four candidates rejected (Flux #545)
+
+**Built:**
+- Fused accumulator copy and feature delta in `NnueEvaluator.onMake` (`copySubAdd`, `copySubAddSub`, `copySubAddSubAdd`), merged through #558. Evaluations, node counts and the search tree are bit-identical to `af6c507f`.
+- Records of the whole phase: baseline and ranking (`2026-12-20-flux-phase2-baseline.md`), the Slice 2 case study with every session (`2026-12-20-flux-phase2-slice2-candidates.md`), and the transposition-table assessment (`2026-12-20-flux-phase2-tt-probe-assessment.md`).
+- The revision 2 successor record (#557) was delivered to develop in the same pass, with its negative verdict unchanged.
+
+**Decisions Made:**
+- **`cand1-fused` retained** under all four rules of the revision 2 retention rule. Session 1 and the independent Session 2 both have medians below 1.00, the pooled interval lies below 1.00, Classical is not slower by the gate, and the change is local with no shared state.
+- **Session 2's independence rests on the Windows restart at 14:46Z**, which came after Session 1 (13:05Z). The UTC date had not changed. The restart was started from the Start menu under the owner's account, not by an agent.
+- **Rejected and archived:** dot-product reduction (`archive/nnue-dot-reduce`), Classical evaluation cache (`archive/classical-eval-cache`), move-ordering fast path (`archive/order-moves-fastpath`) and Classical evaluation micro-changes (`archive/classical-eval-micro`). The trace-hash harness stays only in `archive/flux2-baseline-and-profiles`.
+- **Transposition-table probe work deferred.** No bounded, tree-preserving Java change is justified without hardware counter data.
+- **The 20 percent aim was not reached.** The phase ends under stopping condition 6 with one retained change. Plan section 7 does not count this as a failure.
+
+**Broke / Fixed:**
+- Nothing broke. The first Empyrean I Session 1 attempt stopped at preflight on low free memory (1,197 MiB) and was rerun later under the same lock rules.
+
+**Measurements:**
+- Empyrean I, depth 13, native Windows, 7 pairs per session: Session 1 median `0.9521` (CI `[0.9233, 0.9699]`), Session 2 median `0.9534` (CI `[0.9411, 0.9549]`), pooled 14 rounds `0.9527` (CI `[0.9349, 0.9592]`), `-4.73%` time and `+4.96%` equal-node throughput. Depth 16, 5 pairs: `0.9274` (CI `[0.9013, 0.9314]`).
+- Classical non-target, depth 13, 7 pairs: `1.0281`, gate PASS.
+- Rejected: `cand2-dot` `1.0064`, `cand3-evcache` `1.0296`, `cand4-order` `1.0710` (gate FAIL), `cand5-evmicro` `1.0152`.
+- Budget: 4 of 12 native benchmark sessions and 1 profiling session, all on day 1 of 20.
