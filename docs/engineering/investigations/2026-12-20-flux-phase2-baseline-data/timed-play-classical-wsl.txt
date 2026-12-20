@@ -1,0 +1,6 @@
+eval=Classical startup_ms=292.5 cold_d1_ms=5.4 cold_d6_ms=14.6 cold_50ms_wall=17.3
+cold_d1_info=info depth 1 seldepth 1 score cp -14 nodes 0 nps 0 time 0 hashfull 0 pv d7d5
+cold_d6_info=info depth 6 seldepth 10 score cp -14 nodes 936 nps 78000 time 12 hashfull 0 pv d7d5 g1f3 g8f6 d2d4 c7c6 h2h3
+cold_50ms_info=info depth 6 seldepth 10 score cp 114 nodes 1675 nps 104687 time 16 hashfull 0 pv h2h4 g5h4 g1f3 d7d5 c2c4 h4h3
+warm_searches=25 movetime_ms=100 overshoot_median_ms=-29.71 overshoot_max_ms=-29.34 depth_mean=6.60 nps_mean=381504
+replay_44ply_median_ms=1.13 warm_d1_median_ms=1.28 pos_fen_median_ms=0.24

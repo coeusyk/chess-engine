@@ -203,7 +203,13 @@ On WSL use `/usr/bin/mvn` if a wrapper rewrites `mvn`. The network bench and par
 
 ## 13. Execution record
 
-- Approved revision and approval reference: revision 1 accepted in principle by the owner on 2026-12-20 with amendments; revision 2 awaits the execution prompt.
-- Slice progress and verification evidence: none.
-- Outstanding work and next action: slice 0.
+- Approved revision and approval reference: revision 2 (merged in #549, commit `1bce639f`), approved by the owner's execution prompt on 2026-12-20. Tracked in #545.
+- Branch and worktree: `perf/flux2-baseline-and-profiles` in `/home/coeusyk/projects/chess-engine-wt-flux2`, branched from `origin/develop` at `af6c507f`.
+- Frozen baseline: commit `af6c507f` (after v0.9.0 back-merge `7b2815cd`, zero engine diff), jar SHA-256 `400df79efaaf431d0966a2042389b841b55d70d3d1a00e904789bed313876725`, Empyrean I SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`.
+- Slice progress and verification evidence:
+  - Slice 0 DONE: Classical bench 13 `4,393,349` nodes, Empyrean I bench 13 `4,511,289` nodes confirmed. 31-row reference vectors saved (`sig-ref-classical.tsv`, `sig-ref-nnue.tsv`). Level-2 ordered node-trace hash added (`-Dvex.traceHash=true`, folded out by default), `OrderedNodeTraceHashTest` 2/2 pass when enabled (detects move swap and planted TT reordering), 364-position depth-7 baseline hashes saved.
+  - Slice 1 DONE: full report and committed hypothesis ranking in `docs/engineering/investigations/2026-12-20-flux-phase2-baseline.md`. Exclusive native reservation #1 (`2026-12-20T12:05:18Z` to `2026-12-20T12:08:11Z`, exit 0, preflight CPU 4.23%, free 9,497.6 MiB): Classical d16 JFR (`3,638` samples), Empyrean I d16 JFR (`4,817` samples). Node accounting (zero residuals), one-pass repeat/unread-ply/move-type counts, `enableAccumulatorTiming()` diagnostic, and timed-play WSL diagnostics collected.
+  - Budget used: 0 of 12 paired native benchmark sessions (1 profiling session completed), day 1 of 20.
+  - Statistical confirmation method (preregistered before first Slice 2 session): 95% percentile bootstrap CI (10,000 resamples) over pooled per-round log time ratios across two independent 7-round paired native sessions.
+- Outstanding work and next action: Slice 2 isolated experiments in ranked order: (1) fused copy-and-delta NNUE `onMake`, (2) NNUE `dotCrelu` / `Int512Vector.reduceLanes` output-layer fix, (3) Classical exact evaluation memoization, (4) `MoveOrderer.orderMoves` stable fast-path, (5) Classical `Evaluator` micro-cleanups.
 - Integrated verification and final review status: not started. One independent read-only review of the combined change is required before the integration PR merges.

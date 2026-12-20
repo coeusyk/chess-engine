@@ -1,0 +1,15 @@
+{
+  "timestamp_utc": "2026-12-20T12:05:56.3674491Z",
+  "cpu_samples": [
+    5.141575275847199,
+    5.060900611500907,
+    1.4912808581581616,
+    6.761948201738521,
+    4.449362803020329,
+    2.4882457218721066
+  ],
+  "cpu_mean": 4.23,
+  "free_mib": 9497.6,
+  "java_version": "openjdk version \"21.0.10\" 2026-01-20 LTS OpenJDK Runtime Environment Zulu21.48+17-CA (build 21.0.10+7-LTS) OpenJDK 64-Bit Server VM Zulu21.48+17-CA (build 21.0.10+7-LTS, mixed mode, sharing)",
+  "jar_sha256": "400df79efaaf431d0966a2042389b841b55d70d3d1a00e904789bed313876725"
+}

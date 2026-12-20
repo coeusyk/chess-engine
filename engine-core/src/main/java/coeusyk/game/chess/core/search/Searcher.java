@@ -181,6 +181,32 @@ public class Searcher {
     private long acctAbortReturns;
     private long acctLegalityMakes;
 
+    // Level-2 ordered node-trace hash (plan section 5 item 2): folds (tag, ply, moveIndex, move) for every move made
+    // by root, alphaBeta, singular search and quiescence. Gated by a static final read once from -Dvex.traceHash
+    // (false by default), so production builds compile the increments completely away.
+    public static final boolean TRACE_HASH = Boolean.getBoolean("vex.traceHash");
+    private long nodeTraceHash;
+    private long nodeTraceCount;
+
+    public long nodeTraceHash() {
+        return nodeTraceHash;
+    }
+
+    public long nodeTraceCount() {
+        return nodeTraceCount;
+    }
+
+    void resetNodeTrace() {
+        nodeTraceHash = 0xCBF29CE484222325L;
+        nodeTraceCount = 0L;
+    }
+
+    void recordNodeTrace(int tag, int ply, int moveIndex, int move) {
+        long entry = ((long) tag << 56) ^ ((long) ply << 40) ^ ((long) moveIndex << 24) ^ (move & 0xFFFFFFL);
+        nodeTraceHash = (nodeTraceHash ^ entry) * 0x100000001B3L;
+        nodeTraceCount++;
+    }
+
     private TimeManager timeManager;
     private long searchStartNanos;
 
@@ -778,6 +804,9 @@ public class Searcher {
         acctDrawOrBoundary = 0;
         acctAbortReturns = 0;
         acctLegalityMakes = 0;
+        if (TRACE_HASH) {
+            resetNodeTrace();
+        }
         checkExtensionsApplied = 0;
         matingThreatExtensionsApplied = 0;
         singularExtensionsApplied = 0;
@@ -1265,6 +1294,7 @@ public class Searcher {
             }
 
             if (ACCT) acctRootMakes++;
+            if (TRACE_HASH) recordNodeTrace(1, 0, rootMoveIndex, move.pack());
             board.makeMove(move);
             evaluator.onMake(board, move.pack(), board.lastCapturedPiece());
             boolean fullWindowResearch = false;
@@ -1705,6 +1735,7 @@ public class Searcher {
             }
 
             if (ACCT) acctAbMakes++;
+            if (TRACE_HASH) recordNodeTrace(2, ply, moveIndex, move);
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
 
@@ -2167,6 +2198,7 @@ public class Searcher {
 
             searchedAlternative = true;
             if (ACCT) acctSingularMakes++;
+            if (TRACE_HASH) recordNodeTrace(3, ply, i, move);
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
             int score = -alphaBeta(
@@ -2465,6 +2497,7 @@ public class Searcher {
             for (int qi = 0; qi < legalCount; qi++) {
                 int move = legalMoves[qi];
                 if (ACCT) acctQMakes++;
+                if (TRACE_HASH) recordNodeTrace(4, ply, qi, move);
                 board.makeMove(move);
                 evaluator.onMake(board, move, board.lastCapturedPiece());
                 int score = -quiescence(board, -beta, -alpha, ply + 1, qPly + 1, shouldStopHard);
@@ -2547,6 +2580,7 @@ public class Searcher {
             }
 
             if (ACCT) acctQMakes++;
+            if (TRACE_HASH) recordNodeTrace(5, ply, qi, move);
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
             int score = -quiescence(board, -beta, -alpha, ply + 1, qPly + 1, shouldStopHard);
@@ -2610,6 +2644,7 @@ public class Searcher {
             }
 
             if (ACCT) acctQMakes++;
+            if (TRACE_HASH) recordNodeTrace(6, ply, qi, move);
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
             int score = -quiescence(board, -beta, -alpha, ply + 1, qPly + 1, shouldStopHard);

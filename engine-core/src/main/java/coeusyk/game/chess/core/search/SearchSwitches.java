@@ -72,6 +72,7 @@ public final class SearchSwitches {
             "vex.time.diagnostics",
             "vex.test.drainDelayMs",
             "vex.nodeAccounting",
+            "vex.traceHash",
             // Not read by the engine: the build's bundled-network property, which Maven hands on to every test JVM.
             "vex.networkDir");
 
