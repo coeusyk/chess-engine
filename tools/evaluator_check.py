@@ -19,9 +19,13 @@ the launcher calls it, preflight() compares the options each replay would send w
 side must load the network the caller pins: the pin is the SHA-256 given as network_sha256 (--network-sha256, 64 hex
 digits, either case), compared with the hash the engine prints on the line "info string NNUE network sha256 <hex>" (a
 trailing " (bundled)" is ignored). A missing pin, a malformed pin, a missing line or another hash refuses the run, and so
-does an arm that ends before readyok, which is what an absent or corrupted network does. The network arm of a Classical
-side is the only arm that may fail to start, and only by the engine ending on its own without readyok; that is recorded,
-not refused. A timeout or a command that cannot start still refuses the run. On 2026-12-19 a check copied into a match folder kept its
+does an arm that ends before readyok, which is what an absent network (or a bundled one that fails its own check) does. A
+named EvalFile that is altered but still loads does not end the engine; only the digest comparison catches it. The digest
+is read only from lines before readyok. The network arm of a Classical side is the only arm that may fail to start, and
+only by the engine ending on its own without readyok and with a non-zero exit status (Vex's fail-closed exit is 2; the
+status 0 of an engine that merely obeyed the probe's quit does not count); that is recorded, not refused, and the
+--preflight-only output prints the reason. A timeout or a command that cannot start still refuses the run. An EvalType
+other than Classical or NNUE (blank padding and case ignored, as Vex does) refuses the run. On 2026-12-19 a check copied into a match folder kept its
 own Hash 16 while the match played at Hash 64, and failed on that alone
 (docs/engineering/investigations/2026-12-19-empyrean-1-informational-match.md).
 
@@ -120,7 +124,8 @@ def vex_sides(manifest: Mapping) -> Dict[str, Dict[str, str]]:
 
 
 def own_evaluator(options: Mapping[str, str]) -> str:
-    return "nnue" if (_get(options, "EvalType") or "Classical").casefold() == "nnue" else "classical"
+    """The evaluator Vex selects: it trims EvalType and compares it ignoring case, so this does too."""
+    return "nnue" if (_get(options, "EvalType") or "Classical").strip().casefold() == "nnue" else "classical"
 
 
 def replay_options(options: Mapping[str, str], evaluator: str, network: Optional[str] = None) -> Dict[str, str]:
@@ -172,7 +177,7 @@ def launch(block: Mapping) -> "subprocess.Popen[str]":
 class Probed(NamedTuple):
     reason: Optional[str]  # None when the arm answered readyok, else why it did not
     sha256: Optional[str]  # the network hash the engine printed ("info string NNUE network sha256 <hex>"), if any
-    exited: bool = False  # the engine process ended on its own without readyok; false for a timeout or a failed start
+    exited: bool = False  # the process ended on its own without readyok and with a non-zero status (Vex's fail-closed exit is 2); false for a timeout, a failed start, or an exit through the quit the probe sends (status 0)
 
 
 NETWORK_LINE = re.compile(r"info string NNUE network sha256 ([0-9a-f]{64})(?: \(bundled\))?")
@@ -192,11 +197,12 @@ def probe(block: Mapping, options: Mapping[str, str], timeout: float = PROBE_TIM
         p.communicate()
         return Probed(f"no readyok within {timeout} s", None)
     lines = [line.strip() for line in out.splitlines()]
-    hashes = [m[1] for m in map(NETWORK_LINE.fullmatch, lines) if m]
+    answered = "readyok" in lines
+    hashes = [m[1] for m in map(NETWORK_LINE.fullmatch, lines[:lines.index("readyok")] if answered else lines) if m]  # loading ends before readyok
     sha = hashes[-1] if hashes else None
-    if "readyok" in lines:
+    if answered:
         return Probed(None, sha)
-    return Probed(f"the engine exited with code {p.returncode} without answering readyok", sha, True)
+    return Probed(f"the engine exited with code {p.returncode} without answering readyok", sha, p.returncode != 0)
 
 
 def launch_errors(side: str, block: Mapping) -> List[str]:
@@ -239,6 +245,9 @@ def preflight(manifest: Mapping, network: Optional[str],
     arms = []
     for side, options in sorted(sides.items()):
         errors += launch_errors(side, blocks[side])
+        evaltype = _get(options, "EvalType") or ""
+        if evaltype.strip().casefold() not in EVALUATORS:
+            errors.append(f"{side}: EvalType {evaltype!r} is neither Classical nor NNUE")
         if network_sha256 is None and own_evaluator(options) == "nnue":
             errors.append(f"{side}: plays the network but no network SHA-256 was given (network_sha256, --network-sha256), "
                           "so the network it loads cannot be identified")
@@ -375,6 +384,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     print("preflight: every replay sends the match's options except the evaluator (" + ", ".join(sorted(sides)) + ")")
     for side, sha in sorted(found["network_sha256"].items()):
         print(f"preflight: {side} loaded network {sha}")
+    for side, reason in sorted(found["contrast_unavailable"].items()):
+        print(f"preflight: {side} network arm unavailable: {reason}")
     if args.preflight_only:
         return 0
     blocks = engines(manifest)

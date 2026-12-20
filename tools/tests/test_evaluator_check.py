@@ -294,6 +294,34 @@ class Preflight(unittest.TestCase):
             self.assertEqual(pf(manifest, None, probe=probe, found=found), [f"Vex nnue replay: {reason}"])
             self.assertEqual(found["contrast_unavailable"], {})
 
+    def test_a_padded_nnue_evaltype_is_still_nnue_and_is_held_to_the_pin(self):
+        manifest = {"Arguments": vex("Vex", "Hash=64", "Threads=1", "EvalType=NNUE ")}
+        self.assertEqual(check.own_evaluator(check.vex_sides(manifest)["Vex"]), "nnue")
+        errors = pf(manifest, None, probe=lambda b, o: check.Probed(None, OTHER_PIN))
+        self.assertEqual(len(errors), 1)
+        self.assertIn(OTHER_PIN, errors[0])
+        self.assertEqual(pf(manifest, None, probe=no_probe), [])
+        self.assertEqual(len(check.preflight(manifest, None, probe=no_probe)), 1)  # and needs a pin
+
+    def test_an_evaltype_that_is_neither_classical_nor_nnue_is_refused(self):
+        for value in ("Hybrid", "", "  "):
+            manifest = {"Arguments": vex("Vex", "Hash=64", "Threads=1", f"EvalType={value}")}
+            errors = pf(manifest, None, probe=no_probe)
+            self.assertEqual(len(errors), 1, value)
+            self.assertIn("neither Classical nor NNUE", errors[0])
+
+    def test_a_network_arm_that_ended_with_status_0_without_readyok_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "engine.py"
+            script.write_text(FAKE_ENGINE, encoding="utf-8")
+            manifest = {"Arguments": ["-engine", "name=Vex", f"cmd={sys.executable}", f"arg={script}", "arg=quiet_nnue",
+                                      f"dir={tmp}", "proto=uci", "option.Hash=64", "option.Threads=1", "option.EvalType=Classical"]}
+            found = {}
+            errors = check.preflight(manifest, None, found=found)
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("Vex nnue replay: "), errors)
+        self.assertEqual(found["contrast_unavailable"], {})
+
     def test_the_network_arm_of_a_classical_side_that_starts_is_used(self):
         found = {}
         manifest = {"Arguments": vex("Vex", "Hash=64", "Threads=1", "EvalType=Classical")}
@@ -385,6 +413,8 @@ for line in sys.stdin:
     elif words[0] == "setoption" and mode in ("sha", "sha_bundled") and words[-1] == "NNUE":
         print("info string NNUE network loaded: empyrean.nnue", flush=True)
         print("info string NNUE network sha256 " + "0123456789abcdef" * 4 + (" (bundled)" if mode == "sha_bundled" else ""), flush=True)
+    elif words[:5] == ["setoption", "name", "EvalType", "value", "NNUE"] and mode == "quiet_nnue":
+        mode = "mute"  # answers every other command, but never readyok once the network is selected
     elif words[0] == "setoption" and mode == "sha_short":
         print("info string NNUE network sha256 0123", flush=True)
     elif words[:5] == ["setoption", "name", "EvalType", "value", "NNUE"] and mode == "needs_network":
@@ -394,6 +424,8 @@ for line in sys.stdin:
             time.sleep(60)
         if mode != "mute":
             print("readyok", flush=True)
+        if mode == "sha_after":
+            print("info string NNUE network sha256 " + "0123456789abcdef" * 4, flush=True)
     elif words[0] == "go":
         depth = words[2]
         if mode == "multipv":
@@ -444,9 +476,12 @@ class FakeEngine(unittest.TestCase):
     def test_a_command_that_does_not_exist_is_not_startable(self):
         self.assertIn("cannot start", check.probe({"cmd": "no-such-engine-here", "args": [], "dir": self.tmp.name}, {}).reason)
 
-    def test_only_a_process_that_ended_on_its_own_counts_as_exited(self):
-        self.assertTrue(check.probe(self.block("exits"), {}).exited)
-        self.assertTrue(check.probe(self.block("mute"), {}).exited)
+    def test_a_digest_printed_after_readyok_is_not_the_identity(self):
+        self.assertEqual(check.probe(self.block("sha_after"), {}), check.Probed(None, None))
+
+    def test_only_a_process_that_ended_on_its_own_with_a_failing_status_counts_as_exited(self):
+        self.assertTrue(check.probe(self.block("exits"), {}).exited)  # status 3
+        self.assertFalse(check.probe(self.block("mute"), {}).exited)  # obeyed quit, status 0
         self.assertFalse(check.probe(self.block("hangs"), {}, timeout=1).exited)
         self.assertFalse(check.probe({"cmd": "no-such-engine-here", "args": [], "dir": self.tmp.name}, {}).exited)
         self.assertFalse(check.probe(self.block("ok"), {}).exited)
@@ -586,6 +621,9 @@ class FirstMoves(unittest.TestCase):
         self.assertIn("readyok", report["results"]["Vex"]["contrast_unavailable"])
 
     def test_an_nnue_side_is_refused_without_a_pin_and_prints_the_reported_hash_with_one(self):
+        code, text = self.run_main("needs_network", "Classical", "--preflight-only")
+        self.assertEqual(code, 0)
+        self.assertRegex(text, r"Vex network arm unavailable: .*readyok")
         code, text = self.run_main("sha", "NNUE")
         self.assertEqual(code, 2)
         self.assertIn("network_sha256", text)
