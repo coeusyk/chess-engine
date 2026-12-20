@@ -1,0 +1,40 @@
+{
+  "positions_jsonl_sha256": "4ce174ce22ee86c9f8b0253d7ab1fd0ff9445c71e99d585f786503f78d02e009",
+  "verified_local_sha256": "45d4df7cf35063d393e544fb32396d1b3d018dfe6ee8d05b78e213e763670805",
+  "syzygy_proven_count": 49,
+  "sf19_heuristic_count": 65,
+  "sf19_seconds": 62.74,
+  "syzygy_wdl_counts": {
+    "win": 39,
+    "draw": 9,
+    "loss": 1
+  },
+  "syzygy_comparison": {
+    "intended=Draw|syzygy=Draw(draw)": 6,
+    "intended=Draw|syzygy=Loss(loss)": 1,
+    "intended=Unverified|syzygy=Draw(draw)": 3,
+    "intended=Unverified|syzygy=Win(win)": 9,
+    "intended=Win|syzygy=Win(win)": 30
+  },
+  "sf19_comparison": {
+    "intended=Draw|sf19=ref_level": 7,
+    "intended=Draw|sf19=ref_unclear": 1,
+    "intended=Unknown|sf19=ref_level": 1,
+    "intended=Unverified|sf19=ref_winning": 3,
+    "intended=Win|sf19=ref_unclear": 6,
+    "intended=Win|sf19=ref_winning": 47
+  },
+  "discrepancies_redacted": [
+    {
+      "id": "KPE-027",
+      "category": "Additional pawn endings \u2014 individually labelled",
+      "men": 5,
+      "intended": "Draw",
+      "syzygy_50move": "Loss",
+      "syzygy_wdl": -2,
+      "syzygy_wdl_label": "loss",
+      "dtz_not_dtm": -2,
+      "outcome_preserving_moves": "5/5"
+    }
+  ]
+}

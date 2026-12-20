@@ -1,0 +1,10 @@
+mate-kbbk	train_canon=1	train_exact=0	hold_canon=0	hold_exact=0
+pawn-breakthrough	train_canon=1	train_exact=0	hold_canon=0	hold_exact=0
+pawn-reti	train_canon=1	train_exact=1	hold_canon=0	hold_exact=0
+pawn-opposition	train_canon=1	train_exact=1	hold_canon=0	hold_exact=0
+rook-lucena	train_canon=1	train_exact=1	hold_canon=0	hold_exact=0
+rook-philidor	train_canon=1	train_exact=1	hold_canon=0	hold_exact=0
+rook-side-defence	train_canon=1	train_exact=1	hold_canon=0	hold_exact=0
+imbalance-saavedra	train_canon=1	train_exact=1	hold_canon=0	hold_exact=0
+imbalance-knight-pawn	train_canon=1	train_exact=1	hold_canon=0	hold_exact=0
+checked=20 train_canon=9 train_exact=7 hold_canon=0 hold_exact=0
