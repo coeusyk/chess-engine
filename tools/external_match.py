@@ -77,11 +77,14 @@ def with_vex(config: Mapping[str, Any], profile: Optional[str]) -> Dict[str, Any
     return {**config, "vex": select_vex(config, profile)}
 
 
-def refuse_unverifiable(cc_args: Sequence[str], replay=evaluator_check.replay_options, probe=evaluator_check.probe) -> None:
+def refuse_unverifiable(cc_args: Sequence[str], vex: Mapping[str, Any], replay=evaluator_check.replay_options,
+                        probe=evaluator_check.probe) -> None:
     """The evaluator check replays first moves from this very argument list. Refuse before any game if a replay would
-    send other options or start differently than the match does, if the list gives it nothing to hold the replay to, or
-    if an arm the check needs does not start (the check's network arm on a jar without a usable network)."""
-    errors = evaluator_check.preflight({"Arguments": list(cc_args)}, None, replay, probe)
+    send other options or start differently than the match does, if the list gives it nothing to hold the replay to, if
+    an arm the check needs does not start, or if an NNUE side does not load the network the Vex entry pins
+    (network_sha256). The network arm of a Classical side may fail to start: a jar without a bundled network is checked
+    on its own evaluator alone."""
+    errors = evaluator_check.preflight({"Arguments": list(cc_args)}, None, replay, probe, network_sha256=vex.get("network_sha256"))
     if errors:
         raise LauncherError("The evaluator check could not stand for this match: " + "; ".join(errors))
 
@@ -278,7 +281,7 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         Path(output).parent.mkdir(parents=True, exist_ok=True)
     cc_args = build_arguments(config, engine, root=root, java=java, vex_jar=os.path.abspath(args.vex), games=args.games,
                               seed=args.seed, tc=tc, concurrency=concurrency, pgn_out=pgn_out, openings_file=book)
-    refuse_unverifiable(cc_args)
+    refuse_unverifiable(cc_args, config["vex"])
 
     parameters = {"tc": tc, "games": args.games, "seed": args.seed, "concurrency": concurrency,
                   "threads_per_engine": match["threads_per_engine"], "opening_order": "random", "adjudication": match["adjudication"]}

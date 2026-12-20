@@ -5,6 +5,9 @@ Each Vex side's first move of every game it starts is searched again at its reco
 with the network, from an empty table, and the printed score is compared with the PGN's. The side's own evaluator must
 reproduce at least 90 percent of the scores and the other at most 20 percent. A game whose first move carries no usable
 score (a book move, a missing depth) cannot be replayed, is reported as unverifiable and stays in the denominator.
+The one exception is a Classical side on a jar that has no usable network: its network arm cannot start (the engine exits
+without readyok), so it is reported as unavailable with the reason, its network searches are skipped, and the side passes
+when its own evaluator reproduces at least 90 percent of the scores. Every other side keeps the 90 and 20 percent rule.
 
 A replay reproduces a score only under the settings the game was played with. So the replay takes every Vex option, the
 engine command, the JVM arguments and the working directory from the match's own argument manifest (the file
@@ -12,14 +15,20 @@ external_match.py writes with --argument-manifest-path) and changes only the eva
 (JAVA_TOOL_OPTIONS and the like) are removed from the replay's environment. Before any search, and before any game when
 the launcher calls it, preflight() compares the options each replay would send with the match's in both directions
 (names ignoring case), requires an explicit command and working directory for every Vex side, and starts every arm once
-(uci, isready) so that an arm that cannot start refuses the run. On 2026-12-19 a check copied into a match folder kept its
+(uci, isready) so that an arm that cannot start refuses the run. Two arms are treated differently. The own arm of an NNUE
+side must load the network the caller pins: the pin is the SHA-256 given as network_sha256 (--network-sha256, 64 hex
+digits, either case), compared with the hash the engine prints on the line "info string NNUE network sha256 <hex>" (a
+trailing " (bundled)" is ignored). A missing pin, a malformed pin, a missing line or another hash refuses the run, and so
+does an arm that ends before readyok, which is what an absent or corrupted network does. The network arm of a Classical
+side is the only arm that may fail to start; that is recorded, not refused. On 2026-12-19 a check copied into a match folder kept its
 own Hash 16 while the match played at Hash 64, and failed on that alone
 (docs/engineering/investigations/2026-12-19-empyrean-1-informational-match.md).
 
 Scores compare as ("cp", centipawns) or ("mate", N). The replay reads UCI "score mate N" and the PGN's "+MN" or "-MN" with the
 same sign and the same N; this convention has not been checked against Cute Chess's source.
 
-Usage: evaluator_check.py --manifest ARGS.json --pgn MATCH.pgn [--network FILE] [--limit GAMES] [--preflight-only]
+Usage: evaluator_check.py --manifest ARGS.json --pgn MATCH.pgn [--network FILE] [--network-sha256 HEX] [--limit GAMES]
+       [--preflight-only]
 Exit status: 0 pass, 1 fail, 2 refused by the preflight.
 """
 from __future__ import annotations
@@ -31,7 +40,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath, PureWindowsPath
-from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, Mapping, NamedTuple, Optional, Sequence, Tuple
 
 REQUIRED = ("Hash", "Threads")
 EVALUATORS = ("classical", "nnue")
@@ -159,22 +168,33 @@ def launch(block: Mapping) -> "subprocess.Popen[str]":
                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
 
 
-def probe(block: Mapping, options: Mapping[str, str], timeout: float = PROBE_TIMEOUT) -> Optional[str]:
-    """None if the arm starts and answers readyok (uci, its options, isready), else the reason it does not."""
+class Probed(NamedTuple):
+    reason: Optional[str]  # None when the arm answered readyok, else why it did not
+    sha256: Optional[str]  # the network hash the engine printed ("info string NNUE network sha256 <hex>"), if any
+
+
+NETWORK_LINE = re.compile(r"info string NNUE network sha256 ([0-9a-f]{64})(?: \(bundled\))?")
+
+
+def probe(block: Mapping, options: Mapping[str, str], timeout: float = PROBE_TIMEOUT) -> Probed:
+    """Starts the arm (uci, its options, isready) and returns whether it answered readyok and which network hash it reported."""
     script = "uci\n" + "".join(f"setoption name {n} value {v}\n" for n, v in options.items()) + "isready\nquit\n"
     try:
         p = launch(block)
     except OSError as error:
-        return f"cannot start: {error}"
+        return Probed(f"cannot start: {error}", None)
     try:
         out, _ = p.communicate(script, timeout=timeout)
     except subprocess.TimeoutExpired:
         p.kill()
         p.communicate()
-        return f"no readyok within {timeout} s"
-    if any(line.strip() == "readyok" for line in out.splitlines()):
-        return None
-    return f"the engine exited with code {p.returncode} without answering readyok"
+        return Probed(f"no readyok within {timeout} s", None)
+    lines = [line.strip() for line in out.splitlines()]
+    hashes = [m[1] for m in map(NETWORK_LINE.fullmatch, lines) if m]
+    sha = hashes[-1] if hashes else None
+    if "readyok" in lines:
+        return Probed(None, sha)
+    return Probed(f"the engine exited with code {p.returncode} without answering readyok", sha)
 
 
 def launch_errors(side: str, block: Mapping) -> List[str]:
@@ -191,9 +211,12 @@ def launch_errors(side: str, block: Mapping) -> List[str]:
 
 def preflight(manifest: Mapping, network: Optional[str],
               replay: Callable[[Mapping[str, str], str, Optional[str]], Dict[str, str]] = replay_options,
-              probe: Callable[[Mapping, Mapping[str, str]], Optional[str]] = probe) -> List[str]:
+              probe: Callable[[Mapping, Mapping[str, str]], Probed] = probe,
+              network_sha256: Optional[str] = None, found: Optional[Dict[str, Dict[str, str]]] = None) -> List[str]:
     """Reasons the check cannot stand for this match. Empty means every replay starts the match's own engine with the
-    match's own settings, and every arm the check needs starts."""
+    match's own settings, every NNUE side loads the network network_sha256 names, and every arm the check needs starts.
+    The only arm allowed not to start is the network arm of a Classical side. When found is given it receives
+    "contrast_unavailable" (side -> why its network arm did not start) and "network_sha256" (side -> hash its NNUE own arm reported)."""
     try:
         blocks = engines(manifest)
         sides = vex_sides(manifest)
@@ -201,10 +224,22 @@ def preflight(manifest: Mapping, network: Optional[str],
         return [str(error)]
     if not sides:
         return ["no Vex side (an engine given Vex's EvalType option) in the manifest"]
+    if found is None:
+        found = {}
+    found.update(contrast_unavailable={}, network_sha256={})
     errors = []
+    pin = None
+    if network_sha256 is not None:
+        if re.fullmatch(r"[0-9a-fA-F]{64}", network_sha256):
+            pin = network_sha256.lower()
+        else:
+            errors.append(f"network_sha256 {network_sha256!r} is not 64 hexadecimal digits")
     arms = []
     for side, options in sorted(sides.items()):
         errors += launch_errors(side, blocks[side])
+        if network_sha256 is None and own_evaluator(options) == "nnue":
+            errors.append(f"{side}: plays the network but no network SHA-256 was given (network_sha256, --network-sha256), "
+                          "so the network it loads cannot be identified")
         errors += [f"{side}: the manifest sets no {k}, so a replay cannot be held to it" for k in REQUIRED if _get(options, k) is None]
         for evaluator in EVALUATORS:
             sent = replay(options, evaluator, network)
@@ -214,9 +249,19 @@ def preflight(manifest: Mapping, network: Optional[str],
     if errors:  # no engine is started for a manifest that is already refused
         return errors
     for side, evaluator, sent in arms:
-        reason = probe(blocks[side], sent)
-        if reason:
-            errors.append(f"{side} {evaluator} replay: {reason}")
+        got = probe(blocks[side], sent)
+        own = evaluator == own_evaluator(sides[side])
+        if got.reason and evaluator == "nnue" and not own:
+            found["contrast_unavailable"][side] = got.reason  # a jar without a usable network, checked on its own evaluator alone
+        elif got.reason:
+            errors.append(f"{side} {evaluator} replay: {got.reason}")
+        elif evaluator == "nnue" and own:
+            if got.sha256 is None:
+                errors.append(f"{side} nnue replay: the engine reported no network identity (no 'info string NNUE network sha256' line)")
+            elif got.sha256 != pin:
+                errors.append(f"{side} nnue replay: the engine loaded network {got.sha256}, the pinned network is {pin}")
+            else:
+                found["network_sha256"][side] = got.sha256
     return errors
 
 
@@ -302,9 +347,11 @@ def search(block: Mapping, options: Mapping[str, str], rows: Sequence[Row]) -> L
 
 
 def passes(results: Mapping[str, Mapping[str, int]], own: Mapping[str, str]) -> bool:
+    """A side whose results carry "contrast_unavailable" passes on its own evaluator alone."""
     other = {"nnue": "classical", "classical": "nnue"}
     return all(results[s]["searches"] and results[s][e] >= 0.9 * results[s]["searches"]
-               and results[s][other[e]] <= 0.2 * results[s]["searches"] for s, e in own.items())
+               and (results[s].get("contrast_unavailable") or results[s][other[e]] <= 0.2 * results[s]["searches"])
+               for s, e in own.items())
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -312,32 +359,42 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p.add_argument("--manifest", required=True, help="Cute Chess argument manifest of the match (Executable, Arguments).")
     p.add_argument("--pgn", required=True)
     p.add_argument("--network", help="Network for the network replays; default the side's EvalFile or the bundled one.")
+    p.add_argument("--network-sha256", metavar="HEX", help="SHA-256 of the network the NNUE sides must load; required when a side plays NNUE.")
     p.add_argument("--limit", type=int, help="Only the first LIMIT games of the PGN.")
     p.add_argument("--preflight-only", action="store_true")
     args = p.parse_args(argv)
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8-sig"))
-    errors = preflight(manifest, args.network)
+    found: Dict[str, Dict[str, str]] = {}
+    errors = preflight(manifest, args.network, network_sha256=args.network_sha256, found=found)
     if errors:
         print("evaluator check refused before any search:\n  " + "\n  ".join(errors))
         return 2
     sides = vex_sides(manifest)
     print("preflight: every replay sends the match's options except the evaluator (" + ", ".join(sorted(sides)) + ")")
+    for side, sha in sorted(found["network_sha256"].items()):
+        print(f"preflight: {side} loaded network {sha}")
     if args.preflight_only:
         return 0
     blocks = engines(manifest)
     rows = first_moves(Path(args.pgn).read_text(encoding="utf-8", errors="replace"), set(sides), args.limit)
-    results: Dict[str, Dict[str, int]] = {}
+    results: Dict[str, Dict] = {}
     for side in sorted(sides):
         mine = [r for r in rows if r[0] == side]
         usable = [r for r in mine if r[2] is not None and r[3] is not None]
         results[side] = {"searches": len(mine), "unverifiable": len(mine) - len(usable), "classical": 0, "nnue": 0}
+        unavailable = found["contrast_unavailable"].get(side)
+        if unavailable:  # only the network arm of a Classical side can be unavailable
+            results[side].update(nnue=None, contrast_unavailable=unavailable)
         for evaluator in EVALUATORS if usable else ():
+            if unavailable and evaluator == "nnue":
+                continue
             scores = search(blocks[side], replay_options(sides[side], evaluator, args.network), usable)
             results[side][evaluator] = sum(s == r[2] for s, r in zip(scores, usable))
     own = {s: own_evaluator(o) for s, o in sides.items()}
     ok = passes(results, own)
     print(json.dumps({"own": own, "results": results}, indent=1))
-    print("evaluator check:", "PASS" if ok else "FAIL", "(own evaluator at least 90 percent, the other at most 20 percent)")
+    print("evaluator check:", "PASS" if ok else "FAIL",
+          "(own evaluator at least 90 percent, the other at most 20 percent; a side with an unavailable contrast: own evaluator only)")
     return 0 if ok else 1
 
 

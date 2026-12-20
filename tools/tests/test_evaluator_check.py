@@ -37,9 +37,19 @@ def vex(name, *options):
             "arg=RUN\\vex.jar", "dir=/run/vex", "proto=uci", *[f"option.{o}" for o in options]]
 
 
+PIN = "0123456789abcdef" * 4  # the network identity the tests pin; the fake engines report it too
+OTHER_PIN = "fedcba9876543210" * 4
+
+
 def no_probe(block, options):
     """A probe that finds every arm startable, so that a test of the settings does not start an engine."""
-    return None
+    return check.Probed(None, PIN)
+
+
+def pf(manifest, network=None, **kw):
+    """preflight() with the pinned network identity, which every NNUE side needs."""
+    kw.setdefault("network_sha256", PIN)
+    return check.preflight(manifest, network, **kw)
 
 
 COMMON = ("Threads=1", "Hash=64", "PawnHashSize=1", "MultiPV=1", "Contempt=0", "OwnBook=false", "SyzygyOnline=false")
@@ -99,7 +109,7 @@ class Manifest(unittest.TestCase):
 
     def test_two_engines_with_one_name_are_refused(self):
         manifest = {"Arguments": [*vex("Vex", "EvalType=NNUE"), *vex("Vex", "EvalType=Classical")]}
-        self.assertEqual(check.preflight(manifest, None, probe=no_probe), ["engine name Vex is used twice"])
+        self.assertEqual(pf(manifest, None, probe=no_probe), ["engine name Vex is used twice"])
 
 
 class Replay(unittest.TestCase):
@@ -146,94 +156,94 @@ class Replay(unittest.TestCase):
 
 class Preflight(unittest.TestCase):
     def test_a_replay_with_another_hash_is_refused_before_any_game(self):
-        errors = check.preflight(INTERNAL, network=None, replay=fixed_hash_16, probe=no_probe)
+        errors = pf(INTERNAL, network=None, replay=fixed_hash_16, probe=no_probe)
         self.assertTrue(errors)
         self.assertTrue(all("Hash: match 64, replay 16" in e for e in errors), errors)
         self.assertEqual({e.split()[0] for e in errors}, {"NEW", "OLD"})
 
     def test_the_replay_derived_from_the_manifest_passes(self):
-        self.assertEqual(check.preflight(INTERNAL, network=None, probe=no_probe), [])
-        self.assertEqual(check.preflight(EXTERNAL, network=None, probe=no_probe), [])
-        self.assertEqual(check.preflight(CARBALLO, network=None, probe=no_probe), [])  # Carballo has no Threads option, and is not checked
+        self.assertEqual(pf(INTERNAL, network=None, probe=no_probe), [])
+        self.assertEqual(pf(EXTERNAL, network=None, probe=no_probe), [])
+        self.assertEqual(pf(CARBALLO, network=None, probe=no_probe), [])  # Carballo has no Threads option, and is not checked
 
     def test_a_vex_side_without_hash_or_threads_is_refused(self):
         manifest = {"Arguments": vex("Vex", "EvalType=NNUE", "StrictNnue=true")}
-        errors = check.preflight(manifest, network=None, probe=no_probe)
+        errors = pf(manifest, network=None, probe=no_probe)
         self.assertIn("Vex: the manifest sets no Hash, so a replay cannot be held to it", errors)
         self.assertIn("Vex: the manifest sets no Threads, so a replay cannot be held to it", errors)
 
     def test_a_manifest_without_a_vex_side_is_refused(self):
         manifest = {"Arguments": ["-engine", "name=a", "cmd=JAVA", "arg=-jar", "arg=a.jar", "proto=uci", "option.Hash=64"]}
-        self.assertEqual(check.preflight(manifest, network=None, probe=no_probe),
+        self.assertEqual(pf(manifest, network=None, probe=no_probe),
                          ["no Vex side (an engine given Vex's EvalType option) in the manifest"])
 
     def test_a_side_with_an_evalfile_replays_that_file_by_default(self):
         self.assertEqual(check.replay_options(check.vex_sides(INTERNAL)["NEW"], "nnue")["EvalFile"], "RUN\\net.nnue")
-        self.assertEqual(check.preflight(INTERNAL, network=None, probe=no_probe), [])
+        self.assertEqual(pf(INTERNAL, network=None, probe=no_probe), [])
 
     def test_an_option_set_both_per_engine_and_under_each_is_refused(self):
         manifest = {"Arguments": [*vex("Vex", "Hash=64", "Threads=1"), "-each", "option.Hash=16"]}
-        self.assertEqual(check.preflight(manifest, network=None, probe=no_probe),
+        self.assertEqual(pf(manifest, network=None, probe=no_probe),
                          ["Vex: option Hash is set both for the engine and under -each"])
 
     # Item 1: both directions, names ignoring case.
     def test_an_option_the_replay_adds_is_refused(self):
         def adds_ponder(options, evaluator, network):
             return {**check.replay_options(options, evaluator, network), "Ponder": "true"}
-        errors = check.preflight(INTERNAL, None, replay=adds_ponder, probe=no_probe)
+        errors = pf(INTERNAL, None, replay=adds_ponder, probe=no_probe)
         self.assertTrue(errors)
         self.assertTrue(all("Ponder: match (not set), replay true" in e for e in errors), errors)
 
     def test_an_option_the_replay_drops_is_refused(self):
         def drops_contempt(options, evaluator, network):
             return {k: v for k, v in check.replay_options(options, evaluator, network).items() if k != "Contempt"}
-        errors = check.preflight(INTERNAL, None, replay=drops_contempt, probe=no_probe)
+        errors = pf(INTERNAL, None, replay=drops_contempt, probe=no_probe)
         self.assertEqual({e.split()[0] for e in errors}, {"NEW", "OLD"})
         self.assertTrue(all("Contempt: match 0, replay (not sent)" in e for e in errors), errors)
 
     def test_option_names_in_another_case_are_the_same_option(self):
         manifest = {"Arguments": vex("Vex", "hash=64", "THREADS=1", "evaltype=NNUE", "STRICTNNUE=true")}
-        self.assertEqual(check.preflight(manifest, None, probe=no_probe), [])
+        self.assertEqual(pf(manifest, None, probe=no_probe), [])
 
         def shouting(options, evaluator, network):
             return {k.upper(): v for k, v in check.replay_options(options, evaluator, network).items()}
-        self.assertEqual(check.preflight(INTERNAL, None, replay=shouting, probe=no_probe), [])
+        self.assertEqual(pf(INTERNAL, None, replay=shouting, probe=no_probe), [])
 
     # Item 2: the network of the side's own evaluator is compared.
     def test_a_network_that_differs_from_the_own_arm_evalfile_is_refused(self):
-        errors = check.preflight(INTERNAL, network="local.nnue", probe=no_probe)
+        errors = pf(INTERNAL, network="local.nnue", probe=no_probe)
         self.assertEqual(errors, ["NEW nnue replay: EvalFile: match RUN\\net.nnue, replay local.nnue"])
 
     def test_a_network_for_a_match_that_bundles_its_network_is_refused(self):
-        errors = check.preflight(EXTERNAL, network="other.nnue", probe=no_probe)
+        errors = pf(EXTERNAL, network="other.nnue", probe=no_probe)
         self.assertEqual(errors, ["Vex nnue replay: EvalFile: match (not set), replay other.nnue"])
 
     def test_a_network_is_allowed_for_the_arm_that_is_not_the_sides_own(self):
         manifest = {"Arguments": vex("Vex", "Hash=64", "Threads=1", "EvalType=Classical")}
-        self.assertEqual(check.preflight(manifest, network="local.nnue", probe=no_probe), [])
+        self.assertEqual(pf(manifest, network="local.nnue", probe=no_probe), [])
 
     # Item 3: launch settings.
     def test_a_vex_side_without_a_working_directory_is_refused(self):
         manifest = {"Arguments": ["-engine", "name=Vex", "cmd=JAVA", "arg=-jar", "arg=v.jar", "proto=uci",
                                   "option.Hash=64", "option.Threads=1", "option.EvalType=NNUE"]}
-        errors = check.preflight(manifest, None, probe=no_probe)
+        errors = pf(manifest, None, probe=no_probe)
         self.assertEqual(errors, ["Vex: the manifest names no working directory (dir=), so the replay would start in the caller's directory"])
 
     def test_a_vex_side_without_a_command_is_refused(self):
         manifest = {"Arguments": ["-engine", "name=Vex", "dir=/run/vex", "proto=uci",
                                   "option.Hash=64", "option.Threads=1", "option.EvalType=NNUE"]}
-        errors = check.preflight(manifest, None, probe=no_probe)
+        errors = pf(manifest, None, probe=no_probe)
         self.assertEqual(errors, ["Vex: the manifest names no command (cmd=), so the replay could not start the engine the match did"])
 
     def test_launch_settings_given_under_each_count_as_explicit(self):
         manifest = {"Arguments": ["-engine", "name=Vex", "proto=uci", "option.Hash=64", "option.Threads=1", "option.EvalType=NNUE",
                                   "-each", "cmd=JAVA", "dir=/run/vex"]}
-        self.assertEqual(check.preflight(manifest, None, probe=no_probe), [])
+        self.assertEqual(pf(manifest, None, probe=no_probe), [])
 
     def test_a_relative_working_directory_is_refused(self):
         manifest = {"Arguments": vex("Vex", "Hash=64", "Threads=1", "EvalType=NNUE")}
         manifest["Arguments"][manifest["Arguments"].index("dir=/run/vex")] = "dir=vex"
-        errors = check.preflight(manifest, None, probe=no_probe)
+        errors = pf(manifest, None, probe=no_probe)
         self.assertEqual(len(errors), 1)
         self.assertIn("not an absolute path", errors[0])
 
@@ -242,7 +252,7 @@ class Preflight(unittest.TestCase):
         manifest = {"Arguments": [*vex("A", "Hash=64", "Threads=1", "EvalType=Classical"),
                                   *vex("B", "hash=64", "threads=1", "evaltype=NNUE", "StrictNnue=true")]}
         self.assertEqual(sorted(check.vex_sides(manifest)), ["A", "B"])
-        errors = check.preflight(manifest, None, replay=fixed_hash_16, probe=no_probe)
+        errors = pf(manifest, None, replay=fixed_hash_16, probe=no_probe)
         self.assertEqual({e.split()[0] for e in errors}, {"A", "B"})
 
     # Item 5: every arm is started once.
@@ -251,31 +261,106 @@ class Preflight(unittest.TestCase):
 
         def record(block, options):
             probed.append((block["dir"], options["EvalType"]))
-            return None
-        self.assertEqual(check.preflight(INTERNAL, None, probe=record), [])
+            return no_probe(block, options)
+        self.assertEqual(pf(INTERNAL, None, probe=record), [])
         self.assertEqual(sorted(probed), [("/run/vex", "Classical")] * 2 + [("/run/vex", "NNUE")] * 2)
 
-    def test_an_arm_that_cannot_start_is_refused_and_named(self):
-        def nnue_arm_exits(block, options):
-            return "exited before readyok" if options["EvalType"] == "NNUE" else None
+    def test_an_own_arm_that_cannot_start_is_refused_and_named(self):
+        def exits(evaluator):
+            return lambda block, options: check.Probed("exited before readyok", None) if options["EvalType"] == evaluator else no_probe(block, options)
+        classical = {"Arguments": vex("Vex", "Hash=64", "Threads=1", "EvalType=Classical")}
+        nnue = {"Arguments": vex("Vex", "Hash=64", "Threads=1", "EvalType=NNUE")}
+        self.assertEqual(pf(classical, None, probe=exits("Classical")), ["Vex classical replay: exited before readyok"])
+        self.assertEqual(pf(nnue, None, probe=exits("NNUE")), ["Vex nnue replay: exited before readyok"])
+
+    def test_the_contrast_arm_of_an_nnue_side_must_start(self):
+        manifest = {"Arguments": vex("Vex", "Hash=64", "Threads=1", "EvalType=NNUE")}
+        refused = pf(manifest, None, probe=lambda b, o: check.Probed("exited before readyok", None) if o["EvalType"] == "Classical" else no_probe(b, o))
+        self.assertEqual(refused, ["Vex classical replay: exited before readyok"])
+
+    def test_the_network_arm_of_a_classical_side_may_be_unavailable_and_is_recorded(self):
+        manifest = {"Arguments": [*vex("A", "Hash=64", "Threads=1", "EvalType=Classical"), *vex("B", "Hash=64", "Threads=1", "EvalType=Classical")]}
+        found = {}
+        probe = lambda b, o: check.Probed("the engine exited with code 2 without answering readyok", None) if o["EvalType"] == "NNUE" else no_probe(b, o)
+        self.assertEqual(pf(manifest, None, probe=probe, found=found), [])
+        self.assertEqual(found["contrast_unavailable"], {s: "the engine exited with code 2 without answering readyok" for s in "AB"})
+        self.assertEqual(found["network_sha256"], {})
+
+    def test_the_network_arm_of_a_classical_side_that_starts_is_used(self):
+        found = {}
         manifest = {"Arguments": vex("Vex", "Hash=64", "Threads=1", "EvalType=Classical")}
-        self.assertEqual(check.preflight(manifest, None, probe=nnue_arm_exits), ["Vex nnue replay: exited before readyok"])
+        self.assertEqual(pf(manifest, None, probe=no_probe, found=found), [])
+        self.assertEqual(found["contrast_unavailable"], {})
+
+    # The network an NNUE side loads is pinned by its SHA-256.
+    def test_an_nnue_side_without_a_pinned_network_is_refused_and_named(self):
+        errors = check.preflight(INTERNAL, None, probe=no_probe)
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("NEW: "), errors)
+        self.assertIn("network_sha256", errors[0])
+
+    def test_no_engine_is_started_for_an_nnue_side_without_a_pin(self):
+        def never(block, options):
+            raise AssertionError("an engine was started")
+        self.assertTrue(check.preflight(INTERNAL, None, probe=never))
+
+    def test_a_malformed_pin_is_refused(self):
+        for bad in ("abc", PIN[:-1], PIN + "0", "g" * 64, ""):
+            errors = check.preflight(INTERNAL, None, probe=no_probe, network_sha256=bad)
+            self.assertEqual(len(errors), 1, bad)
+            self.assertIn("64 hexadecimal digits", errors[0])
+
+    def test_a_pin_in_capitals_is_accepted(self):
+        self.assertEqual(check.preflight(INTERNAL, None, probe=no_probe, network_sha256=PIN.upper()), [])
+
+    def test_an_nnue_side_that_reports_another_network_is_refused_naming_both_hashes(self):
+        errors = pf(INTERNAL, None, probe=lambda b, o: check.Probed(None, OTHER_PIN))
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("NEW nnue replay: "), errors)
+        self.assertIn(PIN, errors[0])
+        self.assertIn(OTHER_PIN, errors[0])
+
+    def test_an_nnue_side_that_reports_no_network_identity_is_refused(self):
+        errors = pf(INTERNAL, None, probe=lambda b, o: check.Probed(None, None))
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("NEW nnue replay: "), errors)
+        self.assertIn("no network identity", errors[0])
+
+    def test_the_hash_each_nnue_own_arm_reported_is_recorded(self):
+        found = {}
+        self.assertEqual(pf(INTERNAL, None, probe=no_probe, found=found), [])
+        self.assertEqual(found["network_sha256"], {"NEW": PIN})
+
+    def test_an_arm_that_ends_before_readyok_is_refused_even_when_it_reported_a_hash(self):
+        errors = pf(INTERNAL, None, probe=lambda b, o: check.Probed("exited before readyok", PIN))
+        self.assertIn("NEW nnue replay: exited before readyok", errors)
+        self.assertEqual(len(errors), 3, errors)  # NEW's two arms and OLD's classical arm; no hash comparison on top
 
     def test_no_engine_is_started_for_a_manifest_that_is_already_refused(self):
         def never(block, options):
             raise AssertionError("an engine was started")
-        self.assertTrue(check.preflight(INTERNAL, None, replay=fixed_hash_16, probe=never))
+        self.assertTrue(pf(INTERNAL, None, replay=fixed_hash_16, probe=never))
 
-    def test_a_classical_match_on_a_jar_without_a_usable_network_is_refused(self):
+    def test_a_classical_match_on_a_jar_without_a_usable_network_passes_with_the_contrast_unavailable(self):
         with tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / "engine.py"
             script.write_text(FAKE_ENGINE, encoding="utf-8")
             manifest = {"Arguments": ["-engine", "name=Vex", f"cmd={sys.executable}", f"arg={script}", "arg=needs_network",
                                       f"dir={tmp}", "proto=uci", "option.Hash=64", "option.Threads=1", "option.EvalType=Classical"]}
-            errors = check.preflight(manifest, None)
+            found = {}
+            self.assertEqual(check.preflight(manifest, None, found=found), [])
+        self.assertEqual(list(found["contrast_unavailable"]), ["Vex"])
+        self.assertIn("readyok", found["contrast_unavailable"]["Vex"])
+
+    def test_an_nnue_match_on_a_jar_whose_network_is_missing_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "engine.py"
+            script.write_text(FAKE_ENGINE, encoding="utf-8")
+            manifest = {"Arguments": ["-engine", "name=Vex", f"cmd={sys.executable}", f"arg={script}", "arg=needs_network",
+                                      f"dir={tmp}", "proto=uci", "option.Hash=64", "option.Threads=1", "option.EvalType=NNUE"]}
+            errors = check.preflight(manifest, None, network_sha256=PIN)
         self.assertEqual(len(errors), 1)
         self.assertTrue(errors[0].startswith("Vex nnue replay: "), errors)
-        self.assertIn("readyok", errors[0])
 
 
 FAKE_ENGINE = '''
@@ -289,6 +374,11 @@ for line in sys.stdin:
         continue
     if words[0] == "uci":
         print("uciok", flush=True)
+    elif words[0] == "setoption" and mode in ("sha", "sha_bundled") and words[-1] == "NNUE":
+        print("info string NNUE network loaded: empyrean.nnue", flush=True)
+        print("info string NNUE network sha256 " + "0123456789abcdef" * 4 + (" (bundled)" if mode == "sha_bundled" else ""), flush=True)
+    elif words[0] == "setoption" and mode == "sha_short":
+        print("info string NNUE network sha256 0123", flush=True)
     elif words[:5] == ["setoption", "name", "EvalType", "value", "NNUE"] and mode == "needs_network":
         sys.exit(1)
     elif words[0] == "isready":
@@ -332,19 +422,26 @@ class FakeEngine(unittest.TestCase):
         return check.search(self.block(mode), {"Hash": "64"}, [("Vex", INITIAL, ("cp", 0), 3)])
 
     def test_an_engine_that_answers_readyok_is_started(self):
-        self.assertIsNone(check.probe(self.block("ok"), {"Hash": "64"}))
+        self.assertEqual(check.probe(self.block("ok"), {"Hash": "64"}), (None, None))
 
     def test_an_engine_that_exits_at_once_is_not_startable(self):
-        self.assertIn("readyok", check.probe(self.block("exits"), {}))
+        self.assertIn("readyok", check.probe(self.block("exits"), {}).reason)
 
     def test_an_engine_that_never_answers_readyok_is_not_startable(self):
-        self.assertIn("readyok", check.probe(self.block("mute"), {}))
+        self.assertIn("readyok", check.probe(self.block("mute"), {}).reason)
 
     def test_an_engine_that_stops_answering_is_given_up_after_the_timeout(self):
-        self.assertIn("within", check.probe(self.block("hangs"), {}, timeout=1))
+        self.assertIn("within", check.probe(self.block("hangs"), {}, timeout=1).reason)
 
     def test_a_command_that_does_not_exist_is_not_startable(self):
-        self.assertIn("cannot start", check.probe({"cmd": "no-such-engine-here", "args": [], "dir": self.tmp.name}, {}))
+        self.assertIn("cannot start", check.probe({"cmd": "no-such-engine-here", "args": [], "dir": self.tmp.name}, {}).reason)
+
+    def test_the_reported_network_hash_is_read_with_and_without_the_bundled_suffix(self):
+        for mode in ("sha", "sha_bundled"):
+            self.assertEqual(check.probe(self.block(mode), {"EvalType": "NNUE"}), (None, PIN), mode)
+
+    def test_a_line_that_is_not_a_sha256_is_no_network_identity(self):
+        self.assertEqual(check.probe(self.block("sha_short"), {"EvalType": "NNUE"}), (None, None))
 
     def test_the_replay_process_does_not_inherit_jvm_option_variables(self):
         leaking = {"JAVA_TOOL_OPTIONS": "-Xmx1m", "_JAVA_OPTIONS": "-Xmx1m", "JDK_JAVA_OPTIONS": "-Xmx1m"}
@@ -376,6 +473,18 @@ class Verdict(unittest.TestCase):
         failing = {"NEW": {"searches": 100, "nnue": 9, "classical": 3}, "OLD": {"searches": 100, "classical": 13, "nnue": 2}}
         self.assertFalse(check.passes(failing, own))
         self.assertFalse(check.passes({"NEW": {"searches": 0, "nnue": 0, "classical": 0}}, {"NEW": "nnue"}))
+
+    def test_a_side_whose_contrast_is_unavailable_passes_on_its_own_evaluator_alone(self):
+        def side(own):
+            return {"searches": 100, "unverifiable": 0, "classical": own, "nnue": None, "contrast_unavailable": "no network"}
+        self.assertTrue(check.passes({"Vex": side(90)}, {"Vex": "classical"}))
+        self.assertFalse(check.passes({"Vex": side(89)}, {"Vex": "classical"}))
+        self.assertFalse(check.passes({"Vex": {**side(0), "searches": 0}}, {"Vex": "classical"}))
+
+    def test_a_side_with_an_unavailable_contrast_does_not_relax_another_side(self):
+        results = {"A": {"searches": 100, "classical": 95, "nnue": None, "contrast_unavailable": "no network"},
+                   "B": {"searches": 100, "nnue": 95, "classical": 30}}
+        self.assertFalse(check.passes(results, {"A": "classical", "B": "nnue"}))
 
 
 class FirstMoves(unittest.TestCase):
@@ -437,6 +546,37 @@ class FirstMoves(unittest.TestCase):
         report = json.loads(out.getvalue()[out.getvalue().index("{"):out.getvalue().rindex("}") + 1])
         self.assertEqual(report["results"]["Vex"], {"searches": 2, "unverifiable": 1, "classical": 1, "nnue": 1})
         self.assertEqual(code, 1)  # one of two games reproduced, which is below 90 percent
+
+    def run_main(self, mode, evaltype, *extra):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "engine.py"
+            script.write_text(FAKE_ENGINE, encoding="utf-8")
+            manifest = Path(tmp) / "args.json"
+            manifest.write_text(json.dumps({"Arguments": [
+                "-engine", "name=Vex", f"cmd={sys.executable}", f"arg={script}", f"arg={mode}", f"dir={tmp}", "proto=uci",
+                "option.Hash=64", "option.Threads=1", f"option.EvalType={evaltype}"]}), encoding="utf-8")
+            pgn = Path(tmp) / "m.pgn"
+            pgn.write_text(game("Vex", "Other", "1. e4 {+0.00/3 0.2s} e5", INITIAL), encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = check.main(["--manifest", str(manifest), "--pgn", str(pgn), *extra])
+        return code, out.getvalue()
+
+    def test_a_classical_side_without_a_network_is_checked_on_its_own_evaluator_and_reports_the_contrast_unavailable(self):
+        code, text = self.run_main("needs_network", "Classical")
+        report = json.loads(text[text.index("{"):text.rindex("}") + 1])
+        self.assertEqual(code, 0)
+        self.assertEqual(report["results"]["Vex"]["classical"], 1)
+        self.assertIsNone(report["results"]["Vex"]["nnue"])
+        self.assertIn("readyok", report["results"]["Vex"]["contrast_unavailable"])
+
+    def test_an_nnue_side_is_refused_without_a_pin_and_prints_the_reported_hash_with_one(self):
+        code, text = self.run_main("sha", "NNUE")
+        self.assertEqual(code, 2)
+        self.assertIn("network_sha256", text)
+        code, text = self.run_main("sha_bundled", "NNUE", "--network-sha256", PIN.upper(), "--preflight-only")
+        self.assertEqual(code, 0)
+        self.assertIn(PIN, text)
 
 
 if __name__ == "__main__":
