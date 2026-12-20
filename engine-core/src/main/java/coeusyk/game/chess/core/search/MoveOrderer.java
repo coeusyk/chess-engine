@@ -33,6 +33,12 @@ public class MoveOrderer {
     // One score vector per active DFS ply. A child order must not overwrite the
     // parent's metadata before the parent reaches its next move.
     private final int[][] scoringBuffers = new int[MAX_SEARCH_PLY][MOVE_BUFFER_SIZE];
+    // Per-instance scratch arrays for exact stable 3-way partition in orderMoves (non-re-entrant).
+    private final int[] posMoves = new int[MOVE_BUFFER_SIZE];
+    private final int[] posScores = new int[MOVE_BUFFER_SIZE];
+    private final int[] zeroMoves = new int[MOVE_BUFFER_SIZE];
+    private final int[] negMoves = new int[MOVE_BUFFER_SIZE];
+    private final int[] negScores = new int[MOVE_BUFFER_SIZE];
 
     int[] scoringBufferForPly(int ply) {
         return scoringBuffers[Math.max(0, Math.min(ply, MAX_SEARCH_PLY - 1))];
@@ -174,18 +180,61 @@ public class MoveOrderer {
             scoringBuffer[i] = scoreMove(board, moves[i], ply, ttMoveInt, killerMoves, historyHeuristic);
         }
 
-        // Insertion sort descending by score.
-        for (int i = 1; i < moveCount; i++) {
-            int score = scoringBuffer[i];
-            int move  = moves[i];
-            int j = i - 1;
-            while (j >= 0 && scoringBuffer[j] < score) {
-                scoringBuffer[j + 1] = scoringBuffer[j];
-                moves[j + 1] = moves[j];
-                j--;
+        sortStableDescending(moves, scoringBuffer, moveCount);
+    }
+
+    /**
+     * Exact stable descending sort matching insertion sort, avoiding O(N^2) shifting of
+     * zero-score quiet moves. Partitions into (> 0), (== 0), and (< 0), insertion-sorting
+     * only the strictly positive and strictly negative slices while preserving relative
+     * order of equal scores (including all zeros).
+     */
+    void sortStableDescending(int[] moves, int[] scores, int count) {
+        int pCount = 0;
+        int zCount = 0;
+        int nCount = 0;
+        for (int i = 0; i < count; i++) {
+            int s = scores[i];
+            int m = moves[i];
+            if (s > 0) {
+                int j = pCount - 1;
+                while (j >= 0 && posScores[j] < s) {
+                    posScores[j + 1] = posScores[j];
+                    posMoves[j + 1] = posMoves[j];
+                    j--;
+                }
+                posScores[j + 1] = s;
+                posMoves[j + 1] = m;
+                pCount++;
+            } else if (s == 0) {
+                zeroMoves[zCount++] = m;
+            } else {
+                int j = nCount - 1;
+                while (j >= 0 && negScores[j] < s) {
+                    negScores[j + 1] = negScores[j];
+                    negMoves[j + 1] = negMoves[j];
+                    j--;
+                }
+                negScores[j + 1] = s;
+                negMoves[j + 1] = m;
+                nCount++;
             }
-            scoringBuffer[j + 1] = score;
-            moves[j + 1] = move;
+        }
+        int out = 0;
+        for (int i = 0; i < pCount; i++) {
+            moves[out] = posMoves[i];
+            scores[out] = posScores[i];
+            out++;
+        }
+        for (int i = 0; i < zCount; i++) {
+            moves[out] = zeroMoves[i];
+            scores[out] = 0;
+            out++;
+        }
+        for (int i = 0; i < nCount; i++) {
+            moves[out] = negMoves[i];
+            scores[out] = negScores[i];
+            out++;
         }
     }
 
