@@ -74,6 +74,67 @@ final class NnueAccumulatorVectorOps {
         }
     }
 
+    /** Fused copy + subtract + add: single read of {@code src} and single write of {@code dst} (quiet moves). */
+    static void copySubAdd(short[] dst, short[] src, int remF, int addF, short[] weights) {
+        int width = src.length;
+        int remBase = remF * width;
+        int addBase = addF * width;
+        int bound = SPECIES.loopBound(width);
+        int i = 0;
+        for (; i < bound; i += SPECIES.length()) {
+            ShortVector v = ShortVector.fromArray(SPECIES, src, i)
+                    .sub(ShortVector.fromArray(SPECIES, weights, remBase + i))
+                    .add(ShortVector.fromArray(SPECIES, weights, addBase + i));
+            v.intoArray(dst, i);
+        }
+        for (; i < width; i++) {
+            dst[i] = (short) (src[i] - weights[remBase + i] + weights[addBase + i]);
+        }
+    }
+
+    /** Fused copy + sub + add + sub: single read of {@code src} and single write of {@code dst} (captures, EP). */
+    static void copySubAddSub(short[] dst, short[] src, int remF1, int addF, int remF2, short[] weights) {
+        int width = src.length;
+        int r1Base = remF1 * width;
+        int aBase = addF * width;
+        int r2Base = remF2 * width;
+        int bound = SPECIES.loopBound(width);
+        int i = 0;
+        for (; i < bound; i += SPECIES.length()) {
+            ShortVector v = ShortVector.fromArray(SPECIES, src, i)
+                    .sub(ShortVector.fromArray(SPECIES, weights, r1Base + i))
+                    .add(ShortVector.fromArray(SPECIES, weights, aBase + i))
+                    .sub(ShortVector.fromArray(SPECIES, weights, r2Base + i));
+            v.intoArray(dst, i);
+        }
+        for (; i < width; i++) {
+            dst[i] = (short) (src[i] - weights[r1Base + i] + weights[aBase + i] - weights[r2Base + i]);
+        }
+    }
+
+    /** Fused copy + sub + add + sub + add: single pass for castling. */
+    static void copySubAddSubAdd(short[] dst, short[] src, int remF1, int addF1, int remF2, int addF2, short[] weights) {
+        int width = src.length;
+        int r1Base = remF1 * width;
+        int a1Base = addF1 * width;
+        int r2Base = remF2 * width;
+        int a2Base = addF2 * width;
+        int bound = SPECIES.loopBound(width);
+        int i = 0;
+        for (; i < bound; i += SPECIES.length()) {
+            ShortVector v = ShortVector.fromArray(SPECIES, src, i)
+                    .sub(ShortVector.fromArray(SPECIES, weights, r1Base + i))
+                    .add(ShortVector.fromArray(SPECIES, weights, a1Base + i))
+                    .sub(ShortVector.fromArray(SPECIES, weights, r2Base + i))
+                    .add(ShortVector.fromArray(SPECIES, weights, a2Base + i));
+            v.intoArray(dst, i);
+        }
+        for (; i < width; i++) {
+            dst[i] = (short) (src[i] - weights[r1Base + i] + weights[a1Base + i]
+                    - weights[r2Base + i] + weights[a2Base + i]);
+        }
+    }
+
     /**
      * Output layer: {@code sum(clamp(us[i], 0, qa) * w[i]) + sum(clamp(them[i], 0, qa) * w[width + i])},
      * exactly equal to {@link NnueEvaluator#dotCreluScalar}, with {@code outWeights} the output weights widened by
