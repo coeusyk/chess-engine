@@ -24,6 +24,18 @@
     "source": "published GitHub release v0.8.1",
     "options": {"Hash": 64, "Threads": 1, "EvalType": "Classical", "OwnBook": false, "SyzygyOnline": false}
   },
+  "vex_profiles": {
+    "empyrean-1-v8": {
+      "name": "Vex",
+      "version": "0.8.1-empyrean-1-v8",
+      "artifact": "vex-v8-e5db07c7-bundled.jar",
+      "sha256": "aa49aa650b5d753ad3b372685d6fc31da8f99ffc885f5dec90ed0eab6eda0c71",
+      "source_commit": "e5db07c7289506002ce59486c43006277ab71f1d",
+      "network_sha256": "490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748",
+      "source": "local build of fix/empyrean-output-layer-v8 with Empyrean I bundled (network SHA-256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748), not published",
+      "options": {"Hash": 64, "Threads": 1, "EvalType": "NNUE", "StrictNnue": true, "OwnBook": false, "SyzygyOnline": false}
+    }
+  },
   "ccrl_reference": "CCRL 40/15 list, computed 2026-12-04 (computerchess.org.uk/ccrl/4040/). Single CPU rows. Conditions: 40 moves in 15 minutes scaled to an i7-4770k, ponder off, general book up to 12 moves, 3-4-5 piece tablebases, 256 or 512 MB hash.",
   "engines": [
     {

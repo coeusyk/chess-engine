@@ -21,6 +21,11 @@ CONFIG = ext.load_config()
 ENGINE = ext.find_engine(CONFIG, "stockfish-19")
 
 
+def no_probe(block, options):
+    """A probe that finds every arm startable and reports the Empyrean pin: no test here starts an engine."""
+    return ext.evaluator_check.Probed(None, CONFIG["vex_profiles"]["empyrean-1-v8"]["network_sha256"])
+
+
 def built(engine=ENGINE, config=CONFIG, **override):
     kw = dict(root="/ext", java="java", vex_jar="/w/vex.jar", games=200, seed=7, tc="5+0.05", concurrency=6,
               pgn_out="/w/m.pgn", openings_file="/w/book.epd")
@@ -171,6 +176,83 @@ class Arguments(unittest.TestCase):
     def test_an_unknown_engine_names_the_known_ones(self):
         with self.assertRaisesRegex(LauncherError, "stockfish-19"):
             ext.find_engine(CONFIG, "nope")
+
+
+class VexProfiles(unittest.TestCase):
+    def test_without_a_profile_vex_is_the_published_classical_baseline(self):
+        self.assertIs(ext.select_vex(CONFIG, None), CONFIG["vex"])
+        self.assertIn("option.EvalType=Classical", built())
+
+    def test_the_empyrean_profile_plays_the_bundled_network_strictly_under_the_same_match_values(self):
+        config = ext.with_vex(CONFIG, "empyrean-1-v8")
+        self.assertEqual(config["vex"]["sha256"], "aa49aa650b5d753ad3b372685d6fc31da8f99ffc885f5dec90ed0eab6eda0c71")
+        self.assertEqual(config["vex"]["source_commit"], "e5db07c7289506002ce59486c43006277ab71f1d")
+        args = built(config=config)
+        vex_side = args[:args.index("name=stockfish-19")]
+        for token in ("option.EvalType=NNUE", "option.StrictNnue=true", "option.Hash=64", "option.Threads=1"):
+            self.assertIn(token, vex_side)
+        self.assertFalse(any(a.startswith("option.EvalFile=") for a in vex_side))  # the network bundled in the jar
+        self.assertIs(CONFIG["vex"], ext.select_vex(CONFIG, None))  # the shared config is not changed
+
+    def test_an_unknown_profile_names_the_known_ones(self):
+        with self.assertRaisesRegex(LauncherError, "empyrean-1-v8"):
+            ext.with_vex(CONFIG, "nope")
+
+    def test_every_built_match_passes_the_identity_check_preflight(self):
+        for config in (CONFIG, ext.with_vex(CONFIG, "empyrean-1-v8")):
+            for engine in CONFIG["engines"]:  # chess22k and Carballo are Java jars too, and must not count as Vex
+                manifest = {"Arguments": built(engine=engine, config=config)}
+                pin = config["vex"].get("network_sha256")
+                self.assertEqual(ext.evaluator_check.preflight(manifest, None, probe=no_probe, network_sha256=pin), [], engine["id"])
+                self.assertEqual(sorted(ext.evaluator_check.vex_sides(manifest)), ["Vex"], engine["id"])
+
+    def test_a_launch_whose_identity_replay_would_differ_is_refused_before_any_game(self):
+        def hash_16(options, evaluator, network):
+            return {**ext.evaluator_check.replay_options(options, evaluator, network), "Hash": "16"}
+        config = ext.with_vex(CONFIG, "empyrean-1-v8")
+        with self.assertRaisesRegex(LauncherError, "Hash: match 64, replay 16"):
+            ext.refuse_unverifiable(built(config=config), config["vex"], replay=hash_16, probe=no_probe)
+
+    def test_a_launch_whose_own_arm_cannot_start_is_refused_before_any_game(self):
+        def own_arm_exits(block, options):
+            return ext.evaluator_check.Probed("exited before readyok", None) if options["EvalType"] == "Classical" else no_probe(block, options)
+        with self.assertRaisesRegex(LauncherError, "Vex classical replay: exited before readyok"):
+            ext.refuse_unverifiable(built(), CONFIG["vex"], probe=own_arm_exits)
+
+    def test_the_classical_baseline_is_not_refused_when_its_network_arm_cannot_start(self):
+        def network_arm_exits(block, options):
+            return ext.evaluator_check.Probed("exited before readyok", None, True) if options["EvalType"] == "NNUE" else no_probe(block, options)
+        ext.refuse_unverifiable(built(), CONFIG["vex"], probe=network_arm_exits)
+
+    def test_the_empyrean_profile_pins_its_network_and_passes_the_pin_to_the_check(self):
+        config = ext.with_vex(CONFIG, "empyrean-1-v8")
+        self.assertEqual(config["vex"]["network_sha256"], "490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748")
+        self.assertNotIn("network_sha256", CONFIG["vex"])
+        ext.refuse_unverifiable(built(config=config), config["vex"], probe=no_probe)
+
+    def test_a_launch_whose_network_differs_from_the_pin_is_refused_before_any_game(self):
+        config = ext.with_vex(CONFIG, "empyrean-1-v8")
+        other = ext.evaluator_check.Probed(None, "f" * 64)
+        with self.assertRaisesRegex(LauncherError, "f{64}"):
+            ext.refuse_unverifiable(built(config=config), config["vex"], probe=lambda b, o: other)
+
+    def test_an_nnue_profile_without_a_pin_is_refused_before_any_game(self):
+        profile = {k: v for k, v in CONFIG["vex_profiles"]["empyrean-1-v8"].items() if k != "network_sha256"}
+        config = ext.with_vex({**CONFIG, "vex_profiles": {"unpinned": profile}}, "unpinned")
+        with self.assertRaisesRegex(LauncherError, "network_sha256"):
+            ext.refuse_unverifiable(built(config=config), config["vex"], probe=no_probe)
+
+    def test_the_vex_side_is_started_from_an_explicit_working_directory_and_command(self):
+        args = built()
+        vex_side = args[:args.index("name=stockfish-19")]
+        self.assertIn("dir=/w", vex_side)  # the folder of the Vex jar
+        self.assertTrue(any(a.startswith("cmd=") for a in vex_side))
+
+    def test_a_match_is_refused_while_a_jvm_option_variable_is_set(self):
+        ext.refuse_jvm_environment({"PATH": "/usr/bin"})
+        for name in ("JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS", "JDK_JAVA_OPTIONS"):
+            with self.assertRaisesRegex(LauncherError, name):
+                ext.refuse_jvm_environment({"PATH": "/usr/bin", name: "-Xmx1g"})
 
 
 if __name__ == "__main__":
