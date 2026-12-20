@@ -2,6 +2,17 @@ name: Release Chess Engine
 
 on:
   workflow_dispatch:
+    inputs:
+      # none: the Classical-only jar. empyrean-1: the same jar with Empyrean I bundled, fetched from the private
+      # location in the EMPYREAN_NETWORK_URL secret and accepted only if its SHA-256 is the one engine-uci/pom.xml pins.
+      # Classical stays the default evaluator in both.
+      network:
+        description: Network to bundle in the jar
+        type: choice
+        options:
+          - none
+          - empyrean-1
+        default: none
 
 concurrency:
   group: release-${{ github.ref }}
@@ -20,6 +31,7 @@ jobs:
       checksum_sha256: ${{ steps.assets.outputs.checksum_sha256 }}
       manifest_sha256: ${{ steps.assets.outputs.manifest_sha256 }}
       notes_sha256: ${{ steps.assets.outputs.notes_sha256 }}
+      network_sha256: ${{ steps.network.outputs.sha256 }}
 
     steps:
       - name: Checkout the selected release tag
@@ -77,8 +89,60 @@ jobs:
             echo "source=$GITHUB_SHA"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Select the network
+        id: network
+        shell: bash
+        env:
+          NETWORK: ${{ inputs.network }}
+        run: |
+          set -euo pipefail
+          case "$NETWORK" in
+            none)
+              echo "sha256=" >> "$GITHUB_OUTPUT"
+              ;;
+            empyrean-1)
+              # The bundling profile's pinned hash, the one the build and BundledNetwork check again.
+              SHA="$(mvn -q -f engine-uci/pom.xml help:evaluate -Dexpression=vex.networkSha256 -DforceStdout -Dvex.networkDir=unused)"
+              if [[ ! "$SHA" =~ ^[0-9a-f]{64}$ ]]; then
+                echo "engine-uci/pom.xml gives no network SHA-256 for the bundled-network profile." >&2
+                exit 1
+              fi
+              echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "Unknown network '$NETWORK'." >&2
+              exit 1
+              ;;
+          esac
+
+      - name: Fetch the Empyrean I network
+        if: steps.network.outputs.sha256 != ''
+        shell: bash
+        env:
+          NETWORK_URL: ${{ secrets.EMPYREAN_NETWORK_URL }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$NETWORK_URL" ]]; then
+            echo "network=empyrean-1 needs the EMPYREAN_NETWORK_URL secret: a private HTTPS location of empyrean-1.nnue." >&2
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/network"
+          # The URL is not trusted for content: the build refuses any file whose SHA-256 is not the pinned one.
+          curl --fail --silent --show-error --location --proto =https --max-filesize 1048576 \
+            --output "$RUNNER_TEMP/network/empyrean-1.nnue" "$NETWORK_URL"
+
       - name: Build and verify all modules
-        run: mvn -B clean verify
+        shell: bash
+        env:
+          NETWORK_SHA256: ${{ steps.network.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$NETWORK_SHA256" ]]; then
+            # Fails at validate, before any test, if the file is missing or is not the pinned network.
+            mvn -B clean verify -Dvex.networkDir="$RUNNER_TEMP/network"
+          else
+            mvn -B clean verify
+          fi
 
       - name: Run the CI regression groups
         run: |
@@ -91,23 +155,67 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ steps.release.outputs.version }}
+          NETWORK_SHA256: ${{ steps.network.outputs.sha256 }}
         run: |
           set -euo pipefail
+          fail() { echo "$*" >&2; exit 1; }
           JAR="engine-uci/target/engine-uci-${VERSION}.jar"
           test -s "$JAR"
           unzip -p "$JAR" META-INF/MANIFEST.MF | tr -d '\r' | grep -Fxq 'Main-Class: coeusyk.game.chess.uci.UciApplication'
-          jar tf "$JAR" | grep -Fxq 'coeusyk/game/chess/uci/UciApplication.class'
-          jar tf "$JAR" | grep -Fxq 'coeusyk/game/chess/core/search/Searcher.class'
+          ENTRIES="$(unzip -Z1 "$JAR")"
+          for ENTRY in coeusyk/game/chess/uci/UciApplication.class coeusyk/game/chess/core/search/Searcher.class \
+                       META-INF/LICENSE META-INF/NOTICE META-INF/licenses/LGPL-2.1.txt META-INF/licenses/SLF4J-MIT.txt; do
+            grep -Fxq "$ENTRY" <<< "$ENTRIES" || fail "$JAR has no $ENTRY"
+          done
+          if [[ -n "$NETWORK_SHA256" ]]; then
+            for ENTRY in nnue/empyrean-1.nnue nnue/Empyrean-1-MIT.txt; do
+              grep -Fxq "$ENTRY" <<< "$ENTRIES" || fail "$JAR has no $ENTRY"
+            done
+            BUNDLED="$(unzip -p "$JAR" nnue/empyrean-1.nnue | sha256sum | cut -d' ' -f1)"
+            [[ "$BUNDLED" == "$NETWORK_SHA256" ]] || fail "$JAR bundles a network with SHA-256 $BUNDLED, not $NETWORK_SHA256"
+          elif grep -q '^nnue/' <<< "$ENTRIES"; then
+            fail "$JAR carries nnue/ entries although no network was selected"
+          fi
           echo "path=$JAR" >> "$GITHUB_OUTPUT"
 
+      # Two fresh engines: one on the defaults, one asked for NNUE. Classical must be the default and must not load a
+      # network. An explicit NNUE request must load exactly the selected network, or end with status 2 when none is
+      # bundled, and never fall back to Classical.
       - name: Smoke-test the UCI protocol
+        shell: bash
         env:
           JAR: ${{ steps.jar.outputs.path }}
+          NETWORK_SHA256: ${{ steps.network.outputs.sha256 }}
         run: |
           set -euo pipefail
-          printf 'uci\nisready\nquit\n' | timeout 30s java -jar "$JAR" > "$RUNNER_TEMP/uci-smoke.log"
-          grep -Fxq 'uciok' "$RUNNER_TEMP/uci-smoke.log"
-          grep -Fxq 'readyok' "$RUNNER_TEMP/uci-smoke.log"
+          fail() { echo "$*" >&2; exit 1; }
+          session() {
+            { printf '%s\n' "$@"; sleep 4; echo quit; } | timeout 30s java --add-modules jdk.incubator.vector -jar "$JAR" 2>&1
+          }
+          DEFAULT="$(session uci isready 'position startpos' 'go depth 2')"
+          echo "$DEFAULT"
+          grep -Fxq 'uciok' <<< "$DEFAULT" || fail "no uciok"
+          grep -Fxq 'readyok' <<< "$DEFAULT" || fail "no readyok"
+          grep -Fxq 'option name EvalType type combo default Classical var Classical var NNUE' <<< "$DEFAULT" \
+            || fail "Classical is not the default evaluator"
+          grep -q '^bestmove ' <<< "$DEFAULT" || fail "no bestmove on the defaults"
+          if grep -q 'NNUE network loaded' <<< "$DEFAULT"; then fail "the defaults loaded a network"; fi
+          set +e
+          NNUE="$(session uci 'setoption name EvalType value NNUE' isready 'position startpos' 'go depth 2')"
+          STATUS=$?
+          set -e
+          echo "$NNUE"
+          if [[ -n "$NETWORK_SHA256" ]]; then
+            [[ $STATUS -eq 0 ]] || fail "EvalType=NNUE ended with status $STATUS"
+            grep -Fxq "info string NNUE network sha256 $NETWORK_SHA256 (bundled)" <<< "$NNUE" \
+              || fail "EvalType=NNUE did not load the bundled network $NETWORK_SHA256"
+            grep -Fxq 'readyok' <<< "$NNUE" || fail "no readyok with EvalType=NNUE"
+            grep -q '^bestmove ' <<< "$NNUE" || fail "no bestmove with EvalType=NNUE"
+          else
+            [[ $STATUS -eq 2 ]] || fail "EvalType=NNUE on a jar without a network ended with status $STATUS, not 2"
+            grep -q '^info string NNUE network unavailable' <<< "$NNUE" || fail "no reason for the refused NNUE request"
+            if grep -q '^bestmove ' <<< "$NNUE"; then fail "the refused NNUE request played a move"; fi
+          fi
 
       - name: Extract release notes from CHANGELOG.md
         env:
@@ -137,6 +245,7 @@ jobs:
           VERSION: ${{ steps.release.outputs.version }}
           SOURCE: ${{ steps.release.outputs.source }}
           JAR: ${{ steps.jar.outputs.path }}
+          NETWORK_SHA256: ${{ steps.network.outputs.sha256 }}
         run: |
           python3 - <<'PYTHON'
           import hashlib
@@ -163,6 +272,7 @@ jobs:
               "minimum_java_version": 21,
               "artifact": jar_name,
               "sha256": jar_digest,
+              "network_sha256": os.environ.get("NETWORK_SHA256") or None,
           }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               for key, path in {
@@ -219,6 +329,7 @@ jobs:
           CHECKSUM_SHA256: ${{ needs.build.outputs.checksum_sha256 }}
           MANIFEST_SHA256: ${{ needs.build.outputs.manifest_sha256 }}
           NOTES_SHA256: ${{ needs.build.outputs.notes_sha256 }}
+          NETWORK_SHA256: ${{ needs.build.outputs.network_sha256 }}
         run: |
           python3 - <<'PYTHON'
           import hashlib
@@ -245,6 +356,8 @@ jobs:
               require(re.fullmatch(r"[0-9a-f]{40}", source), "Invalid source commit")
               version = tag[1:]
               jar_name = f"engine-uci-{version}.jar"
+              network = os.environ.get("NETWORK_SHA256") or None
+              require(network is None or re.fullmatch(r"[0-9a-f]{64}", network), "Invalid network digest")
               directory = pathlib.Path(os.environ["ASSET_DIR"])
               expected = {
                   jar_name: os.environ["JAR_SHA256"],
@@ -263,7 +376,7 @@ jobs:
               require(manifest == {
                   "version": version, "tag": tag, "source_commit": source,
                   "minimum_java_version": 21, "artifact": jar_name,
-                  "sha256": expected[jar_name],
+                  "sha256": expected[jar_name], "network_sha256": network,
               }, "Manifest does not match the selected tag, source, and JAR")
               notes = (directory / "release-notes.md").read_text(encoding="utf-8")
               require(notes.startswith(f"## [{version}]") and len(notes.splitlines()) >= 3, "Invalid release notes")
@@ -323,7 +436,7 @@ jobs:
                   for asset in assets:
                       if asset["name"] == f"release-manifest-{manifest['version']}.json":
                           previous = json.loads(api(f"{repo}/releases/assets/{asset['id']}", binary=True))
-                          require(all(previous.get(k) == manifest[k] for k in ("version", "tag", "source_commit", "minimum_java_version", "artifact")), "Existing draft has different source provenance")
+                          require(all(previous.get(k) == manifest[k] for k in ("version", "tag", "source_commit", "minimum_java_version", "artifact", "network_sha256")), "Existing draft has different source provenance")
                   require_draft(repo, release_id, tag)
                   verify_tag(repo, manifest)
                   api(f"{repo}/releases/{release_id}", "PATCH", {"name": f"Vex Chess Engine {tag}", "body": notes})

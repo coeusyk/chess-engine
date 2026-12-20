@@ -39,6 +39,28 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- Every jar carries the GPL-3.0 text, the NOTICE and the licence texts of the shaded libraries. -->
+            <resource>
+                <directory>${project.basedir}/..</directory>
+                <includes>
+                    <include>LICENSE</include>
+                    <include>NOTICE</include>
+                </includes>
+                <targetPath>META-INF</targetPath>
+            </resource>
+            <resource>
+                <directory>${project.basedir}/../licenses</directory>
+                <includes>
+                    <include>SLF4J-MIT.txt</include>
+                    <include>LGPL-2.1.txt</include>
+                </includes>
+                <targetPath>META-INF/licenses</targetPath>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -86,7 +108,8 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.5.1</version>
+                <!-- 3.5.3 is the first version whose output is reproducible (maven-artifact-plugin check-buildplan). -->
+                <version>3.6.0</version>
                 <executions>
                     <execution>
                         <phase>package</phase>
@@ -104,6 +127,16 @@
                                 </transformer>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                             </transformers>
+                            <filters>
+                                <!-- SLF4J's MIT text would sit at META-INF/LICENSE.txt and read as the jar's own licence. The
+                                     same text is packaged as META-INF/licenses/SLF4J-MIT.txt and named in META-INF/NOTICE. -->
+                                <filter>
+                                    <artifact>org.slf4j:slf4j-api</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/LICENSE.txt</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
                             <createDependencyReducedPom>false</createDependencyReducedPom>
                         </configuration>
                     </execution>
@@ -176,6 +209,14 @@
                         <directory>${vex.networkDir}</directory>
                         <includes>
                             <include>empyrean-1.nnue</include>
+                        </includes>
+                        <targetPath>nnue</targetPath>
+                    </resource>
+                    <!-- The network's own licence travels beside it, so the plain build's nnue/** exclude drops both. -->
+                    <resource>
+                        <directory>${project.basedir}/../licenses</directory>
+                        <includes>
+                            <include>Empyrean-1-MIT.txt</include>
                         </includes>
                         <targetPath>nnue</targetPath>
                     </resource>

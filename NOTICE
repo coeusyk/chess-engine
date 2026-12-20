@@ -1,0 +1,34 @@
+Vex chess engine
+
+Vex is distributed under the GNU General Public License, version 3. The full
+text is in LICENSE, and in META-INF/LICENSE inside an engine-uci jar.
+
+The engine-uci jar also contains the third-party software below. Each part
+keeps its own licence. Inside a jar, the SLF4J and Logback licence texts are
+under META-INF/licenses/.
+
+SLF4J API 2.0.16
+  Copyright (c) 2004-2022 QOS.ch Sarl (Switzerland). All rights reserved.
+  MIT licence: licenses/SLF4J-MIT.txt
+  Source: https://github.com/qos-ch/slf4j (tag v_2.0.16), and
+  slf4j-api-2.0.16-sources.jar on Maven Central.
+
+Logback classic and Logback core 1.4.14
+  Copyright (C) 1999-2023, QOS.ch. All rights reserved.
+  Logback's source files offer it under the Eclipse Public License v1.0 or,
+  at the licensee's choice, the GNU Lesser General Public License version 2.1.
+  Vex uses Logback under the GNU Lesser General Public License version 2.1:
+  licenses/LGPL-2.1.txt
+  Source: https://github.com/qos-ch/logback (tag v_1.4.14), and
+  logback-classic-1.4.14-sources.jar and logback-core-1.4.14-sources.jar on
+  Maven Central.
+
+Empyrean I network (only in a jar built with -Dvex.networkDir, where it is
+nnue/empyrean-1.nnue and its licence is nnue/Empyrean-1-MIT.txt)
+  Copyright (c) 2026 coeusyk
+  MIT licence: licenses/Empyrean-1-MIT.txt
+  SHA-256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748
+  Empyrean I (stored name vex-own-1) was trained by the Vex project with the
+  bullet trainer (MIT, Copyright (c) 2023 Jamie Whiting) on evaluations from
+  the Lichess evaluations database (CC0 1.0), which were produced with
+  Stockfish. Neither bullet nor Stockfish is part of Vex or of any Vex jar.
