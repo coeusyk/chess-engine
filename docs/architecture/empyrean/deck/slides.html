@@ -6,7 +6,7 @@
 <div class="status3">
 <div class="stat"><div class="k">Research result</div><div class="v">Gained +{{m_c.elo}} Elo over Classical in self-play</div></div>
 <div class="stat"><div class="k">Production qualification</div><div class="v"><span class="fail">FAIL</span> Tactical and peak-memory gates failed as registered</div></div>
-<div class="stat"><div class="k">Default evaluator</div><div class="v">Classical, unchanged</div></div>
+<div class="stat"><div class="k">Default evaluator</div><div class="v">Classical, unchanged. Empyrean I is optional in {{rel.tag}}</div></div>
 </div>
 <div class="foot" style="margin-top:auto">The +{{m_c.elo}} Elo is self-play against Vex's own Classical evaluator and is not strength against other engines. A later candidate, V8, was also measured against two external engines (kind (g2), slide 19): {{ex.x1.games}} games each, not a rating.</div>
 </section>
@@ -52,7 +52,7 @@
 <section class="slide tight">
 <div class="sec"><span>System architecture</span><span><span class="kind">STRUCTURE</span>No numbers of strength</span></div>
 <div class="body"><div class="fig arch">{{arch}}</div></div>
-<div class="foot">Offline training uses a GPU. Run time is Java on the CPU with no GPU. The bundled-network loader and the hand-over of KPK and bare-king endings to Classical's evaluator exist only on an unmerged branch, not on develop.</div>
+<div class="foot">Offline training uses a GPU. Run time is Java on the CPU with no GPU. The bundled-network loader and the hand-over of KPK and bare-king endings to Classical's evaluator are on develop and in the {{rel.tag}} release jar. Empyrean I is optional there and Classical is the default.</div>
 </section>
 
 <section class="slide">
@@ -164,7 +164,7 @@
 <div class="sec"><span>Reliability investigation: endgames</span><span><span class="kind">KIND (e)</span>Record-only, no behaviour change</span></div>
 <h1 style="font-size:30px;margin:6px 0 2px">Bare-king endings: only Classical's score rises toward the edge</h1>
 <div class="body"><div class="fig f9">{{fig:fig-f9-mop-up}}</div></div>
-<div class="foot">Static scores through the unchanged develop jar, {{mu.KQK.n}} positions per ending, seed {{mu.seed}}. Explains the failed simple mates (kind (d)); not a result of play. Source: 2026-12-18-empyrean-1-mop-up-reuse.md, gradient.json. What followed: the mop-up reuse became Classical's evaluation in the bare-king endings on an unmerged branch (kind (f), slides 17 and 18).</div>
+<div class="foot">Static scores through the unchanged develop jar, {{mu.KQK.n}} positions per ending, seed {{mu.seed}}. Explains the failed simple mates (kind (d)); not a result of play. Source: 2026-12-18-empyrean-1-mop-up-reuse.md, gradient.json. What followed: the mop-up reuse became Classical's evaluation in the bare-king endings on a branch that was later merged (kind (f), slides 17 and 18).</div>
 </section>
 
 <section class="slide tight">
@@ -184,7 +184,7 @@
 <div class="sec"><span>Reliability fixes: gates</span><span><span class="kind">KIND (f)</span>Unmerged branch, no match played</span></div>
 <h1 style="font-size:30px;margin:6px 0 2px">Three failed gates now pass on the candidates, two gates fail</h1>
 <div class="body"><div class="fig f11">{{fig:fig-f11-fix-gates}}</div></div>
-<div class="foot">Registered rules, unchanged. Candidates {{rf.cand_a}} (A) and {{rf.cand_c}} (C) are on a local branch and not merged. Tactics and step 4 memory fail; simple mates, KPK and the endgame assessment pass. Sources: 2026-12-19-empyrean-1-reliability-fixes.md, summary.json.</div>
+<div class="foot">Registered rules, unchanged. Candidates {{rf.cand_a}} (A) and {{rf.cand_c}} (C) were on a local branch, not merged at the time. Tactics and step 4 memory fail; simple mates, KPK and the endgame assessment pass. Sources: 2026-12-19-empyrean-1-reliability-fixes.md, summary.json.</div>
 </section>
 
 <section class="slide tight">
@@ -226,18 +226,18 @@
 </section>
 
 <section class="slide">
-<div class="sec"><span>What remains for adoption</span><span><span class="kind">DECISIONS</span>Owner decisions</span></div>
+<div class="sec"><span>Adoption: decided and open</span><span><span class="kind">DECISIONS</span>Owner decisions, 2026-12-20</span></div>
 <div class="rule"></div>
-<h1>What remains is decisions, not research</h1>
+<h1>Released as optional; gates stay failed</h1>
 <div class="body top"><div class="col"><table class="tbl">
-<tr><td>Merge production PR {{pr.prod}}: the V8 candidate as an opt-in evaluator, Classical the default</td><td class="r"><span class="na">OPEN, NOT MERGED</span></td></tr>
-<tr><td>Approve, amend or reject the proposed resource contract and tactical policy</td><td class="r"><span class="na">PROPOSED</span></td></tr>
-<tr><td>Accept +{{mem.v8}} MiB as a memory budget, or not (the registered rule failed)</td><td class="r"><span class="na">UNDECIDED</span></td></tr>
-<tr><td>Licence of the network file, release route, notice wording and authorization to distribute</td><td class="r"><span class="na">UNDECIDED</span></td></tr>
-<tr><td>The default evaluator ({{rm.537}}). Recommendation: {{adopt.opt}}, an optional evaluator with Classical as the default</td><td class="r"><span class="na">PENDING</span></td></tr>
+<tr><td>Option B chosen: an optional evaluator, Classical the default. PR {{pr.prod}} merged into develop as {{pr.prod_sha}} ({{pr.harness}} and {{pr.dist}} after it)</td><td class="r"><span class="na">MERGED</span></td></tr>
+<tr><td>Vex {{rel.tag}} published with Empyrean I bundled; <code>EvalType=NNUE</code> selects it</td><td class="r"><span class="na">RELEASED</span></td></tr>
+<tr><td>+{{mem.v8}} MiB peak memory accepted for optional use as a trade-off ({{rm.535}})</td><td class="r"><span class="fail">RULE STAYS FAILED</span></td></tr>
+<tr><td>{{ap.m60}} and {{ap.src3}} accepted for optional use only; replacement thresholds not approved ({{rm.533}})</td><td class="r"><span class="fail">GATE STAYS FAILED</span></td></tr>
+<tr><td>The default evaluator ({{rm.537}})</td><td class="r"><span class="na">DEFERRED</span></td></tr>
 </table>
-<p class="sec2" style="font-size:16px;margin-top:12px">The recommendation is for the owner's decision and is not a decision. A default would also need the {{ap.m60}} defect fixed (a forced mate in 3 given away), which needs its own authorization ({{rm.533}}). It would also need qualification evidence that does not exist yet: matches with more than one thread and above 20+0.2 and, if the tactical policy is approved, positions no experiment has used.</p></div></div>
-<div class="foot">Sources: 2026-12-20-empyrean-1-adoption-recommendation.md, 2026-12-20-empyrean-1-adoption-policies.md, 2026-12-20-empyrean-1-distribution-readiness.md. The documentation pull request {{pr.docs}} carries these records.</div>
+<p class="sec2" style="font-size:16px;margin-top:12px">Classical remains the default. A default would also need the {{ap.m60}} defect fixed and matches with more than one thread and above 20+0.2. The weights are GPL-3.0 like Vex. A second-drive copy of the recovery folder exists, and an off-machine copy remains recommended. Next work, planned and not started: {{rm.545}} (throughput) and {{rm.546}} (successor data research).</p></div></div>
+<div class="foot">Sources: 2026-12-20-empyrean-1-adoption-recommendation.md, 2026-12-20-empyrean-1-adoption-policies.md, 2026-12-20-empyrean-1-distribution-readiness.md. The release and merge commits are not in a committed record: the benchmark report's number index marks them as supplied.</div>
 </section>
 
 <section class="slide">
@@ -246,7 +246,7 @@
 <h1>What these results do not show</h1>
 <div class="body top"><div class="col small"><ul>
 <li>A rating, or strength against engines other than {{ex.engine1}} and {{ex.engine2}}. Only the V8 candidate was measured against them: {{ex.x1.games}} games each at {{ex.tc}}, one thread.</li>
-<li>Any Elo for a production build on develop. No match was played on develop; the V8 matches apply to its jar only.</li>
+<li>Any Elo for a production build on develop or for the released jar. No match was played on develop, and none of these records is a match of the release jar; the V8 matches apply to its jar only.</li>
 <li>That Empyrean I is stronger or weaker than the Leorik network. The matches are separate.</li>
 <li>The network's own share of the V8 results: the candidate also changes razoring, KPK and bare-king endings, and the baseline jar is an earlier build.</li>
 <li>Longer time controls, several threads, or a second training run.</li>
@@ -261,7 +261,7 @@
 <section class="slide">
 <div class="sec"><span>Roadmap</span><span><span class="kind">ROADMAP</span>Status as of 2026-12-20</span></div>
 <div class="body"><div class="fig">{{roadmap}}</div></div>
-<div class="foot">Statuses come from committed records. Future research is not committed and has no issue or date. The three matches are measured, the tactical gate and the peak-memory rule failed as registered, and production PR {{pr.prod}} is open and not merged. The default decision is pending, with a recommendation written.</div>
+<div class="foot">Statuses come from committed records, except the release, merge and next-work facts, which were read from GitHub. Future research is not committed and has no issue or date. The three matches are measured, the tactical gate and the peak-memory rule failed as registered and stay failed, and production PR {{pr.prod}} is merged. Vex {{rel.tag}} is released with Empyrean I as an optional evaluator and Classical as the default. The default decision is deferred.</div>
 </section>
 
 <section class="slide">
@@ -274,8 +274,8 @@
 <ul>
 <li>Recipe in six steps: fetch, prepare, build, train, qualify, offline gate. Training again gives different weights.</li>
 <li>Data {{fon.cc0}}. Trainer bullet, MIT, run on the training machine only.</li>
-<li>The network is neither committed nor distributed. Its distribution terms are not decided.</li>
-<li>Both copies are on one computer and nothing has been copied off it.</li>
+<li>The network and its float weights (<span class="m">raw.bin</span>) are committed under <span class="m">networks/empyrean-1/</span> and bundled in the {{rel.tag}} jar. The weights are GPL-3.0, like Vex.</li>
+<li>A verified copy of the recovery folder is on a second physical NVMe drive of the same machine. It protects against one drive failing, not against losing the machine. An off-machine copy remains recommended.</li>
 </ul></div></div>
 <div class="foot">Records: docs/engineering/investigations/2026-12-17-first-own-network.md and its data folder, docs/architecture/research/nnue/empyrean-1.md, the qualification report. The benchmark report lists every record hash.</div>
 </section>

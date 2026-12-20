@@ -734,7 +734,18 @@ def build_g_facts():
     # status statements
     tx('adopt.opt', 'option B', AR, 'Introduce Empyrean I as an optional evaluator (option B)')
     tx('pr.prod', '#541', AR, 'Merge PR #541')
-    fact('pr.docs', '#542', '(no committed record: supplied with the task, GitHub state read once)', 'documentation PR that carries these records', 'supplied')
+    tx('pr.prod_sha', 'ea4ea189', AR, 'merged into develop as `ea4ea189`')
+    sup = '(no committed record: supplied with the update of 2026-12-20, GitHub state read once)'
+    fact('rel.tag', 'v0.9.0', sup, 'GitHub release published 2026-12-20', 'supplied')
+    fact('rel.commit', 'd6e7c94d', sup, 'master commit that carries the tag v0.9.0', 'supplied')
+    fact('rel.jar', 'engine-uci-0.9.0.jar', sup, 'release asset that bundles Empyrean I at nnue/empyrean-1.nnue', 'supplied')
+    fact('rel.jar_sha', 'edd825ba', sup, 'first 8 hex digits of the SHA-256 of engine-uci-0.9.0.jar', 'supplied')
+    fact('pr.harness', '#543', sup, 'pull request: evaluator check in the match harness, merged as af49ef2b', 'supplied')
+    fact('pr.harness_sha', 'af49ef2b', sup, 'merge commit of the match harness evaluator check', 'supplied')
+    fact('pr.dist', '#544', sup, 'pull request: distribution of the network, merged as a2955e28', 'supplied')
+    fact('pr.dist_sha', 'a2955e28', sup, 'merge commit of the distribution pull request', 'supplied')
+    fact('rm.545', '#545', sup, 'planned next work: throughput, not started', 'supplied')
+    fact('rm.546', '#546', sup, 'planned next work: successor data research, not started', 'supplied')
     tx('ap.m60', 'mates-60', AP, 'The failure is `mates-60`')
     tx('ap.src3', 'src-3', AP, '`src-3` and `src-35` budget misses')
 
@@ -1461,7 +1472,7 @@ def fig_f11():
     out.append(T(340, yb + 8, 'No marker: the record gives no verdict for that cell, or it was not run.', 12, SEC))
     out.append(T(32, yb + 32, 'Two gates fail on candidate C: the tactical gate (mates in 3 or less) and the step 4 memory rule. No match was played.', 13, TEXT, 'start', 'bold'))
     out.append(T(32, yb + 50, 'The playing strength of candidates A and C is not measured.', 13, TEXT))
-    cap = (f'Registered rules unchanged. Develop is the registered result of 2026-12-18. Candidate A, {ca}, and candidate C, {cc}, are on the local branch fix/empyrean-reliability, not merged. '
+    cap = (f'Registered rules unchanged. Develop is the registered result of 2026-12-18. Candidate A, {ca}, and candidate C, {cc}, were on the local branch fix/empyrean-reliability, not merged at the time. '
            f'Candidate A\'s simple mates, KPK and endgame cells come from the jar of the same engine code that the report names. Step 4 ran once, on C. '
            f'The memory cell for develop is a measurement of the earlier production jar made afterwards, not a registered gate result. '
            f'Sources: {RFS.replace(INV, "")}, {RF.replace(INV, "")}.')
@@ -1658,7 +1669,7 @@ def fig_f13():
         out.append(T(928, yy, res, 13, TEXT, 'end', 'bold'))
     yb = y + 28 + 4 * 28 + 12
     out.append(T(32, yb, 'The rule failed as registered and no rule has been replaced.', 13, TEXT, 'start', 'bold'))
-    out.append(T(32, yb + 18, 'Whether to accept the cost is a budget decision for the owner.', 13, TEXT, 'start', 'bold'))
+    out.append(T(32, yb + 18, 'The owner accepted the cost for optional use. The rule stays failed.', 13, TEXT, 'start', 'bold'))
     yb += 18
     cap = (f'Peak working set at depth 13, one thread, Hash {F("g.h64")}, median of three runs, in MiB more than Classical on the same jar. Candidate C ({F("mem.c_commit")}) and the V8 '
            f'candidate ({F("mem.v8_commit")}) were measured in one session on native Windows through step 4\'s own scripts: C {F("mem.c.nnue")} against {F("mem.c.cls")}, V8 {F("mem.v8.nnue")} '
@@ -1817,7 +1828,7 @@ def build_roadmap(compact=False):
                                + T(32, 94, fill(data['sub']), 13, SEC))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W2} {H}" width="{W2}" height="{H}" role="img" '
             f"font-family='{FONT}'>\n<title>Empyrean: Development Roadmap</title>\n"
-            f'<desc>Three columns: completed research, the active milestone Empyrean: Ascension with its five issues and their statuses, and future network improvement research that is not committed and has no date.</desc>\n'
+            f'<desc>Three columns: completed research, the active milestone Empyrean: Ascension with its issues and their statuses, and the planned next work, and future network improvement research that is not committed and has no date.</desc>\n'
             f'{R(0, 0, W2, H, SURF, 6)}\n{head}\n' + '\n'.join(out) + '\n</svg>\n')
 
 
@@ -1923,23 +1934,25 @@ def build_report():
     A(f'<p class="lab">Vex chess engine, Empyrean family</p><div class="rule"></div><h1>Empyrean: Benchmark Report</h1>'
       f'<p class="sec">Every number here is drawn from a committed record named in the tables and in the number index at the end. '
       f'Records are as of {AS_OF}. Regenerate with <code>python build.py</code> and verify with <code>python build.py --check</code>.</p>')
-    A('<div class="panel"><p><strong>Status.</strong> Classical remains the default evaluator. Empyrean I is a research result. '
-      'The production qualification on current develop failed registered gates (missed mates, simple mates, the endgame assessment and, '
-      f'on an unmerged branch, KPK compatibility). On develop the {F("q.matches")} approved matches were not played. '
+    A(f'<div class="panel"><p><strong>Status.</strong> Classical remains the default evaluator. Empyrean I is released as an optional evaluator in Vex {F("rel.tag")}, selected with <code>EvalType=NNUE</code>. '
+      'The production qualification on develop, as it stood on 2026-12-18, failed registered gates (missed mates, simple mates, the endgame assessment and, '
+      f'on a branch that was not merged at the time, KPK compatibility). On develop the {F("q.matches")} approved matches were not played. '
       f'The owner accepted the qualification result on {DECISION_DATE} and decided that neither KPK variant goes to production. '
       'The three reliability investigations that followed explained several of the failures (kind e). '
-      f'Two candidate builds on an unmerged branch ({F("rf.cand_a")}, {F("rf.cand_c")}) were then gated again (kind f): the simple mates, the KPK cases and the endgame assessment pass, '
+      f'Two candidate builds on a branch that was not merged at the time ({F("rf.cand_a")}, {F("rf.cand_c")}) were then gated again (kind f): the simple mates, the KPK cases and the endgame assessment pass, '
       f'the tactical gate still fails ({F("rf.tac.C.missed")} mates in 3 or less still missed on candidate C, {F("q.re_short")} on develop), and step 4, run for the first time, '
       f'fails its peak memory rule ({F("rf.s4.peak")} MiB more than Classical against a limit of {F("rf.s4.lim_peak")}; develop\'s network path measures {F("rf.s4.peak_dev")}). '
       f'A later candidate, V8 (commit {F("g.commit")}, bundled jar {F("g.jar")}), reduces that excess to {F("mem.v8")} MiB (the C build {F("mem.c_commit")}: {F("mem.c")} in the same session) against {F("mem.lim")} MiB, which still fails, and was then measured in three matches (kind g). '
       f'In self-play against Classical on the same jar it scored +{F("m_g.elo")} Elo ({F("m_g.elo_lo")} to {F("m_g.elo_hi")}); that match was void by its frozen check and is accepted through a documented protocol deviation. '
       f'Against chess22k 1.14 and Carballo 1.8 it scored more than the v0.8.1 baseline did, by {F("ex.both.d")} points per game over {F("ex.both.n")} opening pairs (interval {F("ex.both.d_lo")} to {F("ex.both.d_hi")}). '
       'These are informational measurements and waive no failed gate. Self-play Elo is relative to Vex\'s own evaluator and is not strength against other engines. '
-      f'The tactical gate and the peak-memory rule failed as registered. Replacement policies are proposed and await the owner. The recommendation, for the owner\'s decision, is {F("adopt.opt")}: '
-      f'an optional evaluator with Classical as the default. The production pull request {F("pr.prod")} is open and not merged.</p></div>')
+      f'The tactical gate and the peak-memory rule failed as registered and stay failed. On {AS_OF} the owner chose {F("adopt.opt")}: an optional evaluator with Classical as the default. '
+      f'The owner accepted the {F("mem.v8")} MiB peak-memory cost for optional use as a product trade-off, which does not pass the rule, and accepted {F("ap.m60")} and {F("ap.src3")} as known practical tactical weaknesses for optional use only. '
+      f'The proposed replacement tactical thresholds were not approved. The production pull request {F("pr.prod")} was merged into develop as {F("pr.prod_sha")}, the match harness evaluator check {F("pr.harness")} and the distribution pull request {F("pr.dist")} were merged after it, '
+      f'and Vex {F("rel.tag")} was published on {AS_OF} with Empyrean I bundled in the jar. The tactical weakness ({F("rm.533")}), the memory rule ({F("rm.535")}) and the default decision ({F("rm.537")}, deferred) remain open issues.</p></div>')
     A('<nav><a href="#board">Status board</a><a href="#a">Kind (a)</a><a href="#b">Kind (b)</a><a href="#c">Kind (c)</a><a href="#both">Both matches</a>'
       '<a href="#d">Kind (d)</a><a href="#e">Kind (e)</a><a href="#f">Kind (f)</a><a href="#g">Kind (g)</a><a href="#limits">Limits</a><a href="#records">Records</a><a href="#index">Number index</a></nav>')
-    A(f'<h2 id="board">Status board as of {AS_OF}</h2><p>Each line states what the committed records support and nothing more. A neutral marker is not a pass.</p>')
+    A(f'<h2 id="board">Status board as of {AS_OF}</h2><p>Each line states what the committed records support and nothing more, except the release, merge and next-work facts, which have no committed record and are marked as supplied in the number index. A neutral marker is not a pass.</p>')
     A(table(['Item', 'State', 'What the records say'], [
         ['External measurements (g2)', status_word('MEASURED'),
          f'Both registered matches were played and are valid: {F("ex.engine1")} and {F("ex.engine2")}, {F("ex.x1.games")} games each at {F("ex.tc")}. The registered paired rule over both opponents is met: '
@@ -1947,24 +1960,35 @@ def build_report():
         ['Internal match (g1)', status_word('ACCEPTED THROUGH A DEVIATION'),
          f'{F("m_g.games")} games at {F("g.tc")} on one jar. Void by its frozen check; accepted through a documented protocol deviation, owner-authorized, after a native re-check with the match\'s own settings. The original failed check stays recorded.'],
         ['Tactical gate', status_word('FAILED AS REGISTERED', 'fail'),
-         f'{F("rf.tac.C.names")} are the mates in 3 or less still missed on candidate C, whose search the V8 candidate shares on this point. The gate fails on its own rule and stays failed.'],
+         f'{F("rf.tac.C.names")} are the mates in 3 or less still missed on candidate C, whose search the V8 candidate shares on this point. The gate fails on its own rule and stays failed. '
+         f'The owner accepted {F("ap.m60")} and {F("ap.src3")} as known practical tactical weaknesses for optional use only. The weakness is not resolved ({F("rm.533")} stays open).'],
         ['Peak-memory rule', status_word('FAILED AS REGISTERED', 'fail'),
-         f'V8 peaks {F("mem.v8")} MiB above Classical against a limit of {F("mem.lim")} MiB; the C build {F("mem.c_commit")} measured {F("mem.c")} in the same session. The other three step 4 rules pass.'],
-        ['Replacement policies', status_word('PROPOSED, AWAITING THE OWNER'),
-         f'A resource contract and a tactical acceptance policy, neither approved. Under the proposed tactical policy the V8 search still fails its severity rule on {F("ap.m60")}. No recorded result was changed.'],
-        ['Recommendation', status_word('FOR THE OWNER\'S DECISION'),
-         f'{F("adopt.opt")}: introduce Empyrean I as an optional evaluator and keep Classical as the default. It is a recommendation and not a decision.'],
-        ['Distribution and the default decision', status_word('PENDING'),
-         f'The licence of the network file, the release route and the notice wording are undecided, and so is the default evaluator ({F("rm.537")}). The current approval allows no release and no distribution of a bundled jar without a separate authorization.'],
-        ['Production pull request', status_word('OPEN, NOT MERGED'),
-         f'{F("pr.prod")} carries the V8 candidate as an opt-in evaluator; it is not to be merged without the owner\'s approval. The documentation pull request {F("pr.docs")} carries these records.'],
+         f'V8 peaks {F("mem.v8")} MiB above Classical against a limit of {F("mem.lim")} MiB; the C build {F("mem.c_commit")} measured {F("mem.c")} in the same session. The other three step 4 rules pass. '
+         f'The owner accepted the {F("mem.v8")} MiB cost for optional use as a product trade-off. The rule was not retroactively passed ({F("rm.535")} stays open).'],
+        ['Replacement thresholds', status_word('NOT APPROVED'),
+         f'The proposed replacement tactical thresholds were not approved. Under the proposed tactical policy the V8 search would still fail its severity rule on {F("ap.m60")}. No recorded result was changed.'],
+        ['Decision', status_word('OPTION B CHOSEN'),
+         f'On {AS_OF} the owner chose {F("adopt.opt")}: Empyrean I is an optional evaluator and Classical stays the default evaluator.'],
+        ['Default evaluator', status_word('DEFERRED'),
+         f'Whether Empyrean I ever becomes the default evaluator is deferred ({F("rm.537")} stays open). Classical is the default in {F("rel.tag")}.'],
+        ['Production pull request', status_word('MERGED'),
+         f'{F("pr.prod")} was merged into develop as {F("pr.prod_sha")}, with the V8 candidate as an optional evaluator. The match harness evaluator check {F("pr.harness")} was merged as {F("pr.harness_sha")} and the distribution pull request {F("pr.dist")} as {F("pr.dist_sha")}. '
+         f'The endgame conversion issue ({F("rm.534")}: simple mates, KPK, endgame assessment rules) was closed as completed.'],
+        ['Release', status_word('PUBLISHED'),
+         f'Vex {F("rel.tag")} was published on {AS_OF} (tag on master commit {F("rel.commit")}). The jar <code>{F("rel.jar")}</code> (SHA-256 begins {F("rel.jar_sha")}) bundles Empyrean I at <code>nnue/empyrean-1.nnue</code>; <code>EvalType=NNUE</code> selects it and Classical is the default. '
+         f'A third-party sources archive is attached to the release.'],
+        ['Licence and backup', status_word('DONE, OFF-MACHINE COPY STILL RECOMMENDED'),
+         'The weights are GPL-3.0 like Vex ("Copyright (c) 2026 Yash Karecha (coeusyk)"). The network and <code>raw.bin</code> (its float weights) are in <code>networks/empyrean-1/</code> of the repository. '
+         'A verified copy of the recovery folder is on a second physical NVMe drive of the same machine. That protects against the failure of one drive and not against the loss of the machine, so an off-machine copy remains recommended.'],
+        ['Next work', status_word('PLANNED, NOT STARTED'),
+         f'Throughput ({F("rm.545")}) and successor data research ({F("rm.546")}). Neither has started and neither has a result.'],
     ]))
     A('<h2 id="read">Seven kinds of evidence</h2><p>The kinds are kept apart in every figure and table. They are not combined into one number.</p>')
     A(table(['Kind', 'What it is', 'What it can support'], [
         ['<span class="k">(a)</span>', KINDS['a'], 'The engine side can use a good network. Not a trained result, not a ranking of networks.'],
         ['<span class="k">(b)</span>', KINDS['b'], 'The recipe produced a network with lower offline error than Classical, on Lichess-trained scale and Vex-game positions.'],
         ['<span class="k">(c)</span>', KINDS['c'] + f' ({F("m_c.games")} games, {F("q.tc")}, {F("q.jar")} jar)', 'A gain over Vex\'s own evaluator in one jar at one time control. Not strength against other engines.'],
-        ['<span class="k">(d)</span>', KINDS['d'], 'Whether the network can be used in production. It cannot yet: gates failed.'],
+        ['<span class="k">(d)</span>', KINDS['d'], 'Whether the network could be used in production at the time. It could not: gates failed. It was later released as an optional evaluator by the owner\'s decision, and these gates stay failed.'],
         ['<span class="k">(e)</span>', KINDS['e'], 'Why some of the failed gates failed. Static scores and traces from the unchanged develop jar, no search or evaluation decision changed, no match.'],
         ['<span class="k">(f)</span>', KINDS['f'], 'Whether the changes close the failed gates. Registered rules re-run on candidate builds, and step 4 on candidate C and on V8. Not playing strength: no match was played on candidates A and C.'],
         ['<span class="k">(g)</span>', KINDS['g'], '(g1): a gain over Vex\'s own evaluator on one jar, not strength against other engines. (g2): progress against two named engines over the v0.8.1 baselines, by the registered paired difference. Not a rating, and no failed gate is waived.'],
@@ -2032,7 +2056,7 @@ def build_report():
     A(f'<figure>{render_fig("fig-f1-elo")}</figure><figure>{render_fig("fig-f2-pairs")}</figure>')
     # ---- kind d
     A('<h2 id="d">Kind (d): production qualification on develop</h2><p class="lab">Failed gates, no match played</p><div class="rule"></div>')
-    A('<p>The qualification checked whether Empyrean I can be used in production, first on develop and then in a bundled build on an unmerged branch. '
+    A('<p>The qualification checked whether Empyrean I can be used in production, first on develop and then in a bundled build on a branch that was not merged at the time. '
       'Every rule was registered before any result existed. Classical remains the default evaluator.</p>')
     A(table(['Check', 'Result', 'Verdict'], [
         [f'Bench at depth {F("nps.depth")}', f'{F("q.bench_dev")} nodes, as on {F("q.jar")}', verdict('PASS')],
@@ -2133,7 +2157,7 @@ def build_report():
     ]))
     # ---- kind f
     A('<h2 id="f">Kind (f): reliability fixes on an unmerged branch</h2><p class="lab">Registered gates re-run on candidate builds, no match played</p><div class="rule"></div>')
-    A(f'<p>Two candidate builds on the local branch <code>fix/empyrean-reliability</code>, not merged, were gated again with the registered rules unchanged. '
+    A(f'<p>Two candidate builds on the local branch <code>fix/empyrean-reliability</code>, not merged at the time (the V8 candidate was merged later with the production pull request), were gated again with the registered rules unchanged. '
       f'Candidate A ({F("rf.cand_a")}) holds the packaging fixes and the endings scored by Classical on the network path. '
       f'Candidate C ({F("rf.cand_c")}) adds razoring switched off on the network path wherever the network scores the node. Bench to depth 13: {F("rf.bench_a")} nodes on A, {F("rf.bench_c")} on C, {F("rf.bench_cls")} on Classical and on every build of Classical.</p>')
     A('<ul><li>Endings scored by Classical on the network path: king and pawn against king and every pawnless position where one side has only its king. The set is closed under every move, so a search that starts inside it is Classical\'s search.</li>'
@@ -2163,10 +2187,10 @@ def build_report():
     A('<h3>V8: the output layer in the full engine, and the memory rule</h3>')
     A(f'<p>The V8 candidate (commit <code>{F("mem.v8_commit")}</code>) is candidate C ({F("mem.c_commit")}) with an output layer that sums each perspective in its own small method. Scores are bit-identical to C\'s. '
       f'That C build is not the {F("rf.cand_c")} of the gate matrix above, so its memory figure ({F("mem.c")}) is a separate measurement from the {F("rf.s4.peak")} recorded there. '
-      f'It is on the branch of the open production pull request {F("pr.prod")}. Four step 4 rules were run on it and on C in one session on native Windows. Three pass: network speed {F("v8.nps")} of Classical\'s, '
+      f'It was on the branch of the production pull request {F("pr.prod")}, which was merged into develop as {F("pr.prod_sha")}. Four step 4 rules were run on it and on C in one session on native Windows. Three pass: network speed {F("v8.nps")} of Classical\'s, '
       f'start-up {F("v8.start")} ms more than Classical, and the repository time-to-depth gate {F("v8.gate")}; V8 reaches depth {F("nps.depth")} in {F("v8.vs_c")} of C\'s time. '
       f'The peak working set fails: {F("mem.v8")} MiB above Classical against a limit of {F("mem.lim")} MiB (candidate C: {F("mem.c")}). The rule is unchanged and the result stays failed. '
-      f'The cost is fixed, and what to accept as a memory budget is a decision for the owner under the proposed resource contract.</p>')
+      f'The cost is fixed. The owner accepted it for optional use as a product trade-off on {AS_OF}; the registered rule stays failed.</p>')
     A(fig_block('fig-f13-memory-v8', [
         [f'Develop network path, jar {F("rf.dev_jar")}, an earlier session', F('rf.s4.peak_dev')],
         [f'Candidate C ({F("mem.c_commit")}), same session as V8', F('mem.c')],
@@ -2217,11 +2241,11 @@ def build_report():
     # ---- limits
     A('<h2 id="limits">What this report does not show</h2><ul>'
       f'<li>A rating, or strength against any engine other than {F("ex.engine1")} and {F("ex.engine2")}. Only the V8 candidate was measured against them (kind g2), {F("ex.x1.games")} games each at {F("ex.tc")} on one thread. The earlier matches (kinds a and c) are self-play only.</li>'
-      '<li>Any Elo figure for a production build on develop. No match was played on develop. The matches of the V8 candidate (kind g) apply to its jar only and do not transfer to a changed candidate.</li>'
+      '<li>Any Elo figure for a production build on develop or for the released jar. No match was played on develop, and none of these records is a match of the release jar. The matches of the V8 candidate (kind g) apply to its jar only and do not transfer to a changed build.</li>'
       '<li>Whether Empyrean I is stronger or weaker than the Leorik 3.0 network. The two matches are separate experiments.</li>'
       f'<li>Longer time controls, several threads, current develop for the matches (kinds a and c used the v0.8.1 jar; kind g used the V8 jar at {F("g.tc")} and {F("ex.tc")}), or the spread between training runs (one run, one seed, not bit-repeatable).</li>'
       '<li>The network\'s own contribution to the matches of kind (g): the candidate also changes razoring, KPK and bare-king endings and the selection logic, and the baseline jar is an earlier build.</li>'
-      '<li>That the proposed resource contract and tactical policy are approved. They are proposals.</li>'
+      '<li>That the registered tactical gate or the peak-memory rule passed. Both failed and stay failed. The proposed replacement tactical thresholds were not approved, and the memory cost and the tactical weaknesses were accepted for optional use only.</li>'
       f'<li>Confidence intervals for quantities whose records carry none: absolute offline errors, loss curves, counts of positions and games, and node rates. Intervals are drawn only where a record has one; the Leorik error interval is transcribed from the report text.</li>'
       f'<li>The playing strength of candidates A and C. No match was played on either.</li>'
       f'<li>Whether the {F("rf.tac.C.missed")} mates in 3 or less still missed on C matter in games, and what any change to reverse futility pruning would cost in play.</li>'
@@ -2283,8 +2307,8 @@ def check_architecture():
             needle = f'{v} of {F("acc.n")} searches'
         if needle not in svg:
             raise SystemExit(f'architecture.svg: "{needle}" (fact {key}) not found')
-    for need in ('UNMERGED BRANCH', 'not on develop', 'BundledNetwork', 'no GPU at run time', 'the default',
-                 'bare-king endings to Classical', 'follows the', 'exist only on an unmerged branch'):
+    for need in ('ON DEVELOP, IN v0.9.0', 'in the release jar', 'BundledNetwork', 'no GPU at run time', 'the default',
+                 'bare-king endings to Classical', 'follows the', 'are on develop and in v0.9.0'):
         if need not in svg:
             raise SystemExit(f'architecture.svg: required text "{need}" missing')
     if 'Kpk.adjust' in svg:

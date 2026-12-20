@@ -2,21 +2,22 @@
 
 This folder holds the visual record of the Empyrean network work: a research deck, a system architecture diagram, a benchmark report and a roadmap. Every number in it comes from a committed record. The records are named in the benchmark report (section "Records and hashes", with SHA-256 values) and in `records.manifest.json`. Records are as of 2026-12-20.
 
-Classical remains the default evaluator. Empyrean I is a research result. The production qualification on develop failed its registered gates and no match was played on develop, so none of these files states an Elo figure for a production build on develop. The three reliability investigations that followed the qualification are finished and are shown as kind (e), record-only measurements. The fixes that followed are shown as kind (f): simple mates, KPK and the endgame assessment pass on the candidates, the tactical gate still fails and the step 4 peak-memory rule fails for candidate C and for the V8 candidate (+53.3 MiB against a limit of 30.52 MiB, where C measured +104.4 in the same session). The V8 candidate was then measured in three matches, shown as kind (g) in two parts that are never combined: (g1) self-play against Classical on the same jar, which was void by its frozen evaluator check and is accepted through a documented protocol deviation, and (g2) matches against chess22k 1.14 and Carballo 1.8, paired with the published v0.8.1 baselines. Those matches are informational and waive no failed gate. Self-play Elo is relative to Vex's own evaluator and is not strength against other engines. The tactical gate and the peak-memory rule failed as registered. Replacement policies are proposed and await the owner. The recommendation, option B (an optional evaluator with Classical as the default), is for the owner's decision. Distribution and the default decision are pending, and the production pull request #541 is open and not merged.
+Classical remains the default evaluator. Empyrean I is released as an optional evaluator in Vex v0.9.0 (published 2026-12-20, tag on master commit `d6e7c94d`, release jar `engine-uci-0.9.0.jar` with the network bundled at `nnue/empyrean-1.nnue`), selected with `EvalType=NNUE`. The production qualification on develop failed its registered gates and no match was played on develop, so none of these files states an Elo figure for a production build on develop or for the released jar. The three reliability investigations that followed the qualification are finished and are shown as kind (e), record-only measurements. The fixes that followed are shown as kind (f): simple mates, KPK and the endgame assessment pass on the candidates, the tactical gate still fails and the step 4 peak-memory rule fails for candidate C and for the V8 candidate (+53.3 MiB against a limit of 30.52 MiB, where C measured +104.4 in the same session). The V8 candidate was then measured in three matches, shown as kind (g) in two parts that are never combined: (g1) self-play against Classical on the same jar, which was void by its frozen evaluator check and is accepted through a documented protocol deviation, and (g2) matches against chess22k 1.14 and Carballo 1.8, paired with the published v0.8.1 baselines. Those matches are informational and waive no failed gate. Self-play Elo is relative to Vex's own evaluator and is not strength against other engines. The tactical gate and the peak-memory rule failed as registered and stay failed. On 2026-12-20 the owner chose option B (an optional evaluator with Classical as the default), accepted the +53.3 MiB peak-memory cost for optional use as a product trade-off without passing the rule, and accepted `mates-60` and `src-3` as known practical tactical weaknesses for optional use only. The proposed replacement tactical thresholds were not approved. The production pull request #541 was merged into develop as `ea4ea189`, the match harness evaluator check #543 as `af49ef2b` and the distribution pull request #544 as `a2955e28`, and #534 (simple mates, KPK and endgame assessment rules) was closed as completed. The weights are GPL-3.0 like Vex, and the network and `raw.bin` (its float weights) are in `networks/empyrean-1/`. A verified copy of the recovery folder is on a second physical NVMe drive of the same machine, which protects against one drive failing and not against losing the machine, so an off-machine copy remains recommended. Still open: #533 (the tactical weakness, not resolved), #535 (the memory rule, failed by decision) and #537 (the default decision, deferred). Next work is planned and not started: #545 (throughput) and #546 (successor data research).
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `empyrean-research-and-results.pdf` | The deck, 24 slides at 1280 by 720, printed from `deck/empyrean-research-and-results.html` with headless Chromium. |
-| `architecture.svg` | System architecture, hand authored. Offline GPU training on the left, the Java CPU run time on the right. The bundled-network loader and the hand-over of KPK and bare-king endings to Classical's evaluator are shown as items of an unmerged branch, not on develop. |
-| `roadmap.svg` | Completed research, the active milestone `Empyrean: Ascension` with its five issues and their current state, and future research that is not committed. Generated from `roadmap.json`. |
+| `architecture.svg` | System architecture, hand authored. Offline GPU training on the left, the Java CPU run time on the right. The bundled-network loader and the hand-over of KPK and bare-king endings to Classical's evaluator are shown as items on develop and in the v0.9.0 release jar. |
+| `roadmap.svg` | Completed research, the active milestone `Empyrean: Ascension` with its issues and their current state, the planned next work, and future research that is not committed. Generated from `roadmap.json`. |
 | `benchmark-report.html` | Self-contained report (no script, no external request) with the figures below, a table view under each, the status board, the record hashes and an index of every number with its record and location. |
 | `figures/*.svg` | The figures of the report, one file each. |
 | `records.manifest.json` | SHA-256 of every record read, every hand-written source and every generated file, and the details of the PDF print. |
 | `build.py` | The generator. Standard library only. |
 | `deck/slides.html`, `deck/deck.css` | Deck source. Numbers are `{{key}}` placeholders resolved by `build.py`. |
 | `roadmap.json` | Roadmap source. |
+| `forward-pass.svg`, `forward_pass.py` | One position through Empyrean I, from its pieces to the network's evaluation (section "One position through the network"). Generated by `forward_pass.py` from the released network, outside `build.py` and its manifest. |
 
 ## Seven kinds of evidence
 
@@ -57,6 +58,16 @@ Every figure and every slide carrying a number is labelled with one of seven kin
 ![V8 against Classical on the same jar, kind g1](figures/fig-g1-internal.svg)
 
 ![External matches, kind g2](figures/fig-g2-external.svg)
+
+## One position through the network
+
+![One position through Empyrean I](forward-pass.svg)
+
+The position is game 3 of the internal match, before 27.Rh7+, with white (Empyrean I) to move. Each line joins a piece to its input among the 768 seen from white's side: twelve 8 by 8 planes, the side's own pawn to king and then the opponent's, 21 of them active. The bars are the 256 hidden values of the white and black accumulators after the clipped ReLU (0 to 255; most are clipped to 0). The evaluation, +12.32 pawns for white, is computed from the network file with the engine's integer arithmetic and equals the `eval` output of the v0.9.0 jar for this position (+1232 cp). The generator refuses to write the figure if the two differ.
+
+```
+python docs/architecture/empyrean/forward_pass.py   # needs fontTools and uharfbuzz, as tools/release_card.py
+```
 
 ## Regenerating and checking
 

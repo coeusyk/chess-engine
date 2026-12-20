@@ -1,7 +1,7 @@
 {
   "as_of": "2026-12-20",
   "sub": "Completed research, the active milestone and future research that is not committed. Statuses as of 2026-12-20.",
-  "footer": "Classical remains the default evaluator and production qualification is not finished: the tactical gate and the peak-memory rule failed as registered. The Elo figures of the earlier matches are self-play against Classical and are not measurements against other engines. The V8 candidate was measured in three matches, one self-play and two against external engines, and those waive no failed gate. The production pull request {{pr.prod}} is open and not merged, and the default decision is pending. Nothing in the third column has a date, an issue or an owner.",
+  "footer": "Classical remains the default evaluator. Empyrean I is an optional evaluator in Vex {{rel.tag}}, selected with EvalType=NNUE. The tactical gate and the peak-memory rule failed as registered and stay failed: the owner accepted the memory cost and the known tactical weaknesses ({{ap.m60}}, {{ap.src3}}) for optional use only, and did not approve the proposed replacement tactical thresholds. The Elo figures of the earlier matches are self-play against Classical and are not measurements against other engines. The V8 candidate was measured in three matches, one self-play and two against external engines, and those waive no failed gate. The default decision is deferred. Nothing in the third column has a date, an issue or an owner.",
   "columns": [
     {
       "id": "completed",
@@ -39,35 +39,42 @@
         },
         {
           "text": "Reliability fixes and ablation (2026-12-19)",
-          "detail": "The razoring ablation ran. Two candidate builds on an unmerged branch pass the simple mates, KPK and endgame gates. The tactical gate still fails, and the step 4 memory rule fails on its first run.",
+          "detail": "The razoring ablation ran. Two candidate builds on a branch that was not yet merged passed the simple mates, KPK and endgame gates. The tactical gate still failed, and the step 4 memory rule failed on its first run.",
           "status": "done",
           "evidence": ["docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md", "docs/engineering/investigations/2026-12-19-empyrean-1-razoring-ablation.md"]
+        },
+        {
+          "text": "Optional evaluator released in {{rel.tag}} (2026-12-20)",
+          "head": "RELEASED, CLASSICAL STAYS DEFAULT",
+          "detail": "The production pull request {{pr.prod}} was merged into develop as {{pr.prod_sha}}, with {{pr.harness}} (match harness evaluator check) and {{pr.dist}} (distribution) after it. The release jar {{rel.jar}} bundles Empyrean I. The weights are GPL-3.0 like Vex.",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md", "docs/engineering/investigations/2026-12-20-empyrean-1-distribution-readiness.md"]
         }
       ]
     },
     {
       "id": "active",
       "title": "Active: milestone {{q.milestone}}",
-      "sub": "Under the Synapse initiative ({{rm.405}}). Classical stays the default until every production gate passes.",
+      "sub": "Under the Synapse initiative ({{rm.405}}). Classical is the default. Empyrean I is optional.",
       "items": [
         {
           "text": "{{rm.533}} Tactical and mate reliability (P1)",
-          "head": "GATE FAILED, POLICY PROPOSED",
-          "detail": "The registered tactical gate failed and stays failed ({{rf.tac.C.names}} on candidate C, whose search V8 shares here). A replacement policy is proposed and awaits the owner. Under it the V8 search still fails its severity rule on {{ap.m60}}.",
+          "head": "GATE FAILED, WEAKNESS OPEN",
+          "detail": "The registered tactical gate failed and stays failed ({{rf.tac.C.names}} on candidate C, whose search V8 shares here). {{ap.m60}} and {{ap.src3}} are accepted as known practical weaknesses for optional use only. The proposed replacement thresholds were not approved. The issue is open and the weakness is not resolved.",
           "status": "failed",
           "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-1-adoption-policies.md", "docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md"]
         },
         {
           "text": "{{rm.534}} Endgame conversion and exact KPK (P1)",
-          "head": "GATES PASS ON THE CANDIDATE",
-          "detail": "Simple mates, KPK and the endgame assessment pass on the candidate, which scores KPK and bare-king endings with Classical's evaluator. The production PR {{pr.prod}} is open and not merged.",
-          "status": "branch",
+          "head": "CLOSED, MERGED, RELEASED",
+          "detail": "Simple mates, KPK and the endgame assessment pass on the candidate, which scores KPK and bare-king endings with Classical's evaluator. The production PR {{pr.prod}} was merged into develop as {{pr.prod_sha}}, and the issue was closed as completed.",
+          "status": "done",
           "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md", "docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md"]
         },
         {
           "text": "{{rm.535}} Bundled build, licensing and preservation (P2)",
-          "head": "MEMORY RULE FAILED, CONTRACT PROPOSED",
-          "detail": "Packaging is checked on the frozen jars. The step 4 peak memory rule failed: +{{mem.v8}} MiB for V8 against a limit of {{mem.lim}} (C: +{{mem.c}} in the same session). A resource contract is proposed and awaits the owner. Distribution decisions are pending: the licence of the weights and the release route.",
+          "head": "MEMORY RULE FAILED, COST ACCEPTED",
+          "detail": "The step 4 peak memory rule failed and stays failed: +{{mem.v8}} MiB for V8 against a limit of {{mem.lim}} (C: +{{mem.c}} in the same session). The owner accepted the cost for optional use as a product trade-off. Distribution is done: {{rel.tag}} bundles the network, the weights are GPL-3.0, and a verified copy of the recovery folder is on a second drive of the same machine. An off-machine copy remains recommended. The issue is open.",
           "status": "failed",
           "evidence": ["docs/engineering/investigations/2026-12-19-empyrean-1-v8-full-engine.md", "docs/engineering/investigations/2026-12-20-empyrean-1-distribution-readiness.md"]
         },
@@ -80,10 +87,16 @@
         },
         {
           "text": "{{rm.537}} The default-evaluator decision (P2)",
-          "head": "PENDING, RECOMMENDATION WRITTEN",
-          "detail": "Owner decision. The recommendation is {{adopt.opt}}: an optional evaluator with Classical as the default. It is a recommendation, not a decision.",
+          "head": "OPTION B CHOSEN, DEFAULT DEFERRED",
+          "detail": "The owner chose {{adopt.opt}} on 2026-12-20: an optional evaluator with Classical as the default. Whether Empyrean I ever becomes the default is deferred, and the issue is open.",
           "status": "open",
           "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md"]
+        },
+        {
+          "text": "{{rm.545}} Throughput, and {{rm.546}} successor data research",
+          "head": "PLANNED, NOT STARTED",
+          "detail": "Next work. Neither issue has started and neither has a result.",
+          "status": "open"
         }
       ]
     },

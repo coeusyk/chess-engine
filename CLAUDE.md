@@ -22,6 +22,19 @@ on origin, once its integration is verified (ancestry or `git cherry`, not the P
 Rejected or deferred work with unique commits is first preserved by an annotated `archive/<name>` tag
 that cites the issue or PR and the original tip SHA, and only then is its branch deleted.
 
+Merge verification: a change is classified by what it can affect when it runs, not by its file
+extensions or the folders it touches.
+
+- Pure documentation, static artwork, presentation assets and any other change that no CI job
+  exercises may merge without waiting for CI. Check them in proportion instead: read the rendered
+  Markdown, follow the changed links and look at the artwork as GitHub shows it.
+- Changes to engine behaviour, executable tooling, tests, dependencies, builds, packaging, release
+  automation or CI configuration merge only after the relevant CI checks pass.
+- A mixed change takes the requirements of its most consequential part. A promotion whose code
+  already passed CI on the identical tree, with only documentation added since, needs no new run.
+- CI is never disabled, branch protection is never weakened, and a known relevant failure is never
+  merged around. Nothing is automated to enforce this rule unless a real enforcement problem appears.
+
 Current phase: none for engine work. Phase 24, Production Parameter Optimization, closed on
 2026-12-15 with v0.8.1 and is historical: both tuning campaigns (#480, #481) ended in null results,
 and its closing decision is in `dev-entries/phase-24.md`. No phase 25 onward exists without a roadmap

@@ -1,0 +1,30 @@
+{
+  "version": "0.9.0",
+  "date": "2026-12-20",
+  "title": "Empyrean I Neural Evaluator",
+  "headline": "Empyrean I",
+  "statement": ["Vex's first independently", "trained neural evaluator."],
+  "context": "Chess geometry, learned by Empyrean I.",
+  "accent": "#1f3fbf",
+  "result": {
+    "value": "+308",
+    "unit": "Elo",
+    "basis": "over Vex's Classical evaluator",
+    "evidence": "95% CI +251 to +383, 200 head-to-head games at 20+0.2"
+  },
+  "limits": [
+    "Optional; Classical stays the default.",
+    "+53 MiB peak memory per process. Misses some short mates."
+  ],
+  "artwork": {
+    "kind": "weights",
+    "network": "networks/empyrean-1/empyrean-1.nnue",
+    "sha256": "490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748",
+    "rows": [
+      {"label": "Knight weights", "tiles": [[1, 25], [1, 239], [1, 114], [7, 168]]},
+      {"label": "Bishop weights", "tiles": [[2, 147], [2, 239], [2, 221], [2, 31]]},
+      {"label": "Rook weights", "tiles": [[9, 100], [9, 184], [9, 120], [3, 223]]}
+    ]
+  },
+  "alt": "Vex v0.9.0 release card. Empyrean I, Vex's first independently trained neural evaluator: +308 Elo over Vex's Classical evaluator (95% CI +251 to +383, 200 head-to-head games at 20+0.2). Optional; Classical stays the default; +53 MiB peak memory per process; misses some short mates. The artwork shows twelve learned weight slices of the released network: for chosen hidden neurons, the 64 weights for one piece type laid out as a board. Knight tiles show knight-move rings, bishop tiles diagonals and a checkerboard, rook tiles straight files and ranks."
+}

@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T00:00:00Z",
+  "title": "Design System: Vex release card",
+  "extensions": {
+    "colorMeta": {
+      "page": {
+        "role": "neutral",
+        "displayName": "Warm Grey Page",
+        "canonical": "#eeefeb",
+        "tonalRamp": [
+          "#1f201d",
+          "#3a3c36",
+          "#585a52",
+          "#777970",
+          "#999b92",
+          "#b9bcb3",
+          "#d6d8d1",
+          "#eeefeb"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Press Black",
+        "canonical": "#111111",
+        "tonalRamp": [
+          "#111111",
+          "#2a2a2a",
+          "#444444",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#999999",
+          "#bbbbbb",
+          "#dddddd"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Olive Graphite",
+        "canonical": "#4a4c44",
+        "tonalRamp": [
+          "#1d1e1a",
+          "#2e2f2a",
+          "#4a4c44",
+          "#63655c",
+          "#7d7f76",
+          "#999b92",
+          "#b9bcb3",
+          "#d6d8d1"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline Grey",
+        "canonical": "#b9bcb3",
+        "tonalRamp": [
+          "#3a3c36",
+          "#585a52",
+          "#777970",
+          "#999b92",
+          "#b9bcb3",
+          "#cdcfc8",
+          "#dfe0da",
+          "#eeefeb"
+        ]
+      },
+      "accent-v0-9-0": {
+        "role": "primary",
+        "displayName": "Cobalt",
+        "canonical": "#1f3fbf",
+        "tonalRamp": [
+          "#0b1a5c",
+          "#12297f",
+          "#1a36a6",
+          "#1f3fbf",
+          "#4a63cc",
+          "#7587d9",
+          "#a0abe5",
+          "#cbd0f1"
+        ]
+      },
+      "board-light": {
+        "role": "neutral",
+        "displayName": "Board Light Square",
+        "canonical": "#f8f8f5",
+        "tonalRamp": [
+          "#585a52",
+          "#777970",
+          "#999b92",
+          "#b9bcb3",
+          "#d2d5cd",
+          "#e4e6e0",
+          "#f0f1ed",
+          "#f8f8f5"
+        ]
+      },
+      "board-dark": {
+        "role": "neutral",
+        "displayName": "Board Dark Square",
+        "canonical": "#d2d5cd",
+        "tonalRamp": [
+          "#3a3c36",
+          "#585a52",
+          "#777970",
+          "#999b92",
+          "#b9bcb3",
+          "#c6c9c1",
+          "#d2d5cd",
+          "#e4e6e0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "VEX in Archivo at weight 900 and width 125, tracked 0.06em."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Release name in Gloock, fit to the 592px column between 90px and 150px."
+      },
+      "statement": {
+        "displayName": "Statement",
+        "purpose": "One or two lines saying what the release is."
+      },
+      "context": {
+        "displayName": "Context",
+        "purpose": "One quiet line of framing in secondary ink."
+      },
+      "result-numeral": {
+        "displayName": "Lead Numeral",
+        "purpose": "The single measured result, in the accent."
+      },
+      "result-unit": {
+        "displayName": "Result Unit",
+        "purpose": "Unit beside the numeral, in the accent."
+      },
+      "result-basis": {
+        "displayName": "Result Basis",
+        "purpose": "What the number is measured against."
+      },
+      "result-evidence": {
+        "displayName": "Result Evidence",
+        "purpose": "Interval and sample behind the number, in secondary ink."
+      },
+      "limit": {
+        "displayName": "Limit",
+        "purpose": "Cost and weakness lines, quieter than the result."
+      },
+      "plate-wordmark": {
+        "displayName": "Plate Wordmark",
+        "purpose": "The card wordmark scaled from 30px to 84px for the project hero, with the mark scaled in proportion."
+      },
+      "plate-statement": {
+        "displayName": "Plate Statement",
+        "purpose": "Three lines of Gloock at 36px that say what Vex is, project hero only."
+      },
+      "plate-subline": {
+        "displayName": "Plate Sub-line",
+        "purpose": "Two Archivo lines at 23px in secondary ink under the statement."
+      },
+      "plate-figure-label": {
+        "displayName": "Plate Figure Label",
+        "purpose": "Information-bearing figure text at 24px: move labels in the hero figure and the stage caption titles of the Empyrean figure. Text a reader needs at phone width is never below 23px; axis numbers are at least 20px."
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Masthead",
+      "kind": "nav",
+      "refersTo": "masthead-rule",
+      "description": "Mark, VEX wordmark, version and date over a 2px ink rule.",
+      "html": "<div class=\"ds-masthead\"><span class=\"ds-mark\"><i></i><i></i></span><span class=\"ds-wordmark\">VEX</span><span class=\"ds-bar\"></span><span class=\"ds-version\">v0.9.0</span><span class=\"ds-date\">2026-12-20</span></div>",
+      "css": ".ds-masthead { display: flex; align-items: center; gap: 14px; width: 592px; padding-bottom: 14px; border-bottom: 2px solid #111111; background: #eeefeb; font-family: Archivo, sans-serif; } .ds-mark { position: relative; width: 18px; height: 18px; border: 2px solid #111111; } .ds-mark i { position: absolute; width: 9px; height: 9px; background: #111111; } .ds-mark i:first-child { left: 0; top: 0; } .ds-mark i:last-child { right: 0; bottom: 0; } .ds-wordmark { font-weight: 900; font-stretch: 125%; font-size: 30px; letter-spacing: 0.06em; color: #111111; } .ds-bar { width: 2px; height: 24px; background: #111111; } .ds-version { font-weight: 500; font-size: 22px; color: #111111; } .ds-date { margin-left: auto; font-weight: 450; font-size: 18px; color: #4a4c44; }"
+    },
+    {
+      "name": "Headline and Statement",
+      "kind": "custom",
+      "refersTo": "headline",
+      "description": "Release name in Gloock over a one or two line statement in Archivo 600.",
+      "html": "<div class=\"ds-title\"><div class=\"ds-headline\">Empyrean I</div><div class=\"ds-statement\">Vex's first independently<br>trained neural evaluator.</div></div>",
+      "css": ".ds-title { width: 592px; background: #eeefeb; color: #111111; } .ds-headline { font-family: Gloock, Georgia, serif; font-size: 90px; line-height: 1; } .ds-statement { margin-top: 16px; font-family: Archivo, sans-serif; font-weight: 600; font-size: 36px; line-height: 42px; }"
+    },
+    {
+      "name": "Lead Result",
+      "kind": "custom",
+      "refersTo": "result-numeral",
+      "description": "One accent numeral with unit, its basis in ink and its evidence in secondary ink.",
+      "html": "<div class=\"ds-result\"><div class=\"ds-figure\"><span class=\"ds-sign\">+</span><span class=\"ds-numeral\">308</span><span class=\"ds-unit\">Elo</span></div><div class=\"ds-basis\">over Vex's Classical evaluator</div><div class=\"ds-evidence\">95% CI +251 to +383, 200 head-to-head games at 20+0.2</div></div>",
+      "css": ".ds-result { width: 592px; background: #eeefeb; font-family: Archivo, sans-serif; } .ds-figure { display: flex; align-items: baseline; gap: 4px; color: #1f3fbf; } .ds-sign { font-weight: 500; font-size: 67px; } .ds-numeral { font-family: Gloock, Georgia, serif; font-size: 108px; line-height: 1; } .ds-unit { margin-left: 16px; font-weight: 650; font-size: 34px; } .ds-basis { font-weight: 550; font-size: 26px; color: #111111; } .ds-evidence { margin-top: 6px; font-weight: 450; font-size: 24px; color: #4a4c44; }"
+    },
+    {
+      "name": "Limits",
+      "kind": "custom",
+      "refersTo": "limit-line",
+      "description": "One or two quiet lines stating cost and weakness.",
+      "html": "<div class=\"ds-limits\"><div>Optional; Classical stays the default.</div><div>+53 MiB peak memory per process. Misses some short mates.</div></div>",
+      "css": ".ds-limits { width: 592px; background: #eeefeb; font-family: Archivo, sans-serif; font-weight: 500; font-size: 20px; line-height: 26px; color: #4a4c44; }"
+    },
+    {
+      "name": "Weights Tile",
+      "kind": "card",
+      "refersTo": "artwork-frame",
+      "description": "One 8 by 8 tile of a neuron's weights for a piece plane: page at zero, accent for positive, ink for negative, hairline frame.",
+      "html": "<div class=\"ds-tile\"><i style=\"background:#1f3fbf\"></i><i style=\"background:#eeefeb\"></i><i style=\"background:#111111\"></i><i style=\"background:#b9c2ea\"></i></div><div class=\"ds-tile-label\">KNIGHT WEIGHTS</div>",
+      "css": ".ds-tile { display: grid; grid-template-columns: repeat(2, 14px); width: 28px; outline: 1px solid #b9bcb3; background: #eeefeb; } .ds-tile i { display: block; width: 14px; height: 14px; } .ds-tile-label { margin-top: 8px; font-family: Archivo, sans-serif; font-weight: 650; font-size: 13px; letter-spacing: 0.08em; color: #4a4c44; }"
+    },
+    {
+      "name": "Project Hero",
+      "kind": "custom",
+      "refersTo": "plate-statement",
+      "description": "README hero plate, 1040px wide on the page ground: VEX lockup at 84px, a three-line Gloock statement at 36px, two Archivo sub-lines at 23px, and a figure of real engine output (iterative-deepening trace on a logarithmic node axis, moves bold where the preferred move changes, final principal variation in the accent). Names no version or evaluator.",
+      "html": "<div class=\"ds-hero\"><div class=\"ds-hero-mark\"><span class=\"ds-hero-glyph\"><i></i><i></i></span><span class=\"ds-hero-word\">VEX</span></div><div class=\"ds-hero-statement\">An independently<br>engineered chess<br>engine, written in Java.</div><div class=\"ds-hero-sub\">Its own move generation, search<br>and evaluation. Plays over UCI.</div></div>",
+      "css": ".ds-hero { width: 460px; padding-left: 48px; background: #eeefeb; font-family: Archivo, sans-serif; } .ds-hero-mark { display: flex; align-items: flex-end; gap: 39px; } .ds-hero-glyph { position: relative; width: 62px; height: 62px; box-sizing: border-box; border: 6px solid #111111; } .ds-hero-glyph i { position: absolute; width: 31px; height: 31px; background: #111111; } .ds-hero-glyph i:first-child { left: -6px; top: -6px; } .ds-hero-glyph i:last-child { right: -6px; bottom: -6px; } .ds-hero-word { font-weight: 900; font-stretch: 125%; font-size: 84px; line-height: 1; letter-spacing: 0.06em; color: #111111; } .ds-hero-statement { margin-top: 40px; font-family: Gloock, Georgia, serif; font-size: 36px; line-height: 44px; color: #111111; } .ds-hero-sub { margin-top: 28px; font-weight: 500; font-size: 23px; line-height: 32px; color: #4a4c44; }"
+    },
+    {
+      "name": "Empyrean Figure",
+      "kind": "custom",
+      "refersTo": "plate-figure-label",
+      "description": "README figure for the network, 1040px wide: one evaluation in four stages left to right (a real position, its 768 inputs as twelve small boards with 21 squares on, the two 256-value accumulators as 16 by 16 grids labelled by view and shaded linearly from 0 to 255, the evaluation in the accent), joined only along the real data paths (the inputs fork to both views, both views join into the score), each stage with a two-line caption. Computed from the released network and checked against the engine's score.",
+      "html": "<div class=\"ds-flow\"><div><div class=\"ds-flow-box\"></div><div class=\"ds-flow-title\">A position</div><div class=\"ds-flow-sub\">white to move</div></div><div class=\"ds-flow-arrow\"></div><div><div class=\"ds-flow-box\"></div><div class=\"ds-flow-title\">Evaluation</div><div class=\"ds-flow-sub\">pawns, for white</div></div></div>",
+      "css": ".ds-flow { display: flex; align-items: flex-start; gap: 24px; padding: 48px; background: #eeefeb; font-family: Archivo, sans-serif; } .ds-flow-box { width: 96px; height: 96px; outline: 1px solid #b9bcb3; background: #f8f8f5; } .ds-flow-arrow { width: 40px; height: 2px; margin-top: 47px; background: #4a4c44; } .ds-flow-title { margin-top: 16px; font-weight: 650; font-size: 24px; color: #111111; } .ds-flow-sub { font-weight: 450; font-size: 23px; color: #4a4c44; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lab Plate",
+    "overview": "A release card is one plate from a lab notebook: a printed headline, one measured number with its method written underneath, and a specimen drawn from the release's own data. The frame is the same every release, so cards read as one series. Only the accent and the specimen change, and the specimen is never decoration: it is a rendering of something committed in the repository.\n\nThe tone is flat, quiet and evidential. There is no depth, no gradient and no glow. Hierarchy comes from size and weight alone, with colour reserved for the single number the release stands on. The card is a 1280 by 640 SVG on an opaque warm-grey page, so it reads the same on GitHub's light and dark themes.\n\nThe system has two surface families. Release cards (1280 by 640, one per release) and project plates for the README (1040px wide, drawn by tools/readme_art.py into docs/assets/readme/ on the same opaque page ground, so one file reads on GitHub light and dark). Plates name no version and no evaluator and change only when their recorded data changes. The cobalt of the v0.9.0 card is the plates' accent. The project hero scales the card's 22px mark and 30px wordmark proportionally to an 84px wordmark and sets a three-line Gloock statement at 36px and two Archivo sub-lines at 23px beside a figure of real engine output from docs/assets/readme/search-trace.json. The Empyrean figure is the network's sub-identity: one evaluation read left to right from a real position through its inputs and two accumulators to the score, composed as a row so it does not repeat the hero's text-left, figure-right layout.",
+    "keyCharacteristics": [
+      "Fixed frame, per-release accent and artwork.",
+      "One lead result per card; everything else is quieter than it.",
+      "Every letter is an outlined path (no fonts load on GitHub), copy is plain keyboard ASCII, and output is deterministic from JSON.",
+      "Alt text lives in the SVG title element and restates the headline, the result with its basis, the limits and what the artwork shows.",
+      "Two surface families share one palette and lettering: release cards per release, project plates for the README.",
+      "Plates carry only data that is recorded in the repository, and the text a reader needs at phone width is at least 23px on the canvas (axis numbers at least 20px)."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "The accent appears on the lead result and in the artwork ramp, nowhere else. A second saturated colour does not enter the card.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast Floor Rule",
+        "body": "A release accent must reach 4.5:1 against the page. The check is in the generator and a failing colour is rejected, not adjusted.",
+        "section": "colors"
+      },
+      {
+        "name": "The Refuse-Don't-Shrink Rule",
+        "body": "Each line has a size floor. Copy that does not fit above its floor is a rendering error and the copy is shortened.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Gloock is used for the headline and the lead numeral and for nothing else. On project plates it also sets the hero statement, the plate's one announcement.",
+        "section": "typography"
+      },
+      {
+        "name": "The Phone-Legibility Rule",
+        "body": "GitHub shows README images at about 358px on a phone, which scales a 1040px plate to about a third. The text a reader needs at that width (statement, sub-lines, move labels, stage captions and the principal variation) is therefore at least 23px on the canvas, axis numbers at least 20px, and the generator refuses a principal variation under 23px. Anything smaller is repeated in the README text. This rule set the 1040px width.",
+        "section": "surface-families"
+      },
+      {
+        "name": "The Native Markdown Rule",
+        "body": "Functional content (installation, commands, configuration, navigation) is always native Markdown and never an image. The H1 hero has short alt text, with the full figure description in the README prose and in the SVG title.",
+        "section": "surface-families"
+      }
+    ],
+    "dos": [
+      "Do keep the wordmark, masthead, typography, palette, column geometry and evidence hierarchy identical across releases.",
+      "Do give every number its basis, and state relative match Elo as a difference against a named opponent, never as an absolute rating.",
+      "Do show failed gates as failed, in the limits line, in plain words.",
+      "Do make the artwork from committed data, name how its items were selected, and keep it to what the data shows.",
+      "Do write copy in plain keyboard ASCII and keep the alt text in the SVG title, complete enough to replace the picture.",
+      "Do render from the JSON with `tools/release_card.py` so the same card always produces the same bytes.",
+      "Do render project plates with `tools/readme_art.py` from recorded data, and let a plate change only when that data changes."
+    ],
+    "donts": [
+      "Don't use gradients, glows, glassmorphism, shadows or decorative blur.",
+      "Don't add a row of identical KPI cards or anything with a dashboard look.",
+      "Don't draw an invented diagram or an illustration that implies more than its data shows.",
+      "Don't add a second accent colour or a second lead result.",
+      "Don't shrink text below its floor to make copy fit, or add copy beyond the statement, context, result and one or two limits.",
+      "Don't use text elements, scripts, external references or non-ASCII characters in the card.",
+      "Don't name a version or an evaluator on a project plate, or put installation, commands, configuration or navigation in an image."
+    ]
+  }
+}
