@@ -281,10 +281,18 @@ class Preflight(unittest.TestCase):
     def test_the_network_arm_of_a_classical_side_may_be_unavailable_and_is_recorded(self):
         manifest = {"Arguments": [*vex("A", "Hash=64", "Threads=1", "EvalType=Classical"), *vex("B", "Hash=64", "Threads=1", "EvalType=Classical")]}
         found = {}
-        probe = lambda b, o: check.Probed("the engine exited with code 2 without answering readyok", None) if o["EvalType"] == "NNUE" else no_probe(b, o)
+        probe = lambda b, o: check.Probed("the engine exited with code 2 without answering readyok", None, True) if o["EvalType"] == "NNUE" else no_probe(b, o)
         self.assertEqual(pf(manifest, None, probe=probe, found=found), [])
         self.assertEqual(found["contrast_unavailable"], {s: "the engine exited with code 2 without answering readyok" for s in "AB"})
         self.assertEqual(found["network_sha256"], {})
+
+    def test_a_network_arm_that_hangs_or_cannot_start_on_a_classical_side_is_still_refused(self):
+        manifest = {"Arguments": vex("Vex", "Hash=64", "Threads=1", "EvalType=Classical")}
+        for reason in ("no readyok within 60 s", "cannot start: [Errno 2] No such file or directory"):
+            found = {}
+            probe = lambda b, o: check.Probed(reason, None) if o["EvalType"] == "NNUE" else no_probe(b, o)
+            self.assertEqual(pf(manifest, None, probe=probe, found=found), [f"Vex nnue replay: {reason}"])
+            self.assertEqual(found["contrast_unavailable"], {})
 
     def test_the_network_arm_of_a_classical_side_that_starts_is_used(self):
         found = {}
@@ -332,7 +340,7 @@ class Preflight(unittest.TestCase):
         self.assertEqual(found["network_sha256"], {"NEW": PIN})
 
     def test_an_arm_that_ends_before_readyok_is_refused_even_when_it_reported_a_hash(self):
-        errors = pf(INTERNAL, None, probe=lambda b, o: check.Probed("exited before readyok", PIN))
+        errors = pf(INTERNAL, None, probe=lambda b, o: check.Probed("exited before readyok", PIN, True))
         self.assertIn("NEW nnue replay: exited before readyok", errors)
         self.assertEqual(len(errors), 3, errors)  # NEW's two arms and OLD's classical arm; no hash comparison on top
 
@@ -422,7 +430,7 @@ class FakeEngine(unittest.TestCase):
         return check.search(self.block(mode), {"Hash": "64"}, [("Vex", INITIAL, ("cp", 0), 3)])
 
     def test_an_engine_that_answers_readyok_is_started(self):
-        self.assertEqual(check.probe(self.block("ok"), {"Hash": "64"}), (None, None))
+        self.assertEqual(check.probe(self.block("ok"), {"Hash": "64"}), check.Probed(None, None))
 
     def test_an_engine_that_exits_at_once_is_not_startable(self):
         self.assertIn("readyok", check.probe(self.block("exits"), {}).reason)
@@ -436,12 +444,19 @@ class FakeEngine(unittest.TestCase):
     def test_a_command_that_does_not_exist_is_not_startable(self):
         self.assertIn("cannot start", check.probe({"cmd": "no-such-engine-here", "args": [], "dir": self.tmp.name}, {}).reason)
 
+    def test_only_a_process_that_ended_on_its_own_counts_as_exited(self):
+        self.assertTrue(check.probe(self.block("exits"), {}).exited)
+        self.assertTrue(check.probe(self.block("mute"), {}).exited)
+        self.assertFalse(check.probe(self.block("hangs"), {}, timeout=1).exited)
+        self.assertFalse(check.probe({"cmd": "no-such-engine-here", "args": [], "dir": self.tmp.name}, {}).exited)
+        self.assertFalse(check.probe(self.block("ok"), {}).exited)
+
     def test_the_reported_network_hash_is_read_with_and_without_the_bundled_suffix(self):
         for mode in ("sha", "sha_bundled"):
-            self.assertEqual(check.probe(self.block(mode), {"EvalType": "NNUE"}), (None, PIN), mode)
+            self.assertEqual(check.probe(self.block(mode), {"EvalType": "NNUE"}), check.Probed(None, PIN), mode)
 
     def test_a_line_that_is_not_a_sha256_is_no_network_identity(self):
-        self.assertEqual(check.probe(self.block("sha_short"), {"EvalType": "NNUE"}), (None, None))
+        self.assertEqual(check.probe(self.block("sha_short"), {"EvalType": "NNUE"}), check.Probed(None, None))
 
     def test_the_replay_process_does_not_inherit_jvm_option_variables(self):
         leaking = {"JAVA_TOOL_OPTIONS": "-Xmx1m", "_JAVA_OPTIONS": "-Xmx1m", "JDK_JAVA_OPTIONS": "-Xmx1m"}

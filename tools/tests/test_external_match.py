@@ -221,7 +221,7 @@ class VexProfiles(unittest.TestCase):
 
     def test_the_classical_baseline_is_not_refused_when_its_network_arm_cannot_start(self):
         def network_arm_exits(block, options):
-            return ext.evaluator_check.Probed("exited before readyok", None) if options["EvalType"] == "NNUE" else no_probe(block, options)
+            return ext.evaluator_check.Probed("exited before readyok", None, True) if options["EvalType"] == "NNUE" else no_probe(block, options)
         ext.refuse_unverifiable(built(), CONFIG["vex"], probe=network_arm_exits)
 
     def test_the_empyrean_profile_pins_its_network_and_passes_the_pin_to_the_check(self):

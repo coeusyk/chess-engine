@@ -20,7 +20,8 @@ side must load the network the caller pins: the pin is the SHA-256 given as netw
 digits, either case), compared with the hash the engine prints on the line "info string NNUE network sha256 <hex>" (a
 trailing " (bundled)" is ignored). A missing pin, a malformed pin, a missing line or another hash refuses the run, and so
 does an arm that ends before readyok, which is what an absent or corrupted network does. The network arm of a Classical
-side is the only arm that may fail to start; that is recorded, not refused. On 2026-12-19 a check copied into a match folder kept its
+side is the only arm that may fail to start, and only by the engine ending on its own without readyok; that is recorded,
+not refused. A timeout or a command that cannot start still refuses the run. On 2026-12-19 a check copied into a match folder kept its
 own Hash 16 while the match played at Hash 64, and failed on that alone
 (docs/engineering/investigations/2026-12-19-empyrean-1-informational-match.md).
 
@@ -171,6 +172,7 @@ def launch(block: Mapping) -> "subprocess.Popen[str]":
 class Probed(NamedTuple):
     reason: Optional[str]  # None when the arm answered readyok, else why it did not
     sha256: Optional[str]  # the network hash the engine printed ("info string NNUE network sha256 <hex>"), if any
+    exited: bool = False  # the engine process ended on its own without readyok; false for a timeout or a failed start
 
 
 NETWORK_LINE = re.compile(r"info string NNUE network sha256 ([0-9a-f]{64})(?: \(bundled\))?")
@@ -194,7 +196,7 @@ def probe(block: Mapping, options: Mapping[str, str], timeout: float = PROBE_TIM
     sha = hashes[-1] if hashes else None
     if "readyok" in lines:
         return Probed(None, sha)
-    return Probed(f"the engine exited with code {p.returncode} without answering readyok", sha)
+    return Probed(f"the engine exited with code {p.returncode} without answering readyok", sha, True)
 
 
 def launch_errors(side: str, block: Mapping) -> List[str]:
@@ -215,7 +217,7 @@ def preflight(manifest: Mapping, network: Optional[str],
               network_sha256: Optional[str] = None, found: Optional[Dict[str, Dict[str, str]]] = None) -> List[str]:
     """Reasons the check cannot stand for this match. Empty means every replay starts the match's own engine with the
     match's own settings, every NNUE side loads the network network_sha256 names, and every arm the check needs starts.
-    The only arm allowed not to start is the network arm of a Classical side. When found is given it receives
+    The only arm allowed not to start is the network arm of a Classical side, and only when its engine ended on its own. When found is given it receives
     "contrast_unavailable" (side -> why its network arm did not start) and "network_sha256" (side -> hash its NNUE own arm reported)."""
     try:
         blocks = engines(manifest)
@@ -251,7 +253,7 @@ def preflight(manifest: Mapping, network: Optional[str],
     for side, evaluator, sent in arms:
         got = probe(blocks[side], sent)
         own = evaluator == own_evaluator(sides[side])
-        if got.reason and evaluator == "nnue" and not own:
+        if got.reason and got.exited and evaluator == "nnue" and not own:
             found["contrast_unavailable"][side] = got.reason  # a jar without a usable network, checked on its own evaluator alone
         elif got.reason:
             errors.append(f"{side} {evaluator} replay: {got.reason}")
