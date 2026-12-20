@@ -15,7 +15,16 @@ public final class KingSafety {
     private static final int WHITE_G1 = 62, WHITE_H1 = 63, WHITE_C1 = 58, WHITE_B1 = 57;
     private static final int BLACK_G8 = 6,  BLACK_H8 = 7,  BLACK_C8 = 2,  BLACK_B8 = 1;
 
+    private static final long[] WHITE_SHIELD_R1 = new long[64];
+    private static final long[] WHITE_SHIELD_R2 = new long[64];
+    private static final long[] BLACK_SHIELD_R1 = new long[64];
+    private static final long[] BLACK_SHIELD_R2 = new long[64];
+    private static final long[] FILE_MASKS = new long[8];
+
     static {
+        for (int f = 0; f < 8; f++) {
+            FILE_MASKS[f] = 0x0101010101010101L << f;
+        }
         for (int sq = 0; sq < 64; sq++) {
             int row = sq / 8;
             int file = sq % 8;
@@ -48,6 +57,20 @@ public final class KingSafety {
                 }
             }
             BLACK_KING_ZONE[sq] = bZone;
+
+            long wr1 = 0L, wr2 = 0L, br1 = 0L, br2 = 0L;
+            for (int df = -1; df <= 1; df++) {
+                int f = file + df;
+                if (f < 0 || f > 7) continue;
+                if (row - 1 >= 0) wr1 |= 1L << ((row - 1) * 8 + f);
+                if (row - 2 >= 0) wr2 |= 1L << ((row - 2) * 8 + f);
+                if (row + 1 < 8) br1 |= 1L << ((row + 1) * 8 + f);
+                if (row + 2 < 8) br2 |= 1L << ((row + 2) * 8 + f);
+            }
+            WHITE_SHIELD_R1[sq] = wr1;
+            WHITE_SHIELD_R2[sq] = wr2;
+            BLACK_SHIELD_R1[sq] = br1;
+            BLACK_SHIELD_R2[sq] = br2;
         }
     }
 
@@ -58,29 +81,26 @@ public final class KingSafety {
     /**
      * Returns only the pawn shield + open-file components of king safety (white minus black),
      * mg-only. Attacker penalties are computed in Evaluator's merged mobility pass.
-     *
-     * <p>When kings are on opposite flanks (one on files a-d, the other on e-h), defender-side
-     * shield structure is discounted to avoid over-valuing static shelter in dynamic attack races.
-     * Only the side currently under higher king-zone pressure is scaled.
-     *
-     * @param whiteAttackWeight attacker weight on Black king (from White pieces)
-     * @param blackAttackWeight attacker weight on White king (from Black pieces)
      */
     public static int evaluatePawnShieldAndFiles(Board board, int whiteAttackWeight, int blackAttackWeight) {
         long wKing = board.getWhiteKing();
         long bKing = board.getBlackKing();
-        int wShield = wKing != 0L ? shieldOf(board, true)  : 0;
-        int bShield = bKing != 0L ? shieldOf(board, false) : 0;
-        int wOpen   = wKing != 0L ? openFilesOf(board, true)  : 0;
-        int bOpen   = bKing != 0L ? openFilesOf(board, false) : 0;
-        // Opposite flanks: one king on queenside (files 0-3), the other on kingside (files 4-7).
-        if (wKing != 0L && bKing != 0L) {
-            int wFile = Long.numberOfTrailingZeros(wKing) % 8;
-            int bFile = Long.numberOfTrailingZeros(bKing) % 8;
-            if ((wFile < 4) != (bFile < 4)) {
+        int wKingSq = wKing != 0L ? Long.numberOfTrailingZeros(wKing) : -1;
+        int bKingSq = bKing != 0L ? Long.numberOfTrailingZeros(bKing) : -1;
+        return evaluatePawnShieldAndFiles(board, wKingSq, bKingSq, whiteAttackWeight, blackAttackWeight);
+    }
+
+    static int evaluatePawnShieldAndFiles(Board board, int wKingSq, int bKingSq,
+                                          int whiteAttackWeight, int blackAttackWeight) {
+        long wPawns = board.getWhitePawns();
+        long bPawns = board.getBlackPawns();
+        int wShield = wKingSq >= 0 ? pawnShield(wPawns, true, wKingSq) : 0;
+        int bShield = bKingSq >= 0 ? pawnShield(bPawns, false, bKingSq) : 0;
+        int wOpen   = wKingSq >= 0 ? openFiles(wPawns, bPawns, wKingSq) : 0;
+        int bOpen   = bKingSq >= 0 ? openFiles(bPawns, wPawns, bKingSq) : 0;
+        if (wKingSq >= 0 && bKingSq >= 0) {
+            if (((wKingSq & 7) < 4) != ((bKingSq & 7) < 4)) {
                 int scale = EvalParams.OPPOSITE_FLANK_SHIELD_SCALE;
-                // Only the shield bonus is discounted. The open-file term is a penalty, and scaling it
-                // would reward the defender for the open files (#278).
                 if (blackAttackWeight > whiteAttackWeight) {
                     wShield = (wShield * scale) / 100;
                 } else if (whiteAttackWeight > blackAttackWeight) {
@@ -91,22 +111,14 @@ public final class KingSafety {
         return (wShield + wOpen) - (bShield + bOpen);
     }
 
-    private static int shieldOf(Board board, boolean white) {
-        int kingSq = Long.numberOfTrailingZeros(white ? board.getWhiteKing() : board.getBlackKing());
-        return pawnShield(board, white, kingSq);
-    }
-
-    private static int openFilesOf(Board board, boolean white) {
-        int kingSq = Long.numberOfTrailingZeros(white ? board.getWhiteKing() : board.getBlackKing());
-        return openFiles(board, white, kingSq);
-    }
-
     private static int evaluateSide(Board board, boolean white) {
         long kingBb = white ? board.getWhiteKing() : board.getBlackKing();
         if (kingBb == 0) return 0;
         int kingSq = Long.numberOfTrailingZeros(kingBb);
-        return pawnShield(board, white, kingSq)
-             + openFiles(board, white, kingSq)
+        long friendly = white ? board.getWhitePawns() : board.getBlackPawns();
+        long enemy = white ? board.getBlackPawns() : board.getWhitePawns();
+        return pawnShield(friendly, white, kingSq)
+             + openFiles(friendly, enemy, kingSq)
              + attackerPenalty(board, white, kingSq);
     }
 
@@ -119,37 +131,21 @@ public final class KingSafety {
             || kingSq == BLACK_C8 || kingSq == BLACK_B8;
     }
 
-    private static int pawnShield(Board board, boolean white, int kingSq) {
+    private static int pawnShield(long friendlyPawns, boolean white, int kingSq) {
         if (!isCastled(white, kingSq)) return 0;
-
-        long friendlyPawns = white ? board.getWhitePawns() : board.getBlackPawns();
-        int file = kingSq % 8;
-        int row = kingSq / 8;
-        int r1 = white ? row - 1 : row + 1;
-        int r2 = white ? row - 2 : row + 2;
-
-        int bonus = 0;
-        for (int df = -1; df <= 1; df++) {
-            int f = file + df;
-            if (f < 0 || f > 7) continue;
-            if (r1 >= 0 && r1 < 8 && (friendlyPawns & (1L << (r1 * 8 + f))) != 0)
-                bonus += EvalParams.SHIELD_RANK2;
-            if (r2 >= 0 && r2 < 8 && (friendlyPawns & (1L << (r2 * 8 + f))) != 0)
-                bonus += EvalParams.SHIELD_RANK3;
-        }
-        return bonus;
+        long r1Mask = white ? WHITE_SHIELD_R1[kingSq] : BLACK_SHIELD_R1[kingSq];
+        long r2Mask = white ? WHITE_SHIELD_R2[kingSq] : BLACK_SHIELD_R2[kingSq];
+        return Long.bitCount(friendlyPawns & r1Mask) * EvalParams.SHIELD_RANK2
+             + Long.bitCount(friendlyPawns & r2Mask) * EvalParams.SHIELD_RANK3;
     }
 
-    private static int openFiles(Board board, boolean white, int kingSq) {
-        int file = kingSq % 8;
-        long friendly = white ? board.getWhitePawns() : board.getBlackPawns();
-        long enemy = white ? board.getBlackPawns() : board.getWhitePawns();
-
+    private static int openFiles(long friendly, long enemy, int kingSq) {
+        int file = kingSq & 7;
+        int start = Math.max(0, file - 1);
+        int end = Math.min(7, file + 1);
         int penalty = 0;
-        for (int df = -1; df <= 1; df++) {
-            int f = file + df;
-            if (f < 0 || f > 7) continue;
-            long fileMask = 0x0101010101010101L << f;
+        for (int f = start; f <= end; f++) {
+            long fileMask = FILE_MASKS[f];
             if ((friendly & fileMask) == 0) {
                 penalty -= (enemy & fileMask) == 0 ? EvalParams.OPEN_FILE_PENALTY : EvalParams.HALF_OPEN_FILE_PENALTY;
             }

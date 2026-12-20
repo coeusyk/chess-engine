@@ -209,7 +209,8 @@ public class Evaluator {
         mgScore += (int) (blockedPasser >> 32);
         egScore += (int) blockedPasser;
 
-        mgScore += KingSafety.evaluatePawnShieldAndFiles(board, tempWhiteAttackWeight, tempBlackAttackWeight)
+        mgScore += KingSafety.evaluatePawnShieldAndFiles(board, wKingSq, bKingSq,
+                tempWhiteAttackWeight, tempBlackAttackWeight)
                  + KingSafety.safetyTablePenalty(tempWhiteAttackWeight)
                  - KingSafety.safetyTablePenalty(tempBlackAttackWeight);
 
@@ -715,20 +716,24 @@ public class Evaluator {
      */
     private long rookBehindPasserPacked(long whiteRooks, long blackRooks,
                                         long whitePawns, long blackPawns) {
+        if ((whiteRooks | blackRooks) == 0L || (whitePawns | blackPawns) == 0L) {
+            return 0L;
+        }
+        int mgBonus = config.rookBehindPasserMg();
+        int egBonus = config.rookBehindPasserEg();
         int mg = 0, eg = 0;
         // White rooks behind white passers
         long temp = whiteRooks;
         while (temp != 0) {
             int sq = Long.numberOfTrailingZeros(temp);
-            long fileMask = FILE_MASK_BASE << (sq % 8);
-            // Passed white pawn: on same file, ahead of rook (lower row in a8=0 = higher rank)
-            long passedOnFile = whitePawns & fileMask & ((1L << sq) - 1);
+            long fileMask = FILE_MASK_BASE << (sq & 7);
+            long aheadMask = (1L << sq) - 1;
+            long passedOnFile = whitePawns & fileMask & aheadMask;
             while (passedOnFile != 0) {
                 int psq = Long.numberOfTrailingZeros(passedOnFile);
-                // Check if this pawn is actually passed (no enemy pawn blocking ahead)
                 if ((blackPawns & fileMask & ((1L << psq) - 1)) == 0) {
-                    mg += config.rookBehindPasserMg();
-                    eg += config.rookBehindPasserEg();
+                    mg += mgBonus;
+                    eg += egBonus;
                 }
                 passedOnFile &= passedOnFile - 1;
             }
@@ -738,13 +743,14 @@ public class Evaluator {
         temp = blackRooks;
         while (temp != 0) {
             int sq = Long.numberOfTrailingZeros(temp);
-            long fileMask = FILE_MASK_BASE << (sq % 8);
-            long passedOnFile = blackPawns & fileMask & ~((1L << sq) - 1) & ~(1L << sq);
+            long fileMask = FILE_MASK_BASE << (sq & 7);
+            long aheadMask = ~((1L << sq) - 1) & ~(1L << sq);
+            long passedOnFile = blackPawns & fileMask & aheadMask;
             while (passedOnFile != 0) {
                 int psq = Long.numberOfTrailingZeros(passedOnFile);
                 if ((whitePawns & fileMask & ~((1L << psq) - 1) & ~(1L << psq)) == 0) {
-                    mg -= config.rookBehindPasserMg();
-                    eg -= config.rookBehindPasserEg();
+                    mg -= mgBonus;
+                    eg -= egBonus;
                 }
                 passedOnFile &= passedOnFile - 1;
             }
