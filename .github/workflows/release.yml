@@ -32,6 +32,7 @@ jobs:
       checksum_sha256: ${{ steps.assets.outputs.checksum_sha256 }}
       manifest_sha256: ${{ steps.assets.outputs.manifest_sha256 }}
       notes_sha256: ${{ steps.assets.outputs.notes_sha256 }}
+      release_name: ${{ steps.notes.outputs.release_name }}
       sources_sha256: ${{ steps.assets.outputs.sources_sha256 }}
       network_sha256: ${{ steps.network.outputs.sha256 }}
 
@@ -257,13 +258,24 @@ jobs:
           fi
 
       - name: Extract release notes from CHANGELOG.md
+        id: notes
         env:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
           python3 - <<'PYTHON'
+          import json
           import os
           import pathlib
           version = os.environ["VERSION"]
+          # The release is named "Vex vX.Y.Z <em dash> <title>", the form used since v0.7.0, from the release card.
+          card = pathlib.Path(f"docs/releases/v{version}-card.json")
+          if not card.is_file():
+              raise SystemExit(f"{card} is missing: it names the release (tools/release_card.py)")
+          title = json.loads(card.read_text(encoding="utf-8")).get("title", "")
+          if not (title.isascii() and title.isprintable() and 0 < len(title.strip()) == len(title) <= 27):
+              raise SystemExit(f"{card} has no usable title: {title!r}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"release_name=Vex v{version} \u2014 {title}\n")
           lines = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8").splitlines()
           start = next((i for i, line in enumerate(lines) if line.startswith(f"## [{version}]")), None)
           if start is None:
@@ -383,6 +395,7 @@ jobs:
           CHECKSUM_SHA256: ${{ needs.build.outputs.checksum_sha256 }}
           MANIFEST_SHA256: ${{ needs.build.outputs.manifest_sha256 }}
           NOTES_SHA256: ${{ needs.build.outputs.notes_sha256 }}
+          RELEASE_NAME: ${{ needs.build.outputs.release_name }}
           SOURCES_SHA256: ${{ needs.build.outputs.sources_sha256 }}
           NETWORK_SHA256: ${{ needs.build.outputs.network_sha256 }}
         run: |
@@ -478,6 +491,8 @@ jobs:
           def publish(directory, manifest, expected, notes):
               repo = f"repos/{os.environ['GITHUB_REPOSITORY']}"
               tag = manifest["tag"]
+              name = os.environ["RELEASE_NAME"]
+              require(name.startswith(f"Vex {tag} \u2014 ") and len(name) > len(f"Vex {tag} \u2014 "), "Invalid release name")
               verify_tag(repo, manifest)
               matches = [r for r in pages(f"{repo}/releases") if r["tag_name"] == tag]
               require(len(matches) <= 1, "Multiple releases match the tag")
@@ -498,13 +513,14 @@ jobs:
                           require(all(previous.get(k) == manifest[k] for k in ("version", "tag", "source_commit", "minimum_java_version", "artifact", "network_sha256")), "Existing draft has different source provenance")
                   require_draft(repo, release_id, tag)
                   verify_tag(repo, manifest)
-                  api(f"{repo}/releases/{release_id}", "PATCH", {"name": f"Vex Chess Engine {tag}", "body": notes})
+                  # tag_name is sent again: an edit of a draft without it can leave the draft untagged on publish.
+                  api(f"{repo}/releases/{release_id}", "PATCH", {"tag_name": tag, "name": name, "body": notes})
               else:
                   # Only a successful list response establishes absence; API errors abort.
                   verify_tag(repo, manifest)
                   release = api(f"{repo}/releases", "POST", {
                       "tag_name": tag, "target_commitish": manifest["source_commit"],
-                      "name": f"Vex Chess Engine {tag}", "body": notes, "draft": True,
+                      "name": name, "body": notes, "draft": True,
                   })
                   release_id = release["id"]
               # Manifest first: an interrupted run then always leaves the draft's provenance, network included, for the
