@@ -9,10 +9,25 @@ import coeusyk.game.chess.core.models.Board;
  */
 public class ClassicalEvaluator implements EvaluatorStrategy {
 
+    private static final int EVAL_CACHE_ENTRIES = 1 << 16; // 65,536 entries * 16 B = 1 MiB
+    private static final int EVAL_CACHE_MASK = EVAL_CACHE_ENTRIES - 1;
+
     private final Evaluator evaluator = new Evaluator();
+    private final long[] evalCache = new long[2 * EVAL_CACHE_ENTRIES];
 
     @Override
     public int evaluate(Board board) {
+        long key = board.getZobristHash();
+        if (key != 0L) {
+            int slot = ((int) key & EVAL_CACHE_MASK) << 1;
+            if (evalCache[slot] == key) {
+                return (int) evalCache[slot + 1];
+            }
+            int score = evaluator.evaluate(board);
+            evalCache[slot] = key;
+            evalCache[slot + 1] = score;
+            return score;
+        }
         return evaluator.evaluate(board);
     }
 
