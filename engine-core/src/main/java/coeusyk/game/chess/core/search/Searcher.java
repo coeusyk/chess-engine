@@ -234,6 +234,11 @@ public class Searcher {
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
     // is fully functional standalone (tests, tuner) without any wiring.
     private EvaluatorStrategy evaluator = new ClassicalEvaluator();
+    // Razoring's margins were set on Classical's scores. On mating lines the network scores nodes far below alpha and
+    // razoring pruned the mate, so the network path razors only where Classical scores the node (the endings
+    // NnueEvaluator hands to Classical, where a search that starts inside them is then Classical's). See
+    // docs/engineering/investigations/2026-12-19-empyrean-1-razoring-ablation.md. Set with the evaluator.
+    private boolean razoringForEvaluator = true;
     private final MoveOrderer moveOrderer = new MoveOrderer();
     private final StaticExchangeEvaluator staticExchangeEvaluator = new StaticExchangeEvaluator();
     private final int[][] killerMoves = initKillerMoves();
@@ -537,6 +542,7 @@ public class Searcher {
      */
     public void setEvaluatorStrategy(EvaluatorStrategy strategy) {
         this.evaluator = strategy != null ? strategy : new ClassicalEvaluator();
+        this.razoringForEvaluator = !(evaluator instanceof NnueEvaluator);
         if (instrumentationEnabled && evaluator instanceof NnueEvaluator ne) {
             ne.enableAccumulatorTiming();
         }
@@ -1533,7 +1539,8 @@ public class Searcher {
             return reverseFutilityScore;
         }
 
-        if (canApplyRazoring(effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck, staticEval)) {
+        if (canApplyRazoring(effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck, staticEval)
+                && (razoringForEvaluator || NnueEvaluator.classicalOwns(board))) {
             if (ACCT) acctRazorQCalls++;
             int qScore = quiescence(board, alpha, alpha + 1, ply, 0, shouldStopHard);
             if (aborted) {

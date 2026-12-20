@@ -1,6 +1,7 @@
 package coeusyk.game.chess.core.eval.nnue;
 
 import java.io.BufferedInputStream;
+import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.FilterInputStream;
 import java.io.IOException;
@@ -102,6 +103,11 @@ public final class NnueNetwork {
 
     public static NnueNetwork load(InputStream rawIn) throws IOException {
         return load(rawIn, null);
+    }
+
+    /** Loads a network from the complete bytes of its file, with the same length check as the {@link Path} entry point. */
+    public static NnueNetwork load(byte[] fileBytes) throws IOException {
+        return load(new ByteArrayInputStream(fileBytes), (long) fileBytes.length);
     }
 
     /**

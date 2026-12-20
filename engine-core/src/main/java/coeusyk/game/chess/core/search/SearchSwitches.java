@@ -71,7 +71,9 @@ public final class SearchSwitches {
             "vex.smp.diagnostics",
             "vex.time.diagnostics",
             "vex.test.drainDelayMs",
-            "vex.nodeAccounting");
+            "vex.nodeAccounting",
+            // Not read by the engine: the build's bundled-network property, which Maven hands on to every test JVM.
+            "vex.networkDir");
 
     /** Echo prefix, followed by the keys that are off. Printed only when at least one is off. */
     public static final String ECHO_PREFIX = "info string search switches off: ";

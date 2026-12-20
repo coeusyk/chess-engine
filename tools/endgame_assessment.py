@@ -344,7 +344,10 @@ def main():
     p.add_argument("--corpus", type=Path, action="append", required=True, help="training corpus the positions must not occur in")
     p.add_argument("--minutes", type=float, default=60)
     p.add_argument("--max-requests", type=int, default=1500)
+    p.add_argument("--eval-file", help="play Vex with this NNUE network (EvalType NNUE, StrictNnue) instead of Classical")
     args = p.parse_args()
+    if args.eval_file:
+        VEX_OPTIONS.update(EvalType="NNUE", EvalFile=args.eval_file, StrictNnue="true")
     sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()  # noqa: E731
     pins = json.loads((ROOT / "tools/external-engines.json").read_text(encoding="utf-8"))["engines"]
     if sha(args.stockfish) != next(e["sha256"] for e in pins if e["id"] == "stockfish-19"):

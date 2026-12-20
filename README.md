@@ -65,7 +65,7 @@ setoption name StrictNnue value true
 isready
 ```
 
-In strict mode Vex reports a configuration error and exits if it cannot honor the NNUE request. The ordinary mode reports the load failure and falls back to Classical. A successful load reports the network UUID. Stockfish is an optional labeling and diagnostic reference for offline work. Playing or analyzing with Vex does not require it.
+An explicit NNUE request always fails closed: if the network named in `EvalFile` (or `--eval-file`) cannot be loaded, Vex reports the reason and exits with status 2 before any search, and it never plays Classical in its place. `StrictNnue` is still accepted so existing launchers keep working, and it no longer changes this; it only adds the same exit for an unknown `EvalType` value. A successful load reports the network UUID. Stockfish is an optional labeling and diagnostic reference for offline work. Playing or analyzing with Vex does not require it.
 
 ## How the pieces fit
 

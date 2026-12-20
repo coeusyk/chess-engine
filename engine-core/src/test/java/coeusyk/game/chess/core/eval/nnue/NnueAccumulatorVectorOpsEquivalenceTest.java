@@ -107,8 +107,8 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
 
     @Test
     void vectorDotCreluMatchesScalarAcrossWidthsAndQa() {
-        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE,
-                "jdk.incubator.vector not available");
+        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED,
+                "vector output layer not used on this JVM");
         Random random = new Random(272L);
         for (int width : WIDTHS) {
             for (int qa : new int[] {127, 255, 1016}) {
@@ -118,7 +118,7 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
                     short[] weights = weightsFittingInt(random, width, qa);
                     assertTrue(NnueEvaluator.dotFitsInt(weights, qa), "test weights must satisfy the guard");
                     assertEquals(NnueEvaluator.dotCreluScalar(us, them, weights, qa),
-                            NnueAccumulatorVectorOps.dotCrelu(us, them, weights, qa),
+                            NnueAccumulatorVectorOps.dotCrelu(us, them, NnueAccumulatorVectorOps.widen(weights), qa),
                             "width=" + width + " qa=" + qa + " trial=" + trial);
                 }
             }
@@ -127,8 +127,8 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
 
     @Test
     void vectorDotCreluAgreesOnTheShortBoundaryValues() {
-        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE,
-                "jdk.incubator.vector not available");
+        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED,
+                "vector output layer not used on this JVM");
         int width = 256;
         int qa = 255;
         short[] weights = new short[2 * width];
@@ -142,7 +142,8 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
             java.util.Arrays.fill(us, value);
             java.util.Arrays.fill(them, (short) -value);
             assertEquals(NnueEvaluator.dotCreluScalar(us, them, weights, qa),
-                    NnueAccumulatorVectorOps.dotCrelu(us, them, weights, qa), "value=" + value);
+                    NnueAccumulatorVectorOps.dotCrelu(us, them, NnueAccumulatorVectorOps.widen(weights), qa),
+                    "value=" + value);
         }
     }
 
@@ -194,9 +195,11 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
 
     @Test
     void guardRejectsAnOutputLayerThatExceedsInt32AndEvaluationFallsBackToTheScalarResult() throws java.io.IOException {
-        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE,
-                "jdk.incubator.vector not available");
-        int width = 64;
+        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED,
+                "vector output layer not used on this JVM");
+        // Wide enough that each perspective's half of the sum overflows an int on its own: the kernel sums the two
+        // halves separately, so at width 64 (64 * 1016 * 32767 fits) it would be exact and the control below vacuous.
+        int width = 128;
         int qa = 1016;
         Random random = new Random(1016L);
         short[] ftWeights = randomShorts(random, FeatureExtractor.FEATURES_PER_PERSPECTIVE * width, 160);
@@ -221,7 +224,8 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
                 beyondInt32++;
             }
             // Negative control: the int-lane kernel really is wrong on this network, so equality below is not vacuous.
-            if (NnueAccumulatorVectorOps.dotCrelu(acc[0], acc[1], outputWeights, qa) != reference) {
+            if (NnueAccumulatorVectorOps.dotCrelu(acc[0], acc[1], NnueAccumulatorVectorOps.widen(outputWeights), qa)
+                    != reference) {
                 vectorWouldDiffer++;
             }
             evaluator.reset(board);
@@ -245,7 +249,8 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
         for (String fen : fens) {
             short[][] acc = accumulators(network, NnueCorpusCategories.toBoard(fen));
             assertEquals(NnueEvaluator.dotCreluScalar(acc[0], acc[1], network.outputWeights(), network.qa()),
-                    NnueAccumulatorVectorOps.dotCrelu(acc[0], acc[1], network.outputWeights(), network.qa()), fen);
+                    NnueAccumulatorVectorOps.dotCrelu(acc[0], acc[1],
+                            NnueAccumulatorVectorOps.widen(network.outputWeights()), network.qa()), fen);
         }
     }
 }
