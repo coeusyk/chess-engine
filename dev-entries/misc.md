@@ -657,3 +657,35 @@
 **Measurements:**
 - Recovery folder at 2026-12-20T08:15:54Z: 20 of 20 OK, anchor `3ce87bd9...`, network `490f8216...`, `raw.bin` `a9956036...`, trainer bundle head `d8a6bee2`.
 - Release branch: full reactor `mvn -B clean verify` passes plain and bundled; release workflow tests 37 of 37; the bundled 0.9.0 jar (`edd825ba...` on this host) defaults to Classical and loads `490f8216...` as bundled under `EvalType=NNUE`.
+
+### [2026-12-20] Vex v0.9.0 published with Empyrean I as an optional evaluator; plans revised (Synapse, Flux)
+
+**Built:**
+- **Backup on a second drive.** The owner revised the preservation condition, and the recovery folder was copied from `C:` (Samsung 990 PRO, physical disk 0) to `D:\vex-backup\empyrean-1` (Crucial P310, physical disk 1). The copy sits outside the WSL virtual disk and was verified (section 10.11 of the distribution record).
+- **Release.** `release/0.9.0-prep` was rebased onto develop `4b6ec401`. It gained the release body, the backup record and the review fixes, then merged into master through #548 as `d6e7c94d`. The tag `v0.9.0` was created on that commit, the release workflow ran with `network: empyrean-1` (run 50606182791), and the draft was checked and published at https://github.com/coeusyk/chess-engine/releases/tag/v0.9.0. Master was then merged back into develop (#550).
+- **Plans revision 2** merged in #549, with the shared host reservation contract `docs/engineering/host-reservation.md`.
+
+**Decisions Made:**
+- **Owner: a second physical NVMe drive of the same machine is sufficient preservation for this release.** It protects against one drive failing and not against losing the machine. An off-machine copy stays recommended and no longer blocks a release.
+- **Owner: the network and `raw.bin` are distributed from the repository.** The network URL secret and its external host are gone.
+- **The release workflow defaults to `network: empyrean-1`** from 0.9.0, because the release notes describe the bundled network. A Classical-only release must be chosen explicitly.
+- **The sources inventory comes from the shade plugin's build log** and must equal the libraries the jar's metadata names. Two groups cannot collide because the sources jars are stored under their groupId.
+
+**Broke / Fixed:**
+- **The focused review** (gpt-6.2-sol, medium effort, read-only) found no critical gaps and two important ones. The sources zip could silently omit a library whose `pom.properties` was stripped, and the default dispatch could make a Classical-only draft under notes that promise the network. Both were fixed before the tag, with tests that fail on the reviewed workflow. Two minor findings were fixed as well: masked archive-read failures, and a CI default session that did not require a played move.
+- **Publishing lost the tag binding.** Replacing the draft body through the API reset the draft's tag name, so the release published as `untagged-b723187f2a275ce3599b` and GitHub created a tag of that name on `d6e7c94d`. The release was re-bound to `v0.9.0` at once and the stray tag deleted. The `v0.9.0` tag objects (`a7ee5365`, peeling to `d6e7c94d`) never changed. Next time, send `tag_name` with any edit of a draft release.
+
+**Measurements:**
+- **Backup:** 21 files, 11,227,453 bytes, `sha256sum -c` 20 of 20, anchor `3ce87bd9...`, every file identical to the source, trainer bundle complete at `d8a6bee2`; the restored network loads as `vex-own-1` with `490f8216...`.
+- **Release CI:** #548 head `37bc3c0f` passed, and master's push CI on `d6e7c94d` passed. The release workflow passed both its jobs.
+- **Assets:**
+  - `engine-uci-0.9.0.jar` `edd825ba7827470695da19cb1c471117a94dfaa6977ff4ba38546df26d565526`, identical to the jar built locally from the same source;
+  - `engine-uci-0.9.0.jar.sha256` `d9adf8c2...`;
+  - `release-manifest-0.9.0.json` `28fde3aa...`, naming source commit `d6e7c94d` and network `490f8216...`;
+  - `engine-uci-0.9.0-third-party-sources.zip` `efac7582...`, holding logback-classic, logback-core and slf4j-api sources.
+- **Downloaded-asset checks:**
+  - Classical default plays;
+  - `EvalType=NNUE` loads the bundled network and plays;
+  - a corrupted and a missing `EvalFile` end with status 2 and no move;
+  - native Windows Zulu 21.0.10 runs both modes;
+  - two Cute Chess 1.5.1 games between the jar's evaluators at 10+0.1 ended in a mate and a threefold repetition, with no protocol fault. This is a compatibility check and not a strength measure.
