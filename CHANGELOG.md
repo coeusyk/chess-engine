@@ -5,6 +5,58 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [0.9.0] - 2026-12-20
+
+Empyrean I, Vex's first own NNUE network, ships as an optional evaluator. Classical stays the default. The figures below come from two kinds of evidence, kept apart: matches of the frozen release candidate (self-play against Classical, and two external engines compared with v0.8.1's Classical), and offline gates and step-4 measurements. None of them is an absolute rating.
+
+### Highlights
+
+- **Optional evaluator, Classical default.** The release jar carries Empyrean I (`nnue/empyrean-1.nnue`, SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`). It is used only after `setoption name EvalType value NNUE`. An explicit NNUE request that cannot load its network ends the engine with status 2 and never falls back to Classical.
+- **Self-play against Classical:** 164 wins, 14 draws, 22 losses in 200 games at 20+0.2 on the same jar, +308 Elo (95 percent interval +251 to +383). Accepted through a documented protocol deviation: the frozen verification failed because its script replayed searches at Hash 16 while the match ran at Hash 64. The original void verdict stays recorded.
+- **Against two external engines at 10+0.1, one thread:** chess22k 1.14 48, 23, 29 and Carballo 1.8 83, 8, 9, against v0.8.1 Classical's 3, 12, 85 and 42, 22, 36 on the same openings and seeds. Paired over the 100 opening pairs: +0.4225 points per game (95 percent interval +0.350 to +0.495).
+- **Costs:** about 53.3 MiB more peak memory per engine process (Hash 64, one thread), 0.863 of Classical's nodes per second, and known misses of short forced mates. The registered tactical and peak-memory gates failed and are not claimed to pass.
+
+### Empyrean I
+
+| Measurement | Games or positions | Result |
+|---|---|---|
+| Self-play against Classical, same jar | 200 games (100 colour-reversed pairs), 20+0.2, concurrency 6, native Windows, no adjudication | 164, 14, 22: +308 Elo (+251 to +383) |
+| chess22k 1.14, candidate and v0.8.1 Classical baseline | 100 games each (50 pairs), 10+0.1, concurrency 6, no adjudication | 48, 23, 29 (+67, +9 to +128) against 3, 12, 85 (-402, -517 to -328) |
+| Carballo 1.8, candidate and v0.8.1 Classical baseline | 100 games each (50 pairs), same conditions | 83, 8, 9 (+330, +247 to +462) against 42, 22, 36 (+21, -37 to +80) |
+| Registered paired rule over both opponents | 100 opening pairs | +0.4225 points per game (+0.350 to +0.495), met |
+
+How to read these:
+- The self-play figure is relative to Vex's own Classical evaluator. It is not strength against other engines.
+- The external comparison measures the candidate build as a whole against the published v0.8.1 jar. The candidate also carries changes merged since v0.8.1 (Classical's exact KPK knowledge and a UCI fix for discarded iterations), so the gain is not attributed to the network alone. A difference of Elo point estimates between the two matches is not reported as an improvement; the paired difference is the registered measure.
+- All matches used one thread and short time controls (10+0.1 and 20+0.2). No measurement exists with more threads or longer controls.
+- The matches played the frozen candidate jar `aa49aa65...` (commit `e5db07c7`). The release is built from develop. Its engine sources differ from `e5db07c7` by one three-line UCI change (`9b354335`, an empty `EvalFile` value selects the bundled network), and the build adds licence files, so the release jar's bytes differ from the match jar.
+
+### Known weaknesses of Empyrean I
+
+- **Short forced mates.** In `mates-60` the network's move gives up a forced mate in 3: Stockfish 19 scores the position after it 0.00 at depth 55. In `src-3` Classical finds a mate in 2 and the network's move keeps only a mate in 5. The registered tactical gate fails. Prefer Classical for mate finding and puzzle analysis.
+- **Memory.** The registered peak-memory rule (at most 30.52 MiB more than Classical) fails at +53.3 MiB. The cost is paid by every process that runs the network.
+- **Speed.** 0.863 of Classical's nodes per second on the same jar. The time-to-depth gate for Classical on the same jar passed (median ratio 0.9955, same nodes).
+
+These are accepted for optional use only. Classical stays the default until a separate decision (#537).
+
+### Licence and source
+
+- Empyrean I is Copyright (c) 2026 Yash Karecha (coeusyk) and distributed under the GNU General Public License, version 3, like Vex.
+- `networks/empyrean-1/` holds the network and `raw.bin`, the float weights of the final checkpoint it was quantised from, with their checksums. The training programs and their pinned inputs are in `docs/engineering/investigations/2026-12-17-first-own-network-data/`.
+- Every UCI jar carries `META-INF/LICENSE`, `META-INF/NOTICE` and SLF4J's MIT text. Logback's copy is distributed under GPL-3.0 through section 3 of its LGPL 2.1.
+- Each release now carries `engine-uci-<version>-third-party-sources.zip`, the sources jars of every third-party library shaded into the jar (SLF4J 2.0.16, Logback 1.4.14).
+
+### Build and release
+
+- Jars are repeatable on one host with the same JDK and line endings: a fixed archive time stamp and pinned jar, resources and shade plugins (#544).
+- The release workflow can bundle Empyrean I from the tagged source (`network: empyrean-1`), checks its SHA-256, and smoke-tests Classical as the default and NNUE loading exactly that network. CI now builds and checks the bundled jar too.
+- The match tooling checks the network identity of NNUE sides and allows Classical-only matches on jars without a network (#543).
+
+### Correctness
+
+- Endgames on the network path: Classical scores exact KPK and bare-king pawnless endings, and razoring is limited to nodes Classical owns. The simple mates, KPK and endgame assessment rules pass with their positions and thresholds unchanged (#534, #541).
+- A bare `setoption name EvalFile value` clears a named network and returns to the bundled one (#541).
+
 ## [0.8.1] - 2026-12-15
 
 A small release: one evaluation change with its own acceptance tests, one root ordering fix and two speed changes. Evidence kinds are kept apart below. The comparison against the published 0.8.0 stopped early at its SPRT boundary, so its Elo figure is an observation, not a measured size of the gain.

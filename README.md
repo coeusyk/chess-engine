@@ -12,7 +12,7 @@ Vex is an independently developed Java 21 chess engine with its own move generat
 - **Reproducible experiments.** Fixed-depth and fixed-node searches, regression suites, cross-language inference checks, profiling, and paired SPRT strength tests.
 - **Interfaces.** Standard UCI for chess GUIs and a separate Spring Boot API for game state and analysis.
 
-These highlights describe `develop`. The published [v0.8.1 release](https://github.com/coeusyk/chess-engine/releases/tag/v0.8.1) documents the features available in that build.
+These highlights describe `develop`. The published [v0.9.0 release](https://github.com/coeusyk/chess-engine/releases/tag/v0.9.0) documents the features available in that build.
 
 Vex implements established chess-programming techniques independently. See the [engine architecture overview](docs/architecture/ENGINE_OVERVIEW.md) for a walkthrough of how it selects a move.
 
@@ -24,21 +24,21 @@ Install a **JDK 21** and **Apache Maven**, then run from the repository root. Th
 
 ```bash
 mvn -pl engine-uci -am package -DskipTests
-java -jar engine-uci/target/engine-uci-0.8.1.jar
+java -jar engine-uci/target/engine-uci-0.9.0.jar
 ```
 
 **Windows PowerShell**
 
 ```powershell
 mvn -pl engine-uci -am package -DskipTests
-java -jar .\engine-uci\target\engine-uci-0.8.1.jar
+java -jar .\engine-uci\target\engine-uci-0.9.0.jar
 ```
 
-These JAR paths apply to the current development version. For the published `0.8.1` release, use `engine-uci-0.8.1.jar` from the [release assets](https://github.com/coeusyk/chess-engine/releases/tag/v0.8.1).
+These JAR paths apply to the current development version. For the published `0.9.0` release, use `engine-uci-0.9.0.jar` from the [release assets](https://github.com/coeusyk/chess-engine/releases/tag/v0.9.0). The release jar carries Empyrean I. It still plays Classical unless `EvalType` is set to `NNUE`.
 
 ### Use Vex over UCI
 
-In a GUI such as Cute Chess, register `java` as the program and `-jar "/absolute/path/to/engine-uci-0.8.1.jar"` as its arguments. At a terminal, type these commands into the running engine:
+In a GUI such as Cute Chess, register `java` as the program and `-jar "/absolute/path/to/engine-uci-0.9.0.jar"` as its arguments. At a terminal, type these commands into the running engine:
 
 ```text
 uci
@@ -56,10 +56,10 @@ Send `uci` for the full option list. `Hash` sizes the transposition table, `Mult
 - **Classical** is the default and works without external files. It scores material, placement, pawn structure, king safety, and other positional features, with different weights by game phase.
 - **NNUE** is optional. It runs a Vex-format `.nnue` network with an integer forward pass: Empyrean I, or another compatible file. Add the Java Vector API module with `java --add-modules jdk.incubator.vector -jar <path-to-jar>` to enable vector processing on supported hardware. A scalar implementation is available.
 
-Empyrean I is not stored in this repository. A jar built with it carries the file as `nnue/empyrean-1.nnue`, under the jar's GPL-3.0 and `NOTICE`, and the build refuses any file whose SHA-256 is not `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`:
+Empyrean I is in [`networks/empyrean-1/`](networks/empyrean-1/README.md), with the float weights it was quantised from. A plain build leaves it out. A jar built with it carries the file as `nnue/empyrean-1.nnue`, under the jar's GPL-3.0 and `NOTICE`, and the build refuses any file whose SHA-256 is not `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`. From the repository root (the folder must be an absolute path):
 
 ```bash
-mvn -pl engine-uci -am package -DskipTests -Dvex.networkDir=/path/to/folder/with/empyrean-1.nnue
+mvn -pl engine-uci -am package -DskipTests -Dvex.networkDir="$PWD/networks/empyrean-1"
 ```
 
 With such a jar, `EvalType` alone selects the network. Set it before `isready`:
@@ -112,4 +112,4 @@ Correctness tests, fixed-depth or fixed-node performance checks, and playing-str
 
 ## Licence
 
-Vex is distributed under the GNU General Public License, version 3 ([LICENSE](LICENSE)). The UCI jar also contains SLF4J (MIT, text in [licenses/](licenses/)) and Logback, whose copy in the jar is distributed under the GPL-3.0 as section 3 of its LGPL 2.1 allows. [NOTICE](NOTICE) lists both with their sources. The Empyrean I network (`empyrean-1.nnue`, SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`) is Copyright (c) 2026 Yash Karecha (coeusyk) and is distributed under the GNU General Public License, version 3, like Vex. The programs that trained it are part of this repository, and [NOTICE](NOTICE) lists them with the pinned data and trainer.
+Vex is distributed under the GNU General Public License, version 3 ([LICENSE](LICENSE)). The UCI jar also contains SLF4J (MIT, text in [licenses/](licenses/)) and Logback, whose copy in the jar is distributed under the GPL-3.0 as section 3 of its LGPL 2.1 allows. [NOTICE](NOTICE) lists both with their sources. The Empyrean I network (`empyrean-1.nnue`, SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`) is Copyright (c) 2026 Yash Karecha (coeusyk) and is distributed under the GNU General Public License, version 3, like Vex. The network, the float weights it was quantised from and the programs that trained it are part of this repository, and [NOTICE](NOTICE) lists them with the pinned data and trainer. Each release also carries the sources jars of SLF4J and Logback as `engine-uci-<version>-third-party-sources.zip`.

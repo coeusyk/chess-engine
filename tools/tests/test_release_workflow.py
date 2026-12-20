@@ -142,6 +142,9 @@ class BundleTests(unittest.TestCase):
         self.jar = Path(self.temp.name) / "engine-uci-0.6.0.jar"
         self.jar.write_bytes(b"verified executable fixture")
         (self.directory / "release-notes.md").write_text("## [0.6.0] release\n\nValidated notes.\n")
+        self.sources = Path(self.temp.name) / "third-party-sources"
+        self.sources.mkdir()
+        (self.sources / "library-1.0-sources.jar").write_bytes(b"library sources fixture")
         self.output = Path(self.temp.name) / "outputs"
         self.env = {
             "RUNNER_TEMP": self.temp.name, "JAR": str(self.jar),
@@ -168,8 +171,21 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(directory, self.directory)
         self.assertEqual(manifest["source_commit"], "a" * 40)
         self.assertEqual(manifest["artifact"], "engine-uci-0.6.0.jar")
-        self.assertEqual(len(expected), 4)
+        self.assertEqual(len(expected), 5)
         self.assertIn("Validated", notes)
+        with zipfile.ZipFile(self.directory / "engine-uci-0.6.0-third-party-sources.zip") as archive:
+            self.assertEqual(archive.namelist(), ["library-1.0-sources.jar"])
+            self.assertEqual(archive.read("library-1.0-sources.jar"), b"library sources fixture")
+
+    def test_the_sources_zip_depends_only_on_the_sources_jars_and_is_required(self):
+        zip_path = self.directory / "engine-uci-0.6.0-third-party-sources.zip"
+        first = zip_path.read_bytes()
+        os.utime(self.sources / "library-1.0-sources.jar", (0, 0))
+        self.prepare()
+        self.assertEqual(zip_path.read_bytes(), first)
+        (self.sources / "library-1.0-sources.jar").unlink()
+        with self.assertRaisesRegex(SystemExit, "No third-party sources"):
+            self.prepare()
 
     def test_missing_extra_substituted_and_symlinked_files_fail(self):
         for change in ("missing", "extra", "substitute", "symlink", "directory"):
@@ -192,7 +208,8 @@ class BundleTests(unittest.TestCase):
 
     def test_each_transferred_file_is_bound_to_build_digest(self):
         for key, name in (("JAR", self.jar.name), ("CHECKSUM", self.jar.name + ".sha256"),
-                          ("MANIFEST", "release-manifest-0.6.0.json"), ("NOTES", "release-notes.md")):
+                          ("MANIFEST", "release-manifest-0.6.0.json"), ("NOTES", "release-notes.md"),
+                          ("SOURCES", "engine-uci-0.6.0-third-party-sources.zip")):
             with self.subTest(file=name):
                 path = self.directory / name
                 old = path.read_bytes()
@@ -270,13 +287,14 @@ class BundleTests(unittest.TestCase):
         remote = self.github()
         self.publish(remote)
         self.assertTrue(remote.release["draft"])
-        self.assertEqual(len(remote.assets), 3)
+        self.assertEqual(sorted(remote.assets), ["engine-uci-0.6.0-third-party-sources.zip", "engine-uci-0.6.0.jar",
+                                                 "engine-uci-0.6.0.jar.sha256", "release-manifest-0.6.0.json"])
         self.assertEqual(remote.downloads, 0)
 
     def test_missing_api_digest_downloads_and_hashes_bytes(self):
         remote = self.github(False)
         self.publish(remote)
-        self.assertEqual(remote.downloads, 3)
+        self.assertEqual(remote.downloads, 4)
 
     def test_partial_upload_can_be_retried(self):
         remote = self.github()
@@ -286,7 +304,7 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(list(remote.assets), ["release-manifest-0.6.0.json"])  # the manifest goes first
         remote.fail_upload = None
         self.publish(remote)
-        self.assertEqual(len(remote.assets), 3)
+        self.assertEqual(len(remote.assets), 4)
         self.publish(remote)  # Complete-draft retry verifies the old source manifest.
 
     def test_published_release_api_failure_and_tag_mismatch_prevent_mutation(self):
@@ -413,6 +431,28 @@ class NetworkReleaseTests(unittest.TestCase):
                 archive.writestr(name, data)
         return path
 
+    def test_the_sources_of_every_shaded_third_party_library_are_collected_with_strict_checksums(self):
+        props = lambda g, a, v: f"#Generated\r\nversion={v}\r\ngroupId={g}\r\nartifactId={a}\r\n"
+        jar = self.jar(extra={
+            "META-INF/maven/coeusyk.spring/engine-core/pom.properties": props("coeusyk.spring", "engine-core", "0.6.0"),
+            "META-INF/maven/org.slf4j/slf4j-api/pom.properties": props("org.slf4j", "slf4j-api", "2.0.16"),
+            "META-INF/maven/ch.qos.logback/logback-core/pom.properties": props("ch.qos.logback", "logback-core", "1.4.14"),
+        })
+        self.stub("mvn", 'echo "$@" >> "$RUNNER_TEMP/mvn-args"\n'
+                         'for a in "$@"; do case $a in -Dartifact=*) art=${a#-Dartifact=};; -DoutputDirectory=*) out=${a#-DoutputDirectory=};; esac; done\n'
+                         'IFS=: read -r g a v t c <<< "$art"\n[[ -n "$TEST_NO_SOURCES" ]] || printf s > "$out/$a-$v-sources.jar"')
+        name = "Collect the shaded libraries' sources"
+        result = self.run_step(RELEASE, "build", name, JAR=str(jar))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        calls = (self.temp / "mvn-args").read_text().splitlines()
+        self.assertEqual(sorted(calls), sorted(
+            f"-B -q -C dependency:copy -Dartifact={art}:jar:sources -DoutputDirectory={self.temp}/third-party-sources"
+            for art in ("org.slf4j:slf4j-api:2.0.16", "ch.qos.logback:logback-core:1.4.14")))
+        self.assertEqual(sorted(p.name for p in (self.temp / "third-party-sources").iterdir()),
+                         ["logback-core-1.4.14-sources.jar", "slf4j-api-2.0.16-sources.jar"])
+        shutil.rmtree(self.temp / "third-party-sources")
+        self.assertNotEqual(self.run_step(RELEASE, "build", name, JAR=str(jar), TEST_NO_SOURCES="1").returncode, 0)
+
     def test_the_network_is_opt_in_and_the_default_release_is_classical_only(self):
         network = RELEASE["on"]["workflow_dispatch"]["inputs"]["network"]
         self.assertEqual(network["type"], "choice")
@@ -432,31 +472,10 @@ class NetworkReleaseTests(unittest.TestCase):
                 result = self.run_step(RELEASE, "build", "Select the network", NETWORK=network, TEST_POM_SHA=pom)
                 self.assertNotEqual(result.returncode, 0)
 
-    def test_the_network_comes_only_from_its_secret_over_https_and_is_required_once_selected(self):
-        fetch = step(RELEASE, "build", "Fetch the Empyrean I network")
-        self.assertEqual(fetch["if"], "steps.network.outputs.sha256 != ''")
-        self.assertEqual(fetch["env"], {"NETWORK_URL": "${{ secrets.EMPYREAN_NETWORK_URL }}"})
-        others = [s for job in RELEASE["jobs"].values() for s in job["steps"] if s is not fetch]
-        self.assertFalse([s["name"] for s in others if "EMPYREAN_NETWORK_URL" in json.dumps(s)])
-        self.stub("curl", 'echo "$@" > "$RUNNER_TEMP/curl-args"\ncat > "$RUNNER_TEMP/curl-config"\n'
-                          'while [[ $# -gt 0 ]]; do [[ $1 == --output ]] && out=$2; shift; done\n'
-                          'echo "curl: (22) error for some host" >&2\nprintf x > "$out"\nexit "${TEST_CURL_STATUS:-0}"')
-        result = self.run_step(RELEASE, "build", fetch["name"], NETWORK_URL="")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("EMPYREAN_NETWORK_URL", result.stderr)
-        self.assertFalse((self.temp / "curl-args").exists())
-        url = "https://storage.example/empyrean-1.nnue?signature=secret"
-        result = self.run_step(RELEASE, "build", fetch["name"], NETWORK_URL=url)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        arguments = (self.temp / "curl-args").read_text()
-        for flag in ("--config -", "--fail", "--proto =https", "--max-filesize"):
-            self.assertIn(flag, arguments)
-        self.assertNotIn("storage.example", arguments)  # the URL reaches curl on standard input only
-        self.assertEqual((self.temp / "curl-config").read_text(), f'url = "{url}"\n')
-        self.assertTrue((self.temp / "network/empyrean-1.nnue").is_file())
-        result = self.run_step(RELEASE, "build", fetch["name"], NETWORK_URL=url, TEST_CURL_STATUS="22")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertNotIn("storage.example", result.stdout + result.stderr)
+    def test_the_network_comes_from_the_tagged_source_and_no_secret(self):
+        names = [s["name"] for job in RELEASE["jobs"].values() for s in job["steps"]]
+        self.assertNotIn("Fetch the Empyrean I network", names)
+        self.assertNotIn("secrets.", json.dumps(RELEASE))
 
     def test_the_selected_hash_reaches_every_step_and_the_publisher(self):
         build = RELEASE["jobs"]["build"]
@@ -476,7 +495,7 @@ class NetworkReleaseTests(unittest.TestCase):
         self.assertEqual((self.temp / "mvn-args").read_text(), "-B clean verify\n")
         (self.temp / "mvn-args").unlink()
         self.assertEqual(self.run_step(RELEASE, "build", build, NETWORK_SHA256=NETWORK_SHA).returncode, 0)
-        self.assertEqual((self.temp / "mvn-args").read_text(), f"-B clean verify -Dvex.networkDir={self.temp}/network\n")
+        self.assertEqual((self.temp / "mvn-args").read_text(), f"-B clean verify -Dvex.networkDir={self.temp}/networks/empyrean-1\n")
 
     def test_the_jar_check_requires_the_licences_and_exactly_the_selected_network(self):
         check = "Verify the exact UCI executable JAR"

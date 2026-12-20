@@ -148,3 +148,27 @@ jobs:
         # Per-category eval throughput/NPS is reported for tracking (plan Task 3,
         # "Regression thresholds") — the single aggregate NPS gate above remains the
         # only enforced number; this step has no assertions of its own to fail on.
+
+      # Last, because it replaces the plain jar in engine-uci/target. The network is in the tree (networks/empyrean-1),
+      # so CI builds the bundled jar too: the bundled-network test, exactly the pinned network under nnue/, Classical
+      # still the default, and an explicit NNUE request loading that network.
+      - name: Build and check the bundled Empyrean I jar
+        if: steps.scope.outputs.backend == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail() { echo "$*" >&2; exit 1; }
+          (cd networks/empyrean-1 && sha256sum --check SHA256SUMS)
+          SHA="$(mvn -q -f engine-uci/pom.xml help:evaluate -Dexpression=vex.networkSha256 -DforceStdout -Dvex.networkDir=unused)"
+          mvn -B -pl engine-uci -am package -Dvex.networkDir="$PWD/networks/empyrean-1" \
+            -Dtest=StrictNnueIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false
+          JAR="$(find engine-uci/target -maxdepth 1 -name 'engine-uci-*.jar')"
+          [[ "$(unzip -Z1 "$JAR" | grep '^nnue/.')" == "nnue/empyrean-1.nnue" ]] || fail "$JAR must carry exactly the network under nnue/"
+          [[ "$(unzip -p "$JAR" nnue/empyrean-1.nnue | sha256sum | cut -d' ' -f1)" == "$SHA" ]] || fail "$JAR bundles another network"
+          session() { { printf '%s\n' "$@"; sleep 4; echo quit; } | timeout 30s java --add-modules jdk.incubator.vector -jar "$JAR" 2>&1; }
+          DEFAULT="$(session uci isready 'go depth 2')"
+          grep -Fxq 'option name EvalType type combo default Classical var Classical var NNUE' <<< "$DEFAULT" || fail "Classical is not the default"
+          if grep -q 'NNUE network loaded' <<< "$DEFAULT"; then fail "the defaults loaded a network"; fi
+          NNUE="$(session uci 'setoption name EvalType value NNUE' isready 'go depth 2')"
+          grep -Fxq "info string NNUE network sha256 $SHA (bundled)" <<< "$NNUE" || fail "EvalType=NNUE did not load $SHA"
+          grep -q '^bestmove ' <<< "$NNUE" || fail "no bestmove with EvalType=NNUE"
