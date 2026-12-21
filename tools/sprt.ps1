@@ -70,6 +70,14 @@
 .PARAMETER OldOptions
     Extra UCI options for the Old engine only, as "Name=Value" strings. Default: none.
 
+.PARAMETER NewEngineDir
+    Optional, opt-in: explicit working directory passed to Cute Chess as dir= for the New engine.
+    Default: empty (nothing is added, so existing manifests are unchanged).
+
+.PARAMETER OldEngineDir
+    Optional, opt-in: explicit working directory passed to Cute Chess as dir= for the Old engine.
+    Default: empty (nothing is added, so existing manifests are unchanged).
+
 .PARAMETER NewJvmArgs
     Opt-in (#412): -Dname=value system properties for the New engine JVM only, for example -Dvex.off=lmr to switch one
     search feature off. They are placed between --add-modules and -jar. Default: none, and then the argument array is
@@ -120,6 +128,8 @@ param(
     [switch]$ResignTwoSided,
     [string[]]$NewOptions = @(),
     [string[]]$OldOptions = @(),
+    [string]$NewEngineDir = "",
+    [string]$OldEngineDir = "",
     [string[]]$NewJvmArgs = @(),
     [string[]]$OldJvmArgs = @(),
     [string]$NewNnueUuid = "",
@@ -250,6 +260,26 @@ foreach ($jvmArg in @($NewJvmArgs) + @($OldJvmArgs)) {
 $newOptionArgs = @($NewOptions | ForEach-Object { "option.$_" })
 $oldOptionArgs = @($OldOptions | ForEach-Object { "option.$_" })
 
+function Resolve-EngineDir([string]$Label, [string]$Dir, [bool]$WasBound) {
+    if (-not $WasBound) { return "" }
+    if ([string]::IsNullOrWhiteSpace($Dir)) { throw "$Label engine working directory cannot be empty." }
+    # Resolve against the PowerShell location, not the .NET process directory (which Set-Location does not change).
+    $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Dir)
+    if (-not (Test-Path -LiteralPath $resolved -PathType Container)) {
+        throw "$Label engine working directory not found: $Dir"
+    }
+    $full = [IO.Path]::GetFullPath($resolved)
+    $root = [IO.Path]::GetPathRoot($full)
+    while ($full.Length -gt $root.Length -and ($full.EndsWith('\') -or $full.EndsWith('/'))) {
+        $full = $full.Substring(0, $full.Length - 1)
+    }
+    return $full
+}
+$newEngineDirResolved = Resolve-EngineDir 'New' $NewEngineDir $PSBoundParameters.ContainsKey('NewEngineDir')
+$oldEngineDirResolved = Resolve-EngineDir 'Old' $OldEngineDir $PSBoundParameters.ContainsKey('OldEngineDir')
+$newEngineDirArgs = if ($newEngineDirResolved) { @("dir=$newEngineDirResolved") } else { @() }
+$oldEngineDirArgs = if ($oldEngineDirResolved) { @("dir=$oldEngineDirResolved") } else { @() }
+
 $newJvmArgTokens = @($NewJvmArgs | ForEach-Object { "arg=$_" })
 $oldJvmArgTokens = @($OldJvmArgs | ForEach-Object { "arg=$_" })
 $resignArgs = @("-resign", "movecount=5", "score=400")
@@ -257,11 +287,15 @@ if ($ResignTwoSided) { $resignArgs += "twosided=true" }
 
 $ccArgs = @("-engine", "name=NEW", "cmd=$Java", "arg=--add-modules", "arg=jdk.incubator.vector")
 $ccArgs += $newJvmArgTokens
-$ccArgs += @("arg=-jar", "arg=$($NewResolved.Path)", "proto=uci", "option.Threads=$EngineThreads")
+$ccArgs += @("arg=-jar", "arg=$($NewResolved.Path)")
+$ccArgs += $newEngineDirArgs
+$ccArgs += @("proto=uci", "option.Threads=$EngineThreads")
 $ccArgs += $newOptionArgs
 $ccArgs += @("-engine", "name=OLD", "cmd=$Java", "arg=--add-modules", "arg=jdk.incubator.vector")
 $ccArgs += $oldJvmArgTokens
-$ccArgs += @("arg=-jar", "arg=$($OldResolved.Path)", "proto=uci", "option.Threads=$EngineThreads")
+$ccArgs += @("arg=-jar", "arg=$($OldResolved.Path)")
+$ccArgs += $oldEngineDirArgs
+$ccArgs += @("proto=uci", "option.Threads=$EngineThreads")
 $ccArgs += $oldOptionArgs
 $ccArgs += @(
     "-each", "tc=$TC",
