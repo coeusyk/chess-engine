@@ -1,8 +1,8 @@
-# Empyrean candidate qualification record (Tasks 1 to 4 and Task 5 preparation)
+# Empyrean candidate qualification record (`s512_base` accepted against Empyrean I, #562)
 
 Date: 2026-12-21. Plan: [2026-12-21-empyrean-candidate-qualification.md](../../superpowers/plans/2026-12-21-empyrean-candidate-qualification.md) (revision 2, merged in #565 at `0785271dee62af4ff3369b929c11da0f8342f84f`). Tracking: #562 (under #405).
 
-**Status:** Tasks 1 to 6 complete for `s512_base`. Both `s512_base` and `s0a` passed every registered disqualifier gate in Tasks 3 and 4. The `dir=` preflight gap was resolved in PR #571 (`42b3a18536f5cf08a30029375838fdf32cf4fe91`). The authorized `s512_base` vs Empyrean I SPRT match finished cleanly in **288 games** (`137-53-98`, draw rate `0.3403`) with verdict **`accepted`** (`llr_recorded = llr_corrected = 3.691`, all `201/201` adjudicated games confirmed, `evaluator_check.py` `PASS`). Per stopping condition 9, the `s0a` match is **not** launched.
+**Status:** Complete under #562. Both `s512_base` and `s0a` passed every registered disqualifier gate in Tasks 3 and 4. The `dir=` preflight gap was resolved in PR #571 (`42b3a18536f5cf08a30029375838fdf32cf4fe91`). The authorized `s512_base` vs Empyrean I SPRT match finished cleanly in **288 games** (`137-53-98`, draw rate `0.3403`) with verdict **`accepted`** (`llr_recorded = llr_corrected = 3.691`, all `201/201` adjudicated games confirmed, `evaluator_check.py` `PASS`). The owner accepted the result on 2026-12-21: **`s512_base` is the accepted competitive research incumbent**, not a released or production-qualified network (not named Empyrean II). Per stopping condition 9, **`s0a` was not played** (not rejected).
 
 **Important scope note:** Tasks 3 and 4 alone are disqualifier gates, not strength evidence. The playing-strength verdict below rests solely on the completed Task 6 SPRT at `5+0.05`, one thread, `Hash=16`. Per plan section 4, `pair_variance_ratio = 1.0854` (above `1.0`), so nominal error rates from the independent-game simulation can be exceeded. Do not read this verdict as establishing an exact Elo gain, longer-time-control or multi-thread behavior, or release readiness.
 
@@ -161,4 +161,4 @@ Artifact SHA-256 (PGN and log remain outside the repository):
 2. First `empyrean-1` mate run and post-search `check-endgame` step hit `ModuleNotFoundError: chess` under system `python3`; ran via `uv run --offline --with chess python` (searches not repeated for `check-endgame`).
 3. Initial `evaluator_check.py --preflight-only` returned exit code `2` (missing `dir=`); fixed cleanly in PR #571 before launching.
 4. `pair_variance_ratio = 1.0854` exceeded `1.0` and is reported next to the verdict per plan section 4.
-5. `dev-entries/phase-25.md` and `docs/architecture/empyrean/roadmap.json` updates are pending follow-up authorization.
+5. `dev-entries/phase-25.md` and `docs/architecture/empyrean/roadmap.json` updated in the closing commit of PR #570.
