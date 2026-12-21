@@ -82,15 +82,40 @@ public final class NnueOracle {
         double[] them = whiteToMove ? blackAcc : whiteAcc;
         short[] outWeights = network.outputWeights();
         double qa = network.qa();
+        boolean squared = network.activation() == NnueNetwork.Activation.SCRELU;
+
+        // The piece count and the bucket come from this class's own loop and table, not from the engine's helpers.
+        int[] pieces = {0};
+        FeatureExtractor.forEachPiece(board, (pieceColor, pieceType, square) -> pieces[0]++);
+        int bucket = network.outputBuckets() == 8 ? BUCKET_BY_PIECES[Math.min(pieces[0], BUCKET_BY_PIECES.length - 1)] : 0;
+        int base = bucket * 2 * width;
 
         double sum = 0;
         for (int i = 0; i < width; i++) {
-            sum += clamp(us[i], qa) * outWeights[i];
-            sum += clamp(them[i], qa) * outWeights[width + i];
+            double a = clamp(us[i], qa);
+            double b = clamp(them[i], qa);
+            sum += (squared ? a * a : a) * outWeights[base + i];
+            sum += (squared ? b * b : b) * outWeights[base + width + i];
         }
-        sum += network.outputBias();
-        return sum * network.outputScale() / (qa * network.qb());
+        // Squared activations carry one more factor of qa, which the bias and the divisor carry too.
+        double scale = squared ? qa : 1.0;
+        double score = (sum + network.outputBias(bucket) * scale) * network.outputScale() / (scale * qa * network.qb());
+        if (network.formatVersion() >= 2) {
+            score = Math.max(-30000.0, Math.min(30000.0, score));
+        }
+        return score;
     }
+
+    /** Output bucket by piece count (kings included) for 0 to 32 pieces, written out; more pieces use the last entry. */
+    private static final int[] BUCKET_BY_PIECES = {
+            0, 0, 0, 0, 0, 0,
+            1, 1, 1, 1,
+            2, 2, 2, 2,
+            3, 3, 3, 3,
+            4, 4, 4, 4,
+            5, 5, 5, 5,
+            6, 6, 6, 6,
+            7, 7, 7};
 
     private static double[] dequantizedBiases(NnueNetwork network, int width) {
         double[] acc = new double[width];

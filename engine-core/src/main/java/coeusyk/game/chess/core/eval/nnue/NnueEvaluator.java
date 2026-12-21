@@ -70,6 +70,19 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
     private final boolean vectorDot;
     /** The output weights widened to int for the vector kernel; null when the scalar kernel runs. */
     private final int[] outWeightsInt;
+    // The output head, fixed per network and decided once here, not per call.
+    private final boolean screlu;
+    private final int outputBuckets;
+    private final int qa;
+    private final long outputScale;
+    /** QA * QB for clipped ReLU, QA * QA * QB for squared: the one divisor of the final truncating division. */
+    private final long scoreDivisor;
+    /** Multiplies a bucket's bias so that it joins the sum at the activation's scale: 1, or QA when squared. */
+    private final long biasFactor;
+    /** Only format version 2 networks are bounded; a version 1 score keeps its plain narrowing cast. */
+    private final boolean scoreBounded;
+    /** The largest absolute score a version 2 network can return, well below the mate score. */
+    static final int SCORE_BOUND = 30_000;
     private boolean accumulatorTimingEnabled;
     private long accumulatorNanos;
 
@@ -92,8 +105,16 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         this.sp = 0;
         this.debugMode = debugMode;
         // Short-circuit order matters: NnueAccumulatorVectorOps may only load when the vector module is present.
+        this.screlu = network.activation() == NnueNetwork.Activation.SCRELU;
+        this.outputBuckets = network.outputBuckets();
+        this.qa = network.qa();
+        this.outputScale = network.outputScale();
+        this.biasFactor = screlu ? qa : 1L;
+        this.scoreDivisor = biasFactor * qa * network.qb();
+        this.scoreBounded = network.formatVersion() >= 2;
+        int intFactor = screlu ? qa * qa : qa; // qa <= 32767, so qa * qa fits an int
         this.vectorDot = VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED
-                && dotFitsInt(network.outputWeights(), network.qa());
+                && dotFitsInt(network.outputWeights(), width, intFactor);
         this.outWeightsInt = vectorDot ? NnueAccumulatorVectorOps.widen(network.outputWeights()) : null;
     }
 
@@ -317,37 +338,76 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         boolean whiteToMove = Piece.isWhite(board.getActiveColor());
         short[] us = whiteToMove ? whiteAcc[sp] : blackAcc[sp];
         short[] them = whiteToMove ? blackAcc[sp] : whiteAcc[sp];
-        short[] outWeights = network.outputWeights();
-        int qa = network.qa();
+        int bucket = outputBucketOf(board);
+        int offset = bucket * 2 * width;
 
-        long sum = vectorDot
-                ? NnueAccumulatorVectorOps.dotCrelu(us, them, outWeightsInt, qa)
-                : dotCreluScalar(us, them, outWeights, qa);
-        sum += network.outputBias();
-        return (int) (sum * network.outputScale() / ((long) qa * network.qb()));
+        long sum;
+        if (screlu) {
+            sum = vectorDot
+                    ? NnueAccumulatorVectorOps.dotScrelu(us, them, outWeightsInt, offset, qa)
+                    : dotScreluScalar(us, them, network.outputWeights(), offset, qa);
+        } else {
+            sum = vectorDot
+                    ? NnueAccumulatorVectorOps.dotCrelu(us, them, outWeightsInt, offset, qa)
+                    : dotCreluScalar(us, them, network.outputWeights(), offset, qa);
+        }
+        sum += network.outputBias(bucket) * biasFactor;
+        long score = sum * outputScale / scoreDivisor;
+        if (!scoreBounded) {
+            return (int) score;
+        }
+        return (int) Math.max(-SCORE_BOUND, Math.min(SCORE_BOUND, score));
     }
 
-    /** The clipped-ReLU output dot product with {@code long} products. The reference the vector kernel must equal. */
-    static long dotCreluScalar(short[] us, short[] them, short[] outWeights, int qa) {
+    /** The output bucket of the board's current piece count. A pure function of the position, so no state to maintain. */
+    private int outputBucketOf(Board board) {
+        return outputBuckets == 1 ? 0 : NnueNetwork.outputBucket(Long.bitCount(board.getAllOccupancy()), outputBuckets);
+    }
+
+    /**
+     * The clipped-ReLU output dot product with {@code long} products, over the bucket whose weights start at
+     * {@code offset}. The reference the vector kernel must equal.
+     */
+    static long dotCreluScalar(short[] us, short[] them, short[] outWeights, int offset, int qa) {
         int width = us.length;
         long sum = 0;
         for (int i = 0; i < width; i++) {
-            sum += clamp(us[i], qa) * (long) outWeights[i];
-            sum += clamp(them[i], qa) * (long) outWeights[width + i];
+            sum += clamp(us[i], qa) * (long) outWeights[offset + i];
+            sum += clamp(them[i], qa) * (long) outWeights[offset + width + i];
+        }
+        return sum;
+    }
+
+    /** The squared clipped-ReLU counterpart of {@link #dotCreluScalar}: {@code clamp(a, 0, qa)^2 * w}, in {@code long}. */
+    static long dotScreluScalar(short[] us, short[] them, short[] outWeights, int offset, int qa) {
+        int width = us.length;
+        long sum = 0;
+        for (int i = 0; i < width; i++) {
+            long a = clamp(us[i], qa);
+            long b = clamp(them[i], qa);
+            sum += a * a * outWeights[offset + i];
+            sum += b * b * outWeights[offset + width + i];
         }
         return sum;
     }
 
     /**
-     * True when {@code qa * sum(|w|)} fits in an int, which bounds every partial sum of the products and so makes
-     * summing them in int lanes exact. Checked once per network, not per evaluation (#272).
+     * True when {@code factor * sum(|w|)} fits in an int for every half (one perspective of one bucket, {@code width}
+     * weights) of {@code outWeights}. The factor is QA for clipped ReLU and QA * QA for squared. That bounds every
+     * partial sum of the products of one half, which the vector kernel sums in int lanes, so the int result is exact.
+     * Checked once per network, not per evaluation (#272).
      */
-    static boolean dotFitsInt(short[] outWeights, int qa) {
-        long absSum = 0;
-        for (short w : outWeights) {
-            absSum += Math.abs((long) w);
+    static boolean dotFitsInt(short[] outWeights, int width, int factor) {
+        for (int start = 0; start < outWeights.length; start += width) {
+            long absSum = 0;
+            for (int i = start; i < start + width; i++) {
+                absSum += Math.abs((long) outWeights[i]);
+            }
+            if ((long) factor * absSum > Integer.MAX_VALUE) {
+                return false;
+            }
         }
-        return (long) qa * absSum <= Integer.MAX_VALUE;
+        return true;
     }
 
     private static int clamp(short value, int qa) {
@@ -499,11 +559,19 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         RangeAndClipCount themRange = rangeAndClipCount(them, qa);
 
         short[] outWeights = network.outputWeights();
+        int bucket = outputBucketOf(board);
+        int offset = bucket * 2 * width;
         long usContribution = 0;
         long themContribution = 0;
         for (int i = 0; i < width; i++) {
-            usContribution += clamp(us[i], qa) * (long) outWeights[i];
-            themContribution += clamp(them[i], qa) * (long) outWeights[width + i];
+            long a = clamp(us[i], qa);
+            long b = clamp(them[i], qa);
+            if (screlu) {
+                a *= a;
+                b *= b;
+            }
+            usContribution += a * outWeights[offset + i];
+            themContribution += b * outWeights[offset + width + i];
         }
 
         int int16Score = networkScore(board);
@@ -517,7 +585,11 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         sb.append(String.format("  pre-activation them  min=%d max=%d clipped=%d/%d\n",
                 themRange.min(), themRange.max(), themRange.clipped(), width));
         sb.append(String.format("  output contribution  us=%d them=%d bias=%d qa=%d qb=%d outputScale=%d\n",
-                usContribution, themContribution, network.outputBias(), qa, network.qb(), network.outputScale()));
+                usContribution, themContribution, network.outputBias(bucket), qa, network.qb(), network.outputScale()));
+        if (network.formatVersion() >= 2) {
+            sb.append(String.format("  output head           activation=%s pieces=%d bucket=%d of %d\n",
+                    network.activation(), Long.bitCount(board.getAllOccupancy()), bucket, outputBuckets));
+        }
         sb.append(String.format("  int16 score           %+d cp\n", int16Score));
         if (classicalScored) {
             sb.append(String.format("  search uses Classical %+d cp (exact-knowledge ending)\n", classical.evaluate(board)));

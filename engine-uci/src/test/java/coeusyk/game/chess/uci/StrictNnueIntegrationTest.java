@@ -433,6 +433,91 @@ class StrictNnueIntegrationTest {
         }
     }
 
+    /** A valid version 2 file with eight buckets and the squared activation loads under StrictNnue and is reported. */
+    @Test
+    void strictWithValidVersion2NetworkLoadsAndReportsUuidAndChecksum(@TempDir Path dir) throws Exception {
+        Path net = dir.resolve("v2.nnue");
+        String uuid = "77777777-7777-7777-7777-777777777777";
+        writeNnueFileV2(net, uuid, 256, 1, 8, 0);
+        String sha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(net)));
+        engine = Engine.start();
+        engine.send("setoption name EvalType value NNUE");
+        engine.send("setoption name EvalFile value " + net);
+        engine.send("setoption name StrictNnue value true");
+        engine.send("isready");
+
+        assertNotNull(engine.await(l -> l.equals("info string NNUE network loaded: " + uuid), 5));
+        assertNotNull(engine.await(l -> l.equals("readyok"), 5));
+        engine.send("position startpos");
+        engine.send("go depth 2");
+        assertNotNull(engine.await(l -> l.startsWith("bestmove "), 15));
+        // The checksum line is printed while the network loads, so it may precede the lines awaited above.
+        assertTrue(engine.history().contains("info string NNUE network sha256 " + sha), engine.history().toString());
+        assertFalse(engine.history().stream().anyMatch(l -> l.contains("falling back to Classical")));
+    }
+
+    /** A malformed version 2 file ends the process the way a malformed version 1 file does: unknown activation, truncated. */
+    @Test
+    void strictWithMalformedVersion2FilesExitsBeforeReadyok(@TempDir Path dir) throws Exception {
+        Path unknownActivation = dir.resolve("activation-2.nnue");
+        writeNnueFileV2(unknownActivation, "88888888-8888-8888-8888-888888888888", 8, 2, 8, 0);
+        Path truncated = dir.resolve("truncated.nnue");
+        writeNnueFileV2(truncated, "99999999-9999-9999-9999-999999999999", 8, 1, 8, 1);
+        Path badBuckets = dir.resolve("buckets-3.nnue");
+        writeNnueFileV2(badBuckets, "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", 8, 1, 3, 0);
+        for (Path file : new Path[] {unknownActivation, truncated, badBuckets}) {
+            engine = Engine.start();
+            engine.send("setoption name EvalType value NNUE");
+            engine.send("setoption name EvalFile value " + file);
+            engine.send("setoption name StrictNnue value true");
+            engine.send("isready");
+
+            assertStrictExit("cannot load EvalFile");
+            engine.close();
+            engine = null;
+        }
+    }
+
+    /**
+     * Version 2 file with deterministic nonzero weights. {@code activation} and {@code buckets} are written as given,
+     * so a malformed header can be made. {@code dropBytes} cuts that many bytes off the end.
+     */
+    private static void writeNnueFileV2(Path path, String uuid, int width, int activation, int buckets,
+                                        int dropBytes) throws IOException {
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        try (DataOutputStream out = new DataOutputStream(bytes)) {
+            out.writeBytes("VNUE");
+            out.writeInt(2);
+            out.writeInt(1);
+            out.writeInt(1);
+            out.writeInt(width);
+            out.writeInt(1);
+            out.writeInt(255);
+            out.writeInt(64);
+            out.writeInt(400);
+            out.writeInt(activation);
+            out.writeInt(buckets);
+            out.writeUTF(uuid);
+            out.writeUTF("test-commit");
+            out.writeLong(0L);
+            for (int i = 0; i < 768 * width; i++) {
+                out.writeShort((i % 13) - 6);
+            }
+            for (int i = 0; i < width; i++) {
+                out.writeShort((i % 7) - 3);
+            }
+            int bucketCount = Math.max(buckets, 1);
+            for (int i = 0; i < bucketCount * 2 * width; i++) {
+                out.writeShort((i % 11) - 5);
+            }
+            for (int b = 0; b < bucketCount; b++) {
+                out.writeInt(10 * b - 30);
+            }
+        }
+        byte[] all = bytes.toByteArray();
+        Files.write(path, java.util.Arrays.copyOf(all, all.length - dropBytes));
+    }
+
     private void assertStrictExit(String reasonFragment) throws Exception {
         assertTrue(engine.awaitExit(5), "engine must exit within 5 seconds");
         assertEquals(2, engine.exitValue());

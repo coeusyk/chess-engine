@@ -6,6 +6,7 @@ import coeusyk.game.chess.core.eval.nnue.TestNetworks;
 import coeusyk.game.chess.core.models.Board;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
@@ -51,6 +52,37 @@ class NnueColorFlipSymmetryTest {
 
             assertEquals(evalOriginal, evalFlipped,
                     "NNUE eval not colour-flip symmetric (width " + width + ")\n  " + fen + "\n  " + flipped);
+            checked++;
+        }
+        assertTrue(checked > 100, "corpus must supply a meaningful sample, got " + checked);
+    }
+
+    /**
+     * A format version 2 network with eight output buckets: the bucket comes from the total piece count, which a colour
+     * flip does not change, so the invariance holds for both activations at width 256 and at the odd width 8.
+     */
+    @ParameterizedTest(name = "width {0}, {1}")
+    @CsvSource({"8,CRELU", "8,SCRELU", "256,CRELU", "256,SCRELU"})
+    void version2ScoreWithEightBucketsIsInvariantUnderColourFlip(int width, NnueNetwork.Activation activation)
+            throws IOException {
+        NnueEvaluator evaluator = new NnueEvaluator(TestNetworks.syntheticV2(width, activation, 8));
+        List<String> lines = Files.readAllLines(CORPUS);
+        int checked = 0;
+        for (int i = 1; i < lines.size(); i++) {
+            String fen = lines.get(i).substring(0, lines.get(i).lastIndexOf(',')) + " 0 1";
+            String flipped = EvaluatorTest.colorFlipFen(fen);
+
+            Board original = new Board(fen);
+            evaluator.reset(original);
+            int evalOriginal = evaluator.evaluate(original);
+
+            Board mirror = new Board(flipped);
+            evaluator.reset(mirror);
+            int evalFlipped = evaluator.evaluate(mirror);
+
+            assertEquals(evalOriginal, evalFlipped,
+                    "version 2 eval not colour-flip symmetric (width " + width + ", " + activation + ")\n  "
+                            + fen + "\n  " + flipped);
             checked++;
         }
         assertTrue(checked > 100, "corpus must supply a meaningful sample, got " + checked);
