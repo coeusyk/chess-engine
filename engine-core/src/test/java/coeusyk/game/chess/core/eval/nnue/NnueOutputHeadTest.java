@@ -24,7 +24,7 @@ class NnueOutputHeadTest {
 
     private static final String START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
-    /** One position per bucket, 2, 6, 10, 14, 18, 22, 26 and 32 pieces (no position here is owned by Classical). */
+    /** One position per bucket, 2, 6, 10, 14, 18, 22, 26 and 32 pieces (the tests read networkScore, so bare kings are fine). */
     private static final String[] FEN_PER_BUCKET = {
             "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
             "4k3/pp6/8/8/8/8/PP6/4K3 w - - 0 1",

@@ -34,6 +34,9 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
     // be sized independently of it.
     private static final int ACCUMULATOR_POOL_SIZE = Board.UNMAKE_POOL_SIZE;
 
+    /** The largest absolute score a version 2 network can return, well below the mate score. */
+    static final int SCORE_BOUND = 30_000;
+
     // PR C-3 (issue #187): "~1-in-256" sampled rebuild assertion. Deterministic, not
     // RNG-driven — a fixed period gives a hard bound on how stale a desync can go
     // undetected, and avoids the test flakiness the plan's own risk review flagged
@@ -81,8 +84,6 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
     private final long biasFactor;
     /** Only format version 2 networks are bounded; a version 1 score keeps its plain narrowing cast. */
     private final boolean scoreBounded;
-    /** The largest absolute score a version 2 network can return, well below the mate score. */
-    static final int SCORE_BOUND = 30_000;
     private boolean accumulatorTimingEnabled;
     private long accumulatorNanos;
 
@@ -104,7 +105,6 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         this.blackAcc = new short[ACCUMULATOR_POOL_SIZE][width];
         this.sp = 0;
         this.debugMode = debugMode;
-        // Short-circuit order matters: NnueAccumulatorVectorOps may only load when the vector module is present.
         this.screlu = network.activation() == NnueNetwork.Activation.SCRELU;
         this.outputBuckets = network.outputBuckets();
         this.qa = network.qa();
@@ -113,6 +113,7 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         this.scoreDivisor = biasFactor * qa * network.qb();
         this.scoreBounded = network.formatVersion() >= 2;
         int intFactor = screlu ? qa * qa : qa; // qa <= 32767, so qa * qa fits an int
+        // Short-circuit order matters: NnueAccumulatorVectorOps may only load when the vector module is present.
         this.vectorDot = VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED
                 && dotFitsInt(network.outputWeights(), width, intFactor);
         this.outWeightsInt = vectorDot ? NnueAccumulatorVectorOps.widen(network.outputWeights()) : null;

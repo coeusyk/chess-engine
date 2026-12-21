@@ -23,8 +23,7 @@ import java.util.Locale;
  *     coeusyk.game.chess.core.eval.nnue.NnueScoreBenchmark NAME=PATH.nnue NAME=PATH.nnue [...] POSITIONS.txt
  * </pre>
  * The fat jar supplies the engine classes and their logging dependency, so no Maven is needed at run time (on Windows
- * the class path separator is {@code ;}). {@code bench/nnue-corpus/score-benchmark-64.fen} is a position set that
- * satisfies the rules below.
+ * the class path separator is {@code ;}).
  * {@code POSITIONS.txt} holds one FEN per line (four or six fields). It must give exactly 64 positions with 8 in each
  * of the 8 buckets of the material count, or the program refuses to run. Each network gets 10 warmup rounds and 20
  * measured rounds of 1,000,000 calls, the networks alternate within every round and the one that goes first rotates

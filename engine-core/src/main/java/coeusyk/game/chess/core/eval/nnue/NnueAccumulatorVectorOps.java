@@ -137,10 +137,11 @@ final class NnueAccumulatorVectorOps {
 
     /**
      * Output layer: {@code sum(clamp(us[i], 0, qa) * w[offset + i]) + sum(clamp(them[i], 0, qa) * w[offset + width + i])},
-     * with {@code offset} the start of the selected bucket's weights, exactly equal to {@link NnueEvaluator#dotCreluScalar}, with {@code outWeights} the output weights widened by
-     * {@link #widen}. Each perspective is summed in {@code int} lanes, so the caller must have checked
-     * {@link NnueEvaluator#dotFitsInt}: when {@code qa * sum(|w|)} of each half fits in an int, no lane or partial sum can
-     * overflow, and the result is the same integer the {@code long} loop gives (#272).
+     * exactly equal to {@link NnueEvaluator#dotCreluScalar}. {@code offset} is the start of the selected bucket's
+     * weights, and {@code outWeights} are the output weights widened by {@link #widen}. Each perspective is summed in
+     * {@code int} lanes, so the caller must have checked {@link NnueEvaluator#dotFitsInt}: when {@code qa * sum(|w|)}
+     * of each half fits in an int, no lane or partial sum can overflow, and the result is the same integer the
+     * {@code long} loop gives (#272).
      *
      * <p>One small method per perspective, half-width activations widened once and weights already in {@code int}:
      * the form that, of the kernels screened on 2026-12-19, allocated least before C2 compiles it at an unchanged
