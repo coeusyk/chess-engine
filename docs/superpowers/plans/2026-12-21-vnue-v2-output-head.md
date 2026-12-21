@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to carry out this plan task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** revision 2, 2026-12-21. The owner approved stage A (a smoke run, four training runs, the permitted repeat and an offline comparison, within 1.5 GPU hours) on that day. Stage B (engine work, native cost, one match) needs a separate approval. Nothing has been started. Tracking: #563, under #405.
+**Status:** revision 2, 2026-12-21. The owner approved stage A (a smoke run, four training runs, the permitted repeat and an offline comparison, within 1.5 GPU hours) on that day. Stage A is complete (#569). The owner approved the engine work and the qualification of stage B on the same day, with `s512_base` as the opponent. The match needs a separate approval. Section 10 has the state of the work. Tracking: #563, under #405.
 
 **Goal:** Find out whether a different output head makes a 256-wide network play stronger than the released Empyrean I, and pay for engine work only if the offline comparison supports it.
 
@@ -282,8 +282,9 @@ The prompt for stage B is written after stage A, because the selected head decid
 
 ## 10. Execution record
 
-- **Approved revision and approval reference:** revision 2, by the owner on 2026-12-21, for stage A only (merged via PR #565, `0785271d`).
+- **Approved revision and approval reference:** revision 2, by the owner on 2026-12-21, first for stage A (merged via PR #565, `0785271d`) and then for stage B up to the prepared match, with `s512_base` as the opponent named in that approval. The match and the merge of the engine change each need a separate approval.
 - **Slice progress and verification evidence:** Stage A (Tasks 1 to 3) completed on branch `research/vnue-v2-output-head` (`protocol.md` and new validation sets frozen at `37c0513d` before training; report at `docs/engineering/investigations/2026-12-21-vnue-v2-output-head.md`; Phase 25 entry in `dev-entries/phase-25.md`). Total GPU run wall time `2,054.4 s` (`0.571` of `1.5` GPU hours), zero retries. Frozen Task 3 Rule 1 selected `screlu_ob8` (named seed `s_screlu_ob8`, `d = -4.092`, margin `-1.383` over `screlu_ob1` at `-2.709`; interaction `+0.406` points). All four 8-bucket networks passed corrected layout verification (`<= 0.0002 cp` float error) and all eight networks satisfied the `int32` perspective limit.
 - **Plan review:** an independent read-only review on 2026-12-21 raised 14 points about this plan, three of them shared with the candidate qualification plan. All were accepted, and each correction was checked against the final text. There was no second independent review.
-- **Outstanding work and next action:** Stage A independent read-only review and docs PR merge. Stage B (Tasks 4 to 8) is not approved and must wait for the outcome of `s512_base` in #562 plus separate owner approval.
+- **Stage B, Tasks 4 to 7 and the gates of Task 8:** done on 2026-12-21, all registered gates passed. Engine commit `1a8822d6` on `feat/vnue-v2-output-head`. Protocol, tools and results are in `docs/engineering/investigations/2026-12-21-vnue-v2-output-head-data/stage-b/`, the record is `docs/engineering/investigations/2026-12-21-vnue-v2-stage-b.md`. Native timing sessions used: 1 of 3. The round of kernel improvement was not needed. Matches played: 0 of 1.
+- **Outstanding work and next action:** the owner's decision about the match of `s_screlu_ob8` against `s512_base` (launch note in `stage-b/match/`) and about the merge of the engine change.
 - **Integrated verification and final review status:** Stage A offline verification complete (`test_selection_rule.py` 10/10, `s_ob8` regression check exact, external and committed `SHA256SUMS` verified). One independent read-only review found no blocking or material issues; its three minor documentation clarifications were applied.

@@ -1,0 +1,56 @@
+{
+ "quantised": "s_screlu_ob8/s_screlu_ob8-40",
+ "activation": "screlu",
+ "scale": 450,
+ "positions": 2000,
+ "percentile_method": "linear",
+ "overall": {
+  "median_abs_cp": 19.0,
+  "p95_abs_cp": 165.1,
+  "max_abs_cp": 859
+ },
+ "per_boundary": {
+  "30_pieces_bucket_7_vs_6": {
+   "positions": 286,
+   "median_abs_cp": 9.0,
+   "p95_abs_cp": 31.0,
+   "max_abs_cp": 131
+  },
+  "26_pieces_bucket_6_vs_5": {
+   "positions": 286,
+   "median_abs_cp": 14.0,
+   "p95_abs_cp": 38.0,
+   "max_abs_cp": 62
+  },
+  "22_pieces_bucket_5_vs_4": {
+   "positions": 286,
+   "median_abs_cp": 13.0,
+   "p95_abs_cp": 42.0,
+   "max_abs_cp": 193
+  },
+  "18_pieces_bucket_4_vs_3": {
+   "positions": 286,
+   "median_abs_cp": 14.5,
+   "p95_abs_cp": 57.5,
+   "max_abs_cp": 140
+  },
+  "14_pieces_bucket_3_vs_2": {
+   "positions": 286,
+   "median_abs_cp": 26.0,
+   "p95_abs_cp": 151.25,
+   "max_abs_cp": 372
+  },
+  "10_pieces_bucket_2_vs_1": {
+   "positions": 285,
+   "median_abs_cp": 44.0,
+   "p95_abs_cp": 265.2,
+   "max_abs_cp": 597
+  },
+  "6_pieces_bucket_1_vs_0": {
+   "positions": 285,
+   "median_abs_cp": 85.0,
+   "p95_abs_cp": 299.0,
+   "max_abs_cp": 859
+  }
+ }
+}
