@@ -2,9 +2,9 @@
 
 Date: 2026-12-21. Plan: [2026-12-21-empyrean-candidate-qualification.md](../../superpowers/plans/2026-12-21-empyrean-candidate-qualification.md) (revision 2, merged in #565 at `0785271dee62af4ff3369b929c11da0f8342f84f`). Tracking: #562 (under #405).
 
-**Status:** Tasks 1 to 4 complete. Both `s512_base` and `s0a` passed every registered disqualifier gate in Tasks 3 and 4. Task 5 preparation hit one tooling gap before launch: `tools/evaluator_check.py --preflight-only` returned exit code `2` because `tools/sprt.ps1` does not emit `dir=` in its `-engine` blocks. No competitive match has been started or authorized.
+**Status:** Tasks 1 to 6 complete for `s512_base`. Both `s512_base` and `s0a` passed every registered disqualifier gate in Tasks 3 and 4. The `dir=` preflight gap was resolved in PR #571 (`42b3a18536f5cf08a30029375838fdf32cf4fe91`). The authorized `s512_base` vs Empyrean I SPRT match finished cleanly in **288 games** (`137-53-98`, draw rate `0.3403`) with verdict **`accepted`** (`llr_recorded = llr_corrected = 3.691`, all `201/201` adjudicated games confirmed, `evaluator_check.py` `PASS`). Per stopping condition 9, the `s0a` match is **not** launched.
 
-**Important scope note:** Passing the gates in Tasks 3 and 4 means that no registered disqualifier fired. It is **not** evidence of increased playing strength.
+**Important scope note:** Tasks 3 and 4 alone are disqualifier gates, not strength evidence. The playing-strength verdict below rests solely on the completed Task 6 SPRT at `5+0.05`, one thread, `Hash=16`. Per plan section 4, `pair_variance_ratio = 1.0854` (above `1.0`), so nominal error rates from the independent-game simulation can be exceeded. Do not read this verdict as establishing an exact Elo gain, longer-time-control or multi-thread behavior, or release readiness.
 
 ## Task 1: Two-network match tooling
 
@@ -91,18 +91,56 @@ Identical-tree width cost (`tools/bench_gate.py --reference e1 --candidate pad51
 - `s512_base`: total ratio `1.0931`, median `1.0000`, geometric mean `1.0816`, min `0.3016`, max `6.8062`.
 - `s0a`: total ratio `0.9311`, median `1.0000`, geometric mean `1.0440`, min `0.4765`, max `3.4015`.
 
-## Task 5 preparation for `s512_base`
+## Task 5: Pre-launch tooling fix and `s512_base` preparation
 
 - `adjudication_check.py --self-test`: `self-test ok`. SHA-256: `b45bbc589706be93a786917e53e88877c36f3b01f930f9f01450b9a0f44a82d4`.
-- `s512\launch.ps1 -Prepare`: passed (`nnue_preflight` passed for both `new` and `old` sides). Every registered argument verified in `arguments.json`: `elo0=0`, `elo1=10`, `alpha=0.025`, `beta=0.025`, `-games 10000`, `twosided=true`, `-srand 2026122101`, `tc=5+0.05`, `-concurrency 6`, `-repeat`, `order=random`, option lists differing only in `EvalFile`. Redacted copies are in `task5-s512/`.
-- **Blocker:** `tools/evaluator_check.py --preflight-only` returned exit code `2`:
-  - `NEW: the manifest names no working directory (dir=), so the replay would start in the caller's directory`
-  - `OLD: the manifest names no working directory (dir=), so the replay would start in the caller's directory`
-  - Cause: `tools/sprt.ps1` (and `tools/sprt_linux.py`) do not emit `dir=` in `-engine` blocks; only `tools/external_match.py` emits `dir=`.
-  - Options for owner decision:
-    1. Add an opt-in `-EngineDir` (or `dir=<jar dir>`) to `sprt.ps1` and `sprt_linux.py` in a small follow-up PR with tests, then re-run `-Prepare` and `evaluator_check.py --preflight-only`.
-    2. Add an opt-in `--engine-dir` flag to `evaluator_check.py` for manifests produced by `sprt.ps1`.
-- Launch note: [`task5-s512/launch-note.md`](2026-12-21-empyrean-candidate-qualification-data/task5-s512/launch-note.md).
+- **Preflight blocker resolved (PR #571, merged at `42b3a18536f5cf08a30029375838fdf32cf4fe91`):** Added backward-compatible, opt-in `-NewEngineDir` / `-OldEngineDir` to `tools/sprt.ps1` and `--new-engine-dir` / `--old-engine-dir` to `tools/sprt_linux.py`, emitting `dir=<abs>` before `proto=uci`. Verified by local tests (160 passed, 10 skipped without `pwsh`), PowerShell AST parse, independent read-only review (trailing-separator parity fixed), and CI (`Backend CI/build-and-test`, 9m49s, `REQUIRE_PWSH=1`).
+- Regenerated `s512\arguments.json`: exact diff against the previous manifest is only the two `dir=` tokens. Every frozen identity, seed, bound, cap, option, and adjudication setting remained unchanged.
+- `nnue_preflight` passed for both sides, all four native SHA-256 checks matched, and `tools/evaluator_check.py --preflight-only` exited `0` (both network pins loaded and contrasted).
+- Launch note: [`task5-s512/launch-note.md`](2026-12-21-empyrean-candidate-qualification-data/task5-s512/launch-note.md). Redacted manifest and provenance are in `task5-s512/`.
+
+## Task 6: `s512_base` vs Empyrean I match and verification
+
+Exclusive reservation (match 1 of 2): `2026-12-21T18:13:28Z` to `2026-12-21T18:25:52Z` (12 min 24 s wall, exit code `0`). Announced on #562 before start.
+
+Host gate and monitor (`tools/run_with_monitor.py --min-free-mib 8192 --process-top 15`):
+- Preflight: `passed = true`, `host_cpu_mean_pct = 12.042` (max `15.97`), `host_ram_free_min_mib = 16,171.0`.
+- During run (23 samples): `host_cpu_mean_pct = 53.049` (max `67.033`), `host_ram_free_min_mib = 10,727.0`, `vm_mem_available_min_mib = 10,787.5`, `pswpout_delta = 0`.
+- Post-run identity recheck: `nnue_inputs_unchanged_after_run = true`.
+
+Artifact SHA-256 (PGN and log remain outside the repository):
+- `match.pgn`: `7bd5a11b0c8f4aeab201b40d8bd0ee14a929719978d7bc4b791f58ad09feab25`
+- `match.log`: `c4da8007d85fdf042eb85c3735e380f542958fd414b4fa45105e2a073331e026`
+- `arguments.json`: `f04ad916b3e5d9f324356670cf9b0c0d5889b58cea693ea1d9c75a007a93ff41`
+- `match.log.provenance.json`: `c14fe2efeb5264e06f5d5e1cf918475ae58304bf02217c4c03903142e0745a44`
+
+### Validity checks
+
+| Check | Result |
+|---|---|
+| `match_validation.py --expected-games 10000 --sprt` | `COMPLETE_BOUNDARY: games=288 complete_pairs=144 abandoned=0 unterminated=5 orphan_openings=0 unexplained_orphans=0` |
+| Crashes / illegal moves / disconnects / time losses | 0 / 0 / 0 / 0 |
+| Paired-game integrity | 144 complete reversed-color pairs, `0` orphan games, `0` FENs played more than twice |
+| `evaluator_check.py --limit 400` (`2026-12-21T18:26:36Z` to `18:27:51Z`) | **PASS**: `NEW` (`s512_base`) `145/147` own (`98.6%`), `2/147` opponent (`1.4%`), `0` unverifiable; `OLD` (`empyrean-1`) `144/146` own (`98.6%`), `4/146` opponent (`2.7%`), `0` unverifiable |
+
+### Adjudication audit (`adjudication_check.py`, `2026-12-21T18:26:07Z` to `18:26:25Z`)
+
+- `games`: `288`, `adjudicated`: `201`.
+- Counts by winner, judge, and class: `NEW Stockfish confirmed: 123`, `NEW tablebase confirmed: 9`, `OLD Stockfish confirmed: 49`, `OLD tablebase confirmed: 4`, `draw Stockfish confirmed: 11`, `draw tablebase confirmed: 5`. **0 wrong, 0 uncertain.**
+- `wld_recorded = wld_corrected = [137, 53, 98]` (exact match with Cute Chess log).
+- `llr_recorded = llr_corrected = 3.691` (Cute Chess log printed `3.69`), above both `+3.664` (`alpha = 0.025`) and `+2.944` (`2 * alpha = 0.05`).
+
+### Verdict
+
+| Field | Value |
+|---|---|
+| Verdict | **Accepted** (`s512_base` is stronger than Empyrean I at `5+0.05`, 1 thread, `Hash=16`) |
+| Score (`NEW` vs `OLD`) | `137 - 53 - 98` (`0.6458`), 288 finished games (`NEW` White `68-26-50`, `NEW` Black `69-27-48`, White vs Black `95-95-98`) |
+| Draw rate | `0.3403` |
+| Pair variance ratio | **`1.0854`** (above `1.0`: nominal error rates from the independent-game simulation can be exceeded) |
+| Descriptive Elo (all 288 games) | `+104.4`, pair-based 95% CI `[+70.5, +140.2]` (score CI `[0.6001, 0.6915]`, 144 complete pairs, 0 unpaired finished games) |
+| Comparison with section 1 prediction | Section 1 expected `-10` to `+20` Elo. The observed result is well above that range; because sequential stopping biases point estimates away from 0, a longer confirmation match or separate measurement is needed to estimate the true Elo size. |
+| Stopping condition 9 | Triggered: `s0a` is **not** matched. |
 
 ## Resource consumption and reservations
 
@@ -112,14 +150,15 @@ Identical-tree width cost (`tools/bench_gate.py --reference e1 --candidate pad51
   - `empyrean-1` mates (6 workers): 7 s active work (483 s lock wait)
   - `s512_base` and `s0a` mates (6 workers): 14 s active work (510 s lock wait)
   - Stockfish 18 mate checks + all three 50k endgame runs (6 workers): 111 s active work (0 s lock wait)
+  - `adjudication_check.py` (6 workers): 18 s active work
   - Total active WSL search/check time: under 7 minutes of the 3-hour budget.
 - **Native timing sessions (budget: 2):** 1 of 2 used (`2026-12-21T17:46:27Z` to `2026-12-21T17:52:20Z`).
-- **Competitive matches (budget: 2, <= 10,000 games and 8 hours each):** 0 of 2 started.
+- **Competitive matches (budget: 2, <= 10,000 games and 8 hours each):** 1 of 2 used (`2026-12-21T18:13:28Z` to `2026-12-21T18:25:52Z`, 288 games, 12 min 24 s).
 
 ## Deviations
 
-1. `task-56` (full `tools/tests` discovery in local WSL) hit an unrelated `ModuleNotFoundError: No module named 'yaml'` in `test_release_workflow`; all other tests passed locally, and GitHub Actions CI passed completely.
-2. First `empyrean-1` mate run failed fast on `ModuleNotFoundError: chess` (system `python3`); re-ran with `uv run --offline --with chess python`.
-3. `task-199` finished all endgame searches cleanly, then failed on the post-search `check-endgame` step with the same `ModuleNotFoundError: chess`; re-ran `check-endgame` via `uv run --offline --with chess python` without repeating searches.
-4. `evaluator_check.py --preflight-only` returned exit code `2` due to missing `dir=` in `sprt.ps1`'s generated `arguments.json`; stopped per stopping condition without altering `arguments.json` or relaxing `evaluator_check.py`.
-5. `s512` is eligible on Tasks 3 and 4, and **blocked on Task 5 preflight** until the owner chooses how to supply `dir=`. No match was started.
+1. Local WSL full `tools/tests` run had 1 unrelated `ModuleNotFoundError: yaml` in `test_release_workflow`; GitHub Actions CI passed completely.
+2. First `empyrean-1` mate run and post-search `check-endgame` step hit `ModuleNotFoundError: chess` under system `python3`; ran via `uv run --offline --with chess python` (searches not repeated for `check-endgame`).
+3. Initial `evaluator_check.py --preflight-only` returned exit code `2` (missing `dir=`); fixed cleanly in PR #571 before launching.
+4. `pair_variance_ratio = 1.0854` exceeded `1.0` and is reported next to the verdict per plan section 4.
+5. `dev-entries/phase-25.md` and `docs/architecture/empyrean/roadmap.json` updates are pending follow-up authorization.

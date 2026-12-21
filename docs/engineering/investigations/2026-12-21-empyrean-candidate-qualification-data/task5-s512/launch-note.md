@@ -1,6 +1,6 @@
 # Launch note: `s512_base` against Empyrean I (`#562`)
 
-Status: **NOT READY TO LAUNCH.** `sprt.ps1 -PrepareOnly` passed and wrote `arguments.json`, and `adjudication_check.py --self-test` passed, but `tools/evaluator_check.py --preflight-only` returned exit code `2` because `tools/sprt.ps1` does not emit `dir=` in its `-engine` blocks. Do not start this match until that gap is resolved and `evaluator_check.py --preflight-only` exits `0`.
+Status: **RESOLVED, EXECUTED, AND ACCEPTED (2026-12-21).** The `dir=` gap was fixed in PR #571 (`42b3a18536f5cf08a30029375838fdf32cf4fe91`), `arguments.json` was regenerated with `dir=` as the only change, `tools/evaluator_check.py --preflight-only` exited `0`, and the authorized match finished at `COMPLETE_BOUNDARY` (`288` games, `137-53-98`, LLR `3.691`, verdict `accepted`). See `../task6-s512/match-summary.json` and `../task6-s512/adjudication.json`.
 
 ## Six verification items (`docs/engineering/strength-testing-policy.md`)
 
@@ -44,17 +44,9 @@ Status: **NOT READY TO LAUNCH.** `sprt.ps1 -PrepareOnly` passed and wrote `argum
 - **Corrected LLR bound (`2 * alpha = 0.05`):** `+2.944` (accept) or `-2.944` (reject).
 - If a recorded bound is reached but the corrected LLR falls short of `2.944` in magnitude, the verdict is **undecided**.
 
-## Blocker before launch
+## Resolution of preflight blocker
 
-`tools/evaluator_check.py --preflight-only` returned exit code `2` on the generated `arguments.json`:
-
-```text
-evaluator check refused before any search:
-  NEW: the manifest names no working directory (dir=), so the replay would start in the caller's directory
-  OLD: the manifest names no working directory (dir=), so the replay would start in the caller's directory
-```
-
-`tools/sprt.ps1` (and `tools/sprt_linux.py`) do not emit `dir=` in `-engine` blocks; only `tools/external_match.py` emits `dir=`.
+PR #571 (`42b3a18536f5cf08a30029375838fdf32cf4fe91`) added opt-in `-NewEngineDir` / `-OldEngineDir` to `tools/sprt.ps1` and `--new-engine-dir` / `--old-engine-dir` to `tools/sprt_linux.py`, emitting `dir=<abs>` immediately before `proto=uci`. Regenerating `arguments.json` added only the two `dir=` lines. `tools/evaluator_check.py --preflight-only` then exited `0` with both network pins verified.
 
 ## Launch command (only after blocker is resolved and owner explicitly authorizes the match)
 

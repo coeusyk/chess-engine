@@ -50,5 +50,6 @@
       "uuid_reported": "vex-own-1",
       "provenance": "unverified-manifest-absent"
     }
-  }
+  },
+  "nnue_inputs_unchanged_after_run": true
 }
