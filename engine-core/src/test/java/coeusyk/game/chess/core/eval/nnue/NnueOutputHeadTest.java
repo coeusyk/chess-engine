@@ -4,6 +4,7 @@ import coeusyk.game.chess.core.models.Board;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.io.IOException;
@@ -216,6 +217,23 @@ class NnueOutputHeadTest {
         }
     }
 
+    @ParameterizedTest
+    @CsvSource({"CRELU,41", "SCRELU,10404"})
+    void qaIsNotDividedOutBeforeTheScale(NnueNetwork.Activation activation, short weight) {
+        // One activation of 1, so the sum is the weight. CReLU: 41 * 400 / (255 * 64) = 1.005. Squared:
+        // 10,404 * 400 / (255^2 * 64) = 1. Dividing the sum by 255 first gives 0 and 40, and then a score of 0.
+        int width = 8;
+        short[] ftBiases = new short[width];
+        ftBiases[0] = 1;
+        for (int sign : new int[] {1, -1}) {
+            short[] weights = new short[2 * width];
+            weights[0] = (short) (sign * weight);
+            NnueNetwork network = new NnueNetwork(width, new short[FeatureExtractor.FEATURES_PER_PERSPECTIVE * width],
+                    ftBiases, weights, activation, 1, new int[] {0}, 255, 64, 400, "order", "test", 0L);
+            assertEquals(sign, score(network, START));
+        }
+    }
+
     @Test
     void screluIsExactAtTheIntLimit() {
         // 255 weights of 129 and one of 130 sum to 33,025, and 255^2 * 33,025 = 2,147,450,625 is the largest value
@@ -329,6 +347,12 @@ class NnueOutputHeadTest {
         assertEquals(30_000, score(saturated(activation, 1, big, new int[] {0}, 10_000, true), START));
         assertEquals(30_000, score(saturated(activation, 1, onesInTheMoversHalf(192), new int[] {0}, 10_000, true), START));
         assertEquals(29_843, score(saturated(activation, 1, onesInTheMoversHalf(191), new int[] {0}, 10_000, true), START));
+        // 512 weights of 32,767 give 2,621,360,000, which changes sign when it is narrowed to int before the bound.
+        short[] largest = new short[2 * 256];
+        Arrays.fill(largest, Short.MAX_VALUE);
+        assertEquals(30_000, score(saturated(activation, 1, largest, new int[] {0}, 10_000, true), START));
+        Arrays.fill(largest, (short) -Short.MAX_VALUE);
+        assertEquals(-30_000, score(saturated(activation, 1, largest, new int[] {0}, 10_000, true), START));
     }
 
     // ---- The debug breakdown ---------------------------------------------------------------------------------

@@ -653,6 +653,12 @@ class NnueNetworkLoaderTest {
         assertEquals("v2-uuid", loaded.networkUuid());
         assertEquals("v2-commit", loaded.trainerCommit());
         assertEquals(1720000000L, loaded.createdAtEpochSeconds());
+        short[] ftWeights = new short[FeatureExtractor.FEATURES_PER_PERSPECTIVE * width];
+        for (int i = 0; i < ftWeights.length; i++) {
+            ftWeights[i] = (short) (i % 11 - 5);
+        }
+        assertArrayEquals(ftWeights, loaded.ftWeights(), "feature weights");
+        assertArrayEquals(new short[] {0, 1, 2, 0}, loaded.ftBiases(), "feature biases");
         assertArrayEquals(outputWeights, loaded.outputWeights(), "output weights are laid out bucket by bucket");
         for (int b = 0; b < buckets; b++) {
             assertEquals(biases[b], loaded.outputBias(b), "bias of bucket " + b);
