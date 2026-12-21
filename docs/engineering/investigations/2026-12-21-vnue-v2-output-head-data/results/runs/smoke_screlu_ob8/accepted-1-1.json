@@ -1,0 +1,30 @@
+{
+ "name": "smoke_screlu_ob8",
+ "hidden": 256,
+ "ob": 8,
+ "loss": "mse",
+ "start_sb": 1,
+ "end_sb": 1,
+ "batches": 200,
+ "seconds": 4.0,
+ "presentations": 3276800,
+ "train_sha256": "c4f3daf0ed21edbe16885c007539d4192e33cca8de12990ed631125be3a5435b",
+ "raw_sha256": "1cf724eb0ed4bcd734968ca84cb89754beb1466b9c099700064a5755330f2e7a",
+ "quantised_sha256": "777efb11c1c558dd40ba65aebba12e8485ea053b4af4b2a7f2dd631a7a9a0a24",
+ "mean_loss_by_superbatch": [
+  0.014158
+ ],
+ "probe_evals": [
+  "eval 26.6953 cp rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 | 0 | 0.5",
+  "eval 612.0393 cp rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 | 0 | 0.5",
+  "eval -568.3387 cp rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1 | 0 | 0.5",
+  "eval 76.9008 cp 4k3/8/8/8/8/8/4P3/4K3 w - - 0 1 | 0 | 0.5",
+  "eval 349.3946 cp 8/8/8/4k3/8/8/3KR3/8 w - - 0 1 | 0 | 0.5"
+ ],
+ "mode": "scratch",
+ "act": "screlu",
+ "seed": 20261222,
+ "resume": "none",
+ "save_rate": 1,
+ "ob8_l1w_transposed_from_raw": true
+}

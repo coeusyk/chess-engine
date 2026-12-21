@@ -35,10 +35,16 @@ extensions or the folders it touches.
 - CI is never disabled, branch protection is never weakened, and a known relevant failure is never
   merged around. Nothing is automated to enforce this rule unless a real enforcement problem appears.
 
-Current phase: none for engine work. Phase 24, Production Parameter Optimization, closed on
-2026-12-15 with v0.8.1 and is historical: both tuning campaigns (#480, #481) ended in null results,
-and its closing decision is in `dev-entries/phase-24.md`. No phase 25 onward exists without a roadmap
-decision.
+Current phase: Phase 25, Empyrean, opened on 2026-12-21. It covers the NNUE work since 2026-12-17: the
+Empyrean networks under Synapse (#405) and the NNUE inference work under Flux (#400). Its objective is
+a stronger, production-ready NNUE evaluator that can justifiably replace Classical as the default. The
+plan, exit criteria and entries are in `dev-entries/phase-25.md`. The milestone Empyrean: Ascension
+covers only the first generation and is complete: Empyrean I is optional, Classical is the default. Search and Classical evaluation work has no active phase. No
+phase 26 onward exists without a roadmap decision.
+
+Phase 24, Production Parameter Optimization, closed on 2026-12-15 with v0.8.1 and is historical: both
+tuning campaigns (#480, #481) ended in null results, and its closing decision is in
+`dev-entries/phase-24.md`.
 
 Phase 23, External Strength Calibration, keeps its historical scope: it measures the published
 v0.7.0 jar against other engines (Carballo, chess22k, Bagatur, Stockfish 4, 8, 11 and 19) kept
@@ -128,9 +134,10 @@ Closes #N Phase: N — name
 
 ## 9. Dev Entries (Decision Log)
 
-`dev-entries/` holds the development log, split one file per phase (`dev-entries/phase-N.md`).
-No phase log is active for engine work since Phase 24 closed. Until a roadmap decision opens the next
-phase, repository-wide decisions go to `dev-entries/misc.md`. Decisions of the work already approved
+`dev-entries/` holds the development log, split one file per phase (`dev-entries/phase-N.md`, with
+phases 0 to 9 as `phase-00.md` to `phase-09.md`). The active phase log is `dev-entries/phase-25.md`:
+every Empyrean and NNUE entry goes there. Repository-wide decisions and engine work outside an active
+phase go to `dev-entries/misc.md`. Decisions of the work already approved
 under Phase 23 (listed in Section 2) stay in `dev-entries/phase-23.md`. Phases 22 and 24 are closed. The
 log follows `dev-entries/README.md`. This is where phase decisions, rationale, and measurements are
 recorded — separate from `docs/engineering/investigations/` (Section 7, standalone case studies for
