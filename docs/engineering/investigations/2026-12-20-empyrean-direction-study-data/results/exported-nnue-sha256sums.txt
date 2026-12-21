@@ -1,0 +1,11 @@
+eec3b6bd7a8845056b4327aaf0b5a53be25bd3741416f8467f026d08329cebd0  ../vex-nnue-work/direction-study/networks/ft_cap22.nnue
+7ab62ffb833208d291b1b3ad1515f7761b89a841d12e16dd30e534561b0a5e98  ../vex-nnue-work/direction-study/networks/ft_cap5.nnue
+c45a13abc66bcf8e81504230c50d64e6850e9e077d73aedc1df977f508855675  ../vex-nnue-work/direction-study/networks/ft_tm1.nnue
+de91e7efc166c521827a7e101796a876cde524653a7b2c6270cb8e420f600362  ../vex-nnue-work/direction-study/networks/ft_tm11_soft.nnue
+ec83606e04d6211a093f32a7f912dadd53005f1967cf6d91299b61a07eef2241  ../vex-nnue-work/direction-study/networks/s0a.nnue
+29c77286ffb8ca1cb774cbdf58fb9ce0ea76a3f13809fae8614cb42d17a5e292  ../vex-nnue-work/direction-study/networks/s0b.nnue
+177ec9ae48d26f47f094231d115a75deb4d93420ea5b5376abf186acc0ca0f07  ../vex-nnue-work/direction-study/networks/s512_base.nnue
+32ba0d7eb8705a2cd4c7b14a3dd6f3cd48b517c1e7d0ccdc7b992acf65e9f0dc  ../vex-nnue-work/direction-study/networks/s512_cap5.nnue
+2bfecc1a29572125531fb0e9f87e68f0710596d3b998abcd82c68f43ed0b2ba5  ../vex-nnue-work/direction-study/networks/s_bce.nnue
+0e37fdea2f17135271063552d4f9aaea499136de550ae236125713f1a0200413  ../vex-nnue-work/direction-study/networks/s_cap5.nnue
+d472cbae70d52fd17016b3790554def44a0b3f7c44def99bbb49d35a6096d4bd  ../vex-nnue-work/direction-study/networks/s_tm1.nnue

@@ -1,0 +1,27 @@
+{
+  "name": "te",
+  "nnue": "../vex-nnue-work/successor/slice3/networks/te.nnue",
+  "simple_raw": {
+    "total": 40,
+    "mated": 22,
+    "seconds": 19.0,
+    "by_class": {
+      "KQK": {
+        "n": 10,
+        "mated": 9
+      },
+      "KRK": {
+        "n": 10,
+        "mated": 9
+      },
+      "KBBK": {
+        "n": 10,
+        "mated": 3
+      },
+      "KBNK": {
+        "n": 10,
+        "mated": 1
+      }
+    }
+  }
+}

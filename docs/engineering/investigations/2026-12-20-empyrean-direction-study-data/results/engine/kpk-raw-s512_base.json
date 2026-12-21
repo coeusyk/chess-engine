@@ -1,0 +1,64 @@
+{
+  "name": "s512_base",
+  "nnue": "../vex-nnue-work/direction-study/networks/s512_base.nnue",
+  "kpk_raw": {
+    "passed": 3,
+    "total": 6,
+    "cases": [
+      {
+        "fen": "8/8/5k2/8/8/4KP2/8/8 w - - 0 1",
+        "is_win": true,
+        "best": "e3f4",
+        "mate": null,
+        "cp": 265,
+        "depth": 15,
+        "pass_sign_100cp": true
+      },
+      {
+        "fen": "8/8/5k2/8/2P5/4K3/8/8 w - - 0 1",
+        "is_win": true,
+        "best": "e3d4",
+        "mate": null,
+        "cp": 495,
+        "depth": 14,
+        "pass_sign_100cp": true
+      },
+      {
+        "fen": "8/8/2k5/8/8/2K1P3/8/8 w - - 0 1",
+        "is_win": true,
+        "best": "c3c4",
+        "mate": null,
+        "cp": 254,
+        "depth": 18,
+        "pass_sign_100cp": true
+      },
+      {
+        "fen": "8/2p1k3/8/8/8/4K3/8/8 w - - 0 1",
+        "is_win": false,
+        "best": "e3d3",
+        "mate": null,
+        "cp": -238,
+        "depth": 16,
+        "pass_sign_100cp": false
+      },
+      {
+        "fen": "8/8/8/8/8/6k1/P2K4/8 b - - 0 1",
+        "is_win": false,
+        "best": "g3f4",
+        "mate": null,
+        "cp": -135,
+        "depth": 17,
+        "pass_sign_100cp": false
+      },
+      {
+        "fen": "8/6k1/8/8/8/2P3K1/8/8 b - - 0 1",
+        "is_win": false,
+        "best": "g7f7",
+        "mate": null,
+        "cp": -136,
+        "depth": 16,
+        "pass_sign_100cp": false
+      }
+    ]
+  }
+}

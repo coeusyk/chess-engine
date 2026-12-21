@@ -1,0 +1,100 @@
+{
+  "source": "CPU eval_r3.py against external holdout.bf (R2-exposed, n=1,000,000) and quantised.bin checkpoints (task-337)",
+  "ob8_vs_s0a_holdout_raw400_mse": [
+    {
+      "bucket": "b0",
+      "pieces": "2..5",
+      "n": 20620,
+      "s0a_mse": 0.018257,
+      "s_ob8_mse": 0.017039
+    },
+    {
+      "bucket": "b1",
+      "pieces": "6..9",
+      "n": 68133,
+      "s0a_mse": 0.020807,
+      "s_ob8_mse": 0.020224
+    },
+    {
+      "bucket": "b2",
+      "pieces": "10..13",
+      "n": 96845,
+      "s0a_mse": 0.012714,
+      "s_ob8_mse": 0.012454
+    },
+    {
+      "bucket": "b3",
+      "pieces": "14..17",
+      "n": 119108,
+      "s0a_mse": 0.00909,
+      "s_ob8_mse": 0.008991
+    },
+    {
+      "bucket": "b4",
+      "pieces": "18..21",
+      "n": 145344,
+      "s0a_mse": 0.007792,
+      "s_ob8_mse": 0.007746
+    },
+    {
+      "bucket": "b5",
+      "pieces": "22..25",
+      "n": 189290,
+      "s0a_mse": 0.005765,
+      "s_ob8_mse": 0.005752
+    },
+    {
+      "bucket": "b6",
+      "pieces": "26..29",
+      "n": 212784,
+      "s0a_mse": 0.003324,
+      "s_ob8_mse": 0.003313
+    },
+    {
+      "bucket": "b7",
+      "pieces": "30..32",
+      "n": 147876,
+      "s0a_mse": 0.001332,
+      "s_ob8_mse": 0.001326
+    }
+  ],
+  "simple_material_probe_cal_cp_stm_white": {
+    "fens": {
+      "start": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "down_Q": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR w KQkq - 0 1",
+      "up_Q": "rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+    },
+    "arms": {
+      "ft_tm1": {
+        "scale_b10": 438,
+        "start": 24,
+        "down_Q": -783,
+        "up_Q": 924
+      },
+      "ft_cap5": {
+        "scale_b10": 457,
+        "start": 25,
+        "down_Q": -689,
+        "up_Q": 951
+      },
+      "ft_cap22": {
+        "scale_b10": 455,
+        "start": 48,
+        "down_Q": -542,
+        "up_Q": 984
+      },
+      "s_cap5": {
+        "scale_b10": 451,
+        "start": 40,
+        "down_Q": -768,
+        "up_Q": 1046
+      },
+      "s0a": {
+        "scale_b10": 443,
+        "start": 37,
+        "down_Q": -812,
+        "up_Q": 984
+      }
+    }
+  }
+}
