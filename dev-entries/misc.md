@@ -736,3 +736,27 @@
 - Classical non-target, depth 13, 7 pairs: `1.0281`, gate PASS.
 - Rejected: `cand2-dot` `1.0064`, `cand3-evcache` `1.0296`, `cand4-order` `1.0710` (gate FAIL), `cand5-evmicro` `1.0152`.
 - Budget: 4 of 12 native benchmark sessions and 1 profiling session, all on day 1 of 20.
+
+### [2026-12-21] Four open search drafts closed: three candidates deferred, one investigation completed (Horizon #401)
+
+**Built:** Nothing in the engine. The report, probe rows and test sources of #478 and the protocol and stage 1 records of #521 are now on develop as documents and evidence files. No match, rebase or new measurement was made for any of the four.
+
+**Decisions Made:**
+
+| PR | Subject | Class | Exact candidate | Reason it is not adopted |
+|---|---|---|---|---|
+| #476 | countermove heuristic | deferred, untested | `196293c7`, tag `archive/countermove-heuristic-476` | It never had an SPRT, a screen or a native time to depth. Nothing speaks against it and nothing shows a gain |
+| #490 | quiet queen promotions ordered with the captures | deferred, qualified alone and blocked in combination | `e8a06d2a`, tag `archive/490-standalone-qualified`, and `3cccf012`, tag `archive/490-combined-on-489` | Rebased onto #489 it failed two pins of `MateTtRepetitionRegressionTest`, and the owner deferred it on 2026-12-11 |
+| #521 | extra time while the root fails low | deferred, inconclusive | `8bcc728e`, tag `archive/fail-low-time-extension-521` | Stage 1 passed its registered rules, but host load fell into one of the two candidate runs. The undisturbed run has 2 better, 3 worse and 4 level moves. Stages 2 and 3 were never authorized |
+| #478 | unsound 3...b5 root score | completed investigation | `25a3b63e`, tag `archive/root-score-soundness-478` | It is not a candidate. Its test fails by design and stays out of the production suite |
+
+- **None of the three candidates is a rejection.** Rejected candidates are the ones a measurement spoke against, such as #493 and #474. A later attempt at any of these three starts from the tag, on a fresh rebase and with its own approval.
+- **The contract behind the #490 deferral has changed since.** The warm-table repeat at ply 109 returned a mate in 7 where the test then required a mate in 6. The KPK work (#529) measured that this distance varies on develop too, in 8 of 51 warm searches, and the test now accepts 13 plies there while requiring the mate in 6 from the same warm state. The ply 123 pin on depth 13 is still in the test. #490 was not run against the current test, so whether it would pass is unknown.
+- **#477 stays open.** The mechanism is real under the old test flag set. The shipped defaults showed no persistent move-choice error on 32 positions at depths 3 to 5, so no pruning change is justified by it.
+
+**Broke / Fixed:** Nothing.
+
+**Measurements:** None new. Recorded results of the four:
+- #476: depth 13 bench 4,395,238 nodes with the heuristic and 4,439,253 without it (0.99 percent lower, all 31 positions differ).
+- #490 alone against `aab23b8`: native median time ratio 0.976 over 7 rounds, bench 4,202,593 nodes against 4,439,253, and a 1,000-game screen passed at +22.3 Elo (+5.7 to +38.9). The screen was registered as a regression check and not as a test for a gain.
+- #521: median time ratio 1.024 at equal nodes, 2.0 percent more time per move, 17 changed decisions judged (6 better, 4 worse, 7 level).

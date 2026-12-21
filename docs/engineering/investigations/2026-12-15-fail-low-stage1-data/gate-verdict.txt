@@ -1,0 +1,21 @@
+{
+  "rounds": 7,
+  "ratios": [
+    0.964,
+    0.986,
+    1.033,
+    1.018,
+    1.102,
+    1.171,
+    1.024
+  ],
+  "median_time_ratio": 1.024,
+  "nodes": {
+    "develop-47a2a951": 4360731,
+    "candidate-65753347": 4360731
+  },
+  "same_nodes": true,
+  "nps_ratio": 0.954,
+  "verdict": "PASS",
+  "reasons": []
+}
