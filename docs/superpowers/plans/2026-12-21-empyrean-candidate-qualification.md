@@ -143,7 +143,7 @@ Files created or changed by the whole plan:
 | `tools/evaluator_check.py`, `tools/tests/test_evaluator_check.py` | verify a match in which both sides load a network (Task 1) |
 | `tools/sprt.ps1`, `tools/tests/test_sprt_linux.py`, `tools/README.md` | opt-in two-sided resign rule (Task 1) |
 | `docs/engineering/investigations/2026-12-21-empyrean-candidate-qualification.md` and `-data/` | the record (Tasks 2 to 7). `adjudication_check.py` and the simulations are already there |
-| `dev-entries/misc.md` | the decision (Task 7) |
+| `dev-entries/phase-25.md` | the decision (Task 7) |
 
 The engine modules are not touched.
 
@@ -297,7 +297,7 @@ Then the verdict from the table in section 4, with W/D/L over all finished games
   - The owner has given a separate word for this match.
 - [ ] Then repeat Tasks 5 and 6 with a second launch script in the folder `s0a`. Changed together: `Tag = 'empyrean-s0a'`, `Seed = 2026122102`, the `EvalFile` in `NewOptions`, `NewNnueUuid = 's0a'`, `NewNnueSha256` with the digest of `s0a` from section 3, the paths, and the `NEW` pin of `evaluator_check.py`. Everything else stays the same, alpha and beta included.
 - [ ] Write the investigation with all results, including failed gates. Commit scripts, position sets, per-position records, the manifests without local paths, and `SHA256SUMS`. PGN files stay outside the repository with their hashes recorded.
-- [ ] Add an entry to `dev-entries/misc.md`, comment on #562 and on #405, and update `docs/architecture/empyrean/roadmap.json` with the measured result.
+- [ ] Add an entry to `dev-entries/phase-25.md`, comment on #562 and on #405, and update `docs/architecture/empyrean/roadmap.json` with the measured result.
 - [ ] One independent read-only review of the record, then a docs-only PR.
 
 ## 7. Failure cases the plan must catch
