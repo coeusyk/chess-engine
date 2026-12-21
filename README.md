@@ -124,7 +124,7 @@ Correctness tests, fixed-depth or fixed-node performance checks, and playing-str
 
 ## Current limits
 
-- Classical remains the default. Empyrean I is the first network with measured gains over Classical, and it is optional with the costs listed above. Its strength has been measured only with one thread and at short time controls. Whether it becomes the default is tracked in [#537](https://github.com/coeusyk/chess-engine/issues/537). The [NNUE strength assessment](docs/engineering/investigations/2026-11-27-nnue-strength-assessment.md) explains why the earlier parity claim for older networks was withdrawn.
+- Classical remains the default. Empyrean I is the first network with measured gains over Classical, and it is optional with the costs listed above. Its strength has been measured only with one thread and at short time controls. The decision for Empyrean I is final: it stays optional ([#537](https://github.com/coeusyk/chess-engine/issues/537)). A later network would need its own decision, under the [Synapse initiative](https://github.com/coeusyk/chess-engine/issues/405). The [NNUE strength assessment](docs/engineering/investigations/2026-11-27-nnue-strength-assessment.md) explains why the earlier parity claim for older networks was withdrawn.
 - Fixed-node searches at one thread are repeatable under identical fixed-work conditions and starting state. With active Lazy SMP helpers, the budget caps aggregate work and scheduling can change the result.
 - NNUE training, net qualification, and Classical parameter tuning are offline workflows. Improvements on held-out labels or a benchmark need separate evidence before they support a playing-strength claim.
 
