@@ -32,8 +32,8 @@ own Hash 16 while the match played at Hash 64, and failed on that alone
 Scores compare as ("cp", centipawns) or ("mate", N). The replay reads UCI "score mate N" and the PGN's "+MN" or "-MN" with the
 same sign and the same N; this convention has not been checked against Cute Chess's source.
 
-Usage: evaluator_check.py --manifest ARGS.json --pgn MATCH.pgn [--network FILE] [--network-sha256 HEX] [--limit GAMES]
-       [--preflight-only]
+Usage: evaluator_check.py --manifest ARGS.json --pgn MATCH.pgn [--network FILE] [--network-sha256 HEX|SIDE=HEX ...]
+       [--limit GAMES] [--preflight-only]
 Exit status: 0 pass, 1 fail, 2 refused by the preflight.
 """
 from __future__ import annotations
@@ -45,7 +45,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath, PureWindowsPath
-from typing import Callable, Dict, List, Mapping, NamedTuple, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, Mapping, NamedTuple, Optional, Sequence, Tuple, Union
 
 REQUIRED = ("Hash", "Threads")
 EVALUATORS = ("classical", "nnue")
@@ -217,14 +217,40 @@ def launch_errors(side: str, block: Mapping) -> List[str]:
     return errors
 
 
+def _parse_network_pins(values: Optional[Sequence[str]]) -> Tuple[Optional[Union[str, Dict[str, str]]], List[str]]:
+    if not values:
+        return None, []
+    if len(values) == 1 and "=" not in values[0]:
+        return values[0], []
+    pins: Dict[str, str] = {}
+    errors: List[str] = []
+    for item in values:
+        if "=" not in item:
+            errors.append(f"network_sha256 {item!r} must use SIDE=HEX when specifying multiple pins")
+            continue
+        side, digest = item.split("=", 1)
+        side = side.strip()
+        if not side:
+            errors.append(f"network_sha256 {item!r} has an empty side name (expected SIDE=HEX)")
+            continue
+        if side in pins:
+            errors.append(f"network_sha256 specifies side {side} more than once")
+            continue
+        pins[side] = digest
+    return pins, errors
+
+
 def preflight(manifest: Mapping, network: Optional[str],
               replay: Callable[[Mapping[str, str], str, Optional[str]], Dict[str, str]] = replay_options,
               probe: Callable[[Mapping, Mapping[str, str]], Probed] = probe,
-              network_sha256: Optional[str] = None, found: Optional[Dict[str, Dict[str, str]]] = None) -> List[str]:
+              network_sha256: Optional[Union[str, Mapping[str, str]]] = None,
+              found: Optional[Dict[str, Dict[str, str]]] = None) -> List[str]:
     """Reasons the check cannot stand for this match. Empty means every replay starts the match's own engine with the
     match's own settings, every NNUE side loads the network network_sha256 names, and every arm the check needs starts.
-    The only arm allowed not to start is the network arm of a Classical side, and only when its engine ended on its own. When found is given it receives
-    "contrast_unavailable" (side -> why its network arm did not start) and "network_sha256" (side -> hash its NNUE own arm reported)."""
+    The only arm allowed not to start is the network arm of a Classical side, and only when its engine ended on its own.
+    When two sides play NNUE, network_sha256 must map each side to its distinct SHA-256 and each side's contrast arm is
+    the other side's EvalFile (reported under "opponent"). When found is given it receives "contrast_unavailable"
+    (side -> why its network arm did not start) and "network_sha256" (side -> hash its NNUE own arm reported)."""
     try:
         blocks = engines(manifest)
         sides = vex_sides(manifest)
@@ -236,42 +262,89 @@ def preflight(manifest: Mapping, network: Optional[str],
         found = {}
     found.update(contrast_unavailable={}, network_sha256={})
     errors = []
-    pin = None
-    if network_sha256 is not None:
-        if re.fullmatch(r"[0-9a-fA-F]{64}", network_sha256):
-            pin = network_sha256.lower()
-        else:
+    nnue_sides = sorted(s for s, o in sides.items() if own_evaluator(o) == "nnue")
+    two_nnue = len(nnue_sides) == 2
+    if len(nnue_sides) > 2:
+        errors.append("more than two NNUE sides in the manifest are not supported")
+    pins: Dict[str, str] = {}
+    if isinstance(network_sha256, Mapping):
+        for side, digest in network_sha256.items():
+            if side not in nnue_sides:
+                errors.append(f"network_sha256 names {side}, which is not an NNUE side in the manifest")
+            elif not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
+                errors.append(f"network_sha256[{side!r}] {digest!r} is not 64 hexadecimal digits")
+            else:
+                pins[side] = digest.lower()
+        for side in nnue_sides:
+            if side not in network_sha256:
+                hint = "SIDE=HEX" if two_nnue else "network_sha256, --network-sha256"
+                errors.append(f"{side}: plays the network but no network SHA-256 was given ({hint}), "
+                              "so the network it loads cannot be identified")
+    elif network_sha256 is not None:
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", network_sha256):
             errors.append(f"network_sha256 {network_sha256!r} is not 64 hexadecimal digits")
+        elif two_nnue:
+            eval_files = [_get(sides[s], "EvalFile") for s in nnue_sides]
+            if all(eval_files) and eval_files[0] != eval_files[1]:
+                errors.append("two NNUE sides load different networks; supply per-side pins as SIDE=HEX "
+                              "(for example --network-sha256 NEW=<hex> --network-sha256 OLD=<hex>)")
+        else:
+            pins = {s: network_sha256.lower() for s in nnue_sides}
+    elif nnue_sides:
+        for side in nnue_sides:
+            hint = "SIDE=HEX" if two_nnue else "network_sha256, --network-sha256"
+            errors.append(f"{side}: plays the network but no network SHA-256 was given ({hint}), "
+                          "so the network it loads cannot be identified")
+    if two_nnue:
+        if network is not None:
+            errors.append("--network cannot be used when both sides play NNUE")
+        if all(s in pins for s in nnue_sides) and pins[nnue_sides[0]] == pins[nnue_sides[1]]:
+            errors.append("both NNUE sides have the same pinned network SHA-256; nothing can be contrasted")
+        eval_files = {s: _get(sides[s], "EvalFile") for s in nnue_sides}
+        for side in nnue_sides:
+            if not eval_files[side]:
+                errors.append(f"{side}: two NNUE sides require an explicit EvalFile to build the opponent contrast arm")
+        if all(eval_files.values()) and eval_files[nnue_sides[0]] == eval_files[nnue_sides[1]]:
+            errors.append("two NNUE sides load the same EvalFile; nothing can be contrasted")
     arms = []
     for side, options in sorted(sides.items()):
         errors += launch_errors(side, blocks[side])
         evaltype = _get(options, "EvalType") or ""
         if evaltype.strip().casefold() not in EVALUATORS:
             errors.append(f"{side}: EvalType {evaltype!r} is neither Classical nor NNUE")
-        if network_sha256 is None and own_evaluator(options) == "nnue":
-            errors.append(f"{side}: plays the network but no network SHA-256 was given (network_sha256, --network-sha256), "
-                          "so the network it loads cannot be identified")
         errors += [f"{side}: the manifest sets no {k}, so a replay cannot be held to it" for k in REQUIRED if _get(options, k) is None]
-        for evaluator in EVALUATORS:
-            sent = replay(options, evaluator, network)
-            exempt = {"evaltype"} if evaluator == own_evaluator(options) else {"evaltype"} | EVALUATOR_KEYS
-            errors += [f"{side} {evaluator} replay: {d}" for d in disagreements(options, sent, exempt)]
-            arms.append((side, evaluator, sent))
+        if two_nnue and own_evaluator(options) == "nnue":
+            other = nnue_sides[1] if side == nnue_sides[0] else nnue_sides[0]
+            own_sent = replay(options, "nnue", network)
+            errors += [f"{side} nnue replay: {d}" for d in disagreements(options, own_sent, {"evaltype"})]
+            arms.append((side, "nnue", own_sent, pins.get(side)))
+            opp_file = _get(sides[other], "EvalFile")
+            if opp_file:
+                opp_sent = replay(options, "nnue", opp_file)
+                errors += [f"{side} opponent replay: {d}" for d in disagreements(options, opp_sent, {"evaltype", "evalfile"})]
+                arms.append((side, "opponent", opp_sent, pins.get(other)))
+        else:
+            for evaluator in EVALUATORS:
+                sent = replay(options, evaluator, network)
+                exempt = {"evaltype"} if evaluator == own_evaluator(options) else {"evaltype"} | EVALUATOR_KEYS
+                errors += [f"{side} {evaluator} replay: {d}" for d in disagreements(options, sent, exempt)]
+                expected_pin = pins.get(side) if evaluator == "nnue" and evaluator == own_evaluator(options) else None
+                arms.append((side, evaluator, sent, expected_pin))
     if errors:  # no engine is started for a manifest that is already refused
         return errors
-    for side, evaluator, sent in arms:
+    for side, evaluator, sent, expected_pin in arms:
         got = probe(blocks[side], sent)
         own = evaluator == own_evaluator(sides[side])
         if got.reason and got.exited and evaluator == "nnue" and not own:
             found["contrast_unavailable"][side] = got.reason  # a jar without a usable network, checked on its own evaluator alone
         elif got.reason:
             errors.append(f"{side} {evaluator} replay: {got.reason}")
-        elif evaluator == "nnue" and own:
+        elif expected_pin is not None:
             if got.sha256 is None:
-                errors.append(f"{side} nnue replay: the engine reported no network identity (no 'info string NNUE network sha256' line)")
-            elif got.sha256 != pin:
-                errors.append(f"{side} nnue replay: the engine loaded network {got.sha256}, the pinned network is {pin}")
-            else:
+                errors.append(f"{side} {evaluator} replay: the engine reported no network identity (no 'info string NNUE network sha256' line)")
+            elif got.sha256 != expected_pin:
+                errors.append(f"{side} {evaluator} replay: the engine loaded network {got.sha256}, the pinned network is {expected_pin}")
+            elif own:
                 found["network_sha256"][side] = got.sha256
     return errors
 
@@ -358,11 +431,17 @@ def search(block: Mapping, options: Mapping[str, str], rows: Sequence[Row]) -> L
 
 
 def passes(results: Mapping[str, Mapping[str, int]], own: Mapping[str, str]) -> bool:
-    """A side whose results carry "contrast_unavailable" passes on its own evaluator alone."""
+    """A Classical side whose results carry "contrast_unavailable" passes on its own evaluator alone."""
     other = {"nnue": "classical", "classical": "nnue"}
-    return all(results[s]["searches"] and results[s][e] >= 0.9 * results[s]["searches"]
-               and (results[s].get("contrast_unavailable") or results[s][other[e]] <= 0.2 * results[s]["searches"])
-               for s, e in own.items())
+    two_nnue = sum(e == "nnue" for e in own.values()) == 2
+    for s, e in own.items():
+        row = results[s]
+        contrast = "opponent" if (two_nnue and e == "nnue") or "opponent" in row else other[e]
+        if not row["searches"] or row[e] < 0.9 * row["searches"]:
+            return False
+        if not (e == "classical" and row.get("contrast_unavailable")) and row[contrast] > 0.2 * row["searches"]:
+            return False
+    return True
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -370,17 +449,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p.add_argument("--manifest", required=True, help="Cute Chess argument manifest of the match (Executable, Arguments).")
     p.add_argument("--pgn", required=True)
     p.add_argument("--network", help="Network for the network replays; default the side's EvalFile or the bundled one.")
-    p.add_argument("--network-sha256", metavar="HEX", help="SHA-256 of the network the NNUE sides must load; required when a side plays NNUE.")
+    p.add_argument("--network-sha256", action="append", metavar="HEX|SIDE=HEX",
+                   help="SHA-256 of the network the NNUE side(s) must load. Repeatable as SIDE=HEX when both sides play NNUE.")
     p.add_argument("--limit", type=int, help="Only the first LIMIT games of the PGN.")
     p.add_argument("--preflight-only", action="store_true")
     args = p.parse_args(argv)
+    pins, pin_errors = _parse_network_pins(args.network_sha256)
+    if pin_errors:
+        print("evaluator check refused before any search:\n  " + "\n  ".join(pin_errors))
+        return 2
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8-sig"))
     found: Dict[str, Dict[str, str]] = {}
-    errors = preflight(manifest, args.network, network_sha256=args.network_sha256, found=found)
+    errors = preflight(manifest, args.network, network_sha256=pins, found=found)
     if errors:
         print("evaluator check refused before any search:\n  " + "\n  ".join(errors))
         return 2
     sides = vex_sides(manifest)
+    nnue_sides = sorted(s for s, o in sides.items() if own_evaluator(o) == "nnue")
+    two_nnue = len(nnue_sides) == 2
     print("preflight: every replay sends the match's options except the evaluator (" + ", ".join(sorted(sides)) + ")")
     for side, sha in sorted(found["network_sha256"].items()):
         print(f"preflight: {side} loaded network {sha}")
@@ -394,6 +480,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     for side in sorted(sides):
         mine = [r for r in rows if r[0] == side]
         usable = [r for r in mine if r[2] is not None and r[3] is not None]
+        if two_nnue and own_evaluator(sides[side]) == "nnue":
+            other = nnue_sides[1] if side == nnue_sides[0] else nnue_sides[0]
+            results[side] = {"searches": len(mine), "unverifiable": len(mine) - len(usable), "nnue": 0, "opponent": 0}
+            if usable:
+                own_scores = search(blocks[side], replay_options(sides[side], "nnue", None), usable)
+                results[side]["nnue"] = sum(s == r[2] for s, r in zip(own_scores, usable))
+                opp_scores = search(blocks[side], replay_options(sides[side], "nnue", _get(sides[other], "EvalFile")), usable)
+                results[side]["opponent"] = sum(s == r[2] for s, r in zip(opp_scores, usable))
+            continue
         results[side] = {"searches": len(mine), "unverifiable": len(mine) - len(usable), "classical": 0, "nnue": 0}
         unavailable = found["contrast_unavailable"].get(side)
         if unavailable:  # only the network arm of a Classical side can be unavailable

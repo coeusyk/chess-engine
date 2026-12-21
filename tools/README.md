@@ -181,6 +181,14 @@ manifest is absent, the record labels its provenance unverified even when the ne
 **Seeded openings (opt-in).** `sprt.ps1 -Seed N` and `sprt_linux.py --seed N` add `-srand N` so the opening order
 can be replayed. Without it the arguments are unchanged.
 
+**Two-sided resign adjudication (opt-in).** `sprt.ps1 -ResignTwoSided` and `sprt_linux.py --resign-twosided` append
+`twosided=true` to Cute Chess's `-resign` group so both engines must agree on the resign threshold. Without it the
+arguments are unchanged.
+
+**Checking two-network matches.** `tools/evaluator_check.py` accepts repeated `--network-sha256 SIDE=HEX` pins when both
+sides play NNUE with different `EvalFile`s (for example `--network-sha256 NEW=<hex> --network-sha256 OLD=<hex>`). Each
+side's contrast arm replays the other side's `EvalFile` under the side's own options and is reported under `opponent`.
+
 **Fixed-count matches.** `tools/fixed_count_match.py` runs a fixed number of games with no SPRT stopping rule, a
 required `--seed`, an argument manifest and a provenance record with the hashes of both JARs, the book, the launcher and
 Cute Chess. `--prepare-only` writes them and launches nothing, and `--expected-provenance-path` refuses to launch

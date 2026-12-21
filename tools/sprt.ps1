@@ -59,6 +59,10 @@
     replayed. Default -1 means no seed: nothing is added to the argument array, so every existing invocation and
     every prepared manifest is unchanged. The seed used is printed and is part of the argument manifest.
 
+.PARAMETER ResignTwoSided
+    Optional, opt-in: append twosided=true to Cute Chess's -resign group so a game is resigned only when both
+    engines agree on the winning/losing threshold. Default: off, and the argument array is unchanged.
+
 .PARAMETER NewOptions
     Extra UCI options for the New engine only, as "Name=Value" strings. For NNUE,
     include EvalType=NNUE, an absolute EvalFile, and StrictNnue=true. Default: none.
@@ -113,6 +117,7 @@ param(
     [switch]$AllowStartpos,
     [ValidateSet('random','sequential')][string]$OpeningOrder = 'random',
     [long]  $Seed = -1,
+    [switch]$ResignTwoSided,
     [string[]]$NewOptions = @(),
     [string[]]$OldOptions = @(),
     [string[]]$NewJvmArgs = @(),
@@ -247,6 +252,8 @@ $oldOptionArgs = @($OldOptions | ForEach-Object { "option.$_" })
 
 $newJvmArgTokens = @($NewJvmArgs | ForEach-Object { "arg=$_" })
 $oldJvmArgTokens = @($OldJvmArgs | ForEach-Object { "arg=$_" })
+$resignArgs = @("-resign", "movecount=5", "score=400")
+if ($ResignTwoSided) { $resignArgs += "twosided=true" }
 
 $ccArgs = @("-engine", "name=NEW", "cmd=$Java", "arg=--add-modules", "arg=jdk.incubator.vector")
 $ccArgs += $newJvmArgTokens
@@ -260,8 +267,10 @@ $ccArgs += @(
     "-each", "tc=$TC",
     "-games", "$maxGames",
     "-repeat",
-    "-recover",
-    "-resign", "movecount=5", "score=400",
+    "-recover"
+)
+$ccArgs += $resignArgs
+$ccArgs += @(
     "-draw", "movenumber=40", "movecount=8", "score=10",
     "-sprt", "elo0=$Elo0", "elo1=$Elo1", "alpha=$alpha", "beta=$beta",
     "-concurrency", "$Concurrency",
