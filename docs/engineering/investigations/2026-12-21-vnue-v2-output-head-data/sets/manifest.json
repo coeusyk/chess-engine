@@ -1,0 +1,66 @@
+{
+  "seed": 2026122104,
+  "puzzle_buckets": [
+    10,
+    11,
+    12,
+    13
+  ],
+  "puzzle_hf_revision": "461725966ea46898ec6481372a6326de3281bfbd",
+  "puzzle_parquet_sha256": {
+    "train-00000-of-00003.parquet": "5352e3bff4d6163851c07a0cc922b1ff72875cc6f75d994bdfc3272a37ca9e87",
+    "train-00001-of-00003.parquet": "e14fbdbe36691a075d3ee37673111d03d208c17d536b9d52142a8a7e1d7c0715",
+    "train-00002-of-00003.parquet": "9fa25137dae8918eeb132c4bb0aaff01b3c5525e6a45f6c06b01fd00a77f10f1"
+  },
+  "labeler_name": "Stockfish 18 (native Linux)",
+  "labeler_sha256": "65c1e4dade6102e4f8219be7d24181d25e7e1b6f039a20b3ae49488623ba61e5",
+  "labeler_nodes": 50000,
+  "exclusion_files": [
+    "slice2-exclusion-canon.u64",
+    "r3-exclusion-canon.u64",
+    "r3_extra_excl_canon.u64",
+    "r2_train_canon.u64",
+    "r2_tm_canon.u64",
+    "r2_tu_canon.u64"
+  ],
+  "exclusion_entries_sum": 761642404,
+  "endgame": {
+    "file": "vnue-v2-endgame.jsonl",
+    "n": 9100,
+    "skipped_excl": 2680,
+    "wdl_counts": {
+      "-2": 2466,
+      "0": 2753,
+      "2": 3881
+    }
+  },
+  "general": {
+    "file": "vnue-v2-general.jsonl",
+    "n": 3000,
+    "parquet_rows_scanned": 6157341,
+    "pool_bucket_counts": {
+      "10": 6250,
+      "11": 6250,
+      "12": 6250,
+      "13": 6250
+    },
+    "candidates_labeled": 3600,
+    "skipped_invalid": 0,
+    "skipped_excl": 94,
+    "skipped_mate_or_limit": 33,
+    "kept_bucket_counts": {
+      "10": 730,
+      "11": 751,
+      "12": 784,
+      "13": 735
+    },
+    "move_classes": {
+      "capture": 484,
+      "in_check": 276,
+      "promotion": 1,
+      "quiet": 2239
+    },
+    "mean_depth": 14.75,
+    "disclosure": "Pre-blunder Lichess puzzle positions (game buckets 10-13), Stockfish 18 at 50k nodes (shallower than holdout.bf mean depth 25.5); skews sharper than uniform game positions."
+  }
+}
