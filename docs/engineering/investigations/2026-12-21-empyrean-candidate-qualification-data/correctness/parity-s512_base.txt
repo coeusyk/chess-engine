@@ -1,0 +1,1 @@
+parity_r3 H=512 scale=448: positions=200 exact=200 max_abs_diff=0
