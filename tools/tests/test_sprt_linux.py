@@ -155,7 +155,7 @@ class ArgumentArray(unittest.TestCase):
 
         def tokens(block):
             found = []
-            for match in re.finditer(r'"((?:[^"`]|`.)*)"|(\$newOptionArgs|\$oldOptionArgs|\$newJvmArgTokens|\$oldJvmArgTokens)|(\$PgnOut)', block):
+            for match in re.finditer(r'"((?:[^"`]|`.)*)"|(\$newOptionArgs|\$oldOptionArgs|\$newJvmArgTokens|\$oldJvmArgTokens|\$resignArgs)|(\$PgnOut)', block):
                 if match.group(2):
                     found.append("<" + match.group(2)[1:] + ">")
                     continue
@@ -189,6 +189,8 @@ class ArgumentArray(unittest.TestCase):
                 spliced += ["arg=-Dvex.off=lmr"]
             elif token == "<oldJvmArgTokens>":
                 spliced += ["arg=-Dvex.test=1"]
+            elif token == "<resignArgs>":
+                spliced += ["-resign", "movecount=5", "score=400"]
             else:
                 spliced.append(token)
         self.assertEqual(built, spliced)
@@ -231,6 +233,12 @@ class ArgumentArray(unittest.TestCase):
         text = PS1.read_text(encoding="utf-8")
         self.assertIn(r"-cnotmatch '^-D[^=\s]+=\S+\z'", text)
         self.assertIn("foreach ($jvmArg in @($NewJvmArgs) + @($OldJvmArgs))", text)
+
+    def test_sprt_ps1_appends_twosided_resign_only_when_switched_on(self):
+        text = PS1.read_text(encoding="utf-8")
+        self.assertRegex(text, r"\[switch\]\$ResignTwoSided")
+        self.assertIn('$resignArgs = @("-resign", "movecount=5", "score=400")', text)
+        self.assertIn('if ($ResignTwoSided) { $resignArgs += "twosided=true" }', text)
 
 
 class JvmArgumentWiring(unittest.TestCase):
@@ -960,6 +968,22 @@ try {{ Watch-ReleaseSprtLog $reader $child }} finally {{ $reader.Dispose() }}
         done, _ = self.ps_manifest(["-TC", "'1+0.01'"], "ps-bad.json", expected=str(linux_path))
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("differ from the prepared manifest", done.stdout + done.stderr)
+
+    def test_resign_twosided_matches_sprt_ps1(self):
+        plain_done, plain_ps_path = self.ps_manifest([], "ps-plain-resign.json")
+        self.assertEqual(plain_done.returncode, 0, plain_done.stdout + plain_done.stderr)
+        plain_linux_path = self.linux_manifest([], "linux-plain-resign.json")
+        self.assertEqual(self.load(plain_ps_path)["Arguments"], self.load(plain_linux_path)["Arguments"])
+        self.assertNotIn("twosided=true", self.load(plain_ps_path)["Arguments"])
+
+        done, ps_path = self.ps_manifest(["-ResignTwoSided"], "ps-twosided.json")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        linux_path = self.linux_manifest(["--resign-twosided"], "linux-twosided.json")
+        self.assertEqual(self.load(ps_path)["Executable"], self.load(linux_path)["Executable"])
+        self.assertEqual(self.load(ps_path)["Arguments"], self.load(linux_path)["Arguments"])
+        args = self.load(ps_path)["Arguments"]
+        at = args.index("-resign")
+        self.assertEqual(args[at:at + 4], ["-resign", "movecount=5", "score=400", "twosided=true"])
 
 
 class FrozenFilesAreUntouched(unittest.TestCase):
