@@ -780,3 +780,23 @@
 - Width alone, on an identical tree: H=384 1.066, H=512 1.111, H=1,024 1.358 of the time of H=256.
 - Mates, solution move played at 200,000 nodes: Empyrean I 976, `s0a` 975, `s512_base` 976 of 1,000. At 20,000,000 nodes all three play 1,000.
 - Endgame moves that keep the tablebase result, 6,321 positions at 50,000 nodes: Empyrean I 6,302, `s0a` 6,307, `s512_base` 6,304.
+
+### [2026-12-21] Candidate qualification and output head research approved, with a rule for wrong adjudications (Synapse #405 / #562 / #563)
+
+**Built:** Nothing in the engine. Two plans under `docs/superpowers/plans/`, `2026-12-21-empyrean-candidate-qualification.md` and `2026-12-21-vnue-v2-output-head.md`, the source notes for the second one, and the scripts behind the match rule in `docs/engineering/investigations/2026-12-21-empyrean-candidate-qualification-data/`.
+
+**Decisions Made:**
+- **Approved by the owner:** Tasks 1 to 4 and the match preparation of the qualification plan, and stage A of the output head plan within 1.5 GPU hours. Each match and stage B need their own authorization.
+- **A verdict has to survive its wrong adjudications.** Every adjudicated game of a finished match is judged by its final position, with Syzygy up to 5 men and Stockfish 18 above. Demonstrably wrong results are corrected and the LLR is computed again. If it falls short of the bound for twice the registered alpha (2.944 at alpha 0.025), the verdict becomes "undecided". A correction never creates or reverses a verdict.
+- **The bound for the corrected LLR is lower than the registered one on purpose.** A match stops right after it crosses its bound, so the same bound would withhold 40 percent of justified acceptances because of small errors that favor neither side. The chosen bound withholds 0.2 percent and still catches an error of 1 percent of the games in one direction.
+- **The sampled adjudication audit was dropped from the plan.** It answers how many decisions look doubtful in each stratum. It cannot say whether a verdict depends on them, and checking every game takes only minutes.
+- **The SPRT simulations are approximations.** They draw independent games, and the matches play colour-reversed pairs. Pairing makes false acceptances a little rarer and costs a few points of power.
+- **The two tracks run side by side.** Only training runs, native timing and matches take the host alone. Searches with fixed nodes, builds and offline evaluation share it.
+- **Two proposals of 2026-12-18 were deleted, never committed.** The one for the Empyrean visuals is contained in its approved plan (`2026-12-18-empyrean-visuals.md`). The one for the Synapse issues was carried out as #533 to #537, #353 and #272. Three of its remarks were recorded nowhere else: #403 is neither marked as deferred nor annotated, although discretionary work on the Classical evaluation was put behind Synapse. The body of #414 still describes v0.7.0 and says that no calibration game was played, while its comments have the current state. The mate-range scores of #495 may overlap with the missed mates of #533, which nobody has checked.
+
+**Broke / Fixed:** Nothing.
+
+**Measurements:**
+- Seven finished 5+0.05 matches, 35,634 games: draw rate 0.37 to 0.43, variance of the pair mean 0.90 to 0.98 of the value for independent games.
+- Estimated share of wrong results in them: 0.56 percent of the adjudicated wins where both engines stood at 400 cp or more, 1.26 percent where only the loser did, 0.59 percent of the adjudicated draws.
+- `adjudication_check.py` on the finished 3,177-game match of #475: the same totals and LLR as the Cute Chess log (1051-902-1224, 2.96), 31 wins and 1 draw judged wrong, corrected LLR 2.72. The acceptance of that match would have stood under the new rule.
