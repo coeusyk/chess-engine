@@ -521,3 +521,16 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 **Broke / Fixed:** Nothing.
 
 **Measurements:** None new. The figures above come from the entries of 2026-12-20.
+
+### [2026-12-21] VNUE v2 output head Stage A selects `screlu_ob8` offline (Synapse #405 / #563)
+
+**Built:** Research tooling and frozen Stage A records under `docs/engineering/investigations/2026-12-21-vnue-v2-output-head.md` and `docs/engineering/investigations/2026-12-21-vnue-v2-output-head-data/`. Copied `r3_tools` with `use_screlu: bool` support in `run_scratch_ob8`, corrected `detect_ob8_layout` in `eval_r3.py` to accept activation and fail on missing probe evaluations, generated two new excluded validation sets (`vnue-v2-endgame.jsonl`, 9,100 rows, seed `2026122104`; `vnue-v2-general.jsonl`, 3,000 rows, puzzle buckets 10 to 13, Stockfish 18 at 50,000 nodes), froze `protocol.md` at `37c0513d` before any training run, trained `s_screlu_ob8`, `s_screlu_ob8_b`, `s_screlu_b`, and `s_ob8_b` after a smoke run, and evaluated all eight networks with exact `int64` single-division arithmetic. No engine code, file format, default evaluator, or weights were changed or published.
+
+**Decisions Made:**
+- **Under the frozen Task 3 rule, `screlu_ob8` (named seed `s_screlu_ob8`) is selected by Rule 1.** Both seeds cleared every gate, and `d(screlu_ob8) = -4.092` points beat `screlu_ob1` (`-2.709`) by `1.383` points (exceeding the `1.0`-point margin).
+- **Offline accuracy is not playing strength.** Stage A stops here. Stage B requires separate owner approval and must wait for the outcome of `s512_base` in #562 (currently running Task 4 native timing).
+- **Scale sensitivity is disclosed without changing the frozen rule.** `protocol.md` fixed `mse_raw400` on `vnue-v2-general.jsonl` and `overall_cal.acc_100cp` on `vnue-v2-endgame.jsonl` before training; at `mse_cal` on `vnue-v2-general.jsonl`, all three candidate heads scored above the reference mean (`+0.100%`, `+2.535%`, `+1.758%`), reflecting higher fitted base-10 scales (`446` to `450` vs `441` to `443`) evaluated under base-e MSE.
+
+**Broke / Fixed:** Corrected a transcription typo in `s_screlu_ob8`'s `raw.bin` SHA-256 in the initial end-of-block comment on #563 via a follow-up comment (`#563#issuecomment-7921026336`). Zero training retries were needed.
+
+**Measurements:** GPU run wall time `2,054.4 s` (`0.571` of `1.5` GPU hours). Reference `crelu_ob1` holdout raw400 mean `0.00724575` (spread `0.263` points); `screlu_ob1` `-2.709` (`0.284` spread, pass); `crelu_ob8` `-1.790` (`0.161` spread, fails new-general Gate 2); `screlu_ob8` `-4.092` (`0.053` spread, pass). Interaction `d(both) - d(SCReLU) - d(buckets) = +0.406` points (sub-additive overlap). All four 8-bucket networks passed layout verification (`<= 0.0002 cp` float max error), and all eight networks stayed well within the `int32` perspective bound (SCReLU max `7,480 / 33,025` for `screlu_ob1`, `6,136 / 33,025` for `screlu_ob8`).
