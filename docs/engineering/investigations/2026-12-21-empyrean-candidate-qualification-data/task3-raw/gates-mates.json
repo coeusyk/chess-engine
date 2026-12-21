@@ -1,0 +1,148 @@
+{
+  "total_positions": 1000,
+  "removed_real_shorter_mates": [],
+  "active_positions": 1000,
+  "baseline": "empyrean-1.nnue",
+  "baseline_solved": 995,
+  "baseline_false_mates": [],
+  "candidates": {
+    "s512_base.nnue": {
+      "solved": 995,
+      "delta_vs_baseline": 0,
+      "discordant_baseline_only_b": 1,
+      "discordant_candidate_only_c": 1,
+      "mcnemar_onesided_p": 0.75,
+      "false_mates": [],
+      "unproven_alts_count": 5,
+      "unproven_alts": [
+        {
+          "id": "qm-M3-023-A",
+          "m": 3,
+          "move": "c1c6",
+          "solution": "f4f3",
+          "score": [
+            "cp",
+            32
+          ]
+        },
+        {
+          "id": "qm-M5-017-A",
+          "m": 5,
+          "move": "f8e8",
+          "solution": "d6g6",
+          "score": [
+            "cp",
+            12
+          ]
+        },
+        {
+          "id": "qm-M5-030-A",
+          "m": 5,
+          "move": "b1c3",
+          "solution": "d3g6",
+          "score": [
+            "cp",
+            32
+          ]
+        },
+        {
+          "id": "qm-M5-056-A",
+          "m": 5,
+          "move": "g5e5",
+          "solution": "g5e3",
+          "score": [
+            "cp",
+            74
+          ]
+        },
+        {
+          "id": "qm-M5-233-A",
+          "m": 5,
+          "move": "h3h7",
+          "solution": "h3h8",
+          "score": [
+            "cp",
+            0
+          ]
+        }
+      ],
+      "short_mate_rechecks": [],
+      "short_mates_still_unsolved": [],
+      "gates": {
+        "reported_mates_pass": true,
+        "mates_solved_pass": true,
+        "short_mates_pass": true
+      },
+      "all_mate_gates_pass": true
+    },
+    "s0a.nnue": {
+      "solved": 995,
+      "delta_vs_baseline": 0,
+      "discordant_baseline_only_b": 1,
+      "discordant_candidate_only_c": 1,
+      "mcnemar_onesided_p": 0.75,
+      "false_mates": [],
+      "unproven_alts_count": 5,
+      "unproven_alts": [
+        {
+          "id": "qm-M3-023-A",
+          "m": 3,
+          "move": "c1c6",
+          "solution": "f4f3",
+          "score": [
+            "cp",
+            72
+          ]
+        },
+        {
+          "id": "qm-M5-017-A",
+          "m": 5,
+          "move": "f8f6",
+          "solution": "d6g6",
+          "score": [
+            "cp",
+            37
+          ]
+        },
+        {
+          "id": "qm-M5-056-A",
+          "m": 5,
+          "move": "g5e5",
+          "solution": "g5e3",
+          "score": [
+            "cp",
+            166
+          ]
+        },
+        {
+          "id": "qm-M5-233-A",
+          "m": 5,
+          "move": "h3h7",
+          "solution": "h3h8",
+          "score": [
+            "cp",
+            138
+          ]
+        },
+        {
+          "id": "qm-M5-238-A",
+          "m": 5,
+          "move": "f4g5",
+          "solution": "a1h1",
+          "score": [
+            "cp",
+            -240
+          ]
+        }
+      ],
+      "short_mate_rechecks": [],
+      "short_mates_still_unsolved": [],
+      "gates": {
+        "reported_mates_pass": true,
+        "mates_solved_pass": true,
+        "short_mates_pass": true
+      },
+      "all_mate_gates_pass": true
+    }
+  }
+}
