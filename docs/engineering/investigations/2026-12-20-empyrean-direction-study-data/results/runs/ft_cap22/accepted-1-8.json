@@ -1,0 +1,35 @@
+{
+ "name": "ft_cap22",
+ "hidden": 256,
+ "ob": 1,
+ "loss": "mse",
+ "start_sb": 1,
+ "end_sb": 8,
+ "batches": 6104,
+ "seconds": 102.0,
+ "presentations": 800063488,
+ "train_sha256": "6cf24e756e331c2305c2cc7967e48c88c3377a20eb316011bf4f7118694a3b57",
+ "raw_sha256": "40998f41055f61b5eea7f3c9aead5d8489384947296ace9c21c20e38509942e9",
+ "quantised_sha256": "10e67eb6c541d2c35f38e18f927de0c0e1f8d89dadec81b52ecf78ba95135e37",
+ "mean_loss_by_superbatch": [
+  0.009836,
+  0.009663,
+  0.009594,
+  0.009547,
+  0.009508,
+  0.009479,
+  0.009451,
+  0.009437
+ ],
+ "probe_evals": [
+  "eval 36.4484 cp rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 | 0 | 0.5",
+  "eval 852.9102 cp rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 | 0 | 0.5",
+  "eval -470.9683 cp rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1 | 0 | 0.5",
+  "eval 242.4960 cp 4k3/8/8/8/8/8/4P3/4K3 w - - 0 1 | 0 | 0.5",
+  "eval 502.8851 cp 8/8/8/4k3/8/8/3KR3/8 w - - 0 1 | 0 | 0.5"
+ ],
+ "mode": "ft",
+ "ckpt": "../vex-nnue-work/runs/candidate/vex1-40",
+ "lr": 1e-05,
+ "act": "crelu"
+}

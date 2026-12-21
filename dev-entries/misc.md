@@ -760,3 +760,23 @@
 - #476: depth 13 bench 4,395,238 nodes with the heuristic and 4,439,253 without it (0.99 percent lower, all 31 positions differ).
 - #490 alone against `aab23b8`: native median time ratio 0.976 over 7 rounds, bench 4,202,593 nodes against 4,439,253, and a 1,000-game screen passed at +22.3 Elo (+5.7 to +38.9). The screen was registered as a regression check and not as a test for a gain.
 - #521: median time ratio 1.024 at equal nodes, 2.0 percent more time per move, 17 changed decisions judged (6 better, 4 worse, 7 level).
+
+### [2026-12-21] Empyrean direction study consolidated: evidence kept, no candidate accepted (Synapse #405 / #546)
+
+**Built:** Nothing in the engine. The report, plan, scripts, reserved sets and results of the direction study (`1d5f7746`) are on develop as evidence, with a verification that repeats the engine measurements on `960071cb`.
+
+**Decisions Made:**
+- **The diagnostic Java switch is excluded.** `vex.diag.rawNnue` turns off the Classical ownership and exists for measurements only. It stays on the local study branch.
+- **Empyrean I is the baseline for every comparison.** The study compared its scratch networks with `s0a`, its best arm on the mate suite. Its arm `e1` is the released network, byte for byte except for the name.
+- **Moves are judged, not scores.** The KPK rule of the study failed drawn positions by the size of the score. On 2,431 drawn endgame positions the same rule rejects 582 to 775 correct moves per network.
+- **`s512_base` goes first and `s0a` second** if a match is approved. `s0a` is the Empyrean I recipe with another seed, so its expected gain is about zero. Neither has playing-strength evidence.
+- **Bench position 23 stays in the bench.** The H=512 jump there is a re-search that occurs at Hash 16 and at no other table size tried.
+- **Not to be repeated without new evidence:** uncurated `mate_only` mixes, soft mate targets, BCE on this architecture, and short low-rate fine-tuning for a distribution shift.
+
+**Broke / Fixed:** The study's files named absolute local paths. The import replaces them, and `import_evidence.py --check` compares the result with the study commit. Two result logs that git had ignored were recovered from the study's worktree against their recorded checksums.
+
+**Measurements (WSL diagnostics):**
+- Same 31 node counts before and after #558 for Empyrean I, `s0a` and `s512_base`. Time on develop against the older engine: 0.907, 0.921, 0.905.
+- Width alone, on an identical tree: H=384 1.066, H=512 1.111, H=1,024 1.358 of the time of H=256.
+- Mates, solution move played at 200,000 nodes: Empyrean I 976, `s0a` 975, `s512_base` 976 of 1,000. At 20,000,000 nodes all three play 1,000.
+- Endgame moves that keep the tablebase result, 6,321 positions at 50,000 nodes: Empyrean I 6,302, `s0a` 6,307, `s512_base` 6,304.

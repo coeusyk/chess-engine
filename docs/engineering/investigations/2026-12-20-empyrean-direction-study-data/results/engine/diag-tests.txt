@@ -1,0 +1,84 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< coeusyk.spring:engine-core >---------------------
+[INFO] Building engine-core 0.9.0
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ engine-core ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ engine-core ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 76 source files with javac [debug release 21] to target/classes
+[WARNING] using incubating module(s): jdk.incubator.vector
+[WARNING] ../chess-engine-wt-empyrean-direction/engine-core/src/main/java/coeusyk/game/chess/core/eval/Evaluator.java:[519,18] deprecated item is not annotated with @Deprecated
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ engine-core ---
+[INFO] Copying 11 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ engine-core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 124 source files with javac [debug release 21] to target/test-classes
+[WARNING] using incubating module(s): jdk.incubator.vector
+[INFO] ../chess-engine-wt-empyrean-direction/engine-core/src/test/java/coeusyk/game/chess/core/eval/PawnCacheAllocationTest.java: ../chess-engine-wt-empyrean-direction/engine-core/src/test/java/coeusyk/game/chess/core/eval/PawnCacheAllocationTest.java uses or overrides a deprecated API.
+[INFO] ../chess-engine-wt-empyrean-direction/engine-core/src/test/java/coeusyk/game/chess/core/eval/PawnCacheAllocationTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ engine-core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+WARNING: Using incubator modules: jdk.incubator.vector
+[INFO] Running coeusyk.game.chess.core.eval.NnueColorFlipSymmetryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.279 s -- in coeusyk.game.chess.core.eval.NnueColorFlipSymmetryTest
+[INFO] Running coeusyk.game.chess.core.eval.nnue.NnueEvaluatorDebugModeTest
+WARN [c.g.c.c.e.n.NnueEvaluator] NNUE accumulator desync detected: perspective=8 index=0 delta=9
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in coeusyk.game.chess.core.eval.nnue.NnueEvaluatorDebugModeTest
+[INFO] Running coeusyk.game.chess.core.eval.nnue.NnueIncrementalVsRebuildFuzzTest
+[NnueFuzz] seed=20260707 games=40 width=8 qa=127 qb=64 vectorAvailable=true lanes=32
+[NnueFuzz] seed=20260707 games=40 width=256 qa=127 qb=64 vectorAvailable=true lanes=32
+[NnueFuzz] seed=20260707 games=40 width=264 qa=127 qb=64 vectorAvailable=true lanes=32
+[NnueFuzz] seed=20260707 games=40 width=256 qa=1016 qb=128 vectorAvailable=true lanes=32
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.259 s -- in coeusyk.game.chess.core.eval.nnue.NnueIncrementalVsRebuildFuzzTest
+[INFO] Running coeusyk.game.chess.core.eval.nnue.NnueCorpusBenchmarkTest
+[WARNING] Tests run: 2, Failures: 0, Errors: 0, Skipped: 2, Time elapsed: 0.006 s -- in coeusyk.game.chess.core.eval.nnue.NnueCorpusBenchmarkTest
+[INFO] Running coeusyk.game.chess.core.eval.nnue.NnueEvaluatorRebuildComparatorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in coeusyk.game.chess.core.eval.nnue.NnueEvaluatorRebuildComparatorTest
+[INFO] Running coeusyk.game.chess.core.eval.nnue.NnueFixtureGoldenGenerator
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.001 s -- in coeusyk.game.chess.core.eval.nnue.NnueFixtureGoldenGenerator
+[INFO] Running coeusyk.game.chess.core.eval.nnue.NnueAccumulatorVectorOpsEquivalenceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in coeusyk.game.chess.core.eval.nnue.NnueAccumulatorVectorOpsEquivalenceTest
+[INFO] Running coeusyk.game.chess.core.eval.nnue.NnueEndgameKnowledgeTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in coeusyk.game.chess.core.eval.nnue.NnueEndgameKnowledgeTest
+[INFO] Running coeusyk.game.chess.core.eval.nnue.NnueEvaluatorDebugTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in coeusyk.game.chess.core.eval.nnue.NnueEvaluatorDebugTest
+[INFO] Running coeusyk.game.chess.core.eval.nnue.NnueExportFixtureRoundTripTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in coeusyk.game.chess.core.eval.nnue.NnueExportFixtureRoundTripTest
+[INFO] Running coeusyk.game.chess.core.eval.nnue.NnueOracleBatchReportTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.002 s -- in coeusyk.game.chess.core.eval.nnue.NnueOracleBatchReportTest
+[INFO] Running coeusyk.game.chess.core.eval.nnue.NnueCorpusGenerator
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.001 s -- in coeusyk.game.chess.core.eval.nnue.NnueCorpusGenerator
+[INFO] Running coeusyk.game.chess.core.eval.nnue.NnueOracleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in coeusyk.game.chess.core.eval.nnue.NnueOracleTest
+[INFO] Running coeusyk.game.chess.core.eval.nnue.NnueGoldenEvalTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in coeusyk.game.chess.core.eval.nnue.NnueGoldenEvalTest
+[INFO] Running coeusyk.game.chess.core.eval.nnue.NnueNetworkLoaderTest
+[INFO] Tests run: 37, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.080 s -- in coeusyk.game.chess.core.eval.nnue.NnueNetworkLoaderTest
+[INFO] Running coeusyk.game.chess.core.eval.nnue.NnueFixtureGoldenEvalTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in coeusyk.game.chess.core.eval.nnue.NnueFixtureGoldenEvalTest
+[INFO] Running coeusyk.game.chess.core.search.NnueModeSearchRegressionTest
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.466 s -- in coeusyk.game.chess.core.search.NnueModeSearchRegressionTest
+[INFO] Running coeusyk.game.chess.core.search.SearchSwitchesTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in coeusyk.game.chess.core.search.SearchSwitchesTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 172, Failures: 0, Errors: 0, Skipped: 5
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.149 s
+[INFO] Finished at: 2026-12-20T22:02:57Z
+[INFO] ------------------------------------------------------------------------

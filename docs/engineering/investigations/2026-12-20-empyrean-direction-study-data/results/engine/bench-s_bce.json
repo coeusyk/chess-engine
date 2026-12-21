@@ -1,0 +1,34 @@
+{
+  "name": "s_bce",
+  "nnue": "../vex-nnue-work/direction-study/networks/s_bce.nnue",
+  "warmup": {
+    "wall_s": 8.834,
+    "bench_ms": 7753.86,
+    "nodes": 4442907,
+    "qnodes": 5978697,
+    "nps": 572992,
+    "peak_rss_mib": 418.2,
+    "tail": [
+      "Time  : 7829 ms",
+      "NPS   : 567493",
+      "Eval time: 0.0% | Accumulator-update time: 0.0% | PV evals: 22123 | Cut evals: 11788149",
+      "Search-only: 7753864133 ns | nodes=4442907 | qnodes=5978697 | reached-depth=13..13 | nps=572992"
+    ]
+  },
+  "runs": [
+    {
+      "wall_s": 8.935,
+      "bench_ms": 7776.59,
+      "nodes": 4442907,
+      "qnodes": 5978697,
+      "nps": 571318,
+      "peak_rss_mib": 457.0,
+      "tail": [
+        "Time  : 7848 ms",
+        "NPS   : 566119",
+        "Eval time: 0.0% | Accumulator-update time: 0.0% | PV evals: 22123 | Cut evals: 11788149",
+        "Search-only: 7776588262 ns | nodes=4442907 | qnodes=5978697 | reached-depth=13..13 | nps=571318"
+      ]
+    }
+  ]
+}

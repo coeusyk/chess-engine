@@ -1,0 +1,34 @@
+{
+  "name": "ft_tm11_soft",
+  "nnue": "../vex-nnue-work/direction-study/networks/ft_tm11_soft.nnue",
+  "warmup": {
+    "wall_s": 8.862,
+    "bench_ms": 7867.05,
+    "nodes": 4372096,
+    "qnodes": 7155711,
+    "nps": 555748,
+    "peak_rss_mib": 417.4,
+    "tail": [
+      "Time  : 7942 ms",
+      "NPS   : 550503",
+      "Eval time: 0.0% | Accumulator-update time: 0.0% | PV evals: 26138 | Cut evals: 11926014",
+      "Search-only: 7867047153 ns | nodes=4372096 | qnodes=7155711 | reached-depth=13..13 | nps=555748"
+    ]
+  },
+  "runs": [
+    {
+      "wall_s": 8.792,
+      "bench_ms": 7803.31,
+      "nodes": 4372096,
+      "qnodes": 7155711,
+      "nps": 560287,
+      "peak_rss_mib": 408.1,
+      "tail": [
+        "Time  : 7879 ms",
+        "NPS   : 554904",
+        "Eval time: 0.0% | Accumulator-update time: 0.0% | PV evals: 26138 | Cut evals: 11926014",
+        "Search-only: 7803311569 ns | nodes=4372096 | qnodes=7155711 | reached-depth=13..13 | nps=560287"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+empyrean-1    200,000 nodes: proven 900 (longer than exact 0, shorter 0), solution move 976
+empyrean-1  2,000,000 nodes: proven 992 (longer than exact 0, shorter 0), solution move 998
+empyrean-1  20,000,000 nodes: proven 998 (longer than exact 0, shorter 0), solution move 1000
+s0a           200,000 nodes: proven 910 (longer than exact 0, shorter 0), solution move 975; against empyrean-1: proven +19/-9 p=0.087, move +7/-8 p=1.000
+s0a         2,000,000 nodes: proven 994 (longer than exact 2, shorter 0), solution move 996; against empyrean-1: proven +2/-0 p=0.500, move +0/-2 p=0.500
+s0a         20,000,000 nodes: proven 998 (longer than exact 2, shorter 0), solution move 1000; against empyrean-1: proven +0/-0 p=1.000, move +0/-0 p=1.000
+s0b           200,000 nodes: proven 904 (longer than exact 0, shorter 0), solution move 980; against empyrean-1: proven +16/-12 p=0.572, move +10/-6 p=0.454
+s0b         2,000,000 nodes: proven 992 (longer than exact 2, shorter 0), solution move 997; against empyrean-1: proven +4/-4 p=1.000, move +1/-2 p=1.000
+s0b         20,000,000 nodes: proven 997 (longer than exact 2, shorter 0), solution move 1000; against empyrean-1: proven +0/-1 p=1.000, move +0/-0 p=1.000
+s512_base     200,000 nodes: proven 900 (longer than exact 0, shorter 0), solution move 976; against empyrean-1: proven +13/-13 p=1.000, move +7/-7 p=1.000
+s512_base   2,000,000 nodes: proven 990 (longer than exact 1, shorter 0), solution move 995; against empyrean-1: proven +2/-4 p=0.688, move +0/-3 p=0.250
+s512_base   20,000,000 nodes: proven 998 (longer than exact 1, shorter 0), solution move 1000; against empyrean-1: proven +0/-0 p=1.000, move +0/-0 p=1.000
+production empyrean-1  won   n 3890: result kept 3880; score rule passes 3888, fails with a correct move 0, passes with a wrong move 10
+production empyrean-1  drawn n 2431: result kept 2422; score rule passes 1646, fails with a correct move 775, passes with a wrong move 0
+production s0a         won   n 3890: result kept 3884; score rule passes 3888, fails with a correct move 0, passes with a wrong move 6; against empyrean-1 +8/-4 p=0.388
+production s0a         drawn n 2431: result kept 2423; score rule passes 1841, fails with a correct move 582, passes with a wrong move 1; against empyrean-1 +5/-4 p=1.000
+production s512_base   won   n 3890: result kept 3881; score rule passes 3888, fails with a correct move 0, passes with a wrong move 9; against empyrean-1 +5/-4 p=1.000
+production s512_base   drawn n 2431: result kept 2423; score rule passes 1837, fails with a correct move 585, passes with a wrong move 0; against empyrean-1 +6/-5 p=1.000
+raw        empyrean-1  won   n 3890: result kept 3882; score rule passes 3888, fails with a correct move 0, passes with a wrong move 8
+raw        empyrean-1  drawn n 2431: result kept 2421; score rule passes 1569, fails with a correct move 852, passes with a wrong move 1
+raw        s0a         won   n 3890: result kept 3879; score rule passes 3888, fails with a correct move 0, passes with a wrong move 11; against empyrean-1 +5/-8 p=0.581
+raw        s0a         drawn n 2431: result kept 2426; score rule passes 1777, fails with a correct move 649, passes with a wrong move 1; against empyrean-1 +7/-2 p=0.180
+raw        s512_base   won   n 3890: result kept 3882; score rule passes 3888, fails with a correct move 0, passes with a wrong move 8; against empyrean-1 +5/-5 p=1.000
+raw        s512_base   drawn n 2431: result kept 2423; score rule passes 1755, fails with a correct move 668, passes with a wrong move 1; against empyrean-1 +6/-4 p=0.754
+bench-fused.json e1-pre    median    9045 ms, nodes 4,511,289, against e1-pre: 1.000 [1.000 to 1.000], same 31 node counts True
+bench-fused.json e1-dev    median    8269 ms, nodes 4,511,289, against e1-pre: 0.907 [0.888 to 0.959], same 31 node counts True
+bench-fused.json s0a-pre   median    7873 ms, nodes 4,200,515, against s0a-pre: 1.000 [1.000 to 1.000], same 31 node counts True
+bench-fused.json s0a-dev   median    7085 ms, nodes 4,200,515, against s0a-pre: 0.921 [0.900 to 0.988], same 31 node counts True
+bench-fused.json h512-pre  median   11121 ms, nodes 4,931,216, against h512-pre: 1.000 [1.000 to 1.000], same 31 node counts True
+bench-fused.json h512-dev  median   10197 ms, nodes 4,931,216, against h512-pre: 0.905 [0.869 to 0.975], same 31 node counts True
+bench-fused.json e1-pre    median    9045 ms, nodes 4,511,289, against e1-pre: 1.000 [1.000 to 1.000], same 31 node counts True
+bench-fused.json e1-dev    median    8269 ms, nodes 4,511,289, against e1-dev: 1.000 [1.000 to 1.000], same 31 node counts True
+bench-fused.json s0a-pre   median    7873 ms, nodes 4,200,515, against e1-pre: 0.874 [0.785 to 0.898], same 31 node counts False
+bench-fused.json s0a-dev   median    7085 ms, nodes 4,200,515, against e1-dev: 0.892 [0.808 to 0.909], same 31 node counts False
+bench-fused.json h512-pre  median   11121 ms, nodes 4,931,216, against e1-pre: 1.244 [1.145 to 1.264], same 31 node counts False
+bench-fused.json h512-dev  median   10197 ms, nodes 4,931,216, against e1-dev: 1.183 [1.146 to 1.338], same 31 node counts False
+bench-width.json w256      median    8545 ms, nodes 4,511,289, against w256: 1.000 [1.000 to 1.000], same 31 node counts True
+bench-width.json w384      median    9111 ms, nodes 4,511,289, against w256: 1.066 [1.047 to 1.117], same 31 node counts True
+bench-width.json w512      median    9490 ms, nodes 4,511,289, against w256: 1.111 [1.080 to 1.123], same 31 node counts True
+bench-width.json w1024     median   11658 ms, nodes 4,511,289, against w256: 1.358 [1.349 to 1.386], same 31 node counts True

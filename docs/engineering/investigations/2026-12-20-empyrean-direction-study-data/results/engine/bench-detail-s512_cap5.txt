@@ -1,0 +1,40 @@
+info string NNUE network loaded: s512_cap5
+info string NNUE network sha256 32ba0d7eb8705a2cd4c7b14a3dd6f3cd48b517c1e7d0ccdc7b992acf65e9f0dc
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator NNUE (s512_cap5) | instrumentation off
+   1/31  nodes=149820        depth=13
+   2/31  nodes=344222        depth=13
+   3/31  nodes=9903          depth=13
+   4/31  nodes=169770        depth=13
+   5/31  nodes=51459         depth=13
+   6/31  nodes=118842        depth=13
+   7/31  nodes=118571        depth=13
+   8/31  nodes=109213        depth=13
+   9/31  nodes=144856        depth=13
+  10/31  nodes=62016         depth=13
+  11/31  nodes=209557        depth=13
+  12/31  nodes=260448        depth=13
+  13/31  nodes=17650         depth=13
+  14/31  nodes=63869         depth=13
+  15/31  nodes=242208        depth=13
+  16/31  nodes=112154        depth=13
+  17/31  nodes=164961        depth=13
+  18/31  nodes=155616        depth=13
+  19/31  nodes=283759        depth=13
+  20/31  nodes=57370         depth=13
+  21/31  nodes=49129         depth=13
+  22/31  nodes=163118        depth=13
+  23/31  nodes=115838        depth=13
+  24/31  nodes=78510         depth=13
+  25/31  nodes=54526         depth=13
+  26/31  nodes=30666         depth=13
+  27/31  nodes=22467         depth=13
+  28/31  nodes=33016         depth=13
+  29/31  nodes=67536         depth=13
+  30/31  nodes=303853        depth=13
+  31/31  nodes=212839        depth=13
+
+Nodes searched: 3977762
+Time  : 8121 ms
+NPS   : 489811
+Eval time: 0.0% | Accumulator-update time: 0.0% | PV evals: 26955 | Cut evals: 11280290
+Search-only: 8041663853 ns | nodes=3977762 | qnodes=5257042 | reached-depth=13..13 | nps=494644
