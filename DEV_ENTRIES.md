@@ -6,7 +6,7 @@ Update the active phase file instead of appending to this index.
 ## Phase Logs
 - [dev-entries/pre-phase.md](dev-entries/pre-phase.md)
 - [dev-entries/misc.md](dev-entries/misc.md)
-- [dev-entries/phase-0.md](dev-entries/phase-0.md)
+- [dev-entries/phase-00.md](dev-entries/phase-00.md)
 - [dev-entries/phase-01.md](dev-entries/phase-01.md)
 - [dev-entries/phase-02.md](dev-entries/phase-02.md)
 - [dev-entries/phase-03.md](dev-entries/phase-03.md)

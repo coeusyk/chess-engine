@@ -6,14 +6,14 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 
 ## Plan
 
-**Objective.** A network trained by Vex that plays stronger than the Classical evaluator, and its successors, each accepted only on evidence recorded before the decision.
+**Objective.** Establish a stronger, production-ready NNUE evaluator that can justifiably replace Classical as Vex's default.
 
 **Scope.** Work on the Empyrean networks under Synapse (#405), and the NNUE inference work done under Flux (#400) for them. Search work under Horizon (#401) and Classical evaluation work under Equilibrium (#403) are outside this phase.
 
 **Record so far.**
 
 - Feasibility, 2026-12-17: a borrowed network beat Classical by 446 Elo in the unchanged v0.8.1 engine. It has no journal entry of its own. The record is `docs/engineering/investigations/2026-12-17-playing-strength-direction.md`.
-- Empyrean I, 2026-12-18 to 2026-12-20: training, production qualification, the failed gates and the corrections tried for them, and its release in v0.9.0 as an optional evaluator. Classical stays the default, and whether that changes is open in #537.
+- Empyrean I, 2026-12-18 to 2026-12-20: training, production qualification, the failed gates and the corrections tried for them, and its release in v0.9.0 as an optional evaluator. The milestone Empyrean: Ascension covers this first generation and closed on 2026-12-21. The decision for Empyrean I is final: it stays optional, and Classical stays the default (#537). Its tactical weakness is unresolved and continues under Synapse (#533).
 - Inference speed, closed 2026-12-20: one change kept and four rejected (#545).
 - Successor data and the direction study, 2026-12-20 and 2026-12-21: no candidate accepted (#546).
 
@@ -24,7 +24,17 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 
 **Boundaries.** The approvals stay as they are in the two plans. Opening the phase authorizes no training, match or release.
 
-**Exit.** Not defined yet. The owner sets it or closes the phase by a decision recorded here.
+**Exit.** The phase ends with an explicit adoption decision by the owner, recorded here. Making a network the default needs evidence on each of these points:
+
+1. **Playing strength** demonstrated under representative operating conditions. The Empyrean I matches used one thread and time controls up to 20+0.2, which leaves several threads and longer controls open.
+2. **Tactical and endgame reliability**, with known failures resolved or explicitly accepted for a default. The acceptance of `mates-60` and `src-3` covers optional use only.
+3. **Inference and memory costs** that are acceptable for a default. The accepted memory cost of Empyrean I covers optional use only.
+4. **Reproducible training and distribution**: a recorded recipe with pinned inputs, a verified network identity, settled licence terms, and a release build that carries the network.
+5. **The adoption decision itself**, which cites the evidence for the other four points.
+
+The phase can also end without a new default, when the owner decides that further investment is not justified. That decision records the reasons and what stays unresolved.
+
+These criteria contain no numerical thresholds. Each experiment sets its own before it runs, and the gates already registered, including those of #562 and #563, are unchanged.
 
 ### [2026-12-18] Empyrean I, the first network trained by Vex: +312 Elo against Classical (Synapse)
 
@@ -487,3 +497,27 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 **Broke / Fixed:** Nothing.
 
 **Measurements:** None.
+
+### [2026-12-21] Empyrean I stays optional, the Ascension milestone closes, and the phase gets its exit criteria (Synapse #405 / #533 / #535 / #537)
+
+**Built:** Nothing in the engine. The plan section of this file has the owner's objective and exit criteria. The roadmap under `docs/architecture/empyrean/` shows the completed milestone apart from the active work. `phase-0.md` is now `phase-00.md`.
+
+**Decisions Made:**
+- **Empyrean I stays an optional evaluator, and Classical stays the default (#537).** This is the owner's final decision for Empyrean I. The recommendation rule of the qualification plan asks for steps 1 to 5 to pass before a default, and names a tactical regression and a failed performance gate as reasons to keep Classical. Both apply:
+
+| Issue | Recorded result | Under the rule |
+|---|---|---|
+| #533, tactical reliability | the registered gate failed; `mates-60` and `src-3` are the practical misses | keep Classical |
+| #534, endgame conversion and KPK | the three rules pass | no objection |
+| #535, step 4 | peak memory failed, +53.3 MiB against 30.52; the other three rules pass | keep Classical |
+| #536, matches | +308 Elo in self-play at 20+0.2, accepted through a protocol deviation; +0.4225 points per game against two external engines at 10+0.1 | no objection |
+
+- **The default gates did not pass, and this decision does not say that they did.** Strength with more than one thread or above 20+0.2 was never measured. `docs/NNUE_PRD.md` asks for an SPRT before a default change. The qualification used fixed matches in its place, and no such SPRT was played.
+- **The milestone Empyrean: Ascension is the delivery of the first generation, and it is complete with limitations.** It delivered a trained, qualified and released optional evaluator. It did not deliver a default.
+- **#533 leaves the milestone and stays open under Synapse.** The weakness is real and not fixed. No experiment on it is authorized by this change.
+- **#535 closes on the release.** v0.9.0 carries the network, and the recovery folder has a verified copy on a second drive. The memory rule stays failed, accepted for optional use only. That copy does not protect against losing the machine, so an off-machine copy is still recommended.
+- **A later network gets its own adoption decision.** #537 is not reopened for it, and no successor milestone exists. #562 and #563 are unchanged.
+
+**Broke / Fixed:** Nothing.
+
+**Measurements:** None new. The figures above come from the entries of 2026-12-20.
