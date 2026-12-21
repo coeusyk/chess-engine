@@ -1,6 +1,6 @@
 {
-  "as_of": "2026-12-20",
-  "sub": "Completed research, the active milestone and future research that is not committed. Statuses as of 2026-12-20.",
+  "as_of": "2026-12-21",
+  "sub": "Completed research, the active milestone and future research that is not committed. Statuses as of 2026-12-21.",
   "footer": "Classical remains the default evaluator. Empyrean I is an optional evaluator in Vex {{rel.tag}}, selected with EvalType=NNUE. The tactical gate and the peak-memory rule failed as registered and stay failed: the owner accepted the memory cost and the known tactical weaknesses ({{ap.m60}}, {{ap.src3}}) for optional use only, and did not approve the proposed replacement tactical thresholds. The Elo figures of the earlier matches are self-play against Classical and are not measurements against other engines. The V8 candidate was measured in three matches, one self-play and two against external engines, and those waive no failed gate. The default decision is deferred. Nothing in the third column has a date, an issue or an owner.",
   "columns": [
     {
@@ -49,6 +49,27 @@
           "detail": "The production pull request {{pr.prod}} was merged into develop as {{pr.prod_sha}}, with {{pr.harness}} (match harness evaluator check) and {{pr.dist}} (distribution) after it. The release jar {{rel.jar}} bundles Empyrean I. The weights are GPL-3.0 like Vex.",
           "status": "done",
           "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md", "docs/engineering/investigations/2026-12-20-empyrean-1-distribution-readiness.md"]
+        },
+        {
+          "text": "{{rm.545}} Throughput phase (2026-12-20)",
+          "head": "ONE CHANGE KEPT, FOUR REJECTED",
+          "detail": "The accumulator copy and update now run in one pass: {{fl.time}} percent less native time with Empyrean I on an identical search tree. It is on develop.",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-20-flux-phase2-slice2-candidates.md"]
+        },
+        {
+          "text": "{{rm.546}} Successor data research (2026-12-20)",
+          "head": "NULL RESULT, NO CANDIDATE",
+          "detail": "Training data enriched with mates, with captures and checks, or with endings improved some offline measures and lost others. No arm passed the offline gate. Empyrean I stays unchanged.",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-successor-slice2-slice3-result.md"]
+        },
+        {
+          "text": "Direction study (2026-12-20, verified 2026-12-21)",
+          "head": "OFFLINE RESULTS, NO MATCH",
+          "detail": "H=512, SCReLU and eight output buckets each lowered the offline error. The two networks that run in the engine play {{dv.h512}} (H=512) and {{dv.s0a}} (H=256, new seed) of 1,000 mating moves, Empyrean I {{dv.base}}. H=512 takes {{dv.width}} times as long on an identical tree in WSL. No playing strength was measured.",
+          "status": "measured",
+          "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-direction-study.md", "docs/engineering/investigations/2026-12-21-empyrean-direction-study-verification.md"]
         }
       ]
     },
@@ -93,9 +114,15 @@
           "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md"]
         },
         {
-          "text": "{{rm.545}} Throughput, and {{rm.546}} successor data research",
-          "head": "PLANNED, NOT STARTED",
-          "detail": "Next work. Neither issue has started and neither has a result.",
+          "text": "{{rm.562}} Qualification of the H=512 and reseeded H=256 networks (P1)",
+          "head": "PROPOSED, NOT STARTED",
+          "detail": "Correctness, tactical and endgame moves, native cost, then one sequential match per network against Empyrean I. The plan waits for approval. There is no result.",
+          "status": "open"
+        },
+        {
+          "text": "{{rm.563}} VNUE v2 output head at H=256 (P2)",
+          "head": "HYPOTHESIS, NOT STARTED",
+          "detail": "SCReLU, eight material buckets and their combination. The combination has never been trained, and no engine support exists. The plan waits for approval. There is no result.",
           "status": "open"
         }
       ]

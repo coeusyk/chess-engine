@@ -70,7 +70,7 @@
     },
     {
       "path": "docs/architecture/research/nnue/empyrean-1.md",
-      "sha256": "239089ed07ee33ecfd131d1580401bb2c132ff3c4a565b1d7299d31a51bc68c5",
+      "sha256": "74507b538463eea38e912bcb3b1cf780f95567df891c5b35198d04060db858d4",
       "provides": "Network identity, shape, recipe, licences, recovery",
       "use": "transcribed"
     },
@@ -226,8 +226,26 @@
     },
     {
       "path": "docs/engineering/investigations/2026-12-20-empyrean-1-distribution-readiness.md",
-      "sha256": "fcc47b76ef2a9ea4af10ad1f98cab2bcb4bc51d69b31ac27dee92f92f1073e47",
+      "sha256": "06a8e73c81dd74f1d83b740dd7fb6936788b80c4639b856774b8c5dee27c7567",
       "provides": "Distribution, licensing and backup readiness: open owner decisions",
+      "use": "transcribed"
+    },
+    {
+      "path": "docs/engineering/investigations/2026-12-20-flux-phase2-slice2-candidates.md",
+      "sha256": "720aab17859bfb62905be20c63f80d3ba81b52bdf19584284c1cf12f0cd4b612",
+      "provides": "Throughput phase: native time of the retained change",
+      "use": "transcribed"
+    },
+    {
+      "path": "docs/engineering/investigations/2026-12-20-empyrean-successor-slice2-slice3-result.md",
+      "sha256": "527b34f0fd52c44add1c9599de4c41961b7b75690b18658b41fba3164451b741",
+      "provides": "Successor data research: all enriched arms failed the offline gate",
+      "use": "transcribed"
+    },
+    {
+      "path": "docs/engineering/investigations/2026-12-21-empyrean-direction-study-verification.md",
+      "sha256": "44ec09489c6ff9d64340886563adcf8936d0cc6f24b3bbe7d06d99e1a769b928",
+      "provides": "Direction study, verified on develop: mate moves, cost of the width",
       "use": "transcribed"
     }
   ],
@@ -238,11 +256,11 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.json",
-      "sha256": "9d3e720d74c1a5eb3ec1f5154e446c9c7ae628cf74740a53d6b1436fe3d7799b"
+      "sha256": "85cd686a077908e5746bfb2525fb8dca73c2afff191e50d5087c421b11265e22"
     },
     {
       "path": "docs/architecture/empyrean/deck/slides.html",
-      "sha256": "214d883337328b8ad0320bdb8d3596b35d77aa9e4fe886f57a7e8211dfe8eb9d"
+      "sha256": "ffddf0b94bd990333ea1a6db0f7ff5b263f9dfe3c9c2be87345666bf4fe29c6a"
     },
     {
       "path": "docs/architecture/empyrean/deck/deck.css",
@@ -252,11 +270,11 @@
   "outputs": [
     {
       "path": "docs/architecture/empyrean/benchmark-report.html",
-      "sha256": "727b1524eaffd1965ac2fc8495aee12d0fabaccd7fd4a8d5106505b66e6f453b"
+      "sha256": "f8ae9b6e8689d5672f05e7107ed1a659e560557786262fbefecd28d4c228f312"
     },
     {
       "path": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-      "sha256": "dd94551554ba34b3a400cf8a43e080583d3b9d7ab4adcac74260175c7de3c733"
+      "sha256": "d61ce484c58f827cbc05064fb326a4bd04315f5736bbe7a9bd23448f5b726e89"
     },
     {
       "path": "docs/architecture/empyrean/figures/fig-f0-why.svg",
@@ -336,12 +354,12 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.svg",
-      "sha256": "7b969594740f3ef5373214f90cdc0938a7a7a77bdb4d9136c81c9cd565055709"
+      "sha256": "ddda12570c3e1da3800b74bdff1fe31050c72eb3ca954640bc1382c21c8cc5bf"
     }
   ],
   "pdf": {
     "source": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-    "source_sha256": "dd94551554ba34b3a400cf8a43e080583d3b9d7ab4adcac74260175c7de3c733",
+    "source_sha256": "d61ce484c58f827cbc05064fb326a4bd04315f5736bbe7a9bd23448f5b726e89",
     "chromium": "Google Chrome for Testing 151.0.7922.34",
     "pages": 24,
     "file": "docs/architecture/empyrean/empyrean-research-and-results.pdf"

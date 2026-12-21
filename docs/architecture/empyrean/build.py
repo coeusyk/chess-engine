@@ -60,6 +60,9 @@ V8D = INV + '2026-12-19-empyrean-1-v8-full-engine-data/m3/'
 AP = INV + '2026-12-20-empyrean-1-adoption-policies.md'
 AR = INV + '2026-12-20-empyrean-1-adoption-recommendation.md'
 DRR = INV + '2026-12-20-empyrean-1-distribution-readiness.md'
+FL2 = INV + '2026-12-20-flux-phase2-slice2-candidates.md'
+SDR = INV + '2026-12-20-empyrean-successor-slice2-slice3-result.md'
+DSV = INV + '2026-12-21-empyrean-direction-study-verification.md'
 
 RECORDS = [
     (FON, 'Empyrean I training report: recipe, gates, match, cost', 'read and transcribed'),
@@ -100,6 +103,9 @@ RECORDS = [
     (AP, 'Proposed resource contract and tactical policy, with their effect on V8', 'transcribed'),
     (AR, 'Adoption recommendation: options A, B and C', 'transcribed'),
     (DRR, 'Distribution, licensing and backup readiness: open owner decisions', 'transcribed'),
+    (FL2, 'Throughput phase: native time of the retained change', 'transcribed'),
+    (SDR, 'Successor data research: all enriched arms failed the offline gate', 'transcribed'),
+    (DSV, 'Direction study, verified on develop: mate moves, cost of the width', 'transcribed'),
 ]
 
 FONT = '"DejaVu Sans", "Segoe UI", Verdana, sans-serif'
@@ -744,8 +750,16 @@ def build_g_facts():
     fact('pr.harness_sha', 'af49ef2b', sup, 'merge commit of the match harness evaluator check', 'supplied')
     fact('pr.dist', '#544', sup, 'pull request: distribution of the network, merged as a2955e28', 'supplied')
     fact('pr.dist_sha', 'a2955e28', sup, 'merge commit of the distribution pull request', 'supplied')
-    fact('rm.545', '#545', sup, 'planned next work: throughput, not started', 'supplied')
-    fact('rm.546', '#546', sup, 'planned next work: successor data research, not started', 'supplied')
+    fact('rm.545', '#545', sup, 'throughput phase, closed', 'supplied')
+    fact('rm.546', '#546', sup, 'successor data research, completed without a candidate', 'supplied')
+    sup21 = '(no committed record: issue created on 2026-12-21)'
+    fact('rm.562', '#562', sup21, 'proposed: qualification of two trained networks, not started', 'supplied')
+    fact('rm.563', '#563', sup21, 'proposed: VNUE v2 output head, not started', 'supplied')
+    tx('fl.time', '4.73', FL2, '-4.73%')
+    tx('dv.base', '976', DSV, '| Empyrean I | 200,000 | 900 | 976 |')
+    tx('dv.s0a', '975', DSV, '| `s0a` | 200,000 | 910 | 975 |')
+    tx('dv.h512', '976', DSV, '| `s512_base` | 200,000 | 900 | 976 |')
+    tx('dv.width', '1.111', DSV, '| 512 | 1.111 |')
     tx('ap.m60', 'mates-60', AP, 'The failure is `mates-60`')
     tx('ap.src3', 'src-3', AP, '`src-3` and `src-35` budget misses')
 
@@ -1980,8 +1994,11 @@ def build_report():
         ['Licence and backup', status_word('DONE, OFF-MACHINE COPY STILL RECOMMENDED'),
          'The weights are GPL-3.0 like Vex ("Copyright (c) 2026 Yash Karecha (coeusyk)"). The network and <code>raw.bin</code> (its float weights) are in <code>networks/empyrean-1/</code> of the repository. '
          'A verified copy of the recovery folder is on a second physical NVMe drive of the same machine. That protects against the failure of one drive and not against the loss of the machine, so an off-machine copy remains recommended.'],
-        ['Next work', status_word('PLANNED, NOT STARTED'),
-         f'Throughput ({F("rm.545")}) and successor data research ({F("rm.546")}). Neither has started and neither has a result.'],
+        ['Research after the release (2026-12-21)', status_word('COMPLETED, NO NEW NETWORK ACCEPTED'),
+         f'The throughput phase ({F("rm.545")}) kept one change, {F("fl.time")} percent less time with Empyrean I on an identical tree. The successor data research ({F("rm.546")}) ended without a candidate. '
+         f'The direction study lowered the offline error with a wider layer and with other output heads. That is not playing strength: no match was played.'],
+        ['Next work', status_word('PROPOSED, NOT STARTED'),
+         f'Qualification of two trained networks against Empyrean I ({F("rm.562")}) and a second network format with another output head ({F("rm.563")}). Neither has started and neither has a result.'],
     ]))
     A('<h2 id="read">Seven kinds of evidence</h2><p>The kinds are kept apart in every figure and table. They are not combined into one number.</p>')
     A(table(['Kind', 'What it is', 'What it can support'], [
