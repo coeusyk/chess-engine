@@ -256,11 +256,11 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.json",
-      "sha256": "85cd686a077908e5746bfb2525fb8dca73c2afff191e50d5087c421b11265e22"
+      "sha256": "624d21a87c24f1d266965f04d889867c4143ddafedf1c8193b08b8585d07eed6"
     },
     {
       "path": "docs/architecture/empyrean/deck/slides.html",
-      "sha256": "ffddf0b94bd990333ea1a6db0f7ff5b263f9dfe3c9c2be87345666bf4fe29c6a"
+      "sha256": "c409d2609662b532b974ca2ce75a0fcfb2858ad04f3ec47312753ec819f107b7"
     },
     {
       "path": "docs/architecture/empyrean/deck/deck.css",
@@ -270,11 +270,11 @@
   "outputs": [
     {
       "path": "docs/architecture/empyrean/benchmark-report.html",
-      "sha256": "f8ae9b6e8689d5672f05e7107ed1a659e560557786262fbefecd28d4c228f312"
+      "sha256": "a386054cfd4c4218f48f84c19e93f6b39a6325f6ad9a1c21e5376c716193409c"
     },
     {
       "path": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-      "sha256": "d61ce484c58f827cbc05064fb326a4bd04315f5736bbe7a9bd23448f5b726e89"
+      "sha256": "be0faf9a25fb1bf014d51f25908c787b970c4360cc8c8562344965f63bb28d10"
     },
     {
       "path": "docs/architecture/empyrean/figures/fig-f0-why.svg",
@@ -354,12 +354,12 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.svg",
-      "sha256": "ddda12570c3e1da3800b74bdff1fe31050c72eb3ca954640bc1382c21c8cc5bf"
+      "sha256": "e86748dd5b2e71391b3ca924bfd7788b7a291a7a2fc39c3a8e1fd2ab384eb018"
     }
   ],
   "pdf": {
     "source": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-    "source_sha256": "d61ce484c58f827cbc05064fb326a4bd04315f5736bbe7a9bd23448f5b726e89",
+    "source_sha256": "be0faf9a25fb1bf014d51f25908c787b970c4360cc8c8562344965f63bb28d10",
     "chromium": "Google Chrome for Testing 151.0.7922.34",
     "pages": 24,
     "file": "docs/architecture/empyrean/empyrean-research-and-results.pdf"

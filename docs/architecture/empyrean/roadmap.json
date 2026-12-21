@@ -1,7 +1,7 @@
 {
   "as_of": "2026-12-21",
-  "sub": "Completed research, the active milestone and future research that is not committed. Statuses as of 2026-12-21.",
-  "footer": "Classical remains the default evaluator. Empyrean I is an optional evaluator in Vex {{rel.tag}}, selected with EvalType=NNUE. The tactical gate and the peak-memory rule failed as registered and stay failed: the owner accepted the memory cost and the known tactical weaknesses ({{ap.m60}}, {{ap.src3}}) for optional use only, and did not approve the proposed replacement tactical thresholds. The Elo figures of the earlier matches are self-play against Classical and are not measurements against other engines. The V8 candidate was measured in three matches, one self-play and two against external engines, and those waive no failed gate. The default decision is deferred. Nothing in the third column has a date, an issue or an owner.",
+  "sub": "Completed research, the completed first-generation milestone, the active work and future research that is not committed. Statuses as of 2026-12-21.",
+  "footer": "Classical remains the default evaluator. Empyrean I is an optional evaluator in Vex {{rel.tag}}, selected with EvalType=NNUE. The tactical gate and the peak-memory rule failed as registered and stay failed: the owner accepted the memory cost and the known tactical weaknesses ({{ap.m60}}, {{ap.src3}}) for optional use only, and did not approve the proposed replacement tactical thresholds. The Elo figures of the earlier matches are self-play against Classical and are not measurements against other engines. The V8 candidate was measured in three matches, one self-play and two against external engines, and those waive no failed gate. The decision for Empyrean I is final: optional, with Classical as the default. A later network needs its own decision. Nothing in the last column has a date, an issue or an owner.",
   "columns": [
     {
       "id": "completed",
@@ -74,17 +74,10 @@
       ]
     },
     {
-      "id": "active",
-      "title": "Active: milestone {{q.milestone}}",
-      "sub": "Under the Synapse initiative ({{rm.405}}). Classical is the default. Empyrean I is optional.",
+      "id": "milestone",
+      "title": "Completed: {{q.milestone}}",
+      "sub": "First generation, closed 2026-12-21 with limitations. Empyrean I is optional. Classical is the default.",
       "items": [
-        {
-          "text": "{{rm.533}} Tactical and mate reliability (P1)",
-          "head": "GATE FAILED, WEAKNESS OPEN",
-          "detail": "The registered tactical gate failed and stays failed ({{rf.tac.C.names}} on candidate C, whose search V8 shares here). {{ap.m60}} and {{ap.src3}} are accepted as known practical weaknesses for optional use only. The proposed replacement thresholds were not approved. The issue is open and the weakness is not resolved.",
-          "status": "failed",
-          "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-1-adoption-policies.md", "docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md"]
-        },
         {
           "text": "{{rm.534}} Endgame conversion and exact KPK (P1)",
           "head": "CLOSED, MERGED, RELEASED",
@@ -94,8 +87,8 @@
         },
         {
           "text": "{{rm.535}} Bundled build, licensing and preservation (P2)",
-          "head": "MEMORY RULE FAILED, COST ACCEPTED",
-          "detail": "The step 4 peak memory rule failed and stays failed: +{{mem.v8}} MiB for V8 against a limit of {{mem.lim}} (C: +{{mem.c}} in the same session). The owner accepted the cost for optional use as a product trade-off. Distribution is done: {{rel.tag}} bundles the network, the weights are GPL-3.0, and a verified copy of the recovery folder is on a second drive of the same machine. An off-machine copy remains recommended. The issue is open.",
+          "head": "CLOSED, MEMORY RULE STAYS FAILED",
+          "detail": "The step 4 peak memory rule failed and stays failed: +{{mem.v8}} MiB for V8 against a limit of {{mem.lim}} (C: +{{mem.c}} in the same session). The owner accepted the cost for optional use as a product trade-off. Distribution is done: {{rel.tag}} bundles the network, the weights are GPL-3.0, and a verified copy of the recovery folder is on a second drive of the same machine. An off-machine copy remains recommended. The issue was closed on the release, with the failed rule recorded.",
           "status": "failed",
           "evidence": ["docs/engineering/investigations/2026-12-19-empyrean-1-v8-full-engine.md", "docs/engineering/investigations/2026-12-20-empyrean-1-distribution-readiness.md"]
         },
@@ -108,21 +101,35 @@
         },
         {
           "text": "{{rm.537}} The default-evaluator decision (P2)",
-          "head": "OPTION B CHOSEN, DEFAULT DEFERRED",
-          "detail": "The owner chose {{adopt.opt}} on 2026-12-20: an optional evaluator with Classical as the default. Whether Empyrean I ever becomes the default is deferred, and the issue is open.",
-          "status": "open",
-          "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md"]
+          "head": "DECIDED: EMPYREAN I STAYS OPTIONAL",
+          "detail": "The owner chose {{adopt.opt}} on 2026-12-20, an optional evaluator with Classical as the default, and made it final for Empyrean I on 2026-12-21. The gates for a default did not pass. A later network needs its own decision.",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md", "dev-entries/phase-25.md"]
+        }
+      ]
+    },
+    {
+      "id": "active",
+      "title": "Active: Synapse ({{rm.405}}), Phase 25",
+      "sub": "Aim: a stronger, production-ready NNUE evaluator that can justifiably replace Classical as the default.",
+      "items": [
+        {
+          "text": "{{rm.533}} Tactical and mate reliability (P1)",
+          "head": "GATE FAILED, WEAKNESS OPEN",
+          "detail": "The registered tactical gate failed and stays failed ({{rf.tac.C.names}} on candidate C, whose search V8 shares here). {{ap.m60}} and {{ap.src3}} are accepted as known practical weaknesses for optional use only. The proposed replacement thresholds were not approved. The issue is open outside the milestone and the weakness is not resolved.",
+          "status": "failed",
+          "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-1-adoption-policies.md", "docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md"]
         },
         {
           "text": "{{rm.562}} Qualification of the H=512 and reseeded H=256 networks (P1)",
-          "head": "PROPOSED, NOT STARTED",
-          "detail": "Correctness, tactical and endgame moves, native cost, then one sequential match per network against Empyrean I. The plan waits for approval. There is no result.",
+          "head": "APPROVED UP TO MATCH PREPARATION",
+          "detail": "Correctness, tactical and endgame moves, native cost, then one sequential match per network against Empyrean I. Each match needs its own authorization. There is no result.",
           "status": "open"
         },
         {
           "text": "{{rm.563}} VNUE v2 output head at H=256 (P2)",
-          "head": "HYPOTHESIS, NOT STARTED",
-          "detail": "SCReLU, eight material buckets and their combination. The combination has never been trained, and no engine support exists. The plan waits for approval. There is no result.",
+          "head": "HYPOTHESIS, OFFLINE STAGE APPROVED",
+          "detail": "SCReLU, eight material buckets and their combination. No engine support exists, and engine work needs a separate approval. There is no result.",
           "status": "open"
         }
       ]

@@ -6,7 +6,7 @@ Use the active phase file for ongoing updates and outcomes.
 ## Files
 - [dev-entries/pre-phase.md](dev-entries/pre-phase.md)
 - [dev-entries/misc.md](dev-entries/misc.md)
-- [dev-entries/phase-0.md](dev-entries/phase-0.md)
+- [dev-entries/phase-00.md](dev-entries/phase-00.md)
 - [dev-entries/phase-01.md](dev-entries/phase-01.md)
 - [dev-entries/phase-02.md](dev-entries/phase-02.md)
 - [dev-entries/phase-03.md](dev-entries/phase-03.md)
@@ -31,7 +31,7 @@ Use the active phase file for ongoing updates and outcomes.
 - [dev-entries/phase-24.md](dev-entries/phase-24.md) (closed 2026-12-15)
 - [dev-entries/phase-25.md](dev-entries/phase-25.md) (active)
 
-The files of phases 1 to 9 were named `phase-1.md` to `phase-9.md` until 2026-12-21. Older documents still use those names, and their line numbers are unaffected.
+The files of phases 0 to 9 were named `phase-0.md` to `phase-9.md` until 2026-12-21. Older documents still use those names, and their line numbers are unaffected.
 
 ## Logging Rule
 - Phase 25 (Empyrean) is active. Entries on the Empyrean networks and on NNUE training, inference or qualification go to `phase-25.md`. Other engine work has no active phase, and its decisions go to `misc.md`.

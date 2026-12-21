@@ -36,8 +36,10 @@ extensions or the folders it touches.
   merged around. Nothing is automated to enforce this rule unless a real enforcement problem appears.
 
 Current phase: Phase 25, Empyrean, opened on 2026-12-21. It covers the NNUE work since 2026-12-17: the
-Empyrean networks under Synapse (#405) and the NNUE inference work under Flux (#400). Its plan and
-entries are in `dev-entries/phase-25.md`. Search and Classical evaluation work has no active phase. No
+Empyrean networks under Synapse (#405) and the NNUE inference work under Flux (#400). Its objective is
+a stronger, production-ready NNUE evaluator that can justifiably replace Classical as the default. The
+plan, exit criteria and entries are in `dev-entries/phase-25.md`. The milestone Empyrean: Ascension
+covers only the first generation and is complete: Empyrean I is optional, Classical is the default. Search and Classical evaluation work has no active phase. No
 phase 26 onward exists without a roadmap decision.
 
 Phase 24, Production Parameter Optimization, closed on 2026-12-15 with v0.8.1 and is historical: both
@@ -133,7 +135,7 @@ Closes #N Phase: N — name
 ## 9. Dev Entries (Decision Log)
 
 `dev-entries/` holds the development log, split one file per phase (`dev-entries/phase-N.md`, with
-phases 1 to 9 as `phase-01.md` to `phase-09.md`). The active phase log is `dev-entries/phase-25.md`:
+phases 0 to 9 as `phase-00.md` to `phase-09.md`). The active phase log is `dev-entries/phase-25.md`:
 every Empyrean and NNUE entry goes there. Repository-wide decisions and engine work outside an active
 phase go to `dev-entries/misc.md`. Decisions of the work already approved
 under Phase 23 (listed in Section 2) stay in `dev-entries/phase-23.md`. Phases 22 and 24 are closed. The
