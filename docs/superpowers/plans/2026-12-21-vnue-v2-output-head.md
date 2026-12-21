@@ -139,6 +139,8 @@ Outcomes of stage A:
 - No head is selected: the direction is closed with a null result. No engine work.
 - A head is selected: report it with the table of all eight networks and both seeds in every column, and ask for stage B. Report beside it how the question of `s512_base` ended.
 
+The decision after each stage gets an entry in `dev-entries/phase-25.md`.
+
 ## 5. Stage B: engine support for the selected head
 
 Stage B needs a separate approval. All four cells must load and evaluate correctly, because the two single changes and the format cost the same tests. Only the selected head is measured and played.
