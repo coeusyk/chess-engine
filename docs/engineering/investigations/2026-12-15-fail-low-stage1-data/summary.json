@@ -1,0 +1,99 @@
+{
+ "identity": {
+  "ref": "1c6ec6e670ba667ffa7055af58487d3eb7b3b4b202710e5b40bc8125d70069f3",
+  "cand": "7c5575f1340138585b86fe39e825a958df2a467adc7249a1800d9da88e5fe1a5",
+  "pgn": "1bda82bdd42ee7f4cbad6901ca09827cea5df51a4fb8464393b5992d454ee34a",
+  "stockfish": "45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0"
+ },
+ "selection_sha256": "d80cb31714b9ebeef77be4784c7591361cd31d704f7a5641b026da15cf57a477",
+ "changed_decisions": 17,
+ "timing": {
+  "positions_in_all_runs": 1500,
+  "records": {
+   "ref-1": 1500,
+   "cand-1": 1500,
+   "cand-2": 1500,
+   "ref-2": 1500
+  },
+  "mean_ms": {
+   "ref-1": 109.54,
+   "cand-1": 110.99,
+   "cand-2": 111.55,
+   "ref-2": 108.58
+  },
+  "time_ratio": 1.0203,
+  "reference_run_ratio": 0.9912,
+  "different_move_share": {
+   "ref-1/ref-2": 0.02,
+   "cand-1/cand-2": 0.05,
+   "ref-1/cand-1": 0.0293,
+   "ref-2/cand-2": 0.0427,
+   "ref-1/cand-2": 0.0387,
+   "ref-2/cand-1": 0.036
+  },
+  "cand-1": {
+   "extended": 45,
+   "extended_share": 0.03,
+   "changed_move": 9,
+   "extra_ms_total": 2645.0,
+   "extra_share_of_time": 0.0159,
+   "extra_ms_median_max": [
+    71.0,
+    107.0
+   ],
+   "extra_ms_deciles": [
+    10.0,
+    15.6,
+    23.6,
+    58.6,
+    71.0,
+    76.4,
+    88.8,
+    93.2,
+    95.0
+   ],
+   "overruns": 0
+  },
+  "cand-2": {
+   "extended": 42,
+   "extended_share": 0.028,
+   "changed_move": 9,
+   "extra_ms_total": 2140.0,
+   "extra_share_of_time": 0.0128,
+   "extra_ms_median_max": [
+    51.5,
+    105.0
+   ],
+   "extra_ms_deciles": [
+    8.2,
+    15.2,
+    17.6,
+    30.6,
+    51.5,
+    70.2,
+    82.7,
+    91.8,
+    92.0
+   ],
+   "overruns": 0
+  },
+  "past_base_limit_without_extension": {
+   "ref-1": 0,
+   "cand-1": 0,
+   "cand-2": 0,
+   "ref-2": 0
+  }
+ },
+ "decisions": {
+  "result": "PASS",
+  "failed": [],
+  "scored": 17,
+  "judged": 17,
+  "better": 6,
+  "worse": 4,
+  "level": 7,
+  "unresolved": 0,
+  "mean_delta_cp_without_mates": 27.1,
+  "median_delta_cp_without_mates": 1
+ }
+}
