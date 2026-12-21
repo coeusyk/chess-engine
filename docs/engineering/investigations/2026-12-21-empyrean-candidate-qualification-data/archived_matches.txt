@@ -1,0 +1,10 @@
+qual-470-20261211: 2000 games, 1000 pairs, draw rate 0.385, pair variance ratio 0.946
+qual-489-20261210: 2000 games, 1000 pairs, draw rate 0.402, pair variance ratio 0.942
+sprt-475-20261213: 3177 games, 1588 pairs, draw rate 0.385, pair variance ratio 0.968
+sprt-egscale-20261209: 6457 games, 3228 pairs, draw rate 0.420, pair variance ratio 0.913
+sprt-improving-20261209: 10000 games, 5000 pairs, draw rate 0.425, pair variance ratio 0.977
+sprt-spsa480-20261210: 10000 games, 5000 pairs, draw rate 0.412, pair variance ratio 0.981
+stage0-kingatk-20261215: 2000 games, 1000 pairs, draw rate 0.373, pair variance ratio 0.904
+win, both engines at 400: 10249 games | tablebase 46 wrong of 1397 | Stockfish 2 wrong, 0 uncertain of 1500 sampled from 8852 | estimated wrong share 0.56 percent
+win, loser only: 10346 games | tablebase 101 wrong of 1616 | Stockfish 5 wrong, 3 uncertain of 1500 sampled from 8730 | estimated wrong share 1.26 percent
+draw: 2559 games | tablebase 1 wrong of 1180 | Stockfish 14 wrong, 21 uncertain of 1379 sampled from 1379 | estimated wrong share 0.59 percent

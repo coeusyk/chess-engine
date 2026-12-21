@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to carry out this plan task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** revision 1, 2026-12-21, waiting for the owner's approval. Nothing here has been started. The execution prompt in section 8 is the approval once the owner sends it. Tracking: #562, under #405.
+**Status:** revision 2, 2026-12-21. The owner approved Tasks 1 to 4 and the match preparation of Task 5 on that day, on the condition that this revision adds a rule for wrong adjudications and states what the simulation covers (both in section 4). Each match still needs its own explicit authorization. Nothing has been started. Tracking: #562, under #405.
 
 **Goal:** Decide whether the already trained networks `s512_base` or `s0a` play stronger than the released Empyrean I on the same engine, with every setting and rule fixed before the first game.
 
@@ -30,6 +30,16 @@ Prediction, to be compared with the outcome:
 - Classical endgame ownership, the released Empyrean I file, the default evaluator and all search code stay as they are.
 - No training, no new network, no weight publication, no release.
 - One match at a time on the host, and no other timed work beside it. Host lock `../vex-host.lock` (relative to the repository root): `flock -x` for native timing and for matches (held from WSL for the whole Windows run), `flock -s` for WSL searches with fixed nodes or depth. Never nest the two. Record every exclusive reservation with start and end in UTC. The full contract is `docs/engineering/host-reservation.md`.
+- The output head research (#563) runs at the same time, and the two wait for each other only where the lock says so:
+
+| Work | Lock | Beside it |
+|---|---|---|
+| Code, records, git, CI | none | anything |
+| Builds, tests, searches with fixed nodes, offline evaluation, cutting position sets with at most two cores and 4 GB | shared | other shared work of both tracks |
+| One training run (#563) | exclusive, released after each run | work without a lock |
+| Native timing, a match | exclusive | work without a lock that leaves the processor idle |
+
+- Shared work is started in pieces of at most 15 minutes with at most 6 worker processes, so that both tracks fit and an exclusive request gets its turn. When the other track announces an exclusive block on its issue, no new shared piece is started until the block has begun.
 - The three reserved V3 sets of the study are spent. They are not used for any decision here.
 - No absolute local path in any committed file. External files live in `../vex-nnue-work/qualification/`.
 - A match needs the owner's explicit word for that match, after the launch note is written (Task 5). The owner starts it, as `CLAUDE.md` section 6 says. An agent starts it only when the owner's message names the match and says that the agent is to start it. Approval of this plan is not that message.
@@ -50,7 +60,7 @@ Prediction, to be compared with the outcome:
 | Adjudication | resign: both engines at 400 cp or more for 5 moves (`twosided=true`). Draw: from move 40, 8 moves within 10 cp (Cute Chess requires both sides) |
 | Host | native Windows, at least 8,192 MiB free and mean CPU at most 15 percent before the start |
 
-Why the resign rule is two-sided here: the default rule ends a game on the losing engine's score alone. In earlier audits about 3 percent of such decisions were drawn positions. With two different networks the more pessimistic one would give up more of them, which is a bias and not noise. The study measured exactly such a difference: `s512_base` scores drawn endgames closer to zero than Empyrean I. A rule that needs both scores treats the sides alike. #403 added it to the Linux launchers. `sprt.ps1` does not have it yet (Task 1).
+Why the resign rule is two-sided here: the default rule ends a game on the losing engine's score alone. In earlier audits about 3 percent of such decisions were drawn positions. With two different networks the more pessimistic one would give up more of them, which is a bias and not noise. The study measured exactly such a difference: `s512_base` scores drawn endgames closer to zero than Empyrean I. A rule that needs both scores treats the sides alike. #403 added it to the Linux launchers. `sprt.ps1` does not have it yet (Task 1). It reduces wrong adjudications and does not remove them, because both engines can misjudge the same position. In seven finished matches the estimated share of wrong results among adjudicated wins was 0.56 percent where the winner also stood at 400 cp or more, and 1.26 percent where only the loser agreed (`archived_matches.py` in the data folder). Section 4 says what happens to a verdict that rests on them.
 
 ## 4. Statistical rule
 
@@ -60,7 +70,7 @@ For each candidate, an SPRT on game results with the candidate as NEW:
 - Two candidates may be tested, so alpha = 0.05 / 2 = 0.025. This bounds the chance of any false acceptance at 5 percent, also when the second match depends on the first. beta = 0.025 is a choice of symmetry. The LLR bounds are -3.664 and +3.664.
 - Cap 10,000 games per candidate. The test is never extended, restarted with another seed, or pooled with another match.
 
-Simulated behavior of this rule with the cap (4,000 runs each, independent games, draw rate 33 percent, bounds checked every 10 games, `docs/engineering/investigations/2026-12-21-empyrean-candidate-qualification-data/sprt_sim.py`, output beside it):
+Approximate behavior of this rule with the cap, simulated with independent games (4,000 runs each, draw rate 33 percent, bounds checked every 10 games, `docs/engineering/investigations/2026-12-21-empyrean-candidate-qualification-data/sprt_sim.py`, output beside it):
 
 | True difference | Accepted | Rejected | Undecided at the cap | Mean games |
 |---:|---:|---:|---:|---:|
@@ -73,12 +83,38 @@ Simulated behavior of this rule with the cap (4,000 runs each, independent games
 
 The policy's usual [0, 5] bounds were considered. With the same cap and alpha they leave 83 percent of runs undecided at a true difference of 0 or 5, and they accept a true 10 Elo less often (0.781).
 
+**What the table covers.** The match does not play independent games. It plays every opening twice with the colours reversed, and Cute Chess computes the LLR from the totals of wins, losses and draws as if the games were independent. The figures above therefore approximate the operating characteristics of the match and are not exact properties of it. How far off they are was estimated in two steps:
+
+- In seven finished matches at 5+0.05 (35,634 games, `archived_matches.py`), the variance of the pair mean was 0.90 to 0.98 of the value for independent games, and the draw rate was 0.37 to 0.43.
+- `paired_sim.py` plays colour-reversed pairs with such a ratio, a draw rate of 0.41 and Cute Chess's own LLR formula (10,000 runs each):
+
+| Pair variance ratio | True 0 accepted | True +10 accepted | True +10 rejected | Mean games at 0 and +10 |
+|---:|---:|---:|---:|---:|
+| 1.00 (independent) | 0.023 | 0.895 | 0.021 | 4,719 and 4,739 |
+| 0.95 | 0.018 | 0.876 | 0.023 | 4,775 and 4,970 |
+| 0.91 | 0.015 | 0.858 | 0.025 | 4,807 and 5,180 |
+
+Pairing makes a false acceptance a little rarer and costs a few points of power. The seven matches were Classical against Classical, and two networks against each other can behave differently. The report of a match therefore gives its own draw rate and pair variance ratio. A ratio above 1 would mean that the error rates can exceed the nominal ones, and is then stated next to the verdict.
+
+**Wrong adjudications.** This rule is fixed before the first game, and `adjudication_check.py` in the same folder carries it out:
+
+1. Every adjudicated game is judged by its final position, not a sample of them. Up to 5 men the Syzygy tables decide. Above that Stockfish 18 decides, with a screen at 200,000 nodes and 20,000,000 nodes for every position that the screen does not clear.
+2. An adjudicated win is wrong when the tables do not show it as won, or when Stockfish gives the winner +50 cp or less. It is confirmed at +300 cp or more. An adjudicated draw is wrong when the tables show a win, or at 300 cp or more for either side, and confirmed within 50 cp. Everything between is uncertain, is listed, and corrects nothing.
+3. A wrong win is corrected to a draw, or to a loss when the tables show a loss or the winner stands at -300 cp or less. A wrong draw is corrected to a win of the better side. The LLR is then computed again from the corrected totals.
+4. **Wrong adjudications are material when the corrected LLR falls short of the bound for twice the registered alpha: +2.944 for an acceptance and -2.944 for a rejection.** The verdict is then "undecided". A verdict thus needs both the recorded LLR at 3.664 and the corrected LLR at 2.944, the bound the project uses for a single test.
+5. A correction never turns one verdict into the other, never creates a verdict, and never leads to more games.
+
+A tablebase result is a proof. A Stockfish score is strong evidence and not a proof, so the two counts are reported separately. The rule treats both as wrong, because its only effect is to withhold a verdict.
+
+Why 2.944 and not 3.664 for the corrected value: a match stops right after it crosses a bound, so a single wrong game in favor of the verdict would already undo it. In the simulation with the same small error on both sides (0.3 percent of all games each), the stricter rule withholds 40 percent of the justified acceptances of a true +10 and this one 0.2 percent. It still catches a one-sided error. When 1 percent of all games are drawn games wrongly given to the candidate, a true 0 is accepted in 15.8 percent of the runs as recorded and in 0.6 percent after the check. When it is 2 percent, the figures are 56 and 0.1 percent.
+
 Reading the result:
 
 | Outcome | What may be said | What may not be said |
 |---|---|---|
-| LLR reaches +3.664 | Accepted: the candidate is stronger than Empyrean I at 5+0.05, one thread, Hash 16 | That the gain is 10 Elo, that it holds at longer time controls or with more threads, or that the network is ready for release |
-| LLR reaches -3.664 | Rejected: a gain of 10 Elo is rejected | That it is weaker, or that a gain below 10 Elo is excluded |
+| LLR reaches +3.664, corrected LLR at least +2.944 | Accepted: the candidate is stronger than Empyrean I at 5+0.05, one thread, Hash 16 | That the gain is 10 Elo, that it holds at longer time controls or with more threads, or that the network is ready for release |
+| LLR reaches -3.664, corrected LLR at most -2.944 | Rejected: a gain of 10 Elo is rejected | That it is weaker, or that a gain below 10 Elo is excluded |
+| A bound is reached, but the corrected LLR falls short | Undecided: the recorded result is not robust to wrong adjudications. Both LLRs are reported | That the recorded verdict holds, or that the opposite one does |
 | 10,000 games, or the time limit of 8 hours, without a bound | Undecided: no demonstrated gain | That the networks are equally strong |
 | Invalid (Task 6) | Nothing | Anything about strength |
 
@@ -94,8 +130,8 @@ Stop, record and report without going on when any of these happens:
 4. `pad512` needs more than 1.25 times the time of Empyrean I natively (Task 4). The match for `s512_base` waits for an owner decision, because the cost would then be near 20 Elo.
 5. A crash, an illegal move or a disconnect in a match, or more than 10 games lost on time in total. The match is stopped if it is still running, and it is invalid.
 6. The host gate fails before a match (free memory below 8,192 MiB or mean CPU above 15 percent). Nothing starts. The gate is not lowered, and the start is tried again later.
-7. A match has run for 8 hours. It is stopped and recorded as undecided with the games it has. Nobody continues it. The limit does not depend on the score, and 10,000 games take about 6.7 hours.
-8. The budget is used up: 2 matches, 20,000 games, 16 hours of match time, 2 native timing sessions, 3 hours of WSL searches.
+7. A match has run for 8 hours. Whoever started it stops it, and it is recorded as undecided with the games it has. Nobody continues it. The limit does not depend on the score, and 10,000 games take about 6.7 hours.
+8. The budget is used up: 2 matches, 20,000 games, 16 hours of match time, 2 native timing sessions, 3 hours of WSL searches with the adjudication checks included.
 9. `s512_base` is accepted. `s0a` is then not matched, because the question of a stronger network has its answer.
 
 ## 6. Tasks
@@ -106,7 +142,7 @@ Files created or changed by the whole plan:
 |---|---|
 | `tools/evaluator_check.py`, `tools/tests/test_evaluator_check.py` | verify a match in which both sides load a network (Task 1) |
 | `tools/sprt.ps1`, `tools/tests/test_sprt_linux.py`, `tools/README.md` | opt-in two-sided resign rule (Task 1) |
-| `docs/engineering/investigations/2026-12-21-empyrean-candidate-qualification.md` and `-data/` | the record (Tasks 2 to 7) |
+| `docs/engineering/investigations/2026-12-21-empyrean-candidate-qualification.md` and `-data/` | the record (Tasks 2 to 7). `adjudication_check.py` and the simulations are already there |
 | `dev-entries/misc.md` | the decision (Task 7) |
 
 The engine modules are not touched.
@@ -138,6 +174,7 @@ Today the check takes one pin for all sides, so a match between two networks is 
 - [ ] Copy the folder to the native run folder (`$env:VEX_QUAL_DIR`, on a Windows drive) and verify the digests there with `Get-FileHash`. `sprt.ps1` also needs `CUTECHESS` and `JAVA`. When a Windows command is started from WSL, all three variables are passed on through `WSLENV`.
 - [ ] Load every network once with `StrictNnue=true` on native Windows and record the line `info string NNUE network sha256`.
 - [ ] Record the Java version (`java -version`), the Cute Chess version and the CPU model.
+- [ ] Check the judges of Tasks 3 and 6 in WSL: Stockfish 18 with SHA-256 `65c1e4dade6102e4f8219be7d24181d25e7e1b6f039a20b3ae49488623ba61e5`, and the 3 to 5 men tables in `../vex-nnue-work/successor/data/syzygy-345` against their recorded checksums.
 
 Acceptance: every digest and identity matches on both systems.
 
@@ -196,7 +233,8 @@ Acceptance: a table with medians and ranges for time, nodes and memory of all fo
 
 ### Task 5: launch the match for `s512_base`
 
-- [ ] Write the launch note with the six items of the test policy. Expected games: section 4.
+- [ ] `python adjudication_check.py --self-test` passes. Its file is unchanged since the merge of this plan, and its SHA-256 goes into the launch note.
+- [ ] Write the launch note with the six items of the test policy and the adjudication rule of section 4 with both bounds. Expected games: section 4.
 - [ ] Check the SHA-256 of the jar, both networks and the book again in the native run folder.
 - [ ] Write the following as `s512\launch.ps1` in the native run folder and run it with `-Prepare` from the root of a native checkout at develop after Task 1. The run folder must be on a Windows drive: with a `\\wsl.localhost` path the NNUE preflight does not find the jar.
 
@@ -243,11 +281,12 @@ The match counts only when all of these hold:
 - [ ] `python tools/evaluator_check.py --manifest arguments.json --pgn match.pgn --network-sha256 NEW=<digest> --network-sha256 OLD=<digest> --limit 400`, with the manifest and digests of the preflight: each side has at least 360 verifiable searches, reproduces at least 90 percent of its scores with its own network and at most 20 percent with the other. If the match has fewer than 400 games, all of them are used and at least 90 percent must be verifiable.
 - [ ] Every opening of the complete pairs was played once with each colour.
 
-Reported beside the verdict, without a gate:
+A valid match then goes through the adjudication rule of section 4:
 
-- [ ] `python tools/adjudication_audit.py --pgn match.pgn --log match.log --stockfish <Stockfish 18> --syzygy <tables> --per-stratum 25 --seed 2026122104`. The tool samples by winner, colour and score support, so its counts are reported per stratum. Results that the tablebases contradict are listed apart from positions that only a depth-limited engine doubts. The strata are not pooled into one share or one p-value, because the sample does not have the proportions of the match.
+- [ ] `python adjudication_check.py --pgn match.pgn --stockfish <Stockfish 18> --syzygy <tables> --alpha 0.025 --out adjudication.json`, in WSL under the shared lock. Its recorded totals and LLR must equal those in the log of Cute Chess.
+- [ ] Report the counts by winner, by judge (tables or Stockfish) and by class (confirmed, uncertain, wrong), the recorded and the corrected totals, and both LLRs.
 
-Then the verdict from the table in section 4, with W/D/L over all finished games, the LLR, the draw rate, the number of games and the prediction of section 1 beside it. The descriptive Elo estimate comes from all finished games. Its interval is the mean pair score plus or minus 1.96 standard errors over the complete opening pairs, converted to Elo. Games without a finished partner are left out of the interval and counted.
+Then the verdict from the table in section 4, with W/D/L over all finished games, the draw rate, the pair variance ratio, the number of games and the prediction of section 1 beside it. The descriptive Elo estimate comes from all finished games. Its interval is the mean pair score plus or minus 1.96 standard errors over the complete opening pairs, converted to Elo. Games without a finished partner are left out of the interval and counted.
 
 ### Task 7: the second candidate and the record
 
@@ -267,42 +306,53 @@ Then the verdict from the table in section 4, with W/D/L over all finished games
 |---|---|
 | Both sides load the same network, or the networks are swapped | the per-side pins and the opponent contrast (Task 1), the check on 400 games (Task 6) |
 | The replay check runs with other settings than the match, as on 2026-12-19 | options are read from the match's manifest, and the preflight runs before the first game (Task 5) |
-| A network draws or resigns differently and the adjudication turns that into points | the two-sided rule (Task 1) and the audit by winner (Task 6) |
+| A network draws or resigns differently and the adjudication turns that into points | the two-sided rule (Task 1), and the check of every adjudicated game with its rule for the verdict (section 4, Task 6) |
 | The match starts on a busy host, or never ends | the monitor's gate at the start, the 8-hour limit with a written stop procedure (Task 5) |
 | A correct alternative mate counts as a miss, or a printed mate hides a wrong move | the move decides, and Stockfish checks the alternatives (Task 3) |
 | One bench position decides the speed comparison | the identical-tree comparison with `pad512` (Task 4) |
 | An undecided match is read as "just as good" | the outcome table in section 4 |
 
-## 8. Decisions for the owner, and the execution prompt
+## 8. Settled decisions, and the execution prompt
 
-Decisions that approval of this plan settles:
+Settled by the owner's approval of 2026-12-21:
 
 1. H1 = 10 Elo with the 10,000-game cap, two candidates at 0.025 each.
 2. `s512_base` first, and `s0a` only if `s512_base` is not accepted.
 3. The two-sided resign rule for these matches, and the small tool change it needs.
+4. A rule for wrong adjudications that is fixed before the first game (section 4).
+
+Not settled: the start of either match.
 
 A network that is accepted here still needs its own decision about a longer time control, the open tactical policy (#533) and release work. None of that is part of this plan.
 
 Execution prompt, to be sent by the owner:
 
-> Execute `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`, revision 1, in the repository `coeusyk/chess-engine`. Read the plan completely first, then `docs/engineering/investigations/2026-12-21-empyrean-direction-study-verification.md`, `docs/engineering/strength-testing-policy.md`, `docs/engineering/host-reservation.md`, `tools/README.md` and `CLAUDE.md`.
+> Execute Tasks 1 to 4 and the match preparation of Task 5 of `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`, revision 2, as merged into develop with #565, in the repository `coeusyk/chess-engine`. Tracking: #562. Read the plan completely first, then `docs/engineering/investigations/2026-12-21-empyrean-direction-study-verification.md`, `docs/engineering/strength-testing-policy.md`, `docs/engineering/host-reservation.md`, `tools/README.md` and `CLAUDE.md`.
 >
-> Objective: decide whether `s512_base` or `s0a` plays stronger than the released Empyrean I. Same jar, runtime, options and time control on both sides. Only the network file differs.
+> Objective: find out whether `s512_base` (H=512) or `s0a` (H=256, the Empyrean I recipe with another seed) is fit to be matched against the released Empyrean I, and prepare that match completely. Same jar, runtime, options and time control on both sides. Only the network file differs. The order is fixed: `s512_base` first, `s0a` only under the conditions of Task 7.
 >
-> Work in a new worktree from `origin/develop`, one branch for the tool change (Task 1) and one for the record. Artifacts are in `../vex-nnue-work/qualification/` with a `SHA256SUMS` file. Take `../vex-host.lock` with `flock -x` for native timing and matches and with `flock -s` for WSL searches. Never nest them, never run two timed jobs at once, and log every exclusive reservation in UTC. Before starting, check on #562 and #563 that no other workstream has reserved the host, and post a comment on #562 when an exclusive reservation of more than 30 minutes begins and ends.
+> Setup: new worktrees from `origin/develop`, one branch for the tool change (Task 1) and one for the record. The frozen jar, networks, `pad512.nnue` and opening book are in `../vex-nnue-work/qualification/` with a `SHA256SUMS` file. Check every digest against section 3 before the first use.
 >
-> Authorized: Tasks 1 to 4, the preparation part of Task 5, commits and pushes on the two branches, PRs assigned to the owner, a merge of the Task 1 PR once CI is green, and a merge of docs-only PRs. Not authorized: starting either match (section 2 says who starts it and which message is needed), any training, any engine change, publishing weights, a release, or a change of the default evaluator.
+> Work in this order. Task 1 needs no exclusive reservation and starts at once. Tasks 2 and 3 use shared reservations. Task 4 is one exclusive block. Then the preparation of Task 5: self-test and digest of `adjudication_check.py`, launch note, launch script, argument manifest, evaluator preflight. If `s512_base` is out after Task 3, or held by stopping condition 4, stop there and report. Do not prepare the `s0a` match in its place without being asked.
 >
-> Acceptance: every checkbox of a task is backed by a recorded command and its output. The gates are those in the tables of Tasks 3, 4 and 6. Do not change a gate, seed, bound, cap or position set after the first search or game has used it.
+> Host: `../vex-host.lock`, `flock -x` for native timing, `flock -s` for builds, tests, searches and position sets, never nested. The output head research (#563) runs at the same time. Follow the table in section 2: shared work of both tracks runs side by side, in pieces of at most 15 minutes and with at most 6 worker processes. Read #562 and #563 before an exclusive block, announce the native timing on #562 before it starts and after it ends, and log every exclusive reservation in UTC.
 >
-> Stop and report when a stopping condition of section 5 applies, when a digest does not match, when a task needs something the plan does not cover, and always at the "Stop" step of Task 5. A run that ends at the cap or at the time limit is reported as undecided and never as equal strength. Never read, commit or print positions from `recovered_114`. No absolute local paths in committed files.
+> Budgets for the whole plan: 3 hours of WSL searches, 2 native timing sessions, 2 matches with at most 10,000 games and 8 hours each. No budget is raised.
 >
-> Report: the outcome per candidate from the table in section 4, the validity checks, the budget used, and every deviation.
+> Authorized: Tasks 1 to 4, the preparation in Task 5, commits and pushes on the two branches, PRs assigned to the owner, the merge of the Task 1 PR once CI is green, and the merge of docs-only PRs. Not authorized: starting either match, any training, any change to the engine modules, publishing weights, a release, or a change of the default evaluator or of Classical endgame ownership.
+>
+> Acceptance: every checkbox is backed by a recorded command and its output. The new position sets are hashed and committed before the first search. The gates are the ones in the tables of Tasks 3 and 4. No gate, seed, bound, cap, threshold of the adjudication rule or position set changes after its first use. The match counts as prepared when `arguments.json` holds every value listed in Task 5, the evaluator preflight passes with both network pins, and the launch note is written.
+>
+> Stop and report when a stopping condition of section 5 applies, when a digest does not match, when something is needed that the plan does not cover, and always at the "Stop" step of Task 5. Do not start the match there and do not treat silence, an earlier approval or this prompt as the authorization. Never read, commit or print positions from `recovered_114`. No absolute local paths in committed files.
+>
+> Report: per candidate, the result of every gate with both discordant counts. The native time of the width (`pad512` against Empyrean I) and the memory table. The budget used, the reservations, every deviation, and links to the launch note, the manifest summary and the PRs. Passing the gates means that no disqualifier fired. It is not evidence of strength, and the report says so.
+
+After an authorized match, Tasks 6 and 7 follow under the message that authorizes it.
 
 ## 9. Execution record
 
-- **Approved revision and approval reference:** none yet.
+- **Approved revision and approval reference:** revision 2, by the owner on 2026-12-21, for Tasks 1 to 4 and the preparation in Task 5. No match is authorized.
 - **Slice progress and verification evidence:** no task has started. The engine jar, the three networks, `pad512` and the opening book were placed in `../vex-nnue-work/qualification/` with checksums on 2026-12-21. The manifest preparation of Task 5 was tried once on native Windows with `-PrepareOnly`, without the two-sided resign switch that does not exist yet: the arguments were as listed, and no game was played.
-- **Plan review:** an independent read-only review on 2026-12-21 raised 11 points about this plan, three of them shared with the output head plan. All were accepted and are corrected in this text. The corrected text has not been reviewed again.
-- **Outstanding work and next action:** owner review of this plan.
+- **Plan review:** an independent read-only review on 2026-12-21 raised 11 points about this plan, three of them shared with the output head plan. All were accepted, and each correction was checked against the final text. Revision 2 replaces one of them: the sampled adjudication audit became the check of every adjudicated game. `adjudication_check.py` was tried on a finished match of 3,177 games and gave the totals and the LLR of its Cute Chess log (1051-902-1224, 2.96). There was no second independent review.
+- **Outstanding work and next action:** Task 1.
 - **Integrated verification and final review status:** not started.

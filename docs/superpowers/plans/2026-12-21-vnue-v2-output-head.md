@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to carry out this plan task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** revision 1, 2026-12-21, a research proposal waiting for the owner's approval. Nothing here has been started. It has two approvals: stage A (training four networks and an offline comparison) and stage B (engine work, native cost, one match). Approving stage A does not approve stage B. Tracking: #563, under #405.
+**Status:** revision 2, 2026-12-21. The owner approved stage A (a smoke run, four training runs, the permitted repeat and an offline comparison, within 1.5 GPU hours) on that day. Stage B (engine work, native cost, one match) needs a separate approval. Nothing has been started. Tracking: #563, under #405.
 
 **Goal:** Find out whether a different output head makes a 256-wide network play stronger than the released Empyrean I, and pay for engine work only if the offline comparison supports it.
 
@@ -38,7 +38,7 @@ If `s512_base`, whose offline gain is more than twice as large, is rejected in i
 - Schedule: 40 superbatches of 6,104 batches of 16,384, AdamW, learning rate 0.001 with factor 0.1 every 18 superbatches, squared error on sigmoid(cp/400). Identical for every cell.
 - Version 1 files keep loading and keep giving the same integers. The Empyrean I file (`490f82163824...`) is not rewritten. Classical endgame ownership (`NnueEvaluator.classicalOwns`) and the default evaluator do not change.
 - `engine-core` stays free of Spring and HTTP, and `evaluate` allocates nothing.
-- Host lock `../vex-host.lock`: `flock -x` for training, native timing and matches, `flock -s` for builds, tests and WSL searches. Never nested. Exclusive reservations are logged in UTC. Training does not start while a match runs. The full contract is `docs/engineering/host-reservation.md`.
+- Host lock `../vex-host.lock`: `flock -x` for training, native timing and matches, `flock -s` for builds, tests and WSL searches. Never nested. Exclusive reservations are logged in UTC. Training does not start while a match runs. The full contract is `docs/engineering/host-reservation.md`. The candidate qualification (#562) runs at the same time, and section 2 of its plan has the table of what may run side by side. Each training run takes its own exclusive reservation, so that other work gets in between. Shared work runs in pieces of at most 15 minutes with at most 6 worker processes.
 - No weight publication. No absolute local path in a committed file.
 
 ## 3. Design decisions
@@ -118,7 +118,7 @@ Budget: one smoke run of about a minute and 4 training runs of about 8 minutes, 
 
 ### Task 3: the comparison
 
-Primary measure: squared error on the 1,000,000-position `holdout.bf` at the raw scale, as the mean of both seeds relative to the mean of `s0a` and `s0b`. The holdout has been used for selection before, so two new sets act as further gates. They take part in the selection, so they are not an independent confirmation of the head that is selected. They are 3,000 general positions from puzzle game buckets 10 to 13, labelled by Stockfish 18 at 50,000 nodes, and 9,100 endgame positions with seed 2026122104, both free of overlap with every earlier set and committed with hashes before the first evaluation.
+Primary measure: squared error on the 1,000,000-position `holdout.bf` at the raw scale, as the mean of both seeds relative to the mean of `s0a` and `s0b`. The holdout has been used for selection before, so two new sets act as further gates. They take part in the selection, so they are not an independent confirmation of the head that is selected. They are 3,000 general positions from puzzle game buckets 10 to 13, labelled by Stockfish 18 at 50,000 nodes, and 9,100 endgame positions with seed 2026122104, both free of overlap with the study's exclusion lists and its V3 sets, and committed with hashes before the first evaluation. They need no check against the new sets of the candidate qualification: those measure moves of other networks, and neither track waits for the other. As there, the script selects the puzzle buckets itself from the pinned parquet files.
 
 The seed of a head that would be played is named first: the one with the lower holdout error. A head **passes** when all of these hold:
 1. Its mean error is at least 1.0 percent below the reference mean, and each of its seeds is below both reference seeds.
@@ -215,7 +215,7 @@ Memory: peak working set and private memory after a depth 13 search, 3 runs. The
 The opponent is Empyrean I, for the gates and for the match. If `s512_base` was accepted before, the owner can name it as the opponent instead, in the approval of stage B and not later. The gates, the launch note and the outcome table then name `s512_base`, and the result is a statement about that opponent only.
 
 - [ ] The correctness checks and the tactical and endgame gates of Task 3 of the candidate qualification plan, against the opponent, with new positions (mates from puzzle buckets 14 to 17, endgame seed 2026122105).
-- [ ] One SPRT of the selected head against the opponent, both sides on the new engine jar: 0 against 10 Elo, alpha = beta = 0.05 (one candidate, so the LLR bounds are -2.944 and +2.944, not the 3.664 of the other plan), cap 10,000 games, 5+0.05, Hash 16, one thread, concurrency 6, opening seed 2026122103, two-sided resign rule. Simulated for this rule: a true 0 is accepted in 4.2 percent and undecided in 6.2 percent of runs, and a true +10 is accepted in 89.9 percent. The launch note, the host gate and monitor, the time limit of 8 hours with its stop procedure, the validity checks and the outcome table are those of the candidate qualification plan, with these bounds and names. The rule about who starts a match is the same as well: the owner, after a separate word for this match.
+- [ ] One SPRT of the selected head against the opponent, both sides on the new engine jar: 0 against 10 Elo, alpha = beta = 0.05 (one candidate, so the LLR bounds are -2.944 and +2.944, not the 3.664 of the other plan), cap 10,000 games, 5+0.05, Hash 16, one thread, concurrency 6, opening seed 2026122103, two-sided resign rule. Simulated for this rule with independent games, which approximates the paired openings of the match (section 4 of the candidate qualification plan): a true 0 is accepted in 4.2 percent and undecided in 6.2 percent of runs, and a true +10 is accepted in 89.9 percent. The rule for wrong adjudications of that plan applies with `--alpha 0.05`: the corrected LLR has to reach the bound for twice that alpha, 2.197, or the verdict is "undecided". The launch note, the host gate and monitor, the time limit of 8 hours with its stop procedure, the validity checks and the outcome table are those of the candidate qualification plan, with these bounds and names. The rule about who starts a match is the same as well: the owner, after a separate word for this match.
 
 The file that is played is the one fixed in Task 6. The result is evidence about that network, not about its head in general.
 
@@ -246,32 +246,42 @@ Width alone took 1.07 (H=384), 1.11 (H=512) and 1.36 (H=1,024) times as long as 
 | A score enters the mate range | the score bound and its test |
 | The new path slows down Empyrean I, which users have | the first line of Task 7 |
 
-## 9. Decisions for the owner, and the execution prompt
+## 9. Settled decisions, and the execution prompt
 
-1. Stage A as described: four trainings, about half an hour of GPU time, and the selection rule of Task 3.
+Settled by the owner's approval of 2026-12-21:
+
+1. Stage A as described: the smoke run, four trainings, one repeat of a failed run, at most 1.5 GPU hours, and the selection rule of Task 3 without changes.
 2. Stage B only after stage A has selected a head and the question of `s512_base` is closed (section 1), with its own approval, which also names the opponent.
 3. One head and one match, H=256 only.
 
 Execution prompt for stage A, to be sent by the owner:
 
-> Execute stage A (Tasks 1 to 3) of `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`, revision 1, in the repository `coeusyk/chess-engine`. Read the plan completely first, then `docs/architecture/research/nnue/2026-12-21-vnue-v2-inference-sources.md`, `docs/engineering/investigations/2026-12-21-empyrean-direction-study-verification.md`, `docs/engineering/host-reservation.md` and `CLAUDE.md`.
+> Execute stage A (Tasks 1 to 3) of `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`, revision 2, as merged into develop with #565, in the repository `coeusyk/chess-engine`. Tracking: #563. Read the plan completely first, then `docs/architecture/research/nnue/2026-12-21-vnue-v2-inference-sources.md`, `docs/engineering/investigations/2026-12-21-empyrean-direction-study-verification.md`, `docs/engineering/host-reservation.md` and `CLAUDE.md`.
 >
 > Objective: train the missing SCReLU head with 8 buckets and a second seed for each new head at H=256, compare all four heads offline by the rule in Task 3, and report which head, if any, justifies engine work.
 >
-> Work in a new worktree from `origin/develop` on a `research/` branch. Tools and inputs are in `../vex-nnue-work` (bullet at `d8a6bee2`, `successor/slice2/base/train.bf`, `successor/slice2/c1b/train.bf`, `direction-study/runs`). New artifacts go to `../vex-nnue-work/vnue-v2/` with a `SHA256SUMS` file. Check the hashes of all inputs before use. Take `../vex-host.lock` with `flock -x` for each training run and with `flock -s` for evaluations on the CPU. Never start training while a match or a native timing session holds the host. Log exclusive reservations in UTC, and announce the training block on #563 before it starts and after it ends.
+> Setup: a new worktree from `origin/develop` on a `research/` branch. Tools and inputs are in `../vex-nnue-work` (bullet at `d8a6bee2`, `successor/slice2/base/train.bf`, `successor/slice2/c1b/train.bf`, `direction-study/runs`). New artifacts go to `../vex-nnue-work/vnue-v2/` with a `SHA256SUMS` file. Check the hashes of all inputs before use, as Task 2 lists them.
 >
-> Authorized: the smoke run of Task 1, the four training runs of Task 2 and one repeat of a run that failed as described there, all within 1.5 GPU hours, the evaluation, commits and pushes on the research branch, one docs-only PR with the record, assigned to the owner. Not authorized: Java changes, a new file format in the engine, any other training run or hyperparameter, matches, native benchmarks, weight publication, merging anything but the docs-only PR.
+> Work in this order. The trainer change, the corrected layout check, the two new position sets and `protocol.md` with the rule of Task 3 come first and need no exclusive reservation. Commit the protocol and the set hashes. Then the smoke run and its layout check, then `s_screlu_ob8`, `s_screlu_ob8_b`, `s_screlu_b` and `s_ob8_b` with the seeds and data of Task 2, then the offline comparison.
 >
-> Acceptance: the protocol file is committed before the first run. All eight networks have recorded hashes, and the four with 8 buckets pass the corrected layout check. The table shows both seeds of every head on the holdout and on the two new sets, the interaction with the seed spread, and sum(|w|) per bucket and perspective. The selection follows the rule of Task 3 without changes.
+> Host: `../vex-host.lock`, `flock -x` for the smoke run and for each training run on its own, `flock -s` for builds, position sets and evaluations on the CPU, never nested. The candidate qualification (#562) runs at the same time. Its shared searches and this track's shared work run side by side, in pieces of at most 15 minutes and with at most 6 worker processes. Read #562 and #563 before the training block, never start a run while a match or a native timing session holds the host, announce the block on #563 before it starts and after it ends, and log every exclusive reservation in UTC.
 >
-> Stop and report when an input hash differs, a run fails twice, the GPU budget of 1.5 hours is reached, or something is needed that the plan does not cover. A null result is a valid result and is reported as such. An offline gain is never described as a gain in playing strength. Never read, commit or print positions from `recovered_114`. No absolute local paths in committed files.
+> Budget: 1.5 GPU hours in total, counted as the wall time of the smoke run, the four runs and any repeat. Do not start a run that would exceed it.
+>
+> Authorized: the smoke run of Task 1, the four training runs of Task 2, one repeat with the same seed of a run that ended with a NaN loss or a failed save, the offline comparison, commits and pushes on the research branch, and one docs-only PR with the record, assigned to the owner, which may be merged. Not authorized: anything of stage B, Java changes, a new file format in the engine, any other training run, seed, dataset or hyperparameter, matches, native benchmarks, or weight publication.
+>
+> Acceptance: the protocol file is committed before the first run, and its rule is that of Task 3 without changes. All eight networks have recorded hashes, and the four with 8 buckets pass the corrected layout check. The table shows both seeds of every head on the holdout and on the two new sets, the interaction with the seed spread, and sum(|w|) per bucket and perspective.
+>
+> Stop and report when an input hash differs, when a run fails twice, when the GPU budget is reached, when something is needed that the plan does not cover, and always after the comparison. A null result is a valid result and is reported as such. An offline gain is never described as a gain in playing strength. Never read, commit or print positions from `recovered_114`. No absolute local paths in committed files.
+>
+> Report: the table, the selected head or the null result with the clause of the rule that decided it, the seed that would be played, the GPU time used, the reservations and every deviation. If a head is selected, say that stage B needs its own approval and that it also waits for the outcome of `s512_base` in #562. Do not begin it.
 
 The prompt for stage B is written after stage A, because the selected head decides which measurements of Task 7 apply.
 
 ## 10. Execution record
 
-- **Approved revision and approval reference:** none yet.
+- **Approved revision and approval reference:** revision 2, by the owner on 2026-12-21, for stage A only.
 - **Slice progress and verification evidence:** none.
-- **Plan review:** an independent read-only review on 2026-12-21 raised 14 points about this plan, three of them shared with the candidate qualification plan. All were accepted and are corrected in this text. The corrected text has not been reviewed again.
-- **Outstanding work and next action:** owner review of this plan.
+- **Plan review:** an independent read-only review on 2026-12-21 raised 14 points about this plan, three of them shared with the candidate qualification plan. All were accepted, and each correction was checked against the final text. There was no second independent review.
+- **Outstanding work and next action:** Task 1.
 - **Integrated verification and final review status:** not started.
