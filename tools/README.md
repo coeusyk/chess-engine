@@ -185,6 +185,11 @@ can be replayed. Without it the arguments are unchanged.
 `twosided=true` to Cute Chess's `-resign` group so both engines must agree on the resign threshold. Without it the
 arguments are unchanged.
 
+**Explicit engine working directories (opt-in).** `sprt.ps1 -NewEngineDir <dir> -OldEngineDir <dir>` and
+`sprt_linux.py --new-engine-dir <dir> --old-engine-dir <dir>` emit absolute `dir=<dir>` tokens in the corresponding
+`-engine` blocks right before `proto=uci`, matching `external_match.py` and satisfying `evaluator_check.py`'s preflight.
+Without them the arguments are unchanged.
+
 **Checking two-network matches.** `tools/evaluator_check.py` accepts repeated `--network-sha256 SIDE=HEX` pins when both
 sides play NNUE with different `EvalFile`s (for example `--network-sha256 NEW=<hex> --network-sha256 OLD=<hex>`). Each
 side's contrast arm replays the other side's `EvalFile` under the side's own options and is reported under `opponent`.

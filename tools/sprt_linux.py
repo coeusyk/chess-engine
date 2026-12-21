@@ -183,7 +183,8 @@ def build_arguments(java: str, new_jar: str, old_jar: str, tc: str, max_games: i
                     openings_file: Optional[str], opening_order: str, seed: Optional[int] = None,
                     new_jvm_args: Sequence[str] = (), old_jvm_args: Sequence[str] = (),
                     resign_twosided: bool = False, new_param_overrides: Optional[str] = None,
-                    old_param_overrides: Optional[str] = None) -> List[str]:
+                    old_param_overrides: Optional[str] = None, new_engine_dir: Optional[str] = None,
+                    old_engine_dir: Optional[str] = None) -> List[str]:
     """The cutechess argument array, in the order sprt.ps1 builds it. `seed` is opt-in (#319): absent by
     default, so the arguments of every existing run are unchanged, and `-srand N` is appended last when given.
     `new_jvm_args` and `old_jvm_args` are opt-in (#412): `-D` system properties placed between
@@ -194,17 +195,23 @@ def build_arguments(java: str, new_jar: str, old_jar: str, tc: str, max_games: i
     every existing run are unchanged.
     The parameter override files are opt-in (#410, here for SPRTs since #480): `arg=--param-overrides arg=FILE` right
     after the jar of their side, which is the engine's startup route for evaluation and search parameters. The path is
-    absolute because Cute Chess starts the engine in its own working directory. Absent by default."""
-    def engine(name: str, jar: str, options: Sequence[str], jvm_args: Sequence[str], overrides: Optional[str]) -> List[str]:
+    absolute because Cute Chess starts the engine in its own working directory. Absent by default.
+    `new_engine_dir` and `old_engine_dir` are opt-in: explicit absolute `dir=PATH` tokens passed to Cute Chess right
+    before `proto=uci`, matching `external_match.py`. Absent by default."""
+    def engine(name: str, jar: str, options: Sequence[str], jvm_args: Sequence[str], overrides: Optional[str],
+               engine_dir: Optional[str]) -> List[str]:
+        if engine_dir is not None and not engine_dir.strip():
+            raise LauncherError(f"{name} engine working directory cannot be empty.")
         return (["-engine", f"name={name}", f"cmd={java}", "arg=--add-modules",
                  "arg=jdk.incubator.vector"] + [f"arg={a}" for a in check_jvm_args(jvm_args)]
                 + ["arg=-jar", f"arg={jar}"]
                 + (["arg=--param-overrides", f"arg={os.path.abspath(overrides)}"] if overrides else [])
+                + ([f"dir={os.path.abspath(engine_dir)}"] if engine_dir is not None else [])
                 + ["proto=uci", f"option.Threads={engine_threads}"]
                 + [f"option.{o}" for o in options])
 
-    args = (engine("NEW", new_jar, new_options, new_jvm_args, new_param_overrides)
-            + engine("OLD", old_jar, old_options, old_jvm_args, old_param_overrides))
+    args = (engine("NEW", new_jar, new_options, new_jvm_args, new_param_overrides, new_engine_dir)
+            + engine("OLD", old_jar, old_options, old_jvm_args, old_param_overrides, old_engine_dir))
     args += [
         "-each", f"tc={tc}",
         "-games", str(max_games),
@@ -434,6 +441,10 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
                    help="Opt-in: pass -srand N so the opening order can be replayed. Recorded in the provenance.")
     p.add_argument("--new-option", action="append", default=[], metavar="NAME=VALUE")
     p.add_argument("--old-option", action="append", default=[], metavar="NAME=VALUE")
+    p.add_argument("--new-engine-dir", default=None, metavar="DIR",
+                   help="Opt-in: explicit working directory passed to Cute Chess as dir= for the NEW engine.")
+    p.add_argument("--old-engine-dir", default=None, metavar="DIR",
+                   help="Opt-in: explicit working directory passed to Cute Chess as dir= for the OLD engine.")
     p.add_argument("--new-jvm-arg", action="append", default=[], metavar="-DNAME=VALUE",
                    help="Opt-in: a -D system property for the NEW engine JVM only, e.g. -Dvex.off=lmr (#412).")
     p.add_argument("--old-jvm-arg", action="append", default=[], metavar="-DNAME=VALUE",
@@ -491,13 +502,26 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
         stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         pgn_out, log_out = str(results / f"sprt_{args.tag}_{stamp}.pgn"), str(results / f"sprt_{args.tag}_{stamp}.log")
 
+    def resolve_engine_dir(label: str, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        if not value.strip():
+            raise LauncherError(f"{label} engine working directory cannot be empty.")
+        resolved = os.path.abspath(value)
+        if not Path(resolved).is_dir():
+            raise LauncherError(f"{label} engine working directory not found: {value}")
+        return resolved
+
+    new_engine_dir = resolve_engine_dir("New", args.new_engine_dir)
+    old_engine_dir = resolve_engine_dir("Old", args.old_engine_dir)
     max_games = max_games_for(args.max_games, args.min_games)
     cc_args = build_arguments(java, new_jar, old_jar, args.tc, max_games, args.elo0, args.elo1, alpha, beta,
                               args.concurrency, args.engine_threads, args.new_option, args.old_option,
                               pgn_out, book, args.opening_order, args.seed, args.new_jvm_arg, args.old_jvm_arg,
                               resign_twosided=args.resign_twosided,
                               new_param_overrides=args.new_param_overrides or None,
-                              old_param_overrides=args.old_param_overrides or None)
+                              old_param_overrides=args.old_param_overrides or None,
+                              new_engine_dir=new_engine_dir, old_engine_dir=old_engine_dir)
 
     if args.prepare_only and not args.argument_manifest_path:
         raise LauncherError("--prepare-only requires --argument-manifest-path.")
@@ -559,6 +583,8 @@ def run(argv: Optional[Sequence[str]] = None, env: Optional[Mapping[str, str]] =
                       **({"seed": args.seed} if args.seed is not None else {}),
                       **({"new_jvm_args": args.new_jvm_arg} if args.new_jvm_arg else {}),
                       **({"old_jvm_args": args.old_jvm_arg} if args.old_jvm_arg else {}),
+                      **({"new_engine_dir": redact_option(f"dir={new_engine_dir}").partition("=")[2]} if new_engine_dir else {}),
+                      **({"old_engine_dir": redact_option(f"dir={old_engine_dir}").partition("=")[2]} if old_engine_dir else {}),
                       "new_options": [redact_option(o) for o in args.new_option],
                       "old_options": [redact_option(o) for o in args.old_option]}
         provenance = build_provenance(
