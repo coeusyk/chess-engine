@@ -5,6 +5,15 @@
 # The match needs the owner's explicit word. This file is not that word.
 param([switch]$Prepare)
 $q = $env:VEX_STAGEB_DIR
+# sprt.ps1 checks the two networks against their digests, but the engine and the book only by path.
+$pinned = @{
+    'engine-under-test.jar' = '4d7e7a8dc9e3b5d9a26b5c7e84a66f735edeab9e217847ece4c78c54aee61dda'
+    'noob_3moves.epd'       = '2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347'
+}
+foreach ($name in $pinned.Keys) {
+    $actual = (Get-FileHash -LiteralPath "$q\$name" -Algorithm SHA256 -ErrorAction Stop).Hash
+    if ($actual -ne $pinned[$name]) { Write-Host "REFUSED: $name has SHA-256 $actual"; exit 2 }
+}
 $common = @('Hash=16', 'EvalType=NNUE', 'StrictNnue=true')
 $run = @{
     New = "$q\engine-under-test.jar"; Old = "$q\engine-under-test.jar"; Tag = 'vnue2-screlu-ob8'

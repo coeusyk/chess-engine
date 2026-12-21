@@ -63,4 +63,18 @@ flock -x -w 3600 "$VEX_LOCK" python3 tools/run_with_monitor.py --out-dir "$RUN/m
   "$VEX_PWSH" -NoProfile -File "$(wslpath -w "$RUN/launch.ps1")"
 ```
 
-Exit status 97 means that the host gate failed and nothing started. `launch.ps1` without `-Prepare` refuses to play when the arguments differ from `arguments.json`.
+Exit status 97 means that the host gate failed and nothing started. `launch.ps1` checks the SHA-256 of the jar and of the opening book before anything else and ends with status 2 when one differs. The preflight of `sprt.ps1` checks both networks against their digests. Without `-Prepare` the script also refuses to play when the arguments differ from `arguments.json`.
+
+## Stop after 8 hours
+
+The command above has no time limit of its own, so whoever starts the match also watches the time.
+
+1. Record the start time. The limit is 8 hours after it. Until then only faults and the elapsed time are looked at, and nobody reads the interim score for a decision.
+2. If the match still runs at the limit, find the PID of its own `cutechess-cli.exe`. That is the process whose command line has the `-pgnout` path of this match. A process is never stopped by its name alone.
+
+   ```powershell
+   Get-CimInstance Win32_Process -Filter "Name='cutechess-cli.exe'" |
+     Where-Object { $_.CommandLine -like '*vnue2-stage-b-20261221*match.pgn*' } | Select-Object ProcessId, CommandLine
+   ```
+3. End that process tree with `taskkill /PID <pid> /T /F`.
+4. Run `python tools/match_validation.py --log match.log --pgn match.pgn --expected-games 10000 --sprt --stop-requested`. The state is `INTERRUPTED`. A stop for the time limit is recorded as undecided, and a stop for a fault as invalid.

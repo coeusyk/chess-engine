@@ -40,7 +40,7 @@ The check that allows `int` lanes is now made per half of each bucket, as the pl
 | Unit and integration tests | `engine-core` 1,035 run, 6 skipped; `engine-uci` 176 run, 9 skipped; no failure. The skipped tests were skipped before this change too |
 | Integer parity, 200 positions, 25 per bucket | 200 of 200 exact for each of `s0a`, `s_screlu`, `s_ob8` and `s_screlu_ob8`, with the vector module and again without it |
 | Truncation toward zero | 59 to 67 of the 200 scores per head are negative with an inexact division, where rounding down would give another number |
-| `NnueDebug` accumulators, candidate | 100 searches to depth 11, 5,371,084 nodes, 0 desync reports |
+| `NnueDebug` accumulators, candidate | 100 searches, each completed to depth 11, 5,300,995 nodes, 0 desync reports |
 | Depth 13 bench of the candidate, twice | 4,477,358 and 4,477,358 nodes |
 | Empyrean I, version 1 file | 4,511,289 nodes, as registered |
 | Empyrean I as version 2 with 8 identical buckets | 4,511,289 nodes |
@@ -48,6 +48,8 @@ The check that allows `int` lanes is now made per half of each bucket, as the pl
 | `s512_base` | 4,931,216 nodes, as recorded in #562 |
 
 The reference of the parity check is `parity_v2.py`. It was written from the format description alone, without access to the Java code, and it reads the trainer's `quantised.bin` instead of the converted file. An error in the converter would therefore show up as a difference as well. To see that it does, the candidate's file was damaged in three ways. Transposed output weights, swapped halves and buckets shifted by one each gave 0 of 200 exact.
+
+The label `vector` in the parity files says that the vector module was loaded. That the vector kernel is really used on this host follows from the unit test that compares both kernels: it is skipped when the kernel is not available, and here it ran.
 
 ## 4. Native cost
 
@@ -63,7 +65,7 @@ One session of the three allowed, `2026-12-21T19:11:51Z` to `2026-12-21T19:21:47
 
 Gates 1 to 3 are the cost of the code, because both sides search the same nodes. The spread between pairs is larger than the measured differences, so the 1.3 percent of gate 1 is not a demonstrated slowdown, and it is not excluded either.
 
-**The head itself.** One `networkScore` call takes 39.44 ns with the candidate and 35.73 ns with Empyrean I, 10.4 percent more. The bench of Empyrean I makes 18,730,461 such calls in 10,768 ms, so the difference is worth about 70 ms there. In a second process `s512_base` took 59.57 ns against 36.18 ns.
+**The head itself.** One `networkScore` call takes 39.44 ns with the candidate and 35.73 ns with Empyrean I, 10.4 percent more. The bench of Empyrean I makes 18,730,461 such calls (`results/native/count-network-evaluations.txt`) in 10,768 ms, so the difference is worth about 70 ms there. In a second process `s512_base` took 59.57 ns against 36.18 ns.
 
 **Whole searches, for information.** These rows contain different search trees and decide nothing.
 
@@ -83,11 +85,15 @@ Baseline `s512_base`, both networks on the engine under test, new positions (`st
 
 | Gate | `s512_base` | Candidate | Result |
 |---|---:|---:|---|
-| False mates printed | 0 | 0 | pass |
+| False mates among the final scores | 0 | 0 | pass |
 | Mates solved, 1,000,000 nodes | 992 of 1,000 | 990 of 1,000 | pass: 2 solved by the opponent alone, 0 by the candidate alone, p = 0.25 |
 | Mates of length 2 and 3 missed by the candidate only | | 0 | pass, no search at 10,000,000 nodes was needed |
 | Endgame results kept, 50,000 nodes | 6,205 of 6,224 | 6,211 of 6,224 | pass: 2 kept by the opponent alone, 8 by the candidate alone, p = 0.99 |
 | KPK results kept | 425 of 425 | 425 of 425 | pass |
+
+The first gate reads the last score that each search printed, as in #562, because the tool keeps only that line. A false mate that a search printed at a lower depth and then withdrew would not be seen. The searches were not run again for this, because the gates are registered to run once.
+
+The endgame set has 9,100 positions. 2,548 are lost for the side to move and have no result to keep. Another 328 are KBBK draws with both bishops on one color, where the game is already over. The tool of the study skips both groups, which leaves 6,224. #562 had 326 such draws.
 
 Every mate the candidate solved, it solved with the first move of the puzzle. The ten it missed are one mate in 4 and nine mates in 5, and in none of them could Stockfish 18 prove the played move within the known length. A mate score was printed in 979 positions by the candidate and in 984 by `s512_base`.
 
@@ -99,7 +105,7 @@ On 2,000 holdout positions just above a boundary, the score of the position's ow
 
 ## 7. The prepared match
 
-`stage-b/match/` holds the launch note, the launch script and the redacted manifest. Every value of section 7 of the protocol was found in the manifest. The two engine blocks differ only in the name and in `EvalFile`. The preflight of `evaluator_check.py` loaded both networks with their pinned hashes, and `adjudication_check.py` passes its self-test with the hash registered in #562.
+`stage-b/match/` holds the launch note, the launch script and the redacted manifest. The script refuses to run when the jar or the opening book does not have the pinned SHA-256, which was tested with a replaced file for each. The note has the procedure for the stop after 8 hours. Every value of section 7 of the protocol was found in the manifest. The two engine blocks differ only in the name and in `EvalFile`. The preflight of `evaluator_check.py` loaded both networks with their pinned hashes, and `adjudication_check.py` passes its self-test with the hash registered in #562.
 
 ## 8. Deviations and disclosures
 
@@ -108,8 +114,26 @@ On 2,000 holdout positions just above a boundary, the score of the position's ow
 3. The bench of `s512_base` on the new engine, its time per evaluation and its memory were added for information, because the owner's approval makes it the opponent. No gate reads them.
 4. The two sides of gate 4 share one process, so the compiler sees both activations. In a match each process sees one.
 
-## 9. Limits
+5. The accumulator check was run a second time. The script of the first run sends the next position after a fixed pause and does not record whether a search was finished, and its node total of 5,371,084 also counted lines with `seldepth 11`. `accumulator_depths.py` waits for every search. The table has its result.
+
+## 9. Independent review
+
+One read-only review by another model (GPT-6.2 Sol, medium effort) had the plan, both diffs and the raw files. It found nothing blocking. It repeated the eight parity comparisons, the conversion of the candidate, the 14 Stockfish checks and the Syzygy judgement of every kept endgame move, and it got the same results. Its material findings and what was done:
+
+| Finding | Outcome |
+|---|---|
+| The accumulator log did not show 100 completed searches | run again with the depth of each search: 100 of 100 at depth 11, 0 desync reports |
+| The mate logs cannot show that no search ever printed a false mate | the statement in section 5 is limited to the final scores |
+| The launch note had no procedure for the 8-hour stop | added |
+| The launch script did not check the digests of the jar and the book | added and tested |
+| A board with more than 32 pieces can overflow an accumulator with a specially built network | not changed, see section 10 |
+| UCI reads a whole `EvalFile` into memory before the loader checks it | not changed, see section 10 |
+
+Of the minor findings, three tests were made stricter (commit `1a756eb9`), and each was seen to fail on the mistake it is meant for. The skipped KBBK draws and the raw output of the call counter were added to this record. The engine code did not change after the qualification: a clean build of `1a756eb9` has the same SHA-256 as the engine under test.
+
+## 10. Limits
 
 - One seed of one network was qualified. The result says nothing about SCReLU or buckets in general.
 - The new head was chosen on offline error. The holdout error of the candidate is 4.0 percent below that of `s0a`, and that of `s512_base` is 6.9 percent below. #562 has shown that offline gains of this kind can go with a large gain in games, and one case is not a rule for converting one into the other.
 - Everything here is one thread. Lazy SMP was not measured.
+- Three weaknesses of develop also apply to version 2 files and were left alone, because they lie outside the approved plan. The loader proves the accumulator range for 32 pieces, but UCI accepts boards with more. For the candidate, `s512_base` and Empyrean I the largest value that any 64 pieces could give is 22,442, 16,457 and 14,836, so none of them can pass the limit of 32,767. The loader that takes an `InputStream` does not notice bytes after the end of the network. UCI reads the file named by `EvalFile` completely before the length is checked, so a very large file can exhaust the memory.
