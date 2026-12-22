@@ -1,0 +1,39 @@
+{
+ "split_utc": "2026-12-22T17:06:06Z",
+ "before": {
+  "host_samples": 24,
+  "host_cpu_mean_pct": 43.7,
+  "host_cpu_max_pct": 67.1,
+  "host_ram_free_min_mib": 10265.0,
+  "wsl_load1_max": 0.12,
+  "finished_games": 308,
+  "first_40_plies": {
+   "NEW": {
+    "mean_depth": 11.313,
+    "mean_seconds": 0.1455
+   },
+   "OLD": {
+    "mean_depth": 11.201,
+    "mean_seconds": 0.1456
+   }
+  }
+ },
+ "after": {
+  "host_samples": 33,
+  "host_cpu_mean_pct": 43.7,
+  "host_cpu_max_pct": 55.1,
+  "host_ram_free_min_mib": 8624.0,
+  "wsl_load1_max": 1.01,
+  "finished_games": 434,
+  "first_40_plies": {
+   "NEW": {
+    "mean_depth": 11.521,
+    "mean_seconds": 0.1455
+   },
+   "OLD": {
+    "mean_depth": 11.377,
+    "mean_seconds": 0.1456
+   }
+  }
+ }
+}

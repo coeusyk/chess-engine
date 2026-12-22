@@ -63,6 +63,9 @@ DRR = INV + '2026-12-20-empyrean-1-distribution-readiness.md'
 FL2 = INV + '2026-12-20-flux-phase2-slice2-candidates.md'
 SDR = INV + '2026-12-20-empyrean-successor-slice2-slice3-result.md'
 DSV = INV + '2026-12-21-empyrean-direction-study-verification.md'
+CQ = INV + '2026-12-21-empyrean-candidate-qualification.md'
+SB = INV + '2026-12-21-vnue-v2-stage-b.md'
+SBM = INV + '2026-12-21-vnue-v2-output-head-data/stage-b/results/match/match-summary.json'
 
 RECORDS = [
     (FON, 'Empyrean I training report: recipe, gates, match, cost', 'read and transcribed'),
@@ -106,6 +109,9 @@ RECORDS = [
     (FL2, 'Throughput phase: native time of the retained change', 'transcribed'),
     (SDR, 'Successor data research: all enriched arms failed the offline gate', 'transcribed'),
     (DSV, 'Direction study, verified on develop: mate moves, cost of the width', 'transcribed'),
+    (CQ, 'Qualification of the wider network against Empyrean I, with its match', 'transcribed'),
+    (SB, 'The second network format, its qualification and its match', 'transcribed'),
+    (SBM, 'Match of the smaller network with the new head: score and test values', 'read'),
 ]
 
 FONT = '"DejaVu Sans", "Segoe UI", Verdana, sans-serif'
@@ -752,9 +758,13 @@ def build_g_facts():
     fact('pr.dist_sha', 'a2955e28', sup, 'merge commit of the distribution pull request', 'supplied')
     fact('rm.545', '#545', sup, 'throughput phase, closed', 'supplied')
     fact('rm.546', '#546', sup, 'successor data research, completed without a candidate', 'supplied')
-    sup21 = '(no committed record: issue created on 2026-12-21)'
-    fact('rm.562', '#562', sup21, 'proposed: qualification of two trained networks, not started', 'supplied')
-    fact('rm.563', '#563', sup21, 'proposed: VNUE v2 output head, not started', 'supplied')
+    tx('rm.562', '#562', CQ)
+    tx('rm.563', '#563', SB)
+    sbm = jsn(SBM)
+    fact('sb.wld', '-'.join(str(n) for n in sbm['recomputed']['wld_new']), SBM, 'recomputed.wld_new', 'read')
+    fact('sb.games', str(sbm['recomputed']['games_finished']), SBM, 'recomputed.games_finished', 'read')
+    fact('sb.llr', str(sbm['adjudication']['llr_recorded']), SBM, 'adjudication.llr_recorded', 'read')
+    fact('sb.llr_c', str(sbm['adjudication']['llr_corrected']), SBM, 'adjudication.llr_corrected', 'read')
     tx('fl.time', '4.73', FL2, '-4.73%')
     tx('dv.base', '976', DSV, '| Empyrean I | 200,000 | 900 | 976 |')
     tx('dv.s0a', '975', DSV, '| `s0a` | 200,000 | 910 | 975 |')
@@ -1997,8 +2007,8 @@ def build_report():
         ['Research after the release (2026-12-21)', status_word('COMPLETED, NO NEW NETWORK ACCEPTED'),
          f'The throughput phase ({F("rm.545")}) kept one change, {F("fl.time")} percent less time with Empyrean I on an identical tree. The successor data research ({F("rm.546")}) ended without a candidate. '
          f'The direction study lowered the offline error with a wider layer and with other output heads. That is not playing strength: no match was played.'],
-        ['Active work (2026-12-21)', status_word('APPROVED IN PART, NO RESULT'),
-         f'Qualification of two trained networks against Empyrean I ({F("rm.562")}, approved up to the match preparation) and a second network format with another output head ({F("rm.563")}, offline stage approved). Neither has a result.'],
+        ['Matches between networks (2026-12-22)', status_word('RESEARCH RESULTS, NO NEW DEFAULT'),
+         f'In {F("rm.562")} the wider network s512_base was accepted against Empyrean I and is the research incumbent. It is not released and not qualified for production. In {F("rm.563")} a smaller network with another output head was rejected against s512_base.'],
     ]))
     A('<h2 id="read">Seven kinds of evidence</h2><p>The kinds are kept apart in every figure and table. They are not combined into one number.</p>')
     A(table(['Kind', 'What it is', 'What it can support'], [

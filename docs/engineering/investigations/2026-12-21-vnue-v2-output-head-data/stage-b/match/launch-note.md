@@ -1,6 +1,6 @@
 # Launch note: `s_screlu_ob8` against `s512_base` (#563)
 
-**Status: prepared, not authorized, not started.** The match needs the owner's explicit word for this match. The approval of stage B is not that word.
+**Status: approved by the owner and played on 2026-12-22, verdict rejected.** The result is in section 11 of `docs/engineering/investigations/2026-12-21-vnue-v2-stage-b.md`. Everything below was written before the match and is unchanged.
 
 ## The six items of `docs/engineering/strength-testing-policy.md`
 

@@ -247,6 +247,24 @@
       "sha256": "44ec09489c6ff9d64340886563adcf8936d0cc6f24b3bbe7d06d99e1a769b928",
       "provides": "Direction study, verified on develop: mate moves, cost of the width",
       "use": "transcribed"
+    },
+    {
+      "path": "docs/engineering/investigations/2026-12-21-empyrean-candidate-qualification.md",
+      "sha256": "4094a8c247dee4517b1570f1df5c3ba1f8ea8b9b4bceb73cc04a44d355743a07",
+      "provides": "Qualification of the wider network against Empyrean I, with its match",
+      "use": "transcribed"
+    },
+    {
+      "path": "docs/engineering/investigations/2026-12-21-vnue-v2-stage-b.md",
+      "sha256": "b3e521b8ce5b4bc2291ae85c5677b60087d5724933af537826bd302dc1118cae",
+      "provides": "The second network format, its qualification and its match",
+      "use": "transcribed"
+    },
+    {
+      "path": "docs/engineering/investigations/2026-12-21-vnue-v2-output-head-data/stage-b/results/match/match-summary.json",
+      "sha256": "a858da10f18aef05c71d077799db12ee65545473f514bee33043aa7c540a9ea3",
+      "provides": "Match of the smaller network with the new head: score and test values",
+      "use": "read"
     }
   ],
   "sources": [
@@ -256,11 +274,11 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.json",
-      "sha256": "3c4ca2001828ca10e6410611ae10679c8b1dd5d86c7332a68a8edb9a1df64a32"
+      "sha256": "06d27ba06f00ee08d9d8d51d5c02d76716f56cabc810d7c56d7c820f12dbbff3"
     },
     {
       "path": "docs/architecture/empyrean/deck/slides.html",
-      "sha256": "c409d2609662b532b974ca2ce75a0fcfb2858ad04f3ec47312753ec819f107b7"
+      "sha256": "b6a55e9cdacd447a9e3fcd09a144150fcba54f54a9ed951616e151ca7d66fe60"
     },
     {
       "path": "docs/architecture/empyrean/deck/deck.css",
@@ -270,11 +288,11 @@
   "outputs": [
     {
       "path": "docs/architecture/empyrean/benchmark-report.html",
-      "sha256": "a386054cfd4c4218f48f84c19e93f6b39a6325f6ad9a1c21e5376c716193409c"
+      "sha256": "58c2b87118c926cd57b914b4c38aea38bff09cfd7aead998ed7e003e5f7d72be"
     },
     {
       "path": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-      "sha256": "86bc92eba1ed0bff92a9e61f5e8c2b6f2b2f852bce4d371dee3bba49e274e4fe"
+      "sha256": "733223c3730ad61f53f663ab887d68223f23bdfedc153f523063930b710f5719"
     },
     {
       "path": "docs/architecture/empyrean/figures/fig-f0-why.svg",
@@ -354,12 +372,12 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.svg",
-      "sha256": "bf1509065e28ea231164c4882abd33119f917439ac4cd8d6af7f78c8fb7726de"
+      "sha256": "3d15973500cf1a0459ac432679794f5456baaf22b3d5fe0a2a5283b0a942ee33"
     }
   ],
   "pdf": {
     "source": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-    "source_sha256": "be0faf9a25fb1bf014d51f25908c787b970c4360cc8c8562344965f63bb28d10",
+    "source_sha256": "733223c3730ad61f53f663ab887d68223f23bdfedc153f523063930b710f5719",
     "chromium": "Google Chrome for Testing 151.0.7922.34",
     "pages": 24,
     "file": "docs/architecture/empyrean/empyrean-research-and-results.pdf"

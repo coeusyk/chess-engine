@@ -20,7 +20,7 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 **Active work.**
 
 - #562, qualification of the H=512 and the reseeded H=256 network against Empyrean I (completed 2026-12-21; `s512_base` accepted as the competitive research incumbent, `s0a` not played under stopping condition 9). Plan: `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`.
-- #563, the VNUE v2 output head. Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
+- #563, the VNUE v2 output head (match played 2026-12-22: `s_screlu_ob8` rejected against `s512_base`, which stays the research incumbent; the acceptance of the evidence and the merge of the engine change are open). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
 
 **Boundaries.** The approvals stay as they are in the two plans. Opening the phase authorizes no training, match or release.
 
@@ -570,3 +570,20 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - Parity 200 of 200 for all four heads, with and without the vector module. Three damaged copies of the candidate's file gave 0 of 200. 100 searches completed to depth 11 with `NnueDebug`, 5,300,995 nodes, 0 desync reports. Bench at depth 13: Empyrean I 4,511,289, Classical 4,393,349, `s512_base` 4,931,216, all as registered, and the candidate 4,477,358.
 - Native session 1 of 3, `2026-12-21T19:11:51Z` to `19:21:47Z`: Empyrean I on the new engine 1.0132 times the time of develop, its version 2 copy 1.0029 times the version 1 file, Classical 0.9918, limit 1.03 each. Candidate 39.44 ns per evaluation against 35.73 ns for Empyrean I, a projected 0.65 percent of the bench against a limit of 10. Memory +0.56 MiB peak working set and -0.39 MiB private.
 - Against `s512_base` on new positions: 990 against 992 of 1,000 mates (p = 0.25), 6,211 against 6,205 of 6,224 endgame results (p = 0.99), KPK 425 of 425 for both, no false mate among the final scores.
+
+### [2026-12-22] The 256-wide network with the new head is rejected against `s512_base` (Synapse #405 / #563)
+
+**Built:** The match of `s_screlu_ob8` (H=256, SCReLU, eight buckets) against `s512_base` (H=512, CReLU), prepared the day before and approved by the owner. Scripts that recompute the result from the PGN and the log without the match tools, and the outputs of every check, in `docs/engineering/investigations/2026-12-21-vnue-v2-output-head-data/stage-b/` (`match/` and `results/match/`). The record is `docs/engineering/investigations/2026-12-21-vnue-v2-stage-b.md`, sections 11 to 13.
+
+**Decisions Made:**
+- **Verdict: rejected, by the rule registered before the first game.** A gain of 10 Elo over `s512_base` is rejected at 5+0.05, one thread, Hash 16. `s512_base` stays the research incumbent. The rule has no hypothesis for "weaker", so that is not claimed, although the score is below one half.
+- **The result is about this network and not about its head.** The two networks differ in width, activation and buckets at once. What SCReLU and buckets are worth at equal width is still unknown.
+- **Recommended next: the new head at H=512, offline, against `s512_base`,** as a proposal of its own. It answers the question this match could not, and the engine of #572 can already run such a network. Nothing was started.
+- **#572 is recommended to stay open** until that is decided, because no accepted network uses version 2 of the format.
+
+**Broke / Fixed:** The registered evaluator check reads 400 games and searches one move per game, so it cannot reach the 360 searches per side of the plan. The rest of the PGN was checked too, which gives 374 and 373, and the validity of the match depends on that addition. A plan that asks for a number of searches per side should name twice as many games. Another development session ran on the host in the last 18 minutes of the match. It left mean CPU and search depth unchanged, but the lock does not keep out work that does not use it. The independent review had no blocking finding, and its four material findings were about the wording, a local helper script and the architecture record. All are resolved. The replay of the adjudications showed that Cute Chess counts the draw rule anew from every capture and pawn move. With that, all 475 adjudications follow the registered rules exactly.
+
+**Measurements:**
+- 742 games in 30 minutes. The lock was requested at `2026-12-22T16:53:13Z`, the match started after the host check at `16:53:44Z`, and the lock was released at `17:23:51Z`: 197 wins, 248 losses, 297 draws, score 0.4656, draw rate 0.4003, LLR -2.971 against a bound of -2.944. 370 complete pairs, variance ratio 0.9944. Descriptive Elo -23.9, interval from the pairs -43.0 to -4.2, not corrected for the sequential stop.
+- No crash, disconnect, illegal move or loss on time. 474 of 475 adjudications confirmed and one win of `s_screlu_ob8` judged a draw, which gives a corrected LLR of -3.026. Each side reproduced 98.7 percent of its scores with its own network, and the other network at most 2.1 percent.
+- Host: mean CPU 1.5 percent and 16,386 MiB free before the start, at least 8,624 MiB free during the match, no swapping.
