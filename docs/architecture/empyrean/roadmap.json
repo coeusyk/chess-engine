@@ -129,7 +129,7 @@
         },
         {
           "text": "{{rm.563}} VNUE v2 output head at H=256 (P2)",
-          "head": "MATCH PLAYED: REJECTED AGAINST s512_base",
+          "head": "STAGE B DONE: REJECTED AGAINST s512_base",
           "detail": "Stage A selected screlu_ob8 offline. Stage B added version 2 of the network format to the engine (open pull request) and passed every gate before the match. At 5+0.05, 1 thread, Hash 16, s_screlu_ob8 scored {{sb.wld}} (wins, losses, draws) against s512_base in {{sb.games}} games, and the test rejected a gain of 10 Elo (LLR {{sb.llr}} recorded, {{sb.llr_c}} corrected). s512_base stays the research incumbent. The networks differ in width and head at once, so the value of the head at equal width is unknown.",
           "status": "measured",
           "evidence": ["docs/engineering/investigations/2026-12-21-vnue-v2-output-head.md", "docs/engineering/investigations/2026-12-21-vnue-v2-stage-b.md", "docs/engineering/investigations/2026-12-21-vnue-v2-output-head-data/stage-b/results/match/match-summary.json"]

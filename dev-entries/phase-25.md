@@ -20,7 +20,7 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 **Active work.**
 
 - #562, qualification of the H=512 and the reseeded H=256 network against Empyrean I (completed 2026-12-21; `s512_base` accepted as the competitive research incumbent, `s0a` not played under stopping condition 9). Plan: `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`.
-- #563, the VNUE v2 output head (match played 2026-12-22: `s_screlu_ob8` rejected against `s512_base`, which stays the research incumbent; the acceptance of the evidence and the merge of the engine change are open). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
+- #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`, which stays the research incumbent; the engine change #572 stays unmerged, because no accepted network needs version 2 of the format). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
 
 **Boundaries.** The approvals stay as they are in the two plans. Opening the phase authorizes no training, match or release.
 
@@ -579,7 +579,8 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - **Verdict: rejected, by the rule registered before the first game.** A gain of 10 Elo over `s512_base` is rejected at 5+0.05, one thread, Hash 16. `s512_base` stays the research incumbent. The rule has no hypothesis for "weaker", so that is not claimed, although the score is below one half.
 - **The result is about this network and not about its head.** The two networks differ in width, activation and buckets at once. What SCReLU and buckets are worth at equal width is still unknown.
 - **Recommended next: the new head at H=512, offline, against `s512_base`,** as a proposal of its own. It answers the question this match could not, and the engine of #572 can already run such a network. Nothing was started.
-- **#572 is recommended to stay open** until that is decided, because no accepted network uses version 2 of the format.
+- **#572 stays unmerged,** by the owner's decision, because no accepted network uses version 2 of the format.
+- **The owner accepted the result on 2026-12-22.** The condition was that the other session on the host breaks no invalidation rule. It does not: the frozen rules name crashes, illegal moves, disconnects, missing games, losses on time and failed checks, and no other load. The separate rule that only work which leaves the processor idle may run beside a match was not fully kept, and that is recorded as a deviation.
 
 **Broke / Fixed:** The registered evaluator check reads 400 games and searches one move per game, so it cannot reach the 360 searches per side of the plan. The rest of the PGN was checked too, which gives 374 and 373, and the validity of the match depends on that addition. A plan that asks for a number of searches per side should name twice as many games. Another development session ran on the host in the last 18 minutes of the match. It left mean CPU and search depth unchanged, but the lock does not keep out work that does not use it. The independent review had no blocking finding, and its four material findings were about the wording, a local helper script and the architecture record. All are resolved. The replay of the adjudications showed that Cute Chess counts the draw rule anew from every capture and pawn move. With that, all 475 adjudications follow the registered rules exactly.
 

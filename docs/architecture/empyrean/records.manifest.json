@@ -256,7 +256,7 @@
     },
     {
       "path": "docs/engineering/investigations/2026-12-21-vnue-v2-stage-b.md",
-      "sha256": "b3e521b8ce5b4bc2291ae85c5677b60087d5724933af537826bd302dc1118cae",
+      "sha256": "71aee5df5bbb528e4f85da4c5ca976b92cef93e04f8569efc43532be78c9ae3d",
       "provides": "The second network format, its qualification and its match",
       "use": "transcribed"
     },
@@ -274,7 +274,7 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.json",
-      "sha256": "ba355aa539651a75530c8231420e418870d65a9c6ab3ecf9a3ab8cabf97fc339"
+      "sha256": "f1d0785cf5f0b7e61ef8c2709b29e6c54b2c8c93f93bbc2ea67d80769f7fb03a"
     },
     {
       "path": "docs/architecture/empyrean/deck/slides.html",
@@ -288,11 +288,11 @@
   "outputs": [
     {
       "path": "docs/architecture/empyrean/benchmark-report.html",
-      "sha256": "58c2b87118c926cd57b914b4c38aea38bff09cfd7aead998ed7e003e5f7d72be"
+      "sha256": "ce295d04a51a31a14f07a12cf3b5732b04a7e5b6cbbe363e00989f21f1c585a8"
     },
     {
       "path": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-      "sha256": "733223c3730ad61f53f663ab887d68223f23bdfedc153f523063930b710f5719"
+      "sha256": "db63e36710259aa44baed32de27f93acec8e8c7bec78f286a5d4004f7db4c9ae"
     },
     {
       "path": "docs/architecture/empyrean/figures/fig-f0-why.svg",
@@ -372,12 +372,12 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.svg",
-      "sha256": "5eac05c2eac42bd422448764f88bfdd8a7b77e8d919279d34e3688fb409cd79a"
+      "sha256": "1fd8d510b95dffbbab35c6d05988e2a6411158a42c97e9fef74c48677f870e1a"
     }
   ],
   "pdf": {
     "source": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-    "source_sha256": "733223c3730ad61f53f663ab887d68223f23bdfedc153f523063930b710f5719",
+    "source_sha256": "db63e36710259aa44baed32de27f93acec8e8c7bec78f286a5d4004f7db4c9ae",
     "chromium": "Google Chrome for Testing 151.0.7922.34",
     "pages": 24,
     "file": "docs/architecture/empyrean/empyrean-research-and-results.pdf"
