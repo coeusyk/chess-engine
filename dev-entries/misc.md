@@ -368,9 +368,11 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - **Performance wording.** The agent definitions still spoke of NPS gates and rejected every WSL figure. They now match `CLAUDE.md`: time to a fixed depth on native Windows is the gate, NPS is diagnostic, and relative comparisons on qualified WSL2 are allowed.
 - **NNUE architecture.** The `nnue-architect` agent advises. The primary session owns the decision, the interface contracts and the integration.
 - **Commit footer.** The template uses a plain hyphen, and `Phase: none` where no phase applies, which is what recent commits already do.
-- **Releases.** The naming form and the release card were enforced by the release workflow but not written in `CLAUDE.md`. They have a section now.
+- **Releases.** `CLAUDE.md` has a section for them now. The release workflow enforces one part: it needs the card JSON and builds the release name from its title. Rendering the SVG and putting the pinned card image at the top of the body are preparation steps that nothing checks.
 - **Section numbers stay.** Tools and tests cite sections of `CLAUDE.md` by number, so the new section is added at the end. The edited files refer to sections by name.
 
-**Broke / Fixed:** The two skills cited sections of `CLAUDE.md` that had since been renumbered.
+**Broke / Fixed:** The two skills cited sections of `CLAUDE.md` that had since been renumbered. All 26 links in `dev-entries/README.md` pointed one folder too deep and now resolve.
+
+**Review:** One independent review by Codex (GPT-6.2 Sol, medium effort, confirmed from the session record) returned "do not merge" with seven findings, all confirmed. Its blocking finding was in the owner's private configuration, where the archive deletion rule contradicted the ban on deleting unmerged branches. That and the other findings are corrected. No second review was run.
 
 **Measurements:** None.

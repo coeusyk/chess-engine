@@ -175,9 +175,8 @@ sake. Write the complete thing: every task, every "do not," every open question,
 its rationale. The issue tracker, the commit history and the dev entries are the project's record of
 what was decided and why, and cutting them short destroys that record. This does not license padding.
 
-A PR description is a concise, reviewer-oriented summary instead: what changed and why, what was
-verified with its result, and the real risks or open questions. Link to the issue, dev entry, commit or
-evidence document that holds the detail.
+A PR description is a concise, reviewer-oriented summary that links to those records instead of
+repeating them.
 
 ## 11. Initiative names and issue artifacts
 
