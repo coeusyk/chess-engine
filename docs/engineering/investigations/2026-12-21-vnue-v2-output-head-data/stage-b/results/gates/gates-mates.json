@@ -1,0 +1,129 @@
+{
+  "total_positions": 1000,
+  "removed_real_shorter_mates": [],
+  "active_positions": 1000,
+  "baseline": "s512_base.nnue",
+  "baseline_solved": 992,
+  "baseline_false_mates": [],
+  "candidates": {
+    "s_screlu_ob8.nnue": {
+      "solved": 990,
+      "delta_vs_baseline": -2,
+      "discordant_baseline_only_b": 2,
+      "discordant_candidate_only_c": 0,
+      "mcnemar_onesided_p": 0.25,
+      "false_mates": [],
+      "unproven_alts_count": 10,
+      "unproven_alts": [
+        {
+          "id": "bm-M4-021-A",
+          "m": 4,
+          "move": "e3e4",
+          "solution": "g6h6",
+          "score": [
+            "cp",
+            -553
+          ]
+        },
+        {
+          "id": "bm-M5-018-A",
+          "m": 5,
+          "move": "c6d5",
+          "solution": "g4f3",
+          "score": [
+            "cp",
+            -56
+          ]
+        },
+        {
+          "id": "bm-M5-046-A",
+          "m": 5,
+          "move": "d1h5",
+          "solution": "h1h8",
+          "score": [
+            "cp",
+            0
+          ]
+        },
+        {
+          "id": "bm-M5-082-A",
+          "m": 5,
+          "move": "c2c3",
+          "solution": "h3h8",
+          "score": [
+            "cp",
+            -154
+          ]
+        },
+        {
+          "id": "bm-M5-083-A",
+          "m": 5,
+          "move": "g4g5",
+          "solution": "g4h3",
+          "score": [
+            "cp",
+            -167
+          ]
+        },
+        {
+          "id": "bm-M5-096-A",
+          "m": 5,
+          "move": "f3g3",
+          "solution": "f3f5",
+          "score": [
+            "cp",
+            281
+          ]
+        },
+        {
+          "id": "bm-M5-106-A",
+          "m": 5,
+          "move": "g6f7",
+          "solution": "d4e5",
+          "score": [
+            "cp",
+            -74
+          ]
+        },
+        {
+          "id": "bm-M5-178-A",
+          "m": 5,
+          "move": "c2d3",
+          "solution": "h5g6",
+          "score": [
+            "cp",
+            133
+          ]
+        },
+        {
+          "id": "bm-M5-204-A",
+          "m": 5,
+          "move": "f4h4",
+          "solution": "h7g6",
+          "score": [
+            "cp",
+            -43
+          ]
+        },
+        {
+          "id": "bm-M5-247-A",
+          "m": 5,
+          "move": "h3h7",
+          "solution": "h3h8",
+          "score": [
+            "cp",
+            89
+          ]
+        }
+      ],
+      "short_mate_rechecks": [],
+      "short_mates_still_unsolved": [],
+      "gates": {
+        "reported_mates_pass": true,
+        "mates_solved_pass": true,
+        "short_mates_pass": true
+      },
+      "all_mate_gates_pass": true
+    }
+  }
+}
