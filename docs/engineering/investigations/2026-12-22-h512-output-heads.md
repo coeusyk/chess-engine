@@ -19,7 +19,7 @@ Four heads (CReLU or SCReLU, one or eight material-count outputs) at H=512 in tw
 
 | Run | Head | Seed | Training time | `quantised.bin`, SHA-256 | Error on the holdout | Fitted scale |
 |---|---|---:|---:|---|---:|---:|
-| `s512_base`, existing | CReLU, 1 | 20261222 | 899 s | `11cd77397a35...` | 0.006738 | 448 |
+| `s512_base`, existing | CReLU, 1 | 20261222 | 898.5 s | `11cd77397a35...` | 0.006738 | 448 |
 | `h512_s8_a` | SCReLU, 8 | 20261222 | 1,094 s | `3ff002146fa7...` | 0.006451 | 451 |
 | `h512_c8_a` | CReLU, 8 | 20261222 | 874 s | `099cac1c58c8...` | 0.006605 | 451 |
 | `h512_s1_a` | SCReLU, 1 | 20261222 | 906 s | `ce4be9f71eee...` | 0.006531 | 452 |
@@ -50,7 +50,9 @@ The run noise is 0.12 points (limit 0.35).
 | Eight outputs, main effect | -1.44 | -1.71 to -1.18 |
 | Interaction | +0.71 | +0.18 to +1.25 |
 
-The interaction is positive: together the two changes give less than their sum. The sizes are close to those at H=256 (-2.7, -1.8, and -4.1 for both), so on this set the wider layer has not made the new head superfluous. Eight outputs help mostly where few pieces are left (-7.7 and -7.1 percent with 2 to 5 pieces for the CReLU network, about 0 with 22 or more), and SCReLU helps at every piece count.
+The interaction is positive: together the two changes give less than their sum. All sizes are close to those of stage A at H=256, where the heads stood at -1.8, -2.7 and -4.1 against the control, with main effects of -2.5 and -1.6 and an interaction of +0.4. So on this set the wider layer has not made the new head superfluous. Eight outputs help mostly where few pieces are left. For the CReLU network they give -7.7 and -7.1 percent with 2 to 5 pieces, and between -1.3 and +0.4 with 22 or more. SCReLU helps at every piece count.
+
+The formula of the intervals leaves out that the noise of d shrinks with the error itself, which makes them up to 4 percent too wide here.
 
 ## 4. Fresh positions
 
@@ -65,13 +67,13 @@ Each cell is d with its 95 percent interval from the positions (by opening for t
 | SCReLU, 8 | `h512-general` | -0.65 (-1.40 to +0.09) | -2.55 (-3.51 to -1.58) | +1.24 (+0.22 to +2.25) |
 | | `h512-games` | -0.76 (-1.51 to -0.01) | -1.16 (-2.16 to -0.16) | -0.35 (-1.31 to +0.61) |
 
-**The seeds matter more here than the heads.** The calculation of the noise check, applied to these sets after the result was known (`describe.py`, not part of the rule), gives a run noise of 1.53 points on the puzzle set and 0.52 on the set from games, against 0.12 on the holdout. The two CReLU networks with one output, which differ only in their seed, are 2.74 percent apart on the puzzle set. With this noise the interval of every head includes 0 on both sets. For `h512_s8` on both sets together it runs from -3.9 to +2.5.
+**The seeds matter more here than the heads.** The calculation of the noise check, applied to these sets after the result was known (`describe.py`, not part of the rule), gives a run noise of 1.53 points on the puzzle set and 0.52 on the set from games, against 0.12 on the holdout. The two CReLU networks with one output, which differ only in seed and data order, are 2.74 percent apart on the puzzle set. With this noise the interval of every head includes 0 on both sets. For `h512_s8` on both sets together it runs from -3.9 to +2.5.
 
 Two consequences:
 - `s512_base` is the weaker of the two controls on the puzzle set. Part of the advantage of the block A networks there comes from the control. For a match this advantage still counts, because `s512_base` is the opponent, but it is no evidence for the head.
 - The plan blamed the poor general set of stage A on its size. That was only half right. 30,000 positions brought the sampling error down to about 0.5 percent as expected, but the seed noise on this kind of position is about as large as in stage A (1.5 against 1.4 points). More positions would not help. Only more seeds, or games, can say more.
 
-On the positions of `h512-games` whose best move is quiet, the nominated heads are better than the control in both blocks (-2.3 and -4.0 percent for SCReLU with one output, -2.4 and -4.9 with eight). On the quiet positions of the puzzle set they are better in block A only. These are two of several possible views on the data, and they decide nothing.
+On the positions of `h512-games` whose best move is quiet, the nominated heads are better than the control in both blocks (-2.3 and -4.0 percent for SCReLU with one output, -2.4 and -4.9 with eight). On the quiet positions of the puzzle set they are better in block A only. These are two of several possible views on the data, chosen among subsets and without an allowance for the seeds. They decide nothing.
 
 ## 5. Endgame classification
 
@@ -117,7 +119,7 @@ Only one class is worse than the control in both blocks for any head: KBBK with 
 
 The two passing heads are 1.1 points apart on the holdout, more than the 0.3 that count as equal, so the lower one comes first. The networks are those of block A, as fixed before the training.
 
-**Range of the scores.** Version 2 of the format limits scores to 30,000 cp. The largest score on the holdout is 4,451 cp for any of the eight networks. The bound from the weights alone, with every neuron at its maximum, is far higher (up to 173,000 cp), as it is for `s512_base` (116,000).
+**Range of the scores.** Version 2 of the format limits scores to 30,000 cp. The largest score on the holdout is 4,451 cp for any of the eight networks. A bound from the weights alone, with every neuron at its maximum and without the output bias, is far higher (up to 173,000 cp), as it is for `s512_base` (116,000).
 
 ## 7. Limits
 
@@ -134,7 +136,10 @@ The two passing heads are 1.1 points apart on the holdout, more than the 0.3 tha
 3. The labels took 0.99 processor hours instead of the 0.7 of the trial.
 4. `describe.py` was written after the result was known. It adds the seed noise on the confirmation sets and changes no decision.
 
-No frozen file changed after `c9cb7ae6`, and no run was repeated.
+5. The plan gives the endgame noise of H=256 as 1.1 points, the spread between two seeds of a head. The calculation of the noise check gives 1.2. With that value an equally good head fails the limit by chance in 1.8 percent of cases for both blocks and in 7.0 percent for one network, instead of 1.2 and 5.6. The limit stays as registered, and no head came near it.
+6. The cutter of the small sets stopped once before the freeze, on the missing mates in 5, and ran again after the change of point 2.
+
+Sections 2 to 10 of the plan, the protocol, the sets and the tools have not changed since `c9cb7ae6`. No training run was repeated.
 
 ## 9. Costs
 
@@ -151,7 +156,13 @@ No frozen file changed after `c9cb7ae6`, and no run was repeated.
 
 Checkpoints, logs and the two large sets are in `../vex-nnue-work/h512-heads/`. The final checkpoints, records, logs and sets have a second copy on another drive, compared by checksum. `results/not-committed.SHA256SUMS` has the hashes of what is not in the repository. No network has been published or named.
 
-## 11. Recommended next decision
+## 11. Independent review
+
+One read-only review of commit `3fd0fbce` by Gemini Helium at high effort, in a new session with the primary files. It found nothing blocking and nothing material. By its own calculation it reproduced all holdout figures, the noise, the effects with their intervals, the rule for each head, the comparison with stage A, the budgets, the order of commits and runs, and the uniqueness of the three committed sets. It confirmed that no frozen file changed.
+
+Its seven minor findings were about wording and precision. All are resolved in this record: H=256 values of the wrong kind beside the main effects, the wording for positions with many pieces, the missing word about the bias, the width of the intervals, the note on the quiet positions, the repeated start of the set cutter, and the endgame noise of the plan (point 5 above). The review could not check the two large sets, the training files, the checkpoints and the intervals on the fresh sets from the raw positions, because these are not in the repository. For them the checks of `protocol.md` stand alone.
+
+## 12. Recommended next decision
 
 **Authorize Task 4 for the two nominated networks, and nothing after it.** Offline measurement has reached its limit here: the holdout is clear but exposed, and the fresh sets are dominated by seed noise. Only games can show whether the head is worth anything in play at this width. Task 4 comes before that and is cheap. It checks integer parity, the accumulators, memory, false mates, solved mates and kept endgame results with the engine jar that is already qualified, and it measures the unknown that could make a match pointless: what the SCReLU head costs per node at H=512 (limit 5 percent).
 

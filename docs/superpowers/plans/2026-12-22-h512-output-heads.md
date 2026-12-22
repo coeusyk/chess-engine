@@ -290,7 +290,7 @@ Research advancement is not production qualification. Even an accepted network l
   - Task 2, done: three runs, best d -4.26 against the limit of -0.7, so block B was trained (`b8f2961b`).
   - Task 3, done: four runs, noise 0.12, `h512_s8_a` and `h512_s1_a` nominated. Record: `docs/engineering/investigations/2026-12-22-h512-output-heads.md`.
 - **Outstanding work and next action:** the owner's decision about Task 4.
-- **Integrated verification and final review status:** independent review pending.
+- **Integrated verification and final review status:** one independent review of `3fd0fbce` (Gemini Helium, high effort), nothing blocking and nothing material, seven minor findings resolved in the record.
 
 ## 14. What revision 2 changed
 

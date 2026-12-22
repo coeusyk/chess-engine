@@ -607,4 +607,5 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - Holdout, mean of both blocks against the control: eight outputs -1.80 percent, SCReLU -2.99, both -4.08. Run noise 0.12 points. Interaction +0.71 (0.18 to 1.25, exploratory).
 - Fresh sets, both together: +0.91, -0.73 and -0.71 percent, with a run noise of 1.01 points.
 - Endgame classification: every head above its control in both blocks, by 0.8 to 3.6 points.
-- Cost: 1.89 of 2.5 GPU hours and 1.17 of 4 processor hours. No run was repeated.
+- Cost: 1.89 of 2.5 GPU hours and 1.17 of 4 processor hours. No training run was repeated.
+- One independent review (Gemini Helium, high effort): nothing blocking or material, seven minor findings resolved.
