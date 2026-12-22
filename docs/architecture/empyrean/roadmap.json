@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-21",
+  "as_of": "2026-12-22",
   "sub": "Completed research, the completed first-generation milestone, the active work and future research that is not committed. Statuses as of 2026-12-22.",
   "footer": "Classical remains the default evaluator. Empyrean I is an optional evaluator in Vex {{rel.tag}}, selected with EvalType=NNUE. The tactical gate and the peak-memory rule failed as registered and stay failed: the owner accepted the memory cost and the known tactical weaknesses ({{ap.m60}}, {{ap.src3}}) for optional use only, and did not approve the proposed replacement tactical thresholds. The Elo figures of the earlier matches are self-play against Classical and are not measurements against other engines. The V8 candidate was measured in three matches, one self-play and two against external engines, and those waive no failed gate. The decision for Empyrean I is final: optional, with Classical as the default. A later network needs its own decision. Nothing in the last column has a date, an issue or an owner.",
   "columns": [

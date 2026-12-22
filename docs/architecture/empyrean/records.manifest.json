@@ -274,7 +274,7 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.json",
-      "sha256": "06d27ba06f00ee08d9d8d51d5c02d76716f56cabc810d7c56d7c820f12dbbff3"
+      "sha256": "ba355aa539651a75530c8231420e418870d65a9c6ab3ecf9a3ab8cabf97fc339"
     },
     {
       "path": "docs/architecture/empyrean/deck/slides.html",
@@ -372,7 +372,7 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.svg",
-      "sha256": "3d15973500cf1a0459ac432679794f5456baaf22b3d5fe0a2a5283b0a942ee33"
+      "sha256": "5eac05c2eac42bd422448764f88bfdd8a7b77e8d919279d34e3688fb409cd79a"
     }
   ],
   "pdf": {
