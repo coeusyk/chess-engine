@@ -21,7 +21,7 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 
 - #562, qualification of the H=512 and the reseeded H=256 network against Empyrean I (completed 2026-12-21; `s512_base` accepted as the competitive research incumbent, `s0a` not played under stopping condition 9). Plan: `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`.
 - #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`, which stays the research incumbent; the engine change #572 stays unmerged, because no accepted network needs version 2 of the format). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
-- #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (approved 2026-12-22 up to the offline selection, at most 2.5 GPU hours; engine checks and matches are not approved). Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
+- #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (offline part completed 2026-12-22: `h512_s8_a` and `h512_s1_a` nominated, clear on the holdout and not confirmed across seeds on fresh positions; engine checks and matches are not approved, and `s512_base` stays the research incumbent). Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
 
 **Boundaries.** The approvals stay as they are in the three plans. Opening the phase authorizes no training, match or release.
 
@@ -589,3 +589,22 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - 742 games in 30 minutes. The lock was requested at `2026-12-22T16:53:13Z`, the match started after the host check at `16:53:44Z`, and the lock was released at `17:23:51Z`: 197 wins, 248 losses, 297 draws, score 0.4656, draw rate 0.4003, LLR -2.971 against a bound of -2.944. 370 complete pairs, variance ratio 0.9944. Descriptive Elo -23.9, interval from the pairs -43.0 to -4.2, not corrected for the sequential stop.
 - No crash, disconnect, illegal move or loss on time. 474 of 475 adjudications confirmed and one win of `s_screlu_ob8` judged a draw, which gives a corrected LLR of -3.026. Each side reproduced 98.7 percent of its scores with its own network, and the other network at most 2.1 percent.
 - Host: mean CPU 1.5 percent and 16,386 MiB free before the start, at least 8,624 MiB free during the match, no swapping.
+
+### [2026-12-22] Output heads at H=512: two networks nominated offline, with weak support on fresh positions (Synapse #405 / #575)
+
+**Built:** a 2 x 2 comparison of CReLU and SCReLU with one and eight material-count outputs at H=512, in two blocks of seed and data order, with `s512_base` as the control of the first. Seven new networks, five fresh position sets, and the evaluation with its selection rule, frozen in `c9cb7ae6` before the first run. Record: `docs/engineering/investigations/2026-12-22-h512-output-heads.md`. No engine code changed, and no game was played.
+
+**Decisions Made:**
+- **The frozen rule nominates `h512_s8_a` (SCReLU, eight outputs) first and `h512_s1_a` (SCReLU, one output) second.** CReLU with eight outputs fails the confirmation. The networks that could play are those of the first block, fixed before the training.
+- **The support is uneven, and that is part of the result.** On the holdout all heads are better in both blocks, by 1.8 to 4.1 percent. On fresh puzzle positions all three are worse than their control in the second block. The nominated heads pass through the first block.
+- **The network that plays has to pass on its own.** The owner asked for this before the freeze, so that a good second seed cannot hide a weak candidate. Here it changed nothing: both candidates pass alone.
+- **Intervals on the set from games are computed by opening.** The 30,000 positions come from different games, but these start from only 14,300 openings.
+- **Recommended next: the engine checks of Task 4 for both networks,** as a decision of its own. Nothing was started. `s512_base` stays the research incumbent.
+
+**Broke / Fixed:** The plan blamed the poor general set of stage A on its size. With ten times the positions the sampling error fell to 0.5 percent as expected, but the variation between seeds on puzzle positions stayed at 1.5 points. A larger set does not help against that, and a later plan should not rely on such a set with two seeds. Bucket 18 had only 136 usable mates in 5, so the unused gate set has 288 of each shorter length. A draft of the record counted KPPK among the endings that Classical scores. The code says otherwise, and the text was corrected before it was committed.
+
+**Measurements:**
+- Holdout, mean of both blocks against the control: eight outputs -1.80 percent, SCReLU -2.99, both -4.08. Run noise 0.12 points. Interaction +0.71 (0.18 to 1.25, exploratory).
+- Fresh sets, both together: +0.91, -0.73 and -0.71 percent, with a run noise of 1.01 points.
+- Endgame classification: every head above its control in both blocks, by 0.8 to 3.6 points.
+- Cost: 1.89 of 2.5 GPU hours and 1.17 of 4 processor hours. No run was repeated.

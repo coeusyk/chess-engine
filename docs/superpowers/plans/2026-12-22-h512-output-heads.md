@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to carry out this plan task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** revision 2, 2026-12-22. Approved in principle by the owner on 2026-12-22 with four corrections, which this revision contains (section 14). The approval covers Tasks 1 to 3 and nothing after them. Phase 25, under Synapse (#405), tracked in #575. It follows #563, whose challenger was rejected.
+**Status:** revision 2, 2026-12-22. Approved in principle by the owner on 2026-12-22 with four corrections, which this revision contains (section 14). The approval covers Tasks 1 to 3 and nothing after them. Tasks 1 to 3 are done, and Task 4 needs its own authorization. Phase 25, under Synapse (#405), tracked in #575. It follows #563, whose challenger was rejected.
 
 **Goal:** Find out whether SCReLU, eight material-count output buckets, or both make a 512-wide network stronger than `s512_base`, with the width held constant.
 
@@ -285,9 +285,12 @@ Research advancement is not production qualification. Even an accepted network l
 ## 13. Execution record
 
 - **Approved revision and approval reference:** revision 2, on the owner's approval of 2026-12-22 (in principle, with the corrections of section 14). Tasks 1 to 3 only, at most seven full training runs, 2.5 GPU hours, 4 processor hours and six hours of wall-clock time.
-- **Slice progress and verification evidence:** see `protocol.md` for the freeze. Results follow in the record of the investigation.
-- **Outstanding work and next action:** Task 2, after the freeze.
-- **Integrated verification and final review status:** not started.
+- **Slice progress and verification evidence:** sections 2 to 10 are unchanged since the freeze in `c9cb7ae6`, so the boxes of Tasks 2 and 3 are not ticked there.
+  - Task 1, done: `protocol.md`, section 3.
+  - Task 2, done: three runs, best d -4.26 against the limit of -0.7, so block B was trained (`b8f2961b`).
+  - Task 3, done: four runs, noise 0.12, `h512_s8_a` and `h512_s1_a` nominated. Record: `docs/engineering/investigations/2026-12-22-h512-output-heads.md`.
+- **Outstanding work and next action:** the owner's decision about Task 4.
+- **Integrated verification and final review status:** independent review pending.
 
 ## 14. What revision 2 changed
 

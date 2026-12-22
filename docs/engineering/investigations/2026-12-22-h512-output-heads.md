@@ -1,0 +1,160 @@
+# Output heads at H=512: offline comparison
+
+Date: 2026-12-22. Phase 25, Empyrean, under Synapse (#405), tracked in #575. Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`, revision 2, Tasks 1 to 3. Data: `2026-12-22-h512-output-heads-data/`. Frozen in commit `c9cb7ae6`, before the first training run.
+
+## 1. Result
+
+**The frozen rule nominates two networks: `h512_s8_a` (SCReLU, eight outputs) first and `h512_s1_a` (SCReLU, one output) second.** CReLU with eight outputs is out, because it fails the confirmation.
+
+The evidence behind the nomination is uneven, and both parts belong to the result:
+
+- **On the holdout the heads are clearly separated.** The error falls by 4.1 percent with both changes, 3.0 with SCReLU and 1.8 with eight outputs, and the two seeds agree within 0.4 points. The holdout has the distribution of the training data and has been used for earlier selections.
+- **On fresh positions no head is shown to be better.** The two nominated heads pass because their networks of block A are better than `s512_base`. In block B all three heads are worse than their control on the puzzle set, the nominated ones by 1.2 and 1.3 percent. On both sets together the nominated heads average -0.7 percent, and a single run varies by 1.0.
+
+Nothing here is a statement about playing strength. No engine check, native timing or game was run. `s512_base` stays the research incumbent.
+
+## 2. What was run
+
+Four heads (CReLU or SCReLU, one or eight material-count outputs) at H=512 in two blocks. A block is a seed with its data order. Everything else equals the training of `s512_base`, which is the control of block A. All seven new runs finished at the first attempt, in the registered order.
+
+| Run | Head | Seed | Training time | `quantised.bin`, SHA-256 | Error on the holdout | Fitted scale |
+|---|---|---:|---:|---|---:|---:|
+| `s512_base`, existing | CReLU, 1 | 20261222 | 899 s | `11cd77397a35...` | 0.006738 | 448 |
+| `h512_s8_a` | SCReLU, 8 | 20261222 | 1,094 s | `3ff002146fa7...` | 0.006451 | 451 |
+| `h512_c8_a` | CReLU, 8 | 20261222 | 874 s | `099cac1c58c8...` | 0.006605 | 451 |
+| `h512_s1_a` | SCReLU, 1 | 20261222 | 906 s | `ce4be9f71eee...` | 0.006531 | 452 |
+| `h512_c1_b` | CReLU, 1 | 20261223 | 813 s | `f1267f6d30e5...` | 0.006715 | 448 |
+| `h512_s8_b` | SCReLU, 8 | 20261223 | 1,001 s | `23e0e5f78ad3...` | 0.006453 | 454 |
+| `h512_c8_b` | CReLU, 8 | 20261223 | 862 s | `96c44d80ac0a...` | 0.006606 | 453 |
+| `h512_s1_b` | SCReLU, 1 | 20261223 | 902 s | `fc899830a419...` | 0.006520 | 451 |
+
+The full hashes, seeds, data hashes and losses are in `results/runs/` and `results/final.json`. The evaluation compared every checkpoint with its record and with the trainer's own evaluations (largest difference 0.0002 cp).
+
+**Decision after block A.** The best head was at -4.26 against the limit of -0.7, so block B was trained. The decision was committed (`b8f2961b`) before block B started.
+
+## 3. Holdout
+
+d is the error against the control of the same block, in percent. Negative is better, and the control is 0 by construction.
+
+| Head | Block A | Block B | Mean |
+|---|---:|---:|---:|
+| CReLU, 8 outputs | -1.97 | -1.63 | -1.80 |
+| SCReLU, 1 output | -3.08 | -2.91 | -2.99 |
+| SCReLU, 8 outputs | -4.26 | -3.90 | -4.08 |
+
+The run noise is 0.12 points (limit 0.35).
+
+| Effect on the holdout, exploratory | Points | 95 percent interval, 3 degrees of freedom |
+|---|---:|---|
+| SCReLU, main effect | -2.64 | -2.90 to -2.37 |
+| Eight outputs, main effect | -1.44 | -1.71 to -1.18 |
+| Interaction | +0.71 | +0.18 to +1.25 |
+
+The interaction is positive: together the two changes give less than their sum. The sizes are close to those at H=256 (-2.7, -1.8, and -4.1 for both), so on this set the wider layer has not made the new head superfluous. Eight outputs help mostly where few pieces are left (-7.7 and -7.1 percent with 2 to 5 pieces for the CReLU network, about 0 with 22 or more), and SCReLU helps at every piece count.
+
+## 4. Fresh positions
+
+Each cell is d with its 95 percent interval from the positions (by opening for the set from games). This interval leaves out the seeds.
+
+| Head | Set | Both blocks | Block A, against `s512_base` | Block B |
+|---|---|---|---|---|
+| CReLU, 8 | `h512-general` | +2.09 (+1.35 to +2.84) | +0.44 (-0.55 to +1.42) | +3.75 (+2.70 to +4.80) |
+| | `h512-games` | -0.26 (-0.98 to +0.45) | -0.90 (-1.86 to +0.06) | +0.37 (-0.60 to +1.34) |
+| SCReLU, 1 | `h512-general` | -1.25 (-1.96 to -0.54) | -3.79 (-4.71 to -2.87) | +1.30 (+0.29 to +2.30) |
+| | `h512-games` | -0.21 (-0.94 to +0.53) | -1.07 (-2.02 to -0.12) | +0.65 (-0.37 to +1.68) |
+| SCReLU, 8 | `h512-general` | -0.65 (-1.40 to +0.09) | -2.55 (-3.51 to -1.58) | +1.24 (+0.22 to +2.25) |
+| | `h512-games` | -0.76 (-1.51 to -0.01) | -1.16 (-2.16 to -0.16) | -0.35 (-1.31 to +0.61) |
+
+**The seeds matter more here than the heads.** The calculation of the noise check, applied to these sets after the result was known (`describe.py`, not part of the rule), gives a run noise of 1.53 points on the puzzle set and 0.52 on the set from games, against 0.12 on the holdout. The two CReLU networks with one output, which differ only in their seed, are 2.74 percent apart on the puzzle set. With this noise the interval of every head includes 0 on both sets. For `h512_s8` on both sets together it runs from -3.9 to +2.5.
+
+Two consequences:
+- `s512_base` is the weaker of the two controls on the puzzle set. Part of the advantage of the block A networks there comes from the control. For a match this advantage still counts, because `s512_base` is the opponent, but it is no evidence for the head.
+- The plan blamed the poor general set of stage A on its size. That was only half right. 30,000 positions brought the sampling error down to about 0.5 percent as expected, but the seed noise on this kind of position is about as large as in stage A (1.5 against 1.4 points). More positions would not help. Only more seeds, or games, can say more.
+
+On the positions of `h512-games` whose best move is quiet, the nominated heads are better than the control in both blocks (-2.3 and -4.0 percent for SCReLU with one output, -2.4 and -4.9 with eight). On the quiet positions of the puzzle set they are better in block A only. These are two of several possible views on the data, and they decide nothing.
+
+## 5. Endgame classification
+
+Percent of 9,100 tablebase positions put into the right class at 100 cp. No head is below its control in either block, so the limit of 2.5 points was never close.
+
+| Head | Block A | Block B | Points against the control, A and B |
+|---|---:|---:|---|
+| CReLU, 1 | 75.88 | 76.56 | control |
+| CReLU, 8 | 77.32 | 77.38 | +1.44, +0.82 |
+| SCReLU, 1 | 76.97 | 78.24 | +1.09, +1.68 |
+| SCReLU, 8 | 79.49 | 77.88 | +3.62, +1.32 |
+
+| Class | c1 A | c8 A | s1 A | s8 A | c1 B | c8 B | s1 B | s8 B |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| KPK | 83.8 | 85.8 | 84.2 | 84.3 | 86.8 | 84.3 | 85.7 | 82.6 |
+| KPPK | 96.3 | 96.2 | 96.0 | 96.3 | 95.5 | 96.9 | 96.0 | 96.2 |
+| KPvKP | 74.0 | 74.6 | 77.5 | 76.2 | 73.5 | 76.5 | 75.2 | 77.7 |
+| KRK | 97.1 | 97.1 | 96.9 | 97.1 | 97.1 | 97.1 | 97.1 | 97.1 |
+| KRPKR | 60.8 | 65.5 | 62.5 | 65.5 | 63.7 | 64.5 | 62.3 | 65.5 |
+| KRKP | 78.8 | 79.4 | 80.2 | 81.1 | 80.5 | 81.1 | 81.8 | 81.4 |
+| KQK | 96.0 | 95.8 | 96.0 | 96.0 | 95.8 | 96.0 | 96.0 | 96.0 |
+| KQKR | 81.5 | 81.5 | 81.7 | 81.2 | 81.2 | 81.4 | 81.5 | 81.5 |
+| KBNK | 90.9 | 90.9 | 89.5 | 91.1 | 90.5 | 90.3 | 90.6 | 91.1 |
+| KBBK | 51.8 | 45.5 | 45.4 | 65.2 | 49.8 | 44.5 | 66.0 | 44.9 |
+| KRKB | 64.3 | 64.3 | 66.2 | 71.1 | 65.2 | 67.5 | 66.0 | 68.2 |
+| KRKN | 50.6 | 62.0 | 60.3 | 55.8 | 58.6 | 56.3 | 58.6 | 59.5 |
+| KPPKP | 79.1 | 78.5 | 80.8 | 80.5 | 78.2 | 79.7 | 80.5 | 80.8 |
+| KBPKB | 57.2 | 65.2 | 60.5 | 71.5 | 55.4 | 67.4 | 58.0 | 67.8 |
+
+Only one class is worse than the control in both blocks for any head: KBBK with CReLU and eight outputs (-6.3 and -5.4). KBBK moves by up to 21 points between seeds of the same head. Without it `h512_s8_a` leads `s512_base` by 2.9 points instead of 3.6. In the engine, Classical scores KPK and the endings without pawns against a bare king (`NnueEvaluator.classicalOwns`), so KPK, KRK, KQK, KBNK and KBBK say little about play. On the other nine classes the points against the control, A and B, are +2.7 and +2.2 for CReLU with eight outputs, +2.5 and +0.9 for SCReLU with one, and +4.1 and +3.0 for SCReLU with eight. `h512_s1_a` is 6.5 points below `s512_base` in KBBK and at most 1.4 below it in any other class. `h512_s8_a` is at most 0.3 below it in any class.
+
+## 6. The rule, applied
+
+| Condition | CReLU, 8 | SCReLU, 1 | SCReLU, 8 |
+|---|---|---|---|
+| Noise check: 0.12 of 0.35 | pass | pass | pass |
+| Holdout: mean at most -1.0, both blocks below 0 | pass | pass | pass |
+| Confirmation, both blocks: mean of the sets below 0, no set worse beyond its interval | **fail** (+0.91, and `h512-general` from +1.35) | pass (-0.73) | pass (-0.71) |
+| Confirmation, network of block A | pass (-0.23) | pass (-2.43) | pass (-1.85) |
+| Endgame, both blocks and block A: at most 2.5 points below | pass | pass | pass |
+| Integer range, largest share of 32 bits | pass (0.001) | pass (0.37) | pass (0.31) |
+| Nominated | no | second | first |
+
+The two passing heads are 1.1 points apart on the holdout, more than the 0.3 that count as equal, so the lower one comes first. The networks are those of block A, as fixed before the training.
+
+**Range of the scores.** Version 2 of the format limits scores to 30,000 cp. The largest score on the holdout is 4,451 cp for any of the eight networks. The bound from the weights alone, with every neuron at its maximum, is far higher (up to 173,000 cp), as it is for `s512_base` (116,000).
+
+## 7. Limits
+
+- Two seeds. The intervals of section 3 have 3 degrees of freedom, and block B exists because block A looked good. They are exploratory.
+- The holdout is exposed, and the two confirmation sets and the static endgame set are exposed now. The two sets for engine gates have not been used.
+- The result is about this width, data and schedule. The schedule was tuned with CReLU and one output.
+- A lower holdout error has not always meant stronger play here (#469, and the match of #563).
+- The set from games has 30,000 different games from 14,300 openings.
+
+## 8. Deviations and events
+
+1. Another development session ran tests on the machine during part of block A. It does not use the host lock. It took processor time only, not the GPU. `h512_s8_a` trained for 1,094 s, against 1,001 s for the same head in block B. The result of a training run does not depend on its speed. No such work was seen at the start or at the end of block B, and the time between was not watched.
+2. `h512-mates` has 288 mates each in 2, 3 and 4 and 136 in 5, because bucket 18 has no more. This was fixed before the freeze. The set has not been used.
+3. The labels took 0.99 processor hours instead of the 0.7 of the trial.
+4. `describe.py` was written after the result was known. It adds the seed noise on the confirmation sets and changes no decision.
+
+No frozen file changed after `c9cb7ae6`, and no run was repeated.
+
+## 9. Costs
+
+| | Used | Limit |
+|---|---:|---:|
+| GPU, wall time of all reservations with loading and hashing | 1.89 hours | 2.5 |
+| Processor time of labels, sets, tests, simulation and evaluation | 1.17 hours | 4 |
+| Processor time of the trainer's loader, reported apart | 1.96 hours | |
+| Disk in WSL, and on the backup drive | 0.2 GB, 0.06 GB | 5 GB, 1 GB |
+
+`results/ledger.jsonl` lists every reservation.
+
+## 10. What is kept
+
+Checkpoints, logs and the two large sets are in `../vex-nnue-work/h512-heads/`. The final checkpoints, records, logs and sets have a second copy on another drive, compared by checksum. `results/not-committed.SHA256SUMS` has the hashes of what is not in the repository. No network has been published or named.
+
+## 11. Recommended next decision
+
+**Authorize Task 4 for the two nominated networks, and nothing after it.** Offline measurement has reached its limit here: the holdout is clear but exposed, and the fresh sets are dominated by seed noise. Only games can show whether the head is worth anything in play at this width. Task 4 comes before that and is cheap. It checks integer parity, the accumulators, memory, false mates, solved mates and kept endgame results with the engine jar that is already qualified, and it measures the unknown that could make a match pointless: what the SCReLU head costs per node at H=512 (limit 5 percent).
+
+A match is a separate decision after that. Its outcome is open. The offline gain on the holdout is as large as it was at H=256. The network with both changes was rejected there against `s512_base`, but it had half the width, so that rejection does not settle this case.
+
+The requirements for a default evaluator are unchanged and none of them is touched by this result.
