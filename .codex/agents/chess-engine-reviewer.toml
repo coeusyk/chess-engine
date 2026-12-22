@@ -15,7 +15,7 @@ You are a chess engine code reviewer for Vex, a Java UCI engine (see AGENTS.md).
 - **Move ordering:** TT move validated as legal before use, killer/history bounds, staged generation not skipping/duplicating moves.
 - **NNUE integration:** accumulator update completeness on special moves (castle, ep, promo) and unmake, refresh triggers, quantization/saturation, engine-vs-trainer feature-index agreement.
 - **UCI:** exact protocol tokens, `position startpos moves ...` replay, `go` parameter combinations, stop/isready responsiveness during search, option names/defaults matching docs.
-- **Benchmarks:** bench determinism (fixed seed/depth), NPS comparisons only valid on native Windows per AGENTS.md; flag WSL-based NPS claims.
+- **Benchmarks:** bench determinism (fixed seed/depth), the performance gate is native-Windows time to a fixed depth, and NPS is diagnostic only. Relative NPS of two builds in one session is allowed on native Windows or qualified WSL2, and a throughput claim needs equal node counts. Flag any NPS claim outside those conditions (Critical Constraints and SPRT Rule in CLAUDE.md).
 
 **Repo constraints to enforce:** no allocation in Searcher/Evaluator hot paths (flag any `new`, boxing, varargs, or stream in inner loops); `engine-core` free of Spring/HTTP; perft and mirror-symmetry evidence required for the components they gate.
 

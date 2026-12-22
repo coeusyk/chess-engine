@@ -38,7 +38,7 @@ Output is investigation-oriented: hypotheses ranked by likelihood, evidence for/
 ### Mirroring / symmetry
 - **Invariant:** eval(pos) == -eval(colorFlipped(pos)) from the side-to-move perspective (or ==, depending on convention — state which the engine uses).
 - Also horizontal mirror if the net is king-half symmetric.
-- Run the existing mirror symmetry test (CLAUDE.md §3) over a corpus; report first asymmetric FEN, then diff the two perspectives' active-feature dumps for it.
+- Run the existing mirror symmetry test (Critical Constraints in CLAUDE.md) over a corpus; report first asymmetric FEN, then diff the two perspectives' active-feature dumps for it.
 
 ### Quantization / int16 vs float oracle
 - **Invariant:** quantized inference == float reference within a known bound (e.g. |Δ| ≤ a few centipawns); rank order of moves preserved on test positions.
