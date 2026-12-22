@@ -354,3 +354,25 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - #476: depth 13 bench 4,395,238 nodes with the heuristic and 4,439,253 without it (0.99 percent lower, all 31 positions differ).
 - #490 alone against `aab23b8`: native median time ratio 0.976 over 7 rounds, bench 4,202,593 nodes against 4,439,253, and a 1,000-game screen passed at +22.3 Elo (+5.7 to +38.9). The screen was registered as a regression check and not as a test for a gain.
 - #521: median time ratio 1.024 at equal nodes, 2.0 percent more time per move, 17 changed decisions judged (6 better, 4 worse, 7 level).
+
+### [2026-12-22] Agent instructions reconciled with the current policies
+
+**Built:** Text changes only, in `CLAUDE.md`, the two agent definitions with their Codex copies, and the `trainer-workflow` and `nnue-debug` skills. No engine, tool, test or experiment file changed.
+
+**Decisions Made:**
+
+- **The phase text points to the phase log.** Phase 25 stays active with its scope and exit criteria unchanged. `CLAUDE.md` names the phase, its objective and the current default evaluator, and the Plan section of `phase-25.md` holds the rest. An instruction review had read a checkout 129 commits behind develop and concluded that no phase was active, so `CLAUDE.md` now says to compare with `origin/develop` on an old branch.
+- **Rejected branches.** The archive tag must be on origin and peel to the exact branch tip, and the owner approves each deletion. The standing cleanup of merged branches does not cover unmerged work.
+- **Stashing.** The ban on `git stash` in this repository was only in private notes. It is now in `CLAUDE.md`.
+- **Pull requests** get a concise, reviewer-oriented description with links to the detail. Issues, commit messages and these entries keep the full record. This replaces the rule that every PR body carries everything in full.
+- **Performance wording.** The agent definitions still spoke of NPS gates and rejected every WSL figure. They now match `CLAUDE.md`: time to a fixed depth on native Windows is the gate, NPS is diagnostic, and relative comparisons on qualified WSL2 are allowed.
+- **NNUE architecture.** The `nnue-architect` agent advises. The primary session owns the decision, the interface contracts and the integration.
+- **Commit footer.** The template uses a plain hyphen, and `Phase: none` where no phase applies, which is what recent commits already do.
+- **Releases.** `CLAUDE.md` has a section for them now. The release workflow enforces one part: it needs the card JSON and builds the release name from its title. Rendering the SVG and putting the pinned card image at the top of the body are preparation steps that nothing checks.
+- **Section numbers stay.** Tools and tests cite sections of `CLAUDE.md` by number, so the new section is added at the end. The edited files refer to sections by name.
+
+**Broke / Fixed:** The two skills cited sections of `CLAUDE.md` that had since been renumbered. All 26 links in `dev-entries/README.md` pointed one folder too deep and now resolve.
+
+**Review:** One independent review by Codex (GPT-6.2 Sol, medium effort, confirmed from the session record) returned "do not merge" with seven findings, all confirmed. Its blocking finding was in the owner's private configuration, where the archive deletion rule contradicted the ban on deleting unmerged branches. That and the other findings are corrected. No second review was run.
+
+**Measurements:** None.
