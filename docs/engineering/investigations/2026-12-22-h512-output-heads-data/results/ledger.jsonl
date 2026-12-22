@@ -1,0 +1,21 @@
+{"purpose": "tests", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-22T20:55:38Z", "end_utc": "2026-12-22T20:55:38Z", "wall_s": 0.3, "cpu_s": 1.0, "exit_code": 1}
+{"purpose": "sets: availability and pilot of 1,000 labels", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-22T20:54:01Z", "end_utc": "2026-12-22T20:55:46Z", "wall_s": 107.8, "cpu_s": 125.1, "exit_code": 0}
+{"purpose": "tests", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-22T20:55:49Z", "end_utc": "2026-12-22T20:55:50Z", "wall_s": 1.0, "cpu_s": 1.7, "exit_code": 1}
+{"purpose": "tests", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-22T20:56:05Z", "end_utc": "2026-12-22T20:56:13Z", "wall_s": 8.3, "cpu_s": 8.9, "exit_code": 0}
+{"purpose": "sets: 60,000 labels", "lock": "exclusive", "kind": "cpu", "start_utc": "2026-12-22T20:56:13Z", "end_utc": "2026-12-22T21:07:19Z", "wall_s": 686.3, "cpu_s": 3547.3, "exit_code": 0}
+{"purpose": "simulation of the rule", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-22T21:07:20Z", "end_utc": "2026-12-22T21:07:26Z", "wall_s": 5.7, "cpu_s": 6.3, "exit_code": 0}
+{"purpose": "simulation of the rule", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-22T21:07:36Z", "end_utc": "2026-12-22T21:07:58Z", "wall_s": 21.9, "cpu_s": 22.1, "exit_code": 0}
+{"purpose": "sets: endgame and gate sets", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-22T21:07:20Z", "end_utc": "2026-12-22T21:08:18Z", "wall_s": 60.2, "cpu_s": 58.4, "exit_code": 1}
+{"purpose": "known answers", "lock": "exclusive", "kind": "cpu", "start_utc": "2026-12-22T21:08:19Z", "end_utc": "2026-12-22T21:08:49Z", "wall_s": 31.9, "cpu_s": 120.9, "exit_code": 0}
+{"purpose": "sets: endgame and gate sets, second attempt", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-22T21:08:49Z", "end_utc": "2026-12-22T21:09:41Z", "wall_s": 53.7, "cpu_s": 53.3, "exit_code": 0}
+{"purpose": "sets: verification", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-22T21:09:59Z", "end_utc": "2026-12-22T21:10:18Z", "wall_s": 19.9, "cpu_s": 14.7, "exit_code": 0}
+{"purpose": "monitor test: burst of one thread", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-22T21:10:29Z", "end_utc": "2026-12-22T21:11:27Z", "wall_s": 60.0, "cpu_s": 24.3, "exit_code": 0}
+{"purpose": "tests", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-22T21:11:27Z", "end_utc": "2026-12-22T21:11:35Z", "wall_s": 8.6, "cpu_s": 9.0, "exit_code": 0}
+{"purpose": "smoke superbatches 1 to 1", "lock": "exclusive", "kind": "gpu", "start_utc": "2026-12-22T21:13:40Z", "end_utc": "2026-12-22T21:13:59Z", "wall_s": 20.2, "cpu_s": 18.8, "exit_code": 0}
+{"purpose": "h512_s8_a superbatches 1 to 20", "lock": "exclusive", "kind": "gpu", "start_utc": "2026-12-22T21:14:14Z", "end_utc": "2026-12-22T21:23:42Z", "wall_s": 586.3, "cpu_s": 617.1, "exit_code": 0}
+{"purpose": "h512_s8_a superbatches 21 to 40", "lock": "exclusive", "kind": "gpu", "start_utc": "2026-12-22T21:23:42Z", "end_utc": "2026-12-22T21:32:48Z", "wall_s": 564.1, "cpu_s": 589.7, "exit_code": 0}
+{"purpose": "h512_c8_a superbatches 1 to 20", "lock": "exclusive", "kind": "gpu", "start_utc": "2026-12-22T21:32:48Z", "end_utc": "2026-12-22T21:40:19Z", "wall_s": 465.8, "cpu_s": 482.7, "exit_code": 0}
+{"purpose": "h512_c8_a superbatches 21 to 40", "lock": "exclusive", "kind": "gpu", "start_utc": "2026-12-22T21:40:19Z", "end_utc": "2026-12-22T21:47:40Z", "wall_s": 455.8, "cpu_s": 475.5, "exit_code": 0}
+{"purpose": "h512_s1_a superbatches 1 to 20", "lock": "exclusive", "kind": "gpu", "start_utc": "2026-12-22T21:47:40Z", "end_utc": "2026-12-22T21:55:21Z", "wall_s": 476.6, "cpu_s": 490.3, "exit_code": 0}
+{"purpose": "h512_s1_a superbatches 21 to 40", "lock": "exclusive", "kind": "gpu", "start_utc": "2026-12-22T21:55:21Z", "end_utc": "2026-12-22T22:03:02Z", "wall_s": 476.8, "cpu_s": 490.5, "exit_code": 0}
+{"purpose": "block A on the holdout", "lock": "exclusive", "kind": "cpu", "start_utc": "2026-12-22T22:03:09Z", "end_utc": "2026-12-22T22:03:26Z", "wall_s": 16.7, "cpu_s": 57.3, "exit_code": 0}

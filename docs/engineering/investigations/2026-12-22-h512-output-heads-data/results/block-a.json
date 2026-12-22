@@ -1,0 +1,156 @@
+{
+ "networks": {
+  "s512_base": {
+   "name": "s512_base",
+   "H": 512,
+   "act": "crelu",
+   "ob": 1,
+   "seed": 20261222,
+   "seconds": 898.5,
+   "raw_sha256": "d8dde495ec7fe89e6c0c687f00490bd3738f81d1e738351833678e28e85d1fff",
+   "quantised_sha256": "11cd77397a35acfef720899e468ca553ca4d1b8dc3cb278588cae89d0b7cf36c",
+   "train_sha256": "c4f3daf0ed21edbe16885c007539d4192e33cca8de12990ed631125be3a5435b",
+   "layout_error_cp": 0.00012790784069238725,
+   "scale": 448,
+   "int32": {
+    "largest_half_sum_of_weights": 8320,
+    "share_of_int32": 0.0009879469876121483,
+    "fits": true
+   },
+   "holdout_error": 0.006738056686079392,
+   "holdout_error_fitted_scale": 0.006884679185609184,
+   "holdout_error_by_bucket": [
+    0.017234871915550388,
+    0.01953944673534812,
+    0.011920722744213397,
+    0.008502662369951902,
+    0.007286876271628818,
+    0.00530342744409059,
+    0.0030247498771813082,
+    0.0012009189824989746
+   ],
+   "largest_score_on_holdout_cp": 3111.0,
+   "quantisation": {
+    "mean_abs_cp": 7.16262855102262,
+    "error_float_100k": 0.0066537817202005295,
+    "error_integer_100k": 0.00667152581189437
+   }
+  },
+  "h512_c8_a": {
+   "name": "h512_c8_a",
+   "H": 512,
+   "act": "crelu",
+   "ob": 8,
+   "seed": 20261222,
+   "seconds": 873.6,
+   "raw_sha256": "cb61691726b0c67bd6a6dbcdcd1234ac4946e1e08fcee4ad8d6a1eba8fbfd632",
+   "quantised_sha256": "099cac1c58c88dbf535bab68f6aac34cd4ca98c9ab1e4eae32ad3a051266a1fe",
+   "train_sha256": "c4f3daf0ed21edbe16885c007539d4192e33cca8de12990ed631125be3a5435b",
+   "layout_error_cp": 0.00013207062806941394,
+   "scale": 451,
+   "int32": {
+    "largest_half_sum_of_weights": 8899,
+    "share_of_int32": 0.0010566995484087148,
+    "fits": true
+   },
+   "holdout_error": 0.0066054427031646615,
+   "holdout_error_fitted_scale": 0.0067651868714085125,
+   "holdout_error_by_bucket": [
+    0.01590949192597365,
+    0.018768650225388366,
+    0.011556141326550681,
+    0.008454001349811816,
+    0.0072294213194350875,
+    0.005304388464962217,
+    0.0030116734929742065,
+    0.0011960980618073106
+   ],
+   "largest_score_on_holdout_cp": 3659.0,
+   "quantisation": {
+    "mean_abs_cp": 5.942504100795707,
+    "error_float_100k": 0.006538009132560716,
+    "error_integer_100k": 0.006551634294594551
+   }
+  },
+  "h512_s1_a": {
+   "name": "h512_s1_a",
+   "H": 512,
+   "act": "screlu",
+   "ob": 1,
+   "seed": 20261222,
+   "seconds": 905.7,
+   "raw_sha256": "9b6910f2f70f55febaef9f9b5706c20c7d195dfa38bc70f6ae725441312f1a22",
+   "quantised_sha256": "ce4be9f71eee943ed9cc5166f99e84aaee0eb5eb3e49c839aecd69af5b3f17a3",
+   "train_sha256": "c4f3daf0ed21edbe16885c007539d4192e33cca8de12990ed631125be3a5435b",
+   "layout_error_cp": 0.000182811308491182,
+   "scale": 452,
+   "int32": {
+    "largest_half_sum_of_weights": 11732,
+    "share_of_int32": 0.35524056309612495,
+    "fits": true
+   },
+   "holdout_error": 0.006530607092413707,
+   "holdout_error_fitted_scale": 0.0067007476344384505,
+   "holdout_error_by_bucket": [
+    0.01677577266071495,
+    0.019110348965977627,
+    0.011639230821958804,
+    0.008295507723766051,
+    0.007045962580021223,
+    0.005074584677327194,
+    0.002884517476601665,
+    0.0011424905028050885
+   ],
+   "largest_score_on_holdout_cp": 4292.0,
+   "quantisation": {
+    "mean_abs_cp": 5.485953578348253,
+    "error_float_100k": 0.006454980033665041,
+    "error_integer_100k": 0.006469206902678659
+   }
+  },
+  "h512_s8_a": {
+   "name": "h512_s8_a",
+   "H": 512,
+   "act": "screlu",
+   "ob": 8,
+   "seed": 20261222,
+   "seconds": 1093.5,
+   "raw_sha256": "b935f4a0c6cc5f9405aba02628c78142566e0404d2a9434afd7d2fd95938591c",
+   "quantised_sha256": "3ff002146fa76c6190932a110df04688b436c042645db08bd7f25bde938ca91b",
+   "train_sha256": "c4f3daf0ed21edbe16885c007539d4192e33cca8de12990ed631125be3a5435b",
+   "layout_error_cp": 8.201600348911597e-05,
+   "scale": 451,
+   "int32": {
+    "largest_half_sum_of_weights": 10355,
+    "share_of_int32": 0.3135455191664144,
+    "fits": true
+   },
+   "holdout_error": 0.0064511749409726,
+   "holdout_error_fitted_scale": 0.006618810143864727,
+   "holdout_error_by_bucket": [
+    0.01578253845641934,
+    0.018613868433899974,
+    0.011421626474029573,
+    0.008250097720359683,
+    0.007000162987672697,
+    0.0051084166366634895,
+    0.002887437963698695,
+    0.0011491774915357146
+   ],
+   "largest_score_on_holdout_cp": 3527.0,
+   "quantisation": {
+    "mean_abs_cp": 5.935974663701623,
+    "error_float_100k": 0.006357858213230813,
+    "error_integer_100k": 0.006371774448796507
+   }
+  }
+ },
+ "d": {
+  "c1": 0.0,
+  "c8": -1.9681339753152671,
+  "s1": -3.078774835692155,
+  "s8": -4.25763329803207
+ },
+ "limit": -0.7,
+ "train_block_b": true
+}
