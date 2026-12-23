@@ -1,0 +1,108 @@
+{
+ "seed": 2026122301,
+ "puzzle_bucket": 19,
+ "matches_pgn_sha256_prefix": {
+  "qual-470-20261211": "453d3c377f8628f5",
+  "qual-489-20261210": "baa634a888d3e6c7",
+  "sprt-475-20261213": "c843bab4bcfce898",
+  "sprt-egscale-20261209": "7f2642c88f4756f2",
+  "sprt-improving-20261209": "c11256d85200389c",
+  "sprt-spsa480-20261210": "08ddeeb2cac3c7f4",
+  "stage0-kingatk-20261215": "b83926789bf46bff"
+ },
+ "labeler": "Stockfish 18",
+ "labeler_sha256": "65c1e4dade6102e4f8219be7d24181d25e7e1b6f039a20b3ae49488623ba61e5",
+ "labeler_nodes": 50000,
+ "excluded_lists": [
+  "slice2-exclusion-canon.u64",
+  "train_canon.u64",
+  "holdout_canon.u64",
+  "r2_tm_canon.u64",
+  "r2_tu_canon.u64",
+  "r3-exclusion-canon.u64",
+  "r3_extra_excl_canon.u64"
+ ],
+ "excluded_sets": [
+  "the four V3 sets of the direction study",
+  "qual-mates.jsonl",
+  "qual-endgame.jsonl",
+  "vnue-v2-general.jsonl",
+  "vnue-v2-endgame.jsonl",
+  "stage-b-mates.jsonl",
+  "stage-b-endgame.jsonl"
+ ],
+ "counts": {
+  "finished": 35634,
+  "identical": 8,
+  "unfinished": 10,
+  "distinct": 35626,
+  "openings": 14586,
+  "puzzle_rows": 6157341,
+  "puzzle_games": 40000,
+  "general_candidates": 38835,
+  "game_candidates": 35624,
+  "openings_of_candidates": 14586
+ },
+ "h512-general": {
+  "n": 30000,
+  "dropped_mate_or_limit": 250,
+  "move_classes": {
+   "quiet": 22746,
+   "capture": 4680,
+   "in_check": 2547,
+   "promotion": 27
+  }
+ },
+ "h512-games": {
+  "n": 30000,
+  "dropped_mate_or_limit": 105,
+  "move_classes": {
+   "quiet": 22048,
+   "in_check": 2152,
+   "capture": 5744,
+   "promotion": 56
+  },
+  "openings": 14300,
+  "positions_per_opening": {
+   "1": 3198,
+   "2": 8492,
+   "3": 988,
+   "4": 1388,
+   "5": 118,
+   "6": 106,
+   "7": 4,
+   "8": 6
+  }
+ },
+ "h512-endgame-static": {
+  "n": 9100,
+  "skipped_as_duplicates": 2684,
+  "seed": 2026122301,
+  "wdl": {
+   "-2": 2469,
+   "0": 2813,
+   "2": 3818
+  }
+ },
+ "h512-endgame": {
+  "n": 9100,
+  "skipped_as_duplicates": 2782,
+  "seed": 2026122302,
+  "wdl": {
+   "-2": 2483,
+   "0": 2747,
+   "2": 3870
+  }
+ },
+ "h512-mates": {
+  "n": 1000,
+  "seed": 2026122302,
+  "puzzle_bucket": 18,
+  "mate_in": {
+   "2": 288,
+   "3": 288,
+   "4": 288,
+   "5": 136
+  }
+ }
+}

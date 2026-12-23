@@ -2,7 +2,7 @@
 <title>Empyrean: Development Roadmap</title>
 <desc>Four columns: completed research, the completed milestone Empyrean: Ascension with its issues and their statuses, the active work under Synapse, and future network improvement research that is not committed and has no date.</desc>
 <rect x="0" y="0" width="1644" height="2230" fill="#191919" rx="6"/>
-<rect x="32" y="20" width="66.6" height="22" fill="#232323" rx="3" stroke="#474747" stroke-width="1"/><text x="40" y="35" font-size="12" fill="#efefef" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>ROADMAP</text><text x="108.6" y="35" font-size="12" fill="#9c9c9c">Status as of 2026-12-21</text><text x="32" y="72" font-size="21" fill="#efefef" font-weight="bold">Empyrean: Development Roadmap</text><text x="32" y="94" font-size="13" fill="#9c9c9c">Completed research, the completed first-generation milestone, the active work and future research that is not committed. Statuses as of 2026-12-21.</text>
+<rect x="32" y="20" width="66.6" height="22" fill="#232323" rx="3" stroke="#474747" stroke-width="1"/><text x="40" y="35" font-size="12" fill="#efefef" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>ROADMAP</text><text x="108.6" y="35" font-size="12" fill="#9c9c9c">Status as of 2026-12-23</text><text x="32" y="72" font-size="21" fill="#efefef" font-weight="bold">Empyrean: Development Roadmap</text><text x="32" y="94" font-size="13" fill="#9c9c9c">Completed research, the completed first-generation milestone, the active work and future research that is not committed. Statuses as of 2026-12-23.</text>
 <text x="32" y="128" font-size="16" fill="#efefef" font-weight="bold">Completed research</text>
 <line x1="32" y1="138" x2="412" y2="138" stroke="#474747" stroke-width="1"/>
 <rect x="32" y="158" width="380" height="169" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
@@ -193,7 +193,7 @@
 <text x="848" y="451" font-size="12" fill="#9c9c9c">fixes.md</text>
 <rect x="832" y="473" width="380" height="284" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
 <circle cx="854" cy="495" r="7" fill="#0aac23"/><path d="M850,495 l3,3.5 l5,-7" fill="none" stroke="#191919" stroke-width="2"/>
-<text x="870" y="499" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>COMPLETED: s512_base ACCEPTED AS RESEARCH INCUMBENT</text>
+<text x="870" y="499" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>COMPLETED: s512_base ACCEPTED</text>
 <text x="848" y="525" font-size="14" fill="#efefef" font-weight="bold">#562 Qualification of the H=512 and</text>
 <text x="848" y="544" font-size="14" fill="#efefef" font-weight="bold">reseeded H=256 networks (P1)</text>
 <text x="848" y="565" font-size="12" fill="#efefef">Both candidates passed all Task 3 and 4</text>
@@ -202,22 +202,44 @@
 <text x="848" y="613" font-size="12" fill="#efefef">beat Empyrean I 137-53-98 in 288 games (draw rate</text>
 <text x="848" y="629" font-size="12" fill="#efefef">0.3403, LLR 3.691 recorded and corrected, 201/201</text>
 <text x="848" y="645" font-size="12" fill="#efefef">adjudications confirmed, evaluator check PASS,</text>
-<text x="848" y="661" font-size="12" fill="#efefef">pair variance ratio 1.0854). s512_base is the</text>
-<text x="848" y="677" font-size="12" fill="#efefef">accepted competitive research incumbent, not</text>
+<text x="848" y="661" font-size="12" fill="#efefef">pair variance ratio 1.0854). s512_base was the</text>
+<text x="848" y="677" font-size="12" fill="#efefef">research incumbent until 2026-12-23. It is not</text>
 <text x="848" y="693" font-size="12" fill="#efefef">released or production-qualified. s0a was not</text>
 <text x="848" y="709" font-size="12" fill="#efefef">played under stopping condition 9 (not rejected).</text>
 <text x="848" y="731" font-size="12" fill="#9c9c9c">evidence: 2026-12-21-empyrean-candidate-</text>
 <text x="848" y="747" font-size="12" fill="#9c9c9c">qualification.md, match-summary.json</text>
-<rect x="832" y="769" width="380" height="169" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
-<circle cx="854" cy="791" r="7" fill="none" stroke="#9c9c9c" stroke-width="2"/>
-<text x="870" y="795" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>STAGE A DONE (screlu_ob8), STAGE B NEEDS APPROVAL</text>
+<rect x="832" y="769" width="380" height="265" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
+<circle cx="854" cy="791" r="7" fill="none" stroke="#efefef" stroke-width="2"/><circle cx="854" cy="791" r="3" fill="#efefef"/>
+<text x="870" y="795" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>STAGE B DONE: REJECTED AGAINST s512_base</text>
 <text x="848" y="821" font-size="14" fill="#efefef" font-weight="bold">#563 VNUE v2 output head at H=256 (P2)</text>
-<text x="848" y="842" font-size="12" fill="#efefef">Stage A selected screlu_ob8 offline under Rule 1</text>
-<text x="848" y="858" font-size="12" fill="#efefef">(d = -4.092 vs reference). Playing strength and</text>
-<text x="848" y="874" font-size="12" fill="#efefef">Java inference performance remain unmeasured. When</text>
-<text x="848" y="890" font-size="12" fill="#efefef">separately authorized, Stage B uses accepted</text>
-<text x="848" y="906" font-size="12" fill="#efefef">s512_base as its opponent.</text>
-<text x="848" y="928" font-size="12" fill="#9c9c9c">evidence: 2026-12-21-vnue-v2-output-head.md</text>
+<text x="848" y="842" font-size="12" fill="#efefef">Stage A selected screlu_ob8 offline. Stage B added</text>
+<text x="848" y="858" font-size="12" fill="#efefef">version 2 of the network format to the engine</text>
+<text x="848" y="874" font-size="12" fill="#efefef">(open pull request) and passed every gate before</text>
+<text x="848" y="890" font-size="12" fill="#efefef">the match. At 5+0.05, 1 thread, Hash 16,</text>
+<text x="848" y="906" font-size="12" fill="#efefef">s_screlu_ob8 scored 197-248-297 (wins, losses,</text>
+<text x="848" y="922" font-size="12" fill="#efefef">draws) against s512_base in 742 games, and the</text>
+<text x="848" y="938" font-size="12" fill="#efefef">test rejected a gain of 10 Elo (LLR -2.971</text>
+<text x="848" y="954" font-size="12" fill="#efefef">recorded, -3.026 corrected). The networks differ</text>
+<text x="848" y="970" font-size="12" fill="#efefef">in width and head at once, so this match says</text>
+<text x="848" y="986" font-size="12" fill="#efefef">nothing about the head at equal width.</text>
+<text x="848" y="1008" font-size="12" fill="#9c9c9c">evidence: 2026-12-21-vnue-v2-output-head.md,</text>
+<text x="848" y="1024" font-size="12" fill="#9c9c9c">2026-12-21-vnue-v2-stage-b.md, match-summary.json</text>
+<rect x="832" y="1046" width="380" height="265" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
+<circle cx="854" cy="1068" r="7" fill="#0aac23"/><path d="M850,1068 l3,3.5 l5,-7" fill="none" stroke="#191919" stroke-width="2"/>
+<text x="870" y="1072" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>DONE: h512_s8_a ACCEPTED, RESEARCH INCUMBENT</text>
+<text x="848" y="1098" font-size="14" fill="#efefef" font-weight="bold">#575 Output heads at H=512</text>
+<text x="848" y="1119" font-size="12" fill="#efefef">The head of #563 at the width of s512_base. The</text>
+<text x="848" y="1135" font-size="12" fill="#efefef">offline rule nominated two networks, and both</text>
+<text x="848" y="1151" font-size="12" fill="#efefef">passed every engine check. At 5+0.05, 1 thread,</text>
+<text x="848" y="1167" font-size="12" fill="#efefef">Hash 16, h512_s8_a scored 637-532-782 (wins,</text>
+<text x="848" y="1183" font-size="12" fill="#efefef">losses, draws) against s512_base in 1951 games and</text>
+<text x="848" y="1199" font-size="12" fill="#efefef">was accepted (LLR 3.703 recorded, 3.716</text>
+<text x="848" y="1215" font-size="12" fill="#efefef">corrected). The second network was not played and</text>
+<text x="848" y="1231" font-size="12" fill="#efefef">not rejected. Not released and not production-</text>
+<text x="848" y="1247" font-size="12" fill="#efefef">qualified. It needs version 2 of the network</text>
+<text x="848" y="1263" font-size="12" fill="#efefef">format, whose merge is decided separately.</text>
+<text x="848" y="1285" font-size="12" fill="#9c9c9c">evidence: 2026-12-22-h512-output-heads.md,</text>
+<text x="848" y="1301" font-size="12" fill="#9c9c9c">recomputed.json, adjudication.json</text>
 <text x="1232" y="128" font-size="16" fill="#efefef" font-weight="bold">Future research</text>
 <line x1="1232" y1="138" x2="1612" y2="138" stroke="#474747" stroke-width="1"/>
 <text x="1232" y="158" font-size="12" fill="#9c9c9c">Not committed.</text>
@@ -234,10 +256,8 @@
 <text x="132" y="2094" font-size="12" fill="#9c9c9c">failed</text>
 <circle cx="212" cy="2090" r="7" fill="none" stroke="#efefef" stroke-width="2"/><circle cx="212" cy="2090" r="3" fill="#efefef"/>
 <text x="226" y="2094" font-size="12" fill="#9c9c9c">measured</text>
-<circle cx="322" cy="2090" r="7" fill="none" stroke="#9c9c9c" stroke-width="2"/>
-<text x="336" y="2094" font-size="12" fill="#9c9c9c">open</text>
-<circle cx="400" cy="2090" r="7" fill="none" stroke="#9c9c9c" stroke-width="2" stroke-dasharray="3 3"/>
-<text x="414" y="2094" font-size="12" fill="#9c9c9c">not committed</text>
+<circle cx="322" cy="2090" r="7" fill="none" stroke="#9c9c9c" stroke-width="2" stroke-dasharray="3 3"/>
+<text x="336" y="2094" font-size="12" fill="#9c9c9c">not committed</text>
 <text x="32" y="2120" font-size="12" fill="#9c9c9c">Classical remains the default evaluator. Empyrean I is an optional evaluator in Vex v0.9.0, selected with EvalType=NNUE. The tactical</text>
 <text x="32" y="2136" font-size="12" fill="#9c9c9c">gate and the peak-memory rule failed as registered and stay failed: the owner accepted the memory cost and the known tactical weaknesses</text>
 <text x="32" y="2152" font-size="12" fill="#9c9c9c">(mates-60, src-3) for optional use only, and did not approve the proposed replacement tactical thresholds. The Elo figures of the</text>

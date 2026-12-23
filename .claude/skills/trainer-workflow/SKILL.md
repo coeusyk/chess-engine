@@ -47,7 +47,7 @@ Work through whichever stages the user is at. For each, check the items and repo
 
 ### 7. Validation metrics
 - Held-out loss tracked per epoch; report best epoch, not last.
-- Beyond loss: eval correlation with labeler on holdout, and note that **only SPRT decides strength** — per CLAUDE.md §5, output the exact `sprt.ps1` command and stop; never simulate it.
+- Beyond loss: eval correlation with labeler on holdout, and note that **only SPRT decides strength** — per the SPRT Rule in CLAUDE.md, output the exact `sprt.ps1` command and stop; never simulate it.
 
 ### 8. Quantization
 - Scheme documented per layer: scale factors, int widths, clipping bounds, rounding mode.
@@ -71,8 +71,8 @@ Every released net ships a manifest (JSON/MD alongside the .nnue) containing:
 ### 11. Release report
 - Summary: what changed vs previous net (data, architecture, config).
 - Metrics table: holdout loss, correlation, quantization delta.
-- SPRT command to run (per §5) and, once run, its result.
-- Link to manifest. Bench NPS note only if measured on native Windows (§3).
+- SPRT command to run (per the SPRT Rule in CLAUDE.md) and, once run, its result.
+- Link to manifest. Bench NPS note only if measured on native Windows, and marked as diagnostic (SPRT Rule and Critical Constraints in CLAUDE.md).
 
 ## Reproducible experiment checklist (always emit)
 

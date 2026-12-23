@@ -1,0 +1,25 @@
+preflight: every replay sends the match's options except the evaluator (NEW, OLD)
+preflight: NEW loaded network 31adc06fe061b11d2b9bf0575ef6d7973b760fd4d9af3f7d0e7c65548bf58585
+preflight: OLD loaded network 177ec9ae48d26f47f094231d115a75deb4d93420ea5b5376abf186acc0ca0f07
+{
+ "own": {
+  "NEW": "nnue",
+  "OLD": "nnue"
+ },
+ "results": {
+  "NEW": {
+   "searches": 978,
+   "unverifiable": 0,
+   "nnue": 958,
+   "opponent": 29
+  },
+  "OLD": {
+   "searches": 978,
+   "unverifiable": 1,
+   "nnue": 960,
+   "opponent": 32
+  }
+ }
+}
+evaluator check: PASS (own evaluator at least 90 percent, the other at most 20 percent; a side with an unavailable contrast: own evaluator only)
+evaluator_check exit 0

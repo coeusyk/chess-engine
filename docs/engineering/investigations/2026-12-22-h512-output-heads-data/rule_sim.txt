@@ -1,0 +1,14 @@
+true effect (c8, s1, s8) | sd of a run | rms of run_sd | block B trained | noise check stops | something nominated | first: c8 s1 s8 | 95 % interval holds the main effect of SCReLU: always, when a head was nominated
+none (0, 0, 0) | 0.15 | 0.150 | 0.1 | 0.0 | 0.0 | 0.0 0.0 0.0 | 95.0, too few
+none (0, 0, 0) | 0.30 | 0.299 | 11.4 | 5.4 | 0.1 | 0.0 0.0 0.0 | 95.2, too few
+as at H=256 (-1.8, -2.7, -4.1) | 0.15 | 0.146 | 100.0 | 0.1 | 99.9 | 0.0 0.0 99.9 | 95.0, 95.0
+as at H=256 (-1.8, -2.7, -4.1) | 0.30 | 0.291 | 100.0 | 22.7 | 77.3 | 0.0 0.0 77.3 | 95.0, 93.5
+half of that (-0.9, -1.35, -2.05) | 0.15 | 0.148 | 100.0 | 0.1 | 99.9 | 0.0 0.3 99.6 | 95.1, 95.1
+half of that (-0.9, -1.35, -2.05) | 0.30 | 0.296 | 100.0 | 23.9 | 76.0 | 0.1 6.6 69.3 | 94.9, 93.4
+only SCReLU helps (0, -2, -2) | 0.15 | 0.148 | 100.0 | 0.1 | 99.9 | 0.0 97.9 2.0 | 95.0, 95.0
+only SCReLU helps (0, -2, -2) | 0.30 | 0.298 | 100.0 | 24.7 | 75.3 | 0.0 63.9 11.5 | 95.0, 93.4
+one head worth exactly 1.0 (0, -1, 0) | 0.15 | 0.149 | 92.3 | 0.1 | 50.0 | 0.0 50.0 0.0 | 95.1, 95.2
+one head worth exactly 1.0 (0, -1, 0) | 0.30 | 0.299 | 76.8 | 17.7 | 36.7 | 0.0 36.7 0.0 | 95.0, 93.1
+just below the limit (-0.5, -0.5, -0.8) | 0.15 | 0.149 | 70.8 | 0.1 | 8.7 | 0.0 0.0 8.6 | 94.8, 87.0
+just below the limit (-0.5, -0.5, -0.8) | 0.30 | 0.299 | 69.7 | 17.6 | 20.5 | 3.1 2.5 14.9 | 95.0, 90.1
+endgame limit, an equally good head: fails for both blocks 1.2 percent, for the network of block A 5.5, for either 6.0

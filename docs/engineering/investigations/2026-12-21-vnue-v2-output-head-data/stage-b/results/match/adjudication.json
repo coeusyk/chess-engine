@@ -1,0 +1,42 @@
+{
+ "games": 742,
+ "adjudicated": 475,
+ "alpha": 0.05,
+ "bound": 2.944,
+ "bound_for_corrected": 2.197,
+ "wld_recorded": [
+  197,
+  248,
+  297
+ ],
+ "wld_corrected": [
+  196,
+  248,
+  298
+ ],
+ "llr_recorded": -2.971,
+ "llr_corrected": -3.026,
+ "by_winner_method_class": {
+  "NEW Stockfish confirmed": 191,
+  "NEW Stockfish wrong": 1,
+  "NEW tablebase confirmed": 3,
+  "OLD Stockfish confirmed": 233,
+  "OLD tablebase confirmed": 10,
+  "draw Stockfish confirmed": 15,
+  "draw tablebase confirmed": 22
+ },
+ "verdict": "rejected",
+ "not_confirmed": [
+  {
+   "game": 580,
+   "new_white": false,
+   "result": -1,
+   "fen": "8/8/6pk/3B1p2/5N1P/6P1/1q6/6K1 b - - 4 53",
+   "men": 9,
+   "cp": -10,
+   "nodes": 20000000,
+   "class": "wrong",
+   "corrected": 0
+  }
+ ]
+}

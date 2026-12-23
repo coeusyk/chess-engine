@@ -247,6 +247,42 @@
       "sha256": "44ec09489c6ff9d64340886563adcf8936d0cc6f24b3bbe7d06d99e1a769b928",
       "provides": "Direction study, verified on develop: mate moves, cost of the width",
       "use": "transcribed"
+    },
+    {
+      "path": "docs/engineering/investigations/2026-12-21-empyrean-candidate-qualification.md",
+      "sha256": "4094a8c247dee4517b1570f1df5c3ba1f8ea8b9b4bceb73cc04a44d355743a07",
+      "provides": "Qualification of the wider network against Empyrean I, with its match",
+      "use": "transcribed"
+    },
+    {
+      "path": "docs/engineering/investigations/2026-12-21-vnue-v2-stage-b.md",
+      "sha256": "71aee5df5bbb528e4f85da4c5ca976b92cef93e04f8569efc43532be78c9ae3d",
+      "provides": "The second network format, its qualification and its match",
+      "use": "transcribed"
+    },
+    {
+      "path": "docs/engineering/investigations/2026-12-21-vnue-v2-output-head-data/stage-b/results/match/match-summary.json",
+      "sha256": "a858da10f18aef05c71d077799db12ee65545473f514bee33043aa7c540a9ea3",
+      "provides": "Match of the smaller network with the new head: score and test values",
+      "use": "read"
+    },
+    {
+      "path": "docs/engineering/investigations/2026-12-22-h512-output-heads.md",
+      "sha256": "cd63a6322c7fc2f36564ca036cac00de223e46e6ce0b7991d8caf3d11cd32662",
+      "provides": "Output heads at H=512: offline comparison, engine checks and match",
+      "use": "transcribed"
+    },
+    {
+      "path": "docs/engineering/investigations/2026-12-22-h512-output-heads-data/results/match-1/recomputed.json",
+      "sha256": "544ed06347811c0cf923bb5819cc4b3e45ea9c48259cc105e2eaa40864155023",
+      "provides": "Match of the H=512 network with the new head: score",
+      "use": "read"
+    },
+    {
+      "path": "docs/engineering/investigations/2026-12-22-h512-output-heads-data/results/match-1/adjudication.json",
+      "sha256": "f415e0814db341ab430c32adc31754b1d681fccdde51a56031ef8f344ff4cae8",
+      "provides": "Match of the H=512 network with the new head: test values",
+      "use": "read"
     }
   ],
   "sources": [
@@ -256,11 +292,11 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.json",
-      "sha256": "3c4ca2001828ca10e6410611ae10679c8b1dd5d86c7332a68a8edb9a1df64a32"
+      "sha256": "e844bc7b58efd994f9451071a04a27e06dd1852cbf803cb919f7ca6b60903cd9"
     },
     {
       "path": "docs/architecture/empyrean/deck/slides.html",
-      "sha256": "c409d2609662b532b974ca2ce75a0fcfb2858ad04f3ec47312753ec819f107b7"
+      "sha256": "fedc04174c17064d0345df5d747c38b152c7ea598e65069f678efd5da50ec3d5"
     },
     {
       "path": "docs/architecture/empyrean/deck/deck.css",
@@ -270,11 +306,11 @@
   "outputs": [
     {
       "path": "docs/architecture/empyrean/benchmark-report.html",
-      "sha256": "a386054cfd4c4218f48f84c19e93f6b39a6325f6ad9a1c21e5376c716193409c"
+      "sha256": "2496eaf6c750f6fb6b63a1d9c1c73dd47988a6fea9e1a259f1d38a12f8c767df"
     },
     {
       "path": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-      "sha256": "86bc92eba1ed0bff92a9e61f5e8c2b6f2b2f852bce4d371dee3bba49e274e4fe"
+      "sha256": "c4596899c4109522716a0b404eec14c94acf52dd9d2214c2aaeed4d6aa385abf"
     },
     {
       "path": "docs/architecture/empyrean/figures/fig-f0-why.svg",
@@ -354,12 +390,12 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.svg",
-      "sha256": "bf1509065e28ea231164c4882abd33119f917439ac4cd8d6af7f78c8fb7726de"
+      "sha256": "9ec585bbd0a9f33d25d758747325cb80fd4c218fbfd73ba98136d3ac4add4a20"
     }
   ],
   "pdf": {
     "source": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-    "source_sha256": "be0faf9a25fb1bf014d51f25908c787b970c4360cc8c8562344965f63bb28d10",
+    "source_sha256": "c4596899c4109522716a0b404eec14c94acf52dd9d2214c2aaeed4d6aa385abf",
     "chromium": "Google Chrome for Testing 151.0.7922.34",
     "pages": 24,
     "file": "docs/architecture/empyrean/empyrean-research-and-results.pdf"

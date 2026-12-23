@@ -1,0 +1,5 @@
+engine-under-test.jar  4d7e7a8dc9e3b5d9a26b5c7e84a66f735edeab9e217847ece4c78c54aee61dda
+commit                 1a8822d6e7df6214b23e0f97ce9983d50db48d9c (branch feat/vnue-v2-output-head)
+build                  mvn -B -o -pl engine-core,engine-uci -am package -DskipTests, from a clean export of the commit, OpenJDK 21 in WSL
+                       a second build in the working checkout gave the same bytes
+recorded               before the first gate search and the first native timing

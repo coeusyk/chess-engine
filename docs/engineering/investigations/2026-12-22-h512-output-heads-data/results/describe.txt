@@ -1,0 +1,30 @@
+d against the control of the block, in percent: block A, block B, mean (interval from the seeds, 3 degrees of freedom)
+holdout: a run varies by 0.12
+  c8  -1.97  -1.63  -1.80 (-2.18 to -1.42)
+  s1  -3.08  -2.91  -2.99 (-3.37 to -2.62)
+  s8  -4.26  -3.90  -4.08 (-4.45 to -3.70)
+h512-general: a run varies by 1.53
+  c8  +0.44  +3.75  +2.09 (-2.78 to +6.96)
+  s1  -3.79  +1.30  -1.25 (-6.12 to +3.62)
+  s8  -2.55  +1.24  -0.65 (-5.52 to +4.22)
+h512-games: a run varies by 0.52
+  c8  -0.90  +0.37  -0.26 (-1.92 to +1.39)
+  s1  -1.07  +0.65  -0.21 (-1.86 to +1.44)
+  s8  -1.16  -0.35  -0.76 (-2.41 to +0.90)
+both confirmation sets: a run varies by 1.01
+  c8  -0.23  +2.06  +0.91 (-2.31 to +4.13)
+  s1  -2.43  +0.97  -0.73 (-3.95 to +2.49)
+  s8  -1.85  +0.44  -0.71 (-3.93 to +2.52)
+h512-general: the control of block B is -2.74 percent from s512_base
+h512-games: the control of block B is -0.14 percent from s512_base
+endgame classification: a run varies by 0.88 points. Classes in which a head is below its control in both blocks:
+  KBBK c8: -6.3, -5.4
+largest score in cp: seen on the holdout, and a bound that no position needs to reach (every neuron of both halves at its maximum)
+  s512_base: 3111, below 116480 without the bias
+  h512_c8_a: 3659, below 125420 without the bias
+  h512_s1_a: 4292, below 165714 without the bias
+  h512_s8_a: 3527, below 145941 without the bias
+  h512_c1_b: 3138, below 124712 without the bias
+  h512_c8_b: 3219, below 130011 without the bias
+  h512_s1_b: 4451, below 173198 without the bias
+  h512_s8_b: 3731, below 143478 without the bias

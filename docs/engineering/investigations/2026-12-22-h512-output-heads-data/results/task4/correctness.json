@@ -1,0 +1,78 @@
+{
+ "bench_nodes": {
+  "bench-h512_s8_a-1": 4664323,
+  "bench-h512_s8_a-2": 4664323,
+  "bench-h512_s1_a-1": 4033606,
+  "bench-h512_s1_a-2": 4033606,
+  "bench-s512_base": 4931216,
+  "bench-s512_base-v2-ob8": 4931216
+ },
+ "parity": {
+  "h512_s8_a vector": {
+   "path": "vector",
+   "positions": 200,
+   "exact": 200,
+   "negative_inexact_division": 63,
+   "limited_scores": 0,
+   "min_score": -572,
+   "max_score": 1193,
+   "failures": []
+  },
+  "h512_s8_a scalar": {
+   "path": "scalar",
+   "positions": 200,
+   "exact": 200,
+   "negative_inexact_division": 63,
+   "limited_scores": 0,
+   "min_score": -572,
+   "max_score": 1193,
+   "failures": []
+  },
+  "h512_s1_a vector": {
+   "path": "vector",
+   "positions": 200,
+   "exact": 200,
+   "negative_inexact_division": 63,
+   "limited_scores": 0,
+   "min_score": -1045,
+   "max_score": 1001,
+   "failures": []
+  },
+  "h512_s1_a scalar": {
+   "path": "scalar",
+   "positions": 200,
+   "exact": 200,
+   "negative_inexact_division": 63,
+   "limited_scores": 0,
+   "min_score": -1045,
+   "max_score": 1001,
+   "failures": []
+  }
+ },
+ "accumulators": {
+  "h512_s8_a": {
+   "searches": 100,
+   "completed_depth_11": 100,
+   "nodes": 5525147,
+   "desync_reports": 0
+  },
+  "h512_s1_a": {
+   "searches": 100,
+   "completed_depth_11": 100,
+   "nodes": 5314783,
+   "desync_reports": 0
+  }
+ },
+ "gates": {
+  "h512_s8_a": {
+   "parity": true,
+   "accumulators": true,
+   "bench": true
+  },
+  "h512_s1_a": {
+   "parity": true,
+   "accumulators": true,
+   "bench": true
+  }
+ }
+}

@@ -1,0 +1,59 @@
+{
+  "games_finished": 742,
+  "games_unfinished_in_pgn": 5,
+  "wld_new": [
+    197,
+    248,
+    297
+  ],
+  "wld_new_as_white": [
+    106,
+    117,
+    149
+  ],
+  "wld_new_as_black": [
+    91,
+    131,
+    148
+  ],
+  "wld_from_log": [
+    197,
+    248,
+    297
+  ],
+  "log_and_pgn_agree_game_by_game": true,
+  "score": 0.4656,
+  "draw_rate": 0.4003,
+  "bound": 2.9444,
+  "llr": -2.9705,
+  "first_crossing_after_finished_game": 742,
+  "finished_games_after_the_crossing": 0,
+  "complete_pairs": 370,
+  "games_without_partner": 2,
+  "openings_with_wrong_colours_or_more_than_two_games": 0,
+  "pair_results_0_to_2_points": [
+    37,
+    107,
+    124,
+    73,
+    29
+  ],
+  "pair_variance_ratio": 0.9944,
+  "elo_all_games": -23.9,
+  "score_95_pairs": [
+    0.4385,
+    0.4939
+  ],
+  "elo_95_pairs": [
+    -43.0,
+    -4.2
+  ],
+  "pair_llr_not_registered": -2.945,
+  "terminations": {
+    "adjudication": 475,
+    "normal": 267
+  },
+  "time_controls": {
+    "5+0.05": 747
+  }
+}
