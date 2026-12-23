@@ -2,7 +2,7 @@
 
 Phase 22, validation infrastructure. Written 2026-12-03 after the #267 quiescence ordering SPRT, which played 5,005 games over 3 h 17 min for a change that saves 1.3 percent of the nodes, ended level (Elo -1.8 +/- 7.9, LLR -1.33 against a lower bound of -2.94) and was stopped by hand with no verdict. A full SPRT is the right instrument for a change that might be worth 5 Elo or more. For a change worth about 0 it is a very expensive way to learn that.
 
-This document picks the test a change gets by what the change is expected to do, and fixes the budget before the run. It does not change anything the repository already settled: six concurrent games with one thread per engine, the host gate and its thresholds, the native and qualified-WSL rules in `CLAUDE.md` section 6, release comparisons, and Lazy SMP or thread-scaling work all stay as they are. It does not apply to NNUE training experiments.
+This document picks the test a change gets by what the change is expected to do, and fixes the budget before the run. It does not change anything the repository already settled: six concurrent games with one thread per engine, the host gate and its thresholds, the native and qualified-WSL rules in `CLAUDE.md` section 6, release comparisons, and Lazy SMP or thread-scaling work all stay as they are. It does not apply to NNUE training experiments. Matches between networks follow their own plans and the section on network candidates below.
 
 ## What a game costs here
 
@@ -47,11 +47,42 @@ The launch note for every screen and SPRT states these, and each one is checked 
 5. The unchanged constraints: concurrency 6, one thread per engine, 5+0.05, `-repeat`, Hash 16, and the host gate passing with its current thresholds.
 6. The prediction: the expected game count at the effect the change is believed to have, from the formula above. A run that sits near LLR 0 after twice that many games is telling you the effect is small, not that something is wrong.
 
-The prepared argument manifest (`--prepare-only`) and the provenance record already hold items 1 to 4, and the manifest can be read before the first game. Items 5 and 6 are in the note.
+7. For a match of a network candidate: whether it is production-directed or research only, and the result of the production screening (see "Network candidates" below).
+
+The prepared argument manifest (`--prepare-only`) and the provenance record already hold items 1 to 4, and the manifest can be read before the first game. Items 5 to 7 are in the note.
 
 ## Stopping a run early
 
 Use `python tools/match_stop.py <the run's --log-path>` (or Ctrl+C in the launcher's console) with `sprt_linux.py` or `fixed_count_match.py`. The launcher finalizes the archive and exits with status 2. See `tools/README.md`. `sprt.ps1` has no stop path.
+
+## Network candidates: production screening before a match
+
+Decided by the owner on 2026-12-23. `h512_s8_a` won a match of 1,951 games against the research incumbent before it was known that it fails two registered production requirements. The checks before that match compared it with the incumbent only. A weakness that both networks share cannot show up that way.
+
+**Every match of a network candidate is one of two kinds, and its plan and launch note say which.**
+
+| | Production-directed | Research only |
+|---|---|---|
+| Purpose | a step towards optional distribution or the default, or the choice of the network that takes this step | to learn which of two networks is stronger at one setting |
+| Production screening | **passed before the match,** at the level the candidate aims for | run or not run, and the launch note says so |
+| Authorization | the usual approval of the match | an approval by the owner that names the exception and the reason why the match is worth playing without a passed screening |
+| What the result can support | the strength requirement of the qualification | a research incumbent. It is never cited as production evidence, and the candidate still has to pass the screening before any production-directed step |
+
+A match without a stated kind counts as production-directed. A candidate that has failed the screening does not become a research match by relabelling: the exception needs its own approval.
+
+**The screening** is stage 1 of the registered production qualification. Its rules and limits are those of section 3 of `docs/superpowers/plans/2026-12-23-h512-s8a-production-qualification.md` and are not restated or changed here.
+
+| Check | Reference | Existing tool |
+|---|---|---|
+| Tactical gate of #533, with the severity of missed short mates | Classical | `stage1.sh tactics`, `analyze_stage1.py severity` and `tactics` |
+| Four threads | none, no fault allowed | `stage1.sh threads`, `analyze_stage1.py threads` |
+| Played endgames | Classical | `stage1.sh endgames`, `analyze_stage1.py endgames` |
+
+- **The references are the production evaluators.** Classical is the default and the reference of the registered rules. A candidate that is meant to replace Empyrean I as the optional network is also reported beside the saved results of Empyrean I. A comparison with a research incumbent can be added and never replaces these.
+- **The tools** are in `docs/engineering/investigations/2026-12-23-h512-s8a-production-qualification-data/`, and they call the registered harnesses. For another network only the pinned hashes and the file name of the network change. The three parts take about 40 minutes on WSL.
+- **Saved results of Classical can be reused** when the jar, the positions, the harness, the options and the opponent have the same hashes. The searches are limited by nodes and repeat exactly. Otherwise Classical is run again.
+- **Order for a candidate:** offline selection, exact checks of the inference, production screening, native speed and memory session, match.
+- **A failure** is recorded with its diagnosis. The rules are not changed for a candidate, and the search or the network is not tuned to the suite.
 
 ## Queue order
 

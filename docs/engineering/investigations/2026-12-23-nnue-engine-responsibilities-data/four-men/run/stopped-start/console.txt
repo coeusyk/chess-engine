@@ -1,0 +1,7 @@
+Windows free memory: 12677 MiB
+WSL load over one minute: 5.50, available memory: 8456 MiB
+classical start position: {'move': 'e2e4', 'score_kind': 'cp', 'score': 19, 'depth': 12, 'nodes': 47484} | rook against rook: completed draw fifty-move rule 100 half-moves
+h512_s8_a start position: {'move': 'e2e4', 'score_kind': 'cp', 'score': 19, 'depth': 11, 'nodes': 45740} | rook against rook: completed draw insufficient material 21 half-moves
+empyrean-1 start position: {'move': 'e2e3', 'score_kind': 'cp', 'score': 33, 'depth': 10, 'nodes': 33326} | rook against rook: completed draw fifty-move rule 100 half-moves
+2026-12-23T09:55:27Z run start
+this is not the registered file: empyrean-1

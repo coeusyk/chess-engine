@@ -1,0 +1,102 @@
+{
+ "complete": true,
+ "missing": 0,
+ "faults": [],
+ "won": {
+  "classical": 128,
+  "h512_s8_a": 117,
+  "empyrean-1": 119
+ },
+ "drawn": {
+  "classical": 34,
+  "h512_s8_a": 32,
+  "empyrean-1": 34
+ },
+ "classes": {
+  "KQvKR": {
+   "classical": 10,
+   "h512_s8_a": 3,
+   "empyrean-1": 6
+  },
+  "KQvKP": {
+   "classical": 18,
+   "h512_s8_a": 14,
+   "empyrean-1": 14
+  },
+  "KRvKP": {
+   "classical": 25,
+   "h512_s8_a": 25,
+   "empyrean-1": 24
+  },
+  "KQPvK": {
+   "classical": 25,
+   "h512_s8_a": 25,
+   "empyrean-1": 25
+  },
+  "KPPvK": {
+   "classical": 25,
+   "h512_s8_a": 25,
+   "empyrean-1": 25
+  },
+  "KBPvK": {
+   "classical": 25,
+   "h512_s8_a": 25,
+   "empyrean-1": 25
+  },
+  "KBvKR": {
+   "classical": 13,
+   "h512_s8_a": 10,
+   "empyrean-1": 13
+  },
+  "KNvKR": {
+   "classical": 21,
+   "h512_s8_a": 22,
+   "empyrean-1": 21
+  }
+ },
+ "classical against h512_s8_a": {
+  "only classical": 14,
+  "only the network": 3,
+  "both": 114,
+  "one-sided p": 0.0063629150390625
+ },
+ "classical against empyrean-1": {
+  "only classical": 13,
+  "only the network": 4,
+  "both": 115,
+  "one-sided p": 0.0245208740234375
+ },
+ "failures": {
+  "classical": {
+   "KBvKR: outcome changed to loss": 12,
+   "KNvKR: outcome changed to loss": 4,
+   "KQvKP: outcome changed to cursed-win": 5,
+   "KQvKP: outcome changed to draw": 2,
+   "KQvKR: outcome changed to cursed-win": 14,
+   "KQvKR: outcome changed to draw": 1
+  },
+  "h512_s8_a": {
+   "KBvKR: outcome changed to loss": 15,
+   "KNvKR: outcome changed to loss": 3,
+   "KQvKP: outcome changed to cursed-win": 10,
+   "KQvKP: outcome changed to draw": 1,
+   "KQvKR: outcome changed to cursed-win": 22
+  },
+  "empyrean-1": {
+   "KBvKR: outcome changed to loss": 12,
+   "KNvKR: outcome changed to loss": 4,
+   "KQvKP: outcome changed to cursed-win": 11,
+   "KQvKR: outcome changed to cursed-win": 19,
+   "KRvKP: outcome changed to cursed-win": 1
+  }
+ },
+ "rules": {
+  "1 at least 135 of 150 wins": false,
+  "2a at least 15 more wins than h512_s8_a": false,
+  "2b one-sided p below 0.05": true,
+  "2c no fewer wins than Empyrean I": true,
+  "3a no class of won positions more than 2 below either network": true,
+  "3b at most 1 draw fewer than either network, of 50": true
+ },
+ "verdict": "fail"
+}

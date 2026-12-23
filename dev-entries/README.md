@@ -29,13 +29,14 @@ Use the active phase file for ongoing updates and outcomes.
 - [dev-entries/phase-22.md](phase-22.md) (closed 2026-12-06)
 - [dev-entries/phase-23.md](phase-23.md)
 - [dev-entries/phase-24.md](phase-24.md) (closed 2026-12-15)
-- [dev-entries/phase-25.md](phase-25.md) (active)
+- [dev-entries/phase-25.md](phase-25.md) (closed 2026-12-23)
 
 The files of phases 0 to 9 were named `phase-0.md` to `phase-9.md` until 2026-12-21. Older documents still use those names, and their line numbers are unaffected.
 
 ## Logging Rule
 - Keep one entry per meaningful day of work, with its outcomes (SPRT, perft, NPS) in the file of the phase.
-- Phase 25 (Empyrean) is active. Entries on the Empyrean networks and on NNUE training, inference or qualification go to `phase-25.md`. Other engine work has no active phase, and its decisions go to `misc.md`.
+- No phase is active. Until a roadmap decision opens one, engine work and its decisions, NNUE included, go to `misc.md`.
+- Phase 25 (Empyrean) closed on 2026-12-23 without a new default evaluator and is historical. Its file changes only to correct its own record.
 - Phase 24 (Production Parameter Optimization) closed on 2026-12-15 with v0.8.1 and is historical.
 - Phase 23 (External Strength Calibration) keeps its scope. Add entries there only for the external calibration work it covers.
 - Phase 22 (Post-0.6.0 Engineering Hardening) closed on 2026-12-06 with v0.7.0 and is historical. Its file changes only to correct its own record.

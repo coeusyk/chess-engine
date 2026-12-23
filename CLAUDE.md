@@ -41,15 +41,16 @@ extensions or the folders it touches.
 - CI is never disabled, branch protection is never weakened, and a known relevant failure is never
   merged around. Nothing is automated to enforce this rule unless a real enforcement problem appears.
 
-Current phase: Phase 25, Empyrean, opened on 2026-12-21. It covers the NNUE work since 2026-12-17: the
-Empyrean networks under Synapse (#405) and the NNUE inference work under Flux (#400). Its objective is
-a stronger, production-ready NNUE evaluator that can justifiably replace Classical as the default.
-Classical is the default today and Empyrean I is optional. Read the Plan section of
-`dev-entries/phase-25.md` before NNUE work: it holds the active work, the boundaries and the exit
-criteria, and the open phase by itself authorizes no training, match or release. Search and Classical
-evaluation work has no active phase. No phase 26 onward exists without a roadmap decision.
+Current phase: none. Phase 25, Empyrean, closed on 2026-12-23 with accepted research networks and
+without a new default evaluator. Classical is the default, Empyrean I is the released optional
+evaluator, and `h512_s8_a` is the research incumbent, which is not qualified for production. Read the
+closing entry and the exit table of `dev-entries/phase-25.md` before NNUE work. Nothing is approved
+beyond them: training, matches, evaluator or search changes and releases each need their own owner
+decision. A production-directed network candidate passes the production screening of
+`docs/engineering/strength-testing-policy.md` before it plays a match. No phase 26 onward exists
+without a roadmap decision.
 
-Phases 22 and 24 are closed, with their closing decisions in `dev-entries/phase-22.md` and
+Phases 22 and 24 are closed too, with their closing decisions in `dev-entries/phase-22.md` and
 `dev-entries/phase-24.md`. Phase 23, External Strength Calibration, keeps its historical scope: it
 measures the published v0.7.0 jar against engines kept outside this repository and changes no engine
 behavior. Its plan, gates, exit criteria and the work already approved under it (the v0.8.0 release,
@@ -135,22 +136,21 @@ Out of scope: scope boundaries
 Closes #N Phase: N - name
 ```
 
-Use the active phase, for example `Phase: 25 - Empyrean`, when the work belongs to it. Otherwise write
-`Phase: none`. Use `Refs #N` when the commit does not complete the issue.
+When a phase is active and the work belongs to it, name it in the form `Phase: 25 - Empyrean`. Otherwise
+write `Phase: none`, as now, while no phase is active. Use `Refs #N` when the commit does not complete the issue.
 
 ## 9. Dev Entries (Decision Log)
 
 `dev-entries/` holds the development log, split one file per phase (`dev-entries/phase-N.md`, with
-phases 0 to 9 as `phase-00.md` to `phase-09.md`). The active phase log is `dev-entries/phase-25.md`:
-every Empyrean and NNUE entry goes there. Repository-wide decisions and engine work outside an active
-phase go to `dev-entries/misc.md`. Decisions of the work already approved
-under Phase 23 (listed under Workflow) stay in `dev-entries/phase-23.md`. Phases 22 and 24 are closed. The
+phases 0 to 9 as `phase-00.md` to `phase-09.md`). No phase is active: engine work,
+NNUE work and repository-wide decisions go to `dev-entries/misc.md` until a phase is opened. Decisions of the work already approved
+under Phase 23 (listed under Workflow) stay in `dev-entries/phase-23.md`. Phases 22, 24 and 25 are closed. The
 log follows `dev-entries/README.md`. This is where phase decisions, rationale, and measurements are
 recorded — separate from `docs/engineering/investigations/` (Section 7, standalone case studies for
 reusable methodology) and separate from GitHub issues (which track task state, not decision
 rationale).
 
-Add an entry to the active phase's file for every non-trivial decision made during that phase:
+Add an entry to the active phase's file, or to `misc.md` while none is active, for every non-trivial decision:
 what was built, why a particular approach was chosen over the alternatives considered, what broke
 or got fixed, and the measurements that back the decision. Follow the existing per-entry format
 (date-stamped heading, `Built:` / `Decisions Made:` / `Broke / Fixed:` / `Measurements:`) — see any

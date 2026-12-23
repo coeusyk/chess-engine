@@ -1,0 +1,25 @@
+answers equal to Lichess, category and every move: {'win': 12, 'loss': 466, 'defence: the move of Lichess': 389, 'blessed-loss': 3, 'defence: another move, equally long': 59, 'draw': 552, 'defence: another move, longer by clock plus distance': 18, 'cursed-win': 5}
+   idle KBPvK degraded cursed-win 11 | longest game of the class 99 half-moves
+   idle KBPvK degraded threefold repetition 14 | longest game of the class 99 half-moves
+   idle KPPvK degraded cursed-win 14 | longest game of the class 163 half-moves
+   idle KPPvK degraded threefold repetition 11 | longest game of the class 163 half-moves
+   idle KQPvK degraded cursed-win 14 | longest game of the class 99 half-moves
+   idle KQPvK degraded threefold repetition 11 | longest game of the class 99 half-moves
+   idle KQvKP degraded cursed-win 3 | longest game of the class 75 half-moves
+   idle KQvKP degraded threefold repetition 22 | longest game of the class 75 half-moves
+   idle KQvKR degraded cursed-win 10 | longest game of the class 45 half-moves
+   idle KQvKR degraded threefold repetition 15 | longest game of the class 45 half-moves
+   idle KRvKP degraded threefold repetition 25 | longest game of the class 78 half-moves
+   perfect KBPvK completed win checkmate 25 | longest game of the class 85 half-moves
+   perfect KBvKR completed draw fifty-move rule 11 | longest game of the class 100 half-moves
+   perfect KBvKR completed draw insufficient material 2 | longest game of the class 100 half-moves
+   perfect KBvKR completed draw threefold repetition 12 | longest game of the class 100 half-moves
+   perfect KNvKR completed draw fifty-move rule 6 | longest game of the class 100 half-moves
+   perfect KNvKR completed draw insufficient material 2 | longest game of the class 100 half-moves
+   perfect KNvKR completed draw threefold repetition 17 | longest game of the class 100 half-moves
+   perfect KPPvK completed win checkmate 25 | longest game of the class 79 half-moves
+   perfect KQPvK completed win checkmate 25 | longest game of the class 33 half-moves
+   perfect KQvKP completed win checkmate 25 | longest game of the class 59 half-moves
+   perfect KQvKR completed win checkmate 25 | longest game of the class 63 half-moves
+   perfect KRvKP completed win checkmate 25 | longest game of the class 43 half-moves
+known answers ok

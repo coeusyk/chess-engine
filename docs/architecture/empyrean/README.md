@@ -10,7 +10,7 @@ Classical remains the default evaluator. Empyrean I is released as an optional e
 |---|---|
 | `empyrean-research-and-results.pdf` | The deck, 24 slides at 1280 by 720, printed from `deck/empyrean-research-and-results.html` with headless Chromium. |
 | `architecture.svg` | System architecture, hand authored. Offline GPU training on the left, the Java CPU run time on the right. The bundled-network loader and the hand-over of KPK and bare-king endings to Classical's evaluator are shown as items on develop and in the v0.9.0 release jar. |
-| `roadmap.svg` | Completed research, the completed milestone `Empyrean: Ascension` with its issues, the active work under Synapse, and future research that is not committed. Generated from `roadmap.json`. |
+| `roadmap.svg` | Completed research, the completed milestone `Empyrean: Ascension` with its issues, the work of Phase 25 under Synapse, concluded on 2026-12-23, and future research that is not committed. Generated from `roadmap.json`. |
 | `benchmark-report.html` | Self-contained report (no script, no external request) with the figures below, a table view under each, the status board, the record hashes and an index of every number with its record and location. |
 | `figures/*.svg` | The figures of the report, one file each. |
 | `records.manifest.json` | SHA-256 of every record read, every hand-written source and every generated file, and the details of the PDF print. |

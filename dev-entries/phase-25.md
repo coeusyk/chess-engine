@@ -1,5 +1,7 @@
 # Phase 25. Empyrean
 
+**Closed 2026-12-23 by the owner: accepted research networks, no new default evaluator.** The closing decision is the last entry of this file.
+
 Opened 2026-12-21 by the owner, after Phase 24 closed with v0.8.1 (closing decision in `dev-entries/phase-24.md`). The phase covers the NNUE development that began on 2026-12-17, before it had a number.
 
 The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/misc.md` and moved here on 2026-12-21. Their text and dates are unchanged. Where one of them says that no phase is active or calls itself part of the miscellaneous log, that was correct when it was written.
@@ -17,14 +19,17 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 - Inference speed, closed 2026-12-20: one change kept and four rejected (#545).
 - Successor data and the direction study, 2026-12-20 and 2026-12-21: no candidate accepted (#546).
 
-**Active work.**
+**Work of the phase, all of it concluded.**
 
 - #562, qualification of the H=512 and the reseeded H=256 network against Empyrean I (completed 2026-12-21; `s512_base` accepted against Empyrean I, and the research incumbent until 2026-12-23; `s0a` not played under stopping condition 9). Plan: `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`.
 - #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`; the engine change #572 was left unmerged, because no accepted network needed version 2 of the format. On 2026-12-23 it was merged for `h512_s8_a`, as `bca0e4ae`). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
 - #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (completed 2026-12-23: `h512_s8_a` accepted against `s512_base` and **the research incumbent**; `s512_base` is the previous accepted reference; `h512_s1_a` is qualified and unplayed, not rejected). None of these networks is released or qualified for production. Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
 - Production qualification of `h512_s8_a` against Classical, with separate requirements for optional distribution and for a default (**stopped on 2026-12-23**: stage 1 failed for both levels, on two short mates and the played endgames; stages 2, 3 and 4 cancelled for this attempt). Plan: `docs/superpowers/plans/2026-12-23-h512-s8a-production-qualification.md`.
+- Classical scoring for all endings with four men (**measured and dropped on 2026-12-23**: 128 of 150 difficult wins against the required 135, and 11 more than `h512_s8_a` against the required 15). Plan: `docs/superpowers/plans/2026-12-23-four-man-endings.md`.
 
-**Boundaries.** The approvals stay as they are in the three plans. Opening the phase authorizes no training, match or release.
+**Boundaries.** The approvals stay as they are in the plans. Opening the phase authorizes no training, match or release.
+
+Since 2026-12-23 a production-directed candidate has to pass the production screening (tactical gate, four threads and played endgames, against Classical) before it plays a competitive match. A research-only match without a passed screening needs an approval of its own that names the exception. The rule is in `docs/engineering/strength-testing-policy.md`, "Network candidates: production screening before a match".
 
 **Exit.** The phase ends with an explicit adoption decision by the owner, recorded here. Making a network the default needs evidence on each of these points:
 
@@ -35,6 +40,16 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 5. **The adoption decision itself**, which cites the evidence for the other four points.
 
 The phase can also end without a new default, when the owner decides that further investment is not justified. That decision records the reasons and what stays unresolved.
+
+**State at the close, 2026-12-23.** The phase ended through the clause above, without a new default.
+
+| Point | State | Why |
+|---|---|---|
+| 1 Playing strength | **not met** | Empyrean I beat Classical at one thread and up to 20+0.2 only. `h512_s8_a` has never played Classical. Nothing was measured with several threads or at longer controls |
+| 2 Tactical and endgame reliability | **not met** | Empyrean I: `mates-60` and `src-3`, accepted for optional use only. `h512_s8_a`: `mates-60`, `mirror-4`, and 6 of 9 won endgames against Classical's 8 |
+| 3 Inference and memory costs | **not met** | Empyrean I needs 53.3 MiB more than Classical at its peak, the limit is 30.52. `h512_s8_a` was not measured against Classical, because its qualification had stopped |
+| 4 Training and distribution | met for Empyrean I in v0.9.0 | `h512_s8_a` has a recorded recipe, pinned inputs and a verified identity. It is not distributed |
+| 5 Adoption decision | **made: no adoption** | the closing entry of this file |
 
 These criteria contain no numerical thresholds. Each experiment sets its own before it runs, and the gates already registered, including those of #562 and #563, are unchanged.
 
@@ -723,3 +738,96 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 **Measurements:**
 - One independent review (Gemini Helium, high effort) recomputed the verdicts from the raw records: nothing blocking or material, seven minor findings, resolved.
 - 1,069 positions decide the tactical gate: 1,049 with a known mate, which are the denominator of the mate figures, and 20 with only a best move, which count for correctness.
+
+### [2026-12-23] Assessment: what the engine should take over from the network (Synapse #405 / #533)
+
+**Built:** an assessment from code, saved games, earlier records and tablebases. No engine was run, and no code or requirement changed. Record: `docs/engineering/investigations/2026-12-23-nnue-engine-responsibilities.md`.
+
+**Decisions Made:** none. The assessment recommends the following, and the owner has not decided on it:
+- **One measurement without a code change:** whether Classical converts endings with four men better than the networks in general. If so, `classicalOwns` could cover all positions with at most four men, which is closed under captures and promotions like today's rule.
+- **Defer a zugzwang safeguard** until a candidate fails the tactical gate on a zugzwang alone. It would then be verified null move, an ordinary search candidate for both evaluators. A guard by material is not supported by the rates below.
+- **Leave reverse futility pruning alone,** keep local tablebases (#524) as a feature of their own, and start no training for these failures.
+- **Run the registered tactical gate, four threads and the played endgames against Classical before a match.** The engine checks of #575 compared `h512_s8_a` with `s512_base` only, so a weakness of both could not show.
+- **The default stays out of reach of all of these:** `mirror-4` has no known principled remedy, and Empyrean I exceeds the memory limit.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:**
+- Tablebase distance to the win in the two lost endings: with Classical it falls to 1 half-move, with the network it ends at 31 and 27.
+- 3,049 games of six matches: 291 reached four men outside today's rule, 25 of them queen against pawn or rook. None of the 25 was given away.
+- Zugzwang in positions of those games with four and five men: 7 of 2,522 with pawns only, 4 of 2,386 with a lone knight, 0 of 4,998 with a lone bishop, 0 of 10,097 with a rook or a queen.
+
+### [2026-12-23] Production screening before matches, and the protocol for four-man endings (Synapse #405 / #533)
+
+**Built:** a section on network candidates in `docs/engineering/strength-testing-policy.md`, and the protocol, positions and script for measuring whether Classical converts endings with four men better than the networks (`docs/superpowers/plans/2026-12-23-four-man-endings.md`). No engine was run.
+
+**Decisions Made:**
+- **A production-directed network candidate passes the registered tactical gate, four threads and the played endgames against Classical before a competitive match** (owner). A comparison with a research incumbent alone is not enough, because both networks can share a weakness. A research-only match without a passed screening needs its own approval that names the exception. Tools, positions and limits are the existing ones.
+- **The four-man measurement is approved with its thresholds** (owner). The unclear "no real harm" is now two counts: no class of won positions more than 2 below either network, and at most 1 of 50 drawn positions fewer.
+- **Classical's own games stand for the engine with the wider rule.** The set is closed, and the only search decision that asks for the evaluator calls the same function as the wider rule would.
+- **The positions of three classes are at least 11 half-moves from the next step of the win** (owner, after the review and before any search). The rule was added after the first approval and changes what the unchanged thresholds measure: the reliability of difficult conversions, not average play with four men. The random draw is kept and not played.
+
+**Broke / Fixed:**
+- The first script took an interrupted run as complete when the time cap prevented the repeat of a faulty game. Found by a test with invented results and by the independent review, and fixed before any game.
+- The first draw of the positions was mostly decided within a few half-moves, 50 of 75 in the three classes where the evaluators could differ.
+
+**Measurements:**
+- Local tablebase answers equal the saved Lichess answers in 1,038 of 1,038 positions with at most five men, for the position and for every move.
+- A perfect player wins 150 of 150 and holds 50 of 50 against the defence of the script. A player who makes no progress wins none of the 150.
+- One independent review (Gemini Helium, high effort): nothing blocking, two material findings. One is fixed, the other was decided by the owner as above.
+
+### [2026-12-23] Four-man endings: Classical is better, but not reliable enough (Synapse #405 / #533)
+
+**Built:** the registered run of `docs/superpowers/plans/2026-12-23-four-man-endings.md`, 200 positions with three evaluators against a perfect defence. No code of the engine changed.
+
+**Decisions Made:**
+- **The wider rule is dropped** by the registered stopping rule. `classicalOwns` stays as it is. There is no second sample and no adjusted limit.
+- **The host check was amended for this run only** (owner). The quiet-machine check had been copied from the match setup without a reason of its own. Searches with a fixed node budget do not change under load, so limits on load and memory replaced it. The rules for SPRTs, matches and native timing are unchanged.
+- **A game without an answer in both attempts is unfinished,** and a run with an unfinished game has no verdict (owner). Before, a time-out caused by the machine could have counted against an evaluator.
+
+**Broke / Fixed:**
+- The first start was stopped by the script's identity check. One digit of the hash of Empyrean I had been copied wrongly into the protocol. The network file was right. No registered position had been searched.
+- The run script would have continued after a failed start-up test, because a pipe hid the exit code. Fixed before the run.
+
+**Measurements:**
+- Won of 150: Classical 128, `h512_s8_a` 117, Empyrean I 119. Queen against rook 10, 3 and 6 of 25, queen against pawn 18, 14 and 14. The other four classes are won by everyone, except for one game of Empyrean I.
+- Held of 50 drawn: 34, 32 and 34.
+- Classical against `h512_s8_a`: 14 positions won only by Classical, 3 only by the network, one-sided p 0.0064.
+- Of 86 lost wins, 82 ended by the fifty-move rule. 18 positions were won by nobody.
+- 600 games in 478 seconds, no fault. An independent replay of all moves gives the same 600 outcomes.
+
+### [2026-12-23] Phase 25 closed: stronger networks, no new default (Synapse #405)
+
+**Built:** no engine change. The closing records only: this entry, the phase text of `CLAUDE.md` and `dev-entries/README.md`, and the roadmap in `docs/architecture/empyrean/`.
+
+**Decisions Made (owner):**
+- **The phase is concluded, with substantial research success and without an NNUE default.** The exit clause for this case asks for the reasons and for what stays unresolved. Both are below and in the table under Exit.
+- **Evaluators:** Classical is the default. Empyrean I is the released optional evaluator. `h512_s8_a` is the accepted research incumbent and **not qualified for production**. `s512_base` is the previous accepted reference. `h512_s1_a` is qualified in the engine checks of #575 and unplayed, not rejected.
+- **The four-man evaluation policy is closed after its failed measurement.** It is not implemented, repeated or narrowed, and its thresholds are not relaxed.
+- **Kept in the engine:** support for version 2 of the network format, with SCReLU and eight material buckets (#572).
+- **Kept as a rule:** the production screening before any production-directed match (`docs/engineering/strength-testing-policy.md`). It does not end with the phase.
+- **No phase follows.** No milestone, issue or backlog is created for one. The next strategic objective is a separate decision, and until then decisions go to `dev-entries/misc.md`.
+
+**Demonstrated, each at its own setting:**
+- Empyrean I is stronger than Classical in self-play, and met the registered rule against two external engines (#536).
+- `s512_base` is stronger than Empyrean I (#562: 137-53-98 in 288 games), and `h512_s8_a` is stronger than `s512_base` (#575: 637-532-782 in 1,951 games). Both are accepted sequential tests at 5+0.05 on one thread.
+
+**Descriptive only:** the Elo estimates of these matches. The sequential tests stop at a bound, which biases the estimate, and the matches have different opponents and settings. The estimates are not added up, and no total gain is claimed. `h512_s8_a` has not played Classical, Empyrean I or an external engine.
+
+**Unresolved, deferred and not queued:**
+- **#533:** short forced mates that a network misses and Classical finds. The registered gate stays failed for Empyrean I and for `h512_s8_a`. `mates-60` is a null move cut in a zugzwang for `h512_s8_a`. The cutting node in `mirror-4` is not established.
+- **Endgame conversion:** weak for every evaluator in queen against rook and queen against pawn, and weaker for the networks.
+- **Memory:** the limit of 30.52 MiB above Classical stands. Empyrean I exceeds it. For `h512_s8_a` it is not measured.
+- **Several threads, longer time controls and external engines** for `h512_s8_a`: not measured.
+- **#524, local tablebases, is a feature of its own.** It was never a requirement of this phase, and it is deferred.
+
+**Preserved.** Nothing was deleted.
+- In the working folder outside the repository, with recorded hashes: all networks, checkpoints, training logs, match archives and qualification records.
+- As a verified second copy on another drive of the same machine: Empyrean I with its recovery folder, the networks, final weights, sets and match of #575, the qualification of `h512_s8_a`, and the studies of the output heads (#563) and of the training direction with `s512_base` and `s0a`.
+- Once only: intermediate checkpoints, the older pilot and successor runs, the raw match folders on the Windows side, and the large prepared training sets (about 40 GB), which were derived from the public Lichess evaluations by recorded steps.
+- In the repository: Empyrean I with its raw weights (`networks/empyrean-1/`), and the reports, manifests and checksums of each study.
+- A copy off the machine does not exist and is still recommended.
+
+**Broke / Fixed:** the studies of the H=256 output heads and of the training direction, among them the network `s_screlu_ob8`, had no second copy. It was added and verified on 2026-12-23.
+
+**Measurements:** none beyond the entries above. The integrity check of the four-man result is in section 9 of its plan.
