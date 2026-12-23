@@ -287,7 +287,7 @@ After every significant performance change, run:
 ```bash
 echo "bench 13" | java -jar engine-uci/target/engine-uci-0.2.0-SNAPSHOT.jar 2>&1
 ```
-and record the output in `DEV_ENTRIES.md` with the format:
+and record the output in the log file that the logging rule in [`dev-entries/README.md`](../dev-entries/README.md) names, with the format:
 
 ```
 Bench baseline — [date] — [description of change]
