@@ -138,6 +138,7 @@ So a pass by chance is practically excluded, and a small real advantage would us
   2. `verdict()` took a run as complete when the cap prevented the repeat of a faulty game. Accepted and fixed. The same defect had shown up in a parallel test with invented results. After the fix all 17 such cases give the expected verdict, including each limit from both sides.
 - **Minor findings:** adopted are the hash checks, the separation of faults of the opponent, the pawn ranks, the pawn table, the wording on repetition and on what a failure means. Not adopted: a distance rounded up, which the documentation of python-chess rules out.
 - **Decision on the distance rule:** approved by the owner on 2026-12-23, before any engine search. The review and the fix of the interrupted run were accepted, and no further review was required before the run.
+- **Closed by the owner on 2026-12-23.** The failed result is accepted. The policy is not implemented, not repeated, not narrowed to single classes, and no threshold is relaxed.
 - **Run:** once, 2026-12-23, 09:58 to 10:06 UTC, protocol `ad7f0c3d`, complete. Before that the first host check refused three attempts on 2026-12-23 (09:34, 09:44 and 09:46 UTC). Other work in the WSL machine used about half a core in the first, and 1.17 and 1.37 seconds of processor time in 60 seconds in the other two, with 1.0 allowed. No engine was started, not even for the start-up test. Further automatic attempts were cancelled.
 - **Operational deviation, one digit of a hash.** The first start with the amended check (09:55 UTC) passed the start-up test and was then stopped by the script's own identity check: the last digit of the hash of Empyrean I had been copied wrongly into this protocol and the script, 9 instead of 8. The file is the released network. Its hash equals `networks/empyrean-1/SHA256SUMS`, `BundledNetwork.java` and the records of v0.9.0, and the file is unchanged since that release. The digit was corrected. No registered position had been searched, and the measured network did not change. The output of the stopped start is kept beside that of the run.
 
@@ -200,7 +201,7 @@ The last line closes the only way in which load could count against an evaluator
 - **Drawn positions.** Each evaluator lost about a third of them. Seven were held by nobody.
 - **Empyrean I** was beaten by Classical in 13 positions and won 4 that Classical did not (p 0.0245). That test was not registered as a rule.
 - **Operation.** 600 of 600 games finished, no fault, no repeated game. 478 seconds of the 3,600 allowed, 48 minutes of processor time. Load over one minute between 2.0 and 7.7, at least 7,568 MiB of available WSL memory. Free Windows memory was read only at the start (12,082 MiB).
-- **Recount.** `recount.py` replays all games from their moves without the script or its results and gives the same outcome in all 600. Every defence move in the won positions was a longest one. The recount has the same author as the script. The result has had no independent review.
+- **Recount.** `recount.py` replays all games from their moves without the script or its results and gives the same outcome in all 600. Every defence move in the won positions was a longest one. **`recount.py` was written by the same investigator as the script. It is a second calculation and does not constitute independent review.** The result has had none.
 
 **What it means and what it does not:**
 
@@ -209,5 +210,16 @@ The last line closes the only way in which load could count against an evaluator
 - Games of one class can run into the same technique, so the p value is probably somewhat too small.
 - The sample holds hard cases. It says nothing about average play, about playing strength, or about entering such an ending from a larger position.
 - The weakness belongs to all three evaluators and not only to the networks. Of the options in the assessment only exact tables are certain to close it.
+
+**Integrity check before the merge, 2026-12-23,** from the committed files and without an engine. It found no discrepancy:
+
+- The checksums of the positions and of the run match. The played positions are those of the frozen protocol `ad7f0c3d`, and the scripts of the run have not changed since.
+- The 600 outcomes give the totals and the class table above, and they equal the table of the recount in 600 of 600 cases.
+- The paired counts over the 150 won positions, with the exact one-sided sign test:
+
+| Classical against | Both win | Only Classical | Only the network | Neither | p |
+|---|---|---|---|---|---|
+| `h512_s8_a` | 114 | 14 | 3 | 19 | 417 / 65,536 = 0.0064 |
+| Empyrean I | 115 | 13 | 4 | 18 | 1,607 / 65,536 = 0.0245 |
 
 **Evidence:** `four-men/run/` with all games, the verdict, the recount, a table of all positions and checksums.

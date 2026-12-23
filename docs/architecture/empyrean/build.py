@@ -37,6 +37,7 @@ FOND = INV + '2026-12-17-first-own-network-data/'
 PSD = INV + '2026-12-17-playing-strength-direction.md'
 PSDD = INV + '2026-12-17-playing-strength-direction-data/'
 E1 = 'docs/architecture/research/nnue/empyrean-1.md'
+FMV = INV + '2026-12-23-nnue-engine-responsibilities-data/four-men/run/verdict.json'
 QR = INV + '2026-12-18-empyrean-1-qualification.md'
 QRD = INV + '2026-12-18-empyrean-1-qualification-data/'
 QP = 'docs/superpowers/plans/2026-12-18-empyrean-1-qualification.md'
@@ -777,6 +778,9 @@ def build_g_facts():
     fact('h5.games', str(h5r['games_finished']), H5R, 'games_finished', 'read')
     fact('h5.llr', str(h5a['llr_recorded']), H5A, 'llr_recorded', 'read')
     fact('h5.llr_c', str(h5a['llr_corrected']), H5A, 'llr_corrected', 'read')
+    fmv = jsn(FMV)
+    for k, arm in (('fm.c', 'classical'), ('fm.h', 'h512_s8_a'), ('fm.e', 'empyrean-1')):
+        fact(k, str(fmv['won'][arm]), FMV, 'won.' + arm, 'read')
     tx('fl.time', '4.73', FL2, '-4.73%')
     tx('dv.base', '976', DSV, '| Empyrean I | 200,000 | 900 | 976 |')
     tx('dv.s0a', '975', DSV, '| `s0a` | 200,000 | 910 | 975 |')
@@ -1864,7 +1868,7 @@ def build_roadmap(compact=False):
                                + T(32, 94, fill(data['sub']), 13, SEC))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W2} {H}" width="{W2}" height="{H}" role="img" '
             f"font-family='{FONT}'>\n<title>Empyrean: Development Roadmap</title>\n"
-            f'<desc>Four columns: completed research, the completed milestone Empyrean: Ascension with its issues and their statuses, the active work under Synapse, and future network improvement research that is not committed and has no date.</desc>\n'
+            f'<desc>Four columns: completed research, the completed milestone Empyrean: Ascension with its issues and their statuses, the concluded work of Phase 25 under Synapse, and future network improvement research that is not committed and has no date.</desc>\n'
             f'{R(0, 0, W2, H, SURF, 6)}\n{head}\n' + '\n'.join(out) + '\n</svg>\n')
 
 

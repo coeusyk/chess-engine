@@ -1,5 +1,7 @@
 # Phase 25. Empyrean
 
+**Closed 2026-12-23 by the owner: accepted research networks, no new default evaluator.** The closing decision is the last entry of this file.
+
 Opened 2026-12-21 by the owner, after Phase 24 closed with v0.8.1 (closing decision in `dev-entries/phase-24.md`). The phase covers the NNUE development that began on 2026-12-17, before it had a number.
 
 The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/misc.md` and moved here on 2026-12-21. Their text and dates are unchanged. Where one of them says that no phase is active or calls itself part of the miscellaneous log, that was correct when it was written.
@@ -17,7 +19,7 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 - Inference speed, closed 2026-12-20: one change kept and four rejected (#545).
 - Successor data and the direction study, 2026-12-20 and 2026-12-21: no candidate accepted (#546).
 
-**Active work.**
+**Work of the phase, all of it concluded.**
 
 - #562, qualification of the H=512 and the reseeded H=256 network against Empyrean I (completed 2026-12-21; `s512_base` accepted against Empyrean I, and the research incumbent until 2026-12-23; `s0a` not played under stopping condition 9). Plan: `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`.
 - #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`; the engine change #572 was left unmerged, because no accepted network needed version 2 of the format. On 2026-12-23 it was merged for `h512_s8_a`, as `bca0e4ae`). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
@@ -38,6 +40,16 @@ Since 2026-12-23 a production-directed candidate has to pass the production scre
 5. **The adoption decision itself**, which cites the evidence for the other four points.
 
 The phase can also end without a new default, when the owner decides that further investment is not justified. That decision records the reasons and what stays unresolved.
+
+**State at the close, 2026-12-23.** The phase ended through the clause above, without a new default.
+
+| Point | State | Why |
+|---|---|---|
+| 1 Playing strength | **not met** | Empyrean I beat Classical at one thread and up to 20+0.2 only. `h512_s8_a` has never played Classical. Nothing was measured with several threads or at longer controls |
+| 2 Tactical and endgame reliability | **not met** | Empyrean I: `mates-60` and `src-3`, accepted for optional use only. `h512_s8_a`: `mates-60`, `mirror-4`, and 6 of 9 won endgames against Classical's 8 |
+| 3 Inference and memory costs | **not met** | Empyrean I needs 53.3 MiB more than Classical at its peak, the limit is 30.52. `h512_s8_a` was not measured against Classical, because its qualification had stopped |
+| 4 Training and distribution | met for Empyrean I in v0.9.0 | `h512_s8_a` has a recorded recipe, pinned inputs and a verified identity. It is not distributed |
+| 5 Adoption decision | **made: no adoption** | the closing entry of this file |
 
 These criteria contain no numerical thresholds. Each experiment sets its own before it runs, and the gates already registered, including those of #562 and #563, are unchanged.
 
@@ -783,3 +795,39 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - Classical against `h512_s8_a`: 14 positions won only by Classical, 3 only by the network, one-sided p 0.0064.
 - Of 86 lost wins, 82 ended by the fifty-move rule. 18 positions were won by nobody.
 - 600 games in 478 seconds, no fault. An independent replay of all moves gives the same 600 outcomes.
+
+### [2026-12-23] Phase 25 closed: stronger networks, no new default (Synapse #405)
+
+**Built:** no engine change. The closing records only: this entry, the phase text of `CLAUDE.md` and `dev-entries/README.md`, and the roadmap in `docs/architecture/empyrean/`.
+
+**Decisions Made (owner):**
+- **The phase is concluded, with substantial research success and without an NNUE default.** The exit clause for this case asks for the reasons and for what stays unresolved. Both are below and in the table under Exit.
+- **Evaluators:** Classical is the default. Empyrean I is the released optional evaluator. `h512_s8_a` is the accepted research incumbent and **not qualified for production**. `s512_base` is the previous accepted reference. `h512_s1_a` is qualified in the engine checks of #575 and unplayed, not rejected.
+- **The four-man evaluation policy is closed after its failed measurement.** It is not implemented, repeated or narrowed, and its thresholds are not relaxed.
+- **Kept in the engine:** support for version 2 of the network format, with SCReLU and eight material buckets (#572).
+- **Kept as a rule:** the production screening before any production-directed match (`docs/engineering/strength-testing-policy.md`). It does not end with the phase.
+- **No phase follows.** No milestone, issue or backlog is created for one. The next strategic objective is a separate decision, and until then decisions go to `dev-entries/misc.md`.
+
+**Demonstrated, each at its own setting:**
+- Empyrean I is stronger than Classical in self-play, and met the registered rule against two external engines (#536).
+- `s512_base` is stronger than Empyrean I (#562: 137-53-98 in 288 games), and `h512_s8_a` is stronger than `s512_base` (#575: 637-532-782 in 1,951 games). Both are accepted sequential tests at 5+0.05 on one thread.
+
+**Descriptive only:** the Elo estimates of these matches. The sequential tests stop at a bound, which biases the estimate, and the matches have different opponents and settings. The estimates are not added up, and no total gain is claimed. `h512_s8_a` has not played Classical, Empyrean I or an external engine.
+
+**Unresolved, deferred and not queued:**
+- **#533:** short forced mates that a network misses and Classical finds. The registered gate stays failed for Empyrean I and for `h512_s8_a`. `mates-60` is a null move cut in a zugzwang for `h512_s8_a`. The cutting node in `mirror-4` is not established.
+- **Endgame conversion:** weak for every evaluator in queen against rook and queen against pawn, and weaker for the networks.
+- **Memory:** the limit of 30.52 MiB above Classical stands. Empyrean I exceeds it. For `h512_s8_a` it is not measured.
+- **Several threads, longer time controls and external engines** for `h512_s8_a`: not measured.
+- **#524, local tablebases, is a feature of its own.** It was never a requirement of this phase, and it is deferred.
+
+**Preserved.** Nothing was deleted.
+- In the working folder outside the repository, with recorded hashes: all networks, checkpoints, training logs, match archives and qualification records.
+- As a verified second copy on another drive of the same machine: Empyrean I with its recovery folder, the networks, final weights, sets and match of #575, the qualification of `h512_s8_a`, and the studies of the output heads (#563) and of the training direction with `s512_base` and `s0a`.
+- Once only: intermediate checkpoints, the older pilot and successor runs, the raw match folders on the Windows side, and the large prepared training sets (about 40 GB), which were derived from the public Lichess evaluations by recorded steps.
+- In the repository: Empyrean I with its raw weights (`networks/empyrean-1/`), and the reports, manifests and checksums of each study.
+- A copy off the machine does not exist and is still recommended.
+
+**Broke / Fixed:** the studies of the H=256 output heads and of the training direction, among them the network `s_screlu_ob8`, had no second copy. It was added and verified on 2026-12-23.
+
+**Measurements:** none beyond the entries above. The integrity check of the four-man result is in section 9 of its plan.
