@@ -1,6 +1,6 @@
-# Output heads at H=512: offline comparison
+# Output heads at H=512: offline comparison and engine checks
 
-Date: 2026-12-22. Phase 25, Empyrean, under Synapse (#405), tracked in #575. Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`, revision 2, Tasks 1 to 3. Data: `2026-12-22-h512-output-heads-data/`. Frozen in commit `c9cb7ae6`, before the first training run.
+Date: 2026-12-22. Phase 25, Empyrean, under Synapse (#405), tracked in #575. Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`, revision 2, Tasks 1 to 3. Data: `2026-12-22-h512-output-heads-data/`. Frozen in commit `c9cb7ae6`, before the first training run. Sections 1 to 12 cover the offline part (Tasks 1 to 3), section 13 the engine checks (Task 4).
 
 ## 1. Result
 
@@ -170,30 +170,72 @@ A match is a separate decision after that. Its outcome is open. The offline gain
 
 The requirements for a default evaluator are unchanged and none of them is touched by this result.
 
-The owner authorized Task 4 on 2026-12-23. Section 13 has its state.
+The owner authorized Task 4 on 2026-12-23. Section 13 has the result.
 
-## 13. Engine checks (Task 4): the part in WSL is complete, the native part is not
+## 13. Engine checks (Task 4): both networks pass every gate
 
-The points that the plan leaves open, and the checks made before the start, are in `2026-12-22-h512-output-heads-data/task4/protocol-task4.md`, committed in `19b4e890` before the first candidate search. The results are in `results/task4/`, committed in `9430ee23`. The engine is the qualified jar of stage B (`4d7e7a8d...`), and `s512_base` on the same jar is the reference for every gate.
+The points that the plan leaves open, and the checks made before the start, are in `2026-12-22-h512-output-heads-data/task4/protocol-task4.md`, committed in `19b4e890` before the first candidate search. The results are in `results/task4/`. The engine is the qualified jar of stage B (`4d7e7a8d...`), and `s512_base` on the same jar is the reference for every gate.
 
-| Gate | `h512_s8_a` | `h512_s1_a` | `s512_base` |
-|---|---|---|---|
-| Integer parity, vector and scalar | 200 of 200 in both, pass | 200 of 200 in both, pass | not part of the gate |
-| Accumulators, depth 11 | 100 of 100, no desync, pass | 100 of 100, no desync, pass | not part of the gate |
-| Bench, nodes at depth 13 | 4,664,323 twice, pass | 4,033,606 twice, pass | 4,931,216 as version 1 and as version 2 |
-| False mates | 0, pass | 0, pass | 0 |
-| Mates solved, of 1,000 | 994 (2 lost, 0 gained), pass | 994 (2 lost, 0 gained), pass | 996 |
-| Mates in 2 and 3, of 576 | all solved, pass | all solved, pass | all solved |
-| Endgame results kept, of 6,315 | 6,301 (6 lost, 10 gained), pass | 6,296 (11 lost, 10 gained), pass | 6,297 |
-| KPK, of 435 | none lost, pass | none lost, pass | none lost |
-| Cost of the format, cost of the head, memory | not measured | not measured | not measured |
+| Gate | Limit | `h512_s8_a` | `h512_s1_a` | `s512_base` |
+|---|---|---|---|---|
+| Integer parity, vector and scalar | 200 of 200 | 200 in both, pass | 200 in both, pass | not part of the gate |
+| Accumulators, depth 11 | 100, no desync | 100, none, pass | 100, none, pass | not part of the gate |
+| Bench, nodes at depth 13 | equal twice | 4,664,323 twice, pass | 4,033,606 twice, pass | 4,931,216 as version 1 and 2 |
+| Cost of the format, equal tree | ratio at most 1.03 | 1.002, pass | the same measurement, pass | the reference |
+| Cost of the head | at most 5 percent | 0.82 percent, pass | 0.79 percent, pass | the reference |
+| Memory above `s512_base`, peak working set and private | at most 16 MiB each | -5.5 and +6.0 MiB, pass | +3.4 and +4.9 MiB, pass | 264.6 and 656.6 MiB |
+| False mates | none | 0, pass | 0, pass | 0 |
+| Mates solved, of 1,000 | not 10 fewer with p < 0.05 | 994 (2 lost, 0 gained), pass | 994 (2 lost, 0 gained), pass | 996 |
+| Mates in 2 and 3, of 576 | none lost | all solved, pass | all solved, pass | all solved |
+| Endgame results kept, of 6,315 | not 15 fewer with p < 0.05 | 6,301 (6 lost, 10 gained), pass | 6,296 (11 lost, 10 gained), pass | 6,297 |
+| KPK, of 435 | none lost | none lost, pass | none lost, pass | none lost |
 
-**What the searches show.** No gate finds a regression. Every missed mate is a mate in 5: 6 of 136 for each candidate and 4 of 136 for `s512_base`. No class of endgames is more than one position worse than with `s512_base`. KRKN holds 10 of the 18 results that `s512_base` loses, and there the candidates lose 6 and 8. These counts are too small to rank the networks. The better endgame classification of the offline part does not appear as a clear gain in kept results, because `s512_base` already keeps 99.7 percent.
+**Both networks stay eligible for a match, in the frozen order: `h512_s8_a` first, `h512_s1_a` second.** Passing disqualifies nothing and is no evidence of strength. `s512_base` stays the research incumbent.
 
-**What the bench nodes show.** They count the size of the search tree on 31 positions and say nothing about the cost of the inference. That cost is measured only in the native session.
+### Cost per evaluation
 
-**The mates in 5.** The set complies with the frozen text, which names 288 mates each in 2, 3 and 4 and all 136 usable ones in 5. A loss that shows only at this length is harder to see than in #562 and stage B, which had 250 of them.
+`NnueScoreBenchmark` measures one `networkScore` call with prepared accumulators, 20 rounds of 1,000,000 calls, median. Every row is one process that runs both networks in turn.
 
-**Conditions.** The gates ran once. Processes of other development sessions were seen on the machine right after them. All these searches have a fixed depth or number of nodes, one thread and a table that is cleared for each position, so load changes their duration and not their result. Task 4 has used 0.31 processor hours so far, and the total is 1.49 of 4.
+| Pair | Second network | First network | Difference | Share of the bench time of `s512_base` |
+|---|---:|---:|---:|---:|
+| `h512_s8_a` against `s512_base` | 60.17 ns | 55.79 ns | +4.38 ns | 0.82 percent |
+| `h512_s1_a` against `s512_base` | 59.22 ns | 54.99 ns | +4.22 ns | 0.79 percent |
+| `h512_s8_a` against `h512_s1_a` (information) | 63.49 ns | 59.70 ns | +3.78 ns | 0.71 percent |
 
-**What is missing.** The one native session is prepared and has not been started. It needs the owner's confirmation that the machine is free. Until it has run, neither candidate is qualified, no match is prepared, and `s512_base` stays the research incumbent.
+In each row the second network is the one named first in the pair. The share is the difference times the 23,017,560 calls in the bench of `s512_base`, divided by its median time of 12,262 ms in the same session. Even the slowest round of a candidate against the fastest round of `s512_base` gives 1.4 percent.
+
+**Eight outputs against one.** The extra cost is small and not well determined. The two rows against `s512_base` put the networks 0.2 ns apart, and the direct comparison 3.8 ns. The same network differs by up to 3.3 ns between processes (`h512_s8_a` 60.2 and 63.5), so one process per pair cannot settle a difference of this size. Between nothing and 0.7 percent of the bench time is what the data allow. Neither end matters for a match, where 0.7 percent is about 0.6 Elo at the usual 60 per doubling. The activation is the larger part of the cost in the comparison against `s512_base`, and it is also below 1 percent.
+
+### Cost per node and size of the tree
+
+| Bench at depth 13, medians of 7 | `s512_base` | version 2, eight equal outputs | `h512_s8_a` | `h512_s1_a` |
+|---|---:|---:|---:|---:|
+| Nodes | 4,931,216 | 4,931,216 | 4,664,323 | 4,033,606 |
+| Time | 12,262 ms | 12,257 ms | 11,268 ms | 9,518 ms |
+| Time per node on its own tree | 2.487 us | 2.486 us | 2.416 us | 2.360 us |
+| Time per node on the tree of `s512_base`, projected from the head cost | 2.487 us | | 2.507 us | 2.506 us |
+
+- **Only the first two columns share a tree.** They show that the version 2 path costs nothing measurable: the ratios of the seven pairs run from 0.988 to 1.025 with a median of 1.002.
+- **The candidates are not faster per evaluation.** Their lower time per node on their own trees comes with other positions, other depths of the tree and another share of nodes that are evaluated. The head itself costs slightly more, as the projected row shows.
+- **The shorter benches come mostly from smaller trees.** `h512_s8_a` needs 0.92 times the time with 0.95 times the nodes, `h512_s1_a` 0.78 with 0.82. Over the 31 positions the node ratio runs from 0.15 to 3.80 and from 0.15 to 1.84, with medians of 1.05 and 0.96. A few positions decide the totals, so this says nothing about strength or about time to depth in games.
+
+### Memory
+
+Three runs for each network at Hash 16 after a depth 13 search. The medians differ by less than the runs of one network do: `s512_base` alone spans 11.9 MiB of peak working set and 11.9 MiB of private memory. No difference between the networks is shown. The open memory question of a default evaluator, which compares with Classical, is not touched by this gate.
+
+### What the searches show
+
+No gate finds a regression. Every missed mate is a mate in 5: 6 of 136 for each candidate and 4 of 136 for `s512_base`. No class of endgames is more than one position worse than with `s512_base`. KRKN holds 10 of the 18 results that `s512_base` loses, and there the candidates lose 6 and 8. These counts are too small to rank the networks. The better endgame classification of the offline part does not appear as a clear gain in kept results, because `s512_base` already keeps 99.7 percent.
+
+The set of mates complies with the frozen text, which names 288 mates each in 2, 3 and 4 and all 136 usable ones in 5. A loss that shows only at this length is harder to see than in #562 and stage B, which had 250 of them.
+
+### Conditions and deviations
+
+- **Native session:** one, on 2026-12-23 from 04:55:55 to 05:03:51 UTC under one exclusive reservation, after the owner had confirmed that the other sessions were closed. Before it, no other process used more than a second of processor time in 60 seconds, the mean host CPU was 3.8 percent and at least 10,453 MiB were free. 0 of 12 monitor samples were disturbed, against a limit of 5 percent. The measured busy time of the WSL machine was 0.02 threads.
+- **No second session.** The plan allows one only when the first is invalid or incomplete, and it was neither.
+- **Searches in WSL:** processes of other development sessions were seen on the machine right after them. All these searches have a fixed depth or number of nodes, one thread and a table that is cleared for each position, so load changes their duration and not their result.
+- **No gate, limit, set or candidate was changed, and every gate ran once.** Task 4 used 0.31 processor hours and one of two native sessions. The total is 1.49 of 4 processor hours.
+
+### The prepared match
+
+`task4/match-1/` holds the launch note, the scripts and the redacted manifest of the first match, `h512_s8_a` against `s512_base` with alpha = beta = 0.025 and opening seed 2026122303. Nothing was played. The match needs the owner's word, a time window, and the confirmation that other sessions are closed.

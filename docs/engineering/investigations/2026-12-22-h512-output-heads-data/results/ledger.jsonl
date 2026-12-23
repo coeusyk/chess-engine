@@ -34,3 +34,5 @@
 {"purpose": "task 4: count of evaluations", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-23T04:17:45Z", "end_utc": "2026-12-23T04:18:00Z", "wall_s": 15.1, "cpu_s": 20.0, "exit_code": 0}
 {"purpose": "task 4: gate searches", "lock": "exclusive", "kind": "cpu", "start_utc": "2026-12-23T04:18:00Z", "end_utc": "2026-12-23T04:19:44Z", "wall_s": 103.8, "cpu_s": 670.2, "exit_code": 0}
 {"purpose": "task 4: judgement", "lock": "exclusive", "kind": "cpu", "start_utc": "2026-12-23T04:19:44Z", "end_utc": "2026-12-23T04:20:28Z", "wall_s": 44.5, "cpu_s": 198.6, "exit_code": 0}
+{"purpose": "task 4: native session 1", "lock": "exclusive", "kind": "cpu", "start_utc": "2026-12-23T04:55:55Z", "end_utc": "2026-12-23T05:03:51Z", "wall_s": 475.9, "cpu_s": 0.3, "exit_code": 0}
+{"purpose": "task 4: prepare match 1, no game", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-23T05:05:34Z", "end_utc": "2026-12-23T05:05:36Z", "wall_s": 1.5, "cpu_s": 0.0, "exit_code": 0}
