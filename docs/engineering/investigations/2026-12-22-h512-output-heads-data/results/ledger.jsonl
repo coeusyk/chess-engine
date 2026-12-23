@@ -36,3 +36,6 @@
 {"purpose": "task 4: judgement", "lock": "exclusive", "kind": "cpu", "start_utc": "2026-12-23T04:19:44Z", "end_utc": "2026-12-23T04:20:28Z", "wall_s": 44.5, "cpu_s": 198.6, "exit_code": 0}
 {"purpose": "task 4: native session 1", "lock": "exclusive", "kind": "cpu", "start_utc": "2026-12-23T04:55:55Z", "end_utc": "2026-12-23T05:03:51Z", "wall_s": 475.9, "cpu_s": 0.3, "exit_code": 0}
 {"purpose": "task 4: prepare match 1, no game", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-23T05:05:34Z", "end_utc": "2026-12-23T05:05:36Z", "wall_s": 1.5, "cpu_s": 0.0, "exit_code": 0}
+{"purpose": "match 1: h512_s8_a against s512_base", "lock": "exclusive", "kind": "cpu", "start_utc": "2026-12-23T05:28:35Z", "end_utc": "2026-12-23T06:49:35Z", "wall_s": 4921.6, "cpu_s": 2.8, "exit_code": 0}
+{"purpose": "match 1: validation, recomputation, replay", "lock": "exclusive", "kind": "cpu", "start_utc": "2026-12-23T06:50:18Z", "end_utc": "2026-12-23T06:50:20Z", "wall_s": 1.6, "cpu_s": 4.8, "exit_code": 0}
+{"purpose": "match 1: adjudication and evaluator check", "lock": "exclusive", "kind": "cpu", "start_utc": "2026-12-23T06:50:36Z", "end_utc": "2026-12-23T06:58:31Z", "wall_s": 484.4, "cpu_s": 579.5, "exit_code": 0}

@@ -21,7 +21,7 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 
 - #562, qualification of the H=512 and the reseeded H=256 network against Empyrean I (completed 2026-12-21; `s512_base` accepted as the competitive research incumbent, `s0a` not played under stopping condition 9). Plan: `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`.
 - #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`, which stays the research incumbent; the engine change #572 stays unmerged, because no accepted network needs version 2 of the format). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
-- #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (offline part completed 2026-12-22: `h512_s8_a` and `h512_s1_a` nominated, clear on the holdout and not confirmed across seeds on fresh positions; engine checks completed on 2026-12-23, every gate passed by both; the first match, `h512_s8_a` against `s512_base`, is prepared and not approved, and `s512_base` stays the research incumbent). Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
+- #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (offline part completed 2026-12-22: `h512_s8_a` and `h512_s1_a` nominated, clear on the holdout and not confirmed across seeds on fresh positions; engine checks completed on 2026-12-23, every gate passed by both; the first match on 2026-12-23 accepted `h512_s8_a` against `s512_base`; the owner's acceptance of the evidence is open, and until then `s512_base` stays the research incumbent). Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
 
 **Boundaries.** The approvals stay as they are in the three plans. Opening the phase authorizes no training, match or release.
 
@@ -630,3 +630,22 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - Mates solved: 994 for both against 996 of 1,000. Endgame results kept: 6,301 and 6,296 against 6,297 of 6,315. No false mate, no lost mate in 2 or 3, no KPK lost.
 - Host: 0 of 12 samples disturbed. Processor time 1.49 of 4 hours, one of two native sessions.
 - One independent review (Gemini Helium, high effort): every gate reproduced from the raw rows, nothing blocking, one material and five minor findings, resolved.
+
+### [2026-12-23] First match of the H=512 heads: `h512_s8_a` accepted against `s512_base` (Synapse #405 / #575)
+
+**Built:** the registered match of the network with SCReLU and eight outputs against the research incumbent of equal width, on the qualified engine jar of stage B, with its verification from the PGN and the log. No engine code changed. Record: section 14 of `docs/engineering/investigations/2026-12-22-h512-output-heads.md`.
+
+**Decisions Made:**
+- **Verdict: accepted.** The recorded LLR passed +3.664, and the LLR after the check of all adjudications passed +2.944, as the rule for two nominated networks asks.
+- **Recommended: `h512_s8_a` as the research incumbent.** This waits for the owner's acceptance of the evidence, and until then `s512_base` stays.
+- **The second match is not played.** The plan ends the question with an acceptance. What the buckets add to the activation would be a new question with a plan of its own.
+- **#572 stays unmerged for now.** With this result a network that needs version 2 of the format exists for the first time, so the merge becomes a real question, decided separately.
+
+**Broke / Fixed:** nothing broke. The stop procedure that the review of the engine checks had corrected was not needed. The evaluator check ran over the whole PGN from the start, which stage B had to add afterwards.
+
+**Measurements:**
+- 637 wins, 532 losses and 782 draws in 1,951 finished games, LLR +3.703 recorded and +3.716 corrected. 975 complete pairs, variance ratio 0.958.
+- Descriptive Elo +18.7, interval from the pairs +6.9 to +30.3. The early stop pushes the estimate away from zero. The prediction was -10 to +30.
+- 1,265 adjudications: 1,260 confirmed, 4 wrong (two for each side), 1 uncertain. No crash, disconnect, illegal move or loss on time.
+- Evaluator identity: 98.0 and 98.3 percent of the scores reproduced with the own network, 3.0 and 3.3 percent with the other.
+- Host: 79 minutes, 0 of 149 samples disturbed, at least 3,233 MiB free, nothing swapped out in WSL.

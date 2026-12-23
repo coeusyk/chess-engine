@@ -1,6 +1,6 @@
 # Launch note: `h512_s8_a` against `s512_base` (#575)
 
-**Status: prepared on 2026-12-23. Not approved and not started.** The rules are those of section 6 of the plan, frozen in `c9cb7ae6`. This note adds the identities, the prediction and the commands.
+**Status: approved by the owner and played on 2026-12-23, verdict accepted.** The result is in section 14 of `docs/engineering/investigations/2026-12-22-h512-output-heads.md`. Everything below was written before the match and is unchanged. The rules are those of section 6 of the plan, frozen in `c9cb7ae6`. This note adds the identities, the prediction and the commands.
 
 ## The six items of `docs/engineering/strength-testing-policy.md`
 

@@ -1,6 +1,6 @@
-# Output heads at H=512: offline comparison and engine checks
+# Output heads at H=512: offline comparison, engine checks and first match
 
-Date: 2026-12-22. Phase 25, Empyrean, under Synapse (#405), tracked in #575. Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`, revision 2, Tasks 1 to 3. Data: `2026-12-22-h512-output-heads-data/`. Frozen in commit `c9cb7ae6`, before the first training run. Sections 1 to 12 cover the offline part (Tasks 1 to 3), section 13 the engine checks (Task 4).
+Date: 2026-12-22. Phase 25, Empyrean, under Synapse (#405), tracked in #575. Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`, revision 2, Tasks 1 to 3. Data: `2026-12-22-h512-output-heads-data/`. Frozen in commit `c9cb7ae6`, before the first training run. Sections 1 to 12 cover the offline part (Tasks 1 to 3), section 13 the engine checks (Task 4), section 14 the first match, which `h512_s8_a` won.
 
 ## 1. Result
 
@@ -11,7 +11,7 @@ The evidence behind the nomination is uneven, and both parts belong to the resul
 - **On the holdout the heads are clearly separated.** The error falls by 4.1 percent with both changes, 3.0 with SCReLU and 1.8 with eight outputs, and the two seeds agree within 0.4 points. The holdout has the distribution of the training data and has been used for earlier selections.
 - **On fresh positions no head is shown to be better.** The two nominated heads pass because their networks of block A are better than `s512_base`. In block B all three heads are worse than their control on the puzzle set, the nominated ones by 1.2 and 1.3 percent. On both sets together the nominated heads average -0.7 percent, and a single run varies by 1.0.
 
-Nothing here is a statement about playing strength. The offline part ran no engine check, native timing or game. The engine checks that followed are in section 13. `s512_base` stays the research incumbent.
+Nothing here is a statement about playing strength. The offline part ran no engine check, native timing or game. The engine checks that followed are in section 13 and the match in section 14. `s512_base` stays the research incumbent.
 
 ## 2. What was run
 
@@ -253,4 +253,65 @@ One read-only review of commit `919324a3` by Gemini Helium at high effort, in a 
 
 ### The prepared match
 
-`task4/match-1/` holds the launch note, the scripts and the redacted manifest of the first match, `h512_s8_a` against `s512_base` with alpha = beta = 0.025 and opening seed 2026122303. Nothing was played. The match needs the owner's word, a time window, and the confirmation that other sessions are closed.
+`task4/match-1/` holds the launch note, the scripts and the redacted manifest of the first match, `h512_s8_a` against `s512_base` with alpha = beta = 0.025 and opening seed 2026122303. Nothing had been played at this point. Section 14 has the match.
+
+## 14. The first match: `h512_s8_a` against `s512_base`
+
+The owner approved the match on 2026-12-23. It ran with the committed scripts and manifest of `task4/match-1/` at `35c15875`, under one exclusive reservation from 05:28:35 to 06:49:35 UTC. The monitored command ran from 05:30:06 to 06:49:34 (79 min 28 s). It ended by itself at the upper SPRT bound.
+
+| Item | Result |
+|---|---|
+| Verdict | **Accepted.** Recorded LLR +3.703 (bound +3.664), LLR after the adjudication check +3.716 (needed: +2.944) |
+| Score of `h512_s8_a` | 637 wins, 532 losses, 782 draws in 1,951 finished games, 0.5269 |
+| With White and with Black | 335-262-378 and 302-270-404 (wins, losses, draws) |
+| Draw rate | 0.4008 |
+| Complete opening pairs | 975, with 71, 196, 367, 240 and 101 pairs at 0, 0.5, 1, 1.5 and 2 points |
+| Pair variance ratio | 0.9576 |
+| Elo, descriptive | +18.7, interval from the pairs +6.9 to +30.3 |
+| Prediction of the launch note | -10 to +30, middle +10. The result lies inside |
+
+### Validity
+
+| Check | Result |
+|---|---|
+| Identities before and after | the jar, both networks, the opening book and `arguments.json` have the SHA-256 of the launch note |
+| `match_validation.py` | `COMPLETE_BOUNDARY`, 1,951 finished games, 975 complete pairs, 5 games in flight at the boundary, 1 finished game whose partner was one of those |
+| Crashes, disconnects, stalls, illegal moves, losses on time | none |
+| Opening pairs | every opening of a complete pair was played once with each colour, and no opening was played more than twice |
+| Evaluator identity, `evaluator_check.py` over the whole PGN | pass, 978 searches for each side against the 360 required. `h512_s8_a` reproduced 958 of its 978 scores (98.0 percent), and the other network 29 (3.0 percent). `s512_base` reproduced 960 of 977 (98.3 percent), and the other network 32 (3.3 percent). One search of `s512_base` was unverifiable |
+| Adjudicated games, `adjudication_check.py` | all 1,265 judged: 1,260 confirmed, 4 wrong, 1 uncertain. Two wrong wins of each side become draws |
+| Quiet host | 0 of 149 samples disturbed, limit 5 percent. Measured busy time of the WSL machine 0.02 threads on average |
+| Host | before the start: no other process above one second of processor time in 60 s, mean CPU 3.3 percent, 8,446 MiB free (gate 8,192). During the match: mean CPU 44.0 percent, highest sample 69.7 (limit 70), free memory at least 3,233 MiB, nothing swapped out in WSL |
+
+**Two scripts recompute the result without the match tools.** `recompute_match.py` gets the same totals from the PGN and from the log, which agree game by game, and the first crossing of the bound at finished game 1,951, the last one. The LLR was +3.657 one game earlier. `replay_games.py` replays all 1,956 games in the PGN: no illegal move, every opening in the book, and the end of every finished game explained by the rules of chess or by the registered resign and draw rules.
+
+**The adjudications do not carry the verdict.** The corrections in both directions cancel almost completely. If only the two wrong wins of `h512_s8_a` were corrected, the LLR would be +3.613, still above +2.944. The uncertain game is a win of `s512_base`.
+
+`results/match-1/` has the outputs. The PGN and the log are not committed. Their SHA-256 values are in `not-committed.SHA256SUMS`, and a second copy with verified checksums is on another drive.
+
+### Deviations and disclosures
+
+1. No registered rule was broken, and no value of the manifest was changed. The match was not restarted or extended.
+2. Free memory was 254 MiB above the gate at the start and fell to 3,233 MiB. The gate is a condition for the start and was met. No sign of an effect was found: no loss on time, no stall, nothing swapped out in WSL. Paging on the Windows side was not measured.
+3. The host was not otherwise unused. A browser and the usual background programs of Windows were open. The quiet-host rule does not see a Windows program that keeps only a few threads busy (section 6 of the plan).
+
+### What the result means
+
+**Established:** at 5+0.05, one thread and Hash 16, the registered test accepts that this network is stronger than `s512_base`. Both have 512 neurons, the same training data, the same seed and data order, the same schedule and the same engine jar. They differ in the output head, which is SCReLU with eight material buckets instead of CReLU with one output. The time per evaluation differs by less than 1 percent of the bench time, so speed does not explain the result.
+
+**Not established:**
+
+- **The size of the gain.** The match stopped because the LLR had reached the upper bound, which pushes the estimate away from zero. The interval has no exact coverage after such a stop. The acceptance is not a proof of 10 Elo.
+- **That the head is better with other seeds.** One network was played. On the fresh puzzle positions the same head with the second seed was worse than its control (section 4).
+- **Which part of the head matters.** Activation and buckets changed together. `h512_s1_a` has only the new activation and was not played.
+- **Longer time controls, more threads, and strength against Empyrean I, Classical or other engines.**
+
+**For the method:** play agreed with the holdout here, at equal width and almost equal speed. In #563 the network with the lower holdout error had the better score as well, but there the width differed. Two matches are not a rule, and the fresh sets gave no clear signal.
+
+### Recommendation
+
+1. **Propose `h512_s8_a` as the research incumbent,** subject to the owner's acceptance of this evidence. Until then `s512_base` stays.
+2. **Do not play the second match.** The plan ends the question with an acceptance. A match of `h512_s1_a` would answer another one, what the buckets add, and would need a plan of its own.
+3. **After an acceptance, decide about #572.** With this result a network that needs version 2 of the format exists for the first time. The merge is a separate decision and changes no default.
+
+The requirements for a default evaluator stay open and unchanged: longer time controls and several threads, direct matches with Classical and other engines, the tactical gate of #533, the memory rule, and a release build with recorded recipe, identity and licence.
