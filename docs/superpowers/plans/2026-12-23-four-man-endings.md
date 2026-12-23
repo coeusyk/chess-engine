@@ -138,4 +138,32 @@ So a pass by chance is practically excluded, and a small real advantage would us
   2. `verdict()` took a run as complete when the cap prevented the repeat of a faulty game. Accepted and fixed. The same defect had shown up in a parallel test with invented results. After the fix all 17 such cases give the expected verdict, including each limit from both sides.
 - **Minor findings:** adopted are the hash checks, the separation of faults of the opponent, the pawn ranks, the pawn table, the wording on repetition and on what a failure means. Not adopted: a distance rounded up, which the documentation of python-chess rules out.
 - **Decision on the distance rule:** approved by the owner on 2026-12-23, before any engine search. The review and the fix of the interrupted run were accepted, and no further review was required before the run.
-- **Run:** not started.
+- **Run:** not started. The host check refused three attempts on 2026-12-23 (09:34, 09:44 and 09:46 UTC). Other work in the WSL machine used about half a core in the first, and 1.17 and 1.37 seconds of processor time in 60 seconds in the other two, with 1.0 allowed. No engine was started, not even for the start-up test. Further automatic attempts were cancelled.
+
+## 8. Proposed amendment of the host check (not approved, not in force)
+
+**Finding.** The quiet check protects nothing in this experiment. It was written for matches and native timing sessions and was copied into `run.sh` with the last amendment, without a reason of its own and after the independent review. The reviewed protocol asked only for the exclusive reservation.
+
+**Validity.** Load on the machine cannot change a move:
+- Every search has a fixed budget of 200,000 nodes. For `go nodes` the engine creates no time manager, and the search stops on the node count or on a `stop`, which the harness never sends. One thread and a fresh process per game leave no other source of variation. The opponent in drawn positions also gets a node budget. Its source was not checked, but it meets all three evaluators alike.
+- Stage 1 of 2026-12-23 shows it. Classical played `mate-knbk` and `mate-kbbk` while the tactical gate searched on the same machine, and the network path, which hands both endings to Classical, played them after that load had ended. All 52 searches agree in move, score, depth and node count. All 76 searches that were repeated in a fresh process agree as well.
+- Time enters in two places only. A search without an answer after 60 seconds is a fault, and such a search takes about a quarter of a second (estimated from the records with 2,000,000 nodes). The run ends after 60 minutes, and then there is no verdict.
+
+**Duration.** Load makes the run longer. Light work on one or two of the 16 threads hardly matters beside four games. Heavy work could push the run into the cap and waste the one run. This is a question of available resources and not of a quiet machine.
+
+**Proposal, for this run only:**
+
+| | Now | Proposed |
+|---|---|---|
+| Exclusive host reservation for the whole run | yes | unchanged |
+| No engine or match running | yes | unchanged |
+| Free Windows memory | at least 4,096 MiB | unchanged |
+| `quiet_host.py check` | at most 1 second of foreign processor time in 60 seconds | **dropped** |
+| Load average of the WSL machine over one minute | not checked | **at most 8 of 16 threads** at the start |
+| Available WSL memory | not checked | **at least 4,096 MiB** at the start. Four engines need about 1.2 GiB (peak of 245 to 300 MiB each at Hash 64) |
+| Load during the run | recorded and reported | unchanged |
+| A search that gives no answer twice | counts against the evaluator | **the game is unfinished, so there is no verdict** |
+
+The last line closes the only way in which load could count against an evaluator. After it, load can prevent a verdict but cannot change one.
+
+**Not touched:** positions, budgets, thresholds, safeguards, the paired test, the cap and the single run. `quiet_host.py`, `docs/engineering/host-reservation.md` and the isolation rules for SPRTs, matches and native timing stay as they are. There, time decides the result.
