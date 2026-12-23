@@ -1,0 +1,9 @@
+h512-general.jsonl: 30000 rows, 0 canonical duplicates so far
+h512-games.jsonl: 30000 rows, 0 canonical duplicates so far
+h512-endgame-static.jsonl: 9100 rows, 0 canonical duplicates so far
+h512-mates.jsonl: 1000 rows, 0 canonical duplicates so far
+h512-endgame.jsonl: 9100 rows, 0 canonical duplicates so far
+base: 0 of 200000 sampled records missing from the list
+c1b: 0 of 200000 sampled records missing from the list
+holdout: 0 of 1000000 sampled records missing from the list
+[reserve] sets: verification: exit 0, 19.9 s wall, 14.7 s processor. Total 0.000 GPU hours, 1.100 CPU hours

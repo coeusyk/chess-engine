@@ -66,6 +66,9 @@ DSV = INV + '2026-12-21-empyrean-direction-study-verification.md'
 CQ = INV + '2026-12-21-empyrean-candidate-qualification.md'
 SB = INV + '2026-12-21-vnue-v2-stage-b.md'
 SBM = INV + '2026-12-21-vnue-v2-output-head-data/stage-b/results/match/match-summary.json'
+H5 = INV + '2026-12-22-h512-output-heads.md'
+H5R = INV + '2026-12-22-h512-output-heads-data/results/match-1/recomputed.json'
+H5A = INV + '2026-12-22-h512-output-heads-data/results/match-1/adjudication.json'
 
 RECORDS = [
     (FON, 'Empyrean I training report: recipe, gates, match, cost', 'read and transcribed'),
@@ -112,6 +115,9 @@ RECORDS = [
     (CQ, 'Qualification of the wider network against Empyrean I, with its match', 'transcribed'),
     (SB, 'The second network format, its qualification and its match', 'transcribed'),
     (SBM, 'Match of the smaller network with the new head: score and test values', 'read'),
+    (H5, 'Output heads at H=512: offline comparison, engine checks and match', 'transcribed'),
+    (H5R, 'Match of the H=512 network with the new head: score', 'read'),
+    (H5A, 'Match of the H=512 network with the new head: test values', 'read'),
 ]
 
 FONT = '"DejaVu Sans", "Segoe UI", Verdana, sans-serif'
@@ -765,6 +771,12 @@ def build_g_facts():
     fact('sb.games', str(sbm['recomputed']['games_finished']), SBM, 'recomputed.games_finished', 'read')
     fact('sb.llr', str(sbm['adjudication']['llr_recorded']), SBM, 'adjudication.llr_recorded', 'read')
     fact('sb.llr_c', str(sbm['adjudication']['llr_corrected']), SBM, 'adjudication.llr_corrected', 'read')
+    tx('rm.575', '#575', H5)
+    h5r, h5a = jsn(H5R), jsn(H5A)
+    fact('h5.wld', '-'.join(str(n) for n in h5r['wld_new']), H5R, 'wld_new', 'read')
+    fact('h5.games', str(h5r['games_finished']), H5R, 'games_finished', 'read')
+    fact('h5.llr', str(h5a['llr_recorded']), H5A, 'llr_recorded', 'read')
+    fact('h5.llr_c', str(h5a['llr_corrected']), H5A, 'llr_corrected', 'read')
     tx('fl.time', '4.73', FL2, '-4.73%')
     tx('dv.base', '976', DSV, '| Empyrean I | 200,000 | 900 | 976 |')
     tx('dv.s0a', '975', DSV, '| `s0a` | 200,000 | 910 | 975 |')
@@ -2007,8 +2019,8 @@ def build_report():
         ['Research after the release (2026-12-21)', status_word('COMPLETED, NO NEW NETWORK ACCEPTED'),
          f'The throughput phase ({F("rm.545")}) kept one change, {F("fl.time")} percent less time with Empyrean I on an identical tree. The successor data research ({F("rm.546")}) ended without a candidate. '
          f'The direction study lowered the offline error with a wider layer and with other output heads. That is not playing strength: no match was played.'],
-        ['Matches between networks (2026-12-22)', status_word('RESEARCH RESULTS, NO NEW DEFAULT'),
-         f'In {F("rm.562")} the wider network s512_base was accepted against Empyrean I and is the research incumbent. It is not released and not qualified for production. In {F("rm.563")} a smaller network with another output head was rejected against s512_base.'],
+        ['Matches between networks (2026-12-23)', status_word('RESEARCH RESULTS, NO NEW DEFAULT'),
+         f'In {F("rm.562")} the wider network s512_base was accepted against Empyrean I. In {F("rm.563")} a smaller network with another output head was rejected against s512_base. In {F("rm.575")} h512_s8_a, as wide as s512_base and with that output head, was accepted against it and is the research incumbent. It is not released and not qualified for production. The matches are separate tests at 5+0.05 with one thread, and their Elo estimates are not added up.'],
     ]))
     A('<h2 id="read">Seven kinds of evidence</h2><p>The kinds are kept apart in every figure and table. They are not combined into one number.</p>')
     A(table(['Kind', 'What it is', 'What it can support'], [

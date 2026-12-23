@@ -1,0 +1,54 @@
+{
+  "nnue_preflight": {
+    "new": {
+      "schema": "nnue-preflight/1",
+      "result": "pass",
+      "java": "java.exe",
+      "jvm_args": [
+        "--add-modules",
+        "jdk.incubator.vector"
+      ],
+      "jar": "engine-under-test.jar",
+      "jar_sha256": "4d7e7a8dc9e3b5d9a26b5c7e84a66f735edeab9e217847ece4c78c54aee61dda",
+      "options": [
+        "Threads=1",
+        "Hash=16",
+        "EvalType=NNUE",
+        "StrictNnue=true",
+        "EvalFile=h512_s8_a.nnue"
+      ],
+      "advertised_strict_nnue": true,
+      "readyok": true,
+      "nnue_file": "h512_s8_a.nnue",
+      "nnue_sha256": "31adc06fe061b11d2b9bf0575ef6d7973b760fd4d9af3f7d0e7c65548bf58585",
+      "pinned_uuid": "h512_s8_a",
+      "uuid_reported": "h512_s8_a",
+      "provenance": "unverified-manifest-absent"
+    },
+    "old": {
+      "schema": "nnue-preflight/1",
+      "result": "pass",
+      "java": "java.exe",
+      "jvm_args": [
+        "--add-modules",
+        "jdk.incubator.vector"
+      ],
+      "jar": "engine-under-test.jar",
+      "jar_sha256": "4d7e7a8dc9e3b5d9a26b5c7e84a66f735edeab9e217847ece4c78c54aee61dda",
+      "options": [
+        "Threads=1",
+        "Hash=16",
+        "EvalType=NNUE",
+        "StrictNnue=true",
+        "EvalFile=s512_base.nnue"
+      ],
+      "advertised_strict_nnue": true,
+      "readyok": true,
+      "nnue_file": "s512_base.nnue",
+      "nnue_sha256": "177ec9ae48d26f47f094231d115a75deb4d93420ea5b5376abf186acc0ca0f07",
+      "pinned_uuid": "s512_base",
+      "uuid_reported": "s512_base",
+      "provenance": "unverified-manifest-absent"
+    }
+  }
+}

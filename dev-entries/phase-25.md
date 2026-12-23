@@ -19,10 +19,11 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 
 **Active work.**
 
-- #562, qualification of the H=512 and the reseeded H=256 network against Empyrean I (completed 2026-12-21; `s512_base` accepted as the competitive research incumbent, `s0a` not played under stopping condition 9). Plan: `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`.
-- #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`, which stays the research incumbent; the engine change #572 stays unmerged, because no accepted network needs version 2 of the format). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
+- #562, qualification of the H=512 and the reseeded H=256 network against Empyrean I (completed 2026-12-21; `s512_base` accepted against Empyrean I, and the research incumbent until 2026-12-23; `s0a` not played under stopping condition 9). Plan: `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`.
+- #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`; the engine change #572 was left unmerged, because no accepted network needed version 2 of the format. Since 2026-12-23 `h512_s8_a` needs it, and the merge is decided separately). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
+- #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (completed 2026-12-23: `h512_s8_a` accepted against `s512_base` and **the research incumbent**; `s512_base` is the previous accepted reference; `h512_s1_a` is qualified and unplayed, not rejected). None of these networks is released or qualified for production. Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
 
-**Boundaries.** The approvals stay as they are in the two plans. Opening the phase authorizes no training, match or release.
+**Boundaries.** The approvals stay as they are in the three plans. Opening the phase authorizes no training, match or release.
 
 **Exit.** The phase ends with an explicit adoption decision by the owner, recorded here. Making a network the default needs evidence on each of these points:
 
@@ -588,3 +589,78 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - 742 games in 30 minutes. The lock was requested at `2026-12-22T16:53:13Z`, the match started after the host check at `16:53:44Z`, and the lock was released at `17:23:51Z`: 197 wins, 248 losses, 297 draws, score 0.4656, draw rate 0.4003, LLR -2.971 against a bound of -2.944. 370 complete pairs, variance ratio 0.9944. Descriptive Elo -23.9, interval from the pairs -43.0 to -4.2, not corrected for the sequential stop.
 - No crash, disconnect, illegal move or loss on time. 474 of 475 adjudications confirmed and one win of `s_screlu_ob8` judged a draw, which gives a corrected LLR of -3.026. Each side reproduced 98.7 percent of its scores with its own network, and the other network at most 2.1 percent.
 - Host: mean CPU 1.5 percent and 16,386 MiB free before the start, at least 8,624 MiB free during the match, no swapping.
+
+### [2026-12-22] Output heads at H=512: two networks nominated offline, with weak support on fresh positions (Synapse #405 / #575)
+
+**Built:** a 2 x 2 comparison of CReLU and SCReLU with one and eight material-count outputs at H=512, in two blocks of seed and data order, with `s512_base` as the control of the first. Seven new networks, five fresh position sets, and the evaluation with its selection rule, frozen in `c9cb7ae6` before the first run. Record: `docs/engineering/investigations/2026-12-22-h512-output-heads.md`. No engine code changed, and no game was played.
+
+**Decisions Made:**
+- **The frozen rule nominates `h512_s8_a` (SCReLU, eight outputs) first and `h512_s1_a` (SCReLU, one output) second.** CReLU with eight outputs fails the confirmation. The networks that could play are those of the first block, fixed before the training.
+- **The support is uneven, and that is part of the result.** On the holdout all heads are better in both blocks, by 1.8 to 4.1 percent. On fresh puzzle positions all three are worse than their control in the second block. The nominated heads pass through the first block.
+- **The network that plays has to pass on its own.** The owner asked for this before the freeze, so that a good second seed cannot hide a weak candidate. Here it changed nothing: both candidates pass alone.
+- **Intervals on the set from games are computed by opening.** The 30,000 positions come from different games, but these start from only 14,300 openings.
+- **Recommended next: the engine checks of Task 4 for both networks,** as a decision of its own. Nothing was started. `s512_base` stays the research incumbent.
+
+**Broke / Fixed:** The plan blamed the poor general set of stage A on its size. With ten times the positions the sampling error fell to 0.5 percent as expected, but the variation between seeds on puzzle positions stayed at 1.5 points. A larger set does not help against that, and a later plan should not rely on such a set with two seeds. Bucket 18 had only 136 usable mates in 5, so the unused gate set has 288 of each shorter length. A draft of the record counted KPPK among the endings that Classical scores. The code says otherwise, and the text was corrected before it was committed.
+
+**Measurements:**
+- Holdout, mean of both blocks against the control: eight outputs -1.80 percent, SCReLU -2.99, both -4.08. Run noise 0.12 points. Interaction +0.71 (0.18 to 1.25, exploratory).
+- Fresh sets, both together: +0.91, -0.73 and -0.71 percent, with a run noise of 1.01 points.
+- Endgame classification: every head above its control in both blocks, by 0.8 to 3.6 points.
+- Cost: 1.89 of 2.5 GPU hours and 1.17 of 4 processor hours. No training run was repeated.
+- One independent review (Gemini Helium, high effort): nothing blocking or material, seven minor findings resolved.
+
+### [2026-12-23] Engine checks of the two H=512 heads: both pass every gate, and the first match is prepared (Synapse #405 / #575)
+
+**Built:** Task 4 of the plan for `h512_s8_a` and `h512_s1_a` on the qualified engine jar of stage B, with `s512_base` as the reference: conversion to version 2, correctness, mates, endgames, one native session for cost and memory, and the configuration of the first match. No engine code changed, and no game was played. Record: section 13 of `docs/engineering/investigations/2026-12-22-h512-output-heads.md`.
+
+**Decisions Made:**
+- **Both networks stay eligible, in the frozen order.** The gates disqualify and do not rank, so nothing here favors one over the other. `s512_base` stays the research incumbent.
+- **The points the plan left open were committed before the first search** (`19b4e890`): the files and their hashes, the calculation of the head cost, and the rule that only an invalid or incomplete session allows a second one. The first session was valid, so there was no second.
+- **The set of mates was used as frozen.** It has 136 mates in 5 because the source holds no more. The plan names that number, so no amendment was needed. The lower sensitivity at this length is stated.
+- **The native session waited for the owner.** Other development sessions were active when it was first possible. It started only after the owner had confirmed that they were closed and a new host check had passed.
+- **Recommended next: the first match, `h512_s8_a` against `s512_base`,** as a decision of its own. Speed no longer decides it, so it tests the head itself at equal width.
+
+**Broke / Fixed:** `native-memory.ps1` and the bench script needed no change. The run script of the match now contains the quiet-host check and the measurement of the WSL load, which stage B did not have. Its whole chain was tested against a throwaway folder with a wrong jar, so that it could not start a game. The independent review found that the watch script, taken over from stage B, noted a stop before it had succeeded and would not have tried again. Stage B never needed the stop. It is fixed here and tested with a stand-in process.
+
+**Measurements:**
+- Cost of the head: +4.38 ns per call with eight outputs and +4.22 with one, 0.82 and 0.79 percent of the bench time of `s512_base` (limit 5). Eight outputs against one: +3.78 ns in a direct comparison and 0.2 ns through `s512_base`, so between nothing and about 1 percent.
+- Version 2 format on an equal tree: time ratio 1.002 (limit 1.03).
+- Memory above `s512_base`: at most 6.0 MiB (limit 16), less than the spread between runs of one network.
+- Mates solved: 994 for both against 996 of 1,000. Endgame results kept: 6,301 and 6,296 against 6,297 of 6,315. No false mate, no lost mate in 2 or 3, no KPK lost.
+- Host: 0 of 12 samples disturbed. Processor time 1.49 of 4 hours, one of two native sessions.
+- One independent review (Gemini Helium, high effort): every gate reproduced from the raw rows, nothing blocking, one material and five minor findings, resolved.
+
+### [2026-12-23] First match of the H=512 heads: `h512_s8_a` accepted against `s512_base` (Synapse #405 / #575)
+
+**Built:** the registered match of the network with SCReLU and eight outputs against the research incumbent of equal width, on the qualified engine jar of stage B, with its verification from the PGN and the log. No engine code changed. Record: section 14 of `docs/engineering/investigations/2026-12-22-h512-output-heads.md`.
+
+**Decisions Made:**
+- **Verdict: accepted.** The recorded LLR passed +3.664, and the LLR after the check of all adjudications passed +2.944, as the rule for two nominated networks asks.
+- **Recommended: `h512_s8_a` as the research incumbent.** This waits for the owner's acceptance of the evidence, and until then `s512_base` stays.
+- **The second match is not played.** The plan ends the question with an acceptance. What the buckets add to the activation would be a new question with a plan of its own.
+- **#572 stays unmerged for now.** With this result a network that needs version 2 of the format exists for the first time, so the merge becomes a real question, decided separately.
+
+**Broke / Fixed:** nothing broke. The stop procedure that the review of the engine checks had corrected was not needed. The evaluator check ran over the whole PGN from the start, which stage B had to add afterwards.
+
+**Measurements:**
+- 637 wins, 532 losses and 782 draws in 1,951 finished games, LLR +3.703 recorded and +3.716 corrected. 975 complete pairs, variance ratio 0.958.
+- Descriptive Elo +18.7, interval from the pairs +6.9 to +30.3. The early stop pushes the estimate away from zero. The prediction was -10 to +30.
+- 1,265 adjudications: 1,260 confirmed, 4 wrong (two for each side), 1 uncertain. No crash, disconnect, illegal move or loss on time.
+- Evaluator identity: 98.0 and 98.2 percent of the scores reproduced with the own network, 3.0 and 3.3 percent with the other.
+- Host: 79 minutes, 0 of 149 samples disturbed, at least 3,233 MiB free, nothing swapped out in WSL.
+- One independent review (Gemini Helium, high effort) reproduced the result from the raw PGN and log with its own code: nothing blocking or material, three minor findings, resolved.
+
+### [2026-12-23] The owner accepts the H=512 match: `h512_s8_a` is the research incumbent (Synapse #405 / #575)
+
+**Built:** nothing. This entry records the owner's decision on the evidence of #575 and closes that investigation.
+
+**Decisions Made:**
+- **`h512_s8_a` is the research incumbent** (H=512, SCReLU, eight material buckets, VNUE version 2, SHA-256 `31adc06fe061b11d2b9bf0575ef6d7973b760fd4d9af3f7d0e7c65548bf58585`).
+- **`s512_base` is kept as the previous accepted reference,** and `h512_s1_a` as a network that passed every check and was not played. It was not rejected. Its match is not started, because the plan ends the question with an acceptance.
+- **Demonstrated and descriptive stay apart.** Demonstrated are two test decisions at 5+0.05 and one thread: `s512_base` is stronger than Empyrean I (#562), and `h512_s8_a` is stronger than `s512_base` (#575). The Elo figures of these matches are descriptive, are pushed away from zero by the early stop, and are not added up. `h512_s8_a` has no match against Empyrean I, Classical or another engine.
+- **The research on output heads is complete.** Next come the engine support for the format (#572) and a plan for the production qualification, each with its own approval. No default changes.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none new. They are in section 14 of `docs/engineering/investigations/2026-12-22-h512-output-heads.md`.

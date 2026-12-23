@@ -1,0 +1,18 @@
+{
+ "samples": 12,
+ "expected_with_lost": 12,
+ "disturbed": 0,
+ "by_reason": {
+  "load": 0,
+  "host_cpu": 0,
+  "no_reading": 0,
+  "lost": 0
+ },
+ "share": 0.0,
+ "limit": 0.05,
+ "valid": true,
+ "measured_wsl_busy_threads": {
+  "mean": 0.019,
+  "largest": 0.081
+ }
+}

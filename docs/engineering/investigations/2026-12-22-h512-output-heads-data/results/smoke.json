@@ -1,0 +1,10 @@
+{
+ "name": "smoke",
+ "H": 512,
+ "act": "screlu",
+ "ob": 8,
+ "seconds": 3.0,
+ "raw_sha256": "c7983f8ff03ebb9581de2f1440504288c45bba2bd79431badb7076ec075637d8",
+ "quantised_sha256": "79006d04dc1660dd4e2352ad8ce03fa5b63bcb175692e3e5508d0e388379991b",
+ "layout_error_cp": 7.320064264604298e-05
+}
