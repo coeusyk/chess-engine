@@ -1,0 +1,76 @@
+{
+ "as_written": {
+  "positions": 1070,
+  "known_mates": 1050,
+  "classical_found": 730,
+  "network_found": 775,
+  "both": 700,
+  "only_classical": 30,
+  "only_network": 75,
+  "net_gap_percent": -4.29,
+  "sign_test_p": 1.0,
+  "aggregate_pass": true,
+  "still_missed_at_10M": [
+   "mirror-4-of-ChestUCI_23102018.epd-L8",
+   "mates-60-row1144629",
+   "mates-235-row144419",
+   "mates-465-row1023887",
+   "mates-71-row747682",
+   "mates-750-row846936"
+  ],
+  "short_still_missed": [
+   "mirror-4-of-ChestUCI_23102018.epd-L8",
+   "mates-60-row1144629"
+  ],
+  "short_mate_pass": false,
+  "pass": false
+ },
+ "deciding": {
+  "positions": 1069,
+  "known_mates": 1049,
+  "classical_found": 729,
+  "network_found": 775,
+  "both": 700,
+  "only_classical": 29,
+  "only_network": 75,
+  "net_gap_percent": -4.39,
+  "sign_test_p": 1.0,
+  "aggregate_pass": true,
+  "still_missed_at_10M": [
+   "mirror-4-of-ChestUCI_23102018.epd-L8",
+   "mates-60-row1144629",
+   "mates-235-row144419",
+   "mates-465-row1023887",
+   "mates-71-row747682",
+   "mates-750-row846936"
+  ],
+  "short_still_missed": [
+   "mirror-4-of-ChestUCI_23102018.epd-L8",
+   "mates-60-row1144629"
+  ],
+  "short_mate_pass": false,
+  "pass": false
+ },
+ "diagnostic_only": {
+  "mates-438-row551320": {
+   "classical": true,
+   "nnue": false
+  }
+ },
+ "correctness": {
+  "classical": {
+   "searches": 1145,
+   "truncated_mate_lines": 163
+  },
+  "nnue": {
+   "searches": 1100,
+   "truncated_mate_lines": 193
+  }
+ },
+ "correctness_pass": true,
+ "default_level_pass": false,
+ "severe": [
+  "mates-60-row1144629"
+ ],
+ "optional_level_pass": false
+}
