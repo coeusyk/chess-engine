@@ -1,0 +1,6 @@
+hard classes won: Classical 95%, h512_s8_a 95%, Empyrean I 95%: the rules on wins hold in 0.0%
+hard classes won: Classical 95%, h512_s8_a 80%, Empyrean I 90%: the rules on wins hold in 20.4%
+hard classes won: Classical 95%, h512_s8_a 70%, Empyrean I 85%: the rules on wins hold in 80.6%
+hard classes won: Classical 95%, h512_s8_a 60%, Empyrean I 80%: the rules on wins hold in 98.2%
+hard classes won: Classical 90%, h512_s8_a 60%, Empyrean I 80%: the rules on wins hold in 86.0%
+hard classes won: Classical 80%, h512_s8_a 50%, Empyrean I 70%: the rules on wins hold in 45.8%
