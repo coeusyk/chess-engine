@@ -28,3 +28,9 @@
 {"purpose": "h512_s1_b superbatches 1 to 20", "lock": "exclusive", "kind": "gpu", "start_utc": "2026-12-22T22:49:05Z", "end_utc": "2026-12-22T22:56:39Z", "wall_s": 471.9, "cpu_s": 483.0, "exit_code": 0}
 {"purpose": "h512_s1_b superbatches 21 to 40", "lock": "exclusive", "kind": "gpu", "start_utc": "2026-12-22T22:56:39Z", "end_utc": "2026-12-22T23:04:22Z", "wall_s": 481.3, "cpu_s": 492.7, "exit_code": 0}
 {"purpose": "final evaluation", "lock": "exclusive", "kind": "cpu", "start_utc": "2026-12-22T23:04:32Z", "end_utc": "2026-12-22T23:05:10Z", "wall_s": 38.9, "cpu_s": 168.1, "exit_code": 0}
+{"purpose": "task 4: supply of mates in 5", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-23T04:11:37Z", "end_utc": "2026-12-23T04:12:13Z", "wall_s": 35.8, "cpu_s": 34.4, "exit_code": 0}
+{"purpose": "task 4: convert", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-23T04:16:19Z", "end_utc": "2026-12-23T04:16:20Z", "wall_s": 0.6, "cpu_s": 3.4, "exit_code": 0}
+{"purpose": "task 4: correctness", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-23T04:17:09Z", "end_utc": "2026-12-23T04:17:40Z", "wall_s": 31.0, "cpu_s": 205.3, "exit_code": 0}
+{"purpose": "task 4: count of evaluations", "lock": "shared", "kind": "cpu", "start_utc": "2026-12-23T04:17:45Z", "end_utc": "2026-12-23T04:18:00Z", "wall_s": 15.1, "cpu_s": 20.0, "exit_code": 0}
+{"purpose": "task 4: gate searches", "lock": "exclusive", "kind": "cpu", "start_utc": "2026-12-23T04:18:00Z", "end_utc": "2026-12-23T04:19:44Z", "wall_s": 103.8, "cpu_s": 670.2, "exit_code": 0}
+{"purpose": "task 4: judgement", "lock": "exclusive", "kind": "cpu", "start_utc": "2026-12-23T04:19:44Z", "end_utc": "2026-12-23T04:20:28Z", "wall_s": 44.5, "cpu_s": 198.6, "exit_code": 0}
