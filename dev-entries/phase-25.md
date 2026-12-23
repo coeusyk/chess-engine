@@ -647,5 +647,6 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - 637 wins, 532 losses and 782 draws in 1,951 finished games, LLR +3.703 recorded and +3.716 corrected. 975 complete pairs, variance ratio 0.958.
 - Descriptive Elo +18.7, interval from the pairs +6.9 to +30.3. The early stop pushes the estimate away from zero. The prediction was -10 to +30.
 - 1,265 adjudications: 1,260 confirmed, 4 wrong (two for each side), 1 uncertain. No crash, disconnect, illegal move or loss on time.
-- Evaluator identity: 98.0 and 98.3 percent of the scores reproduced with the own network, 3.0 and 3.3 percent with the other.
+- Evaluator identity: 98.0 and 98.2 percent of the scores reproduced with the own network, 3.0 and 3.3 percent with the other.
 - Host: 79 minutes, 0 of 149 samples disturbed, at least 3,233 MiB free, nothing swapped out in WSL.
+- One independent review (Gemini Helium, high effort) reproduced the result from the raw PGN and log with its own code: nothing blocking or material, three minor findings, resolved.

@@ -278,14 +278,14 @@ The owner approved the match on 2026-12-23. It ran with the committed scripts an
 | `match_validation.py` | `COMPLETE_BOUNDARY`, 1,951 finished games, 975 complete pairs, 5 games in flight at the boundary, 1 finished game whose partner was one of those |
 | Crashes, disconnects, stalls, illegal moves, losses on time | none |
 | Opening pairs | every opening of a complete pair was played once with each colour, and no opening was played more than twice |
-| Evaluator identity, `evaluator_check.py` over the whole PGN | pass, 978 searches for each side against the 360 required. `h512_s8_a` reproduced 958 of its 978 scores (98.0 percent), and the other network 29 (3.0 percent). `s512_base` reproduced 960 of 977 (98.3 percent), and the other network 32 (3.3 percent). One search of `s512_base` was unverifiable |
+| Evaluator identity, `evaluator_check.py` over the whole PGN | pass, 978 searches for each side against the 360 required. `h512_s8_a` reproduced 958 of its 978 scores (98.0 percent), and the other network 29 (3.0 percent). `s512_base` reproduced 960 of 978 (98.2 percent), and the other network 32 (3.3 percent). One of the 978 was unverifiable and counts against it |
 | Adjudicated games, `adjudication_check.py` | all 1,265 judged: 1,260 confirmed, 4 wrong, 1 uncertain. Two wrong wins of each side become draws |
 | Quiet host | 0 of 149 samples disturbed, limit 5 percent. Measured busy time of the WSL machine 0.02 threads on average |
 | Host | before the start: no other process above one second of processor time in 60 s, mean CPU 3.3 percent, 8,446 MiB free (gate 8,192). During the match: mean CPU 44.0 percent, highest sample 69.7 (limit 70), free memory at least 3,233 MiB, nothing swapped out in WSL |
 
-**Two scripts recompute the result without the match tools.** `recompute_match.py` gets the same totals from the PGN and from the log, which agree game by game, and the first crossing of the bound at finished game 1,951, the last one. The LLR was +3.657 one game earlier. `replay_games.py` replays all 1,956 games in the PGN: no illegal move, every opening in the book, and the end of every finished game explained by the rules of chess or by the registered resign and draw rules.
+**Two scripts recompute the result without the match tools.** `recompute_match.py` gets the same totals from the PGN and from the log, which agree game by game, and the first crossing of the bound at the 1,951st finished game, the last one (number 1,952 in the PGN, because number 1,951 was still in flight). The LLR was +3.657 one game earlier. `replay_games.py` replays all 1,956 games in the PGN: no illegal move, every opening in the book, and the end of every finished game explained by the rules of chess or by the registered resign and draw rules.
 
-**The adjudications do not carry the verdict.** The corrections in both directions cancel almost completely. If only the two wrong wins of `h512_s8_a` were corrected, the LLR would be +3.613, still above +2.944. The uncertain game is a win of `s512_base`.
+**The adjudications do not carry the verdict.** The corrections in both directions cancel almost completely. If only the two wrong wins of `h512_s8_a` were corrected, the LLR would be +3.613, still above +2.944. The uncertain game is a win of `s512_base`. The time of the stop is another matter: with one wrong win of `h512_s8_a` counted as a draw, the recorded LLR would have been +3.658 and the match would have gone on. The registered rule accounts for this with its second bound for the corrected LLR and not by playing on.
 
 `results/match-1/` has the outputs. The PGN and the log are not committed. Their SHA-256 values are in `not-committed.SHA256SUMS`, and a second copy with verified checksums is on another drive.
 
@@ -294,6 +294,7 @@ The owner approved the match on 2026-12-23. It ran with the committed scripts an
 1. No registered rule was broken, and no value of the manifest was changed. The match was not restarted or extended.
 2. Free memory was 254 MiB above the gate at the start and fell to 3,233 MiB. The gate is a condition for the start and was met. No sign of an effect was found: no loss on time, no stall, nothing swapped out in WSL. Paging on the Windows side was not measured.
 3. The host was not otherwise unused. A browser and the usual background programs of Windows were open. The quiet-host rule does not see a Windows program that keeps only a few threads busy (section 6 of the plan).
+4. `reserve.py` measures durations with the monotonic clock of WSL, which ran 1.3 percent faster than UTC during the match and about 3 percent faster in earlier entries. The times in this section are UTC. Hours counted against a budget are too high by this amount and not too low.
 
 ### What the result means
 
@@ -315,3 +316,11 @@ The owner approved the match on 2026-12-23. It ran with the committed scripts an
 3. **After an acceptance, decide about #572.** With this result a network that needs version 2 of the format exists for the first time. The merge is a separate decision and changes no default.
 
 The requirements for a default evaluator stay open and unchanged: longer time controls and several threads, direct matches with Classical and other engines, the tactical gate of #533, the memory rule, and a release build with recorded recipe, identity and licence.
+
+### Independent review of the match
+
+One read-only review of commit `5afc1be1` by Gemini Helium at high effort, in a new session, with the raw PGN, log and manifest. It found nothing blocking and nothing material. With code of its own it reproduced the totals, the colours, the pairs, the variance ratio, the Elo interval, the LLR after every finished game with the crossing at the last one, the corrected LLR and its sensitivity, and the count of the host samples. It confirmed that the raw manifest equals section 6 of the plan and that nothing that could influence the result changed after `35c15875`.
+
+Its three minor findings are resolved above: the unverifiable search belongs in the denominator, the number of the last finished game in the PGN is named, and the clock difference is disclosed. The sentence about the time of the stop also comes from the review.
+
+**Limits of the review.** The same model reviewed the offline part and the engine checks of this experiment and took part in earlier Empyrean work. It did not repeat the Stockfish and tablebase judgements or the evaluator searches, and it could not inspect the jar, the network files, the opening book, the process list and the backup.

@@ -292,7 +292,7 @@ Research advancement is not production qualification. Even an accepted network l
   - Task 4, done: every gate passed for both networks, one native session, valid (method `19b4e890`, search results `9430ee23`, record section 13). The first match is prepared in `task4/match-1/`.
   - First match, done: accepted and valid, 637-532-782, LLR +3.703 recorded and +3.716 corrected (record section 14). The second match is not played, by the rule of section 6.
 - **Outstanding work and next action:** the owner's acceptance of the evidence and the decision about the research incumbent. After that the merge of #572 is a decision of its own.
-- **Integrated verification and final review status:** the independent review of the match evidence is pending. Task 4 had one independent review of `919324a3` (Gemini Helium, high effort): nothing blocking, one material finding in a match script and five minor ones, resolved. For the offline part, one independent review of `3fd0fbce` (Gemini Helium, high effort), nothing blocking and nothing material, seven minor findings resolved in the record.
+- **Integrated verification and final review status:** the match evidence had one independent review of `5afc1be1` (Gemini Helium, high effort): nothing blocking or material, three minor findings, resolved. Task 4 had one independent review of `919324a3` (Gemini Helium, high effort): nothing blocking, one material finding in a match script and five minor ones, resolved. For the offline part, one independent review of `3fd0fbce` (Gemini Helium, high effort), nothing blocking and nothing material, seven minor findings resolved in the record.
 
 ## 14. What revision 2 changed
 
