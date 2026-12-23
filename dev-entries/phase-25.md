@@ -723,3 +723,21 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 **Measurements:**
 - One independent review (Gemini Helium, high effort) recomputed the verdicts from the raw records: nothing blocking or material, seven minor findings, resolved.
 - 1,069 positions decide the tactical gate: 1,049 with a known mate, which are the denominator of the mate figures, and 20 with only a best move, which count for correctness.
+
+### [2026-12-23] Assessment: what the engine should take over from the network (Synapse #405 / #533)
+
+**Built:** an assessment from code, saved games, earlier records and tablebases. No engine was run, and no code or requirement changed. Record: `docs/engineering/investigations/2026-12-23-nnue-engine-responsibilities.md`.
+
+**Decisions Made:** none. The assessment recommends the following, and the owner has not decided on it:
+- **One measurement without a code change:** whether Classical converts endings with four men better than the networks in general. If so, `classicalOwns` could cover all positions with at most four men, which is closed under captures and promotions like today's rule.
+- **Defer a zugzwang safeguard** until a candidate fails the tactical gate on a zugzwang alone. It would then be verified null move, an ordinary search candidate for both evaluators. A guard by material is not supported by the rates below.
+- **Leave reverse futility pruning alone,** keep local tablebases (#524) as a feature of their own, and start no training for these failures.
+- **Run the registered tactical gate, four threads and the played endgames against Classical before a match.** The engine checks of #575 compared `h512_s8_a` with `s512_base` only, so a weakness of both could not show.
+- **The default stays out of reach of all of these:** `mirror-4` has no known principled remedy, and Empyrean I exceeds the memory limit.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:**
+- Tablebase distance to the win in the two lost endings: with Classical it falls to 1 half-move, with the network it ends at 31 and 27.
+- 3,049 games of six matches: 291 reached four men outside today's rule, 25 of them queen against pawn or rook. None of the 25 was given away.
+- Zugzwang in positions of those games with four and five men: 7 of 2,522 with pawns only, 4 of 2,386 with a lone knight, 0 of 4,998 with a lone bishop, 0 of 10,097 with a rook or a queen.
