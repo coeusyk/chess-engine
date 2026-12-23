@@ -3,6 +3,7 @@
     python -I four_men.py draw SYZYGY_DIR POSITIONS.tsv [MINIMUM]                draws the 200 positions, MINIMUM 0 without the rule on the distance
     python -I four_men.py check SYZYGY_DIR POSITIONS.tsv LICHESS_CACHE.jsonl     known answers for the judge and the defence, no engine
     python -I four_men.py odds                                                    how the rules behave under assumed rates, no engine
+    python -I four_men.py start SYZYGY_DIR JAR H512_S8_A EMPYREAN_1 STOCKFISH     one game outside the set per arm
     python -I four_men.py run SYZYGY_DIR POSITIONS.tsv JAR H512_S8_A EMPYREAN_1 STOCKFISH OUT.jsonl
     python -I four_men.py verdict POSITIONS.tsv OUT.jsonl
 
@@ -211,15 +212,33 @@ def check(path, table, cache):
     print("known answers ok")
 
 
+def arms(jar, h512, empyrean):
+    base = dict(tool.VEX_OPTIONS)
+    return (["java", "--add-modules", "jdk.incubator.vector", "-jar", jar],
+            {"classical": base, **{a: base | {"EvalType": "NNUE", "EvalFile": n, "StrictNnue": "true"} for a, n in (("h512_s8_a", h512), ("empyrean-1", empyrean))}})
+
+
+def start(path, jar, h512, empyrean, stockfish):
+    """One drawn game outside the set per arm, rook against rook. Shows that the parts work together and that the arms are three different evaluators."""
+    tables, end, scores = LocalTables(path), time.monotonic() + 300, set()
+    argv, options = arms(jar, h512, empyrean)
+    for arm in ARMS:
+        with tool.Engine(argv, options[arm], end) as vex, tool.Engine([stockfish], tool.SF_OPTIONS, end) as tester:
+            first = vex.search(chess.STARTING_FEN, [], NODES)
+            scores.add((first["score"], first["nodes"]))
+            game = tool.play("8/8/3k4/8/2r5/8/4K3/6R1 w - - 0 1", vex, tester, tables)
+        print(arm, "start position:", first, "| rook against rook:", game["result"], game["ending"], game["plies"], "half-moves")
+        assert game["result"] != "unresolved"
+    assert len(scores) == 3, "two arms search alike"
+
+
 def run(path, table, jar, h512, empyrean, stockfish, out):
     pins = PINS | {"stockfish": next(e["sha256"] for e in json.loads((ROOT / "tools/external-engines.json").read_text(encoding="utf-8"))["engines"] if e["id"] == "stockfish-19")}
     for name, file in (("positions", table), ("jar", jar), ("h512_s8_a", h512), ("empyrean-1", empyrean), ("stockfish", stockfish)):
         if hashlib.sha256(Path(file).read_bytes()).hexdigest() != pins[name]:
             raise SystemExit(f"this is not the registered file: {name}")
     tables, rows, lock = LocalTables(path), positions(table), threading.Lock()
-    argv = ["java", "--add-modules", "jdk.incubator.vector", "-jar", jar]
-    base = dict(tool.VEX_OPTIONS)
-    options = {"classical": base, **{a: base | {"EvalType": "NNUE", "EvalFile": n, "StrictNnue": "true"} for a, n in (("h512_s8_a", h512), ("empyrean-1", empyrean))}}
+    argv, options = arms(jar, h512, empyrean)
     started = time.monotonic()
     end = started + MINUTES * 60
 
@@ -326,4 +345,4 @@ def verdict(table, out):
 
 if __name__ == "__main__":
     what, *a = sys.argv[1:]
-    {"draw": draw, "check": check, "odds": odds, "run": run, "verdict": verdict}[what](*a)
+    {"draw": draw, "check": check, "odds": odds, "start": start, "run": run, "verdict": verdict}[what](*a)

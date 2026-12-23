@@ -1,8 +1,8 @@
 # Measurement: does Classical convert endings with four men better than the networks?
 
-> **Status: reviewed, not started. No engine search has been made.** The measurement and the thresholds in section 5 were approved by the owner on 2026-12-23. **Open: the rule on the distance in section 3.** It was added afterwards and changes what the thresholds measure, so the owner decides on it before the run. It is the measurement proposed in `docs/engineering/investigations/2026-12-23-nnue-engine-responsibilities.md` (#578). Script, positions and self-test: `docs/engineering/investigations/2026-12-23-nnue-engine-responsibilities-data/four-men/`.
+> **Status: frozen, approved for one run.** The owner approved the measurement and the thresholds in section 5 on 2026-12-23, and on the same day, after the independent review and before any engine search, the amendment on the difficulty of the positions in section 3. It is the measurement proposed in `docs/engineering/investigations/2026-12-23-nnue-engine-responsibilities.md` (#578). Script, positions and self-test: `docs/engineering/investigations/2026-12-23-nnue-engine-responsibilities-data/four-men/`.
 
-**Question.** `NnueEvaluator.classicalOwns` hands king and pawn against king and bare-king endings to Classical. Would it be right to hand over every position with at most four men?
+**Question.** Does Classical convert **difficult** won endings with four men more reliably than the two networks, without doing worse in drawn ones? Behind it stands a possible change: `NnueEvaluator.classicalOwns` hands king and pawn against king and bare-king endings to Classical, and could hand over every position with at most four men. The measurement is not an estimate of average play with four men.
 
 **Not part of this:** any change to the engine, a network or a default, a match, training, and the production qualification of `h512_s8_a`, which stays stopped.
 
@@ -49,16 +49,24 @@ The games are played by `play()` of `tools/endgame_assessment.py`, the harness o
 
 - **All positions** are legal, nobody is in check, neither side can capture at once, and the tablebase confirms the goal.
 - **Queen against pawn:** the pawn is on its seventh rank in 21 positions and on its sixth in 4.
-- **Open decision: does the win have to be worked for?** The proposal said "random draw". In queen against rook, queen against pawn and rook against pawn a random draw mostly gives positions that are decided within a few half-moves. `positions.tsv` therefore takes only positions of these three classes whose next capture or pawn move that keeps the win is at least 11 half-moves away. The rule was added before any engine search. No threshold changed, but the thresholds now measure something else:
+- **Amendment, approved by the owner on 2026-12-23: the win has to be worked for.** In queen against rook, queen against pawn and rook against pawn the difficulty metric below is at least 11. The other five classes have no such rule. The proposal had said "random draw". No threshold, safeguard, test or stopping condition changed.
+- **Difficulty metric.** The Syzygy distance to zeroing: the half-moves until the winning side can force a capture or pawn move that keeps the win, with best play and the fifty-move rule. It is not the distance to mate, it can be one half-move short, and a long distance does not have to be hard for an engine. The limit (more than 10) was chosen by judgement, without looking at any search. It was not derived or fitted.
+- **Sampling.** `draw` places the four men on random different squares (uniform, Python's `random` with the seed) and rejects a position until it meets the conditions above, in the order of the classes, until each class has 25. The order of play is then shuffled with the same generator.
 
-| | With the rule (`positions.tsv`) | Random draw as proposed |
+| Class | Tries for 25 positions | Distance: smallest, median, largest |
 |---|---|---|
-| Question answered | does Classical convert the hard cases better? | does Classical convert a random four-man position better? |
-| Won positions that need more than 5 half-moves to the next step, of the 75 in the three classes | 75 | 25 |
-| The approved rules hold if Classical wins 95 percent of these and `h512_s8_a` 60 percent (`odds.txt`) | 98 percent | 3 percent |
-| SHA-256 of the positions, same seed | `afe1e210...` | `1b285846bc7b78b8f0e025b2479f47cbb825371dae065ea94d338053ed0385d0`, from `draw` with MINIMUM 0 |
+| queen against rook | 263 | 11, 37, 53 |
+| queen against pawn | 4,875 | 11, 15, 39 |
+| rook against pawn | 1,063 | 11, 13, 19 |
+| queen and pawn | 66 | 1, 1, 3 |
+| two pawns | 74 | 1, 1, 1 |
+| bishop and pawn | 37 | 1, 1, 9 |
+| bishop against rook (drawn) | 107 | none |
+| knight against rook (drawn) | 78 | none |
 
-- **For the rule:** the two lost games behind this question started at 23 and 33, and an easy position shows no difference between evaluators. **Against it:** it makes a pass much more likely when Classical is better, and hard cases are not average play. In saved games queen against rook starts beyond 10 half-moves in 4 of 5 won cases, the other classes in 3 of 63.
+- **Independent of the engines.** `draw` reads the tablebase and the 20 registered endgame positions, which it excludes. It starts no engine and reads no search result, no score and no game. No position was added, dropped or replaced after the draw, and no engine had searched any of them when they were frozen. **What is not independent is the question itself:** the classes and the wish for hard cases come from the two games that `h512_s8_a` lost in stage 1, queen against pawn at distance 23 and queen against rook at 33.
+- **The random draw is kept for traceability** as `positions-random-not-run.tsv`, from the same seed with MINIMUM 0. It is not played. Of its 75 positions in the three classes only 25 have a distance above 5. The hashes of both files are in `positions.SHA256SUMS`, and the script plays only the registered one.
+- **Hard cases are not average play.** In saved games queen against rook starts beyond 10 half-moves in 4 of 5 won cases, the other classes in 3 of 63.
 - **Duplicates and correlation.** Counting mirrored and rotated positions as equal, all 200 are different, none is one of the 20 registered endgame positions, and no two of a class share three of their four squares. Games of one class can still run into the same technique. The report therefore gives every class separately.
 - **The three classes with an extra pawn** are easy for every evaluator. They are there to show harm, not to show a gain.
 
@@ -75,7 +83,8 @@ The games are played by `play()` of `tools/endgame_assessment.py`, the harness o
 - **Pairing:** every position is played by all three arms, one after the other. The order of the positions is shuffled with the seed, so an interrupted run stays paired and balanced.
 - **Cap:** 60 minutes on WSL under the exclusive host reservation, four games at a time. No GPU, no download. The time per move in stage 1 suggests about half an hour, which is an estimate.
 - **Identities:** the script checks the hashes of the positions, the jar, both networks and Stockfish and does not start with another file.
-- **Start-up test:** each arm plays one position outside the set, before the run. It is no evidence.
+- **Conduct:** `run.sh`. Before the run `quiet_host.py check` has to find the WSL machine quiet for 60 seconds, Windows needs at least 4,096 MiB of free memory, and no engine may be running. During the run the load is recorded. The searches are limited by nodes, so load costs time and does not change a move.
+- **Start-up test:** each arm plays one position outside the set, rook against rook, before the run. It is no evidence.
 - **One run.** No repeat, no other seed, no added positions.
 
 **Unfinished games and faults:**
@@ -96,6 +105,8 @@ The games are played by `play()` of `tools/endgame_assessment.py`, the harness o
 | 3b | Classical holds at most 1 fewer of the 50 drawn positions than either network | #578, unchanged |
 
 All six must hold. Rules 3a and 3b are the exact form of "no real harm".
+
+**These are simulations and not measurements.** The conversion rates in the table are assumed, and no evaluator was measured to get them. The power is conditional on them.
 
 **How the rules behave** on `positions.tsv` (`odds.txt`, 99 percent in the easy classes, positions treated as independent). The reviewer reproduced all six rows. With strongly correlated results the third row rises to 87 percent and the second falls to 15:
 
@@ -118,7 +129,7 @@ So a pass by chance is practically excluded, and a small real advantage would us
 | Rule 1 holds, another fails | an advantage large enough to justify the change is not shown, or the change would do harm. The direction is closed. This does not prove that the networks are as good as Classical |
 | Incomplete | reported as such, no verdict |
 
-A pass says nothing about playing strength, and it does not reopen the qualification of `h512_s8_a`. That this network would win `queen-knight-pawn` and `imbalance-saavedra` after the change is certain by construction and is no evidence.
+**A pass is evidence about the sampled difficult endings only.** It does not prove that Classical is better in every ending with four men, and it says nothing about playing strength, and it does not reopen the qualification of `h512_s8_a`. That this network would win `queen-knight-pawn` and `imbalance-saavedra` after the change is certain by construction and is no evidence.
 
 ## 7. Execution record
 
@@ -126,5 +137,5 @@ A pass says nothing about playing strength, and it does not reopen the qualifica
   1. The rule on the distance is a change in substance and not a correction. Accepted: it is put to the owner, see section 3.
   2. `verdict()` took a run as complete when the cap prevented the repeat of a faulty game. Accepted and fixed. The same defect had shown up in a parallel test with invented results. After the fix all 17 such cases give the expected verdict, including each limit from both sides.
 - **Minor findings:** adopted are the hash checks, the separation of faults of the opponent, the pawn ranks, the pawn table, the wording on repetition and on what a failure means. Not adopted: a distance rounded up, which the documentation of python-chess rules out.
-- **Decision on the distance rule:** pending.
+- **Decision on the distance rule:** approved by the owner on 2026-12-23, before any engine search. The review and the fix of the interrupted run were accepted, and no further review was required before the run.
 - **Run:** not started.

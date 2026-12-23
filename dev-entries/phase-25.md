@@ -752,7 +752,7 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - **A production-directed network candidate passes the registered tactical gate, four threads and the played endgames against Classical before a competitive match** (owner). A comparison with a research incumbent alone is not enough, because both networks can share a weakness. A research-only match without a passed screening needs its own approval that names the exception. Tools, positions and limits are the existing ones.
 - **The four-man measurement is approved with its thresholds** (owner). The unclear "no real harm" is now two counts: no class of won positions more than 2 below either network, and at most 1 of 50 drawn positions fewer.
 - **Classical's own games stand for the engine with the wider rule.** The set is closed, and the only search decision that asks for the evaluator calls the same function as the wider rule would.
-- **Open: whether the positions of three classes have to be at least 11 half-moves from the next step of the win.** The rule was added after the approval and changes what the thresholds measure. The run waits for the owner's decision.
+- **The positions of three classes are at least 11 half-moves from the next step of the win** (owner, after the review and before any search). The rule was added after the first approval and changes what the unchanged thresholds measure: the reliability of difficult conversions, not average play with four men. The random draw is kept and not played.
 
 **Broke / Fixed:**
 - The first script took an interrupted run as complete when the time cap prevented the repeat of a faulty game. Found by a test with invented results and by the independent review, and fixed before any game.
@@ -761,4 +761,4 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 **Measurements:**
 - Local tablebase answers equal the saved Lichess answers in 1,038 of 1,038 positions with at most five men, for the position and for every move.
 - A perfect player wins 150 of 150 and holds 50 of 50 against the defence of the script. A player who makes no progress wins none of the 150.
-- One independent review (Gemini Helium, high effort): nothing blocking, two material findings. One is fixed, the other is the open decision above.
+- One independent review (Gemini Helium, high effort): nothing blocking, two material findings. One is fixed, the other was decided by the owner as above.
