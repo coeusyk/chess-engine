@@ -651,9 +651,10 @@ The engine reads a second layout, `formatVersion` 2 (stage B of the output head 
 `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`, issue
 [#563](https://github.com/coeusyk/chess-engine/issues/563)). **The trainer's exporter
 still writes version 1 only.** Version 2 files are produced by a separate converter from
-bullet's `quantised.bin`, which belongs to that plan and not to this exporter. The layout
-is the version 1 layout with two header fields added after `outputScale` and an output
-layer stored once per bucket:
+bullet's `quantised.bin`, which belongs to that plan and not to this exporter:
+`docs/engineering/investigations/2026-12-21-vnue-v2-output-head-data/stage-b/convert_vnue_v2.py`.
+The layout is the version 1 layout with two header fields added after `outputScale` and an
+output layer stored once per bucket:
 
 ```
 u8[4]  magic = "VNUE"
