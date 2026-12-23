@@ -664,3 +664,21 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 **Broke / Fixed:** nothing.
 
 **Measurements:** none new. They are in section 14 of `docs/engineering/investigations/2026-12-22-h512-output-heads.md`.
+
+### [2026-12-23] The engine support for the accepted network is ready for its merge decision (Synapse #405 / #575, #572)
+
+**Built:** the branch of #572 was brought up to develop at `5a505835`, and two documents were amended. No production code changed, and #572 is not merged by this entry.
+
+**Decisions Made:**
+- **No code change is needed before the merge.** The loader, both output kernels, the overflow check, the bucket choice, the score limit and the evaluator selection were read again against the accepted network `h512_s8_a`, and no defect was found.
+- **The earlier evidence is reused, not repeated.** Develop has no change under `engine-core`, `engine-uci` or the build files since the branch left it, and a clean build of the merged tree gives the jar that passed the engine checks and played the match, byte for byte.
+- **The requirements document was behind the approved design.** `docs/NNUE_PRD.md` still fixed clipped ReLU with one output and allowed only the width to vary. It now names the squared activation, the eight outputs and format version 2, and says that reading such a network does not qualify it as the default. The export contract now names the converter that writes version 2 files.
+- **Three limits shared with develop stay as they are:** the accumulator proof covers 32 pieces while UCI accepts boards with more, the stream loader does not notice trailing bytes, and UCI reads a whole `EvalFile` before checking its length. None can affect `h512_s8_a`: its accumulators stay within -25,361 and 10,023 for any 64 pieces, and the engine loads network files through the byte array loader, which does check the length.
+
+**Broke / Fixed:** nothing broke.
+
+**Measurements:**
+- Jar SHA-256 `4d7e7a8dc9e3b5d9a26b5c7e84a66f735edeab9e217847ece4c78c54aee61dda`, equal to the qualified jar of commit `1a8822d6`.
+- NNUE, KPK and evaluator selection tests: 253 in `engine-core` (3 skipped) and 35 in `engine-uci` (1 skipped), no failure.
+- Incremental accumulators against a full rebuild over random games: 1,800 games of up to 60 plies for each of seven combinations of width, scale and head, seed 20261223, no difference.
+- `h512_s8_a`: the largest half of a bucket uses 31 percent of the `int` range of the vector kernel. Before the limit of 30,000 cp, no accumulator state can give more than 143,314 cp.

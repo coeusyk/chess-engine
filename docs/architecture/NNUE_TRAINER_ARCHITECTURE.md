@@ -626,7 +626,7 @@ binary layout (big-endian):
 
 ```
 u8[4]  magic = "VNUE"
-i32    formatVersion        (currently 1)
+i32    formatVersion        (1 here, the version the exporter writes; see 8.1 for version 2)
 i32    architectureId       (currently 1 — one topology supported)
 i32    featureSetId         (currently 1 — plain 768, per ADR-001)
 i32    hiddenWidth
@@ -645,9 +645,63 @@ This is **read-only from the trainer's perspective** — `Exporter` must produce
 `NnueNetwork.load()` accepts unmodified. This document does not get to redesign this
 format, only implement a writer for it.
 
+### 8.1 Format version 2 (output head: activation and material buckets)
+
+The engine reads a second layout, `formatVersion` 2 (stage B of the output head plan,
+`docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`, issue
+[#563](https://github.com/coeusyk/chess-engine/issues/563)). **The trainer's exporter
+still writes version 1 only.** Version 2 files are produced by a separate converter from
+bullet's `quantised.bin`, which belongs to that plan and not to this exporter:
+`docs/engineering/investigations/2026-12-21-vnue-v2-output-head-data/stage-b/convert_vnue_v2.py`.
+The layout is the version 1 layout with two header fields added after `outputScale` and an
+output layer stored once per bucket:
+
+```
+u8[4]  magic = "VNUE"
+i32    formatVersion        = 2
+i32    architectureId       = 1
+i32    featureSetId         = 1
+i32    hiddenWidth          (1 to 4096)
+i32    quantVersion         = 1
+i32    qa = 255, qb = 64
+i32    outputScale          (1 to 10000)
+i32    activation           (0 clipped ReLU, 1 squared clipped ReLU)
+i32    outputBuckets        (1 or 8)
+utf    networkUuid
+utf    trainerCommit
+i64    createdAtEpochSeconds
+i16[FeatureExtractor.FEATURES_PER_PERSPECTIVE * hiddenWidth]  ftWeights
+i16[hiddenWidth]                                              ftBiases
+i16[outputBuckets * 2 * hiddenWidth]                          outputWeights, bucket by bucket,
+                                                              each bucket "us" half then "them" half
+i32[outputBuckets]                                            outputBias, one per bucket
+```
+
+The output of the head, with `a` an accumulator element, `c(a) = clamp(a, 0, qa)` and
+`b` the bucket, all integer, summed exactly and divided once with truncation toward zero in
+64-bit arithmetic:
+
+```
+clipped ReLU:   sum = (sum over the 2 * hiddenWidth elements of c(a) * w[b])
+                score = (sum + bias[b]) * outputScale / (qa * qb)
+squared:        sum = (sum over the 2 * hiddenWidth elements of c(a)^2 * w[b])
+                score = (sum + bias[b] * qa) * outputScale / (qa * qa * qb)
+```
+
+A version 2 score is limited to the range -30,000 to +30,000 cp. A version 1 score is not
+limited and is computed as before. The bucket is `(pieces - 2) / 4` with both kings
+counted, limited to `[0, outputBuckets - 1]`, and 0 for one bucket. It is read from the
+board at evaluation time, so the accumulators do not depend on it. The loader rejects a
+version 2 file whose `quantVersion`, `qa`, `qb`, `hiddenWidth`, `outputScale`,
+`activation` or `outputBuckets` is outside the values above, with a message that names the
+value, before it allocates the weight arrays. A version 1 file loads as clipped ReLU with
+one bucket and gives the scores it always gave. Engines released before this change
+(v0.6.0 to v0.9.0) refuse a version 2 file with `unsupported .nnue format version 2
+(expected 1)`.
+
 **Validation the exporter cannot assume is already correct on the read side.**
-`NnueNetwork.load()` validates: magic bytes, exact `formatVersion`/
-`architectureId`/`featureSetId` match (any mismatch is rejected outright, not
+`NnueNetwork.load()` validates: magic bytes, exact `architectureId`/`featureSetId` match
+and a `formatVersion` of 1 or 2 (any mismatch is rejected outright, not
 best-effort interpreted), `hiddenWidth` in `(0, 4096]`, exact body length against
 the header-declared `hiddenWidth`, and (fixed 2026-07-14, issue
 [#191](https://github.com/coeusyk/chess-engine/issues/191)) non-positive `qa`/`qb`,

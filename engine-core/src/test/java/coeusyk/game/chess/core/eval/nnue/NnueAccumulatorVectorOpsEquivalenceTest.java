@@ -192,9 +192,9 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
                     short[] us = randomShorts(random, width, 32767);
                     short[] them = randomShorts(random, width, 32767);
                     short[] weights = weightsFittingInt(random, width, qa);
-                    assertTrue(NnueEvaluator.dotFitsInt(weights, qa), "test weights must satisfy the guard");
-                    assertEquals(NnueEvaluator.dotCreluScalar(us, them, weights, qa),
-                            NnueAccumulatorVectorOps.dotCrelu(us, them, NnueAccumulatorVectorOps.widen(weights), qa),
+                    assertTrue(NnueEvaluator.dotFitsInt(weights, width, qa), "test weights must satisfy the guard");
+                    assertEquals(NnueEvaluator.dotCreluScalar(us, them, weights, 0, qa),
+                            NnueAccumulatorVectorOps.dotCrelu(us, them, NnueAccumulatorVectorOps.widen(weights), 0, qa),
                             "width=" + width + " qa=" + qa + " trial=" + trial);
                 }
             }
@@ -211,41 +211,62 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
         for (int i = 0; i < weights.length; i++) {
             weights[i] = (short) (i % 2 == 0 ? 4000 : -4000);
         }
-        assertTrue(NnueEvaluator.dotFitsInt(weights, qa));
+        assertTrue(NnueEvaluator.dotFitsInt(weights, width, qa));
         for (short value : new short[] {Short.MIN_VALUE, -1, 0, 1, (short) qa, (short) (qa + 1), Short.MAX_VALUE}) {
             short[] us = new short[width];
             short[] them = new short[width];
             java.util.Arrays.fill(us, value);
             java.util.Arrays.fill(them, (short) -value);
-            assertEquals(NnueEvaluator.dotCreluScalar(us, them, weights, qa),
-                    NnueAccumulatorVectorOps.dotCrelu(us, them, NnueAccumulatorVectorOps.widen(weights), qa),
+            assertEquals(NnueEvaluator.dotCreluScalar(us, them, weights, 0, qa),
+                    NnueAccumulatorVectorOps.dotCrelu(us, them, NnueAccumulatorVectorOps.widen(weights), 0, qa),
                     "value=" + value);
         }
     }
 
     @Test
     void theIntLanePathIsOnlyAllowedWhenTheProductsCannotOverflow() {
+        // The rule is per half: one perspective of one bucket is summed in int lanes, so the bound applies to each
+        // block of `width` weights, not to the whole array.
         short[] small = new short[512];
         java.util.Arrays.fill(small, (short) 20);
-        assertTrue(NnueEvaluator.dotFitsInt(small, 127));
-        assertTrue(NnueEvaluator.dotFitsInt(small, 1016));
+        assertTrue(NnueEvaluator.dotFitsInt(small, 256, 127));
+        assertTrue(NnueEvaluator.dotFitsInt(small, 256, 1016));
 
-        // 32767 * 127 * 512 = 2.13e9 still fits in an int, 32767 * 127 * 1024 does not.
+        // One half of 256 weights of 32767: 32767 * 127 * 256 = 1.07e9 fits, and 32767 * 256 * 256 = 2,147,418,112 is
+        // the last factor that fits (257 gives 2,155,806,464).
         short[] justFits = new short[512];
         java.util.Arrays.fill(justFits, Short.MAX_VALUE);
-        assertTrue(NnueEvaluator.dotFitsInt(justFits, 127));
-        short[] huge = new short[1024];
+        assertTrue(NnueEvaluator.dotFitsInt(justFits, 256, 127));
+        assertTrue(NnueEvaluator.dotFitsInt(justFits, 256, 256), "2,147,418,112 is the last factor that fits");
+        assertFalse(NnueEvaluator.dotFitsInt(justFits, 256, 257), "32767 * 257 * 256 = 2,155,806,464 overflows an int");
+        // 516 weights of 32767 per half at QA 127: 2,147,287,044 fits, and 517 per half (2,151,448,453) does not,
+        // although in the 516 case the two halves together are twice the int range.
+        short[] fits516 = new short[2 * 516];
+        java.util.Arrays.fill(fits516, Short.MAX_VALUE);
+        assertTrue(NnueEvaluator.dotFitsInt(fits516, 516, 127), "each half fits, which is what the kernel needs");
+        short[] huge = new short[2 * 517];
         java.util.Arrays.fill(huge, Short.MAX_VALUE);
-        assertFalse(NnueEvaluator.dotFitsInt(huge, 127), "32767 * 127 * 1024 does not fit in an int");
-        assertTrue(NnueEvaluator.dotFitsInt(justFits, 128), "2,147,418,112 is the last QA that fits");
-        assertFalse(NnueEvaluator.dotFitsInt(justFits, 129), "32767 * 129 * 512 = 2,164,194,816 overflows an int");
+        assertFalse(NnueEvaluator.dotFitsInt(huge, 517, 127), "32767 * 127 * 517 does not fit in an int");
+        // One oversized half among small ones decides: the "them" half of the second bucket here.
+        short[] oneBadHalf = new short[4 * 256];
+        java.util.Arrays.fill(oneBadHalf, (short) 1);
+        java.util.Arrays.fill(oneBadHalf, 3 * 256, 4 * 256, Short.MAX_VALUE);
+        assertTrue(NnueEvaluator.dotFitsInt(oneBadHalf, 256, 127));
+        assertFalse(NnueEvaluator.dotFitsInt(oneBadHalf, 256, 300));
+        // The squared factor for QA 255 is 65,025: a half with sum(|w|) 33,025 fits, and 33,026 does not.
+        short[] edge = new short[256];
+        java.util.Arrays.fill(edge, 0, 255, (short) 129);
+        edge[255] = 130;
+        assertTrue(NnueEvaluator.dotFitsInt(edge, 256, 255 * 255));
+        edge[255] = 131;
+        assertFalse(NnueEvaluator.dotFitsInt(edge, 256, 255 * 255));
         // Extreme magnitudes at width 256 with the largest QA still decide correctly: the scalar long path is used.
         short[] us = new short[256];
         short[] them = new short[256];
         java.util.Arrays.fill(us, Short.MAX_VALUE);
         java.util.Arrays.fill(them, Short.MAX_VALUE);
         long expected = 127L * Short.MAX_VALUE * 512;
-        assertEquals(expected, NnueEvaluator.dotCreluScalar(us, them, justFits, 127));
+        assertEquals(expected, NnueEvaluator.dotCreluScalar(us, them, justFits, 0, 127));
     }
 
     // ---- Guard rejection, fallback and the QA 1016 fixture (#265) -----------------------------------
@@ -286,8 +307,8 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
         NnueNetwork network = new NnueNetwork(width, ftWeights, ftBiases, outputWeights, 0, qa, 128, 400,
                 "overflow-uuid", "commit", 0L);
 
-        assertFalse(NnueEvaluator.dotFitsInt(outputWeights, qa),
-                "qa * sum|w| = " + (long) qa * 2 * width * Short.MAX_VALUE + " must exceed Integer.MAX_VALUE");
+        assertFalse(NnueEvaluator.dotFitsInt(outputWeights, width, qa),
+                "qa * sum|w| of one half = " + (long) qa * width * Short.MAX_VALUE + " must exceed Integer.MAX_VALUE");
 
         NnueEvaluator evaluator = new NnueEvaluator(network);
         int beyondInt32 = 0;
@@ -295,12 +316,12 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
         for (String fen : NnueFixtureGoldenSupport.corpusFens().subList(0, 50)) {
             coeusyk.game.chess.core.models.Board board = NnueCorpusCategories.toBoard(fen);
             short[][] acc = accumulators(network, board);
-            long reference = NnueEvaluator.dotCreluScalar(acc[0], acc[1], outputWeights, qa);
+            long reference = NnueEvaluator.dotCreluScalar(acc[0], acc[1], outputWeights, 0, qa);
             if (Math.abs(reference) > Integer.MAX_VALUE) {
                 beyondInt32++;
             }
             // Negative control: the int-lane kernel really is wrong on this network, so equality below is not vacuous.
-            if (NnueAccumulatorVectorOps.dotCrelu(acc[0], acc[1], NnueAccumulatorVectorOps.widen(outputWeights), qa)
+            if (NnueAccumulatorVectorOps.dotCrelu(acc[0], acc[1], NnueAccumulatorVectorOps.widen(outputWeights), 0, qa)
                     != reference) {
                 vectorWouldDiffer++;
             }
@@ -318,15 +339,77 @@ class NnueAccumulatorVectorOpsEquivalenceTest {
         NnueNetwork network = NnueNetwork.load(NnueFixtureGoldenSupport.fixturePath(
                 NnueFixtureGoldenSupport.FIXTURES.get(2)));
         assertEquals(1016, network.qa());
-        assertTrue(NnueEvaluator.dotFitsInt(network.outputWeights(), network.qa()),
+        assertTrue(NnueEvaluator.dotFitsInt(network.outputWeights(), network.hiddenWidth(), network.qa()),
                 "the fixture is expected to take the vector path");
         java.util.List<String> fens = NnueFixtureGoldenSupport.corpusFens();
         assertEquals(393, fens.size());
         for (String fen : fens) {
             short[][] acc = accumulators(network, NnueCorpusCategories.toBoard(fen));
-            assertEquals(NnueEvaluator.dotCreluScalar(acc[0], acc[1], network.outputWeights(), network.qa()),
+            assertEquals(NnueEvaluator.dotCreluScalar(acc[0], acc[1], network.outputWeights(), 0, network.qa()),
                     NnueAccumulatorVectorOps.dotCrelu(acc[0], acc[1],
-                            NnueAccumulatorVectorOps.widen(network.outputWeights()), network.qa()), fen);
+                            NnueAccumulatorVectorOps.widen(network.outputWeights()), 0, network.qa()), fen);
         }
+    }
+
+    // ---- Squared clipped ReLU and bucket offsets (VNUE v2) -----------------------------------------------------
+
+    /** Activations of one kind: below 0, at 0, exactly QA, above QA, or anywhere in the short range. */
+    private static short[] activations(Random random, int width, String kind) {
+        short[] values = new short[width];
+        for (int i = 0; i < width; i++) {
+            values[i] = switch (kind) {
+                case "below0" -> (short) -(1 + random.nextInt(32768));
+                case "zero" -> 0;
+                case "atQa" -> 255;
+                case "aboveQa" -> (short) (256 + random.nextInt(32767 - 255));
+                default -> (short) (random.nextInt(65536) - 32768);
+            };
+        }
+        return values;
+    }
+
+    @Test
+    void vectorDotScreluAndCreluMatchScalarAcrossWidthsOffsetsAndActivations() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(VectorCapabilities.AVAILABLE && NnueAccumulatorVectorOps.DOT_SUPPORTED,
+                "vector output layer not used on this JVM");
+        Random random = new Random(563L);
+        int qa = 255;
+        for (int width : new int[] {8, 250, 256, 384, 512}) {
+            // Weights from -127 to 127, narrowed at the widest widths so that every half still fits the squared int bound.
+            int bound = Math.min(127, 33_025 / width);
+            for (int offsetBucket : new int[] {0, 7}) {
+                int offset = offsetBucket * 2 * width;
+                for (String kind : new String[] {"below0", "zero", "atQa", "aboveQa", "mixed"}) {
+                    for (int trial = 0; trial < 5; trial++) {
+                        short[] us = activations(random, width, kind);
+                        short[] them = activations(random, width, trial % 2 == 0 ? kind : "mixed");
+                        short[] weights = randomShorts(random, 8 * 2 * width, bound);
+                        int[] widened = NnueAccumulatorVectorOps.widen(weights);
+                        String where = "width=" + width + " offset=" + offset + " kind=" + kind + " trial=" + trial;
+                        assertTrue(NnueEvaluator.dotFitsInt(weights, width, qa * qa), where);
+                        assertEquals(NnueEvaluator.dotScreluScalar(us, them, weights, offset, qa),
+                                NnueAccumulatorVectorOps.dotScrelu(us, them, widened, offset, qa), "screlu " + where);
+                        assertEquals(NnueEvaluator.dotCreluScalar(us, them, weights, offset, qa),
+                                NnueAccumulatorVectorOps.dotCrelu(us, them, widened, offset, qa), "crelu " + where);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void screluScalarKernelIsTheSquaredLongSum() {
+        // Hand values: us = {-5, 0, 3, 255, 300}, them = {1, 2, 255, 256, -1}, qa 255, weights in order.
+        short[] us = {-5, 0, 3, 255, 300};
+        short[] them = {1, 2, 255, 256, -1};
+        short[] weights = {1, 2, 3, 4, 5, 10, 20, 30, 40, 50};
+        // us: 0*1 + 0*2 + 9*3 + 65025*4 + 65025*5 = 27 + 260100 + 325125 = 585252
+        // them: 1*10 + 4*20 + 65025*30 + 65025*40 + 0*50 = 10 + 80 + 1950750 + 2601000 = 4551840
+        assertEquals(585_252L + 4_551_840L, NnueEvaluator.dotScreluScalar(us, them, weights, 0, 255));
+        // The same numbers placed behind a 10-weight block of other values.
+        short[] shifted = new short[20];
+        System.arraycopy(weights, 0, shifted, 10, 10);
+        java.util.Arrays.fill(shifted, 0, 10, (short) 99);
+        assertEquals(585_252L + 4_551_840L, NnueEvaluator.dotScreluScalar(us, them, shifted, 10, 255));
     }
 }

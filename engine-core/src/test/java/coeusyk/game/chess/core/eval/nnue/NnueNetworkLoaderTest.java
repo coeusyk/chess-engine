@@ -3,6 +3,7 @@ package coeusyk.game.chess.core.eval.nnue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.ByteArrayInputStream;
@@ -552,6 +553,273 @@ class NnueNetworkLoaderTest {
         // Every neuron clamps to qa on both sides: us weights 1, them weights 2.
         long sum = (long) qa * width * 1 + (long) qa * width * 2 + outputBias;
         assertEquals((int) (sum * 400 / ((long) qa * 128)), evaluator.evaluate(board));
+    }
+
+    // ---- Format version 2: activation and output buckets ----------------------------------------------
+
+    private static final int CRELU = 0;
+    private static final int SCRELU = 1;
+
+    /** Version 2 header and body with every header field free, so a test can corrupt exactly one of them. */
+    private static byte[] writeV2(int version, int width, int quantVersion, int qa, int qb, int outputScale,
+                                  int activation, int buckets, short[] outputWeights, int[] outputBiases)
+            throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        DataOutputStream out = new DataOutputStream(bytes);
+        out.writeBytes("VNUE");
+        out.writeInt(version);
+        out.writeInt(1); // architectureId
+        out.writeInt(1); // featureSetId
+        out.writeInt(width);
+        out.writeInt(quantVersion);
+        out.writeInt(qa);
+        out.writeInt(qb);
+        out.writeInt(outputScale);
+        out.writeInt(activation);
+        out.writeInt(buckets);
+        out.writeUTF("v2-uuid");
+        out.writeUTF("v2-commit");
+        out.writeLong(1720000000L);
+        int ftCount = FeatureExtractor.FEATURES_PER_PERSPECTIVE * Math.max(width, 0);
+        for (int i = 0; i < ftCount; i++) {
+            out.writeShort(i % 11 - 5);
+        }
+        for (int i = 0; i < Math.max(width, 0); i++) {
+            out.writeShort(i % 3);
+        }
+        for (short w : outputWeights) {
+            out.writeShort(w);
+        }
+        for (int b : outputBiases) {
+            out.writeInt(b);
+        }
+        return bytes.toByteArray();
+    }
+
+    /** A well-formed version 2 file at width 4 with the given activation code and bucket count. */
+    private static byte[] validV2(int activation, int buckets) throws IOException {
+        return writeV2(2, 4, 1, 255, 64, 400, activation, buckets, distinctOutputWeights(4, buckets), distinctBiases(buckets));
+    }
+
+    /** One distinct value per slot, so that any reordering of the buckets or halves changes the array. */
+    private static short[] distinctOutputWeights(int width, int buckets) {
+        short[] weights = new short[buckets * 2 * width];
+        for (int i = 0; i < weights.length; i++) {
+            weights[i] = (short) (i * 7 - 200);
+        }
+        return weights;
+    }
+
+    private static int[] distinctBiases(int buckets) {
+        int[] biases = new int[buckets];
+        for (int b = 0; b < buckets; b++) {
+            biases[b] = 1000 + 17 * b - (b % 2) * 5000;
+        }
+        return biases;
+    }
+
+    @Test
+    void loadV1GivesCreluAndOneBucket() throws IOException {
+        NnueNetwork loaded = NnueNetwork.load(netWithNeuron0(1, (short) 3, (short) 1));
+
+        assertEquals(NnueNetwork.Activation.CRELU, loaded.activation());
+        assertEquals(1, loaded.outputBuckets());
+        assertEquals(0, loaded.outputBias());
+        assertEquals(0, loaded.outputBias(0));
+        assertEquals(1, loaded.formatVersion());
+        assertEquals(127, loaded.qa());
+        assertEquals(64, loaded.qb());
+        assertEquals(400, loaded.outputScale());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0,1", "0,8", "1,1", "1,8"})
+    void loadV2ReconstructsEveryField(int activation, int buckets) throws IOException {
+        int width = 4;
+        short[] outputWeights = distinctOutputWeights(width, buckets);
+        int[] biases = distinctBiases(buckets);
+        byte[] bytes = writeV2(2, width, 1, 255, 64, 444, activation, buckets, outputWeights, biases);
+
+        NnueNetwork loaded = NnueNetwork.load(new ByteArrayInputStream(bytes));
+
+        assertEquals(2, loaded.formatVersion());
+        assertEquals(activation == CRELU ? NnueNetwork.Activation.CRELU : NnueNetwork.Activation.SCRELU,
+                loaded.activation());
+        assertEquals(buckets, loaded.outputBuckets());
+        assertEquals(width, loaded.hiddenWidth());
+        assertEquals(255, loaded.qa());
+        assertEquals(64, loaded.qb());
+        assertEquals(444, loaded.outputScale());
+        assertEquals("v2-uuid", loaded.networkUuid());
+        assertEquals("v2-commit", loaded.trainerCommit());
+        assertEquals(1720000000L, loaded.createdAtEpochSeconds());
+        short[] ftWeights = new short[FeatureExtractor.FEATURES_PER_PERSPECTIVE * width];
+        for (int i = 0; i < ftWeights.length; i++) {
+            ftWeights[i] = (short) (i % 11 - 5);
+        }
+        assertArrayEquals(ftWeights, loaded.ftWeights(), "feature weights");
+        assertArrayEquals(new short[] {0, 1, 2, 0}, loaded.ftBiases(), "feature biases");
+        assertArrayEquals(outputWeights, loaded.outputWeights(), "output weights are laid out bucket by bucket");
+        for (int b = 0; b < buckets; b++) {
+            assertEquals(biases[b], loaded.outputBias(b), "bias of bucket " + b);
+        }
+        assertEquals(biases[0], loaded.outputBias());
+        // The same file through the byte[] entry point applies the length check as well and gives the same network.
+        assertArrayEquals(outputWeights, NnueNetwork.load(bytes).outputWeights());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 2, 7, Integer.MIN_VALUE})
+    void loadV2RejectsUnknownActivation(int activation) throws IOException {
+        byte[] bytes = writeV2(2, 4, 1, 255, 64, 400, activation, 1, distinctOutputWeights(4, 1), distinctBiases(1));
+        IOException thrown = assertThrows(IOException.class, () -> NnueNetwork.load(bytes));
+        assertTrue(thrown.getMessage().contains("activation"), thrown.getMessage());
+        assertTrue(thrown.getMessage().contains(Integer.toString(activation)), thrown.getMessage());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 2, 7, 9, -8, 1_000_000_000})
+    void loadV2RejectsBucketCountsOtherThanOneAndEight(int buckets) throws IOException {
+        // No body of the declared size can exist for these counts, so a loader that allocated from the count first
+        // would fail on memory or on a short read instead of naming the value.
+        byte[] bytes = writeV2(2, 4, 1, 255, 64, 400, CRELU, buckets, new short[8], new int[1]);
+        IOException thrown = assertThrows(IOException.class, () -> NnueNetwork.load(new ByteArrayInputStream(bytes)));
+        assertTrue(thrown.getMessage().contains("outputBuckets"), thrown.getMessage());
+        assertTrue(thrown.getMessage().contains(Integer.toString(buckets)), thrown.getMessage());
+    }
+
+    @Test
+    void loadV2RejectsUnsupportedArithmetic() throws IOException {
+        short[] w1 = distinctOutputWeights(4, 1);
+        int[] b1 = distinctBiases(1);
+        assertV2Rejected(writeV2(2, 4, 1, 254, 64, 400, CRELU, 1, w1, b1), "qa", "254");
+        assertV2Rejected(writeV2(2, 4, 1, 256, 64, 400, CRELU, 1, w1, b1), "qa", "256");
+        assertV2Rejected(writeV2(2, 4, 1, 255, 63, 400, CRELU, 1, w1, b1), "qb", "63");
+        assertV2Rejected(writeV2(2, 4, 1, 255, 128, 400, CRELU, 1, w1, b1), "qb", "128");
+        assertV2Rejected(writeV2(2, 4, 1, 255, 64, 0, CRELU, 1, w1, b1), "outputScale", "0");
+        assertV2Rejected(writeV2(2, 4, 1, 255, 64, -1, CRELU, 1, w1, b1), "outputScale", "-1");
+        assertV2Rejected(writeV2(2, 4, 1, 255, 64, 10_001, CRELU, 1, w1, b1), "outputScale", "10001");
+        assertV2Rejected(writeV2(2, 0, 1, 255, 64, 400, CRELU, 1, new short[0], b1), "hiddenWidth", "0");
+        assertV2Rejected(writeV2(2, 4097, 1, 255, 64, 400, CRELU, 1, new short[8194], b1), "hiddenWidth", "4097");
+        assertV2Rejected(writeV2(2, 4, 2, 255, 64, 400, CRELU, 1, w1, b1), "quantVersion", "2");
+        assertV2Rejected(writeV2(2, 4, 0, 255, 64, 400, CRELU, 1, w1, b1), "quantVersion", "0");
+    }
+
+    private static void assertV2Rejected(byte[] bytes, String field, String value) {
+        IOException thrown = assertThrows(IOException.class, () -> NnueNetwork.load(new ByteArrayInputStream(bytes)));
+        assertTrue(thrown.getMessage().contains(field), thrown.getMessage());
+        assertTrue(thrown.getMessage().contains(value), thrown.getMessage());
+    }
+
+    @Test
+    void loadV2AcceptsTheLimitsOfItsArithmetic() throws IOException {
+        for (int scale : new int[] {1, 10_000}) {
+            NnueNetwork loaded = NnueNetwork.load(writeV2(2, 4, 1, 255, 64, scale, SCRELU, 8,
+                    distinctOutputWeights(4, 8), distinctBiases(8)));
+            assertEquals(scale, loaded.outputScale());
+        }
+        int width = 4096;
+        NnueNetwork widest = NnueNetwork.load(writeV2(2, width, 1, 255, 64, 10_000, SCRELU, 8,
+                distinctOutputWeights(width, 8), distinctBiases(8)));
+        assertEquals(width, widest.hiddenWidth());
+        assertEquals(8 * 2 * width, widest.outputWeights().length);
+    }
+
+    @Test
+    void loadV1StillAcceptsWhatItAcceptedBeforeVersion2() throws IOException {
+        int width = 4;
+        short[] ftWeights = new short[FeatureExtractor.FEATURES_PER_PERSPECTIVE * width];
+        for (int[] arithmetic : new int[][] {{254, 64, 400}, {256, 64, 400}, {255, 63, 400}, {255, 128, 400},
+                {255, 64, 0}, {255, 64, -1}, {255, 64, 10_001}}) {
+            NnueNetwork loaded = NnueNetwork.load(writeNetwork(width, ftWeights, new short[width], new short[2 * width],
+                    5, arithmetic[0], arithmetic[1], arithmetic[2], "u", "c", 0L));
+            assertEquals(arithmetic[0], loaded.qa());
+            assertEquals(arithmetic[1], loaded.qb());
+            assertEquals(arithmetic[2], loaded.outputScale());
+            assertEquals(NnueNetwork.Activation.CRELU, loaded.activation());
+        }
+    }
+
+    @Test
+    void loadV2RejectsTruncatedAndOversizedFiles() throws IOException {
+        for (int buckets : new int[] {1, 8}) {
+            byte[] full = validV2(SCRELU, buckets);
+            NnueNetwork.load(full); // control: the untouched file is accepted
+            byte[] shorter = java.util.Arrays.copyOf(full, full.length - 1);
+            byte[] longer = java.util.Arrays.copyOf(full, full.length + 1);
+            for (byte[] bad : new byte[][] {shorter, longer}) {
+                IOException thrown = assertThrows(IOException.class, () -> NnueNetwork.load(bad));
+                assertTrue(thrown.getMessage().contains("does not match expected size"), thrown.getMessage());
+            }
+        }
+    }
+
+    @Test
+    void loadV2RejectsTruncatedAndOversizedFilesOnTheFileEntryPointToo(@TempDir Path tempDir) throws IOException {
+        byte[] full = validV2(CRELU, 8);
+        Path shorter = Files.write(tempDir.resolve("shorter.nnue"), java.util.Arrays.copyOf(full, full.length - 1));
+        Path longer = Files.write(tempDir.resolve("longer.nnue"), java.util.Arrays.copyOf(full, full.length + 1));
+        assertThrows(IOException.class, () -> NnueNetwork.load(shorter));
+        assertThrows(IOException.class, () -> NnueNetwork.load(longer));
+        assertEquals(8, NnueNetwork.load(Files.write(tempDir.resolve("exact.nnue"), full)).outputBuckets());
+    }
+
+    @Test
+    void loadV2AppliesTheAccumulatorBound() throws IOException {
+        // Same worst case as the version 1 test: bias 768 plus 32 weights of 1000 reaches 32768.
+        int width = 2;
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        DataOutputStream out = new DataOutputStream(bytes);
+        out.writeBytes("VNUE");
+        for (int field : new int[] {2, 1, 1, width, 1, 255, 64, 400, CRELU, 1}) {
+            out.writeInt(field);
+        }
+        out.writeUTF("u");
+        out.writeUTF("c");
+        out.writeLong(0L);
+        for (int f = 0; f < FeatureExtractor.FEATURES_PER_PERSPECTIVE; f++) {
+            for (int j = 0; j < width; j++) {
+                out.writeShort(f < 32 && j == 0 ? 1000 : 0);
+            }
+        }
+        out.writeShort(768);
+        out.writeShort(0);
+        for (int i = 0; i < 2 * width; i++) {
+            out.writeShort(0);
+        }
+        out.writeInt(0);
+        assertRejectedAsOverflow(bytes.toByteArray(), "above the int16 maximum");
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 3, -1, Integer.MAX_VALUE})
+    void loadRejectsVersionsOtherThanOneAndTwo(int version) throws IOException {
+        byte[] bytes = writeV2(version, 4, 1, 255, 64, 400, CRELU, 1, distinctOutputWeights(4, 1), distinctBiases(1));
+        IOException thrown = assertThrows(IOException.class, () -> NnueNetwork.load(new ByteArrayInputStream(bytes)));
+        assertTrue(thrown.getMessage().contains("format version " + version), thrown.getMessage());
+        assertTrue(thrown.getMessage().contains("1 and 2"), "the message names the versions this build reads: " + thrown.getMessage());
+    }
+
+    @Test
+    void outputBucketFollowsTheTable() {
+        int[][] table = {{2, 0}, {5, 0}, {6, 1}, {9, 1}, {10, 2}, {13, 2}, {14, 3}, {17, 3}, {18, 4}, {21, 4},
+                {22, 5}, {25, 5}, {26, 6}, {29, 6}, {30, 7}, {32, 7}};
+        for (int[] row : table) {
+            assertEquals(row[1], NnueNetwork.outputBucket(row[0], 8), "pieces " + row[0]);
+            assertEquals(0, NnueNetwork.outputBucket(row[0], 1), "one bucket always gives 0, pieces " + row[0]);
+        }
+    }
+
+    @Test
+    void outputBucketStaysInRangeForPositionsOutsideTheLegalPieceCounts() {
+        // A FEN set through UCI can hold more than 32 pieces, and a test position can hold fewer than 2.
+        assertEquals(0, NnueNetwork.outputBucket(1, 8));
+        assertEquals(0, NnueNetwork.outputBucket(0, 8));
+        assertEquals(7, NnueNetwork.outputBucket(33, 8));
+        assertEquals(7, NnueNetwork.outputBucket(40, 8));
+        assertEquals(7, NnueNetwork.outputBucket(64, 8));
+        assertEquals(0, NnueNetwork.outputBucket(40, 1));
+        assertEquals(0, NnueNetwork.outputBucket(1, 1));
     }
 
     private static byte[] writeNetwork(int width, short[] ftWeights, short[] ftBiases, short[] outputWeights,
