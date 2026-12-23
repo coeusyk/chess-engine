@@ -162,5 +162,5 @@ Without `--add-modules jdk.incubator.vector` the network runs on the scalar loop
 - **Stage 1, done 2026-12-23: failed for both levels.** Short mates: `mates-60` (severe) and `mirror-4` still missed at 10,000,000 nodes. Played endgames: 6 wins against Classical's 8. Passed: correctness on the suite and with four threads, and the count of mates found. Record: `docs/engineering/investigations/2026-12-23-h512-s8a-production-qualification.md`.
 - **Decision of the owner, 2026-12-23:** both failed verdicts are accepted and this qualification is stopped. Stages 2, 3 and 4 are cancelled for this attempt and were not run.
 - **Correction to section 5:** the source of the mate list is on disk after all. The list was regenerated from it with its registered hash `4074329b...`, and the rebuilt suite equals its first 1,000 rows.
-- **Independent review:** in progress.
+- **Independent review:** done on 2026-12-23 with Gemini Helium at high effort. Nothing blocking or material, seven minor findings, resolved. Its scope, limits and prior involvement are in the record.
 - **Next action:** none under this plan.

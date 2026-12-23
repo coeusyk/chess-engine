@@ -697,7 +697,7 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - **Recommended: stop the production qualification of this network** and keep it as the research incumbent. Decided so in the next entry.
 - **Recommended for the next network:** run the tactical gate and the played endgames before a match. Together they took about 40 minutes.
 
-**Broke / Fixed:** the first version of the endgame replay could not see an accumulator desync, because its driver drops the engine's log. It was replaced before its result was used. The original file of the mate suite was gone from disk, was rebuilt from committed records and agrees with them on all 1,070 positions.
+**Broke / Fixed:** the first version of the endgame replay could not see an accumulator desync, because its driver drops the engine's log. It was replaced before its result was used. The original file of the mate suite was not found, was rebuilt from committed records and agrees with them on all 1,070 positions. Its source turned up later, see the next entry.
 
 **Measurements:**
 - Tactical suite: 775 known mates against Classical's 729 of 1,049, only the network 75, only Classical 29. Classical's 1,070 searches equal those of 2026-12-18.
@@ -718,5 +718,8 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 **Broke / Fixed:**
 - The first version of the record stated the pruning cut in `mirror-4` as a fact. It is inferred from derived bounds, and no trace or isolated intervention exists for it. The record now separates observed, inferred and unverified statements.
 - The frozen plan said that the source of the mate list was gone. It is on disk, and the list was regenerated from it with its registered hash.
+- The record first explained the lost endings by a score that gives the search nothing to follow. The tablebase confirms that the network makes no lasting progress, but the static scores do not prove why. The cause is now stated as open.
 
-**Measurements:** none new. 1,069 positions decide the tactical gate: 1,049 with a known mate, which are the denominator of the mate figures, and 20 with only a best move, which count for correctness.
+**Measurements:**
+- One independent review (Gemini Helium, high effort) recomputed the verdicts from the raw records: nothing blocking or material, seven minor findings, resolved.
+- 1,069 positions decide the tactical gate: 1,049 with a known mate, which are the denominator of the mate figures, and 20 with only a best move, which count for correctness.

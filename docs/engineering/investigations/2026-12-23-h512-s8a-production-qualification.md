@@ -13,7 +13,7 @@ The network is `h512_s8_a` (H=512, SCReLU, eight material buckets, SHA-256 `31ad
   - *Played endgames.* The network keeps 6 of 9 won endings and Classical 8. The rule, the same for both levels, allows one fewer.
 - **The mates are a search interaction.** The harness, the test positions and the engine were checked first and are sound. Observed: with reverse futility pruning switched off everywhere, both mates are found at once. Inferred: the rule cuts the defender's first reply, because the network scores the defender too well there. For `mates-60` a trace and an isolated intervention show this node for Empyrean I. For `mirror-4` neither exists, so its precise causal node is not established.
 - **The two mates are different problems.** `mates-60` is a zugzwang, where both evaluators have the wrong sign and the cut would clear its margin by 10 to 15 centipawns when it matters. `mirror-4` is a quiet mating threat, where the network sees the mated side 11.5 pawns better than Classical does and the cut would clear its margin by 532 to 815 centipawns. No margin fits both, and the two margin corrections tried in December were rejected.
-- **The endings are an evaluation limitation.** With a queen against a pawn or a rook the network wins no ground until the fifty-move rule takes the win away.
+- **In the endings the network makes no lasting progress.** With a queen against a pawn or a rook the tablebase distance to the win does not shrink, until the fifty-move rule takes the win away. An evaluation limitation is the likely class by elimination. The exact cause is open.
 - **One narrow search change is left untested,** a stricter zugzwang guard. The case for it is good for `mates-60`, weak for `mirror-4`, and there is none for the endings.
 - **No single correction removes both failures.** That was the reason to recommend the stop.
 
@@ -46,7 +46,7 @@ The tactical gate in numbers:
 |---|---|---|
 | Known mates found at 1,000,000 nodes, of 1,049 (of 1,050) | 729 (730) | 775 (775) |
 | Found by this side only | 29 (30) | 75 (75) |
-| Mates in 3 or less found, of 586 | 554 | 564 |
+| Mates in 3 or less found, of 585 (of 586) | 553 (554) | 564 (564) |
 | Mates in 3 or less that only the other side finds, still missed at 10,000,000 nodes | 2 | **2** |
 
 - Classical's 1,070 searches equal those of 2026-12-18 in every field that was compared, so the reference has not moved.
@@ -78,7 +78,11 @@ The tactical gate in numbers:
 - **Test positions:** the tablebase confirms both wins at the start and at every move before the last. The assumption holds.
 - **Engine:** `NnueDebug` changes no search and reports no desync, and all 76 static scores equal the integer reference. No defect.
 - **Search:** not separated. The registered question, one feature switched off at a time, is defined for a single search and not for a game of 40 moves.
-- **Evaluation:** the likely class, by elimination and by what the scores show. In `queen-knight-pawn` the search returns exactly +846 in 27 of 35 moves, while the network's static score of the same positions jumps between +332 and +915 without a trend, and the attacking king walks from e7 to c8, away from the pawn. The search has nothing to follow. `2026-12-18-empyrean-1-mop-up-reuse.md` found the same for bare-king endings, which Classical has scored since then. These two endings are outside that rule.
+- **Evaluation:** the likely class by elimination, not a proven cause.
+
+What the tablebase shows (`progress.py`): in Classical's games the distance to the next capture that keeps the win falls to 1 half-move, from 23 in `queen-knight-pawn` and from 33 in `imbalance-saavedra`. In the network's games it stays between 21 and 33 and between 19 and 37, and ends at 31 and 27. So the network makes no lasting progress. In `queen-knight-pawn` its search returns exactly +846 in 27 of 35 moves.
+
+Why is open. An obvious explanation is that the network's score does not reward progress, as `2026-12-18-empyrean-1-mop-up-reuse.md` found for bare-king endings, which Classical has scored since then. The static scores do not prove it here: over the network's own games neither evaluator's score follows that distance (rank correlation +0.33 and -0.29 for Classical, -0.12 and +0.19 for the network). These two endings are outside the rule that hands bare-king endings to Classical.
 
 ## The two missed mates
 
@@ -108,7 +112,7 @@ The questions of section 5 of the protocol, in their order (`diagnose.py`, `diag
 | Null move cuts the node once reverse futility no longer does | inferred here, traced with Empyrean I | not claimed |
 | The cut at this one node is what hides the mate | not verified for `h512_s8_a`. Shown for Empyrean I, with a trace and with the rules off at this node alone | **not established**, for any network |
 
-The rule (`Searcher.canApplyReverseFutility`) returns without searching a move when `static score - 80 * remaining depth >= beta`, up to a remaining depth of 6. The table applies it to the defender's first node after the mating move:
+The rule (`Searcher.canApplyReverseFutility`) returns without searching a move when `static score - 80 * remaining depth >= beta`, up to a remaining depth of 6. (From the third half-move on, the margin is one step smaller where the static score has improved. That does not apply at this node, which is the first half-move after the root.) The table applies it to the defender's first node after the mating move:
 
 | Iteration | Remaining depth | Margin | `mates-60`: beta | clearance | `mirror-4`: beta | clearance |
 |---|---|---|---|---|---|---|
@@ -128,7 +132,7 @@ The defender's static score at that node:
 | `mirror-4` after `e2e4` | -636 | -1790 | mated in 1 |
 
 - **`mates-60`: the readings fit two rules that take turns.** The condition of reverse futility holds in iterations 2 to 5 and fails from iteration 6, where null move can cut instead. The switches agree with that: with reverse futility off, `c3c4` is the best move from iteration 3 and the mate is proven in iteration 5. With null move off, the mate appears in iteration 6, the first iteration in which reverse futility no longer clears its margin. Either rule alone can therefore be off for the mate to be found.
-- **`mirror-4`: the readings fit one rule.** The condition holds in every iteration up to 7. In iteration 8 the node is too deep for the rule, but that iteration does not finish within 10,000,000 nodes. With check extensions off, or with delta pruning off, iteration 8 finishes and finds the mate. A cut at another node of the same line, or several together, would fit these observations too.
+- **`mirror-4`: the readings fit one rule.** The condition holds in every iteration up to 7. In iteration 8 the node is too deep for the rule, but that iteration does not finish within 10,000,000 nodes. With check extensions off, or with delta pruning off, a result of iteration 8 with the mate is reported. With late move reductions off one is reported too, without the mate (`d2e4`, +1635), and the records do not show whether that iteration was complete. A cut at another node of the same line, or several together, would fit these observations too.
 
 The static scores are measured. The betas are derived from the iteration scores (`iterations.json`, read from repeats of the recorded searches that matched them exactly), because no trace of this network was recorded. The correction history can shift a static score by up to 32 centipawns, so the clearances of +10 and +15 are near zero rather than exact. The switches confirm the reading independently.
 
@@ -136,7 +140,7 @@ The static scores are measured. The betas are derived from the iteration scores 
 
 | Earlier work | Result | What it means here |
 |---|---|---|
-| Introduction of the rule, 2026-12-03 (#351) | Accepted with Classical as evaluator: H1 of [0, 5] after 979 games, 81 percent fewer nodes. Its cost was recorded: on 43 independent mates at 3 seconds, the true distance was reached in 14 without the rule and 7 with it | Lost mates are a known price of this rule with Classical too |
+| Introduction of the rule, 2026-12-03 (#351) | Accepted with Classical as evaluator: H1 of [0, 5] after 979 games, 81 percent fewer nodes. Its cost was recorded: on 43 independent mates at 3 seconds, the true distance was reached in 14 without the rule and 7 with it, and on 41 others in 9 and 7 | Lost mates are a known price of this rule with Classical too |
 | Search for a guard, 2026-12-03 | A lower maximum depth looked good on one sample and failed on the next. A null-move probe before each cut was not built, because it adds a search at every candidate node | A depth limit stays rejected |
 | Traces of Empyrean I, 2026-12-19 | `mates-60` is cut by reverse futility and then by null move, on +256 for the defender. `mates-438` is cut with clearances of 604 to 869, `src-3` with 22 to 150 | The same node and the same two rules. `h512_s8_a` scores it higher still, +420 |
 | Interventions at single nodes, 2026-12-19 | Switching the rule off at the one node of `mates-60` finds the mate, and so does switching null move off there | The cause is that node, not the tree around it |
@@ -161,7 +165,7 @@ A uniform factor on the margins was never tried and has no basis. The network's 
 
 - Of the 586 short mates in the suite the network finds 564 at 1,000,000 nodes and Classical 554. Of the mates that only one side found, each side still misses two after the larger search.
 - Empyrean I had three such misses and this network has two. Only `mates-60` is common to both.
-- **Another network is not a dependable cure for `mates-60`.** All 19 networks scored at that node in December gave the mated side the better game, from +113 to +443. Three were below Classical's +194. The lowest of them, `s_ob8`, is one training run, and two runs that differ only in their seed moved another of these nodes from +213 to -40.
+- **Another network is not a dependable cure for `mates-60`.** All 19 networks scored at that node in December gave the mated side the better game, from +113 to +443. Three were below Classical's +194. The lowest of them, `s_ob8`, is one training run, and two runs with the same recipe that differ in seed and data order put another of these nodes at +213 and at -40.
 
 **A shared property, found after the fact.** In `mates-60`, `mirror-4` and `mates-438` the defender has exactly one minor piece and no rook or queen. Only 30 of the 586 short mates are like that. The second position set of 2026-12-20 allows a check:
 
@@ -210,11 +214,19 @@ No requirement was changed, and none is proposed to be changed. What the engine 
 - Whether these misses cost games is not known. The network has not played Classical.
 - The endgame suite is small, 9 wins and 9 draws, and each position is played once. The verdict follows the frozen rule. It does not measure how often such endings are lost in games.
 
+## Independent review
+
+One read-only review of `9a105098` to `36a79ff4` with Gemini Helium at high effort, on 2026-12-23. It recomputed the counts, the sign tests, both denominators, the endgame results, the four-thread run and all derived clearances from the raw records with its own code, and compared Classical's searches with those of 2026-12-18. **Nothing blocking and nothing material.** Seven minor findings on wording and completeness are resolved in this version.
+
+- **It could not check** the regeneration of the mate list, anything that needs a running engine or Stockfish, and the number of legal replies in the two mates.
+- **It is not a stranger to this work.** The same model reviewed the offline part, the engine checks and the match of #575, and it carried out the successor plan and the throughput plan of 2026-12-20.
+- **After the review** the paragraph on the cause of the lost endings was corrected, with `progress.py` as new evidence. That change was not reviewed.
+
 ## Records
 
 In `2026-12-23-h512-s8a-production-qualification-data/`:
 
 - `stage1/records.zip`: every search of the tactical gate and its repeats, the played endgames and the four-thread run.
 - `stage1/*.json`, `stage1/*-parity.txt`: the verdicts, the severity check, the diagnoses and the comparisons with the integer reference.
-- `analyze_stage1.py`, `diagnose.py`, `iterations.py`, `replay_endgames.py`, `short_mates.py`: the scripts behind the verdicts, the diagnoses and the tables above. `short_mates.py` reads saved records only. `iterations.py` read the scores per iteration from repeats of the recorded searches.
+- `analyze_stage1.py`, `diagnose.py`, `iterations.py`, `progress.py`, `replay_endgames.py`, `short_mates.py`: the scripts behind the verdicts, the diagnoses and the tables above. `short_mates.py` reads saved records only. `iterations.py` read the scores per iteration from repeats of the recorded searches.
 - `stage1/SHA256SUMS`.
