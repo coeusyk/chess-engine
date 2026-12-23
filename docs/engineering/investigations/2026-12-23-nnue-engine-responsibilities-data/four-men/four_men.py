@@ -232,11 +232,15 @@ def start(path, jar, h512, empyrean, stockfish):
     assert len(scores) == 3, "two arms search alike"
 
 
-def run(path, table, jar, h512, empyrean, stockfish, out):
+def verify(**files):
     pins = PINS | {"stockfish": next(e["sha256"] for e in json.loads((ROOT / "tools/external-engines.json").read_text(encoding="utf-8"))["engines"] if e["id"] == "stockfish-19")}
-    for name, file in (("positions", table), ("jar", jar), ("h512_s8_a", h512), ("empyrean-1", empyrean), ("stockfish", stockfish)):
+    for name, file in files.items():
         if hashlib.sha256(Path(file).read_bytes()).hexdigest() != pins[name]:
             raise SystemExit(f"this is not the registered file: {name}")
+
+
+def run(path, table, jar, h512, empyrean, stockfish, out):
+    verify(**{"positions": table, "jar": jar, "h512_s8_a": h512, "empyrean-1": empyrean, "stockfish": stockfish})
     tables, rows, lock = LocalTables(path), positions(table), threading.Lock()
     argv, options = arms(jar, h512, empyrean)
     started = time.monotonic()
@@ -312,8 +316,9 @@ def verdict(table, out):
         last[r["id"], r["arm"]] = r
         if r["result"] == "unresolved":
             faults.append([r["id"], r["arm"], r["attempt"], r["fault"], r["ending"]])
-    # Not finished: never played, stopped by the cap, still waiting for its repeat, or spoiled twice by something other than the engine under test.
-    unfinished = lambda r: r["result"] == "unresolved" and (r["attempt"] < 2 or r["fault"] == "other" or "time budget" in r["ending"])  # noqa: E731
+    # Not finished: never played, stopped by the cap, still waiting for its repeat, or without an answer twice, whatever the reason.
+    # Only an illegal move, given twice, counts against the evaluator. A time-out or an engine that does not start can come from the machine.
+    unfinished = lambda r: r["result"] == "unresolved" and (r["attempt"] < 2 or "illegal move by Vex" not in r["ending"])  # noqa: E731
     missing = [k for k in ((i, a) for i in rows for a in ARMS) if k not in last or unfinished(last[k])]
     good = {"win": {"completed win"}, "draw": {"completed draw", "preserved at the cap"}}
     ok = {k: r["result"] in good[rows[k[0]]["goal"]] for k, r in last.items()}

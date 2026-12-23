@@ -1,6 +1,6 @@
 # Measurement: does Classical convert endings with four men better than the networks?
 
-> **Status: frozen, approved for one run.** The owner approved the measurement and the thresholds in section 5 on 2026-12-23, and on the same day, after the independent review and before any engine search, the amendment on the difficulty of the positions in section 3. It is the measurement proposed in `docs/engineering/investigations/2026-12-23-nnue-engine-responsibilities.md` (#578). Script, positions and self-test: `docs/engineering/investigations/2026-12-23-nnue-engine-responsibilities-data/four-men/`.
+> **Status: frozen, approved for one run.** The owner approved the measurement and the thresholds in section 5 on 2026-12-23, and on the same day, after the independent review and before any engine search, the amendment on the difficulty of the positions in section 3. The amendment of the host check and of repeated time-outs in section 8 followed, also before any search of the engines. It is the measurement proposed in `docs/engineering/investigations/2026-12-23-nnue-engine-responsibilities.md` (#578). Script, positions and self-test: `docs/engineering/investigations/2026-12-23-nnue-engine-responsibilities-data/four-men/`.
 
 **Question.** Does Classical convert **difficult** won endings with four men more reliably than the two networks, without doing worse in drawn ones? Behind it stands a possible change: `NnueEvaluator.classicalOwns` hands king and pawn against king and bare-king endings to Classical, and could hand over every position with at most four men. The measurement is not an estimate of average play with four men.
 
@@ -83,14 +83,14 @@ The games are played by `play()` of `tools/endgame_assessment.py`, the harness o
 - **Pairing:** every position is played by all three arms, one after the other. The order of the positions is shuffled with the seed, so an interrupted run stays paired and balanced.
 - **Cap:** 60 minutes on WSL under the exclusive host reservation, four games at a time. No GPU, no download. The time per move in stage 1 suggests about half an hour, which is an estimate.
 - **Identities:** the script checks the hashes of the positions, the jar, both networks and Stockfish and does not start with another file.
-- **Conduct:** `run.sh`. Before the run `quiet_host.py check` has to find the WSL machine quiet for 60 seconds, Windows needs at least 4,096 MiB of free memory, and no engine may be running. During the run the load is recorded. The searches are limited by nodes, so load costs time and does not change a move.
+- **Conduct:** `run.sh`. Before the run Windows needs at least 4,096 MiB of free memory, the WSL machine at least 4,096 MiB of available memory and a load average of at most 8 over one minute, and no engine may be running (section 8). Load and memory are recorded every 30 seconds during the run. The searches are limited by nodes, so load costs time and does not change a move.
 - **Start-up test:** each arm plays one position outside the set, rook against rook, before the run. It is no evidence.
 - **One run.** No repeat, no other seed, no added positions.
 
 **Unfinished games and faults:**
 
 - Reaching 200 half-moves counts as not won in a won position and as held in a drawn one.
-- An engine that fails to start, crashes, gives no move within 60 seconds or an illegal one is a fault. The game is repeated once. If the engine under test fails again, the game counts as not won or not held. If the opponent or the harness fails again, the game is unfinished. Every fault is reported.
+- An engine that fails to start, crashes, gives no move within 60 seconds or an illegal one is a fault. The game is repeated once. If the second attempt has no answer either, for whatever reason, the game is unfinished. Only an illegal move in the second attempt counts as not won or not held. Every fault is reported.
 - **If any of the 600 games stays unfinished, for example because the cap ends the run or prevents a repeat, there is no verdict.** The finished part is reported as incomplete.
 
 ## 5. Rules
@@ -140,7 +140,7 @@ So a pass by chance is practically excluded, and a small real advantage would us
 - **Decision on the distance rule:** approved by the owner on 2026-12-23, before any engine search. The review and the fix of the interrupted run were accepted, and no further review was required before the run.
 - **Run:** not started. The host check refused three attempts on 2026-12-23 (09:34, 09:44 and 09:46 UTC). Other work in the WSL machine used about half a core in the first, and 1.17 and 1.37 seconds of processor time in 60 seconds in the other two, with 1.0 allowed. No engine was started, not even for the start-up test. Further automatic attempts were cancelled.
 
-## 8. Proposed amendment of the host check (not approved, not in force)
+## 8. Amendment of the host check, approved by the owner on 2026-12-23 for this run only
 
 **Finding.** The quiet check protects nothing in this experiment. It was written for matches and native timing sessions and was copied into `run.sh` with the last amendment, without a reason of its own and after the independent review. The reviewed protocol asked only for the exclusive reservation.
 
@@ -151,9 +151,9 @@ So a pass by chance is practically excluded, and a small real advantage would us
 
 **Duration.** Load makes the run longer. Light work on one or two of the 16 threads hardly matters beside four games. Heavy work could push the run into the cap and waste the one run. This is a question of available resources and not of a quiet machine.
 
-**Proposal, for this run only:**
+**In force for this run only:**
 
-| | Now | Proposed |
+| | Before | Now |
 |---|---|---|
 | Exclusive host reservation for the whole run | yes | unchanged |
 | No engine or match running | yes | unchanged |
@@ -164,6 +164,6 @@ So a pass by chance is practically excluded, and a small real advantage would us
 | Load during the run | recorded and reported | unchanged |
 | A search that gives no answer twice | counts against the evaluator | **the game is unfinished, so there is no verdict** |
 
-The last line closes the only way in which load could count against an evaluator. After it, load can prevent a verdict but cannot change one.
+The last line closes the only way in which load could count against an evaluator. After it, load can prevent a verdict but cannot change one. The same holds for an engine that does not start or that ends without an answer, because the harness cannot tell the machine from the engine there. `test_faults.py` plays such games through the real harness with a script in place of the engines: silent twice, silent once, not starting, an illegal move, and a silent opponent. It fails with the previous rule.
 
 **Not touched:** positions, budgets, thresholds, safeguards, the paired test, the cap and the single run. `quiet_host.py`, `docs/engineering/host-reservation.md` and the isolation rules for SPRTs, matches and native timing stay as they are. There, time decides the result.
