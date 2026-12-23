@@ -291,7 +291,7 @@ Research advancement is not production qualification. Even an accepted network l
   - Task 3, done: four runs, noise 0.12, `h512_s8_a` and `h512_s1_a` nominated. Record: `docs/engineering/investigations/2026-12-22-h512-output-heads.md`.
   - Task 4, done: every gate passed for both networks, one native session, valid (method `19b4e890`, search results `9430ee23`, record section 13). The first match is prepared in `task4/match-1/`.
 - **Outstanding work and next action:** the owner's decision about the first match, `h512_s8_a` against `s512_base`.
-- **Integrated verification and final review status:** the independent review of Task 4 is pending. For the offline part, one independent review of `3fd0fbce` (Gemini Helium, high effort), nothing blocking and nothing material, seven minor findings resolved in the record.
+- **Integrated verification and final review status:** Task 4 had one independent review of `919324a3` (Gemini Helium, high effort): nothing blocking, one material finding in a match script and five minor ones, resolved. For the offline part, one independent review of `3fd0fbce` (Gemini Helium, high effort), nothing blocking and nothing material, seven minor findings resolved in the record.
 
 ## 14. What revision 2 changed
 

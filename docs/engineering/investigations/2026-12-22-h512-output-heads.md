@@ -204,7 +204,7 @@ The points that the plan leaves open, and the checks made before the start, are 
 
 In each row the second network is the one named first in the pair. The share is the difference times the 23,017,560 calls in the bench of `s512_base`, divided by its median time of 12,262 ms in the same session. Even the slowest round of a candidate against the fastest round of `s512_base` gives 1.4 percent.
 
-**Eight outputs against one.** The extra cost is small and not well determined. The two rows against `s512_base` put the networks 0.2 ns apart, and the direct comparison 3.8 ns. The same network differs by up to 3.3 ns between processes (`h512_s8_a` 60.2 and 63.5), so one process per pair cannot settle a difference of this size. Between nothing and 0.7 percent of the bench time is what the data allow. Neither end matters for a match, where 0.7 percent is about 0.6 Elo at the usual 60 per doubling. The activation is the larger part of the cost in the comparison against `s512_base`, and it is also below 1 percent.
+**Eight outputs against one.** The extra cost is small and not well determined. The two rows against `s512_base` put the networks 0.2 ns apart, and the direct comparison 3.8 ns. The same network differs by up to 3.3 ns between processes (`h512_s8_a` 60.2 and 63.5), so one process per pair cannot settle a difference of this size. Inside the direct comparison the 20 rounds give 2.8 to 5.5 ns, 0.5 to 1.0 percent of the bench time. The data therefore allow anything from nothing to about 1 percent. Neither end matters for a match, where 1 percent is less than 1 Elo at the usual 60 per doubling. The activation is the larger part of the cost in the comparison against `s512_base`, and it is also below 1 percent.
 
 ### Cost per node and size of the tree
 
@@ -216,7 +216,7 @@ In each row the second network is the one named first in the pair. The share is 
 | Time per node on the tree of `s512_base`, projected from the head cost | 2.487 us | | 2.507 us | 2.506 us |
 
 - **Only the first two columns share a tree.** They show that the version 2 path costs nothing measurable: the ratios of the seven pairs run from 0.988 to 1.025 with a median of 1.002.
-- **The candidates are not faster per evaluation.** Their lower time per node on their own trees comes with other positions, other depths of the tree and another share of nodes that are evaluated. The head itself costs slightly more, as the projected row shows.
+- **The candidates are not faster per evaluation.** The head itself costs slightly more, as the projected row shows. Why their time per node is lower on their own trees was not isolated. Fewer evaluations are not the reason: the bench records 2.70 (`h512_s8_a`) and 2.76 (`h512_s1_a`) evaluations per node against 2.50. The share of time spent on accumulator updates is lower (16.0 and 14.3 percent against 17.0), which fits other positions in the tree but proves nothing.
 - **The shorter benches come mostly from smaller trees.** `h512_s8_a` needs 0.92 times the time with 0.95 times the nodes, `h512_s1_a` 0.78 with 0.82. Over the 31 positions the node ratio runs from 0.15 to 3.80 and from 0.15 to 1.84, with medians of 1.05 and 0.96. A few positions decide the totals, so this says nothing about strength or about time to depth in games.
 
 ### Memory
@@ -232,9 +232,24 @@ The set of mates complies with the frozen text, which names 288 mates each in 2,
 ### Conditions and deviations
 
 - **Native session:** one, on 2026-12-23 from 04:55:55 to 05:03:51 UTC under one exclusive reservation, after the owner had confirmed that the other sessions were closed. Before it, no other process used more than a second of processor time in 60 seconds, the mean host CPU was 3.8 percent and at least 10,453 MiB were free. 0 of 12 monitor samples were disturbed, against a limit of 5 percent. The measured busy time of the WSL machine was 0.02 threads.
-- **No second session.** The plan allows one only when the first is invalid or incomplete, and it was neither.
+- **No second session.** The plan sets one as planned and two as the most. `protocol-task4.md` allowed the second only if the first was invalid or incomplete, and it was neither.
 - **Searches in WSL:** processes of other development sessions were seen on the machine right after them. All these searches have a fixed depth or number of nodes, one thread and a table that is cleared for each position, so load changes their duration and not their result.
 - **No gate, limit, set or candidate was changed, and every gate ran once.** Task 4 used 0.31 processor hours and one of two native sessions. The total is 1.49 of 4 processor hours.
+
+### Independent review of Task 4
+
+One read-only review of commit `919324a3` by Gemini Helium at high effort, in a new session with the primary files. It found nothing blocking. From the raw rows it reproduced every gate, the McNemar values, the head shares, the memory medians, the quiet-host count and the processor hours. It confirmed that no frozen file changed after `c9cb7ae6` and no method after `19b4e890`, and that the match configuration equals section 6 of the plan.
+
+| Finding | What was done |
+|---|---|
+| Material: `watch_match.sh` noted a stop before it had succeeded, so a failed stop would not have been tried again, and it searched for a fixed folder name | the stop is noted only after it succeeded and is tried again otherwise, and the path comes from the argument. Tested with a stand-in process |
+| Minor: a start refused for a wrong file used up the match | only an existing log or PGN counts as played. Tested |
+| Minor: the upper end of the cost of eight outputs ignored the spread of the rounds | corrected above, from 0.7 to about 1 percent |
+| Minor: the reasons given for the lower time per node were plausible and not shown, and one of them was wrong in direction | corrected above |
+| Minor: the rule for a second session was attributed to the plan | corrected above |
+| Minor: a median differs in the last digit between two ways of rounding | no change, 0.0001 ns |
+
+**Limits of the review.** The same model reviewed the offline part of this experiment and took part in earlier Empyrean work, so it is independent of this session but not new to the research line. It could not inspect files outside the repository: the jar, the network files, `arguments.json` with local paths, the raw bench output and the large sets. It did not repeat the Stockfish checks of the unsolved mates. Their identities rest on the checksums of `protocol-task4.md` and `networks.SHA256SUMS`.
 
 ### The prepared match
 

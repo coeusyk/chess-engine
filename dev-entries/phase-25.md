@@ -21,7 +21,7 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 
 - #562, qualification of the H=512 and the reseeded H=256 network against Empyrean I (completed 2026-12-21; `s512_base` accepted as the competitive research incumbent, `s0a` not played under stopping condition 9). Plan: `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`.
 - #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`, which stays the research incumbent; the engine change #572 stays unmerged, because no accepted network needs version 2 of the format). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
-- #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (offline part completed 2026-12-22: `h512_s8_a` and `h512_s1_a` nominated, clear on the holdout and not confirmed across seeds on fresh positions; engine checks authorized on 2026-12-23, with correctness and search gates passed for both and native timing and memory still open; no match is approved, and `s512_base` stays the research incumbent). Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
+- #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (offline part completed 2026-12-22: `h512_s8_a` and `h512_s1_a` nominated, clear on the holdout and not confirmed across seeds on fresh positions; engine checks completed on 2026-12-23, every gate passed by both; the first match, `h512_s8_a` against `s512_base`, is prepared and not approved, and `s512_base` stays the research incumbent). Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
 
 **Boundaries.** The approvals stay as they are in the three plans. Opening the phase authorizes no training, match or release.
 
@@ -609,3 +609,24 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - Endgame classification: every head above its control in both blocks, by 0.8 to 3.6 points.
 - Cost: 1.89 of 2.5 GPU hours and 1.17 of 4 processor hours. No training run was repeated.
 - One independent review (Gemini Helium, high effort): nothing blocking or material, seven minor findings resolved.
+
+### [2026-12-23] Engine checks of the two H=512 heads: both pass every gate, and the first match is prepared (Synapse #405 / #575)
+
+**Built:** Task 4 of the plan for `h512_s8_a` and `h512_s1_a` on the qualified engine jar of stage B, with `s512_base` as the reference: conversion to version 2, correctness, mates, endgames, one native session for cost and memory, and the configuration of the first match. No engine code changed, and no game was played. Record: section 13 of `docs/engineering/investigations/2026-12-22-h512-output-heads.md`.
+
+**Decisions Made:**
+- **Both networks stay eligible, in the frozen order.** The gates disqualify and do not rank, so nothing here favors one over the other. `s512_base` stays the research incumbent.
+- **The points the plan left open were committed before the first search** (`19b4e890`): the files and their hashes, the calculation of the head cost, and the rule that only an invalid or incomplete session allows a second one. The first session was valid, so there was no second.
+- **The set of mates was used as frozen.** It has 136 mates in 5 because the source holds no more. The plan names that number, so no amendment was needed. The lower sensitivity at this length is stated.
+- **The native session waited for the owner.** Other development sessions were active when it was first possible. It started only after the owner had confirmed that they were closed and a new host check had passed.
+- **Recommended next: the first match, `h512_s8_a` against `s512_base`,** as a decision of its own. Speed no longer decides it, so it tests the head itself at equal width.
+
+**Broke / Fixed:** `native-memory.ps1` and the bench script needed no change. The run script of the match now contains the quiet-host check and the measurement of the WSL load, which stage B did not have. Its whole chain was tested against a throwaway folder with a wrong jar, so that it could not start a game. The independent review found that the watch script, taken over from stage B, noted a stop before it had succeeded and would not have tried again. Stage B never needed the stop. It is fixed here and tested with a stand-in process.
+
+**Measurements:**
+- Cost of the head: +4.38 ns per call with eight outputs and +4.22 with one, 0.82 and 0.79 percent of the bench time of `s512_base` (limit 5). Eight outputs against one: +3.78 ns in a direct comparison and 0.2 ns through `s512_base`, so between nothing and about 1 percent.
+- Version 2 format on an equal tree: time ratio 1.002 (limit 1.03).
+- Memory above `s512_base`: at most 6.0 MiB (limit 16), less than the spread between runs of one network.
+- Mates solved: 994 for both against 996 of 1,000. Endgame results kept: 6,301 and 6,296 against 6,297 of 6,315. No false mate, no lost mate in 2 or 3, no KPK lost.
+- Host: 0 of 12 samples disturbed. Processor time 1.49 of 4 hours, one of two native sessions.
+- One independent review (Gemini Helium, high effort): every gate reproduced from the raw rows, nothing blocking, one material and five minor findings, resolved.

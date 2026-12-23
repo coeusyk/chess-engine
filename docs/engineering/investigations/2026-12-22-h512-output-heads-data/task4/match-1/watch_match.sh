@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Watches the running match for its end, for faults and for the 8-hour limit. Never prints a score. As in stage B.
 # At the limit, and at a fault that makes the match invalid, it carries out the registered stop: the process tree of this match's own
-# cutechess-cli.exe, found by the PGN path in its command line. The start time is that of the passed host gate.
+# cutechess-cli.exe, found by the PGN path in its command line. The stop is noted only when it succeeded, and is tried again otherwise.
+# The start time is that of the passed host gate.
 #   VEX_PWSH set:  bash watch_match.sh RUN_DIR
 set -u
 match=$1/match-1 ops=$1/match-1-ops
 log=$match/match.log
 stop_match() {
-  echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $1" >> "$ops/stop-requested.txt"
-  "$VEX_PWSH" -NoProfile -Command '$p = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq "cutechess-cli.exe" -and $_.CommandLine -like "*h512-heads-20261223*match-1*match.pgn*" }); if ($p.Count -ne 1) { "found $($p.Count) processes, nothing stopped"; exit 1 }; taskkill /PID $p[0].ProcessId /T /F'
+  VEX_MATCH_PGN=$(wslpath -w "$match")'\match.pgn' WSLENV=VEX_MATCH_PGN "$VEX_PWSH" -NoProfile -Command '$p = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq "cutechess-cli.exe" -and "$($_.CommandLine)".IndexOf($env:VEX_MATCH_PGN, [StringComparison]::OrdinalIgnoreCase) -ge 0 }); if ($p.Count -ne 1) { "found $($p.Count) processes, nothing stopped"; exit 1 }; taskkill /PID $p[0].ProcessId /T /F; exit $LASTEXITCODE' &&
+    echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $1" >> "$ops/stop-requested.txt"
 }
 start=""
 while [ ! -e "$ops/exit.txt" ]; do
