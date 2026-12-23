@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to carry out this plan task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** revision 2, 2026-12-22. Approved in principle by the owner on 2026-12-22 with four corrections, which this revision contains (section 14). The approval covers Tasks 1 to 3 and nothing after them. Tasks 1 to 3 are done, and Task 4 needs its own authorization. Phase 25, under Synapse (#405), tracked in #575. It follows #563, whose challenger was rejected.
+**Status:** revision 2, 2026-12-22. Approved in principle by the owner on 2026-12-22 with four corrections, which this revision contains (section 14). That approval covers Tasks 1 to 3, which are done. The owner authorized Task 4 on 2026-12-23, without a match. Its gates in WSL are passed, and its native session waits for a free machine (section 13). Phase 25, under Synapse (#405), tracked in #575. It follows #563, whose challenger was rejected.
 
 **Goal:** Find out whether SCReLU, eight material-count output buckets, or both make a 512-wide network stronger than `s512_base`, with the width held constant.
 
@@ -289,8 +289,9 @@ Research advancement is not production qualification. Even an accepted network l
   - Task 1, done: `protocol.md`, section 3.
   - Task 2, done: three runs, best d -4.26 against the limit of -0.7, so block B was trained (`b8f2961b`).
   - Task 3, done: four runs, noise 0.12, `h512_s8_a` and `h512_s1_a` nominated. Record: `docs/engineering/investigations/2026-12-22-h512-output-heads.md`.
-- **Outstanding work and next action:** the owner's decision about Task 4.
-- **Integrated verification and final review status:** one independent review of `3fd0fbce` (Gemini Helium, high effort), nothing blocking and nothing material, seven minor findings resolved in the record.
+  - Task 4, in progress: parity, accumulators, benches, mates and endgames passed for both networks (method `19b4e890`, results `9430ee23`, record section 13). Cost of the format, cost of the head and memory are not measured.
+- **Outstanding work and next action:** the native session, once the owner has confirmed that the other sessions are closed and a new host check has passed. Then the independent review of Task 4 and, if a candidate stays eligible, the configuration of the first match.
+- **Integrated verification and final review status:** Task 4 has not been reviewed yet. For the offline part, one independent review of `3fd0fbce` (Gemini Helium, high effort), nothing blocking and nothing material, seven minor findings resolved in the record.
 
 ## 14. What revision 2 changed
 

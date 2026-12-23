@@ -21,7 +21,7 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 
 - #562, qualification of the H=512 and the reseeded H=256 network against Empyrean I (completed 2026-12-21; `s512_base` accepted as the competitive research incumbent, `s0a` not played under stopping condition 9). Plan: `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`.
 - #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`, which stays the research incumbent; the engine change #572 stays unmerged, because no accepted network needs version 2 of the format). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
-- #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (offline part completed 2026-12-22: `h512_s8_a` and `h512_s1_a` nominated, clear on the holdout and not confirmed across seeds on fresh positions; engine checks and matches are not approved, and `s512_base` stays the research incumbent). Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
+- #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (offline part completed 2026-12-22: `h512_s8_a` and `h512_s1_a` nominated, clear on the holdout and not confirmed across seeds on fresh positions; engine checks authorized on 2026-12-23, with correctness and search gates passed for both and native timing and memory still open; no match is approved, and `s512_base` stays the research incumbent). Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
 
 **Boundaries.** The approvals stay as they are in the three plans. Opening the phase authorizes no training, match or release.
 
