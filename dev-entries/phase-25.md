@@ -20,8 +20,9 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 **Active work.**
 
 - #562, qualification of the H=512 and the reseeded H=256 network against Empyrean I (completed 2026-12-21; `s512_base` accepted against Empyrean I, and the research incumbent until 2026-12-23; `s0a` not played under stopping condition 9). Plan: `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`.
-- #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`; the engine change #572 was left unmerged, because no accepted network needed version 2 of the format. Since 2026-12-23 `h512_s8_a` needs it, and the merge is decided separately). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
+- #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`; the engine change #572 was left unmerged, because no accepted network needed version 2 of the format. On 2026-12-23 it was merged for `h512_s8_a`, as `bca0e4ae`). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
 - #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (completed 2026-12-23: `h512_s8_a` accepted against `s512_base` and **the research incumbent**; `s512_base` is the previous accepted reference; `h512_s1_a` is qualified and unplayed, not rejected). None of these networks is released or qualified for production. Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
+- Production qualification of `h512_s8_a` against Classical, with separate requirements for optional distribution and for a default (stages 1 and 2 approved 2026-12-23: tactics, threads, played endgames, native speed and memory; matches and packaging are not approved). Plan: `docs/superpowers/plans/2026-12-23-h512-s8a-production-qualification.md`.
 
 **Boundaries.** The approvals stay as they are in the three plans. Opening the phase authorizes no training, match or release.
 
