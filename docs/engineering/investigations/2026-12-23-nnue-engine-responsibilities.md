@@ -4,6 +4,8 @@ Date: 2026-12-23. An assessment after the failed production qualification of `h5
 
 ## Verdict
 
+> **Outcome, 2026-12-23:** the measurement recommended in the first point was made and failed. Classical won 128 of 150 difficult endings (135 were required) and 11 more than `h512_s8_a` (15 were required). The wider rule is dropped. Result: section 9 of `docs/superpowers/plans/2026-12-23-four-man-endings.md`. The assessment below is unchanged.
+
 - **Endings with four men: probably the engine's job, and cheap to find out.** Two positions point to Classical converting them where networks do not. One measurement without any code change can confirm or refute it. This is the only further work recommended now.
 - **A zugzwang guard: defer.** The invalid assumption is real, but it belongs to null move and not to the network, and zugzwang is very rare where the obvious material guard would apply. Such a guard would be fitted to `mates-60`.
 - **Reverse futility pruning: leave it alone.** It is wrong wherever a static score is wrong, and no safeguard is known that costs less than the rule saves.

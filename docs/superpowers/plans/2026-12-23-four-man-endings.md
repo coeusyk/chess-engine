@@ -1,6 +1,6 @@
 # Measurement: does Classical convert endings with four men better than the networks?
 
-> **Status: frozen, approved for one run.** The owner approved the measurement and the thresholds in section 5 on 2026-12-23, and on the same day, after the independent review and before any engine search, the amendment on the difficulty of the positions in section 3. The amendment of the host check and of repeated time-outs in section 8 followed, also before any search of the engines. It is the measurement proposed in `docs/engineering/investigations/2026-12-23-nnue-engine-responsibilities.md` (#578). Script, positions and self-test: `docs/engineering/investigations/2026-12-23-nnue-engine-responsibilities-data/four-men/`.
+> **Status: completed on 2026-12-23, failed.** Rules 1 and 2a do not hold, so the wider rule is dropped (section 9). The owner approved the measurement and the thresholds in section 5 on 2026-12-23, and on the same day, after the independent review and before any engine search, the amendment on the difficulty of the positions in section 3. The amendment of the host check and of repeated time-outs in section 8 followed, also before any search of the engines. It is the measurement proposed in `docs/engineering/investigations/2026-12-23-nnue-engine-responsibilities.md` (#578). Script, positions and self-test: `docs/engineering/investigations/2026-12-23-nnue-engine-responsibilities-data/four-men/`.
 
 **Question.** Does Classical convert **difficult** won endings with four men more reliably than the two networks, without doing worse in drawn ones? Behind it stands a possible change: `NnueEvaluator.classicalOwns` hands king and pawn against king and bare-king endings to Classical, and could hand over every position with at most four men. The measurement is not an estimate of average play with four men.
 
@@ -138,7 +138,7 @@ So a pass by chance is practically excluded, and a small real advantage would us
   2. `verdict()` took a run as complete when the cap prevented the repeat of a faulty game. Accepted and fixed. The same defect had shown up in a parallel test with invented results. After the fix all 17 such cases give the expected verdict, including each limit from both sides.
 - **Minor findings:** adopted are the hash checks, the separation of faults of the opponent, the pawn ranks, the pawn table, the wording on repetition and on what a failure means. Not adopted: a distance rounded up, which the documentation of python-chess rules out.
 - **Decision on the distance rule:** approved by the owner on 2026-12-23, before any engine search. The review and the fix of the interrupted run were accepted, and no further review was required before the run.
-- **Run:** not started. The host check refused three attempts on 2026-12-23 (09:34, 09:44 and 09:46 UTC). Other work in the WSL machine used about half a core in the first, and 1.17 and 1.37 seconds of processor time in 60 seconds in the other two, with 1.0 allowed. No engine was started, not even for the start-up test. Further automatic attempts were cancelled.
+- **Run:** once, 2026-12-23, 09:58 to 10:06 UTC, protocol `ad7f0c3d`, complete. Before that the first host check refused three attempts on 2026-12-23 (09:34, 09:44 and 09:46 UTC). Other work in the WSL machine used about half a core in the first, and 1.17 and 1.37 seconds of processor time in 60 seconds in the other two, with 1.0 allowed. No engine was started, not even for the start-up test. Further automatic attempts were cancelled.
 - **Operational deviation, one digit of a hash.** The first start with the amended check (09:55 UTC) passed the start-up test and was then stopped by the script's own identity check: the last digit of the hash of Empyrean I had been copied wrongly into this protocol and the script, 9 instead of 8. The file is the released network. Its hash equals `networks/empyrean-1/SHA256SUMS`, `BundledNetwork.java` and the records of v0.9.0, and the file is unchanged since that release. The digit was corrected. No registered position had been searched, and the measured network did not change. The output of the stopped start is kept beside that of the run.
 
 ## 8. Amendment of the host check, approved by the owner on 2026-12-23 for this run only
@@ -168,3 +168,46 @@ So a pass by chance is practically excluded, and a small real advantage would us
 The last line closes the only way in which load could count against an evaluator. After it, load can prevent a verdict but cannot change one. The same holds for an engine that does not start or that ends without an answer, because the harness cannot tell the machine from the engine there. `test_faults.py` plays such games through the real harness with a script in place of the engines: silent twice, silent once, not starting, an illegal move, and a silent opponent. It fails with the previous rule.
 
 **Not touched:** positions, budgets, thresholds, safeguards, the paired test, the cap and the single run. `quiet_host.py`, `docs/engineering/host-reservation.md` and the isolation rules for SPRTs, matches and native timing stay as they are. There, time decides the result.
+
+## 9. Result
+
+**The measurement failed.** Classical does not convert difficult endings with four men reliably enough, and its lead over `h512_s8_a` is smaller than required. By section 6 the wider rule is dropped.
+
+| Class, 25 positions each | Classical | `h512_s8_a` | Empyrean I |
+|---|---|---|---|
+| queen against rook | 10 | 3 | 6 |
+| queen against pawn | 18 | 14 | 14 |
+| rook against pawn | 25 | 25 | 24 |
+| queen and pawn | 25 | 25 | 25 |
+| two pawns | 25 | 25 | 25 |
+| bishop and pawn | 25 | 25 | 25 |
+| **Won, of 150** | **128 (85.3 percent)** | **117 (78.0)** | **119 (79.3)** |
+| bishop against rook, held | 13 | 10 | 13 |
+| knight against rook, held | 21 | 22 | 21 |
+| **Held, of 50** | **34** | **32** | **34** |
+
+| Rule | Required | Measured | |
+|---|---|---|---|
+| 1 | Classical wins at least 135 of 150 | 128 | **fails** |
+| 2a | at least 15 more than `h512_s8_a` | 11 more | **fails** |
+| 2b | one-sided p below 0.05 against `h512_s8_a` | 0.0064 (14 positions won only by Classical, 3 only by the network) | holds |
+| 2c | no fewer than Empyrean I | 128 against 119 | holds |
+| 3a | no class more than 2 below either network | never below | holds |
+| 3b | at most 1 draw fewer than either network | 34 against 32 and 34 | holds |
+
+- **How wins were lost.** Mostly by the fifty-move rule, because no progress was made: 19 of 22 with Classical, 32 of 33 with `h512_s8_a`, 31 of 31 with Empyrean I. In the others a move gave the win away, 3 times with Classical and once with `h512_s8_a`.
+- **Where.** All but one of the lost wins are in queen against rook and queen against pawn. 18 of the 150 positions were won by nobody, 14 of them queen against rook. In that class nobody but Classical won a position that starts beyond 25 half-moves, with one exception at 45, and Classical won 4 of 19 such positions.
+- **Drawn positions.** Each evaluator lost about a third of them. Seven were held by nobody.
+- **Empyrean I** was beaten by Classical in 13 positions and won 4 that Classical did not (p 0.0245). That test was not registered as a rule.
+- **Operation.** 600 of 600 games finished, no fault, no repeated game. 478 seconds of the 3,600 allowed, 48 minutes of processor time. Load over one minute between 2.0 and 7.7, at least 7,568 MiB of available WSL memory. Free Windows memory was read only at the start (12,082 MiB).
+- **Recount.** `recount.py` replays all games from their moves without the script or its results and gives the same outcome in all 600. Every defence move in the won positions was a longest one. The recount has the same author as the script. The result has had no independent review.
+
+**What it means and what it does not:**
+
+- On this sample Classical is better than both networks. The registered paired test holds, but the size of the lead does not reach the limit that was set for a change of the engine. A smaller limit is not derived from this afterwards.
+- The difficulty rule made rule 1 harder as well. The simulated pass rate of 98 percent had assumed that Classical wins 95 percent in the three hard classes. It won 53 of 75, 71 percent. The assumption was wrong, not the simulation, and it had been marked as an assumption.
+- Games of one class can run into the same technique, so the p value is probably somewhat too small.
+- The sample holds hard cases. It says nothing about average play, about playing strength, or about entering such an ending from a larger position.
+- The weakness belongs to all three evaluators and not only to the networks. Of the options in the assessment only exact tables are certain to close it.
+
+**Evidence:** `four-men/run/` with all games, the verdict, the recount, a table of all positions and checksums.

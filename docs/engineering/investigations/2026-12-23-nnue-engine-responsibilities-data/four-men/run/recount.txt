@@ -1,0 +1,28 @@
+600 games, each once. Own moves: {'classical': 3826, 'h512_s8_a': 4501, 'empyrean-1': 4336} | defence moves in won positions that were not the longest: 0
+won of 150: {'classical': 128, 'h512_s8_a': 117, 'empyrean-1': 119} | held of 50: {'classical': 34, 'h512_s8_a': 32, 'empyrean-1': 34}
+   KBPvK {'classical': 25, 'h512_s8_a': 25, 'empyrean-1': 25}
+   KBvKR {'classical': 13, 'h512_s8_a': 10, 'empyrean-1': 13}
+   KNvKR {'classical': 21, 'h512_s8_a': 22, 'empyrean-1': 21}
+   KPPvK {'classical': 25, 'h512_s8_a': 25, 'empyrean-1': 25}
+   KQPvK {'classical': 25, 'h512_s8_a': 25, 'empyrean-1': 25}
+   KQvKP {'classical': 18, 'h512_s8_a': 14, 'empyrean-1': 14}
+   KQvKR {'classical': 10, 'h512_s8_a': 3, 'empyrean-1': 6}
+   KRvKP {'classical': 25, 'h512_s8_a': 25, 'empyrean-1': 24}
+classical against h512_s8_a: only the first 14, only the second 3, one-sided p 0.0064
+classical against empyrean-1: only the first 13, only the second 4, one-sided p 0.0245
+   classical KBvKR draw lost 12
+   classical KNvKR draw lost 4
+   classical KQvKP given away, tablebase draw 2
+   classical KQvKP win no longer possible inside the fifty-move rule 5
+   classical KQvKR given away, tablebase draw 1
+   classical KQvKR win no longer possible inside the fifty-move rule 14
+   empyrean-1 KBvKR draw lost 12
+   empyrean-1 KNvKR draw lost 4
+   empyrean-1 KQvKP win no longer possible inside the fifty-move rule 11
+   empyrean-1 KQvKR win no longer possible inside the fifty-move rule 19
+   empyrean-1 KRvKP win no longer possible inside the fifty-move rule 1
+   h512_s8_a KBvKR draw lost 15
+   h512_s8_a KNvKR draw lost 3
+   h512_s8_a KQvKP given away, tablebase draw 1
+   h512_s8_a KQvKP win no longer possible inside the fifty-move rule 10
+   h512_s8_a KQvKR win no longer possible inside the fifty-move rule 22

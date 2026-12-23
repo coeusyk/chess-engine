@@ -23,6 +23,7 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 - #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`; the engine change #572 was left unmerged, because no accepted network needed version 2 of the format. On 2026-12-23 it was merged for `h512_s8_a`, as `bca0e4ae`). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
 - #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (completed 2026-12-23: `h512_s8_a` accepted against `s512_base` and **the research incumbent**; `s512_base` is the previous accepted reference; `h512_s1_a` is qualified and unplayed, not rejected). None of these networks is released or qualified for production. Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
 - Production qualification of `h512_s8_a` against Classical, with separate requirements for optional distribution and for a default (**stopped on 2026-12-23**: stage 1 failed for both levels, on two short mates and the played endgames; stages 2, 3 and 4 cancelled for this attempt). Plan: `docs/superpowers/plans/2026-12-23-h512-s8a-production-qualification.md`.
+- Classical scoring for all endings with four men (**measured and dropped on 2026-12-23**: 128 of 150 difficult wins against the required 135, and 11 more than `h512_s8_a` against the required 15). Plan: `docs/superpowers/plans/2026-12-23-four-man-endings.md`.
 
 **Boundaries.** The approvals stay as they are in the plans. Opening the phase authorizes no training, match or release.
 
@@ -762,3 +763,23 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - Local tablebase answers equal the saved Lichess answers in 1,038 of 1,038 positions with at most five men, for the position and for every move.
 - A perfect player wins 150 of 150 and holds 50 of 50 against the defence of the script. A player who makes no progress wins none of the 150.
 - One independent review (Gemini Helium, high effort): nothing blocking, two material findings. One is fixed, the other was decided by the owner as above.
+
+### [2026-12-23] Four-man endings: Classical is better, but not reliable enough (Synapse #405 / #533)
+
+**Built:** the registered run of `docs/superpowers/plans/2026-12-23-four-man-endings.md`, 200 positions with three evaluators against a perfect defence. No code of the engine changed.
+
+**Decisions Made:**
+- **The wider rule is dropped** by the registered stopping rule. `classicalOwns` stays as it is. There is no second sample and no adjusted limit.
+- **The host check was amended for this run only** (owner). The quiet-machine check had been copied from the match setup without a reason of its own. Searches with a fixed node budget do not change under load, so limits on load and memory replaced it. The rules for SPRTs, matches and native timing are unchanged.
+- **A game without an answer in both attempts is unfinished,** and a run with an unfinished game has no verdict (owner). Before, a time-out caused by the machine could have counted against an evaluator.
+
+**Broke / Fixed:**
+- The first start was stopped by the script's identity check. One digit of the hash of Empyrean I had been copied wrongly into the protocol. The network file was right. No registered position had been searched.
+- The run script would have continued after a failed start-up test, because a pipe hid the exit code. Fixed before the run.
+
+**Measurements:**
+- Won of 150: Classical 128, `h512_s8_a` 117, Empyrean I 119. Queen against rook 10, 3 and 6 of 25, queen against pawn 18, 14 and 14. The other four classes are won by everyone, except for one game of Empyrean I.
+- Held of 50 drawn: 34, 32 and 34.
+- Classical against `h512_s8_a`: 14 positions won only by Classical, 3 only by the network, one-sided p 0.0064.
+- Of 86 lost wins, 82 ended by the fifty-move rule. 18 positions were won by nobody.
+- 600 games in 478 seconds, no fault. An independent replay of all moves gives the same 600 outcomes.
