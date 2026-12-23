@@ -24,7 +24,9 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 - #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (completed 2026-12-23: `h512_s8_a` accepted against `s512_base` and **the research incumbent**; `s512_base` is the previous accepted reference; `h512_s1_a` is qualified and unplayed, not rejected). None of these networks is released or qualified for production. Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
 - Production qualification of `h512_s8_a` against Classical, with separate requirements for optional distribution and for a default (**stopped on 2026-12-23**: stage 1 failed for both levels, on two short mates and the played endgames; stages 2, 3 and 4 cancelled for this attempt). Plan: `docs/superpowers/plans/2026-12-23-h512-s8a-production-qualification.md`.
 
-**Boundaries.** The approvals stay as they are in the three plans. Opening the phase authorizes no training, match or release.
+**Boundaries.** The approvals stay as they are in the plans. Opening the phase authorizes no training, match or release.
+
+Since 2026-12-23 a production-directed candidate has to pass the production screening (tactical gate, four threads and played endgames, against Classical) before it plays a competitive match. A research-only match without a passed screening needs an approval of its own that names the exception. The rule is in `docs/engineering/strength-testing-policy.md`, "Network candidates: production screening before a match".
 
 **Exit.** The phase ends with an explicit adoption decision by the owner, recorded here. Making a network the default needs evidence on each of these points:
 
@@ -741,3 +743,22 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - Tablebase distance to the win in the two lost endings: with Classical it falls to 1 half-move, with the network it ends at 31 and 27.
 - 3,049 games of six matches: 291 reached four men outside today's rule, 25 of them queen against pawn or rook. None of the 25 was given away.
 - Zugzwang in positions of those games with four and five men: 7 of 2,522 with pawns only, 4 of 2,386 with a lone knight, 0 of 4,998 with a lone bishop, 0 of 10,097 with a rook or a queen.
+
+### [2026-12-23] Production screening before matches, and the protocol for four-man endings (Synapse #405 / #533)
+
+**Built:** a section on network candidates in `docs/engineering/strength-testing-policy.md`, and the protocol, positions and script for measuring whether Classical converts endings with four men better than the networks (`docs/superpowers/plans/2026-12-23-four-man-endings.md`). No engine was run.
+
+**Decisions Made:**
+- **A production-directed network candidate passes the registered tactical gate, four threads and the played endgames against Classical before a competitive match** (owner). A comparison with a research incumbent alone is not enough, because both networks can share a weakness. A research-only match without a passed screening needs its own approval that names the exception. Tools, positions and limits are the existing ones.
+- **The four-man measurement is approved with its thresholds** (owner). The unclear "no real harm" is now two counts: no class of won positions more than 2 below either network, and at most 1 of 50 drawn positions fewer.
+- **Classical's own games stand for the engine with the wider rule.** The set is closed, and the only search decision that asks for the evaluator calls the same function as the wider rule would.
+- **Open: whether the positions of three classes have to be at least 11 half-moves from the next step of the win.** The rule was added after the approval and changes what the thresholds measure. The run waits for the owner's decision.
+
+**Broke / Fixed:**
+- The first script took an interrupted run as complete when the time cap prevented the repeat of a faulty game. Found by a test with invented results and by the independent review, and fixed before any game.
+- The first draw of the positions was mostly decided within a few half-moves, 50 of 75 in the three classes where the evaluators could differ.
+
+**Measurements:**
+- Local tablebase answers equal the saved Lichess answers in 1,038 of 1,038 positions with at most five men, for the position and for every move.
+- A perfect player wins 150 of 150 and holds 50 of 50 against the defence of the script. A player who makes no progress wins none of the 150.
+- One independent review (Gemini Helium, high effort): nothing blocking, two material findings. One is fixed, the other is the open decision above.
