@@ -30,7 +30,7 @@ WON = {"KQvKR": ("Q", "R"), "KQvKP": ("Q", "P"), "KRvKP": ("R", "P"), "KQPvK": (
 DRAWN = {"KBvKR": ("B", "R"), "KNvKR": ("N", "R")}
 ARMS = ("classical", "h512_s8_a", "empyrean-1")
 PINS = {"positions": "afe1e21068b90bc3b9792822051ca78e552fbf4d38dd5bf0386d449c6b4dff33", "jar": "4d7e7a8dc9e3b5d9a26b5c7e84a66f735edeab9e217847ece4c78c54aee61dda",
-        "h512_s8_a": "31adc06fe061b11d2b9bf0575ef6d7973b760fd4d9af3f7d0e7c65548bf58585", "empyrean-1": "490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8749"}
+        "h512_s8_a": "31adc06fe061b11d2b9bf0575ef6d7973b760fd4d9af3f7d0e7c65548bf58585", "empyrean-1": "490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748"}
 PER_CLASS = 25
 HARD, MIN_DISTANCE = ("KQvKR", "KQvKP", "KRvKP"), 11  # where a piece meets a piece or a pawn, the next step of the win is more than 10 half-moves away
 

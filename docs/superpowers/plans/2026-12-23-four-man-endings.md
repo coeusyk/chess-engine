@@ -76,7 +76,7 @@ The games are played by `play()` of `tools/endgame_assessment.py`, the harness o
 |---|---|---|
 | Classical | none | |
 | `h512_s8_a` | research incumbent | `31adc06fe061b11d2b9bf0575ef6d7973b760fd4d9af3f7d0e7c65548bf58585` |
-| Empyrean I | released optional network | `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8749` |
+| Empyrean I | released optional network | `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748` |
 
 - **Engine:** the jar of develop, `4d7e7a8dc9e3b5d9a26b5c7e84a66f735edeab9e217847ece4c78c54aee61dda`, for all arms, vector module on. Opponent in drawn positions: Stockfish 19, `45bc8e4969147db9...`, the pinned one.
 - **Search:** `go nodes 200000`, one thread, Hash 64, no book, no tablebases, Contempt 0, as in the registered simple mates. A fresh process per game.
@@ -139,6 +139,7 @@ So a pass by chance is practically excluded, and a small real advantage would us
 - **Minor findings:** adopted are the hash checks, the separation of faults of the opponent, the pawn ranks, the pawn table, the wording on repetition and on what a failure means. Not adopted: a distance rounded up, which the documentation of python-chess rules out.
 - **Decision on the distance rule:** approved by the owner on 2026-12-23, before any engine search. The review and the fix of the interrupted run were accepted, and no further review was required before the run.
 - **Run:** not started. The host check refused three attempts on 2026-12-23 (09:34, 09:44 and 09:46 UTC). Other work in the WSL machine used about half a core in the first, and 1.17 and 1.37 seconds of processor time in 60 seconds in the other two, with 1.0 allowed. No engine was started, not even for the start-up test. Further automatic attempts were cancelled.
+- **Operational deviation, one digit of a hash.** The first start with the amended check (09:55 UTC) passed the start-up test and was then stopped by the script's own identity check: the last digit of the hash of Empyrean I had been copied wrongly into this protocol and the script, 9 instead of 8. The file is the released network. Its hash equals `networks/empyrean-1/SHA256SUMS`, `BundledNetwork.java` and the records of v0.9.0, and the file is unchanged since that release. The digit was corrected. No registered position had been searched, and the measured network did not change. The output of the stopped start is kept beside that of the run.
 
 ## 8. Amendment of the host check, approved by the owner on 2026-12-23 for this run only
 
