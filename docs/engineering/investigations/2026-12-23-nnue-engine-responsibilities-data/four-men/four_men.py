@@ -1,6 +1,6 @@
 """Does Classical convert endings with four men better than the networks? The measurement of docs/superpowers/plans/2026-12-23-four-man-endings.md.
 
-    python -I four_men.py draw SYZYGY_DIR POSITIONS.tsv                          draws the 200 positions
+    python -I four_men.py draw SYZYGY_DIR POSITIONS.tsv [MINIMUM]                draws the 200 positions, MINIMUM 0 without the rule on the distance
     python -I four_men.py check SYZYGY_DIR POSITIONS.tsv LICHESS_CACHE.jsonl     known answers for the judge and the defence, no engine
     python -I four_men.py odds                                                    how the rules behave under assumed rates, no engine
     python -I four_men.py run SYZYGY_DIR POSITIONS.tsv JAR H512_S8_A EMPYREAN_1 STOCKFISH OUT.jsonl
@@ -9,6 +9,7 @@
 Games are played by play() of tools/endgame_assessment.py, the harness of the registered endgame check. New is only the source of the tablebase answers, local files instead of the Lichess service.
 """
 import collections
+import hashlib
 import importlib.util
 import json
 import math
@@ -27,6 +28,8 @@ SEED, NODES, WORKERS, MINUTES = 2026122304, 200_000, 4, 60
 WON = {"KQvKR": ("Q", "R"), "KQvKP": ("Q", "P"), "KRvKP": ("R", "P"), "KQPvK": ("QP", ""), "KPPvK": ("PP", ""), "KBPvK": ("BP", "")}
 DRAWN = {"KBvKR": ("B", "R"), "KNvKR": ("N", "R")}
 ARMS = ("classical", "h512_s8_a", "empyrean-1")
+PINS = {"positions": "afe1e21068b90bc3b9792822051ca78e552fbf4d38dd5bf0386d449c6b4dff33", "jar": "4d7e7a8dc9e3b5d9a26b5c7e84a66f735edeab9e217847ece4c78c54aee61dda",
+        "h512_s8_a": "31adc06fe061b11d2b9bf0575ef6d7973b760fd4d9af3f7d0e7c65548bf58585", "empyrean-1": "490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8749"}
 PER_CLASS = 25
 HARD, MIN_DISTANCE = ("KQvKR", "KQvKP", "KRvKP"), 11  # where a piece meets a piece or a pawn, the next step of the win is more than 10 half-moves away
 
@@ -92,10 +95,10 @@ def forms(board):
     return [frozenset((t(s % 8, s // 8), p) for s, p in men) for t in turns]
 
 
-def draw(path, out):
+def draw(path, out, minimum=MIN_DISTANCE):
     """Random legal positions with the engine to move. Neither side can capture at once, nobody is in check, and no two of a class share three of their four squares.
     In the classes of HARD the win also has to be worked for. Without that rule most of them are decided by the next move or two."""
-    tables, rng, rows = LocalTables(path), random.Random(SEED), []
+    minimum, tables, rng, rows = int(minimum), LocalTables(path), random.Random(SEED), []
     registered = [forms(chess.Board(line.split(",")[3])) for line in (ROOT / "tools/endgame-positions.csv").read_text().splitlines()[1:]]
     for name, (own, other) in {**WON, **DRAWN}.items():
         kept, tried = [], 0
@@ -117,7 +120,7 @@ def draw(path, out):
             if any(board.is_capture(m) for m in board.legal_moves) or any(other_side.is_capture(m) for m in other_side.legal_moves):
                 continue
             category, dtz = tables.answer(board)
-            if category != ("win" if name in WON else "draw") or name in HARD and abs(dtz) < MIN_DISTANCE:
+            if category != ("win" if name in WON else "draw") or name in HARD and abs(dtz) < minimum:
                 continue
             same = forms(board)
             if any(len(a & same[0]) >= 3 for b in kept for a in forms(b[0])) or any(same[0] in r for r in registered):
@@ -209,6 +212,10 @@ def check(path, table, cache):
 
 
 def run(path, table, jar, h512, empyrean, stockfish, out):
+    pins = PINS | {"stockfish": next(e["sha256"] for e in json.loads((ROOT / "tools/external-engines.json").read_text(encoding="utf-8"))["engines"] if e["id"] == "stockfish-19")}
+    for name, file in (("positions", table), ("jar", jar), ("h512_s8_a", h512), ("empyrean-1", empyrean), ("stockfish", stockfish)):
+        if hashlib.sha256(Path(file).read_bytes()).hexdigest() != pins[name]:
+            raise SystemExit(f"this is not the registered file: {name}")
     tables, rows, lock = LocalTables(path), positions(table), threading.Lock()
     argv = ["java", "--add-modules", "jdk.incubator.vector", "-jar", jar]
     base = dict(tool.VEX_OPTIONS)
@@ -217,17 +224,20 @@ def run(path, table, jar, h512, empyrean, stockfish, out):
     end = started + MINUTES * 60
 
     def game(row, arm):
-        begun = time.monotonic()
+        begun, side = time.monotonic(), "engine"
         try:
             with tool.Engine(argv, options[arm], end) as vex:
                 if row["goal"] == "win":
                     played = tool.play(row["fen"], vex, None, tables)
                 else:
+                    side = "other"
                     with tool.Engine([stockfish], tool.SF_OPTIONS, end) as tester:
                         played = tool.play(row["fen"], vex, tester, tables)
+                # The engine moves first, so after an even number of half-moves a fault is its own.
+                played |= {"fault": "other" if len(played["moves"]) % 2 else "engine"} if played["result"] == "unresolved" else {}
                 return played | {"searches": vex.searches, "seconds": round(time.monotonic() - begun, 2)}
         except Exception as error:  # an engine that does not start is a fault of the game, not the end of the run
-            return {"result": "unresolved", "ending": f"{type(error).__name__}: {error}", "moves": [], "searches": [], "seconds": round(time.monotonic() - begun, 2)}
+            return {"result": "unresolved", "ending": f"{type(error).__name__}: {error}", "fault": side, "moves": [], "searches": [], "seconds": round(time.monotonic() - begun, 2)}
 
     def trio(row):
         for arm in ARMS:  # one position, all three arms, so an interrupted run stays paired
@@ -261,6 +271,15 @@ def odds():
                        and all(sum(wins[0][k]) >= sum(w[k]) - 2 for k in range(len(WON)) for w in wins[1:]))
         print(f"hard classes won: Classical {c:.0%}, h512_s8_a {h:.0%}, Empyrean I {e:.0%}: the rules on wins hold in {passed / n:.1%}")
 
+    print("the same thresholds on the draw without the rule on the distance: 25 of the 150 won positions need more than 5 half-moves, the other 125 are set to 0.99")
+    for c, h in ((0.95, 0.60), (0.95, 0.40), (0.95, 0.20)):
+        passed = 0
+        for _ in range(n):
+            pairs = [(rng.random() < (c if k < 25 else 0.99), rng.random() < (h if k < 25 else 0.99)) for k in range(150)]
+            a, b = (sum(x) for x in zip(*pairs))
+            passed += a >= 135 and a - b >= 15 and sign_test(pairs.count((True, False)), pairs.count((False, True))) < 0.05
+        print(f"those 25 won: Classical {c:.0%}, h512_s8_a {h:.0%}: rules 1, 2a and 2b hold in {passed / n:.1%}")
+
 
 def sign_test(better, worse):
     n = better + worse
@@ -273,8 +292,10 @@ def verdict(table, out):
     for r in map(json.loads, open(out, encoding="utf-8")):
         last[r["id"], r["arm"]] = r
         if r["result"] == "unresolved":
-            faults.append([r["id"], r["arm"], r["attempt"], r["ending"]])
-    missing = [k for k in ((i, a) for i in rows for a in ARMS) if k not in last or "time budget" in str(last[k].get("ending"))]
+            faults.append([r["id"], r["arm"], r["attempt"], r["fault"], r["ending"]])
+    # Not finished: never played, stopped by the cap, still waiting for its repeat, or spoiled twice by something other than the engine under test.
+    unfinished = lambda r: r["result"] == "unresolved" and (r["attempt"] < 2 or r["fault"] == "other" or "time budget" in r["ending"])  # noqa: E731
+    missing = [k for k in ((i, a) for i in rows for a in ARMS) if k not in last or unfinished(last[k])]
     good = {"win": {"completed win"}, "draw": {"completed draw", "preserved at the cap"}}
     ok = {k: r["result"] in good[rows[k[0]]["goal"]] for k, r in last.items()}
     won, drawn = ([i for i, r in rows.items() if r["goal"] == g] for g in ("win", "draw"))

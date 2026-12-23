@@ -4,3 +4,7 @@ hard classes won: Classical 95%, h512_s8_a 70%, Empyrean I 85%: the rules on win
 hard classes won: Classical 95%, h512_s8_a 60%, Empyrean I 80%: the rules on wins hold in 98.2%
 hard classes won: Classical 90%, h512_s8_a 60%, Empyrean I 80%: the rules on wins hold in 86.0%
 hard classes won: Classical 80%, h512_s8_a 50%, Empyrean I 70%: the rules on wins hold in 45.8%
+the same thresholds on the draw without the rule on the distance: 25 of the 150 won positions need more than 5 half-moves, the other 125 are set to 0.99
+those 25 won: Classical 95%, h512_s8_a 60%: rules 1, 2a and 2b hold in 2.7%
+those 25 won: Classical 95%, h512_s8_a 40%: rules 1, 2a and 2b hold in 40.6%
+those 25 won: Classical 95%, h512_s8_a 20%: rules 1, 2a and 2b hold in 92.7%

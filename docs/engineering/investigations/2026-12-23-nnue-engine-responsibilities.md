@@ -89,6 +89,8 @@ So the strength at stake is close to nothing. The value lies in not embarrassing
 
 ## The smallest experiment
 
+> **Approved by the owner on 2026-12-23.** The protocol is in `docs/superpowers/plans/2026-12-23-four-man-endings.md` and replaces the text below where the two differ.
+
 **Question:** does Classical convert endings with four men better than the networks, in general and not only in two positions?
 
 **No engine change is needed.** The set is closed, so a search that starts inside it would be exactly Classical's search if the rule were widened. Today's Classical is therefore the prediction for the changed engine, and the jar that develop builds can answer the question.
@@ -116,6 +118,8 @@ So the strength at stake is close to nothing. The value lies in not embarrassing
 One run, no second sample and no adjusted limit. That `h512_s8_a` would pass the two lost positions after the change is certain by construction, since both games start with four men. It must not be counted as evidence.
 
 ## 3. Order of the checks
+
+> **Adopted by the owner on 2026-12-23.** The rule now in force is in `docs/engineering/strength-testing-policy.md`, "Network candidates: production screening before a match". The text below is the proposal.
 
 `h512_s8_a` played a match of 1,951 games before anyone knew that it fails the registered gates. The engine checks of #575 did include mates and endgames, but they compared it with `s512_base`. A weakness that both networks share cannot show up that way. Proposed for every future candidate:
 
