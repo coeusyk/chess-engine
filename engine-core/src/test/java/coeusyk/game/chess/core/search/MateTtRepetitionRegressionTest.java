@@ -22,6 +22,13 @@ class MateTtRepetitionRegressionTest {
     private static final int MAX_PLY = 128;
     private static final int MATE_RANGE_MIN = MATE_SCORE - MAX_PLY;
 
+    /**
+     * The latest iteration that may prove the mate in six at ply 109, with a warm or an empty table. The line is 11 plies
+     * long, and 12 is the bound the cold search has had since #352. One bound for both says that a table warmed by the
+     * same game must not cost more depth than an empty one is allowed.
+     */
+    private static final int MATE_IN_SIX_DEPTH_LIMIT = 12;
+
     // Complete 125-ply move list from docs/engineering/investigations/2026-11-27-manual-games/games/2500_black.pgn.
     private static final List<String> GAME_2500_BLACK_MOVES = List.of(
             "g1f3", "d7d5", "g2g3", "c7c5", "f1g2", "b8c6", "e1g1", "e7e5",
@@ -121,7 +128,10 @@ class MateTtRepetitionRegressionTest {
         SearchResult warmResult = newConfiguredSearcher(warmTable).iterativeDeepening(ply109, 13);
         assertForcedMate(ply109, warmResult, 11, "ply 109 must not reuse the ply-105 cached mate to play e6f6");
         assertEquals(MATE_SCORE - 11, warmResult.scoreCp());
-        assertEquals(10, warmResult.depthReached());
+        // The iteration that proves the mate depends on move ordering, so it is bounded and not fixed. The defect of #287
+        // stopped at depth 2 or 4 on a cached mate whose line does not end in checkmate, which assertForcedMate rejects.
+        assertTrue(warmResult.depthReached() <= MATE_IN_SIX_DEPTH_LIMIT,
+                "warm discovery depth " + warmResult.depthReached());
         assertEquals(11, warmResult.principalVariation().size());
 
         // Same-history warm repeat still mates and avoids the trap. Iterative deepening stops at the first mate it proves,
@@ -149,8 +159,8 @@ class MateTtRepetitionRegressionTest {
         assertEquals(MATE_SCORE - 11, coldResult.scoreCp());
         // Develop finds this mate at depth 10 cold. With the bounded quiet history the cold search needs depth 12 for
         // the same mate in six (measured, #352), so only the mate and its distance are pinned here, and the depth is
-        // bounded rather than fixed. The first warm search above reaches it at depth 10.
-        assertTrue(coldResult.depthReached() >= 10 && coldResult.depthReached() <= 12,
+        // bounded rather than fixed.
+        assertTrue(coldResult.depthReached() >= 10 && coldResult.depthReached() <= MATE_IN_SIX_DEPTH_LIMIT,
                 "cold discovery depth " + coldResult.depthReached());
         assertEquals(11, coldResult.principalVariation().size());
     }

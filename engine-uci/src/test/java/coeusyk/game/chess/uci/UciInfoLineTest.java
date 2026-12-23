@@ -25,6 +25,9 @@ class UciInfoLineTest {
     // Row 26 of the external assessment selection (#414): cuts in it both adopt partial results and discard them, some of
     // the discarded ones with another move than the answer.
     private static final String POSITION = "3r1r2/3qp1k1/1p2bp2/n1pp4/P2P4/2R2NP1/4PPB1/1Q2R1K1 b - - 1 20";
+    // Which cuts discard another move than the answer depends on the order of the moves, so one position is a thin fixture
+    // for that case. This one adds four of them.
+    private static final String SECOND_POSITION = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1";
     // The middlegame of PartialRootResultTest. With three lines its cuts fall both in the first line and in later ones.
     private static final String MULTI_PV_POSITION = "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7";
     private static final Move E2E4 = new Move(52, 36);
@@ -59,24 +62,26 @@ class UciInfoLineTest {
     void theLastReportedLineIsTheAnswerWhereverTheSearchIsCut() {
         int adopted = 0;
         int discardedOtherMove = 0;
-        for (int polls = 1_500; polls <= 90_000; polls += 1_500) {
-            Run run = cutAfter(POSITION, polls, 1);
-            IterationInfo last = run.infos.get(run.infos.size() - 1);
-            String best = UciApplication.moveToUci(run.result.bestMove());
-            if (!last.completed()) {
-                assertTrue(run.lines.get(run.lines.size() - 1).contains(" nodes " + run.result.nodesVisited() + " "),
-                        "cut at " + polls + ": the cut-off iteration still reports the final node count");
-                if (last.discarded()) {
-                    discardedOtherMove += UciApplication.moveToUci(last.pv().get(0)).equals(best) ? 0 : 1;
-                } else {
-                    adopted++;
+        for (String position : new String[]{POSITION, SECOND_POSITION}) {
+            for (int polls = 1_500; polls <= 90_000; polls += 1_500) {
+                Run run = cutAfter(position, polls, 1);
+                IterationInfo last = run.infos.get(run.infos.size() - 1);
+                String best = UciApplication.moveToUci(run.result.bestMove());
+                if (!last.completed()) {
+                    assertTrue(run.lines.get(run.lines.size() - 1).contains(" nodes " + run.result.nodesVisited() + " "),
+                            "cut at " + polls + ": the cut-off iteration still reports the final node count");
+                    if (last.discarded()) {
+                        discardedOtherMove += UciApplication.moveToUci(last.pv().get(0)).equals(best) ? 0 : 1;
+                    } else {
+                        adopted++;
+                    }
                 }
-            }
 
-            String reported = lastFirstLine(run, 1);
-            assertTrue((reported + " ").contains(" pv " + best + " "), "cut at " + polls + ": bestmove " + best + " after " + reported);
-            assertTrue(reported.contains(" score cp " + run.result.scoreCp() + " "),
-                    "cut at " + polls + ": answer score " + run.result.scoreCp() + " after " + reported);
+                String reported = lastFirstLine(run, 1);
+                assertTrue((reported + " ").contains(" pv " + best + " "), "cut at " + polls + ": bestmove " + best + " after " + reported);
+                assertTrue(reported.contains(" score cp " + run.result.scoreCp() + " "),
+                        "cut at " + polls + ": answer score " + run.result.scoreCp() + " after " + reported);
+            }
         }
         assertTrue(adopted > 0, "the sweep never adopted a partial result");
         assertTrue(discardedOtherMove > 0, "the sweep never discarded a partial result with another move");

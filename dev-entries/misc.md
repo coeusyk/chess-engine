@@ -376,3 +376,20 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 **Review:** One independent review by Codex (GPT-6.2 Sol, medium effort, confirmed from the session record) returned "do not merge" with seven findings, all confirmed. Its blocking finding was in the owner's private configuration, where the archive deletion rule contradicted the ban on deleting unmerged branches. That and the other findings are corrected. No second review was run.
 
 **Measurements:** None.
+
+### [2026-12-23] Search development becomes the primary research direction, with a standing protocol
+
+**Built:** `docs/engineering/search-development.md`, one page with the protocol for routine search candidates, the order of directions and the ledger of earlier candidates. The testing policy, the performance gate page and `CLAUDE.md` point to it. One assertion of `MateTtRepetitionRegressionTest` is corrected. No engine code changed.
+
+**Decisions Made:**
+
+- **Continuous work and not a phase** (owner decision). Vex is a competitive engine and a research project, so measured improvement needs no outside demand. The earlier recommendation of the same day, to finish the v0.9.0 documentation and stop, is withdrawn. The documentation corrections stay approved as a separate small task.
+- **Search first.** A family of standard techniques was never tried here, its gains carry over to every network, and it needs only the match host. A stronger network already exists and is held back by its production qualification, partly through its interaction with search.
+- **Bounds [0, 10] and 8,000 games for new search features.** They decide sooner than [0, 5] and accept nearly the same changes. The gain is tested with Empyrean I, because no search change was ever tested with a network, and Classical gets a non-regression test because it is the default. That test tolerates a small loss, and the protocol says how much.
+- **Time to a fixed depth is advisory for changes meant to alter the tree.** Persistent quiet history needed 18.7 percent more nodes and gained 21 Elo, so the 5 percent limit would probably have stopped it. The limit stays binding for tree-preserving changes and in production qualification.
+- **The depth pinned at ply 109 was incidental.** The test was written for #287, where a cached mate stopped the search at depth 2 or 4 on `e6f6`. Its depth of 10 is only the iteration at which that build proved the mate. It had since held back history-based reductions (depth 11) and #472 (depth 12), both with the correct mate in six. The new bound is 12, which the cold search of the same test has had since #352, so it was not chosen for a candidate. The move, the mate distance, the line played out to checkmate and the repetition cases are unchanged.
+- **Another exact depth in the same class stays.** The forced line at ply 123 still expects depth 13. #490 showed that it is ordering-dependent as well. It is outside this correction.
+
+**Broke / Fixed:** Nothing broke. With only the mate-range guard of #287 removed, the whole class passes, in the old and in the corrected form, because the later rule against table cuts inside the principal variation (#267) also covers these cases. `SearcherTest.ttBoundRejectsMateRangeScoresOfBothSignsAcrossAllBounds` is the test that catches that removal.
+
+**Measurements:** With the guard and the #267 rule both removed, all five tests of the corrected class fail, and ply 109 fails on the mate distance (99,985 where the line gives 99,996), not on the depth. The pass rates in the protocol come from 2,500 simulated runs per point with the drift and variance of the policy's formula and the maximum of 8,000 games. At [0, 10] a true gain of 3, 5, 8 and 10 Elo is accepted in 17, 34, 67 and 84 percent of the runs, and at [-10, 0] a true loss of 3 and 5 Elo in 57 and 34 percent. A true effect of 0 is accepted in 5 percent of the gain tests.

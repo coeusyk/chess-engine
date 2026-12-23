@@ -44,9 +44,11 @@ extensions or the folders it touches.
 Current phase: none. Phase 25, Empyrean, closed on 2026-12-23 with accepted research networks and
 without a new default evaluator. Classical is the default, Empyrean I is the released optional
 evaluator, and `h512_s8_a` is the research incumbent, which is not qualified for production. Read the
-closing entry and the exit table of `dev-entries/phase-25.md` before NNUE work. Nothing is approved
-beyond them: training, matches, evaluator or search changes and releases each need their own owner
-decision. A production-directed network candidate passes the production screening of
+closing entry and the exit table of `dev-entries/phase-25.md` before NNUE work. Search development is
+the primary research direction since 2026-12-23. It is continuous work and not a phase, and
+`docs/engineering/search-development.md` holds its standing protocol, the order of directions and the
+ledger of what was tried. Training, matches, evaluator changes, merges and releases each need their own
+owner decision. A production-directed network candidate passes the production screening of
 `docs/engineering/strength-testing-policy.md` before it plays a match. No phase 26 onward exists
 without a roadmap decision.
 
@@ -79,7 +81,9 @@ java -jar engine-uci/target/engine-uci-<version>-SNAPSHOT.jar --bench   # bench 
   above 1.03 warns (initial defaults, evidence in `docs/engineering/performance-regression-gates.md`).
   NPS is diagnostic, not a gate, and a throughput claim needs both builds to search the same node
   count. Relative NPS comparisons of two builds are allowed on qualified WSL2 (see SPRT Rule), as
-  diagnostics.
+  diagnostics. The gate binds tree-preserving changes and production qualification. For a candidate that
+  changes the search tree on purpose it is advisory, and `docs/engineering/search-development.md` says
+  what is measured instead.
 - Perft counts must pass before any Board/MoveGenerator commit.
 - Evaluation must remain mirror-symmetric; run the mirror-symmetry test after every Evaluator change.
 

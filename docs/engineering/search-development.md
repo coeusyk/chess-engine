@@ -1,0 +1,109 @@
+# Search development: standing protocol and ledger
+
+Search is the primary research direction since 2026-12-23. The work is continuous: it is not a phase, it has no end point, and a rejected candidate ends that candidate and not the programme. This page is the plan for every routine search candidate. A candidate gets one branch, one row in the ledger below and one short dev entry, and no plan of its own.
+
+The page covers changes that alter the search tree on purpose. Tree-preserving optimizations, evaluation changes, networks and releases keep their own rules in `strength-testing-policy.md` and `performance-regression-gates.md`. The production qualification of networks is not affected by anything here.
+
+## One candidate, step by step
+
+1. **Choose.** Take the next direction from the order below. State the mechanism, check in the code that Vex lacks it, and check the ledger for an earlier attempt. One family at a time.
+2. **Build** on its own branch, behind a `-Dvex.off` key. With the key off, the 31 bench positions must give the same move, score, node count and line as the reference, with both evaluators.
+3. **Test correctness.** All suites pass. Two kinds of pin describe the shape of a search and move by design: node counts, and the best moves in `SearchRegressionTest`. They are recaptured once, each with its reason, and a new best move needs a depth probe or a tablebase that shows it does not give up a win or a draw. No other expectation is changed on a candidate's branch. One that looks wrong is examined on its own branch, against its history, and not to let one candidate through.
+4. **Measure the cost** (advisory, see below).
+5. **Run the tactical screen** (see below).
+6. **Play.** Each match needs the owner's approval, the launch note of `strength-testing-policy.md`, and a seed that was never used.
+7. **Record** the result in the ledger, whatever it is. A rejected branch gets an archive tag.
+
+One independent review covers a risky change or a batch of routine ones. Reviews are not repeated.
+
+## Cost measurements
+
+Time to a fixed depth and node counts at a fixed depth are advisory for a change that alters the tree on purpose. They do not predict strength here: persistent quiet history visited 18.7 percent more nodes at depth 13 and gained 21 Elo, and quiescence capture ordering visited 1.3 percent fewer and showed no gain. The equal-time match decides.
+
+Always measured and reported: total time and nodes on the bench positions, time per node, memory, allocation in the search, and any cost at startup or per `go`. Cost that a better implementation would avoid is removed before a match is proposed. By the time-odds slope of this engine (about 123 Elo per halving of the clock), one percent of speed is worth a little under 2 Elo.
+
+The 5 percent failure limit stays binding for tree-preserving changes and in production qualification.
+
+## Tactical screen
+
+The known-mate set (1,070 positions, `step1.py tactics` in the data folder of `2026-12-18-empyrean-1-qualification`) runs at 1,000,000 nodes with Classical and with Empyrean I, on the reference and on the candidate. It takes about three minutes per build. The totals are compared with an exact paired sign test, and the totals alone never settle it. These are listed one by one:
+
+| Finding | Class | Consequence |
+|---|---|---|
+| False mate report, illegal move, a mate score that its line does not deliver, a repetition or fifty-move error | defect | The candidate stops until it is fixed |
+| A mate in 3 or less that the reference finds and the candidate misses | regression to explain | Searched again at 10,000,000 nodes and explained before a match is proposed |
+| A significant net loss (p below 0.01) | regression to explain | As above |
+| A longer mate missed or found, a mate found at another depth, or a longer mate proved first | selectivity | Reported |
+
+A different discovery depth or node count is never a reason to reject.
+
+## Matches
+
+| | Gain | Classical check |
+|---|---|---|
+| Evaluator, both sides | Empyrean I, with the vector module | Classical |
+| Bounds, alpha = beta = 0.05 | [0, 10] | [-10, 0] |
+| Maximum | 8,000 games | 8,000 games |
+| When | first | only after the gain test accepts H1 |
+
+Conditions are the standard ones: 5+0.05, one thread, Hash 16, six games at once, paired openings, native Windows or the qualified WSL2 setup, one match at a time, with the identity, isolation, fault and adjudication checks of the policy.
+
+How to read them:
+
+- **H1 at [0, 10]** shows a gain. It does not show a gain of 10. In a simulation with the formula of the policy and the maximum of 8,000 games, a true gain of 3 Elo passes about one time in six, 5 one time in three, 8 two times in three and 10 five times in six. Of the runs with a true gain between 3 and 8, a quarter to a third end without a decision.
+- **H0 at [0, 10]** means that a gain of 10 is not supported. It does not show harm, and a small real gain can end here.
+- **The maximum without a boundary** is inconclusive, and the change has no demonstrated gain.
+- **H1 at [-10, 0]** rejects a loss of 10 in favour of no loss. It tolerates a small one: in the same simulation a true loss of 3 Elo passes more than half the time (57 percent) and a loss of 5 about one time in three. It is not proof of zero regression and is never reported as such.
+- **A consequential regression with Classical** (H0 at [-10, 0]) stops the merge. Whether the change is adopted then is a separate owner decision.
+
+A change that reads scores or score margins needs evidence with both evaluators, because the two do not share a scale of errors.
+
+Refinements worth about 3 Elo cannot be resolved one at a time (about 27,000 games at [0, 5]). Three to five related ones are tested as one group, and a rejected group is dropped and not taken apart.
+
+After about five accepted changes, or before a release: 2,000 games against the last release, 1,000 games at 20+0.2, and the endgame checks. The measured total is reported, never the sum of single results.
+
+## Three states
+
+- **Released** is what users have. Only the owner releases.
+- **Develop** holds accepted search changes.
+- **The research network** is chosen by network matches. An accepted search change does not reopen a verdict on a network, and the production requirements stay as they are.
+
+## Order of directions
+
+1. Quiet history: continuation history, then reductions from it, then history pruning
+2. Correction history: on against off, then a repair (#267). It is next if the first family fails
+3. Time by effort: stop early when most nodes went to one root move
+4. Capture history, and reducing late losing captures
+5. Internal iterative reduction
+6. Reduction at expected cut nodes
+7. Transposition table in quiescence, read-only first
+8. ProbCut
+
+Closed until there is materially new evidence: the tenfold speed target, the four-man rule, the pruning-margin corrections for the network, parameter tuning campaigns, the null-move formula of #493, and table replacement.
+
+## Ledger
+
+Elo figures are self-play with Classical at 5+0.05 unless stated, with 95 percent intervals where the record has them. Screens and non-regression runs are not tests for a gain. Figures are never added up.
+
+| Candidate | Record | Test | Result | Verdict |
+|---|---|---|---|---|
+| Principal variation search window | phase 21 | SPRT [0, 10], 13,118 games | +6.6 +/- 4.6 | released |
+| Reverse futility pruning | #360 | SPRT [0, 5], 979 games | +51.5 +/- 18 | released |
+| Persistent quiet history | #352 | SPRT [0, 5], 2,390 games | +21.3 +/- 11.1 | released |
+| Late move pruning | phase 22 | SPRT [0, 5], 1,567 games | +30.7 (17.2 to 44.3) | released |
+| Time stability correction | #380 | screen, 2,000 games | +17.4, standard error 6.2 | released |
+| Root order from the table | #489 | screen, 2,000 games | +13.2 (2 to 25) | released |
+| Partial root result | #383 | screen, 2,000 games | +2.4, standard error 6 | released |
+| Pin-aware static exchange | #262 | non-regression, 5,713 games | +5.9 (-1.5 to 13.3) | released |
+| No table cut inside the principal variation | #267 | non-regression, 1,280 games | +11.7 +/- 15 | released |
+| Quiet queen promotions | #490 | screen, 1,000 games | +22.3 (5.7 to 38.9) | deferred. Failed under an older mate test, can be tried again |
+| Improving flag at ply 2 | #468 | SPRT [0, 5], 10,000 games | +0.6 +/- 5 | inconclusive |
+| Four tuned margins | #480 | SPRT [0, 5], 10,000 games | +3.1 +/- 5 | no demonstrated gain |
+| Quiescence capture ordering | #267 | SPRT, stopped at 5,005 games | -1.8 +/- 8 | not merged |
+| Table replacement policy | #290 | SPRT [0, 10], 3,552 games | -1.7 +/- 9 | rejected |
+| Adaptive null-move reduction | #493 | none | mates found far later | rejected as written |
+| Reductions aware of the principal variation | #494 | none | failed mate tests | closed, the general idea is not rejected |
+| Reductions from quiet history | `archive/lmr-history-aware` | none | same mate one iteration later | never played, belongs to direction 1 |
+| Quiet history split by side | `archive/persistent-side-history-352` | none | mates lost in one test game | never played |
+| Countermove heuristic | #476 | none | 1.0 percent fewer nodes | archived, continuation history covers it |
+| Longer thinking after a fail low | #521 | none | 17 changed decisions, about level | archived |
