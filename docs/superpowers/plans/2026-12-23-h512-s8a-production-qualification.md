@@ -159,5 +159,7 @@ Without `--add-modules jdk.incubator.vector` the network runs on the scalar loop
 ## 12. Execution record
 
 - **Approved revision:** this one, for stages 1 and 2 (owner, 2026-12-23).
-- **Progress:** none yet.
-- **Next action:** stage 1.
+- **Stage 1, done 2026-12-23: failed for both levels.** Short mates: `mates-60` (severe) and `mirror-4` still missed at 10,000,000 nodes. Played endgames: 6 wins against Classical's 8. Passed: correctness on the suite and with four threads, and the count of mates found. Record: `docs/engineering/investigations/2026-12-23-h512-s8a-production-qualification.md`.
+- **Stage 2:** held by the owner on 2026-12-23, not run. Its files are prepared.
+- **Independent review:** not done. It was planned for after stage 2.
+- **Next action:** the owner's decision on the recommendation of the record, which is to stop the production qualification of this network.

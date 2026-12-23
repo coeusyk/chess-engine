@@ -22,7 +22,7 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 - #562, qualification of the H=512 and the reseeded H=256 network against Empyrean I (completed 2026-12-21; `s512_base` accepted against Empyrean I, and the research incumbent until 2026-12-23; `s0a` not played under stopping condition 9). Plan: `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`.
 - #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`; the engine change #572 was left unmerged, because no accepted network needed version 2 of the format. On 2026-12-23 it was merged for `h512_s8_a`, as `bca0e4ae`). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
 - #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (completed 2026-12-23: `h512_s8_a` accepted against `s512_base` and **the research incumbent**; `s512_base` is the previous accepted reference; `h512_s1_a` is qualified and unplayed, not rejected). None of these networks is released or qualified for production. Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
-- Production qualification of `h512_s8_a` against Classical, with separate requirements for optional distribution and for a default (stages 1 and 2 approved 2026-12-23: tactics, threads, played endgames, native speed and memory; matches and packaging are not approved). Plan: `docs/superpowers/plans/2026-12-23-h512-s8a-production-qualification.md`.
+- Production qualification of `h512_s8_a` against Classical, with separate requirements for optional distribution and for a default (stage 1 failed for both levels on 2026-12-23, on two short mates and the played endgames; stage 2, native speed and memory, is held and not run; matches and packaging are not approved). Plan: `docs/superpowers/plans/2026-12-23-h512-s8a-production-qualification.md`.
 
 **Boundaries.** The approvals stay as they are in the three plans. Opening the phase authorizes no training, match or release.
 
@@ -683,3 +683,25 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - NNUE, KPK and evaluator selection tests: 253 in `engine-core` (3 skipped) and 35 in `engine-uci` (1 skipped), no failure.
 - Incremental accumulators against a full rebuild over random games: 1,800 games of up to 60 plies for each of seven combinations of width, scale and head, seed 20261223, no difference.
 - `h512_s8_a`: the largest half of a bucket uses 31 percent of the `int` range of the vector kernel. Before the limit of 30,000 cp, no accumulator state can give more than 143,314 cp.
+
+### [2026-12-23] Stage 1 of the production qualification fails for `h512_s8_a`, on short mates and on played endgames (Synapse #405 / #533)
+
+**Built:** the frozen protocol (`9a105098`), its stage 1 (tactical gate, four threads, 20 played endgames), a diagnosis of every failure, and an assessment of the short-mate failures from existing records. No production code changed, and no search, network or requirement was adjusted.
+
+**Decisions Made:**
+- **The verdict is a failure for optional use and for the default.** The network still misses `mates-60` and `mirror-4` at 10,000,000 nodes, and in `mates-60` its move gives the forced win away. It keeps 6 of 9 won endings where Classical keeps 8, and the rule allows one fewer.
+- **The owner accepted the tactical failure for both levels and held stage 2.** Speed and memory are therefore not measured.
+- **The mates are a search interaction, not a defect.** Reverse futility pruning is implemented as intended. Its assumption, that the static score is a floor for the side to move, fails in a zugzwang (`mates-60`, for both evaluators) and where the network does not see a mating threat (`mirror-4`).
+- **No margin or depth limit is proposed again.** The cuts clear their margin by 10 to 15 centipawns in one position and by 532 to 815 in the other. Two margin corrections and one depth limit were rejected in December.
+- **A stricter zugzwang guard is the only narrow idea left untested.** It has a reason for `mates-60` only and none for the endings.
+- **Recommended: stop the production qualification of this network** and keep it as the research incumbent. The owner has not decided this yet.
+- **Recommended for the next network:** run the tactical gate and the played endgames before a match. Together they took about 40 minutes.
+
+**Broke / Fixed:** the first version of the endgame replay could not see an accumulator desync, because its driver drops the engine's log. It was replaced before its result was used. The original file of the mate suite was gone from disk, was rebuilt from committed records and agrees with them on all 1,070 positions.
+
+**Measurements:**
+- Tactical suite: 775 known mates against Classical's 729 of 1,049, only the network 75, only Classical 29. Classical's 1,070 searches equal those of 2026-12-18.
+- Played endgames: wins 6 against 8, draws 8 against 8, first moves 18 of 18. Lost wins: `queen-knight-pawn` and `imbalance-saavedra`, both to the fifty-move rule. Empyrean I kept both on the same engine rules.
+- Four threads: no error, illegal move or desync in 50 searches of 5 seconds (87,234,901 nodes).
+- Static score of the defender after the mating move, network against Classical: +420 against +194 in `mates-60`, -636 against -1790 in `mirror-4`. All 19 networks scored at the `mates-60` node in December gave the mated side the better game (+113 to +443).
+- Full record: `docs/engineering/investigations/2026-12-23-h512-s8a-production-qualification.md`.

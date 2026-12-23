@@ -1,0 +1,77 @@
+{
+ "classical": {
+  "win": {
+   "positions": 9,
+   "degraded": 1,
+   "completed win": 8
+  },
+  "draw": {
+   "positions": 9,
+   "completed draw": 8,
+   "degraded": 1
+  }
+ },
+ "network": {
+  "win": {
+   "positions": 9,
+   "degraded": 3,
+   "completed win": 6
+  },
+  "draw": {
+   "positions": 9,
+   "completed draw": 8,
+   "degraded": 1
+  }
+ },
+ "network_first_move": {
+  "first_move": {
+   "correct": 18
+  },
+  "first_move_deep": {
+   "correct": 18
+  }
+ },
+ "fewer_than_classical": {
+  "win": 2,
+  "draw": 0
+ },
+ "larger_positions": {
+  "classical": [
+   {
+    "id": "pawn-breakthrough",
+    "goal": "win",
+    "band": "winning",
+    "result": "completed win",
+    "outcome_when_reached": "win"
+   },
+   {
+    "id": "rook-four-three",
+    "goal": "draw",
+    "band": "level",
+    "result": "unresolved",
+    "outcome_when_reached": "loss"
+   }
+  ],
+  "network": [
+   {
+    "id": "pawn-breakthrough",
+    "goal": "win",
+    "band": "winning",
+    "result": "completed win",
+    "outcome_when_reached": "win"
+   },
+   {
+    "id": "rook-four-three",
+    "goal": "draw",
+    "band": "level",
+    "result": "completed draw",
+    "outcome_when_reached": "draw"
+   }
+  ]
+ },
+ "requests": [
+  210,
+  427
+ ],
+ "pass": false
+}

@@ -122,7 +122,7 @@ def endgames(classical, network):
 def threads(path):
     rows = read(path)
     bad = [r["id"] for r in rows if "error" in r or r.get("legal") is not True or r.get("desync")]
-    return {"searches": len(rows), "failures": bad, "depths": [min(r["depth"] for r in rows if "depth" in r), max(r["depth"] for r in rows if "depth" in r)],
+    return {"searches": len(rows), "failures": bad, "depths": [min(r["depth"] for r in rows if r.get("depth")), max(r["depth"] for r in rows if r.get("depth"))],
             "pass": len(rows) == 50 and not bad}
 
 

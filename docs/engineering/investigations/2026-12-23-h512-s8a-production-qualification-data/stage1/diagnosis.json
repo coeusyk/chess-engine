@@ -1,0 +1,489 @@
+{
+ "mates-60-row1144629": {
+  "fen": "8/3p4/pp1B4/k7/p7/P1P5/2K5/4b3 w - - 0 1",
+  "mate": 3,
+  "record": {
+   "bestmove": "d6b4",
+   "kind": "cp",
+   "value": 46,
+   "depth": 17,
+   "nodes": 263614
+  },
+  "1_harness": {
+   "again": {
+    "bestmove": "d6b4",
+    "kind": "cp",
+    "value": 46,
+    "depth": 17,
+    "nodes": 263614,
+    "seconds": 1.97,
+    "desync": 0,
+    "found": false
+   },
+   "defect": false
+  },
+  "2_assumption": {
+   "stockfish": {
+    "score": [
+     "mate",
+     3
+    ],
+    "depth": 245,
+    "pv": [
+     "c3c4",
+     "e1c3",
+     "c2c3",
+     "b6b5",
+     "d6c7"
+    ]
+   },
+   "unreachable": null,
+   "invalid": false
+  },
+  "3_engine": {
+   "scalar": {
+    "bestmove": "d6b4",
+    "kind": "cp",
+    "value": 46,
+    "depth": 17,
+    "nodes": 263614,
+    "seconds": 10.65,
+    "desync": 0,
+    "found": false
+   },
+   "debug": {
+    "bestmove": "d6b4",
+    "kind": "cp",
+    "value": 46,
+    "depth": 17,
+    "nodes": 263614,
+    "seconds": 1.88,
+    "desync": 0,
+    "found": false
+   },
+   "defect": false
+  },
+  "4_search": {
+   "found_with_one_feature_off": [
+    "nmp",
+    "rfp",
+    "check_ext",
+    "q_delta"
+   ],
+   "all": {
+    "nmp": {
+     "bestmove": "c3c4",
+     "kind": "mate",
+     "value": 3,
+     "depth": 6,
+     "nodes": 1887,
+     "seconds": 0.12,
+     "desync": 0,
+     "found": true
+    },
+    "rfp": {
+     "bestmove": "c3c4",
+     "kind": "mate",
+     "value": 3,
+     "depth": 5,
+     "nodes": 924,
+     "seconds": 0.12,
+     "desync": 0,
+     "found": true
+    },
+    "razoring": {
+     "bestmove": "d6b4",
+     "kind": "cp",
+     "value": 46,
+     "depth": 17,
+     "nodes": 263623,
+     "seconds": 1.88,
+     "desync": 0,
+     "found": false
+    },
+    "futility": {
+     "bestmove": "d6b4",
+     "kind": "cp",
+     "value": 0,
+     "depth": 21,
+     "nodes": 2266282,
+     "seconds": 2.81,
+     "desync": 0,
+     "found": false
+    },
+    "lmp": {
+     "bestmove": "d6b4",
+     "kind": "cp",
+     "value": 9,
+     "depth": 19,
+     "nodes": 1638558,
+     "seconds": 2.17,
+     "desync": 0,
+     "found": false
+    },
+    "lmr": {
+     "bestmove": "d6b4",
+     "kind": "cp",
+     "value": 35,
+     "depth": 18,
+     "nodes": 3902726,
+     "seconds": 3.49,
+     "desync": 0,
+     "found": false
+    },
+    "see_prune": {
+     "bestmove": "d6b4",
+     "kind": "cp",
+     "value": 25,
+     "depth": 22,
+     "nodes": 2575148,
+     "seconds": 3.3,
+     "desync": 0,
+     "found": false
+    },
+    "singular": {
+     "bestmove": "d6b4",
+     "kind": "cp",
+     "value": 51,
+     "depth": 23,
+     "nodes": 2741083,
+     "seconds": 3.41,
+     "desync": 0,
+     "found": false
+    },
+    "check_ext": {
+     "bestmove": "c3c4",
+     "kind": "mate",
+     "value": 3,
+     "depth": 5,
+     "nodes": 424,
+     "seconds": 0.11,
+     "desync": 0,
+     "found": true
+    },
+    "aspiration": {
+     "bestmove": "d6b4",
+     "kind": "cp",
+     "value": 33,
+     "depth": 19,
+     "nodes": 1323628,
+     "seconds": 2.05,
+     "desync": 0,
+     "found": false
+    },
+    "corr_hist": {
+     "bestmove": "d6b4",
+     "kind": "cp",
+     "value": 18,
+     "depth": 20,
+     "nodes": 2866587,
+     "seconds": 3.35,
+     "desync": 0,
+     "found": false
+    },
+    "quiet_hist": {
+     "bestmove": "d6b4",
+     "kind": "cp",
+     "value": 0,
+     "depth": 22,
+     "nodes": 2774870,
+     "seconds": 3.11,
+     "desync": 0,
+     "found": false
+    },
+    "q_delta": {
+     "bestmove": "c3c4",
+     "kind": "mate",
+     "value": 3,
+     "depth": 15,
+     "nodes": 364440,
+     "seconds": 0.8,
+     "desync": 0,
+     "found": true
+    },
+    "q_see": {
+     "bestmove": "d6b4",
+     "kind": "cp",
+     "value": 20,
+     "depth": 19,
+     "nodes": 1459603,
+     "seconds": 2.07,
+     "desync": 0,
+     "found": false
+    }
+   }
+  },
+  "5_static_scores_for_the_attacker": [
+   {
+    "after": null,
+    "classical": -161,
+    "network": -341,
+    "check": false
+   },
+   {
+    "after": "c3c4",
+    "classical": -194,
+    "network": -420,
+    "check": false
+   },
+   {
+    "after": "e1c3",
+    "classical": -135,
+    "network": -261,
+    "check": false
+   },
+   {
+    "after": "c2c3",
+    "classical": 140,
+    "network": 402,
+    "check": false
+   },
+   {
+    "after": "b6b5",
+    "classical": 167,
+    "network": 557,
+    "check": false
+   },
+   {
+    "after": "d6c7",
+    "end": "1-0"
+   }
+  ]
+ },
+ "mirror-4-of-ChestUCI_23102018.epd-L8": {
+  "fen": "4R3/8/8/1K3p2/5p2/2B5/2BNPp1R/4k1b1 w - - 0 1",
+  "mate": 2,
+  "record": {
+   "bestmove": "d2e4",
+   "kind": "cp",
+   "value": 1648,
+   "depth": 7,
+   "nodes": 679
+  },
+  "1_harness": {
+   "again": {
+    "bestmove": "d2e4",
+    "kind": "cp",
+    "value": 1648,
+    "depth": 7,
+    "nodes": 679,
+    "seconds": 1.49,
+    "desync": 0,
+    "found": false
+   },
+   "defect": false
+  },
+  "2_assumption": {
+   "stockfish": {
+    "score": [
+     "mate",
+     2
+    ],
+    "depth": 245,
+    "pv": [
+     "e2e4",
+     "f2f1r",
+     "d2f3"
+    ]
+   },
+   "unreachable": null,
+   "invalid": false
+  },
+  "3_engine": {
+   "scalar": {
+    "bestmove": "d2e4",
+    "kind": "cp",
+    "value": 1648,
+    "depth": 7,
+    "nodes": 679,
+    "seconds": 10.98,
+    "desync": 0,
+    "found": false
+   },
+   "debug": {
+    "bestmove": "d2e4",
+    "kind": "cp",
+    "value": 1648,
+    "depth": 7,
+    "nodes": 679,
+    "seconds": 1.5,
+    "desync": 0,
+    "found": false
+   },
+   "defect": false
+  },
+  "4_search": {
+   "found_with_one_feature_off": [
+    "rfp",
+    "check_ext",
+    "q_delta"
+   ],
+   "all": {
+    "nmp": {
+     "bestmove": "d2e4",
+     "kind": "cp",
+     "value": 1648,
+     "depth": 7,
+     "nodes": 684,
+     "seconds": 1.5,
+     "desync": 0,
+     "found": false
+    },
+    "rfp": {
+     "bestmove": "e2e4",
+     "kind": "mate",
+     "value": 2,
+     "depth": 3,
+     "nodes": 533,
+     "seconds": 0.11,
+     "desync": 0,
+     "found": true
+    },
+    "razoring": {
+     "bestmove": "d2e4",
+     "kind": "cp",
+     "value": 1648,
+     "depth": 7,
+     "nodes": 679,
+     "seconds": 1.45,
+     "desync": 0,
+     "found": false
+    },
+    "futility": {
+     "bestmove": "d2e4",
+     "kind": "cp",
+     "value": 1648,
+     "depth": 7,
+     "nodes": 679,
+     "seconds": 1.45,
+     "desync": 0,
+     "found": false
+    },
+    "lmp": {
+     "bestmove": "d2e4",
+     "kind": "cp",
+     "value": 1648,
+     "depth": 7,
+     "nodes": 577,
+     "seconds": 1.52,
+     "desync": 0,
+     "found": false
+    },
+    "lmr": {
+     "bestmove": "d2e4",
+     "kind": "cp",
+     "value": 1635,
+     "depth": 8,
+     "nodes": 448837,
+     "seconds": 1.42,
+     "desync": 0,
+     "found": false
+    },
+    "see_prune": {
+     "bestmove": "d2e4",
+     "kind": "cp",
+     "value": 1648,
+     "depth": 7,
+     "nodes": 676,
+     "seconds": 1.55,
+     "desync": 0,
+     "found": false
+    },
+    "singular": {
+     "bestmove": "d2e4",
+     "kind": "cp",
+     "value": 1648,
+     "depth": 7,
+     "nodes": 679,
+     "seconds": 1.47,
+     "desync": 0,
+     "found": false
+    },
+    "check_ext": {
+     "bestmove": "e2e4",
+     "kind": "mate",
+     "value": 2,
+     "depth": 8,
+     "nodes": 58528,
+     "seconds": 0.59,
+     "desync": 0,
+     "found": true
+    },
+    "aspiration": {
+     "bestmove": "d2e4",
+     "kind": "cp",
+     "value": 1625,
+     "depth": 7,
+     "nodes": 747,
+     "seconds": 1.41,
+     "desync": 0,
+     "found": false
+    },
+    "corr_hist": {
+     "bestmove": "d2e4",
+     "kind": "cp",
+     "value": 1625,
+     "depth": 7,
+     "nodes": 749,
+     "seconds": 1.49,
+     "desync": 0,
+     "found": false
+    },
+    "quiet_hist": {
+     "bestmove": "d2e4",
+     "kind": "cp",
+     "value": 1625,
+     "depth": 7,
+     "nodes": 727,
+     "seconds": 1.47,
+     "desync": 0,
+     "found": false
+    },
+    "q_delta": {
+     "bestmove": "e2e4",
+     "kind": "mate",
+     "value": 2,
+     "depth": 8,
+     "nodes": 297974,
+     "seconds": 1.11,
+     "desync": 0,
+     "found": true
+    },
+    "q_see": {
+     "bestmove": "d2e4",
+     "kind": "cp",
+     "value": 1648,
+     "depth": 7,
+     "nodes": 684,
+     "seconds": 1.49,
+     "desync": 0,
+     "found": false
+    }
+   }
+  },
+  "5_static_scores_for_the_attacker": [
+   {
+    "after": null,
+    "classical": 1901,
+    "network": 750,
+    "check": false
+   },
+   {
+    "after": "e2e4",
+    "classical": 1790,
+    "network": 636,
+    "check": false
+   },
+   {
+    "after": "f2f1r",
+    "classical": 1465,
+    "network": 1162,
+    "check": false
+   },
+   {
+    "after": "d2f3",
+    "end": "1-0"
+   }
+  ]
+ }
+}
