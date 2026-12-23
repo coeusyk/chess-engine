@@ -1,6 +1,6 @@
 # Output heads at H=512: offline comparison, engine checks and first match
 
-Date: 2026-12-22. Phase 25, Empyrean, under Synapse (#405), tracked in #575. Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`, revision 2, Tasks 1 to 3. Data: `2026-12-22-h512-output-heads-data/`. Frozen in commit `c9cb7ae6`, before the first training run. Sections 1 to 12 cover the offline part (Tasks 1 to 3), section 13 the engine checks (Task 4), section 14 the first match, which `h512_s8_a` won.
+Date: 2026-12-22. Phase 25, Empyrean, under Synapse (#405), tracked in #575. Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`, revision 2, Tasks 1 to 3. Data: `2026-12-22-h512-output-heads-data/`. Frozen in commit `c9cb7ae6`, before the first training run. Sections 1 to 12 cover the offline part (Tasks 1 to 3), section 13 the engine checks (Task 4), section 14 the first match, which `h512_s8_a` won. The owner accepted the evidence on 2026-12-23: **`h512_s8_a` is the research incumbent**, and `s512_base` is the previous accepted reference.
 
 ## 1. Result
 
@@ -305,14 +305,14 @@ The owner approved the match on 2026-12-23. It ran with the committed scripts an
 - **The size of the gain.** The match stopped because the LLR had reached the upper bound, which pushes the estimate away from zero. The interval has no exact coverage after such a stop. The acceptance is not a proof of 10 Elo.
 - **That the head is better with other seeds.** One network was played. On the fresh puzzle positions the same head with the second seed was worse than its control (section 4).
 - **Which part of the head matters.** Activation and buckets changed together. `h512_s1_a` has only the new activation and was not played.
-- **Longer time controls, more threads, and strength against Empyrean I, Classical or other engines.**
+- **Longer time controls, more threads, and strength against Empyrean I, Classical or other engines.** The estimates of #562 (`s512_base` against Empyrean I) and of this match must not be added up. Each comes from a match that stopped at a bound, which pushes it away from zero, and a gain in self-play need not carry over to a third opponent. Shown are two separate results at 5+0.05 and one thread: `s512_base` is stronger than Empyrean I, and `h512_s8_a` is stronger than `s512_base`.
 
 **For the method:** play agreed with the holdout here, at equal width and almost equal speed. In #563 the network with the lower holdout error had the better score as well, but there the width differed. Two matches are not a rule, and the fresh sets gave no clear signal.
 
 ### Recommendation
 
-1. **Propose `h512_s8_a` as the research incumbent,** subject to the owner's acceptance of this evidence. Until then `s512_base` stays.
-2. **Do not play the second match.** The plan ends the question with an acceptance. A match of `h512_s1_a` would answer another one, what the buckets add, and would need a plan of its own.
+1. **`h512_s8_a` as the research incumbent.** The owner accepted this on 2026-12-23. `s512_base` is kept as the previous accepted reference.
+2. **Do not play the second match.** The plan ends the question with an acceptance. `h512_s1_a` stays qualified and unplayed. It was not rejected. A match of `h512_s1_a` would answer another one, what the buckets add, and would need a plan of its own.
 3. **After an acceptance, decide about #572.** With this result a network that needs version 2 of the format exists for the first time. The merge is a separate decision and changes no default.
 
 The requirements for a default evaluator stay open and unchanged: longer time controls and several threads, direct matches with Classical and other engines, the tactical gate of #533, the memory rule, and a release build with recorded recipe, identity and licence.

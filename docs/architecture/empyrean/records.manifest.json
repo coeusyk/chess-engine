@@ -265,6 +265,24 @@
       "sha256": "a858da10f18aef05c71d077799db12ee65545473f514bee33043aa7c540a9ea3",
       "provides": "Match of the smaller network with the new head: score and test values",
       "use": "read"
+    },
+    {
+      "path": "docs/engineering/investigations/2026-12-22-h512-output-heads.md",
+      "sha256": "cd63a6322c7fc2f36564ca036cac00de223e46e6ce0b7991d8caf3d11cd32662",
+      "provides": "Output heads at H=512: offline comparison, engine checks and match",
+      "use": "transcribed"
+    },
+    {
+      "path": "docs/engineering/investigations/2026-12-22-h512-output-heads-data/results/match-1/recomputed.json",
+      "sha256": "544ed06347811c0cf923bb5819cc4b3e45ea9c48259cc105e2eaa40864155023",
+      "provides": "Match of the H=512 network with the new head: score",
+      "use": "read"
+    },
+    {
+      "path": "docs/engineering/investigations/2026-12-22-h512-output-heads-data/results/match-1/adjudication.json",
+      "sha256": "f415e0814db341ab430c32adc31754b1d681fccdde51a56031ef8f344ff4cae8",
+      "provides": "Match of the H=512 network with the new head: test values",
+      "use": "read"
     }
   ],
   "sources": [
@@ -274,11 +292,11 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.json",
-      "sha256": "f1d0785cf5f0b7e61ef8c2709b29e6c54b2c8c93f93bbc2ea67d80769f7fb03a"
+      "sha256": "e844bc7b58efd994f9451071a04a27e06dd1852cbf803cb919f7ca6b60903cd9"
     },
     {
       "path": "docs/architecture/empyrean/deck/slides.html",
-      "sha256": "b6a55e9cdacd447a9e3fcd09a144150fcba54f54a9ed951616e151ca7d66fe60"
+      "sha256": "fedc04174c17064d0345df5d747c38b152c7ea598e65069f678efd5da50ec3d5"
     },
     {
       "path": "docs/architecture/empyrean/deck/deck.css",
@@ -288,11 +306,11 @@
   "outputs": [
     {
       "path": "docs/architecture/empyrean/benchmark-report.html",
-      "sha256": "ce295d04a51a31a14f07a12cf3b5732b04a7e5b6cbbe363e00989f21f1c585a8"
+      "sha256": "2496eaf6c750f6fb6b63a1d9c1c73dd47988a6fea9e1a259f1d38a12f8c767df"
     },
     {
       "path": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-      "sha256": "db63e36710259aa44baed32de27f93acec8e8c7bec78f286a5d4004f7db4c9ae"
+      "sha256": "c4596899c4109522716a0b404eec14c94acf52dd9d2214c2aaeed4d6aa385abf"
     },
     {
       "path": "docs/architecture/empyrean/figures/fig-f0-why.svg",
@@ -372,12 +390,12 @@
     },
     {
       "path": "docs/architecture/empyrean/roadmap.svg",
-      "sha256": "1fd8d510b95dffbbab35c6d05988e2a6411158a42c97e9fef74c48677f870e1a"
+      "sha256": "9ec585bbd0a9f33d25d758747325cb80fd4c218fbfd73ba98136d3ac4add4a20"
     }
   ],
   "pdf": {
     "source": "docs/architecture/empyrean/deck/empyrean-research-and-results.html",
-    "source_sha256": "db63e36710259aa44baed32de27f93acec8e8c7bec78f286a5d4004f7db4c9ae",
+    "source_sha256": "c4596899c4109522716a0b404eec14c94acf52dd9d2214c2aaeed4d6aa385abf",
     "chromium": "Google Chrome for Testing 151.0.7922.34",
     "pages": 24,
     "file": "docs/architecture/empyrean/empyrean-research-and-results.pdf"

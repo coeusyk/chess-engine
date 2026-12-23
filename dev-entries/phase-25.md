@@ -19,9 +19,9 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 
 **Active work.**
 
-- #562, qualification of the H=512 and the reseeded H=256 network against Empyrean I (completed 2026-12-21; `s512_base` accepted as the competitive research incumbent, `s0a` not played under stopping condition 9). Plan: `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`.
-- #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`, which stays the research incumbent; the engine change #572 stays unmerged, because no accepted network needs version 2 of the format). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
-- #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (offline part completed 2026-12-22: `h512_s8_a` and `h512_s1_a` nominated, clear on the holdout and not confirmed across seeds on fresh positions; engine checks completed on 2026-12-23, every gate passed by both; the first match on 2026-12-23 accepted `h512_s8_a` against `s512_base`; the owner's acceptance of the evidence is open, and until then `s512_base` stays the research incumbent). Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
+- #562, qualification of the H=512 and the reseeded H=256 network against Empyrean I (completed 2026-12-21; `s512_base` accepted against Empyrean I, and the research incumbent until 2026-12-23; `s0a` not played under stopping condition 9). Plan: `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`.
+- #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`; the engine change #572 was left unmerged, because no accepted network needed version 2 of the format. Since 2026-12-23 `h512_s8_a` needs it, and the merge is decided separately). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
+- #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (completed 2026-12-23: `h512_s8_a` accepted against `s512_base` and **the research incumbent**; `s512_base` is the previous accepted reference; `h512_s1_a` is qualified and unplayed, not rejected). None of these networks is released or qualified for production. Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
 
 **Boundaries.** The approvals stay as they are in the three plans. Opening the phase authorizes no training, match or release.
 
@@ -650,3 +650,17 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - Evaluator identity: 98.0 and 98.2 percent of the scores reproduced with the own network, 3.0 and 3.3 percent with the other.
 - Host: 79 minutes, 0 of 149 samples disturbed, at least 3,233 MiB free, nothing swapped out in WSL.
 - One independent review (Gemini Helium, high effort) reproduced the result from the raw PGN and log with its own code: nothing blocking or material, three minor findings, resolved.
+
+### [2026-12-23] The owner accepts the H=512 match: `h512_s8_a` is the research incumbent (Synapse #405 / #575)
+
+**Built:** nothing. This entry records the owner's decision on the evidence of #575 and closes that investigation.
+
+**Decisions Made:**
+- **`h512_s8_a` is the research incumbent** (H=512, SCReLU, eight material buckets, VNUE version 2, SHA-256 `31adc06fe061b11d2b9bf0575ef6d7973b760fd4d9af3f7d0e7c65548bf58585`).
+- **`s512_base` is kept as the previous accepted reference,** and `h512_s1_a` as a network that passed every check and was not played. It was not rejected. Its match is not started, because the plan ends the question with an acceptance.
+- **Demonstrated and descriptive stay apart.** Demonstrated are two test decisions at 5+0.05 and one thread: `s512_base` is stronger than Empyrean I (#562), and `h512_s8_a` is stronger than `s512_base` (#575). The Elo figures of these matches are descriptive, are pushed away from zero by the early stop, and are not added up. `h512_s8_a` has no match against Empyrean I, Classical or another engine.
+- **The research on output heads is complete.** Next come the engine support for the format (#572) and a plan for the production qualification, each with its own approval. No default changes.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none new. They are in section 14 of `docs/engineering/investigations/2026-12-22-h512-output-heads.md`.

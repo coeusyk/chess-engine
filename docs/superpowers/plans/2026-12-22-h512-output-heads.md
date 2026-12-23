@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to carry out this plan task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** revision 2, 2026-12-22. Approved in principle by the owner on 2026-12-22 with four corrections, which this revision contains (section 14). That approval covers Tasks 1 to 3, which are done. The owner authorized Task 4 on 2026-12-23, without a match. Task 4 is done: both networks pass every gate. The owner approved the first match on 2026-12-23, and `h512_s8_a` was accepted against `s512_base` (section 13). Phase 25, under Synapse (#405), tracked in #575. It follows #563, whose challenger was rejected.
+**Status:** revision 2, 2026-12-22. Approved in principle by the owner on 2026-12-22 with four corrections, which this revision contains (section 14). That approval covers Tasks 1 to 3, which are done. The owner authorized Task 4 on 2026-12-23, without a match. Task 4 is done: both networks pass every gate. The owner approved the first match on 2026-12-23, and `h512_s8_a` was accepted against `s512_base`. The owner accepted the evidence on the same day: `h512_s8_a` is the research incumbent, and this plan is complete (section 13). Phase 25, under Synapse (#405), tracked in #575. It follows #563, whose challenger was rejected.
 
 **Goal:** Find out whether SCReLU, eight material-count output buckets, or both make a 512-wide network stronger than `s512_base`, with the width held constant.
 
@@ -291,7 +291,7 @@ Research advancement is not production qualification. Even an accepted network l
   - Task 3, done: four runs, noise 0.12, `h512_s8_a` and `h512_s1_a` nominated. Record: `docs/engineering/investigations/2026-12-22-h512-output-heads.md`.
   - Task 4, done: every gate passed for both networks, one native session, valid (method `19b4e890`, search results `9430ee23`, record section 13). The first match is prepared in `task4/match-1/`.
   - First match, done: accepted and valid, 637-532-782, LLR +3.703 recorded and +3.716 corrected (record section 14). The second match is not played, by the rule of section 6.
-- **Outstanding work and next action:** the owner's acceptance of the evidence and the decision about the research incumbent. After that the merge of #572 is a decision of its own.
+- **Outstanding work and next action:** none in this plan. `h512_s8_a` is the research incumbent since 2026-12-23. The merge of #572 and the production qualification are decisions of their own.
 - **Integrated verification and final review status:** the match evidence had one independent review of `5afc1be1` (Gemini Helium, high effort): nothing blocking or material, three minor findings, resolved. Task 4 had one independent review of `919324a3` (Gemini Helium, high effort): nothing blocking, one material finding in a match script and five minor ones, resolved. For the offline part, one independent review of `3fd0fbce` (Gemini Helium, high effort), nothing blocking and nothing material, seven minor findings resolved in the record.
 
 ## 14. What revision 2 changed

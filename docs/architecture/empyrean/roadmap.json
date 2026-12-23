@@ -1,6 +1,6 @@
 {
-  "as_of": "2026-12-22",
-  "sub": "Completed research, the completed first-generation milestone, the active work and future research that is not committed. Statuses as of 2026-12-22.",
+  "as_of": "2026-12-23",
+  "sub": "Completed research, the completed first-generation milestone, the active work and future research that is not committed. Statuses as of 2026-12-23.",
   "footer": "Classical remains the default evaluator. Empyrean I is an optional evaluator in Vex {{rel.tag}}, selected with EvalType=NNUE. The tactical gate and the peak-memory rule failed as registered and stay failed: the owner accepted the memory cost and the known tactical weaknesses ({{ap.m60}}, {{ap.src3}}) for optional use only, and did not approve the proposed replacement tactical thresholds. The Elo figures of the earlier matches are self-play against Classical and are not measurements against other engines. The V8 candidate was measured in three matches, one self-play and two against external engines, and those waive no failed gate. The decision for Empyrean I is final: optional, with Classical as the default. A later network needs its own decision. Nothing in the last column has a date, an issue or an owner.",
   "columns": [
     {
@@ -123,16 +123,23 @@
         {
           "text": "{{rm.562}} Qualification of the H=512 and reseeded H=256 networks (P1)",
           "head": "COMPLETED: s512_base ACCEPTED",
-          "detail": "Both candidates passed all Task 3 and 4 disqualifier gates (native pad512 width cost 1.0999x). At 5+0.05, 1 thread, Hash 16, s512_base beat Empyrean I 137-53-98 in 288 games (draw rate 0.3403, LLR 3.691 recorded and corrected, 201/201 adjudications confirmed, evaluator check PASS, pair variance ratio 1.0854). s512_base is the accepted competitive research incumbent, not released or production-qualified. s0a was not played under stopping condition 9 (not rejected).",
+          "detail": "Both candidates passed all Task 3 and 4 disqualifier gates (native pad512 width cost 1.0999x). At 5+0.05, 1 thread, Hash 16, s512_base beat Empyrean I 137-53-98 in 288 games (draw rate 0.3403, LLR 3.691 recorded and corrected, 201/201 adjudications confirmed, evaluator check PASS, pair variance ratio 1.0854). s512_base was the research incumbent until 2026-12-23. It is not released or production-qualified. s0a was not played under stopping condition 9 (not rejected).",
           "status": "done",
           "evidence": ["docs/engineering/investigations/2026-12-21-empyrean-candidate-qualification.md", "docs/engineering/investigations/2026-12-21-empyrean-candidate-qualification-data/task6-s512/match-summary.json"]
         },
         {
           "text": "{{rm.563}} VNUE v2 output head at H=256 (P2)",
           "head": "STAGE B DONE: REJECTED AGAINST s512_base",
-          "detail": "Stage A selected screlu_ob8 offline. Stage B added version 2 of the network format to the engine (open pull request) and passed every gate before the match. At 5+0.05, 1 thread, Hash 16, s_screlu_ob8 scored {{sb.wld}} (wins, losses, draws) against s512_base in {{sb.games}} games, and the test rejected a gain of 10 Elo (LLR {{sb.llr}} recorded, {{sb.llr_c}} corrected). s512_base stays the research incumbent. The networks differ in width and head at once, so the value of the head at equal width is unknown.",
+          "detail": "Stage A selected screlu_ob8 offline. Stage B added version 2 of the network format to the engine (open pull request) and passed every gate before the match. At 5+0.05, 1 thread, Hash 16, s_screlu_ob8 scored {{sb.wld}} (wins, losses, draws) against s512_base in {{sb.games}} games, and the test rejected a gain of 10 Elo (LLR {{sb.llr}} recorded, {{sb.llr_c}} corrected). The networks differ in width and head at once, so this match says nothing about the head at equal width.",
           "status": "measured",
           "evidence": ["docs/engineering/investigations/2026-12-21-vnue-v2-output-head.md", "docs/engineering/investigations/2026-12-21-vnue-v2-stage-b.md", "docs/engineering/investigations/2026-12-21-vnue-v2-output-head-data/stage-b/results/match/match-summary.json"]
+        },
+        {
+          "text": "{{rm.575}} Output heads at H=512",
+          "head": "DONE: h512_s8_a ACCEPTED, RESEARCH INCUMBENT",
+          "detail": "The head of {{rm.563}} at the width of s512_base. The offline rule nominated two networks, and both passed every engine check. At 5+0.05, 1 thread, Hash 16, h512_s8_a scored {{h5.wld}} (wins, losses, draws) against s512_base in {{h5.games}} games and was accepted (LLR {{h5.llr}} recorded, {{h5.llr_c}} corrected). The second network was not played and not rejected. Not released and not production-qualified. It needs version 2 of the network format, whose merge is decided separately.",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-22-h512-output-heads.md", "docs/engineering/investigations/2026-12-22-h512-output-heads-data/results/match-1/recomputed.json", "docs/engineering/investigations/2026-12-22-h512-output-heads-data/results/match-1/adjudication.json"]
         }
       ]
     },
