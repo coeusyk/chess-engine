@@ -393,3 +393,27 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 **Broke / Fixed:** Nothing broke. With only the mate-range guard of #287 removed, the whole class passes, in the old and in the corrected form, because the later rule against table cuts inside the principal variation (#267) also covers these cases. `SearcherTest.ttBoundRejectsMateRangeScoresOfBothSignsAcrossAllBounds` is the test that catches that removal.
 
 **Measurements:** With the guard and the #267 rule both removed, all five tests of the corrected class fail, and ply 109 fails on the mate distance (99,985 where the line gives 99,996), not on the depth. The pass rates in the protocol come from 2,500 simulated runs per point with the drift and variance of the policy's formula and the maximum of 8,000 games. At [0, 10] a true gain of 3, 5, 8 and 10 Elo is accepted in 17, 34, 67 and 84 percent of the runs, and at [-10, 0] a true loss of 3 and 5 Elo in 57 and 34 percent. A true effect of 0 is accepted in 5 percent of the gain tests.
+
+### [2026-12-23] Continuation history built as the first search candidate, order of quiet moves only
+
+**Built:** `feat/continuation-history` (`e6047930`), on top of the protocol branch. `QuietHistory` holds one bounded entry per pair of an earlier and a current move, and a quiet is ordered by its old history plus the entries for the opponent's last move and for the mover's own last move. `-Dvex.off=cont_hist` gives the search without it. No match was played.
+
+**Decisions Made:**
+
+- **One table for both offsets.** The opponent's move and the own move have different colours, so they never share an entry. Stockfish and Serendipity use the same idea. No code was taken from either.
+- **It lives inside `QuietHistory`.** The lifetime is the same (one game, cleared with it, one per search thread), so the UCI layer did not change. The first search that uses the table creates it. A history object that is replaced before a search costs nothing.
+- **A move after a null move, or near the root, has fewer earlier moves.** Those entries are neither read nor written. The root itself keeps its old order.
+- **The scoring path was rewritten once for speed.** The first version read the moving piece twice per quiet and computed keys with branches. The tree is identical and the cost with Empyrean I fell from 5.9 to 3.0 percent on an equal tree. What remains is two table reads per scored quiet.
+- **One best move besides the node counts was recaptured.** King and queen against king plays `f1b5` again at depth 8. Syzygy has both moves winning, and the pin has moved between the same moves many times. The candidate also emptied one of the two cases that the cut sweep of `UciInfoLineTest` needs. That test got a second position on the protocol branch, where it passes with develop's engine.
+
+**Broke / Fixed:** The registered bare-king endings looked worse at first: 12 against 17 bishop and knight mates of 25, and two-bishop mates four moves longer. Fresh positions with a rule fixed beforehand did not confirm it.
+
+**Measurements:**
+
+- Feature off: every info line of the 31 bench positions at depth 13 equals develop, with both evaluators. Context: both earlier moves were right at all 17,488,764 nodes checked against an independent record.
+- Nodes to depth 13 against develop: 0.931 with Classical and 0.996 with Empyrean I (geometric means 1.015 and 0.995).
+- Native Windows, 5 rounds: time to depth 13 is 1.012 with Classical and 1.018 with Empyrean I. On an equal tree the added work costs 4.2 and 3.0 percent.
+- Memory: 1,179,648 bytes per search thread, about 2 MB of heap with padding. Allocation per node is unchanged within the difference of the trees (11.5 and 11.9 bytes).
+- Known mates at 1,000,000 nodes, of 1,050: 730 and 731 with Classical, 771 and 769 with Empyrean I. No illegal move and no engine error. Three short mates are newly missed at that budget and four newly found. At 10,000,000 nodes the three are found at the same depth as on develop.
+- Fresh bare-king endings: two bishops 314 of 315 mates against 315 on develop, bishop and knight 46 of 75 against 50 (p = 0.56).
+- Diagnostic counts for later directions: at depth 4 and above, 35 percent of the nodes have no table move, but only 3 to 4 percent of those in the principal variation. Quiets that are neither the table move nor a killer make 5 to 6 percent of the cutoffs there, and they now stand about 13 percent earlier in the order.

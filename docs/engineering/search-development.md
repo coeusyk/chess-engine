@@ -105,5 +105,6 @@ Elo figures are self-play with Classical at 5+0.05 unless stated, with 95 percen
 | Reductions aware of the principal variation | #494 | none | failed mate tests | closed, the general idea is not rejected |
 | Reductions from quiet history | `archive/lmr-history-aware` | none | same mate one iteration later | never played, belongs to direction 1 |
 | Quiet history split by side | `archive/persistent-side-history-352` | none | mates lost in one test game | never played |
+| Continuation history, order of quiets only | `feat/continuation-history` | none yet | nodes to depth 13 0.931 with Classical and 0.996 with Empyrean I, 1.2 to 1.8 percent more time, no tactical regression found | prepared for the gain test |
 | Countermove heuristic | #476 | none | 1.0 percent fewer nodes | archived, continuation history covers it |
 | Longer thinking after a fail low | #521 | none | 17 changed decisions, about level | archived |
