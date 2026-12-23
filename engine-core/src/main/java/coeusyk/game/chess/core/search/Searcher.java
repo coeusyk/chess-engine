@@ -201,6 +201,7 @@ public class Searcher {
     private final boolean singularExtensionsEnabled;
     private final boolean correctionHistoryEnabled;
     private final boolean quietHistoryUpdatesEnabled;
+    private final boolean continuationHistoryEnabled;
     private final boolean quiescenceDeltaPruningEnabled;
     private final boolean quiescenceSeeEnabled;
     // The numerical search constants of #409, copied from EvalParams once at construction (production values unless
@@ -245,6 +246,10 @@ public class Searcher {
     // Quiet history may outlive this Searcher: the UCI layer injects a per-game table and clears it on ucinewgame.
     private QuietHistory quietHistory = new QuietHistory();
     private int[][] historyHeuristic = quietHistory.table();
+    // The continuation entries of quietHistory while a search runs with the feature on, else null.
+    private short[] continuation;
+    // The QuietHistory key of the move made at each ply of the current line, NO_MOVE for a null move.
+    private final int[] lineKeys = initLineKeys();
     private final int[][] quietsTried = new int[MAX_PLY][MAX_QUIETS_TRACKED];
     private final int[][] correctionHistory = new int[2][CORRECTION_HISTORY_SIZE];
     private final int[] staticEvalStack = new int[MAX_PLY + 2];
@@ -267,6 +272,12 @@ public class Searcher {
     private final int[][] moveListPool = new int[MOVE_LIST_POOL_SIZE][MOVE_BUFFER_SIZE];
     // Root search still uses ArrayList<Move> (called ~10x per game move; trivial cost).
     private final ArrayList<Move> rootMoveList = new ArrayList<>(128);
+
+    private static int[] initLineKeys() {
+        int[] keys = new int[MAX_PLY];
+        java.util.Arrays.fill(keys, QuietHistory.NO_MOVE);
+        return keys;
+    }
 
     private static int[][] initKillerMoves() {
         int[][] km = new int[MAX_PLY][2];
@@ -376,6 +387,7 @@ public class Searcher {
         this.singularExtensionsEnabled = switches.on(SearchSwitches.Feature.SINGULAR);
         this.correctionHistoryEnabled = switches.on(SearchSwitches.Feature.CORR_HIST);
         this.quietHistoryUpdatesEnabled = switches.on(SearchSwitches.Feature.QUIET_HIST);
+        this.continuationHistoryEnabled = switches.on(SearchSwitches.Feature.CONT_HIST);
         this.quiescenceDeltaPruningEnabled = switches.on(SearchSwitches.Feature.Q_DELTA);
         this.quiescenceSeeEnabled = switches.on(SearchSwitches.Feature.Q_SEE);
         this.partialRootResultEnabled = switches.on(SearchSwitches.Feature.PARTIAL_ROOT);
@@ -784,6 +796,7 @@ public class Searcher {
         searchStartNanos = System.nanoTime();
         transpositionTable.resetStats();
         java.util.Arrays.fill(staticEvalStack, 0);
+        continuation = continuationHistoryEnabled ? quietHistory.continuation() : null;
 
         // Tracks how many consecutive completed depths produced the same best move.
         // Used to scale the soft time limit: stable positions get a discount so the
@@ -1265,6 +1278,7 @@ public class Searcher {
             }
 
             if (ACCT) acctRootMakes++;
+            lineKeys[0] = QuietHistory.key(board.getPiece(move.startSquare), move.targetSquare);
             board.makeMove(move);
             evaluator.onMake(board, move.pack(), board.lastCapturedPiece());
             boolean fullWindowResearch = false;
@@ -1562,6 +1576,7 @@ public class Searcher {
                 sideToMoveInCheck, staticEval)) {
             int nullReduction = effectiveDepth > 6 ? 3 : 2;
             if (ACCT) acctNullMakes++;
+            lineKeys[ply] = QuietHistory.NO_MOVE;
             Board.NullMoveState nullMoveState = board.makeNullMove();
             evaluator.onMakeNull();
             int nullScore = -alphaBeta(
@@ -1598,8 +1613,12 @@ public class Searcher {
         int moveCount = MovesGenerator.generate(board, moves);
         int ttMoveInt = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
         int orderPly = Math.min(ply, MAX_PLY - 1);
+        // Read before any child is searched: the entries of the earlier plies belong to this line until it returns.
+        int onePlyBack = ply >= 1 ? lineKeys[ply - 1] : QuietHistory.NO_MOVE;
+        int twoPliesBack = ply >= 2 ? lineKeys[ply - 2] : QuietHistory.NO_MOVE;
         if (moveOrderingEnabled) {
-            moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic);
+            moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic,
+                    continuation, onePlyBack, twoPliesBack);
         }
 
         if (moveCount == 0) {
@@ -1705,6 +1724,7 @@ public class Searcher {
             }
 
             if (ACCT) acctAbMakes++;
+            lineKeys[ply] = QuietHistory.key(board.getPiece(Move.from(move)), Move.to(move));
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
 
@@ -1885,6 +1905,12 @@ public class Searcher {
                         updateHistory(move, board, depth);
                         for (int q = 0; q < quietsTriedCount; q++) {
                             quietHistory.penalize(board, quietsTriedAtPly[q], depth);
+                        }
+                    }
+                    if (continuation != null) {
+                        quietHistory.rewardContinuation(board, move, onePlyBack, twoPliesBack, depth);
+                        for (int q = 0; q < quietsTriedCount; q++) {
+                            quietHistory.penalizeContinuation(board, quietsTriedAtPly[q], onePlyBack, twoPliesBack, depth);
                         }
                     }
                 }
@@ -2167,6 +2193,7 @@ public class Searcher {
 
             searchedAlternative = true;
             if (ACCT) acctSingularMakes++;
+            lineKeys[ply] = QuietHistory.key(board.getPiece(Move.from(move)), Move.to(move));
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
             int score = -alphaBeta(
@@ -2226,6 +2253,10 @@ public class Searcher {
         int safeDepth = Math.max(0, Math.min(depth, MAX_PLY - 1));
         int safeMoveIndex = Math.max(0, Math.min(moveIndexOneBased, MAX_LEGAL_MOVES - 1));
         return lmrReductions[safeDepth][safeMoveIndex];
+    }
+
+    int[] lineKeysForTesting() {
+        return lineKeys;
     }
 
     /** Number of times a verified-singular TT move received its extra ply since the last search began. */

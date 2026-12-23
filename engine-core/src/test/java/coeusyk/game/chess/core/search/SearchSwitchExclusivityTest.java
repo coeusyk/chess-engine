@@ -52,6 +52,9 @@ class SearchSwitchExclusivityTest {
         active.put(Feature.CHECK_EXT, searcher.getCheckExtensionsAppliedForTesting() > 0);
         active.put(Feature.CORR_HIST, searcher.correctionHistoryWrittenForTesting());
         active.put(Feature.QUIET_HIST, written(quietHistory.table()));
+        active.put(Feature.CONT_HIST, quietHistory.continuationForTesting() != null
+                && java.util.stream.IntStream.range(0, quietHistory.continuation().length)
+                        .anyMatch(i -> quietHistory.continuation()[i] != 0));
         active.put(Feature.ASPIRATION, searcher.aspirationWindowsEnabledForTesting());
 
         // Gates, called with arguments for which production says yes.
