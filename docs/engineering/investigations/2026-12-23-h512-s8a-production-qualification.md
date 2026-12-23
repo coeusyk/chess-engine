@@ -1,19 +1,21 @@
-# Production qualification of h512_s8_a: stage 1, and why it fails
+# Production qualification of h512_s8_a: failed in stage 1 and stopped
 
 Date: 2026-12-23. Protocol: `docs/superpowers/plans/2026-12-23-h512-s8a-production-qualification.md`, frozen in `9a105098` before the first search. Tracking: #533 (tactical gate), #405 (Empyrean networks). Data and scripts: `2026-12-23-h512-s8a-production-qualification-data/`.
 
 The network is `h512_s8_a` (H=512, SCReLU, eight material buckets, SHA-256 `31adc06f...`), the research incumbent since #575. The engine is the jar `4d7e7a8d...`, which a clean build of develop at `bca0e4ae` reproduces.
+
+**Decision of the owner, 2026-12-23:** both failed verdicts are accepted and the production qualification is stopped. Stages 2, 3 and 4 are cancelled for this attempt. `h512_s8_a` stays the research incumbent, Empyrean I the released optional evaluator, and Classical the default.
 
 ## Summary
 
 - **Stage 1 fails for both levels, on two separate requirements.**
   - *Short mates.* The network misses two mates in 3 or less that Classical finds, and still misses them at 10,000,000 nodes: `mates-60` and `mirror-4`. The default level allows none. The optional level allows no severe miss, and `mates-60` is one: the network's move gives the forced win away.
   - *Played endgames.* The network keeps 6 of 9 won endings and Classical 8. The rule, the same for both levels, allows one fewer.
-- **The mates are a search interaction.** The harness, the test positions and the engine were checked first and are sound. Reverse futility pruning cuts the defender's first reply, because the network scores the defender too well there.
-- **The two mates are different problems.** `mates-60` is a zugzwang, where both evaluators have the wrong sign and the cut clears its margin by 10 to 15 centipawns when it matters. `mirror-4` is a quiet mating threat, where the network sees the mated side 11.5 pawns better than Classical does and the cut clears its margin by 532 to 815 centipawns. No margin fits both, and the two margin corrections tried in December were rejected.
+- **The mates are a search interaction.** The harness, the test positions and the engine were checked first and are sound. Observed: with reverse futility pruning switched off everywhere, both mates are found at once. Inferred: the rule cuts the defender's first reply, because the network scores the defender too well there. For `mates-60` a trace and an isolated intervention show this node for Empyrean I. For `mirror-4` neither exists, so its precise causal node is not established.
+- **The two mates are different problems.** `mates-60` is a zugzwang, where both evaluators have the wrong sign and the cut would clear its margin by 10 to 15 centipawns when it matters. `mirror-4` is a quiet mating threat, where the network sees the mated side 11.5 pawns better than Classical does and the cut would clear its margin by 532 to 815 centipawns. No margin fits both, and the two margin corrections tried in December were rejected.
 - **The endings are an evaluation limitation.** With a queen against a pawn or a rook the network wins no ground until the fifty-move rule takes the win away.
 - **One narrow search change is left untested,** a stricter zugzwang guard. The case for it is good for `mates-60`, weak for `mirror-4`, and there is none for the endings.
-- **Recommendation: stop the production qualification of this network.** No single correction removes both failures. The guard is worth a small investigation of its own later, for the benefit of any network, and not as a rescue of this one.
+- **No single correction removes both failures.** That was the reason to recommend the stop.
 
 ## Stage 1 verdicts
 
@@ -28,7 +30,17 @@ The network is `h512_s8_a` (H=512, SCReLU, eight material buckets, SHA-256 `31ad
 
 Speed, start-up, memory and growth belong to stage 2, which was not run. They are neither passed nor failed.
 
-The tactical gate in numbers, over the 1,069 positions that decide it (1,070 with the unreachable `mates-438`):
+**Why 1,069 positions but 1,049 mates.** The suite has 1,070 positions of two kinds:
+
+| | All | Diagnostic (`mates-438`) | Deciding |
+|---|---|---|---|
+| Positions with a known mate (1,000 from the Lichess list, 40 source mates, 10 mirrored) | 1,050 | 1 | **1,049** |
+| Positions with a best move and no labelled mate (Win at Chess) | 20 | 0 | 20 |
+| Together | 1,070 | 1 | **1,069** |
+
+All 1,069 decide the gate, because the rules on crashes, illegal moves and false mates apply to every position. Only the 1,049 with a known mate can be counted as found or missed, so they are the denominator of the mate figures. The 20 others are never counted there, not even the 6 of them in which both evaluators report a mate.
+
+The tactical gate in numbers:
 
 | | Classical | `h512_s8_a` |
 |---|---|---|
@@ -85,9 +97,18 @@ The questions of section 5 of the protocol, in their order (`diagnose.py`, `diag
 3. **Engine:** the search without the vector module is identical, `NnueDebug` reports no desync, and all 8 static scores along the mating lines equal the independent integer reference. No defect.
 4. **Search:** with reverse futility pruning switched off, both mates are found within 924 nodes. This is the class of both failures. Each is also found with check extensions off or quiescence delta pruning off, and `mates-60` with null move off.
 
-### The decisions that hide the mates
+### Which cuts hide the mates: observed, inferred, not verified
 
-The cut happens at the defender's first node after the mating move. The rule there (`Searcher.canApplyReverseFutility`) returns without searching a move when `static score - 80 * remaining depth >= beta`, up to a remaining depth of 6.
+| Statement | `mates-60` | `mirror-4` |
+|---|---|---|
+| With reverse futility off everywhere, the mate is found | observed | observed |
+| With null move off everywhere, the mate is found | observed | observed: it is not |
+| The defender's static score after the mating move | observed | observed |
+| The rule's condition holds at that node in the iterations below | inferred, from derived betas | inferred, from derived betas |
+| Null move cuts the node once reverse futility no longer does | inferred here, traced with Empyrean I | not claimed |
+| The cut at this one node is what hides the mate | not verified for `h512_s8_a`. Shown for Empyrean I, with a trace and with the rules off at this node alone | **not established**, for any network |
+
+The rule (`Searcher.canApplyReverseFutility`) returns without searching a move when `static score - 80 * remaining depth >= beta`, up to a remaining depth of 6. The table applies it to the defender's first node after the mating move:
 
 | Iteration | Remaining depth | Margin | `mates-60`: beta | clearance | `mirror-4`: beta | clearance |
 |---|---|---|---|---|---|---|
@@ -106,8 +127,8 @@ The defender's static score at that node:
 | `mates-60` after `c3c4` | +420 | +194 | mated in 2 |
 | `mirror-4` after `e2e4` | -636 | -1790 | mated in 1 |
 
-- **`mates-60`: two rules take turns.** Reverse futility cuts the node in iterations 2 to 5. From remaining depth 4 null move can cut it too, and it does so from iteration 6. This matches the switches: with reverse futility off, `c3c4` is the best move from iteration 3 and the mate is proven in iteration 5. With null move off, the mate appears in iteration 6, the first iteration in which reverse futility no longer clears its margin.
-- **`mirror-4`: one rule is enough.** Reverse futility cuts the node in every iteration up to 7. In iteration 8 the node is too deep for the rule, but that iteration does not finish within 10,000,000 nodes. With check extensions off, or with delta pruning off, iteration 8 finishes and finds the mate. `src-3` failed the same way with Empyrean I.
+- **`mates-60`: the readings fit two rules that take turns.** The condition of reverse futility holds in iterations 2 to 5 and fails from iteration 6, where null move can cut instead. The switches agree with that: with reverse futility off, `c3c4` is the best move from iteration 3 and the mate is proven in iteration 5. With null move off, the mate appears in iteration 6, the first iteration in which reverse futility no longer clears its margin. Either rule alone can therefore be off for the mate to be found.
+- **`mirror-4`: the readings fit one rule.** The condition holds in every iteration up to 7. In iteration 8 the node is too deep for the rule, but that iteration does not finish within 10,000,000 nodes. With check extensions off, or with delta pruning off, iteration 8 finishes and finds the mate. A cut at another node of the same line, or several together, would fit these observations too.
 
 The static scores are measured. The betas are derived from the iteration scores (`iterations.json`, read from repeats of the recorded searches that matched them exactly), because no trace of this network was recorded. The correction history can shift a static score by up to 32 centipawns, so the clearances of +10 and +15 are near zero rather than exact. The switches confirm the reading independently.
 
@@ -121,7 +142,7 @@ The static scores are measured. The betas are derived from the iteration scores 
 | Interventions at single nodes, 2026-12-19 | Switching the rule off at the one node of `mates-60` finds the mate, and so does switching null move off there | The cause is that node, not the tree around it |
 | Error rate of the cuts, 2026-12-19 | 7 of 1,534 sampled network cuts were wrong, 0 of 1,519 of Classical's. All seven had a clearance below 63 and were wrong by at most 50 centipawns. None hid a mate | The rule is slightly less reliable with a network, at the edge of its margin |
 | 63 centipawns more margin at every depth | **Rejected.** It found `mates-60` and `src-3`, cost 39 percent more nodes and lost a mate in 3 on held-out positions | It might find `mates-60` again. It cannot reach `mirror-4`, whose clearance is at least 532 |
-| The same at depths 1 and 2 only | **Rejected.** 16 percent more nodes, four mates in 3 lost, `mates-60` still missed | It cannot work here: the cuts that matter sit at depths 3 and 4 |
+| The same at depths 1 and 2 only | **Rejected.** 16 percent more nodes, four mates in 3 lost, `mates-60` still missed | It cannot be expected to work here: by the derived bounds, the cuts that matter sit at depths 3 and 4 |
 
 A uniform factor on the margins was never tried and has no basis. The network's static scores are not uniformly larger than Classical's.
 
@@ -132,7 +153,7 @@ A uniform factor on the margins was never tried and has no basis. The network's 
 **Its assumption fails, in two ways.** A search of all replies separates them. After the mating move every legal reply loses in both positions, 7 in `mates-60` and 9 in `mirror-4`. If the defender could pass instead, `mates-60` would no longer be mate in 2, while `mirror-4` would be mate in 1. The first is a zugzwang, the second a threat.
 
 - **"Passing would not be better than moving."** Reverse futility treats the static score as a floor for the side to move. In a zugzwang every move makes things worse, so no static score is a floor. That has nothing to do with NNUE: in `mates-60` Classical also scores the mated side as better, and Classical's own search cuts the same node by null move in iteration 5. Classical finds the mate because its score is lower by enough to miss the margin once, in iteration 4. The guard in the code asks only for one piece besides pawns, and the defender has one bishop.
-- **"The static score sees the danger."** In `mirror-4` the mating net is quiet and neither static score sees it. Classical's is far lower for the defender, low enough that the node is searched and the mate is found. The network's is not. This part does depend on the evaluator. The margin of 80 per ply was accepted with Classical and has never been tested against a network in games.
+- **"The static score sees the danger."** In `mirror-4` the mating net is quiet and neither static score sees it. Classical's is far lower for the defender, and with it the mate is found. That fits the rule not holding at this node for Classical, but it was not traced. This part does depend on the evaluator. The margin of 80 per ply was accepted with Classical and has never been tested against a network in games.
 
 ## One position or a general problem?
 
@@ -155,6 +176,8 @@ Such positions are harder for both evaluators in both sets. The extra weakness o
 
 ## Is there an intervention left?
 
+This section records the assessment made for the decision to stop. Nothing in it is approved or planned.
+
 | Idea | Status | Assessment |
 |---|---|---|
 | Wider margin, at any depth | rejected twice | closed. No constant covers clearances of 10 and of 815 |
@@ -167,38 +190,24 @@ Such positions are harder for both evaluators in both sets. The extra weakness o
 **The guard.** Reverse futility and null move would need more than a single minor piece on the side to move. Today one piece of any kind is enough. It is a condition on the node, it has no constant to tune, and it would apply on the network path only, so Classical's search would stay as it is.
 
 - **For `mates-60` the case is good.** It is a zugzwang, both rules cut the same node, and the guard switches both off there.
-- **For `mirror-4` the case is weak.** The defender is not in zugzwang. The guard would apply because of the material alone. The mate is found when the rule is off everywhere, and whether it is found with the rule off at such nodes only is not known.
+- **For `mirror-4` the case is weak.** The defender is not in zugzwang. The guard would apply because of the material alone. The mate is found when the rule is off everywhere. Whether it is found with the rule off at such nodes only is not known.
 - **The cost is probably small in ordinary play and unknown in endings.** In the sample of 1,534 network cuts, 47 (3 percent) came from positions with at most one minor piece on each side and no rook or queen.
 - **The risk is fitting to known positions.** The first margin correction found two of the known mates, and both corrections then lost other short mates on new positions.
 
-## Recommendation
+## Why the qualification stops
 
-**Stop the production qualification of `h512_s8_a`.** It stays the research incumbent, and stage 2 is not run.
+- **Two independent requirements fail, and both block even optional use.** A search change could remove one of them at best. The endings would need a second change.
+- **Rescuing this network would mean two changes, each with its own validation,** a match to show that the changed search is not weaker, and then the whole qualification again on a new engine. Both margin corrections of December failed on positions they had not seen, although they were derived from an independent sample and not from the known failures.
+- **Stage 2 could not have helped.** No speed or memory result changes a verdict that already fails. The speed, start-up and memory of this network against Classical stay unmeasured.
 
-- **Two independent requirements fail, and both block even optional use.** The guard could remove one of them at best. The endings would need a second change, for example letting Classical score more endings, which has not been designed or tested for this network.
-- **Rescuing it would mean two changes made for known positions,** each with its own validation, a match to show that the changed search is not weaker, and then the whole qualification again on a new engine. Both margin corrections of December failed on positions they had not seen, although they were derived from an independent sample and not from the known failures.
-- **Stage 2 cannot help.** No speed or memory result changes a verdict that already fails.
-
-**What is worth keeping from this:**
-
-1. **The zugzwang guard as an ordinary search question, separate from this network.** `mates-60` will probably stop the next candidate too, because all 19 networks score that node the wrong way. Proposed limits, if it is ever approved:
-   - One change, on the network path only, with no constant and no second variant. Classical's bench stays at 4,393,349 nodes, and the network's grows by at most 5 percent from 4,664,323.
-   - On new positions that no experiment has used, it finds at least as many mates as today's search and loses no mate in 3 or less. This rule rejected both earlier corrections and is not relaxed. About 10,000 positions of the existing order are left, less any that a later training or validation set contains.
-   - `mates-60` must be found. `mirror-4` is reported and does not decide, because the guard has no reason to help there.
-   - If any of this fails, the idea is closed. If it passes, a match with its own approval decides on the merge.
-2. **An earlier check for the next network.** The tactical gate took 4 minutes here and the played endgames about 35. Both can run before a match is played, so that a network with these failures is known before hours of games are spent on it.
-
-**The alternative** is the bounded investigation now, together with one of the endings. It is only reasonable if this network in particular has to reach production.
-
-Changing a requirement is not proposed.
+No requirement was changed, and none is proposed to be changed. What the engine could take over from the evaluator, and in which order the next network should be checked, is a separate question.
 
 ## Limits
 
 - The suite's failures were known before this assessment, and the shared property was found by looking at them. It is a reason for a test, not a result.
-- The betas are derived, as stated above. No new trace was made.
-- That the one node is the cause was shown for `mates-60` with Empyrean I, by switching the rules off there alone. For `h512_s8_a` the rules were only switched off everywhere. For `mirror-4` the node is therefore inferred from the clearances and from the iteration in which the mate appears.
+- The betas are derived, as stated above. No trace of `h512_s8_a` exists, and no rule was switched off at a single node with this network. The table of observed, inferred and unverified statements says what follows from that.
+- The frozen plan says that the source of the mate list is no longer on disk and that its hash cannot be checked. That was wrong. The source is `stage1.csv` of the dataset `stage1-lichess-ladder-1p3m` (SHA-256 `52ce9117...`). The rule of `pick9.py` applied to it gives the list with its registered hash `4074329b...`, and the suite used here equals its first 1,000 rows.
 - Whether these misses cost games is not known. The network has not played Classical.
-- The independent review of the qualification evidence is still open. It was planned for after stage 2.
 - The endgame suite is small, 9 wins and 9 draws, and each position is played once. The verdict follows the frozen rule. It does not measure how often such endings are lost in games.
 
 ## Records

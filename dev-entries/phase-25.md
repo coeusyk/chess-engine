@@ -22,7 +22,7 @@ The entries dated 2026-12-18 to 2026-12-21 below were written in `dev-entries/mi
 - #562, qualification of the H=512 and the reseeded H=256 network against Empyrean I (completed 2026-12-21; `s512_base` accepted against Empyrean I, and the research incumbent until 2026-12-23; `s0a` not played under stopping condition 9). Plan: `docs/superpowers/plans/2026-12-21-empyrean-candidate-qualification.md`.
 - #563, the VNUE v2 output head (completed 2026-12-22: `s_screlu_ob8` rejected against `s512_base`; the engine change #572 was left unmerged, because no accepted network needed version 2 of the format. On 2026-12-23 it was merged for `h512_s8_a`, as `bca0e4ae`). Plan: `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`.
 - #575, the output heads at H=512, a 2 x 2 comparison of activation and material buckets with the width held constant (completed 2026-12-23: `h512_s8_a` accepted against `s512_base` and **the research incumbent**; `s512_base` is the previous accepted reference; `h512_s1_a` is qualified and unplayed, not rejected). None of these networks is released or qualified for production. Plan: `docs/superpowers/plans/2026-12-22-h512-output-heads.md`.
-- Production qualification of `h512_s8_a` against Classical, with separate requirements for optional distribution and for a default (stage 1 failed for both levels on 2026-12-23, on two short mates and the played endgames; stage 2, native speed and memory, is held and not run; matches and packaging are not approved). Plan: `docs/superpowers/plans/2026-12-23-h512-s8a-production-qualification.md`.
+- Production qualification of `h512_s8_a` against Classical, with separate requirements for optional distribution and for a default (**stopped on 2026-12-23**: stage 1 failed for both levels, on two short mates and the played endgames; stages 2, 3 and 4 cancelled for this attempt). Plan: `docs/superpowers/plans/2026-12-23-h512-s8a-production-qualification.md`.
 
 **Boundaries.** The approvals stay as they are in the three plans. Opening the phase authorizes no training, match or release.
 
@@ -691,10 +691,10 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 **Decisions Made:**
 - **The verdict is a failure for optional use and for the default.** The network still misses `mates-60` and `mirror-4` at 10,000,000 nodes, and in `mates-60` its move gives the forced win away. It keeps 6 of 9 won endings where Classical keeps 8, and the rule allows one fewer.
 - **The owner accepted the tactical failure for both levels and held stage 2.** Speed and memory are therefore not measured.
-- **The mates are a search interaction, not a defect.** Reverse futility pruning is implemented as intended. Its assumption, that the static score is a floor for the side to move, fails in a zugzwang (`mates-60`, for both evaluators) and where the network does not see a mating threat (`mirror-4`).
-- **No margin or depth limit is proposed again.** The cuts clear their margin by 10 to 15 centipawns in one position and by 532 to 815 in the other. Two margin corrections and one depth limit were rejected in December.
+- **The mates are a search interaction, not a defect.** Observed: with reverse futility pruning off everywhere both are found. Inferred: the rule cuts the defender's first reply, because its assumption, that the static score is a floor for the side to move, fails in a zugzwang (`mates-60`, for both evaluators) and in front of a mating threat the network does not see (`mirror-4`). The causal node is shown for `mates-60` with Empyrean I only. For `mirror-4` it is not established.
+- **No margin or depth limit is proposed again.** By the derived bounds the cuts clear their margin by 10 to 15 centipawns in one position and by 532 to 815 in the other. Two margin corrections and one depth limit were rejected in December.
 - **A stricter zugzwang guard is the only narrow idea left untested.** It has a reason for `mates-60` only and none for the endings.
-- **Recommended: stop the production qualification of this network** and keep it as the research incumbent. The owner has not decided this yet.
+- **Recommended: stop the production qualification of this network** and keep it as the research incumbent. Decided so in the next entry.
 - **Recommended for the next network:** run the tactical gate and the played endgames before a match. Together they took about 40 minutes.
 
 **Broke / Fixed:** the first version of the endgame replay could not see an accumulator desync, because its driver drops the engine's log. It was replaced before its result was used. The original file of the mate suite was gone from disk, was rebuilt from committed records and agrees with them on all 1,070 positions.
@@ -705,3 +705,18 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 - Four threads: no error, illegal move or desync in 50 searches of 5 seconds (87,234,901 nodes).
 - Static score of the defender after the mating move, network against Classical: +420 against +194 in `mates-60`, -636 against -1790 in `mirror-4`. All 19 networks scored at the `mates-60` node in December gave the mated side the better game (+113 to +443).
 - Full record: `docs/engineering/investigations/2026-12-23-h512-s8a-production-qualification.md`.
+
+### [2026-12-23] The production qualification of `h512_s8_a` is stopped (Synapse #405 / #533 / #577)
+
+**Built:** nothing in the engine. The record of the qualification was completed and reviewed.
+
+**Decisions Made:**
+- **The owner accepted both failed verdicts,** for optional distribution and for the default, and stopped this qualification. Stages 2 (native speed and memory), 3 (matches) and 4 (packaging) are cancelled for this attempt.
+- **Unchanged:** `h512_s8_a` is the research incumbent, Empyrean I the released optional evaluator, Classical the default. The requirements stay as frozen, including the memory limit of 30.52 MiB.
+- **Speed, start-up and memory of this network against Classical are unmeasured.** They neither passed nor failed.
+
+**Broke / Fixed:**
+- The first version of the record stated the pruning cut in `mirror-4` as a fact. It is inferred from derived bounds, and no trace or isolated intervention exists for it. The record now separates observed, inferred and unverified statements.
+- The frozen plan said that the source of the mate list was gone. It is on disk, and the list was regenerated from it with its registered hash.
+
+**Measurements:** none new. 1,069 positions decide the tactical gate: 1,049 with a known mate, which are the denominator of the mate figures, and 20 with only a best move, which count for correctness.
