@@ -6,6 +6,7 @@ import coeusyk.game.chess.core.eval.nnue.NnueEvaluator;
 import coeusyk.game.chess.core.eval.nnue.NnueNetwork;
 import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.models.Move;
+import coeusyk.game.chess.core.models.Piece;
 import coeusyk.game.chess.core.movegen.MovesGenerator;
 import coeusyk.game.chess.core.search.SearchSwitches.Feature;
 import org.junit.jupiter.api.Disabled;
@@ -303,6 +304,30 @@ class UnprovenMateScoreTest {
         }
     }
 
+    /**
+     * The guard on the best score, through the real {@code alphaBeta}. Black's four pawn moves are tried first and each
+     * allows a mate in one. The six rook moves come after them, are quiet and reducible, and only Rg8-b8 stops the mate.
+     * The window is a null window at the static value, so the rule would skip every rook move. White has only pawns, so
+     * reverse futility and null move pruning cannot end a reply before it finds the mate. Without the guard the node
+     * claims to be mated.
+     */
+    @Test
+    void lateQuietsAreSearchedWhileEveryMoveBeforeThemWasMated() {
+        String fen = "k5r1/2P3pp/KP6/8/8/8/8/8 b - - 0 1";
+        int[] moves = new int[256];
+        assertEquals(10, MovesGenerator.generate(board(fen), moves));
+        // No capture, no killer and no history at this node, so the moves are tried in the order they are generated.
+        for (int i = 0; i < 4; i++) {
+            assertEquals(Piece.Pawn, Piece.type(board(fen).getPiece(Move.from(moves[i]))));
+        }
+        assertEquals(1, movesThatAvoidMateAtOnce(board(fen)));
+        for (String evaluator : List.of("CLASSICAL", "EMPYREAN_1")) {
+            int alpha = newEvaluator(evaluator, fen).evaluate(board(fen));
+            int score = search(evaluator, fen, 3, alpha, alpha + 1);
+            assertTrue(score > -MATE_RANGE, () -> evaluator + " returns " + score + ", Rg8-b8 avoids the mate");
+        }
+    }
+
     /** The recorded windows of #495, searched at the depths this rule acts at, with the two rules of #495 off. */
     @Test
     void noMatedScoreComesFromSkippedLateQuiets() {
@@ -431,11 +456,15 @@ class UnprovenMateScoreTest {
 
     private static Searcher searcher(Node node, SearchSwitches switches) {
         Searcher searcher = new Searcher(true, true, true, true, true, true, switches);
-        EvaluatorStrategy evaluator = node.evaluator().equals("CLASSICAL") ? new ClassicalEvaluator()
-                : new NnueEvaluator(Network.EMPYREAN_1);
-        searcher.setEvaluatorStrategy(evaluator);
-        evaluator.reset(board(node.fen()));
+        searcher.setEvaluatorStrategy(newEvaluator(node.evaluator(), node.fen()));
         return searcher;
+    }
+
+    private static EvaluatorStrategy newEvaluator(String name, String fen) {
+        EvaluatorStrategy evaluator = name.equals("CLASSICAL") ? new ClassicalEvaluator()
+                : new NnueEvaluator(Network.EMPYREAN_1);
+        evaluator.reset(board(fen));
+        return evaluator;
     }
 
     private static int alphaBeta(Searcher searcher, Board board, Node node) {
