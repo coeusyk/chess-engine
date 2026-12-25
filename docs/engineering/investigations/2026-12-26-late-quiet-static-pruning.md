@@ -1,0 +1,119 @@
+# Late quiet pruning on the static value: built, screened and timed, not matched
+
+Date: 2026-12-26. Baseline: develop `722c336a`. Candidate: `feat/late-quiet-static-pruning`. The rule was built, screened and timed at `3bf982ed` and reviewed at `154b99d1`. Later commits fix a parameter that acted with reductions off (`e4a24a47`), recapture three pins of the shape of the tree (`d1cb8ece`) and add a test of the guard against mated scores (`3db69eb3`).
+
+**Status at the time of writing: not accepted and not ready for a match.** The later commits have not run on the shared host. Their parity, tests and suites are listed under [Open](#open). No game was played, and nothing here measures playing strength.
+
+## The rule
+
+At a node outside the principal variation, a quiet move that late move reductions would reduce (depth 3 or more, move index 4 or more, not a killer or the table move, the node not in check, the move not checking) is skipped before it is made when
+
+```
+staticEval + 40 * max(0, depth - 1 - reduction) <= alpha
+```
+
+It is also off for a side with only pawns, with alpha at a mate or tablebase score, and while every searched move of the node has a mated score. Skipped moves count for the move index. Switch: `-Dvex.off=late_quiet_static`. The switch `lmr` turns reductions off and leaves this rule on. No reduction is taken then, so the margin covers all of `depth - 1`.
+
+The reduced search keeps at least one ply (`reducedDepth = max(1, childDepth - reduction)`), and the margin does not: it is 0 when the reduction takes the whole depth, which at depth 3 it does for every reducible move. The code keeps this form because it is the one that was reviewed, screened and timed.
+
+The neighbouring rules stay. Futility pruning acts at depth 1 and 2, and this rule from depth 3. Late move pruning overlaps at depth 3 only and acts whatever the static value. Internal iterative reduction, built on another branch, acts on a large part of the same nodes. Each is measured against develop, and their effects are not expected to add up.
+
+## The margin
+
+The form is that of the patch in the [external review of 2026-12-25](2026-12-25-external-research-review.md), section 3, with no other value tried. That review found that the margin does not change the number of saved calls: the saving is the same with 0, 40 and 400 cp per ply, and about 78 percent of the skips have no ply left. The margin does matter for what is skipped. Recomputed from the review's 14,678 audit records (Empyrean I, zero-window labels, unweighted record counts), skipped moves that the audit search finds raising alpha:
+
+| Node depth | Without the margin | With 40 cp per ply |
+|---|---|---|
+| 3 to 4 | 34 of 2,744 | 34 of 2,726 |
+| 5 to 7 | 14 of 4,083 | 2 of 3,602 |
+| 8 and more | 10 of 4,225 | 1 of 2,846 |
+
+The counts are small and the labels come from zero-window searches, which the review itself calls noisy.
+
+## Why the time falls while the counted nodes hardly change
+
+The `nodes` an engine reports are not the calls it makes. `alphaBeta` increments the node count only after the draw checks, the handoff to quiescence at depth 0, the table cut, the tablebase probe, reverse futility pruning, razoring and the null move have all failed to return. Quiescence calls are counted apart and are not in `nodes`. A child that reverse futility pruning cuts has been made on the board, reported to the evaluator, tested for check, looked up in the table, evaluated and checked for a legal move, and it is in no reported figure.
+
+The rule skips such a move before it is made. A parent whose static value is not above alpha mostly has children whose static value is well above their beta, and reverse futility pruning would have cut them at once. So the rule mainly removes calls that were never counted. The call counts of an instrumented build whose lines are identical to the candidate's on all 71 positions show this (`calls.tsv`):
+
+| Set | Search calls | Returns by reverse futility pruning | Reported nodes |
+|---|---|---|---|
+| 31 bench positions, depth 13, Classical | 23,882,976 to 20,223,026 (-15%) | 6,783,935 to 2,759,413 (-59%) | 4,393,349 to 4,465,734 (+1.6%) |
+| 31 bench positions, depth 13, Empyrean I | 24,467,413 to 20,929,609 (-14%) | 7,504,375 to 3,008,321 (-60%) | 4,511,289 to 4,301,040 (-4.7%) |
+| 40 middlegame positions, depth 12, Classical | 18,863,616 to 14,560,221 (-23%) | 5,574,256 to 1,950,435 (-65%) | 3,260,258 to 3,033,935 (-6.9%) |
+| 40 middlegame positions, depth 12, Empyrean I | 33,935,791 to 17,472,999 (-49%) | 6,764,466 to 3,006,820 (-56%) | 4,451,825 to 4,071,725 (-8.5%) |
+
+On the bench the fall in reverse futility returns (4.0 and 4.5 million) is larger than the net fall in calls (3.7 and 3.5 million), because the changed tree makes some other kinds of call more often. The geometric means of the per position call ratios are 0.90, 0.88, 0.77 and 0.73 in the order of the table. The middlegame figure with Empyrean I also loses 5.5 million handoffs to quiescence and 6.8 million quiescence calls, so there the saving is not only cheap cuts.
+
+The consequence for reading other figures: nodes per second rises (1.09 with Classical and 1.11 with Empyrean I in the timed session) because there are fewer uncounted calls for each counted node. It is not faster code, and the two builds do not search the same tree. A saved call with Empyrean I also saves a network evaluation, which fits the larger time saving with that evaluator. The cost of each kind of call was not measured.
+
+## Parity
+
+On the build of `3bf982ed` (`parity.txt`), lines compared without their time fields:
+
+- Key off: develop's move, score, node count and line on the 31 bench positions at depth 13, with Classical and Empyrean I.
+- Key on: the lines of a build of the review's patch on those 31 positions and on 40 middlegame positions at depth 12, with both evaluators. The same 71 lines as the instrumented prototype used for the call counts.
+
+## Screen
+
+1,070 positions with 1,050 known mates at 1,000,000 nodes, one thread, Hash 64 (`screen-summary.txt`, changed positions in `screen-changed-mates.tsv`). The develop side is the run made for the internal iterative reduction screen with the same jar.
+
+| | Classical | Empyrean I |
+|---|---|---|
+| Known mates found, develop and rule | 730 and 729 | 771 and 771 |
+| Lost and gained, exact paired sign test | 10 and 9, p = 1.0 | 11 and 11, p = 1.0 |
+| Mates in 3 or less found, of 586 | 554 and 552 | 559 and 559 |
+| Mate lines that reach the mate, develop and rule | 574 and 574 | 589 and 589 |
+| Mate lines cut short | 162 and 161 | 188 and 188 |
+| Illegal moves, errors | none | none |
+
+One claim is shorter than the known mate, `mates-670` (4 against 5) with Classical, and develop makes the same claim. It is the defect of #495 and not caused by this rule.
+
+The two mates in 3 that the rule newly misses at 1,000,000 nodes are `mates-287` and `mates-354`, both with Classical. They were searched again at 10,000,000 nodes (`recheck-10m.jsonl`), and both have verified lines:
+
+| Position | Develop | With the rule |
+|---|---|---|
+| `mates-287` | mate in 4 at depth 7 | mate in 4 at depth 7 |
+| `mates-354` | mate in 4 at depth 5 | mate in 3 at depth 6, the shortest |
+
+In both positions the mover is already far ahead on the static value (+1746 and +2435 cp). A likely reason for the later discovery is that alpha rises above that value once a large gain is found, and quiet moves that set up the mate are then skipped. That was not traced.
+
+## Cost
+
+Native Windows, one quiet host, 7 rounds with the order of the builds rotated, `--bench` at depth 13 over 31 positions. The same session timed the internal iterative reduction candidate, so its rows are in the raw files too (`cost-classical/`, `cost-empyrean/`). Develop jar `e0ebee3c`, rule jar `c4e35470` built natively from `3bf982ed`.
+
+| | Classical | Empyrean I |
+|---|---|---|
+| Time, rule over develop, median of 7 rounds | 0.934 | 0.860 |
+| Range of the rounds | 0.917 to 0.947 | 0.844 to 0.874 |
+| Median time, develop and rule | 8,793 and 8,200 ms | 10,039 and 8,605 ms |
+| Reported nodes, develop and rule | 4,393,349 and 4,465,734 | 4,511,289 and 4,301,040 |
+
+The review asked for this measurement before any match: a ratio with Empyrean I that is not below 0.95 would have left a match nothing to measure. The ratio is 0.860. The regression gate reports a pass, and it is advisory for a change that alters the tree on purpose.
+
+## Review and CI
+
+An independent review of `154b99d1` found nothing blocking.
+
+- **The guard against mated scores was held only by a gate test.** With the guard removed, the searches from real positions still passed, because their replies fail high before they find the mate. `3db69eb3` adds a position where the four pawn moves tried first allow a mate in one and the only defence is a later rook move, and White has only pawns, so neither reverse futility pruning nor the null move can end a reply early. It has not run yet.
+- **The margin has no floor of one ply.** Kept, and stated above and in the Javadoc.
+- **The tablebase window is tested on alpha only.** Outside the principal variation beta is alpha + 1, so this differs from the two-sided test at one value of alpha, 99,615. Tablebase scores are returned as plus or minus 99,744 without adjustment for the ply, so none takes that value. Unchanged.
+- **Singularity verification searches and the fifty-move horizon are not excluded.** Late move pruning and futility pruning do not exclude them either. A quiet move that would force a fifty-move draw can be skipped when the static value is far below alpha. Unchanged, and not measured.
+
+CI on `154b99d1` ran 1,063 engine-core tests with 4 failures and 15 skipped, none of them a mate assertion, and did not reach engine-uci.
+
+- Three failures pin the shape of the tree and are recaptured in `d1cb8ece`: four of the five node counts of `NodeCountRegressionTest` with two of their scores, one node count in `SearchSwitchEffectTest`, and the best move of `SearchRegressionTest` E5, from a2a6 to a2e2. After a2e2 neither the rook nor the pawn can be taken and Black is not stalemated, so White keeps rook and pawn against a bare king.
+- The fourth was a fault in the build: `LMR_LOG_DIVISOR_X100` changed a search with `lmr` off, because the rule still read the reduction table. `e4a24a47` takes no reduction then. With `lmr` on, which is production, nothing changes.
+
+## What the numbers do not show
+
+- **Parity** shows that the trees are the intended ones. It says nothing about whether they are better.
+- **Call counts and node counts** are not strength. Fixed-depth node counts have pointed the wrong way in this engine before.
+- **The mate screen** is a weak test of this rule, because most solutions run through checks, which the rule never skips. It does not test quiet defences, fortresses or zugzwang with pieces on the board. A build of the rule without its guards took 55 percent more nodes on one zugzwang position (report of the review, not repeated here).
+- **The time to depth** is one host, one session, one thread, one depth and 31 positions. It does not predict Elo, and it does not cover long time controls or several threads.
+- **The margin table** is one evaluator, zero-window labels and small counts.
+- **The recheck** is two positions.
+
+## Open
+
+To run on the shared host, in this order: compile and the affected tests, parity of the final commit against the screened build on the 71 positions with both evaluators, the new guard test as it is and with the guard removed, the full engine-core and engine-uci suites, and the depth reached and move agreement at 1,000,000 nodes on the 40 middlegame positions. The raw outputs of the screen and the scripts are kept outside the repository. A gain match has not been authorized.

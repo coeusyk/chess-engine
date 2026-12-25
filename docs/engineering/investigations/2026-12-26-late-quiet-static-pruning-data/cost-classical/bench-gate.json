@@ -1,0 +1,21 @@
+{
+  "rounds": 7,
+  "ratios": [
+    0.935,
+    0.947,
+    0.93,
+    0.937,
+    0.93,
+    0.917,
+    0.934
+  ],
+  "median_time_ratio": 0.9336,
+  "nodes": {
+    "develop-722c336a": 4393349,
+    "late-quiet": 4465734
+  },
+  "same_nodes": false,
+  "nps_ratio": 1.09,
+  "verdict": "PASS",
+  "reasons": []
+}
