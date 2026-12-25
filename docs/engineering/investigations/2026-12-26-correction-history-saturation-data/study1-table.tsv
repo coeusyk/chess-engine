@@ -1,0 +1,128 @@
+evaluator	counter	count
+classical	first_limit_after 1	29397
+classical	first_limit_after 2-3	27952
+classical	first_limit_after 4-7	17264
+classical	first_limit_after 8+	11015
+classical	full_flip_in_one_write	11131
+classical	limit_to_opposite_limit	154377
+classical	read_from_entry_that_hit_both_limits	3647473
+classical	read_never_written	1186838
+classical	read_other_pawn_union	360870
+classical	read_partial	3216329
+classical	read_same_union_other_colours	146419
+classical	read_sat_by_writer d=1 b=0	8643
+classical	read_sat_by_writer d=1 b=1	1396437
+classical	read_sat_by_writer d=1 b=2	257187
+classical	read_sat_by_writer d=2 b=0	6234
+classical	read_sat_by_writer d=2 b=1	909441
+classical	read_sat_by_writer d=2 b=2	330210
+classical	read_sat_by_writer d=3-4 b=0	9277
+classical	read_sat_by_writer d=3-4 b=1	1060068
+classical	read_sat_by_writer d=3-4 b=2	369928
+classical	read_sat_by_writer d=5-7 b=0	7723
+classical	read_sat_by_writer d=5-7 b=1	354821
+classical	read_sat_by_writer d=5-7 b=2	149998
+classical	read_sat_by_writer d=8+ b=0	5856
+classical	read_sat_by_writer d=8+ b=1	95892
+classical	read_sat_by_writer d=8+ b=2	74627
+classical	read_saturated	5036342
+classical	read_saturated_after_opposite_limit	2255518
+classical	read_zero	1192112
+classical	reads	9444783
+classical	to_limit d=1 b=0	315
+classical	to_limit d=1 b=0 mate	7
+classical	to_limit d=1 b=1	101977
+classical	to_limit d=1 b=1 mate	855
+classical	to_limit d=1 b=2	17565
+classical	to_limit d=1 b=2 mate	57
+classical	to_limit d=2 b=0	277
+classical	to_limit d=2 b=1	73018
+classical	to_limit d=2 b=1 mate	268
+classical	to_limit d=2 b=2	35900
+classical	to_limit d=2 b=2 mate	21
+classical	to_limit d=3-4 b=0	453
+classical	to_limit d=3-4 b=0 mate	1
+classical	to_limit d=3-4 b=1	54969
+classical	to_limit d=3-4 b=1 mate	172
+classical	to_limit d=3-4 b=2	36356
+classical	to_limit d=3-4 b=2 mate	4
+classical	to_limit d=5-7 b=0	430
+classical	to_limit d=5-7 b=1	16182
+classical	to_limit d=5-7 b=1 mate	28
+classical	to_limit d=5-7 b=2	10655
+classical	to_limit d=5-7 b=2 mate	1
+classical	to_limit d=8+ b=0	153
+classical	to_limit d=8+ b=1	3339
+classical	to_limit d=8+ b=1 mate	2
+classical	to_limit d=8+ b=2	1102
+classical	writes	3491478
+classical	writes_bound_0	24839
+classical	writes_bound_1	2299650
+classical	writes_bound_2	1166989
+classical	writes_mate	10068
+classical	writes_noisy_best	1053845
+classical	writes_without_direction	1674015
+empyrean	first_limit_after 1	19447
+empyrean	first_limit_after 2-3	24634
+empyrean	first_limit_after 4-7	17831
+empyrean	first_limit_after 8+	12194
+empyrean	full_flip_in_one_write	17167
+empyrean	limit_to_opposite_limit	216040
+empyrean	read_from_entry_that_hit_both_limits	4713477
+empyrean	read_never_written	1308913
+empyrean	read_other_pawn_union	392385
+empyrean	read_partial	3962314
+empyrean	read_same_union_other_colours	185853
+empyrean	read_sat_by_writer d=1 b=0	8893
+empyrean	read_sat_by_writer d=1 b=1	1219712
+empyrean	read_sat_by_writer d=1 b=2	296264
+empyrean	read_sat_by_writer d=2 b=0	7317
+empyrean	read_sat_by_writer d=2 b=1	890714
+empyrean	read_sat_by_writer d=2 b=2	372767
+empyrean	read_sat_by_writer d=3-4 b=0	9334
+empyrean	read_sat_by_writer d=3-4 b=1	1047073
+empyrean	read_sat_by_writer d=3-4 b=2	362242
+empyrean	read_sat_by_writer d=5-7 b=0	8470
+empyrean	read_sat_by_writer d=5-7 b=1	437018
+empyrean	read_sat_by_writer d=5-7 b=2	166615
+empyrean	read_sat_by_writer d=8+ b=0	6247
+empyrean	read_sat_by_writer d=8+ b=1	117387
+empyrean	read_sat_by_writer d=8+ b=2	78104
+empyrean	read_saturated	5028157
+empyrean	read_saturated_after_opposite_limit	2875516
+empyrean	read_zero	1315339
+empyrean	reads	10305810
+empyrean	to_limit d=1 b=0	289
+empyrean	to_limit d=1 b=0 mate	6
+empyrean	to_limit d=1 b=1	82379
+empyrean	to_limit d=1 b=1 mate	1165
+empyrean	to_limit d=1 b=2	38834
+empyrean	to_limit d=1 b=2 mate	209
+empyrean	to_limit d=2 b=0	298
+empyrean	to_limit d=2 b=0 mate	1
+empyrean	to_limit d=2 b=1	63849
+empyrean	to_limit d=2 b=1 mate	407
+empyrean	to_limit d=2 b=2	52643
+empyrean	to_limit d=2 b=2 mate	37
+empyrean	to_limit d=3-4 b=0	558
+empyrean	to_limit d=3-4 b=1	62107
+empyrean	to_limit d=3-4 b=1 mate	276
+empyrean	to_limit d=3-4 b=2	45694
+empyrean	to_limit d=3-4 b=2 mate	16
+empyrean	to_limit d=5-7 b=0	467
+empyrean	to_limit d=5-7 b=0 mate	1
+empyrean	to_limit d=5-7 b=1	22227
+empyrean	to_limit d=5-7 b=1 mate	52
+empyrean	to_limit d=5-7 b=2	15986
+empyrean	to_limit d=5-7 b=2 mate	3
+empyrean	to_limit d=8+ b=0	249
+empyrean	to_limit d=8+ b=1	4942
+empyrean	to_limit d=8+ b=1 mate	7
+empyrean	to_limit d=8+ b=2	2092
+empyrean	writes	3509013
+empyrean	writes_bound_0	22536
+empyrean	writes_bound_1	2050742
+empyrean	writes_bound_2	1435735
+empyrean	writes_mate	8998
+empyrean	writes_noisy_best	922872
+empyrean	writes_without_direction	1832861

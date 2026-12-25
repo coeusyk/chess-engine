@@ -1,0 +1,17 @@
+evaluator	decision	changed_per_1000_eligible_reads	judged	correction_right_share
+classical	futility added	0.138	382	0.8466
+classical	futility removed	2.995	437	0.3636
+classical	nmp added	6.225	423	0.6948
+classical	nmp removed	1.233	391	0.2186
+classical	razor added	0.178	382	0.8997
+classical	razor removed	1.859	407	0.2006
+classical	rfp added	51.354	443	0.9581
+classical	rfp removed	6.914	417	0.0535
+empyrean	futility added	0.246	404	0.7687
+empyrean	futility removed	2.887	439	0.3706
+empyrean	nmp added	4.318	427	0.6722
+empyrean	nmp removed	1.259	407	0.2741
+empyrean	razor added	0.004	27	0.9444
+empyrean	razor removed	0.080	22	0.0000
+empyrean	rfp added	32.734	441	0.9175
+empyrean	rfp removed	9.179	421	0.0273
