@@ -2,7 +2,7 @@
 
 Date: 2026-12-26. Baseline: develop `722c336a`. Candidate: `feat/late-quiet-static-pruning`. The rule was built, screened and timed at `3bf982ed` and reviewed at `154b99d1`. Later commits fix a parameter that acted with reductions off (`e4a24a47`), recapture three pins of the shape of the tree (`d1cb8ece`) and add a test of the guard against mated scores (`3db69eb3`).
 
-**Status at the time of writing: not accepted and not ready for a match.** The later commits have not run on the shared host. Their parity, tests and suites are listed under [Open](#open). No game was played, and nothing here measures playing strength.
+**Status at the time of writing: not accepted and not ready for a match.** CI on `75565210` passes engine-core and fails one test of engine-uci, which is examined on a branch of its own. The parity of the final commit has not been shown. What is left is listed under [Open](#open). No game was played, and nothing here measures playing strength.
 
 ## The rule
 
@@ -95,7 +95,7 @@ The review asked for this measurement before any match: a ratio with Empyrean I 
 
 An independent review of `154b99d1` found nothing blocking.
 
-- **The guard against mated scores was held only by a gate test.** With the guard removed, the searches from real positions still passed, because their replies fail high before they find the mate. `3db69eb3` adds a position where the four pawn moves tried first allow a mate in one and the only defence is a later rook move, and White has only pawns, so neither reverse futility pruning nor the null move can end a reply early. It has not run yet.
+- **The guard against mated scores was held only by a gate test.** With the guard removed, the searches from real positions still passed, because their replies fail high before they find the mate. `3db69eb3` adds a position where the four pawn moves tried first allow a mate in one and the only defence is a later rook move, and White has only pawns, so neither reverse futility pruning nor the null move can end a reply early. It passes in CI. That it fails with the guard removed has not been run.
 - **The margin has no floor of one ply.** Kept, and stated above and in the Javadoc.
 - **The tablebase window is tested on alpha only.** Outside the principal variation beta is alpha + 1, so this differs from the two-sided test at one value of alpha, 99,615. Tablebase scores are returned as plus or minus 99,744 without adjustment for the ply, so none takes that value. Unchanged.
 - **Singularity verification searches and the fifty-move horizon are not excluded.** Late move pruning and futility pruning do not exclude them either. A quiet move that would force a fifty-move draw can be skipped when the static value is far below alpha. Unchanged, and not measured.
@@ -104,6 +104,8 @@ CI on `154b99d1` ran 1,063 engine-core tests with 4 failures and 15 skipped, non
 
 - Three failures pin the shape of the tree and are recaptured in `d1cb8ece`: four of the five node counts of `NodeCountRegressionTest` with two of their scores, one node count in `SearchSwitchEffectTest`, and the best move of `SearchRegressionTest` E5, from a2a6 to a2e2. After a2e2 neither the rook nor the pawn can be taken and Black is not stalemated, so White keeps rook and pawn against a bare king.
 - The fourth was a fault in the build: `LMR_LOG_DIVISOR_X100` changed a search with `lmr` off, because the rule still read the reduction table. `e4a24a47` takes no reduction then. With `lmr` on, which is production, nothing changes.
+
+CI on `75565210` ran 1,065 engine-core tests with no failure and 15 skipped, so the fix, the recaptured pins and the guard test pass. engine-uci ran 176 tests with one failure, `UciInfoLineTest.multiPvKeepsEveryLineExceptADiscardedFirstOne`: its sweep of 30 cuts never discarded a first line. Every assertion about the engine's output passed. What failed is the check that the cuts reach the case at all. It is not a pin of the shape of the tree, so under the search development protocol it is not changed on this branch and is examined on its own, `fix/multipv-cut-sweep`, against its history and on develop.
 
 ## What the numbers do not show
 
@@ -116,4 +118,4 @@ CI on `154b99d1` ran 1,063 engine-core tests with 4 failures and 15 skipped, non
 
 ## Open
 
-To run on the shared host, in this order: compile and the affected tests, parity of the final commit against the screened build on the 71 positions with both evaluators, the new guard test as it is and with the guard removed, the full engine-core and engine-uci suites, and the depth reached and move agreement at 1,000,000 nodes on the 40 middlegame positions. The raw outputs of the screen and the scripts are kept outside the repository. A gain match has not been authorized.
+To run on the shared host: the count of the engine-uci sweep on develop and on the candidate, parity of the final commit against the screened build on the 71 positions with both evaluators, the guard test with the guard removed, the search regression profile, and the depth reached and move agreement at 1,000,000 nodes on the 40 middlegame positions. The raw outputs of the screen and the scripts are kept outside the repository. A gain match has not been authorized.
