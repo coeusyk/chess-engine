@@ -189,6 +189,7 @@ public class Searcher {
 
     private final boolean moveOrderingEnabled;
     private final boolean aspirationWindowsEnabled;
+    private final boolean aspirationCarryEnabled;
     private final boolean nullMovePruningEnabled;
     private final boolean lmrEnabled;
     private final boolean futilityRazoringEnabled;
@@ -366,6 +367,7 @@ public class Searcher {
     ) {
         this.moveOrderingEnabled = moveOrderingEnabled;
         this.aspirationWindowsEnabled = aspirationWindowsEnabled && switches.on(SearchSwitches.Feature.ASPIRATION);
+        this.aspirationCarryEnabled = switches.on(SearchSwitches.Feature.ASP_CARRY);
         this.nullMovePruningEnabled = nullMovePruningEnabled && switches.on(SearchSwitches.Feature.NMP);
         this.lmrEnabled = lmrEnabled && switches.on(SearchSwitches.Feature.LMR);
         this.futilityRazoringEnabled = futilityRazoringEnabled;
@@ -455,6 +457,10 @@ public class Searcher {
 
     boolean aspirationWindowsEnabledForTesting() {
         return aspirationWindowsEnabled;
+    }
+
+    boolean aspirationCarryEnabledForTesting() {
+        return aspirationCarryEnabled;
     }
 
     /** True when the correction history holds any non-zero entry, that is, when the search has written to it. */
@@ -1147,6 +1153,11 @@ public class Searcher {
                 timeStats.aspirationFailLows++;
             } else {
                 timeStats.aspirationFailHighs++;
+                // The move that failed high is searched first in the next pass, ahead of the previous best. A fail
+                // low leaves the preferred move alone: every move scored at or below alpha, so none is known better.
+                if (aspirationCarryEnabled) {
+                    preferredMove = iteration.bestMove;
+                }
             }
             timeStats.aspirationWastedNodes += nodesVisited - nodesBeforePass;
 

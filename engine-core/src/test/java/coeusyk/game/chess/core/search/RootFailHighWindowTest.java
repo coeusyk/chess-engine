@@ -7,6 +7,7 @@ import coeusyk.game.chess.core.movegen.MovesGenerator;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -97,6 +98,77 @@ class RootFailHighWindowTest {
         assertEquals(1, result.depthReached(),
                 "an aborted retry must not replace the last completed iteration");
         assertNotNull(result.bestMove());
+    }
+
+    // Order of the next pass. Previous score 0 and a delta of 25 give a first window of [-25, 25]. Every root child is
+    // a quiet position without captures, so the evaluator is called once for each search of a root move, in order.
+
+    @Test
+    void afterAFailHighTheNextPassSearchesTheFailingMoveFirst() throws Exception {
+        Order order = aspirate(SearchSwitches.production(), 40, 0);
+
+        assertEquals(order.hashes(0, 1, 2), order.seen().subList(0, 3), "the third move must fail high in the first pass");
+        assertEquals(order.hashes(2), order.seen().subList(3, 4));
+    }
+
+    @Test
+    void theFailingMoveStaysFirstInTheFullWindowPass() throws Exception {
+        Order order = aspirate(SearchSwitches.production(), 80, 0);
+
+        assertEquals(order.hashes(0, 1, 2), order.seen().subList(0, 3));
+        // The second pass fails high on its first move, so both it and the full window pass start with that move.
+        assertEquals(order.hashes(2, 2), order.seen().subList(3, 5));
+    }
+
+    @Test
+    void aFailLowLeavesTheOrderAlone() throws Exception {
+        // The third move is the best of a pass in which every move is at or below alpha, so it is not known to be better.
+        Order order = aspirate(SearchSwitches.production(), -30, -40);
+
+        int secondPass = order.moves().size();
+        assertEquals(order.hashes(0), order.seen().subList(secondPass, secondPass + 1));
+    }
+
+    @Test
+    void theSwitchKeepsThePreviousBestFirstAfterAFailHigh() throws Exception {
+        Order order = aspirate(SearchSwitches.withOff(SearchSwitches.Feature.ASP_CARRY), 40, 0);
+
+        assertEquals(order.hashes(0), order.seen().subList(3, 4));
+    }
+
+    /** The root moves in generation order, their child keys, and the children in the order they were evaluated. */
+    private record Order(List<Move> moves, List<Long> children, List<Long> seen) {
+        List<Long> hashes(int... indexes) {
+            List<Long> out = new ArrayList<>();
+            for (int i : indexes) {
+                out.add(children.get(i));
+            }
+            return out;
+        }
+    }
+
+    /** One aspiration search at depth 1 with the first move as the previous best and a chosen score for the third. */
+    private static Order aspirate(SearchSwitches switches, int thirdScore, int otherScore) throws Exception {
+        Board board = new Board(POSITION);
+        board.setSearchMode(true);
+        List<Move> moves = legalMoves(board);
+        List<Long> children = new ArrayList<>();
+        for (Move move : moves) {
+            children.add(childHash(board, move));
+        }
+        List<Long> seen = new ArrayList<>();
+        Searcher searcher = new Searcher(false, true, false, false, false, false, switches);
+        searcher.setEvaluatorStrategy(b -> {
+            seen.add(b.getZobristHash());
+            return b.getZobristHash() == children.get(2) ? -thirdScore : -otherScore;
+        });
+
+        Method method = Searcher.class.getDeclaredMethod("searchRootWithAspiration", Board.class, int.class,
+                Move.class, int.class, BooleanSupplier.class, int.class, List.class);
+        method.setAccessible(true);
+        BooleanSupplier never = () -> false;
+        method.invoke(searcher, board, 1, moves.get(0), 0, never, 0, List.of());
+        return new Order(moves, children, seen);
     }
 
     private static Searcher pureRootSearcher(EvaluatorStrategy evaluator) {

@@ -43,6 +43,7 @@ public final class SearchSwitches {
         SINGULAR("singular"),
         CHECK_EXT("check_ext"),
         ASPIRATION("aspiration"),
+        ASP_CARRY("asp_carry"),
         CORR_HIST("corr_hist"),
         QUIET_HIST("quiet_hist"),
         Q_DELTA("q_delta"),
