@@ -36,11 +36,15 @@ class NodeCountRegressionTest {
         // 1274 to 1278, the fourth from 2729 to 3893 and the fifth from 2056 to 1467; the first and third did not move.
         // The second position is king and pawn against king. Exact knowledge (Kpk) moved its count from 1278 to 1052, and the move
         // from e2e4, which throws the win away in Syzygy, to e1d2, which keeps it. The other four did not move.
-        5536,
+        // Late quiet pruning on the static value (-Dvex.off=late_quiet_static restores the counts above) skips late quiets
+        // at nodes outside the principal variation that are not above alpha. It changes the tree wherever the side to move
+        // has pieces: the first count moved from 5536 to 4956, the third from 9579 to 7813, the fourth from 3893 to 4783 and
+        // the fifth from 1467 to 1679. King and pawn against king did not move.
+        4956,
         1052,
-        9579,
-        3893,
-        1467,
+        7813,
+        4783,
+        1679,
     };
 
     /**
@@ -51,13 +55,14 @@ class NodeCountRegressionTest {
     private static final int[][] EXPECTED_MOVE_AND_SCORE = {
         {52, 36, 25},
         {60, 51, 520},
-        {33, 49, -48},
+        {33, 49, -51},
         {24, 16, 0},
-        {11, 51, 1581},
+        {11, 51, 1584},
     };
     // The blockade correction moved the fourth position from Rb4-f4 with 14 to Ka5-a6 with 0 at depth 8. This is a depth-8
     // outlier, not a tie: the candidate plays Rb4xf4 at depths 6, 7, 9, 10 and 12 (+6, +4, +26, +26, +61) and Ka5-a6 only at
     // depth 8, and the node count goes from 2729 to 3893. The fifth score moved from 1567 to 1581 with the same move.
+    // Late quiet pruning keeps all five moves and moves two scores: the third from -48 to -51 and the fifth from 1581 to 1584.
 
     @Test
     void nodeCountsAreStableForPhase21Pvs() {

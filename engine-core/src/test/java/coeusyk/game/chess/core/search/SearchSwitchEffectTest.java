@@ -99,8 +99,9 @@ class SearchSwitchEffectTest {
         Run production = search(SearchSwitches.production(), DEPTH);
         assertEquals(production.result().nodesVisited(), result.nodesVisited());
         assertEquals(production.tree(), new Run(result, 0, 0, 0, 0).tree());
-        // The same node count NodeCountRegressionTest pins for this position.
-        assertEquals(9579, result.nodesVisited());
+        // The same node count NodeCountRegressionTest pins for this position. Late quiet pruning on the static value moved
+        // it from 9579, which -Dvex.off=late_quiet_static still gives.
+        assertEquals(7813, result.nodesVisited());
     }
 
     @Test
