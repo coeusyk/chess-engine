@@ -290,3 +290,162 @@ The frozen match of the continuation-history candidate is separate. Its builds s
 | `tools/` | `adapt.py` puts the diagnostic of the reproduction record on top of the correction, `mutations.py` holds the six faults, `uci_trace.py` writes the info lines, `pair_screen.py` applies the pass rule |
 
 The full logs of the larger runs are not kept in the repository. The scripts and the committed samples recreate them.
+
+## Qualification on the desktop
+
+Added on 2026-12-25, after the desktop runs. The sections above are unchanged and describe the state before them, so their "pending" and "not run" notes are answered here. The registration stands as written, including its condition of PASS or WARN in the time to depth gate with both evaluators.
+
+| Step | Result |
+|---|---|
+| Time to depth gate, Classical | PASS, 1.012 |
+| Time to depth gate, Empyrean I | **FAIL, 1.061** |
+| Screen with Classical, 1,000 games | PASS, -11.1 Elo, standard error 8.3, threshold -13.6 |
+| Screen with Empyrean I, 2,000 games | PASS, +5.7 Elo, standard error 5.6, threshold -9.25 |
+
+**The registered condition was not met.** On 2026-12-25 the owner granted an explicit exception for competitive evaluation, and both screens rest on it ([first launch note](2026-12-25-mate-verification-data/desktop/launch-note-classical.md), [second launch note](2026-12-25-mate-verification-data/desktop/launch-note-empyrean.md)). The exception is not production acceptance, and the FAIL stays on record.
+
+### What was tested
+
+The engine commit is `90e9bc54` against develop `722c336a`. `aeb8b1dd` and the commit that adds this section change documentation only: `git diff --stat 90e9bc54 HEAD -- . ':!docs' ':!dev-entries'` prints nothing. Both jars were built on the desktop from clean detached worktrees, with Java 21.0.10, and the same two files served the gate, the screens and the other runs below.
+
+| Jar | Built from | SHA-256 |
+|---|---|---|
+| `mate-verify.jar` | `90e9bc54` | `850a4d87b4dda6dbdf0c8f6bd7e41a98c2701269a5c3e5b9e637993d38ba24cb` |
+| `develop-722c336a.jar` | `722c336a` | `e0ebee3c247962aec065266c8b9322dc25097408ffcf763bcf67cc95e9abc1f1` |
+
+The match provenance names `aeb8b1dd` as a commit. That is the checkout which held the match tools, not the source of the candidate jar.
+
+### Time to depth gate
+
+Seven paired native rounds, the 31 bench positions at depth 13 with 16 MB, `tools/bench_gate.py` with its limits of 1.03 and 1.05. The node counts are the registered ones, position by position equal to the laptop counts.
+
+| Against develop | Classical | Empyrean I |
+|---|---|---|
+| Correction, median time ratio (range of the rounds) | 1.012 (0.995 to 1.061), PASS | 1.061 (1.049 to 1.103), FAIL |
+| Switch off, median time ratio (range) | 0.995 (0.982 to 1.031), PASS | 1.005 (0.993 to 1.032), PASS |
+| Nodes, correction | 4,387,839 (-0.13 %) | 4,660,948 (+3.32 %) |
+| Nodes per second, correction | 0.980 | 0.972 |
+
+The record expected about 1.03 and a likely warning with Empyrean I. The result is above the failure limit.
+
+### Where the time with Empyrean I goes
+
+A diagnosis after the gate, with no verdict attached to it: six rounds over the same positions and settings with a time per position, once in a fresh JVM and once more in the same JVM.
+
+| Time against develop, correction (switch off) | Fresh JVM | Compiled JVM |
+|---|---|---|
+| All 31 positions | 1.060 (1.020) | 1.014 (1.014) |
+| Without position 6 | 1.030 (1.019) | 0.989 (1.015) |
+| Without positions 6 and 31 | 1.024 (1.023) | 0.981 (1.012) |
+
+- Of the 149,659 extra nodes, 111,776 are in position 6 (248,289 to 360,065) and 37,924 in position 31. The other five changed positions sum to -41.
+- Position 6 is three quarters of the extra nodes and about half of the extra time in a fresh JVM. The second launch note says that the 6.1 percent come mostly from one position. That holds for the nodes and overstates it for the time.
+- In the fresh JVM the excess of the correction over the switch-off build lies in positions 6 and 31. The switch-off build searches develop's tree and still reads 2 percent slow here and 0.5 percent in the gate, so differences of that size are not resolved.
+- In the compiled JVM position 6 takes 448 and 650 ms, the same time per node for both builds. In the fresh JVM it takes 447 and 707 ms, about 9 percent more per node. That part is not explained.
+- With Classical every ratio is between 0.99 and 1.01. Peak working set shows no difference with either evaluator.
+
+**The result depends on the table size.** With 64 MB position 6 goes the other way, from 358,743 nodes on develop to 154,003 with the correction, and the whole bench needs 4.5 percent fewer nodes. The cross-engine run below repeated the 64 MB counts of the laptop on all 31 positions, to the node. This does not change the verdict of the gate, which is defined at 16 MB. The screens use 16 MB as well.
+
+### Cross-engine benchmark
+
+No games. The bench positions with one thread and 64 MB, three rounds, on an exclusive host. The moves chosen after one second are scored by Stockfish 19 at depth 22.
+
+| Engine | Time to depth 15, all positions | Mean loss after 1 s, centipawns | Judge's move, of 93 |
+|---|---|---|---|
+| Vex develop, Classical | 61.1 s | 8.8 | 57 |
+| Vex correction, Classical | 59.0 s | 6.1 | 63 |
+| Vex develop, Empyrean I | 29.0 s | 2.6 | 63 |
+| Vex correction, Empyrean I | 30.3 s | 2.6 | 66 |
+| chess22k 1.14 | 7.7 s | 11.3 | 62 |
+| Stockfish 19 | 2.4 s | 0.2, not evidence | 90, not evidence |
+
+Depth is each engine's own iteration number, so the times of different engines do not compare work or strength. Between the two Vex builds, paired by round, the time to depth 15 is 0.956 with Classical (nodes 0.961) and 1.047 with Empyrean I (nodes 1.014). 31 positions rank nothing.
+
+### Game positions that the correction touches
+
+Four positions from each of the 1,000 games of the first screen, 4,000 in all, searched by both builds with 300,000 nodes and 16 MB.
+
+| Of 4,000 positions | Classical | Empyrean I |
+|---|---|---|
+| Any difference in score, node count or move | 190 (4.8 %) | 287 (7.2 %) |
+| Different score | 41 | 70 |
+| Different move | 14 | 16 |
+
+No mate score differs. Positions from one match are not independent, and a different move is not a worse move.
+
+### Screen with Classical
+
+Played as in the [first launch note](2026-12-25-mate-verification-data/desktop/launch-note-classical.md), seed 20261235, 15:04Z to 15:44Z on 2026-12-25.
+
+| Item | Value |
+|---|---|
+| Games | 1,000, 500 complete opening pairs, validator `COMPLETE_CAP` |
+| Wins, draws, losses of the correction | 283, 402, 315 (score 0.484) |
+| Elo | -11.1, standard error 8.3 from the pairs, 95 percent interval -27.3 to +5.1 |
+| Threshold and verdict | -13.6, PASS by 2.5 Elo |
+| Time losses | none on either side |
+| End of the games | 583 adjudicated as resigned, 66 as drawn, 15 mates, 336 other draws |
+| Host | at least 8,285 MiB available, no swapping |
+
+No large regression was detected with Classical. The estimate is negative and the interval still holds losses of more than 20 Elo, so this shows neither non-regression nor neutrality.
+
+### Screen with Empyrean I
+
+Played as in the [second launch note](2026-12-25-mate-verification-data/desktop/launch-note-empyrean.md), which fixed 2,000 games, seed 20261236, the pass rule and how the two screens are read together before the first game. 21:50:07Z to 23:08:56Z on 2026-12-25.
+
+| Item | Value |
+|---|---|
+| Games | 2,000, 1,000 complete opening pairs, validator `COMPLETE_CAP`, none quarantined |
+| Wins, draws, losses of the correction | 538, 957, 505 (score 0.50825) |
+| Pairs by points of the correction, 0 to 2 | 62, 238, 388, 229, 83 |
+| Elo | +5.7, standard error 5.6 from the pairs, 95 percent interval -5.3 to +16.8 |
+| Threshold and verdict | -9.25, PASS |
+| Time losses, disconnects, stalls, illegal moves | none on either side |
+| End of the games | 1,038 adjudicated as resigned, 161 as drawn, 5 mates, 796 other draws |
+
+**Refused starts.** The start was refused three times at unchanged limits before a game was played. The quiet-host check refused twice (ended 20:14:37Z and 20:19:53Z), with processes outside the project using 1.33 to 10.31 s of processor time per minute. The host preflight refused once (21:45:00Z), with 5,223 MiB free of the 8,192 required. Cached file pages were then released, and no limit was changed.
+
+**Host memory was low during this match.** The start check had 9,275 MiB available. The minimum was 1,576 MiB at 22:18:32Z, and 153 of 154 samples were below 8,192 MiB, 152 of them below 4,096. The first screen never fell below 8,285 MiB. A reading of the Windows paging counter at the low point showed 27 page reads per second. That figure is in no saved file. No game was lost on time, and both builds ran under the same conditions. The `judge` command of `quiet_host.py`, run on the monitor folder afterwards, calls the match valid (2 of 152 samples disturbed, both by load, limit 5 percent). It does not look at memory.
+
+### The two screens read together
+
+The reading was fixed in the second launch note before this match.
+
+- Each screen has its own verdict under its own rule, and both are PASS. No verdict comes from pooled games.
+- No large regression was detected with either evaluator. This is not proof of non-regression, neutrality or a gain.
+- The point estimates have opposite signs, -11.1 Elo with Classical and +5.7 with Empyrean I. The difference is 16.9 Elo with a standard error of 10.0 (two-sided p = 0.09), so it is not significant at the 5 percent level and the screens do not show that the correction acts differently with the two evaluators.
+- Losses can still hide. A screen of this size fails a true loss 95 times in 100 only from 27 Elo with Classical and 18 Elo with Empyrean I. Smaller losses can pass. The 95 percent intervals reach down to -27.3 and -5.3 Elo.
+- As a description, **two evaluators, not a registered test**: +0.4 Elo, standard error 4.6, 95 percent interval -8.7 to +9.5, the two estimates weighted by their inverse variances.
+
+### Merge recommendation
+
+**Merge the correction into develop, under an explicit exception by the owner for the failed gate.**
+
+The time to depth gate stays FAIL with Empyrean I (1.061 against a limit of 1.05). The registration made a passed gate a condition, and the screens do not turn the FAIL into a pass. Under the rules in force today the merge therefore needs an exception. The exception of 2026-12-25 covered the competitive evaluation, not the merge. The policy proposal for correctness corrections (PR #585) is not in force and is no part of this reasoning.
+
+Reasons:
+
+- The defect is real and visible to a user. Develop announces a mate in 4 that does not exist, and stores and learns from scores that no search has proven. The correction removes every unsupported claim found in the measured runs and changes nothing when it is switched off.
+- Both screens passed, on 3,000 games with no time loss or fault.
+- The cost that failed the gate is narrow. Three quarters of the extra nodes are in one bench position, whose tree is smaller than develop's with a 64 MB table. In the game positions sampled, the move changes in 14 and 16 of 4,000.
+
+The strongest argument against it: a registered criterion failed, and an exception granted after the result is known weakens the value of registering criteria at all. The default evaluator also has the worse screen, with a negative estimate and an interval that still holds a loss of 27 Elo. A longer match could narrow that, and none has been played.
+
+**Decision needed from the owner:** grant an exception for PR #584 to the gate result with Empyrean I (1.061, limit 1.05) and approve its merge into develop, or hold it. An exception would cover this change only. It would not change the limits of the gate and would not qualify a release.
+
+### Data of the desktop runs
+
+`python3 check.py` also recomputes the gate verdicts with `tools/bench_gate.py`, the node counts, the diagnosis ratios, the cross-engine numbers, the exposure counts, both screens with `tools/pair_screen.py`, the reading of the two together, the host memory and the `quiet_host.py` judgement. It reads the files and runs no engine.
+
+| File in `desktop/` | Content |
+|---|---|
+| `launch-note-classical.md`, `launch-note-empyrean.md` | the two launch notes, each written before its first game |
+| `run-classical/run.SHA256SUMS` | the hashes of the run folder, checked against the copies |
+| `run-classical/bench-*/`, `gate-*.txt`, `accounting-*.txt`, `variants-*.json` | gate runs, verdicts, node counts per position and the builds compared |
+| `run-classical/diagnosis.jsonl.gz`, `exposure.tsv.gz`, `cross-engine*.jsonl*` | diagnosis, game positions, cross-engine benchmark |
+| `run-classical/match.pgn.gz`, `match.log.gz`, `verdict.txt`, `arguments.json`, `prepared.json`, `provenance.json`, `match.postprocess/`, `monitor/`, `memory.txt` | the screen with Classical |
+| `run-empyrean/` | the same files of the screen with Empyrean I, with `monitor/pressure.jsonl.gz` and its own `run.SHA256SUMS`, written from the run folder after the match |
+| `run-empyrean/starts/` | the reservations, the refused quiet checks, the refused preflight and the processor time measured during the match |
+| `tools/` | the scripts of the diagnosis, the exposure sample and the cross-engine benchmark |
+
+The copies are byte for byte the files of the run folders, the large ones compressed, with these exceptions. In the two `arguments.json` and in `variants-empyrean.json` the folder of the Windows tools is written as `TOOLS`, so the hash of each `arguments.json` differs from the one in `run.SHA256SUMS`, and `argument_array_sha256` in the provenance belongs to the original. The jars are named by hash above, and the network is in `networks/empyrean-1/`. `SHA256SUMS` of the data folder lists the other files and the two `run.SHA256SUMS`, which `check.py` holds against the copies.

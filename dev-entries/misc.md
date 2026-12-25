@@ -460,3 +460,22 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Bench nodes: -0.13 percent with Classical, +3.32 percent with Empyrean I, where two positions make the difference. Depth 10 on 3,000 late positions: +1.9 and -1.0 percent, neither distinguishable from zero. No time was measured: the laptop was not idle, so the one attempt is void.
 - Known mates at 1,000,000 nodes: 730 to 729 and 771 to 769. One of the three lost announcements was false, and the other two are found at 10,000,000 nodes. Of the known mates in 3 or less that were searched again there, none that develop finds is missed.
 - Suites: engine-core 1,059 tests with 6 skipped (15 before), no failure in any module.
+
+### [2026-12-25] The mate verification correction on the desktop: the registered gate condition is not met (#495, PR #584)
+
+**Built:** a section "Qualification on the desktop" in `docs/engineering/investigations/2026-12-25-mate-verification.md`, the files of the runs in `desktop/` of its data folder, and checks of them in `check.py`. No engine code changed.
+
+**Decisions Made:**
+
+- **The gate's FAIL with Empyrean I stays on record** (1.061, limit 1.05; Classical passes with 1.012). The registered rule is unchanged. The owner granted an explicit exception for competitive evaluation, which is not production acceptance, and both screens rest on it.
+- **Both screens passed, each under its own rule.** The reading of the two together was fixed before the second match. The second start was refused three times at unchanged limits, twice by the quiet-host check and once for free memory.
+- **Recommended: merge, under an explicit exception by the owner for the failed gate.** Nothing is decided. The policy proposal of PR #585 is not in force and is not used as a reason.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** develop `722c336a` against `90e9bc54`, native Windows.
+
+- Position 6 has 111,776 of the 149,659 extra bench nodes with Empyrean I at 16 MB and about half of the extra time. With 64 MB it needs fewer nodes with the correction (358,743 to 154,003).
+- Classical screen: 1,000 games, -11.1 Elo, standard error 8.3, threshold -13.6, PASS, no time loss. It does not show non-regression.
+- Empyrean I screen: 2,000 games, +5.7 Elo, standard error 5.6, threshold -9.25, PASS, no time loss. Host memory fell to 1,576 MiB during it. The two estimates differ by 16.9 Elo, standard error 10.0.
+- 4,000 positions of the screen's games, 300,000 nodes: the move differs in 14 with Classical and 16 with Empyrean I.

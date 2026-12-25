@@ -1,0 +1,23 @@
+{
+  "rounds": 7,
+  "ratios": [
+    1.049,
+    1.051,
+    1.083,
+    1.068,
+    1.103,
+    1.061,
+    1.051
+  ],
+  "median_time_ratio": 1.0609,
+  "nodes": {
+    "develop-722c336a": 4511289,
+    "mate-verify": 4660948
+  },
+  "same_nodes": false,
+  "nps_ratio": 0.9717,
+  "verdict": "FAIL",
+  "reasons": [
+    "median time to depth is 1.061 times the reference (warn above 1.03, fail above 1.05)"
+  ]
+}

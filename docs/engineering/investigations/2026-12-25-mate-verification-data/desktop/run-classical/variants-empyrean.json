@@ -1,0 +1,20 @@
+[
+  {
+    "name": "develop-722c336a",
+    "jar": "develop-722c336a.jar",
+    "jvmArgs": [],
+    "appArgs": ["--eval-type", "NNUE", "--eval-file", "TOOLS\\vex-bench\\mate-verify-584-20261225\\vex-495-run\\empyrean-1.nnue"]
+  },
+  {
+    "name": "mate-verify",
+    "jar": "mate-verify.jar",
+    "jvmArgs": [],
+    "appArgs": ["--eval-type", "NNUE", "--eval-file", "TOOLS\\vex-bench\\mate-verify-584-20261225\\vex-495-run\\empyrean-1.nnue"]
+  },
+  {
+    "name": "switch-off",
+    "jar": "mate-verify.jar",
+    "jvmArgs": ["-Dvex.off=mate_verify"],
+    "appArgs": ["--eval-type", "NNUE", "--eval-file", "TOOLS\\vex-bench\\mate-verify-584-20261225\\vex-495-run\\empyrean-1.nnue"]
+  }
+]

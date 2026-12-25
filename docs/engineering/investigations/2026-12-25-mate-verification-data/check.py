@@ -1,4 +1,5 @@
-"""Recompute the numbers of ../2026-12-25-mate-verification.md from the files in this folder. No engine is needed."""
+"""Recompute the numbers of ../2026-12-25-mate-verification.md from the files in this folder. No engine is needed.
+The desktop part also uses tools/bench_gate.py and tools/match_validation.py of the repository."""
 import csv
 import math
 from collections import Counter
@@ -88,4 +89,164 @@ for evaluator in ("classical", "empyrean-1"):
         base, other = [int(r["develop nodes"]) for r in late], [int(r[f"{arm} nodes"]) for r in late]
         print(f"   depth 10 {evaluator} {arm}: nodes {sum(other) / sum(base):.4f}, same count {sum(a == b for a, b in zip(base, other))} of {len(late)}, "
               f"move differs {sum(r['develop move'] != r[f'{arm} move'] for r in late)}, score differs {sum(r['develop score'] != r[f'{arm} score'] for r in late)}")
+
+# Qualification on the desktop. The files in desktop/run-* mirror the run folders, large ones gzipped.
+import gzip
+import hashlib
+import json
+import re
+import statistics
+import sys
+from collections import defaultdict
+from datetime import datetime, timezone
+
+sys.path[:0] = [str(HERE.parents[3] / "tools"), str(HERE / "tools"), str(HERE.parent / "2026-12-22-h512-output-heads-data")]
+import bench_gate  # noqa: E402
+import pair_screen  # noqa: E402
+import quiet_host  # noqa: E402
+
+DESK = HERE / "desktop"
+RUN = DESK / "run-classical"
+# folder: (pairs, Elo, standard error, threshold, verdict)
+SCREENS = {"run-classical": (500, -11.12, 8.27, -13.6, "PASS"), "run-empyrean": (1000, 5.73, 5.62, -9.25, "PASS")}
+
+
+def read(path):
+    packed = path.with_name(path.name + ".gz")
+    return gzip.decompress(packed.read_bytes()) if packed.exists() else path.read_bytes()
+
+
+def text(path):
+    return read(path).decode("utf-8-sig")
+
+
+def records(path):
+    return [json.loads(s) for s in text(path).splitlines()]
+
+
+# Byte identity with the run folders. arguments.json is the one copy that was changed, its machine paths are replaced.
+for folder in SCREENS:
+    listed = [s.split("  ", 1) for s in text(DESK / folder / "run.SHA256SUMS").splitlines()]
+    same = [name for digest, name in listed if name != "arguments.json" and hashlib.sha256(read(DESK / folder / name)).hexdigest() == digest]
+    expect(f"{folder} files equal to the run folder", len(same), len(listed) - 1)
+
+# Time to depth gate, recomputed by the gate's own code and compared with what it printed on the desktop
+for evaluator, cand, ratio, verdict in (("classical", "mate-verify", 1.0122, "PASS"), ("classical", "switch-off", 0.9947, "PASS"),
+                                        ("empyrean", "mate-verify", 1.0609, "FAIL"), ("empyrean", "switch-off", 1.005, "PASS")):
+    got = bench_gate.check(json.loads(text(RUN / f"bench-{evaluator}/runs.json")), "develop-722c336a", cand)
+    expect(f"gate {evaluator} {cand}", (got["median_time_ratio"], got["verdict"]), (ratio, verdict))
+    assert got == json.loads(text(RUN / f"gate-{evaluator}-{cand}.txt")), "not what the gate printed"
+
+# Nodes per position on the desktop against the laptop counts with 16 MB
+bench = rows("bench-nodes.tsv")
+for short, evaluator in (("classical", "classical"), ("empyrean", "empyrean-1")):
+    counts = {b: [int(n) for n in re.findall(r"^\s*\d+/31\s+nodes=(\d+)", text(RUN / f"accounting-{short}-{b}.txt"), re.M)]
+              for b in ("develop", "switch-off", "mate-verify")}
+    for build, column in (("develop", "develop"), ("switch-off", "candidate, switch off"), ("mate-verify", "candidate")):
+        assert counts[build] == [int(r[column]) for r in bench if r["evaluator"] == evaluator and r["hash MB"] == "16"], (short, build)
+    extra = [b - a for a, b in zip(counts["develop"], counts["mate-verify"])]
+    print(f"ok desktop node counts {short}: total difference {sum(extra):+}, position 6 {extra[5]:+}, position 31 {extra[30]:+}")
+
+# Diagnosis: time of all 31 positions, six rounds, in a fresh JVM (pass 0) and again in the same JVM (pass 1)
+diagnosis = records(RUN / "diagnosis.jsonl")
+for short in ("classical", "empyrean"):
+    for warm in (0, 1):
+        for skip in ((), (6,), (6, 31)):
+            total = Counter()
+            for r in diagnosis:
+                if r["part"] == "bench" and r["ev"] == short and r["warm"] == warm and r["pos"] not in skip:
+                    total[r["variant"], r["round"]] += r["ms"]
+            print(f"   diagnosis {short} pass {warm}{f' without positions {skip}' if skip else ''}:",
+                  ", ".join(f"{v} {statistics.median(total[v, k] / total['develop', k] for k in range(6)):.3f}" for v in ("mate-verify", "switch-off")))
+    six = {(v, w): statistics.median(r["ms"] for r in diagnosis if r["part"] == "bench" and r["ev"] == short and r["warm"] == w and r["variant"] == v and r["pos"] == 6)
+           for v in ("develop", "mate-verify") for w in (0, 1)}
+    print(f"   diagnosis {short} position 6, ms develop/mate-verify: pass 0 {six['develop', 0]:.0f}/{six['mate-verify', 0]:.0f}, pass 1 {six['develop', 1]:.0f}/{six['mate-verify', 1]:.0f}")
+    print(f"   diagnosis {short} peak working set MiB:", ", ".join(
+        f"{v} {statistics.median(r['peak_working_set_mib'] for r in diagnosis if r['part'] == 'memory' and r['ev'] == short and r['variant'] == v):.0f}"
+        for v in ("develop", "mate-verify", "switch-off")))
+
+# Cross-engine benchmark, 64 MB. To depth 13 Vex repeats the 64 MB bench counts of the laptop.
+cross = records(RUN / "cross-engine.jsonl")
+for short, evaluator in (("classical", "classical"), ("empyrean", "empyrean-1")):
+    for engine, column in (("vex", "develop"), ("584", "candidate")):
+        got = [r["to_depth"]["13"][1] for r in cross if r["engine"] == f"{engine}-{short}" and r["part"] == "depth" and r["round"] == 0]
+        assert got == [int(r[column]) for r in bench if r["evaluator"] == evaluator and r["hash MB"] == "64"], (engine, short)
+    total = {(e, k): sum(r["to_depth"]["15"][0] for r in cross if r["engine"] == f"{e}-{short}" and r["part"] == "depth" and r["round"] == k)
+             for e in ("vex", "584") for k in range(3)}
+    nodes = {e: sum(r["nodes"] for r in cross if r["engine"] == f"{e}-{short}" and r["part"] == "depth" and r["round"] == 0) for e in ("vex", "584")}
+    print(f"ok cross-engine {short}: 64 MB counts equal the laptop, depth 15 time {statistics.median(total['584', k] / total['vex', k] for k in range(3)):.3f}, "
+          f"nodes {nodes['584'] / nodes['vex']:.3f}")
+judged = {(r["pos"], r["move"]): r for r in records(RUN / "cross-engine-judged.jsonl")}
+
+
+def centipawns(score):
+    return score[1] if score[0] == "cp" else math.copysign(30000 - abs(score[1]), score[1])
+
+
+for engine in sorted({r["engine"] for r in cross}):
+    d15 = statistics.median(sum(r["to_depth"].get("15", [r["wall_ms"]])[0] for r in cross if r["engine"] == engine and r["part"] == "depth" and r["round"] == k)
+                            for k in range(3))
+    chosen = [judged[r["pos"], r["best"]] for r in cross if r["engine"] == engine and r["part"] == "time"]
+    loss = [max(0, centipawns(judged[j["pos"], j["leader"]]["score"]) - centipawns(j["score"])) for j in chosen]
+    print(f"   {engine}: depth 15 in {d15 / 1000:.1f} s, mean loss after 1 s {statistics.mean(loss):.1f} cp, judge's move {sum(j['move'] == j['leader'] for j in chosen)} of {len(chosen)}")
+
+# Game positions of the first screen, 300,000 nodes each
+exposure = list(csv.DictReader(text(RUN / "exposure.tsv").splitlines(), delimiter="\t"))
+for short, want in (("classical", (4000, 190, 41, 14)), ("empyrean", (4000, 287, 70, 16))):
+    sample = [r for r in exposure if r["evaluator"] == short]
+    expect(f"exposure {short} (positions, any difference, score, move)",
+           (len(sample), sum(any(r[f"develop {k}"] != r[f"candidate {k}"] for k in ("score", "nodes", "move")) for r in sample),
+            *(sum(r[f"develop {k}"] != r[f"candidate {k}"] for r in sample) for k in ("score", "move"))), want)
+
+# The screens
+for folder, want in SCREENS.items():
+    run = DESK / folder
+    got = pair_screen.screen(text(run / "match.pgn"))
+    expect(f"{folder} screen", (got["pairs"], round(got["elo"], 2), round(got["se"], 2), round(got["threshold"], 2), got["verdict"]), want)
+    ends = Counter(re.findall(r"^Finished game \d+ \(.*?\): \S+ \{(.*?)\}", text(run / "match.log"), re.M))
+    expect(f"{folder} finished games, time losses", (sum(ends.values()), sum(v for k, v in ends.items() if "loses on time" in k)), (2 * want[0], 0))
+    expect(f"{folder} validator", json.loads(text(run / "match.postprocess/validation_report.json"))["source_reports"][0]["validation_state"], "COMPLETE_CAP")
+    print(f"   95 percent interval {got['elo'] - 1.96 * got['se']:+.1f} to {got['elo'] + 1.96 * got['se']:+.1f}, ends: {dict(ends.most_common())}")
+    faults = [k for k in ends if re.search("disconnect|stall|illegal|abandon", k, re.I)]
+    quarantined = json.loads(text(run / "match.postprocess/validation_report.json"))["quarantined"]
+    expect(f"{folder} disconnects, stalls, illegal moves, quarantined", (faults, quarantined), ([], []))
+    opening = defaultdict(lambda: ([], []))
+    for g in pair_screen.match_validation.parse_pgn(text(run / "match.pgn")):
+        white = g.white == "NEW"
+        opening[g.opening][0 if white else 1].append(pair_screen.POINTS[g.result] if white else 1 - pair_screen.POINTS[g.result])
+    singles = [v for sides in opening.values() for side in sides for v in side]
+    pairs = [a + b for x, y in opening.values() for a, b in zip(x, y)]
+    played = json.loads(text(run / "provenance.json"))
+    print(f"   wins, draws, losses {[singles.count(v) for v in (1.0, 0.5, 0.0)]}, pairs by points 0 to 2 {[pairs.count(k / 2) for k in range(5)]}, "
+          f"score {got['score']:.5f}, {played['started_utc']} to {played['finished_utc']}")
+    print(f"   a true loss of {1.645 * got['se'] - got['threshold']:.1f} Elo fails this screen 95 times in 100")
+    free = [(int(n), datetime.fromisoformat(re.sub(r"\.\d+", "", t)).astimezone(timezone.utc))
+            for t, n in (s.split() for s in text(run / "memory.txt").splitlines() if s.strip())]
+    print(f"   host memory: {json.loads(text(run / 'monitor/preflight.json'))['host_ram_free_min_mib']:.0f} MiB free at the start check, "
+          f"lowest {min(free)[0]} at {min(free)[1]:%H:%M:%SZ}, {sum(n < 8192 for n, _ in free)} of {len(free)} samples below 8,192 and {sum(n < 4096 for n, _ in free)} below 4,096")
+
+# The two screens beside each other. Item 2 of the second launch note: a description, not a registered test.
+a, b = (pair_screen.screen(text(DESK / folder / "match.pgn")) for folder in SCREENS)
+weight = [1 / s["se"] ** 2 for s in (a, b)]
+both = (a["elo"] * weight[0] + b["elo"] * weight[1]) / sum(weight)
+both_se = sum(weight) ** -0.5
+expect("two evaluators, not a registered test (inverse variance weights): Elo, standard error", (round(both, 1), round(both_se, 1)), (0.4, 4.6))
+difference, difference_se = b["elo"] - a["elo"], math.hypot(a["se"], b["se"])
+expect("difference of the screens: Elo, standard error, two-sided p", (round(difference, 1), round(difference_se, 1), round(math.erfc(difference / difference_se / math.sqrt(2)), 2)), (16.9, 10.0, 0.09))
+print(f"   95 percent interval of the combined description {both - 1.96 * both_se:+.1f} to {both + 1.96 * both_se:+.1f}")
+
+# The Empyrean I screen: the supplementary judgement of the monitor folder, and the three refused starts
+run = DESK / "run-empyrean"
+monitor = json.loads(text(run / "monitor/monitor-summary.json"))
+verdict = quiet_host.judge(records(run / "monitor/pressure.jsonl"), monitor["started_utc"], monitor["finished_utc"])
+busy = records(run / "starts/match-wsl-busy.jsonl")
+print(f"   quiet_host judge: valid {verdict['valid']}, {verdict['disturbed']} of {verdict['expected_with_lost']} samples disturbed {verdict['by_reason']}, "
+      f"WSL busy threads mean {sum(r['wsl_busy_threads'] * r['seconds'] for r in busy) / sum(r['seconds'] for r in busy):.3f}, largest {max(r['wsl_busy_threads'] for r in busy)}")
+print(f"   WSL pages swapped in {monitor['pswpin_delta']}, out {monitor['pswpout_delta']}")
+refused = [s for s in text(run / "starts/reservations.txt").splitlines() if "released" in s and not s.endswith("exit 0")]
+quiet = [float(n) for i in (1, 2) for n in re.findall(r"\((\d+\.\d+), '", text(run / f"starts/match-quiet-refused-{i}.txt"))]
+preflight = json.loads(text(run / "starts/monitor-refused-3/preflight.json"))
+expect("refused starts", [s.split()[-1] for s in refused], ["4", "4", "97"])
+print(f"   refused: {', '.join(s.split()[2] for s in refused)}; other processes used {min(quiet)} to {max(quiet)} s of processor time per minute; "
+      f"preflight {preflight['host_ram_free_min_mib']:.0f} MiB free, {preflight['thresholds']['host_ram_free_min_mib']:.0f} required")
 print("all checks passed")
