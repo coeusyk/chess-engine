@@ -1,0 +1,15 @@
+Same number of switches: aimed (top k by dV) minus the ordinary rule, gain per position, 95% bootstrap
+  ordinary, both         k= 66 | sf19 +0.0021 [+0.0005, +0.0039] | sf11 +0.0001 [-0.0015, +0.0018]
+  ordinary, netmoved     k= 78 | sf19 +0.0016 [-0.0004, +0.0037] | sf11 +0.0002 [-0.0015, +0.0020]
+  ordinary, confirmed    k=294 | sf19 +0.0012 [-0.0006, +0.0030] | sf11 +0.0003 [-0.0014, +0.0020]
+  ordinary, always       k=365 | sf19 -0.0004 [-0.0024, +0.0016] | sf11 -0.0012 [-0.0031, +0.0007]
+
+Comparison 1 with the ordinary verdict thinned at random from 365 to 255 switches (expected value)
+  sf19 +0.0016 [-0.0003, +0.0033]
+  sf11 +0.0012 [-0.0003, +0.0027]
+
+Strongly graded disputes with a two-way ordinary verdict: 110, Vex better 25, network better 85. Always siding with the network is right in 85.
+  aimed     finds Vex's better move 19 of 25, keeps the network's 51 of 85, mean of the two shares 0.680
+  ordinary  finds Vex's better move 22 of 25, keeps the network's 30 of 85, mean of the two shares 0.616
+
+Ranking by dV over all 138 strongly graded disputes: area under the curve 0.788 (0.5 is no information)

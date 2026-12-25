@@ -437,3 +437,22 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - All 78,729 distinct mate claims up to 6 plies without a skipped move below them are true.
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
+
+### [2026-12-26] Aimed computation on disputed moves (#581): the decision rule was not met
+
+**Built:** a study outside the engine on the 962 development positions, with Vex searching the positions after both disputed moves and the network's saved outputs on the other side. The record is `docs/engineering/investigations/2026-12-26-aimed-verification-of-disagreements.md`, with its data folder. Nothing under `src` changed.
+
+**Decisions Made:**
+
+- **Only Vex obtains new evidence.** lc0 and its network are not on the computer used, so stages 0 and 1 of the issue were not run as written.
+- **The control spends the same extra visits on one deeper root search of the same positions.**
+- **Stop.** Neither registered resolver passed, and one reading of the room between the two moves was below its floor. No held-out test.
+- **The positive mechanism comparison is not carried into a conclusion.** A check added after the results shows that much of it came from the aimed verdict switching to Vex's move less often.
+
+**Broke / Fixed:** Vex prints no score when the position has one legal reply, which left 4 of 1,224 child searches without one. The position after the forced reply was searched instead, before any result was read.
+
+**Measurements:** develop `722c336a`, Empyrean I, one thread, WSL2, no timing. Gains are expected score per position over the network's 400-evaluation move, Stockfish 19 and Stockfish 11.
+
+- Best resolver: +0.0016 and +0.0012, with 0.0015 required under both.
+- Aimed minus ordinary verdict with no fitted number: +0.0033 and +0.0021. At equal switch counts no comparison is above zero under both graders.
+- The base search repeated the saved 256,000-visit move in 962 of 962 positions.
