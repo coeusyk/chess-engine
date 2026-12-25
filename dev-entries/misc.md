@@ -437,3 +437,22 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - All 78,729 distinct mate claims up to 6 plies without a skipped move below them are true.
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
+
+### [2026-12-25] Aspiration fail-high carry-forward built, measured and dropped on the call bar
+
+**Built:** commit `d6da07b6` on `feat/aspiration-carry-forward`: after a fail high the next aspiration pass searches the failing move first, behind the key `asp_carry`, with four order tests. It is kept for the record and is not for merging. The record is `docs/engineering/investigations/2026-12-25-aspiration-carry-forward.md`.
+
+**Decisions Made:**
+
+- **The drop rule was declared before any build.** The geometric mean of the call ratios over four sets had to be below 0.97. It was 0.9823, so the work stopped there. The known-mate screen, the full suites and the warm-table sequence of #489 were not run.
+- **The measure counts every position**, including the 87 of 142 searches that the change never touches. Over the 55 it touches the geometric mean is 0.949. The rule was not changed after the result.
+- **The drop says nothing about strength.** A bootstrap added after the result puts the measure between 0.922 and 1.048, so these positions cannot separate a small saving from none.
+
+**Broke / Fixed:** nothing on develop. On the candidate branch the node count pin of position 2 goes from 9,579 to 7,808 and was not recaptured.
+
+**Measurements:** develop `722c336a`, one thread, Hash 16, WSL2, no timing.
+
+- With the key off, all 142 searches (31 bench positions at depth 13 and 40 middlegame positions at depth 12, both evaluators) give develop's lines and best moves.
+- Total calls 101,143,668 to 102,084,768. Per set geometric means 0.995 and 0.998 with Classical, 1.008 and 0.931 with Empyrean I.
+- Calls in passes after a fail high fell in all four sets, from 11.77 to 5.29 million in the largest case, while that set's total rose by 1.04 million.
+- The first aspiration window is 25 cp to each side, widened to 50 cp after one failure.
