@@ -440,7 +440,7 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 
 ### [2026-12-26] `go movetime` uses its whole time
 
-**Built:** `TimeManager` ignores the stability scale while the budget is a fixed time for the move. `SearchTimeStats` records the scale that is in force instead of the one that was asked for, which is the same value for every clock search. Two new tests in `StabilityScaleTest`.
+**Built:** `TimeManager` ignores the stability scale while the budget is a fixed time for the move. `SearchTimeStats` records the scale that is in force instead of the one that was asked for, which is the same value for every clock search. Four new tests in `StabilityScaleTest`. `TimeManagerTest.shouldStopSoftRespectsStabilityScale` tested the scale with a fixed time and now uses a clock.
 
 **Decisions Made:**
 
