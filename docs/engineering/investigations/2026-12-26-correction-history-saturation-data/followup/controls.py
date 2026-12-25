@@ -6,6 +6,7 @@ Needs replay.py of the first study beside it or one folder up. Stdlib only.
     controls.py positions FIRST_POSITIONS.tsv OUT.tsv          (run from the repository root)
     controls.py analyse RAWDIR POSITIONS.tsv OUTDIR
     controls.py export1 RAWDIR POSITIONS.tsv RESULTS.json OUTDIR   (compact tables of the first study)
+    controls.py flips RAWDIR OUTDIR                                (its changed decisions only, part of export1)
 """
 import io
 import json
@@ -209,6 +210,23 @@ def export1(raw_dir, positions_path, results_path, out_dir):
     (out / "study1-positions.tsv").write_text("\n".join(rows) + "\n")
     (out / "study1-table.tsv").write_text("\n".join(table) + "\n")
     (out / "study1-decisions.tsv").write_text("\n".join(flips) + "\n")
+    export_flips(raw_dir, out_dir)
+
+
+def export_flips(raw_dir, out_dir):
+    """The judged changed decisions of the first study without their FENs, and the counts that weight them."""
+    flips = ["evaluator\tposition\tgate\tdirection\tdepth\talpha\tbeta\traw\tcorrected\tjudged"]
+    runs = ["\t".join(["evaluator", "position", "reads", "eligible_reads", "improving_changed"]
+                      + [f"{g}:{d}" for g in r.GATE_NAMES for d in ("added", "removed")])]
+    for ev in r.EVALUATORS:
+        for f in r.read_tsv(Path(raw_dir) / f"{ev}-P.flips.judged.tsv"):
+            flips.append("\t".join([ev, f[0], r.GATE_NAMES[int(f[2])], "added" if f[3] == "0" else "removed",
+                                    *f[4:9], f[10]]))
+        for f in r.read_tsv(Path(raw_dir) / f"{ev}-P.runs.tsv"):
+            runs.append("\t".join([ev, *f[:12]]))
+    out = Path(out_dir)
+    (out / "study1-flips.tsv").write_text("\n".join(flips) + "\n")
+    (out / "study1-runs.tsv").write_text("\n".join(runs) + "\n")
 
 
 def selftest():
@@ -248,5 +266,7 @@ if __name__ == "__main__":
         positions(*sys.argv[2:4])
     elif command == "analyse":
         analyse(*sys.argv[2:5])
+    elif command == "flips":
+        export_flips(*sys.argv[2:4])
     else:
         export1(*sys.argv[2:6])
