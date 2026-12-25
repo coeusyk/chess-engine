@@ -24,6 +24,9 @@ public class TimeManager {
      */
     private volatile double stabilityScale = 1.0;
 
+    /** The budget is a fixed time for this move ({@code go movetime}), which no stability scale shortens or extends. */
+    private boolean fixedTime;
+
     public void setMoveOverheadMs(long moveOverheadMs) {
         if (moveOverheadMs < 0) {
             throw new IllegalArgumentException("move overhead must be >= 0");
@@ -37,12 +40,14 @@ public class TimeManager {
 
     /**
      * Sets the stability multiplier applied to the soft limit.
-     * Must be called from the main search thread only.
+     * Must be called from the main search thread only. Has no effect on a fixed time for the move.
      *
      * @param scale multiplier in [0.4, 2.0]; clamped silently outside that range
      */
     public void setStabilityScale(double scale) {
-        this.stabilityScale = Math.max(0.4, Math.min(2.0, scale));
+        if (!fixedTime) {
+            this.stabilityScale = Math.max(0.4, Math.min(2.0, scale));
+        }
     }
 
     public double getStabilityScale() {
@@ -58,6 +63,7 @@ public class TimeManager {
         softLimitMs = usable;
         hardLimitMs = usable;
         stabilityScale = 1.0;
+        fixedTime = true;
     }
 
     /**
@@ -124,6 +130,7 @@ public class TimeManager {
 
         // Reset stability scale for the new position.
         stabilityScale = 1.0;
+        fixedTime = false;
 
         LOG.debug(String.format("[TIME] move=%d divisor=%d allocated soft=%dms hard=%dms",
                 moveNumber, divisor, softLimitMs, hardLimitMs));

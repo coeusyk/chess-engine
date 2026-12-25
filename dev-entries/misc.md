@@ -437,3 +437,21 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - All 78,729 distinct mate claims up to 6 plies without a skipped move below them are true.
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
+
+### [2026-12-26] `go movetime` uses its whole time
+
+**Built:** `TimeManager` ignores the stability scale while the budget is a fixed time for the move. `SearchTimeStats` records the scale that is in force instead of the one that was asked for, which is the same value for every clock search. Two new tests in `StabilityScaleTest`.
+
+**Decisions Made:**
+
+- **The scale belongs to the allocation from a clock.** It was added in phase 12 (`bb683666`) to spend less of a game clock on settled moves, and its comment in the search says "clock-based search". It was active for every `TimeManager`, so `go movetime` lost up to a quarter of its time once the best move was stable for three depths. UCI defines `movetime` as the exact time to search. No record of a decision to shorten it was found.
+- **One flag in `TimeManager`, not a condition in the search.** The manager knows which kind of budget it holds, and the flag survives a ponder hit and is cleared when the manager is configured from a clock.
+- **Other early ends are unchanged:** a proven mate, a depth or node limit, `stop`.
+
+**Broke / Fixed:** found while reading the time control for the study of time by effort. The first timing of the fixed build still showed two answers after 1.1 s. The cause was the measuring script: the wall clock of WSL2 steps back by about 0.88 s now and then, and the same answers took 1,971 ms on the monotonic clock. Time measurements under WSL2 have to use the monotonic clock.
+
+**Measurements:** develop `722c336a` against the fix, `go movetime 2000` on the 31 bench positions, Classical, one thread, WSL2, monotonic clock, move overhead 30 ms.
+
+- Answers before 1,900 ms: 10 of 31 with develop, the earliest after 1,640 ms, and 0 of 31 with the fix, where every answer took 1,970 or 1,971 ms.
+- `--bench` at depth 13 searches 4,393,349 nodes with both.
+- Not measured: strength at a fixed time per move. Games on a clock are not affected.
