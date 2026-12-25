@@ -24,11 +24,10 @@ class InternalIterativeReductionTest {
     private static final String START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
     /** Bb5 gives check, so the child is extended before anything else looks at its depth. */
     private static final String CHECK_AVAILABLE = "rnbqkbnr/ppp1pppp/3p4/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2";
-    /**
-     * After the quiet Nf3 the halfmove clock is 80. At depth 4 the fifty-move rule could reach a score
-     * (80 + 4 + 16 is 100), at depth 3 it cannot.
-     */
+    /** After the quiet Nf3 the halfmove clock is 80: the fifty-move rule could reach a depth 4 score (80 + 4 + 16). */
     private static final String CLOCK_79 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 79 60";
+    /** One halfmove earlier it could not. */
+    private static final String CLOCK_78 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 78 60";
 
     private static final int E2 = 52;
     private static final int E4 = 36;
@@ -60,11 +59,14 @@ class InternalIterativeReductionTest {
     @Test
     void theGateAsksForDepthFourNoTableMoveNoCheckAndNoVerificationSearch() {
         Searcher s = searcher(SearchSwitches.production(), new TranspositionTable(1));
-        assertTrue(s.canReduceWithoutTableMove(4, Move.NONE, false, false));
-        assertFalse(s.canReduceWithoutTableMove(3, Move.NONE, false, false), "below the minimum depth");
-        assertFalse(s.canReduceWithoutTableMove(8, 1, false, false), "a table move orders the node");
-        assertFalse(s.canReduceWithoutTableMove(8, Move.NONE, true, false), "in check");
-        assertFalse(s.canReduceWithoutTableMove(8, Move.NONE, false, true), "singularity verification");
+        assertTrue(s.canReduceWithoutTableMove(4, Move.NONE, false, false, 0));
+        assertFalse(s.canReduceWithoutTableMove(3, Move.NONE, false, false, 0), "below the minimum depth");
+        assertFalse(s.canReduceWithoutTableMove(8, 1, false, false, 0), "a table move orders the node");
+        assertFalse(s.canReduceWithoutTableMove(8, Move.NONE, true, false, 0), "in check");
+        assertFalse(s.canReduceWithoutTableMove(8, Move.NONE, false, true, 0), "singularity verification");
+        assertTrue(s.canReduceWithoutTableMove(4, Move.NONE, false, false, 79));
+        assertFalse(s.canReduceWithoutTableMove(4, Move.NONE, false, false, 80), "a depth 4 result is never stored");
+        assertFalse(s.canReduceWithoutTableMove(14, Move.NONE, false, false, 70), "nor a depth 14 result at 70");
     }
 
     @Test
@@ -91,12 +93,14 @@ class InternalIterativeReductionTest {
     }
 
     @Test
-    void fiftyMoveSensitivityUsesTheDepthThatWasSearched() {
-        TranspositionTable on = new TranspositionTable(4);
-        assertEquals(3, storedChildDepth(searcher(SearchSwitches.production(), on), on, CLOCK_79, G1, F3));
-        TranspositionTable off = new TranspositionTable(4);
+    void aNodeTheFiftyMoveRuleKeepsOutOfTheTableIsNotReduced() {
+        // Not reduced, so not stored, exactly as without the rule. Reduced it would have been stored at depth 3.
+        TranspositionTable horizon = new TranspositionTable(4);
         assertEquals(NOT_STORED, storedChildDepth(
-                searcher(SearchSwitches.withOff(SearchSwitches.Feature.IIR), off), off, CLOCK_79, G1, F3));
+                searcher(SearchSwitches.production(), horizon), horizon, CLOCK_79, G1, F3));
+        // One halfmove earlier the full depth can be stored, and the node is reduced as anywhere else.
+        TranspositionTable before = new TranspositionTable(4);
+        assertEquals(3, storedChildDepth(searcher(SearchSwitches.production(), before), before, CLOCK_78, G1, F3));
     }
 
     /** The first depth that reports a mate, or 0 when none does up to {@code maxDepth}. */

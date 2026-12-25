@@ -1601,7 +1601,8 @@ public class Searcher {
         nodesVisited++;
 
         int ttMoveInt = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
-        if (canReduceWithoutTableMove(effectiveDepth, ttMoveInt, sideToMoveInCheck, inSingularitySearch)) {
+        if (canReduceWithoutTableMove(effectiveDepth, ttMoveInt, sideToMoveInCheck, inSingularitySearch,
+                board.getHalfmoveClock())) {
             effectiveDepth--;
             iirReductions++;
         }
@@ -1938,11 +1939,15 @@ public class Searcher {
     }
 
     /**
-     * Internal iterative reduction gate. Not in check (the check extension has just added that ply), and not in the
-     * singularity verification search, whose depth is chosen on purpose.
+     * Internal iterative reduction gate. Not in check (the check extension has just added that ply), not in the
+     * singularity verification search, whose depth is chosen on purpose, and not where the fifty-move rule could shape
+     * a result of the full depth: such a result is never stored (see the store in alphaBeta), so a node without an
+     * earlier, shallower entry would be reduced at every visit.
      */
-    boolean canReduceWithoutTableMove(int depth, int ttMoveInt, boolean inCheck, boolean inSingularitySearch) {
-        return iirEnabled && depth >= IIR_MIN_DEPTH && ttMoveInt == Move.NONE && !inCheck && !inSingularitySearch;
+    boolean canReduceWithoutTableMove(int depth, int ttMoveInt, boolean inCheck, boolean inSingularitySearch,
+                                      int halfmoveClock) {
+        return iirEnabled && depth >= IIR_MIN_DEPTH && ttMoveInt == Move.NONE && !inCheck && !inSingularitySearch
+                && !fiftyMoveSensitive(halfmoveClock, depth);
     }
 
     long iirReductionsForTesting() {
