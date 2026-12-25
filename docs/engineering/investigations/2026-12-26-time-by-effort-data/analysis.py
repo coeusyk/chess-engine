@@ -14,6 +14,9 @@ MATE_STOP = 100_000 - 128
 EVALS = ("classical", "nnue")
 GRID = [(t, f, d) for d in (6, 8) for t in (0.6, 0.7, 0.8, 0.9, 0.95) for f in (0.4, 0.6, 0.8)]
 CS = [i / 200 for i in range(20, 321)]  # control factors 0.10 .. 1.60
+# Added after the held out half was seen: (0.4, 2.0) applies the clamp of TimeManager.setStabilityScale to the scale
+# (correction.py). None is the registered run.
+SCALE_CLAMP = None
 
 
 class Pos:
@@ -51,6 +54,8 @@ def sim(p, k, c=1.0, c_hard=None, stab=True, rule=None):
             scale = 1.2 if not same else 0.75 if stable >= 3 else 0.85 if stable == 2 else 1.0
         if rule and d >= rule[2] and share >= rule[0]:
             scale *= rule[1]
+        if SCALE_CLAMP:
+            scale = max(SCALE_CLAMP[0], min(SCALE_CLAMP[1], scale))
         if used >= soft * scale or abs(score) >= MATE_STOP:
             return best, used, depth, False
     # The log ends here: the search that produced it was cut by its own budget in the next iteration.

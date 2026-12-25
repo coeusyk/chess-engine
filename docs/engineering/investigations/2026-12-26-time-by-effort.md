@@ -48,6 +48,8 @@ The plan was hashed before any data. One amendment followed before any simulatio
 
 Shortening the soft limit of every search by the same factor changed fewer moves than choosing the searches by share (control minus effort rule: -0.47 points, lower bound -1.08). The margin of the chosen cell on the fit half was 1.06 points, and on the held out half it shrank to 0.40 (Classical) and -0.02 (NNUE).
 
+The effort rule shortens the soft limit only, while the deciding control scales the soft and the hard limit. That control changed more moves than the one that scales the soft limit only (2.60 against 2.00% and 2.23 against 1.64%), so the effort rule was held against the easier of the two and still did not beat it. The mismatch does not weaken the drop.
+
 ## The share does carry information
 
 On the fit half, over iterations from depth 6 near a stop decision, the share separates iterations whose move is the full budget move from the others with an area under the curve of 0.64 (Classical) and 0.62 (NNUE). The rate rises from 50 to 67% at shares under 0.4 to about 83 to 90% between 0.8 and 0.95, and falls back to 80% above 0.95. Much of this is what the stability count already knows. With the move stable for three or more depths, a share of 0.8 or more still raises the rate, from 83.0 to 90.2% (Classical) and from 82.7 to 88.3% (NNUE), but that did not turn into fewer changed moves at an equal budget. Iterations of one position are not independent, and these figures are descriptions.
@@ -55,13 +57,34 @@ On the fit half, over iterations from depth 6 near a stop decision, the share se
 ## What this does not show
 
 - **A changed move is not a worse move.** Both child positions of every changed move were searched to 1,000,000 calls. Mean loss against the full budget move: effort rule -0.7 cp over 11 moves (Classical) and +9.6 cp over 22 (NNUE), scaled current rule +4.8 cp over 13 and +4.3 cp over 22. The counts are too small to rank the arms.
-- **The test is not sensitive to small gains.** The effort rule and the scaled current rule differ in only 32 of the 1,478 held out positions, and the standard error of their difference is 0.38 points. An observed difference of 0.63 points would have passed. A true difference of 0.95 points would have been found with 80% probability, against a rate of changed moves of 2.35% for the control. A smaller real gain is not excluded.
+- **The test is not sensitive to small gains.** The effort rule and the scaled current rule differ in only 33 of the 1,478 held out positions (32 by more than one half, and one by a fraction that comes from interpolating the control), and the standard error of their difference is 0.38 points. An observed difference of 0.63 points would have passed. A true difference of 0.95 points would have been found with 80% probability, against a rate of changed moves of 2.35% for the control. A smaller real gain is not excluded.
 - **Calls are not time.** Speed differs between positions, and the simulation is calmer than the matches (above).
 - **The hash table is cold.** A game carries it from move to move. Positions were set from FEN, without repetition history.
 - **One time control decided.** With the clock constant halved, the effort rule changed 3.20 and 4.29% against 4.12 and 4.22% for the scaled current rule. Doubled, 0.60 and 2.15% against 1.00 and 3.48%, but 186 of 500 and 149 of 978 searches ran into the end of the logs there, so those figures carry no conclusion. Whether the share helps at a longer time control is open.
 - **One form of the rule.** One threshold, one factor, shortening only, and one definition of the share (the root pass that completed the iteration). Giving more time when the share is low was not studied.
-- **The simulator is only partly verified.** Against the real search, the hard limit and the partial root result gave 0 different moves in 200 positions, 79 of them decided by a partial result. The soft limit and the stability scale were compared with the code by reading.
+- **The simulator is only partly verified.** Against the real search, the hard limit and the partial root result gave 0 different moves in 200 positions, 79 of them decided by a partial result. That check covers Classical only and no other part of the simulation. NNUE was not checked, and the soft limit and the stability scale were compared with the code by reading.
+- **Some rebuilt clocks are wrong.** 7 of the 1,956 sampled NNUE positions have a clock at or below zero (the lowest -212 ms), and in 1% of the NNUE games the rebuilt clock reaches -42 ms or lower, although neither match lost a game on time. The simulation gives such a position a budget of 1 ms. Rounding of the PGN times is the likely cause and was not verified. 35 held out positions have a clock of 100 ms or less, and the effort rule and the scaled current rule differ in 1 of them.
 - Nothing here is an Elo statement.
+
+## Correction after the held out half was seen: the scale clamp
+
+`TimeManager.setStabilityScale` clamps its value to [0.4, 2.0], and `sim()` in `analysis.py` did not clamp the product of the stability scale and F. The registered rule said that F multiplies the soft limit on top of the stability scale, without saying whether the product goes through that setter, and nothing was built. A rule written on the existing setter would be clamped. The clamp can only touch the 10 cells with F = 0.4 (20 rows of the grid, one per evaluator), where 0.4 times 0.75 or 0.85 falls below 0.4. The lowest product of the chosen cell is 0.45.
+
+The fit grid was run again with the clamp (`correction.py`), after the held out half had been seen. **The chosen cell is the same, T 0.7, F 0.6, D 6 with a margin of +1.06, so the held out half was not evaluated again and the decision stays.** The other 20 cells are unchanged. With the clamp the F = 0.4 cells save less and their margins move, to between -0.31 and +0.27 points against -1.12 to +0.10 before. Margins are in points of positions on the fit half, savings are Classical and NNUE, and the rows are D = 6 (D = 8 gives the same clamped margins):
+
+| T, at F = 0.4 | margin as registered | margin with clamp | saving as registered | saving with clamp |
+|---|---|---|---|---|
+| 0.6 | +0.00 | -0.06 | 19.4%, 24.0% | 15.9%, 18.7% |
+| 0.7 | -1.06 | -0.31 | 14.9%, 18.8% | 11.6%, 14.6% |
+| 0.8 | -1.12 | +0.27 | 10.0%, 14.2% | 7.7%, 10.9% |
+| 0.9 | -0.42 | +0.20 | 6.3%, 10.8% | 4.9%, 8.2% |
+| 0.95 | -0.51 | -0.15 | 4.8%, 9.5% | 3.9%, 7.0% |
+
+The registered grid stays in `fit-grid.tsv` and the clamped one is in `fit-grid-clamped.tsv`.
+
+## Independent review
+
+A read only review of the record ran `check.py`, which reproduced the chosen cell, the held out numbers and the decision. It compared the clock formula, the stability scale, the mate stop and the partial root replay with the code, confirmed the `go movetime` observation below by reading, and checked that no game is in both halves. It could not rerun the analysis from the raw logs, which are not committed. It found nothing blocking, one material defect (the clamp, above) and three minor points, all taken up above: 32 against 33 differing positions, the unstated scope of the simulator check, and the negative rebuilt clocks. It also pointed out the mismatch between the effort rule and the deciding control.
 
 ## Seen on the way
 

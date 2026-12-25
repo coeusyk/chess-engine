@@ -8,11 +8,18 @@ Record: [2026-12-26-time-by-effort.md](../2026-12-26-time-by-effort.md). `SHA256
 |---|---|
 | `plan.md`, `plan-amendment-1.md` | The registered plan and its one amendment |
 | `plan.sha256` | Their hashes. The plan was hashed before any data, the amendment before any simulation |
-| `code.sha256` | Hashes of the scripts and the trace patch, taken before the held out half was seen. `run_trace.sh` and `run_rest.sh` here differ from the run copies in one line (the jar lookup), so the hash of `run_rest.sh` no longer matches |
+| `code.sha256` | Hashes of the scripts and the trace patch, taken before the held out half was seen. `run_trace.sh` and `run_rest.sh` here differ from the run copies in one line (the jar lookup), so the hash of `run_rest.sh` no longer matches. `analysis.py` was changed afterwards for the correction below (the clamp, off by default), so its hash no longer matches either. The copy that ran is in the first commit of this record, and the changed one still writes the four registered tables byte for byte |
+
+## Correction after the held out half was seen
+
+| File | Content |
+|---|---|
+| `correction.py` | The fit grid again with the clamp of `TimeManager.setStabilityScale`. It evaluates the held out half only if another cell is chosen, which did not happen |
+| `fit-grid-clamped.tsv` | All 30 cells with the clamp. 20 rows differ from `fit-grid.tsv`, all with F = 0.4 |
 
 ## Tables
 
-`check.py` recomputes the chosen cell, the held out rates, the pooled differences with their bounds, the decision and the detectable difference from these, and fails when a line is not in `analysis.txt`.
+`check.py` recomputes the chosen cell, the held out rates, the pooled differences with their bounds, the decision and the detectable difference from these, and fails when a line is not in `analysis.txt`. It also chooses the cell from the clamped grid and fails if the choice or a row outside F = 0.4 changes.
 
 | File | Content |
 |---|---|
