@@ -1,0 +1,4 @@
+KQvKR       clock  0: d=11 nodes=123811 cp 645 d2c3 | clock 75: d=11 nodes=1967641 cp 632 d2c3 | clock 84: d=11 nodes=1870568 cp 631 d2f4
+KBNvK       clock  0: d=11 nodes=55087 cp 790 e1d2 | clock 75: d=11 nodes=225712 cp 778 e1d2 | clock 84: d=11 nodes=162930 cp 778 e1d2
+KRvKN       clock  0: d=11 nodes=11341 cp 697 d2d4 | clock 75: d=11 nodes=11388 cp 697 d2d4 | clock 84: d=11 nodes=11640 cp 695 d2d4
+middlegame  clock  0: d=11 nodes=53715 cp 34 b3c2 | clock 75: d=11 nodes=40466 cp 25 b3c2 | clock 84: d=11 nodes=79204 cp 27 b3c2

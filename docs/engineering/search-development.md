@@ -79,6 +79,11 @@ After about five accepted changes, or before a release: 2,000 games against the 
 7. Transposition table in quiescence, read-only first
 8. ProbCut
 
+Notes from the [external review of 2026-12-25](investigations/2026-12-25-external-research-review.md). The order does not change:
+
+- **Direction 1:** the ledger has a new experimental candidate, skipping late quiets when the static value is not above alpha. It keeps its own row and its own question. When history pruning is built, the same rule without history is also its control.
+- **Direction 2:** the reported saturation of the correction history with Empyrean I has no raw data. It is measured again, with a stated denominator and both evaluators, before a conclusion about the mechanism or a redesign. The effect of unproven mated scores is counted under #495.
+
 Closed until there is materially new evidence: the tenfold speed target, the four-man rule, the pruning-margin corrections for the network, parameter tuning campaigns, the null-move formula of #493, and table replacement.
 
 ## Ledger
@@ -107,3 +112,4 @@ Elo figures are self-play with Classical at 5+0.05 unless stated, with 95 percen
 | Quiet history split by side | `archive/persistent-side-history-352` | none | mates lost in one test game | never played |
 | Countermove heuristic | #476 | none | 1.0 percent fewer nodes | archived, continuation history covers it |
 | Longer thinking after a fail low | #521 | none | 17 changed decisions, about level | archived |
+| Late quiets skipped when the static value is not above alpha | [review of 2026-12-25](investigations/2026-12-25-external-research-review.md), section 3 | none | external scratch build: 15 and 14 percent fewer search calls on the bench with Classical and Empyrean I, time to depth 13 on a shared cloud machine 0.90 with Classical and 0.86 with Empyrean I, known mates 730 to 729 and 771 to 771. Two mates in 3 lost with Classical (`mates-287`, `mates-354`) | experimental candidate, not accepted. No native timing, not built here |
