@@ -456,3 +456,22 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Best resolver: +0.0016 and +0.0012, with 0.0015 required under both.
 - Aimed minus ordinary verdict with no fitted number: +0.0033 and +0.0021. At equal switch counts no comparison is above zero under both graders.
 - The base search repeated the saved 256,000-visit move in 962 of 962 positions.
+
+### [2026-12-26] Correction history saturation: no repair, pawn index undecided
+
+**Built:** a record at `docs/engineering/investigations/2026-12-26-correction-history-saturation.md` with the two plans, the measurement patch as text, the replay scripts, position lists, result tables and a check script. No engine code changed.
+
+**Decisions Made:**
+
+- **No repair.** Colour in the key, decay, dropping mate scores, using only bounds that give a direction, using only quiet best moves and all of these together were replayed from one log. None met the rule fixed beforehand. The present table predicts an independent 30,000 node search better than no correction, so the saturation is benign by that rule.
+- **The pawn index is undecided.** On reads whose judge score is within 200 cp of the raw value, the present table did not beat one entry per side or the entry of a random other key by 0.5 cp with both evaluators, and the intervals do not exclude such a benefit either.
+- **Direction 2 stays as written.** On against off is the only test of whether the table gains anything. No match is proposed here.
+
+**Broke / Fixed:** nothing in the engine.
+
+**Measurements:** develop `722c336a`, one thread, WSL2, 200,000 nodes per position, no games and no timing.
+
+- 53.3 percent (Classical) and 48.8 percent (Empyrean I) of reads are at the 32 cp cap, on 128 positions.
+- M1 difference, present table minus no correction, on 74 held out positions: -8.24 and -6.21 cp. A constant +32 cp, a control, was 0.67 and 2.58 cp better than the table.
+- Capped reads are at +32 in 89.0 and 78.6 percent of cases, on 640 fresh positions.
+- About half of all updates come from a bound that says nothing about the direction of the error.
