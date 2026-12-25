@@ -340,7 +340,7 @@ A diagnosis after the gate, with no verdict attached to it: six rounds over the 
 
 - Of the 149,659 extra nodes, 111,776 are in position 6 (248,289 to 360,065) and 37,924 in position 31. The other five changed positions sum to -41.
 - Position 6 is three quarters of the extra nodes and about half of the extra time in a fresh JVM. The second launch note says that the 6.1 percent come mostly from one position. That holds for the nodes and overstates it for the time.
-- In the fresh JVM the excess of the correction over the switch-off build lies in positions 6 and 31. The switch-off build searches develop's tree and still reads 2 percent slow here and 0.5 percent in the gate, so differences of that size are not resolved.
+- In the fresh JVM the excess of the correction over the switch-off build lies in positions 6 and 31, so it does not come from the added code on the path that the switch disables. The switch-off build searches develop's tree and still reads 2 percent slow here and 0.5 percent in the gate, so differences of that size are not resolved. The gate also printed nodes per second of 0.972 for the correction with Empyrean I and 0.980 with Classical. The builds search different trees, so these are no statement about the cost of a node.
 - In the compiled JVM position 6 takes 448 and 650 ms, the same time per node for both builds. In the fresh JVM it takes 447 and 707 ms, about 9 percent more per node. That part is not explained.
 - With Classical every ratio is between 0.99 and 1.01. Peak working set shows no difference with either evaluator.
 
@@ -385,7 +385,7 @@ Played as in the [first launch note](2026-12-25-mate-verification-data/desktop/l
 | Threshold and verdict | -13.6, PASS by 2.5 Elo |
 | Time losses | none on either side |
 | End of the games | 583 adjudicated as resigned, 66 as drawn, 15 mates, 336 other draws |
-| Host | at least 8,285 MiB available, no swapping |
+| Host | at least 8,285 MiB available, no swapping inside WSL. Windows paging was not recorded |
 
 No large regression was detected with Classical. The estimate is negative and the interval still holds losses of more than 20 Elo, so this shows neither non-regression nor neutrality.
 
@@ -401,11 +401,33 @@ Played as in the [second launch note](2026-12-25-mate-verification-data/desktop/
 | Elo | +5.7, standard error 5.6 from the pairs, 95 percent interval -5.3 to +16.8 |
 | Threshold and verdict | -9.25, PASS |
 | Time losses, disconnects, stalls, illegal moves | none on either side |
-| End of the games | 1,038 adjudicated as resigned, 161 as drawn, 5 mates, 796 other draws |
+| End of the games | 1,038 adjudicated as resigned, 161 as drawn, 5 mates (all won by develop), 796 other draws |
 
-**Refused starts.** The start was refused three times at unchanged limits before a game was played. The quiet-host check refused twice (ended 20:14:37Z and 20:19:53Z), with processes outside the project using 1.33 to 10.31 s of processor time per minute. The host preflight refused once (21:45:00Z), with 5,223 MiB free of the 8,192 required. Cached file pages were then released, and no limit was changed.
+**Refused starts.** The start was refused three times at unchanged limits before a game was played. The quiet-host check refused twice (ended 20:14:37Z and 20:19:53Z), with processes outside the project using 1.33 to 10.31 s of processor time per minute. The host preflight refused once (21:45:00Z), with 5,223 MiB free of the 8,192 required. Then, at 21:47Z, 7,424 MiB were allocated inside WSL for a short time, to make the kernel release its buffers, and the match was started again. No limit was changed. The allocation is in no saved file. Its trace is the WSL swap in use, 890,984 KB at the refused preflight and 1,405,592 KB at the accepted one.
 
-**Host memory was low during this match.** The start check had 9,275 MiB available. The minimum was 1,576 MiB at 22:18:32Z, and 153 of 154 samples were below 8,192 MiB, 152 of them below 4,096. The first screen never fell below 8,285 MiB. A reading of the Windows paging counter at the low point showed 27 page reads per second. That figure is in no saved file. No game was lost on time, and both builds ran under the same conditions. The `judge` command of `quiet_host.py`, run on the monitor folder afterwards, calls the match valid (2 of 152 samples disturbed, both by load, limit 5 percent). It does not look at memory.
+**Host memory was low during this match.** The start check had 9,275 MiB available, and the free memory did not last: the second sample of the match read 3,745 MiB. The median of the 154 samples was 1,879 MiB and the minimum 1,576 MiB at 22:18:32Z. 153 samples were below 8,192 MiB, 152 below 4,096 and 118 below 2,048. WSL swapped 2,366 pages back in during the match, 1,584 of them between two samples at 21:59:39Z, and swapped none out. The first screen never fell below 8,285 MiB, held at most 28 KB of WSL swap and swapped nothing in. A reading of the Windows paging counter at the low point showed 27 page reads per second. That figure is in no saved file. No game was lost on time, and both builds ran under the same conditions. The `judge` command of `quiet_host.py`, run on the monitor folder afterwards, calls the match valid (2 of 152 samples disturbed, both by load, limit 5 percent). It does not look at memory.
+
+### The five games that ended in a mate
+
+All five mates on the board in the screen with Empyrean I were won by develop (two-sided exact p = 0.06 for 0 of 5). With Classical the correction won 7 and lost 8. The change concerns mate scores, so the five games were searched again. The [reading rule](2026-12-25-mate-verification-data/desktop/mate-games/reading-rule.txt) was written before the games were opened. A finding against the correction is a position where it reports no losing mate and a clearly better score than develop (a losing mate, or 100 centipawns less), plays the move of the lost game, and develop plays another, confirmed by 3,000,000-node searches behind both moves.
+
+In the match itself, the last ten moves of the correction in each game read as follows. Scores are in centipawns from its side, M is a losing mate with the distance in plies, and f is a move with no search because it was the only legal one.
+
+| Game | The correction, last ten moves | Correction first reports the mate | Develop, as opponent, first reports it |
+|---|---|---|---|
+| 127 | -196, -255, -315, -461, -461, f, M8, f, f, f | 4th move from its end | 5th from its end |
+| 476 | -200, -405, -350, -362, -412, -234, -728, M6, M4, M2 | 3rd | 5th |
+| 521 | -271, -228, -226, -228, -236, -253, -368, M6, f, M2 | 3rd | 4th |
+| 797 | 89, 56, 28, 0, 0, -126, -80, -696, f, M2 | 1st | 3rd |
+| 886 | -64, -75, -99, -143, -161, -147, f, f, M4, M2 | 2nd | 5th |
+
+Those 50 positions were then given to both jars, with the moves before them, at 300,000 and 1,000,000 nodes, 16 MB, one thread and `ucinewgame` before each ([script](2026-12-25-mate-verification-data/desktop/mate-games/probe.py), [results](2026-12-25-mate-verification-data/desktop/mate-games/results.tsv)). 8 of them have one legal move.
+
+- **No candidate finding and no confirmed one.** Both builds play the same move in all 50 positions at both budgets, so develop avoids none of these mates where the correction walks into it.
+- Every mate score is the same from both builds. Each reports a losing mate in 9 of the 42 searched positions, at both budgets.
+- The centipawn scores are equal in 42 of 42 positions at 300,000 nodes and 39 of 42 at 1,000,000. The three that differ, correction against develop, are -437 and -350, -262 and -351, and -109 and -142. The second is the only one far in the correction's favour, 89 centipawns, under the limit of the rule.
+
+What this leaves open: the searches start from an empty table and empty histories, and the games did not. A score that depends on what the table held during the game can appear there and not here. The correction plays the move of the match in 37 and 36 of the 50 positions, so the state or the budget of the game did matter in places. The reading rule says that the games searched fewer nodes per move. That is not established, because the match record holds no node counts. A game can also be lost before its last ten moves.
 
 ### The two screens read together
 
@@ -414,7 +436,7 @@ The reading was fixed in the second launch note before this match.
 - Each screen has its own verdict under its own rule, and both are PASS. No verdict comes from pooled games.
 - No large regression was detected with either evaluator. This is not proof of non-regression, neutrality or a gain.
 - The point estimates have opposite signs, -11.1 Elo with Classical and +5.7 with Empyrean I. The difference is 16.9 Elo with a standard error of 10.0 (two-sided p = 0.09), so it is not significant at the 5 percent level and the screens do not show that the correction acts differently with the two evaluators.
-- Losses can still hide. A screen of this size fails a true loss 95 times in 100 only from 27 Elo with Classical and 18 Elo with Empyrean I. Smaller losses can pass. The 95 percent intervals reach down to -27.3 and -5.3 Elo.
+- Losses can still hide. A screen of this size fails a true loss 95 times in 100 only from 27.2 Elo with Classical and 18.5 Elo with Empyrean I. Smaller losses can pass. The 95 percent intervals reach down to -27.3 and -5.3 Elo.
 - As a description, **two evaluators, not a registered test**: +0.4 Elo, standard error 4.6, 95 percent interval -8.7 to +9.5, the two estimates weighted by their inverse variances.
 
 ### Merge recommendation
@@ -427,15 +449,42 @@ Reasons:
 
 - The defect is real and visible to a user. Develop announces a mate in 4 that does not exist, and stores and learns from scores that no search has proven. The correction removes every unsupported claim found in the measured runs and changes nothing when it is switched off.
 - Both screens passed, on 3,000 games with no time loss or fault.
-- The cost that failed the gate is narrow. Three quarters of the extra nodes are in one bench position, whose tree is smaller than develop's with a 64 MB table. In the game positions sampled, the move changes in 14 and 16 of 4,000.
+- In the game positions sampled the move changes in 14 and 16 of 4,000, and the searches of the five mate games show no position where the correction walks into a mate that develop avoids.
 
-The strongest argument against it: a registered criterion failed, and an exception granted after the result is known weakens the value of registering criteria at all. The default evaluator also has the worse screen, with a negative estimate and an interval that still holds a loss of 27 Elo. A longer match could narrow that, and none has been played.
+**The cost with Empyrean I is real in part and not explained in full.** Three quarters of the extra bench nodes are in position 6, and with 64 MB that position needs fewer nodes than on develop. That does not make the slowdown go away:
 
-**Decision needed from the owner:** grant an exception for PR #584 to the gate result with Empyrean I (1.061, limit 1.05) and approve its merge into develop, or hold it. An exception would cover this change only. It would not change the limits of the gate and would not qualify a release.
+| Time against develop, Empyrean I | Ratio |
+|---|---|
+| Gate, 16 MB, depth 13 | 1.061 |
+| Diagnosis, fresh JVM, without position 6 (switch-off build in brackets) | 1.030 (1.019) |
+| Cross-engine run, 64 MB, depth 15, on 1.45 percent more nodes (rounds 1.047, 1.099, 1.021) | 1.047 |
+| Position 6, fresh JVM, time per node | 1.09, not explained |
+
+Other measurements point the other way. In the compiled JVM the whole bench reads 1.014, the same as the switch-off build. The 24 positions with equal node counts at 16 MB read 1.006 fresh and 0.995 compiled. The 18 with equal node counts in the 64 MB run read 1.037. So a cost per node is neither shown nor excluded.
+
+The recommendation is kept with these figures in view. Time to a fixed depth stands in for strength at equal time, and that was measured directly with this evaluator: over 2,000 games the 95 percent interval ends at -5.3 Elo. By this engine's slope of about 123 Elo per halving of the clock, a uniform slowdown of 1.061 would cost 10.5 Elo and one of 1.047 would cost 8.2, both outside that interval. This holds for 5+0.05 with 16 MB and on a host short of memory. Nothing was played with a larger table or a longer time control. The defect that the change removes is certain.
+
+The strongest argument against it: a registered criterion failed, part of the failure has no explanation, and an exception granted after the results are known weakens the value of registering criteria at all. The default evaluator also has the worse screen, with a negative estimate and an interval that still holds a loss of 27 Elo.
+
+**Decision needed from the owner:** grant an exception for PR #584 to the gate result with Empyrean I (1.061, limit 1.05) and approve its merge into develop, or hold it. An exception would cover this change only. It would not change the limits of the gate and would not qualify a release. If it is held, the next steps are a profile of Empyrean I on position 6, or the conservative guard, which changes nearly every tree and needs the longer non-regression match.
+
+### Independent review
+
+One read-only review of the desktop evidence and the recommendation, as committed in `4e570e59`, found nothing blocking and reproduced every statistic. It ran no engine. The mate games and the revised cost argument were added afterwards and have not been reviewed.
+
+| Finding | Disposition |
+|---|---|
+| The memory summary left out the median, the sustained low level and the WSL swap | Added under the second screen, with the allocation before the relaunch |
+| The cost was called narrow, and figures against that were missing | Accepted. The word is gone, the figures stand beside the argument, and the recommendation is kept for the reason given there |
+| 27.2 and 18.5 Elo were rounded down | Corrected |
+| "No swapping" described WSL only | Corrected |
+| Two readings of the memory minimum, no pressure log for the first screen, the reach of the run checksums, the date of `prepared.json` | Noted under the data table |
+| All five mates were won by develop | Stated, and the five games were searched |
+| The switch-off comparison was framed too loosely | Reworded in the diagnosis |
 
 ### Data of the desktop runs
 
-`python3 check.py` also recomputes the gate verdicts with `tools/bench_gate.py`, the node counts, the diagnosis ratios, the cross-engine numbers, the exposure counts, both screens with `tools/pair_screen.py`, the reading of the two together, the host memory and the `quiet_host.py` judgement. It reads the files and runs no engine.
+`python3 check.py` also recomputes the gate verdicts with `tools/bench_gate.py`, the node counts, the diagnosis ratios, the cross-engine numbers, the exposure counts, both screens with `tools/pair_screen.py`, the reading of the two together, the host memory, the `quiet_host.py` judgement, the cost figures of the recommendation and the reading of the mate games. It reads the files and runs no engine.
 
 | File in `desktop/` | Content |
 |---|---|
@@ -447,5 +496,8 @@ The strongest argument against it: a registered criterion failed, and an excepti
 | `run-empyrean/` | the same files of the screen with Empyrean I, with `monitor/pressure.jsonl.gz` and its own `run.SHA256SUMS`, written from the run folder after the match |
 | `run-empyrean/starts/` | the reservations, the refused quiet checks, the refused preflight and the processor time measured during the match |
 | `tools/` | the scripts of the diagnosis, the exposure sample and the cross-engine benchmark |
+| `mate-games/` | the reading rule, the script and the results of the searches of the five games that ended in a mate |
+
+`monitor-summary.json` gives 1,577 MiB as the lowest host memory of the second screen and `memory.txt` 1,576, from two separate polls. The first screen has no `pressure.jsonl` here. Its `run.SHA256SUMS` does not list `memory.txt`, `monitor/` or `match.postprocess/`, and the second one does not list `starts/`. `SHA256SUMS` of the data folder lists those files. `prepared.json` of the second screen is dated 20:09:15Z, before the first refused start, and the match was checked against it.
 
 The copies are byte for byte the files of the run folders, the large ones compressed, with these exceptions. In the two `arguments.json` and in `variants-empyrean.json` the folder of the Windows tools is written as `TOOLS`, so the hash of each `arguments.json` differs from the one in `run.SHA256SUMS`, and `argument_array_sha256` in the provenance belongs to the original. The jars are named by hash above, and the network is in `networks/empyrean-1/`. `SHA256SUMS` of the data folder lists the other files and the two `run.SHA256SUMS`, which `check.py` holds against the copies.

@@ -249,4 +249,98 @@ preflight = json.loads(text(run / "starts/monitor-refused-3/preflight.json"))
 expect("refused starts", [s.split()[-1] for s in refused], ["4", "4", "97"])
 print(f"   refused: {', '.join(s.split()[2] for s in refused)}; other processes used {min(quiet)} to {max(quiet)} s of processor time per minute; "
       f"preflight {preflight['host_ram_free_min_mib']:.0f} MiB free, {preflight['thresholds']['host_ram_free_min_mib']:.0f} required")
+
+# Memory of the Empyrean I screen in more detail
+pressure = records(run / "monitor/pressure.jsonl")
+table = [int(s.split()[1]) for s in text(run / "memory.txt").splitlines() if s.strip()]
+for label, values in (("memory.txt", table), ("pressure.jsonl", [r["host_ram_free_mib"] for r in pressure])):
+    print(f"   {label}: median {statistics.median(values):.1f} MiB, {sum(v < 2048 for v in values)} of {len(values)} samples below 2,048; first two {values[:2]}")
+swapped = max(zip((b["pswpin"] - a["pswpin"] for a, b in zip(pressure, pressure[1:])), (b["utc"] for b in pressure[1:])))
+print(f"   WSL swap in use {preflight['vm_swap_used_kb']} KB at the refused preflight, {json.loads(text(run / 'monitor/preflight.json'))['vm_swap_used_kb']} KB at the accepted one; "
+      f"most pages swapped in between two samples {swapped[0]} at {swapped[1]}; lowest in monitor-summary.json {monitor['host_ram_free_min_mib']:.0f} MiB")
+first = json.loads(text(RUN / "monitor/monitor-summary.json"))
+print(f"   first screen: WSL swap in use at most {first['vm_swap_used_max_kb']} KB, swapped in {first['pswpin_delta']}")
+
+# The cost with Empyrean I where the node counts do not explain it
+for label, part in (("64 MB, depth 15", None), ("16 MB, fresh JVM", 0), ("16 MB, compiled JVM", 1)):
+    if part is None:
+        sample = [(r["engine"] == "584-empyrean", r["round"], r["pos"], r["to_depth"]["15"][0], r["to_depth"]["15"][1])
+                  for r in cross if r["engine"] in ("vex-empyrean", "584-empyrean") and r["part"] == "depth"]
+    else:
+        sample = [(r["variant"] == "mate-verify", r["round"], r["pos"], r["ms"], r["nodes"])
+                  for r in diagnosis if r["part"] == "bench" and r["ev"] == "empyrean" and r["warm"] == part and r["variant"] != "switch-off"]
+    ms = {(new, k, p): t for new, k, p, t, _ in sample}
+    count = {(new, p): n for new, _, p, _, n in sample}
+    rounds = sorted({k for _, k, _, _, _ in sample})
+    same = [p for p in range(1, 32) if count[False, p] == count[True, p]]
+    per_round = [sum(ms[True, k, p] for p in range(1, 32)) / sum(ms[False, k, p] for p in range(1, 32)) for k in rounds]
+    nodes_ratio = sum(count[True, p] for p in range(1, 32)) / sum(count[False, p] for p in range(1, 32))
+    unchanged = sum(statistics.median(ms[True, k, p] for k in rounds) for p in same) / sum(statistics.median(ms[False, k, p] for k in rounds) for p in same)
+    six = [statistics.median(ms[new, k, 6] for k in rounds) / count[new, 6] for new in (False, True)]
+    print(f"   Empyrean I, {label}: time {statistics.median(per_round):.3f} (rounds {', '.join(f'{x:.3f}' for x in per_round) if part is None else f'{min(per_round):.3f} to {max(per_round):.3f}'}), "
+          f"nodes {nodes_ratio:.4f}, {len(same)} positions with equal nodes {unchanged:.3f}, position 6 time per node {six[1] / six[0]:.3f}")
+
+
+# The games that ended in a mate on the board, and the searches of the five of the second screen
+def mated(folder):
+    games = re.split(r"\n(?=\[Event )", text(DESK / folder / "match.pgn"))
+    ours = []
+    for g in games:
+        if "#" in re.sub(r"\{[^}]*\}", "", g):
+            white = re.search(r'\[White "(.*?)"\]', g)[1] == "NEW"
+            ours.append((re.search(r'\[Result "(.*?)"\]', g)[1] == "1-0") == white)
+    return sum(ours), len(ours) - sum(ours)
+
+
+expect("games ended by mate, won and lost by the correction, first screen then second", [mated(f) for f in SCREENS], [(7, 8), (0, 5)])
+print(f"   two-sided exact p of 0 to 5: {sign(0, 5):.4f}")
+found_rows = list(csv.DictReader(text(DESK / "mate-games/results.tsv").splitlines(), delimiter="\t"))
+
+
+def value(score):
+    kind, number = score.split()
+    return int(number) if kind == "cp" else math.copysign(100_000 - abs(int(number)), int(number))
+
+
+def candidate(r):
+    c, d = r["correction score"], r["develop score"]
+    return (c != "forced" and d != "forced" and not c.startswith("mate -") and (d.startswith("mate -") or value(c) - value(d) >= 100)
+            and r["correction move"] == r["played"] and r["develop move"] != r["correction move"])
+
+
+expect("searches of the mate games: rows, candidates by the rule, confirmed", (len(found_rows), sum(map(candidate, found_rows)), sum(r["confirmed"] == "yes" for r in found_rows)), (100, 0, 0))
+for budget in ("300000", "1000000"):
+    sample = [r for r in found_rows if r["nodes"] == budget]
+    searched = [r for r in sample if r["correction score"] != "forced"]
+    print(f"   {budget} nodes: {len(sample)} positions, {len(sample) - len(searched)} with one legal move, same move {sum(r['develop move'] == r['correction move'] for r in sample)}, "
+          f"same score {sum(r['develop score'] == r['correction score'] for r in searched)} of {len(searched)}, "
+          f"losing mate reported by the correction {sum(r['correction score'].startswith('mate -') for r in searched)}, by develop {sum(r['develop score'].startswith('mate -') for r in searched)}, "
+          f"plays the game move {sum(r['correction move'] == r['played'] for r in sample)}, median nodes in the info line {statistics.median(int(r['correction nodes']) for r in searched):.0f}")
+    for r in searched:
+        assert r["develop score"].startswith("mate") == r["correction score"].startswith("mate") and (not r["develop score"].startswith("mate") or r["develop score"] == r["correction score"]), r
+        if r["develop score"] != r["correction score"]:
+            print(f"      game {r['game']} ply {r['ply']}: develop {r['develop score']}, correction {r['correction score']}, move {r['correction move']} from both")
+print("ok every mate score is the same from both builds")
+for number in sorted({r["game"] for r in found_rows}, key=int):
+    game = [r for r in found_rows if r["game"] == number and r["nodes"] == "1000000"]
+    print(f"   game {number}, the correction in the match over its last ten moves: {', '.join(r['game score'] for r in game)}")
+
+# When each side first reported the mate, counted in its own moves from its last one. The match record gives mate distances in plies.
+for number, g in enumerate(re.split(r"\n(?=\[Event )", text(DESK / "run-empyrean/match.pgn")), 1):
+    if "#" not in re.sub(r"\{[^}]*\}", "", g):
+        continue
+    moves = []
+    for token in re.findall(r"\{[^}]*\}|[^\s{}]+", g.split("\n\n", 1)[1]):
+        if token.startswith("{"):
+            moves[-1] = token[1:].split()[0]
+        elif not re.fullmatch(r"\d+\.+|1-0|0-1|1/2-1/2", token):
+            moves.append("forced")
+    black_starts = re.search(r'\[FEN "(.*?)"\]', g)[1].split()[1] == "b"
+    ours_black = re.search(r'\[White "(.*?)"\]', g)[1] != "NEW"
+    ours = [s for i, s in enumerate(moves) if (i + black_starts) % 2 == ours_black]
+    theirs = [s for i, s in enumerate(moves) if (i + black_starts) % 2 != ours_black]
+    first_of = lambda side, sign_: next(f"{s} at {len(side) - i} from the end" for i, s in enumerate(side) if s.startswith(sign_ + "M"))
+    print(f"   game {number}: the correction first reports {first_of(ours, '-')}, develop first reports {first_of(theirs, '+')}")
+print(f"   prepared.json of the second screen: {json.loads(text(DESK / 'run-empyrean/prepared.json'))['started_utc']}")
+print(f"   by the slope of 123 Elo per halving, 1.061 times the time is {123 * math.log2(1.061):.1f} Elo and 1.047 is {123 * math.log2(1.047):.1f}")
 print("all checks passed")
