@@ -60,6 +60,29 @@ class StabilityScaleTest {
         assertFalse(stopsWithAStableMoveAfter800Seconds(manager), "and a fixed time after a clock does not");
     }
 
+    /** The ponder hit arrives while the search runs, 800 of the 1,000 seconds ago. */
+    @Test
+    void aFixedMoveTimeStaysFixedWhenThePonderHitArrivesDuringTheSearch() {
+        TimeManager manager = new TimeManager();
+        manager.configureMovetime(1_000_000L);
+        manager.configurePonder();
+        manager.startNow();
+        manager.setStabilityScale(0.75);
+        manager.configurePonderHit(System.nanoTime() - 800_000_000_000L);
+        manager.setStabilityScale(0.75);
+        assertFalse(manager.shouldStopSoft());
+    }
+
+    @Test
+    void aChangedMoveDoesNotExtendAFixedMoveTime() {
+        TimeManager manager = new TimeManager();
+        manager.configureMovetime(1_000_000L);
+        manager.markRequestReceived(System.nanoTime() - 1_100_000_000_000L);
+        manager.startNow();
+        manager.setStabilityScale(1.20);
+        assertTrue(manager.shouldStopSoft(), "1,100 of 1,000 seconds are used");
+    }
+
     private static boolean stopsWithAStableMoveAfter800Seconds(TimeManager manager) {
         manager.markRequestReceived(System.nanoTime() - 800_000_000_000L);
         manager.startNow();
