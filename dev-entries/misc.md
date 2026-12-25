@@ -464,7 +464,8 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 **Decisions Made:**
 
 - **No repair.** Colour in the key, decay, dropping mate scores, using only bounds that give a direction, using only quiet best moves and all of these together were replayed from one log. None met the rule fixed beforehand. The present table predicts an independent 30,000 node search better than no correction, so the saturation is benign by that rule.
-- **The pawn index is undecided.** On reads whose judge score is within 200 cp of the raw value, the present table did not beat one entry per side or the entry of a random other key by 0.5 cp with both evaluators, and the intervals do not exclude such a benefit either.
+- **The pawn index is undecided.** On reads whose judge score is within 200 cp of the raw value, the present table did not beat one entry per side or the entry of a random other key by 0.5 cp with both evaluators, and the intervals do not exclude such a benefit either. The controls serve corrections 3 to 4 cp larger or smaller than the table's, so the comparison is partly one of magnitude.
+- **After an independent review the text was corrected** and no number of either verdict changed: the sizes of the corrections, the reads the 200 cp filter keeps and the judge's offset are now stated, and the judge agreement of changed reverse futility cuts is no longer presented as correctness of the correction.
 - **Direction 2 stays as written.** On against off is the only test of whether the table gains anything. No match is proposed here.
 
 **Broke / Fixed:** nothing in the engine.
