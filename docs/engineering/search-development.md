@@ -82,7 +82,7 @@ After about five accepted changes, or before a release: 2,000 games against the 
 Notes from the [external review of 2026-12-25](investigations/2026-12-25-external-research-review.md). The order does not change:
 
 - **Direction 1:** the ledger has a new experimental candidate, skipping late quiets when the static value is not above alpha. It keeps its own row and its own question. When history pruning is built, the same rule without history is also its control.
-- **Direction 2:** the reported saturation of the correction history with Empyrean I has no raw data. It is measured again, with a stated denominator and both evaluators, before a conclusion about the mechanism or a redesign. The effect of unproven mated scores is counted under #495.
+- **Direction 2:** the saturation of the correction history is measured for both evaluators from raw counters. On the 31 bench positions 65.7 percent of the reads are at the cap with Classical and 58.0 percent with Empyrean I. Unproven mated scores ([#495](investigations/2026-12-25-unproven-mated-scores.md)) are 1 in 94,501 and 1 in 30,525 of the updates on the bench, at most 1 in 23,561 in any of the ten runs, and do not explain it. The cause is open, and no redesign is chosen.
 
 Closed until there is materially new evidence: the tenfold speed target, the four-man rule, the pruning-margin corrections for the network, parameter tuning campaigns, the null-move formula of #493, and table replacement.
 

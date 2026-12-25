@@ -1,0 +1,227 @@
+fen	claim	plies	verdict	moves_that_avoid_it
+1R6/5pp1/4pk2/8/3P3K/6Q1/8/8 b - - 0 38	mated	2	FALSE	g7g6 e6e5 f6f5 f6e7
+1k1r4/8/1p2p1p1/p1p3P1/P3b2P/KPq5/8/R3R3 w - - 0 38	mated	2	FALSE	h4h5 a1a2 a1b1 a1c1 a1d1 e1e2 e1b1 e1c1 e1d1 e1f1 e1g1 e1h1 a3a2
+1k6/8/1p2p1p1/p1pB1bP1/P6P/KPq5/3r4/R6R w - - 0 37	mated	2	TRUE	-
+1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42	mated	2	FALSE	g5g6 f4f5 b3b4 g3e4 g3f5 g3h5 g3h1 g3f1 e2c3 c1c6 c1c5 c1c4 c1c3 c1c2 c1a1 c1b1 c1d1 c1e1 c1f1 f2f3 f2h2 f2f1
+1n4k1/5pp1/1bp1q3/p2p1PP1/P2P3r/1P3nN1/3BN2Q/2R4K w - - 1 40	mated	2	FALSE	g3f1 h2h4 h2h3 h1g2
+1r4k1/1Q3ppp/1p6/4R3/2P2P2/p5PP/6K1/8 b - - 0 40	mated	2	FALSE	f7f6 f7f5 g7g6 g7g5 h7h6 h7h5 b8d8 b8f8
+1r5k/5Qbp/2P3p1/2B2p2/p3pP2/6P1/P3P2P/3R1RK1 b - - 0 27	mated	2	FALSE	h7h6 h7h5 g6g5 a4a3 e4e3 g7f8 g7f6 g7h6 g7e5 g7c3 g7b2 g7a1 b8a8 b8c8 b8d8 b8e8 b8f8 b8g8 b8b7 b8b6 b8b5 b8b4 b8b3 b8b2 b8b1
+1r5k/6bp/2P1Q1p1/2B2p2/p3pP2/6P1/P3P2P/3R1RK1 b - - 0 27	mated	2	FALSE	h7h6 h7h5 g6g5 a4a3 e4e3 g7f8 g7f6 g7h6 g7e5 g7c3 g7b2 g7a1 b8a8 b8c8 b8d8 b8e8 b8f8 b8g8 b8b7 b8b6 b8b5 b8b4 b8b3 b8b2 b8b1
+1r6/2b2k1p/6p1/p5B1/2pPp3/4P3/5PPP/1q3RK1 w - - 0 42	mated	2	FALSE	d4d5 f2f3 f2f4 g2g3 g2g4 h2h3 h2h4 g5d8 g5e7 g5f6 g5h6 g5f4 g5h4
+1r6/5k1p/3b2p1/3P2B1/4p3/4P2P/pp3PP1/R5K1 w - - 0 45	mated	2	FALSE	f2f3 f2f4 g2g3 g2g4 g5f6 g5f4 a1d1 a1e1 a1f1 g1f1
+1r6/5k1p/3b2p1/6B1/3Pp2P/4P3/pp3PP1/R5K1 w - - 0 45	mated	2	FALSE	f2f3 f2f4 g2g3 g2g4 g5f4 a1d1 a1e1 a1f1 g1f1
+1r6/5k1p/3b2p1/6B1/3Pp3/4P2P/pp3PP1/R5K1 w - - 0 45	mated	2	FALSE	f2f3 f2f4 g2g3 g2g4 g5f4 a1d1 a1e1 a1f1 g1f1
+1r6/5k1p/3b2p1/6B1/3Pp3/4P2P/pp3PP1/R6K w - - 0 45	mated	2	FALSE	f2f4 g2g3 g2g4 g5f4 a1d1 a1e1 a1f1 a1g1
+1r6/5k1p/3b2p1/6B1/3Pp3/4P3/pp3PPP/R5K1 w - - 0 45	mated	2	FALSE	f2f3 f2f4 g2g3 g2g4 a1d1 a1e1 a1f1 g1f1
+1r6/6kp/4B1p1/p7/3Ppb2/4P3/1p3PPP/6K1 w - - 0 43	mated	2	FALSE	f2f3 g2g3 g2g4 e6c4 e6g4 e6b3 e6a2 g1f1
+1rb2r1k/pp1Nb1p1/2pp2Q1/6Np/3P3P/4P1P1/PP3P2/R1B1K2R b KQ - 0 14	mated	2	FALSE	e7g5
+2b1q3/2r1B2k/p5R1/1p2N2p/2p1P3/2P4P/4Q1P1/7K b - - 0 35	mated	2	FALSE	c8g4 e8f8 e8g6
+2k1r3/pp1b2pp/3b2n1/1p1p2Bn/3P4/3B2P1/PPPN4/2K4R w - - 0 18	mated	2	FALSE	g3g4 a2a3 a2a4 b2b3 b2b4 c2c3 c2c4 d2b3 d2c4 d2e4 d2f3 d2f1 d2b1 g5d8 g5e7 g5f6 g5h6 g5f4 g5h4 g5e3 d3g6 d3b5 d3f5 d3c4 d3e4 d3e2 h1d1 h1f1 h1g1 c1d1 c1b1
+2q3k1/1p1BPppp/2p5/p3Q1P1/8/P1p1K3/8/8 b - - 8 35	mated	4	FALSE	g7g6 h7h6 h7h5 c8e8
+2q3k1/1p1BPppp/2p5/p3Q1P1/8/P1p5/4K3/8 b - - 8 35	mated	4	FALSE	g7g6 h7h6 h7h5 c8e8
+2q3k1/1p1BPppp/2p5/p3Q1P1/8/P1p5/8/5K2 b - - 4 33	mated	4	FALSE	g7g6 h7h6 h7h5 c8e8
+2q3k1/4bpp1/1p5p/1Pn2N2/P1p5/2Q1P3/1B3PPP/3B2K1 b - - 0 26	mated	2	FALSE	f7f6 c5e6 e7f8 e7f6 c8f8 g8f8
+2q5/6pk/6p1/3B4/p1P3P1/3p3K/P4Q2/R6R b - - 0 26	mated	2	FALSE	g6g5 c8d8 c8e6 c8f5
+2q5/6pk/6p1/3B4/p1P3P1/3p3K/PQ5R/R7 b - - 0 26	mated	2	FALSE	g6g5 c8b8 c8d8 c8c7 c8e6 c8f5 h7h6
+2q5/6pk/6p1/p2B4/2P3P1/3p3K/P6Q/1R6 b - - 0 26	mated	2	FALSE	g6g5 c8b8 c8d8 c8c7 c8e6 c8f5 h7h6
+2q5/6pk/6p1/p2B4/2P3P1/3p3K/P6Q/2R2R2 b - - 0 27	mated	2	FALSE	g6g5 c8b8 c8d8 c8c7 c8e6 c8f5 h7h6
+2q5/6pk/6p1/p2B4/2P3P1/3p3K/P6Q/3R4 b - - 0 26	mated	2	FALSE	g6g5 c8b8 c8d8 c8c7 c8e6 c8f5 h7h6
+2q5/6pk/6p1/p2B4/2P3P1/3p3K/P6Q/4R3 b - - 0 27	mated	2	FALSE	g6g5 c8b8 c8d8 c8c7 c8e6 c8f5 h7h6
+2q5/6pk/6p1/p2B4/2P3P1/3p3K/P6Q/5R2 b - - 0 26	mated	2	FALSE	g6g5 c8b8 c8d8 c8c7 c8e6 c8f5 h7h6
+2q5/6pk/6p1/p2B4/2P3P1/3p3K/P6Q/R7 b - - 0 26	mated	2	FALSE	g6g5 c8b8 c8d8 c8c7 c8e6 c8f5 h7h6
+2q5/6pk/6p1/p2BQ3/2P3P1/3p3K/7R/7R b - - 0 26	mated	2	FALSE	g6g5 c8d8 c8e6 c8f5
+2q5/6pk/6p1/p2BQ3/2P3P1/3p3K/P6R/7R b - - 0 27	mated	2	FALSE	g6g5 c8d8 c8e6 c8f5
+2q5/6pk/6p1/p2BQ3/2P3P1/3p3K/P6R/8 b - - 0 26	mated	2	FALSE	g6g5 c8d8 c8e6 c8f5
+2r2k2/3P4/1pB1bK2/8/P4P1p/7P/3R2P1/8 b - - 0 56	mated	2	FALSE	b6b5 e6d7 e6f7 e6f5 e6g4 e6h3 c8a8 c8b8 c8d8 f8g8
+3q2k1/1b3p1p/1p3bp1/1P6/P7/8/5PPP/3r1RK1 w - - 0 23	mated	2	FALSE	a4a5 f2f3 f2f4 g2g3 g2g4 h2h3 h2h4
+3q4/6pk/6p1/p2B4/2P3P1/3p3K/P6Q/R7 b - - 0 25	mated	4	FALSE	g6g5 d8b8 d8c7 d8d6 d8d5 d8g5 d8h4
+3r1k2/3P1p2/1p3P2/4K3/B6p/7P/3R2P1/8 b - - 0 58	mated	2	FALSE	b6b5 d8a8 d8b8 d8d7 f8g8
+3r2k1/1pq2p2/p1p2np1/3p4/P2P2n1/1PP5/1B1Nr1PP/R2Q1RK1 w - - 0 19	mated	2	FALSE	g2g3 d2f3 f1f6 f1f5 f1f4 f1f3 f1f2 f1e1
+3r2k1/1pq2p2/p1p2npp/3p4/P2P2n1/1PP5/1B1Nr1PP/R2Q1RK1 w - - 0 19	mated	2	FALSE	g2g3 d2f3 f1f6 f1f5 f1f4 f1f3 f1f2 f1e1
+3r2k1/1pqn1p2/p1p3pb/3p4/P2P2n1/1PP5/1B1Nr1PP/R2Q1R1K w - - 0 18	mated	2	FALSE	g2g3 d2f3 f1f4
+3r2k1/1pqn1pN1/p1p3p1/3p3p/P2P2n1/1PP5/1B1Nr1PP/1R1Q1RK1 w - - 2 18	mated	2	FALSE	g2g3 d2f3 f1f7 f1f6 f1f5 f1f4 f1f3 f1f2 f1e1
+3r2k1/1pqn1pN1/p1p3p1/3p3p/P2P2n1/1PP5/1B1Nr1PP/2RQ1RK1 w - - 2 18	mated	2	FALSE	g2g3 d2f3 f1f7 f1f6 f1f5 f1f4 f1f3 f1f2 f1e1
+3r2k1/1pqn1pN1/p1p3p1/3p3p/P2P2n1/1PP5/1B1Nr1PP/R2Q1R1K w - - 2 18	mated	2	FALSE	g2g3 d2f3 f1f4
+3r2k1/1pqn1pN1/p1p3p1/3p3p/P2P2n1/1PP5/RB1Nr1PP/3Q1RK1 w - - 2 18	mated	2	FALSE	g2g3 d2f3 f1f7 f1f6 f1f5 f1f4 f1f3 f1f2 f1e1
+3r2k1/1pqn1pN1/p1p3p1/3p3p/P2P2n1/RPP5/1B1Nr1PP/3Q1RK1 w - - 2 18	mated	2	FALSE	g2g3 d2f3 f1f7 f1f6 f1f5 f1f4 f1f3 f1f2 f1e1
+3r2k1/1pqn1pN1/p1p3p1/3p3p/P2P2nP/1PP5/1B1Nr1P1/R2Q1RK1 w - - 1 18	mated	2	FALSE	g2g3 d2f3 f1f7 f1f6 f1f5 f1f4 f1f3 f1f2 f1e1
+3r2k1/1pqn1pN1/p1p3pp/3p4/P2P2nP/1PP5/1B1Nr1P1/R2Q1RK1 w - - 1 18	mated	2	FALSE	g2g3 d2f3 f1f7 f1f6 f1f5 f1f4 f1f3 f1f2 f1e1
+3r2k1/1pqn1pb1/p1p3pp/3p4/P2P2nN/1PP5/1B1Nr1PP/R2Q1RK1 w - - 2 17	mated	2	FALSE	g2g3 h4f3 d2f3 f1f7 f1f6 f1f5 f1f4 f1f3 f1f2 f1e1
+3r2k1/4Rppp/1p6/8/2P5/p2Q1PPP/6K1/8 b - - 0 39	mated	2	FALSE	g7g6 g7g5 h7h6 h7h5 d8a8 d8b8 d8c8 d8f8
+3r2k1/pp1P1R2/5Qpp/8/8/6P1/4KP2/8 b - - 0 39	mated	2	TRUE	-
+3r2k1/pp1P1R2/6pp/8/8/4KQP1/5P2/8 b - - 0 39	mated	2	FALSE	a7a6 a7a5 b7b6 b7b5 g6g5 h6h5 d8a8 d8b8 d8f8 d8d7 g8h8
+3r4/2k4p/7p/K7/1Rbp1p1P/2b5/PP4P1/8 w - - 0 36	mated	2	TRUE	-
+3r4/7p/7p/2k5/K4p1P/8/bP4P1/4q3 w - - 0 40	mated	2	TRUE	-
+4R1rk/4RP2/1p1p3p/p1pP4/P1P1B3/1P4P1/5K2/8 b - - 0 43	mated	6	TRUE	-
+4R1rk/4RP2/1p1p3p/p1pP4/P1P1B3/1P4P1/5bK1/8 b - - 0 43	mated	6	TRUE	-
+4R1rk/4RP2/1p1p3p/p1pP4/P1P3P1/1P6/2B2bK1/8 b - - 0 43	mated	6	TRUE	-
+4R1rk/4RP2/1p1p3p/p1pP4/P1P5/1P1B2P1/5bK1/8 b - - 0 43	mated	6	TRUE	-
+4R1rk/4RP2/1p1p3p/p1pP4/P1P5/1P4P1/5bK1/1B6 b - - 0 43	mated	6	TRUE	-
+4R1rk/4RP2/1p1p3p/p1pP4/P1PbB3/1P4P1/5P2/6K1 b - - 0 42	mated	8	TRUE	-
+4R1rk/4RP2/1p1p3p/p1pP4/PPP5/6P1/2B2bK1/8 b - - 0 43	mated	6	TRUE	-
+4Rr1k/bpq3pp/p7/2p5/5P2/P2p1BPP/R2B3K/4Q3 b - - 0 30	mated	2	FALSE	g7g6 g7g5 h7h6 h7h5 f8g8 c7b8 c7c8 c7d8 c7e7 c7f7 c7d6 c7f4 h8g8
+4Rrrk/4R3/1p1p2Pp/p1pP4/P1P1B3/1P4P1/5bK1/8 b - - 1 42	mated	8	TRUE	-
+4Rrrk/4R3/1p1p2Pp/p1pP4/P1P3P1/1P6/2B2bK1/8 b - - 1 42	mated	8	TRUE	-
+4Rrrk/4R3/1p1p2Pp/p1pP4/P1P5/1P1B2P1/5bK1/8 b - - 1 42	mated	8	TRUE	-
+4Rrrk/4R3/1p1p2Pp/p1pP4/P1P5/1P4P1/5bK1/1B6 b - - 1 42	mated	8	TRUE	-
+4Rrrk/4R3/1p1p2Pp/p1pP4/PPP5/6P1/2B2bK1/8 b - - 1 42	mated	8	TRUE	-
+4k3/5p2/p3p3/8/p4KPP/B3Q3/8/3R4 b - - 0 64	mated	2	FALSE	a6a5
+4k3/5p2/p7/4p3/p5QP/B4K2/8/3R4 b - - 0 64	mated	2	TRUE	-
+4k3/pb3qp1/1p5p/2p5/1n3P2/1P6/P1Pp2PP/5RK1 w - - 0 23	mated	2	FALSE	f4f5 a2a3 a2a4 c2c3 c2c4 g2g3 g2g4 h2h3 h2h4 f1f3 f1f2 f1a1 f1b1 f1c1 f1d1 g1h1 g1f2
+4k3/pb4p1/1p5p/2p5/1n3P2/1P6/P1Pp2PP/5RK1 w - - 0 23	mated	2	FALSE	f4f5 a2a3 a2a4 c2c3 c2c4 g2g3 g2g4 h2h3 h2h4 f1f3 f1f2 f1a1 f1b1 f1c1 f1d1 g1h1 g1f2
+4q3/1br1B2k/6R1/pp2N2p/2p1P3/2P2Q1P/6P1/7K b - - 0 36	mated	2	FALSE	e8f8 e8g6
+4q3/1br1B2k/p5R1/1p2N2p/2p1P3/2P2Q1P/6P1/7K b - - 0 36	mated	2	FALSE	e8f8 e8g6
+4q3/1br1B2k/p5R1/1p2N2p/2p1P3/2P4P/4Q1P1/7K b - - 0 36	mated	2	FALSE	e8f8 e8g6
+4q3/1br1B2k/p5R1/1p2N3/2p1P2p/2P2Q1P/6P1/7K b - - 0 36	mated	2	FALSE	e8f8 e8g6
+4q3/1br1b2k/p5R1/1p2N2p/2p1P2p/2P4P/4Q1P1/7K b - - 1 35	mated	4	FALSE	e8g6
+4qr2/1RQ3bk/1p1p2pp/3P4/5p2/3PBP1P/5P1K/8 b - - 2 29	mated	2	FALSE	f8g8 f8f7 e8d7 e8e7 e8f7 e8e5
+4r1k1/4Qppp/1p6/3R4/2P2P2/p6P/7K/8 b - - 0 40	mated	4	FALSE	g7g6 h7h6 h7h5 e8f8
+4r1k1/4Qppp/1p6/3R4/p1P5/5pPP/8/5K2 b - - 0 39	mated	4	FALSE	g7g6 h7h6 h7h5 e8f8
+4r1k1/4Qppp/1p6/3R4/p1P5/6KP/8/8 b - - 0 40	mated	4	FALSE	g7g6 h7h6 h7h5 e8f8
+4r1k1/4Qppp/1p6/3Rp3/2P5/p4PPP/6K1/8 b - - 0 39	mated	4	FALSE	g7g6 g7g5 h7h6 h7h5 e8f8
+4r1k1/4Qppp/8/3R4/p1p5/5PPP/6K1/8 b - - 0 39	mated	4	FALSE	g7g6 h7h6 h7h5 e8f8
+4r1k1/5ppp/1p6/3R4/2P1Q2P/p5P1/6K1/8 b - - 0 40	mated	4	FALSE	g7g6 g7g5 h7h6 h7h5 e8a8 e8b8 e8c8 e8f8 g8f8
+4r1k1/5ppp/1p6/3R4/2P1Q3/p5PP/5K2/8 b - - 0 40	mated	4	FALSE	g7g6 g7g5 h7h6 h7h5 e8a8 e8b8 e8c8 e8f8 g8f8
+4r1k1/5ppp/1p6/3R4/2P1Q3/p5PP/6K1/8 b - - 0 40	mated	4	FALSE	g7g6 g7g5 h7h6 h7h5 e8a8 e8b8 e8c8 e8f8 g8f8
+4r1k1/5ppp/1p6/8/2P1Q3/p5PP/3R2K1/8 b - - 0 40	mated	4	FALSE	g7g6 g7g5 h7h6 h7h5 e8b8 e8c8 e8f8 g8f8
+4r1k1/5ppp/8/1Rp5/4Q3/p5PP/6K1/8 b - - 0 41	mated	4	FALSE	g7g6 g7g5 h7h6 h7h5 e8c8 e8d8 e8f8 g8f8
+4r1k1/5ppp/8/2pR4/4Q3/p5PP/6K1/8 b - - 0 41	mated	4	FALSE	g7g6 g7g5 h7h6 h7h5 e8a8 e8b8 e8c8 e8f8 g8f8
+4r1k1/5qp1/2n4p/p1Pp2N1/1p4Q1/8/1B3PPP/6K1 w - - 0 29	mated	2	FALSE	f2f3 f2f4 g2g3 h2h3 h2h4 g5e6 g5f3 g5e4 b2e5 b2c3 g4c8 g4e6 g4b4 g4c4 g4e4 g4e2 g4d1 g1f1
+4r3/2p3pk/2q4p/4Np2/8/8/1P3PPP/4R1K1 w - - 0 25	mated	2	FALSE	b2b3 b2b4 f2f3 f2f4 g2g3 g2g4 h2h3 h2h4 e5f3 e5d3 e1e4 e1e3 e1e2 e1a1 e1b1 e1d1 e1f1 g1h1 g1f1
+4r3/5pbk/p4qpp/3p4/B2P4/1PQ1P3/6PP/7K w - - 0 35	mated	2	FALSE	h2h3 h2h4 a4b5 c3c4 c3d3 c3a1 c3c1 c3e1 h1g1
+4r3/6pk/6p1/p2Br3/2PQ3P/3p4/P4PK1/R6R b - - 0 26	mated	2	FALSE	g6g5 a5a4 d3d2 e8a8 e8b8 e8c8 e8d8 e8f8 e8g8 e8h8 e8e7 e8e6 e5e7 e5e6 e5d5 e5f5 e5h5 e5e4 e5e3 e5e2 e5e1 h7h8 h7h6
+4rk2/4qppQ/1p6/R3p3/2P5/p4PPP/6K1/8 b - - 0 39	mated	2	FALSE	f7f6 f7f5 e7d8 e7a7 e7b7 e7c7 e7d7 e7d6 e7e6 e7f6 e7c5 e7g5 e7b4 e7h4
+5K2/7R/5kq1/8/8/8/8/8 w - - 0 83	mated	2	FALSE	h7a7 h7b7 h7c7 h7d7 h7e7 h7g7 h7h6
+5k2/3P1pp1/pPp5/3b4/1P2R2p/7P/6P1/6K1 b - - 0 36	mated	2	FALSE	f7f6 f7f5 g7g6 g7g5 f8g8
+5k2/P7/1R3K2/5p2/5P2/5r2/8/8 b - - 0 59	mated	2	FALSE	f3c3 f3d3 f3e3 f8g8 f8e8
+5k2/P7/1R3K2/8/5P2/r7/8/8 b - - 4 60	mated	2	FALSE	a3a6 a3c3 a3d3 a3e3 f8g8 f8e8
+5n1k/3Q2pp/1p6/4B3/1p6/8/P4K2/2R5 b - - 0 48	mated	4	TRUE	-
+5q1k/8/p6p/2bPp3/4r3/7Q/6P1/7K w - - 0 48	mated	2	FALSE	d5d6 g2g3 g2g4 h3c8 h3d7 h3e6 h3f5 h3h5 h3g4 h3a3 h3b3 h3c3 h3d3 h3e3 h3f3 h3g3 h3h2 h1h2
+5r2/2R4R/pp2pk2/3p1p1p/1PN2P2/P5P1/K6P/8 b - - 0 40	mated	2	FALSE	f8g8 f8h8 f8f7 f6g6
+5r2/6pk/6p1/p2B4/2P3PK/3p4/P6R/R7 b - - 0 27	mated	2	FALSE	f8f7 f8f5 f8f3 f8f2 h7h6
+5r2/6pk/6p1/p7/2B3P1/3p1rQK/P7/R6R b - - 2 26	mated	2	FALSE	g6g5 f8f7 f8f5 f3f7 f3f5 h7h6
+5r2/8/p3P1kp/1p6/1Pp5/P2q4/8/2R1K3 w - - 0 42	mated	2	TRUE	-
+5rk1/1p4b1/p2p2p1/P1pP3p/1nP1r3/R7/1P1N1qPP/3Q1B1K w - - 0 21	mated	4	FALSE	b2b3 g2g3 g2g4 h2h3 h2h4 d2f3 f1d3 f1e2 a3a4 a3b3 a3c3 a3d3 a3e3 a3f3 a3g3 a3h3 a3a2 a3a1 d1f3 d1e2 d1a1 d1b1 d1c1 d1e1
+5rk1/1p4b1/p2p2p1/P1pP3p/1nP1r3/R7/1P3qPP/3QRB1K w - - 0 21	mated	4	FALSE	b2b3 g2g3 g2g4 h2h3 h2h4 f1d3 f1e2 a3a4 a3b3 a3c3 a3d3 a3e3 a3f3 a3g3 a3h3 a3a2 a3a1 d1d4 d1d3 d1f3 d1e2 d1a1 d1b1 d1c1
+5rk1/1p4b1/p2p2pp/P1pP4/RnP1r3/8/1q3PPP/3QRBK1 w - - 0 20	mated	6	FALSE	f2f3 f2f4 g2g3 g2g4 h2h3 f1d3 f1e2 a4b4 a4a3 a4a2 a4a1 e1e2 d1d4 d1d3 d1f3 d1c2 d1d2 d1e2 d1a1 d1b1 d1c1 g1h1
+5rk1/8/p7/2p1p2Q/p1P2p1P/P2P2P1/1P4RK/8 b - - 0 40	mated	2	FALSE	f4f3 f8a8 f8b8 f8c8 f8d8 f8e8 f8f7 f8f6 f8f5 g8g7
+6k1/1b3p1p/1p4p1/1P6/P7/2b5/4rPPP/2R3K1 w - - 0 22	mated	2	FALSE	a4a5 f2f3 f2f4 g2g3 g2g4 h2h3 h2h4 c1a1 c1b1 c1d1 c1f1 g1h1 g1f1
+6k1/1p1BPppp/2p5/p7/8/P1p5/3Q3K/8 b - - 0 37	mated	2	FALSE	g7g6 g7g5 h7h6 h7h5
+6k1/1p2Pppp/2B5/p5P1/8/P1p1K3/8/8 b - - 0 37	mated	2	FALSE	g7g6 h7h6 h7h5
+6k1/1p2Pppp/2B5/p5P1/8/P1p5/8/4K3 b - - 0 37	mated	2	FALSE	g7g6 h7h6 h7h5
+6k1/1p4p1/2b4p/p2pB3/3P4/4bBP1/1P5P/7K w - - 0 33	mated	2	FALSE	g3g4 b2b3 b2b4 h2h3 h2h4 e5b8 e5c7 e5g7 e5d6 e5f6 e5f4 f3h5 f3e4 f3g4 f3e2 f3g2 f3d1 h1g2
+6k1/1p6/4p1PK/p1b5/5nr1/1P6/4R3/7R w - - 3 37	mated	4	TRUE	-
+6k1/1p6/4p1PK/p1b5/5nr1/1P6/5R2/7R w - - 3 37	mated	4	FALSE	f2f4
+6k1/1p6/4p1PK/p1b5/R4nr1/1P6/8/7R w - - 3 37	mated	4	FALSE	a4f4
+6k1/1p6/4pnPK/p1b5/r7/1P6/8/7R w - - 0 37	mated	2	FALSE	g6g7 h1h5 h1h4 h1h3 h1e1 h1f1 h1g1 h6g5
+6k1/1q3p2/p1B3pp/3p4/3b4/1P2r3/Q5PP/2R3K1 w - - 0 33	mated	2	FALSE	g2g3 g2g4 h2h3 h2h4 c1f1 a2e2 a2f2 g1h1 g1f1 g1f2
+6k1/1q4n1/3p2pp/2pN1p2/8/2Q5/1B3PPP/6K1 b - - 0 31	mated	2	FALSE	g6g5 h6h5 c5c4 f5f4 g7e8 g7h5 g7e6 b7a7 b7c7 b7d7 b7e7 b7f7 b7b2 g8h8 g8f8 g8h7 g8f7
+6k1/1q4n1/3p4/2pN1ppp/8/2Q5/1B3PPP/6K1 b - - 0 31	mated	2	FALSE	c5c4 f5f4 g5g4 h5h4 g7e8 g7e6 b7a7 b7c7 b7d7 b7e7 b7f7 b7b2 g8h8 g8f8 g8h7 g8f7
+6k1/4Pppp/2p5/p5P1/8/P1p5/3Q2K1/8 b - - 0 37	mated	2	FALSE	g7g6 h7h6 h7h5
+6k1/5pb1/p1r3pp/3p4/3P3q/1PQ1P3/6PP/4R1K1 w - - 0 34	mated	2	FALSE	b3b4 e3e4 g2g3 g2g4 h2h3 e1e2 e1a1 e1b1 e1c1 e1d1 e1f1 c3a5 c3b4 c3c4 c3d3 c3d2 c3a1 c3c1 g1h1 g1f1
+6k1/5pp1/1p1Nq2p/nP3b2/P1p5/2Q1P2P/1B3PP1/3B2K1 b - - 0 26	mated	2	FALSE	f7f6 e6f6 e6g6 e6e5 g8f8
+6k1/5pp1/6p1/p5N1/P2Q4/7P/1rn2PB1/2R3K1 b - - 0 32	mated	2	FALSE	b2b8
+6k1/5pp1/6p1/p5N1/P2Q4/r6P/2n2PB1/2R3K1 b - - 0 32	mated	2	FALSE	a3d3 a3e3
+6k1/5pp1/NP6/1P1p3p/5PnP/1R4K1/6P1/1q2r3 w - - 0 38	mated	2	FALSE	f4f5 a6c5 a6b4 b3a3 b3c3 b3f3 g3h3
+6k1/5qn1/3p2pp/2pN1p2/8/2Q5/1B3PPP/6K1 b - - 0 31	mated	2	FALSE	g6g5 h6h5 c5c4 f5f4 f7f8 f7a7 f7b7 f7c7 f7d7 f7e7 f7f6 g8h8 g8f8 g8h7
+6k1/5qnp/3p2p1/2pN1p2/8/2Q5/1B3PPP/6K1 b - - 0 31	mated	2	FALSE	h7h6 h7h5 g6g5 c5c4 f5f4 f7f8 f7a7 f7b7 f7c7 f7d7 f7e7 f7f6 g8h8 g8f8
+6k1/5qnp/3p4/2pN1pp1/8/2Q5/1B3PPP/6K1 b - - 0 31	mated	2	FALSE	h7h6 h7h5 c5c4 f5f4 g5g4 f7f8 f7a7 f7b7 f7c7 f7d7 f7e7 f7f6 f7g6 g8h8 g8f8
+6k1/6P1/4KP1R/8/8/4P2p/6r1/8 b - - 0 62	mated	2	FALSE	g2g7
+6r1/1p3p1k/p6p/2Pn4/1P2pq2/PQ4Pn/1B5P/2R4K w - - 0 29	mated	2	FALSE	c5c6 b4b5 a3a4 g3g4 b2h8 b2g7 b2f6 b2e5 b2d4 b2a1 c1a1 c1b1 c1d1 c1e1 c1g1 b3c3 b3d3 b3e3 b3c2 b3d1 h1g2
+6r1/1p4qk/p3p3/P1Pp1p1p/3P1R2/3r4/1PQ3B1/7K w - - 0 38	mated	2	FALSE	c5c6 b2b3 b2b4 f4f5 f4e4 f4g4 f4h4 f4f3 f4f2 f4f1 c2d2 c2e2 c2f2 h1h2 h1g1
+6r1/4np1k/Np5p/3p4/1P1Ppqn1/PQ4P1/1B5P/5N1K w - - 0 28	mated	2	FALSE	f1d2 f1e3 b3c4 b3d3 b3e3 b3f3 b3d1 h1g1 h1g2
+7k/1pp3pp/pb6/2q5/4rPP1/P2p3P/R2B3K/4Q3 w - - 0 29	mated	2	FALSE	f4f5 g4g5 a3a4 h3h4 d2a5 d2b4 d2c3 d2e3 d2c1 a2b2 a2c2 a2a1 e1e3 e1g3 e1f2 e1a1 e1b1 e1c1 e1d1 e1f1 e1h1 h2h1 h2g2 h2g3
+7k/5Qb1/7p/1p2P2P/p1p2P2/P7/1P4RK/8 b - - 0 60	mated	6	TRUE	-
+7k/5Qb1/7p/1p2P2P/p1pP1P2/P5R1/1P5K/8 b - - 0 60	mated	6	TRUE	-
+7k/5Qb1/7p/1p2P2P/p1pP1P2/P6K/1P4R1/8 b - - 0 60	mated	6	TRUE	-
+7k/5Qb1/7p/1p2P2P/p1pP1P2/P7/1P5K/6R1 b - - 0 60	mated	6	TRUE	-
+7k/5Qb1/7p/3pP2P/p1p2P2/2q1B3/6RK/8 b - - 0 60	mated	2	FALSE	c3e5
+7k/6b1/6Qp/4P2P/pPpB4/2P5/1P4RK/8 b - - 0 61	mated	2	TRUE	-
+7k/6b1/6Qp/4P2P/pPpB4/2P5/1P5K/7R b - - 0 61	mated	2	FALSE	a4a3 g7f8 g7f6 h8g8
+7k/6b1/7p/1p2PQ1P/p1pB4/P1P5/1P4RK/8 b - - 0 60	mated	2	FALSE	b5b4 g7f8 g7f6 h8g8
+7k/7r/6Q1/1p2P2P/p1pP4/P3B3/1P4RK/8 b - - 0 61	mated	2	TRUE	-
+7k/8/p2q3p/3Pp3/2P1r3/8/5bP1/R1Q4K w - - 0 46	mated	2	FALSE	g2g3 g2g4 a1a3 c1g5 c1f4 c1a3 c1c3 c1e3 c1g1
+7k/8/p5qp/2bPp3/4Br2/8/6P1/R6K w - - 0 46	mated	2	FALSE	g2g3 g2g4 e4f5 a1a3
+8/1P1r3k/6p1/7p/1r5P/6p1/3p1bP1/3R3K w - - 1 47	mated	2	TRUE	-
+8/1p2np1k/p6p/2Pp4/1P2pqr1/PQ4Pn/1B5P/2R4K w - - 0 29	mated	2	FALSE	c5c6 b4b5 a3a4 b2h8 b2g7 b2f6 b2e5 b2d4 b2a1 c1a1 c1b1 c1d1 c1e1 c1g1 b3c3 b3d3 b3e3 b3c2 b3d1 h1g2
+8/1p4rk/p3p2p/P1P5/3Pp2q/8/1PQ4P/7K w - - 0 39	mated	2	FALSE	h2h3 c2c4 c2c3 c2d3 c2d2 c2e2 c2f2 c2g2 c2b1 c2c1 c2d1
+8/1pp5/3P4/7P/K1k5/8/8/1r6 w - - 0 43	mated	2	FALSE	a4a3
+8/1pp5/3P4/K1k5/8/5r2/8/8 w - - 0 43	mated	2	FALSE	a5a4
+8/1q4nk/3p2p1/2pN1p1p/8/2Q5/1B3PPP/6K1 b - - 0 31	mated	2	FALSE	g6g5 c5c4 f5f4 h5h4 b7a7 b7c7 b7d7 b7e7 b7f7 b7b2 h7h8 h7h6 h7g8
+8/1q4nk/3p2pp/2pN1p2/8/2Q5/1B3PPP/6K1 b - - 0 31	mated	2	FALSE	g6g5 h6h5 c5c4 f5f4 b7a7 b7c7 b7d7 b7e7 b7f7 b7b2 h7h8 h7g8
+8/1r5k/1P1P2p1/1r5p/7P/6p1/3p1bP1/1R5K w - - 0 46	mated	2	FALSE	b1a1 b1d1 b1f1 b1g1
+8/2b3k1/3P2p1/p5p1/4p3/1r2P3/5PPP/6K1 w - - 0 44	mated	2	FALSE	f2f3 f2f4 g2g3 g2g4 h2h3 h2h4 g1f1
+8/2r2k1p/6p1/p7/3PpB2/4P3/1p3PPP/6K1 w - - 0 43	mated	2	FALSE	f2f3 g2g3 g2g4 h2h3 h2h4 g1f1
+8/2r4k/1P1P2p1/7p/3r3P/6p1/3p1bP1/3R3K w - - 0 47	mated	2	TRUE	-
+8/3q2pk/6p1/3B4/p1P3P1/3p3K/PQ5R/R7 b - - 0 26	mated	2	FALSE	g6g5 d7d8 d7c7 d7e7 d7f7 d7d6 d7e6 d7d5 d7f5 h7h6
+8/3q2pk/6p1/p2B4/2P3P1/3p3K/P6Q/1R6 b - - 0 26	mated	2	FALSE	g6g5 d7d8 d7c7 d7e7 d7f7 d7d6 d7e6 d7d5 d7f5 h7h6
+8/3q2pk/6p1/p2B4/2P3P1/3p3K/P6Q/3R4 b - - 0 26	mated	2	FALSE	g6g5 d7d8 d7c7 d7e7 d7f7 d7d6 d7e6 d7d5 d7f5 h7h6
+8/3q2pk/6p1/p2B4/2P3P1/3p3K/P6Q/5R2 b - - 0 26	mated	2	FALSE	g6g5 d7d8 d7c7 d7e7 d7f7 d7d6 d7e6 d7d5 d7f5 h7h6
+8/3q2pk/6p1/p2B4/2P3P1/3p3K/P6Q/R7 b - - 0 26	mated	2	FALSE	g6g5 d7d8 d7c7 d7e7 d7f7 d7d6 d7e6 d7d5 d7f5 h7h6
+8/3q2pk/6p1/p2BQ3/2P3P1/3p3K/7R/7R b - - 0 26	mated	2	FALSE	g6g5 d7d8 d7e7 d7f7 d7e6 d7d5 d7f5
+8/3q2pk/6p1/p2BQ3/2P3P1/3p3K/P6R/8 b - - 0 26	mated	2	FALSE	g6g5 d7d8 d7e7 d7f7 d7e6 d7d5 d7f5
+8/3r3k/1b4p1/7p/7P/6p1/3p2P1/1R5K w - - 0 48	mated	2	FALSE	b1a1 b1d1 b1f1 b1g1
+8/3r3k/1b4p1/r6p/1R5P/6p1/3p2P1/1R5K w - - 0 46	mated	4	FALSE	b4d4 b4e4 b4f4 b1d1 b1f1 b1g1
+8/4r2k/1P1P2p1/P6p/1R5P/6p1/3r1bP1/7K w - - 0 45	mated	2	FALSE	b4e4 b4b1
+8/4r2k/1P1P4/P6p/7P/6p1/3p1bP1/2rR3K w - - 0 47	mated	2	TRUE	-
+8/4r2k/1b1P2p1/3r3p/7P/6p1/6P1/7K w - - 0 48	mated	2	TRUE	-
+8/5p2/4p3/6pk/pPR5/P5KP/1r3r2/R7 w - - 0 64	mated	2	FALSE	b4b5 h3h4 c4c8 c4c7 c4c6 c4c5 c4d4 c4e4 c4g4 c4c3 c4c2 c4c1 a1a2 a1b1 a1c1 a1d1 a1e1 a1f1 a1g1 a1h1
+8/5p2/4p3/8/pP2k3/P2r3P/1r3pK1/R7 w - - 0 66	mated	2	FALSE	b4b5 h3h4 a1a2 a1b1 a1c1 a1d1 a1f1 a1g1 a1h1 g2h1 g2f1
+8/5p2/8/4kp2/pP6/P2r3P/1r3pK1/R7 w - - 0 66	mated	2	FALSE	b4b5 h3h4 a1a2 a1b1 a1c1 a1d1 a1f1 a1g1 a1h1 g2h1 g2f1
+8/5qnk/3p2p1/2pN1p1p/8/2Q5/1B3PPP/6K1 b - - 0 31	mated	2	FALSE	g6g5 c5c4 f5f4 h5h4 f7f8 f7g8 f7a7 f7b7 f7c7 f7d7 f7e7 f7f6 h7h8 h7h6 h7g8
+8/6k1/2bb2pp/Pp6/3Pp3/8/4p1P1/2R3K1 w - - 0 50	mated	2	FALSE	a5a6 d4d5 g2g3 g2g4 c1a1 c1b1 c1d1 c1e1 c1f1 g1h1 g1f2
+8/6k1/P1bb2pp/1p6/3P4/4p3/4p1P1/2R3K1 w - - 0 51	mated	2	FALSE	a6a7 d4d5 g2g3 g2g4 c1a1 c1b1 c1e1 c1f1 g1h1
+8/6k1/p1b3pp/P7/1P1Pp3/4r1b1/6P1/2R3K1 w - - 0 49	mated	2	FALSE	b4b5 d4d5 c1a1 c1b1 c1d1 c1f1 g1h1 g1f1
+8/6nk/1Qbp2pp/2p2p2/8/3q4/1B3PPP/6K1 w - - 0 33	mated	4	FALSE	f2f3 h2h3 h2h4 b6a6 b6b5 b6b3
+8/6pk/4B1p1/p7/2P3P1/3p1rQK/P6R/R7 b - - 0 27	mated	2	FALSE	g6g5 f3f7 f3f5 h7h6
+8/6pk/6p1/p2B4/2P3PK/3p4/P6Q/R7 b - - 0 26	mated	2	FALSE	h7h6
+8/6pk/6p1/p2B4/2P3PK/3p4/P6Q/R7 b - - 0 27	mated	2	FALSE	h7h6
+8/6pk/6p1/p2B4/2P4K/3p2P1/7R/7R b - - 0 27	mated	2	TRUE	-
+8/6pk/6p1/p2B4/2P4K/3p2PR/PQ6/R7 b - - 0 27	mated	2	TRUE	-
+8/6pk/6p1/p2Br3/2P4P/3p4/P4QK1/R6R b - - 0 27	mated	2	FALSE	g6g5 a5a4 d3d2 e5e8 e5e7 e5e6 e5d5 e5f5 e5h5 e5e4 e5e3 e5e2 e5e1 h7h8 h7h6
+8/6pk/6p1/p7/2B3P1/3p1rQK/P6R/R7 b - - 0 27	mated	2	FALSE	g6g5 f3f7 f3f5 h7h6
+8/6pk/6p1/p7/2B4K/3p2P1/PQ5R/R7 b - - 0 27	mated	2	TRUE	-
+8/7k/1P4p1/7p/r6P/6p1/1R1r1bP1/7K w - - 0 47	mated	2	TRUE	-
+8/7k/3P2p1/r6p/1r5P/6p1/R4bP1/7K w - - 0 46	mated	2	FALSE	a2f2
+8/7k/3p4/2pP2p1/2P1bq1P/2B1p2K/5rp1/6R1 w - - 0 48	mated	2	TRUE	-
+8/7k/3p4/2pP3p/2P1bqPP/2B1p2K/5rp1/4R3 w - - 0 48	mated	2	TRUE	-
+8/7k/6p1/3r3p/7P/6p1/3R2P1/1r2b2K w - - 0 49	mated	4	FALSE	d2b2
+8/8/3p2k1/3P2p1/1pPb2P1/8/4rp2/3R3K w - - 0 43	mated	2	FALSE	c4c5 d1a1 d1b1 d1c1 d1f1 h1h2 h1g2
+8/8/3p2k1/3P2p1/1pPb4/3R2P1/1r3p2/7K w - - 0 42	mated	2	FALSE	d3f3 d3d2 d3d1 h1h2 h1g2
+8/8/3p2k1/3P2p1/1pPb4/6P1/1r3p2/3R3K w - - 0 42	mated	2	FALSE	c4c5 g3g4 d1d2 d1a1 d1b1 d1c1 d1f1 h1h2 h1g2
+8/8/3r2pk/7p/7P/6p1/3R2P1/r3b2K w - - 0 49	mated	4	TRUE	-
+8/8/3r3R/p7/2kp1p1P/Kb6/1P4P1/4b3 w - - 0 40	mated	2	TRUE	-
+8/8/5p2/8/8/5k2/p6p/R4K2 w - - 0 70	mated	2	FALSE	f1e1
+8/8/6pk/r6p/7P/6p1/2Rr1bP1/7K w - - 0 48	mated	4	TRUE	-
+8/8/8/3p1k1p/1B1Pb3/2p1K3/2r3p1/8 w - - 0 49	mated	2	TRUE	-
+8/8/8/3p3p/2pPb3/1R2K1k1/3B4/5q2 w - - 0 49	mated	2	TRUE	-
+8/8/p4qkp/2bP1r2/2P1p3/8/4B1P1/R6K w - - 0 50	mated	2	FALSE	g2g3 g2g4 e2g4 a1a6 a1a3
+8/P6k/3P2p1/7p/1r5P/6p1/3R1bP1/7K w - - 0 46	mated	4	TRUE	-
+8/r4pk1/1PBp3p/3P4/P7/6PP/5p1K/q7 w - - 0 49	mated	2	FALSE	h3h4 h2g2
+Br6/7p/6pk/b7/3Pp3/4P3/1p3PPP/6K1 w - - 2 44	mated	4	FALSE	g2g3 g2g4 h2h3 h2h4
+N1b5/p4kpp/8/n1p1bp2/P1P5/RP2P3/1B2p1PP/6K1 w - - 3 21	mated	2	FALSE	g2g3 g2g4 b2c3 a3a1 g1f2
+r1b1Nr1k/pp2b1p1/2pp2Q1/6Np/3p3P/2P1P1P1/PP3P2/R1B1K2R b KQ - 0 13	mated	2	TRUE	-
+r1b2r1k/pp1Nb1p1/2pp2Q1/6Np/3p3P/2P1P1P1/PP3P2/R1B1K2R b KQ - 0 13	mated	2	FALSE	e7g5
+r1b2r1k/pp2b1p1/1qpp2Q1/6NN/3p3P/2P1P1P1/PP3P2/R1B1K2R b KQ - 0 13	mated	2	TRUE	-
+r1b2r1k/ppq1b1p1/2pp2Q1/6NN/3p3P/2P1P1P1/PP3P2/R1B1K2R b KQ - 0 13	mated	2	FALSE	e7g5
+r1bq1r1k/1p2b1p1/2pp2Q1/p5NN/3p3P/2P1P1P1/PP3P2/R1B1K2R b KQ - 0 13	mated	2	TRUE	-
+r1bq1r1k/1p2b1p1/p1pp2Q1/6NN/3p3P/2P1P1P1/PP3P2/R1B1K2R b KQ - 0 13	mated	2	TRUE	-
+r1bq1r1k/p3b1p1/1ppp2Q1/6NN/3p3P/2P1P1P1/PP3P2/R1B1K2R b KQ - 0 13	mated	2	TRUE	-
+r1bq1r1k/p3b1p1/2pp2Q1/1p4NN/3p3P/2P1P1P1/PP3P2/R1B1K2R b KQ - 0 13	mated	2	TRUE	-
+r1bq1r1k/pp2b1p1/2p3Q1/3p2NN/3p3P/2P1P1P1/PP3P2/R1B1K2R b KQ - 0 13	mated	2	TRUE	-
+r1bq1r1k/pp2b1p1/2pp2Q1/6NN/7P/2p1P1P1/PP3P2/R1B1K2R b KQ - 0 13	mated	2	TRUE	-
+r1bq1r1k/pp2b1p1/3p2Q1/2p3NN/3p3P/2P1P1P1/PP3P2/R1B1K2R b KQ - 0 13	mated	2	TRUE	-
+r1bq1rk1/5p1p/p1n5/1pbnP1N1/2N2P2/8/PPQBB1PP/R4R1K b - - 2 13	mated	2	FALSE	f7f5 d5f6 c8f5 f8e8 d8g5
+r1bq1rk1/5ppp/p1n5/1pbnP1N1/2B2P2/N7/PPQB2PP/R4R1K b - - 4 13	mated	2	FALSE	f7f5 g7g6 d5f6 c8f5 f8e8 d8g5
+r2q1r1k/pp1Nb1p1/2pp2Q1/6Np/3p3P/2P1P1P1/PP3P2/R1B1K2R b KQ - 0 13	mated	2	FALSE	e7g5
+r2q1rk1/5pb1/2np1Rp1/p1p1p1N1/P3P1BQ/2PP4/3B2PP/R5K1 b - - 0 18	mated	2	FALSE	g7h6 f8e8
+r2q4/5k2/2p3pp/2Npr3/8/6P1/PPP1p2P/R6K w - - 0 27	mated	2	FALSE	g3g4 a2a3 a2a4 b2b3 b2b4 c2c3 c2c4 h2h3 h2h4 c5a6 c5b7 c5d7 c5e6 c5e4 c5d3 c5b3 c5a4 a1b1 a1c1 a1d1 a1e1 a1g1 h1g1 h1g2
+r2qr3/5k2/6pp/2Npn3/8/6P1/PPP1p2P/R6K w - - 0 27	mated	2	FALSE	g3g4 a2a3 a2a4 b2b3 b2b4 c2c3 c2c4 h2h3 h2h4 c5a6 c5b7 c5d7 c5e6 c5e4 c5d3 c5b3 c5a4 a1b1 a1c1 a1d1 a1e1 a1g1 h1g1 h1g2
+r3r1k1/6q1/2n1p2p/pQP5/Rp3n2/5N1P/5PP1/4R1K1 w - - 0 30	mated	2	FALSE	g2g3 g2g4 f3g5 f3h4 b5f1
+r4rk1/2q1npb1/3p1Rp1/p1p1p1N1/P3P1BQ/2PP4/3B2PP/R5K1 b - - 0 18	mated	2	FALSE	g7h6 f8b8 f8c8 f8d8 f8e8
+r5k1/1R2P2p/8/p2K1P2/P6P/4B3/1P6/8 b - - 0 54	mated	2	FALSE	h7h6 h7h5 a8b8 a8c8 a8e8 a8f8 g8h8 g8g7 g8f7
+r5k1/1p1n4/2p3pp/pPPp1pqP/P2N1n2/3B1P2/1BQ1rP1K/R3R3 w - - 5 30	mated	4	TRUE	-
+r5k1/4RrP1/p3p2Q/P3Pp2/5P2/4P1R1/1Pp2P2/2K5 b - - 0 31	mated	6	TRUE	-
+r6k/1p1b4/p1n2PR1/1P3p2/P2Pp2p/2P1N2P/8/2B1Q1K1 b - - 0 26	mated	6	TRUE	-
+r6k/1p1bP3/p1n5/5p2/PPPPp2p/4N2P/6R1/2B1Q1K1 b - - 0 26	mated	8	TRUE	-
+r7/2R5/pp2pk2/3pNp1R/1P1K1P2/r5P1/7P/8 b - - 1 39	mated	4	TRUE	-

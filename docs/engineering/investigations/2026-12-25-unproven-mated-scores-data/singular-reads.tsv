@@ -1,0 +1,4 @@
+type	search	fen	ply	depth	stored_score	stored_depth	bound	table_move	result	alpha	beta	iteration	line	root
+M	182	8/B1b5/8/P7/1P2n3/5k2/7p/7K b - - 0 66	4	9	99995	8	EXACT	f3g3	SINGULAR	636	637	11	g3e4 h2h1 h3h2 a4a5	8/B1b5/8/8/PP6/5knp/7K/8 b - - 7 64
+M	182	8/B1b5/8/1P6/P3n3/5k2/7p/7K b - - 0 66	4	9	99995	8	LOWER_BOUND	f3g3	SINGULAR	636	637	11	g3e4 h2h1 h3h2 b4b5	8/B1b5/8/8/PP6/5knp/7K/8 b - - 7 64
+M	182	8/2b5/8/2B5/PP2n3/5k2/7p/7K b - - 1 66	4	9	99995	8	LOWER_BOUND	f3g3	SINGULAR	636	637	11	g3e4 h2h1 h3h2 a7c5	8/B1b5/8/8/PP6/5knp/7K/8 b - - 7 64

@@ -1,0 +1,308 @@
+package coeusyk.game.chess.core.search;
+
+import coeusyk.game.chess.core.models.Board;
+import coeusyk.game.chess.core.models.Move;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * Throwaway diagnostic for #495, never part of the engine. It observes the search and changes nothing in it.
+ *
+ * A mate-range score is "unproven" when it depends on a legal move that a shallow pruning rule skipped:
+ * - source S: a node skipped moves and its best score is in the mated range
+ * - source Z: every move was skipped, and the alpha it returns is in the mated range
+ * - a mated claim is unproven when any searched move leads to an unproven child (it needs all moves)
+ * - a mating claim is unproven when its best move leads to an unproven child (it needs one move)
+ * An ancestor whose own score is ordinary absorbs the mark. Frames are indexed by ply.
+ */
+final class MateDiag {
+    static final int MATE = Searcher.MATE_SCORE, RANGE = Searcher.MATE_SCORE - Searcher.MAX_PLY, N = 256;
+    static final PrintWriter OUT = open();
+    static final Map<String, Long> TOTAL = new TreeMap<>();
+    static final boolean UNMARKED = Boolean.getBoolean("md.unmarked");
+    static long searches, events;
+
+    final int[] path = new int[N];
+    final boolean[] sing = new boolean[N];
+    final boolean[] taint = new boolean[N], any = new boolean[N], bestTaint = new boolean[N], show = new boolean[N];
+    final long[] event = new long[N], anyEvent = new long[N], bestEvent = new long[N];
+    final int[][] skipped = new int[N][256], searched = new int[N][256], scores = new int[N][256];
+    final char[][] rule = new char[N][256];
+    final int[] nSkipped = new int[N], nSearched = new int[N], futility = new int[N], capture = new int[N], late = new int[N];
+    final String[] row = new String[N], tail = new String[N];
+    final int[][] shadowNoUnproven = new int[2][4096], shadowNoMate = new int[2][4096];
+    final boolean[][] touched = new boolean[2][4096];
+    final HashMap<Long, Long> tableMarks = new HashMap<>();
+    boolean retTaint, childTaint;
+    long retEvent, childEvent;
+    int iteration;
+    String root = "?";
+
+    private static PrintWriter open() {
+        try {
+            PrintWriter w = new PrintWriter(System.getProperty("md.out", "/dev/null"));
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                TOTAL.forEach((k, v) -> w.println("C\t" + k + "\t" + v));
+                w.close();
+            }));
+            return w;
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    static void add(String key, long n) { TOTAL.merge(key, n, Long::sum); }
+    static boolean mate(int s) { return Math.abs(s) >= RANGE; }
+    static boolean mated(int s) { return s <= -RANGE; }
+
+    static String uci(int m) {
+        if (m == 0) return "0000";
+        int f = Move.from(m), t = Move.to(m);
+        String r = Move.reactionOf(m);
+        return "" + (char) ('a' + f % 8) + (8 - f / 8) + (char) ('a' + t % 8) + (8 - t / 8)
+                + (r != null && r.startsWith("promote-") ? r.substring(8, 9).toLowerCase() : "");
+    }
+
+    void begin(Board b) {
+        searches++;
+        root = b.toFen();
+        add("searches", 1);
+    }
+
+    void enter(int ply) {
+        taint[ply] = any[ply] = bestTaint[ply] = show[ply] = false;
+        event[ply] = 0;
+        nSkipped[ply] = nSearched[ply] = futility[ply] = capture[ply] = late[ply] = 0;
+        row[ply] = null;
+        tail[ply] = "-\t-\t-\t-";
+    }
+
+    void exit(Board b, int ply, int value, boolean aborted) {
+        if (!aborted && show[ply]) OUT.println(row[ply] + "\t" + tail[ply]);
+        retTaint = !aborted && taint[ply] && mate(value);
+        retEvent = retTaint ? event[ply] : 0;
+    }
+
+    void into(int ply, int move, boolean singular) {
+        path[ply + 1] = move;
+        sing[ply + 1] = singular;
+    }
+
+    void skip(int ply, int move, char why) {
+        rule[ply][nSkipped[ply]] = why;
+        skipped[ply][nSkipped[ply]++] = move;
+        if (why == 'F') futility[ply]++;
+        else if (why == 'S') capture[ply]++;
+        else late[ply]++;
+    }
+
+    void child(int ply, int move, int score) {
+        searched[ply][nSearched[ply]] = move;
+        scores[ply][nSearched[ply]++] = score;
+        childTaint = retTaint;
+        childEvent = retEvent;
+        if (childTaint) {
+            any[ply] = true;
+            anyEvent[ply] = childEvent;
+        }
+    }
+
+    void best(int ply) {
+        bestTaint[ply] = childTaint;
+        bestEvent[ply] = childEvent;
+    }
+
+    private String line(int ply) {
+        StringBuilder s = new StringBuilder();
+        for (int i = 1; i <= ply; i++) s.append(i > 1 ? " " : "").append(sing[i] ? "*" : "").append(uci(path[i]));
+        return s.toString();
+    }
+
+    private boolean underSingular(int ply) {
+        for (int i = 1; i <= ply; i++) if (sing[i]) return true;
+        return false;
+    }
+
+    private String list(int ply, boolean skips) {
+        StringBuilder s = new StringBuilder();
+        int n = skips ? nSkipped[ply] : nSearched[ply];
+        for (int i = 0; i < n; i++) {
+            s.append(i > 0 ? " " : "").append(uci(skips ? skipped[ply][i] : searched[ply][i])).append(':');
+            if (skips) s.append(rule[ply][i]);
+            else s.append(scores[ply][i]);
+        }
+        return s.isEmpty() ? "-" : s.toString();
+    }
+
+    private void compose(char type, Board b, int ply, int depth, int score, int alpha, int beta, int raw, int corrected,
+                         boolean direct) {
+        row[ply] = String.join("\t", String.valueOf(type), "" + searches, "" + event[ply], b.toFen(), "" + ply, "" + depth,
+                "" + score, "" + alpha, "" + beta, "" + futility[ply], "" + capture[ply], "" + late[ply],
+                list(ply, true), list(ply, false), direct ? "1" : "0", underSingular(ply) ? "1" : "0",
+                "" + raw, "" + corrected, "" + iteration, line(ply), root, taint[ply] ? "1" : "0");
+        show[ply] = true;
+    }
+
+    /** Every move was skipped: the node returns alpha. */
+    void empty(Board b, int ply, int depth, int alpha, int beta, int raw, int corrected, boolean direct) {
+        String window = mated(alpha) ? "mated alpha" : mate(alpha) || mate(beta) ? "mating window" : "ordinary";
+        add("empty nodes, " + window, 1);
+        if (mated(alpha)) {
+            taint[ply] = true;
+            add("sources, every move skipped", 1);
+            event[ply] = ++events;
+            compose('Z', b, ply, depth, alpha, alpha, beta, raw, corrected, direct);
+        }
+    }
+
+    /** The loop is over and a best score exists. Called before the table store. */
+    void finish(Board b, int ply, int depth, int best, int alpha, int beta, int raw, int corrected, boolean direct) {
+        boolean source = futility[ply] + capture[ply] > 0 && mated(best);
+        // A mated score at or above beta says "at least this", a mating score at or below alpha says "at most this":
+        // neither claims a mate, so neither can be unproven.
+        boolean claims = mated(best) ? best < beta : best > alpha;
+        if (futility[ply] + capture[ply] > 0) add("nodes with a shallow skip", 1);
+        if (mate(best)) add(mated(best) ? "nodes, mated score" : "nodes, mating score", 1);
+        if (source) {
+            taint[ply] = claims;
+            add(claims ? "sources, claim" : "sources, bound only", 1);
+            event[ply] = ++events;
+            compose('S', b, ply, depth, best, alpha, beta, raw, corrected, direct);
+        } else if (any[ply]) {
+            taint[ply] = claims && (mated(best) || mate(best) && bestTaint[ply]);
+            event[ply] = bestTaint[ply] ? bestEvent[ply] : anyEvent[ply];
+            compose('A', b, ply, depth, best, alpha, beta, raw, corrected, direct);
+            add(taint[ply] ? "ancestors that pass the mark on" : "ancestors that absorb the mark", 1);
+        }
+        tail[ply] = "-\t-\t-\t-";
+        int far = MATE - Math.abs(best) - ply;
+        if (UNMARKED && mate(best) && claims && !taint[ply] && far <= 6)
+            OUT.println("U\t" + b.toFen() + "\t" + (mated(best) ? "mated" : "mates") + "\t" + far + "\t" + ply + "\t" + depth + "\t" + best);
+    }
+
+    void store(long key, int ply, int score, TTBound bound, long held) {
+        add("table stores", 1);
+        if (mate(score)) {
+            add("table stores, mate range, " + bound + (taint[ply] ? ", unproven" : ""), 1);
+        }
+        // The table can keep an older entry, so a mark changes only when this score is the one it holds.
+        int written = Searcher.scoreToTT(score, ply);
+        if (held != TranspositionTable.MISS && TranspositionTable.scoreOf(held) == written) {
+            if (mate(score) && taint[ply]) tableMarks.put(key, (long) written);
+            else tableMarks.remove(key);
+        }
+        tail[ply] = bound + "\t" + Searcher.scoreToTT(score, ply) + "\t-\t-";
+    }
+
+    void probe(long key, boolean hit, int stored) {
+        if (!hit) return;
+        add("table hits", 1);
+        if (mate(stored)) {
+            add("table hits, mate range", 1);
+            if (marked(key, stored)) add("table hits, unproven", 1);
+        }
+    }
+
+    private boolean marked(long key, int stored) {
+        Long m = tableMarks.get(key);
+        return m != null && m == stored;
+    }
+
+    boolean singularMarked;
+
+    void singularResult(Board b, int ply, int depth, long data, Object result, int alpha, int beta) {
+        if (!singularMarked) return;
+        add("singular tests on an unproven score, " + result, 1);
+        OUT.println(String.join("\t", "M", "" + searches, b.toFen(), "" + ply, "" + depth, "" + TranspositionTable.scoreOf(data), "" + TranspositionTable.depthOf(data),
+                "" + TranspositionTable.boundOf(data), uci(TranspositionTable.bestMoveOf(data)), "" + result, "" + alpha, "" + beta, "" + iteration, line(ply), root));
+    }
+
+    void singularRead(long key, int stored) {
+        singularMarked = false;
+        add("singular tests", 1);
+        if (mate(stored)) {
+            add("singular tests on a mate score", 1);
+            if (marked(key, stored)) {
+                singularMarked = true;
+                add("singular tests on an unproven score", 1);
+            }
+        }
+    }
+
+    void singularChild() { if (retTaint) add("singular alternatives with an unproven score", 1); }
+
+    void nullChild(boolean cut) { if (retTaint) add(cut ? "null move cuts on an unproven score" : "null move, unproven, no cut", 1); }
+
+    void corrRead(int color, int key, int entry) {
+        add("correction reads", 1);
+        if (entry != 0) add("correction reads, not zero", 1);
+        if (Math.abs(entry) >= 8192) add("correction reads, at the cap", 1);
+        if (touched[color][key]) add("correction reads, entry ever updated by an unproven mate", 1);
+        int a = entry / 256, u = shadowNoUnproven[color][key] / 256, m = shadowNoMate[color][key] / 256;
+        if (a != u) {
+            add("correction reads, value differs without unproven updates", 1);
+            add("sum of |difference| cp without unproven updates", Math.abs(a - u));
+        }
+        if (a != m) {
+            add("correction reads, value differs without any mate update", 1);
+            add("sum of |difference| cp without any mate update", Math.abs(a - m));
+        }
+    }
+
+    private static int clamp(int v) { return Math.max(-8192, Math.min(8192, v)); }
+
+    void corrUpdate(int color, int key, int delta, int best, int ply, int before, int after) {
+        add("correction updates", 1);
+        if (mate(best)) add("correction updates, mate range", 1);
+        if (taint[ply]) {
+            add("correction updates, unproven mate", 1);
+            if (Math.abs(before) < 8192 && Math.abs(after) >= 8192) add("correction updates, unproven mate, entry goes to the cap", 1);
+            if (Math.signum(before) * Math.signum(after) < 0) add("correction updates, unproven mate, sign flips", 1);
+            touched[color][key] = true;
+        } else {
+            shadowNoUnproven[color][key] = clamp(shadowNoUnproven[color][key] + delta);
+        }
+        if (!mate(best)) shadowNoMate[color][key] = clamp(shadowNoMate[color][key] + delta);
+        String[] t = tail[ply].split("\t", -1);
+        tail[ply] = t[0] + "\t" + t[1] + "\t" + before + "\t" + after;
+    }
+
+    void quietReward(int score) { if (childTaint && mate(score)) add("killer and history updates on an unproven score", 1); }
+
+    // Root: rows are printed for root moves whose score is unproven, and for iterations that end on a mate score.
+    boolean rootBestTaint;
+    long rootBestEvent;
+
+    void rootStart(int depth) {
+        iteration = depth;
+        rootBestTaint = false;
+        rootBestEvent = 0;
+    }
+
+    void rootChild(int move, int score, int alpha, int beta) {
+        childTaint = retTaint;
+        childEvent = retEvent;
+        add("root moves scored", 1);
+        if (childTaint) {
+            add(mated(score) ? "root moves scored, unproven, mated" : "root moves scored, unproven, mating", 1);
+            OUT.println(String.join("\t", "R", "" + searches, "" + childEvent, root, uci(move), "" + score, "" + alpha, "" + beta, "" + iteration));
+        }
+    }
+
+    void rootBest() {
+        rootBestTaint = childTaint;
+        rootBestEvent = childEvent;
+    }
+
+    void rootDone(int move, int score, int alpha, int beta) {
+        if (!mate(score)) return;
+        add("root passes with a mate score", 1);
+        if (rootBestTaint) add("root passes with a mate score, unproven", 1);
+        OUT.println(String.join("\t", "D", "" + searches, "" + rootBestEvent, root, uci(move), "" + score, "" + alpha, "" + beta,
+                "" + iteration, rootBestTaint ? "1" : "0"));
+    }
+}

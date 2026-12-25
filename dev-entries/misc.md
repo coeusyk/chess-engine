@@ -415,3 +415,25 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - 298 searches of 200,000 nodes with Classical logged 89 nodes that skipped a move and returned a mated score. They are 70 different claims, and 49 are false. A second solver agrees on the 58 claims at distances 1 and 2.
 - 65.7 percent of 11,856,004 reads of the correction history were at the cap, with Classical on the 31 bench positions at depth 13.
 - On 962 development positions the exploratory upper bound for choosing between the moves of Vex and of the neural search is about 0.003 in win probability per move over the neural search alone. Three simple selectors lost 0.001 to 0.005.
+
+### [2026-12-25] Unproven mate scores (#495) reproduced up to the root, regression tests added, no correction
+
+**Built:** `UnprovenMateScoreTest` with 265 recorded nodes, nine tests that fail on the engine as it is and seven controls. The nine are disabled with their reasons. The record is `docs/engineering/investigations/2026-12-25-unproven-mated-scores.md`, with raw data, the diagnostic as text and a script that recomputes the counts. Nothing under `src/main` changed.
+
+**Decisions Made:**
+
+- **Nodes are tested at their recorded depth, ply and window through the real `alphaBeta`.** A search of the same position from a root does not show the defect, because the rules are off at principal variation nodes. Three further tests run whole searches from a root.
+- **Legal moves decide whether a mate exists.** The solver in the test uses move generation only. No engine score is taken as proof.
+- **The diagnostic stays outside the repository tree as code.** It ran in separate folders and is kept as text.
+- **Proposed for the correction, not approved:** search the skipped moves when a node would otherwise claim to be mated. The conservative guard is the comparison. Returning alpha is ruled out as a repair on its own, since six of the 16 tests fail with it.
+
+**Broke / Fixed:** no engine change. The statement of the same day that no false mate at a root was shown is replaced. Classical announces mate in 4 in `1r2k3/5pQp/8/p3q3/4Pp2/6NP/b5P1/3R3K w - - 0 34`, and the shortest mate is mate in 5. The move is right. No wrong move was found.
+
+**Measurements:** develop `80446563`, one thread, WSL2, no timing.
+
+- The first log came back byte for byte, 89 of 89 rows and 298 search results.
+- 298 searches of 200,000 nodes have 89 sources with Classical and 222 with Empyrean I. Legal moves refute 65 and 172 at the claimed distance.
+- 30,596 searches gave 187 root moves scored by an unproven mate, 32 of them refuted, and five unproven root scores, one of them refuted.
+- All 78,729 distinct mate claims up to 6 plies without a skipped move below them are true.
+- Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
+- The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.

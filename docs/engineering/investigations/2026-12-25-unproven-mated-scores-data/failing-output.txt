@@ -1,0 +1,26 @@
+develop 80446563, all 16 tests enabled
+Tests run: 16, Failures: 9, Errors: 0, Skipped: 0, Time elapsed: 1.391 s <<< FAILURE! -- in coeusyk.game.chess.core.search.UnprovenMateScoreTest
+UnprovenMateScoreTest.aNodeWithEveryMoveSkippedMustNotReturnAMatedAlpha:107->assertClaimIsProven:287 the node returns -99991 (mated in -3 plies), legal moves refute it: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 defences a8b8 a8a7 ==> expected: <true> but was: <false>
+UnprovenMateScoreTest.aRootMoveMustNotBeRefutedByAMateThatDoesNotExist:156->assertTableHoldsNoFalseMate:318 the table says the side to move mates in 5 plies (LOWER_BOUND, depth 3), legal moves refute it: 1k1rb3/4r3/pp3b2/n1pR3p/5N1P/2P5/PP3N2/RKB5 b - - 4 25 ==> expected: <true> but was: <false>
+UnprovenMateScoreTest.anUnprovenMateMustNotDriveTheCorrectionHistoryToItsCap:198 one unproven mate moved the correction to its cap of -8192 ==> expected: <true> but was: <false>
+UnprovenMateScoreTest.futilityPruningMustNotHideTheQuietMovesThatAvoidTheMate:73->assertClaimIsProven:287 the node returns -99990 (mated in 2 plies), legal moves refute it: 6k1/1b3p1p/1p4p1/1P6/P7/2b5/4rPPP/2R3K1 w - - 0 22 defences a4a5 f2f3 f2f4 g2g3 g2g4 h2h3 h2h4 c1a1 c1b1 c1d1 c1f1 g1h1 g1f1 ==> expected: <true> but was: <false>
+UnprovenMateScoreTest.losingCapturePruningMustNotHideTheOnlyDefenceInAMatedWindow:96->assertClaimIsProven:287 the node returns -99991 (mated in 2 plies), legal moves refute it: 1rb2r1k/pp1Nb1p1/2pp2Q1/6Np/3P3P/4P1P1/PP3P2/R1B1K2R b KQ - 0 14 defences e7g5 ==> expected: <true> but was: <false>
+UnprovenMateScoreTest.losingCapturePruningMustNotHideTheOnlyDefenceInAnOrdinaryWindow:83->assertClaimIsProven:287 the node returns -99990 (mated in 2 plies), legal moves refute it: 7k/5Qb1/7p/3pP2P/p1p2P2/2q1B3/6RK/8 b - - 0 60 defences c3e5 ==> expected: <true> but was: <false>
+UnprovenMateScoreTest.noRecordedNodeClaimsAMateThatLegalMovesRefute:122 195 of 195 nodes claim a mate that legal moves refute:
+UnprovenMateScoreTest.singularExtensionMustNotFindAStoredMateThatDoesNotExist:173->assertTableHoldsNoFalseMate:318 the table says the side to move mates in 5 plies (EXACT, depth 8), legal moves refute it: 8/B1b5/8/P7/1P2n3/5k2/7p/7K b - - 0 66 ==> expected: <true> but was: <false>
+UnprovenMateScoreTest.theRootMustNotAnnounceAMateThatLegalMovesRefute:138 the root announces mate in 7 plies, legal moves refute it ==> expected: <true> but was: <false>
+
+develop 80446563, default run
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 9, Time elapsed: 0.885 s -- in coeusyk.game.chess.core.search.UnprovenMateScoreTest
+
+published evidence patch, -Dadv.guard=strict (conservative guard), all 16 tests enabled
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.438 s -- in coeusyk.game.chess.core.search.UnprovenMateScoreTest
+
+published evidence patch, -Dadv.guard=noclaim (alpha returned), all 16 tests enabled
+Tests run: 16, Failures: 6, Errors: 0, Skipped: 0, Time elapsed: 1.505 s <<< FAILURE! -- in coeusyk.game.chess.core.search.UnprovenMateScoreTest
+UnprovenMateScoreTest.aNodeWithEveryMoveSkippedMustNotReturnAMatedAlpha:107->assertClaimIsProven:287 the node returns -99991 (mated in -3 plies), legal moves refute it: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 defences a8b8 a8a7 ==> expected: <true> but was: <false>
+UnprovenMateScoreTest.losingCapturePruningMustNotHideTheOnlyDefenceInAMatedWindow:96->assertClaimIsProven:287 the node returns -99991 (mated in 2 plies), legal moves refute it: 1rb2r1k/pp1Nb1p1/2pp2Q1/6Np/3P3P/4P1P1/PP3P2/R1B1K2R b KQ - 0 14 defences e7g5 ==> expected: <true> but was: <false>
+UnprovenMateScoreTest.noRecordedNodeClaimsAMateThatLegalMovesRefute:122 11 of 195 nodes claim a mate that legal moves refute:
+UnprovenMateScoreTest.singularExtensionMustNotFindAStoredMateThatDoesNotExist:173->assertTableHoldsNoFalseMate:318 the table says the side to move mates in 5 plies (EXACT, depth 8), legal moves refute it: 8/B1b5/8/P7/1P2n3/5k2/7p/7K b - - 0 66 ==> expected: <true> but was: <false>
+UnprovenMateScoreTest.theRootMustNotAnnounceAMateThatLegalMovesRefute:138 the root announces mate in 7 plies, legal moves refute it ==> expected: <true> but was: <false>
+UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore:242 4R1rk/4RP2/1p1p3p/p1pP4/P1P1B3/1P4P1/5bK1/8 b - - 0 43 ==> expected: <-99987> but was: <-99946>
