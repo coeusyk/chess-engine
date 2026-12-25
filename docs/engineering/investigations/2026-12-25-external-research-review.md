@@ -69,6 +69,8 @@ The log has no move history, no list of the skipped moves and no root position. 
 
 **Where the score goes, read from the code of `96e180d`:** the node returns it as a value below alpha and stores it as an upper bound (`Searcher.java:1911`). It also enters the correction history without a mate test (line 1917). The error is about 100,000 cp, which fills the entry in one step. The parent sees a mate in its favour, cuts, and stores a lower bound. Table cutoffs refuse mate-range scores since #287, and singular extension still reads the stored score. A mate score at the root ends iterative deepening.
 
+**Update, same day:** the follow-up [2026-12-25-unproven-mated-scores.md](2026-12-25-unproven-mated-scores.md) repeated the log exactly, tested Empyrean I and found one false mate announcement at a root. It replaces the next paragraph.
+
 **What was not shown.** No false mate at a root and no wrong move in a game. The bounded attempt of 2026-12-11 on #495 found none on 4,147 positions either. The 298 roots of report B gave three root scores of being mated in five moves or fewer, in two positions, all true.
 
 **Two repairs were compared on scratch builds of report B, Classical only:**

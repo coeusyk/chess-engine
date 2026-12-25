@@ -1,0 +1,13 @@
+evaluator	claim	plies	verdict	distinct_claims
+classical	mated	2	TRUE	4250
+classical	mated	4	TRUE	465
+classical	mated	6	TRUE	59
+classical	mates	1	TRUE	30273
+classical	mates	3	TRUE	4583
+classical	mates	5	TRUE	469
+empyrean-1	mated	2	TRUE	3825
+empyrean-1	mated	4	TRUE	494
+empyrean-1	mated	6	TRUE	85
+empyrean-1	mates	1	TRUE	29539
+empyrean-1	mates	3	TRUE	4179
+empyrean-1	mates	5	TRUE	508
