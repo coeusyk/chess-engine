@@ -70,6 +70,23 @@ Calls until the mate in six is proved are 3.5 to 14.9 times develop's, geometric
 
 Why the cold search of this position costs so much more was not traced.
 
+## Native cost to the same depth
+
+Paired time to depth 13 on the 31 bench positions, native Windows, 7 rounds, candidate built from `5e639ad3` against develop. The guard added later leaves these 31 trees unchanged.
+
+| Evaluator | Median time ratio | Nodes, develop to candidate | Nodes per second ratio |
+|---|---|---|---|
+| Classical | 0.799 | 4,393,349 to 3,400,012 | 0.964 |
+| Empyrean I | 0.781 | 4,511,289 to 3,597,490 | 1.021 |
+
+It is less work behind the same nominal depth and no speedup. The candidate searches fewer nodes under the same depth number because that number now means less, and each node costs about what it did. The performance gate passes and is only advisory for a change that alters the tree on purpose.
+
+## Open defect of the present form
+
+On a reduced node the quiet history bonus and malus still use `depth`, not `effectiveDepth`, and are one ply too large. Every other use after the reduction takes the reduced depth. Develop has the same mismatch for check extensions, with the opposite sign: there the history sees one ply less than the node searches.
+
+The code is not changed now. A change would alter the screened tree, and the candidate is blocked. The smallest correct form reduces the depth that the history sees wherever the node is reduced, and nowhere else: a history depth that starts at `depth`, loses one together with `effectiveDepth`, and goes to `updateHistory` and `penalize`. Passing `effectiveDepth` itself would also change check-extended nodes, so the tree with the switch off would no longer be develop's. That form needs its own screen.
+
 ## The fifty-move horizon
 
 A node is stored only when `halfmoveClock + depth + 16` is below 100, with the depth really searched. The premise of the rule, that the next visit finds a table move, is therefore false near the horizon. An earlier and shallower iteration can still have stored a move while clock plus that depth was below 84. From a clock of 83 nothing is stored at any depth, and every node of depth 4 or more that is not in check is reduced at every visit. The screen does not show this, because its positions are far from the horizon.
@@ -98,6 +115,19 @@ Checks of the guard itself: its two new assertions fail without it, three mutant
 
 Two numbers from the first probe were wrong: "quiet moves that hang the piece" (24.7 of 33.9 million calls) and "58 percent of calls under an extension whose checker can be taken". The probe read `evaluateSquareOccupation`, which returns the occupant's value minus the opponent's gain, so "above zero" meant nearly every piece. Corrected: takeable quiet moves at depth 1 to 3 raise alpha 0.07 to 0.28 percent of the time against 0.9 to 3.1 percent for the others, and checked nodes under a takeable checker hold 30 to 45 percent of the calls.
 
+## Independent review
+
+A read-only review of `b60c4974` checked the code, the saved tables and the statistics, and ran no engine. It confirms the placement of the reduction, the fifty-move guard (16 covers all four kinds of extension), the absence of new shared state under Lazy SMP, and the screen, fifty-move and prototype numbers from the raw files. It found the following.
+
+| Finding | Disposition |
+|---|---|
+| Blocking: the cold mate in six at ply 109 comes at depth 13 against a bound of 12 | Known and open. The bound is unchanged, and the decision is the owner's |
+| Material: history updates use `depth` on a reduced node | Recorded above as an open defect. Not changed, because the fix needs its own screen |
+| Material: the singularity exclusion is tested at the package-private gate only | Open. No test at the public seam was written. A mutant that passes no singularity flag at the call site is prepared and not yet run |
+| Minor: the comment on the P5 pin did not say where `c1b2` is listed as winning, and the probe did not compare `c1c2` | The comment now names the notes that list it. No comparison with `c1c2` was made |
+| Minor: the clock 0 comparison of the fifty-move report left out the node count | The count is now compared. No search differs, so the decision is unchanged |
+| Minor: the parity of the switch against develop was run on the build without the guard | Prepared for the guarded build and not yet run. With the switch off the gate returns before it reads the clock |
+
 ## Not measured
 
-Playing strength, speed, more than one thread, long time controls. The `search-regression` test profile was not run. The raw outputs, the probe patch and the scripts are kept outside the repository.
+Playing strength, more than one thread, long time controls. The `search-regression` test profile was not run. The raw outputs, the probe patch and the scripts are kept outside the repository.

@@ -455,7 +455,10 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 
 **Broke / Fixed:** CI on `65ae7b08` failed four of 1,059 engine-core tests: the ply 109 bound above, and three pins of the tree shape, which were recaptured with their reasons in `e07d356d`. Nothing else is known to break outside the change. A false mate was seen on develop and on the candidate alike: with Classical, `2kr4/1bb5/8/1B3Q1p/5P2/2p1q3/2p3PP/5KR1 b - - 0 1` (`mates-670-row1026815`) is announced as mate in 4 after `c8b8`, the set labels it mate in 5, Stockfish reports mate in 5, and an exact search finds no mate within 3 after `c8b8 f5c2`. It belongs to #495 and is not corrected here.
 
-**Measurements:** node counts and scores only, one thread, WSL2, no timing.
+**Measurements:** node counts and scores, one thread, WSL2, without timing. The timing is the native session in the next point.
+
+- Native time to depth 13 on the bench, paired, 7 rounds, build of `5e639ad3` against develop: median ratio 0.799 with Classical and 0.781 with Empyrean I, nodes per second 0.964 and 1.021. It is less work behind the same nominal depth and no speedup.
+- A read-only review found one open defect of the present form: on a reduced node the quiet history bonus and malus still use the unreduced depth. It is not changed, because the fix alters the screened tree and needs its own screen. The findings and their dispositions are in the record.
 
 - With the switch off the candidate gives develop's move, score, node count and line on all 31 bench positions with both evaluators. With the switch on it gives the measurement prototype's lines on all 71 positions.
 - Nodes to depth 13 on the bench: 4,393,349 to 3,400,012 with Classical, 4,511,289 to 3,597,490 with Empyrean I.
