@@ -2076,11 +2076,13 @@ public class Searcher {
 
     /**
      * Late quiet pruning on the static value. A quiet move that late move reductions would reduce is skipped at a node
-     * outside the principal variation whose static value, plus {@link #LATE_QUIET_MARGIN_PER_PLY} for each ply the
-     * reduction leaves, is not above alpha. Never for a checking move, a killer or the TT move, in check, when the side
-     * to move has only pawns, or with alpha at a mate or tablebase score. It also needs a searched move with a score
-     * above the mated range first, so a node never claims to be mated because of moves it skipped. Its own switch turns
-     * it off; the {@code lmr} switch turns off reductions only.
+     * outside the principal variation whose static value, plus {@link #LATE_QUIET_MARGIN_PER_PLY} for each ply left
+     * after the reduction, is not above alpha. The margin is 0 when the reduction takes the whole depth, although the
+     * reduced search would still have had one ply ({@code reducedDepth} is at least 1). Never for a checking move, a
+     * killer or the TT move, in check, when the side to move has only pawns, or with alpha at a mate or tablebase
+     * score. It also needs a searched move with a score above the mated range first, so a node never claims to be mated
+     * because of moves it skipped. Its own switch turns it off. The {@code lmr} switch turns off reductions only: the
+     * rule stays on, and with no reduction taken its margin covers all of {@code depth - 1}.
      */
     boolean canPruneLateQuietOnStatic(int depth, int moveIndex, boolean isQuiet, boolean isKiller, boolean isTtMove,
                                       boolean isPvNode, boolean sideToMoveInCheck, boolean moveGivesCheck,
@@ -2157,8 +2159,15 @@ public class Searcher {
                 && !moveGivesCheck;
     }
 
-    /** Plies taken off a reducible move at {@code moveIndex} (zero based), one more when the node is not improving. */
+    /**
+     * Plies taken off a reducible move at {@code moveIndex} (zero based), one more when the node is not improving. None
+     * with reductions switched off: the late quiet rule then asks its margin for all of {@code depth - 1}, and the
+     * divisor of the reduction table, a parameter of {@code lmr}, does nothing while its feature is off.
+     */
     private int lateMoveReduction(int depth, int moveIndex, boolean improving) {
+        if (!lmrEnabled) {
+            return 0;
+        }
         int reduction = lmrReductions[Math.min(depth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)];
         return improving ? reduction : reduction + 1;
     }

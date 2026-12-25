@@ -48,6 +48,14 @@ class LateQuietStaticPruningTest {
         }
     }
 
+    /** With reductions off no ply is taken, so the margin covers every ply below the node. */
+    @Test
+    void withReductionsOffTheMarginCoversTheWholeRemainingDepth() {
+        Searcher s = searcher(Feature.LMR);
+        assertTrue(gateAt(s, 5, 9, false, ALPHA - 160), "four plies of 40");
+        assertFalse(gateAt(s, 5, 9, false, ALPHA - 159), "inside the margin");
+    }
+
     @Test
     void noMarginIsAskedWhenNoDepthIsLeftAfterTheReduction() {
         Searcher s = new Searcher();
