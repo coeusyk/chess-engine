@@ -437,3 +437,27 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - All 78,729 distinct mate claims up to 6 plies without a skipped move below them are true.
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
+
+### [2026-12-25] Internal iterative reduction built and screened, not played, suites not finished
+
+**Built:** A node of depth 4 or more that has no move from the table is searched one ply shallower, behind the switch key `iir` (`-Dvex.off=iir` turns it off), on branch `feat/internal-iterative-reduction` from `722c336a`. `InternalIterativeReductionTest` reads the depth the table records for a child of the root.
+
+**Decisions Made:**
+
+- **Direction 5 of the search order was taken before directions 1 to 4.** A probe counted the calls of the search (alpha-beta and quiescence entries) on 31 bench positions at depth 13 and 40 middlegame positions at depth 12, with both evaluators. 39 to 60 percent of the calls lay inside a node of depth 4 or more without a table move. Direction 1 waits for its match and direction 2 is studied separately. Directions 3 and 4 were not measured.
+- **Each mechanism was switched on before it was ranked.** A share of calls under a kind of node is not a saving. Calls to the same depth, geometric mean per position: this rule 0.81, late quiet moves skipped on the static value 0.82, takeable quiet moves skipped to depth 6 0.87, check extension only for a checker that cannot be taken 0.87, old table move kept at a fail low 0.94. The second to fourth were set against 200,000-node mate counts: the two that lose short mates were dropped. These are node counts, not strength.
+- **PV nodes, null-move children and reduced children and their re-searches are included.** The condition is one fact about the node, that the table gives no move, and needs no node type that the search does not carry. Excluded are the root, a node in check and the first replies of the singular verification search.
+- **The reduction comes after the table probe, the static exits, razoring and the null move,** so those decisions keep the nominal depth. The move loop, the table entry and the fifty-move test use the reduced depth. The quiet history bonus still uses the nominal depth, as it does beside the check extension.
+- **Minimum depth 4 and one ply are the only values tried.**
+
+**Broke / Fixed:** Nothing outside the change. A false mate was seen on develop and on the candidate alike: with Classical, `2kr4/1bb5/8/1B3Q1p/5P2/2p1q3/2p3PP/5KR1 b - - 0 1` (`mates-670-row1026815`) is announced as mate in 4 after `c8b8`, the set labels it mate in 5, Stockfish reports mate in 5, and an exact search finds no mate within 3 after `c8b8 f5c2`. It belongs to #495 and is not corrected here.
+
+**Measurements:** node counts and scores only, one thread, WSL2, no timing.
+
+- With the switch off the candidate gives develop's move, score, node count and line on all 31 bench positions with both evaluators. With the switch on it gives the measurement prototype's lines on all 71 positions.
+- Nodes to depth 13 on the bench: 4,393,349 to 3,400,012 with Classical, 4,511,289 to 3,597,490 with Empyrean I.
+- Known-mate set (1,070 positions, 1,000,000 nodes), develop to candidate. Classical: 730 to 766 of 1,050, 8 lost and 44 gained, exact sign test p = 4e-07, mates in 3 or less 554 to 559. Empyrean I: 771 to 794, 14 lost and 37 gained, p = 0.0018, mates in 3 or less 559 to 563. No error or illegal move.
+- One mate in 3 newly missed with each evaluator (`mates-354-row658352` Classical, `mates-51-row456640` Empyrean I). Develop announces a longer mate in 4 at depth 5. At 10,000,000 nodes the candidate finds the mate in 3, the shortest, at depth 6.
+- Mate claims of the candidate: 609 (Classical) and 610 (Empyrean I) are delivered by their line. Of the 163 and 190 whose line is cut short, all but the one above claim a distance no shorter than the labelled shortest mate. A longer search of develop adds nothing, because it stops at the same first mate score.
+- New tests before the change: two failed (the child was stored at depth 4 instead of 3, and not at all at halfmove clock 80). After it, the feature and switch tests gave 29 run, 28 passed, 1 failed: the node-count pin of `SearchSwitchEffectTest` (9,579 to 6,621), not yet recaptured.
+- Not done: the full engine-core and engine-uci suites (a first run was stopped because the new mate suite test took more than five minutes, and its bound was lowered from depth 8 to 6 without a run), the pins of `NodeCountRegressionTest` and `SearchRegressionTest`, the fixed-node description at 1,000,000 nodes and the bare-king endings.
