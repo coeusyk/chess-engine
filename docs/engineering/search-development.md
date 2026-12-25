@@ -2,7 +2,7 @@
 
 Search is the primary research direction since 2026-12-23. The work is continuous: it is not a phase, it has no end point, and a rejected candidate ends that candidate and not the programme. This page is the plan for every routine search candidate. A candidate gets one branch, one row in the ledger below and one short dev entry, and no plan of its own.
 
-The page covers changes that alter the search tree on purpose. Tree-preserving optimizations, correctness corrections, evaluation changes, networks and releases keep their own rules in `strength-testing-policy.md` and `performance-regression-gates.md`. The production qualification of networks is not affected by anything here.
+The page covers changes that alter the search tree on purpose. Tree-preserving optimizations, correctness corrections (once "What binds a change" in the testing policy is adopted), evaluation changes, networks and releases keep their own rules in `strength-testing-policy.md` and `performance-regression-gates.md`. The production qualification of networks is not affected by anything here.
 
 ## One candidate, step by step
 

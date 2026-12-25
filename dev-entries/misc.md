@@ -446,10 +446,12 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 
 - **Four things are told apart:** tree-preserving optimizations, search improvements, correctness corrections, and the production resource requirements that apply to all three.
 - **For a correction the time to depth gate becomes advisory.** Its tree differs on purpose, and time to a fixed depth then does not measure strength at equal time. The time still has to be measured and explained.
-- **A correction is defined by an invariant, a reproduction and a failing test, and its class is fixed before anything is measured.** Without that, a tuning change that fails the gate could be renamed afterwards.
+- **A correction restores a rule of chess, the truth of a reported score or line, the protocol or a stated contract of the code.** It needs a reproduction and a failing test, the owner decides its class before anything is measured, and in doubt it is an improvement. Without that, a tuning change that fails the gate could be renamed afterwards.
+- **An explained increase above 5 percent needs the 2,000-game screen with that evaluator.** An explanation alone does not make a slowdown small, and 1,000 games would often miss a loss of 20 Elo.
+- **Adoption is one sentence in section 4 of `CLAUDE.md`,** quoted in the new section. Until then the other documents say "once adopted", so that nothing contradicts `CLAUDE.md`. The independent review (Gemini Helium, high effort) asked for this and for the narrower definition.
 - **Nothing is retroactive.** The registered condition of PR #584 stays, and its result stays on record.
 - **Not changed:** the limits for tree-preserving changes and the production screening of network candidates.
-- **Open:** section 4 of `CLAUDE.md` still says that the gate is advisory only for a candidate that changes the tree on purpose. It needs the matching words when the proposal is adopted.
+- **Open:** adoption is the owner's. Section 4 of `CLAUDE.md` is unchanged.
 
 **Broke / Fixed:** nothing.
 
