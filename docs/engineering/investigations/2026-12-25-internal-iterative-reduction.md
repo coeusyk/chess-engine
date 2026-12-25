@@ -74,7 +74,7 @@ Why the cold search of this position costs so much more was not traced.
 
 Paired time to depth 13 on the 31 bench positions, native Windows, 7 rounds, candidate built from `5e639ad3` against develop. The guard added later leaves these 31 trees unchanged.
 
-| Evaluator | Median time ratio | Nodes, develop to candidate | Nodes per second ratio |
+| Evaluator | Time ratio, median of the 7 pair ratios | Nodes, develop to candidate | Nodes per second ratio, of the two median speeds |
 |---|---|---|---|
 | Classical | 0.799 | 4,393,349 to 3,400,012 | 0.964 |
 | Empyrean I | 0.781 | 4,511,289 to 3,597,490 | 1.021 |
@@ -90,9 +90,9 @@ These describe the guarded candidate against develop. Neither shows a change in 
 | Evaluator | Mean depth, develop to candidate | Deeper, shallower | Agreement with the reference, develop and candidate |
 |---|---|---|---|
 | Classical | 13.24 to 13.74 | 38, 3 | 53 and 57 of 80 |
-| Empyrean I | 12.97 to 13.54 | 44, 8 | 62 and 57 of 80 |
+| Empyrean I | 12.98 to 13.54 | 44, 8 | 62 and 57 of 80 |
 
-The 100 bare-king endings of the continuation history check, with Empyrean I at 200,000 nodes a move, each build also defending: both mate in 92 and both draw 8 KBNK by the fifty-move rule. Mean moves to mate where both mate, develop and candidate: KQK 6.8 and 6.8, KRK 11.0 and 10.8, KBBK 15.1 and 16.3, KBNK 24.9 and 27.4.
+The 100 bare-king endings of the continuation history check, with Empyrean I at 200,000 nodes a move, each build also defending: both mate in 92 and both draw 8 KBNK by the fifty-move rule. Mean moves to mate where both mate, develop and candidate: KQK 6.8 and 6.8, KRK 11.0 and 10.8, KBBK 15.1 and 16.3, KBNK 24.9 and 27.4. The equal KBNK total hides a change of positions: each build mates in 17, only 12 of them in both, so 5 mates are lost and 5 gained, and the two KBNK means cover those 12.
 
 ## Open defect of the present form
 
@@ -140,6 +140,8 @@ A read-only review of `b60c4974` checked the code, the saved tables and the stat
 | Minor: the comment on the P5 pin did not say where `c1b2` is listed as winning, and the probe did not compare `c1c2` | The comment now names the notes that list it. No comparison with `c1c2` was made |
 | Minor: the clock 0 comparison of the fifty-move report left out the node count | The count is now compared. No search differs, so the decision is unchanged |
 | Minor: the parity of the switch against develop was run on the build without the guard | Run on the guarded build: with the switch off, all 31 bench positions give develop's lines with both evaluators |
+
+A second read-only review covered the commits after `b60c4974` and found nothing blocking. It asked for three corrections, all made above: the KBNK endings that the two builds mate in common, the rounding of the Empyrean I mean depth, and the two different aggregations of the native cost table. It also confirmed why the call-site mutant survives, the open history defect and the ending counts.
 
 ## Not measured
 

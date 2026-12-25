@@ -457,7 +457,7 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 
 **Measurements:** node counts and scores, one thread, WSL2, without timing. The timing is the native session in the next point.
 
-- Native time to depth 13 on the bench, paired, 7 rounds, build of `5e639ad3` against develop: median ratio 0.799 with Classical and 0.781 with Empyrean I, nodes per second 0.964 and 1.021. It is less work behind the same nominal depth and no speedup.
+- Native time to depth 13 on the bench, paired, 7 rounds, build of `5e639ad3` against develop: median of the pair time ratios 0.799 with Classical and 0.781 with Empyrean I, ratio of the two median speeds in nodes per second 0.964 and 1.021. It is less work behind the same nominal depth and no speedup.
 - A read-only review found one open defect of the present form: on a reduced node the quiet history bonus and malus still use the unreduced depth. It is not changed, because the fix alters the screened tree and needs its own screen. The findings and their dispositions are in the record.
 
 - With the switch off the candidate gives develop's move, score, node count and line on all 31 bench positions with both evaluators. With the switch on it gives the measurement prototype's lines on all 71 positions.
@@ -471,4 +471,4 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - New tests before the first change: two failed (the child was stored at depth 4 instead of 3, and not at all at halfmove clock 80).
 - All six tests of `InternalIterativeReductionTest` of the first change, the mate suite among them, passed on CI in 14 seconds.
 - The recaptured pins pass (50 tests, 1 skipped), engine-uci passes its 176 tests (9 skipped) and the `search-regression` profile its 3. CI on `b60c4974` failed only the ply 109 assertion. The full engine-core suite was not run again locally.
-- 80 middlegame positions at 1,000,000 nodes, description only: mean depth 13.24 to 13.74 with Classical and 12.97 to 13.54 with Empyrean I. Agreement with develop's 20,000,000-node search 53 to 57 and 62 to 57 of 80. 100 bare-king endings with Empyrean I: 92 mates for both builds.
+- 80 middlegame positions at 1,000,000 nodes, description only: mean depth 13.24 to 13.74 with Classical and 12.98 to 13.54 with Empyrean I. Agreement with develop's 20,000,000-node search 53 to 57 and 62 to 57 of 80. 100 bare-king endings with Empyrean I: 92 mates for both builds.
