@@ -470,4 +470,5 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - The guarded candidate gives the unguarded lines on all 71 positions with both evaluators, and the same move, score, depth, line and node count on 221 searches of the screen. Its two new assertions fail without the guard, and three mutants of the gate are each caught.
 - New tests before the first change: two failed (the child was stored at depth 4 instead of 3, and not at all at halfmove clock 80).
 - All six tests of `InternalIterativeReductionTest` of the first change, the mate suite among them, passed on CI in 14 seconds.
-- Not done: the pins were not run after their recapture, and neither were engine-uci's tests, the `search-regression` profile, the fixed-node description at 1,000,000 nodes, the long search and the bare-king endings.
+- The recaptured pins pass (50 tests, 1 skipped), engine-uci passes its 176 tests (9 skipped) and the `search-regression` profile its 3. CI on `b60c4974` failed only the ply 109 assertion. The full engine-core suite was not run again locally.
+- 80 middlegame positions at 1,000,000 nodes, description only: mean depth 13.24 to 13.74 with Classical and 12.97 to 13.54 with Empyrean I. Agreement with develop's 20,000,000-node search 53 to 57 and 62 to 57 of 80. 100 bare-king endings with Empyrean I: 92 mates for both builds.

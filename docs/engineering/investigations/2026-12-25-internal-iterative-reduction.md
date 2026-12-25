@@ -47,7 +47,7 @@ Internal iterative reduction had the lowest call ratio and the most gained mates
 - 1,070 positions with 1,050 known mates at 1,000,000 nodes. Classical: 730 to 766 (8 lost, 44 gained, sign test p = 4e-07), mates in 3 or less 554 to 559. Empyrean I: 771 to 794 (14 lost, 37 gained, p = 0.0018), mates in 3 or less 559 to 563. No error, illegal move or desync.
 - One mate in 3 newly missed with each evaluator (`mates-354` with Classical, `mates-51` with Empyrean I). Develop reports a mate in 4 at depth 5 there, and the candidate finds the shortest mate in 3 at depth 6 with 10,000,000 nodes.
 - Mate lines of the candidate: 609 (Classical) and 610 (Empyrean I) end in mate at the claimed distance, 163 and 190 are cut short. One claim is false: `mates-670` is a mate in 5 and both develop and the candidate report a mate in 4. That is the defect of #495 and is not caused by this change.
-- CI on `65ae7b08`: 1,059 engine-core tests, 4 failures, 15 skipped, and engine-uci not reached. One failure is the mate assertion above. The other three pin the shape of the tree (the five node counts with two of their moves or scores, one best move, and one node count in the switch test). They are recaptured in `e07d356d`, each with its reason, and were not run again after that change.
+- CI on `65ae7b08`: 1,059 engine-core tests, 4 failures, 15 skipped, and engine-uci not reached. One failure is the mate assertion above. The other three pin the shape of the tree (the five node counts with two of their moves or scores, one best move, and one node count in the switch test). They are recaptured in `e07d356d`, each with its reason. CI on `b60c4974` then failed only the ply 109 assertion of 1,059 engine-core tests, and engine-uci was not reached there. Run locally, its 176 tests pass with 9 skipped.
 
 ## Ply 109: what the deeper discovery costs
 
@@ -80,6 +80,19 @@ Paired time to depth 13 on the 31 bench positions, native Windows, 7 rounds, can
 | Empyrean I | 0.781 | 4,511,289 to 3,597,490 | 1.021 |
 
 It is less work behind the same nominal depth and no speedup. The candidate searches fewer nodes under the same depth number because that number now means less, and each node costs about what it did. The performance gate passes and is only advisory for a change that alters the tree on purpose.
+
+## Fixed nodes and endings
+
+These describe the guarded candidate against develop. Neither shows a change in decision quality.
+
+80 middlegame positions (40 of the breakdown and 40 new) at 1,000,000 nodes. The reference move is develop's own search of 20,000,000 nodes, so agreement leans toward develop.
+
+| Evaluator | Mean depth, develop to candidate | Deeper, shallower | Agreement with the reference, develop and candidate |
+|---|---|---|---|
+| Classical | 13.24 to 13.74 | 38, 3 | 53 and 57 of 80 |
+| Empyrean I | 12.97 to 13.54 | 44, 8 | 62 and 57 of 80 |
+
+The 100 bare-king endings of the continuation history check, with Empyrean I at 200,000 nodes a move, each build also defending: both mate in 92 and both draw 8 KBNK by the fifty-move rule. Mean moves to mate where both mate, develop and candidate: KQK 6.8 and 6.8, KRK 11.0 and 10.8, KBBK 15.1 and 16.3, KBNK 24.9 and 27.4.
 
 ## Open defect of the present form
 
@@ -123,11 +136,11 @@ A read-only review of `b60c4974` checked the code, the saved tables and the stat
 |---|---|
 | Blocking: the cold mate in six at ply 109 comes at depth 13 against a bound of 12 | Known and open. The bound is unchanged, and the decision is the owner's |
 | Material: history updates use `depth` on a reduced node | Recorded above as an open defect. Not changed, because the fix needs its own screen |
-| Material: the singularity exclusion is tested at the package-private gate only | Open. No test at the public seam was written. A mutant that passes no singularity flag at the call site is prepared and not yet run |
+| Material: the singularity exclusion is tested at the package-private gate only | Open. A mutant that passes no singularity flag at the call site survives the reduction tests and the three shape pins. The verification searches its replies at half the node's depth less one, so they reach the minimum depth of 4 only under a node of depth 10 or more, and the tests that pin node counts search to depth 8. No test at the public seam was written |
 | Minor: the comment on the P5 pin did not say where `c1b2` is listed as winning, and the probe did not compare `c1c2` | The comment now names the notes that list it. No comparison with `c1c2` was made |
 | Minor: the clock 0 comparison of the fifty-move report left out the node count | The count is now compared. No search differs, so the decision is unchanged |
-| Minor: the parity of the switch against develop was run on the build without the guard | Prepared for the guarded build and not yet run. With the switch off the gate returns before it reads the clock |
+| Minor: the parity of the switch against develop was run on the build without the guard | Run on the guarded build: with the switch off, all 31 bench positions give develop's lines with both evaluators |
 
 ## Not measured
 
-Playing strength, more than one thread, long time controls. The `search-regression` test profile was not run. The raw outputs, the probe patch and the scripts are kept outside the repository.
+Playing strength, more than one thread, long time controls. The `search-regression` test profile passes its 3 tests. The raw outputs, the probe patch and the scripts are kept outside the repository.
