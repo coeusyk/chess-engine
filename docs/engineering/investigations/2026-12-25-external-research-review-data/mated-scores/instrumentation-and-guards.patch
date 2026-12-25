@@ -1,0 +1,109 @@
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -288,6 +288,42 @@
+     private boolean syzygy50MoveRule = true;
+ 
+     private boolean aborted;
++
++    // ---- adversarial review instrumentation (scratch copy only) ----
++    static final String ADV_GUARD = System.getProperty("adv.guard", "off");
++    static final boolean ADV_STRICT = "strict".equals(ADV_GUARD);
++    static final boolean ADV_NOCLAIM = "noclaim".equals(ADV_GUARD);
++    static final String ADV_LOG = System.getProperty("adv.log");
++    static final int ADV_CAP = Integer.getInteger("adv.cap", 400);
++    public static long ADV_AB, ADV_SKIPNODES, ADV_EVENTS, ADV_EVENTS_FUT, ADV_EVENTS_SEE;
++    private static final java.util.Random ADV_RNG = new java.util.Random(20261224L);
++    private static final java.util.ArrayList<String> ADV_SAMPLE = new java.util.ArrayList<>();
++    static {
++        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
++            System.err.println("ADV counters ab=" + ADV_AB + " skipnodes=" + ADV_SKIPNODES + " events=" + ADV_EVENTS
++                    + " fut=" + ADV_EVENTS_FUT + " see=" + ADV_EVENTS_SEE + " guard=" + ADV_GUARD);
++            if (ADV_LOG != null) {
++                try (java.io.PrintWriter w = new java.io.PrintWriter(ADV_LOG)) {
++                    for (String line : ADV_SAMPLE) w.println(line);
++                } catch (java.io.IOException e) {
++                    System.err.println("ADV log failed " + e);
++                }
++            }
++        }));
++    }
++    private static synchronized void advRecord(Board board, int ply, int depth, int score, int alpha, int futSkips, int seeSkips) {
++        ADV_EVENTS++;
++        if (futSkips > 0) ADV_EVENTS_FUT++;
++        if (seeSkips > 0) ADV_EVENTS_SEE++;
++        if (ADV_LOG == null) return;
++        String line = board.toFen() + "\t" + ply + "\t" + depth + "\t" + score + "\t" + alpha + "\t" + futSkips + "\t" + seeSkips;
++        if (ADV_SAMPLE.size() < ADV_CAP) {
++            ADV_SAMPLE.add(line);
++        } else {
++            long j = (long) (ADV_RNG.nextDouble() * ADV_EVENTS);
++            if (j < ADV_CAP) ADV_SAMPLE.set((int) j, line);
++        }
++    }
+     // Where the time of the last search went; written at the root only (see SearchTimeStats).
+     private final SearchTimeStats timeStats = new SearchTimeStats();
+     // Set by searchRoot when the root position itself has no legal moves (checkmate or
+@@ -1389,6 +1425,7 @@
+             boolean inSingularitySearch
+     ) {
+         boolean isPvNode = beta - alpha > 1;
++        ADV_AB++;
+         // Count every alphaBeta invocation at entry, before horizon/draw/TT/abort
+         // returns, including null-move, singularity, LMR and retry calls. Root
+         // and direct quiescence calls are excluded; this is not nodesVisited.
+@@ -1636,6 +1673,7 @@
+         }
+ 
+         int bestScore = -INF;
++        int advFut = 0, advSee = 0;
+         int bestMove = Move.NONE;
+         int moveIndex = 0;
+         // Late move pruning looks at the side that is about to move, and the board's active color changes in makeMove.
+@@ -1659,13 +1697,14 @@
+             // Pruning is decided before the move is made, so a pruned move costs no make, unmake or evaluator update.
+             // Every prune is off for a checking move, so each asks "would this prune a quiet-side move?" first and
+             // runs the check test only then.
+-            if (canPruneLosingCapture(
++            if ((!ADV_STRICT || bestScore > -(MATE_SCORE - MAX_PLY)) && canPruneLosingCapture(
+                     effectiveDepth,
+                     isLosingCapture,
+                     isPvNode,
+                     sideToMoveInCheck,
+                     false
+             ) && !board.givesCheck(move)) {
++                advSee++;
+                 if (instrumentationEnabled && !isPvNode) phase21NonPvLosingCaptureSkips++;
+                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
+                     phase21WideLosingCaptureSkips++;
+@@ -1685,7 +1724,7 @@
+                 }
+             }
+ 
+-            if (canApplyFutilityPruning(
++            if ((!ADV_STRICT || bestScore > -(MATE_SCORE - MAX_PLY)) && canApplyFutilityPruning(
+                     effectiveDepth,
+                     alpha,
+                     beta,
+@@ -1695,6 +1734,7 @@
+                     isQuiet,
+                     false
+             ) && !board.givesCheck(move)) {
++                advFut++;
+                 futilitySkips++;
+                 if (instrumentationEnabled && !isPvNode) phase21NonPvFutilitySkips++;
+                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
+@@ -1898,6 +1938,14 @@
+         if (bestScore == -INF) {
+             return alpha;
+         }
++        if (advFut + advSee > 0) ADV_SKIPNODES++;
++        if (!aborted && advFut + advSee > 0 && bestScore <= -(MATE_SCORE - MAX_PLY)) {
++            // checked on a node whose window was not a mate window (pruning requires that)
++            advRecord(board, ply, effectiveDepth, bestScore, alphaOrig, advFut, advSee);
++            if (ADV_NOCLAIM) {
++                bestScore = alphaOrig;
++            }
++        }
+ 
+         if (!aborted && bestScore != -INF) {
+             TTBound bound = resolveBound(bestScore, alphaOrig, beta);

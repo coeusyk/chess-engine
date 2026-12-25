@@ -393,3 +393,25 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 **Broke / Fixed:** Nothing broke. With only the mate-range guard of #287 removed, the whole class passes, in the old and in the corrected form, because the later rule against table cuts inside the principal variation (#267) also covers these cases. `SearcherTest.ttBoundRejectsMateRangeScoresOfBothSignsAcrossAllBounds` is the test that catches that removal.
 
 **Measurements:** With the guard and the #267 rule both removed, all five tests of the corrected class fail, and ply 109 fails on the mate distance (99,985 where the line gives 99,996), not on the depth. The pass rates in the protocol come from 2,500 simulated runs per point with the drift and variance of the policy's formula and the maximum of 8,000 games. At [0, 10] a true gain of 3, 5, 8 and 10 Elo is accepted in 17, 34, 67 and 84 percent of the runs, and at [-10, 0] a true loss of 3 and 5 Elo in 57 and 34 percent. A true effect of 0 is accepted in 5 percent of the gain tests.
+
+### [2026-12-25] Two external research runs reviewed: a defect confirmed inside the tree, two hypotheses recorded
+
+**Built:** `docs/engineering/investigations/2026-12-25-external-research-review.md` with a data folder. It keeps both reports, compact raw data for the principal numbers, and scripts that recompute them. No engine was run and no engine code changed.
+
+**Decisions Made (owner):**
+
+- **The deferral of #495 is lifted for the investigation.** Nodes inside the search return false mated scores. A false mate at a root or a wrong move was not shown. The next engine task is reproduction and regression tests, and no correction is approved.
+- **Returning alpha is not a sufficient correction.** In 13 false log rows, four positions, alpha was itself a mated score. The proposed form adds a mate-window test to losing-capture pruning and is neither built nor verified. No mate assertion may be loosened for it.
+- **Correction history stays direction 2, without a redesign.** The saturation rates reported for Empyrean I have no raw data and are measured again first. The frequencies argue against unproven mates as the direct main cause and do not exclude an effect further on.
+- **Skipping late quiets on the static value is an experimental candidate with its own ledger row.** It is not accepted. It can also be the control for history pruning, and it does not disappear when that is built.
+- **An independent prover for short mates is a research hypothesis under #533,** separate from the qualification of a network. The verdict on `h512_s8_a` and the production requirements stand. Exact endings stay under #524.
+- **Computation aimed at disagreements between Vex and a neural search gets its own issue,** #581, a bounded feasibility study with stops. It authorizes no engine integration.
+- **Fixed positions stay a diagnostic for search changes.** The largest measured gain of the ledger came out last of 15 changes in such a panel.
+
+**Broke / Fixed:** nothing in the engine.
+
+**Measurements:** recomputed from saved outputs on develop `96e180d`.
+
+- 298 searches of 200,000 nodes with Classical logged 89 nodes that skipped a move and returned a mated score. They are 70 different claims, and 49 are false. A second solver agrees on the 58 claims at distances 1 and 2.
+- 65.7 percent of 11,856,004 reads of the correction history were at the cap, with Classical on the 31 bench positions at depth 13.
+- On 962 development positions the exploratory upper bound for choosing between the moves of Vex and of the neural search is about 0.003 in win probability per move over the neural search alone. Three simple selectors lost 0.001 to 0.005.

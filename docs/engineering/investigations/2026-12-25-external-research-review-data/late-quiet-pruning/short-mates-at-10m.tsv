@@ -1,0 +1,5 @@
+id	mate_in	build	result	depth
+mates-287-row56628	3	reference	mate:4	7
+mates-354-row658352	3	reference	mate:4	5
+mates-287-row56628	3	rule	mate:4	7
+mates-354-row658352	3	rule	mate:3	6
