@@ -117,7 +117,7 @@ An independent review of `154b99d1` found nothing blocking.
 
 CI on `154b99d1` ran 1,063 engine-core tests with 4 failures and 15 skipped, none of them a mate assertion, and did not reach engine-uci.
 
-- Three failures pin the shape of the tree and are recaptured in `d1cb8ece`: four of the five node counts of `NodeCountRegressionTest` with two of their scores, one node count in `SearchSwitchEffectTest`, and the best move of `SearchRegressionTest` E5, from a2a6 to a2e2. After a2e2 neither the rook nor the pawn can be taken and Black is not stalemated, so White keeps rook and pawn against a bare king.
+- Three failures pin the shape of the tree and are recaptured in `d1cb8ece`: four of the five node counts of `NodeCountRegressionTest` with two of their scores, one node count in `SearchSwitchEffectTest`, and the best move of `SearchRegressionTest` E5, from a2a6 to a2e2. After a2e2 neither the rook nor the pawn can be taken and Black is not stalemated, so White keeps rook and pawn against a bare king. A depth probe after the move (Classical, Hash 64, one thread, 25 s) reports a mate in 9 for White at depth 14 with the rule and a mate in 8 at depth 13 on develop. After a2a6 neither build reports a mate in that time (depth 18 and 15 reached).
 - The fourth was a fault in the build: `LMR_LOG_DIVISOR_X100` changed a search with `lmr` off, because the rule still read the reduction table. `e4a24a47` takes no reduction then. With `lmr` on, which is production, nothing changes.
 
 CI on `75565210` ran 1,065 engine-core tests with no failure and 15 skipped, so the fix, the recaptured pins and the guard test pass. engine-uci ran 176 tests with one failure, `UciInfoLineTest.multiPvKeepsEveryLineExceptADiscardedFirstOne`: its sweep of 30 cuts never discarded a first line. Every assertion about the engine's output passed. What failed is the check that the cuts reach the case at all. It is not a pin of the shape of the tree, so under the search development protocol it is not changed on this branch and is examined on its own, `fix/multipv-cut-sweep`, against its history and on develop.
@@ -147,4 +147,4 @@ After the host was free the affected engine-core tests were repeated (131 run, 0
 - The widened engine-uci sweep (`36b46e0e`, branch `fix/multipv-cut-sweep`) has to reach develop, and this branch has to take it, before CI can pass here.
 - A gain match has not been authorized.
 
-The raw outputs of the screen and of the node-limit runs, and the scripts, are kept outside the repository.
+The raw outputs of the screen and of the node-limit runs, and the scripts, are kept outside the repository. These come from files that are not in the data folder: the margin audit table (the review's audit records), the geometric means of the per position call ratios, the node-limit table, the depth probe of E5 and the static values of `mates-287` and `mates-354`.

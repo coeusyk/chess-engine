@@ -376,6 +376,8 @@ class SearchRegressionTest {
             // black king on e7 touches neither the rook nor the pawn, so neither can be taken, and Black is not stalemated.
             // White keeps a rook and a pawn against a bare king, and the rook stands behind the pawn and defends it when the
             // king comes to e6.
+            // Probed after the move (Classical, Hash 64, one thread, 25 s): a mate in 9 for White at depth 14 with the
+            // rule and a mate in 8 at depth 13 on develop. After a2a6 neither reports a mate in that time (depth 18 and 15).
             Arguments.of("E5",  E5_FEN,  "a2e2"),
             // E6: 8/8/8/5k2/1PP5/8/2K5/8 — Kc2+Pb4c4 vs Kf5. Both b4b5 and c4c5 advance
             //     connected pawns; BK on f5 is far from both.
