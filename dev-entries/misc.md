@@ -437,3 +437,22 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - All 78,729 distinct mate claims up to 6 plies without a skipped move below them are true.
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
+
+### [2026-12-26] Time by effort studied on node budgets and dropped before building
+
+**Built:** nothing in the engine. A study of direction 3 of search development: `docs/engineering/investigations/2026-12-26-time-by-effort.md`, with the plan, scripts, the temporary trace patch, the positions, per position results and a script that recomputes the decision.
+
+**Decisions Made:**
+
+- **The control is a cheaper way of saving the same time, not the engine as it is.** Any rule that only shortens saves time, so the effort rule was compared at an equal average budget with a uniform cut and with the stability rule scaled down.
+- **Node budgets stand in for the clock.** The host was shared and no time measured on it counts. One search of 1,000,000 calls per position, with a root log, replays every smaller budget, the partial root result included.
+- **Dropped by the registered rule.** The effort rule did not beat the scaled stability rule, so no engine code, key or test was written.
+
+**Broke / Fixed:** nothing. The plan's calibration of the node clock by move time could not work, since simulated time barely depends on the constant. An amendment replaced it with depth before any simulation. Seen and not examined: the stability scale also applies to `go movetime`.
+
+**Measurements:** develop `722c336a`, 500 and 978 held out positions, Classical and Empyrean I, no timing.
+
+- Changed moves against the full budget search: effort rule 2.20 and 2.25 percent, scaled stability rule 2.60 and 2.23, uniform cut 4.92 and 4.72. The effort rule saves 9.2 and 8.7 percent of the calls of the current rule.
+- Pooled difference to the stability rule +0.12 points with a one sided 95 percent lower bound of -0.50. An observed difference of 0.63 points would have passed.
+- The share predicts that the move stays with an area under the curve of 0.64 and 0.62.
+- Saved matches at 5+0.05: total time is 1.28 and 1.30 times the soft limit, and 22 and 27 percent of the moves reach the hard limit.
