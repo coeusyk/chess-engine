@@ -2,7 +2,7 @@
 
 Date: 2026-12-26. Baseline: develop `722c336a`. Candidate: `feat/late-quiet-static-pruning`. The rule was built, screened and timed at `3bf982ed` and reviewed at `154b99d1`. Later commits fix a parameter that acted with reductions off (`e4a24a47`), recapture three pins of the shape of the tree (`d1cb8ece`) and add a test of the guard against mated scores (`3db69eb3`).
 
-**Status at the time of writing: not accepted and not ready for a match.** CI on `75565210` passes engine-core and fails one test of engine-uci, which is examined on a branch of its own. The parity of the final commit has not been shown. What is left is listed under [Open](#open). No game was played, and nothing here measures playing strength.
+**Status at the time of writing: not accepted.** The build is screened and timed, and the final commit keeps the screened tree. CI on `75565210` passes engine-core and fails one test of engine-uci, whose fixture is thin on develop by itself and is widened on a branch of its own. What is left before a match is listed under [Open](#open). No game was played, and nothing here measures playing strength.
 
 ## The rule
 
@@ -54,6 +54,8 @@ On the build of `3bf982ed` (`parity.txt`), lines compared without their time fie
 - Key off: develop's move, score, node count and line on the 31 bench positions at depth 13, with Classical and Empyrean I.
 - Key on: the lines of a build of the review's patch on those 31 positions and on 40 middlegame positions at depth 12, with both evaluators. The same 71 lines as the instrumented prototype used for the call counts.
 
+The final commit, with its parameter fix, gives the screened build's lines on all 71 positions and develop's lines on the 31 with the key off, with both evaluators (`parity-final.txt`). The screen and the timing therefore hold for it.
+
 ## Screen
 
 1,070 positions with 1,050 known mates at 1,000,000 nodes, one thread, Hash 64 (`screen-summary.txt`, changed positions in `screen-changed-mates.tsv`). The develop side is the run made for the internal iterative reduction screen with the same jar.
@@ -78,6 +80,19 @@ The two mates in 3 that the rule newly misses at 1,000,000 nodes are `mates-287`
 
 In both positions the mover is already far ahead on the static value (+1746 and +2435 cp). A likely reason for the later discovery is that alpha rises above that value once a large gain is found, and quiet moves that set up the mate are then skipped. That was not traced.
 
+## Depth at a node limit
+
+`go nodes 1000000` on the 40 middlegame positions, one thread, Hash 64, a new game for each position. The reference move is develop's own at 20,000,000 nodes. The limit is consumed at every entry of `alphaBeta` and quiescence, so unlike the reported `nodes` it counts the calls that the rule removes.
+
+| | Classical | Empyrean I |
+|---|---|---|
+| Mean depth reached, develop and rule | 13.20 and 13.72 | 12.88 and 13.38 |
+| Positions deeper and shallower, of 40 | 22 and 6 | 18 and 5 |
+| Positions with another best move | 9 | 5 |
+| Best move agrees with the reference, develop and rule | 29 and 29 | 30 and 31 |
+
+The rule reaches about half a ply more for the same budget. Agreement with a longer search of develop is a coarse measure on 40 positions, leans towards develop because the reference is its own search, and shows no difference in either direction.
+
 ## Cost
 
 Native Windows, one quiet host, 7 rounds with the order of the builds rotated, `--bench` at depth 13 over 31 positions. The same session timed the internal iterative reduction candidate, so its rows are in the raw files too (`cost-classical/`, `cost-empyrean/`). Develop jar `e0ebee3c`, rule jar `c4e35470` built natively from `3bf982ed`.
@@ -95,7 +110,7 @@ The review asked for this measurement before any match: a ratio with Empyrean I 
 
 An independent review of `154b99d1` found nothing blocking.
 
-- **The guard against mated scores was held only by a gate test.** With the guard removed, the searches from real positions still passed, because their replies fail high before they find the mate. `3db69eb3` adds a position where the four pawn moves tried first allow a mate in one and the only defence is a later rook move, and White has only pawns, so neither reverse futility pruning nor the null move can end a reply early. It passes in CI. That it fails with the guard removed has not been run.
+- **The guard against mated scores was held only by a gate test.** With the guard removed, the searches from real positions still passed, because their replies fail high before they find the mate. `3db69eb3` adds a position where the four pawn moves tried first allow a mate in one and the only defence is a later rook move, and White has only pawns, so neither reverse futility pruning nor the null move can end a reply early. It passes in CI, and with the guard removed it fails: Classical reports being mated (-99,997).
 - **The margin has no floor of one ply.** Kept, and stated above and in the Javadoc.
 - **The tablebase window is tested on alpha only.** Outside the principal variation beta is alpha + 1, so this differs from the two-sided test at one value of alpha, 99,615. Tablebase scores are returned as plus or minus 99,744 without adjustment for the ply, so none takes that value. Unchanged.
 - **Singularity verification searches and the fifty-move horizon are not excluded.** Late move pruning and futility pruning do not exclude them either. A quiet move that would force a fifty-move draw can be skipped when the static value is far below alpha. Unchanged, and not measured.
@@ -106,6 +121,17 @@ CI on `154b99d1` ran 1,063 engine-core tests with 4 failures and 15 skipped, non
 - The fourth was a fault in the build: `LMR_LOG_DIVISOR_X100` changed a search with `lmr` off, because the rule still read the reduction table. `e4a24a47` takes no reduction then. With `lmr` on, which is production, nothing changes.
 
 CI on `75565210` ran 1,065 engine-core tests with no failure and 15 skipped, so the fix, the recaptured pins and the guard test pass. engine-uci ran 176 tests with one failure, `UciInfoLineTest.multiPvKeepsEveryLineExceptADiscardedFirstOne`: its sweep of 30 cuts never discarded a first line. Every assertion about the engine's output passed. What failed is the check that the cuts reach the case at all. It is not a pin of the shape of the tree, so under the search development protocol it is not changed on this branch and is examined on its own, `fix/multipv-cut-sweep`, against its history and on develop.
+
+The sweep was counted before anything was changed, with rules fixed before the count. A fixture was to be called thin if develop discards a first line in 4 or fewer of the 30 cuts. A second position was to be the first of the sibling sweep's positions and of the bench positions with at least 5 such cuts and 5 cut later lines on develop.
+
+| Cuts that discard a first line, of 30 | develop | this rule | internal iterative reduction |
+|---|---|---|---|
+| The position of the test | 1 | 0 | 1 |
+| The added position (`r3r1k1/2p2ppp/...`, third of `NodeCountRegressionTest`) | 6 | 6 | 3 |
+
+So the fixture was thin on develop by itself, and the case was reached there by a single cut. `36b46e0e` on `fix/multipv-cut-sweep` adds the second position and keeps the first and every assertion. It passes on develop and on this candidate. The candidate branch still fails that test until the fix reaches develop.
+
+After the host was free the affected engine-core tests were repeated (131 run, 0 failures, 10 skipped), and the search regression profile passed (3 tests, WAC 20 of 20).
 
 ## What the numbers do not show
 
@@ -118,4 +144,7 @@ CI on `75565210` ran 1,065 engine-core tests with no failure and 15 skipped, so 
 
 ## Open
 
-To run on the shared host: the count of the engine-uci sweep on develop and on the candidate, parity of the final commit against the screened build on the 71 positions with both evaluators, the guard test with the guard removed, the search regression profile, and the depth reached and move agreement at 1,000,000 nodes on the 40 middlegame positions. The raw outputs of the screen and the scripts are kept outside the repository. A gain match has not been authorized.
+- The widened engine-uci sweep (`36b46e0e`, branch `fix/multipv-cut-sweep`) has to reach develop, and this branch has to take it, before CI can pass here.
+- A gain match has not been authorized.
+
+The raw outputs of the screen and of the node-limit runs, and the scripts, are kept outside the repository.

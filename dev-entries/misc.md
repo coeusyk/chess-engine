@@ -438,7 +438,7 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
 
-### [2026-12-25] Late quiet pruning on the static value built behind `late_quiet_static`, screened and timed; final commit not yet run, no match
+### [2026-12-25] Late quiet pruning on the static value built behind `late_quiet_static`, screened and timed; not accepted, no match
 
 **Built:** at a node outside the principal variation, a quiet move that late move reductions would reduce is skipped before it is made when the static value plus 40 cp for each ply left after the reduction is not above alpha. Checking moves, killers, the table move, nodes in check, sides with only pawns, alpha at a mate or tablebase score and nodes whose searched moves are all mated are excluded. The key is `-Dvex.off=late_quiet_static`. The reduction is now computed in one place for the reduction and for the rule.
 
@@ -454,7 +454,8 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 **Broke / Fixed:**
 
 - Two generated test positions for "one quiet defence" turned out to have a forced mate in two after the defence. The mate score was right and the fixtures were replaced.
-- With the guard against mated scores removed, only the gate test failed at `154b99d1`: the searches from real positions could not tell the two apart. The independent review called this a gap. A test through `alphaBeta` was added for it, on a position where the four pawn moves tried first allow a mate in one and White has only pawns. It passes in CI. It has not been run with the guard removed.
+- With the guard against mated scores removed, only the gate test failed at `154b99d1`: the searches from real positions could not tell the two apart. The independent review called this a gap. A test through `alphaBeta` was added for it, on a position where the four pawn moves tried first allow a mate in one and White has only pawns. It passes in CI, and with the guard removed it fails: Classical reports being mated.
+- The engine-uci sweep that failed in CI on `75565210` was counted before anything was changed. On develop only 1 of its 30 cuts discards a first line, and 0 with this rule, so the fixture was thin by itself. A second position, chosen on develop by a rule fixed before the count, discards a first line in 6 cuts on both. It is added on `fix/multipv-cut-sweep` (`36b46e0e`), with every assertion and the first position kept.
 - CI found that `LMR_LOG_DIVISOR_X100` changed a search with `lmr` off, because the rule still read the reduction table. No reduction is taken then. Nothing changes with `lmr` on.
 - Three pins of the shape of the tree were recaptured: four of five node counts and two scores in `NodeCountRegressionTest`, one node count in `SearchSwitchEffectTest`, and `SearchRegressionTest` E5 from a2a6 to a2e2, which keeps rook and pawn against a bare king.
 
@@ -467,5 +468,7 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - The two mates in 3 at 10,000,000 nodes, verified lines: `mates-287` mate in 4 at depth 7 with both builds, `mates-354` mate in 3 at depth 6 with the rule and mate in 4 at depth 5 on develop.
 - Time to depth 13 on a quiet native Windows host, 7 rounds with rotated order, rule over develop: 0.934 with Classical (0.917 to 0.947) and 0.860 with Empyrean I (0.844 to 0.874). Jar of `3bf982ed`. The time falls while reported nodes hardly change because the removed calls are mostly children that reverse futility pruning would have cut, which the node count never included: on the bench those returns fall by 4.0 million with Classical and 4.5 million with Empyrean I.
 - CI on `154b99d1`: 1,063 engine-core tests, 4 failures, 15 skipped, no mate assertion among them, engine-uci not reached.
-- CI on `75565210`: 1,065 engine-core tests, 0 failures, 15 skipped. 176 engine-uci tests, 1 failure: the 30 cuts of `UciInfoLineTest.multiPvKeepsEveryLineExceptADiscardedFirstOne` no longer discard a first line, while every assertion about the output passes. It is examined on `fix/multipv-cut-sweep` and not changed here.
+- CI on `75565210`: 1,065 engine-core tests, 0 failures, 15 skipped. 176 engine-uci tests, 1 failure: the 30 cuts of `UciInfoLineTest.multiPvKeepsEveryLineExceptADiscardedFirstOne` no longer discard a first line, while every assertion about the output passes. It is examined on `fix/multipv-cut-sweep` and not changed here. The widened test passes on develop and on this rule.
+- Final commit: the screened build's lines on the 31 bench and 40 middlegame positions, and develop's lines with the key off, with both evaluators. Affected engine-core tests 131 run, 0 failures, 10 skipped, and the search regression profile passes.
+- At 1,000,000 nodes on the 40 middlegame positions: mean depth 13.20 to 13.72 with Classical (deeper in 22, shallower in 6) and 12.88 to 13.38 with Empyrean I (18 and 5). The best move agrees with develop's at 20,000,000 nodes on 29 and 29 positions with Classical, and on 30 and 31 with Empyrean I, develop first.
 - Record: `docs/engineering/investigations/2026-12-26-late-quiet-static-pruning.md`.
