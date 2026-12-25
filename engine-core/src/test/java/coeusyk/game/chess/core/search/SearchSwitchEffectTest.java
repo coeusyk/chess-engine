@@ -27,7 +27,8 @@ class SearchSwitchEffectTest {
     private static final int SINGULAR_DEPTH = 10;
 
     /** Everything a fixed-depth search reports that a feature switch can move, plus the feature counters. */
-    private record Run(SearchResult result, long lmpSkips, long singularApplied, long checkExtensions) {
+    private record Run(SearchResult result, long lmpSkips, long lateQuietStaticSkips, long singularApplied,
+                       long checkExtensions) {
         String tree() {
             return result.nodesVisited() + "/" + result.quiescenceNodes() + "/" + result.leafNodes() + "/"
                     + result.pvNodeEvals() + "/" + result.cutNodeEvals() + "/" + result.betaCutoffs() + "/"
@@ -42,8 +43,8 @@ class SearchSwitchEffectTest {
         Board board = new Board(POSITION);
         board.setSearchMode(true);
         SearchResult result = searcher.searchDepth(board, depth);
-        return new Run(result, searcher.lateMovePruningSkipsForTesting(), searcher.singularExtensionsAppliedForTesting(),
-                searcher.getCheckExtensionsAppliedForTesting());
+        return new Run(result, searcher.lateMovePruningSkipsForTesting(), searcher.lateQuietStaticSkipsForTesting(),
+                searcher.singularExtensionsAppliedForTesting(), searcher.getCheckExtensionsAppliedForTesting());
     }
 
     @Test
@@ -56,6 +57,7 @@ class SearchSwitchEffectTest {
         assertTrue(production.result().futilitySkips() > 0);
         assertTrue(production.result().deltaPruningSkips() > 0);
         assertTrue(production.lmpSkips() > 0);
+        assertTrue(production.lateQuietStaticSkips() > 0);
         assertTrue(production.checkExtensions() > 0);
         assertTrue(productionDeep.singularApplied() > 0);
 
@@ -76,6 +78,7 @@ class SearchSwitchEffectTest {
                 case LMR -> assertEquals(0, off.result().lmrApplications(), "lmr");
                 case FUTILITY -> assertEquals(0, off.result().futilitySkips(), "futility");
                 case LMP -> assertEquals(0, off.lmpSkips(), "lmp");
+                case LATE_QUIET_STATIC -> assertEquals(0, off.lateQuietStaticSkips(), "late_quiet_static");
                 case Q_DELTA -> assertEquals(0, off.result().deltaPruningSkips(), "q_delta");
                 case SINGULAR -> assertEquals(0, off.singularApplied(), "singular");
                 case CHECK_EXT -> assertEquals(0, off.checkExtensions(), "check_ext");
@@ -95,7 +98,7 @@ class SearchSwitchEffectTest {
         SearchResult result = byDefault.searchDepth(board, DEPTH);
         Run production = search(SearchSwitches.production(), DEPTH);
         assertEquals(production.result().nodesVisited(), result.nodesVisited());
-        assertEquals(production.tree(), new Run(result, 0, 0, 0).tree());
+        assertEquals(production.tree(), new Run(result, 0, 0, 0, 0).tree());
         // The same node count NodeCountRegressionTest pins for this position.
         assertEquals(9579, result.nodesVisited());
     }

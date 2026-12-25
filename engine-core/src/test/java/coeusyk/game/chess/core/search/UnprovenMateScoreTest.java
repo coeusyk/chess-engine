@@ -281,6 +281,60 @@ class UnprovenMateScoreTest {
         assertEquals(MATE - 3, new Searcher().searchDepth(board, 4).scoreCp());
     }
 
+    // ---- Late quiet pruning on the static value (skips quiet moves from depth 3) ----
+
+    /**
+     * The side to move is far behind, so the rule acts all through the tree, and every move but one quiet move is mated
+     * at once. The search still has to play that move.
+     */
+    @Test
+    void theOnlyDefenceIsStillPlayedWithLateQuietsSkipped() {
+        for (String[] f : new String[][] {
+                {"4r1k1/5ppp/8/5NQ1/4B3/8/5PPP/4R1K1 b - - 0 1", "g7g6"},
+                {"4r1k1/4Pppp/6P1/5N2/8/2Q5/5PPP/4R1K1 b - - 0 1", "f7f6"},
+                {"6k1/5pp1/6p1/p5N1/P2Q4/7P/1rn2PB1/2R3K1 b - - 0 32", "b2b8"}}) {
+            assertEquals(1, movesThatAvoidMateAtOnce(board(f[0])), f[1] + " is the only defence: " + f[0]);
+            Searcher searcher = new Searcher(true, true, true, true, true, true, SearchSwitches.production());
+            SearchResult result = searcher.searchDepth(board(f[0]), 7);
+
+            assertEquals(f[1], uci(result.bestMove()), f[0]);
+            assertTrue(result.scoreCp() > -MATE_RANGE, () -> result.scoreCp() + " " + f[0]);
+            assertTrue(searcher.lateQuietStaticSkipsForTesting() > 0, "the rule acts in this search: " + f[0]);
+        }
+    }
+
+    /** The recorded windows of #495, searched at the depths this rule acts at, with the two rules of #495 off. */
+    @Test
+    void noMatedScoreComesFromSkippedLateQuiets() {
+        SearchSwitches off = SearchSwitches.withOff(Feature.FUTILITY, Feature.SEE_PRUNE);
+        long skips = 0;
+        for (Node node : nodes(n -> !n.proven())) {
+            for (int depth = 3; depth <= 6; depth++) {
+                Node deeper = new Node(node.evaluator(), node.rule(), false, node.score(), node.pliesToMate(), depth,
+                        node.ply(), node.alpha(), node.beta(), Math.max(node.iteration(), depth + 1), node.fen(),
+                        node.defences());
+                Searcher searcher = searcher(deeper, off);
+                assertClaimIsProven(deeper, alphaBeta(searcher, board(node.fen()), deeper));
+                skips += searcher.lateQuietStaticSkipsForTesting();
+            }
+        }
+        assertTrue(skips > 0, "the rule must act in these searches, or they show nothing about it");
+    }
+
+    private static int movesThatAvoidMateAtOnce(Board board) {
+        int[] moves = new int[256];
+        int count = MovesGenerator.generate(board, moves);
+        int avoiding = 0;
+        for (int i = 0; i < count; i++) {
+            board.makeMove(moves[i]);
+            if (!mates(board, 1)) {
+                avoiding++;
+            }
+            board.unmakeMove();
+        }
+        return avoiding;
+    }
+
     // ---- Claims ----
 
     private static void assertClaimIsProven(Node node, int score) {
@@ -419,6 +473,11 @@ class UnprovenMateScoreTest {
 
     private static int square(String name) {
         return name.charAt(0) - 'a' + 8 * ('8' - name.charAt(1));
+    }
+
+    private static String uci(Move move) {
+        return "" + (char) ('a' + move.startSquare % 8) + (8 - move.startSquare / 8)
+                + (char) ('a' + move.targetSquare % 8) + (8 - move.targetSquare / 8);
     }
 
     // ---- Recorded nodes ----

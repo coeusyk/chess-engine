@@ -230,6 +230,10 @@ public class Searcher {
     private boolean reverseFutilityEnabled;
     private boolean lateMovePruningEnabled;
     private long lmpSkips;
+    // Late quiet pruning on the static value, see canPruneLateQuietOnStatic. -Dvex.off=late_quiet_static disables it.
+    private static final int LATE_QUIET_MARGIN_PER_PLY = 40;
+    private final boolean lateQuietStaticEnabled;
+    private long lateQuietStaticSkips;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
     // is fully functional standalone (tests, tuner) without any wiring.
@@ -381,6 +385,7 @@ public class Searcher {
         this.partialRootResultEnabled = switches.on(SearchSwitches.Feature.PARTIAL_ROOT);
         this.reverseFutilityEnabled = switches.on(SearchSwitches.Feature.RFP);
         this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
+        this.lateQuietStaticEnabled = switches.on(SearchSwitches.Feature.LATE_QUIET_STATIC);
     }
 
     /**
@@ -433,6 +438,10 @@ public class Searcher {
 
     long lateMovePruningSkipsForTesting() {
         return lmpSkips;
+    }
+
+    long lateQuietStaticSkipsForTesting() {
+        return lateQuietStaticSkips;
     }
 
     // Test-only views of the feature gates. They call the same predicates the search calls, so a test can tell which
@@ -824,6 +833,7 @@ public class Searcher {
                 lmrApplications = 0;
                 futilitySkips = 0;
                 lmpSkips = 0;
+                lateQuietStaticSkips = 0;
                 deltaPruningSkips = 0;
                 evalNanos = 0;
                 pvNodeEvals = 0;
@@ -1704,6 +1714,14 @@ public class Searcher {
                 continue;
             }
 
+            if (canPruneLateQuietOnStatic(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, isPvNode,
+                    sideToMoveInCheck, false, improving, staticEval, alpha, bestScore, moverHasNonPawnMaterial)
+                    && !board.givesCheck(move)) {
+                lateQuietStaticSkips++;
+                moveIndex++;
+                continue;
+            }
+
             if (ACCT) acctAbMakes++;
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
@@ -1731,9 +1749,7 @@ public class Searcher {
             boolean lmrMove = canApplyLmr(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck);
             if (lmrMove) {
                 lmrApplications++;
-                int reduction = lmrReductions[Math.min(effectiveDepth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)];
-                if (!improving) { reduction++; }
-                int reducedDepth = Math.max(1, childDepth - reduction);
+                int reducedDepth = Math.max(1, childDepth - lateMoveReduction(effectiveDepth, moveIndex, improving));
 
                 if (instrumentationEnabled) {
                     phase21ZeroWindowProbes++;
@@ -2058,6 +2074,27 @@ public class Searcher {
         return quietsSeen > lmpQuietCounts[improving ? 1 : 0][depth];
     }
 
+    /**
+     * Late quiet pruning on the static value. A quiet move that late move reductions would reduce is skipped at a node
+     * outside the principal variation whose static value, plus {@link #LATE_QUIET_MARGIN_PER_PLY} for each ply the
+     * reduction leaves, is not above alpha. Never for a checking move, a killer or the TT move, in check, when the side
+     * to move has only pawns, or with alpha at a mate or tablebase score. It also needs a searched move with a score
+     * above the mated range first, so a node never claims to be mated because of moves it skipped. Its own switch turns
+     * it off; the {@code lmr} switch turns off reductions only.
+     */
+    boolean canPruneLateQuietOnStatic(int depth, int moveIndex, boolean isQuiet, boolean isKiller, boolean isTtMove,
+                                      boolean isPvNode, boolean sideToMoveInCheck, boolean moveGivesCheck,
+                                      boolean improving, int staticEval, int alpha, int bestScore,
+                                      boolean moverHasNonPawnMaterial) {
+        if (!lateQuietStaticEnabled || isPvNode || !moverHasNonPawnMaterial
+                || Math.abs(alpha) >= TB_WIN_SCORE - MAX_PLY || bestScore <= -(MATE_SCORE - MAX_PLY)
+                || !isReducibleQuiet(depth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck)) {
+            return false;
+        }
+        int depthLeft = Math.max(0, depth - 1 - lateMoveReduction(depth, moveIndex, improving));
+        return staticEval + LATE_QUIET_MARGIN_PER_PLY * depthLeft <= alpha;
+    }
+
     private boolean canPruneLosingCapture(
             int depth,
             boolean isLosingCapture,
@@ -2105,13 +2142,25 @@ public class Searcher {
             boolean moveGivesCheck
     ) {
         return lmrEnabled
-            && depth >= 3
+                && isReducibleQuiet(depth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck);
+    }
+
+    /** The moves and nodes late move reductions are made for, whether or not reductions are switched on. */
+    private boolean isReducibleQuiet(int depth, int moveIndex, boolean isQuiet, boolean isKiller, boolean isTtMove,
+                                     boolean sideToMoveInCheck, boolean moveGivesCheck) {
+        return depth >= 3
                 && moveIndex >= 4
                 && isQuiet
                 && !isKiller
                 && !isTtMove
                 && !sideToMoveInCheck
                 && !moveGivesCheck;
+    }
+
+    /** Plies taken off a reducible move at {@code moveIndex} (zero based), one more when the node is not improving. */
+    private int lateMoveReduction(int depth, int moveIndex, boolean improving) {
+        int reduction = lmrReductions[Math.min(depth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)];
+        return improving ? reduction : reduction + 1;
     }
 
     private boolean canAttemptSingularity(
