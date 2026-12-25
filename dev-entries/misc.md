@@ -437,3 +437,20 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - All 78,729 distinct mate claims up to 6 plies without a skipped move below them are true.
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
+
+### [2026-12-25] Proposed rule for correctness corrections (#495)
+
+**Built:** a section "What binds a change" in `docs/engineering/strength-testing-policy.md`, with one sentence each changed in its queue order, in `performance-regression-gates.md` and in `search-development.md`. It is a proposal for the owner and binds nothing before adoption.
+
+**Decisions Made:**
+
+- **Four things are told apart:** tree-preserving optimizations, search improvements, correctness corrections, and the production resource requirements that apply to all three.
+- **For a correction the time to depth gate becomes advisory.** Its tree differs on purpose, and time to a fixed depth then does not measure strength at equal time. The time still has to be measured and explained.
+- **A correction is defined by an invariant, a reproduction and a failing test, and its class is fixed before anything is measured.** Without that, a tuning change that fails the gate could be renamed afterwards.
+- **Nothing is retroactive.** The registered condition of PR #584 stays, and its result stays on record.
+- **Not changed:** the limits for tree-preserving changes and the production screening of network candidates.
+- **Open:** section 4 of `CLAUDE.md` still says that the gate is advisory only for a candidate that changes the tree on purpose. It needs the matching words when the proposal is adopted.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none. Documentation only.

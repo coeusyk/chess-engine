@@ -20,6 +20,21 @@ These game counts are planning approximations, not predictions. They assume the 
 
 Games to a decision for the bounds [0, 5]: about 47,600 / |theta - 2.5|. A change that is truly worth 0 or 5 Elo takes about 19,000 games (12.7 hours). At -2 Elo it is about 10,600, at +8 about 8,700, at +10 about 6,400, at +15 about 3,800 and at +21 about 2,600. A change with a small true effect, in either direction, usually does not finish inside any reasonable budget. That is the problem a budget has to plan for.
 
+## What binds a change
+
+This section applies to changes registered after the owner adopts it. Earlier registrations keep their criteria, the gate condition of the mate verification correction (PR #584) among them.
+
+| Change | Question | Evidence | What binds | Who decides |
+|---|---|---|---|---|
+| Tree-preserving optimization | Same tree, is it faster? | kind 1 | equivalence, and the time to depth gate with its limits unchanged | the gate, then the owner's merge |
+| Tree-changing search improvement | Is it stronger at equal time? | kind 4 or 5, `search-development.md` | the match and the tactical defects. Time to depth is advisory | the owner approves each match and the merge |
+| Search correctness correction | Is the defect real, is the correction right, and is there no large loss at equal time? | stated invariant, reproduction, failing test, all suites, cost, and kind 2, or kind 3 when the rewiring is large. No match when the played moves are unchanged | the definition below, the tests and the rule of the match. Time to depth is advisory and has to be explained | the owner decides the class, the match and the merge |
+| Production resource requirements, for all three | Does a user still get what they need? | start time, memory, allocation, time losses, node rate and thread behaviour | the limits that apply today, whatever happens to the tree. Node rate between two builds stays a diagnostic | only the owner makes an exception |
+
+**A correctness correction** restores an invariant that can be stated and tested without reference to strength, such as "a mate score rests on every legal move". It comes with a reproduction of the violation and a test that fails without the change, and it changes nothing else about how the engine plays. A margin, a reduction, an ordering rule or a time decision that is only believed to be better is an improvement. The class is written into the registration before any time or match is measured and is not changed after a result.
+
+**Time to a fixed depth does not outrank strength at equal time**, at a release boundary either, where a difference that comes from accepted tree changes is reported and does not block by itself. For a correction it is measured with both evaluators and explained: which positions, how much is tree size and how much is cost per node. Cost that a better implementation would avoid is removed, and an increase that stays unexplained holds the change. A passed screen never proves non-regression. Nothing here changes a limit for tree-preserving changes or the production screening of network candidates.
+
 ## The four kinds of test
 
 **1. Behavior-preserving performance check.** The search visits the same nodes and returns the same moves and scores: allocation removal, cheaper bookkeeping, caching, a faster encoding of the same evaluation. There is no strength question, so no games. Evidence: the deterministic 31 position depth 13 bench gives the identical node count, the node count pins and `SearchRegressionTest` pass unchanged, and the paired native time to depth gate in `docs/engineering/performance-regression-gates.md` shows no slowdown and the speedup that is claimed (relative NPS comparisons are allowed on qualified WSL2 as diagnostics, the gate is native Windows only). Budget about 30 minutes. If the node count changes at all, the change is not in this class.
@@ -88,7 +103,7 @@ A match without a stated kind counts as production-directed. A candidate that ha
 
 ## Queue order
 
-Candidates wait in order of expected Elo times probability of being real, divided by the host hours their kind needs. Correctness fixes go first, since they are cheap and are not strength questions. The order of the search directions and the ledger of earlier candidates are in `docs/engineering/search-development.md`. An order is a proposal, and nothing in it launches a match.
+Candidates wait in order of expected Elo times probability of being real, divided by the host hours their kind needs. Correctness corrections go first, since their screen is short and asks nothing about a gain. The order of the search directions and the ledger of earlier candidates are in `docs/engineering/search-development.md`. An order is a proposal, and nothing in it launches a match.
 
 ## What this does not settle
 
