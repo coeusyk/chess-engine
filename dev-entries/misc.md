@@ -438,9 +438,11 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
 
-### [2026-12-25] Internal iterative reduction built and screened, not played, suites not finished
+### [2026-12-25] Internal iterative reduction built and screened, blocked by a mate assertion, not played
 
-**Built:** A node of depth 4 or more that has no move from the table is searched one ply shallower, behind the switch key `iir` (`-Dvex.off=iir` turns it off), on branch `feat/internal-iterative-reduction` from `722c336a`. `InternalIterativeReductionTest` reads the depth the table records for a child of the root.
+**Status: blocked, not match-ready.** At ply 109 of the game 2500 position the cold search of the candidate proves the mate in six at depth 13, and the bound of `MateTtRepetitionRegressionTest` is 12. The bound is unchanged and no variant of the rule was tried against it. The protocol also says that a different discovery depth is not by itself a reason to reject. Which applies to a rule that lowers nominal depth on purpose is the owner's decision. Record: [internal iterative reduction](../docs/engineering/investigations/2026-12-25-internal-iterative-reduction.md).
+
+**Built:** A node of depth 4 or more that has no move from the table is searched one ply shallower, behind the switch key `iir` (`-Dvex.off=iir` turns it off), on branch `feat/internal-iterative-reduction` from `722c336a`. A node whose full-depth result the fifty-move rule would keep out of the table is not reduced. `InternalIterativeReductionTest` reads the depth the table records for a child of the root.
 
 **Decisions Made:**
 
@@ -449,8 +451,9 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - **PV nodes, null-move children and reduced children and their re-searches are included.** The condition is one fact about the node, that the table gives no move, and needs no node type that the search does not carry. Excluded are the root, a node in check and the first replies of the singular verification search.
 - **The reduction comes after the table probe, the static exits, razoring and the null move,** so those decisions keep the nominal depth. The move loop, the table entry and the fifty-move test use the reduced depth. The quiet history bonus still uses the nominal depth, as it does beside the check extension.
 - **Minimum depth 4 and one ply are the only values tried.**
+- **A fifty-move guard was added after review.** A result is stored only while clock plus depth plus 16 is below 100, so near the horizon the next visit may find no table move and the node is reduced again. The gate therefore also requires the full depth to be storable. The test set and the decision rule were written before the run: the guard is adopted unless it loses wins at clocks 80 and 90 against develop or the unguarded candidate (sign test p below 0.05). It was adopted. No loss from its absence was measured.
 
-**Broke / Fixed:** Nothing outside the change. A false mate was seen on develop and on the candidate alike: with Classical, `2kr4/1bb5/8/1B3Q1p/5P2/2p1q3/2p3PP/5KR1 b - - 0 1` (`mates-670-row1026815`) is announced as mate in 4 after `c8b8`, the set labels it mate in 5, Stockfish reports mate in 5, and an exact search finds no mate within 3 after `c8b8 f5c2`. It belongs to #495 and is not corrected here.
+**Broke / Fixed:** CI on `65ae7b08` failed four of 1,059 engine-core tests: the ply 109 bound above, and three pins of the tree shape, which were recaptured with their reasons in `e07d356d`. Nothing else is known to break outside the change. A false mate was seen on develop and on the candidate alike: with Classical, `2kr4/1bb5/8/1B3Q1p/5P2/2p1q3/2p3PP/5KR1 b - - 0 1` (`mates-670-row1026815`) is announced as mate in 4 after `c8b8`, the set labels it mate in 5, Stockfish reports mate in 5, and an exact search finds no mate within 3 after `c8b8 f5c2`. It belongs to #495 and is not corrected here.
 
 **Measurements:** node counts and scores only, one thread, WSL2, no timing.
 
@@ -459,5 +462,9 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Known-mate set (1,070 positions, 1,000,000 nodes), develop to candidate. Classical: 730 to 766 of 1,050, 8 lost and 44 gained, exact sign test p = 4e-07, mates in 3 or less 554 to 559. Empyrean I: 771 to 794, 14 lost and 37 gained, p = 0.0018, mates in 3 or less 559 to 563. No error or illegal move.
 - One mate in 3 newly missed with each evaluator (`mates-354-row658352` Classical, `mates-51-row456640` Empyrean I). Develop announces a longer mate in 4 at depth 5. At 10,000,000 nodes the candidate finds the mate in 3, the shortest, at depth 6.
 - Mate claims of the candidate: 609 (Classical) and 610 (Empyrean I) are delivered by their line. Of the 163 and 190 whose line is cut short, all but the one above claim a distance no shorter than the labelled shortest mate. A longer search of develop adds nothing, because it stops at the same first mate score.
-- New tests before the change: two failed (the child was stored at depth 4 instead of 3, and not at all at halfmove clock 80). After it, the feature and switch tests gave 29 run, 28 passed, 1 failed: the node-count pin of `SearchSwitchEffectTest` (9,579 to 6,621), not yet recaptured.
-- Not done: the full engine-core and engine-uci suites (a first run was stopped because the new mate suite test took more than five minutes, and its bound was lowered from depth 8 to 6 without a run), the pins of `NodeCountRegressionTest` and `SearchRegressionTest`, the fixed-node description at 1,000,000 nodes and the bare-king endings.
+- Ply 109, cold, 7 distinct settings (Hash 8 to 128, contempt 0, 20, 50): develop proves the mate in six at depth 10 with 3.75 to 3.98 million calls, the candidate at depth 13 or 14 with 13.9 to 57.8 million, 3.5 to 14.9 times as many (geometric mean 5.2). It needs more work and does not only count it under a higher depth. At Hash 16 it proves a mate in seven first. Warm, 54 searches per build over 18 settings: mate in six 42 (develop) and 43, mate in seven 12 and 11, no missing mate, no e6f6.
+- Known mates and won endings at halfmove clocks 80 and 90, paired: unguarded against develop 8 lost and 12 gained, guarded against develop 2 and 3, guarded against unguarded 10 and 7. None is significant.
+- The guarded candidate gives the unguarded lines on all 71 positions with both evaluators, and the same move, score, depth, line and node count on 221 searches of the screen. Its two new assertions fail without the guard, and three mutants of the gate are each caught.
+- New tests before the first change: two failed (the child was stored at depth 4 instead of 3, and not at all at halfmove clock 80).
+- All six tests of `InternalIterativeReductionTest` of the first change, the mate suite among them, passed on CI in 14 seconds.
+- Not done: the pins were not run after their recapture, and neither were engine-uci's tests, the `search-regression` profile, the fixed-node description at 1,000,000 nodes, the long search and the bare-king endings.
