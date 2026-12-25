@@ -447,7 +447,7 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - **Only Vex obtains new evidence.** lc0 and its network are not on the computer used, so stages 0 and 1 of the issue were not run as written.
 - **The control spends the same extra visits on one deeper root search of the same positions.**
 - **Stop.** Neither registered resolver passed, and one reading of the room between the two moves was below its floor. No held-out test.
-- **The positive mechanism comparison is not carried into a conclusion.** A check added after the results shows that much of it came from the aimed verdict switching to Vex's move less often.
+- **The positive mechanism comparison is not carried into a conclusion.** A check added after the results shows that about half of it came from the aimed verdict switching to Vex's move less often. The independent review found two asymmetries in that check, third moves and the network's change of mind, and both are now named in the record without changing its conclusion.
 
 **Broke / Fixed:** Vex prints no score when the position has one legal reply, which left 4 of 1,224 child searches without one. The position after the forced reply was searched instead, before any result was read.
 

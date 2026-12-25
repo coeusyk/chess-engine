@@ -6,7 +6,7 @@ Date: 2026-12-26. Refs #581. Engine: unchanged develop `722c336a` with Empyrean 
 
 **Stop.** Neither registered resolver met the decision rule, and one of the two readings of the room between the moves fell just under its registered floor. No held-out test follows.
 
-The registered mechanism comparison read positive. A check written afterwards shows that much of that advantage came from how often each verdict switched to Vex's move. Whether aiming computation at a disagreement resolves it better than ordinary computation is therefore not demonstrated, and the sample cannot exclude a useful effect.
+The registered mechanism comparison read positive. A post hoc check shows that about half of that advantage came from how often each verdict switched to Vex's move, and no comparison at equal switch counts is above zero under both graders. The post hoc reading is therefore that an advantage for aiming computation at a disagreement is neither demonstrated nor ruled out.
 
 ## Question and limits
 
@@ -60,9 +60,9 @@ Each side follows its own verdict: the aimed one plays Vex's move when `dV > 0`,
 
 The two primary graders differ by more than 0.02 with the same sign on 138 disputes, and Vex's move is the better one in 29 of them. The ordinary search chose a third move in 28. On the other 110 the aimed verdict was right 70 times and the ordinary one 52 (only aimed right 27, only ordinary right 9, exact paired sign test p = 0.004). The registered reading is "aimed computation resolves better on these positions".
 
-### Why that reading does not carry the conclusion (written after the results)
+### Why that reading does not carry the conclusion (post hoc)
 
-The aimed verdict switched to Vex's move 255 times and the ordinary verdict 365 times. Vex's move is usually the worse one of a disputed pair: always siding with the network is right in 85 of the same 110 disputes, more often than either verdict. Under those odds a verdict that switches less scores better without knowing more. The registration did not foresee this.
+The aimed verdict switched to Vex's move 255 times and the ordinary verdict 365 times. Vex's move is usually the worse one of a disputed pair: always siding with the network is right in 85 of the same 110 disputes, more often than either verdict. Under those odds a verdict that switches less scores better without knowing more. Thinning the ordinary switches to 255 removes 0.0017 of the 0.0033 under Stockfish 19 and 0.0009 of the 0.0021 under Stockfish 11. The registration did not foresee this.
 
 [posthoc.py](2026-12-26-aimed-verification-of-disagreements-data/posthoc.py) compares the two at equal switch counts. The aimed side takes the disputes with the largest `dV`, as many as the ordinary rule switches, and no threshold is fitted.
 
@@ -74,7 +74,15 @@ The aimed verdict switched to Vex's move 255 times and the ordinary verdict 365 
 | Always the deeper search's move | 365 | -0.0004 (-0.0024 to +0.0016) | -0.0012 (-0.0031 to +0.0007) |
 | Comparison 1 with the ordinary switches thinned at random to 255 | 255 | +0.0016 (-0.0003 to +0.0033) | +0.0012 (-0.0003 to +0.0027) |
 
-No row is above zero under both graders. Several intervals still reach past +0.0015, the smallest effect the issue cares about, so these data cannot say that aiming is no better.
+The rows are not equally fair to the two sides:
+
+- **Third moves help the ordinary arm** in the rows with 78 and 365 switches, and in the thinned row, which is drawn from the 365. The deeper search chose a third move on 71 disputes, an option the aimed side does not have. On those 71 the third moves scored 1.296 below the network's moves in total and Vex's base moves 2.628 below (Stockfish 19; 1.165 and 2.668 under Stockfish 11). That difference is +0.0014 and +0.0016 per position over all 962.
+- **The network's change of mind is information that `dV` does not have.** It decides where the ordinary rule may switch in the rows with 66 and 78 switches.
+- **Forced switches hold the aimed side back** in the rows with 294 and 365 switches. Only 255 disputes have `dV > 0`, so there the aimed side also switches on 39 and 110 disputes where its own evidence does not favour Vex's move.
+
+The closest like-for-like comparison is the row with 294 switches. Both sides choose only between the two disputed moves and use only Vex's searches. It gives +0.0012 (-0.0006 to +0.0030) and +0.0003 (-0.0014 to +0.0020), and its 39 forced switches count against the aimed side.
+
+The conclusion does not change in strength. No row is above zero under both graders. Several intervals still reach past +0.0015, the smallest effect the issue cares about, so these data cannot say that aiming is no better. The negative estimates in the row with 365 switches are no evidence against aiming either, since third moves and forced switches both work against the aimed side there.
 
 The aimed difference does carry information. It ranks the 138 strongly graded disputes with an area under the curve of 0.788, where 0.5 means none. At `t = 0` it finds Vex's better move in 19 of 25 cases and keeps the network's better move in 51 of 85. The ordinary verdict does so in 22 of 25 and 30 of 85. The mean of the two shares is 0.680 aimed and 0.616 ordinary.
 
@@ -147,8 +155,28 @@ Every arm used 256,000 Vex visits and 400 network evaluations per position as it
 | Ordinary on disputes | 231,518 |
 | Vex alone | 256,000 |
 | Other trigger | 487,518, about twice the aimed arm |
+| Forced-reply searches (inside the aimed figure) | 4 searches of 256,000, in place of 4 child searches that spent nothing |
 
 No time or speed is reported because the runs shared the host. Fixed visits say nothing about latency or equal time. The two child searches of the aimed arm are independent and could run side by side, which was not measured.
+
+### Limits were equal, consumption was not measured
+
+The figures above are limits. Vex does not report the visits it consumed, so no record holds them. The search loop ends a node-limited search before its limit only on a confirmed mate or a terminal root, neither of which occurred, or at depth 127, while the deepest completed depth was 22. So every search that returned a score should have used its whole limit. That is read from the code and was not measured.
+
+The records do hold the node count of Vex's info lines. It is a smaller counter: it leaves out quiescence entries and, where no line was printed for it, the iteration that the limit cut off.
+
+| Searches | Count | Limit per search | Counter: minimum | median | maximum |
+|---|---|---|---|---|---|
+| Base | 962 | 256,000 | 2,330 | 52,721 | 95,659 |
+| Vex alone | 962 | 512,000 | 6,341 | 104,397 | 230,556 |
+| Ordinary on disputes | 435 | 768,000 | 6,341 | 162,697 | 280,884 |
+| Aimed, two child searches per dispute | 435 | 2 x 256,000 | 24,828 | 102,613 | 192,941 |
+| Other trigger, MultiPV search | 962 | 256,000 | 9,251 | 47,972 | 101,481 |
+| Other trigger, two child searches per chosen position | 435 | 2 x 256,000 | 24,828 | 104,158 | 192,941 |
+
+The four forced-reply searches did not record it. Summed over the disputes the counter gives 44.9 million for the two child searches and 46.6 million for what the ordinary search added beyond the base search. That agrees with equal spending and does not prove it.
+
+The two sides also used memory differently. The ordinary search keeps one 16 MB table through all 768,000 visits, so its extra visits build on what the earlier ones stored. The two child searches each start from an empty 16 MB table and share nothing with each other or with the base search. The effect of this difference was not separated from the effect of aiming.
 
 ## Another form of aimed computation (not run)
 
@@ -166,6 +194,17 @@ No held-out test and no further resolver on these positions. The registration na
 
 The positions are development data, and thresholds were fitted on them by halves. The bootstrap holds the fitted thresholds fixed. No result here is a strength statement.
 
+## Independent review
+
+One read-only review by Gemini Helium at high effort. It confirmed the score conversions and the stop, checked the hashes and ran no engine. Its findings on this study were checked against the data:
+
+| Finding | Disposition |
+|---|---|
+| The check at equal switch counts lets the ordinary arm play third moves and use the network's change of mind | Confirmed, 71 third-move disputes. Both are named beside the table, with the row of 294 switches as the closest like-for-like comparison. Checking it showed a third asymmetry, forced switches above 255, which is named there too. The conclusion keeps its strength |
+| Budgets are equal as limits only, one warm table stands against two cold ones, and the four forced-reply searches are missing from the resource table | Confirmed. The record now says that consumption was not measured, gives the info-line counter, describes the tables and lists the four searches |
+| The opening summary did not mark its reading as post hoc | Fixed |
+| `analyse.py` would fall back to the grader for an unscored child that is not forced, and `net_1.jsonl` is not in the data folder | Answered. The script is kept as it produced the numbers. The fallback was registered for terminal positions and no search reached it: all four unscored children are in `forced_all.jsonl`. `network/net_0.jsonl` joins the 400-evaluation records of both source files |
+
 ## Reproduction
 
-`python3 reproduce.py` in the data folder rebuilds `analysis.txt` from the records, without running an engine. `python3 posthoc.py` rebuilds `posthoc.txt`. `records/` holds the search results and grades reduced to the fields the analysis reads. `network/` holds the root values of the saved 400-evaluation search. Full engine records are kept outside the repository. `SHA256SUMS` lists every file of the folder.
+`python3 reproduce.py` in the data folder rebuilds `analysis.txt` from the records, without running an engine. `python3 posthoc.py` rebuilds `posthoc.txt`, which includes the third-move sums and the node counter. `records/` holds the search results and grades with the fields these two read. `network/net_0.jsonl` holds the root values of the saved 400-evaluation search, joined from the two source files, so its hash differs from the source hashes in the registration. `ids.json` is unchanged. Full engine records are kept outside the repository. `SHA256SUMS` lists every file of the folder.
