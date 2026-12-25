@@ -50,7 +50,7 @@ The 55 positions where the change acted split almost evenly, 28 with fewer calls
 
 ## Spread
 
-The per position ratios in the middlegame set with Empyrean I run from 0.06 to 21.60. Position 16 (`5N2/1bqp2k1/pp2p2p/7P/P1p1P1P1/4Q3/2P1N1K1/bR6 b - - 0 1`) has the same line through depth 5 and position 35 (`rn2r1k1/ppq2pB1/2pnb1p1/8/3P4/PPNBRN2/2Q2PPP/4R1K1 w - - 0 1`) through depth 9, and after that the two trees have little to do with each other.
+The per position ratios in the middlegame set with Empyrean I run from 0.06 to 21.60. Position 16 (`5N2/1bqp2k1/pp2p2p/7P/P1p1P1P1/4Q3/2P1N1K1/bR6 b - - 0 1`) has the same line through depth 5 and position 35 (`rn2r1k1/ppq2pB1/2pnb1p1/8/3P4/PPNBRN2/2Q2PPP/4R1K1 w - - 0 1`) has the same line and score through depth 9, with equal node counts through depth 6, and after that the two trees have little to do with each other.
 
 A bootstrap over the positions within each set, added after the result and not part of the rule, puts G between 0.922 and 1.048 (95 percent), with 34 percent of the resamples below 0.97. These 142 searches cannot separate a saving of 3 percent from none. The candidate was dropped because it did not show the saving it had to show. The measurement does not show that the change is harmful.
 
