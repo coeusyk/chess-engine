@@ -8,7 +8,6 @@ import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.movegen.MovesGenerator;
 import coeusyk.game.chess.core.search.SearchSwitches.Feature;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
@@ -39,11 +38,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>Whether a mate exists is decided by {@link #mated} and {@link #mates}, which try every legal move and use no
  * evaluation and no search code.
  *
- * <p>The disabled tests assert the correct behaviour and fail on the engine as it is. The correction of #495 has to enable
- * all of them unchanged. To see them fail:
- * <pre>
- * mvn -pl engine-core test -Dtest=UnprovenMateScoreTest "-Djunit.jupiter.conditions.deactivate=org.junit.*DisabledCondition"
- * </pre>
+ * <p>A node that is about to claim a mated score searches its skipped moves first. {@link Feature#MATE_VERIFY} switches that
+ * off and brings the defect back. The first nine tests were written before the correction and failed without it.
  */
 class UnprovenMateScoreTest {
 
@@ -62,11 +58,9 @@ class UnprovenMateScoreTest {
         }
     }
 
-    // ---- The defect. Disabled until #495 is corrected. ----
+    // ---- The defect ----
 
     @Test
-    @Disabled("#495: futility pruning has no guard on the best score. It skips 15 quiet moves, 13 of which avoid the mate, "
-            + "and the node returns -99990 (mated in 1). Enable unchanged with the correction.")
     void futilityPruningMustNotHideTheQuietMovesThatAvoidTheMate() {
         Node node = recorded("CLASSICAL", "6k1/1b3p1p/1p4p1/1P6/P7/2b5/4rPPP/2R3K1 w - - 0 22");
         assertEquals("FUTILITY", node.rule());
@@ -74,8 +68,6 @@ class UnprovenMateScoreTest {
     }
 
     @Test
-    @Disabled("#495: losing-capture pruning has no guard on the best score. Black's only defence is Qxe5, SEE rates it as "
-            + "losing, and the node returns -99990 (mated in 1) in an ordinary window. Enable unchanged with the correction.")
     void losingCapturePruningMustNotHideTheOnlyDefenceInAnOrdinaryWindow() {
         Node node = recorded("EMPYREAN_1", "7k/5Qb1/7p/3pP2P/p1p2P2/2q1B3/6RK/8 b - - 0 60");
         assertEquals("c3e5", node.defences());
@@ -85,9 +77,6 @@ class UnprovenMateScoreTest {
 
     /** Alpha is a mated score here, so a correction that only returns alpha still hands up a mate that does not exist. */
     @Test
-    @Disabled("#495: losing-capture pruning has no guard on the window. Black's only defence is Bxg5, SEE rates it as "
-            + "losing, and the node returns -99991 (mated in 1). Returning alpha gives the same false score. "
-            + "Enable unchanged with the correction.")
     void losingCapturePruningMustNotHideTheOnlyDefenceInAMatedWindow() {
         Node node = recorded("CLASSICAL", "1rb2r1k/pp1Nb1p1/2pp2Q1/6Np/3P3P/4P1P1/PP3P2/R1B1K2R b KQ - 0 14");
         assertEquals("LOSING_CAPTURE", node.rule());
@@ -98,8 +87,6 @@ class UnprovenMateScoreTest {
 
     /** Black is mated two plies later, at ply 14. Alpha is a mate at ply 9, before the node, and comes back as its score. */
     @Test
-    @Disabled("#495: both legal moves are captures that SEE rates as losing, both are skipped, and the node returns alpha, "
-            + "-99991 at ply 12, a mate three plies before the node itself. Enable unchanged with the correction.")
     void aNodeWithEveryMoveSkippedMustNotReturnAMatedAlpha() {
         Node node = recorded("CLASSICAL", "rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56");
         assertEquals("EVERY_MOVE", node.rule());
@@ -108,8 +95,6 @@ class UnprovenMateScoreTest {
     }
 
     @Test
-    @Disabled("#495: every recorded node with a refuted mate still returns it, for both evaluators and both pruning rules. "
-            + "Enable unchanged with the correction.")
     void noRecordedNodeClaimsAMateThatLegalMovesRefute() {
         List<String> wrong = new ArrayList<>();
         List<Node> nodes = nodes(n -> !n.proven());
@@ -129,8 +114,6 @@ class UnprovenMateScoreTest {
      * and iterative deepening stops at a mate score, so the answer stands.
      */
     @Test
-    @Disabled("#495: the root announces mate in 4 (99993) where the shortest mate is mate in 5, because an unproven mated "
-            + "score below it is passed up to the root. Enable unchanged with the correction.")
     void theRootMustNotAnnounceAMateThatLegalMovesRefute() {
         String fen = "1r2k3/5pQp/8/p3q3/4Pp2/6NP/b5P1/3R3K w - - 0 34";
         int score = new Searcher().searchDepth(board(fen), 6).scoreCp();
@@ -143,8 +126,6 @@ class UnprovenMateScoreTest {
 
     /** The whole search from the root, unmodified. The claim is read from the table entry the search left behind. */
     @Test
-    @Disabled("#495: after Rd5 Rxd5 White has only Nxd5 searched and 21 moves skipped, so a depth 4 search refutes the root "
-            + "move Rd5 with a mate that does not exist. Enable unchanged with the correction.")
     void aRootMoveMustNotBeRefutedByAMateThatDoesNotExist() {
         TranspositionTable table = new TranspositionTable(16);
         Searcher searcher = new Searcher();
@@ -162,8 +143,6 @@ class UnprovenMateScoreTest {
      * extended Kg3 because of them.
      */
     @Test
-    @Disabled("#495: a depth 10 search leaves mates in 5 plies in the table, at depth 8, where the shortest mate takes 7. "
-            + "Singular extension reads them. Enable unchanged with the correction.")
     void singularExtensionMustNotFindAStoredMateThatDoesNotExist() {
         TranspositionTable table = new TranspositionTable(64);
         Searcher searcher = new Searcher();
@@ -180,8 +159,6 @@ class UnprovenMateScoreTest {
      * moves the correction up, so only a mated score takes it to the lower cap.
      */
     @Test
-    @Disabled("#495: the unproven mated score is written into the correction history as if it were an evaluation error, and "
-            + "one such update moves the entry of the pawn structure to its lower cap. Enable unchanged with the correction.")
     void anUnprovenMateMustNotDriveTheCorrectionHistoryToItsCap() throws Exception {
         Node node = recorded("CLASSICAL", "6k1/1b3p1p/1p4p1/1P6/P7/2b5/4rPPP/2R3K1 w - - 0 22");
         Searcher searcher = searcher(node, SearchSwitches.production());
@@ -198,7 +175,7 @@ class UnprovenMateScoreTest {
         assertTrue(lowest > cap, "one unproven mate moved the correction to its cap of " + cap);
     }
 
-    // ---- What must stay true. These pass on the engine as it is and have to pass with the correction. ----
+    // ---- What must stay true. These passed before the correction as well. ----
 
     @Test
     void legalMovesDecideTheRecordedVerdicts() {
@@ -279,6 +256,130 @@ class UnprovenMateScoreTest {
     void theRootStillReportsAProvenMate() {
         Board board = board("7k/8/8/8/8/8/R7/1R4K1 w - - 0 1");
         assertEquals(MATE - 3, new Searcher().searchDepth(board, 4).scoreCp());
+    }
+
+    // ---- How the correction works ----
+
+    /** The switch is the only difference, so the recorded false claims are still in the fixtures and not gone by accident. */
+    @Test
+    void withTheVerificationOffEveryRecordedFalseClaimComesBack() {
+        SearchSwitches off = SearchSwitches.withOff(Feature.MATE_VERIFY);
+        for (Node node : nodes(n -> !n.proven())) {
+            assertEquals(node.score(), search(node, off), node.fen());
+        }
+    }
+
+    @Test
+    void onlyAMatedClaimWithSkippedMovesIsVerified() {
+        Searcher searcher = new Searcher();
+        assertTrue(searcher.mustSearchSkippedMoves(1, -MATE + 9, -305));
+        assertTrue(searcher.mustSearchSkippedMoves(1, -MATE_RANGE, -305), "the longest mate");
+        assertFalse(searcher.mustSearchSkippedMoves(1, -MATE_RANGE + 1, -305), "not a mate");
+        assertFalse(searcher.mustSearchSkippedMoves(0, -MATE + 9, -305), "no move was skipped");
+        assertFalse(searcher.mustSearchSkippedMoves(1, MATE - 9, -305), "the side to move mates");
+        // -WIDE is the best score of a node that searched no move. Such a node returns alpha.
+        assertTrue(searcher.mustSearchSkippedMoves(2, -WIDE, -MATE + 9), "every move skipped, alpha is a mate");
+        assertFalse(searcher.mustSearchSkippedMoves(2, -WIDE, -305), "every move skipped, alpha is ordinary");
+    }
+
+    /**
+     * The evaluator sees every move that is made, so it knows which moves the node really searched. A move searched twice
+     * would also be rewarded or penalized twice in the quiet history. Razoring is off here, because it runs a quiescence
+     * search at the node itself, and the captures of that search would be logged as moves of the node.
+     */
+    @Test
+    void aMatedClaimRestsOnEveryLegalMoveAndNoMoveIsSearchedTwice() {
+        int claims = 0;
+        int withdrawn = 0;
+        for (Node node : nodes(n -> n.evaluator().equals("CLASSICAL"))) {
+            Searcher searcher = searcher(node, SearchSwitches.withOff(Feature.RAZORING));
+            MoveLog log = new MoveLog();
+            searcher.setEvaluatorStrategy(log);
+            int score = alphaBeta(searcher, board(node.fen()), node);
+
+            assertTrue(searcher.mateVerificationsForTesting() > 0, node.fen());
+            assertEquals(log.moves.size(), log.moves.stream().distinct().count(), "a move was searched twice: " + node.fen());
+            assertEquals(0, log.height, "every move was taken back");
+            if (score <= -MATE_RANGE && score < node.beta()) {
+                claims++;
+                assertEquals(MovesGenerator.generate(board(node.fen()), new int[256]), log.moves.size(), node.fen());
+            } else {
+                withdrawn++;
+            }
+        }
+        assertTrue(claims >= 15 && withdrawn >= 50, claims + " claims, " + withdrawn + " withdrawn");
+    }
+
+    /** The search is stopped at every node in turn, so also inside the verification. The unproven score must not be stored. */
+    @Test
+    void anInterruptedVerificationStoresNothingAndRestoresTheState() {
+        List<Node> nodes = nodes(n -> !n.proven());
+        int interrupted = 0;
+        for (int i = 0; i < nodes.size(); i += 8) {
+            Node node = nodes.get(i);
+            for (int stopAt = 1; ; stopAt++) {
+                TranspositionTable table = new TranspositionTable(1);
+                Searcher searcher = searcher(node, SearchSwitches.production());
+                searcher.setSharedTranspositionTable(table);
+                EvaluatorStrategy evaluator = evaluator(node);
+                searcher.setEvaluatorStrategy(evaluator);
+                Board board = board(node.fen());
+                long key = board.getZobristHash();
+                evaluator.reset(board);
+                int before = evaluator.evaluate(board);
+
+                int[] entriesLeft = {stopAt};
+                alphaBeta(searcher, board, node, () -> --entriesLeft[0] < 0);
+
+                assertEquals(node.fen(), board.toFen());
+                assertEquals(key, board.getZobristHash());
+                assertEquals(before, evaluator.evaluate(board), node.fen());
+                if (entriesLeft[0] >= 0) {
+                    break; // the search ended before the stop
+                }
+                if (searcher.mateVerificationsForTesting() > 0) {
+                    interrupted++;
+                }
+                assertEquals(TranspositionTable.MISS, table.probeData(key), node.fen() + " stopped at entry " + stopAt);
+            }
+        }
+        assertTrue(interrupted >= 50, "only " + interrupted + " searches were stopped inside a verification");
+    }
+
+    /** Budgets that end the search before, inside and after the verifications of the position with the false announcement. */
+    @Test
+    void noNodeBudgetMakesTheRootAnnounceAMateThatDoesNotExist() {
+        String fen = "1r2k3/5pQp/8/p3q3/4Pp2/6NP/b5P1/3R3K w - - 0 34";
+        assertFalse(mates(board(fen), 7));
+        for (long budget = 500; budget <= 60_000; budget += 700) {
+            SearchResult result = new Searcher().searchNodes(board(fen), budget);
+            int score = result.scoreCp();
+            assertTrue(score < MATE_RANGE || MATE - score >= 9, "budget " + budget + " announces " + score);
+        }
+    }
+
+    /** Logs the moves made at the node itself, which are the ones made while no other move is on the board. */
+    private static final class MoveLog implements EvaluatorStrategy {
+        private final EvaluatorStrategy classical = new ClassicalEvaluator();
+        private final List<Integer> moves = new ArrayList<>();
+        private int height;
+
+        @Override
+        public int evaluate(Board board) {
+            return classical.evaluate(board);
+        }
+
+        @Override
+        public void onMake(Board board, int move, int capturedPiece) {
+            if (height++ == 0) {
+                moves.add(move);
+            }
+        }
+
+        @Override
+        public void onUnmake() {
+            height--;
+        }
     }
 
     // ---- Claims ----
@@ -377,20 +478,27 @@ class UnprovenMateScoreTest {
 
     private static Searcher searcher(Node node, SearchSwitches switches) {
         Searcher searcher = new Searcher(true, true, true, true, true, true, switches);
-        EvaluatorStrategy evaluator = node.evaluator().equals("CLASSICAL") ? new ClassicalEvaluator()
-                : new NnueEvaluator(Network.EMPYREAN_1);
+        EvaluatorStrategy evaluator = evaluator(node);
         searcher.setEvaluatorStrategy(evaluator);
         evaluator.reset(board(node.fen()));
         return searcher;
     }
 
+    private static EvaluatorStrategy evaluator(Node node) {
+        return node.evaluator().equals("CLASSICAL") ? new ClassicalEvaluator() : new NnueEvaluator(Network.EMPYREAN_1);
+    }
+
     private static int alphaBeta(Searcher searcher, Board board, Node node) {
+        return alphaBeta(searcher, board, node, () -> false);
+    }
+
+    private static int alphaBeta(Searcher searcher, Board board, Node node, BooleanSupplier stop) {
         try {
             Method alphaBeta = Searcher.class.getDeclaredMethod("alphaBeta", Board.class, int.class, int.class, int.class,
                     int.class, BooleanSupplier.class, boolean.class, int.class, int.class, boolean.class);
             alphaBeta.setAccessible(true);
             return (int) alphaBeta.invoke(searcher, board, node.depth(), node.ply(), node.alpha(), node.beta(),
-                    (BooleanSupplier) () -> false, false, 0, searcher.getMaxCheckExtensionsForTesting(node.iteration()), false);
+                    stop, false, 0, searcher.getMaxCheckExtensionsForTesting(node.iteration()), false);
         } catch (InvocationTargetException e) {
             throw new AssertionError(node.fen(), e.getCause());
         } catch (ReflectiveOperationException e) {
