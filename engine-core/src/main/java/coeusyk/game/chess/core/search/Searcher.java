@@ -1681,13 +1681,14 @@ public class Searcher {
             // so child ordering cannot overwrite the parent's score vector.
             // Losing captures have score < 0 (LOSING_CAPTURE_BASE + seeScore, where seeScore < 0).
             // This avoids recomputing SEE here — it was already computed during orderMoves.
-            boolean isLosingCapture = isCapture && seeEnabled && moveOrderingEnabled
+            // The skipped moves have left their places, so the scores no longer belong to them and are not read.
+            boolean isLosingCapture = !searchingSkipped && isCapture && seeEnabled && moveOrderingEnabled
                     && moveOrderer.scoringBufferForPly(orderPly)[mi] < 0;
 
             // Pruning is decided before the move is made, so a pruned move costs no make, unmake or evaluator update.
             // Every prune is off for a checking move, so each asks "would this prune a quiet-side move?" first and
             // runs the check test only then.
-            if (!searchingSkipped && canPruneLosingCapture(
+            if (canPruneLosingCapture(
                     effectiveDepth,
                     isLosingCapture,
                     isPvNode,

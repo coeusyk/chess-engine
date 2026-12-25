@@ -341,6 +341,7 @@ class UnprovenMateScoreTest {
                     interrupted++;
                 }
                 assertEquals(TranspositionTable.MISS, table.probeData(key), node.fen() + " stopped at entry " + stopAt);
+                assertEquals(0, lowestCorrection(searcher, board), node.fen() + " stopped at entry " + stopAt);
             }
         }
         assertTrue(interrupted >= 50, "only " + interrupted + " searches were stopped inside a verification");
@@ -351,10 +352,51 @@ class UnprovenMateScoreTest {
     void noNodeBudgetMakesTheRootAnnounceAMateThatDoesNotExist() {
         String fen = "1r2k3/5pQp/8/p3q3/4Pp2/6NP/b5P1/3R3K w - - 0 34";
         assertFalse(mates(board(fen), 7));
-        for (long budget = 500; budget <= 60_000; budget += 700) {
-            SearchResult result = new Searcher().searchNodes(board(fen), budget);
-            int score = result.scoreCp();
-            assertTrue(score < MATE_RANGE || MATE - score >= 9, "budget " + budget + " announces " + score);
+        for (EvaluatorStrategy evaluator : List.of(new ClassicalEvaluator(), new NnueEvaluator(Network.EMPYREAN_1))) {
+            for (long budget = 500; budget <= 60_000; budget += 700) {
+                Searcher searcher = new Searcher();
+                searcher.setEvaluatorStrategy(evaluator);
+                int score = searcher.searchNodes(board(fen), budget).scoreCp();
+                assertTrue(score < MATE_RANGE || MATE - score >= 9, "budget " + budget + " announces " + score);
+            }
+        }
+    }
+
+    /**
+     * One halfmove before the fifty-move rule a quiet piece move draws. The first skipped move is one here, so it takes the
+     * claim back, cuts off and is rewarded in the quiet history, once.
+     */
+    @Test
+    void aSkippedMoveThatDrawsByTheFiftyMoveRuleTakesTheClaimBackAndIsRewardedOnce() {
+        Node node = recorded("CLASSICAL", "8/3r3k/1b4p1/7p/7P/6p1/3p2P1/1R5K w - - 0 48");
+        String lastHalfmove = "8/3r3k/1b4p1/7p/7P/6p1/3p2P1/1R5K w - - 99 97";
+        SearchSwitches off = SearchSwitches.withOff(Feature.MATE_VERIFY);
+        assertTrue(alphaBeta(searcher(node, off), board(lastHalfmove), node) <= -MATE_RANGE, "the false claim without it");
+
+        Searcher searcher = searcher(node, SearchSwitches.production());
+        QuietHistory history = new QuietHistory();
+        searcher.setQuietHistory(history);
+        assertEquals(0, alphaBeta(searcher, board(lastHalfmove), node), "a draw, which is better than alpha");
+        List<Integer> rewards = new ArrayList<>();
+        for (int[] row : history.table()) {
+            for (int value : row) {
+                if (value >= QuietHistory.bonus(node.depth())) {
+                    rewards.add(value);
+                }
+            }
+        }
+        assertEquals(List.of(QuietHistory.bonus(node.depth())), rewards);
+    }
+
+    /** The lowest correction entry of the side to move, zero when this side has learned nothing. */
+    private static int lowestCorrection(Searcher searcher, Board board) {
+        try {
+            Field field = Searcher.class.getDeclaredField("correctionHistory");
+            field.setAccessible(true);
+            int side = board.toFen().split(" ")[1].equals("w") ? 0 : 1;
+            return java.util.Arrays.stream(((int[][]) field.get(searcher))[side]).min().orElseThrow();
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
         }
     }
 
