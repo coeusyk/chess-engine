@@ -36,11 +36,15 @@ class NodeCountRegressionTest {
         // 1274 to 1278, the fourth from 2729 to 3893 and the fifth from 2056 to 1467; the first and third did not move.
         // The second position is king and pawn against king. Exact knowledge (Kpk) moved its count from 1278 to 1052, and the move
         // from e2e4, which throws the win away in Syzygy, to e1d2, which keeps it. The other four did not move.
-        5536,
-        1052,
-        9579,
-        3893,
-        1467,
+        // Internal iterative reduction (a node without a table move is searched one ply shallower) moved all five counts,
+        // from 5536, 1052, 9579, 3893 and 1467. The first three moves and scores did not change. The fourth position now
+        // plays Rb4xf4 with -2, the move the depth probe below already found at every depth but 8 (it was Ka5-a6 with 0).
+        // The fifth keeps its move and scores 1556 instead of 1581.
+        6103,
+        1051,
+        6621,
+        3417,
+        1710,
     };
 
     /**
@@ -52,8 +56,8 @@ class NodeCountRegressionTest {
         {52, 36, 25},
         {60, 51, 520},
         {33, 49, -48},
-        {24, 16, 0},
-        {11, 51, 1581},
+        {33, 37, -2},
+        {11, 51, 1556},
     };
     // The blockade correction moved the fourth position from Rb4-f4 with 14 to Ka5-a6 with 0 at depth 8. This is a depth-8
     // outlier, not a tie: the candidate plays Rb4xf4 at depths 6, 7, 9, 10 and 12 (+6, +4, +26, +26, +61) and Ka5-a6 only at
