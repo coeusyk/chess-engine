@@ -481,13 +481,13 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 
 - **The rule stays out of the second pass of #584.** It skips only after a move with a score above the mated range, and the best score of a node never falls, so such a node cannot claim to be mated. Its skips are not kept for the pass.
 - **No pin moved in the merge.** Node counts, best moves and mate assertions of both sides hold as they were.
-- **The timing of 0.934 and 0.860 stays with the old build.** The merged one has to be timed again before a match.
+- **The timing of 0.934 and 0.860 stays with the old build.** The two jars of the match were timed again on the native host: 0.957 with Classical and 0.811 with Empyrean I.
 - **Single mates are listed beside the totals.** All 40 changed ones were searched again at 10,000,000 nodes, gained ones included, so that a late discovery and a lasting miss are told apart in both directions.
 - **The match is a proposal.** It needs the owner's approval by name.
 
 **Broke / Fixed:** the engine-uci sweep that failed on this branch passes with the second position of #589.
 
-**Measurements:** develop with #584 against the merged branch, one thread, WSL2, no timing.
+**Measurements:** develop with #584 against the merged branch, one thread, WSL2. The timing above is native.
 
 - Key off: 31 of 31 bench positions identical with both evaluators.
 - Known mates at 1,000,000 nodes: 729 to 728 with Classical (10 lost, 9 gained) and 769 to 768 with Empyrean I (11 and 10). 40 of the 41 mates that changed before the merge change again.

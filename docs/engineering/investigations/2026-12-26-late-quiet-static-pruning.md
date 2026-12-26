@@ -2,7 +2,7 @@
 
 Date: 2026-12-26. Baseline: develop `722c336a`. Candidate: `feat/late-quiet-static-pruning`. The rule was built, screened and timed at `3bf982ed` and reviewed at `154b99d1`. Later commits fix a parameter that acted with reductions off (`e4a24a47`), recapture three pins of the shape of the tree (`d1cb8ece`) and add a test of the guard against mated scores (`3db69eb3`).
 
-**Status: candidate, not accepted.** The build was screened and timed, and screened again after it took develop with #584 and #589 ([section](#after-the-merge-of-develop)). A gain match is [prepared](#proposed-match-registration) and not authorized. No game was played, and nothing here measures playing strength.
+**Status: candidate, not accepted.** The build was screened and timed, and both were done again after it took develop with #584, #589 and #590 ([section](#after-the-merge-of-develop)). A gain match is [prepared](#proposed-match-registration) and not authorized. No game was played, and nothing here measures playing strength.
 
 ## The rule
 
@@ -136,6 +136,22 @@ The totals hide that 21 mates which develop finds are missed and 19 others are f
 
 So most changes are a mate found earlier or later. Four against one that stay missed is a small number and points in the wrong direction for the rule. By the protocol a longer mate that is missed is reported and does not stop a candidate.
 
+### Cost of the build for the match
+
+The branch then took the correction of `go movetime` (#590), which no search on a clock or a depth can see. The two jars of the proposed match were built from that state and timed: develop as of `e97c10de`, whose tree is that of develop after #590 (`ae50e6bc`), and the rule on top of it. Native Windows, exclusive and quiet host, 7 rounds, `--bench` at depth 13, 9,751 and 9,909 MiB free at the start (`match-build/`).
+
+| | Classical | Empyrean I |
+|---|---|---|
+| Time, rule over develop, median of 7 rounds | 0.957 | 0.811 |
+| Range of the rounds | 0.951 to 0.959 | 0.795 to 0.823 |
+| Median time, develop and rule | 9,025 and 8,605 ms | 10,538 and 8,580 ms |
+| Key off against develop, 31 bench positions | identical | identical |
+| Key on against the screened build | identical | identical |
+
+The screen above therefore holds for the jar of the match. Against the older pair of builds the ratio with Classical is less favourable (0.934 before) and the one with Empyrean I more (0.860 before). With Empyrean I it is develop that takes longer since #584, and the rule's own time is nearly the same (8,605 and 8,580 ms, two sessions). These are times to a fixed depth on 31 positions and no evidence of strength.
+
+An independent review (Gemini Helium, high effort) of the merge, of this section up to here and of the registration found nothing blocking. It tried to refute that a node which skipped by this rule cannot claim to be mated, and confirmed it. Two wording points of the registration are taken in. The cost of the match build came after it.
+
 ## Review and CI
 
 This section describes the branch before the merge of develop.
@@ -181,7 +197,7 @@ After the host was free the affected engine-core tests were repeated (131 run, 0
 | Item | Value |
 |---|---|
 | Question | Is the rule stronger than develop at equal time with Empyrean I? |
-| New and old | NEW is this branch, the first `-engine`. OLD is the develop commit that the branch has merged last. Both jars are built from those commits, and their hashes go into the launch script before the first game. A positive Elo means that the rule is stronger |
+| New and old | NEW is `late-quiet.jar`, the first `-engine`, built from `a9136552` of this branch, SHA-256 `3a3ebceafba9d213c2f71f9b289e4c0d10a7c1cdcc27345a6a3f718d02918c40`. OLD is `develop-e97c10de.jar`, SHA-256 `75f248dfefaf7c23e25a24a5b8008b788007a42e892cee9a5afed5ae29d9b6b6`, the engine of develop `ae50e6bc`. A positive Elo means that the rule is stronger. The launch script pins both hashes (`match-build/launch.ps1`) |
 | Options | identical on both sides, no `-Dvex.off` on either. `EvalType=NNUE`, `StrictNnue=true`, `empyrean-1.nnue` with SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`, `--add-modules jdk.incubator.vector` |
 | Test | SPRT, elo0 = 0, elo1 = 10, alpha = beta = 0.05, bounds of the log likelihood ratio -2.944 and +2.944 |
 | Hypotheses | H0: the gain is 0 Elo. H1: the gain is 10 Elo |
@@ -203,13 +219,11 @@ No interim reading decides anything, there is no extension and no second seed, a
 
 **Before the start:**
 
-- The time to depth of exactly these two jars is measured on the quiet native host and reported. It is advisory. The figures under [Cost](#cost) belong to other jars.
 - If develop has moved in engine code, build settings or the network since the merge named above, the branch takes it, and parity with the key off and the known-mate screen are repeated.
 - If continuation history or another search candidate is merged first, the same applies, and the question is then asked against the engine that contains it.
 
 ## Open
 
 - The match above is not authorized.
-- The cost of the merged build is not measured.
 
 The raw outputs of the screen and of the node-limit runs, and the scripts, are kept outside the repository. These come from files that are not in the data folder: the margin audit table (the review's audit records), the geometric means of the per position call ratios, the node-limit table, the depth probe of E5 and the static values of `mates-287` and `mates-354`.
