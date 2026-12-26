@@ -764,6 +764,7 @@ public class Searcher {
         long[] nodesPerDepth = new long[effectiveMaxDepth + 1];
 
         aborted = false;
+        unconfirmedFailHigh = null;
         timeStats.reset();
         long legalityMakesBefore = board.getLegalityMakes();
         acctAbEntries = 0;
@@ -1144,7 +1145,7 @@ public class Searcher {
             if (iteration.aborted || iteration.bestMove == null) {
                 if (iteration.aborted) {
                     timeStats.abortedInResearch = consecutiveFailures > 0;
-                    return answerOfCutPass(iteration);
+                    return answerOfCutPass(iteration, preferredMove);
                 }
                 return iteration;
             }
@@ -1170,7 +1171,7 @@ public class Searcher {
                 RootResult fullWindow = searchRoot(board, depth, preferredMove, shouldStopHard, -INF, INF, maxCheckExtensions, excludedRootMoves);
                 if (fullWindow.aborted) {
                     timeStats.abortedInResearch = true;
-                    return answerOfCutPass(fullWindow);
+                    return answerOfCutPass(fullWindow, preferredMove);
                 }
                 return fullWindow;
             }
@@ -1191,10 +1192,15 @@ public class Searcher {
      * finished, not from the cut one. Whether that satisfies the rule of #356, that a bound from an aborted iteration is
      * never played, is not decided. A mate or tablebase score is a distance and not a strength, so then the cut pass is
      * returned as it is.
+     *
+     * <p>So is it when the move that failed high is the last depth's move, which is then played anyway: a bound in place
+     * of its score would change no move. That move is searched first in every pass, so while a fail high by it stands
+     * the cut pass has finished no move and has no exact move of its own that the engine would play instead.
      */
-    private RootResult answerOfCutPass(RootResult cut) {
+    private RootResult answerOfCutPass(RootResult cut, Move lastDepthMove) {
         RootResult failHigh = unconfirmedFailHigh;
-        if (failHigh == null || !failHighAnswerEnabled || Math.abs(failHigh.bestScore) >= TB_WIN_SCORE) {
+        if (failHigh == null || !failHighAnswerEnabled || Math.abs(failHigh.bestScore) >= TB_WIN_SCORE
+                || sameMove(failHigh.bestMove, lastDepthMove)) {
             return cut;
         }
         return new RootResult(failHigh.bestMove, failHigh.bestScore, failHigh.principalVariation, true, false, true);

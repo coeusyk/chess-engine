@@ -17,8 +17,9 @@ import java.util.List;
  * are searched with the full window, so they are never marked.
  *
  * <p>{@code lowerBound} is true only for a cut-off first line whose answer is a move that failed high in an earlier
- * pass of the same depth and was not searched to the end again. {@code scoreCp} is then not the move's score: the move
- * is worth at least that much as far as that pass saw it. A listener must not treat it as an exact score.
+ * pass of the same depth, was not searched to the end again and is not the last depth's move. {@code scoreCp} is then
+ * not the move's score: the move is worth at least that much as far as that pass saw it. A listener must not treat it as
+ * an exact score.
  */
 public record IterationInfo(
         int depth,

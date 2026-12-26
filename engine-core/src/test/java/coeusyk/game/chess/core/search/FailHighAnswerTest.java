@@ -3,6 +3,7 @@ package coeusyk.game.chess.core.search;
 import coeusyk.game.chess.core.eval.nnue.NnueEvaluator;
 import coeusyk.game.chess.core.eval.nnue.NnueNetwork;
 import coeusyk.game.chess.core.models.Board;
+import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.notation.SanConverter;
 import org.junit.jupiter.api.Test;
 
@@ -100,6 +101,23 @@ class FailHighAnswerTest {
         assertBefore(cut, search(cut, SearchSwitches.production()));
     }
 
+    /**
+     * When the move that failed high is the last depth's move, it is the answer already. Raising its score to the bound
+     * would change no move and would pass a bound to readers that take it for a score, so nothing is changed: not the
+     * score, the depth, the line or the reports.
+     */
+    @Test
+    void aFailHighByTheMoveThatIsPlayedAnywayChangesNothing() {
+        Properties off = new Properties();
+        off.setProperty("vex.failhighanswer", "off");
+        for (Cut cut : List.of(
+                new Cut(false, "8/5k2/1p2r2p/p7/P3p1p1/1P1p2P1/5P2/3R1K2 b - - 3 53", 10_000, "e6c6", "e6c6"),
+                new Cut(true, "8/1r6/7k/p7/P5pP/1PR5/5PK1/8 b - - 1 51", 10_000, "b7b4", "b7b4"))) {
+            assertEquals(report(search(cut, SearchSwitches.parse(off))), report(search(cut, SearchSwitches.production())),
+                    cut.toString());
+        }
+    }
+
     @Test
     void theSwitchGivesTheAnswerFromBeforeTheRule() {
         Properties off = new Properties();
@@ -128,6 +146,24 @@ class FailHighAnswerTest {
         IterationInfo last() {
             return infos.get(infos.size() - 1);
         }
+    }
+
+    /** Everything the search says, apart from the clock and the table fill. */
+    private static String report(Answer answer) {
+        StringBuilder sb = new StringBuilder();
+        SearchResult result = answer.result();
+        sb.append(SanConverter.toUci(result.bestMove())).append(' ').append(result.scoreCp()).append(' ')
+                .append(result.depthReached()).append(' ').append(uci(result.principalVariation()));
+        for (IterationInfo info : answer.infos()) {
+            sb.append(" | ").append(info.depth()).append(' ').append(info.seldepth()).append(' ').append(info.scoreCp())
+                    .append(' ').append(info.nodes()).append(' ').append(uci(info.pv())).append(' ')
+                    .append(info.completed()).append(info.discarded()).append(info.lowerBound());
+        }
+        return sb.toString();
+    }
+
+    private static List<String> uci(List<Move> moves) {
+        return moves.stream().map(SanConverter::toUci).toList();
     }
 
     private static void assertFailHighAnswer(Cut cut) {
