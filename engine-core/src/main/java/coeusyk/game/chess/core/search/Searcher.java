@@ -1194,8 +1194,9 @@ public class Searcher {
      * returned as it is.
      *
      * <p>So is it when the move that failed high is the last depth's move, which is then played anyway: a bound in place
-     * of its score would change no move. That move is searched first in every pass, so while a fail high by it stands
-     * the cut pass has finished no move and has no exact move of its own that the engine would play instead.
+     * of its score would change no move. That move is searched first in every pass (only a
+     * root move hint set by a test goes ahead of it), so while a fail high by it stands the cut pass has finished no
+     * move and has no exact move of its own that the engine would play instead.
      */
     private RootResult answerOfCutPass(RootResult cut, Move lastDepthMove) {
         RootResult failHigh = unconfirmedFailHigh;
