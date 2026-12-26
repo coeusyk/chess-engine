@@ -268,10 +268,18 @@ public class TranspositionTable {
         if (helperDiagnosticsEnabled) {
             recordHelperActivity(true);
         }
+        if (Long.toHexString(key).equals(System.getProperty("trace.drop"))) { // [DEBUG-ply109] counterfactual (a)
+            return;
+        }
         int idx = indexFor(key);
         long existingCheck = table.get(idx * 2);
         long existingData  = table.get(idx * 2 + 1);
         long existingKey   = existingCheck ^ existingData;
+        if (Ply109Trace.on && existingKey != 0L && existingKey != key && Ply109Trace.line.containsKey(existingKey)) { // [DEBUG-ply109]
+            System.out.println("evict i" + Ply109Trace.iteration + " pass " + Ply109Trace.pass + " line position "
+                    + Ply109Trace.line.get(existingKey) + " d" + ((existingData >>> 10) & 0xFF) + " by key "
+                    + Long.toHexString(key) + " d" + depth + " lineKey " + Long.toHexString(existingKey));
+        }
         boolean replace;
         if (existingKey == 0L || existingKey != key) {
             replace = true;
@@ -499,7 +507,17 @@ public class TranspositionTable {
         }
     }
 
+    // [DEBUG-ply109] -Dtrace.salt=N (N above 0) picks another, unrelated slot layout. It changes which positions share a
+    // slot and nothing else, so it measures how much a result owes to table collisions. Unset, the index is develop's.
+    private static final long SALT = Long.getLong("trace.salt", 0L) * 0x9E3779B97F4A7C15L;
+
     private int indexFor(long key) {
+        if (SALT != 0L) {
+            long z = key ^ SALT;
+            z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+            z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+            return (int) (z ^ (z >>> 31)) & mask;
+        }
         return (int) (key ^ (key >>> 32)) & mask;
     }
 
