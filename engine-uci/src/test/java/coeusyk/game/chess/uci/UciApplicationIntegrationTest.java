@@ -693,6 +693,30 @@ class UciApplicationIntegrationTest {
         assertTrue(drained.contains("hashfull="), "Post-drain TT fullness missing: " + drained);
     }
 
+    /**
+     * A bound is not shown as an exact score on stderr either. The first search is the fail high cut of
+     * FailHighAnswerTest, whose answer has only a lower bound; the second completes its depth.
+     */
+    @Test
+    void theBestmoveDiagnosticMarksAScoreThatIsOnlyALowerBound() throws Exception {
+        harness = UciHarness.startWithDiagnostics();
+        harness.send("setoption name Hash value 16");
+        harness.send("setoption name OwnBook value false");
+        String[] gos = {"go nodes 800", "go depth 4"};
+        String[] marks = {"true", "false"};
+        for (int i = 0; i < gos.length; i++) {
+            long searchId = i + 1;
+            harness.send("ucinewgame");
+            harness.send("position fen 8/8/8/6k1/1bN2p1p/3BpK2/6P1/8 b - - 3 57");
+            harness.send(gos[i]);
+            assertNotNull(harness.awaitLine(line -> line.startsWith("bestmove "), Duration.ofSeconds(10)), gos[i]);
+            String bestmove = harness.awaitDiagnostic(line -> isDiagnostic(line, searchId, "bestmove"),
+                    Duration.ofSeconds(5));
+            assertNotNull(bestmove, gos[i]);
+            assertEquals(marks[i], diagnosticField(bestmove, "main_score_lowerbound"), bestmove);
+        }
+    }
+
     static Stream<Arguments> activeHashResizeArms() {
         return Stream.of(
                 Arguments.of(2, 16, 32),

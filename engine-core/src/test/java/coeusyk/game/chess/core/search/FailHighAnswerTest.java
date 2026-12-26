@@ -165,6 +165,7 @@ class FailHighAnswerTest {
             Searcher searcher = searcher(r.cut(), SearchSwitches.production());
             SearchResult finished = searcher.searchDepth(new Board(r.cut().fen()), r.depth());
             assertEquals(r.cut().before(), SanConverter.toUci(finished.bestMove()), "depth " + r.depth() + ": " + r.cut());
+            assertFalse(finished.lowerBound(), "a completed depth has an exact score: " + r.cut());
         }
     }
 
@@ -303,11 +304,13 @@ class FailHighAnswerTest {
         assertEquals(result.scoreCp(), last.scoreCp(), cut.toString());
         assertEquals(result.depthReached() + 1, last.depth(), "the depth of the cut iteration: " + cut);
         assertTrue(result.aborted(), cut.toString());
+        assertTrue(result.lowerBound(), "the result says that its score is a bound: " + cut);
     }
 
     private static void assertBefore(Cut cut, Answer answer) {
         assertEquals(cut.before(), SanConverter.toUci(answer.result().bestMove()), cut.toString());
         assertTrue(answer.infos().stream().noneMatch(IterationInfo::lowerBound), cut.toString());
+        assertFalse(answer.result().lowerBound(), cut.toString());
     }
 
     /** The settings of the study's harness, so that a budget cuts where it cut there. */

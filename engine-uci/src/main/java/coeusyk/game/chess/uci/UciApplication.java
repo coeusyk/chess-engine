@@ -1322,6 +1322,7 @@ public class UciApplication {
                         + " latest_move=" + (latestIterativeBestMove == null
                                 ? "-" : moveToUci(latestIterativeBestMove))
                         + " main_score_cp=" + (result == null ? 0 : result.scoreCp())
+                        + " main_score_lowerbound=" + (result != null && result.lowerBound())
                         + " main_nodes=" + (result == null ? 0 : result.nodesVisited())
                         + " main_qnodes=" + (result == null ? 0 : result.quiescenceNodes())
                         + " main_tt_hits=" + (result == null ? 0 : result.ttHits())

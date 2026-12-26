@@ -29,7 +29,10 @@ public record SearchResult(
         long evalNanos,
         long accumulatorNanos,
         long pvNodeEvals,
-        long cutNodeEvals
+        long cutNodeEvals,
+        // True when scoreCp is only a lower bound: the answer is a move that failed high and was not searched again
+        // (see IterationInfo.lowerBound). A reader must not treat that score as exact.
+        boolean lowerBound
 ) {
     /** Returns the ponder move (PV[1]), or {@code null} if the PV has fewer than 2 moves. */
     public Move ponderMove() {

@@ -723,6 +723,8 @@ public class Searcher {
         // Best root move of an iteration that was cut off before any depth completed.
         Move partialBestMove = null;
         int bestScore = 0;
+        // Whether bestScore is only a lower bound. Only a cut iteration can set it, and it ends the loop.
+        boolean lowerBound = false;
         int depthReached = 0;
         List<Move> bestPrincipalVariation = List.of();
         long totalNodes = 0;
@@ -963,6 +965,7 @@ public class Searcher {
                     previousBestMove = iteration.bestMove;
                     bestScore = iteration.bestScore;
                     bestPrincipalVariation = iteration.principalVariation;
+                    lowerBound = iteration.lowerBound;
                 }
 
                 excludedMoves.add(iteration.bestMove);
@@ -1119,7 +1122,8 @@ public class Searcher {
             totalEvalNanos,
             accumulatorNanos,
             totalPvNodeEvals,
-            totalCutNodeEvals
+            totalCutNodeEvals,
+            lowerBound
         );
     }
 
