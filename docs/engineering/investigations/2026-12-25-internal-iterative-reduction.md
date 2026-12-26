@@ -92,7 +92,7 @@ These describe the guarded candidate against develop. Neither shows a change in 
 | Classical | 13.24 to 13.74 | 38, 3 | 53 and 57 of 80 |
 | Empyrean I | 12.98 to 13.54 | 44, 8 | 62 and 57 of 80 |
 
-The 100 bare-king endings of the continuation history check, with Empyrean I at 200,000 nodes a move, each build also defending: both mate in 92 and both draw 8 KBNK by the fifty-move rule. Mean moves to mate where both mate, develop and candidate: KQK 6.8 and 6.8, KRK 11.0 and 10.8, KBBK 15.1 and 16.3, KBNK 24.9 and 27.4. The equal KBNK total hides a change of positions: each build mates in 17, only 12 of them in both, so 5 mates are lost and 5 gained, and the two KBNK means cover those 12.
+The 100 bare-king endings of the continuation history check, with Empyrean I at 200,000 nodes a move, each build also defending: each build mates in 92 and draws 8 KBNK by the fifty-move rule, not the same 8. Mean moves to mate where both mate, develop and candidate: KQK 6.8 and 6.8, KRK 11.0 and 10.8, KBBK 15.1 and 16.3, KBNK 24.9 and 27.4. The equal KBNK total hides a change of positions: each build mates in 17, only 12 of them in both, so 5 mates are lost and 5 gained, and the two KBNK means cover those 12.
 
 ## Open defect of the present form
 
