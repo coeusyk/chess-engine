@@ -120,7 +120,9 @@ These are the builds of the parity runs and the screen, from before develop `63c
 | `vex-base.jar` | develop `ae50e6bc` | `75f248dfefaf7c23e25a24a5b8008b788007a42e892cee9a5afed5ae29d9b6b6` |
 | `vex-iir.jar` | `57112b8b` | `5e1ca4f0f73286476aaf83187e271f277c1bfc91569d7da98e853441d91f5944` |
 
-Both are in the evidence folder `vex-nnue-work/qualification-20261226/nodetype/`, outside the repository, with the harnesses and logs. The develop jar has the same hash as the one in the registration of the late quiet rule. Network: `empyrean-1.nnue`, SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`.
+Both are in the evidence folder `vex-nnue-work/qualification-20261226/nodetype/`, outside the repository, with the harnesses and logs. Network: `empyrean-1.nnue`, SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`.
+
+**The match jars** were built after develop took #592 (`go movetime 0`): `develop-63c497ad.jar`, SHA-256 `cfd8e2ffca73b512847179a8b403b2c970fc1689c03c34400ac68b70844e9838`, and `node-type.jar` from `65d01f24`, SHA-256 `5bdcefa5a0c3b041c6f20ff24fc56e6c6803b47cd721b522784ac2d72c348b92`. Later commits of the branch change tests and documents only. Between each match jar and its counterpart above only `UciApplication` differs. Parity and the screen were run again with them (`match-build/`): 31 of 31 bench positions are develop's with the key off, and all 1,070 screen positions give the same move, score, depth, line and node count as before, with both builds and both evaluators. The results above therefore hold for the match jars. The late quiet candidate uses the same develop jar.
 
 ## Proposed match registration
 
@@ -129,7 +131,7 @@ Both are in the evidence folder `vex-nnue-work/qualification-20261226/nodetype/`
 | Item | Value |
 |---|---|
 | Question | Is the rule stronger than develop at equal time with Empyrean I? |
-| New and old | NEW is the jar of this branch at `65d01f24`, which holds develop `63c497ad`, and is the first `-engine`. OLD is the jar of develop `63c497ad`. **Both SHA-256 values are open** and are added with the launch script, which pins them. A positive Elo means that the rule is stronger |
+| New and old | NEW is the jar of this branch at `65d01f24`, which holds develop `63c497ad`, and is the first `-engine`. OLD is the jar of develop `63c497ad`. The hashes are given above under the match jars, and the launch script pins them (`match-build/launch.ps1`). A positive Elo means that the rule is stronger |
 | Options | identical on both sides, no `-Dvex.off` on either. `Hash=16`, `EvalType=NNUE`, `StrictNnue=true`, `EvalFile` naming `empyrean-1.nnue` (hash above, network id `vex-own-1`), one thread, `--add-modules jdk.incubator.vector` |
 | Test | SPRT, elo0 = 0, elo1 = 10, alpha = beta = 0.05, bounds of the log likelihood ratio -2.944 and +2.944 |
 | Hypotheses | H0: the gain is 0 Elo. H1: the gain is 10 Elo |
@@ -144,7 +146,7 @@ Both are in the evidence folder `vex-nnue-work/qualification-20261226/nodetype/`
 
 | Parameter | Value |
 |---|---|
-| `-New`, `-Old` | the two jars above, paths and hashes open |
+| `-New`, `-Old` | `node-type.jar` and `develop-63c497ad.jar`, hashes above |
 | `-Elo0`, `-Elo1` | 0 and 10 |
 | `-Alpha`, `-Beta` | 0.05 and 0.05 |
 | `-TC` | `5+0.05` |
