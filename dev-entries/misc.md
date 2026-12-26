@@ -438,6 +438,32 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
 
+### [2026-12-26] #356 is amended: a finished fail high may select the move when the clock expires (#356, #591)
+
+**Built:** the amendment below, the branch brought onto develop `ae50e6bc`, one narrowing of the rule and the tests for its semantics. The record is `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`. No match was played.
+
+**Decisions Made:**
+
+- **The old rule.** #356 says: "Accept an aborted iteration's move only when its score is exact", its criterion is "A test pins that a bound result from an aborted iteration is never played", and its comment of 2026-12-03 reads "only an exact score, never a fail-high lower bound or a null-window result".
+- **The decision of the owner on 2026-12-26.** The ban on a fail high bound deciding the move is lifted, narrowly. A completed root pass that establishes a valid fail high lower bound may select the move when the clock expires, subject to verified root search semantics. Incomplete results and bounded scores are still never represented as exact evaluations, and arbitrary selection from interrupted searches is still not allowed.
+- **The new rule.** When an iteration of the first line is cut, a root move is played if it failed high in a finished pass of that depth and has not been searched to the end again. Its score is shown as a lower bound (`lowerbound` in UCI, `"bound": "lower"` in the REST stream).
+- **Its limits.** Not when the score of the fail high is a mate or tablebase score. Not when a move of the cut pass has already scored above the bound. Not when the move is the last depth's, which is played anyway. Nothing else of a cut pass is played unless its score is exact (#383). `-Dvex.failhighanswer=off` restores the old rule.
+- **The second limit is new with this entry.** The build played the failed move also when the cut pass had scored the last depth's move exactly above the bound. That choice does not follow from anything the search had established. It was so in 2 of the 658 cuts of the study (575 against 571 and 121 against 117), and in both the completed depth later chose the failed move, so the narrowing gives up two cases where the old choice held.
+- **#240** has the criterion "Aborted retries do not replace the last completed iteration". It is read the same way: nothing an aborted retry has found replaces it, unless exact, and the move of an earlier finished fail high pass may.
+- **Where the old wording is amended:** the Javadoc of the two functions in `Searcher.java`, the comments of the tests of #356 and #240, a line in the errata of `docs/architecture/research/2026-12-02-playing-strength-roadmap.md`, a paragraph in `docs/architecture/research/phase18-search-contract-qualification.md`, the record and the ledger. The changelog and release texts describe released versions and are not changed. No existing assertion was changed.
+- **Open, for the owner:** the decision names the clock. The rule as built also applies when a node limit or `stop` ends the search. A node limit is what the study, the replay and the tests use to cut deterministically, and `stop` is how a GUI ends an analysis. A registered match reaches the clock case only.
+
+**Broke / Fixed:** nothing broke. The narrowing was found by reading the code against the amended wording, pinned by the two cuts of the study and seen failing before the change.
+
+**Measurements:** candidate `89de1595` against develop `ae50e6bc`, WSL2 with no timing.
+
+- Replay of the study's 1,858 cuts: key off equals develop on all, the candidate differs only by a marked bound with another move (651 cuts), the 1,200 cuts outside the test set equal develop, 651 of 658 test cuts play the failing move. The narrowing changes 2 searches and #584 accounts for the other 5.
+- Fixed depth: the same node count on all 31 bench positions with and without the rule, with both evaluators.
+- Known mates at 1,000,000 nodes: 729 to 729 with Classical, 769 to 769 with Empyrean I.
+- 780 UCI searches at short and long budgets: one `bestmove` each, all legal, none after the clock, 11 bound answers.
+- Suites: engine-core 1,082 tests, engine-uci 178 and chess-engine-api 46, no failure.
+- A 2,000 game screen is written into the record as a proposal, seed 20261241, not approved.
+
 ### [2026-12-26] The answer after a fail high: studied, built on a branch, not played
 
 **Built:** on `feat/answer-after-fail-high`, a cut iteration plays a root move that failed high in an earlier pass of the same depth and was not searched to the end again. It goes ahead of the previous depth's move and of an exact score of another move in the cut pass, and not when its score is a mate or tablebase score. The score is reported as a lower bound in UCI and in the REST stream. `-Dvex.failhighanswer=off` restores develop. The record is `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`, with the study's tables and the replay table.
