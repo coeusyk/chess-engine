@@ -494,6 +494,26 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - At 10,000,000 nodes the rule still misses 4 of the 21 lost mates (`mates-516`, `mates-493`, `mates-750` with Classical, `mates-950` with Empyrean I), and develop still misses 1 of the 19 gained ones (`mates-75`).
 - Reported bench nodes at depth 13: +4.8 percent with Classical and -9.7 with Empyrean I, against +1.6 and -4.7 before the merge.
 
+### [2026-12-26] `go movetime 0` no longer ends the engine process
+
+**Built:** the UCI layer raises a `movetime` below 1 to 1 ms before it reaches `TimeManager`. Two new tests with six cases in `UciSearchLifecycleTest`.
+
+**Broke / Fixed:** `go movetime 0`, a negative value, and either of them with `ponder`, ended the process with exit status 1. `TimeManager.configureMovetime` rejects a time of zero or less (since `f549bdcf`), and `buildTimeManager` passed the parsed value through unchecked, on the command thread, so the exception left `main`. `go infinite` builds no time manager and was not affected, and neither was a position with fewer than two legal moves unless the search was a ponder search.
+
+**Decisions Made:**
+
+- **A value below the minimum is raised to it.** The UCI text defines `movetime x` as "search exactly x mseconds", gives no rule for an invalid value and requires a `bestmove` for every `go`. Vex already raises `depth 0` and `nodes 0` to 1 and clamps its numeric options, and a clock of zero or less already gives 1 ms. An unparsable or missing value still means 1,000 ms, unchanged.
+- **The check in `TimeManager` stays.** It states what the class accepts, and input from outside is checked where it enters. The other callers are the warm-up (a constant) and the REST analysis stream, which uses `movetime` only above zero and otherwise searches to the requested depth, so it was not affected.
+
+**Measurements:** 28 inputs, each in its own process followed by `isready` and `go depth 2`, on develop `ae50e6bc` and on the fix, Classical, WSL2.
+
+- On develop, 9 inputs with a `movetime` of zero or less ended the process. With the fix each answers one legal `bestmove`, then `readyok`, answers the later search and exits with status 0.
+- `wtime` and `btime` of zero or less, `movestogo 0`, a `movetime` that the move overhead uses up, and a missing or unparsable value were answered by both builds. `movestogo` is not read by the time control.
+- Before the fix, the cases `go movetime 0`, `go movetime -5`, and `go ponder movetime 0` released by `ponderhit` and by `stop` failed in the new tests. The first two got no `bestmove`, the last two no `readyok`.
+- `--bench` at depth 13 searches 4,387,839 nodes with both builds.
+- engine-core 1,063 tests and engine-uci 182 tests, 0 failures, 6 and 9 skipped.
+- Not changed: a budget of 1 ms often ends before depth 1 does, and the answer is then the first legal move. A `position` with a malformed FEN still ends the process (`InvalidFenException`). It is not a search command and was left for its own decision.
+
 ### [2026-12-26] `go movetime` uses its whole time
 
 **Built:** `TimeManager` ignores the stability scale while the budget is a fixed time for the move. `SearchTimeStats` records the scale that is in force instead of the one that was asked for, which is the same value for every clock search. Four new tests in `StabilityScaleTest`. `TimeManagerTest.shouldStopSoftRespectsStabilityScale` tested the scale with a fixed time and now uses a clock.

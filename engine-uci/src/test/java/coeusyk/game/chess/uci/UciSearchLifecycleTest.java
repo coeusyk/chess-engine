@@ -253,6 +253,44 @@ class UciSearchLifecycleTest {
         assertEquals(1, harness.bestmoveCount());
     }
 
+    /** A time of zero or less is the shortest possible search, not an end of the process. */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "go movetime 0",
+            "go movetime -5",
+            "go wtime 0 btime 0",
+            "go wtime 100 btime 100 movestogo 0"})
+    void aZeroOrNegativeTimeIsAnsweredAndTheEngineKeepsRunning(String go) throws Exception {
+        harness = UciHarness.start();
+        harness.send("position startpos");
+        harness.send(go);
+        assertTrue(isLegalFrom(START, harness.awaitLine(l -> l.startsWith("bestmove "), LONG)), go);
+        harness.barrier();
+        assertEquals(1, harness.bestmoveCount());
+
+        harness.send("go depth 2");
+        assertTrue(isLegalFrom(START, harness.awaitLine(l -> l.startsWith("bestmove "), LONG)));
+        harness.barrier();
+        assertEquals(2, harness.bestmoveCount());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ponderhit", "stop"})
+    void aPonderSearchWithZeroMovetimeIsHeldUntilReleased(String release) throws Exception {
+        harness = UciHarness.start();
+        harness.send("position startpos");
+        harness.send("go ponder movetime 0");
+        harness.barrier();
+        assertEquals(0, harness.bestmoveCount(), "a ponder search answered before " + release);
+
+        harness.send(release);
+        assertTrue(isLegalFrom(START, harness.awaitLine(l -> l.startsWith("bestmove "), LONG)));
+        harness.send("go depth 2");
+        assertTrue(isLegalFrom(START, harness.awaitLine(l -> l.startsWith("bestmove "), LONG)));
+        harness.barrier();
+        assertEquals(2, harness.bestmoveCount());
+    }
+
     /**
      * Waits until the worker reports it has finished searching and is holding its bestmove. Only then is "no bestmove
      * yet" a statement about a worker that is blocked, and not about one that has not got there. The isready round
