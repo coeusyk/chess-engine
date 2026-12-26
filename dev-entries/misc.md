@@ -438,6 +438,62 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
 
+### [2026-12-25] Late quiet pruning on the static value built behind `late_quiet_static`, screened and timed; not accepted, no match
+
+**Built:** at a node outside the principal variation, a quiet move that late move reductions would reduce is skipped before it is made when the static value plus 40 cp for each ply left after the reduction is not above alpha. Checking moves, killers, the table move, nodes in check, sides with only pawns, alpha at a mate or tablebase score and nodes whose searched moves are all mated are excluded. The key is `-Dvex.off=late_quiet_static`. The reduction is now computed in one place for the reduction and for the rule.
+
+**Decisions Made:**
+
+- **The margin of the review's patch is kept, with no other value tried.** It does not change the saving, but on the 14,678 audit records of the review it reduces skipped moves that raise alpha from 14 to 2 at depth 5 to 7 and from 10 to 1 at depth 8 and more. The counts are small.
+- **The `lmr` switch does not turn the rule off,** so that each key turns off one thing. With `lmr` off no reduction is taken, so the margin covers all of depth - 1 and the divisor of the reduction table does nothing.
+- **The margin has no floor of one ply,** although the reduced search keeps one. It is 0 where the reduction takes the whole depth. The reviewed and screened form is kept.
+- **Pawn pushes that the promotion extension would extend are skipped,** as late move pruning and futility already skip them.
+- **Nothing is removed.** Futility acts at depth 1 and 2 and this rule from depth 3. Late move pruning overlaps at depth 3 only and acts whatever the static value.
+- **Internal iterative reduction, built on another branch, acts on a large part of the same nodes.** Each is measured against develop, and their effects are not expected to add up.
+
+**Broke / Fixed:**
+
+- Two generated test positions for "one quiet defence" turned out to have a forced mate in two after the defence. The mate score was right and the fixtures were replaced.
+- With the guard against mated scores removed, only the gate test failed at `154b99d1`: the searches from real positions could not tell the two apart. The independent review called this a gap. A test through `alphaBeta` was added for it, on a position where the four pawn moves tried first allow a mate in one and White has only pawns. It passes in CI, and with the guard removed it fails: Classical reports being mated.
+- The engine-uci sweep that failed in CI on `75565210` was counted before anything was changed. On develop only 1 of its 30 cuts discards a first line, and 0 with this rule, so the fixture was thin by itself. A second position, chosen on develop by a rule fixed before the count, discards a first line in 6 cuts on both. It is added on `fix/multipv-cut-sweep` (`36b46e0e`), with every assertion and the first position kept.
+- CI found that `LMR_LOG_DIVISOR_X100` changed a search with `lmr` off, because the rule still read the reduction table. No reduction is taken then. Nothing changes with `lmr` on.
+- Three pins of the shape of the tree were recaptured: four of five node counts and two scores in `NodeCountRegressionTest`, one node count in `SearchSwitchEffectTest`, and `SearchRegressionTest` E5 from a2a6 to a2e2, which keeps rook and pawn against a bare king.
+
+**Measurements:** develop `722c336a`, WSL2, one thread per engine, shared host, no timing. Node counts and mates do not establish strength.
+
+- Key off: 31 of 31 bench positions at depth 13 give develop's lines with Classical and with Empyrean I. Key on: all 31 bench and 40 middlegame positions give the lines of a build of the review's patch, and of the instrumented prototype.
+- Search calls to the same depth, from that prototype: 0.85 and 0.86 of develop on the bench (total, Classical and Empyrean I; geometric mean of positions 0.90 and 0.88), 0.77 and 0.52 on the middlegame positions.
+- Reported nodes: 1.016 and 0.953 of develop on the bench, 0.931 and 0.915 on the middlegame positions.
+- Known mates of 1,050 at 1,000,000 nodes: 730 to 729 with Classical (10 lost, 9 gained, p = 1.0) and 771 to 771 with Empyrean I (11 and 11). No illegal move or engine error. Truncated mate lines number 162 and 161 with Classical and 188 and 188 with Empyrean I. No mate is claimed shorter than known that develop does not also claim. Classical newly misses `mates-287` and `mates-354`, both mate in 3 where develop itself reports mate in 4. Empyrean I misses no mate in 3 or less.
+- The two mates in 3 at 10,000,000 nodes, verified lines: `mates-287` mate in 4 at depth 7 with both builds, `mates-354` mate in 3 at depth 6 with the rule and mate in 4 at depth 5 on develop.
+- Time to depth 13 on a quiet native Windows host, 7 rounds with rotated order, rule over develop: 0.934 with Classical (0.917 to 0.947) and 0.860 with Empyrean I (0.844 to 0.874). Jar of `3bf982ed`. The time falls while reported nodes hardly change because the removed calls are mostly children that reverse futility pruning would have cut, which the node count never included: on the bench those returns fall by 4.0 million with Classical and 4.5 million with Empyrean I.
+- CI on `154b99d1`: 1,063 engine-core tests, 4 failures, 15 skipped, no mate assertion among them, engine-uci not reached.
+- CI on `75565210`: 1,065 engine-core tests, 0 failures, 15 skipped. 176 engine-uci tests, 1 failure: the 30 cuts of `UciInfoLineTest.multiPvKeepsEveryLineExceptADiscardedFirstOne` no longer discard a first line, while every assertion about the output passes. It is examined on `fix/multipv-cut-sweep` and not changed here. The widened test passes on develop and on this rule.
+- Final commit: the screened build's lines on the 31 bench and 40 middlegame positions, and develop's lines with the key off, with both evaluators. Affected engine-core tests 131 run, 0 failures, 10 skipped, and the search regression profile passes.
+- At 1,000,000 nodes on the 40 middlegame positions: mean depth 13.20 to 13.72 with Classical (deeper in 22, shallower in 6) and 12.88 to 13.38 with Empyrean I (18 and 5). The best move agrees with develop's at 20,000,000 nodes on 29 and 29 positions with Classical, and on 30 and 31 with Empyrean I, develop first.
+- Record: `docs/engineering/investigations/2026-12-26-late-quiet-static-pruning.md`.
+
+### [2026-12-26] Late quiet pruning taken onto the develop with #584 and #589, screened again, gain match registered
+
+**Built:** the merge of develop into `feat/late-quiet-static-pruning`, a new screen in the data folder of the record (`after-584/`) and a match registration in the record. The rule is unchanged.
+
+**Decisions Made:**
+
+- **The rule stays out of the second pass of #584.** It skips only after a move with a score above the mated range, and the best score of a node never falls, so such a node cannot claim to be mated. Its skips are not kept for the pass.
+- **No pin moved in the merge.** Node counts, best moves and mate assertions of both sides hold as they were.
+- **The timing of 0.934 and 0.860 stays with the old build.** The two jars of the match were timed again on the native host: 0.957 with Classical and 0.811 with Empyrean I.
+- **Single mates are listed beside the totals.** All 40 changed ones were searched again at 10,000,000 nodes, gained ones included, so that a late discovery and a lasting miss are told apart in both directions.
+- **The match is a proposal.** It needs the owner's approval by name.
+
+**Broke / Fixed:** the engine-uci sweep that failed on this branch passes with the second position of #589.
+
+**Measurements:** develop with #584 against the merged branch, one thread, WSL2. The timing above is native.
+
+- Key off: 31 of 31 bench positions identical with both evaluators.
+- Known mates at 1,000,000 nodes: 729 to 728 with Classical (10 lost, 9 gained) and 769 to 768 with Empyrean I (11 and 10). 40 of the 41 mates that changed before the merge change again.
+- At 10,000,000 nodes the rule still misses 4 of the 21 lost mates (`mates-516`, `mates-493`, `mates-750` with Classical, `mates-950` with Empyrean I), and develop still misses 1 of the 19 gained ones (`mates-75`).
+- Reported bench nodes at depth 13: +4.8 percent with Classical and -9.7 with Empyrean I, against +1.6 and -4.7 before the merge.
+
 ### [2026-12-26] `go movetime 0` no longer ends the engine process
 
 **Built:** the UCI layer raises a `movetime` below 1 to 1 ms before it reaches `TimeManager`. Two new tests with six cases in `UciSearchLifecycleTest`.

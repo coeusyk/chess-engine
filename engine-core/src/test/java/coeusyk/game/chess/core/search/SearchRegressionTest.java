@@ -372,7 +372,13 @@ class SearchRegressionTest {
             // Phase 21 PVS chooses Ra6 at depths 8 and 9 (scores +844/+876 versus +989/+1768
             // for Ra2-e2). Its depth-9 PV is truncated to this one legal move. At depth 10
             // the candidate returns to Ra2-e2, 44 cp below the control's Ke1-f1.
-            Arguments.of("E5",  E5_FEN,  "a2a6"),
+            // Late quiet pruning on the static value moves the depth-8 choice from a2a6 back to a2e2. a2e2 keeps the win: the
+            // black king on e7 touches neither the rook nor the pawn, so neither can be taken, and Black is not stalemated.
+            // White keeps a rook and a pawn against a bare king, and the rook stands behind the pawn and defends it when the
+            // king comes to e6.
+            // Probed after the move (Classical, Hash 64, one thread, 25 s): a mate in 9 for White at depth 14 with the
+            // rule and a mate in 8 at depth 13 on develop. After a2a6 neither reports a mate in that time (depth 18 and 15).
+            Arguments.of("E5",  E5_FEN,  "a2e2"),
             // E6: 8/8/8/5k2/1PP5/8/2K5/8 — Kc2+Pb4c4 vs Kf5. Both b4b5 and c4c5 advance
             //     connected pawns; BK on f5 is far from both.
             //     Updated 2026-04-03: SEE-based hanging-piece penalty (gain/4) causes a small

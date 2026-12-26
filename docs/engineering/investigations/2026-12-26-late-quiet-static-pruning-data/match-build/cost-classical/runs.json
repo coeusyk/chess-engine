@@ -1,0 +1,100 @@
+[
+  {
+    "pair": 1,
+    "variant": "develop-e97c10de",
+    "nodes": 4387839,
+    "time_ms": 9036,
+    "nps": 485595
+  },
+  {
+    "pair": 1,
+    "variant": "late-quiet",
+    "nodes": 4598870,
+    "time_ms": 8666,
+    "nps": 530679
+  },
+  {
+    "pair": 2,
+    "variant": "late-quiet",
+    "nodes": 4598870,
+    "time_ms": 8608,
+    "nps": 534255
+  },
+  {
+    "pair": 2,
+    "variant": "develop-e97c10de",
+    "nodes": 4387839,
+    "time_ms": 9025,
+    "nps": 486187
+  },
+  {
+    "pair": 3,
+    "variant": "develop-e97c10de",
+    "nodes": 4387839,
+    "time_ms": 8984,
+    "nps": 488405
+  },
+  {
+    "pair": 3,
+    "variant": "late-quiet",
+    "nodes": 4598870,
+    "time_ms": 8583,
+    "nps": 535811
+  },
+  {
+    "pair": 4,
+    "variant": "late-quiet",
+    "nodes": 4598870,
+    "time_ms": 8715,
+    "nps": 527695
+  },
+  {
+    "pair": 4,
+    "variant": "develop-e97c10de",
+    "nodes": 4387839,
+    "time_ms": 9103,
+    "nps": 482021
+  },
+  {
+    "pair": 5,
+    "variant": "develop-e97c10de",
+    "nodes": 4387839,
+    "time_ms": 9034,
+    "nps": 485702
+  },
+  {
+    "pair": 5,
+    "variant": "late-quiet",
+    "nodes": 4598870,
+    "time_ms": 8590,
+    "nps": 535374
+  },
+  {
+    "pair": 6,
+    "variant": "late-quiet",
+    "nodes": 4598870,
+    "time_ms": 8580,
+    "nps": 535998
+  },
+  {
+    "pair": 6,
+    "variant": "develop-e97c10de",
+    "nodes": 4387839,
+    "time_ms": 8967,
+    "nps": 489331
+  },
+  {
+    "pair": 7,
+    "variant": "develop-e97c10de",
+    "nodes": 4387839,
+    "time_ms": 8991,
+    "nps": 488025
+  },
+  {
+    "pair": 7,
+    "variant": "late-quiet",
+    "nodes": 4598870,
+    "time_ms": 8605,
+    "nps": 534441
+  }
+]
