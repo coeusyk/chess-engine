@@ -440,7 +440,7 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 
 ### [2026-12-26] #356 is amended: a finished fail high may select the move when the clock expires (#356, #591)
 
-**Built:** the amendment below, the branch brought onto develop `ae50e6bc`, one narrowing of the rule and the tests for its semantics. The record is `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`. No match was played.
+**Built:** the amendment below, the branch brought onto develop `ae50e6bc` and then `63c497ad`, one narrowing of the rule, a mark for the bound in `SearchResult` and in the SMP diagnostics, and the tests for its semantics. The record is `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`. No match was played.
 
 **Decisions Made:**
 
@@ -449,9 +449,10 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - **The new rule.** When an iteration of the first line is cut, a root move is played if it failed high in a finished pass of that depth and has not been searched to the end again. Its score is shown as a lower bound (`lowerbound` in UCI, `"bound": "lower"` in the REST stream).
 - **Its limits.** Not when the score of the fail high is a mate or tablebase score. Not when a move of the cut pass has already scored above the bound. Not when the move is the last depth's, which is played anyway. Nothing else of a cut pass is played unless its score is exact (#383). `-Dvex.failhighanswer=off` restores the old rule.
 - **The second limit is new with this entry.** The build played the failed move also when the cut pass had scored the last depth's move exactly above the bound. That choice does not follow from anything the search had established. It was so in 2 of the 658 cuts of the study (575 against 571 and 121 against 117), and in both the completed depth later chose the failed move, so the narrowing gives up two cases where the old choice held.
+- **A bound is marked wherever its score is carried.** The first form left `SearchResult.scoreCp` and the SMP diagnostic line unmarked. Both now say that the score is a lower bound (`SearchResult.lowerBound`, `main_score_lowerbound`). No reader took the bound for an exact score in a way that changed anything: the `go mate` hold asks only for a mate, and every other reader searches to a depth, which is never cut. `tools/uci_driver.py` drops bound lines, and no caller of it can cut a Vex search, so it is unchanged.
 - **#240** has the criterion "Aborted retries do not replace the last completed iteration". It is read the same way: nothing an aborted retry has found replaces it, unless exact, and the move of an earlier finished fail high pass may.
 - **Where the old wording is amended:** the Javadoc of the two functions in `Searcher.java`, the comments of the tests of #356 and #240, a line in the errata of `docs/architecture/research/2026-12-02-playing-strength-roadmap.md`, a paragraph in `docs/architecture/research/phase18-search-contract-qualification.md`, the record and the ledger. The changelog and release texts describe released versions and are not changed. No existing assertion was changed.
-- **Open, for the owner:** the decision names the clock. The rule as built also applies when a node limit or `stop` ends the search. A node limit is what the study, the replay and the tests use to cut deterministically, and `stop` is how a GUI ends an analysis. A registered match reaches the clock case only.
+- **Open, for the owner:** the decision names the clock. The rule as built also applies when a node limit or `stop` ends the search. A node limit is what the study, the replay and the tests use to cut deterministically, and `stop` is how a GUI ends an analysis. A registered match reaches the clock case only. The question whether the rule is to act on the clock only has been put to the owner, and the behaviour is unchanged until it is answered.
 
 **Broke / Fixed:** nothing broke. The narrowing was found by reading the code against the amended wording, pinned by the two cuts of the study and seen failing before the change.
 
@@ -462,7 +463,8 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Known mates at 1,000,000 nodes: 729 to 729 with Classical, 769 to 769 with Empyrean I.
 - 780 UCI searches at short and long budgets: one `bestmove` each, all legal, none after the clock, 11 bound answers.
 - Suites: engine-core 1,082 tests, engine-uci 178 and chess-engine-api 46, no failure.
-- A 2,000 game screen is written into the record as a proposal, seed 20261241, not approved.
+- After the mark and the merge of `63c497ad` (`82ac52cb`): engine-core 1,082 tests, engine-uci 185 and chess-engine-api 46 without a failure, bench nodes equal to develop on every position, the key on replay unchanged line for line.
+- A 2,000 game screen is written into the record as a proposal, seed 20261241, not approved. A void screen has no result whatever its score, and it is repeated only with the owner's word, from the first game under the same registration. The jars are built and hashed for the launch.
 
 ### [2026-12-26] The answer after a fail high: studied, built on a branch, not played
 

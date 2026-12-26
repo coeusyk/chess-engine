@@ -56,7 +56,9 @@ This applies only where the played move differs from develop's.
 |---|---|
 | UCI `bestmove` | `m`. The ponder move is the second move of the failed pass's line. That line comes from a node that failed low: its moves are legal, but it is not a principal variation |
 | UCI info line | Depth of the cut iteration, `score cp N lowerbound`, the line. Cute Chess 1.5.1 reads a bound as an exact score, so a PGN and score adjudication see `N` |
-| `go mate` hold, time and SMP diagnostics | `SearchResult.scoreCp` holds `N`. A mate score never gets there. The diagnostics print it on stderr without a mark |
+| `SearchResult` of the search | `scoreCp` holds `N` and `lowerBound` is true (mark added on 2026-12-26) |
+| `go mate` hold | Reads `scoreCp` for a mate within the limit. A bound is never a mate score, so it cannot satisfy the hold |
+| SMP diagnostics on stderr | `main_score_cp=N main_score_lowerbound=true` (mark added on 2026-12-26). The time diagnostics print no score |
 | REST analysis stream | The info event marks the bound. It is reached only with `movetime`. The `bestmove` event has no score |
 | REST evaluate | Not reached: it searches to a depth, and a cancelled search is reported as an error |
 | Self-play data and diversity selection | Use completed iterations only, so the line never becomes a sample |
@@ -160,7 +162,7 @@ An independent review of this section (Gemini Helium, high effort) agreed with t
 
 The owner lifted the ban of #356 narrowly on 2026-12-26: a completed root pass that establishes a valid fail high lower bound may select the move when the clock expires, subject to verified root search semantics, and no bounded or unfinished result is shown as exact. The old wording, the new rule and its limits are in the entry "#356 is amended" in [dev-entries/misc.md](../../../dev-entries/misc.md). The decision names the clock. The rule as built also applies to a cut by a node limit or `stop`, and whether that is covered is open.
 
-The branch was merged with develop `ae50e6bc`, which has #584, #585, #586, #589 and #590. The engine code merged without a textual conflict. #584 changes the trees of nodes that would claim to be mated, below the root only, so some cuts of the study fall differently. #590 lets `go movetime` use its whole time, so such a search is now cut more often and the rule decides more often there. #589 is a test, and #585 and #586 are documents.
+The branch was merged with develop `ae50e6bc`, which has #584, #585, #586, #589 and #590. The engine code merged without a textual conflict. #584 changes the trees of nodes that would claim to be mated, below the root only, so some cuts of the study fall differently. #590 lets `go movetime` use its whole time, so such a search is now cut more often and the rule decides more often there. #589 is a test, and #585 and #586 are documents. Develop `63c497ad` (#592) was merged afterwards: it raises `go movetime 0` to 1 ms instead of ending the process, and such a search ends before an aspiration window is used, so the rule does not reach it.
 
 ### One narrowing
 
@@ -178,10 +180,25 @@ The build also played `m` when the cut pass had already scored another move exac
 | A higher score or a mate in the cut pass | The cut pass keeps its answer | `aBoundDoesNotOutrankAHigherScoreOfTheCutPass`, `aHigherExactScoreOfTheLastDepthsMoveIsKept`, `aMateFoundByTheCutPassIsNotPassedOverForTheBound` |
 | MultiPV, `searchmoves`, threads, ponder | First line only. `m` comes from the filtered root list. Only the main thread answers, and helper results reach diagnostics alone. A ponder search is a clock search after `ponderhit` | behaviour check below, earlier UCI runs |
 | The line | Starts with the answer and is legal. The second move, the ponder move, comes from a node that failed low: legal, not a best reply | replay, behaviour check |
-| Shown as a bound | `lowerbound` in UCI, `"bound": "lower"` in the REST stream. `SearchResult` has no mark: of a cut search its score is read by the `go mate` hold, which a score that is no mate cannot satisfy, and by the diagnostics on stderr, which print it unmarked | `UciInfoLineTest`, `ApiCorrectnessTest` |
+| Never shown as exact | `lowerbound` in UCI, `"bound": "lower"` in the REST stream, `SearchResult.lowerBound`, and `main_score_lowerbound` in the SMP diagnostics. The other readers of `SearchResult.scoreCp` cannot meet a bound ([below](#who-can-take-the-bound-for-a-score)) | `UciInfoLineTest`, `ApiCorrectnessTest`, `FailHighAnswerTest`, `theBestmoveDiagnosticMarksAScoreThatIsOnlyALowerBound` |
 | State after a cut | Board, evaluator, history and table are as without the rule | `theRuleChangesNoSearchState`, second check |
 
 Each new condition was checked against its test: without the narrowing three tests fail, keeping the first of two fail highs fails one, and never forgetting a searched move fails three.
+
+### Who can take the bound for a score
+
+Every reader of `SearchResult.scoreCp` in the repository was checked. Only a search that is cut can carry a bound.
+
+| Reader | Can it meet one |
+|---|---|
+| UCI `go mate` hold | Meets it and is unaffected: it asks for a mate within the limit |
+| UCI SMP diagnostics | Meets it and marks it |
+| REST evaluate | No. It searches to a depth, and a search that a newer request cuts is answered with an error before the score is read |
+| Eligibility smoke, bench, `Phase21ControlHarness`, `Phase21DecisionTrace`, `ReleaseComparisonHarness` | No. Fixed depth searches without a stop |
+| Self-play | Reads completed iterations only |
+| `Replay.java` of this record | Cuts by nodes and records the mark of the info line beside the score |
+
+`tools/uci_driver.py` reads UCI output and not this record. It drops lines marked `lowerbound`, so a caller that cuts a Vex search by nodes would pair `bestmove m` with the score of the previous depth. No caller can meet that: the two that run Vex, `warm_tt_sequence.py` and `reference_label_audit.py`, search to a depth, and the callers with a node budget label positions with Stockfish. It is not changed.
 
 ### Where the move that failed high is not the better one
 
@@ -217,6 +234,7 @@ The replay harness of the study was run again on its 1,858 cuts, develop `ae50e6
 - **Real clock behaviour.** 780 UCI searches on 60 positions with Empyrean I (clock 20 ms to 6 s, movetime 1 to 700 ms, nodes, `go infinite` and `go ponder`), on a shared host: exactly one `bestmove` each, no illegal move or ponder move, no answer after the clock it had, 11 answers with a bound. No timing is reported from it.
 - **Suites.** engine-core 1,082 tests, engine-uci 178 and chess-engine-api 46, no failure, 6 and 9 skipped in the first two.
 - **Known mates.** 1,050 known mates among the 1,070 positions at 1,000,000 nodes, develop `ae50e6bc` against the candidate: 729 to 729 with Classical and 769 to 769 with Empyrean I, none lost or gained, no error, illegal move or wrong mate line. The best move differs in 18 and 16 positions, which is no finding in either direction.
+- **After the mark in `SearchResult` and develop `63c497ad` (`82ac52cb`).** engine-core 1,082 tests, engine-uci 185 and chess-engine-api 46, no failure. The bench node counts equal those of develop `63c497ad` on all 31 positions with both evaluators, and the key on replay of the 1,858 cuts gives the same output line for line as before the mark. The replay against develop, the known mates and the behaviour check above were not repeated.
 - **Not run again.** The native time to depth gate passed on the first form (above). The trees of an uncut search are unchanged, as the node counts show. The study and the Stockfish grades are of develop `722c336a`.
 
 ## Match: proposed registration, not approved
@@ -229,18 +247,19 @@ The change refines an accepted one (#383) and the expected effect is small, so k
 |---|---|
 | Question | Does the change cause a large loss of strength when both sides use Empyrean I? Nothing is claimed about a gain |
 | Kind | 2, bounded screen, fixed count, no stopping rule, no `-sprt` group |
-| NEW / OLD | candidate jar from `89de1595` / develop jar from `ae50e6bc`. A positive Elo means that the change is stronger |
+| NEW / OLD | candidate jar from `82ac52cb` / develop jar from `63c497ad`. A positive Elo means that the change is stronger |
 | Games | 2,000, that is 1,000 opening pairs. No extension, no second seed, no interim reading |
 | Pass rule | FAIL if the Elo estimate is below -1.645 standard errors, the standard error taken from the opening pairs. With the 5.6 of the #584 screen with Empyrean I the threshold is near -9.2. `pair_screen.py` of the data folder of the mate verification record computes it, unchanged |
 | Reading | PASS: no large regression was detected. It is not proof of non-regression, neutrality or a gain. FAIL: evidence of harm at that threshold, and the change is held until the owner decides |
 | Evaluator | `EvalType=NNUE`, `StrictNnue=true`, `empyrean-1.nnue`, SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`, on both sides |
 | Setting | 5+0.05, concurrency 6, one thread, Hash 16, native Windows |
 | Openings | `noob_3moves.epd`, SHA-256 `2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347`, random order, seed `20261241`. No ref of the repository and no run folder beside it on the development computer uses the seed. The run folders of the match host are searched before launch |
-| Hashes | built on WSL2: NEW `4eceba9ed234e41edec40786b6e50725b9ab5c8477283ccf257b7eb8b7ed173f`, OLD `a262d6984fc43756bebcf79cbf052c3bc2dec373729b3f2d6d193305019dbfd1`. A jar built on the match host is hashed again and its bench node counts are compared |
+| Hashes | not fixed here. Both jars are built for the launch, their SHA-256 values go into the launch note, and their bench node counts are compared (4,387,839 with Classical and 4,660,948 with Empyrean I on both) |
 | Host | exclusive reservation, no other match, mean CPU at most 15 percent and at least 8,192 MiB available at the start, memory recorded during the match |
 | Prediction | an estimate that cannot be told from 0 |
 | Void when | the validator does not report `COMPLETE_CAP`, a hash differs from the prepared record, or one side loses more than 5 games on time |
-| Before it | the owner's approval. Develop still at `ae50e6bc`, otherwise both jars are rebuilt and this table is updated first |
+| A void screen | has no result, whatever its score: no verdict is read from it and none of its games is counted. It is repeated only with the owner's word, from the first game, under this same registration |
+| Before it | the owner's approval. Develop still at `63c497ad`, otherwise both jars are rebuilt and this table is updated first |
 
 **Error rates of the pass rule**, from the normal approximation. The chance to FAIL by the true difference in Elo, for a standard error of 5.6 (and of 6.2, the figure of earlier screens):
 
@@ -254,7 +273,7 @@ The commands follow those of the mate verification record. `$Q` is a new run fol
 
 ```powershell
 if (Test-Path "$Q\match.pgn") { throw 'Cute Chess appends to an old PGN. Use a new run folder' }
-$common = @('--new', "$Q\fail-high.jar", '--old', "$Q\develop-ae50e6bc.jar", '--games', '2000', '--seed', '20261241',
+$common = @('--new', "$Q\fail-high.jar", '--old', "$Q\develop-63c497ad.jar", '--games', '2000', '--seed', '20261241',
   '--tc', '5+0.05', '--concurrency', '6', '--engine-threads', '1',
   '--openings-file', 'tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/noob_3moves.epd', '--opening-order', 'random',
   '--log-path', "$Q\match.log", '--pgn-path', "$Q\match.pgn")
