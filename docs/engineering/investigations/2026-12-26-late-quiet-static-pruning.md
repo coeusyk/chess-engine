@@ -172,6 +172,15 @@ The screen above therefore holds for the jar of the match. Against the older pai
 
 An independent review (Gemini Helium, high effort) of the merge, of this section up to here and of the registration found nothing blocking. It tried to refute that a node which skipped by this rule cannot claim to be mated, and confirmed it. Two wording points of the registration are taken in. The cost of the match build came after it.
 
+### Again after `go movetime 0` was fixed
+
+Develop then took #592, which answers `go movetime 0` instead of ending the process. The registration asks for a new build, parity and screen whenever engine code moves, so all three were done (`match-build-2/`).
+
+- Only `UciApplication` differs between each new jar and the one it replaces. The change is in the reading of a `movetime` below 1, which no match on a clock sends.
+- With the key off, 31 of 31 bench positions are develop's with each evaluator.
+- All 1,070 screen positions give the same move, score, depth, line and node count as before, with both builds and both evaluators. The 728 and 768 known mates and every statement on single mates above hold for the new jars.
+- The native timing above was measured with the earlier pair and was not repeated.
+
 ## Review and CI
 
 This section describes the branch before the merge of develop.
@@ -217,7 +226,7 @@ After the host was free the affected engine-core tests were repeated (131 run, 0
 | Item | Value |
 |---|---|
 | Question | Is the rule stronger than develop at equal time with Empyrean I? |
-| New and old | NEW is `late-quiet.jar`, the first `-engine`, built from `a9136552` of this branch, SHA-256 `3a3ebceafba9d213c2f71f9b289e4c0d10a7c1cdcc27345a6a3f718d02918c40`. OLD is `develop-e97c10de.jar`, SHA-256 `75f248dfefaf7c23e25a24a5b8008b788007a42e892cee9a5afed5ae29d9b6b6`, the engine of develop `ae50e6bc`. A positive Elo means that the rule is stronger. The launch script pins both hashes (`match-build/launch.ps1`) |
+| New and old | NEW is `late-quiet-2.jar`, the first `-engine`, built from `7f176089` of this branch, SHA-256 `7ba35d61e8290be4b023c24939cad93fc5771867df2fa907672b62c9fc6ee509`. OLD is `develop-63c497ad.jar`, SHA-256 `cfd8e2ffca73b512847179a8b403b2c970fc1689c03c34400ac68b70844e9838`, the engine of develop `63c497ad`. Both replace the pair of `ae50e6bc` by the rule for a moved develop below. A positive Elo means that the rule is stronger. The launch script pins both hashes (`match-build/launch.ps1`) |
 | Options | identical on both sides, no `-Dvex.off` on either. `EvalType=NNUE`, `StrictNnue=true`, `empyrean-1.nnue` with SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`, `--add-modules jdk.incubator.vector` |
 | Test | SPRT, elo0 = 0, elo1 = 10, alpha = beta = 0.05, bounds of the log likelihood ratio -2.944 and +2.944 |
 | Hypotheses | H0: the gain is 0 Elo. H1: the gain is 10 Elo |
