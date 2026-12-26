@@ -454,7 +454,22 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 
 - Answers before 1,900 ms: 10 of 31 with develop, the earliest after 1,640 ms, and 0 of 31 with the fix, where every answer took 1,970 or 1,971 ms.
 - `--bench` at depth 13 searches 4,393,349 nodes with both.
-- Not measured: strength at a fixed time per move. Games on a clock are not affected.
+
+A second session on 2026-12-26 had the host to itself, with develop after #584 against the fix, 201 searches per build at budgets from 50 to 10,000 ms, both builds in turn:
+
+| | Develop | Fix |
+|---|---|---|
+| Answers more than 3 percent before the usable time | 58 of 201, the earliest after 75 percent of it | 0 |
+| Latest answer, compared with the budget | 28.9 ms before it | 29.2 ms before it |
+| Empyrean I, 100 and 1,000 ms | 14 of 46 early | 0 |
+| Ponder with a fixed time, counted from `ponderhit` | 2 of 12 early | 0 |
+
+- A move overhead of 0 and 200 ms and four threads give the same picture. With an overhead of 0 the answers come up to 0.6 ms after the budget. `stop` is answered in 0.3 ms or less.
+- The first search of a new process also stays inside its budget (31 to 150 ms, five processes each). At 31 ms it answers with the first legal move, since 1 ms is left after the overhead.
+- `go wtime 20000 btime 20000 winc 200 binc 200` gives the same move and depth in 31 of 31 positions. A run on a clock that counts nodes gives the same limits, scale and depths in 310 clock searches.
+- The recovered time changed 3 of 201 moves and added a completed depth in 14 searches (one was shallower). That is no measurement of strength.
+- The defect is in v0.7.0 to v0.9.0. It became reachable with #356. All matches on record since then used a clock and are not affected. The manual games of 2026-12-05 at 15 seconds per move are, and carry a note.
+- Not measured: strength at a fixed time per move. Not changed: `go movetime 0` ends the engine process, as on develop.
 
 ### [2026-12-26] Aimed computation on disputed moves (#581): the decision rule was not met
 
