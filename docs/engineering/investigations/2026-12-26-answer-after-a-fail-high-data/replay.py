@@ -83,6 +83,9 @@ def compare():
     for name, side in (("develop", develop), ("on", on), ("off", off)):
         print(f"{name}: {len(everything)} searches, reported line wrong in "
               f"{collections.Counter(side[k]['report'] for k in everything if side[k]['report'] != 'ok') or 0}")
+    first = outputs("on-v1")  # the build before the narrowing: the played move must be the same everywhere
+    print(f"candidate plays the move of its first form in {sum(on[k]['move'] == first[k]['move'] for k in everything)}"
+          f"/{len(everything)}")
     changed = [k for k in sample if any(on[k][f] != develop[k][f] for f in fields)]
     gap = sorted(on[k]["score"] - develop[k]["score"] for k in changed)
     if changed:

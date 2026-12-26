@@ -66,7 +66,7 @@ classical	classical-168	22000		e8g8	e8g8	e8g8	0	50	50	rnbqk2r/pp3pb1/4p1pn/2p1P2
 classical	classical-169	10000	f3e5	a1e1	f3e5	a1e1	1	41	51	r1b3k1/1pp1qpp1/p4n1p/3p4/3P4/P1PB1NPP/1P1Q2P1/R5K1 w - - 1 16
 classical	classical-17	75000		c6c5	c6c5	c6c5	0	-24	-24	rnbqkbnr/pp3ppp/2p1p3/3p4/P2P4/2P3P1/1P2PP1P/RNBQKBNR b KQkq - 0 1
 classical	classical-171	160000		a6f6	a6f6	a6f6	0	42	42	6k1/5p2/r7/1p2r3/8/1PPQ2K1/8/8 b - - 1 36
-classical	classical-172	330000		g3f2	g3f2	g3f2	1	941	991	2b5/3P2k1/p1P5/6q1/2Bp4/3P2p1/5Q2/6K1 b - - 0 40
+classical	classical-172	330000		g3f2	g3f2	g3f2	0	941	941	2b5/3P2k1/p1P5/6q1/2Bp4/3P2p1/5Q2/6K1 b - - 0 40
 classical	classical-175	110000		f8e8	f8e8	f8e8	0	-12	-12	3r1rk1/1p3pp1/p4q1p/2pB4/4QPb1/1P2P3/P2P2PP/4RRK1 b - - 3 18
 classical	classical-176	240000		f3d2	f3d2	f3d2	0	-44	-44	3rr1k1/1p1b1pb1/p5pp/3nP3/3PN3/q4NPP/4Q1BK/4RR2 w - - 3 26
 classical	classical-177	10000	a1a2	e3c4	a1a2	e3c4	1	-10	15	3rr3/1p3ppk/7p/p4P2/P2B1nP1/1PP1N2P/5P1K/R7 w - - 7 26
@@ -79,7 +79,7 @@ classical	classical-184	15000	d4e5	d2f3	d4e5	d2f3	1	-125	-64	4r1k1/2q3bp/r5p1/Pp
 classical	classical-184	160000		d4e5	d4e5	d4e5	0	-53	-53	4r1k1/2q3bp/r5p1/Pp1npp2/2pP4/2P5/1BQN1PPP/R3R1K1 w - - 0 21
 classical	classical-185	110000		g1h2	g1h2	g1h2	0	-67	-67	5bk1/5p2/1r1n1np1/7p/RN1pp3/3P2PP/3B1PB1/6K1 w - - 2 42
 classical	classical-186	160000		e7e4	e7e4	e7e4	0	327	327	6k1/2p1r2p/1p6/7P/1R2BB2/8/2P4K/4r3 b - - 0 33
-classical	classical-189	22000		e6d5	e6d5	e6d5	1	194	219	5k2/6pp/4p3/1p1PP3/p1p4P/P5P1/1P6/6K1 b - - 0 29
+classical	classical-189	22000		e6d5	e6d5	e6d5	0	194	194	5k2/6pp/4p3/1p1PP3/p1p4P/P5P1/1P6/6K1 b - - 0 29
 classical	classical-189	50000	b5b4	e6d5	b5b4	e6d5	1	242	244	5k2/6pp/4p3/1p1PP3/p1p4P/P5P1/1P6/6K1 b - - 0 29
 classical	classical-189	75000	b5b4	e6d5	b5b4	e6d5	1	242	244	5k2/6pp/4p3/1p1PP3/p1p4P/P5P1/1P6/6K1 b - - 0 29
 classical	classical-189	240000	b5b4	e6d5	b5b4	e6d5	1	257	292	5k2/6pp/4p3/1p1PP3/p1p4P/P5P1/1P6/6K1 b - - 0 29
@@ -104,7 +104,7 @@ classical	classical-21	15000	f4e3	a6a4	f4e3	a6a4	1	341	382	5r2/P3b2k/RNp1P3/2p2r
 classical	classical-21	75000		a7a8q	a7a8q	a7a8q	0	425	425	5r2/P3b2k/RNp1P3/2p2r2/5B2/1P3P2/5K2/8 w - - 5 71
 classical	classical-21	330000	f4b8	a7a8q	f4b8	a7a8q	1	428	475	5r2/P3b2k/RNp1P3/2p2r2/5B2/1P3P2/5K2/8 w - - 5 71
 classical	classical-211	50000		e7f5	e7f5	e7f5	0	0	0	8/4Nbk1/3R1p2/6p1/4P1p1/2K3P1/8/r7 w - - 12 53
-classical	classical-213	33000		c8b8	c8b8	c8b8	1	-99	-74	2k1r2r/p1q3p1/Q1p1bp2/p2p4/P2P4/1NP2PPp/1P5P/R3R1K1 b - - 3 23
+classical	classical-213	33000		c8b8	c8b8	c8b8	0	-99	-99	2k1r2r/p1q3p1/Q1p1bp2/p2p4/P2P4/1NP2PPp/1P5P/R3R1K1 b - - 3 23
 classical	classical-214	33000	d3e2	c6e5	d3e2	c6e5	1	373	398	r3q1k1/3r4/2Nnpbp1/7p/P2p1P1P/1P1Q1NP1/3P2K1/2R1R3 w - - 5 29
 classical	classical-214	160000		f3e5	f3e5	f3e5	0	315	315	r3q1k1/3r4/2Nnpbp1/7p/P2p1P1P/1P1Q1NP1/3P2K1/2R1R3 w - - 5 29
 classical	classical-214	330000	b3b4	d3e2	b3b4	d3e2	1	328	353	r3q1k1/3r4/2Nnpbp1/7p/P2p1P1P/1P1Q1NP1/3P2K1/2R1R3 w - - 5 29
@@ -121,7 +121,7 @@ classical	classical-225	33000		e1g1	e1g1	e1g1	0	-60	-60	r1bq1rk1/pp1pppbp/5np1/2
 classical	classical-225	110000		e1g1	e1g1	e1g1	0	-63	-63	r1bq1rk1/pp1pppbp/5np1/2p5/6P1/P1NP1Q1P/1PP2PB1/R1B1K2R w KQ - 3 8
 classical	classical-229	15000		d8d7	d8d7	d8d7	0	-25	-25	r2qr1k1/pp3pb1/2n3pp/2pNp3/2P3b1/P2P1NP1/4PPBP/1R1QR1K1 b - - 1 13
 classical	classical-23	33000		a3b4	a3b4	a3b4	0	457	457	8/8/7B/1p5b/pP1p4/k2K4/8/8 b - - 1 79
-classical	classical-23	160000		a3b4	a3b4	a3b4	1	480	505	8/8/7B/1p5b/pP1p4/k2K4/8/8 b - - 1 79
+classical	classical-23	160000		a3b4	a3b4	a3b4	0	480	480	8/8/7B/1p5b/pP1p4/k2K4/8/8 b - - 1 79
 classical	classical-231	22000		g2h3	g2h3	g2h3	0	-260	-260	1kr5/1p3pp1/p2P4/3NP2p/7P/5RP1/2r3K1/8 w - - 1 31
 classical	classical-231	330000		f3f2	f3f2	f3f2	0	-268	-268	1kr5/1p3pp1/p2P4/3NP2p/7P/5RP1/2r3K1/8 w - - 1 31
 classical	classical-232	22000		d7d8	d7d8	d7d8	0	255	255	8/3K1q1k/1P1QN1p1/7n/8/8/8/8 w - - 7 66
@@ -139,13 +139,13 @@ classical	classical-247	75000		f5f6	f5f6	f5f6	0	-15	-15	8/1p6/p7/2P2K2/bP1k4/8/8
 classical	classical-247	110000		f5f6	f5f6	f5f6	0	-16	-16	8/1p6/p7/2P2K2/bP1k4/8/8/4B3 w - - 44 89
 classical	classical-25	15000		g7e7	g7e7	g7e7	0	0	0	3Q4/6q1/5kp1/2bB3p/2Pp3P/4p1P1/5PK1/8 b - - 9 61
 classical	classical-253	33000		d4c5	d4c5	d4c5	0	-18	-18	rr4k1/1bqn1pp1/4pn1p/2pp4/P2P4/R3PNP1/2QN1PBP/1R4K1 w - - 0 16
-classical	classical-253	75000		d4c5	d4c5	d4c5	1	-39	-14	rr4k1/1bqn1pp1/4pn1p/2pp4/P2P4/R3PNP1/2QN1PBP/1R4K1 w - - 0 16
+classical	classical-253	75000		d4c5	d4c5	d4c5	0	-39	-39	rr4k1/1bqn1pp1/4pn1p/2pp4/P2P4/R3PNP1/2QN1PBP/1R4K1 w - - 0 16
 classical	classical-254	10000		e6c8	e6c8	e6c8	0	188	188	8/p7/Pk2bp2/2p5/4p1p1/2K1P1Pp/4BP1P/8 b - - 1 45
 classical	classical-254	50000		f6f5	f6f5	f6f5	0	158	158	8/p7/Pk2bp2/2p5/4p1p1/2K1P1Pp/4BP1P/8 b - - 1 45
 classical	classical-254	330000	c5c4	f6f5	c5c4	f6f5	1	166	179	8/p7/Pk2bp2/2p5/4p1p1/2K1P1Pp/4BP1P/8 b - - 1 45
 classical	classical-255	10000		d2c4	d2c4	d2c4	0	45	45	r1b1r1k1/1pq1bppp/n1pp1n2/p3p3/4P3/1PPP1N2/PBQNBPPP/R4RK1 w - - 11 8
 classical	classical-258	330000		d3c2	d3c2	d3c2	0	35	35	r1bq1rk1/1p3ppp/p1n1pb2/3n4/3P4/P1NB1N2/1P3PPP/R1BQR1K1 w - - 6 9
-classical	classical-26	240000		c8c7	c8c7	c8c7	1	376	426	2k5/4b2R/2P5/8/2K4p/8/4r3/8 b - - 5 79
+classical	classical-26	240000		c8c7	c8c7	c8c7	0	376	376	2k5/4b2R/2P5/8/2K4p/8/4r3/8 b - - 5 79
 classical	classical-260	33000		d4c5	d4c5	d4c5	0	137	137	3r2k1/p2bppb1/P4npp/2r5/3P4/4PN1P/3NBPP1/1R4K1 w - - 0 24
 classical	classical-262	330000		a7a5	a7a5	a7a5	0	-1	-1	rnbqr1k1/p1p2pb1/1p1p1npp/4p3/3PP2B/2PB1N2/PP3PPP/RN1QR1K1 b - - 1 7
 classical	classical-263	75000		e8e7	e8e7	e8e7	0	36	36	4R3/6k1/p2r4/1p3K2/1P6/P7/8/8 w - - 1 62
@@ -163,7 +163,7 @@ classical	classical-279	10000		g5d2	g5d2	g5d2	0	95	95	r2qnrk1/1b4bp/1p1p1pp1/pNn
 classical	classical-28	22000		c3b3	c3b3	c3b3	0	-73	-73	8/8/2Pb2p1/p2P1p1p/P4P2/2k1K1P1/8/7B b - - 33 67
 classical	classical-28	50000		c3b3	c3b3	c3b3	0	-103	-103	8/8/2Pb2p1/p2P1p1p/P4P2/2k1K1P1/8/7B b - - 33 67
 classical	classical-281	110000		a7a6	a7a6	a7a6	0	28	28	1r3rk1/p2b2p1/1q1p1p1p/p2Pp3/1bPp1P2/3P2PP/1PQB1RB1/R5K1 b - - 0 16
-classical	classical-281	330000		a5a4	a5a4	a5a4	1	37	62	1r3rk1/p2b2p1/1q1p1p1p/p2Pp3/1bPp1P2/3P2PP/1PQB1RB1/R5K1 b - - 0 16
+classical	classical-281	330000		a5a4	a5a4	a5a4	0	37	37	1r3rk1/p2b2p1/1q1p1p1p/p2Pp3/1bPp1P2/3P2PP/1PQB1RB1/R5K1 b - - 0 16
 classical	classical-284	160000		a1b1	a1b1	a1b1	0	31	31	r2q1rk1/1bpn1pb1/1p1p1np1/1P2p2p/3PP3/p1P2NN1/P1B2PPP/R1BQR1K1 w - - 0 13
 classical	classical-285	240000		b1c3	b1c3	b1c3	0	0	0	rn1qkb1r/pp2pppp/2p2n2/3p1b2/3P4/P4NP1/1PP1PP1P/RNBQKB1R w KQkq - 2 2
 classical	classical-286	22000		b4b5	b4b5	b4b5	0	51	51	8/3b4/p2k4/P5p1/1P1Np1P1/3pP2P/3K4/8 w - - 7 67
@@ -187,12 +187,12 @@ classical	classical-309	240000		e6e5	e6e5	e6e5	0	24	24	r2qr1k1/1ppb1ppp/p1nbpn2/
 classical	classical-312	22000		d4c5	d4c5	d4c5	0	83	83	2q2rk1/r2n1pbp/1p2p1p1/p1p2n2/P1PPN3/1P4P1/1BQ1NP1P/3R1RK1 w - - 3 17
 classical	classical-313	22000		e2f1	e2f1	e2f1	0	-1138	-1138	6k1/1b3p2/p6p/1p1n4/6B1/P3q3/2P1K1PP/RN6 w - - 0 33
 classical	classical-314	33000		b8c6	b8c6	b8c6	0	-34	-34	rnbqk2r/ppppp1bp/6pn/5p2/5P2/P1N2NP1/1PPPP2P/R1BQKB1R b KQkq - 3 2
-classical	classical-317	330000		d5d2	d5d2	d5d2	1	43	68	2rr2k1/pb2Rppp/1p3b2/3q4/8/P5P1/1P3PBP/1QR1N1K1 b - - 2 20
+classical	classical-317	330000		d5d2	d5d2	d5d2	0	43	43	2rr2k1/pb2Rppp/1p3b2/3q4/8/P5P1/1P3PBP/1QR1N1K1 b - - 2 20
 classical	classical-318	33000		e7f6	e7f6	e7f6	0	-53	-53	r5k1/pp1rBpb1/1qp1bn1p/3pp1pP/3nP3/P2PNBN1/1PP2PP1/R2Q1RK1 w - - 4 15
 classical	classical-320	330000		e5d6	e5d6	e5d6	0	-45	-45	8/4k3/6R1/3pb3/5p2/5K2/8/8 b - - 73 107
 classical	classical-322	22000		f2g2	f2g2	f2g2	0	72	72	2B5/1pn2rk1/p2b2b1/3p2r1/3P4/PPN1P3/1B3R2/5RK1 w - - 0 36
 classical	classical-322	75000		f2g2	f2g2	f2g2	0	80	80	2B5/1pn2rk1/p2b2b1/3p2r1/3P4/PPN1P3/1B3R2/5RK1 w - - 0 36
-classical	classical-323	110000		b4b2	b4b2	b4b2	1	-232	-182	8/5p2/7R/P3Pk2/1r3p2/7P/5KP1/8 b - - 0 40
+classical	classical-323	110000		b4b2	b4b2	b4b2	0	-232	-232	8/5p2/7R/P3Pk2/1r3p2/7P/5KP1/8 b - - 0 40
 classical	classical-325	10000		g5g6	g5g6	g5g6	0	-31	-31	8/5pp1/8/p1pk1PP1/Pn1b4/B1p5/4K2P/5R2 w - - 3 38
 classical	classical-325	22000		h2h4	h2h4	h2h4	0	-26	-26	8/5pp1/8/p1pk1PP1/Pn1b4/B1p5/4K2P/5R2 w - - 3 38
 classical	classical-325	330000		h2h4	h2h4	h2h4	0	0	0	8/5pp1/8/p1pk1PP1/Pn1b4/B1p5/4K2P/5R2 w - - 3 38
@@ -216,7 +216,7 @@ classical	classical-336	160000	f1e1	a1a8	f1e1	a1a8	1	1	83	4k2r/1p1nbpp1/2p4p/5P2
 classical	classical-338	240000		c6d4	c6d4	c6d4	0	-32	-32	r1bq1rk1/1pp2pp1/p1np1n1p/2bNp3/2P1P3/P2P1N2/1P2BPPP/R1BQ1RK1 b - - 1 6
 classical	classical-34	240000	c3e5	c2c1q	c3e5	c2c1q	1	1023	1073	8/8/2p4Q/8/1P6/2q2P1P/2p2kPK/8 b - - 0 47
 classical	classical-34	330000	c3e5	c2c1q	c3e5	c2c1q	1	1023	1073	8/8/2p4Q/8/1P6/2q2P1P/2p2kPK/8 b - - 0 47
-classical	classical-341	50000		d4c5	d4c5	d4c5	1	393	418	r1b5/p2q2pk/p1p4n/4P3/3B1R2/8/6PP/3RQ1K1 w - - 0 37
+classical	classical-341	50000		d4c5	d4c5	d4c5	0	393	393	r1b5/p2q2pk/p1p4n/4P3/3B1R2/8/6PP/3RQ1K1 w - - 0 37
 classical	classical-342	33000		h8g8	h8g8	h8g8	0	-48	-48	rnbqk2r/ppp3bp/3p2n1/5p2/2PPp3/2N1P2P/PP2NP2/R1BQKBR1 b Qkq - 3 7
 classical	classical-342	160000		h8g8	h8g8	h8g8	0	-63	-63	rnbqk2r/ppp3bp/3p2n1/5p2/2PPp3/2N1P2P/PP2NP2/R1BQKBR1 b Qkq - 3 7
 classical	classical-344	15000		d2d3	d2d3	d2d3	0	17	17	rn1qkbnr/1p2ppp1/2p5/pP1p1b1p/8/P4N2/1BPPPPPP/RN1QKB1R w KQkq - 2 3
@@ -257,7 +257,7 @@ classical	classical-391	22000		b3b4	b3b4	b3b4	0	-102	-102	2br4/5pk1/p1Rb1n2/Pp1P
 classical	classical-391	330000		d4d1	d4d1	d4d1	0	0	0	2br4/5pk1/p1Rb1n2/Pp1P2p1/3R2P1/1P3B1P/5PK1/8 w - - 7 31
 classical	classical-392	33000		a5a4	a5a4	a5a4	0	44	44	r1bqk2r/1p4pp/2n2b2/p2pn3/3N4/4B3/PP2BPPP/R2QKN1R b KQkq - 1 11
 classical	classical-399	160000		c2d3	c2d3	c2d3	0	-57	-57	2r1q3/1p3pk1/1n4p1/1P1p3p/pQ1P3P/R1P3P1/2B2PK1/8 w - - 6 34
-classical	classical-401	50000		g5e3	g5e3	g5e3	1	159	209	2r3k1/6p1/6pp/1P4b1/4q3/Pp1rP1P1/3B3P/1QR2RK1 b - - 0 36
+classical	classical-401	50000		g5e3	g5e3	g5e3	0	159	159	2r3k1/6p1/6pp/1P4b1/4q3/Pp1rP1P1/3B3P/1QR2RK1 b - - 0 36
 classical	classical-402	15000		a6c5	a6c5	a6c5	0	-33	-33	r1bqkb1r/3p1ppp/n1p1pn2/P7/Q7/2P1PN2/3PBPPP/RNB1K2R b KQkq - 0 5
 classical	classical-402	33000		a6c5	a6c5	a6c5	0	-35	-35	r1bqkb1r/3p1ppp/n1p1pn2/P7/Q7/2P1PN2/3PBPPP/RNB1K2R b KQkq - 0 5
 classical	classical-404	15000		h4g5	h4g5	h4g5	0	-43	-43	2r3k1/8/p1p1rp1p/p2p2p1/1b1P2PP/1P2PKB1/2R2P2/7R w - - 20 58
@@ -293,7 +293,7 @@ classical	classical-449	15000		e5e4	e5e4	e5e4	0	18	18	rnb1kbnr/ppqp1ppp/2p5/4p3/
 classical	classical-449	50000		e5e4	e5e4	e5e4	0	20	20	rnb1kbnr/ppqp1ppp/2p5/4p3/2P5/4PN2/PP1P1PPP/RNBQKB1R b KQkq - 0 1
 classical	classical-45	330000	d6d5	f6f3	d6d5	f6f3	1	138	163	5rk1/8/p2p1r2/4q3/PPP1p1PQ/4RP1K/3p4/3R4 b - - 1 45
 classical	classical-450	10000		b3c4	b3c4	b3c4	0	-269	-269	8/5p2/7p/8/6P1/1K4k1/8/8 w - - 2 56
-classical	classical-451	10000		e6c6	e6c6	e6c6	1	292	342	8/5k2/1p2r2p/p7/P3p1p1/1P1p2P1/5P2/3R1K2 b - - 3 53
+classical	classical-451	10000		e6c6	e6c6	e6c6	0	292	292	8/5k2/1p2r2p/p7/P3p1p1/1P1p2P1/5P2/3R1K2 b - - 3 53
 classical	classical-451	50000		e6c6	e6c6	e6c6	0	338	338	8/5k2/1p2r2p/p7/P3p1p1/1P1p2P1/5P2/3R1K2 b - - 3 53
 classical	classical-451	110000		e6c6	e6c6	e6c6	0	340	340	8/5k2/1p2r2p/p7/P3p1p1/1P1p2P1/5P2/3R1K2 b - - 3 53
 classical	classical-452	330000	c5e4	e6e5	c5e4	e6e5	1	122	130	8/5p2/4p1p1/2n2k1p/2Pp1P2/6P1/4PKB1/8 b - - 3 41
@@ -334,7 +334,7 @@ classical	classical-491	10000		f3d4	f3d4	f3d4	0	279	279	3r1rk1/pp3p1p/6p1/2p4q/3
 classical	classical-492	240000		a8b8	a8b8	a8b8	0	-71	-71	r1bqkb1r/5ppp/p4n2/2p1p3/Nn2P3/3P1N2/PP2B1PP/R1BQ1RK1 b kq - 0 8
 classical	classical-499	15000	e5g4	b4b5	e5g4	b4b5	1	53	80	2rbr1k1/1p2qpp1/2n4p/p3N3/1PRpPP2/P2P2Q1/6BP/5RK1 w - - 0 20
 classical	classical-499	22000	e5g4	b4b5	e5g4	b4b5	1	12	103	2rbr1k1/1p2qpp1/2n4p/p3N3/1PRpPP2/P2P2Q1/6BP/5RK1 w - - 0 20
-classical	classical-500	160000		g5g4	g5g4	g5g4	1	0	89	4r1k1/6b1/P1Q1b1p1/6q1/3Pp1P1/4P3/1B1N2K1/7R b - - 0 41
+classical	classical-500	160000		g5g4	g5g4	g5g4	0	0	0	4r1k1/6b1/P1Q1b1p1/6q1/3Pp1P1/4P3/1B1N2K1/7R b - - 0 41
 classical	classical-502	160000		d3d7	d3d7	d3d7	0	-153	-153	8/5kp1/8/1R3PK1/6P1/3r4/8/8 b - - 2 53
 classical	classical-503	75000	c8b7	h7h6	c8b7	h7h6	1	-8	13	rnb2rk1/p3qpbp/1pp2np1/4p3/2P1P3/1BN2N1P/PP2QPP1/R1B2RK1 b - - 1 9
 classical	classical-503	110000		c8b7	c8b7	c8b7	0	11	11	rnb2rk1/p3qpbp/1pp2np1/4p3/2P1P3/1BN2N1P/PP2QPP1/R1B2RK1 b - - 1 9
@@ -386,14 +386,14 @@ classical	classical-563	22000		b2b4	b2b4	b2b4	0	254	254	1r4bk/2R3p1/pr2N2p/3B2b1
 classical	classical-564	33000		f7f6	f7f6	f7f6	0	363	363	8/5k2/4p3/8/3P4/b3PP1p/1pK5/5N2 b - - 59 82
 classical	classical-568	50000		g6f7	g6f7	g6f7	0	0	0	r1bq1r2/1p4pp/p4bk1/2p1R3/3p1B2/3Q4/PPP2PPP/R5K1 b - - 7 17
 classical	classical-569	15000		e5c4	e5c4	e5c4	0	-377	-377	8/5p2/p3b2p/1kp1N2r/1p2P1p1/1P6/2P3K1/3R4 w - - 0 38
-classical	classical-570	75000		h4g3	h4g3	h4g3	1	356	406	5rk1/Q4ppp/6r1/2p5/3q2Bb/P5PP/R4P2/n4RK1 b - - 1 22
+classical	classical-570	75000		h4g3	h4g3	h4g3	0	356	356	5rk1/Q4ppp/6r1/2p5/3q2Bb/P5PP/R4P2/n4RK1 b - - 1 22
 classical	classical-573	33000		c5d4	c5d4	c5d4	0	18	18	4rrk1/p6p/1p1p2p1/2p1p2P/1PPB2Q1/q2P2P1/5P2/4RRK1 b - - 0 19
 classical	classical-575	22000	f8e8	a4a3	f8e8	a4a3	1	14	50	rn3rk1/3b1n1p/1bp2qp1/1p1p1p1P/p2N4/2P1BPP1/PPQ1N1B1/1K1RR3 b - - 0 17
 classical	classical-575	33000		a4a3	a4a3	a4a3	0	14	14	rn3rk1/3b1n1p/1bp2qp1/1p1p1p1P/p2N4/2P1BPP1/PPQ1N1B1/1K1RR3 b - - 0 17
 classical	classical-575	50000	f8e8	a4a3	f8e8	a4a3	1	-2	39	rn3rk1/3b1n1p/1bp2qp1/1p1p1p1P/p2N4/2P1BPP1/PPQ1N1B1/1K1RR3 b - - 0 17
 classical	classical-576	10000	b4b3	b4e7	b4b3	b4e7	1	-151	-118	4r1k1/5ppp/5n2/p2P4/1qPQ4/2B1P2P/6P1/2R3K1 b - - 4 32
 classical	classical-577	75000		e6f6	e6f6	e6f6	0	292	292	7r/pp3pk1/4q1p1/P1p1p3/2PpP3/1P1Pb3/4Q1B1/3R1K2 b - - 2 37
-classical	classical-58	240000		f5g4	f5g4	f5g4	1	44	69	rn6/p1pk1pp1/1p1b1n2/5b2/3Pp1P1/2P1P3/PP1NN3/R1B1K2B b Q - 0 13
+classical	classical-58	240000		f5g4	f5g4	f5g4	0	44	44	rn6/p1pk1pp1/1p1b1n2/5b2/3Pp1P1/2P1P3/PP1NN3/R1B1K2B b Q - 0 13
 classical	classical-580	50000		c6d7	c6d7	c6d7	0	-25	-25	8/8/2Kp4/2bPpB2/4P3/8/4k3/8 w - - 40 100
 classical	classical-581	15000	d2d8	d2d7	d2d8	d2d7	1	552	587	8/8/4r1pk/4Bp1p/1p3P1P/8/1P1R1PP1/1K6 w - - 3 37
 classical	classical-581	22000	d2d8	d2d7	d2d8	d2d7	1	552	587	8/8/4r1pk/4Bp1p/1p3P1P/8/1P1R1PP1/1K6 w - - 3 37
@@ -417,7 +417,7 @@ classical	classical-598	160000		a1c1	a1c1	a1c1	0	-55	-55	r2qk2r/pp3pbp/2n1p1p1/3
 classical	classical-60	33000		d8c7	d8c7	d8c7	0	14	14	2rq4/2R3bk/3p2pp/5p2/2b1pN2/P3P1P1/3Q1PBP/3R2K1 b - - 0 39
 classical	classical-600	15000		f5g4	f5g4	f5g4	0	147	147	1n2r2k/3nbp2/2pq2pp/3p1B2/3P1P2/3NP2P/2QB1PK1/R7 w - - 0 32
 classical	classical-602	15000		f2f3	f2f3	f2f3	0	-25	-25	r3r1k1/1p3ppp/p7/2pqP3/3nR2B/2Q4P/PP3PP1/4R1K1 w - - 3 21
-classical	classical-603	15000		g6f5	g6f5	g6f5	1	684	709	8/7k/6p1/1p2nQ2/8/4P1qP/2P3B1/2R3K1 b - - 0 35
+classical	classical-603	15000		g6f5	g6f5	g6f5	0	684	684	8/7k/6p1/1p2nQ2/8/4P1qP/2P3B1/2R3K1 b - - 0 35
 classical	classical-603	22000		g6f5	g6f5	g6f5	0	705	705	8/7k/6p1/1p2nQ2/8/4P1qP/2P3B1/2R3K1 b - - 0 35
 classical	classical-603	160000		g6f5	g6f5	g6f5	0	762	762	8/7k/6p1/1p2nQ2/8/4P1qP/2P3B1/2R3K1 b - - 0 35
 classical	classical-604	15000		c2c4	c2c4	c2c4	0	44	44	r3kb1r/ppqn1ppp/2pppn2/5b2/3P4/PP2BNP1/2P1PPBP/RN1Q1RK1 w kq - 4 6
@@ -507,7 +507,7 @@ classical	classical-714	330000		g7f8	g7f8	g7f8	0	105	105	8/3R2k1/p7/1p5p/1P2r3/6
 classical	classical-717	330000		d5b4	d5b4	d5b4	0	138	138	8/5pk1/1p2p1p1/2pnPqN1/7P/6P1/4QPK1/8 b - - 9 42
 classical	classical-719	75000		c7d7	c7d7	c7d7	0	-25	-25	r4rk1/ppq1bpp1/2npbn1p/2pN4/2P5/3P2P1/PP1BPNBP/R2Q1RK1 b - - 2 10
 classical	classical-719	110000		c7d7	c7d7	c7d7	0	-23	-23	r4rk1/ppq1bpp1/2npbn1p/2pN4/2P5/3P2P1/PP1BPNBP/R2Q1RK1 b - - 2 10
-classical	classical-72	160000		c6b5	c6b5	c6b5	1	13	63	3r1rk1/5p1p/2p2bp1/RP6/2B1PQ2/1PqP1K2/6PP/7R b - - 0 25
+classical	classical-72	160000		c6b5	c6b5	c6b5	0	13	13	3r1rk1/5p1p/2p2bp1/RP6/2B1PQ2/1PqP1K2/6PP/7R b - - 0 25
 classical	classical-720	33000		d7f8	d7f8	d7f8	0	-70	-70	3N2k1/3n2p1/pr2bp1p/1p6/8/1P5P/P4PPK/1B1R4 b - - 6 27
 classical	classical-720	240000		d7f8	d7f8	d7f8	0	-79	-79	3N2k1/3n2p1/pr2bp1p/1p6/8/1P5P/P4PPK/1B1R4 b - - 6 27
 classical	classical-721	75000		d6a6	d6a6	d6a6	0	-217	-217	7k/1R6/3r4/7N/4K1P1/n7/8/8 b - - 4 48
@@ -537,12 +537,12 @@ classical	classical-747	75000		a8c8	a8c8	a8c8	0	131	131	r2q2k1/5pbp/p4np1/2p5/N2
 classical	classical-748	50000		a8d8	a8d8	a8d8	0	-4	-4	r5k1/1ppqnppp/2nr4/1p2p3/1P2B3/P1PP2PP/1B2QP2/2KR3R b - - 6 18
 classical	classical-748	240000	a8d8	e7d5	a8d8	e7d5	1	-17	8	r5k1/1ppqnppp/2nr4/1p2p3/1P2B3/P1PP2PP/1B2QP2/2KR3R b - - 6 18
 classical	classical-751	50000	c2a4	f4h6	c2a4	f4h6	1	247	266	2rrk3/p4p2/1p2p2p/8/2pbPQ2/6P1/P1B2P2/2B3K1 w - - 0 30
-classical	classical-751	160000		c2a4	c2a4	c2a4	1	269	294	2rrk3/p4p2/1p2p2p/8/2pbPQ2/6P1/P1B2P2/2B3K1 w - - 0 30
+classical	classical-751	160000		c2a4	c2a4	c2a4	0	269	269	2rrk3/p4p2/1p2p2p/8/2pbPQ2/6P1/P1B2P2/2B3K1 w - - 0 30
 classical	classical-752	110000		d7c7	d7c7	d7c7	0	-1506	-1506	8/3kPK2/8/p1p5/P1P5/8/8/8 b - - 3 58
 classical	classical-753	330000		h7g8	h7g8	h7g8	0	-291	-291	r3nr2/pb3p1k/1p1p4/3q1P2/6NQ/3P4/2P1B2P/R4RK1 b - - 4 23
 classical	classical-755	22000		b1c3	b1c3	b1c3	0	-1	-1	rnbqk2r/1p1pppbp/5np1/p7/2PP1P2/5N2/PP4PP/RNBQKB1R w KQkq - 1 4
 classical	classical-756	160000		f7f6	f7f6	f7f6	0	66	66	3N4/5r2/p2p4/7k/2P1R3/2KP1pb1/7r/5R2 b - - 1 37
-classical	classical-756	240000		f7f6	f7f6	f7f6	1	66	91	3N4/5r2/p2p4/7k/2P1R3/2KP1pb1/7r/5R2 b - - 1 37
+classical	classical-756	240000		f7f6	f7f6	f7f6	0	66	66	3N4/5r2/p2p4/7k/2P1R3/2KP1pb1/7r/5R2 b - - 1 37
 classical	classical-757	160000		a2a4	a2a4	a2a4	0	45	45	r1b2rk1/p3qpbp/nppp1np1/4p3/2P1P3/2NPBNPP/PP3PB1/R2Q1RK1 w - - 0 8
 classical	classical-757	240000		a2a4	a2a4	a2a4	0	22	22	r1b2rk1/p3qpbp/nppp1np1/4p3/2P1P3/2NPBNPP/PP3PB1/R2Q1RK1 w - - 0 8
 classical	classical-758	110000	f6e4	f6e8	f6e4	f6e8	1	-9	5	r2q1rk1/1bp1bppp/ppn1pn2/3p4/1P1P4/2P1BNPP/P2NPPB1/R2Q1RK1 b - - 0 7
@@ -556,7 +556,7 @@ classical	classical-766	10000	a3a4	c3d5	a3a4	c3d5	1	-176	-146	1r1q1rk1/5bb1/p2p1
 classical	classical-767	160000		f7f8	f7f8	f7f8	0	0	0	8/1R3kpp/1p6/2pPp1q1/4P3/5P1P/5b2/3R1K2 b - - 3 43
 classical	classical-769	240000		f3e4	f3e4	f3e4	0	0	0	8/8/5k1p/6p1/6P1/5K2/7P/8 w - - 0 55
 classical	classical-77	10000	c6d7	c6c8	c6d7	c6c8	1	20	72	4r1k1/6bp/ppq1b3/3p1N2/P1pP4/1nP2pBP/1PQ5/3RR1K1 b - - 3 28
-classical	classical-772	50000		f2e3	f2e3	f2e3	1	174	199	5k2/R5p1/6P1/5P2/8/8/5K1r/8 w - - 65 83
+classical	classical-772	50000		f2e3	f2e3	f2e3	0	174	174	5k2/R5p1/6P1/5P2/8/8/5K1r/8 w - - 65 83
 classical	classical-773	240000		e2g4	e2g4	e2g4	0	28	28	2r1r3/1p3pk1/p1b1p1pp/P1Pp4/1P3P2/4P2P/3RB1PK/2R5 w - - 0 34
 classical	classical-776	50000		b7b6	b7b6	b7b6	0	-17	-17	8/1R3p2/3bk1pp/8/3K1PP1/3N3P/7r/8 w - - 5 48
 classical	classical-78	22000	f8e8	c6e5	f8e8	c6e5	1	-36	0	r4rk1/1b1qbppp/1pn2n2/1N1p4/PP3R2/2P1P3/3NB1PP/R1BQ2K1 b - - 0 12
@@ -596,7 +596,7 @@ classical	classical-810	33000		a1d1	a1d1	a1d1	0	-33	-33	1rq2rk1/5pp1/2p3np/1pPp1
 classical	classical-812	160000		g1f3	g1f3	g1f3	0	47	47	rnbqkb1r/3p1ppp/p4n2/1pp1p3/4P3/P2P2P1/1PP2PBP/RNBQK1NR w KQkq e6 0 3
 classical	classical-813	75000		d4d5	d4d5	d4d5	0	14	14	8/8/2k5/5R2/3P4/1r6/4K3/8 w - - 93 103
 classical	classical-814	33000		g5d2	g5d2	g5d2	0	-201	-201	6k1/R4p1p/3p2p1/2nNbPq1/p1P1P3/6P1/6KP/5Q2 b - - 3 44
-classical	classical-814	160000		g5d2	g5d2	g5d2	1	-231	-181	6k1/R4p1p/3p2p1/2nNbPq1/p1P1P3/6P1/6KP/5Q2 b - - 3 44
+classical	classical-814	160000		g5d2	g5d2	g5d2	0	-231	-231	6k1/R4p1p/3p2p1/2nNbPq1/p1P1P3/6P1/6KP/5Q2 b - - 3 44
 classical	classical-814	330000		g5d2	g5d2	g5d2	0	-226	-226	6k1/R4p1p/3p2p1/2nNbPq1/p1P1P3/6P1/6KP/5Q2 b - - 3 44
 classical	classical-817	160000		c4c3	c4c3	c4c3	0	0	0	1r4k1/5pp1/p6p/q2n4/2pP1P2/N3P3/P1R3PP/2Q3K1 b - - 13 27
 classical	classical-820	50000		e8g8	e8g8	e8g8	0	-7	-7	rnbqk2r/pppp1pbp/5np1/4p3/4P3/2N2NP1/PPPP1PBP/R1BQK2R b KQkq - 1 2
@@ -654,7 +654,7 @@ classical	classical-866	75000		g4f5	g4f5	g4f5	0	0	0	8/8/3b4/8/3k1NK1/8/8/8 w - -
 classical	classical-867	10000		d2b3	d2b3	d2b3	0	19	19	rnbqr1k1/1p3pbp/3ppnp1/p1pP4/P1P1P3/3B1N1P/1P1N1PP1/R1BQ1RK1 w - - 0 9
 classical	classical-868	22000		b8c6	b8c6	b8c6	0	0	0	rnbqk2r/5ppp/pp1b1n2/2pp4/3P4/1P1BPN2/P2N1PPP/R1BQ1RK1 b kq - 1 6
 classical	classical-868	330000		b8c6	b8c6	b8c6	0	-7	-7	rnbqk2r/5ppp/pp1b1n2/2pp4/3P4/1P1BPN2/P2N1PPP/R1BQ1RK1 b kq - 1 6
-classical	classical-869	75000		g7h6	g7h6	g7h6	1	98	123	8/p2r2k1/4p1pP/1PprP3/6PP/1P6/1R1p1K2/3R4 b - - 0 37
+classical	classical-869	75000		g7h6	g7h6	g7h6	0	98	98	8/p2r2k1/4p1pP/1PprP3/6PP/1P6/1R1p1K2/3R4 b - - 0 37
 classical	classical-87	15000		d6e5	d6e5	d6e5	0	-97	-97	8/4k2r/3bp1p1/1Bp1BpP1/p1P2P2/Pb1R2Kp/1P5P/8 b - - 17 47
 classical	classical-871	22000		e8g8	e8g8	e8g8	0	-2	-2	rnbqk2r/1ppp1ppp/3b1n2/p3p3/P7/3P1N1P/1PPNPPP1/R1BQKB1R b KQkq - 3 2
 classical	classical-872	10000		d2d4	d2d4	d2d4	0	-4	-4	rnbqkbnr/pp2pp1p/2pp2p1/8/4P3/2N2Q2/PPPP1PPP/R1B1KBNR w KQkq - 0 1
@@ -689,7 +689,7 @@ classical	classical-904	240000		e6g4	e6g4	e6g4	0	61	61	8/8/4B3/Kbk5/8/P7/8/8 w -
 classical	classical-905	75000		h4g6	h4g6	h4g6	0	113	113	r4rk1/1p1qn1b1/3N3p/1NPpp1p1/1p5n/2P2pPP/P1QB1P1K/1R3R2 b - - 1 21
 classical	classical-906	330000		b7e4	b7e4	b7e4	0	44	44	3R4/1b3pkp/p5p1/4r3/1pPN4/1P4P1/5K1P/8 b - - 5 30
 classical	classical-907	15000		d2f4	d2f4	d2f4	0	39	39	r1r3k1/3nqpb1/p5pp/Pp2p3/3PPnP1/1Q3N1P/2BB1P2/R3R1K1 w - - 1 25
-classical	classical-908	10000		d5f6	d5f6	d5f6	1	98	128	3qrrk1/1p4p1/p1np1b1p/P2N1b1n/1P3P2/2QPNB1P/1B6/2R2RK1 w - - 2 28
+classical	classical-908	10000		d5f6	d5f6	d5f6	0	98	98	3qrrk1/1p4p1/p1np1b1p/P2N1b1n/1P3P2/2QPNB1P/1B6/2R2RK1 w - - 2 28
 classical	classical-909	75000	c4c3	d1d6	c4c3	d1d6	1	-74	-32	5R2/8/5p2/2k5/2p1KPP1/4P3/8/3r4 b - - 0 61
 classical	classical-911	75000		b1b2	b1b2	b1b2	0	-76	-76	3r4/5kb1/5pp1/p2Np2p/Pp1n3P/1P1PN1P1/5P2/1R4K1 w - - 5 29
 classical	classical-913	75000		e4h4	e4h4	e4h4	0	-23	-23	8/7k/7P/8/4r3/5K2/1R6/8 b - - 1 67
@@ -774,7 +774,7 @@ nnue	nnue-10	10000	d3c5	h7h5	d3c5	h7h5	1	-487	-442	r6k/1p5p/3P4/1B4p1/P5N1/N2n4/
 nnue	nnue-1000	10000	f4d2	e2e4	f4d2	e2e4	1	-4	21	rnbqkbnr/1ppp2pp/p3pp2/8/5B2/3P2P1/PPP1PP1P/RN1QKBNR w KQkq - 0 1
 nnue	nnue-1000	240000	c2c4	e2e4	c2c4	e2e4	1	-2	23	rnbqkbnr/1ppp2pp/p3pp2/8/5B2/3P2P1/PPP1PP1P/RN1QKBNR w KQkq - 0 1
 nnue	nnue-1000	330000		c2c4	c2c4	c2c4	0	22	22	rnbqkbnr/1ppp2pp/p3pp2/8/5B2/3P2P1/PPP1PP1P/RN1QKBNR w KQkq - 0 1
-nnue	nnue-1001	22000		e8e5	e8e5	e8e5	1	-133	-108	r2qr1k1/p2p1pp1/1pp2n1p/4P3/5N2/2P5/P5PP/R1BQ1RK1 b - - 0 18
+nnue	nnue-1001	22000		e8e5	e8e5	e8e5	0	-133	-133	r2qr1k1/p2p1pp1/1pp2n1p/4P3/5N2/2P5/P5PP/R1BQ1RK1 b - - 0 18
 nnue	nnue-1003	15000		e2a6	e2a6	e2a6	0	103	103	2b2rk1/1pqnppb1/r6p/p3P1p1/P2p1P2/2P1pNQ1/1PN1B1PP/1R3RK1 w - - 0 19
 nnue	nnue-1006	33000		e4f5	e4f5	e4f5	0	191	191	r2rq1k1/5ppp/b3p3/2p2nP1/1bP1PP2/p4N1B/P3Q2P/BR3R1K w - - 1 22
 nnue	nnue-1006	240000		e4f5	e4f5	e4f5	0	275	275	r2rq1k1/5ppp/b3p3/2p2nP1/1bP1PP2/p4N1B/P3Q2P/BR3R1K w - - 1 22
@@ -818,8 +818,8 @@ nnue	nnue-1074	110000	d8d3	e3c4	d8d3	e3c4	1	-495	-470	3R4/8/6p1/5p2/5k2/4N3/r3n3
 nnue	nnue-1076	10000	b6c5	c6b7	b6c5	c6b7	1	-45	-16	2rq1rk1/p3ppbp/1pb3p1/2PpNn2/P4P2/BPP1P3/3NQ1PP/R4RK1 b - - 2 13
 nnue	nnue-1076	15000	c6a8	b6c5	c6a8	b6c5	1	-25	9	2rq1rk1/p3ppbp/1pb3p1/2PpNn2/P4P2/BPP1P3/3NQ1PP/R4RK1 b - - 2 13
 nnue	nnue-1077	10000		g6h5	g6h5	g6h5	0	59	59	5rk1/r1q1ppbp/2p3p1/pp1p2PN/3P1P2/PP1bPN2/3B2QP/2R1K2R b K - 0 15
-nnue	nnue-1077	15000		g6h5	g6h5	g6h5	1	59	84	5rk1/r1q1ppbp/2p3p1/pp1p2PN/3P1P2/PP1bPN2/3B2QP/2R1K2R b K - 0 15
-nnue	nnue-1078	15000		c5d4	c5d4	c5d4	1	-68	-18	3q1rk1/1b1rbnpp/8/1Nppp3/P2P4/2P3PP/P3Q1B1/1RB2R1K b - - 0 20
+nnue	nnue-1077	15000		g6h5	g6h5	g6h5	0	59	59	5rk1/r1q1ppbp/2p3p1/pp1p2PN/3P1P2/PP1bPN2/3B2QP/2R1K2R b K - 0 15
+nnue	nnue-1078	15000		c5d4	c5d4	c5d4	0	-68	-68	3q1rk1/1b1rbnpp/8/1Nppp3/P2P4/2P3PP/P3Q1B1/1RB2R1K b - - 0 20
 nnue	nnue-1081	33000	d7c5	b7f3	d7c5	b7f3	1	-68	-43	r2qk2r/1bpn1ppp/p2np3/2N5/PpB2P2/1P2PN2/2QP2PP/R1B1K2R b KQkq - 0 10
 nnue	nnue-1082	240000		f1f8	f1f8	f1f8	0	-471	-471	8/6pk/1p6/2pBq3/p1P4p/1b5P/6P1/5Q1K w - - 6 48
 nnue	nnue-1082	330000	f1f2	f1f8	f1f2	f1f8	1	-471	-446	8/6pk/1p6/2pBq3/p1P4p/1b5P/6P1/5Q1K w - - 6 48
@@ -829,7 +829,7 @@ nnue	nnue-1088	50000	g4g6	g4f3	g4g6	g4f3	1	-384	-333	4r3/3k4/p1ppp3/P1p5/1qPb2Q1
 nnue	nnue-1089	240000	f1g3	h3h4	f1g3	h3h4	1	42	86	3q4/Q1npr2k/2b2rp1/1p5p/4p3/1B2P2P/2R2PP1/3R1NK1 w - - 8 27
 nnue	nnue-1089	330000	f1g3	a7b6	f1g3	a7b6	1	64	86	3q4/Q1npr2k/2b2rp1/1p5p/4p3/1B2P2P/2R2PP1/3R1NK1 w - - 8 27
 nnue	nnue-1090	160000	e8g6	h4h3	e8g6	h4h3	1	0	25	3kb3/8/3KP3/3P4/7r/1p6/4R2p/7B b - - 26 68
-nnue	nnue-1091	330000		g6g3	g6g3	g6g3	1	63	113	1k4r1/1bpn1B1p/1p3nrq/pP2p3/P3P3/3P1NP1/1BR1Q2P/2R3K1 b - - 0 21
+nnue	nnue-1091	330000		g6g3	g6g3	g6g3	0	63	63	1k4r1/1bpn1B1p/1p3nrq/pP2p3/P3P3/3P1NP1/1BR1Q2P/2R3K1 b - - 0 21
 nnue	nnue-1095	50000	b7c5	a8a7	b7c5	a8a7	1	-144	-94	r1r3k1/1n1bq1bp/1p2pnp1/1P2BpN1/P4N2/2p1P3/2Q1BPPP/3R1RK1 b - - 1 18
 nnue	nnue-1095	75000	b7c5	a8a7	b7c5	a8a7	1	-152	-94	r1r3k1/1n1bq1bp/1p2pnp1/1P2BpN1/P4N2/2p1P3/2Q1BPPP/3R1RK1 b - - 1 18
 nnue	nnue-11	160000	f1e1	d4e3	f1e1	d4e3	1	-60	-21	2q2rk1/3n2p1/1p2p2p/p3P3/P2Bp3/7P/5PP1/2Q2RK1 w - - 0 23
@@ -865,12 +865,12 @@ nnue	nnue-1157	10000	f1e2	c4c7	f1e2	c4c7	1	502	552	3r4/3r3p/1P4pk/p4p2/2R5/8/6P1
 nnue	nnue-1157	33000	f1e2	c4c7	f1e2	c4c7	1	586	611	3r4/3r3p/1P4pk/p4p2/2R5/8/6P1/1R3B1K w - - 1 40
 nnue	nnue-1159	160000	h3g2	h7h6	h3g2	h7h6	1	-18	-3	1rq2rk1/1p2bppp/p1np1n2/2pNp3/2P5/PP1PPNPb/1BQ2PBP/R4RK1 b - - 2 13
 nnue	nnue-116	240000		e4c5	e4c5	e4c5	0	24	24	r3k2r/3pppbp/2n3p1/q7/4n3/4PN2/PP1NQPPP/R1B2RK1 b kq - 0 9
-nnue	nnue-1160	15000		e1g1	e1g1	e1g1	1	-39	11	r1b1r1k1/2qnb1pp/2p5/p1p2p2/2PpP3/3P2PP/1P1NQPN1/R1B1K2R w KQ f6 0 17
+nnue	nnue-1160	15000		e1g1	e1g1	e1g1	0	-39	-39	r1b1r1k1/2qnb1pp/2p5/p1p2p2/2PpP3/3P2PP/1P1NQPN1/R1B1K2R w KQ f6 0 17
 nnue	nnue-1164	22000	h7h5	e6g7	h7h5	e6g7	1	-428	-403	6k1/3Q3p/q3np2/P1p1p3/7P/1PB1P3/5P2/6K1 b - - 0 43
 nnue	nnue-1166	110000	b4c6	g7e5	b4c6	g7e5	1	48	73	4rrk1/4q1b1/1p4pp/p3Pp2/PnP4P/1P3R2/4Q1P1/BB1R3K b - - 0 26
 nnue	nnue-1167	15000		a2a3	a2a3	a2a3	0	51	51	5k2/1p2rr1p/2p3pq/p1n1p3/2Pp3P/1P1P2P1/P4PB1/3QRRK1 w - - 5 24
 nnue	nnue-1167	160000		d1c2	d1c2	d1c2	0	22	22	5k2/1p2rr1p/2p3pq/p1n1p3/2Pp3P/1P1P2P1/P4PB1/3QRRK1 w - - 5 24
-nnue	nnue-1168	160000		g7h8	g7h8	g7h8	1	-555	-505	3r4/4q1k1/1pp1P1R1/p1p4B/P1P5/2Nn2PP/1P1r4/5Q1K b - - 2 40
+nnue	nnue-1168	160000		g7h8	g7h8	g7h8	0	-555	-555	3r4/4q1k1/1pp1P1R1/p1p4B/P1P5/2Nn2PP/1P1r4/5Q1K b - - 2 40
 nnue	nnue-117	50000	a1d1	a1e1	a1d1	a1e1	1	40	44	r2q1rk1/1bppn1bp/1p2pnp1/p4p2/2PP1P2/1PN1PN2/PBQ1B1PP/R4RK1 w - - 6 9
 nnue	nnue-1170	22000		c2e1	c2e1	c2e1	0	0	0	4rbk1/pr3npp/n3pp2/P7/1p1P1P2/1P2N1P1/2NB3P/2RR2K1 w - - 0 27
 nnue	nnue-1173	10000	e6h3	e8c8	e6h3	e8c8	1	20	70	r3k2r/pppq1pb1/3pb1pp/4n3/2P1PB1P/1PNP1NP1/P2Q4/2K2R1R b kq - 2 14
@@ -900,7 +900,7 @@ nnue	nnue-1211	330000	d3b5	d3d8	d3b5	d3d8	1	316	341	7k/6p1/7p/2P5/P7/3Q2PP/7K/2q
 nnue	nnue-1213	110000		e8d8	e8d8	e8d8	0	72	72	1r2r1k1/5p2/7p/1b1n2p1/2N5/R2PpPP1/4B2P/2R3K1 b - - 1 28
 nnue	nnue-1214	330000		c3b2	c3b2	c3b2	0	-62	-62	8/5k2/5Pb1/pp6/8/2B1K3/8/8 w - - 0 48
 nnue	nnue-1217	330000	c5d6	f6d5	c5d6	f6d5	1	-73	-48	r1bq2k1/1p3ppp/p1p2n2/2b2P2/P4Q2/2N5/1PPN2PP/R2KR3 b - - 0 14
-nnue	nnue-1220	22000		f5g4	f5g4	f5g4	1	-28	22	rq3rk1/pb1pb1pp/1pn1p3/2p2p2/P3P1P1/2PP1N2/1P1B1PP1/RN1QRBK1 b - - 0 9
+nnue	nnue-1220	22000		f5g4	f5g4	f5g4	0	-28	-28	rq3rk1/pb1pb1pp/1pn1p3/2p2p2/P3P1P1/2PP1N2/1P1B1PP1/RN1QRBK1 b - - 0 9
 nnue	nnue-1222	10000		e6f7	e6f7	e6f7	0	0	0	8/p7/Pp1nkp2/1P5p/5K1P/3B3P/8/8 b - - 3 65
 nnue	nnue-1223	15000		b7b6	b7b6	b7b6	0	150	150	3rrbk1/1pq2ppp/p7/2Pb4/P2Bn3/1N3N1P/2Q2PP1/2R1R1K1 b - - 6 18
 nnue	nnue-1224	160000	e5c6	d7d6	e5c6	d7d6	1	58	97	8/3r1k2/5pp1/p3n2p/1p3R1P/1Pr1NP2/P1P1RK2/8 b - - 22 39
@@ -911,14 +911,14 @@ nnue	nnue-1227	22000		e2f1	e2f1	e2f1	0	210	210	8/5pbk/6p1/4P2p/3Q3P/1p4P1/1B2qP1
 nnue	nnue-1230	22000		f8b8	f8b8	f8b8	0	68	68	r4rk1/p4pbp/Pqb1p1p1/3pN3/3QnPP1/B1P1P3/4B2P/R4RK1 b - - 4 19
 nnue	nnue-1230	75000		f8b8	f8b8	f8b8	0	66	66	r4rk1/p4pbp/Pqb1p1p1/3pN3/3QnPP1/B1P1P3/4B2P/R4RK1 b - - 4 19
 nnue	nnue-1235	10000	e1e3	c7c6	e1e3	c7c6	1	536	543	6rk/2R5/1p1p3p/3P4/2P1n2r/3N3B/6PK/4R3 w - - 1 46
-nnue	nnue-1235	22000		e1e3	e1e3	e1e3	1	536	586	6rk/2R5/1p1p3p/3P4/2P1n2r/3N3B/6PK/4R3 w - - 1 46
+nnue	nnue-1235	22000		e1e3	e1e3	e1e3	0	536	536	6rk/2R5/1p1p3p/3P4/2P1n2r/3N3B/6PK/4R3 w - - 1 46
 nnue	nnue-1235	330000	e1f1	e1e3	e1f1	e1e3	1	588	613	6rk/2R5/1p1p3p/3P4/2P1n2r/3N3B/6PK/4R3 w - - 1 46
 nnue	nnue-1237	110000		b1d2	b1d2	b1d2	0	0	0	rnbqkb1r/p4pp1/1p1ppn1p/2p5/1P2P3/P1PP4/1B3PPP/RN1QKBNR w KQkq - 0 4
 nnue	nnue-1240	50000		c3c4	c3c4	c3c4	0	-76	-76	3qkb1r/1p1n1pp1/p1r1p2p/3p1b2/P2Pn3/1QP1PN2/4BPPP/RNB2RK1 w k - 2 10
 nnue	nnue-1240	110000	b3b7	c1a3	b3b7	c1a3	1	-44	-27	3qkb1r/1p1n1pp1/p1r1p2p/3p1b2/P2Pn3/1QP1PN2/4BPPP/RNB2RK1 w k - 2 10
 nnue	nnue-1240	240000		b3b7	b3b7	b3b7	0	-20	-20	3qkb1r/1p1n1pp1/p1r1p2p/3p1b2/P2Pn3/1QP1PN2/4BPPP/RNB2RK1 w k - 2 10
 nnue	nnue-1244	15000		g3h4	g3h4	g3h4	0	350	350	6b1/8/1p1p4/1P2p3/4P3/4K1k1/4B3/8 b - - 41 105
-nnue	nnue-1245	330000		f6g5	f6g5	f6g5	1	-354	-304	8/6pk/P3ppp1/3q2Pn/3P1P2/4P3/3B1K1P/1Q6 b - - 0 39
+nnue	nnue-1245	330000		f6g5	f6g5	f6g5	0	-354	-354	8/6pk/P3ppp1/3q2Pn/3P1P2/4P3/3B1K1P/1Q6 b - - 0 39
 nnue	nnue-1248	10000	a5a4	a8e8	a5a4	a8e8	1	62	114	r4r1k/1pp1q3/2n4P/p5RR/3pP3/1P4P1/P2Q1P2/6K1 b - - 0 23
 nnue	nnue-1248	33000		a5a4	a5a4	a5a4	0	53	53	r4r1k/1pp1q3/2n4P/p5RR/3pP3/1P4P1/P2Q1P2/6K1 b - - 0 23
 nnue	nnue-1248	75000	e7e4	f8g8	e7e4	f8g8	1	113	163	r4r1k/1pp1q3/2n4P/p5RR/3pP3/1P4P1/P2Q1P2/6K1 b - - 0 23
@@ -933,7 +933,7 @@ nnue	nnue-1253	10000		c8h3	c8h3	c8h3	0	-85	-85	r1b3k1/1p3pp1/7p/8/pP5P/b6N/P1P2P
 nnue	nnue-1257	15000		g1f3	g1f3	g1f3	0	40	40	r1bqkb1r/pp1npp1p/3p1np1/2p5/4PP2/N1PP4/PP4PP/R1BQKBNR w KQkq c6 0 3
 nnue	nnue-126	10000		h6g4	h6g4	h6g4	0	-193	-193	5k2/8/4b1RN/1p2r3/1P6/2P2p2/8/3K4 w - - 0 60
 nnue	nnue-126	330000	h6g4	g6g3	h6g4	g6g3	1	-315	-256	5k2/8/4b1RN/1p2r3/1P6/2P2p2/8/3K4 w - - 0 60
-nnue	nnue-1263	22000		e2e3	e2e3	e2e3	1	-227	-177	5r1r/ppp5/2k5/3p4/5P1p/2P2P1R/P3KP2/1R6 w - - 4 24
+nnue	nnue-1263	22000		e2e3	e2e3	e2e3	0	-227	-227	5r1r/ppp5/2k5/3p4/5P1p/2P2P1R/P3KP2/1R6 w - - 4 24
 nnue	nnue-1265	22000	b8g8	b8d8	b8g8	b8d8	1	470	520	1r6/5p2/pNk5/P7/1P3Q1p/2q3nP/2Pr2PK/1R6 b - - 10 39
 nnue	nnue-1265	33000	b8g8	b8d8	b8g8	b8d8	1	346	520	1r6/5p2/pNk5/P7/1P3Q1p/2q3nP/2Pr2PK/1R6 b - - 10 39
 nnue	nnue-1265	75000		b8g8	b8g8	b8g8	0	565	565	1r6/5p2/pNk5/P7/1P3Q1p/2q3nP/2Pr2PK/1R6 b - - 10 39
@@ -960,7 +960,7 @@ nnue	nnue-1299	160000	f1e1	f1c1	f1e1	f1c1	1	-58	-37	4r1k1/7p/2q1pbp1/3p4/3n1PP1/
 nnue	nnue-1300	110000	a8h8	a8d8	a8h8	a8d8	1	51	59	r7/4kP2/3pB3/Pp1P4/1Pp5/2K5/8/8 b - - 1 94
 nnue	nnue-1300	160000	a8h8	a8d8	a8h8	a8d8	1	51	84	r7/4kP2/3pB3/Pp1P4/1Pp5/2K5/8/8 b - - 1 94
 nnue	nnue-1305	50000		h6h5	h6h5	h6h5	0	96	96	2B2k2/2p2p2/5Bbr/4K3/3PR3/P5R1/5r2/8 b - - 2 35
-nnue	nnue-1305	75000		h6h5	h6h5	h6h5	1	96	146	2B2k2/2p2p2/5Bbr/4K3/3PR3/P5R1/5r2/8 b - - 2 35
+nnue	nnue-1305	75000		h6h5	h6h5	h6h5	0	96	96	2B2k2/2p2p2/5Bbr/4K3/3PR3/P5R1/5r2/8 b - - 2 35
 nnue	nnue-1305	160000		h6h5	h6h5	h6h5	0	131	131	2B2k2/2p2p2/5Bbr/4K3/3PR3/P5R1/5r2/8 b - - 2 35
 nnue	nnue-1309	33000	e8a4	c4d5	e8a4	c4d5	1	-6	19	4Bn2/2k2N2/6p1/4P3/2K5/8/8/2b5 w - - 4 122
 nnue	nnue-1311	160000	e5e4	d2b2	e5e4	d2b2	1	-241	-194	r6k/1p5p/p1n2b2/P1R1p3/1PB5/6BP/3r1PP1/R5K1 b - b3 0 22
@@ -971,7 +971,7 @@ nnue	nnue-1323	22000		g4f5	g4f5	g4f5	0	5	5	5bk1/7p/4p1p1/3n1p2/5PP1/4P3/3BB2P/6K
 nnue	nnue-133	50000		g4f2	g4f2	g4f2	0	14	14	4r1k1/2b2pp1/r2q2n1/1Rpp1b1p/6nP/P1BPPNP1/2NQ1PB1/2R3K1 b - - 4 22
 nnue	nnue-1334	110000		d2d4	d2d4	d2d4	0	-13	-13	8/3p2pp/2b1pk2/5p2/3r1n2/5B1P/1P1R1PP1/6K1 w - - 0 37
 nnue	nnue-1335	160000		d8f8	d8f8	d8f8	0	-360	-360	3R1b1k/1p3p2/8/4pb1p/1p4p1/4B1Pn/5P1K/8 w - - 0 39
-nnue	nnue-1341	15000		a8e8	a8e8	a8e8	1	-52	-27	r4rk1/pp5p/1qn1p1p1/8/3p4/PP5P/1BPQ1PP1/4RBK1 b - - 1 17
+nnue	nnue-1341	15000		a8e8	a8e8	a8e8	0	-52	-52	r4rk1/pp5p/1qn1p1p1/8/3p4/PP5P/1BPQ1PP1/4RBK1 b - - 1 17
 nnue	nnue-1347	10000	f8d8	f5e4	f8d8	f5e4	1	-218	-164	1k3q2/1p6/1Q1p4/1P1N1b2/2P2Ppb/8/P2P4/2RK1BNr b - - 0 29
 nnue	nnue-1347	15000	f8d8	f5e4	f8d8	f5e4	1	-448	-164	1k3q2/1p6/1Q1p4/1P1N1b2/2P2Ppb/8/P2P4/2RK1BNr b - - 0 29
 nnue	nnue-1349	15000	f3g4	d5e4	f3g4	d5e4	1	-191	-141	8/4kp2/3p1p1p/3B1P2/2P4P/5KP1/5P2/3r4 w - - 59 62
@@ -1009,10 +1009,10 @@ nnue	nnue-1390	10000		a3b4	a3b4	a3b4	0	396	396	7R/2pk4/5r1B/3n4/pp3P2/P2P1Kp1/1P
 nnue	nnue-1390	22000	a3b4	h8h7	a3b4	h8h7	1	415	465	7R/2pk4/5r1B/3n4/pp3P2/P2P1Kp1/1PP3P1/8 w - - 0 49
 nnue	nnue-1390	240000	h6g5	a3b4	h6g5	a3b4	1	424	474	7R/2pk4/5r1B/3n4/pp3P2/P2P1Kp1/1PP3P1/8 w - - 0 49
 nnue	nnue-1390	330000	h6g5	a3b4	h6g5	a3b4	1	424	474	7R/2pk4/5r1B/3n4/pp3P2/P2P1Kp1/1PP3P1/8 w - - 0 49
-nnue	nnue-1396	50000		b2c3	b2c3	b2c3	1	-88	-38	1r3r1k/1b5p/1pnp4/p3pp1q/2PP1P2/P2n2P1/1QNN2BP/RR4K1 w - - 1 20
+nnue	nnue-1396	50000		b2c3	b2c3	b2c3	0	-88	-88	1r3r1k/1b5p/1pnp4/p3pp1q/2PP1P2/P2n2P1/1QNN2BP/RR4K1 w - - 1 20
 nnue	nnue-1398	33000	d1c1	e7c6	d1c1	e7c6	1	270	320	8/3Rn3/5p1k/2N2P1p/1p6/3B3K/b7/3r4 b - - 5 68
 nnue	nnue-1398	240000		d1c1	d1c1	d1c1	0	336	336	8/3Rn3/5p1k/2N2P1p/1p6/3B3K/b7/3r4 b - - 5 68
-nnue	nnue-1399	10000		b7b4	b7b4	b7b4	1	-454	-404	8/1r6/7k/p7/P5pP/1PR5/5PK1/8 b - - 1 51
+nnue	nnue-1399	10000		b7b4	b7b4	b7b4	0	-454	-454	8/1r6/7k/p7/P5pP/1PR5/5PK1/8 b - - 1 51
 nnue	nnue-14	75000		c1d2	c1d2	c1d2	0	-38	-38	Q3N3/4kp1p/6p1/4p3/2P1P3/6P1/8/2K2q2 w - - 1 52
 nnue	nnue-1402	110000		b1a1	b1a1	b1a1	0	75	75	1R6/8/8/NP3k1p/2P3bp/8/2K5/1r6 b - - 1 44
 nnue	nnue-1407	10000	h2h3	c3e2	h2h3	c3e2	1	-43	-38	r1bq1rk1/3n1pbp/2pp1np1/pp2p3/1P2P3/PBNP1N2/1BP2PPP/R2Q1RK1 w - b6 0 8
@@ -1044,7 +1044,7 @@ nnue	nnue-1452	22000		h5g6	h5g6	h5g6	0	102	102	1R6/8/8/6pk/7p/r6P/7K/8 b - - 41 
 nnue	nnue-1455	10000	e8g8	c7c6	e8g8	c7c6	1	-22	-15	r1bqk2r/pppnbpp1/3np2p/4N3/Q1pP4/6P1/PP1BPPBP/RN3RK1 b kq - 9 7
 nnue	nnue-1455	330000		e8g8	e8g8	e8g8	0	-14	-14	r1bqk2r/pppnbpp1/3np2p/4N3/Q1pP4/6P1/PP1BPPBP/RN3RK1 b kq - 9 7
 nnue	nnue-1456	110000		g8f6	g8f6	g8f6	0	-58	-58	r2qk1nr/pbpn1ppp/1p1b4/3Pp3/2B1P3/P1N5/1P1B1PPP/R2QK1NR b KQkq - 0 5
-nnue	nnue-1462	50000		a1g1	a1g1	a1g1	1	261	287	R5Q1/7P/8/n4P2/k7/6K1/7r/q7 b - - 2 72
+nnue	nnue-1462	50000		a1g1	a1g1	a1g1	0	261	261	R5Q1/7P/8/n4P2/k7/6K1/7r/q7 b - - 2 72
 nnue	nnue-1469	15000	c3b5	d4d5	c3b5	d4d5	1	25	75	rr4k1/4q1bp/b1ppnnp1/p4p2/P1PPp3/B1N1P1P1/3N1PBP/2RQR1K1 w - - 8 15
 nnue	nnue-1469	110000		c3b5	c3b5	c3b5	0	30	30	rr4k1/4q1bp/b1ppnnp1/p4p2/P1PPp3/B1N1P1P1/3N1PBP/2RQR1K1 w - - 8 15
 nnue	nnue-1470	330000		e1g1	e1g1	e1g1	0	-20	-20	rnbq1rk1/pp2bppp/4pn2/2pp4/3P4/1PPBPN2/P4PPP/RNBQK2R w KQ c6 0 4
@@ -1056,7 +1056,7 @@ nnue	nnue-148	50000	e3e4	f1g2	e3e4	f1g2	1	-323	-273	r1b2rk1/p3q1pp/2p5/2p3P1/2P2
 nnue	nnue-148	75000	e3e4	f1g2	e3e4	f1g2	1	-323	-273	r1b2rk1/p3q1pp/2p5/2p3P1/2P2p2/NP2PNb1/PB6/R2Q1K1R w - - 0 16
 nnue	nnue-1480	240000	e7d7	g6g8	e7d7	g6g8	1	290	315	8/p1b1rk2/P1R1npr1/3n3p/1pRP3B/6PP/1P1N1P2/5K2 b - - 3 25
 nnue	nnue-1482	15000	d7d5	f7f5	d7d5	f7f5	1	187	237	2q2rk1/Qb1p1ppp/7n/1Bp5/P2nPP1P/2N5/1P3K1P/R1B4R b - - 0 16
-nnue	nnue-1482	22000		d7d5	d7d5	d7d5	1	184	234	2q2rk1/Qb1p1ppp/7n/1Bp5/P2nPP1P/2N5/1P3K1P/R1B4R b - - 0 16
+nnue	nnue-1482	22000		d7d5	d7d5	d7d5	0	184	184	2q2rk1/Qb1p1ppp/7n/1Bp5/P2nPP1P/2N5/1P3K1P/R1B4R b - - 0 16
 nnue	nnue-1486	330000		d7e7	d7e7	d7e7	0	35	35	8/1p1k1p1R/2p1n3/2r2p2/p1P2P2/1P2K3/P5BP/8 b - - 2 32
 nnue	nnue-1488	15000		g5e6	g5e6	g5e6	0	-379	-379	2k5/4np2/7r/4R1n1/1N6/1PB1P3/1KP5/8 b - - 0 42
 nnue	nnue-1488	160000		g5e6	g5e6	g5e6	0	-406	-406	2k5/4np2/7r/4R1n1/1N6/1PB1P3/1KP5/8 b - - 0 42
@@ -1080,7 +1080,7 @@ nnue	nnue-1538	15000	b6e6	b6b1	b6e6	b6b1	1	-385	-335	4Q1bk/6r1/1q6/4B1Pp/2pP1P2/
 nnue	nnue-154	50000	c5e4	d4e4	c5e4	d4e4	1	608	658	1nb3k1/1pp3q1/3p3R/2nPp1P1/3rP3/2N2NR1/2P3P1/6K1 b - - 5 29
 nnue	nnue-1542	10000	c7f4	c7d6	c7f4	c7d6	1	141	228	8/2B5/7b/8/4K3/5P2/5k2/8 w - - 69 89
 nnue	nnue-1543	160000		d5f6	d5f6	d5f6	0	261	261	6k1/5p2/2Pb4/1K1N2p1/3Pn3/4P2p/7B/8 w - - 2 37
-nnue	nnue-1544	240000		b2a2	b2a2	b2a2	1	487	512	k4r2/B1R5/2p5/3p1r2/8/3P3n/1R5N/7K w - - 0 42
+nnue	nnue-1544	240000		b2a2	b2a2	b2a2	0	487	487	k4r2/B1R5/2p5/3p1r2/8/3P3n/1R5N/7K w - - 0 42
 nnue	nnue-1557	10000		d4b5	d4b5	d4b5	0	8	8	3k1b1r/pp3ppp/4b3/8/N1pnP3/8/PP3PPP/R1BB2K1 b - - 2 14
 nnue	nnue-1557	110000		d4b5	d4b5	d4b5	0	-8	-8	3k1b1r/pp3ppp/4b3/8/N1pnP3/8/PP3PPP/R1BB2K1 b - - 2 14
 nnue	nnue-156	33000	b4c4	g8h8	b4c4	g8h8	1	-728	-678	5rk1/pp2b1p1/7p/2P1PpNQ/1rB4P/7R/1PP3P1/qNKR4 b - - 2 22
@@ -1095,7 +1095,7 @@ nnue	nnue-1567	240000		e5f4	e5f4	e5f4	0	106	106	r1b1kb1r/pp4pp/2p5/2n1p3/4pP2/P5
 nnue	nnue-157	10000	e6e7	e6d7	e6e7	e6d7	1	31	54	8/8/2n1k3/5p2/2P5/3N4/3K4/8 b - - 27 61
 nnue	nnue-1572	240000	e6e5	a5a4	e6e5	a5a4	1	0	25	r7/P1R5/4p3/p7/3p3p/3k4/1P3PP1/4K3 b - - 3 42
 nnue	nnue-1574	50000		e3g5	e3g5	e3g5	0	0	0	7k/5Qp1/6PP/4p3/3p4/4q3/6K1/8 b - - 6 48
-nnue	nnue-1577	75000		e4d3	e4d3	e4d3	1	199	224	8/4R3/8/8/4kp2/5r1p/7K/8 b - - 23 88
+nnue	nnue-1577	75000		e4d3	e4d3	e4d3	0	199	199	8/4R3/8/8/4kp2/5r1p/7K/8 b - - 23 88
 nnue	nnue-1577	330000		e4d3	e4d3	e4d3	0	216	216	8/4R3/8/8/4kp2/5r1p/7K/8 b - - 23 88
 nnue	nnue-1582	160000		f2g3	f2g3	f2g3	0	323	323	8/Q4nkp/6pq/P2Pp3/2P5/6p1/5P2/5NK1 w - - 0 39
 nnue	nnue-1583	75000		b7b5	b7b5	b7b5	0	-13	-13	r1bq1rk1/1p2bppp/p1ppnn2/4p3/PPP1P2P/2NP2P1/4NPB1/1RBQK2R b K a3 0 8
@@ -1225,13 +1225,13 @@ nnue	nnue-1767	330000		a5a4	a5a4	a5a4	0	-222	-222	2kr4/1p2bp1r/b3p1p1/p2pP3/3P1P
 nnue	nnue-1768	160000	b7b6	e8g8	b7b6	e8g8	1	2	23	rnbqk2r/1p3ppp/p3pn2/2b5/P1p2P2/4PN2/1B1P2PP/RN1QKB1R b KQkq - 0 6
 nnue	nnue-1769	160000	b8d7	b4c3	b8d7	b4c3	1	1	105	rn3rk1/pb5p/1pp3p1/5p2/1b1q1P2/2N2BPQ/PP5P/R1B2R1K b - - 1 14
 nnue	nnue-1770	22000	b3c3	b3b4	b3c3	b3b4	1	-111	-86	3br3/8/8/8/6K1/1R6/8/6k1 w - - 90 147
-nnue	nnue-1771	10000		h3f5	h3f5	h3f5	1	-150	-100	r6k/ppp5/3p1P2/3Pp2p/2P1N2q/2QB3b/PP2KP1b/7R b - - 0 25
+nnue	nnue-1771	10000		h3f5	h3f5	h3f5	0	-150	-150	r6k/ppp5/3p1P2/3Pp2p/2P1N2q/2QB3b/PP2KP1b/7R b - - 0 25
 nnue	nnue-1771	50000		h3f5	h3f5	h3f5	0	-97	-97	r6k/ppp5/3p1P2/3Pp2p/2P1N2q/2QB3b/PP2KP1b/7R b - - 0 25
 nnue	nnue-1771	110000	h4g4	h3f5	h4g4	h3f5	1	-47	-38	r6k/ppp5/3p1P2/3Pp2p/2P1N2q/2QB3b/PP2KP1b/7R b - - 0 25
 nnue	nnue-1771	330000		h3g2	h3g2	h3g2	0	-23	-23	r6k/ppp5/3p1P2/3Pp2p/2P1N2q/2QB3b/PP2KP1b/7R b - - 0 25
 nnue	nnue-1772	10000	c5c7	c5e5	c5c7	c5e5	1	54	90	8/8/8/2r2pk1/PKBb3p/8/R5P1/8 b - - 8 51
 nnue	nnue-1772	15000		c5c7	c5c7	c5c7	0	56	56	8/8/8/2r2pk1/PKBb3p/8/R5P1/8 b - - 8 51
-nnue	nnue-1779	15000		a1b1	a1b1	a1b1	1	-31	19	r4k1r/6p1/p7/7p/Pb1BNn2/8/5P1P/R2B1K2 w - - 0 23
+nnue	nnue-1779	15000		a1b1	a1b1	a1b1	0	-31	-31	r4k1r/6p1/p7/7p/Pb1BNn2/8/5P1P/R2B1K2 w - - 0 23
 nnue	nnue-178	22000		d2e1	d2e1	d2e1	0	11	11	5k2/1p4b1/p1p3p1/P2b1pBp/3P2p1/2P3P1/1PBK1P1P/4r3 w - - 0 24
 nnue	nnue-1781	22000		f3e5	f3e5	f3e5	0	-50	-50	r3kb1r/ppp2pp1/7p/3pq3/8/P1P2N2/1Pb1PPPP/R3KB1R w KQkq - 0 9
 nnue	nnue-1784	33000		d4e5	d4e5	d4e5	0	-10	-10	rnb1kb1r/ppp1q3/3p1n1p/4pppP/2PP4/2N1P3/PP2BPP1/R1BQK1NR w KQkq - 0 7
@@ -1247,7 +1247,7 @@ nnue	nnue-1796	240000	c2c1	c2a2	c2c1	c2a2	1	237	262	r7/5p1k/8/8/5NPP/4P3/r1R2PK1
 nnue	nnue-1796	302022	c2c1	c2a2	c2c1	c2a2	1	244	262	r7/5p1k/8/8/5NPP/4P3/r1R2PK1/8 w - - 3 55
 nnue	nnue-1798	240000		d2e4	d2e4	d2e4	0	-75	-75	r3r1k1/1b3ppp/1ppq1n2/nPb1p3/2P5/p2P2P1/P1QNRPBP/1RB1N1K1 w - - 0 16
 nnue	nnue-1799	330000		a5c6	a5c6	a5c6	0	-9	-9	r3r1k1/p3Pppp/1p3q2/n2b4/P2P4/B4N2/P5PP/R2QR1K1 b - - 2 16
-nnue	nnue-1800	22000		d7f8	d7f8	d7f8	1	87	137	5r2/1R1Nkp1p/2pn4/5p2/7P/P7/1PP1r3/2K3R1 w - - 1 25
+nnue	nnue-1800	22000		d7f8	d7f8	d7f8	0	87	87	5r2/1R1Nkp1p/2pn4/5p2/7P/P7/1PP1r3/2K3R1 w - - 1 25
 nnue	nnue-1803	22000	h8e8	c5e3	h8e8	c5e3	1	61	111	3r3r/1qp2k1p/p4np1/2b1Pp2/1pP2P2/4N2P/PP1BQ2R/2KR4 b - - 1 22
 nnue	nnue-1808	22000		d6f7	d6f7	d6f7	0	94	94	4bk2/5n1p/3N2p1/4Pp2/1rB5/1P5P/3R4/4K3 w - - 1 28
 nnue	nnue-1808	75000		d6f7	d6f7	d6f7	0	104	104	4bk2/5n1p/3N2p1/4Pp2/1rB5/1P5P/3R4/4K3 w - - 1 28
@@ -1289,12 +1289,12 @@ nnue	nnue-1877	110000		g5e4	g5e4	g5e4	0	-118	-118	rn4k1/p1qbbrP1/3p4/3Pp1n1/1p2B
 nnue	nnue-1878	15000		g5g4	g5g4	g5g4	0	-31	-31	r1b2rk1/2p4p/3p1n2/3Pp1p1/P1P1B2q/1N3P2/2Q3PP/R4RK1 b - - 1 26
 nnue	nnue-1882	10000		g5e4	g5e4	g5e4	0	-39	-39	1r2k2r/p2qbppp/4p3/p1p1PnN1/P1Pp1P2/3P2P1/1P4KP/R1BQ1R2 w k - 1 14
 nnue	nnue-1882	50000		g5e4	g5e4	g5e4	0	-54	-54	1r2k2r/p2qbppp/4p3/p1p1PnN1/P1Pp1P2/3P2P1/1P4KP/R1BQ1R2 w k - 1 14
-nnue	nnue-1882	240000		g5e4	g5e4	g5e4	1	-67	-42	1r2k2r/p2qbppp/4p3/p1p1PnN1/P1Pp1P2/3P2P1/1P4KP/R1BQ1R2 w k - 1 14
+nnue	nnue-1882	240000		g5e4	g5e4	g5e4	0	-67	-67	1r2k2r/p2qbppp/4p3/p1p1PnN1/P1Pp1P2/3P2P1/1P4KP/R1BQ1R2 w k - 1 14
 nnue	nnue-1884	240000		e7e6	e7e6	e7e6	0	-22	-22	rnb1kbnr/1pqppppp/p7/2p5/8/3P2P1/PPPBPPBP/RN1QK1NR b KQkq - 1 1
-nnue	nnue-1885	22000		e8b8	e8b8	e8b8	1	-14	11	4Q3/3q1rk1/1p1p1r2/pPp1p2p/P1P3pP/3P2P1/4RPRK/8 w - - 22 47
+nnue	nnue-1885	22000		e8b8	e8b8	e8b8	0	-14	-14	4Q3/3q1rk1/1p1p1r2/pPp1p2p/P1P3pP/3P2P1/4RPRK/8 w - - 22 47
 nnue	nnue-1886	33000		e7e6	e7e6	e7e6	0	37	37	rnbqkb1r/pp2pppp/5n2/2pp4/3P4/N3PN2/PPP2PPP/R1BQKB1R b KQkq - 0 1
 nnue	nnue-189	15000	e2d3	f5g6	e2d3	f5g6	1	-9	25	4r2k/1b4pp/1p1b2q1/pPnp1Q2/P2N4/2Pp2P1/R3P1BP/6BK w - - 0 27
-nnue	nnue-189	33000		e2d3	e2d3	e2d3	1	0	25	4r2k/1b4pp/1p1b2q1/pPnp1Q2/P2N4/2Pp2P1/R3P1BP/6BK w - - 0 27
+nnue	nnue-189	33000		e2d3	e2d3	e2d3	0	0	0	4r2k/1b4pp/1p1b2q1/pPnp1Q2/P2N4/2Pp2P1/R3P1BP/6BK w - - 0 27
 nnue	nnue-1890	22000		a1c1	a1c1	a1c1	0	0	0	6k1/2p2p2/2n2p2/1p1R4/p2Pp3/4P1K1/1r6/R7 w - - 2 31
 nnue	nnue-1890	33000	g3f4	a1c1	g3f4	a1c1	1	-103	25	6k1/2p2p2/2n2p2/1p1R4/p2Pp3/4P1K1/1r6/R7 w - - 2 31
 nnue	nnue-1890	50000	g3f4	d5d7	g3f4	d5d7	1	-53	25	6k1/2p2p2/2n2p2/1p1R4/p2Pp3/4P1K1/1r6/R7 w - - 2 31
@@ -1307,7 +1307,7 @@ nnue	nnue-19	50000		b7d6	b7d6	b7d6	0	4	4	6k1/nn3ppp/8/1p5P/p7/P1B2PP1/8/5BK1 b -
 nnue	nnue-1902	110000		b4c3	b4c3	b4c3	0	46	46	r2qk2r/1p1n1pp1/2p1pn2/p1Pp1b1p/1b1P1P2/2N3PP/PP2PNB1/R1BQ1RK1 b kq - 0 8
 nnue	nnue-1904	22000	f1d1	b5a4	f1d1	b5a4	1	395	445	b1rkq3/p4p2/Ppn1p1p1/1B1pPn1r/3P1P2/B1R2N1p/P2K3P/2R2Q2 w - - 4 23
 nnue	nnue-1904	33000	f1d1	b5a4	f1d1	b5a4	1	395	445	b1rkq3/p4p2/Ppn1p1p1/1B1pPn1r/3P1P2/B1R2N1p/P2K3P/2R2Q2 w - - 4 23
-nnue	nnue-1905	15000		b5c4	b5c4	b5c4	1	219	269	8/1p6/4N3/pk4K1/b6P/6P1/8/8 b - - 1 54
+nnue	nnue-1905	15000		b5c4	b5c4	b5c4	0	219	219	8/1p6/4N3/pk4K1/b6P/6P1/8/8 b - - 1 54
 nnue	nnue-1906	50000		c3c4	c3c4	c3c4	0	12	12	r1b2k1r/ppqn1ppp/2p1pn2/3p4/3P4/1PP1PN1P/P4PP1/RN1QKB1R w KQ - 0 6
 nnue	nnue-1906	240000		c3c4	c3c4	c3c4	0	11	11	r1b2k1r/ppqn1ppp/2p1pn2/3p4/3P4/1PP1PN1P/P4PP1/RN1QKB1R w KQ - 0 6
 nnue	nnue-1914	50000		a1a3	a1a3	a1a3	0	-97	-97	r1b2rk1/2q1bppp/1pppp3/p2n4/P2Pn3/2P2N2/1P2BPPP/RNBQR1K1 w - - 5 11
@@ -1328,7 +1328,7 @@ nnue	nnue-194	330000		e5b2	e5b2	e5b2	0	0	0	1r4k1/5pp1/3p3p/1p1PbP1P/4P3/PB4P1/1P
 nnue	nnue-1944	240000		g7h8	g7h8	g7h8	0	163	163	8/4Q1k1/3p4/2pPnr1p/p5nP/P1P1B3/q3B3/3K2R1 b - - 7 42
 nnue	nnue-1945	10000		f5e3	f5e3	f5e3	0	125	125	8/7k/7p/4KN1P/6P1/8/8/3b4 w - - 69 134
 nnue	nnue-195	15000		g2f2	g2f2	g2f2	0	-252	-252	8/2b2k2/4p1p1/1pB4p/3Pq3/2Q3P1/1P4K1/8 w - - 2 62
-nnue	nnue-1954	10000		e4d4	e4d4	e4d4	1	160	185	8/4k3/7N/4PP2/4K1P1/8/2b3n1/8 w - - 31 104
+nnue	nnue-1954	10000		e4d4	e4d4	e4d4	0	160	160	8/4k3/7N/4PP2/4K1P1/8/2b3n1/8 w - - 31 104
 nnue	nnue-196	15000	e3e4	c2c3	e3e4	c2c3	1	-23	2	rnbqkbnr/1pp2ppp/p2p4/4p3/P7/4PN2/1PPP1PPP/RNBQKB1R w KQkq - 0 1
 nnue	nnue-2	50000	a4a5	h4h5	a4a5	h4h5	1	-39	-14	8/4p3/4P1r1/3nB3/R6K/8/5k2/8 w - - 1 66
 nnue	nnue-2	110000		a4a5	a4a5	a4a5	0	-18	-18	8/4p3/4P1r1/3nB3/R6K/8/5k2/8 w - - 1 66
@@ -1340,7 +1340,7 @@ nnue	nnue-210	22000	h6h5	g7g6	h6h5	g7g6	1	-73	-17	2Q5/6pp/R6k/4r1q1/P2p4/4p2P/5n
 nnue	nnue-211	22000	f6g7	f6f7	f6g7	f6f7	1	-59	-34	8/8/5kp1/7p/3b1P1P/6P1/1pBPK3/8 b - - 13 72
 nnue	nnue-216	160000		c5d4	c5d4	c5d4	0	-22	-22	r2q1rk1/1b1nnpb1/1p2p1pp/pPpp4/2PP4/P2BPN2/1B1N1PPP/2RQR1K1 b - - 3 10
 nnue	nnue-216	330000		c5d4	c5d4	c5d4	0	-33	-33	r2q1rk1/1b1nnpb1/1p2p1pp/pPpp4/2PP4/P2BPN2/1B1N1PPP/2RQR1K1 b - - 3 10
-nnue	nnue-224	160000		c6d5	c6d5	c6d5	1	-29	-4	r4rk1/1p3pp1/1qp1b2p/p1nP4/Pn1NP3/1PN2PP1/3R2BP/3Q1RK1 b - - 0 17
+nnue	nnue-224	160000		c6d5	c6d5	c6d5	0	-29	-29	r4rk1/1p3pp1/1qp1b2p/p1nP4/Pn1NP3/1PN2PP1/3R2BP/3Q1RK1 b - - 0 17
 nnue	nnue-227	330000		g7f7	g7f7	g7f7	0	0	0	8/6k1/3R2R1/p4pp1/1p2b2p/r7/3K2PP/8 b - - 5 51
 nnue	nnue-228	50000		f8f5	f8f5	f8f5	0	311	311	5rk1/1pb3p1/4p2p/p2q4/P1pP4/5P1Q/1PP2BK1/5R2 b - - 1 22
 nnue	nnue-228	330000	f8f5	h6h5	f8f5	h6h5	1	309	336	5rk1/1pb3p1/4p2p/p2q4/P1pP4/5P1Q/1PP2BK1/5R2 b - - 1 22
@@ -1474,7 +1474,7 @@ nnue	nnue-404	75000		c5d4	c5d4	c5d4	0	23	23	rnbq1rk1/pp3pbp/5np1/2p5/2PP4/2N2N2/
 nnue	nnue-411	22000		f3g2	f3g2	f3g2	0	14	14	8/3b2p1/8/1p4Bp/1K5P/P4k2/8/8 b - - 55 90
 nnue	nnue-411	240000		f3e4	f3e4	f3e4	0	39	39	8/3b2p1/8/1p4Bp/1K5P/P4k2/8/8 b - - 55 90
 nnue	nnue-413	75000	c8g4	d8d6	c8g4	d8d6	1	-13	12	r1bqk2r/ppp1bpp1/2n3n1/3p3p/3P3P/2PB4/PPN1QPP1/R1B1K1NR b KQkq - 2 7
-nnue	nnue-417	10000		b4b2	b4b2	b4b2	1	59	109	6k1/6p1/5p2/p2p3P/PrpP2K1/4P3/5P2/R7 b - - 0 29
+nnue	nnue-417	10000		b4b2	b4b2	b4b2	0	59	59	6k1/6p1/5p2/p2p3P/PrpP2K1/4P3/5P2/R7 b - - 0 29
 nnue	nnue-418	33000	g5g4	g5c1	g5g4	g5c1	1	140	184	r3r2k/6pp/p2b4/1p1P2Q1/P2P4/8/6PP/5R1K w - b6 0 24
 nnue	nnue-421	33000		d3b5	d3b5	d3b5	0	-141	-141	4k3/pp2pp2/8/1qrp3p/4r1pP/1P1QP1P1/P2R1P2/5RK1 w - - 1 24
 nnue	nnue-421	75000	d3b1	d3b5	d3b1	d3b5	1	-141	-116	4k3/pp2pp2/8/1qrp3p/4r1pP/1P1QP1P1/P2R1P2/5RK1 w - - 1 24
@@ -1509,7 +1509,7 @@ nnue	nnue-481	330000	e2e5	c6d6	e2e5	c6d6	1	48	73	q4r2/5pk1/1pR1p1p1/r2n3p/p2P3P/
 nnue	nnue-491	10000		c4d5	c4d5	c4d5	0	25	25	r1bq1rk1/1pp1b2p/3p4/pP1n1pp1/PnP1p3/1Q2P3/1B1PBPPP/RN2K2R w KQ - 0 11
 nnue	nnue-5	15000		b7b6	b7b6	b7b6	0	-115	-115	r1bq1rk1/ppp2pbp/5np1/4pP2/4P3/P1NPB1PP/1P4B1/R2Q1RK1 b - - 2 14
 nnue	nnue-501	50000	c5d4	h7h6	c5d4	h7h6	1	-42	8	b4bk1/3n1p1p/1p1pp1p1/1Pp1P1Nn/q2P3P/2PB2P1/1B1NQP2/6K1 b - - 0 25
-nnue	nnue-506	240000		d8d6	d8d6	d8d6	1	28	53	3r1r2/1B4k1/p2P1qpp/5p2/1P6/P1P3P1/1Q3P1P/5RK1 b - - 0 25
+nnue	nnue-506	240000		d8d6	d8d6	d8d6	0	28	28	3r1r2/1B4k1/p2P1qpp/5p2/1P6/P1P3P1/1Q3P1P/5RK1 b - - 0 25
 nnue	nnue-506	330000		d8d6	d8d6	d8d6	0	43	43	3r1r2/1B4k1/p2P1qpp/5p2/1P6/P1P3P1/1Q3P1P/5RK1 b - - 0 25
 nnue	nnue-51	10000	h5e2	h5h3	h5e2	h5h3	1	-14	16	4brk1/1p4pp/p3pq2/7Q/P2p4/NP1P4/1B1P3P/R2K4 w - - 7 20
 nnue	nnue-511	15000	h5g4	d1d6	h5g4	d1d6	1	540	549	4Q3/3p3p/3Nppn1/7k/2P1P2P/8/5PK1/3q4 b - - 2 36
@@ -1528,7 +1528,7 @@ nnue	nnue-532	15000	b3b4	h3g2	b3b4	h3g2	1	210	218	2R2b2/r5k1/5p1p/P3p2P/2N1r3/1P
 nnue	nnue-532	75000		b3b4	b3b4	b3b4	0	402	402	2R2b2/r5k1/5p1p/P3p2P/2N1r3/1PB3PK/5P2/8 w - - 5 39
 nnue	nnue-535	110000		h5f3	h5f3	h5f3	0	18	18	r1b1kbnr/ppqn1p1p/2p3p1/4p2Q/2B1PP1P/2N5/PPP3P1/R1B1K1NR w KQkq - 0 6
 nnue	nnue-539	10000	c3e2	e3g3	c3e2	e3g3	1	104	154	1q3rk1/3n1ppp/4rn2/pp6/4P3/2NPQ2P/PP4BP/3R1RK1 w - - 2 16
-nnue	nnue-539	75000		d3d4	d3d4	d3d4	1	113	163	1q3rk1/3n1ppp/4rn2/pp6/4P3/2NPQ2P/PP4BP/3R1RK1 w - - 2 16
+nnue	nnue-539	75000		d3d4	d3d4	d3d4	0	113	113	1q3rk1/3n1ppp/4rn2/pp6/4P3/2NPQ2P/PP4BP/3R1RK1 w - - 2 16
 nnue	nnue-54	110000	a3c2	h1h4	a3c2	h1h4	1	76	126	4rrk1/1ppbqnb1/p1n1p1p1/3pP3/2P2B2/N4NP1/PP2QPB1/3R2KR w - - 0 15
 nnue	nnue-54	160000	a3c2	h1h4	a3c2	h1h4	1	24	126	4rrk1/1ppbqnb1/p1n1p1p1/3pP3/2P2B2/N4NP1/PP2QPB1/3R2KR w - - 0 15
 nnue	nnue-54	240000	a3c2	h1h4	a3c2	h1h4	1	24	126	4rrk1/1ppbqnb1/p1n1p1p1/3pP3/2P2B2/N4NP1/PP2QPB1/3R2KR w - - 0 15
@@ -1558,7 +1558,7 @@ nnue	nnue-574	50000	a7a5	b7b5	a7a5	b7b5	1	46	48	r1b2rk1/ppq2ppp/3bpn2/4N3/1nPp1P
 nnue	nnue-574	330000		a7a5	a7a5	a7a5	0	36	36	r1b2rk1/ppq2ppp/3bpn2/4N3/1nPp1P1Q/BP3R2/P2PB1PP/RN4K1 b - - 3 10
 nnue	nnue-576	15000		h6g4	h6g4	h6g4	0	44	44	1B6/Pk5p/6pn/5p2/2p5/2K1P1P1/8/8 b - - 4 52
 nnue	nnue-576	75000	h6g4	g6g5	h6g4	g6g5	1	29	54	1B6/Pk5p/6pn/5p2/2p5/2K1P1P1/8/8 b - - 4 52
-nnue	nnue-576	240000		h6g4	h6g4	h6g4	1	73	98	1B6/Pk5p/6pn/5p2/2p5/2K1P1P1/8/8 b - - 4 52
+nnue	nnue-576	240000		h6g4	h6g4	h6g4	0	73	73	1B6/Pk5p/6pn/5p2/2p5/2K1P1P1/8/8 b - - 4 52
 nnue	nnue-578	10000		g1f3	g1f3	g1f3	0	16	16	rn1qkb1r/pbpppp1p/1p3np1/8/8/P2PP3/RPP2PPP/1NBQKBNR w Kkq - 2 2
 nnue	nnue-579	160000		a2a3	a2a3	a2a3	0	-31	-31	rnbr2k1/1pq1ppbp/5np1/2pp4/p2P1P2/2PBPN2/PP3NPP/R1BQ1RK1 w - - 0 8
 nnue	nnue-580	15000	e7f7	g8d8	e7f7	g8d8	1	43	92	6r1/p3k3/2p1p3/4P2r/R7/5P2/PP3K1p/7R b - - 14 35
@@ -1590,7 +1590,7 @@ nnue	nnue-61	330000		c6c5	c6c5	c6c5	0	-59	-59	rnbq1rk1/1p1pb1p1/p1p1pn1p/5p2/2P4
 nnue	nnue-610	15000		b3b2	b3b2	b3b2	0	0	0	1r6/4KP2/8/8/8/1p3R2/k7/8 b - - 0 75
 nnue	nnue-610	160000		b3b2	b3b2	b3b2	0	0	0	1r6/4KP2/8/8/8/1p3R2/k7/8 b - - 0 75
 nnue	nnue-613	240000		d6d5	d6d5	d6d5	0	20	20	rnbqkb1r/1pp2ppp/p2p1n2/4p3/1PP5/3P2P1/P2BPP1P/RN1QKBNR b KQkq - 0 2
-nnue	nnue-614	10000		f6d5	f6d5	f6d5	1	-33	17	2r3k1/1bq2pb1/p2p1npp/3P4/P7/3B1N1P/3B1PP1/1R1Q2K1 b - - 1 21
+nnue	nnue-614	10000		f6d5	f6d5	f6d5	0	-33	-33	2r3k1/1bq2pb1/p2p1npp/3P4/P7/3B1N1P/3B1PP1/1R1Q2K1 b - - 1 21
 nnue	nnue-614	33000		a6a5	a6a5	a6a5	0	9	9	2r3k1/1bq2pb1/p2p1npp/3P4/P7/3B1N1P/3B1PP1/1R1Q2K1 b - - 1 21
 nnue	nnue-616	33000	a5a8	a5h5	a5a8	a5h5	1	-352	-313	8/1n1k4/5P1p/r7/p1P5/R1B1K2P/2P5/8 b - - 2 42
 nnue	nnue-619	75000		b2c4	b2c4	b2c4	0	-36	-36	8/1Q3bk1/6np/2b3p1/3pB1P1/3P2P1/1N1B1P1K/5q2 w - - 1 36
@@ -1669,10 +1669,10 @@ nnue	nnue-73	330000		d8c7	d8c7	d8c7	0	43	43	r1bqk2r/pp2bppp/2n1p2n/2ppP3/5P2/2PP
 nnue	nnue-731	75000		c3e2	c3e2	c3e2	0	558	558	8/pp2kpp1/2p5/8/3R2Np/1Pn5/P1P4P/6K1 b - - 0 23
 nnue	nnue-733	160000		f6f5	f6f5	f6f5	0	-937	-937	5qk1/7p/b2Npp2/6P1/P3P3/3R2Q1/1brB4/1R2KB2 b - - 0 31
 nnue	nnue-735	75000		c6e4	c6e4	c6e4	0	14	14	6k1/6p1/1pbp1r1p/p7/P1PpP3/1P1R3P/3B2PK/8 b - - 1 28
-nnue	nnue-736	33000		e5g5	e5g5	e5g5	1	442	496	1q6/3B1pk1/6p1/p3r2p/P1QNn2P/1P2b1P1/2P3K1/4R3 b - - 3 33
+nnue	nnue-736	33000		e5g5	e5g5	e5g5	0	442	442	1q6/3B1pk1/6p1/p3r2p/P1QNn2P/1P2b1P1/2P3K1/4R3 b - - 3 33
 nnue	nnue-737	50000		h1g1	h1g1	h1g1	0	493	493	4rk2/1p4b1/p2p1p2/5Q2/2q1P3/P1N5/1PP2P2/1K5R w - - 1 34
 nnue	nnue-737	160000	h1g1	f5h7	h1g1	f5h7	1	523	529	4rk2/1p4b1/p2p1p2/5Q2/2q1P3/P1N5/1PP2P2/1K5R w - - 1 34
-nnue	nnue-739	15000		e1f1	e1f1	e1f1	1	259	309	N4r1k/pp6/6pp/2P5/7P/P1b1Q1P1/2b1PPB1/q1B1K2R w K - 5 21
+nnue	nnue-739	15000		e1f1	e1f1	e1f1	0	259	259	N4r1k/pp6/6pp/2P5/7P/P1b1Q1P1/2b1PPB1/q1B1K2R w K - 5 21
 nnue	nnue-740	50000	e6g4	h4h3	e6g4	h4h3	1	455	480	8/4Q1bk/3pb3/2p1p1p1/P3P2q/4B2B/5P1K/8 b - - 5 49
 nnue	nnue-741	240000		e8f8	e8f8	e8f8	0	253	253	2r1k3/p4pp1/1p1P3r/4qb2/3R4/P3P3/K1NR1Q2/8 b - - 2 30
 nnue	nnue-742	75000	g2g3	h4h5	g2g3	h4h5	1	12	37	r1bqk2r/2p1bppp/p1np1n2/4p3/Pp2P2P/3PNN2/1PP2PP1/R1BQKB1R w KQkq - 4 6
@@ -1692,7 +1692,7 @@ nnue	nnue-76	160000	f8g7	e4g3	f8g7	e4g3	1	264	267	5k2/p7/2p3P1/4p3/4n3/2P5/8/3RK
 nnue	nnue-761	50000	d4c5	b1d2	d4c5	b1d2	1	10	26	r2q1rk1/pb2bppp/1pnppn2/2p5/P2P4/1PPBPN1P/5PP1/RNBQR1K1 w - - 1 8
 nnue	nnue-761	240000		b1d2	b1d2	b1d2	0	29	29	r2q1rk1/pb2bppp/1pnppn2/2p5/P2P4/1PPBPN1P/5PP1/RNBQR1K1 w - - 1 8
 nnue	nnue-766	110000		e1e2	e1e2	e1e2	0	-20	-20	2b1qrk1/1pp1n1p1/r2p4/8/n1PPBPpb/PN2P3/2QN3P/BR2R1K1 w - - 3 22
-nnue	nnue-766	330000		e1e2	e1e2	e1e2	1	-20	5	2b1qrk1/1pp1n1p1/r2p4/8/n1PPBPpb/PN2P3/2QN3P/BR2R1K1 w - - 3 22
+nnue	nnue-766	330000		e1e2	e1e2	e1e2	0	-20	-20	2b1qrk1/1pp1n1p1/r2p4/8/n1PPBPpb/PN2P3/2QN3P/BR2R1K1 w - - 3 22
 nnue	nnue-768	22000	e6f5	f6e7	e6f5	f6e7	1	-222	-197	8/2n5/1pB1bkp1/p2p4/P2N1P1p/1P2P2P/6P1/6K1 b - f3 0 34
 nnue	nnue-768	33000	e6f5	f6e7	e6f5	f6e7	1	-228	-172	8/2n5/1pB1bkp1/p2p4/P2N1P1p/1P2P2P/6P1/6K1 b - f3 0 34
 nnue	nnue-768	160000		e6f5	e6f5	e6f5	0	-183	-183	8/2n5/1pB1bkp1/p2p4/P2N1P1p/1P2P2P/6P1/6K1 b - f3 0 34
@@ -1724,7 +1724,7 @@ nnue	nnue-798	10000		g3g7	g3g7	g3g7	0	-466	-466	5rk1/2p3p1/2P1p2p/p3Pp1b/8/Bq2P1
 nnue	nnue-798	110000		g3g7	g3g7	g3g7	0	-543	-543	5rk1/2p3p1/2P1p2p/p3Pp1b/8/Bq2P1R1/3Q1P2/4K3 w - - 0 28
 nnue	nnue-799	22000		f6g5	f6g5	f6g5	0	0	0	8/8/2B2k2/5p2/3b4/8/4K3/8 b - - 5 57
 nnue	nnue-799	240000		f6g5	f6g5	f6g5	0	0	0	8/8/2B2k2/5p2/3b4/8/4K3/8 b - - 5 57
-nnue	nnue-802	10000		a5b4	a5b4	a5b4	1	-236	-186	6k1/2r2p1p/4pbp1/p1P5/PQ1P4/6P1/4BP1P/3R2K1 b - - 0 33
+nnue	nnue-802	10000		a5b4	a5b4	a5b4	0	-236	-236	6k1/2r2p1p/4pbp1/p1P5/PQ1P4/6P1/4BP1P/3R2K1 b - - 0 33
 nnue	nnue-802	240000		a5b4	a5b4	a5b4	0	-177	-177	6k1/2r2p1p/4pbp1/p1P5/PQ1P4/6P1/4BP1P/3R2K1 b - - 0 33
 nnue	nnue-803	50000	e1c1	e1g1	e1c1	e1g1	1	39	64	r3k2r/ppn1bpp1/2pp3n/P3p3/1PN1P1q1/3P1NP1/1BP1Q2P/R3K2R w KQkq - 1 12
 nnue	nnue-805	110000		e7e5	e7e5	e7e5	0	43	43	4r1k1/pb1pqp1p/1p4pb/3P4/2BNn3/3QP2P/PP4P1/4RRK1 b - - 8 22
@@ -1753,7 +1753,7 @@ nnue	nnue-840	110000		b7c8	b7c8	b7c8	0	-7	-7	3rqrk1/pbp4p/1p4p1/4Pp2/2Nb3P/3P2P1
 nnue	nnue-848	10000		a6a8	a6a8	a6a8	0	19	19	8/8/R7/8/4k3/2K5/8/7r w - - 4 52
 nnue	nnue-848	22000		a6a8	a6a8	a6a8	0	17	17	8/8/R7/8/4k3/2K5/8/7r w - - 4 52
 nnue	nnue-849	33000	f8b8	f8a8	f8b8	f8a8	1	209	318	5qk1/4pp2/3p1np1/1B2n1N1/1P1QP1P1/r7/2P5/1K5R b - - 0 27
-nnue	nnue-849	160000		f8b8	f8b8	f8b8	1	285	335	5qk1/4pp2/3p1np1/1B2n1N1/1P1QP1P1/r7/2P5/1K5R b - - 0 27
+nnue	nnue-849	160000		f8b8	f8b8	f8b8	0	285	285	5qk1/4pp2/3p1np1/1B2n1N1/1P1QP1P1/r7/2P5/1K5R b - - 0 27
 nnue	nnue-850	15000	d6e8	d6e4	d6e8	d6e4	1	-161	-111	3R4/5pk1/r1rN2pp/4p3/P5P1/4P2P/P4PK1/8 w - - 1 37
 nnue	nnue-850	22000	d6e8	d6e4	d6e8	d6e4	1	-251	-111	3R4/5pk1/r1rN2pp/4p3/P5P1/4P2P/P4PK1/8 w - - 1 37
 nnue	nnue-851	50000		d1b3	d1b3	d1b3	0	-101	-101	rnb2kr1/1pp4p/3p1BpP/p7/2PPN3/5P2/PP2N2q/R2QKn2 w Q - 1 15
@@ -1775,7 +1775,7 @@ nnue	nnue-88	22000	e4d3	h1e1	e4d3	h1e1	1	-664	-398	6k1/1p3p2/2p2bpp/8/1pP1K1P1/4
 nnue	nnue-882	33000		c3c4	c3c4	c3c4	0	166	166	r2k1b2/ppp5/4Bnrp/Pq1Pn3/1P2p1p1/2P1N3/3P2KP/R1BQ1R2 w - - 1 17
 nnue	nnue-883	10000		e6f6	e6f6	e6f6	0	73	73	8/8/1p2Q1pk/p1q2p2/P4P2/1P6/2P2RKP/3r4 w - - 3 38
 nnue	nnue-883	110000	e6f6	e6e8	e6f6	e6e8	1	0	25	8/8/1p2Q1pk/p1q2p2/P4P2/1P6/2P2RKP/3r4 w - - 3 38
-nnue	nnue-884	15000		f4c7	f4c7	f4c7	1	-120	-70	5rk1/1B1n1pbp/4p1p1/RP6/2pP1q2/1P6/5PPP/3Q1RK1 b - - 0 21
+nnue	nnue-884	15000		f4c7	f4c7	f4c7	0	-120	-120	5rk1/1B1n1pbp/4p1p1/RP6/2pP1q2/1P6/5PPP/3Q1RK1 b - - 0 21
 nnue	nnue-887	15000		f7b3	f7b3	f7b3	0	134	134	8/5B2/8/8/3k1p2/8/4K3/8 w - - 3 145
 nnue	nnue-887	22000	e2f3	f7b3	e2f3	f7b3	1	149	184	8/5B2/8/8/3k1p2/8/4K3/8 w - - 3 145
 nnue	nnue-889	10000	e5e4	a7a5	e5e4	a7a5	1	0	30	rnbqk1nr/ppp2pb1/3p2pp/4p3/PP6/3PPN2/2PN1PPP/R1BQKB1R b KQkq a3 0 3
@@ -1853,7 +1853,7 @@ nnue	nnue-987	50000	f7h7	f7d7	f7h7	f7d7	1	-162	-91	8/2k2r2/2pnRP2/6p1/1P6/5B2/2K
 nnue	nnue-99	240000		e1f2	e1f2	e1f2	0	-334	-334	1r4k1/5p2/5np1/1qNn1pBp/3P4/7P/4R2K/4Q3 w - - 2 36
 nnue	nnue-990	10000	b3c4	b3d1	b3c4	b3d1	1	-158	-83	5rk1/1p3pp1/2pb3p/2n1P3/8/1Q2PN1P/5qPK/BR6 w - - 2 21
 nnue	nnue-990	33000		b3c4	b3c4	b3c4	0	-121	-121	5rk1/1p3pp1/2pb3p/2n1P3/8/1Q2PN1P/5qPK/BR6 w - - 2 21
-nnue	nnue-995	75000		e3e2	e3e2	e3e2	1	488	538	5k2/3q2bQ/2p5/1p6/2p2p2/P3K3/1P5R/3R4 w - - 0 35
+nnue	nnue-995	75000		e3e2	e3e2	e3e2	0	488	488	5k2/3q2bQ/2p5/1p6/2p2p2/P3K3/1P5R/3R4 w - - 0 35
 nnue	nnue-996	50000		c4d2	c4d2	c4d2	0	-41	-41	1r1q1k1r/p3pp2/2p1b3/P1p1P1P1/2N3p1/1PQP2p1/2P2P2/R4RK1 w - - 0 18
 nnue	nnue-998	110000		b2d4	b2d4	b2d4	0	9	9	r3k2r/1p1n1pb1/p1p1p1p1/3pP2p/2P2PbP/P3N1P1/1q1BP1B1/R2Q1RK1 b kq - 1 14
 nnue	nnue-999	15000	d8b8	c7c3	d8b8	c7c3	1	43	88	3r2k1/2qn1ppp/3Rp3/1p1bP3/3NpPP1/r3B2P/2P2Q2/5RK1 b - - 3 21

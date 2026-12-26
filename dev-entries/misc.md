@@ -446,15 +446,16 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 
 - **The rule was taken from an offline study with a registered decision rule**, and no filter or parameter was added to it in the build.
 - **The key is a property of its own**, as for the partial root result. A new `vex.off` key would have required changing three existing tests, which pin the key set and require each key to change a fixed depth tree.
-- **A move that already is today's answer is reported as a lower bound too.** The studied rule does not single that case out. It is 62 of 1,200 other cuts and changes the printed score only.
+- **A move that already is today's answer changes nothing**, after the independent review. The first form replaced the report there too, which raised only the printed score (62 of 1,200 other cuts) in what is most of the cuts in the case (1,572 of 2,243). The last depth's move is searched first in every pass, so one comparison with it is enough. The played move is the same in every case.
 - **Open, for the owner:** whether #356, which forbids playing a bound from an aborted iteration, covers this rule, and whether to run the proposed 2,000-game screen.
 
 **Broke / Fixed:** no existing test changed. The first replay run hung because the harness passed the new property to the develop jar, which refused it in every worker thread while the threads stayed alive. The harness now exits on a failed search.
 
-**Measurements:** develop `722c336a`, WSL2, no timing.
+**Measurements:** develop `722c336a`, WSL2 with no timing, except the gate on native Windows.
 
+- Native time to depth gate on `7950169b`: median ratio 0.992 with Classical and 1.000 with Empyrean I on identical node counts, PASS.
 - Study: 658 cuts in 479 positions, the failing move agrees with the full search in 261 positions and today's move in 97, static loss lower by 31 cp, 0.55 changed moves per 100 (0.16 with Classical, 0.73 with Empyrean I).
 - Replay: the candidate plays the failing move on 658 of 658 study cuts and develop's move on 1,200 of 1,200 other cuts. Key off equals develop on all.
 - Fixed depth: 142 of 142 searches give develop's lines with the key on and off.
 - Known mates at 1,000,000 nodes: 730 to 730 with Classical, 771 to 771 with Empyrean I, none lost or gained.
-- Suites: engine-core 1,062 tests, engine-uci 178 and chess-engine-api 46, no failure.
+- Suites: engine-core 1,063 tests, engine-uci 178 and chess-engine-api 46, no failure.
