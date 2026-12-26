@@ -8,7 +8,7 @@ Nothing here measures playing strength. No game was played and no timing was tak
 
 All seven criteria hold. The rule is built and qualified, and it is unplayed. A match is proposed below and is not authorized.
 
-The known mates found at 1,000,000 nodes rise from 729 to 757 with Classical and from 769 to 795 with Empyrean I. One mate in 5 that develop reports as a mate in 6 is still missed at 10,000,000 nodes with Classical. Native time to depth and an independent review are open.
+The known mates found at 1,000,000 nodes rise from 729 to 757 with Classical and from 769 to 795 with Empyrean I. One mate in 5 that develop reports as a mate in 6 is still missed at 10,000,000 nodes with Classical. An independent review found no defect in the engine code, and its findings on the tests and the registration are taken in below. Native time to depth is open.
 
 ## The rule
 
@@ -23,6 +23,8 @@ The unrestricted form (draft PR #587) also reduced expected all nodes. It fails 
 A missing table move means weak move ordering. At a PV node that costs re-searches, and at an expected cut node it costs full subtrees before the refutation. There the shallower search saves that cost and leaves a move for the next visit. An expected all node searches every move in any order, and its fail low is the proof of a cutoff one ply up, so a reduction there mostly weakens a proof. The plan has the argument by node type with its limits.
 
 Stockfish leaves expected all nodes out of the same rule in `sf_16`, `sf_17`, `sf_17.1` and `sf_18` (`src/search.cpp`, places in the plan). In `sf_18` it is step 10, lines 929 to 933: `!allNode && depth >= 6 && !ttData.move && priorReduction <= 3`.
+
+The minimum depth of 4 has no such support. At expected cut nodes every cited version starts at depth 6 to 8 (8 in `sf_16`, 7 in `sf_17` and `sf_17.1`, 6 in `sf_18`). At PV nodes `sf_16` and `sf_17` have no minimum, `sf_17.1` starts at 4 and `sf_18` at 6. The single minimum of 4 is inherited untuned from the research variant, and no other value was tried here.
 
 The restriction was first picked with the ply 109 case in view, since the node that carried that failure is an expected all node. Passing that assertion is therefore no evidence for it. The independent support is the search theory and the Stockfish form, which is older than the case. Nothing measured in Vex shows that the restricted rule plays better than the unrestricted one.
 
@@ -40,9 +42,9 @@ The restriction was first picked with the ply 109 case in view, since the node t
 
 ## Tests
 
-`NodeTypeReductionTest` rebuilds the tree of one depth 12 search and checks the node type of every child against its parent: root children, null move children, first moves, late move reduction probes, the re-searches and the verification replies. It requires each kind to occur, and it requires that no expected all node and no verification reply is reduced. It also checks the gate, the stored depth of a reduced node and a node in check.
+`NodeTypeReductionTest` rebuilds the tree of one depth 12 search and checks the node type of every child against its parent: root children, null move children, first moves, late move reduction probes, the re-searches and the verification replies. It requires each kind to occur, with the root and the interior full window re-searches counted apart, and it requires that no expected all node and no verification reply is reduced. It also checks the gate, the stored depth of a reduced PV node, expected cut node and node in check, and that an expected all node keeps its depth. One test compares the quiet history of a reduced node of depth 4 with that of an unreduced node of depth 3, bonus and penalties.
 
-Four deliberate breakages were tried, one at a time, and each failed the class:
+Eight deliberate breakages were tried, one at a time, and each failed the class. The first four were tried on the first version of the class and the other four after the review (`mutants.txt`):
 
 | Breakage | Failing test |
 |---|---|
@@ -50,6 +52,10 @@ Four deliberate breakages were tried, one at a time, and each failed the class:
 | Verification replies allowed to reduce | the gate test only: no verification reply of that search lacked a table move at a reducible depth |
 | Late move probe passed as `!expectedCutNode` | the whole tree test |
 | Verification reply given its parent's type | the whole tree test |
+| History updated at the depth asked for | the history test |
+| Only the history penalty at the depth asked for | the history test |
+| Root full window re-search passed as a cut node | the whole tree test |
+| Gate given PV nodes only | the history, stored depth and whole tree tests |
 
 Pins recaptured, all of them descriptions of the tree shape:
 
@@ -71,7 +77,7 @@ Four test files call `alphaBeta` or the verification search by reflection and no
 | Classical | 729 | 757 | 4, 32 | 1.9e-06 | 554 to 560 | 21 to 20 |
 | Empyrean I | 769 | 795 | 9, 35 | 0.00011 | 558 to 562 | 18 to 27 |
 
-No build produced an illegal move, an engine error or a wrong mate line, and none announced a mate shorter than the known one.
+No build produced an illegal move, an engine error or a wrong mate line, and none announced a mate shorter than the known one. With Empyrean I the number of mates reported as longer than the known one rose from 18 to 27. With Classical it went from 21 to 20. No criterion judges this figure.
 
 Every lost mate again at 10,000,000 nodes (`recheck-lost.tsv`):
 
@@ -103,9 +109,11 @@ Every lost mate again at 10,000,000 nodes (`recheck-lost.tsv`):
 
 Fewer nodes to the same depth number is less work behind that number, and it is no speedup.
 
-Allocation was measured in one JVM with Classical (`alloc.txt`). Over 36 short searches it is 14.76 bytes per reported node for develop and 15.37 for the candidate (4 percent more, mostly setup per search spread over fewer nodes). Over one search to depth 16 it is 2.39 and 2.34. The live heap grows by 83,096 and 82,968 bytes across that search. The diff adds no allocation in the search.
+Allocation was measured in one JVM with Classical (`alloc.txt`). Over 36 short searches it is 14.76 bytes per reported node for develop and 15.37 for the candidate (4 percent more, mostly setup per search spread over fewer nodes). Over one search to depth 16 it is 2.39 and 2.34. The live heap grows by 83,096 and 82,968 bytes across that search. The two searches to depth 16 are of very different size, 15,253,516 reported nodes for develop and 2,058,849 for the candidate, so these two pairs of figures compare different amounts of work. The diff adds no allocation in the search.
 
 ## Builds for native timing
+
+These are the builds of the parity runs and the screen, from before develop `63c497ad` was merged into the branch. They are not the match jars.
 
 | Jar | From | SHA-256 |
 |---|---|---|
@@ -121,18 +129,43 @@ Both are in the evidence folder `vex-nnue-work/qualification-20261226/nodetype/`
 | Item | Value |
 |---|---|
 | Question | Is the rule stronger than develop at equal time with Empyrean I? |
-| New and old | NEW is `vex-iir.jar`, the first `-engine`. OLD is `vex-base.jar`. Hashes above, and the launch pins both. A positive Elo means that the rule is stronger |
-| Options | identical on both sides, no `-Dvex.off` on either. `EvalType=NNUE`, `StrictNnue=true`, `empyrean-1.nnue` with the hash above, `--add-modules jdk.incubator.vector` |
+| New and old | NEW is the jar of this branch at `65d01f24`, which holds develop `63c497ad`, and is the first `-engine`. OLD is the jar of develop `63c497ad`. **Both SHA-256 values are open** and are added with the launch script, which pins them. A positive Elo means that the rule is stronger |
+| Options | identical on both sides, no `-Dvex.off` on either. `Hash=16`, `EvalType=NNUE`, `StrictNnue=true`, `EvalFile` naming `empyrean-1.nnue` (hash above, network id `vex-own-1`), one thread, `--add-modules jdk.incubator.vector` |
 | Test | SPRT, elo0 = 0, elo1 = 10, alpha = beta = 0.05, bounds of the log likelihood ratio -2.944 and +2.944 |
 | Hypotheses | H0: the gain is 0 Elo. H1: the gain is 10 Elo |
 | Maximum | 8,000 games, about 5.3 hours. The run cannot be resumed, so it needs one undisturbed window of that length |
-| Conditions | native Windows, 5+0.05, concurrency 6, one thread, Hash 16, the default draw adjudication of the launcher and resignation judged by both sides (`ResignTwoSided`) |
+| Conditions | native Windows, 5+0.05, concurrency 6, the default draw adjudication of the launcher and resignation judged by both sides |
 | Openings | `noob_3moves.epd`, SHA-256 `2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347`, random order, each opening with both colours, seed 20261239. A search of every branch, the evidence folders and the match folders found no earlier use of the seed |
 | Host | exclusive reservation, quiet host check, mean CPU at most 15 percent and at least 8,192 MiB available at the start, memory and pressure recorded during the match. No memory is allocated to pass the check |
 | Void when | a hash differs from the launch script, the validator rejects the archive, or one side loses more than 5 games on time |
 | Prediction | unknown effect. By the simulation in the protocol a true gain of 5 Elo passes about one time in three, 8 Elo two times in three and 10 Elo five times in six. At a true 0 or 10 Elo about 4,750 games are expected |
 
-**How each end is read, fixed now:**
+**Launch parameters** of `tools/sprt.ps1`:
+
+| Parameter | Value |
+|---|---|
+| `-New`, `-Old` | the two jars above, paths and hashes open |
+| `-Elo0`, `-Elo1` | 0 and 10 |
+| `-Alpha`, `-Beta` | 0.05 and 0.05 |
+| `-TC` | `5+0.05` |
+| `-Concurrency` | 6 |
+| `-EngineThreads` | 1 |
+| `-MaxGames` | 8000 |
+| `-StrictInputs` | set |
+| `-OpeningsFile` | `noob_3moves.epd` with the hash above, always passed, not left to detection |
+| `-OpeningOrder` | `random` |
+| `-Seed` | 20261239 |
+| `-ResignTwoSided` | set |
+| `-NewOptions`, `-OldOptions` | `Hash=16`, `EvalType=NNUE`, `StrictNnue=true`, `EvalFile` with the absolute path of the network on the match host |
+| `-NewNnueUuid`, `-OldNnueUuid` | `vex-own-1` |
+| `-NewNnueSha256`, `-OldNnueSha256` | `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748` |
+| `-Tag` | `node-type-reduction` |
+| `-LogPath`, `-PgnPath`, `-ArgumentManifestPath` | set by the launch script |
+| Not passed | `-BonferroniM`, `-MinGames`, `-AllowStartpos`, `-NewJvmArgs`, `-OldJvmArgs`, `-NewEngineDir`, `-OldEngineDir`, `-PrepareOnly`, `-ExpectedArgumentManifestPath` |
+
+The launcher itself adds `plies=4`, `-repeat`, `-recover`, `-draw movenumber=40 movecount=8 score=10`, `-resign movecount=5 score=400 twosided=true` and `-ratinginterval 10`. It does not check the host, so the quiet host check and the memory record belong to the launch script.
+
+**How each end is read, fixed now.** Void comes before every end below: a void run has no result, even if it reached a boundary. A void run is repeated only with the owner's word, from the first game and with this same registration.
 
 1. **H1 accepted:** a gain is shown, and it is not a gain of 10. The Classical check at [-10, 0] with at most 8,000 games and a new seed comes next, under its own approval. Nothing is merged before it.
 2. **H0 accepted:** a gain of 10 Elo is not supported. The rule is not merged. That does not show harm.
@@ -141,7 +174,7 @@ Both are in the evidence folder `vex-nnue-work/qualification-20261226/nodetype/`
 
 No interim reading decides anything, and there is no extension or second seed.
 
-**Before the start:** if develop has moved in engine code, build settings or the network, the branch takes it, and parity with the key off and the mate screen are repeated. That includes a merge of the late quiet rule (#588) or another search candidate, and the question is then asked against the engine that contains it. The two rules are not combined in one match.
+**Before the start:** if develop has moved in engine code, build settings or the network, the branch takes it, and parity with the key off and the mate screen are repeated. This applies now: develop moved to `63c497ad` (`go movetime 0`, `engine-uci`), and the parity runs and screen above are from before that. They have to be repeated on the match jars before the first game. The same holds for a later merge of the late quiet rule (#588) or another search candidate, and the question is then asked against the engine that contains it. The two rules are not combined in one match.
 
 ## Limits and open points
 
@@ -151,4 +184,4 @@ No interim reading decides anything, and there is no extension or second seed.
 - The unrestricted rule was not measured again on this develop.
 - The allocation probe uses Classical only.
 - Native time to depth is not taken and is advisory for this change.
-- No independent review has been done.
+- The whole tree test reaches no verification reply that lacks a table move at a reducible depth, so only the gate test covers that guard.

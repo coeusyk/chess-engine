@@ -1,0 +1,14 @@
+NodeTypeReductionTest after the review, engine code of 65d01f24, run in a copy of engine-core, one change at a time.
+
+Unchanged code: Tests run: 7, Failures: 0
+
+historyDepth = depth (the reduced node updates history at the depth asked for): 1 failure
+  aReducedNodeUpdatesQuietHistoryAtTheDepthItWasSearchedAt: history row 1, index [32], expected <294> but was <117>
+penalize(..., depth) with the bonus left at historyDepth: 1 failure
+  aReducedNodeUpdatesQuietHistoryAtTheDepthItWasSearchedAt: history row 1, index [32], expected <294> but was <117>
+root full window re-search passed as an expected cut node: 1 failure
+  everyKindOfChildSearchGetsItsNodeTypeAndNoAllNodeIsReduced: ply 1, pv true, got cut true
+reduction gate given isPvNode only, so no expected cut node is reduced: 3 failures
+  aReducedNodeUpdatesQuietHistoryAtTheDepthItWasSearchedAt: expected <1> reductions but was <0>
+  anExpectedCutNodeIsReducedAndAnExpectedAllNodeKeepsItsDepth: expected cut node true, expected <3> but was <4>
+  everyKindOfChildSearchGetsItsNodeTypeAndNoAllNodeIsReduced: no expected cut node was reduced
