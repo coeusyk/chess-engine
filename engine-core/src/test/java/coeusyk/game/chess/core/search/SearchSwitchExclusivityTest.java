@@ -61,6 +61,7 @@ class SearchSwitchExclusivityTest {
         boolean futilityGate = searcher.canApplyFutilityPruningForTesting(1, 0, 1, -1000, false, false, true, false);
         active.merge(Feature.FUTILITY, futilityGate, (counter, gate) -> counter && gate);
         active.put(Feature.SEE_PRUNE, searcher.canPruneLosingCaptureForTesting(1, true, false, false, false));
+        active.put(Feature.MATE_VERIFY, searcher.mustSearchSkippedMoves(1, -Searcher.MATE_SCORE + 9, 0));
         active.put(Feature.RFP, searcher.reverseFutilityScore(new Board(RFP_NODE), 5, 3, -1, 0, false, false, false, false,
                 900) != Searcher.NO_REVERSE_FUTILITY_CUT);
 

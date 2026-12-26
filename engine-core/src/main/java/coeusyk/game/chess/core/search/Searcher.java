@@ -230,6 +230,9 @@ public class Searcher {
     private boolean reverseFutilityEnabled;
     private boolean lateMovePruningEnabled;
     private long lmpSkips;
+    private final boolean mateVerificationEnabled;
+    // Nodes of the last iteration that searched their skipped moves before they claimed to be mated.
+    private long mateVerifications;
     // Late quiet pruning on the static value, see canPruneLateQuietOnStatic. -Dvex.off=late_quiet_static disables it.
     private static final int LATE_QUIET_MARGIN_PER_PLY = 40;
     private final boolean lateQuietStaticEnabled;
@@ -385,6 +388,7 @@ public class Searcher {
         this.partialRootResultEnabled = switches.on(SearchSwitches.Feature.PARTIAL_ROOT);
         this.reverseFutilityEnabled = switches.on(SearchSwitches.Feature.RFP);
         this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
+        this.mateVerificationEnabled = switches.on(SearchSwitches.Feature.MATE_VERIFY);
         this.lateQuietStaticEnabled = switches.on(SearchSwitches.Feature.LATE_QUIET_STATIC);
     }
 
@@ -438,6 +442,10 @@ public class Searcher {
 
     long lateMovePruningSkipsForTesting() {
         return lmpSkips;
+    }
+
+    long mateVerificationsForTesting() {
+        return mateVerifications;
     }
 
     long lateQuietStaticSkipsForTesting() {
@@ -833,6 +841,7 @@ public class Searcher {
                 lmrApplications = 0;
                 futilitySkips = 0;
                 lmpSkips = 0;
+                mateVerifications = 0;
                 lateQuietStaticSkips = 0;
                 deltaPruningSkips = 0;
                 evalNanos = 0;
@@ -1653,7 +1662,26 @@ public class Searcher {
         int quietsSeen = 0;
         int quietsTriedCount = 0;
         int[] quietsTriedAtPly = quietsTried[Math.min(ply, MAX_PLY - 1)];
-        for (int mi = 0; mi < moveCount; mi++) {
+        // Moves skipped by losing-capture or futility pruning. They are kept at the front of the move list, over entries
+        // the loop has already passed.
+        int skippedCount = 0;
+        boolean searchingSkipped = false;
+        for (int mi = 0; ; mi++) {
+            if (mi == moveCount) {
+                // A mated score needs every legal move to lose, so a node may not claim one while moves are skipped
+                // (#495). It searches them now, before the score is stored, returned or learned from. The two rules are
+                // off in this pass, so it runs at most once.
+                if (searchingSkipped || !mustSearchSkippedMoves(skippedCount, bestScore, alpha)) {
+                    break;
+                }
+                mateVerifications++;
+                searchingSkipped = true;
+                moveCount = skippedCount;
+                mi = 0;
+            }
+            if (searchingSkipped && bestScore > -(MATE_SCORE - MAX_PLY)) {
+                break; // one move is not mated, so the claim is gone and the other moves may stay skipped
+            }
             int move = moves[mi];
             boolean isQuiet = isQuietMove(board, move);
             boolean isCapture = moveOrderer.isCapture(board, move);
@@ -1663,7 +1691,8 @@ public class Searcher {
             // so child ordering cannot overwrite the parent's score vector.
             // Losing captures have score < 0 (LOSING_CAPTURE_BASE + seeScore, where seeScore < 0).
             // This avoids recomputing SEE here — it was already computed during orderMoves.
-            boolean isLosingCapture = isCapture && seeEnabled && moveOrderingEnabled
+            // The skipped moves have left their places, so the scores no longer belong to them and are not read.
+            boolean isLosingCapture = !searchingSkipped && isCapture && seeEnabled && moveOrderingEnabled
                     && moveOrderer.scoringBufferForPly(orderPly)[mi] < 0;
 
             // Pruning is decided before the move is made, so a pruned move costs no make, unmake or evaluator update.
@@ -1680,6 +1709,7 @@ public class Searcher {
                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
                     phase21WideLosingCaptureSkips++;
                 }
+                moves[skippedCount++] = move;
                 moveIndex++;
                 continue;
             }
@@ -1695,7 +1725,7 @@ public class Searcher {
                 }
             }
 
-            if (canApplyFutilityPruning(
+            if (!searchingSkipped && canApplyFutilityPruning(
                     effectiveDepth,
                     alpha,
                     beta,
@@ -1710,6 +1740,7 @@ public class Searcher {
                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
                     phase21WideFutilitySkips++;
                 }
+                moves[skippedCount++] = move;
                 moveIndex++;
                 continue;
             }
@@ -2112,6 +2143,16 @@ public class Searcher {
                 && !isPvNode
                 && !sideToMoveInCheck
                 && !moveGivesCheck;
+    }
+
+    /**
+     * True when a node is about to claim that it is mated although pruning skipped some of its moves. A node with no
+     * searched move returns alpha, so alpha is its claim. Only losing-capture and futility pruning can lead here: late
+     * move pruning and late quiet pruning need a searched move above the mated range first.
+     */
+    boolean mustSearchSkippedMoves(int skippedCount, int bestScore, int alpha) {
+        return mateVerificationEnabled && skippedCount > 0
+                && (bestScore == -INF ? alpha : bestScore) <= -(MATE_SCORE - MAX_PLY);
     }
 
     private boolean isMateWindow(int alpha, int beta) {

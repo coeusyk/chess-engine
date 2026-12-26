@@ -1,0 +1,27 @@
+develop 0 nodes 4511289 compiled versions of alphaBeta 19 traps 12
+correction 0 nodes 4660948 compiled versions of alphaBeta 26 traps 16
+develop 1 nodes 4511289 compiled versions of alphaBeta 22 traps 14
+correction 1 nodes 4660948 compiled versions of alphaBeta 27 traps 16
+develop 2 nodes 4511289 compiled versions of alphaBeta 22 traps 16
+correction 2 nodes 4660948 compiled versions of alphaBeta 26 traps 16
+develop 3 nodes 4511289 compiled versions of alphaBeta 22 traps 14
+correction 3 nodes 4660948 compiled versions of alphaBeta 23 traps 14
+develop 4 nodes 4511289 compiled versions of alphaBeta 22 traps 14
+correction 4 nodes 4660948 compiled versions of alphaBeta 24 traps 14
+develop traps that discard alphaBeta after position 2: method, bytecode index, {position: number of runs}
+    Searcher.hasNonPawnMaterial 58 {3: 4}
+    NnueEvaluator.classicalOwns 21 {3: 1}
+    Searcher.alphaBeta 390 {8: 4, 9: 1}
+    NnueEvaluator.classicalOwns 32 {10: 5}
+    Board.isInsufficientMaterial 24 {10: 2}
+    Board.isInsufficientMaterial 15 {10: 3}
+    Board.isInsufficientMaterial 53 {26: 1, 27: 4}
+correction traps that discard alphaBeta after position 2: method, bytecode index, {position: number of runs}
+    Searcher.hasNonPawnMaterial 58 {3: 5}
+    Searcher.mustSearchSkippedMoves 26 {6: 5}
+    Searcher.alphaBeta 390 {8: 4, 9: 1}
+    NnueEvaluator.classicalOwns 32 {10: 5}
+    Board.isInsufficientMaterial 15 {10: 3}
+    Board.isInsufficientMaterial 24 {10: 2}
+    Board.isInsufficientMaterial 53 {26: 2, 27: 3}
+    Searcher.alphaBeta 1521 {30: 5}
