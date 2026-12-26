@@ -118,5 +118,13 @@ class TimeManagerTest {
         manager.setStabilityScale(0.0001);
         assertEquals(0.4, manager.getStabilityScale(), 1e-9);
         assertFalse(manager.shouldStopSoft());
+
+        // After 5 of the 7.5 seconds the full limit is still ahead and the scaled one of 3 seconds has passed.
+        manager.configureClock(Piece.White, 300_000, 300_000, 0, 0, 10);
+        manager.markRequestReceived(System.nanoTime() - 5_000_000_000L);
+        manager.startNow();
+        assertFalse(manager.shouldStopSoft());
+        manager.setStabilityScale(0.4);
+        assertTrue(manager.shouldStopSoft());
     }
 }
