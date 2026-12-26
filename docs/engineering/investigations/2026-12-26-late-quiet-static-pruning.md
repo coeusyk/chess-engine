@@ -186,7 +186,7 @@ After the host was free the affected engine-core tests were repeated (131 run, 0
 | Test | SPRT, elo0 = 0, elo1 = 10, alpha = beta = 0.05, bounds of the log likelihood ratio -2.944 and +2.944 |
 | Hypotheses | H0: the gain is 0 Elo. H1: the gain is 10 Elo |
 | Maximum | 8,000 games, about 5.3 hours. The run cannot be resumed, so it needs one undisturbed window of that length |
-| Conditions | native Windows, 5+0.05, concurrency 6, one thread, Hash 16, the adjudication of the launcher (`ResignTwoSided`) |
+| Conditions | native Windows, 5+0.05, concurrency 6, one thread, Hash 16, the default draw adjudication of the launcher and resignation judged by both sides (`ResignTwoSided`) |
 | Openings | `noob_3moves.epd`, SHA-256 `2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347`, random order, each opening with both colours, seed 20261238. The seed occurs in no record on any branch and in no match folder |
 | Host | exclusive reservation, quiet host check, mean CPU at most 15 percent and at least 8,192 MiB available at the start, memory and pressure recorded during the match. No memory is allocated to pass the check |
 | Void when | a hash differs from the launch script, the validator rejects the archive, or one side loses more than 5 games on time |
@@ -204,7 +204,7 @@ No interim reading decides anything, there is no extension and no second seed, a
 **Before the start:**
 
 - The time to depth of exactly these two jars is measured on the quiet native host and reported. It is advisory. The figures under [Cost](#cost) belong to other jars.
-- If develop has moved in engine code since the merge named above, the branch takes it, and parity with the key off and the known-mate screen are repeated.
+- If develop has moved in engine code, build settings or the network since the merge named above, the branch takes it, and parity with the key off and the known-mate screen are repeated.
 - If continuation history or another search candidate is merged first, the same applies, and the question is then asked against the engine that contains it.
 
 ## Open
