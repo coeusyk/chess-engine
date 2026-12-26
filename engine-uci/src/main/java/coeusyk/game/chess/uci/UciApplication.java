@@ -1483,7 +1483,9 @@ public class UciApplication {
     /**
      * The info line for an iteration. A discarded one (see {@link IterationInfo}) reports only its totals: its move is
      * not the one that will be played. Marking its score as a bound would not be enough, because Cute Chess 1.5.1 reads
-     * {@code score cp N upperbound} as an exact score and takes the depth and the variation of any info line.
+     * {@code score cp N upperbound} as an exact score and takes the depth and the variation of any info line. A lower
+     * bound line (a move that failed high, see {@link IterationInfo}) is the answer, so it keeps its move and is marked
+     * {@code lowerbound}; a reader that ignores the mark takes the bound for the score.
      */
     static String infoLine(IterationInfo info, boolean showMultiPv) {
         StringBuilder sb = new StringBuilder("info");
@@ -1525,6 +1527,9 @@ public class UciApplication {
             sb.append(" score mate ").append(mateInMoves);
         } else {
             sb.append(" score cp ").append(score);
+        }
+        if (info.lowerBound()) {
+            sb.append(" lowerbound");
         }
     }
 

@@ -227,6 +227,8 @@ public class Searcher {
     private boolean seeEnabled = true;
     // -Dvex.partialroot=off turns the use of an exact partial root result off, for A/B measurement of #356.
     private boolean partialRootResultEnabled;
+    // -Dvex.failhighanswer=off turns the answer after a fail high off.
+    private boolean failHighAnswerEnabled;
     private boolean reverseFutilityEnabled;
     private boolean lateMovePruningEnabled;
     private long lmpSkips;
@@ -288,6 +290,9 @@ public class Searcher {
     private boolean syzygy50MoveRule = true;
 
     private boolean aborted;
+    // The last pass of the running aspiration search that failed high, while its move has not been searched to the end
+    // again; null otherwise. Set by searchRootWithAspiration, cleared by searchRoot.
+    private RootResult unconfirmedFailHigh;
     // Where the time of the last search went; written at the root only (see SearchTimeStats).
     private final SearchTimeStats timeStats = new SearchTimeStats();
     // Set by searchRoot when the root position itself has no legal moves (checkmate or
@@ -379,6 +384,7 @@ public class Searcher {
         this.quiescenceDeltaPruningEnabled = switches.on(SearchSwitches.Feature.Q_DELTA);
         this.quiescenceSeeEnabled = switches.on(SearchSwitches.Feature.Q_SEE);
         this.partialRootResultEnabled = switches.on(SearchSwitches.Feature.PARTIAL_ROOT);
+        this.failHighAnswerEnabled = switches.failHighAnswer();
         this.reverseFutilityEnabled = switches.on(SearchSwitches.Feature.RFP);
         this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
     }
@@ -935,11 +941,15 @@ public class Searcher {
                 // searched at this depth and beat every other root move searched so far, so it is a deeper answer
                 // than the previous depth's. The depth reached stays the last completed one.
                 boolean adopted = pvIndex == 0 && iteration.aborted && iteration.exactPartial && partialRootResultEnabled;
-                // Neither adopted nor the fallback answer of a search that has completed nothing yet.
-                boolean discarded = pvIndex == 0 && iteration.aborted && !adopted && previousBestMove != null;
+                // Neither adopted, nor a move that failed high (lowerBound, see answerOfCutPass), nor the fallback
+                // answer of a search that has completed nothing yet.
+                boolean discarded = pvIndex == 0 && iteration.aborted && !adopted && !iteration.lowerBound
+                        && previousBestMove != null;
                 if (adopted) {
                     timeStats.partialRootAdopted = true;
                     timeStats.partialRootChangedMove = previousBestMove != null && !sameMove(iteration.bestMove, previousBestMove);
+                }
+                if (adopted || iteration.lowerBound) {
                     previousBestMove = iteration.bestMove;
                     bestScore = iteration.bestScore;
                     bestPrincipalVariation = iteration.principalVariation;
@@ -961,7 +971,8 @@ public class Searcher {
                             iteration.principalVariation,
                             pvIndex + 1,
                             !iteration.aborted,
-                            discarded
+                            discarded,
+                            iteration.lowerBound
                     );
                     listener.onIteration(info);
                 }
@@ -1125,6 +1136,7 @@ public class Searcher {
         int alpha = Math.max(-INF, previousIterationScore - aspirationInitialDeltaCp);
         int beta = Math.min(INF, previousIterationScore + aspirationInitialDeltaCp);
         int consecutiveFailures = 0;
+        unconfirmedFailHigh = null;
 
         while (true) {
             long nodesBeforePass = nodesVisited;
@@ -1132,6 +1144,7 @@ public class Searcher {
             if (iteration.aborted || iteration.bestMove == null) {
                 if (iteration.aborted) {
                     timeStats.abortedInResearch = consecutiveFailures > 0;
+                    return answerOfCutPass(iteration);
                 }
                 return iteration;
             }
@@ -1147,6 +1160,7 @@ public class Searcher {
                 timeStats.aspirationFailLows++;
             } else {
                 timeStats.aspirationFailHighs++;
+                unconfirmedFailHigh = iteration;
             }
             timeStats.aspirationWastedNodes += nodesVisited - nodesBeforePass;
 
@@ -1156,6 +1170,7 @@ public class Searcher {
                 RootResult fullWindow = searchRoot(board, depth, preferredMove, shouldStopHard, -INF, INF, maxCheckExtensions, excludedRootMoves);
                 if (fullWindow.aborted) {
                     timeStats.abortedInResearch = true;
+                    return answerOfCutPass(fullWindow);
                 }
                 return fullWindow;
             }
@@ -1167,6 +1182,22 @@ public class Searcher {
                 beta = Math.min(INF, previousIterationScore + widenBy);
             }
         }
+    }
+
+    /**
+     * What a cut pass gives back. A move that failed high in an earlier pass of this depth and has not been searched to
+     * the end again is the answer, ahead of the previous depth's move and of an exact score of another move in the cut
+     * pass: it had just beaten the window at this depth. Its score is only a lower bound, and it comes from a pass that
+     * finished, not from the cut one. Whether that satisfies the rule of #356, that a bound from an aborted iteration is
+     * never played, is not decided. A mate or tablebase score is a distance and not a strength, so then the cut pass is
+     * returned as it is.
+     */
+    private RootResult answerOfCutPass(RootResult cut) {
+        RootResult failHigh = unconfirmedFailHigh;
+        if (failHigh == null || !failHighAnswerEnabled || Math.abs(failHigh.bestScore) >= TB_WIN_SCORE) {
+            return cut;
+        }
+        return new RootResult(failHigh.bestMove, failHigh.bestScore, failHigh.principalVariation, true, false, true);
     }
 
     /**
@@ -1332,6 +1363,11 @@ public class Searcher {
                 timeStats.abortedRootMovesTotal = moves.size();
                 return new RootResult(bestMove, bestScore, buildPrincipalVariation(), true,
                         isExactRootScore(bestMove, bestScore, rootAlpha, rootBeta));
+            }
+
+            // This pass has searched the move to the end, so what it says replaces the earlier fail high.
+            if (unconfirmedFailHigh != null && sameMove(move, unconfirmedFailHigh.bestMove)) {
+                unconfirmedFailHigh = null;
             }
 
             if (instrumentationEnabled && fullWindowResearch) {
@@ -2852,9 +2888,13 @@ public class Searcher {
      * used as the iteration's answer even though the pass did not finish (see {@link #isExactRootScore}).
      */
     private record RootResult(Move bestMove, int bestScore, List<Move> principalVariation, boolean aborted,
-                              boolean exactPartial) {
+                              boolean exactPartial, boolean lowerBound) {
         RootResult(Move bestMove, int bestScore, List<Move> principalVariation, boolean aborted) {
-            this(bestMove, bestScore, principalVariation, aborted, false);
+            this(bestMove, bestScore, principalVariation, aborted, false, false);
+        }
+
+        RootResult(Move bestMove, int bestScore, List<Move> principalVariation, boolean aborted, boolean exactPartial) {
+            this(bestMove, bestScore, principalVariation, aborted, exactPartial, false);
         }
     }
 

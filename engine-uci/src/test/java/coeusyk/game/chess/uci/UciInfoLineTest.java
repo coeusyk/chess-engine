@@ -102,6 +102,31 @@ class UciInfoLineTest {
     }
 
     @Test
+    void aMoveThatOnlyFailedHighIsReportedWithItsScoreMarkedAsALowerBound() {
+        IterationInfo info = new IterationInfo(8, 12, 35, 900, 100, 3, List.of(E2E4), 1, false, false, true);
+        assertEquals("info depth 8 seldepth 12 score cp 35 lowerbound nodes 900 nps 9000 time 100 hashfull 3 pv e2e4",
+                UciApplication.infoLine(info, false));
+    }
+
+    /** A cut of the study behind FailHighAnswerTest: b4f8 fails high at depth 4 and the budget cuts the next pass. */
+    @Test
+    void theLastLineOfASearchCutAfterAFailHighNamesThePlayedMoveAsALowerBound() {
+        Searcher searcher = new Searcher();
+        searcher.setContempt(0);
+        searcher.setTranspositionTableSizeMb(16);
+        searcher.setPawnHashSizeMb(1);
+        searcher.setNodeBudget(coeusyk.game.chess.core.search.SearchNodeBudget.unshared(749));
+        List<String> lines = new ArrayList<>();
+        SearchResult result = searcher.iterativeDeepening(new Board("8/8/8/6k1/1bN2p1p/3BpK2/6P1/8 b - - 3 57"), 100,
+                () -> false, () -> false, info -> lines.add(UciApplication.infoLine(info, false)));
+
+        String last = lines.get(lines.size() - 1);
+        assertEquals("b4f8", UciApplication.moveToUci(result.bestMove()));
+        assertTrue(last.startsWith("info depth 4 ") && last.contains(" score cp -50 lowerbound ")
+                && last.contains(" pv b4f8 "), lines.toString());
+    }
+
+    @Test
     void theOnlyResultOfASearchThatCompletedNothingIsReported() {
         Run run = cutAfter(POSITION, 20, 1);
         assertEquals(0, run.result.depthReached(), "the cut must fall inside the first iteration");
