@@ -1,0 +1,9 @@
+run	evaluator	searches	searches with a pass	passes	nested	moves searched	stands	withdrawn	fails high	aborted	cost total	cost median	cost p99	cost max	largest total of one search	searches over 1 percent of the budget
+mixed-200k	classical	298	30	69	0	78	18	42	9	0	1381	2	157	157	428	0
+mixed-200k	empyrean-1	298	52	199	0	215	39	153	7	0	1995	2	112	120	643	0
+late-a-200k	classical	3000	282	794	0	860	276	416	102	0	30267	2	687	1409	5948	1
+late-a-200k	empyrean-1	3000	450	1674	0	1748	364	1200	110	0	32423	2	425	1548	4993	4
+late-b-200k	classical	9000	820	2290	0	2510	751	1264	274	1	71893	2	592	1551	15911	5
+late-b-200k	empyrean-1	9000	1336	4296	7	4445	648	3316	332	0	77664	2	444	1538	8565	6
+late-a-1m	classical	3000	816	4433	6	4888	1852	1673	908	0	291246	4	1045	32441	68403	3
+late-a-1m	empyrean-1	3000	1185	8228	20	8835	2387	5003	838	0	241939	2	576	5884	28157	2

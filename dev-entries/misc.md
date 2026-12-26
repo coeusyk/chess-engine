@@ -437,3 +437,63 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - All 78,729 distinct mate claims up to 6 plies without a skipped move below them are true.
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
+
+### [2026-12-25] Skipped moves are searched before a node claims to be mated (#495), native checks and match pending
+
+**Built:** a second pass in the move loop of `alphaBeta`, behind the key `mate_verify` of `-Dvex.off`. A node that skipped moves by futility or losing-capture pruning and would end in a mated claim searches these moves first. The nine disabled tests of `UnprovenMateScoreTest` are enabled unchanged, and six are new. The record is `docs/engineering/investigations/2026-12-25-mate-verification.md`, with data, scripts, the desktop commands and a proposed match registration.
+
+**Decisions Made:**
+
+- **Only the skipped moves are searched, not the whole node.** The proposal of the reproduction repeated the node and had to reset six pieces of loop state. The moves already searched have a proven bound, so nothing has to be reset and no move is rewarded or penalized twice.
+- **The pass stops at the first move that is not mated.** The node then makes no mated claim, and skipping is as sound as elsewhere.
+- **The conservative guard is not built into the engine.** It was compared in a separate build from the published patch. It is correct and smaller, but it changes nearly every tree (34 and 28 of 3,000 late positions keep theirs, against 2,753 and 2,703), so it would need a non-regression match. It stays the fallback.
+- **No mate assertion, node count or best move was recaptured.**
+- **Nothing is qualified for strength or speed.** The work ran on a laptop. The time to depth gate and the screen are prepared for the desktop, and each needs its own go-ahead.
+
+**Broke / Fixed:** the false mate in 4 at the root of `1r2k3/5pQp/8/p3q3/4Pp2/6NP/b5P1/3R3K w - - 0 34` is now the true mate in 5. The independent review found no blocking defect in the correction. It named one read of a stale ordering score, which had no effect and is gone, and gaps in the tests, which are closed. Quiescence search still has no fifty-move test. That is older than this change and stays open.
+
+**Measurements:** develop `722c336a` against `90e9bc54`, one thread, WSL2.
+
+- Switch off: every info line of the 31 bench positions equals develop with both evaluators.
+- Mixed diagnostic, 298 searches per evaluator: unsupported claims 89 to 0 with Classical and 222 to 0 with Empyrean I. In all four runs together none is left, and 8,798,427 distinct mate claims up to 6 plies are true by legal moves.
+- Cost of the second passes: 0.002 to 0.01 percent of the node budget. The most expensive single pass took 32,441 entries, and the worst search spent 8.0 percent of its budget in passes.
+- Bench nodes: -0.13 percent with Classical, +3.32 percent with Empyrean I, where two positions make the difference. Depth 10 on 3,000 late positions: +1.9 and -1.0 percent, neither distinguishable from zero. No time was measured: the laptop was not idle, so the one attempt is void.
+- Known mates at 1,000,000 nodes: 730 to 729 and 771 to 769. One of the three lost announcements was false, and the other two are found at 10,000,000 nodes. Of the known mates in 3 or less that were searched again there, none that develop finds is missed.
+- Suites: engine-core 1,059 tests with 6 skipped (15 before), no failure in any module.
+
+### [2026-12-25] The mate verification correction on the desktop: the registered gate condition is not met (#495, PR #584)
+
+**Built:** a section "Qualification on the desktop" in `docs/engineering/investigations/2026-12-25-mate-verification.md`, the files of the runs in `desktop/` of its data folder, and checks of them in `check.py`. No engine code changed.
+
+**Decisions Made:**
+
+- **The gate's FAIL with Empyrean I stays on record** (1.061, limit 1.05; Classical passes with 1.012). The registered rule is unchanged. The owner granted an explicit exception for competitive evaluation, which is not production acceptance, and both screens rest on it.
+- **Both screens passed, each under its own rule.** The reading of the two together was fixed before the second match. The second start was refused three times at unchanged limits, twice by the quiet-host check and once for free memory.
+- **Recommended: merge, under an explicit exception by the owner for the failed gate.** Nothing is decided. The policy proposal of PR #585 is not in force and is not used as a reason.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** develop `722c336a` against `90e9bc54`, native Windows.
+
+- Position 6 has 111,776 of the 149,659 extra bench nodes with Empyrean I at 16 MB and about half of the extra time. With 64 MB it needs fewer nodes with the correction (358,743 to 154,003).
+- Classical screen: 1,000 games, -11.1 Elo, standard error 8.3, threshold -13.6, PASS, no time loss. It does not show non-regression.
+- Empyrean I screen: 2,000 games, +5.7 Elo, standard error 5.6, threshold -9.25, PASS, no time loss. Host memory fell to 1,576 MiB during it. The two estimates differ by 16.9 Elo, standard error 10.0.
+- All five mates on the board in that screen were won by develop. A search of the last ten positions of the correction in each game, under a rule written first, gives the same move and the same mate scores from both builds and no finding. The tables were empty, unlike in the games.
+- The cost with Empyrean I is explained only in part: 1.030 without position 6 in a fresh JVM, 1.047 at 64 MB and depth 15. The recommendation is kept, on the equal-time screen.
+- Part of the time per node has a cause (probe on WSL2, not reviewed). In five fresh JVMs out of five the correction discards the compiled `alphaBeta` at bench positions 6 and 30, where its new path runs for the first time, and develop does not. That this acts on native Windows too is inferred.
+- 4,000 positions of the screen's games, 300,000 nodes: the move differs in 14 with Classical and 16 with Empyrean I.
+
+### [2026-12-26] The mate verification correction is merged under an owner exception to the failed gate (#495, PR #584)
+
+**Built:** nothing new in the engine. The record has a section with the decision and the checks before the merge, a separate recomputation of both screens (`desktop/tools/recheck.py`) and a table of host memory by process.
+
+**Decisions Made:**
+
+- **The owner accepted the time to depth failure with Empyrean I (1.061, limit 1.05) as an explicit exception and approved the merge.** The correction removes a demonstrated defect that users can see, and both screens passed their rules. The gate result stays FAIL. Neither screen shows complete non-regression.
+- **It is an exception under the original registration.** The policy for correctness corrections (#585) does not apply to it and does not turn the result into a pass.
+- **Low host memory violated no registered requirement.** 8,192 MiB was required at the start, 9,275 were free, and a record during the match was required and exists. No limit applies after the start.
+- **Allocating memory in WSL to pass the start check is not to be repeated.** It changed no limit and no game, but the reserve was gone a few minutes later.
+
+**Broke / Fixed:** the ledger row still called the native checks pending. It now has their results.
+
+**Measurements:** the separate computation gives the recorded numbers (-11.12, standard error 8.27, and +5.73, 5.62). In the second screen the mean depth is 12.77 against 12.78, the mean time per move 0.1170 against 0.1171 s, and the longest move 0.31 s. The twelve engines held 5,369 to 5,876 MiB over both screens, the WSL virtual machine about 3,250 MiB in the first and 7,050 in the second. Every class of a new build of the pull request head equals the tested jar.

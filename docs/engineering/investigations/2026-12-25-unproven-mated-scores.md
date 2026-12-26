@@ -166,7 +166,7 @@ The Classical ratios confirm the two that the earlier review could only quote. N
 
 ## Proposed correction
 
-Nothing below is built. It needs its own approval.
+This section is the proposal as it was approved for implementation. What was built, and where it differs, is in [the record of the correction](2026-12-25-mate-verification.md).
 
 **Candidate: search the skipped moves when the node would otherwise claim to be mated.** When the move loop ends, a node that skipped a move through one of the two rules and whose result is a mated claim runs the loop again with both rules off for that node. "Mated claim" means a best score in the mated range and below beta, or no searched move and a mated alpha. The result then rests on every legal move, whichever window the node has. By induction no parent receives an unproven claim, so the table, singular extension and correction history need no change of their own.
 

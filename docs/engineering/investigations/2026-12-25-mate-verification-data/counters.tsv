@@ -1,0 +1,51 @@
+counter	develop mixed-200k classical	develop mixed-200k empyrean-1	candidate mixed-200k classical	candidate mixed-200k empyrean-1	candidate late-a-200k classical	candidate late-a-200k empyrean-1	candidate late-b-200k classical	candidate late-b-200k empyrean-1	candidate late-a-1m classical	candidate late-a-1m empyrean-1
+ancestors that absorb the mark	72	159	0	0	0	0	0	0	0	0
+ancestors that pass the mark on	94	249	0	0	0	0	0	0	0	0
+correction reads	25171322	28762601	25165479	28807059	220702272	258038179	639618527	756090275	1060240617	1222034265
+correction reads, at the cap	15520031	16978986	15515657	17013533	138704671	158149576	402185341	467320251	708567481	793252856
+correction reads, entry ever updated by an unproven mate	106221	168332	0	0	0	0	0	0	0	0
+correction reads, not zero	22809021	26008667	22803607	26053888	206850276	240709136	601247030	708349581	1020823089	1174202177
+correction reads, value differs without any mate update	104982	140971	101403	140633	1220560	1796941	3531872	5327141	6146661	8936805
+correction reads, value differs without unproven updates	619	1407	0	0	0	0	0	0	0	0
+correction updates	8491462	8674810	8493963	8688215	80537632	82184011	248068783	254802382	377688837	388079765
+correction updates, mate range	71338	64259	69905	65616	972270	1027789	2874815	3071465	4975061	5316535
+correction updates, unproven mate	156	331	0	0	0	0	0	0	0	0
+correction updates, unproven mate, entry goes to the cap	29	89	0	0	0	0	0	0	0	0
+correction updates, unproven mate, sign flips	46	116	0	0	0	0	0	0	0	0
+empty nodes, ordinary	158974	831659	158951	832702	1422760	8565552	4616079	26426393	6290731	38774092
+killer and history updates on an unproven score	23	46	0	0	0	0	0	0	0	0
+nodes with a shallow skip	983683	1734435	985130	1736920	6818136	13441802	19809768	38146884	32362043	63258960
+nodes, mated score	19581	16040	19185	15429	255837	289987	755119	847042	1482671	1675308
+nodes, mating score	65457	62224	64100	64179	910473	965991	2683066	2874342	4613794	4940448
+null move cuts on an unproven score	1	2	0	0	0	0	0	0	0	0
+null move, unproven, no cut	1	2	0	0	0	0	0	0	0	0
+root moves scored	96438	110184	96371	110266	803864	923482	2291729	2641058	998354	1144986
+root moves scored, unproven, mated	0	1	0	0	0	0	0	0	0	0
+root passes with a mate score	1	1	1	1	46	53	140	144	67	70
+searches	299	299	299	299	3001	3001	9001	9001	3001	3001
+singular alternatives with an unproven score	1	22	0	0	0	0	0	0	0	0
+singular tests	50053	63144	49989	63293	457506	575403	1508356	1898388	2530314	3067096
+singular tests on a mate score	192	209	184	236	3714	4806	11830	16148	27031	35487
+sources, bound only	0	0	0	0	0	1	3	4	2	8
+sources, claim	89	222	0	0	0	0	0	0	0	0
+sum of |difference| cp without any mate update	2827651	3854075	2732281	3848203	31119073	49737390	91505912	147616653	162844988	250772688
+sum of |difference| cp without unproven updates	24140	52571	0	0	0	0	0	0	0	0
+table hits	7496710	8327018	7494338	8340730	84626293	92450779	274167650	298755953	435939956	473092050
+table hits, mate range	36472	36281	34870	37026	513440	596113	1533024	1816486	2796249	3301601
+table hits, unproven	95	233	0	0	0	0	0	0	0	0
+table stores	11685131	12561781	11686621	12582379	118553921	126734242	356644651	383525517	565863378	608578285
+table stores, mate range, EXACT	442	357	436	338	6186	7174	19173	22019	14784	17495
+table stores, mate range, EXACT, unproven	2	0	0	0	0	0	0	0	0	0
+table stores, mate range, LOWER_BOUND	67285	62710	66019	64792	929425	981876	2740501	2923927	4734375	5058840
+table stores, mate range, LOWER_BOUND, unproven	89	233	0	0	0	0	0	0	0	0
+table stores, mate range, UPPER_BOUND	17115	14703	16817	14455	229883	266216	676744	773890	1342255	1537022
+table stores, mate range, UPPER_BOUND, unproven	92	238	0	0	0	0	0	0	0	0
+verify, aborted	0	0	0	0	0	0	1	0	0	0
+verify, claim stands	0	0	18	39	276	364	751	648	1852	2387
+verify, claim withdrawn	0	0	42	153	416	1200	1264	3316	1673	5003
+verify, cost, outermost passes	0	0	1381	1995	30267	32423	71893	77664	291246	241939
+verify, fails high	0	0	9	7	102	110	274	332	908	838
+verify, moves searched	0	0	78	215	860	1748	2510	4445	4888	8835
+verify, nested passes	0	0	0	0	0	0	0	7	6	20
+verify, passes	0	0	69	199	794	1674	2290	4296	4433	8228
+verify, passes, no move searched before	0	0	0	0	0	0	0	0	1	0
