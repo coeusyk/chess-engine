@@ -1195,22 +1195,26 @@ public class Searcher {
     }
 
     /**
-     * What a cut pass gives back. A move that failed high in an earlier pass of this depth and has not been searched to
-     * the end again is the answer, ahead of the previous depth's move and of an exact score of another move in the cut
-     * pass: it had just beaten the window at this depth. Its score is only a lower bound, and it comes from a pass that
-     * finished, not from the cut one. Whether that satisfies the rule of #356, that a bound from an aborted iteration is
-     * never played, is not decided. A mate or tablebase score is a distance and not a strength, so then the cut pass is
-     * returned as it is.
+     * What a cut pass gives back. A move that failed high in an earlier, finished pass of this depth and has not been
+     * searched to the end again is the answer, ahead of the previous depth's move and of a lower exact score of another
+     * move in the cut pass: it had just beaten the window at this depth. Its score is only a lower bound and is marked as
+     * one wherever it is shown.
      *
-     * <p>So is it when the move that failed high is the last depth's move, which is then played anyway: a bound in place
-     * of its score would change no move. That move is searched first in every pass (only a
-     * root move hint set by a test goes ahead of it), so while a fail high by it stands the cut pass has finished no
-     * move and has no exact move of its own that the engine would play instead.
+     * <p>This is the narrow exception to the rule of #356, that a bound from an aborted iteration is never played,
+     * allowed by the owner on 2026-12-26 (dev-entries/misc.md, "#356 is amended"). Nothing else of the cut pass may be
+     * played unless its score is exact ({@link #isExactRootScore}).
+     *
+     * <p>The cut pass is returned as it is in three cases besides the switch. A mate or tablebase score of the move is a
+     * distance and not a strength. A move of the cut pass that has already scored above the bound is not outranked by
+     * it: "at least 571" does not say "better than 575". And when the move that failed high is the last depth's move, it
+     * is played anyway and a bound in place of its score would change no move. That move is searched first in every pass
+     * (only a root move hint set by a test goes ahead of it), so while a fail high by it stands the cut pass has finished
+     * no move.
      */
     private RootResult answerOfCutPass(RootResult cut, Move lastDepthMove) {
         RootResult failHigh = unconfirmedFailHigh;
         if (failHigh == null || !failHighAnswerEnabled || Math.abs(failHigh.bestScore) >= TB_WIN_SCORE
-                || sameMove(failHigh.bestMove, lastDepthMove)) {
+                || sameMove(failHigh.bestMove, lastDepthMove) || cut.bestScore > failHigh.bestScore) {
             return cut;
         }
         return new RootResult(failHigh.bestMove, failHigh.bestScore, failHigh.principalVariation, true, false, true);
@@ -1422,7 +1426,9 @@ public class Searcher {
      * only gets a full window re-search when it lands strictly inside the window, so a best score strictly between
      * the pass's alpha and beta came from a full window search and is exact. A score at or below alpha is an upper
      * bound (a fail low), one at or above beta a lower bound (a fail high), and a mate or tablebase score is a
-     * distance, not a strength, so none of those may replace the previous iteration's answer.
+     * distance, not a strength, so none of those may replace the previous iteration's answer as a result of the cut pass.
+     * The one bound that may decide the move comes from an earlier, finished pass ({@link #answerOfCutPass}), and it
+     * stays marked as a bound.
      */
     static boolean isExactRootScore(Move bestMove, int score, int rootAlpha, int rootBeta) {
         return bestMove != null && score > rootAlpha && score < rootBeta && Math.abs(score) < TB_WIN_SCORE;
