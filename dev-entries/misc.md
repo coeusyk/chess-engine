@@ -473,6 +473,27 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - At 1,000,000 nodes on the 40 middlegame positions: mean depth 13.20 to 13.72 with Classical (deeper in 22, shallower in 6) and 12.88 to 13.38 with Empyrean I (18 and 5). The best move agrees with develop's at 20,000,000 nodes on 29 and 29 positions with Classical, and on 30 and 31 with Empyrean I, develop first.
 - Record: `docs/engineering/investigations/2026-12-26-late-quiet-static-pruning.md`.
 
+### [2026-12-26] Late quiet pruning taken onto the develop with #584 and #589, screened again, gain match registered
+
+**Built:** the merge of develop into `feat/late-quiet-static-pruning`, a new screen in the data folder of the record (`after-584/`) and a match registration in the record. The rule is unchanged.
+
+**Decisions Made:**
+
+- **The rule stays out of the second pass of #584.** It skips only after a move with a score above the mated range, and the best score of a node never falls, so such a node cannot claim to be mated. Its skips are not kept for the pass.
+- **No pin moved in the merge.** Node counts, best moves and mate assertions of both sides hold as they were.
+- **The timing of 0.934 and 0.860 stays with the old build.** The merged one has to be timed again before a match.
+- **Single mates are listed beside the totals.** All 40 changed ones were searched again at 10,000,000 nodes, gained ones included, so that a late discovery and a lasting miss are told apart in both directions.
+- **The match is a proposal.** It needs the owner's approval by name.
+
+**Broke / Fixed:** the engine-uci sweep that failed on this branch passes with the second position of #589.
+
+**Measurements:** develop with #584 against the merged branch, one thread, WSL2, no timing.
+
+- Key off: 31 of 31 bench positions identical with both evaluators.
+- Known mates at 1,000,000 nodes: 729 to 728 with Classical (10 lost, 9 gained) and 769 to 768 with Empyrean I (11 and 10). 40 of the 41 mates that changed before the merge change again.
+- At 10,000,000 nodes the rule still misses 4 of the 21 lost mates (`mates-516`, `mates-493`, `mates-750` with Classical, `mates-950` with Empyrean I), and develop still misses 1 of the 19 gained ones (`mates-75`).
+- Reported bench nodes at depth 13: +4.8 percent with Classical and -9.7 with Empyrean I, against +1.6 and -4.7 before the merge.
+
 ### [2026-12-25] Skipped moves are searched before a node claims to be mated (#495), native checks and match pending
 
 **Built:** a second pass in the move loop of `alphaBeta`, behind the key `mate_verify` of `-Dvex.off`. A node that skipped moves by futility or losing-capture pruning and would end in a mated claim searches these moves first. The nine disabled tests of `UnprovenMateScoreTest` are enabled unchanged, and six are new. The record is `docs/engineering/investigations/2026-12-25-mate-verification.md`, with data, scripts, the desktop commands and a proposed match registration.

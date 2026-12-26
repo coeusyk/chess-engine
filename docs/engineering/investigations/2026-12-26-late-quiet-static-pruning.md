@@ -2,7 +2,7 @@
 
 Date: 2026-12-26. Baseline: develop `722c336a`. Candidate: `feat/late-quiet-static-pruning`. The rule was built, screened and timed at `3bf982ed` and reviewed at `154b99d1`. Later commits fix a parameter that acted with reductions off (`e4a24a47`), recapture three pins of the shape of the tree (`d1cb8ece`) and add a test of the guard against mated scores (`3db69eb3`).
 
-**Status at the time of writing: not accepted.** The build is screened and timed, and the final commit keeps the screened tree. CI on `75565210` passes engine-core and fails one test of engine-uci, whose fixture is thin on develop by itself and is widened on a branch of its own. What is left before a match is listed under [Open](#open). No game was played, and nothing here measures playing strength.
+**Status: candidate, not accepted.** The build was screened and timed, and screened again after it took develop with #584 and #589 ([section](#after-the-merge-of-develop)). A gain match is [prepared](#proposed-match-registration) and not authorized. No game was played, and nothing here measures playing strength.
 
 ## The rule
 
@@ -106,7 +106,39 @@ Native Windows, one quiet host, 7 rounds with the order of the builds rotated, `
 
 The review asked for this measurement before any match: a ratio with Empyrean I that is not below 0.95 would have left a match nothing to measure. The ratio is 0.860. The regression gate reports a pass, and it is advisory for a change that alters the tree on purpose.
 
+## After the merge of develop
+
+On 2026-12-26 develop took the correction that searches skipped moves before a node claims to be mated (#584, key `mate_verify`) and the widened engine-uci sweep (#589). The branch took both. **The rule itself did not change, and the two mechanisms do not touch:** the rule skips only after a move with a score above the mated range, and the best score of a node never falls, so a node that skipped a move by this rule can never be one that claims to be mated. Its skips therefore do not go into the list that the correction searches.
+
+Everything above this section belongs to the build before that merge, **the timing included**. Parity and the screen were run again against develop with #584 (`after-584/`).
+
+| Check on the merged build | Classical | Empyrean I |
+|---|---|---|
+| Key off, 31 bench positions at depth 13 | 31 identical, 4,387,839 nodes | 31 identical, 4,660,948 nodes |
+| Key on, reported nodes on the same positions | 4,598,870 (+4.8%, before the merge +1.6%) | 4,210,493 (-9.7%, before the merge -4.7%) |
+| Known mates found at 1,000,000 nodes, develop and rule | 729 and 728 | 769 and 768 |
+| Lost and gained, exact paired sign test | 10 and 9, p = 1.0 | 11 and 10, p = 1.0 |
+| Mates in 3 or less found, of 586 | 554 and 552 | 558 and 558 |
+| Illegal moves, errors | none | none |
+
+### Single mates behind the totals
+
+The totals hide that 21 mates which develop finds are missed and 19 others are found. They are nearly all the mates of the first screen (40 of the 41 changed positions there), so the pattern belongs to the rule. All 40 were searched again at 10,000,000 nodes with both builds (`after-584/recheck-10m.tsv`).
+
+| At 10,000,000 nodes | Classical | Empyrean I |
+|---|---|---|
+| Lost at 1,000,000, found again by the rule | 7 of 10 | 10 of 11 |
+| Gained at 1,000,000, found by develop too | 8 of 9 | 10 of 10 |
+
+- **Still missed with the rule, found by develop:** `mates-516` (known mate in 4), `mates-493` (5) and `mates-750` (5) with Classical, and `mates-950` (6) with Empyrean I. The rule reports a winning score in all four (+1087 to +3120 cp).
+- **Still missed by develop, found with the rule:** `mates-75` (6) with Classical.
+- **The two mates in 3 that the rule newly misses** are again `mates-287` and `mates-354`. At 10,000,000 nodes both builds report a mate in 4 for the first. For the second the rule reports the mate in 3 and develop a mate in 4.
+
+So most changes are a mate found earlier or later. Four against one that stay missed is a small number and points in the wrong direction for the rule. By the protocol a longer mate that is missed is reported and does not stop a candidate.
+
 ## Review and CI
+
+This section describes the branch before the merge of develop.
 
 An independent review of `154b99d1` found nothing blocking.
 
@@ -142,9 +174,42 @@ After the host was free the affected engine-core tests were repeated (131 run, 0
 - **The margin table** is one evaluator, zero-window labels and small counts.
 - **The recheck** is two positions.
 
+## Proposed match registration
+
+**Not authorized. No game was played.** The match follows the gain test of [search development](../search-development.md) and starts only after the owner approves it by name.
+
+| Item | Value |
+|---|---|
+| Question | Is the rule stronger than develop at equal time with Empyrean I? |
+| New and old | NEW is this branch, the first `-engine`. OLD is the develop commit that the branch has merged last. Both jars are built from those commits, and their hashes go into the launch script before the first game. A positive Elo means that the rule is stronger |
+| Options | identical on both sides, no `-Dvex.off` on either. `EvalType=NNUE`, `StrictNnue=true`, `empyrean-1.nnue` with SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`, `--add-modules jdk.incubator.vector` |
+| Test | SPRT, elo0 = 0, elo1 = 10, alpha = beta = 0.05, bounds of the log likelihood ratio -2.944 and +2.944 |
+| Hypotheses | H0: the gain is 0 Elo. H1: the gain is 10 Elo |
+| Maximum | 8,000 games, about 5.3 hours. The run cannot be resumed, so it needs one undisturbed window of that length |
+| Conditions | native Windows, 5+0.05, concurrency 6, one thread, Hash 16, the adjudication of the launcher (`ResignTwoSided`) |
+| Openings | `noob_3moves.epd`, SHA-256 `2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347`, random order, each opening with both colours, seed 20261238. The seed occurs in no record on any branch and in no match folder |
+| Host | exclusive reservation, quiet host check, mean CPU at most 15 percent and at least 8,192 MiB available at the start, memory and pressure recorded during the match. No memory is allocated to pass the check |
+| Void when | a hash differs from the launch script, the validator rejects the archive, or one side loses more than 5 games on time |
+| Prediction | unknown effect. By the simulation in the protocol a true gain of 5 Elo passes about one time in three, 8 Elo two times in three and 10 Elo five times in six. At a true 0 or 10 Elo about 4,750 games are expected |
+
+**How each end is read, fixed now:**
+
+1. **H1 accepted:** a gain is shown, and it is not a gain of 10. The Classical check at [-10, 0] with at most 8,000 games and a new seed comes next, under its own approval. Nothing is merged before it.
+2. **H0 accepted:** a gain of 10 Elo is not supported. The rule is not merged. That does not show harm.
+3. **8,000 games without a boundary:** inconclusive. The rule has no demonstrated gain and is not merged.
+4. **Stopped early for any other reason:** no result, whatever the ratio was at that moment.
+
+No interim reading decides anything, there is no extension and no second seed, and the margin of 40 cp is not changed after a result.
+
+**Before the start:**
+
+- The time to depth of exactly these two jars is measured on the quiet native host and reported. It is advisory. The figures under [Cost](#cost) belong to other jars.
+- If develop has moved in engine code since the merge named above, the branch takes it, and parity with the key off and the known-mate screen are repeated.
+- If continuation history or another search candidate is merged first, the same applies, and the question is then asked against the engine that contains it.
+
 ## Open
 
-- The widened engine-uci sweep (`36b46e0e`, branch `fix/multipv-cut-sweep`) has to reach develop, and this branch has to take it, before CI can pass here.
-- A gain match has not been authorized.
+- The match above is not authorized.
+- The cost of the merged build is not measured.
 
 The raw outputs of the screen and of the node-limit runs, and the scripts, are kept outside the repository. These come from files that are not in the data folder: the margin audit table (the review's audit records), the geometric means of the per position call ratios, the node-limit table, the depth probe of E5 and the static values of `mates-287` and `mates-354`.
