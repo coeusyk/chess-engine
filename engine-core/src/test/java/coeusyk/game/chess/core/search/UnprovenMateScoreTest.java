@@ -537,10 +537,10 @@ class UnprovenMateScoreTest {
     private static int alphaBeta(Searcher searcher, Board board, Node node, BooleanSupplier stop) {
         try {
             Method alphaBeta = Searcher.class.getDeclaredMethod("alphaBeta", Board.class, int.class, int.class, int.class,
-                    int.class, BooleanSupplier.class, boolean.class, int.class, int.class, boolean.class);
+                    int.class, BooleanSupplier.class, boolean.class, int.class, int.class, boolean.class, boolean.class);
             alphaBeta.setAccessible(true);
             return (int) alphaBeta.invoke(searcher, board, node.depth(), node.ply(), node.alpha(), node.beta(),
-                    stop, false, 0, searcher.getMaxCheckExtensionsForTesting(node.iteration()), false);
+                    stop, false, 0, searcher.getMaxCheckExtensionsForTesting(node.iteration()), false, false);
         } catch (InvocationTargetException e) {
             throw new AssertionError(node.fen(), e.getCause());
         } catch (ReflectiveOperationException e) {

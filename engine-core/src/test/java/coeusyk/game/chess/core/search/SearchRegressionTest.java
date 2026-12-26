@@ -372,7 +372,10 @@ class SearchRegressionTest {
             // Phase 21 PVS chooses Ra6 at depths 8 and 9 (scores +844/+876 versus +989/+1768
             // for Ra2-e2). Its depth-9 PV is truncated to this one legal move. At depth 10
             // the candidate returns to Ra2-e2, 44 cp below the control's Ke1-f1.
-            Arguments.of("E5",  E5_FEN,  "a2a6"),
+            // Internal iterative reduction moves the depth-8 choice to a2e2 (+938, from a2a6 with +843), which is also the
+            // choice at depths 9 to 12 with and without it. Both win in the Syzygy and distance to mate tables, a2e2 with
+            // mate 16 plies after the move against 20 after a2a6.
+            Arguments.of("E5",  E5_FEN,  "a2e2"),
             // E6: 8/8/8/5k2/1PP5/8/2K5/8 — Kc2+Pb4c4 vs Kf5. Both b4b5 and c4c5 advance
             //     connected pawns; BK on f5 is far from both.
             //     Updated 2026-04-03: SEE-based hanging-piece penalty (gain/4) causes a small

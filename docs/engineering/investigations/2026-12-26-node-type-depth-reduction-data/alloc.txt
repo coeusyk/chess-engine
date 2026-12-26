@@ -1,0 +1,8 @@
+== vex-base
+short: 36 searches, 2463232 B over 166875 nodes = 14.76 B/node
+long: depth 16, 15253516 nodes, 36479880 B = 2.39 B/node, live heap 11083536 before and 11166632 after, growth 83096 B
+long: nodes per iteration 0 33 76 155 322 619 2389 6314 16816 46516 137626 225384 474290 1350081 2265032 10727863
+== vex-iir
+short: 36 searches, 2444400 B over 159051 nodes = 15.37 B/node
+long: depth 16, 2058849 nodes, 4816096 B = 2.34 B/node, live heap 11119128 before and 11202096 after, growth 82968 B
+long: nodes per iteration 0 36 80 162 287 496 1958 7047 13528 24725 42609 66682 127377 219644 568867 985351

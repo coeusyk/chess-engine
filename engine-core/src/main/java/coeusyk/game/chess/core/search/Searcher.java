@@ -233,6 +233,24 @@ public class Searcher {
     private final boolean mateVerificationEnabled;
     // Nodes of the last iteration that searched their skipped moves before they claimed to be mated.
     private long mateVerifications;
+    // Internal iterative reduction: a PV node or expected cut node with no move from the table is searched one ply
+    // shallower. Its move ordering is weak, which is costly at those nodes, and the next visit has a move.
+    private static final int IIR_MIN_DEPTH = 4;
+    private final boolean iirEnabled;
+    private long iirReductions;
+
+    /**
+     * Test seam for the expected node types: every node that alphaBeta enters and every node that is reduced. Null in
+     * play.
+     */
+    interface NodeTypeListener {
+        void entered(int ply, long hash, int depth, int alpha, int beta, boolean expectedCutNode,
+                     boolean afterNullMove, boolean verificationReply);
+
+        void reduced(int ply);
+    }
+
+    private NodeTypeListener nodeTypeListener;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
     // is fully functional standalone (tests, tuner) without any wiring.
@@ -385,6 +403,7 @@ public class Searcher {
         this.reverseFutilityEnabled = switches.on(SearchSwitches.Feature.RFP);
         this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
         this.mateVerificationEnabled = switches.on(SearchSwitches.Feature.MATE_VERIFY);
+        this.iirEnabled = switches.on(SearchSwitches.Feature.IIR);
     }
 
     /**
@@ -441,6 +460,14 @@ public class Searcher {
 
     long mateVerificationsForTesting() {
         return mateVerifications;
+    }
+
+    long iirReductionsForTesting() {
+        return iirReductions;
+    }
+
+    void setNodeTypeListenerForTesting(NodeTypeListener listener) {
+        this.nodeTypeListener = listener;
     }
 
     // Test-only views of the feature gates. They call the same predicates the search calls, so a test can tell which
@@ -833,6 +860,7 @@ public class Searcher {
                 futilitySkips = 0;
                 lmpSkips = 0;
                 mateVerifications = 0;
+                iirReductions = 0;
                 deltaPruningSkips = 0;
                 evalNanos = 0;
                 pvNodeEvals = 0;
@@ -1289,6 +1317,7 @@ public class Searcher {
                     false,
                     rootExtensionsUsed,
                     maxCheckExtensions,
+                    false,
                     false
                 );
             } else {
@@ -1307,7 +1336,8 @@ public class Searcher {
                         false,
                         rootExtensionsUsed,
                         maxCheckExtensions,
-                        false
+                        false,
+                        true
                 );
                 if (!aborted && score > alpha && score < beta) {
                     if (instrumentationEnabled) {
@@ -1326,6 +1356,7 @@ public class Searcher {
                             false,
                             rootExtensionsUsed,
                             maxCheckExtensions,
+                            false,
                             false
                     );
                     fullWindowResearch = true;
@@ -1395,9 +1426,16 @@ public class Searcher {
             boolean previousMoveWasNull,
             int extensionsUsed,
             int maxExtensions,
-            boolean inSingularitySearch
+            boolean inSingularitySearch,
+            boolean expectedCutNode
     ) {
+        // A PV node has an open window. Of the others the parent says which is expected to fail high (a cut node), and
+        // the rest are expected to fail low (all nodes).
         boolean isPvNode = beta - alpha > 1;
+        if (nodeTypeListener != null) {
+            nodeTypeListener.entered(ply, board.getZobristHash(), depth, alpha, beta, expectedCutNode,
+                    previousMoveWasNull, inSingularitySearch);
+        }
         // Count every alphaBeta invocation at entry, before horizon/draw/TT/abort
         // returns, including null-move, singularity, LMR and retry calls. Root
         // and direct quiescence calls are excluded; this is not nodesVisited.
@@ -1583,6 +1621,7 @@ public class Searcher {
                     true,
                 currentExtensionsUsed,
                 maxExtensions,
+                false,
                 false
             );
             evaluator.onUnmakeNull();
@@ -1616,6 +1655,15 @@ public class Searcher {
             return evaluateTerminal(board, ply);
         }
 
+        if (canReduceWithoutTableMove(effectiveDepth, ttMoveInt, isPvNode || expectedCutNode, sideToMoveInCheck,
+                inSingularitySearch, board.getHalfmoveClock())) {
+            effectiveDepth--;
+            iirReductions++;
+            if (nodeTypeListener != null) {
+                nodeTypeListener.reduced(ply);
+            }
+        }
+
         int singularMoveToExtend = Move.NONE;
         if (ttScoreUsable && canAttemptSingularity(effectiveDepth, ttData, inSingularitySearch, sideToMoveInCheck, alpha, beta)) {
             SingularityResult singularity = runSingularitySearch(
@@ -1628,7 +1676,8 @@ public class Searcher {
                     ply,
                     shouldStopHard,
                     currentExtensionsUsed,
-                    maxExtensions
+                    maxExtensions,
+                    expectedCutNode
             );
 
             if (aborted) {
@@ -1780,7 +1829,8 @@ public class Searcher {
                         false,
                         childExtensionsUsed,
                         maxExtensions,
-                        false
+                        false,
+                        true
                 );
                 if (!aborted && score > alpha) {
                     if (ACCT) acctReSearches++;
@@ -1801,7 +1851,8 @@ public class Searcher {
                             false,
                             childExtensionsUsed,
                             maxExtensions,
-                            false
+                            false,
+                            !expectedCutNode
                     );
                     if (!aborted && isPvNode && score > alpha && score < beta) {
                         if (ACCT) acctReSearches++;
@@ -1819,6 +1870,7 @@ public class Searcher {
                                 false,
                                 childExtensionsUsed,
                                 maxExtensions,
+                                false,
                                 false
                         );
                         fullWindowResearch = true;
@@ -1835,7 +1887,8 @@ public class Searcher {
                         false,
                         childExtensionsUsed,
                         maxExtensions,
-                        false
+                        false,
+                        !isPvNode && !expectedCutNode
                 );
             } else {
                 if (instrumentationEnabled) {
@@ -1853,7 +1906,8 @@ public class Searcher {
                         false,
                         childExtensionsUsed,
                         maxExtensions,
-                        false
+                        false,
+                        !expectedCutNode
                 );
                 if (!aborted && isPvNode && score > alpha && score < beta) {
                     if (ACCT) acctReSearches++;
@@ -1871,6 +1925,7 @@ public class Searcher {
                             false,
                             childExtensionsUsed,
                             maxExtensions,
+                            false,
                             false
                     );
                     fullWindowResearch = true;
@@ -1913,9 +1968,12 @@ public class Searcher {
                 if (moveOrderingEnabled && isQuietMove(board, move)) {
                     storeKillerMove(ply, move);
                     if (quietHistoryUpdatesEnabled) {
-                        updateHistory(move, board, depth);
+                        // A reduced node has a ply less of search behind this cutoff than was asked of it. An extended
+                        // node keeps the depth that was asked.
+                        int historyDepth = Math.min(depth, effectiveDepth);
+                        updateHistory(move, board, historyDepth);
                         for (int q = 0; q < quietsTriedCount; q++) {
-                            quietHistory.penalize(board, quietsTriedAtPly[q], depth);
+                            quietHistory.penalize(board, quietsTriedAtPly[q], historyDepth);
                         }
                     }
                 }
@@ -2116,6 +2174,19 @@ public class Searcher {
                 && (bestScore == -INF ? alpha : bestScore) <= -(MATE_SCORE - MAX_PLY);
     }
 
+    /**
+     * Whether a node without a table move is searched one ply shallower. Only a PV node or an expected cut node, where
+     * weak ordering is what makes the node expensive. An expected all node searches every move in any order, and its
+     * fail low is the proof of a cutoff above. Not in check (the check extension has just added that ply), not a reply of
+     * the singular verification search, and not where the fifty-move rule could shape a result of the full depth: such a
+     * result is never stored (see the store in alphaBeta), so the node would be reduced at every visit.
+     */
+    boolean canReduceWithoutTableMove(int depth, int ttMoveInt, boolean pvOrCutNode, boolean inCheck,
+                                      boolean inSingularitySearch, int halfmoveClock) {
+        return iirEnabled && pvOrCutNode && depth >= IIR_MIN_DEPTH && ttMoveInt == Move.NONE && !inCheck
+                && !inSingularitySearch && !fiftyMoveSensitive(halfmoveClock, depth);
+    }
+
     private boolean isMateWindow(int alpha, int beta) {
         return Math.abs(alpha) >= (MATE_SCORE - MAX_PLY) || Math.abs(beta) >= (MATE_SCORE - MAX_PLY);
     }
@@ -2189,7 +2260,8 @@ public class Searcher {
             int ply,
             BooleanSupplier shouldStopHard,
             int extensionsUsed,
-            int maxExtensions
+            int maxExtensions,
+            boolean expectedCutNode
     ) {
         if (ttMoveInt == Move.NONE) {
             return SingularityResult.NOT_SINGULAR;
@@ -2220,7 +2292,9 @@ public class Searcher {
                     false,
                     extensionsUsed,
                     maxExtensions,
-                    true
+                    true,
+                    // The verification is a search of this node, so its replies expect the opposite of this node.
+                    !expectedCutNode
             );
             evaluator.onUnmake();
             board.unmakeMove();

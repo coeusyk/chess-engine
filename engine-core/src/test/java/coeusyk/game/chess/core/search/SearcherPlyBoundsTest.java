@@ -33,11 +33,12 @@ class SearcherPlyBoundsTest {
 
     static int alphaBeta(Searcher searcher, Board board, int depth, int ply) throws Exception {
         Method alphaBeta = Searcher.class.getDeclaredMethod("alphaBeta", Board.class, int.class, int.class,
-                int.class, int.class, BooleanSupplier.class, boolean.class, int.class, int.class, boolean.class);
+                int.class, int.class, BooleanSupplier.class, boolean.class, int.class, int.class, boolean.class,
+                boolean.class);
         alphaBeta.setAccessible(true);
         try {
             return (int) alphaBeta.invoke(searcher, board, depth, ply, -1000, 1000,
-                    (BooleanSupplier) () -> false, false, 0, 16, false);
+                    (BooleanSupplier) () -> false, false, 0, 16, false, false);
         } catch (InvocationTargetException e) {
             if (e.getCause() instanceof Exception cause) {
                 throw cause;

@@ -36,12 +36,17 @@ class NodeCountRegressionTest {
         // 1274 to 1278, the fourth from 2729 to 3893 and the fifth from 2056 to 1467; the first and third did not move.
         // The second position is king and pawn against king. Exact knowledge (Kpk) moved its count from 1278 to 1052, and the move
         // from e2e4, which throws the win away in Syzygy, to e1d2, which keeps it. The other four did not move.
-        5536,
+        // Internal iterative reduction (a PV or expected cut node without a table move is searched one ply shallower)
+        // moved four counts, from 5536, 9579, 3893 and 1467. The second did not move. NODES_WITHOUT_IIR keeps the counts
+        // without it.
+        5224,
         1052,
-        9579,
-        3893,
-        1467,
+        9840,
+        3446,
+        1792,
     };
+
+    private static final long[] NODES_WITHOUT_IIR = {5536, 1052, 9579, 3893, 1467};
 
     /**
      * Best move as {start square, target square} and score. The moves are those of RFP plus history, and so are the
@@ -52,17 +57,36 @@ class NodeCountRegressionTest {
         {52, 36, 25},
         {60, 51, 520},
         {33, 49, -48},
-        {24, 16, 0},
+        {33, 37, -2},
         {11, 51, 1581},
     };
     // The blockade correction moved the fourth position from Rb4-f4 with 14 to Ka5-a6 with 0 at depth 8. This is a depth-8
     // outlier, not a tie: the candidate plays Rb4xf4 at depths 6, 7, 9, 10 and 12 (+6, +4, +26, +26, +61) and Ka5-a6 only at
     // depth 8, and the node count goes from 2729 to 3893. The fifth score moved from 1567 to 1581 with the same move.
+    // Internal iterative reduction moves the fourth position to that Rb4xf4 at depth 8 as well, with -2.
+
+    private static final int[][] MOVE_AND_SCORE_WITHOUT_IIR = {
+        {52, 36, 25},
+        {60, 51, 520},
+        {33, 49, -48},
+        {24, 16, 0},
+        {11, 51, 1581},
+    };
 
     @Test
     void nodeCountsAreStableForPhase21Pvs() {
+        assertPins(SearchSwitches.production(), EXPECTED_NODES, EXPECTED_MOVE_AND_SCORE);
+    }
+
+    /** With the reduction switched off the counts, moves and scores are the ones from before it. */
+    @Test
+    void switchedOffTheSearchIsTheOneWithoutTheReduction() {
+        assertPins(SearchSwitches.withOff(SearchSwitches.Feature.IIR), NODES_WITHOUT_IIR, MOVE_AND_SCORE_WITHOUT_IIR);
+    }
+
+    private static void assertPins(SearchSwitches switches, long[] nodes, int[][] moveAndScore) {
         for (int i = 0; i < FENS.length; i++) {
-            Searcher searcher = new Searcher();
+            Searcher searcher = new Searcher(true, true, true, true, true, true, switches);
             searcher.setTranspositionTableSizeMb(16);
 
             Board board = new Board(FENS[i]);
@@ -70,13 +94,13 @@ class NodeCountRegressionTest {
 
             SearchResult result = searcher.searchDepth(board, DEPTH);
 
-            assertEquals(EXPECTED_NODES[i], result.nodesVisited(),
+            assertEquals(nodes[i], result.nodesVisited(),
                 "Node count drifted for FEN[" + i + "]=" + FENS[i]
                     + " — a search-shape change occurred. If intentional, "
                     + "re-capture golden values; otherwise this is a regression.");
-            assertEquals(EXPECTED_MOVE_AND_SCORE[i][0], result.bestMove().startSquare, "best move start, FEN[" + i + "]");
-            assertEquals(EXPECTED_MOVE_AND_SCORE[i][1], result.bestMove().targetSquare, "best move target, FEN[" + i + "]");
-            assertEquals(EXPECTED_MOVE_AND_SCORE[i][2], result.scoreCp(), "score, FEN[" + i + "]");
+            assertEquals(moveAndScore[i][0], result.bestMove().startSquare, "best move start, FEN[" + i + "]");
+            assertEquals(moveAndScore[i][1], result.bestMove().targetSquare, "best move target, FEN[" + i + "]");
+            assertEquals(moveAndScore[i][2], result.scoreCp(), "score, FEN[" + i + "]");
         }
     }
 }
