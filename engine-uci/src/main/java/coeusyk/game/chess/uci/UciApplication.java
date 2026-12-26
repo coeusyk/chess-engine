@@ -973,7 +973,9 @@ public class UciApplication {
         if (contains(parts, "movetime")) {
             manager = new TimeManager();
             manager.setMoveOverheadMs(moveOverheadMs);
-            manager.configureMovetime(parseLongArg(parts, "movetime", 1000L));
+            // Zero or negative is raised to 1 ms, as depth, nodes and the options are raised to their minimum.
+            // TimeManager rejects it, and that exception on the command thread would end the process.
+            manager.configureMovetime(Math.max(1L, parseLongArg(parts, "movetime", 1000L)));
         } else if (contains(parts, "wtime") || contains(parts, "btime")) {
             manager = new TimeManager();
             manager.setMoveOverheadMs(moveOverheadMs);
