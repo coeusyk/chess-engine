@@ -442,7 +442,7 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 
 **Built:** the UCI layer raises a `movetime` below 1 to 1 ms before it reaches `TimeManager`. Two new tests with six cases in `UciSearchLifecycleTest`.
 
-**Broke / Fixed:** `go movetime 0`, a negative value, and either of them with `ponder`, ended the process with exit status 1. `TimeManager.configureMovetime` rejects a time of zero or less (since `f549bdcf`), and `buildTimeManager` passed the parsed value through unchecked, on the command thread, so the exception left `main`. `go infinite` and a position with fewer than two legal moves build no time manager and were not affected.
+**Broke / Fixed:** `go movetime 0`, a negative value, and either of them with `ponder`, ended the process with exit status 1. `TimeManager.configureMovetime` rejects a time of zero or less (since `f549bdcf`), and `buildTimeManager` passed the parsed value through unchecked, on the command thread, so the exception left `main`. `go infinite` builds no time manager and was not affected, and neither was a position with fewer than two legal moves unless the search was a ponder search.
 
 **Decisions Made:**
 
