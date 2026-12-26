@@ -341,8 +341,10 @@ A diagnosis after the gate, with no verdict attached to it: six rounds over the 
 - Of the 149,659 extra nodes, 111,776 are in position 6 (248,289 to 360,065) and 37,924 in position 31. The other five changed positions sum to -41.
 - Position 6 is three quarters of the extra nodes and about half of the extra time in a fresh JVM. The second launch note says that the 6.1 percent come mostly from one position. That holds for the nodes and overstates it for the time.
 - In the fresh JVM the excess of the correction over the switch-off build lies in positions 6 and 31, so it does not come from the added code on the path that the switch disables. The switch-off build searches develop's tree and still reads 2 percent slow here and 0.5 percent in the gate, so differences of that size are not resolved. The gate also printed nodes per second of 0.972 for the correction with Empyrean I and 0.980 with Classical. The builds search different trees, so these are no statement about the cost of a node.
-- In the compiled JVM position 6 takes 448 and 650 ms, the same time per node for both builds. In the fresh JVM it takes 447 and 707 ms, about 9 percent more per node. That part is not explained.
+- In the compiled JVM position 6 takes 448 and 650 ms, the same time per node for both builds. In the fresh JVM it takes 447 and 707 ms, about 9 percent more per node. The traps below are a cause for it.
 - With Classical every ratio is between 0.99 and 1.01. Peak working set shows no difference with either evaluator.
+
+**The compiled search is thrown away at positions 6 and 30 (this paragraph is not reviewed).** Five fresh JVMs per build ran the bench with Empyrean I and 16 MB on WSL2, JDK 21.0.13, with `-XX:+LogCompilation`, and the traps that discard the compiled `alphaBeta` were counted ([script](2026-12-25-mate-verification-data/desktop/tools/deopt.py), [every trap](2026-12-25-mate-verification-data/desktop/deopt.tsv), [summary](2026-12-25-mate-verification-data/desktop/deopt.txt)). At position 6 all five runs of the correction trap in `mustSearchSkippedMoves` (bytecode 26, `unstable_if`), inlined in `alphaBeta`: its condition is true there for the first time in the process. The compiler had built `alphaBeta` without that path, so it throws the compiled method away, and the search runs on slower code until the new version is ready. All five runs also trap at position 30, at the test of `searchingSkipped` (bytecode 1521). Develop discards nothing at either position in any run, and every other discard after position 2 in the correction occurs in develop at the same place. This fits the diagnosis. Position 6 costs about 9 percent more per node in a fresh JVM and nothing more in a compiled one. Position 30, with the same nodes but one, costs 7 percent more in a fresh JVM and nothing more in a compiled one. The size of the effect on native Windows was not measured, and that it acts there is an inference from this pattern. A trap costs once in a process for each event, not with every move. It does not account for the extra nodes at 16 MB, nothing here connects it to the 1.047 at 64 MB, and the resolution stays at about 2 percent. The gate stays FAIL.
 
 **The result depends on the table size.** With 64 MB position 6 goes the other way, from 358,743 nodes on develop to 154,003 with the correction, and the whole bench needs 4.5 percent fewer nodes. The cross-engine run below repeated the 64 MB counts of the laptop on all 31 positions, to the node. This does not change the verdict of the gate, which is defined at 16 MB. The screens use 16 MB as well.
 
@@ -405,7 +407,7 @@ Played as in the [second launch note](2026-12-25-mate-verification-data/desktop/
 
 **Refused starts.** The start was refused three times at unchanged limits before a game was played. The quiet-host check refused twice (ended 20:14:37Z and 20:19:53Z), with processes outside the project using 1.33 to 10.31 s of processor time per minute. The host preflight refused once (21:45:00Z), with 5,223 MiB free of the 8,192 required. Then, at 21:47Z, 7,424 MiB were allocated inside WSL for a short time, to make the kernel release its buffers, and the match was started again. No limit was changed. The allocation is in no saved file. Its trace is the WSL swap in use, 890,984 KB at the refused preflight and 1,405,592 KB at the accepted one.
 
-**Host memory was low during this match.** The start check had 9,275 MiB available, and the free memory did not last: the second sample of the match read 3,745 MiB. The median of the 154 samples was 1,879 MiB and the minimum 1,576 MiB at 22:18:32Z. 153 samples were below 8,192 MiB, 152 below 4,096 and 118 below 2,048. WSL swapped 2,366 pages back in during the match, 1,584 of them between two samples at 21:59:39Z, and swapped none out. The first screen never fell below 8,285 MiB, held at most 28 KB of WSL swap and swapped nothing in. A reading of the Windows paging counter at the low point showed 27 page reads per second. That figure is in no saved file. No game was lost on time, and both builds ran under the same conditions. The `judge` command of `quiet_host.py`, run on the monitor folder afterwards, calls the match valid (2 of 152 samples disturbed, both by load, limit 5 percent). It does not look at memory.
+**Host memory was low during this match.** The start check had 9,275 MiB available, and the free memory did not last: the second sample in `memory.txt` read 3,745 MiB. The median of the 154 samples was 1,879 MiB and the minimum 1,576 MiB at 22:18:32Z. 153 samples were below 8,192 MiB, 152 below 4,096 and 118 below 2,048. WSL swapped 2,366 pages back in during the match, 1,584 of them between two samples at 21:59:39Z, and swapped none out. The first screen never fell below 8,285 MiB, held at most 28 KB of WSL swap and swapped nothing in. A reading of the Windows paging counter at the low point showed 27 page reads per second. That figure is in no saved file. No game was lost on time, and both builds ran under the same conditions. The `judge` command of `quiet_host.py`, run on the monitor folder afterwards, calls the match valid (2 of 152 samples disturbed, both by load, limit 5 percent). It does not look at memory.
 
 ### The five games that ended in a mate
 
@@ -423,7 +425,7 @@ In the match itself, the last ten moves of the correction in each game read as f
 
 Those 50 positions were then given to both jars, with the moves before them, at 300,000 and 1,000,000 nodes, 16 MB, one thread and `ucinewgame` before each ([script](2026-12-25-mate-verification-data/desktop/mate-games/probe.py), [results](2026-12-25-mate-verification-data/desktop/mate-games/results.tsv)). 8 of them have one legal move.
 
-- **No candidate finding and no confirmed one.** Both builds play the same move in all 50 positions at both budgets, so develop avoids none of these mates where the correction walks into it.
+- **No candidate finding and no confirmed one.** Both builds play the same move in all 50 positions at both budgets, so in these searches from an empty table develop avoids none of these mates where the correction walks into it.
 - Every mate score is the same from both builds. Each reports a losing mate in 9 of the 42 searched positions, at both budgets.
 - The centipawn scores are equal in 42 of 42 positions at 300,000 nodes and 39 of 42 at 1,000,000. The three that differ, correction against develop, are -437 and -350, -262 and -351, and -109 and -142. The second is the only one far in the correction's favour, 89 centipawns, under the limit of the rule.
 
@@ -451,26 +453,26 @@ Reasons:
 - Both screens passed, on 3,000 games with no time loss or fault.
 - In the game positions sampled the move changes in 14 and 16 of 4,000, and the searches of the five mate games show no position where the correction walks into a mate that develop avoids.
 
-**The cost with Empyrean I is real in part and not explained in full.** Three quarters of the extra bench nodes are in position 6, and with 64 MB that position needs fewer nodes than on develop. That does not make the slowdown go away:
+**The cost with Empyrean I is real and explained only in part.** Three quarters of the extra bench nodes are in position 6, and with 64 MB that position needs fewer nodes than on develop. That does not make the slowdown go away:
 
 | Time against develop, Empyrean I | Ratio |
 |---|---|
 | Gate, 16 MB, depth 13 | 1.061 |
 | Diagnosis, fresh JVM, without position 6 (switch-off build in brackets) | 1.030 (1.019) |
 | Cross-engine run, 64 MB, depth 15, on 1.45 percent more nodes (rounds 1.047, 1.099, 1.021) | 1.047 |
-| Position 6, fresh JVM, time per node | 1.09, not explained |
+| Position 6, fresh JVM, time per node (the compiled search is thrown away there, probe on WSL2, not reviewed) | 1.09 |
 
-Other measurements point the other way. In the compiled JVM the whole bench reads 1.014, the same as the switch-off build. The 24 positions with equal node counts at 16 MB read 1.006 fresh and 0.995 compiled. The 18 with equal node counts in the 64 MB run read 1.037. So a cost per node is neither shown nor excluded.
+Other measurements point the other way. In the compiled JVM the whole bench reads 1.014, the same as the switch-off build. The 24 positions with equal node counts at 16 MB read 1.006 fresh and 0.995 compiled. The 18 with equal node counts in the 64 MB run read 1.037. So a lasting cost per node is neither shown nor excluded. The extra time per node at position 6 has a cause that arises once in a process. The 1.047 at 64 MB has none yet.
 
 The recommendation is kept with these figures in view. Time to a fixed depth stands in for strength at equal time, and that was measured directly with this evaluator: over 2,000 games the 95 percent interval ends at -5.3 Elo. By this engine's slope of about 123 Elo per halving of the clock, a uniform slowdown of 1.061 would cost 10.5 Elo and one of 1.047 would cost 8.2, both outside that interval. This holds for 5+0.05 with 16 MB and on a host short of memory. Nothing was played with a larger table or a longer time control. The defect that the change removes is certain.
 
-The strongest argument against it: a registered criterion failed, part of the failure has no explanation, and an exception granted after the results are known weakens the value of registering criteria at all. The default evaluator also has the worse screen, with a negative estimate and an interval that still holds a loss of 27 Elo.
+The strongest argument against it: a registered criterion failed, the failure is explained only in part and partly by inference from another host, and an exception granted after the results are known weakens the value of registering criteria at all. The default evaluator also has the worse screen, with a negative estimate and an interval that still holds a loss of 27.3 Elo.
 
 **Decision needed from the owner:** grant an exception for PR #584 to the gate result with Empyrean I (1.061, limit 1.05) and approve its merge into develop, or hold it. An exception would cover this change only. It would not change the limits of the gate and would not qualify a release. If it is held, the next steps are a profile of Empyrean I on position 6, or the conservative guard, which changes nearly every tree and needs the longer non-regression match.
 
 ### Independent review
 
-One read-only review of the desktop evidence and the recommendation, as committed in `4e570e59`, found nothing blocking and reproduced every statistic. It ran no engine. The mate games and the revised cost argument were added afterwards and have not been reviewed.
+One read-only review of the desktop evidence and the recommendation, as committed in `4e570e59`, found nothing blocking and reproduced every statistic. It ran no engine. A second read-only review covered the answers to it in `7155a49d`, the mate games and the revised cost argument among them. It found nothing blocking and three points of wording, which are taken in. The diagnosis of the discarded compiled search was added after both and is not reviewed. The findings of the first review were these.
 
 | Finding | Disposition |
 |---|---|
@@ -495,7 +497,8 @@ One read-only review of the desktop evidence and the recommendation, as committe
 | `run-classical/match.pgn.gz`, `match.log.gz`, `verdict.txt`, `arguments.json`, `prepared.json`, `provenance.json`, `match.postprocess/`, `monitor/`, `memory.txt` | the screen with Classical |
 | `run-empyrean/` | the same files of the screen with Empyrean I, with `monitor/pressure.jsonl.gz` and its own `run.SHA256SUMS`, written from the run folder after the match |
 | `run-empyrean/starts/` | the reservations, the refused quiet checks, the refused preflight and the processor time measured during the match |
-| `tools/` | the scripts of the diagnosis, the exposure sample and the cross-engine benchmark |
+| `tools/` | the scripts of the diagnosis, the exposure sample, the cross-engine benchmark and the probe of the traps (`deopt.py`) |
+| `deopt.tsv`, `deopt.txt` | every trap in the compiled `alphaBeta` of the ten runs, and the summary the probe printed |
 | `mate-games/` | the reading rule, the script and the results of the searches of the five games that ended in a mate |
 
 `monitor-summary.json` gives 1,577 MiB as the lowest host memory of the second screen and `memory.txt` 1,576, from two separate polls. The first screen has no `pressure.jsonl` here. Its `run.SHA256SUMS` does not list `memory.txt`, `monitor/` or `match.postprocess/`, and the second one does not list `starts/`. `SHA256SUMS` of the data folder lists those files. `prepared.json` of the second screen is dated 20:09:15Z, before the first refused start, and the match was checked against it.

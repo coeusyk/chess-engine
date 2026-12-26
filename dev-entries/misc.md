@@ -480,4 +480,5 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Empyrean I screen: 2,000 games, +5.7 Elo, standard error 5.6, threshold -9.25, PASS, no time loss. Host memory fell to 1,576 MiB during it. The two estimates differ by 16.9 Elo, standard error 10.0.
 - All five mates on the board in that screen were won by develop. A search of the last ten positions of the correction in each game, under a rule written first, gives the same move and the same mate scores from both builds and no finding. The tables were empty, unlike in the games.
 - The cost with Empyrean I is explained only in part: 1.030 without position 6 in a fresh JVM, 1.047 at 64 MB and depth 15. The recommendation is kept, on the equal-time screen.
+- Part of the time per node has a cause (probe on WSL2, not reviewed). In five fresh JVMs out of five the correction discards the compiled `alphaBeta` at bench positions 6 and 30, where its new path runs for the first time, and develop does not. That this acts on native Windows too is inferred.
 - 4,000 positions of the screen's games, 300,000 nodes: the move differs in 14 with Classical and 16 with Empyrean I.

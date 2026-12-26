@@ -343,4 +343,17 @@ for number, g in enumerate(re.split(r"\n(?=\[Event )", text(DESK / "run-empyrean
     print(f"   game {number}: the correction first reports {first_of(ours, '-')}, develop first reports {first_of(theirs, '+')}")
 print(f"   prepared.json of the second screen: {json.loads(text(DESK / 'run-empyrean/prepared.json'))['started_utc']}")
 print(f"   by the slope of 123 Elo per halving, 1.061 times the time is {123 * math.log2(1.061):.1f} Elo and 1.047 is {123 * math.log2(1.047):.1f}")
+
+# Traps that discard the compiled alphaBeta during the bench, five fresh JVMs per build (tools/deopt.py, desktop/deopt.tsv)
+traps = [r for r in rows("desktop/deopt.tsv") if r["action"] == "reinterpret"]
+for method, bci, position in (("Searcher.mustSearchSkippedMoves", "26", "6"), ("Searcher.alphaBeta", "1521", "30")):
+    runs = [len({r["run"] for r in traps if (r["build"], r["method"], r["bci"], r["position"]) == (b, method, bci, position)}) for b in ("correction", "develop")]
+    expect(f"trap in {method} at bytecode {bci}, position {position}: runs of 5 with the correction and with develop", runs, [5, 0])
+later = {b: {(r["method"], r["bci"]) for r in traps if r["build"] == b and int(r["position"]) > 2} for b in ("correction", "develop")}
+expect("other discards after position 2 that only the correction shows",
+       sorted(later["correction"] - later["develop"]), [("Searcher.alphaBeta", "1521"), ("Searcher.mustSearchSkippedMoves", "26")])
+for warm in (0, 1):
+    cost = {v: statistics.median(r["ms"] / r["nodes"] for r in diagnosis if r["part"] == "bench" and r["ev"] == "empyrean" and r["warm"] == warm and r["variant"] == v and r["pos"] == 30)
+            for v in ("develop", "mate-verify")}
+    print(f"   diagnosis pass {warm}, position 30, time per node against develop: {cost['mate-verify'] / cost['develop']:.3f}")
 print("all checks passed")
