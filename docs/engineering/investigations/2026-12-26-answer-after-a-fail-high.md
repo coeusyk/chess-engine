@@ -115,6 +115,14 @@ PASS with both evaluators. `tools/native-bench-pairs.ps1`, the 31 bench position
 
 The gate ran on the first form. The later change is one assignment at the start of a search and a comparison that only a cut iteration reaches, so it was not run again.
 
+## Searches on a real clock
+
+All checks above cut the search by a node budget. 1,500 positions of the study were searched once more over UCI, each with `go wtime btime winc binc` and the time its game had left at that move, with Empyrean I, one thread and 16 MB (`clock_smoke.py`, seed 20261226, output `clock-smoke.txt`). The build was a local trial merge of this branch with #584, #585, #586, #589 and #590, jar SHA-256 `3bce821b9fc03e94429d9ed82b6b81efaba28b59cffdec0f10a5569e00eb9869`. The host was shared, so this checks behaviour and is no timing.
+
+- No illegal move, no illegal ponder move, and the last line with a variation shows the played move in all 1,500.
+- 15 answers were a move that failed high and is not the last depth's, which is 1.0 percent (95 percent interval 0.56 to 1.64). The study gives 0.73 percent for Empyrean I, and 1.32 scaled to the hard limit rate of the matches.
+- The slowest answer took 234 ms.
+
 ## Match: proposal, not authorized
 
 The change refines an accepted one (#383) and the expected effect is small, so kind 2 of the testing policy applies: a bounded screen, as #383 and #489 had. The gain test of the search development protocol does not fit. At a true gain of 2 Elo an SPRT with bounds [0, 10] takes about 5,600 games on average (Wald, with the policy's formula), reaches H0 in about 85 percent of runs and H1 in about 15, and an H0 would say only that a gain of 10 is not supported.
@@ -142,8 +150,8 @@ A read only review of the first form (`7950169b`, `b14e217c`) checked the code, 
 | Minor. The zero window origin of the score was not stated, nor that 44 counts cuts and not positions | Stated |
 | Minor. `partialRootChangedMove` was missing from the statistics row. The ledger and `dev-entries/misc.md` will conflict with `fix/unsupported-mate-scores` | Row completed. The conflicts are left to the merge |
 
-The review did not cover the changes made after it.
+A second read only review covered the changes made after the first (`3141f114`, `ac80395a`). It found nothing blocking and one minor point: a root move hint set by a test goes ahead of the last depth's move, so the reason for the single comparison holds in production only. The Javadoc says so. The searches on a real clock were added after it and are not reviewed.
 
 ## Not measured
 
-Playing strength, the effect on adjudication, timing beyond the gate above, more than one thread, pondering, and cuts by a real clock: the replay cuts by node budget, as the study does. The scripts that made the tables are in the data folder and read logs and folders that are kept outside the repository.
+Playing strength, the effect on adjudication, timing beyond the gate above, more than one thread, and pondering. Whether the changed moves on a real clock are the better ones was not measured either: the study and the replay cut by node budget. The scripts that made the tables are in the data folder and read logs and folders that are kept outside the repository.
