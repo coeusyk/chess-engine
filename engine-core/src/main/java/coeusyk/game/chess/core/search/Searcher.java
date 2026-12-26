@@ -230,6 +230,11 @@ public class Searcher {
     private boolean reverseFutilityEnabled;
     private boolean lateMovePruningEnabled;
     private long lmpSkips;
+    // Internal iterative reduction: a node with no move from the table is searched one ply shallower, because its
+    // move ordering is weaker and the next visit, which has a move, is searched at full depth.
+    private static final int IIR_MIN_DEPTH = 4;
+    private final boolean iirEnabled;
+    private long iirReductions;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
     // is fully functional standalone (tests, tuner) without any wiring.
@@ -381,6 +386,7 @@ public class Searcher {
         this.partialRootResultEnabled = switches.on(SearchSwitches.Feature.PARTIAL_ROOT);
         this.reverseFutilityEnabled = switches.on(SearchSwitches.Feature.RFP);
         this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
+        this.iirEnabled = switches.on(SearchSwitches.Feature.IIR);
     }
 
     /**
@@ -781,6 +787,7 @@ public class Searcher {
         checkExtensionsApplied = 0;
         matingThreatExtensionsApplied = 0;
         singularExtensionsApplied = 0;
+        iirReductions = 0;
         searchStartNanos = System.nanoTime();
         transpositionTable.resetStats();
         java.util.Arrays.fill(staticEvalStack, 0);
@@ -1593,10 +1600,16 @@ public class Searcher {
 
         nodesVisited++;
 
+        int ttMoveInt = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
+        if (canReduceWithoutTableMove(effectiveDepth, ttMoveInt, sideToMoveInCheck, inSingularitySearch,
+                board.getHalfmoveClock())) {
+            effectiveDepth--;
+            iirReductions++;
+        }
+
         int poolIdx = Math.min(ply, MOVE_LIST_POOL_SIZE - 1);
         int[] moves = moveListPool[poolIdx];
         int moveCount = MovesGenerator.generate(board, moves);
-        int ttMoveInt = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
         int orderPly = Math.min(ply, MAX_PLY - 1);
         if (moveOrderingEnabled) {
             moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic);
@@ -1923,6 +1936,22 @@ public class Searcher {
         }
 
         return bestScore;
+    }
+
+    /**
+     * Internal iterative reduction gate. Not in check (the check extension has just added that ply), not in the
+     * singularity verification search, whose depth is chosen on purpose, and not where the fifty-move rule could shape
+     * a result of the full depth: such a result is never stored (see the store in alphaBeta), so a node without an
+     * earlier, shallower entry would be reduced at every visit.
+     */
+    boolean canReduceWithoutTableMove(int depth, int ttMoveInt, boolean inCheck, boolean inSingularitySearch,
+                                      int halfmoveClock) {
+        return iirEnabled && depth >= IIR_MIN_DEPTH && ttMoveInt == Move.NONE && !inCheck && !inSingularitySearch
+                && !fiftyMoveSensitive(halfmoveClock, depth);
+    }
+
+    long iirReductionsForTesting() {
+        return iirReductions;
     }
 
     private boolean canApplyNullMove(Board board, int depth, boolean previousMoveWasNull, int beta,

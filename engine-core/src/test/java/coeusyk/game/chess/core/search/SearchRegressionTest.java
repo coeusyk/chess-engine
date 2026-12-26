@@ -239,7 +239,10 @@ class SearchRegressionTest {
             // choice to b4b5. The depth probe agrees that all the pawn and king moves win: depth 8 b4b5 +317, depth 12 c4c5 +403,
             // depth 14 c1c2 +485 (c1d2 +327, +425, +493 before).
             // KPK table: lines that lose one pawn are now judged exactly, which moves the depth-8 choice to c1c2 (+353). Both win in Syzygy.
-            Arguments.of("P5",  P5_FEN,  "c1c2"),
+            // Internal iterative reduction changes the depth-8 tree and the choice moves to c1b2 (+339). The bounded quiet
+            // history note above lists it as winning ("c1b2, c1c2, c1d2, c4c5 and b4b5 all win"), and the Phase 21 note
+            // records it as the depth-8 choice before. Searched alone it stays winning at depth 12 (+504) and 20 (+1367).
+            Arguments.of("P5",  P5_FEN,  "c1b2"),
             // KPK table: a draw in Syzygy, so every move that keeps it scores 0 and the first one stays. e4e3 keeps it.
             Arguments.of("P6",  P6_FEN,  "e4e3"),
             // P7: 8/3P4/8/8/8/8/8/3K1k2 — Kd1+Pd7 vs Kf1. d7d8q (immediate promotion)

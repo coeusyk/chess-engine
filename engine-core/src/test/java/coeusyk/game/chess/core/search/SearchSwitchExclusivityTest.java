@@ -53,6 +53,7 @@ class SearchSwitchExclusivityTest {
         active.put(Feature.CORR_HIST, searcher.correctionHistoryWrittenForTesting());
         active.put(Feature.QUIET_HIST, written(quietHistory.table()));
         active.put(Feature.ASPIRATION, searcher.aspirationWindowsEnabledForTesting());
+        active.put(Feature.IIR, searcher.iirReductionsForTesting() > 0);
 
         // Gates, called with arguments for which production says yes.
         active.put(Feature.RAZORING, searcher.canApplyRazoringForTesting(1, 0, 1, false, false, -1000));
