@@ -67,9 +67,9 @@ class ForcedSingleCaptureTest {
 
     private static int alphaBeta(Searcher searcher, Board board, int depth, int alpha, int beta) throws Exception {
         Method alphaBeta = Searcher.class.getDeclaredMethod("alphaBeta", Board.class, int.class, int.class, int.class,
-                int.class, BooleanSupplier.class, boolean.class, int.class, int.class, boolean.class);
+                int.class, BooleanSupplier.class, boolean.class, int.class, int.class, boolean.class, boolean.class);
         alphaBeta.setAccessible(true);
         return (int) alphaBeta.invoke(searcher, board, depth, 1, alpha, beta,
-                (BooleanSupplier) () -> false, false, 0, 0, false);
+                (BooleanSupplier) () -> false, false, 0, 0, false, false);
     }
 }

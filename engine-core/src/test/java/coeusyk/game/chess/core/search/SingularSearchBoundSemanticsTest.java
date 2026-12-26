@@ -126,6 +126,7 @@ class SingularSearchBoundSemanticsTest {
                 boolean.class,
                 int.class,
                 int.class,
+                boolean.class,
                 boolean.class
         );
         alphaBeta.setAccessible(true);
@@ -140,6 +141,7 @@ class SingularSearchBoundSemanticsTest {
                 false,
                 0,
                 maxExtensions,
+                false,
                 false
         );
     }
@@ -163,7 +165,8 @@ class SingularSearchBoundSemanticsTest {
                 int.class,
                 BooleanSupplier.class,
                 int.class,
-                int.class
+                int.class,
+                boolean.class
         );
         singularity.setAccessible(true);
         return singularity.invoke(
@@ -177,7 +180,8 @@ class SingularSearchBoundSemanticsTest {
                 0,
                 shouldStopHard,
                 0,
-                0
+                0,
+                false
         );
     }
 
