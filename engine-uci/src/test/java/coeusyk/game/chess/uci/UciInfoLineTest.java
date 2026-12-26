@@ -30,6 +30,9 @@ class UciInfoLineTest {
     private static final String SECOND_POSITION = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1";
     // The middlegame of PartialRootResultTest. With three lines its cuts fall both in the first line and in later ones.
     private static final String MULTI_PV_POSITION = "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7";
+    // Only one of the 30 cuts of the position above discards a first line, so it is a thin fixture for that case. This one
+    // adds six of them.
+    private static final String SECOND_MULTI_PV_POSITION = "r3r1k1/2p2ppp/p1p1bn2/8/1q2P3/2NPQN2/PPP3PP/R4RK1 b - - 2 24";
     private static final Move E2E4 = new Move(52, 36);
 
     private record Run(SearchResult result, List<IterationInfo> infos, List<String> lines) {
@@ -140,20 +143,22 @@ class UciInfoLineTest {
     void multiPvKeepsEveryLineExceptADiscardedFirstOne() {
         int cutSecondary = 0;
         int discarded = 0;
-        for (int polls = 3_000; polls <= 90_000; polls += 3_000) {
-            Run run = cutAfter(MULTI_PV_POSITION, polls, 3);
-            String best = UciApplication.moveToUci(run.result.bestMove());
-            assertTrue((lastFirstLine(run, 3) + " ").contains(" pv " + best + " "), "cut at " + polls);
-            for (int i = 0; i < run.infos.size(); i++) {
-                IterationInfo info = run.infos.get(i);
-                if (info.discarded()) {
-                    assertEquals(1, info.multipv());
-                    assertFalse(info.completed());
-                    discarded++;
-                } else {
-                    assertTrue(run.lines.get(i).startsWith("info depth " + info.depth() + " seldepth " + info.seldepth()
-                            + " multipv " + info.multipv() + " score "), run.lines.get(i));
-                    cutSecondary += !info.completed() && info.multipv() > 1 ? 1 : 0;
+        for (String position : new String[]{MULTI_PV_POSITION, SECOND_MULTI_PV_POSITION}) {
+            for (int polls = 3_000; polls <= 90_000; polls += 3_000) {
+                Run run = cutAfter(position, polls, 3);
+                String best = UciApplication.moveToUci(run.result.bestMove());
+                assertTrue((lastFirstLine(run, 3) + " ").contains(" pv " + best + " "), "cut at " + polls);
+                for (int i = 0; i < run.infos.size(); i++) {
+                    IterationInfo info = run.infos.get(i);
+                    if (info.discarded()) {
+                        assertEquals(1, info.multipv());
+                        assertFalse(info.completed());
+                        discarded++;
+                    } else {
+                        assertTrue(run.lines.get(i).startsWith("info depth " + info.depth() + " seldepth " + info.seldepth()
+                                + " multipv " + info.multipv() + " score "), run.lines.get(i));
+                        cutSecondary += !info.completed() && info.multipv() > 1 ? 1 : 0;
+                    }
                 }
             }
         }

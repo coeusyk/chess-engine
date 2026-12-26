@@ -1,0 +1,149 @@
+[
+  {
+    "pair": 1,
+    "variant": "develop-722c336a",
+    "nodes": 4393349,
+    "time_ms": 10399,
+    "nps": 422478
+  },
+  {
+    "pair": 1,
+    "variant": "mate-verify",
+    "nodes": 4387839,
+    "time_ms": 10560,
+    "nps": 415515
+  },
+  {
+    "pair": 1,
+    "variant": "switch-off",
+    "nodes": 4393349,
+    "time_ms": 10210,
+    "nps": 430298
+  },
+  {
+    "pair": 2,
+    "variant": "mate-verify",
+    "nodes": 4387839,
+    "time_ms": 10215,
+    "nps": 429548
+  },
+  {
+    "pair": 2,
+    "variant": "switch-off",
+    "nodes": 4393349,
+    "time_ms": 10296,
+    "nps": 426704
+  },
+  {
+    "pair": 2,
+    "variant": "develop-722c336a",
+    "nodes": 4393349,
+    "time_ms": 10092,
+    "nps": 435329
+  },
+  {
+    "pair": 3,
+    "variant": "switch-off",
+    "nodes": 4393349,
+    "time_ms": 10085,
+    "nps": 435632
+  },
+  {
+    "pair": 3,
+    "variant": "develop-722c336a",
+    "nodes": 4393349,
+    "time_ms": 10169,
+    "nps": 432033
+  },
+  {
+    "pair": 3,
+    "variant": "mate-verify",
+    "nodes": 4387839,
+    "time_ms": 10172,
+    "nps": 431364
+  },
+  {
+    "pair": 4,
+    "variant": "develop-722c336a",
+    "nodes": 4393349,
+    "time_ms": 9979,
+    "nps": 440259
+  },
+  {
+    "pair": 4,
+    "variant": "mate-verify",
+    "nodes": 4387839,
+    "time_ms": 10177,
+    "nps": 431152
+  },
+  {
+    "pair": 4,
+    "variant": "switch-off",
+    "nodes": 4393349,
+    "time_ms": 10055,
+    "nps": 436931
+  },
+  {
+    "pair": 5,
+    "variant": "mate-verify",
+    "nodes": 4387839,
+    "time_ms": 9805,
+    "nps": 447510
+  },
+  {
+    "pair": 5,
+    "variant": "switch-off",
+    "nodes": 4393349,
+    "time_ms": 9525,
+    "nps": 461243
+  },
+  {
+    "pair": 5,
+    "variant": "develop-722c336a",
+    "nodes": 4393349,
+    "time_ms": 9243,
+    "nps": 475316
+  },
+  {
+    "pair": 6,
+    "variant": "switch-off",
+    "nodes": 4393349,
+    "time_ms": 9376,
+    "nps": 468573
+  },
+  {
+    "pair": 6,
+    "variant": "develop-722c336a",
+    "nodes": 4393349,
+    "time_ms": 9426,
+    "nps": 466088
+  },
+  {
+    "pair": 6,
+    "variant": "mate-verify",
+    "nodes": 4387839,
+    "time_ms": 9375,
+    "nps": 468036
+  },
+  {
+    "pair": 7,
+    "variant": "develop-722c336a",
+    "nodes": 4393349,
+    "time_ms": 9387,
+    "nps": 468024
+  },
+  {
+    "pair": 7,
+    "variant": "mate-verify",
+    "nodes": 4387839,
+    "time_ms": 9492,
+    "nps": 462267
+  },
+  {
+    "pair": 7,
+    "variant": "switch-off",
+    "nodes": 4393349,
+    "time_ms": 9284,
+    "nps": 473217
+  }
+]

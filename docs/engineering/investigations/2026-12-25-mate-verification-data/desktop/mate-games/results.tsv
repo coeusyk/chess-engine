@@ -1,0 +1,101 @@
+game	ply	nodes	fen	played	game score	develop score	develop depth	develop nodes	develop move	correction score	correction depth	correction nodes	correction move	candidate	after correction move	after develop move	confirmed
+127	105	300000	5k2/2NR4/2P5/3P1p2/3r4/1K6/7p/5r2 w - - 2 53	c7e6	cp -196	cp -196	9	17370	c7e6	cp -196	9	17370	c7e6	no	-	-	no
+127	105	1000000	5k2/2NR4/2P5/3P1p2/3r4/1K6/7p/5r2 w - - 2 53	c7e6	cp -196	cp -255	10	77727	c7e6	cp -255	10	77727	c7e6	no	-	-	no
+127	107	300000	6k1/3R4/2P1N3/3P1p2/3r4/1K6/7p/5r2 w - - 4 54	e6d4	cp -255	cp -254	9	49328	e6d4	cp -254	9	49328	e6d4	no	-	-	no
+127	107	1000000	6k1/3R4/2P1N3/3P1p2/3r4/1K6/7p/5r2 w - - 4 54	e6d4	cp -255	cp -315	10	207901	e6d4	cp -315	10	207901	e6d4	no	-	-	no
+127	109	300000	6k1/3R4/2P5/3P1p2/3N4/1K6/8/5r1q w - - 0 55	c6c7	cp -315	cp -461	9	65964	c6c7	cp -461	9	65964	c6c7	no	-	-	no
+127	109	1000000	6k1/3R4/2P5/3P1p2/3N4/1K6/8/5r1q w - - 0 55	c6c7	cp -315	cp -409	9	98056	d7d8	cp -409	9	98056	d7d8	no	-	-	no
+127	111	300000	6k1/2PR4/8/3P1p2/3N4/1K6/8/1r5q w - - 1 56	b3c3	cp -461	cp -513	8	26130	b3a2	cp -513	8	26130	b3a2	no	-	-	no
+127	111	1000000	6k1/2PR4/8/3P1p2/3N4/1K6/8/1r5q w - - 1 56	b3c3	cp -461	cp -831	10	151258	b3c3	cp -831	10	149908	b3c3	no	-	-	no
+127	113	300000	6k1/2PR4/8/3P1p2/3N4/2K5/8/1r2q3 w - - 3 57	c3c4	cp -461	cp -461	7	2775	c3c4	cp -461	7	2775	c3c4	no	-	-	no
+127	113	1000000	6k1/2PR4/8/3P1p2/3N4/2K5/8/1r2q3 w - - 3 57	c3c4	cp -461	cp -461	7	2775	c3c4	cp -461	7	2775	c3c4	no	-	-	no
+127	115	300000	6k1/2PR4/8/3P1p2/1qKN4/8/8/1r6 w - - 5 58	c4d3	forced	forced	0	0	c4d3	forced	0	0	c4d3	no	-	-	no
+127	115	1000000	6k1/2PR4/8/3P1p2/1qKN4/8/8/1r6 w - - 5 58	c4d3	forced	forced	0	0	c4d3	forced	0	0	c4d3	no	-	-	no
+127	117	300000	6k1/2PR4/8/3P1p2/1q1N4/3K4/8/3r4 w - - 7 59	d3e2	mate -8	mate -4	6	13482	d3e2	mate -4	6	13482	d3e2	no	-	-	no
+127	117	1000000	6k1/2PR4/8/3P1p2/1q1N4/3K4/8/3r4 w - - 7 59	d3e2	mate -8	mate -4	6	13482	d3e2	mate -4	6	13482	d3e2	no	-	-	no
+127	119	300000	6k1/2PR4/8/3P1p2/3N4/8/3qK3/3r4 w - - 9 60	e2f3	forced	forced	0	0	e2f3	forced	0	0	e2f3	no	-	-	no
+127	119	1000000	6k1/2PR4/8/3P1p2/3N4/8/3qK3/3r4 w - - 9 60	e2f3	forced	forced	0	0	e2f3	forced	0	0	e2f3	no	-	-	no
+127	121	300000	6k1/2PR4/8/3P1p2/3N4/5K2/3q4/5r2 w - - 11 61	f3g3	forced	forced	0	0	f3g3	forced	0	0	f3g3	no	-	-	no
+127	121	1000000	6k1/2PR4/8/3P1p2/3N4/5K2/3q4/5r2 w - - 11 61	f3g3	forced	forced	0	0	f3g3	forced	0	0	f3g3	no	-	-	no
+127	123	300000	6k1/2PR4/8/3P1p2/3N4/6K1/5q2/5r2 w - - 13 62	g3h3	forced	forced	0	0	g3h3	forced	0	0	g3h3	no	-	-	no
+127	123	1000000	6k1/2PR4/8/3P1p2/3N4/6K1/5q2/5r2 w - - 13 62	g3h3	forced	forced	0	0	g3h3	forced	0	0	g3h3	no	-	-	no
+476	60	300000	1qb5/5pkp/1p3r2/1N1pN1p1/P2P4/3P1PPn/3Q3K/2R5 b - - 0 30	g5g4	cp -200	cp -133	11	67868	h7h5	cp -133	11	67868	h7h5	no	-	-	no
+476	60	1000000	1qb5/5pkp/1p3r2/1N1pN1p1/P2P4/3P1PPn/3Q3K/2R5 b - - 0 30	g5g4	cp -200	cp -185	12	171048	h7h5	cp -185	12	171048	h7h5	no	-	-	no
+476	62	300000	1qb5/2N2pkp/1p3r2/3pN3/P2P2p1/3P1PPn/3Q3K/2R5 b - - 1 31	f6f3	cp -405	cp -310	9	30311	f6f3	cp -310	9	30311	f6f3	no	-	-	no
+476	62	1000000	1qb5/2N2pkp/1p3r2/3pN3/P2P2p1/3P1PPn/3Q3K/2R5 b - - 1 31	f6f3	cp -405	cp -371	11	131083	f6f3	cp -371	11	131083	f6f3	no	-	-	no
+476	64	300000	1qb5/2N2pkp/1p6/3p4/P2P2p1/3P1NPn/3Q3K/2R5 b - - 0 32	g4f3	cp -350	cp -355	11	46887	g4f3	cp -355	11	46883	g4f3	no	-	-	no
+476	64	1000000	1qb5/2N2pkp/1p6/3p4/P2P2p1/3P1NPn/3Q3K/2R5 b - - 0 32	g4f3	cp -350	cp -350	12	166023	g4f3	cp -437	13	225518	g4f3	no	-	-	no
+476	66	300000	1qb5/2N2pkp/1p6/3p4/P2P4/3P1pPn/7K/2R1Q3 b - - 1 33	h7h6	cp -362	cp -329	9	56528	c8d7	cp -329	9	56524	c8d7	no	-	-	no
+476	66	1000000	1qb5/2N2pkp/1p6/3p4/P2P4/3P1pPn/7K/2R1Q3 b - - 1 33	h7h6	cp -362	cp -367	11	120192	c8d7	cp -367	11	120188	c8d7	no	-	-	no
+476	68	300000	1qb5/2N2pk1/1p5p/3pQ3/P2P4/3P1pPn/7K/2R5 b - - 1 34	g7h7	cp -412	cp -411	11	44769	g7h7	cp -411	11	44769	g7h7	no	-	-	no
+476	68	1000000	1qb5/2N2pk1/1p5p/3pQ3/P2P4/3P1pPn/7K/2R5 b - - 1 34	g7h7	cp -412	cp -479	13	160406	g7h7	cp -479	13	160406	g7h7	no	-	-	no
+476	70	300000	1qb5/2N2p1k/1p3Q1p/3p4/P2P4/3P1pPn/7K/2R5 b - - 3 35	h3g5	cp -234	cp -247	7	2348	h3g5	cp -247	7	2348	h3g5	no	-	-	no
+476	70	1000000	1qb5/2N2p1k/1p3Q1p/3p4/P2P4/3P1pPn/7K/2R5 b - - 3 35	h3g5	cp -234	cp -541	8	67769	h3f2	cp -541	8	65090	h3f2	no	-	-	no
+476	72	300000	1qb1N3/5p1k/1p3Q1p/3p2n1/P2P4/3P1pP1/7K/2R5 b - - 5 36	g5e6	cp -728	cp -1736	6	6164	b8e5	cp -1736	6	6164	b8e5	no	-	-	no
+476	72	1000000	1qb1N3/5p1k/1p3Q1p/3p2n1/P2P4/3P1pP1/7K/2R5 b - - 5 36	g5e6	cp -728	cp -831	8	25556	g5e6	cp -831	8	25556	g5e6	no	-	-	no
+476	74	300000	1qb1N3/5Q1k/1p2n2p/3p4/P2P4/3P1pP1/7K/2R5 b - - 0 37	h7h8	mate -6	mate -3	4	619	h7h8	mate -3	4	619	h7h8	no	-	-	no
+476	74	1000000	1qb1N3/5Q1k/1p2n2p/3p4/P2P4/3P1pP1/7K/2R5 b - - 0 37	h7h8	mate -6	mate -3	4	619	h7h8	mate -3	4	619	h7h8	no	-	-	no
+476	76	300000	1qb4k/5Q2/1p2nN1p/3p4/P2P4/3P1pP1/7K/2R5 b - - 2 38	b8g3	mate -4	mate -2	3	125	b8g3	mate -2	3	125	b8g3	no	-	-	no
+476	76	1000000	1qb4k/5Q2/1p2nN1p/3p4/P2P4/3P1pP1/7K/2R5 b - - 2 38	b8g3	mate -4	mate -2	3	125	b8g3	mate -2	3	125	b8g3	no	-	-	no
+476	78	300000	2b4k/5Q2/1p2nN1p/3p4/P2P4/3P1pK1/8/2R5 b - - 0 39	c8d7	mate -2	mate -1	2	42	c8d7	mate -1	2	42	c8d7	no	-	-	no
+476	78	1000000	2b4k/5Q2/1p2nN1p/3p4/P2P4/3P1pK1/8/2R5 b - - 0 39	c8d7	mate -2	mate -1	2	42	c8d7	mate -1	2	42	c8d7	no	-	-	no
+521	95	300000	8/4k3/4p1B1/p3P1K1/P1r4P/4P3/1bN5/8 w - - 9 48	c2d4	cp -271	cp -219	12	19128	c2d4	cp -219	12	19128	c2d4	no	-	-	no
+521	95	1000000	8/4k3/4p1B1/p3P1K1/P1r4P/4P3/1bN5/8 w - - 9 48	c2d4	cp -271	cp -176	15	174996	c2d4	cp -176	15	174996	c2d4	no	-	-	no
+521	97	300000	8/4k3/4p1B1/p3P1K1/P2N3P/2r1P3/1b6/8 w - - 11 49	g5h6	cp -228	cp -175	12	62954	g5f4	cp -175	12	62954	g5f4	no	-	-	no
+521	97	1000000	8/4k3/4p1B1/p3P1K1/P2N3P/2r1P3/1b6/8 w - - 11 49	g5h6	cp -228	cp -241	14	195255	g5h6	cp -241	14	195255	g5h6	no	-	-	no
+521	99	300000	8/4k3/4p1BK/p3P3/P2N3P/4r3/1b6/8 w - - 0 50	d4c6	cp -226	cp -224	14	80295	d4c6	cp -224	14	80295	d4c6	no	-	-	no
+521	99	1000000	8/4k3/4p1BK/p3P3/P2N3P/4r3/1b6/8 w - - 0 50	d4c6	cp -226	cp -275	15	270709	d4c6	cp -275	15	270709	d4c6	no	-	-	no
+521	101	300000	5k2/8/2N1p1BK/p3P3/P6P/4r3/1b6/8 w - - 2 51	c6a5	cp -228	cp -250	14	70209	c6a5	cp -250	14	70209	c6a5	no	-	-	no
+521	101	1000000	5k2/8/2N1p1BK/p3P3/P6P/4r3/1b6/8 w - - 2 51	c6a5	cp -228	cp -284	15	239568	c6a5	cp -284	15	239568	c6a5	no	-	-	no
+521	103	300000	5k2/8/4p1BK/N3P3/P6P/4r3/8/2b5 w - - 1 52	h6h7	cp -236	cp -289	13	55335	h6h7	cp -289	13	55335	h6h7	no	-	-	no
+521	103	1000000	5k2/8/4p1BK/N3P3/P6P/4r3/8/2b5 w - - 1 52	h6h7	cp -236	cp -351	15	138853	h6h7	cp -262	16	136212	h6h7	no	-	-	no
+521	105	300000	5k2/7K/4p1B1/N3P3/P6P/2r5/8/2b5 w - - 3 53	h7h8	cp -253	cp -342	12	37408	g6e4	cp -342	12	37408	g6e4	no	-	-	no
+521	105	1000000	5k2/7K/4p1B1/N3P3/P6P/2r5/8/2b5 w - - 3 53	h7h8	cp -253	cp -340	14	103330	g6e4	cp -340	14	103330	g6e4	no	-	-	no
+521	107	300000	5k1K/8/4p1B1/N3P3/P4b1P/2r5/8/8 w - - 5 54	g6e4	cp -368	cp -323	11	17805	g6e4	cp -323	11	17805	g6e4	no	-	-	no
+521	107	1000000	5k1K/8/4p1B1/N3P3/P4b1P/2r5/8/8 w - - 5 54	g6e4	cp -368	cp -323	11	17805	g6e4	cp -323	11	17805	g6e4	no	-	-	no
+521	109	300000	5k1K/8/4p3/N3P3/P3Bb1P/7r/8/8 w - - 7 55	a5c6	mate -6	mate -3	6	6226	a5c6	mate -3	6	6226	a5c6	no	-	-	no
+521	109	1000000	5k1K/8/4p3/N3P3/P3Bb1P/7r/8/8 w - - 7 55	a5c6	mate -6	mate -3	6	6226	a5c6	mate -3	6	6226	a5c6	no	-	-	no
+521	111	300000	5k1K/8/2N1p3/4P3/P3Bb1r/8/8/8 w - - 0 56	e4h7	forced	forced	0	0	e4h7	forced	0	0	e4h7	no	-	-	no
+521	111	1000000	5k1K/8/2N1p3/4P3/P3Bb1r/8/8/8 w - - 0 56	e4h7	forced	forced	0	0	e4h7	forced	0	0	e4h7	no	-	-	no
+521	113	300000	5k1K/7B/2N1p2b/4P3/P6r/8/8/8 w - - 2 57	c6b8	mate -2	mate -1	2	31	c6b8	mate -1	2	31	c6b8	no	-	-	no
+521	113	1000000	5k1K/7B/2N1p2b/4P3/P6r/8/8/8 w - - 2 57	c6b8	mate -2	mate -1	2	31	c6b8	mate -1	2	31	c6b8	no	-	-	no
+797	107	300000	8/3k2K1/8/7p/2p1N2P/2R3P1/1q3P2/8 w - - 2 54	g7g6	cp 89	cp 64	11	78182	g7g6	cp 64	11	78182	g7g6	no	-	-	no
+797	107	1000000	8/3k2K1/8/7p/2p1N2P/2R3P1/1q3P2/8 w - - 2 54	g7g6	cp 89	cp 35	13	272523	g7g6	cp 35	13	272523	g7g6	no	-	-	no
+797	109	300000	8/3k4/6K1/1q5p/2p1N2P/2R3P1/5P2/8 w - - 4 55	c3e3	cp 56	cp 124	10	70288	c3e3	cp 124	10	70288	c3e3	no	-	-	no
+797	109	1000000	8/3k4/6K1/1q5p/2p1N2P/2R3P1/5P2/8 w - - 4 55	c3e3	cp 56	cp 0	12	253216	c3e3	cp 0	12	253216	c3e3	no	-	-	no
+797	111	300000	3k4/8/6K1/1q5p/2p1N2P/4R1P1/5P2/8 w - - 6 56	e4c3	cp 28	cp 50	10	75093	e4c3	cp 50	10	75093	e4c3	no	-	-	no
+797	111	1000000	3k4/8/6K1/1q5p/2p1N2P/4R1P1/5P2/8 w - - 6 56	e4c3	cp 28	cp 28	11	165777	e3c3	cp 28	11	165777	e3c3	no	-	-	no
+797	113	300000	3k4/3q4/6K1/7p/2p4P/2N1R1P1/5P2/8 w - - 8 57	f2f4	cp 0	cp 0	10	78158	g6h6	cp 0	10	78158	g6h6	no	-	-	no
+797	113	1000000	3k4/3q4/6K1/7p/2p4P/2N1R1P1/5P2/8 w - - 8 57	f2f4	cp 0	cp 0	12	234458	c3e4	cp 0	12	234457	c3e4	no	-	-	no
+797	115	300000	3k4/8/6K1/7p/2pq1P1P/2N1R1P1/8/8 w - - 1 58	e3f3	cp 0	cp 0	14	60378	e3f3	cp 0	14	60378	e3f3	no	-	-	no
+797	115	1000000	3k4/8/6K1/7p/2pq1P1P/2N1R1P1/8/8 w - - 1 58	e3f3	cp 0	cp 0	14	60378	e3f3	cp 0	14	60378	e3f3	no	-	-	no
+797	117	300000	3k4/8/6K1/2q4p/2p2P1P/2N2RP1/8/8 w - - 3 59	g6g7	cp -126	cp -237	10	57405	f3f1	cp -237	10	57405	f3f1	no	-	-	no
+797	117	1000000	3k4/8/6K1/2q4p/2p2P1P/2N2RP1/8/8 w - - 3 59	g6g7	cp -126	cp -310	12	197570	f3f1	cp -310	12	197570	f3f1	no	-	-	no
+797	119	300000	3k4/q5K1/8/7p/2p2P1P/2N2RP1/8/8 w - - 5 60	g7g8	cp -80	cp -171	10	44185	g7h6	cp -171	10	44185	g7h6	no	-	-	no
+797	119	1000000	3k4/q5K1/8/7p/2p2P1P/2N2RP1/8/8 w - - 5 60	g7g8	cp -80	cp -330	12	206132	g7g6	cp -330	12	206132	g7g6	no	-	-	no
+797	121	300000	4k1K1/q7/8/7p/2p2P1P/2N2RP1/8/8 w - - 7 61	c3b1	cp -696	cp -969	10	51956	c3a4	cp -969	10	51958	c3a4	no	-	-	no
+797	121	1000000	4k1K1/q7/8/7p/2p2P1P/2N2RP1/8/8 w - - 7 61	c3b1	cp -696	cp -969	10	51956	c3a4	cp -969	10	51958	c3a4	no	-	-	no
+797	123	300000	4k1K1/5q2/8/7p/2p2P1P/5RP1/8/1N6 w - - 9 62	g8h8	forced	forced	0	0	g8h8	forced	0	0	g8h8	no	-	-	no
+797	123	1000000	4k1K1/5q2/8/7p/2p2P1P/5RP1/8/1N6 w - - 9 62	g8h8	forced	forced	0	0	g8h8	forced	0	0	g8h8	no	-	-	no
+797	125	300000	5k1K/5q2/8/7p/2p2P1P/5RP1/8/1N6 w - - 11 63	b1c3	mate -2	mate -1	2	28	b1c3	mate -1	2	28	b1c3	no	-	-	no
+797	125	1000000	5k1K/5q2/8/7p/2p2P1P/5RP1/8/1N6 w - - 11 63	b1c3	mate -2	mate -1	2	28	b1c3	mate -1	2	28	b1c3	no	-	-	no
+886	104	300000	8/1k6/1pr5/p1q2p2/P1PR4/4PQ2/K1P5/8 b - - 1 52	b7a7	cp -64	cp -53	11	47403	b7a7	cp -53	11	47403	b7a7	no	-	-	no
+886	104	1000000	8/1k6/1pr5/p1q2p2/P1PR4/4PQ2/K1P5/8 b - - 1 52	b7a7	cp -64	cp -90	13	207603	b7a7	cp -90	13	207599	b7a7	no	-	-	no
+886	106	300000	8/k7/1pr5/p1q2p2/P1PR4/2P1PQ2/K7/8 b - - 0 53	c6c8	cp -75	cp -57	10	34643	c6c7	cp -57	10	34648	c6c7	no	-	-	no
+886	106	1000000	8/k7/1pr5/p1q2p2/P1PR4/2P1PQ2/K7/8 b - - 0 53	c6c8	cp -75	cp -130	12	147009	a7a8	cp -130	12	147014	a7a8	no	-	-	no
+886	108	300000	2r5/k7/1p6/p1q2p2/P1PR4/1KP1PQ2/8/8 b - - 2 54	a7a6	cp -99	cp -109	10	34462	c8c7	cp -109	10	34461	c8c7	no	-	-	no
+886	108	1000000	2r5/k7/1p6/p1q2p2/P1PR4/1KP1PQ2/8/8 b - - 2 54	a7a6	cp -99	cp -142	11	90080	c8c7	cp -109	10	45218	c8c7	no	-	-	no
+886	110	300000	2r5/8/kp6/p1qQ1p2/P1PR4/1KP1P3/8/8 b - - 4 55	c8e8	cp -143	cp -161	12	78934	a6a7	cp -161	12	78934	a6a7	no	-	-	no
+886	110	1000000	2r5/8/kp6/p1qQ1p2/P1PR4/1KP1P3/8/8 b - - 4 55	c8e8	cp -143	cp -159	14	173814	c8c6	cp -159	14	173814	c8c6	no	-	-	no
+886	112	300000	4r3/8/kp6/p1qQ1p2/P1P4R/1KP1P3/8/8 b - - 6 56	e8e7	cp -161	cp -137	12	55926	e8e7	cp -137	12	55897	e8e7	no	-	-	no
+886	112	1000000	4r3/8/kp6/p1qQ1p2/P1P4R/1KP1P3/8/8 b - - 6 56	e8e7	cp -161	cp -137	14	130957	e8e7	cp -137	14	131003	e8e7	no	-	-	no
+886	114	300000	8/4r3/kp6/p1qQ1p1R/P1P5/1KP1P3/8/8 b - - 8 57	c5e3	cp -147	cp -139	8	7237	c5e3	cp -139	8	7237	c5e3	no	-	-	no
+886	114	1000000	8/4r3/kp6/p1qQ1p1R/P1P5/1KP1P3/8/8 b - - 8 57	c5e3	cp -147	cp -173	12	112176	c5d5	cp -173	12	112176	c5d5	no	-	-	no
+886	116	300000	Q7/4r3/kp6/p4p1R/P1P5/1KP1q3/8/8 b - - 1 58	e7a7	forced	forced	0	0	e7a7	forced	0	0	e7a7	no	-	-	no
+886	116	1000000	Q7/4r3/kp6/p4p1R/P1P5/1KP1q3/8/8 b - - 1 58	e7a7	forced	forced	0	0	e7a7	forced	0	0	e7a7	no	-	-	no
+886	118	300000	2Q5/r7/kp6/p4p1R/P1P5/1KP1q3/8/8 b - - 3 59	a7b7	forced	forced	0	0	a7b7	forced	0	0	a7b7	no	-	-	no
+886	118	1000000	2Q5/r7/kp6/p4p1R/P1P5/1KP1q3/8/8 b - - 3 59	a7b7	forced	forced	0	0	a7b7	forced	0	0	a7b7	no	-	-	no
+886	120	300000	2Q5/1r5R/kp6/p4p2/P1P5/1KP1q3/8/8 b - - 5 60	e3e7	mate -4	mate -2	3	179	e3e7	mate -2	3	179	e3e7	no	-	-	no
+886	120	1000000	2Q5/1r5R/kp6/p4p2/P1P5/1KP1q3/8/8 b - - 5 60	e3e7	mate -4	mate -2	3	179	e3e7	mate -2	3	179	e3e7	no	-	-	no
+886	122	300000	2Q5/1r2R3/kp6/p4p2/P1P5/1KP5/8/8 b - - 0 61	a6a7	mate -2	mate -1	1	0	a6a7	mate -1	1	0	a6a7	no	-	-	no
+886	122	1000000	2Q5/1r2R3/kp6/p4p2/P1P5/1KP5/8/8 b - - 0 61	a6a7	mate -2	mate -1	1	0	a6a7	mate -1	1	0	a6a7	no	-	-	no
