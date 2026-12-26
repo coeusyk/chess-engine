@@ -128,7 +128,7 @@ The capped entries are mostly positive:
 
 ## What follows
 
-No engine change. Direction 2 stays as written: the on against off question comes first, and a repair needs new evidence. The follow-up plan attached a proposed match only to the verdict "no information", so none is written here.
+No engine change and no further repair work. The registered rule calls the saturation benign on its measures, which concern prediction and not playing strength, and the owner confirmed the stop on 2026-12-26. Direction 2 stays as written: the on against off question comes first, and a repair needs new evidence. The follow-up plan attached a proposed match only to the verdict "no information", so none is written here.
 
 ## Independent review
 

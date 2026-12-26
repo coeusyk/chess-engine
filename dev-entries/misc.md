@@ -514,3 +514,17 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Total calls 101,143,668 to 102,084,768. Per set geometric means 0.995 and 0.998 with Classical, 1.008 and 0.931 with Empyrean I.
 - Calls in passes after a fail high fell in all four sets, from 11.77 to 5.29 million in the largest case, while that set's total rose by 1.04 million.
 - The first aspiration window is 25 cp to each side, widened to 50 cp after one failure.
+
+### [2026-12-26] The four studies are closed, and #581 is rejected only in the form that was tested
+
+**Built:** the scope of the stop is written into the record of #581. The other three records keep their verdicts.
+
+**Decisions Made (owner, 2026-12-26):**
+
+- **#581:** the stop rejects one mechanism, Vex alone checking the two disputed moves against a network held at 400 evaluations. The hypothesis about a neural search and alpha-beta as a whole is neither supported nor rejected. That lc0 is missing on this computer limits the coverage and is no evidence. No further experiment starts and nothing is installed for it at present.
+- **Correction history:** no further repair work. The saturation is benign under the registered rule.
+- **Time by effort and aspiration fail-high carry-forward** stay dropped under their own rules.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none new. The check scripts of the three data folders were run again and give the committed numbers.

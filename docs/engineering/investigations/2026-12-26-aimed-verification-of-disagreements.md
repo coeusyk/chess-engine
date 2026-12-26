@@ -8,6 +8,17 @@ Date: 2026-12-26. Refs #581. Engine: unchanged develop `722c336a` with Empyrean 
 
 The registered mechanism comparison read positive. A post hoc check shows that about half of that advantage came from how often each verdict switched to Vex's move, and no comparison at equal switch counts is above zero under both graders. The post hoc reading is therefore that an advantage for aiming computation at a disagreement is neither demonstrated nor ruled out.
 
+**The stop covers the tested mechanism and no more.** Two registered rules fired: no resolver gained 0.0015 under both graders, and the room fell under 0.0020 in one direction, which closes the question for a network held at 400 evaluations.
+
+| Part of #581 | Status after this study |
+|---|---|
+| Vex alone checks the two disputed moves, and the network stays at its saved 400 evaluations | tested, rejected under the registered rule for these positions and budgets |
+| The network checks Vex's move, or both sides exchange refutations | not tested |
+| The network at 800 or 1,600 evaluations, and hybrids at an equal budget | not tested |
+| The hypothesis that disagreement between a neural search and alpha-beta is a useful trigger for more computation | neither supported nor rejected |
+
+That lc0 and its network are missing on this computer limits what could be covered. It is no evidence about the untested comparisons, in either direction.
+
 ## Question and limits
 
 Issue #581 asks whether computation that is started by a disagreement between two different searches, and aimed at it, improves decisions enough to pay for itself. The lc0 program and its network are not on the computer that was used. Only their saved outputs are. Vex could obtain new evidence and the network could not, so the network side stayed at its saved 400-evaluation search in every arm. Stages 0 and 1 of the issue were not run as written.
@@ -190,7 +201,7 @@ Vex accepts `searchmoves`. A root search restricted to the two disputed moves wo
 
 ## What follows
 
-No held-out test and no further resolver on these positions. The registration named a positive result as the reason to ask for lc0 and its network. The decision rule failed, so this study gives no such reason. Verification by the network and exchanged refutations remain untested. Whether #581 stays open is the owner's decision: its closing rule was written for stages 0 and 1, which could not be run here.
+No held-out test and no further resolver on these positions. The registration named a positive result as the reason to ask for lc0 and its network. The decision rule failed, so this study gives no such reason. Verification by the network and exchanged refutations remain untested. The closing rule of #581 was written for stages 0 and 1, which could not be run here, so this study does not close the issue. The owner decided on 2026-12-26 that no further experiment for it starts and nothing is installed for it at present.
 
 The positions are development data, and thresholds were fitted on them by halves. The bootstrap holds the fitted thresholds fixed. No result here is a strength statement.
 
