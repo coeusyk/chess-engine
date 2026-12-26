@@ -438,6 +438,41 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
 
+### [2026-12-25] Proposed rule for correctness corrections (#495)
+
+**Built:** a section "What binds a change" in `docs/engineering/strength-testing-policy.md`, with one sentence each changed in its queue order, in `performance-regression-gates.md` and in `search-development.md`. It is a proposal for the owner and binds nothing before adoption.
+
+**Decisions Made:**
+
+- **Four things are told apart:** tree-preserving optimizations, search improvements, correctness corrections, and the production resource requirements that apply to all three.
+- **For a correction the time to depth gate becomes advisory.** Its tree differs on purpose, and time to a fixed depth then does not measure strength at equal time. The time still has to be measured and explained.
+- **A correction restores a rule of chess, the truth of a reported score or line, the protocol or a stated contract of the code.** It needs a reproduction and a failing test, the owner decides its class before anything is measured, and in doubt it is an improvement. Without that, a tuning change that fails the gate could be renamed afterwards.
+- **An explained increase above 5 percent needs the 2,000-game screen with that evaluator.** An explanation alone does not make a slowdown small, and 1,000 games would often miss a loss of 20 Elo.
+- **Adoption is one sentence in section 4 of `CLAUDE.md`,** quoted in the new section. Until then the other documents say "once adopted", so that nothing contradicts `CLAUDE.md`. The independent review (Gemini Helium, high effort) asked for this and for the narrower definition.
+- **Nothing is retroactive.** The registered condition of PR #584 stays, and its result stays on record.
+- **Not changed:** the limits for tree-preserving changes and the production screening of network candidates.
+- **Open:** adoption is the owner's. Section 4 of `CLAUDE.md` is unchanged.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none. Documentation only.
+
+### [2026-12-26] The rule for correctness corrections is adopted (#495, PR #585)
+
+**Built:** section 4 of `CLAUDE.md` names the three cases in which the time to depth gate is advisory and points to "What binds a change" in `docs/engineering/strength-testing-policy.md`. The gate document and the search protocol point there too.
+
+**Decisions Made:**
+
+- **The owner adopted the rule in principle.** Tree-preserving changes keep the binding gate. Improvements are decided by games at equal time. A correction needs demonstrated correctness, a measured cost and a screen in proportion.
+- **A material cost is a question for the owner and no automatic rejection.** Above 5 percent with either evaluator, the larger screen is needed and the decision names the figure. The proposal had let an unexplained increase hold the change by itself.
+- **A release is not blocked by its time to a fixed depth alone.** It is judged by games against the last release and by the limits on resources. The wording "production qualification included" is gone, because it bound a release to the gate. The limits of a network qualification (0.80 of the node rate of Classical, start time, memory) are resource limits and stay as registered.
+- **#584 is not covered.** It was accepted by an exception under its own registration, and its result stays a FAIL.
+- **An independent review (Gemini Helium, high effort) found nothing blocking.** Its points on the wording are taken in: one name for the class in all documents, one list of the resource limits, and a sentence for changes of the evaluator, the table or time handling, which keep the binding gate.
+
+**Broke / Fixed:** two statements in the record of #584 went further than their data, found by the same review. The allocation in WSL before the second start also moved about 500 MiB into swap, which the paragraph on it did not repeat. The paragraph on the discarded compiled code named a first execution and a cause of the slowdown, and the traps show only that the compiler had no such path. No verdict changes.
+
+**Measurements:** none. Documentation only.
+
 ### [2026-12-26] Aimed computation on disputed moves (#581): the decision rule was not met
 
 **Built:** a study outside the engine on the 962 development positions, with Vex searching the positions after both disputed moves and the network's saved outputs on the other side. The record is `docs/engineering/investigations/2026-12-26-aimed-verification-of-disagreements.md`, with its data folder. Nothing under `src` changed.
