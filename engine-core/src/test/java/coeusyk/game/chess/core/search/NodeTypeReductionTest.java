@@ -1,5 +1,6 @@
 package coeusyk.game.chess.core.search;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -7,10 +8,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.movegen.MovesGenerator;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -25,8 +29,8 @@ class NodeTypeReductionTest {
 
     /** The kinds of child search, each of which has to occur for the test to say anything about it. */
     private enum Kind {
-        ROOT_FIRST, ROOT_ZERO_WINDOW, NULL_MOVE, FIRST_OF_CUT_NODE, FIRST_OF_ALL_NODE, PROBE_AT_CUT_NODE,
-        RESEARCH_AFTER_PROBE_AT_CUT_NODE, FULL_WINDOW_RESEARCH, VERIFICATION_REPLY, DEEP_VERIFICATION_REPLY
+        ROOT_FIRST, ROOT_ZERO_WINDOW, ROOT_RESEARCH, NULL_MOVE, FIRST_OF_CUT_NODE, FIRST_OF_ALL_NODE, PROBE_AT_CUT_NODE,
+        RESEARCH_AFTER_PROBE_AT_CUT_NODE, INTERIOR_RESEARCH, VERIFICATION_REPLY, DEEP_VERIFICATION_REPLY
     }
 
     private static final class Node {
@@ -56,6 +60,8 @@ class NodeTypeReductionTest {
         final List<String> wrong = new ArrayList<>();
         int reducedPv;
         int reducedCut;
+        /** The last root child, so that a full window re-search of it is told apart from a first search. */
+        private Node lastRootChild;
 
         @Override
         public void entered(int ply, long hash, int depth, int alpha, int beta, boolean expectedCutNode,
@@ -71,9 +77,10 @@ class NodeTypeReductionTest {
             if (pv) {
                 expected = false;
                 if (ply == 1) {
-                    seen.add(Kind.ROOT_FIRST);
+                    boolean again = lastRootChild != null && lastRootChild.hash == hash && !lastRootChild.pv;
+                    seen.add(again ? Kind.ROOT_RESEARCH : Kind.ROOT_FIRST);
                 } else if (parent.lastChild != null && parent.lastChild.hash == hash) {
-                    seen.add(Kind.FULL_WINDOW_RESEARCH);
+                    seen.add(Kind.INTERIOR_RESEARCH);
                 }
             } else if (afterNullMove) {
                 expected = false;
@@ -103,6 +110,9 @@ class NodeTypeReductionTest {
             if (expectedCutNode != expected) {
                 wrong.add("ply " + ply + " depth " + depth + " pv " + pv + " null " + afterNullMove + " verification "
                         + verificationReply + " parent cut " + parentCut + " got cut " + expectedCutNode);
+            }
+            if (ply == 1) {
+                lastRootChild = node;
             }
             if (parent != null && !afterNullMove && !verificationReply) {
                 parent.children++;
@@ -195,5 +205,60 @@ class NodeTypeReductionTest {
         // Bb5 gives check, so the child is extended to depth 5 and keeps it.
         assertEquals(5, storedChildDepth(SearchSwitches.production(),
                 "rnbqkbnr/ppp1pppp/3p4/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", 61, 25));
+    }
+
+    private static Board start() {
+        Board board = new Board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+        board.setSearchMode(true);
+        return board;
+    }
+
+    /** One alphaBeta call at ply 1 with the zero window just below {@code beta}. */
+    private static int zeroWindowSearch(Searcher searcher, Board board, int depth, int beta, boolean expectedCutNode)
+            throws ReflectiveOperationException {
+        Method alphaBeta = Searcher.class.getDeclaredMethod("alphaBeta", Board.class, int.class, int.class, int.class,
+                int.class, BooleanSupplier.class, boolean.class, int.class, int.class, boolean.class, boolean.class);
+        alphaBeta.setAccessible(true);
+        return (int) alphaBeta.invoke(searcher, board, depth, 1, beta - 1, beta, (BooleanSupplier) () -> false, false,
+                0, 16, false, expectedCutNode);
+    }
+
+    @Test
+    void anExpectedCutNodeIsReducedAndAnExpectedAllNodeKeepsItsDepth() throws ReflectiveOperationException {
+        // No move reaches 500, so the node fails low after all its moves and is stored either way.
+        for (boolean expectedCutNode : new boolean[] {true, false}) {
+            TranspositionTable table = new TranspositionTable(4);
+            Searcher searcher = new Searcher(true, true, true, true, true, true, SearchSwitches.production());
+            searcher.setSharedTranspositionTable(table);
+            Board board = start();
+            zeroWindowSearch(searcher, board, 4, 500, expectedCutNode);
+            assertEquals(expectedCutNode ? 3 : 4, TranspositionTable.depthOf(table.probeData(board.getZobristHash())),
+                    "expected cut node " + expectedCutNode);
+        }
+    }
+
+    @Test
+    void aReducedNodeUpdatesQuietHistoryAtTheDepthItWasSearchedAt() throws ReflectiveOperationException {
+        // With -50 as beta the fifth quiet move of the start position cuts after four that do not, so the node rewards
+        // one move and penalizes four. A reduced node of depth 4 then has to leave the history that a node of depth 3
+        // leaves. Reverse futility and null move pruning act before the reduction, at the depth asked for, and are off.
+        QuietHistory[] histories = {new QuietHistory(), new QuietHistory()};
+        for (int i = 0; i < 2; i++) {
+            boolean reduced = i == 0;
+            SearchSwitches switches = reduced
+                    ? SearchSwitches.withOff(SearchSwitches.Feature.RFP, SearchSwitches.Feature.NMP)
+                    : SearchSwitches.withOff(SearchSwitches.Feature.RFP, SearchSwitches.Feature.NMP,
+                            SearchSwitches.Feature.IIR);
+            Searcher searcher = new Searcher(true, true, true, true, true, true, switches);
+            searcher.setQuietHistory(histories[i]);
+            int score = zeroWindowSearch(searcher, start(), reduced ? 4 : 3, -50, true);
+            assertTrue(score >= -50, "the node has to fail high, got " + score);
+            assertEquals(reduced ? 1 : 0, searcher.iirReductionsForTesting());
+        }
+        assertTrue(Arrays.stream(histories[0].table()).flatMapToInt(Arrays::stream).anyMatch(v -> v < 0),
+                "no move was penalized");
+        for (int piece = 0; piece < histories[0].table().length; piece++) {
+            assertArrayEquals(histories[1].table()[piece], histories[0].table()[piece], "history row " + piece);
+        }
     }
 }
