@@ -456,3 +456,18 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 **Broke / Fixed:** nothing.
 
 **Measurements:** none. Documentation only.
+
+### [2026-12-26] The rule for correctness corrections is adopted (#495, PR #585)
+
+**Built:** section 4 of `CLAUDE.md` names the three cases in which the time to depth gate is advisory and points to "What binds a change" in `docs/engineering/strength-testing-policy.md`. The gate document and the search protocol point there too.
+
+**Decisions Made:**
+
+- **The owner adopted the rule in principle.** Tree-preserving changes keep the binding gate. Improvements are decided by games at equal time. A correction needs demonstrated correctness, a measured cost and a screen in proportion.
+- **A material cost is a question for the owner and no automatic rejection.** Above 5 percent with either evaluator, the larger screen is needed and the decision names the figure. The proposal had let an unexplained increase hold the change by itself.
+- **A release is not blocked by its time to a fixed depth alone.** It is judged by games against the last release and by the limits on resources. The wording "production qualification included" is gone, because it bound a release to the gate. The limits of a network qualification (0.80 of the node rate of Classical, start time, memory) are resource limits and stay as registered.
+- **#584 is not covered.** It was accepted by an exception under its own registration, and its result stays a FAIL.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none. Documentation only.

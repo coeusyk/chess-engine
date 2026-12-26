@@ -2,7 +2,7 @@
 
 Search is the primary research direction since 2026-12-23. The work is continuous: it is not a phase, it has no end point, and a rejected candidate ends that candidate and not the programme. This page is the plan for every routine search candidate. A candidate gets one branch, one row in the ledger below and one short dev entry, and no plan of its own.
 
-The page covers changes that alter the search tree on purpose. Tree-preserving optimizations, correctness corrections (once "What binds a change" in the testing policy is adopted), evaluation changes, networks and releases keep their own rules in `strength-testing-policy.md` and `performance-regression-gates.md`. The production qualification of networks is not affected by anything here.
+The page covers changes that alter the search tree on purpose. Tree-preserving optimizations, correctness corrections, evaluation changes, networks and releases have their own rules in `strength-testing-policy.md` (its section "What binds a change" tells the classes apart) and `performance-regression-gates.md`. The production qualification of networks is not affected by anything here.
 
 ## One candidate, step by step
 
@@ -22,7 +22,7 @@ Time to a fixed depth and node counts at a fixed depth are advisory for a change
 
 Always measured and reported: total time and nodes on the bench positions, time per node, memory, allocation in the search, and any cost at startup or per `go`. Cost that a better implementation would avoid is removed before a match is proposed. By the time-odds slope of this engine (about 123 Elo per halving of the clock), one percent of speed is worth a little under 2 Elo.
 
-The 5 percent failure limit stays binding for tree-preserving changes and in production qualification.
+The 5 percent failure limit stays binding for tree-preserving changes. Limits on start time, memory, allocation and time losses bind every change.
 
 ## Tactical screen
 
