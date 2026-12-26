@@ -482,3 +482,18 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - The cost with Empyrean I is explained only in part: 1.030 without position 6 in a fresh JVM, 1.047 at 64 MB and depth 15. The recommendation is kept, on the equal-time screen.
 - Part of the time per node has a cause (probe on WSL2, not reviewed). In five fresh JVMs out of five the correction discards the compiled `alphaBeta` at bench positions 6 and 30, where its new path runs for the first time, and develop does not. That this acts on native Windows too is inferred.
 - 4,000 positions of the screen's games, 300,000 nodes: the move differs in 14 with Classical and 16 with Empyrean I.
+
+### [2026-12-26] The mate verification correction is merged under an owner exception to the failed gate (#495, PR #584)
+
+**Built:** nothing new in the engine. The record has a section with the decision and the checks before the merge, a separate recomputation of both screens (`desktop/tools/recheck.py`) and a table of host memory by process.
+
+**Decisions Made:**
+
+- **The owner accepted the time to depth failure with Empyrean I (1.061, limit 1.05) as an explicit exception and approved the merge.** The correction removes a demonstrated defect that users can see, and both screens passed their rules. The gate result stays FAIL. Neither screen shows complete non-regression.
+- **It is an exception under the original registration.** The policy for correctness corrections (#585) does not apply to it and does not turn the result into a pass.
+- **Low host memory violated no registered requirement.** 8,192 MiB was required at the start, 9,275 were free, and a record during the match was required and exists. No limit applies after the start.
+- **Allocating memory in WSL to pass the start check is not to be repeated.** It changed no limit and no game, but the reserve was gone a few minutes later.
+
+**Broke / Fixed:** the ledger row still called the native checks pending. It now has their results.
+
+**Measurements:** the separate computation gives the recorded numbers (-11.12, standard error 8.27, and +5.73, 5.62). In the second screen the mean depth is 12.77 against 12.78, the mean time per move 0.1170 against 0.1171 s, and the longest move 0.31 s. The twelve engines held 5,369 to 5,876 MiB over both screens, the WSL virtual machine about 3,250 MiB in the first and 7,050 in the second. Every class of a new build of the pull request head equals the tested jar.

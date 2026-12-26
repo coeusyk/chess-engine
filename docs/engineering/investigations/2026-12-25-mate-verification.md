@@ -468,7 +468,35 @@ The recommendation is kept with these figures in view. Time to a fixed depth sta
 
 The strongest argument against it: a registered criterion failed, the failure is explained only in part and partly by inference from another host, and an exception granted after the results are known weakens the value of registering criteria at all. The default evaluator also has the worse screen, with a negative estimate and an interval that still holds a loss of 27.3 Elo.
 
-**Decision needed from the owner:** grant an exception for PR #584 to the gate result with Empyrean I (1.061, limit 1.05) and approve its merge into develop, or hold it. An exception would cover this change only. It would not change the limits of the gate and would not qualify a release. If it is held, the next steps are a profile of Empyrean I on position 6, or the conservative guard, which changes nearly every tree and needs the longer non-regression match.
+**Decision needed from the owner** (given on 2026-12-26, see the next section): grant an exception for PR #584 to the gate result with Empyrean I (1.061, limit 1.05) and approve its merge into develop, or hold it. An exception would cover this change only. It would not change the limits of the gate and would not qualify a release. If it is held, the next steps are a profile of Empyrean I on position 6, or the conservative guard, which changes nearly every tree and needs the longer non-regression match.
+
+### Owner decision and checks before the merge
+
+**On 2026-12-26 the owner accepted the failed time to depth gate with Empyrean I (1.061, limit 1.05) as an explicit exception for this correction and approved its merge into develop.** The reason given is that the correction removes a demonstrated defect that a user can see, and that both registered screens passed their own rules. Neither screen establishes complete non-regression. The exception belongs to the original registration of this change. The gate result stays FAIL, no limit changes, and no later policy turns the result into a pass.
+
+The approval depended on these checks, made on 2026-12-26 with a script that shares no code with `check.py` or `pair_screen.py` ([script](2026-12-25-mate-verification-data/desktop/tools/recheck.py), [output](2026-12-25-mate-verification-data/desktop/tools/recheck.txt)).
+
+| Check | Finding |
+|---|---|
+| Registrations | Both launch notes are byte for byte the files of the run folders, last written 6 and 100 minutes before their first game. Both seeds occur in no other record on any branch |
+| Raw results | The committed games and logs are the raw files. 1,000 and 2,000 games, every opening played once with each colour |
+| Statistics | -11.12 Elo, standard error 8.27, threshold -13.60, and +5.73, 5.62, -9.25. Both verdicts are the recorded ones |
+| Tested source | No file outside `docs/` and `dev-entries/` differs between `90e9bc54` and the head of the pull request. A new build of that head has the same bytes in every class as the tested jar |
+
+**Low host memory violated no registered requirement.** The registration and both launch notes ask for at least 8,192 MiB available at the start and for a memory record during the match. The start check read 9,275 MiB and the record exists. Neither the void conditions, nor the testing policy, nor `run_with_monitor.py` has a limit for the time after the start. `CLAUDE.md` names such dips and asks for the minimum to be recorded, and an earlier qualified run went down to 1,908 MiB.
+
+The process samples of the monitor show where the memory went ([table](2026-12-25-mate-verification-data/desktop/host-memory.tsv)). The twelve engine processes held 5,369 to 5,876 MiB over both screens. The difference is the WSL virtual machine: about 3,250 MiB for most of the first screen, about 7,050 MiB in the second.
+
+| Conditions of play | Correction | Develop |
+|---|---:|---:|
+| Mean depth, screen with Classical | 12.72 | 12.75 |
+| Mean depth, screen with Empyrean I | 12.77 | 12.78 |
+| Mean seconds per move, screen with Empyrean I | 0.1170 | 0.1171 |
+| Longest move, screen with Empyrean I | 0.29 s | 0.31 s |
+
+In eight blocks of 250 games of the second screen, depth and time stay level between the sides and do not fall while memory was lowest. A stall by paging would show as a long move, and there is none above 0.31 s. So no effect of the low memory was found, and both sides met it equally.
+
+**The allocation before the accepted start did not void the check, but it is no method to repeat.** It made the kernel of WSL give back buffers, so the check passed on memory that was really free. Within five minutes the virtual machine had grown back by 979 MiB, and the reserve that the check is meant to secure was gone once the engines ran. It did not change a limit, a build or a game. The lesson is that 8,192 MiB at the start is not enough reserve for a match with Empyrean I while WSL holds a large cache. The next match should start after a restart of WSL or with less work in it beforehand.
 
 ### Independent review
 
@@ -498,6 +526,8 @@ One read-only review of the desktop evidence and the recommendation, as committe
 | `run-empyrean/` | the same files of the screen with Empyrean I, with `monitor/pressure.jsonl.gz` and its own `run.SHA256SUMS`, written from the run folder after the match |
 | `run-empyrean/starts/` | the reservations, the refused quiet checks, the refused preflight and the processor time measured during the match |
 | `tools/` | the scripts of the diagnosis, the exposure sample, the cross-engine benchmark and the probe of the traps (`deopt.py`) |
+| `host-memory.tsv` | working set of the engines and of the WSL virtual machine during both screens, from the process samples of the monitor. Other processes are only in the total |
+| `tools/recheck.py`, `tools/recheck.txt` | the second, separate computation of both screens and of the conditions of play |
 | `deopt.tsv`, `deopt.txt` | every trap in the compiled `alphaBeta` of the ten runs, and the summary the probe printed |
 | `mate-games/` | the reading rule, the script and the results of the searches of the five games that ended in a mate |
 
