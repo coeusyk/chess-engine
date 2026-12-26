@@ -472,3 +472,20 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - All six tests of `InternalIterativeReductionTest` of the first change, the mate suite among them, passed on CI in 14 seconds.
 - The recaptured pins pass (50 tests, 1 skipped), engine-uci passes its 176 tests (9 skipped) and the `search-regression` profile its 3. CI on `b60c4974` failed only the ply 109 assertion. The full engine-core suite was not run again locally.
 - 80 middlegame positions at 1,000,000 nodes, description only: mean depth 13.24 to 13.74 with Classical and 12.98 to 13.54 with Empyrean I. Agreement with develop's 20,000,000-node search 53 to 57 and 62 to 57 of 80. 100 bare-king endings with Empyrean I: 92 mates for both builds.
+
+### [2026-12-26] The ply 109 delay traced to one table collision, and a node type variant that passes the keep rule
+
+**Status: diagnosis closed, the candidate branch unchanged, adoption not decided.** Record: [ply 109 under internal iterative reduction](../docs/engineering/investigations/2026-12-26-ply-109-under-internal-iterative-reduction.md).
+
+**Built:** Counters, counterfactual switches and two variants on the local branch `research/iir-ply109`, each behind a `-Dtrace` property and not for merge. No production code changed on any other branch.
+
+**Decisions Made:**
+
+- **The test was not changed.** Its invariant is the move, the mate distance and the line played to checkmate. The depth bound is the shape of one search and states a cost expectation.
+- **The variants were fixed and hashed before either was built**, with the rule for keeping one. Ply 109 was declared in advance to be no evidence for a variant, since almost any change to the tree moves the collision.
+- **The reduction at PV and expected cut nodes only is the variant the rule keeps.** It gives up part of the candidate's screen gain (+26 and +21 known mates against +36 and +23). The history consistency fix fails the mate assertion like the candidate.
+- **Mate distance pruning and the razoring of quiet checks are separate candidates.** Neither was built as one.
+
+**Broke / Fixed:** Nothing on a shipped or candidate branch. The candidate's failure at ply 109 is a late discovery of a correct mate: a pawn ending shares a table slot with one position of the mating line, the position is reduced at every visit, and razoring then hides two quiet checks until iteration 13.
+
+**Measurements:** node counts and scores, shared WSL2 host, one thread, no timing. In 12 salted table layouts the unchanged candidate proves the mate at iteration 10, as develop does. Under the node type variant the engine-core suite fails four tree shape pins and nothing else.
