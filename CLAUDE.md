@@ -81,8 +81,8 @@ java -jar engine-uci/target/engine-uci-<version>-SNAPSHOT.jar --bench   # bench 
   above 1.03 warns (initial defaults, evidence in `docs/engineering/performance-regression-gates.md`).
   NPS is diagnostic, not a gate, and a throughput claim needs both builds to search the same node
   count. Relative NPS comparisons of two builds are allowed on qualified WSL2 (see SPRT Rule), as
-  diagnostics. The gate is advisory in three cases and binds every other change: a candidate that
-  changes the search tree on purpose, a search correctness correction, and a release. There the time is
+  diagnostics. The gate is advisory in three cases and binds every other change: a search
+  candidate that changes the tree on purpose, a correctness correction, and a release. There the time is
   measured and reported, and equal-time strength and the production resource limits decide. A
   correction that costs more than the failure limit needs an explicit owner decision. "What binds a
   change" in `docs/engineering/strength-testing-policy.md` defines the classes and their evidence.

@@ -1,0 +1,275 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/CorrProbe.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/CorrProbe.java
+new file mode 100644
+index 00000000..7b697a3b
+--- /dev/null
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/CorrProbe.java
+@@ -0,0 +1,205 @@
++package coeusyk.game.chess.core.search;
++
++import coeusyk.game.chess.core.eval.nnue.NnueEvaluator;
++import coeusyk.game.chess.core.eval.nnue.NnueNetwork;
++import coeusyk.game.chess.core.models.Board;
++
++import java.io.BufferedOutputStream;
++import java.io.DataOutputStream;
++import java.io.IOException;
++import java.io.PrintWriter;
++import java.io.UncheckedIOException;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.List;
++import java.util.Random;
++
++/**
++ * Private measurement patch for the correction history study. Not to be merged. Logs every read of the table and every
++ * score that could update it, samples positions for an independent judge search, and runs that judge. The log format is
++ * read by replay.py in the evidence folder.
++ */
++public final class CorrProbe {
++
++    static boolean on;
++
++    private static final int SAMPLES = 30;
++    private static final int FLIPS = 4;
++    private static final int GATES = 4; // rfp, razor, futility, nmp; bit 4 of the gate mask is the improving flag
++
++    private static DataOutputStream out;
++    private static Random random;
++    private static long reads;
++    private static long eligibleReads;
++    private static long improvingFlips;
++    private static final String[] sample = new String[SAMPLES];
++    private static final String[][] flip = new String[GATES * 2][FLIPS];
++    private static final long[] flipSeen = new long[GATES * 2];
++
++    static void read(Board board, int ply, int depth, int alpha, int beta, int colorIdx, int pawnKey, boolean inCheck,
++                     boolean pv, boolean singular, int raw, int corrected, int rawGates, int correctedGates) {
++        long index = reads++;
++        long white = board.getWhitePawns();
++        long black = board.getBlackPawns();
++        try {
++            out.writeByte('R');
++            out.writeByte(ply);
++            out.writeByte(colorIdx | (inCheck ? 2 : 0) | (pv ? 4 : 0) | (singular ? 8 : 0));
++            out.writeByte(depth);
++            out.writeShort(pawnKey);
++            out.writeShort((int) (((white * 0x9E3779B97F4A7C15L) ^ (black * 0xC2B2AE3D27D4EB4FL)) >>> 52));
++            out.writeShort((int) (((white ^ black) * 0xD6E8FEB86659FD93L) >>> 48));
++            out.writeShort(Math.max(-32_000, Math.min(32_000, raw)));
++            out.writeShort(Math.max(-32_000, Math.min(32_000, corrected)));
++        } catch (IOException e) {
++            throw new UncheckedIOException(e);
++        }
++        if (inCheck || singular) {
++            return;
++        }
++        int slot = reservoirSlot(eligibleReads++, SAMPLES);
++        if (slot >= 0) {
++            sample[slot] = index + "\t" + depth + "\t" + raw + "\t" + board.toFen();
++        }
++        int changed = rawGates ^ correctedGates;
++        if ((changed & 16) != 0) {
++            improvingFlips++;
++        }
++        for (int g = 0; g < GATES; g++) {
++            if ((changed & (1 << g)) == 0) {
++                continue;
++            }
++            int direction = (correctedGates & (1 << g)) != 0 ? 0 : 1; // 0: correction adds the gate, 1: removes it
++            int s = g * 2 + direction;
++            int f = reservoirSlot(flipSeen[s]++, FLIPS);
++            if (f >= 0) {
++                flip[s][f] = index + "\t" + g + "\t" + direction + "\t" + depth + "\t" + alpha + "\t" + beta + "\t" + raw
++                        + "\t" + corrected + "\t" + board.toFen();
++            }
++        }
++    }
++
++    static void outcome(int ply, TTBound bound, boolean noisyBest, boolean eligible, int depth, int score) {
++        int code = bound == TTBound.EXACT ? 0 : bound == TTBound.LOWER_BOUND ? 1 : 2;
++        try {
++            out.writeByte('W');
++            out.writeByte(ply);
++            out.writeByte(code | (noisyBest ? 4 : 0) | (eligible ? 8 : 0));
++            out.writeByte(depth);
++            out.writeInt(score);
++        } catch (IOException e) {
++            throw new UncheckedIOException(e);
++        }
++    }
++
++    private static int reservoirSlot(long seenBefore, int size) {
++        if (seenBefore < size) {
++            return (int) seenBefore;
++        }
++        long r = random.nextLong(seenBefore + 1);
++        return r < size ? (int) r : -1;
++    }
++
++    /** log positions.tsv outStem nodes [network] or judge in.tsv out.tsv nodes [network] */
++    public static void main(String[] args) throws IOException {
++        long nodes = Long.parseLong(args[3]);
++        NnueNetwork network = args.length > 4 ? NnueNetwork.load(Path.of(args[4])) : null;
++        if (args[0].equals("log")) {
++            log(Path.of(args[1]), args[2], nodes, network);
++        } else {
++            judge(Path.of(args[1]), Path.of(args[2]), nodes, network);
++        }
++    }
++
++    private static SearchResult search(String fen, long nodes, NnueNetwork network, int hashMb) {
++        Searcher searcher = new Searcher();
++        if (hashMb > 1) {
++            searcher.setTranspositionTableSizeMb(hashMb);
++        }
++        if (network != null) {
++            searcher.setEvaluatorStrategy(new NnueEvaluator(network));
++        }
++        Board board = new Board(fen);
++        board.setSearchMode(true);
++        return searcher.searchNodes(board, nodes);
++    }
++
++    private static String signature(SearchResult r) {
++        return r.scoreCp() + " " + r.depthReached() + " " + r.nodesVisited() + " " + r.leafNodes() + " "
++                + r.quiescenceNodes() + " " + r.bestMove().startSquare + "-" + r.bestMove().targetSquare;
++    }
++
++    private static void log(Path positions, String stem, long nodes, NnueNetwork network) throws IOException {
++        List<String> lines = Files.readAllLines(positions);
++        try (DataOutputStream data = new DataOutputStream(
++                new BufferedOutputStream(Files.newOutputStream(Path.of(stem + ".bin")), 1 << 20));
++             PrintWriter samples = new PrintWriter(stem + ".samples.tsv", StandardCharsets.UTF_8);
++             PrintWriter flips = new PrintWriter(stem + ".flips.tsv", StandardCharsets.UTF_8);
++             PrintWriter runs = new PrintWriter(stem + ".runs.tsv", StandardCharsets.UTF_8)) {
++            out = data;
++            int parityChecked = 0;
++            for (String line : lines) {
++                if (line.isBlank() || line.startsWith("#")) {
++                    continue;
++                }
++                String[] f = line.split("\t"); // id, type, split, fen
++                int id = Integer.parseInt(f[0]);
++                String unprobed = parityChecked < 8 ? signature(search(f[3], nodes, network, 16)) : null;
++                random = new Random(20261225L + id);
++                reads = 0;
++                eligibleReads = 0;
++                improvingFlips = 0;
++                java.util.Arrays.fill(sample, null);
++                java.util.Arrays.fill(flipSeen, 0);
++                for (String[] row : flip) {
++                    java.util.Arrays.fill(row, null);
++                }
++                out.writeByte('P');
++                out.writeShort(id);
++                on = true;
++                String probed = signature(search(f[3], nodes, network, 16));
++                on = false;
++                if (unprobed != null) {
++                    if (!unprobed.equals(probed)) {
++                        throw new AssertionError("probe changed the tree at " + id + ": " + unprobed + " / " + probed);
++                    }
++                    parityChecked++;
++                }
++                for (String s : sample) {
++                    if (s != null) {
++                        samples.println(id + "\t" + s);
++                    }
++                }
++                for (String[] row : flip) {
++                    for (String s : row) {
++                        if (s != null) {
++                            flips.println(id + "\t" + s);
++                        }
++                    }
++                }
++                StringBuilder counts = new StringBuilder();
++                counts.append(id).append('\t').append(reads).append('\t').append(eligibleReads).append('\t')
++                        .append(improvingFlips);
++                for (long n : flipSeen) {
++                    counts.append('\t').append(n);
++                }
++                runs.println(counts.append('\t').append(probed));
++            }
++            System.out.println("logged " + stem + " parity positions " + parityChecked);
++        }
++    }
++
++    private static void judge(Path in, Path outPath, long nodes, NnueNetwork network) throws IOException {
++        if (SearchSwitches.current().on(SearchSwitches.Feature.CORR_HIST)) {
++            throw new IllegalStateException("the judge must run with -Dvex.off=corr_hist");
++        }
++        try (PrintWriter w = new PrintWriter(outPath.toFile(), StandardCharsets.UTF_8)) {
++            for (String line : Files.readAllLines(in)) {
++                SearchResult r = search(line.substring(line.lastIndexOf('\t') + 1), nodes, network, 1);
++                w.println(line + "\t" + r.scoreCp() + "\t" + r.depthReached());
++            }
++        }
++        System.out.println("judged " + outPath.getFileName());
++    }
++}
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+index f7a252fd..2d324d00 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -1527,6 +1527,17 @@ public class Searcher {
+                 && staticEval > staticEvalStack[ply - 2];
+         staticEvalStack[ply] = staticEval;
+ 
++        if (CorrProbe.on) {
++            boolean rawImproving = ply >= 2 && !sideToMoveInCheck && staticEvalRaw > probeRawStack[ply - 2];
++            probeRawStack[ply] = staticEvalRaw;
++            CorrProbe.read(board, ply, effectiveDepth, alpha, beta, colorIdx, pawnKey, sideToMoveInCheck, isPvNode,
++                    inSingularitySearch, staticEvalRaw, staticEval,
++                    probeGates(board, ply, effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck,
++                            inSingularitySearch, previousMoveWasNull, staticEvalRaw, rawImproving),
++                    probeGates(board, ply, effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck,
++                            inSingularitySearch, previousMoveWasNull, staticEval, improving));
++        }
++
+         // Reverse futility pruning. The draw checks at the top of the node cover insufficient material, the
+         // fifty-move rule and repetition only. Stalemate is found by move generation, and the side to move is not
+         // in check here, so a stalemated node that is statically far ahead would be returned as a win. Confirm a
+@@ -1911,6 +1922,11 @@ public class Searcher {
+                 transpositionTable.store(zobrist, bestMove, searchedDepth, scoreToTT(bestScore, ply), bound);
+             }
+ 
++            if (CorrProbe.on) {
++                CorrProbe.outcome(ply, bound, bestMove != Move.NONE && !isQuietMove(board, bestMove),
++                        !inSingularitySearch && !sideToMoveInCheck, effectiveDepth, bestScore);
++            }
++
+             // Update correction history: accumulate how much the search
+             // score diverges from the raw static eval for this pawn structure.
+             if (correctionHistoryEnabled && !inSingularitySearch && !sideToMoveInCheck) {
+@@ -1925,6 +1941,29 @@ public class Searcher {
+         return bestScore;
+     }
+ 
++    private final int[] probeRawStack = new int[MAX_PLY + 2];
++
++    /** Private measurement patch: which static decisions this node would take with the given static value. */
++    private int probeGates(Board board, int ply, int depth, int alpha, int beta, boolean isPvNode, boolean inCheck,
++                           boolean inSingularitySearch, boolean previousMoveWasNull, int eval, boolean improving) {
++        int gates = improving ? 16 : 0;
++        if (reverseFutilityEnabled && canApplyReverseFutility(board, depth, alpha, beta, isPvNode, inCheck,
++                inSingularitySearch, improving && ply > 2, eval)) {
++            gates |= 1;
++        }
++        if (canApplyRazoring(depth, alpha, beta, isPvNode, inCheck, eval)
++                && (razoringForEvaluator || NnueEvaluator.classicalOwns(board))) {
++            gates |= 2;
++        }
++        if (canApplyFutilityPruning(depth, alpha, beta, eval, isPvNode, inCheck, true, false)) {
++            gates |= 4;
++        }
++        if (nullMovePruningEnabled && canApplyNullMove(board, depth, previousMoveWasNull, beta, inCheck, eval)) {
++            gates |= 8;
++        }
++        return gates;
++    }
++
+     private boolean canApplyNullMove(Board board, int depth, boolean previousMoveWasNull, int beta,
+                                       boolean inCheck, int staticEval) {
+         boolean enoughDepthForNullMove = depth >= nullMoveDepthThreshold;
