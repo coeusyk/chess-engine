@@ -136,6 +136,26 @@ The totals hide that 21 mates which develop finds are missed and 19 others are f
 
 So most changes are a mate found earlier or later. Four against one that stay missed is a small number and points in the wrong direction for the rule. By the protocol a longer mate that is missed is reported and does not stop a candidate.
 
+### The four mates still missed at 10,000,000 nodes
+
+The four were searched again with the two jars of the proposed match, at most 400,000,000 nodes and three table sizes (`lost-mates/`). **The rule finds all four in every setting.** With its key off it gives develop's depths and node counts.
+
+| Position (known mate) | Develop finds it at depth, Hash 16, 64, 128 | The rule finds it at depth | Mate reported, develop and rule | Moves to mate after the move played at 10,000,000 nodes, develop and rule |
+|---|---|---|---|---|
+| `mates-493` (5) | 7, 7, 7 | 10, 10, 10 | 6 and 5 | 4 and 7 |
+| `mates-516` (4) | 6, 6, 6 | 9, 9, 9 | 5 and 4 | 4 and 5 |
+| `mates-750` (5) | 7, 7, 7 | 9, 10, 10 | 5 and 5 | 4 and 5 |
+| `mates-950` (6) | 12, 10, 12 | 11, 14, 9 | 6 and 6 or 7 | 5 and 5 (same move) |
+
+The last column is Stockfish 18 at depth 30.
+
+- **No incorrect result.** No mate is reported shorter than it is, every move played still forces mate, and the scores before the discovery are winning. The guards of the rule (no alpha and no best score in the mated or mating range) are not touched by these positions.
+- **No short-mate requirement is violated.** The protocol asks for an explanation of missed mates in 3 or less. These are mates in 4 to 6, and the two newly missed mates in 3 are found at 10,000,000 nodes.
+- **They share one pattern: the mate is found two to three depths later with Classical, for a cost.** Finding a mate costs a large iteration in both builds, because pruning is off in mate windows, and that cost grows with the depth. The rule meets it later, so the iteration that would prove the mate does not fit into 10,000,000 nodes. The study of internal iterative reduction found the same (`2026-12-26-ply-109-under-internal-iterative-reduction.md` on the branch of #587). The likely start is a quiet preparing move of the attacker that is skipped because the static value is below a rising alpha. That is read from the rule and was not traced.
+- **`mates-950` shows no direction.** It moves with the table size in both builds, and the rule is earlier than develop at two of three sizes.
+
+This is an ordinary trade of search quality: a longer forced win can be seen some depths later, and in exchange other mates are found earlier. It adds a known weakness, slower mates against a lost opponent, and no reason to hold the match. Whether the exchange pays is what the match measures.
+
 ### Cost of the build for the match
 
 The branch then took the correction of `go movetime` (#590), which no search on a clock or a depth can see. The two jars of the proposed match were built from that state and timed: develop as of `e97c10de`, whose tree is that of develop after #590 (`ae50e6bc`), and the rule on top of it. Native Windows, exclusive and quiet host, 7 rounds, `--bench` at depth 13, 9,751 and 9,909 MiB free at the start (`match-build/`).
