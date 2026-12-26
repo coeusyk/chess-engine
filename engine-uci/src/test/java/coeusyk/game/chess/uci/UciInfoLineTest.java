@@ -111,9 +111,12 @@ class UciInfoLineTest {
                 UciApplication.infoLine(info, false));
     }
 
-    /** A cut of the study behind FailHighAnswerTest: b4f8 fails high at depth 4 and the budget cuts the next pass. */
+    /**
+     * A cut of the study behind FailHighAnswerTest: b4f8 fails high at depth 4 and the budget cuts the next pass. A bound
+     * decides the move on the clock only, so a node limit plays and reports the last completed depth.
+     */
     @Test
-    void theLastLineOfASearchCutAfterAFailHighNamesThePlayedMoveAsALowerBound() {
+    void theLastLineOfASearchCutByNodesAfterAFailHighIsTheLastCompletedDepth() {
         Searcher searcher = new Searcher();
         searcher.setContempt(0);
         searcher.setTranspositionTableSizeMb(16);
@@ -124,9 +127,10 @@ class UciInfoLineTest {
                 () -> false, () -> false, info -> lines.add(UciApplication.infoLine(info, false)));
 
         String last = lines.get(lines.size() - 1);
-        assertEquals("b4f8", UciApplication.moveToUci(result.bestMove()));
-        assertTrue(last.startsWith("info depth 4 ") && last.contains(" score cp -50 lowerbound ")
-                && last.contains(" pv b4f8 "), lines.toString());
+        String played = UciApplication.moveToUci(result.bestMove());
+        assertFalse(played.equals("b4f8") || result.lowerBound(), played);
+        assertTrue(last.startsWith("info depth 3 ") && (last + " ").contains(" pv " + played + " "), lines.toString());
+        assertTrue(lines.stream().noneMatch(line -> line.contains("bound")), lines.toString());
     }
 
     @Test

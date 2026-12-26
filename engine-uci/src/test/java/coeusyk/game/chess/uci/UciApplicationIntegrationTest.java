@@ -694,16 +694,16 @@ class UciApplicationIntegrationTest {
     }
 
     /**
-     * A bound is not shown as an exact score on stderr either. The first search is the fail high cut of
-     * FailHighAnswerTest, whose answer has only a lower bound; the second completes its depth.
+     * The diagnostic says whether the score is only a lower bound. The first search is the fail high cut of
+     * FailHighAnswerTest by a node limit, which plays no bound, and the second completes its depth. Only the clock can
+     * give a bound, and no clock cut can be pinned from outside, so the mark itself rests on SearchResult.lowerBound.
      */
     @Test
-    void theBestmoveDiagnosticMarksAScoreThatIsOnlyALowerBound() throws Exception {
+    void theBestmoveDiagnosticSaysThatANodeLimitAnswersWithNoBound() throws Exception {
         harness = UciHarness.startWithDiagnostics();
         harness.send("setoption name Hash value 16");
         harness.send("setoption name OwnBook value false");
         String[] gos = {"go nodes 800", "go depth 4"};
-        String[] marks = {"true", "false"};
         for (int i = 0; i < gos.length; i++) {
             long searchId = i + 1;
             harness.send("ucinewgame");
@@ -713,7 +713,7 @@ class UciApplicationIntegrationTest {
             String bestmove = harness.awaitDiagnostic(line -> isDiagnostic(line, searchId, "bestmove"),
                     Duration.ofSeconds(5));
             assertNotNull(bestmove, gos[i]);
-            assertEquals(marks[i], diagnosticField(bestmove, "main_score_lowerbound"), bestmove);
+            assertEquals("false", diagnosticField(bestmove, "main_score_lowerbound"), bestmove);
         }
     }
 

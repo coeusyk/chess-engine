@@ -252,6 +252,58 @@ class FailHighAnswerTest {
         }
     }
 
+    /** The exception to #356 is for the clock. A node limit gives the answer from before the rule. */
+    @Test
+    void aNodeLimitDoesNotPlayTheMoveThatFailedHigh() {
+        for (Cut cut : STANDING) {
+            Searcher searcher = searcher(cut, SearchSwitches.production());
+            searcher.clockExpired = new Searcher().clockExpired;
+            assertBefore(cut, search(cut, searcher));
+        }
+    }
+
+    /** The same script as in anUnfinishedResearchIsNotPlayedAndDoesNotReplaceTheFinishedFailHigh, cut by a command. */
+    @Test
+    void aStopCommandDoesNotPlayTheMoveThatFailedHigh() throws Exception {
+        Scripted s = new Scripted().move(0, 0, 0).move(1, -5, 10).move(2, 80).stopAt(1, 2).byCommand();
+        assertNotFailHigh(s.run(), s.moves.get(0));
+    }
+
+    /** A timed search that something else cuts before its time is up is no clock cut either. */
+    @Test
+    void aTimedSearchCutBeforeItsTimeDoesNotPlayTheMoveThatFailedHigh() {
+        TimeManager time = new TimeManager();
+        time.configureMovetime(3_600_000);
+        Searcher searcher = searcher(PLAIN_CLASSICAL, SearchSwitches.production());
+        searcher.setNodeBudget(SearchNodeBudget.unshared(PLAIN_CLASSICAL.budget()));
+        List<IterationInfo> infos = new ArrayList<>();
+        SearchResult result = searcher.searchWithTimeManager(new Board(PLAIN_CLASSICAL.fen()), 100, time, () -> false,
+                infos::add);
+        assertBefore(PLAIN_CLASSICAL, new Answer(result, infos));
+    }
+
+    /** In a timed search the rule reads the hard limit of that search, and nothing of it is left afterwards. */
+    @Test
+    void theClockOfATimedSearchIsReadWhileItRuns() {
+        TimeManager time = new TimeManager();
+        time.configureMovetime(3_600_000);
+        Searcher searcher = new Searcher();
+        List<Boolean> read = new ArrayList<>();
+        SearchResult result = searcher.searchWithTimeManager(new Board(), 100, time, () -> false, info -> {
+            if (read.isEmpty()) {
+                read.add(searcher.clockExpired.getAsBoolean());
+                time.configureMovetime(1);
+                while (!time.shouldStopHard()) {
+                    Thread.onSpinWait();
+                }
+                read.add(searcher.clockExpired.getAsBoolean());
+            }
+        });
+        assertEquals(List.of(false, true), read);
+        assertFalse(searcher.clockExpired.getAsBoolean(), "the clock of a finished search is still read");
+        assertTrue(result.depthReached() < 100);
+    }
+
     @Test
     void theSwitchIsOnByDefaultEchoedWhenOffAndRefusesOtherValues() {
         assertTrue(SearchSwitches.production().failHighAnswer());
@@ -313,7 +365,7 @@ class FailHighAnswerTest {
         assertFalse(answer.result().lowerBound(), cut.toString());
     }
 
-    /** The settings of the study's harness, so that a budget cuts where it cut there. */
+    /** The settings of the study's harness, so that a budget cuts where it cut there. The budget stands in for the clock. */
     private static Searcher searcher(Cut cut, SearchSwitches switches) {
         Searcher searcher = new Searcher(true, true, true, true, true, true, switches);
         searcher.setContempt(0);
@@ -322,6 +374,7 @@ class FailHighAnswerTest {
         if (cut.nnue()) {
             searcher.setEvaluatorStrategy(new NnueEvaluator(NETWORK));
         }
+        searcher.clockExpired = () -> true;
         return searcher;
     }
 
@@ -351,6 +404,7 @@ class FailHighAnswerTest {
         private final AtomicBoolean stop = new AtomicBoolean();
         private long stopHash;
         private int stopSearch;
+        private boolean clock = true;
 
         Scripted() {
             board.setSearchMode(true);
@@ -369,6 +423,12 @@ class FailHighAnswerTest {
             return this;
         }
 
+        /** The cut is a stop command and not the clock. */
+        Scripted byCommand() {
+            clock = false;
+            return this;
+        }
+
         private long childHash(int index) {
             board.makeMove(moves.get(index));
             long hash = board.getZobristHash();
@@ -378,6 +438,7 @@ class FailHighAnswerTest {
 
         Object run() throws Exception {
             Searcher searcher = new Searcher(false, true, false, false, false, false);
+            searcher.clockExpired = () -> clock;
             searcher.setEvaluatorStrategy(child -> {
                 long hash = child.getZobristHash();
                 int[] script = scripts.getOrDefault(hash, new int[] {-10});
@@ -398,7 +459,10 @@ class FailHighAnswerTest {
     }
 
     private static Answer search(Cut cut, SearchSwitches switches) {
-        Searcher searcher = searcher(cut, switches);
+        return search(cut, searcher(cut, switches));
+    }
+
+    private static Answer search(Cut cut, Searcher searcher) {
         searcher.setNodeBudget(SearchNodeBudget.unshared(cut.budget()));
         List<IterationInfo> infos = new ArrayList<>();
         SearchResult result = searcher.iterativeDeepening(new Board(cut.fen()), 100, () -> false, () -> false, infos::add);

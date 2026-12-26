@@ -296,6 +296,10 @@ public class Searcher {
     // The last pass of the running aspiration search that failed high, while its move has not been searched to the end
     // again; null otherwise. Set by searchRootWithAspiration, cleared by searchRoot.
     private RootResult unconfirmedFailHigh;
+    // Whether the hard time limit of the running search has expired. Only then may a bound decide the answer (#356): a
+    // stop command, a cancellation and a node limit do not count. False unless a timed search runs. Not private, so
+    // that a test can let a node budget stand in for the clock.
+    BooleanSupplier clockExpired = () -> false;
     // Where the time of the last search went; written at the root only (see SearchTimeStats).
     private final SearchTimeStats timeStats = new SearchTimeStats();
     // Set by searchRoot when the root position itself has no legal moves (checkmate or
@@ -650,7 +654,18 @@ public class Searcher {
     public SearchResult searchWithTimeManager(Board board, int maxDepth, TimeManager timeManager) {
         timeManager.startNow();
         this.timeManager = timeManager;
-        return iterativeDeepening(board, maxDepth, timeManager::shouldStopSoft, timeManager::shouldStopHard, null);
+        return timedDeepening(board, maxDepth, timeManager::shouldStopSoft, timeManager::shouldStopHard, null);
+    }
+
+    /** Iterative deepening on a clock, which {@link #clockExpired} reads while it runs. */
+    private SearchResult timedDeepening(Board board, int maxDepth, BooleanSupplier softStop, BooleanSupplier hardStop,
+                                        IterationListener listener) {
+        clockExpired = timeManager::shouldStopHard;
+        try {
+            return iterativeDeepening(board, maxDepth, softStop, hardStop, listener);
+        } finally {
+            clockExpired = () -> false;
+        }
     }
 
     public SearchResult searchWithTimeManager(
@@ -668,7 +683,7 @@ public class Searcher {
         // position), so the hard limit is enforced inside the first iteration. After that it is read once in 1024
         // polls (about a millisecond of search), because nanoTime costs about thirty times the flag. The unthrottled
         // reads add about 25 microseconds per search. An expired clock stays expired.
-        return iterativeDeepening(board, maxDepth, softStop, throttledHardStop(timeManager, externalStop, new long[1]),
+        return timedDeepening(board, maxDepth, softStop, throttledHardStop(timeManager, externalStop, new long[1]),
                 listener);
     }
 
@@ -1199,7 +1214,7 @@ public class Searcher {
     }
 
     /**
-     * What a cut pass gives back. A move that failed high in an earlier, finished pass of this depth and has not been
+     * What a cut pass gives back. When the clock made the cut, a move that failed high in an earlier, finished pass of this depth and has not been
      * searched to the end again is the answer, ahead of the previous depth's move and of a lower exact score of another
      * move in the cut pass: it had just beaten the window at this depth. Its score is only a lower bound and is marked as
      * one wherever it is shown.
@@ -1208,7 +1223,8 @@ public class Searcher {
      * allowed by the owner on 2026-12-26 (dev-entries/misc.md, "#356 is amended"). Nothing else of the cut pass may be
      * played unless its score is exact ({@link #isExactRootScore}).
      *
-     * <p>The cut pass is returned as it is in three cases besides the switch. A mate or tablebase score of the move is a
+     * <p>The cut pass is returned as it is in four cases besides the switch. The clock has not expired, so a stop command,
+     * a cancellation or a node limit made the cut, which the exception does not cover ({@link #clockExpired}). A mate or tablebase score of the move is a
      * distance and not a strength. A move of the cut pass that has already scored above the bound is not outranked by
      * it: "at least 571" does not say "better than 575". And when the move that failed high is the last depth's move, it
      * is played anyway and a bound in place of its score would change no move. That move is searched first in every pass
@@ -1218,7 +1234,8 @@ public class Searcher {
     private RootResult answerOfCutPass(RootResult cut, Move lastDepthMove) {
         RootResult failHigh = unconfirmedFailHigh;
         if (failHigh == null || !failHighAnswerEnabled || Math.abs(failHigh.bestScore) >= TB_WIN_SCORE
-                || sameMove(failHigh.bestMove, lastDepthMove) || cut.bestScore > failHigh.bestScore) {
+                || sameMove(failHigh.bestMove, lastDepthMove) || cut.bestScore > failHigh.bestScore
+                || !clockExpired.getAsBoolean()) {
             return cut;
         }
         return new RootResult(failHigh.bestMove, failHigh.bestScore, failHigh.principalVariation, true, false, true);
