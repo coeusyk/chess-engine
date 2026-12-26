@@ -1,0 +1,480 @@
+package coeusyk.game.chess.core.search;
+
+import coeusyk.game.chess.core.eval.nnue.NnueEvaluator;
+import coeusyk.game.chess.core.eval.nnue.NnueNetwork;
+import coeusyk.game.chess.core.models.Board;
+import coeusyk.game.chess.core.models.Move;
+import coeusyk.game.chess.core.movegen.MovesGenerator;
+import coeusyk.game.chess.core.notation.SanConverter;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.lang.reflect.Method;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * The answer after a fail high: when the first line's iteration is cut and a root move failed high in an earlier pass of
+ * that depth and was not searched to the end again, that move is played. Every case is a node budget cut of a position
+ * from the study in docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md, so the fail high is the
+ * search's own. The moves and budgets come from the study's logs, not from this code.
+ */
+class FailHighAnswerTest {
+
+    private static final NnueNetwork NETWORK = network();
+
+    /** A cut: where it is, the move that failed high, and the move the search answered with before this rule. */
+    private record Cut(boolean nnue, String fen, long budget, String failHigh, String before) {
+    }
+
+    private static final Cut PLAIN_CLASSICAL = new Cut(false,
+            "8/8/8/6k1/1bN2p1p/3BpK2/6P1/8 b - - 3 57", 749, "b4f8", "b4c3");
+    private static final Cut PLAIN_NNUE = new Cut(true,
+            "8/4r1p1/P1Pk3p/P6P/4B3/5K2/6P1/8 b - - 5 35", 655, "e7a7", "d6c5");
+    private static final Cut OVER_AN_EXACT_THIRD_CLASSICAL = new Cut(false,
+            "r3r1k1/1pqn1pp1/1n1p2p1/1PpP4/p1Pb4/P1N4P/1BQ1BPP1/3RR1K1 w - - 1 18", 10_000, "d1b1", "c3b1");
+    private static final Cut OVER_AN_EXACT_THIRD_NNUE = new Cut(true,
+            "8/8/8/KP3q2/8/8/1Q4k1/8 b - - 22 108", 10_000, "g2f1", "g2f3");
+    private static final Cut DEPTH_TEN = new Cut(false, "8/8/4kp1p/6p1/6P1/4K1P1/8/8 b - - 0 94", 33_000, "e6d5", "e6e5");
+    private static final Cut DEPTH_NINE_NNUE = new Cut(true, "8/2B2K2/8/p5kp/Pb6/7P/8/8 w - - 4 74", 15_000, "f7g7", "c7b6");
+    private static final Cut FAIL_LOW_PASS_NOT_THERE_YET = new Cut(false,
+            "8/p7/Pk2bp2/2p5/4p1p1/2K1P1Pp/4BP1P/8 b - - 1 45", 870, "e6c8", "f6f5");
+
+    private static final List<Cut> STANDING = List.of(PLAIN_CLASSICAL, PLAIN_NNUE, OVER_AN_EXACT_THIRD_CLASSICAL,
+            OVER_AN_EXACT_THIRD_NNUE, DEPTH_TEN, DEPTH_NINE_NNUE, FAIL_LOW_PASS_NOT_THERE_YET);
+
+    @Test
+    void theMoveThatFailedHighIsPlayedAndReportedAsALowerBound() {
+        for (Cut cut : List.of(PLAIN_CLASSICAL, PLAIN_NNUE)) {
+            assertFailHighAnswer(cut);
+        }
+    }
+
+    @Test
+    void itGoesAheadOfAThirdMoveWithAnExactScoreInTheCutPass() {
+        assertFailHighAnswer(OVER_AN_EXACT_THIRD_CLASSICAL);
+        assertFailHighAnswer(OVER_AN_EXACT_THIRD_NNUE);
+    }
+
+    @Test
+    void itHoldsAtDeeperIterations() {
+        assertFailHighAnswer(DEPTH_TEN);
+        assertFailHighAnswer(DEPTH_NINE_NNUE);
+    }
+
+    @Test
+    void aFailLowPassThatHasNotReachedTheMoveLeavesItStanding() {
+        assertFailHighAnswer(FAIL_LOW_PASS_NOT_THERE_YET);
+    }
+
+    /** The same kind of cut, later: a later pass has searched the move to the end again without it failing high. */
+    @Test
+    void aMoveSearchedToTheEndAgainIsNoLongerTheAnswer() {
+        for (Cut cut : List.of(
+                new Cut(false, PLAIN_CLASSICAL.fen(), 1076, "b4f8", "b4c3"),
+                new Cut(true, "1r4k1/5pp1/3p3p/1p1PbP1P/4P3/PB4P1/1PR3K1/q4Q2 b - - 5 47", 808, "e5b2", "a1f1"))) {
+            assertBefore(cut, search(cut, SearchSwitches.production()));
+        }
+    }
+
+    @Test
+    void aFailLowAfterTheFailHighDropsTheMoveOnceThePassReachesIt() {
+        for (Cut cut : List.of(
+                new Cut(false, "8/pp3k1p/3p2p1/1Pp1bp2/r4N2/n1P1P1P1/3R1PKP/B7 w - - 0 27", 1653, "f4d3", "d2a2"),
+                new Cut(true, "8/1p6/2p2k2/2R2b2/P4N1r/2P1K3/2P5/8 b - - 1 32", 1349, "f5c2", "f5c8"))) {
+            assertBefore(cut, search(cut, SearchSwitches.production()));
+        }
+    }
+
+    /** A mate score is a distance and not a strength, so a bound on one decides nothing. */
+    @Test
+    void aMoveThatFailedHighWithAMateScoreIsNotPlayed() {
+        Cut cut = new Cut(true, "k7/3QNpp1/4p3/p3P3/1pr2P2/2P5/q1PR3P/2RK4 w - - 0 36", 178_039, "d7d8", "c3b4");
+
+        assertBefore(cut, search(cut, SearchSwitches.production()));
+    }
+
+    /**
+     * When the move that failed high is the last depth's move, it is the answer already. Raising its score to the bound
+     * would change no move and would pass a bound to readers that take it for a score, so nothing is changed: not the
+     * score, the depth, the line or the reports.
+     */
+    @Test
+    void aFailHighByTheMoveThatIsPlayedAnywayChangesNothing() {
+        Properties off = new Properties();
+        off.setProperty("vex.failhighanswer", "off");
+        for (Cut cut : List.of(
+                new Cut(false, "8/5k2/1p2r2p/p7/P3p1p1/1P1p2P1/5P2/3R1K2 b - - 3 53", 10_000, "e6c6", "e6c6"),
+                new Cut(true, "8/1r6/7k/p7/P5pP/1PR5/5PK1/8 b - - 1 51", 10_000, "b7b4", "b7b4"))) {
+            assertEquals(report(search(cut, SearchSwitches.parse(off))), report(search(cut, SearchSwitches.production())),
+                    cut.toString());
+        }
+    }
+
+    /**
+     * The cut pass has searched the last depth's move again and scored it exactly, above the bound of the move that failed
+     * high (575 against 571, and 121 against 117). "At least 571" does not say "better than 575", so the answer and the
+     * reports are those without the rule. These are the only two of the study's 658 cuts of this kind.
+     */
+    @Test
+    void aBoundDoesNotOutrankAHigherScoreOfTheCutPass() {
+        Properties off = new Properties();
+        off.setProperty("vex.failhighanswer", "off");
+        for (Cut cut : List.of(
+                new Cut(true, "3k4/8/8/2b5/p1r2N2/3R3P/3p2P1/7K b - - 1 45", 110_000, "d8e8", "d8c8"),
+                new Cut(true, "3q1rk1/5ppp/2P5/1p1p4/8/2Q1PP2/7P/5RK1 b - - 0 21", 110_000, "d8d6", "d8e7"))) {
+            Answer answer = search(cut, SearchSwitches.production());
+            assertBefore(cut, answer);
+            assertEquals(report(search(cut, SearchSwitches.parse(off))), report(answer), cut.toString());
+        }
+    }
+
+    /**
+     * What the rule can cost, on positions of the study where Stockfish 18 (1,500,000 nodes, each move alone) finds the
+     * move that failed high the worse one. The bound is not a score: searched to the end of the same depth, the engine
+     * goes back to the last depth's move. At 330,000 nodes the rule plays f4b8 where a7a8q wins (+488 against +63); at
+     * 10,000 it plays f3g5 where c3d4 keeps the balance (-43 against -176); and at 15,000, in a lost position, it plays
+     * h6e3, after which the side to move is mated in 7, where h6g6 only stands very badly (-656). The bound itself is no
+     * mate score in any of the three.
+     */
+    @Test
+    void theRestOfTheDepthCanTakeBackTheMoveThatFailedHigh() {
+        record Refuted(Cut cut, int depth) {
+        }
+        for (Refuted r : List.of(
+                new Refuted(new Cut(false, "5r2/P3b2k/RNp1P3/2p2r2/5B2/1P3P2/5K2/8 w - - 5 71", 330_000, "f4b8",
+                        "a7a8q"), 11),
+                new Refuted(new Cut(false, "1r3rk1/1ppq2pp/p1n5/2b5/3pQ1b1/2P2NP1/PB3PBP/1R1R2K1 w - - 0 15", 10_000,
+                        "f3g5", "c3d4"), 6),
+                new Refuted(new Cut(true, "4r1k1/p5P1/1pp3Rq/4Np2/3P4/P4Q2/KPn4P/8 b - - 1 39", 15_000, "h6e3",
+                        "h6g6"), 7))) {
+            assertFailHighAnswer(r.cut());
+            Searcher searcher = searcher(r.cut(), SearchSwitches.production());
+            SearchResult finished = searcher.searchDepth(new Board(r.cut().fen()), r.depth());
+            assertEquals(r.cut().before(), SanConverter.toUci(finished.bestMove()), "depth " + r.depth() + ": " + r.cut());
+            assertFalse(finished.lowerBound(), "a completed depth has an exact score: " + r.cut());
+        }
+    }
+
+    // The scripted cases below drive one iteration's aspiration passes directly, from a previous score of 0 (window -25
+    // to 25, then -25 to 50, then full). The root moves are tried in generation order after the last depth's move, and
+    // each entry of a script is the root score that the next search of that move's child returns.
+
+    /** A fail high of a finished pass is played, and the unfinished search of another move in the next pass is not. */
+    @Test
+    void anUnfinishedResearchIsNotPlayedAndDoesNotReplaceTheFinishedFailHigh() throws Exception {
+        // Pass 1: the third move fails high. Pass 2: the second move's zero window search says it is above alpha, and the
+        // stop comes before its full window search. That result is unfinished and is dropped.
+        Scripted s = new Scripted().move(0, 0, 0).move(1, -5, 10).move(2, 80).stopAt(1, 2);
+        assertFailHigh(s.run(), s.moves.get(2), 80);
+    }
+
+    /** With no finished fail high, a zero window search above alpha whose full window search is cut decides nothing. */
+    @Test
+    void anUnfinishedResearchWithoutAFinishedFailHighDecidesNothing() throws Exception {
+        Scripted s = new Scripted().move(0, 0).move(1, 10).stopAt(1, 1);
+        assertNotFailHigh(s.run(), s.moves.get(0));
+    }
+
+    @Test
+    void theLaterOfTwoFailHighsIsPlayed() throws Exception {
+        Scripted s = new Scripted().move(0, 0, 0).move(1, -5, 60).move(2, 80).stopAt(1, 2);
+        assertFailHigh(s.run(), s.moves.get(1), 60);
+    }
+
+    @Test
+    void aMoveRefutedByTheNextPassIsNotPlayed() throws Exception {
+        Scripted s = new Scripted().move(0, 0, 0).move(1, 80, -100).stopAt(1, 2);
+        assertNotFailHigh(s.run(), s.moves.get(0));
+    }
+
+    /** After two fail highs the full window pass scores the last depth's move at 200: "at least 80" does not beat it. */
+    @Test
+    void aHigherExactScoreOfTheLastDepthsMoveIsKept() throws Exception {
+        Scripted s = new Scripted().move(0, 0, 0, 200).move(1, -5).move(2, 80, 80).stopAt(0, 3);
+        Object result = s.run();
+        assertNotFailHigh(result, s.moves.get(0));
+        assertEquals(200, field(result, "bestScore"));
+    }
+
+    /** The full window pass finds a mate with another move. It is no exact score, but the bound does not go ahead of it. */
+    @Test
+    void aMateFoundByTheCutPassIsNotPassedOverForTheBound() throws Exception {
+        int mate = Searcher.MATE_SCORE - 9;
+        Scripted s = new Scripted().move(0, 0, 0, 0).move(1, -5, -5, mate, mate).move(2, 80, 80).stopAt(1, 4);
+        Object result = s.run();
+        assertNotFailHigh(result, s.moves.get(1));
+        assertEquals(false, field(result, "exactPartial"), "so develop's answer, the last depth's move, stands");
+    }
+
+    /** Interrupting after a decisive fail high leaves the searcher as it is left without the rule. */
+    @Test
+    void theRuleChangesNoSearchState() {
+        Properties off = new Properties();
+        off.setProperty("vex.failhighanswer", "off");
+        for (Cut cut : List.of(PLAIN_CLASSICAL, PLAIN_NNUE)) {
+            List<String> next = new ArrayList<>();
+            for (SearchSwitches switches : List.of(SearchSwitches.production(), SearchSwitches.parse(off))) {
+                Searcher searcher = searcher(cut, switches);
+                searcher.setNodeBudget(SearchNodeBudget.unshared(cut.budget()));
+                Board board = new Board(cut.fen());
+                long hash = board.getZobristHash();
+                searcher.iterativeDeepening(board, 100, () -> false, () -> false, null);
+                assertEquals(hash, board.getZobristHash(), cut.toString());
+                searcher.setNodeBudget(null);
+                List<IterationInfo> infos = new ArrayList<>();
+                SearchResult after = searcher.iterativeDeepening(board, 7, () -> false, () -> false, infos::add);
+                next.add(report(new Answer(after, infos)));
+            }
+            assertEquals(next.get(1), next.get(0), cut.toString());
+        }
+    }
+
+    @Test
+    void theSwitchGivesTheAnswerFromBeforeTheRule() {
+        Properties off = new Properties();
+        off.setProperty("vex.failhighanswer", "off");
+        for (Cut cut : STANDING) {
+            assertBefore(cut, search(cut, SearchSwitches.parse(off)));
+        }
+    }
+
+    /** The exception to #356 is for the clock. A node limit gives the answer from before the rule. */
+    @Test
+    void aNodeLimitDoesNotPlayTheMoveThatFailedHigh() {
+        for (Cut cut : STANDING) {
+            Searcher searcher = searcher(cut, SearchSwitches.production());
+            searcher.clockExpired = new Searcher().clockExpired;
+            assertBefore(cut, search(cut, searcher));
+        }
+    }
+
+    /** The same script as in anUnfinishedResearchIsNotPlayedAndDoesNotReplaceTheFinishedFailHigh, cut by a command. */
+    @Test
+    void aStopCommandDoesNotPlayTheMoveThatFailedHigh() throws Exception {
+        Scripted s = new Scripted().move(0, 0, 0).move(1, -5, 10).move(2, 80).stopAt(1, 2).byCommand();
+        assertNotFailHigh(s.run(), s.moves.get(0));
+    }
+
+    /** A timed search that something else cuts before its time is up is no clock cut either. */
+    @Test
+    void aTimedSearchCutBeforeItsTimeDoesNotPlayTheMoveThatFailedHigh() {
+        TimeManager time = new TimeManager();
+        time.configureMovetime(3_600_000);
+        Searcher searcher = searcher(PLAIN_CLASSICAL, SearchSwitches.production());
+        searcher.setNodeBudget(SearchNodeBudget.unshared(PLAIN_CLASSICAL.budget()));
+        List<IterationInfo> infos = new ArrayList<>();
+        SearchResult result = searcher.searchWithTimeManager(new Board(PLAIN_CLASSICAL.fen()), 100, time, () -> false,
+                infos::add);
+        assertBefore(PLAIN_CLASSICAL, new Answer(result, infos));
+    }
+
+    /** In a timed search the rule reads the hard limit of that search, and nothing of it is left afterwards. */
+    @Test
+    void theClockOfATimedSearchIsReadWhileItRuns() {
+        TimeManager time = new TimeManager();
+        time.configureMovetime(3_600_000);
+        Searcher searcher = new Searcher();
+        List<Boolean> read = new ArrayList<>();
+        SearchResult result = searcher.searchWithTimeManager(new Board(), 100, time, () -> false, info -> {
+            if (read.isEmpty()) {
+                read.add(searcher.clockExpired.getAsBoolean());
+                time.configureMovetime(1);
+                while (!time.shouldStopHard()) {
+                    Thread.onSpinWait();
+                }
+                read.add(searcher.clockExpired.getAsBoolean());
+            }
+        });
+        assertEquals(List.of(false, true), read);
+        assertFalse(searcher.clockExpired.getAsBoolean(), "the clock of a finished search is still read");
+        assertTrue(result.depthReached() < 100);
+    }
+
+    @Test
+    void theSwitchIsOnByDefaultEchoedWhenOffAndRefusesOtherValues() {
+        assertTrue(SearchSwitches.production().failHighAnswer());
+        Properties p = new Properties();
+        p.setProperty("vex.failhighanswer", "on");
+        assertNull(SearchSwitches.parse(p).echoLine());
+        p.setProperty("vex.failhighanswer", "OFF");
+        assertFalse(SearchSwitches.parse(p).failHighAnswer());
+        assertEquals(SearchSwitches.ECHO_PREFIX + "failhighanswer", SearchSwitches.parse(p).echoLine());
+        p.setProperty("vex.off", "lmr");
+        assertEquals(SearchSwitches.ECHO_PREFIX + "lmr,failhighanswer", SearchSwitches.parse(p).echoLine());
+        p.setProperty("vex.failhighanswer", "false");
+        assertThrows(IllegalArgumentException.class, () -> SearchSwitches.parse(p));
+    }
+
+    private record Answer(SearchResult result, List<IterationInfo> infos) {
+        IterationInfo last() {
+            return infos.get(infos.size() - 1);
+        }
+    }
+
+    /** Everything the search says, apart from the clock and the table fill. */
+    private static String report(Answer answer) {
+        StringBuilder sb = new StringBuilder();
+        SearchResult result = answer.result();
+        sb.append(SanConverter.toUci(result.bestMove())).append(' ').append(result.scoreCp()).append(' ')
+                .append(result.depthReached()).append(' ').append(uci(result.principalVariation()));
+        for (IterationInfo info : answer.infos()) {
+            sb.append(" | ").append(info.depth()).append(' ').append(info.seldepth()).append(' ').append(info.scoreCp())
+                    .append(' ').append(info.nodes()).append(' ').append(uci(info.pv())).append(' ')
+                    .append(info.completed()).append(info.discarded()).append(info.lowerBound());
+        }
+        return sb.toString();
+    }
+
+    private static List<String> uci(List<Move> moves) {
+        return moves.stream().map(SanConverter::toUci).toList();
+    }
+
+    private static void assertFailHighAnswer(Cut cut) {
+        Answer answer = search(cut, SearchSwitches.production());
+        SearchResult result = answer.result();
+        IterationInfo last = answer.last();
+        assertEquals(cut.failHigh(), SanConverter.toUci(result.bestMove()), cut.toString());
+        assertEquals(cut.failHigh(), SanConverter.toUci(result.principalVariation().get(0)), cut.toString());
+        assertEquals(cut.failHigh(), SanConverter.toUci(last.pv().get(0)), cut.toString());
+        assertTrue(last.lowerBound(), cut.toString());
+        assertFalse(last.completed(), cut.toString());
+        assertFalse(last.discarded(), cut.toString());
+        assertEquals(result.scoreCp(), last.scoreCp(), cut.toString());
+        assertEquals(result.depthReached() + 1, last.depth(), "the depth of the cut iteration: " + cut);
+        assertTrue(result.aborted(), cut.toString());
+        assertTrue(result.lowerBound(), "the result says that its score is a bound: " + cut);
+    }
+
+    private static void assertBefore(Cut cut, Answer answer) {
+        assertEquals(cut.before(), SanConverter.toUci(answer.result().bestMove()), cut.toString());
+        assertTrue(answer.infos().stream().noneMatch(IterationInfo::lowerBound), cut.toString());
+        assertFalse(answer.result().lowerBound(), cut.toString());
+    }
+
+    /** The settings of the study's harness, so that a budget cuts where it cut there. The budget stands in for the clock. */
+    private static Searcher searcher(Cut cut, SearchSwitches switches) {
+        Searcher searcher = new Searcher(true, true, true, true, true, true, switches);
+        searcher.setContempt(0);
+        searcher.setTranspositionTableSizeMb(16);
+        searcher.setPawnHashSizeMb(1);
+        if (cut.nnue()) {
+            searcher.setEvaluatorStrategy(new NnueEvaluator(NETWORK));
+        }
+        searcher.clockExpired = () -> true;
+        return searcher;
+    }
+
+    private static void assertFailHigh(Object result, Move move, int bound) throws Exception {
+        assertEquals(SanConverter.toUci(move), SanConverter.toUci((Move) field(result, "bestMove")));
+        assertEquals(true, field(result, "lowerBound"));
+        assertEquals(bound, field(result, "bestScore"));
+    }
+
+    private static void assertNotFailHigh(Object result, Move move) throws Exception {
+        assertEquals(SanConverter.toUci(move), SanConverter.toUci((Move) field(result, "bestMove")));
+        assertEquals(false, field(result, "lowerBound"));
+    }
+
+    private static Object field(Object rootResult, String name) throws Exception {
+        Method accessor = rootResult.getClass().getDeclaredMethod(name);
+        accessor.setAccessible(true);
+        return accessor.invoke(rootResult);
+    }
+
+    /** One iteration with a controlled score per search of each root move, stopped by the search that is named. */
+    private static final class Scripted {
+        private final Board board = new Board("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1");
+        private final List<Move> moves;
+        private final Map<Long, int[]> scripts = new HashMap<>();
+        private final Map<Long, Integer> searches = new HashMap<>();
+        private final AtomicBoolean stop = new AtomicBoolean();
+        private long stopHash;
+        private int stopSearch;
+        private boolean clock = true;
+
+        Scripted() {
+            board.setSearchMode(true);
+            moves = new MovesGenerator(board).getActiveMoves(board.getActiveColor());
+        }
+
+        Scripted move(int index, int... rootScores) {
+            scripts.put(childHash(index), rootScores);
+            return this;
+        }
+
+        /** The stop flag goes up during search number {@code search} (from 1) of that move's child. */
+        Scripted stopAt(int index, int search) {
+            stopHash = childHash(index);
+            stopSearch = search;
+            return this;
+        }
+
+        /** The cut is a stop command and not the clock. */
+        Scripted byCommand() {
+            clock = false;
+            return this;
+        }
+
+        private long childHash(int index) {
+            board.makeMove(moves.get(index));
+            long hash = board.getZobristHash();
+            board.unmakeMove();
+            return hash;
+        }
+
+        Object run() throws Exception {
+            Searcher searcher = new Searcher(false, true, false, false, false, false);
+            searcher.clockExpired = () -> clock;
+            searcher.setEvaluatorStrategy(child -> {
+                long hash = child.getZobristHash();
+                int[] script = scripts.getOrDefault(hash, new int[] {-10});
+                int search = searches.merge(hash, 1, Integer::sum);
+                if (hash == stopHash && search == stopSearch) {
+                    stop.set(true);
+                }
+                return -script[Math.min(search, script.length) - 1];
+            });
+            Method method = Searcher.class.getDeclaredMethod("searchRootWithAspiration", Board.class, int.class,
+                    Move.class, int.class, BooleanSupplier.class, int.class, List.class);
+            method.setAccessible(true);
+            BooleanSupplier stopped = stop::get;
+            Object result = method.invoke(searcher, board, 1, moves.get(0), 0, stopped, 0, List.of());
+            assertEquals(true, field(result, "aborted"), "the script must cut the iteration");
+            return result;
+        }
+    }
+
+    private static Answer search(Cut cut, SearchSwitches switches) {
+        return search(cut, searcher(cut, switches));
+    }
+
+    private static Answer search(Cut cut, Searcher searcher) {
+        searcher.setNodeBudget(SearchNodeBudget.unshared(cut.budget()));
+        List<IterationInfo> infos = new ArrayList<>();
+        SearchResult result = searcher.iterativeDeepening(new Board(cut.fen()), 100, () -> false, () -> false, infos::add);
+        return new Answer(result, infos);
+    }
+
+    private static NnueNetwork network() {
+        try {
+            return NnueNetwork.load(Path.of(System.getProperty("basedir", "."), "..", "networks", "empyrean-1",
+                    "empyrean-1.nnue"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+}

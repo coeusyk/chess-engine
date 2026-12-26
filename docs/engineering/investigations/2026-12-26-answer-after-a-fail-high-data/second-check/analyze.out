@@ -1,0 +1,38 @@
+G1 Stockfish 18 expected score (m minus today; better means more than 0.02)
+  pooled: 479 positions, mean +0.0290 (95% +0.0160 to +0.0424), median +0.0000, m better 116, today better 67, p 0.00018
+  classical: 115 positions, mean +0.0128 (95% -0.0112 to +0.0375), median +0.0000, m better 21, today better 19, p 0.44
+  nnue: 364 positions, mean +0.0341 (95% +0.0187 to +0.0498), median +0.0000, m better 95, today better 48, p 5.2e-05
+G2 Vex searchmoves 3,000,000 calls, cp (m minus today; better means more than 20)
+  pooled: 479 positions, mean +30.9724 (95% +22.2544 to +39.9154), median +13.0000, m better 219, today better 87, p 1.4e-14
+  classical: 115 positions, mean +25.3741 (95% +2.7791 to +47.5867), median +12.0000, m better 49, today better 19, p 0.00018
+  nnue: 364 positions, mean +32.7411 (95% +23.5266 to +42.6312), median +13.0000, m better 170, today better 68, p 1.5e-11
+Conditions on G1 (difference interval at 1 - 0.05/6)
+  C1 an exact score at least s_m: yes (2 cuts): 2 positions, mean +0.0005 (95% +0.0000 to +0.0010), median +0.0005, m better 0, today better 0, p 1
+  C1 an exact score at least s_m: no  (656 cuts): 477 positions, mean +0.0291 (95% +0.0159 to +0.0424), median +0.0000, m better 116, today better 67, p 0.00018
+    yes minus no: -0.0470 to -0.0104
+  C2 P failed low in the failed pass: yes (282 cuts): 189 positions, mean +0.0456 (95% +0.0217 to +0.0698), median +0.0000, m better 52, today better 23, p 0.00054
+  C2 P failed low in the failed pass: no  (376 cuts): 308 positions, mean +0.0196 (95% +0.0046 to +0.0351), median +0.0000, m better 69, today better 45, p 0.015
+    yes minus no: -0.0134 to +0.0662
+  C3 margin over beta1 at least 25: yes (4 cuts): 2 positions, mean +0.2678 (95% +0.0655 to +0.4700), median +0.2678, m better 2, today better 0, p 0.25
+  C3 margin over beta1 at least 25: no  (654 cuts): 477 positions, mean +0.0280 (95% +0.0151 to +0.0413), median +0.0000, m better 114, today better 67, p 0.00029
+    yes minus no: +0.0230 to +0.4562
+  C4 cut iteration depth at least 8: yes (388 cuts): 298 positions, mean +0.0322 (95% +0.0153 to +0.0496), median +0.0000, m better 71, today better 38, p 0.001
+  C4 cut iteration depth at least 8: no  (270 cuts): 206 positions, mean +0.0251 (95% +0.0039 to +0.0467), median +0.0000, m better 50, today better 32, p 0.03
+    yes minus no: -0.0304 to +0.0430
+  C5 more than one fail high: yes (304 cuts): 203 positions, mean +0.0495 (95% +0.0266 to +0.0736), median +0.0000, m better 52, today better 23, p 0.00054
+  C5 more than one fail high: no  (354 cuts): 315 positions, mean +0.0161 (95% +0.0013 to +0.0315), median +0.0000, m better 72, today better 51, p 0.035
+    yes minus no: -0.0028 to +0.0723
+  C6 m a capture or promotion: yes (62 cuts): 49 positions, mean +0.0298 (95% -0.0036 to +0.0689), median +0.0000, m better 11, today better 10, p 0.5
+  C6 m a capture or promotion: no  (596 cuts): 435 positions, mean +0.0289 (95% +0.0148 to +0.0434), median +0.0000, m better 106, today better 59, p 0.00016
+    yes minus no: -0.0456 to +0.0612
+Worst positions on G1
+  nnue-1469 d=6 m=c3b5 (0.036) today=d4d5 (0.570) P=d4d5 s_m=75 beta1=75 prev=25 P-state=failed low fail_highs=2 again=contradicted depth_final=m rr4k1/4q1bp/b1ppnnp1/p4p2/P1PPp3/B1N1P1P1/3N1PBP/2RQR1K1 w - - 8 15
+  nnue-132 d=9 m=c6b7 (0.006) today=c5c4 (0.497) P=c5c4 s_m=-110 beta1=-110 prev=-135 P-state=failed low fail_highs=1 again=contradicted depth_final=m 8/5r1p/1Pk3p1/2p5/N7/P3n1P1/7P/2R3K1 b - - 10 38
+  classical-980 d=6 m=f3g5 (0.011) today=c3d4 (0.474) P=c3d4 s_m=-34 beta1=-34 prev=-59 P-state=exact fail_highs=1 again=contradicted depth_final=P 1r3rk1/1ppq2pp/p1n5/2b5/3pQ1b1/2P2NP1/PB3PBP/1R1R2K1 w - - 0 15
+  nnue-890 d=9 m=b4d3 (0.564) today=b4d5 (1.000) P=b4d5 s_m=216 beta1=216 prev=191 P-state=exact fail_highs=1 again=held depth_final=m 8/4kp2/8/1p1P1p2/1n3B2/1P3PKp/8/8 b - - 3 50
+  nnue-750 d=8 m=f3c3 (0.121) today=f3b7 (0.504) P=f3b7 s_m=-6 beta1=-6 prev=-31 P-state=exact fail_highs=1 again=held depth_final=m 3q1rk1/1p3ppp/3pp1n1/r7/P2P4/1P3QP1/1Bn2P1P/R3RBK1 w - - 1 16
+  nnue-870 d=7 m=a8c8 (0.501) today=f5d7 (0.869) P=f5d7 s_m=129 beta1=129 prev=104 P-state=failed low fail_highs=1 again=contradicted depth_final=m r3kb1r/1p2p1pp/p4n2/3p1b2/3P2P1/N4P2/Pq1BQ2P/2R1KB1R b Kkq - 1 10
+  classical-860 d=9 m=c7b7 (0.562) today=a8d8 (0.929) P=a8d8 s_m=160 beta1=160 prev=135 P-state=failed low fail_highs=1 again=contradicted depth_final=m r3r1k1/2q2pp1/1pbR1n1p/2p1p3/P1Q1P2N/P3P1P1/2B1K1P1/3R4 b - - 11 30
+  nnue-1139 d=12 m=f1c1 (0.620) today=f1b1 (0.983) P=f1b1 s_m=268 beta1=268 prev=243 P-state=failed low fail_highs=1 again=held depth_final=m rr6/Nb4qk/1P1p2p1/p1pP1p1p/P3pP1P/4P3/1Q1R2P1/5RK1 w - - 3 26
+  nnue-824 d=6 m=f6h5 (0.000) today=e6e5 (0.352) P=e7e8 s_m=-85 beta1=-85 prev=-135 P-state=exact fail_highs=2 again=held depth_final=m 1r3k2/2b1qpp1/2p1pn2/2Pp4/QP3P1p/2B1P2P/5NP1/1R4K1 b - - 4 31
+  nnue-1252 d=6 m=e3f2 (0.601) today=e3d2 (0.943) P=e3d2 s_m=147 beta1=147 prev=97 P-state=exact fail_highs=2 again=contradicted depth_final=P 1rb2k1r/pp1pqppp/2np2n1/8/8/2PPQN2/PP2B1PP/RN3RK1 w - - 2 10

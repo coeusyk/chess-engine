@@ -1,0 +1,18 @@
+searches per build: 1858; test cuts 658, others 1200
+1 key off differs from develop: 0
+2 key on differs from develop: 651; of those not marked a bound or with the same move: 0
+3 other cuts where key on differs from develop: 0 of 1200
+4 narrowed cuts that differ from develop: 0 of 2
+5 reported lines that are wrong: 0
+searches the narrowing changes (on against unnarrowed): 2
+    nnue-1529 110000: d8e8 571 before, d8c8 575 now
+    nnue-1845 110000: d8d6 117 before, d8e7 121 now
+test cuts that play the study's failing move as a bound: 651 of 658
+    not played: classical-698 50000: m d1d4, develop d1d4, on d1d4, unnarrowed d1d4
+    not played: nnue-1417 240000: m c8a8, develop c8c7, on c8c7, unnarrowed c8c7
+    not played: nnue-1529 110000: m d8e8, develop d8c8, on d8c8, unnarrowed d8e8
+    not played: nnue-1845 110000: m d8d6, develop d8e7, on d8e7, unnarrowed d8d6
+    not played: nnue-421 110000: m d3b1, develop d3b5, on d3b5, unnarrowed d3b5
+    not played: nnue-421 75000: m d3b1, develop d3b5, on d3b5, unnarrowed d3b5
+    not played: nnue-894 110000: m h2g1, develop h2g1, on h2g1, unnarrowed h2g1
+PASS

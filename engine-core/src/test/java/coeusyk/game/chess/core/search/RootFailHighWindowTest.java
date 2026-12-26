@@ -74,6 +74,11 @@ class RootFailHighWindowTest {
         assertFalse(aborted(result));
     }
 
+    /**
+     * Nothing an aborted pass found replaces the last completed iteration. Since the amendment of #356 on 2026-12-26
+     * (dev-entries/misc.md) the move of an earlier, finished fail high pass may (FailHighAnswerTest); this depth 2 search
+     * has no aspiration window, so no such pass exists here.
+     */
     @Test
     void abortDuringRetryPreservesTheLastCompletedIteration() {
         Board board = new Board(POSITION);

@@ -20,6 +20,9 @@ import java.util.TreeSet;
  *       and {@code -Dvex.partialroot=off} is the only way to switch off the use of a partial root result, which is
  *       not an ablation arm (a completed fixed depth search never reaches it). They accept only {@code on} or
  *       {@code off}, and {@code on} may not contradict a {@code vex.off} list.
+ *   <li>{@code -Dvex.failhighanswer=off} gives a cut-off iteration the answer it had before the move that failed high
+ *       was played. Like {@code partialroot} it is not a key of {@code vex.off}: a completed fixed depth search never
+ *       reaches it. It accepts only {@code on} or {@code off}.
  * </ul>
  *
  * <p>Fail closed: an unknown or empty key, a repeated key, a value other than {@code on} or {@code off}, and any
@@ -69,6 +72,7 @@ public final class SearchSwitches {
             "vex.rfp",
             "vex.lmp",
             "vex.partialroot",
+            "vex.failhighanswer",
             "vex.smp.diagnostics",
             "vex.time.diagnostics",
             "vex.test.drainDelayMs",
@@ -79,13 +83,15 @@ public final class SearchSwitches {
     /** Echo prefix, followed by the keys that are off. Printed only when at least one is off. */
     public static final String ECHO_PREFIX = "info string search switches off: ";
 
-    private static final SearchSwitches PRODUCTION = new SearchSwitches(EnumSet.noneOf(Feature.class));
+    private static final SearchSwitches PRODUCTION = new SearchSwitches(EnumSet.noneOf(Feature.class), true);
     private static SearchSwitches current;
 
     private final EnumSet<Feature> off;
+    private final boolean failHighAnswer;
 
-    private SearchSwitches(EnumSet<Feature> off) {
+    private SearchSwitches(EnumSet<Feature> off, boolean failHighAnswer) {
         this.off = off;
+        this.failHighAnswer = failHighAnswer;
     }
 
     /** No feature switched off. */
@@ -99,7 +105,7 @@ public final class SearchSwitches {
         for (Feature f : features) {
             set.add(f);
         }
-        return new SearchSwitches(set);
+        return new SearchSwitches(set, true);
     }
 
     /**
@@ -147,7 +153,16 @@ public final class SearchSwitches {
         legacy(properties, "vex.rfp", Feature.RFP, off);
         legacy(properties, "vex.lmp", Feature.LMP, off);
         legacy(properties, "vex.partialroot", Feature.PARTIAL_ROOT, off);
-        return new SearchSwitches(off);
+        String answer = properties.getProperty("vex.failhighanswer", "on");
+        if (!"on".equalsIgnoreCase(answer) && !"off".equalsIgnoreCase(answer)) {
+            throw new IllegalArgumentException("-Dvex.failhighanswer must be on or off, got '" + answer + "'");
+        }
+        return new SearchSwitches(off, "on".equalsIgnoreCase(answer));
+    }
+
+    /** True unless {@code -Dvex.failhighanswer=off}. */
+    public boolean failHighAnswer() {
+        return failHighAnswer;
     }
 
     /**
@@ -263,7 +278,7 @@ public final class SearchSwitches {
 
     /** The echo line naming the keys that are off in the fixed order, or {@code null} for the production search. */
     public String echoLine() {
-        if (off.isEmpty()) {
+        if (off.isEmpty() && failHighAnswer) {
             return null;
         }
         StringBuilder sb = new StringBuilder(ECHO_PREFIX);
@@ -274,6 +289,9 @@ public final class SearchSwitches {
             }
             sb.append(f.key);
             first = false;
+        }
+        if (!failHighAnswer) {
+            sb.append(first ? "" : ",").append("failhighanswer");
         }
         return sb.toString();
     }

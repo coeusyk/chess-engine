@@ -1,0 +1,326 @@
+# The answer after a fail high: studied, built, not played
+
+When the hard limit cuts an iteration after a root move has failed high, Vex answered with the previous depth's move or with an exact score of the running pass, and the move that had just beaten the window was dropped. An offline study registered before any count found that playing that move is better on the measures it had, in a case that is uncommon. The rule is built on `feat/answer-after-fail-high` from develop `722c336a` and reproduces the study cut for cut. No match has been played, so playing strength is unknown. A second check supports the choice of the move and not its printed score. The rule was against the decision in #356 that a bound from an aborted iteration is never played ([why](#356-covers-this-case)). The owner amended that decision narrowly on 2026-12-26, and the rule was then brought onto develop `ae50e6bc`, narrowed in one point and qualified ([amendment and qualification](#amendment-of-356-and-qualification-2026-12-26)). A 2,000 game screen is proposed and not approved.
+
+## The rule
+
+An iteration of the first principal variation is cut. A root move `m` failed high in an earlier pass of the same depth and has not been searched to the end again since. Then `m` is played, ahead of the previous depth's move and of a lower exact score that another move has in the cut pass. A mate or tablebase score of `m` leaves the answer as it was. So does a move of the cut pass that has already scored above the bound of `m` (added on 2026-12-26; the study and the replay below had `m` ahead of it). Only a cut by the clock counts, `go movetime` included. A `stop` command, a cancellation and a node limit give develop's answer (since 2026-12-26). The study, the replay and the 1,000,000 node screen below cut by call and node budgets as a stand-in for the clock and were made before that limit. `-Dvex.failhighanswer=off` restores develop.
+
+When `m` already is the move that would be played, nothing changes: develop's score, depth, line and reports stay. That move is the exact move of the cut pass where it is adopted, and otherwise the last completed depth's. The last depth's move is searched first in every pass, so while a fail high by it stands the cut pass has finished no move, and one comparison with the last depth's move covers both cases. This narrowing came from the independent review. It changes the played move in no case, so the study still applies.
+
+The key is a property of its own, like `vex.partialroot`, and not a `vex.off` key. Three existing tests pin the set of `vex.off` keys and require each of them to change a fixed depth tree, which this rule never does.
+
+## The study
+
+Plan SHA-256 `52b86faee18652b4c5a0f37df35d70126ffa93f992fa9b4b6e46b04b44f29585`, written before any count ([plan](2026-12-26-answer-after-a-fail-high-data/plan.md)). All 2,956 positions of the time by effort study (1,000 Classical, 1,956 Empyrean I) were logged again with a temporary root logger: fresh `Searcher`, 16 MB, contempt 0, one thread, 1,000,000 calls, develop `722c336a`. A cut is that log stopped at a call budget: the position's own simulated hard limit, or ten fixed budgets from 10,000 to 330,000 calls. The test uses the cuts of at most 333,333 calls where `m` differs from the move played today (658 cuts in 479 positions). The reference is the final move of the same search carried to 1,000,000 calls. Static loss is measured with a fresh search of the child position after each move.
+
+| | Classical | Empyrean I | pooled |
+|---|---|---|---|
+| Positions where `m` agrees with the reference more often | 77 | 184 | 261 |
+| Positions where today's move does | 21 | 76 | 97 |
+| Tied, left out | 17 | 104 | 121 |
+| Mean static loss, `m` minus today (cp) | -27.4 | -31.9 | -30.8 |
+| Changed moves per 100 moves, own clock | 0.16 | 0.73 | 0.55 |
+
+The one sided sign test on positions gives p = 8.6e-19. The static loss supports the result on its own: that of `m` is lower in 305 positions, higher in 147 and equal in 27 (median difference -17 cp; one sided sign test p = 4.3e-14, computed after the decision). Without the 4 positions whose difference is 500 cp or more the mean is -31.3 cp. In 44 of the 658 cuts (in 42 positions) today's move was a third move with an exact score, and `m` still did better there: it agrees with the reference in 17 of those cuts against 7, and its static loss is lower in 28 and higher in 16, by 27 cp on average.
+
+The decision rule needed p below 0.05 pooled, `m` ahead with each evaluator, a mean loss not worse, and at least 0.3 changed moves per 100. All four held.
+
+**How often.** 412 of the 2,956 positions reach the hard limit in the simulation at their own clock, 44 more run beyond the logs, and 17 are in the case with another move: 0.55 moves in 100, or one move in three games per engine. With Classical alone it is 0.16 in 100. These rest on few events. Counted without the weighting by game length the 17 positions are 0.58 percent (95 percent interval 0.34 to 0.92, only just above the bar of 0.3), 2 of 1,000 with Classical (0.02 to 0.72) and 15 of 1,956 with Empyrean I (0.43 to 1.26). The intervals cover sampling of positions and not the error of the simulator.
+
+In 44 positions (23 Classical, 21 Empyrean I) the simulated hard limit, at most 960,020 calls, lies beyond the last root move that the log shows as finished, so the simulation cannot tell what happened. They count as not cut and stay in the denominator. The simulator reaches the hard limit less often than the matches did: 11.5 and 15.2 percent of all logged positions against 22.2 and 27.3. The plan quotes 12.0 and 16.5 percent, which are the rates of the half of the positions that calibrated the simulator. Scaled by the ratio to the matches the frequencies are 0.31 and 1.32, which is a rough correction and was not used for the decision.
+
+**How often the move stays the same.** `m` is already today's move in 1,572 of all 2,243 cuts in the case (70.1 percent), and in 18 of the 35 cuts at the own clock.
+
+**What the study does not show.**
+
+- Its own clock sample alone is too small to decide anything: at most 333,333 calls it has 2 positions for `m` and 2 for today's move. The decision rests on the fixed budgets, where the direction holds in each budget band.
+- Classical alone is below the frequency bar, which was registered as pooled.
+- The reference is the same search carried on. After a fail high it goes on to order `m` first, so agreement favours `m` by more than the budget ratio suggests. The static loss does not share that path.
+- A static loss measured by Vex's own search is not a proof of a better move, and none of this is an Elo figure.
+- Calls stand in for time and every search starts with a cold table.
+
+Validity: the new and old logs give the same final move and finished iterations on all 2,956 positions, the replayed move of today equals the simulator at every own clock cut, a real engine cut by a node budget played the replayed move in 400 of 400 sampled cuts, and no pass log has a fail high that is not the last move of its pass. `python3 decide.py` in the [data folder](2026-12-26-answer-after-a-fail-high-data/) recomputes the counts from the tables there.
+
+## The build
+
+`searchRootWithAspiration` keeps the last pass that failed high. `searchRoot` forgets it when it finishes a search of that move. When a pass is cut and the failed pass is still held, with another move than the last depth's, it is returned in place of the cut one. The state is one field, a comparison per finished root move and one record per cut. A search that is not cut is not touched.
+
+The score of the played move is a lower bound, and it can come from a zero window search (any root move after the first). It is marked as one where it is shown: `score cp N lowerbound` in UCI and `"bound": "lower"` in the score of the REST stream. `IterationInfo` carries the mark.
+
+### Who reads the score or the line of such an answer
+
+This applies only where the played move differs from develop's.
+
+| Reader | What it gets |
+|---|---|
+| UCI `bestmove` | `m`. The ponder move is the second move of the failed pass's line. That line comes from a node that failed low: its moves are legal, but it is not a principal variation |
+| UCI info line | Depth of the cut iteration, `score cp N lowerbound`, the line. Cute Chess 1.5.1 reads a bound as an exact score, so a PGN and score adjudication see `N` |
+| `SearchResult` of the search | `scoreCp` holds `N` and `lowerBound` is true (mark added on 2026-12-26) |
+| `go mate` hold | Reads `scoreCp` for a mate within the limit. A bound is never a mate score, so it cannot satisfy the hold |
+| SMP diagnostics on stderr | `main_score_cp=N main_score_lowerbound=true` (mark added on 2026-12-26). The time diagnostics print no score |
+| REST analysis stream | The info event marks the bound. It is reached only with `movetime`. The `bestmove` event has no score |
+| REST evaluate | Not reached: it searches to a depth, and a cancelled search is reported as an error |
+| Self-play data and diversity selection | Use completed iterations only, so the line never becomes a sample |
+| Eligibility smoke, bench | A bound check, and fixed depth searches that are never cut |
+| `tools/uci_driver.py` | Drops every info line with `lowerbound` or `upperbound`, so a caller gets `bestmove m` with the score of the previous depth, which belonged to another move. Its users here search to a depth, which is never cut |
+| Time statistics | No counter for the new rule. `partialRootAdopted` and `partialRootChangedMove` are no longer set where the rule takes precedence over an adoption |
+| Lazy SMP helpers | Run the rule but answer nothing. The shared table is unaffected |
+
+MultiPV applies the rule to the first line only. `searchmoves` is respected, because the failing move comes from the same filtered move list.
+
+### Why a move that stays the same is left alone
+
+The first form of the build also replaced the report when `m` was already today's move. The move was the same and only the printed score rose: in the replay of that form 62 of 1,200 other cuts differed from develop in score alone, by 25 to 89 cp (median 50, mean 39.5), and Cute Chess takes such a bound as an exact score. That is most of the cuts in the case (1,572 of 2,243), with nothing gained in play.
+
+### #356 covers this case
+
+**The rule is against the decision in #356, in its wording and in its reason.** An independent check on 2026-12-26 read the issue again ([section](#second-check-of-2026-12-26)).
+
+- **Wording.** The criterion is that "a bound result from an aborted iteration is never played", and the comment of 2026-12-03 names the case: "only an exact score, never a fail-high lower bound or a null-window result". An iteration there, as in the code, is a depth with all its aspiration passes. That the pass which failed high had finished does not take its move out of the aborted iteration.
+- **Reason.** The issue lists a fail high under an aspiration window, a null window search and a pending re-search as the reasons for the criterion. This case has all three.
+- **The test does not notice.** `PartialRootResultTest` pins `isExactRootScore`, and the new path does not call it. It stays green although the property it stands for no longer holds.
+- **#240** has a criterion that this rule touches too: "Aborted retries do not replace the last completed iteration".
+
+The criterion was a precaution. No game or bug is on record behind it, and #356 itself was opened because a cut iteration was thrown away. So the data below can be a reason to amend it. That is a decision of the owner, and until it is made the rule is not a candidate for a match or a merge. It was made on 2026-12-26 ([below](#amendment-of-356-and-qualification-2026-12-26)).
+
+## Evidence for the build
+
+**Tests.** `FailHighAnswerTest` takes its positions, budgets and moves from the study's logs: the plain case with both evaluators, precedence over an exact third move, depths 9 and 10, a fail low pass that has not reached `m`, a move searched again, a fail low that has reached it, a mate score, a move that is the last depth's already (the whole output must equal develop's), and the key. Each of the groups that test the rule was seen failing before its code. Removing the clearing fails two tests, and removing the mate condition, the same move condition or the reading of the key fails one each. No existing test was changed.
+
+**Replay against the study.** Develop, the candidate and the candidate with the key off, on the 658 test cuts and on 1,200 other cuts (seed 20261226, 600 per evaluator, from all logged positions at the fixed budgets). The table is `replay.tsv` in the data folder.
+
+| Check | Classical | Empyrean I |
+|---|---|---|
+| Test cuts: the candidate plays `m`, marked as a bound, with the study's score | 170 of 170 | 488 of 488 |
+| Test cuts: develop plays the study's move of today | 170 of 170 | 488 of 488 |
+| Test cuts: key off plays develop's move | 170 of 170 | 488 of 488 |
+| Other cuts: key on, same move, score, depth and nodes as develop | 600 of 600 | 600 of 600 |
+| Other cuts: key off, same move, score, depth and nodes as develop | 600 of 600 | 600 of 600 |
+
+In all 1,858 searches of each of the three runs the reported line starts with the answer and every move in it is legal. The candidate plays the move of its first form, before the narrowing, in all 1,858.
+
+**Fixed depth.** 31 bench positions at depth 13 and 40 middlegame positions at depth 12, both evaluators, key on and off: every info line and best move as develop on all 142 searches in both settings.
+
+**Known mates.** The 1,070 positions at 1,000,000 nodes, develop against the candidate, where a node limit also cuts.
+
+| | Known mates | Develop | Candidate | Lost / gained | Best move differs | Errors, illegal moves, wrong mate lines |
+|---|---|---|---|---|---|---|
+| Classical | 1,050 | 730 | 730 | 0 / 0 | 23 positions | none |
+| Empyrean I | 1,050 | 771 | 771 | 0 / 0 | 21 positions | none |
+
+A different best move in these positions is not a finding in either direction: none of them turned a found mate into a missed one or the reverse. The reported line differs in those 23 and 21 positions and in no other (the first form also changed the report in 100 and 82 positions where the move stayed), and the best move is that of the first form in all 2,140 searches.
+
+**Suites.** On WSL2: engine-core 1,063 tests, engine-uci 178 and chess-engine-api 46, with no failure and 24 skipped in the first two.
+
+## Native time to depth gate
+
+PASS with both evaluators. `tools/native-bench-pairs.ps1`, the 31 bench positions at depth 13, 7 paired rounds in rotated order, judged by `tools/bench_gate.py`, on native Windows from 00:21 to 00:27 UTC on 2026-12-26 after a passed quiet host check. Candidate built natively from `7950169b`, jar SHA-256 `83da63dfba1b051894c3f73b20e198bd1c3554a24c0c7c4cbc712d93f8bd61f9`, against develop `722c336a`, `e0ebee3c247962aec065266c8b9322dc25097408ffcf763bcf67cc95e9abc1f1`. The runs and verdicts are in `gate/` in the data folder.
+
+| Evaluator | Median time ratio | Rounds | Nodes, both sides |
+|---|---|---|---|
+| Classical | 0.992 | 1.034, 1.011, 0.982, 0.993, 0.992, 0.988, 0.992 | 4,393,349 |
+| Empyrean I | 1.000 | 0.982, 0.998, 0.989, 1.024, 1.007, 1.000, 1.013 | 4,511,289 |
+
+The gate ran on the first form. The later change is one assignment at the start of a search and a comparison that only a cut iteration reaches, so it was not run again.
+
+## Searches on a real clock
+
+All checks above cut the search by a node budget. 1,500 positions of the study were searched once more over UCI, each with `go wtime btime winc binc` and the time its game had left at that move, with Empyrean I, one thread and 16 MB (`clock_smoke.py`, seed 20261226, output `clock-smoke.txt`). The build was a local trial merge of this branch with #584, #585, #586, #589 and #590, jar SHA-256 `3bce821b9fc03e94429d9ed82b6b81efaba28b59cffdec0f10a5569e00eb9869`. The host was shared, so this checks behaviour and is no timing.
+
+- No illegal move, no illegal ponder move, and the last line with a variation shows the played move in all 1,500.
+- 15 answers were a move that failed high and is not the last depth's, which is 1.0 percent (95 percent interval 0.56 to 1.64). The study gives 0.73 percent for Empyrean I, and 1.32 scaled to the hard limit rate of the matches.
+- The slowest answer took 234 ms.
+
+## Second check of 2026-12-26
+
+A separate investigation of the rule, with its own plan fixed before any count (`second-check/plan.md`, SHA-256 `170e6fcaa2f4f8a57e3aa47dbf658c96600fe9638d75eeb5da29ffb82abea133`). `m` is the move that failed high, "today" the move develop plays at the same cut.
+
+**A completed fail high is enough evidence for the move and not for its score.**
+
+| Question | Finding |
+|---|---|
+| Is `m` the better move? Stockfish 18, 1,500,000 nodes, each move alone, 479 positions | +0.029 expected score for `m` (95 percent +0.016 to +0.042). `m` better by more than 0.02 in 116, today's move in 67 |
+| The same with Vex, 3,000,000 calls, each move alone | +31 cp for `m`, better by more than 20 cp in 219, worse in 87 |
+| With Classical alone (115 positions) | +0.013 by Stockfish, and the interval includes 0 (21 against 19). Not decided |
+| Does a completed depth choose it too? | `m` in 442 of 642 cuts (69 percent), the last depth's move in 122 (19), a third move in 78 (12) |
+| Does the bound hold when `m` is searched again? | In 311 of the 643 cuts with a later search of `m` (48 percent) |
+| What is the printed score? | In 611 of 658 cuts exactly the upper edge of the window, which is the previous score plus 25 or 50 cp. It says nothing about the size of the gain |
+
+- **The share that holds, against the plan.** The plan counted it against the mechanism if fewer than half of the fail highs that were searched again held. Over all fail highs in the logs 56.3 percent hold: 58.7 percent of those by the first move and 49.9 percent of those by a later move, which come from a null window. The rule acts on later moves only, and there, as in the 658 cuts, the share is just below half. The criterion is met for all fail highs together and missed for the kind that matters here.
+- **Across depths.** The comparison is not one of two depths. The last depth's move is searched first in every pass, so when `m` fails high that move already has a result of the same depth below the bound.
+- **Where today's move stays better.** Both graders prefer it in 32 positions. No condition fixed beforehand separates them (depth, several fail highs, a fail low of the old move, captures, the size of the excess, an exact score of another move), so no restriction is proposed. Two of the conditions have an interval that excludes 0, one in each direction, and each rests on two positions. In 22 of their 38 cuts the completed depth also chose `m`.
+- **One logical gap.** `m` goes ahead of an exact score that is not below its bound. It occurred in 2 of 658 cuts, without harm.
+- **State.** After each of the 658 cuts the same `Searcher` searched a second position, with identical move, score, depth, nodes and line on both builds. The root stores no table entry, killer or history for a cut pass.
+- **Line.** Legal and started by the answer everywhere, also with MultiPV, `searchmoves`, contempt and fixed depth. The ponder move of such an answer is weak: it is Stockfish's reply in 8 of 39 cases, against 47 of 100 for other answers (`second-check/ponder.out`).
+
+An independent review of this section (Gemini Helium, high effort) agreed with the reading of #356 and found nothing blocking. The share against the plan and the note on two conditions come from it.
+
+**Real clock, alone on the host** (`clock_real.py`, conditions fixed in its header, summary in `second-check/clock_real.out`). 1,500 positions with both evaluators, develop `722c336a` and this branch in turn, each on the clock its game had. PASS: no illegal answer or ponder move, the last line is always the answer, no search past its hard limit with either build, and the rule decided 9 searches (0.60 percent). It replaces the check above, whose raw output was not kept and which ran Empyrean I only.
+
+## Amendment of #356 and qualification (2026-12-26)
+
+The owner lifted the ban of #356 narrowly on 2026-12-26: a completed root pass that establishes a valid fail high lower bound may select the move when the clock expires, subject to verified root search semantics, and no bounded or unfinished result is shown as exact. The old wording, the new rule and its limits are in the entry "#356 is amended" in [dev-entries/misc.md](../../../dev-entries/misc.md). The decision names the clock, and the owner confirmed on the same day that it covers the clock only, `go movetime` included, and neither `stop` nor a node limit. The rule reads the hard time limit of the running search (`clockExpired`) and is off without one. Tests cover a node limit, a stop command and a timed search that is cut before its time, and all three fail without the condition. The replay was not run again: with the clock condition met the choice of the move is the same code, and a node limit now gives develop's answer. A replay with the clock condition set, and one without it, are due before a match.
+
+The branch was merged with develop `ae50e6bc`, which has #584, #585, #586, #589 and #590. The engine code merged without a textual conflict. #584 changes the trees of nodes that would claim to be mated, below the root only, so some cuts of the study fall differently. #590 lets `go movetime` use its whole time, so such a search is now cut more often and the rule decides more often there. #589 is a test, and #585 and #586 are documents. Develop `63c497ad` (#592) was merged afterwards: it raises `go movetime 0` to 1 ms instead of ending the process, and such a search ends before an aspiration window is used, so the rule does not reach it.
+
+### One narrowing
+
+The build also played `m` when the cut pass had already scored another move exactly above the bound of `m`. Nothing the search had established supports that choice, so the cut pass now keeps its answer. A score equal to the bound leaves the rule in force, since `m` is then at least as good. The same condition yields to a mate that the cut pass has found, which is no exact score. In the 658 cuts of the study two are of this kind, `nnue-1529` (575 against 571) and `nnue-1845` (121 against 117). In both the higher score is the last depth's move, and the completed depth later chose `m`, so the narrowing gives up two cases where the old choice held. It changes no other of the 1,858 replayed searches.
+
+### Semantics, by reading and by test
+
+| Point | What holds | Test |
+|---|---|---|
+| Finished against unfinished | `searchRoot` returns before an unfinished move is recorded, and a cut pass is never stored as a fail high | `anUnfinishedResearchIsNotPlayedAndDoesNotReplaceTheFinishedFailHigh`, `anUnfinishedResearchWithoutAFinishedFailHighDecidesNothing` |
+| What the bound is | The root has no reduction and no pruning. A later move can fail high from its zero window search alone, which is a lower bound of a selective search and not a proof (48 percent hold when searched again) | second check |
+| Repeated fail highs | The later one is held | `theLaterOfTwoFailHighsIsPlayed` |
+| A fail low, or a new result of `m`, after the fail high | The held pass is forgotten once `m` has been searched to the end | `aMoveRefutedByTheNextPassIsNotPlayed` and two tests on study cuts |
+| Across depths | The bound is at least the last depth's score plus 25, and the last depth's move is searched first in every pass | study cuts |
+| A higher score or a mate in the cut pass | The cut pass keeps its answer | `aBoundDoesNotOutrankAHigherScoreOfTheCutPass`, `aHigherExactScoreOfTheLastDepthsMoveIsKept`, `aMateFoundByTheCutPassIsNotPassedOverForTheBound` |
+| MultiPV, `searchmoves`, threads, ponder | First line only. `m` comes from the filtered root list. Only the main thread answers, and helper results reach diagnostics alone. A ponder search is a clock search after `ponderhit` | behaviour check below, earlier UCI runs |
+| The line | Starts with the answer and is legal. The second move, the ponder move, comes from a node that failed low: legal, not a best reply | replay, behaviour check |
+| Never shown as exact | `lowerbound` in UCI, `"bound": "lower"` in the REST stream, `SearchResult.lowerBound`, and `main_score_lowerbound` in the SMP diagnostics. The other readers of `SearchResult.scoreCp` cannot meet a bound ([below](#who-can-take-the-bound-for-a-score)) | `UciInfoLineTest`, `ApiCorrectnessTest`, `FailHighAnswerTest`, `theBestmoveDiagnosticMarksAScoreThatIsOnlyALowerBound` |
+| State after a cut | Board, evaluator, history and table are as without the rule | `theRuleChangesNoSearchState`, second check |
+
+Each new condition was checked against its test: without the narrowing three tests fail, keeping the first of two fail highs fails one, and never forgetting a searched move fails three.
+
+### Who can take the bound for a score
+
+Every reader of `SearchResult.scoreCp` in the repository was checked. Only a search that is cut can carry a bound.
+
+| Reader | Can it meet one |
+|---|---|
+| UCI `go mate` hold | Meets it and is unaffected: it asks for a mate within the limit |
+| UCI SMP diagnostics | Meets it and marks it |
+| REST evaluate | No. It searches to a depth, and a search that a newer request cuts is answered with an error before the score is read |
+| Eligibility smoke, bench, `Phase21ControlHarness`, `Phase21DecisionTrace`, `ReleaseComparisonHarness` | No. Fixed depth searches without a stop |
+| Self-play | Reads completed iterations only |
+| `Replay.java` of this record | Cuts by nodes and records the mark of the info line beside the score |
+
+`tools/uci_driver.py` reads UCI output and not this record. It drops lines marked `lowerbound`, so a caller that cuts a Vex search by nodes would pair `bestmove m` with the score of the previous depth. No caller can meet that: the two that run Vex, `warm_tt_sequence.py` and `reference_label_audit.py`, search to a depth, and the callers with a node budget label positions with Stockfish. It is not changed.
+
+### Where the move that failed high is not the better one
+
+The engine plays it all the same, because at the moment of the cut nothing says so. What the earlier evidence shows: Stockfish 18 prefers the old move by more than 0.02 in expected score in 67 of the 479 positions (and `m` in 116), Vex by more than 20 cp in 87 (and `m` in 219). Counted in cuts, a difference of 0.25 or more goes to `m` 64 times and to the old move 20 times. Where a later search contradicted the bound, the two moves are even (49 against 50 positions, computed after the decision), which is not known at the time of the cut.
+
+`theRestOfTheDepthCanTakeBackTheMoveThatFailedHigh` pins three such positions, in each of which the finished depth returns to the old move:
+
+| Position | Rule plays | Old move | Stockfish 18 |
+|---|---|---|---|
+| `classical-21`, 330,000 nodes | `f4b8` | `a7a8q` | a won position becomes mostly a draw: +63 against +488 |
+| `classical-980`, 10,000 nodes | `f3g5` | `c3d4` | -176 against -43 |
+| `nnue-121`, 15,000 nodes | `h6e3` | `h6g6` | mated in 7 against -656, both lost |
+
+The held score is never a mate or tablebase score, but the move can still be a losing one by mate, as the last line shows. In the other direction, in `classical-851` the old move is the one that gets mated (in 3) and `m` is not. A tablebase score cannot take part: a probe inside the tree returns a tablebase win or loss score, which is excluded, or 0 for a draw, and a root probe answers before any window pass.
+
+### Verdict
+
+The mechanism holds after the narrowing and qualifies for the screen proposed below. That is a statement about its semantics and its behaviour. Playing strength is not measured.
+
+### Checks on the merged tree
+
+The replay harness of the study was run again on its 1,858 cuts, develop `ae50e6bc` against the candidate with the key on and off, with these criteria fixed before the runs. A fourth run of the merge without the narrowing (`244c1378`) was added after the first reading, to tell the narrowing from the tree change. The table, the scripts and the outputs are in [merged/](2026-12-26-answer-after-a-fail-high-data/merged/).
+
+| Check | Result |
+|---|---|
+| Key off: move, score, depth and nodes of develop | 1,858 of 1,858 |
+| Key on differs from develop only as a marked bound with another move | 651 differ, all so |
+| The 1,200 cuts outside the test set equal develop | 1,200 of 1,200 |
+| Reported line starts with the answer and is legal | all, in all three runs |
+| Test cuts that play the failing move of the study | 651 of 658. Two are the narrowing, and in five the tree of #584 differs: develop already plays `m` in two, and `m` no longer is the failed move in three |
+
+- **Fixed depth.** The 31 bench positions at depth 13 give the same node count per position for develop, the candidate and the key off: 4,387,839 with Classical and 4,660,948 with Empyrean I.
+- **Real clock behaviour.** 780 UCI searches on 60 positions with Empyrean I (clock 20 ms to 6 s, movetime 1 to 700 ms, nodes, `go infinite` and `go ponder`), on a shared host: exactly one `bestmove` each, no illegal move or ponder move, no answer after the clock it had, 11 answers with a bound. No timing is reported from it.
+- **Suites.** engine-core 1,082 tests, engine-uci 178 and chess-engine-api 46, no failure, 6 and 9 skipped in the first two.
+- **Known mates.** 1,050 known mates among the 1,070 positions at 1,000,000 nodes, develop `ae50e6bc` against the candidate: 729 to 729 with Classical and 769 to 769 with Empyrean I, none lost or gained, no error, illegal move or wrong mate line. The best move differs in 18 and 16 positions, which is no finding in either direction.
+- **After the mark in `SearchResult` and develop `63c497ad` (`82ac52cb`).** engine-core 1,082 tests, engine-uci 185 and chess-engine-api 46, no failure. The bench node counts equal those of develop `63c497ad` on all 31 positions with both evaluators, and the key on replay of the 1,858 cuts gives the same output line for line as before the mark. The replay against develop, the known mates and the behaviour check above were not repeated.
+- **Not run again.** The native time to depth gate passed on the first form (above). The trees of an uncut search are unchanged, as the node counts show. The study and the Stockfish grades are of develop `722c336a`.
+
+## Match: proposed registration, not approved
+
+Status: proposal. The match needs the owner's approval and a launch note. It replaces the earlier proposal against develop `722c336a` (seed 20261266), which was never played.
+
+The change refines an accepted one (#383) and the expected effect is small, so kind 2 of the testing policy applies: a bounded screen, as #383, #489 and #584 had. The gain test of the search development protocol does not fit. At a true gain of 2 Elo an SPRT with bounds [0, 10] takes about 5,600 games on average (Wald, with the policy's formula), reaches H0 in about 85 percent of runs and H1 in about 15, and an H0 would say only that a gain of 10 is not supported.
+
+| Item | Value |
+|---|---|
+| Question | Does the change cause a large loss of strength when both sides use Empyrean I? Nothing is claimed about a gain |
+| Kind | 2, bounded screen, fixed count, no stopping rule, no `-sprt` group |
+| NEW / OLD | candidate jar from `82ac52cb` / develop jar from `63c497ad`. A positive Elo means that the change is stronger |
+| Games | 2,000, that is 1,000 opening pairs. No extension, no second seed, no interim reading |
+| Pass rule | FAIL if the Elo estimate is below -1.645 standard errors, the standard error taken from the opening pairs. With the 5.6 of the #584 screen with Empyrean I the threshold is near -9.2. `pair_screen.py` of the data folder of the mate verification record computes it, unchanged |
+| Reading | PASS: no large regression was detected. It is not proof of non-regression, neutrality or a gain. FAIL: evidence of harm at that threshold, and the change is held until the owner decides |
+| Evaluator | `EvalType=NNUE`, `StrictNnue=true`, `empyrean-1.nnue`, SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`, on both sides |
+| Setting | 5+0.05, concurrency 6, one thread, Hash 16, native Windows |
+| Openings | `noob_3moves.epd`, SHA-256 `2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347`, random order, seed `20261241`. No ref of the repository and no run folder beside it on the development computer uses the seed. The run folders of the match host are searched before launch |
+| Hashes | not fixed here. Both jars are built for the launch, their SHA-256 values go into the launch note, and their bench node counts are compared (4,387,839 with Classical and 4,660,948 with Empyrean I on both) |
+| Host | exclusive reservation, no other match, mean CPU at most 15 percent and at least 8,192 MiB available at the start, memory recorded during the match |
+| Prediction | an estimate that cannot be told from 0 |
+| Void when | the validator does not report `COMPLETE_CAP`, a hash differs from the prepared record, or one side loses more than 5 games on time |
+| A void screen | has no result, whatever its score: no verdict is read from it and none of its games is counted. It is repeated only with the owner's word, from the first game, under this same registration |
+| Before it | the owner's approval. Develop still at `63c497ad`, otherwise both jars are rebuilt and this table is updated first |
+
+**Error rates of the pass rule**, from the normal approximation. The chance to FAIL by the true difference in Elo, for a standard error of 5.6 (and of 6.2, the figure of earlier screens):
+
+| True difference | +5 | +2 | 0 | -3 | -5 | -10 | -15 | -20 |
+|---|---|---|---|---|---|---|---|---|
+| Chance of FAIL, percent | 0.6 (0.7) | 2.3 (2.5) | 5.0 (5.0) | 13 (12) | 23 (20) | 56 (49) | 85 (78) | 97 (94) |
+
+**What this screen can and cannot show for a change this rare.** The rule decides about 0.55 moves in 100 (study), 0.60 in the real clock check, so about one move in three games for each engine, and most games never meet it. The screen can find a large loss, about 10 Elo half of the time and 15 Elo 85 times in 100, for example one caused by a fault or by adjudication on a printed bound (the resign and draw rules read a bound as a score). It cannot confirm the expected gain: telling +5 Elo from zero with 80 percent power at a one sided 5 percent level takes about 15,500 games, and +2 Elo about 97,000. With one changed move in three games a gain of more than a few Elo is unlikely (judgement, not a measurement). Whether the study's evidence is enough to adopt the rule on top of a PASS is the owner's decision.
+
+The commands follow those of the mate verification record. `$Q` is a new run folder on the match host that holds both jars and the network.
+
+```powershell
+if (Test-Path "$Q\match.pgn") { throw 'Cute Chess appends to an old PGN. Use a new run folder' }
+$common = @('--new', "$Q\fail-high.jar", '--old', "$Q\develop-63c497ad.jar", '--games', '2000', '--seed', '20261241',
+  '--tc', '5+0.05', '--concurrency', '6', '--engine-threads', '1',
+  '--openings-file', 'tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/noob_3moves.epd', '--opening-order', 'random',
+  '--log-path', "$Q\match.log", '--pgn-path', "$Q\match.pgn")
+foreach ($o in 'Hash=16','PawnHashSize=1',"EvalFile=$Q\empyrean-1.nnue",'EvalType=NNUE','StrictNnue=true','MultiPV=1','Contempt=0','OwnBook=false','SyzygyOnline=false') { $common += '--new-option', $o, '--old-option', $o }
+
+# Writes the arguments and the hashes. Starts no game
+python tools/fixed_count_match.py @common --prepare-only --argument-manifest-path "$Q\arguments.json" --provenance-path "$Q\prepared.json"
+if ($LASTEXITCODE) { throw 'prepare failed' }
+$p = Get-Content "$Q\prepared.json" -Raw | ConvertFrom-Json
+if ($p.opening_book.sha256 -ne '2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347') { throw 'wrong book' }
+if ((Get-FileHash "$Q\empyrean-1.nnue").Hash -ne '490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748') { throw 'wrong network' }
+# Compare $p.engines.new.sha256 and $p.engines.old.sha256 with the hashes of the launch note
+(Get-Content "$Q\arguments.json" -Raw | ConvertFrom-Json).Arguments -join ' '   # read it: NEW first, no -sprt, -games 2000, same options
+```
+
+Only after the approval of the match, in the same session:
+
+```powershell
+if (Get-Process cutechess-cli -ErrorAction SilentlyContinue) { throw 'a match is running' }
+$cpu = (Get-Counter '\Processor(_Total)\% Processor Time' -SampleInterval 5 -MaxSamples 6 | ForEach-Object { $_.CounterSamples[0].CookedValue } | Measure-Object -Average).Average
+$free = (Get-Counter '\Memory\Available MBytes').CounterSamples[0].CookedValue
+if ($cpu -gt 15 -or $free -lt 8192) { throw "host check: CPU $cpu percent, $free MiB available" }
+$mem = Start-Job { while ($true) { "$(Get-Date -Format o) $((Get-Counter '\Memory\Available MBytes').CounterSamples[0].CookedValue)" | Add-Content "$using:Q\memory.txt"; Start-Sleep 30 } }
+python tools/fixed_count_match.py @common --expected-argument-manifest-path "$Q\arguments.json" --expected-provenance-path "$Q\prepared.json" --provenance-path "$Q\provenance.json"
+$rc = $LASTEXITCODE; Stop-Job $mem
+if ($rc) { throw 'the match is not complete, no verdict' }
+'time losses NEW:', (Select-String "$Q\match.log" -Pattern '\(NEW vs OLD\): 0-1 \{White loses on time\}|\(OLD vs NEW\): 1-0 \{Black loses on time\}').Count
+'time losses OLD:', (Select-String "$Q\match.log" -Pattern '\(NEW vs OLD\): 1-0 \{Black loses on time\}|\(OLD vs NEW\): 0-1 \{White loses on time\}').Count
+python docs/engineering/investigations/2026-12-25-mate-verification-data/tools/pair_screen.py "$Q\match.pgn" | Tee-Object "$Q\verdict.txt"
+```
+
+## Independent review
+
+A read only review of the first form (`7950169b`, `b14e217c`) checked the code, the reporting paths, the study and the proposal, ran no engine and found nothing blocking. It had two material and five minor findings.
+
+| Finding | Disposition |
+|---|---|
+| Material. In most cuts in the case the move does not change (1,572 of 2,243, and 18 of 35 at the own clock), and only the printed score rose, which Cute Chess takes as exact | Changed. Develop's report stays when `m` is the move that is played anyway |
+| Material. The frequency rests on 17 positions and had no interval, the 44 censored positions were not explained and two sets of hard limit rates appeared | Added to the study section |
+| Minor. The SPRT length at 2 Elo ignored the runs that reach H1, and the power figures did not say that they are two sided | Corrected and labelled |
+| Minor. `tools/uci_driver.py` was missing from the readers | Added |
+| Minor. The field that holds the failed pass outlived its search on a reused `Searcher`. It could not be played | Cleared at the start of `iterativeDeepening` |
+| Minor. The zero window origin of the score was not stated, nor that 44 counts cuts and not positions | Stated |
+| Minor. `partialRootChangedMove` was missing from the statistics row. The ledger and `dev-entries/misc.md` will conflict with `fix/unsupported-mate-scores` | Row completed. The conflicts are left to the merge |
+
+A second read only review covered the changes made after the first (`3141f114`, `ac80395a`). It found nothing blocking and one minor point: a root move hint set by a test goes ahead of the last depth's move, so the reason for the single comparison holds in production only. The Javadoc says so. The searches on a real clock were added after it and are not reviewed.
+
+## Not measured
+
+Playing strength, the effect on adjudication, timing beyond the gate above, more than one thread, and pondering. Whether the changed moves on a real clock are the better ones was not measured either: the study and the replay cut by node budget. The scripts that made the tables are in the data folder and read logs and folders that are kept outside the repository.
