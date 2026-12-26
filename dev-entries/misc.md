@@ -438,6 +438,20 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
 
+### [2026-12-26] Internal iterative reduction at PV and expected cut nodes is built and qualified, unplayed
+
+**Built:** a node of depth 4 or more without a table move is searched one ply shallower when it is a PV node or an expected cut node (`-Dvex.off=iir`, `57112b8b`). `alphaBeta` receives the expected node type from its parent. `NodeTypeReductionTest` checks it for every kind of child search.
+
+**Decisions Made:**
+
+- **Expected all nodes are left out.** A missing table move costs ordering, which matters little where every move is searched, and the fail low of an all node is the proof of a cutoff above. Stockfish has had the same restriction in `sf_16` to `sf_18`. The restriction was first picked knowing the ply 109 case, so that pass is no evidence for it.
+- **The history defect of the earlier study is fixed here.** A reduced node updates quiet history at the depth it was searched at. Extended nodes keep develop's update.
+- **The minimum depth stays 4** and nothing was tuned.
+
+**Broke / Fixed:** four of the five pinned node counts, one pinned move and the count of the switch test were recaptured, as was the E5 best move (a2e2 for a2a6, both winning in the tablebase). Test helpers that call `alphaBeta` by reflection take the new parameter. `MateTtRepetitionRegressionTest` is unchanged and passes.
+
+**Measurements** ([record](../docs/engineering/investigations/2026-12-26-node-type-depth-reduction.md)): known mates at 1,000,000 nodes 729 to 757 with Classical (lost 4, gained 32) and 769 to 795 with Empyrean I (lost 9, gained 35), no mate in 3 or less newly missed. Bench nodes to depth 13 0.876 and 0.829 of develop. Key off gives develop's lines on 31 of 31 positions. One mate in 5 (`mates-347`) stays missed at 10,000,000 nodes with Classical, where develop reports it as a mate in 6. No game was played and no timing was taken.
+
 ### [2026-12-26] `go movetime` uses its whole time
 
 **Built:** `TimeManager` ignores the stability scale while the budget is a fixed time for the move. `SearchTimeStats` records the scale that is in force instead of the one that was asked for, which is the same value for every clock search. Four new tests in `StabilityScaleTest`. `TimeManagerTest.shouldStopSoftRespectsStabilityScale` tested the scale with a fixed time and now uses a clock.

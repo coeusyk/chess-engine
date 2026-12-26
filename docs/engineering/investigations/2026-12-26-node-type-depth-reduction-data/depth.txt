@@ -1,0 +1,4 @@
+depth1m-vex-iir-classical.json 31 positions, mean depth 14.29
+depth1m-vex-base-nnue.json 31 positions, mean depth 14.13
+depth1m-vex-base-classical.json 31 positions, mean depth 14.10
+depth1m-vex-iir-nnue.json 31 positions, mean depth 14.35

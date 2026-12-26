@@ -1,0 +1,154 @@
+# Depth reduction without a table move, at PV and expected cut nodes only
+
+Date: 2026-12-26. Branch `feat/node-type-depth-reduction` from develop `ae50e6bc`, rule built in `57112b8b`. The [plan](2026-12-26-node-type-depth-reduction-data/plan.md) with the justification and the criteria was committed before the new build existed (`66be8205`, SHA-256 `222eb80a0a9811195b695a53ec8f36c41af0c3a39a2276f986f9d620623a29d4`). Results are in the [data folder](2026-12-26-node-type-depth-reduction-data/). This is direction 5 of the [search development](../search-development.md) order, taken out of order.
+
+Nothing here measures playing strength. No game was played and no timing was taken. Every search used one thread on a shared WSL2 host, limited by depth or nodes.
+
+## Verdict
+
+All seven criteria hold. The rule is built and qualified, and it is unplayed. A match is proposed below and is not authorized.
+
+The known mates found at 1,000,000 nodes rise from 729 to 757 with Classical and from 769 to 795 with Empyrean I. One mate in 5 that develop reports as a mate in 6 is still missed at 10,000,000 nodes with Classical. Native time to depth and an independent review are open.
+
+## The rule
+
+A node of remaining depth 4 or more with no move from the transposition table is searched one ply shallower when it is a PV node or an expected cut node. A node in check keeps its depth, as do a singular verification reply and a node whose result the fifty-move rule could shape. A reduced node updates its quiet history at the depth it was searched at. The switch is `-Dvex.off=iir`.
+
+`alphaBeta` receives the expected node type as a parameter, so every child search has to state it. A test seam (`NodeTypeListener`, null in play) lets the tests see every node the search enters.
+
+The unrestricted form (draft PR #587) also reduced expected all nodes. It fails the ply 109 mate assertion, and the [study of that failure](https://github.com/coeusyk/chess-engine/blob/80a3961a/docs/engineering/investigations/2026-12-26-ply-109-under-internal-iterative-reduction.md) kept the restricted form as an unplayed candidate, built as research code. No research code is reused here.
+
+## Why these node types
+
+A missing table move means weak move ordering. At a PV node that costs re-searches, and at an expected cut node it costs full subtrees before the refutation. There the shallower search saves that cost and leaves a move for the next visit. An expected all node searches every move in any order, and its fail low is the proof of a cutoff one ply up, so a reduction there mostly weakens a proof. The plan has the argument by node type with its limits.
+
+Stockfish leaves expected all nodes out of the same rule in `sf_16`, `sf_17`, `sf_17.1` and `sf_18` (`src/search.cpp`, places in the plan). In `sf_18` it is step 10, lines 929 to 933: `!allNode && depth >= 6 && !ttData.move && priorReduction <= 3`.
+
+The restriction was first picked with the ply 109 case in view, since the node that carried that failure is an expected all node. Passing that assertion is therefore no evidence for it. The independent support is the search theory and the Stockfish form, which is older than the case. Nothing measured in Vex shows that the restricted rule plays better than the unrestricted one.
+
+## Criteria and results
+
+| | Criterion, fixed before the build | Result |
+|---|---|---|
+| C1 | Key off gives develop's lines on the 31 bench positions, both evaluators | Holds: 31 of 31 with each, same node totals |
+| C2 | No suite failure other than tree shape pins | Holds: engine-core 1,069 tests with 0 failures and 6 skipped, engine-uci 176 with 0 failures and 9 skipped, search-regression 3 of 3 |
+| C3 | The ply 109 test class and every mate assertion unchanged and passing | Holds: `MateTtRepetitionRegressionTest` is byte for byte develop's and passes 5 of 5 |
+| C4 | Known mates: gained at least lost, each evaluator | Holds: 32 gained and 4 lost with Classical, 35 and 9 with Empyrean I |
+| C5 | No illegal move, error or false mate, and no mate in 3 or less that stays missed | Holds: none. No mate in 3 or less was newly missed even at 1,000,000 nodes |
+| C6 | Net gain at least +13 and +11 | Holds: +28 and +26 |
+| C7 | No new allocation in the search, bytes per node within 10 percent, live heap within 1 MB | Holds: see below |
+
+## Tests
+
+`NodeTypeReductionTest` rebuilds the tree of one depth 12 search and checks the node type of every child against its parent: root children, null move children, first moves, late move reduction probes, the re-searches and the verification replies. It requires each kind to occur, and it requires that no expected all node and no verification reply is reduced. It also checks the gate, the stored depth of a reduced node and a node in check.
+
+Four deliberate breakages were tried, one at a time, and each failed the class:
+
+| Breakage | Failing test |
+|---|---|
+| Node type condition removed from the gate | the gate test and the whole tree test |
+| Verification replies allowed to reduce | the gate test only: no verification reply of that search lacked a table move at a reducible depth |
+| Late move probe passed as `!expectedCutNode` | the whole tree test |
+| Verification reply given its parent's type | the whole tree test |
+
+Pins recaptured, all of them descriptions of the tree shape:
+
+| Pin | Change | Reason |
+|---|---|---|
+| Node counts, `NodeCountRegressionTest` | 5536, 1052, 9579, 3893, 1467 to 5224, 1052, 9840, 3446, 1792 | The tree changed. The old counts are now pinned with the rule off |
+| Fourth position, move and score | Ka5-a6 with 0 to Rb4xf4 with -2 | The position already played Rb4xf4 at depths 6, 7, 9, 10 and 12 |
+| Node count in `SearchSwitchEffectTest` | 9579 to 9840 | Same position as the third count |
+| E5 best move, `SearchRegressionTest` | a2a6 to a2e2 | Both win in the Syzygy and distance to mate tables, a2e2 faster (mate 16 plies after the move against 20). a2e2 is the choice at depths 9 to 12 with and without the rule |
+
+Four test files call `alphaBeta` or the verification search by reflection and now pass the new parameter, with no assertion changed. The switch key list and the exclusivity test gain the new key.
+
+## Known mates
+
+1,070 positions, 1,050 with a known mate, 1,000,000 nodes, Hash 64 (`screen.tsv`, `screen.txt`, `changed-mates.tsv`). Develop's totals are one below the earlier record with Classical and two below with Empyrean I, which is develop after #584.
+
+| Evaluator | Develop | Candidate | Lost, gained | Sign test p | Mates in 3 or less of 586 | Proved longer than known |
+|---|---|---|---|---|---|---|
+| Classical | 729 | 757 | 4, 32 | 1.9e-06 | 554 to 560 | 21 to 20 |
+| Empyrean I | 769 | 795 | 9, 35 | 0.00011 | 558 to 562 | 18 to 27 |
+
+No build produced an illegal move, an engine error or a wrong mate line, and none announced a mate shorter than the known one.
+
+Every lost mate again at 10,000,000 nodes (`recheck-lost.tsv`):
+
+| Evaluator | Position | Mate in | Develop | Candidate |
+|---|---|---|---|---|
+| Classical | `mates-163` | 5 | mate 5 | mate 5 |
+| Classical | `mates-347` | 5 | mate 6 | **missed**, +1672 |
+| Classical | `mates-493` | 5 | mate 6 | mate 5 |
+| Classical | `mates-508` | 4 | mate 4 | mate 4 |
+| Empyrean I | `mates-97` | 4 | mate 4 | mate 4 |
+| Empyrean I | `mates-195` | 5 | mate 5 | mate 5 |
+| Empyrean I | `mates-217` | 5 | mate 5 | mate 5 |
+| Empyrean I | `mates-386` | 5 | mate 5 | mate 5 |
+| Empyrean I | `mates-508` | 4 | mate 4 | mate 4 |
+| Empyrean I | `mates-834` | 4 | mate 4 | mate 5 |
+| Empyrean I | `mates-868` | 5 | mate 5 | mate 5 |
+| Empyrean I | `mates-944` | 5 | mate 5 | mate 5 |
+| Empyrean I | `mates-950` | 6 | mate 6 | mate 6 |
+
+`mates-347` (`6Q1/6p1/6k1/8/8/1B6/8/6K1 w`) was traced once with Classical. Develop reports a mate in 6 at depth 8 and stops. The candidate has +1672 at depth 8. Searched to depth 11 without a node limit it reports the mate in 5 at depth 9, and with the 10,000,000 node limit that iteration does not finish.
+
+## Bench positions, allocation and heap
+
+| Measure | Classical | Empyrean I |
+|---|---|---|
+| Nodes to depth 13, develop to candidate | 4,387,839 to 3,843,053 (0.876) | 4,660,948 to 3,865,417 (0.829) |
+| Positions of 31 with another move at depth 13 | 8 | 5 |
+| Mean depth completed in 1,000,000 nodes | 14.10 to 14.29 | 14.13 to 14.35 |
+
+Fewer nodes to the same depth number is less work behind that number, and it is no speedup.
+
+Allocation was measured in one JVM with Classical (`alloc.txt`). Over 36 short searches it is 14.76 bytes per reported node for develop and 15.37 for the candidate (4 percent more, mostly setup per search spread over fewer nodes). Over one search to depth 16 it is 2.39 and 2.34. The live heap grows by 83,096 and 82,968 bytes across that search. The diff adds no allocation in the search.
+
+## Builds for native timing
+
+| Jar | From | SHA-256 |
+|---|---|---|
+| `vex-base.jar` | develop `ae50e6bc` | `75f248dfefaf7c23e25a24a5b8008b788007a42e892cee9a5afed5ae29d9b6b6` |
+| `vex-iir.jar` | `57112b8b` | `5e1ca4f0f73286476aaf83187e271f277c1bfc91569d7da98e853441d91f5944` |
+
+Both are in the evidence folder `vex-nnue-work/qualification-20261226/nodetype/`, outside the repository, with the harnesses and logs. The develop jar has the same hash as the one in the registration of the late quiet rule. Network: `empyrean-1.nnue`, SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`.
+
+## Proposed match registration
+
+**Not authorized. No game was played.** The match follows the gain test of [search development](../search-development.md) and starts only after the owner approves it by name.
+
+| Item | Value |
+|---|---|
+| Question | Is the rule stronger than develop at equal time with Empyrean I? |
+| New and old | NEW is `vex-iir.jar`, the first `-engine`. OLD is `vex-base.jar`. Hashes above, and the launch pins both. A positive Elo means that the rule is stronger |
+| Options | identical on both sides, no `-Dvex.off` on either. `EvalType=NNUE`, `StrictNnue=true`, `empyrean-1.nnue` with the hash above, `--add-modules jdk.incubator.vector` |
+| Test | SPRT, elo0 = 0, elo1 = 10, alpha = beta = 0.05, bounds of the log likelihood ratio -2.944 and +2.944 |
+| Hypotheses | H0: the gain is 0 Elo. H1: the gain is 10 Elo |
+| Maximum | 8,000 games, about 5.3 hours. The run cannot be resumed, so it needs one undisturbed window of that length |
+| Conditions | native Windows, 5+0.05, concurrency 6, one thread, Hash 16, the default draw adjudication of the launcher and resignation judged by both sides (`ResignTwoSided`) |
+| Openings | `noob_3moves.epd`, SHA-256 `2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347`, random order, each opening with both colours, seed 20261239. A search of every branch, the evidence folders and the match folders found no earlier use of the seed |
+| Host | exclusive reservation, quiet host check, mean CPU at most 15 percent and at least 8,192 MiB available at the start, memory and pressure recorded during the match. No memory is allocated to pass the check |
+| Void when | a hash differs from the launch script, the validator rejects the archive, or one side loses more than 5 games on time |
+| Prediction | unknown effect. By the simulation in the protocol a true gain of 5 Elo passes about one time in three, 8 Elo two times in three and 10 Elo five times in six. At a true 0 or 10 Elo about 4,750 games are expected |
+
+**How each end is read, fixed now:**
+
+1. **H1 accepted:** a gain is shown, and it is not a gain of 10. The Classical check at [-10, 0] with at most 8,000 games and a new seed comes next, under its own approval. Nothing is merged before it.
+2. **H0 accepted:** a gain of 10 Elo is not supported. The rule is not merged. That does not show harm.
+3. **8,000 games without a boundary:** inconclusive. The rule has no demonstrated gain and is not merged.
+4. **Stopped early for any other reason:** no result, whatever the ratio was at that moment.
+
+No interim reading decides anything, and there is no extension or second seed.
+
+**Before the start:** if develop has moved in engine code, build settings or the network, the branch takes it, and parity with the key off and the mate screen are repeated. That includes a merge of the late quiet rule (#588) or another search candidate, and the question is then asked against the engine that contains it. The two rules are not combined in one match.
+
+## Limits and open points
+
+- Strength is not measured. Known mates and node counts are not evidence of Elo.
+- The screen ran in one table layout. The harness has no layout option, and another layout needs a research build. The earlier study found the gain of its research variant in two other layouts (+29 and +25 with Classical, +20 and +24 with Empyrean I), on an older develop.
+- Long time controls and several threads were not tested.
+- The unrestricted rule was not measured again on this develop.
+- The allocation probe uses Classical only.
+- Native time to depth is not taken and is advisory for this change.
+- No independent review has been done.
