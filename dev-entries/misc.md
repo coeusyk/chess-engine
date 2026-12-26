@@ -446,7 +446,7 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 
 - **The scale belongs to the allocation from a clock.** It was added in phase 12 (`bb683666`) to spend less of a game clock on settled moves, and its comment in the search says "clock-based search". It was active for every `TimeManager`, so `go movetime` lost up to a quarter of its time once the best move was stable for three depths. UCI defines `movetime` as the exact time to search. No record of a decision to shorten it was found.
 - **One flag in `TimeManager`, not a condition in the search.** The manager knows which kind of budget it holds, and the flag survives a ponder hit and is cleared when the manager is configured from a clock.
-- **Other early ends are unchanged:** a proven mate, a depth or node limit, `stop`.
+- **Other early ends are unchanged:** a proven mate, a node limit, `stop`, a single legal move and a book move. A `depth` beside `movetime` is ignored over UCI, as before.
 
 **Broke / Fixed:** found while reading the time control for the study of time by effort. The first timing of the fixed build still showed two answers after 1.1 s. The cause was the measuring script: the wall clock of WSL2 steps back by about 0.88 s now and then, and the same answers took 1,971 ms on the monotonic clock. Time measurements under WSL2 have to use the monotonic clock.
 
@@ -455,3 +455,154 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Answers before 1,900 ms: 10 of 31 with develop, the earliest after 1,640 ms, and 0 of 31 with the fix, where every answer took 1,970 or 1,971 ms.
 - `--bench` at depth 13 searches 4,393,349 nodes with both.
 - Not measured: strength at a fixed time per move. Games on a clock are not affected.
+
+### [2026-12-26] Aimed computation on disputed moves (#581): the decision rule was not met
+
+**Built:** a study outside the engine on the 962 development positions, with Vex searching the positions after both disputed moves and the network's saved outputs on the other side. The record is `docs/engineering/investigations/2026-12-26-aimed-verification-of-disagreements.md`, with its data folder. Nothing under `src` changed.
+
+**Decisions Made:**
+
+- **Only Vex obtains new evidence.** lc0 and its network are not on the computer used, so stages 0 and 1 of the issue were not run as written.
+- **The control spends the same extra visits on one deeper root search of the same positions.**
+- **Stop.** Neither registered resolver passed, and one reading of the room between the two moves was below its floor. No held-out test.
+- **The positive mechanism comparison is not carried into a conclusion.** A check added after the results shows that about half of it came from the aimed verdict switching to Vex's move less often. The independent review found two asymmetries in that check, third moves and the network's change of mind, and both are now named in the record without changing its conclusion.
+
+**Broke / Fixed:** Vex prints no score when the position has one legal reply, which left 4 of 1,224 child searches without one. The position after the forced reply was searched instead, before any result was read.
+
+**Measurements:** develop `722c336a`, Empyrean I, one thread, WSL2, no timing. Gains are expected score per position over the network's 400-evaluation move, Stockfish 19 and Stockfish 11.
+
+- Best resolver: +0.0016 and +0.0012, with 0.0015 required under both.
+- Aimed minus ordinary verdict with no fitted number: +0.0033 and +0.0021. At equal switch counts no comparison is above zero under both graders.
+- The base search repeated the saved 256,000-visit move in 962 of 962 positions.
+
+### [2026-12-26] Correction history saturation: no repair, pawn index undecided
+
+**Built:** a record at `docs/engineering/investigations/2026-12-26-correction-history-saturation.md` with the two plans, the measurement patch as text, the replay scripts, position lists, result tables and a check script. No engine code changed.
+
+**Decisions Made:**
+
+- **No repair.** Colour in the key, decay, dropping mate scores, using only bounds that give a direction, using only quiet best moves and all of these together were replayed from one log. None met the rule fixed beforehand. The present table predicts an independent 30,000 node search better than no correction, so the saturation is benign by that rule.
+- **The pawn index is undecided.** On reads whose judge score is within 200 cp of the raw value, the present table did not beat one entry per side or the entry of a random other key by 0.5 cp with both evaluators, and the intervals do not exclude such a benefit either. The controls serve corrections 3 to 4 cp larger or smaller than the table's, so the comparison is partly one of magnitude.
+- **After an independent review the text was corrected** and no number of either verdict changed: the sizes of the corrections, the reads the 200 cp filter keeps and the judge's offset are now stated, and the judge agreement of changed reverse futility cuts is no longer presented as correctness of the correction.
+- **Direction 2 stays as written.** On against off is the only test of whether the table gains anything. No match is proposed here.
+
+**Broke / Fixed:** nothing in the engine.
+
+**Measurements:** develop `722c336a`, one thread, WSL2, 200,000 nodes per position, no games and no timing.
+
+- 53.3 percent (Classical) and 48.8 percent (Empyrean I) of reads are at the 32 cp cap, on 128 positions.
+- M1 difference, present table minus no correction, on 74 held out positions: -8.24 and -6.21 cp. A constant +32 cp, a control, was 0.67 and 2.58 cp better than the table.
+- Capped reads are at +32 in 89.0 and 78.6 percent of cases, on 640 fresh positions.
+- About half of all updates come from a bound that says nothing about the direction of the error.
+
+### [2026-12-26] Time by effort studied on node budgets and dropped before building
+
+**Built:** nothing in the engine. A study of direction 3 of search development: `docs/engineering/investigations/2026-12-26-time-by-effort.md`, with the plan, scripts, the temporary trace patch, the positions, per position results and a script that recomputes the decision.
+
+**Decisions Made:**
+
+- **The control is a cheaper way of saving the same time, not the engine as it is.** Any rule that only shortens saves time, so the effort rule was compared at an equal average budget with a uniform cut and with the stability rule scaled down.
+- **Node budgets stand in for the clock.** The host was shared and no time measured on it counts. One search of 1,000,000 calls per position, with a root log, replays every smaller budget, the partial root result included.
+- **Dropped by the registered rule.** The effort rule did not beat the scaled stability rule, so no engine code, key or test was written.
+
+**Broke / Fixed:** nothing. The plan's calibration of the node clock by move time could not work, since simulated time barely depends on the constant. An amendment replaced it with depth before any simulation. Seen and not examined: the stability scale also applies to `go movetime`.
+
+**Measurements:** develop `722c336a`, 500 and 978 held out positions, Classical and Empyrean I, no timing.
+
+- Changed moves against the full budget search: effort rule 2.20 and 2.25 percent, scaled stability rule 2.60 and 2.23, uniform cut 4.92 and 4.72. The effort rule saves 9.2 and 8.7 percent of the calls of the current rule.
+- Pooled difference to the stability rule +0.12 points with a one sided 95 percent lower bound of -0.50. An observed difference of 0.63 points would have passed.
+- The share predicts that the move stays with an area under the curve of 0.64 and 0.62.
+- Saved matches at 5+0.05: total time is 1.28 and 1.30 times the soft limit, and 22 and 27 percent of the moves reach the hard limit.
+
+### [2026-12-25] Aspiration fail-high carry-forward built, measured and dropped on the call bar
+
+**Built:** commit `d6da07b6` on `feat/aspiration-carry-forward`: after a fail high the next aspiration pass searches the failing move first, behind the key `asp_carry`, with four order tests. It is kept for the record and is not for merging. The record is `docs/engineering/investigations/2026-12-25-aspiration-carry-forward.md`.
+
+**Decisions Made:**
+
+- **The drop rule was declared before any build.** The geometric mean of the call ratios over four sets had to be below 0.97. It was 0.9823, so the work stopped there. The known-mate screen, the full suites and the warm-table sequence of #489 were not run.
+- **The measure counts every position**, including the 87 of 142 searches that the change never touches. Over the 55 it touches the geometric mean is 0.949. The rule was not changed after the result.
+- **The drop says nothing about strength.** A bootstrap added after the result puts the measure between 0.922 and 1.048, so these positions cannot separate a small saving from none.
+
+**Broke / Fixed:** nothing on develop. On the candidate branch the node count pin of position 2 goes from 9,579 to 7,808 and was not recaptured.
+
+**Measurements:** develop `722c336a`, one thread, Hash 16, WSL2, no timing.
+
+- With the key off, all 142 searches (31 bench positions at depth 13 and 40 middlegame positions at depth 12, both evaluators) give develop's lines and best moves.
+- Total calls 101,143,668 to 102,084,768. Per set geometric means 0.995 and 0.998 with Classical, 1.008 and 0.931 with Empyrean I.
+- Calls in passes after a fail high fell in all four sets, from 11.77 to 5.29 million in the largest case, while that set's total rose by 1.04 million.
+- The first aspiration window is 25 cp to each side, widened to 50 cp after one failure.
+
+### [2026-12-26] The four studies are closed, and #581 is rejected only in the form that was tested
+
+**Built:** the scope of the stop is written into the record of #581. The other three records keep their verdicts.
+
+**Decisions Made (owner, 2026-12-26):**
+
+- **#581:** the stop rejects one mechanism, Vex alone checking the two disputed moves against a network held at 400 evaluations. The hypothesis about a neural search and alpha-beta as a whole is neither supported nor rejected. That lc0 is missing on this computer limits the coverage and is no evidence. No further experiment starts and nothing is installed for it at present.
+- **Correction history:** no further repair work. The saturation is benign under the registered rule.
+- **Time by effort and aspiration fail-high carry-forward** stay dropped under their own rules.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none new. The check scripts of the three data folders were run again and give the committed numbers.
+
+### [2026-12-25] Skipped moves are searched before a node claims to be mated (#495), native checks and match pending
+
+**Built:** a second pass in the move loop of `alphaBeta`, behind the key `mate_verify` of `-Dvex.off`. A node that skipped moves by futility or losing-capture pruning and would end in a mated claim searches these moves first. The nine disabled tests of `UnprovenMateScoreTest` are enabled unchanged, and six are new. The record is `docs/engineering/investigations/2026-12-25-mate-verification.md`, with data, scripts, the desktop commands and a proposed match registration.
+
+**Decisions Made:**
+
+- **Only the skipped moves are searched, not the whole node.** The proposal of the reproduction repeated the node and had to reset six pieces of loop state. The moves already searched have a proven bound, so nothing has to be reset and no move is rewarded or penalized twice.
+- **The pass stops at the first move that is not mated.** The node then makes no mated claim, and skipping is as sound as elsewhere.
+- **The conservative guard is not built into the engine.** It was compared in a separate build from the published patch. It is correct and smaller, but it changes nearly every tree (34 and 28 of 3,000 late positions keep theirs, against 2,753 and 2,703), so it would need a non-regression match. It stays the fallback.
+- **No mate assertion, node count or best move was recaptured.**
+- **Nothing is qualified for strength or speed.** The work ran on a laptop. The time to depth gate and the screen are prepared for the desktop, and each needs its own go-ahead.
+
+**Broke / Fixed:** the false mate in 4 at the root of `1r2k3/5pQp/8/p3q3/4Pp2/6NP/b5P1/3R3K w - - 0 34` is now the true mate in 5. The independent review found no blocking defect in the correction. It named one read of a stale ordering score, which had no effect and is gone, and gaps in the tests, which are closed. Quiescence search still has no fifty-move test. That is older than this change and stays open.
+
+**Measurements:** develop `722c336a` against `90e9bc54`, one thread, WSL2.
+
+- Switch off: every info line of the 31 bench positions equals develop with both evaluators.
+- Mixed diagnostic, 298 searches per evaluator: unsupported claims 89 to 0 with Classical and 222 to 0 with Empyrean I. In all four runs together none is left, and 8,798,427 distinct mate claims up to 6 plies are true by legal moves.
+- Cost of the second passes: 0.002 to 0.01 percent of the node budget. The most expensive single pass took 32,441 entries, and the worst search spent 8.0 percent of its budget in passes.
+- Bench nodes: -0.13 percent with Classical, +3.32 percent with Empyrean I, where two positions make the difference. Depth 10 on 3,000 late positions: +1.9 and -1.0 percent, neither distinguishable from zero. No time was measured: the laptop was not idle, so the one attempt is void.
+- Known mates at 1,000,000 nodes: 730 to 729 and 771 to 769. One of the three lost announcements was false, and the other two are found at 10,000,000 nodes. Of the known mates in 3 or less that were searched again there, none that develop finds is missed.
+- Suites: engine-core 1,059 tests with 6 skipped (15 before), no failure in any module.
+
+### [2026-12-25] The mate verification correction on the desktop: the registered gate condition is not met (#495, PR #584)
+
+**Built:** a section "Qualification on the desktop" in `docs/engineering/investigations/2026-12-25-mate-verification.md`, the files of the runs in `desktop/` of its data folder, and checks of them in `check.py`. No engine code changed.
+
+**Decisions Made:**
+
+- **The gate's FAIL with Empyrean I stays on record** (1.061, limit 1.05; Classical passes with 1.012). The registered rule is unchanged. The owner granted an explicit exception for competitive evaluation, which is not production acceptance, and both screens rest on it.
+- **Both screens passed, each under its own rule.** The reading of the two together was fixed before the second match. The second start was refused three times at unchanged limits, twice by the quiet-host check and once for free memory.
+- **Recommended: merge, under an explicit exception by the owner for the failed gate.** Nothing is decided. The policy proposal of PR #585 is not in force and is not used as a reason.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** develop `722c336a` against `90e9bc54`, native Windows.
+
+- Position 6 has 111,776 of the 149,659 extra bench nodes with Empyrean I at 16 MB and about half of the extra time. With 64 MB it needs fewer nodes with the correction (358,743 to 154,003).
+- Classical screen: 1,000 games, -11.1 Elo, standard error 8.3, threshold -13.6, PASS, no time loss. It does not show non-regression.
+- Empyrean I screen: 2,000 games, +5.7 Elo, standard error 5.6, threshold -9.25, PASS, no time loss. Host memory fell to 1,576 MiB during it. The two estimates differ by 16.9 Elo, standard error 10.0.
+- All five mates on the board in that screen were won by develop. A search of the last ten positions of the correction in each game, under a rule written first, gives the same move and the same mate scores from both builds and no finding. The tables were empty, unlike in the games.
+- The cost with Empyrean I is explained only in part: 1.030 without position 6 in a fresh JVM, 1.047 at 64 MB and depth 15. The recommendation is kept, on the equal-time screen.
+- Part of the time per node has a cause (probe on WSL2, not reviewed). In five fresh JVMs out of five the correction discards the compiled `alphaBeta` at bench positions 6 and 30, where its new path runs for the first time, and develop does not. That this acts on native Windows too is inferred.
+- 4,000 positions of the screen's games, 300,000 nodes: the move differs in 14 with Classical and 16 with Empyrean I.
+
+### [2026-12-26] The mate verification correction is merged under an owner exception to the failed gate (#495, PR #584)
+
+**Built:** nothing new in the engine. The record has a section with the decision and the checks before the merge, a separate recomputation of both screens (`desktop/tools/recheck.py`) and a table of host memory by process.
+
+**Decisions Made:**
+
+- **The owner accepted the time to depth failure with Empyrean I (1.061, limit 1.05) as an explicit exception and approved the merge.** The correction removes a demonstrated defect that users can see, and both screens passed their rules. The gate result stays FAIL. Neither screen shows complete non-regression.
+- **It is an exception under the original registration.** The policy for correctness corrections (#585) does not apply to it and does not turn the result into a pass.
+- **Low host memory violated no registered requirement.** 8,192 MiB was required at the start, 9,275 were free, and a record during the match was required and exists. No limit applies after the start.
+- **Allocating memory in WSL to pass the start check is not to be repeated.** It changed no limit and no game, but the reserve was gone a few minutes later.
+
+**Broke / Fixed:** the ledger row still called the native checks pending. It now has their results.
+
+**Measurements:** the separate computation gives the recorded numbers (-11.12, standard error 8.27, and +5.73, 5.62). In the second screen the mean depth is 12.77 against 12.78, the mean time per move 0.1170 against 0.1171 s, and the longest move 0.31 s. The twelve engines held 5,369 to 5,876 MiB over both screens, the WSL virtual machine about 3,250 MiB in the first and 7,050 in the second. Every class of a new build of the pull request head equals the tested jar.

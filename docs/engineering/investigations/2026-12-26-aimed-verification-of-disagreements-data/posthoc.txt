@@ -1,0 +1,30 @@
+Same number of switches: aimed (top k by dV) minus the ordinary rule, gain per position, 95% bootstrap
+'forced' counts aimed switches where dV <= 0: only 255 disputes have dV > 0
+  ordinary, both         k= 66 forced=  0 third= 0 | sf19 +0.0021 [+0.0005, +0.0039] | sf11 +0.0001 [-0.0015, +0.0018]
+  ordinary, netmoved     k= 78 forced=  0 third=12 | sf19 +0.0016 [-0.0004, +0.0037] | sf11 +0.0002 [-0.0015, +0.0020]
+  ordinary, confirmed    k=294 forced= 39 third= 0 | sf19 +0.0012 [-0.0006, +0.0030] | sf11 +0.0003 [-0.0014, +0.0020]
+  ordinary, always       k=365 forced=110 third=71 | sf19 -0.0004 [-0.0024, +0.0016] | sf11 -0.0012 [-0.0031, +0.0007]
+
+Disputes where the deeper search chose a third move: 71
+  sf19: summed gain over the network's move on them: third move -1.296, Vex's base move -2.628; the difference is +0.0014 per position over all 962
+  sf11: summed gain over the network's move on them: third move -1.165, Vex's base move -2.668; the difference is +0.0016 per position over all 962
+
+Node count on Vex's info lines, a smaller counter than the visit limit: count, minimum, median, maximum
+  base                                      962    2330   52721   95659
+  Vex alone                                 962    6341  104397  230556
+  ordinary on disputes                      435    6341  162697  280884
+  aimed, two child searches per dispute     435   24828  102613  192941
+  other trigger, MultiPV search             962    9251   47972  101481
+  other trigger, two child searches         435   24828  104158  192941
+  summed over the disputes: the two child searches 44937293, the ordinary search beyond the base search 46575518
+  deepest completed depth 22, searches with a mate score 0, without a score 4 (all forced replies)
+
+Comparison 1 with the ordinary verdict thinned at random from 365 to 255 switches (expected value)
+  sf19 +0.0016 [-0.0003, +0.0033]
+  sf11 +0.0012 [-0.0003, +0.0027]
+
+Strongly graded disputes with a two-way ordinary verdict: 110, Vex better 25, network better 85. Always siding with the network is right in 85.
+  aimed     finds Vex's better move 19 of 25, keeps the network's 51 of 85, mean of the two shares 0.680
+  ordinary  finds Vex's better move 22 of 25, keeps the network's 30 of 85, mean of the two shares 0.616
+
+Ranking by dV over all 138 strongly graded disputes: area under the curve 0.788 (0.5 is no information)

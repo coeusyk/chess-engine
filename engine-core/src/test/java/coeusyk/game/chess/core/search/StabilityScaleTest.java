@@ -56,6 +56,10 @@ class StabilityScaleTest {
         manager.configureClock(Piece.White, 14_940_000L, 14_940_000L, 0L, 0L, 40);
         assertTrue(stopsWithAStableMoveAfter800Seconds(manager), "a clock budget still ends early");
 
+        manager.configurePonder();
+        manager.configurePonderHit(System.nanoTime());
+        assertTrue(stopsWithAStableMoveAfter800Seconds(manager), "a clock budget after a ponder hit too");
+
         manager.configureMovetime(1_000_000L);
         assertFalse(stopsWithAStableMoveAfter800Seconds(manager), "and a fixed time after a clock does not");
     }
