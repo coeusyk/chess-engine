@@ -18,16 +18,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>The positions and depths are the ones where the production search was seen to use the feature: the third position
  * of {@link NodeCountRegressionTest} at depth 8 for all keys but one, and at depth 10 for the singular extension,
- * which needs depth 8 and a table hit to fire.
+ * which needs depth 8 and a table hit to fire. The mate verification runs in few searches and has its own position (#495).
  */
 class SearchSwitchEffectTest {
 
     private static final String POSITION = "r3r1k1/2p2ppp/p1p1bn2/8/1q2P3/2NPQN2/PPP3PP/R4RK1 b - - 2 24";
     private static final int DEPTH = 8;
     private static final int SINGULAR_DEPTH = 10;
+    private static final String MATE_POSITION = "1r2k3/5pQp/8/p3q3/4Pp2/6NP/b5P1/3R3K w - - 0 34";
+    private static final int MATE_DEPTH = 6;
 
     /** Everything a fixed-depth search reports that a feature switch can move, plus the feature counters. */
-    private record Run(SearchResult result, long lmpSkips, long singularApplied, long checkExtensions) {
+    private record Run(SearchResult result, long lmpSkips, long singularApplied, long checkExtensions, long mateVerifications) {
         String tree() {
             return result.nodesVisited() + "/" + result.quiescenceNodes() + "/" + result.leafNodes() + "/"
                     + result.pvNodeEvals() + "/" + result.cutNodeEvals() + "/" + result.betaCutoffs() + "/"
@@ -37,19 +39,24 @@ class SearchSwitchEffectTest {
     }
 
     private static Run search(SearchSwitches switches, int depth) {
+        return search(switches, POSITION, depth);
+    }
+
+    private static Run search(SearchSwitches switches, String position, int depth) {
         Searcher searcher = new Searcher(true, true, true, true, true, true, switches);
         searcher.setTranspositionTableSizeMb(16);
-        Board board = new Board(POSITION);
+        Board board = new Board(position);
         board.setSearchMode(true);
         SearchResult result = searcher.searchDepth(board, depth);
         return new Run(result, searcher.lateMovePruningSkipsForTesting(), searcher.singularExtensionsAppliedForTesting(),
-                searcher.getCheckExtensionsAppliedForTesting());
+                searcher.getCheckExtensionsAppliedForTesting(), searcher.mateVerificationsForTesting());
     }
 
     @Test
     void everyAblationKeyChangesTheSearch() {
         Run production = search(SearchSwitches.production(), DEPTH);
         Run productionDeep = search(SearchSwitches.production(), SINGULAR_DEPTH);
+        Run productionMate = search(SearchSwitches.production(), MATE_POSITION, MATE_DEPTH);
         // The counters the checks below read are non-zero in production, so a zero with the feature off is the switch.
         assertTrue(production.result().nullMoveCutoffs() > 0);
         assertTrue(production.result().lmrApplications() > 0);
@@ -58,6 +65,7 @@ class SearchSwitchEffectTest {
         assertTrue(production.lmpSkips() > 0);
         assertTrue(production.checkExtensions() > 0);
         assertTrue(productionDeep.singularApplied() > 0);
+        assertTrue(productionMate.mateVerifications() > 0);
 
         Map<Feature, String> seen = new EnumMap<>(Feature.class);
         for (Feature f : Feature.values()) {
@@ -65,8 +73,10 @@ class SearchSwitchEffectTest {
                 continue;
             }
             boolean deep = f == Feature.SINGULAR;
-            Run base = deep ? productionDeep : production;
-            Run off = search(SearchSwitches.withOff(f), deep ? SINGULAR_DEPTH : DEPTH);
+            boolean mate = f == Feature.MATE_VERIFY;
+            Run base = deep ? productionDeep : mate ? productionMate : production;
+            Run off = mate ? search(SearchSwitches.withOff(f), MATE_POSITION, MATE_DEPTH)
+                    : search(SearchSwitches.withOff(f), deep ? SINGULAR_DEPTH : DEPTH);
 
             assertNotEquals(base.tree(), off.tree(), f.key() + " off must change the search");
             seen.put(f, off.tree());
@@ -79,6 +89,7 @@ class SearchSwitchEffectTest {
                 case Q_DELTA -> assertEquals(0, off.result().deltaPruningSkips(), "q_delta");
                 case SINGULAR -> assertEquals(0, off.singularApplied(), "singular");
                 case CHECK_EXT -> assertEquals(0, off.checkExtensions(), "check_ext");
+                case MATE_VERIFY -> assertEquals(0, off.mateVerifications(), "mate_verify");
                 default -> { }
             }
         }
@@ -95,7 +106,7 @@ class SearchSwitchEffectTest {
         SearchResult result = byDefault.searchDepth(board, DEPTH);
         Run production = search(SearchSwitches.production(), DEPTH);
         assertEquals(production.result().nodesVisited(), result.nodesVisited());
-        assertEquals(production.tree(), new Run(result, 0, 0, 0).tree());
+        assertEquals(production.tree(), new Run(result, 0, 0, 0, 0).tree());
         // The same node count NodeCountRegressionTest pins for this position.
         assertEquals(9579, result.nodesVisited());
     }
