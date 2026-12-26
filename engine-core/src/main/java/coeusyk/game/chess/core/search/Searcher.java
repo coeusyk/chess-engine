@@ -1024,7 +1024,7 @@ public class Searcher {
                     scale = 1.0;
                 }
                 timeManager.setStabilityScale(scale);
-                timeStats.recordStabilityScale(scale);
+                timeStats.recordStabilityScale(timeManager.getStabilityScale());
             }
 
             // Stop before starting the next depth if the soft time budget or node budget is

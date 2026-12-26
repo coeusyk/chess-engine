@@ -438,6 +438,40 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
 
+### [2026-12-26] `go movetime` uses its whole time
+
+**Built:** `TimeManager` ignores the stability scale while the budget is a fixed time for the move. `SearchTimeStats` records the scale that is in force instead of the one that was asked for, which is the same value for every clock search. Four new tests in `StabilityScaleTest`. `TimeManagerTest.shouldStopSoftRespectsStabilityScale` tested the scale with a fixed time and now uses a clock.
+
+**Decisions Made:**
+
+- **The scale belongs to the allocation from a clock.** It was added in phase 12 (`bb683666`) to spend less of a game clock on settled moves, and its comment in the search says "clock-based search". It was active for every `TimeManager`, so `go movetime` lost up to a quarter of its time once the best move was stable for three depths. UCI defines `movetime` as the exact time to search. No record of a decision to shorten it was found.
+- **One flag in `TimeManager`, not a condition in the search.** The manager knows which kind of budget it holds, and the flag survives a ponder hit and is cleared when the manager is configured from a clock.
+- **Other early ends are unchanged:** a proven mate, a node limit, `stop`, a single legal move and a book move. A `depth` beside `movetime` is ignored over UCI, as before.
+
+**Broke / Fixed:** found while reading the time control for the study of time by effort. The first timing of the fixed build still showed two answers after 1.1 s. The cause was the measuring script: the wall clock of WSL2 steps back by about 0.88 s now and then, and the same answers took 1,971 ms on the monotonic clock. Time measurements under WSL2 have to use the monotonic clock.
+
+**Measurements:** develop `722c336a` against the fix, `go movetime 2000` on the 31 bench positions, Classical, one thread, WSL2, monotonic clock, move overhead 30 ms.
+
+- Answers before 1,900 ms: 10 of 31 with develop, the earliest after 1,640 ms, and 0 of 31 with the fix, where every answer took 1,970 or 1,971 ms.
+- `--bench` at depth 13 searches 4,393,349 nodes with both.
+
+A second session on 2026-12-26 had the host to itself, with develop after #584 against the fix, 201 searches per build at budgets from 50 to 10,000 ms, both builds in turn:
+
+| | Develop | Fix |
+|---|---|---|
+| Answers more than 3 percent before the usable time | 58 of 201, the earliest after 75 percent of it | 0 |
+| Latest answer, compared with the budget | 28.9 ms before it | 29.2 ms before it |
+| Empyrean I, 100 and 1,000 ms | 14 of 46 early | 0 |
+| Ponder with a fixed time, counted from `ponderhit` | 2 of 12 early | 0 |
+
+- A move overhead of 0 and 200 ms and four threads give the same picture. With an overhead of 0 the answers come up to 0.6 ms after the budget. `stop` is answered in 0.3 ms or less.
+- The first search of a new process also stays inside its budget (31 to 150 ms, five processes each). At 31 ms it answers with the first legal move, since 1 ms is left after the overhead.
+- `go wtime 20000 btime 20000 winc 200 binc 200` gives the same move and depth in 31 of 31 positions. A run on a clock that counts nodes gives the same limits, scale and depths in 310 clock searches.
+- The recovered time changed 3 of 201 moves and added a completed depth in 14 searches (one was shallower). That is no measurement of strength.
+- The defect is in v0.7.0 to v0.9.0. It became reachable with #356. All registered matches on record since then used a clock and are not affected. The informal games at 15 seconds per move are, those of 2026-12-05 and those of `c2ea26d` against chess22k, and both notes say so.
+- Not measured: strength at a fixed time per move. Not changed: `go movetime 0` ends the engine process, as on develop.
+- An independent review (Gemini Helium, high effort) of the last test repair, the new assertion and the clock data found nothing blocking. The new flag is not volatile: it is written before the search thread starts, and no caller writes it later.
+
 ### [2026-12-25] Proposed rule for correctness corrections (#495)
 
 **Built:** a section "What binds a change" in `docs/engineering/strength-testing-policy.md`, with one sentence each changed in its queue order, in `performance-regression-gates.md` and in `search-development.md`. It is a proposal for the owner and binds nothing before adoption.

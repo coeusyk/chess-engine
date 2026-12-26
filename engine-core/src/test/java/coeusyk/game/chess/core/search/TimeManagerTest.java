@@ -106,15 +106,25 @@ class TimeManagerTest {
     void shouldStopSoftRespectsStabilityScale() {
         TimeManager manager = new TimeManager();
         manager.setMoveOverheadMs(0);
-        manager.configureMovetime(1000);
+        // A clock, because a fixed move time takes no scale. Soft limit 300,000 / 40 = 7,500 ms.
+        manager.configureClock(Piece.White, 300_000, 300_000, 0, 0, 10);
         manager.startNow();
 
         // With scale=1.0 and elapsed≈0, soft should not fire.
         assertFalse(manager.shouldStopSoft());
 
         // With scale=0.0001 (floored to 0.4), soft still should NOT fire immediately
-        // since elapsed≈0 and softLimit=1000*0.4=400ms.
+        // since elapsed≈0 and softLimit=7500*0.4=3000ms.
         manager.setStabilityScale(0.0001);
+        assertEquals(0.4, manager.getStabilityScale(), 1e-9);
         assertFalse(manager.shouldStopSoft());
+
+        // After 5 of the 7.5 seconds the full limit is still ahead and the scaled one of 3 seconds has passed.
+        manager.configureClock(Piece.White, 300_000, 300_000, 0, 0, 10);
+        manager.markRequestReceived(System.nanoTime() - 5_000_000_000L);
+        manager.startNow();
+        assertFalse(manager.shouldStopSoft());
+        manager.setStabilityScale(0.4);
+        assertTrue(manager.shouldStopSoft());
     }
 }
