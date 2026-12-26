@@ -459,3 +459,21 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Fixed depth: 142 of 142 searches give develop's lines with the key on and off.
 - Known mates at 1,000,000 nodes: 730 to 730 with Classical, 771 to 771 with Empyrean I, none lost or gained.
 - Suites: engine-core 1,063 tests, engine-uci 178 and chess-engine-api 46, no failure.
+
+### [2026-12-26] The answer after a fail high is on hold: #356 rules it out as decided
+
+**Built:** a second check of the rule by a separate investigation, with its plan fixed first. The record has it as "Second check of 2026-12-26", with data in `second-check/`. No engine code changed.
+
+**Decisions Made:**
+
+- **The rule is against #356.** The issue says that a bound result from an aborted iteration is never played, and names the fail high lower bound. The pass had finished, the iteration had not. The pinning test does not notice, because the new path does not call the helper it tests.
+- **No match is registered.** The condition for one was that the mechanism is sound and agrees with the intent of #356. The first half holds for the choice of the move, the second does not.
+- **The data can support an amendment,** worded as "a move that failed high in a finished pass of the cut iteration may be played, and its score is never treated as exact". That is for the owner.
+
+**Broke / Fixed:** the earlier check on a real clock kept no output per search and could not be recounted. It is replaced by one with saved lines, develop beside the candidate, and both evaluators.
+
+**Measurements:**
+
+- Stockfish 18 at 1,500,000 nodes, 479 positions, each move alone: +0.029 expected score for the failing move (95 percent +0.016 to +0.042), better in 116 and worse in 67. Classical alone +0.013, interval over 0.
+- The printed bound equals the edge of the window in 611 of 658 cuts and holds in 48 percent of the later searches.
+- Real clock, 1,500 positions, host reserved: no fault, no search past its hard limit, the rule decided 9 (0.60 percent).

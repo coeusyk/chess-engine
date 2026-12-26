@@ -1,6 +1,6 @@
 # The answer after a fail high: studied, built, not played
 
-When the hard limit cuts an iteration after a root move has failed high, Vex answered with the previous depth's move or with an exact score of the running pass, and the move that had just beaten the window was dropped. An offline study registered before any count found that playing that move is better on the measures it had, in a case that is uncommon. The rule is built on `feat/answer-after-fail-high` from develop `722c336a` and reproduces the study cut for cut. No match has been played, so playing strength is unknown. Merging needs two owner decisions: whether the rule is allowed by #356, and which match to run.
+When the hard limit cuts an iteration after a root move has failed high, Vex answered with the previous depth's move or with an exact score of the running pass, and the move that had just beaten the window was dropped. An offline study registered before any count found that playing that move is better on the measures it had, in a case that is uncommon. The rule is built on `feat/answer-after-fail-high` from develop `722c336a` and reproduces the study cut for cut. No match has been played, so playing strength is unknown. **The rule is on hold.** It is against the decision in #356 that a bound from an aborted iteration is never played ([why](#356-covers-this-case)). A second check supports the choice of the move and not its printed score. Whether #356 is amended is for the owner, and a match comes only after that.
 
 ## The rule
 
@@ -71,9 +71,16 @@ MultiPV applies the rule to the first line only. `searchmoves` is respected, bec
 
 The first form of the build also replaced the report when `m` was already today's move. The move was the same and only the printed score rose: in the replay of that form 62 of 1,200 other cuts differed from develop in score alone, by 25 to 89 cp (median 50, mean 39.5), and Cute Chess takes such a bound as an exact score. That is most of the cuts in the case (1,572 of 2,243), with nothing gained in play.
 
-### Open decision: #356
+### #356 covers this case
 
-It has the criterion that a bound result from an aborted iteration is never played, and `isExactRootScore` implements it. This rule takes `m` from a pass that finished, not from the aborted one, but the score of that move is a lower bound from the same iteration, possibly from a zero window search. `isExactRootScore` and its tests are unchanged. Whether the criterion covers the new path is for the owner to decide.
+**The rule is against the decision in #356, in its wording and in its reason.** An independent check on 2026-12-26 read the issue again ([section](#second-check-of-2026-12-26)).
+
+- **Wording.** The criterion is that "a bound result from an aborted iteration is never played", and the comment of 2026-12-03 names the case: "only an exact score, never a fail-high lower bound or a null-window result". An iteration there, as in the code, is a depth with all its aspiration passes. That the pass which failed high had finished does not take its move out of the aborted iteration.
+- **Reason.** The issue lists a fail high under an aspiration window, a null window search and a pending re-search as the reasons for the criterion. This case has all three.
+- **The test does not notice.** `PartialRootResultTest` pins `isExactRootScore`, and the new path does not call it. It stays green although the property it stands for no longer holds.
+- **#240** has a criterion that this rule touches too: "Aborted retries do not replace the last completed iteration".
+
+The criterion was a precaution. No game or bug is on record behind it, and #356 itself was opened because a cut iteration was thrown away. So the data below can be a reason to amend it. That is a decision of the owner, and until it is made the rule is not a candidate for a match or a merge.
 
 ## Evidence for the build
 
@@ -123,7 +130,32 @@ All checks above cut the search by a node budget. 1,500 positions of the study w
 - 15 answers were a move that failed high and is not the last depth's, which is 1.0 percent (95 percent interval 0.56 to 1.64). The study gives 0.73 percent for Empyrean I, and 1.32 scaled to the hard limit rate of the matches.
 - The slowest answer took 234 ms.
 
-## Match: proposal, not authorized
+## Second check of 2026-12-26
+
+A separate investigation of the rule, with its own plan fixed before any count (`second-check/plan.md`, SHA-256 `170e6fcaa2f4f8a57e3aa47dbf658c96600fe9638d75eeb5da29ffb82abea133`). `m` is the move that failed high, "today" the move develop plays at the same cut.
+
+**A completed fail high is enough evidence for the move and not for its score.**
+
+| Question | Finding |
+|---|---|
+| Is `m` the better move? Stockfish 18, 1,500,000 nodes, each move alone, 479 positions | +0.029 expected score for `m` (95 percent +0.016 to +0.042). `m` better by more than 0.02 in 116, today's move in 67 |
+| The same with Vex, 3,000,000 calls, each move alone | +31 cp for `m`, better by more than 20 cp in 219, worse in 87 |
+| With Classical alone (115 positions) | +0.013 by Stockfish, and the interval includes 0 (21 against 19). Not decided |
+| Does a completed depth choose it too? | `m` in 442 of 642 cuts (69 percent), the last depth's move in 122 (19), a third move in 78 (12) |
+| Does the bound hold when `m` is searched again? | In 311 of the 643 cuts with a later search of `m` (48 percent) |
+| What is the printed score? | In 611 of 658 cuts exactly the upper edge of the window, which is the previous score plus 25 or 50 cp. It says nothing about the size of the gain |
+
+- **Across depths.** The comparison is not one of two depths. The last depth's move is searched first in every pass, so when `m` fails high that move already has a result of the same depth below the bound.
+- **Where today's move stays better.** Both graders prefer it in 32 positions. No condition fixed beforehand separates them (depth, several fail highs, a fail low of the old move, captures, the size of the excess, an exact score of another move), so no restriction is proposed. In 22 of their 38 cuts the completed depth also chose `m`.
+- **One logical gap.** `m` goes ahead of an exact score that is not below its bound. It occurred in 2 of 658 cuts, without harm.
+- **State.** After each of the 658 cuts the same `Searcher` searched a second position, with identical move, score, depth, nodes and line on both builds. The root stores no table entry, killer or history for a cut pass.
+- **Line.** Legal and started by the answer everywhere, also with MultiPV, `searchmoves`, contempt and fixed depth. The ponder move of such an answer is weak: it is Stockfish's reply in 8 of 39 cases, against 47 of 100 for other answers.
+
+**Real clock, alone on the host** (`clock_real.py`, conditions fixed in its header, summary in `second-check/clock_real.out`). 1,500 positions with both evaluators, develop `722c336a` and this branch in turn, each on the clock its game had. PASS: no illegal answer or ponder move, the last line is always the answer, no search past its hard limit with either build, and the rule decided 9 searches (0.60 percent). It replaces the check above, whose raw output was not kept and which ran Empyrean I only.
+
+## Match: proposal, not authorized and on hold
+
+**On hold until #356 is decided.** No registration is prepared. The text below is the earlier proposal. One figure in it was too favourable: a screen of 2,000 games fails a true loss of 10 Elo only about half the time, 15 Elo about 8 times in 10 and 20 Elo 19 times in 20.
 
 The change refines an accepted one (#383) and the expected effect is small, so kind 2 of the testing policy applies: a bounded screen, as #383 and #489 had. The gain test of the search development protocol does not fit. At a true gain of 2 Elo an SPRT with bounds [0, 10] takes about 5,600 games on average (Wald, with the policy's formula), reaches H0 in about 85 percent of runs and H1 in about 15, and an H0 would say only that a gain of 10 is not supported.
 
@@ -134,7 +166,7 @@ The change refines an accepted one (#383) and the expected effect is small, so k
 5. **Unchanged constraints:** concurrency 6, one thread, 5+0.05, `-repeat`, Hash 16, the host gate, native Windows or the qualified WSL2 setup, one match at a time.
 6. **Prediction:** an estimate that cannot be told from 0.
 
-**What a match can and cannot show.** The standard error of an Elo estimate is about 284 divided by the square root of the games: 6.4 at 2,000 games and 3.2 at 8,000, so the 95 percent interval is about 12.5 or 6.2 Elo to each side. Telling a gain of 2 Elo from zero with 80 percent power at a two sided 5 percent level takes about 158,000 games, some 105 hours, and a gain of 5 Elo about 25,000. One sided the figures are about 125,000 and 20,000. With one changed move in two or three games per engine, a gain of more than a few Elo is unlikely (judgement, not a measurement). The screen can find a loss of about 10 Elo or more, for example one caused by adjudication on a bound, and it cannot confirm the expected gain. Whether the study's evidence is enough to adopt the rule without a resolvable match is the owner's decision.
+**What a match can and cannot show.** The standard error of an Elo estimate is about 284 divided by the square root of the games: 6.4 at 2,000 games and 3.2 at 8,000, so the 95 percent interval is about 12.5 or 6.2 Elo to each side. Telling a gain of 2 Elo from zero with 80 percent power at a two sided 5 percent level takes about 158,000 games, some 105 hours, and a gain of 5 Elo about 25,000. One sided the figures are about 125,000 and 20,000. With one changed move in two or three games per engine, a gain of more than a few Elo is unlikely (judgement, not a measurement). The screen can find a loss of about 15 Elo or more, for example one caused by adjudication on a bound, and it cannot confirm the expected gain. Whether the study's evidence is enough to adopt the rule without a resolvable match is the owner's decision.
 
 ## Independent review
 
