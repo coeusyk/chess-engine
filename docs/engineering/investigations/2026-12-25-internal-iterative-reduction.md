@@ -2,6 +2,8 @@
 
 Date: 2026-12-25. Baseline: develop `722c336a`. Candidate: `feat/internal-iterative-reduction`, built and screened at `65ae7b08`, with the fifty-move guard added in `63b7e2eb`.
 
+**Update of 2026-12-26: this form of the rule is rejected.** The [follow-up](2026-12-26-ply-109-under-internal-iterative-reduction.md) traced the failure below to a late discovery that one table collision starts. A variant that reduces only at PV and expected cut nodes is kept as an unplayed candidate. The text below is the state before that study.
+
 **The candidate is blocked and is not ready for a match.** CI fails one mate assertion on it: at ply 109 of the game 2500 position the cold search proves the mate in six at depth 13, and the bound of `MateTtRepetitionRegressionTest` is 12. The bound is unchanged, and no variant of the rule was tried against it. The search development protocol also says that a different discovery depth is not by itself a reason to reject. Which of the two applies to a rule that lowers nominal depth on purpose is the owner's decision. Nothing here measures playing strength.
 
 ## The rule

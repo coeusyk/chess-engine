@@ -1,0 +1,2 @@
+the two keys without the castling and en passant terms 0xe05a44a3eeb94c41 0x5d7f85e1249c8d03 folded difference 0x77000000
+positions 1000000 pairs with the same 24 bit index 30081 expected for random keys 29802

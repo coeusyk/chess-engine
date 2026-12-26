@@ -475,7 +475,7 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 
 ### [2026-12-26] The ply 109 delay traced to one table collision, and a node type variant that passes the keep rule
 
-**Status: diagnosis closed, the candidate branch unchanged, adoption not decided.** Record: [ply 109 under internal iterative reduction](../docs/engineering/investigations/2026-12-26-ply-109-under-internal-iterative-reduction.md).
+**Status: diagnosis closed. The rule of #587 is rejected in its present form, and the variant is kept as an unplayed candidate behind #588.** Record: [ply 109 under internal iterative reduction](../docs/engineering/investigations/2026-12-26-ply-109-under-internal-iterative-reduction.md).
 
 **Built:** Counters, counterfactual switches and two variants on the local branch `research/iir-ply109`, each behind a `-Dtrace` property and not for merge. No production code changed on any other branch.
 
@@ -484,6 +484,7 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - **The test was not changed.** Its invariant is the move, the mate distance and the line played to checkmate. The depth bound is the shape of one search and states a cost expectation.
 - **The variants were fixed and hashed before either was built**, with the rule for keeping one. Ply 109 was declared in advance to be no evidence for a variant, since almost any change to the tree moves the collision.
 - **The reduction at PV and expected cut nodes only is the variant the rule keeps.** It gives up part of the candidate's screen gain (+26 and +21 known mates against +36 and +23). The history consistency fix fails the mate assertion like the candidate.
+- **No exception is asked for the present form.** A failing mate assertion is not loosened, so it is rejected, although the failure is a chance event of the table layout. The variant exists as research code only and needs a clean build and a new screen before a match can be registered.
 - **Mate distance pruning and the razoring of quiet checks are separate candidates.** Neither was built as one.
 
 **Broke / Fixed:** Nothing on a shipped or candidate branch. The candidate's failure at ply 109 is a late discovery of a correct mate: a pawn ending shares a table slot with one position of the mating line, the position is reduced at every visit, and razoring then hides two quiet checks until iteration 13.

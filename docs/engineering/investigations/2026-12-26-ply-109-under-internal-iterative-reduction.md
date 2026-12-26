@@ -1,6 +1,6 @@
 # Ply 109 under internal iterative reduction: the cause, two variants and the disposition
 
-Date: 2026-12-26. Candidate: `7f78f722` (draft PR #587). Develop: `722c336a`, run as the research jar with `-Dvex.off=iir`, which gives develop's lines on all 31 bench positions with both evaluators. Research code: branch `research/iir-ply109` at `627c3b0e`, local and not for merge. Harnesses and raw output: `vex-nnue-work/integration-20261226/587/`, outside the repository. This follows [the first study](2026-12-25-internal-iterative-reduction.md), which left open why the cold search of ply 109 costs so much more.
+Date: 2026-12-26. Candidate: `7f78f722` (draft PR #587). Develop: `722c336a`, run as the research jar with `-Dvex.off=iir`, which gives develop's lines on all 31 bench positions with both evaluators. Research code: branch `research/iir-ply109` at `627c3b0e`, local and not for merge, kept here as `research.patch`. The plan with its hash, the patch, the result of every known mate and the counterfactuals are in the [data folder](2026-12-26-ply-109-under-internal-iterative-reduction-data/). The harnesses and the full rows are in `vex-nnue-work/integration-20261226/587/`, outside the repository. This follows [the first study](2026-12-25-internal-iterative-reduction.md), which left open why the cold search of ply 109 costs so much more.
 
 Nothing here measures playing strength. No timing was taken, because every run shared the host. A call is one entry into alpha-beta or quiescence. Unless a line says otherwise, a search is cold, with Hash 64 and contempt 50. V0 is the rule as the candidate has it.
 
@@ -135,7 +135,7 @@ Ply 113 fails the same way as ply 109 and in the same layout only. The productio
 
 ### The mates that V0 loses and gains on the screen
 
-These differences repeat across table layouts, so they come from the rule. Searches that found the mate over the production layout and salted layouts 1 to 8:
+Most of these differences repeat across table layouts, so they come from the rule and not from one layout. The mates were selected in the production layout, which flatters the contrast a little. Searches that found the mate over the production layout and salted layouts 1 to 8:
 
 | Mates of the screen, by V0 in the production layout | Count | develop | V0 |
 |---|---|---|---|
@@ -166,7 +166,7 @@ The first study reported longer bishop and knight mates (24.9 moves for develop 
 | V0 | 17, 17, 13, 12, 16 | 22.9 to 27.0 |
 | V1 | 12, 12, 13, 15, 11 | 23.8 to 28.2 |
 
-The earlier difference lies inside the spread between layouts, and no loss of the rule is shown here. The two bishop positions are all mated by every build in every layout except one V1 game, with mean moves of 15.0 to 17.6.
+The earlier difference lies inside the spread between layouts. With 25 positions and a spread this wide a real loss could still be hidden. The two bishop positions are all mated by every build in every layout except one V1 game, with mean moves of 15.0 to 17.6.
 
 ## Variants
 
@@ -180,7 +180,7 @@ In V1 the expected node type is kept per ply and set by the parent before each c
 | Child | Expected |
 |---|---|
 | Late move reduction probe, root sibling | cut node |
-| Other zero window child, verification reply | the opposite of the parent |
+| Other zero window child, verification reply | the opposite of the parent (the verification node itself is the parent's ply and keeps its type) |
 | Null move child | all node |
 | Full window child of a PV node | PV node |
 
@@ -225,9 +225,11 @@ Under V1 the engine-uci suite passes (176 tests, 9 skipped) and so does the `sea
 
 ## Disposition
 
-The rule keeps V1. It is an unplayed candidate, and these points belong to the decision:
+**The rule in its present form (V0) is rejected.** It fails an assertion that stays as it is, and no exception is asked for. **V1 is kept as an unplayed candidate, not as an accepted one.** It exists as research code on a develop before #584 and has to be built and screened again before a match can be registered. It should wait for the match of the late quiet pruning candidate (#588), which acts on many of the same nodes, because a result there changes what V1 has to be measured against.
 
-- V1's lead over V0 on K5 is two cells of one collision in one layout. In salted layouts 1 to 8 develop, V0 and V1 have the same good cells.
+These points belong to the decision on V1:
+
+- V1's lead over V0 on K5 is two cells of one collision in one layout. The nine cells of ply 105 cannot be good for any build, because a mate in eight needs more than 12 iterations, so 36 is the maximum. In salted layouts 1 to 8 develop, V0 and V1 have the same good cells.
 - V1 gives up 10 mates of net gain with Classical and 2 with Empyrean I. With Empyrean I it saves 4% of the bench nodes where V0 saves 20%.
 - V1 still reduces evicted positions. It has 35 to 53% fewer such reductions than V0 in the four sets above.
 - Keeping V0 instead would need an explicit exception to the unchanged assertion. The evidence that would support one is above. The rule does not grant it.
@@ -235,12 +237,20 @@ The rule keeps V1. It is an unplayed candidate, and these points belong to the d
 None of the following was done, and adopting V1 needs each of them:
 
 - an implementation without the research switches;
+- a decision on the open history defect, which V1 inherits: whether a reduced node updates its quiet history at the searched depth, before the screen and not after it;
 - recaptured pins;
+- parity, the mate screen and the ply 109 class again on the develop of that day;
 - a test that fails when the node type condition is removed;
 - a review;
 - the owner's approval for a match.
 
 Two things the diagnosis points to are separate candidates, neither built nor tested for strength. Mate distance pruning is absent, and it recovered 13 of the 14 lost mates above. Razoring that hides quiet checks is known from [the razoring ablation](2026-12-19-empyrean-1-razoring-ablation.md). The history defect stays open; V2 is its screen measurement.
+
+## Checks and review
+
+- The screens were counted again from the raw rows with a second script (`recount.py`), with the same numbers. The mate class was run again with each switch reaching the test process: V0 and V2 fail at iteration 13, and V1 passes all five tests.
+- The counterfactuals on razoring and mate distance pruning had no stored output. They were run again and give every number above (`lead-*.txt`), and so does the check of the table index (`foldcheck.txt`).
+- An independent review (Gemini Helium, high effort) found nothing that blocks the disposition. It confirmed the collision as a cause, the late but correct result and that no child search of V1 reads a stale node type. The limits on the lost mates, on the bishop and knight endings and on K5, and the history defect in the list above, come from it. It read the node type of the verification replies as a departure from the plan. The plan speaks of the verification node, which does keep its type.
 
 ## Not measured
 

@@ -1,0 +1,436 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Ply109Trace.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Ply109Trace.java
+new file mode 100644
+index 00000000..14771832
+--- /dev/null
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Ply109Trace.java
+@@ -0,0 +1,70 @@
++package coeusyk.game.chess.core.search;
++
++import java.util.HashMap;
++import java.util.Map;
++import java.util.TreeMap;
++
++/**
++ * [DEBUG-ply109] Counters for the diagnosis of the ply 109 mate search. Research branch only, never for develop. One
++ * thread. This class only counts and prints. The counterfactuals and variants live at the marked places in Searcher and
++ * TranspositionTable, each behind its own {@code -Dtrace.*} property: {@code salt} (another table layout), {@code drop}
++ * (no store of one key), {@code noiir} (no reduction of one position), {@code norazor} (no razoring at listed positions
++ * of the line), {@code mdp} (mate distance pruning), {@code variant} (1 PV and expected cut nodes only, 2 history at
++ * the searched depth), {@code d1} (count reductions of evicted positions). With none set the tree is the candidate's,
++ * shown by the bench lines of the 31 positions with both evaluators.
++ */
++public final class Ply109Trace {
++    public static boolean on;
++    /** Position hashes of the known mating line, mapped to their ply on it. Visits are printed. */
++    public static final Map<Long, Integer> line = new HashMap<>();
++    public static int lineFromIteration = 99;
++    public static int iteration, pass;
++    public static boolean rootMateSeen;
++    private static final int[] reductionsOnPath = new int[200];
++    private static final TreeMap<String, Long> counts = new TreeMap<>();
++
++    private static final int MATE_RANGE = 100_000 - Searcher.MAX_PLY;
++
++    static void add(String key) {
++        if (on) counts.merge(String.format("i%02d ", iteration) + key, 1L, Long::sum);
++    }
++
++    static void iteration(int depth) {
++        iteration = depth;
++        pass = 0;
++    }
++
++    static void pass() {
++        pass++;
++        rootMateSeen = false;
++    }
++
++    static void node(int ply, int alpha, int beta, boolean quiescence) {
++        if (!on) return;
++        if (ply > 0 && ply < reductionsOnPath.length) reductionsOnPath[ply] = reductionsOnPath[ply - 1];
++        add("calls");
++        add("pass " + pass + " calls");
++        add((quiescence ? "q" : "ab") + " calls");
++        String window = alpha >= MATE_RANGE || beta >= MATE_RANGE ? "mate-positive"
++                : alpha <= -MATE_RANGE || beta <= -MATE_RANGE ? "mate-negative" : "ordinary";
++        add("window " + window);
++        add(rootMateSeen ? "after root mate" : "before root mate");
++        add(ply >= 11 ? "ply>=11" : "ply<11");
++        add("reductions on path " + Math.min(9, reductionsOnPath[Math.min(ply, reductionsOnPath.length - 1)]));
++    }
++
++    static void reduced(int ply) {
++        if (!on) return;
++        if (ply < reductionsOnPath.length) reductionsOnPath[ply]++;
++        add("iir reductions");
++    }
++
++    static boolean onLine(long hash) {
++        return on && iteration >= lineFromIteration && line.containsKey(hash);
++    }
++
++    public static void dump() {
++        counts.forEach((k, v) -> System.out.println("count\t" + k + "\t" + v));
++        counts.clear();
++    }
++}
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+index d475a93b..20c105c5 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -789,6 +789,8 @@ public class Searcher {
+         singularExtensionsApplied = 0;
+         iirReductions = 0;
+         searchStartNanos = System.nanoTime();
++        if (storedKeys != null) storedKeys.clear(); // [DEBUG-ply109] D1
++        d1Reductions = d1Evicted = 0;
+         transpositionTable.resetStats();
+         java.util.Arrays.fill(staticEvalStack, 0);
+ 
+@@ -814,6 +816,7 @@ public class Searcher {
+             Move bestMoveBeforeDepth = previousBestMove;
+ 
+             seldepth = 0;
++            Ply109Trace.iteration(depth); // [DEBUG-ply109]
+             int maxCheckExtensions = getMaxCheckExtensionsForDepth(depth);
+             List<Move> excludedMoves = new ArrayList<>();
+             boolean depthAborted = false;
+@@ -1263,6 +1266,7 @@ public class Searcher {
+         childDepth = Math.max(0, childDepth);
+ 
+         int rootMoveIndex = 0;
++        Ply109Trace.pass(); // [DEBUG-ply109]
+         for (Move move : moves) {
+             if ((nodeBudget != null && nodeBudget.isExhausted()) || shouldStopHard.getAsBoolean()) {
+                 timeStats.abortedRootMovesDone = rootMoveIndex;
+@@ -1277,6 +1281,7 @@ public class Searcher {
+             boolean fullWindowResearch = false;
+             int score;
+             if (rootMoveIndex == 0) {
++                expectedCutNode[1] = false; // [DEBUG-ply109] V1
+                 score = -alphaBeta(
+                     board,
+                     childDepth,
+@@ -1295,6 +1300,7 @@ public class Searcher {
+                     phase21FullDepthZeroWindowProbes++;
+                     if (beta - alpha > 1) phase21RootWideZeroWindowProbes++;
+                 }
++                expectedCutNode[1] = true; // [DEBUG-ply109] V1
+                 score = -alphaBeta(
+                         board,
+                         childDepth,
+@@ -1314,6 +1320,7 @@ public class Searcher {
+                         phase21RootFullWindowResearches++;
+                     }
+                     if (ACCT) acctRootReSearches++;
++                    expectedCutNode[1] = false; // [DEBUG-ply109] V1
+                     score = -alphaBeta(
+                             board,
+                             childDepth,
+@@ -1347,6 +1354,12 @@ public class Searcher {
+                 else phase21RootInsideWindow++;
+             }
+ 
++            if (Ply109Trace.on && score >= MATE_SCORE - MAX_PLY && !Ply109Trace.rootMateSeen) { // [DEBUG-ply109]
++                Ply109Trace.rootMateSeen = true;
++                System.out.println("trace i" + depth + " pass " + Ply109Trace.pass + " first root mate, move index "
++                        + (rootMoveIndex - 1) + " score " + score);
++            }
++
+             if (score > bestScore || bestMove == null) {
+                 bestScore = score;
+                 bestMove = move;
+@@ -1383,7 +1396,53 @@ public class Searcher {
+         return bestMove != null && score > rootAlpha && score < rootBeta && Math.abs(score) < TB_WIN_SCORE;
+     }
+ 
+-    private int alphaBeta(
++    // [DEBUG-ply109] research switches. VARIANT: 0 the rule as it is, 1 PV and expected cut nodes only, 2 history at
++    // the searched depth. MDP: mate distance pruning, a counterfactual for the cost claim only.
++    private static final int VARIANT = Integer.getInteger("trace.variant", 0);
++    private static final boolean MDP = Boolean.getBoolean("trace.mdp");
++    // Set by the parent immediately before each child search. Root children are at ply 1.
++    private final boolean[] expectedCutNode = new boolean[MAX_PLY + 2];
++
++    // D1 (-Dtrace.d1=true): how often the rule reduces a position that this search stored before and the table has lost.
++    private final java.util.HashSet<Long> storedKeys = Boolean.getBoolean("trace.d1") ? new java.util.HashSet<>() : null;
++    public long d1Reductions, d1Evicted;
++
++    private int alphaBeta( // [DEBUG-ply109] wrapper that prints the visits of the mating line
++            Board board,
++            int depth,
++            int ply,
++            int alpha,
++            int beta,
++            BooleanSupplier shouldStopHard,
++            boolean previousMoveWasNull,
++            int extensionsUsed,
++            int maxExtensions,
++            boolean inSingularitySearch
++    ) {
++        Ply109Trace.node(ply, alpha, beta, false);
++        long hash = board.getZobristHash();
++        if (Ply109Trace.on && Long.toHexString(hash).equals(System.getProperty("trace.key"))) { // [DEBUG-ply109]
++            System.out.println("key " + Long.toHexString(hash) + " i" + Ply109Trace.iteration + " ply " + ply + " fen "
++                    + board.toFen());
++        }
++        if (!Ply109Trace.onLine(hash)) {
++            return alphaBetaTraced(board, depth, ply, alpha, beta, shouldStopHard, previousMoveWasNull, extensionsUsed,
++                    maxExtensions, inSingularitySearch);
++        }
++        long data = transpositionTable.probeData(hash);
++        String entry = data == TranspositionTable.MISS ? "none" : "d" + TranspositionTable.depthOf(data) + " "
++                + TranspositionTable.boundOf(data) + " " + TranspositionTable.scoreOf(data)
++                + (TranspositionTable.bestMoveOf(data) == Move.NONE ? " no-move" : " move");
++        long reductions = iirReductions;
++        int result = alphaBetaTraced(board, depth, ply, alpha, beta, shouldStopHard, previousMoveWasNull,
++                extensionsUsed, maxExtensions, inSingularitySearch);
++        System.out.println("line i" + Ply109Trace.iteration + " pass " + Ply109Trace.pass + " at " + Ply109Trace.line.get(hash)
++                + " ply " + ply + " depth " + depth + " ext " + extensionsUsed + " window " + alpha + "," + beta
++                + " entry " + entry + " result " + result + " iirBelow " + (iirReductions - reductions));
++        return result;
++    }
++
++    private int alphaBetaTraced(
+             Board board,
+             int depth,
+             int ply,
+@@ -1451,6 +1510,14 @@ public class Searcher {
+             return boundaryScore(board, ply);
+         }
+ 
++        if (MDP) { // [DEBUG-ply109] D4
++            alpha = Math.max(alpha, -MATE_SCORE + ply);
++            beta = Math.min(beta, MATE_SCORE - ply - 1);
++            if (alpha >= beta) {
++                return alpha;
++            }
++        }
++
+         int effectiveDepth = depth;
+         boolean sideToMoveInCheck = board.isActiveColorInCheck();
+         int currentExtensionsUsed = extensionsUsed;
+@@ -1470,6 +1537,7 @@ public class Searcher {
+                 effectiveDepth = 1;
+                 currentExtensionsUsed++;
+                 matingThreatExtensionsApplied++;
++                Ply109Trace.add("mating-threat extensions"); // [DEBUG-ply109]
+             } else {
+                 if (ACCT) acctHorizonToQ++;
+                 return quiescence(board, alpha, beta, ply, 0, shouldStopHard);
+@@ -1543,11 +1611,18 @@ public class Searcher {
+                 sideToMoveInCheck, inSingularitySearch, improving && ply > 2, staticEval);
+         if (reverseFutilityScore != NO_REVERSE_FUTILITY_CUT) {
+             if (ACCT) acctRfpCuts++;
++            if (Ply109Trace.onLine(zobrist)) { // [DEBUG-ply109]
++                System.out.println("cut i" + Ply109Trace.iteration + " pass " + Ply109Trace.pass + " at "
++                        + Ply109Trace.line.get(zobrist) + " ply " + ply + " depth " + effectiveDepth + " by rfp, static "
++                        + staticEval + " beta " + beta);
++            }
+             return reverseFutilityScore;
+         }
+ 
+         if (canApplyRazoring(effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck, staticEval)
+-                && (razoringForEvaluator || NnueEvaluator.classicalOwns(board))) {
++                && (razoringForEvaluator || NnueEvaluator.classicalOwns(board))
++                && !(Ply109Trace.on && ("," + System.getProperty("trace.norazor", "") + ",") // [DEBUG-ply109] (c)
++                        .contains("," + Ply109Trace.line.get(zobrist) + ","))) {
+             if (ACCT) acctRazorQCalls++;
+             int qScore = quiescence(board, alpha, alpha + 1, ply, 0, shouldStopHard);
+             if (aborted) {
+@@ -1556,6 +1631,11 @@ public class Searcher {
+             }
+ 
+             if (qScore <= alpha) {
++                if (Ply109Trace.onLine(zobrist)) { // [DEBUG-ply109]
++                    System.out.println("cut i" + Ply109Trace.iteration + " pass " + Ply109Trace.pass + " at "
++                            + Ply109Trace.line.get(zobrist) + " ply " + ply + " depth " + effectiveDepth
++                            + " by razoring, static " + staticEval + " beta " + alpha);
++                }
+                 if (ACCT) acctRazorReturns++;
+                 if (instrumentationEnabled && !isPvNode) phase21NonPvRazoringReturns++;
+                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
+@@ -1571,6 +1651,7 @@ public class Searcher {
+             if (ACCT) acctNullMakes++;
+             Board.NullMoveState nullMoveState = board.makeNullMove();
+             evaluator.onMakeNull();
++            expectedCutNode[ply + 1] = false; // [DEBUG-ply109] V1
+             int nullScore = -alphaBeta(
+                     board,
+                 effectiveDepth - nullReduction - 1,
+@@ -1592,6 +1673,11 @@ public class Searcher {
+             }
+ 
+             if (nullScore >= beta) {
++                if (Ply109Trace.onLine(zobrist)) { // [DEBUG-ply109]
++                    System.out.println("cut i" + Ply109Trace.iteration + " pass " + Ply109Trace.pass + " at "
++                            + Ply109Trace.line.get(zobrist) + " ply " + ply + " depth " + effectiveDepth
++                            + " by null move, static " + staticEval + " beta " + beta);
++                }
+                 nullMoveCutoffs++;
+                 if (ACCT) acctNullCuts++;
+                 return beta;
+@@ -1601,10 +1687,19 @@ public class Searcher {
+         nodesVisited++;
+ 
+         int ttMoveInt = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
++        int historyDepth = depth; // [DEBUG-ply109] V2
+         if (canReduceWithoutTableMove(effectiveDepth, ttMoveInt, sideToMoveInCheck, inSingularitySearch,
+-                board.getHalfmoveClock())) {
++                board.getHalfmoveClock())
++                && (VARIANT != 1 || isPvNode || expectedCutNode[ply]) // [DEBUG-ply109] V1
++                && !Long.toHexString(zobrist).equals(System.getProperty("trace.noiir"))) { // [DEBUG-ply109] counterfactual (b)
+             effectiveDepth--;
++            if (VARIANT == 2) historyDepth--; // [DEBUG-ply109] V2
++            if (storedKeys != null) { // [DEBUG-ply109] D1
++                d1Reductions++;
++                if (storedKeys.contains(zobrist)) d1Evicted++;
++            }
+             iirReductions++;
++            Ply109Trace.reduced(ply); // [DEBUG-ply109]
+         }
+ 
+         int poolIdx = Math.min(ply, MOVE_LIST_POOL_SIZE - 1);
+@@ -1752,6 +1847,7 @@ public class Searcher {
+                     phase21ZeroWindowProbes++;
+                     if (isPvNode) phase21PvWideZeroWindowProbes++;
+                 }
++                expectedCutNode[ply + 1] = true; // [DEBUG-ply109] V1
+                 score = -alphaBeta(
+                         board,
+                         reducedDepth,
+@@ -1773,6 +1869,7 @@ public class Searcher {
+                         phase21FullDepthZeroWindowProbes++;
+                         if (isPvNode) phase21PvWideZeroWindowProbes++;
+                     }
++                    expectedCutNode[ply + 1] = !expectedCutNode[ply]; // [DEBUG-ply109] V1
+                     score = -alphaBeta(
+                             board,
+                             childDepth,
+@@ -1786,6 +1883,7 @@ public class Searcher {
+                             false
+                     );
+                     if (!aborted && isPvNode && score > alpha && score < beta) {
++                        expectedCutNode[ply + 1] = false; // [DEBUG-ply109] V1
+                         if (ACCT) acctReSearches++;
+                         if (instrumentationEnabled) {
+                             phase21FullWindowResearches++;
+@@ -1807,6 +1905,7 @@ public class Searcher {
+                     }
+                 }
+             } else if (moveIndex == 0) {
++                expectedCutNode[ply + 1] = !isPvNode && !expectedCutNode[ply]; // [DEBUG-ply109] V1
+                 score = -alphaBeta(
+                         board,
+                         childDepth,
+@@ -1825,6 +1924,7 @@ public class Searcher {
+                     phase21FullDepthZeroWindowProbes++;
+                     if (isPvNode) phase21PvWideZeroWindowProbes++;
+                 }
++                expectedCutNode[ply + 1] = !expectedCutNode[ply]; // [DEBUG-ply109] V1
+                 score = -alphaBeta(
+                         board,
+                         childDepth,
+@@ -1838,6 +1938,7 @@ public class Searcher {
+                         false
+                 );
+                 if (!aborted && isPvNode && score > alpha && score < beta) {
++                    expectedCutNode[ply + 1] = false; // [DEBUG-ply109] V1
+                     if (ACCT) acctReSearches++;
+                     if (instrumentationEnabled) {
+                         phase21FullWindowResearches++;
+@@ -1869,6 +1970,17 @@ public class Searcher {
+             board.unmakeMove();
+             moveIndex++;
+ 
++            // [DEBUG-ply109] how the watched position searches one of its moves
++            if (Ply109Trace.onLine(zobrist) && Move.from(move) == Integer.getInteger("trace.from", -1)
++                    && Move.to(move) == Integer.getInteger("trace.to", -1)) {
++                System.out.println("move i" + Ply109Trace.iteration + " pass " + Ply109Trace.pass + " at "
++                        + Ply109Trace.line.get(zobrist) + " ply " + ply + " nodeDepth " + depth + " searched "
++                        + effectiveDepth + " ttMove " + (ttMoveInt != Move.NONE) + " index " + (moveIndex - 1)
++                        + " lmr " + lmrMove + " reduction " + (lmrMove ? lmrReductions[Math.min(effectiveDepth, MAX_PLY - 1)]
++                        [Math.min(moveIndex, MAX_LEGAL_MOVES - 1)] + (improving ? 0 : 1) : 0) + " childDepth " + childDepth
++                        + " window " + alphaOrig + "," + beta + " score " + score);
++            }
++
+             if (aborted) {
+                 return bestScore == -INF ? alpha : bestScore;
+             }
+@@ -1895,9 +2007,9 @@ public class Searcher {
+                 if (moveOrderingEnabled && isQuietMove(board, move)) {
+                     storeKillerMove(ply, move);
+                     if (quietHistoryUpdatesEnabled) {
+-                        updateHistory(move, board, depth);
++                        updateHistory(move, board, historyDepth); // [DEBUG-ply109] V2
+                         for (int q = 0; q < quietsTriedCount; q++) {
+-                            quietHistory.penalize(board, quietsTriedAtPly[q], depth);
++                            quietHistory.penalize(board, quietsTriedAtPly[q], historyDepth);
+                         }
+                     }
+                 }
+@@ -1922,6 +2034,7 @@ public class Searcher {
+                 // shallower visit of the same position would take this score as a full-depth result. (#267)
+                 int searchedDepth = Math.min(effectiveDepth, MAX_SEARCH_PLY - ply);
+                 transpositionTable.store(zobrist, bestMove, searchedDepth, scoreToTT(bestScore, ply), bound);
++                if (storedKeys != null) storedKeys.add(zobrist); // [DEBUG-ply109] D1
+             }
+ 
+             // Update correction history: accumulate how much the search
+@@ -2198,6 +2311,7 @@ public class Searcher {
+             if (ACCT) acctSingularMakes++;
+             board.makeMove(move);
+             evaluator.onMake(board, move, board.lastCapturedPiece());
++            expectedCutNode[ply + 1] = !expectedCutNode[ply]; // [DEBUG-ply109] V1
+             int score = -alphaBeta(
+                     board,
+                     Math.max(0, reducedDepth - 1),
+@@ -2455,6 +2569,7 @@ public class Searcher {
+ 
+     private int quiescence(Board board, int alpha, int beta, int ply, int qPly, BooleanSupplier shouldStopHard) {
+         quiescenceNodes++;
++        Ply109Trace.node(ply, alpha, beta, true); // [DEBUG-ply109]
+ 
+         if (ply > seldepth) {
+             seldepth = ply;
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/TranspositionTable.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/TranspositionTable.java
+index 9d06cb77..5ef56b85 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/TranspositionTable.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/TranspositionTable.java
+@@ -268,10 +268,18 @@ public class TranspositionTable {
+         if (helperDiagnosticsEnabled) {
+             recordHelperActivity(true);
+         }
++        if (Long.toHexString(key).equals(System.getProperty("trace.drop"))) { // [DEBUG-ply109] counterfactual (a)
++            return;
++        }
+         int idx = indexFor(key);
+         long existingCheck = table.get(idx * 2);
+         long existingData  = table.get(idx * 2 + 1);
+         long existingKey   = existingCheck ^ existingData;
++        if (Ply109Trace.on && existingKey != 0L && existingKey != key && Ply109Trace.line.containsKey(existingKey)) { // [DEBUG-ply109]
++            System.out.println("evict i" + Ply109Trace.iteration + " pass " + Ply109Trace.pass + " line position "
++                    + Ply109Trace.line.get(existingKey) + " d" + ((existingData >>> 10) & 0xFF) + " by key "
++                    + Long.toHexString(key) + " d" + depth + " lineKey " + Long.toHexString(existingKey));
++        }
+         boolean replace;
+         if (existingKey == 0L || existingKey != key) {
+             replace = true;
+@@ -499,7 +507,17 @@ public class TranspositionTable {
+         }
+     }
+ 
++    // [DEBUG-ply109] -Dtrace.salt=N (N above 0) picks another, unrelated slot layout. It changes which positions share a
++    // slot and nothing else, so it measures how much a result owes to table collisions. Unset, the index is develop's.
++    private static final long SALT = Long.getLong("trace.salt", 0L) * 0x9E3779B97F4A7C15L;
++
+     private int indexFor(long key) {
++        if (SALT != 0L) {
++            long z = key ^ SALT;
++            z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
++            z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
++            return (int) (z ^ (z >>> 31)) & mask;
++        }
+         return (int) (key ^ (key >>> 32)) & mask;
+     }
+ 

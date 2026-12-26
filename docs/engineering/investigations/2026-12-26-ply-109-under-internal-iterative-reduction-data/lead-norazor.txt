@@ -1,0 +1,152 @@
+[0.001s][warning][perf,memops] Cannot use file /tmp/hsperfdata_coeusyk/1402328 because it is locked by another process (errno = 11)
+WARNING: Using incubator modules: jdk.incubator.vector
+root 8/5p2/2b1k3/7p/3b3P/6K1/8/8 b - - 3 55
+d=1  sel=3  score=960    calls=79         iter=79         pv=d4e5
+d=2  sel=4  score=995    calls=369        iter=290        pv=e6f5 g3h3
+d=3  sel=5  score=972    calls=991        iter=622        pv=e6f5 g3h3 f5f4
+d=4  sel=7  score=1006   calls=2081       iter=1090       pv=e6f5 g3h2 f5f4 h2h3
+d=5  sel=9  score=990    calls=4471       iter=2390       pv=e6f5 g3h2 f5f4 h2h3 f7f5
+d=6  sel=11 score=1051   calls=10217      iter=5746       pv=e6e5 g3h3 d4f2 h3h2 f2h4 h2h3
+d=7  sel=11 score=1088   calls=22277      iter=12060      pv=d4a7 g3h2 a7f2 h2h3 f7f5 h3h2 f2h4
+d=8  sel=13 score=1096   calls=50101      iter=27824      pv=e6f5 g3h2 f5f4 h2h3 d4f6 h3h2 f4g4 h2g1
+evict i9 pass 1 line position 6 d2 by key 2a0346b2dd40ed52 d2 lineKey 972687f017652c10
+d=9  sel=16 score=1108   calls=94835      iter=44734      pv=e6f5 g3h2 d4f2 h2h3 f5e5 h3h2 f2h4 h2g1 f7f5
+evict i10 pass 1 line position 6 d3 by key 2a0346b2dd40ed52 d3 lineKey 972687f017652c10
+d=10 sel=19 score=1562   calls=183702     iter=88867      pv=f7f5 g3f4 d4e5 f4e3 f5f4 e3e2 f4f3 e2e3 e5d4 e3d4 f3f2 d4c5 c6d5 c5d4 f2f1q
+trace i11 pass 3 first root mate, move index 1 score 99989
+evict i11 pass 3 line position 6 d5 by key 2a0346b2dd40ed52 d3 lineKey 972687f017652c10
+evict i11 pass 3 line position 6 d4 by key 2a0346b2dd40ed52 d3 lineKey 972687f017652c10
+evict i11 pass 3 line position 6 d1 by key 2a0346b2dd40ed52 d4 lineKey 972687f017652c10
+d=11 sel=19 score=99989  calls=3878798    iter=3695096    pv=e6e5 g3h3 e5f4 h3h2 f4f3 h2h3 f3f2 h3h2 d4e5 h2h3 c6d7
+result move=e6e5 score=99989 depth=11 calls=3878798 line=e6e5 g3h3 e5f4 h3h2 f4f3 h2h3 f3f2 h3h2 d4e5 h2h3 c6d7
+count	i01 ab calls	35
+count	i01 before root mate	79
+count	i01 calls	79
+count	i01 pass 1 calls	79
+count	i01 ply<11	79
+count	i01 q calls	44
+count	i01 reductions on path 0	79
+count	i01 window mate-negative	4
+count	i01 window mate-positive	3
+count	i01 window ordinary	72
+count	i02 ab calls	156
+count	i02 before root mate	290
+count	i02 calls	290
+count	i02 pass 1 calls	290
+count	i02 ply<11	290
+count	i02 q calls	134
+count	i02 reductions on path 0	290
+count	i02 window mate-negative	17
+count	i02 window mate-positive	10
+count	i02 window ordinary	263
+count	i03 ab calls	375
+count	i03 before root mate	622
+count	i03 calls	622
+count	i03 pass 1 calls	622
+count	i03 ply<11	622
+count	i03 q calls	247
+count	i03 reductions on path 0	622
+count	i03 window mate-positive	4
+count	i03 window ordinary	618
+count	i04 ab calls	763
+count	i04 before root mate	1090
+count	i04 calls	1090
+count	i04 pass 1 calls	9
+count	i04 pass 2 calls	1081
+count	i04 ply<11	1090
+count	i04 q calls	327
+count	i04 reductions on path 0	1090
+count	i04 window ordinary	1090
+count	i05 ab calls	1669
+count	i05 before root mate	2390
+count	i05 calls	2390
+count	i05 pass 1 calls	2390
+count	i05 ply<11	2390
+count	i05 q calls	721
+count	i05 reductions on path 0	2390
+count	i05 window ordinary	2390
+count	i06 ab calls	4147
+count	i06 before root mate	5746
+count	i06 calls	5746
+count	i06 iir reductions	10
+count	i06 pass 1 calls	22
+count	i06 pass 2 calls	229
+count	i06 pass 3 calls	5495
+count	i06 ply<11	5744
+count	i06 ply>=11	2
+count	i06 q calls	1599
+count	i06 reductions on path 0	5404
+count	i06 reductions on path 1	342
+count	i06 window mate-negative	12
+count	i06 window mate-positive	22
+count	i06 window ordinary	5712
+count	i07 ab calls	8801
+count	i07 before root mate	12060
+count	i07 calls	12060
+count	i07 iir reductions	18
+count	i07 pass 1 calls	719
+count	i07 pass 2 calls	11341
+count	i07 ply<11	12016
+count	i07 ply>=11	44
+count	i07 q calls	3259
+count	i07 reductions on path 0	11677
+count	i07 reductions on path 1	383
+count	i07 window ordinary	12060
+count	i08 ab calls	20723
+count	i08 before root mate	27824
+count	i08 calls	27824
+count	i08 iir reductions	42
+count	i08 pass 1 calls	27824
+count	i08 ply<11	26486
+count	i08 ply>=11	1338
+count	i08 q calls	7101
+count	i08 reductions on path 0	26665
+count	i08 reductions on path 1	1159
+count	i08 window ordinary	27824
+count	i09 ab calls	34066
+count	i09 before root mate	44734
+count	i09 calls	44734
+count	i09 iir reductions	63
+count	i09 pass 1 calls	44734
+count	i09 ply<11	38813
+count	i09 ply>=11	5921
+count	i09 q calls	10668
+count	i09 reductions on path 0	43380
+count	i09 reductions on path 1	1310
+count	i09 reductions on path 2	44
+count	i09 window ordinary	44734
+count	i10 ab calls	66128
+count	i10 before root mate	88867
+count	i10 calls	88867
+count	i10 iir reductions	271
+count	i10 mating-threat extensions	61
+count	i10 pass 1 calls	66523
+count	i10 pass 2 calls	4219
+count	i10 pass 3 calls	18125
+count	i10 ply<11	64720
+count	i10 ply>=11	24147
+count	i10 q calls	22739
+count	i10 reductions on path 0	82158
+count	i10 reductions on path 1	6001
+count	i10 reductions on path 2	708
+count	i10 window mate-negative	2699
+count	i10 window mate-positive	110
+count	i10 window ordinary	86058
+count	i11 ab calls	2016091
+count	i11 after root mate	3462835
+count	i11 before root mate	232261
+count	i11 calls	3695096
+count	i11 iir reductions	447
+count	i11 mating-threat extensions	88027
+count	i11 pass 1 calls	4068
+count	i11 pass 2 calls	2618
+count	i11 pass 3 calls	3688410
+count	i11 ply<11	544231
+count	i11 ply>=11	3150865
+count	i11 q calls	1679005
+count	i11 reductions on path 0	3121502
+count	i11 reductions on path 1	512030
+count	i11 reductions on path 2	61564
+count	i11 window mate-negative	3523082
+count	i11 window mate-positive	149955
+count	i11 window ordinary	22059

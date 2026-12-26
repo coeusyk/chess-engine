@@ -1,0 +1,2 @@
+salt=0 off=- plyfen:109 h=64 c=50 depth=10 calls=2575338 mate=6 move=e6f5 score=99989 line=mates
+salt=0 off=- plyfen:109 h=64 c=50 depth=10 calls=2575120 mate=6 move=e6f5 score=99989 line=mates

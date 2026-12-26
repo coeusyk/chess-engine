@@ -1,0 +1,65 @@
+[
+ {
+  "position": "root",
+  "fen": "8/5p2/2b1k3/7p/3b3P/6K1/8/8 b - - 3 55",
+  "black_mate": 6,
+  "black_cp": null,
+  "depth": 40,
+  "repetition2": false,
+  "halfmove_clock": 3
+ },
+ {
+  "position": "after d4e5",
+  "fen": "8/5p2/2b1k3/4b2p/7P/6K1/8/8 w - - 4 56",
+  "black_mate": 12,
+  "black_cp": null,
+  "depth": 40,
+  "repetition2": false,
+  "halfmove_clock": 4
+ },
+ {
+  "position": "after e6f5",
+  "fen": "8/5p2/2b5/5k1p/3b3P/6K1/8/8 w - - 4 56",
+  "black_mate": 5,
+  "black_cp": null,
+  "depth": 40,
+  "repetition2": false,
+  "halfmove_clock": 4
+ },
+ {
+  "position": "after e6e5",
+  "fen": "8/5p2/2b5/4k2p/3b3P/6K1/8/8 w - - 4 56",
+  "black_mate": 5,
+  "black_cp": null,
+  "depth": 40,
+  "repetition2": false,
+  "halfmove_clock": 4
+ },
+ {
+  "position": "after d4a7",
+  "fen": "8/b4p2/2b1k3/7p/7P/6K1/8/8 w - - 4 56",
+  "black_mate": 7,
+  "black_cp": null,
+  "depth": 40,
+  "repetition2": false,
+  "halfmove_clock": 4
+ },
+ {
+  "position": "after f7f5",
+  "fen": "8/8/2b1k3/5p1p/3b3P/6K1/8/8 w - - 0 56",
+  "black_mate": 7,
+  "black_cp": null,
+  "depth": 40,
+  "repetition2": false,
+  "halfmove_clock": 0
+ },
+ {
+  "position": "after e6f6",
+  "fen": "8/5p2/2b2k2/7p/3b3P/6K1/8/8 w - - 4 56",
+  "black_mate": 7,
+  "black_cp": null,
+  "depth": 40,
+  "repetition2": true,
+  "halfmove_clock": 4
+ }
+]

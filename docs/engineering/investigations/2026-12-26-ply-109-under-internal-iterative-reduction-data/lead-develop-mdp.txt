@@ -1,0 +1,121 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+root 8/5p2/2b1k3/7p/3b3P/6K1/8/8 b - - 3 55
+d=1  sel=3  score=960    calls=79         iter=79         pv=d4e5
+d=2  sel=4  score=995    calls=369        iter=290        pv=e6f5 g3h3
+d=3  sel=5  score=972    calls=991        iter=622        pv=e6f5 g3h3 f5f4
+d=4  sel=7  score=1006   calls=2081       iter=1090       pv=e6f5 g3h2 f5f4 h2h3
+d=5  sel=9  score=990    calls=4471       iter=2390       pv=e6f5 g3h2 f5f4 h2h3 f7f5
+d=6  sel=11 score=1051   calls=10740      iter=6269       pv=e6e5 g3h3 d4f2 h3h2 f2h4 h2h3
+d=7  sel=11 score=1088   calls=23114      iter=12374      pv=d4a7 g3h2 a7f2 h2h3 f7f5 h3h2 f2h4
+d=8  sel=13 score=1130   calls=51579      iter=28465      pv=e6e5 g3h3 d4f2 h3h2 f7f5 h2h3 f5f4 h3h2
+evict i9 pass 1 line position 6 d3 by key 2a0346b2dd40ed52 d2 lineKey 972687f017652c10
+d=9  sel=15 score=1130   calls=102417     iter=50838      pv=e6e5 g3h3 d4f2 h3h2 f7f5 h2h3 f5f4 h3h2 f2h4
+trace i10 pass 1 first root mate, move index 0 score 99989
+trace i10 pass 2 first root mate, move index 0 score 99989
+trace i10 pass 3 first root mate, move index 0 score 99989
+evict i10 pass 3 line position 6 d5 by key 2a0346b2dd40ed52 d3 lineKey 972687f017652c10
+d=10 sel=15 score=99989  calls=1147467    iter=1045050    pv=e6e5 g3h3 e5f4 h3h2 f4f3 h2h3 f3f2 h3h2 d4e5 h2h3 c6d7
+result move=e6e5 score=99989 depth=10 calls=1147467 line=e6e5 g3h3 e5f4 h3h2 f4f3 h2h3 f3f2 h3h2 d4e5 h2h3 c6d7
+count	i01 ab calls	35
+count	i01 before root mate	79
+count	i01 calls	79
+count	i01 pass 1 calls	79
+count	i01 ply<11	79
+count	i01 q calls	44
+count	i01 reductions on path 0	79
+count	i01 window mate-negative	4
+count	i01 window mate-positive	3
+count	i01 window ordinary	72
+count	i02 ab calls	156
+count	i02 before root mate	290
+count	i02 calls	290
+count	i02 pass 1 calls	290
+count	i02 ply<11	290
+count	i02 q calls	134
+count	i02 reductions on path 0	290
+count	i02 window mate-negative	17
+count	i02 window mate-positive	10
+count	i02 window ordinary	263
+count	i03 ab calls	375
+count	i03 before root mate	622
+count	i03 calls	622
+count	i03 pass 1 calls	622
+count	i03 ply<11	622
+count	i03 q calls	247
+count	i03 reductions on path 0	622
+count	i03 window mate-positive	4
+count	i03 window ordinary	618
+count	i04 ab calls	763
+count	i04 before root mate	1090
+count	i04 calls	1090
+count	i04 pass 1 calls	9
+count	i04 pass 2 calls	1081
+count	i04 ply<11	1090
+count	i04 q calls	327
+count	i04 reductions on path 0	1090
+count	i04 window ordinary	1090
+count	i05 ab calls	1669
+count	i05 before root mate	2390
+count	i05 calls	2390
+count	i05 pass 1 calls	2390
+count	i05 ply<11	2390
+count	i05 q calls	721
+count	i05 reductions on path 0	2390
+count	i05 window ordinary	2390
+count	i06 ab calls	4520
+count	i06 before root mate	6269
+count	i06 calls	6269
+count	i06 pass 1 calls	22
+count	i06 pass 2 calls	229
+count	i06 pass 3 calls	6018
+count	i06 ply<11	6266
+count	i06 ply>=11	3
+count	i06 q calls	1749
+count	i06 reductions on path 0	6269
+count	i06 window mate-negative	8
+count	i06 window mate-positive	16
+count	i06 window ordinary	6245
+count	i07 ab calls	9061
+count	i07 before root mate	12374
+count	i07 calls	12374
+count	i07 pass 1 calls	756
+count	i07 pass 2 calls	11618
+count	i07 ply<11	12324
+count	i07 ply>=11	50
+count	i07 q calls	3313
+count	i07 reductions on path 0	12374
+count	i07 window ordinary	12374
+count	i08 ab calls	21301
+count	i08 before root mate	28465
+count	i08 calls	28465
+count	i08 pass 1 calls	2779
+count	i08 pass 2 calls	25686
+count	i08 ply<11	27298
+count	i08 ply>=11	1167
+count	i08 q calls	7164
+count	i08 reductions on path 0	28465
+count	i08 window ordinary	28465
+count	i09 ab calls	38493
+count	i09 before root mate	50838
+count	i09 calls	50838
+count	i09 pass 1 calls	50838
+count	i09 ply<11	43728
+count	i09 ply>=11	7110
+count	i09 q calls	12345
+count	i09 reductions on path 0	50838
+count	i09 window ordinary	50838
+count	i10 ab calls	631521
+count	i10 after root mate	1030597
+count	i10 before root mate	14453
+count	i10 calls	1045050
+count	i10 mating-threat extensions	18124
+count	i10 pass 1 calls	5030
+count	i10 pass 2 calls	83
+count	i10 pass 3 calls	1039937
+count	i10 ply<11	1043287
+count	i10 ply>=11	1763
+count	i10 q calls	413529
+count	i10 reductions on path 0	1045050
+count	i10 window mate-negative	954582
+count	i10 window mate-positive	85411
+count	i10 window ordinary	5057

@@ -1,0 +1,16 @@
+middle40.fens depth=12 hash=16 eval=classical v=0 salt=0 positions=40 reductions=72516 evicted=2587 share=3.567%
+middle40.fens depth=12 hash=16 eval=nnue v=0 salt=0 positions=40 reductions=71688 evicted=3202 share=4.467%
+bench31.fens depth=13 hash=16 eval=nnue v=0 salt=0 positions=31 reductions=90273 evicted=6712 share=7.435%
+bench31.fens depth=13 hash=16 eval=classical v=0 salt=0 positions=31 reductions=92933 evicted=6545 share=7.043%
+middle40.fens depth=12 hash=16 eval=classical v=1 salt=0 positions=40 reductions=42716 evicted=1408 share=3.296%
+middle40.fens depth=12 hash=16 eval=nnue v=1 salt=0 positions=40 reductions=50780 evicted=1854 share=3.651%
+bench31.fens depth=13 hash=16 eval=classical v=1 salt=0 positions=31 reductions=58109 evicted=3601 share=6.197%
+bench31.fens depth=13 hash=16 eval=nnue v=1 salt=0 positions=31 reductions=67407 evicted=4339 share=6.437%
+middle40.fens depth=12 hash=64 eval=classical v=0 salt=0 positions=40 reductions=76830 evicted=746 share=0.971%
+bench31.fens depth=13 hash=64 eval=classical v=0 salt=0 positions=31 reductions=86886 evicted=1835 share=2.112%
+middle40.fens depth=12 hash=64 eval=nnue v=0 salt=0 positions=40 reductions=71110 evicted=913 share=1.284%
+bench31.fens depth=13 hash=64 eval=nnue v=0 salt=0 positions=31 reductions=89454 evicted=2213 share=2.474%
+middle40.fens depth=12 hash=64 eval=classical v=1 salt=0 positions=40 reductions=42158 evicted=353 share=0.837%
+bench31.fens depth=13 hash=64 eval=classical v=1 salt=0 positions=31 reductions=52939 evicted=888 share=1.677%
+bench31.fens depth=13 hash=64 eval=nnue v=1 salt=0 positions=31 reductions=59838 evicted=1097 share=1.833%
+middle40.fens depth=12 hash=64 eval=nnue v=1 salt=0 positions=40 reductions=50928 evicted=534 share=1.049%

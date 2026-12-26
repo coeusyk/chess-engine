@@ -1,0 +1,14 @@
+salt=0 off=iir v=0 fen:r4rkB/5p1p/8/p7/1q4R1/8/5P1P/6K1_b_-_-_0_1 h=64 c=0 depth=8 calls=946946 mate=5 move=b4g4 score=99991 line=mates
+salt=0 off=iir v=0 fen:5k2/8/P2KBP2/1P4P1/4b3/8/8/8_w_-_-_0_1 h=64 c=0 depth=7 calls=269216 mate=5 move=a6a7 score=99991 line=mates
+salt=0 off=iir v=0 fen:Q4KQ1/8/8/1P6/8/4k3/8/8_w_-_-_0_1 h=64 c=0 depth=5 calls=74650 mate=4 move=g8g5 score=99993 line=mates
+salt=0 off=iir v=0 fen:R4K1k/ppp3pp/3p4/2p2NP1/2b1rPN1/4P2R/PP1P2rP/8_w_-_-_0_1 h=64 c=0 depth=7 calls=503446 mate=6 move=g5g6 score=99989 line=no
+salt=0 off=iir v=0 fen:1Q6/8/4K3/5p1p/5P2/6P1/k7/8_w_-_-_0_1 h=64 c=0 depth=8 calls=570119 mate=4 move=e6d5 score=99993 line=mates
+salt=0 off=iir v=0 fen:8/1k6/8/2K5/2R5/7P/P5P1/8_w_-_-_0_1 h=64 c=0 depth=8 calls=451290 mate=5 move=c5b5 score=99991 line=mates
+salt=0 off=iir v=0 fen:8/1r6/2K5/8/5k2/1p6/8/8_b_-_-_0_1 h=64 c=0 depth=9 calls=639522 mate=6 move=b7h7 score=99989 line=mates
+salt=0 off=- v=0 fen:r4rkB/5p1p/8/p7/1q4R1/8/5P1P/6K1_b_-_-_0_1 h=64 c=0 depth=8 calls=1033049 mate=5 move=b4g4 score=99991 line=mates
+salt=0 off=- v=0 fen:5k2/8/P2KBP2/1P4P1/4b3/8/8/8_w_-_-_0_1 h=64 c=0 depth=9 calls=1272541 mate=5 move=a6a7 score=99991 line=mates
+salt=0 off=- v=0 fen:Q4KQ1/8/8/1P6/8/4k3/8/8_w_-_-_0_1 h=64 c=0 depth=6 calls=2899854 mate=3 move=g8g2 score=99995 line=mates
+salt=0 off=- v=0 fen:R4K1k/ppp3pp/3p4/2p2NP1/2b1rPN1/4P2R/PP1P2rP/8_w_-_-_0_1 h=64 c=0 depth=10 calls=3510659 mate=5 move=g5g6 score=99991 line=mates
+salt=0 off=- v=0 fen:1Q6/8/4K3/5p1p/5P2/6P1/k7/8_w_-_-_0_1 h=64 c=0 depth=10 calls=1872800 mate=4 move=e6d5 score=99993 line=mates
+salt=0 off=- v=0 fen:8/1k6/8/2K5/2R5/7P/P5P1/8_w_-_-_0_1 h=64 c=0 depth=10 calls=1627881 mate=5 move=c5b5 score=99991 line=mates
+salt=0 off=- v=0 fen:8/1r6/2K5/8/5k2/1p6/8/8_b_-_-_0_1 h=64 c=0 depth=10 calls=6454205 mate=6 move=b7g7 score=99989 line=mates
