@@ -440,7 +440,7 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 
 ### [2026-12-26] Internal iterative reduction at PV and expected cut nodes is built, unplayed, and held by one test in CI
 
-**Correction of the same day:** the entry below was written before CI ran. `UciGoMateTest` fails there: with Classical the rule finds a mate in 3 at depth 11 where develop needs depth 9, with about twelve times the nodes, and the search is then too slow for the 30 seconds of the test. It happens at every table size tried. The test is unchanged, the registration is on hold, and the decision is the owner's.
+**Correction of the same day:** the entry below was written before CI ran. `UciGoMateTest` fails there: with Classical the rule finds a mate in 3 at depth 11 where develop needs depth 9, with about twelve times the nodes, and the search is then too slow for the 30 seconds of the test. It happens at every table size tried. The test is unchanged. The owner keeps the candidate and its registration on hold: no longer time limit, no weaker assertion and no further variant, and a new look only after the match of #588.
 
 **Built:** a node of depth 4 or more without a table move is searched one ply shallower when it is a PV node or an expected cut node (`-Dvex.off=iir`, `57112b8b`). `alphaBeta` receives the expected node type from its parent. `NodeTypeReductionTest` checks it for every kind of child search.
 

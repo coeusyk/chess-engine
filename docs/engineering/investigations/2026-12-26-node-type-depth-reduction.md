@@ -125,7 +125,7 @@ Allocation was measured in one JVM with Classical (`alloc.txt`). Over 36 short s
 - **The screen did not hold this position.** It would have been a newly missed mate in 3 at 1,000,000 nodes there. It is found well below 10,000,000 nodes, so C5 still holds, but the statement that no mate in 3 is newly missed is true of the screen only.
 - **The late quiet rule of #588 does not show it.** It finds this mate at depth 9 like develop.
 
-The test is unchanged. Whether its time limit may grow, since it states no expectation on speed, or whether the delay counts against the rule, is the owner's decision.
+**Decision of the owner, 2026-12-26:** the candidate stays on hold. The time limit does not grow, the assertion is not weakened, and no further variant is built. Twelve times the nodes for a mate in 3 is a substantive concern about the search, although the right mate is found in the end. The rule is looked at again only after the match of the late quiet candidate (#588).
 
 ## Builds for native timing
 
@@ -142,7 +142,7 @@ Both are in the evidence folder `vex-nnue-work/qualification-20261226/nodetype/`
 
 ## Proposed match registration
 
-**Not authorized, and on hold until the failure in CI is decided. No game was played.** The match follows the gain test of [search development](../search-development.md) and starts only after the owner approves it by name.
+**Not authorized, and on hold with the candidate. No game was played.** The match follows the gain test of [search development](../search-development.md) and starts only after the owner approves it by name.
 
 | Item | Value |
 |---|---|
