@@ -438,7 +438,9 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
 
-### [2026-12-26] Internal iterative reduction at PV and expected cut nodes is built and qualified, unplayed
+### [2026-12-26] Internal iterative reduction at PV and expected cut nodes is built, unplayed, and held by one test in CI
+
+**Correction of the same day:** the entry below was written before CI ran. `UciGoMateTest` fails there: with Classical the rule finds a mate in 3 at depth 11 where develop needs depth 9, with about twelve times the nodes, and the search is then too slow for the 30 seconds of the test. It happens at every table size tried. The test is unchanged, the registration is on hold, and the decision is the owner's.
 
 **Built:** a node of depth 4 or more without a table move is searched one ply shallower when it is a PV node or an expected cut node (`-Dvex.off=iir`, `57112b8b`). `alphaBeta` receives the expected node type from its parent. `NodeTypeReductionTest` checks it for every kind of child search.
 

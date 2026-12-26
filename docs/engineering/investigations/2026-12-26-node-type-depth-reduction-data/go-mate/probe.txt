@@ -1,0 +1,8 @@
+case 1 | develop | first longer mate at depth 5 | [(5, 'mate3', 3640, 0.4), (6, 'mate3', 214351, 1.7), (7, 'mate3', 697794, 3.1)]
+case 1 | node type | first longer mate at depth 5 | [(5, 'mate3', 3101, 0.4), (6, 'mate3', 159254, 1.3), (7, 'mate3', 656061, 2.7)]
+case 1 | node type, key off | first longer mate at depth 5 | [(5, 'mate3', 3640, 0.4), (6, 'mate3', 214351, 1.7), (7, 'mate3', 697794, 2.9)]
+case 1 | late quiet | first longer mate at depth 5 | [(5, 'mate3', 2215, 0.4), (6, 'mate3', 214456, 1.7), (7, 'mate3', 696544, 2.9)]
+case 2 | develop | first longer mate at depth 9 | [(9, 'mate3', 135662, 0.8), (10, 'mate3', 921725, 2.6), (11, 'mate3', 2678952, 5.7)]
+case 2 | node type | first longer mate at depth 11 | [(11, 'mate3', 1569388, 3.5), (12, 'mate3', 5311002, 10.3), (13, 'mate3', 11771821, 23.1)]
+case 2 | node type, key off | first longer mate at depth 9 | [(9, 'mate3', 135662, 0.7), (10, 'mate3', 921725, 2.8), (11, 'mate3', 2678952, 6.6)]
+case 2 | late quiet | first longer mate at depth 9 | [(9, 'mate3', 112968, 0.9), (10, 'mate3', 874521, 3.1), (11, 'mate3', 2588446, 6.7)]

@@ -6,7 +6,7 @@ Nothing here measures playing strength. No game was played and no timing was tak
 
 ## Verdict
 
-All seven criteria hold. The rule is built and qualified, and it is unplayed. A match is proposed below and is not authorized.
+**Update of 2026-12-26: criterion C2 does not hold in CI, and the registration below is on hold.** `UciGoMateTest` fails there on one position ([section](#the-go-mate-failure-in-ci)). The other six criteria hold. The rule is built and unplayed.
 
 The known mates found at 1,000,000 nodes rise from 729 to 757 with Classical and from 769 to 795 with Empyrean I. One mate in 5 that develop reports as a mate in 6 is still missed at 10,000,000 nodes with Classical. An independent review found no defect in the engine code, and its findings on the tests and the registration are taken in below. Native time to depth is open.
 
@@ -33,7 +33,7 @@ The restriction was first picked with the ply 109 case in view, since the node t
 | | Criterion, fixed before the build | Result |
 |---|---|---|
 | C1 | Key off gives develop's lines on the 31 bench positions, both evaluators | Holds: 31 of 31 with each, same node totals |
-| C2 | No suite failure other than tree shape pins | Holds: engine-core 1,069 tests with 0 failures and 6 skipped, engine-uci 176 with 0 failures and 9 skipped, search-regression 3 of 3 |
+| C2 | No suite failure other than tree shape pins | **Does not hold in CI.** On the development host: engine-core 1,069 tests with 0 failures and 6 skipped, engine-uci 176 with 0 failures and 9 skipped, search-regression 3 of 3. In CI one test of `UciGoMateTest` runs out of its 30 seconds, see below |
 | C3 | The ply 109 test class and every mate assertion unchanged and passing | Holds: `MateTtRepetitionRegressionTest` is byte for byte develop's and passes 5 of 5 |
 | C4 | Known mates: gained at least lost, each evaluator | Holds: 32 gained and 4 lost with Classical, 35 and 9 with Empyrean I |
 | C5 | No illegal move, error or false mate, and no mate in 3 or less that stays missed | Holds: none. No mate in 3 or less was newly missed even at 1,000,000 nodes |
@@ -111,6 +111,22 @@ Fewer nodes to the same depth number is less work behind that number, and it is 
 
 Allocation was measured in one JVM with Classical (`alloc.txt`). Over 36 short searches it is 14.76 bytes per reported node for develop and 15.37 for the candidate (4 percent more, mostly setup per search spread over fewer nodes). Over one search to depth 16 it is 2.39 and 2.34. The live heap grows by 83,096 and 82,968 bytes across that search. The two searches to depth 16 are of very different size, 15,253,516 reported nodes for develop and 2,058,849 for the candidate, so these two pairs of figures compare different amounts of work. The diff adds no allocation in the search.
 
+## The go mate failure in CI
+
+`UciGoMateTest.goMateKeepsSearchingWhenOnlyALongerMateExists` sends `go mate 2` where only a mate in 3 exists, and waits at most 30 seconds for the search to go two depths past the first mate it finds. With the rule the second position does not get there in time on the CI machine. It passes on the development host, close to the limit (`go-mate/`).
+
+| `1N3B2/5p2/2R2p2/1p1kpp2/1P2rp2/2P1pB2/2P1P1K1/8 w`, Classical, Hash 64 | Develop | Rule |
+|---|---|---|
+| First mate in 3 | depth 9, 135,662 nodes | depth 11, 1,569,388 nodes |
+| Two depths later | 2,678,952 nodes, 5.7 s | 11,771,821 nodes, 23.1 s |
+
+- **The behaviour under test is right.** The search goes on after the longer mate and claims no shorter one. What fails is the time it needs.
+- **It is no accident of one table layout.** With Classical the rule finds a mate later at each of five table sizes (1 to 256 MB), by one to three depths and with 4 to 36 times the nodes. With Empyrean I both builds find a mate at depth 8, where develop reports the mate in 3 and the rule first a mate in 6.
+- **The screen did not hold this position.** It would have been a newly missed mate in 3 at 1,000,000 nodes there. It is found well below 10,000,000 nodes, so C5 still holds, but the statement that no mate in 3 is newly missed is true of the screen only.
+- **The late quiet rule of #588 does not show it.** It finds this mate at depth 9 like develop.
+
+The test is unchanged. Whether its time limit may grow, since it states no expectation on speed, or whether the delay counts against the rule, is the owner's decision.
+
 ## Builds for native timing
 
 These are the builds of the parity runs and the screen, from before develop `63c497ad` was merged into the branch. They are not the match jars.
@@ -126,7 +142,7 @@ Both are in the evidence folder `vex-nnue-work/qualification-20261226/nodetype/`
 
 ## Proposed match registration
 
-**Not authorized. No game was played.** The match follows the gain test of [search development](../search-development.md) and starts only after the owner approves it by name.
+**Not authorized, and on hold until the failure in CI is decided. No game was played.** The match follows the gain test of [search development](../search-development.md) and starts only after the owner approves it by name.
 
 | Item | Value |
 |---|---|
