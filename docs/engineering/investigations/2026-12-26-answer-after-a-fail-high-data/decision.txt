@@ -1,0 +1,17 @@
+cuts in the case 2243, moves differ 671, at or below 333333 calls 658, of those with an exact third move today 44
+classical: positions for m 77, for today's move 21, tied 17, mean loss m minus today -27.43 cp
+nnue: positions for m 184, for today's move 76, tied 104, mean loss m minus today -31.92 cp
+pooled: 261 for m, 97 for today, 121 tied, one sided sign test p = 8.627e-19, mean loss m minus today -30.84 cp
+reference against cut: mean depth of the cut iteration 8.2, of the reference 12.5; budget ratio at least 3.0
+sample A alone: 2 for m, 2 for today, p = 0.6875
+sample B alone: 261 for m, 97 for today, p = 8.627e-19
+per cut (not independent): m is the reference move in 55.9%, today's move in 19.1%
+own clock: 412 of 2956 positions cut by the hard limit, 44 beyond the logs, 17 in the case with another move
+frequency, weighted by game length: 0.55 per 100 moves, 0.33 per engine and game
+  classical: 0.16 per 100 moves; hard limit reached 11.5% simulated, 22.2% in the match, scaled 0.31 (reported only)
+  nnue: 0.73 per 100 moves; hard limit reached 15.2% simulated, 27.3% in the match, scaled 1.32 (reported only)
+  holds  sign test p below 0.05
+  holds  more positions for m with each evaluator
+  holds  mean loss not worse
+  holds  frequency at least 0.3 per 100 moves
+DECISION: BUILD

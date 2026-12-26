@@ -437,3 +437,24 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - All 78,729 distinct mate claims up to 6 plies without a skipped move below them are true.
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
+
+### [2026-12-26] The answer after a fail high: studied, built on a branch, not played
+
+**Built:** on `feat/answer-after-fail-high`, a cut iteration plays a root move that failed high in an earlier pass of the same depth and was not searched to the end again. It goes ahead of the previous depth's move and of an exact score of another move in the cut pass, and not when its score is a mate or tablebase score. The score is reported as a lower bound in UCI and in the REST stream. `-Dvex.failhighanswer=off` restores develop. The record is `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`, with the study's tables and the replay table.
+
+**Decisions Made:**
+
+- **The rule was taken from an offline study with a registered decision rule**, and no filter or parameter was added to it in the build.
+- **The key is a property of its own**, as for the partial root result. A new `vex.off` key would have required changing three existing tests, which pin the key set and require each key to change a fixed depth tree.
+- **A move that already is today's answer is reported as a lower bound too.** The studied rule does not single that case out. It is 62 of 1,200 other cuts and changes the printed score only.
+- **Open, for the owner:** whether #356, which forbids playing a bound from an aborted iteration, covers this rule, and whether to run the proposed 2,000-game screen.
+
+**Broke / Fixed:** no existing test changed. The first replay run hung because the harness passed the new property to the develop jar, which refused it in every worker thread while the threads stayed alive. The harness now exits on a failed search.
+
+**Measurements:** develop `722c336a`, WSL2, no timing.
+
+- Study: 658 cuts in 479 positions, the failing move agrees with the full search in 261 positions and today's move in 97, static loss lower by 31 cp, 0.55 changed moves per 100 (0.16 with Classical, 0.73 with Empyrean I).
+- Replay: the candidate plays the failing move on 658 of 658 study cuts and develop's move on 1,200 of 1,200 other cuts. Key off equals develop on all.
+- Fixed depth: 142 of 142 searches give develop's lines with the key on and off.
+- Known mates at 1,000,000 nodes: 730 to 730 with Classical, 771 to 771 with Empyrean I, none lost or gained.
+- Suites: engine-core 1,062 tests, engine-uci 178 and chess-engine-api 46, no failure.
