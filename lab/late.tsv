@@ -1,0 +1,145 @@
+mid-20	r1bqk2r/1p2bpp1/p3p2p/2p1n3/8/2P2B2/P1PP1NPP/R1BQ1RK1 w kq - 0 1	quiet	a1b1	a1b1 e8g8 d2d3 e5g6 c1e3 a8b8 g2g3 d8c7 d3d4	classical	quiet	b1aaf6df51cd1278	0
+mid-18	rnb1k3/3p2b1/p3Pn2/q1p2p2/2p2Bp1/2N5/PPQ1PPP1/2K1RBNr w q - 0 1	quiet	e2e4	e2e4 h1g1 e4f5 b8c6 e6d7 e8d7 c2e2 d7d8 e1d1	classical	quiet	b0f3c54988e55928	0
+mid-31	q4k2/1bp1b3/4p1p1/1B1p1pPp/p2P1B2/P4NP1/2Q2P2/6K1 b - - 0 1	quiet	c7c6	c7c6 b5a4 f8g7 c2e2 a8c8 e2b2 b7a6 f3e5 c8b7	nnue	quiet	faabf3bd92b22e64	0
+mates-294	2k5/4b3/4p3/1K1pP1p1/1P1P2P1/2P5/1q1B4/4Q3 b - - 0 1	mate	-	c8b7 d2g5 b2a2 e1a1 a2a1 g5e7 a1a6 b5c5 a6b6	nnue	A	09faebf60c13e676	1
+mates-927	5b1r/1k1npppp/npb5/8/5B2/4K2P/PPP3q1/8 b - - 0 1	mate	-	e7e5 f4e5 d7e5 b2b4 e5f3 e3d3 g2d2 d3c4 d2c2	classical	A	1188b466b2ee360d	0
+mid-23	r5k1/1p2bppp/8/q7/Pp1r4/1PnBpP1P/1Q4P1/2R2RK1 w - - 0 1	quiet	d3b5	d3b5 a8d8 g1h1 d4d2 c1c2 a5c7 f3f4 e7f6 b2c1	nnue	quiet	ac115c046d472bbf	1
+mid-22	r5k1/pp3pq1/1b1Np1pp/8/2B2P2/4nRP1/PP5P/1Q5K w - - 0 1	quiet	c4b3	c4b3 a8d8 d6f7 g7f7 b1e4 f7f6 f3e3 b6e3 e4e3	nnue	quiet	6ecc022c97073d47	1
+mates-927	5b1r/1k1npppp/npb5/8/5B2/4K2P/PPP3q1/8 b - - 0 1	mate	-	e7e5 f4e5 d7e5 b2b4 e5f3 e3d3 g2d2 d3c4 d2c2	nnue	A	1188b466b2ee360d	0
+mates-742	2R5/7p/p1P3k1/8/3B1P2/1p2P2P/P2R2P1/6K1 w - - 0 1	mate	-	d4g7 b3b2 d2d6 g6f7 c8c7 f7e8 d6e6 e8d8 c7d7 d8c8 e6e8	nnue	A	598e2065f500f022	0
+mid-34	rn2r1k1/ppq2pB1/2pnb1p1/8/3P4/PPNBRN2/2Q2PPP/4R1K1 w - - 0 1	quiet	g7h6	g7h6 b8d7 d3g6 d7f8 g6d3 c7b6 c3e4 d6e4 d3e4	nnue	quiet	df7a65e3e71be008	0
+mid-9	r1bqk2r/p2pbp2/1pnnp2p/2p5/4P3/2NP1N2/PPP2PBP/R1BQ1RK1 w kq - 0 1	quiet	c1f4	c1f4 h8g8 f4h6 d8c7 h6f4 a7a6 d1d2 c8b7 h2h4	classical	quiet	1de940dfadf90f54	0
+mates-116	3R4/5N2/6KP/8/8/8/1k6/8 w - - 0 1	mate	-	h6h7 b2b3 h7h8q b3c2 h8e5 c2b3 e5c7 b3a2 d8b8 a2a1 c7a7	classical	A	1af99635b8eca2aa	0
+mates-148	6k1/6p1/4p3/8/1q6/2p2K2/8/1N6 b - - 0 1	mate	-	c3c2 b1c3 b4c3 f3f4 c2c1q f4g4 c1h1 g4g5 c3g3	classical	A	1c6bf1bb8f2bb947	0
+mates-860	8/8/8/8/6n1/1K4k1/7p/5r2 b - - 0 1	mate	-	h2h1q b3b4 f1c1 b4b3 h1b7 b3a2 c1b1 a2a3 b7b3	nnue	A	20f47e0db5001699	0
+mates-537	8/6pp/8/6k1/8/8/1r6/5K2 b - - 0 1	mate	-	g5f5 f1e1 h7h5 e1f1 h5h4 f1g1 h4h3 g1h1 f5f4 h1g1 f4f3 g1h1 f3g3 h1g1 b2b1	nnue	A	3098aa15f9849972	1
+mates-469	8/4Br2/8/8/8/8/p1P5/k1Kb4 w - - 0 1	mate	-	e7d6 f7f5 d6b4 f5f3 b4c5 f3f4 c5a3 f4b4 a3b4 d1c2 b4c3	classical	A	33955be184b816e8	1
+mates-346	r4rk1/ppp2p1p/5p1B/n3p3/8/3q1Q1P/P4PP1/R5K1 w - - 0 1	mate	-	f3d3 g8h8 d3f5 f8g8 f5f6 g8g7 f6g7	classical	A	24c1c1f36e1b9616	0
+mates-105	8/8/8/8/7P/Q7/5K2/1k6 w - - 0 1	mate	-	f2e2 b1c2 a3b4 c2c1 e2d3 c1d1 b4b1	classical	A	1a4bf0c8e422a399	1
+mid-31	q4k2/1bp1b3/4p1p1/1B1p1pPp/p2P1B2/P4NP1/2Q2P2/6K1 b - - 0 1	quiet	c7c6	c7c6 b5a4 f8g7 f3e5 e7a3 e5c6 a8c8 a4b5 b7c6	classical	quiet	faabf3bd92b22e64	0
+mates-582	1r4k1/6p1/2pPp2p/p7/P7/7P/2r2qPK/6R1 b - - 0 1	mate	-	b8b1 d6d7 f2f4 h2h1 b1g1 h1g1 c2c1	nnue	A	297c41e96a8aa589	0
+mates-737	6k1/5pp1/8/4P3/2q5/1pp5/8/4K3 b - - 0 1	mate	-	c3c2 e1f2 c2c1q f2g2 c4f1 g2h2 c1f4	classical	A	2a465a9e41d59a0e	1
+mates-186	2r5/p5b1/1p3k1p/5r2/4Q3/4P1R1/Pq4PP/3R2K1 w - - 0 1	mate	-	d1d6 f6f7 e4e6 f7f8 e6c8 f8e7 c8e6 e7f8 d6d8	classical	A	450b49e8724c97fa	1
+mates-243	r3k3/ppp2p2/6p1/3pP2P/B7/3p3Q/PPPP2P1/RNB1q1bK b q - 0 1	mate	-	e8f8 h3c8 a8c8 a4d7 g1d4 h1h2 d4e5 g2g3 e1g3 h2h1 g3h2	nnue	A	1d185716309f9863	1
+mates-660	2k5/1pp2r2/pb4pp/4Kb1n/8/3pN2P/PP3PP1/2R4R b - - 0 1	mate	-	f7e7 e5d5 f5e6 d5e4 e6c4 e4f3 e7f7 e3f5 f7f5 f3e4 h5f6	nnue	A	554315bba96597ab	0
+mid-8	r7/pbp3pk/1pnqp2p/3p4/3P2P1/P1Q1PB2/1PP2P2/R4RK1 b - - 0 1	quiet	b7a6	b7a6 f1d1 a8f8 g1g2 c6e7 d1h1 e7g6 c3d2 d6e7	classical	quiet	2e29bd0a138896a0	0
+mates-736	rqr3k1/1b6/4pp2/p2p3Q/N7/bP5R/P4PPP/5RK1 w - - 0 1	mate	-	h5h8 g8f7 h3h7 f7g6 h7g7 g6f5 h8h5 f5e4 f1e1 e4d3 h5d1	nnue	A	1466ceaf20122ac6	0
+mates-960	6k1/5pp1/1b6/1p2P3/1Pp5/2P3pK/5q2/R7 b - - 0 1	mate	-	f2f3 a1f1 b6f2 h3h4 g3g2 f1f2 f3f2 h4h3 g2g1q e5e6 g1g3	nnue	A	54352f06b6a63412	1
+mates-167	8/5p2/PK6/4k3/R6P/8/8/8 w - - 0 1	mate	-	a6a7 e5f6 a7a8q f6g7 a8g2 g7h7 a4a5 h7h6 a5h5 h6h5 g2g5	classical	A	1dba7bddbf5b658c	0
+mates-485	r1bq3r/ppppk3/2n2pQ1/8/1bB1P3/8/P4PPP/RN3RK1 w - - 0 1	mate	-	g6f7 e7d6 f1d1 b4d2 d1d2 c6d4 d2d4 d6c6 f7d5 c6b6 d5b5	classical	A	1859d8a8fe33f5a2	1
+mates-105	8/8/8/8/7P/Q7/5K2/1k6 w - - 0 1	mate	-	a3b4 b1a1 f2e3 a1a2 e3d3 a2a1 d3c2 a1a2 b4a4	nnue	A	1a4bf0c8e422a399	1
+mid-19	r2q1rk1/1pp2pbp/p1n3p1/3nP3/P5b1/2PB1N2/1P1NQPPP/R1B2RK1 b - - 0 1	quiet	d5f4	d5f4 e2e4 f4h3 g2h3 g4f5 e4e3 f5d3 f1d1 d3f5	nnue	quiet	24bc831549bca20f	1
+mates-558	5Q2/2k5/4b3/1p1pK2p/1P1P4/8/5P2/8 w - - 0 1	mate	-	f8c5 c7d7 c5d6 d7c8 d6b6 c8d7 b6b7 d7e8 e5e6 e8f8 b7f7	nnue	A	228d0baad8279e25	0
+mates-485	r1bq3r/ppppk3/2n2pQ1/8/1bB1P3/8/P4PPP/RN3RK1 w - - 0 1	mate	-	g6f7 e7d6 f1d1 b4d2 d1d2 c6d4 d2d4 d6c6 f7d5 c6b6 d5b5	nnue	A	1859d8a8fe33f5a2	1
+mates-868	8/8/8/5p2/4b3/8/1kp5/4K3 b - - 0 1	mate	-	c2c1q e1f2 c1d1 f2e3 d1f3 e3d2 f3f2 d2d1 e4c2	classical	A	35a9704b2cc7b8b4	1
+mid-29	rnb3kr/pp1p1ppp/2p1p3/q7/5PN1/2N1P3/P1PP2PP/1R1QKB1R w K - 0 1	quiet	c3e4	c3e4 d7d5 e4d6 a5c7 d6c8 c7c8 g4e5 b8d7 d1h5	nnue	quiet	1a96fdc8e9cb08f1	1
+mid-16	r1bqk2r/pp2ppb1/2n2n1p/2P3p1/8/3pP2P/PP1N1PP1/RNBQ1RK1 b kq - 0 1	quiet	c8e6	c8e6 b1c3 f6d7 d2b3 e6b3 d1b3 d7c5 b3c4 b7b6	classical	quiet	d9aae7a5a7dc90d6	1
+mid-6	r1bk1b1r/1p1pqppp/2n2n2/p3p3/4P3/P1N5/2PP1PPP/R1BQKBNR b KQ - 0 1	quiet	c6d4	c6d4 g1f3 d7d6 f1e2 d4e2 d1e2 h7h6 e1g1 e7c7	classical	quiet	62a1894a980b5f38	0
+mates-621	r1bq1bnr/pppp2pp/2n1k3/4N3/3QP3/8/PPP2PPP/RNB1K2R w KQ - 0 1	mate	-	d4d5 e6e7 d5f7 e7d6 e5c4 d6c5 f7d5 c5b4 a2a3 b4a4 b1c3	nnue	A	121a4a9273441eb7	1
+mates-116	3R4/5N2/6KP/8/8/8/1k6/8 w - - 0 1	mate	-	d8c8 b2b3 h6h7 b3b2 h7h8q b2b3 h8a1 b3b4 a1b2 b4a4 c8a8	nnue	A	1af99635b8eca2aa	0
+mates-81	3q1k1r/3b1p2/r2P1p1p/1p2Q3/p3P3/P1R4P/BP4P1/5R1K w - - 0 1	mate	-	f1f6 d8f6 e5f6 h8h7 c3g3 h7g7 f6g7 f8e8 g7h8	classical	A	21262f405cfbdbe7	0
+mates-621	r1bq1bnr/pppp2pp/2n1k3/4N3/3QP3/8/PPP2PPP/RNB1K2R w KQ - 0 1	mate	-	d4d5 e6e7 d5f7 e7d6 e5c4 d6c5 f7d5 c5b4 a2a3 b4a4 b1c3	classical	A	121a4a9273441eb7	1
+mates-18	4rr2/1Bpnq1p1/1p1p1p2/p3pP2/2PP4/7R/PP3R1P/3k2K1 w - - 0 1	mate	-	h3d3 d1c1 b7f3 c1b1 b2b3 e5d4 d3d1	nnue	A	4fab2542715e46e3	1
+mates-75	4r1k1/2p2r2/7p/1Q2B1p1/2Pp2P1/2bP1P2/q5P1/2KR3R b - - 0 1	mate	-	e8e5 b5b8 f7f8 h1h6 a2a1 c1c2 e5e2 d1d2 e2d2 c2b3 a1a2	nnue	A	028c45a3dc5ed4cd	1
+mates-915	4kr1R/r5p1/5p2/8/5N2/pQ6/P1P5/1K5R w - - 0 1	mate	-	h8f8 e8d7 b3e6 d7c7 f8f7 c7d8 h1h8	classical	A	0fb7c221df79d2d6	1
+mates-745	2Q5/8/8/2K1P3/3P4/8/2k5/8 w - - 0 1	mate	-	e5e6 c2c3 e6e7 c3d3 e7e8q d3d2 c8b7 d2d3 e8e1 d3c2 b7b1	classical	A	2fc4a6174cd4e23b	0
+mates-919	rn3r2/p1qbnpp1/1p2p2k/2ppP1N1/P2P4/2P5/2P2PPP/R1BQK2R w KQ - 0 1	mate	-	d1g4 c7e5 d4e5 f8h8 g5e6 g7g5 g4g5 h6h7 g5g7	nnue	A	51f41b50954aad41	0
+mates-854	8/8/6pk/2q2p2/6P1/1p1K3R/2p1B3/8 b - - 0 1	mate	-	h6g5 h3h1 b3b2 g4f5 c2c1q h1g1 c1g1 d3d2 c5c1 d2d3 g1e3	nnue	A	5951dbbb0d8ee7bb	0
+mates-905	8/1r6/2K5/8/5k2/1p6/8/8 b - - 0 1	mate	-	b7g7 c6b5 b3b2 b5c5 b2b1q c5d5 g7c7 d5e6 b1e4 e6f6 e4c6	nnue	A	39f68feaceb08e9d	0
+mates-716	8/p2k3B/6P1/3p1P1N/Knbp2QN/8/1PP5/4q3 b - - 0 1	mate	-	b4c2 f5f6 d7d8 g4c8 d8c8 h7g8 e1a1	nnue	A	22e4985f6a9a9b61	1
+mid-39	r1bqk2r/pp1n1pp1/2p1pn1p/8/8/PPB2N2/2PPPPPP/R2QKB1R w KQkq - 0 1	quiet	g2g3	g2g3 e8g8 f1g2 f8e8 c3b2 a7a5 a3a4 e6e5 d2d3	nnue	quiet	a763a0df4c5ac66d	0
+mates-757	8/8/6K1/2QP4/1P2k3/8/5P2/8 w - - 0 1	mate	-	c5c4 e4f3 g6g5 f3f2 g5f4 f2g2 c4a2 g2f1 f4f3 f1e1 a2e2	nnue	A	4aaf0e6e9bd42ae4	0
+mates-214	2kn2Q1/6Pp/p7/1p3b2/4Pq2/P1p1BP2/1P1r2PP/2K2BNR b - - 0 1	mate	-	f4e3 g8d8 d2d8 c1b1 e3e1 b1a2 e1d2 e4f5 d2b2	classical	A	4935332bbcb5289b	0
+mates-394	3r2r1/3b3n/1kp2q1b/3P1Np1/R4pp1/5R1P/1PP5/2B4K w - - 0 1	mate	-	f3b3 b6c5 a4a5 c5c4 b3b4 c4b4 c1d2 f6c3 d2c3 b4c4 f5d6	classical	A	235ffbc1731b58fc	1
+mates-717	4Q3/8/k2K3p/6PP/5p2/8/8/8 w - - 0 1	mate	-	e8b8 h6g5 d6c5 f4f3 b8a8	classical	A	36dfe3f0419d8424	1
+mates-54	4r3/ppp2kpp/8/4qb2/1bPN2P1/8/PP3K1P/RNQ2B1R b - - 0 1	mate	-	e5d4 f2g2 d4g4 g2f2 b4c5 c1e3 c5e3 f2e1 e3g5 e1f2 g5h4	nnue	A	3f03eb5d8853c542	0
+mates-728	3r1r1k/p5q1/1p3N1p/4P3/1Ppn1PP1/7Q/P6R/5RK1 w - - 0 1	mate	-	h3h6 g7h6 h2h6 h8g7 h6h7 g7g6 f4f5 d4f5 g4f5 g6g5 h7h5	classical	A	22a8661988e1e02c	0
+mates-955	8/2Q2pkp/P1np2p1/8/3b2P1/5bP1/7r/1R2K3 b - - 0 1	mate	-	d4e3 c7f7 g7f7 b1b7 f7e6 b7h7 h2h7 g4g5 h7h1	nnue	A	137f8fa5940e8ae7	1
+mid-0	1n4k1/3rbppp/5qb1/1p1p4/8/pP4P1/P1NBN2P/2RQR1K1 w - - 0 1	quiet	e2f4	e2f4 f6b6 d2e3 b6b7 f4g6 h7g6 c2d4 e7f6 e3f4	nnue	quiet	32f6cd5dc1d285ae	0
+mates-685	3Q1n2/2p1Nppk/3p3p/p1p2P2/q7/7P/PPP2PP1/6K1 w - - 0 1	mate	-	d8f8 h6h5 f5f6 a4g4 h3g4 g7f6 f8g8 h7h6 e7f5	classical	A	4c603aba5bde08f8	1
+mates-146	k7/8/8/8/5B2/8/P7/KR6 w - - 0 1	mate	-	a2a4 a8a7 a1a2 a7a6 b1b8 a6a5 a2a3 a5a6 f4e3 a6a5 b8a8	nnue	A	2d8af77227d5c345	0
+mates-668	1Q6/P3N3/4k2P/6B1/6P1/1R3P2/3r2K1/8 w - - 0 1	mate	-	g5d2 e6d7 b3b6 d7e7 b8b7 e7e8 a7a8q	classical	A	25ec8696b2609163	1
+mates-832	R5Q1/P4P2/8/8/8/4k3/8/1K6 w - - 0 1	mate	-	g8g5 e3d3 f7f8q d3c4 b1c2 c4d4 f8b4	classical	A	16024663c7e703de	0
+mates-1	7K/6Q1/8/8/8/1B6/3k4/8 w - - 0 1	mate	-	g7g3 d2e2 b3c4 e2d2 g3d3 d2c1 d3c3 c1b1 c3d2 b1a1 d2a2	classical	A	0d035b9b9f691f9f	1
+mates-1	7K/6Q1/8/8/8/1B6/3k4/8 w - - 0 1	mate	-	g7g3 d2e2 b3c4 e2d2 g3d3 d2c1 d3c3 c1b1 c3d2 b1a1 d2a2	nnue	A	0d035b9b9f691f9f	1
+mates-394	3r2r1/3b3n/1kp2q1b/3P1Np1/R4pp1/5R1P/1PP5/2B4K w - - 0 1	mate	-	f3b3 b6c5 a4a5 c5c4 b3b4 c4b4 c1d2 f6c3 d2c3 b4c4 f5d6	nnue	A	235ffbc1731b58fc	1
+mates-366	rnb1k1nr/pppp2bp/3Bq3/4Q3/3P4/8/PPP3PP/R4RK1 w - - 0 1	mate	-	e5g7 g8f6 f1f6 e6e3 g1h1 e3g1 a1g1 c7d6 g7h8 e8e7 h8f8	nnue	A	4e36e3bd0df7c83b	1
+mates-728	3r1r1k/p5q1/1p3N1p/4P3/1Ppn1PP1/7Q/P6R/5RK1 w - - 0 1	mate	-	h3h6 g7h6 h2h6 h8g7 h6h7 g7g6 f4f5 d4f5 g4f5 g6g5 h7h5	nnue	A	22a8661988e1e02c	0
+mates-39	3K4/8/2P5/8/4k3/Q7/8/3R4 w - - 0 1	mate	-	c6c7 e4f5 a3f8 f5e5 c7c8q e5e4 c8e6	nnue	A	5ca2e020c31fe63c	1
+mid-33	r2r2k1/1b2qpp1/1p2p2p/4N1n1/P5P1/1P1BQ2P/2R4K/2R5 b - - 0 1	quiet	e7d6	e7d6 d3e2 f7f6 c1d1 d6e5 e3e5 f6e5 c2c7 d8d1	nnue	quiet	2327371aa137b50c	1
+mid-10	r3r1k1/p1qn1pb1/1pp1b1pp/4p3/4n3/QNPBBN1P/PP3PP1/R2R3K b - - 0 1	quiet	e4d6	e4d6 d3e2 d6f5 a3a4 d7f6 b3d2 f5e3 f2e3 f6d5	classical	quiet	3881d24410a54776	1
+mates-554	8/8/8/2k2P2/7p/1B3R1P/6PK/8 w - - 0 1	mate	-	f5f6 c5b4 f6f7 b4a3 f7f8q a3b2 f8e7 b2b1 e7e2 b1c1 e2c2	classical	A	0eb19229c0adc008	0
+mates-710	2R5/2PN1k2/3K4/5p2/5P1p/8/3pr3/8 b - - 0 1	mate	-	d2d1q d6c6 d1h1 c6b5 e2b2 b5c4 b2c2 c4b3 h1b1 b3a3 c2a2	classical	A	3bbfeef21046de1e	1
+mates-185	8/5p2/8/6k1/3b4/7p/1p6/1K6 b - - 0 1	mate	-	h3h2 b1c2 h2h1q c2d3 b2b1q d3c4 h1c6 c4d4 b1e4	classical	A	2cddf3fc550b1d65	1
+mates-535	r4r1k/1b2qp2/2n2p1p/pp1p4/2pP2QB/2P4P/PPB2PP1/RN4K1 w - - 0 1	mate	-	g4f5 e7e1 g1h2 e1e4 c2e4 d5e4 h4f6 h8g8 f5g4 g8h7 g4g7	classical	A	359daa7b211ab0f7	1
+mates-769	8/3k4/5B2/3P2Q1/2p5/4PP2/PP3P2/R3K3 w Q - 0 1	mate	-	g5g7 d7c8 e1e2 c4c3 a1h1 c3b2 h1h8	nnue	A	1d423a0c56cd4aed	0
+mates-757	8/8/6K1/2QP4/1P2k3/8/5P2/8 w - - 0 1	mate	-	d5d6 e4d3 d6d7 d3e2 d7d8q e2f1 c5e3 f1g2 e3g3 g2f1 d8d1	classical	A	4aaf0e6e9bd42ae4	0
+mates-929	Q4bk1/R1Np3p/2pP3p/7P/8/8/1B6/1K6 w - - 0 1	mate	-	a7a1 c6c5 a8d5	nnue	A	3c49a23f7288f86f	1
+mates-950	8/5p2/5Pp1/8/8/2p5/3k4/1K6 b - - 0 1	mate	-	c3c2 b1b2 c2c1q b2b3 c1c5 b3a4 c5b6 a4a3 d2c3 a3a4 b6a6	classical	A	1ac4122d58fba87a	1
+mates-554	8/8/8/2k2P2/7p/1B3R1P/6PK/8 w - - 0 1	mate	-	f5f6 c5b4 f6f7 b4a3 f7f8q a3b2 f8e7 b2b1 e7e2 b1c1 e2c2	nnue	A	0eb19229c0adc008	0
+mates-466	3R3Q/1r6/8/8/P4k2/1K6/8/3R4 w - - 0 1	mate	-	b3a2 f4g3 h8f6 b7g7 d1g1 g3h2 f6g7 h2h3 g7h8	nnue	A	222f1beaed2e60f3	1
+mates-558	5Q2/2k5/4b3/1p1pK2p/1P1P4/8/5P2/8 w - - 0 1	mate	-	f8d6 c7b7 e5e6 h5h4 e6d7 h4h3 d6c7 b7a6 d7c6 h3h2 c7b7	classical	A	228d0baad8279e25	0
+mates-307	1k3r2/bpp3p1/p3Q3/n3P3/4P3/8/3qN1K1/2R5 b - - 0 1	mate	-	d2e2 g2g3 e2f3 g3h4 f8f4 h4g5 f3g3 g5h5 f4h4	nnue	A	56bd50d9b7a16339	0
+mates-217	8/8/p1p5/q7/2P5/5k2/8/1K6 b - - 0 1	mate	-	a5c3 b1a2 a6a5 a2b1 a5a4 b1a2 a4a3 a2b1 c3b2	classical	A	4ff32b6dbed00343	0
+mates-465	5r2/ppp3kp/5q2/2P1n2K/4p1p1/P1QP2P1/7P/R1B5 b - - 0 1	mate	-	f6g6 h5h4 f8f5 c3e5 f5e5 c1h6 g7h6 d3e4 e5h5	nnue	A	57bdc5327b9d088c	1
+mates-398	8/8/8/p3kp2/8/8/2Q2PP1/1R4K1 w - - 0 1	mate	-	c2c5 e5f6 f2f4 f6f7 b1b6 a5a4 c5c7 f7g8 b6b8	classical	A	447dcbf07a11236f	1
+mates-61	8/5P2/8/2P5/3PK3/6k1/8/8 w - - 0 1	mate	-	f7f8q g3g2 f8f4 g2g1 e4f3 g1h1 f4g5 h1h2 g5g2	nnue	A	54f58bcc9e05da5c	0
+mates-942	2R5/5p2/5K2/8/5P2/7Q/8/1r1k4 w - - 0 1	mate	-	h3d3 d1e1 d3b1 e1f2 b1b3 f2f1 c8c2 f1e1 b3b1	classical	A	31421e648b148064	0
+mates-901	6k1/3q2bp/p1p5/2PpP1B1/P3b3/RN2P2P/3QPrBK/6R1 b - - 0 1	mate	-	g7e5 g5f4 d7g7 d2d5 c6d5 h3h4 f2g2 h2h1 g2g1 h1h2 g7g2	nnue	A	0fc630f862572eb5	0
+mates-468	q1r4r/1b2kpp1/p3p3/P1b5/1pN1P3/3BBPp1/1P4P1/R3QRK1 b - - 0 1	mate	-	h8h1 g1h1 c8h8 h1g1 h8h1 g1h1 a8h8 h1g1 h8h2	classical	A	37d7c5296ca6c03d	1
+mates-665	8/3k4/6P1/5K2/2P5/B6P/5N2/8 w - - 0 1	mate	-	f2e4 d7c8 g6g7 c8c7 g7g8q c7b7 a3c5 b7c7 h3h4 c7d7 g8b8 d7c6 b8c8	classical	A	3e35e360b508a463	1
+mates-810	4r1k1/ppp3pp/2p5/8/6qP/8/PP4B1/6K1 b - - 0 1	mate	-	e8e2 h4h5 g4g2	nnue	A	12cf9b8c7bb58dbf	1
+mates-942	2R5/5p2/5K2/8/5P2/7Q/8/1r1k4 w - - 0 1	mate	-	h3d3 d1e1 d3b1 e1f2 b1b3 f2f1 c8c2 f1e1 b3b1	nnue	A	31421e648b148064	0
+mid-10	r3r1k1/p1qn1pb1/1pp1b1pp/4p3/4n3/QNPBBN1P/PP3PP1/R2R3K b - - 0 1	quiet	d7f6	d7f6 b3d2 e4d2 f3d2 f6d5 d2f1 a8d8 a3a4 f7f5	nnue	quiet	3881d24410a54776	1
+mates-463	2R2bk1/5p1p/6p1/1B2Q3/8/8/5PPP/r5K1 w - - 0 1	mate	-	e5a1 h7h6 a1f6 h6h5 b5c4 h5h4 f6g6 g8h8 c8f8	classical	A	34062d0c40a6d308	1
+mates-51	6k1/8/5p2/1p6/2p4p/2P4Q/1P1N1R2/7K w - - 0 1	mate	-	h3d7 b5b4 f2e2 b4c3 e2e8	classical	A	0c95061335e9077d	1
+mid-35	1r1r2k1/1p3qpp/p1b1p1n1/2P1P3/2P5/PQ4B1/5PPP/1R2R1K1 w - - 0 1	quiet	b1d1	b1d1 d8d1 b3d1 b8f8 f2f3 g6f4 d1d2 f4h3 g1h1	nnue	quiet	61fabe19071f0da7	1
+mates-398	8/8/8/p3kp2/8/8/2Q2PP1/1R4K1 w - - 0 1	mate	-	c2c5 e5f6 f2f4 f6f7 b1b6 a5a4 c5c7 f7g8 b6b8	nnue	A	447dcbf07a11236f	1
+mates-535	r4r1k/1b2qp2/2n2p1p/pp1p4/2pP2QB/2P4P/PPB2PP1/RN4K1 w - - 0 1	mate	-	g4f5 e7e1 g1h2 e1e4 c2e4 d5e4 h4f6 h8g8 f5g4 g8h7 g4g7	nnue	A	359daa7b211ab0f7	1
+mates-901	6k1/3q2bp/p1p5/2PpP1B1/P3b3/RN2P2P/3QPrBK/6R1 b - - 0 1	mate	-	g7e5 g5f4 d7g7 d2d5 c6d5 h3h4 f2g2 h2h1 g2g1 h1h2 g7g2	classical	A	0fc630f862572eb5	0
+mirror-9-of-ChestUCI_23102018.epd-L13	8/2R5/3P1K2/3k4/8/B1ppPP1b/2p5/8 w - - 0 1	mate	-	f6e7 d5e5 c7c5	classical	A	21e53112b7024ee1	1
+mates-450	2k2r2/ppp2r2/2nnq3/3p4/3P3Q/2P3Pb/PP1N3P/R1BR2K1 b - - 0 1	mate	-	e6e3 g1h1 f7f1 d1f1 f8f1 d2f1 e3f3 h1g1 f3f1	nnue	A	1f0f423d8fb2dc2b	0
+mates-407	5k2/3q3Q/p7/8/8/8/6P1/6K1 w - - 0 1	mate	-	h7d7 a6a5 g2g4 a5a4 g4g5 a4a3 g5g6 f8g8 d7f7 g8h8 f7f8	classical	A	2682efe41db19f3b	1
+mates-431	8/4k3/1Q6/P1p2r2/5R2/2PP3P/1P3PP1/6K1 w - - 0 1	mate	-	f4f5 c5c4 b6g6 e7d8 f5f7 d8c8 g6g8	classical	A	026bb9f02478f228	0
+mates-582	1r4k1/6p1/2pPp2p/p7/P7/7P/2r2qPK/6R1 b - - 0 1	mate	-	b8b1 d6d7 f2f4 h2h1 b1g1 h1g1 c2c1	classical	A	297c41e96a8aa589	0
+mates-860	8/8/8/8/6n1/1K4k1/7p/5r2 b - - 0 1	mate	-	h2h1q b3b4 f1c1 b4b3 h1b7 b3a2 c1b1 a2a3 b7b3	classical	A	20f47e0db5001699	0
+mates-710	2R5/2PN1k2/3K4/5p2/5P1p/8/3pr3/8 b - - 0 1	mate	-	d2d1q d6c6 d1h1 c6b5 e2b2 b5c4 b2c2 c4b3 h1b1 b3a3 c2a2	nnue	A	3bbfeef21046de1e	1
+mates-900	rnb2b1r/pp1np1pp/3p4/7P/3k2P1/1Q3P2/PP1Bq3/R3K2R w KQ - 0 1	mate	-	e1e2 g7g6 a1c1 d4e5 b3f7 b8c6 d2f4 e5d4 f7c4	nnue	A	3ee180578dbd13a1	0
+mates-596	8/4Pk2/3K4/4P3/4P3/4P3/4P2B/8 w - - 0 1	mate	-	d6d7 f7g6 e7e8q g6h6 h2f4 h6h7 e5e6 h7g7 e8f7 g7h8 f4e5	classical	A	3d3bee1e9764f3bc	0
+mates-932	r1bq1r2/pp4Q1/4p1n1/5pk1/3P4/P7/1P3PPP/R3R1K1 w - - 0 1	mate	-	h2h4 g5h5 g7h7 h5g4 h7g6 g4h4 g6h6 h4g4 f2f3 g4g3 h6h2	classical	A	06a7d33fe46d0205	1
+mates-81	3q1k1r/3b1p2/r2P1p1p/1p2Q3/p3P3/P1R4P/BP4P1/5R1K w - - 0 1	mate	-	f1f6 d8f6 e5f6 h8h7 c3g3 h7g7 f6g7 f8e8 g7h8	nnue	A	21262f405cfbdbe7	0
+src-9-ChestUCI_23102018.epd-L13	8/5R2/2K1P3/4k3/8/b1PPpp1B/5p2/8 w - - 0 1	mate	-	c6d7 e5d5 f7f5	classical	A	0d6342c0dda39c78	1
+mates-975	8/1p3p1p/p5p1/6rk/4RQ2/P7/4RP1P/6K1 w - - 0 1	mate	-	g1h1 g5g4 f4g4 h5h6 g4f4 h6g7 e4e7 h7h5 e7f7 g7g8 e2e8	classical	A	5090c8f9ddb398a8	1
+mates-271	r1b3r1/p1Q5/1p2p1q1/5k2/2B4B/8/P4PP1/4R1K1 w - - 0 1	mate	-	e1e5 f5g4 c4e2 g4h4 c7e7 g6g5 e5e4	classical	A	2f7c9824796b475b	0
+mates-355	5r2/4N3/p6Q/6p1/P5k1/8/2P1K2P/8 w - - 0 1	mate	-	h6f8 g4h4 f8h8 h4g4 a4a5 g4f4 h8d4	classical	A	4d7133f144f8c512	1
+mid-26	r1bqk2r/1p2bppp/p1n1pn2/6B1/2BP4/2N2N2/PP3PPP/R2Q1RK1 b kq - 0 1	quiet	e8g8	e8g8 c4b3 h7h6 g5f4 c6a5 d4d5 a5b3 d1b3 e6d5	classical	quiet	410677d5dbebca07	1
+mates-703	8/pp2p3/4P1k1/2p1KN1p/8/5N2/PP6/8 w - - 0 1	mate	-	f5e7 g6g7 e7f5 g7f8 e6e7 f8f7 f3g5 f7e8 e5e6 c5c4 f5g7	nnue	A	3b8993db24b29888	1
+mates-685	3Q1n2/2p1Nppk/3p3p/p1p2P2/q7/7P/PPP2PP1/6K1 w - - 0 1	mate	-	d8f8 h6h5 f5f6 a4g4 h3g4 g7f6 f8g8 h7h6 e7f5	nnue	A	4c603aba5bde08f8	1
+mates-186	2r5/p5b1/1p3k1p/5r2/4Q3/4P1R1/Pq4PP/3R2K1 w - - 0 1	mate	-	d1d6 f6f7 e4e6 f7f8 e6c8 f8e7 c8e6 e7f8 d6d8	nnue	A	450b49e8724c97fa	1
+mates-251	r1k4r/ppp1b2p/2n5/2N2qB1/3p2Q1/8/PPP2PPP/R5K1 w - - 0 1	mate	-	g4f5 c8b8 c5d7 b8c8 d7b6 c8b8 f5c8 h8c8 b6d7	classical	A	38548f329af691b5	0
+mates-87	6k1/pp3p2/6p1/Q4b1p/2PP3q/NP2b1P1/P2n3P/R2BK3 b - - 0 1	mate	-	h4h2 a5f5 g6f5 d1g4 d2f3 g4f3 h2f2 e1d1 f2d2	nnue	A	2715cbcd30f93a84	0
+mates-421	r1k4r/p3Q2p/2p2p2/2Bb4/8/8/PPP2PPP/3RR1K1 w - - 0 1	mate	-	d1d5 c6d5 c5d6 h8d8 e7c7	nnue	A	17ab96551d1ae533	0
+mates-803	r1b2k1r/p2p1p2/1ppN1Q1p/4P3/8/4q3/P1P3PP/5RK1 w - - 0 1	mate	-	g1h1 e3g1 f1g1 h8h7 f6d8 f8g7 d6f5 g7g6 d8f6 g6h5 g2g4	nnue	A	53d2dc20c6d24e64	0
+mates-94	4Qn2/5ppk/8/6P1/8/7K/8/8 w - - 0 1	mate	-	e8f8 f7f6 h3g4 f6f5 g4f4 g7g6 f4e5 f5f4 e5f6 f4f3 f8g7	nnue	A	0900f669222365ba	0
+mates-193	r1bqk2r/ppp2ppp/2n5/2bp1P2/4n3/2N2N1P/PPPP2P1/R1BQKB1R b KQkq - 0 1	mate	-	d8h4 f3h4 c5f2 e1e2 c6d4 e2d3 e4c5	classical	A	251b12abeece8b5e	1
+mates-67	8/4P3/2k5/p2p4/K2P4/8/8/8 w - - 0 1	mate	-	e7e8q c6d6 a4b5 a5a4 b5b6 a4a3 b6b7 a3a2 b7c8 a2a1q e8d7	nnue	A	4f5b3c914de4ca4c	1
+mates-961	2kr3r/2pbqp1p/1p1p1bp1/1P1Pp3/2Q1P3/5N2/1PP2PPP/R4RK1 w - - 0 1	mate	-	a1a8 c8b7 a8a7 b7a7 c4c7 a7a8 f1a1	classical	A	343e0fda5b390584	1
+mates-114	r1b2r1k/1pq4p/7P/p3p1Q1/P7/8/1PP3P1/2KR1B2 w - - 0 1	mate	-	d1d8 c7c2 c1c2 c8f5 g5f5 a8d8 f5e5 f8f6 e5f6 h8g8 f6g7	classical	A	247c17b4c94450d1	1
+mates-355	5r2/4N3/p6Q/6p1/P5k1/8/2P1K2P/8 w - - 0 1	mate	-	h6f8 g4h4 f8h8 h4g4 a4a5 g4f4 h8d4	nnue	A	4d7133f144f8c512	1
+mates-431	8/4k3/1Q6/P1p2r2/5R2/2PP3P/1P3PP1/6K1 w - - 0 1	mate	-	f4f5 c5c4 b6g6 e7d8 f5f7 d8c8 g6g8	nnue	A	026bb9f02478f228	0
+mates-67	8/4P3/2k5/p2p4/K2P4/8/8/8 w - - 0 1	mate	-	e7e8q c6d6 a4b5 a5a4 b5b6 a4a3 b6b7 a3a2 b7c8 a2a1q e8d7	classical	A	4f5b3c914de4ca4c	1
+mates-146	k7/8/8/8/5B2/8/P7/KR6 w - - 0 1	mate	-	b1b8 a8a7 a2a4 a7a6 a1a2 a6a7 f4d6 a7a6 d6c5 a6a5 b8a8	classical	A	2d8af77227d5c345	0
+mid-37	2kr3r/ppp2ppp/2nbpn2/3q4/1P1P4/P1P4P/4BPP1/RNBQ2KR w - - 0 1	quiet	c1e3	c1e3 d5f5 e2d3 f5h5 d1h5 f6h5 g2g3 c6e7 g1g2	nnue	quiet	a88aec1f62db95d4	1
+mates-214	2kn2Q1/6Pp/p7/1p3b2/4Pq2/P1p1BP2/1P1r2PP/2K2BNR b - - 0 1	mate	-	f4e3 g8d8 d2d8 c1b1 e3e1 b1a2 e1d2 e4f5 d2b2	nnue	A	4935332bbcb5289b	0
+mates-729	8/7Q/3p4/3k4/7R/4K3/8/8 w - - 0 1	mate	-	h7b7 d5e5 h4h6 d6d5 b7c7 e5f5 c7f4	nnue	A	2310f6d20457f4e3	0
+mates-571	rn6/5Q2/2pb2B1/p3r1k1/8/P2P2P1/1P2PP1P/6K1 w - - 0 1	mate	-	h2h4 g5g4 g1g2 e5e2 f7f5	classical	A	219d7055f256a7ac	0
+mates-729	8/7Q/3p4/3k4/7R/4K3/8/8 w - - 0 1	mate	-	h7b7 d5e5 h4h6 d6d5 b7c7 e5f5 c7f4	classical	A	2310f6d20457f4e3	0
+mates-670	2kr4/1bb5/8/1B3Q1p/5P2/2p1q3/2p3PP/5KR1 b - - 0 1	mate	-	c8b8 f5c2 c7b6 b5d3 e3g1 f1e2 g1f2 e2d1 f2f1	nnue	A	3b4429959a636acb	1
+mid-36	2bqkbnr/1ppp2p1/r3p1p1/7p/3P4/4PN1P/P1P2PP1/RNBQK2R w KQk - 0 1	quiet	d1d3	d1d3 g8h6 f3e5 h6f5 e1g1 d7d5 b1d2 f8d6 d2f3	nnue	quiet	7a4efaa1652c51e8	0
+mates-245	8/8/7K/6P1/3k4/1Q6/8/8 w - - 0 1	mate	-	g5g6 d4c5 g6g7 c5d6 g7g8q d6c7 g8d5 c7c8 b3b7	classical	A	3a37284097fb6536	0
+mates-587	8/8/1B6/6pp/7k/7P/5qPK/8 b - - 0 1	mate	-	f2f4 h2g1 h4g3 b6c7 f4c7 g1f1 c7e7 h3h4 g5h4 f1g1 e7e1	classical	A	1b1e5a0c713edfc1	1
+mates-208	8/8/8/8/4QK2/8/3p4/3k4 w - - 0 1	mate	-	f4e3 d1c1 e4c4 c1b1 e3d2 b1b2 c4b4 b2a1 d2c2 a1a2 b4b2	nnue	A	51f88223ac0e6357	1
+mates-747	2kr1b1r/2pq4/2nppn1p/1B6/2P1P1p1/4B3/PP3PPP/R2Q1RK1 w - - 0 1	mate	-	b5a6 c8b8 d1b3 c6b4 b3b4 d7b5 b4b5 b8a8 b5b7	classical	A	046819c01b588b41	1
+mirror-9-of-ChestUCI_23102018.epd-L13	8/2R5/3P1K2/3k4/8/B1ppPP1b/2p5/8 w - - 0 1	mate	-	f6e7 d5e5 c7c5	nnue	B	21e53112b7024ee1	1
+src-9-ChestUCI_23102018.epd-L13	8/5R2/2K1P3/4k3/8/b1PPpp1B/5p2/8 w - - 0 1	mate	-	c6d7 e5d5 f7f5	nnue	B	0d6342c0dda39c78	1
+mates-698	5rk1/p4q1p/4Q1pP/8/2Bp4/8/P1P2PP1/6K1 w - - 0 1	mate	-	e6e5 d4d3 e5g7	nnue	B	f736b917f76afd79	1

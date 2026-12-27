@@ -113,4 +113,5 @@ def main():
         print("eval kind class found", k, v)
 
 
-main()
+if __name__ == "__main__":
+    main()
