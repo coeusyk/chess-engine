@@ -697,3 +697,26 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 - CI run 52160551708 on the test-only commit `763f2ada`: all 16 new cases fail, 11 with no `readyok` after the process ended and 5 with no refusal line.
 - En passant round: CI run 52163992131 on `b0d57254` fails the 3 new move list cases with no `readyok`, and CI run 52164015689 on `04e4151d` fails the 2 new refused cases of `isLegalFen`.
 - Actions run 52163287402 checked the packaged jars of `304279a5`, before the en passant change, against develop `63c497ad`. The 31 bench positions at depth 13 are identical with both evaluators (4,387,839 and 4,660,948 nodes), and of 14 malformed inputs develop ends or answers wrongly on 13 and the branch on none. The later change is in `isLegalFen`, which the bench calls only to validate its positions before it searches. No match was run.
+
+### [2026-12-28] Bounds from the mate distance, a candidate (#533, #401, PR #598)
+
+**Built:** two bounds in `alphaBeta` behind `-Vex.off=mate_distance`, one commit each. A node narrows its window to `[-MATE_SCORE + ply, MATE_SCORE - ply - 1]` and returns when nothing is left. While alpha is at least `MATE_SCORE - ply - 3`, moves that give no check are skipped, and a fail low there claims alpha.
+
+**Decisions Made:**
+
+- **PV status from the window as it arrives, the stored bound from the narrowed one.** The gates that depend on PV status see the node as its parent did.
+- **A value taken from the window is not learned by the correction history.** The prototype of the study floored the value at alpha and then learned it, which moves a pawn entry to its cap. The guard covers every fail low on such a window, also the one where the checks come back with alpha itself.
+- **The stored move of such a fail low stays the best searched check**, as any fail low stores its best searched move. A node with every move skipped stores nothing.
+- **Mate values that reach a parent from a closed node are still learned.** Develop learns the mate values it finds in the same way. On mate positions such writes are about six times as many as on develop, on ordinary positions fewer. Left open.
+- **Three tests of #495 that drive recorded nodes run with the bounds off.** One recorded window lies below the lowest score of its ply, so the node bound answers the node before any move.
+- **No pruning inside mate windows, nothing in quiescence, no end of an iteration at the first mate.** The first two are inexact or bought nothing in the study, the third reports longer mates.
+
+**Broke / Fixed:** the node bound failed five existing tests in three classes. The causes were a missing observable for the new key, a comparison of interior node counts that the bound made equal, and the recorded node above.
+
+**Measurements:**
+
+- CI run 52168259077 on the tests-only commit `70a1163b`: the four tests that need the bounds fail, every exactness test passes. CI run 52171070147 on `f1dd1739` passes.
+- Actions run 52170138885, develop `22735a51` against `c9da9085`: the key off gives develop's lines on 71 of 71 positions with each evaluator, and every position without a mate window is identical with the key on. Known mates at 1,000,000 calls, held-out set of 500: 342 to 455 reported with Classical and 373 to 454 with Empyrean I, in moves played 402 to 455 and 424 to 454. Longer mates per mate found are above develop's rate, so that clause of the plan is not met.
+- Eight mutants each fail a test. No match was played and no time was measured.
+
+The record is `docs/engineering/investigations/2026-12-28-mate-distance-bounds.md`.

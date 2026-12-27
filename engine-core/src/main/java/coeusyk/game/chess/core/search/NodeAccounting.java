@@ -31,7 +31,7 @@ package coeusyk.game.chess.core.search;
  * </ul>
  *
  * <p>The early exits of alpha-beta are {@code drawOrBoundary} (insufficient material, fifty-move, repetition, the
- * ply bound), {@code horizonToQ} (depth zero handed to quiescence), {@code ttCuts}, {@code syzygyReturns},
+ * ply bound, a window the mate distance has closed), {@code horizonToQ} (depth zero handed to quiescence), {@code ttCuts}, {@code syzygyReturns},
  * {@code rfpCuts}, {@code razorReturns} (the razoring quiescence probe failed low), {@code nullCuts} and
  * {@code abortReturns}. Every call either exits through one of them or is counted in {@code nodesVisited}.
  *

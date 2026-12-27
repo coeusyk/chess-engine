@@ -1,0 +1,147 @@
+== parity: bench31 at depth 13 and middle40 at depth 12
+classical: 71 positions. switch off = develop 71. counts jar = plain jar: develop 71, both 71
+  develop tree without a mate window: 55, identical with the bounds 55. with a mate window: 16, identical 5
+  calls, both/develop: sum 0.927, geometric mean 0.951 [0.908, 0.988] n=71
+  base-i: correction history writes 5621891, of a mate value 38090
+  both-i: correction history writes 5416128, of a mate value 30946
+nnue: 71 positions. switch off = develop 71. counts jar = plain jar: develop 71, both 71
+  develop tree without a mate window: 51, identical with the bounds 51. with a mate window: 20, identical 6
+  calls, both/develop: sum 0.713, geometric mean 0.882 [0.774, 0.975] n=71
+  base-i: correction history writes 6099753, of a mate value 91646
+  both-i: correction history writes 5663136, of a mate value 34582
+== screen, classical: 1070 positions, 1050 known mates, 586 in 3 or less, 1,000,000 calls, Hash 64
+  base-i: found 729, in 3 or less 554, gained 0, lost 0 | exact 708, longer 21 (2.88 percent), shorter 0 | lines {'truncated': 161, 'verified': 574}
+      plays 839, gained 0, lost 0
+      correction history writes 9972679, of a mate value 634904
+  node-i: found 873, in 3 or less 578, gained 144, lost 0 | exact 846, longer 26 (2.98 percent), shorter 1 | lines {'truncated': 162, 'verified': 717}
+      plays 918, gained 79, lost 0
+      on the 729 both report: longer 19 against 21 on develop; mate iteration calls 0.168 [0.153, 0.186] n=729
+      in 3 or less, reported by develop and not here: []
+      correction history writes 13249085, of a mate value 6061697
+  both-i: found 934, in 3 or less 578, gained 205, lost 0 | exact 898, longer 35 (3.75 percent), shorter 1 | lines {'truncated': 163, 'verified': 777}
+      plays 935, gained 97, lost 1
+      on the 729 both report: longer 20 against 21 on develop; mate iteration calls 0.090 [0.081, 0.101] n=729
+      in 3 or less, reported by develop and not here: []
+      correction history writes 11007695, of a mate value 3710940
+== screen, nnue: 1070 positions, 1050 known mates, 586 in 3 or less, 1,000,000 calls, Hash 64
+  base-i: found 769, in 3 or less 558, gained 0, lost 0 | exact 751, longer 18 (2.34 percent), shorter 0 | lines {'truncated': 187, 'verified': 588}
+      plays 860, gained 0, lost 0
+      correction history writes 10232318, of a mate value 581189
+  node-i: found 878, in 3 or less 578, gained 109, lost 0 | exact 853, longer 25 (2.85 percent), shorter 0 | lines {'truncated': 185, 'verified': 699}
+      plays 912, gained 52, lost 0
+      on the 769 both report: longer 17 against 18 on develop; mate iteration calls 0.219 [0.200, 0.239] n=769
+      in 3 or less, reported by develop and not here: []
+      correction history writes 13901048, of a mate value 5371767
+  both-i: found 931, in 3 or less 579, gained 162, lost 0 | exact 903, longer 28 (3.01 percent), shorter 0 | lines {'truncated': 187, 'verified': 750}
+      plays 932, gained 72, lost 0
+      on the 769 both report: longer 16 against 18 on develop; mate iteration calls 0.115 [0.103, 0.127] n=769
+      in 3 or less, reported by develop and not here: []
+      correction history writes 11755557, of a mate value 3180851
+== heldout, classical: 500 positions, 500 known mates, 254 in 3 or less, 1,000,000 calls, Hash 64
+  base-i: found 342, in 3 or less 233, gained 0, lost 0 | exact 327, longer 15 (4.39 percent), shorter 0 | lines {'truncated': 72, 'verified': 270}
+      plays 402, gained 0, lost 0
+      correction history writes 4291152, of a mate value 295435
+  node-i: found 418, in 3 or less 249, gained 76, lost 0 | exact 398, longer 19 (4.55 percent), shorter 1 | lines {'truncated': 69, 'verified': 349}
+      plays 439, gained 37, lost 0
+      on the 342 both report: longer 13 against 15 on develop; mate iteration calls 0.169 [0.148, 0.192] n=342
+      in 3 or less, reported by develop and not here: []
+      correction history writes 6115790, of a mate value 3355410
+  both-i: found 455, in 3 or less 251, gained 113, lost 0 | exact 428, longer 25 (5.49 percent), shorter 2 | lines {'truncated': 69, 'verified': 386}
+      plays 455, gained 53, lost 0
+      on the 342 both report: longer 13 against 15 on develop; mate iteration calls 0.087 [0.074, 0.102] n=342
+      in 3 or less, reported by develop and not here: []
+      correction history writes 4384314, of a mate value 1796559
+== heldout, nnue: 500 positions, 500 known mates, 254 in 3 or less, 1,000,000 calls, Hash 64
+  base-i: found 373, in 3 or less 242, gained 0, lost 0 | exact 358, longer 15 (4.02 percent), shorter 0 | lines {'truncated': 79, 'verified': 294}
+      plays 424, gained 0, lost 0
+      correction history writes 4419161, of a mate value 304777
+  node-i: found 435, in 3 or less 249, gained 62, lost 0 | exact 415, longer 20 (4.60 percent), shorter 0 | lines {'truncated': 80, 'verified': 355}
+      plays 448, gained 25, lost 1
+      on the 373 both report: longer 16 against 15 on develop; mate iteration calls 0.209 [0.186, 0.236] n=373
+      in 3 or less, reported by develop and not here: []
+      correction history writes 6283245, of a mate value 3272817
+  both-i: found 454, in 3 or less 251, gained 82, lost 1 | exact 428, longer 26 (5.73 percent), shorter 0 | lines {'truncated': 78, 'verified': 376}
+      plays 454, gained 31, lost 1
+      on the 372 both report: longer 17 against 15 on develop; mate iteration calls 0.105 [0.090, 0.123] n=372
+      in 3 or less, reported by develop and not here: []
+      lost mates-1007-row297885 mate 4 develop 4 best g7c3 here a8b6 plays False
+      correction history writes 4551378, of a mate value 1683933
+== go mate 1 on every 8th mate of 3 or more: calls of the two depths after the first mate
+  classical node-i: completed 78 of 90 (develop 57), ratio over 57 0.031 [0.020, 0.046] n=57
+  classical both-i: completed 85 of 90 (develop 57), ratio over 57 0.006 [0.004, 0.010] n=57
+  nnue node-i: completed 80 of 90 (develop 57), ratio over 57 0.031 [0.019, 0.050] n=57
+  nnue both-i: completed 86 of 90 (develop 57), ratio over 57 0.006 [0.004, 0.011] n=57
+== named positions: cumulative calls at each depth from the first mate, and the mate reported
+  classical base-i gomate-1: first mate at depth 5, calls [109056, 7069780, 12101948, 48160738], mate [3, 3, 3, 3]
+  classical base-i gomate-2: first mate at depth 9, calls [1978863, 16245333, 35295339], mate [3, 3, 3]
+  classical base-i ply109: first mate at depth 10, calls [3759250, 8114275, 18713430], mate [6, 6, 6]
+  classical node-i gomate-1: first mate at depth 5, calls [9584, 13229, 16736, 20243], mate [3, 3, 3, 3]
+  classical node-i gomate-2: first mate at depth 9, calls [88050, 88816, 89588, 90362], mate [3, 3, 3, 3]
+  classical node-i ply109: first mate at depth 10, calls [1147471, 3521982, 8085732], mate [6, 6, 6]
+  classical both-i gomate-1: first mate at depth 5, calls [9252, 9917, 10558, 11199], mate [3, 3, 3, 3]
+  classical both-i gomate-2: first mate at depth 9, calls [81806, 81929, 82052, 82175], mate [3, 3, 3, 3]
+  classical both-i ply109: first mate at depth 10, calls [475108, 1147376, 2075955], mate [6, 6, 6]
+  nnue base-i gomate-1: first mate at depth 4, calls [138189, 1076610, 6909301, 11832876], mate [3, 3, 3, 3]
+  nnue base-i gomate-2: first mate at depth 8, calls [1122668, 4165749, 15614442, 36956276], mate [3, 3, 3, 3]
+  nnue base-i ply109: first mate at depth 10, calls [1404718, 3933111, 9533196], mate [6, 6, 6]
+  nnue node-i gomate-1: first mate at depth 4, calls [9108, 12528, 15948, 19370], mate [3, 3, 3, 3]
+  nnue node-i gomate-2: first mate at depth 8, calls [83017, 83824, 84636, 85448], mate [3, 3, 3, 3]
+  nnue node-i ply109: first mate at depth 10, calls [754538, 2531834, 6098263], mate [6, 6, 6]
+  nnue both-i gomate-1: first mate at depth 4, calls [6955, 7584, 8213, 8842], mate [3, 3, 3, 3]
+  nnue both-i gomate-2: first mate at depth 8, calls [46400, 46533, 46666, 46799], mate [3, 3, 3, 3]
+  nnue both-i ply109: first mate at depth 10, calls [442202, 1022510, 1838537], mate [6, 6, 6]
+== mates reported shorter than the file
+  {"id": "mates-1037-row204407", "file": 6, "stockfish": "Stockfish 17.1", "score": "#+5", "arms": [["both-i", "classical", 5]]}
+  {"id": "mates-181-row562178", "file": 6, "stockfish": "Stockfish 17.1", "score": "#+5", "arms": [["node-i", "classical", 5], ["both-i", "classical", 5]]}
+  {"id": "mates-1184-row404504", "file": 4, "stockfish": "Stockfish 17.1", "score": "#+3", "arms": [["node-i", "classical", 3], ["both-i", "classical", 3]]}
+MUTANT none: maven exit 0, 51 tests run, 1 failed
+    UnprovenMateScoreTest.anInterruptedVerificationStoresNothingAndRestoresTheState
+MUTANT no rule at all: maven exit 0, 51 tests run, 6 failed
+    MateDistanceBoundTest.aNodeThatCannotChangeTheResultCostsOneCall(String, int, int)[1]
+    MateDistanceBoundTest.aNodeThatCannotChangeTheResultCostsOneCall(String, int, int)[2]
+    MateDistanceBoundTest.aNodeThatCannotChangeTheResultCostsOneCall(String, int, int)[3]
+    MateDistanceBoundTest.aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory(int)[1]
+    MateDistanceBoundTest.aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory(int)[2]
+    UciGoMateTest.goMateHoldsTheBestMoveAfterTheLastDepth
+MUTANT upper node bound one ply tighter: maven exit 0, 51 tests run, 6 failed
+    MateDistanceBoundTest.aFasterMateAgainstTheNodeIsSeenWhenASlowerOneIsInHand
+    MateDistanceBoundTest.aMateWithTheNextMoveIsFoundWhenTheWindowStartsJustBelowIt
+    MateDistanceBoundTest.aQuietMoveThatMatesInTwoIsSearchedWhileItCanStillRaiseAlpha
+    UnprovenMateScoreTest.aProvenMateIsReportedInEveryKindOfWindow
+    UnprovenMateScoreTest.anInterruptedVerificationStoresNothingAndRestoresTheState
+    UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore
+MUTANT lower node bound one ply tighter: maven exit 0, 51 tests run, 8 failed
+    MateDistanceBoundTest.aFasterMateAgainstTheNodeIsSeenWhenASlowerOneIsInHand
+    MateDistanceBoundTest.aMateWithTheNextMoveIsFoundWhenTheWindowStartsJustBelowIt
+    MateDistanceBoundTest.aNodeThatCannotChangeTheResultCostsOneCall(String, int, int)[2]
+    MateDistanceBoundTest.aNodeThatIsCheckmatedSaysSoWhenTheWindowEndsJustAboveIt
+    MateDistanceBoundTest.aQuietMoveThatMatesInTwoIsSearchedWhileItCanStillRaiseAlpha
+    UnprovenMateScoreTest.aProvenMateIsReportedInEveryKindOfWindow
+    UnprovenMateScoreTest.anInterruptedVerificationStoresNothingAndRestoresTheState
+    UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore
+MUTANT move bound one ply earlier: maven exit 0, 51 tests run, 4 failed
+    MateDistanceBoundTest.aQuietMoveThatMatesInTwoIsSearchedWhileItCanStillRaiseAlpha
+    UnprovenMateScoreTest.aProvenMateIsReportedInEveryKindOfWindow
+    UnprovenMateScoreTest.anInterruptedVerificationStoresNothingAndRestoresTheState
+    UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore
+MUTANT check test inverted: maven exit 0, 51 tests run, 9 failed
+    MateDistanceBoundTest.aFasterMateAgainstTheNodeIsSeenWhenASlowerOneIsInHand
+    MateDistanceBoundTest.aMateWithTheNextMoveIsFoundWhenTheWindowStartsJustBelowIt
+    MateDistanceBoundTest.aNodeThatCannotChangeTheResultCostsOneCall(String, int, int)[3]
+    MateDistanceBoundTest.aQuietMoveThatMatesInTwoIsSearchedWhileItCanStillRaiseAlpha
+    MateDistanceBoundTest.aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory(int)[2]
+    UciGoMateTest.goMateAnswersOnceTheMateIsProvenWithoutStop(String, int)[5]
+    UnprovenMateScoreTest.aProvenMateIsReportedInEveryKindOfWindow
+    UnprovenMateScoreTest.anInterruptedVerificationStoresNothingAndRestoresTheState
+    UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore
+MUTANT floor removed: maven exit 0, 51 tests run, 3 failed
+    MateDistanceBoundTest.aNodeNeverClaimsLessThanAQuietMoveItDidNotSearchIsWorth
+    MateDistanceBoundTest.aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory(int)[1]
+    UnprovenMateScoreTest.anInterruptedVerificationStoresNothingAndRestoresTheState
+MUTANT floor only below alpha: maven exit 0, 51 tests run, 2 failed
+    MateDistanceBoundTest.aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory(int)[2]
+    UnprovenMateScoreTest.anInterruptedVerificationStoresNothingAndRestoresTheState
+MUTANT correction history guard removed: maven exit 0, 51 tests run, 3 failed
+    MateDistanceBoundTest.aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory(int)[1]
+    MateDistanceBoundTest.aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory(int)[2]
+    UnprovenMateScoreTest.anInterruptedVerificationStoresNothingAndRestoresTheState
