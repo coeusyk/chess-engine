@@ -274,6 +274,64 @@ class UciSearchLifecycleTest {
         assertEquals(2, harness.bestmoveCount());
     }
 
+    /**
+     * Issue #594: a position command with a malformed or illegal FEN is refused with an info string. The process keeps
+     * running and keeps the previous position, and a later valid position is taken.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "nonsense w - - 0 1",                                                  // ranks
+            "rnbqkbnr/pppppppp/9/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",           // rank width
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNX w KQkq - 0 1",           // piece letter
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR x KQkq - 0 1",           // side to move
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w XY - 0 1",             // castling rights
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq e9 0 1",          // en passant square
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - x 1",           // counter not a number
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 99999999999", // counter out of range
+            "8/8 w - -",                                                           // fewer than six fields
+            "8/8/8/8/8/8/8/4K3 w - - 0 1",                                         // no black king
+            "4k3/8/8/3pP3/8/8/8/8 w - d6 0 1",                                    // no white king, en passant square
+            "3kk3/8/8/8/8/8/8/4K3 w - - 0 1",                                      // two black kings
+            "P3k3/8/8/8/8/8/8/4K3 w - - 0 1",                                      // pawn on the last rank
+            "4k3/8/8/8/8/8/8/4RK2 w - - 0 1"})                                     // side not to move in check
+    void aRefusedFenKeepsThePreviousPositionAndTheEngineRunning(String fen) throws Exception {
+        harness = UciHarness.start();
+        harness.send("position startpos moves e2e4");
+        harness.send("position fen " + fen);
+        harness.barrier();
+        assertEquals(1, refusalCount(), "no info string for the refused position");
+
+        harness.send("go depth 1");
+        String kept = harness.awaitLine(l -> l.startsWith("bestmove "), LONG);
+        assertTrue(isLegalFrom(AFTER_E4, kept), "the previous position was not kept: " + kept);
+
+        harness.send("position fen " + MATE_IN_ONE);
+        harness.send("go depth 2");
+        String next = harness.awaitLine(l -> l.startsWith("bestmove "), LONG);
+        assertTrue(isLegalFrom(MATE_IN_ONE, next), "the valid position was not taken: " + next);
+    }
+
+    /** The moves that follow a refused FEN belong to it, so none of them is applied to the previous position. */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "nonsense w - - 0 1 moves e2e4",
+            "4k3/8/8/8/8/8/8/4RK2 w - - 0 1 moves e1e8 a7a6"}) // the first move takes the king
+    void movesAfterARefusedFenAreNotApplied(String fen) throws Exception {
+        harness = UciHarness.start();
+        harness.send("position startpos");
+        harness.send("position fen " + fen);
+        harness.barrier();
+        assertEquals(1, refusalCount(), "no info string for the refused position");
+
+        harness.send("go depth 1");
+        String kept = harness.awaitLine(l -> l.startsWith("bestmove "), LONG);
+        assertTrue(isLegalFrom(START, kept), "a move was applied to the previous position: " + kept);
+    }
+
+    private long refusalCount() {
+        return harness.history().stream().filter(l -> l.startsWith("info string position refused: ")).count();
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"ponderhit", "stop"})
     void aPonderSearchWithZeroMovetimeIsHeldUntilReleased(String release) throws Exception {
