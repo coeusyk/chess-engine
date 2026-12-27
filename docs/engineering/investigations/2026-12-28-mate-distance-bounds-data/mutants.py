@@ -19,9 +19,14 @@ MUTANTS = [
      "alpha = Math.max(alpha, -MATE_SCORE + ply + 1);"),
     ("move bound one ply earlier", MOVE, MOVE.replace("- ply - 3", "- ply - 4")),
     ("check test inverted", MOVE, MOVE.replace("!board.givesCheck", "board.givesCheck")),
-    ("floor removed", "            bestScore = alphaOrig;\n", ""),
-    ("floor only below alpha", "bestScore <= alphaOrig;", "bestScore < alphaOrig;"),
-    ("correction history guard removed", " && !failedLowOnMate) {", ") {"),
+    ("floor removed", "            bestScore = Math.max(bestScore, alphaOrig);\n", ""),
+    ("correction history guard removed", " && !mateScoreOfTheWindow) {", ") {"),
+    ("guard without the cut on a mated beta",
+     "\n                            || bestScore <= -(MATE_SCORE - MAX_PLY) && bestScore == beta)", ")"),
+    ("guard without the fail low on a winning alpha",
+     "bestScore >= MATE_SCORE - MAX_PLY && bestScore == alphaOrig\n                            || ", ""),
+    ("mate verification never runs", "if (searchingSkipped || !mustSearchSkippedMoves(",
+     "if (true || !mustSearchSkippedMoves("),
 ]
 TESTS = "MateDistanceBoundTest,UciGoMateTest,UnprovenMateScoreTest"
 REPORTS = ["engine-core/target/surefire-reports", "engine-uci/target/surefire-reports"]

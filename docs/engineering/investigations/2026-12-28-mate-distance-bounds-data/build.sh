@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Jars of the final code: base (develop), both (the two bounds), node (the node bound alone). "-i" prints the counts.
+# Jars of the final code: base (develop), both (the two bounds), node (the final code with the move bound cut out).
+# base-noext and both-noext have the mating-threat leaf extension off, a diagnostic. "-i" prints the counts.
 set -euo pipefail
 [[ $SHARD == x ]] && exit 0
 
@@ -7,8 +8,11 @@ python3 -m pip install -q chess==1.11.2
 sudo apt-get update -qq && sudo apt-get install -y -qq stockfish >/dev/null
 mkdir -p lab-jars
 
-build() { # name, commit, instrumented
+build() { # name, commit, instrumented, patch
   git worktree add -q --detach "../src-$1" "$2"
+  if [[ -n ${4:-} ]]; then
+    python3 lab/patch.py "$4" "../src-$1/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java"
+  fi
   if [[ $3 == counts ]]; then
     python3 lab/instrument.py "../src-$1/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java"
   fi
@@ -17,12 +21,13 @@ build() { # name, commit, instrumented
 }
 
 DEVELOP=22735a51
-NODE=2dfb4497
-BOTH=c9da9085
+BOTH=adb33bc5
 build base $DEVELOP plain
 build base-i $DEVELOP counts
-build node-i $NODE counts
+build node-i $BOTH counts nomove
 build both $BOTH plain
 build both-i $BOTH counts
+build base-noext-i $DEVELOP counts noext
+build both-noext-i $BOTH counts noext
 sha256sum lab-jars/*.jar
 nproc

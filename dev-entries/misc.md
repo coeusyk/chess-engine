@@ -705,10 +705,11 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Decisions Made:**
 
 - **PV status from the window as it arrives, the stored bound from the narrowed one.** The gates that depend on PV status see the node as its parent did.
-- **A value taken from the window is not learned by the correction history.** The prototype of the study floored the value at alpha and then learned it, which moves a pawn entry to its cap. The guard covers every fail low on such a window, also the one where the checks come back with alpha itself.
-- **The stored move of such a fail low stays the best searched check**, as any fail low stores its best searched move. A node with every move skipped stores nothing.
-- **Mate values that reach a parent from a closed node are still learned.** Develop learns the mate values it finds in the same way. On mate positions such writes are about six times as many as on develop, on ordinary positions fewer. Left open.
-- **Three tests of #495 that drive recorded nodes run with the bounds off.** One recorded window lies below the lowest score of its ply, so the node bound answers the node before any move.
+- **A mate value taken from a window is not learned by the correction history.** With the rule on, a mate score that cuts on a mated beta or fails low on a winning alpha is not written. The prototype of the study floored the value at alpha and learned it, which moves a pawn entry to its cap. The first form of the candidate kept out only that node's own value, on the reasoning that develop learns the mate values it finds in the same way. That reasoning was wrong: a parent of a closed or floored child takes the child's window as its score, where develop searches the child and learns an ordinary score. Three test cases failed on it, and mate value writes on the mate sets were about six times develop's. With the wider rule they are below develop's on every set. A guard for the parents alone was set aside, because the plies above pass the same value on.
+- **The stored move of a floored fail low stays the best searched check**, as any fail low stores its best searched move. A node with every move skipped stores nothing.
+- **Five tests of #495 run with the bounds off.** One recorded window lies below the lowest score of its ply, so the node bound answers the node before any move. Three tests drive the recorded nodes. Two more still passed with the mate verification removed, so they guarded nothing until the bounds were switched off in them.
+- **The move bound stays.** The rule fixed before the held-out run asks at most 0.75 of the node bound alone in mate iteration calls with both evaluators, and no more moves lost than gained. It gave 0.47 and 0.48, moves gained and lost 15 and 0, 7 and 1.
+- **The mating-threat leaf extension was tested as a rival explanation, not changed.** Without it develop spends about 0.40 of the calls on a mate iteration and reports about twice as many longer mates. The bounds still take the iteration to about 0.2 of that build.
 - **No pruning inside mate windows, nothing in quiescence, no end of an iteration at the first mate.** The first two are inexact or bought nothing in the study, the third reports longer mates.
 
 **Broke / Fixed:** the node bound failed five existing tests in three classes. The causes were a missing observable for the new key, a comparison of interior node counts that the bound made equal, and the recorded node above.
@@ -716,7 +717,8 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Measurements:**
 
 - CI run 52168259077 on the tests-only commit `70a1163b`: the four tests that need the bounds fail, every exactness test passes. CI run 52171070147 on `f1dd1739` passes.
-- Actions run 52170138885, develop `22735a51` against `c9da9085`: the key off gives develop's lines on 71 of 71 positions with each evaluator, and every position without a mate window is identical with the key on. Known mates at 1,000,000 calls, held-out set of 500: 342 to 455 reported with Classical and 373 to 454 with Empyrean I, in moves played 402 to 455 and 424 to 454. Longer mates per mate found are above develop's rate, so that clause of the plan is not met.
-- Eight mutants each fail a test. No match was played and no time was measured.
+- CI run 52176230821 on `ff16072d` fails the three new window value cases, CI run 52177571225 on `adb33bc5` passes.
+- Actions run 52176355539, develop `22735a51` against `adb33bc5`: the key off gives develop's lines on 71 of 71 positions with each evaluator, and every position without a mate window is identical with the key on. Known mates at 1,000,000 calls, held-out set of 500: in moves played 403 to 455 with Classical and 424 to 454 with Empyrean I, in mates reported 342 to 455 and 373 to 454. Longer mates per mate found are above develop's rate, so that clause of the plan is not met.
+- Ten mutants each fail a test. No match was played and no time was measured.
 
 The record is `docs/engineering/investigations/2026-12-28-mate-distance-bounds.md`.

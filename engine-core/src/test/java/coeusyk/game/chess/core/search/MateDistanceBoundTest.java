@@ -123,6 +123,7 @@ class MateDistanceBoundTest {
             mate with the next move is already in hand | 99995    | 1000000
             being mated here already fails high        | -1000000 | -99996
             only a check could still raise alpha       | 99993    | 1000000
+            only a check, one ply above that threshold | 99994    | 1000000
             """)
     void aNodeThatCannotChangeTheResultCostsOneCall(String why, int alpha, int beta) {
         Searcher searcher = searcher();
@@ -160,16 +161,72 @@ class MateDistanceBoundTest {
      */
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
-            a child closed by the node bound cuts the node | 4 | -99995 | -99994
-            a child that skipped every move cuts the node  | 4 | -99993 | -99992
-            the node fails low on such a value two plies up | 3 |  99992 |  99993
+            a child closed by the node bound cuts the node   | 4 | 3 | -99995 | -99994
+            a child that skipped every move cuts the node    | 4 | 3 | -99993 | -99992
+            the node fails low on such a value two plies up  | 3 | 3 |  99992 |  99993
+            the node fails low on such a value four plies up | 3 | 5 |  99990 |  99991
             """)
-    void aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(String why, int ply, int alpha, int beta) {
+    void aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(
+            String why, int ply, int depth, int alpha, int beta) {
         Searcher searcher = searcher();
 
-        int score = searcher.searchNodeForTesting(new Board(), 3, ply, alpha, beta);
+        int score = searcher.searchNodeForTesting(new Board(), depth, ply, alpha, beta);
 
         assertEquals(ply == PLY ? beta : alpha, score, why);
         assertFalse(searcher.correctionHistoryWrittenForTesting(), why);
+    }
+
+    /** The checks were searched and the quiet mate was not, so the entry may only say that the node is worth no more. */
+    @Test
+    void aFlooredNodeThatSearchedItsChecksStoresAnUpperBound() {
+        Searcher searcher = searcher();
+        TranspositionTable table = new TranspositionTable(1);
+        searcher.setSharedTranspositionTable(table);
+        int mateInTwo = MATE_NOW - 2;
+
+        node(searcher, QUIET_MATE_IN_TWO, 1, mateInTwo, INFINITE);
+
+        long entry = table.probeData(new Board(QUIET_MATE_IN_TWO).getZobristHash());
+        assertEquals(TTBound.UPPER_BOUND, TranspositionTable.boundOf(entry));
+        assertEquals(Searcher.scoreToTT(mateInTwo, PLY), TranspositionTable.scoreOf(entry));
+    }
+
+    /** White can take on d5 and promote on b8, and none of that checks: at the move bound it is all skipped. */
+    @Test
+    void aCaptureOrPromotionThatGivesNoCheckIsSkippedToo() {
+        Searcher searcher = searcher();
+        SearchNodeBudget calls = SearchNodeBudget.unshared(1_000_000);
+        searcher.setNodeBudget(calls);
+
+        int score = node(searcher, "8/1P6/7k/3p4/8/2N5/8/K7 w - - 0 1", 4, MATE_NOW - 2, INFINITE);
+
+        assertEquals(MATE_NOW - 2, score);
+        assertEquals(1, calls.nodesConsumed());
+    }
+
+    /** f5xg6 en passant is the only mate. It is a check, so the move bound must not skip it. */
+    @Test
+    void aMateByEnPassantIsFoundWhenAlphaHasReachedTheMoveBound() {
+        String fen = "6nr/7k/R7/5Pp1/8/8/1B6/2B1K3 w - g6 0 1";
+
+        assertEquals(MATE_NOW, node(searcher(), fen, 2, MATE_NOW - 2, INFINITE));
+    }
+
+    /**
+     * The window is open when the node is entered. The first move, Kg6, mates in two and raises alpha to the move bound,
+     * so the quiet moves after it are skipped and the position after Ra2 is never reached.
+     */
+    @Test
+    void aQuietMoveIsSkippedOnceAnEarlierMoveHasRaisedAlphaToTheMoveBound() {
+        Board board = new Board(QUIET_MATE_IN_TWO);
+        TranspositionTable table = new TranspositionTable(1);
+        // An entry too shallow to answer the node, which only puts Kg6 (f6 to g6) first.
+        table.store(board.getZobristHash(), Move.of(21, 22), 0, 0, TTBound.LOWER_BOUND);
+        Searcher searcher = searcher();
+        searcher.setSharedTranspositionTable(table);
+
+        assertEquals(MATE_NOW - 2, node(searcher, QUIET_MATE_IN_TWO, 4, 0, INFINITE));
+        board.makeMove(Move.of(56, 48)); // Ra2
+        assertEquals(TranspositionTable.MISS, table.probeData(board.getZobristHash()));
     }
 }
