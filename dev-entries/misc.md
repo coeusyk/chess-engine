@@ -438,6 +438,25 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
 
+### [2026-12-27] The clock condition of the fail high answer is pinned, and both screen jars rebuilt on develop 22735a51 (#356, #591)
+
+**Built:** four tests in `FailHighAnswerTest` (`ceb8af9b`), develop `22735a51` merged into the branch (`dfca1177`), both jars rebuilt and the replay and fixed depth comparison repeated. No engine change on the branch.
+
+**Decisions Made:**
+
+- The tests run the timed search with limits that they set, or with a move time of an hour that a `ponderhit` dated in the past spends at once. Nothing depends on the wall clock.
+- The replay now compares the moves of the line. Its table had named the line while it compared the line's length and validity.
+- Two readings of "the clock" stay open for the owner: a `go ponder` search is a clock search from `ponderhit` on, and a `stop` or node limit that arrives after the hard limit has expired counts as the clock.
+
+**Broke / Fixed:** a review of the clock condition found that no test failed when it was fed by the wrong signal. The stop flag and the soft limit were not covered. A node budget before the soft limit already was.
+
+**Measurements:** candidate `dfca1177` against develop `22735a51`, run `52168035827`.
+
+- Each of four faults put into the clock condition fails the test class (runs `52169909804`, `52170302483`, `52170669038`, `52171086941`).
+- Replay of the 1,858 cuts: 0 differences in every row, 651 marked bounds, 48 with MultiPV 3, 79 with `searchmoves`.
+- Fixed depth 13, 31 positions, both evaluators: identical lines, 4,387,839 and 4,660,948 nodes.
+- Jars, SHA-256: candidate `a38f97f2fb878bc0f409e050879e112c94600b99eb0cef2ac1d8de65492abfaf`, develop `bb64287f2a15d57c600b44ddfabd75a3cb8b7b4f941abd796005a628bfe37390`.
+
 ### [2026-12-27] The clock only fail high answer qualified again and its screen registered (#356, #591)
 
 **Built:** no engine change. The final form (`436f0410`) was put through the replay, the fixed depth comparison and the UCI behaviour check on GitHub Actions runners (branch `lab/e-591`), and the record's screen proposal was turned into a registration with a fixed number as its pass rule. The screen needs the owner's approval and has not been started.
