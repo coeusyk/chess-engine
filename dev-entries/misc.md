@@ -733,3 +733,16 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Broke / Fixed:** the ledger row still called the native checks pending. It now has their results.
 
 **Measurements:** the separate computation gives the recorded numbers (-11.12, standard error 8.27, and +5.73, 5.62). In the second screen the mean depth is 12.77 against 12.78, the mean time per move 0.1170 against 0.1171 s, and the longest move 0.31 s. The twelve engines held 5,369 to 5,876 MiB over both screens, the WSL virtual machine about 3,250 MiB in the first and 7,050 in the second. Every class of a new build of the pull request head equals the tested jar.
+
+### [2026-12-28] Late quiet pruning on the static value passes its gain test with Empyrean I (PR #588)
+
+**Built:** nothing new in the engine. The registered match was played with the two pinned jars, and the record has its result and the prepared check with Classical.
+
+**Decisions Made:**
+
+- **H1 at [0, 10] is read as registered:** a gain is shown with Empyrean I at 5+0.05, and not a gain of 10. The rule is not merged on it.
+- **The check with Classical uses the same two jars**, so that both tests judge one build. It has its own seed and needs its own approval.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** 1,172 wins, 1,057 losses and 1,853 draws in 4,082 games, log likelihood ratio 2.97, +9.8 Elo (1.9 to 17.7). No game lost on time, 4 of 299 host samples disturbed, least available host memory 3,387 MiB. Details: `docs/engineering/investigations/2026-12-26-late-quiet-static-pruning.md`.

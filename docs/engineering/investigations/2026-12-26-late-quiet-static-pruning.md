@@ -1,8 +1,8 @@
-# Late quiet pruning on the static value: built, screened and timed, not matched
+# Late quiet pruning on the static value: gain test with Empyrean I accepted
 
 Date: 2026-12-26. Baseline: develop `722c336a`. Candidate: `feat/late-quiet-static-pruning`. The rule was built, screened and timed at `3bf982ed` and reviewed at `154b99d1`. Later commits fix a parameter that acted with reductions off (`e4a24a47`), recapture three pins of the shape of the tree (`d1cb8ece`) and add a test of the guard against mated scores (`3db69eb3`).
 
-**Status: candidate, not accepted.** The build was screened and timed, and both were done again after it took develop with #584, #589 and #590 ([section](#after-the-merge-of-develop)). A gain match is [prepared](#proposed-match-registration) and not authorized. No game was played, and nothing here measures playing strength.
+**Status: candidate, not accepted.** The build was screened and timed, and both were done again after it took develop with #584, #589 and #590 ([section](#after-the-merge-of-develop)). The registered gain match with Empyrean I was played on 2026-12-28 and accepted H1 ([result](#result-of-the-gain-match)): 4,082 games, +9.8 Elo (1.9 to 17.7). The check with Classical that must follow is [prepared](#proposed-check-with-classical) and not authorized. Nothing is merged before it. The sections up to the registration were written before the match, and nothing in them measures playing strength.
 
 ## The rule
 
@@ -221,7 +221,7 @@ After the host was free the affected engine-core tests were repeated (131 run, 0
 
 ## Proposed match registration
 
-**Not authorized. No game was played.** The match follows the gain test of [search development](../search-development.md) and starts only after the owner approves it by name.
+**Approved by the owner and played on 2026-12-28 as written here.** The text of this section is the one from before the match. The match follows the gain test of [search development](../search-development.md).
 
 | Item | Value |
 |---|---|
@@ -251,8 +251,51 @@ No interim reading decides anything, there is no extension and no second seed, a
 - If develop has moved in engine code, build settings or the network since the merge named above, the branch takes it, and parity with the key off and the known-mate screen are repeated.
 - If continuation history or another search candidate is merged first, the same applies, and the question is then asked against the engine that contains it.
 
+## Result of the gain match
+
+**H1 accepted at 4,082 games.** By the reading fixed above, a gain is shown with Empyrean I at 5+0.05, and it is not shown to be a gain of 10.
+
+| Item | Value |
+|---|---|
+| Score of NEW | 1,172 wins, 1,057 losses, 1,853 draws, 51.41 percent |
+| Log likelihood ratio | 2.97, upper bound 2.944 |
+| Elo | +9.8, 95 percent interval 1.9 to 17.7 from single games, 2.0 to 17.6 from the 2,040 complete pairs of openings |
+| Pairs, by points of NEW out of 2 | 0: 128, 0.5: 481, 1: 742, 1.5: 526, 2: 163 |
+| Archive | the validator reports `COMPLETE_BOUNDARY`. No game was abandoned and none was lost on time. Five games were in flight at the boundary and are not counted, and two finished games have no partner because of that |
+| Play | 12.81 against 12.66 plies of mean depth, 0.1168 against 0.1169 s a move, longest move 0.30 s |
+| Host | start check passed. 4 of 299 one minute samples were disturbed by load inside WSL (1.3 percent, limit 5). Mean CPU of the host 40.9 percent, least available host memory 3,387 MiB, no swapping |
+| Time | 2 h 41 min on 2026-12-28 |
+| Files | `match.pgn` `36a32b3a67e92275`, `match.log` `bc8d384acd32d4b8`, provenance `6da873d97c537f0d` (first 16 digits of SHA-256), kept with the monitor files outside the repository. Both jars, the network, the book, the arguments and the launch script had the registered hashes |
+
+What it does not show:
+
+- A sequential test that stops at its upper bound overstates the size on average. The interval is the usual one and is not corrected for the stop. The size of the gain is therefore uncertain, and its sign is what the test decides, at an error rate of 5 percent if the true gain is 0.
+- It is one evaluator, one time control, one thread and self-play. Classical, long time controls and other opponents are not covered.
+- The four known mates in 4 to 6 that stay missed at 10,000,000 nodes stay missed. The match says that the rule pays on balance, and not that it costs nothing.
+
+While the match ran, develop took #595, which changes the handling of a malformed position in the UCI layer and not the search. Both match jars are from before it.
+
+## Proposed check with Classical
+
+**Not authorized. No game was played.** The protocol asks for it before any merge, because the rule reads the static value and the two evaluators do not share a scale of errors.
+
+Everything is as in the registration above, except:
+
+| Item | Value |
+|---|---|
+| Question | Does the rule lose strength with Classical? |
+| New and old | the same two jars, so that both tests judge one build. No `EvalType`, `EvalFile` or `StrictNnue` option on either side |
+| Test | SPRT, elo0 = -10, elo1 = 0, alpha = beta = 0.05, at most 8,000 games, about 5.3 hours at the maximum |
+| Openings | the same book, seed 20261243, which occurs in no record on any branch and in no match folder |
+| H1 accepted | a loss of 10 is rejected in favour of no loss. It is not a proof of zero regression, and a small loss can pass. The rule can then be proposed for a merge |
+| H0 accepted | a consequential regression with Classical. The merge stops, and whether the rule is used with Empyrean I alone is a separate decision of the owner |
+| 8,000 games without a boundary | inconclusive, no merge on this evidence |
+
+Before a merge the branch takes develop as it is then, and parity with the key off and the screen of known mates are repeated.
+
 ## Open
 
-- The match above is not authorized.
+- The check with Classical is not authorized.
+- Whether the rule and the other search candidates add up is unknown. Each was measured against develop alone.
 
 The raw outputs of the screen and of the node-limit runs, and the scripts, are kept outside the repository. These come from files that are not in the data folder: the margin audit table (the review's audit records), the geometric means of the per position call ratios, the node-limit table, the depth probe of E5 and the static values of `mates-287` and `mates-354`.
