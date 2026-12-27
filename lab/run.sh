@@ -8,6 +8,31 @@ DATA=docs/engineering/investigations/2026-12-26-answer-after-a-fail-high-data
 sha256sum lab-jars/*.jar
 
 case "$SHARD" in
+prepare)
+  pwsh -NoProfile -File lab/prepare591.ps1 2>&1 | tee lab-out/prepare.txt
+  ;;
+mutants)
+  # Each fault is put into the sources of this runner only. The named test class has to fail on it.
+  S=engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+  U=engine-uci/src/main/java/coeusyk/game/chess/uci/UciApplication.java
+  survived=0
+  mutant() { # name file sed-expression module test-class
+    sed -i "$3" "$2"
+    if git diff --quiet -- "$2"; then echo "$1: NOT APPLIED"; survived=1; return 0; fi
+    git diff -- "$2" | grep '^[-+] '
+    if mvn -B -q -pl "$4" -am -Dtest="$5" -Dsurefire.failIfNoSpecifiedTests=false test > "lab-out/mutant-$1.txt" 2>&1; then
+      echo "$1: SURVIVED"; survived=1
+    else
+      echo "$1: the class fails"; grep -E '^\[ERROR\]   [A-Za-z]|Tests run: [0-9]+, Fail' "lab-out/mutant-$1.txt" | tail -6
+    fi
+    git checkout -q -- "$2"
+  }
+  mutant overload "$S" 's/return timedDeepening(board, maxDepth, timeManager::shouldStopSoft/return iterativeDeepening(board, maxDepth, timeManager::shouldStopSoft/' engine-core FailHighAnswerTest
+  mutant tablebase "$S" 's/Math.abs(failHigh.bestScore) >= TB_WIN_SCORE/Math.abs(failHigh.bestScore) >= MATE_SCORE - MAX_PLY/' engine-core FailHighAnswerTest
+  mutant line "$S" 's/failHigh.principalVariation, true, false, true)/List.of(failHigh.bestMove), true, false, true)/' engine-core FailHighAnswerTest
+  mutant multipv "$U" 's/if (info.lowerBound()) {/if (info.lowerBound() \&\& !showMultiPv) {/' engine-uci UciInfoLineTest
+  exit $survived
+  ;;
 mutant)
   # Run on a throwaway commit that mis-wires Searcher.clockExpired: the test class has to fail.
   git log -1 --format='mutant commit %H %s'
