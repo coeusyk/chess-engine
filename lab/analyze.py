@@ -181,6 +181,21 @@ def consist():
             ev, len(d), med, st.median(abs(x - med) for x in d), st.pstdev(trimmed), st.correlation(a, b)))
 
 
+def mates(files):
+    """Paired two sided sign test of every mate file against the base file of its evaluator and call budget."""
+    data = {}
+    for path in files:
+        ev, rest = os.path.basename(path)[:-4].split("-", 1)
+        name, calls = rest.rsplit("-", 1)
+        data[(ev, int(calls), name)] = [int(l.split("\t")[2]) for l in open(path)]
+    for (ev, calls, name), v in sorted(data.items()):
+        base = data[(ev, calls, "base")]
+        g = sum(1 for a, b in zip(base, v) if b and not a)
+        l = sum(1 for a, b in zip(base, v) if a and not b)
+        p = 1.0 if g + l == 0 else min(1.0, 2 * sum(math.comb(g + l, k) for k in range(min(g, l) + 1)) / 2 ** (g + l))
+        print(f"{ev} {calls} {name}: {sum(v)} of {len(v)}, base {sum(base)}, gained {g} lost {l}, p {p:.2g}")
+
+
 if __name__ == "__main__":
     mode = sys.argv[1]
     if mode == "parity":
@@ -189,5 +204,7 @@ if __name__ == "__main__":
         tree(sys.argv[2], int(sys.argv[3]))
     elif mode == "prune":
         prune(sys.argv[2], sys.argv[3:])
+    elif mode == "mates":
+        mates(sys.argv[2:])
     else:
         consist()
