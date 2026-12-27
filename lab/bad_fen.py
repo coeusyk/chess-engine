@@ -16,7 +16,11 @@ CASES = {
     "no king": "position fen 8/8/8/8/8/8/4P3/4K3 w - - 0 1",
     "own pawn on last rank": "position fen 4k2P/8/8/8/8/8/8/4K3 w - - 0 1",
     "king can be taken": "position fen 4k3/4Q3/8/8/8/8/8/4K3 w - - 0 1",
-    "short": "position fen 4k3/8/8/8/8/8/8/4K3 w",
+    "en passant on the last rank": "position fen 8/pP6/8/8/8/8/k7/4K3 w - a8 0 1 moves b7a8 a2a3 e1e2",
+    "en passant on the last rank, Black": "position fen 4k3/K7/8/8/8/8/Pp6/8 b - a1 0 1 moves b2a1 a7a6 e8e7",
+    "en passant on the own king": "position fen k7/8/3K4/3pP3/8/8/8/8 w - d6 0 1 moves e5d6",
+    "adjacent kings": "position fen 8/8/8/8/8/8/4k3/4K3 w - - 0 1",
+    "short":"position fen 4k3/8/8/8/8/8/8/4K3 w",
     "refused with moves": "position fen nonsense w - - 0 1 moves e7e5 g1f3",
     "bad move token": "position startpos moves e2e4 zz99 e7",
 }
