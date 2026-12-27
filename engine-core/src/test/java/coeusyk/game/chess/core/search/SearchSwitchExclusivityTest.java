@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.fail;
  * Each switch turns off its own feature and no other. {@link SearchSwitchEffectTest} shows that every key changes the
  * search, which a swap of two guard flags would also pass. Here every ablation key has an observable that belongs to its
  * feature alone: a counter the search keeps, a gate the search calls, or a table only that feature writes. The test
- * switches off one key at a time and asserts that exactly that observable goes quiet and the other fourteen stay active.
+ * switches off one key at a time and asserts that exactly that observable goes quiet and the other fifteen stay active.
  *
  * <p>The observable of a feature must be active in the production search first, so a silent observable is never read as
  * a working switch.
@@ -66,6 +66,11 @@ class SearchSwitchExclusivityTest {
 
         Board losing = new Board(LOSING_CAPTURE);
         active.put(Feature.Q_SEE, !searcher.shouldIncludeInQuiescenceForTesting(losing, findMove(losing, 37, 20)));
+
+        // A node whose window lies above every score at its ply hands back its alpha. It runs a search, so it is last.
+        int above = Searcher.MATE_SCORE;
+        active.put(Feature.MATE_DISTANCE,
+                searcher.searchNodeForTesting(new Board(LOSING_CAPTURE), 1, 4, above, above + 1) == above);
         return active;
     }
 
