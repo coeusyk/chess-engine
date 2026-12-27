@@ -22,7 +22,7 @@ import java.util.function.BooleanSupplier;
 /**
  * Replay.java of the record's data folder, with an injected clock and two variants. Args:
  * input.tsv network threads out.tsv clock|noclock plain|multipv|searchmoves
- * Output: evaluator id budget move score bound depth report nodes pvLength.
+ * Output: evaluator id budget move score bound depth report nodes pvLength line.
  * "clock" sets Searcher.clockExpired to true, so that the node budget stands in for the clock (no field on develop).
  */
 public final class Replay591 {
@@ -94,10 +94,12 @@ public final class Replay591 {
         String marked = "0";
         String report = "ok";
         int pvLength = 0;
+        String pv = "-";
         if (!answers.isEmpty()) {
             IterationInfo last = answers.get(answers.size() - 1);
             marked = bound(last) ? "1" : "0";
             pvLength = last.pv().size();
+            pv = String.join(" ", last.pv().stream().map(SanConverter::toUci).toList());
             report = check(f[3], move, last.pv());
         }
         if (laterLineMarked[0]) {
@@ -106,7 +108,7 @@ public final class Replay591 {
             report = "answer-outside-searchmoves";
         }
         return String.join("\t", f[0], f[1], f[2], move, String.valueOf(r.scoreCp()), marked,
-                String.valueOf(r.depthReached()), report, String.valueOf(r.nodesVisited()), String.valueOf(pvLength));
+                String.valueOf(r.depthReached()), report, String.valueOf(r.nodesVisited()), String.valueOf(pvLength), pv);
     }
 
     private static boolean bound(IterationInfo info) {

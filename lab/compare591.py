@@ -3,7 +3,7 @@ import csv
 import sys
 
 DATA = "docs/engineering/investigations/2026-12-26-answer-after-a-fail-high-data/"
-FIELDS = ("move", "score", "bound", "depth", "report", "nodes", "pvlen")
+FIELDS = ("move", "score", "bound", "depth", "report", "nodes", "pvlen", "line")
 SAME = ("move", "score", "depth", "nodes")
 out = sys.argv[1]
 
@@ -20,7 +20,7 @@ def differ(a, b, fields=SAME):
 
 table = {(r["evaluator"], r["id"], r["budget"]): r
          for r in csv.DictReader(open(DATA + "merged/replay-merged.tsv"), delimiter="\t")}
-recorded = lambda build: {k: {f: r[f"{build}_{f}"] for f in FIELDS[:-1]} for k, r in table.items()}
+recorded = lambda build: {k: {f: r[f"{build}_{f}"] for f in FIELDS[:-2]} for k, r in table.items()}
 base, off, on, noclock = run("base"), run("off"), run("on"), run("noclock")
 recorded_fields = ("move", "score", "bound", "depth", "report", "nodes")
 failures = 0
@@ -34,8 +34,8 @@ def judge(label, bad):
 
 print(f"cuts {len(base)}")
 judge("1 develop against the recorded develop columns", differ(base, recorded("develop"), recorded_fields))
-judge("2 key off, clock set, against develop", differ(off, base, SAME + ("bound", "report", "pvlen")))
-judge("3 key on, no clock, against develop", differ(noclock, base, SAME + ("bound", "report", "pvlen")))
+judge("2 key off, clock set, against develop", differ(off, base, SAME + ("bound", "report", "pvlen", "line")))
+judge("3 key on, no clock, against develop", differ(noclock, base, SAME + ("bound", "report", "pvlen", "line")))
 judge("4 key on, clock set, against the recorded on columns", differ(on, recorded("on"), recorded_fields))
 runs = {"base": base, "off": off, "on": on, "noclock": noclock}
 judge("5 lines wrong", [(n, k) for n, r in runs.items() for k in r if r[k]["report"] != "ok"])

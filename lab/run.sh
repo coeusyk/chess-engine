@@ -8,6 +8,12 @@ DATA=docs/engineering/investigations/2026-12-26-answer-after-a-fail-high-data
 sha256sum lab-jars/*.jar
 
 case "$SHARD" in
+mutant)
+  # Run on a throwaway commit that mis-wires Searcher.clockExpired: the test class has to fail.
+  git log -1 --format='mutant commit %H %s'
+  grep -n 'clockExpired = ' engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+  mvn -B -q -pl engine-core -Dtest=FailHighAnswerTest test 2>&1 | tee lab-out/mutant.txt
+  ;;
 jars)
   cp lab-jars/base.jar lab-jars/cand.jar lab-out/
   git log -1 --format='built from %H' -- engine-core engine-uci pom.xml | tee lab-out/source.txt
