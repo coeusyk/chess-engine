@@ -1,0 +1,7 @@
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/MoveOrderer.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/MoveOrderer.java
+@@ -316,3 +316,3 @@
+         if (quietQueenPromotionFirst && "promote-q".equals(move.reaction)) {
+-            return QUIET_QUEEN_PROMOTION_SCORE;
++            return 2_100_000;
+         }

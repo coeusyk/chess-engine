@@ -46,4 +46,16 @@ case "$study" in
     SEED=$((20261800 + 53))
     echo "seed $SEED commits $(git log --all --oneline -S"$SEED" | wc -l) files $(git grep -I -l "$SEED" $(git for-each-ref --format='%(refname)' refs/remotes refs/tags) | wc -l)" | tee lab-out/seed.txt
     ;;
+  mutants)
+    # The ordering tests on the feature head, unchanged and then with one scoring path moved too high.
+    lab=$PWD
+    git worktree add --detach ../mut-src 54c7adea
+    for m in none "$lab"/lab/mutants/*.patch; do
+      git -C ../mut-src checkout -q -- .
+      [ "$m" = none ] || git -C ../mut-src apply "$m"
+      echo "== $(basename "$m" .patch) $(git -C ../mut-src diff --shortstat)"
+      (cd ../mut-src && mvn -B -pl engine-core test -Dtest=QuietPromotionOrderingTest 2>&1) \
+        | grep -E 'Tests run: [0-9]+, Failures: [0-9]+, Errors: [0-9]+, Skipped: [0-9]+$|^\[ERROR\]   |BUILD' || true
+    done | tee lab-out/mutants.txt
+    ;;
 esac
