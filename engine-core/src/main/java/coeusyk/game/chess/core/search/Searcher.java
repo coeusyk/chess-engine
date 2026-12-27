@@ -243,6 +243,9 @@ public class Searcher {
     // docs/engineering/investigations/2026-12-19-empyrean-1-razoring-ablation.md. Set with the evaluator.
     private boolean razoringForEvaluator = true;
     private final MoveOrderer moveOrderer = new MoveOrderer();
+    // Lab only: counters for how often the quiet queen promotion rule acts. They do not feed the search.
+    private final MoveOrderer labOrderer = new MoveOrderer();
+    private long labAb, labQ, labOrd, labPq, labPtt, labPchg, labTried, labCut, labLose, labLoseCut;
     private final StaticExchangeEvaluator staticExchangeEvaluator = new StaticExchangeEvaluator();
     private final int[][] killerMoves = initKillerMoves();
     // Quiet history may outlive this Searcher: the UCI layer injects a per-game table and clears it on ucinewgame.
@@ -386,6 +389,7 @@ public class Searcher {
         this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
         this.mateVerificationEnabled = switches.on(SearchSwitches.Feature.MATE_VERIFY);
         this.moveOrderer.quietQueenPromotionFirst = switches.on(SearchSwitches.Feature.PROMO_ORDER);
+        this.labOrderer.quietQueenPromotionFirst = !moveOrderer.quietQueenPromotionFirst;
     }
 
     /**
@@ -773,6 +777,7 @@ public class Searcher {
         aborted = false;
         timeStats.reset();
         long legalityMakesBefore = board.getLegalityMakes();
+        labAb = labQ = labOrd = labPq = labPtt = labPchg = labTried = labCut = labLose = labLoseCut = 0;
         acctAbEntries = 0;
         acctRootMakes = 0;
         acctRootReSearches = 0;
@@ -1091,6 +1096,8 @@ public class Searcher {
         long accumulatorNanos = (evaluator instanceof NnueEvaluator ne ? ne.accumulatorUpdateNanos() : 0L) - accumulatorNanosBefore;
         acctLegalityMakes = board.getLegalityMakes() - legalityMakesBefore;
 
+        System.out.println("info string lab " + labAb + " " + labQ + " " + labOrd + " " + labPq + " " + labPtt + " "
+                + labPchg + " " + labTried + " " + labCut + " " + labLose + " " + labLoseCut);
         return new SearchResult(
             resultMove,
             bestScore,
@@ -1416,6 +1423,7 @@ public class Searcher {
             }
         }
         if (ACCT) acctAbEntries++;
+        labAb++;
         pvLength[ply] = 0;
 
         if (ply > seldepth) {
@@ -1612,8 +1620,24 @@ public class Searcher {
         int moveCount = MovesGenerator.generate(board, moves);
         int ttMoveInt = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
         int orderPly = Math.min(ply, MAX_PLY - 1);
+        int labPromo = Move.NONE;
+        for (int i = 0; i < moveCount; i++) {
+            if (Move.flag(moves[i]) == Move.FLAG_PROMO_Q && !moveOrderer.isCapture(board, moves[i])) {
+                if (labPromo == Move.NONE || moves[i] == ttMoveInt) labPromo = moves[i];
+            }
+        }
+        int[] labCopy = labPromo == Move.NONE ? null : java.util.Arrays.copyOf(moves, moveCount);
         if (moveOrderingEnabled) {
             moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic);
+        }
+        if (moveCount > 0) labOrd++;
+        if (labPromo != Move.NONE) {
+            labPq++;
+            if (labPromo == ttMoveInt) labPtt++;
+            if (moveCount > 1) {
+                labOrderer.orderMoves(board, labCopy, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic);
+                if (!java.util.Arrays.equals(labCopy, 0, moveCount, moves, 0, moveCount)) labPchg++;
+            }
         }
 
         if (moveCount == 0) {
@@ -1740,9 +1764,17 @@ public class Searcher {
                 continue;
             }
 
+            boolean labIsPromo = Move.flag(move) == Move.FLAG_PROMO_Q && !isCapture;
+            boolean labLosing = false;
             if (ACCT) acctAbMakes++;
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
+            if (labIsPromo) {
+                labTried++;
+                // The queen is lost for less than it gains: occupant value after the best reply is below a pawn.
+                labLosing = staticExchangeEvaluator.evaluateSquareOccupation(board, Move.to(move)) < 100;
+                if (labLosing) labLose++;
+            }
 
             boolean moveGivesCheck = board.isActiveColorInCheck();
 
@@ -1915,6 +1947,10 @@ public class Searcher {
             if (alpha >= beta) {
                 betaCutoffs++;
                 if (moveIndex == 1) firstMoveCutoffs++;
+                if (labIsPromo) {
+                    labCut++;
+                    if (labLosing) labLoseCut++;
+                }
                 if (moveOrderingEnabled && isQuietMove(board, move)) {
                     storeKillerMove(ply, move);
                     if (quietHistoryUpdatesEnabled) {
@@ -2476,6 +2512,7 @@ public class Searcher {
         if (ply > seldepth) {
             seldepth = ply;
         }
+        labQ++;
 
         if ((nodeBudget != null && !nodeBudget.tryConsume()) || shouldStopHard.getAsBoolean()) {
             aborted = true;

@@ -21,6 +21,7 @@ for f in open(fens).read().split("\n"):
     w("ucinewgame"); w("isready"); until("readyok"); w("position fen "+f); t=time.perf_counter(); w("go depth "+depth); r=until("bestmove"); dt=time.perf_counter()-t
     lines=[re.sub(r" (time|nps|hashfull) \d+","",l) for l in r if l.startswith("info depth") or l.startswith("bestmove")]
     n=[int(m[1]) for l in r if (m:=re.search(r" nodes (\d+)",l))]
-    rows.append({"fen":f,"lines":lines,"nodes":n[-1] if n else 0,"s":dt})
+    lab=[[int(x) for x in l.split()[3:]] for l in r if l.startswith("info string lab ")]
+    rows.append({"fen":f,"lines":lines,"nodes":n[-1] if n else 0,"s":dt,"lab":lab[-1] if lab else None})
 w("quit"); p.wait(10); json.dump(rows,open(out,"w"),indent=0)
 print(out.split("/")[-1],len(rows),"positions, nodes",sum(r["nodes"] for r in rows),"seconds %.1f"%sum(r["s"] for r in rows))
