@@ -263,7 +263,9 @@ class UnprovenMateScoreTest {
     /** The switch is the only difference, so the recorded false claims are still in the fixtures and not gone by accident. */
     @Test
     void withTheVerificationOffEveryRecordedFalseClaimComesBack() {
-        SearchSwitches off = SearchSwitches.withOff(Feature.MATE_VERIFY);
+        // The mate distance bounds are off as when the nodes were recorded: one node's window lies below every score at
+        // its ply, and the node bound answers it without searching a move.
+        SearchSwitches off = SearchSwitches.withOff(Feature.MATE_VERIFY, Feature.MATE_DISTANCE);
         for (Node node : nodes(n -> !n.proven())) {
             assertEquals(node.score(), search(node, off), node.fen());
         }
@@ -292,7 +294,8 @@ class UnprovenMateScoreTest {
         int claims = 0;
         int withdrawn = 0;
         for (Node node : nodes(n -> n.evaluator().equals("CLASSICAL"))) {
-            Searcher searcher = searcher(node, SearchSwitches.withOff(Feature.RAZORING));
+            // Mate distance off, see withTheVerificationOffEveryRecordedFalseClaimComesBack.
+            Searcher searcher = searcher(node, SearchSwitches.withOff(Feature.RAZORING, Feature.MATE_DISTANCE));
             MoveLog log = new MoveLog();
             searcher.setEvaluatorStrategy(log);
             int score = alphaBeta(searcher, board(node.fen()), node);

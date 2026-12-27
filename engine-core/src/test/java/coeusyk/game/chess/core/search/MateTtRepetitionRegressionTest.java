@@ -255,9 +255,13 @@ class MateTtRepetitionRegressionTest {
         assertEquals(-99_998, badOrderResult.scoreCp());
         assertTrue(goodOrderResult.principalVariation().size() >= 2,
                 "rejected interior mate cutoff must recompute the PV");
-        assertTrue(goodOrderResult.nodesVisited() < badOrderResult.nodesVisited(),
+        // Quiescence nodes count too: the mate distance bound cuts off at the mating move in both orders, so the moves
+        // the wrong hash move puts before it cost quiescence searches and no interior node.
+        long goodOrderNodes = goodOrderResult.nodesVisited() + goodOrderResult.quiescenceNodes();
+        long badOrderNodes = badOrderResult.nodesVisited() + badOrderResult.quiescenceNodes();
+        assertTrue(goodOrderNodes < badOrderNodes,
                 "interior TT hash move must still improve move ordering when its mate score cutoff is rejected: "
-                        + goodOrderResult.nodesVisited() + " vs " + badOrderResult.nodesVisited());
+                        + goodOrderNodes + " vs " + badOrderNodes);
     }
 
     @Test
