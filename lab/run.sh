@@ -12,5 +12,6 @@ case "$SHARD" in
   suite-*) bash lab/suite.sh ;;
   again) stockfish; python3 lab/f2.py again ;;
   gomate) python3 lab/f2.py gomate ;;
+  razor240) stockfish; python3 lab/f2.py razor240 ;;
   ply|s593-*) bash lab/round2.sh ;;
 esac
