@@ -36,7 +36,8 @@ sig)
       v=classical; [ "$0" = nnue ] && v=$NET
       jar=cand; [ "$1" = base ] && jar=base
       jvm=(); [ "$1" = off ] && jvm=(-Dvex.failhighanswer=off)
-      depth=13; [ "$1" = movetime ] && depth="13 movetime 3600000"
+      # With a clock, go depth alone is ignored (maxDepth 64), so a node limit that is never reached keeps depth 13.
+      depth=13; [ "$1" = movetime ] && depth="13 nodes 1000000000 movetime 3600000"
       python3 lab/sig.py "lab-jars/$jar.jar" "$v" lab/bench31.fens "$depth" "lab-out/sig-$0-$1.json" "${jvm[@]}"'
   python3 - <<'PY' | tee lab-out/sig-compare.txt
 import json
