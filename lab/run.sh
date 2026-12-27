@@ -13,11 +13,12 @@ def edit(name, old, new, count):
     text = path.read_text()
     assert text.count(old) == count, (name, old, text.count(old))
     path.write_text(text.replace(old, new))
-skip = "PARTIAL_ROOT || f == Feature.SINGULAR)"
+old = "(f == Feature.PARTIAL_ROOT)"
+new = "(f == Feature.PARTIAL_ROOT || f == Feature.SINGULAR)"
 edit("SearchSwitchEffectTest.java", "assertTrue(productionDeep.singularApplied() > 0);", "", 1)
-edit("SearchSwitchEffectTest.java", "f == Feature.PARTIAL_ROOT)", "f == Feature." + skip, 1)
+edit("SearchSwitchEffectTest.java", old, new, 1)
 edit("SearchSwitchEffectTest.java", "Feature.values().length - 1, seen.size()", "Feature.values().length - 2, seen.size()", 1)
-edit("SearchSwitchExclusivityTest.java", "f == Feature.PARTIAL_ROOT)", "f == Feature." + skip, 2)
+edit("SearchSwitchExclusivityTest.java", old, new, 2)
 PY
 git diff --stat
 mvn -B -ntp -pl engine-core test -Dtest='SearchSwitchEffectTest,SearchSwitchExclusivityTest' -Dmaven.test.failure.ignore=true > "$top/lab-out/mvn-test.txt" 2>&1
