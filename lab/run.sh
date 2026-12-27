@@ -13,6 +13,7 @@ case "$SHARD" in
     python3 "$top/lab/failures.py" suite | tee "$top/lab-out/failures.tsv"
     ;;
   sig) python3 lab/h1.py sig ;;
+  singular) python3 lab/h1.py singular ;;
   screen-*)
     sudo apt-get update -qq && sudo apt-get install -y -qq stockfish > /dev/null
     python3 lab/h1.py screen "${SHARD#screen-}" 3 ;;

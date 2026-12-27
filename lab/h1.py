@@ -318,9 +318,37 @@ def audit(e):
                   f"(mated {mated}), cp below beta at quartiles, 90% and max {q}")
 
 
+# ---------------------------------------------------------------- singular extensions, key off against key on
+
+def singular():
+    got = {}
+
+    def run(job):
+        arm, ev = job
+        p = engine(ev, ARMS[arm] + ["-Dlab.count=true"], hash_mb=16)
+        for name, d in (("bench31", 13), ("middle40", 12)):
+            for i, fen in enumerate(fens(name)):
+                lines = p.search(fen, f"go depth {d} nodes 2000000000")
+                hit = [x for x in lines if x.startswith(f"info string lab depth {d} entries ")]
+                got[(arm, ev, name, i)] = int(hit[-1].split()[12])
+        p.close()
+
+    f1.parallel([(a, ev) for ev in EVALS for a in ("dev", "pc200")], run)
+    for ev in EVALS:
+        for name in ("bench31", "middle40"):
+            keys = [k for k in got if k[0] == "pc200" and k[1] == ev and k[2] == name]
+            on = [got[k] for k in keys]
+            off = [got[("dev", *k[1:])] for k in keys]
+            print(f"SINGULAR {ev} {name}: extensions key off {sum(off)}, key on {sum(on)} | positions with any: "
+                  f"off {sum(x > 0 for x in off)}, on {sum(x > 0 for x in on)} of {len(keys)} | fewer {sum(a < b for a, b in zip(on, off))} "
+                  f"more {sum(a > b for a, b in zip(on, off))}")
+
+
 if __name__ == "__main__":
     mode = sys.argv[1]
-    if mode == "sig":
+    if mode == "singular":
+        singular()
+    elif mode == "sig":
         sig()
     elif mode == "screen":
         screen(int(sys.argv[2]), int(sys.argv[3]))

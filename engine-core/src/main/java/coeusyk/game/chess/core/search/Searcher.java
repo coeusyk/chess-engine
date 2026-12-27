@@ -275,7 +275,7 @@ public class Searcher {
     private void labReport(int depth) {
         if (!LAB_COUNT) return;
         System.out.println("info string lab depth " + depth + " entries " + labEntries + " topfailed " + labTopFailed
-                + " topcut " + labTopCut);
+                + " topcut " + labTopCut + " singular " + singularExtensionsApplied);
         if (!LAB_AUDIT) return;
         for (int d = 0; d < 128; d++) {
             if (labPc[0][d] > 0) {
