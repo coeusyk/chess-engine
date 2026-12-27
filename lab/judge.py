@@ -23,13 +23,14 @@ for k in (2, 3, 4):
         fast = [p for p in held if ratio(held[p], v) <= 1 / k]
         print(f"k={k} {v:5} slower {len(slow)} of {len(held)} faster {len(fast)}"
               + (f"  {[(e[:1], i, round(ratio(held[(e, i)], v), 1)) for e, i in slow]}" if k >= 3 and slow else ""))
-print("single order (unpermuted) >= 4x on the same positions:")
-for v in ("lq", "nt", "ntall"):
-    print(f"  {v:5} {sum(p[v][0] >= 4 * p['base'][0] for p in held.values())} of {len(held)}")
-print("single fresh order >= 4x the unpermuted develop, share of all draws:")
-for v in ("base", "baseB", "lq", "nt", "ntall"):
-    draws = [x >= 4 * p["base"][0] for p in held.values() for x in fresh(p[v])]
-    print(f"  {v:5} {sum(draws)}/{len(draws)} = {sum(draws) / len(draws):.3f}")
+if all(0 in p["base"] for p in held.values()):
+    print("single order (unpermuted) >= 4x on the same positions:")
+    for v in ("lq", "nt", "ntall"):
+        print(f"  {v:5} {sum(p[v][0] >= 4 * p['base'][0] for p in held.values())} of {len(held)}")
+    print("single fresh order >= 4x the unpermuted develop, share of all draws:")
+    for v in ("base", "baseB", "lq", "nt", "ntall"):
+        draws = [x >= 4 * p["base"][0] for p in held.values() for x in fresh(p[v])]
+        print(f"  {v:5} {sum(draws)}/{len(draws)} = {sum(draws) / len(draws):.3f}")
 spread = sorted(max(fresh(p["base"])) / min(fresh(p["base"])) for p in held.values())
 print(f"develop max/min over nine orders: median {spread[len(spread) // 2]:.1f}, q90 {spread[int(.9 * len(spread))]:.1f}")
 ply = next((p for k, p in rows.items() if k[1] == "ply109"), None)
