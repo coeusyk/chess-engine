@@ -293,7 +293,8 @@ class UciSearchLifecycleTest {
             "4k3/8/8/3pP3/8/8/8/8 w - d6 0 1",                                    // no white king, en passant square
             "3kk3/8/8/8/8/8/8/4K3 w - - 0 1",                                      // two black kings
             "P3k3/8/8/8/8/8/8/4K3 w - - 0 1",                                      // pawn on the last rank
-            "4k3/8/8/8/8/8/8/4RK2 w - - 0 1"})                                     // side not to move in check
+            "4k3/8/8/8/8/8/8/4RK2 w - - 0 1",                                      // side not to move in check
+            "8/8/8/8/8/8/4k3/4K3 w - - 0 1"})                                      // adjacent kings
     void aRefusedFenKeepsThePreviousPositionAndTheEngineRunning(String fen) throws Exception {
         harness = UciHarness.start();
         harness.send("position startpos moves e2e4");
@@ -315,7 +316,12 @@ class UciSearchLifecycleTest {
     @ParameterizedTest
     @ValueSource(strings = {
             "nonsense w - - 0 1 moves e2e4",
-            "4k3/8/8/8/8/8/8/4RK2 w - - 0 1 moves e1e8 a7a6"}) // the first move takes the king
+            "4k3/8/8/8/8/8/8/4RK2 w - - 0 1 moves e1e8 a7a6", // the first move takes the king
+            // An en passant square off its rank leaves a pawn on the last rank after these moves.
+            "8/pP6/8/8/8/8/k7/4K3 w - a8 0 1 moves b7a8 a2a3 e1e2",
+            "4k3/K7/8/8/8/8/Pp6/8 b - a1 0 1 moves b2a1 a7a6 e8e7",
+            // An en passant square holding the mover's own king offers a capture of that king.
+            "k7/8/3K4/3pP3/8/8/8/8 w - d6 0 1 moves d6c6"})
     void movesAfterARefusedFenAreNotApplied(String fen) throws Exception {
         harness = UciHarness.start();
         harness.send("position startpos");
