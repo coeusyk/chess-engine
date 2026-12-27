@@ -9,10 +9,10 @@ import java.util.TreeMap;
  * Lab instrument, never merged. Records the whole call tree of one search (every alphaBeta and quiescence entry) and,
  * when the search ends, accounts for each entry by cause. It reads the search and never steers it, with one declared
  * exception: the ordering oracle. A search of the same root as the previous one tries, at each node, the move that cut
- * there last time first. One thread only. On with -Dvex.trace=true.
+ * there last time first. One thread only. On with -Dlab.trace=true (the engine refuses unknown -Dvex names).
  */
 final class TreeTrace {
-    static final boolean ON = Boolean.getBoolean("vex.trace");
+    static final boolean ON = Boolean.getBoolean("lab.trace");
 
     static final byte ROOT_FIRST = 1, ROOT_ZW = 2, ROOT_RE = 3, LMR = 4, LMR_FULL = 5, FULL_RE = 6, FIRST = 7, ZW = 8,
             NULL = 9, SING = 10, HORIZON = 11, RAZOR = 12, QMOVE = 13;
@@ -35,7 +35,7 @@ final class TreeTrace {
             C_OLD = 13;
     private static final int EXCLUSIVE = 9; // classes below this form the exclusive partition and the union
 
-    private static final int CAP = ON ? Integer.getInteger("vex.trace.cap", 9_000_000) : 0;
+    private static final int CAP = ON ? Integer.getInteger("lab.trace.cap", 9_000_000) : 0;
     private static final int[] parent = new int[CAP];
     private static final long[] key = new long[CAP];
     private static final byte[] edge = new byte[CAP], xkind = new byte[CAP], depth = new byte[CAP],

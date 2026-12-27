@@ -12,7 +12,7 @@ NET = "networks/empyrean-1/empyrean-1.nnue"
 class Engine:
     def __init__(self, jar, ev, *jvm):
         self.p = subprocess.Popen(["java", "--add-modules", "jdk.incubator.vector", *jvm, "-jar", jar],
-                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                   text=True, bufsize=1)
         self.w("uci"); self.until("uciok"); self.w("setoption name Hash value 16")
         if ev == "nnue":
@@ -58,7 +58,7 @@ def task(t):
         rec["D"] = d = max(depths)
         ref = lines(base.go(fen, "depth %d" % d))
         base.close()
-        cand = Engine("lab-jars/cand.jar", ev, "-Xmx2200m", "-Dvex.trace=true")
+        cand = Engine("lab-jars/cand.jar", ev, "-Xmx2200m", "-Dlab.trace=true")
         rec["passes"] = []
         for k in range(3):
             r = cand.go(fen, "depth %d" % d)
