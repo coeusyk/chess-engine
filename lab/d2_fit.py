@@ -109,6 +109,25 @@ for name in ("M0+history", "M0+static-alpha", "M1 all before the move", "M2 M1+c
     print("%-32s %.3f [%.3f, %.3f]  total ratio %.3f skip@1%% %.1f%%" % (
         name, *geometric(p), per_position_loss(p).sum() / ref.sum(), 100 * skippable(p, 0.01)), flush=True)
 
+# Confound check: at small depth the reduced search all but returns the static value after the move, so the label and
+# the feature are one computation. The same out of fold predictions, read within depth bands.
+def predict(name):
+    X = np.column_stack([np.asarray(c, dtype=np.float64) for c in SETS[name]])
+    mu, sd = X.mean(0), X.std(0) + 1e-9
+    return oof((X - mu) / sd, lambda: LogisticRegression(C=1.0, max_iter=2000))
+
+
+P = {n: predict(n) for n in ("M0 depth,index,improving", "M0+history", "M0+static-alpha", "M1 all before the move",
+                             "M2 M1+child value")}
+print("\nby depth band: records, raised, log loss ratio")
+for lo, hi in ((3, 4), (5, 7), (8, 200)):
+    m = (d["depth"] >= lo) & (d["depth"] <= hi)
+    L = {n: float(-(y[m] * np.log(p[m]) + (1 - y[m]) * np.log(1 - p[m])).sum()) for n, p in P.items()}
+    b = L["M0 depth,index,improving"]
+    print("  depth %d-%d records %d raised %d  history/M0 %.3f  static/M0 %.3f  M1/M0 %.3f  M2/M1 %.3f" % (
+        lo, min(hi, int(d["depth"].max())), m.sum(), int(y[m].sum()), L["M0+history"] / b, L["M0+static-alpha"] / b,
+        L["M1 all before the move"] / b, L["M2 M1+child value"] / L["M1 all before the move"]))
+
 edges = [-10**9, -200, -100, -40, 0, 40, 10**9]
 for label, v in (("static value of the node minus alpha", d["ea"]), ("static value after the move minus alpha", d["child"])):
     print("\n" + label + ": share of moves, share of them that raised")
