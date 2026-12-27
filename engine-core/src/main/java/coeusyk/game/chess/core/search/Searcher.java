@@ -205,13 +205,19 @@ public class Searcher {
             result = (int) Math.round(result * LAB_SCALE);
         }
         if (LAB_NOISE > 0) {
-            long h = (board.getZobristHash() ^ (LAB_SEED * 0x9E3779B97F4A7C15L)) * 0xBF58476D1CE4E5B9L;
+            // Keyed on the pawns the error is the same for parent and child after a piece move: wrong, not restless.
+            boolean pawnKeyed = Boolean.getBoolean("lab.pawnkey");
+            long key = pawnKeyed
+                    ? board.getWhitePawns() * 0xC2B2AE3D27D4EB4FL + Long.rotateLeft(board.getBlackPawns(), 29)
+                    : board.getZobristHash();
+            long h = (key ^ (LAB_SEED * 0x9E3779B97F4A7C15L)) * 0xBF58476D1CE4E5B9L;
             h ^= h >>> 31;
             h *= 0x94D049BB133111EBL;
             h ^= h >>> 29;
             // Sum of four uniforms: mean 2, variance 1/3, close to normal. Fixed per position, zero mean.
             double u = ((h & 0xFFFF) + ((h >>> 16) & 0xFFFF) + ((h >>> 32) & 0xFFFF) + (h >>> 48)) / 65536.0;
-            result += (int) Math.round((u - 2.0) * Math.sqrt(3.0) * LAB_NOISE);
+            int error = (int) Math.round((u - 2.0) * Math.sqrt(3.0) * LAB_NOISE);
+            result += pawnKeyed && !Piece.isWhite(board.getActiveColor()) ? -error : error;
         }
         return result;
     }

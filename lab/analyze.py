@@ -52,7 +52,7 @@ def tree(ev, depth):
     base = runs["base"]
     groups = {}
     for name in runs:
-        g = name[:name.rindex("s")] if name.startswith("n") and name[-2:] in ("s1", "s2") else name
+        g = name[:name.rindex("s")] if name[0] in "np" and name[-2:] in ("s1", "s2") else name
         groups.setdefault(g, []).append(name)
     calls = [r["calls"] for r in base]
     ratios = {k: [r["calls"] / r[k] for r in base] for k in ("rep", "made")}
