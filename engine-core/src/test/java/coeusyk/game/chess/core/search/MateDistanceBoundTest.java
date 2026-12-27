@@ -6,6 +6,7 @@ import coeusyk.game.chess.core.movegen.MovesGenerator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -138,13 +139,18 @@ class MateDistanceBoundTest {
         assertEquals(TranspositionTable.MISS, table.probeData(board.getZobristHash()), why);
     }
 
-    @Test
-    void aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory() {
+    /**
+     * The quiet moves are skipped, so the node's value is its alpha. At depth 1 the checks score near the static value,
+     * far below it, and at depth 6 the bound two plies below answers each of them with alpha itself. Either way the
+     * value says nothing about the position.
+     */
+    @ParameterizedTest
+    @ValueSource(ints = {1, 6})
+    void aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory(int depth) {
         Searcher searcher = searcher();
         int mateInTwo = MATE_NOW - 2;
 
-        // Depth 1: the quiet moves are skipped and the checks score near the static value, far below alpha.
-        assertEquals(mateInTwo, node(searcher, QUIET_MATE_IN_TWO, 1, mateInTwo, INFINITE));
+        assertEquals(mateInTwo, node(searcher, QUIET_MATE_IN_TWO, depth, mateInTwo, INFINITE));
         assertFalse(searcher.correctionHistoryWrittenForTesting());
     }
 }

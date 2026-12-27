@@ -1695,6 +1695,12 @@ public class Searcher {
                 break; // one move is not mated, so the claim is gone and the other moves may stay skipped
             }
             int move = moves[mi];
+            // Mate distance: a move that gives no check mates three plies from here at the earliest, so it cannot raise
+            // an alpha that has already reached that score.
+            if (mateDistanceEnabled && alpha >= MATE_SCORE - ply - 3 && !board.givesCheck(move)) {
+                moveIndex++;
+                continue;
+            }
             boolean isQuiet = isQuietMove(board, move);
             boolean isCapture = moveOrderer.isCapture(board, move);
             boolean isKiller = isKillerMove(ply, move);
@@ -1952,6 +1958,13 @@ public class Searcher {
             return alpha;
         }
 
+        // A move skipped for its mate distance is only known not to exceed alpha, so a fail low claims no less than alpha.
+        // That value comes from the window and not from the position, so the correction history does not learn it.
+        boolean failedLowOnMate = mateDistanceEnabled && alphaOrig >= MATE_SCORE - ply - 3 && bestScore <= alphaOrig;
+        if (failedLowOnMate) {
+            bestScore = alphaOrig;
+        }
+
         if (!aborted && bestScore != -INF) {
             TTBound bound = resolveBound(bestScore, alphaOrig, beta);
             // Issue #259: a score the fifty-move rule could have shaped is clock-specific, so it is not
@@ -1966,7 +1979,7 @@ public class Searcher {
 
             // Update correction history: accumulate how much the search
             // score diverges from the raw static eval for this pawn structure.
-            if (correctionHistoryEnabled && !inSingularitySearch && !sideToMoveInCheck) {
+            if (correctionHistoryEnabled && !inSingularitySearch && !sideToMoveInCheck && !failedLowOnMate) {
                 int corrError = bestScore - staticEvalRaw;
                 int weight = Math.min(CORRECTION_HISTORY_GRAIN, effectiveDepth * 16);
                 correctionHistory[colorIdx][pawnKey] = Math.max(-CORRECTION_HISTORY_MAX,
