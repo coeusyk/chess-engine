@@ -18,3 +18,10 @@ python3 lab/long_game.py lab-jars/base.jar classical | tee lab-out/long-base.txt
 python3 lab/long_game.py lab-jars/cand.jar classical | tee lab-out/long-cand.txt
 python3 lab/long_game.py lab-jars/cand.jar "$NET" | tee lab-out/long-cand-nnue.txt
 python3 lab/bytecode.py lab-jars/base.jar lab-jars/cand.jar | tee lab-out/bytecode.txt
+# The UCI test on develop's sources (red expected) and on this branch (green expected).
+cp engine-uci/src/test/java/coeusyk/game/chess/uci/UciLongGameTest.java ../base-src/engine-uci/src/test/java/coeusyk/game/chess/uci/
+for side in ../base-src .; do
+  echo "UciLongGameTest in $side"
+  (cd "$side" && mvn -B -pl engine-core,engine-uci -am test -Dtest=UciLongGameTest -Dsurefire.failIfNoSpecifiedTests=false 2>&1 || true) \
+    | grep -E 'Tests run:|UciLongGameTest\.|BUILD|^Exception' | tee "lab-out/uci-test-$(basename "$side").txt"
+done
