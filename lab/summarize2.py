@@ -7,7 +7,8 @@ from operator import itemgetter
 B = 1000
 CAP = 9_000_000
 recs = [json.loads(l) for f in sys.argv[2:] for l in open(f)]
-ok = [r for r in recs if "error" not in r and all(p["tot"] < CAP for ps in r["v"].values() for p in ps)]
+recs = [r for r in recs if (r["set"], r["i"]) != ("bench31", 0)]  # contaminated by the boot warm-up, see summarize.py
+ok =[r for r in recs if "error" not in r]  # a tree over the recorder's cap counts as CAP, a lower bound
 out = open(sys.argv[1], "w")
 
 
@@ -35,6 +36,10 @@ def table(title, rows):
 
 
 p("records %d, usable %d, errors %d" % (len(recs), len(ok), sum("error" in r for r in recs)))
+for v in ("asp", "null", "aspOrder", "noasp", "all"):
+    n = sum(any(x["tot"] >= CAP for x in r["v"][v]) for r in ok)
+    if n:
+        p("variant %s: %d positions passed the recorder's cap of %d entries and are counted at the cap" % (v, n, CAP))
 p("first pass of the asp variant equal in entries to the accounting run: %d of %d" %
   (sum(r["v"]["asp"][0]["tot"] == r["tot1"] for r in ok), len(ok)))
 for r in recs:

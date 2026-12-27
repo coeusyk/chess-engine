@@ -11,7 +11,10 @@ DEPTHS = ["q", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
 B = 1000
 
 recs = [json.loads(l) for f in sys.argv[2:] for l in open(f)]
-ok = [r for r in recs if "passes" in r and not r["passes"][0]["overflow"]]
+# The start position is left out: the engine's boot warm-up searches it first and the recorder's static oracle maps
+# carried over from that search into the pass that should have been develop's.
+recs = [r for r in recs if (r["set"], r["i"]) != ("bench31", 0)]
+ok =[r for r in recs if "passes" in r and not r["passes"][0]["overflow"]]
 out = open(sys.argv[1], "w")
 
 
