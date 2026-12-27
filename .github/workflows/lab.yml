@@ -62,7 +62,7 @@ jobs:
 
   analyse:
     needs: run
-    if: always()
+    if: false  # this round runs the mutants only
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

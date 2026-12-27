@@ -9,6 +9,9 @@ import xml.etree.ElementTree as ET
 
 SEARCHER = pathlib.Path("engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java")
 MOVE = "if (mateDistanceEnabled && alpha >= MATE_SCORE - ply - 3 && !board.givesCheck(move)) {"
+GUARD = ("bestScore >= MATE_SCORE - MAX_PLY && bestScore == alphaOrig\n"
+         "                            || bestScore <= -(MATE_SCORE - MAX_PLY) && bestScore == beta)")
+BOUND = "TTBound bound = resolveBound(bestScore, alphaOrig, beta);"
 MUTANTS = [
     ("none", None, None),
     ("no rule at all", "this.mateDistanceEnabled = switches.on(SearchSwitches.Feature.MATE_DISTANCE);",
@@ -27,6 +30,19 @@ MUTANTS = [
      "bestScore >= MATE_SCORE - MAX_PLY && bestScore == alphaOrig\n                            || ", ""),
     ("mate verification never runs", "if (searchingSkipped || !mustSearchSkippedMoves(",
      "if (true || !mustSearchSkippedMoves("),
+    # The mutants of the review of b407dd30 and their neighbours.
+    ("guard threshold at the node's own ply", GUARD, GUARD.replace("MATE_SCORE - MAX_PLY", "MATE_SCORE - ply - 5")),
+    ("move bound only at the threshold itself", MOVE, MOVE.replace("alpha >=", "alpha ==")),
+    ("floored node stored as exact", BOUND,
+     "TTBound bound = alphaOrig >= MATE_SCORE - ply - 3 && bestScore == alphaOrig\n"
+     "                    ? TTBound.EXACT : resolveBound(bestScore, alphaOrig, beta);"),
+    ("floored node stores another score", "scoreToTT(bestScore, ply), bound);",
+     "scoreToTT(alphaOrig >= MATE_SCORE - ply - 3 && bestScore == alphaOrig ? 0 : bestScore, ply), bound);"),
+    ("captures and promotions not skipped", MOVE,
+     MOVE.replace("!board.givesCheck(move)", "!board.givesCheck(move) && isQuietMove(board, move)")),
+    ("en passant checks skipped", MOVE,
+     MOVE.replace("!board.givesCheck(move)", "(!board.givesCheck(move) || Move.isEnPassant(move))")),
+    ("skip condition reads the entry alpha", MOVE, MOVE.replace("alpha >=", "alphaOrig >=")),
 ]
 TESTS = "MateDistanceBoundTest,UciGoMateTest,UnprovenMateScoreTest"
 REPORTS = ["engine-core/target/surefire-reports", "engine-uci/target/surefire-reports"]
