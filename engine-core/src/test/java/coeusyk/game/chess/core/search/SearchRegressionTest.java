@@ -373,7 +373,8 @@ class SearchRegressionTest {
             // for Ra2-e2). Its depth-9 PV is truncated to this one legal move. At depth 10
             // the candidate returns to Ra2-e2, 44 cp below the control's Ke1-f1.
             // Quiet queen promotions ordered with the captures change the tree below the root and the depth-8 choice to
-            // a2e2. Both a2a6 and a2e2 win in Syzygy (mate in 20 and 16 plies after the move).
+            // a2e2. Both a2a6 and a2e2 win in Syzygy. The online tablebase's distance to mate (DTM, which Syzygy tables do
+            // not hold) is 20 plies after a2a6 and 16 after a2e2.
             Arguments.of("E5",  E5_FEN,  "a2e2"),
             // E6: 8/8/8/5k2/1PP5/8/2K5/8 — Kc2+Pb4c4 vs Kf5. Both b4b5 and c4c5 advance
             //     connected pawns; BK on f5 is far from both.

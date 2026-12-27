@@ -87,6 +87,28 @@ class QuietPromotionOrderingTest {
     }
 
     @Test
+    void theTableMoveAndAPawnTakingAQueenStayAheadOfTheQueenPromotionOnBothPaths() {
+        // The same promotion, with a pawn on c3 (42) that can take a black queen on d4 (35).
+        Board board = new Board("4k3/P7/8/8/3q4/2P5/8/4K3 w - - 0 1");
+        board.setSearchMode(true);
+        MoveOrderer orderer = new MoveOrderer();
+        int[][] killers = killers();
+        int[][] history = new QuietHistory().table();
+
+        int promotion = orderer.scoreMove(board, QUEEN_PROMOTION, 0, KILLER, killers, history);
+        int tableMove = orderer.scoreMove(board, KILLER, 0, KILLER, killers, history);
+        int pawnTakesQueen = orderer.scoreMove(board, Move.of(42, 35), 0, KILLER, killers, history);
+        assertTrue(tableMove > promotion, "the table move must outrank the queen promotion " + promotion);
+        assertTrue(pawnTakesQueen > promotion, "pawn takes queen must outrank the queen promotion " + promotion);
+
+        List<Move> moves = new ArrayList<>(List.of(
+                new Move(8, 0, "promote-q"), new Move(42, 35, null), new Move(60, 61, null)));
+        orderer.orderMoves(board, moves, 0, new Move(60, 61, null), killers, history);
+        assertEquals(List.of(60, 42, 8), moves.stream().map(move -> move.startSquare).toList(),
+                "root order: table move, pawn takes queen, queen promotion");
+    }
+
+    @Test
     void anUnderPromotionKeepsItsQuietScore() {
         Board board = board();
         MoveOrderer orderer = new MoveOrderer();

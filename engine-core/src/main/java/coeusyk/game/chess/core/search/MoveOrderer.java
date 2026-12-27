@@ -30,7 +30,8 @@ public class MoveOrderer {
      * Searcher never writes promotions to the killer slots or the quiet history, and every pawn move to the last rank
      * is a promotion, so as a plain quiet move it scored the zero of an unused history cell and ranked behind both
      * killers and every positive-history quiet. No exchange value is read: a promotion onto an attacked square is
-     * ordered the same way. Under-promotions keep their quiet score.
+     * ordered the same way. Under-promotions keep their quiet score. The score is below the table move and below a
+     * pawn, minor piece, rook or queen taking a queen without losing material, but above a king taking a queen.
      */
     private static final int QUIET_QUEEN_PROMOTION_SCORE =
             CAPTURE_BASE + (PIECE_VALUES[Piece.Queen] - PIECE_VALUES[Piece.Pawn]) * 16;
