@@ -1,6 +1,6 @@
 # Bounds from the mate distance
 
-Date: 2026-12-28. Candidate for #533 and #401, draft pull request #598. Develop `22735a51`. No match was played, and nothing here is a strength or speed claim. Every number of Vex is a move, score, line or call count of one thread at a fixed depth or call limit, with a new game before each position. The one exception is the reference check of the three mates reported shorter than the mate file, where Stockfish 17.1 ran with 4 threads for 20 seconds. A call is one entry into alpha-beta or quiescence.
+Date: 2026-12-28. Candidate for #533 and #401, draft pull request #598. Develop `22735a51`. No match was played, and nothing here is a strength or speed claim. Apart from the native time to depth gate below, every number of Vex is a move, score, line or call count of one thread at a fixed depth or call limit, with a new game before each position. The one exception is the reference check of the three mates reported shorter than the mate file, where Stockfish 17.1 ran with 4 threads for 20 seconds. A call is one entry into alpha-beta or quiescence.
 
 ## Question
 
@@ -57,7 +57,7 @@ Exact means exact about mate scores. The search is selective and keeps state, so
 | C4 | Longer mates per mate found not above develop's rate | **not met** on any of the four sets, see below |
 | C5 | Each mutant fails a test | met |
 | C6 | No allocation in the search | met by reading: two bounds, one comparison per move and `givesCheck`, which the pruning gates already call |
-| C7 | Native time to depth | not run, the host was in use |
+| C7 | Native time to depth | passes with both evaluators (advisory here, since the tree changes), see below |
 
 ## Results
 
@@ -233,6 +233,17 @@ The table above is the run before the review below. The review showed further mu
 
 The plan expected `UnprovenMateScoreTest` unchanged. The recorded claim of that node (mated at ply 9, seen from ply 12) cannot arise with the node bound. The mutant that removes the verification shows that the class still guards it.
 
+### Native time to depth
+
+Run after the review, on native Windows on 2026-12-28 under an exclusive host lock: the production bench, 31 positions at depth 13, 7 rounds with rotating order, five builds in one session, judged by `tools/bench_gate.py`. The value is the median over rounds of candidate time over reference time, with the lowest and highest round, and more than 1.05 fails. The reference is develop `22735a51` (jar `bb64287f2a15d57c`), the candidate is `b407dd30` (jar `686d2ac27194e784`). Preflight CPU was 1.7 and 1.4 percent with 14,303 and 13,450 MiB free.
+
+| Build | Classical | Empyrean I | Same node count as develop |
+|---|---|---|---|
+| Both bounds | 0.963 (0.948 to 0.973), pass | 0.980 (0.950 to 0.993), pass | no: 4,143,079 and 4,580,152 |
+| Develop a second time, the noise of the session | 1.004 (0.997 to 1.014) | 0.994 (0.966 to 1.014) | yes |
+
+For this change the gate is advisory, because the tree differs in positions with mate scores and the saving sits in those positions. The node rate is 0.981 and 0.999 of develop's, so the time per node is about the same, or a little higher with Classical. This is no strength claim.
+
 ## The two unmerged selective rules (#593 and #588)
 
 From the study, measured on develop `63c497ad` with the node bound alone, on the screen. Lost and gained mate reports against develop, without the bound and with it in both builds.
@@ -266,7 +277,7 @@ No line of engine code changed after the reviewed commit.
 
 - The longer-mate clause of C4.
 - Strength. The tree changes wherever a window holds a mate score (11 of 16 and 14 of 20 such positions), so this is a change of the search tree under the project's rules. A match needs its own approval.
-- Native time to depth (C7), and the time per call of the move bound.
+- The time per call of the move bound on its own. The native session measured both bounds together.
 - Whether the change counts as an improvement or a correction.
 - Whether the mating-threat leaf extension should stay, which the diagnostic arm does not settle.
 
