@@ -1,6 +1,6 @@
 # Bounds from the mate distance
 
-Date: 2026-12-28. Candidate for #533 and #401, draft pull request #598. Develop `22735a51`. No match was played, and nothing here is a strength or speed claim. Every number is a move, score, line or call count of one thread at a fixed depth or call limit, with a new game before each position. A call is one entry into alpha-beta or quiescence.
+Date: 2026-12-28. Candidate for #533 and #401, draft pull request #598. Develop `22735a51`. No match was played, and nothing here is a strength or speed claim. Every number of Vex is a move, score, line or call count of one thread at a fixed depth or call limit, with a new game before each position. The one exception is the reference check of the three mates reported shorter than the mate file, where Stockfish 17.1 ran with 4 threads for 20 seconds. A call is one entry into alpha-beta or quiescence.
 
 ## Question
 
@@ -18,6 +18,8 @@ Both sit behind one switch, `-Dvex.off=mate_distance`, in `Searcher.alphaBeta`.
 PV status is taken from the window as it arrives, so the rules that depend on it (the table cut inside the principal variation of #267, and every pruning gate) see the node as its parent did. The original alpha, against which the stored bound is decided, is taken after the node bound, so the stored bound describes the window that was searched. One consequence: a mate in one that reaches the narrowed beta is stored as a lower bound where it was stored as exact before. The value is the same, and mate scores from the table never cut a node (#287).
 
 The two rules are two commits, so the second can be dropped.
+
+A move skipped by the move bound still advances `moveIndex`, as the moves skipped by the prunes of the loop do. The first check searched after it is therefore probed with a zero window before the full one, and a cut by it is not counted in `firstMoveCutoffs`. This is a known small cost. It is not changed, because a change to the search would need all the evidence below again.
 
 ## Why it is exact
 
@@ -67,22 +69,22 @@ The known mates come first in moves played, then in mates reported. A mate that 
 
 Two sets. The screen is the 1,070 positions of the Empyrean I qualification (1,050 known mates), on which the study chose the move bound. The held-out set is 500 further mates (rows 1,000 to 1,499 of the mate file), which chose neither rule.
 
-"Plays" means that the returned move is the first move of a mate that one of the three builds reported for that position and evaluator, which also counts a mate that an unfinished iteration supplied. "Found" means that the last completed depth reports a mate.
+"Plays" means that the returned move is the first move of a mate that one of the three builds reported for that position and evaluator, which also counts a mate that an unfinished iteration supplied. "Found" means that the last completed depth reports a mate. The "Plays" definition has two limits: a winning first move on which none of the three builds reported a mate is not counted, and the first move of a longer mate counts the same as that of a shortest one. "Truncated" counts the mate lines of the whole set that end before the mate, out of all mate lines reported, so on the screen it also covers the 20 positions that are not known mates. The call ratio is over the n positions on which both that build and develop report a mate.
 
-| Set, evaluator, build | Plays | Plays gained, lost | Found | In 3 or less | Found gained, lost | Exact, longer, shorter than the file | Truncated lines | Calls of the mate iteration over develop |
+| Set, evaluator, build | Plays | Plays gained, lost | Found | In 3 or less | Found gained, lost | Exact, longer, shorter than the file | Truncated of mate lines reported | Calls of the mate iteration over develop |
 |---|---|---|---|---|---|---|---|---|
-| Screen, Classical, develop | 838 | | 729 | 554 of 586 | | 708, 21, 0 | 161 | 1 |
-| Screen, Classical, node bound | 917 | 79, 0 | 874 | 578 | 145, 0 | 847, 26, 1 | 162 | 0.168 [0.153, 0.186] |
-| Screen, Classical, both | 933 | 96, 1 | 932 | 579 | 203, 0 | 897, 34, 1 | 162 | 0.090 [0.081, 0.101] |
-| Screen, Empyrean I, develop | 861 | | 769 | 558 of 586 | | 751, 18, 0 | 187 | 1 |
-| Screen, Empyrean I, node bound | 915 | 54, 0 | 880 | 578 | 111, 0 | 855, 25, 0 | 185 | 0.220 [0.201, 0.240] |
-| Screen, Empyrean I, both | 933 | 72, 0 | 932 | 579 | 163, 0 | 903, 29, 0 | 187 | 0.115 [0.102, 0.128] |
-| Held out, Classical, develop | 403 | | 342 | 233 of 254 | | 327, 15, 0 | 72 | 1 |
-| Held out, Classical, node bound | 440 | 37, 0 | 418 | 249 | 76, 0 | 397, 20, 1 | 69 | 0.169 [0.148, 0.193] |
-| Held out, Classical, both | 455 | 52, 0 | 455 | 251 | 113, 0 | 428, 25, 2 | 69 | 0.087 [0.074, 0.102] |
-| Held out, Empyrean I, develop | 424 | | 373 | 242 of 254 | | 358, 15, 0 | 79 | 1 |
-| Held out, Empyrean I, node bound | 448 | 25, 1 | 435 | 249 | 62, 0 | 415, 20, 0 | 80 | 0.209 [0.186, 0.236] |
-| Held out, Empyrean I, both | 454 | 31, 1 | 454 | 251 | 82, 1 | 428, 26, 0 | 79 | 0.105 [0.090, 0.123] |
+| Screen, Classical, develop | 838 | | 729 | 554 of 586 | | 708, 21, 0 | 161 of 735 | 1 |
+| Screen, Classical, node bound | 917 | 79, 0 | 874 | 578 | 145, 0 | 847, 26, 1 | 162 of 880 | 0.168 [0.153, 0.186], n=729 |
+| Screen, Classical, both | 933 | 96, 1 | 932 | 579 | 203, 0 | 897, 34, 1 | 162 of 938 | 0.090 [0.081, 0.101], n=729 |
+| Screen, Empyrean I, develop | 861 | | 769 | 558 of 586 | | 751, 18, 0 | 187 of 775 | 1 |
+| Screen, Empyrean I, node bound | 915 | 54, 0 | 880 | 578 | 111, 0 | 855, 25, 0 | 185 of 886 | 0.220 [0.201, 0.240], n=769 |
+| Screen, Empyrean I, both | 933 | 72, 0 | 932 | 579 | 163, 0 | 903, 29, 0 | 187 of 938 | 0.115 [0.102, 0.128], n=769 |
+| Held out, Classical, develop | 403 | | 342 | 233 of 254 | | 327, 15, 0 | 72 of 342 | 1 |
+| Held out, Classical, node bound | 440 | 37, 0 | 418 | 249 | 76, 0 | 397, 20, 1 | 69 of 418 | 0.169 [0.148, 0.193], n=342 |
+| Held out, Classical, both | 455 | 52, 0 | 455 | 251 | 113, 0 | 428, 25, 2 | 69 of 455 | 0.087 [0.074, 0.102], n=342 |
+| Held out, Empyrean I, develop | 424 | | 373 | 242 of 254 | | 358, 15, 0 | 79 of 373 | 1 |
+| Held out, Empyrean I, node bound | 448 | 25, 1 | 435 | 249 | 62, 0 | 415, 20, 0 | 80 of 435 | 0.209 [0.186, 0.236], n=373 |
+| Held out, Empyrean I, both | 454 | 31, 1 | 454 | 251 | 82, 1 | 428, 26, 0 | 79 of 454 | 0.105 [0.090, 0.123], n=372 |
 
 - In moves played the gain is 96 and 72 on the screen against 203 and 163 reports, and 52 and 31 held out against 113 and 82. The smaller figure is the safer one.
 - The one mate lost in reports is `mates-1007` of the held-out set with Empyrean I: develop reports a mate in 4, the candidate does not within the limit and returns another move.
@@ -142,16 +144,18 @@ Cumulative calls at the end of each depth from the first mate, two further depth
 
 ### Correction history writes of a mate value
 
+Raw write counts, and in brackets their share of all correction history writes of the same build and set. The totals of the earlier run are not in the data folder, so its column has counts only. The 71 parity positions are bench31 and middle40. 16 of them with Classical and 20 with Empyrean I have a mate window.
+
 | Set, evaluator | Develop | Node bound | Both | Both, floored node alone kept out (earlier run) |
 |---|---|---|---|---|
-| Screen, Classical | 634,904 | 389,406 | 505,107 | 3,710,940 |
-| Screen, Empyrean I | 581,189 | 450,863 | 562,813 | 3,180,851 |
-| Held out, Classical | 295,435 | 199,407 | 235,067 | 1,796,559 |
-| Held out, Empyrean I | 304,777 | 202,345 | 225,715 | 1,683,933 |
-| 71 ordinary positions, Classical | 38,090 | | 26,716 | 30,946 |
-| 71 ordinary positions, Empyrean I | 91,646 | | 30,452 | 34,582 |
+| Screen, Classical | 634,904 (6.37%) | 389,406 (5.15%) | 505,107 (6.51%) | 3,710,940 |
+| Screen, Empyrean I | 581,189 (5.68%) | 450,863 (4.96%) | 562,813 (6.15%) | 3,180,851 |
+| Held out, Classical | 295,435 (6.88%) | 199,407 (6.68%) | 235,067 (8.26%) | 1,796,559 |
+| Held out, Empyrean I | 304,777 (6.90%) | 202,345 (6.20%) | 225,715 (7.30%) | 1,683,933 |
+| 71 parity positions, Classical | 38,090 (0.68%) | | 26,716 (0.50%) | 30,946 |
+| 71 parity positions, Empyrean I | 91,646 (1.50%) | | 30,452 (0.53%) | 34,582 |
 
-The first form of the candidate kept only the floored node's own value out. A closed child handed its parent a mate score of the window, the parent and the plies above learned it, and on the mate sets such writes were about six times develop's. One write of a mate value moves a pawn entry to its cap of 32 centipawns. With the rule above they are below develop's on every set. The table lives for one search, and the effect of either form on a result was not measured.
+The first form of the candidate kept only the floored node's own value out. A closed child handed its parent a mate score of the window, the parent and the plies above learned it, and on the mate sets the raw count of such writes was about six times develop's. One write of a mate value moves a pawn entry to its cap of 32 centipawns. With the rule above the raw counts are below develop's on every set. The share is not: on the four mate sets it is slightly above develop's, because the bounds lower the total of all writes by more than the mate writes. On the parity positions both fall. The table lives for one search, and the effect of either form on a result was not measured.
 
 ### The mating-threat leaf extension off (diagnostic)
 
@@ -161,14 +165,14 @@ The plan asked for this arm. It was not run with the first measurement. At a lea
 |---|---|---|
 | Develop without it against develop: found | 729 to 847 | 769 to 863 |
 | Longer than the file | 21 to 48 | 18 to 46 |
-| Calls of the mate iteration | 0.398 [0.379, 0.419] | 0.393 [0.374, 0.413] |
-| Calls after the first mate | 0.308 [0.262, 0.378] | 0.306 [0.268, 0.355] |
+| Calls of the mate iteration | 0.398 [0.379, 0.419], n=726 | 0.393 [0.374, 0.413], n=766 |
+| Calls after the first mate | 0.308 [0.262, 0.378], n=57 | 0.306 [0.268, 0.355], n=56 |
 | Both bounds without it against both bounds: found | 932 to 965 | 932 to 965 |
 | Longer than the file | 34 to 68 | 29 to 63 |
-| Calls of the mate iteration | 0.809 [0.786, 0.834] | 0.794 [0.772, 0.818] |
-| Calls after the first mate | 0.675 [0.573, 0.802] | 0.716 [0.610, 0.854] |
+| Calls of the mate iteration | 0.809 [0.786, 0.834], n=927 | 0.794 [0.772, 0.818], n=929 |
+| Calls after the first mate | 0.675 [0.573, 0.802], n=84 | 0.716 [0.610, 0.854], n=85 |
 | Both bounds without it against develop without it: found | 847 to 965 | 863 to 965 |
-| Calls of the mate iteration | 0.188 [0.174, 0.204] | 0.239 [0.222, 0.256] |
+| Calls of the mate iteration | 0.188 [0.174, 0.204], n=845 | 0.239 [0.222, 0.256], n=863 |
 
 Observed: without the extension both builds spend fewer calls on mates and report more of them, and about twice as many longer ones or more. The bounds still cut the mate iteration to about a fifth or a quarter on a build without it. Inference: the extension is a real part of the cost of mate search on develop and does not explain the effect of the bounds. Whether it should go is a separate question, not settled by mate counts.
 
@@ -204,6 +208,18 @@ One change at a time in a copy of `Searcher.java`, then `MateDistanceBoundTest`,
 | Rule without the fail low on a winning `alpha` | floor's correction history test at both depths, the window value row two plies up | none |
 | Mate verification of #584 never runs | | 13 of `UnprovenMateScoreTest` |
 
+The table above is the run before the review below. The review showed further mutants that every one of these tests passed. Run 52181643726 repeats the runner with the tests added for them: the unchanged code fails none of the 60 tests, each of the ten mutants above still fails at least one, and so does each of these seven.
+
+| Mutant | The one test that fails |
+|---|---|
+| Correction history threshold at the node's own ply (`MATE_SCORE - ply - 5`) | the window value row four plies up |
+| Move bound only where `alpha` equals the threshold | the one-call row one ply above it |
+| A floored fail low stored as exact | `aFlooredNodeThatSearchedItsChecksStoresAnUpperBound` |
+| A floored fail low stores another score | the same test |
+| Captures and promotions without check are not skipped | `aCaptureOrPromotionThatGivesNoCheckIsSkippedToo` |
+| En passant checks are skipped | `aMateByEnPassantIsFoundWhenAlphaHasReachedTheMoveBound` |
+| The skip condition reads the `alpha` of entry | `aQuietMoveIsSkippedOnceAnEarlierMoveHasRaisedAlphaToTheMoveBound` |
+
 ### Existing tests that changed
 
 | Test | Change | Reason |
@@ -213,7 +229,7 @@ One change at a time in a copy of `Searcher.java`, then `MateDistanceBoundTest`,
 | `SearchSwitchExclusivityTest` | an observable for the new key | every key needs one |
 | `MateTtRepetitionRegressionTest` | the ordering comparison counts interior and quiescence nodes, not interior nodes alone | the node bound cuts off at the mating move in both orders, which then have the same number of interior nodes |
 | `UnprovenMateScoreTest`, three tests that drive recorded nodes | run with the mate distance bounds off, assertions unchanged | one recorded node holds the window -99991 to -99990 at ply 12, below the lowest score of that ply (-99988), so the node bound answers it with no move searched. Fewer entries also leave 49 stop points inside a verification |
-| `UnprovenMateScoreTest`, `aNodeWithEveryMoveSkippedMustNotReturnAMatedAlpha` and `singularExtensionMustNotFindAStoredMateThatDoesNotExist` | run with the mate distance bounds off, assertions unchanged | both passed on this branch with the mate verification removed, so they guarded nothing: the first searches the node above, and the second search no longer stores the false entry. With the bounds off the tree is develop's, where both fail without the verification |
+| `UnprovenMateScoreTest`, `aNodeWithEveryMoveSkippedMustNotReturnAMatedAlpha` and `singularExtensionMustNotFindAStoredMateThatDoesNotExist` | run with the mate distance bounds off, assertions unchanged | both passed on this branch with the mate verification removed, so they guarded nothing: the recorded window of the first lies below the lowest score of its ply, so the node bound answers that node with no move searched, and the second search no longer stores the false entry. With the bounds off the tree is develop's, where both fail without the verification |
 
 The plan expected `UnprovenMateScoreTest` unchanged. The recorded claim of that node (mated at ply 9, seen from ply 12) cannot arise with the node bound. The mutant that removes the verification shows that the class still guards it.
 
@@ -227,6 +243,17 @@ From the study, measured on develop `63c497ad` with the node bound alone, on the
 | Late quiet static pruning (#588) | 10, 9 | 18, 7 | 11, 10 | 12, 19 |
 
 The churn of single mates stays with the bound, so it is not a matter of the cost of mate search. Part of the net gain in mates of #593 was the cost of the mate iteration: the net of the reports fell from +28 and +26 to -2 and +17. On moves played the same comparison goes from +10 to -1 with Classical and from +3 to +7 with Empyrean I, so the statement holds for Classical and not for Empyrean I.
+
+## Independent review
+
+Final review of `b407dd30` by Gemini Helium at high effort, read only: nothing blocking. It found the search code of `adb33bc5` sound in exactness, the #584 verification, table safety, abort handling and the correction history rule, and agreed that the change is a search candidate that needs a match.
+
+- **Taken:** the three test gaps (correction history range, move bound above the threshold, and the floored node's table entry, captures and promotions, special checks and an `alpha` raised inside the node), by the tests of the second mutant table. In this record, also taken: raw writes against shares, labels and n in the tables, the reason given for one of the two tests of #495, "one thread" against the Stockfish check, and the limits of "Plays".
+- **Documented, not changed:** `moveIndex` advancing on a skipped move (see Rule).
+- **Nothing to change:** a real mate score that falls exactly on `alphaOrig` or `beta` is not learned, as stated under Rule.
+- **Not checked by the review:** it built and ran nothing, and saw neither the pull request nor the CI logs.
+
+No line of engine code changed after the reviewed commit.
 
 ## What it does not do
 
