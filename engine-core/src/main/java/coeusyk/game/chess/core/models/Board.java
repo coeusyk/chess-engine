@@ -460,6 +460,7 @@ public class Board {
      *
      * <p>This performs stricter checks than basic FEN parsing:
      * exactly one king per side, no pawns on first/eighth rank,
+     * an en passant square that is empty and on the rank the side to move can capture on,
      * kings not adjacent, and check-state consistency with side-to-move.
      */
     public static boolean isLegalFen(String fenString) {
@@ -472,6 +473,14 @@ public class Board {
 
             long allPawns = board.whitePawns | board.blackPawns;
             if ((allPawns & (RANK_1 | RANK_8)) != 0L) {
+                return false;
+            }
+
+            // The en passant square is the empty one a double pawn push passed over: rank 6 with White to move,
+            // rank 3 with Black. Elsewhere a capture onto it can leave a pawn on a back rank or take a king.
+            int ep = board.epTargetSquare;
+            if (ep >= 0 && (ep / 8 != (Piece.isWhite(board.activeColor) ? 2 : 5)
+                    || (board.allOccupancy & (1L << ep)) != 0L)) {
                 return false;
             }
 

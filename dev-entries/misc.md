@@ -394,6 +394,44 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 
 **Measurements:** With the guard and the #267 rule both removed, all five tests of the corrected class fail, and ply 109 fails on the mate distance (99,985 where the line gives 99,996), not on the depth. The pass rates in the protocol come from 2,500 simulated runs per point with the drift and variance of the policy's formula and the maximum of 8,000 games. At [0, 10] a true gain of 3, 5, 8 and 10 Elo is accepted in 17, 34, 67 and 84 percent of the runs, and at [-10, 0] a true loss of 3 and 5 Elo in 57 and 34 percent. A true effect of 0 is accepted in 5 percent of the gain tests.
 
+### [2026-12-23] Continuation history built as the first search candidate, order of quiet moves only
+
+**Built:** `feat/continuation-history` (`e6047930`), on top of the protocol branch. `QuietHistory` holds one bounded entry per pair of an earlier and a current move, and a quiet is ordered by its old history plus the entries for the opponent's last move and for the mover's own last move. `-Dvex.off=cont_hist` gives the search without it. No match was played.
+
+**Decisions Made:**
+
+- **One table for both offsets.** The opponent's move and the own move have different colours, so they never share an entry. Stockfish and Serendipity use the same idea. No code was taken from either.
+- **It lives inside `QuietHistory`.** The lifetime is the same (one game, cleared with it, one per search thread), so the UCI layer did not change. The first search that uses the table creates it. A history object that is replaced before a search costs nothing.
+- **A move after a null move, or near the root, has fewer earlier moves.** Those entries are neither read nor written. The root itself keeps its old order.
+- **The scoring path was rewritten once for speed.** The first version read the moving piece twice per quiet and computed keys with branches. The tree is identical and the cost with Empyrean I fell from 5.9 to 3.0 percent on an equal tree. What remains is two table reads per scored quiet.
+- **One best move besides the node counts was recaptured.** King and queen against king plays `f1b5` again at depth 8. Syzygy has both moves winning, and the pin has moved between the same moves many times. The candidate also emptied one of the two cases that the cut sweep of `UciInfoLineTest` needs. That test got a second position on the protocol branch, where it passes with develop's engine.
+
+**Broke / Fixed:** The registered bare-king endings looked worse at first: 12 against 17 bishop and knight mates of 25, and two-bishop mates four moves longer. Fresh positions with a rule fixed beforehand did not confirm it.
+
+**Measurements:**
+
+- Feature off: every info line of the 31 bench positions at depth 13 equals develop, with both evaluators. Context: both earlier moves were right at all 17,488,764 nodes checked against an independent record.
+- Nodes to depth 13 against develop: 0.931 with Classical and 0.996 with Empyrean I (geometric means 1.015 and 0.995).
+- Native Windows, 5 rounds: time to depth 13 is 1.012 with Classical and 1.018 with Empyrean I. On an equal tree the added work costs 4.2 and 3.0 percent.
+- Memory: 1,179,648 bytes per search thread, about 2 MB of heap with padding. Allocation per node is unchanged within the difference of the trees (11.5 and 11.9 bytes).
+- Known mates at 1,000,000 nodes, of 1,050: 730 and 731 with Classical, 771 and 769 with Empyrean I. No illegal move and no engine error. Three short mates are newly missed at that budget and four newly found. At 10,000,000 nodes the three are found at the same depth as on develop.
+- Fresh bare-king endings: two bishops 314 of 315 mates against 315 on develop, bishop and knight 46 of 75 against 50 (p = 0.56).
+- Diagnostic counts for later directions: at depth 4 and above, 35 percent of the nodes have no table move, but only 3 to 4 percent of those in the principal variation. Quiets that are neither the table move nor a killer make 5 to 6 percent of the cutoffs there, and they now stand about 13 percent earlier in the order.
+
+### [2026-12-28] The first gain test of continuation history is void
+
+**Built:** nothing. The registered match (SPRT [0, 10], Empyrean I, 5+0.05, seed 2026122401, candidate jar `c73f8967`, baseline jar `4d7e7a8d` of develop `0c9d0f7a`) was started at 3:44 AM IST and reached a boundary after 391 games.
+
+**Decisions Made:**
+
+- **The run is void.** The host check of the project (`quiet_host.py judge`) allows 5 percent disturbed samples and found 6 of 29. All six lie between 3:46 and 3:49 AM.
+- **The ruling was written down before the score was read:** no result is taken from the run whatever the score is, and it is not replayed without the owner. Void matches of this project were left to the owner before, the registered script refuses a second run, and a new run needs a seed that was never used.
+- **Recommended, independent of the score:** one full new run with the same two jars and settings, a new seed and no other work in WSL.
+
+**Broke / Fixed:** the disturbance came from the work beside the match and from neither engine. A search of the whole repository history and of the match folders for an unused seed ran in the first minutes and held the load of the WSL machine above the limit for about three minutes. A match that ends early has few samples, so a short burst is enough to void it. Searches of that kind belong before the start of a match.
+
+**Measurements:** the archive is complete (391 games, 194 complete pairs, no loss on time, no abandoned game). For the record only, and not as evidence: 122 wins, 68 losses, 201 draws, log likelihood ratio 2.95. A run that stops this early overstates any effect by a wide margin.
+
 ### [2026-12-25] Two external research runs reviewed: a defect confirmed inside the tree, two hypotheses recorded
 
 **Built:** `docs/engineering/investigations/2026-12-25-external-research-review.md` with a data folder. It keeps both reports, compact raw data for the principal numbers, and scripts that recompute them. No engine was run and no engine code changed.
@@ -677,3 +715,23 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Broke / Fixed:** the ledger row still called the native checks pending. It now has their results.
 
 **Measurements:** the separate computation gives the recorded numbers (-11.12, standard error 8.27, and +5.73, 5.62). In the second screen the mean depth is 12.77 against 12.78, the mean time per move 0.1170 against 0.1171 s, and the longest move 0.31 s. The twelve engines held 5,369 to 5,876 MiB over both screens, the WSL virtual machine about 3,250 MiB in the first and 7,050 in the second. Every class of a new build of the pull request head equals the tested jar.
+
+### [2026-12-27] A refused FEN no longer ends the engine process (#594, PR #595)
+
+**Built:** `position fen` now builds the new board aside and takes it only when it can be searched. Otherwise the previous position stays and the engine prints `info string position refused: <reason>`. A FEN with fewer than six fields, ignored without a message before, prints the same line. The moves that follow a refused FEN are not applied.
+
+**Decisions Made:**
+
+- **The previous position is kept.** It matches what a short FEN and an illegal move in the list already did, so one rule holds. The other choice, answering the next `go` without a search, was not taken.
+- **Positions that `Board` accepts but cannot search are refused too**, with the existing `Board.isLegalFen`: one king per side, no pawn on the first or last rank, the side not to move not in check, and an en passant square that is empty and on rank 6 with White to move or rank 3 with Black. Without a king, or with a king that can be taken, a later move or `go` ended the process. This also refuses two kings of one colour and a pawn on its own first rank. What the `Board` constructor accepts is unchanged.
+- **The en passant conditions went into `isLegalFen`**, not into the constructor or the move generator, after an independent review found that an en passant square on rank 1 or 8 passed both checks. A capture onto it left a pawn on a back rank. On an occupied square the generator offers the capture onto the piece that stands there, the mover's own king included, and the move removes two pieces.
+- **An en passant square with no pawn to capture stays accepted.** Both move generators need an enemy pawn behind the square before they add the capture, so nothing is generated, and a graphical interface that writes the square after every double push can send it.
+- **Two exception types are caught, around the constructor only:** `InvalidFenException`, and `IllegalStateException`, which `Board` throws when an en passant square is set and the side to move has no king. No catch-all around the command loop.
+
+**Broke / Fixed:** a malformed FEN left the command loop as an uncaught exception. A missing king did the same at `go`, or inside the constructor. A move list that took a king did the same at the next move, and so did one that captured onto a misplaced en passant square.
+
+**Measurements:**
+
+- CI run 52160551708 on the test-only commit `763f2ada`: all 16 new cases fail, 11 with no `readyok` after the process ended and 5 with no refusal line.
+- En passant round: CI run 52163992131 on `b0d57254` fails the 3 new move list cases with no `readyok`, and CI run 52164015689 on `04e4151d` fails the 2 new refused cases of `isLegalFen`.
+- Actions run 52163287402 checked the packaged jars of `304279a5`, before the en passant change, against develop `63c497ad`. The 31 bench positions at depth 13 are identical with both evaluators (4,387,839 and 4,660,948 nodes), and of 14 malformed inputs develop ends or answers wrongly on 13 and the branch on none. The later change is in `isLegalFen`, which the bench calls only to validate its positions before it searches. No match was run.

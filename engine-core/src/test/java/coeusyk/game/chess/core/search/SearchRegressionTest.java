@@ -327,7 +327,10 @@ class SearchRegressionTest {
             //     after f1f6); both win, and the UCI depth 10 and 12 root search still plays f1f6.
             //     With late move pruning (candidate) the depth-8 default searcher plays f1f6 again (1303 cp, against
             //     1308 cp for f1b5 without it, and the same move at depths 6 to 10); both win.
-            Arguments.of("E1",  E1_FEN,  "f1f6"),
+            //     Continuation history reorders the quiets and depth 8 plays f1b5 again (1305 cp, and the same move at depths 9, 10
+            //     and 12 to 15). Syzygy: both win, with 16 half-moves left after f1b5 and 14 after f1f6, and 18 of the 20 legal
+            //     moves win. Without the feature the search proves its mate in ten at depth 15 with f1b5 too.
+            Arguments.of("E1",  E1_FEN,  "f1b5"),
             // E2: 4k3/8/8/8/8/8/8/4KR2 — KR vs K.  f1f6 (rook-to-6th restriction) and
             //     e1d2 (king activation toward centre) both win; known theoretical equivalence.
             //     Updated 2026-04-03: cheap bitboard hanging-penalty (replacing SEE-based form)

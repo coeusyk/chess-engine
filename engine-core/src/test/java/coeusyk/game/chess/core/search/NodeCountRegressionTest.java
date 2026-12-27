@@ -21,7 +21,8 @@ class NodeCountRegressionTest {
         "r4rk1/3qppbp/6p1/2p1n3/2B1P3/2P5/P2Q1PPP/R4RK1 b - - 0 20",
     };
 
-    private static final long[] EXPECTED_NODES = {
+    /** The search without continuation history ({@code -Dvex.off=cont_hist}). */
+    private static final long[] EXPECTED_NODES_WITHOUT_CONTINUATION = {
         // Reverse futility pruning plus bounded quiet history with gravity updates and malus, one row per piece type
         // (QuietHistory.SIDE_AWARE off). The counts with the pruning alone were 8385, 1287, 8805, 3059 and 1580, with the
         // history alone 14528, 1274, 32305, 7035 and 7871, and on develop 14312, 1287, 32082, 6128 and 7831.
@@ -48,7 +49,7 @@ class NodeCountRegressionTest {
      * scores of the first, second and fifth positions. Late move pruning moves two scores: the third from -55 to -48
      * and the fourth from 1 to 14, which is the score the position had on develop before the history candidate.
      */
-    private static final int[][] EXPECTED_MOVE_AND_SCORE = {
+    private static final int[][] EXPECTED_MOVE_AND_SCORE_WITHOUT_CONTINUATION = {
         {52, 36, 25},
         {60, 51, 520},
         {33, 49, -48},
@@ -59,10 +60,34 @@ class NodeCountRegressionTest {
     // outlier, not a tie: the candidate plays Rb4xf4 at depths 6, 7, 9, 10 and 12 (+6, +4, +26, +26, +61) and Ka5-a6 only at
     // depth 8, and the node count goes from 2729 to 3893. The fifth score moved from 1567 to 1581 with the same move.
 
+    /**
+     * The production search. Continuation history changes the order of the quiets and with it every count. The moves are the
+     * same except for the fourth position, which goes back to Rb4xf4, the move it has at every other depth from 6 to 12.
+     */
+    private static final long[] EXPECTED_NODES = {6224, 1070, 6875, 3407, 1342};
+
+    private static final int[][] EXPECTED_MOVE_AND_SCORE = {
+        {52, 36, 23},
+        {60, 51, 520},
+        {33, 49, -39},
+        {33, 37, -2},
+        {11, 51, 1556},
+    };
+
     @Test
     void nodeCountsAreStableForPhase21Pvs() {
+        assertPins(SearchSwitches.production(), EXPECTED_NODES, EXPECTED_MOVE_AND_SCORE);
+    }
+
+    @Test
+    void withoutContinuationHistoryTheSearchIsTheOneBeforeIt() {
+        assertPins(SearchSwitches.withOff(SearchSwitches.Feature.CONT_HIST), EXPECTED_NODES_WITHOUT_CONTINUATION,
+                EXPECTED_MOVE_AND_SCORE_WITHOUT_CONTINUATION);
+    }
+
+    private static void assertPins(SearchSwitches switches, long[] nodes, int[][] moveAndScore) {
         for (int i = 0; i < FENS.length; i++) {
-            Searcher searcher = new Searcher();
+            Searcher searcher = new Searcher(true, true, true, true, true, true, switches);
             searcher.setTranspositionTableSizeMb(16);
 
             Board board = new Board(FENS[i]);
@@ -70,13 +95,13 @@ class NodeCountRegressionTest {
 
             SearchResult result = searcher.searchDepth(board, DEPTH);
 
-            assertEquals(EXPECTED_NODES[i], result.nodesVisited(),
+            assertEquals(nodes[i], result.nodesVisited(),
                 "Node count drifted for FEN[" + i + "]=" + FENS[i]
                     + " — a search-shape change occurred. If intentional, "
                     + "re-capture golden values; otherwise this is a regression.");
-            assertEquals(EXPECTED_MOVE_AND_SCORE[i][0], result.bestMove().startSquare, "best move start, FEN[" + i + "]");
-            assertEquals(EXPECTED_MOVE_AND_SCORE[i][1], result.bestMove().targetSquare, "best move target, FEN[" + i + "]");
-            assertEquals(EXPECTED_MOVE_AND_SCORE[i][2], result.scoreCp(), "score, FEN[" + i + "]");
+            assertEquals(moveAndScore[i][0], result.bestMove().startSquare, "best move start, FEN[" + i + "]");
+            assertEquals(moveAndScore[i][1], result.bestMove().targetSquare, "best move target, FEN[" + i + "]");
+            assertEquals(moveAndScore[i][2], result.scoreCp(), "score, FEN[" + i + "]");
         }
     }
 }
