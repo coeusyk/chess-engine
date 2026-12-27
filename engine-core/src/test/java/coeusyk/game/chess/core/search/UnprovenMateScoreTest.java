@@ -322,7 +322,9 @@ class UnprovenMateScoreTest {
             Node node = nodes.get(i);
             for (int stopAt = 1; ; stopAt++) {
                 TranspositionTable table = new TranspositionTable(1);
-                Searcher searcher = searcher(node, SearchSwitches.production());
+                // Mate distance off: with the bounds the recorded trees have fewer entries, and fewer of the stops fall
+                // inside a verification than the count below asks for.
+                Searcher searcher = searcher(node, SearchSwitches.withOff(Feature.MATE_DISTANCE));
                 searcher.setSharedTranspositionTable(table);
                 EvaluatorStrategy evaluator = evaluator(node);
                 searcher.setEvaluatorStrategy(evaluator);
