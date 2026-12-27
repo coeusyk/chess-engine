@@ -48,6 +48,7 @@ public final class SearchSwitches {
         Q_DELTA("q_delta"),
         Q_SEE("q_see"),
         MATE_VERIFY("mate_verify"),
+        PROMO_ORDER("promo_order"),
         PARTIAL_ROOT("partialroot");
 
         private final String key;
