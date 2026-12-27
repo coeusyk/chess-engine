@@ -1,0 +1,45 @@
+test classical mates A n 34 rfpoff: 0.926 [0.670, 1.242] better 4 worse 5 lost 2 newly<=1M 4
+test classical mates A n 34 orfp: 0.878 [0.652, 1.155] better 6 worse 4 lost 0 newly<=1M 5
+test classical mates A n 34 krfp: 0.872 [0.629, 1.149] better 5 worse 6 lost 0 newly<=1M 5
+test classical quiet n 3 rfpoff: 1.061 [0.049, 6.243] better 1 worse 2 lost 2 newly<=1M 1
+test classical quiet n 3 orfp: 1.963 [0.352, 5.501] better 1 worse 2 lost 1 newly<=1M 0
+test classical quiet n 3 krfp: 0.042 [0.000, 3.906] better 2 worse 1 lost 1 newly<=1M 1
+price classical bench31 rfpoff: entries per position 1.984 [1.592, 2.505] total 2.408 moves changed 10 of 31
+price classical bench31 orfp: entries per position 1.529 [1.317, 1.782] total 1.659 moves changed 7 of 31
+price classical bench31 krfp: entries per position 1.028 [0.941, 1.129] total 1.003 moves changed 9 of 31
+price classical middle40 rfpoff: entries per position 2.291 [1.977, 2.649] total 2.382 moves changed 8 of 40
+price classical middle40 orfp: entries per position 2.001 [1.711, 2.323] total 2.161 moves changed 8 of 40
+price classical middle40 krfp: entries per position 1.246 [1.071, 1.514] total 1.357 moves changed 7 of 40
+screen classical all n 1070 base found 751 rfpoff found 766 (+27 -12, sign test p 0.0237, mates in 3 or less lost 3)
+screen classical all n 1070 base found 751 orfp found 763 (+22 -10, sign test p 0.0501, mates in 3 or less lost 1)
+screen classical all n 1070 base found 751 krfp found 770 (+24 -5, sign test p 0.000546, mates in 3 or less lost 1)
+screen classical discovery half n 524 base found 374 rfpoff found 382 (+12 -4, sign test p 0.0768, mates in 3 or less lost 1)
+screen classical discovery half n 524 base found 374 orfp found 377 (+9 -6, sign test p 0.607, mates in 3 or less lost 0)
+screen classical discovery half n 524 base found 374 krfp found 383 (+12 -3, sign test p 0.0352, mates in 3 or less lost 0)
+screen classical test half n 546 base found 377 rfpoff found 384 (+15 -8, sign test p 0.21, mates in 3 or less lost 2)
+screen classical test half n 546 base found 377 orfp found 386 (+13 -4, sign test p 0.049, mates in 3 or less lost 1)
+screen classical test half n 546 base found 377 krfp found 387 (+12 -2, sign test p 0.0129, mates in 3 or less lost 1)
+test nnue mates A n 29 rfpoff: 0.426 [0.199, 0.821] better 13 worse 6 lost 2 newly<=1M 9
+test nnue mates A n 29 orfp: 0.457 [0.220, 0.823] better 11 worse 2 lost 1 newly<=1M 7
+test nnue mates A n 29 krfp: 0.564 [0.283, 0.993] better 11 worse 6 lost 2 newly<=1M 7
+test nnue mates B n 3 rfpoff: 0.003 [0.002, 0.005] better 3 worse 0 lost 0 newly<=1M 0
+test nnue mates B n 3 orfp: 0.003 [0.002, 0.005] better 3 worse 0 lost 0 newly<=1M 0
+test nnue mates B n 3 krfp: 0.003 [0.002, 0.005] better 3 worse 0 lost 0 newly<=1M 0
+test nnue quiet n 8 rfpoff: 1.459 [0.405, 3.650] better 2 worse 6 lost 4 newly<=1M 1
+test nnue quiet n 8 orfp: 0.526 [0.025, 3.954] better 3 worse 5 lost 4 newly<=1M 2
+test nnue quiet n 8 krfp: 1.193 [0.571, 2.682] better 4 worse 4 lost 4 newly<=1M 1
+price nnue bench31 rfpoff: entries per position 2.364 [1.892, 2.992] total 3.077 moves changed 6 of 31
+price nnue bench31 orfp: entries per position 1.759 [1.476, 2.087] total 1.943 moves changed 8 of 31
+price nnue bench31 krfp: entries per position 1.203 [0.994, 1.487] total 1.250 moves changed 8 of 31
+price nnue middle40 rfpoff: entries per position 2.611 [2.042, 3.286] total 2.700 moves changed 9 of 40
+price nnue middle40 orfp: entries per position 2.014 [1.717, 2.334] total 1.752 moves changed 7 of 40
+price nnue middle40 krfp: entries per position 1.039 [0.851, 1.241] total 1.057 moves changed 9 of 40
+screen nnue all n 1070 base found 790 rfpoff found 830 (+57 -17, sign test p 3.4e-06, mates in 3 or less lost 2)
+screen nnue all n 1070 base found 790 orfp found 829 (+45 -6, sign test p 1.83e-08, mates in 3 or less lost 1)
+screen nnue all n 1070 base found 790 krfp found 833 (+50 -7, sign test p 4.24e-09, mates in 3 or less lost 1)
+screen nnue discovery half n 524 base found 387 rfpoff found 408 (+28 -7, sign test p 0.000508, mates in 3 or less lost 1)
+screen nnue discovery half n 524 base found 387 orfp found 407 (+22 -2, sign test p 3.59e-05, mates in 3 or less lost 1)
+screen nnue discovery half n 524 base found 387 krfp found 409 (+25 -3, sign test p 2.74e-05, mates in 3 or less lost 1)
+screen nnue test half n 546 base found 403 rfpoff found 422 (+29 -10, sign test p 0.00338, mates in 3 or less lost 1)
+screen nnue test half n 546 base found 403 orfp found 422 (+23 -4, sign test p 0.000311, mates in 3 or less lost 0)
+screen nnue test half n 546 base found 403 krfp found 424 (+25 -4, sign test p 0.000104, mates in 3 or less lost 0)

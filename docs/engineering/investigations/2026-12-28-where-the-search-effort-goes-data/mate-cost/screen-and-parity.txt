@@ -1,0 +1,241 @@
+== parity: identical info lines against base (bench31 depth 13 + middle40 depth 12)
+classical off identical 71 of 71; differing with no mate window in the off tree: 0 []
+classical mdp identical 60 of 71; differing with no mate window in the off tree: 0 [('bench31', 8, 437), ('bench31', 25, 428603), ('bench31', 29, 135506), ('bench31', 30, 127084), ('middle40', 2, 383837), ('middle40', 4, 278338), ('middle40', 18, 175964), ('middle40', 23, 100), ('middle40', 27, 31257), ('middle40', 33, 109), ('middle40', 37, 9082)]
+classical noq identical 61 of 71; differing with no mate window in the off tree: 0 [('bench31', 25, 428603), ('bench31', 29, 135506), ('bench31', 30, 127084), ('middle40', 2, 383837), ('middle40', 4, 278338), ('middle40', 18, 175964), ('middle40', 23, 100), ('middle40', 27, 31257), ('middle40', 33, 109), ('middle40', 37, 9082)]
+classical stop identical 71 of 71; differing with no mate window in the off tree: 0 []
+classical prune identical 55 of 71; differing with no mate window in the off tree: 0 [('bench31', 8, 437), ('bench31', 19, 13861), ('bench31', 23, 120108), ('bench31', 25, 428603), ('bench31', 29, 135506), ('bench31', 30, 127084), ('middle40', 0, 8313), ('middle40', 2, 383837), ('middle40', 4, 278338), ('middle40', 15, 202810), ('middle40', 18, 175964), ('middle40', 20, 61789)]
+classical positions with a real mate window in the off tree: 16 of 71
+nnue off identical 71 of 71; differing with no mate window in the off tree: 0 []
+nnue mdp identical 56 of 71; differing with no mate window in the off tree: 0 [('bench31', 20, 32085), ('bench31', 22, 350), ('bench31', 25, 466305), ('bench31', 29, 781212), ('bench31', 30, 31753), ('middle40', 0, 888856), ('middle40', 2, 3025718), ('middle40', 4, 5478), ('middle40', 12, 67), ('middle40', 15, 133571), ('middle40', 22, 9324), ('middle40', 27, 1032630)]
+nnue noq identical 57 of 71; differing with no mate window in the off tree: 0 [('bench31', 20, 32085), ('bench31', 25, 466305), ('bench31', 29, 781212), ('bench31', 30, 31753), ('middle40', 0, 888856), ('middle40', 2, 3025718), ('middle40', 4, 5478), ('middle40', 12, 67), ('middle40', 15, 133571), ('middle40', 22, 9324), ('middle40', 27, 1032630), ('middle40', 29, 120018)]
+nnue stop identical 71 of 71; differing with no mate window in the off tree: 0 []
+nnue prune identical 52 of 71; differing with no mate window in the off tree: 0 [('bench31', 8, 3754), ('bench31', 20, 32085), ('bench31', 22, 350), ('bench31', 23, 313223), ('bench31', 25, 466305), ('bench31', 29, 781212), ('bench31', 30, 31753), ('middle40', 0, 888856), ('middle40', 1, 199463), ('middle40', 2, 3025718), ('middle40', 4, 5478), ('middle40', 15, 133571)]
+nnue positions with a real mate window in the off tree: 20 of 71
+== screen at 1,000,000 nodes
+classical off rows 1070 found 729 gained 0 lost 0; mate<=3 found 554 of 586
+   distance: exact 708 longer 21 shorter 0 shorter: []
+   lines: {'verified': 574, 'truncated': 161}
+   lost ids: []
+classical mdp rows 1070 found 868 gained 140 lost 1; mate<=3 found 579 of 586
+   distance: exact 841 longer 26 shorter 1 shorter: [('mates-181-row562178', 5, 6, 'verified')]
+   lines: {'verified': 714, 'truncated': 160}
+   lost ids: ['mates-238']
+   on 728 found by both: shorter than off 2, longer than off 0, same move 725, proof depth earlier 3 later 4
+   mate_iter_entries / off, gmean: 0.166 [0.151, 0.185] n=728 sum 17918080 vs 76205925
+   mate_entries_total / off, gmean: 0.217 [0.200, 0.238] n=728 sum 20177585 vs 78978103
+      mate 2 iteration: 0.163 [0.141, 0.191] n=324
+      mate 3 iteration: 0.117 [0.098, 0.140] n=230
+      mate 4 iteration: 0.206 [0.170, 0.250] n=113
+      mate >=5 iteration: 0.465 [0.397, 0.546] n=61
+      off mate iteration >= 50k entries: 0.095 [0.079, 0.113] n=244
+   searches with no mate window in off but different entries: 2 ['mates-95', 'mates-728']
+classical noq rows 1070 found 873 gained 144 lost 0; mate<=3 found 578 of 586
+   distance: exact 846 longer 26 shorter 1 shorter: [('mates-181-row562178', 5, 6, 'verified')]
+   lines: {'verified': 717, 'truncated': 162}
+   lost ids: []
+   on 729 found by both: shorter than off 2, longer than off 0, same move 725, proof depth earlier 4 later 4
+   mate_iter_entries / off, gmean: 0.168 [0.153, 0.186] n=729 sum 17949027 vs 76978924
+   mate_entries_total / off, gmean: 0.220 [0.201, 0.240] n=729 sum 20121298 vs 79755009
+      mate 2 iteration: 0.167 [0.142, 0.193] n=324
+      mate 3 iteration: 0.119 [0.099, 0.142] n=230
+      mate 4 iteration: 0.205 [0.169, 0.247] n=113
+      mate >=5 iteration: 0.459 [0.389, 0.537] n=62
+      off mate iteration >= 50k entries: 0.095 [0.079, 0.112] n=245
+   searches with no mate window in off but different entries: 0 []
+classical stop rows 1070 found 865 gained 136 lost 0; mate<=3 found 572 of 586
+   distance: exact 770 longer 94 shorter 1 shorter: [('mates-181-row562178', 5, 6, 'verified')]
+   lines: {'verified': 693, 'truncated': 178}
+   lost ids: []
+   on 729 found by both: shorter than off 0, longer than off 33, same move 696, proof depth earlier 0 later 0
+   mate_iter_entries / off, gmean: 0.145 [0.133, 0.157] n=729 sum 14537047 vs 76978924
+   mate_entries_total / off, gmean: 0.189 [0.177, 0.202] n=729 sum 17313132 vs 79755009
+      mate 2 iteration: 0.151 [0.136, 0.169] n=324
+      mate 3 iteration: 0.134 [0.118, 0.153] n=230
+      mate 4 iteration: 0.133 [0.109, 0.159] n=113
+      mate >=5 iteration: 0.181 [0.141, 0.238] n=62
+      off mate iteration >= 50k entries: 0.105 [0.092, 0.118] n=245
+   searches with no mate window in off but different entries: 0 []
+classical prune rows 1070 found 953 gained 225 lost 1; mate<=3 found 580 of 586
+   distance: exact 806 longer 146 shorter 1 shorter: [('mates-181-row562178', 5, 6, 'verified')]
+   lines: {'verified': 818, 'truncated': 141}
+   lost ids: ['mates-240']
+   on 728 found by both: shorter than off 6, longer than off 44, same move 675, proof depth earlier 2 later 196
+   mate_iter_entries / off, gmean: 0.117 [0.105, 0.132] n=728 sum 7091304 vs 76750841
+   mate_entries_total / off, gmean: 0.185 [0.165, 0.205] n=728 sum 13519494 vs 79379463
+      mate 2 iteration: 0.235 [0.204, 0.274] n=324
+      mate 3 iteration: 0.078 [0.064, 0.097] n=230
+      mate 4 iteration: 0.048 [0.036, 0.066] n=113
+      mate >=5 iteration: 0.071 [0.048, 0.103] n=61
+      off mate iteration >= 50k entries: 0.031 [0.025, 0.037] n=244
+   searches with no mate window in off but different entries: 0 []
+nnue off rows 1070 found 769 gained 0 lost 0; mate<=3 found 558 of 586
+   distance: exact 751 longer 18 shorter 0 shorter: []
+   lines: {'verified': 588, 'truncated': 187}
+   lost ids: []
+nnue mdp rows 1070 found 870 gained 102 lost 1; mate<=3 found 578 of 586
+   distance: exact 846 longer 24 shorter 0 shorter: []
+   lines: {'verified': 693, 'truncated': 183}
+   lost ids: ['mates-932']
+   on 768 found by both: shorter than off 3, longer than off 2, same move 764, proof depth earlier 4 later 7
+   mate_iter_entries / off, gmean: 0.215 [0.198, 0.235] n=768 sum 22685949 vs 75380660
+   mate_entries_total / off, gmean: 0.270 [0.250, 0.289] n=768 sum 25997812 vs 79282905
+      mate 2 iteration: 0.213 [0.187, 0.245] n=322
+      mate 3 iteration: 0.143 [0.122, 0.172] n=236
+      mate 4 iteration: 0.272 [0.229, 0.321] n=133
+      mate >=5 iteration: 0.522 [0.450, 0.600] n=77
+      off mate iteration >= 50k entries: 0.150 [0.127, 0.173] n=256
+   searches with no mate window in off but different entries: 2 ['mates-927', 'src-13-ChestUCI_23102018.epd-L17']
+nnue noq rows 1070 found 878 gained 109 lost 0; mate<=3 found 578 of 586
+   distance: exact 853 longer 25 shorter 0 shorter: []
+   lines: {'verified': 699, 'truncated': 185}
+   lost ids: []
+   on 769 found by both: shorter than off 3, longer than off 2, same move 765, proof depth earlier 4 later 5
+   mate_iter_entries / off, gmean: 0.219 [0.200, 0.240] n=769 sum 22303930 vs 75611289
+   mate_entries_total / off, gmean: 0.274 [0.255, 0.296] n=769 sum 25665432 vs 79578134
+      mate 2 iteration: 0.220 [0.191, 0.253] n=322
+      mate 3 iteration: 0.146 [0.124, 0.176] n=236
+      mate 4 iteration: 0.271 [0.230, 0.321] n=133
+      mate >=5 iteration: 0.510 [0.441, 0.590] n=78
+      off mate iteration >= 50k entries: 0.150 [0.128, 0.174] n=257
+   searches with no mate window in off but different entries: 0 []
+nnue stop rows 1070 found 881 gained 112 lost 0; mate<=3 found 570 of 586
+   distance: exact 811 longer 70 shorter 0 shorter: []
+   lines: {'verified': 687, 'truncated': 200}
+   lost ids: []
+   on 769 found by both: shorter than off 0, longer than off 27, same move 742, proof depth earlier 0 later 0
+   mate_iter_entries / off, gmean: 0.145 [0.134, 0.157] n=769 sum 13869952 vs 75611289
+   mate_entries_total / off, gmean: 0.188 [0.175, 0.202] n=769 sum 17836797 vs 79578134
+      mate 2 iteration: 0.168 [0.148, 0.191] n=322
+      mate 3 iteration: 0.120 [0.104, 0.139] n=236
+      mate 4 iteration: 0.122 [0.101, 0.143] n=133
+      mate >=5 iteration: 0.189 [0.152, 0.237] n=78
+      off mate iteration >= 50k entries: 0.097 [0.086, 0.110] n=257
+   searches with no mate window in off but different entries: 0 []
+nnue prune rows 1070 found 933 gained 165 lost 1; mate<=3 found 578 of 586
+   distance: exact 879 longer 54 shorter 0 shorter: []
+   lines: {'verified': 763, 'truncated': 176}
+   lost ids: ['mates-245']
+   on 768 found by both: shorter than off 1, longer than off 9, same move 754, proof depth earlier 5 later 37
+   mate_iter_entries / off, gmean: 0.198 [0.182, 0.217] n=768 sum 9504813 vs 75418976
+   mate_entries_total / off, gmean: 0.238 [0.219, 0.259] n=768 sum 12994099 vs 79341598
+      mate 2 iteration: 0.434 [0.400, 0.469] n=322
+      mate 3 iteration: 0.137 [0.118, 0.158] n=236
+      mate 4 iteration: 0.090 [0.076, 0.110] n=133
+      mate >=5 iteration: 0.090 [0.065, 0.119] n=77
+      off mate iteration >= 50k entries: 0.065 [0.057, 0.074] n=256
+   searches with no mate window in off but different entries: 1 ['src-13-ChestUCI_23102018.epd-L17']
+== after the first mate: go mate 1, two more completed depths
+classical off positions 90 completed two depths after the mate 57
+classical mdp positions 90 completed two depths after the mate 78
+   two depths after mate / off: 0.033 [0.021, 0.052] n=57 sum 24181338 vs 193004463
+classical noq positions 90 completed two depths after the mate 78
+   two depths after mate / off: 0.031 [0.020, 0.047] n=57 sum 21669546 vs 193004463
+classical stop positions 90 completed two depths after the mate 70
+   two depths after mate / off: 0.068 [0.055, 0.084] n=57 sum 13095809 vs 193004463
+classical prune positions 90 completed two depths after the mate 83
+   two depths after mate / off: 0.025 [0.016, 0.039] n=57 sum 11317040 vs 193004463
+nnue off positions 90 completed two depths after the mate 57
+nnue mdp positions 90 completed two depths after the mate 80
+   two depths after mate / off: 0.034 [0.021, 0.057] n=57 sum 36000076 vs 206078812
+nnue noq positions 90 completed two depths after the mate 80
+   two depths after mate / off: 0.031 [0.019, 0.050] n=57 sum 32008590 vs 206078812
+nnue stop positions 90 completed two depths after the mate 75
+   two depths after mate / off: 0.075 [0.061, 0.095] n=57 sum 20943579 vs 206078812
+nnue prune positions 90 completed two depths after the mate 79
+   two depths after mate / off: 0.050 [0.035, 0.073] n=56 sum 49318988 vs 195628469
+== named positions
+classical off gomate-1 16 completed depths after mate: [(5, 109056, 5), (6, 7090694, 5), (7, 12804825, 5), (8, 63592324, 5)] before 4156 verified
+classical off gomate-2 16 completed depths after mate: [(9, 2006538, 5), (10, 15525975, 5), (11, 38661949, 5)] before 36816 verified
+classical off ply109 16 completed depths after mate: [(10, 3895567, 11), (11, 8890347, 11), (12, 21095526, 11)] before 103240 verified
+classical off gomate-1 64 completed depths after mate: [(5, 109056, 5), (6, 7069780, 5), (7, 12101948, 5), (8, 48160738, 5)] before 4156 verified
+classical off gomate-2 64 completed depths after mate: [(9, 1978863, 5), (10, 16245333, 5), (11, 35295339, 5)] before 36784 verified
+classical off ply109 64 completed depths after mate: [(10, 3759250, 11), (11, 8114275, 11), (12, 18713430, 11)] before 102421 verified
+classical off mirror-4-of-ChestUCI_23102018.epd-L8 1000000 mate 2 depth 5 first mate [(5, 351639, 99997)] e2e4 verified
+classical off mirror-4-of-ChestUCI_23102018.epd-L8 10000000 mate 2 depth 5 first mate [(5, 351639, 99997)] e2e4 verified
+classical off mates-60 1000000 mate 3 depth 5 first mate [(5, 7002, 99995)] c3c4 verified
+classical off mates-60 10000000 mate 3 depth 5 first mate [(5, 7002, 99995)] c3c4 verified
+classical off mates-438 1000000 mate 3 depth 4 first mate [(4, 398881, 99995)] e8c6 verified
+classical off mates-438 10000000 mate 3 depth 4 first mate [(4, 398881, 99995)] e8c6 verified
+classical off mates-443 1000000 mate 3 depth 4 first mate [(4, 89503, 99995)] a7a8q verified
+classical off mates-443 10000000 mate 3 depth 4 first mate [(4, 89503, 99995)] a7a8q verified
+classical off mates-704 1000000 mate 3 depth 5 first mate [(5, 256599, 99995)] c5d6 verified
+classical off mates-704 10000000 mate 3 depth 5 first mate [(5, 256599, 99995)] c5d6 verified
+classical mdp gomate-1 16 completed depths after mate: [(5, 9577, 5), (6, 13222, 5), (7, 16729, 5), (8, 20236, 5)] before 4131 verified
+classical mdp gomate-2 16 completed depths after mate: [(9, 88097, 5), (10, 88863, 5), (11, 89635, 5), (12, 90409, 5)] before 36816 verified
+classical mdp ply109 16 completed depths after mate: [(10, 1176287, 11), (11, 3480053, 11), (12, 7883512, 11)] before 103240 verified
+classical mdp gomate-1 64 completed depths after mate: [(5, 9577, 5), (6, 13222, 5), (7, 16729, 5), (8, 20236, 5)] before 4131 verified
+classical mdp gomate-2 64 completed depths after mate: [(9, 88050, 5), (10, 88816, 5), (11, 89588, 5), (12, 90362, 5)] before 36784 verified
+classical mdp ply109 64 completed depths after mate: [(10, 1147471, 11), (11, 3521982, 11), (12, 8085732, 11)] before 102421 verified
+classical mdp mirror-4-of-ChestUCI_23102018.epd-L8 1000000 mate 2 depth 5 first mate [(5, 6112, 99997)] e2e4 verified
+classical mdp mirror-4-of-ChestUCI_23102018.epd-L8 10000000 mate 2 depth 5 first mate [(5, 6112, 99997)] e2e4 verified
+classical mdp mates-60 1000000 mate 3 depth 5 first mate [(5, 1040, 99995)] c3c4 verified
+classical mdp mates-60 10000000 mate 3 depth 5 first mate [(5, 1040, 99995)] c3c4 verified
+classical mdp mates-438 1000000 mate 3 depth 4 first mate [(4, 10516, 99995)] e8c6 verified
+classical mdp mates-438 10000000 mate 3 depth 4 first mate [(4, 10516, 99995)] e8c6 verified
+classical mdp mates-443 1000000 mate 3 depth 4 first mate [(4, 6704, 99995)] a7a8q verified
+classical mdp mates-443 10000000 mate 3 depth 4 first mate [(4, 6704, 99995)] a7a8q verified
+classical mdp mates-704 1000000 mate 3 depth 5 first mate [(5, 10469, 99995)] c5d6 verified
+classical mdp mates-704 10000000 mate 3 depth 5 first mate [(5, 10469, 99995)] c5d6 verified
+classical noq gomate-1 16 completed depths after mate: [(5, 9584, 5), (6, 13229, 5), (7, 16736, 5), (8, 20243, 5)] before 4138 verified
+classical noq gomate-2 16 completed depths after mate: [(9, 88097, 5), (10, 88863, 5), (11, 89635, 5), (12, 90409, 5)] before 36816 verified
+classical noq ply109 16 completed depths after mate: [(10, 1176287, 11), (11, 3480053, 11), (12, 7883512, 11)] before 103240 verified
+classical noq gomate-1 64 completed depths after mate: [(5, 9584, 5), (6, 13229, 5), (7, 16736, 5), (8, 20243, 5)] before 4138 verified
+classical noq gomate-2 64 completed depths after mate: [(9, 88050, 5), (10, 88816, 5), (11, 89588, 5), (12, 90362, 5)] before 36784 verified
+classical noq ply109 64 completed depths after mate: [(10, 1147471, 11), (11, 3521982, 11), (12, 8085732, 11)] before 102421 verified
+classical noq mirror-4-of-ChestUCI_23102018.epd-L8 1000000 mate 2 depth 5 first mate [(5, 6112, 99997)] e2e4 verified
+classical noq mirror-4-of-ChestUCI_23102018.epd-L8 10000000 mate 2 depth 5 first mate [(5, 6112, 99997)] e2e4 verified
+classical noq mates-60 1000000 mate 3 depth 5 first mate [(5, 1040, 99995)] c3c4 verified
+classical noq mates-60 10000000 mate 3 depth 5 first mate [(5, 1040, 99995)] c3c4 verified
+classical noq mates-438 1000000 mate 3 depth 4 first mate [(4, 10516, 99995)] e8c6 verified
+classical noq mates-438 10000000 mate 3 depth 4 first mate [(4, 10516, 99995)] e8c6 verified
+classical noq mates-443 1000000 mate 3 depth 4 first mate [(4, 6744, 99995)] a7a8q verified
+classical noq mates-443 10000000 mate 3 depth 4 first mate [(4, 6744, 99995)] a7a8q verified
+classical noq mates-704 1000000 mate 3 depth 5 first mate [(5, 10469, 99995)] c5d6 verified
+classical noq mates-704 10000000 mate 3 depth 5 first mate [(5, 10469, 99995)] c5d6 verified
+classical stop gomate-1 16 completed depths after mate: [(5, 36627, 5), (6, 193976, 5), (7, 337108, 5), (8, 1306749, 5)] before 4156 verified
+classical stop gomate-2 16 completed depths after mate: [(9, 321521, 7), (10, 904408, 7), (11, 2191883, 7), (12, 7490239, 7)] before 36816 verified
+classical stop ply109 16 completed depths after mate: [(10, 196880, 11), (11, 296885, 11), (12, 604602, 11)] before 103240 verified
+classical stop gomate-1 64 completed depths after mate: [(5, 36627, 5), (6, 193976, 5), (7, 337037, 5), (8, 1294666, 5)] before 4156 verified
+classical stop gomate-2 64 completed depths after mate: [(9, 321442, 7), (10, 902700, 7), (11, 2160516, 7), (12, 6423602, 7)] before 36784 verified
+classical stop ply109 64 completed depths after mate: [(10, 196068, 11), (11, 297733, 11), (12, 603901, 11)] before 102421 verified
+classical stop mirror-4-of-ChestUCI_23102018.epd-L8 1000000 mate 3 depth 5 first mate [(5, 37921, 99995)] e2e3 verified
+classical stop mirror-4-of-ChestUCI_23102018.epd-L8 10000000 mate 3 depth 5 first mate [(5, 37921, 99995)] e2e3 verified
+classical stop mates-60 1000000 mate 3 depth 5 first mate [(5, 1646, 99995)] c3c4 verified
+classical stop mates-60 10000000 mate 3 depth 5 first mate [(5, 1646, 99995)] c3c4 verified
+classical stop mates-438 1000000 mate 3 depth 4 first mate [(4, 12138, 99995)] e8c6 verified
+classical stop mates-438 10000000 mate 3 depth 4 first mate [(4, 12138, 99995)] e8c6 verified
+classical stop mates-443 1000000 mate 3 depth 4 first mate [(4, 5248, 99995)] a7a8q verified
+classical stop mates-443 10000000 mate 3 depth 4 first mate [(4, 5248, 99995)] a7a8q verified
+classical stop mates-704 1000000 mate 3 depth 5 first mate [(5, 15258, 99995)] c5d6 verified
+classical stop mates-704 10000000 mate 3 depth 5 first mate [(5, 15258, 99995)] c5d6 verified
+classical prune gomate-1 16 completed depths after mate: [(5, 17264, 5), (6, 32417, 5), (7, 74994, 5), (8, 250249, 5)] before 4304 verified
+classical prune gomate-2 16 completed depths after mate: [(9, 82871, 7), (10, 212342, 7), (11, 439370, 7), (12, 1178664, 7)] before 36816 verified
+classical prune ply109 16 completed depths after mate: [(12, 691048, 11), (13, 1239269, 11), (14, 2291088, 11)] before 430127 verified
+classical prune gomate-1 64 completed depths after mate: [(5, 17273, 5), (6, 32440, 5), (7, 74978, 5), (8, 250079, 5)] before 4304 verified
+classical prune gomate-2 64 completed depths after mate: [(9, 82824, 7), (10, 211741, 7), (11, 436655, 7), (12, 1128347, 7)] before 36784 verified
+classical prune ply109 64 completed depths after mate: [(12, 715363, 11), (13, 1338537, 11), (14, 2449326, 11)] before 424307 verified
+classical prune mirror-4-of-ChestUCI_23102018.epd-L8 1000000 mate 2 depth 5 first mate [(5, 6368, 99997)] e2e4 verified
+classical prune mirror-4-of-ChestUCI_23102018.epd-L8 10000000 mate 2 depth 5 first mate [(5, 6368, 99997)] e2e4 verified
+classical prune mates-60 1000000 mate 3 depth 9 first mate [(9, 8922, 99995)] c3c4 verified
+classical prune mates-60 10000000 mate 3 depth 9 first mate [(9, 8922, 99995)] c3c4 verified
+classical prune mates-438 1000000 mate 3 depth 4 first mate [(4, 2197, 99995)] e8c6 verified
+classical prune mates-438 10000000 mate 3 depth 4 first mate [(4, 2197, 99995)] e8c6 verified
+classical prune mates-443 1000000 mate 3 depth 4 first mate [(4, 4847, 99995)] a7a8q verified
+classical prune mates-443 10000000 mate 3 depth 4 first mate [(4, 4847, 99995)] a7a8q verified
+classical prune mates-704 1000000 mate 3 depth 7 first mate [(7, 71833, 99995)] c5d6 verified
+classical prune mates-704 10000000 mate 3 depth 7 first mate [(7, 71833, 99995)] c5d6 verified
+nnue off gomate-1 16 completed depths after mate: [(4, 138189, 5), (5, 1077181, 5), (6, 6945813, 5), (7, 12553918, 5)] before 2780 verified
+nnue off gomate-2 16 completed depths after mate: [(8, 1124330, 5), (9, 4208770, 5), (10, 16920319, 5), (11, 41839497, 5)] before 15604 verified
+nnue off ply109 16 completed depths after mate: [(10, 1539110, 11), (11, 4449436, 11), (12, 11854711, 11)] before 69601 verified
+nnue mdp gomate-1 16 completed depths after mate: [(4, 9166, 5), (5, 12586, 5), (6, 16006, 5), (7, 19428, 5)] before 2750 verified
+nnue mdp gomate-2 16 completed depths after mate: [(8, 82923, 5), (9, 83730, 5), (10, 84542, 5), (11, 85354, 5)] before 13956 verified
+nnue mdp ply109 16 completed depths after mate: [(10, 818817, 11), (11, 2696232, 11), (12, 6336348, 11)] before 69601 verified
+nnue noq gomate-1 16 completed depths after mate: [(4, 9108, 5), (5, 12528, 5), (6, 15948, 5), (7, 19370, 5)] before 2721 verified
+nnue noq gomate-2 16 completed depths after mate: [(8, 83038, 5), (9, 83845, 5), (10, 84657, 5), (11, 85469, 5)] before 13968 verified
+nnue noq ply109 16 completed depths after mate: [(10, 818817, 11), (11, 2696232, 11), (12, 6336348, 11)] before 69601 verified
+nnue stop gomate-1 16 completed depths after mate: [(4, 12951, 5), (5, 40194, 5), (6, 200323, 5), (7, 344003, 5)] before 2780 verified
+nnue stop gomate-2 16 completed depths after mate: [(8, 118343, 9), (9, 602627, 9), (10, 2819206, 9), (11, 5803718, 9)] before 15604 verified
+nnue stop ply109 16 completed depths after mate: [(10, 172751, 11), (11, 267597, 11), (12, 532910, 11)] before 69601 verified
+nnue prune gomate-1 16 completed depths after mate: [(4, 17787, 5), (5, 58486, 5), (6, 254433, 5), (7, 488173, 5)] before 2673 verified
+nnue prune gomate-2 16 completed depths after mate: [(8, 108513, 9), (9, 241474, 7), (10, 589476, 7), (11, 1221640, 7)] before 15532 verified
+nnue prune ply109 16 completed depths after mate: [(10, 179438, 11), (11, 449934, 11), (12, 1292704, 11)] before 69601 verified

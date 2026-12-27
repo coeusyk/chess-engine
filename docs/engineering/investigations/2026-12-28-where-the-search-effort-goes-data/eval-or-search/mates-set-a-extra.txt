@@ -1,0 +1,32 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-rfp-razoring-futility 30000: solved within length 438 of 1000
+classical off-razoring 30000: solved within length 431 of 1000
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-rfp-razoring 30000: solved within length 436 of 1000
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-rfp-nmp 30000: solved within length 400 of 1000
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-rfp-razoring-futility 240000: solved within length 633 of 1000
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-razoring 240000: solved within length 620 of 1000
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-rfp-razoring 240000: solved within length 627 of 1000
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-rfp-nmp 240000: solved within length 584 of 1000
+WARNING: Using incubator modules: jdk.incubator.vector
+classical n16s2 30000: solved within length 406 of 1000
+WARNING: Using incubator modules: jdk.incubator.vector
+classical n16s3 30000: solved within length 403 of 1000
+WARNING: Using incubator modules: jdk.incubator.vector
+classical p64s1 30000: solved within length 397 of 1000
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue p64s1 30000: solved within length 439 of 1000
+WARNING: Using incubator modules: jdk.incubator.vector
+classical n16s2 240000: solved within length 581 of 1000
+classical n16s3 240000: solved within length 585 of 1000
+classical p64s1 240000: solved within length 575 of 1000
+nnue p64s1 240000: solved within length 613 of 1000

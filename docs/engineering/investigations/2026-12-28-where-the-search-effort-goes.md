@@ -1,0 +1,269 @@
+# Where the search effort goes: the studies of 2026-12-28
+
+Date: 2026-12-28. Refs #401. Develop `63c497ad`, and for one study `22735a51`, whose search is the same. Ten studies of the search and of the routes to a stronger Vex, run while a registered match held the development host. **No game was played by any of them, and nothing here is a strength or speed claim.** Every engine number is a move, score, line, node count or call count of one thread at a fixed depth or limit, or a test result. No search code on develop is changed by this work. Data, preregistrations, checks and scripts: [2026-12-28-where-the-search-effort-goes-data](2026-12-28-where-the-search-effort-goes-data/README.md).
+
+## Questions and short answers
+
+| Question | Answer |
+|---|---|
+| Where do the search calls go? | Ordering waste and late quiet moves are both large. How much of either could be avoided is far smaller or unknown. |
+| Is the tree large because of the evaluator or because of the selectivity rules? | At equal nominal depth the rules set its size. This is close to true by definition and does not say what makes the search inefficient. |
+| Is much work repeated that the table could have saved? | No. About 3 to 6 percent of calls, and no change that was built saved calls at the match budget. |
+| Why are some known mates found late? | No single rule. Most of the calls are spent in the iteration that reports the mate, which is largely the cost of proving it. |
+| Can that cost be removed? | Largely, by bounds that follow from the mate distance. The candidate has its own record (#598). |
+| Were candidates stopped because mate search is expensive? | Only the two `go mate` time limit failures. The other recorded failures remain. |
+| What does the known mate screen measure? | Reported mates, which is mostly the cost of finishing and proving a mate. It is blind to cost on positions it solves, and a change of move order alone moves it. |
+| Is another architecture worth an experiment now? | No. |
+
+## Method
+
+### The Actions lab
+
+The development host was playing a match and could run no engine, so engines ran on GitHub Actions from temporary `lab/**` branches that are never merged.
+
+- A push to the branch starts `lab.yml`. The job builds the branch and develop as two jars, runs the study's script once per shard (at most 6 at once, 4 threads and 16 GB each, 120 minutes at most) and keeps the output for 14 days.
+- One engine source serves every arm. Each variation or instrument sits behind a switch or a patch, so an arm differs from develop in one thing.
+- Parity with the match baseline was shown in two ways. The develop jar built on the runner has SHA-256 `cfd8e2ffca73b512...`, the same as the baseline jar pinned for the registered match (read in the build log of one run each of seven studies). And each instrumented build, with its instrument off or passive, gave develop's move, score, node count and line on the 31 bench positions. The study of candidates on `22735a51` patched its jars and showed parity by lines on 71 positions and by the pinned node counts instead.
+- **What it can decide:** moves, scores, lines, node and call counts at a fixed depth or limit, and test results that do not depend on time. It can reject a hypothesis about the tree.
+- **What it cannot decide:** wall time, node rate, the time to depth gate, anything under a clock, and strength. The runner is shared. A test with a time limit passes or fails by the machine.
+
+### Preregistration and checks
+
+Each study wrote its question, a rival explanation, the measure, the rule that would falsify it and the budget before its first run, and appended later changes. Several analyses were added after data were seen, and where that bears on a number it is said below. Seven studies then had an adversarial check of their own, which recomputed from the raw files and tried to break the result. The three architecture studies were judged together by one separate review.
+
+The first reading of a study was often wrong in a way the check found. This record states the corrected reading, and the [table of corrections](#readings-the-checks-corrected) says what was first claimed.
+
+### Terms
+
+- **Call:** one entry into alpha-beta or quiescence, which is what `go nodes` counts. A position at the horizon is counted twice, once by each.
+- **Reported nodes:** the UCI `nodes` value, which leaves out quiescence and nodes that are left before move generation.
+- **Known mate screen:** 1,070 positions, 1,050 of them with a known mate, 1,000,000 calls each, Hash 64. **Held out:** 500 further mates (rows 1,000 to 1,499 of the mate file).
+- **Reported mate:** the last completed depth has a mate score for the side to move. **Played mate:** the move returned is a mating move. Three definitions of "mating move" were used and they give different counts, see [below](#what-the-known-mate-screen-measures).
+- **Sets:** bench31 (31 positions), middle40 (40 middlegame positions). Evaluators: Classical and the network Empyrean I. Ratios are geometric means over positions with a 95 percent bootstrap interval, unless marked otherwise.
+
+## What a node count counts
+
+Reported nodes are not the work done. On the bench at depth 13 the search made 5.37 calls per reported node with Classical and 5.38 with Empyrean I (4.49 and 4.36 without the double count at the horizon). Per position at depth 12 the ratio ran from 2.8 to 23.4. Moves made, null moves included, were 4.35 times reported nodes with both evaluators.
+
+The factor depends on what is changed, so reported nodes can give the wrong size for a comparison and, in one case, the wrong sign. With one rule switched off at depth 10 (Classical):
+
+| Rule off | Calls ratio | Reported nodes ratio |
+|---|---|---|
+| Late move pruning | 1.94 | 1.04 |
+| Reverse futility | 1.80 | 2.46 |
+| Quiescence SEE filter | 1.47 | 0.94 |
+| Razoring | 1.00 | 1.14 |
+| Reverse futility, razoring, futility and null move together | 6.35 | 9.48 |
+
+The time to depth gate and the signature identity checks do not depend on this.
+
+## Where the calls go
+
+Every call of a search was attributed to its cause on 30 bench positions (the start position is left out because of an instrument defect) and 40 middlegame positions, at depths 10 to 23.
+
+Each call counted once, by the outermost cause on its path, mean share in percent:
+
+| Cause | bench31 Classical | bench31 Empyrean | middle40 Classical | middle40 Empyrean |
+|---|---|---|---|---|
+| in no waste class | 33.3 | 29.7 | 31.6 | 26.9 |
+| moves searched before the cutting move | 23.4 | 16.0 | 23.9 | 19.2 |
+| failed aspiration pass | 14.9 | 30.5 | 16.7 | 29.1 |
+| null search that did not cut | 10.2 | 8.9 | 8.8 | 8.1 |
+| zero window probe before a full window search | 10.5 | 8.5 | 10.9 | 9.3 |
+
+- **Ordering waste is large as a count:** all calls below a move tried before the cutting move are 35 to 39 percent of the total. 89 to 90 percent of cut nodes cut on the first move, and plain quiet moves, 6 to 8 percent of the cuts, carry 56 to 61 percent of the waste.
+- **What a better order would save is much less:** on the preregistered measure (the cut move of an earlier search tried first) the saving was 22, 1, 22 and 27 percent in the four columns. Against other baselines, added later, it was 10 to 38 percent. It depends on the evaluator, the positions and the baseline.
+- **Late quiet moves are a large part of the tree:** removing them in hindsight removes 19 to 44 percent of calls. This is the size of that part of the tree and **not** avoidable work: at a node that fails low these are the moves alpha-beta has to search to prove its bound, so the removal is unsound pruning.
+- **Where pruning stops:** at zero window nodes that fail low, 3.3 to 8.4 of 23 to 32 legal moves are tried at depth 1 to 3, and every legal move from depth 4. A reduced late quiet costs 1.2 to 1.5 calls at depth 4 to 6, where a deeper reduction has little to remove, but 10 to 13 calls at depth 9 and above, where such moves hold 7 to 10 percent of all calls.
+- **Not avoidable in net terms:** a perfect window centre and no aspiration at all both left the total level or larger, although 18 to 36 percent of calls sit in failed passes. Skipping in hindsight the null searches that failed saved nothing consistent. Reduced searches that are repeated cost 3 to 4 percent.
+- **Quiescence** holds 24 to 29 percent of calls. A table would have answered nodes carrying under 1 percent of all calls, and repeated positions carry about 2 percent.
+
+## What sets the size of the tree
+
+Calls at depth 10 with one rule off, over calls with all rules, on 71 positions (Classical, then Empyrean I): reverse futility, razoring, futility and null move together 6.35 and 6.80; late move reductions 4.77 and 4.52; late move pruning 1.94 and 1.95; reverse futility 1.80 and 2.37; quiescence SEE filter 1.47 and 1.33; null move 1.41 and 1.38.
+
+Error added to the static value inflates the tree only when it is large. At depth 12, a standard deviation of 16 centipawns gave 1.07 [0.98, 1.16] times the calls with Classical and 0.97 [0.89, 1.06] with Empyrean I, and 64 centipawns gave 1.59 [1.45, 1.75] and 1.20 [1.03, 1.35]. The growth of calls per depth hardly moved (1.90 without noise, 1.88 at 64 centipawns, Classical). The share of Classical's tree that its own error causes could not be identified: the estimate ran from 8 to 32 percent with the assumed form. The preregistered idea that error matters through a parent and its child disagreeing failed: error shared by parent and child still caused half to three quarters of the inflation.
+
+Changing the evaluator left the geometric mean at equal depth close to 1 (0.97 at depth 10, 1.12 at depth 12), but single positions differ widely: at depth 12 it was 0.89 [0.74, 1.07] on bench31 and 1.34 [1.04, 1.76] on middle40, and 29 of 71 positions differed by more than 1.5 times.
+
+**The limit of all of this:** a nominal depth is defined by the selectivity rules, so more pruning gives a smaller tree at that depth by construction. Without late move reductions the tree is 4.8 times larger and solves fewer mates. Mates are decided at terminal nodes, so a material and piece-square evaluator solves about as many as Classical. Neither measure can weigh evaluation quality against selectivity.
+
+## Repeated work and the table
+
+On 71 positions at 1,000,000 and 5,000,000 calls, Hash 16 and 128:
+
+- 34 to 45 percent of calls lie under a node whose position had already been searched to at least that depth.
+- Only 3.0 to 3.5 percent (1,000,000 calls) and 4.2 to 6.2 percent (5,000,000 calls) lie under a node that a memory which never forgets would have cut. The rest are searches again because the stored bound does not fit the window, which no memory could have answered. That same category is also the largest part of the would-cut calls (about 2 to 2.6 percent of all calls), and no variation addressed it.
+- No variation saved calls at 1,000,000. Calls to the same depth, over develop: read-only table probe in quiescence 1.092 [1.014, 1.182]; storing the returns of null move, razoring and reverse futility 1.075 [1.014, 1.138]; a fail low keeping the old table move 1.043 [0.983, 1.111]; aspiration off 1.020 [0.924, 1.128] on the geometric mean, although its summed calls are 1.49 times develop's.
+- Both mate screens were level for the quiescence probe (729 to 729 with 11 lost and 11 gained, 769 to 769 with 8 and 8).
+- A table of 2^24 entries against 2^20 saved about 8 percent at 5,000,000 calls (0.921 [0.856, 0.997], with an upper bound that reaches 1 with another bootstrap seed) and nothing at 1,000,000, the order of a move at 5+0.05. It is not evidence for a change, and table replacement stays closed.
+
+The preregistered hypothesis (10 percent of calls repeated and avoidable, and one mechanism saving 5 percent) is rejected.
+
+## Ordering signals and late quiet moves
+
+A separate study recorded one in 61 of the quiet moves that late move reductions reduce (about 427,000 per evaluator) and asked which inputs predict that such a move raises alpha. It changed no tree. Log loss as a ratio to a model of depth, move index and the improving flag:
+
+| Inputs added | Classical | Empyrean I |
+|---|---|---|
+| butterfly history | 0.998 | 1.000 |
+| butterfly and two continuation histories | 0.962 | 0.961 |
+| expected node type | 0.973 | 0.975 |
+| board inputs (piece, pawn attacks, destination hangs) | 0.940 | 0.942 |
+| static value against alpha, correction | 0.850 | 0.841 |
+| everything known before the move | 0.764 | 0.749 |
+
+Boosted trees did no better than added terms on the same inputs.
+
+The judgement of the study then applied the condition of the static late quiet rule (#588), which the study had not included. The rule already skips 72 to 74 percent of the sampled moves, and on what is left each input known before the move adds only 0.3 to 2.5 percent. The proposal of one reduced depth built from these terms therefore does not survive as proposed. Three limits keep the history figures weak evidence: the histories were cold (a new game per position), the labels are the present search's own verdicts, and this counts moves and not calls. It lowers the expectation from history terms and is not a reason to drop them. #588 was in its registered match while these studies ran, and no result of that match is used here.
+
+## The cost of mate search
+
+Two studies found the same mechanism independently. Once a mate score is in the window, every static pruning is off and nothing bounds a line by the mate already in hand. On the 60 late mates traced per evaluator, the iteration that first reports the mate grows by a median of 177 (Classical) and 176 (Empyrean I) times over the one before it, against 2.4 times for ordinary iterations, and holds a median of 98 percent of the calls spent to find the mate.
+
+Two exact rules from the mate distance remove most of that cost: a bound on the window at each node, and skipping moves that give no check when only a check can still raise alpha. On the screen at 1,000,000 calls, with the code of the study:
+
+| | Classical | Empyrean I |
+|---|---|---|
+| reported mates: develop, node bound, both bounds | 729, 873, 933 | 769, 878, 929 |
+| played mates: develop, node bound, both bounds | 910, 959, 970 | 925, 957, 970 |
+| calls of the mate iteration over develop: node bound, both | 0.168, 0.090 | 0.219, 0.115 |
+| calls of two depths after a first mate, 57 positions: node bound, both | 0.031, 0.006 | 0.031, 0.006 |
+
+The effect on moves played is about a third of the effect on reports, because develop already returns most of the "gained" mates and only fails to finish the report. With every selective rule off, the three arms reported the same mate distance on all 741 positions that all of them solved, which fits the argument that the rules are exact and does not prove it.
+
+The second rule was not preregistered, was chosen on the same positions it was reported on, and in the prototype wrote its window values into the correction history. The candidate built from the study (#598, draft, [its record](https://github.com/coeusyk/chess-engine/pull/598)) guards that write, tests both rules on held-out mates and runs the untested rival (the mating threat leaf extension, which is a real part of the cost and not all of it). Its figures supersede the ones above and are not repeated here. It is a candidate, not accepted.
+
+## Why known mates are found late
+
+The study took mates that develop does not find in 1,000,000 calls but finds by 10,000,000 (170 with Classical, 160 with Empyrean I) and traced 60 of each along the solution line, in the iterations before the discovery.
+
+- No rule is the first block in a quarter of the cases on the preregistered half. Of 360 traced iterations, a rule blocked the line in 129, the search went off the line in 155, the line ran past the horizon in 72, and 4 followed it to the end. Among the 129, reverse futility at the defender is half (64).
+- With one rule off at line positions only, calls to discovery fell to 0.84 [0.66, 1.02] and 0.73 [0.49, 0.99] without reverse futility, and to 0.58 [0.42, 0.78] and 0.80 [0.62, 1.00] with the line move ordered first (Classical, Empyrean I). A few positions carry these means.
+- Late move reduction is rarely the first block on the line (3 of 360) but sits upstream of it in 63. Side lines were never switched.
+- Lateness is usually not a depth deficit of several plies: the discovery depth is 4 or more above the mate length less the checks in 4 and 2 of 60.
+- **The traced iterations are not where the calls go.** Most calls are in the discovery iteration, which the trace left out, and in 93 of 170 and 94 of 160 of these positions develop already returns the mating move at 1,000,000 calls. For those the move is not late, only the mate score is.
+
+A guard derived from the leading block (no reverse futility when the enemy attacks three or more squares of the king zone) raised reported mates from 751 to 770 (24 gained, 5 lost) and from 790 to 833 (50 and 7), at 1.00 to 1.36 times the summed calls to depth 13. It is not judged on moves played: of the gains whose move is known, develop already returned the mating move at 1,000,000 calls in 9 of 20 and 14 of 34. It was not built as a candidate and was not measured with the mate bounds. The harness of this study counts 751 and 790 mates for develop where the other studies count 729 and 769. The difference was not reconciled, so these totals are compared only with each other.
+
+## What the known mate screen measures
+
+**It counts reported mates, and a report needs the mate iteration to finish.** On the screen and the held-out set together (1,550 mates) develop reports 1,071 with Classical and already plays a mating move in 1,508. The node bound alone raises reports to 1,291 and played mates to 1,528.
+
+"Played" depends on which moves count as mating, so a count is only comparable under one definition:
+
+| Definition | develop, Classical, screen (of 1,050) |
+|---|---|
+| first move of a mate reported by one of three builds (record of #598) | 838 |
+| first move of a mate reported by any of six arms (check of the mate cost study) | 910 |
+| starts a mate line that ends in checkmate in some arm, or Stockfish 17.1 proves within 3,000,000 nodes that it keeps a forced mate (study of candidates) | 1,020 |
+
+The first two call a different winning move wrong for every arm. The third does not depend on which builds are compared, and it leaves little room to show a gain: it shows losses well and gains poorly.
+
+**A change without intent moves the screen.** Develop with equally ordered moves permuted, four seeds: of 1,050 mates, 688 (Classical) and 734 (Empyrean I) were found under all five orders, 271 and 247 under none, 91 and 69 under some. A permutation lost 17 to 27 and gained 18 to 27 mates with Classical (16 to 20 and 12 to 20 with Empyrean I), for a net of +1, +3, 0, +5 (-8, +2, -1, +3). It failed "gained at least lost with each evaluator" in 2 of 4 seeds, and with Classical always lost a mate in 3 or less that was still missed at 6,000,000 calls.
+
+**It is blind to cost on the positions it solves.** 7 to 12 mates found by both sides cost a permutation 4 times or more without the screen seeing it. #593 passed the screen and then ran out of the 30 seconds of `UciGoMateTest` in CI. No statistic over the whole set separated #593 from a permutation: over mates both find it took 0.87 times the calls and had fewer large slowdowns than a permutation has. On the failing position itself it was slower under most move orders, a median 4.95 times develop's calls over 25 orders and 5.42 over 9 fresh ones. The failure was therefore not bad luck on that position, and it is no sign of a general slowdown. The CI run is what caught it, after the development host had passed it.
+
+A rule for judging one position that already raised an alarm (9 move orders each, median at least 3 times develop's, one sided rank sum p at most 0.01) is not established: its only hit on #593 is the position it was made on, it fired on none of 79 held-out positions for #593, it fired in 2 of 158 develop against develop comparisons, and its false alarm rate for a change that means nothing is not known.
+
+## Candidates that stopped on mate expectations
+
+The candidates that had ended on a mate test or a mate figure were ported to `22735a51` and run with and without the node bound, on the test suites and 1,550 mates per evaluator. The working idea was that the cost of mate search had stopped standard features. It is mostly false.
+
+Mates on 1,550 positions, Classical, with the bound on both sides, against develop (gained, lost):
+
+| Candidate | Reported | Played (third definition) | What remains with the bound | By the preregistered rule |
+|---|---|---|---|---|
+| #493, adaptive null move | +7 -38 | +3 -21 (p 0.00028) | loses mates of its own | rejected, stays closed |
+| #494, reductions aware of the principal variation | +32 -17 | +4 -4 | ply 109 and ply 123 expectations, a forced capture root mate found a ply later | rejected |
+| #587, internal iterative reduction | +30 -27 | +3 -4 | cold ply 109 mate at depth 13 where 12 is allowed | rejected, a closed direction |
+| #490, quiet queen promotions | +8 -5 | +1 -0 | one recorded node window returns a looser, still true mated bound | rejected on that one mate distance fixture |
+| history reductions (`archive/lmr-history-aware`) | +3 -5 | +1 -0 | warm ply 109 reports mate in 7 for mate in 6 | rejected on that one mate distance fixture |
+| #593, node type depth reduction | +23 -23 | +5 -3 | no mate test fails | no own reason |
+| razoring off | +44 -23 | +7 -9 | no mate test fails | not a candidate, see below |
+
+- **The narrow part that is a cost effect:** the `go mate` time limit that failed #493 and put #593 on hold. With the bound, the calls the test waits for fall from 329 million to 0.9 million for #493 and from 167 million to 5.4 million for #593 (develop without the bound needs 35 million).
+- **The hold on #593 is not resolved.** With both sides bounded it needs 61 times develop's calls to its first mate on that position (5,402,181 against 88,050), against 10.5 times without the bound, and finds the mate at depth 11 where develop finds it at 9. A wall clock test would now pass, and the excess over develop is larger. "No own reason" above means only that no test with a depth or score expectation failed. Its passing of the ply 109 assertion and of the screen is not independent, since both were used to shape or qualify it.
+- **#490 and the history reductions** fall under "rejected for its own reason" by the rule as written, although each has a single item that is not a lost mate. A softer reading was added after the data. Whether such an item should count is for the owner. #599, the rebuilt promotion ordering, has its own record and is not judged here.
+- **Razoring off for Classical** had gained 26 and lost 7 held-out mates (240,000 calls, solved within length). That gain was the cost and the reporting of mates: with the node bound the same measure gives +14 -12, and on moves played over 1,550 positions with the bound it is 7 gained and 9 lost. Reported mates at 1,000,000 calls still show +44 -23 with the bound, and moves played are near their ceiling, so this measure had little power to show a gain either way. It is not a candidate.
+
+The readings are for the node bound alone, not for the code of #598.
+
+## Other routes
+
+Three studies asked whether something other than more search features is worth an experiment. None played a game.
+
+- **Hybrid with a neural search** (from saved moves of 962 positions): not a development direction now. A public network at 400 evaluations chose better moves than Vex at 1,000,000 visits by 0.0068 and 0.0082 of expected score (two graders), and choosing perfectly between them would add about 0.003. The positions where a second Vex search (two lines) names another first move are about as good a place to spend more search as the positions where the network disagrees (a comparison added after the data). The question turns on one unmeasured fact, how many evaluations per move such a network gets on the GPU of the host. Measuring it needs software the owner decided not to install for #581 at present.
+- **Redesign of the search decisions:** the single price for a late quiet move fails as proposed (above). Correcting a reduced depth from the value after the move has little to act on: after the static rule, 78 percent of the moves left are already at depth 1. Staged move generation is a separate speed item whose tree preserving part has a ceiling of about 4 percent of time, under the noise line of the gate.
+- **Simple routes:** the queue of standard search features survives as the default. It is the ledger's own order in other words, and it is a match programme, not an experiment. Its expected Elo figures rest on an assumed prior. A simulation suggests that a cap of 16,000 games in place of 8,000 would raise expected gain by about 9 percent for about 12 waiting candidates; it needs a tooling qualification and an owner decision. A screen of 4 threads against 1 was the only proposal measured in games, and it needs approval.
+
+The judgement: **no architecture experiment is worth running now.**
+
+## Readings the checks corrected
+
+| First reading | Corrected reading | How it was found |
+|---|---|---|
+| Ordering waste and late quiets are two avoidable sources of similar size | The late quiet figure removes moves the proof needs. It is the size of part of the tree, not avoidable work | the removal was read in the instrument's code |
+| A better order would save 21 to 40 percent | 22, 1, 22 and 27 percent on the preregistered measure, which the first report left out | recomputed from the records |
+| Network knowledge finds about 6 percent more mates | **Refuted.** Razoring is off on the network path. Against Classical with razoring off, Empyrean I gains 20 and loses 36 of 1,000 (604 against 620) | routing read in `Searcher`, mate files paired |
+| Razoring off gains known mates and is a candidate for removal | The gain was the cost and reporting of mates. Not a candidate | the later study with the node bound and moves played |
+| Static value pruning errs no more often than search decisions | The two samples differ in margin size, and by margin band the comparison goes both ways. The same measure misses the damage of razoring | recomputed by margin band |
+| The four static rules cost mates, about 2.2 times in nodes | Mostly razoring. 1.7 times at 30,000 calls, 2.2 to 2.3 at 240,000, the latter extrapolated | per rule arms |
+| Calls are 5.4 times reported nodes | 4.49 and 4.36 without the double count at the horizon. The signs stand | recomputed |
+| Changing the evaluator barely changes tree size | True of the geometric mean only | per position spread |
+| Work is repeated but cheap because unstored reverse futility nodes are cut again at once | **Wrong in calls.** Those repeats hold 0.5 to 0.7 percent. The gap is searches whose stored bound does not fit | decomposition by calls |
+| A fail-low table move is worse than none, and repairing it could save about 1 percent | Neither is shown: the node groups differ and the call weight was not measured | depth matched comparison |
+| No counterfactual, and avoidable work under 5 percent | The 10 percent hypothesis stays rejected. With quiescence repeats added, one cell reaches 5.2 percent, above the 5 percent line of the falsification rule | rule re-read against the data |
+| Ordering the solution move first is the largest line effect | Not for Empyrean I, where reverse futility is larger | the study's own table |
+| No rule reaches a quarter of first blocks | One half of one evaluator has reverse futility at 25.3 percent. The preregistered half holds | recomputed |
+| Late mates are late finds | In more than half, the mating move is already returned and only the report is late | the excluded iteration was measured |
+| The mate bounds gain 204 and 160 mates and lose none | True of reports only. On moves played 62 gained and 2 lost, 49 and 4 (both bounds) | move returned instead of score |
+| Part of #593's mate gain was mate cost | True of reports (+28 and +26 become -2 and +17). On moves played +10 becomes -1 with Classical, but +3 becomes +7 with Empyrean I | the same comparison on moves |
+| The history reductions' item is what develop does itself on a warm repeat | **Wrong.** The failing assertion is the first warm search, where develop gives mate in 6 and the candidate mate in 7. The repeat, where develop gives 7, is allowed 7 | the test's lines against both outputs |
+| #593 has a clean record and its hold was a cost effect | The hold is not resolved: 61 times develop's calls with both bounded | calls of both sides compared under one setting |
+| #490 and the history reductions have clean mate sets | By the preregistered rule both are rejected. The softer label was added after the data | rule re-read |
+| The single position rule raised no false alarm in 43 | In one direction only. The other direction gives 1 of 43, and there is no true positive out of sample | labels swapped |
+| The `go mate` assertion fails a neutral change about 1 time in 40 to 1 in 6 | It can fail one, but the upper figure is not supported: on the interval the test limits, 1 of 24 orders was above 3 times | interval used by the test |
+
+Smaller ones: the late quiet study's best move changes could not be attributed to the removal; the table study's mate screen row for Empyrean I transposed lost and gained (14 lost, 23 gained); one claim about #494 (a root mate at depth 7 for 6) rests on its older record and was not measured on `22735a51`.
+
+## Hypotheses that were falsified
+
+| Hypothesis | Outcome |
+|---|---|
+| One class of waste dominates the calls | not decided by its own rule; two sources are large and neither dominates |
+| Failed aspiration passes and failed null searches are avoidable work | no net saving when removed in hindsight |
+| The table forgets a material share of useful work | 3 to 6 percent of calls, no variation saved any at the match budget |
+| A read-only table probe in quiescence saves calls | it costs calls |
+| Evaluation noise explains the tree size or the known mate gap | a constant factor at large noise only; the growth per depth does not move |
+| Error that parent and child do not share is what costs | shared error inflates the tree nearly as much |
+| One selectivity rule on the solution line delays late mates | none is, on the preregistered half |
+| A heavier tail of #593 shows on the whole screen | no statistic separates it from a move order change |
+| The twelvefold `go mate` cost of #593 was one unlucky draw | the slowdown persists over move orders |
+| Candidates ending on mate expectations were mainly stopped by mate cost | only two time limit failures were |
+| A nonlinear model is needed to choose late quiet reductions | boosted trees did no better than added terms |
+
+## What has not been measured
+
+- The strength of anything here. No game was played.
+- Time per call, native time to depth and memory of any variation.
+- Behaviour at the depths and table pressure of real games beyond what the budgets above cover, and at several threads.
+- What slows the side lines that late mates lose time in.
+- Whether the quiescence probe's deeper leaf values are worth Elo.
+- Defensive sight: every mate position is one with a mate to play, apart from five zugzwang positions.
+- The reverse futility king guard on moves played and on the engine with the mate bounds.
+- Why #593 searches its failing position so much longer.
+- Evaluations per move of a public network on the host's GPU.
+
+## What follows for the order of directions
+
+**The order, the acceptance criteria and the thresholds of [search development](../search-development.md) do not change on this evidence.**
+
+- Direction 1 (quiet history) keeps its place. Ordering waste is large as a count and what a better order saves is uncertain. Recorded inputs make history the weakest useful predictor of a late quiet raise, on cold histories and counted in moves. Only the continuation history match can say what it is worth.
+- Direction 6 (reduction at expected cut nodes): the hold on #593 stands.
+- Direction 7 (table in quiescence): the read-only form saved no calls and its direct ceiling is 1 to 2 percent of calls. Any value would have to come from the deeper leaf values, which only a match shows.
+- Closed directions stay closed: #493, #587, table replacement, and the others listed in the ledger.
+- The mate bounds (#598) are a separate candidate. They change how cheaply mates are reported and `go mate`, and on moves chosen their effect is smaller than the reports suggest.
+- For measurement: quote calls and not reported nodes when a change's cost is described, report played mates beside reported ones (proposed in the protocol page, for the owner to decide), and judge a suite criterion on a CI run.
+
+Other work of the same period has its own records and is only linked: [#591](https://github.com/coeusyk/chess-engine/pull/591) (the answer after a fail high), [#597](https://github.com/coeusyk/chess-engine/pull/597) (a game longer than the history arrays), [#598](https://github.com/coeusyk/chess-engine/pull/598) (bounds from the mate distance) and [#599](https://github.com/coeusyk/chess-engine/pull/599) (quiet queen promotions).

@@ -1,0 +1,79 @@
+== separated positions, three orders against two: slower / faster
+k=1.5 even classical nt 1.1 / 42.2   null 3.30 / 3.50   null max slower 6
+k=1.5 even nnue      nt 0.6 / 53.7   null 2.90 / 2.40   null max slower 6
+k=1.5 odd  classical nt 2.0 / 35.7   null 3.90 / 3.20   null max slower 6
+k=1.5 odd  nnue      nt 1.3 / 44.2   null 3.20 / 2.70   null max slower 6
+k=1.5 all  classical nt 3.1 / 77.9   null 7.20 / 6.70   null max slower 12
+k=1.5 all  nnue      nt 1.9 / 97.9   null 6.10 / 5.10   null max slower 11
+k=2 even classical nt 0.9 / 23.2   null 2.30 / 2.40   null max slower 5
+k=2 even nnue      nt 0.1 / 30.9   null 1.50 / 1.40   null max slower 3
+k=2 odd  classical nt 0.8 / 25.0   null 2.70 / 2.20   null max slower 6
+k=2 odd  nnue      nt 0.8 / 25.6   null 1.80 / 1.90   null max slower 4
+k=2 all  classical nt 1.7 / 48.2   null 5.00 / 4.60   null max slower 11
+k=2 all  nnue      nt 0.9 / 56.5   null 3.30 / 3.30   null max slower 5
+k=3 even classical nt 0.7 / 3.7   null 1.80 / 1.30   null max slower 4
+k=3 even nnue      nt 0.1 / 2.2   null 0.60 / 1.10   null max slower 2
+k=3 odd  classical nt 0.1 / 3.5   null 1.60 / 1.10   null max slower 3
+k=3 odd  nnue      nt 0.6 / 8.0   null 1.20 / 0.80   null max slower 3
+k=3 all  classical nt 0.8 / 7.2   null 3.40 / 2.40   null max slower 7
+k=3 all  nnue      nt 0.7 / 10.2   null 1.80 / 1.90   null max slower 4
+k=4 even classical nt 0.1 / 1.1   null 1.10 / 0.80   null max slower 2
+k=4 even nnue      nt 0.1 / 0.2   null 0.40 / 0.80   null max slower 1
+k=4 odd  classical nt 0.1 / 0.4   null 1.30 / 0.90   null max slower 2
+k=4 odd  nnue      nt 0.2 / 0.7   null 0.90 / 0.30   null max slower 2
+k=4 all  classical nt 0.2 / 1.5   null 2.40 / 1.70   null max slower 4
+k=4 all  nnue      nt 0.3 / 0.9   null 1.30 / 1.10   null max slower 3
+
+== geometric mean ratio to develop by develop's depth overshoot (first mate depth - (2 * known - 1))
+classical t1/base    <=0: 1.05 (n=395) | 1..2: 0.90 (n=82) | 3..4: 0.91 (n=7) | >=5: 1.16 (n=3)
+classical t2/base    <=0: 1.04 (n=394) | 1..2: 0.88 (n=83) | 3..4: 0.43 (n=7) | >=5: 1.56 (n=3)
+classical nt/base    <=0: 0.78 (n=389) | 1..2: 0.91 (n=80) | 3..4: 0.70 (n=7) | >=5: 0.34 (n=3)
+classical ntt1/t1    <=0: 0.78 (n=384) | 1..2: 0.91 (n=73) | 3..4: 0.62 (n=7) | >=5: 0.42 (n=3)
+classical ntt2/t2    <=0: 0.77 (n=383) | 1..2: 0.91 (n=74) | 3..4: 1.48 (n=7) | >=5: 0.31 (n=3)
+classical lq/base    <=0: 1.03 (n=389) | 1..2: 1.02 (n=80) | 3..4: 0.84 (n=7) | >=5: 1.17 (n=3)
+classical ntall/base <=0: 0.78 (n=390) | 1..2: 0.98 (n=80) | 3..4: 0.73 (n=7) | >=5: 0.38 (n=3)
+nnue      t1/base    <=0: 1.06 (n=410) | 1..2: 0.73 (n=41) | 3..4: 0.91 (n=10) | >=5: 2.62 (n=3)
+nnue      t2/base    <=0: 1.11 (n=408) | 1..2: 0.67 (n=41) | 3..4: 0.39 (n=10) | >=5: 1.37 (n=3)
+nnue      nt/base    <=0: 0.79 (n=398) | 1..2: 0.74 (n=41) | 3..4: 0.59 (n=10) | >=5: 0.93 (n=3)
+nnue      ntt1/t1    <=0: 0.77 (n=401) | 1..2: 0.75 (n=38) | 3..4: 0.76 (n=10) | >=5: 0.40 (n=3)
+nnue      ntt2/t2    <=0: 0.75 (n=400) | 1..2: 0.92 (n=39) | 3..4: 0.72 (n=10) | >=5: 0.59 (n=3)
+nnue      lq/base    <=0: 1.03 (n=398) | 1..2: 0.86 (n=41) | 3..4: 0.59 (n=10) | >=5: 0.47 (n=3)
+nnue      ntall/base <=0: 0.78 (n=398) | 1..2: 0.80 (n=41) | 3..4: 0.56 (n=10) | >=5: 0.66 (n=3)
+
+== the screen's own counts at 1,000,000 entries: found, lost and gained against develop without permutation
+classical t1     found 730 lost 17 gained 18
+classical t2     found 732 lost 20 gained 23
+classical t3     found 729 lost 27 gained 27
+classical t4     found 734 lost 22 gained 27
+classical nt     found 757 lost 4 gained 32
+classical ntt1   found 753 lost 16 gained 40
+classical ntt2   found 759 lost 15 gained 45
+classical lq     found 728 lost 10 gained 9
+classical ntall  found 763 lost 8 gained 42
+nnue      t1     found 761 lost 20 gained 12
+nnue      t2     found 771 lost 18 gained 20
+nnue      t3     found 768 lost 18 gained 17
+nnue      t4     found 772 lost 16 gained 19
+nnue      nt     found 795 lost 9 gained 35
+nnue      ntt1   found 795 lost 14 gained 40
+nnue      ntt2   found 797 lost 13 gained 41
+nnue      lq     found 768 lost 11 gained 10
+nnue      ntall  found 795 lost 14 gained 40
+
+== pinned: share of 20,000 random draws of orders in which the rule fires
+p1 first mate base   3v2 k=2: 0.018 | 3v2 k=3: 0.005 | median of 5 >=3x: 0.033 | median of 9 >=3x: 0.005 | one order > 3x develop's unpermuted: 0.44
+p1 first mate lq     3v2 k=2: 0.007 | 3v2 k=3: 0.001 | median of 5 >=3x: 0.012 | median of 9 >=3x: 0.000 | one order > 3x develop's unpermuted: 0.32
+p1 first mate nt     3v2 k=2: 0.003 | 3v2 k=3: 0.000 | median of 5 >=3x: 0.001 | median of 9 >=3x: 0.000 | one order > 3x develop's unpermuted: 0.20
+p1 first mate ntall  3v2 k=2: 0.002 | 3v2 k=3: 0.000 | median of 5 >=3x: 0.001 | median of 9 >=3x: 0.000 | one order > 3x develop's unpermuted: 0.20
+p1 depth + 2  base   3v2 k=2: 0.000 | 3v2 k=3: 0.000 | median of 5 >=3x: 0.000 | median of 9 >=3x: 0.000 | one order > 3x develop's unpermuted: 0.00
+p1 depth + 2  lq     3v2 k=2: 0.000 | 3v2 k=3: 0.000 | median of 5 >=3x: 0.000 | median of 9 >=3x: 0.000 | one order > 3x develop's unpermuted: 0.00
+p1 depth + 2  nt     3v2 k=2: 0.000 | 3v2 k=3: 0.000 | median of 5 >=3x: 0.000 | median of 9 >=3x: 0.000 | one order > 3x develop's unpermuted: 0.00
+p1 depth + 2  ntall  3v2 k=2: 0.000 | 3v2 k=3: 0.000 | median of 5 >=3x: 0.000 | median of 9 >=3x: 0.000 | one order > 3x develop's unpermuted: 0.00
+p2 first mate base   3v2 k=2: 0.014 | 3v2 k=3: 0.004 | median of 5 >=3x: 0.009 | median of 9 >=3x: 0.000 | one order > 3x develop's unpermuted: 0.12
+p2 first mate lq     3v2 k=2: 0.006 | 3v2 k=3: 0.003 | median of 5 >=3x: 0.007 | median of 9 >=3x: 0.000 | one order > 3x develop's unpermuted: 0.12
+p2 first mate nt     3v2 k=2: 0.690 | 3v2 k=3: 0.645 | median of 5 >=3x: 0.996 | median of 9 >=3x: 1.000 | one order > 3x develop's unpermuted: 0.92
+p2 first mate ntall  3v2 k=2: 0.684 | 3v2 k=3: 0.676 | median of 5 >=3x: 0.996 | median of 9 >=3x: 1.000 | one order > 3x develop's unpermuted: 0.96
+p2 depth + 2  base   3v2 k=2: 0.000 | 3v2 k=3: 0.000 | median of 5 >=3x: 0.005 | median of 9 >=3x: 0.000 | one order > 3x develop's unpermuted: 0.12
+p2 depth + 2  lq     3v2 k=2: 0.000 | 3v2 k=3: 0.001 | median of 5 >=3x: 0.005 | median of 9 >=3x: 0.000 | one order > 3x develop's unpermuted: 0.12
+p2 depth + 2  nt     3v2 k=2: 0.497 | 3v2 k=3: 0.322 | median of 5 >=3x: 0.928 | median of 9 >=3x: 0.988 | one order > 3x develop's unpermuted: 0.76
+p2 depth + 2  ntall  3v2 k=2: 0.021 | 3v2 k=3: 0.004 | median of 5 >=3x: 0.055 | median of 9 >=3x: 0.008 | one order > 3x develop's unpermuted: 0.24
