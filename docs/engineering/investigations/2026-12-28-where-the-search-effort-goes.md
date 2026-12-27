@@ -251,6 +251,7 @@ Smaller ones: the late quiet study's best move changes could not be attributed t
 - What slows the side lines that late mates lose time in.
 - Whether the quiescence probe's deeper leaf values are worth Elo.
 - Defensive sight: every mate position is one with a mate to play, apart from five zugzwang positions.
+- Whether quiet, non-mating decisions are found late. The 22 rows collected for it support no conclusion: an outside judge preferred the later move in 8 of 9 with Classical and 4 of 13 with Empyrean I, and the solution line used was Vex's own, not the judge's as preregistered.
 - The reverse futility king guard on moves played and on the engine with the mate bounds.
 - Why #593 searches its failing position so much longer.
 - Evaluations per move of a public network on the host's GPU.
