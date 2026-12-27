@@ -16,6 +16,7 @@ ARGS = {
     "fail_none": ["-Dlab.faillow=none"],
     "tteval": ["-Dlab.tteval=true"],
     "no_asp": ["-Dvex.off=aspiration"],
+    "asp_score": ["-Dlab.aspscore=true"],
 }
 fens = [f for name in ("lab/bench31.fens", "lab/middle40.fens") for f in open(name).read().split("\n") if f.strip()]
 

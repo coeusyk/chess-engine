@@ -1168,6 +1168,17 @@ public class Searcher {
             timeStats.aspirationWastedNodes += nodesVisited - nodesBeforePass;
 
             consecutiveFailures++;
+            if (LabStats.ASP_SCORE && consecutiveFailures < 4
+                    && Math.abs(iteration.bestScore) < MATE_SCORE - MAX_PLY) {
+                // Lab counterfactual: the failing side moves past the score the pass returned, the step doubling.
+                int step = aspirationInitialDeltaCp << consecutiveFailures;
+                if (failLow) {
+                    alpha = Math.max(-INF, iteration.bestScore - step);
+                } else {
+                    beta = Math.min(INF, iteration.bestScore + step);
+                }
+                continue;
+            }
             if (consecutiveFailures >= 2) {
                 timeStats.aspirationFullWindowFallbacks++;
                 long callsBeforeFull = LabStats.calls;

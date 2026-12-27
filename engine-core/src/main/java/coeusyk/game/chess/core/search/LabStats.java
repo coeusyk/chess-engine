@@ -18,6 +18,8 @@ final class LabStats {
     static final boolean FAILLOW_KEEP = FAILLOW.equals("keep"), FAILLOW_NONE = FAILLOW.equals("none");
     /** The table's bound replaces the static value in the pruning gates when it is the tighter of the two. */
     static final boolean TTEVAL = Boolean.getBoolean("lab.tteval");
+    /** A failed aspiration pass is widened from the score it returned, three times before the full window. */
+    static final boolean ASP_SCORE = Boolean.getBoolean("lab.aspscore");
 
     // table move by the bound of the entry it came from (0 exact, 1 lower, 2 upper, 3 no table move), non-PV nodes:
     // nodes, fail highs, fail highs on the first move, calls

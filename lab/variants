@@ -1,1 +1,1 @@
-ref,fail_keep,fail_none,tteval,no_asp
+ref,qprobe,store_all,hash256,fail_keep,fail_none,tteval,no_asp,asp_score
