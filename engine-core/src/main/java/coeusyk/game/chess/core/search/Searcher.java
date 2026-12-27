@@ -1385,6 +1385,14 @@ public class Searcher {
         return bestMove != null && score > rootAlpha && score < rootBeta && Math.abs(score) < TB_WIN_SCORE;
     }
 
+    /** Searches one node as if it stood at {@code ply} with the given window, outside iterative deepening. */
+    int searchNodeForTesting(Board board, int depth, int ply, int alpha, int beta) {
+        board.markSearchRoot();
+        evaluator.reset(board);
+        aborted = false;
+        return alphaBeta(board, depth, ply, alpha, beta, () -> false, false, 0, getMaxCheckExtensionsForDepth(depth), false);
+    }
+
     private int alphaBeta(
             Board board,
             int depth,

@@ -107,6 +107,26 @@ class UciGoMateTest {
         }
     }
 
+    /**
+     * A mate in 2 is no proof for {@code go mate 1}. The depths after it are bounded by the mate distance, so the search
+     * reaches the last depth, and the best move is still held until stop.
+     */
+    @Test
+    void goMateHoldsTheBestMoveAfterTheLastDepth() throws Exception {
+        harness = UciHarness.start();
+        harness.send("position fen 7k/8/5K2/8/8/8/8/R7 w - - 0 1");
+        harness.send("go mate 1");
+
+        assertNotNull(harness.awaitLine(l -> l.startsWith("info depth 127 "), LONG), "the last depth was not reached");
+        harness.barrier();
+        assertEquals(0, harness.bestmoveCount(), "bestmove published before stop with no mate in 1");
+
+        harness.send("stop");
+        assertNotNull(harness.awaitLine(l -> l.startsWith("bestmove "), LONG));
+        harness.barrier();
+        assertEquals(1, harness.bestmoveCount());
+    }
+
     /** A book move proves no mate, so go mate N searches even where the book has an answer. */
     @Test
     void goMateIgnoresTheOpeningBook(@TempDir Path tempDir) throws Exception {
