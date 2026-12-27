@@ -537,11 +537,10 @@ public class UciApplication {
                 refusePosition(e.getMessage());
                 return;
             }
-            // Board takes positions that cannot be searched. A missing king, a king that can be taken or a pawn on
-            // the last rank ends the process at a later move or go.
+            // Board takes positions that cannot be searched. A missing king, a king that can be taken, a pawn on
+            // the last rank or a misplaced en passant square ends the process at a later move or go.
             if (!Board.isLegalFen(fen)) {
-                refusePosition("illegal position (needs one king per side, no pawn on the first or last rank and "
-                        + "the side not to move not in check)");
+                refusePosition("illegal position (kings, back-rank pawns, check or en passant square)");
                 return;
             }
             board = parsed;
