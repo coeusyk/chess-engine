@@ -25,14 +25,14 @@ final class TreeTrace {
     private static final String[] TNAME = {"PV", "CUT", "ALL"};
 
     private static final int F_Q = 1, F_PV = 2, F_SINGULAR = 4, F_TTMOVE = 8, F_INCHECK = 16, F_HIGH = 32,
-            F_LOW = 64, F_FAILEDPASS = 128;
+            F_LOW = 64, F_FAILEDPASS = 128, F_QTT = 256;
 
     // Waste and descriptive classes, in the priority of the exclusive partition.
     private static final String[] CLASS = {"asp", "order", "nullfail", "redrep", "pvre", "singNot", "singIs",
-            "razorfail", "qrepeat", "lateqFull", "lateqLmr", "allLate4", "allLate12", "oldIter"};
+            "razorfail", "qrepeat", "lateqFull", "lateqLmr", "allLate4", "allLate12", "oldIter", "qtt"};
     private static final int C_ASP = 0, C_ORDER = 1, C_NULL = 2, C_REDREP = 3, C_PVRE = 4, C_SINGNOT = 5,
             C_SINGIS = 6, C_RAZOR = 7, C_QREP = 8, C_LQFULL = 9, C_LQLMR = 10, C_ALL4 = 11, C_ALL12 = 12,
-            C_OLD = 13;
+            C_OLD = 13, C_QTT = 14;
     private static final int EXCLUSIVE = 9; // classes below this form the exclusive partition and the union
 
     private static final int CAP = ON ? Integer.getInteger("lab.trace.cap", 9_000_000) : 0;
@@ -82,8 +82,51 @@ final class TreeTrace {
         nullFound.add(nullKey(zobrist, d));
     }
 
+    // "late": hindsight pruning of late quiets. "lateDeep": the same, only at depth 4 and above.
+    private static final boolean LATE_ON = ORACLE.contains("late"), LATE_DEEP = ORACLE.contains("lateDeep");
+    private static final java.util.Set<Long> seenKnown = new HashSet<>(), seenFound = new HashSet<>(),
+            usefulKnown = new HashSet<>(), usefulFound = new HashSet<>();
+    private static int lateSkipped;
+
+    private static long moveKey(long zobrist, int move) {
+        return zobrist ^ (move * 0xC2B2AE3D27D4EB4FL);
+    }
+
+    static void seen(long zobrist) {
+        seenFound.add(zobrist);
+    }
+
+    static void useful(long zobrist, int move) {
+        usefulFound.add(moveKey(zobrist, move));
+    }
+
+    /** With the oracle: the node was searched last pass and this move never raised alpha there. */
+    static boolean skipLate(long zobrist, int move, int d) {
+        if (!LATE_ON || (LATE_DEEP && d < 4) || !seenKnown.contains(zobrist)
+                || usefulKnown.contains(moveKey(zobrist, move))) {
+            return false;
+        }
+        lateSkipped++;
+        return true;
+    }
+
+    /** The quiescence node has a table entry whose bound would have answered it. */
+    static void qttCut() {
+        if (top >= 0) flags[top] |= F_QTT;
+    }
+
     static void begin(long rootKey) {
         if (!ON) return;
+        if (rootKey == lastRoot) {
+            seenKnown.addAll(seenFound);
+            usefulKnown.addAll(usefulFound);
+        } else {
+            seenKnown.clear();
+            usefulKnown.clear();
+        }
+        seenFound.clear();
+        usefulFound.clear();
+        lateSkipped = 0;
         if (rootKey == lastRoot) {
             known.putAll(found);
             scoresKnown.putAll(scoresFound);
@@ -266,6 +309,7 @@ final class TreeTrace {
                 if (e == SING) b |= 1 << ((flags[p] & F_SINGULAR) != 0 ? C_SINGIS : C_SINGNOT);
                 if (e == RAZOR && xkind[p] != X_RAZOR) b |= 1 << C_RAZOR;
                 if (repeated[p]) b |= 1 << C_QREP;
+                if (e == QMOVE && (flags[p] & F_QTT) != 0) b |= 1 << C_QTT;
                 if (moveLoop(e)) {
                     if (cutMi[p] >= 0 && mi[i] < cutMi[p]) b |= 1 << C_ORDER;
                     // The child failing high means the move did not raise alpha at the parent.
@@ -388,6 +432,7 @@ final class TreeTrace {
         out.put("iterations", (long) lastIter);
         out.put("pass", (long) pass);
         out.put("nullSkipped", (long) nullSkipped);
+        out.put("lateSkipped", (long) lateSkipped);
         for (Map.Entry<Integer, Integer> en : scoresFound.entrySet()) out.put("score." + en.getKey(), (long) en.getValue());
 
         StringBuilder s = new StringBuilder("info string trace {");

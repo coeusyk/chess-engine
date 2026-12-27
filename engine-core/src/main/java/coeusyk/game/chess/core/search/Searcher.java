@@ -1779,6 +1779,13 @@ public class Searcher {
                 continue;
             }
 
+            if (TreeTrace.ON && !isPvNode && !sideToMoveInCheck && isQuiet && !isTtMove && !isKiller && moveIndex >= 4
+                    && bestScore > -(MATE_SCORE - MAX_PLY) && !board.givesCheck(move)
+                    && TreeTrace.skipLate(zobrist, move, effectiveDepth)) {
+                moveIndex++;
+                continue;
+            }
+
             if (ACCT) acctAbMakes++;
             byte tracedKind = !TreeTrace.ON ? 0 : isTtMove ? TreeTrace.K_TT : isCapture ? TreeTrace.K_CAPTURE
                     : isKiller ? TreeTrace.K_KILLER : isQuiet ? TreeTrace.K_QUIET : TreeTrace.K_PROMO;
@@ -1957,6 +1964,7 @@ public class Searcher {
 
             if (score > alpha) {
                 alpha = score;
+                if (TreeTrace.ON) TreeTrace.useful(zobrist, move);
             }
 
             if (alpha >= beta) {
@@ -1983,6 +1991,7 @@ public class Searcher {
             return alpha;
         }
 
+        if (TreeTrace.ON) TreeTrace.seen(zobrist);
         if (!aborted && bestScore != -INF) {
             TTBound bound = resolveBound(bestScore, alphaOrig, beta);
             // Issue #259: a score the fifty-move rule could have shaped is clock-specific, so it is not
@@ -2521,6 +2530,10 @@ public class Searcher {
 
     private int quiescence(Board board, int alpha, int beta, int ply, int qPly, BooleanSupplier shouldStopHard) {
         int traced = TreeTrace.ON ? TreeTrace.enter(board.getZobristHash(), 0, alpha, beta, true) : -1;
+        if (traced >= 0) {
+            long entry = transpositionTable.probeData(board.getZobristHash());
+            if (entry != TranspositionTable.MISS && applyTtBound(entry, 0, alpha, beta, ply) != null) TreeTrace.qttCut();
+        }
         int result = quiescenceBody(board, alpha, beta, ply, qPly, shouldStopHard);
         if (TreeTrace.ON) TreeTrace.leave(traced, result, alpha, beta);
         return result;
