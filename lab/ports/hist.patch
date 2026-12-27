@@ -1,0 +1,74 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/QuietHistory.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/QuietHistory.java
+index 9e16dbf8..875934a5 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/QuietHistory.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/QuietHistory.java
+@@ -69,6 +69,17 @@ public final class QuietHistory {
+         update(board, move, bonus(depth));
+     }
+ 
++    /** The stored value for {@code move}, which has not been made on {@code board}; 0 for anything that is not a piece move. */
++    int score(Board board, int move) {
++        int movingPiece = board.getPiece(Move.from(move));
++        int type = Piece.type(movingPiece);
++        int to = Move.to(move);
++        if (type <= 0 || type > 6 || to < 0 || to >= SQUARES) {
++            return 0;
++        }
++        return table[row(movingPiece)][to];
++    }
++
+     /** Lowers the entry for a quiet that was searched and did not cut. */
+     void penalize(Board board, int move, int depth) {
+         update(board, move, -bonus(depth));
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+index 6ab6e360..368ccb9a 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -237,6 +237,11 @@ public class Searcher {
+     private long labEntries;
+     // Nodes of the last iteration that searched their skipped moves before they claimed to be mated.
+     private long mateVerifications;
++    // History-aware LMR: a quiet move whose history entry is high is reduced one ply less, one whose entry is low one
++    // ply more. The step is one ply at 8192 (half of QuietHistory.MAX) and never more, so it cannot undo the base
++    // table. -Dvex.lmrhist=off disables it so a bench or match can compare against the same jar without it.
++    static final int LMR_HISTORY_STEP = 8_192;
++    private boolean lmrHistoryEnabled = !"off".equalsIgnoreCase(System.getProperty("vex.lmrhist", "on"));
+     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
+     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
+     // is fully functional standalone (tests, tuner) without any wiring.
+@@ -431,6 +436,18 @@ public class Searcher {
+         this.partialRootResultEnabled = partialRootResultEnabled;
+     }
+ 
++    void setLmrHistoryEnabledForTesting(boolean lmrHistoryEnabled) {
++        this.lmrHistoryEnabled = lmrHistoryEnabled;
++    }
++
++    /** Change to the LMR reduction for a quiet move with this history value: -1 (reduce less), 0 or +1 (reduce more). */
++    static int lmrHistoryAdjustment(int historyScore) {
++        if (historyScore >= LMR_HISTORY_STEP) {
++            return -1;
++        }
++        return historyScore <= -LMR_HISTORY_STEP ? 1 : 0;
++    }
++
+     void setReverseFutilityEnabledForTesting(boolean reverseFutilityEnabled) {
+         this.reverseFutilityEnabled = reverseFutilityEnabled;
+     }
+@@ -1757,6 +1774,8 @@ public class Searcher {
+             }
+ 
+             if (ACCT) acctAbMakes++;
++            // History is read before makeMove, the same way it is updated, and only for the quiets that LMR can reduce.
++            int lmrHistory = lmrHistoryEnabled && isQuiet ? quietHistory.score(board, move) : 0;
+             board.makeMove(move);
+             evaluator.onMake(board, move, board.lastCapturedPiece());
+ 
+@@ -1785,6 +1804,7 @@ public class Searcher {
+                 lmrApplications++;
+                 int reduction = lmrReductions[Math.min(effectiveDepth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)];
+                 if (!improving) { reduction++; }
++                reduction = Math.max(0, reduction + lmrHistoryAdjustment(lmrHistory));
+                 int reducedDepth = Math.max(1, childDepth - reduction);
+ 
+                 if (instrumentationEnabled) {
