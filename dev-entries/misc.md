@@ -417,3 +417,17 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Known mates at 1,000,000 nodes, of 1,050: 730 and 731 with Classical, 771 and 769 with Empyrean I. No illegal move and no engine error. Three short mates are newly missed at that budget and four newly found. At 10,000,000 nodes the three are found at the same depth as on develop.
 - Fresh bare-king endings: two bishops 314 of 315 mates against 315 on develop, bishop and knight 46 of 75 against 50 (p = 0.56).
 - Diagnostic counts for later directions: at depth 4 and above, 35 percent of the nodes have no table move, but only 3 to 4 percent of those in the principal variation. Quiets that are neither the table move nor a killer make 5 to 6 percent of the cutoffs there, and they now stand about 13 percent earlier in the order.
+
+### [2026-12-28] The first gain test of continuation history is void
+
+**Built:** nothing. The registered match (SPRT [0, 10], Empyrean I, 5+0.05, seed 2026122401, candidate jar `c73f8967`, baseline jar `4d7e7a8d` of develop `0c9d0f7a`) was started at 3:44 AM IST and reached a boundary after 391 games.
+
+**Decisions Made:**
+
+- **The run is void.** The host check of the project (`quiet_host.py judge`) allows 5 percent disturbed samples and found 6 of 29. All six lie between 3:46 and 3:49 AM.
+- **The ruling was written down before the score was read:** no result is taken from the run whatever the score is, and it is not replayed without the owner. Void matches of this project were left to the owner before, the registered script refuses a second run, and a new run needs a seed that was never used.
+- **Recommended, independent of the score:** one full new run with the same two jars and settings, a new seed and no other work in WSL.
+
+**Broke / Fixed:** the disturbance came from the work beside the match and from neither engine. A search of the whole repository history and of the match folders for an unused seed ran in the first minutes and held the load of the WSL machine above the limit for about three minutes. A match that ends early has few samples, so a short burst is enough to void it. Searches of that kind belong before the start of a match.
+
+**Measurements:** the archive is complete (391 games, 194 complete pairs, no loss on time, no abandoned game). For the record only, and not as evidence: 122 wins, 68 losses, 201 draws, log likelihood ratio 2.95. A run that stops this early overstates any effect by a wide margin.
