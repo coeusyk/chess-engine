@@ -1,15 +1,24 @@
 #!/usr/bin/env bash
-# One shard ($SHARD, a name from lab/shards.json). Results go to lab-out/. Replace the body for each study.
-# This default checks the instrument: the lines of both jars on the 31 bench positions at depth 13, both evaluators.
+# Each failing singular assertion of the candidate d03b78c4 stops its test before later assertions run.
+# The singular assertions alone are removed here, in a throwaway checkout, so that the hidden ones execute.
 set -euo pipefail
-NET=networks/empyrean-1/empyrean-1.nnue
-export NET
-for ev in classical nnue; do for jar in base cand; do echo "$ev $jar"; done; done | xargs -P 4 -n 2 bash -c '
-  v=classical; [ "$0" = nnue ] && v=$NET
-  python3 lab/sig.py "lab-jars/$1.jar" "$v" lab/bench31.fens 13 "lab-out/sig-$0-$1.json"'
+top=$PWD
+git worktree add -q --detach ../cand-src d03b78c4
+cd ../cand-src
 python3 - <<'PY'
-import json
-for ev in ("classical", "nnue"):
-    a, b = (json.load(open(f"lab-out/sig-{ev}-{j}.json")) for j in ("base", "cand"))
-    print(ev, "identical positions", sum(x["lines"] == y["lines"] for x, y in zip(a, b)), "of", len(a), "nodes", sum(x["nodes"] for x in a), sum(y["nodes"] for y in b))
+import pathlib
+base = pathlib.Path("engine-core/src/test/java/coeusyk/game/chess/core/search")
+def edit(name, old, new, count):
+    path = base / name
+    text = path.read_text()
+    assert text.count(old) == count, (name, old, text.count(old))
+    path.write_text(text.replace(old, new))
+skip = "PARTIAL_ROOT || f == Feature.SINGULAR)"
+edit("SearchSwitchEffectTest.java", "assertTrue(productionDeep.singularApplied() > 0);", "", 1)
+edit("SearchSwitchEffectTest.java", "f == Feature.PARTIAL_ROOT)", "f == Feature." + skip, 1)
+edit("SearchSwitchEffectTest.java", "Feature.values().length - 1, seen.size()", "Feature.values().length - 2, seen.size()", 1)
+edit("SearchSwitchExclusivityTest.java", "f == Feature.PARTIAL_ROOT)", "f == Feature." + skip, 2)
 PY
+git diff --stat
+mvn -B -ntp -pl engine-core test -Dtest='SearchSwitchEffectTest,SearchSwitchExclusivityTest' -Dmaven.test.failure.ignore=true > "$top/lab-out/mvn-test.txt" 2>&1
+grep -E "BUILD|Tests run:|FAIL|AssertionFailedError|^\[ERROR\]|Test\.java:" "$top/lab-out/mvn-test.txt" | tail -40
