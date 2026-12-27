@@ -41,6 +41,9 @@ public class Searcher {
     }
 
     private static final Logger LOG = LoggerFactory.getLogger(Searcher.class);
+
+    /** Lab only: follows a known line, see {@link LabTrace}. Null leaves the search as it is. */
+    LabProbe lab;
     private static final int INF = 1_000_000;
     static final int MATE_SCORE = 100_000;
     static final int MAX_PLY = 128;
@@ -1209,6 +1212,7 @@ public class Searcher {
             int maxCheckExtensions,
             List<Move> excludedRootMoves
     ) {
+        if (lab != null) lab.iteration(depth);
         ArrayList<Move> moves = rootMoveList;
         moves.clear();
         new MovesGenerator(board, moves);
@@ -1463,6 +1467,8 @@ public class Searcher {
             checkExtensionsApplied++;
         }
 
+        final int labK = lab != null && !inSingularitySearch ? lab.indexOf(board.getZobristHash()) : -1;
+
         if (effectiveDepth == 0) {
             // Mating-threat leaf extension: when alpha is already in mate territory
             // (a forced mate was found in another branch), extend 1 ply to check
@@ -1474,6 +1480,7 @@ public class Searcher {
                 matingThreatExtensionsApplied++;
             } else {
                 if (ACCT) acctHorizonToQ++;
+                if (labK >= 0) lab.note(labK, 0, LabProbe.HORIZON, 0, alpha, beta);
                 return quiescence(board, alpha, beta, ply, 0, shouldStopHard);
             }
         }
@@ -1495,7 +1502,8 @@ public class Searcher {
         // so the printed variation ends at this node, and on a warm table every PV node hits (#267). Such a node is
         // searched instead. A score outside the window (a bound, or an exact score at or beyond alpha or beta) is a
         // fail low or fail high that is not part of the variation, so it still cuts.
-        if (ttScore != null && !(isPvNode && ttScore > alpha && ttScore < beta)) {
+        if (ttScore != null && !(isPvNode && ttScore > alpha && ttScore < beta) && !(labK >= 0 && lab.noTt)) {
+            if (labK >= 0) lab.note(labK, effectiveDepth, LabProbe.TT, ttScore, alpha, beta);
             ttHits++;
             if (ACCT) acctTtCuts++;
             return ttScore;
@@ -1541,15 +1549,17 @@ public class Searcher {
         // in check here, so a stalemated node that is statically far ahead would be returned as a win. Confirm a
         // legal move exists first. The moves are generated again below only on the rare node that has none.
         // staticEvalStack[0] is never written, so `improving` at ply 2 compares against zero and is not used here.
-        int reverseFutilityScore = reverseFutilityScore(board, ply, effectiveDepth, alpha, beta, isPvNode,
+        int reverseFutilityScore = labK >= 0 && lab.noRfp ? NO_REVERSE_FUTILITY_CUT
+                : reverseFutilityScore(board, ply, effectiveDepth, alpha, beta, isPvNode,
                 sideToMoveInCheck, inSingularitySearch, improving && ply > 2, staticEval);
         if (reverseFutilityScore != NO_REVERSE_FUTILITY_CUT) {
+            if (labK >= 0) lab.note(labK, effectiveDepth, LabProbe.RFP, reverseFutilityScore, alpha, beta);
             if (ACCT) acctRfpCuts++;
             return reverseFutilityScore;
         }
 
         if (canApplyRazoring(effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck, staticEval)
-                && (razoringForEvaluator || NnueEvaluator.classicalOwns(board))) {
+                && (razoringForEvaluator || NnueEvaluator.classicalOwns(board)) && !(labK >= 0 && lab.noRazor)) {
             if (ACCT) acctRazorQCalls++;
             int qScore = quiescence(board, alpha, alpha + 1, ply, 0, shouldStopHard);
             if (aborted) {
@@ -1558,6 +1568,7 @@ public class Searcher {
             }
 
             if (qScore <= alpha) {
+                if (labK >= 0) lab.note(labK, effectiveDepth, LabProbe.RAZOR, qScore, alpha, beta);
                 if (ACCT) acctRazorReturns++;
                 if (instrumentationEnabled && !isPvNode) phase21NonPvRazoringReturns++;
                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
@@ -1568,7 +1579,7 @@ public class Searcher {
         }
 
         if (nullMovePruningEnabled && canApplyNullMove(board, effectiveDepth, previousMoveWasNull, beta,
-                sideToMoveInCheck, staticEval)) {
+                sideToMoveInCheck, staticEval) && !(labK >= 0 && lab.noNull)) {
             int nullReduction = effectiveDepth > 6 ? 3 : 2;
             if (ACCT) acctNullMakes++;
             Board.NullMoveState nullMoveState = board.makeNullMove();
@@ -1594,6 +1605,7 @@ public class Searcher {
             }
 
             if (nullScore >= beta) {
+                if (labK >= 0) lab.note(labK, effectiveDepth, LabProbe.NULL, nullScore, alpha, beta);
                 nullMoveCutoffs++;
                 if (ACCT) acctNullCuts++;
                 return beta;
@@ -1656,6 +1668,11 @@ public class Searcher {
         // the loop has already passed.
         int skippedCount = 0;
         boolean searchingSkipped = false;
+        final int labMove = labK >= 0 ? lab.move(labK) : Move.NONE;
+        if (labMove != Move.NONE && lab.orderFirst && moveOrderingEnabled && moveCount > 1) {
+            lab.toFront(moves, moveOrderer.scoringBufferForPly(orderPly), moveCount, labMove);
+        }
+        boolean labSeen = false;
         for (int mi = 0; ; mi++) {
             if (mi == moveCount) {
                 // A mated score needs every legal move to lose, so a node may not claim one while moves are skipped
@@ -1688,13 +1705,19 @@ public class Searcher {
             // Pruning is decided before the move is made, so a pruned move costs no make, unmake or evaluator update.
             // Every prune is off for a checking move, so each asks "would this prune a quiet-side move?" first and
             // runs the check test only then.
-            if (canPruneLosingCapture(
+            final boolean isLab = labMove != Move.NONE && move == labMove;
+            final boolean labKeep = isLab && lab.noPrune;
+            if (!labKeep && canPruneLosingCapture(
                     effectiveDepth,
                     isLosingCapture,
                     isPvNode,
                     sideToMoveInCheck,
                     false
             ) && !board.givesCheck(move)) {
+                if (isLab) {
+                    labSeen = true;
+                    lab.note(labK, effectiveDepth, LabProbe.LOSING, moveIndex, alpha, beta);
+                }
                 if (instrumentationEnabled && !isPvNode) phase21NonPvLosingCaptureSkips++;
                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
                     phase21WideLosingCaptureSkips++;
@@ -1706,16 +1729,20 @@ public class Searcher {
 
             if (isQuiet) {
                 quietsSeen++;
-                if (canPruneLateQuiet(effectiveDepth, quietsSeen, improving, isPvNode, sideToMoveInCheck, false,
+                if (!labKeep && canPruneLateQuiet(effectiveDepth, quietsSeen, improving, isPvNode, sideToMoveInCheck, false,
                         isKiller, isTtMove, alpha, beta, bestScore, moverHasNonPawnMaterial)
                         && !board.givesCheck(move)) {
+                    if (isLab) {
+                        labSeen = true;
+                        lab.note(labK, effectiveDepth, LabProbe.LMP, moveIndex, alpha, beta);
+                    }
                     lmpSkips++;
                     moveIndex++;
                     continue;
                 }
             }
 
-            if (!searchingSkipped && canApplyFutilityPruning(
+            if (!labKeep && !searchingSkipped && canApplyFutilityPruning(
                     effectiveDepth,
                     alpha,
                     beta,
@@ -1725,6 +1752,10 @@ public class Searcher {
                     isQuiet,
                     false
             ) && !board.givesCheck(move)) {
+                if (isLab) {
+                    labSeen = true;
+                    lab.note(labK, effectiveDepth, LabProbe.FUT, moveIndex, alpha, beta);
+                }
                 futilitySkips++;
                 if (instrumentationEnabled && !isPvNode) phase21NonPvFutilitySkips++;
                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
@@ -1759,7 +1790,9 @@ public class Searcher {
 
             int score;
             boolean fullWindowResearch = false;
-            boolean lmrMove = canApplyLmr(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck);
+            boolean lmrMove = canApplyLmr(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck)
+                    && !(isLab && lab.noLmr);
+            int labRed = 0;
             if (lmrMove) {
                 lmrApplications++;
                 int reduction = lmrReductions[Math.min(effectiveDepth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)];
@@ -1782,6 +1815,7 @@ public class Searcher {
                         maxExtensions,
                         false
                 );
+                if (!(score > alpha)) labRed = childDepth - reducedDepth;
                 if (!aborted && score > alpha) {
                     if (ACCT) acctReSearches++;
                     if (instrumentationEnabled) phase21LmrFailHighs++;
@@ -1887,6 +1921,11 @@ public class Searcher {
             board.unmakeMove();
             moveIndex++;
 
+            if (isLab && !aborted) {
+                labSeen = true;
+                lab.searched(labK, effectiveDepth, labRed, moveIndex - 1, score, alpha, beta);
+            }
+
             if (aborted) {
                 return bestScore == -INF ? alpha : bestScore;
             }
@@ -1908,6 +1947,9 @@ public class Searcher {
             }
 
             if (alpha >= beta) {
+                if (labMove != Move.NONE && !labSeen) {
+                    lab.note(labK, effectiveDepth, LabProbe.OTHER_CUT, move, alphaOrig, beta);
+                }
                 betaCutoffs++;
                 if (moveIndex == 1) firstMoveCutoffs++;
                 if (moveOrderingEnabled && isQuietMove(board, move)) {
