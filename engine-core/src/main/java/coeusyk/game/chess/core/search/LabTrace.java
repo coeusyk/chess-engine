@@ -26,7 +26,10 @@ public final class LabTrace {
     public static void main(String[] args) throws Exception {
         List<String> rows = Files.readAllLines(Path.of(args[0]));
         NnueNetwork network = args[1].equals("classical") ? null : NnueNetwork.load(Path.of(args[1]));
-        long budget = Long.parseLong(args[2]);
+        // "dN" is a fixed depth N without a node limit (the price), a number is a node limit.
+        boolean fixedDepth = args[2].startsWith("d");
+        int maxDepth = fixedDepth ? Integer.parseInt(args[2].substring(1)) : 100;
+        long budget = fixedDepth ? Long.MAX_VALUE : Long.parseLong(args[2]);
         String[] variants = args[3].split(",");
         int index = Integer.parseInt(args[4]);
         int count = Integer.parseInt(args[5]);
@@ -34,14 +37,14 @@ public final class LabTrace {
             for (int r = index; r < rows.size(); r += count) {
                 String[] f = rows.get(r).split("\t");
                 for (String variant : variants) {
-                    out.println(run(f, network, budget, variant));
+                    out.println(run(f, network, budget, maxDepth, variant));
                     out.flush();
                 }
             }
         }
     }
 
-    private static String run(String[] f, NnueNetwork network, long budget, String variant) {
+    private static String run(String[] f, NnueNetwork network, long budget, int maxDepth, String variant) {
         Board board = new Board(f[1]);
         Searcher searcher = new Searcher();
         searcher.setTranspositionTableSizeMb(64);
@@ -51,8 +54,12 @@ public final class LabTrace {
         }
         SearchNodeBudget nodes = SearchNodeBudget.unshared(budget);
         searcher.setNodeBudget(nodes);
+        // Class wide variants act on the whole tree and are not traced.
+        searcher.labRfp = List.of("base", "rfpoff", "orfp", "krfp").indexOf(variant);
+        boolean classWide = searcher.labRfp > 0;
+        searcher.labRfp = Math.max(0, searcher.labRfp);
         LabProbe probe = null;
-        if (!f[4].equals("-")) {
+        if (!f[4].equals("-") && !classWide) {
             probe = new LabProbe(f[1], f[4].split(" "));
             for (String s : variant.split("\\+")) {
                 probe.set(s);
@@ -62,7 +69,7 @@ public final class LabTrace {
         }
         boolean mate = f[2].equals("mate");
         StringBuilder iterations = new StringBuilder();
-        SearchResult result = searcher.iterativeDeepening(board, 100, nodes::isExhausted, nodes::isExhausted, info -> {
+        SearchResult result = searcher.iterativeDeepening(board, maxDepth, nodes::isExhausted, nodes::isExhausted, info -> {
             if (info.completed()) {
                 if (iterations.length() > 0) iterations.append(',');
                 iterations.append('[').append(info.depth()).append(',').append(info.scoreCp()).append(",\"")

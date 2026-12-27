@@ -44,6 +44,22 @@ public class Searcher {
 
     /** Lab only: follows a known line, see {@link LabTrace}. Null leaves the search as it is. */
     LabProbe lab;
+
+    /**
+     * Lab only, a class wide form of switching reverse futility off: 0 develop, 1 off everywhere, 2 off at odd plies
+     * (the side that did not start the search), 3 off when the enemy attacks three or more squares of the king zone.
+     */
+    int labRfp;
+
+    private boolean labNoRfp(Board board, int ply) {
+        if (labRfp == 0) return false;
+        if (labRfp == 1) return true;
+        if (labRfp == 2) return (ply & 1) == 1;
+        boolean white = Piece.isWhite(board.getActiveColor());
+        long king = white ? board.getWhiteKing() : board.getBlackKing();
+        long zone = king | coeusyk.game.chess.core.bitboard.AttackTables.KING_ATTACKS[Long.numberOfTrailingZeros(king)];
+        return Long.bitCount(zone & (white ? board.getAttackedByBlack() : board.getAttackedByWhite())) >= 3;
+    }
     private static final int INF = 1_000_000;
     static final int MATE_SCORE = 100_000;
     static final int MAX_PLY = 128;
@@ -1549,7 +1565,7 @@ public class Searcher {
         // in check here, so a stalemated node that is statically far ahead would be returned as a win. Confirm a
         // legal move exists first. The moves are generated again below only on the rare node that has none.
         // staticEvalStack[0] is never written, so `improving` at ply 2 compares against zero and is not used here.
-        int reverseFutilityScore = labK >= 0 && lab.noRfp ? NO_REVERSE_FUTILITY_CUT
+        int reverseFutilityScore = (labK >= 0 && lab.noRfp) || labNoRfp(board, ply) ? NO_REVERSE_FUTILITY_CUT
                 : reverseFutilityScore(board, ply, effectiveDepth, alpha, beta, isPvNode,
                 sideToMoveInCheck, inSingularitySearch, improving && ply > 2, staticEval);
         if (reverseFutilityScore != NO_REVERSE_FUTILITY_CUT) {
