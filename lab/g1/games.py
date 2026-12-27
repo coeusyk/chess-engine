@@ -2,7 +2,8 @@
 import re
 
 INC, BASE, OVER = 50, 5000, 30
-MOVE = re.compile(r"([A-Za-z][A-Za-z0-9\-+#=]*)\s*\{([^}]*)\}")
+# A move can stand without a comment (no search output), so the comment is optional.
+MOVE = re.compile(r"(O-O-O[+#]?|O-O[+#]?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?)(?:\s*\{([^}]*)\})?")
 COMMENT = re.compile(r"\s*([+-]?M?\d+(?:\.\d+)?)/(\d+)\s+([\d.]+)(m?)s")
 STRATA = [(0, 10), (10, 20), (20, 30), (30, 40), (40, 60), (60, 10_000)]
 
@@ -38,14 +39,12 @@ def load(path):
         clock, moves = [BASE, BASE], []
         for ply, (san, comment) in enumerate(MOVE.findall(body)):
             m = COMMENT.match(comment)
-            if not m:
-                break
             half = ply + black_first
             side, k = half % 2, first - 1 + half // 2
-            t = float(m[3]) * (1 if m[4] else 1000)
+            t = float(m[3]) * (1 if m[4] else 1000) if m else 1.0
             r = int(clock[side])
             soft, hard = limits(r, present_soft(r, INC, k))
-            moves.append(dict(san=san, depth=int(m[2]), t=t, r=r, k=k, soft=soft, hard=hard,
+            moves.append(dict(san=san, depth=int(m[2]) if m else 0, t=t, r=r, k=k, soft=soft, hard=hard, timed=bool(m),
                               result=white if side == 0 else 1.0 - white))
             clock[side] += INC - t
         games.append(dict(index=index, pair=index // 2, fen=fen, moves=moves))
