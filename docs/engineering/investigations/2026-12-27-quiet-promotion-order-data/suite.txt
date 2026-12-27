@@ -1,0 +1,14 @@
+[ERROR] Tests run: 22, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 5.508 s <<< FAILURE! -- in coeusyk.game.chess.core.search.UnprovenMateScoreTest
+[ERROR] coeusyk.game.chess.core.search.UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore -- Time elapsed: 0.042 s <<< FAILURE!
+[ERROR]   UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore:219 r6k/1p1bP3/p1n5/5p2/PPPPp2p/4N2P/6R1/2B1Q1K1 b - - 0 26 ==> expected: <-99988> but was: <-99984>
+[ERROR] Tests run: 1070, Failures: 1, Errors: 0, Skipped: 6
+[WARNING] Tests run: 202, Failures: 0, Errors: 0, Skipped: 9
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+[WARNING] Tests run: 210, Failures: 0, Errors: 0, Skipped: 1
+[INFO] Reactor Summary for chess-engine 0.9.0:
+[INFO] chess-engine ....................................... SUCCESS [  0.001 s]
+[INFO] engine-core ........................................ SUCCESS [02:42 min]
+[INFO] engine-uci ......................................... SUCCESS [02:19 min]
+[INFO] chess-engine-api ................................... SUCCESS [  8.203 s]
+[INFO] engine-tuner ....................................... SUCCESS [  7.620 s]
+[INFO] BUILD SUCCESS

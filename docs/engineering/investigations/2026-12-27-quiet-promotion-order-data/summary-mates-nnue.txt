@@ -1,0 +1,15 @@
+nnue base positions 1070 known mates 1050 found 769 mate lines verified 588 truncated 187 bm solved 19 of 20 defects 0
+nnue feat positions 1070 known mates 1050 found 775 mate lines verified 594 truncated 187 bm solved 19 of 20 defects 0
+nnue lost 1 gained 7 exact paired sign test p 0.0703
+nnue both found 768 other mate distance 0 shorter 0 longer 0 other depth 4 other first move 6
+nnue LOST mates-286-row246112 mate 4 | develop mate 4 depth 7 move b1b7 | candidate cp 2050 depth 8 move b1f1 | 8/8/p7/6k1/b7/6p1/K7/1r6 b - - 0 1
+nnue GAINED mates-161-row972535 mate 6 | develop cp 1717 depth 7 move b5c4 | candidate mate 6 depth 8 move b5c4 | 6q1/8/1Q1P4/1kP5/4bP2/7P/r5PK/8 b - - 0 1
+nnue GAINED mates-208-row1223283 mate 6 | develop cp 1294 depth 8 move f4e3 | candidate mate 6 depth 9 move f4e3 | 8/8/8/8/4QK2/8/3p4/3k4 w - - 0 1
+nnue GAINED mates-61-row406866 mate 5 | develop cp 2620 depth 9 move f7f8q | candidate mate 5 depth 9 move f7f8q | 8/5P2/8/2P5/3PK3/6k1/8/8 w - - 0 1
+nnue GAINED mates-649-row353406 mate 6 | develop cp 2389 depth 8 move g4h4 | candidate mate 6 depth 9 move g4g3 | 8/8/8/8/4p1r1/5p2/6k1/2K5 b - - 0 1
+nnue GAINED mates-684-row983023 mate 5 | develop cp 2046 depth 10 move d3c3 | candidate mate 5 depth 7 move d3c3 | 8/8/7P/8/8/1P1K4/k7/8 w - - 0 1
+nnue GAINED mates-940-row652114 mate 6 | develop cp 2643 depth 8 move e6c4 | candidate mate 6 depth 8 move e6d5 | 8/5p2/4b2p/5k2/5Pp1/5r2/2K5/8 b - - 0 1
+nnue GAINED src-19-ChestUCI_23102018.epd-L23 mate 3 | develop cp 1560 depth 7 move c3c4 | candidate mate 3 depth 8 move c6c8 | 1N3B2/5p2/2R2p2/1p1kpp2/1P2rp2/2P1pB2/2P1P1K1/8 w - - 0 1
+nnue mates in 3 or less lost or gained: 1
+nnue REPEAT base src-19-ChestUCI_23102018.epd-L23 mate 3 | mate 3 depth 8 move c6c8 verified | pv c6c8 d5e6 c8d8 e4d4 d8e8
+nnue REPEAT feat src-19-ChestUCI_23102018.epd-L23 mate 3 | mate 3 depth 8 move c6c8 verified | pv c6c8 d5e6 c8d8 e4d4 d8e8

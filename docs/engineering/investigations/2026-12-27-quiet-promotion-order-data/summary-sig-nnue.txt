@@ -1,0 +1,44 @@
+nnue bench31 positions 31 identity {'featoff=base': 31, 'candoff=base': 31, 'cand=feat': 31}
+nnue bench31 entries on/off geometric mean 0.9506 (95% 0.8108 to 1.0704), ratio of sums 0.8931
+nnue bench31 entries off 25092162 on 22410984 positions fewer 9 more 19 equal 3 smallest 0.173 largest 1.465
+nnue bench31 nodes off 4660948 on 4500769 changed positions 28
+nnue bench31 position 1 off e2e4 cp 31 on g1f3 cp 16 rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+nnue bench31 position 2 off e2a6 cp -156 on e2a6 cp -128 r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1
+nnue bench31 position 4 off c4c5 cp -342 on c4c5 cp -379 r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1
+nnue bench31 position 5 off b5c4 cp -31 on b5c4 cp -47 rnbqkbnr/p1pppppp/8/1p6/2PP4/8/PP2PPPP/RNBQKBNR b KQkq c3 0 2
+nnue bench31 position 6 off c4e2 cp 401 on c4d3 cp 396 r1bq1r1k/1pp1n1pp/1p1p4/4p2b/2B1P3/P1N1NP2/1PP3PP/R1BQ1RK1 w - - 2 14
+nnue bench31 position 8 off g2g4 cp -330 on g2g4 cp -360 r1bb4/3n1k2/p3p3/1p1pPp2/1Pp5/2P2N1B/P4PPP/4RK2 w - - 2 21
+nnue bench31 position 10 off c6g6 cp -213 on c6h6 cp -201 6k1/3r4/2R5/P5pp/3b4/6P1/5PK1/8 w - - 1 45
+nnue bench31 position 12 off e4f3 cp 1308 on e4f3 cp 1338 8/p7/1p2k1p1/2p5/2P1b3/1P3P2/P2K4/8 b - - 0 38
+nnue bench31 position 14 off b4f4 cp 321 on b4f4 cp 302 8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1
+nnue bench31 position 15 off d1d2 cp 39 on d1e2 cp 40 r1bq1r1k/b1p1npp1/p2p3p/1p6/3PP3/1B2NN2/PP3PPP/R2Q1RK1 w - - 1 16
+nnue bench31 position 17 off d5e4 cp -52 on d5e4 cp -42 r3k2r/pb3p2/5npp/n2p4/1p1PPB2/6P1/P2N1PBP/R3K2R b KQkq - 0 13
+nnue bench31 position 18 off a6a5 cp -38 on b8e8 cp -50 rr6/2pq2pk/p2p1pnp/8/2QBPP2/1P6/P5PP/4RRK1 b - - 2 25
+nnue bench31 position 19 off b1c3 cp 352 on e2e3 cp 350 r1bqkb1r/ppp2ppp/4pn2/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq d6 0 5
+nnue bench31 position 20 off d2f4 cp 576 on d2f4 cp 628 2r3k1/4qpp1/3p3p/B1pP4/P1P1p1b1/1P4Pp/3Q1P1P/R3R1K1 w - - 0 28
+nnue bench31 position 23 off d4b5 cp 22 on d4e6 cp 28 r3r1k1/6pp/bq2p3/p1pn4/Pn1N4/1B3P2/1PP2QBP/3RR1K1 w - - 0 24
+nnue bench31 position 26 off h5e2 cp 1392 on h5e2 cp 1416 r3k2r/4npp1/1pq1p2p/p6b/PpP1PP1P/7N/2P1QP2/R1B2RK1 b kq - 0 18
+nnue bench31 position 29 off a5a6 cp 319 on a5a6 cp 305 6k1/4pp1p/3p2p1/P1pPb3/R7/1r2P1PP/3B1P2/6K1 w - - 0 40
+nnue bench31 position 30 off c6d4 cp 674 on c6d4 cp 650 r4k2/pb2bp1r/2n1p2p/1pq3p1/3B1N2/2NQP1PP/PPP2PK1/R4R2 b - - 1 25
+nnue bench31 position 31 off f2f3 cp -87 on f2e3 cp -85 3r2k1/1p3ppp/2pq4/p1n5/P6P/1P6/1PB2QP1/1K2R3 w - - 0 28
+nnue bench31 counts key on {'ab': 16648778, 'q': 5762206, 'ordered': 4491021, 'promo': 54173, 'tt': 2960, 'changed': 50751, 'tried': 45589, 'cut': 13092, 'losing': 33467, 'losingcut': 3421} promo/entries 0.002417 changed/entries 0.002265 promo/ordered 0.012063 positions with any promo node 28 with any order change 28 largest per position shares ['0.0137', '0.0132', '0.0094', '0.0090', '0.0084']
+nnue bench31 counts key off {'ab': 18099729, 'q': 6992433, 'ordered': 4649611, 'promo': 66452, 'tt': 961, 'changed': 65013, 'tried': 26126, 'cut': 3587, 'losing': 20719, 'losingcut': 161} promo/entries 0.002648 changed/entries 0.002591 promo/ordered 0.014292 positions with any promo node 28 with any order change 28 largest per position shares ['0.0204', '0.0173', '0.0144', '0.0128', '0.0112']
+nnue middle40 positions 40 identity {'featoff=base': 40, 'candoff=base': 40, 'cand=feat': 40}
+nnue middle40 entries on/off geometric mean 0.9835 (95% 0.9403 to 1.0224), ratio of sums 0.9927
+nnue middle40 entries off 35690549 on 35429176 positions fewer 12 more 20 equal 8 smallest 0.586 largest 1.308
+nnue middle40 nodes off 4555728 on 4424320 changed positions 31
+nnue middle40 position 1 off d2b4 cp 435 on d2b4 cp 433 1n4k1/3rbppp/5qb1/1p1p4/8/pP4P1/P1NBN2P/2RQR1K1 w - - 0 1
+nnue middle40 position 2 off b6d4 cp -401 on b6d4 cp -393 1rr3k1/5p1p/pb1R2p1/5Pq1/1P1N4/P4QPP/1P6/1K1R4 b - - 0 1
+nnue middle40 position 7 off c6d4 cp -23 on d8e8 cp -40 r1bk1b1r/1p1pqppp/2n2n2/p3p3/4P3/P1N5/2PP1PPP/R1BQKBNR b KQ - 0 1
+nnue middle40 position 8 off f5d3 cp -64 on f5d3 cp -69 rn1qkb1r/pp2pp2/3p1npp/5B2/2P5/P1p1P2P/1PQ2PP1/R1B1K1NR w KQkq - 0 1
+nnue middle40 position 11 off d7f6 cp 257 on e4d6 cp 253 r3r1k1/p1qn1pb1/1pp1b1pp/4p3/4n3/QNPBBN1P/PP3PP1/R2R3K b - - 0 1
+nnue middle40 position 15 off a3c2 cp -210 on a3c2 cp -214 r2qkb1r/1b3pp1/p1n1p3/1p4Pp/7P/NP1nPN1B/PB1P4/RQ3K1R w kq - 0 1
+nnue middle40 position 19 off c2f5 cp -64 on c2f5 cp -110 rnb1k3/3p2b1/p3Pn2/q1p2p2/2p2Bp1/2N5/PPQ1PPP1/2K1RBNr w q - 0 1
+nnue middle40 position 20 off c6e5 cp 226 on c6e5 cp 164 r2q1rk1/1pp2pbp/p1n3p1/3nP3/P5b1/2PB1N2/1P1NQPPP/R1B2RK1 b - - 0 1
+nnue middle40 position 24 off b2c2 cp -1133 on b2c2 cp -1064 r5k1/1p2bppp/8/q7/Pp1r4/1PnBpP1P/1Q4P1/2R2RK1 w - - 0 1
+nnue middle40 position 31 off c1a3 cp -400 on c1a3 cp -379 5rk1/2rq2p1/1pbpp2p/p2P1p1B/P1P5/BPQ4P/5PP1/R1b1R1K1 b - - 0 1
+nnue middle40 position 32 off c7c6 cp -633 on c7c6 cp -644 q4k2/1bp1b3/4p1p1/1B1p1pPp/p2P1B2/P4NP1/2Q2P2/6K1 b - - 0 1
+nnue middle40 position 33 off g2d2 cp 43 on g2d2 cp 30 r4rk1/2q1bppp/b3p3/p1PpNn2/Pp1P1P2/1P2BBP1/6QP/R2R2K1 w - - 0 1
+nnue middle40 position 38 off c1e3 cp 58 on c1e3 cp 59 2kr3r/ppp2ppp/2nbpn2/3q4/1P1P4/P1P4P/4BPP1/RNBQ2KR w - - 0 1
+nnue middle40 counts key on {'ab': 22176370, 'q': 13252806, 'ordered': 4397886, 'promo': 5580, 'tt': 276, 'changed': 5256, 'tried': 4369, 'cut': 1131, 'losing': 3284, 'losingcut': 436} promo/entries 0.000157 changed/entries 0.000148 promo/ordered 0.001269 positions with any promo node 38 with any order change 38 largest per position shares ['0.0039', '0.0020', '0.0011', '0.0009', '0.0005']
+nnue middle40 counts key off {'ab': 22437432, 'q': 13253117, 'ordered': 4528853, 'promo': 10711, 'tt': 213, 'changed': 10401, 'tried': 4205, 'cut': 351, 'losing': 3201, 'losingcut': 16} promo/entries 0.000300 changed/entries 0.000291 promo/ordered 0.002365 positions with any promo node 38 with any order change 38 largest per position shares ['0.0070', '0.0031', '0.0020', '0.0011', '0.0007']

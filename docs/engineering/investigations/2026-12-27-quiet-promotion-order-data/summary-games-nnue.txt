@@ -1,0 +1,15 @@
+nnue all searches 25628 entries 2517292850 promo/entries 0.003444 changed/entries 0.002442 promo/ordered 0.016178 searches with any 0.7544 with 0.1 percent 0.3184 with 1 percent 0.1126
+nnue counts {'ab': 1862251148, 'q': 655041702, 'ordered': 535886127, 'promo': 8669322, 'tt': 2390404, 'changed': 6146674, 'tried': 7827166, 'cut': 4659598, 'losing': 2281076, 'losingcut': 420380}
+nnue ply 0 to 39 searches 6775 entries 677500000 promo/entries 0.000308 changed/entries 0.000294 promo/ordered 0.001620 searches with any 0.7352 with 0.1 percent 0.0706 with 1 percent 0.0024
+nnue ply 40 to 79 searches 7486 entries 747089867 promo/entries 0.001483 changed/entries 0.001272 promo/ordered 0.006952 searches with any 0.7761 with 0.1 percent 0.2477 with 1 percent 0.0363
+nnue ply 80 to 119 searches 6086 entries 598420850 promo/entries 0.006491 changed/entries 0.004865 promo/ordered 0.027869 searches with any 0.8372 with 0.1 percent 0.5242 with 1 percent 0.2230
+nnue ply 120 to 179 searches 4245 entries 395804703 promo/entries 0.007749 changed/entries 0.004631 promo/ordered 0.035471 searches with any 0.7060 with 0.1 percent 0.5552 with 1 percent 0.2594
+nnue ply 180 to 999 searches 1036 entries 98477430 promo/entries 0.004072 changed/entries 0.002571 promo/ordered 0.018381 searches with any 0.4344 with 0.1 percent 0.2712 with 1 percent 0.1342
+nnue men 25 to 32 searches 7598 entries 759800000 promo/entries 0.000355 changed/entries 0.000339 promo/ordered 0.001891 searches with any 0.7528 with 0.1 percent 0.0857 with 1 percent 0.0024
+nnue men 17 to 24 searches 5544 entries 554226660 promo/entries 0.001205 changed/entries 0.001057 promo/ordered 0.005662 searches with any 0.7561 with 0.1 percent 0.2224 with 1 percent 0.0289
+nnue men 11 to 16 searches 5165 entries 511438840 promo/entries 0.004763 changed/entries 0.003745 promo/ordered 0.020487 searches with any 0.8170 with 0.1 percent 0.4596 with 1 percent 0.1630
+nnue men 7 to 10 searches 4264 entries 411436614 promo/entries 0.008235 changed/entries 0.005898 promo/ordered 0.035946 searches with any 0.8340 with 0.1 percent 0.6011 with 1 percent 0.2941
+nnue men 2 to 6 searches 3057 entries 280390736 promo/entries 0.006801 changed/entries 0.003428 promo/ordered 0.030800 searches with any 0.5381 with 0.1 percent 0.4380 with 1 percent 0.1999
+nnue promo/entries 95 percent over games 0.003015 to 0.003880
+nnue changed/entries 95 percent over games 0.002153 to 0.002745
+nnue games 200 with any promo node 200 with any order change 200 with promo nodes at 0.1 percent of the game's entries 136

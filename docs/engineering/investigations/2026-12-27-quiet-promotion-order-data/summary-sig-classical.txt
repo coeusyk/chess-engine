@@ -1,0 +1,44 @@
+classical bench31 positions 31 identity {'featoff=base': 31, 'candoff=base': 31, 'cand=feat': 31}
+classical bench31 entries on/off geometric mean 0.9979 (95% 0.9371 to 1.0585), ratio of sums 1.0364
+classical bench31 entries off 23575767 on 24434142 positions fewer 10 more 17 equal 4 smallest 0.591 largest 1.370
+classical bench31 nodes off 4387839 on 4476271 changed positions 26
+classical bench31 position 4 off c4c5 cp -576 on c4c5 cp -513 r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1
+classical bench31 position 8 off h3f5 cp -311 on h3f5 cp -312 r1bb4/3n1k2/p3p3/1p1pPp2/1Pp5/2P2N1B/P4PPP/4RK2 w - - 2 21
+classical bench31 position 10 off c6g6 cp -166 on c6g6 cp -163 6k1/3r4/2R5/P5pp/3b4/6P1/5PK1/8 w - - 1 45
+classical bench31 position 12 off e4f3 cp 565 on e4f3 cp 566 8/p7/1p2k1p1/2p5/2P1b3/1P3P2/P2K4/8 b - - 0 38
+classical bench31 position 13 off g6f6 cp -520 on g6f6 cp -541 8/8/6k1/8/5P2/4K1P1/8/8 b - - 0 65
+classical bench31 position 14 off b4f4 cp 67 on b4f4 cp 78 8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1
+classical bench31 position 15 off a2a4 cp 56 on f1e1 cp 58 r1bq1r1k/b1p1npp1/p2p3p/1p6/3PP3/1B2NN2/PP3PPP/R2Q1RK1 w - - 1 16
+classical bench31 position 17 off f6e4 cp -45 on d5e4 cp -48 r3k2r/pb3p2/5npp/n2p4/1p1PPB2/6P1/P2N1PBP/R3K2R b KQkq - 0 13
+classical bench31 position 18 off a6a5 cp -37 on a6a5 cp -31 rr6/2pq2pk/p2p1pnp/8/2QBPP2/1P6/P5PP/4RRK1 b - - 2 25
+classical bench31 position 19 off g1f3 cp 381 on e2e3 cp 373 r1bqkb1r/ppp2ppp/4pn2/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq d6 0 5
+classical bench31 position 20 off a5c3 cp 640 on a5c3 cp 647 2r3k1/4qpp1/3p3p/B1pP4/P1P1p1b1/1P4Pp/3Q1P1P/R3R1K1 w - - 0 28
+classical bench31 position 22 off g6g5 cp -29 on g6g5 cp -35 1rr3k1/4ppb1/2q1bnpp/3p4/2pP4/2P1BNNP/PP3PPK/2QRR3 b - - 6 26
+classical bench31 position 23 off d4b5 cp 30 on d4b5 cp 23 r3r1k1/6pp/bq2p3/p1pn4/Pn1N4/1B3P2/1PP2QBP/3RR1K1 w - - 0 24
+classical bench31 position 24 off g5d8 cp 709 on g5d8 cp 698 r2r4/8/k2N4/6B1/p7/P5P1/4K2P/1R6 w - - 4 46
+classical bench31 position 26 off h5e2 cp 1617 on h5e2 cp 1634 r3k2r/4npp1/1pq1p2p/p6b/PpP1PP1P/7N/2P1QP2/R1B2RK1 b kq - 0 18
+classical bench31 position 27 off a6a5 cp 292 on a6a5 cp 265 8/8/k7/1p6/2p5/2P1K3/8/8 b - - 0 67
+classical bench31 position 28 off a6a5 cp -118 on a6a5 cp -116 8/6b1/p1p4p/2P5/P1B2P1k/8/2K3P1/8 b - - 0 58
+classical bench31 position 29 off a5a6 cp 107 on a5a6 cp 69 6k1/4pp1p/3p2p1/P1pPb3/R7/1r2P1PP/3B1P2/6K1 w - - 0 40
+classical bench31 position 31 off g2g3 cp -121 on h4h5 cp -116 3r2k1/1p3ppp/2pq4/p1n5/P6P/1P6/1PB2QP1/1K2R3 w - - 0 28
+classical bench31 counts key on {'ab': 17175257, 'q': 7258885, 'ordered': 4462931, 'promo': 71593, 'tt': 7249, 'changed': 63774, 'tried': 61782, 'cut': 38343, 'losing': 30600, 'losingcut': 8651} promo/entries 0.002930 changed/entries 0.002610 promo/ordered 0.016042 positions with any promo node 27 with any order change 27 largest per position shares ['0.0279', '0.0163', '0.0138', '0.0099', '0.0093']
+classical bench31 counts key off {'ab': 16720763, 'q': 6855004, 'ordered': 4373006, 'promo': 93416, 'tt': 3002, 'changed': 89947, 'tried': 25653, 'cut': 17186, 'losing': 7830, 'losingcut': 264} promo/entries 0.003962 changed/entries 0.003815 promo/ordered 0.021362 positions with any promo node 27 with any order change 27 largest per position shares ['0.0483', '0.0413', '0.0388', '0.0325', '0.0155']
+classical middle40 positions 40 identity {'featoff=base': 40, 'candoff=base': 40, 'cand=feat': 40}
+classical middle40 entries on/off geometric mean 1.1041 (95% 0.9974 to 1.2671), ratio of sums 1.3390
+classical middle40 entries off 18701970 on 25041202 positions fewer 5 more 27 equal 8 smallest 0.547 largest 9.302
+classical middle40 nodes off 3245106 on 3492884 changed positions 28
+classical middle40 position 1 off d2b4 cp 428 on d2b4 cp 466 1n4k1/3rbppp/5qb1/1p1p4/8/pP4P1/P1NBN2P/2RQR1K1 w - - 0 1
+classical middle40 position 2 off b6d4 cp -234 on b6d4 cp -233 1rr3k1/5p1p/pb1R2p1/5Pq1/1P1N4/P4QPP/1P6/1K1R4 b - - 0 1
+classical middle40 position 5 off e6d5 cp 589 on e6d5 cp 611 r6r/1k1q2b1/1p1pb3/pPpNppB1/P1N1P1p1/3P4/2P1QPP1/1R4K1 b - - 0 1
+classical middle40 position 8 off f5d3 cp -53 on f5d3 cp -51 rn1qkb1r/pp2pp2/3p1npp/5B2/2P5/P1p1P2P/1PQ2PP1/R1B1K1NR w KQkq - 0 1
+classical middle40 position 11 off e4d6 cp 252 on e4f6 cp 248 r3r1k1/p1qn1pb1/1pp1b1pp/4p3/4n3/QNPBBN1P/PP3PP1/R2R3K b - - 0 1
+classical middle40 position 12 off b7d5 cp -496 on b4c3 cp -462 rn1qk2r/pbp2ppp/1p6/3PpP2/1b1P4/2N4P/PP2PPB1/R1BQK1NR b KQkq - 0 1
+classical middle40 position 15 off h3g2 cp -159 on h3g2 cp -168 r2qkb1r/1b3pp1/p1n1p3/1p4Pp/7P/NP1nPN1B/PB1P4/RQ3K1R w kq - 0 1
+classical middle40 position 17 off h6h5 cp 569 on g5g4 cp 555 r1bqk2r/pp2ppb1/2n2n1p/2P3p1/8/3pP2P/PP1N1PP1/RNBQ1RK1 b kq - 0 1
+classical middle40 position 19 off e2e4 cp -573 on e2e4 cp -524 rnb1k3/3p2b1/p3Pn2/q1p2p2/2p2Bp1/2N5/PPQ1PPP1/2K1RBNr w q - 0 1
+classical middle40 position 24 off b2c2 cp -764 on b2c2 cp -745 r5k1/1p2bppp/8/q7/Pp1r4/1PnBpP1P/1Q4P1/2R2RK1 w - - 0 1
+classical middle40 position 29 off h1g1 cp -436 on h1g1 cp -428 rn1qk3/ppp1bp1p/3p2rp/3Pp3/2P5/2N1P3/PPQ1BPbP/R3K2R w KQq - 0 1
+classical middle40 position 31 off c1a3 cp -315 on c1a3 cp -318 5rk1/2rq2p1/1pbpp2p/p2P1p1B/P1P5/BPQ4P/5PP1/R1b1R1K1 b - - 0 1
+classical middle40 position 32 off c7c6 cp -294 on a8a5 cp -284 q4k2/1bp1b3/4p1p1/1B1p1pPp/p2P1B2/P4NP1/2Q2P2/6K1 b - - 0 1
+classical middle40 counts key on {'ab': 16298917, 'q': 8742285, 'ordered': 3470553, 'promo': 14955, 'tt': 399, 'changed': 14274, 'tried': 12885, 'cut': 3051, 'losing': 9143, 'losingcut': 1267} promo/entries 0.000597 changed/entries 0.000570 promo/ordered 0.004309 positions with any promo node 34 with any order change 34 largest per position shares ['0.0016', '0.0015', '0.0013', '0.0013', '0.0011']
+classical middle40 counts key off {'ab': 13215171, 'q': 5486799, 'ordered': 3231013, 'promo': 10857, 'tt': 96, 'changed': 10648, 'tried': 2199, 'cut': 696, 'losing': 1471, 'losingcut': 57} promo/entries 0.000581 changed/entries 0.000569 promo/ordered 0.003360 positions with any promo node 34 with any order change 34 largest per position shares ['0.0075', '0.0030', '0.0013', '0.0013', '0.0012']

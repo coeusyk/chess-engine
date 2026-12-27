@@ -1,0 +1,56 @@
+classical key on depth 1 cp 756 pv e1e2
+classical key on depth 2 cp 768 pv a2a6 e7d7
+classical key on depth 3 cp 783 pv a2a6 e7d7 e1d2
+classical key on depth 4 cp 814 pv a2a6 e7e8 e1e2 e8d7
+classical key on depth 5 cp 813 pv a2a6 e7d7 a6d6 d7e8 e1e2 e8e7
+classical key on depth 6 cp 846 pv a2a6 e7f7 e1e2 f7e8 a6a7 e8d8
+classical key on depth 7 cp 831 pv a2a6 e7f7 e1e2 f7e7 e5e6 e7f6
+classical key on depth 8 cp 843 pv a2a6 e7f7 e1e2 f7e7 e2e3 e7d7
+classical key on depth 9 cp 909 pv a2e2 e7e6 e2e4 e6d7 e5e6 d7e7
+classical key on depth 10 cp 1808 pv a2e2 e7e6 e1d2 e6f5 e5e6 f5g5
+classical key on depth 11 cp 1846 pv a2e2 e7e6 e1d2 e6f5 e5e6 f5g5
+classical key on depth 12 cp 1894 pv e1d1 e7e6 a2e2 e6d7 e5e6 d7c6
+classical key on depth 13 cp 1922 pv a2e2 e7e6 e1d2 e6d7 e5e6 d7e7
+classical key on depth 14 mate 10 pv a2e2 e7e6 e1d2 e6d7 e5e6 d7e7
+classical key off depth 1 cp 756 pv e1e2
+classical key off depth 2 cp 768 pv a2a6 e7d7
+classical key off depth 3 cp 783 pv a2a6 e7d7 e1d2
+classical key off depth 4 cp 814 pv a2a6 e7e8 e1e2 e8d7
+classical key off depth 5 cp 813 pv a2a6 e7d7 a6d6 d7e8 e1e2 e8e7
+classical key off depth 6 cp 846 pv a2a6 e7f7 e1e2 f7e8 a6a7 e8d8
+classical key off depth 7 cp 831 pv a2a6 e7f7 e1e2 f7e7 e5e6 e7f6
+classical key off depth 8 cp 843 pv a2a6 e7f7 e1e2 f7e7 e2e3 e7d7
+classical key off depth 9 cp 918 pv a2e2 e7e6 e1d2 e6f7 e5e6 f7e7
+classical key off depth 10 cp 1808 pv a2e2 e7e6 e1d2 e6f5 e5e6 f5g4
+classical key off depth 11 cp 1837 pv a2e2 e7e6 e1d2 e6f7 e5e6 f7e7
+classical key off depth 12 cp 1878 pv a2e2 e7e6 e1d2 e6f7 e5e6 f7e7
+classical key off depth 13 cp 1925 pv a2e2 e7e6 e1d2 e6f7 e5e6 f7e7
+classical key off depth 14 mate 9 pv a2e2 e7e6 e1d2 e6f7 e5e6 f7e7
+nnue key on depth 1 cp 808 pv a2a7
+nnue key on depth 2 cp 815 pv a2a8 e7e6
+nnue key on depth 3 cp 852 pv e1f2 e7f8 a2a8 f8g7
+nnue key on depth 4 cp 882 pv e1f2 e7f7 a2a4 f7e8
+nnue key on depth 5 cp 913 pv e1e2 e7f7 a2a8 f7e6 a8e8 e6f7
+nnue key on depth 6 cp 978 pv a2a6 e7f8 a6f6 f8e7 e1f2 e7e8
+nnue key on depth 7 cp 1021 pv a2a6 e7e8 a6f6 e8d7 e1f2 d7e7
+nnue key on depth 8 cp 1055 pv a2a6 e7f8 a6d6 f8e7 e1e2 e7e8
+nnue key on depth 9 cp 1134 pv a2a6 e7d7 e1e2 d7c8 a6d6 c8c7
+nnue key on depth 10 cp 1120 pv a2a6 e7f8 e1e2 f8f7 a6f6 f7e8
+nnue key on depth 11 cp 1824 pv e1f2 e7e6 a2e2 e6f7 e5e6 f7e7
+nnue key on depth 12 cp 1880 pv a2e2 e7d7 e5e6 d7e7 e1f2 e7d6
+nnue key on depth 13 cp 1922 pv e1f1 e7f8 a2e2 f8e7 e5e6 e7d6
+nnue key on depth 14 cp 1939 pv e1f1 e7f8 a2e2 f8e7 f1e1 e7d7
+nnue key off depth 1 cp 808 pv a2a7
+nnue key off depth 2 cp 815 pv a2a8 e7e6
+nnue key off depth 3 cp 852 pv e1f2 e7f8 a2a8 f8g7
+nnue key off depth 4 cp 882 pv e1f2 e7f7 a2a4 f7e8
+nnue key off depth 5 cp 913 pv e1e2 e7f7 a2a8 f7e6 a8e8 e6f7
+nnue key off depth 6 cp 978 pv a2a6 e7f8 a6f6 f8e7 e1f2 e7e8
+nnue key off depth 7 cp 1021 pv a2a6 e7e8 a6f6 e8d7 e1f2 d7e7
+nnue key off depth 8 cp 1055 pv a2a6 e7f8 a6d6 f8e7 e1e2 e7e8
+nnue key off depth 9 cp 1134 pv a2a6 e7d7 e1e2 d7c8 a6d6 c8c7
+nnue key off depth 10 cp 1120 pv a2a6 e7f8 e1e2 f8f7 a6f6 f7e8
+nnue key off depth 11 cp 1818 pv e1f1 e7f8 a2e2 f8f7 e5e6 f7e7
+nnue key off depth 12 cp 1889 pv a2e2 e7e8 e5e6 e8e7 e2e4 e7d6
+nnue key off depth 13 cp 1924 pv a2e2 e7e8 e5e6 e8e7 e2e4 e7d6
+nnue key off depth 14 mate 9 pv a2e2 e7e6 e1d2 e6e7 e5e6 e7d6

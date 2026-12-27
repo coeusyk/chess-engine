@@ -697,3 +697,24 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 - CI run 52160551708 on the test-only commit `763f2ada`: all 16 new cases fail, 11 with no `readyok` after the process ended and 5 with no refusal line.
 - En passant round: CI run 52163992131 on `b0d57254` fails the 3 new move list cases with no `readyok`, and CI run 52164015689 on `04e4151d` fails the 2 new refused cases of `isLegalFen`.
 - Actions run 52163287402 checked the packaged jars of `304279a5`, before the en passant change, against develop `63c497ad`. The 31 bench positions at depth 13 are identical with both evaluators (4,387,839 and 4,660,948 nodes), and of 14 malformed inputs develop ends or answers wrongly on 13 and the branch on none. The later change is in `isLegalFen`, which the bench calls only to validate its positions before it searches. No match was run.
+
+### [2026-12-27] The quiet queen promotion order of #490 is rebuilt as a new candidate (PR #599)
+
+**Built:** on develop `22735a51`, a non-capturing queen promotion is ordered with the captures on both scoring paths of the search, behind `-Dvex.off=promo_order`. Record: `docs/engineering/investigations/2026-12-27-quiet-promotion-order.md`. No match was run and nothing was merged.
+
+**Decisions Made:**
+
+- **The change is that of #490, ported by reading it.** The same score and the same two paths. No exchange test of the promotion square was added, although a quarter of the promotions searched in self-played games lose the queen. That would be a different candidate.
+- **The E5 best move is recaptured** from a2a6 to a2e2. Both win in Syzygy.
+- **The failing mate expectation is left failing.** `UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore` demands a fail-soft bound of -99988 and gets -99984, because e7e8q is now tried first, proves a longer mate inside the window and cuts off before the quicker `e1h4`. Both are true upper bounds of the node. Whether the test is too strict is for its own branch.
+- **The old screen is not evidence for this candidate.** It was a regression screen on an older engine. The rule acts in about 0.3 to 0.4 percent of entries in games, which neither rules out an effect of that size nor makes one likely. A gain test is proposed in the record and is not authorized.
+
+**Broke / Fixed:** the first CI run failed on E5 and on the mate expectation. After the recapture only the latter fails.
+
+**Measurements:**
+
+- Key off equals develop on bench31 at depth 13 and middle40 at depth 12 with both evaluators.
+- Entries to a fixed depth, candidate over key off, geometric means: bench31 0.998 (Classical) and 0.951 (Empyrean I), middle40 1.104 and 0.984, every 95 percent interval containing 1.
+- Known mates at 1,000,000 nodes: 729 to 735 with Classical (3 lost, 9 gained) and 769 to 775 with Empyrean I (1 lost, 7 gained). No mate in 3 or less lost, no defect.
+- Nodes with a quiet queen promotion, share of entries over 200 games per evaluator: 0.395 percent (0.351 to 0.438) with Classical and 0.344 percent (0.302 to 0.388) with Empyrean I. 0.02 to 0.03 percent before ply 40.
+- Actions runs 52169464752 and 52170233344, branch `lab/quiet-promotion`.

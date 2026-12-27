@@ -104,6 +104,7 @@ Elo figures are self-play with Classical at 5+0.05 unless stated, with 95 percen
 | Pin-aware static exchange | #262 | non-regression, 5,713 games | +5.9 (-1.5 to 13.3) | released |
 | No table cut inside the principal variation | #267 | non-regression, 1,280 games | +11.7 +/- 15 | released |
 | Quiet queen promotions | #490 | screen, 1,000 games | +22.3 (5.7 to 38.9) | deferred. Failed under an older mate test, can be tried again |
+| Quiet queen promotions, rebuilt on develop `22735a51` | [record of 2026-12-27](investigations/2026-12-27-quiet-promotion-order.md), #599 | none | entries to a fixed depth about level, known mates 729 to 735 and 769 to 775, no mate in 3 or less lost. The rule acts in about 0.3 to 0.4 percent of entries in self-played games. One mate expectation fails | candidate, not accepted. The screen of #490 does not carry over |
 | Improving flag at ply 2 | #468 | SPRT [0, 5], 10,000 games | +0.6 +/- 5 | inconclusive |
 | Four tuned margins | #480 | SPRT [0, 5], 10,000 games | +3.1 +/- 5 | no demonstrated gain |
 | Quiescence capture ordering | #267 | SPRT, stopped at 5,005 games | -1.8 +/- 8 | not merged |

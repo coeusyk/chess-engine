@@ -1,0 +1,19 @@
+classical base positions 1070 known mates 1050 found 729 mate lines verified 574 truncated 161 bm solved 20 of 20 defects 0
+classical feat positions 1070 known mates 1050 found 735 mate lines verified 581 truncated 160 bm solved 20 of 20 defects 0
+classical lost 3 gained 9 exact paired sign test p 0.1460
+classical both found 726 other mate distance 1 shorter 1 longer 0 other depth 2 other first move 1
+classical LOST mates-24-row666846 mate 5 | develop mate 5 depth 7 move a6a7 | candidate cp 2942 depth 9 move b5b6 | 5k2/8/P2KBP2/1P4P1/4b3/8/8/8 w - - 0 1
+classical LOST mates-345-row500277 mate 4 | develop mate 4 depth 5 move e4f4 | candidate cp 2042 depth 5 move h4h3 | 1kb1r3/p4pp1/8/8/4q2p/2P5/PP3P1K/R7 b - - 0 1
+classical LOST mates-905-row160653 mate 6 | develop mate 6 depth 9 move b7h7 | candidate cp 1922 depth 9 move b7g7 | 8/1r6/2K5/8/5k2/1p6/8/8 b - - 0 1
+classical GAINED mates-208-row1223283 mate 6 | develop cp 1357 depth 9 move f4e3 | candidate mate 6 depth 9 move f4e3 | 8/8/8/8/4QK2/8/3p4/3k4 w - - 0 1
+classical GAINED mates-214-row1298848 mate 5 | develop cp 986 depth 7 move f4e3 | candidate mate 5 depth 7 move f4e3 | 2kn2Q1/6Pp/p7/1p3b2/4Pq2/P1p1BP2/1P1r2PP/2K2BNR b - - 0 1
+classical GAINED mates-245-row1196341 mate 5 | develop cp 2465 depth 7 move g5g6 | candidate mate 5 depth 8 move g5g6 | 8/8/7K/6P1/3k4/1Q6/8/8 w - - 0 1
+classical GAINED mates-469-row23168 mate 6 | develop cp 0 depth 17 move e7d6 | candidate mate 6 depth 11 move e7d6 | 8/4Br2/8/8/8/8/p1P5/k1Kb4 w - - 0 1
+classical GAINED mates-573-row1108942 mate 5 | develop cp 2574 depth 7 move c3d3 | candidate mate 5 depth 8 move c3f6 | 6k1/8/8/8/2p5/2q2pK1/8/8 b - - 0 1
+classical GAINED mates-586-row150202 mate 6 | develop cp 1992 depth 8 move b6b7 | candidate mate 6 depth 8 move b6b7 | 7k/8/PR6/3n1N2/8/5p2/8/5K2 w - - 0 1
+classical GAINED mates-596-row817795 mate 6 | develop cp 3012 depth 9 move d6d7 | candidate mate 6 depth 9 move d6d7 | 8/4Pk2/3K4/4P3/4P3/4P3/4P2B/8 w - - 0 1
+classical GAINED mates-725-row225928 mate 6 | develop cp 1950 depth 8 move d3b5 | candidate mate 6 depth 8 move d3e4 | 4k3/8/4KP2/8/p7/P2B1P2/1P6/8 w - - 0 1
+classical GAINED mirror-9-of-ChestUCI_23102018.epd-L13 mate 2 | develop cp 934 depth 7 move c7c3 | candidate mate 2 depth 8 move f6e7 | 8/2R5/3P1K2/3k4/8/B1ppPP1b/2p5/8 w - - 0 1
+classical mates in 3 or less lost or gained: 1
+classical REPEAT base mirror-9-of-ChestUCI_23102018.epd-L13 mate 2 | mate 2 depth 8 move f6e7 verified | pv f6e7 h3c8 c7c5
+classical REPEAT feat mirror-9-of-ChestUCI_23102018.epd-L13 mate 2 | mate 2 depth 8 move f6e7 verified | pv f6e7 c2c1q c7c5
