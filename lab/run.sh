@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
-# Does BoardLongGameTest notice a growth that drops the position keys? Run on the fix (green expected) and on a Board
-# whose growth keeps no key (red expected).
-set -uo pipefail
+# Two checks: the compiled engine classes of the reviewed head and of the new one, which differ in comments and tests
+# only, and the long game tests under each mutant of Board.
+set -euo pipefail
 mkdir -p lab-out
-B=engine-core/src/main/java/coeusyk/game/chess/core/models/Board.java
-run() {
-  mvn -B -pl engine-core test -Dtest=BoardLongGameTest -Dmaven.test.failure.ignore=true 2>&1 \
-    | grep -E 'Tests run:|BoardLongGameTest\.|BUILD|COMPILATION'
+
+classes() { # name, commit
+  git worktree add -q --detach "../src-$1" "$2"
+  (cd "../src-$1" && mvn -B -q -pl engine-core,engine-uci -am compile -Dmaven.compiler.debug=false)
+  (cd "../src-$1" && find engine-core/target/classes engine-uci/target/classes -name '*.class' | sort \
+    | xargs sha256sum) > "lab-out/classes-$1.txt"
 }
-echo "=== fix"
-run | tee lab-out/fix.txt
-sed -i 's/zobristStack = Arrays.copyOf(zobristStack, grown);/zobristStack = new long[grown];/' "$B"
-grep -n 'zobristStack = new long\[grown\]' "$B" || exit 1
-echo "=== mutant: growth drops the position keys"
-run | tee lab-out/mutant.txt
+classes reviewed 72ecaf38
+classes head 3a7a899f
+echo "classes: $(wc -l < lab-out/classes-reviewed.txt) reviewed, $(wc -l < lab-out/classes-head.txt) head"
+diff lab-out/classes-reviewed.txt lab-out/classes-head.txt && echo "compiled engine classes are identical"
+
+python3 lab/mutants.py lab-out/mutants.txt
