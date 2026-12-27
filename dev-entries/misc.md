@@ -438,6 +438,25 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
 
+### [2026-12-27] The clock only fail high answer qualified again and its screen registered (#356, #591)
+
+**Built:** no engine change. The final form (`436f0410`) was put through the replay, the fixed depth comparison and the UCI behaviour check on GitHub Actions runners (branch `lab/e-591`), and the record's screen proposal was turned into a registration with a fixed number as its pass rule. The screen needs the owner's approval and has not been started.
+
+**Decisions Made:**
+
+- A node budget stands in for the clock in the replay, with `Searcher.clockExpired` set by reflection, so the result does not depend on the runner's speed.
+- The pass rule is FAIL below an estimate of -9.2 Elo. The earlier text took the standard error from the run, which left the number open until the games were played.
+- A `stop` command or a node limit that cuts after the hard limit has also expired counts as the clock. That is what the code does and what the record now says. No test pins it.
+
+**Broke / Fixed:** nothing in the engine. The record still named a test that the clock only commit had renamed. The first form of the timed fixed depth arm sent `go depth 13 movetime`, where the depth is ignored because a clock is given, and was cancelled and rerun with a node limit that is never reached.
+
+**Measurements:** candidate `436f0410` against develop `63c497ad`.
+
+- Replay of the 1,858 cuts: develop equals the recorded columns, key off and key on without the clock equal develop on all, key on with the clock equals the recorded columns of the earlier form on all, 651 marked bounds. MultiPV 3 and `searchmoves` gave no fault.
+- Fixed depth 13, 31 positions, both evaluators: identical lines for develop, candidate, key off and a clock that cannot expire. 4,387,839 and 4,660,948 nodes.
+- UCI behaviour: 520 searches at 1 thread and 520 at 4, no fault.
+- Jars, SHA-256: candidate `7ede07f742b11ae8ad8c0edd6f12c5bebcbbe194c9b9d9c01f629b77ebfb4999`, develop `cfd8e2ffca73b512847179a8b403b2c970fc1689c03c34400ac68b70844e9838`.
+
 ### [2026-12-26] #356 is amended: a finished fail high may select the move when the clock expires (#356, #591)
 
 **Built:** the amendment below, the branch brought onto develop `ae50e6bc` and then `63c497ad`, one narrowing of the rule, a mark for the bound in `SearchResult` and in the SMP diagnostics, and the tests for its semantics. The record is `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`. No match was played.
