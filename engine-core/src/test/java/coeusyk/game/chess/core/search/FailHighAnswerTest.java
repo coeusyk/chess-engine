@@ -374,6 +374,28 @@ class FailHighAnswerTest {
         }
     }
 
+    /** The overload without a stop flag or a listener reads the clock too, and leaves nothing of it behind. */
+    @Test
+    void theTimedSearchWithoutAListenerPlaysTheMoveThatFailedHighOnTheClock() {
+        Searcher searcher = searcher(PLAIN_CLASSICAL, SearchSwitches.production());
+        searcher.clockExpired = new Searcher().clockExpired;
+        TestClock time = new TestClock();
+        time.hardPassed = nodesPast(searcher, PLAIN_CLASSICAL);
+
+        SearchResult result = searcher.searchWithTimeManager(new Board(PLAIN_CLASSICAL.fen()), 100, time);
+
+        assertEquals(PLAIN_CLASSICAL.failHigh(), SanConverter.toUci(result.bestMove()));
+        assertTrue(result.lowerBound());
+        assertFalse(searcher.clockExpired.getAsBoolean(), "the clock of a finished search is still read");
+    }
+
+    @Test
+    void aMoveThatFailedHighWithATablebaseScoreIsNotPlayed() throws Exception {
+        int tablebaseWin = Searcher.MATE_SCORE - 2 * Searcher.MAX_PLY;
+        Scripted s = new Scripted().move(0, 0, 0).move(1, -5, 10).move(2, tablebaseWin).stopAt(1, 2);
+        assertNotFailHigh(s.run(), s.moves.get(0));
+    }
+
     @Test
     void theSwitchIsOnByDefaultEchoedWhenOffAndRefusesOtherValues() {
         assertTrue(SearchSwitches.production().failHighAnswer());
@@ -459,6 +481,15 @@ class FailHighAnswerTest {
         assertEquals(cut.failHigh(), SanConverter.toUci(result.bestMove()), cut.toString());
         assertEquals(cut.failHigh(), SanConverter.toUci(result.principalVariation().get(0)), cut.toString());
         assertEquals(cut.failHigh(), SanConverter.toUci(last.pv().get(0)), cut.toString());
+        assertTrue(result.principalVariation().size() > 1, "the line has no ponder move: " + cut);
+        assertEquals(uci(result.principalVariation()), uci(last.pv()), cut.toString());
+        Board board = new Board(cut.fen());
+        for (String step : uci(result.principalVariation())) {
+            List<Move> legal = new MovesGenerator(board).getActiveMoves(board.getActiveColor());
+            int index = uci(legal).indexOf(step);
+            assertTrue(index >= 0, step + " in the line is not legal: " + cut);
+            board.makeMove(legal.get(index));
+        }
         assertTrue(last.lowerBound(), cut.toString());
         assertFalse(last.completed(), cut.toString());
         assertFalse(last.discarded(), cut.toString());
