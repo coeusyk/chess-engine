@@ -50,15 +50,54 @@ final class TreeTrace {
     private static int pass, failedPasses, oracleUsed, oracleCutFirst;
     private static HashMap<Long, Integer> known = new HashMap<>(), found = new HashMap<>();
 
+    // Which perfect mechanisms the later passes of one root are given: "order", "asp", "null".
+    private static final String ORACLE = System.getProperty("lab.oracle", "order");
+    private static final boolean ORDER_ON = ORACLE.contains("order"), ASP_ON = ORACLE.contains("asp"),
+            NULL_ON = ORACLE.contains("null");
+    private static final Map<Integer, Integer> scoresKnown = new HashMap<>(), scoresFound = new TreeMap<>();
+    private static final java.util.Set<Long> nullKnown = new HashSet<>(), nullFound = new HashSet<>();
+    private static int nullSkipped;
+
+    /** The centre of the aspiration window: with the oracle, the score the same depth ended with last pass. */
+    static int centre(int d, int previous) {
+        return ON && ASP_ON ? scoresKnown.getOrDefault(d, previous) : previous;
+    }
+
+    static void score(int d, int s) {
+        scoresFound.put(d, s);
+    }
+
+    private static long nullKey(long zobrist, int d) {
+        return zobrist ^ (d * 0x9E3779B97F4A7C15L);
+    }
+
+    /** With the oracle, no null move where the same node tried one last pass and it did not cut. */
+    static boolean skipNull(long zobrist, int d) {
+        if (!NULL_ON || !nullKnown.contains(nullKey(zobrist, d))) return false;
+        nullSkipped++;
+        return true;
+    }
+
+    static void nullFailed(long zobrist, int d) {
+        nullFound.add(nullKey(zobrist, d));
+    }
+
     static void begin(long rootKey) {
         if (!ON) return;
         if (rootKey == lastRoot) {
             known.putAll(found);
+            scoresKnown.putAll(scoresFound);
+            nullKnown.addAll(nullFound);
             pass++;
         } else {
             known.clear();
+            scoresKnown.clear();
+            nullKnown.clear();
             pass = 1;
         }
+        scoresFound.clear();
+        nullFound.clear();
+        nullSkipped = 0;
         found.clear();
         lastRoot = rootKey;
         n = 0;
@@ -136,7 +175,7 @@ final class TreeTrace {
         for (int i = 0; i < count; i++) {
             if (moves[i] == ttMove) flags[top] |= F_TTMOVE;
         }
-        Integer m = known.isEmpty() ? null : known.get(zobrist);
+        Integer m = !ORDER_ON || known.isEmpty() ? null : known.get(zobrist);
         if (m == null) return;
         for (int i = 0; i < count; i++) {
             if (moves[i] == m) {
@@ -348,6 +387,8 @@ final class TreeTrace {
         out.put("oracleCutFirst", (long) oracleCutFirst);
         out.put("iterations", (long) lastIter);
         out.put("pass", (long) pass);
+        out.put("nullSkipped", (long) nullSkipped);
+        for (Map.Entry<Integer, Integer> en : scoresFound.entrySet()) out.put("score." + en.getKey(), (long) en.getValue());
 
         StringBuilder s = new StringBuilder("info string trace {");
         boolean comma = false;

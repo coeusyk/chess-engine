@@ -871,6 +871,7 @@ public class Searcher {
                     Move preferred = pvIndex == 0 ? previousBestMove : null;
                     iteration = searchRoot(board, depth, preferred, shouldStopHard, -INF, INF, maxCheckExtensions, excludedMoves);
                 }
+                if (TreeTrace.ON && !iteration.aborted) TreeTrace.score(depth, iteration.bestScore);
 
                 totalNodes += nodesVisited;
                 totalLeafNodes += leafNodes;
@@ -1133,6 +1134,7 @@ public class Searcher {
             int maxCheckExtensions,
             List<Move> excludedRootMoves
     ) {
+        previousIterationScore = TreeTrace.centre(depth, previousIterationScore);
         int alpha = Math.max(-INF, previousIterationScore - aspirationInitialDeltaCp);
         int beta = Math.min(INF, previousIterationScore + aspirationInitialDeltaCp);
         int consecutiveFailures = 0;
@@ -1600,7 +1602,7 @@ public class Searcher {
         }
 
         if (nullMovePruningEnabled && canApplyNullMove(board, effectiveDepth, previousMoveWasNull, beta,
-                sideToMoveInCheck, staticEval)) {
+                sideToMoveInCheck, staticEval) && !(TreeTrace.ON && TreeTrace.skipNull(zobrist, effectiveDepth))) {
             int nullReduction = effectiveDepth > 6 ? 3 : 2;
             if (ACCT) acctNullMakes++;
             Board.NullMoveState nullMoveState = board.makeNullMove();
@@ -1632,6 +1634,7 @@ public class Searcher {
                 if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_NULL);
                 return beta;
             }
+            if (TreeTrace.ON) TreeTrace.nullFailed(zobrist, effectiveDepth);
         }
 
         nodesVisited++;
@@ -2542,6 +2545,7 @@ public class Searcher {
         }
 
         boolean inCheck = board.isActiveColorInCheck(); // O(1) — no move generation
+        if (TreeTrace.ON) TreeTrace.nodeDepth(0, inCheck);
 
         // Q-search ply limit: once we've gone MAX_Q_DEPTH extra plies past the main
         // search frontier, return a static eval. Prevents explosion on tactical positions
