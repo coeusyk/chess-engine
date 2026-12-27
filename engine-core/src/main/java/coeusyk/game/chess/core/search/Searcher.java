@@ -178,8 +178,11 @@ public class Searcher {
     int labOffPly = -1;
     int labOffRule = -1;
 
+    /** Judge mode: every node rule is off at the judged node itself, and on below it. */
+    boolean labJudge;
+
     private boolean labOff(int rule, int ply) {
-        return ply == labOffPly && rule == labOffRule;
+        return ply == labOffPly && (labJudge || rule == labOffRule);
     }
 
     private void labNode(int rule, Board board, int depth, int ply, int alpha, int beta, int staticEval,

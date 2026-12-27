@@ -34,6 +34,8 @@ public final class LabMain {
             case "tree" -> tree(args, evaluator);
             case "verify" -> verify(args, evaluator);
             case "consist" -> consist(args, evaluator);
+            case "mates" -> mates(args, evaluator);
+            case "judge" -> judge(args, evaluator);
             default -> throw new IllegalArgumentException(args[0]);
         }
     }
@@ -112,6 +114,41 @@ public final class LabMain {
                 out.println(f[0] + "\t" + LabSampler.NAMES[sample.rule()] + "\t" + sample.depth() + "\t"
                         + sample.alpha() + "\t" + sample.beta() + "\t" + sample.eval() + "\t" + sample.weight() + "\t"
                         + score + "\t" + full);
+            }
+        }
+    }
+
+    /** mates EVAL TSV CALLS OUT.tsv : one fresh searcher per known mate at a fixed number of search calls. */
+    private static void mates(String[] args, Supplier<EvaluatorStrategy> evaluator) throws Exception {
+        List<String> rows = Files.readAllLines(Path.of(args[2])).stream().filter(l -> !l.isBlank()).toList();
+        long calls = Long.parseLong(args[3]);
+        try (PrintWriter out = new PrintWriter(args[4])) {
+            for (int i = 0; i < rows.size(); i++) {
+                String[] f = rows.get(i).split("\t");
+                int moves = Integer.parseInt(f[1]);
+                SearchResult r = searcher(evaluator, 16).searchNodes(new Board(f[0]), calls);
+                int within = r.scoreCp() >= Searcher.MATE_SCORE - (2 * moves - 1) ? 1 : 0;
+                int any = r.scoreCp() >= Searcher.MATE_SCORE - Searcher.MAX_PLY ? 1 : 0;
+                out.println(i + "\t" + moves + "\t" + within + "\t" + any + "\t" + r.depthReached());
+            }
+        }
+    }
+
+    /** judge EVAL SAMPLES OUT.tsv : every sampled decision of depth 5 or less, judged four plies deeper. */
+    private static void judge(String[] args, Supplier<EvaluatorStrategy> evaluator) throws Exception {
+        try (PrintWriter out = new PrintWriter(args[3])) {
+            for (String line : Files.readAllLines(Path.of(args[2]))) {
+                String[] f = line.split("\t");
+                LabSampler.Sample sample = LabSampler.parse(f);
+                if (sample.depth() > 5) {
+                    continue;
+                }
+                Searcher s = searcher(evaluator, 4);
+                s.labJudge = true;
+                int score = s.labVerify(new Board(sample.fen()), LabSampler.deeper(sample, 4));
+                out.println(f[0] + "\t" + LabSampler.NAMES[sample.rule()] + "\t" + sample.depth() + "\t"
+                        + sample.alpha() + "\t" + sample.beta() + "\t" + sample.eval() + "\t" + sample.weight() + "\t"
+                        + score + "\tna");
             }
         }
     }

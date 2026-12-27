@@ -17,6 +17,11 @@ final class LabSampler {
                   boolean prevNull, int prevEval, int move, double weight, String fen) {
     }
 
+    static Sample deeper(Sample s, int plies) {
+        return new Sample(s.rule(), s.depth() + plies, s.ply(), s.alpha(), s.beta(), s.eval(), s.extUsed(), s.maxExt(),
+                s.prevNull(), s.prevEval(), s.move(), s.weight(), s.fen());
+    }
+
     static boolean isMoveRule(int rule) {
         return rule >= FUT && rule <= CTL_MOVE;
     }

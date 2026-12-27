@@ -1,6 +1,6 @@
 """Summaries of one shard. Ratios are geometric means over positions; intervals are a bootstrap over positions.
    python3 analyze.py parity | tree EVAL DEPTH | prune EVAL NAME... | consist"""
-import glob, json, math, random, statistics as st, sys
+import glob, json, math, os, random, statistics as st, sys
 
 T = "lab-out/t/"
 
@@ -9,7 +9,7 @@ def load(path):
     return [json.loads(l) for l in open(path)]
 
 
-def boot(values, f=st.fmean, reps=2000):
+def boot(values, f=st.fmean, reps=int(os.environ.get("LAB_REPS", "2000"))):
     r = random.Random(7)
     n = len(values)
     s = sorted(f([values[r.randrange(n)] for _ in range(n)]) for _ in range(reps))
@@ -39,7 +39,7 @@ def rate(rows, a, b):
 def pooled(rows):
     """Per position rates, averaged, so that a few big trees do not decide."""
     fm = st.fmean(r["fmc"] / r["bc"] for r in rows if r["bc"])
-    lm = st.fmean(r["lmrr"] / r["lmr"] for r in rows if r["lmr"])
+    lm = st.fmean([r["lmrr"] / r["lmr"] for r in rows if r["lmr"]] or [0.0])
     pv = st.fmean(r["pvsr"] / r["ab"] for r in rows if r["ab"])
     asp = st.fmean(r["asp"] for r in rows)
     hz = st.fmean(r["hz"] / r["hzn"] for r in rows if r["hzn"])
@@ -64,7 +64,7 @@ def tree(ev, depth):
         print("base: calls/%s per position: geomean %.2f, min %.2f, median %.2f, max %.2f; ratio of sums %.2f" % (
             k, math.exp(st.fmean(map(math.log, v))), min(v), st.median(v), max(v),
             sum(calls) / sum(r[k] for r in base)))
-    print("config | calls ratio [95%] | made ratio | reported ratio | first-move cut | lmr re-search | pvs re/ab | asp fails "
+    print("config | calls ratio [95%%] | made ratio | reported ratio | first-move cut | lmr re-search | pvs re/ab | asp fails "
           "| horizon ply | q share | best same | median abs score diff | calls ratio at d8,d10,d%d" % depth)
     order = sorted(groups, key=lambda g: (not g.startswith("base"), g[0], len(g), g))
     for g in order:
