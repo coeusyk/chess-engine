@@ -1,0 +1,270 @@
+From 8a6d852c040bad7e2513450009116adb44a3e0ad Mon Sep 17 00:00:00 2001
+From: coeusyk <address removed>
+Date: Sun, 27 Dec 2026 22:35:19 +0000
+Subject: [PATCH] feat(search): return early when two moves beat beta
+
+Why: the singular search already finds a second move at singularBeta. When singularBeta is at or above beta the node has two moves above beta, and develop still runs the full move loop.
+
+What: a zero-window node returns singularBeta after the singular search, with no table, correction history or history write. Guards: not a principal variation node, singularBeta at least beta, no tablebase or mate range table score or window, not near the fifty-move rule. No new constant. Key multicut of -Dvex.off. Unlike the multicut of 13f82b7d (removed in e764cb83, issue #238), no cut is made when only singularBeta, below beta, was beaten, and the value returned is the bound that was tested.
+
+Out of scope: the negative extension. Not accepted and no strength claim.
+
+Refs #401 Phase: none
+---
+ .../chess/core/search/SearchSwitches.java     |  1 +
+ .../game/chess/core/search/Searcher.java      | 38 ++++++++-
+ .../game/chess/core/search/MultiCutTest.java  | 84 +++++++++++++++++++
+ .../core/search/SearchSwitchEffectTest.java   |  7 +-
+ .../search/SearchSwitchExclusivityTest.java   |  2 +
+ .../chess/core/search/SearchSwitchesTest.java |  4 +-
+ 6 files changed, 129 insertions(+), 7 deletions(-)
+ create mode 100644 engine-core/src/test/java/coeusyk/game/chess/core/search/MultiCutTest.java
+
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/SearchSwitches.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/SearchSwitches.java
+index e32f94fc..6815ea0a 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/SearchSwitches.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/SearchSwitches.java
+@@ -48,6 +48,7 @@ public final class SearchSwitches {
+         Q_DELTA("q_delta"),
+         Q_SEE("q_see"),
+         MATE_VERIFY("mate_verify"),
++        MULTICUT("multicut"),
+         PARTIAL_ROOT("partialroot");
+ 
+         private final String key;
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+index 6a1a1e97..ba3d12c7 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -233,6 +233,8 @@ public class Searcher {
+     private final boolean mateVerificationEnabled;
+     // Nodes of the last iteration that searched their skipped moves before they claimed to be mated.
+     private long mateVerifications;
++    private final boolean multiCutEnabled;
++    private long multiCuts;
+     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
+     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
+     // is fully functional standalone (tests, tuner) without any wiring.
+@@ -385,6 +387,7 @@ public class Searcher {
+         this.reverseFutilityEnabled = switches.on(SearchSwitches.Feature.RFP);
+         this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
+         this.mateVerificationEnabled = switches.on(SearchSwitches.Feature.MATE_VERIFY);
++        this.multiCutEnabled = switches.on(SearchSwitches.Feature.MULTICUT);
+     }
+ 
+     /**
+@@ -789,6 +792,7 @@ public class Searcher {
+         checkExtensionsApplied = 0;
+         matingThreatExtensionsApplied = 0;
+         singularExtensionsApplied = 0;
++        multiCuts = 0;
+         searchStartNanos = System.nanoTime();
+         transpositionTable.resetStats();
+         java.util.Arrays.fill(staticEvalStack, 0);
+@@ -1641,6 +1645,12 @@ public class Searcher {
+ 
+             if (singularity == SingularityResult.SINGULAR) {
+                 singularMoveToExtend = TranspositionTable.bestMoveOf(ttData);
++            } else if (moveCount > 1
++                    // With a second move to search, NOT_SINGULAR means that one reached singularBeta.
++                    && canMultiCut(board, effectiveDepth, TranspositionTable.scoreOf(ttData), alpha, beta)) {
++                // Nothing is stored or learned: the found move was searched to half the depth.
++                multiCuts++;
++                return singularBeta(TranspositionTable.scoreOf(ttData), effectiveDepth);
+             }
+         }
+ 
+@@ -2195,8 +2205,8 @@ public class Searcher {
+             return SingularityResult.NOT_SINGULAR;
+         }
+ 
+-        int singularAlpha = ttScore - getSingularMargin(depth);
+-        int singularBeta = singularAlpha + 1;
++        int singularBeta = singularBeta(ttScore, depth);
++        int singularAlpha = singularBeta - 1;
+         int reducedDepth = Math.max(1, depth / 2);
+ 
+         boolean searchedAlternative = false;
+@@ -2305,6 +2315,30 @@ public class Searcher {
+         return depth * singularMarginPerPly + singularExtensionMargin;
+     }
+ 
++    private int singularBeta(int ttScore, int depth) {
++        return ttScore - getSingularMargin(depth) + 1;
++    }
++
++    /**
++     * Multicut gate, asked after the singular search found an alternative at {@code singularBeta}. With the table move
++     * that is two moves at or above it, so a zero-window node whose beta is not above it fails high without its move
++     * loop. No table score in the tablebase or mate range, no such window, and not near the fifty-move rule, which the
++     * table key does not hold. Package-private so the guards can be tested one at a time.
++     */
++    boolean canMultiCut(Board board, int depth, int ttScore, int alpha, int beta) {
++        return multiCutEnabled
++                && beta - alpha == 1
++                && singularBeta(ttScore, depth) >= beta
++                && Math.abs(ttScore) < TB_WIN_SCORE - MAX_PLY
++                && !isTablebaseWindow(alpha, beta)
++                && !fiftyMoveSensitive(board.getHalfmoveClock(), depth);
++    }
++
++    /** Nodes of the last search that returned from the singular search by multicut. */
++    long multiCutsForTesting() {
++        return multiCuts;
++    }
++
+     private boolean shouldApplyPawnPromotionExtension(
+             Board board,
+             int move,
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/MultiCutTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/MultiCutTest.java
+new file mode 100644
+index 00000000..e813cfe0
+--- /dev/null
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/MultiCutTest.java
+@@ -0,0 +1,84 @@
++package coeusyk.game.chess.core.search;
++
++import coeusyk.game.chess.core.models.Board;
++import coeusyk.game.chess.core.models.Move;
++import coeusyk.game.chess.core.search.SearchSwitches.Feature;
++import org.junit.jupiter.api.Test;
++
++import java.lang.reflect.Method;
++import java.util.function.BooleanSupplier;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++/**
++ * The multicut of the singular search. A constant evaluation of 200 makes every searched move worth 200 to the side to
++ * move at the node, so the table move (stored score 200) and every alternative beat {@code singularBeta = 200 - 54 + 1}.
++ * A node that cuts returns 147, and a node that runs its move loop returns 200.
++ */
++class MultiCutTest {
++
++    private static final String POSITION = "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1";
++    private static final String NEAR_FIFTY = "4k3/8/8/8/8/8/4P3/4K3 w - - 95 80";
++    private static final int DEPTH = 8;
++    private static final int SCORE = 200;
++    private static final int SINGULAR_BETA = 147;
++    private static final int TT_MOVE = Move.of(52, 36, Move.FLAG_EP_TARGET);
++
++    @Test
++    void aZeroWindowNodeWithTwoMovesAboveBetaReturnsSingularBeta() throws Exception {
++        assertEquals(SINGULAR_BETA, searchNode(SearchSwitches.production(), 99, 100));
++    }
++
++    @Test
++    void theKeyOffRunsTheMoveLoop() throws Exception {
++        assertEquals(SCORE, searchNode(SearchSwitches.withOff(Feature.MULTICUT), 99, 100));
++    }
++
++    @Test
++    void aPrincipalVariationNodeRunsTheMoveLoop() throws Exception {
++        assertEquals(SCORE, searchNode(SearchSwitches.production(), 0, 100));
++    }
++
++    @Test
++    void aBetaAboveSingularBetaRunsTheMoveLoop() throws Exception {
++        assertEquals(SCORE, searchNode(SearchSwitches.production(), 159, 160));
++    }
++
++    @Test
++    void theGateNeedsEveryGuard() {
++        Searcher searcher = searcher(SearchSwitches.production());
++        Board board = new Board(POSITION);
++
++        assertTrue(searcher.canMultiCut(board, DEPTH, SCORE, 99, 100), "zero window below singularBeta");
++        assertTrue(searcher.canMultiCut(board, DEPTH, SCORE, SINGULAR_BETA - 1, SINGULAR_BETA), "beta at singularBeta");
++        assertFalse(searcher.canMultiCut(board, DEPTH, SCORE, SINGULAR_BETA, SINGULAR_BETA + 1), "beta above it");
++        assertFalse(searcher.canMultiCut(board, DEPTH, SCORE, 0, 100), "principal variation node");
++        assertFalse(searcher.canMultiCut(board, DEPTH, Searcher.MATE_SCORE - 9, 99, 100), "mate score in the table");
++        assertFalse(searcher.canMultiCut(board, DEPTH, SCORE, -99_700, -99_699), "tablebase range window");
++        assertFalse(searcher.canMultiCut(new Board(NEAR_FIFTY), DEPTH, SCORE, 99, 100), "near the fifty-move rule");
++        assertFalse(searcher(SearchSwitches.withOff(Feature.MULTICUT)).canMultiCut(board, DEPTH, SCORE, 99, 100), "key");
++    }
++
++    private static Searcher searcher(SearchSwitches switches) {
++        return new Searcher(false, false, false, false, false, false, switches);
++    }
++
++    /** alphaBeta at a node whose table entry is one ply too shallow to cut, deep enough for the singular search. */
++    private static int searchNode(SearchSwitches switches, int alpha, int beta) throws Exception {
++        Board board = new Board(POSITION);
++        board.setSearchMode(true);
++        Searcher searcher = searcher(switches);
++        searcher.setEvaluatorStrategy(position -> SCORE);
++        TranspositionTable table = new TranspositionTable(1);
++        table.store(board.getZobristHash(), TT_MOVE, DEPTH - 1, SCORE, TTBound.LOWER_BOUND);
++        searcher.setSharedTranspositionTable(table);
++
++        Method alphaBeta = Searcher.class.getDeclaredMethod("alphaBeta", Board.class, int.class, int.class, int.class,
++                int.class, BooleanSupplier.class, boolean.class, int.class, int.class, boolean.class);
++        alphaBeta.setAccessible(true);
++        return (int) alphaBeta.invoke(searcher, board, DEPTH, 0, alpha, beta, (BooleanSupplier) () -> false, false, 0,
++                0, false);
++    }
++}
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchEffectTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchEffectTest.java
+index 4a8f50c4..f31ceef0 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchEffectTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchEffectTest.java
+@@ -17,8 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
+  * keeps one. The searches are deterministic (one thread, fresh transposition table), so the comparison is exact.
+  *
+  * <p>The positions and depths are the ones where the production search was seen to use the feature: the third position
+- * of {@link NodeCountRegressionTest} at depth 8 for all keys but one, and at depth 10 for the singular extension,
+- * which needs depth 8 and a table hit to fire. The mate verification runs in few searches and has its own position (#495).
++ * of {@link NodeCountRegressionTest} at depth 8 for all keys but two, and at depth 10 for the singular extension and
++ * its multicut, which need depth 8 and a table hit to fire. The mate verification runs in few searches and has its own
++ * position (#495).
+  */
+ class SearchSwitchEffectTest {
+ 
+@@ -72,7 +73,7 @@ class SearchSwitchEffectTest {
+             if (f == Feature.PARTIAL_ROOT) {
+                 continue;
+             }
+-            boolean deep = f == Feature.SINGULAR;
++            boolean deep = f == Feature.SINGULAR || f == Feature.MULTICUT;
+             boolean mate = f == Feature.MATE_VERIFY;
+             Run base = deep ? productionDeep : mate ? productionMate : production;
+             Run off = mate ? search(SearchSwitches.withOff(f), MATE_POSITION, MATE_DEPTH)
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchExclusivityTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchExclusivityTest.java
+index c85e57c7..0bd1f15b 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchExclusivityTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchExclusivityTest.java
+@@ -64,6 +64,8 @@ class SearchSwitchExclusivityTest {
+         active.put(Feature.RFP, searcher.reverseFutilityScore(new Board(RFP_NODE), 5, 3, -1, 0, false, false, false, false,
+                 900) != Searcher.NO_REVERSE_FUTILITY_CUT);
+ 
++        active.put(Feature.MULTICUT, searcher.canMultiCut(new Board(RFP_NODE), 8, 200, 99, 100));
++
+         Board losing = new Board(LOSING_CAPTURE);
+         active.put(Feature.Q_SEE, !searcher.shouldIncludeInQuiescenceForTesting(losing, findMove(losing, 37, 20)));
+         return active;
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchesTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchesTest.java
+index 4d21d6d6..28b5300e 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchesTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchesTest.java
+@@ -159,7 +159,7 @@ class SearchSwitchesTest {
+     }
+ 
+     @Test
+-    void theFifteenAblationKeysAreTheSpecifiedOnes() {
++    void theSixteenAblationKeysAreTheSpecifiedOnes() {
+         StringBuilder keys = new StringBuilder();
+         for (Feature f : Feature.values()) {
+             if (f != Feature.PARTIAL_ROOT) {
+@@ -167,6 +167,6 @@ class SearchSwitchesTest {
+             }
+         }
+         assertEquals("nmp rfp razoring futility lmp lmr see_prune singular check_ext aspiration corr_hist quiet_hist "
+-                + "q_delta q_see mate_verify ", keys.toString());
++                + "q_delta q_see mate_verify multicut ", keys.toString());
+     }
+ }
+-- 
+2.43.0
+

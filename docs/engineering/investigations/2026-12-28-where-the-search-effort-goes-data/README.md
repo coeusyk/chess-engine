@@ -23,12 +23,17 @@ The scripts are kept to show how a table was made. They read the raw run artifac
 | `hybrid/` | Hybrid and neural search, from saved records | none | none |
 | `baselines/` | The simple routes to strength, from repository records and a simulation | none | none |
 | `architecture-judgement/` | One judgement of the three architecture studies above | none | none |
+| `probcut/` | ProbCut as one candidate | `lab/h1-probcut`, check on `lab/h1-probcut-verify` | 52182426182 (`21e341ab`, calls and audit failed on a field index), 52183047927 (`b30d6bd3`), 52184165494 (`398d23a4`), 52184243331 (`238323e6`); check: 52185613999 (failed in the lab script), 52186049258 |
+| `multicut/` | The multicut of the singular search | `lab/h2-multicut` | 52182345184 (`80a928a5`), 52182643210 (`9e8671af`) |
+| `clock/` | The base clock rule | `lab/g1-clock` | 52178906750 (`08a2036e`, failed in the parser), 52179420614 (`ad4f64e5`), 52182882292 (`f08c8502`), 52183502472 (`5ba0d27c`) |
 
 Run artifacts are kept by GitHub Actions for 14 days. The lab branches are temporary and are never merged.
 
+`probcut/candidate-d03b78c4.patch` and `multicut/candidate-8a6d852c.patch` are the two stopped candidates as `git format-patch` wrote them, on `22735a51`, with the address in the author line removed. `probcut/mates-and-margins.txt` is the printed output of `screen.py` and `margins.py`. In `clock/corrected-analysis.txt` the runner's warning lines, which held its file paths, were replaced by one note.
+
 ## Develop commits
 
-The lab branches compare with develop `63c497ad`. The study of candidates stopped on mate expectations used `22735a51`, whose search is the same.
+The lab branches compare with develop `63c497ad`. The studies of candidates stopped on mate expectations, of ProbCut, of the multicut and of the clock used `22735a51`, whose search is the same.
 
 ## Labels in the tables
 
@@ -46,3 +51,5 @@ The lab branches compare with develop `63c497ad`. The study of candidates stoppe
 | `lq`, `nt`, `ntall`, `t1` to `t4` | #588, #593, #593 without its node type condition, permutations of equally ordered moves |
 | `n16`, `n64`, `pst`, `off-<rule>`, `off-static4` | noise of that standard deviation on the static value, material and piece-square values only, one rule off, reverse futility, razoring, futility and null move off |
 | mate TSV columns | index, mate length, solved within that length, any mate, depth |
+| `pc200`, `pc320`, `lab`, `pure`, `laboff`, `pureoff` | ProbCut at margin 200 or 320, the instrumented and plain candidate builds with the key on and off |
+| `nocut`, `pvguard` | the two mutants of the multicut tests |

@@ -1,0 +1,24 @@
+SIG classical bench31: pureoff identical to base on 31 of 31
+SIG classical bench31: laboff identical to base on 31 of 31
+SIG classical bench31: lab identical to pure on 31 of 31
+SIG classical middle40: pureoff identical to base on 40 of 40
+SIG classical middle40: laboff identical to base on 40 of 40
+SIG classical middle40: lab identical to pure on 40 of 40
+SIG nnue bench31: pureoff identical to base on 31 of 31
+SIG nnue bench31: laboff identical to base on 31 of 31
+SIG nnue bench31: lab identical to pure on 31 of 31
+SIG nnue middle40: pureoff identical to base on 40 of 40
+SIG nnue middle40: laboff identical to base on 40 of 40
+SIG nnue middle40: lab identical to pure on 40 of 40
+CALLS classical pc200 bench31 | n 31 | gm (95%) (0.923, 0.792, 1.049) | total 0.885 | moves changed 6
+CALLS classical pc200 middle40 | n 40 | gm (95%) (0.953, 0.857, 1.063) | total 0.949 | moves changed 5
+CALLS classical pc200 all71 | n 71 | gm (95%) (0.94, 0.859, 1.023) | total 0.914 | moves changed 11
+CALLS classical pc320 bench31 | n 31 | gm (95%) (0.955, 0.838, 1.063) | total 0.896 | moves changed 5
+CALLS classical pc320 middle40 | n 40 | gm (95%) (1.001, 0.893, 1.119) | total 1.010 | moves changed 5
+CALLS classical pc320 all71 | n 71 | gm (95%) (0.981, 0.903, 1.063) | total 0.946 | moves changed 10
+CALLS nnue pc200 bench31 | n 31 | gm (95%) (0.941, 0.783, 1.094) | total 0.943 | moves changed 7
+CALLS nnue pc200 middle40 | n 40 | gm (95%) (0.81, 0.625, 1.013) | total 0.590 | moves changed 4
+CALLS nnue pc200 all71 | n 71 | gm (95%) (0.865, 0.735, 0.998) | total 0.735 | moves changed 11
+CALLS nnue pc320 bench31 | n 31 | gm (95%) (0.904, 0.809, 1.02) | total 0.922 | moves changed 5
+CALLS nnue pc320 middle40 | n 40 | gm (95%) (0.833, 0.705, 0.96) | total 0.634 | moves changed 12
+CALLS nnue pc320 all71 | n 71 | gm (95%) (0.863, 0.775, 0.95) | total 0.753 | moves changed 17

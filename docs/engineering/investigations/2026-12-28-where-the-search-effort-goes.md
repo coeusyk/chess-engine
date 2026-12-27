@@ -1,6 +1,6 @@
 # Where the search effort goes: the studies of 2026-12-28
 
-Date: 2026-12-28. Refs #401. Develop `63c497ad`, and for one study `22735a51`, whose search is the same. Ten studies of the search and of the routes to a stronger Vex, run while a registered match held the development host. **No game was played by any of them, and nothing here is a strength or speed claim.** Every engine number is a move, score, line, node count or call count of one thread at a fixed depth or limit, or a test result. No search code on develop is changed by this work. Data, preregistrations, checks and scripts: [2026-12-28-where-the-search-effort-goes-data](2026-12-28-where-the-search-effort-goes-data/README.md).
+Date: 2026-12-28. Refs #401. Develop `63c497ad`, and for four studies `22735a51`, whose search is the same. Thirteen studies of the search, of the clock and of the routes to a stronger Vex, run on GitHub Actions and from saved records. **No game was played by any of them, and nothing here is a strength or speed claim.** Every engine number is a move, score, line, node count or call count of one thread at a fixed depth or limit, or a test result. No search code on develop is changed by this work. Two candidates that were built and stopped are kept as patches. Data, preregistrations, checks and scripts: [2026-12-28-where-the-search-effort-goes-data](2026-12-28-where-the-search-effort-goes-data/README.md).
 
 ## Questions and short answers
 
@@ -14,12 +14,14 @@ Date: 2026-12-28. Refs #401. Develop `63c497ad`, and for one study `22735a51`, w
 | Were candidates stopped because mate search is expensive? | Only the two `go mate` time limit failures. The other recorded failures remain. |
 | What does the known mate screen measure? | Reported mates, which is mostly the cost of finishing and proving a mate. It is blind to cost on positions it solves, and a change of move order alone moves it. |
 | Is another architecture worth an experiment now? | No. |
+| Do ProbCut or a multicut of the singular search save work? | Not shown. Each was stopped by its own preregistered rule before a match. |
+| Is the base clock rule leaving strength behind? | Not shown either way. No simple rule passed the gate, and nothing was built. |
 
 ## Method
 
 ### The Actions lab
 
-The development host was playing a match and could run no engine, so engines ran on GitHub Actions from temporary `lab/**` branches that are never merged.
+The development host was playing a registered match for most of this work and could run no engine, so engines ran on GitHub Actions from temporary `lab/**` branches that are never merged.
 
 - A push to the branch starts `lab.yml`. The job builds the branch and develop as two jars, runs the study's script once per shard (at most 6 at once, 4 threads and 16 GB each, 120 minutes at most) and keeps the output for 14 days.
 - One engine source serves every arm. Each variation or instrument sits behind a switch or a patch, so an arm differs from develop in one thing.
@@ -29,11 +31,11 @@ The development host was playing a match and could run no engine, so engines ran
 
 ### Preregistration and checks
 
-Each study wrote its question, a rival explanation, the measure, the rule that would falsify it and the budget before its first run, and appended later changes. Several analyses were added after data were seen, and where that bears on a number it is said below. Seven studies then had an adversarial check of their own, which recomputed from the raw files and tried to break the result. The three architecture studies were judged together by one separate review.
+Each study wrote its question, a rival explanation, the measure, the rule that would falsify it and the budget before its first run, and appended later changes. Several analyses were added after data were seen, and where that bears on a number it is said below. Ten studies then had an adversarial check of their own, which recomputed from the raw files and tried to break the result. The three architecture studies were judged together by one separate review.
 
 The first reading of a study was often wrong in a way the check found. This record states the corrected reading, and the [table of corrections](#readings-the-checks-corrected) says what was first claimed. The studies also [departed from their preregistrations](#departures-from-the-preregistrations) in places.
 
-**Review of this record:** an independent review of commit `06266fe7` (Gemini Helium, high effort) recomputed eight central figures, all of which agreed, and returned two blocking, seven material and four minor findings. One correction round followed, with no second review. It added the stop and prune arms and the move order of #598's leaf extension arm to the mate cost section, Empyrean I to the candidates, the departures from the preregistrations and two data tables. It narrowed the wording on razoring off, on the aspiration and ordering oracles, on five rows of the falsification table, on the hybrid and baselines studies, on the third definition of a played mate, on the table size result and on the move order range.
+**Review of this record:** an independent review of commit `06266fe7` (Gemini Helium, high effort) recomputed eight central figures, all of which agreed, and returned two blocking, seven material and four minor findings. One correction round followed, with no second review. It added the stop and prune arms and the move order of #598's leaf extension arm to the mate cost section, Empyrean I to the candidates, the departures from the preregistrations and two data tables. It narrowed the wording on razoring off, on the aspiration and ordering oracles, on five rows of the falsification table, on the hybrid and baselines studies, on the third definition of a played mate, on the table size result and on the move order range. The sections on ProbCut, on the multicut and on the clock rule were added after that review and are not covered by it.
 
 ### Terms
 
@@ -198,6 +200,49 @@ Mates on 1,550 positions with the bound on both sides, against develop (gained, 
 
 The readings are for the node bound alone, not for the code of #598.
 
+## Two search rules stopped before a match
+
+Both were built as one candidate behind a switch on `22735a51`, with the stop rule written before the first run. With the switch off each gave develop's lines on the 31 bench and 40 middlegame positions with both evaluators. Neither has a branch of its own on the remote. The patches are in the data folder, and the commits are reachable through the lab branches. Neither played a game.
+
+### ProbCut (`d03b78c4`)
+
+A capture that keeps beta + 200 in quiescence and then in a search four plies shallower returns at once, outside the principal variation from depth 5.
+
+- **Stopped by its own rule, on the suites.** Three tests that expect a singular extension at depth 10 on one position fail, and they are none of the pins of the tree's shape the rule allows (node counts, best moves of `SearchRegressionTest`, lists of switch keys). The alternative margin of 320 fails the same three. The protocol page also allows only node counts and those best moves to be recaptured on a candidate branch.
+- A failing test stops at its first assertion, so the check ran the three with only the singular assertions removed (run 52186049258): the rest passed and one node count pin remained (margin 200 only; 320 was not run). **Whether a feature counter on a fixed position is a pin of the tree's shape is the owner's to decide.** That reading was not written down before the data.
+- **Singular extensions fell by 26 to 43 percent,** summed over each evaluator and position set, with fewer on 24 to 33 positions of each. The cause is inferred and not tested: probably indirect, because a ProbCut cut stores the node at `depth - 3`, one ply too shallow for the singular test of the next iteration.
+- **Calls to a fixed depth,** 71 positions: 0.940 [0.860, 1.024] with Classical, so no saving is shown. With Empyrean I 0.865 [0.732, 1.000]: the upper end is at 1 within bootstrap noise (3 of 12 seeds put it above), so it is borderline.
+- **Mates,** 1,550: moves played 6 lost and 1 gained with Classical (p 0.125), 3 and 0 with Empyrean I. Reported mates with Classical 14 lost and 3 gained (p 0.013), which the rule did not judge.
+- **Wrong cuts:** 0 of 1,816 audited with Classical and 0 of 1,799 with Empyrean I, against 6 of 1,835 and 2 of 1,840 for null move. The zero is close to automatic: a cut already needs a reduced search 200 above beta, and wrong means below beta. It shows no harm at these nodes and says little about how safe the rule is beside null move.
+- The time of the added exchange evaluations was not measured. The check read the code and found no defect.
+
+### Multicut of the singular search (`8a6d852c`)
+
+The singular search already looks for a second move. When it finds one and `singularBeta` is at or above beta, a node outside the principal variation returns `singularBeta` without its move loop. This is not the multicut of `13f82b7d` (2026-03-25), which returned beta whenever any other move reached `singularBeta`, with no condition between `singularBeta` and beta. That was unsound and `e764cb83` (2026-09-20, #238) removed it.
+
+- The condition holds in 18.4 and 17.3 percent of singular searches (Classical, Empyrean I) and the rule would cut in 13.1 and 12.6 percent.
+- **Stopped at its ceiling gate.** The move loops it would skip hold 1.30 [0.83, 1.82] and 0.93 [0.56, 1.44] percent of all calls, under the bar of 2 percent with at least one evaluator.
+- With the rule on, calls to a fixed depth were 0.960 [0.871, 1.035] and 0.871 [0.755, 0.977]. **The fall with Empyrean I is undecided and is not evidence for either side:** sign and rank tests added after the data do not separate it from no effect (p 0.28 and 0.12), a symmetric trim of the extremes keeps it, and no change without intent was run for comparison. The gate assumed that the saving is at most the skipped loops, which is not an upper bound, since a cut changes the table and what follows.
+- The criterion on calls was worded ambiguously. Read plainly it stops the candidate as well, since the Classical interval does not lie below 1.
+- Mates, the audit of cuts and the full suites were not run. The patch's own tests pass and fail under two mutants.
+
+## The base clock rule
+
+Could one simple soft limit rule replace the present one and gain? 3,000 positions from 2,000 games at 5+0.05 were searched once with each evaluator, every distinct move was priced by Stockfish, and a model over move number and clock compared rules. The gate was fixed before the runs: at least 5 Elo in the model on held-out positions with each evaluator, an interval above zero and the same sign across time controls and weightings.
+
+- **No simple rule passes, and nothing was built.** The best one (the form of Stockfish's rule, constant 1.4) gave +11.3 with Classical and +0.4 with Empyrean I in the model, and every constant tried from 0.8 to 2.0 has a case below zero. These are model figures and not strength.
+- **"Flat with Empyrean I" and "depends on the evaluator" do not hold.** The held-out curve for Empyrean I is degenerate: it makes a whole doubling of the time control worth 5 Elo, and even the best policy designed and judged on those positions reaches only +1.5. No rule could have passed for the network, so the gate had no power there.
+- **What stands is the stage profile,** which needs no fitted curve. Mean value of doubling the budget between 2,000 and 128,000 reported nodes, expected points x 1,000:
+
+| Moves after the book | 0-9 | 10-19 | 20-29 | 30-39 | 40-59 | 60 and more |
+|---|---|---|---|---|---|---|
+| Classical | 2.5 | 5.4 | 4.5 | 1.6 | 2.4 | 0.2 |
+| Empyrean I | 2.2 | 3.8 | 3.9 | 2.1 | 1.8 | 1.2 |
+
+A doubling is worth most at moves 10 to 29 after the book and least from move 60, by the point estimates. Moves 10 to 29 exceed moves 0 to 9 and 30 to 59 by 2.8 [1.4, 4.3] and 1.8 [0.6, 2.9]. Over 16,000 to 128,000 nodes, nearer to what 5+0.05 plays, the same contrast is 2.2 [0.3, 4.4] and 1.8 [-0.2, 3.6]. None of this shows that the present rule is the best one.
+
+The study built nothing and has no ledger row. A side observation of it, about time controls without an increment, is followed in [#601](https://github.com/coeusyk/chess-engine/issues/601).
+
 ## Other routes
 
 Three studies asked whether something other than more search features is worth an experiment. None played a game.
@@ -234,7 +279,16 @@ The judgement: **no architecture experiment is worth running now.**
 | The single position rule raised no false alarm in 43 | In one direction only. The other direction gives 1 of 43, and there is no true positive out of sample | labels swapped |
 | The `go mate` assertion fails a neutral change about 1 time in 40 to 1 in 6 | It can fail one, but the upper figure is not supported: on the interval the test limits, 1 of 24 orders was above 3 times | interval used by the test |
 
-Smaller ones: the late quiet study's best move changes could not be attributed to the removal; the table study's mate screen row for Empyrean I transposed lost and gained (14 lost, 23 gained); one claim about #494 (a root mate at depth 7 for 6) rests on its older record and was not measured on `22735a51`.
+| ProbCut's interval with Empyrean I lies below 1 (upper end 0.998) | It is at 1 within bootstrap noise: 0.9996 with 60,000 draws, above 1 for 3 of 12 seeds | more draws |
+| ProbCut meets every written criterion if a feature counter is a shape pin | That rested on assertions that had never run. The check ran them and they pass, for margin 200 | the assertions were run |
+| Singular extensions are lost because ProbCut returns before the singular search | Probably indirect, through the depth ProbCut stores. Not tested | code reading |
+| The multicut's criterion on calls would not have stopped it | The sentence is ambiguous, and read plainly it does | the preregistration re-read |
+| The multicut's fall in calls is a reshuffled tree more than a saving | Supported for Classical, undecided for Empyrean I | trimmed means and rank tests, added after the data |
+| The clock result is flat with Empyrean I and depends on the evaluator | **Refuted.** The gate had no power for the network | the held-out curve and a best policy on it |
+| The clock model's doubling is near the measured 123 Elo, so its scale is checked | Weak support: 123 is an average over much longer controls, and one Empyrean I half gives 5 | the source of the figure |
+| The clock reserve criterion holds | Its loss probability part was never evaluated as written. The gate does not change | the script's output |
+
+Smaller ones: the late quiet study's best move changes could not be attributed to the removal; the table study's mate screen row for Empyrean I transposed lost and gained (14 lost, 23 gained); one claim about #494 (a root mate at depth 7 for 6) rests on its older record and was not measured on `22735a51`; a failing null move test under ProbCut was listed as a node count pin and is a behaviour expectation, which fails at margin 200 only.
 
 ## Hypotheses and what their rules decided
 
@@ -254,6 +308,9 @@ Smaller ones: the late quiet study's best move changes could not be attributed t
 | The twelvefold `go mate` cost of #593 was one draw from a wide distribution | not falsified by its rule, since develop's own orders also exceed 3 times (3 of 25). The rival, that the slowdown is systematic on that position, is supported |
 | Candidates ending on mate expectations were stopped by mate cost | falsified by the written rule for #493 only. #494 and #587 keep depth and distance failures with the bound, #490 and the history reductions one item each |
 | A nonlinear model is needed to choose late quiet reductions | falsified, with trees that were badly fitted to a rare label |
+| ProbCut saves calls without losing mates or cutting wrongly | stopped by its own rule on the suites; a saving is not shown with Classical and is borderline with Empyrean I |
+| Returning on two moves above beta after the singular search saves calls | stopped at its ceiling gate; the fall with Empyrean I is undecided |
+| The base clock rule leaves strength that one simple rule recovers | its written falsifier is met (no simple rule passes), but the gate could not pass for Empyrean I, so this is not evidence that the present rule is best |
 
 ## Departures from the preregistrations
 
@@ -268,6 +325,10 @@ The preregistrations, with their addenda, are in the data folder.
 | blind spot | the first single position rule was rejected and replaced by one devised on the data that rejected it | yes |
 | candidates | a softer label than "rejected" was given to two candidates after the data | no |
 | redesign | more repeats were run than the one allowed | no, only the study's report says so |
+| ProbCut | a count of singular extensions was added after the first results | yes |
+| multicut | the patch's tests and two mutants were run after the gate had failed | yes |
+| clock | doublings were counted only where the search had covered them, after the first results were read | yes |
+| clock | depths the probes did not reach were treated as infinite, and the loss probability criterion was not evaluated as written | no |
 
 ## What has not been measured
 
@@ -281,6 +342,9 @@ The preregistrations, with their addenda, are in the data folder.
 - The reverse futility king guard on moves played and on the engine with the mate bounds.
 - Why #593 searches its failing position so much longer.
 - Evaluations per move of a public network on the host's GPU.
+- ProbCut: the time of its exchange evaluations, margin 320 with the singular assertions removed, and any form that keeps the singular extensions.
+- Multicut: mates, wrong cuts, the full suites, and how far a change without intent moves calls to a fixed depth, which is needed to judge 0.871.
+- Clock: the shape of value against time, above all with Empyrean I, and whether spending more at moves 5 to 30 and less after move 40 is better.
 
 ## What follows for the order of directions
 
@@ -289,9 +353,10 @@ The preregistrations, with their addenda, are in the data folder.
 - Direction 1 (quiet history) keeps its place. Ordering waste is large as a count and what a better order saves is uncertain. Recorded inputs make history the weakest useful predictor of a late quiet raise, on cold histories and counted in moves. Only the continuation history match can say what it is worth.
 - Direction 6 (reduction at expected cut nodes): the hold on #593 stands.
 - Direction 7 (table in quiescence): the read-only form saved no calls and its direct ceiling is 1 to 2 percent of calls. Any value would have to come from the deeper leaf values, which only a match shows.
+- Direction 8 (ProbCut) has had one attempt, stopped by its own rule before a match. The multicut is stopped at its gate. Neither result closes the direction or the mechanism.
 - Closed directions stay closed: #493, #587, table replacement, and the others listed in the ledger.
 - The mate bounds (#598) are a separate candidate. They change how cheaply mates are reported and `go mate`, and on moves chosen their effect is smaller than the reports suggest.
 - For the owner to know, with no change proposed: the loss of played mates that the study of candidates found for #493 is with Classical only, and #493 stays closed.
 - For measurement: quote calls and not reported nodes when a change's cost is described, report played mates beside reported ones (proposed in the protocol page, for the owner to decide), and judge a suite criterion on a CI run.
 
-Other work of the same period has its own records and is only linked: [#591](https://github.com/coeusyk/chess-engine/pull/591) (the answer after a fail high), [#597](https://github.com/coeusyk/chess-engine/pull/597) (a game longer than the history arrays), [#598](https://github.com/coeusyk/chess-engine/pull/598) (bounds from the mate distance) and [#599](https://github.com/coeusyk/chess-engine/pull/599) (quiet queen promotions).
+Other work of the same period has its own records and is only linked: [#601](https://github.com/coeusyk/chess-engine/issues/601) (running out of time without an increment), [#591](https://github.com/coeusyk/chess-engine/pull/591) (the answer after a fail high), [#597](https://github.com/coeusyk/chess-engine/pull/597) (a game longer than the history arrays), [#598](https://github.com/coeusyk/chess-engine/pull/598) (bounds from the mate distance) and [#599](https://github.com/coeusyk/chess-engine/pull/599) (quiet queen promotions).

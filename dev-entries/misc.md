@@ -700,7 +700,7 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 
 ### [2026-12-28] The studies of where the search effort goes are written into the repository (#401)
 
-**Built:** the record `docs/engineering/investigations/2026-12-28-where-the-search-effort-goes.md` with its data folder (preregistrations, independent checks, compact tables, analysis scripts, run ids), a short note, a proposal and three ledger rows in `docs/engineering/search-development.md`. No engine code changed and no game was played. The results existed only in a working folder outside the repository.
+**Built:** the record `docs/engineering/investigations/2026-12-28-where-the-search-effort-goes.md` with its data folder (preregistrations, independent checks, compact tables, analysis scripts, run ids), a short note, a proposal and five ledger rows in `docs/engineering/search-development.md`. No engine code changed and no game was played. The results existed only in a working folder outside the repository.
 
 **Decisions Made:**
 
@@ -717,5 +717,13 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 - Calls under a node that a memory which never forgets would cut: 3.0 to 3.5 percent at 1,000,000 calls, 4.2 to 6.2 at 5,000,000.
 - Known mates, 1,550 positions, Classical: develop reports 1,071 and plays a mating move in 1,508; with the node bound from the mate distance 1,291 and 1,528.
 - A change of move order alone: 16 to 27 reported mates lost and 12 to 27 gained on the 1,050 of the screen.
+
+**Three further studies were added to the same record:**
+
+- ProbCut (`d03b78c4`) was stopped before a match by its own rule: three assertions on a singular extension fail. A saving of calls is not shown with Classical (0.940 [0.860, 1.024]) and is borderline with Empyrean I (0.865 [0.732, 1.000]), and singular extensions fall by 26 to 43 percent. Its 0 wrong cuts are close to automatic.
+- A multicut of the singular search (`8a6d852c`) was stopped at its ceiling gate: the loops it would skip hold 1.30 and 0.93 percent of calls against a bar of 2.
+- No simple soft limit rule passed the gate of the clock study, and nothing was built. The gate had no power for Empyrean I. What stands is that a doubling of time is worth most at moves 10 to 29 after the book. Running out of time without an increment is followed in #601.
+
+The two candidates are kept as patches in the data folder, since a stopped candidate has no branch on the remote.
 
 **Review:** an independent review of `06266fe7` (Gemini Helium, high effort) agreed with eight recomputed figures and returned two blocking, seven material and four minor findings. One correction round followed: the mate cost section now shows three separate causes with the stop and prune arms, the candidate table carries Empyrean I (the loss of played mates of #493 is Classical only, and it stays closed), the falsification table says where a rule was not met, and the departures from the preregistrations are listed.

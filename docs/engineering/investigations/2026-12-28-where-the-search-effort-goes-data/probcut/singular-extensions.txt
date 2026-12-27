@@ -1,0 +1,4 @@
+SINGULAR classical bench31: extensions key off 2062, key on 1266 | positions with any: off 31, on 31 of 31 | fewer 24 more 5
+SINGULAR classical middle40: extensions key off 1478, key on 839 | positions with any: off 40, on 38 of 40 | fewer 33 more 6
+SINGULAR nnue bench31: extensions key off 1977, key on 1453 | positions with any: off 31, on 31 of 31 | fewer 25 more 4
+SINGULAR nnue middle40: extensions key off 1547, key on 1033 | positions with any: off 40, on 40 of 40 | fewer 32 more 6

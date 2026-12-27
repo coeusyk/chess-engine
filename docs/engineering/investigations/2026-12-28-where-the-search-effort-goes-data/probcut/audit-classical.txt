@@ -1,0 +1,68 @@
+5914 cuts to verify
+verified 5914 of 5914 (the rest ended without a score)
+RULE classical pc200: reached 551566 denied-by-table 297404 tried 141205 moves 146843 reduced-searches 133816 cuts 132274 | calls 81948687, in failed outermost tries 119847 (0.1%), in cutting ones 1688943 (2.1%)
+RULE classical pc200 depth 5: reached, denied, tried, moves, searches, cuts [260475, 133538, 64785, 67713, 60626, 60157]
+RULE classical pc200 depth 6: reached, denied, tried, moves, searches, cuts [141281, 75363, 36961, 38383, 35116, 34668]
+RULE classical pc200 depth 7: reached, denied, tried, moves, searches, cuts [75070, 41842, 20325, 21135, 19478, 19152]
+RULE classical pc200 depth 8: reached, denied, tried, moves, searches, cuts [41145, 23991, 11110, 11458, 10753, 10533]
+RULE classical pc200 depth 9: reached, denied, tried, moves, searches, cuts [19980, 12920, 4974, 5089, 4847, 4788]
+RULE classical pc200 depth 10: reached, denied, tried, moves, searches, cuts [9472, 6632, 2159, 2173, 2121, 2105]
+RULE classical pc200 depth 11: reached, denied, tried, moves, searches, cuts [3482, 2602, 763, 764, 749, 745]
+RULE classical pc200 depth 12: reached, denied, tried, moves, searches, cuts [656, 511, 128, 128, 126, 126]
+RULE classical pc200 depth 13: reached, denied, tried, moves, searches, cuts [5, 5, 0, 0, 0, 0]
+AUDIT classical pc200 against nmp: depth matched wrong-cut rate 0.000% against 0.498%, difference -0.498% [-1.005%, -0.102%]
+AUDIT classical pc200 against rfp: depth matched wrong-cut rate 0.000% against 0.000%, difference +0.000% [+0.000%, +0.000%]
+AUDITD classical pc200 probcut depth 5: audited 262 wrong 0 (0.0%), cuts in the run 60157
+AUDITD classical pc200 probcut depth 6: audited 262 wrong 0 (0.0%), cuts in the run 34668
+AUDITD classical pc200 probcut depth 7: audited 262 wrong 0 (0.0%), cuts in the run 19152
+AUDITD classical pc200 probcut depth 8: audited 262 wrong 0 (0.0%), cuts in the run 10533
+AUDITD classical pc200 probcut depth 9: audited 259 wrong 0 (0.0%), cuts in the run 4788
+AUDITD classical pc200 probcut depth 10: audited 246 wrong 0 (0.0%), cuts in the run 2105
+AUDITD classical pc200 probcut depth 11: audited 222 wrong 0 (0.0%), cuts in the run 745
+AUDITD classical pc200 probcut depth 12: audited 41 wrong 0 (0.0%), cuts in the run 126
+AUDITD classical pc200 nmp depth 5: audited 256 wrong 1 (0.4%), cuts in the run 85345
+AUDITD classical pc200 nmp depth 6: audited 256 wrong 2 (0.8%), cuts in the run 51232
+AUDITD classical pc200 nmp depth 7: audited 256 wrong 2 (0.8%), cuts in the run 69665
+AUDITD classical pc200 nmp depth 8: audited 256 wrong 0 (0.0%), cuts in the run 31916
+AUDITD classical pc200 nmp depth 9: audited 256 wrong 0 (0.0%), cuts in the run 15100
+AUDITD classical pc200 nmp depth 10: audited 256 wrong 0 (0.0%), cuts in the run 5535
+AUDITD classical pc200 nmp depth 11: audited 247 wrong 1 (0.4%), cuts in the run 2866
+AUDITD classical pc200 nmp depth 12: audited 52 wrong 0 (0.0%), cuts in the run 435
+AUDITD classical pc200 rfp depth 5: audited 260 wrong 0 (0.0%), cuts in the run 209765
+AUDITD classical pc200 rfp depth 6: audited 254 wrong 0 (0.0%), cuts in the run 83838
+GAP classical pc200 probcut: audited 1816 wrong 0 (mated 0), cp below beta at quartiles, 90% and max []
+GAP classical pc200 nmp: audited 1835 wrong 6 (mated 0), cp below beta at quartiles, 90% and max [3, 4, 10, 15, 21]
+GAP classical pc200 rfp: audited 514 wrong 0 (mated 0), cp below beta at quartiles, 90% and max []
+RULE classical pc320: reached 568774 denied-by-table 325367 tried 105220 moves 110417 reduced-searches 99003 cuts 97543 | calls 68715357, in failed outermost tries 94666 (0.1%), in cutting ones 1284904 (1.9%)
+RULE classical pc320 depth 5: reached, denied, tried, moves, searches, cuts [271022, 145990, 48585, 51140, 45050, 44646]
+RULE classical pc320 depth 6: reached, denied, tried, moves, searches, cuts [146978, 83732, 27337, 28701, 25658, 25234]
+RULE classical pc320 depth 7: reached, denied, tried, moves, searches, cuts [76807, 45840, 15565, 16439, 14882, 14510]
+RULE classical pc320 depth 8: reached, denied, tried, moves, searches, cuts [41527, 26396, 8039, 8351, 7816, 7617]
+RULE classical pc320 depth 9: reached, denied, tried, moves, searches, cuts [19636, 13581, 3660, 3736, 3587, 3534]
+RULE classical pc320 depth 10: reached, denied, tried, moves, searches, cuts [8861, 6663, 1422, 1432, 1398, 1393]
+RULE classical pc320 depth 11: reached, denied, tried, moves, searches, cuts [3316, 2657, 513, 519, 513, 510]
+RULE classical pc320 depth 12: reached, denied, tried, moves, searches, cuts [622, 503, 99, 99, 99, 99]
+RULE classical pc320 depth 13: reached, denied, tried, moves, searches, cuts [5, 5, 0, 0, 0, 0]
+AUDIT classical pc320 against nmp: depth matched wrong-cut rate 0.000% against 0.499%, difference -0.499% [-1.014%, -0.108%]
+AUDIT classical pc320 against rfp: depth matched wrong-cut rate 0.000% against 0.000%, difference +0.000% [+0.000%, +0.000%]
+AUDITD classical pc320 probcut depth 5: audited 262 wrong 0 (0.0%), cuts in the run 44646
+AUDITD classical pc320 probcut depth 6: audited 262 wrong 0 (0.0%), cuts in the run 25234
+AUDITD classical pc320 probcut depth 7: audited 260 wrong 0 (0.0%), cuts in the run 14510
+AUDITD classical pc320 probcut depth 8: audited 260 wrong 0 (0.0%), cuts in the run 7617
+AUDITD classical pc320 probcut depth 9: audited 252 wrong 0 (0.0%), cuts in the run 3534
+AUDITD classical pc320 probcut depth 10: audited 231 wrong 0 (0.0%), cuts in the run 1393
+AUDITD classical pc320 probcut depth 11: audited 185 wrong 0 (0.0%), cuts in the run 510
+AUDITD classical pc320 probcut depth 12: audited 37 wrong 0 (0.0%), cuts in the run 99
+AUDITD classical pc320 nmp depth 5: audited 256 wrong 1 (0.4%), cuts in the run 85345
+AUDITD classical pc320 nmp depth 6: audited 256 wrong 2 (0.8%), cuts in the run 51232
+AUDITD classical pc320 nmp depth 7: audited 256 wrong 2 (0.8%), cuts in the run 69665
+AUDITD classical pc320 nmp depth 8: audited 256 wrong 0 (0.0%), cuts in the run 31916
+AUDITD classical pc320 nmp depth 9: audited 256 wrong 0 (0.0%), cuts in the run 15100
+AUDITD classical pc320 nmp depth 10: audited 256 wrong 0 (0.0%), cuts in the run 5535
+AUDITD classical pc320 nmp depth 11: audited 247 wrong 1 (0.4%), cuts in the run 2866
+AUDITD classical pc320 nmp depth 12: audited 52 wrong 0 (0.0%), cuts in the run 435
+AUDITD classical pc320 rfp depth 5: audited 260 wrong 0 (0.0%), cuts in the run 209765
+AUDITD classical pc320 rfp depth 6: audited 254 wrong 0 (0.0%), cuts in the run 83838
+GAP classical pc320 probcut: audited 1749 wrong 0 (mated 0), cp below beta at quartiles, 90% and max []
+GAP classical pc320 nmp: audited 1835 wrong 6 (mated 0), cp below beta at quartiles, 90% and max [3, 4, 10, 15, 21]
+GAP classical pc320 rfp: audited 514 wrong 0 (mated 0), cp below beta at quartiles, 90% and max []

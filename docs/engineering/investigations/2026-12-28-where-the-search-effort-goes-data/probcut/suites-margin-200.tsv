@@ -1,0 +1,7 @@
+FAIL	suite	engine-core	NodeCountRegressionTest.nodeCountsAreStableForPhase21Pvs	failure	AssertionFailedError	Node count drifted for FEN[0]=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 — a search-shape change occurred. If intentional, re-capture golden values; otherwise this is a regression. ==> expected: <5536> but was: <5535>
+FAIL	suite	engine-core	SearchSwitchEffectTest.everyAblationKeyChangesTheSearch	failure	AssertionFailedError	expected: <true> but was: <false>
+FAIL	suite	engine-core	SearchSwitchEffectTest.productionSwitchesGiveTheSameTreeAsTheDefaultConstructor	failure	AssertionFailedError	expected: <9579> but was: <8620>
+FAIL	suite	engine-core	SearchSwitchExclusivityTest.everyObservableIsActiveInTheProductionSearch	failure	AssertionFailedError	singular observable must be active in production ==> expected: <true> but was: <false>
+FAIL	suite	engine-core	SearchSwitchExclusivityTest.eachKeySwitchesOffItsOwnFeatureAndNoOther	failure	AssertionFailedError	with only nmp off, the singular feature should be active ==> expected: <true> but was: <false>
+FAIL	suite	engine-core	SearcherTest.nullMovePruningReducesNodesOnQuietPosition	failure	AssertionFailedError	Expected null-move pruning to reduce searched nodes ==> expected: <true> but was: <false>
+TOTAL	suite	1272	skipped	15
