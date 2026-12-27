@@ -11,5 +11,8 @@ python3 - <<'PY'
 import json
 for ev in ("classical", "nnue"):
     a, b = (json.load(open(f"lab-out/sig-{ev}-{j}.json")) for j in ("base", "cand"))
+    assert all(x["lines"] == y["lines"] for x, y in zip(a, b)), ev
     print(ev, "identical positions", sum(x["lines"] == y["lines"] for x, y in zip(a, b)), "of", len(a), "nodes", sum(x["nodes"] for x in a), sum(y["nodes"] for y in b))
 PY
+for jar in base cand; do echo "== $jar"; python3 lab/bad_fen.py "lab-jars/$jar.jar" | tee "lab-out/bad-fen-$jar.txt"; done
+grep -q "failing cases 0 of" lab-out/bad-fen-cand.txt
