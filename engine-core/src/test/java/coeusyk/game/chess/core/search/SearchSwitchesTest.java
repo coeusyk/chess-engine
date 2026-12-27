@@ -167,6 +167,6 @@ class SearchSwitchesTest {
             }
         }
         assertEquals("nmp rfp razoring futility lmp lmr see_prune singular check_ext aspiration corr_hist quiet_hist "
-                + "cont_hist q_delta q_see ", keys.toString());
+                + "cont_hist q_delta q_see mate_verify ", keys.toString());
     }
 }

@@ -1,0 +1,1 @@
+ADV counters ab=40493567 skipnodes=983683 events=89 fut=59 see=55 guard=off

@@ -1,0 +1,42 @@
+import chess, json, sys, glob, os
+def check(b, node, r, stats):
+    """node at attacker-to-move if 'm' in node, defender-to-move if 'all' in node; r = attacker moves left"""
+    if 'm' in node:
+        m = chess.Move.from_uci(node['m']); assert m in b.legal_moves, ('illegal', node['m'])
+        assert r >= 1
+        b.push(m); check(b, node['c'], r - 1, stats); b.pop(); return
+    if 'leaf' in node:
+        assert node['leaf'] == 'mate' and b.is_checkmate(), ('bad leaf', node, b.fen()); stats['leaves'] += 1; return
+    given = {x['m'] for x in node['all']}; legal = {m.uci() for m in b.legal_moves}
+    assert given == legal, ('defender moves differ', b.fen(), legal - given, given - legal)
+    assert not b.is_stalemate()
+    for x in node['all']:
+        b.push(chess.Move.from_uci(x['m'])); check(b, x['c'], r, stats); b.pop()
+    stats['and'] += 1
+def brute(b, n):
+    """exact: can the side to move force mate in <= n of its moves? (no transposition table, all replies)"""
+    for m in b.legal_moves:
+        b.push(m)
+        if b.is_checkmate(): b.pop(); return m
+        ok = False
+        if n > 1 and not b.is_stalemate():
+            ok = True
+            for r in list(b.legal_moves):
+                b.push(r); w = brute(b, n - 1); b.pop()
+                if w is None: ok = False; break
+        b.pop()
+        if ok: return m
+    return None
+rows = [l.rstrip('\n').split('\t') for l in open('gate.tsv')]
+for i, fen, n in rows:
+    n = int(n); b = chess.Board(fen)
+    stats = {'leaves': 0, 'and': 0}
+    path = f'trees/{i}.json'
+    if os.path.exists(path):
+        t = json.load(open(path)); check(b, t, n, stats); ver = 'tree OK: first move %s, %d defender nodes, %d mate leaves' % (t['m'], stats['and'], stats['leaves'])
+    else: ver = 'no tree'
+    print(i, 'n', n, '| valid position', b.is_valid(), '|', ver)
+    for k in range(1, n + 1):
+        m = brute(b, k)
+        if m: print('    brute force (python-chess, all replies): mate in', k, 'first move', m.uci()); break
+    else: print('    brute force: NO mate in', n)

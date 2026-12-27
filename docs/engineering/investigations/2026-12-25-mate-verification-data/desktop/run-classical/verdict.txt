@@ -1,0 +1,6 @@
+pairs 500
+score 0.484
+elo -11.1217
+se 8.2675
+threshold -13.6001
+verdict PASS

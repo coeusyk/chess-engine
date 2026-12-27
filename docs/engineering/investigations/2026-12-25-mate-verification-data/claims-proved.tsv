@@ -1,0 +1,28 @@
+claims	evaluator	kind	plies	verdict	distinct claims
+correction, four runs	classical	mated	2	TRUE	486469
+correction, four runs	classical	mated	4	TRUE	79951
+correction, four runs	classical	mated	6	TRUE	15667
+correction, four runs	classical	mates	1	TRUE	3073085
+correction, four runs	classical	mates	3	TRUE	556152
+correction, four runs	classical	mates	5	TRUE	85439
+develop, unsupported claims of the mixed run	classical	mated	2	FALSE	39
+develop, unsupported claims of the mixed run	classical	mated	2	TRUE	8
+develop, unsupported claims of the mixed run	classical	mated	4	FALSE	9
+develop, unsupported claims of the mixed run	classical	mated	4	TRUE	2
+develop, unsupported claims of the mixed run	classical	mated	6	FALSE	1
+develop, unsupported claims of the mixed run	classical	mated	6	TRUE	6
+develop, unsupported claims of the mixed run	classical	mated	8	TRUE	5
+correction, four runs	empyrean-1	mated	2	TRUE	531098
+correction, four runs	empyrean-1	mated	4	TRUE	103258
+correction, four runs	empyrean-1	mated	6	TRUE	20879
+correction, four runs	empyrean-1	mates	1	TRUE	3124445
+correction, four runs	empyrean-1	mates	3	TRUE	611862
+correction, four runs	empyrean-1	mates	5	TRUE	110122
+develop, unsupported claims of the mixed run	empyrean-1	mated	2	FALSE	110
+develop, unsupported claims of the mixed run	empyrean-1	mated	2	TRUE	23
+develop, unsupported claims of the mixed run	empyrean-1	mated	4	FALSE	17
+develop, unsupported claims of the mixed run	empyrean-1	mated	4	TRUE	5
+develop, unsupported claims of the mixed run	empyrean-1	mated	6	TRUE	11
+develop, unsupported claims of the mixed run	empyrean-1	mated	8	TRUE	7
+mates-670	classical	mates	7	FALSE	1
+mates-670	classical	mates	9	TRUE	1

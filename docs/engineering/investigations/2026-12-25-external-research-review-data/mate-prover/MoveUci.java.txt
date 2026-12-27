@@ -1,0 +1,8 @@
+import coeusyk.game.chess.core.models.*;
+public final class MoveUci {
+    static String sq(int s) { return "" + (char) ('a' + s % 8) + (8 - s / 8); }
+    public static String of(int m) {
+        String p = switch (Move.flag(m)) { case Move.FLAG_PROMO_Q -> "q"; case Move.FLAG_PROMO_R -> "r"; case Move.FLAG_PROMO_B -> "b"; case Move.FLAG_PROMO_N -> "n"; default -> ""; };
+        return sq(Move.from(m)) + sq(Move.to(m)) + p;
+    }
+}

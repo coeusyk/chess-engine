@@ -1,0 +1,15 @@
+{
+  "command": "pwsh.exe",
+  "started": true,
+  "started_utc": "2026-12-25T15:03:46Z",
+  "finished_utc": "2026-12-25T15:44:45Z",
+  "exit_code": 0,
+  "samples": 79,
+  "host_cpu_mean_pct": 39.518,
+  "host_cpu_max_pct": 48.647,
+  "host_ram_free_min_mib": 8510.0,
+  "vm_mem_available_min_mib": 9696.8,
+  "vm_swap_used_max_kb": 28,
+  "pswpin_delta": 0,
+  "pswpout_delta": 0
+}

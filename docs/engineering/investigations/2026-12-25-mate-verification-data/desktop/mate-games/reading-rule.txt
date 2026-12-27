@@ -1,0 +1,16 @@
+Reading rule for the five games of the Empyrean I screen that ended in a mate on the board, all won by develop.
+Written on 2026-12-25 before the games were opened and before any search.
+
+Positions: in each game the last ten positions with the corrected build to move, given to the engine as the opening position and the moves played.
+Searches: both jars of the match, 300,000 and 1,000,000 nodes, Hash 16, Empyrean I, one thread, ucinewgame before each position.
+Scores are read from the side to move. A losing mate is below every centipawn score.
+
+Candidate finding: a position, at either budget, where all three hold.
+  1. The correction reports no losing mate and either develop reports one, or the correction's score is at least 100 centipawns above develop's.
+  2. The correction's search plays the move that was played in the game, which was lost by mate.
+  3. Develop's search plays a different move.
+
+Confirmed finding: a candidate where, after the two moves, a search of 3,000,000 nodes by the develop jar for the opponent reports a mate after the correction's move and none after develop's.
+A candidate that is not confirmed is listed as such. Every candidate and every confirmed finding is reported, whatever it says about the correction.
+
+What this cannot decide: the searches start from an empty table and empty histories, the games did not, and the games searched fewer nodes per move.

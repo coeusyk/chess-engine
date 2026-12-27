@@ -1,0 +1,17 @@
+evaluator	kind	side	reads	at_plus_32	at_minus_32
+classical	endgame	white	6376172	2870872	675223
+classical	endgame	black	6033562	2797749	558037
+classical	middlegame	white	7937617	4654791	233010
+classical	middlegame	black	7542031	4497512	209329
+classical	opening	white	5898776	2398707	86792
+classical	opening	black	9070686	3098324	285481
+classical	tactical	white	801516	447909	123677
+classical	tactical	black	1286026	343607	440234
+empyrean	endgame	white	7770880	3293412	1254512
+empyrean	endgame	black	7224180	3085544	1154595
+empyrean	middlegame	white	8501253	4254964	435133
+empyrean	middlegame	black	8501481	4397243	405234
+empyrean	opening	white	5624857	1391505	237413
+empyrean	opening	black	8305690	1536749	797052
+empyrean	tactical	white	727300	318570	204209
+empyrean	tactical	black	1221382	236009	560876

@@ -38,4 +38,23 @@ class FenLegalityValidationTest {
     void rejectsFenWithPawnOnBackRank() {
         assertFalse(Board.isLegalFen("4k3/8/8/8/8/8/8/P3K3 w - - 0 1"));
     }
+
+    @Test
+    void rejectsFenWithAnEnPassantSquareOffItsRank() {
+        assertFalse(Board.isLegalFen("8/pP6/8/8/8/8/k7/4K3 w - a8 0 1"));
+        assertFalse(Board.isLegalFen("4k3/K7/8/8/8/8/Pp6/8 b - a1 0 1"));
+    }
+
+    @Test
+    void rejectsFenWithAnOccupiedEnPassantSquare() {
+        assertFalse(Board.isLegalFen("k7/8/3K4/3pP3/8/8/8/8 w - d6 0 1"));
+    }
+
+    @Test
+    void acceptsFenWithAnEnPassantSquare() {
+        assertTrue(Board.isLegalFen("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1"));
+        assertTrue(Board.isLegalFen("4k3/8/8/8/3Pp3/8/8/4K3 b - d3 0 1"));
+        // No pawn to capture: no en passant move is generated, so the position is still searchable.
+        assertTrue(Board.isLegalFen("4k3/8/8/3P4/8/8/8/4K3 w - e6 0 1"));
+    }
 }

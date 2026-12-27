@@ -1,0 +1,11 @@
+Bench, 31 positions, depth 13, nodes. Guard switch of the published evidence patch: off, strict (conservative), noclaim (alpha returned)
+classical off 4393349
+classical strict 4668230
+classical noclaim 4306893
+empyrean-1 off 4511289
+empyrean-1 strict 4865861
+empyrean-1 noclaim 5220550
+
+Sources on the bench, diagnostic build
+classical sources 24 in 7 of 31 positions, root claims 0
+empyrean-1 sources 69 in 8 of 31 positions, root claims 0

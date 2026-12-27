@@ -1,0 +1,110 @@
+import coeusyk.game.chess.core.models.*;
+import coeusyk.game.chess.core.movegen.*;
+import java.nio.file.*;
+import java.util.*;
+/** Depth limited proof number search for "mate in n". Every reply of the defender is tried, so a proof is a theorem, and a finished
+ *  refutation is one too ("no mate in n"). Work unit: moves made. Input id \t fen \t n. Output id, n proved (0 none), makes at the proof, largest n refuted, makes. */
+public final class Prover {
+    static final int INF = 1 << 28, B = 20;
+    static final long[] K = new long[1 << B];
+    static final int[] PN = new int[1 << B], DN = new int[1 << B];
+    static long makes, limit;
+    static long key(Board b, int r) { long h = (b.getZobristHash() ^ (r * 0x9E3779B97F4A7C15L)) * 0xD6E8FEB86659FD93L; h ^= h >>> 32; return h == 0 ? 1 : h; }
+    static int slot(long k) { int i = (int) (k >>> 40) & ((1 << B) - 1); for (int t = 0; t < 8; t++) { int j = (i + t) & ((1 << B) - 1); if (K[j] == k) return j; } return -1; }
+    static void put(long k, int p, int d) {
+        int i = (int) (k >>> 40) & ((1 << B) - 1), f = i;
+        for (int t = 0; t < 8; t++) { int j = (i + t) & ((1 << B) - 1); if (K[j] == k || K[j] == 0) { f = j; break; } if (PN[j] != 0 && DN[j] != 0) f = j; }
+        K[f] = k; PN[f] = p; DN[f] = d;
+    }
+    static final int[][] pool = new int[64][256];
+    /** attacker to move when or; r plies left. thresholds tp, td. Leaves pn, dn in the table. */
+    static void search(Board b, boolean or, int r, int ply, int tp, int td) {
+        long me = key(b, r);
+        int[] mv = pool[ply];
+        int n = MovesGenerator.generate(b, mv);
+        if (or && (r <= 0 || n == 0)) { put(me, INF, 0); return; }
+        if (!or && n == 0) { if (b.isActiveColorInCheck()) put(me, 0, INF); else put(me, INF, 0); return; }
+        if (!or && r <= 0) { put(me, INF, 0); return; }
+        long[] ck = new long[n];
+        int[] ip = new int[n], id = new int[n];
+        for (int i = 0; i < n; i++) {
+            b.makeMove(mv[i]); makes++;
+            ck[i] = key(b, r - 1);
+            int s = slot(ck[i]);
+            if (s >= 0) { ip[i] = PN[s]; id[i] = DN[s]; }
+            else if (or) {
+                boolean chk = b.isActiveColorInCheck();
+                if (r == 1 && !chk) { ip[i] = INF; id[i] = 0; }
+                else {
+                    int m = MovesGenerator.generate(b, pool[ply + 1]);
+                    if (m == 0) { ip[i] = chk ? 0 : INF; id[i] = chk ? INF : 0; }
+                    else if (r == 1) { ip[i] = INF; id[i] = 0; }
+                    else { ip[i] = m + (chk ? 0 : 2); id[i] = 1; }
+                }
+            } else { ip[i] = 1; id[i] = 1; }
+            b.unmakeMove();
+            if (or && ip[i] == 0) { put(ck[i], 0, INF); put(me, 0, INF); return; }
+        }
+        while (true) {
+            long sum = 0; int best = INF, second = INF, bi = -1;
+            for (int i = 0; i < n; i++) {
+                int s = slot(ck[i]);
+                if (s >= 0) { ip[i] = PN[s]; id[i] = DN[s]; }
+                int a = or ? ip[i] : id[i], c = or ? id[i] : ip[i];
+                sum += c;
+                if (a < best) { second = best; best = a; bi = i; } else if (a < second) second = a;
+            }
+            int S = (int) Math.min(INF, sum), p = or ? best : S, d = or ? S : best;
+            if (p >= tp || d >= td || p == 0 || d == 0 || makes > limit) { put(me, p, d); return; }
+            int ctp, ctd;
+            if (or) { ctp = Math.min(tp, second >= INF ? INF : second + 1 + second / 4); ctd = Math.min(INF, td - d + id[bi]); }
+            else { ctd = Math.min(td, second >= INF ? INF : second + 1 + second / 4); ctp = Math.min(INF, tp - p + ip[bi]); }
+            b.makeMove(mv[bi]); makes++;
+            search(b, !or, r - 1, ply + 1, ctp, ctd);
+            b.unmakeMove();
+            int s = slot(ck[bi]);
+            if (s < 0) { put(me, p, d); return; }
+        }
+    }
+
+    static String uci(int m){ return MoveUci.of(m); }
+    static boolean ensure(Board b, boolean or, int r, int ply){
+        long k = key(b, r); int s = slot(k);
+        if (s >= 0 && PN[s] == 0) return true;
+        long save = limit; limit = Long.MAX_VALUE / 4; search(b, or, r, ply, INF, INF); limit = save;
+        s = slot(key(b, r)); return s >= 0 && PN[s] == 0;
+    }
+    static String tree(Board b, boolean or, int r, int ply){
+        int[] mv = new int[256]; int n = MovesGenerator.generate(b, mv);
+        if (!or && n == 0) return "{\"leaf\":\"mate\"}";
+        if (or) {
+            for (int i = 0; i < n; i++) { b.makeMove(mv[i]); long ck = key(b, r-1); int s = slot(ck); boolean pr = s >= 0 && PN[s] == 0; String t = pr ? tree(b, false, r-1, ply+1) : null; b.unmakeMove(); if (pr) return "{\"m\":\""+uci(mv[i])+"\",\"c\":"+t+"}"; }
+            for (int i = 0; i < n; i++) { b.makeMove(mv[i]); boolean pr = ensure(b, false, r-1, ply+1); String t = pr ? tree(b, false, r-1, ply+1) : null; b.unmakeMove(); if (pr) return "{\"m\":\""+uci(mv[i])+"\",\"c\":"+t+"}"; }
+            return "{\"leaf\":\"UNPROVED_OR\"}";
+        }
+        StringBuilder sb = new StringBuilder("{\"all\":[");
+        for (int i = 0; i < n; i++) { b.makeMove(mv[i]); boolean pr = ensure(b, true, r-1, ply+1); String t = pr ? tree(b, true, r-1, ply+1) : "{\"leaf\":\"UNPROVED_AND\"}"; b.unmakeMove(); if (i>0) sb.append(','); sb.append("{\"m\":\""+uci(mv[i])+"\",\"c\":"+t+"}"); }
+        return sb.append("]}").toString();
+    }
+    public static void main(String[] a) throws Exception {
+        long budget = Long.parseLong(a[1]);
+        long tot = 0;
+        for (String l : Files.readAllLines(Path.of(a[0]))) {
+            String[] f = l.split("\t");
+            Board b = new Board(f[1]);
+            b.setSearchMode(true);
+            Arrays.fill(K, 0);
+            makes = 0; limit = budget;
+            int proved = 0, refuted = 0;
+            for (int n = 1; n <= Integer.parseInt(f[2]) && makes < limit; n++) {
+                search(b, true, 2 * n - 1, 0, INF, INF);
+                int s = slot(key(b, 2 * n - 1));
+                if (s >= 0 && PN[s] == 0) { proved = n; break; }
+                if (s >= 0 && DN[s] == 0) refuted = n; else break;
+            }
+            tot += makes;
+            System.out.println(f[0] + "\t" + f[2] + "\t" + proved + "\t" + refuted + "\t" + makes); if (System.getProperty("tree") != null && proved > 0) { long m0 = makes; java.nio.file.Files.writeString(java.nio.file.Path.of(System.getProperty("tree") + "/" + f[0] + ".json"), tree(b, true, 2*proved-1, 0)); makes = m0; }
+        }
+        System.err.println("makes " + tot);
+    }
+}

@@ -20,6 +20,28 @@ These game counts are planning approximations, not predictions. They assume the 
 
 Games to a decision for the bounds [0, 5]: about 47,600 / |theta - 2.5|. A change that is truly worth 0 or 5 Elo takes about 19,000 games (12.7 hours). At -2 Elo it is about 10,600, at +8 about 8,700, at +10 about 6,400, at +15 about 3,800 and at +21 about 2,600. A change with a small true effect, in either direction, usually does not finish inside any reasonable budget. That is the problem a budget has to plan for.
 
+## What binds a change
+
+Adopted by the owner on 2026-12-26. It applies to changes registered after that. Earlier registrations keep their criteria. The mate verification correction (PR #584) is the case at hand: it failed the gate that its own registration required, and it was accepted by an explicit owner exception under that registration. Its result stays a FAIL and is no pass under this section.
+
+| Change | Question | Evidence | What binds | Who decides |
+|---|---|---|---|---|
+| Tree-preserving optimization | Same tree, is it faster? | kind 1 | equivalence, and the time to depth gate with its limits unchanged | the gate, then the owner's merge |
+| Tree-changing search improvement | Is it stronger at equal time? | kind 4 or 5, `search-development.md` | the match and the tactical defects. Time to depth is advisory | the owner approves each match and the merge |
+| Correctness correction | Is the defect real, is the correction right, and is there no large loss at equal time? | stated invariant, reproduction, failing test, all suites, cost, and kind 2, or kind 3 when the rewiring is large. No match only when the equivalence of kind 1 is established | the definition below, the tests and the rule of the match. Time to depth is advisory and has to be explained | the owner decides the class, the match, a material cost and the merge |
+| Production resource limits, for all three | Does a user still get what they need? | start time, memory and its growth, allocation in the search, time losses, thread behaviour, and for a network its registered node rate | the limits in force that stand for a real need in use, such as those of section 3 of the [network qualification](../superpowers/plans/2026-12-23-h512-s8a-production-qualification.md), whatever happens to the tree. Node rate between two builds stays a diagnostic | only the owner makes an exception |
+| Release | Is it stronger than the last release, and does it run within its resources? | the games against the last release in `search-development.md`, and the resource limits of the row above | those two. Time to a fixed depth against the last release is measured and reported | the owner releases |
+
+A change of the evaluator, the table or time handling that alters the tree and is no correction keeps the binding gate, as `performance-regression-gates.md` says, and gets its match by the kinds below.
+
+**A correctness correction** restores a rule of chess, the truth of a reported score or line, the protocol, or a stated contract of the code, for example that every reported line consists of legal moves. It comes with a reproduction of the violation and a test that fails without the change, and it changes nothing else about how the engine plays. A change to a margin, a reduction, an ordering rule, a time decision, a pruning or extension condition, table replacement or storage, or an evaluation or history update filter is an improvement unless it restores one of those four. The owner decides the class before any time or match is measured, it is not changed after a result, and in doubt it is an improvement.
+
+**Time to a fixed depth does not outrank strength at equal time.** That holds at a release too: the sum of what accepted improvements and corrections cost at a fixed depth is reported and does not block by itself. Tree-preserving changes pass the gate on their own.
+
+**The cost of a correction** is measured with both evaluators and explained: which positions, how much is tree size and how much is cost per node. Cost that a better implementation would avoid is removed. An increase above the failure limit of the gate (5 percent) with either evaluator is material. It does not reject the correction. Where the match is a screen of kind 2, it is the 2,000-game one with that evaluator, and the owner's decision has to name the figure, the part of it that stays unexplained included. A passed screen never proves non-regression.
+
+Nothing here changes a limit for tree-preserving changes or the production screening of network candidates.
+
 ## The four kinds of test
 
 **1. Behavior-preserving performance check.** The search visits the same nodes and returns the same moves and scores: allocation removal, cheaper bookkeeping, caching, a faster encoding of the same evaluation. There is no strength question, so no games. Evidence: the deterministic 31 position depth 13 bench gives the identical node count, the node count pins and `SearchRegressionTest` pass unchanged, and the paired native time to depth gate in `docs/engineering/performance-regression-gates.md` shows no slowdown and the speedup that is claimed (relative NPS comparisons are allowed on qualified WSL2 as diagnostics, the gate is native Windows only). Budget about 30 minutes. If the node count changes at all, the change is not in this class.
@@ -88,7 +110,7 @@ A match without a stated kind counts as production-directed. A candidate that ha
 
 ## Queue order
 
-Candidates wait in order of expected Elo times probability of being real, divided by the host hours their kind needs. Correctness fixes go first, since they are cheap and are not strength questions. The order of the search directions and the ledger of earlier candidates are in `docs/engineering/search-development.md`. An order is a proposal, and nothing in it launches a match.
+Candidates wait in order of expected Elo times probability of being real, divided by the host hours their kind needs. Correctness corrections go first, since their match asks nothing about a gain. The order of the search directions and the ledger of earlier candidates are in `docs/engineering/search-development.md`. An order is a proposal, and nothing in it launches a match.
 
 ## What this does not settle
 

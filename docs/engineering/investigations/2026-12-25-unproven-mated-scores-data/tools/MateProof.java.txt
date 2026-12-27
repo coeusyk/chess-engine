@@ -1,0 +1,44 @@
+import coeusyk.game.chess.core.models.Board;
+import coeusyk.game.chess.core.movegen.MovesGenerator;
+import java.nio.file.*; import java.util.*; import java.util.stream.*;
+
+/** stdin-free: MateProof in.tsv > out   each row "fen TAB mated|mates TAB plies": exhaustive over all legal moves, no evaluation, no search code */
+public class MateProof {
+    static boolean mated(Board b, int plies) {
+        int[] m = new int[256]; int n = MovesGenerator.generate(b, m);
+        if (n == 0) return b.isActiveColorInCheck();
+        if (plies < 2) return false;
+        for (int i = 0; i < n; i++) { b.makeMove(m[i]); boolean ok = mates(b, plies - 1); b.unmakeMove(); if (!ok) return false; }
+        return true;
+    }
+    static boolean mates(Board b, int plies) {
+        if (plies < 1) return false;
+        int[] m = new int[256]; int n = MovesGenerator.generate(b, m);
+        for (int pass = 0; pass < 2; pass++) for (int i = 0; i < n; i++) {
+            b.makeMove(m[i]); boolean check = b.isActiveColorInCheck();
+            boolean ok = (pass == 0) == check && (check || plies > 1) && mated(b, plies - 1);
+            b.unmakeMove(); if (ok) return true;
+        }
+        return false;
+    }
+    static String saving(Board b, int plies) {
+        int[] m = new int[256]; int n = MovesGenerator.generate(b, m); StringBuilder s = new StringBuilder();
+        for (int i = 0; i < n; i++) { b.makeMove(m[i]); boolean ok = mates(b, plies - 1); b.unmakeMove();
+            if (!ok) s.append(s.length() > 0 ? " " : "").append(uci(m[i])); }
+        return s.toString();
+    }
+    static String uci(int x) {
+        int f = coeusyk.game.chess.core.models.Move.from(x), t = coeusyk.game.chess.core.models.Move.to(x);
+        String r = coeusyk.game.chess.core.models.Move.reactionOf(x);
+        return "" + (char)('a'+f%8) + (8-f/8) + (char)('a'+t%8) + (8-t/8) + (r != null && r.startsWith("promote-") ? r.substring(8) : "");
+    }
+    public static void main(String[] a) throws Exception {
+        List<String> in = Files.readAllLines(Path.of(a[0])); int max = Integer.parseInt(a[1]);
+        in.parallelStream().map(l -> { String[] p = l.split("\t"); int k = Integer.parseInt(p[2]);
+            if (k > max) return l + "\tUNCHECKED\t-";
+            Board b = new Board(p[0]); b.setSearchMode(true);
+            if (p[1].equals("mates")) return l + "\t" + (mates(b, k) ? "TRUE" : "FALSE") + "\t-";
+            boolean t = mated(b, k); return l + "\t" + (t ? "TRUE" : "FALSE") + "\t" + (t ? "-" : saving(b, k)); })
+          .collect(Collectors.toList()).forEach(System.out::println);
+    }
+}

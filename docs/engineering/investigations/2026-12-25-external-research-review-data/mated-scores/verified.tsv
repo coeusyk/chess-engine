@@ -1,0 +1,71 @@
+verdict	mated_in	times_logged	ply	depth	score	alpha	futility_skips	losing_capture_skips	fen	defences
+FALSE	1	1	8	2	-99990	-305	15	0	6k1/1b3p1p/1p4p1/1P6/P7/2b5/4rPPP/2R3K1 w - - 0 22	Kh1(quiet) Kf1(quiet) Rf1(quiet) Rd1(quiet) Rb1(quiet) Ra1(quiet) a5(quiet) h3(quiet) g3(quiet) f3(quiet) h4(quiet) g4(quiet) f4(quiet)
+FALSE	1	1	7	2	-99991	191	23	1	8/1q4nk/3p2pp/2pN1p2/8/2Q5/1B3PPP/6K1 b - - 0 31	Kh8(quiet) Kg8(quiet) Qf7(quiet) Qe7(quiet) Qd7(quiet) Qc7(quiet) Qa7(quiet) Qxb2(capture) h5(quiet) g5(quiet) f4(quiet) c4(quiet)
+FALSE	1	1	7	2	-99991	191	19	0	6k1/5qn1/3p2pp/2pN1p2/8/2Q5/1B3PPP/6K1 b - - 0 31	Kh8(quiet) Kf8(quiet) Kh7(quiet) Qf8(quiet) Qe7(quiet) Qd7(quiet) Qc7(quiet) Qb7(quiet) Qa7(quiet) Qf6(quiet) h5(quiet) g5(quiet) f4(quiet) c4(quiet)
+FALSE	1	2	7	2	-99991	191	21	0	6k1/5qnp/3p4/2pN1pp1/8/2Q5/1B3PPP/6K1 b - - 0 31	Kh8(quiet) Kf8(quiet) Qf8(quiet) Qe7(quiet) Qd7(quiet) Qc7(quiet) Qb7(quiet) Qa7(quiet) Qg6(quiet) Qf6(quiet) h6(quiet) g4(quiet) f4(quiet) c4(quiet) h5(quiet)
+FALSE	1	1	7	2	-99991	186	19	0	6k1/5qnp/3p2p1/2pN1p2/8/2Q5/1B3PPP/6K1 b - - 0 31	Kh8(quiet) Kf8(quiet) Qf8(quiet) Qe7(quiet) Qd7(quiet) Qc7(quiet) Qb7(quiet) Qa7(quiet) Qf6(quiet) h6(quiet) g5(quiet) f4(quiet) c4(quiet) h5(quiet)
+FALSE	1	2	7	2	-99991	186	23	1	8/1q4nk/3p2p1/2pN1p1p/8/2Q5/1B3PPP/6K1 b - - 0 31	Kh8(quiet) Kg8(quiet) Kh6(quiet) Qf7(quiet) Qe7(quiet) Qd7(quiet) Qc7(quiet) Qa7(quiet) Qxb2(capture) g5(quiet) h4(quiet) f4(quiet) c4(quiet)
+FALSE	1	2	7	2	-99991	186	24	1	6k1/1q4n1/3p4/2pN1ppp/8/2Q5/1B3PPP/6K1 b - - 0 31	Kh8(quiet) Kf8(quiet) Kh7(quiet) Kf7(quiet) Ne8(quiet) Ne6(quiet) Qf7(quiet) Qe7(quiet) Qd7(quiet) Qc7(quiet) Qa7(quiet) Qxb2(capture) h4(quiet) g4(quiet) f4(quiet) c4(quiet)
+FALSE	1	1	7	2	-99991	186	19	0	8/5qnk/3p2p1/2pN1p1p/8/2Q5/1B3PPP/6K1 b - - 0 31	Kh8(quiet) Kg8(quiet) Kh6(quiet) Qg8(quiet) Qf8(quiet) Qe7(quiet) Qd7(quiet) Qc7(quiet) Qb7(quiet) Qa7(quiet) Qf6(quiet) g5(quiet) h4(quiet) f4(quiet) c4(quiet)
+FALSE	1	1	7	2	-99991	181	25	1	6k1/1q4n1/3p2pp/2pN1p2/8/2Q5/1B3PPP/6K1 b - - 0 31	Kh8(quiet) Kf8(quiet) Kh7(quiet) Kf7(quiet) Ne8(quiet) Ne6(quiet) Nh5(quiet) Qf7(quiet) Qe7(quiet) Qd7(quiet) Qc7(quiet) Qa7(quiet) Qxb2(capture) h5(quiet) g5(quiet) f4(quiet) c4(quiet)
+FALSE	1	1	7	1	-99991	9	48	3	r1bq1rk1/5p1p/p1n5/1pbnP1N1/2N2P2/8/PPQBB1PP/R4R1K b - - 2 13	Re8(quiet) Qxg5(capture) Bf5(quiet) Nf6(quiet) f5(quiet)
+FALSE	1	1	7	1	-99991	-99991	0	2	1rb2r1k/pp1Nb1p1/2pp2Q1/6Np/3P3P/4P1P1/PP3P2/R1B1K2R b KQ - 0 14	Bxg5(capture)
+TRUE	1	1	5	2	-99993	-99993	0	2	r1bq1r1k/pp2b1p1/2pp2Q1/6NN/7P/2p1P1P1/PP3P2/R1B1K2R b KQ - 0 13	
+TRUE	1	1	5	2	-99993	-99993	0	2	r1bq1r1k/pp2b1p1/2p3Q1/3p2NN/3p3P/2P1P1P1/PP3P2/R1B1K2R b KQ - 0 13	
+FALSE	1	1	9	2	-99989	-61	23	1	1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42	Nh5(quiet) Nf5(quiet) Ne4(quiet) Nh1(quiet) Nf1(quiet) Qf3(quiet) Qh2(quiet) Qf1(quiet) Nc3(quiet) Rxc6(capture) Rc5(quiet) Rc4(quiet) Rc3(quiet) Rc2(quiet) Rf1(quiet) Re1(quiet) Rd1(quiet) Rb1(quiet) Ra1(quiet) g6(quiet) f5(quiet) b4(quiet)
+FALSE	1	1	8	1	-99990	-99946	0	1	6k1/6P1/4KP1R/8/8/4P2p/6r1/8 b - - 0 62	Rxg7(capture)
+FALSE	1	1	9	2	-99989	-23	21	0	r2q1rk1/5pb1/2np1Rp1/p1p1p1N1/P3P1BQ/2PP4/3B2PP/R5K1 b - - 0 18	Re8(quiet) Bh6(quiet)
+FALSE	1	1	9	2	-99989	-23	26	0	r4rk1/2q1npb1/3p1Rp1/p1p1p1N1/P3P1BQ/2PP4/3B2PP/R5K1 b - - 0 18	Rfe8(quiet) Rfd8(quiet) Rfc8(quiet) Rfb8(quiet) Bh6(quiet)
+FALSE	1	1	7	2	-99991	186	27	0	7k/1pp3pp/pb6/2q5/4rPP1/P2p3P/R2B3K/4Q3 w - - 0 29	Kg3(quiet) Kg2(quiet) Kh1(quiet) Ba5(quiet) Bb4(quiet) Be3(quiet) Bc3(quiet) Bc1(quiet) Rc2(quiet) Rb2(quiet) Ra1(quiet) Qg3(quiet) Qe3(quiet) Qf2(quiet) Qh1(quiet) Qf1(quiet) Qd1(quiet) Qc1(quiet) Qb1(quiet) Qa1(quiet) g5(quiet) f5(quiet) h4(quiet) a4(quiet)
+FALSE	1	2	9	2	-99989	-252	19	1	8/3q2pk/6p1/p2B4/2P3P1/3p3K/P6Q/R7 b - - 0 26	Kh6(quiet) Qd8(quiet) Qf7(quiet) Qe7(quiet) Qc7(quiet) Qe6(quiet) Qd6(quiet) Qf5(quiet) Qxd5(capture) g5(quiet)
+FALSE	1	1	9	2	-99989	-252	20	1	2q5/6pk/6p1/p2B4/2P3P1/3p3K/P6Q/R7 b - - 0 26	Qd8(quiet) Qb8(quiet) Qc7(quiet) Qe6(quiet) Qf5(quiet) Kh6(quiet) g5(quiet)
+FALSE	1	2	9	2	-99989	-340	20	1	2q5/6pk/6p1/p2BQ3/2P3P1/3p3K/P6R/8 b - - 0 26	Qd8(quiet) Qe6(quiet) Qf5(quiet) g5(quiet)
+FALSE	1	2	9	2	-99989	-340	19	1	8/3q2pk/6p1/p2BQ3/2P3P1/3p3K/P6R/8 b - - 0 26	Qd8(quiet) Qf7(quiet) Qe7(quiet) Qe6(quiet) Qf5(quiet) Qxd5(capture) g5(quiet)
+FALSE	1	1	8	2	-99990	-310	14	0	6k1/1p6/4pnPK/p1b5/r7/1P6/8/7R w - - 0 37	Kg5(quiet) Rh5(quiet) Rh4(quiet) Rh3(quiet) Rg1(quiet) Rf1(quiet) Re1(quiet) g7(quiet)
+TRUE	1	1	11	1	-99987	-694	14	0	8/8/8/3p3p/2pPb3/1R2K1k1/3B4/5q2 w - - 0 49	
+FALSE	1	1	9	1	-99989	-207	13	0	8/2r2k1p/6p1/p7/3PpB2/4P3/1p3PPP/6K1 w - - 0 43	Kf1(quiet) h3(quiet) g3(quiet) f3(quiet) h4(quiet) g4(quiet)
+FALSE	1	1	11	1	-99987	-606	9	0	8/2b3k1/3P2p1/p5p1/4p3/1r2P3/5PPP/6K1 w - - 0 44	Kf1(quiet) h3(quiet) g3(quiet) f3(quiet) h4(quiet) g4(quiet) f4(quiet)
+FALSE	1	1	9	1	-99989	-634	19	0	1r6/6kp/4B1p1/p7/3Ppb2/4P3/1p3PPP/6K1 w - - 0 43	Bg4(quiet) Bc4(quiet) Bb3(quiet) Ba2(quiet) Kf1(quiet) g3(quiet) f3(quiet) g4(quiet)
+FALSE	1	1	7	2	-99991	-399	13	0	8/6k1/p1b3pp/P7/1P1Pp3/4r1b1/6P1/2R3K1 w - - 0 49	Kh1(quiet) Kf1(quiet) Rf1(quiet) Rd1(quiet) Rb1(quiet) Ra1(quiet) d5(quiet) b5(quiet)
+FALSE	1	1	11	1	-99987	-319	14	0	8/6k1/P1bb2pp/1p6/3P4/4p3/4p1P1/2R3K1 w - - 0 51	Kh1(quiet) Rf1(quiet) Re1(quiet) Rb1(quiet) Ra1(quiet) a7(quiet) d5(quiet) g3(quiet) g4(quiet)
+FALSE	1	1	9	1	-99989	-342	15	2	2r2k2/3P4/1pB1bK2/8/P4P1p/7P/3R2P1/8 b - - 0 56	Kg8(quiet) Rd8(quiet) Rb8(quiet) Ra8(quiet) Bf7(quiet) Bxd7(capture) Bf5(quiet) Bg4(quiet) Bxh3(capture) b5(quiet)
+FALSE	1	1	5	1	-99993	-99991	0	1	8/7k/3P2p1/r6p/1r5P/6p1/R4bP1/7K w - - 0 46	Rxf2(capture)
+TRUE	1	1	7	1	-99991	-99991	0	1	8/1P1r3k/6p1/7p/1r5P/6p1/3p1bP1/3R3K w - - 1 47	
+FALSE	1	1	9	1	-99989	-611	10	0	8/3r3k/1b4p1/7p/7P/6p1/3p2P1/1R5K w - - 0 48	Rg1(quiet) Rf1(quiet) Rd1(quiet) Ra1(quiet)
+FALSE	1	2	7	2	-99991	-195	22	2	4q3/1br1B2k/p5R1/1p2N2p/2p1P3/2P2Q1P/6P1/7K b - - 0 36	Qf8(quiet) Qxg6(capture)
+FALSE	1	1	7	2	-99991	-195	21	2	4q3/1br1B2k/p5R1/1p2N3/2p1P2p/2P2Q1P/6P1/7K b - - 0 36	Qf8(quiet) Qxg6(capture)
+FALSE	1	1	7	2	-99991	-195	23	2	4q3/1br1B2k/6R1/pp2N2p/2p1P3/2P2Q1P/6P1/7K b - - 0 36	Qf8(quiet) Qxg6(capture)
+TRUE	1	1	5	2	-99993	-99993	0	1	8/7k/3p4/2pP2p1/2P1bq1P/2B1p2K/5rp1/6R1 w - - 0 48	
+TRUE	1	1	5	2	-99993	-99993	0	1	8/7k/3p4/2pP3p/2P1bqPP/2B1p2K/5rp1/4R3 w - - 0 48	
+FALSE	1	1	6	2	-99992	-129	26	2	6k1/5pp1/1p1Nq2p/nP3b2/P1p5/2Q1P2P/1B3PP1/3B2K1 b - - 0 26	Kf8(quiet) Qg6(quiet) Qf6(quiet) Qe5(quiet) f6(quiet)
+FALSE	1	1	6	1	-99992	-518	12	0	8/8/3p2k1/3P2p1/1pPb4/6P1/1r3p2/3R3K w - - 0 42	Kh2(quiet) Kg2(quiet) Rd2(quiet) Rf1(quiet) Rc1(quiet) Rb1(quiet) Ra1(quiet) c5(quiet) g4(quiet)
+FALSE	1	1	6	1	-99992	-493	11	0	8/8/3p2k1/3P2p1/1pPb4/3R2P1/1r3p2/7K w - - 0 42	Rf3(quiet) Rd2(quiet) Rd1(quiet) Kh2(quiet) Kg2(quiet)
+TRUE	1	1	6	2	-99992	-391	7	0	3r4/2k4p/7p/K7/1Rbp1p1P/2b5/PP4P1/8 w - - 0 36	
+TRUE	1	4	14	2	-99984	-393	9	0	8/8/3r3R/p7/2kp1p1P/Kb6/1P4P1/4b3 w - - 0 40	
+FALSE	1	1	4	2	-99994	306	17	1	6k1/1p4p1/2b4p/p2pB3/3P4/4bBP1/1P5P/7K w - - 0 33	Bb8(quiet) Bxg7(capture) Bc7(quiet) Bf6(quiet) Bd6(quiet) Bf4(quiet) Bh5(quiet) Bg4(quiet) Be4(quiet) Bg2(quiet) Be2(quiet) Bd1(quiet) Kg2(quiet) g4(quiet) h3(quiet) b3(quiet) h4(quiet) b4(quiet)
+FALSE	1	1	7	1	-99991	-34	22	1	7k/8/p2q3p/3Pp3/2P1r3/8/5bP1/R1Q4K w - - 0 46	Qg5(quiet) Qf4(quiet) Qe3(quiet) Qc3(quiet) Qa3(quiet) Qg1(quiet) Ra3(quiet) g3(quiet) g4(quiet)
+FALSE	1	1	8	2	-99990	-580	14	0	5r2/2R4R/pp2pk2/3p1p1p/1PN2P2/P5P1/K6P/8 b - - 0 40	Rh8(quiet) Rg8(quiet) Rf7(quiet) Kg6(quiet)
+FALSE	1	1	11	1	-99987	-435	4	0	8/1pp5/3P4/7P/K1k5/8/8/1r6 w - - 0 43	Ka3(quiet)
+FALSE	2	1	10	2	-99986	-212	24	2	8/6nk/1Qbp2pp/2p2p2/8/3q4/1B3PPP/6K1 w - - 0 33	Qa6(quiet) Qb5(quiet) Qb3(quiet) h3(quiet) f3(quiet) h4(quiet)
+TRUE	2	1	6	1	-99990	-99944	0	4	r5k1/1p1n4/2p3pp/pPPp1pqP/P2N1n2/3B1P2/1BQ1rP1K/R3R3 w - - 5 30	
+FALSE	2	1	11	1	-99985	-606	12	0	Br6/7p/6pk/b7/3Pp3/4P3/1p3PPP/6K1 w - - 2 44	h3(quiet) g3(quiet) h4(quiet) g4(quiet)
+FALSE	2	1	7	2	-99989	186	18	0	4r1k1/5ppp/1p6/8/2P1Q3/p5PP/3R2K1/8 b - - 0 40	Kf8(quiet) Rf8(quiet) Rc8(quiet) Rb8(quiet) h6(quiet) g6(quiet) h5(quiet) g5(quiet)
+FALSE	2	1	7	2	-99989	209	18	0	4r1k1/5ppp/1p6/3R4/2P1Q3/p5PP/5K2/8 b - - 0 40	Kf8(quiet) Rf8(quiet) Rc8(quiet) Rb8(quiet) Ra8(quiet) h6(quiet) g6(quiet) h5(quiet) g5(quiet)
+FALSE	2	1	9	2	-99987	201	18	0	4r1k1/5ppp/8/2pR4/4Q3/p5PP/6K1/8 b - - 0 41	Kf8(quiet) Rf8(quiet) Rc8(quiet) Rb8(quiet) Ra8(quiet) h6(quiet) g6(quiet) h5(quiet) g5(quiet)
+FALSE	2	1	7	2	-99989	201	18	0	4r1k1/5ppp/1p6/3R4/2P1Q3/p5PP/6K1/8 b - - 0 40	Kf8(quiet) Rf8(quiet) Rc8(quiet) Rb8(quiet) Ra8(quiet) h6(quiet) g6(quiet) h5(quiet) g5(quiet)
+FALSE	2	1	9	2	-99987	201	18	0	4r1k1/5ppp/8/1Rp5/4Q3/p5PP/6K1/8 b - - 0 41	Kf8(quiet) Rf8(quiet) Rd8(quiet) Rc8(quiet) h6(quiet) g6(quiet) h5(quiet) g5(quiet)
+FALSE	2	1	5	1	-99991	-611	17	0	8/3r3k/1b4p1/r6p/1R5P/6p1/3p2P1/1R5K w - - 0 46	Rf4(quiet) Re4(quiet) Rd4(quiet) Rg1(quiet) Rf1(quiet) Rd1(quiet)
+FALSE	2	10	5	1	-99991	-99946	0	2	4q3/1br1b2k/p5R1/1p2N2p/2p1P2p/2P4P/4Q1P1/7K b - - 1 35	Qxg6(capture)
+TRUE	2	1	11	2	-99985	-595	7	0	5n1k/3Q2pp/1p6/4B3/1p6/8/P4K2/2R5 b - - 0 48	
+UNCHECKED	3	1	8	2	-99986	-73	26	1	5rk1/1p4b1/p2p2pp/P1pP4/RnP1r3/8/1q3PPP/3QRBK1 w - - 0 20	
+UNCHECKED	3	1	7	1	-99987	-99938	0	1	r5k1/4RrP1/p3p2Q/P3Pp2/5P2/4P1R1/1Pp2P2/2K5 b - - 0 31	
+UNCHECKED	3	1	7	1	-99987	-99946	0	1	4R1rk/4RP2/1p1p3p/p1pP4/PPP5/6P1/2B2bK1/8 b - - 0 43	
+UNCHECKED	3	1	7	1	-99987	-99946	0	1	4R1rk/4RP2/1p1p3p/p1pP4/P1P3P1/1P6/2B2bK1/8 b - - 0 43	
+UNCHECKED	3	1	7	1	-99987	-99946	0	1	4R1rk/4RP2/1p1p3p/p1pP4/P1P1B3/1P4P1/5bK1/8 b - - 0 43	
+UNCHECKED	3	1	7	1	-99987	-99946	0	1	4R1rk/4RP2/1p1p3p/p1pP4/P1P5/1P1B2P1/5bK1/8 b - - 0 43	
+UNCHECKED	3	1	7	1	-99987	-99946	0	1	4R1rk/4RP2/1p1p3p/p1pP4/P1P5/1P4P1/5bK1/1B6 b - - 0 43	
+UNCHECKED	4	1	5	2	-99987	-99946	0	2	4Rrrk/4R3/1p1p2Pp/p1pP4/PPP5/6P1/2B2bK1/8 b - - 1 42	
+UNCHECKED	4	1	5	2	-99987	-99946	0	1	4Rrrk/4R3/1p1p2Pp/p1pP4/P1P3P1/1P6/2B2bK1/8 b - - 1 42	
+UNCHECKED	4	1	5	2	-99987	-99946	0	2	4Rrrk/4R3/1p1p2Pp/p1pP4/P1P1B3/1P4P1/5bK1/8 b - - 1 42	
+UNCHECKED	4	1	5	2	-99987	-99946	0	2	4Rrrk/4R3/1p1p2Pp/p1pP4/P1P5/1P1B2P1/5bK1/8 b - - 1 42	
+UNCHECKED	4	1	5	2	-99987	-99946	0	2	4Rrrk/4R3/1p1p2Pp/p1pP4/P1P5/1P4P1/5bK1/1B6 b - - 1 42	

@@ -1,0 +1,50 @@
+metric=wdl N=1500 arms loaded=35
+change              E  flip     delta       se      z | z@100k  z@30k |   early  middle     end
+-- historical
+H1 RFP          +51.5  0.23  -0.00447  0.00147  -3.04 |  -2.11  -2.73 | -0.0056 -0.0092 -0.0009
+H2 LMP          +30.7  0.28  +0.00146  0.00148  +0.98 |  +1.77  -0.17 | +0.0012 +0.0058 -0.0012
+H3 #377         -25.8  0.24  -0.00048  0.00151  -0.32 |  -0.95  +0.52 | +0.0052 -0.0060 +0.0007
+H4 #386         -24.4  0.15  -0.00031  0.00121  -0.26 |  +0.30  -0.65 | +0.0027 -0.0016 -0.0008
+H5 #490         +22.3  0.08  +0.00123  0.00082  +1.50 |  +2.04  -0.20 | +0.0007 +0.0005 +0.0020
+H6 hist         +21.3  0.20  +0.00166  0.00115  +1.44 |  +2.06  -0.10 | +0.0016 +0.0038 +0.0003
+H7 #475         +16.2  0.20  +0.00095  0.00121  +0.78 |  +1.58  -0.58 | -0.0024 +0.0034 +0.0008
+H8 shelter      +13.9  0.18  -0.00051  0.00126  -0.41 |  -1.11  +0.58 | +0.0012 -0.0036 +0.0008
+H10 PVcut       +11.7  0.11  +0.00008  0.00071  +0.11 |  +0.39  -0.56 | +0.0005 -0.0011 +0.0006
+H11 preCLOP     -12.5  0.30  +0.00010  0.00172  +0.06 |  +0.23  -0.15 | -0.0026 -0.0001 +0.0014
+H12 #470         -7.1  0.01  -0.00045  0.00040  -1.13 |  -1.21  -0.96 | -0.0022 +0.0000 +0.0000
+H15 #469         -3.9  0.03  +0.00017  0.00027  +0.65 |  +1.43  -0.42 | +0.0000 +0.0006 -0.0000
+H16 capord       -1.8  0.01  -0.00080  0.00045  -1.76 |  -1.57  -0.95 | +0.0005 -0.0011 -0.0012
+H17 #468         +0.6  0.25  +0.00183  0.00137  +1.33 |  +0.45  +1.76 | +0.0029 +0.0012 +0.0018
+H19 SPSA         +3.1  0.21  +0.00171  0.00125  +1.37 |  +1.69  +0.33 | -0.0003 +0.0026 +0.0020
+-- control
+dbl 2x         +123.0  0.14  +0.00292  0.00105  +2.78 |  +0.72  +2.76 | +0.0092 +0.0008 +0.0016
+half 0.5x      -123.0  0.18  -0.00331  0.00110  -3.02 |  -3.58  -0.16 | -0.0018 -0.0057 -0.0024
+Empyrean       +312.0  0.49  +0.01057  0.00214  +4.94 |  +3.33  +4.88 | +0.0136 +0.0170 +0.0052
+-- placebo
+tempo16          +0.0  0.27  +0.00053  0.00157  +0.33 |  +0.20  +0.34 | +0.0042 -0.0020 +0.0006
+tempo18          +0.0  0.27  +0.00392  0.00136  +2.88 |  +1.36  +3.14 | +0.0093 +0.0013 +0.0033
+rfp79            +0.0  0.24  +0.00176  0.00138  +1.28 |  +0.59  +1.49 | +0.0034 -0.0016 +0.0033
+rfp81            +0.0  0.27  +0.00155  0.00139  +1.12 |  +0.97  +0.75 | +0.0013 +0.0035 +0.0004
+lmr169           +0.0  0.05  +0.00019  0.00045  +0.42 |  +0.43  -1.18 | +0.0009 -0.0004 +0.0002
+lmr171           +0.0  0.01  -0.00025  0.00018  -1.36 |  -1.36  +0.00 | +0.0000 -0.0008 +0.0000
+H9 root order b1: identical moves 285/300, identical depth+nodes 247/300
+H9 root order b2: identical moves 299/300, identical depth+nodes 298/300
+
+== pre-registered tests
+pooled sign-aligned statistic over 9 changes: mean +0.00011 se 0.00042 z_T +0.27
+confident wrong signs (|E|>=12, result excludes 0): ['H1 RFP']
+detected |E|>=20: 0 of 6: []
+Spearman rho over 15 historical changes: +0.21 (position bootstrap 95% -0.33 to +0.48)
+placebo |z|>=1.96: 1 of 12; SD of combined placebo z 1.39; combined placebo z: [0.33, 2.88, 1.28, 1.12, 0.42, -1.36]
+calibration(central): per-doubling signal 0.00312; SE per pair   47.9 Elo at N=1500; k=   1856; positions per game     43; N for 5 Elo SE    137775
+calibration(low): per-doubling signal 0.00194; SE per pair   77.0 Elo at N=1500; k=   2982; positions per game    110; N for 5 Elo SE    355598
+calibration(high): per-doubling signal 0.00436; SE per pair   34.2 Elo at N=1500; k=   1326; positions per game     22; N for 5 Elo SE     70280
+historical slope (panel delta per game Elo) -1.268e-05 (95% -4.250e-05 to +1.854e-05); doubling slope +2.534e-05
+  median pair SE with first   500 positions 0.00186  (x sqrt(N) = 0.0415)
+  median pair SE with first  1000 positions 0.00155  (x sqrt(N) = 0.0490)
+  median pair SE with first  1500 positions 0.00121  (x sqrt(N) = 0.0470)
+
+== baseline: match rate with the best graded move (both budgets)
+historical H1 RFP:-1.76 H2 LMP:+2.34 H3 #377:-0.86 H4 #386:-0.31 H5 #490:+0.12 H6 hist:+1.65 H7 #475:-0.40 H8 shelter:-0.64 H10 PVcut:-0.11 H11 preCLOP:-0.73 H12 #470:-0.58 H15 #469:+1.04 H16 capord:+0.63 H17 #468:-0.92 H19 SPSA:-0.33
+control dbl 2x:+2.15 half 0.5x:-3.51 Empyrean:+4.39
+placebo tempo16:+0.37 tempo18:+1.83 rfp79:-0.89 rfp81:+0.96 lmr169:-0.19 lmr171:-1.00

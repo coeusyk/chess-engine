@@ -1,0 +1,89 @@
+positions 962 disputes 435 halves 461 501
+Vex 256k equals saved B256 in 962
+
+Gain over the network's own move, win probability per position, 95% bootstrap
+  network 400 (comparator) (0 switched)                sf19 +0.0000 [+0.0000, +0.0000] | sf11 +0.0000 [+0.0000, +0.0000] | sf12 +0.0000 [+0.0000, +0.0000]
+  Vex 256k base (435 switched)                         sf19 -0.0104 [-0.0136, -0.0073] | sf11 -0.0080 [-0.0112, -0.0048] | sf12 -0.0114 [-0.0149, -0.0078]
+  Vex alone 512k (430 switched)                        sf19 -0.0078 [-0.0107, -0.0050] | sf11 -0.0044 [-0.0073, -0.0014] | sf12 n/a
+  static 1, 512k confirms 256k (334 switched)          sf19 -0.0063 [-0.0088, -0.0036] | sf11 -0.0040 [-0.0067, -0.0013] | sf12 -0.0071 [-0.0100, -0.0043]
+  static 2, network moved (91 switched)                sf19 -0.0019 [-0.0033, -0.0006] | sf11 -0.0002 [-0.0017, +0.0013] | sf12 n/a
+  static 3, both (75 switched)                         sf19 -0.0017 [-0.0031, -0.0005] | sf11 +0.0001 [-0.0012, +0.0015] | sf12 -0.0018 [-0.0036, -0.0002]
+  saved hybrid D400 (base budget only) (101 switched)  sf19 +0.0009 [-0.0001, +0.0021] | sf11 +0.0008 [-0.0004, +0.0022] | sf12 +0.0003 [-0.0009, +0.0016]
+  static, network values only (104 switched)           sf19 -0.0002 [-0.0010, +0.0006] | sf11 -0.0006 [-0.0015, +0.0003] | sf12 -0.0006 [-0.0015, +0.0002]
+  ordinary, best rule (0 switched)                     sf19 +0.0000 [+0.0000, +0.0000] | sf11 +0.0000 [+0.0000, +0.0000] | sf12 +0.0000 [+0.0000, +0.0000]
+  ordinary with network values (137 switched)          sf19 +0.0012 [+0.0002, +0.0024] | sf11 +0.0007 [-0.0005, +0.0021] | sf12 n/a
+  AIMED Vex only (27 switched)                         sf19 +0.0011 [-0.0001, +0.0024] | sf11 +0.0007 [-0.0004, +0.0021] | sf12 +0.0007 [-0.0004, +0.0020]
+  AIMED Vex and network values (29 switched)           sf19 +0.0016 [+0.0006, +0.0029] | sf11 +0.0012 [+0.0002, +0.0025] | sf12 +0.0013 [+0.0002, +0.0026]
+  other trigger, Vex only (18 switched)                sf19 -0.0006 [-0.0014, -0.0001] | sf11 -0.0006 [-0.0011, -0.0002] | sf12 n/a
+  other trigger, Vex and network values (99 switched)  sf19 -0.0003 [-0.0012, +0.0008] | sf11 -0.0001 [-0.0010, +0.0010] | sf12 n/a
+  ordinary, both (unfitted) (66 switched)              sf19 -0.0015 [-0.0028, -0.0004] | sf11 +0.0002 [-0.0011, +0.0016] | sf12 -0.0017 [-0.0035, -0.0002]
+  ordinary, confirmed (unfitted) (294 switched)        sf19 -0.0042 [-0.0065, -0.0020] | sf11 -0.0018 [-0.0042, +0.0007] | sf12 -0.0053 [-0.0080, -0.0026]
+  ordinary, netmoved (unfitted) (78 switched)          sf19 -0.0017 [-0.0030, -0.0005] | sf11 -0.0002 [-0.0016, +0.0012] | sf12 n/a
+  ordinary, always (unfitted) (365 switched)           sf19 -0.0056 [-0.0081, -0.0031] | sf11 -0.0030 [-0.0056, -0.0003] | sf12 n/a
+  AIMED Vex only, threshold 0 (unfitted) (255 switched) sf19 -0.0023 [-0.0045, -0.0001] | sf11 -0.0009 [-0.0033, +0.0015] | sf12 -0.0033 [-0.0058, -0.0008]
+
+fitted options per half: {'static, network values only': [-0.02, 0.03], 'ordinary, best rule': ['never', 'never'], 'ordinary with network values': [-0.01, -0.01], 'AIMED Vex only': [0.075, 0.15], 'AIMED Vex and network values': [0.03, 0.03], 'other trigger, Vex only': [0.05, inf], 'other trigger, Vex and network values': [-0.01, 0.05]}
+
+Random switch with as many switches among the disputes (expected value)
+  AIMED Vex only minus random, sf19: +0.0017 [+0.0006, +0.0029]
+  AIMED Vex only minus random, sf11: +0.0012 [+0.0001, +0.0025]
+  AIMED Vex only minus random, sf12: +0.0014 [+0.0003, +0.0027]
+  AIMED Vex and network values minus random, sf19: +0.0023 [+0.0013, +0.0035]
+  AIMED Vex and network values minus random, sf11: +0.0017 [+0.0008, +0.0029]
+  AIMED Vex and network values minus random, sf12: +0.0020 [+0.0010, +0.0032]
+
+Primary comparison 1, parameter free, equal visits
+  aimed threshold 0 minus ordinary always              sf19 +0.0033 [+0.0012, +0.0053] | sf11 +0.0021 [+0.0005, +0.0039] | sf12 n/a
+  reading: aimed computation resolves better on these positions
+  smallest detectable effect at 80% power: sf19 0.0029, sf11 0.0025
+  disputes where both graders differ by more than 0.02: 138 (Vex better 29); ordinary chose a third move in 28
+  right verdict on the other 110: aimed 70, ordinary 52; only aimed right 27, only ordinary right 9, exact paired sign test p=0.004
+
+Comparisons against every arm (positive means the first is better)
+  AIMED Vex only minus Vex 256k base                   sf19 +0.0115 [+0.0086, +0.0144] | sf11 +0.0086 [+0.0058, +0.0117] | sf12 +0.0121 [+0.0087, +0.0154]
+  AIMED Vex only minus Vex alone 512k                  sf19 +0.0089 [+0.0065, +0.0114] | sf11 +0.0051 [+0.0024, +0.0077] | sf12 n/a
+  AIMED Vex only minus static 1, 512k confirms 256k    sf19 +0.0073 [+0.0052, +0.0096] | sf11 +0.0047 [+0.0023, +0.0070] | sf12 +0.0078 [+0.0052, +0.0105]
+  AIMED Vex only minus static 2, network moved         sf19 +0.0030 [+0.0013, +0.0048] | sf11 +0.0009 [-0.0008, +0.0027] | sf12 n/a
+  AIMED Vex only minus static 3, both                  sf19 +0.0028 [+0.0013, +0.0046] | sf11 +0.0005 [-0.0011, +0.0023] | sf12 +0.0025 [+0.0008, +0.0044]
+  AIMED Vex only minus saved hybrid D400 (base budget only) sf19 +0.0001 [-0.0010, +0.0013] | sf11 -0.0002 [-0.0011, +0.0008] | sf12 +0.0004 [-0.0007, +0.0017]
+  AIMED Vex only minus static, network values only     sf19 +0.0013 [-0.0000, +0.0026] | sf11 +0.0013 [+0.0001, +0.0027] | sf12 +0.0013 [+0.0000, +0.0028]
+  AIMED Vex only minus ordinary, best rule             sf19 +0.0011 [-0.0001, +0.0024] | sf11 +0.0007 [-0.0004, +0.0021] | sf12 +0.0007 [-0.0004, +0.0020]
+  AIMED Vex only minus ordinary with network values    sf19 -0.0002 [-0.0014, +0.0011] | sf11 -0.0000 [-0.0012, +0.0011] | sf12 n/a
+  AIMED Vex only minus other trigger, Vex only         sf19 +0.0017 [+0.0006, +0.0030] | sf11 +0.0013 [+0.0002, +0.0026] | sf12 n/a
+  AIMED Vex only minus other trigger, Vex and network values sf19 +0.0013 [+0.0002, +0.0026] | sf11 +0.0008 [-0.0002, +0.0019] | sf12 n/a
+  AIMED Vex only minus ordinary, both (unfitted)       sf19 +0.0025 [+0.0010, +0.0043] | sf11 +0.0004 [-0.0012, +0.0021] | sf12 +0.0024 [+0.0007, +0.0043]
+  AIMED Vex only minus ordinary, confirmed (unfitted)  sf19 +0.0053 [+0.0035, +0.0072] | sf11 +0.0025 [+0.0004, +0.0045] | sf12 +0.0060 [+0.0037, +0.0084]
+  AIMED Vex only minus ordinary, netmoved (unfitted)   sf19 +0.0027 [+0.0011, +0.0045] | sf11 +0.0008 [-0.0008, +0.0026] | sf12 n/a
+  AIMED Vex only minus ordinary, always (unfitted)     sf19 +0.0066 [+0.0046, +0.0088] | sf11 +0.0037 [+0.0013, +0.0060] | sf12 n/a
+  AIMED Vex and network values minus Vex 256k base     sf19 +0.0121 [+0.0093, +0.0150] | sf11 +0.0092 [+0.0063, +0.0122] | sf12 +0.0127 [+0.0094, +0.0160]
+  AIMED Vex and network values minus Vex alone 512k    sf19 +0.0095 [+0.0069, +0.0120] | sf11 +0.0056 [+0.0029, +0.0083] | sf12 n/a
+  AIMED Vex and network values minus static 1, 512k confirms 256k sf19 +0.0079 [+0.0057, +0.0102] | sf11 +0.0052 [+0.0028, +0.0076] | sf12 +0.0084 [+0.0059, +0.0111]
+  AIMED Vex and network values minus static 2, network moved sf19 +0.0035 [+0.0020, +0.0053] | sf11 +0.0014 [-0.0003, +0.0032] | sf12 n/a
+  AIMED Vex and network values minus static 3, both    sf19 +0.0034 [+0.0019, +0.0051] | sf11 +0.0011 [-0.0005, +0.0028] | sf12 +0.0031 [+0.0014, +0.0051]
+  AIMED Vex and network values minus saved hybrid D400 (base budget only) sf19 +0.0007 [-0.0003, +0.0019] | sf11 +0.0004 [-0.0005, +0.0013] | sf12 +0.0010 [-0.0000, +0.0023]
+  AIMED Vex and network values minus static, network values only sf19 +0.0018 [+0.0007, +0.0032] | sf11 +0.0018 [+0.0007, +0.0032] | sf12 +0.0019 [+0.0007, +0.0033]
+  AIMED Vex and network values minus ordinary, best rule sf19 +0.0016 [+0.0006, +0.0029] | sf11 +0.0012 [+0.0002, +0.0025] | sf12 +0.0013 [+0.0002, +0.0026]
+  AIMED Vex and network values minus ordinary with network values sf19 +0.0004 [-0.0005, +0.0015] | sf11 +0.0005 [-0.0005, +0.0015] | sf12 n/a
+  AIMED Vex and network values minus other trigger, Vex only sf19 +0.0023 [+0.0010, +0.0037] | sf11 +0.0018 [+0.0007, +0.0032] | sf12 n/a
+  AIMED Vex and network values minus other trigger, Vex and network values sf19 +0.0019 [+0.0009, +0.0032] | sf11 +0.0013 [+0.0004, +0.0024] | sf12 n/a
+  AIMED Vex and network values minus ordinary, both (unfitted) sf19 +0.0031 [+0.0017, +0.0048] | sf11 +0.0010 [-0.0006, +0.0027] | sf12 +0.0030 [+0.0013, +0.0049]
+  AIMED Vex and network values minus ordinary, confirmed (unfitted) sf19 +0.0059 [+0.0041, +0.0079] | sf11 +0.0030 [+0.0009, +0.0051] | sf12 +0.0066 [+0.0042, +0.0091]
+  AIMED Vex and network values minus ordinary, netmoved (unfitted) sf19 +0.0033 [+0.0018, +0.0050] | sf11 +0.0014 [-0.0003, +0.0031] | sf12 n/a
+  AIMED Vex and network values minus ordinary, always (unfitted) sf19 +0.0072 [+0.0051, +0.0095] | sf11 +0.0042 [+0.0019, +0.0066] | sf12 n/a
+
+Comparison 2 and the stop for no aim, each resolver on its own
+  AIMED Vex only: gain over the network sf19 +0.0011, sf11 +0.0007; at least 0.0015 under both: False; positive against its matched ordinary arm: True; no positive estimate against: ['saved hybrid D400 (base budget only)', 'ordinary with network values']; does not pass
+    smallest detectable gain over the network at 80% power: sf19 0.0017, sf11 0.0018; against the matched arm: sf19 0.0017, sf11 0.0018
+  AIMED Vex and network values: gain over the network sf19 +0.0016, sf11 +0.0012; at least 0.0015 under both: False; positive against its matched ordinary arm: True; no positive estimate against: none; does not pass
+    smallest detectable gain over the network at 80% power: sf19 0.0017, sf11 0.0017; against the matched arm: sf19 0.0014, sf11 0.0014
+
+Room: one grader chooses between the two moves, the other scores
+  Vex 256k or network: sf19 chooses, sf11 scores +0.0028 [+0.0014, +0.0045]
+  Vex 256k or network: sf11 chooses, sf19 scores +0.0020 [+0.0008, +0.0035]
+  Vex 512k or network: sf19 chooses, sf11 scores +0.0031 [+0.0016, +0.0048]
+  Vex 512k or network: sf11 chooses, sf19 scores +0.0019 [+0.0005, +0.0034]
+
+Local sf19 against saved sf19 on 1478 moves: equal within 0.005 in 1087, mean absolute difference 0.0053
+
+Resources: charged Vex visits per position (node limits); network evaluations are 400 in every arm
+  base 256000; extra: aimed 231518, ordinary 231518, alone 256000, other trigger 487518 (multipv search plus two child searches per chosen position)

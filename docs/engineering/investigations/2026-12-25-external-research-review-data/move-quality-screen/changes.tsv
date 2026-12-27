@@ -1,0 +1,25 @@
+code	group	change	match_elo
+H1	historical	H1 RFP	51.5
+H2	historical	H2 LMP	30.7
+H3	historical	H3 #377	-25.8
+H4	historical	H4 #386	-24.4
+H5	historical	H5 #490	22.3
+H6	historical	H6 hist	21.3
+H7	historical	H7 #475	16.2
+H8	historical	H8 shelter	13.9
+H10	historical	H10 PVcut	11.7
+H11	historical	H11 preCLOP	-12.5
+H12	historical	H12 #470	-7.1
+H15	historical	H15 #469	-3.9
+H16	historical	H16 capord	-1.8
+H17	historical	H17 #468	0.6
+H19	historical	H19 SPSA	3.1
+dbl	control	dbl 2x	123.0
+half	control	half 0.5x	-123.0
+Empyrean	control	Empyrean	312.0
+tempo16	placebo	tempo16	0.0
+tempo18	placebo	tempo18	0.0
+rfp79	placebo	rfp79	0.0
+rfp81	placebo	rfp81	0.0
+lmr169	placebo	lmr169	0.0
+lmr171	placebo	lmr171	0.0

@@ -1,0 +1,20 @@
+== classical: 1000 games, 119340 searched moves, 1000 sampled positions
+time/soft: mean 1.408, p10 0.84, median 1.24, p90 1.78; total time / total soft 1.282
+moves past soft 72.3%; at or past hard (within 5 ms) 22.21%
+mean ms: spent 119.3, soft 93.1, hard 162.9, remaining 2285
+  move 0-10: n=19987 time/soft 1.273 spent 152 ms remaining 4518 ms depth 12.2
+  move 10-20: n=19897 time/soft 1.275 spent 137 ms remaining 3591 ms depth 12.0
+  move 20-35: n=28273 time/soft 1.273 spent 145 ms remaining 2475 ms depth 12.5
+  move 35-60: n=31756 time/soft 1.306 spent 101 ms remaining 1052 ms depth 12.9
+  move 60-1000: n=19427 time/soft 1.292 spent 60 ms remaining 388 ms depth 13.7
+lowest clock of a game: p1 8 ms, median 622 ms
+== nnue: 1956 games, 243070 searched moves, 1956 sampled positions
+time/soft: mean 1.947, p10 0.85, median 1.26, p90 1.80; total time / total soft 1.302
+moves past soft 73.7%; at or past hard (within 5 ms) 27.32%
+mean ms: spent 115.4, soft 88.6, hard 154.0, remaining 2157
+  move 0-10: n=39087 time/soft 1.277 spent 153 ms remaining 4515 ms depth 11.5
+  move 10-20: n=38895 time/soft 1.292 spent 139 ms remaining 3579 ms depth 11.2
+  move 20-35: n=54750 time/soft 1.290 spent 145 ms remaining 2455 ms depth 11.8
+  move 35-60: n=54628 time/soft 1.310 spent 101 ms remaining 1053 ms depth 12.1
+  move 60-1000: n=55710 time/soft 1.391 spent 57 ms remaining 299 ms depth 12.8
+lowest clock of a game: p1 -42 ms, median 740 ms
