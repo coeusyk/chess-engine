@@ -1,47 +1,52 @@
 #!/usr/bin/env bash
-# One shard ($SHARD, a name from lab/shards.json). Round 3 of the study: the same size of evaluation error with and
-# without parent against child inconsistency, and repeats of the mate results. Counts only, fresh searcher each time.
-# Rounds 1 and 2 are this file at the two commits before.
+# One shard ($SHARD, a name from lab/shards.json). Round 4 of the study: the mate results of rounds 2 and 3 on 500
+# held out positions (rows 1,000 to 1,499 of the mate file, from the razoring ablation record of 2026-12-19), Classical.
+# Rounds 1 to 3 are this file at the three commits before.
 set -euo pipefail
-export NET=networks/empyrean-1/empyrean-1.nnue
 export JAVA="java --add-modules jdk.incubator.vector -Xmx2g -Dvex.nodeAccounting=true"
 export LAB="-cp lab-jars/cand.jar"
 export MAIN=coeusyk.game.chess.core.search.LabMain
 mkdir -p lab-out/t
-cat lab/bench31.fens lab/middle40.fens | grep -v '^[[:space:]]*$' > lab-out/all71.fens
 
-tree_job() {
-  read -r name ev depth args <<< "$1"
-  local e=classical; [ "$ev" = nnue ] && e=$NET
-  local t0=$SECONDS
-  $JAVA $args $LAB $MAIN tree "$e" lab-out/all71.fens "$depth" "lab-out/t/$ev-$name.jsonl" - 0
-  echo "done $ev $name depth $depth seconds $((SECONDS - t0))"
-}
+python3 - <<'PY'
+import json, zipfile
+z = zipfile.ZipFile("docs/engineering/investigations/2026-12-19-empyrean-1-razoring-ablation-data/results.zip")
+rows = [json.loads(l) for l in z.read("rows-disjoint.jsonl").decode().splitlines() if l.strip()]
+used = {l.split("\t")[0] for l in open("lab/mates.tsv").read().splitlines() if l.strip()}
+assert len(rows) == 500 and not [r for r in rows if r["fen"] in used]
+open("lab-out/heldout.tsv", "w").write("".join(f'{r["fen"]}\t{r["mate"]}\t{r["id"]}\n' for r in rows))
+print("held out positions", len(rows))
+PY
+
 mate_job() {
-  read -r name ev args <<< "$1"
-  local e=classical; [ "$ev" = nnue ] && e=$NET
+  read -r name args <<< "$1"
   for calls in 30000 240000; do
-    $JAVA $args $LAB $MAIN mates "$e" lab/mates.tsv "$calls" "lab-out/t/$ev-$name-$calls.tsv"
-    awk -F'\t' -v n="$ev $name $calls" '{w+=$3} END {printf "%s: solved within length %d of %d\n", n, w, NR}' "lab-out/t/$ev-$name-$calls.tsv"
+    $JAVA $args $LAB $MAIN mates classical lab-out/heldout.tsv "$calls" "lab-out/t/classical-$name-$calls.tsv"
+    awk -F'\t' -v n="classical $name $calls" '{w+=$3} END {printf "%s: solved within length %d of %d\n", n, w, NR}' "lab-out/t/classical-$name-$calls.tsv"
   done
 }
-export -f tree_job mate_job
+export -f mate_job
 
-run_jobs() { printf '%s\n' "${JOBS[@]}" | xargs -P 4 -d '\n' -I{} bash -c 'set -euo pipefail; '"$1"' "$0"' {}; }
+JOBS=("base" "off-razoring -Dvex.off=razoring" "off-static4 -Dvex.off=rfp,razoring,futility,nmp" "off-lmr -Dvex.off=lmr"
+  "n16s1 -Dlab.noise=16 -Dlab.seed=1" "n16s2 -Dlab.noise=16 -Dlab.seed=2" "n16s3 -Dlab.noise=16 -Dlab.seed=3"
+  "pst -Dlab.eval=pst")
+printf '%s\n' "${JOBS[@]}" | xargs -P 4 -d '\n' -I{} bash -c 'set -euo pipefail; mate_job "$0"' {}
 
-case "$SHARD" in
-  struct-classical|struct-nnue)
-    ev=${SHARD#struct-}
-    JOBS=("base $ev 12")
-    for n in 32 64; do for s in 1 2; do JOBS+=("p${n}s$s $ev 12 -Dlab.noise=$n -Dlab.seed=$s -Dlab.pawnkey=true"); done; done
-    run_jobs tree_job
-    python3 lab/analyze.py tree "$ev" 12
-    ;;
-  mates-extra)
-    JOBS=("off-razoring classical -Dvex.off=razoring" "off-rfp-razoring classical -Dvex.off=rfp,razoring"
-      "off-rfp-razoring-futility classical -Dvex.off=rfp,razoring,futility" "off-rfp-nmp classical -Dvex.off=rfp,nmp"
-      "n16s2 classical -Dlab.noise=16 -Dlab.seed=2" "n16s3 classical -Dlab.noise=16 -Dlab.seed=3"
-      "p64s1 classical -Dlab.noise=64 -Dlab.seed=1 -Dlab.pawnkey=true" "p64s1 nnue -Dlab.noise=64 -Dlab.seed=1 -Dlab.pawnkey=true")
-    run_jobs mate_job
-    ;;
-esac
+python3 - <<'PY'
+import glob, os
+from math import comb
+data = {}
+for p in glob.glob("lab-out/t/*.tsv"):
+    name, calls = os.path.basename(p)[len("classical-"):-4].rsplit("-", 1)
+    data[(name, int(calls))] = [int(l.split("\t")[2]) for l in open(p)]
+for calls in (30000, 240000):
+    base = data[("base", calls)]
+    for (name, c), v in sorted(data.items()):
+        if c != calls or name == "base":
+            continue
+        g = sum(1 for a, b in zip(base, v) if b and not a)
+        l = sum(1 for a, b in zip(base, v) if a and not b)
+        n = g + l
+        p = 1.0 if n == 0 else min(1.0, 2 * sum(comb(n, k) for k in range(min(g, l) + 1)) / 2 ** n)
+        print(f"HELDOUT {calls} {name}: {sum(v)} against base {sum(base)}, gained {g} lost {l}, two sided sign p {p:.2g}")
+PY
