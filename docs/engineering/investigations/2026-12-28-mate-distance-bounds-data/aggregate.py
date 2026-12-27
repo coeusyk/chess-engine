@@ -106,6 +106,42 @@ for name in ("screen", "heldout"):
         for i, cells in table.items():
             out.write("\t".join([i] + cells) + "\n")
 
+print("== move bound keep rule, held out: both against the node bound alone")
+for ev in EVALS:
+    arm = {x: by["heldout", ev, x] for x in ARMS}
+    known = [i for i in arm["base-i"] if arm["base-i"][i]["mate"]]
+    win = collections.defaultdict(set)
+    for x in ARMS:
+        for i, r in arm[x].items():
+            if found(r) and r.get("pv0"):
+                win[i].add(r["pv0"])
+    plays = lambda x, i: arm[x][i]["best"] in win[i]
+    ids = [i for i in known if found(arm["node-i"][i]) and found(arm["both-i"][i])]
+    print(f"  {ev}: mate iteration calls {geo([(arm['node-i'][i]['mate_iter'], arm['both-i'][i]['mate_iter']) for i in ids])}; "
+          f"moves played gained {sum(plays('both-i', i) and not plays('node-i', i) for i in known)}, lost "
+          f"{sum(plays('node-i', i) and not plays('both-i', i) for i in known)}")
+
+print("== mating-threat leaf extension off (diagnostic), screen, 1,000,000 calls")
+for ev in EVALS:
+    for x, y in (("base-i", "base-noext-i"), ("both-i", "both-noext-i"), ("base-noext-i", "both-noext-i")):
+        a, b = by["screen", ev, x], by["screen", ev, y]
+        known = [i for i in a if a[i]["mate"]]
+        ids = [i for i in known if found(a[i]) and found(b[i])]
+        longer = lambda s: sum(found(s[i]) and s[i]["value"] > s[i]["mate"] for i in known)
+        print(f"  {ev} {y} against {x}: found {sum(found(b[i]) for i in known)} against {sum(found(a[i]) for i in known)}, "
+              f"gained {sum(found(b[i]) and not found(a[i]) for i in known)}, lost "
+              f"{sum(found(a[i]) and not found(b[i]) for i in known)}, longer {longer(b)} against {longer(a)}; "
+              f"mate iteration calls {geo([(a[i]['mate_iter'], b[i]['mate_iter']) for i in ids])}")
+    for x, y in (("base-i", "base-noext-i"), ("both-i", "both-noext-i"), ("base-noext-i", "both-noext-i")):
+        a, b = by["after", ev, x], by["after", ev, y]
+        ids = [i for i in a if len(a[i]["entries"]) == 3 and len(b[i]["entries"]) == 3]
+        print(f"  {ev} after the first mate, {y} against {x}: completed {sum(len(r['entries']) == 3 for r in b.values())} "
+              f"against {sum(len(r['entries']) == 3 for r in a.values())}; calls of the two depths "
+              f"{geo([(a[i]['entries'][2] - a[i]['entries'][0], b[i]['entries'][2] - b[i]['entries'][0]) for i in ids])}")
+    for x in ("base-noext-i", "both-noext-i"):
+        for i, r in sorted(by["named", ev, x].items()):
+            print(f"  {ev} {x} {i}: first mate at depth {r['found']}, calls {r['entries']}, mate {r['mates']}")
+
 print("== go mate 1 on every 8th mate of 3 or more: calls of the two depths after the first mate")
 with open(dst / "after.tsv", "w") as out:
     out.write("set\tev\tarm\tid\tmate\tfirst_mate_depth\tcumulative_calls_from_it\treported\n")
