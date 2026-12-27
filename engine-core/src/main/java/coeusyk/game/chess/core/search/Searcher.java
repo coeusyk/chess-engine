@@ -231,6 +231,7 @@ public class Searcher {
     private boolean lateMovePruningEnabled;
     private long lmpSkips;
     private final boolean mateVerificationEnabled;
+    private final boolean mateDistanceEnabled;
     // Nodes of the last iteration that searched their skipped moves before they claimed to be mated.
     private long mateVerifications;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
@@ -385,6 +386,7 @@ public class Searcher {
         this.reverseFutilityEnabled = switches.on(SearchSwitches.Feature.RFP);
         this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
         this.mateVerificationEnabled = switches.on(SearchSwitches.Feature.MATE_VERIFY);
+        this.mateDistanceEnabled = switches.on(SearchSwitches.Feature.MATE_DISTANCE);
     }
 
     /**
@@ -1459,6 +1461,18 @@ public class Searcher {
         if (ply >= MAX_SEARCH_PLY) {
             if (ACCT) acctDrawOrBoundary++;
             return boundaryScore(board, ply);
+        }
+
+        // Mate distance: from this ply no score lies below -MATE_SCORE + ply (mated here) or above MATE_SCORE - ply - 1
+        // (mate with the next move), so a window outside that range is answered without a search, and nothing is stored.
+        // It stays below the draw returns, which do not look at the window.
+        if (mateDistanceEnabled) {
+            alpha = Math.max(alpha, -MATE_SCORE + ply);
+            beta = Math.min(beta, MATE_SCORE - ply - 1);
+            if (alpha >= beta) {
+                if (ACCT) acctDrawOrBoundary++;
+                return alpha;
+            }
         }
 
         int effectiveDepth = depth;

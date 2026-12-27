@@ -18,7 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>The positions and depths are the ones where the production search was seen to use the feature: the third position
  * of {@link NodeCountRegressionTest} at depth 8 for all keys but one, and at depth 10 for the singular extension,
- * which needs depth 8 and a table hit to fire. The mate verification runs in few searches and has its own position (#495).
+ * which needs depth 8 and a table hit to fire. The mate verification runs in few searches and has its own position (#495),
+ * which the mate distance bounds share because it has mate scores in its windows.
  */
 class SearchSwitchEffectTest {
 
@@ -73,7 +74,8 @@ class SearchSwitchEffectTest {
                 continue;
             }
             boolean deep = f == Feature.SINGULAR;
-            boolean mate = f == Feature.MATE_VERIFY;
+            // The mate distance bounds act only where a window holds a mate score, as in the mate verification position.
+            boolean mate = f == Feature.MATE_VERIFY || f == Feature.MATE_DISTANCE;
             Run base = deep ? productionDeep : mate ? productionMate : production;
             Run off = mate ? search(SearchSwitches.withOff(f), MATE_POSITION, MATE_DEPTH)
                     : search(SearchSwitches.withOff(f), deep ? SINGULAR_DEPTH : DEPTH);
