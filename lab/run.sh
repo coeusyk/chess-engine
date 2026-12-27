@@ -8,6 +8,10 @@ DATA=docs/engineering/investigations/2026-12-26-answer-after-a-fail-high-data
 sha256sum lab-jars/*.jar
 
 case "$SHARD" in
+jars)
+  cp lab-jars/base.jar lab-jars/cand.jar lab-out/
+  git log -1 --format='built from %H' -- engine-core engine-uci pom.xml | tee lab-out/source.txt
+  ;;
 replay)
   (cd "$DATA" && python3 -I merged/replay_merged.py prepare "$OLDPWD/lab-out")
   mkdir -p lab-jars/classes
