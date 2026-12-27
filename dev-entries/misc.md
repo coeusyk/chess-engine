@@ -705,7 +705,7 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Decisions Made:**
 
 - **Engines ran on GitHub Actions from temporary `lab/**` branches** while the registered match held the development host. The runner's develop jar has the hash of the pinned match baseline and the instrumented builds gave develop's lines. The lab decides moves, lines and counts. It decides nothing about time or strength.
-- **Only the reading that survived the adversarial check is recorded,** with a table of what was first claimed. Among them: the gain of razoring off was the cost and reporting of mates, so it is not a candidate; the hindsight figure for late quiets is the size of part of the tree and not avoidable work; the evaluator does not add mates beyond what razoring explains; the hold on #593 is not resolved (61 times develop's calls to its first mate with both sides bounded).
+- **Only the reading that survived the adversarial check is recorded,** with a table of what was first claimed. Among them: razoring off has no demonstrated gain on moves played (its reported mates still rise, and strength is not measured); the hindsight figure for late quiets is the size of part of the tree and not avoidable work; the evaluator does not add mates beyond what razoring explains; the hold on #593 is not resolved (61 times develop's calls to its first mate with both sides bounded).
 - **The order of search directions and every criterion stay.** Reporting moves played beside reported mates on the known mate screen is written as a proposal for the owner.
 - **The studies' own reports are not committed.** Their first readings were corrected, so the record, the checks and the tables replace them.
 
@@ -716,4 +716,6 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 - Calls per reported node on the bench at depth 13: 5.37 (Classical) and 5.38 (Empyrean I).
 - Calls under a node that a memory which never forgets would cut: 3.0 to 3.5 percent at 1,000,000 calls, 4.2 to 6.2 at 5,000,000.
 - Known mates, 1,550 positions, Classical: develop reports 1,071 and plays a mating move in 1,508; with the node bound from the mate distance 1,291 and 1,528.
-- A change of move order alone: 12 to 27 reported mates lost and as many gained on the 1,050 of the screen.
+- A change of move order alone: 16 to 27 reported mates lost and 12 to 27 gained on the 1,050 of the screen.
+
+**Review:** an independent review of `06266fe7` (Gemini Helium, high effort) agreed with eight recomputed figures and returned two blocking, seven material and four minor findings. One correction round followed: the mate cost section now shows three separate causes with the stop and prune arms, the candidate table carries Empyrean I (the loss of played mates of #493 is Classical only, and it stays closed), the falsification table says where a rule was not met, and the departures from the preregistrations are listed.
