@@ -12,9 +12,10 @@ jobs = []
 for ev in ("classical", "nnue"):
     jobs += [("parity", a, ev) for a in ("base", "off", "on", "base-i", "both-i")]
     for mode in ("screen", "heldout", "after"):
-        jobs += [(mode, a, ev) for a in ("base-i", "node-i", "both-i")]
+        noext = () if mode == "heldout" else ("base-noext-i", "both-noext-i")
+        jobs += [(mode, a, ev) for a in ("base-i", "node-i", "both-i", *noext)]
     if s == 0:
-        jobs += [("named", a, ev) for a in ("base-i", "node-i", "both-i")]
+        jobs += [("named", a, ev) for a in ("base-i", "node-i", "both-i", "base-noext-i", "both-noext-i")]
 for mode, arm, ev in jobs:
     name = f"{mode}.{arm}.{ev}.{s}"
     json.dump({"mode": mode, "arm": arm, "eval": ev, "k": s, "n": 5}, open(f"lab-out/job-{name}.json", "w"))
