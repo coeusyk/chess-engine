@@ -1,5 +1,6 @@
 """Round 2: fresh move orders on held-out positions.
    python3 held.py set JAR LABEL SEED EVAL I N CAP OUT.tsv [jvm args]     positions of held.tsv
+   python3 held.py two JAR LABEL SEED PID CAP OUT.tsv [jvm args]             a go mate position, two depths past the mate
    python3 held.py ply JAR LABEL SEED CAP OUT.tsv [jvm args]              ply 109 of the mate repetition test
 Rows: label seed evaluator position entries_to_the_mate depth value."""
 import importlib.util
@@ -50,6 +51,29 @@ if mode == "set":
             k = int(row[1])
             f.write("\t".join(map(str, [label, seed, ev, k, *solve(e, known[k]["fen"], cap, 10_000)])) + "\n")
     e.close()
+elif mode == "two":
+    pid, cap, out, jvm = rest[0], rest[1], rest[2], rest[3:]
+    e = study.Engine(jar, "classical", jvm + [f"-Dlab.tie={seed}"])
+    e.send("position fen " + study.PINNED[pid]); e.send(f"go mate 2 nodes {cap}")
+    ent, st = {}, {}
+    for line in e.p.stdout:
+        got = study.ENTRIES.match(line)
+        if got:
+            ent[int(got[2])] = int(got[1])
+            if int(got[1]) >= int(cap):
+                e.send("stop")
+            continue
+        p = study.parse(line)
+        if p and p[1] == "mate" and p[2] > 0:
+            st.setdefault("fd", p[0])
+        if p and "two" not in st and p[0] == st.get("fd", -9) + 2:
+            st["two"] = ent.get(p[0], "")
+            e.send("stop")
+        if line.startswith("bestmove"):
+            break
+    e.close()
+    with open(out, "w") as f:
+        f.write("\t".join(map(str, [label, seed, "classical", pid, st.get("two", ""), st.get("fd", ""), ""])) + "\n")
 else:
     import chess
     cap, out, jvm = rest[0], rest[1], rest[2:]

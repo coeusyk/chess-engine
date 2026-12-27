@@ -2,7 +2,7 @@
 import glob
 import sys
 
-root = sys.argv[2] if len(sys.argv) > 2 else "."
+PARITY = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 screen, known = {}, {}
 for f in glob.glob(sys.argv[1] + "/**/screen-*.tsv", recursive=True):
     for line in open(f):
@@ -11,10 +11,10 @@ for f in glob.glob(sys.argv[1] + "/**/screen-*.tsv", recursive=True):
         known[int(c[2])] = c[4]
 for ev in ("classical", "nnue"):
     base = screen[("base", ev)]
-    hits = [i for i in sorted(base) if i % 2 == 1 and any(
+    hits = [i for i in sorted(base) if i % 2 == PARITY and any(
         screen[(v, ev)][i] >= 4 * base[i] and min(screen[(v, ev)][i], base[i]) >= 20_000
         for v in ("t1", "t2", "t3", "t4", "nt", "lq", "ntall"))]
     take = hits if len(hits) <= 40 else [hits[j * len(hits) // 40] for j in range(40)]
-    print(f"{ev}: {len(hits)} odd-index positions qualify, {len(take)} taken", file=sys.stderr)
+    print(f"{ev}: {len(hits)} positions of this half qualify, {len(take)} taken", file=sys.stderr)
     for i in take:
         print(ev, i, known[i], sep="\t")
