@@ -162,6 +162,83 @@ public class Searcher {
     // Every increment sits behind ACCT, a static final read once from -Dvex.nodeAccounting (false by default), so the
     // default search carries no accounting code after JIT compilation.
     private static final boolean ACCT = Board.NODE_ACCOUNTING;
+
+    // Lab only, never merged: evaluator perturbation, extra counters and pruning samples. All off by default.
+    private static final double LAB_NOISE = Double.parseDouble(System.getProperty("lab.noise", "0"));
+    private static final long LAB_SEED = Long.getLong("lab.seed", 1L);
+    private static final double LAB_SCALE = Double.parseDouble(System.getProperty("lab.scale", "1"));
+    private static final String LAB_EVAL = System.getProperty("lab.eval", "");
+    private static final boolean LAB_PERTURB = LAB_NOISE > 0 || LAB_SCALE != 1 || !LAB_EVAL.isEmpty();
+    private final ClassicalEvaluator labSecond = LAB_EVAL.equals("blend") ? new ClassicalEvaluator() : null;
+    long labLmrResearch;
+    long labPvsResearch;
+    long labHorizonPly;
+    final long[] labCalls = new long[128 + 64];
+    LabSampler labSampler;
+    int labOffPly = -1;
+    int labOffRule = -1;
+
+    private boolean labOff(int rule, int ply) {
+        return ply == labOffPly && rule == labOffRule;
+    }
+
+    private void labNode(int rule, Board board, int depth, int ply, int alpha, int beta, int staticEval,
+                         int extUsed, int maxExt, boolean prevNull, int move) {
+        if (labSampler != null) {
+            labSampler.add(rule, board, depth, ply, alpha, beta, staticEval, extUsed, maxExt, prevNull,
+                    ply >= 2 ? staticEvalStack[ply - 2] : 0, move);
+        }
+    }
+
+    private int labPerturb(Board board, int result) {
+        if (LAB_EVAL.equals("blend")) {
+            result = (result + labSecond.evaluate(board)) / 2;
+        } else if (LAB_EVAL.equals("pst")) {
+            double w = Math.max(0, Math.min(1, (Long.bitCount(board.getAllOccupancy()) - 2) / 30.0));
+            int white = (int) Math.round(board.getIncMgScore() * w + board.getIncEgScore() * (1 - w));
+            result = Piece.isWhite(board.getActiveColor()) ? white : -white;
+        }
+        if (LAB_SCALE != 1) {
+            result = (int) Math.round(result * LAB_SCALE);
+        }
+        if (LAB_NOISE > 0) {
+            long h = (board.getZobristHash() ^ (LAB_SEED * 0x9E3779B97F4A7C15L)) * 0xBF58476D1CE4E5B9L;
+            h ^= h >>> 31;
+            h *= 0x94D049BB133111EBL;
+            h ^= h >>> 29;
+            // Sum of four uniforms: mean 2, variance 1/3, close to normal. Fixed per position, zero mean.
+            double u = ((h & 0xFFFF) + ((h >>> 16) & 0xFFFF) + ((h >>> 32) & 0xFFFF) + (h >>> 48)) / 65536.0;
+            result += (int) Math.round((u - 2.0) * Math.sqrt(3.0) * LAB_NOISE);
+        }
+        return result;
+    }
+
+    /** Lab: redo one sampled decision in this (fresh) searcher. Returns the score seen from the sampling node. */
+    int labVerify(Board board, LabSampler.Sample s) {
+        board.markSearchRoot();
+        evaluator.reset(board);
+        aborted = false;
+        timeStats.reset();
+        if (s.ply() >= 2) {
+            staticEvalStack[s.ply() - 2] = s.prevEval();
+        }
+        BooleanSupplier never = () -> false;
+        if (LabSampler.isMoveRule(s.rule())) {
+            board.makeMove(s.move());
+            evaluator.onMake(board, s.move(), board.lastCapturedPiece());
+            int score = -alphaBeta(board, s.depth() - 1, s.ply() + 1, -(s.alpha() + 1), -s.alpha(), never, false,
+                    s.extUsed(), s.maxExt(), false);
+            evaluator.onUnmake();
+            board.unmakeMove();
+            return score;
+        }
+        labOffPly = s.ply();
+        labOffRule = s.rule();
+        boolean failLowClaim = s.rule() == LabSampler.RAZOR || s.rule() == LabSampler.CTL_LOW;
+        int a = failLowClaim ? s.alpha() : s.beta() - 1;
+        return alphaBeta(board, s.depth(), s.ply(), a, a + 1, never, s.prevNull(), s.extUsed(), s.maxExt(), false);
+    }
+
     private long acctAbEntries;
     private long acctRootMakes;
     private long acctRootReSearches;
@@ -786,6 +863,9 @@ public class Searcher {
         acctDrawOrBoundary = 0;
         acctAbortReturns = 0;
         acctLegalityMakes = 0;
+        labLmrResearch = 0;
+        labPvsResearch = 0;
+        labHorizonPly = 0;
         checkExtensionsApplied = 0;
         matingThreatExtensionsApplied = 0;
         singularExtensionsApplied = 0;
@@ -874,6 +954,7 @@ public class Searcher {
                 totalNodes += nodesVisited;
                 totalLeafNodes += leafNodes;
                 totalQuiescenceNodes += quiescenceNodes;
+                labCalls[depth] = acctAbEntries + totalQuiescenceNodes;
                 totalBetaCutoffs += betaCutoffs;
                 totalFirstMoveCutoffs += firstMoveCutoffs;
                 totalTtHits += ttHits;
@@ -1474,6 +1555,7 @@ public class Searcher {
                 matingThreatExtensionsApplied++;
             } else {
                 if (ACCT) acctHorizonToQ++;
+                labHorizonPly += ply;
                 return quiescence(board, alpha, beta, ply, 0, shouldStopHard);
             }
         }
@@ -1541,14 +1623,20 @@ public class Searcher {
         // in check here, so a stalemated node that is statically far ahead would be returned as a win. Confirm a
         // legal move exists first. The moves are generated again below only on the rare node that has none.
         // staticEvalStack[0] is never written, so `improving` at ply 2 compares against zero and is not used here.
-        int reverseFutilityScore = reverseFutilityScore(board, ply, effectiveDepth, alpha, beta, isPvNode,
-                sideToMoveInCheck, inSingularitySearch, improving && ply > 2, staticEval);
+        int reverseFutilityScore = labOff(LabSampler.RFP, ply) ? NO_REVERSE_FUTILITY_CUT
+                : reverseFutilityScore(board, ply, effectiveDepth, alpha, beta, isPvNode,
+                        sideToMoveInCheck, inSingularitySearch, improving && ply > 2, staticEval);
         if (reverseFutilityScore != NO_REVERSE_FUTILITY_CUT) {
             if (ACCT) acctRfpCuts++;
+            if (!inSingularitySearch) {
+                labNode(LabSampler.RFP, board, effectiveDepth, ply, alpha, beta, staticEval, currentExtensionsUsed,
+                        maxExtensions, previousMoveWasNull, 0);
+            }
             return reverseFutilityScore;
         }
 
-        if (canApplyRazoring(effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck, staticEval)
+        if (!labOff(LabSampler.RAZOR, ply)
+                && canApplyRazoring(effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck, staticEval)
                 && (razoringForEvaluator || NnueEvaluator.classicalOwns(board))) {
             if (ACCT) acctRazorQCalls++;
             int qScore = quiescence(board, alpha, alpha + 1, ply, 0, shouldStopHard);
@@ -1563,12 +1651,16 @@ public class Searcher {
                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
                     phase21WideRazoringReturns++;
                 }
+                if (!inSingularitySearch) {
+                    labNode(LabSampler.RAZOR, board, effectiveDepth, ply, alpha, beta, staticEval,
+                            currentExtensionsUsed, maxExtensions, previousMoveWasNull, 0);
+                }
                 return qScore;
             }
         }
 
-        if (nullMovePruningEnabled && canApplyNullMove(board, effectiveDepth, previousMoveWasNull, beta,
-                sideToMoveInCheck, staticEval)) {
+        if (!labOff(LabSampler.NMP, ply) && nullMovePruningEnabled
+                && canApplyNullMove(board, effectiveDepth, previousMoveWasNull, beta, sideToMoveInCheck, staticEval)) {
             int nullReduction = effectiveDepth > 6 ? 3 : 2;
             if (ACCT) acctNullMakes++;
             Board.NullMoveState nullMoveState = board.makeNullMove();
@@ -1596,6 +1688,10 @@ public class Searcher {
             if (nullScore >= beta) {
                 nullMoveCutoffs++;
                 if (ACCT) acctNullCuts++;
+                if (!inSingularitySearch) {
+                    labNode(LabSampler.NMP, board, effectiveDepth, ply, alpha, beta, staticEval, currentExtensionsUsed,
+                            maxExtensions, previousMoveWasNull, 0);
+                }
                 return beta;
             }
         }
@@ -1699,6 +1795,10 @@ public class Searcher {
                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
                     phase21WideLosingCaptureSkips++;
                 }
+                if (!inSingularitySearch && !searchingSkipped) {
+                    labNode(LabSampler.SEE, board, effectiveDepth, ply, alpha, beta, staticEval, currentExtensionsUsed,
+                            maxExtensions, false, move);
+                }
                 moves[skippedCount++] = move;
                 moveIndex++;
                 continue;
@@ -1710,6 +1810,10 @@ public class Searcher {
                         isKiller, isTtMove, alpha, beta, bestScore, moverHasNonPawnMaterial)
                         && !board.givesCheck(move)) {
                     lmpSkips++;
+                    if (!inSingularitySearch) {
+                        labNode(LabSampler.LMP, board, effectiveDepth, ply, alpha, beta, staticEval,
+                                currentExtensionsUsed, maxExtensions, false, move);
+                    }
                     moveIndex++;
                     continue;
                 }
@@ -1729,6 +1833,10 @@ public class Searcher {
                 if (instrumentationEnabled && !isPvNode) phase21NonPvFutilitySkips++;
                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
                     phase21WideFutilitySkips++;
+                }
+                if (!inSingularitySearch) {
+                    labNode(LabSampler.FUT, board, effectiveDepth, ply, alpha, beta, staticEval, currentExtensionsUsed,
+                            maxExtensions, false, move);
                 }
                 moves[skippedCount++] = move;
                 moveIndex++;
@@ -1759,6 +1867,7 @@ public class Searcher {
 
             int score;
             boolean fullWindowResearch = false;
+            boolean labLmrLow = false;
             boolean lmrMove = canApplyLmr(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck);
             if (lmrMove) {
                 lmrApplications++;
@@ -1782,8 +1891,10 @@ public class Searcher {
                         maxExtensions,
                         false
                 );
+                labLmrLow = score <= alpha && reducedDepth < childDepth;
                 if (!aborted && score > alpha) {
                     if (ACCT) acctReSearches++;
+                    labLmrResearch++;
                     if (instrumentationEnabled) phase21LmrFailHighs++;
                     if (instrumentationEnabled) {
                         phase21LmrResearches++;
@@ -1805,6 +1916,7 @@ public class Searcher {
                     );
                     if (!aborted && isPvNode && score > alpha && score < beta) {
                         if (ACCT) acctReSearches++;
+                        labPvsResearch++;
                         if (instrumentationEnabled) {
                             phase21FullWindowResearches++;
                             phase21FullWindowResearchesPvOwned++;
@@ -1857,6 +1969,7 @@ public class Searcher {
                 );
                 if (!aborted && isPvNode && score > alpha && score < beta) {
                     if (ACCT) acctReSearches++;
+                    labPvsResearch++;
                     if (instrumentationEnabled) {
                         phase21FullWindowResearches++;
                         phase21FullWindowResearchesPvOwned++;
@@ -1886,6 +1999,16 @@ public class Searcher {
             evaluator.onUnmake();
             board.unmakeMove();
             moveIndex++;
+
+            if (!aborted && !inSingularitySearch && !sideToMoveInCheck && !moveGivesCheck && score <= alpha) {
+                if (labLmrLow) {
+                    labNode(LabSampler.LMR, board, effectiveDepth, ply, alpha, beta, staticEval, currentExtensionsUsed,
+                            maxExtensions, false, move);
+                } else if (!lmrMove && !isPvNode && moveIndex > 1 && !searchingSkipped) {
+                    labNode(LabSampler.CTL_MOVE, board, effectiveDepth, ply, alpha, beta, staticEval,
+                            currentExtensionsUsed, maxExtensions, false, move);
+                }
+            }
 
             if (aborted) {
                 return bestScore == -INF ? alpha : bestScore;
@@ -1928,6 +2051,17 @@ public class Searcher {
 
         if (bestScore == -INF) {
             return alpha;
+        }
+
+        if (!aborted && !isPvNode && !sideToMoveInCheck && !inSingularitySearch) {
+            // Controls: decisions a real search made, redone the same way, give the disagreement that is not pruning.
+            if (bestScore >= beta) {
+                labNode(LabSampler.CTL_HIGH, board, effectiveDepth, ply, alphaOrig, beta, staticEval,
+                        currentExtensionsUsed, maxExtensions, previousMoveWasNull, 0);
+            } else if (bestScore <= alphaOrig) {
+                labNode(LabSampler.CTL_LOW, board, effectiveDepth, ply, alphaOrig, beta, staticEval,
+                        currentExtensionsUsed, maxExtensions, previousMoveWasNull, 0);
+            }
         }
 
         if (!aborted && bestScore != -INF) {
@@ -2719,6 +2853,9 @@ public class Searcher {
     }
 
     private int evaluate(Board board) {
+        if (LAB_PERTURB) {
+            return labPerturb(board, evaluator.evaluate(board));
+        }
         if (!instrumentationEnabled) {
             return evaluator.evaluate(board);
         }
