@@ -318,9 +318,9 @@ The change refines an accepted one (#383) and the expected effect is small, so k
 | Objective | Rule out a large loss before the rule is considered for adoption |
 | NEW / OLD | `fail-high.jar`, built from the engine sources of `dfca1177` / `develop-22735a51.jar`. NEW is the first engine. A positive Elo means that the change is stronger |
 | Games | 2,000, that is 1,000 opening pairs. No extension, no second seed, no interim reading |
-| Pass rule | FAIL if the Elo estimate is below **-9.2**, otherwise PASS. The number is fixed now (1.645 times the standard error of 5.6 that the #584 screen had with Empyrean I) and does not move with the standard error of this run. `pair_screen.py` of the data folder of the mate verification record computes the estimate and the standard error from the opening pairs. Its standard error is reported and its own verdict line is not the rule |
+| Pass rule | FAIL if the Elo estimate is below **-9.2**, otherwise PASS. The number is fixed now (1.645 times the standard error of 5.6 that the #584 screen had with Empyrean I) and does not move with the standard error of this run. `pair_screen.py` of the data folder of the mate verification record computes the estimate and the standard error from the opening pairs. Its standard error is reported and its own verdict line is not the rule. The fixed threshold is a deliberate difference from the testing policy, which takes it from the standard error of the run |
 | Outcomes | PASS: no large regression was detected. It is not proof of non-regression, neutrality or a gain, and it merges nothing: adoption stays a separate decision. FAIL: evidence of harm at that threshold, and the change is held until the owner decides. No valid result: see the void rule |
-| Evaluator | `EvalType=NNUE`, `StrictNnue=true`, `empyrean-1.nnue`, SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`, on both sides |
+| Evaluator | `EvalType=NNUE`, `StrictNnue=true`, `empyrean-1.nnue`, network UUID `vex-own-1`, SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`, on both sides |
 | Setting | 5+0.05, concurrency 6, one thread, Hash 16, native Windows |
 | Openings | `noob_3moves.epd`, SHA-256 `2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347`, random order, seed `20261241`. No ref of the repository and no run folder beside it on the development computer uses the seed. The run folders of the match host are searched before launch |
 | Jars (SHA-256) | NEW `a38f97f2fb878bc0f409e050879e112c94600b99eb0cef2ac1d8de65492abfaf`, OLD `bb64287f2a15d57c600b44ddfabd75a3cb8b7b4f941abd796005a628bfe37390`. Built by the lab job with Temurin 21, reproducible. Bench at depth 13 on both: 4,387,839 nodes with Classical and 4,660,948 with Empyrean I |
@@ -338,7 +338,7 @@ The change refines an accepted one (#383) and the expected effect is small, so k
 
 **What this screen can and cannot show for a change this rare.** The rule decides about 0.55 moves in 100 (study), 0.60 in the real clock check, so about one move in three games for each engine, and most games never meet it. The screen can find a large loss, about 10 Elo half of the time and 15 Elo 85 times in 100, for example one caused by a fault or by adjudication on a printed bound (the resign and draw rules read a bound as a score). It cannot confirm the expected gain: telling +5 Elo from zero with 80 percent power at a one sided 5 percent level takes about 15,500 games, and +2 Elo about 97,000. With one changed move in three games a gain of more than a few Elo is unlikely (judgement, not a measurement). Whether the study's evidence is enough to adopt the rule on top of a PASS is the owner's decision.
 
-The commands follow those of the mate verification record. `$Q` is a new run folder on the match host that holds both jars and the network.
+The commands follow those of the mate verification record, with the network identity that `nnue_preflight` requires added. `$Q` is the absolute path of a new run folder on the match host that holds both jars and the network. The commands run from the repository root, with `JAVA` or `JAVA_HOME` and `CUTECHESS` set.
 
 ```powershell
 if (Test-Path "$Q\match.pgn") { throw 'Cute Chess appends to an old PGN. Use a new run folder' }
@@ -347,6 +347,7 @@ $common = @('--new', "$Q\fail-high.jar", '--old', "$Q\develop-22735a51.jar", '--
   '--openings-file', 'tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/noob_3moves.epd', '--opening-order', 'random',
   '--log-path', "$Q\match.log", '--pgn-path', "$Q\match.pgn")
 foreach ($o in 'Hash=16','PawnHashSize=1',"EvalFile=$Q\empyrean-1.nnue",'EvalType=NNUE','StrictNnue=true','MultiPV=1','Contempt=0','OwnBook=false','SyzygyOnline=false') { $common += '--new-option', $o, '--old-option', $o }
+foreach ($side in 'new','old') { $common += "--$side-nnue-uuid", 'vex-own-1', "--$side-nnue-sha256", '490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748' }
 
 # Writes the arguments and the hashes. Starts no game
 python tools/fixed_count_match.py @common --prepare-only --argument-manifest-path "$Q\arguments.json" --provenance-path "$Q\prepared.json"
@@ -369,9 +370,16 @@ $mem = Start-Job { while ($true) { "$(Get-Date -Format o) $((Get-Counter '\Memor
 python tools/fixed_count_match.py @common --expected-argument-manifest-path "$Q\arguments.json" --expected-provenance-path "$Q\prepared.json" --provenance-path "$Q\provenance.json"
 $rc = $LASTEXITCODE; Stop-Job $mem
 if ($rc) { throw 'the match is not complete, no verdict' }
-'time losses NEW:', (Select-String "$Q\match.log" -Pattern '\(NEW vs OLD\): 0-1 \{White loses on time\}|\(OLD vs NEW\): 1-0 \{Black loses on time\}').Count
-'time losses OLD:', (Select-String "$Q\match.log" -Pattern '\(NEW vs OLD\): 1-0 \{Black loses on time\}|\(OLD vs NEW\): 0-1 \{White loses on time\}').Count
-python docs/engineering/investigations/2026-12-25-mate-verification-data/tools/pair_screen.py "$Q\match.pgn" | Tee-Object "$Q\verdict.txt"
+$lossNew = @(Select-String "$Q\match.log" -Pattern '\(NEW vs OLD\): 0-1 \{White loses on time\}|\(OLD vs NEW\): 1-0 \{Black loses on time\}').Count
+$lossOld = @(Select-String "$Q\match.log" -Pattern '\(NEW vs OLD\): 1-0 \{Black loses on time\}|\(OLD vs NEW\): 0-1 \{White loses on time\}').Count
+"time losses NEW $lossNew, OLD $lossOld"
+if ($lossNew -gt 5 -or $lossOld -gt 5) { throw 'void: more than 5 games lost on time by one side, no verdict' }
+$screen = python docs/engineering/investigations/2026-12-25-mate-verification-data/tools/pair_screen.py "$Q\match.pgn"
+if ($LASTEXITCODE) { throw 'no estimate, no verdict' }
+$elo = [double](@($screen -match '^elo ')[0] -split ' ')[1]
+$verdict = if ($elo -lt -9.2) { 'FAIL' } else { 'PASS' }
+# The script's own threshold and verdict lines use the standard error of this run and are left out of the record
+& { $screen -notmatch '^(threshold|verdict) '; "time losses NEW $lossNew, OLD $lossOld"; 'registered threshold -9.2'; "verdict $verdict" } | Tee-Object "$Q\verdict.txt"
 ```
 
 ## Independent review
