@@ -791,6 +791,7 @@ public class Searcher {
         singularExtensionsApplied = 0;
         searchStartNanos = System.nanoTime();
         transpositionTable.resetStats();
+        LabStats.reset();
         java.util.Arrays.fill(staticEvalStack, 0);
 
         // Tracks how many consecutive completed depths produced the same best move.
@@ -997,6 +998,7 @@ public class Searcher {
             }
 
             nodesPerDepth[depth] = totalNodes - nodesBeforeDepth;
+            LabStats.depthDone(depth);
 
             // --- Stability-based soft-limit scaling ---
             // Only active when a TimeManager is present (clock-based search) and once
@@ -1085,6 +1087,7 @@ public class Searcher {
 
         long accumulatorNanos = (evaluator instanceof NnueEvaluator ne ? ne.accumulatorUpdateNanos() : 0L) - accumulatorNanosBefore;
         acctLegalityMakes = board.getLegalityMakes() - legalityMakesBefore;
+        LabStats.dump(depthReached);
 
         return new SearchResult(
             resultMove,
@@ -1137,7 +1140,12 @@ public class Searcher {
 
         while (true) {
             long nodesBeforePass = nodesVisited;
+            long callsBeforePass = LabStats.calls;
             RootResult iteration = searchRoot(board, depth, preferredMove, shouldStopHard, alpha, beta, maxCheckExtensions, excludedRootMoves);
+            if (!iteration.aborted) {
+                LabStats.aspPass(depth, iteration.bestScore <= alpha ? 1 : iteration.bestScore >= beta ? 2 : 0,
+                        LabStats.calls - callsBeforePass);
+            }
             if (iteration.aborted || iteration.bestMove == null) {
                 if (iteration.aborted) {
                     timeStats.abortedInResearch = consecutiveFailures > 0;
@@ -1162,7 +1170,11 @@ public class Searcher {
             consecutiveFailures++;
             if (consecutiveFailures >= 2) {
                 timeStats.aspirationFullWindowFallbacks++;
+                long callsBeforeFull = LabStats.calls;
                 RootResult fullWindow = searchRoot(board, depth, preferredMove, shouldStopHard, -INF, INF, maxCheckExtensions, excludedRootMoves);
+                if (!fullWindow.aborted) {
+                    LabStats.aspPass(depth, 3, LabStats.calls - callsBeforeFull);
+                }
                 if (fullWindow.aborted) {
                     timeStats.abortedInResearch = true;
                 }
@@ -1385,7 +1397,16 @@ public class Searcher {
         return bestMove != null && score > rootAlpha && score < rootBeta && Math.abs(score) < TB_WIN_SCORE;
     }
 
-    private int alphaBeta(
+    private int alphaBeta(Board board, int depth, int ply, int alpha, int beta, BooleanSupplier shouldStopHard,
+            boolean previousMoveWasNull, int extensionsUsed, int maxExtensions, boolean inSingularitySearch) {
+        LabStats.enterAb(board.getZobristHash(), alpha, beta);
+        int r = alphaBeta0(board, depth, ply, alpha, beta, shouldStopHard, previousMoveWasNull, extensionsUsed,
+                maxExtensions, inSingularitySearch);
+        LabStats.exitAb(r, aborted);
+        return r;
+    }
+
+    private int alphaBeta0(
             Board board,
             int depth,
             int ply,
@@ -1495,6 +1516,10 @@ public class Searcher {
         // so the printed variation ends at this node, and on a warm table every PV node hits (#267). Such a node is
         // searched instead. A score outside the window (a bound, or an exact score at or beyond alpha or beta) is a
         // fail low or fail high that is not part of the variation, so it still cuts.
+        if (LabStats.STATS) {
+            LabStats.probe(effectiveDepth, ttData, ttScoreUsable, ttScore != null,
+                    ttScore != null && !(isPvNode && ttScore > alpha && ttScore < beta));
+        }
         if (ttScore != null && !(isPvNode && ttScore > alpha && ttScore < beta)) {
             ttHits++;
             if (ACCT) acctTtCuts++;
@@ -1515,6 +1540,7 @@ public class Searcher {
         }
 
         int staticEval = evaluate(board);
+        LabStats.mainEval();
         if (isPvNode) {
             pvNodeEvals++;
         } else {
@@ -1544,6 +1570,8 @@ public class Searcher {
         int reverseFutilityScore = reverseFutilityScore(board, ply, effectiveDepth, alpha, beta, isPvNode,
                 sideToMoveInCheck, inSingularitySearch, improving && ply > 2, staticEval);
         if (reverseFutilityScore != NO_REVERSE_FUTILITY_CUT) {
+            if (LabStats.STATS) LabStats.ret(LabStats.RFP);
+            if (LabStats.STORE_RFP) storeEarly(board, zobrist, ttData, effectiveDepth, reverseFutilityScore, ply, TTBound.LOWER_BOUND);
             if (ACCT) acctRfpCuts++;
             return reverseFutilityScore;
         }
@@ -1558,6 +1586,8 @@ public class Searcher {
             }
 
             if (qScore <= alpha) {
+                if (LabStats.STATS) LabStats.ret(LabStats.RAZOR);
+                if (LabStats.STORE_RAZOR) storeEarly(board, zobrist, ttData, effectiveDepth, qScore, ply, TTBound.UPPER_BOUND);
                 if (ACCT) acctRazorReturns++;
                 if (instrumentationEnabled && !isPvNode) phase21NonPvRazoringReturns++;
                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
@@ -1594,6 +1624,8 @@ public class Searcher {
             }
 
             if (nullScore >= beta) {
+                if (LabStats.STATS) LabStats.ret(LabStats.NMP);
+                if (LabStats.STORE_NMP) storeEarly(board, zobrist, ttData, effectiveDepth, beta, ply, TTBound.LOWER_BOUND);
                 nullMoveCutoffs++;
                 if (ACCT) acctNullCuts++;
                 return beta;
@@ -1615,6 +1647,7 @@ public class Searcher {
             leafNodes++;
             return evaluateTerminal(board, ply);
         }
+        if (LabStats.STATS) LabStats.loop(ttMoveInt);
 
         int singularMoveToExtend = Move.NONE;
         if (ttScoreUsable && canAttemptSingularity(effectiveDepth, ttData, inSingularitySearch, sideToMoveInCheck, alpha, beta)) {
@@ -1909,6 +1942,7 @@ public class Searcher {
 
             if (alpha >= beta) {
                 betaCutoffs++;
+                if (LabStats.STATS) LabStats.cutoff(moveIndex);
                 if (moveIndex == 1) firstMoveCutoffs++;
                 if (moveOrderingEnabled && isQuietMove(board, move)) {
                     storeKillerMove(ply, move);
@@ -1940,7 +1974,9 @@ public class Searcher {
                 // shallower visit of the same position would take this score as a full-depth result. (#267)
                 int searchedDepth = Math.min(effectiveDepth, MAX_SEARCH_PLY - ply);
                 transpositionTable.store(zobrist, bestMove, searchedDepth, scoreToTT(bestScore, ply), bound);
+                if (LabStats.STATS) LabStats.ret(LabStats.STORED);
             }
+            if (LabStats.STATS) LabStats.best(bestMove);
 
             // Update correction history: accumulate how much the search
             // score diverges from the raw static eval for this pawn structure.
@@ -2465,7 +2501,25 @@ public class Searcher {
         return TTBound.EXACT;
     }
 
+    /** Lab only: the bound an early return would leave in the table, keeping the stored move of the position. */
+    private void storeEarly(Board board, long zobrist, long ttData, int depth, int score, int ply, TTBound bound) {
+        if (fiftyMoveSensitive(board.getHalfmoveClock(), depth)) {
+            return;
+        }
+        int move = ttData == TranspositionTable.MISS ? Move.NONE : TranspositionTable.bestMoveOf(ttData);
+        transpositionTable.store(zobrist, move, Math.min(depth, MAX_SEARCH_PLY - ply), scoreToTT(score, ply), bound);
+    }
+
     private int quiescence(Board board, int alpha, int beta, int ply, int qPly, BooleanSupplier shouldStopHard) {
+        long key = board.getZobristHash();
+        LabStats.enterQ(key, LabStats.STATS ? transpositionTable.probeData(key) : TranspositionTable.MISS,
+                board.getHalfmoveClock(), alpha, beta, qPly);
+        int r = quiescence0(board, alpha, beta, ply, qPly, shouldStopHard);
+        LabStats.exitQ(r, aborted);
+        return r;
+    }
+
+    private int quiescence0(Board board, int alpha, int beta, int ply, int qPly, BooleanSupplier shouldStopHard) {
         quiescenceNodes++;
 
         if (ply > seldepth) {
@@ -2480,6 +2534,18 @@ public class Searcher {
         // Alpha-beta checks repetition at entry to quiescence. Evasions can repeat deeper in the line.
         if (qPly > 0 && board.isRepetitionDraw()) {
             return contemptScore(board);
+        }
+
+        // Lab counterfactual: the table is read and never written here. Same rules as the main search's cut.
+        if (LabStats.QPROBE) {
+            long data = transpositionTable.probeData(board.getZobristHash());
+            if (data != TranspositionTable.MISS
+                    && !fiftyMoveSensitive(board.getHalfmoveClock(), TranspositionTable.depthOf(data))) {
+                Integer s = applyTtBound(data, 0, alpha, beta, ply);
+                if (s != null && !(beta - alpha > 1 && s > alpha && s < beta)) {
+                    return s;
+                }
+            }
         }
 
         boolean inCheck = board.isActiveColorInCheck(); // O(1) — no move generation
@@ -2719,6 +2785,7 @@ public class Searcher {
     }
 
     private int evaluate(Board board) {
+        LabStats.eval(LabStats.STATS ? board.getZobristHash() : 0L);
         if (!instrumentationEnabled) {
             return evaluator.evaluate(board);
         }

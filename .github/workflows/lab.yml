@@ -59,3 +59,27 @@ jobs:
           name: lab-out-${{ matrix.shard }}
           path: lab-out
           retention-days: 14
+
+  summary:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lab-out-*
+          path: all
+      - name: Summarise
+        run: |
+          mkdir -p summary
+          python3 lab/analyze.py all | tee summary/summary.txt
+          grep -h "identical positions\|same tree\|Error\|Exception" all/*/console-*.txt | tee summary/checks.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: summary
+          path: summary
+          retention-days: 14
