@@ -76,13 +76,18 @@ class UciLongGameTest {
         harness.barrier();
     }
 
-    /** go depth 8, and the answer must be legal in the position that the short move list reaches. */
+    /**
+     * go depth 8 reaches its depth, and the answer is legal in the position that the short move list reaches. A
+     * search thread that dies still prints a move, so the move alone would not show a finished search.
+     */
     private void assertSearches(List<String> sameAsShortList) throws Exception {
         Board board = new Board();
         for (String move : sameAsShortList) board.makeMove(legalMove(board, move));
         harness.send("go depth 8");
         String best = harness.awaitLine(line -> line.startsWith("bestmove "), Duration.ofSeconds(60));
         assertNotNull(best, "no bestmove");
+        assertTrue(harness.history().stream().anyMatch(line -> line.startsWith("info depth 8 ")),
+                "the search did not finish depth 8");
         legalMove(board, best.split(" ")[1]);
     }
 
