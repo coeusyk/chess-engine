@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
-# One shard ($SHARD, a name from lab/shards.json). Results go to lab-out/. Replace the body for each study.
-# This default checks the instrument: the lines of both jars on the 31 bench positions at depth 13, both evaluators.
-set -euo pipefail
-NET=networks/empyrean-1/empyrean-1.nnue
-export NET
-for ev in classical nnue; do for jar in base cand; do echo "$ev $jar"; done; done | xargs -P 4 -n 2 bash -c '
-  v=classical; [ "$0" = nnue ] && v=$NET
-  python3 lab/sig.py "lab-jars/$1.jar" "$v" lab/bench31.fens 13 "lab-out/sig-$0-$1.json"'
-python3 - <<'PY'
-import json
-for ev in ("classical", "nnue"):
-    a, b = (json.load(open(f"lab-out/sig-{ev}-{j}.json")) for j in ("base", "cand"))
-    print(ev, "identical positions", sum(x["lines"] == y["lines"] for x, y in zip(a, b)), "of", len(a), "nodes", sum(x["nodes"] for x in a), sum(y["nodes"] for y in b))
-PY
+# Do the tests of #495 still fail when the mate verification never runs, on develop and with the mate distance bounds?
+set -uo pipefail
+LAB=$PWD/lab
+
+run() { # tree, label
+  rm -rf "../$1/engine-core/target/surefire-reports"
+  (cd "../$1" && mvn -B -q -pl engine-core -am test -Dtest=UnprovenMateScoreTest -Dsurefire.failIfNoSpecifiedTests=false \
+      -Dmaven.test.failure.ignore=true) > "lab-out/$2.log" 2>&1
+  echo "== $2 (maven exit $?)"
+  python3 "$LAB/review.py" report "../$1"
+}
+
+python3 "$LAB/review.py" probe ../src-cand
+run src-dev develop-unchanged
+run src-cand candidate-unchanged
+grep -h '^PROBE' lab-out/candidate-unchanged.log
+python3 "$LAB/review.py" mutant ../src-dev
+python3 "$LAB/review.py" mutant ../src-cand
+run src-dev develop-verification-never-runs
+run src-cand candidate-verification-never-runs
