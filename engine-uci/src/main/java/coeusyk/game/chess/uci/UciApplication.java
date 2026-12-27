@@ -4,6 +4,7 @@ import coeusyk.game.chess.core.eval.EvalParams;
 import coeusyk.game.chess.core.eval.nnue.NnueEvaluator;
 import coeusyk.game.chess.core.eval.nnue.NnueNetwork;
 import coeusyk.game.chess.core.models.Board;
+import coeusyk.game.chess.core.models.InvalidFenException;
 import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.models.Piece;
 import coeusyk.game.chess.core.movegen.MovesGenerator;
@@ -518,6 +519,7 @@ public class UciApplication {
             index++;
         } else if ("fen".equals(parts[index])) {
             if (parts.length < index + 7) {
+                refusePosition("a FEN needs six fields");
                 return;
             }
             String fen = String.join(" ",
@@ -527,7 +529,22 @@ public class UciApplication {
                     parts[index + 4],
                     parts[index + 5],
                     parts[index + 6]);
-            board = new Board(fen);
+            Board parsed;
+            try {
+                parsed = new Board(fen);
+            } catch (InvalidFenException | IllegalStateException e) {
+                // IllegalStateException: an en passant square is set and the side to move has no king.
+                refusePosition(e.getMessage());
+                return;
+            }
+            // Board takes positions that cannot be searched. A missing king, a king that can be taken or a pawn on
+            // the last rank ends the process at a later move or go.
+            if (!Board.isLegalFen(fen)) {
+                refusePosition("illegal position (needs one king per side, no pawn on the first or last rank and "
+                        + "the side not to move not in check)");
+                return;
+            }
+            board = parsed;
             index += 7;
         } else {
             return;
@@ -551,6 +568,11 @@ public class UciApplication {
         if (ownBook && !openingBook.isOpen()) {
             openNewBook();
         }
+    }
+
+    /** A refused position command changes nothing: the next go searches the position that was there before. */
+    private static void refusePosition(String reason) {
+        System.out.println("info string position refused: " + reason.replaceAll("\\R", " "));
     }
 
     private void handleSetOption(String command) {

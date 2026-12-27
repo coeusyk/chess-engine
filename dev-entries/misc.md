@@ -677,3 +677,17 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Broke / Fixed:** the ledger row still called the native checks pending. It now has their results.
 
 **Measurements:** the separate computation gives the recorded numbers (-11.12, standard error 8.27, and +5.73, 5.62). In the second screen the mean depth is 12.77 against 12.78, the mean time per move 0.1170 against 0.1171 s, and the longest move 0.31 s. The twelve engines held 5,369 to 5,876 MiB over both screens, the WSL virtual machine about 3,250 MiB in the first and 7,050 in the second. Every class of a new build of the pull request head equals the tested jar.
+
+### [2026-12-27] A refused FEN no longer ends the engine process (#594, PR #595)
+
+**Built:** `position fen` now builds the new board aside and takes it only when it can be searched. Otherwise the previous position stays and the engine prints `info string position refused: <reason>`. A FEN with fewer than six fields, ignored without a message before, prints the same line. The moves that follow a refused FEN are not applied.
+
+**Decisions Made:**
+
+- **The previous position is kept.** It matches what a short FEN and an illegal move in the list already did, so one rule holds. The other choice, answering the next `go` without a search, was not taken.
+- **Positions that `Board` accepts but cannot search are refused too**, with the existing `Board.isLegalFen`: one king per side, no pawn on the first or last rank, the side not to move not in check. Without a king, or with a king that can be taken, a later move or `go` ended the process. This also refuses two kings of one colour and a pawn on its own first rank. What `Board` itself accepts is unchanged.
+- **Two exception types are caught, around the constructor only:** `InvalidFenException`, and `IllegalStateException`, which `Board` throws when an en passant square is set and the side to move has no king. No catch-all around the command loop.
+
+**Broke / Fixed:** a malformed FEN left the command loop as an uncaught exception. A missing king did the same at `go`, or inside the constructor. A move list that took a king did the same at the next move.
+
+**Measurements:** CI run 52160551708 on the test-only commit `763f2ada`: all 16 new cases fail, 11 with no `readyok` after the process ended and 5 with no refusal line. No bench or match was run. The change is in the handler of the `position` command, which `--bench` does not call.
