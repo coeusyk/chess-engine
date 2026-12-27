@@ -735,3 +735,44 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 - CI run 52160551708 on the test-only commit `763f2ada`: all 16 new cases fail, 11 with no `readyok` after the process ended and 5 with no refusal line.
 - En passant round: CI run 52163992131 on `b0d57254` fails the 3 new move list cases with no `readyok`, and CI run 52164015689 on `04e4151d` fails the 2 new refused cases of `isLegalFen`.
 - Actions run 52163287402 checked the packaged jars of `304279a5`, before the en passant change, against develop `63c497ad`. The 31 bench positions at depth 13 are identical with both evaluators (4,387,839 and 4,660,948 nodes), and of 14 malformed inputs develop ends or answers wrongly on 13 and the branch on none. The later change is in `isLegalFen`, which the bench calls only to validate its positions before it searches. No match was run.
+
+### [2026-12-28] Continuation history rebuilt on develop 22735a51 and checked again without games
+
+**Built:** `feat/continuation-history-22735a51` (merge commit `4da982fe`, draft PR #602): the candidate of 2026-12-23 with develop `22735a51` merged in. The rule, its constants and its table are unchanged, and the engine diff against develop is line for line the diff of the old candidate against its own base. `feat/continuation-history` and the jars of the first match are untouched. No match was played.
+
+**Decisions Made:**
+
+- **A second build, so that the baseline is a choice.** The first gain test is void, so it gives no result for either build. A new run can use the frozen pair (old candidate against develop `0c9d0f7a`) or this build against develop `22735a51`. Only the second applies to the engine of today, which searches a different tree in mated nodes (#495, PR #584). The choice is the owner's.
+- **The second pass of PR #584 needs no code of its own.** It runs the same loop body, so its moves are recorded for the history context at the same place, and a beta cutoff still ends the node, so a history is updated at most once per node. It visits the skipped moves in the order of the first pass, which continuation history takes part in.
+- **Two textual conflicts, both kept whole.** The dev log, where both sides had appended entries, and the list of ablation keys in `SearchSwitchesTest`, which now holds `cont_hist` and `mate_verify`.
+- **No pin moved.** All suites pass with the node counts and best moves of the old candidate.
+
+**Broke / Fixed:** Nothing broke. The stop rule was written before the first run (a suite failure that is not a pin, a loss in moves played at sign p below 0.05, a mate in 3 or less that stays missed at 10,000,000 calls, or one mismatch of the context check) and none of the four happened.
+
+**Measurements:** all deterministic, one thread, on GitHub Actions (suites: run 52187000446, the rest: run 52187278148 of `lab/conthist-requal`).
+
+- Suites: engine-core 1,078 run, 0 failed, 6 skipped. engine-uci 202, 0 failed, 9 skipped. engine-tuner 210, 0 failed, 1 skipped. Search regression suite 3 of 3.
+- Key off: every info line of the 31 bench positions at depth 13 and of 40 middlegame positions at depth 12 equals develop, with Classical and with Empyrean I.
+- Context: a second record of the moves, kept inside `Board`, agreed with both earlier moves at all 102,856,963 nodes that order moves, at the start of all 2,419 second passes (3,047 moves searched in them) and at all 37,854,859 history updates, one of them in a second pass. No node updated twice. With a planted defect (a null move that keeps the old key) the check halts.
+- Known mates, 1,550 positions at 1,000,000 calls, develop and candidate. Mating moves played: 1,508 and 1,506 with Classical (gained 3, lost 5, p = 0.73), 1,528 and 1,525 with Empyrean I (gained 0, lost 3, p = 0.25). Mates reported: 1,071 and 1,063 (gained 15, lost 23, p = 0.26), 1,142 and 1,144 (gained 20, lost 18, p = 0.87). On the 500 held out rows alone Classical reports 342 and 333 (gained 4, lost 13, p = 0.049), one of twelve such comparisons and not a measure of the stop rule.
+- Short mates: 2 (Classical) and 3 (Empyrean I) mates in 3 or less were newly missed at 1,000,000 calls, two of the latter also on the move played. All are found and played at 10,000,000. No false mate line and no illegal move from either build.
+- Calls to a fixed depth, candidate over develop, geometric mean with a 95 percent interval over positions: Classical 1.000 (0.859 to 1.156) on bench31 and 1.086 (0.969 to 1.217) on the middlegame set, Empyrean I 0.948 (0.798 to 1.103) and 0.902 (0.727 to 1.090). Every interval includes 1. Best move changed on 6, 9, 5 and 10 positions.
+- Allocation, by reading the diff: none per node. One table of 1,179,648 bytes per search thread on first use, one `int[]` of the line per searcher, one static table.
+- Native time to depth against develop `22735a51` is not measured yet. The time figures of the old entry belong to the old baseline.
+
+**Proposed registration of the gain test of this build. Not authorized.**
+
+| Item | Value |
+|---|---|
+| New engine | jar of commit `4da982fe` (first `-engine`) |
+| Baseline | jar of develop `22735a51` |
+| Evaluator | Empyrean I (`490f8216...`) on both sides, with the vector module |
+| Test | SPRT, elo0 = 0, elo1 = 10, alpha = beta = 0.05, LLR bounds -2.944 and +2.944. H0: a gain of 0 Elo. H1: a gain of 10 Elo |
+| Cap | 8,000 games |
+| Conditions | 5+0.05, one thread, Hash 16, six games at once, paired openings, native Windows or the qualified WSL2 setup, one match at a time, host check passing, no other work on the machine |
+| Seed | 20261245, in no file of the tree before this entry |
+| Identities | SHA-256 of both jars, the network and the opening book, recorded before the first game |
+| Expected length | by the formula of the testing policy about 4,750 games for a true effect of 0 or 10 Elo, about 7,900 for 8, and the cap near 5 |
+| Reading | as in "Matches" of `search-development.md`. A Classical check after H1 is a separate approval with its own seed |
+
+A match needs the owner's approval of this table or of a change to it.
