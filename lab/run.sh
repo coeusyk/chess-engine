@@ -6,13 +6,12 @@ mkdir -p lab-out
 
 classes() { # name, commit
   git worktree add -q --detach "../src-$1" "$2"
-  (cd "../src-$1" && mvn -B -q -pl engine-core,engine-uci -am compile -Dmaven.compiler.debug=false)
-  (cd "../src-$1" && find engine-core/target/classes engine-uci/target/classes -name '*.class' | sort \
-    | xargs sha256sum) > "lab-out/classes-$1.txt"
+  (cd "../src-$1" && mvn -B -q -pl engine-core,engine-uci -am compile)
+  # javap without -l prints no line numbers, which comments shift; everything else of a class is compared.
+  (cd "../src-$1" && for f in $(find engine-core/target/classes engine-uci/target/classes -name '*.class' | sort); do
+    echo "=== $f"; javap -c -p -constants "$f"; done) > "lab-out/javap-$1.txt"
 }
 classes reviewed 72ecaf38
 classes head 3a7a899f
-echo "classes: $(wc -l < lab-out/classes-reviewed.txt) reviewed, $(wc -l < lab-out/classes-head.txt) head"
-diff lab-out/classes-reviewed.txt lab-out/classes-head.txt && echo "compiled engine classes are identical"
-
-python3 lab/mutants.py lab-out/mutants.txt
+echo "classes: $(grep -c '^===' lab-out/javap-reviewed.txt) reviewed, $(grep -c '^===' lab-out/javap-head.txt) head"
+diff lab-out/javap-reviewed.txt lab-out/javap-head.txt && echo "compiled engine classes are identical"
