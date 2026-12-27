@@ -60,7 +60,7 @@ def sig():
             for i, fen in enumerate(fens(name)):
                 lines = p.search(fen, f"go depth {d} nodes 2000000000")
                 hit = [x for x in lines if x.startswith(f"info string lab depth {d} entries ")]
-                calls[(arm, ev, name, i)] = int(hit[-1].split()[5])
+                calls[(arm, ev, name, i)] = int(hit[-1].split()[6])
                 moves[(arm, ev, name, i)] = f1.parse(lines)["best"]
         p.close()
 
@@ -183,7 +183,7 @@ def parse_lab(lines):
     heads = [i for i, x in enumerate(lines) if x.startswith("info string lab depth ")]
     block = lines[heads[-1]:]
     head = block[0].split()
-    got = {"entries": int(head[5]), "topfailed": int(head[7]), "topcut": int(head[9]), "pc": {}, "seen": {}, "fen": []}
+    got = {"entries": int(head[6]), "topfailed": int(head[8]), "topcut": int(head[10]), "pc": {}, "seen": {}, "fen": []}
     for x in block:
         t = x.split()
         if x.startswith("info string labpc "):
