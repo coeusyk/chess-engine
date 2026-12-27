@@ -18,11 +18,13 @@ for ev in ("classical", "nnue"):
           "nodes", sum(x["nodes"] for x in a), sum(y["nodes"] for y in b))
 PY
 else
-  python3 -m pip install -q numpy==2.1.3 scikit-learn==1.5.2
+  python3 -m pip install -q --upgrade numpy scipy scikit-learn
+  python3 -c 'import numpy, scipy, sklearn, sys; print(sys.version.split()[0], numpy.__version__, scipy.__version__, sklearn.__version__)'
   ev=classical; [ "$SHARD" = nnue ] && ev=$NET
   for i in 0 1 2 3; do echo "$i"; done | xargs -P 4 -I{} \
     python3 lab/d2_collect.py lab-jars/cand.jar "$ev" $NODES {} 4 "/tmp/d2-{}.csv"
   wc -l /tmp/d2-?.csv
+  cat /tmp/d2-?.csv | gzip > "lab-out/records-$SHARD.csv.gz"
+  cat /tmp/d2-?.csv.nodes > "lab-out/nodes-$SHARD.csv"
   python3 lab/d2_fit.py /tmp/d2-?.csv | tee "lab-out/fit-$SHARD.txt"
-  gzip -c <(cat /tmp/d2-?.csv) > "lab-out/records-$SHARD.csv.gz"
 fi

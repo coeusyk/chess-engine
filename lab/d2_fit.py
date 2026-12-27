@@ -3,9 +3,16 @@
    Grouped five-fold by root position, every number out of fold, intervals by bootstrap over positions."""
 import sys, zlib
 import numpy as np
+from scipy.stats import rankdata
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import roc_auc_score
+
+
+def roc_auc_score(labels, p):
+    """Rank form of the area under the curve. The library's own call raised an IndexError on this runner."""
+    n1 = int(labels.astype(np.int64).sum())
+    return (rankdata(p)[labels == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * (len(labels) - n1))
+
 
 COLS = ("root depth mi qs improving hist c1 c2 ea ntype ttm ttcap corr piece topawn frompawn "
         "hangs child rfh raised cut").split()
@@ -85,7 +92,7 @@ for name, form in models:
     boot = loss[draws].sum(1) / ref[draws].sum(1)
     print("%-32s %-8s %9.5f %8.3f [%.3f, %.3f] %6.3f %7.1f%% %7.1f%%" % (
         name, form, loss.sum() / len(y), loss.sum() / ref.sum(), *np.percentile(boot, [2.5, 97.5]),
-        roc_auc_score(y, p), 100 * skippable(p, 0.01), 100 * skippable(p, 0.05)))
+        roc_auc_score(y, p), 100 * skippable(p, 0.01), 100 * skippable(p, 0.05)), flush=True)
 
 tot = np.zeros(16, dtype=np.int64)
 for f in sys.argv[1:]:
