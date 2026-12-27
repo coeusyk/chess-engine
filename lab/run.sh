@@ -8,7 +8,7 @@ NODES=400000
 if [ "$SHARD" = sig ]; then
   for ev in classical nnue; do for jar in base cand; do echo "$ev $jar"; done; done | xargs -P 4 -n 2 bash -c '
     v=classical; [ "$0" = nnue ] && v=$NET
-    extra=""; [ "$1" = cand ] && extra="-Dvex.d2.out=/tmp/d2-sig-$0.csv"
+    extra=""; [ "$1" = cand ] && extra="-Dd2.out=/tmp/d2-sig-$0.csv"
     python3 lab/sig.py "lab-jars/$1.jar" "$v" lab/bench31.fens 13 "lab-out/sig-$0-$1.json" $extra'
   python3 - <<'PY'
 import json

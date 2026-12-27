@@ -21,7 +21,7 @@ def positions():
     return seen
 
 
-p = subprocess.Popen(["java", "--add-modules", "jdk.incubator.vector", "-Xmx1g", "-Dvex.d2.out=" + out,
+p = subprocess.Popen(["java", "--add-modules", "jdk.incubator.vector", "-Xmx1g", "-Dd2.out=" + out,
                       "-jar", jar], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                      text=True, bufsize=1)
 

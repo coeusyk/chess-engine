@@ -17,8 +17,9 @@ import coeusyk.game.chess.core.models.Piece;
  * its own state, so the tree is the same with it on. One thread. Off unless -Dvex.d2.out names a file.
  */
 final class D2Probe {
-    static final boolean ON = System.getProperty("vex.d2.out") != null;
-    private static final int SAMPLE = Integer.getInteger("vex.d2.sample", 61);
+    // Not a -Dvex property: the engine refuses the ones it does not know.
+    static final boolean ON = System.getProperty("d2.out") != null;
+    private static final int SAMPLE = Integer.getInteger("d2.sample", 61);
     private static final int KEYS = 12 * 64;
 
     static final int[] line = new int[256];
@@ -37,7 +38,7 @@ final class D2Probe {
     static {
         if (ON) {
             try {
-                out = Files.newBufferedWriter(Path.of(System.getProperty("vex.d2.out")));
+                out = Files.newBufferedWriter(Path.of(System.getProperty("d2.out")));
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
@@ -140,7 +141,7 @@ final class D2Probe {
                 for (int k = 0; k < 7; k++) s.append(outcome[t][k]).append(',');
             }
             s.append(generated[0]).append(',').append(searched[0]).append('\n');
-            Files.writeString(Path.of(System.getProperty("vex.d2.out") + ".nodes"), s.toString());
+            Files.writeString(Path.of(System.getProperty("d2.out") + ".nodes"), s.toString());
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
