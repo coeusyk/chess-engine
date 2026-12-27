@@ -712,6 +712,7 @@ public class Searcher {
         // single place to rebuild any incremental evaluator state from scratch.
         board.markSearchRoot();
         evaluator.reset(board);
+        if (D2Probe.ON) D2Probe.newRoot(board);
 
         Move previousBestMove = null;
         // Best root move of an iteration that was cut off before any depth completed.
@@ -1274,6 +1275,7 @@ public class Searcher {
             }
 
             if (ACCT) acctRootMakes++;
+            if (D2Probe.ON) D2Probe.line[0] = D2Probe.key(board, move.startSquare, move.targetSquare);
             board.makeMove(move);
             evaluator.onMake(board, move.pack(), board.lastCapturedPiece());
             boolean fullWindowResearch = false;
@@ -1398,6 +1400,7 @@ public class Searcher {
             boolean inSingularitySearch
     ) {
         boolean isPvNode = beta - alpha > 1;
+        if (D2Probe.ON) D2Probe.enter(ply, isPvNode);
         // Count every alphaBeta invocation at entry, before horizon/draw/TT/abort
         // returns, including null-move, singularity, LMR and retry calls. Root
         // and direct quiescence calls are excluded; this is not nodesVisited.
@@ -1571,6 +1574,7 @@ public class Searcher {
                 sideToMoveInCheck, staticEval)) {
             int nullReduction = effectiveDepth > 6 ? 3 : 2;
             if (ACCT) acctNullMakes++;
+            if (D2Probe.ON) D2Probe.line[ply] = -1;
             Board.NullMoveState nullMoveState = board.makeNullMove();
             evaluator.onMakeNull();
             int nullScore = -alphaBeta(
@@ -1656,6 +1660,9 @@ public class Searcher {
         // the loop has already passed.
         int skippedCount = 0;
         boolean searchingSkipped = false;
+        int d2Kind = D2Probe.NO_CUT;
+        int d2Generated = moveCount;
+        boolean d2HasTt = D2Probe.ON && ttMoveInt != Move.NONE && moves[0] == ttMoveInt;
         for (int mi = 0; ; mi++) {
             if (mi == moveCount) {
                 // A mated score needs every legal move to lose, so a node may not claim one while moves are skipped
@@ -1736,10 +1743,26 @@ public class Searcher {
             }
 
             if (ACCT) acctAbMakes++;
+            String d2 = null;
+            boolean d2FailHigh = false;
+            int d2Hangs = 0;
+            int d2Child = 0;
+            if (D2Probe.ON) {
+                if (effectiveDepth >= 3 && moveIndex >= 4 && isQuiet && !isKiller && !isTtMove && !sideToMoveInCheck
+                        && D2Probe.sample()) {
+                    d2 = D2Probe.before(board, move, ply, isPvNode, effectiveDepth, moveIndex, quietsSeen, improving,
+                            historyHeuristic, staticEval, staticEvalRaw, alpha, ttMoveInt);
+                }
+                D2Probe.line[ply] = D2Probe.key(board, Move.from(move), Move.to(move));
+            }
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
 
             boolean moveGivesCheck = board.isActiveColorInCheck();
+            if (d2 != null) {
+                d2Hangs = staticExchangeEvaluator.captureGainFor(board, Move.to(move), board.getActiveColor()) > 0 ? 1 : 0;
+                d2Child = -evaluate(board) - alpha;
+            }
 
             // Check for pawn promotion extension after move is made
             int childDepth = effectiveDepth - 1;
@@ -1782,6 +1805,7 @@ public class Searcher {
                         maxExtensions,
                         false
                 );
+                d2FailHigh = score > alpha;
                 if (!aborted && score > alpha) {
                     if (ACCT) acctReSearches++;
                     if (instrumentationEnabled) phase21LmrFailHighs++;
@@ -1890,6 +1914,9 @@ public class Searcher {
             if (aborted) {
                 return bestScore == -INF ? alpha : bestScore;
             }
+            if (d2 != null && lmrMove) {
+                D2Probe.record(d2, d2Hangs, d2Child, d2FailHigh, score > alpha, score >= beta);
+            }
 
             if (score > bestScore) {
                 bestScore = score;
@@ -1910,6 +1937,12 @@ public class Searcher {
             if (alpha >= beta) {
                 betaCutoffs++;
                 if (moveIndex == 1) firstMoveCutoffs++;
+                if (D2Probe.ON) {
+                    d2Kind = isTtMove ? D2Probe.TT
+                            : isCapture ? (isLosingCapture ? D2Probe.LOSING_CAPTURE : D2Probe.GOOD_CAPTURE)
+                            : isKiller ? D2Probe.KILLER : isQuiet ? D2Probe.QUIET : D2Probe.OTHER;
+                    if (isQuiet) D2Probe.quietCutoff(board, move, quietsTriedAtPly, quietsTriedCount, ply, depth);
+                }
                 if (moveOrderingEnabled && isQuietMove(board, move)) {
                     storeKillerMove(ply, move);
                     if (quietHistoryUpdatesEnabled) {
@@ -1925,6 +1958,8 @@ public class Searcher {
                 quietsTriedAtPly[quietsTriedCount++] = move;
             }
         }
+
+        if (D2Probe.ON) D2Probe.node(d2HasTt, d2Kind, d2Generated, moveIndex);
 
         if (bestScore == -INF) {
             return alpha;
@@ -2208,6 +2243,7 @@ public class Searcher {
 
             searchedAlternative = true;
             if (ACCT) acctSingularMakes++;
+            if (D2Probe.ON) D2Probe.line[ply] = D2Probe.key(board, Move.from(move), Move.to(move));
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
             int score = -alphaBeta(

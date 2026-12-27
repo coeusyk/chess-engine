@@ -1,0 +1,100 @@
+"""How much of "this late quiet move raises alpha" lies outside what the reduction reads today.
+   python3 d2_fit.py RECORDS.csv... (and RECORDS.csv.nodes beside each)
+   Grouped five-fold by root position, every number out of fold, intervals by bootstrap over positions."""
+import sys, zlib
+import numpy as np
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
+
+COLS = ("root depth mi qs improving hist c1 c2 ea ntype ttm ttcap corr piece topawn frompawn "
+        "hangs child rfh raised cut").split()
+
+rows = np.concatenate([np.loadtxt(f, delimiter=",", dtype=np.int64, ndmin=2) for f in sys.argv[1:]])
+d = {n: rows[:, i] for i, n in enumerate(COLS)}
+y = d["raised"].astype(np.int8)
+roots, group = np.unique(d["root"], return_inverse=True)
+fold = np.array([zlib.crc32(str(r).encode()) % 5 for r in roots])[group]
+print("records", len(y), "positions", len(roots), "raised %.3f%%" % (100 * y.mean()),
+      "reduced fail highs %.3f%%" % (100 * d["rfh"].mean()),
+      "of them confirmed %.1f%%" % (100 * y[d["rfh"] == 1].mean()))
+
+ld, lm = np.log(d["depth"]), np.log(d["mi"] + 1)
+H = d["hist"] / 16384.0
+C1, C2 = d["c1"] / 16384.0, d["c2"] / 16384.0
+clip = lambda v: np.clip(v, -800, 800) / 200.0
+base = [ld, lm, ld * lm, d["improving"]]
+hist = [H, C1, C2]
+node = [d["ntype"] == 1, d["ntype"] == 2]
+ea = [clip(d["ea"]), np.maximum(clip(d["ea"]), 0), clip(d["corr"]), np.abs(d["corr"]) / 32.0]
+tt = [d["ttm"], d["ttcap"]]
+board = [d["piece"] == k for k in range(1, 7)] + [d["topawn"], d["frompawn"], d["hangs"], np.log(d["qs"] + 1)]
+child = [clip(d["child"]), np.maximum(clip(d["child"]), 0), clip(d["child"] - d["ea"])]
+SETS = {
+    "M0 depth,index,improving": base,
+    "M0+history": base + hist,
+    "M0+butterfly only": base + [H],
+    "M0+node type": base + node,
+    "M0+static-alpha": base + ea,
+    "M0+table move": base + tt,
+    "M0+board": base + board,
+    "M0+child value": base + child,
+    "M1 all before the move": base + hist + node + ea + tt + board,
+    "M2 M1+child value": base + hist + node + ea + tt + board + child,
+}
+GBDT = ("M0 depth,index,improving", "M1 all before the move", "M2 M1+child value")
+
+
+def oof(X, make):
+    p = np.zeros(len(y))
+    for k in range(5):
+        tr, te = fold != k, fold == k
+        m = make()
+        m.fit(X[tr], y[tr])
+        p[te] = m.predict_proba(X[te])[:, 1]
+    return np.clip(p, 1e-7, 1 - 1e-7)
+
+
+def per_position_loss(p):
+    return np.bincount(group, weights=-(y * np.log(p) + (1 - y) * np.log(1 - p)), minlength=len(roots))
+
+
+def skippable(p, miss):
+    """Share of moves that can be skipped, lowest estimate first, while losing at most `miss` of the raises."""
+    order = np.argsort(p, kind="stable")
+    lost = np.cumsum(y[order]) / max(1, y.sum())
+    return np.searchsorted(lost, miss, side="right") / len(y)
+
+
+rng = np.random.default_rng(1)
+draws = rng.integers(0, len(roots), size=(2000, len(roots)))
+ref = None
+models = [(n, "logistic") for n in SETS] + [(n, "trees") for n in GBDT]
+print("%-32s %-8s %9s %24s %6s %8s %8s" % ("model", "form", "logloss", "ratio to M0 [95%]", "AUC", "skip@1%", "skip@5%"))
+for name, form in models:
+    X = np.column_stack([np.asarray(c, dtype=np.float64) for c in SETS[name]])
+    if form == "logistic":
+        mu, sd = X.mean(0), X.std(0) + 1e-9
+        p = oof((X - mu) / sd, lambda: LogisticRegression(C=1.0, max_iter=2000))
+    else:
+        p = oof(X, lambda: HistGradientBoostingClassifier(max_iter=300, max_leaf_nodes=31, learning_rate=0.05,
+                                                          min_samples_leaf=200, early_stopping=False))
+    loss = per_position_loss(p)
+    if ref is None:
+        ref = loss
+    boot = loss[draws].sum(1) / ref[draws].sum(1)
+    print("%-32s %-8s %9.5f %8.3f [%.3f, %.3f] %6.3f %7.1f%% %7.1f%%" % (
+        name, form, loss.sum() / len(y), loss.sum() / ref.sum(), *np.percentile(boot, [2.5, 97.5]),
+        roc_auc_score(y, p), 100 * skippable(p, 0.01), 100 * skippable(p, 0.05)))
+
+tot = np.zeros(16, dtype=np.int64)
+for f in sys.argv[1:]:
+    tot += np.array([int(v) for v in open(f + ".nodes").read().strip().split(",")], dtype=np.int64)
+names = "no_cut table_move good_capture killer quiet losing_capture other".split()
+oc = tot[:14].reshape(2, 7)
+n = oc.sum()
+print("nodes that generated moves", n, "with a legal table move %.1f%%" % (100 * oc[1].sum() / n))
+for t, label in enumerate(("without table move", "with table move")):
+    print(label, " ".join("%s %.1f%%" % (nm, 100 * v / n) for nm, v in zip(names, oc[t])))
+print("cut before any quiet is needed (table move or good capture): %.1f%%" % (100 * oc[:, 1:3].sum() / n))
+print("moves generated per such node %.1f, loop positions passed %.1f" % (tot[14] / n, tot[15] / n))
