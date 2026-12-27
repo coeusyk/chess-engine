@@ -1,15 +1,23 @@
 #!/usr/bin/env bash
-# One shard ($SHARD, a name from lab/shards.json). Results go to lab-out/. Replace the body for each study.
-# This default checks the instrument: the lines of both jars on the 31 bench positions at depth 13, both evaluators.
+# Mate cost study. Shard $SHARD (0..5) runs every sixth job, four at a time.
 set -euo pipefail
-NET=networks/empyrean-1/empyrean-1.nnue
-export NET
-for ev in classical nnue; do for jar in base cand; do echo "$ev $jar"; done; done | xargs -P 4 -n 2 bash -c '
-  v=classical; [ "$0" = nnue ] && v=$NET
-  python3 lab/sig.py "lab-jars/$1.jar" "$v" lab/bench31.fens 13 "lab-out/sig-$0-$1.json"'
-python3 - <<'PY'
-import json
+python3 - <<'PY' > jobs.txt
+import json, os
+jobs = []
 for ev in ("classical", "nnue"):
-    a, b = (json.load(open(f"lab-out/sig-{ev}-{j}.json")) for j in ("base", "cand"))
-    print(ev, "identical positions", sum(x["lines"] == y["lines"] for x, y in zip(a, b)), "of", len(a), "nodes", sum(x["nodes"] for x in a), sum(y["nodes"] for y in b))
+    for arm in ("base", "off", "mdp", "noq", "stop", "prune"):
+        jobs.append({"mode": "parity", "arm": arm, "eval": ev, "i": 0, "n": 1})
+for mode, n in (("named", 1), ("after", 1), ("screen", 4)):
+    for i in range(n):
+        for ev in ("classical", "nnue"):
+            for arm in ("off", "mdp", "noq", "stop", "prune"):
+                jobs.append({"mode": mode, "arm": arm, "eval": ev, "i": i, "n": n})
+s = int(os.environ["SHARD"])
+for k, j in enumerate(jobs):
+    if k % 6 == s:
+        name = f"{j['mode']}-{j['arm']}-{j['eval']}-{j['i']}"
+        json.dump(j, open(f"lab-out/job-{name}.json", "w"))
+        print(name)
 PY
+cat jobs.txt
+xargs -P 4 -I{} bash -c 'python3 lab/matecost.py lab-out/job-{}.json lab-out/{}.jsonl && echo done {}' < jobs.txt

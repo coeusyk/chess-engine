@@ -385,7 +385,19 @@ public class Searcher {
         this.reverseFutilityEnabled = switches.on(SearchSwitches.Feature.RFP);
         this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
         this.mateVerificationEnabled = switches.on(SearchSwitches.Feature.MATE_VERIFY);
+        this.mateDistanceEnabled = switches.on(SearchSwitches.Feature.MATE_DIST);
     }
+
+    // Lab only: the arms of the mate cost study. Not part of any candidate.
+    private final boolean mateDistanceEnabled;
+    private static final String LAB_ARM = System.getProperty("lab.arm", "mdp");
+    private static final boolean LAB_MDP = LAB_ARM.equals("mdp") || LAB_ARM.equals("noq");
+    private static final boolean LAB_MDP_Q = !LAB_ARM.equals("noq");
+    private static final boolean LAB_STOP = LAB_ARM.equals("stop");
+    private static final boolean LAB_PRUNE = LAB_ARM.equals("prune");
+    private static final boolean LAB_COUNT = Boolean.getBoolean("lab.count");
+    private long labEntries;
+    private long labMateWindows;
 
     /**
      * Sets the draw-contempt value in centipawns.
@@ -766,6 +778,8 @@ public class Searcher {
         long[] nodesPerDepth = new long[effectiveMaxDepth + 1];
 
         aborted = false;
+        labEntries = 0;
+        labMateWindows = 0;
         timeStats.reset();
         long legalityMakesBefore = board.getLegalityMakes();
         acctAbEntries = 0;
@@ -1025,6 +1039,10 @@ public class Searcher {
                 }
                 timeManager.setStabilityScale(scale);
                 timeStats.recordStabilityScale(timeManager.getStabilityScale());
+            }
+
+            if (LAB_COUNT) {
+                System.out.println("info string lab depth " + depth + " entries " + labEntries + " score " + bestScore + " mw " + labMateWindows);
             }
 
             // Stop before starting the next depth if the soft time budget or node budget is
@@ -1365,7 +1383,7 @@ public class Searcher {
                 alpha = score;
             }
 
-            if (alpha >= beta) {
+            if (alpha >= beta || (LAB_STOP && bestScore >= MATE_SCORE - MAX_PLY)) {
                 break;
             }
         }
@@ -1411,6 +1429,7 @@ public class Searcher {
             }
         }
         if (ACCT) acctAbEntries++;
+        labEntries++;
         pvLength[ply] = 0;
 
         if (ply > seldepth) {
@@ -1451,6 +1470,22 @@ public class Searcher {
         if (ply >= MAX_SEARCH_PLY) {
             if (ACCT) acctDrawOrBoundary++;
             return boundaryScore(board, ply);
+        }
+
+        if (LAB_COUNT && ((alpha > -INF && Math.abs(alpha) >= MATE_SCORE - MAX_PLY)
+                || (beta < INF && Math.abs(beta) >= MATE_SCORE - MAX_PLY))) {
+            labMateWindows++;
+        }
+
+        // Mate distance pruning: from this ply no score lies outside [-MATE_SCORE + ply, MATE_SCORE - ply - 1]. A window
+        // without a mate score is inside that range already and is not changed.
+        if (LAB_MDP && mateDistanceEnabled) {
+            alpha = Math.max(alpha, -MATE_SCORE + ply);
+            beta = Math.min(beta, MATE_SCORE - ply - 1);
+            if (alpha >= beta) {
+                if (ACCT) acctDrawOrBoundary++;
+                return alpha;
+            }
         }
 
         int effectiveDepth = depth;
@@ -1960,7 +1995,7 @@ public class Searcher {
                                       boolean inCheck, int staticEval) {
         boolean enoughDepthForNullMove = depth >= nullMoveDepthThreshold;
         boolean hasRemainingDepth = (depth - 2 - 1) > 0; // use minimum R=2 for depth gate
-        boolean isMateWindow = Math.abs(beta) >= (MATE_SCORE - MAX_PLY);
+        boolean isMateWindow = Math.abs(beta) >= (LAB_PRUNE ? INF : MATE_SCORE - MAX_PLY);
 
         return enoughDepthForNullMove
             && hasRemainingDepth
@@ -2117,6 +2152,7 @@ public class Searcher {
     }
 
     private boolean isMateWindow(int alpha, int beta) {
+        if (LAB_PRUNE) return alpha <= -INF || beta >= INF;
         return Math.abs(alpha) >= (MATE_SCORE - MAX_PLY) || Math.abs(beta) >= (MATE_SCORE - MAX_PLY);
     }
 
@@ -2467,6 +2503,7 @@ public class Searcher {
 
     private int quiescence(Board board, int alpha, int beta, int ply, int qPly, BooleanSupplier shouldStopHard) {
         quiescenceNodes++;
+        labEntries++;
 
         if (ply > seldepth) {
             seldepth = ply;
@@ -2480,6 +2517,14 @@ public class Searcher {
         // Alpha-beta checks repetition at entry to quiescence. Evasions can repeat deeper in the line.
         if (qPly > 0 && board.isRepetitionDraw()) {
             return contemptScore(board);
+        }
+
+        if (LAB_MDP && LAB_MDP_Q && mateDistanceEnabled) {
+            alpha = Math.max(alpha, -MATE_SCORE + ply);
+            beta = Math.min(beta, MATE_SCORE - ply - 1);
+            if (alpha >= beta) {
+                return alpha;
+            }
         }
 
         boolean inCheck = board.isActiveColorInCheck(); // O(1) — no move generation
