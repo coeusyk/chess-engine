@@ -298,7 +298,7 @@ Each mis-wiring was put into line 663 of `Searcher.java` on a commit of `lab/e-5
 
 Every failure reads `expected: <b4c3> but was: <b4f8>`: the bound was played where develop's answer was due.
 
-**Repeat on develop `22735a51`.** Develop took #595 (UCI position handling and `Board.isLegalFen`, no search change) and was merged into the branch (`dfca1177`). Both jars were built again, and the replay and the fixed depth comparison were repeated in run `52168035827`. The replay now writes the moves of the line and compares them for the key off and for the key on without the clock. All rows of the replay table hold as above with 0 differences, 651 marked bounds, 48 with MultiPV 3 and 79 with `searchmoves`. Fixed depth 13 gives 31 of 31 identical positions for the candidate, the key off and the unreachable clock with both evaluators, at 4,387,839 and 4,660,948 nodes. The UCI behaviour check was not repeated.
+**Repeat on develop `22735a51`.** Develop took #595 (UCI position handling and `Board.isLegalFen`, no search change) and was merged into the branch (`dfca1177`). Both jars were built again, and the replay and the fixed depth comparison were repeated in run `52168035827`. The replay now writes the moves of the line and compares them for the key off and for the key on without the clock. All rows of the replay table hold as above with 0 differences, 651 marked bounds, 48 with MultiPV 3 and 79 with `searchmoves`. Fixed depth 13 gives 31 of 31 identical positions for the candidate, the key off and the unreachable clock with both evaluators, at 4,387,839 and 4,660,948 nodes. The UCI behaviour check was not part of that run. It was repeated on the same jar in run `52173707519`: 40 positions and 13 kinds of `go`, 520 searches at 1 thread and 520 at 4, no fault, 2 answers with a bound in each.
 
 **Two readings of "the clock", open for the owner.** The code has both, and the amendment of #356 names neither.
 
@@ -397,6 +397,17 @@ A read only review of the first form (`7950169b`, `b14e217c`) checked the code, 
 | Minor. `partialRootChangedMove` was missing from the statistics row. The ledger and `dev-entries/misc.md` will conflict with `fix/unsupported-mate-scores` | Row completed. The conflicts are left to the merge |
 
 A second read only review covered the changes made after the first (`3141f114`, `ac80395a`). It found nothing blocking and one minor point: a root move hint set by a test goes ahead of the last depth's move, so the reason for the single comparison holds in production only. The Javadoc says so. The searches on a real clock were added after it and are not reviewed.
+
+**Review of `c7098db7` (Gemini Helium, high effort).** A read only review of the final form with its tests and registration ran no engine. It found nothing blocking in the engine code, with two material findings and several minor ones.
+
+| Finding | Disposition |
+|---|---|
+| Material. The registered commands are refused by `nnue_preflight`: the network UUID and the four pin flags are missing | Taken (`cc6aee3e`). Run `52173707519` runs the commands as written, with a stub Cute Chess, a stand-in book and Linux path separators: both sides pass the preflight with uuid `vex-own-1`, and without the pins the launcher refuses |
+| Material. Wrong implementations pass every test | Taken in part (`e0150f79`): the timed search without a listener, a tablebase score, the length and legality of the line, and `lowerbound` with MultiPV on. Each test fails on its fault (same run). Not taken: a `stop` or node limit that coincides with an expired clock, which waits for the owner's reading, the `true` value of `main_score_lowerbound`, a `ponderhit` from the UCI command thread, and a REST analysis on a move time |
+| Minor. The verdict line of `pair_screen.py` can contradict the registered threshold, and a fixed threshold differs from the testing policy | Taken. The commands record the verdict against -9.2 and leave out the script's own, and the table says that the difference is deliberate |
+| Minor. More than 5 games lost on time voids the screen, and the commands only printed the counts | Taken. The commands stop before a verdict |
+| Minor. `configurePonder` is not synchronized | Not taken. UCI calls it and `configurePonderHit` on the command thread |
+| Minor. A reader that ignores `lowerbound` takes the bound for a score | No change. Already stated in this record |
 
 ## Not measured
 

@@ -438,6 +438,25 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
 
+### [2026-12-27] The registered fail high screen commands could not have started, and four untested points are covered (#356, #591)
+
+**Built:** the four network pin flags and the network UUID in the registration, a stop on more than 5 games lost on time by one side, a verdict recorded against the registered -9.2, and four tests (`e0150f79`, `cc6aee3e`). No engine change.
+
+**Decisions Made:**
+
+- The fixed threshold of -9.2 stays. It differs on purpose from the testing policy, which takes the threshold from the standard error of the run.
+- A `stop` or node limit that coincides with an expired clock stays without a test until the owner has decided how to read it.
+- `configurePonder` stays unsynchronized, because UCI calls it and `configurePonderHit` on the command thread.
+
+**Broke / Fixed:** a review by Gemini Helium (high effort) of `c7098db7` found that the registered commands would be refused by `nnue_preflight` before the first game. The commands had not been run since they were written.
+
+**Measurements:** run `52173707519`.
+
+- The commands as written, with a stub Cute Chess and a stand-in book, pass the preflight on both sides. Without the pins the launcher exits with 1.
+- Each of the four new tests fails on a fault put against it.
+- UCI behaviour on the current jar: 520 searches at 1 thread and 520 at 4, no fault.
+- The jar hashes are unchanged, so the registration keeps them.
+
 ### [2026-12-27] The clock condition of the fail high answer is pinned, and both screen jars rebuilt on develop 22735a51 (#356, #591)
 
 **Built:** four tests in `FailHighAnswerTest` (`ceb8af9b`), develop `22735a51` merged into the branch (`dfca1177`), both jars rebuilt and the replay and fixed depth comparison repeated. No engine change on the branch.
