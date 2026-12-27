@@ -125,9 +125,19 @@ def node_speed(rows):
     out = np.zeros(6)
     count = []
     for s in range(6):
-        v = [n / r["t"] for r in rows if r["s"] == s and r["t"] >= 20 for d, n, _ in r["ev"]["nnue"]["it"] if d == r["depth"]]
+        v, censored = [], 0
+        for r in rows:
+            it = r["ev"]["nnue"]["it"]
+            if r["s"] != s or r["t"] < 20 or not it:
+                continue
+            hit = [n for d, n, _ in it if d == r["depth"]]
+            if hit:
+                v.append(hit[0] / r["t"])
+            elif r["depth"] > it[-1][0]:  # the recorded depth needs more cold nodes than the probe searched
+                v.append(np.inf)
+                censored += 1
         out[s] = np.median(v)
-        count.append((len(v), [round(float(x), 1) for x in np.percentile(v, [25, 50, 75])]))
+        count.append((len(v), censored, float(out[s])))
     return out, count
 
 
