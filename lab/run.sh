@@ -1,37 +1,30 @@
 #!/usr/bin/env bash
-# Round 3: class wide forms of the leading rule (reverse futility). test: the late positions of the test half with a
-# 20,000,000 limit. price: bench31 and middle40 to depth 13. screen: the 1,070 known mate positions at 1,000,000.
-# One shard ($SHARD = s0..s5).
+# Round 4: the screen protocol's checks on the guard (krfp). Mate reports of the 1,000,000 entry screen are replayed,
+# and every mate the guard loses is searched again with 10,000,000. One shard ($SHARD = s0..s5).
 set -euo pipefail
 NET=networks/empyrean-1/empyrean-1.nnue
 export NET
 i=${SHARD#s}
 python3 lab/positions.py lab-out > /dev/null
-for ev in classical nnue; do awk -F'\t' -v e="$ev" '$6 == e && $9 == 1' lab/late.tsv > "lab-out/test-$ev.rows"; done
-cat lab/bench31.fens lab/middle40.fens | awk 'NF {printf "p%d\t%s\tprice\t-\t-\n", NR, $0}' > lab-out/price.rows
-if [ "$i" = 0 ]; then
-  for ev in classical nnue; do for jar in base cand; do echo "$ev $jar"; done; done | xargs -P 4 -n 2 bash -c '
-    v=classical; [ "$0" = nnue ] && v=$NET
-    python3 lab/sig.py "lab-jars/$1.jar" "$v" lab/bench31.fens 12 "lab-out/sig-$0-$1.json"'
-  python3 - <<'PY'
-import json
-for ev in ("classical", "nnue"):
-    a, b = (json.load(open(f"lab-out/sig-{ev}-{j}.json")) for j in ("base", "cand"))
-    print(ev, "PARITY identical positions", sum(x["lines"] == y["lines"] for x, y in zip(a, b)), "of", len(a))
-PY
-fi
-run() {  # set evaluator process-index
-  net=classical; [ "$2" = nnue ] && net=$NET
-  case $1 in
-    test) rows=lab-out/test-$2.rows; budget=20000000 ;;
-    price) rows=lab-out/price.rows; budget=d13 ;;
-    screen) rows=lab-out/tactics.tsv; budget=1000000 ;;
-  esac
+run() {  # evaluator rows budget variants process-index processes out
+  net=classical; [ "$1" = nnue ] && net=$NET
   java --add-modules jdk.incubator.vector -Xmx1g -cp lab-jars/cand.jar coeusyk.game.chess.core.search.LabTrace \
-    "$rows" "$net" "$budget" base,rfpoff,orfp,krfp "$3" 24 "lab-out/$1-$2-$3.jsonl"
+    "$2" "$net" "$3" "$4" "$5" "$6" "$7"
 }
 export -f run
-for set in test price screen; do for ev in classical nnue; do for j in 0 1 2 3; do echo "$set $ev $((i + 6 * j))"; done; done; done |
-  xargs -P 4 -n 3 bash -c 'run "$0" "$1" "$2"'
-python3 lab/compact.py "lab-out/compact-$i.jsonl" lab-out/test-*.jsonl lab-out/price-*.jsonl lab-out/screen-*.jsonl
-rm lab-out/test-*.jsonl lab-out/price-*.jsonl lab-out/screen-*.jsonl
+for ev in classical nnue; do for j in 0 1 2 3; do echo "$ev $((i + 6 * j))"; done; done |
+  xargs -P 4 -n 2 bash -c 'run "$0" lab-out/tactics.tsv 1000000 base,krfp "$1" 24 "lab-out/screen-$0-$1.jsonl"'
+python3 lab/verify.py "lab-out/verify-$i.json" lab-out/lost.tsv lab-out/tactics.tsv lab-out/screen-*.jsonl
+for ev in classical nnue; do
+  awk -F'\t' -v e="$ev" '$7 == e' lab-out/lost.tsv > "lab-out/lost-$ev.tsv"
+  run "$ev" "lab-out/lost-$ev.tsv" 10000000 base,krfp 0 1 "lab-out/again-$ev.jsonl"
+done
+python3 - <<'PY'
+import json
+for ev in ("classical", "nnue"):
+    for line in open(f"lab-out/again-{ev}.jsonl"):
+        r = json.loads(line)
+        hit = next(((d, n) for d, s, _, n, _ in r["iters"] if s >= 100000 - 128), None)
+        print("AGAIN", ev, r["id"], r["variant"], "found at depth, entries", hit)
+PY
+rm lab-out/screen-*.jsonl
