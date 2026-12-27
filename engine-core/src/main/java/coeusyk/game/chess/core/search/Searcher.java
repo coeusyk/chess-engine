@@ -233,6 +233,8 @@ public class Searcher {
     private final boolean mateVerificationEnabled;
     // Nodes of the last iteration that searched their skipped moves before they claimed to be mated.
     private long mateVerifications;
+    private final boolean multiCutEnabled;
+    private long multiCuts;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
     // is fully functional standalone (tests, tuner) without any wiring.
@@ -385,6 +387,7 @@ public class Searcher {
         this.reverseFutilityEnabled = switches.on(SearchSwitches.Feature.RFP);
         this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
         this.mateVerificationEnabled = switches.on(SearchSwitches.Feature.MATE_VERIFY);
+        this.multiCutEnabled = switches.on(SearchSwitches.Feature.MULTICUT);
     }
 
     /**
@@ -789,6 +792,7 @@ public class Searcher {
         checkExtensionsApplied = 0;
         matingThreatExtensionsApplied = 0;
         singularExtensionsApplied = 0;
+        multiCuts = 0;
         searchStartNanos = System.nanoTime();
         transpositionTable.resetStats();
         java.util.Arrays.fill(staticEvalStack, 0);
@@ -1641,6 +1645,12 @@ public class Searcher {
 
             if (singularity == SingularityResult.SINGULAR) {
                 singularMoveToExtend = TranspositionTable.bestMoveOf(ttData);
+            } else if (moveCount > 1
+                    // With a second move to search, NOT_SINGULAR means that one reached singularBeta.
+                    && canMultiCut(board, effectiveDepth, TranspositionTable.scoreOf(ttData), alpha, beta)) {
+                // Nothing is stored or learned: the found move was searched to half the depth.
+                multiCuts++;
+                return singularBeta(TranspositionTable.scoreOf(ttData), effectiveDepth);
             }
         }
 
@@ -2195,8 +2205,8 @@ public class Searcher {
             return SingularityResult.NOT_SINGULAR;
         }
 
-        int singularAlpha = ttScore - getSingularMargin(depth);
-        int singularBeta = singularAlpha + 1;
+        int singularBeta = singularBeta(ttScore, depth);
+        int singularAlpha = singularBeta - 1;
         int reducedDepth = Math.max(1, depth / 2);
 
         boolean searchedAlternative = false;
@@ -2303,6 +2313,30 @@ public class Searcher {
 
     private int getSingularMargin(int depth) {
         return depth * singularMarginPerPly + singularExtensionMargin;
+    }
+
+    private int singularBeta(int ttScore, int depth) {
+        return ttScore - getSingularMargin(depth) + 1;
+    }
+
+    /**
+     * Multicut gate, asked after the singular search found an alternative at {@code singularBeta}. With the table move
+     * that is two moves at or above it, so a zero-window node whose beta is not above it fails high without its move
+     * loop. No table score in the tablebase or mate range, no such window, and not near the fifty-move rule, which the
+     * table key does not hold. Package-private so the guards can be tested one at a time.
+     */
+    boolean canMultiCut(Board board, int depth, int ttScore, int alpha, int beta) {
+        return multiCutEnabled
+                && beta - alpha == 1
+                && singularBeta(ttScore, depth) >= beta
+                && Math.abs(ttScore) < TB_WIN_SCORE - MAX_PLY
+                && !isTablebaseWindow(alpha, beta)
+                && !fiftyMoveSensitive(board.getHalfmoveClock(), depth);
+    }
+
+    /** Nodes of the last search that returned from the singular search by multicut. */
+    long multiCutsForTesting() {
+        return multiCuts;
     }
 
     private boolean shouldApplyPawnPromotionExtension(
