@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 
@@ -304,6 +305,75 @@ class FailHighAnswerTest {
         assertTrue(result.depthReached() < 100);
     }
 
+    // The timed cases below cut a timed search at a node count, and every limit and command becomes true at that count,
+    // so that the cut falls where the study's cut falls and nothing depends on the wall clock.
+
+    /** The control of the two cases after it: the same cut made by the hard limit plays the move. */
+    @Test
+    void theHardLimitOfATimedSearchPlaysTheMoveThatFailedHigh() {
+        for (Cut cut : List.of(PLAIN_CLASSICAL, PLAIN_NNUE)) {
+            Searcher searcher = searcher(cut, SearchSwitches.production());
+            BooleanSupplier reached = nodesPast(searcher, cut);
+            TestClock time = new TestClock();
+            time.softPassed = reached;
+            time.hardPassed = reached;
+
+            assertFailHighAnswer(cut, timed(cut, searcher, time, () -> false));
+        }
+    }
+
+    /** A stop command after the soft limit and before the hard limit is not the clock. */
+    @Test
+    void aStopBetweenTheTimeLimitsDoesNotPlayTheMoveThatFailedHigh() {
+        for (Cut cut : List.of(PLAIN_CLASSICAL, PLAIN_NNUE)) {
+            Searcher searcher = searcher(cut, SearchSwitches.production());
+            BooleanSupplier reached = nodesPast(searcher, cut);
+            TestClock time = new TestClock();
+            time.softPassed = reached;
+
+            assertBefore(cut, timed(cut, searcher, time, reached));
+        }
+    }
+
+    /** A spent node budget after the soft limit and before the hard limit is not the clock either. */
+    @Test
+    void aNodeLimitBetweenTheTimeLimitsDoesNotPlayTheMoveThatFailedHigh() {
+        for (Cut cut : List.of(PLAIN_CLASSICAL, PLAIN_NNUE)) {
+            Searcher searcher = searcher(cut, SearchSwitches.production());
+            SearchNodeBudget budget = SearchNodeBudget.unshared(cut.budget());
+            searcher.setNodeBudget(budget);
+            TestClock time = new TestClock();
+            time.softPassed = budget::isExhausted;
+
+            assertBefore(cut, timed(cut, searcher, time, () -> false));
+        }
+    }
+
+    /**
+     * A pondering search has no clock, so a stop command gets the answer from before the rule. From ponderhit on it is a
+     * timed search, and the hard limit that expires then may play the move. The hit is dated two hours back, which spends
+     * the hour of the move time at once.
+     */
+    @Test
+    void aPonderSearchPlaysTheMoveThatFailedHighOnlyWhenTheClockExpiresAfterPonderhit() {
+        for (Cut cut : List.of(PLAIN_CLASSICAL, PLAIN_NNUE)) {
+            Searcher stopped = searcher(cut, SearchSwitches.production());
+            assertBefore(cut, timed(cut, stopped, pondering(), nodesPast(stopped, cut)));
+
+            Searcher hit = searcher(cut, SearchSwitches.production());
+            BooleanSupplier reached = nodesPast(hit, cut);
+            TimeManager time = pondering();
+            AtomicBoolean sent = new AtomicBoolean();
+            // The command thread of UCI is stood in for by the poll of the stop flag, which no stop command raises here.
+            assertFailHighAnswer(cut, timed(cut, hit, time, () -> {
+                if (reached.getAsBoolean() && sent.compareAndSet(false, true)) {
+                    time.configurePonderHit(System.nanoTime() - TimeUnit.HOURS.toNanos(2));
+                }
+                return false;
+            }));
+        }
+    }
+
     @Test
     void theSwitchIsOnByDefaultEchoedWhenOffAndRefusesOtherValues() {
         assertTrue(SearchSwitches.production().failHighAnswer());
@@ -343,8 +413,47 @@ class FailHighAnswerTest {
         return moves.stream().map(SanConverter::toUci).toList();
     }
 
+    /** A time manager whose limits pass when a test says so, and not by the wall clock. */
+    private static final class TestClock extends TimeManager {
+        private BooleanSupplier softPassed = () -> false;
+        private BooleanSupplier hardPassed = () -> false;
+
+        @Override
+        public boolean shouldStopSoft() {
+            return softPassed.getAsBoolean();
+        }
+
+        @Override
+        public boolean shouldStopHard() {
+            return hardPassed.getAsBoolean();
+        }
+    }
+
+    /** True once the search has entered more nodes than the cut's budget. The budget given here only counts. */
+    private static BooleanSupplier nodesPast(Searcher searcher, Cut cut) {
+        SearchNodeBudget counter = SearchNodeBudget.unshared(Long.MAX_VALUE);
+        searcher.setNodeBudget(counter);
+        return () -> counter.nodesConsumed() > cut.budget();
+    }
+
+    private static TimeManager pondering() {
+        TimeManager time = new TimeManager();
+        time.configureMovetime(3_600_000);
+        time.configurePonder();
+        return time;
+    }
+
+    private static Answer timed(Cut cut, Searcher searcher, TimeManager time, BooleanSupplier externalStop) {
+        List<IterationInfo> infos = new ArrayList<>();
+        SearchResult result = searcher.searchWithTimeManager(new Board(cut.fen()), 100, time, externalStop, infos::add);
+        return new Answer(result, infos);
+    }
+
     private static void assertFailHighAnswer(Cut cut) {
-        Answer answer = search(cut, SearchSwitches.production());
+        assertFailHighAnswer(cut, search(cut, SearchSwitches.production()));
+    }
+
+    private static void assertFailHighAnswer(Cut cut, Answer answer) {
         SearchResult result = answer.result();
         IterationInfo last = answer.last();
         assertEquals(cut.failHigh(), SanConverter.toUci(result.bestMove()), cut.toString());
