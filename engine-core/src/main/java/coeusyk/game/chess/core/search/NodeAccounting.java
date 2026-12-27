@@ -28,6 +28,8 @@ package coeusyk.game.chess.core.search;
  *       castling in the packed generator, and every king, pinned, special or in-check move of the list generator
  *       used at the root and by the fifty-move checkmate test). Static exchange evaluation and the check test make
  *       no move.</li>
+ *   <li>{@code probCutMakes}: moves made by ProbCut, each of which calls quiescence once. {@code probCutSearches}:
+ *       the reduced alpha-beta calls that follow when quiescence reaches the raised beta.</li>
  * </ul>
  *
  * <p>The early exits of alpha-beta are {@code drawOrBoundary} (insufficient material, fifty-move, repetition, the
@@ -58,10 +60,12 @@ public record NodeAccounting(
         long syzygyReturns,
         long drawOrBoundary,
         long abortReturns,
-        long legalityMakes
+        long legalityMakes,
+        long probCutMakes,
+        long probCutSearches
 ) {
     public static final NodeAccounting ZERO =
-            new NodeAccounting(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            new NodeAccounting(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
     /** Field-wise sum, for totals over a set of searches. */
     public NodeAccounting plus(NodeAccounting o) {
@@ -72,7 +76,8 @@ public record NodeAccounting(
                 razorQCalls + o.razorQCalls, razorReturns + o.razorReturns, rfpCuts + o.rfpCuts,
                 ttCuts + o.ttCuts, nullCuts + o.nullCuts, syzygyReturns + o.syzygyReturns,
                 drawOrBoundary + o.drawOrBoundary, abortReturns + o.abortReturns,
-                legalityMakes + o.legalityMakes);
+                legalityMakes + o.legalityMakes, probCutMakes + o.probCutMakes,
+                probCutSearches + o.probCutSearches);
     }
 
     /** Sum of the early exits of alpha-beta. */
@@ -87,21 +92,25 @@ public record NodeAccounting(
 
     /**
      * Zero when every alpha-beta call has a known origin: one call per root move plus its root re-searches, one per
-     * move of a move loop plus its re-searches, one per null move and one per singularity move. A missing make
-     * counter or re-search counter shows up here.
+     * move of a move loop plus its re-searches, one per null move, one per singularity move and one per reduced
+     * ProbCut search. A missing make counter or re-search counter shows up here.
      */
     public long callResidual() {
-        return abEntries - (rootMakes + rootReSearches + abMakes + reSearches + singularMakes + nullMakes);
+        return abEntries - (rootMakes + rootReSearches + abMakes + reSearches + singularMakes + nullMakes
+                + probCutSearches);
     }
 
-    /** Zero when every quiescence call came from a quiescence make, a horizon hand-off or a razoring probe. */
+    /**
+     * Zero when every quiescence call came from a quiescence make, a horizon hand-off, a razoring probe or a ProbCut
+     * make.
+     */
     public long quiescenceResidual() {
-        return quiescenceNodes - qMakes - horizonToQ - razorQCalls;
+        return quiescenceNodes - qMakes - horizonToQ - razorQCalls - probCutMakes;
     }
 
-    /** Moves made inside alpha-beta nodes: move loop plus singularity search, null moves excluded. */
+    /** Moves made inside alpha-beta nodes: move loop, singularity search and ProbCut, null moves excluded. */
     public long searchEdges() {
-        return abMakes + singularMakes;
+        return abMakes + singularMakes + probCutMakes;
     }
 
     /** Every make a search does for search purposes: root, alpha-beta edges, null moves and quiescence. */

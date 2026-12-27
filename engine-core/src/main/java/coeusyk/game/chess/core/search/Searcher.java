@@ -68,6 +68,13 @@ public class Searcher {
     // Null move: threshold 4 won the C-5 SPRT (+90.3 Elo vs baseline, H1 accepted).
     private static final int TB_WIN_SCORE = MATE_SCORE - 2 * MAX_PLY;
     private static final int TB_LOSS_SCORE = -(MATE_SCORE - 2 * MAX_PLY);
+    // ProbCut: a capture that keeps beta + margin in a search four plies shallower than the node returns the node.
+    // Depth and reduction are the usual form; 200 is Weiss's margin and this engine's delta margin. Not tuned.
+    // -Dvex.off=probcut switches the rule off.
+    static final int PROBCUT_MIN_DEPTH = 5;
+    static final int PROBCUT_DEPTH_REDUCTION = 4;
+    static final int PROBCUT_MARGIN = 200;
+    private static final int NO_PROBCUT = Integer.MIN_VALUE;
 
     // Minimum material+PST advantage (white-positive, centipawns, MG scale) required for
     // contempt to activate.  Loaded from EvalParams.CONTEMPT_THRESHOLD at call-time so
@@ -231,6 +238,10 @@ public class Searcher {
     private boolean lateMovePruningEnabled;
     private long lmpSkips;
     private final boolean mateVerificationEnabled;
+    private final boolean probCutEnabled;
+    private long probCutCuts;
+    private long acctProbCutMakes;
+    private long acctProbCutSearches;
     // Nodes of the last iteration that searched their skipped moves before they claimed to be mated.
     private long mateVerifications;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
@@ -385,6 +396,7 @@ public class Searcher {
         this.reverseFutilityEnabled = switches.on(SearchSwitches.Feature.RFP);
         this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
         this.mateVerificationEnabled = switches.on(SearchSwitches.Feature.MATE_VERIFY);
+        this.probCutEnabled = switches.on(SearchSwitches.Feature.PROBCUT);
     }
 
     /**
@@ -626,7 +638,7 @@ public class Searcher {
                 acctAbMakes, acctReSearches,
                 acctSingularMakes, acctNullMakes, acctQMakes, acctHorizonToQ, acctRazorQCalls, acctRazorReturns,
                 acctRfpCuts, acctTtCuts, acctNullCuts, acctSyzygyReturns, acctDrawOrBoundary, acctAbortReturns,
-                acctLegalityMakes);
+                acctLegalityMakes, acctProbCutMakes, acctProbCutSearches);
     }
 
     public SearchResult searchDepth(Board board, int depth) {
@@ -786,6 +798,8 @@ public class Searcher {
         acctDrawOrBoundary = 0;
         acctAbortReturns = 0;
         acctLegalityMakes = 0;
+        acctProbCutMakes = 0;
+        acctProbCutSearches = 0;
         checkExtensionsApplied = 0;
         matingThreatExtensionsApplied = 0;
         singularExtensionsApplied = 0;
@@ -832,6 +846,7 @@ public class Searcher {
                 lmrApplications = 0;
                 futilitySkips = 0;
                 lmpSkips = 0;
+                probCutCuts = 0;
                 mateVerifications = 0;
                 deltaPruningSkips = 0;
                 evalNanos = 0;
@@ -1616,6 +1631,20 @@ public class Searcher {
             return evaluateTerminal(board, ply);
         }
 
+        // ProbCut reads this node's ordered moves and writes only deeper buffers, so the loop below is undisturbed.
+        if (canApplyProbCut(effectiveDepth, alpha, beta, board.getHalfmoveClock(), isPvNode, sideToMoveInCheck,
+                        inSingularitySearch)
+                && !tableDeniesProbCut(ttData, ttScoreUsable, effectiveDepth, beta + PROBCUT_MARGIN, ply)) {
+            int probCutScore = probCut(board, moves, moveCount, zobrist, effectiveDepth, ply, beta, staticEval,
+                    shouldStopHard, currentExtensionsUsed, maxExtensions);
+            if (aborted) {
+                return alpha;
+            }
+            if (probCutScore != NO_PROBCUT) {
+                return probCutScore;
+            }
+        }
+
         int singularMoveToExtend = Move.NONE;
         if (ttScoreUsable && canAttemptSingularity(effectiveDepth, ttData, inSingularitySearch, sideToMoveInCheck, alpha, beta)) {
             SingularityResult singularity = runSingularitySearch(
@@ -2021,6 +2050,80 @@ public class Searcher {
             return NO_REVERSE_FUTILITY_CUT;
         }
         return hasLegalMove(board, ply) ? staticEval - reverseFutilityMargin(depth, improving) : NO_REVERSE_FUTILITY_CUT;
+    }
+
+    /**
+     * ProbCut gate. No PV node, no check, no singularity verification child, a window clear of the mate and tablebase
+     * ranges, and a node clear of the fifty-move horizon, as the neighbouring rules. It needs no zugzwang guard,
+     * because the proof is a real move.
+     */
+    boolean canApplyProbCut(int depth, int alpha, int beta, int halfmoveClock, boolean isPvNode, boolean inCheck,
+                            boolean inSingularitySearch) {
+        return probCutEnabled && !isPvNode && !inCheck && !inSingularitySearch && depth >= PROBCUT_MIN_DEPTH
+                && !isMateWindow(alpha, beta) && !isTablebaseWindow(alpha, beta)
+                && !fiftyMoveSensitive(halfmoveClock, depth);
+    }
+
+    /** True when the table already holds a search about as deep as the trial one that stayed below the raised beta. */
+    static boolean tableDeniesProbCut(long ttData, boolean usable, int depth, int raisedBeta, int ply) {
+        return usable && TranspositionTable.depthOf(ttData) >= depth - (PROBCUT_DEPTH_REDUCTION - 1)
+                && scoreFromTT(TranspositionTable.scoreOf(ttData), ply) < raisedBeta;
+    }
+
+    /**
+     * Tries the captures and queen promotions whose exchange can carry the static eval to beta + margin, in the node's
+     * own order. Each is filtered by quiescence and then searched at a reduced depth in the null window of the raised
+     * beta. The score of the first that stays there is returned and stored as a lower bound; it is at least beta +
+     * margin, so it never claims that this node is mated. Returns {@link #NO_PROBCUT} when none does, or on abort.
+     */
+    private int probCut(Board board, int[] moves, int moveCount, long zobrist, int depth, int ply, int beta,
+                        int staticEval, BooleanSupplier shouldStopHard, int extensionsUsed, int maxExtensions) {
+        int raisedBeta = beta + PROBCUT_MARGIN;
+        int threshold = Math.max(0, raisedBeta - staticEval);
+        for (int i = 0; i < moveCount; i++) {
+            int move = moves[i];
+            if (!exchangeReaches(board, move, threshold)) {
+                continue;
+            }
+            if (ACCT) acctProbCutMakes++;
+            board.makeMove(move);
+            evaluator.onMake(board, move, board.lastCapturedPiece());
+            int score = -quiescence(board, -raisedBeta, -raisedBeta + 1, ply + 1, 0, shouldStopHard);
+            if (!aborted && score >= raisedBeta) {
+                if (ACCT) acctProbCutSearches++;
+                score = -alphaBeta(board, depth - PROBCUT_DEPTH_REDUCTION, ply + 1, -raisedBeta, -raisedBeta + 1,
+                        shouldStopHard, false, extensionsUsed, maxExtensions, false);
+            }
+            evaluator.onUnmake();
+            board.unmakeMove();
+
+            // An aborted child returns its own alpha, which reads here as a success. It is neither used nor stored.
+            if (aborted) {
+                break;
+            }
+            if (score >= raisedBeta) {
+                probCutCuts++;
+                transpositionTable.store(zobrist, move,
+                        Math.min(depth - (PROBCUT_DEPTH_REDUCTION - 1), MAX_SEARCH_PLY - ply),
+                        scoreToTT(score, ply), TTBound.LOWER_BOUND);
+                return score;
+            }
+        }
+        return NO_PROBCUT;
+    }
+
+    /** A capture or a queen promotion whose static exchange value is at least {@code threshold}, which is not negative. */
+    boolean exchangeReaches(Board board, int move, int threshold) {
+        if (moveOrderer.isCapture(board, move)) {
+            return staticExchangeEvaluator.evaluate(board, move) >= threshold;
+        }
+        return Move.flag(move) == Move.FLAG_PROMO_Q
+                && staticExchangeEvaluator.evaluateQuietQueenPromotion(board, move) >= threshold;
+    }
+
+    /** ProbCut cuts of the last iteration. */
+    long probCutCutsForTesting() {
+        return probCutCuts;
     }
 
     /** True when the side to move has at least one legal move. Uses the node's own move buffer, as boundaryScore does. */

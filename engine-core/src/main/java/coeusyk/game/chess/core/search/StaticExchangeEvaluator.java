@@ -92,6 +92,15 @@ public class StaticExchangeEvaluator {
         return capturedValue + promotionDelta - lossByRecaptures;
     }
 
+    /** The gain of a queen promotion to an empty square, less what the other side wins by capturing there. */
+    int evaluateQuietQueenPromotion(Board board, int packedMove) {
+        int to = Move.to(packedMove);
+        int replier = board.getActiveColor() == Piece.White ? Piece.Black : Piece.White;
+        long removed = (1L << Move.from(packedMove)) | (1L << to);
+        return PIECE_VALUES[Piece.Queen] - PIECE_VALUES[Piece.Pawn]
+                - exchange(board, to, replier, removed, Piece.Queen, -1);
+    }
+
     public int evaluateSquareOccupation(Board board, int targetSquare) {
         int occupant = board.getPiece(targetSquare);
         if (occupant == Piece.None) {
