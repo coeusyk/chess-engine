@@ -391,8 +391,9 @@ public class Searcher {
     // Lab only: the arms of the mate cost study. Not part of any candidate.
     private final boolean mateDistanceEnabled;
     private static final String LAB_ARM = System.getProperty("lab.arm", "noq");
-    private static final boolean LAB_MDP = LAB_ARM.equals("mdp") || LAB_ARM.equals("noq");
-    private static final boolean LAB_MDP_Q = !LAB_ARM.equals("noq");
+    private static final boolean LAB_MDP = LAB_ARM.equals("mdp") || LAB_ARM.equals("noq") || LAB_ARM.equals("checks");
+    private static final boolean LAB_CHECKS = LAB_ARM.equals("checks");
+    private static final boolean LAB_MDP_Q = LAB_ARM.equals("mdp");
     private static final boolean LAB_STOP = LAB_ARM.equals("stop");
     private static final boolean LAB_PRUNE = LAB_ARM.equals("prune");
     private static final boolean LAB_COUNT = Boolean.getBoolean("lab.count");
@@ -1691,6 +1692,7 @@ public class Searcher {
         // the loop has already passed.
         int skippedCount = 0;
         boolean searchingSkipped = false;
+        boolean onlyChecksSearched = false;
         for (int mi = 0; ; mi++) {
             if (mi == moveCount) {
                 // A mated score needs every legal move to lose, so a node may not claim one while moves are skipped
@@ -1708,6 +1710,12 @@ public class Searcher {
                 break; // one move is not mated, so the claim is gone and the other moves may stay skipped
             }
             int move = moves[mi];
+            // Only a check can still raise alpha here: without one the earliest mate is two plies further away.
+            if (LAB_CHECKS && alpha >= MATE_SCORE - ply - 3 && !board.givesCheck(move)) {
+                onlyChecksSearched = true;
+                moveIndex++;
+                continue;
+            }
             boolean isQuiet = isQuietMove(board, move);
             boolean isCapture = moveOrderer.isCapture(board, move);
             boolean isKiller = isKillerMove(ply, move);
@@ -1963,6 +1971,10 @@ public class Searcher {
 
         if (bestScore == -INF) {
             return alpha;
+        }
+        // A skipped move was not proven to lose, so the node may not claim more than that nothing raised alpha.
+        if (onlyChecksSearched && bestScore < alpha) {
+            bestScore = alpha;
         }
 
         if (!aborted && bestScore != -INF) {

@@ -11,7 +11,7 @@ rows = collections.defaultdict(list)
 for f in sorted(root.rglob("*.jsonl")):
     mode, arm, ev, _ = f.stem.split("-")
     rows[mode, arm, ev] += [json.loads(x) for x in f.read_text().split("\n") if x]
-EVS, ARMS = ("classical", "nnue"), ("off", "mdp", "noq", "stop", "prune")
+EVS, ARMS = ("classical", "nnue"), ("off", "mdp", "noq", "checks", "stop", "prune")
 random.seed(1)
 
 

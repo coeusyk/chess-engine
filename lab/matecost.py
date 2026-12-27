@@ -30,7 +30,7 @@ def jvm_command():
         return ["java", "--add-modules", "jdk.incubator.vector", "-Xmx1g", "-Dlab.count=true",
                 "-Dlab.mdp=" + ("true" if mdp else "false"), "-jar", f"lab-jars/{name}.jar"]
     jar = "lab-jars/base.jar" if arm == "base" else "lab-jars/cand.jar"
-    props = {"off": ["-Dvex.off=mate_dist"], "mdp": ["-Dlab.arm=mdp"], "noq": ["-Dlab.arm=noq"], "base": [],
+    props = {"off": ["-Dvex.off=mate_dist"], "mdp": ["-Dlab.arm=mdp"], "noq": ["-Dlab.arm=noq"], "checks": ["-Dlab.arm=checks"], "base": [],
              "stop": ["-Dvex.off=mate_dist", "-Dlab.arm=stop"], "prune": ["-Dvex.off=mate_dist", "-Dlab.arm=prune"]}[arm]
     return ["java", "--add-modules", "jdk.incubator.vector", "-Xmx1g", "-Dlab.count=true", *props, "-jar", jar]
 
