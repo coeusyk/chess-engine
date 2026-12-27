@@ -32,6 +32,12 @@ def jvm_command():
     jar = "lab-jars/base.jar" if arm == "base" else "lab-jars/cand.jar"
     props = {"off": ["-Dvex.off=mate_dist"], "mdp": ["-Dlab.arm=mdp"], "noq": ["-Dlab.arm=noq"], "checks": ["-Dlab.arm=checks"], "base": [],
              "stop": ["-Dvex.off=mate_dist", "-Dlab.arm=stop"], "prune": ["-Dvex.off=mate_dist", "-Dlab.arm=prune"]}[arm]
+    if job["mode"] == "exact":
+        # Every selective rule off, so the search is full width apart from the two distance rules under test.
+        off = ["nmp", "rfp", "razoring", "futility", "lmp", "lmr", "see_prune", "singular", "q_delta", "q_see"]
+        if arm == "off":
+            off.append("mate_dist")
+        props = ["-Dvex.off=" + ",".join(off)] + [p for p in props if p.startswith("-Dlab.arm")]
     return ["java", "--add-modules", "jdk.incubator.vector", "-Xmx1g", "-Dlab.count=true", *props, "-jar", jar]
 
 
@@ -183,6 +189,11 @@ elif job["mode"] == "named":
                                   "mates-245-", "mates-287-", "mates-347-", "mates-354-", "mates-932-")):
             for nodes in (1_000_000, 10_000_000):
                 emit(dict(id=row["id"], mate=row["mate"], limit=nodes, **search(row["fen"], f"go nodes {nodes}")))
+elif job["mode"] == "exact":
+    setup(64)
+    short = [r for r in rows if r["mate"] and r["mate"] <= 4]
+    for row in short[job["i"]::job["n"]]:
+        emit(dict(id=row["id"], mate=row["mate"], **search(row["fen"], f"go depth {2 * row['mate']} nodes 4000000")))
 elif job["mode"] == "parity":
     setup(16)
     for name, depth in (("bench31", 13), ("middle40", 12)):
