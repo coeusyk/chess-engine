@@ -390,7 +390,7 @@ public class Searcher {
 
     // Lab only: the arms of the mate cost study. Not part of any candidate.
     private final boolean mateDistanceEnabled;
-    private static final String LAB_ARM = System.getProperty("lab.arm", "mdp");
+    private static final String LAB_ARM = System.getProperty("lab.arm", "noq");
     private static final boolean LAB_MDP = LAB_ARM.equals("mdp") || LAB_ARM.equals("noq");
     private static final boolean LAB_MDP_Q = !LAB_ARM.equals("noq");
     private static final boolean LAB_STOP = LAB_ARM.equals("stop");

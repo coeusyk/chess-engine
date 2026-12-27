@@ -25,8 +25,12 @@ arm, ev = job["arm"], job["eval"]
 
 
 def jvm_command():
+    if arm.split("+")[0] in ("nt", "lq"):
+        name, mdp = arm.partition("+")[::2]
+        return ["java", "--add-modules", "jdk.incubator.vector", "-Xmx1g", "-Dlab.count=true",
+                "-Dlab.mdp=" + ("true" if mdp else "false"), "-jar", f"lab-jars/{name}.jar"]
     jar = "lab-jars/base.jar" if arm == "base" else "lab-jars/cand.jar"
-    props = {"off": ["-Dvex.off=mate_dist"], "mdp": [], "noq": ["-Dlab.arm=noq"], "base": [],
+    props = {"off": ["-Dvex.off=mate_dist"], "mdp": ["-Dlab.arm=mdp"], "noq": ["-Dlab.arm=noq"], "base": [],
              "stop": ["-Dvex.off=mate_dist", "-Dlab.arm=stop"], "prune": ["-Dvex.off=mate_dist", "-Dlab.arm=prune"]}[arm]
     return ["java", "--add-modules", "jdk.incubator.vector", "-Xmx1g", "-Dlab.count=true", *props, "-jar", jar]
 
@@ -49,6 +53,9 @@ def until(prefix):
     raise SystemExit("engine ended: " + str(lines[-5:]))
 
 
+loaded = False
+
+
 def setup(hash_mb):
     send(f"setoption name Hash value {hash_mb}")
     send("setoption name OwnBook value false")
@@ -59,8 +66,11 @@ def setup(hash_mb):
         send("setoption name EvalType value NNUE")
     send("isready")
     boot = until("readyok")
-    if ev == "nnue":
+    global loaded
+    if ev == "nnue" and not loaded:
+        # The id is printed when the network is loaded, which happens once per process.
         assert any("490f82163824" in x for x in boot), boot
+        loaded = True
 
 
 def parse(lines):
@@ -169,7 +179,8 @@ elif job["mode"] == "named":
             emit(dict(id=name, hash=hash_mb, **after(fen, "go mate 1 nodes 100000000", 3 if name != "ply109" else 2, 300)))
     setup(64)
     for row in rows:
-        if row["id"].startswith(("mates-60-", "mates-438-", "mates-443-", "mates-704-", "mirror-4-")):
+        if row["id"].startswith(("mates-60-", "mates-438-", "mates-443-", "mates-704-", "mirror-4-", "mates-181-", "mates-238-", "mates-240-",
+                                  "mates-245-", "mates-287-", "mates-347-", "mates-354-", "mates-932-")):
             for nodes in (1_000_000, 10_000_000):
                 emit(dict(id=row["id"], mate=row["mate"], limit=nodes, **search(row["fen"], f"go nodes {nodes}")))
 elif job["mode"] == "parity":
