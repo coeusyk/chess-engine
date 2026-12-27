@@ -72,8 +72,9 @@ def deltas(rows, ev, a):
     for n, r in enumerate(rows):
         m = moves_at(r["ev"][ev])
         e = [expect(r["moves"][x], a) for x in m]
-        last = N_T - 1 if r["deep"] else 8
-        for i in range(last):
+        # A doubling counts only where the search covered it: a 1,000,000 call search completes its last iteration near
+        # 200,000 reported nodes (covered to 128k = BUDGET[6]), a 4,000,000 call search near 700,000 (to 512k = BUDGET[8]).
+        for i in range(8 if r["deep"] else 6):
             D[n, i] = e[i + 1] - e[i]
             changed[n, i] = m[i + 1] != m[i]
     return D, changed
@@ -227,7 +228,7 @@ FAMILIES = {
     "R1 full increment": (1, {f"D={D}": rule_r1(D, 1.0) for D in range(10, 61, 2)}),
     "R1 three quarters": (1, {f"D={D}": rule_r1(D, 0.75) for D in range(10, 61, 2)}),
     "R2 stockfish form": (1, {f"c={c / 10:.1f}": rule_r2(c / 10) for c in range(6, 31)}),
-    "R3 present form": (2, {f"M={M},lo={lo}": rule_r3(M, lo) for M in range(30, 81, 5) for lo in range(6, 31, 2)}),
+    "R3 present form": (2, {f"M={M},lo={lo}": rule_r3(M, lo) for M in range(30, 81, 5) for lo in (*range(6, 31, 2), 15)}),
 }
 
 
