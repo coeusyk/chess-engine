@@ -707,6 +707,7 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 - **The change is that of #490, ported by reading it.** The same score and the same two paths. No exchange test of the promotion square was added, although a quarter of the promotions searched in self-played games lose the queen. That would be a different candidate.
 - **The E5 best move is recaptured** from a2a6 to a2e2. Both win in Syzygy.
 - **The failing mate expectation is left failing.** `UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore` demands a fail-soft bound of -99988 and gets -99984, because e7e8q is now tried first, proves a longer mate inside the window and cuts off before the quicker `e1h4`. Both are true upper bounds of the node. Whether the test is too strict is for its own branch.
+- **By the letter of the preregistered stop rule the candidate is stopped**, because the failure is not a tree-shape pin. Whether a looser true bound counts against it is the owner's decision.
 - **The old screen is not evidence for this candidate.** It was a regression screen on an older engine. The rule acts in about 0.3 to 0.4 percent of entries in games, which neither rules out an effect of that size nor makes one likely. A gain test is proposed in the record and is not authorized.
 
 **Broke / Fixed:** the first CI run failed on E5 and on the mate expectation. After the recapture only the latter fails.
@@ -715,6 +716,7 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 
 - Key off equals develop on bench31 at depth 13 and middle40 at depth 12 with both evaluators.
 - Entries to a fixed depth, candidate over key off, geometric means: bench31 0.998 (Classical) and 0.951 (Empyrean I), middle40 1.104 and 0.984, every 95 percent interval containing 1.
-- Known mates at 1,000,000 nodes: 729 to 735 with Classical (3 lost, 9 gained) and 769 to 775 with Empyrean I (1 lost, 7 gained). No mate in 3 or less lost, no defect.
+- Known mates at 1,000,000 nodes: 729 to 735 with Classical (3 lost, 9 gained) and 769 to 775 with Empyrean I (1 lost, 7 gained). No mate in 3 or less lost, no defect in the lines that were checked (160 to 187 truncated lines per build were not).
+- E5 at depth 14: develop mate in 9 with both evaluators, the candidate mate in 10 with Classical and no mate with Empyrean I (cp 1939).
 - Nodes with a quiet queen promotion, share of entries over 200 games per evaluator: 0.395 percent (0.351 to 0.438) with Classical and 0.344 percent (0.302 to 0.388) with Empyrean I. 0.02 to 0.03 percent before ply 40.
 - Actions runs 52169464752 and 52170233344, branch `lab/quiet-promotion`.

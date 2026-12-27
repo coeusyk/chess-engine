@@ -1,12 +1,14 @@
 # Quiet queen promotions ordered with the captures, rebuilt on current develop
 
-2026-12-27. Candidate, not accepted. No match was played. Draft PR #599.
+2026-12-27. Candidate, not accepted, and stopped by the letter of its preregistered rule (see "The stop rule"). No match was played. Draft PR #599.
 
 ## The change
 
 A non-capturing queen promotion is not a capture to the move orderer, and Searcher writes no promotion to the killer slots or the quiet history. Every quiet pawn move to the last rank is a promotion, so the history cell it read was always zero. It was tried after the table move, after every capture that does not lose material, after both killers and after every quiet with a positive history.
 
-The candidate scores it `CAPTURE_BASE + (900 - 100) * 16`, above taking a rook and below taking a queen, on both scoring paths the search uses (packed moves in the tree, `Move` objects at the root). `-Dvex.off=promo_order` restores develop's order. This is the change of #490 (tag `archive/490-standalone-qualified`) ported by reading it. #490 was deferred, not rejected, when it failed two mate expectations on top of #489.
+The candidate scores it `CAPTURE_BASE + (900 - 100) * 16` (1,012,800) on both scoring paths the search uses (packed moves in the tree, `Move` objects at the root). `-Dvex.off=promo_order` restores develop's order. This is the change of #490 (tag `archive/490-standalone-qualified`) ported by reading it. #490 was deferred, not rejected, when it failed two mate expectations on top of #489.
+
+The promotion ranks behind the table move, above every capture of a rook or less, and behind a pawn, minor piece, rook or queen taking a queen without losing material. It ranks **above a king taking a queen** (1,012,800 against about 1,005,300), because the order subtracts the value of the capturing piece. The message of commit `4c3b5a0c` says "below capturing a queen", which is false in that case. The message stays as it is (no history rewrite) and this is its correction.
 
 The old build's 1,000-game screen gave +22.3 Elo (5.7 to 38.9) against develop `aab23b8`. It was registered as a regression screen, on an engine without the root order from the table and without later corrections. It is no proof of a gain and nothing from it carries over.
 
@@ -29,9 +31,9 @@ Read from the code, with no second mechanism added:
 ## Verification
 
 - Key off equals develop `22735a51` in move, score, node count and line on 31 bench positions at depth 13 and 40 middlegame positions at depth 12, with both evaluators. The instrumented build equals the candidate with the key on and develop with the key off on the same sets.
-- `QuietPromotionOrderingTest` covers the two scoring paths, the under-promotion and the switch. The three switch tests take the new key.
-- `SearchRegressionTest` E5 (`8/4k3/8/4P3/8/8/R7/4K3 w`) moves from a2a6 to a2e2, recaptured once. Syzygy gives both as wins (mate in 16 plies after a2e2, 20 after a2a6).
-- **One mate expectation fails and is not changed:** `UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore`. CI is red for this reason alone. The other suites of all modules pass (engine-core 1,070 tests with this one failure, engine-uci 202, api 45, tuner 210). `MateTtRepetitionRegressionTest`, which stopped the combined build of #490, passes.
+- `QuietPromotionOrderingTest` covers the two scoring paths, the under-promotion, the switch, and that the table move and a pawn taking a queen stay ahead of the promotion. The three switch tests take the new key.
+- `SearchRegressionTest` E5 (`8/4k3/8/4P3/8/8/R7/4K3 w`) moves from a2a6 to a2e2, recaptured once. Syzygy gives both as wins. The online tablebase's distance to mate (DTM) is 16 plies after a2e2 and 20 after a2a6. Syzygy tables hold no mate distance, so the message of commit `af84f29f`, which gives these distances as Syzygy's, is wrong in that attribution.
+- **One mate expectation fails and is not changed:** `UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore`. CI is red for this reason alone. The other suites of all modules pass (on `af84f29f`: engine-core 1,070 tests with this one failure, engine-uci 202, api 45, tuner 210). The later test of the order against the table move and a queen capture adds one engine-core test. `MateTtRepetitionRegressionTest`, which stopped the combined build of #490, passes.
 
 ### The failing expectation
 
@@ -40,6 +42,14 @@ The node is `r6k/1p1bP3/p1n5/5p2/PPPPp2p/4N2P/6R1/2B1Q1K1 b` with Empyrean I, de
 Cause, from the trace of cut-offs: at ply 5 White searches for any mate inside the window. In develop `e1h4` comes first in most lines and mates quickly (99994). With the candidate `e7e8q` comes first, also mates (99988, in one line 99984) and cuts off before `e1h4` is tried. The node's fail-soft bound takes the weakest of these, so it rises from -99988 to -99984.
 
 Both values are at or below alpha, and the solver of the test confirms a mate within 6 plies of the node, so -99984 is a true and weaker upper bound. No false mate is claimed. The recorded -99988 is a bound of the same kind and not the exact distance. Whether the test should demand the exact bound is a question about the test, and the protocol sends it to its own branch.
+
+### The stop rule
+
+The preregistration, written before the first run, says: "The candidate stops if a suite fails for a reason that is not a tree-shape pin, if a false mate appears, or if the mate screen loses at p below 0.01." No false mate appeared and the screen did not lose. The failing test is a mate expectation on the value a search window returns, not a pin of the tree's shape such as a node count or a best move. **By the letter of the rule the candidate is stopped.** CI stays red and the expectation is not changed.
+
+A separate study of candidates that ended on mate expectations (branch `lab/f1-blocked-by-mates`) classes this item as a mate distance item and describes the returned value as a looser, still true mated bound. Whether a looser true bound should count against the candidate is the owner's decision.
+
+The same study ported this change onto develop and ran 1,550 positions with a known mate (1,050 of the registered screen and 500 held out) at 1,000,000 entries, without and with an exact mate bound that is not part of this candidate (Actions run 52169891723). Mating moves played by the candidate, with positions gained and lost against develop at the same setting, were 1,508 (+1 -1) without and 1,529 (+1 -0) with the bound for Classical, and 1,529 (+0 -0) and 1,536 (+2 -1) for Empyrean I.
 
 ## Fixed depth
 
@@ -52,7 +62,7 @@ Entries are calls of `alphaBeta` plus `quiescence`. Ratios are candidate over ke
 | middle40, depth 12 | Classical | 1.104 (0.997 to 1.267) | 1.339 | 4 of 40 |
 | middle40, depth 12 | Empyrean I | 0.984 (0.940 to 1.022) | 0.993 | 2 of 40 |
 
-Every interval contains 1. The Classical middlegame sum is one position (9.3 times the entries, 1.038 without it). Node counts and time to depth do not predict strength for a change of the tree, and no time was measured here: the host was in a match and times on a shared runner are no evidence. The time, time per node and memory figures of protocol step 4 are therefore open. From the code, the change adds one flag test per scored quiet move and allocates nothing.
+Every interval contains 1. "About level" is weakest for Classical on middle40: 27 positions have more entries, 5 fewer and 8 the same, the geometric mean is 1.104 and its 95 percent interval (0.997 to 1.267) only just reaches 1. The Classical middlegame sum is one position (9.3 times the entries, 1.038 without it). Node counts and time to depth do not predict strength for a change of the tree, and no time was measured here: the host was in a match and times on a shared runner are no evidence. The time, time per node and memory figures of protocol step 4 are therefore open. From the code, the change adds one flag test per scored quiet move and allocates nothing.
 
 ## Known mates
 
@@ -63,9 +73,9 @@ Every interval contains 1. The Classical middlegame sum is one position (9.3 tim
 | Classical | 729 of 1,050 | 735 | 3 (mates in 4, 5 and 6) | 9 | p = 0.146 |
 | Empyrean I | 769 of 1,050 | 775 | 1 (mate in 4) | 7 | p = 0.070 |
 
-No mate in 3 or less is lost. One is gained with each evaluator: with Classical the mate in 2 `mirror-9-of-ChestUCI_23102018.epd-L13`, with Empyrean I the mate in 3 `src-19-ChestUCI_23102018.epd-L23`. At 10,000,000 nodes both builds find both. No illegal move, no error, no line that fails to deliver its mate score and no accumulator desync in either build. Both solve 20 of 20 WAC positions with Classical and 19 of 20 with Empyrean I. Neither net gain is significant.
+No mate in 3 or less is lost. One is gained with each evaluator: with Classical the mate in 2 `mirror-9-of-ChestUCI_23102018.epd-L13`, with Empyrean I the mate in 3 `src-19-ChestUCI_23102018.epd-L23`. At 10,000,000 nodes both builds find both. No illegal move, no error and no accumulator desync in either build, and no checked line fails to deliver its mate score. The check is incomplete: 160 to 187 reported mate lines per build ended before the checkmate (`truncated`) and were not checked. Both solve 20 of 20 WAC positions with Classical and 19 of 20 with Empyrean I. Neither net gain is significant.
 
-In the E5 depth probe the candidate reports mate in 10 at depth 14 with Classical where develop reports mate in 9.
+In the E5 depth probe, at depth 14, develop (the key off) reports mate in 9 with both evaluators. The candidate reports mate in 10 with Classical and **no mate with Empyrean I** (cp 1939).
 
 ## How often the rule acts
 
@@ -99,7 +109,7 @@ Of the quiet queen promotions searched in the games, the square is lost by the e
 
 ## Proposed gain test
 
-**Not authorized. No game was played. It waits for approval.** It also waits for a decision on the failing expectation, because protocol step 3 asks that all suites pass.
+**Not authorized. No game was played. It waits for approval.** The candidate is stopped by its preregistered rule, so it also waits for the owner's decision on the failing expectation. Protocol step 3 asks that all suites pass.
 
 | Item | Value |
 |---|---|
