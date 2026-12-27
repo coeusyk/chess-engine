@@ -64,6 +64,8 @@ class SearchSwitchExclusivityTest {
         active.put(Feature.RFP, searcher.reverseFutilityScore(new Board(RFP_NODE), 5, 3, -1, 0, false, false, false, false,
                 900) != Searcher.NO_REVERSE_FUTILITY_CUT);
 
+        active.put(Feature.MULTICUT, searcher.canMultiCut(new Board(RFP_NODE), 8, 200, 99, 100));
+
         Board losing = new Board(LOSING_CAPTURE);
         active.put(Feature.Q_SEE, !searcher.shouldIncludeInQuiescenceForTesting(losing, findMove(losing, 37, 20)));
         return active;

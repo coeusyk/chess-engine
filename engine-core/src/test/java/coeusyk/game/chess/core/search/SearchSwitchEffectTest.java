@@ -17,8 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * keeps one. The searches are deterministic (one thread, fresh transposition table), so the comparison is exact.
  *
  * <p>The positions and depths are the ones where the production search was seen to use the feature: the third position
- * of {@link NodeCountRegressionTest} at depth 8 for all keys but one, and at depth 10 for the singular extension,
- * which needs depth 8 and a table hit to fire. The mate verification runs in few searches and has its own position (#495).
+ * of {@link NodeCountRegressionTest} at depth 8 for all keys but two, and at depth 10 for the singular extension and
+ * its multicut, which need depth 8 and a table hit to fire. The mate verification runs in few searches and has its own
+ * position (#495).
  */
 class SearchSwitchEffectTest {
 
@@ -72,7 +73,7 @@ class SearchSwitchEffectTest {
             if (f == Feature.PARTIAL_ROOT) {
                 continue;
             }
-            boolean deep = f == Feature.SINGULAR;
+            boolean deep = f == Feature.SINGULAR || f == Feature.MULTICUT;
             boolean mate = f == Feature.MATE_VERIFY;
             Run base = deep ? productionDeep : mate ? productionMate : production;
             Run off = mate ? search(SearchSwitches.withOff(f), MATE_POSITION, MATE_DEPTH)
