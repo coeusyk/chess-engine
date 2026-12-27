@@ -56,15 +56,16 @@ public class Board {
     );
 
     /**
-     * Maximum depth of the unmake stack: max search ply (128) + max game length (512)
-     * plus a safety margin. Pooled to avoid per-node GC pressure.
+     * Initial length of the undo stack and of the position-key history. Both are pooled to
+     * avoid per-node GC pressure, and both grow while the moves of a long game are played.
      *
-     * <p>Public: {@code NnueEvaluator}'s accumulator stack is pushed/popped in lockstep
-     * with this pool and must never be sized independently of it — referencing this
-     * constant directly (rather than duplicating the literal) is load-bearing, not
-     * cosmetic.
+     * <p>Public: {@code NnueEvaluator} sizes its accumulator stack with it. That stack
+     * starts at the search root and holds only search plies, so it does not grow.
      */
     public static final int UNMAKE_POOL_SIZE = 768;
+
+    /** Entries a search can add above the game: 128 plies, one make of a legality check and a margin. */
+    private static final int SEARCH_HEADROOM = 160;
 
     /**
      * When {@code true}, {@link #makeMove} and {@link #unmakeMove} skip recording
@@ -152,15 +153,15 @@ public class Board {
     public ArrayList<Move> movesPlayed = new ArrayList<>();
     public ArrayList<String> boardStates = new ArrayList<>();  // Storing the states of the board
     // Zobrist hash history — long[] stack to avoid autoboxing overhead of ArrayList<Long>.
-    // Size matches UNMAKE_POOL_SIZE: one entry per make, cleared on initWithFEN.
-    private final long[] zobristStack = new long[UNMAKE_POOL_SIZE];
+    // Always as long as unmakePool: one entry per make, cleared on initWithFEN.
+    private long[] zobristStack = new long[UNMAKE_POOL_SIZE];
     private int zobristSP = 0;
     private int searchRootIndex;
     private int repetitionFloor;
 
     // Pre-allocated pool of UnmakeInfo objects — reused per make/unmake to avoid GC pressure.
     // unmakeSP is the next-free index (stack pointer). Pool entries are filled via set().
-    private final UnmakeInfo[] unmakePool = new UnmakeInfo[UNMAKE_POOL_SIZE];
+    private UnmakeInfo[] unmakePool = new UnmakeInfo[UNMAKE_POOL_SIZE];
     private int unmakeSP = 0;
 
     public Board() {
@@ -198,6 +199,8 @@ public class Board {
 
         public Board newBoard() {
             Board board = new Board(fen);
+            // The history of a long reversible stretch leaves less than a search in the initial arrays.
+            board.reserveHistory(history.length + SEARCH_HEADROOM);
             if (history.length > 0) {
                 System.arraycopy(history, 0, board.zobristStack, 0, history.length);
                 board.zobristSP = history.length;
@@ -214,6 +217,20 @@ public class Board {
 
     private void initUnmakePool() {
         for (int i = 0; i < UNMAKE_POOL_SIZE; i++) {
+            unmakePool[i] = new UnmakeInfo();
+        }
+    }
+
+    /** Grows both history arrays to at least {@code needed} entries. A move in search mode never calls it. */
+    private void reserveHistory(int needed) {
+        int size = unmakePool.length;
+        if (needed <= size) {
+            return;
+        }
+        int grown = Math.max(needed, 2 * size);
+        zobristStack = Arrays.copyOf(zobristStack, grown);
+        unmakePool = Arrays.copyOf(unmakePool, grown);
+        for (int i = size; i < grown; i++) {
             unmakePool[i] = new UnmakeInfo();
         }
     }
@@ -460,6 +477,7 @@ public class Board {
      *
      * <p>This performs stricter checks than basic FEN parsing:
      * exactly one king per side, no pawns on first/eighth rank,
+     * an en passant square that is empty and on the rank the side to move can capture on,
      * kings not adjacent, and check-state consistency with side-to-move.
      */
     public static boolean isLegalFen(String fenString) {
@@ -472,6 +490,14 @@ public class Board {
 
             long allPawns = board.whitePawns | board.blackPawns;
             if ((allPawns & (RANK_1 | RANK_8)) != 0L) {
+                return false;
+            }
+
+            // The en passant square is the empty one a double pawn push passed over: rank 6 with White to move,
+            // rank 3 with Black. Elsewhere a capture onto it can leave a pawn on a back rank or take a king.
+            int ep = board.epTargetSquare;
+            if (ep >= 0 && (ep / 8 != (Piece.isWhite(board.activeColor) ? 2 : 5)
+                    || (board.allOccupancy & (1L << ep)) != 0L)) {
                 return false;
             }
 
@@ -954,6 +980,8 @@ public class Board {
         attackedSquaresValid = false;
 
         if (!searchMode) {
+            // A move outside search mode leaves room for a whole search above it (#596).
+            reserveHistory(zobristSP + 1 + SEARCH_HEADROOM);
             movesPlayed.add(new Move(startSquare, targetSquare, Move.reactionOf(packed)));
             boardStates.add(getCurrentFEN());
         }

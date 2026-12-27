@@ -13,3 +13,8 @@ for ev in ("classical", "nnue"):
     a, b = (json.load(open(f"lab-out/sig-{ev}-{j}.json")) for j in ("base", "cand"))
     print(ev, "identical positions", sum(x["lines"] == y["lines"] for x, y in zip(a, b)), "of", len(a), "nodes", sum(x["nodes"] for x in a), sum(y["nodes"] for y in b))
 PY
+# Long games: develop and the fix, classical; the fix with the network too.
+python3 lab/long_game.py lab-jars/base.jar classical | tee lab-out/long-base.txt
+python3 lab/long_game.py lab-jars/cand.jar classical | tee lab-out/long-cand.txt
+python3 lab/long_game.py lab-jars/cand.jar "$NET" | tee lab-out/long-cand-nnue.txt
+python3 lab/bytecode.py lab-jars/base.jar lab-jars/cand.jar | tee lab-out/bytecode.txt
