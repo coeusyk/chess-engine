@@ -71,8 +71,12 @@ class UciLongGameTest {
     }
 
     private void position(List<String> moves) throws Exception {
+        position("startpos", moves);
+    }
+
+    private void position(String start, List<String> moves) throws Exception {
         harness = UciHarness.start();
-        harness.send("position startpos moves " + String.join(" ", moves));
+        harness.send("position " + start + " moves " + String.join(" ", moves));
         harness.barrier();
     }
 
@@ -81,7 +85,10 @@ class UciLongGameTest {
      * search thread that dies still prints a move, so the move alone would not show a finished search.
      */
     private void assertSearches(List<String> sameAsShortList) throws Exception {
-        Board board = new Board();
+        assertSearches(new Board(), sameAsShortList);
+    }
+
+    private void assertSearches(Board board, List<String> sameAsShortList) throws Exception {
         for (String move : sameAsShortList) board.makeMove(legalMove(board, move));
         harness.send("go depth 8");
         String best = harness.awaitLine(line -> line.startsWith("bestmove "), Duration.ofSeconds(60));
@@ -126,5 +133,20 @@ class UciLongGameTest {
     void aLongReversibleGameIsSearched(int plies) throws Exception {
         position(shuffle(plies));
         assertSearches(shuffle(plies % 4));
+    }
+
+    @Test
+    void aLongGameFromAFenPositionIsSearched() throws Exception {
+        String fen = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2";
+        position("fen " + fen, shuffle(800));
+        assertSearches(new Board(fen), List.of());
+    }
+
+    /** The clock claims far more reversible plies than there are position keys. */
+    @Test
+    void aPositionWithAVeryHighHalfMoveClockIsSearched() throws Exception {
+        String fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 2000 1001";
+        position("fen " + fen, shuffle(4));
+        assertSearches(new Board(fen), shuffle(4));
     }
 }

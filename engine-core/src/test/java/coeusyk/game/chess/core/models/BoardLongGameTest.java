@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Issue #596: the undo stack and the position-key history of a game longer than their initial length. */
@@ -75,11 +76,40 @@ class BoardLongGameTest {
         assertEquals(start.getZobristHash(), board.getZobristHash());
         assertTrue(board.movesPlayed.isEmpty());
         assertEquals(1, board.boardStates.size());
+        assertOnlyTheStartKeyIsLeft(board);
+    }
+
+    /**
+     * The first count is 0 when too many keys were popped. The second reads every key below the stack pointer, so it sees
+     * the earlier visits of the start position when too few were popped.
+     */
+    private static void assertOnlyTheStartKeyIsLeft(Board board) {
+        assertEquals(1, board.reversibleOccurrenceCount());
+        assertFalse(board.isThreefoldRepetition());
+    }
+
+    /** The game board itself is searched, without a snapshot, so the room is what its last game move reserved. */
+    @ParameterizedTest
+    @ValueSource(ints = {639, 640, 767})
+    void aBoardSwitchedToSearchModeAfterALongGameHasRoomForAFullSearch(int plies) {
+        Board board = new Board();
+        for (int i = 0; i < plies; i++) play(board, SHUFFLE[i % 4]);
+        String root = board.toFen();
+
+        board.setSearchMode(true);
+        for (int i = plies; i < plies + SEARCH_PLIES; i++) play(board, SHUFFLE[i % 4]);
+        for (int i = 0; i < SEARCH_PLIES; i++) board.unmakeMove();
+        board.setSearchMode(false);
+        assertEquals(root, board.toFen());
+
+        for (int i = 0; i < plies; i++) board.unmakeMove();
+        assertEquals(new Board().toFen(), board.toFen());
+        assertOnlyTheStartKeyIsLeft(board);
     }
 
     /** No capture and no pawn move, so the search board gets the whole game as history. */
     @ParameterizedTest
-    @ValueSource(ints = {640, 700, 767, 1000})
+    @ValueSource(ints = {639, 640, 700, 767, 1000})
     void aSearchBoardAfterALongReversibleStretchHasRoomForAFullSearch(int plies) {
         Board game = new Board();
         for (int i = 0; i < plies; i++) play(game, SHUFFLE[i % 4]);
