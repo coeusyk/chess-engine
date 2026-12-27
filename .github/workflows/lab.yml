@@ -75,8 +75,9 @@ jobs:
       - name: Summarise
         run: |
           mkdir -p summary
-          python3 lab/analyze.py all | tee summary/summary.txt
-          grep -h "identical positions\|same tree\|Error\|Exception" all/*/console-*.txt | tee summary/checks.txt
+          python3 -m pip install -q chess==1.11.2
+          python3 lab/mates_summary.py all | tee summary/summary.txt
+          grep -h "Error\|Exception" all/*/console-*.txt | tee summary/checks.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
