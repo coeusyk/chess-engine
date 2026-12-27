@@ -109,6 +109,8 @@ class UciInfoLineTest {
         IterationInfo info = new IterationInfo(8, 12, 35, 900, 100, 3, List.of(E2E4), 1, false, false, true);
         assertEquals("info depth 8 seldepth 12 score cp 35 lowerbound nodes 900 nps 9000 time 100 hashfull 3 pv e2e4",
                 UciApplication.infoLine(info, false));
+        assertEquals("info depth 8 seldepth 12 multipv 1 score cp 35 lowerbound nodes 900 nps 9000 time 100 hashfull 3 "
+                + "pv e2e4", UciApplication.infoLine(info, true));
     }
 
     /**
