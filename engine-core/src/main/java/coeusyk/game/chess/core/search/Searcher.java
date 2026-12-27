@@ -1959,10 +1959,8 @@ public class Searcher {
         }
 
         // A move skipped for its mate distance is only known not to exceed alpha, so a fail low claims no less than alpha.
-        // That value comes from the window and not from the position, so the correction history does not learn it.
-        boolean failedLowOnMate = mateDistanceEnabled && alphaOrig >= MATE_SCORE - ply - 3 && bestScore <= alphaOrig;
-        if (failedLowOnMate) {
-            bestScore = alphaOrig;
+        if (mateDistanceEnabled && alphaOrig >= MATE_SCORE - ply - 3) {
+            bestScore = Math.max(bestScore, alphaOrig);
         }
 
         if (!aborted && bestScore != -INF) {
@@ -1979,7 +1977,12 @@ public class Searcher {
 
             // Update correction history: accumulate how much the search
             // score diverges from the raw static eval for this pawn structure.
-            if (correctionHistoryEnabled && !inSingularitySearch && !sideToMoveInCheck && !failedLowOnMate) {
+            // A closed or floored node returns its alpha, and the nodes above pass that mate value on, as a cut on a mated
+            // beta or a fail low on a winning alpha. It comes from a window, so the correction history does not learn it.
+            boolean mateScoreOfTheWindow = mateDistanceEnabled
+                    && (bestScore >= MATE_SCORE - MAX_PLY && bestScore == alphaOrig
+                            || bestScore <= -(MATE_SCORE - MAX_PLY) && bestScore == beta);
+            if (correctionHistoryEnabled && !inSingularitySearch && !sideToMoveInCheck && !mateScoreOfTheWindow) {
                 int corrError = bestScore - staticEvalRaw;
                 int weight = Math.min(CORRECTION_HISTORY_GRAIN, effectiveDepth * 16);
                 correctionHistory[colorIdx][pawnKey] = Math.max(-CORRECTION_HISTORY_MAX,
