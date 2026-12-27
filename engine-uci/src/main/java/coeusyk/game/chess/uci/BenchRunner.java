@@ -290,11 +290,11 @@ public class BenchRunner {
             a.nullMakes(), a.qMakes(), a.legalityMakes(), a.rootReSearches(), a.reSearches());
         System.out.printf(Locale.US,
             "Node-accounting-exits: draw-or-boundary=%d | horizon-to-q=%d | tt-cuts=%d | syzygy=%d | rfp=%d"
-                + " | razor-q-calls=%d | razor-returns=%d | null-cuts=%d | abort=%d | entry-residual=%d"
-                + " | q-residual=%d | call-residual=%d%n",
+                + " | razor-q-calls=%d | razor-returns=%d | null-cuts=%d | abort=%d | probcut-makes=%d"
+                + " | probcut-searches=%d | entry-residual=%d | q-residual=%d | call-residual=%d%n",
             a.drawOrBoundary(), a.horizonToQ(), a.ttCuts(), a.syzygyReturns(), a.rfpCuts(), a.razorQCalls(),
-            a.razorReturns(), a.nullCuts(), a.abortReturns(), a.entryResidual(), a.quiescenceResidual(),
-            a.callResidual());
+            a.razorReturns(), a.nullCuts(), a.abortReturns(), a.probCutMakes(), a.probCutSearches(),
+            a.entryResidual(), a.quiescenceResidual(), a.callResidual());
         double nodes = Math.max(1L, a.nodesVisited());
         System.out.printf(Locale.US,
             "Node-accounting-ratios: (ab-makes+singular+q-makes)/nodes=%.3f | (root+ab+singular+null+q makes)/nodes=%.3f"
