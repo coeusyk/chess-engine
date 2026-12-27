@@ -85,13 +85,17 @@ class UnprovenMateScoreTest {
         assertClaimIsProven(node, search(node, SearchSwitches.production()));
     }
 
-    /** Black is mated two plies later, at ply 14. Alpha is a mate at ply 9, before the node, and comes back as its score. */
+    /**
+     * Black is mated two plies later, at ply 14. Alpha is a mate at ply 9, before the node, and comes back as its score.
+     * The mate distance bounds are off: the window lies below every score at ply 12, so the node bound would answer the
+     * node without searching a move and the verification would not be reached.
+     */
     @Test
     void aNodeWithEveryMoveSkippedMustNotReturnAMatedAlpha() {
         Node node = recorded("CLASSICAL", "rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56");
         assertEquals("EVERY_MOVE", node.rule());
         assertEquals(2, MovesGenerator.generate(board(node.fen()), new int[256]));
-        assertClaimIsProven(node, search(node, SearchSwitches.production()));
+        assertClaimIsProven(node, search(node, SearchSwitches.withOff(Feature.MATE_DISTANCE)));
     }
 
     @Test
@@ -140,12 +144,13 @@ class UnprovenMateScoreTest {
     /**
      * The whole search from the root again. Black mates in seven plies here and the table says five. Singular extension
      * reads stored scores without the mate guard that table cutoffs have. One iteration later it read these entries and
-     * extended Kg3 because of them.
+     * extended Kg3 because of them. The mate distance bounds are off: with them the search stores no such entry even
+     * without the verification.
      */
     @Test
     void singularExtensionMustNotFindAStoredMateThatDoesNotExist() {
         TranspositionTable table = new TranspositionTable(64);
-        Searcher searcher = new Searcher();
+        Searcher searcher = new Searcher(true, true, true, true, true, true, SearchSwitches.withOff(Feature.MATE_DISTANCE));
         searcher.setSharedTranspositionTable(table);
         searcher.searchDepth(board("8/B1b5/8/8/PP6/5knp/7K/8 b - - 7 64"), 10);
 

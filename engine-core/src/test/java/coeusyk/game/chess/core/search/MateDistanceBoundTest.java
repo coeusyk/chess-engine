@@ -153,4 +153,23 @@ class MateDistanceBoundTest {
         assertEquals(mateInTwo, node(searcher, QUIET_MATE_IN_TWO, depth, mateInTwo, INFINITE));
         assertFalse(searcher.correctionHistoryWrittenForTesting());
     }
+
+    /**
+     * A child closed by the node bound, or one that skipped every move, returns its alpha. The nodes above take their
+     * score from it, so what they would learn is a window and not their own position.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            a child closed by the node bound cuts the node | 4 | -99995 | -99994
+            a child that skipped every move cuts the node  | 4 | -99993 | -99992
+            the node fails low on such a value two plies up | 3 |  99992 |  99993
+            """)
+    void aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(String why, int ply, int alpha, int beta) {
+        Searcher searcher = searcher();
+
+        int score = searcher.searchNodeForTesting(new Board(), 3, ply, alpha, beta);
+
+        assertEquals(ply == PLY ? beta : alpha, score, why);
+        assertFalse(searcher.correctionHistoryWrittenForTesting(), why);
+    }
 }
