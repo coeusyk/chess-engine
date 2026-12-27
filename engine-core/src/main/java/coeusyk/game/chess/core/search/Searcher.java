@@ -385,6 +385,7 @@ public class Searcher {
         this.reverseFutilityEnabled = switches.on(SearchSwitches.Feature.RFP);
         this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
         this.mateVerificationEnabled = switches.on(SearchSwitches.Feature.MATE_VERIFY);
+        this.moveOrderer.quietQueenPromotionFirst = switches.on(SearchSwitches.Feature.PROMO_ORDER);
     }
 
     /**
@@ -463,6 +464,10 @@ public class Searcher {
 
     boolean aspirationWindowsEnabledForTesting() {
         return aspirationWindowsEnabled;
+    }
+
+    boolean quietQueenPromotionFirstForTesting() {
+        return moveOrderer.quietQueenPromotionFirst;
     }
 
     /** True when the correction history holds any non-zero entry, that is, when the search has written to it. */

@@ -18,7 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>The positions and depths are the ones where the production search was seen to use the feature: the third position
  * of {@link NodeCountRegressionTest} at depth 8 for all keys but one, and at depth 10 for the singular extension,
- * which needs depth 8 and a table hit to fire. The mate verification runs in few searches and has its own position (#495).
+ * which needs depth 8 and a table hit to fire. The mate verification runs in few searches and has its own position
+ * (#495), and so does the promotion ordering, which needs pawns near the last rank.
  */
 class SearchSwitchEffectTest {
 
@@ -27,6 +28,7 @@ class SearchSwitchEffectTest {
     private static final int SINGULAR_DEPTH = 10;
     private static final String MATE_POSITION = "1r2k3/5pQp/8/p3q3/4Pp2/6NP/b5P1/3R3K w - - 0 34";
     private static final int MATE_DEPTH = 6;
+    private static final String PROMOTION_POSITION = "n1n5/PPPk4/8/8/8/8/4Kppp/5N1N b - - 0 1";
 
     /** Everything a fixed-depth search reports that a feature switch can move, plus the feature counters. */
     private record Run(SearchResult result, long lmpSkips, long singularApplied, long checkExtensions, long mateVerifications) {
@@ -74,8 +76,11 @@ class SearchSwitchEffectTest {
             }
             boolean deep = f == Feature.SINGULAR;
             boolean mate = f == Feature.MATE_VERIFY;
-            Run base = deep ? productionDeep : mate ? productionMate : production;
+            boolean promotion = f == Feature.PROMO_ORDER;
+            Run base = deep ? productionDeep : mate ? productionMate
+                    : promotion ? search(SearchSwitches.production(), PROMOTION_POSITION, DEPTH) : production;
             Run off = mate ? search(SearchSwitches.withOff(f), MATE_POSITION, MATE_DEPTH)
+                    : promotion ? search(SearchSwitches.withOff(f), PROMOTION_POSITION, DEPTH)
                     : search(SearchSwitches.withOff(f), deep ? SINGULAR_DEPTH : DEPTH);
 
             assertNotEquals(base.tree(), off.tree(), f.key() + " off must change the search");
