@@ -284,7 +284,8 @@ Everything is as in the registration above, except:
 | Item | Value |
 |---|---|
 | Question | Does the rule lose strength with Classical? |
-| New and old | the same two jars, so that both tests judge one build. No `EvalType`, `EvalFile` or `StrictNnue` option on either side |
+| New and old | the same two jars, so that both tests judge one build. `EvalType=Classical` on both sides in place of the three network options |
+| Prepared files | the arguments were written and nothing was played: `arguments.json` `b5fa7c172b292030`, `launch.ps1` `7d338207aaf7c082` (first 16 digits of SHA-256). They differ from those of the gain match in the evaluator options, the two bounds, the output path and the seed only |
 | Test | SPRT, elo0 = -10, elo1 = 0, alpha = beta = 0.05, at most 8,000 games, about 5.3 hours at the maximum |
 | Openings | the same book, seed 20261243, which occurs in no record on any branch and in no match folder |
 | H1 accepted | a loss of 10 is rejected in favour of no loss. It is not a proof of zero regression, and a small loss can pass. The rule can then be proposed for a merge |
