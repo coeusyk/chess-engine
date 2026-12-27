@@ -768,6 +768,7 @@ public class Searcher {
         aborted = false;
         timeStats.reset();
         long legalityMakesBefore = board.getLegalityMakes();
+        TreeTrace.begin(board.getZobristHash());
         acctAbEntries = 0;
         acctRootMakes = 0;
         acctRootReSearches = 0;
@@ -1085,6 +1086,7 @@ public class Searcher {
 
         long accumulatorNanos = (evaluator instanceof NnueEvaluator ne ? ne.accumulatorUpdateNanos() : 0L) - accumulatorNanosBefore;
         acctLegalityMakes = board.getLegalityMakes() - legalityMakesBefore;
+        TreeTrace.finish();
 
         return new SearchResult(
             resultMove,
@@ -1137,6 +1139,7 @@ public class Searcher {
 
         while (true) {
             long nodesBeforePass = nodesVisited;
+            int tracedPass = TreeTrace.ON ? TreeTrace.mark() : 0;
             RootResult iteration = searchRoot(board, depth, preferredMove, shouldStopHard, alpha, beta, maxCheckExtensions, excludedRootMoves);
             if (iteration.aborted || iteration.bestMove == null) {
                 if (iteration.aborted) {
@@ -1152,6 +1155,7 @@ public class Searcher {
             }
 
             // The pass failed and is redone: count it and the nodes it spent.
+            if (TreeTrace.ON) TreeTrace.failedPass(tracedPass);
             if (failLow) {
                 timeStats.aspirationFailLows++;
             } else {
@@ -1274,11 +1278,13 @@ public class Searcher {
             }
 
             if (ACCT) acctRootMakes++;
+            if (TreeTrace.ON) TreeTrace.rootDepth(depth);
             board.makeMove(move);
             evaluator.onMake(board, move.pack(), board.lastCapturedPiece());
             boolean fullWindowResearch = false;
             int score;
             if (rootMoveIndex == 0) {
+                if (TreeTrace.ON) TreeTrace.edge(TreeTrace.ROOT_FIRST, (byte) 0, rootMoveIndex);
                 score = -alphaBeta(
                     board,
                     childDepth,
@@ -1297,6 +1303,7 @@ public class Searcher {
                     phase21FullDepthZeroWindowProbes++;
                     if (beta - alpha > 1) phase21RootWideZeroWindowProbes++;
                 }
+                if (TreeTrace.ON) TreeTrace.edge(TreeTrace.ROOT_ZW, (byte) 0, rootMoveIndex);
                 score = -alphaBeta(
                         board,
                         childDepth,
@@ -1316,6 +1323,7 @@ public class Searcher {
                         phase21RootFullWindowResearches++;
                     }
                     if (ACCT) acctRootReSearches++;
+                    if (TreeTrace.ON) TreeTrace.edge(TreeTrace.ROOT_RE, (byte) 0, rootMoveIndex);
                     score = -alphaBeta(
                             board,
                             childDepth,
@@ -1385,7 +1393,16 @@ public class Searcher {
         return bestMove != null && score > rootAlpha && score < rootBeta && Math.abs(score) < TB_WIN_SCORE;
     }
 
-    private int alphaBeta(
+    private int alphaBeta(Board board, int depth, int ply, int alpha, int beta, BooleanSupplier shouldStopHard,
+            boolean previousMoveWasNull, int extensionsUsed, int maxExtensions, boolean inSingularitySearch) {
+        int traced = TreeTrace.ON ? TreeTrace.enter(board.getZobristHash(), depth, alpha, beta, false) : -1;
+        int result = alphaBetaBody(board, depth, ply, alpha, beta, shouldStopHard, previousMoveWasNull,
+                extensionsUsed, maxExtensions, inSingularitySearch);
+        if (TreeTrace.ON) TreeTrace.leave(traced, result, alpha, beta);
+        return result;
+    }
+
+    private int alphaBetaBody(
             Board board,
             int depth,
             int ply,
@@ -1420,6 +1437,7 @@ public class Searcher {
         if ((nodeBudget != null && !nodeBudget.tryConsume()) || shouldStopHard.getAsBoolean()) {
             aborted = true;
             if (ACCT) acctAbortReturns++;
+            if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_ABORT);
             return alpha;
         }
 
@@ -1428,10 +1446,12 @@ public class Searcher {
         if (ply > 0) {
             if (board.isInsufficientMaterial()) {
                 if (ACCT) acctDrawOrBoundary++;
+                if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_DRAW);
                 return 0; // genuine draw — always neutral
             }
             if (board.isFiftyMoveRuleDraw()) {
                 if (ACCT) acctDrawOrBoundary++;
+                if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_DRAW);
                 // FIDE 9.6.2: a move that delivers checkmate wins even when it reaches the
                 // 100th halfmove. Only the rare checked-and-clock>=100 node pays for the
                 // legal-move check; ordinary nodes keep the O(1) draw test.
@@ -1442,6 +1462,7 @@ public class Searcher {
             }
             if (board.isRepetitionDraw()) {
                 if (ACCT) acctDrawOrBoundary++;
+                if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_DRAW);
                 return contemptScore(board);
             }
         }
@@ -1450,6 +1471,7 @@ public class Searcher {
         // MAX_PLY, so stop here and adjudicate it without searching deeper.
         if (ply >= MAX_SEARCH_PLY) {
             if (ACCT) acctDrawOrBoundary++;
+            if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_DRAW);
             return boundaryScore(board, ply);
         }
 
@@ -1474,9 +1496,14 @@ public class Searcher {
                 matingThreatExtensionsApplied++;
             } else {
                 if (ACCT) acctHorizonToQ++;
+                if (TreeTrace.ON) {
+                    TreeTrace.exit(TreeTrace.X_HORIZON);
+                    TreeTrace.edge(TreeTrace.HORIZON, (byte) 0, 0);
+                }
                 return quiescence(board, alpha, beta, ply, 0, shouldStopHard);
             }
         }
+        if (TreeTrace.ON) TreeTrace.nodeDepth(effectiveDepth, sideToMoveInCheck);
 
         long zobrist = board.getZobristHash();
         int alphaOrig = alpha;
@@ -1498,6 +1525,7 @@ public class Searcher {
         if (ttScore != null && !(isPvNode && ttScore > alpha && ttScore < beta)) {
             ttHits++;
             if (ACCT) acctTtCuts++;
+            if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_TT);
             return ttScore;
         }
 
@@ -1510,6 +1538,7 @@ public class Searcher {
             if (wdlResult.valid()) {
                 int tbScore = wdlToScore(wdlResult.wdl());
                 if (ACCT) acctSyzygyReturns++;
+                if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_TB);
                 return tbScore;
             }
         }
@@ -1545,12 +1574,14 @@ public class Searcher {
                 sideToMoveInCheck, inSingularitySearch, improving && ply > 2, staticEval);
         if (reverseFutilityScore != NO_REVERSE_FUTILITY_CUT) {
             if (ACCT) acctRfpCuts++;
+            if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_RFP);
             return reverseFutilityScore;
         }
 
         if (canApplyRazoring(effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck, staticEval)
                 && (razoringForEvaluator || NnueEvaluator.classicalOwns(board))) {
             if (ACCT) acctRazorQCalls++;
+            if (TreeTrace.ON) TreeTrace.edge(TreeTrace.RAZOR, (byte) 0, 0);
             int qScore = quiescence(board, alpha, alpha + 1, ply, 0, shouldStopHard);
             if (aborted) {
                 if (ACCT) acctAbortReturns++;
@@ -1559,6 +1590,7 @@ public class Searcher {
 
             if (qScore <= alpha) {
                 if (ACCT) acctRazorReturns++;
+                if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_RAZOR);
                 if (instrumentationEnabled && !isPvNode) phase21NonPvRazoringReturns++;
                 if (instrumentationEnabled && !isPvNode && beta - alpha > 1) {
                     phase21WideRazoringReturns++;
@@ -1573,6 +1605,7 @@ public class Searcher {
             if (ACCT) acctNullMakes++;
             Board.NullMoveState nullMoveState = board.makeNullMove();
             evaluator.onMakeNull();
+            if (TreeTrace.ON) TreeTrace.edge(TreeTrace.NULL, (byte) 0, 0);
             int nullScore = -alphaBeta(
                     board,
                 effectiveDepth - nullReduction - 1,
@@ -1596,6 +1629,7 @@ public class Searcher {
             if (nullScore >= beta) {
                 nullMoveCutoffs++;
                 if (ACCT) acctNullCuts++;
+                if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_NULL);
                 return beta;
             }
         }
@@ -1611,8 +1645,14 @@ public class Searcher {
             moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic);
         }
 
+        if (TreeTrace.ON) {
+            TreeTrace.moves(zobrist, moves, moveOrderingEnabled ? moveOrderer.scoringBufferForPly(orderPly) : null,
+                    moveCount, ttMoveInt);
+        }
+
         if (moveCount == 0) {
             leafNodes++;
+            if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_TERMINAL);
             return evaluateTerminal(board, ply);
         }
 
@@ -1639,6 +1679,7 @@ public class Searcher {
                 return alpha;
             }
 
+            if (TreeTrace.ON) TreeTrace.singular(singularity == SingularityResult.SINGULAR);
             if (singularity == SingularityResult.SINGULAR) {
                 singularMoveToExtend = TranspositionTable.bestMoveOf(ttData);
             }
@@ -1736,6 +1777,8 @@ public class Searcher {
             }
 
             if (ACCT) acctAbMakes++;
+            byte tracedKind = !TreeTrace.ON ? 0 : isTtMove ? TreeTrace.K_TT : isCapture ? TreeTrace.K_CAPTURE
+                    : isKiller ? TreeTrace.K_KILLER : isQuiet ? TreeTrace.K_QUIET : TreeTrace.K_PROMO;
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
 
@@ -1770,6 +1813,7 @@ public class Searcher {
                     phase21ZeroWindowProbes++;
                     if (isPvNode) phase21PvWideZeroWindowProbes++;
                 }
+                if (TreeTrace.ON) TreeTrace.edge(TreeTrace.LMR, tracedKind, moveIndex);
                 score = -alphaBeta(
                         board,
                         reducedDepth,
@@ -1791,6 +1835,7 @@ public class Searcher {
                         phase21FullDepthZeroWindowProbes++;
                         if (isPvNode) phase21PvWideZeroWindowProbes++;
                     }
+                    if (TreeTrace.ON) TreeTrace.edge(TreeTrace.LMR_FULL, tracedKind, moveIndex);
                     score = -alphaBeta(
                             board,
                             childDepth,
@@ -1809,6 +1854,7 @@ public class Searcher {
                             phase21FullWindowResearches++;
                             phase21FullWindowResearchesPvOwned++;
                         }
+                        if (TreeTrace.ON) TreeTrace.edge(TreeTrace.FULL_RE, tracedKind, moveIndex);
                         score = -alphaBeta(
                                 board,
                                 childDepth,
@@ -1825,6 +1871,7 @@ public class Searcher {
                     }
                 }
             } else if (moveIndex == 0) {
+                if (TreeTrace.ON) TreeTrace.edge(TreeTrace.FIRST, tracedKind, moveIndex);
                 score = -alphaBeta(
                         board,
                         childDepth,
@@ -1843,6 +1890,7 @@ public class Searcher {
                     phase21FullDepthZeroWindowProbes++;
                     if (isPvNode) phase21PvWideZeroWindowProbes++;
                 }
+                if (TreeTrace.ON) TreeTrace.edge(TreeTrace.ZW, tracedKind, moveIndex);
                 score = -alphaBeta(
                         board,
                         childDepth,
@@ -1861,6 +1909,7 @@ public class Searcher {
                         phase21FullWindowResearches++;
                         phase21FullWindowResearchesPvOwned++;
                     }
+                    if (TreeTrace.ON) TreeTrace.edge(TreeTrace.FULL_RE, tracedKind, moveIndex);
                     score = -alphaBeta(
                             board,
                             childDepth,
@@ -1910,6 +1959,7 @@ public class Searcher {
             if (alpha >= beta) {
                 betaCutoffs++;
                 if (moveIndex == 1) firstMoveCutoffs++;
+                if (TreeTrace.ON) TreeTrace.cut(zobrist, move, moveIndex - 1, tracedKind);
                 if (moveOrderingEnabled && isQuietMove(board, move)) {
                     storeKillerMove(ply, move);
                     if (quietHistoryUpdatesEnabled) {
@@ -2210,6 +2260,7 @@ public class Searcher {
             if (ACCT) acctSingularMakes++;
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
+            if (TreeTrace.ON) TreeTrace.edge(TreeTrace.SING, (byte) 0, i);
             int score = -alphaBeta(
                     board,
                     Math.max(0, reducedDepth - 1),
@@ -2466,6 +2517,13 @@ public class Searcher {
     }
 
     private int quiescence(Board board, int alpha, int beta, int ply, int qPly, BooleanSupplier shouldStopHard) {
+        int traced = TreeTrace.ON ? TreeTrace.enter(board.getZobristHash(), 0, alpha, beta, true) : -1;
+        int result = quiescenceBody(board, alpha, beta, ply, qPly, shouldStopHard);
+        if (TreeTrace.ON) TreeTrace.leave(traced, result, alpha, beta);
+        return result;
+    }
+
+    private int quiescenceBody(Board board, int alpha, int beta, int ply, int qPly, BooleanSupplier shouldStopHard) {
         quiescenceNodes++;
 
         if (ply > seldepth) {
@@ -2479,6 +2537,7 @@ public class Searcher {
 
         // Alpha-beta checks repetition at entry to quiescence. Evasions can repeat deeper in the line.
         if (qPly > 0 && board.isRepetitionDraw()) {
+            if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_DRAW);
             return contemptScore(board);
         }
 
@@ -2489,6 +2548,7 @@ public class Searcher {
         // with many long capture/check chains (e.g., CPW pos4).
         // Never apply this cap while in check: legal evasions must still be searched.
         if (shouldApplyQuiescenceDepthCap(qPly, inCheck)) {
+            if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_QCAP);
             return evaluate(board);
         }
 
@@ -2508,6 +2568,7 @@ public class Searcher {
                 if (ACCT) acctQMakes++;
                 board.makeMove(move);
                 evaluator.onMake(board, move, board.lastCapturedPiece());
+                if (TreeTrace.ON) TreeTrace.edge(TreeTrace.QMOVE, (byte) 0, qi);
                 int score = -quiescence(board, -beta, -alpha, ply + 1, qPly + 1, shouldStopHard);
                 evaluator.onUnmake();
                 board.unmakeMove();
@@ -2531,6 +2592,7 @@ public class Searcher {
         int standPat = evaluate(board);
         if (standPat >= beta) {
             leafNodes++;
+            if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_STANDPAT);
             return standPat;
         }
         if (standPat > alpha) {
@@ -2552,6 +2614,7 @@ public class Searcher {
                 bigDelta += DELTA_PIECE_VALUES[Piece.Queen] - DELTA_PIECE_VALUES[Piece.Pawn];
             }
             if (standPat + bigDelta < alpha) {
+                if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_QDELTA);
                 return standPat;
             }
         }
@@ -2590,6 +2653,7 @@ public class Searcher {
             if (ACCT) acctQMakes++;
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
+            if (TreeTrace.ON) TreeTrace.edge(TreeTrace.QMOVE, (byte) 0, qi);
             int score = -quiescence(board, -beta, -alpha, ply + 1, qPly + 1, shouldStopHard);
             evaluator.onUnmake();
             board.unmakeMove();
@@ -2637,6 +2701,7 @@ public class Searcher {
                 }
             }
             leafNodes++;
+            if (TreeTrace.ON) TreeTrace.exit(TreeTrace.X_QNOMOVE);
             return standPat;
         }
 
@@ -2653,6 +2718,7 @@ public class Searcher {
             if (ACCT) acctQMakes++;
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
+            if (TreeTrace.ON) TreeTrace.edge(TreeTrace.QMOVE, (byte) 0, qi);
             int score = -quiescence(board, -beta, -alpha, ply + 1, qPly + 1, shouldStopHard);
             evaluator.onUnmake();
             board.unmakeMove();
