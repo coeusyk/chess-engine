@@ -94,6 +94,29 @@ for name, form in models:
         name, form, loss.sum() / len(y), loss.sum() / ref.sum(), *np.percentile(boot, [2.5, 97.5]),
         roc_auc_score(y, p), 100 * skippable(p, 0.01), 100 * skippable(p, 0.05)), flush=True)
 
+# Added after the first fitted tables: the per-position form of each ratio and the raw rates a simple rule reads.
+def geometric(p):
+    r = np.log(per_position_loss(p) / ref)
+    return (np.exp(r.mean()), *np.exp(np.percentile(r[draws].mean(1), [2.5, 97.5])))
+
+
+print("\ngeometric mean over positions of the log loss ratio to M0 [95%]")
+for name in ("M0+history", "M0+static-alpha", "M1 all before the move", "M2 M1+child value", "M0+child only"):
+    SETS.setdefault("M0+child only", base + child[:2])
+    X = np.column_stack([np.asarray(c, dtype=np.float64) for c in SETS[name]])
+    mu, sd = X.mean(0), X.std(0) + 1e-9
+    p = oof((X - mu) / sd, lambda: LogisticRegression(C=1.0, max_iter=2000))
+    print("%-32s %.3f [%.3f, %.3f]  total ratio %.3f skip@1%% %.1f%%" % (
+        name, *geometric(p), per_position_loss(p).sum() / ref.sum(), 100 * skippable(p, 0.01)), flush=True)
+
+edges = [-10**9, -200, -100, -40, 0, 40, 10**9]
+for label, v in (("static value of the node minus alpha", d["ea"]), ("static value after the move minus alpha", d["child"])):
+    print("\n" + label + ": share of moves, share of them that raised")
+    for lo, hi in zip(edges, edges[1:]):
+        m = (v >= lo) & (v < hi)
+        print("  [%6s, %6s) %6.1f%% %7.3f%%" % ("" if lo < -10**8 else lo, "" if hi > 10**8 else hi,
+                                               100 * m.mean(), 100 * y[m].mean() if m.any() else 0))
+
 tot = np.zeros(16, dtype=np.int64)
 for f in sys.argv[1:]:
     tot += np.array([int(v) for v in open(f + ".nodes").read().strip().split(",")], dtype=np.int64)
