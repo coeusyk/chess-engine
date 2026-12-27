@@ -73,7 +73,7 @@ public class Searcher {
     // -Dvex.off=probcut switches the rule off.
     static final int PROBCUT_MIN_DEPTH = 5;
     static final int PROBCUT_DEPTH_REDUCTION = 4;
-    static final int PROBCUT_MARGIN = 200;
+    static final int PROBCUT_MARGIN = Integer.getInteger("lab.pcm", 200); // lab: the alternative form is 320
     private static final int NO_PROBCUT = Integer.MIN_VALUE;
 
     // Minimum material+PST advantage (white-positive, centipawns, MG scale) required for
@@ -240,6 +240,58 @@ public class Searcher {
     private final boolean mateVerificationEnabled;
     private final boolean probCutEnabled;
     private long probCutCuts;
+    // Lab only, never merged. None of it is read by the search.
+    private static final boolean LAB_COUNT = Boolean.getBoolean("lab.count");
+    private static final boolean LAB_AUDIT = Boolean.getBoolean("lab.audit");
+    private long labEntries;
+    private long labTopFailed;
+    private long labTopCut;
+    private int labNest;
+    // [counter][depth]: 0 reached, 1 denied by the table, 2 tried, 3 moves, 4 reduced searches, 5 cuts
+    private final long[][] labPc = new long[6][128];
+    // [rule 0 probcut, 1 null move, 2 reverse futility][depth]
+    private final long[][] labSeen = new long[3][128];
+    private final String[][][] labSample = new String[3][128][2];
+    private java.util.Random labRandom = new java.util.Random(1);
+
+    private void labReset() {
+        labEntries = 0;
+        labTopFailed = 0;
+        labTopCut = 0;
+        labNest = 0;
+        for (long[] row : labPc) java.util.Arrays.fill(row, 0);
+        for (long[] row : labSeen) java.util.Arrays.fill(row, 0);
+        for (String[][] rule : labSample) for (String[] slot : rule) java.util.Arrays.fill(slot, null);
+        labRandom = new java.util.Random(1);
+    }
+
+    private void labCut(int rule, Board board, int depth, int beta, int value, int ply) {
+        if (!LAB_AUDIT) return;
+        long n = ++labSeen[rule][depth];
+        long slot = n <= 2 ? n - 1 : labRandom.nextLong(n);
+        if (slot < 2) labSample[rule][depth][(int) slot] = beta + " " + value + " " + ply + " " + board.toFen();
+    }
+
+    private void labReport(int depth) {
+        if (!LAB_COUNT) return;
+        System.out.println("info string lab depth " + depth + " entries " + labEntries + " topfailed " + labTopFailed
+                + " topcut " + labTopCut);
+        if (!LAB_AUDIT) return;
+        for (int d = 0; d < 128; d++) {
+            if (labPc[0][d] > 0) {
+                System.out.println("info string labpc " + d + " " + labPc[0][d] + " " + labPc[1][d] + " " + labPc[2][d]
+                        + " " + labPc[3][d] + " " + labPc[4][d] + " " + labPc[5][d]);
+            }
+            for (int rule = 0; rule < 3; rule++) {
+                if (labSeen[rule][d] > 0) {
+                    System.out.println("info string labseen " + rule + " " + d + " " + labSeen[rule][d]);
+                    for (String s : labSample[rule][d]) {
+                        if (s != null) System.out.println("info string labfen " + rule + " " + d + " " + s);
+                    }
+                }
+            }
+        }
+    }
     private long acctProbCutMakes;
     private long acctProbCutSearches;
     // Nodes of the last iteration that searched their skipped moves before they claimed to be mated.
@@ -800,6 +852,7 @@ public class Searcher {
         acctLegalityMakes = 0;
         acctProbCutMakes = 0;
         acctProbCutSearches = 0;
+        labReset();
         checkExtensionsApplied = 0;
         matingThreatExtensionsApplied = 0;
         singularExtensionsApplied = 0;
@@ -997,6 +1050,8 @@ public class Searcher {
                     break;
                 }
             }
+
+            labReport(depth);
 
             if (depthAborted) {
                 // Only the first principal variation sets depthAborted, and the loop broke right after it, so
@@ -1426,6 +1481,7 @@ public class Searcher {
             }
         }
         if (ACCT) acctAbEntries++;
+        labEntries++;
         pvLength[ply] = 0;
 
         if (ply > seldepth) {
@@ -1560,6 +1616,7 @@ public class Searcher {
                 sideToMoveInCheck, inSingularitySearch, improving && ply > 2, staticEval);
         if (reverseFutilityScore != NO_REVERSE_FUTILITY_CUT) {
             if (ACCT) acctRfpCuts++;
+            labCut(2, board, effectiveDepth, beta, reverseFutilityScore, ply);
             return reverseFutilityScore;
         }
 
@@ -1611,6 +1668,7 @@ public class Searcher {
             if (nullScore >= beta) {
                 nullMoveCutoffs++;
                 if (ACCT) acctNullCuts++;
+                labCut(1, board, effectiveDepth, beta, nullScore, ply);
                 return beta;
             }
         }
@@ -1632,15 +1690,33 @@ public class Searcher {
         }
 
         // ProbCut reads this node's ordered moves and writes only deeper buffers, so the loop below is undisturbed.
-        if (canApplyProbCut(effectiveDepth, alpha, beta, board.getHalfmoveClock(), isPvNode, sideToMoveInCheck,
-                        inSingularitySearch)
-                && !tableDeniesProbCut(ttData, ttScoreUsable, effectiveDepth, beta + PROBCUT_MARGIN, ply)) {
+        boolean labGate = canApplyProbCut(effectiveDepth, alpha, beta, board.getHalfmoveClock(), isPvNode,
+                sideToMoveInCheck, inSingularitySearch);
+        if (labGate) {
+            labPc[0][effectiveDepth]++;
+            if (tableDeniesProbCut(ttData, ttScoreUsable, effectiveDepth, beta + PROBCUT_MARGIN, ply)) {
+                labPc[1][effectiveDepth]++;
+                labGate = false;
+            }
+        }
+        if (labGate) {
+            long labBefore = labEntries;
+            long labMoves = labPc[3][effectiveDepth];
+            labNest++;
             int probCutScore = probCut(board, moves, moveCount, zobrist, effectiveDepth, ply, beta, staticEval,
                     shouldStopHard, currentExtensionsUsed, maxExtensions);
+            labNest--;
+            if (labPc[3][effectiveDepth] > labMoves) labPc[2][effectiveDepth]++;
+            if (labNest == 0) {
+                if (probCutScore == NO_PROBCUT) labTopFailed += labEntries - labBefore;
+                else labTopCut += labEntries - labBefore;
+            }
             if (aborted) {
                 return alpha;
             }
             if (probCutScore != NO_PROBCUT) {
+                labPc[5][effectiveDepth]++;
+                labCut(0, board, effectiveDepth, beta, probCutScore, ply);
                 return probCutScore;
             }
         }
@@ -2086,11 +2162,13 @@ public class Searcher {
                 continue;
             }
             if (ACCT) acctProbCutMakes++;
+            labPc[3][depth]++;
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
             int score = -quiescence(board, -raisedBeta, -raisedBeta + 1, ply + 1, 0, shouldStopHard);
             if (!aborted && score >= raisedBeta) {
                 if (ACCT) acctProbCutSearches++;
+                labPc[4][depth]++;
                 score = -alphaBeta(board, depth - PROBCUT_DEPTH_REDUCTION, ply + 1, -raisedBeta, -raisedBeta + 1,
                         shouldStopHard, false, extensionsUsed, maxExtensions, false);
             }
@@ -2570,6 +2648,7 @@ public class Searcher {
 
     private int quiescence(Board board, int alpha, int beta, int ply, int qPly, BooleanSupplier shouldStopHard) {
         quiescenceNodes++;
+        labEntries++;
 
         if (ply > seldepth) {
             seldepth = ply;

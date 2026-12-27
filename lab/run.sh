@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
-# One shard ($SHARD, a name from lab/shards.json). Results go to lab-out/. Replace the body for each study.
-# This default checks the instrument: the lines of both jars on the 31 bench positions at depth 13, both evaluators.
+# Study h1-probcut. $SHARD is a name from lab/shards.json. Results go to lab-out/.
 set -euo pipefail
-NET=networks/empyrean-1/empyrean-1.nnue
-export NET
-for ev in classical nnue; do for jar in base cand; do echo "$ev $jar"; done; done | xargs -P 4 -n 2 bash -c '
-  v=classical; [ "$0" = nnue ] && v=$NET
-  python3 lab/sig.py "lab-jars/$1.jar" "$v" lab/bench31.fens 13 "lab-out/sig-$0-$1.json"'
-python3 - <<'PY'
-import json
-for ev in ("classical", "nnue"):
-    a, b = (json.load(open(f"lab-out/sig-{ev}-{j}.json")) for j in ("base", "cand"))
-    print(ev, "identical positions", sum(x["lines"] == y["lines"] for x, y in zip(a, b)), "of", len(a), "nodes", sum(x["nodes"] for x in a), sum(y["nodes"] for y in b))
-PY
+mkdir -p lab-out
+export PYTHONPATH=lab
+case "$SHARD" in
+  suite)
+    top=$PWD
+    git worktree add -q --detach ../cand-src d03b78c4
+    cd ../cand-src
+    mvn -B -ntp -fae -pl engine-core,engine-uci -am test -Dmaven.test.failure.ignore=true > "$top/lab-out/mvn-test.txt" 2>&1 || echo "mvn exit $?"
+    grep -E "BUILD|^\[(INFO|WARNING|ERROR)\] Tests run:" "$top/lab-out/mvn-test.txt" | tail -4
+    python3 "$top/lab/failures.py" suite | tee "$top/lab-out/failures.tsv"
+    ;;
+  sig) python3 lab/h1.py sig ;;
+  screen-*)
+    sudo apt-get update -qq && sudo apt-get install -y -qq stockfish > /dev/null
+    python3 lab/h1.py screen "${SHARD#screen-}" 3 ;;
+  audit-*) python3 lab/h1.py audit "${SHARD#audit-}" ;;
+esac
