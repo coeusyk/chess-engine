@@ -1,0 +1,5 @@
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -76 +76 @@
+-    static final int PROBCUT_MARGIN = 200;
++    static final int PROBCUT_MARGIN = 320;

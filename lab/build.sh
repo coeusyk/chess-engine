@@ -2,7 +2,7 @@
 # lab-jars/base.jar is develop 22735a51, pure.jar the candidate commit, cand.jar the candidate plus the lab counters.
 set -euo pipefail
 python3 -m pip install -q chess==1.11.2
-[ "$SHARD" = suite ] && exit 0
+case "$SHARD" in suite*) exit 0 ;; esac
 mkdir -p lab-jars
 jar_of() { find "$1/engine-uci/target" -maxdepth 1 -name 'engine-uci-*.jar' ! -name 'original-*'; }
 mvn -B -q -pl engine-core,engine-uci -am package -DskipTests
