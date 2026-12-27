@@ -122,7 +122,14 @@ PASS with both evaluators. `tools/native-bench-pairs.ps1`, the 31 bench position
 | Classical | 0.992 | 1.034, 1.011, 0.982, 0.993, 0.992, 0.988, 0.992 | 4,393,349 |
 | Empyrean I | 1.000 | 0.982, 0.998, 0.989, 1.024, 1.007, 1.000, 1.013 | 4,511,289 |
 
-The gate ran on the first form. The later change is one assignment at the start of a search and a comparison that only a cut iteration reaches, so it was not run again.
+The table above is of the first form. The gate was run again on the current jars.
+
+**Final form (2026-12-28). PASS with both evaluators.** Native Windows, 4:02 to 4:14 AM IST, under an exclusive host lock: the production bench, the 31 positions at depth 13, 7 rounds with rotating order and five variants in one session, judged by `tools/bench_gate.py`. The preflight checks read a CPU load of 1.7 and 1.4 percent with 14,303 and 13,450 MiB free. The reference is develop `22735a51`, jar SHA-256 `bb64287f2a15d57c600b44ddfabd75a3cb8b7b4f941abd796005a628bfe37390`. The candidate was built again on the host from a clean checkout of `6032e96f` and is byte identical to the registered jar, `a38f97f2fb878bc0f409e050879e112c94600b99eb0cef2ac1d8de65492abfaf`. The raw output of this session is not in the data folder.
+
+| Evaluator | Median time ratio, candidate (rounds) | Median time ratio, develop a second time (rounds) | Nodes, both sides |
+|---|---|---|---|
+| Classical | 0.999 (0.983 to 1.005) | 1.004 (0.997 to 1.014) | 4,387,839 |
+| Empyrean I | 0.996 (0.969 to 1.015) | 0.994 (0.966 to 1.014) | 4,660,948 |
 
 ## Searches on a real clock
 
@@ -235,7 +242,7 @@ The replay harness of the study was run again on its 1,858 cuts, develop `ae50e6
 - **Suites.** engine-core 1,082 tests, engine-uci 178 and chess-engine-api 46, no failure, 6 and 9 skipped in the first two.
 - **Known mates.** 1,050 known mates among the 1,070 positions at 1,000,000 nodes, develop `ae50e6bc` against the candidate: 729 to 729 with Classical and 769 to 769 with Empyrean I, none lost or gained, no error, illegal move or wrong mate line. The best move differs in 18 and 16 positions, which is no finding in either direction.
 - **After the mark in `SearchResult` and develop `63c497ad` (`82ac52cb`).** engine-core 1,082 tests, engine-uci 185 and chess-engine-api 46, no failure. The bench node counts equal those of develop `63c497ad` on all 31 positions with both evaluators, and the key on replay of the 1,858 cuts gives the same output line for line as before the mark. The replay against develop, the known mates and the behaviour check above were not repeated.
-- **Not run again.** The native time to depth gate passed on the first form (above). The trees of an uncut search are unchanged, as the node counts show. The study and the Stockfish grades are of develop `722c336a`.
+- **Not run again.** The native time to depth gate passed on the first form (above). The trees of an uncut search are unchanged, as the node counts show. The study and the Stockfish grades are of develop `722c336a`. The gate was run on the final form on 2026-12-28 ([native time to depth gate](#native-time-to-depth-gate)).
 
 ### The final form, clock only (`436f0410`)
 
@@ -308,6 +315,10 @@ Every failure reads `expected: <b4c3> but was: <b4f8>`: the bound was played whe
 ## Match: registration, needs the owner's approval
 
 Status: registered and not started. **The match needs the owner's approval and a launch note. Nothing here grants it.** It replaces the earlier proposals against develop `722c336a` (seed 20261266) and with the candidate `82ac52cb`, which were never played.
+
+The 2,000 game screen was authorized on the condition that both registered experiments were at a valid stopping point. It did not start on 2026-12-28, because the condition was not met: the continuation history match was void by its host check.
+
+**Open for the owner before a launch.** Resignation can be judged by the score of one side, as registered here (no `--resign-twosided`), or by the scores of both, as in the match of #588. The change prints bounds, and the adjudication reads them. The commands below stay as registered until this is decided.
 
 The change refines an accepted one (#383) and the expected effect is small, so kind 2 of the testing policy applies: a bounded screen, as #383, #489 and #584 had. The gain test of the search development protocol does not fit. At a true gain of 2 Elo an SPRT with bounds [0, 10] takes about 5,600 games on average (Wald, with the policy's formula), reaches H0 in about 85 percent of runs and H1 in about 15, and an H0 would say only that a gain of 10 is not supported.
 

@@ -438,6 +438,23 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
 
+### [2026-12-28] The native time to depth gate passes on the final fail high answer, and the screen did not start (#356, #591)
+
+**Built:** nothing. The gate was run on the registered jars.
+
+**Decisions Made:**
+
+- The 2,000 game screen was authorized on the condition that both registered experiments were at a valid stopping point. It was not started, because the continuation history match was void by its host check.
+- Open for the owner: resignation judged by one side, as registered, or by both, as in the match of #588. The change prints bounds that the adjudication reads.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** native Windows, 4:02 to 4:14 AM IST, exclusive host lock, 31 positions at depth 13, 7 rounds with rotating order, five variants in one session. Candidate `6032e96f` (jar `a38f97f2fb878bc0`, byte identical to the registered one) against develop `22735a51` (jar `bb64287f2a15d57c`).
+
+- Median time ratio: Classical 0.999 (rounds 0.983 to 1.005), Empyrean I 0.996 (0.969 to 1.015). Node counts 4,387,839 and 4,660,948 on both sides.
+- Develop a second time in the same session: 1.004 (0.997 to 1.014) and 0.994 (0.966 to 1.014).
+- Verdict PASS with both evaluators.
+
 ### [2026-12-27] The registered fail high screen commands could not have started, and four untested points are covered (#356, #591)
 
 **Built:** the four network pin flags and the network UUID in the registration, a stop on more than 5 games lost on time by one side, a verdict recorded against the registered -9.2, and four tests (`e0150f79`, `cc6aee3e`). No engine change.
