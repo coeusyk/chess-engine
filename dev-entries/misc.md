@@ -764,3 +764,23 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Broke / Fixed:** the ledger row still called the native checks pending. It now has their results.
 
 **Measurements:** the separate computation gives the recorded numbers (-11.12, standard error 8.27, and +5.73, 5.62). In the second screen the mean depth is 12.77 against 12.78, the mean time per move 0.1170 against 0.1171 s, and the longest move 0.31 s. The twelve engines held 5,369 to 5,876 MiB over both screens, the WSL virtual machine about 3,250 MiB in the first and 7,050 in the second. Every class of a new build of the pull request head equals the tested jar.
+
+### [2026-12-27] A refused FEN no longer ends the engine process (#594, PR #595)
+
+**Built:** `position fen` now builds the new board aside and takes it only when it can be searched. Otherwise the previous position stays and the engine prints `info string position refused: <reason>`. A FEN with fewer than six fields, ignored without a message before, prints the same line. The moves that follow a refused FEN are not applied.
+
+**Decisions Made:**
+
+- **The previous position is kept.** It matches what a short FEN and an illegal move in the list already did, so one rule holds. The other choice, answering the next `go` without a search, was not taken.
+- **Positions that `Board` accepts but cannot search are refused too**, with the existing `Board.isLegalFen`: one king per side, no pawn on the first or last rank, the side not to move not in check, and an en passant square that is empty and on rank 6 with White to move or rank 3 with Black. Without a king, or with a king that can be taken, a later move or `go` ended the process. This also refuses two kings of one colour and a pawn on its own first rank. What the `Board` constructor accepts is unchanged.
+- **The en passant conditions went into `isLegalFen`**, not into the constructor or the move generator, after an independent review found that an en passant square on rank 1 or 8 passed both checks. A capture onto it left a pawn on a back rank. On an occupied square the generator offers the capture onto the piece that stands there, the mover's own king included, and the move removes two pieces.
+- **An en passant square with no pawn to capture stays accepted.** Both move generators need an enemy pawn behind the square before they add the capture, so nothing is generated, and a graphical interface that writes the square after every double push can send it.
+- **Two exception types are caught, around the constructor only:** `InvalidFenException`, and `IllegalStateException`, which `Board` throws when an en passant square is set and the side to move has no king. No catch-all around the command loop.
+
+**Broke / Fixed:** a malformed FEN left the command loop as an uncaught exception. A missing king did the same at `go`, or inside the constructor. A move list that took a king did the same at the next move, and so did one that captured onto a misplaced en passant square.
+
+**Measurements:**
+
+- CI run 52160551708 on the test-only commit `763f2ada`: all 16 new cases fail, 11 with no `readyok` after the process ended and 5 with no refusal line.
+- En passant round: CI run 52163992131 on `b0d57254` fails the 3 new move list cases with no `readyok`, and CI run 52164015689 on `04e4151d` fails the 2 new refused cases of `isLegalFen`.
+- Actions run 52163287402 checked the packaged jars of `304279a5`, before the en passant change, against develop `63c497ad`. The 31 bench positions at depth 13 are identical with both evaluators (4,387,839 and 4,660,948 nodes), and of 14 malformed inputs develop ends or answers wrongly on 13 and the branch on none. The later change is in `isLegalFen`, which the bench calls only to validate its positions before it searches. No match was run.
