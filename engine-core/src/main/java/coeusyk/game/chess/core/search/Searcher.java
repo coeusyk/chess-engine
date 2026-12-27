@@ -245,6 +245,13 @@ public class Searcher {
     private final MoveOrderer moveOrderer = new MoveOrderer();
     // Lab only: counters for how often the quiet queen promotion rule acts. They do not feed the search.
     private final MoveOrderer labOrderer = new MoveOrderer();
+    static boolean labTrace;
+
+    private static String labUci(int move) {
+        int f = Move.from(move), t = Move.to(move);
+        String promo = Move.isPromotion(move) ? (Move.flag(move) == Move.FLAG_PROMO_Q ? "q" : "u") : "";
+        return "" + (char) ('a' + f % 8) + (8 - f / 8) + (char) ('a' + t % 8) + (8 - t / 8) + promo;
+    }
     private long labAb, labQ, labOrd, labPq, labPtt, labPchg, labTried, labCut, labLose, labLoseCut;
     private final StaticExchangeEvaluator staticExchangeEvaluator = new StaticExchangeEvaluator();
     private final int[][] killerMoves = initKillerMoves();
@@ -1947,6 +1954,10 @@ public class Searcher {
             if (alpha >= beta) {
                 betaCutoffs++;
                 if (moveIndex == 1) firstMoveCutoffs++;
+                if (labTrace && Math.abs(score) >= MATE_SCORE - MAX_PLY) {
+                    System.out.println("LAB cut ply " + ply + " depth " + effectiveDepth + " index " + moveIndex + " move "
+                            + labUci(move) + " score " + score + " window " + alphaOrig + " " + beta + " | " + board.toFen());
+                }
                 if (labIsPromo) {
                     labCut++;
                     if (labLosing) labLoseCut++;

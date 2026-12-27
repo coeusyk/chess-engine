@@ -424,6 +424,30 @@ class UnprovenMateScoreTest {
         }
     }
 
+    /** Lab only: every proven node in a mated window with the key on and off, then the cut-offs of those that differ. */
+    @Test
+    void labTraceMatedWindowNodes() {
+        SearchSwitches off = SearchSwitches.withOff(Feature.PROMO_ORDER);
+        for (Node node : nodes(n -> n.proven() && n.alphaIsMated())) {
+            int with = search(node, SearchSwitches.production());
+            int without = search(node, off);
+            if (with == node.score() && without == node.score()) {
+                continue;
+            }
+            System.out.println("LAB node " + node);
+            System.out.println("LAB recorded " + node.score() + " on " + with + " off " + without + " on fails low "
+                    + (with <= node.alpha()) + " mated within recorded " + mated(board(node.fen()), node.pliesToMate())
+                    + " within two fewer " + mated(board(node.fen()), node.pliesToMate() - 2));
+            for (SearchSwitches s : List.of(SearchSwitches.production(), off)) {
+                System.out.println("LAB trace key " + (s == off ? "off" : "on"));
+                Searcher.labTrace = true;
+                search(node, s);
+                Searcher.labTrace = false;
+            }
+        }
+        System.out.println("LAB trace done");
+    }
+
     // ---- Claims ----
 
     private static void assertClaimIsProven(Node node, int score) {
