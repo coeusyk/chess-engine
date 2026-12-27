@@ -93,6 +93,23 @@ for g in groups:
             d, n0, len(P), sum(p[1] == 1 for p in P), sum(p[1] == 2 for p in P), sum(p[1] == 3 for p in P),
             100 * sum(p[2] for p in P if p[1] in (1, 2)) / max(1, sum(p[2] for p in P))))
     print("  share of all calls spent in failed passes", fmt(boot([sum(p[2] for p in s["asp"] if p[1] in (1, 2)) / s["calls"] for s in S], mean), 100))
+    if "tmb" in S[0]:
+        print("-- non-PV nodes by the bound of the entry that gave the table move (pooled counts; intervals over positions)")
+        print("  source       depth  nodes      failHigh%  firstMoveCut% of fail highs      mean calls")
+        for code, cn in enumerate(["exact", "lower", "upper", "no move"]):
+            for label, ds in (("1-3", range(1, 4)), ("4-6", range(4, 7)), ("7+", range(7, 13)), ("all", range(13))):
+                t = [[sum(s["tmb"][code][d][i] for d in ds) for i in range(4)] for s in S]
+                tot = [sum(x[i] for x in t) for i in range(4)]
+                if tot[0] == 0:
+                    continue
+                fc = boot([(x[2], x[1]) for x in t], lambda v: sum(a for a, _ in v) / max(1, sum(b for _, b in v)), 500)
+                print("  %-12s %-5s %10d  %5.1f  %-28s %.1f" % (cn, label, tot[0], 100 * tot[1] / tot[0], fmt(fc, 100), tot[3] / tot[0]))
+        print("  PV nodes with an exact result: table move is the best move, by source bound:",
+              ", ".join("%s %.1f%% of %d" % (cn, 100 * sum(s["pvb"][c][1] for s in S) / max(1, sum(s["pvb"][c][0] for s in S)),
+                                             sum(s["pvb"][c][0] for s in S)) for c, cn in enumerate(["exact", "lower", "upper"])))
+        u = [sum(s["upper"][i] for s in S) for i in range(3)]
+        print("-- upper bound stores %d, entry already had a move %.1f%%, of those the move is replaced %.1f%%" % (
+            u[0], 100 * u[1] / max(1, u[0]), 100 * u[2] / max(1, u[1])))
     print("-- counterfactuals: calls to the reference's depth, ratio to ref (geometric mean over positions, 95% bootstrap)")
     for v in R[0]["v"]:
         if v == "ref":

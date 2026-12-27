@@ -1562,6 +1562,17 @@ public class Searcher {
                 && staticEval > staticEvalStack[ply - 2];
         staticEvalStack[ply] = staticEval;
 
+        // Lab counterfactual: the pruning gates below read the table's bound when it is tighter than the static value.
+        if (LabStats.TTEVAL && ttScoreUsable && !sideToMoveInCheck
+                && Math.abs(TranspositionTable.scoreOf(ttData)) < TB_WIN_SCORE - MAX_PLY) {
+            int s = TranspositionTable.scoreOf(ttData);
+            TTBound b = TranspositionTable.boundOf(ttData);
+            if (b == TTBound.EXACT || (b == TTBound.LOWER_BOUND && s > staticEval)
+                    || (b == TTBound.UPPER_BOUND && s < staticEval)) {
+                staticEval = s;
+            }
+        }
+
         // Reverse futility pruning. The draw checks at the top of the node cover insufficient material, the
         // fifty-move rule and repetition only. Stalemate is found by move generation, and the side to move is not
         // in check here, so a stalemated node that is statically far ahead would be returned as a win. Confirm a
@@ -1973,7 +1984,14 @@ public class Searcher {
                 // searched to effectiveDepth. Record only the depth that actually fit, otherwise a later,
                 // shallower visit of the same position would take this score as a full-depth result. (#267)
                 int searchedDepth = Math.min(effectiveDepth, MAX_SEARCH_PLY - ply);
-                transpositionTable.store(zobrist, bestMove, searchedDepth, scoreToTT(bestScore, ply), bound);
+                int storedMove = bestMove;
+                if (bound == TTBound.UPPER_BOUND) {
+                    int oldMove = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
+                    if (LabStats.STATS) LabStats.upperStore(oldMove, bestMove);
+                    if (LabStats.FAILLOW_KEEP && oldMove != Move.NONE) storedMove = oldMove;
+                    if (LabStats.FAILLOW_NONE) storedMove = oldMove;
+                }
+                transpositionTable.store(zobrist, storedMove, searchedDepth, scoreToTT(bestScore, ply), bound);
                 if (LabStats.STATS) LabStats.ret(LabStats.STORED);
             }
             if (LabStats.STATS) LabStats.best(bestMove);

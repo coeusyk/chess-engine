@@ -12,6 +12,10 @@ ARGS = {
     "store_all": ["-Dlab.store=nmp,razor,rfp"],
     "both": ["-Dlab.qprobe=true", "-Dlab.store=nmp,razor,rfp"],
     "hash256": [],
+    "fail_keep": ["-Dlab.faillow=keep"],
+    "fail_none": ["-Dlab.faillow=none"],
+    "tteval": ["-Dlab.tteval=true"],
+    "no_asp": ["-Dvex.off=aspiration"],
 }
 fens = [f for name in ("lab/bench31.fens", "lab/middle40.fens") for f in open(name).read().split("\n") if f.strip()]
 

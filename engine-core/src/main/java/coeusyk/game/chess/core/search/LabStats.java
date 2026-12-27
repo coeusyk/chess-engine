@@ -13,6 +13,18 @@ final class LabStats {
     static final boolean STORE_RFP = STORE.contains("rfp");
     static final boolean STORE_RAZOR = STORE.contains("razor");
     static final boolean STORE_NMP = STORE.contains("nmp");
+    /** "keep": a fail low stores the entry's old move if there is one. "none": it stores the old move or no move. */
+    private static final String FAILLOW = System.getProperty("lab.faillow", "");
+    static final boolean FAILLOW_KEEP = FAILLOW.equals("keep"), FAILLOW_NONE = FAILLOW.equals("none");
+    /** The table's bound replaces the static value in the pruning gates when it is the tighter of the two. */
+    static final boolean TTEVAL = Boolean.getBoolean("lab.tteval");
+
+    // table move by the bound of the entry it came from (0 exact, 1 lower, 2 upper, 3 no table move), non-PV nodes:
+    // nodes, fail highs, fail highs on the first move, calls
+    private static final long[][][] tmb = new long[4][13][4];
+    private static final long[][] pvb = new long[4][2];
+    private static long upperStores, upperHadMove, upperChangedMove;
+    private static final int[] fBound = new int[4096];
 
     static final int OTHER = 0, STORED = 1, RFP = 2, RAZOR = 3, NMP = 4, TTCUT = 5;
     private static final int MATE = Searcher.MATE_SCORE - Searcher.MAX_PLY;
@@ -95,6 +107,9 @@ final class LabStats {
             }
         }
         pvSame = pvDiff = pvTtBest = pvTtOther = pvNoTt = 0;
+        for (long[][] a : tmb) for (long[] b : a) Arrays.fill(b, 0);
+        for (long[] a : pvb) Arrays.fill(a, 0);
+        upperStores = upperHadMove = upperChangedMove = 0;
         Arrays.fill(q, 0);
         qTtSub = qAnySub = 0;
         sp = qsp = inRep = inWould = qInTt = qInAny = 0;
@@ -155,6 +170,7 @@ final class LabStats {
         if (hit) {
             fFlag[s] |= 8;
         }
+        fBound[s] = hit ? TranspositionTable.boundOf(ttData).ordinal() : 3;
         if (cut) {
             cat = 0;
             fExit[s] = TTCUT;
@@ -221,6 +237,17 @@ final class LabStats {
         }
     }
 
+    /** A store with an upper bound: whether the slot's old move is replaced by the fail low's move. */
+    static void upperStore(int oldMove, int newMove) {
+        upperStores++;
+        if (oldMove != coeusyk.game.chess.core.models.Move.NONE) {
+            upperHadMove++;
+            if (oldMove != newMove) {
+                upperChangedMove++;
+            }
+        }
+    }
+
     static void loop(int ttMove) {
         fFlag[sp] |= 4;
         fTtMove[sp] = ttMove;
@@ -283,7 +310,18 @@ final class LabStats {
             if (fCutIdx[s] == 1) {
                 tmFirst[kind][db][has]++;
             }
-            if (pv && fBest[s] != -1 && fBest[s] != coeusyk.game.chess.core.models.Move.NONE) {
+            int code = has == 1 ? fBound[s] : 3;
+            if (!pv) {
+                tmb[code][db][0]++;
+                tmb[code][db][1] += r >= beta ? 1 : 0;
+                tmb[code][db][2] += fCutIdx[s] == 1 ? 1 : 0;
+                tmb[code][db][3] += sub + 1;
+            } else if (r > alpha && r < beta && has == 1 && fBest[s] > -1) {
+                pvb[code][0]++;
+                pvb[code][1] += fTtMove[s] == fBest[s] ? 1 : 0;
+            }
+            // a fail low's best move is only the highest upper bound, so the stability figures leave it out
+            if (pv && r > alpha && fBest[s] != -1 && fBest[s] != coeusyk.game.chess.core.models.Move.NONE) {
                 if (has == 0) {
                     pvNoTt++;
                 } else if (fTtMove[s] == fBest[s]) {
@@ -419,7 +457,10 @@ final class LabStats {
                     .append(",\"pv\":[").append(pvSame).append(',').append(pvDiff).append(',').append(pvTtBest)
                     .append(',').append(pvTtOther).append(',').append(pvNoTt).append(']')
                     .append(",\"q\":").append(Arrays.toString(q)).append(",\"qTtSub\":").append(qTtSub)
-                    .append(",\"qAnySub\":").append(qAnySub);
+                    .append(",\"qAnySub\":").append(qAnySub)
+                    .append(",\"tmb\":").append(Arrays.deepToString(tmb)).append(",\"pvb\":").append(Arrays.deepToString(pvb))
+                    .append(",\"upper\":[").append(upperStores).append(',').append(upperHadMove).append(',')
+                    .append(upperChangedMove).append(']');
         }
         System.out.println(b.append('}'));
         System.out.flush();
