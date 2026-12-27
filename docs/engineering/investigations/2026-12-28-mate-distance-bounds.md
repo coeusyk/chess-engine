@@ -57,7 +57,7 @@ Exact means exact about mate scores. The search is selective and keeps state, so
 
 ## Results
 
-Code measured: `2dfb4497` (node bound) and `c9da9085` (both), against develop. The later commits change tests only. Actions run 52170138885.
+Code measured: `2dfb4497` (node bound) and `c9da9085` (both), against develop. The later commits change tests, records and one comment. Actions run 52170138885.
 
 ### Parity, bench31 at depth 13 and middle40 at depth 12
 
