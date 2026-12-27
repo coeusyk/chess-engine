@@ -47,10 +47,10 @@ def again():
     (OUT / "again.txt").write_text("\n".join(sorted(done)) + "\n")
 
 
-# The four go mate positions of UciGoMateTest with a mate in 2 or 3 asked for.
-GOMATE = [("mate-in-2a", "2brrb2/8/p7/7Q/1p1kpPp1/1P1pN1K1/3P4/8 w - - 0 1", 16),
-          ("mate-in-3", "1K3RQ1/ppn3p1/r3N1pq/2pN4/2b1kPB1/b5r1/8/2BR4 w - - 0 1", 16),
-          ("longer-only", "1N3B2/5p2/2R2p2/1p1kpp2/1P2rp2/2P1pB2/2P1P1K1/8 w - - 0 1", 18)]
+# The two positions of UciGoMateTest where only a mate longer than the one asked for exists. "go mate 2" goes on past
+# that mate, so the depths the test waits for (two further ones) are searched; "go depth" alone stops at it.
+GOMATE = [("longer-only-a", "1K3RQ1/ppn3p1/r3N1pq/2pN4/2b1kPB1/b5r1/8/2BR4 w - - 0 1", 13),
+          ("longer-only-b", "1N3B2/5p2/2R2p2/1p1kpp2/1P2rp2/2P1pB2/2P1P1K1/8 w - - 0 1", 13)]
 
 
 def gomate():
@@ -61,7 +61,7 @@ def gomate():
         a, b = arm
         engine = Engine(a, b, "classical", extra=["-Dlab.count=true"])
         for name, fen, depth in GOMATE:
-            lines = engine.search(fen, f"go depth {depth} nodes 300000000")
+            lines = engine.search(fen, f"go mate 2 depth {depth} nodes 400000000")
             entries, score = {}, {}
             for x in lines:
                 if x.startswith("info string lab depth "):
