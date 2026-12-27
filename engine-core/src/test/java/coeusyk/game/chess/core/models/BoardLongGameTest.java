@@ -85,6 +85,8 @@ class BoardLongGameTest {
         for (int i = 0; i < plies; i++) play(game, SHUFFLE[i % 4]);
         Board search = game.snapshotForSearch().newBoard();
         String root = search.toFen();
+        // Every fourth ply repeats, so a growth that drops earlier position keys lowers this count.
+        assertEquals(plies / 4 + 1, search.reversibleOccurrenceCount());
 
         for (int i = plies; i < plies + SEARCH_PLIES; i++) play(search, SHUFFLE[i % 4]);
         assertTrue(search.isRepetitionDraw());
