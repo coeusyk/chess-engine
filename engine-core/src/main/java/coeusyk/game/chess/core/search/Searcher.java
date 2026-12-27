@@ -235,6 +235,47 @@ public class Searcher {
     private long mateVerifications;
     private final boolean multiCutEnabled;
     private long multiCuts;
+    // Lab only, never merged. -Dlab.count=true prints entry and singular search counters per depth.
+    // -Dlab.audit=multicut|yardstick searches a sample of cut nodes again without a forward cut at the node.
+    private static final boolean LAB_COUNT = Boolean.getBoolean("lab.count");
+    private static final String LAB_AUDIT = System.getProperty("lab.audit", "");
+    private static final boolean LAB_AUDIT_MC = LAB_AUDIT.equals("multicut");
+    private static final boolean LAB_AUDIT_YARD = LAB_AUDIT.equals("yardstick");
+    private long labEntries, labSing, labSingPv, labHolds, labEligible, labWould, labFailed, labFailedCalls,
+            labWouldCalls, labRight, labWrong, labNegExt, labNegExtPv;
+    private boolean labShadow;
+    private boolean labPlainNext;
+    private int labInAudit;
+    private final int[][] labTaken = new int[3][256];
+
+    private void labReset() {
+        labEntries = labSing = labSingPv = labHolds = labEligible = labWould = labFailed = labFailedCalls = 0;
+        labWouldCalls = labRight = labWrong = labNegExt = labNegExtPv = 0;
+        labShadow = false;
+        labPlainNext = false;
+        labInAudit = 0;
+        for (int[] row : labTaken) {
+            java.util.Arrays.fill(row, 0);
+        }
+    }
+
+    private void labAudit(int kind, Board board, int depth, int effectiveDepth, int ply, int alpha, int beta, int cut,
+                          BooleanSupplier stop, boolean wasNull, int used, int max, boolean inSingular) {
+        boolean all = kind == 0 || (kind == 1 && effectiveDepth >= 8);
+        if (labInAudit > 0 || (!all && ((board.getZobristHash() >>> 20) & 63) != 0)
+                || labTaken[kind][effectiveDepth] >= (all ? 30 : 10)) {
+            return;
+        }
+        labTaken[kind][effectiveDepth]++;
+        labInAudit++;
+        labPlainNext = true;
+        int v = alphaBeta(board, depth, ply, beta - 1, beta, stop, wasNull, used, max, inSingular);
+        labInAudit--;
+        pvLength[ply] = 0;
+        System.out.println("info string audit k=" + kind + " d=" + effectiveDepth + " pv=" + (beta - alpha > 1 ? 1 : 0)
+                + " beta=" + beta + " cut=" + cut + " v=" + v);
+    }
+
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
     // is fully functional standalone (tests, tuner) without any wiring.
@@ -793,6 +834,7 @@ public class Searcher {
         matingThreatExtensionsApplied = 0;
         singularExtensionsApplied = 0;
         multiCuts = 0;
+        labReset();
         searchStartNanos = System.nanoTime();
         transpositionTable.resetStats();
         java.util.Arrays.fill(staticEvalStack, 0);
@@ -1029,6 +1071,14 @@ public class Searcher {
                 }
                 timeManager.setStabilityScale(scale);
                 timeStats.recordStabilityScale(timeManager.getStabilityScale());
+            }
+
+            if (LAB_COUNT) {
+                System.out.println("info string lab depth " + depth + " entries " + labEntries + " sing " + labSing
+                        + " singpv " + labSingPv + " holds " + labHolds + " elig " + labEligible + " would " + labWould
+                        + " failed " + labFailed + " failedcalls " + labFailedCalls + " wouldcalls " + labWouldCalls
+                        + " right " + labRight + " wrong " + labWrong + " negext " + labNegExt + " negextpv "
+                        + labNegExtPv + " cuts " + multiCuts);
             }
 
             // Stop before starting the next depth if the soft time budget or node budget is
@@ -1415,6 +1465,12 @@ public class Searcher {
             }
         }
         if (ACCT) acctAbEntries++;
+        labEntries++;
+        boolean labPlain = labPlainNext;
+        labPlainNext = false;
+        boolean labOwner = false;
+        boolean labWouldHere = false;
+        long labStart = 0;
         pvLength[ply] = 0;
 
         if (ply > seldepth) {
@@ -1547,12 +1603,16 @@ public class Searcher {
         // staticEvalStack[0] is never written, so `improving` at ply 2 compares against zero and is not used here.
         int reverseFutilityScore = reverseFutilityScore(board, ply, effectiveDepth, alpha, beta, isPvNode,
                 sideToMoveInCheck, inSingularitySearch, improving && ply > 2, staticEval);
-        if (reverseFutilityScore != NO_REVERSE_FUTILITY_CUT) {
+        if (!labPlain && reverseFutilityScore != NO_REVERSE_FUTILITY_CUT) {
             if (ACCT) acctRfpCuts++;
+            if (LAB_AUDIT_YARD) {
+                labAudit(2, board, depth, effectiveDepth, ply, alpha, beta, reverseFutilityScore, shouldStopHard,
+                        previousMoveWasNull, extensionsUsed, maxExtensions, inSingularitySearch);
+            }
             return reverseFutilityScore;
         }
 
-        if (canApplyRazoring(effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck, staticEval)
+        if (!labPlain && canApplyRazoring(effectiveDepth, alpha, beta, isPvNode, sideToMoveInCheck, staticEval)
                 && (razoringForEvaluator || NnueEvaluator.classicalOwns(board))) {
             if (ACCT) acctRazorQCalls++;
             int qScore = quiescence(board, alpha, alpha + 1, ply, 0, shouldStopHard);
@@ -1571,7 +1631,7 @@ public class Searcher {
             }
         }
 
-        if (nullMovePruningEnabled && canApplyNullMove(board, effectiveDepth, previousMoveWasNull, beta,
+        if (!labPlain && nullMovePruningEnabled && canApplyNullMove(board, effectiveDepth, previousMoveWasNull, beta,
                 sideToMoveInCheck, staticEval)) {
             int nullReduction = effectiveDepth > 6 ? 3 : 2;
             if (ACCT) acctNullMakes++;
@@ -1600,6 +1660,10 @@ public class Searcher {
             if (nullScore >= beta) {
                 nullMoveCutoffs++;
                 if (ACCT) acctNullCuts++;
+                if (LAB_AUDIT_YARD) {
+                    labAudit(1, board, depth, effectiveDepth, ply, alpha, beta, beta, shouldStopHard,
+                            previousMoveWasNull, extensionsUsed, maxExtensions, inSingularitySearch);
+                }
                 return beta;
             }
         }
@@ -1622,6 +1686,7 @@ public class Searcher {
 
         int singularMoveToExtend = Move.NONE;
         if (ttScoreUsable && canAttemptSingularity(effectiveDepth, ttData, inSingularitySearch, sideToMoveInCheck, alpha, beta)) {
+            long labBefore = labEntries;
             SingularityResult singularity = runSingularitySearch(
                     board,
                     moves,
@@ -1643,13 +1708,49 @@ public class Searcher {
                 return alpha;
             }
 
+            boolean labAlt = singularity == SingularityResult.NOT_SINGULAR && moveCount > 1;
+            int labTt = TranspositionTable.scoreOf(ttData);
+            int labSb = singularBeta(labTt, effectiveDepth);
+            boolean labElig = !isPvNode && labSb >= beta && Math.abs(labTt) < TB_WIN_SCORE - MAX_PLY
+                    && !isTablebaseWindow(alpha, beta)
+                    && !fiftyMoveSensitive(board.getHalfmoveClock(), effectiveDepth);
+            if (labInAudit == 0) {
+                labSing++;
+                if (isPvNode) labSingPv++;
+                if (labSb >= beta) labHolds++;
+                if (labElig) {
+                    labEligible++;
+                    if (labAlt) {
+                        labWould++;
+                    } else {
+                        labFailed++;
+                        labFailedCalls += labEntries - labBefore;
+                    }
+                }
+                if (labAlt && !labElig && labTt >= beta) {
+                    labNegExt++;
+                    if (isPvNode) labNegExtPv++;
+                }
+                labWouldHere = labElig && labAlt;
+                if (labWouldHere && !labShadow) {
+                    labShadow = true;
+                    labOwner = true;
+                    labStart = labEntries;
+                }
+            }
+
             if (singularity == SingularityResult.SINGULAR) {
                 singularMoveToExtend = TranspositionTable.bestMoveOf(ttData);
-            } else if (moveCount > 1
+            } else if (!labPlain && labInAudit == 0 && moveCount > 1
                     // With a second move to search, NOT_SINGULAR means that one reached singularBeta.
                     && canMultiCut(board, effectiveDepth, TranspositionTable.scoreOf(ttData), alpha, beta)) {
                 // Nothing is stored or learned: the found move was searched to half the depth.
                 multiCuts++;
+                if (labOwner) labShadow = false;
+                if (LAB_AUDIT_MC) {
+                    labAudit(0, board, depth, effectiveDepth, ply, alpha, beta, labSb, shouldStopHard,
+                            previousMoveWasNull, extensionsUsed, maxExtensions, inSingularitySearch);
+                }
                 return singularBeta(TranspositionTable.scoreOf(ttData), effectiveDepth);
             }
         }
@@ -1934,6 +2035,15 @@ public class Searcher {
             if (moveOrderingEnabled && isQuiet && quietsTriedCount < MAX_QUIETS_TRACKED) {
                 quietsTriedAtPly[quietsTriedCount++] = move;
             }
+        }
+
+        if (labOwner) {
+            labShadow = false;
+            labWouldCalls += labEntries - labStart;
+        }
+        if (labWouldHere) {
+            if (bestScore >= beta) labRight++;
+            else labWrong++;
         }
 
         if (bestScore == -INF) {
@@ -2501,6 +2611,7 @@ public class Searcher {
 
     private int quiescence(Board board, int alpha, int beta, int ply, int qPly, BooleanSupplier shouldStopHard) {
         quiescenceNodes++;
+        labEntries++;
 
         if (ply > seldepth) {
             seldepth = ply;
