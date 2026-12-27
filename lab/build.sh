@@ -3,7 +3,7 @@
 # lab-jars/<arm>.jar is the same with lab/ports/<arm>.patch. Only the patched files are recompiled.
 set -euo pipefail
 python3 -m pip install -q chess==1.11.2
-case "${SHARD:-}" in suite-*) exit 0 ;; esac
+case "${SHARD:-}" in suite-*|s593-*) exit 0 ;; esac
 mkdir -p lab-jars
 mvn -B -q -pl engine-core,engine-uci -am package -DskipTests
 cp "$(find engine-uci/target -maxdepth 1 -name 'engine-uci-*.jar' ! -name 'original-*')" lab-jars/cand.jar
