@@ -231,6 +231,10 @@ public class Searcher {
     private boolean lateMovePruningEnabled;
     private long lmpSkips;
     private final boolean mateVerificationEnabled;
+    // Lab only, never merged: the bound from the mate distance at the node (-Dlab.mdp=true) and a count of entries.
+    private static final boolean LAB_MDP = Boolean.getBoolean("lab.mdp");
+    private static final boolean LAB_COUNT = Boolean.getBoolean("lab.count");
+    private long labEntries;
     // Nodes of the last iteration that searched their skipped moves before they claimed to be mated.
     private long mateVerifications;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
@@ -766,6 +770,7 @@ public class Searcher {
         long[] nodesPerDepth = new long[effectiveMaxDepth + 1];
 
         aborted = false;
+        labEntries = 0;
         timeStats.reset();
         long legalityMakesBefore = board.getLegalityMakes();
         acctAbEntries = 0;
@@ -1025,6 +1030,10 @@ public class Searcher {
                 }
                 timeManager.setStabilityScale(scale);
                 timeStats.recordStabilityScale(timeManager.getStabilityScale());
+            }
+
+            if (LAB_COUNT) {
+                System.out.println("info string lab depth " + depth + " entries " + labEntries);
             }
 
             // Stop before starting the next depth if the soft time budget or node budget is
@@ -1411,6 +1420,7 @@ public class Searcher {
             }
         }
         if (ACCT) acctAbEntries++;
+        labEntries++;
         pvLength[ply] = 0;
 
         if (ply > seldepth) {
@@ -1451,6 +1461,17 @@ public class Searcher {
         if (ply >= MAX_SEARCH_PLY) {
             if (ACCT) acctDrawOrBoundary++;
             return boundaryScore(board, ply);
+        }
+
+        // Lab only: mate distance pruning at the node. From this ply no score lies outside
+        // [-MATE_SCORE + ply, MATE_SCORE - ply - 1], so a window without a mate score is not changed.
+        if (LAB_MDP) {
+            alpha = Math.max(alpha, -MATE_SCORE + ply);
+            beta = Math.min(beta, MATE_SCORE - ply - 1);
+            if (alpha >= beta) {
+                if (ACCT) acctDrawOrBoundary++;
+                return alpha;
+            }
         }
 
         int effectiveDepth = depth;
@@ -2467,6 +2488,7 @@ public class Searcher {
 
     private int quiescence(Board board, int alpha, int beta, int ply, int qPly, BooleanSupplier shouldStopHard) {
         quiescenceNodes++;
+        labEntries++;
 
         if (ply > seldepth) {
             seldepth = ply;
