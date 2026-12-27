@@ -660,7 +660,7 @@ public class Searcher {
     /** Iterative deepening on a clock, which {@link #clockExpired} reads while it runs. */
     private SearchResult timedDeepening(Board board, int maxDepth, BooleanSupplier softStop, BooleanSupplier hardStop,
                                         IterationListener listener) {
-        clockExpired = timeManager::shouldStopHard;
+        clockExpired = () -> hardStop.getAsBoolean() || (nodeBudget != null && nodeBudget.isExhausted());
         try {
             return iterativeDeepening(board, maxDepth, softStop, hardStop, listener);
         } finally {
