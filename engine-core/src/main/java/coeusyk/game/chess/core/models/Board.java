@@ -74,6 +74,10 @@ public class Board {
      */
     private boolean searchMode = false;
 
+    /**
+     * Search mode is for the moves of a search, which are unmade again. Moves of the game must not be played in it: only
+     * a move outside search mode grows the history arrays, so a game played in search mode overflows them.
+     */
     public void setSearchMode(boolean enabled) {
         this.searchMode = enabled;
     }
