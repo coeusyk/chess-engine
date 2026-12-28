@@ -19,6 +19,7 @@ SEARCHER = "engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.ja
 CLASS = "UnprovenMateScoreTest"
 DRIVER = "anInterruptedVerificationStoresNothingAndRestoresTheState"
 CONFIGURED = "aStopAtAnyEntryOfAnyRecordedNodeLeavesNothingBehind"
+CONSTRUCTED = "aStopInAVerificationThatStartsWithNoMoveSearchedLeavesNothingBehind"
 OFF = "aStopInsideAnyVerificationLeavesNothingBehindWithTheMateDistanceBoundsOff"
 
 # column name, tree, test class, test method
@@ -28,6 +29,7 @@ COLUMNS = [
     ("branch test before", "candidate", "UnprovenBeforeTest", DRIVER),
     ("new cases, bounds off", "candidate", CLASS, OFF),
     ("new cases, as configured", "candidate", CLASS, CONFIGURED),
+    ("constructed node, as configured", "candidate", CLASS, CONSTRUCTED),
     ("develop test, bounds off (kept)", "candidate", CLASS, DRIVER),
 ]
 
@@ -69,6 +71,17 @@ QABORT_CAPTURE = """            if (aborted) {
                 return bestScore;
             }
 """
+# The abort return after each of the two capture stages of quiescence, told apart by what follows it.
+AFTER_A_CAPTURE = """            if (score > bestScore) {
+                bestScore = score;
+            }
+            if (score > alpha) {
+                alpha = score;
+            }
+            if (alpha >= beta) {
+"""
+QABORT_PIECE_CAPTURE = QABORT_CAPTURE + AFTER_A_CAPTURE + "                // Beta cutoff from non-pawn captures"
+QABORT_PAWN_CAPTURE = QABORT_CAPTURE + AFTER_A_CAPTURE + "                break;"
 QUNMAKE_EVASION = """                int score = -quiescence(board, -beta, -alpha, ply + 1, qPly + 1, shouldStopHard);
                 evaluator.onUnmake();
 """
@@ -95,8 +108,8 @@ def on_abort(statement, condition=None):
     return [(ABORT, ABORT.replace("                return", f"                {line}\n                return"), 1)]
 
 
-def before_unmake(body):
-    return [(UNMAKE, f"            if (aborted && searchingSkipped) {{ {body} }}\n" + UNMAKE, 1)]
+def before_unmake(body, condition="aborted && searchingSkipped"):
+    return [(UNMAKE, f"            if ({condition}) {{ {body} }}\n" + UNMAKE, 1)]
 
 
 def at_start(statement):
@@ -110,6 +123,23 @@ MUTANTS = [
     ("abort after a child ignored", [(ABORT, "", 1)], None),
     ("abort after a child ignored in the skipped moves", [(ABORT, ABORT.replace("if (aborted)", "if (aborted && !searchingSkipped)"), 1)], None),
     ("abort after a quiescence child ignored", [(QABORT_EVASION, "", 1), (QABORT_CAPTURE, "", 2)], None),
+    ("abort after a quiescence evasion ignored", [(QABORT_EVASION, "", 1)], None),
+    ("abort after a quiescence capture ignored",
+     [(QABORT_PIECE_CAPTURE, QABORT_PIECE_CAPTURE[len(QABORT_CAPTURE):], 1)],
+     "the recorded searches do not reach the difference"),
+    ("abort after a quiescence pawn capture ignored",
+     [(QABORT_PAWN_CAPTURE, QABORT_PAWN_CAPTURE[len(QABORT_CAPTURE):], 1)],
+     "the recorded searches do not reach the difference"),
+    ("aborted first pass goes on to the skipped moves", [(ABORT, """            if (aborted && !searchingSkipped && mustSearchSkippedMoves(skippedCount, bestScore, alpha)) {
+                mi = moveCount - 1;
+                continue;
+            }
+""" + ABORT, 1)],
+     "no recorded search is stopped in its first pass with skipped moves waiting and a mated best score"),
+    ("abort ignored in the skipped moves while no move was searched",
+     [(ABORT, ABORT.replace("if (aborted)", "if (aborted && !(searchingSkipped && bestScore == -INF))"), 1)],
+     "the one node that reaches this skips only captures, so the aborted child's return cuts off and only the returned"
+     " value differs. With a quiet skipped move the cut off would store a killer, and no recorded node has that"),
     ("abort after razoring ignored", [(RAZOR, "            if (qScore <= alpha) {", 1)],
      "an aborted razoring quiescence on (alpha, alpha + 1) never returns above alpha, because a score above alpha ends it"
      " before another node is entered. The node returns at once either way and only the returned value differs"),
@@ -118,6 +148,7 @@ MUTANTS = [
     ("claim stored as a lower bound", on_abort(store("TTBound.LOWER_BOUND"), "searchingSkipped"), None),
     ("claim stored as exact", on_abort(store("TTBound.EXACT"), "searchingSkipped"), None),
     ("claim stored on an abort with no move searched", on_abort(store(), "searchingSkipped && bestScore == -INF"), None),
+    ("claim learned on an abort with no move searched", on_abort(LEARN, "searchingSkipped && bestScore == -INF"), None),
     ("score stored after an aborted child, in either pass", on_abort(store(), "bestScore != -INF"), None),
     ("correction history learns the claim on an abort in the skipped moves", on_abort(LEARN, "searchingSkipped"), None),
     ("correction history learns after an aborted child, in either pass", on_abort(LEARN), None),
@@ -131,6 +162,8 @@ MUTANTS = [
         (STORE_GUARD, STORE_GUARD.replace("!aborted && ", ""), 1)], None),
     # State that is not put back.
     ("move not taken back on an abort in the skipped moves", before_unmake("return " + CLAIM + ";"), None),
+    ("move not taken back on an abort with no move searched",
+     before_unmake("return " + CLAIM + ";", "aborted && searchingSkipped && bestScore == -INF"), None),
     ("board not taken back, evaluator is", before_unmake("evaluator.onUnmake(); return " + CLAIM + ";"), None),
     ("evaluator not taken back, board is", before_unmake("board.unmakeMove(); return " + CLAIM + ";"), None),
     ("quiescence move not taken back on an abort", [
@@ -158,10 +191,9 @@ MUTANTS = [
     ("stopped quiescence node searches on", [(QENTRY, QENTRY.replace("            return alpha;\n", ""), 1)], None),
 ]
 
-# Assertion messages of the new cases that pin how many stops the tree offers. They are not invariants.
-COUNTS = ("stops, one at every entry", "stops inside the recorded node's own verification",
-          "stops inside a verification further down only", "nodes never stopped inside their own verification",
-          "nodes where something was learned before a stop")
+# Assertion messages of the new cases that say what the stops reach. They are not invariants of a stopped search.
+FLOORS = re.compile(r"only \d+ (nodes were stopped|stops fell)|no node starts its verification|"
+                    r"the node searched a move before|no stop inside the node's own")
 
 
 def git(*args):
@@ -197,8 +229,8 @@ def verdict(column, case):
         # Develop's test fails on its threshold on the candidate without any fault, so that alone detects nothing there.
         cell = "-" if column == "develop test on candidate" else "count"
         return cell, f"threshold: {threshold.group(1)} stops inside a verification"
-    if message.startswith(COUNTS):
-        return "count", message[:200]
+    if FLOORS.match(message):
+        return "reach", message[:200]
     return "FAIL", message[:200]
 
 
@@ -258,11 +290,28 @@ def main():
                 matrix.append((name, row, unseen))
             say("")
             say("FAIL: an assertion on what a stopped search leaves behind, or on the claim, fails.")
-            say("count: only a number of stops or a list of nodes differs, which says that the tree changed.")
+            say("count: develop's test stops short of its threshold of stops inside a verification.")
+            say("reach: a new case reaches too few verifications, or not the kind it is for.")
             say("-: the test passes. For develop's test on the candidate, also: only its threshold fails, as without a fault.")
             say("mutant | " + " | ".join(column for column, *_ in COLUMNS))
             for name, row, _ in matrix:
                 say(f"{name} | " + " | ".join(row))
+            say("")
+            say("Faults on which each column fails, of " + str(len(matrix) - 1) + ", an assertion only:")
+            names = [column for column, *_ in COLUMNS]
+            seen = {column: {name for name, row, _ in matrix if row[i] == "FAIL"} for i, column in enumerate(names)}
+            for column in names:
+                say(f"    {column}: {len(seen[column])}")
+            configured = seen["new cases, as configured"] | seen["constructed node, as configured"]
+            say(f"    both new cases that run as configured, together: {len(configured)}")
+            for title, missed in [
+                    ("Develop's test fails on these and the cases as configured do not",
+                     seen["develop test on develop"] - configured),
+                    ("The case with the bounds off fails on these and the cases as configured do not",
+                     seen["new cases, bounds off"] - configured),
+                    ("The cases as configured fail on these and the case with the bounds off does not",
+                     configured - seen["new cases, bounds off"])]:
+                say(f"{title}: {', '.join(sorted(missed)) or 'none'}")
             say("")
             say("Faults that no column reports, and why:")
             for name, row, unseen in matrix:

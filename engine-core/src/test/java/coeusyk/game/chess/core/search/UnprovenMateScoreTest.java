@@ -101,8 +101,7 @@ class UnprovenMateScoreTest {
         assertEquals(2, MovesGenerator.generate(board(node.fen()), new int[256]));
         assertClaimIsProven(node, search(node, SearchSwitches.withOff(Feature.MATE_DISTANCE)));
 
-        Node open = new Node(node.evaluator(), node.rule(), false, node.score(), 0, node.depth(), 9, node.alpha(),
-                node.beta(), node.iteration(), node.fen(), node.defences());
+        Node open = atPlyNine(node);
         assertFalse(closedByMateDistance(open));
         assertClaimIsProven(open, search(open, SearchSwitches.production()));
     }
@@ -417,8 +416,8 @@ class UnprovenMateScoreTest {
     /**
      * The search is stopped at every node in turn, so also inside the verification. The unproven score must not be stored.
      * The sample is every eighth recorded false claim, starting at the first, and the count of 50 belongs to it. It runs
-     * with the mate distance bounds off, which leaves the tree the sample and the count were set on. The two tests below
-     * stop every recorded node, as configured and with the bounds off.
+     * with the mate distance bounds off, which leaves the tree the sample and the count were set on. The tests below stop
+     * every recorded node, as configured and with the bounds off, and one constructed node as configured.
      */
     @Test
     void anInterruptedVerificationStoresNothingAndRestoresTheState() {
@@ -457,47 +456,49 @@ class UnprovenMateScoreTest {
     }
 
     /**
-     * Every recorded false claim as configured, stopped at each of its node entries in turn. {@link #stopsOnEveryRecordedNode}
-     * says what holds at every stop. The figures here say what the stops reached. They are node counts, so a change of the
-     * search tree moves them.
-     *
-     * <p>Two of the nodes are never stopped inside a verification of their own, because they run none. The mate distance
-     * closes the first, which has one entry. Under the second a node further down searches its skipped moves and takes its
-     * claim back, so the recorded node has no mated claim left to check. Its two stops inside that verification below are
-     * counted apart.
+     * Every recorded false claim as configured, stopped at each of its node entries in turn. {@link #stopsOn} says what
+     * holds at every stop, and that every node which searches its own skipped moves is stopped while it does. The floors
+     * here say that the stops reach that pass, as the count of 50 above does for its sample. Not every node has it: the
+     * mate distance closes one, and under another a node further down takes the claim back first.
      */
     @Test
     void aStopAtAnyEntryOfAnyRecordedNodeLeavesNothingBehind() {
-        Reached reached = stopsOnEveryRecordedNode(SearchSwitches.production(), false);
+        Reached reached = stopsOn(nodes(n -> !n.proven()), SearchSwitches.production(), false);
 
-        assertEquals(List.of(closedNode().fen() + ", entries 1, verifications 0",
-                        CLAIM_TAKEN_BACK_BELOW + ", entries 7, verifications 1"), reached.neverInsideItsOwn,
-                "nodes never stopped inside their own verification");
-        assertEquals(5225, reached.stops, "stops, one at every entry");
-        assertEquals(1743, reached.insideItsOwn, "stops inside the recorded node's own verification");
-        assertEquals(2, reached.insideOneBelow, "stops inside a verification further down only");
-        // At this node a node below had finished and lowered a correction history entry before the stop. At every other
-        // node the history of the side to move holds no negative entry at any stop, which is what the test above asks for.
-        assertEquals(List.of("6k1/6P1/4KP1R/8/8/4P2p/6r1/8 b - - 0 62"), reached.learnedBeforeAStop,
-                "nodes where something was learned before a stop");
+        assertReachedTheRecordedVerifications(reached);
+    }
+
+    /** The same with the mate distance bounds off, at every entry inside a verification. */
+    @Test
+    void aStopInsideAnyVerificationLeavesNothingBehindWithTheMateDistanceBoundsOff() {
+        Reached reached = stopsOn(nodes(n -> !n.proven()), SearchSwitches.withOff(Feature.MATE_DISTANCE), true);
+
+        assertReachedTheRecordedVerifications(reached);
+        assertTrue(reached.nodesStartingWithNoMoveSearched > 0, "no node starts its verification with no move searched");
     }
 
     /**
-     * The same with the mate distance bounds off, at every entry inside a verification. The node that is closed as
-     * configured is searched here, and it is the one recorded node that starts its verification with no move searched.
+     * A verification that starts with no move searched, stopped as configured. The one recorded node of that case is closed
+     * by the node bound, so the case uses the same position and window at ply 9, where the window is open. That is a
+     * constructed window and not a recorded one.
      */
     @Test
-    void aStopInsideAnyVerificationLeavesNothingBehindWithTheMateDistanceBoundsOff() {
-        Reached reached = stopsOnEveryRecordedNode(SearchSwitches.withOff(Feature.MATE_DISTANCE), true);
+    void aStopInAVerificationThatStartsWithNoMoveSearchedLeavesNothingBehind() {
+        Node open = atPlyNine(recorded("CLASSICAL", "rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56"));
+        assertEquals("EVERY_MOVE", open.rule());
+        assertFalse(closedByMateDistance(open));
 
-        assertEquals(List.of(CLAIM_TAKEN_BACK_BELOW + ", entries 7, verifications 1"), reached.neverInsideItsOwn,
-                "nodes never stopped inside their own verification");
-        assertEquals(2687, reached.stops, "stops, one at every entry inside a verification");
-        assertEquals(2685, reached.insideItsOwn, "stops inside the recorded node's own verification");
-        assertEquals(2, reached.insideOneBelow, "stops inside a verification further down only");
-        assertEquals(List.of(closedNode().fen(), "6k1/6P1/4KP1R/8/8/4P2p/6r1/8 b - - 0 62",
-                        "8/7k/3P2p1/r6p/1r5P/6p1/R4bP1/7K w - - 0 46"), reached.learnedBeforeAStop,
-                "nodes where something was learned before a stop");
+        Reached reached = stopsOn(List.of(open), SearchSwitches.production(), false);
+
+        assertEquals(1, reached.nodesStartingWithNoMoveSearched, "the node searched a move before its verification");
+        assertTrue(reached.insideItsOwn > 0, "no stop inside the node's own verification");
+    }
+
+    private static void assertReachedTheRecordedVerifications(Reached reached) {
+        assertTrue(reached.nodesStoppedInsideTheirOwn >= 150,
+                "only " + reached.nodesStoppedInsideTheirOwn + " nodes were stopped inside their own verification");
+        assertTrue(reached.insideItsOwn >= 500,
+                "only " + reached.insideItsOwn + " stops fell inside the recorded node's own verification");
     }
 
     /** Budgets that end the search before, inside and after the verifications of the position with the false announcement. */
@@ -555,20 +556,18 @@ class UnprovenMateScoreTest {
 
     // ---- Stopping a search, with the searcher watched ----
 
-    private static final String CLAIM_TAKEN_BACK_BELOW = "3q4/6pk/6p1/p2B4/2P3P1/3p3K/P6Q/R7 b - - 0 25";
-
-    /** What the stops of {@link #stopsOnEveryRecordedNode} reached. */
+    /** What the stops of {@link #stopsOn} reached. */
     private static final class Reached {
-        int stops;
+        /** Stops that fell inside the verification of the node the search started at. */
         int insideItsOwn;
-        int insideOneBelow;
-        final List<String> neverInsideItsOwn = new ArrayList<>();
-        final List<String> learnedBeforeAStop = new ArrayList<>();
+        int nodesStoppedInsideTheirOwn;
+        /** Nodes whose uninterrupted search turns to the skipped moves before it has made any move. */
+        int nodesStartingWithNoMoveSearched;
     }
 
     /**
-     * Stops the search of every recorded false claim at its node entries, one stop to a search: at each entry in turn, or
-     * only at those inside a verification. At every stop:
+     * Stops the search of each node at its node entries, one stop to a search: at each entry in turn, or only at those
+     * inside a verification. At every stop:
      * <ul>
      * <li>no further node is entered and no further move is made;</li>
      * <li>from the entry that sees the stop until the call returns nothing is stored in the table, and the correction
@@ -579,10 +578,13 @@ class UnprovenMateScoreTest {
      * One uninterrupted search of the node comes first and lists the entries. It checks that no node stores or learns
      * anything between two of its own moves, and the change to the skipped moves lies between two moves. A stopped search
      * runs as this one does up to the stop, so a node that is stopped while it searches has stored and learned nothing.
+     *
+     * <p>A node that makes a move among its skipped moves in that search must be stopped there at least once, and no other
+     * node can be.
      */
-    private static Reached stopsOnEveryRecordedNode(SearchSwitches switches, boolean onlyInsideAVerification) {
+    private static Reached stopsOn(List<Node> nodes, SearchSwitches switches, boolean onlyInsideAVerification) {
         Reached reached = new Reached();
-        for (Node node : nodes(n -> !n.proven())) {
+        for (Node node : nodes) {
             int[] plainEntries = {0};
             int score = alphaBeta(searcher(node, switches), board(node.fen()), node, () -> {
                 plainEntries[0]++;
@@ -622,22 +624,18 @@ class UnprovenMateScoreTest {
                 watch.assertNothingLearnedSince(stop.atStop, "after the stop: " + where);
                 assertEquals(TranspositionTable.MISS, watch.table.probeData(key), "the node has a table entry: " + where);
 
-                reached.stops++;
                 if (stop.insideItsOwn) {
                     insideItsOwn++;
-                } else if (stop.insideOneBelow) {
-                    reached.insideOneBelow++;
-                }
-                int side = node.fen().split(" ")[1].equals("w") ? 0 : 1;
-                if (Arrays.stream(stop.atStop.correction()[side]).anyMatch(entry -> entry < 0)
-                        && !reached.learnedBeforeAStop.contains(node.fen())) {
-                    reached.learnedBeforeAStop.add(node.fen());
                 }
             }
+            assertEquals(whole.searchedItsSkippedMoves(), insideItsOwn > 0,
+                    "stops inside the node's own verification against its uninterrupted search: " + node.fen());
             reached.insideItsOwn += insideItsOwn;
-            if (insideItsOwn == 0) {
-                reached.neverInsideItsOwn.add(node.fen() + ", entries " + entries[0] + ", verifications "
-                        + whole.searcher.mateVerificationsForTesting());
+            if (insideItsOwn > 0) {
+                reached.nodesStoppedInsideTheirOwn++;
+            }
+            if (whole.startedWithNoMoveSearched) {
+                reached.nodesStartingWithNoMoveSearched++;
             }
         }
         return reached;
@@ -664,8 +662,10 @@ class UnprovenMateScoreTest {
         private final boolean[] verifying = new boolean[2 * Searcher.MAX_PLY];
         private final Learned[] atReturn = new Learned[2 * Searcher.MAX_PLY];
         boolean checkBetweenMoves;
+        boolean startedWithNoMoveSearched;
         int height;
         int movesMade;
+        private int movesFromTheNode;
         private long tableStores;
 
         Watch(Node node, SearchSwitches switches) {
@@ -702,6 +702,11 @@ class UnprovenMateScoreTest {
             assertTrue(Arrays.deepEquals(then.killers(), now.killers()), "killer moves " + where);
         }
 
+        /** True once the node the search started at has made a move among its skipped moves. */
+        boolean searchedItsSkippedMoves() {
+            return verifying[0];
+        }
+
         /** True while the recorded node itself searches its skipped moves. */
         boolean insideItsOwn() {
             return height > 0 && verifying[0];
@@ -735,7 +740,11 @@ class UnprovenMateScoreTest {
                 assertNothingLearnedSince(atReturn[height], "between two moves of a node " + height + " moves down");
             }
             if (searcher.mateVerificationsForTesting() != verificationsSeen[height]) {
+                startedWithNoMoveSearched |= height == 0 && movesFromTheNode == 0;
                 verifying[height] = true;
+            }
+            if (height == 0) {
+                movesFromTheNode++;
             }
             height++;
             movesMade++;
@@ -790,7 +799,6 @@ class UnprovenMateScoreTest {
         int movesMade;
         int entriesAfter;
         boolean insideItsOwn;
-        boolean insideOneBelow;
 
         Stop(Watch watch, int passed) {
             this.watch = watch;
@@ -810,7 +818,6 @@ class UnprovenMateScoreTest {
             atStop = watch.learned();
             movesMade = watch.movesMade;
             insideItsOwn = watch.insideItsOwn();
-            insideOneBelow = watch.insideOneBelow();
             return true;
         }
     }
@@ -851,6 +858,12 @@ class UnprovenMateScoreTest {
         public void onUnmake() {
             height--;
         }
+    }
+
+    /** The node's position, window and depth at ply 9. A constructed node and not a recorded one. */
+    private static Node atPlyNine(Node node) {
+        return new Node(node.evaluator(), node.rule(), false, node.score(), 0, node.depth(), 9, node.alpha(),
+                node.beta(), node.iteration(), node.fen(), node.defences());
     }
 
     // ---- The node the mate distance closes ----
