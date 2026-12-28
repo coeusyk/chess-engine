@@ -51,4 +51,21 @@ scan)
   wait
   wc -l scan.in lab-out/scan/*
   ;;
+wide)
+  python3 lab/wide.py input > wide.in
+  split -n r/4 -d wide.in wide-part-
+  mkdir -p logger
+  cp "$searcher" logger/Searcher.java
+  patch -s logger/Searcher.java "$data/a417664c/logger.patch"
+  javac -d logger -cp lab-jars/base.jar logger/Searcher.java "$data/a417664c/Cases.java" "$data/a417664c/Depth.java"
+  for p in wide-part-0?; do
+    java --add-modules jdk.incubator.vector -Xmx2g -cp logger:lab-jars/base.jar Cases "$p" "$net" 1 "lab-out/$p.tsv" > "$p.log" 2>&1 &
+  done
+  wait
+  wc -l wide.in lab-out/wide-part-*
+  python3 lab/wide.py keep lab-out/wide-part-*.tsv > lab-out/kept.tsv
+  rm lab-out/wide-part-*.tsv
+  wc -l lab-out/kept.tsv
+  java --add-modules jdk.incubator.vector -cp lab-jars/base.jar:logger Depth lab/depth.tsv "$net" | tee lab-out/depth.out
+  ;;
 esac
