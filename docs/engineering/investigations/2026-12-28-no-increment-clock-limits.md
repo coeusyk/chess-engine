@@ -347,7 +347,7 @@ Separate work, on the branch `fix/unscored-root-fallback`, changes which move is
 The description of #603 and its entry in `dev-entries/misc.md` say that a reserve would have to come from the formula and would change limits that no floor touches. Which floors are meant decides whether that holds:
 
 * **The floors of develop.** The constraint of #601 is about these: limits stay as they are where no floor applies. They act below 1,650 ms from move 35 on (and higher before), far above the clock of about 450 ms where the formula stops allocating. A rule that reserves only there keeps every limit that no floor of develop raised. The two reserves above do that.
-* **The floors of #603.** Without an increment they are 1 ms (soft) and 5 ms (hard), so between about 450 and 1,650 ms its limits are values of the formula. A reserve changes those. Read this way the statement is true.
+* **The floors of #603.** Without an increment the soft limit is at least 1 ms, and the hard limit is at least the soft limit and at least 5 ms. From move 35 on the soft limit is therefore a value of the formula from 465 ms up, and the hard limit from 900 ms up. Below that the hard limit is raised to the soft limit or to 5 ms. A reserve that sits below 1,650 ms changes limits that no floor of #603 raised. Read this way the statement is true.
 
 So a reserve is compatible with the constraint of the issue, which the statement can be read to deny. The entry now says which floors it means. It also said "A floor cannot change that" about the late losses, which is dropped.
 
