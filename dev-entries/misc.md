@@ -720,9 +720,9 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 
 **Three further studies were added to the same record:**
 
-- ProbCut (`d03b78c4`) was stopped before a match by its own rule: three assertions on a singular extension fail. A saving of calls is not shown with Classical (0.940 [0.860, 1.024]) and is borderline with Empyrean I (0.865 [0.732, 1.000]), and singular extensions fall by 26 to 43 percent. Its 0 wrong cuts are close to automatic.
-- A multicut of the singular search (`8a6d852c`) was stopped at its ceiling gate: the loops it would skip hold 1.30 and 0.93 percent of calls against a bar of 2.
-- No simple soft limit rule passed the gate of the clock study, and nothing was built. The gate had no power for Empyrean I. What stands is that a doubling of time is worth most at moves 10 to 29 after the book. Running out of time without an increment is followed in #601.
+- ProbCut (`d03b78c4`) was stopped before a match by its own rule: at margin 200 four assertions that are not pins of the tree's shape fail, three on a singular extension and one on null move pruning. A saving of calls is not shown with Classical (0.940 [0.859, 1.023]) and is borderline with Empyrean I (0.865 [0.735, 0.998]), and singular extensions fall by 26 to 43 percent. Its 0 wrong cuts are close to automatic.
+- A multicut of the singular search (`8a6d852c`) was stopped at its gate on the skipped move loops, which hold 1.30 and 0.93 percent of calls against a bar of 2. That share does not bound the saving: with the rule on, calls were 0.960 and 0.871 of develop's (the second undecided), with 11 and 17 of 71 best moves changed.
+- No simple soft limit rule passed the gate of the clock study, and nothing was built. The gate had no power for Empyrean I. By the point estimates of single move Stockfish expected score on fixed reported node budgets, a doubling is worth most at moves 10 to 29 after the book. Over 16,000 to 128,000 nodes that contrast includes zero with Empyrean I, and the sample is skewed by game length. Running out of time without an increment is followed in #601.
 
 The two candidates are kept as patches in the data folder, since a stopped candidate has no branch on the remote.
 
