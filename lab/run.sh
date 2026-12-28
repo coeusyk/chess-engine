@@ -54,6 +54,15 @@ scan)
 mutants)
   python3 "$data/7b347c2b/mutants.py" lab-out/mutants.txt
   ;;
+small)
+  python3 lab/small.py > small.in
+  mkdir -p logger
+  cp "$searcher" logger/Searcher.java
+  patch -s logger/Searcher.java "$data/a417664c/logger.patch"
+  javac -d logger -cp lab-jars/base.jar logger/Searcher.java "$data/a417664c/Cases.java"
+  java --add-modules jdk.incubator.vector -Xmx3g -cp logger:lab-jars/base.jar Cases small.in "$net" 4 lab-out/small.tsv > small.log 2>&1
+  wc -l small.in lab-out/small.tsv
+  ;;
 mates)
   python3 -m pip install -q chess==1.11.2
   step1=docs/engineering/investigations/2026-12-18-empyrean-1-qualification-data/step1.py
