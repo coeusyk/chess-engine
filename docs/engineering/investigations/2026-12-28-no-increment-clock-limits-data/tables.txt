@@ -304,7 +304,29 @@ of answers without a completed depth 1 (late set share summed over the moves) at
      60+0  3  10             63: 1/0/0             96: 1/0/0             80: 1/0/0           129: 27/3/0           134: 46/5/0
      60+0  3  20             60: 1/0/0             81: 1/0/0             72: 1/0/0            96: 18/2/0            98: 28/3/0
 
+The same sum, one decimal, over only the moves that #603 completes, so that the game length is equal:
+  control  c lag  moves                  #603               res a=3               res a=5
+     10+0  5   0    118           2.8/0.3/0.0           0.5/0.0/0.0           6.2/0.1/0.0
+     10+0  3  10     86           1.4/0.2/0.0           8.1/0.8/0.0          25.9/3.0/0.0
+     10+0  3  20     69           0.0/0.0/0.0           7.6/0.8/0.0          17.4/2.0/0.0
+     60+0  5   0    129           3.4/0.4/0.0           0.2/0.0/0.0           1.8/0.0/0.0
+     60+0  3  10     96           0.7/0.1/0.0           4.5/0.4/0.0          19.8/2.2/0.0
+     60+0  3  20     81           0.7/0.1/0.0           8.2/0.9/0.0          16.9/2.0/0.0
+
 == N. Other numbers quoted in the document
 #603 10+0: clock before move 36/50/60/100/150 at the hard limit, c = lag = 0: 1624 / 800 / 630 / 392 / 142
 #603 60+0: clock before move 36/50/60/100/150 at the hard limit, c = lag = 0: 5124 / 1282 / 818 / 446 / 196
 #603 180+0: clock before move 36/50/60/100/150 at the hard limit, c = lag = 0: 13508 / 2412 / 1096 / 484 / 234
+
+== O. Upper bound on c + lag (ms) with all 200 moves at the hard limit, by the shortest hard limit a rule may
+give where it changes one. 'clock': limits stay where no floor applied (the issue's constraint, the 'any rule'
+column above). 'limit': each limit that no floor raised stays as well, as #603 and the reserves do it.
+  control  stays    h>=1    h>=2    h>=3    h>=5
+     10+0  clock       8       7       6       4
+     10+0  limit       6       5       4       2
+     60+0  clock       8       8       7       5
+     60+0  limit       7       6       5       3
+    180+0  clock       9       8       7       6
+    180+0  limit       7       6       5       3
+  60+0.01  clock      18      17      16      14
+  60+0.01  limit      16      15      14      12

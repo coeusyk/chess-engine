@@ -150,8 +150,10 @@ def _thr(inc, n):
     return tuple(out)
 
 
-def free_state(C, inc, n, idx, both):
-    """Is the limit free at this clock, and if so the least value it may take."""
+def free_state(C, inc, n, idx, both, shortest=1):
+    """Is the limit free at this clock, and if so the least value it may take. both=True is the constraint of the issue
+    (limits stay at a clock where no floor applied); both=False also keeps each limit that no floor raised. shortest is
+    the smallest hard limit a free hard limit may take, within the cap of half the clock."""
     soft, _ = develop(C, inc, n)
     ts, th = thresholds(inc, n)
     sb, hb = C < ts, C < th
@@ -159,12 +161,15 @@ def free_state(C, inc, n, idx, both):
     if not free:
         return False, None
     lo = 1 if (both or idx == SOFT or sb) else soft
+    if idx == HARD:
+        lo = max(lo, min(shortest, cap(C)))
     return True, lo
 
 
-def reach(base, inc, idx, k, both=True, keep=False):
-    """Most moves (up to GAME) that any rule survives when it keeps every limit no floor raised. A free limit may take
-    any value from its least to the whole clock (the half-clock cap is not imposed, so this is an upper bound).
+def reach(base, inc, idx, k, both=True, keep=False, shortest=1):
+    """Most moves (up to GAME) that any rule survives. free_state says which limits it may change. A free limit may take
+    any value from its least to the whole clock (the half-clock cap is not imposed from above, so this is an upper
+    bound).
     The clocks reachable before a move are a set of single points plus the range [inc, top]."""
     points, top, history = {base}, -1, []
     for n in range(GAME):
@@ -181,7 +186,7 @@ def reach(base, inc, idx, k, both=True, keep=False):
                     states.append(x)
             states.extend(range(max(inc, edge), top + 1))  # clocks above the floored region: limit forced
         for C in states:
-            free, lo = free_state(C, inc, n, idx, both)
+            free, lo = free_state(C, inc, n, idx, both, shortest)
             if free:
                 if C - lo - k >= 0:
                     ntop = max(ntop, C - lo - k + inc)
@@ -368,14 +373,30 @@ def largest_cost():
     row(["control", "limit"] + names, widths)
     for name, base, inc in CONTROLS:
         for idx, word in ((HARD, "hard"), (SOFT, "soft")):
-            def first_fail(ok):
-                k = 0
-                while k < 60 and ok(k):
-                    k += 1
-                return "-" if k == 0 else k - 1
-            cells = [first_fail(lambda k: play(f, base, inc, idx, k) == GAME) for _, f in RULES]
-            cells.append(first_fail(lambda k: reach(base, inc, idx, k) == GAME))
+            cells = [last_complete(lambda k: play(f, base, inc, idx, k) == GAME) for _, f in RULES]
+            cells.append(last_complete(lambda k: reach(base, inc, idx, k) == GAME))
             row([name, word] + cells, widths)
+
+
+def last_complete(ok):
+    """Largest k such that it and every smaller value pass, or '-' if 0 does not."""
+    k = 0
+    while k < 60 and ok(k):
+        k += 1
+    return "-" if k == 0 else k - 1
+
+
+def price_of_longer_limits():
+    print("\n== O. Upper bound on c + lag (ms) with all 200 moves at the hard limit, by the shortest hard limit a rule may")
+    print("give where it changes one. 'clock': limits stay where no floor applied (the issue's constraint, the 'any rule'")
+    print("column above). 'limit': each limit that no floor raised stays as well, as #603 and the reserves do it.")
+    widths = [9, 7] + [8] * 4
+    hs = (1, 2, 3, 5)
+    row(["control", "stays"] + [f"h>={h}" for h in hs], widths)
+    for name, base, inc in CONTROLS:
+        for label, both in (("clock", True), ("limit", False)):
+            cells = [last_complete(lambda k: reach(base, inc, HARD, k, both, shortest=h) == GAME) for h in hs]
+            row([name, label] + cells, widths)
 
 
 def test_game():
@@ -458,6 +479,18 @@ def depth_one():
                 exp = "/".join(f"{sum(share('late', h, r) for _, _, h in done):.0f}" for r in RATES)
                 cells.append(f"{show(len(done))}: {exp}")
             row(cells, widths)
+    print("\nThe same sum, one decimal, over only the moves that #603 completes, so that the game length is equal:")
+    widths = [9, 3, 4, 7] + [22] * 3
+    row(["control", "c", "lag", "moves"] + ["#603", "res a=3", "res a=5"], widths)
+    for name, base, inc in CONTROLS[:2]:
+        for c, lag in ((5, 0), (3, 10), (3, 20)):
+            moves = len(track(pr603, base, inc, HARD, c + lag)[0])
+            cells = [name, c, lag, moves]
+            for f in (pr603, reserve(3), reserve(5)):
+                done, _left = track(f, base, inc, HARD, c + lag)
+                assert len(done) >= moves
+                cells.append("/".join(f"{sum(share('late', h, r) for _, _, h in done[:moves]):.1f}" for r in RATES))
+            row(cells, widths)
 
 
 def summary_numbers():
@@ -481,3 +514,4 @@ if __name__ == "__main__":
     bound_above_one_ms()
     depth_one()
     summary_numbers()
+    price_of_longer_limits()

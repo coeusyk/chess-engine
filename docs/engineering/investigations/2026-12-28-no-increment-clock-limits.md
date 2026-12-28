@@ -10,13 +10,13 @@ PR #603 corrects the clock limits of a game without an increment and leaves #601
 |---|---|---|
 | 1. Same limits from 50 ms of increment | yes | yes |
 | 2. 200 moves at the hard limit at four controls | yes, with 5 to 51 ms to spare | yes |
-| 3. No side out of time at 10+0 and 60+0 without lag | no | not shown impossible. In the model it needs a cost per move of at most 8 ms beyond the limit |
+| 3. No side out of time at 10+0 and 60+0 without lag | no | not shown impossible. In the model, with every move at its hard limit, a rule can pass it up to 8 ms of cost per move, using hard limits of 1 ms |
 | 4. Fixed depth output unchanged | yes | yes |
-| Constraint: depth 1 still completes | no, under load | cannot be guaranteed by any limit |
+| Constraint: depth 1 still completes | no, under load | cannot be guaranteed by any finite limit |
 
-* Criterion 3 is not met. That is not the same as impossible: a rule that keeps every limit no floor raised completes 200 moves in the model when a move costs up to 8 ms beyond its limit.
+* Criterion 3 is not met. That is not the same as impossible. In the model, a rule that changes nothing at a clock where no floor applied, and gives 1 ms wherever one did, completes 200 moves at 10+0 and 60+0 when a move costs up to 8 ms beyond its limit. With 1 ms depth 1 often does not complete if polls are slow. With hard limits of at least 5 ms no such rule takes more than 4 ms at 10+0 or 5 ms at 60+0.
 * With every move at its hard limit, #603 has no margin: 1 ms of cost per move ends 10+0 at move 169, 60+0 at 180 and 180+0 at 187.
-* A reserve can be placed only where the old floors acted. The two tried here last longer in the model, with limits of 1 to 8 ms below 1,200 ms of clock at moves 40 and 100. When the search polls the clock slowly and a move costs about what the reserve allows for or more, they give more answers without a completed depth than #603.
+* A reserve can be placed only where the old floors acted. The two tried here last at least as long as #603 in the model, with limits of 1 to 8 ms below 1,200 ms of clock at moves 40 and 100. In the runs with slow polls, 3 ms of cost per move and 10 or 20 ms of lag, they give more answers without a completed depth than #603.
 * Recommendation (a proposal, the decision is the owner's): keep the criteria as they are and leave #601 open.
 
 ## Model and assumptions
@@ -79,10 +79,23 @@ Whether another rule could pass depends on what a real move costs beyond its lim
 
 * #603 completes 200 moves at 10+0 and 60+0 only for `c = 0`.
 * A reserve that allows 3 ms per move (below) does for `c` up to 4 at both, one that allows 5 ms for `c` up to 5.
-* The best any rule can do while it keeps every limit no floor raised is `c` up to 8 at both.
+* The best any rule can do while it changes nothing where no floor applied is `c` up to 8 at both. The rule "1 ms wherever a floor acted" reaches that.
 * With every move at its soft limit, which is cheaper, #603 does for `c` up to 3 at 10+0 and up to 4 at 60+0.
 
-So the criterion is not shown to be impossible. No rule can guarantee it either: a stall longer than the clock left flags under every rule.
+The 8 ms is bought with 1 ms limits, and part of it with soft limits that no floor raised (at move 40 and 1,600 ms of clock, a soft limit of 76 ms). The largest `c` in ms with all 200 moves at the hard limit, by what a rule may do where it changes a limit (section O of the tables):
+
+| Shortest hard limit | Limits no floor raised | 10+0 | 60+0 | 180+0 |
+|---|---|---|---|---|
+| 1 ms | may shorten where the other floor acted | 8 | 8 | 9 |
+| 2 ms | may shorten where the other floor acted | 7 | 8 | 8 |
+| 3 ms | may shorten where the other floor acted | 6 | 7 | 7 |
+| 5 ms | may shorten where the other floor acted | 4 | 5 | 6 |
+| 1 ms | each one stays | 6 | 7 | 7 |
+| 2 ms | each one stays | 5 | 6 | 6 |
+| 3 ms | each one stays | 4 | 5 | 5 |
+| 5 ms | each one stays | 2 | 3 | 3 |
+
+These are upper bounds. So the criterion is not shown to be impossible, and how much room there is depends on how short a limit is accepted. No rule can guarantee it either: a stall longer than the clock left flags under every rule.
 
 With lag the picture is different. At the hard limit, 10 ms of lag already ends every allowed rule before move 200 at 10+0 (175), 60+0 (185) and 180+0 (197). At the soft limit 10 ms ends it only at 10+0 (193). The criterion only asks for the lag results to be reported.
 
@@ -123,7 +136,7 @@ A rule may change limits below them and nowhere else. From move 35 on that is be
 * **#603**: floor `max(0, min(50, increment))`, soft at least 1 ms, hard at least 5 ms.
 * **route (b)** of the pull request: #603 with a smallest hard limit of `max(5, min(50, clock / 16))`.
 * **reserve a=3** and **reserve a=5**: written for this study, not implemented in Java. They act only where an old floor acted and the increment is below 50 ms. With `M` moves left up to move 200, the budget of a move is `(clock + (M - 1) * increment) / M - a`, at least 1 ms. The hard limit is #603's, cut to the budget. A soft limit of 50 ms or more, which no floor raised, is kept, and the hard limit is then at least that.
-* **any rule**: not a rule but an upper bound. Where an old floor acted, both limits may be anything from 1 ms up, with no cap of half the clock, chosen with full knowledge of `c` and `lag`. Elsewhere they are develop's.
+* **any rule**: not a rule but an upper bound. Where an old floor acted, both limits may be anything from 1 ms up, with no cap of half the clock, chosen with full knowledge of `c` and `lag`. Elsewhere they are develop's. This is the constraint as the issue words it (limits stay while no floor applies). It lets a rule shorten a soft limit that no floor raised, at a clock where only the hard floor acted. #603 and the reserves do not do that, and section O of the tables gives the smaller bound for a rule that may not.
 
 The reserves aim at move 200. That is a choice made for the comparison, and it uses the move number of the game.
 
@@ -165,7 +178,7 @@ At move 100, where fewer moves are left, the reserves give more:
 
 ### What is left when the floors begin
 
-With every move at its hard limit all allowed rules play the same moves until a floor first acts. At that move the clock is `T` and `M = 200 - move` moves are left. The sum of everything those moves cost cannot exceed `T + (M - 1) * increment`, so the average of `limit + c + lag` is at most that divided by `M`. The table gives `T / M` and, after it, the average left for the limit itself, in ms. A negative value means no rule can do it.
+With every move at its hard limit all allowed rules play the same moves until a floor first acts. At that move the clock is `T` and `M = 200 - move` moves are left. The sum of everything those moves cost cannot exceed `T + (M - 1) * increment`, so the average of `limit + c + lag` is at most that divided by `M`. The table gives `T` and `M`, written `T/M`, and after them the average left for the limit itself, in ms. No limit is below 1 ms, so a value below 1 means no rule can do it.
 
 | Control | c | lag 0 | lag 10 | lag 20 | lag 30 |
 |---|---|---|---|---|---|
@@ -252,13 +265,13 @@ The largest `c + lag` in ms with which all 200 moves are still completed ("-" me
 | 60+0.01 | hard | 9 | 9 | 9 | 9 | 9 | 18 |
 | 60+0.01 | soft | 9 | 9 | 9 | 9 | 10 | 20 |
 
-60+0.01 is set by the increment of 10 ms: a rule that goes to 1 ms lasts while `1 + c + lag` stays near it.
+At 60+0.01 the increment of 10 ms and the clock left when the floors begin together give about 19 ms a move (section D of the tables). A rule that goes to 1 ms lasts up to `c + lag` of 18. develop, #603, route (b) and the reserves stop at 9, except reserve a=5 at the soft limit, which reaches 10.
 
 The bound is higher than the plain rule "1 ms wherever a floor acted" in five cells, all at 10+0 (108 against 113 moves at 20 ms of lag, 84 against 88 at 30 ms). The floors act below 4,400 ms at move 10 and below 1,650 ms at move 35, so a clock that is kept high can be above the region a few moves later and then has to pay the formula's limits again. In each of the five cells one move that spends 164 to 441 ms, within the cap of half the clock, avoids that (section J).
 
 ### Depth 1
 
-Depth 1 makes a number of clock polls before it completes. The distribution was counted with a cold table and the Classical evaluator, on 678 positions from move 80 on of match games ("late") and on 2,130 positions held on develop and the lab branches that include them ("all"). Late: median 61 polls, 99th percentile 156, largest 222. All: median 102, 99th percentile 486, largest 6,340. The share of positions whose depth 1 does not fit a hard limit, if poll `p` comes `p / rate` ms after `go`:
+Depth 1 makes a number of clock polls before it completes. The distribution was counted with a cold table and the Classical evaluator, on 678 positions from move 80 on of match games ("late") and on 2,130 positions in ten sets taken from the repository's branches, "late" among them ("all"). The set names are in `depth1-polls.tsv`. Late: median 61 polls, 99th percentile 156, largest 222. All: median 102, 99th percentile 486, largest 6,340. The share of positions whose depth 1 does not fit a hard limit, if poll `p` comes `p / rate` ms after `go`:
 
 | Hard limit, ms | late at 50 | late at 100 | late at 300 | all at 50 | all at 100 | all at 300 |
 |---|---|---|---|---|---|---|
@@ -273,7 +286,7 @@ Depth 1 makes a number of clock polls before it completes. The distribution was 
 | 50 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
 | 100 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
 
-Setup before the first poll is not counted, so at a given rate these shares are lower bounds.
+Setup before the first poll is not counted, which makes these shares too low. A search in a game does not start with a cold table, which can work the other way.
 
 Does a reserve trade forfeits for answers without a completed depth? The next table follows one game with every move at its hard limit and adds up the late share over the moves completed. Each cell is the number of moves completed, then the expected number of answers without a completed depth at 50, 100 and 300 polls per ms.
 
@@ -290,7 +303,20 @@ Does a reserve trade forfeits for answers without a completed depth? The next ta
 | 60+0 | 3 | 10 | 63: 1, 0, 0 | 96: 1, 0, 0 | 80: 1, 0, 0 | 129: 27, 3, 0 | 134: 46, 5, 0 |
 | 60+0 | 3 | 20 | 60: 1, 0, 0 | 81: 1, 0, 0 | 72: 1, 0, 0 | 96: 18, 2, 0 | 98: 28, 3, 0 |
 
-Two effects pull against each other. With no lag and a cost of 0 or 3 ms the reserves end with time on the clock, do not come to the cap of half a tiny clock, and have fewer such answers than #603. With a cost of 5 ms and no lag, or 3 ms of cost and 10 or 20 ms of lag, they fall to very short limits and keep playing. At 50 polls per ms they then give 5 to 52 expected answers without a completed depth, where #603, which ends earlier, gives at most 3. At 300 polls per ms the late positions fit even 1 ms and the trade disappears. So a reserve does trade forfeits for answers without a completed depth when polls are slow and the cost of a move is high for it, and not otherwise in these rows. Which case a given machine is in was not measured.
+Two effects pull against each other. With no lag and a cost of 0 or 3 ms the reserves have fewer such answers than #603, although they play as many moves or more. With a cost of 5 ms and no lag, or 3 ms of cost and 10 or 20 ms of lag, they fall to very short limits and keep playing. At 50 polls per ms they then give 5 to 52 expected answers without a completed depth, where #603, which ends earlier, gives at most 3.
+
+Part of that difference is the longer game. The same sum over only the moves that #603 completes, at 50 polls per ms:
+
+| Control | c | lag | moves | #603 | reserve a=3 | reserve a=5 |
+|---|---|---|---|---|---|---|
+| 10+0 | 5 | 0 | 118 | 2.8 | 0.5 | 6.2 |
+| 10+0 | 3 | 10 | 86 | 1.4 | 8.1 | 25.9 |
+| 10+0 | 3 | 20 | 69 | 0.0 | 7.6 | 17.4 |
+| 60+0 | 5 | 0 | 129 | 3.4 | 0.2 | 1.8 |
+| 60+0 | 3 | 10 | 96 | 0.7 | 4.5 | 19.8 |
+| 60+0 | 3 | 20 | 81 | 0.7 | 8.2 | 16.9 |
+
+With lag, both reserves give more such answers than #603 over the same moves. With 5 ms of cost and no lag they give fewer, except reserve a=5 at 10+0. At 300 polls per ms the late positions fit even 1 ms and the trade disappears. So a reserve does trade forfeits for answers without a completed depth when polls are slow and there is lag. At 5 ms of cost without lag it shows only over the whole of its longer game. Which case a given machine is in was not measured.
 
 ## Alternatives for the owner
 
@@ -330,7 +356,7 @@ The model and the answers about the criteria were derived twice, the second time
 | The cap of half the clock was said to give 1 ms below "about 32 ms", or at "31 ms or less" | 33 ms or less (section A) |
 | One said 10 ms of lag forces a loss at 10+0, without naming the other controls | At the hard limit it does at 10+0, 60+0 and 180+0. At the soft limit only at 10+0 |
 
-The first derivation also had a model of typical use (a move takes 1.25 times its soft limit) and reserves of another shape (keep the time for a fixed number of moves back). Neither is used here. The hard and soft tables bound the use without an assumed factor, and a reserve that aims at move 200 follows the wording of criterion 2.
+The first derivation also had a model of typical use (a move takes 1.25 times its soft limit) and reserves of another shape (keep the time for a fixed number of moves back). Neither is used here. The hard table takes the most a limit allows and the soft table a cheaper case, without an assumed factor. The soft table is not a lower end, because the stability scale can stop a search before its soft limit. A reserve that aims at move 200 follows the wording of criterion 2.
 
 ## Not verified
 
@@ -339,13 +365,14 @@ The first derivation also had a model of typical use (a move takes 1.25 times it
 * The bench node counts of criterion 4 were not repeated.
 * The reserves exist only in the model. Neither their strength nor their behaviour in the engine is known. The stability scale, which changes soft limits during a search, is not modelled.
 * The poll rates are assumptions. The poll counts are from a cold table and the Classical evaluator only. The harness that counted them is not committed; it was run a second time with identical output.
+* A review of this document recomputed the bounds of sections E, F and O by a backward calculation over every clock, written separately, with the same results, and compared the models of develop and #603 with the compiled rule on a second grid of 4,342,536 limits each, with no difference. Neither program is committed.
 * No independent external review was done.
 
 ## Reproduce
 
 ```
 cd docs/engineering/investigations/2026-12-28-no-increment-clock-limits-data
-python3 -I frontier.py > tables.txt   # about 20 seconds, standard library only
+python3 -I frontier.py > tables.txt   # about 25 seconds, standard library only
 sha256sum -c SHA256SUMS
 ```
 
