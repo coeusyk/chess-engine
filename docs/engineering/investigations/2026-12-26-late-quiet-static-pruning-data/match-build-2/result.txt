@@ -1,0 +1,16 @@
+classical lq-off equals develop 31 of 31 nodes 4387839
+classical iir-off equals develop 31 of 31 nodes 4387839
+classical base equals its earlier build 31 of 31 nodes 4387839
+classical lq-on equals its earlier build 31 of 31 nodes 4598870
+classical iir-on equals its earlier build 31 of 31 nodes 3843053
+classical base positions 1070 mates found 729 same as its earlier build 1070 of 1070 lost 0 gained 0 illegal 0
+classical lq positions 1070 mates found 728 same as its earlier build 1070 of 1070 lost 10 gained 9 illegal 0
+classical iir positions 1070 mates found 757 same as its earlier build 1070 of 1070 lost 4 gained 32 illegal 0
+nnue lq-off equals develop 31 of 31 nodes 4660948
+nnue iir-off equals develop 31 of 31 nodes 4660948
+nnue base equals its earlier build 31 of 31 nodes 4660948
+nnue lq-on equals its earlier build 31 of 31 nodes 4210493
+nnue iir-on equals its earlier build 31 of 31 nodes 3865417
+nnue base positions 1070 mates found 769 same as its earlier build 1070 of 1070 lost 0 gained 0 illegal 0
+nnue lq positions 1070 mates found 768 same as its earlier build 1070 of 1070 lost 11 gained 10 illegal 0
+nnue iir positions 1070 mates found 795 same as its earlier build 1070 of 1070 lost 9 gained 35 illegal 0
