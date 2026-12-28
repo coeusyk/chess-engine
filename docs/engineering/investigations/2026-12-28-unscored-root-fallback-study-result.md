@@ -97,7 +97,7 @@ The record of the change said this about a pass, before the study was registered
 
 > A pass would show that the answer given when nothing was scored is better than before, on games no earlier test of this change used and by an independent judge. It would not show playing strength, how often a game reaches the answer, or anything about games lost on time.
 
-"Better" is meant as the rule measures it: on average, and in the share of large losses. It does not hold at every position, as shown above. The games of the sample had been read by the count of unscored moves in that record, which asked no build about their positions. The preregistration says what follows from a FAIL and states no consequence of a PASS for the merge. The class of the change and any match are still the owner's decision.
+"Better" is meant as the rule measures it: on average, and in the share of large losses. It does not hold at every position, as shown above. The games of the sample had been read by the count of unscored moves in that record, which asked no build about their positions. The preregistration says what follows from a FAIL and states no consequence of a PASS for the merge. The owner decided its class on 2026-12-28, a behavioural search improvement and not a correctness correction. Which match it gets is still the owner's decision.
 
 The limits, in the words of the preregistration:
 
