@@ -1,0 +1,9 @@
+Stockfish 18
+mates-493 classical base g5g6 -> #+4 depth 30
+mates-493 classical lq f5h4 -> #+7 depth 30
+mates-950 nnue base c3c2 -> #+5 depth 30
+mates-950 nnue lq c3c2 -> #+5 depth 30
+mates-516 classical base a2a4 -> #+4 depth 30
+mates-516 classical lq f4f5 -> #+5 depth 30
+mates-750 classical base c4h4 -> #+4 depth 30
+mates-750 classical lq g8f8 -> #+5 depth 30
