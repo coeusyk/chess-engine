@@ -981,7 +981,7 @@ public class Searcher {
 
                 if (listener != null) {
                     long elapsedMs = timeManager != null
-                            ? timeManager.elapsedMs()
+                            ? timeManager.searchedMs()
                             : (System.nanoTime() - searchStartNanos) / 1_000_000L;
                     IterationInfo info = new IterationInfo(
                             depth,

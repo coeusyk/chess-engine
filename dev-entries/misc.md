@@ -1060,3 +1060,13 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** none new. The two matches are in the entries above.
+
+### [2026-12-28] Info time no longer restarts at ponderhit
+
+**Built:** `TimeManager.searchedMs()`, the time since the clock origin of the search, and the info lines report it. `ponderhit` does not move that origin once the search has started. A hit that arrives before the worker starts the search is the origin itself, and no info line has been printed by then.
+
+**Decisions Made:** The budget still runs from receipt of `ponderhit`, so `elapsedMs()`, the soft and hard limits and the `TIMEDIAG` line are unchanged. Only the reported time needs a second origin, because the node count it is divided into starts at `go ponder`. Without ponder both origins are the same value, the request origin of #424 included, so those searches print the same time as before.
+
+**Broke / Fixed:** After `ponderhit` the `time` field started again at zero while `nodes` kept counting from `go ponder`, so `nps` was far too high and time ran backwards within one search.
+
+**Measurements:** `go ponder wtime 60000 btime 60000` from the start position with `ponderhit` after 4 s, on a shared Linux host, so the rates are not comparable between runs. Develop `7b347c2b` printed `time 1983 nps 552374` for depth 16, less than the `time 3291` of depth 15. The fixed build printed `time 5826 nps 188012`, with the same node counts at every depth shown. The new test fails on develop with info times of 5021, 1, 23 and 68 ms over four depths.
