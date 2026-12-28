@@ -2,7 +2,7 @@
 
 Date: 2026-12-28. Candidate: commit `741f1e60` of `feat/continuation-history-22735a51` (PR #602). Baseline: develop `a417664c`, which contains late quiet pruning (#588).
 
-**Status: not qualified, under condition 3 of the [preregistration](2026-12-28-continuation-history-requalified-data/prereg.md).** Two mates in 3 meet it ([section](#the-stop-condition-that-is-met)). Parity, suites, context check and native timing pass, and there is no significant net loss of mates (Empyrean I is at -2 on both counts, p 0.87 and 0.69). The owner admitted the build to the gain match on 2026-12-28 as an explicit exception ([decision](#exception-for-the-gain-match)). The exception does not turn the qualification into a pass. The gain match was played on the same day and accepted H1 ([result](#result-of-the-gain-match)): 1,149 games, +21.8 Elo (7.1 to 36.6) with Empyrean I. The check with Classical is [registered](#registration-of-the-check-with-classical) and not played, and the build is not accepted for a merge. The sections up to the registration were written before the match.
+**Status: not qualified, under condition 3 of the [preregistration](2026-12-28-continuation-history-requalified-data/prereg.md).** Two mates in 3 meet it ([section](#the-stop-condition-that-is-met)). Parity, suites, context check and native timing pass, and there is no significant net loss of mates (Empyrean I is at -2 on both counts, p 0.87 and 0.69). The owner admitted the build to the gain match on 2026-12-28 as an explicit exception ([decision](#exception-for-the-gain-match)). The exception does not turn the qualification into a pass. The gain match was played on the same day and accepted H1 ([result](#result-of-the-gain-match)): 1,149 games, +21.8 Elo (7.1 to 36.6) with Empyrean I. The check with Classical accepted H1 at [-10, 0] on the same day ([result](#result-of-the-check-with-classical)): 411 games, no loss of 10 Elo. The build is not accepted for a merge until the owner decides. The sections up to the registration were written before the match.
 
 The first gain match of this rule (frozen build of `feat/continuation-history`) stays void. None of its games or numbers is used here, and its files are unchanged.
 
@@ -154,7 +154,7 @@ The owner accepted this result on 2026-12-28.
 
 ## Registration of the check with Classical
 
-**Authorized by the owner on 2026-12-28, before the first game.** It starts only when the other session on the machine is quiet, two further minutes have passed, and the owner has confirmed that the machine is free. The start is tried once. If the host check refuses, nothing is repeated without a new approval.
+**Authorized by the owner on 2026-12-28, before the first game, and played on the same day as written here.** It starts only when the other session on the machine is quiet, two further minutes have passed, and the owner has confirmed that the machine is free. The start is tried once. If the host check refuses, nothing is repeated without a new approval.
 
 Everything is as in the registration of the gain match, except:
 
@@ -171,3 +171,34 @@ Everything is as in the registration of the gain match, except:
 | 8,000 games without a boundary | inconclusive, no merge on this evidence |
 
 No outcome merges the build. The exception to condition 3 stays an exception, `mates-801` stays an unresolved tactical regression, and the acceptance is a separate decision of the owner after the check.
+
+## Result of the check with Classical
+
+**H1 accepted at 411 games.** By the reading fixed above, a loss of 10 Elo is rejected in favour of no loss. The interval lies above 0, which points to a gain with Classical as well, but the test was registered as a check against a loss and not as a gain test.
+
+| Item | Value |
+|---|---|
+| Score of NEW | 161 wins, 102 losses, 148 draws, 57.18 percent |
+| Log likelihood ratio | 2.96, upper bound 2.944. Computed again from the counts: 2.958 |
+| Elo | +50.2, 95 percent interval 23.5 to 77.6 from single games, 24.1 to 75.4 from the 205 complete pairs of openings |
+| Pairs, by points of NEW out of 2 | 0: 9, 0.5: 37, 1: 75, 1.5: 55, 2: 29 |
+| Archive | the validator reports `COMPLETE_BOUNDARY`, and a count of the PGN gives the same score. No game was abandoned and none was lost on time, and there was no illegal move, crash or stall. Five games were in flight at the boundary and are not counted, and one finished game has no partner because of that |
+| Play | 12.41 against 12.44 plies of mean depth, 0.1185 and 0.1184 s a move, longest move 0.27 and 0.28 s |
+| Host | start check passed at the single attempt. 1 of 32 samples was disturbed (3.1 percent, limit 5): 92.8 percent processor use of the host 3 s after the launch, when the engines start. Mean CPU of the host 42.4 percent, least available host memory 8,046 MiB, no swapping |
+| Time | 17 min on 2026-12-28 |
+| Files | `match.pgn` `334e60491d3058d0`, `match.log` `e21cc7b344cade6e` (first 16 digits of SHA-256), kept with the monitor files outside the repository. Both jars, the book, the arguments and the launch script had the registered hashes before and after the match |
+
+The estimate is larger than expected of a change to the order of quiet moves, so the archive was looked at for a cause other than strength. None was found: NEW is ahead in each quarter of the match (0.588, 0.549, 0.617, 0.534), no game occurs twice, each opening was played at most twice, and both sides used the same time and options. What remains is a short match that stopped at its upper bound, which overstates the size. The number is not a forecast and is not evidence that the rule is worth more with Classical than with Empyrean I: the two intervals overlap.
+
+By colour, a look taken after the result and not a registered question:
+
+| Match | NEW as White | NEW as Black | Develop as Black |
+|---|---|---|---|
+| Empyrean I | 0.564 | 0.498 | 0.436 |
+| Classical | 0.563 | 0.580 | 0.437 |
+
+NEW scores more with Black than develop does in both matches. The level score with Black under Empyrean I is therefore no weakness of the rule, because Black starts at a disadvantage there. White scored 0.533 over all games with Empyrean I and 0.491 with Classical, a difference that chance can explain (about 1.8 standard errors).
+
+The optional analysis after the match failed with the same missing module as before, as expected.
+
+The match does not settle `mates-801`, which stays an unresolved tactical regression, and it does not turn the qualification into a pass. The build waits for the acceptance decision of the owner.
