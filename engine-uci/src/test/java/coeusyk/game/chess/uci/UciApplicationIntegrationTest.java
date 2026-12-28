@@ -703,11 +703,11 @@ class UciApplicationIntegrationTest {
         harness = UciHarness.startWithDiagnostics();
         harness.send("setoption name Hash value 16");
         harness.send("setoption name OwnBook value false");
-        String[] gos = {"go nodes 800", "go depth 4"};
+        String[] gos = {"go nodes 840", "go depth 4"};
         for (int i = 0; i < gos.length; i++) {
             long searchId = i + 1;
             harness.send("ucinewgame");
-            harness.send("position fen 8/8/8/6k1/1bN2p1p/3BpK2/6P1/8 b - - 3 57");
+            harness.send("position fen 6k1/1p2bpp1/p2B3p/2r1P3/1P6/P2p2P1/5P1P/5K2 w - - 0 25");
             harness.send(gos[i]);
             assertNotNull(harness.awaitLine(line -> line.startsWith("bestmove "), Duration.ofSeconds(10)), gos[i]);
             String bestmove = harness.awaitDiagnostic(line -> isDiagnostic(line, searchId, "bestmove"),

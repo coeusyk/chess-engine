@@ -1350,4 +1350,4 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Broke / Fixed:** 12 tests failed after the merge, because continuation history searches another tree. A first replacement at 1,175 nodes failed two timed tests in CI: after 1,024 polls a timed search reads its clock only once in 1,024. A cut at 840 nodes replaced it.
 
-**Measurements:** fixed depth and known mates equal develop with both evaluators. 144 of 1,858 replayed cuts change, all predicted by the logger. Eight of eight planted faults are caught. Native time to depth over develop 0.998 (Classical) and 0.997 (Empyrean I). Details: `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`.
+**Measurements:** fixed depth and known mates equal develop with both evaluators. 144 of 1,858 replayed cuts change, all predicted by the logger. Eight of eight planted faults are caught. Native time to depth over develop 0.998 (Classical) and 0.996 (Empyrean I). Details: `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`.

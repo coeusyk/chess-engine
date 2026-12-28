@@ -131,7 +131,7 @@ The table above is of the first form. The gate was run again on the current jars
 | Classical | 0.999 (0.983 to 1.005) | 1.004 (0.997 to 1.014) | 4,387,839 |
 | Empyrean I | 0.996 (0.969 to 1.015) | 0.994 (0.966 to 1.014) | 4,660,948 |
 
-**This result does not carry over to develop `a417664c`.** The two jars of that session are superseded. The gate has to be run natively on the jars of the registration before a launch.
+**This result does not carry over to develop `a417664c`.** The two jars of that session are superseded. The gate has to be run natively on the jars of the registration before a launch. It was, on 2026-12-29 for develop `ea35fde3` ([section](#on-develop-ea35fde3-2026-12-29)).
 
 ## Searches on a real clock
 
@@ -387,7 +387,7 @@ Develop took continuation history (#602), which searches another tree, the long 
 | Root logger on the reference, without the rule | 253 cuts hold a fail high that has not been searched again. In 109 the move is the last depth's, so the rule does not apply. None has a mate score and none is outranked by the cut pass. The logger's reading of the other 144, and the reference's answer for the rest, equal the candidate on all 1,858 |
 | Known mates, 1,070 positions at 1,000,000 nodes, both evaluators | all 2,140 rows equal the reference but for the time, as a rule that acts on the clock alone predicts for searches that end at a node limit |
 | Eight planted faults (`mutants.py`, `mutants.txt`) | each fails 1 to 11 of the 37 tests of `FailHighAnswerTest` and `UciInfoLineTest`, and the unchanged code fails none |
-| Native time to depth on the two jars of the match, exclusive host, 7 rounds, limit 1.05 | median ratio over develop 0.998 with Classical (0.984 to 1.020) and 0.997 with Empyrean I (0.966 to 1.042), same nodes, PASS. Develop against itself gave 0.995 and 0.997 in the same session |
+| Native time to depth on the two jars of the match, exclusive host, 7 rounds, limit 1.05 | median ratio over develop 0.998 with Classical (0.984 to 1.020) and 0.996 with Empyrean I (0.966 to 1.042), same nodes, PASS. Develop against itself gave 0.995 and 0.997 in the same session |
 
 Outputs and the table of every cut are in [ea35fde3/](2026-12-26-answer-after-a-fail-high-data/ea35fde3/). The scripts are those of [a417664c/](2026-12-26-answer-after-a-fail-high-data/a417664c/), whose `logger.patch` still applies with an offset.
 
@@ -514,6 +514,17 @@ A second read only review covered the changes made after the first (`3141f114`, 
 | Minor. `configurePonder` is not synchronized | Not taken. UCI calls it and `configurePonderHit` on the command thread |
 | Minor. A reader that ignores `lowerbound` takes the bound for a score | No change. Already stated in this record |
 
+**Review of the merge with develop `ea35fde3` (Gemini Helium, high effort, 2026-12-29).** Read only, of the merged code, the recaptured cuts, the outputs in `ea35fde3/` and this registration. It counted the replay table and the native times again from the raw files. It ran no engine. Nothing was blocking.
+
+| Finding | Disposition |
+|---|---|
+| Material. `theBestmoveDiagnosticSaysThatANodeLimitAnswersWithNoBound` in the UCI tests still uses the old plain cut at 800 nodes, where nothing fails high any more | Taken. It uses the new plain cut at 840 nodes. With the clock condition of the rule removed the test now fails, and with the old position it passed under the same fault |
+| Minor. The Empyrean I time ratio is 0.99647, so 0.996 and not 0.997 | Corrected |
+| Minor. The new assertion on the study cuts sees a later pass of the depth, and a fail low before it would pass too | No change. The replay with the root logger is what shows the standing fail high, and has to be repeated when the tree changes |
+| Minor. A crash that Cute Chess reports in other words ends as void and not as held, and up to 5 time losses still allow a verdict | No change. Neither can end as a PASS by mistake, and the second is the registered rule |
+| Minor. `launch.ps1` does not check the time control, the threads, `-repeat` and the hash size in the prepared arguments | No change to the script. They were read in the prepared arguments: `tc=5+0.05`, `Threads=1`, `Hash=16` and `-repeat` |
+| Minor. Two sentences of this record still spoke of an older develop | Corrected |
+
 ## Not measured
 
-Playing strength, the effect on adjudication, timing beyond the gate above, more than one thread, and pondering. On develop `a417664c` also not: how often the rule acts, whether its moves are the better ones, its behaviour over UCI on a real clock and the known mates. Whether the changed moves on a real clock are the better ones was not measured either: the study and the replay cut by node budget. The scripts that made the tables are in the data folder and read logs and folders that are kept outside the repository.
+Playing strength, the effect on adjudication, timing beyond the gate above, more than one thread, and pondering. On develop `a417664c` and `ea35fde3` also not: how often the rule acts, whether its moves are the better ones and its behaviour over UCI on a real clock. The known mates were not run on `a417664c` and were on `ea35fde3`. Whether the changed moves on a real clock are the better ones was not measured either: the study and the replay cut by node budget. The scripts that made the tables are in the data folder and read logs and folders that are kept outside the repository.
