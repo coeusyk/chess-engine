@@ -29,9 +29,8 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
 
     private static final Logger LOG = LoggerFactory.getLogger(NnueEvaluator.class);
 
-    // References Board's own constant (not a duplicated literal) — the accumulator
-    // stack is pushed/popped in lockstep with Board's unmake stack and can't safely
-    // be sized independently of it.
+    // Board's initial pool length. This stack starts at the search root and holds only
+    // search plies, so it does not grow with the game the way Board's arrays do.
     private static final int ACCUMULATOR_POOL_SIZE = Board.UNMAKE_POOL_SIZE;
 
     /** The largest absolute score a version 2 network can return, well below the mate score. */
