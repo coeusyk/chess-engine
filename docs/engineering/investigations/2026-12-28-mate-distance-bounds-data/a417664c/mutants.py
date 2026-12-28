@@ -49,6 +49,12 @@ MUTANTS = [
      "bestScore >= MATE_SCORE - MAX_PLY"),
     ("guard widened to every mated value", "bestScore <= -(MATE_SCORE - MAX_PLY) && bestScore == beta",
      "bestScore <= -(MATE_SCORE - MAX_PLY)"),
+    # Added after the review of the branch.
+    ("node with every move skipped not verified while the bounds are on",
+     "if (searchingSkipped || !mustSearchSkippedMoves(",
+     "if (searchingSkipped || (bestScore == -INF && mateDistanceEnabled) || !mustSearchSkippedMoves("),
+    ("floored fail low claims one more than alpha", "bestScore = Math.max(bestScore, alphaOrig);",
+     "bestScore = Math.max(bestScore, alphaOrig + 1);"),
 ]
 TESTS = "MateDistanceBoundTest,UciGoMateTest,UnprovenMateScoreTest"
 REPORTS = ["engine-core/target/surefire-reports", "engine-uci/target/surefire-reports"]
