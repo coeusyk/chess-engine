@@ -57,9 +57,10 @@ class FailHighAnswerTest {
     // Recaptured after #588: the cut pass of the position used before now scores a third move above the bound.
     private static final Cut OVER_AN_EXACT_THIRD_CLASSICAL = new Cut(false,
             "4r1k1/6bp/ppq1b3/3p1N2/P1pP4/1nP2pBP/1PQ5/3RR1K1 b - - 3 28", 10_000, "c6d7", "c6a4");
-    // Recaptured after #588: the cut pass of the position used before has no third move with an exact score any more.
+    // Recaptured after #588: the cut pass of the position used before has no third move with an exact score any more. The
+    // mate distance bounds moved the cut from 10,000 nodes.
     private static final Cut OVER_AN_EXACT_THIRD_NNUE = new Cut(true,
-            "1k4r1/2r1bp1p/2B1p2q/N4p1N/Pp1p1P2/3P1QP1/7P/5RK1 w - - 1 29", 10_000, "c6b5", "c6b7");
+            "1k4r1/2r1bp1p/2B1p2q/N4p1N/Pp1p1P2/3P1QP1/7P/5RK1 w - - 1 29", 7_860, "c6b5", "c6b7");
     // Recaptured after #602: at the ending used before, the move that failed high at depth 10 is now scored inside the window.
     private static final Cut DEPTH_ELEVEN = new Cut(false,
             "r3r1k1/1ppbqpp1/1pn4p/4pP2/4P3/P1Q2NP1/1PP3BP/R3R1K1 w - - 1 16", 110_000, "b2b4", "a1d1");
@@ -120,8 +121,9 @@ class FailHighAnswerTest {
     @Test
     void aMoveThatFailedHighWithAMateScoreIsNotPlayed() {
         // Recaptured after #588 and again after #602. No cut of the study's positions has a standing fail high with a mate
-        // score any more, so this is a mate in 3 of the known mate list. The last pass has not reached the move again.
-        Cut cut = new Cut(true, "r1bq4/ppp1nprp/8/2bk2B1/P2pN3/3Q4/1PP2PPP/R3R1K1 w - - 0 1", 2928, "e4f6", "d3b3");
+        // score any more, so this is a mate in 3 of the known mate list. The last pass has not reached the move again. The
+        // mate distance bounds moved the cut from 2,928 nodes.
+        Cut cut = new Cut(true, "r1bq4/ppp1nprp/8/2bk2B1/P2pN3/3Q4/1PP2PPP/R3R1K1 w - - 0 1", 2440, "e4f6", "d3b3");
 
         assertBefore(cut, search(cut, SearchSwitches.production()));
     }
