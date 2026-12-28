@@ -341,9 +341,14 @@ A is recommended. Nothing here shows that criterion 3 cannot be passed, so there
 
 Separate work, on the branch `fix/unscored-root-fallback`, changes which move is answered when no root move was scored. It softens the cost of such an answer. It changes no limit and meets none of these criteria.
 
-## A correction to the record of #603
+## The reserve statement of #603
 
-The description of #603 and its entry in `dev-entries/misc.md` say that a reserve would have to come from the formula and would change limits that no floor touches. That is not so. The floored region starts below 1,650 ms from move 35 on (and higher before), far above the clock of about 450 ms where the formula stops allocating, and a rule that reserves only there keeps every other limit. The reserves above are two examples. The entry is corrected together with this document. It also said "A floor cannot change that" about the late losses, which is dropped.
+The description of #603 and its entry in `dev-entries/misc.md` say that a reserve would have to come from the formula and would change limits that no floor touches. Which floors are meant decides whether that holds:
+
+* **The floors of develop.** The constraint of #601 is about these: limits stay as they are where no floor applies. They act below 1,650 ms from move 35 on (and higher before), far above the clock of about 450 ms where the formula stops allocating. A rule that reserves only there keeps every limit that no floor of develop raised. The two reserves above do that.
+* **The floors of #603.** Without an increment they are 1 ms (soft) and 5 ms (hard), so between about 450 and 1,650 ms its limits are values of the formula. A reserve changes those. Read this way the statement is true.
+
+So a reserve is compatible with the constraint of the issue, which the statement can be read to deny. The entry now says which floors it means. It also said "A floor cannot change that" about the late losses, which is dropped.
 
 ## Two derivations, compared
 
