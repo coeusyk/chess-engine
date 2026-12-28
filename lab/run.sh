@@ -54,6 +54,24 @@ scan)
 mutants)
   python3 "$data/7b347c2b/mutants.py" lab-out/mutants.txt
   ;;
+mates)
+  python3 -m pip install -q chess==1.11.2
+  step1=docs/engineering/investigations/2026-12-18-empyrean-1-qualification-data/step1.py
+  for jar in base cand; do
+    for ev in classical nnue; do
+      python3 lab/mates.py "$step1" "lab-jars/$jar.jar" "$net" lab/mates.tsv "$ev" 0 1 1000000 "lab-out/mates-$jar-$ev.jsonl" &
+    done
+  done
+  wait
+  python3 - <<'PY' | tee lab-out/mates.out
+import json
+for ev in ("classical", "nnue"):
+    a, b = ([json.loads(l) for l in open(f"lab-out/mates-{jar}-{ev}.jsonl")] for jar in ("base", "cand"))
+    keep = lambda r: {k: v for k, v in r.items() if k != "seconds"}
+    differ = sorted({k for x, y in zip(a, b) for k in x if x[k] != y.get(k)})
+    print(ev, "rows", len(a), len(b), "equal but for the time", sum(keep(x) == keep(y) for x, y in zip(a, b)), "fields that differ", differ)
+PY
+  ;;
 refute)
   python3 -m pip install -q chess==1.11.2
   curl -sSfL -o sf.tar https://github.com/official-stockfish/Stockfish/releases/download/sf_18/stockfish-ubuntu-x86-64-avx2.tar
