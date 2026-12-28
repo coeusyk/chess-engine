@@ -23,6 +23,8 @@ recapture)
   cut -f1 lab-out/kept.tsv | sort | uniq -c
   exit 0 ;;
 suites)
+  python3 docs/engineering/investigations/2026-12-26-answer-after-a-fail-high-data/ea35fde3/mutants.py lab-out/failhigh-mutants.txt
+  git status --short | head -5
   mvn -B clean test > lab-out/suites.log 2>&1 || echo "maven exit $?" >> lab-out/suites.log
   grep -E '^\[(INFO|WARNING|ERROR)\] Tests run:.*[0-9]$|BUILD|maven exit' lab-out/suites.log | tee lab-out/suites.txt
   exit 0 ;;
