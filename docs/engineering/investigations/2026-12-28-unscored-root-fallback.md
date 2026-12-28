@@ -121,6 +121,14 @@ engine-core: 468 search tests, 414 evaluation tests and 211 others, plus the 3 o
 
 Added after review: the 82 and 176 cp under "What was known before" come from 678 positions of the same match, at plies 160, 220, 280 and 340. That study's data is not in the repository. No result here depends on those figures.
 
+## Qualification
+
+The class and the match are the owner's decision and are open. The [testing policy](../strength-testing-policy.md) leaves these limits:
+
+- It is not a behaviour-preserving change (kind 1). The search to a fixed depth is identical, and the played move still changes when a search ends before it scores a root move.
+- It restores no rule of chess, score, protocol or written contract, so it does not fit the definition of a correctness correction, and in doubt the policy calls a change an improvement.
+- No gain is claimed. The test that the policy names for a change that should not hurt is the bounded screen (kind 2), with 2,000 games when the root or time handling is touched. How often a match at 5+0.05 reaches this answer was not measured. If it is rare, such a screen can find a large loss elsewhere and says nothing about the answer itself.
+
 ## What this does not do
 
 - It does not complete depth 1. An answer without a scored root move is still an answer without a search.
