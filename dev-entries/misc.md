@@ -1336,3 +1336,18 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** 560 wins, 535 losses, 905 draws, +4.3 Elo, standard error 5.6 from 1,000 pairs, threshold -9.1. 0 of 148 host samples disturbed, no loss on time, no fault. A second count of the PGN with separate code agrees. 241,308 moves, 1,171 unscored and forced, none unscored with a choice. Details: `docs/engineering/investigations/2026-12-28-unscored-root-fallback.md`.
+
+### [2026-12-29] The fail high answer on develop with continuation history and the root fallback, screen registered again (PR #609, #356)
+
+**Built:** develop `ea35fde3` merged into the branch, without a conflict in an engine file. Ten recorded test cuts were replaced and one assertion was added. The screen of 2,000 games is registered again for the two new jars.
+
+**Decisions Made:**
+
+- **The rule and its registered terms are unchanged:** threshold -9.2, seed 20261241, 2,000 games, both sides judge a resignation.
+- **The new cuts were chosen with the root logger on develop, which does not have the rule,** so the choice does not use the code under test.
+- **Every study cut now has to fall in a later pass of its depth.** One old cut had stopped showing its case and its test still passed.
+- **A crash, stall or illegal move, or more than 5 games lost on time by the changed build, hold the change** and cannot end as a void run, as in the screen of #608.
+
+**Broke / Fixed:** 12 tests failed after the merge, because continuation history searches another tree. A first replacement at 1,175 nodes failed two timed tests in CI: after 1,024 polls a timed search reads its clock only once in 1,024. A cut at 840 nodes replaced it.
+
+**Measurements:** fixed depth and known mates equal develop with both evaluators. 144 of 1,858 replayed cuts change, all predicted by the logger. Eight of eight planted faults are caught. Native time to depth over develop 0.998 (Classical) and 0.997 (Empyrean I). Details: `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`.

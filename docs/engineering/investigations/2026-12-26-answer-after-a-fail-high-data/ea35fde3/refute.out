@@ -1,0 +1,23 @@
+144 cuts, 21 go back to develop's move at the end of the depth
+judge Stockfish 18
++0.434 classical-980:10000:f3g5:c3d4 depth 6 finished -51 fail high -176 (0.021) develop -43 (0.455) | 1r3rk1/1ppq2pp/p1n5/2b5/3pQ1b1/2P2NP1/PB3PBP/1R1R2K1 w - - 0 15
++0.274 classical-391:22000:b3b4:d4d2 depth 8 finished -24 fail high -148 (0.059) develop -82 (0.332) | 2br4/5pk1/p1Rb1n2/Pp1P2p1/3R2P1/1P3B1P/5PK1/8 w - - 7 31
++0.001 nnue-54:240000:d1e1:a3c2 depth 10 finished 114 fail high +232 (0.998) develop +243 (0.999) | 4rrk1/1ppbqnb1/p1n1p1p1/3pP3/2P2B2/N4NP1/PP2QPB1/3R2KR w - - 0 15
++0.000 nnue-154:50000:c5e4:d4e4 depth 10 finished 586 fail high +522 (1.000) develop +467 (1.000) | 1nb3k1/1pp3q1/3p3R/2nPp1P1/3rP3/2N2NR1/2P3P1/6K1 b - - 5 29
++0.000 nnue-1157:10000:f1e2:c4c7 depth 6 finished 579 fail high +458 (1.000) develop +441 (1.000) | 3r4/3r3p/1P4pk/p4p2/2R5/8/6P1/1R3B1K w - - 1 40
++0.000 classical-862:15000:c4d3:e2f1 depth 7 finished 92 fail high +501 (1.000) develop +526 (1.000) | r1bq1kr1/1p4bp/p4p2/5N2/2B1N3/3pPQ1P/P1nPKP2/R5R1 w - - 0 15
++0.000 classical-862:10000:c4d3:e2f1 depth 7 finished 92 fail high +501 (1.000) develop +526 (1.000) | r1bq1kr1/1p4bp/p4p2/5N2/2B1N3/3pPQ1P/P1nPKP2/R5R1 w - - 0 15
++0.000 classical-793:22000:a8f8:a8h8 depth 6 finished 209 fail high +317 (1.000) develop +437 (1.000) | R7/1B3p2/PK2b3/8/7p/7P/r4kP1/8 w - - 12 72
++0.000 classical-731:75000:d1c2:h7e4 depth 7 finished 0 fail high +483 (1.000) develop +722 (1.000) | r1bqnr1k/pp1p1ppB/2nb4/2p3P1/2P5/P1N3P1/1P1PPP2/R1BQK2R w KQ - 3 9
++0.000 classical-731:50000:d1c2:h7e4 depth 7 finished 0 fail high +483 (1.000) develop +722 (1.000) | r1bqnr1k/pp1p1ppB/2nb4/2p3P1/2P5/P1N3P1/1P1PPP2/R1BQK2R w KQ - 3 9
++0.000 classical-731:33000:d1c2:h7e4 depth 7 finished 0 fail high +483 (1.000) develop +722 (1.000) | r1bqnr1k/pp1p1ppB/2nb4/2p3P1/2P5/P1N3P1/1P1PPP2/R1BQK2R w KQ - 3 9
++0.000 classical-731:240000:d1c2:h7e4 depth 7 finished 0 fail high +483 (1.000) develop +722 (1.000) | r1bqnr1k/pp1p1ppB/2nb4/2p3P1/2P5/P1N3P1/1P1PPP2/R1BQK2R w KQ - 3 9
++0.000 classical-731:22000:d1c2:h7e4 depth 7 finished 0 fail high +483 (1.000) develop +722 (1.000) | r1bqnr1k/pp1p1ppB/2nb4/2p3P1/2P5/P1N3P1/1P1PPP2/R1BQK2R w KQ - 3 9
++0.000 classical-731:160000:d1c2:h7e4 depth 7 finished 0 fail high +483 (1.000) develop +722 (1.000) | r1bqnr1k/pp1p1ppB/2nb4/2p3P1/2P5/P1N3P1/1P1PPP2/R1BQK2R w KQ - 3 9
++0.000 classical-731:110000:d1c2:h7e4 depth 7 finished 0 fail high +483 (1.000) develop +722 (1.000) | r1bqnr1k/pp1p1ppB/2nb4/2p3P1/2P5/P1N3P1/1P1PPP2/R1BQK2R w KQ - 3 9
++0.000 classical-189:75000:b5b4:e6d5 depth 9 finished 242 fail high +683 (1.000) develop +595 (1.000) | 5k2/6pp/4p3/1p1PP3/p1p4P/P5P1/1P6/6K1 b - - 0 29
++0.000 classical-189:50000:b5b4:e6d5 depth 9 finished 242 fail high +683 (1.000) develop +595 (1.000) | 5k2/6pp/4p3/1p1PP3/p1p4P/P5P1/1P6/6K1 b - - 0 29
+-0.004 nnue-603:15000:c6b5:c6b7 depth 5 finished 227 fail high +233 (0.998) develop +205 (0.994) | 1k4r1/2r1bp1p/2B1p2q/N4p1N/Pp1p1P2/3P1QP1/7P/5RK1 w - - 1 29
+-0.004 nnue-603:10000:c6b5:c6b7 depth 5 finished 227 fail high +233 (0.998) develop +205 (0.994) | 1k4r1/2r1bp1p/2B1p2q/N4p1N/Pp1p1P2/3P1QP1/7P/5RK1 w - - 1 29
+-0.034 nnue-1273:75000:h5g6:b2a3 depth 9 finished 48 fail high +41 (0.542) develop +11 (0.508) | 2q1r1k1/1br4p/1p1bppp1/pP1p1n1P/P2P4/3B1NP1/1B2QP2/R3R1K1 w - - 0 21
+-0.118 nnue-952:50000:f1d1:f1e1 depth 8 finished 46 fail high +55 (0.572) develop -44 (0.453) | r3k2r/1ppqpp2/p1n1b1pb/2PnP1Np/1PB5/P6P/1B1Q1PP1/RN3RK1 w kq - 0 14
