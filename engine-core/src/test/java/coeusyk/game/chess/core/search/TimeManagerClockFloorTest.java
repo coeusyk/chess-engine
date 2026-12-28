@@ -36,6 +36,16 @@ class TimeManagerClockFloorTest {
         return new long[] {Math.min(soft, cap), Math.min(hard, cap)};
     }
 
+    /** The rule of #601 written out: the floor under the limits is the mover's increment, 50 ms at most. */
+    private static long[] rule(long remaining, long increment, int moveNumber, long overhead) {
+        long[] f = formula(remaining, increment, moveNumber, overhead);
+        long floor = Math.max(0, Math.min(50, increment));
+        long soft = Math.max(f[0], Math.max(floor, 1));
+        long hard = Math.max(f[1], Math.max(soft + floor, 5));
+        long cap = Math.max(1L, (remaining - overhead) / 2);
+        return new long[] {Math.min(soft, cap), Math.min(hard, cap)};
+    }
+
     /** Both colours, with another clock and increment on the other side so that reading the wrong side shows. */
     private static long[] limits(TimeManager manager, int color, long remaining, long increment, int moveNumber) {
         if (Piece.isWhite(color)) {
@@ -159,6 +169,36 @@ class TimeManagerClockFloorTest {
                     new long[] {manager.getSoftLimitMs(), manager.getHardLimitMs()},
                     "colour " + c[0] + " clocks " + c[1] + "/" + c[2] + " increments " + c[3] + "/" + c[4]
                             + " move " + c[5]);
+        }
+    }
+
+    /** Includes the clocks where a floor binds. The other side's increment differs from the mover's. */
+    @Test
+    void everyLimitFollowsTheRuleForEitherSideAtAnyMoveNumber() {
+        TimeManager manager = new TimeManager();
+        for (long overhead : new long[] {0, 30, 200}) {
+            manager.setMoveOverheadMs(overhead);
+            for (long increment : new long[] {-50, 0, 1, 5, 9, 10, 20, 49, 50}) {
+                for (long other : new long[] {0, 1_000}) {
+                    for (long remaining : clocks()) {
+                        for (int move : new int[] {0, 10, 34, 35, 40, 80}) {
+                            long[] expected = rule(remaining, increment, move, overhead);
+                            for (int color : new int[] {Piece.White, Piece.Black}) {
+                                boolean white = Piece.isWhite(color);
+                                manager.configureClock(color,
+                                        white ? remaining : remaining + 77_777, white ? remaining + 77_777 : remaining,
+                                        white ? increment : other, white ? other : increment, move);
+                                if (manager.getSoftLimitMs() != expected[0] || manager.getHardLimitMs() != expected[1]) {
+                                    assertArrayEquals(expected,
+                                            new long[] {manager.getSoftLimitMs(), manager.getHardLimitMs()},
+                                            "colour " + color + " clock " + remaining + " increment " + increment
+                                                    + " other " + other + " move " + move + " overhead " + overhead);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
