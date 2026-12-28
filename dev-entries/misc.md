@@ -972,12 +972,14 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Decisions Made:**
 
-- **The sum of both node counts is the measure.** The property is that a table move still orders first when its mate score may not cut. What that saves is the search of the moves otherwise tried before it, and a node below those moves is counted as interior or as quiescence depending on the depth it has left.
+- **The sum of both node counts is the measure.** The property is that a table move still orders first when its mate score may not cut. What that saves depends on the window. In this test on develop beta is open and nothing cuts off, so every move is searched in both orders, and the mating move searched first saves its own second search with the full window, one interior node. Where a bound lets the mate cut off, as with the mate distance bounds, it saves the moves ordered before it, and their nodes are interior or quiescence by the depth they have left.
 - **On its own branch.** The mate distance candidate (#598) makes the interior counts of the two orders equal, and the search protocol has an expectation that is not a tree shape pin examined apart from the candidate that exposed it.
 
 **Broke / Fixed:** nothing on develop. The old comparison passed there.
 
-**Measurements:** on `a417664c`, table move that mates against one that does not: 2 and 3 interior nodes, 20 quiescence nodes each, so 22 against 23. With a mutant that drops the table move when the stored score is in the mate range the counts are equal, 3 and 3 interior, 26 and 26 in total, and both forms of the assertion fail.
+**Measurements:** on `a417664c`, table move that mates against one that does not: 2 and 3 interior nodes, 20 quiescence nodes each, so 22 against 23. With a mutant that drops the table move when the stored score is in the mate range the counts are equal, 3 and 3 interior, 26 and 26 in total, and both forms of the assertion fail. On develop `fc9ab02f` with continuation history the clean and the mutant counts are the same as these.
+
+**Limits:** the margin is one node. The sum can hide a loss of interior nodes when the quiescence nodes fall by more. An independent review (Gemini Helium, high effort) found nothing blocking. It found that the first explanation of the saving did not hold for this test, which is corrected here and in the test, and the failure message now gives both counts.
 
 ### [2026-12-28] Eight mated nodes are asked for a real mate and not for one bound (PR #605)
 
@@ -991,11 +993,13 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Broke / Fixed:** the record of 2026-12-25 said that all 50 nodes return their exact score. It is corrected there.
 
-**Measurements:** an internal check separate from the author's, on develop `a417664c`. The external review by Gemini Helium is pending.
+**Review:** Gemini Helium at high effort, read only, on the branch with develop `fc9ab02f`. Nothing blocking. A solver of its own gave the same split of 42 and 8. Taken in: the test now also pins the total of 50 nodes, so a new row cannot enter the looser side unnoticed, and the accepted range is stated in full below.
+
+**Measurements:** an internal check separate from the author's, on develop `a417664c`. Repeated on `fc9ab02f`: 25 of 25 tests pass with 42 exact nodes, and alpha handed back, a mate claimed 8 plies too short and no mate claimed each fail the test, on all 50 nodes and on the 8 alone. A search that returns a mate 2 plies too short from every mated window fails 9 tests.
 
 - A solver written with python-chess, which shares no code with Vex, gives the same split of 42 and 8.
-- For each of the 8 nodes the accepted scores are the range from the shortest mate to one below alpha. A mate claimed too short, a score that is no mate and alpha itself are refused.
-- Twelve wrong searches were tried. Each one that the old assertion catches is caught by the new one. Neither notices the mate verification switched off, and 13 other tests of the class do.
+- For each of the 8 nodes the accepted scores are the range from the shortest mate to one below alpha. A mate claimed shorter than the shortest, a score that is no mate and alpha itself are refused. What the old assertion caught and the new one lets through on these 8: any mated score in that range, so a distance that is longer than the recorded one or has an odd number of plies, and a mate 2 plies too short that is still true. None of them is a false claim.
+- Twelve wrong searches were tried. Each one that the old assertion catches is caught by the new one. These searches are not committed. Neither assertion notices the mate verification switched off, and other tests of the class do.
 - The class has 25 tests on this baseline and passes with develop's search and with the search of #599 ported onto it. The figure of 22 in the commit message belongs to the older base of #599.
 - Limit: 6 of the 42 nodes (numbers 1, 16, 20, 30, 31 and 38 of the list, counted from 0) return a longer true mate under some legal order of moves or some table move. A later change of move order can fail this test again without a false claim. The orders were sampled, so there may be more such nodes.
 
