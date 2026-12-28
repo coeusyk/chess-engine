@@ -113,9 +113,9 @@ The limits, in the words of the preregistration:
 
 Also:
 
-- **Not measured on `fc9ab02f`.** Develop has since moved there, with the merge of #602 (continuation history), which changes the search and the move ordering code. The earlier search, the table and the quiet history can differ there, and so can the answers. Nothing was rebuilt or run on it.
+- **Not measured on a later develop.** Develop has since moved to `7b347c2b`, with the merge of #602 (continuation history), which changes the search and the move ordering code. The earlier search, the table and the quiet history can differ there, and so can the answers. The study was not repeated on it. The checks that were repeated are in the [main record](2026-12-28-unscored-root-fallback.md#repeated-on-the-develop-of-the-match).
 - What the exclusion of examined positions does not catch is listed in the preregistration. These 1,400 positions are now examined, so a later test cannot treat them as unseen.
-- The review by Gemini Helium is pending. It has not taken place.
+- An independent review by Gemini Helium at high effort (2026-12-28) recomputed all four cells from the stored rows without `recompute.py` and got the figures of `result.txt`. It found 1,400 different positions, games and openings and no overlap with the two exclusion lists.
 
 ## Data
 
@@ -123,6 +123,6 @@ Also:
 
 - `result.txt`, the output of the run.
 - `rows.tar.gz`: the answers of the eight build, evaluator and budget processes, the eight probe files, and the judge's rows of the run and of the repeat (96 files). The positions are in the frozen `study/positions.tsv.gz`.
-- `manifest.json` of the run, with one line removed: the `JAVA_TOOL_OPTIONS` message of the JVM, which held system paths and proxy settings of the container. `run.log`, with its last line removed: it named the output directory.
+- `manifest.json` of the run, with one line removed: the `JAVA_TOOL_OPTIONS` message of the JVM, which held system paths and proxy settings of the container. The log of the run is missing: the repository ignores `*.log`, so it was never committed although its checksum was, and no copy is known. No figure depends on it.
 - `raw-files.sha256`: checksums of the files as the run wrote them. `manifest.json` there is the unedited one.
 - `recompute.py`, added after the run: `python3 recompute.py` unpacks the rows into a temporary directory and calls the frozen `study.pipeline`, which keeps the parts that exist and so starts no engine. It needs python-chess (2.1.0 was used).

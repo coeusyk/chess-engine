@@ -243,6 +243,7 @@ class UnscoredRootFallbackTest {
         new Searcher().iterativeDeepening(board, startDepth, startDepth, NEVER, uncut, null);
         String first = uncut.firstSearched();
         assertNotEquals(first, firstGenerated(board));
+        assertTrue(uncut.firstChildPoll + pollsInside < uncut.backAtRootPoll, "the cut has to fall inside the first root move");
 
         Watch cut = new Watch(board, uncut.firstChildPoll + pollsInside);
         SearchResult result = new Searcher().iterativeDeepening(board, startDepth, startDepth, NEVER, cut, null);

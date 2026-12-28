@@ -1005,7 +1005,7 @@ A match needs the owner's approval of this table or of a change to it.
 
 - **The owner's decision:** a bounded screen of 2,000 games and no SPRT for a gain. The launch needs a separate word.
 - **The policy's own pass rule**, 1.645 standard errors of the run from the opening pairs, and no fixed threshold as in the registration of #609.
-- **Harm done by the change must not end as a void run.** A crash, a stall, an illegal move or more than 5 games lost on time by the changed build alone hold the change for an explanation, before the void rule is looked at.
+- **Harm done by the change must not end as a void run.** A crash, a stall, an illegal move or more than 5 games lost on time by the changed build hold the change for an explanation, before the void rule is looked at. The independent review (Gemini Helium, high effort, nothing blocking) found two ways around that in the first verdict script, and both are closed.
 - **Empyrean I on both sides, and Classical is not screened.** Its slower searches are the likelier ones to be cut before a root move is scored.
 - **The screen is not evidence about the changed answer.** About 0.02 such answers are expected in 2,000 games. `exposure_count.py` counts them afterwards.
 

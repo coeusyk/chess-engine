@@ -147,13 +147,13 @@ Cute Chess takes the score and depth of a move from the engine's `info` lines. V
 | Games | Moves with a choice | Unscored |
 |---|---|---|
 | 5+0.05, limits as on develop (44,977 games) | 5,140,569 | 1 |
-| 6+0.06, 10+0.1, 20+0.2 and 60+0.6, limits as on develop (1,804 games) | 143,405 | 0 |
+| 6+0.06, 10+0.1, 20+0.2 and 60+0.6, limits as on develop (1,402 games, of which 402 had a different control for each side) | 143,405 | 0 |
 
 For the one in 5,140,569 the exact one sided 95 percent upper limit is 9.2e-7 by move and 0.011 percent by game.
 
 The one is the first move of the network side in game 6 of the direction match of 2026-12-17: the published v0.8.1 jar with the Leorik network, with 5,000 ms on the clock and a hard limit of 234 ms. The first six games start together, so this was the first search of a fresh process while twelve engine processes were starting. The warm-up at `isready` searches with the Classical evaluator, so the first network search is not warmed. That the cold start caused it is an inference; it was not reproduced. The answer was the first generated legal move.
 
-These matches ran on native Windows and on qualified WSL2. By the Termination tags no game of these builds ended on time or with a disconnect; 32 were cut off when a match stopped. That matters for the count, because Cute Chess does not record a move that arrives after the flag has fallen: in all 520 games of older builds that were lost on time, the loser is the side to move after the last recorded move. Which games belong to these builds was decided from each match record, not from a jar hash per game.
+These matches ran on native Windows and on qualified WSL2. By the Termination tags no game of these builds ended on time or with a disconnect; 32 were cut off when a match stopped. 17,283 of their games have no such tag, and for those the PGN does not say how they ended. That matters for the count, because Cute Chess does not record a move that arrives after the flag has fallen: in all 520 games of older builds that were lost on time, the loser is the side to move after the last recorded move. Which games belong to these builds was decided from each match record, not from a jar hash per game.
 
 Older builds (one unscored answer at 5+0.05, the first move of v0.7.0 in its cumulative match, and one in a test fixture at 2+0.02) and manual games in a GUI at 15 seconds a move with pondering (168 moves with a choice and no score) are in the summary and are not used here, since their limits differ. No committed game was played on a sudden death clock without an increment, the kind #601 concerns. The few games with a fixed time per move or an hourglass clock are among the older ones.
 
@@ -262,11 +262,12 @@ The owner decided on 2026-12-28 that the change gets a bounded screen of 2,000 g
 | FAIL means | evidence of harm at that threshold. The change is held until the owner decides |
 | Evaluator | `EvalType=NNUE`, `StrictNnue=true`, `empyrean-1.nnue`, network UUID `vex-own-1`, on both sides |
 | Setting | 5+0.05, concurrency 6, one thread, Hash 16, native Windows, cutechess-cli 1.5.1 |
+| Other options, equal on both sides | `PawnHashSize=1`, `MultiPV=1`, `Contempt=0`, `OwnBook=false`, `SyzygyOnline=false` |
 | Adjudication | `-resign movecount=5 score=400 twosided=true` and `-draw movenumber=40 movecount=8 score=10`, as in the match of #602 |
 | Openings | `noob_3moves.epd`, random order, `-repeat`, seed 20261251 |
 | Host | exclusive reservation, no other match, the quiet host check, mean CPU at most 15 percent and at least 8,192 MiB free at the start, pressure and memory recorded during the match |
 | Void | the validator does not report `COMPLETE_CAP`, a hash differs from the prepared record, more than 5 percent of the host samples are disturbed, or OLD loses more than 5 games on time |
-| Held | a crash, stall or illegal move of either side, or more than 5 games that NEW loses on time while OLD does not, comes before the void rule. No verdict is read and the change is held until the cause is known, so that harm done by the change cannot pass as a void run |
+| Held | a crash, stall or illegal move of either side, or more than 5 games that NEW loses on time, whatever OLD loses. It comes before the void rule. No verdict is read and the change is held until the cause is known, so that harm done by the change cannot pass as a void run. Fewer time losses count as the losses they are and are reported beside the verdict |
 | Stop | the watcher ends the match at the first crash, stall or illegal move, above 10 games lost on time, or 8 hours after the start |
 | A void screen | has no result and none of its games is counted. It is repeated only with the owner's word |
 | Prediction | an estimate that cannot be told from 0 |
@@ -286,8 +287,8 @@ The owner decided on 2026-12-28 that the change gets a bounded screen of 2,000 g
 | `cutechess-cli.exe` 1.5.1 | `8889f9582dc688c567704cf083f6025baf77f791cde903698c70b3420caf5d7e` |
 | `launch.ps1` | `27969a217120ff234c8fea826c927879dc2b5c70fe2964cb1df0e22e839a2e11` |
 | `run_match.sh` | `f188d1b055fb39d390ba8bc3babd97ec665cc38f5ed187f96c725a7b260ed26a` |
-| `watch_match.sh` | `2e5fabed92dc858b9163b36b2f33786ee2f7aee10aef91fe8570c5acb077f358` |
-| `judge_screen.sh` | `3c4302b5256d2ff564c99094e0b6f1fdc1298b4f92cac473927d7578be612109` |
+| `watch_match.sh` | `360a33525a5890a8849f05c6d4a7a84e1fa9d1694469f0d2b2fb08a9b816d09e` |
+| `judge_screen.sh` | `a16cd0e02532ab6b10637d3eb5ddc19398a4851d7f636160a734978a7184e8a9` |
 | `arguments.json`, the prepared argument manifest | `0e28ded13fce43fb09b129687bb8892b3b98561e1471e50aec63f60bfaa43e4b` |
 | `prepared.json`, the prepared record | `867d89df35abc6ab1c5755bde593929b846b3791dbe94549c8135e2a9a906b2b` |
 
@@ -304,7 +305,21 @@ bash watch_match.sh "$PWD" screen # beside it: stops at a fault or at the limit,
 bash judge_screen.sh              # after the end: complete, host, faults, time losses, then the pass rule
 ```
 
-`judge_screen.sh` was tested on the finished Empyrean I screen of #495, where it gives the published result (+5.7 Elo, standard error 5.6, PASS), and with planted time losses and a planted disconnect, which it answers with held or void. The screen takes about 80 minutes at the rate of earlier matches with this setting.
+`judge_screen.sh` was tested on the finished Empyrean I screen of #495, where it gives the published result (+5.7 Elo, standard error 5.6, PASS), and with planted time losses of each side, a planted disconnect without a finished game and a failed runner, which it answers with held or void as the table says. The screen takes about 80 minutes at the rate of earlier matches with this setting.
+
+### Independent review
+
+One read only review of the integrated branch (Gemini Helium, high effort, 2026-12-28) covered the code, the tests, the position study, the exposure count and this registration. It ran no engine. Nothing was blocking. It found the fallback's order equal to the root loop's on the new develop, since neither uses continuation history, found no way to an illegal move or to a move of an earlier position, and computed the four cells of the position study, the exposure limits, the failure chances and the native ratios again with the same results.
+
+| Finding | Disposition |
+|---|---|
+| Material: a fault that stops the match before a game is finished ended as void, and so did many time losses of NEW beside 6 of OLD | corrected in `judge_screen.sh` and in the rule, and tested |
+| Material: `judge_screen.sh` and `run_match.sh` look for `quiet_host.py` in different places | both use `QUIET_HOST`. A copy also lies in the run folder |
+| Material: 402 games with a different control for each side were counted twice in the table of committed games | corrected to 1,402. The move counts were right |
+| Material: the checksum list of the position study names a log that is not in the repository | the entry is gone and the result says that the log is missing |
+| Minor: games without a Termination tag, options missing from the table, stale sentences, a test helper that did not check that its cut lies inside the first root move | corrected |
+| Minor: a game that ended after only an unscored first move is not counted by `exposure_count.py` | stated here, not changed |
+| Minor: the comment of `orderedRootFallback` says that it writes nothing, while the table's optional statistics count the read | left, so that the jars stay as registered. The statistics are off in play |
 
 ## What this does not do
 
