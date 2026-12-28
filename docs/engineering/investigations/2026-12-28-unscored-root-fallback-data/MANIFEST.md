@@ -39,7 +39,7 @@ The three sweep files (4 MB each) are not kept. `Lab sweep` writes them again fr
 ## Repeated on develop `7b347c2b` and the screen (added 2026-12-28)
 
 - `integrated/`: `parity.txt` (fixed depth, move, score, nodes and line), `d3-summary.txt`, `uci_nodes1.txt` and `uci_stops.txt` (outputs of the scripts of this folder on the jars of the screen), `tactics.txt` (output of `tools/mate_moves.py` of develop on the rows of both jars, judge Stockfish 16), `timing-classical.json` and `timing-empyrean.json` (every run of the native time to depth session, for `tools/bench_gate.py`). In the timing files `longgame` is the reference jar and `fallback` the changed one.
-- `screen/`: the scripts of the registered match. They are copies of the files in the run folder on the match host. No game has been played with them.
+- `screen/`: the scripts of the registered match. They are copies of the files in the run folder on the match host. `verdict.txt` is what `judge_screen.sh` printed after the match of 2026-12-29, and `host.json` is the judgement of the host samples.
 
 ## How often games reach the answer (added 2026-12-28, after review)
 

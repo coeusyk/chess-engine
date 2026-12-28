@@ -321,11 +321,33 @@ One read only review of the integrated branch (Gemini Helium, high effort, 2026-
 | Minor: a game that ended after only an unscored first move is not counted by `exposure_count.py` | stated here, not changed |
 | Minor: the comment of `orderedRootFallback` says that it writes nothing, while the table's optional statistics count the read | left, so that the jars stay as registered. The statistics are off in play |
 
+## Result of the screen (2026-12-29)
+
+The owner approved the match on 2026-12-29. It ran once, as registered, from 2:29 to 3:49 AM IST. Develop was still at `7b347c2b`.
+
+**PASS: +4.3 Elo, standard error 5.6, against a threshold of -9.1.** No large regression was detected. That is no gain and no proof of neutrality.
+
+| Item | Value |
+|---|---|
+| Games | 2,000 of 2,000, 1,000 complete pairs. NEW won 560, lost 535 and drew 905 |
+| Estimate from the pairs | score 0.50625, +4.34 Elo, standard error 5.55, 95 percent interval -6.5 to +15.2. Threshold -9.13 |
+| By colour | 0.5145 with White, 0.4980 with Black |
+| Pairs that scored 0, 0.5, 1, 1.5 and 2 points | 58, 253, 366, 252, 71 |
+| Validity | runner exit 0, `COMPLETE_CAP`, 0 of 148 host samples disturbed, least free host memory 5,565 MiB, no game lost on time by either side, no crash, stall or illegal move |
+| Recount | a second count of the PGN, with code that shares nothing with the match tools, gives the same wins, losses, draws, pairs, estimate and standard error |
+| Reached the changed answer | **never.** `exposure_count.py`'s count on this PGN finds 241,308 moves, 1,171 of them unscored and forced, and none unscored with a choice. 0.02 were expected |
+
+So the screen says what it was registered to say: the changed build does no large harm elsewhere, with Empyrean I. It says nothing about whether the new answer is better. That evidence is the [position study](2026-12-28-unscored-root-fallback-study-result.md) alone, and Classical was not screened.
+
+`match.pgn` has SHA-256 `44a288e0d8b0acb5ec51be0c9d988c1b7cfacb8d808706f0bdb60540d66d1e43`, `match.log` `57914db45e1265d5a53de3d8f57db5edb6552cee9fc901a986d92e2afc2bce8e` and `provenance.json` `b8f6a4532f46594d004e944bd0d6eec1a0e979bae76a63d7fb7b4e836db363a9`. They are kept in the run folder on the match host and in the second drive backup. The printed verdict and the host judgement are in [`screen`](2026-12-28-unscored-root-fallback-data/screen).
+
+By the owner's conditional approval of the same day the change is merged with #608.
+
 ## What this does not do
 
 - It does not complete depth 1. An answer without a scored root move is still an answer without a search.
 - It changes no limit, clock or poll, so it does not address the number of games lost on time, and that number was not measured. The ordering pass runs after the stop. Its time was not measured.
 - #601's criteria stay unmet as they were.
-- No playing strength was measured. The loss figures are against Vex's own depth 9 search on positions from one match.
+- No gain in playing strength was shown. The screen above excludes a large loss only. The loss figures are against Vex's own depth 9 search on positions from one match.
 - How often a game reaches this answer was counted only on games with an increment. No game on a sudden death clock without one has been committed.
 - On native Windows only the time to depth gate was run. It does not reach the changed code, which runs when a search is stopped before it scores a root move.

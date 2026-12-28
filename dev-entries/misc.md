@@ -1155,3 +1155,17 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** none new. The two matches are in the entries above.
+
+### [2026-12-29] The root fallback passes its screen and goes into develop (PR #608, #601)
+
+**Built:** nothing new. The registered screen of 2,000 games was played with the change as registered on 2026-12-28.
+
+**Decisions Made:**
+
+- **Merged under the owner's conditional approval of 2026-12-29:** each of #608, #609 and #612 goes into develop when its own acceptance requirements are met.
+- **PASS means that no large regression was detected.** It is reported neither as neutrality nor as a gain.
+- **The evidence for the changed answer stays the position study.** The match never reached it, as the exposure count had predicted.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** 560 wins, 535 losses, 905 draws, +4.3 Elo, standard error 5.6 from 1,000 pairs, threshold -9.1. 0 of 148 host samples disturbed, no loss on time, no fault. A second count of the PGN with separate code agrees. 241,308 moves, 1,171 unscored and forced, none unscored with a choice. Details: `docs/engineering/investigations/2026-12-28-unscored-root-fallback.md`.
