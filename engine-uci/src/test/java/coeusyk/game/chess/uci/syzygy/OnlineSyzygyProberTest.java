@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Local HTTP server stands in for the tablebase, so nothing here touches the network. */
 class OnlineSyzygyProberTest {
     private static final String KQK = "8/8/4k3/8/8/8/4K3/Q7 w - - 0 1";
-    private static final String KQK_LATER = "8/8/4k3/8/8/8/4K3/Q7 w - - 7 12";
+    private static final String KQK_LATER = "8/8/4k3/8/8/8/4K3/Q7 w - - 0 12";
     private static final String KRK = "8/8/4k3/8/8/8/4K3/R7 w - - 0 1";
     private static final String BODY = "{\"category\":\"win\",\"dtz\":5,\"moves\":[{\"uci\":\"a1a5\",\"category\":\"loss\"}]}";
 
@@ -80,13 +80,30 @@ class OnlineSyzygyProberTest {
     }
 
     @Test
-    void oneProberReusesItsCacheAcrossProbesAndMoveCounters() {
+    void oneProberReusesItsCacheAcrossProbesAndMoveNumbers() {
         try (OnlineSyzygyProber prober = new OnlineSyzygyProber(true, endpoint)) {
             prober.probeWDL(new Board(KQK));
             DTZResult dtz = prober.probeDTZ(new Board(KQK_LATER));
             assertTrue(dtz.valid());
             assertEquals("a1a5", dtz.bestMoveUci());
             assertEquals(1, answers.get(), "the same position must not be fetched twice");
+        }
+    }
+
+    @Test
+    void theCacheKeepsAnswersForDifferentHalfmoveClocksApart() {
+        AtomicInteger hits = new AtomicInteger();
+        server.createContext("/clock", exchange -> {
+            hits.incrementAndGet();
+            String clock = exchange.getRequestURI().getQuery().split("_")[4];
+            respond(exchange, "0".equals(clock) ? BODY : "{\"category\":\"cursed-win\",\"dtz\":5,\"moves\":[]}");
+        });
+        String clockEndpoint = "http://127.0.0.1:" + server.getAddress().getPort() + "/clock";
+
+        try (OnlineSyzygyProber prober = new OnlineSyzygyProber(true, clockEndpoint)) {
+            assertEquals(WDLResult.win(), prober.probeWDL(new Board(KQK)));
+            assertEquals(WDLResult.draw(), prober.probeWDL(new Board("8/8/4k3/8/8/8/4K3/Q7 w - - 99 80")));
+            assertEquals(2, hits.get());
         }
     }
 
