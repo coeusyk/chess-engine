@@ -1,0 +1,11 @@
+done off
+done on
+CEIL classical bench31 positions 31 entries=23575767 sing=15936 singpv=867 holds=2796 elig=2758 would=2017 failed=741 failedcalls=149067 wouldcalls=302793 right=2017 wrong=0 negext=5460 negextpv=4 cuts=0
+CEIL classical bench31 share of calls in would-cut move loops 0.0128, share in failed tries 0.0063, singularBeta>=beta 0.1755, would-cut per singular search 0.1266
+DEPTH classical bench31 on/off geomean and 95% (0.9032, 0.7475, 1.0222) total 0.8878 cuts 2338 singular 14601 positions changed 31 best moves changed 3
+CEIL classical middle40 positions 40 entries=18701970 sing=10375 singpv=641 holds=2044 elig=2020 would=1436 failed=584 failedcalls=133181 wouldcalls=248272 right=1436 wrong=0 negext=3658 negextpv=2 cuts=0
+CEIL classical middle40 share of calls in would-cut move loops 0.0133, share in failed tries 0.0071, singularBeta>=beta 0.1970, would-cut per singular search 0.1384
+DEPTH classical middle40 on/off geomean and 95% (1.0057, 0.9174, 1.0878) total 0.9807 cuts 1806 singular 10186 positions changed 40 best moves changed 8
+CEIL classical all positions 71 entries=42277737 sing=26311 singpv=1508 holds=4840 elig=4778 would=3453 failed=1325 failedcalls=282248 wouldcalls=551065 right=3453 wrong=0 negext=9118 negextpv=6 cuts=0
+CEIL classical all share of calls in would-cut move loops 0.0130, share in failed tries 0.0067, singularBeta>=beta 0.1840, would-cut per singular search 0.1312
+DEPTH classical all on/off geomean and 95% (0.9596, 0.8708, 1.0348) total 0.9289 cuts 4144 singular 24787 positions changed 71 best moves changed 11

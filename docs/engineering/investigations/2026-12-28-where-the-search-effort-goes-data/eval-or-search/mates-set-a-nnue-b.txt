@@ -1,0 +1,35 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue off-nmp 30000: solved within length 434, any mate 437, of 1000, mean depth 3.85
+nnue off-rfp 30000: solved within length 440, any mate 444, of 1000, mean depth 3.68
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue off-check_ext 30000: solved within length 431, any mate 435, of 1000, mean depth 4.89
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue off-lmp 30000: solved within length 431, any mate 434, of 1000, mean depth 3.82
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue off-nmp 240000: solved within length 610, any mate 619, of 1000, mean depth 4.44
+done nnue off-nmp seconds 135
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue off-lmp 240000: solved within length 604, any mate 611, of 1000, mean depth 4.43
+done nnue off-lmp seconds 135
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue off-rfp 240000: solved within length 632, any mate 639, of 1000, mean depth 4.29
+done nnue off-rfp seconds 136
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue off-check_ext 240000: solved within length 601, any mate 607, of 1000, mean depth 5.56
+done nnue off-check_ext seconds 140
+nnue off-futility 30000: solved within length 433, any mate 437, of 1000, mean depth 3.81
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue off-see_prune 30000: solved within length 430, any mate 433, of 1000, mean depth 3.86
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue off-q_see 30000: solved within length 431, any mate 434, of 1000, mean depth 3.85
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue off-q_see 240000: solved within length 600, any mate 610, of 1000, mean depth 4.45
+done nnue off-q_see seconds 105
+nnue off-futility 240000: solved within length 605, any mate 614, of 1000, mean depth 4.44
+done nnue off-futility seconds 106
+nnue off-see_prune 240000: solved within length 605, any mate 614, of 1000, mean depth 4.46
+done nnue off-see_prune seconds 114

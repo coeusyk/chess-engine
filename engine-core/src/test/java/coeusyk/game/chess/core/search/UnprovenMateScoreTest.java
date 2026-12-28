@@ -224,14 +224,31 @@ class UnprovenMateScoreTest {
     /**
      * Here alpha is a mated score and the mate is real. A correction must search the skipped capture and still find it. The
      * search is fail-soft, so the node returns the mate it found also when that is below alpha.
+     *
+     * <p>Where the recorded score is the shortest mate it must come back exactly. In eight nodes it is a longer one, a bound
+     * that depends on which mating reply is tried first. There the node must still find a mate below its alpha, and that
+     * mate must be real.
      */
     @Test
     void trueMatesInAMatedWindowKeepTheirScore() {
         List<Node> nodes = nodes(n -> n.proven() && n.alphaIsMated());
         assertTrue(nodes.stream().filter(n -> n.evaluator().equals("CLASSICAL")).count() >= 17);
+        int exact = 0;
         for (Node node : nodes) {
-            assertEquals(node.score(), search(node, SearchSwitches.production()), node.fen());
+            int score = search(node, SearchSwitches.production());
+            if (!mated(board(node.fen()), node.pliesToMate() - 2)) {
+                exact++;
+                assertEquals(node.score(), score, node.fen());
+            } else {
+                assertTrue(node.score() < node.alpha() ? score < node.alpha() : score <= node.alpha(),
+                        () -> score + " does not claim the mate, alpha " + node.alpha() + " " + node.fen());
+                // A mate within fewer plies is one within more, so the solver is not asked beyond the recorded distance.
+                assertTrue(mated(board(node.fen()), Math.min(MATE + score - node.ply(), node.pliesToMate())),
+                        () -> score + " claims a mate that legal moves refute: " + node.fen());
+            }
         }
+        assertEquals(50, nodes.size(), "true nodes with a mated alpha");
+        assertEquals(42, exact, "nodes whose recorded score is the shortest mate");
     }
 
     /** In an ordinary window the node may return the mate or any other fail low, but it must not fail high. */

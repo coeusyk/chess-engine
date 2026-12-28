@@ -1,0 +1,39 @@
+self trigger selects 299, shares 208 with net
+  B1M, sf19: self +0.0035 [+0.0016, +0.0054]; self minus random +0.0023 [+0.0009, +0.0037]; net minus self +0.0022 [+0.0008, +0.0035]
+  B1M, sf12: self +0.0028 [+0.0009, +0.0046]; self minus random +0.0018 [+0.0004, +0.0032]; net minus self +0.0020 [+0.0005, +0.0035]
+  512k, sf19: self +0.0025 [+0.0009, +0.0041]; self minus random +0.0017 [+0.0005, +0.0028]; net minus self +0.0010 [+0.0001, +0.0020]
+  512k, sf11: self +0.0030 [+0.0015, +0.0044]; self minus random +0.0019 [+0.0008, +0.0029]; net minus self +0.0008 [-0.0001, +0.0017]
+
+reading B with an interval: (N400 over N100) minus room(N400,B1M), per position
+  sf19: +0.0016 [-0.0006, +0.0039]
+  sf12: +0.0012 [-0.0014, +0.0039]
+
+equal-budget reading: the network with four times the evaluations against the hybrid
+  N400 over D100: sf19 +0.0027 [+0.0007, +0.0048] | sf12 +0.0031 [+0.0007, +0.0055]
+  D100 over N100: sf19 +0.0017 [-0.0004, +0.0038] | sf12 +0.0012 [-0.0010, +0.0034]
+
+at equal counts (net thinned at random to the self count) net minus self, per position
+  B1M, sf19: +0.0004 [-0.0008, +0.0016]
+  B1M, sf12: +0.0005 [-0.0008, +0.0018]
+  512k, sf19: -0.0001 [-0.0010, +0.0008]
+  512k, sf11: -0.0004 [-0.0012, +0.0004]
+
+net-selected positions, B1M against B256, per position of 962
+  to the network's move  n  78 sf19 +0.0040 | sf12 +0.0039
+  to a third move        n  77 sf19 +0.0017 | sf12 +0.0008
+  base move kept         n 280 sf19 +0.0000 | sf12 +0.0000
+
+D100 (root price) against net100-triggered B1M, same network output, per position
+  sf19: +0.0028 [+0.0006, +0.0049]
+  sf12: +0.0037 [+0.0012, +0.0063]
+D400 against net-triggered B1M
+  sf19: +0.0059 [+0.0038, +0.0080]
+  sf12: +0.0069 [+0.0042, +0.0095]
+net-triggered B1M against N400, the network alone
+  sf19: -0.0050 [-0.0073, -0.0026]
+  sf12: -0.0066 [-0.0095, -0.0037]
+
+sf11 on B1M against B256: 177 changed pairs graded, 36 not graded and left out
+  all    +0.0050 [+0.0030, +0.0071]
+  net    +0.0051 [+0.0032, +0.0070]
+  agreed -0.0001 [-0.0008, +0.0007]

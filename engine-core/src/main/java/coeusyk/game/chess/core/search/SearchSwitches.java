@@ -45,6 +45,7 @@ public final class SearchSwitches {
         ASPIRATION("aspiration"),
         CORR_HIST("corr_hist"),
         QUIET_HIST("quiet_hist"),
+        CONT_HIST("cont_hist"),
         Q_DELTA("q_delta"),
         Q_SEE("q_see"),
         MATE_VERIFY("mate_verify"),
