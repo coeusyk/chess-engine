@@ -829,9 +829,11 @@ The record is `docs/engineering/investigations/2026-12-28-mate-distance-bounds.m
 **Decisions Made:**
 
 - **The two move skipping rules do not meet.** The move bound needs `alpha` at 99,870 or more and late quiet pruning stops at 99,616, so no node has both, and `alpha` does not fall within a node. The record has the paths through the floor, the mate verification and `moveIndex` with line numbers.
-- **The production switches are back in the three recorded node drivers.** Only one of 265 nodes is closed by the bounds. It is named, and two of the drivers run it with them off.
-- **The interrupted driver does not get that node.** It was never one of the sampled nodes, and its assertion on the correction history fails for it on `a417664c` without the change. Leaving it out of the list shifts the sample, which now gives 113 stops inside a verification where the full list gives 49 and the threshold is 50.
-- **The reason recorded for the 49 stops was incomplete.** The count ranges from 49 to 331 over the eight ways to take every eighth node with the bounds on.
+- **The recorded node drivers run as configured again.** Only one of 265 nodes is closed by the bounds. It is named, and the drivers that search every node run it with them off.
+- **The interrupted driver samples the full list again.** A first form left the closed node out, and passed its threshold of 50 only because that shifted the every-eighth sample from 49 stops inside a verification to 113. The threshold is asserted with the bounds off on the sample that starts at the first node (496 stops), and the same sample is also searched as configured (49 stops, asserted above zero).
+- **The reason recorded for the 49 stops was incomplete.** The count ranges from 49 to 331 over the eight ways to take every eighth node with the bounds on, and from 195 to 524 with them off.
+- **The singular extension test searches twice**, with the bounds off and as configured. The first guards #495, the second what the shipped search stores.
+- **Open for the owner: the test changes stay on the candidate's branch.** The search protocol has a changed expectation examined on its own branch. These name the candidate's switch, so they cannot sit on develop alone.
 - **A row for the other side of the correction history rule.** The guard widened to every mate value passed every targeted test. A mate found inside the window, by the side that mates or is mated, must now be learned.
 - **The registered longer mate clause stays recorded as not met.** A count from the old baseline shows that develop reports 37 of the 48 newly found longer mates long as well when it is given a larger budget. That describes the positions and does not change the status.
 - **Classification: search improvement.** No violation on develop that the change repairs has been reproduced, so it needs matches before a merge.
