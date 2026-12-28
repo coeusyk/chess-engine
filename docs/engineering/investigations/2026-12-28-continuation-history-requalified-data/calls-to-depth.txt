@@ -1,0 +1,8 @@
+done basecount nnue
+done basecount classical
+done candcount classical
+done candcount nnue
+DEPTH classical bench31 depth 13 positions 31: entries candidate over develop gm 0.949 (95% 0.808 to 1.122), total 0.890 (18507248 against 20793453), best move changed 8
+DEPTH classical middle40 depth 12 positions 40: entries candidate over develop gm 1.022 (95% 0.907 to 1.153), total 1.018 (14932498 against 14672278), best move changed 7
+DEPTH nnue bench31 depth 13 positions 31: entries candidate over develop gm 0.862 (95% 0.673 to 1.034), total 0.815 (16052290 against 19707744), best move changed 6
+DEPTH nnue middle40 depth 12 positions 40: entries candidate over develop gm 1.111 (95% 0.959 to 1.279), total 1.358 (23532347 against 17327814), best move changed 6
