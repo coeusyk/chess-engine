@@ -1257,7 +1257,10 @@ public class Searcher {
             DTZResult dtzResult = syzygyProber.probeDTZ(board);
             if (dtzResult.valid() && dtzResult.bestMoveUci() != null) {
                 Move tbMove = findMoveByUci(moves, dtzResult.bestMoveUci());
-                if (tbMove != null) {
+                // A table win that would complete a repetition is searched instead, so that the win is not
+                // given away. When lost or drawn, the repetition is welcome and the table move stands.
+                if (tbMove != null
+                        && !(dtzResult.wdl() == WDLResult.WDL.WIN && completesRepetition(board, tbMove))) {
                     int tbScore = wdlToScore(dtzResult.wdl());
                     return new RootResult(tbMove, tbScore, List.of(tbMove), false);
                 }
@@ -2838,6 +2841,14 @@ public class Searcher {
         if (sideToMoveAdv >  EvalParams.CONTEMPT_THRESHOLD) return -contemptCp;
         if (sideToMoveAdv < -EvalParams.CONTEMPT_THRESHOLD) return  contemptCp;
         return 0;
+    }
+
+    /** True when the root move {@code move} draws by repetition, which one ply from the root means a third occurrence. */
+    private static boolean completesRepetition(Board board, Move move) {
+        board.makeMove(move);
+        boolean draw = board.isRepetitionDraw();
+        board.unmakeMove();
+        return draw;
     }
 
     private int wdlToScore(WDLResult.WDL wdl) {
