@@ -781,3 +781,20 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Broke / Fixed:** nothing.
 
 **Measurements:** Classical 527 wins, 487 losses and 636 draws in 1,650 games, log likelihood ratio 2.99, +8.4 Elo (-4.7 to 21.6), no game lost on time, 1 of 124 host samples disturbed. Integrated build: key off gives develop's lines on 31 of 31 bench positions with both evaluators, and all 1,070 screen positions equal the match build.
+
+### [2026-12-28] The tactical screen classifies the move each build selects, with proofs
+
+**Built:** `tools/mate_moves.py` and `tools/MateProver.java`, with their controls in `tools/tests/test_mate_moves.py`, and a new "Tactical screen" section in `docs/engineering/search-development.md`.
+
+**Decisions Made:**
+
+- **Five categories, by the owner:** shortest mating move selected, longer forced mating move selected, winning move without a proven mate, false mate announcement, unresolved proof. The primary paired comparison is the first, with no extra moves accepted.
+- **No tolerance.** A tolerance of two moves was considered after its effect on data was known, and was not adopted, by the owner's decision. Comparisons with 1 to 4 extra moves are printed as sensitivity analyses.
+- **A forced mate holds against every draw claim** (fifty-move rule, third occurrence with the game history). Vex's search scores a single repetition as a draw, and the proof does not follow it.
+- **The prover uses the reference jar's move generator, never the candidate's.** python-chess checks every proof tree and decides refutations again up to 3 moves.
+- **The exploration bound** (shortest distance plus 4) is set by cost, and the winning threshold of the judge is +200 centipawns, where Stockfish's win model gives more than nine wins in ten.
+- **It applies from its merge on.** Registered candidates (#591, #598, #599, #602) keep their rules.
+
+**Broke / Fixed:** the first design of the tool was replaced before it was committed. A table key without the halfmove clock carried a proof from one search depth to another; a control covers it.
+
+**Measurements:** develop `a417664c` against itself: no difference. With `mate_verify` off it blocks on two false announcements (`mates-670`, `src-37`). On the committed rows of the razoring ablation the primary comparison is 16 lost and 54 gained (p = 5.9e-6), and two more accepted moves give 3 and 10 (p = 0.09). Record: `docs/engineering/investigations/2026-12-28-verified-mating-moves.md`.
