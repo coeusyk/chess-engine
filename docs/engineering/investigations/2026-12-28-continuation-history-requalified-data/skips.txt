@@ -1,0 +1,4 @@
+SKIPS classical bench31: candidate 4378893 develop 4765893, per 1000 entries 236.6 and 229.2
+SKIPS classical middle40: candidate 3441583 develop 3450608, per 1000 entries 230.5 and 235.2
+SKIPS nnue bench31: candidate 4044977 develop 4044989, per 1000 entries 252.0 and 205.2
+SKIPS nnue middle40: candidate 3992559 develop 3981467, per 1000 entries 169.7 and 229.8
