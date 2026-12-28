@@ -18,7 +18,11 @@ The design is the owner's. For each known mate and each build, the move the buil
 
 The primary paired comparison is category 1, with no extra moves accepted. A tolerance of two moves was considered after its effect on data was known, and was not adopted, by the owner's decision. The effect it was weighed on is in the table under [the label bounds](#the-label-bounds-of-the-study) below: on the razoring ablation, a count of "mates within the file's distance" gives a net gain with p near 0.00001, and the same count with two moves more gives p = 0.09, which the unresolved positions can put anywhere from 0.0002 to 1. Comparisons that accept 1 to 4 extra moves are printed as sensitivity analyses and decide nothing. On the ablation all four of them read as undetermined once the unresolved positions are counted both ways, the one with 1 extra move included (p from 0.00002 to 0.04).
 
-The protocol applies from its merge on, to candidates registered after it. Existing registrations (#591, #598, #599, #602) keep their rules, and no finished experiment changes its disposition.
+The protocol applies from its merge on, to candidates registered after it. Existing registrations (#591, #598, #599, #602) and the successors #609 and #612 keep their rules, and no finished experiment changes its disposition. #608 had no registration at the merge, so it falls under the new rules.
+
+The exploration bound and the threshold of the judge are operating defaults, accepted by the owner on 2026-12-28. They prove nothing: the bound was set by the prover's cost and the threshold by the judge's win model, not by a measurement on candidates. What the exploration leaves unresolved stays unresolved.
+
+A false report of the candidate blocks it also when develop makes the same one, and the tool says where it comes from: inherited, new, or of unresolved origin. It is inherited when the reference's report on the same row (position and evaluator) is false in the same direction. The move and the distance may differ, and both reports are printed with theirs. A false report of being mated beside a false winning report is not the same defect and counts as new.
 
 ## Method
 
@@ -158,6 +162,8 @@ The two mirrored positions are lines 47 and 55 of `tactical/mate_2_3_50.epd`. Th
 
 `tools/tests/test_mate_moves.py` plants each kind of error and names the expected category. To check that the controls bite, `mutate.py` disables one check of the tool or of the prover at a time and records the first test that fails. Every mutation in `mutations.txt` fails at least one test. Two checks that could not change any outcome were removed: a bound test at the defender's node of the tree checker, which the mating side's node already made, and a test of the prover's exit status after its last answer.
 
+The label of the origin was added on 2026-12-28 with its own controls and eight mutations, and the whole list was run again on that version: all 107 mutations fail a test, and a control that disables nothing passes. The control is needed because one test reads the protocol's text, which the scratch copy has to contain. On the two known false reports of the build with `mate_verify` off, `mates-670` and `src-37`, the tool prints new in the candidate when develop `a417664c` is the reference, and inherited when the same build is on both sides. Both runs exit with 1.
+
 One part is not covered by a mutation. The prover builds a proof tree from any proved move, not a shortest one, which costs far less. A line of such a tree could in principle pass a position a third time. python-chess would then reject the tree and the run would give no verdict, which fails safe. It did not happen in the 2,342 proofs of these runs.
 
 A review of the first version raised four points. Three were gaps and are closed, two of them with a control that fails against that version. The first is now a diagnostic:
@@ -189,8 +195,9 @@ While the tool was built, python-chess and the prover also agreed on 176 of 176 
 | File | Content |
 |---|---|
 | `develop-self.txt`, `mate-verify-off.txt`, `razoring-off.txt` | the tool's output for the three comparisons |
+| | these three were written before the label of the origin was added, so their blocking lines read `BLOCKING:` without it. The verdicts do not depend on the label |
 | `label-bounds.txt`, `label_bounds.py` | the lines under the study's definitions |
-| `mutations.txt`, `mutate.py` | the disabled checks and the test that fails for each |
+| `mutations.txt`, `mutate.py` | the disabled checks and the test that fails for each, run again with the label of the origin |
 | `evidence.zip` | the new rows (`develop.jsonl`, `noverify.jsonl`) and the prover's verdicts (`verdicts.jsonl`) |
 
 To repeat a comparison independently, unzip `evidence.zip` and run, with the reference jar built from `a417664c`:

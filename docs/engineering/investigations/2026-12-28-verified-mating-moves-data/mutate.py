@@ -89,6 +89,14 @@ MUTATIONS = [
  ("judge: sign of a mate score", M, 'return self.value > 0 if self.kind == "mate"', 'return True if self.kind == "mate"'),
  ("judge: score from the mover", M, 'return Score("cp", -result.eval_cp)', 'return Score("cp", result.eval_cp)'),
  ("judge: hash cleared each move", M, 'self.config, moves=history + (move,))', 'self.config, moves=history + (move,), new_game=False)'),
+ ("origin: inherited needs the same direction", M, 'return kind, key, kind == "report" and (announced(sides[side][key]) or 0) > 0', 'return kind, key, False'),
+ ("origin: inherited needs the same row", M, 'return kind, key, kind == "report"', 'return kind, key[1], kind == "report"'),
+ ("origin: inherited needs the same kind of finding", M, 'return kind, key, kind == "report"', 'return "", key, kind == "report"'),
+ ("origin: inherited is told from new", M, '"inherited" if same in there else', '"new" if same in there else'),
+ ("origin: unresolved is not new", M, '"origin unresolved" if same in open_there else "new"', '"new"'),
+ ("origin: a true report is not inherited", M, 'for kind, key, _ in findings["reference"]}', 'for kind, key in [("report", k) for k in reference]}'),
+ ("origin: an inherited finding blocks", M, 'if result["findings"]["candidate"]:', 'if "new" in result["origins"]:'),
+ ("origin: printed with the finding", M, 'f"BLOCKING, {ORIGINS[result[\'origins\'][k]]}"', '"BLOCKING"'),
  ("exit: candidate finding", M, 'if result["findings"]["candidate"]:', 'if False:'),
  ("exit: undetermined", M, 'undetermined = any(e["primary"]["verdict"] == "undetermined" for e in result["evaluators"].values())', 'undetermined = False'),
  ("exit: unresolved report", M, 'return 3 if result["unresolved"]["candidate"] or undetermined else 0', 'return 3 if undetermined else 0'),
@@ -122,6 +130,8 @@ def one(n, name, file, old, new):
         shutil.copy(SRC / "tools" / f, box / "tools" / f)
     shutil.copytree(SRC / "tools/pgn_pipeline", box / "tools/pgn_pipeline", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy(SRC / "tools/tests/test_mate_moves.py", box / "tools/tests")
+    (box / "docs/engineering").mkdir(parents=True)      # the protocol's own test reads it, and must not fail for its absence
+    shutil.copy(SRC / "docs/engineering/search-development.md", box / "docs/engineering")
     (box / "engine-uci").symlink_to(SRC / "engine-uci")
     target = box / "tools" / file
     text = target.read_text()
@@ -145,6 +155,7 @@ def one(n, name, file, old, new):
     shutil.rmtree(box)
 
 wanted = sys.argv[1:]
+one(99, "control: nothing disabled, has to say SURVIVED", M, "EXPLORATION = 4  ", "EXPLORATION = 4  ")
 for n, m in enumerate(MUTATIONS):
     if not wanted or m[0] in wanted:
         one(n, *m)

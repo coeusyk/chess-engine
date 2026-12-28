@@ -26,7 +26,7 @@ The 5 percent failure limit stays binding for tree-preserving changes. The produ
 
 ## Tactical screen
 
-This section applies from its merge on, to candidates registered after it. Candidates registered before it, among them #591, #598, #599 and #602, keep the rules they were registered under, and no finished experiment changes its disposition.
+This section applies from its merge on, to candidates registered after it. Candidates registered before it, among them #591, #598, #599 and #602, and the successors #609 (of #591) and #612 (of #598), keep the rules they were registered under. For the screen those are the rules of this section [as it was before the merge](https://github.com/coeusyk/chess-engine/blob/fc9ab02fd2e2b662fbb67ef36966ba96f1b20792/docs/engineering/search-development.md#tactical-screen), with the preregistered rules in the record of each candidate, and a repeat of their checks on a newer develop is judged by them too. No finished experiment changes its disposition.
 
 The known-mate set (1,070 positions, 1,050 of them with a mate distance in the file, `step1.py tactics` in the data folder of `2026-12-18-empyrean-1-qualification`) runs at 1,000,000 nodes with Classical and with Empyrean I, on the reference and on the candidate. `tools/mate_moves.py` then looks at the move each build selected. It proves what it can under the rules of chess (fifty-move rule, third repetition with the game history, stalemate), checks every proof with python-chess and takes neither the file's distance nor a mate score as evidence. The method and its limits are in the [record of 2026-12-28](investigations/2026-12-28-verified-mating-moves.md).
 
@@ -55,7 +55,8 @@ Comparisons that also accept mates up to 1, 2, 3 or 4 moves longer than the shor
 | Finding | Class | Consequence |
 |---|---|---|
 | Illegal move, or no move | defect | The candidate stops until it is fixed |
-| False mate announcement, winning or being mated | defect | As above. The same defect in the reference is printed as a defect of the reference and does not stop the candidate |
+| False mate announcement of the candidate, winning or being mated | defect | As above, also when the reference makes one on the same position. The tool says which it is: **inherited** when the reference's report on the same row is false in the same direction (winning or being mated, whatever the move and the distance), **new** when it is not, **origin unresolved** when the proof on the reference's report ran out. An inherited defect is not a regression of the candidate, and it is reported as a defect of develop too. The label never lifts the block |
+| False mate announcement of the reference alone | defect of the reference | Printed as such. It does not stop the candidate |
 | A mate report whose line is wrong, or whose first move is not the move returned | defect | As above |
 | A repetition or fifty-move error, from any source | defect | As above |
 | A mate report that stays unresolved | unresolved | Resolved with a larger budget before a match is proposed |

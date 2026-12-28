@@ -20,6 +20,11 @@ some legal defence is not mated within k, and a mate that comes sooner than k ma
 blocks. Where a build reports being mated in k and the returned move is mated in fewer than k, that is listed as "mated
 sooner than reported", with the proved distance or as unresolved, and changes no exit status.
 
+Every blocking finding says where it comes from. It is inherited when the reference has the same kind of finding on the
+same row (for a false report: also a false one, and of the same direction, winning or being mated, whatever the move and
+the distance), new when it has not, and of unresolved origin when the reference makes such a report and its proof ran
+out. An inherited finding blocks like a new one.
+
 The exploration bound is the shortest distance plus EXPLORATION moves. It is set by cost. It is not a tolerance and not a
 threshold: a mate longer than it is not looked for.
 
@@ -88,6 +93,13 @@ CATEGORIES = {
     "unresolved_shortest": "5 unresolved at the shortest distance",
     "unresolved_longer": "5 unresolved at a longer bound",
     "illegal": "  illegal move, or none",
+}
+
+# Where a blocking finding of the candidate comes from. No origin takes the block away.
+ORIGINS = {
+    "new": "NEW IN THE CANDIDATE",
+    "inherited": "INHERITED FROM THE REFERENCE",
+    "origin unresolved": "ORIGIN UNRESOLVED (the reference's report there is unresolved)",
 }
 
 
@@ -535,6 +547,18 @@ def compare(sides: Dict[str, Dict[Key, Dict[str, Any]]], ask, judge: Optional[Ca
                        False: "no move mates in time", None: "the move does not mate in time"}[other]
             findings[side].append(("report", key, f"{text}, false ({why})"))
 
+    # Where a finding of the candidate comes from. It blocks in every case. A false report is inherited only when the
+    # reference makes a false report of the same direction there, and new only when the reference is known not to.
+    def direction(side, kind, key):
+        return kind, key, kind == "report" and (announced(sides[side][key]) or 0) > 0
+
+    there = {direction("reference", kind, key) for kind, key, _ in findings["reference"]}
+    open_there = {direction("reference", "report", key) for key, _ in unresolved["reference"]}
+    origins = []
+    for kind, key, _ in findings["candidate"]:
+        same = direction("candidate", kind, key)
+        origins.append("inherited" if same in there else "origin unresolved" if same in open_there else "new")
+
     # The shortest distance: above what was refuted for the position, at most the smallest mate proved in it.
     known: Dict[str, Tuple[int, Optional[int]]] = {}
     for i, v in shortest.items():
@@ -604,7 +628,7 @@ def compare(sides: Dict[str, Dict[Key, Dict[str, Any]]], ask, judge: Optional[Ca
         entry["both_report"] = len(both)
         evaluators[ev] = entry
     return {"positions": positions, "shortest": known, "evaluators": evaluators, "findings": findings,
-            "unresolved": unresolved, "truncated": truncated, "sooner": sooner,
+            "origins": origins, "unresolved": unresolved, "truncated": truncated, "sooner": sooner,
             "node_limits": list(dict.fromkeys(row.get("nodes_limit") for row in reference.values()))}
 
 
@@ -656,6 +680,11 @@ def show(result: Dict[str, Any], judge_identity: Optional[str]) -> None:
                 print(f"{label:48}{n[0]:>10}{n[1]:>11}")
         false = [sum(kind == "report" and key[0] == ev for kind, key, _ in result["findings"][s]) for s in sides]
         print(f"{'4 false mate report (any row)':48}{false[0]:>10}{false[1]:>11}")
+        for origin, label in ORIGINS.items():
+            n = sum(o == origin and kind == "report" and key[0] == ev
+                    for o, (kind, key, _) in zip(result["origins"], result["findings"]["candidate"]))
+            if n:
+                print(f"{'    ' + label.lower():48}{'':>10}{n:>11}")
         open_reports = [sum(key[0] == ev for key, _ in result["unresolved"][s]) for s in sides]
         print(f"{'5 unresolved mate report (any row)':48}{open_reports[0]:>10}{open_reports[1]:>11}")
         for threshold in OTHER_THRESHOLDS if judge_identity else ():
@@ -722,8 +751,9 @@ def show(result: Dict[str, Any], judge_identity: Optional[str]) -> None:
         print(f"  {i}: {distance(*known[i])}")
     for side in ("reference", "candidate"):
         print(f"{side}: {result['truncated'][side]} truncated mate lines (diagnostic)")
-        for _, _, text in result["findings"][side]:
-            print(f"  {'BLOCKING' if side == 'candidate' else 'DEFECT IN THE REFERENCE'}: {text}")
+        for k, (_, _, text) in enumerate(result["findings"][side]):
+            blocking = side == "candidate" and f"BLOCKING, {ORIGINS[result['origins'][k]]}"
+            print(f"  {blocking or 'DEFECT IN THE REFERENCE'}: {text}")
         for _, text in result["unresolved"][side]:
             print(f"  UNRESOLVED MATE REPORT ({side}): {text}")
         for _, text in result["sooner"][side]:

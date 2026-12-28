@@ -1,3 +1,4 @@
+control: nothing disabled, has to say SURVIVED | SURVIVED
 checker: fifty-move rule | test_wrong_lines_are_told_from_truncated_ones
 checker: repetition | test_a_proof_tree_is_replayed_on_the_game_history
 tree: every reply present | test_a_false_proof_from_the_prover_is_caught
@@ -47,8 +48,8 @@ block: line length at mate | test_wrong_lines_are_told_from_truncated_ones
 block: full line without mate | test_wrong_lines_are_told_from_truncated_ones
 block: mate 0 | test_mate_0_reported_in_a_position_that_is_not_checkmate_blocks
 claim: bound without a label | test_a_true_report_on_a_position_without_a_label_is_resolved
-block: false report | test_an_unresolved_report_of_being_mated_is_unresolved_and_the_returned_moves_diagnostic_is_not
-report: unresolved is not false | test_an_unresolved_mate_report_exits_unresolved_and_is_not_a_defect
+block: false report | test_a_false_report_on_the_same_position_with_the_other_evaluator_is_new
+report: unresolved is not false | test_a_false_report_says_whether_the_reference_makes_it_too_and_blocks_either_way
 report: returned move of a mated report | test_an_unresolved_report_of_being_mated_is_unresolved_and_the_returned_moves_diagnostic_is_not
 report: bound after the returned move | test_a_returned_move_mated_sooner_than_reported_is_listed_and_passes
 report: sooner mate after the move is listed | test_an_unresolved_report_of_being_mated_is_unresolved_and_the_returned_moves_diagnostic_is_not
@@ -74,7 +75,15 @@ judge: centipawn threshold | test_a_winning_move_without_a_mate_is_judged_and_wi
 judge: sign of a mate score | test_the_winning_threshold_and_what_another_one_changes
 judge: score from the mover | test_the_judge_is_given_the_position_after_the_move_and_a_cleared_hash_each_time
 judge: hash cleared each move | test_the_judge_is_given_the_position_after_the_move_and_a_cleared_hash_each_time
-exit: candidate finding | test_a_line_that_does_not_start_with_the_returned_move_blocks
+origin: inherited needs the same direction | test_a_false_report_says_whether_the_reference_makes_it_too_and_blocks_either_way
+origin: inherited needs the same row | test_a_false_report_on_the_same_position_with_the_other_evaluator_is_new
+origin: inherited needs the same kind of finding | test_a_wrong_line_of_the_reference_does_not_make_a_false_report_inherited
+origin: inherited is told from new | test_a_false_report_on_the_same_position_with_the_other_evaluator_is_new
+origin: unresolved is not new | test_a_false_report_says_whether_the_reference_makes_it_too_and_blocks_either_way
+origin: a true report is not inherited | test_a_false_report_says_whether_the_reference_makes_it_too_and_blocks_either_way
+origin: an inherited finding blocks | test_a_false_report_says_whether_the_reference_makes_it_too_and_blocks_either_way
+origin: printed with the finding | test_a_false_report_says_whether_the_reference_makes_it_too_and_blocks_either_way
+exit: candidate finding | test_a_false_report_says_whether_the_reference_makes_it_too_and_blocks_either_way
 exit: undetermined | test_an_undetermined_primary_comparison_exits_unresolved
 exit: unresolved report | test_an_unresolved_mate_report_exits_unresolved_and_is_not_a_defect
 exit: candidate jar refused | test_the_candidates_own_build_is_refused_as_the_prover

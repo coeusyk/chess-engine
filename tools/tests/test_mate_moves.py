@@ -242,6 +242,51 @@ class Comparison(unittest.TestCase):
         self.assertEqual(0, mm.status(result))
         self.assertEqual(1, len(result["findings"]["reference"]))
 
+    def test_a_false_report_says_whether_the_reference_makes_it_too_and_blocks_either_way(self):
+        false = row("a", ALTERNATIVES, "g6h5", 1, mate=1)
+        for reference, answers, origin in (
+                (false, {"g6h5": NO}, "inherited"),
+                # Another move and another distance: still a false winning report on this position.
+                (row("a", ALTERNATIVES, "f6a1", 1, mate=2), {"g6h5": NO, "f6a1": NO}, "inherited"),
+                (row("a", ALTERNATIVES, "g6h5", 1), {"g6h5": NO}, "new"),
+                # A true report, or a false report of being mated, is not the same defect.
+                (row("a", ALTERNATIVES, "f6d8", 1, mate=1), {"g6h5": NO, "f6d8": YES}, "new"),
+                (row("a", ALTERNATIVES, "g6h5", 1, mate=-1), {"g6h5": NO}, "new"),
+                # The reference makes such a report and its proof ran out.
+                (row("a", ALTERNATIVES, "f6a1", 1, mate=1), {"g6h5": NO, "f6a1": UNKNOWN}, "origin unresolved")):
+            with self.subTest(origin=origin, reference=reference["bestmove"], mate=reference["value"]):
+                result = compare([reference], [false], table(answers))
+                reports = [o for o, (kind, _, _) in zip(result["origins"], result["findings"]["candidate"])
+                           if kind == "report"]
+                self.assertEqual([origin], reports)
+                self.assertEqual(1, mm.status(result))
+                self.assertEqual(len(result["findings"]["candidate"]), len(result["origins"]))
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    mm.show(result, None)
+                self.assertIn(f"BLOCKING, {mm.ORIGINS[origin]}: classical a move g6h5", out.getvalue())
+                self.assertIn("BLOCKED by a finding in the candidate", out.getvalue())
+
+    def test_a_false_report_on_the_same_position_with_the_other_evaluator_is_new(self):
+        candidate = [row("a", ALTERNATIVES, "g6h5", 1, mate=1, ev=ev) for ev in ("classical", "nnue")]
+        reference = [candidate[0], row("a", ALTERNATIVES, "g6h5", 1, ev="nnue")]
+        result = compare(reference, candidate, table({"g6h5": NO}))
+        got = {key[0]: o for o, (kind, key, _) in zip(result["origins"], result["findings"]["candidate"]) if kind == "report"}
+        self.assertEqual({"classical": "inherited", "nnue": "new"}, got)
+
+    def test_a_wrong_line_of_the_reference_does_not_make_a_false_report_inherited(self):
+        reference = [row("a", ALTERNATIVES, "f6d8", 1, mate=1, pv=["f6f8"])]
+        candidate = [row("a", ALTERNATIVES, "g6h5", 1, mate=-1)]
+        result = compare(reference, candidate, table({"f6d8": YES}))
+        self.assertEqual(["line"], [kind for kind, _, _ in result["findings"]["reference"]])
+        self.assertIn(("new", "report"), [(o, kind) for o, (kind, _, _) in zip(result["origins"], result["findings"]["candidate"])])
+
+    def test_an_illegal_move_of_both_builds_is_inherited_and_blocks(self):
+        illegal, legal = [row("a", ALTERNATIVES, "a1a2")], [row("a", ALTERNATIVES, "f6d8")]
+        for reference, origin in ((illegal, "inherited"), (legal, "new")):
+            result = compare(reference, illegal, table())
+            self.assertEqual(([origin], 1), (result["origins"], mm.status(result)))
+
     def test_mate_0_reported_in_a_position_that_is_not_checkmate_blocks(self):
         claim = [row("a", ALTERNATIVES, "f6d8", mate=0)]
         result = compare(claim, claim, table())
@@ -407,6 +452,21 @@ class Comparison(unittest.TestCase):
         self.assertIn(f"position fen {ROOK} moves g1f1", log)
         self.assertIn(f"go nodes {mm.JUDGE_NODES}", log)
         self.assertRegex(judge.identity, r"^Stub judge 1, sha256 [0-9a-f]{64}, ")
+
+
+class Protocol(unittest.TestCase):
+    """What the protocol says about candidates that were registered before it."""
+
+    def test_the_successors_keep_the_rules_they_were_registered_under(self):
+        text = (ROOT / "docs/engineering/search-development.md").read_text(encoding="utf-8")
+        section = text.split("## Tactical screen", 1)[1].split("\n## ", 1)[0]
+        scope = next(p for p in section.split("\n\n") if p.startswith("This section applies from its merge on"))
+        for candidate in ("#591", "#598", "#599", "#602", "#609", "#612"):
+            self.assertIn(candidate, scope)
+        self.assertIn("keep the rules they were registered under", scope)
+        # The old rules stay readable at a fixed commit, and #608 is not among the exempt.
+        self.assertRegex(scope, r"/blob/[0-9a-f]{40}/docs/engineering/search-development\.md#tactical-screen")
+        self.assertNotIn("#608", scope)
 
 
 class IndependentChecks(unittest.TestCase):
