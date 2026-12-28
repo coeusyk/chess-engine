@@ -199,4 +199,4 @@ To repeat a comparison independently, unzip `evidence.zip` and run, with the ref
 python tools/mate_moves.py develop.jsonl noverify.jsonl --reference-jar REFERENCE.jar --judge STOCKFISH
 ```
 
-`--cache verdicts.jsonl` reuses the stored verdicts and saves the proving. It checks no proof: a cached verdict is read as it stands. The cache is read only for the same prover file, `mate_moves.py` and jar, so a rebuilt jar or a changed checker does the proofs again. With two threads in the shared cloud container, the first comparison took between ten and twelve minutes from an empty cache.
+`--cache verdicts.jsonl` reuses the stored verdicts and saves the proving. It checks no proof: a cached verdict is read as it stands. The cache is read only for the same prover file, `mate_moves.py` and jar, so a rebuilt jar or a changed checker does the proofs again. With two threads in the shared cloud container, the first comparison took between ten and fourteen minutes from an empty cache.

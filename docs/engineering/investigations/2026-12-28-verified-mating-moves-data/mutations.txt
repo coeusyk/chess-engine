@@ -47,13 +47,16 @@ block: line length at mate | test_wrong_lines_are_told_from_truncated_ones
 block: full line without mate | test_wrong_lines_are_told_from_truncated_ones
 block: mate 0 | test_mate_0_reported_in_a_position_that_is_not_checkmate_blocks
 claim: bound without a label | test_a_true_report_on_a_position_without_a_label_is_resolved
-block: false report | test_a_false_report_of_being_mated_blocks
-report: unresolved is not false | test_a_report_of_being_mated_is_unresolved_while_the_returned_move_is
-report: returned move of a mated report | test_a_report_of_being_mated_is_unresolved_while_the_returned_move_is
-report: bound after the returned move | test_a_false_report_of_being_mated_blocks
-report: sooner mate after the move is false | test_a_report_of_being_mated_is_held_to_the_returned_move
-report: unresolved after the move | test_a_report_of_being_mated_is_unresolved_while_the_returned_move_is
-block: false mated report | test_a_report_of_being_mated_is_unresolved_while_the_returned_move_is
+block: false report | test_an_unresolved_report_of_being_mated_is_unresolved_and_the_returned_moves_diagnostic_is_not
+report: unresolved is not false | test_an_unresolved_mate_report_exits_unresolved_and_is_not_a_defect
+report: returned move of a mated report | test_an_unresolved_report_of_being_mated_is_unresolved_and_the_returned_moves_diagnostic_is_not
+report: bound after the returned move | test_a_returned_move_mated_sooner_than_reported_is_listed_and_passes
+report: sooner mate after the move is listed | test_an_unresolved_report_of_being_mated_is_unresolved_and_the_returned_moves_diagnostic_is_not
+report: unresolved after the move is listed | test_an_unresolved_report_of_being_mated_is_unresolved_and_the_returned_moves_diagnostic_is_not
+report: a sooner mate is no false report | test_an_unresolved_report_of_being_mated_is_unresolved_and_the_returned_moves_diagnostic_is_not
+report: an unresolved diagnostic leaves the status | test_an_unresolved_report_of_being_mated_is_unresolved_and_the_returned_moves_diagnostic_is_not
+report: sooner mates printed | test_an_unresolved_report_of_being_mated_is_unresolved_and_the_returned_moves_diagnostic_is_not
+block: false mated report | test_an_unresolved_report_of_being_mated_is_unresolved_and_the_returned_moves_diagnostic_is_not
 distance: proof below refuted | test_a_proof_below_what_the_prover_refuted_for_the_position_is_refused
 distance: proofs of the moves | test_a_proof_below_what_the_prover_refuted_for_the_position_is_refused
 category: shortest needs proved distance | test_a_proved_move_is_shortest_longer_or_unresolved_by_the_proved_distance_of_the_position
@@ -73,7 +76,7 @@ judge: score from the mover | test_the_judge_is_given_the_position_after_the_mov
 judge: hash cleared each move | test_the_judge_is_given_the_position_after_the_move_and_a_cleared_hash_each_time
 exit: candidate finding | test_a_line_that_does_not_start_with_the_returned_move_blocks
 exit: undetermined | test_an_undetermined_primary_comparison_exits_unresolved
-exit: unresolved report | test_a_report_of_being_mated_is_unresolved_while_the_returned_move_is
+exit: unresolved report | test_an_unresolved_mate_report_exits_unresolved_and_is_not_a_defect
 exit: candidate jar refused | test_the_candidates_own_build_is_refused_as_the_prover
 exit: an error is no pass | test_the_candidates_own_build_is_refused_as_the_prover
 list: short mates | test_a_short_mate_is_listed_by_the_proved_distance_not_the_label
