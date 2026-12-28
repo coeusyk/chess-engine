@@ -14,7 +14,9 @@ For every position with a known mate, the move each build selected is put in one
                 Next to it: judged not winning (the tactical losses), and no mate proved, not judged (no --judge).
   unresolved    the prover's budget ran out, at the shortest distance or at a longer one. Never a success, never a
                 failure.
-and every reported mate, for either side, is checked against the move returned with it. A false one blocks.
+and every reported mate, for either side, is checked against the move returned with it. A false one blocks. A winning
+report is false when the returned move does not force mate within the announced distance. A report of being mated in k is
+false when some defence lasts longer than k, or when the returned move itself is mated in fewer than k.
 
 The exploration bound is the shortest distance plus EXPLORATION moves. It is set by cost. It is not a tolerance and not a
 threshold: a mate longer than it is not looked for.
@@ -36,10 +38,12 @@ Verdicts come from tools/MateProver.java, run on the move generator of the refer
 python-chess checks every proof tree (every reply, legality, checkmates, halfmove clock and repetition before every
 move, the game replayed) and decides every refutation again up to CROSS_CHECK moves. A refutation of a longer mate, and
 so a shortest distance above CROSS_CHECK + 1, rests on the prover and on the reference jar's move generator.
+A cache file is not checked again: its verdicts are read as they stand when they name the same prover, checker and jar.
+An independent repeat of a comparison runs without --cache.
 
 Exit status: 0 no blocking finding, 1 a blocking finding in the candidate (illegal move, false mate report, wrong line,
-line that does not start with the returned move), 2 no verdict (rows that do not match, or a check of the prover
-failed), 3 unresolved (a mate report of the candidate, or the primary comparison: rerun with a larger --budget).
+line that does not start with the returned move), 2 no verdict (rows that do not match or were searched at different
+node limits, or a check of the prover failed), 3 unresolved (a mate report of the candidate, or the primary comparison: rerun with a larger --budget).
 A net loss and a lost short mate do not change the status. The protocol says what follows from them.
 """
 
@@ -69,7 +73,8 @@ WINNING_CP = 200
 OTHER_THRESHOLDS = (100, 500)   # printed beside it, to show what the choice changes
 SHORT_MATE = 3
 SIGNIFICANCE = 0.01
-PROVER = Path(__file__).resolve().with_name("MateProver.java")
+CHECKER = Path(__file__).resolve()
+PROVER = CHECKER.with_name("MateProver.java")
 
 CATEGORIES = {
     "shortest": "1 shortest mating move selected",
@@ -219,7 +224,8 @@ class Prover:
         self.jar, self.budget, self.cache = Path(jar), budget, Path(cache) if cache else None
         if not self.jar.is_file():
             raise InvalidEvidence(f"no reference jar at {self.jar}")
-        self.version = f"{sha256(PROVER)[:16]}-{sha256(self.jar)[:16]}"
+        # This file is part of it: a verdict accepted by an older checker is not read by a corrected one.
+        self.version = "-".join(sha256(path)[:16] for path in (PROVER, CHECKER, self.jar))
         self.known: Dict[Query, Tuple[Verdict, int]] = {}
         if self.cache and self.cache.exists():
             for line in self.cache.read_text(encoding="utf-8").splitlines():
@@ -443,6 +449,9 @@ def compare(sides: Dict[str, Dict[Key, Dict[str, Any]]], ask, judge: Optional[Ca
         a, b = reference[key], candidate[key]
         if position(a) != position(b) or a.get("mate") != b.get("mate"):
             raise InvalidEvidence(f"the two files hold different positions for {key}")
+        if a.get("nodes_limit") != b.get("nodes_limit"):
+            raise InvalidEvidence(f"{key} was searched at a node limit of {a.get('nodes_limit')} for the reference and "
+                                  f"{b.get('nodes_limit')} for the candidate")
         if "bestmove" not in a:
             raise InvalidEvidence(f"the reference has no move for {key}: {a.get('error')}")
         if a.get("mate") and positions.setdefault(key[1], (*position(a), a["mate"])) != (*position(a), a["mate"]):
@@ -458,7 +467,7 @@ def compare(sides: Dict[str, Dict[Key, Dict[str, Any]]], ask, judge: Optional[Ca
     unresolved: Dict[str, List[Tuple[Key, str]]] = {side: [] for side in sides}
     truncated = {side: 0 for side in sides}
     moves: Dict[Tuple[str, Key], Query] = {}
-    claims: List[Tuple[str, Key, int, Query]] = []
+    claims: List[Tuple[str, Key, int, Query, Optional[Query]]] = []
 
     def name(key, row):
         return f"{key[0]} {key[1]} move {row.get('bestmove')} ({row['fen']})"
@@ -485,20 +494,28 @@ def compare(sides: Dict[str, Dict[Key, Dict[str, Any]]], ask, judge: Optional[Ca
             elif fault:
                 findings[side].append(("line", key, f"{name(key, row)}: reports mate {mate}, {fault}"))
             if mate > 0:
-                claims.append((side, key, mate, Query("move", fen, history, row["bestmove"], max(mate, bound))))
+                claims.append((side, key, mate, Query("move", fen, history, row["bestmove"], max(mate, bound)), None))
             elif mate < 0:
-                claims.append((side, key, mate, Query("mated", fen, history, "-", -mate)))
+                after = None        # does the opponent mate sooner than announced after the returned move?
+                if mate < -1 and row["bestmove"] not in ("0000", "(none)"):
+                    after = Query("any", fen, history + (row["bestmove"],), "-", -mate - 1)
+                claims.append((side, key, mate, Query("mated", fen, history, "-", -mate), after))
             elif not board_of(fen, history).is_checkmate():
                 findings[side].append(("report", key, f"{name(key, row)}: reports mate 0, the position is not mate"))
 
-    verdicts = ask(list(moves.values()) + [q for _, _, _, q in claims])
+    verdicts = ask(list(moves.values()) + [q for claim in claims for q in claim[3:] if q])
 
     # A false report: the announced distance is disproved. A positive one is about the returned move, whatever else the
-    # position holds. "I am mated in k" is about every move, so one defence that lasts longer disproves it.
-    for side, key, mate, query in claims:
+    # position holds. "I am mated in k" is about every move, so one defence that lasts longer disproves it. It is also
+    # about the returned move, so a mate in fewer than k after that move disproves it too.
+    for side, key, mate, query, after in claims:
         holds = verdicts[query].within(abs(mate))
+        sooner = verdicts[after].within(after.bound) if after else False
         text = f"{name(key, sides[side][key])}: reports mate {mate}"
-        if holds is None:
+        if sooner:
+            findings[side].append(("report", key, f"{text}, false (after the returned move the opponent mates in "
+                                                  f"{verdicts[after].proved})"))
+        elif holds is None or holds and sooner is None:
             unresolved[side].append((key, f"{text}, unresolved"))
         elif not holds:
             why = "a defence lasts longer"
@@ -557,7 +574,7 @@ def compare(sides: Dict[str, Dict[Key, Dict[str, Any]]], ask, judge: Optional[Ca
         entry["moves"] = {i: (sides["reference"][ev, i].get("bestmove"), sides["candidate"][ev, i].get("bestmove"))
                           for i in ids}
         # A mate of 3 or less that the reference reports or solves by a mating move and the candidate does not.
-        entry["short"] = []
+        entry["short"], entry["short_unresolved"] = [], []
         for i in ids:
             low, high = known[i]
             if (high if low == high else positions[i][2]) > SHORT_MATE:
@@ -566,6 +583,8 @@ def compare(sides: Dict[str, Dict[Key, Dict[str, Any]]], ask, judge: Optional[Ca
             solves = [bool(results[s][i][1] and results[s][i][1].proved) for s in ("reference", "candidate")]
             if reports[0] and not reports[1] or solves[0] and not solves[1]:
                 entry["short"].append(i)
+                if not solves[1] and results["candidate"][i][0].startswith("unresolved"):
+                    entry["short_unresolved"].append(i)
         reports = {side: {i for i in ids if (announced(sides[side][ev, i]) or 0) > 0} for side in sides}
         both = reports["reference"] & reports["candidate"]
         entry["reports"] = {
@@ -576,7 +595,8 @@ def compare(sides: Dict[str, Dict[Key, Dict[str, Any]]], ask, judge: Optional[Ca
         entry["both_report"] = len(both)
         evaluators[ev] = entry
     return {"positions": positions, "shortest": known, "evaluators": evaluators, "findings": findings,
-            "unresolved": unresolved, "truncated": truncated}
+            "unresolved": unresolved, "truncated": truncated,
+            "node_limits": list(dict.fromkeys(row.get("nodes_limit") for row in reference.values()))}
 
 
 def status(result: Dict[str, Any]) -> int:
@@ -604,6 +624,7 @@ def describe(result: Tuple[str, Optional[Verdict], Optional[Score]]) -> str:
 
 def show(result: Dict[str, Any], judge_identity: Optional[str]) -> None:
     positions, known = result["positions"], result["shortest"]
+    print(f"node limit of the rows: {', '.join(str(n or 'not recorded') for n in result['node_limits'])}")
     print(f"judge: {judge_identity or 'none'}")
     if judge_identity:
         print(f"  winning means a mate score or at least {WINNING_CP:+d} centipawns: an engine's evaluation, no proof")
@@ -660,8 +681,9 @@ def show(result: Dict[str, Any], judge_identity: Optional[str]) -> None:
         for i in e["short"]:
             fen, history, _ = positions[i]
             after = " moves " + " ".join(history) if history else ""
+            open_proof = " (the candidate's move is unresolved, not disproved)" if i in e["short_unresolved"] else ""
             print(f"  SHORT MATE the reference has and the candidate does not, search again on both builds and explain: "
-                  f"{i}: position fen {fen}{after} / go nodes 10000000")
+                  f"{i}: position fen {fen}{after} / go nodes 10000000{open_proof}")
         for word, category in (("tactical losses", "not_winning"), ("unresolved", "unresolved")):
             for side in sides:
                 ids = [i for i, r in results[side].items() if r[0].startswith(category)]

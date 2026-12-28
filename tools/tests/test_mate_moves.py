@@ -277,6 +277,64 @@ class Comparison(unittest.TestCase):
         with self.assertRaisesRegex(mm.InvalidEvidence, "two positions are called a"):
             compare(items, items, table())
 
+    def test_rows_searched_at_different_node_limits_are_refused_and_the_limit_is_printed(self):
+        ref = [dict(row("a", ALTERNATIVES, "f6d8", 1), nodes_limit=1000000)]
+        ask = table({"f6d8": YES})
+        for other in (10000000, None):
+            with self.assertRaisesRegex(mm.InvalidEvidence, f"node limit of 1000000 .* {other} for the candidate"):
+                compare(ref, [dict(ref[0], nodes_limit=other)], ask)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            mm.show(compare(ref, ref, ask), None)
+        self.assertIn("node limit of the rows: 1000000\n", out.getvalue())
+
+    def test_a_report_of_being_mated_is_unresolved_while_the_returned_move_is(self):
+        claim = [row("a", MATED, "b8c8", mate=-2)]
+        for after, expected in ((UNKNOWN, (3, 0, 1)), (NO, (0, 0, 0))):
+            result = compare(claim, claim, lambda queries: {q: after if q.kind == "any" else YES for q in queries})
+            self.assertEqual(expected, (mm.status(result), len(result["findings"]["candidate"]),
+                                        len(result["unresolved"]["candidate"])), after)
+
+    def test_a_short_mate_whose_candidate_proof_is_only_unresolved_is_marked(self):
+        ref = [row("open", ALTERNATIVES, "f6d8", 1), row("refuted", ROOK, "a1a8", 1)]
+        cand = [row("open", ALTERNATIVES, "f6f8", 1), row("refuted", ROOK, "g1f1", 1)]
+        result = compare(ref, cand, table({"f6d8": YES, "a1a8": YES, "f6f8": UNKNOWN}))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            mm.show(result, None)
+        lines = {line.split(": ")[1]: line for line in out.getvalue().splitlines() if "SHORT MATE" in line}
+        self.assertEqual({"open", "refuted"}, set(lines))
+        self.assertIn("unresolved, not disproved", lines["open"])
+        self.assertNotIn("unresolved", lines["refuted"])
+
+    def test_one_undetermined_evaluator_is_enough_to_exit_unresolved(self):
+        fens = [f"7k/8/5QK1/8/8/8/8/8 w - - 0 {n}" for n in range(1, 13)]
+        ref = [row(str(n), fen, "f6d8", 1, ev=ev) for n, fen in enumerate(fens) for ev in ("classical", "nnue")]
+        for open_one in ("classical", "nnue"):
+            cand = [dict(r, bestmove="f6f7", pv=["f6f7"]) if r["eval"] == open_one else r for r in ref]
+            self.assertEqual(3, mm.status(compare(ref, cand, table({"f6d8": YES, "f6f7": UNKNOWN}))), open_one)
+
+    def test_a_label_that_is_too_low_does_not_limit_what_is_looked_for(self):
+        """Labelled 1, the shortest mate is 3 and the candidate's move mates in 6: within 3 plus 4, beyond 1 plus 4."""
+        def ask(queries):
+            distance = {"any": 3, "f6d8": 3, "f6f8": 6}
+            return {q: (lambda d: mm.Verdict(d if q.bound >= d else 0, min(d - 1, q.bound)))(
+                distance["any" if q.kind == "any" else q.move]) for q in queries}
+        result = compare([row("a", ALTERNATIVES, "f6d8", 1)], [row("a", ALTERNATIVES, "f6f8", 1)], ask)
+        self.assertEqual((3, 3), result["shortest"]["a"])
+        self.assertEqual(("shortest", "longer"), (category(result, "reference", "a"), category(result, "candidate", "a")))
+
+    def test_a_proof_of_the_candidates_move_establishes_the_shortest_distance(self):
+        result = compare([row("a", ALTERNATIVES, "f6d8", 2)], [row("a", ALTERNATIVES, "f6f8", 2)],
+                         table({"f6d8": UNKNOWN, "f6f8": mm.Verdict(2, 1)}, shortest=mm.Verdict(0, 1)))
+        self.assertEqual((2, 2), result["shortest"]["a"])
+        self.assertEqual("shortest", category(result, "candidate", "a"))
+
+    def test_a_short_mate_is_listed_by_the_proved_distance_not_the_label(self):
+        result = compare([row("a", ALTERNATIVES, "f6d8", 5)], [row("a", ALTERNATIVES, "f6f8", 5)],
+                         table({"f6d8": mm.Verdict(2, 1)}, shortest=mm.Verdict(2, 1)))
+        self.assertEqual(["a"], result["evaluators"]["classical"]["short"])
+
     def test_every_changed_position_is_listed_and_the_others_are_not(self):
         ref = [row("same", ROOK, "a1a8", 1), row("longer", FIFTY.format(0), "g2g7", 1)]
         cand = [row("same", ROOK, "a1a8", 1), row("longer", FIFTY.format(0), "g2b7", 1)]
@@ -438,9 +496,36 @@ class IndependentChecks(unittest.TestCase):
         query = mm.Query("move", ALTERNATIVES, (), "g6h5", 1)
         with first.cache.open("a", encoding="utf-8") as cache:
             first._take(query, "0\t1\t10\t-\n", cache)
+        self.assertEqual(1, len(mm.Prover(first.jar, 100, first.cache).known))
+        original = mm.CHECKER
+        try:
+            mm.CHECKER = first.jar.with_name("other_checker.py")
+            mm.CHECKER.write_text("another checker", encoding="utf-8")
+            self.assertEqual({}, mm.Prover(first.jar, 100, first.cache).known)
+        finally:
+            mm.CHECKER = original
         first.jar.write_bytes(b"another jar")
         again = mm.Prover(first.jar, 100, first.cache)
         self.assertEqual({}, again.known)
+
+    def test_a_cached_verdict_belongs_to_its_game_history(self):
+        first = self.prover()
+        first.cache = first.jar.with_name("cache.jsonl")
+        plain = mm.Query("move", ALTERNATIVES, (), "g6h5", 1)
+        played = plain._replace(history=("g6h5", "h8h7"))
+        with first.cache.open("a", encoding="utf-8") as cache:
+            first._take(played, "0\t0\t100\t-\n", cache)
+        again = mm.Prover(first.jar, 100, first.cache)
+        asked = []
+
+        def run(queries):       # stands in for the Java run
+            asked.extend(queries)
+            again.known.update({q: (mm.Verdict(0, 0), 100) for q in queries})
+
+        again._run = run
+        with contextlib.redirect_stderr(io.StringIO()):
+            again.ask([plain, played])
+        self.assertEqual([plain], asked)
 
     def test_the_candidates_own_build_is_refused_as_the_prover(self):
         jar = self.prover().jar
@@ -566,6 +651,21 @@ class WithTheProver(unittest.TestCase):
         false = self.findings(row("a", MATED, "b8c8", mate=-1, pv=["b8c8"]))
         self.assertIn("reports mate -1, false (a defence lasts longer)", false[0])
         self.assertEqual([], self.findings(row("a", MATED, "b8c8", mate=-2, pv=["b8c8"])))
+
+    def test_a_report_of_being_mated_is_held_to_the_returned_move(self):
+        """b8c8 lasts two moves and b8a8 one: with b8a8 returned, "mate -2" is false although no defence lasts longer."""
+        for mate in (-2, -9):
+            false = self.findings(row("a", MATED, "b8a8", mate=mate))
+            self.assertEqual(1, len(false), mate)
+            self.assertIn(f"reports mate {mate}, false (after the returned move the opponent mates in 1)", false[0])
+        self.assertEqual([], self.findings(row("a", MATED, "b8c8", mate=-2)))
+
+    def test_the_game_of_a_row_reaches_the_report_check(self):
+        """e2f2 mates in 2 without the game behind BEFORE_SHUFFLE, and draws with it."""
+        false = self.findings(row("a", BEFORE_SHUFFLE, "e2f2", mate=2, moves=SHUFFLE))
+        self.assertEqual(1, len(false), false)
+        self.assertIn("reports mate 2, false", false[0])
+        self.assertEqual([], self.findings(row("a", NO_HISTORY, "e2f2", mate=2)))
 
     def test_a_search_that_runs_out_of_budget_decides_nothing(self):
         query = mm.Query("move", NO_MATE_IN_4, (), "c8b8", 5)
