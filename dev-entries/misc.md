@@ -789,7 +789,7 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Decisions Made:**
 
 - **The assertion mixed a correctness property with one search result.** A correction of #495 has to find the true mate and must not claim a mate that does not exist. That stays. In 8 nodes the recorded score claims a longer mate than the shortest, so it depended on which mating reply was tried first.
-- **The 42 nodes keep the exact comparison**, although order can still reach some of them (see Measurements). They are the only part of the class that notices a mate reported 2 plies too long below alpha.
+- **The 42 nodes keep the exact comparison**, although order can still reach some of them (see Measurements). In the internal check they were the only part of the class that noticed a mate 2 plies too long below alpha from a node that had searched its skipped moves. The same fault at every node is also noticed by `withTheVerificationOffEveryRecordedFalseClaimComesBack`.
 - **The candidate of #599 stays stopped by its preregistered rule.** This change was judged against the history of the test and not to let that candidate pass.
 
 **Broke / Fixed:** the record of 2026-12-25 said that all 50 nodes return their exact score. It is corrected there.
