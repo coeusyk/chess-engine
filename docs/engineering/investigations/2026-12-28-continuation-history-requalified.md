@@ -2,7 +2,7 @@
 
 Date: 2026-12-28. Candidate: commit `741f1e60` of `feat/continuation-history-22735a51` (PR #602). Baseline: develop `a417664c`, which contains late quiet pruning (#588).
 
-**Status: not qualified, under condition 3 of the [preregistration](2026-12-28-continuation-history-requalified-data/prereg.md).** Two mates in 3 meet it ([section](#the-stop-condition-that-is-met)). Parity, suites, context check and native timing pass, and there is no significant net loss of mates (Empyrean I is at -2 on both counts, p 0.87 and 0.69). The owner admitted the build to the gain match on 2026-12-28 as an explicit exception ([decision](#exception-for-the-gain-match)). The exception does not turn the qualification into a pass. The gain match was played on the same day and accepted H1 ([result](#result-of-the-gain-match)): 1,149 games, +21.8 Elo (7.1 to 36.6) with Empyrean I. No check with Classical has been played, and the build is not accepted for a merge. The sections up to the registration were written before the match.
+**Status: not qualified, under condition 3 of the [preregistration](2026-12-28-continuation-history-requalified-data/prereg.md).** Two mates in 3 meet it ([section](#the-stop-condition-that-is-met)). Parity, suites, context check and native timing pass, and there is no significant net loss of mates (Empyrean I is at -2 on both counts, p 0.87 and 0.69). The owner admitted the build to the gain match on 2026-12-28 as an explicit exception ([decision](#exception-for-the-gain-match)). The exception does not turn the qualification into a pass. The gain match was played on the same day and accepted H1 ([result](#result-of-the-gain-match)): 1,149 games, +21.8 Elo (7.1 to 36.6) with Empyrean I. The check with Classical is [registered](#registration-of-the-check-with-classical) and not played, and the build is not accepted for a merge. The sections up to the registration were written before the match.
 
 The first gain match of this rule (frozen build of `feat/continuation-history`) stays void. None of its games or numbers is used here, and its files are unchanged.
 
@@ -144,6 +144,30 @@ If develop takes another change of the engine before the start, the branch takes
 
 The match started at the second attempt. At the first one the start check refused the host, because another process had used 1.47 s of processor time in 60 s (limit 1.0). No game was started then, and the record of the refusal is kept. The second attempt was approved separately and used the same check with the same limits after two idle minutes.
 
-After the match the launcher's optional analysis of the PGN failed, because the match folder does not hold the module `pgn_pipeline`. The score, the test and the validator do not depend on it.
+What the result does not say: nothing was measured with Classical, the default evaluator. `mates-801`, the tactical regression on record, was found with Classical, and the match does not remove it.
 
-What the result does not say: nothing was measured with Classical, the default evaluator. `mates-801`, the tactical regression on record, was found with Classical, and the match does not remove it. The check with Classical at [-10, 0] needs its own seed, registration and approval, and a merge needs a decision of its own.
+The owner accepted this result on 2026-12-28.
+
+### Failed analysis after the match
+
+`tools/sprt.ps1` runs an optional analysis of the PGN after a valid run (`tools/sprt_pgn_pipeline.py`). It ended with `ModuleNotFoundError: No module named 'pgn_pipeline'`. The match folder was made from the files of `tools/` without its subfolders, and this module is one of them. The launcher treats the analysis as separate from the verdict and exits with 0. The game log, the PGN, the validator and the host samples were complete before it and do not use it, so the match stands and is not repeated. The folder is left as it is, and the same message is expected after the check with Classical.
+
+## Registration of the check with Classical
+
+**Authorized by the owner on 2026-12-28, before the first game.** It starts only when the other session on the machine is quiet, two further minutes have passed, and the owner has confirmed that the machine is free. The start is tried once. If the host check refuses, nothing is repeated without a new approval.
+
+Everything is as in the registration of the gain match, except:
+
+| Item | Value |
+|---|---|
+| Question | Does the rule lose strength with Classical? |
+| New and old | the same two jars, so that both tests judge one build. `EvalType=Classical` on both sides in place of the three network options |
+| Test | SPRT, elo0 = -10, elo1 = 0, alpha = beta = 0.05, bounds of the log likelihood ratio -2.944 and +2.944, at most 8,000 games |
+| Hypotheses | H0: the loss is 10 Elo. H1: there is no loss |
+| Openings | the same book, seed 20261247, which was in no branch, tag or match folder |
+| Prepared files | `arguments.json` `2491fcc41cc47c87`, `launch.ps1` `1bf89b06a2803472` (first 16 digits of SHA-256, copies in the data folder as `classical-arguments.json` and `classical-launch.ps1`). The arguments differ from those of the gain match in the evaluator options, the two bounds, the output path and the seed only |
+| H1 accepted | a loss of 10 is rejected in favour of no loss. It is not a proof of zero regression, and a small loss can pass |
+| H0 accepted | a consequential regression with Classical. No merge on this evidence, and any use with Empyrean I alone is a separate decision of the owner |
+| 8,000 games without a boundary | inconclusive, no merge on this evidence |
+
+No outcome merges the build. The exception to condition 3 stays an exception, `mates-801` stays an unresolved tactical regression, and the acceptance is a separate decision of the owner after the check.

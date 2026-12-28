@@ -902,3 +902,18 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** the start check refused the first attempt, because another process had used 1.47 s of processor time in 60 s (limit 1.0). No game was started. The second attempt was approved separately and passed the same check after two idle minutes. The optional PGN analysis of the launcher failed after the match for want of a module in the match folder, which touches neither the score nor the verdict.
 
 **Measurements:** 1,149 games, 346 wins, 274 losses, 529 draws, log likelihood ratio 2.97, +21.8 Elo (7.1 to 36.6). None of 85 host samples was disturbed, no loss on time, validator `COMPLETE_BOUNDARY`. Details: `docs/engineering/investigations/2026-12-28-continuation-history-requalified.md`.
+
+### [2026-12-28] Check of continuation history with Classical registered (PR #602)
+
+**Built:** the arguments and the launch script of the check, in the folder of the gain match. Nothing was played.
+
+**Decisions Made:**
+
+- **The owner accepts the gain result with Empyrean I and authorizes the check with Classical**, SPRT [-10, 0], seed 20261247, at most 8,000 games, with the same two jars. Only the evaluator options, the bounds, the output path and the seed differ from the gain match.
+- **The start is tried once**, after the other session is quiet, two further minutes have passed and the owner has confirmed that the machine is free. The host rules are unchanged.
+- **A pass does not merge the build.** The exception stays an exception, `mates-801` stays an unresolved tactical regression, and develop takes no engine change until the decision.
+- **The failed analysis after the gain match is recorded and not repaired in the match folder.** It is optional and separate from the verdict, and the valid match is not repeated.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none.
