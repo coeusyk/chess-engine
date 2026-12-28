@@ -1,0 +1,8 @@
+== base
+go infinite, stop -> bestmove a5b7 (no depth line)
+go ponder, stop -> bestmove a5b7 (no depth line)
+go movetime 1 -> bestmove a5b7 (no depth line)
+== fix
+go infinite, stop -> bestmove e4d5 (no depth line)
+go ponder, stop -> bestmove e4d5 (no depth line)
+go movetime 1 -> bestmove e4d5 (no depth line)
