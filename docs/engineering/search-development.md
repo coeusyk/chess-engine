@@ -37,7 +37,7 @@ For each position with a known mate, per evaluator, for reference and candidate:
 | 1. Shortest mating move selected | Proved to force mate in the shortest distance. That distance is proved too. Where it could not be established, the move is not counted here |
 | 2. Longer forced mating move selected | Proved to force mate in more moves than the shortest, with the distance |
 | 3. Winning move without a proven mate | No mate proved within the exploration bound, and winning according to the judge. Beside it: judged not winning (the tactical losses), or no mate proved and not judged |
-| 4. False mate announcement | A reported mate distance that is disproved for the returned move, for either side. A winning report is disproved when the returned move does not force mate within the distance. A report of being mated in k is disproved when some defence lasts longer than k, or when the returned move itself is mated in fewer than k. It comes on top of the move's category |
+| 4. False mate announcement | A reported mate that is disproved, by either build. A report of mate in k moves claims that the mate comes within k, so a winning report is false only when the returned move does not force mate within k, a report of being mated only when some legal defence is not mated within k, and a mate that comes sooner than k makes neither of them false. It comes on top of the move's category |
 | 5. Unresolved proof | The prover's budget ran out, at the shortest distance, at a longer bound, or for a report. Never a success and never a failure, with one reading that is not an exception to that: a move left unresolved at a longer bound is already proved not to be shortest and counts so in the primary comparison. It is never counted as a proved longer mate or as not mating |
 
 The **exploration bound** for longer mates is the shortest distance plus 4 moves. It is set by the prover's cost. It is not a tolerance and not a threshold. A longer mate lands in category 3.
@@ -59,6 +59,7 @@ Comparisons that also accept mates up to 1, 2, 3 or 4 moves longer than the shor
 | A mate report whose line is wrong, or whose first move is not the move returned | defect | As above |
 | A repetition or fifty-move error, from any source | defect | As above |
 | A mate report that stays unresolved | unresolved | Resolved with a larger budget before a match is proposed |
+| Mated sooner than reported: a build reports being mated in k and the returned move is mated in fewer than k | diagnostic | Listed with the position, the move, the reported distance and the proved one, for reference and candidate. A proof that stays unresolved is listed as unresolved. Neither changes the exit status. The report itself is judged as in category 4 |
 | A mate in 3 or less that the reference reports or solves by a mating move and the candidate does not. A candidate move whose proof is unresolved is listed too and marked so | regression to explain | Searched again at 10,000,000 nodes and explained before a match is proposed |
 | A significant net loss (p below 0.01) in the primary comparison | regression to explain | Lost positions searched again at 10,000,000 nodes and explained before a match is proposed |
 | Primary comparison undetermined | no verdict | Resolved first |
@@ -68,7 +69,7 @@ Comparisons that also accept mates up to 1, 2, 3 or 4 moves longer than the shor
 
 A different discovery depth or node count is never a reason to reject.
 
-The tool's exit status is 0 with no blocking finding, 1 with a blocking finding in the candidate, 3 when something is unresolved (a report, or the primary comparison) and 2 when there is no verdict at all (rows that do not match, or a failed check of the prover). A lost short mate or a significant net loss does not change the status.
+The tool's exit status is 0 with no blocking finding, 1 with a blocking finding in the candidate, 3 when something is unresolved (a report, or the primary comparison) and 2 when there is no verdict at all (rows that do not match, or a failed check of the prover). A lost short mate, a significant net loss or "mated sooner than reported" does not change the status.
 
 ### What the screen cannot see
 

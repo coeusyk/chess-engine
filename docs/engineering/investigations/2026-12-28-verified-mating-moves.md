@@ -39,7 +39,8 @@ The prover does not track repetition along the line it searches, only the game h
 
 The prover is one Java file. It takes its move generator from the reference jar, never from the candidate, and the tool refuses a candidate jar that is the reference jar.
 
-- A mate report is checked against the returned move. A winning report of mate in k is false when that move does not force mate within k. A report of being mated in k is false when some defence lasts longer than k, or when the returned move is itself mated in fewer than k. None of the row files used here holds a report of being mated, so that check is covered by the controls only.
+- Every mate report is checked, for reference and candidate. A report of mate in k moves claims that the mate comes within k, so a winning report is false only when the returned move does not force mate within k, a report of being mated only when some legal defence is not mated within k, and a mate that comes sooner than k makes neither of them false. A false report blocks, and a report that the budget does not decide leaves the run unresolved.
+- Where a build reports being mated in k and the returned move is mated in fewer than k, the case is listed as "mated sooner than reported", with the position, the move, the reported distance and the proved one. A proof that stays unresolved is listed as unresolved. Neither changes the exit status. An early mate alone does not make the report false: where every other defence is also mated within k, the report is true and loose. The rule that this screen replaces listed a longer mate proved first as selectivity, and the protocol still says that a different depth is never a reason to reject. The [mated window correction](https://github.com/coeusyk/chess-engine/pull/605) draws the same line between a false claim and a true loose one. None of the row files used here holds a report of being mated, so the check and the listing of these reports are covered by the controls only.
 - Both sides of a row must have been searched at the same node limit, or the run has no verdict.
 - Every proof comes with its tree. python-chess checks all of it: the set of defender replies at every node, the legality of each move, checkmate at every leaf, and the halfmove clock and repetition before every move with the game history replayed.
 - Every refutation is decided again by python-chess up to 3 moves. At 4 moves this costs too much for the screen (17 seconds a position on average over 7 positions here).
@@ -159,9 +160,9 @@ The two mirrored positions are lines 47 and 55 of `tactical/mate_2_3_50.epd`. Th
 
 One part is not covered by a mutation. The prover builds a proof tree from any proved move, not a shortest one, which costs far less. A line of such a tree could in principle pass a position a third time. python-chess would then reject the tree and the run would give no verdict, which fails safe. It did not happen in the 2,342 proofs of these runs.
 
-A review of the first version found four gaps. Each is closed, three of them with a control that fails against that version:
+A review of the first version raised four points. Three were gaps and are closed, two of them with a control that fails against that version. The first is now a diagnostic:
 
-- A report of being mated was checked over every defence only. In `1k6/8/1K6/8/8/8/8/7R b - - 0 1`, `b8a8` returned with mate -2 passed, although `h1h8` then mates at once.
+- A report of being mated was checked over every defence only. In `1k6/8/1K6/8/8/8/8/7R b - - 0 1`, `b8a8` returned with mate -2 passed without a word, although `h1h8` then mates at once. The report is true, so it still passes, and it is now listed as "mated sooner than reported". The controls hold this for mate -2 and -9, hold that `b8c8` with mate -2 is not listed, and hold that a report which some defence refutes still blocks.
 - The rewritten protocol no longer had the lost positions of a significant net loss searched again at 10,000,000 nodes. That was not intended and the rule is back. This one is a gap in the text and has no control.
 - Rows searched at different node limits were compared without a word.
 - A cache kept the verdicts of an older `mate_moves.py`.
@@ -176,7 +177,7 @@ While the tool was built, python-chess and the prover also agreed on 176 of 176 
 - "Winning" is Stockfish's evaluation.
 - Above 3 moves a refutation is not checked by a second implementation.
 - A mate beyond the exploration bound counts as no mate proved.
-- A mate report is checked for the returned move and the announced distance, and its line for legality and draws. A truncated line is a diagnostic.
+- A mate report is checked for the announced distance, and its line for legality and draws. A truncated line is a diagnostic.
 - Cached verdicts are not checked again. A cache file is taken at its word when it names the same prover file, checker file and jar.
 - The runs are at one node budget on one host. No strength, time or speed claim follows from them.
 - The shortest distance stayed open in 42 (Classical) and 41 (Empyrean I) of 1,050 positions with develop. A larger budget would settle more of them.

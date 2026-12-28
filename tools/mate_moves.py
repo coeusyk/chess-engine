@@ -14,9 +14,11 @@ For every position with a known mate, the move each build selected is put in one
                 Next to it: judged not winning (the tactical losses), and no mate proved, not judged (no --judge).
   unresolved    the prover's budget ran out, at the shortest distance or at a longer one. Never a success, never a
                 failure.
-and every reported mate, for either side, is checked against the move returned with it. A false one blocks. A winning
-report is false when the returned move does not force mate within the announced distance. A report of being mated in k is
-false when some defence lasts longer than k, or when the returned move itself is mated in fewer than k.
+and every reported mate, of either build, is checked. A report of mate in k moves claims that the mate comes within k,
+so a winning report is false only when the returned move does not force mate within k, a report of being mated only when
+some legal defence is not mated within k, and a mate that comes sooner than k makes neither of them false. A false report
+blocks. Where a build reports being mated in k and the returned move is mated in fewer than k, that is listed as "mated
+sooner than reported", with the proved distance or as unresolved, and changes no exit status.
 
 The exploration bound is the shortest distance plus EXPLORATION moves. It is set by cost. It is not a tolerance and not a
 threshold: a mate longer than it is not looked for.
@@ -44,7 +46,8 @@ An independent repeat of a comparison runs without --cache.
 Exit status: 0 no blocking finding, 1 a blocking finding in the candidate (illegal move, false mate report, wrong line,
 line that does not start with the returned move), 2 no verdict (rows that do not match or were searched at different
 node limits, or a check of the prover failed), 3 unresolved (a mate report of the candidate, or the primary comparison: rerun with a larger --budget).
-A net loss and a lost short mate do not change the status. The protocol says what follows from them.
+A net loss, a lost short mate and "mated sooner than reported" do not change the status. The protocol says what follows
+from them.
 """
 
 from __future__ import annotations
@@ -466,6 +469,7 @@ def compare(sides: Dict[str, Dict[Key, Dict[str, Any]]], ask, judge: Optional[Ca
     findings: Dict[str, List[Tuple[str, Key, str]]] = {side: [] for side in sides}
     unresolved: Dict[str, List[Tuple[Key, str]]] = {side: [] for side in sides}
     truncated = {side: 0 for side in sides}
+    sooner: Dict[str, List[Tuple[Key, str]]] = {side: [] for side in sides}     # a diagnostic, never part of the status
     moves: Dict[Tuple[str, Key], Query] = {}
     claims: List[Tuple[str, Key, int, Query, Optional[Query]]] = []
 
@@ -496,7 +500,7 @@ def compare(sides: Dict[str, Dict[Key, Dict[str, Any]]], ask, judge: Optional[Ca
             if mate > 0:
                 claims.append((side, key, mate, Query("move", fen, history, row["bestmove"], max(mate, bound)), None))
             elif mate < 0:
-                after = None        # does the opponent mate sooner than announced after the returned move?
+                after = None        # does the opponent mate in fewer than announced after the returned move?
                 if mate < -1 and row["bestmove"] not in ("0000", "(none)"):
                     after = Query("any", fen, history + (row["bestmove"],), "-", -mate - 1)
                 claims.append((side, key, mate, Query("mated", fen, history, "-", -mate), after))
@@ -505,17 +509,22 @@ def compare(sides: Dict[str, Dict[Key, Dict[str, Any]]], ask, judge: Optional[Ca
 
     verdicts = ask(list(moves.values()) + [q for claim in claims for q in claim[3:] if q])
 
-    # A false report: the announced distance is disproved. A positive one is about the returned move, whatever else the
-    # position holds. "I am mated in k" is about every move, so one defence that lasts longer disproves it. It is also
-    # about the returned move, so a mate in fewer than k after that move disproves it too.
+    # A report of mate in k moves claims that the mate comes within k, so a winning report is false only when the
+    # returned move does not force mate within k, a report of being mated only when some legal defence is not mated
+    # within k, and a mate that comes sooner than k makes neither of them false. A returned move that is mated in fewer
+    # than the reported k is listed beside that, proved or unresolved, and takes no part in the status.
     for side, key, mate, query, after in claims:
         holds = verdicts[query].within(abs(mate))
-        sooner = verdicts[after].within(after.bound) if after else False
         text = f"{name(key, sides[side][key])}: reports mate {mate}"
-        if sooner:
-            findings[side].append(("report", key, f"{text}, false (after the returned move the opponent mates in "
-                                                  f"{verdicts[after].proved})"))
-        elif holds is None or holds and sooner is None:
+        if after:
+            early = verdicts[after].within(after.bound)
+            if early:
+                sooner[side].append((key, f"{text}, after the returned move the opponent mates in "
+                                          f"{verdicts[after].proved}"))
+            elif early is None:
+                sooner[side].append((key, f"{text}, unresolved whether the opponent mates in fewer than {-mate} after "
+                                          "the returned move"))
+        if holds is None:
             unresolved[side].append((key, f"{text}, unresolved"))
         elif not holds:
             why = "a defence lasts longer"
@@ -595,7 +604,7 @@ def compare(sides: Dict[str, Dict[Key, Dict[str, Any]]], ask, judge: Optional[Ca
         entry["both_report"] = len(both)
         evaluators[ev] = entry
     return {"positions": positions, "shortest": known, "evaluators": evaluators, "findings": findings,
-            "unresolved": unresolved, "truncated": truncated,
+            "unresolved": unresolved, "truncated": truncated, "sooner": sooner,
             "node_limits": list(dict.fromkeys(row.get("nodes_limit") for row in reference.values()))}
 
 
@@ -717,6 +726,8 @@ def show(result: Dict[str, Any], judge_identity: Optional[str]) -> None:
             print(f"  {'BLOCKING' if side == 'candidate' else 'DEFECT IN THE REFERENCE'}: {text}")
         for _, text in result["unresolved"][side]:
             print(f"  UNRESOLVED MATE REPORT ({side}): {text}")
+        for _, text in result["sooner"][side]:
+            print(f"  MATED SOONER THAN REPORTED ({side}, diagnostic): {text}")
     print({0: "\nno blocking finding", 1: "\nBLOCKED by a finding in the candidate",
            3: "\nUNRESOLVED: settle it with a larger --budget before a match"}[status(result)])
 

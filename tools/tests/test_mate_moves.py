@@ -288,12 +288,31 @@ class Comparison(unittest.TestCase):
             mm.show(compare(ref, ref, ask), None)
         self.assertIn("node limit of the rows: 1000000\n", out.getvalue())
 
-    def test_a_report_of_being_mated_is_unresolved_while_the_returned_move_is(self):
+    def test_an_unresolved_report_of_being_mated_is_unresolved_and_the_returned_moves_diagnostic_is_not(self):
+        """The first proof is over every defence, the second whether the returned move is mated sooner than reported."""
         claim = [row("a", MATED, "b8c8", mate=-2)]
-        for after, expected in ((UNKNOWN, (3, 0, 1)), (NO, (0, 0, 0))):
-            result = compare(claim, claim, lambda queries: {q: after if q.kind == "any" else YES for q in queries})
+        proved, open_proof = mm.Verdict(1, 0), mm.Verdict(0, 0)
+        for every, after, expected, listed in ((proved, NO, (0, 0, 0), None),
+                                               (proved, proved, (0, 0, 0), "the opponent mates in 1"),
+                                               (proved, open_proof, (0, 0, 0), "unresolved whether the opponent mates"),
+                                               (open_proof, NO, (3, 0, 1), None),
+                                               (open_proof, proved, (3, 0, 1), "the opponent mates in 1"),
+                                               (NO, proved, (1, 1, 0), "the opponent mates in 1")):
+            verdicts = {"mated": every, "any": after}
+            result = compare(claim, claim, lambda queries: {q: verdicts[q.kind] for q in queries})
             self.assertEqual(expected, (mm.status(result), len(result["findings"]["candidate"]),
-                                        len(result["unresolved"]["candidate"])), after)
+                                        len(result["unresolved"]["candidate"])), (every, after))
+            for side in ("reference", "candidate"):
+                texts = [text for _, text in result["sooner"][side]]
+                self.assertEqual(0 if listed is None else 1, len(texts), (every, after))
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    mm.show(result, None)
+                if listed:
+                    self.assertIn(listed, texts[0])
+                    self.assertIn(f"MATED SOONER THAN REPORTED ({side}, diagnostic): {texts[0]}\n", out.getvalue())
+                else:
+                    self.assertNotIn("MATED SOONER", out.getvalue())
 
     def test_a_short_mate_whose_candidate_proof_is_only_unresolved_is_marked(self):
         ref = [row("open", ALTERNATIVES, "f6d8", 1), row("refuted", ROOK, "a1a8", 1)]
@@ -652,13 +671,18 @@ class WithTheProver(unittest.TestCase):
         self.assertIn("reports mate -1, false (a defence lasts longer)", false[0])
         self.assertEqual([], self.findings(row("a", MATED, "b8c8", mate=-2, pv=["b8c8"])))
 
-    def test_a_report_of_being_mated_is_held_to_the_returned_move(self):
-        """b8c8 lasts two moves and b8a8 one: with b8a8 returned, "mate -2" is false although no defence lasts longer."""
+    def test_a_returned_move_mated_sooner_than_reported_is_listed_and_passes(self):
+        """b8c8 lasts two moves and b8a8 one: with b8a8 returned, "mate -2" is true, since the mate comes within 2."""
         for mate in (-2, -9):
-            false = self.findings(row("a", MATED, "b8a8", mate=mate))
-            self.assertEqual(1, len(false), mate)
-            self.assertIn(f"reports mate {mate}, false (after the returned move the opponent mates in 1)", false[0])
-        self.assertEqual([], self.findings(row("a", MATED, "b8c8", mate=-2)))
+            result = self.run_on(row("a", MATED, "b8a8", mate=mate))
+            self.assertEqual((0, [], []), (mm.status(result), result["findings"]["candidate"],
+                                           result["unresolved"]["candidate"]), mate)
+            for side in ("reference", "candidate"):
+                self.assertEqual([(("classical", "a"), f"classical a move b8a8 ({MATED}): reports mate {mate}, after the "
+                                                       "returned move the opponent mates in 1")], result["sooner"][side])
+        result = self.run_on(row("a", MATED, "b8c8", mate=-2))
+        self.assertEqual((0, [], {"reference": [], "candidate": []}),
+                         (mm.status(result), result["findings"]["candidate"], result["sooner"]))
 
     def test_the_game_of_a_row_reaches_the_report_check(self):
         """e2f2 mates in 2 without the game behind BEFORE_SHUFFLE, and draws with it."""
@@ -693,12 +717,14 @@ class WithTheProver(unittest.TestCase):
         self.addCleanup(shutil.rmtree, temp)
         planted = {"good": row("a", ALTERNATIVES, "f6d8", 1, mate=1), "lost": row("a", ALTERNATIVES, "f6f7", 1),
                    "false": row("a", ALTERNATIVES, "g6h5", 1, mate=1),
-                   "deep": row("a", NO_MATE_IN_4, "c8b8", 5, mate=5), "deep-ref": row("a", NO_MATE_IN_4, "c8b8", 5)}
+                   "deep": row("a", NO_MATE_IN_4, "c8b8", 5, mate=5), "deep-ref": row("a", NO_MATE_IN_4, "c8b8", 5),
+                   "sooner": row("a", MATED, "b8a8", mate=-2)}
         for name, r in planted.items():
             (temp / f"{name}.jsonl").write_text(json.dumps(r) + "\n", encoding="utf-8")
         for reference, candidate, budget, code, text in (
                 ("good", "good", None, 0, "lost 0, gained 0"), ("good", "lost", None, 0, "SHORT MATE"),
-                ("good", "false", None, 1, "BLOCKING"), ("deep-ref", "deep", "100", 3, "UNRESOLVED MATE REPORT")):
+                ("good", "false", None, 1, "BLOCKING"), ("deep-ref", "deep", "100", 3, "UNRESOLVED MATE REPORT"),
+                ("sooner", "sooner", None, 0, "MATED SOONER THAN REPORTED (candidate, diagnostic)")):
             argv = [str(temp / f"{reference}.jsonl"), str(temp / f"{candidate}.jsonl"), "--reference-jar", str(self.jar)]
             out = io.StringIO()
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
