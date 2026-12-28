@@ -199,8 +199,9 @@ def ctx(k, n):
         out = engine.close()
         counts = json.loads(re.findall(r"lab diag (\[.*\])", out)[-1])
         with lock:
-            totals.append({"eval": ev, "what": what.split(":")[0], "positions": len(rows), "counts": counts})
-        print(f"done {ev} {what} {len(rows)} {counts}", flush=True)
+            totals.append({"eval": ev, "what": what.split(":")[0], "positions": len(rows), "counts": counts,
+                           "skips": json.loads(re.findall(r"lab skipdiag (\[.*\])", out)[-1])})
+        print(f"done {ev} {what} {len(rows)} {counts} {totals[-1]['skips']}", flush=True)
 
     parallel(jobs, run)
     json.dump(totals, open(OUT / f"ctx-{k}.json", "w"))
@@ -313,7 +314,8 @@ def screen(k, n):
         try:
             verdict[key] = proves(local.sf, board, move)
         except chess.engine.EngineTerminatedError:  # Stockfish 18 crashes on a board with more pieces than a game can have
-            engines.remove(local.sf)
+            with lock:
+                engines.remove(local.sf)
             local.sf = start(STOCKFISH)
             second = start("/usr/games/stockfish")
             verdict[key] = proves(second, board, move)

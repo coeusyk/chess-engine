@@ -55,9 +55,13 @@ else:
           "    private static int labBase;\n"
           "    // nodes checked, second passes, moves searched in a second pass, updates, updates in a second pass\n"
           "    private static final long[] LAB = new long[5];\n"
+          '    private static final boolean LAB_BREAK_TRIED = Boolean.getBoolean("lab.breaktried");\n'
+          "    // late quiets skipped, updates at nodes that skipped one\n"
+          "    private static final long[] LAB_SKIPS = new long[2];\n"
           "    static {\n"
           "        Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(\n"
-          '                "info string lab diag " + java.util.Arrays.toString(LAB))));\n'
+          '                "info string lab diag " + java.util.Arrays.toString(LAB)\n'
+          '                + "\\ninfo string lab skipdiag " + java.util.Arrays.toString(LAB_SKIPS))));\n'
           "    }\n\n"
           "    private void labCheck(Board board, int ply, int one, int two, String where) {\n"
           "        int size = board.shadowSize;\n"
@@ -83,7 +87,15 @@ else:
     patch(SEARCHER, "        int twoPliesBack = ply >= 2 ? lineKeys[ply - 2] : QuietHistory.NO_MOVE;\n",
           '        labCheck(board, ply, onePlyBack, twoPliesBack, "order");\n'
           "        LAB[0]++;\n"
-          "        boolean labUpdated = false;\n")
+          "        boolean labUpdated = false;\n"
+          "        int[] labSkipped = new int[256];\n"
+          "        int labSkippedCount = 0;\n")
+    # A quiet left out by late quiet pruning must not be in the list of tried quiets when a history is lowered.
+    # -Dlab.breaktried=true plants that defect.
+    patch(SEARCHER, "                lateQuietStaticSkips++;\n",
+          "                labSkipped[labSkippedCount++] = move;\n"
+          "                LAB_SKIPS[0]++;\n"
+          "                if (LAB_BREAK_TRIED && quietsTriedCount < MAX_QUIETS_TRACKED) quietsTriedAtPly[quietsTriedCount++] = move;\n")
     patch(SEARCHER, "                searchingSkipped = true;\n",
           '                labCheck(board, ply, onePlyBack, twoPliesBack, "second pass");\n'
           "                LAB[1]++;\n")
@@ -92,7 +104,11 @@ else:
           '                        labCheck(board, ply, onePlyBack, twoPliesBack, "update");\n'
           '                        if (labUpdated) labFail("two updates at one node, ply " + ply);\n'
           "                        labUpdated = true;\n"
+          "                        if (labSkippedCount > 0) LAB_SKIPS[1]++;\n"
           "                        for (int a = 0; a < quietsTriedCount; a++) {\n"
+          "                            for (int b = 0; b < labSkippedCount; b++) {\n"
+          "                                if (quietsTriedAtPly[a] == labSkipped[b]) labFail(\"skipped quiet penalised, ply \" + ply);\n"
+          "                            }\n"
           "                            if (quietsTriedAtPly[a] == move) labFail(\"cutoff move also penalised, ply \" + ply);\n"
           "                            for (int b = 0; b < a; b++) {\n"
           "                                if (quietsTriedAtPly[a] == quietsTriedAtPly[b]) {\n"
