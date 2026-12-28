@@ -359,13 +359,13 @@ The charge of a move is the time the clock loses for it. `c` is the part of the 
 
 ### What archived native runs say
 
-The two screens of #495 played 3,000 games at 5+0.05 on native Windows, six at a time, in Cute Chess 1.5.1. With 50 ms of increment develop and #603 give the same limits. [screen_charges.py](2026-12-28-no-increment-clock-limits-data/screen_charges.py) rebuilds both clocks from the times in the PGN files (output in [screen_charges.txt](2026-12-28-no-increment-clock-limits-data/screen_charges.txt)). Cute Chess starts a clock at base plus increment, 5,050 ms here; from 5,000 ms, 330 moves would have been charged more than the clock held.
+The two screens of #495 played 3,000 games at 5+0.05 on native Windows, six at a time, in Cute Chess 1.5.1. With 50 ms of increment develop and #603 give the same limits. [screen_charges.py](2026-12-28-no-increment-clock-limits-data/screen_charges.py) rebuilds both clocks from the times in the PGN files (output in [screen_charges.txt](2026-12-28-no-increment-clock-limits-data/screen_charges.txt)). Cute Chess starts a clock at base plus increment, 5,050 ms here; from 5,000 ms, 330 moves would have been charged more than the clock held. A rebuilt clock is not exact. A time from 100 ms on is printed to 10 ms, so the error adds up over a game and can reach tens of ms in either direction. The times of single moves below 100 ms are exact.
 
-* **At a 100 ms hard limit `c` was never above 5 ms.** 32,565 moves had that limit at every clock within 60 ms of the rebuilt one. 3,620 of them were charged 100 ms or more, and none more than 105 ms (all print as `0.10s`).
-* **No long stall on short clocks.** 12,151 moves were made with less than 160 ms rebuilt. None was charged 100 ms or more, and the longest took 84 ms.
+* **No move at a 100 ms hard limit was charged more than 105 ms.** 32,565 moves had that limit at every clock within 60 ms of the rebuilt one. The margin of 60 ms is a choice and not a bound on the rounding. 3,620 of them were charged 100 ms or more, and all of those print as `0.10s`. So a move that ran to that hard limit had `c` of at most 5 ms. A move that stopped earlier says nothing about `c`, and the files do not tell the two apart.
+* **No charge of 100 ms or more on short clocks.** 12,151 moves were made with less than 160 ms rebuilt, and the longest took 84 ms. At limits near 50 ms (below) that does not exclude a move some 30 ms over its limit.
 * **Little jitter.** No late move was more than 2 ms above the usual value of its side (9,424 moves of 213 sides).
-* **The level of `c` late in a game stays open.** At limits of 22 to 65 ms the estimate is 2.8 ms (Empyrean I, standard error 0.6) and 2.9 ms (Classical, 1.2). It is too low by an amount the files do not give. Cute Chess prints 100 to 105 ms as `0.10s` while 99 ms prints as `0.099s`, so every earlier move printed `0.10s` leaves the rebuilt clock high by 0 to 5 ms. With 7 to 8 such moves a side, the estimate may be low by up to about 19 ms.
-* **Nothing below a limit of 22 ms.** No clock in these games got short enough.
+* **The level of `c` late in a game stays open.** The estimate from the rebuilt clocks is 2.8 ms (Empyrean I, standard error 0.6) and 2.9 ms (Classical, 1.2). It is too low by an amount the files do not give. Cute Chess prints 100 to 105 ms as `0.10s` while 99 ms prints as `0.099s`, so every earlier move printed `0.10s` leaves the rebuilt clock high by 0 to 5 ms. With 7 to 8 such moves a side, the estimate may be low by up to about 19 ms.
+* **The late limits were about 50 ms, so the screens say nothing about short limits.** With 50 ms of increment a clock settles where a move is charged about 50 ms. In each of 213 sides the median charge of the late moves at the side's usual level is 50 to 59 ms. That figure is `limit + c` and comes from single times, so no rebuilt clock enters it. The rebuilt clocks go down to a hard limit of 22 ms, but they are off by tens of ms for some sides, and no claim here rests on that value.
 
 Four other records bear on short limits:
 
@@ -383,7 +383,7 @@ So no native run has timed a warm engine at a limit of 1 to 5 ms, and only the s
 [overhead_driver.py](2026-12-28-no-increment-clock-limits-data/overhead_driver.py) sends recorded positions to the packaged jar and times each answer from `go` to `bestmove`, in whole milliseconds. No engine move is applied and no game is played. Its positions are the 15 games of 400 plies or more in the Empyrean I screen ([overhead-positions.tsv](2026-12-28-no-increment-clock-limits-data/overhead-positions.tsv)), and each `position` command carries the whole move history. Six streams run at once, each with two engines that take turns (one thread, Hash 16, `ucinewgame` between games), and each engine makes 300 warm-up searches before anything is recorded. Both evaluators are run.
 
 * **Part A, fixed clocks.** 3,000 searches per evaluator at each of 600, 450, 300, 150, 80, 40 and 33 ms without increment, and at 400 ms with 50 ms increment as a control with a 100 ms hard limit. The clocks come in random order, on positions after move 80.
-* **Part B, falling clocks.** 24 replays at 10+0 and 18 at 60+0 of those games (the game counts of #601), with both clocks kept for up to 200 moves a side. It counts the sides that run out. It is skipped if part A already puts #603 out.
+* **Part B, falling clocks.** 24 replays at 10+0 and 18 at 60+0 of those games (the game counts of #601), with both clocks kept for up to 200 moves a side. It counts the sides that run out.
 * **Sample size.** 15,000 searches per evaluator fall at limits of 1/5 ms. With a standard deviation of 3 ms, an assumption, the standard error of their mean is 0.025 ms, and it stays below 0.1 ms at 10 ms. The outcomes below are milliseconds apart. If none of them is charged above some value, moves above it are rarer than 1 in 5,000 (at 95%), so a side's last 150 moves would meet one less than 3 times in 100.
 * **The driver's own cost.** It first times 2,000 answers of a stub engine that answers at once. The figure is reported and not subtracted.
 * **One known bias.** The engine runs with `-Dvex.time.diagnostics=true`, which reports the limits, the completed depth and the engine's own time. That line is written before `bestmove`, so it is inside the charge. It raises the charge by an unmeasured amount, which counts against #603.
@@ -397,35 +397,50 @@ python -I docs\engineering\investigations\2026-12-28-no-increment-clock-limits-d
 
 Native Windows, with nothing else running. The branch changes no code on top of #603, so the jar is the engine of #603. Expect about 25 minutes with the build. That comes from the limits and clocks and was not timed: per evaluator part A and the two warm-ups take about 2.5 minutes, and part B cannot search longer than the clocks it replays, about 7.5 minutes. The output folder gets `summary.txt` (host, hashes, tables and verdicts), `records.tsv` (every answer) and `replays.json`.
 
+### The smallest run that gives the cost
+
+`--overhead-only` runs part A at three settings and stops: 300 ms (limits 1/5), 33 ms (limits 1/1) and the control. The clocks of 450, 150, 80 and 40 ms give the same limits as 300 ms and add only sample, and 600 ms is reported and not used by the rule. With 3,000 searches per setting and the 3 ms of spread assumed above, the standard error of each of the two means at short limits is about 0.055 ms, against thresholds that are milliseconds apart. It gives `F` (from the one clock), `F1`, `c` and the share of unscored answers at those limits. It gives no verdict on #603, because it keeps no falling clock.
+
+This is the run to make first, and it is enough for the owner's question about the cost. Part B is only needed to say that #603 can pass, and the measurement of #601 would have to follow for criterion 3 in any case. If that measurement is rebuilt first, it can take the place of part B.
+
+```powershell
+python -I docs\engineering\investigations\2026-12-28-no-increment-clock-limits-data\overhead_driver.py --jar engine-uci\target\engine-uci-0.9.0.jar --out <new folder> --overhead-only
+```
+
+By the limits it is about a minute of searching per evaluator, and the build comes on top. Neither was timed on a qualified host.
+
 ### Decision rule, fixed before the run
 
 Per evaluator, over the answers with more than one legal move:
 
-* `F`: the mean charge at the five clocks with limits of 1/5 ms (450 to 40 ms).
+* `F`: the mean charge at the clocks with limits of 1/5 ms (450 to 40 ms; 300 ms alone with `--overhead-only`).
 * `F1`: the mean charge at 33 ms, where the limits are 1/1 ms.
 * `c`: the mean of charge minus 100 over the control answers charged 100 ms or more. With fewer than 100 such answers `c` counts as unknown, and an outcome stands only if it is the same at `c` = 0 and 5.
 
-For `c` up to 5 ms the study's model turns it into thresholds ([thresholds.txt](2026-12-28-no-increment-clock-limits-data/thresholds.txt), from `overhead_driver.py --thresholds`; nothing in it is measured). Charges are in ms. "Hard use" and "soft use" say which limit a move above the floors takes.
+For `c` up to 5 ms the study's model turns it into thresholds ([thresholds.txt](2026-12-28-no-increment-clock-limits-data/thresholds.txt), from `overhead_driver.py --thresholds`; nothing in it is measured). Charges are in ms. "Hard use" and "soft use" say which limit a move above the floors takes. Neither is a lower bound. The search can multiply the soft limit by 0.75 when its best move is stable, and a forced move or a found mate ends at once. So a high `F` alone does not show that #603 fails, and the replays of part B decide that. The bound in the last column charges a move above the floors 0.75 of its soft limit. It does not count the moves that end earlier still.
 
 | `c` | #603 plays 200 moves with `F` up to (hard use) | the same (soft use) | 1 ms wherever a floor acted plays 200 moves with `F1` up to | no rule can with `F1` from |
 |---|---|---|---|---|
-| 0 | 4.0 | 5.0 | 7.4 | 11 |
-| 1 | 3.9 | 4.7 | 7.4 | 11 |
-| 2 | 3.8 | 4.5 | 7.3 | 11 |
-| 3 | 3.7 | 4.3 | 7.3 | 11 |
-| 4 | 3.6 | 4.2 | 7.5 | 11 |
-| 5 | 3.6 | 4.1 | 7.4 | 11 |
+| 0 | 4.0 | 5.0 | 7.4 | 12 |
+| 1 | 3.9 | 4.7 | 7.4 | 12 |
+| 2 | 3.8 | 4.5 | 7.3 | 12 |
+| 3 | 3.7 | 4.3 | 7.3 | 12 |
+| 4 | 3.6 | 4.2 | 7.5 | 12 |
+| 5 | 3.6 | 4.1 | 7.4 | 12 |
 
 These are tighter than the average budget of 9.9 and 10.5 ms in [What is left when the floors begin](#what-is-left-when-the-floors-begin). That budget is for any rule at any limit; #603 itself spends 30 ms at 900 ms of clock and 10 ms at 600 ms before its limits reach 1/5.
 
 | Outcome | Condition |
 |---|---|
-| #603 as it is can pass | `F` is at most the soft use value and no side runs out in part B |
-| Only a rule with shorter limits can | #603 does not (`F` above that value, or a side runs out) and `F1` is at most the value of the 1 ms rule |
-| No rule can | #603 does not and `F1` is at least 11 ms: even with every move where an old floor acted at `F1` and every other at develop's soft limit plus `c`, the clock does not last |
-| Not settled | #603 does not and `F1` lies between the two |
+| #603 as it is can pass | no side runs out in part B and `F` is at most the soft use value |
+| Not settled for #603 | no side runs out in part B and `F` is above that value: the replays and the model disagree |
+| Only a rule with shorter limits can | a side runs out in part B and `F1` is at most the value of the 1 ms rule |
+| No rule can | a side runs out in part B and `F1` is at least 12 ms: with every move where an old floor acted at `F1` and every other at 0.75 of develop's soft limit plus `c`, the clock does not last |
+| #603 cannot, other rules not settled | a side runs out in part B and `F1` lies between the two |
 
-#603 counts as able to pass only if both evaluators say so. "Can pass" is not criterion 3. That asks for the measurement of #601 again, in which the engine plays its own moves on a simulated clock, with the results under lag, and the script of that measurement is not in the repository.
+#603 counts as able to pass only if both evaluators say so. All of these are about sides that play 200 moves. A game of the #601 measurement can end earlier, so a run of it can have no side out of time by chance, as one of the pull request's runs at 10+0 did. "Can pass" is not criterion 3. That asks for the measurement of #601 again, in which the engine plays its own moves on a simulated clock, with the results under lag, and the script of that measurement is not in the repository.
+
+With `--overhead-only` there is no verdict. `F`, `F1` and `c` are read against the table of thresholds. `F1` of 12 ms or more says that no rule can pass. `F` above the soft use value says that #603 is not expected to pass, which the replays or the measurement of #601 would have to confirm.
 
 ### Cute Chess and the driver
 
@@ -433,9 +448,9 @@ Both start and stop at the same points: Cute Chess starts its timer, writes `go`
 
 ### What the run gives for PR #608
 
-The fallback of #608 is reached when a search ends with no root move scored and there is more than one legal move. The run records that for every answer: the legal moves (from the positions file), whether an `info` line carried a score, and the completed depth. Part A gives the share at fixed clocks and part B along a falling clock. #608 changes which move is answered, not how often this happens, and how often depends on the limits. A #603 jar gives it under the limits of #603. Part A with a develop jar gives it under develop's, and the driver then prints no verdict.
+The fallback of #608 is reached when a search ends with no root move scored and there is more than one legal move. The run records that for every answer: the legal moves (from the positions file), whether an `info` line carried a score, and the completed depth. Part A gives the share at fixed clocks and part B, in the full run, along a falling clock. #608 changes which move is answered, not how often this happens, and how often depends on the limits. A #603 jar gives it under the limits of #603. Part A with a develop jar gives it under develop's, and the driver then prints no verdict.
 
-Existing data: in the two screens all 358,616 searched moves carry a score (the 1,468 moves without one were the only legal move), so at 5+0.05, with no limit below 22 ms, the fallback was not reached once.
+Existing data: in the two screens all 358,616 searched moves carry a score (the 1,468 moves without one were the only legal move), so the fallback was not reached in them, at late limits of about 50 ms. That is a count for these two matches and not for 5+0.05 in general. The record of PR #608 is where its exposure in all committed games is counted and where a validation workload is proposed. Nothing here replaces it.
 
 ## Two derivations, compared
 
@@ -452,14 +467,14 @@ The first derivation also had a model of typical use (a move takes 1.25 times it
 
 ## Not verified
 
-* No game was played, and no time measured for this work is reported. No native run has timed a warm engine at a limit below 22 ms, and the lag is a constant.
-* The run of [The cost of a move](#the-cost-of-a-move) has not been made. Its driver was checked with a stub engine and once with the packaged jar on a Linux cloud container, which is not a qualified host.
+* No game was played, and no time measured for this work is reported. No native run has timed a warm engine at a limit of a few milliseconds, and the lag is a constant.
+* The run of [The cost of a move](#the-cost-of-a-move) has not been made. Its driver was checked with a stub engine and with the packaged jar on a Linux cloud container, which is not a qualified host.
 * The pull request's game counts and answer counts were not repeated. Their driver is not in the repository.
 * The bench node counts of criterion 4 were not repeated.
-* The reserves exist only in the model. Neither their strength nor their behaviour in the engine is known. The stability scale, which changes soft limits during a search, is not modelled.
+* The reserves exist only in the model. Neither their strength nor their behaviour in the engine is known. The stability scale, which changes soft limits during a search, is not modelled in the tables. The bound of the decision rule for "no rule can" allows for its lowest value.
 * The poll rates are assumptions. The poll counts are from a cold table and the Classical evaluator only. The harness that counted them is not committed; it was run a second time with identical output.
 * A review of this document recomputed the bounds of sections E, F and O by a backward calculation over every clock, written separately, with the same results, and compared the models of develop and #603 with the compiled rule on a second grid of 4,342,536 limits each, with no difference. Neither program is committed.
-* [The cost of a move](#the-cost-of-a-move) and its programs were added after that review and have not been reviewed. The decision rule is pending external independent verification (Gemini Helium). Its rebuild of the clocks takes 1 ms for a move without a time in the PGN, which is a forced move.
+* [The cost of a move](#the-cost-of-a-move) and its programs were added after that review. A later review recounted the figures from the PGN files, recomputed the thresholds with separate code and corrected the late limits of the screens and the conditions of the rule. The decision rule is pending external independent verification (Gemini Helium). Its rebuild of the clocks takes 1 ms for a move without a time in the PGN, which is a forced move.
 * No independent external review was done.
 
 ## Reproduce

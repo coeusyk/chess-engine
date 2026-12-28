@@ -2,6 +2,7 @@
 """What a move is charged beyond its limit, at the clocks of a long game without an increment (#601, PR #603).
 
     python -I overhead_driver.py --jar engine-uci-0.9.0.jar --out run-1
+    python -I overhead_driver.py --jar engine-uci-0.9.0.jar --out run-1 --overhead-only      # F, F1 and c, no replay
     python -I overhead_driver.py --thresholds > thresholds.txt          # the decision rule in numbers, no engine
 
 Standard library only. It replays recorded positions with a game history and keeps no score: no engine move is applied
@@ -11,9 +12,10 @@ the "bestmove" line is read, in whole milliseconds. The engine runs with -Dvex.t
 limits it applied, the depth it completed and its own elapsed time. That line is written before "bestmove" and so is
 part of the charge.
 
-Part A sends fixed clocks and records every answer. Part B, run for an evaluator unless part A already rules #603 out,
-keeps both clocks of recorded games at 10+0 and 60+0 for up to 200 moves a side and counts the sides that run out. The
-decision rule is in verdict() and in the study. Only a run on native Windows is qualified.
+Part A sends fixed clocks and records every answer. Part B keeps both clocks of recorded games at 10+0 and 60+0 for up
+to 200 moves a side and counts the sides that run out. --overhead-only is the smallest run that gives the cost of a
+move: three of the clocks of part A, no part B and no verdict on #603. The decision rule is in verdict() and in the
+study. Only a run on native Windows is qualified.
 """
 import argparse
 import hashlib
@@ -34,6 +36,8 @@ LEVELS = [(600, 0), (450, 0), (300, 0), (150, 0), (80, 0), (40, 0), (33, 0), (40
 CONTROL = (400, 50)                  # 50/100 ms: the archived screens bound what Cute Chess charged at this hard limit
 FLOOR_CLOCKS = (450, 300, 150, 80, 40)                                                     # limits 1/5 ms under #603
 ONE_MS_CLOCK = 33                                                                          # limits 1/1 ms
+OVERHEAD_LEVELS = [(300, 0), (ONE_MS_CLOCK, 0), CONTROL]        # the other clocks of FLOOR_CLOCKS give the same limits
+LOWEST_SCALE = 0.75     # the search can multiply the soft limit by this (Searcher, stable best move)
 FIRST_PLY = 160                      # part A starts here, so every position is after move 80
 REPLAYS = [("10+0", 10_000, 24), ("60+0", 60_000, 18)]                                     # as many games as #601 ran
 WARM = [(1650, 150), (300, 150)]     # (clock, searches) per engine before anything is recorded
@@ -161,7 +165,7 @@ def part_a(job):
     config, stream = job
     games = read_positions(config["positions"])
     games = games[stream::config["streams"]] or games
-    schedule = LEVELS * math.ceil(config["per_clock"] / config["streams"])
+    schedule = config["levels"] * math.ceil(config["per_clock"] / config["streams"])
     random.Random(config["seed"] * 1000 + stream).shuffle(schedule)
     pair, rows, index, ply = start_pair(config, games), [], 0, FIRST_PLY
     for clock, inc in schedule:
@@ -245,9 +249,10 @@ def largest_floor_charge(rules, above, soft_use):
 
 
 def any_rule_plays(rules, base, cheapest, above):
-    """Upper bound over every rule that changes limits only where a floor of develop acted, the constraint of #601.
-    There a move costs the cheapest charge, elsewhere develop's soft limit plus above, all in whole ms. The reachable
-    clocks before a move are a set of single values plus every value from 0 to top."""
+    """Bound over every rule that changes limits only where a floor of develop acted, the constraint of #601. There a
+    move costs the cheapest charge, elsewhere LOWEST_SCALE times develop's soft limit plus above, all in whole ms. A move
+    that ends earlier still (forced, or a mate found) is not counted. The reachable clocks before a move are a set of
+    single values plus every value from 0 to top."""
     points, top = {base}, -1
     for played in range(rules.GAME):
         next_points, next_top = set(), -1
@@ -255,7 +260,7 @@ def any_rule_plays(rules, base, cheapest, above):
             if any(rules.floors_acted(clock, 0, played)):
                 next_top = max(next_top, clock - cheapest)
             else:
-                left = clock - rules.develop(clock, 0, played)[rules.SOFT] - above
+                left = clock - int(rules.develop(clock, 0, played)[rules.SOFT] * LOWEST_SCALE) - above
                 if left >= 0:
                     next_points.add(left)
         points, top = next_points, next_top
@@ -287,25 +292,28 @@ def shorter_limits(rules, one_ms_charge, above):
 
 def verdict(rules, floor_charge, one_charge, above, low, high, results):
     """The decision rule, fixed before any native number exists. Returns the outcome and why."""
+    if not results:
+        return "open", "no replay was run"
     lost = [r for r in results if any(r["out"])]
-    if floor_charge <= high and results and not lost:
-        return "#603 as it is can pass", "F is %.1f ms or less and no side ran out in any replay" % high
-    if floor_charge <= high and not results:
-        return "open", "part A does not rule #603 out and part B was not run"
-    reason = "F is above %.1f ms" % high if floor_charge > high else "a side ran out in a replay"
+    if not lost:
+        if floor_charge <= high:
+            return "#603 as it is can pass", "F is %.1f ms or less and no side ran out in any replay" % high
+        # The model charges a move above the floors its soft limit at least, and the engine can stop earlier.
+        return "not settled for #603", "no side ran out in any replay but F is above %.1f ms" % high
+    reason = "a side ran out in a replay"
     text = {"can": "only a rule with shorter limits can (1 ms wherever a floor acted plays 200 moves at these charges)",
             "none": "no rule that keeps the constraints of #601 can",
             "not settled": "#603 cannot, and this run does not settle whether another rule can"}
     return text[shorter_limits(rules, one_charge, above)], reason
 
 
-def summarise(rules, rows, results):
+def summarise(rules, rows, results, levels):
     out = []
     a = [r for r in rows if r[AT["part"]] == "A"]
     out.append("Part A. Charge in ms by clock. Limits as the engine reported them.")
     out.append("clock inc soft hard     n  mean   p50   p99   max  >hard+50  forced  no depth  unscored")
     foreign = []
-    for level in LEVELS:
+    for level in levels:
         chosen = [r for r in a if (r[AT["clock"]], r[AT["inc"]]) == level]
         searched = [r for r in chosen if r[AT["legal"]] > 1]
         limits = [(r[AT["soft"]], r[AT["hard"]]) for r in searched]
@@ -344,6 +352,8 @@ def summarise(rules, rows, results):
                        % (name, sum(any(r["out"]) for r in these), len(these), sorted(sides)))
     if foreign:
         out.append("The limits are not those of #603 at %s: no verdict." % foreign)
+    elif not results:
+        out.append("No verdict: no replay was run (--overhead-only). See thresholds.txt for what F, F1 and c allow.")
     else:
         found = [verdict(rules, floor_charge, one_charge, above, low, high, results)]
         if len(cut) < 100:                          # c unknown: an outcome stands only if it holds for any c
@@ -360,6 +370,9 @@ def thresholds(rules):
     """The charges at which the outcomes of verdict() change. Computed from the model, nothing is measured."""
     print("Charge per move in ms. c is the charge beyond a hard limit of 100 ms, F the mean charge at limits of 1/5 ms,")
     print("F1 at 1/1 ms. #603 is checked at 10+0 and 60+0 over 200 moves.")
+    print("A move above the floors costs its hard or soft limit plus c. The last column charges it %.2f of its soft limit,"
+          % LOWEST_SCALE)
+    print("the lowest the stability scale allows.")
     print("c   #603 plays 200: F up to      1 ms rule plays 200   no rule can:")
     print("    hard use    soft use         F1 up to              F1 from")
     for c in range(6):
@@ -408,6 +421,7 @@ def main():
     parser.add_argument("--replays", type=int, default=None, help="override the number of replays per control")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--classical-only", action="store_true", help="for a jar without the network")
+    parser.add_argument("--overhead-only", action="store_true", help="three clocks of part A only, no part B")
     parser.add_argument("--thresholds", action="store_true", help="print the decision rule in numbers and stop")
     parser.add_argument("--stub-engine", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -437,27 +451,27 @@ def main():
     options = [("Threads", 1), ("Hash", 16), ("PawnHashSize", 1), ("MultiPV", 1), ("Contempt", 0),
                ("OwnBook", "false"), ("SyzygyOnline", "false")]
     rules, all_results = load_rules(), {}
+    levels = OVERHEAD_LEVELS if args.overhead_only else LEVELS
     pool = multiprocessing.get_context("spawn").Pool(args.streams)
     with open(os.path.join(args.out, "records.tsv"), "w", encoding="utf-8", newline="\n") as records:
         records.write("\t".join(FIELDS) + "\n")
         for name, extra in evaluators:
             config = {"evaluator": name, "command": command, "options": options + extra, "positions": args.positions,
-                      "streams": args.streams, "per_clock": args.per_clock, "seed": args.seed,
+                      "streams": args.streams, "per_clock": args.per_clock, "seed": args.seed, "levels": levels,
                       "warm": [(clock, min(count, args.warm)) for clock, count in WARM],
                       "replays": [(n, b, args.replays or count) for n, b, count in REPLAYS]}
             jobs = [(config, stream) for stream in range(args.streams)]
             began = time.monotonic()
             rows = [row for part in pool.map(part_a, jobs, chunksize=1) for row in part]
-            floor, _, cut = figures(rows)
             results = []
-            if mean(floor) <= largest_floor_charge(rules, mean(cut), True):
+            if not args.overhead_only:
                 for more, found in pool.map(part_b, jobs, chunksize=1):
                     rows += more
                     results += found
             records.writelines("\t".join(str(v) for v in row) + "\n" for row in rows)
             all_results[name] = results
             out.append("\n== %s (%.0f s)" % (name, time.monotonic() - began))
-            out += summarise(rules, rows, results)
+            out += summarise(rules, rows, results, levels)
     pool.close()
     pool.join()
     with open(os.path.join(args.out, "replays.json"), "w", encoding="utf-8") as handle:

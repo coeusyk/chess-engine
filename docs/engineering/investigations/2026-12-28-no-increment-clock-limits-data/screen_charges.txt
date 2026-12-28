@@ -5,13 +5,14 @@ pgn sha256 8779dab321c443ae8e1e0b6f2893b6c74a05c32033b439a02143cd67583baec6
 games 1000, moves 120026, moves without a timed comment 517
 clock starting at 5000 ms: moves charged more than the clock rebuilt for them: 73
 clock starting at 5050 ms: moves charged more than the clock rebuilt for them: 0
-smallest hard limit at a rebuilt clock: 22 ms
+smallest hard limit at a rebuilt clock: 22 ms (an artefact of rounding if the line on late moves says so)
 hard limit 100 ms at every clock within 60 ms of the rebuilt one: 10367 moves
   charged 100 ms or more: 1301; of these printed above 0.10s (106 ms or more): 0
 rebuilt clock below 160 ms: 2301 moves, charged 100 ms or more: 0, largest: 83
 sides with 20 or more such moves after their last move of 100 ms: 43, moves 1665
   charge minus (clock - 30) / 2, centre of each side's cluster: mean 2.93 ms, standard error 1.22, median 1.0, quartiles -2.0 and 9.0, sd 8.00
   moves against their own side's centre: within 1 ms 58.9%, more than 2 ms below 39.7%, more than 2 ms above 0, largest 1.0 ms above
+  late moves of a side, the charge of those within 1 ms of the centre, median per side: 50 to 58 ms (limit + c, from single times, no rebuilt clock)
   moves printed 0.10s by those sides, mean per side: 7.19, so the figure above is low by 0 to 18.0 ms
 
 == Empyrean I screen
@@ -19,11 +20,12 @@ pgn sha256 eb0a80c3b1d2f1279782eb71aedd74aa04f0c93de774eb4fa5ca45984d7b562c
 games 2000, moves 240058, moves without a timed comment 951
 clock starting at 5000 ms: moves charged more than the clock rebuilt for them: 257
 clock starting at 5050 ms: moves charged more than the clock rebuilt for them: 0
-smallest hard limit at a rebuilt clock: 22 ms
+smallest hard limit at a rebuilt clock: 22 ms (an artefact of rounding if the line on late moves says so)
 hard limit 100 ms at every clock within 60 ms of the rebuilt one: 22198 moves
   charged 100 ms or more: 2319; of these printed above 0.10s (106 ms or more): 0
 rebuilt clock below 160 ms: 9850 moves, charged 100 ms or more: 0, largest: 84
 sides with 20 or more such moves after their last move of 100 ms: 170, moves 7759
   charge minus (clock - 30) / 2, centre of each side's cluster: mean 2.79 ms, standard error 0.60, median 2.5, quartiles -4.0 and 9.0, sd 7.84
   moves against their own side's centre: within 1 ms 60.5%, more than 2 ms below 37.8%, more than 2 ms above 0, largest 2.0 ms above
+  late moves of a side, the charge of those within 1 ms of the centre, median per side: 50 to 59 ms (limit + c, from single times, no rebuilt clock)
   moves printed 0.10s by those sides, mean per side: 7.66, so the figure above is low by 0 to 19.2 ms

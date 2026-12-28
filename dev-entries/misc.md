@@ -731,6 +731,8 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 - **No Cute Chess run.** The verdict rests on a driver's charge, as the measurement of #601 does. A control level at a 100 ms hard limit is compared with what the archived screens show of Cute Chess.
 - **The engine's diagnostic line is read** (`-Dvex.time.diagnostics=true`), so the completed depth and the limits are the engine's own. The line is inside the charge, which counts against #603.
 - **The outcomes and their thresholds are fixed before any native number**, in `verdict()` of the driver and in `thresholds.txt`.
+- **The replays decide whether #603 fails, not the model.** A first version skipped part B and answered "cannot" when `F` was above the soft use value (4.1 to 5.0 ms). The model charges a move above the floors at least its soft limit, and the search can stop at 0.75 of it. With 0.75 of it the value is higher. The bound for "no rule can" now uses 0.75 too and moved from 11 to 12 ms.
+- **The smallest run is `--overhead-only`**: three clocks of part A, about the cost and nothing else. The other floor clocks give the same limits, and part B only serves the verdict that #603 can pass.
 
 **Broke / Fixed:**
 
@@ -739,5 +741,5 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 
 **Measurements:**
 
-- Archived native runs (Cute Chess 1.5.1, 5+0.05, six games at a time): 3,620 of 32,565 moves at a 100 ms hard limit were charged 100 ms or more, none above 105 ms. None of 12,151 moves below 160 ms of clock was charged 100 ms or more. At limits of 22 to 65 ms late in a game the estimate of the charge beyond the limit is 2.8 and 2.9 ms and too low by an unknown amount of up to about 19 ms. None of 358,616 searched moves lacks a score.
-- The driver was run with a stub engine and once with the packaged jar on a Linux cloud container, as a check that it works. No time from that run is recorded. In a replay of one recorded game the limits the engine reported matched the model of #603 in all 281 searched moves.
+- Archived native runs (Cute Chess 1.5.1, 5+0.05, six games at a time): 3,620 of 32,565 moves at a 100 ms hard limit were charged 100 ms or more, none above 105 ms. None of 12,151 moves below 160 ms of rebuilt clock was charged 100 ms or more. The estimate of the charge beyond the limit late in a game is 2.8 and 2.9 ms and too low by an unknown amount of up to about 19 ms. The late limits were about 50 ms: in 213 sides the median charge at the usual level of the side is 50 to 59 ms. A first version of the section named 22 to 65 ms from the rebuilt clocks, which are off by tens of ms for some sides. None of 358,616 searched moves lacks a score.
+- The driver was run with a stub engine and with the packaged jar on a Linux cloud container, as a check that it works, in both modes. No time from those runs is recorded. In a replay of one recorded game the limits the engine reported matched the model of #603 in all 281 searched moves.

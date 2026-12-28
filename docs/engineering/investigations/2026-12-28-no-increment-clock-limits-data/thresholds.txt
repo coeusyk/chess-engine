@@ -1,10 +1,12 @@
 Charge per move in ms. c is the charge beyond a hard limit of 100 ms, F the mean charge at limits of 1/5 ms,
 F1 at 1/1 ms. #603 is checked at 10+0 and 60+0 over 200 moves.
+A move above the floors costs its hard or soft limit plus c. The last column charges it 0.75 of its soft limit,
+the lowest the stability scale allows.
 c   #603 plays 200: F up to      1 ms rule plays 200   no rule can:
     hard use    soft use         F1 up to              F1 from
-0        4.0         5.0              7.4                   11
-1        3.9         4.7              7.4                   11
-2        3.8         4.5              7.3                   11
-3        3.7         4.3              7.3                   11
-4        3.6         4.2              7.5                   11
-5        3.6         4.1              7.4                   11
+0        4.0         5.0              7.4                   12
+1        3.9         4.7              7.4                   12
+2        3.8         4.5              7.3                   12
+3        3.7         4.3              7.3                   12
+4        3.6         4.2              7.5                   12
+5        3.6         4.1              7.4                   12

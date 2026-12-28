@@ -12,7 +12,8 @@ starts a clock at base plus increment (TimeControl::initialize), so 5+0.05 start
 
 "0.10s" is therefore one-sided: it stands for 100 to 105 ms, because 99 ms prints as "0.099s". A clock rebuilt from
 the printed times is left high by 0 to 5 ms for every earlier move of that side printed so. Other two-decimal values
-round both ways.
+round both ways, so the clock rebuilt for one side can be off by tens of ms in either direction. The times of single
+moves below 100 ms are exact.
 """
 import collections
 import gzip
@@ -92,13 +93,13 @@ def report(name, path, rules):
         over = sum(1 for g in games for _, _, clock, t in clocks(g, start) if t is not None and t > clock)
         print("clock starting at %d ms: moves charged more than the clock rebuilt for them: %d" % (start, over))
 
-    fixed, short, tails, one_sided, limits = [], [], [], [], []
+    fixed, short, tails, times, one_sided, limits = [], [], [], [], [], []
     for game in games:
         rows = clocks(game, BASE + INC)
         for side in (0, 1):
             own = [(played, clock, t) for s, played, clock, t in rows if s == side]
             last_long = max((i for i, (_, _, t) in enumerate(own) if t is not None and t >= 100), default=-1)
-            tail = []
+            tail, charged = [], []
             for i, (played, clock, t) in enumerate(own):
                 if t is None:
                     continue
@@ -109,12 +110,15 @@ def report(name, path, rules):
                     short.append(t)
                     if i > last_long:
                         tail.append(t - (int(clock) - rules.OVERHEAD) // 2)
+                        charged.append(t)
             if len(tail) >= 20:
                 tails.append(tail)
+                times.append(charged)
                 one_sided.append(sum(t == 100 for _, _, t in own))
 
     cut = [t for t in fixed if t >= 100]
-    print("smallest hard limit at a rebuilt clock: %d ms" % min(limits))
+    print("smallest hard limit at a rebuilt clock: %d ms (an artefact of rounding if the line on late moves says so)"
+          % min(limits))
     print("hard limit 100 ms at every clock within 60 ms of the rebuilt one: %d moves" % len(fixed))
     print("  charged 100 ms or more: %d; of these printed above 0.10s (106 ms or more): %d"
           % (len(cut), sum(1 for t in cut if t > 100)))
@@ -132,6 +136,10 @@ def report(name, path, rules):
           "more than 2 ms above %d, largest %.1f ms above"
           % (100.0 * sum(abs(v) <= 1 for v in spread) / len(spread),
              100.0 * sum(v < -2 for v in spread) / len(spread), sum(v > 2 for v in spread), max(spread)))
+    usual = sorted(statistics.median(t for t, v in zip(charged, tail) if abs(v - centre) <= 1)
+                   for charged, tail, centre in zip(times, tails, centres))
+    print("  late moves of a side, the charge of those within 1 ms of the centre, median per side: %.0f to %.0f ms"
+          " (limit + c, from single times, no rebuilt clock)" % (usual[0], usual[-1]))
     print("  moves printed 0.10s by those sides, mean per side: %.2f, so the figure above is low by 0 to %.1f ms"
           % (statistics.mean(one_sided), 2.5 * statistics.mean(one_sided)))
 
