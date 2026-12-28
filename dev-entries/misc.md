@@ -831,3 +831,17 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Broke / Fixed:** the first registered sample (commit `7730c0e3`, never published) claimed to hold no position examined before, and that was false. It excluded only this record, the clock study and uncommitted work. A review found positions of earlier studies in it before anything ran. 94 of its 1,400 positions are excluded by the complete rule.
 
 **Measurements:** none of the study. No build answered and no judge scored a position of either draw.
+
+**Added 2026-12-28, the position study ran and passed its frozen rule.**
+
+**Built:** the result document, and beside the frozen files the rows of the run, its output and manifest, their checksums and `recompute.py`, which rebuilds `result.txt` from the rows with the frozen `study.py`. No frozen file changed and nothing in the engine changed.
+
+**Decisions Made:**
+
+- **The rows are kept, not only the output**, as one compressed archive, so that every figure can be recomputed without a jar or the judge. One line of the run manifest was removed, the JVM's message about `JAVA_TOOL_OPTIONS` with system paths and proxy settings, and the last line of the run log, which named the output directory.
+- **The verdict is stated with what it does not cover.** It gives no Elo and no frequency, says nothing about time losses, does not satisfy the testing policy and was not measured on develop `fc9ab02f`. The class of the change and any match stay the owner's decision.
+- **The first registered sample stays on record** as replaced before any run.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** the study ran once, on the container, on 1,400 positions from 1,400 games, with Stockfish 17.1 at 1,000,000 nodes a move. PASS in 4 of 4 cells (two evaluators, 2,000 and 50,000 nodes for the earlier search). Mean paired difference 109.96 to 157.67 cp, one sided 95 percent lower bounds 93.69 to 141.73 cp. Answers losing 300 cp or more: 25.00 percent for develop and 5.36 to 11.57 percent for the change. The change's move scores worse than develop's in 182 to 224 positions of a cell, 300 cp or more worse in 37 to 72 (2.64 to 5.14 percent). Severe improvements: 261 to 311. At 4,000,000 nodes 28 of 37, 34 of 45, 55 of 66 and 57 of 72 severe regressions stay severe. Where the table held no root move (219 to 526 positions) the mean is 34.38 to 58.07 cp, with lower bounds 5.59 to 32.90. No `go nodes 1` search printed a score, no answer was illegal, and 0 of 11,200 probe rows differ. Details: `docs/engineering/investigations/2026-12-28-unscored-root-fallback-study-result.md`.

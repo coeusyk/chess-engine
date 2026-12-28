@@ -65,3 +65,5 @@ None of this is a criterion. Nothing here was timed, and no game was played.
 ## Position study (frozen 2026-12-28, not run when committed)
 
 Preregistration: [2026-12-28-unscored-root-fallback-study.md](../2026-12-28-unscored-root-fallback-study.md). Scripts, sample and their checksums are in `study/`, with its own `SHA256SUMS`. `SHA256SUMS` here does not list them.
+
+Run later on 2026-12-28, verdict PASS: [result](../2026-12-28-unscored-root-fallback-study-result.md). Its rows, output, manifest, checksums and `recompute.py`, which rebuilds the output from the rows with `study/study.py`, are in `study-result/`, with its own `SHA256SUMS`. `SHA256SUMS` here does not list them either.
