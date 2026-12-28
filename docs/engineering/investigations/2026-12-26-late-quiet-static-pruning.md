@@ -277,7 +277,7 @@ While the match ran, develop took #595, which changes the handling of a malforme
 
 ## Proposed check with Classical
 
-**Not authorized. No game was played.** The protocol asks for it before any merge, because the rule reads the static value and the two evaluators do not share a scale of errors.
+**Authorized on 2026-12-28 as registered here, before the first game.** The protocol asks for it before any merge, because the rule reads the static value and the two evaluators do not share a scale of errors.
 
 Everything is as in the registration above, except:
 
@@ -296,7 +296,7 @@ Before a merge the branch takes develop as it is then, and parity with the key o
 
 ## Open
 
-- The check with Classical is not authorized.
+- The check with Classical is authorized and has no result yet.
 - Whether the rule and the other search candidates add up is unknown. Each was measured against develop alone.
 
 The raw outputs of the screen and of the node-limit runs, and the scripts, are kept outside the repository. These come from files that are not in the data folder: the margin audit table (the review's audit records), the geometric means of the per position call ratios, the node-limit table, the depth probe of E5 and the static values of `mates-287` and `mates-354`.
