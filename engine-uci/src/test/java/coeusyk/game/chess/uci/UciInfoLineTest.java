@@ -114,8 +114,9 @@ class UciInfoLineTest {
     }
 
     /**
-     * A cut of the study behind FailHighAnswerTest: b4f8 fails high at depth 4 and the budget cuts the next pass. A bound
-     * decides the move on the clock only, so a node limit plays and reports the last completed depth.
+     * The plain Classical cut of FailHighAnswerTest: b4d2 fails high at depth 4 and the budget cuts the next pass. A bound
+     * decides the move on the clock only, so a node limit plays and reports the last completed depth. Move and budget were
+     * recaptured with that test after #602.
      */
     @Test
     void theLastLineOfASearchCutByNodesAfterAFailHighIsTheLastCompletedDepth() {
@@ -123,14 +124,14 @@ class UciInfoLineTest {
         searcher.setContempt(0);
         searcher.setTranspositionTableSizeMb(16);
         searcher.setPawnHashSizeMb(1);
-        searcher.setNodeBudget(coeusyk.game.chess.core.search.SearchNodeBudget.unshared(749));
+        searcher.setNodeBudget(coeusyk.game.chess.core.search.SearchNodeBudget.unshared(1175));
         List<String> lines = new ArrayList<>();
         SearchResult result = searcher.iterativeDeepening(new Board("8/8/8/6k1/1bN2p1p/3BpK2/6P1/8 b - - 3 57"), 100,
                 () -> false, () -> false, info -> lines.add(UciApplication.infoLine(info, false)));
 
         String last = lines.get(lines.size() - 1);
         String played = UciApplication.moveToUci(result.bestMove());
-        assertFalse(played.equals("b4f8") || result.lowerBound(), played);
+        assertFalse(played.equals("b4d2") || result.lowerBound(), played);
         assertTrue(last.startsWith("info depth 3 ") && (last + " ").contains(" pv " + played + " "), lines.toString());
         assertTrue(lines.stream().noneMatch(line -> line.contains("bound")), lines.toString());
     }
