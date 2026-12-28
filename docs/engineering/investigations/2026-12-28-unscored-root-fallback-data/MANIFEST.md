@@ -1,0 +1,33 @@
+# Data of the unscored root fallback
+
+Record: [2026-12-28-unscored-root-fallback.md](../2026-12-28-unscored-root-fallback.md). Checksums: `SHA256SUMS`.
+
+## Inputs
+
+- Baseline: `a417664c`. Change: the tree of `94454de6`. Both built with `mvn -pl engine-core,engine-uci -am package -DskipTests`, JDK 21.
+- `bench31.fens`: the 31 positions of `BenchRunner`.
+- `match.pgn`, not copied here (6 MB): `lab/g1/match.pgn` of commit `08a2036e` on `origin/lab/g1-clock`, git blob `299eec53`, SHA-256 `0dcec3ec8fdf721c2223838efebe8b8580c391a50762f7beb8905e4272978379`.
+- Network: `networks/empyrean-1/empyrean-1.nnue`, SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`.
+
+## Scripts
+
+- `d2_parity.py JAR bench31.fens 13 Classical|NNUE OUT [NETWORK]`
+- `Lab.java`, compiled against either jar and run with `--add-modules jdk.incubator.vector`:
+  - `Lab sweep NETWORK bench31.fens OUT SHARD 8` (D3, one run per jar)
+  - `Lab answers NETWORK match.pgn OUT SHARD 10` (D4, one run per jar)
+  - `Lab judge NETWORK match.pgn ANSWERS OUT SHARD 20`, where `ANSWERS` is both answers files concatenated
+- `d3_check.py BASE_SWEEP FIX_SWEEP`
+- `d4_check.py answers-base.tsv answers-fix.tsv judged.tsv`
+- `uci_nodes1.py JAR`
+
+## Records
+
+- `d2-classical.txt`, `d2-empyrean.txt`: every depth line without time and nps. The baseline and the change wrote identical files, so one copy of each is kept.
+- `d3-summary.txt`: the sweep of the change against the baseline. `d3-variant.txt`: the same for the build that orders the list again after the abort.
+- `answers-base.tsv`, `answers-fix.tsv`: position, evaluator, polls of the earlier search, answer, whether the table held a root move.
+- `judged.tsv`: position, evaluator, score of the unrestricted depth 9 search, then the score of the search restricted to each answer.
+- `d4-summary.txt`: output of `d4_check.py`.
+- `uci-nodes1.txt`: `go nodes 1` through both jars.
+- `suites.tsv`: test counts.
+
+The three sweep files (4 MB each) are not kept. `Lab sweep` writes them again from the same inputs.

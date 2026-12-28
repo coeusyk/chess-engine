@@ -52,3 +52,70 @@ There are four cells: two evaluators times two values of N. Every cell must meet
 ### What this test cannot show
 
 It does not measure playing strength, games lost on time or speed. The judge is Vex's own search at depth 9. Polls stand in for time.
+
+## Results
+
+Run on 2026-12-28 in a Linux container, after the preregistration above was committed. Baseline jar built from `a417664c`, changed jar from the tree of the fix commit `94454de6`. Scripts, summary tables, per position records and checksums are in [the data folder](2026-12-28-unscored-root-fallback-data/MANIFEST.md).
+
+All four criteria are met.
+
+| Criterion | Result |
+|---|---|
+| D1, no clock change | met. `TimeManager.java` has the same blob id as on `a417664c`. `Searcher.java` is the only main source that changed |
+| D2, fixed depth | met. Every depth of the 31 bench positions gives the same move, score, node count and line in both jars, 4,598,870 nodes with Classical and 4,210,493 with Empyrean I |
+| D3, poll cut sweep | met. 59,975 cuts, see below |
+| D4, held out positions | met in all four cells, see below |
+
+### The change
+
+`firstLegalRootMove` became `orderedRootFallback`. It takes the head of the list that the root loop ordered in this search. When the stop came before the loop, it generates the moves, applies `searchmoves` and orders them with `rootFirstMove` and `MoveOrderer`. `iterativeDeepening` clears that list when it starts, so that a reused `Searcher` cannot answer from an earlier position. `rootFirstMove` and `orderMoves` read the table, the killers and the quiet history and write none of them. No legal root move is added or removed by the ordering, so a table move that is not legal here (two positions with one key) is never played. With move ordering switched off the answer is the first generated move, which is what that root searches first.
+
+14 tests were committed before the change. 9 of them failed on the baseline and passed with the change. The other 5 guard behaviour that did not change.
+
+### D3
+
+The 64 states are the 31 bench positions with a cold table, 31 positions reached from them by the first two moves of a depth 4 search with a table warmed at the bench position with 2,000 polls, a checkmate and a stalemate. The restricted runs allow every second legal move. Tables were 1 MB. Runs from start depth 1 go to depth 3; runs from start depth 5 go to depth 5 only.
+
+- 57,592 cuts with a scored root move: move, score and depth equal to the baseline.
+- 2,367 cuts without one: the answer is the first root move the baseline searches. In 1,404 of them it differs from the baseline's answer, in the other 963 the two are the same move.
+- 16 cuts on the two terminal roots: no move.
+- No illegal answer and none outside `searchmoves`.
+
+A second build that orders the list again after the abort, as the exploratory prototype did, fails D3 at 121 cuts. All of them are at start depth 5, where quiet history has moved on by the time of the stop. Only Lazy SMP helpers start there, and their answers are not used. The change keeps the root's list because the criterion asks for the move being searched.
+
+### D4
+
+The PGN gives 429 positions (no SAN failures, no duplicate FEN, 2 positions left out for having one legal move). Loss is in centipawns against the depth 9 judge.
+
+| Evaluator | Polls of the earlier search | Mean loss, old | Mean loss, new | Ratio (bar 0.75) | Loses 300 or more, old | new | Better | Worse | Equal | p |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Classical | 2,000 | 185.7 | 95.3 | 0.513 | 19.8% | 10.3% | 232 | 118 | 79 | 1.1e-9 |
+| Classical | 50,000 | 186.0 | 58.5 | 0.315 | 19.8% | 6.8% | 259 | 92 | 78 | 1.6e-19 |
+| Empyrean I | 2,000 | 190.2 | 107.0 | 0.562 | 18.6% | 11.2% | 217 | 116 | 96 | 3.4e-8 |
+| Empyrean I | 50,000 | 190.4 | 51.1 | 0.268 | 18.6% | 4.4% | 249 | 97 | 83 | 1.5e-16 |
+
+The new answer is worse than the old one in 92 to 118 of the 429 positions in each cell. The ordering is better on average and it is not a search.
+
+Not part of the criteria, from the same records: the improvement is larger where the table held a move for the root. Where it held none, the ratios of the four cells are 0.755, 0.533, 0.695 and 0.380 (217, 141, 180 and 81 positions), and three of those four subsets would not have reached p below 0.01 on their own. `d4-summary.txt` has all these rows.
+
+### Callers
+
+- UCI: a clock or movetime that expired before the first root move, `stop` before it, `go nodes` with a tiny budget and a ponder search stopped that early now get the ordered move. With `go nodes 1` on `4k3/8/8/N2q4/4P3/8/8/4K3 w - - 0 1` the baseline jar answers `a5b7` and the changed jar `e4d5`.
+- REST: the same fallback applies to an analysis with `movetime`. The fixed depth endpoints never stop a search this early unless the request is superseded, and then no move is sent.
+- MultiPV: only the first line supplies the answer. Lazy SMP helpers compute the fallback and their answers are not used. With `vex.smp.diagnostics`, a helper stopped that early can now count one table read after the abort.
+- Self-play and the bench never stop a search early.
+- Tablebase: as before, the fallback does not probe. With `SyzygyOnline` on and a stop before the root loop, the answer can differ from the tablebase move.
+- `UciApplication` still has its own last resort, the first legal move, for a search that returned no move on a position that has one, for instance after an exception. It was not touched.
+
+### Suites
+
+engine-core: 467 search tests, 414 evaluation tests and 211 others, plus the 3 of the `search-regression` profile. engine-uci: 202 tests. No failure or error. 15 tests were skipped by their own conditions (`suites.tsv`).
+
+## What this does not do
+
+- It does not complete depth 1. An answer without a scored root move is still an answer without a search.
+- It changes no limit, clock or poll, so it does not address the number of games lost on time, and that number was not measured. The ordering pass runs after the stop. Its time was not measured.
+- #601's criteria stay unmet as they were.
+- No playing strength was measured. The loss figures are against Vex's own depth 9 search on positions from one match.
+- The review by Gemini Helium is pending. It was not available where this was run.
+- Nothing was run on native Windows. The time to depth gate was not run; the changed code is reached only when a search is stopped before it scores a root move.

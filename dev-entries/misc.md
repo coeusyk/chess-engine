@@ -781,3 +781,18 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Broke / Fixed:** nothing.
 
 **Measurements:** Classical 527 wins, 487 losses and 636 draws in 1,650 games, log likelihood ratio 2.99, +8.4 Elo (-4.7 to 21.6), no game lost on time, 1 of 124 host samples disturbed. Integrated build: key off gives develop's lines on 31 of 31 bench positions with both evaluators, and all 1,070 screen positions equal the match build.
+
+### [2026-12-28] A search that scored no root move answers with the root's first move (#601)
+
+**Built:** when the hard limit, a stop or a node budget ends a search before any root move is scored, the answer is now the move the root searches first: the table move of an earlier search when it is legal here, else the first in the move ordering. It was the first generated legal move. `searchmoves` is respected, a terminal root has no move, and an answer with a scored root move is as before.
+
+**Decisions Made:**
+
+- **The root's own ordered list is kept when the root loop ran.** Ordering it again after the abort, as the exploratory prototype did, gives another move at 121 of the 59,975 cuts of the sweep, all at start depth 5, where quiet history has changed in between. Only Lazy SMP helpers start there.
+- **Depth 1 is not completed past the hard limit.** That would change the contract that a passed hard limit ends the search.
+- **Its own branch**, not a further commit of #603. It changes no limit, and develop has the same answer.
+- **The criteria were committed before the change and before the held out positions were used.** The figures that chose the candidate are exploratory.
+
+**Broke / Fixed:** the answer in generation order, given also while the table held a root move and while the ordered move was being searched.
+
+**Measurements:** all four criteria met. No clock change. The 31 bench positions at depth 13 give identical lines with both evaluators (4,598,870 and 4,210,493 nodes). Poll cut sweep: 57,592 cuts with a scored move equal the baseline, 2,367 without one equal the first searched move. On 429 positions at plies 200, 250 and 310 of a 5+0.05 match, judged at depth 9, the mean loss of an answer given at an expired limit fell from 186 to 190 cp to 51 to 107 cp over the four cells, and answers losing 300 cp or more from 18.6 to 19.8 percent to 4.4 to 11.2 percent (sign test p at most 3.4e-8). No match was run, games lost on time were not measured, #601's criteria stay unmet, and the review by Gemini Helium is pending. Details: `docs/engineering/investigations/2026-12-28-unscored-root-fallback.md`.
