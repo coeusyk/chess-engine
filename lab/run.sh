@@ -51,6 +51,15 @@ scan)
   wait
   wc -l scan.in lab-out/scan/*
   ;;
+refute)
+  python3 -m pip install -q chess==1.11.2
+  curl -sSfL -o sf.tar https://github.com/official-stockfish/Stockfish/releases/download/sf_18/stockfish-ubuntu-x86-64-avx2.tar
+  tar -xf sf.tar
+  mkdir -p depth-classes
+  javac -d depth-classes -cp lab-jars/base.jar "$data/a417664c/Depth.java"
+  java --add-modules jdk.incubator.vector -cp lab-jars/base.jar:depth-classes Depth lab/refute.tsv "$net" > lab-out/finished.out
+  python3 lab/refute.py lab/refute.tsv stockfish/stockfish-ubuntu-x86-64-avx2 lab-out/finished.out | tee lab-out/refute.out
+  ;;
 wide)
   python3 lab/wide.py input > wide.in
   split -n r/4 -d wide.in wide-part-
