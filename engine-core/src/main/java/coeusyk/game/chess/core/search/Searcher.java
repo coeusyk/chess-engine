@@ -721,6 +721,8 @@ public class Searcher {
         // single place to rebuild any incremental evaluator state from scratch.
         board.markSearchRoot();
         evaluator.reset(board);
+        // orderedRootFallback takes a non-empty list as this search's root ordering.
+        rootMoveList.clear();
 
         Move previousBestMove = null;
         // Best root move of an iteration that was cut off before any depth completed.
@@ -1082,10 +1084,10 @@ public class Searcher {
         }
 
         // The budget ran out before any iteration completed: a nonterminal root still needs a legal answer.
-        // Prefer what the cut-off first iteration had found, then the first legal move.
+        // Prefer what the cut-off first iteration had found, then the move the root searches first.
         Move resultMove = previousBestMove;
         if (resultMove == null && aborted) {
-            resultMove = partialBestMove != null ? partialBestMove : firstLegalRootMove(board);
+            resultMove = partialBestMove != null ? partialBestMove : orderedRootFallback(board);
         }
 
         double ebf = 0.0;
@@ -1121,13 +1123,24 @@ public class Searcher {
         );
     }
 
-    /** First legal root move that the searchmoves restriction allows, or null when the root has none (terminal). */
-    private Move firstLegalRootMove(Board board) {
+    /**
+     * The answer of a search that scored no root move: the move the root searches first, that is the table move of an
+     * earlier search when it is legal here, else the first in the move ordering. Respects searchmoves. Null when no
+     * move is left (a terminal root). Reads the table, the killers and the quiet history and writes none of them.
+     */
+    private Move orderedRootFallback(Board board) {
         ArrayList<Move> moves = rootMoveList;
-        moves.clear();
-        new MovesGenerator(board, moves);
-        if (!searchMoves.isEmpty()) {
-            moves.removeIf(m -> !isExcludedMove(m, searchMoves));
+        // A root loop that ran left its ordered list here. It is not ordered again: quiet history and the root's table
+        // entry can change while the first move is searched. An empty list means the stop came before the root loop.
+        if (moves.isEmpty()) {
+            new MovesGenerator(board, moves);
+            if (!searchMoves.isEmpty()) {
+                moves.removeIf(m -> !isExcludedMove(m, searchMoves));
+            }
+            if (moveOrderingEnabled) {
+                Move first = rootFirstMove(rootTtMoveHint, null, transpositionTable.probeData(board.getZobristHash()));
+                moveOrderer.orderMoves(board, moves, 0, first, killerMoves, historyHeuristic);
+            }
         }
         return moves.isEmpty() ? null : moves.get(0);
     }
