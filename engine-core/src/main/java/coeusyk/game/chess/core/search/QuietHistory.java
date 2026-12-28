@@ -52,10 +52,80 @@ public final class QuietHistory {
         return SIDE_AWARE && Piece.color(movingPiece) == Piece.Black ? type + 7 : type;
     }
 
+    /**
+     * Coloured pieces times target squares. A move in the continuation history is one of these keys. The table holds one
+     * entry for each pair of an earlier and a current move. It serves both offsets: the move one ply back is the
+     * opponent's and the move two plies back is the mover's own, so the two never meet in one entry.
+     */
+    static final int KEYS = 12 * SQUARES;
+
+    /** The key where there is no earlier move: above the root, and for a null move. */
+    static final int NO_MOVE = -1;
+
+    /**
+     * Created by the first search that uses it, so a history that is replaced before a search costs nothing. Like
+     * {@link #table}, it has no synchronization: a history belongs to one search thread.
+     */
+    private short[] continuation;
+
+    /** The first key of each piece id. A table and not a computation, because every made move and every scored quiet asks. */
+    private static final int[] FIRST_KEY = new int[(Piece.Black | Piece.King) + 1];
+
+    static {
+        for (int type = Piece.Pawn; type <= Piece.King; type++) {
+            FIRST_KEY[Piece.White | type] = (type - 1) * SQUARES;
+            FIRST_KEY[Piece.Black | type] = (type + 5) * SQUARES;
+        }
+    }
+
+    /** The key of a move of {@code piece} to {@code to}. A promotion counts as a move of the pawn. */
+    static int key(int piece, int to) {
+        return FIRST_KEY[piece] + to;
+    }
+
+    /** The continuation entries, indexed {@code earlier * KEYS + current}. */
+    short[] continuation() {
+        if (continuation == null) {
+            continuation = new short[KEYS * KEYS];
+        }
+        return continuation;
+    }
+
+    short[] continuationForTesting() {
+        return continuation;
+    }
+
+    /** Raises {@code move} after the move one ply back and after the move two plies back. Both may be {@link #NO_MOVE}. */
+    void rewardContinuation(Board board, int move, int onePlyBack, int twoPliesBack, int depth) {
+        updateContinuation(board, move, onePlyBack, twoPliesBack, bonus(depth));
+    }
+
+    /** Lowers the same two entries for a quiet that was searched and did not cut. */
+    void penalizeContinuation(Board board, int move, int onePlyBack, int twoPliesBack, int depth) {
+        updateContinuation(board, move, onePlyBack, twoPliesBack, -bonus(depth));
+    }
+
+    /** {@code move} is a legal quiet that is not on the board yet, so its piece and squares need no check. */
+    private void updateContinuation(Board board, int move, int onePlyBack, int twoPliesBack, int signedBonus) {
+        short[] entries = continuation();
+        int current = key(board.getPiece(Move.from(move)), Move.to(move));
+        if (onePlyBack != NO_MOVE) {
+            int i = onePlyBack * KEYS + current;
+            entries[i] += signedBonus - entries[i] * Math.abs(signedBonus) / MAX;
+        }
+        if (twoPliesBack != NO_MOVE) {
+            int i = twoPliesBack * KEYS + current;
+            entries[i] += signedBonus - entries[i] * Math.abs(signedBonus) / MAX;
+        }
+    }
+
     /** Forgets everything, for a new game or a changed evaluator. */
     public void clear() {
         for (int[] row : table) {
             Arrays.fill(row, 0);
+        }
+        if (continuation != null) {
+            Arrays.fill(continuation, (short) 0);
         }
     }
 
