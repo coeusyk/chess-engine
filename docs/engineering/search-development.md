@@ -55,11 +55,11 @@ Comparisons that also accept mates up to 1, 2, 3 or 4 moves longer than the shor
 | Finding | Class | Consequence |
 |---|---|---|
 | Illegal move, or no move | defect | The candidate stops until it is fixed |
-| False mate announcement, for either side | defect | As above |
+| False mate announcement, winning or being mated | defect | As above. The same defect in the reference is printed as a defect of the reference and does not stop the candidate |
 | A mate report whose line is wrong, or whose first move is not the move returned | defect | As above |
 | A repetition or fifty-move error, from any source | defect | As above |
 | A mate report that stays unresolved | unresolved | Resolved with a larger budget before a match is proposed |
-| Mated sooner than reported: a build reports being mated in k and the returned move is mated in fewer than k | diagnostic | Listed with the position, the move, the reported distance and the proved one, for reference and candidate. A proof that stays unresolved is listed as unresolved. Neither changes the exit status. The report itself is judged as in category 4 |
+| Mated sooner than reported: a build reports being mated in k and the returned move is mated in fewer than k | diagnostic | Listed with the position, the move, the reported distance and the proved one, for reference and candidate. A proof that stays unresolved is listed as unresolved. Neither changes the exit status. The report itself is judged as in category 4, and its line as in the row on wrong lines: a line that plays out a mate after another number of plies than the report says is a defect |
 | A mate in 3 or less that the reference reports or solves by a mating move and the candidate does not. A candidate move whose proof is unresolved is listed too and marked so | regression to explain | Searched again at 10,000,000 nodes and explained before a match is proposed |
 | A significant net loss (p below 0.01) in the primary comparison | regression to explain | Lost positions searched again at 10,000,000 nodes and explained before a match is proposed |
 | Primary comparison undetermined | no verdict | Resolved first |
