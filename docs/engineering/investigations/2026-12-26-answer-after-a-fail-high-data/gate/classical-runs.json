@@ -1,0 +1,100 @@
+[
+  {
+    "pair": 1,
+    "variant": "develop-722c336a",
+    "nodes": 4393349,
+    "time_ms": 8837,
+    "nps": 497153
+  },
+  {
+    "pair": 1,
+    "variant": "answer",
+    "nodes": 4393349,
+    "time_ms": 9136,
+    "nps": 480883
+  },
+  {
+    "pair": 2,
+    "variant": "answer",
+    "nodes": 4393349,
+    "time_ms": 9074,
+    "nps": 484168
+  },
+  {
+    "pair": 2,
+    "variant": "develop-722c336a",
+    "nodes": 4393349,
+    "time_ms": 8979,
+    "nps": 489291
+  },
+  {
+    "pair": 3,
+    "variant": "develop-722c336a",
+    "nodes": 4393349,
+    "time_ms": 8953,
+    "nps": 490712
+  },
+  {
+    "pair": 3,
+    "variant": "answer",
+    "nodes": 4393349,
+    "time_ms": 8791,
+    "nps": 499755
+  },
+  {
+    "pair": 4,
+    "variant": "answer",
+    "nodes": 4393349,
+    "time_ms": 8992,
+    "nps": 488584
+  },
+  {
+    "pair": 4,
+    "variant": "develop-722c336a",
+    "nodes": 4393349,
+    "time_ms": 9051,
+    "nps": 485399
+  },
+  {
+    "pair": 5,
+    "variant": "develop-722c336a",
+    "nodes": 4393349,
+    "time_ms": 8883,
+    "nps": 494579
+  },
+  {
+    "pair": 5,
+    "variant": "answer",
+    "nodes": 4393349,
+    "time_ms": 8815,
+    "nps": 498394
+  },
+  {
+    "pair": 6,
+    "variant": "answer",
+    "nodes": 4393349,
+    "time_ms": 8833,
+    "nps": 497379
+  },
+  {
+    "pair": 6,
+    "variant": "develop-722c336a",
+    "nodes": 4393349,
+    "time_ms": 8939,
+    "nps": 491481
+  },
+  {
+    "pair": 7,
+    "variant": "develop-722c336a",
+    "nodes": 4393349,
+    "time_ms": 8942,
+    "nps": 491316
+  },
+  {
+    "pair": 7,
+    "variant": "answer",
+    "nodes": 4393349,
+    "time_ms": 8869,
+    "nps": 495360
+  }
+]

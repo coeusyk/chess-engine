@@ -1,0 +1,13 @@
+# Depth.java on develop a417664c: the cuts where the rule applies and Stockfish 18 (second-check/sf.tsv) grades the
+# failing move worse (by more than 0.05 in expected score, or a mate against the side to move), searched to the depth of the cut iteration. Columns: id:fail high move:develop's move at the cut.
+classical-546:b8b5:b8c8 depth 6 b8b5 46
+nnue-857:e2e4:e2e3 depth 6 e2e4 -177
+classical-980:f3g5:c3d4 depth 6 c3d4 -51
+nnue-1076:b6c5:c6b7 depth 6 c6a8 -8
+nnue-1252:e3f2:e3d2 depth 6 e3d2 100
+nnue-1818:d1f1:d1d8 depth 6 d1f1 -11
+nnue-121:h6e3:h6g6 depth 7 h6g6 -744
+nnue-692:e7h4:b3d2 depth 7 b3d2 -32
+nnue-890:b4d3:b4d5 depth 9 b4d3 257
+nnue-962:d7b8:d7f6 depth 7 d7b8 31
+nnue-1668:f7g6:g8g6 depth 9 f7g6 47

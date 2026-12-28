@@ -1,0 +1,659 @@
+evaluator	id	budget	depth	m	today	P	s_m	beta1	alpha1	prev_score	margin	fail_highs	p_state	exact_best	exact_score	hole	again	depth_final	ref
+classical	classical-1	110000	9	b8f8	d7f8	d7f8	120	120	70	95	0	1	exact	d7f8	97	0	held	m	b8f8
+classical	classical-21	15000	7	f4e3	a6a4	a6a4	382	382	307	332	0	2	exact	a6a4	341	0	held	m	a7a8q
+classical	classical-21	330000	11	f4b8	a7a8q	a7a8q	475	475	400	425	0	2	exact	a7a8q	428	0	contradicted	P	a7a8q
+classical	classical-24	75000	7	e5d4	g8f6	g8f6	-395	-395	-470	-445	0	2	failed low			0	contradicted	m	e5d4
+classical	classical-34	240000	10	c3e5	c2c1q	c2c1q	1073	1073	998	1023	0	2	exact			0	not searched again		c2c1q
+classical	classical-34	330000	10	c3e5	c2c1q	c2c1q	1073	1073	998	1023	0	2	exact			0	not searched again		c2c1q
+classical	classical-39	160000	10	f8e8	d5e4	d5e4	48	48	-2	23	0	1	exact	d5e4	15	0	contradicted	m	f8e8
+classical	classical-45	330000	10	d6d5	f6f3	f6f3	163	163	113	138	0	1	failed low			0	held	m	g8g7
+classical	classical-51	15000	7	f1e2	d2c4	d2c4	40	40	-10	15	0	1	exact	d2c4	19	0	held	m	d2c4
+classical	classical-77	10000	5	c6d7	c6c8	c6c8	72	70	-5	20	2	2	failed low			0	held	m	c6d7
+classical	classical-78	22000	6	f8e8	c6e5	d7e6	0	0	-50	-25	0	1	failed low	c6e5	-36	0	contradicted	m	a8c8
+classical	classical-79	50000	9	a4a1	a4f4	a4f4	-23	-23	-73	-48	0	1	failed low			0	contradicted	other	a4a1
+classical	classical-79	160000	10	a4a1	c8f5	c8f5	-27	-27	-77	-52	0	1	exact	c8f5	-56	0	held	m	a4a1
+classical	classical-96	50000	9	d3f4	a3a4	a3a4	26	26	-24	1	0	1	exact	a3a4	9	0	held	m	d3f4
+classical	classical-99	33000	8	b7b3	e8a8	e8a8	205	205	155	180	0	1	exact	e8a8	196	0	contradicted	P	e8b8
+classical	classical-99	75000	9	b7b3	e8a8	e8a8	221	221	171	196	0	1	exact	e8a8	187	0	contradicted	P	e8b8
+classical	classical-99	110000	10	b7b3	e8a8	e8a8	212	212	162	187	0	1	exact	e8a8	192	0	held	P	e8b8
+classical	classical-99	240000	11	c7e7	e8a8	e8a8	217	217	167	192	0	1	exact	e8a8	187	0	undecided	other	e8b8
+classical	classical-99	330000	11	e8b8	e8a8	e8a8	242	242	167	192	0	2	exact	e8a8	187	0	held	m	e8b8
+classical	classical-109	10000	6	h2h3	c3e2	c3e2	-49	-49	-99	-74	0	1	exact	c3e2	-94	0	held	other	f1e2
+classical	classical-111	50000	10	b2b4	a1d1	a1d1	65	65	15	40	0	1	exact			0	held	m	b2b4
+classical	classical-133	15000	6	d8e7	d8c7	d8c7	24	24	-26	-1	0	1	exact	d8c7	-5	0	contradicted	m	d8c7
+classical	classical-134	10000	6	d1b1	c3b1	e2d3	34	34	-16	9	0	1	exact	c3b1	18	0	undecided	other	b2c1
+classical	classical-142	15000	6	f6d5	e8c8	e8c8	133	133	58	108	0	1	failed low			0	contradicted	m	f6d5
+classical	classical-146	22000	8	e1c2	a1c1	a1c1	-57	-57	-107	-82	0	1	exact	a1c1	-95	0	held	m	e1c2
+classical	classical-153	10000	6	h7h8	a6a5	a6a5	-76	-76	-126	-101	0	1	failed low			0	held	P	h7h8
+classical	classical-153	15000	6	h7h8	a6a5	a6a5	-51	-51	-126	-101	0	2	failed low			0	contradicted	P	h7h8
+classical	classical-153	22000	6	h7h8	a6a5	a6a5	-51	-51	-126	-101	0	2	failed low			0	contradicted	P	h7h8
+classical	classical-153	33000	6	h7h8	a6a5	a6a5	-51	-51	-126	-101	0	2	failed low			0	contradicted	P	h7h8
+classical	classical-153	50000	7	d8d7	a6a5	a6a5	-59	-59	-109	-84	0	1	exact			0	held	P	h7h8
+classical	classical-153	75000	8	h7h8	a6a5	a6a5	-66	-66	-116	-91	0	1	failed low			0	contradicted	m	h7h8
+classical	classical-161	110000	10	g5g4	e8c6	e8c6	-20	-20	-70	-45	0	1	exact			0	contradicted	P	e8c6
+classical	classical-169	10000	6	f3e5	a1e1	a1e1	51	51	1	26	0	1	exact	a1e1	41	0	contradicted	P	a1e1
+classical	classical-177	10000	6	a1a2	e3c4	e3c4	15	15	-35	-10	0	1	exact			0	contradicted	m	a1a2
+classical	classical-184	15000	6	d4e5	d2f3	d2f3	-64	-64	-139	-114	0	2	exact	d2f3	-125	0	held	m	d4e5
+classical	classical-189	50000	9	b5b4	e6d5	e6d5	244	244	169	194	0	2	exact	e6d5	242	0	contradicted	P	b5b4
+classical	classical-189	75000	9	b5b4	e6d5	e6d5	244	244	169	194	0	2	exact	e6d5	242	0	contradicted	P	b5b4
+classical	classical-189	240000	10	b5b4	e6d5	e6d5	292	292	217	242	0	2	exact	e6d5	257	0	held	m	b5b4
+classical	classical-196	10000	6	h6h5	c8f5	c8f5	122	122	47	72	0	2	exact	c8f5	82	0	held	m	h6h5
+classical	classical-200	75000	11	d4g1	d4g7	d4g7	276	276	226	251	0	1	exact	d4g7	252	0	held	m	d4g1
+classical	classical-214	33000	7	d3e2	c6e5	c6e5	398	398	348	373	0	1	exact			0	contradicted	m	b3b4
+classical	classical-214	330000	10	b3b4	d3e2	d3e2	353	353	303	328	0	1	exact			0	held	m	b3b4
+classical	classical-219	10000	6	e6e5	b7b5	b7b5	440	440	365	390	0	2	exact	b7b5	402	0	held	m	e6e5
+classical	classical-220	10000	7	c2c3	c2g2	c2g2	810	810	735	760	0	2	exact	c2g2	784	0	held	m	c2c3
+classical	classical-220	15000	7	c2c3	c2g2	c2g2	810	810	735	760	0	2	exact	c2g2	784	0	held	m	c2c3
+classical	classical-254	330000	16	c5c4	f6f5	f6f5	179	179	129	154	0	1	exact	f6f5	166	0	held	m	c5c4
+classical	classical-266	22000	8	h5g6	h5h6	h5h6	231	231	156	181	0	2	exact			0	contradicted	P	h5g6
+classical	classical-275	75000	9	h3c3	d5e3	d5e3	338	338	263	288	0	2	failed low			0	held	m	h3c3
+classical	classical-275	110000	9	h3c3	h3h4	d5e3	338	338	263	288	0	2	failed low	h3h4	254	0	held	m	h3c3
+classical	classical-304	330000	11	d2d3	a2a4	a2a4	24	24	-26	-1	0	1	exact	a2a4	0	0	contradicted	other	d2d3
+classical	classical-308	110000	10	f6h5	c7c6	c7c6	113	113	63	88	0	1	exact			0	contradicted	other	f6h5
+classical	classical-326	75000	8	a8c8	e7e6	e7e6	64	64	-11	14	0	2	exact	e7e6	17	0	contradicted	m	a8c8
+classical	classical-329	33000	8	d1b3	d2d4	d2d4	-54	-54	-104	-79	0	1	failed low			0	held	P	d1b3
+classical	classical-329	50000	8	d1b3	d2d4	d2d4	-29	-29	-104	-79	0	2	failed low	d2d4	-65	0	contradicted	P	d1b3
+classical	classical-329	75000	8	d1b3	d2d4	d2d4	-29	-29	-104	-79	0	2	failed low	d2d4	-65	0	contradicted	P	d1b3
+classical	classical-329	110000	8	d1b3	d2d4	d2d4	-29	-29	-104	-79	0	2	failed low	d2d4	-65	0	contradicted	P	d1b3
+classical	classical-329	160000	8	d1b3	d2d4	d2d4	-29	-29	-104	-79	0	2	failed low	d2d4	-65	0	contradicted	P	d1b3
+classical	classical-329	240000	9	d1b3	d2d4	d2d4	-40	-40	-90	-65	0	1	failed low			0	contradicted	other	d1b3
+classical	classical-334	33000	7	h8f8	b2b3	b2b3	-222	-222	-272	-247	0	1	exact	b2b3	-245	0	contradicted	m	b2b3
+classical	classical-336	110000	9	f1e1	a1a8	a1a8	83	83	8	33	0	2	failed low			0	contradicted	m	f1e1
+classical	classical-336	160000	9	f1e1	a1a8	a1a8	83	83	8	33	0	2	failed low	a1a8	1	0	contradicted	m	f1e1
+classical	classical-347	240000	9	c8b7	g7g6	h7g6	413	413	363	388	0	1	failed low	g7g6	389	0	contradicted	m	c8b7
+classical	classical-351	10000	7	d6c5	b4c5	b4c5	-68	-68	-143	-118	0	2	exact	b4c5	-124	0	held	m	d6c5
+classical	classical-353	15000	6	b1b5	c3a5	e4e5	112	112	62	87	0	1	failed low	c3a5	81	0	contradicted	other	b7b5
+classical	classical-360	160000	12	c2c7	c2c3	c2c3	-35	-35	-85	-60	0	1	exact	c2c3	-60	0	contradicted	m	c2c3
+classical	classical-368	330000	10	e7d8	b4a3	b4a3	-124	-124	-174	-149	0	1	exact	b4a3	-173	0	held	m	e7d8
+classical	classical-383	10000	6	g1f3	b3b4	b3b4	37	36	-39	-14	1	2	failed low			0	contradicted	m	g1f3
+classical	classical-416	10000	6	d7b5	d7e8	d7e8	-168	-168	-218	-193	0	1	exact	d7e8	-193	0	held	m	d7b5
+classical	classical-420	75000	8	c6c7	f3g5	f3g5	66	66	-9	16	0	2	failed low	f3g5	-18	0	contradicted	m	c6c7
+classical	classical-426	330000	15	f7g6	d8h4	d8h4	258	258	183	208	0	2	exact	d8h4	206	0	held	m	f7g6
+classical	classical-427	10000	6	d3g3	d3e3	d3e3	-11	-13	-88	-63	2	2	exact	d3e3	-31	0	held	m	d3g3
+classical	classical-432	10000	7	e7e6	g8f6	g8f6	-35	-35	-85	-60	0	1	exact			0	undecided	P	e7e6
+classical	classical-446	110000	9	f6a1	f6c3	f6c3	152	152	102	127	0	1	exact			0	held	m	f6a1
+classical	classical-452	330000	12	c5e4	e6e5	e6e5	130	130	80	105	0	1	exact	e6e5	122	0	contradicted	P	c5e4
+classical	classical-454	33000	10	e6d5	e6e5	e6e5	143	143	93	118	0	1	exact	e6e5	124	0	held	m	e6d5
+classical	classical-471	15000	7	c6c4	e4f5	e4f5	296	288	213	238	8	2	exact	e4f5	232	0	held	m	c6c4
+classical	classical-486	22000	7	f4f5	f1f2	f1f2	279	279	229	254	0	1	exact	f1f2	244	0	held	m	f1f2
+classical	classical-486	33000	7	f4f5	f1f2	f1f2	304	304	229	254	0	2	exact	f1f2	244	0	contradicted	m	f1f2
+classical	classical-486	160000	9	f1f2	f4f5	f4f5	294	294	244	269	0	1	exact			0	held	m	f1f2
+classical	classical-499	15000	7	e5g4	b4b5	b4b5	80	78	28	53	2	1	failed low			0	held	other	f1c1
+classical	classical-499	22000	7	e5g4	b4b5	b4b5	103	103	28	53	0	2	failed low	b4b5	12	0	contradicted	other	f1c1
+classical	classical-503	75000	10	c8b7	h7h6	h7h6	13	13	-37	-12	0	1	exact	h7h6	-8	0	contradicted	m	c8b7
+classical	classical-535	22000	8	h7g8	h7g7	h7g7	-160	-160	-235	-210	0	2	exact	h7g7	-183	0	contradicted	P	h7g7
+classical	classical-544	10000	6	e3d4	e3e4	e3e4	2	-3	-78	-53	5	2	exact	e3e4	-35	0	contradicted	P	e3d4
+classical	classical-544	160000	10	e3d4	d2f1	d2f1	18	18	-57	-32	0	2	failed low	d2f1	-90	0	contradicted	m	e3d4
+classical	classical-546	10000	6	b8b5	b8c8	b8c8	44	43	-7	18	1	1	exact	b8c8	35	0	held	m	b8b5
+classical	classical-548	10000	6	e7e3	f7d6	f7d6	24	24	-26	-1	0	1	exact			0	contradicted	P	f7h6
+classical	classical-553	15000	6	h7h6	c8b7	c8b7	30	30	-20	5	0	1	exact			0	contradicted	P	h7h6
+classical	classical-555	10000	5	d1b3	a3b4	a3b4	61	21	-54	-29	40	2	exact	a3b4	-43	0	held	m	d1b3
+classical	classical-555	15000	5	d1b3	a3b4	a3b4	61	21	-54	-29	40	2	exact	a3b4	-43	0	held	m	d1b3
+classical	classical-575	22000	8	f8e8	a4a3	c6c5	50	50	0	25	0	1	failed low	a4a3	14	0	contradicted	other	g6g5
+classical	classical-575	50000	9	f8e8	a4a3	a4a3	39	39	-11	14	0	1	exact	a4a3	-2	0	contradicted	m	g6g5
+classical	classical-576	10000	6	b4b3	b4e7	b4e7	-118	-118	-193	-168	0	2	exact	b4e7	-151	0	contradicted	P	b4b3
+classical	classical-581	15000	8	d2d8	d2d7	d2d7	587	587	512	537	0	2	exact	d2d7	552	0	contradicted	P	d2d8
+classical	classical-581	22000	8	d2d8	d2d7	d2d7	587	587	512	537	0	2	exact	d2d7	552	0	contradicted	P	d2d8
+classical	classical-581	33000	8	d2d8	d2d7	d2d7	587	587	512	537	0	2	exact	d2d7	552	0	contradicted	P	d2d8
+classical	classical-581	50000	9	b1c2	d2d7	d2d7	577	577	527	552	0	1	exact			0	contradicted	P	d2d8
+classical	classical-611	110000	8	b3c3	b3f3	b3f3	72	72	-3	22	0	2	exact	b3f3	6	0	held	m	b3c3
+classical	classical-620	50000	8	c2b3	c2d3	c2d3	29	29	-21	4	0	1	exact	c2d3	0	0	contradicted	P	c2d3
+classical	classical-621	10000	6	d2g2	f1g2	f1g2	307	297	222	247	10	2	exact	f1g2	237	0	held	m	f1g2
+classical	classical-633	15000	6	a7a2	b4c3	b4c3	-195	-195	-270	-245	0	2	failed low			0	held	m	b4c3
+classical	classical-643	33000	8	d2c2	c4d5	c4d5	-126	-126	-176	-151	0	1	exact	c4d5	-169	0	undecided	other	d2e2
+classical	classical-654	160000	11	g5h4	c4c3	c4c3	452	452	402	427	0	1	exact			0	undecided	P	g5h4
+classical	classical-656	33000	8	a2c4	a2b2	a2b2	125	125	75	100	0	1	exact	a2b2	99	0	held	m	a2c4
+classical	classical-656	110000	10	a2c4	a2c2	a2c2	158	158	108	133	0	1	exact	a2c2	133	0	contradicted	m	a2c4
+classical	classical-661	75000	8	c7c6	e7f5	e7f5	8	8	-42	-17	0	1	exact			0	held	m	f6e4
+classical	classical-667	33000	8	c5c6	c5c8	c5c8	-59	-59	-134	-109	0	2	exact	c5c8	-109	0	held	m	c5c6
+classical	classical-687	10000	5	f1e2	e4c6	e4c6	188	186	111	136	2	2	failed low	e4c6	28	0	held	m	f1e2
+classical	classical-695	22000	6	a5f5	e4e3	e4e3	125	125	75	100	0	1	exact	e4e3	78	0	contradicted	m	a5f5
+classical	classical-698	50000	8	d1d4	e3e4	c3b5	24	24	-26	-1	0	1	exact	e3e4	5	0	held	m	d1d4
+classical	classical-711	330000	10	e7f7	e7b7	e7b7	-238	-238	-288	-263	0	1	failed low			0	contradicted	m	e7f7
+classical	classical-731	15000	7	d1c2	h7e4	h7e4	51	50	-25	0	1	2	exact	h7e4	0	0	contradicted	P	d1c2
+classical	classical-731	22000	7	d1c2	h7e4	h7e4	51	50	-25	0	1	2	exact	h7e4	0	0	contradicted	P	d1c2
+classical	classical-731	33000	7	d1c2	h7e4	h7e4	51	50	-25	0	1	2	exact	h7e4	0	0	contradicted	P	d1c2
+classical	classical-731	50000	7	d1c2	h7e4	h7e4	51	50	-25	0	1	2	exact	h7e4	0	0	contradicted	P	d1c2
+classical	classical-731	75000	7	d1c2	h7e4	h7e4	51	50	-25	0	1	2	exact	h7e4	0	0	contradicted	P	d1c2
+classical	classical-731	110000	7	d1c2	h7e4	h7e4	51	50	-25	0	1	2	exact	h7e4	0	0	contradicted	P	d1c2
+classical	classical-731	160000	7	d1c2	h7e4	h7e4	51	50	-25	0	1	2	exact	h7e4	0	0	contradicted	P	d1c2
+classical	classical-731	240000	7	d1c2	h7e4	h7e4	51	50	-25	0	1	2	exact	h7e4	0	0	contradicted	P	d1c2
+classical	classical-731	330000	7	d1c2	h7e4	h7e4	51	50	-25	0	1	2	exact	h7e4	0	0	contradicted	P	d1c2
+classical	classical-736	33000	7	d4f6	d8e7	d8e7	118	116	41	66	2	2	failed low			0	contradicted	m	e8g8
+classical	classical-744	22000	8	g3e2	g3e4	g3e4	117	117	67	92	0	1	exact	g3e4	107	0	contradicted	P	g3e4
+classical	classical-748	240000	11	a8d8	e7d5	e7d5	8	8	-42	-17	0	1	exact			0	contradicted	m	a8d8
+classical	classical-751	50000	8	c2a4	f4h6	f4h6	266	266	216	241	0	1	exact	f4h6	247	0	contradicted	P	c2a4
+classical	classical-758	110000	10	f6e4	f6e8	f6e8	5	5	-45	-20	0	1	exact	f6e8	-9	0	contradicted	m	f6e4
+classical	classical-766	10000	6	a3a4	c3d5	c3d5	-146	-146	-196	-171	0	1	exact	c3d5	-176	0	contradicted	m	c3d5
+classical	classical-781	10000	6	e2g4	h3g4	h3g4	-2	-2	-77	-52	0	2	failed low	h3g4	-93	0	contradicted	other	h3g4
+classical	classical-793	22000	6	a8h8	b7c6	b7c6	273	273	198	223	0	2	failed low			0	held	m	a8h8
+classical	classical-793	33000	6	a8h8	b7c6	b7c6	273	273	198	223	0	2	failed low	b7c6	160	0	held	m	a8h8
+classical	classical-795	50000	8	e2b5	h1d1	h1d1	-157	-157	-207	-182	0	1	failed low			0	held	m	e2b5
+classical	classical-799	110000	10	c8b8	c8g4	c8g4	-7	-7	-57	-32	0	1	exact			0	held	m	c8b8
+classical	classical-809	240000	12	e4f5	c5c1	c5c1	305	305	230	255	0	2	failed low			0	held	m	e4f5
+classical	classical-822	10000	6	g4e6	c6b4	c6b4	35	35	-15	10	0	1	failed low			0	undecided	other	g4e6
+classical	classical-844	22000	6	c6d4	h5d5	h5d5	25	25	-25	0	0	1	failed low			0	contradicted	m	c8e6
+classical	classical-846	160000	10	c8e8	c8d8	c8d8	-82	-82	-157	-132	0	2	failed low			0	held	m	c8e8
+classical	classical-846	240000	10	c8e8	c8d8	c8d8	-82	-82	-157	-132	0	2	failed low			0	held	m	c8e8
+classical	classical-846	330000	10	c8e8	c8d8	c8d8	-82	-82	-157	-132	0	2	failed low			0	held	m	c8e8
+classical	classical-849	10000	7	f4d5	f4e6	f4e6	8	8	-42	-17	0	1	exact	f4e6	-30	0	contradicted	P	f4d5
+classical	classical-851	10000	6	b7b3	f2f3	f2f3	-599	-599	-674	-649	0	2	failed low			0	held	m	b7b3
+classical	classical-851	15000	6	b7b3	f2f3	f2f3	-599	-599	-674	-649	0	2	failed low			0	held	m	b7b3
+classical	classical-851	22000	6	b7b3	f2f3	f2f3	-599	-599	-674	-649	0	2	failed low			0	held	m	b7b3
+classical	classical-851	33000	6	b7b3	f2f3	f2f3	-599	-599	-674	-649	0	2	failed low			0	held	m	b7b3
+classical	classical-851	50000	6	b7b3	f2f3	f2f3	-599	-599	-674	-649	0	2	failed low			0	held	m	b7b3
+classical	classical-851	75000	6	b7b3	f2f3	f2f3	-599	-599	-674	-649	0	2	failed low			0	held	m	b7b3
+classical	classical-851	110000	6	b7b3	f2f3	f2f3	-599	-599	-674	-649	0	2	failed low			0	held	m	b7b3
+classical	classical-851	160000	6	b7b3	f2f3	f2f3	-599	-599	-674	-649	0	2	failed low			0	held	m	b7b3
+classical	classical-851	330000	8	b7b3	h2h4	h2h4	-832	-832	-907	-882	0	2	failed low			0	contradicted	m	b7b3
+classical	classical-858	110000	11	f6b6	h6h5	h6h5	416	416	366	391	0	1	exact	h6h5	398	0	contradicted	other	f6b6
+classical	classical-860	110000	9	c7b7	a8d8	a8d8	160	160	110	135	0	1	failed low			0	contradicted	m	c7b7
+classical	classical-862	10000	7	c4d3	e2f1	e2f1	105	105	55	80	0	1	exact			0	held	P	e2f1
+classical	classical-862	15000	7	c4d3	e2f1	e2f1	130	130	55	80	0	2	exact	e2f1	92	0	contradicted	P	e2f1
+classical	classical-863	33000	8	f4f5	f3c6	f3c6	117	117	67	92	0	1	exact	f3c6	92	0	contradicted	P	f3c6
+classical	classical-885	10000	6	a3b1	a3c4	a3c4	-35	-35	-110	-85	0	2	exact			0	contradicted	m	a3c2
+classical	classical-909	75000	10	c4c3	d1d6	d1d6	-32	-32	-82	-57	0	1	exact	d1d6	-74	0	contradicted	m	c4c3
+classical	classical-925	33000	8	d7c5	c6d5	c6d5	102	102	52	77	0	1	exact	c6d5	71	0	held	m	d7c5
+classical	classical-928	240000	11	c6b6	c6d6	c6d6	51	51	1	26	0	1	exact	c6d6	14	0	held	m	c6b6
+classical	classical-928	330000	11	c6b6	c6d6	c6d6	51	51	1	26	0	1	exact	c6d6	14	0	held	m	c6b6
+classical	classical-930	160000	11	e6c5	f6e4	f6e4	2	2	-48	-23	0	1	exact			0	contradicted	m	d5c5
+classical	classical-934	15000	7	c4d5	a1c1	a1c1	4	4	-46	-21	0	1	exact	a1c1	-21	0	contradicted	m	b2b4
+classical	classical-936	330000	12	f6h5	a7a6	a7a6	25	25	-25	0	0	1	exact	a7a6	0	0	contradicted	m	f6h5
+classical	classical-943	33000	8	b2e2	b2b3	b2b3	141	141	91	116	0	1	exact	b2b3	99	0	held	m	b2c3
+classical	classical-956	22000	8	a5a4	b1b6	b1b6	-76	-76	-151	-126	0	2	exact	b1b6	-126	0	held	m	a5a4
+classical	classical-964	240000	11	d2c3	f3h4	f3h4	14	14	-36	-11	0	1	exact	f3h4	-11	0	contradicted	m	f3h4
+classical	classical-971	33000	8	e6a2	f8d7	f8d7	-82	-82	-132	-107	0	1	exact	f8d7	-117	0	contradicted	m	e6a2
+classical	classical-974	15000	6	e2d4	f4d4	f4d4	-259	-259	-334	-309	0	2	exact	f4d4	-297	0	held	m	h3h4
+classical	classical-977	33000	7	e4c2	f4f5	f4f5	-98	-98	-148	-123	0	1	exact	f4f5	-111	0	contradicted	m	f4f5
+classical	classical-980	10000	6	f3g5	c3d4	c3d4	-34	-34	-84	-59	0	1	exact			0	contradicted	P	c3d4
+classical	classical-986	33000	7	f1f8	f1g1	f1g1	108	108	58	83	0	1	exact	f1g1	62	0	held	m	f1f8
+classical	classical-991	10000	6	g4g3	d2b2	d2b2	323	323	273	298	0	1	exact	d2b2	320	0	held	m	g4g3
+classical	classical-991	15000	6	g4g3	d2b2	d2b2	348	348	273	298	0	2	exact	d2b2	320	0	held	m	g4g3
+nnue	nnue-2	50000	8	a4a5	h4h5	h4h5	-14	-14	-64	-39	0	1	exact			0	contradicted	P	a4d4
+nnue	nnue-10	10000	7	d3c5	h7h5	h7h5	-442	-442	-492	-467	0	1	exact	h7h5	-487	0	contradicted	m	d3c5
+nnue	nnue-11	160000	11	f1e1	d4e3	c1e3	-21	-21	-71	-46	0	1	failed low	d4e3	-60	0	held	m	f1e1
+nnue	nnue-12	10000	6	c1e3	a2a4	a2a4	-33	-33	-108	-83	0	2	exact	a2a4	-81	0	held	m	c1e3
+nnue	nnue-17	110000	9	e4d5	a1f1	a1f1	33	33	-42	-17	0	2	failed low	a1f1	-67	0	held	m	e4f5
+nnue	nnue-34	10000	6	b2b3	e3d2	e3d2	-227	-227	-277	-252	0	1	exact			0	held	m	e3d2
+nnue	nnue-34	15000	6	b2b3	e3d2	e3d2	-202	-202	-277	-252	0	2	exact	e3d2	-257	0	held	m	e3d2
+nnue	nnue-34	75000	9	a1d1	e3d2	b2b3	-180	-180	-230	-205	0	1	failed low	e3d2	-223	0	contradicted	m	e3d2
+nnue	nnue-35	110000	9	d4f5	d1g4	d1g4	74	74	-1	24	0	2	failed low	d1g4	-82	0	contradicted	other	b5e2
+nnue	nnue-37	15000	9	f7g7	c7b6	c7b6	-7	-7	-57	-32	0	1	exact			0	held	m	c7d8
+nnue	nnue-37	50000	11	c7d8	f7g7	f7g7	60	60	-15	10	0	2	exact	f7g7	27	0	contradicted	m	c7d8
+nnue	nnue-45	75000	10	e8g8	b5c4	b5c4	42	42	-8	17	0	1	exact	b5c4	1	0	contradicted	m	e8g8
+nnue	nnue-51	10000	6	h5e2	h5h3	h5h3	16	16	-59	-34	0	2	exact	h5h3	-14	0	held	m	h5g4
+nnue	nnue-54	110000	10	a3c2	h1h4	h1h4	126	126	51	76	0	2	failed low			0	not searched again		h1h4
+nnue	nnue-54	160000	10	a3c2	h1h4	h1h4	126	126	51	76	0	2	failed low	h1h4	24	0	not searched again		h1h4
+nnue	nnue-54	240000	10	a3c2	h1h4	h1h4	126	126	51	76	0	2	failed low	h1h4	24	0	not searched again		h1h4
+nnue	nnue-54	330000	10	a3c2	h1h4	h1h4	126	126	51	76	0	2	failed low	h1h4	24	0	not searched again		h1h4
+nnue	nnue-69	160000	10	e1g1	c1e3	c1e3	-8	-8	-58	-33	0	1	exact	c1e3	-24	0	undecided	other	e2e3
+nnue	nnue-73	33000	8	b7b5	d8b6	d8b6	37	37	-13	12	0	1	exact	d8b6	22	0	contradicted	other	d8c7
+nnue	nnue-76	75000	10	f8g7	e4g3	e4g3	290	290	215	240	0	2	failed low			0	contradicted	P	e4g3
+nnue	nnue-76	160000	11	f8g7	e4g3	e4g3	267	267	217	242	0	1	exact	e4g3	264	0	held	m	e4g3
+nnue	nnue-77	22000	8	d7d1	d7d6	d7d6	562	562	487	512	0	2	failed low	d7d6	520	0	held	m	d7d6
+nnue	nnue-88	15000	8	e4d3	h1e1	h1e1	-398	-398	-473	-448	0	2	failed low			0	held	m	e4d3
+nnue	nnue-88	22000	8	e4d3	h1e1	h1e1	-398	-398	-473	-448	0	2	failed low	h1e1	-664	0	held	m	e4d3
+nnue	nnue-89	22000	8	c5f2	c5d4	c5d4	-214	-214	-289	-264	0	2	failed low			0	held	m	c5f2
+nnue	nnue-93	160000	10	h7h6	a7a5	a7a5	-25	-25	-75	-50	0	1	exact			0	contradicted	m	h7h6
+nnue	nnue-117	50000	8	a1d1	a1e1	a1e1	44	44	-6	19	0	1	exact	a1e1	40	0	held	m	a1d1
+nnue	nnue-121	15000	7	h6e3	h6g6	h6g6	-616	-617	-692	-667	1	2	failed low	h6g6	-744	0	contradicted	P	h6e3
+nnue	nnue-125	15000	7	d7e6	g8h8	g8h8	208	208	133	158	0	2	exact	g8h8	135	0	held	m	f7e6
+nnue	nnue-125	33000	8	f7e6	d7e6	d7e6	319	319	244	269	0	2	failed low	d7e6	221	0	held	m	f7e6
+nnue	nnue-126	330000	11	h6g4	g6g3	g6g3	-256	-256	-331	-306	0	2	exact	g6g3	-315	0	held	m	h6g4
+nnue	nnue-132	50000	9	c6b7	c5c4	c5c4	-110	-110	-160	-135	0	1	failed low			0	contradicted	m	c5c4
+nnue	nnue-135	50000	7	c7c8	e8e7	e8e7	553	553	478	503	0	2	failed low	e8e7	410	0	held	m	d2e3
+nnue	nnue-139	10000	6	b4c3	d4e2	d4e2	-62	-62	-112	-87	0	1	exact			0	held	m	b4c3
+nnue	nnue-148	22000	7	f1g2	d1e2	d1e2	-311	-311	-361	-336	0	1	failed low			0	contradicted	m	d1e2
+nnue	nnue-148	50000	8	e3e4	f1g2	f1g2	-273	-273	-348	-323	0	2	failed low			0	held	m	d1e2
+nnue	nnue-148	75000	8	e3e4	f1g2	f1g2	-273	-273	-348	-323	0	2	failed low			0	held	m	d1e2
+nnue	nnue-154	50000	10	c5e4	d4e4	d4e4	658	658	583	608	0	2	failed low			0	contradicted	m	c5e4
+nnue	nnue-156	33000	7	b4c4	g8h8	g8h8	-678	-678	-753	-728	0	2	failed low			0	held	m	b4c4
+nnue	nnue-156	50000	7	b4c4	g8h8	g8h8	-678	-678	-753	-728	0	2	failed low			0	held	m	b4c4
+nnue	nnue-156	75000	7	b4c4	g8h8	g8h8	-678	-678	-753	-728	0	2	failed low			0	held	m	b4c4
+nnue	nnue-156	110000	7	b4c4	g8h8	g8h8	-678	-678	-753	-728	0	2	failed low			0	held	m	b4c4
+nnue	nnue-157	10000	6	e6e7	e6d7	e6d7	54	54	4	29	0	1	exact	e6d7	31	0	contradicted	other	f5f4
+nnue	nnue-169	75000	11	h3g4	h3h4	h3h4	192	192	142	167	0	1	failed low			0	held	P	h3g4
+nnue	nnue-169	110000	11	h3g4	h3h4	h3h4	217	217	142	167	0	2	failed low			0	undecided	P	h3g4
+nnue	nnue-169	160000	11	h3g4	h3h4	h3h4	217	217	142	167	0	2	failed low			0	undecided	P	h3g4
+nnue	nnue-169	240000	11	h3g4	h3h4	h3h4	217	217	142	167	0	2	failed low			0	undecided	P	h3g4
+nnue	nnue-169	330000	11	h3g4	h3h4	h3h4	217	217	142	167	0	2	failed low			0	undecided	P	h3g4
+nnue	nnue-183	110000	13	e7d8	e7f6	e7f6	-93	-93	-143	-118	0	1	exact			0	contradicted	P	e7d8
+nnue	nnue-186	15000	6	e8f7	e8d8	d4d3	-79	-79	-154	-129	0	2	exact	e8d8	-94	0	contradicted	other	e8d8
+nnue	nnue-189	15000	8	e2d3	f5g6	f5g6	25	25	-25	0	0	1	exact	f5g6	-9	0	held	m	e2d3
+nnue	nnue-196	15000	7	e3e4	c2c3	c2c3	2	2	-48	-23	0	1	failed low			0	contradicted	m	d2d4
+nnue	nnue-210	10000	6	h6h5	g7g6	g7g6	-17	-17	-92	-67	0	2	failed low			0	held	m	g7g6
+nnue	nnue-210	15000	6	h6h5	g7g6	g7g6	-17	-17	-92	-67	0	2	failed low	g7g6	-73	0	held	m	g7g6
+nnue	nnue-210	22000	6	h6h5	g7g6	g7g6	-17	-17	-92	-67	0	2	failed low	g7g6	-73	0	held	m	g7g6
+nnue	nnue-211	22000	10	f6g7	f6f7	f6f7	-34	-34	-84	-59	0	1	exact			0	undecided	P	d4g1
+nnue	nnue-228	330000	12	f8f5	h6h5	c4c3	336	336	286	311	0	1	failed low	h6h5	309	0	held	m	f8f5
+nnue	nnue-231	75000	9	d1c1	d1e1	d1e1	-180	-180	-230	-205	0	1	exact	d1e1	-205	0	held	m	d1c2
+nnue	nnue-231	330000	12	d1e1	d1c1	d1c1	-178	-178	-228	-203	0	1	exact	d1c1	-210	0	held	m	d1c2
+nnue	nnue-233	33000	7	g5f3	h5g6	h5g6	53	53	-22	3	0	2	exact	h5g6	0	0	contradicted	m	g5f3
+nnue	nnue-235	10000	6	h7g8	h7h6	h7h6	50	50	-25	0	0	2	exact	h7h6	0	0	contradicted	m	h7h6
+nnue	nnue-238	15000	5	d1e1	e2g4	e2g4	57	57	7	32	0	1	failed low			0	contradicted	P	e2g4
+nnue	nnue-249	10000	7	b3e6	g6g7	b3c4	-77	-77	-127	-102	0	1	exact	g6g7	-86	0	contradicted	other	b3e6
+nnue	nnue-250	15000	7	e4d4	g4e2	g4e2	317	317	267	292	0	1	exact	g4e2	280	0	held	m	e4d4
+nnue	nnue-252	22000	8	d1d8	f3e5	f3e5	20	20	-30	-5	0	1	exact			0	held	m	d1d8
+nnue	nnue-255	33000	8	g5f6	g5h6	g5h6	188	188	138	163	0	1	exact	g5h6	163	0	held	m	c4c5
+nnue	nnue-256	110000	12	a4a3	b5c4	b5c4	160	160	110	135	0	1	exact			0	contradicted	P	b5c4
+nnue	nnue-266	160000	10	f1f3	b4a5	b4a5	-325	-325	-400	-350	0	1	failed low			0	undecided	other	f1f3
+nnue	nnue-266	240000	10	f1f3	b4a5	b4a5	-325	-325	-400	-350	0	1	failed low	b4a5	-410	0	undecided	other	f1f3
+nnue	nnue-266	330000	10	f1f3	b4a5	b4a5	-325	-325	-400	-350	0	1	failed low	b4a5	-410	0	undecided	other	f1f3
+nnue	nnue-270	75000	8	c3c4	g2e4	g2e4	81	81	31	56	0	1	failed low			0	held	m	c3c4
+nnue	nnue-270	110000	8	c3c4	g2e4	g2e4	106	106	31	56	0	2	failed low			0	held	m	c3c4
+nnue	nnue-270	160000	8	c3c4	g2e4	g2e4	106	106	31	56	0	2	failed low	g2e4	31	0	held	m	c3c4
+nnue	nnue-270	240000	8	c3c4	g2e4	g2e4	106	106	31	56	0	2	failed low	g2e4	31	0	held	m	c3c4
+nnue	nnue-270	330000	8	c3c4	g2e4	g2e4	106	106	31	56	0	2	failed low	g2e4	31	0	held	m	c3c4
+nnue	nnue-273	75000	9	d1f1	c3e4	c3e4	-7	-7	-82	-57	0	2	failed low	c3e4	-119	0	held	m	b3a3
+nnue	nnue-280	110000	10	g5h3	g5f3	g5f3	-77	-77	-127	-102	0	1	exact	g5f3	-103	0	held	m	g5h3
+nnue	nnue-281	110000	10	g1h2	d3d4	a2a4	46	46	-4	21	0	1	exact	d3d4	24	0	contradicted	other	d3d4
+nnue	nnue-293	10000	6	h7g6	f3e3	f3e3	-348	-348	-423	-398	0	2	failed low	f3e3	-424	0	held	m	h7g6
+nnue	nnue-297	22000	7	d6d5	f8e7	f8e7	23	23	-52	-27	0	2	exact	f8e7	-33	0	held	m	f8e7
+nnue	nnue-299	50000	8	d1g4	c1d2	c1d2	81	81	31	56	0	1	failed low			0	undecided	other	a2a3
+nnue	nnue-300	75000	10	g2g4	d2d3	d2d3	69	69	19	44	0	1	failed low			0	held	m	g2g4
+nnue	nnue-300	110000	10	g2g4	d4c5	d2d3	94	94	19	44	0	2	failed low	d4c5	29	0	held	m	g2g4
+nnue	nnue-313	330000	12	h7h6	f7f5	f7f5	-5	-5	-55	-30	0	1	failed low			0	contradicted	P	f7f5
+nnue	nnue-318	22000	8	d5c3	d3d2	d3d2	57	57	7	32	0	1	exact	d3d2	32	0	contradicted	m	d5c3
+nnue	nnue-325	22000	6	d8b6	e6e5	d8c7	-10	-11	-86	-61	1	2	exact	e6e5	-28	0	contradicted	other	f8e7
+nnue	nnue-335	50000	11	b3b4	b3c3	b3c3	-305	-305	-355	-330	0	1	exact			0	held	m	b3b4
+nnue	nnue-335	75000	11	b3b4	b3c3	b3c3	-305	-305	-355	-330	0	1	exact	b3c3	-335	0	held	m	b3b4
+nnue	nnue-335	110000	11	b3b4	b3c3	b3c3	-280	-280	-355	-330	0	2	exact	b3c3	-334	0	held	m	b3b4
+nnue	nnue-342	75000	9	d1d4	a2a4	a2a4	3	3	-72	-22	0	1	exact	a2a4	-56	0	contradicted	P	a2a4
+nnue	nnue-342	330000	12	d1b3	a2a4	a2a4	-19	-19	-69	-44	0	1	exact	a2a4	-57	0	contradicted	m	a2a4
+nnue	nnue-343	33000	8	b3b4	g1h1	g1h1	214	214	139	164	0	2	exact	g1h1	166	0	contradicted	other	g1h1
+nnue	nnue-344	22000	7	b1d2	f1g2	f1g2	7	7	-43	-18	0	1	exact			0	undecided	P	c1f4
+nnue	nnue-345	15000	6	h5h4	c7e5	c7e5	4	4	-46	-21	0	1	exact			0	contradicted	other	f6d5
+nnue	nnue-348	50000	8	d8g8	d8f8	d8f8	-37	-37	-87	-62	0	1	exact			0	contradicted	P	d8g8
+nnue	nnue-348	110000	9	d8g8	d8f8	d8f8	-24	-24	-74	-49	0	1	exact	d8f8	-43	0	held	m	d8g8
+nnue	nnue-349	75000	9	h5e5	f3e5	f3e5	67	67	-8	42	0	1	exact	f3e5	0	0	contradicted	m	h5e5
+nnue	nnue-352	50000	8	d4f2	e4f2	e4f2	-176	-176	-251	-226	0	2	exact	e4f2	-204	0	contradicted	P	e4f2
+nnue	nnue-359	75000	8	d7d2	c4d2	c4d2	109	109	34	59	0	2	exact	c4d2	40	0	contradicted	other	d7d2
+nnue	nnue-367	240000	12	a8h8	b6b5	b6b5	163	163	88	138	0	1	exact	b6b5	131	0	contradicted	P	a8h8
+nnue	nnue-369	330000	13	e4d6	b7a7	b7a7	44	44	-6	19	0	1	exact			0	held	m	e4d6
+nnue	nnue-373	75000	8	d8f6	e4g5	e4g5	41	41	-34	-9	0	2	exact	e4g5	-9	0	held	m	e4d2
+nnue	nnue-379	22000	6	e5e6	h2h3	h2h3	94	94	19	44	0	2	failed low			0	contradicted	other	g4f3
+nnue	nnue-379	50000	7	e5e6	g4f3	g4f3	60	60	-15	10	0	2	exact	g4f3	-37	0	contradicted	other	g4f3
+nnue	nnue-379	75000	7	e5e6	d1f3	g4f3	60	60	-15	10	0	2	exact	d1f3	3	0	contradicted	other	g4f3
+nnue	nnue-379	110000	7	e5e6	d1f3	g4f3	60	60	-15	10	0	2	exact	d1f3	3	0	contradicted	other	g4f3
+nnue	nnue-379	160000	8	e5e6	d1f3	d1f3	53	53	-22	3	0	2	failed low	d1f3	-35	0	contradicted	m	g4f3
+nnue	nnue-379	240000	8	e5e6	d1f3	d1f3	53	53	-22	3	0	2	failed low	d1f3	-35	0	contradicted	m	g4f3
+nnue	nnue-383	10000	7	g2f3	c2f5	c2f5	-17	-17	-92	-67	0	2	exact			0	contradicted	other	f1f3
+nnue	nnue-384	22000	6	g4f3	g8e8	g8e8	205	205	130	155	0	2	exact	g8e8	192	0	held	m	f5f4
+nnue	nnue-384	240000	11	f5f4	g4f3	g4f3	420	420	345	370	0	2	failed low			0	held	m	f5f4
+nnue	nnue-384	330000	11	f5f4	g4f3	g4f3	420	420	345	370	0	2	failed low	g4f3	330	0	held	m	f5f4
+nnue	nnue-394	15000	6	f5e6	f5h3	f5h3	-118	-118	-168	-143	0	1	exact	f5h3	-152	0	held	m	f5h3
+nnue	nnue-395	15000	6	d1e2	c4e3	c4e3	63	63	13	38	0	1	exact	c4e3	18	0	contradicted	m	b2b3
+nnue	nnue-400	75000	8	a3c3	d1b3	d1b3	135	135	85	110	0	1	exact	d1b3	87	0	contradicted	m	a3h3
+nnue	nnue-413	75000	10	c8g4	d8d6	d8d6	12	12	-38	-13	0	1	failed low			0	contradicted	P	d8d6
+nnue	nnue-418	33000	9	g5g4	g5c1	g5c1	184	184	109	134	0	2	exact	g5c1	140	0	contradicted	m	g5c1
+nnue	nnue-421	75000	12	d3b1	d3b5	d3b5	-116	-116	-166	-141	0	1	exact			0	held	m	d3b1
+nnue	nnue-421	110000	12	d3b1	d3b5	d3b5	-91	-91	-166	-141	0	2	exact	d3b5	-141	0	held	m	d3b1
+nnue	nnue-423	22000	6	f8e7	h7h6	c7c6	-55	-55	-105	-80	0	1	exact	h7h6	-78	0	contradicted	other	a7a6
+nnue	nnue-424	15000	6	c1e3	g2g3	g2g3	120	119	69	94	1	1	failed low			0	contradicted	m	f1e1
+nnue	nnue-426	160000	10	c7c6	d8a8	d8a8	11	11	-39	-14	0	1	exact			0	held	m	c7c6
+nnue	nnue-429	22000	7	f6c6	c7b6	c7b6	260	260	185	210	0	2	failed low			0	contradicted	P	f6c6
+nnue	nnue-435	110000	10	d7f8	b7b5	b7b5	173	173	123	148	0	1	failed low			0	contradicted	other	d7f8
+nnue	nnue-437	10000	8	f8g8	f8f7	f8f7	49	49	-1	24	0	1	exact	f8f7	2	0	held	m	f8f7
+nnue	nnue-437	50000	10	g3h4	f8g8	f8g8	54	54	4	29	0	1	failed low			0	contradicted	other	f8f7
+nnue	nnue-447	75000	9	g8f7	h7h5	h7h5	-56	-56	-106	-81	0	1	failed low			0	held	m	g8f7
+nnue	nnue-455	110000	9	c7c5	g8h8	g8h8	19	19	-31	-6	0	1	failed low			0	held	m	h7h5
+nnue	nnue-478	75000	10	d1e1	h7g8	h7g8	-93	-93	-143	-118	0	1	exact	h7g8	-133	0	contradicted	other	d1e1
+nnue	nnue-481	330000	11	e2e5	c6d6	c6d6	73	73	23	48	0	1	failed low			0	held	m	e2e5
+nnue	nnue-501	50000	8	c5d4	h7h6	h7h6	8	8	-67	-42	0	2	failed low			0	contradicted	m	c5d4
+nnue	nnue-511	15000	7	h5g4	d1d6	d1d6	549	549	474	499	0	2	exact	d1d6	540	0	held	m	d1d6
+nnue	nnue-511	33000	8	d1d6	h5g4	h5g4	627	627	552	577	0	2	exact	h5g4	619	0	held	m	d1d6
+nnue	nnue-511	50000	8	d1d6	h5g4	h5g4	627	627	552	577	0	2	exact	h5g4	619	0	held	m	d1d6
+nnue	nnue-528	22000	8	g7g5	g7g6	g7g6	-11	-11	-61	-36	0	1	exact	g7g6	-21	0	held	m	g7g5
+nnue	nnue-530	15000	7	e2e3	d1b3	d1b3	7	7	-43	-18	0	1	exact			0	held	m	e2e3
+nnue	nnue-531	75000	11	a6a3	a6a2	a6a2	60	60	10	35	0	1	exact			0	contradicted	P	a6d6
+nnue	nnue-532	15000	7	b3b4	h3g2	h3g2	218	218	168	193	0	1	exact	h3g2	210	0	held	P	b3b4
+nnue	nnue-539	10000	6	c3e2	e3g3	e3g3	154	154	79	104	0	2	failed low			0	contradicted	other	d3d4
+nnue	nnue-549	10000	6	a3a4	c1b1	c1b1	-101	-101	-151	-126	0	1	exact	c1b1	-132	0	undecided	other	d1f1
+nnue	nnue-550	15000	6	a7a5	b8d8	b8d8	31	31	-19	6	0	1	exact			0	contradicted	other	g7h6
+nnue	nnue-562	15000	7	c7c6	e8g8	e8g8	-24	-24	-74	-49	0	1	failed low			0	contradicted	m	e8g8
+nnue	nnue-564	33000	9	c3a3	e5e6	e5e6	25	25	-25	0	0	1	exact	e5e6	0	0	held	m	c3a3
+nnue	nnue-572	15000	7	d5e4	d5d7	d5d4	132	132	82	107	0	1	exact	d5d7	103	0	contradicted	other	d5e4
+nnue	nnue-574	50000	8	a7a5	b7b5	b7b5	48	48	-2	23	0	1	exact	b7b5	46	0	held	m	a7a5
+nnue	nnue-576	75000	12	h6g4	g6g5	g6g5	54	54	4	29	0	1	exact	g6g5	29	0	held	m	h6g4
+nnue	nnue-580	15000	7	e7f7	g8d8	g8d8	92	92	42	67	0	1	exact	g8d8	43	0	contradicted	m	g8g5
+nnue	nnue-585	240000	11	c4c5	d1c2	d1c2	78	78	28	53	0	1	exact	d1c2	43	0	held	m	c4c5
+nnue	nnue-586	22000	9	d1e1	h4e1	h4e1	-477	-477	-527	-502	0	1	failed low			0	held	P	h4e1
+nnue	nnue-588	10000	7	c4g8	b3b2	b3b2	621	621	571	596	0	1	exact	b3b2	596	0	held	m	b3b2
+nnue	nnue-588	15000	7	c4g8	b3b2	b3b2	646	646	571	596	0	2	exact	b3b2	596	0	held	m	b3b2
+nnue	nnue-590	10000	6	c2e3	g7g5	g7g5	77	77	2	27	0	2	exact			0	held	m	c2e3
+nnue	nnue-596	50000	8	b7c7	a4a5	a4a5	-142	-142	-217	-192	0	2	failed low			0	held	m	b7b8
+nnue	nnue-603	10000	5	c6b5	c6b7	f1b1	290	282	207	232	8	2	failed low	c6b7	227	0	contradicted	other	c6d7
+nnue	nnue-603	15000	5	c6b5	c6b7	f1b1	290	282	207	232	8	2	failed low	c6b7	227	0	contradicted	other	c6d7
+nnue	nnue-603	33000	7	c6d7	c6b7	c6b7	316	316	241	266	0	2	failed low			0	contradicted	other	c6d7
+nnue	nnue-604	50000	8	h2h1	d4e2	d4e2	-43	-43	-93	-68	0	1	exact	d4e2	-68	0	contradicted	m	b3b7
+nnue	nnue-607	50000	9	c8d7	h6h5	h6h5	203	203	153	178	0	1	exact	h6h5	198	0	held	m	c5d4
+nnue	nnue-616	33000	8	a5a8	a5h5	a5h5	-313	-313	-388	-363	0	2	exact	a5h5	-352	0	contradicted	other	a5a6
+nnue	nnue-635	110000	10	b7c7	b7c8	b7c8	50	50	-25	0	0	2	exact	b7c8	0	0	contradicted	P	b7c8
+nnue	nnue-636	10000	6	c8f5	g4e3	g4e3	35	35	-15	10	0	1	exact	g4e3	10	0	contradicted	P	g4e3
+nnue	nnue-658	75000	9	d1f3	g1g2	g1g2	-36	-36	-86	-61	0	1	exact	g1g2	-57	0	contradicted	P	g5h3
+nnue	nnue-658	160000	10	g5h3	g1g2	g1g2	-32	-32	-82	-57	0	1	exact	g1g2	-77	0	held	m	g5h3
+nnue	nnue-660	75000	10	c1f4	h4h5	h4h5	34	34	-16	9	0	1	exact			0	contradicted	m	c1f4
+nnue	nnue-661	10000	6	e5e6	b1b7	b1b7	35	35	-40	-15	0	2	exact	b1b7	0	0	held	m	e5e6
+nnue	nnue-662	15000	6	c4c5	b1a2	e1e4	-379	-379	-454	-429	0	2	failed low	b1a2	-413	0	contradicted	m	g4f2
+nnue	nnue-662	50000	8	g4f2	b1a2	b1a2	-433	-433	-483	-458	0	1	exact	b1a2	-461	0	held	m	g4f2
+nnue	nnue-668	10000	6	a8a6	d7f5	d7f5	-335	-335	-410	-385	0	2	exact			0	contradicted	m	a8a6
+nnue	nnue-668	15000	6	a8a6	a8c8	d7f5	-335	-335	-410	-385	0	2	exact	a8c8	-378	0	contradicted	m	a8a6
+nnue	nnue-671	15000	6	f5e4	f7h7	f7h7	117	117	67	92	0	1	exact	f7h7	83	0	held	m	f5e4
+nnue	nnue-673	110000	11	e1d1	a1a2	a1a2	-140	-140	-215	-190	0	2	failed low			0	held	m	e1d1
+nnue	nnue-677	15000	6	f6d7	d6e6	d6d2	2	2	-73	-48	0	2	exact	d6e6	-21	0	held	m	d6b4
+nnue	nnue-678	75000	10	c5d3	b7b5	b7b5	-120	-120	-170	-145	0	1	exact			0	contradicted	m	c5d3
+nnue	nnue-686	110000	10	c1c2	c1c7	c1c7	63	63	13	38	0	1	exact			0	held	m	c1c2
+nnue	nnue-692	15000	7	e7h4	b3d2	b3d2	0	0	-50	-25	0	1	exact	b3d2	-36	0	contradicted	P	b3d2
+nnue	nnue-706	50000	8	c7c5	a8a6	a8a6	16	16	-34	-9	0	1	exact	a8a6	-6	0	contradicted	m	c7c6
+nnue	nnue-709	50000	10	a3a2	g1f2	g1f2	27	27	-23	2	0	1	exact	g1f2	15	0	contradicted	P	b2b3
+nnue	nnue-718	110000	9	d5b4	d5b6	d5f6	104	104	54	79	0	1	exact	d5b6	87	0	contradicted	other	d5f6
+nnue	nnue-718	160000	10	d5b4	d5b6	d5b6	112	112	62	87	0	1	exact			0	contradicted	other	d5f6
+nnue	nnue-720	75000	7	d7d8	c3b4	c3b4	1189	1189	1114	1139	0	2	failed low	c3b4	1174	0	contradicted	P	c3b4
+nnue	nnue-720	110000	7	d7d8	c3b4	c3b4	1189	1189	1114	1139	0	2	failed low	c3b4	1174	0	contradicted	P	c3b4
+nnue	nnue-720	160000	7	d7d8	c3b4	c3b4	1189	1189	1114	1139	0	2	failed low	c3b4	1174	0	contradicted	P	c3b4
+nnue	nnue-720	240000	8	d7e8	c3b4	c3b4	1227	1224	1149	1174	3	2	failed low			0	not searched again		c3b4
+nnue	nnue-720	330000	8	d7e8	c3b4	c3b4	1227	1224	1149	1174	3	2	failed low			0	not searched again		c3b4
+nnue	nnue-723	110000	9	b2b4	a1f1	a1f1	-324	-324	-399	-349	0	1	failed low	a1f1	-406	0	contradicted	m	a1f1
+nnue	nnue-737	160000	10	h1g1	f5h7	f5h7	529	529	479	504	0	1	exact	f5h7	523	0	contradicted	P	f2f4
+nnue	nnue-740	50000	9	e6g4	h4h3	h4h3	480	480	430	455	0	1	exact			0	undecided	P	h4h3
+nnue	nnue-742	75000	10	g2g3	h4h5	h4h5	37	37	-13	12	0	1	exact	h4h5	12	0	held	m	h4h5
+nnue	nnue-743	22000	7	g7h6	d8f6	d8f6	-114	-114	-164	-139	0	1	failed low			0	held	m	g7h7
+nnue	nnue-750	22000	8	f3c3	f3b7	f3b7	-6	-6	-56	-31	0	1	exact	f3b7	-30	0	held	m	f3b7
+nnue	nnue-752	330000	11	f8f7	f8a3	f8a3	26	26	-24	1	0	1	exact			0	held		f8a3
+nnue	nnue-757	10000	7	g8g7	d3e5	d3e5	-14	-14	-64	-39	0	1	exact			0	contradicted	m	g8g7
+nnue	nnue-758	22000	7	c7a5	e8d8	e8d8	127	127	77	102	0	1	failed low			0	held	m	c7a5
+nnue	nnue-761	50000	8	d4c5	b1d2	b1d2	26	26	-24	1	0	1	exact	b1d2	10	0	contradicted	m	c1a3
+nnue	nnue-768	22000	9	e6f5	f6e7	f6e7	-197	-197	-247	-222	0	1	exact			0	held	m	e6f5
+nnue	nnue-768	33000	9	e6f5	f6e7	f6e7	-172	-172	-247	-222	0	2	exact	f6e7	-228	0	held	m	e6f5
+nnue	nnue-772	10000	5	c1d2	f3f4	f3f4	-131	-131	-206	-156	0	1	failed low	f3f4	-241	0	held	m	b2b3
+nnue	nnue-774	75000	9	c1b1	e2e4	e2e4	-33	-33	-108	-83	0	2	failed low	e2e4	-118	0	held	m	f1g2
+nnue	nnue-775	10000	6	h7h8	h7g8	h7g8	137	137	87	112	0	1	exact	h7g8	112	0	held	m	e8d8
+nnue	nnue-788	22000	8	g1f1	b7b1	b7b1	-124	-124	-199	-174	0	2	failed low			0	held	m	g1f1
+nnue	nnue-788	33000	8	g1f1	b7b1	b7b1	-124	-124	-199	-174	0	2	failed low			0	held	m	g1f1
+nnue	nnue-788	50000	8	g1f1	b7b1	b7b1	-124	-124	-199	-174	0	2	failed low	b7b1	-182	0	held	m	g1f1
+nnue	nnue-792	110000	10	a8c6	h7g7	h7g7	-103	-103	-153	-128	0	1	failed low			0	contradicted	P	f7d7
+nnue	nnue-796	22000	8	h2h3	c4d6	c4d6	16	16	-34	-9	0	1	exact			0	contradicted	P	c4d6
+nnue	nnue-803	50000	8	e1c1	e1g1	e1g1	64	64	14	39	0	1	exact	e1g1	39	0	contradicted	m	e1g1
+nnue	nnue-806	110000	11	f4g3	d7e5	d7e5	-72	-72	-147	-122	0	2	failed low			0	contradicted	other	f6f5
+nnue	nnue-812	33000	8	c1c5	c6c5	c6c5	386	386	336	361	0	1	exact	c6c5	379	0	contradicted	P	c6c8
+nnue	nnue-819	10000	6	g2g3	g1h1	g1h1	0	0	-50	-25	0	1	exact	g1h1	-5	0	held	m	g2g3
+nnue	nnue-824	10000	6	f6h5	e6e5	e7e8	-85	-85	-160	-135	0	2	exact	e6e5	-119	0	held	m	e7e8
+nnue	nnue-833	110000	10	f3e3	f3h3	f3h3	-108	-108	-183	-158	0	2	exact	f3h3	-158	0	contradicted	m	f3e3
+nnue	nnue-835	160000	10	h5h4	c7c6	c7c6	28	28	-22	3	0	1	failed low			0	undecided	other	c8d7
+nnue	nnue-837	15000	7	d3b5	d3e2	d3e2	32	32	-18	7	0	1	exact			0	contradicted	m	d3b5
+nnue	nnue-838	50000	8	f2f3	d2b1	d2b1	-5	-5	-80	-55	0	2	exact	d2b1	-49	0	contradicted	m	d2b1
+nnue	nnue-849	33000	7	f8b8	f8a8	f8a8	318	318	243	293	0	1	failed low	f8a8	209	0	held	m	f8b8
+nnue	nnue-850	15000	7	d6e8	d6e4	d6e4	-111	-111	-186	-161	0	2	failed low			0	contradicted	m	d6b7
+nnue	nnue-850	22000	7	d6e8	d6e4	d6e4	-111	-111	-186	-161	0	2	failed low	d6e4	-251	0	contradicted	m	d6b7
+nnue	nnue-857	10000	6	e2e4	e2e3	e2e3	-164	-164	-214	-189	0	1	failed low			0	contradicted	m	e2e3
+nnue	nnue-857	160000	10	e2e3	c1c3	c1c3	-163	-163	-238	-213	0	2	exact	c1c3	-202	0	held	m	e2e3
+nnue	nnue-862	22000	7	d6d5	f8e8	f8e8	86	86	11	36	0	2	failed low			0	held	m	d6d5
+nnue	nnue-864	240000	12	a1c1	b4d2	b4d2	-43	-43	-93	-68	0	1	exact			0	contradicted	P	b4d2
+nnue	nnue-865	33000	7	b5b6	d1c2	d1c2	102	102	52	77	0	1	exact			0	held	m	b5b6
+nnue	nnue-870	15000	7	a8c8	f5d7	f5d7	129	129	79	104	0	1	failed low			0	contradicted	m	a8c8
+nnue	nnue-883	110000	10	e6f6	e6e8	e6e8	25	25	-25	0	0	1	exact			0	contradicted	P	e6e8
+nnue	nnue-887	22000	8	e2f3	f7b3	f7b3	184	184	109	134	0	2	exact	f7b3	149	0	held	m	f7e6
+nnue	nnue-889	10000	6	e5e4	a7a5	a7a5	30	30	-45	-20	0	2	exact	a7a5	0	0	contradicted	m	e5e4
+nnue	nnue-890	15000	9	b4d3	b4d5	b4d5	216	216	166	191	0	1	exact			0	held	m	b4d5
+nnue	nnue-894	15000	9	g4g8	d1f2	d1f2	-536	-536	-586	-561	0	1	failed low			0	contradicted	m	d1f2
+nnue	nnue-894	110000	12	h2g1	g4g8	g4g8	-665	-665	-715	-690	0	1	failed low			0	contradicted	P	d1f2
+nnue	nnue-896	22000	8	c8e6	b6c4	b6c4	-6	-6	-56	-31	0	1	failed low			0	held	m	a4b3
+nnue	nnue-896	33000	8	c8e6	b6c4	b6c4	19	19	-56	-31	0	2	failed low	b6c4	-14	0	contradicted	m	a4b3
+nnue	nnue-900	160000	10	f4f5	f4g4	f4g4	-394	-394	-444	-419	0	1	exact	f4g4	-417	0	held	m	f4f5
+nnue	nnue-902	10000	4	h3h4	d2d4	c3c4	-94	-94	-144	-119	0	1	failed low	d2d4	-132	0	held	m	d2e1
+nnue	nnue-904	10000	6	g1h3	b4b8	b4c4	-257	-257	-307	-282	0	1	failed low	b4b8	-294	0	held	m	g1h3
+nnue	nnue-904	160000	12	b4b6	g1h3	g1h3	-288	-288	-338	-313	0	1	failed low			0	held	P	g1h3
+nnue	nnue-904	240000	12	b4b6	g1h3	g1h3	-263	-263	-338	-313	0	2	failed low	g1h3	-315	0	contradicted	P	g1h3
+nnue	nnue-906	33000	8	c6c1	c6c4	c6c4	-3	-3	-53	-28	0	1	exact	c6c4	-37	0	undecided	other	c6c1
+nnue	nnue-908	22000	8	a4b5	b3b4	b3b4	114	114	64	89	0	1	exact	b3b4	73	0	contradicted	m	a4b5
+nnue	nnue-916	33000	11	f1f3	f1f2	f1f2	50	50	-25	0	0	2	exact	f1f2	0	0	contradicted	P	f1f2
+nnue	nnue-928	160000	11	g8f7	h2b2	h2b2	-342	-342	-417	-392	0	2	failed low			0	contradicted	m	g8f7
+nnue	nnue-929	10000	8	f1f7	g2e4	g2e4	-5	-5	-55	-30	0	1	exact	g2e4	-9	0	held	m	f1f7
+nnue	nnue-930	33000	9	d4f3	c3f3	c3f3	-102	-102	-177	-152	0	2	exact	c3f3	-134	0	contradicted	m	d4f3
+nnue	nnue-931	10000	6	b5b4	b5b6	b5b6	-2	-2	-52	-27	0	1	failed low			0	held	m	b5b4
+nnue	nnue-931	15000	6	b5b4	b5b6	b5b6	23	23	-52	-27	0	2	failed low	b5b6	-106	0	held	m	b5b4
+nnue	nnue-931	22000	6	b5b4	b5b6	b5b6	23	23	-52	-27	0	2	failed low	b5b6	-106	0	held	m	b5b4
+nnue	nnue-931	33000	6	b5b4	b5b6	b5b6	23	23	-52	-27	0	2	failed low	b5b6	-106	0	held	m	b5b4
+nnue	nnue-940	33000	7	e3c5	d1d2	d1d2	185	185	110	135	0	2	failed low	d1d2	146	0	held	m	f2h3
+nnue	nnue-946	10000	6	b3a4	a2a4	a2a4	104	104	54	79	0	1	exact	a2a4	60	0	contradicted	m	a2a4
+nnue	nnue-947	330000	12	b8d7	b8c6	b8c6	-63	-63	-113	-88	0	1	exact	b8c6	-101	0	contradicted	other	c8b7
+nnue	nnue-950	15000	7	c1f1	c1c3	c1c3	-97	-97	-147	-122	0	1	exact	c1c3	-123	0	held	m	c1f1
+nnue	nnue-951	10000	6	b2b4	g1f3	e2e4	16	16	-34	-9	0	1	exact	g1f3	-7	0	held	m	e2e4
+nnue	nnue-952	50000	8	f1e1	h3h4	h3h4	49	49	-1	24	0	1	failed low			0	held	m	f1d1
+nnue	nnue-958	240000	12	a6a5	c8c6	c8c6	-60	-60	-110	-85	0	1	exact	c8c6	-81	0	held	m	a6a5
+nnue	nnue-958	330000	12	a6a5	c8c6	c8c6	-35	-35	-110	-85	0	2	exact	c8c6	-81	0	contradicted	m	a6a5
+nnue	nnue-962	10000	6	d7e5	g5h3	g5h3	-5	-10	-85	-60	5	2	failed low			0	contradicted	other	d7f6
+nnue	nnue-962	22000	7	d7b8	d7f6	d7f6	-1	-1	-76	-51	0	2	failed low			0	held	m	d7f6
+nnue	nnue-969	22000	9	h5f6	d7d6	d7d6	275	275	225	250	0	1	failed low			0	held	m	h5f6
+nnue	nnue-977	33000	10	g7e8	g7e6	g7e6	-368	-368	-418	-393	0	1	exact	g7e6	-384	0	contradicted	P	g7e8
+nnue	nnue-979	15000	6	f8e8	e7e6	e7e6	24	24	-51	-26	0	2	failed low	e7e6	-85	0	contradicted	m	f8e8
+nnue	nnue-979	22000	6	f8e8	e7e6	e7e6	24	24	-51	-26	0	2	failed low	e7e6	-85	0	contradicted	m	f8e8
+nnue	nnue-982	110000	10	e8g8	c7c5	c7c5	16	16	-34	-9	0	1	exact	c7c5	-17	0	held	m	e8g8
+nnue	nnue-983	240000	12	f6g6	e5f4	e5f4	-231	-231	-306	-256	0	1	failed low	e5f4	-305	0	contradicted	other	f5g4
+nnue	nnue-987	33000	8	f7h7	f7d7	f7d7	-116	-116	-166	-141	0	1	exact	f7d7	-160	0	held	m	f7h7
+nnue	nnue-987	50000	8	f7h7	f7d7	f7d7	-91	-91	-166	-141	0	2	exact	f7d7	-162	0	contradicted	m	f7h7
+nnue	nnue-990	10000	6	b3c4	b3d1	b3d1	-83	-83	-158	-133	0	2	failed low	b3d1	-158	0	contradicted	m	b3c4
+nnue	nnue-999	15000	6	d8b8	c7c3	c7c3	88	88	13	38	0	2	exact	c7c3	43	0	contradicted	m	d8b8
+nnue	nnue-1000	10000	6	f4d2	e2e4	e2e4	21	21	-29	-4	0	1	exact			0	held	m	c2c4
+nnue	nnue-1000	240000	11	c2c4	e2e4	e2e4	23	23	-27	-2	0	1	exact	e2e4	-2	0	held	m	c2c4
+nnue	nnue-1008	75000	8	g7a1	a2d2	a2d2	-733	-733	-808	-783	0	2	failed low			0	held	m	g7a1
+nnue	nnue-1019	160000	9	a4c4	e3a7	e3a7	-272	-272	-347	-297	0	1	failed low	e3a7	-433	0	held	m	a4c4
+nnue	nnue-1019	240000	9	a4c4	g1f2	e3a7	-272	-272	-347	-297	0	1	failed low	g1f2	-432	0	held	m	a4c4
+nnue	nnue-1020	50000	8	b8d7	c6d7	c6d7	-82	-82	-132	-107	0	1	failed low			0	contradicted	other	c5f8
+nnue	nnue-1034	75000	9	f7h7	e2e3	e2e3	-44	-44	-119	-94	0	2	failed low			0	held	m	f7h7
+nnue	nnue-1048	10000	5	d6f6	g7g8	g7g8	-457	-457	-532	-507	0	2	failed low			0	held	m	g7g8
+nnue	nnue-1051	110000	10	g2f1	f2f1	f2f1	-331	-331	-406	-381	0	2	exact	f2f1	-397	0	held	m	g2f1
+nnue	nnue-1055	160000	10	g7g6	d6e6	d6e6	-627	-627	-702	-677	0	2	failed low	d6e6	-691	0	held	m	g7g6
+nnue	nnue-1058	330000	13	c6d6	c6h6	c6h6	-114	-114	-189	-164	0	2	exact	c6h6	-167	0	contradicted	P	c6h6
+nnue	nnue-1058	296100	13	c6d6	c6h6	c6h6	-139	-139	-189	-164	0	1	exact	c6h6	-167	0	held	P	c6h6
+nnue	nnue-1061	15000	6	g8e8	h6h4	h6h4	261	261	186	211	0	2	failed low	h6h4	139	0	contradicted	other	d4d3
+nnue	nnue-1062	15000	6	g7a1	f5f7	g7b2	-239	-239	-314	-289	0	2	exact	f5f7	-259	0	held	m	f1g2
+nnue	nnue-1062	75000	8	f1g2	g7a1	g7a1	-231	-231	-281	-256	0	1	failed low			0	held	m	f1g2
+nnue	nnue-1064	22000	6	d2e2	d2f2	d2f2	89	89	39	64	0	1	exact	d2f2	40	0	held	m	d2e2
+nnue	nnue-1065	15000	7	a1b1	a1f1	a1f1	-225	-225	-300	-275	0	2	failed low			0	contradicted	m	b5a5
+nnue	nnue-1074	110000	10	d8d3	e3c4	e3c4	-470	-470	-520	-495	0	1	failed low			0	contradicted	m	d8d3
+nnue	nnue-1076	10000	6	b6c5	c6b7	c6b7	-16	-16	-66	-41	0	1	exact	c6b7	-45	0	contradicted	other	c6b7
+nnue	nnue-1076	15000	6	c6a8	b6c5	c6b7	9	9	-66	-41	0	2	exact	b6c5	-25	0	contradicted	m	c6b7
+nnue	nnue-1081	33000	9	d7c5	b7f3	b7f3	-43	-43	-93	-68	0	1	failed low			0	held	m	d7c5
+nnue	nnue-1082	330000	10	f1f2	f1f8	f1f8	-446	-446	-521	-471	0	1	failed low			0	contradicted	m	f1f2
+nnue	nnue-1088	50000	8	g4g6	g4f3	g4f3	-333	-333	-408	-383	0	2	exact	g4f3	-384	0	contradicted	m	g4f4
+nnue	nnue-1089	240000	11	f1g3	h3h4	h3h4	86	86	36	61	0	1	exact	h3h4	42	0	held	m	f1g3
+nnue	nnue-1089	330000	11	f1g3	a7b6	h3h4	86	86	36	61	0	1	exact	a7b6	64	0	held	m	f1g3
+nnue	nnue-1090	160000	11	e8g6	h4h3	h4h3	25	25	-25	0	0	1	exact	h4h3	0	0	contradicted	P	h4h3
+nnue	nnue-1095	50000	8	b7c5	a8a7	a8a7	-94	-94	-169	-144	0	2	exact			0	held	m	b7c5
+nnue	nnue-1095	75000	8	b7c5	a8a7	a8a7	-94	-94	-169	-144	0	2	exact	a8a7	-152	0	held	m	b7c5
+nnue	nnue-1110	33000	8	b6d8	f6h6	f6h6	-408	-408	-458	-433	0	1	failed low			0	contradicted	m	g8h8
+nnue	nnue-1112	33000	7	d8b6	a7a6	a7a6	50	50	-25	0	0	2	failed low	a7a6	-39	0	contradicted	m	f7f6
+nnue	nnue-1120	15000	7	g7f6	h2g1	h2g1	291	291	241	266	0	1	failed low			0	contradicted	m	g7f6
+nnue	nnue-1122	75000	10	d8g8	d8f8	d8f8	-19	-19	-69	-44	0	1	exact	d8f8	-38	0	held	m	c8b7
+nnue	nnue-1124	10000	6	c5d4	a8b8	a8b8	-40	-40	-90	-65	0	1	exact	a8b8	-58	0	held	m	c5d4
+nnue	nnue-1138	10000	6	b1c2	b1b2	b1b2	305	305	255	280	0	1	exact	b1b2	304	0	contradicted	P	f2h3
+nnue	nnue-1139	240000	12	f1c1	f1b1	f1b1	268	268	218	243	0	1	failed low			0	held	m	f1c1
+nnue	nnue-1139	330000	12	f1c1	f1b1	f1b1	293	293	218	243	0	2	failed low	f1b1	213	0	contradicted	m	f1c1
+nnue	nnue-1147	33000	7	g8h8	a4a3	a4a3	89	89	14	39	0	2	failed low			0	contradicted	m	g8h8
+nnue	nnue-1147	50000	7	g8h8	a4a3	a4a3	89	89	14	39	0	2	failed low	a4a3	0	0	contradicted	m	g8h8
+nnue	nnue-1151	22000	8	c5d4	g8f6	g8f6	-19	-19	-69	-44	0	1	exact			0	contradicted	m	c5d4
+nnue	nnue-1157	10000	6	f1e2	c4c7	c4c7	552	552	477	502	0	2	failed low			0	contradicted	P	f1e2
+nnue	nnue-1157	33000	8	f1e2	c4c7	c4c7	611	611	536	586	0	1	failed low			0	contradicted	m	f1e2
+nnue	nnue-1159	160000	10	h3g2	h7h6	h7h6	-3	-3	-53	-28	0	1	exact	h7h6	-18	0	contradicted	m	h3g2
+nnue	nnue-1164	22000	7	h7h5	e6g7	e6g7	-403	-403	-453	-428	0	1	failed low			0	held	m	e6g7
+nnue	nnue-1166	110000	11	b4c6	g7e5	g7e5	73	73	23	48	0	1	failed low			0	held	m	b4c6
+nnue	nnue-1173	10000	6	e6h3	e8c8	e8c8	70	70	-5	20	0	2	exact			0	contradicted	m	f7f5
+nnue	nnue-1177	33000	8	b1c3	d2c3	d2c3	-25	-25	-75	-50	0	1	failed low			0	held	m	a4a5
+nnue	nnue-1179	50000	9	a1a7	a1a6	a1a6	290	290	240	265	0	1	failed low			0	undecided	other	a1a7
+nnue	nnue-1179	240000	11	a1a7	b7c6	b7c6	303	303	253	278	0	1	exact	b7c6	299	0	held	P	a1a7
+nnue	nnue-1179	330000	11	a1a7	b7c6	b7c6	328	328	253	278	0	2	exact	b7c6	299	0	contradicted	P	a1a7
+nnue	nnue-1183	15000	6	f1e1	f1h1	f1b1	-235	-235	-285	-260	0	1	exact	f1h1	-244	0	contradicted	other	f1h1
+nnue	nnue-1202	10000	6	g1f3	f2f4	f2f4	54	54	-21	4	0	2	exact	f2f4	4	0	contradicted	m	g1f3
+nnue	nnue-1204	50000	9	c7c6	g1f2	g1f2	152	152	102	127	0	1	exact	g1f2	118	0	held	m	d3c4
+nnue	nnue-1211	330000	12	d3b5	d3d8	d3d8	341	341	291	316	0	1	failed low			0	held	m	d3b5
+nnue	nnue-1211	328671	12	d3b5	d3d8	d3d8	341	341	291	316	0	1	failed low			0	held	m	d3b5
+nnue	nnue-1217	330000	11	c5d6	f6d5	f6d5	-48	-48	-98	-73	0	1	exact			0	held	m	c8d7
+nnue	nnue-1224	160000	11	e5c6	d7d6	d7d6	97	97	47	72	0	1	exact	d7d6	58	0	held	m	e5c6
+nnue	nnue-1227	10000	7	e2f3	e2f1	e2f1	218	218	168	193	0	1	failed low			0	contradicted	P	e2f1
+nnue	nnue-1235	10000	6	e1e3	c7c6	c7c6	543	543	468	493	0	2	exact	c7c6	536	0	contradicted	m	e1e3
+nnue	nnue-1235	330000	12	e1f1	e1e3	e1e3	613	613	563	588	0	1	failed low			0	not searched again		e1e3
+nnue	nnue-1240	110000	10	b3b7	c1a3	c1a3	-27	-27	-77	-52	0	1	exact	c1a3	-44	0	held	m	b3b7
+nnue	nnue-1248	10000	5	a5a4	a8e8	a8e8	114	112	37	62	2	2	failed low			0	held	m	e7e4
+nnue	nnue-1248	75000	9	e7e4	f8g8	f8g8	163	163	88	113	0	2	failed low			0	held	m	e7e4
+nnue	nnue-1248	110000	9	e7e4	f8g8	f8g8	163	163	88	113	0	2	failed low	f8g8	0	0	held	m	e7e4
+nnue	nnue-1250	15000	6	f5e5	f5e4	f5e4	37	37	-13	12	0	1	exact	f5e4	12	0	held	m	f5e4
+nnue	nnue-1252	10000	6	e3f2	e3d2	e3d2	147	147	72	97	0	2	exact	e3d2	136	0	contradicted	P	e3d2
+nnue	nnue-1252	15000	6	e3f2	e3d2	e3d2	147	147	72	97	0	2	exact	e3d2	136	0	contradicted	P	e3d2
+nnue	nnue-1265	22000	6	b8g8	b8d8	b8d8	520	520	445	470	0	2	failed low			0	held	m	b8g8
+nnue	nnue-1265	33000	6	b8g8	b8d8	b8d8	520	520	445	470	0	2	failed low	b8d8	346	0	held	m	b8g8
+nnue	nnue-1269	50000	8	c8f8	e7g5	e7g5	5	5	-70	-45	0	2	failed low	e7g5	-51	0	contradicted	other	c8f8
+nnue	nnue-1271	22000	7	c3e4	f1d1	f1d1	-23	-23	-73	-48	0	1	failed low			0	contradicted	m	c3e2
+nnue	nnue-1273	75000	9	h5g6	b2a3	b2a3	127	127	52	77	0	2	failed low			0	held	m	h5g6
+nnue	nnue-1278	33000	7	a2a3	h2h3	h2h3	33	33	-17	8	0	1	failed low			0	contradicted	m	d4e5
+nnue	nnue-1287	22000	6	c7b7	e6f6	e6f6	431	431	356	381	0	2	failed low			0	contradicted	m	c7d7
+nnue	nnue-1290	22000	8	f5a5	f5g5	f5g5	525	525	450	475	0	2	exact	f5g5	464	0	held	m	f5a5
+nnue	nnue-1291	33000	8	c1e1	c1c2	c1c2	-181	-181	-231	-206	0	1	failed low			0	held	m	f8c5
+nnue	nnue-1298	22000	8	c4d6	e2d2	e2d2	-120	-120	-195	-170	0	2	exact	e2d2	-177	0	contradicted	m	e2d2
+nnue	nnue-1298	33000	8	c4d6	e2d2	e2d2	-120	-120	-195	-170	0	2	exact	e2d2	-177	0	contradicted	m	e2d2
+nnue	nnue-1299	160000	10	f1e1	f1c1	f1c1	-37	-37	-87	-62	0	1	exact	f1c1	-58	0	contradicted	P	f1c1
+nnue	nnue-1300	110000	13	a8h8	a8d8	a8d8	59	59	9	34	0	1	exact	a8d8	51	0	held	m	a8h8
+nnue	nnue-1300	160000	13	a8h8	a8d8	a8d8	84	84	9	34	0	2	exact	a8d8	51	0	contradicted	m	a8h8
+nnue	nnue-1309	33000	9	e8a4	c4d5	c4d5	19	19	-31	-6	0	1	failed low			0	held	m	e8a4
+nnue	nnue-1311	160000	10	e5e4	d2b2	d2b2	-194	-194	-269	-244	0	2	exact	d2b2	-241	0	contradicted	P	h7h5
+nnue	nnue-1320	10000	6	h7h5	e4d3	e4d3	41	41	-9	16	0	1	exact	e4d3	26	0	contradicted	P	e4d3
+nnue	nnue-1347	10000	6	f8d8	f5e4	f5e4	-164	-168	-243	-218	4	2	failed low			0	held	m	h4d8
+nnue	nnue-1347	15000	6	f8d8	f5e4	f5e4	-164	-168	-243	-218	4	2	failed low	f5e4	-448	0	held	m	h4d8
+nnue	nnue-1349	15000	7	f3g4	d5e4	d5e4	-141	-141	-216	-191	0	2	exact	d5e4	-191	0	contradicted	m	f3e3
+nnue	nnue-1352	10000	5	c8e8	g6f4	c8c6	26	26	-24	1	0	1	failed low	g6f4	-8	0	contradicted	m	e6e5
+nnue	nnue-1354	75000	8	g7g6	e6c4	e6c4	26	26	-24	1	0	1	exact	e6c4	5	0	held	P	e6c4
+nnue	nnue-1357	33000	8	e8f7	f5e4	f5e4	61	61	11	36	0	1	exact			0	contradicted	m	g7g5
+nnue	nnue-1366	330000	12	c1b2	f3e5	f3e5	-16	-16	-66	-41	0	1	exact	f3e5	-41	0	held	m	c1b2
+nnue	nnue-1375	10000	6	c5f2	c5d6	c5d6	90	90	40	65	0	1	failed low			0	held	m	c5f2
+nnue	nnue-1377	15000	6	f7f5	e8f8	h8f8	-36	-36	-86	-61	0	1	failed low	e8f8	-47	0	held	m	e8f8
+nnue	nnue-1378	240000	11	g7f8	a4a8	a4a8	265	265	190	215	0	2	failed low			0	not searched again		c5d4
+nnue	nnue-1378	330000	11	g7f8	c5d4	a4a8	265	265	190	215	0	2	failed low	c5d4	135	0	not searched again		c5d4
+nnue	nnue-1382	33000	8	c6a4	f6d7	f6d7	82	82	32	57	0	1	exact	f6d7	40	0	held	m	e7e8
+nnue	nnue-1384	15000	7	b7b5	e3f2	e3f2	-214	-214	-264	-239	0	1	exact			0	held	m	b7b5
+nnue	nnue-1384	33000	8	e3d2	b7b5	b7b5	-175	-175	-250	-225	0	2	exact	b7b5	-183	0	contradicted	P	b7b5
+nnue	nnue-1387	50000	8	g7f8	a2a1	a2a1	458	458	383	408	0	2	exact	a2a1	438	0	held	m	g7f8
+nnue	nnue-1390	22000	7	a3b4	h8h7	h8h7	465	465	390	415	0	2	failed low			0	contradicted	m	f3e4
+nnue	nnue-1390	240000	11	h6g5	a3b4	a3b4	474	474	399	424	0	2	exact	a3b4	424	0	held	m	f3e4
+nnue	nnue-1390	330000	11	h6g5	a3b4	a3b4	474	474	399	424	0	2	exact	a3b4	424	0	held	m	f3e4
+nnue	nnue-1398	33000	8	d1c1	e7c6	e7c6	320	320	245	270	0	2	failed low			0	contradicted	m	e7d5
+nnue	nnue-1407	10000	6	h2h3	c3e2	c3e2	-38	-38	-88	-63	0	1	exact	c3e2	-43	0	contradicted	P	h2h3
+nnue	nnue-1417	240000	9	c8a8	c8c7	c8c7	508	508	433	458	0	2	failed low	c8c7	381	0	contradicted	m	c8a8
+nnue	nnue-1428	33000	8	b5b4	d8e7	d8e7	-286	-286	-336	-311	0	1	failed low			0	contradicted	P	g4g3
+nnue	nnue-1428	110000	9	a5a4	d8e7	d8e7	-299	-299	-349	-324	0	1	failed low			0	held	m	g4g3
+nnue	nnue-1428	240000	10	g4g3	a5a4	a5a4	-273	-273	-323	-298	0	1	failed low			0	held	m	g4g3
+nnue	nnue-1428	330000	10	g4g3	a5a4	a5a4	-248	-248	-323	-298	0	2	failed low			0	contradicted	m	g4g3
+nnue	nnue-1431	10000	6	h4h3	h4g4	h4g4	26	26	-49	-24	0	2	failed low			0	contradicted	P	h4h3
+nnue	nnue-1439	50000	8	h3e6	f3d2	f3d2	21	21	-29	-4	0	1	exact	f3d2	-12	0	contradicted	other	h3e6
+nnue	nnue-1442	330000	12	h2h4	h2g2	h2g2	80	80	30	55	0	1	exact	h2g2	58	0	contradicted	m	h2h4
+nnue	nnue-1447	33000	8	e2e3	c1b2	c1b2	21	21	-29	-4	0	1	exact	c1b2	7	0	held	m	e2e3
+nnue	nnue-1451	33000	7	h7h5	e4g2	e4g2	25	25	-50	0	0	1	failed low			0	held	m	h7h5
+nnue	nnue-1455	10000	6	e8g8	c7c6	c7c6	-15	-15	-65	-40	0	1	exact	c7c6	-22	0	held	m	e8g8
+nnue	nnue-1469	15000	6	c3b5	d4d5	d4d5	75	75	0	25	0	2	failed low			0	contradicted	m	c3b5
+nnue	nnue-1476	10000	6	g2g4	h1h3	h1h3	36	36	-39	-14	0	2	failed low	h1h3	-43	0	contradicted	m	g2g4
+nnue	nnue-1480	240000	11	e7d7	g6g8	g6g8	315	315	265	290	0	1	exact			0	contradicted	m	g6g8
+nnue	nnue-1482	15000	6	d7d5	f7f5	f7f5	237	237	162	187	0	2	failed low			0	contradicted	m	h6g4
+nnue	nnue-1497	50000	8	f1g1	d1d3	d1d3	32	32	-18	7	0	1	exact			0	held	m	g2h1
+nnue	nnue-1501	10000	7	d5d6	d2b2	d2b2	330	330	280	305	0	1	failed low			0	held	other	g1c1
+nnue	nnue-1501	15000	7	d5d6	d2b2	d2b2	355	355	280	305	0	2	failed low			0	contradicted	other	g1c1
+nnue	nnue-1513	10000	7	f3e2	a1a4	a1a4	-60	-60	-135	-110	0	2	exact	a1a4	-95	0	held	m	f3e2
+nnue	nnue-1513	15000	7	f3e2	a1a4	a1a4	-60	-60	-135	-110	0	2	exact	a1a4	-95	0	held	m	f3e2
+nnue	nnue-1529	110000	11	d8e8	d8c8	d8c8	571	571	521	546	0	1	exact	d8c8	575	1	held	m	d8e8
+nnue	nnue-1533	33000	9	b7c6	g2h4	g2h4	-261	-261	-336	-311	0	2	failed low			0	contradicted	P	g2h4
+nnue	nnue-1538	15000	8	b6e6	b6b1	b6b1	-335	-335	-410	-385	0	2	exact			0	contradicted	P	b6e6
+nnue	nnue-1542	10000	6	c7f4	c7d6	c7a5	228	228	153	178	0	2	failed low	c7d6	141	0	contradicted	other	c7f4
+nnue	nnue-1562	22000	6	e4e5	e4d5	c5c6	125	125	75	100	0	1	failed low	e4d5	104	0	undecided	other	e4d5
+nnue	nnue-1567	22000	8	e5f4	g7g6	g7g6	92	92	42	67	0	1	exact			0	held	other	e5f4
+nnue	nnue-1572	240000	14	e6e5	a5a4	a5a4	25	25	-25	0	0	1	exact	a5a4	0	0	contradicted	P	a5a4
+nnue	nnue-1588	330000	9	c1c4	e4d3	e4d3	32	32	-18	7	0	1	exact	e4d3	0	0	contradicted	m	c1c4
+nnue	nnue-1591	330000	13	b7c7	d4b4	d4b4	353	353	303	328	0	1	exact			0	held	m	b7c7
+nnue	nnue-1599	33000	8	d4e6	d4f5	d4f5	62	62	-13	12	0	2	failed low			0	held	m	d4e6
+nnue	nnue-1608	15000	8	e6f5	e6g4	e6g4	-15	-15	-65	-40	0	1	exact	e6g4	-23	0	held	m	e6g4
+nnue	nnue-1614	110000	10	d6d4	d6d7	d6d7	373	373	298	348	0	1	failed low			0	not searched again		d6d7
+nnue	nnue-1614	160000	10	d6d4	d6d7	d6d7	373	373	298	348	0	1	failed low			0	not searched again		d6d7
+nnue	nnue-1614	240000	10	d6d4	d6d7	d6d7	373	373	298	348	0	1	failed low			0	not searched again		d6d7
+nnue	nnue-1614	330000	10	d6d4	d6d7	d6d7	373	373	298	348	0	1	failed low	d6d7	270	0	not searched again		d6d7
+nnue	nnue-1615	10000	6	e6f5	f6g7	f6g7	44	44	-6	19	0	1	exact	f6g7	31	0	held	m	b3c3
+nnue	nnue-1616	240000	11	f5e4	f4e4	f4e4	-8	-8	-58	-33	0	1	exact	f4e4	-33	0	held	m	f4e4
+nnue	nnue-1623	33000	8	e2g4	e5d3	e5d3	300	300	225	250	0	2	failed low			0	contradicted	P	e2g4
+nnue	nnue-1623	160000	10	e2g4	e5d3	e5d3	351	351	276	301	0	2	failed low			0	held	m	e2g4
+nnue	nnue-1623	240000	10	e2g4	e5d3	e5d3	351	351	276	301	0	2	failed low	e5d3	273	0	held	m	e2g4
+nnue	nnue-1625	75000	9	a4a5	g2g3	g2g3	57	57	7	32	0	1	failed low			0	contradicted	m	g1h2
+nnue	nnue-1627	10000	6	d1f1	d1c1	d1c1	215	215	165	190	0	1	failed low			0	contradicted	other	d3c2
+nnue	nnue-1627	240000	13	d3c2	d1e1	d1e1	212	212	162	187	0	1	exact	d1e1	201	0	contradicted	P	d3c2
+nnue	nnue-1628	15000	6	d1b3	d1c2	d1c2	-24	-24	-74	-49	0	1	failed low			0	contradicted	m	d1c2
+nnue	nnue-1629	110000	10	d4d3	c8c3	c8c3	72	72	22	47	0	1	exact			0	held	m	d4d3
+nnue	nnue-1631	22000	6	f8f6	f8f5	f8f5	-40	-40	-115	-65	0	1	failed low	f8f5	-147	0	contradicted	P	f8f5
+nnue	nnue-1634	50000	9	g1e3	g5g4	g5g4	961	961	886	936	0	1	failed low	g5g4	884	0	undecided	other	g1c5
+nnue	nnue-1636	15000	7	a1d1	e6e5	e6e5	50	50	-25	0	0	2	exact	e6e5	0	0	contradicted	P	e6e5
+nnue	nnue-1642	33000	7	b4b5	c3b5	c3b5	50	50	0	25	0	1	failed low			0	held	m	f2f4
+nnue	nnue-1647	15000	6	c6a6	a7a6	a7a6	95	92	17	42	3	2	exact	a7a6	78	0	held	m	c6a6
+nnue	nnue-1647	22000	6	c6a6	a7a6	a7a6	95	92	17	42	3	2	exact	a7a6	78	0	held	m	c6a6
+nnue	nnue-1647	33000	6	c6a6	a7a6	a7a6	95	92	17	42	3	2	exact	a7a6	78	0	held	m	c6a6
+nnue	nnue-1647	50000	6	c6a6	a7a6	a7a6	95	92	17	42	3	2	exact	a7a6	78	0	held	m	c6a6
+nnue	nnue-1647	75000	6	c6a6	a7a6	a7a6	95	92	17	42	3	2	exact	a7a6	78	0	held	m	c6a6
+nnue	nnue-1647	110000	6	c6a6	a7a6	a7a6	95	92	17	42	3	2	exact	a7a6	78	0	held	m	c6a6
+nnue	nnue-1647	160000	6	c6a6	a7a6	a7a6	95	92	17	42	3	2	exact	a7a6	78	0	held	m	c6a6
+nnue	nnue-1648	330000	14	f6h5	h6h5	h6h5	283	283	233	258	0	1	failed low			0	held	m	f6h5
+nnue	nnue-1651	22000	7	e6d5	h5h4	h5h4	11	11	-64	-39	0	2	failed low	h5h4	-82	0	undecided	other	d7d4
+nnue	nnue-1659	10000	6	d3c4	a4a5	a4a5	-37	-41	-91	-66	4	1	failed low			0	contradicted	m	d3c4
+nnue	nnue-1660	15000	7	h4h6	f8g8	f8g8	-17	-17	-92	-67	0	2	failed low	f8g8	-100	0	held	m	h4h6
+nnue	nnue-1661	10000	4	g2f1	g2f3	g2h3	-312	-312	-387	-362	0	2	exact	g2f3	-328	0	held	m	g2f1
+nnue	nnue-1663	33000	9	f8h8	g6f6	g6f6	-77	-77	-152	-127	0	2	failed low	g6f6	-178	0	held	m	f8h8
+nnue	nnue-1664	10000	6	g4g3	a5b4	e7f6	-160	-162	-237	-212	2	2	exact	a5b4	-194	0	contradicted	m	g4g3
+nnue	nnue-1666	110000	10	h7h6	e6e5	e6e5	-22	-22	-72	-47	0	1	exact	e6e5	-44	0	contradicted	m	h7h6
+nnue	nnue-1668	50000	9	f7g6	g8g6	g8g6	39	39	-36	-11	0	2	exact			0	contradicted	P	g8g6
+nnue	nnue-1671	75000	9	a1a4	a1g1	a1g1	-8	-8	-58	-33	0	1	exact			0	contradicted	other	a1f1
+nnue	nnue-1673	240000	14	d5e6	b2a2	b2a2	324	324	274	299	0	1	exact			0	contradicted	P	b2a2
+nnue	nnue-1673	296100	14	d5e6	b2a2	b2a2	324	324	274	299	0	1	exact	b2a2	302	0	contradicted	P	b2a2
+nnue	nnue-1676	160000	10	c8e6	f8c5	f8c5	-71	-71	-146	-121	0	2	failed low			0	undecided	other	d8c7
+nnue	nnue-1682	10000	5	b4c4	b4a3	b4a3	-156	-156	-231	-206	0	2	exact	b4a3	-195	0	held	m	b4c4
+nnue	nnue-1702	330000	11	e6c6	g7g8	g7g8	-103	-103	-153	-128	0	1	exact			0	held	m	g7h6
+nnue	nnue-1708	15000	7	f4f8	c8b8	c8b8	-17	-17	-67	-42	0	1	exact			0	contradicted	m	f4f8
+nnue	nnue-1734	22000	6	e8f7	e8h5	e8h5	-100	-100	-150	-125	0	1	exact	e8h5	-125	0	contradicted	other	e8h5
+nnue	nnue-1737	10000	6	d5c7	b3c3	b3c3	69	65	-10	15	4	2	failed low			0	contradicted	m	d5c7
+nnue	nnue-1737	15000	6	d5c7	b3c3	b3c3	69	65	-10	15	4	2	failed low	b3c3	-13	0	contradicted	m	d5c7
+nnue	nnue-1744	22000	9	d3e4	g8g7	g8g7	314	314	264	289	0	1	failed low			0	contradicted	other	g8f7
+nnue	nnue-1745	110000	9	e2g4	e2f1	e2f1	-283	-283	-358	-333	0	2	exact	e2f1	-303	0	contradicted	P	e2g4
+nnue	nnue-1753	10000	6	g4g3	e5e6	e5e6	436	436	361	386	0	2	failed low			0	contradicted	other	g4h3
+nnue	nnue-1753	15000	6	g4g3	e5e6	e5e6	436	436	361	386	0	2	failed low	e5e6	317	0	contradicted	other	g4h3
+nnue	nnue-1768	160000	10	b7b6	e8g8	e8g8	23	23	-27	-2	0	1	exact	e8g8	2	0	contradicted	m	b7b6
+nnue	nnue-1769	160000	10	b8d7	b4c3	b4c3	105	105	30	80	0	1	failed low	b4c3	1	0	held	m	b8d7
+nnue	nnue-1770	22000	5	b3c3	b3b4	b3b4	-86	-86	-136	-111	0	1	failed low			0	undecided	other	b3g3
+nnue	nnue-1771	110000	9	h4g4	h3f5	h3f5	-38	-38	-113	-88	0	2	exact	h3f5	-47	0	undecided	other	h4g4
+nnue	nnue-1772	10000	6	c5c7	c5e5	c5e5	90	90	40	65	0	1	exact	c5e5	54	0	contradicted	m	c5c7
+nnue	nnue-1785	33000	7	c2h7	c2f2	c2f2	311	311	261	286	0	1	failed low			0	held	m	c5f2
+nnue	nnue-1786	33000	8	a4a5	f6c6	f6c6	-226	-226	-276	-251	0	1	failed low			0	held	m	a4a5
+nnue	nnue-1786	50000	8	a4a5	c2b3	f6c6	-201	-201	-276	-251	0	2	failed low	c2b3	-275	0	contradicted	m	a4a5
+nnue	nnue-1787	50000	8	h6h7	f3g4	f3g4	1	-45	-120	-95	46	2	failed low	f3g4	-146	0	held	m	h6h7
+nnue	nnue-1787	75000	8	h6h7	f3g4	f3g4	1	-45	-120	-95	46	2	failed low	f3g4	-146	0	held	m	h6h7
+nnue	nnue-1788	50000	9	c3a2	f5c5	f5c5	-380	-380	-455	-430	0	2	failed low			0	contradicted	m	f5h5
+nnue	nnue-1793	160000	10	g8e7	c7c6	c7c6	-59	-59	-109	-84	0	1	failed low			0	held	m	h7h6
+nnue	nnue-1796	240000	12	c2c1	c2a2	c2a2	262	262	212	237	0	1	exact			0	held	m	c2c1
+nnue	nnue-1796	302022	12	c2c1	c2a2	c2a2	262	262	212	237	0	1	exact	c2a2	244	0	held	m	c2c1
+nnue	nnue-1803	22000	7	h8e8	c5e3	c5e3	111	111	36	61	0	2	failed low			0	held	m	h8e8
+nnue	nnue-1815	110000	10	c7c6	e8g8	e8g8	5	5	-45	-20	0	1	exact	e8g8	-5	0	held	m	c7c6
+nnue	nnue-1818	10000	6	d1f1	d1d8	d1d8	3	3	-47	-22	0	1	failed low			0	contradicted	m	d1d8
+nnue	nnue-1823	22000	8	d5d4	b8c6	b8c6	30	30	-20	5	0	1	exact	b8c6	20	0	held	m	d5d4
+nnue	nnue-1827	160000	10	a1c1	f4e5	f4e5	41	41	-34	-9	0	2	exact	f4e5	2	0	held	m	a1c1
+nnue	nnue-1832	10000	5	c3e4	e1e5	e1e5	-373	-376	-451	-426	3	2	exact	e1e5	-426	0	held	m	e1e5
+nnue	nnue-1837	110000	10	d7f7	b2c3	b2c3	21	21	-29	-4	0	1	exact			0	held	P	d7f7
+nnue	nnue-1845	110000	10	d8d6	d8e7	d8e7	117	117	67	92	0	1	exact	d8e7	121	1	held	m	d8d6
+nnue	nnue-1856	10000	6	c7c6	c5d5	c5d5	-1127	-1127	-1202	-1177	0	2	failed low			0	held	m	c7c6
+nnue	nnue-1856	15000	6	c7c6	c5d5	c5d5	-1127	-1127	-1202	-1177	0	2	failed low	c5d5	-1267	0	held	m	c7c6
+nnue	nnue-1864	22000	8	b7a6	f3e2	f3e2	60	60	-15	10	0	2	exact	f3e2	14	0	held	m	f3e2
+nnue	nnue-1867	10000	6	d6d8	d6e6	d6e6	41	41	-9	16	0	1	exact	d6e6	25	0	contradicted	m	d6d8
+nnue	nnue-1872	240000	12	h3g4	f3g1	f3g1	413	413	338	363	0	2	failed low	f3g1	357	0	contradicted	m	h3g4
+nnue	nnue-1890	33000	8	g3f4	a1c1	a1c1	25	25	-50	0	0	1	failed low	a1c1	-103	0	contradicted	m	g3f4
+nnue	nnue-1890	50000	8	g3f4	d5d7	a1c1	25	25	-50	0	0	1	failed low	d5d7	-53	0	contradicted	m	g3f4
+nnue	nnue-1896	33000	8	f8g7	d7b6	d7b6	-26	-26	-76	-51	0	1	exact	d7b6	-51	0	held	m	f8g7
+nnue	nnue-1898	50000	8	d8d6	g8f6	g8f6	19	19	-31	-6	0	1	exact			0	held	m	e7e6
+nnue	nnue-1904	22000	7	f1d1	b5a4	b5a4	445	445	370	395	0	2	failed low			0	contradicted	m	f1d1
+nnue	nnue-1904	33000	7	f1d1	b5a4	b5a4	445	445	370	395	0	2	failed low			0	contradicted	m	f1d1
+nnue	nnue-1921	10000	6	c5d5	f4d5	f4d5	-166	-166	-241	-216	0	2	exact	f4d5	-216	0	contradicted	m	c5d5
+nnue	nnue-1922	240000	11	d4d1	c5e4	f5f4	-129	-129	-179	-154	0	1	exact	c5e4	-157	0	held	m	d4d6
+nnue	nnue-1928	10000	6	c5d3	c5d7	c5d7	-33	-34	-84	-59	1	1	exact			0	held	m	c5d3
+nnue	nnue-1931	330000	11	e3d3	e3e1	e3e1	-433	-433	-508	-483	0	2	failed low	e3e1	-506	0	contradicted	m	e3e2
+nnue	nnue-1933	22000	7	d7d8	h5g5	h5g5	-14	-14	-64	-39	0	1	exact	h5g5	-39	0	contradicted	P	e5g4
+nnue	nnue-1933	33000	8	d7d8	h5g5	h5g5	-14	-14	-64	-39	0	1	exact			0	held	m	e5g4
+nnue	nnue-1933	50000	9	e5g4	d7d8	d7d8	45	45	-30	-5	0	2	failed low			0	held	m	e5g4
+nnue	nnue-1933	75000	9	e5g4	d7d8	d7d8	45	45	-30	-5	0	2	failed low	d7d8	33	0	held	m	e5g4

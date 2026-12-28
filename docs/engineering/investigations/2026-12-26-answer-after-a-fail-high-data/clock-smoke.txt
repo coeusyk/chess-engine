@@ -1,0 +1,2 @@
+1500 searches, each on the clock its game had: illegal 0, last line is not the answer 0, answers after a fail high 15, slowest 234 ms
+examples [('depth 12', 'score cp 452 lowerbound', 'b5c4'), ('depth 11', 'score cp -154 lowerbound', 'f2c2'), ('depth 11', 'score cp -42 lowerbound', 'a7a5'), ('depth 12', 'score cp 638 lowerbound', 'c7f7'), ('depth 12', 'score cp 506 lowerbound', 'h1g1')]
