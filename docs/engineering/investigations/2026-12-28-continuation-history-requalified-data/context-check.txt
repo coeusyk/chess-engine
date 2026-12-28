@@ -1,0 +1,18 @@
+# Second run, with the check of skipped quiets. Counts: nodes checked, second passes, moves searched in them, updates, updates in a second pass.
+# skips: late quiets skipped, updates at nodes that had skipped one. No mismatch in any row.
+nnue mates positions 388 [10133228, 300, 368, 3655638, 0] skips [1935696, 1778]
+nnue mates positions 387 [11055848, 278, 336, 4404329, 0] skips [2311273, 1842]
+classical mates positions 387 [10659896, 357, 448, 4201541, 0] skips [2195028, 2010]
+classical mates positions 388 [10919019, 205, 251, 3868259, 0] skips [2785795, 2612]
+classical middle40 positions 40 [3099599, 19, 30, 571480, 0] skips [3441585, 535]
+classical bench31 positions 31 [4119645, 20, 21, 912589, 0] skips [4378895, 563]
+nnue bench31 positions 31 [4010597, 64, 64, 741588, 0] skips [4044979, 407]
+nnue middle40 positions 40 [4187640, 40, 40, 643923, 0] skips [3992561, 463]
+nnue mates positions 387 [10853555, 380, 510, 4339609, 0] skips [2022410, 2149]
+classical mates positions 387 [9814210, 767, 1159, 3900477, 0] skips [1435698, 1409]
+nnue mates positions 388 [12032490, 226, 231, 4682850, 0] skips [3181858, 2397]
+classical mates positions 388 [11434224, 208, 229, 4557659, 0] skips [2812554, 2170]
+all positions 3242 [102319951, 2864, 3687, 36479942, 0] skips [34538332, 18335]
+# planted defects, both reported
+-Dlab.break=true: MISMATCH order ply 2 record 2 keys 410 35 real -1 35
+-Dlab.breaktried=true: MISMATCH skipped quiet penalised, ply 9
