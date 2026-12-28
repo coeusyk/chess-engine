@@ -43,8 +43,8 @@
             <resource>
                 <directory>src/main/resources</directory>
             </resource>
-            <!-- Every jar carries the GPL-3.0 text, the NOTICE and SLF4J's MIT text. Logback's copy is distributed under
-                 the GPL-3.0 (NOTICE), so LICENSE covers it. -->
+            <!-- Every jar carries the GPL-3.0 text, the NOTICE and the MIT texts of SLF4J and Fathom. Logback's copy is
+                 distributed under the GPL-3.0 (NOTICE), so LICENSE covers it. -->
             <resource>
                 <directory>${project.basedir}/..</directory>
                 <includes>
@@ -57,6 +57,7 @@
                 <directory>${project.basedir}/../licenses</directory>
                 <includes>
                     <include>SLF4J-MIT.txt</include>
+                    <include>Fathom-MIT.txt</include>
                 </includes>
                 <targetPath>META-INF/licenses</targetPath>
             </resource>

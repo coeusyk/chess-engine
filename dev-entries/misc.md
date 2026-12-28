@@ -1060,3 +1060,25 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** none new. The two matches are in the entries above.
+
+### [2026-12-28] Local Syzygy tables are read by a Java translation of Fathom's decoder (#524)
+
+**Built:** `SyzygyTables` and `SyzygyProbe` in `engine-core`, a WDL and DTZ prober for `.rtbw` and `.rtbz` files, translated from `src/tbprobe.c` of Fathom (MIT, commit c9c6fef0). Nothing calls it yet, so `SyzygyPath` is still accepted and ignored.
+
+**Decisions Made:**
+
+- **Translate Fathom instead of taking a Java prober or binding the C code.** Two existing Java probers were read and neither fits: Piazzolla needs Java 25 and reads a missing table as a draw, and JCB allocates at every node. JNI would put a C toolchain and a native library per platform into a build that is Java only.
+- **Fathom's move generator and the DTM tables are left out.** `Board` and `MovesGenerator` do the capture resolution of WDL and the one ply search of DTZ.
+- **A table that is missing or cannot be read fails the probe.** It never reads as a draw.
+- **The halfmove clock is ignored.** A value is that of the position with a clock of 0, and the caller has to apply the fifty-move rule.
+- **A file of 2 GiB or more is refused**, because one `MappedByteBuffer` cannot hold it. No table of five pieces or fewer is that large.
+- **The en passant capture that is the only legal move is tested with two hand-written constant tables.** No table of three or four pieces has the case, and none of the five piece tables at hand had pawns on both sides.
+
+**Broke / Fixed:** nothing in the engine. The python-chess copies of KPvK, KQvK and KRvK are not the official builds (`tbcheck --print`). The test fixtures are those copies, and their README says so. The official builds of the three, generated locally, give the same answers on the same positions.
+
+**Measurements:**
+
+- Differential against python-chess and against the Fathom CLI on the 35 tables of three and four pieces and 43 tables of five: 177,895 positions, at least 2,100 for every table, 7,862 of them with a legal en passant capture (all of those from KPvKP), 546 cursed wins or blessed losses. No difference in WDL or DTZ from either.
+- The en passant capture that is the only legal move, against python-chess on constant tables: 40 positions, no difference.
+- None of the 78 tables has a 16 bit DTZ map, so a script rewrote the byte maps of 41 of them (8 with pawns) as 16 bit maps with the same entries. The prober gave the same 177,895 answers on the rewritten files, and python-chess read the rewritten files to the same DTZ on 4,100 positions.
+- No speed or strength measurement, since the search does not probe yet.
