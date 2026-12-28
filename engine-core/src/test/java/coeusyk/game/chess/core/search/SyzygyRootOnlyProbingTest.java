@@ -1,6 +1,7 @@
 package coeusyk.game.chess.core.search;
 
 import coeusyk.game.chess.core.models.Board;
+import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.syzygy.DTZResult;
 import coeusyk.game.chess.core.syzygy.SyzygyProber;
 import coeusyk.game.chess.core.syzygy.WDLResult;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -63,5 +65,70 @@ class SyzygyRootOnlyProbingTest {
         assertEquals(24, result.bestMove().targetSquare);
         assertTrue(result.scoreCp() > 0, "a tablebase win is reported as a winning score");
         assertEquals(0, prober.wdlCalls.get());
+    }
+
+    @Test
+    void aMateSearchIsNotAnsweredByTheRootProbe() {
+        // b2b8 mates. The table's move wins too, but a flat tablebase score never proves a mate.
+        CountingProber prober = new CountingProber(false, new DTZResult("b2b1", 3, WDLResult.WDL.WIN, true));
+        Searcher searcher = new Searcher();
+        searcher.setSyzygyProber(prober);
+        searcher.setMateLimit(1);
+        SearchResult result = searcher.iterativeDeepening(new Board("7k/8/6K1/8/8/8/1R6/8 w - - 0 1"), 4);
+        assertTrue(searcher.isMateWithinLimit(result.scoreCp()), "score " + result.scoreCp());
+        assertEquals("b2b8", uci(result.bestMove()));
+        assertEquals(0, prober.dtzCalls.get(), "a probe that cannot answer must not be made");
+    }
+
+    // White has the queen. Each round e5f5 c6c1 f5e5 c1c6 returns to the starting position.
+    private static final String SHUFFLE = "8/8/2Q5/4k3/8/8/8/4K3 b - - 0 1";
+
+    @Test
+    void aWinningTableMoveThatCompletesAThreefoldIsSearchedInstead() {
+        CountingProber prober = new CountingProber(false, new DTZResult("c1c6", 3, WDLResult.WDL.WIN, true));
+        SearchResult result = searchAfter(prober, SHUFFLE, "e5f5 c6c1 f5e5 c1c6 e5f5 c6c1 f5e5");
+        assertNotEquals("c1c6", uci(result.bestMove()));
+        assertTrue(result.scoreCp() > 0, "score " + result.scoreCp());
+    }
+
+    @Test
+    void aSecondOccurrenceIsNotYetADrawSoTheTableMoveStands() {
+        CountingProber prober = new CountingProber(false, new DTZResult("c1c6", 3, WDLResult.WDL.WIN, true));
+        SearchResult result = searchAfter(prober, SHUFFLE, "e5f5 c6c1 f5e5");
+        assertEquals("c1c6", uci(result.bestMove()));
+        assertEquals(0, result.nodesVisited(), "no search");
+    }
+
+    @Test
+    void aLostOrDrawnRootKeepsATableMoveThatRepeats() {
+        // Black's e5f5 is the third occurrence of the first position.
+        String start = "8/8/2Q5/5k2/8/8/8/4K3 w - - 0 1";
+        String moves = "c6c1 f5e5 c1c6 e5f5 c6c1 f5e5 c1c6";
+        for (WDLResult.WDL wdl : new WDLResult.WDL[] {WDLResult.WDL.LOSS, WDLResult.WDL.DRAW}) {
+            CountingProber prober = new CountingProber(false, new DTZResult("e5f5", 3, wdl, true));
+            SearchResult result = searchAfter(prober, start, moves);
+            assertEquals("e5f5", uci(result.bestMove()), wdl.name());
+            assertEquals(0, result.nodesVisited(), "no search: " + wdl);
+        }
+    }
+
+    /** Plays the moves and searches the board a UCI "go" would get. */
+    private static SearchResult searchAfter(CountingProber prober, String fen, String moves) {
+        Board board = new Board(fen);
+        for (String move : moves.split(" ")) {
+            board.makeMove(new Move(square(move.substring(0, 2)), square(move.substring(2))));
+        }
+        Searcher searcher = new Searcher();
+        searcher.setSyzygyProber(prober);
+        return searcher.iterativeDeepening(board.snapshotForSearch().newBoard(), 4);
+    }
+
+    private static int square(String name) {
+        return (8 - (name.charAt(1) - '0')) * 8 + (name.charAt(0) - 'a');
+    }
+
+    private static String uci(Move move) {
+        return "" + (char) ('a' + move.startSquare % 8) + (8 - move.startSquare / 8)
+                + (char) ('a' + move.targetSquare % 8) + (8 - move.targetSquare / 8);
     }
 }

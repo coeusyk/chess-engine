@@ -153,23 +153,22 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
     }
 
     /**
-     * Extract a position key from the FEN (first 4 fields: pieces, active color,
-     * castling, EP square) to use as a cache key. Halfmove clock and fullmove
-     * number don't affect tablebase results.
+     * The cache key: the FEN without its last field, the fullmove number. The halfmove clock stays
+     * in because the server's category depends on it: a win can be a cursed win at a higher clock.
      */
     private String positionKey(Board board) {
         String fen = board.toFen();
-        String[] parts = fen.split(" ");
-        if (parts.length >= 4) {
-            return parts[0] + " " + parts[1] + " " + parts[2] + " " + parts[3];
-        }
-        return fen;
+        return fen.substring(0, fen.lastIndexOf(' '));
     }
 
     private CachedProbe parseResponse(String json) {
         try {
             String category = extractStringField(json, "category");
             WDLResult wdl = categoryToWDL(category);
+            if (!wdl.valid()) {
+                // "unknown" (castling rights, for one) still lists moves, but none is known to be best.
+                return new CachedProbe(WDLResult.INVALID, DTZResult.INVALID);
+            }
 
             String dtzStr = extractRawField(json, "dtz");
             int dtzValue = 0;
@@ -179,12 +178,7 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
 
             // Find the best move from the moves array
             String bestMoveUci = extractBestMoveFromMoves(json, category);
-            WDLResult.WDL dtzWdl = wdl.valid() ? wdl.wdl() : null;
-            DTZResult dtz = (bestMoveUci != null)
-                    ? new DTZResult(bestMoveUci, dtzValue, dtzWdl, true)
-                    : new DTZResult(null, dtzValue, dtzWdl, wdl.valid());
-
-            return new CachedProbe(wdl, dtz);
+            return new CachedProbe(wdl, new DTZResult(bestMoveUci, dtzValue, wdl.wdl(), true));
         } catch (Exception e) {
             return new CachedProbe(WDLResult.INVALID, DTZResult.INVALID);
         }

@@ -1082,3 +1082,17 @@ A match needs the owner's approval of this table or of a change to it.
 - The en passant capture that is the only legal move, against python-chess on constant tables: 40 positions, no difference.
 - None of the 78 tables has a 16 bit DTZ map, so a script rewrote the byte maps of 41 of them (8 with pawns) as 16 bit maps with the same entries. The prober gave the same 177,895 answers on the rewritten files, and python-chess read the rewritten files to the same DTZ on 4,100 positions.
 - No speed or strength measurement, since the search does not probe yet.
+
+### [2026-12-28] The root tablebase answer gives way to the search in four cases (#524)
+
+**Built:** four corrections to the root probe that `SyzygyOnline=true` uses. An online answer with no category is invalid. The online cache key includes the halfmove clock. A `go mate` search makes no root probe. A won root whose table move would complete a repetition is searched.
+
+**Decisions Made:**
+
+- **A repetition means what `Board.isRepetitionDraw` means.** One ply from the root, that rule only finds positions from before the root and needs two of them, so it is a third occurrence. A second occurrence is not a draw yet and keeps the table move.
+- **Only a win falls back to the search.** With a lost or drawn root the repetition is welcome, so the table move stands.
+- **Left open:** a reply by the opponent that completes a threefold after the table move. The fallback search also has no table result per move, so it can itself choose a move that does not keep the win. The HTTP timeout against the clock, MultiPV presentation, a different root design and `SyzygyPath` are unchanged.
+
+**Broke / Fixed:** the comment on the cache key said the halfmove clock does not affect tablebase results. It does affect the category the server returns.
+
+**Measurements:** bench, 31 positions at depth 13 with the default options, against develop 7b347c2b: every per-position node count and both totals are identical (Classical 4,119,334, NNUE 4,010,286). No strength test.
