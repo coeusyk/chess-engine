@@ -386,7 +386,8 @@ So no native run has timed a warm engine at a limit of 1 to 5 ms, and only the s
 * **Part B, falling clocks.** 24 replays at 10+0 and 18 at 60+0 of those games (the game counts of #601), with both clocks kept for up to 200 moves a side. It counts the sides that run out.
 * **Sample size.** 15,000 searches per evaluator fall at limits of 1/5 ms. With a standard deviation of 3 ms, an assumption, the standard error of their mean is 0.025 ms, and it stays below 0.1 ms at 10 ms. The outcomes below are milliseconds apart. If none of them is charged above some value, moves above it are rarer than 1 in 5,000 (at 95%), so a side's last 150 moves would meet one less than 3 times in 100.
 * **The driver's own cost.** It first times 2,000 answers of a stub engine that answers at once. The figure is reported and not subtracted.
-* **One known bias.** The engine runs with `-Dvex.time.diagnostics=true`, which reports the limits, the completed depth and the engine's own time. That line is written before `bestmove`, so it is inside the charge. It raises the charge by an unmeasured amount, which counts against #603.
+* **One known bias.** The engine runs with `-Dvex.time.diagnostics=true`, which reports the limits, the completed depth and the engine's own time. That line is written before `bestmove`, so it is inside the charge. It raises every charge by an unmeasured amount. That counts against #603, and through `F1` and `c` it also pushes toward the outcomes that call other rules unable to pass.
+* **The `position` command is inside the charge.** It is sent right before `go`, as Cute Chess does, and the engine replays the whole history before it reads `go`. Part A uses histories of 160 to 630 plies (mean 319), longer than the floored part of a 200 move game (mean about 236), so its charge can be somewhat high. The summary prints the charge and the part outside the engine's own time for shorter and longer histories apart.
 
 ```powershell
 git fetch origin
@@ -415,11 +416,12 @@ Per evaluator, over the answers with more than one legal move:
 
 * `F`: the mean charge at the clocks with limits of 1/5 ms (450 to 40 ms; 300 ms alone with `--overhead-only`).
 * `F1`: the mean charge at 33 ms, where the limits are 1/1 ms.
-* `c`: the mean of charge minus 100 over the control answers charged 100 ms or more. With fewer than 100 such answers `c` counts as unknown, and an outcome stands only if it is the same at `c` = 0 and 5.
+* `c`: the mean of charge minus 100 over the control answers charged 100 ms or more. With fewer than 100 such answers `c` counts as unknown, and an outcome stands only if it is the same at every tenth of a ms from 0 to 5. Both ends alone are not enough, because the outcome is not monotonic in `c`. A `c` above 5 ms is not covered.
+* **Sampling error:** `F` and `F1` are printed with a standard error taken over the recorded games, since the moves of one game are not independent. An outcome stands only if it is the same with each of them two standard errors lower and higher.
 
 For `c` up to 5 ms the study's model turns it into thresholds ([thresholds.txt](2026-12-28-no-increment-clock-limits-data/thresholds.txt), from `overhead_driver.py --thresholds`; nothing in it is measured). Charges are in ms. "Hard use" and "soft use" say which limit a move above the floors takes. Neither is a lower bound. The search can multiply the soft limit by 0.75 when its best move is stable, and a forced move or a found mate ends at once. So a high `F` alone does not show that #603 fails, and the replays of part B decide that. The bound in the last column charges a move above the floors 0.75 of its soft limit. It does not count the moves that end earlier still.
 
-| `c` | #603 plays 200 moves with `F` up to (hard use) | the same (soft use) | 1 ms wherever a floor acted plays 200 moves with `F1` up to | no rule can with `F1` from |
+| `c` | #603 plays 200 moves with `F` up to (hard use) | the same (soft use) | 1 ms for each limit that an old floor raised plays 200 moves with `F1` up to | no rule plays 200 moves in the model with `F1` from |
 |---|---|---|---|---|
 | 0 | 4.0 | 5.0 | 7.4 | 12 |
 | 1 | 3.9 | 4.7 | 7.4 | 12 |
@@ -434,13 +436,17 @@ These are tighter than the average budget of 9.9 and 10.5 ms in [What is left wh
 |---|---|
 | #603 as it is can pass | no side runs out in part B and `F` is at most the soft use value |
 | Not settled for #603 | no side runs out in part B and `F` is above that value: the replays and the model disagree |
-| Only a rule with shorter limits can | a side runs out in part B and `F1` is at most the value of the 1 ms rule |
-| No rule can | a side runs out in part B and `F1` is at least 12 ms: with every move where an old floor acted at `F1` and every other at 0.75 of develop's soft limit plus `c`, the clock does not last |
-| #603 cannot, other rules not settled | a side runs out in part B and `F1` lies between the two |
+| #603 is not safe on this host, a rule with shorter limits can pass | a side runs out in part B and `F1` is at most the value of the 1 ms rule |
+| #603 is not safe on this host, and in the model no rule plays 200 moves | a side runs out in part B and `F1` is at least 12 ms: with every move where an old floor acted at `F1` and every other at 0.75 of develop's soft limit plus `c`, the clock does not last. This is no proof. At 10+0 and 12 ms the model falls short by only 56 ms, and at 60+0 it falls short only from 16 ms (15 at `c` = 5). A few forced moves or mates found early, which it does not count, can cover that |
+| #603 is not safe on this host, other rules not settled | a side runs out in part B and `F1` lies between the two |
 
-#603 counts as able to pass only if both evaluators say so. All of these are about sides that play 200 moves. A game of the #601 measurement can end earlier, so a run of it can have no side out of time by chance, as one of the pull request's runs at 10+0 did. "Can pass" is not criterion 3. That asks for the measurement of #601 again, in which the engine plays its own moves on a simulated clock, with the results under lag, and the script of that measurement is not in the repository.
+#603 counts as able to pass only if both evaluators say so. All of these are about sides that play 200 moves. A game of the #601 measurement can end earlier, so a run of it can have no side out of time by chance, as one of the pull request's runs at 10+0 did. One side that runs out in one replay decides against #603, also when a stall of the host caused it, and no side out in 42 replays of 15 games says little about rare forfeits. "Can pass" is not criterion 3. That asks for the measurement of #601 again, in which the engine plays its own moves on a simulated clock, with the results under lag. The script of that measurement was found on the development computer after this study and is now in the data folder as [no_increment.py](2026-12-28-no-increment-clock-limits-data/no_increment.py), unedited. It writes one line per game, takes the lag as an argument and also drove the games of #603.
 
-With `--overhead-only` there is no verdict. `F`, `F1` and `c` are read against the table of thresholds. `F1` of 12 ms or more says that no rule can pass. `F` above the soft use value says that #603 is not expected to pass, which the replays or the measurement of #601 would have to confirm.
+With `--overhead-only` there is no verdict. `F`, `F1` and `c` are read against the table of thresholds. `F1` of 12 ms or more says that in the model no rule plays 200 moves, with the reservation of the table above. `F` above the soft use value says that #603 is not expected to pass, which the replays or the measurement of #601 would have to confirm.
+
+A 1 ms limit for every move on which any old floor acted (`one_ms(True)` of [frontier.py](2026-12-28-no-increment-clock-limits-data/frontier.py)) is shorter than the rule of the table and lasts with `F1` up to 9.6 to 9.9 ms. The table keeps the milder rule, so a value between the two stays unsettled.
+
+**Review of the rule, before any native number existed (2026-12-28).** An independent review (Gemini Helium, high effort) recomputed the thresholds, which agreed, and returned three blocking findings: the 1 ms rule was named wrongly, an unknown `c` was tried only at 0 and 5, and "no rule can" claimed more than the model shows. All three are corrected above and in the driver, with the sampling error, the split by history length and the reservation that is now printed beside each verdict. No threshold changed (`thresholds.txt` is the same file). Not taken in: the stub engine is timed alone and not beside six active streams, and the soft use column charges no overshoot past a soft limit. Both make a pass of #603 look a little easier in the model, and the replays of part B, which decide against #603, contain both effects.
 
 ### Cute Chess and the driver
 
@@ -469,7 +475,7 @@ The first derivation also had a model of typical use (a move takes 1.25 times it
 
 * No game was played, and no time measured for this work is reported. No native run has timed a warm engine at a limit of a few milliseconds, and the lag is a constant.
 * The run of [The cost of a move](#the-cost-of-a-move) has not been made. Its driver was checked with a stub engine and with the packaged jar on a Linux cloud container, which is not a qualified host.
-* The pull request's game counts and answer counts were not repeated. Their driver is not in the repository.
+* The pull request's game counts and answer counts were not repeated. Their driver was missing when this was written and has since been found ([no_increment.py](2026-12-28-no-increment-clock-limits-data/no_increment.py)).
 * The bench node counts of criterion 4 were not repeated.
 * The reserves exist only in the model. Neither their strength nor their behaviour in the engine is known. The stability scale, which changes soft limits during a search, is not modelled in the tables. The bound of the decision rule for "no rule can" allows for its lowest value.
 * The poll rates are assumptions. The poll counts are from a cold table and the Classical evaluator only. The harness that counted them is not committed; it was run a second time with identical output.

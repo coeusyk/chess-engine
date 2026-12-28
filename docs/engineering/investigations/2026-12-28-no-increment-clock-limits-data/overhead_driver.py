@@ -221,11 +221,22 @@ def mean(values):
 def figures(rows):
     """F, F1 and c from the rows of part A, forced moves left out."""
     a = [r for r in rows if r[AT["part"]] == "A" and r[AT["legal"]] > 1]
-    floor = [r[AT["charge_ms"]] for r in a if r[AT["inc"]] == 0 and r[AT["clock"]] in FLOOR_CLOCKS]
-    one = [r[AT["charge_ms"]] for r in a if r[AT["inc"]] == 0 and r[AT["clock"]] == ONE_MS_CLOCK]
+    floor = [r for r in a if r[AT["inc"]] == 0 and r[AT["clock"]] in FLOOR_CLOCKS]
+    one = [r for r in a if r[AT["inc"]] == 0 and r[AT["clock"]] == ONE_MS_CLOCK]
     cut = [r[AT["charge_ms"]] - r[AT["hard"]] for r in a
            if (r[AT["clock"]], r[AT["inc"]]) == CONTROL and r[AT["charge_ms"]] >= r[AT["hard"]]]
     return floor, one, cut
+
+
+def charge_and_error(rows):
+    """Mean charge and its standard error, with the recorded games as the independent units and not the moves."""
+    if not rows:
+        return 0.0, 0.0
+    games, centre = {}, mean([r[AT["charge_ms"]] for r in rows])
+    for r in rows:
+        games[r[AT["game"]]] = games.get(r[AT["game"]], 0.0) + r[AT["charge_ms"]] - centre
+    n = len(games)
+    return centre, math.sqrt(sum(v * v for v in games.values()) * n / (n - 1)) / len(rows) if n > 1 else 0.0
 
 
 def survives(rules, base, floor_charge, above, soft_use):
@@ -269,9 +280,12 @@ def any_rule_plays(rules, base, cheapest, above):
     return True
 
 
+BOUND = {}      # any_rule_plays by its arguments, which are whole ms and repeat
+
+
 def shorter_limits(rules, one_ms_charge, above):
     """For a host on which #603 fails: 'can', 'none' or 'not settled'."""
-    rule = rules.one_ms(False)            # 1 ms wherever a floor of develop raised a limit; other limits stay
+    rule = rules.one_ms(False)            # 1 ms for each limit that a floor of develop raised; the other limits stay
 
     def plays_all(base):
         clock = float(base)
@@ -285,9 +299,11 @@ def shorter_limits(rules, one_ms_charge, above):
     if all(plays_all(base) for _, base, _ in REPLAYS):
         return "can"
     # The bound over all rules, taken generously: both costs rounded down, and no move cheaper than a 1 ms move was.
-    if not all(any_rule_plays(rules, base, max(1, int(one_ms_charge)), max(0, int(above))) for _, base, _ in REPLAYS):
-        return "none"
-    return "not settled"
+    costs = max(1, int(one_ms_charge)), max(0, int(above))
+    for _, base, _ in REPLAYS:
+        if (base, *costs) not in BOUND:
+            BOUND[(base, *costs)] = any_rule_plays(rules, base, *costs)
+    return "not settled" if all(BOUND[(base, *costs)] for _, base, _ in REPLAYS) else "none"
 
 
 def verdict(rules, floor_charge, one_charge, above, low, high, results):
@@ -301,10 +317,26 @@ def verdict(rules, floor_charge, one_charge, above, low, high, results):
         # The model charges a move above the floors its soft limit at least, and the engine can stop earlier.
         return "not settled for #603", "no side ran out in any replay but F is above %.1f ms" % high
     reason = "a side ran out in a replay"
-    text = {"can": "only a rule with shorter limits can (1 ms wherever a floor acted plays 200 moves at these charges)",
-            "none": "no rule that keeps the constraints of #601 can",
-            "not settled": "#603 cannot, and this run does not settle whether another rule can"}
+    text = {"can": "#603 is not safe on this host, a rule with shorter limits can pass (1 ms for each limit that an old "
+                   "floor raised plays 200 moves at these charges)",
+            "none": "#603 is not safe on this host, and in the model no rule that keeps the constraints of #601 plays 200 "
+                    "moves unless some of them end early (forced moves and mates found are not counted)",
+            "not settled": "#603 is not safe on this host, and this run does not settle whether another rule can pass"}
     return text[shorter_limits(rules, one_charge, above)], reason
+
+
+def settled_verdict(rules, floor_charge, one_charge, aboves, results):
+    """An outcome stands only if it holds at every value of c given, and for F and F1 anywhere within two standard errors."""
+    found = {}
+    for above in aboves:
+        low, high = largest_floor_charge(rules, above, False), largest_floor_charge(rules, above, True)
+        for floor in {floor_charge[0] + k * 2 * floor_charge[1] for k in (-1, 0, 1)}:
+            for one in {one_charge[0] + k * 2 * one_charge[1] for k in (-1, 0, 1)}:
+                outcome, reason = verdict(rules, floor, one, above, low, high, results)
+                found.setdefault(outcome, reason)
+    if len(found) == 1:
+        return "VERDICT: %s, because %s." % next(iter(found.items()))
+    return "VERDICT: not settled, because the outcome depends on c or on the sampling error: " + " / ".join(sorted(found))
 
 
 def summarise(rules, rows, results, levels):
@@ -326,10 +358,15 @@ def summarise(rules, rows, results, levels):
             quantile(charge, 0.99), max(charge), sum(c > hard + 50 for c in charge), len(chosen) - len(searched),
             sum(r[AT["depth"]] == 0 for r in searched), sum(r[AT["scored"]] == 0 for r in searched)))
     floor, one, cut = figures(rows)
-    floor_charge, one_charge, above = mean(floor), mean(one), mean(cut)
+    floor_charge, one_charge, above = charge_and_error(floor), charge_and_error(one), mean(cut)
     low, high = largest_floor_charge(rules, above, False), largest_floor_charge(rules, above, True)
-    out.append("F, mean charge at 1/5 ms limits: %.2f ms over %d moves" % (floor_charge, len(floor)))
-    out.append("F1, mean charge at 1/1 ms limits: %.2f ms over %d moves" % (one_charge, len(one)))
+    out.append("F, mean charge at 1/5 ms limits: %.2f ms, standard error over games %.2f, over %d moves" % (*floor_charge, len(floor)))
+    out.append("F1, mean charge at 1/1 ms limits: %.2f ms, standard error over games %.2f, over %d moves" % (*one_charge, len(one)))
+    for label, lowest, highest in (("160 to 399", 160, 399), ("400 and more", 400, 10**9)):
+        some = [r for r in floor if lowest <= r[AT["ply"]] <= highest]
+        out.append("  at 1/5 ms limits after %s plies of history: %.2f ms over %d moves, of which outside the engine's own time %.2f"
+                   % (label, mean([r[AT["charge_ms"]] for r in some]), len(some),
+                      mean([r[AT["charge_us"]] / 1000 - r[AT["engine_ms"]] for r in some])))
     out.append("c, mean charge beyond the hard limit of 100 ms (control answers that reached it): %.2f ms over %d moves, "
                "of which %d were more than 5 ms beyond (Cute Chess in the archived screens: 0 of 3,620)"
                % (above, len(cut), sum(v > 5 for v in cut)))
@@ -355,14 +392,11 @@ def summarise(rules, rows, results, levels):
     elif not results:
         out.append("No verdict: no replay was run (--overhead-only). See thresholds.txt for what F, F1 and c allow.")
     else:
-        found = [verdict(rules, floor_charge, one_charge, above, low, high, results)]
-        if len(cut) < 100:                          # c unknown: an outcome stands only if it holds for any c
-            found = [verdict(rules, floor_charge, one_charge, c, largest_floor_charge(rules, c, False),
-                             largest_floor_charge(rules, c, True), results) for c in (0, 5)]
-        if len({outcome for outcome, _ in found}) == 1:
-            out.append("VERDICT: %s, because %s." % found[0])
-        else:
-            out.append("VERDICT: not settled, because it depends on c.")
+        # c unknown: every tenth of a ms from 0 to 5 is tried, since the outcome is not monotonic in c. A c above 5 is not covered.
+        out.append(settled_verdict(rules, floor_charge, one_charge,
+                                   [above] if len(cut) >= 100 else [k / 10 for k in range(51)], results))
+        out.append("This is not criterion 3 of #601, which needs the measurement of #601 again, with lag. One side that runs out "
+                   "in one replay decides against #603, also when a stall of the host caused it.")
     return out
 
 
@@ -474,7 +508,7 @@ def main():
             out += summarise(rules, rows, results, levels)
     pool.close()
     pool.join()
-    with open(os.path.join(args.out, "replays.json"), "w", encoding="utf-8") as handle:
+    with open(os.path.join(args.out, "replays.json"), "w", encoding="utf-8", newline="\n") as handle:
         json.dump(all_results, handle, indent=1)
     text = "\n".join(out) + "\n"
     with open(os.path.join(args.out, "summary.txt"), "w", encoding="utf-8", newline="\n") as handle:

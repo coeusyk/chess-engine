@@ -727,7 +727,7 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Decisions Made:**
 
 - **Measure before tuning.** The owner decided that a further change of the clock formula needs evidence about what a move really costs. No formula and no criterion of #601 is touched.
-- **The driver plays no game.** It sends recorded positions with a history, first at fixed clocks and then along falling clocks, and applies no engine move. Criterion 3 itself is judged by the measurement of #601, in which the engine plays its own moves, and its script is not in the repository.
+- **The driver plays no game.** It sends recorded positions with a history, first at fixed clocks and then along falling clocks, and applies no engine move. Criterion 3 itself is judged by the measurement of #601, in which the engine plays its own moves. Its script was missing and has been found on the development computer. `no_increment.py` in the data folder is that file, unedited. It also drove the games of #603.
 - **No Cute Chess run.** The verdict rests on a driver's charge, as the measurement of #601 does. A control level at a 100 ms hard limit is compared with what the archived screens show of Cute Chess.
 - **The engine's diagnostic line is read** (`-Dvex.time.diagnostics=true`), so the completed depth and the limits are the engine's own. The line is inside the charge, which counts against #603.
 - **The outcomes and their thresholds are fixed before any native number**, in `verdict()` of the driver and in `thresholds.txt`.
@@ -738,6 +738,7 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 
 - A first rebuild of the screen clocks started them at 5,000 ms and had 330 moves charged more than the clock held. Cute Chess 1.5.1 starts a clock at base plus increment, 5,050 ms. With that no move is.
 - A first bound for "no rule can" took only the cost beyond a 100 ms limit and could not answer "no" however much a short search cost. The bound now charges a move at a short limit at least what a 1 ms move was charged. With equal costs it agrees with `frontier.reach` at both controls for costs of 0 to 13 ms.
+- An independent review of the rule, before any native number, found the 1 ms rule named wrongly, an unknown `c` tried only at 0 and 5 although the outcome is not monotonic in it, and "no rule can" stated as a fact although a few forced moves can cover the 56 ms by which the model falls short. All three are corrected, `F` and `F1` have a standard error over games that an outcome has to survive, and the thresholds are unchanged.
 
 **Measurements:**
 
