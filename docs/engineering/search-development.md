@@ -37,8 +37,8 @@ For each position with a known mate, per evaluator, for reference and candidate:
 | 1. Shortest mating move selected | Proved to force mate in the shortest distance. That distance is proved too. Where it could not be established, the move is not counted here |
 | 2. Longer forced mating move selected | Proved to force mate in more moves than the shortest, with the distance |
 | 3. Winning move without a proven mate | No mate proved within the exploration bound, and winning according to the judge. Beside it: judged not winning (the tactical losses), or no mate proved and not judged |
-| 4. False mate announcement | A reported mate distance that is disproved for the returned move, for either side. It comes on top of the move's category |
-| 5. Unresolved proof | The prover's budget ran out, at the shortest distance, at a longer bound, or for a report. Never a success and never a failure |
+| 4. False mate announcement | A reported mate distance that is disproved for the returned move, for either side. A winning report is disproved when the returned move does not force mate within the distance. A report of being mated in k is disproved when some defence lasts longer than k, or when the returned move itself is mated in fewer than k. It comes on top of the move's category |
+| 5. Unresolved proof | The prover's budget ran out, at the shortest distance, at a longer bound, or for a report. Never a success and never a failure, with one reading that is not an exception to that: a move left unresolved at a longer bound is already proved not to be shortest and counts so in the primary comparison. It is never counted as a proved longer mate or as not mating |
 
 The **exploration bound** for longer mates is the shortest distance plus 4 moves. It is set by the prover's cost. It is not a tolerance and not a threshold. A longer mate lands in category 3.
 
@@ -46,7 +46,7 @@ The **judge** is an external UCI engine at 1,000,000 nodes, one thread, with its
 
 ### Primary comparison
 
-Category 1, "shortest mating move selected", paired by position, with the exact two-sided sign test. No extra moves are accepted. The tool prints it over the positions resolved on both sides, then the smallest and largest p over every way the unresolved ones could turn out (the same move on both sides turns out once). The verdict is a significant net loss or gain (p below 0.01), no significant difference, or **undetermined** when the ways the unresolved positions can turn out do not all give one verdict. It names the positions to resolve. An undetermined result is resolved with a larger `--budget` before anything else is decided.
+Category 1, "shortest mating move selected", paired by position, with the exact two-sided sign test. No extra moves are accepted. The two sides must have been searched at the same node limit: the tool gives no verdict otherwise, and prints the limit, which is 1,000,000 here. The tool prints it over the positions resolved on both sides, then the smallest and largest p over every way the unresolved ones could turn out (the same move on both sides turns out once). The verdict is a significant net loss or gain (p below 0.01), no significant difference, or **undetermined** when the ways the unresolved positions can turn out do not all give one verdict. It names the positions to resolve. An undetermined result is resolved with a larger `--budget` before anything else is decided.
 
 Comparisons that also accept mates up to 1, 2, 3 or 4 moves longer than the shortest are printed as sensitivity analyses. They decide nothing.
 
@@ -59,8 +59,8 @@ Comparisons that also accept mates up to 1, 2, 3 or 4 moves longer than the shor
 | A mate report whose line is wrong, or whose first move is not the move returned | defect | As above |
 | A repetition or fifty-move error, from any source | defect | As above |
 | A mate report that stays unresolved | unresolved | Resolved with a larger budget before a match is proposed |
-| A mate in 3 or less that the reference reports or solves by a mating move and the candidate does not | regression to explain | Searched again at 10,000,000 nodes and explained before a match is proposed |
-| A significant net loss (p below 0.01) in the primary comparison | regression to explain | Explained before a match is proposed |
+| A mate in 3 or less that the reference reports or solves by a mating move and the candidate does not. A candidate move whose proof is unresolved is listed too and marked so | regression to explain | Searched again at 10,000,000 nodes and explained before a match is proposed |
+| A significant net loss (p below 0.01) in the primary comparison | regression to explain | Lost positions searched again at 10,000,000 nodes and explained before a match is proposed |
 | Primary comparison undetermined | no verdict | Resolved first |
 | Positions gained and lost, tactical losses, every changed position | listed | Read, one by one |
 | Mates reported gained or lost, depth and nodes of the mate iteration, truncated lines, wrong labels | diagnostic | Reported |
@@ -85,6 +85,8 @@ python -I docs/engineering/investigations/2026-12-18-empyrean-1-qualification-da
 python -I docs/engineering/investigations/2026-12-18-empyrean-1-qualification-data/step1.py tactics CANDIDATE.jar NETWORK.nnue MATES.tsv candidate.jsonl
 python tools/mate_moves.py reference.jsonl candidate.jsonl --reference-jar REFERENCE.jar --candidate-jar CANDIDATE.jar --judge STOCKFISH --cache verdicts.jsonl
 ```
+
+`--cache` saves time on a second look. The cached verdicts are not checked again: they are read as they stand when they name the same prover file, the same `mate_moves.py` and the same jar. A run that repeats a result independently leaves `--cache` out.
 
 `MATES.tsv` is the mate list of the Empyrean I qualification, which is not in the repository. The reference jar is the pinned reference build, and its move generator does the proofs. When the candidate is a `-Dvex.off` key of the reference jar, run the second command with `JAVA_TOOL_OPTIONS=-Dvex.off=KEY` and leave out `--candidate-jar`. The tool needs python-chess and Java 21.
 
