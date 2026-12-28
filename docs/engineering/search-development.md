@@ -55,11 +55,11 @@ Comparisons that also accept mates up to 1, 2, 3 or 4 moves longer than the shor
 | Finding | Class | Consequence |
 |---|---|---|
 | Illegal move, or no move | defect | The candidate stops until it is fixed |
-| False mate announcement of the candidate, winning or being mated | defect | As above, also when the reference makes one on the same position. The tool says which it is: **inherited** when the reference's report on the same row is false in the same direction (winning or being mated, whatever the move and the distance), **new** when it is not, **origin unresolved** when the proof on the reference's report ran out. An inherited defect is not a regression of the candidate, and it is reported as a defect of develop too. The label never lifts the block |
+| False mate announcement of the candidate, winning or being mated | defect | As above, also when the reference makes one on the same position. The tool says which it is: **inherited** when the reference's report on the same row is false in the same direction (winning, being mated or mate 0, whatever the move and the distance), **new** when it is not, **origin unresolved** when the proof on the reference's report ran out. An inherited defect is not a regression of the candidate, and it is reported as a defect of develop too. The label never lifts the block |
+| A mate report whose line is wrong, or whose first move is not the move returned | defect | The candidate stops until it is fixed |
+| A repetition or fifty-move error, from any source | defect | The candidate stops until it is fixed |
 | False mate announcement of the reference alone | defect of the reference | Printed as such. It does not stop the candidate |
-| A mate report whose line is wrong, or whose first move is not the move returned | defect | As above |
-| A repetition or fifty-move error, from any source | defect | As above |
-| A mate report that stays unresolved | unresolved | Resolved with a larger budget before a match is proposed |
+| A mate report that stays unresolved | unresolved | Of the candidate: resolved with a larger budget before a match is proposed (exit status 3). Of the reference alone: listed, and it changes no status |
 | Mated sooner than reported: a build reports being mated in k and the returned move is mated in fewer than k | diagnostic | Listed with the position, the move, the reported distance and the proved one, for reference and candidate. A proof that stays unresolved is listed as unresolved. Neither changes the exit status. The report itself is judged as in category 4, and its line as in the row on wrong lines: a line that plays out a mate after another number of plies than the report says is a defect |
 | A mate in 3 or less that the reference reports or solves by a mating move and the candidate does not. A candidate move whose proof is unresolved is listed too and marked so | regression to explain | Searched again at 10,000,000 nodes and explained before a match is proposed |
 | A significant net loss (p below 0.01) in the primary comparison | regression to explain | Lost positions searched again at 10,000,000 nodes and explained before a match is proposed |
@@ -70,7 +70,7 @@ Comparisons that also accept mates up to 1, 2, 3 or 4 moves longer than the shor
 
 A different discovery depth or node count is never a reason to reject.
 
-The tool's exit status is 0 with no blocking finding, 1 with a blocking finding in the candidate, 3 when something is unresolved (a report, or the primary comparison) and 2 when there is no verdict at all (rows that do not match, or a failed check of the prover). A lost short mate, a significant net loss or "mated sooner than reported" does not change the status.
+The tool's exit status is 0 with no blocking finding, 1 with a blocking finding in the candidate, 3 when something is unresolved (a report of the candidate, or the primary comparison) and 2 when there is no verdict at all (rows that do not match, or a failed check of the prover). A lost short mate, a significant net loss or "mated sooner than reported" does not change the status.
 
 ### What the screen cannot see
 

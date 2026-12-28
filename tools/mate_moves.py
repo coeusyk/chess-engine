@@ -21,8 +21,8 @@ blocks. Where a build reports being mated in k and the returned move is mated in
 sooner than reported", with the proved distance or as unresolved, and changes no exit status.
 
 Every blocking finding says where it comes from. It is inherited when the reference has the same kind of finding on the
-same row (for a false report: also a false one, and of the same direction, winning or being mated, whatever the move and
-the distance), new when it has not, and of unresolved origin when the reference makes such a report and its proof ran
+same row (for a false report: also a false one, and of the same direction, winning, being mated or mate 0, whatever the
+move and the distance), new when it has not, and of unresolved origin when the reference makes such a report and its proof ran
 out. An inherited finding blocks like a new one.
 
 The exploration bound is the shortest distance plus EXPLORATION moves. It is set by cost. It is not a tolerance and not a
@@ -286,6 +286,10 @@ class Prover:
         if len(fields) != 4:
             raise InvalidEvidence(f"no answer from the prover for {query}")
         verdict = Verdict(int(fields[0]), int(fields[1]))
+        # The prover asks for 1, 2, ... moves in turn. So a proof stands right above what was refuted, which makes it the
+        # shortest one, and neither lies beyond the bound asked.
+        if not 0 <= verdict.refuted <= query.bound or verdict.proved not in (0, verdict.refuted + 1):
+            raise InvalidEvidence(f"answer {verdict} to {query} rejected: no such pair can come from a search move by move")
         if verdict.proved:
             fault = check_certificate(query, verdict.proved, json.loads(fields[3]))
             if fault or verdict.proved > query.bound:
@@ -491,7 +495,7 @@ def compare(sides: Dict[str, Dict[Key, Dict[str, Any]]], ask, judge: Optional[Ca
     for side, rows in sides.items():
         for key, row in rows.items():
             if "bestmove" not in row:
-                findings[side].append(("move", key, f"{name(key, row)}: no move returned ({row.get('error')})"))
+                findings[side].append(("no move", key, f"{name(key, row)}: no move returned ({row.get('error')})"))
                 continue
             fen, history = position(row)
             if not is_legal(row):
@@ -550,7 +554,9 @@ def compare(sides: Dict[str, Dict[Key, Dict[str, Any]]], ask, judge: Optional[Ca
     # Where a finding of the candidate comes from. It blocks in every case. A false report is inherited only when the
     # reference makes a false report of the same direction there, and new only when the reference is known not to.
     def direction(side, kind, key):
-        return kind, key, kind == "report" and (announced(sides[side][key]) or 0) > 0
+        mate = announced(sides[side][key])
+        says = "" if kind != "report" else "wins" if mate > 0 else "is mated" if mate < 0 else "checkmate"
+        return kind, key, says
 
     there = {direction("reference", kind, key) for kind, key, _ in findings["reference"]}
     open_there = {direction("reference", "report", key) for key, _ in unresolved["reference"]}

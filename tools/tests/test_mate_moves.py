@@ -252,6 +252,7 @@ class Comparison(unittest.TestCase):
                 # A true report, or a false report of being mated, is not the same defect.
                 (row("a", ALTERNATIVES, "f6d8", 1, mate=1), {"g6h5": NO, "f6d8": YES}, "new"),
                 (row("a", ALTERNATIVES, "g6h5", 1, mate=-1), {"g6h5": NO}, "new"),
+                (row("a", ALTERNATIVES, "g6h5", 1, mate=0), {"g6h5": NO}, "new"),
                 # The reference makes such a report and its proof ran out.
                 (row("a", ALTERNATIVES, "f6a1", 1, mate=1), {"g6h5": NO, "f6a1": UNKNOWN}, "origin unresolved")):
             with self.subTest(origin=origin, reference=reference["bestmove"], mate=reference["value"]):
@@ -280,6 +281,17 @@ class Comparison(unittest.TestCase):
         result = compare(reference, candidate, table({"f6d8": YES}))
         self.assertEqual(["line"], [kind for kind, _, _ in result["findings"]["reference"]])
         self.assertIn(("new", "report"), [(o, kind) for o, (kind, _, _) in zip(result["origins"], result["findings"]["candidate"])])
+
+    def test_mate_0_and_being_mated_are_two_defects(self):
+        for reference, candidate in ((0, -1), (-1, 0)):
+            result = compare([row("a", ALTERNATIVES, "g6h5", 1, mate=reference)], [row("a", ALTERNATIVES, "g6h5", 1, mate=candidate)], table())
+            self.assertIn(("new", "report"), [(o, kind) for o, (kind, _, _) in zip(result["origins"], result["findings"]["candidate"])])
+
+    def test_no_move_is_not_inherited_from_an_illegal_move(self):
+        crashed = row("a", ALTERNATIVES, "f6d8")
+        del crashed["bestmove"]
+        result = compare([row("a", ALTERNATIVES, "a1a2")], [dict(crashed, error="the engine ended")], table())
+        self.assertEqual((["new"], 1), (result["origins"], mm.status(result)))
 
     def test_an_illegal_move_of_both_builds_is_inherited_and_blocks(self):
         illegal, legal = [row("a", ALTERNATIVES, "a1a2")], [row("a", ALTERNATIVES, "f6d8")]
@@ -551,7 +563,14 @@ class IndependentChecks(unittest.TestCase):
         # A true proof that is longer than the bound asked.
         with self.assertRaisesRegex(mm.InvalidEvidence, "rejected"):
             self.prover()._take(mm.Query("move", FIFTY.format(0), (), "g2b7", 1),
-                                '2\t0\t10\t{"h8g8": ["b7g7", {}]}\n', None)
+                                '2\t1\t10\t{"h8g8": ["b7g7", {}]}\n', None)
+
+    def test_an_answer_that_contradicts_itself_or_the_bound_is_rejected(self):
+        query = mm.Query("move", ALTERNATIVES, (), "f6d8", 5)       # mates at once
+        for answer in ("2\t0\t10\t{}\n",            # a true proof, but not the shortest: it would read as a longer mate
+                       "4\t4\t10\t{}\n", "-1\t0\t10\t{}\n", "0\t-1\t10\t-\n", "0\t9\t10\t-\n"):
+            with self.subTest(answer=answer), self.assertRaisesRegex(mm.InvalidEvidence, "no such pair"):
+                self.prover()._take(query, answer, None)
 
     def test_a_cached_verdict_is_reused_and_an_unresolved_one_needs_a_larger_budget(self):
         first = self.prover()
