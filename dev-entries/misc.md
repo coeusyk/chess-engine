@@ -845,3 +845,18 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Broke / Fixed:** nothing.
 
 **Measurements:** the study ran once, on the container, on 1,400 positions from 1,400 games, with Stockfish 17.1 at 1,000,000 nodes a move. PASS in 4 of 4 cells (two evaluators, 2,000 and 50,000 nodes for the earlier search). Mean paired difference 109.96 to 157.67 cp, one sided 95 percent lower bounds 93.69 to 141.73 cp. Answers losing 300 cp or more: 25.00 percent for develop and 5.36 to 11.57 percent for the change. The change's move scores worse than develop's in 182 to 224 positions of a cell, 300 cp or more worse in 37 to 72 (2.64 to 5.14 percent). Severe improvements: 261 to 311. At 4,000,000 nodes 28 of 37, 34 of 45, 55 of 66 and 57 of 72 severe regressions stay severe. Where the table held no root move (219 to 526 positions) the mean is 34.38 to 58.07 cp, with lower bounds 5.59 to 32.90. No `go nodes 1` search printed a score, no answer was illegal, and 0 of 11,200 probe rows differ. Details: `docs/engineering/investigations/2026-12-28-unscored-root-fallback-study-result.md`.
+
+**Added 2026-12-28, corrections to the record of the position study after review.**
+
+**Built:** corrections in the result document. No frozen file, figure of `result.txt` or verdict changed, and nothing in the engine.
+
+**Decisions Made:** the preregistration stays as frozen, with its two outdated or inexact sentences, and the result document says what holds instead. The count of severe regressions by table group is added there, marked as made after the run.
+
+**Broke / Fixed:**
+
+- The entries above and the preregistration call the first registered sample's commit `7730c0e3` "never published". It is the parent of the frozen commit `374ae5ac` and was pushed with it at 10:47:25 UTC, 8 seconds before the run's recorded start.
+- "0 of 11,200 probe rows differ" covers the answer and the earlier search's move, with a forced move counted as no search. It does not cover the depth of the earlier search, which differs by one ply in 3,574 rows.
+- The preregistration's run command asks for the commit that added it. The run named `374ae5ac`, which revised the frozen files, not `7730c0e3`, which added them.
+- "Less than 400 ms" in these entries means the clock rebuilt from the printed move times, which is approximate.
+
+**Measurements:** none new from an engine or a judge. Counted from the stored rows after the run: severe regressions are 4.6 to 9.0 percent of the positions where the table held no root move, against 2.2 to 3.5 percent of the others, over the four cells. 1,052 of 5,863 judge scores come from a line printed before 900,000 nodes, 761 of them below depth 245.

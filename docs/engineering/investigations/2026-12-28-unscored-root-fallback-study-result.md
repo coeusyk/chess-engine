@@ -8,7 +8,12 @@ The rule, the sample, the judge, its budget and the analysis are in the [preregi
 
 The study ran once, on 2026-12-28 from 10:47 to about 11:38 UTC, on the 4 core container, from the published frozen commit `374ae5ac`. It compared the jar of develop `a417664c` with the jar of the change's engine sources (`e8e94437`) on 1,400 positions from 1,400 games of committed 5+0.05 matches, each with less than 400 ms of rebuilt clock. Stockfish 17.1 scored every distinct answer of a position at 1,000,000 nodes. No game was played and nothing about the engine was timed.
 
-The first registered sample was replaced before any run. It claimed to hold no position examined before, and it did (commit `7730c0e3`, never published). The frozen sample differs from it in 94 of 1,400 positions. No build had been asked for an answer at any position of either draw, and no judge had scored one.
+The first registered sample was replaced before any run. It claimed to hold no position examined before, and it did (commit `7730c0e3`). The frozen sample differs from it in 94 of 1,400 positions. No build had been asked for an answer at any position of either draw, and no judge had scored one.
+
+Two sentences of the preregistration need a correction. It stays as frozen.
+
+- It calls `7730c0e3` "never published". It was written before that commit was pushed, and the words no longer hold. `7730c0e3` is the parent of `374ae5ac` and reached the branch with it, in one push, before the run. GitHub records that push at 10:47:25 UTC, and the run's manifest gives 10:47:33 as its start.
+- Its run command asks for the "commit that added this file". That commit is `7730c0e3`, whose frozen files are those of the replaced draw. The run named `374ae5ac`, the commit that revised them.
 
 ## The four cells
 
@@ -57,6 +62,17 @@ Where the earlier search left no root move in the table, the change answers from
 | Empyrean I, 2,000 | 874, 141.18 (120.14), 240 and 84 | 526, 58.07 (32.90), 110 and 78 |
 | Empyrean I, 50,000 | 1,105, 169.19 (150.72), 297 and 67 | 295, 56.07 (22.11), 53 and 32 |
 
+Severe regressions are also more frequent there. This was counted after the run from the stored rows, with a script that is not committed, and is not one of the registered reports.
+
+| Cell | Severe regressions, table held none | Severe regressions, table held a root move |
+|---|---|---|
+| Classical, 2,000 | 38 of 422 (9.0%) | 34 of 978 (3.5%) |
+| Classical, 50,000 | 10 of 219 (4.6%) | 27 of 1,181 (2.3%) |
+| Empyrean I, 2,000 | 37 of 526 (7.0%) | 29 of 874 (3.3%) |
+| Empyrean I, 50,000 | 21 of 295 (7.1%) | 24 of 1,105 (2.2%) |
+
+Severe improvements are less frequent without a table move: 56, 23, 79 and 40 positions in the same order, 10.5 to 15.0 percent of that group against 21.0 to 24.4 percent of the other.
+
 ## Other reports
 
 - At caps of 500, 2,000 and 3,000 cp the lower bound stays above zero in every cell. The means move with the cap, from 67.68 to 368.46 cp over the four cells, so the size of the mean is partly a choice of cap.
@@ -69,8 +85,9 @@ Where the earlier search left no root move in the table, the change answers from
 - The run refuses to start unless the frozen files match their checksums and the published frozen commit, and the jars, the network and Stockfish have the registered hashes. Its manifest names commit `374ae5ac`. After the run the frozen files still matched `SHA256SUMS`.
 - No answer was illegal, and no answer or judge score was missing.
 - The path was exercised at every position: no `go nodes 1` search of either build printed a score, in any cell.
-- The table probe agreed with the engines: 0 of 11,200 rows differ from the UCI run, and the probes of the two jars did not disagree about the table.
+- The table probe agreed with the engines: 0 of 11,200 probe rows differ from the UCI run in the answer or the earlier search's move. A forced move counts as no search: in 16 rows, from two positions with one legal move two plies earlier, the probe records `-` and the UCI run the forced move. The probes of the two jars did not disagree about the table. The depth of the earlier search is not compared. In 3,574 rows the UCI run records one ply more than the probe, and why was not looked into.
 - No judge score was a bound. 32 of 4,463 single move searches scored more than 100 cp above the free search of their position.
+- A judge score is that of the last line that is not a bound, as registered, so it can come from well before the end of the search. 1,052 of the 5,863 scores come from a line printed before 900,000 nodes. 291 of those are at depth 245, the highest in the rows, and 761 are not.
 - The container adds JVM options through environment variables (a truststore, proxy settings and the disabling of two base64 intrinsics), which the preregistration does not mention. By what they set, they do not reach the search. That was not tested.
 - After the run, [recompute.py](2026-12-28-unscored-root-fallback-data/study-result/recompute.py) rebuilt `result.txt` byte for byte from the stored rows with the frozen `study.py`. A separate script, not committed, recounted the means, standard errors, large losses, severe cases and repeat counts from the rows and got the same figures.
 
