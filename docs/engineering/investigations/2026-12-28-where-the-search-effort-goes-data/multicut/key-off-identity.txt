@@ -1,0 +1,12 @@
+sig-classical-off-middle40.json 40 positions, nodes 3245106 seconds 21.0
+sig-classical-base-middle40.json 40 positions, nodes 3245106 seconds 22.3
+sig-classical-base-bench31.json 31 positions, nodes 4387839 seconds 25.8
+sig-classical-off-bench31.json 31 positions, nodes 4387839 seconds 28.6
+sig-nnue-base-bench31.json 31 positions, nodes 4660948 seconds 25.4
+sig-nnue-base-middle40.json 40 positions, nodes 4555728 seconds 25.2
+sig-nnue-off-bench31.json 31 positions, nodes 4660948 seconds 23.5
+sig-nnue-off-middle40.json 40 positions, nodes 4555728 seconds 22.5
+SIG classical bench31 depth 13: identical 31 of 31, nodes 4387839 and 4387839
+SIG classical middle40 depth 12: identical 40 of 40, nodes 3245106 and 3245106
+SIG nnue bench31 depth 13: identical 31 of 31, nodes 4660948 and 4660948
+SIG nnue middle40 depth 12: identical 40 of 40, nodes 4555728 and 4555728

@@ -1,0 +1,58 @@
+positions 962
+
+A. room(P,Q): one grader picks, the other scores; gain over P per position
+  N400  B1M   scored by sf12: +0.0031 [+0.0016, +0.0046]  differ 415, picked 62, per disagreement +0.0072
+  N400  B1M   scored by sf19: +0.0028 [+0.0015, +0.0041]  differ 415, picked 72, per disagreement +0.0064
+  N400  B256  scored by sf12: +0.0025 [+0.0010, +0.0040]  differ 435, picked 49, per disagreement +0.0056
+  N400  B256  scored by sf19: +0.0021 [+0.0009, +0.0034]  differ 435, picked 71, per disagreement +0.0047
+  N400  N100  scored by sf12: +0.0006 [-0.0001, +0.0012]  differ 142, picked 20, per disagreement +0.0039
+  N400  N100  scored by sf19: +0.0005 [-0.0001, +0.0010]  differ 142, picked 31, per disagreement +0.0031
+  B1M   B256  scored by sf12: +0.0024 [+0.0012, +0.0037]  differ 213, picked 42, per disagreement +0.0110
+  B1M   B256  scored by sf19: +0.0024 [+0.0013, +0.0036]  differ 213, picked 49, per disagreement +0.0111
+  room(N400,B1M) minus room(N400,N100), sf19: +0.0023 [+0.0010, +0.0036]
+  room(N400,B1M) minus room(N400,N100), sf12: +0.0025 [+0.0011, +0.0040]
+
+B and D. gain of first arm over second, per position
+  N400  over N100 : sf19 +0.0044 [+0.0027, +0.0062] | sf12 +0.0043 [+0.0024, +0.0063]
+  B1M   over B256 : sf19 +0.0039 [+0.0014, +0.0063] | sf12 +0.0032 [+0.0006, +0.0058]
+  N400  over B1M  : sf19 +0.0068 [+0.0042, +0.0094] | sf12 +0.0082 [+0.0050, +0.0113]
+  D100  over B256 : sf19 +0.0079 [+0.0052, +0.0106] | sf12 +0.0083 [+0.0054, +0.0111]
+  D400  over B256 : sf19 +0.0116 [+0.0087, +0.0145] | sf12 +0.0116 [+0.0083, +0.0149]
+  D100  over B1M  : sf19 +0.0040 [+0.0017, +0.0064] | sf12 +0.0051 [+0.0022, +0.0079]
+  D400  over B1M  : sf19 +0.0077 [+0.0053, +0.0100] | sf12 +0.0084 [+0.0055, +0.0113]
+  D400  over N400 : sf19 +0.0009 [-0.0002, +0.0020] | sf12 +0.0003 [-0.0010, +0.0015]
+
+512k, sf19: moves without a grade, counted as zero: 0
+
+512k, sf11: moves without a grade, counted as zero: 0
+
+C. value of computation collected by a trigger, per position of all 962
+  k 435, k100 447, positions in both net and gap 261
+  deeper = B1M, sf19: all positions +0.0039 [+0.0014, +0.0063]
+    net     +0.0057 [+0.0035, +0.0078]  graded changes 145, mean |v| on selected 0.0181
+    net100  +0.0052 [+0.0030, +0.0073]  graded changes 146, mean |v| on selected 0.0173
+    gap     +0.0020 [+0.0005, +0.0035]  graded changes 122, mean |v| on selected 0.0125
+    random  +0.0018
+    net minus gap    +0.0037 [+0.0017, +0.0056]
+    net minus random +0.0039 [+0.0026, +0.0052]
+  deeper = B1M, sf12: all positions +0.0032 [+0.0006, +0.0058]
+    net     +0.0048 [+0.0025, +0.0070]  graded changes 146, mean |v| on selected 0.0180
+    net100  +0.0045 [+0.0023, +0.0067]  graded changes 148, mean |v| on selected 0.0176
+    gap     +0.0013 [-0.0005, +0.0031]  graded changes 123, mean |v| on selected 0.0135
+    random  +0.0014
+    net minus gap    +0.0034 [+0.0015, +0.0053]
+    net minus random +0.0033 [+0.0020, +0.0047]
+  deeper = 512k, sf19: all positions +0.0026 [+0.0007, +0.0046]
+    net     +0.0035 [+0.0018, +0.0053]  graded changes 96, mean |v| on selected 0.0119
+    net100  +0.0033 [+0.0016, +0.0051]  graded changes 101, mean |v| on selected 0.0116
+    gap     +0.0015 [+0.0005, +0.0025]  graded changes 84, mean |v| on selected 0.0071
+    random  +0.0012
+    net minus gap    +0.0020 [+0.0005, +0.0035]
+    net minus random +0.0024 [+0.0013, +0.0034]
+  deeper = 512k, sf11: all positions +0.0036 [+0.0018, +0.0054]
+    net     +0.0037 [+0.0021, +0.0054]  graded changes 93, mean |v| on selected 0.0118
+    net100  +0.0037 [+0.0020, +0.0053]  graded changes 98, mean |v| on selected 0.0120
+    gap     +0.0019 [+0.0006, +0.0032]  graded changes 81, mean |v| on selected 0.0085
+    random  +0.0016
+    net minus gap    +0.0019 [+0.0006, +0.0031]
+    net minus random +0.0021 [+0.0012, +0.0031]

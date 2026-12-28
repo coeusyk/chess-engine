@@ -1,0 +1,18 @@
+classical fail_none  positions 1070 errors 0 | mates found 729 of 1050 (ref 729), lost 17 gained 17, sign p 1.000 | best-move set 20 of 20 (ref 20)
+   mate in 3 or less lost: ['mates-913-row969936']
+   wrong mate lines: [] truncated 161 (ref 161) illegal 0
+classical qprobe     positions 1070 errors 0 | mates found 729 of 1050 (ref 729), lost 11 gained 11, sign p 1.000 | best-move set 20 of 20 (ref 20)
+   mate in 3 or less lost: ['mates-354-row658352']
+   wrong mate lines: [] truncated 160 (ref 161) illegal 0
+classical ref        positions 1070 errors 0 | mates found 729 of 1050 (ref 729), lost 0 gained 0, sign p 1.000 | best-move set 20 of 20 (ref 20)
+   mate in 3 or less lost: []
+   wrong mate lines: [] truncated 161 (ref 161) illegal 0
+nnue fail_none  positions 1070 errors 0 | mates found 778 of 1050 (ref 769), lost 14 gained 23, sign p 0.188 | best-move set 19 of 20 (ref 19)
+   mate in 3 or less lost: ['mirror-9-of-ChestUCI_23102018.epd-L13', 'src-27-ChestUCI_23102018.epd-L31', 'src-9-ChestUCI_23102018.epd-L13', 'src-32-ChestUCI_23102018.epd-L36']
+   wrong mate lines: [] truncated 183 (ref 187) illegal 0
+nnue qprobe     positions 1070 errors 0 | mates found 769 of 1050 (ref 769), lost 8 gained 8, sign p 1.000 | best-move set 19 of 20 (ref 19)
+   mate in 3 or less lost: ['src-27-ChestUCI_23102018.epd-L31', 'src-9-ChestUCI_23102018.epd-L13', 'mates-51-row456640']
+   wrong mate lines: [] truncated 185 (ref 187) illegal 0
+nnue ref        positions 1070 errors 0 | mates found 769 of 1050 (ref 769), lost 0 gained 0, sign p 1.000 | best-move set 19 of 20 (ref 19)
+   mate in 3 or less lost: []
+   wrong mate lines: [] truncated 187 (ref 187) illegal 0

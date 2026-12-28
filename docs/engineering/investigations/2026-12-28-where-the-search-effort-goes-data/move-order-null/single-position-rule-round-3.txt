@@ -1,0 +1,28 @@
+positions 43 incomplete 0
+k=2 baseB slower 5 of 43 faster 7
+k=2 lq    slower 8 of 43 faster 2
+k=2 nt    slower 5 of 43 faster 6
+k=2 ntall slower 5 of 43 faster 9
+k=3 baseB slower 5 of 43 faster 4  [('n', '136', 3.1), ('c', '74', 3.3), ('c', '156', 4.4), ('c', '722', 5.9), ('n', '722', 5.7)]
+k=3 lq    slower 4 of 43 faster 0  [('c', '400', 3.1), ('n', '336', 12.4), ('n', '1000', 4.3), ('c', '196', 5.5)]
+k=3 nt    slower 3 of 43 faster 2  [('c', '400', 3.1), ('n', '254', 3.1), ('c', '566', 11.6)]
+k=3 ntall slower 3 of 43 faster 5  [('c', '158', 14.7), ('c', '558', 3.5), ('c', '566', 10.6)]
+k=4 baseB slower 3 of 43 faster 2  [('c', '156', 4.4), ('c', '722', 5.9), ('n', '722', 5.7)]
+k=4 lq    slower 3 of 43 faster 0  [('n', '336', 12.4), ('n', '1000', 4.3), ('c', '196', 5.5)]
+k=4 nt    slower 1 of 43 faster 0  [('c', '566', 11.6)]
+k=4 ntall slower 2 of 43 faster 1  [('c', '158', 14.7), ('c', '566', 10.6)]
+develop max/min over nine orders: median 22.9, q90 103.9
+
+== rule S: median ratio >= 3 and rank test p <= 0.01
+baseB slower 0 of 43 [] faster 1 | rank test alone 2
+lq    slower 0 of 43 [] faster 0 | rank test alone 1
+nt    slower 0 of 43 [] faster 0 | rank test alone 1
+ntall slower 1 of 43 [('c', '558', 3.5)] faster 2 | rank test alone 1
+p1 baseB median ratio 0.98 p 0.98427 fires False | orders over 3x develop's median 0 of 9
+p1 lq    median ratio 1.00 p 0.50000 fires False | orders over 3x develop's median 0 of 9
+p1 nt    median ratio 0.93 p 1.00000 fires False | orders over 3x develop's median 0 of 9
+p1 ntall median ratio 0.86 p 1.00000 fires False | orders over 3x develop's median 0 of 9
+p2 baseB median ratio 1.04 p 0.30241 fires False | orders over 3x develop's median 1 of 9
+p2 lq    median ratio 1.05 p 0.19325 fires False | orders over 3x develop's median 3 of 9
+p2 nt    median ratio 5.42 p 0.00389 fires True | orders over 3x develop's median 6 of 9
+p2 ntall median ratio 3.20 p 0.01999 fires False | orders over 3x develop's median 5 of 9

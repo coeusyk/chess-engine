@@ -26,16 +26,71 @@ The 5 percent failure limit stays binding for tree-preserving changes. The produ
 
 ## Tactical screen
 
-The known-mate set (1,070 positions, `step1.py tactics` in the data folder of `2026-12-18-empyrean-1-qualification`) runs at 1,000,000 nodes with Classical and with Empyrean I, on the reference and on the candidate. It takes about three minutes per build. The totals are compared with an exact paired sign test, and the totals alone never settle it. These are listed one by one:
+This section applies from its merge on, to candidates registered after it. Candidates registered before it, among them #591, #598, #599 and #602, and the successors #609 (of #591) and #612 (of #598), keep the rules they were registered under. For the screen those are the rules of this section [as it was before the merge](https://github.com/coeusyk/chess-engine/blob/fc9ab02fd2e2b662fbb67ef36966ba96f1b20792/docs/engineering/search-development.md#tactical-screen), with the preregistered rules in the record of each candidate, and a repeat of their checks on a newer develop is judged by them too. No finished experiment changes its disposition.
+
+The known-mate set (1,070 positions, 1,050 of them with a mate distance in the file, `step1.py tactics` in the data folder of `2026-12-18-empyrean-1-qualification`) runs at 1,000,000 nodes with Classical and with Empyrean I, on the reference and on the candidate. `tools/mate_moves.py` then looks at the move each build selected. It proves what it can under the rules of chess (fifty-move rule, third repetition with the game history, stalemate), checks every proof with python-chess and takes neither the file's distance nor a mate score as evidence. The method and its limits are in the [record of 2026-12-28](investigations/2026-12-28-verified-mating-moves.md).
+
+For each position with a known mate, per evaluator, for reference and candidate:
+
+| Category | Meaning |
+|---|---|
+| 1. Shortest mating move selected | Proved to force mate in the shortest distance. That distance is proved too. Where it could not be established, the move is not counted here |
+| 2. Longer forced mating move selected | Proved to force mate in more moves than the shortest, with the distance |
+| 3. Winning move without a proven mate | No mate proved within the exploration bound, and winning according to the judge. Beside it: judged not winning (the tactical losses), or no mate proved and not judged |
+| 4. False mate announcement | A reported mate that is disproved, by either build. A report of mate in k moves claims that the mate comes within k, so a winning report is false only when the returned move does not force mate within k, a report of being mated only when some legal defence is not mated within k, and a mate that comes sooner than k makes neither of them false. It comes on top of the move's category |
+| 5. Unresolved proof | The prover's budget ran out, at the shortest distance, at a longer bound, or for a report. Never a success and never a failure, with one reading that is not an exception to that: a move left unresolved at a longer bound is already proved not to be shortest and counts so in the primary comparison. It is never counted as a proved longer mate or as not mating |
+
+The **exploration bound** for longer mates is the shortest distance plus 4 moves. It is set by the prover's cost. It is not a tolerance and not a threshold. A longer mate lands in category 3.
+
+The **judge** is an external UCI engine at 1,000,000 nodes, one thread, with its hash cleared for every move. Its name and binary hash are printed. It says whether a move is winning (a mate score, or at least +200 centipawns), which is an engine's evaluation and no proof. The tool also prints the counts at +100 and +500. Stockfish 17.1 was used to set this rule up.
+
+### Primary comparison
+
+Category 1, "shortest mating move selected", paired by position, with the exact two-sided sign test. No extra moves are accepted. The two sides must have been searched at the same node limit: the tool gives no verdict otherwise, and prints the limit, which is 1,000,000 here. The tool prints it over the positions resolved on both sides, then the smallest and largest p over every way the unresolved ones could turn out (the same move on both sides turns out once). The verdict is a significant net loss or gain (p below 0.01), no significant difference, or **undetermined** when the ways the unresolved positions can turn out do not all give one verdict. It names the positions to resolve. An undetermined result is resolved with a larger `--budget` before anything else is decided.
+
+Comparisons that also accept mates up to 1, 2, 3 or 4 moves longer than the shortest are printed as sensitivity analyses. They decide nothing.
+
+### What follows from a finding
 
 | Finding | Class | Consequence |
 |---|---|---|
-| False mate report, illegal move, a mate score that its line does not deliver, a repetition or fifty-move error | defect | The candidate stops until it is fixed |
-| A mate in 3 or less that the reference finds and the candidate misses | regression to explain | Searched again at 10,000,000 nodes and explained before a match is proposed |
-| A significant net loss (p below 0.01) | regression to explain | As above |
-| A longer mate missed or found, a mate found at another depth, or a longer mate proved first | selectivity | Reported |
+| Illegal move, or no move | defect | The candidate stops until it is fixed |
+| False mate announcement of the candidate, winning or being mated | defect | As above, also when the reference makes one on the same position. The tool says which it is: **inherited** when the reference's report on the same row is false in the same direction (winning, being mated or mate 0, whatever the move and the distance), **new** when it is not, **origin unresolved** when the proof on the reference's report ran out. An inherited defect is not a regression of the candidate, and it is reported as a defect of develop too. The label never lifts the block |
+| A mate report whose line is wrong, or whose first move is not the move returned | defect | The candidate stops until it is fixed |
+| A repetition or fifty-move error, from any source | defect | The candidate stops until it is fixed |
+| False mate announcement of the reference alone | defect of the reference | Printed as such. It does not stop the candidate |
+| A mate report that stays unresolved | unresolved | Of the candidate: resolved with a larger budget before a match is proposed (exit status 3). Of the reference alone: listed, and it changes no status |
+| Mated sooner than reported: a build reports being mated in k and the returned move is mated in fewer than k | diagnostic | Listed with the position, the move, the reported distance and the proved one, for reference and candidate. A proof that stays unresolved is listed as unresolved. Neither changes the exit status. The report itself is judged as in category 4, and its line as in the row on wrong lines: a line that plays out a mate after another number of plies than the report says is a defect |
+| A mate in 3 or less that the reference reports or solves by a mating move and the candidate does not. A candidate move whose proof is unresolved is listed too and marked so | regression to explain | Searched again at 10,000,000 nodes and explained before a match is proposed |
+| A significant net loss (p below 0.01) in the primary comparison | regression to explain | Lost positions searched again at 10,000,000 nodes and explained before a match is proposed |
+| Primary comparison undetermined | no verdict | Resolved first |
+| Positions gained and lost, tactical losses, every changed position | listed | Read, one by one |
+| Mates reported gained or lost, depth and nodes of the mate iteration, truncated lines, wrong labels | diagnostic | Reported |
+| Sensitivity analyses | diagnostic | Decide nothing |
 
 A different discovery depth or node count is never a reason to reject.
+
+The tool's exit status is 0 with no blocking finding, 1 with a blocking finding in the candidate, 3 when something is unresolved (a report of the candidate, or the primary comparison) and 2 when there is no verdict at all (rows that do not match, or a failed check of the prover). A lost short mate, a significant net loss or "mated sooner than reported" does not change the status.
+
+### What the screen cannot see
+
+- The positions have a halfmove clock of 0 and no game history, so the screen does not exercise an engine's handling of repetition or of the fifty-move rule. The prover's own handling is tested in `tools/tests/test_mate_moves.py`.
+- It is made of known mates. A tactic that wins without mate, a defence and a quiet decision are not measured, apart from what legality and report checks catch on the other rows.
+- One node budget. It says nothing about time or strength.
+- A mate longer than the exploration bound counts as no mate proved.
+- A negative verdict above 3 moves rests on the prover and on the reference jar's move generator, and so does a shortest distance above 4.
+
+### Commands
+
+```
+python -I docs/engineering/investigations/2026-12-18-empyrean-1-qualification-data/step1.py tactics REFERENCE.jar NETWORK.nnue MATES.tsv reference.jsonl
+python -I docs/engineering/investigations/2026-12-18-empyrean-1-qualification-data/step1.py tactics CANDIDATE.jar NETWORK.nnue MATES.tsv candidate.jsonl
+python tools/mate_moves.py reference.jsonl candidate.jsonl --reference-jar REFERENCE.jar --candidate-jar CANDIDATE.jar --judge STOCKFISH --cache verdicts.jsonl
+```
+
+`--cache` saves time on a second look. The cached verdicts are not checked again: they are read as they stand when they name the same prover file, the same `mate_moves.py` and the same jar. A run that repeats a result independently leaves `--cache` out.
+
+`MATES.tsv` is the mate list of the Empyrean I qualification, which is not in the repository. The reference jar is the pinned reference build, and its move generator does the proofs. When the candidate is a `-Dvex.off` key of the reference jar, run the second command with `JAVA_TOOL_OPTIONS=-Dvex.off=KEY` and leave out `--candidate-jar`. The tool needs python-chess and Java 21.
 
 ## Matches
 
@@ -86,6 +141,8 @@ Notes from the [external review of 2026-12-25](investigations/2026-12-25-externa
 
 **Direction 3** was studied on logged node budgets on 2026-12-26 and dropped before building ([record](investigations/2026-12-26-time-by-effort.md)). At an equal average budget the effort rule changed no fewer moves than the current stability rule scaled down. The share of nodes does predict whether the move will stay, and much of that is already in the stability count. Calls stood in for time, one time control was decided on, and a true difference under about one point of positions was likely to be missed. A native timed measurement or a study at a longer time control would be new evidence.
 
+**Studies of 2026-12-28** ([record](investigations/2026-12-28-where-the-search-effort-goes.md)): thirteen studies of where the search effort goes, of two search rules, of the clock and of other routes, none of which played a game. The order and the criteria of this page do not change. No architecture experiment was found worth running. The reported node counter is not a measure of the work done, so the record suggests quoting search calls when a change's cost is described.
+
 Closed until there is materially new evidence: the tenfold speed target, the four-man rule, the pruning-margin corrections for the network, parameter tuning campaigns, the null-move formula of #493, and table replacement.
 
 ## Ledger
@@ -119,3 +176,8 @@ Elo figures are self-play with Classical at 5+0.05 unless stated, with 95 percen
 | Time by effort: shorter soft limit when most nodes went to one root move | [record of 2026-12-26](investigations/2026-12-26-time-by-effort.md) | none | simulation on logged node budgets, 1,478 held out positions: 0.12 points fewer changed moves than the current rule at the same budget, lower bound -0.50 | dropped before building |
 | Aspiration fail-high carry-forward (the move that failed high is searched first in the next pass, left out of #489) | [2026-12-25](investigations/2026-12-25-aspiration-carry-forward.md) | none | calls to a fixed depth on 71 positions with each evaluator: geometric mean of the four set means 0.982 against a declared bar of 0.97, total calls up 0.9 percent | dropped before the mate screen, strength not measured |
 | Skipped moves searched before a node claims to be mated | [#495](investigations/2026-12-25-mate-verification.md) | screens, 1,000 games with Classical and 2,000 with Empyrean I | -11.1, standard error 8.3, and +5.7, standard error 5.6, both PASS. A correction and no strength candidate. No unsupported mate claim left in 30,596 searches, bench nodes -0.1 percent with Classical and +3.3 with Empyrean I, known mates 730 to 729 and 771 to 769. Native time to depth 1.012 PASS with Classical, **1.061 FAIL** with Empyrean I | merged as #584 under an explicit owner exception of 2026-12-26 to the failed gate. Non-regression is not shown |
+| Razoring off for Classical | [studies of 2026-12-28](investigations/2026-12-28-where-the-search-effort-goes.md#candidates-that-stopped-on-mate-expectations) | none | solved within the recorded length at 240,000 calls on 500 held-out mates: 26 gained and 7 lost, 14 and 12 with the mate distance bound. With the bound at 1,000,000 calls on 1,550 mates: moves played 7 and 9, reported mates 44 and 23 (p 0.014) | no demonstrated gain on moves played, strength not measured, not built as a candidate |
+| Read-only table probe in quiescence | [studies of 2026-12-28](investigations/2026-12-28-where-the-search-effort-goes.md#repeated-work-and-the-table) | none | 1.092 times the calls to the same depth at 1,000,000 calls, known mates level | saves no calls, strength not measured, not built as a candidate |
+| Reverse futility skipped when the enemy attacks the king zone | [studies of 2026-12-28](investigations/2026-12-28-where-the-search-effort-goes.md#why-known-mates-are-found-late) | none | reported mates 751 to 770 and 790 to 833 on that study's harness, 1.00 to 1.36 times the calls to depth 13, not judged on moves played | lab form only, neither accepted nor rejected |
+| ProbCut | [studies of 2026-12-28](investigations/2026-12-28-where-the-search-effort-goes.md#probcut-d03b78c4), commit `d03b78c4`, patch in the record's data folder | none | calls to a fixed depth 0.940 [0.859, 1.023] with Classical and 0.865 [0.735, 0.998] with Empyrean I (borderline, the upper end is at 1 within bootstrap noise), singular extensions 26 to 43 percent fewer, four assertions that are not pins of the tree's shape fail (three on a singular extension, one on null move pruning) | stopped before a match by its own rule, strength not measured |
+| Multicut of the singular search when `singularBeta >= beta` | [studies of 2026-12-28](investigations/2026-12-28-where-the-search-effort-goes.md#multicut-of-the-singular-search-8a6d852c), commit `8a6d852c`, patch in the record's data folder | none | the move loops it would skip hold 1.30 and 0.93 percent of calls against a bar of 2. Calls to a fixed depth 0.960 [0.871, 1.035] and 0.871 [0.755, 0.977], the second undecided | stopped before a match at its gate on the skipped move loops, which does not bound the saving, strength not measured |
