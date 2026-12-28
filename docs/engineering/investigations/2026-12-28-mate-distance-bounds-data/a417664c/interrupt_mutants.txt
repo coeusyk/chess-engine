@@ -1,10 +1,11 @@
-candidate f04d5713, develop a417664c, branch test before 597af6df
+candidate 18234544, develop a417664c, branch test before 597af6df
 MUTANT none
     develop test on develop: -: passes
     develop test on candidate: -: threshold: 49 stops inside a verification
     branch test before: -: passes
     new cases, bounds off: -: passes
     new cases, as configured: -: passes
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): -: passes
 MUTANT abort after a child ignored
     develop test on develop: -: passes
@@ -12,6 +13,7 @@ MUTANT abort after a child ignored
     branch test before: -: passes
     new cases, bounds off: FAIL: quiet history after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <true> but was: <false>
     new cases, as configured: FAIL: quiet history after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 2 entries ==> expected: <true> but was: <false>
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): -: passes
 MUTANT abort after a child ignored in the skipped moves
     develop test on develop: -: passes
@@ -19,6 +21,7 @@ MUTANT abort after a child ignored in the skipped moves
     branch test before: -: passes
     new cases, bounds off: FAIL: quiet history after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <true> but was: <false>
     new cases, as configured: FAIL: quiet history after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <true> but was: <false>
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): -: passes
 MUTANT abort after a quiescence child ignored
     develop test on develop: -: passes
@@ -26,6 +29,47 @@ MUTANT abort after a quiescence child ignored
     branch test before: -: passes
     new cases, bounds off: FAIL: a node was entered after the stop: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 15 entries ==> expected: <0> but was: <1>
     new cases, as configured: FAIL: a node was entered after the stop: 6k1/6P1/4KP1R/8/8/4P2p/6r1/8 b - - 0 62 stopped after 11 entries ==> expected: <0> but was: <1>
+    constructed node, as configured: -: passes
+    develop test, bounds off (kept): -: passes
+MUTANT abort after a quiescence evasion ignored
+    develop test on develop: -: passes
+    develop test on candidate: -: threshold: 49 stops inside a verification
+    branch test before: -: passes
+    new cases, bounds off: -: passes
+    new cases, as configured: FAIL: a node was entered after the stop: 6k1/1p6/4p1PK/p1b5/5nr1/1P6/5R2/7R w - - 3 37 stopped after 165 entries ==> expected: <0> but was: <1>
+    constructed node, as configured: -: passes
+    develop test, bounds off (kept): -: passes
+MUTANT abort after a quiescence capture ignored
+    develop test on develop: -: passes
+    develop test on candidate: -: threshold: 49 stops inside a verification
+    branch test before: -: passes
+    new cases, bounds off: -: passes
+    new cases, as configured: -: passes
+    constructed node, as configured: -: passes
+    develop test, bounds off (kept): -: passes
+MUTANT abort after a quiescence pawn capture ignored
+    develop test on develop: -: passes
+    develop test on candidate: -: threshold: 49 stops inside a verification
+    branch test before: -: passes
+    new cases, bounds off: -: passes
+    new cases, as configured: -: passes
+    constructed node, as configured: -: passes
+    develop test, bounds off (kept): -: passes
+MUTANT aborted first pass goes on to the skipped moves
+    develop test on develop: -: passes
+    develop test on candidate: -: threshold: 49 stops inside a verification
+    branch test before: -: passes
+    new cases, bounds off: -: passes
+    new cases, as configured: -: passes
+    constructed node, as configured: -: passes
+    develop test, bounds off (kept): -: passes
+MUTANT abort ignored in the skipped moves while no move was searched
+    develop test on develop: -: passes
+    develop test on candidate: -: threshold: 49 stops inside a verification
+    branch test before: -: passes
+    new cases, bounds off: -: passes
+    new cases, as configured: -: passes
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): -: passes
 MUTANT abort after razoring ignored
     develop test on develop: -: passes
@@ -33,6 +77,7 @@ MUTANT abort after razoring ignored
     branch test before: -: passes
     new cases, bounds off: -: passes
     new cases, as configured: -: passes
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): -: passes
 MUTANT claim stored on an abort in the skipped moves
     develop test on develop: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806567936>
@@ -40,6 +85,7 @@ MUTANT claim stored on an abort in the skipped moves
     branch test before: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6, bounds off ==> expected: <-1> but was: <-1717951806567936>
     new cases, bounds off: FAIL: table stores after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <2> but was: <3>
     new cases, as configured: FAIL: table stores after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <2> but was: <3>
+    constructed node, as configured: FAIL: table stores after the stop: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <0> but was: <1>
     develop test, bounds off (kept): FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806567936>
 MUTANT claim stored as a lower bound
     develop test on develop: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806568192>
@@ -47,6 +93,7 @@ MUTANT claim stored as a lower bound
     branch test before: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6, bounds off ==> expected: <-1> but was: <-1717951806568192>
     new cases, bounds off: FAIL: table stores after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <2> but was: <3>
     new cases, as configured: FAIL: table stores after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <2> but was: <3>
+    constructed node, as configured: FAIL: table stores after the stop: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <0> but was: <1>
     develop test, bounds off (kept): FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806568192>
 MUTANT claim stored as exact
     develop test on develop: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806568448>
@@ -54,6 +101,7 @@ MUTANT claim stored as exact
     branch test before: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6, bounds off ==> expected: <-1> but was: <-1717951806568448>
     new cases, bounds off: FAIL: table stores after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <2> but was: <3>
     new cases, as configured: FAIL: table stores after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <2> but was: <3>
+    constructed node, as configured: FAIL: table stores after the stop: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <0> but was: <1>
     develop test, bounds off (kept): FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806568448>
 MUTANT claim stored on an abort with no move searched
     develop test on develop: -: passes
@@ -61,6 +109,15 @@ MUTANT claim stored on an abort with no move searched
     branch test before: -: passes
     new cases, bounds off: FAIL: table stores after the stop: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <0> but was: <1>
     new cases, as configured: -: passes
+    constructed node, as configured: FAIL: table stores after the stop: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <0> but was: <1>
+    develop test, bounds off (kept): -: passes
+MUTANT claim learned on an abort with no move searched
+    develop test on develop: -: passes
+    develop test on candidate: -: threshold: 49 stops inside a verification
+    branch test before: -: passes
+    new cases, bounds off: FAIL: correction history after the stop: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <true> but was: <false>
+    new cases, as configured: -: passes
+    constructed node, as configured: FAIL: correction history after the stop: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <true> but was: <false>
     develop test, bounds off (kept): -: passes
 MUTANT score stored after an aborted child, in either pass
     develop test on develop: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806567936>
@@ -68,6 +125,7 @@ MUTANT score stored after an aborted child, in either pass
     branch test before: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6, bounds off ==> expected: <-1> but was: <-1717951806567936>
     new cases, bounds off: FAIL: table stores after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <2> but was: <3>
     new cases, as configured: FAIL: table stores after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 5 entries ==> expected: <1> but was: <2>
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806567936>
 MUTANT correction history learns the claim on an abort in the skipped moves
     develop test on develop: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <0> but was: <-8192>
@@ -75,6 +133,7 @@ MUTANT correction history learns the claim on an abort in the skipped moves
     branch test before: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6, bounds off ==> expected: <0> but was: <-8192>
     new cases, bounds off: FAIL: correction history after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <true> but was: <false>
     new cases, as configured: FAIL: correction history after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <true> but was: <false>
+    constructed node, as configured: FAIL: correction history after the stop: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <true> but was: <false>
     develop test, bounds off (kept): FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <0> but was: <-8192>
 MUTANT correction history learns after an aborted child, in either pass
     develop test on develop: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <0> but was: <-8192>
@@ -82,6 +141,7 @@ MUTANT correction history learns after an aborted child, in either pass
     branch test before: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6, bounds off ==> expected: <0> but was: <-8192>
     new cases, bounds off: FAIL: correction history after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <true> but was: <false>
     new cases, as configured: FAIL: correction history after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 1 entries ==> expected: <true> but was: <false>
+    constructed node, as configured: FAIL: correction history after the stop: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <true> but was: <false>
     develop test, bounds off (kept): FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <0> but was: <-8192>
 MUTANT quiet history penalises the tried quiets on an abort in the skipped moves
     develop test on develop: -: passes
@@ -89,6 +149,7 @@ MUTANT quiet history penalises the tried quiets on an abort in the skipped moves
     branch test before: -: passes
     new cases, bounds off: FAIL: quiet history after the stop: 1rb2r1k/pp1Nb1p1/2pp2Q1/6Np/3P3P/4P1P1/PP3P2/R1B1K2R b KQ - 0 14 stopped after 2033 entries ==> expected: <true> but was: <false>
     new cases, as configured: FAIL: quiet history after the stop: 1rb2r1k/pp1Nb1p1/2pp2Q1/6Np/3P3P/4P1P1/PP3P2/R1B1K2R b KQ - 0 14 stopped after 79 entries ==> expected: <true> but was: <false>
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): -: passes
 MUTANT quiet history rewards the aborted move
     develop test on develop: -: passes
@@ -96,6 +157,7 @@ MUTANT quiet history rewards the aborted move
     branch test before: -: passes
     new cases, bounds off: FAIL: quiet history after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <true> but was: <false>
     new cases, as configured: FAIL: quiet history after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 1 entries ==> expected: <true> but was: <false>
+    constructed node, as configured: FAIL: quiet history after the stop: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <true> but was: <false>
     develop test, bounds off (kept): -: passes
 MUTANT aborted move stored as a killer
     develop test on develop: -: passes
@@ -103,6 +165,7 @@ MUTANT aborted move stored as a killer
     branch test before: -: passes
     new cases, bounds off: FAIL: killer moves after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <true> but was: <false>
     new cases, as configured: FAIL: killer moves after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 1 entries ==> expected: <true> but was: <false>
+    constructed node, as configured: FAIL: killer moves after the stop: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <true> but was: <false>
     develop test, bounds off (kept): -: passes
 MUTANT abort breaks out and the store and history ignore it
     develop test on develop: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806567936>
@@ -110,6 +173,7 @@ MUTANT abort breaks out and the store and history ignore it
     branch test before: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6, bounds off ==> expected: <-1> but was: <-1717951806567936>
     new cases, bounds off: FAIL: table stores after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <2> but was: <3>
     new cases, as configured: FAIL: table stores after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 5 entries ==> expected: <1> but was: <2>
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806567936>
 MUTANT move not taken back on an abort in the skipped moves
     develop test on develop: FAIL: expected: <1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42> but was: <1n4k1/2b2pp1/2p3P1/p2p4/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 b - - 0 42>
@@ -117,13 +181,23 @@ MUTANT move not taken back on an abort in the skipped moves
     branch test before: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6, bounds off ==> expected: <1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42> but was: <1n4k1/2b2pp1/2p3P1/
     new cases, bounds off: FAIL: the board is not restored: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42> but was: 
     new cases, as configured: FAIL: the board is not restored: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42> but was: 
+    constructed node, as configured: FAIL: the board is not restored: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56> but was: <1rk5/P3P3/1PK5/8/8/8/8/8 w - - 0 57>
     develop test, bounds off (kept): FAIL: expected: <1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42> but was: <1n4k1/2b2pp1/2p3P1/p2p4/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 b - - 0 42>
+MUTANT move not taken back on an abort with no move searched
+    develop test on develop: -: passes
+    develop test on candidate: -: threshold: 49 stops inside a verification
+    branch test before: -: passes
+    new cases, bounds off: FAIL: the board is not restored: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56> but was: <1rk5/P3P3/1PK5/8/8/8/8/8 w - - 0 57>
+    new cases, as configured: -: passes
+    constructed node, as configured: FAIL: the board is not restored: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56> but was: <1rk5/P3P3/1PK5/8/8/8/8/8 w - - 0 57>
+    develop test, bounds off (kept): -: passes
 MUTANT board not taken back, evaluator is
     develop test on develop: FAIL: expected: <1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42> but was: <1n4k1/2b2pp1/2p3P1/p2p4/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 b - - 0 42>
     develop test on candidate: FAIL: expected: <1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42> but was: <1n4k1/2b2pp1/2p3P1/p2p4/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 b - - 0 42>
     branch test before: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6, bounds off ==> expected: <1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42> but was: <1n4k1/2b2pp1/2p3P1/
     new cases, bounds off: FAIL: the board is not restored: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42> but was: 
     new cases, as configured: FAIL: the board is not restored: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42> but was: 
+    constructed node, as configured: FAIL: the board is not restored: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56> but was: <1rk5/P3P3/1PK5/8/8/8/8/8 w - - 0 57>
     develop test, bounds off (kept): FAIL: expected: <1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42> but was: <1n4k1/2b2pp1/2p3P1/p2p4/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 b - - 0 42>
 MUTANT evaluator not taken back, board is
     develop test on develop: FAIL: 2q5/6pk/6p1/3B4/p1P3P1/3p3K/P4Q2/R6R b - - 0 26 ==> expected: <-1100> but was: <-1068>
@@ -131,6 +205,7 @@ MUTANT evaluator not taken back, board is
     branch test before: FAIL: 2q5/6pk/6p1/3B4/p1P3P1/3p3K/P4Q2/R6R b - - 0 26 stopped at entry 3, bounds off ==> expected: <-1100> but was: <-1068>
     new cases, bounds off: FAIL: a move was not taken back in the evaluator: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <0> but was: <1>
     new cases, as configured: FAIL: a move was not taken back in the evaluator: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <0> but was: <1>
+    constructed node, as configured: FAIL: a move was not taken back in the evaluator: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <0> but was: <1>
     develop test, bounds off (kept): FAIL: 2q5/6pk/6p1/3B4/p1P3P1/3p3K/P4Q2/R6R b - - 0 26 ==> expected: <-1100> but was: <-1068>
 MUTANT quiescence move not taken back on an abort
     develop test on develop: FAIL: expected: <5rk1/1p4b1/p2p2pp/P1pP4/RnP1r3/8/1q3PPP/3QRBK1 w - - 0 20> but was: <5rk1/1p4b1/p2p2pp/P1pP4/RnP1R3/8/1q3PPP/3Q1BK1 b - - 0 20>
@@ -138,6 +213,7 @@ MUTANT quiescence move not taken back on an abort
     branch test before: FAIL: 5rk1/1p4b1/p2p2pp/P1pP4/RnP1r3/8/1q3PPP/3QRBK1 w - - 0 20 stopped at entry 7, bounds off ==> expected: <5rk1/1p4b1/p2p2pp/P1pP4/RnP1r3/8/1q3PPP/3QRBK1 w - - 0 20> but was: <5rk1/1p4b1/p2p2pp/P1pP4/RnP
     new cases, bounds off: FAIL: the board is not restored: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 14 entries ==> expected: <rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56> but was: <1rk5/P3P3/1PK5/8/8/8/8/8 w - - 0 57>
     new cases, as configured: FAIL: the board is not restored: 2r2k2/3P4/1pB1bK2/8/P4P1p/7P/3R2P1/8 b - - 0 56 stopped after 3 entries ==> expected: <2r2k2/3P4/1pB1bK2/8/P4P1p/7P/3R2P1/8 b - - 0 56> but was: <5k2/3P4/1pr1bK2/8/P4P1p/7P/
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): FAIL: expected: <5rk1/1p4b1/p2p2pp/P1pP4/RnP1r3/8/1q3PPP/3QRBK1 w - - 0 20> but was: <5rk1/1p4b1/p2p2pp/P1pP4/RnP1R3/8/1q3PPP/3Q1BK1 b - - 0 20>
 MUTANT claim stored before the skipped moves are searched
     develop test on develop: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806567936>
@@ -145,6 +221,7 @@ MUTANT claim stored before the skipped moves are searched
     branch test before: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6, bounds off ==> expected: <-1> but was: <-1717951806567936>
     new cases, bounds off: FAIL: table stores between two moves of a node 0 moves down ==> expected: <2> but was: <3> (in the search of 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42)
     new cases, as configured: FAIL: table stores between two moves of a node 0 moves down ==> expected: <2> but was: <3> (in the search of 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42)
+    constructed node, as configured: FAIL: table stores between two moves of a node 0 moves down ==> expected: <0> but was: <1> (in the search of rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56)
     develop test, bounds off (kept): FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806567936>
 MUTANT claim stored as a lower bound before the skipped moves are searched
     develop test on develop: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806568192>
@@ -152,6 +229,7 @@ MUTANT claim stored as a lower bound before the skipped moves are searched
     branch test before: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6, bounds off ==> expected: <-1> but was: <-1717951806568192>
     new cases, bounds off: FAIL: table stores between two moves of a node 0 moves down ==> expected: <2> but was: <3> (in the search of 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42)
     new cases, as configured: FAIL: table stores between two moves of a node 0 moves down ==> expected: <2> but was: <3> (in the search of 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42)
+    constructed node, as configured: FAIL: table stores between two moves of a node 0 moves down ==> expected: <0> but was: <1> (in the search of rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56)
     develop test, bounds off (kept): FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806568192>
 MUTANT claim learned before the skipped moves are searched
     develop test on develop: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <0> but was: <-8192>
@@ -159,6 +237,7 @@ MUTANT claim learned before the skipped moves are searched
     branch test before: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6, bounds off ==> expected: <0> but was: <-8192>
     new cases, bounds off: FAIL: correction history between two moves of a node 0 moves down ==> expected: <true> but was: <false> (in the search of 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42)
     new cases, as configured: FAIL: correction history between two moves of a node 0 moves down ==> expected: <true> but was: <false> (in the search of 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42)
+    constructed node, as configured: FAIL: correction history between two moves of a node 0 moves down ==> expected: <true> but was: <false> (in the search of rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56)
     develop test, bounds off (kept): FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <0> but was: <-8192>
 MUTANT aborted verification returns another score
     develop test on develop: -: passes
@@ -166,6 +245,7 @@ MUTANT aborted verification returns another score
     branch test before: -: passes
     new cases, bounds off: -: passes
     new cases, as configured: -: passes
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): -: passes
 MUTANT abort flag cleared, claim kept as verified
     develop test on develop: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806567936>
@@ -173,6 +253,7 @@ MUTANT abort flag cleared, claim kept as verified
     branch test before: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6, bounds off ==> expected: <-1> but was: <-1717951806567936>
     new cases, bounds off: FAIL: table stores after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <2> but was: <3>
     new cases, as configured: FAIL: table stores after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <2> but was: <3>
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 6 ==> expected: <-1> but was: <-1717951806567936>
 MUTANT abort flag cleared, claim returned
     develop test on develop: -: passes
@@ -180,6 +261,7 @@ MUTANT abort flag cleared, claim returned
     branch test before: -: passes
     new cases, bounds off: FAIL: a node was entered after the stop: 3q4/6pk/6p1/p2B4/2P3P1/3p3K/P6Q/R7 b - - 0 25 stopped after 5 entries ==> expected: <0> but was: <1>
     new cases, as configured: FAIL: a node was entered after the stop: 3q4/6pk/6p1/p2B4/2P3P1/3p3K/P6Q/R7 b - - 0 25 stopped after 5 entries ==> expected: <0> but was: <1>
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): -: passes
 MUTANT aborted verification breaks out, store guard kept
     develop test on develop: -: passes
@@ -187,6 +269,7 @@ MUTANT aborted verification breaks out, store guard kept
     branch test before: -: passes
     new cases, bounds off: -: passes
     new cases, as configured: -: passes
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): -: passes
 MUTANT store guard no longer tests the abort flag
     develop test on develop: -: passes
@@ -194,6 +277,7 @@ MUTANT store guard no longer tests the abort flag
     branch test before: -: passes
     new cases, bounds off: -: passes
     new cases, as configured: -: passes
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): -: passes
 MUTANT stop does not set the abort flag
     develop test on develop: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 1 ==> expected: <-1> but was: <-1030040057600>
@@ -201,6 +285,7 @@ MUTANT stop does not set the abort flag
     branch test before: FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 1, bounds off ==> expected: <-1> but was: <-1030040057600>
     new cases, bounds off: FAIL: table stores after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 6 entries ==> expected: <2> but was: <3>
     new cases, as configured: FAIL: table stores after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 1 entries ==> expected: <0> but was: <1>
+    constructed node, as configured: FAIL: table stores after the stop: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 1 entries ==> expected: <0> but was: <1>
     develop test, bounds off (kept): FAIL: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped at entry 1 ==> expected: <-1> but was: <-1030040057600>
 MUTANT stop in quiescence does not set the abort flag
     develop test on develop: FAIL: 5rk1/1p4b1/p2p2pp/P1pP4/RnP1r3/8/1q3PPP/3QRBK1 w - - 0 20 stopped at entry 3 ==> expected: <-1> but was: <-1253510739456>
@@ -208,6 +293,7 @@ MUTANT stop in quiescence does not set the abort flag
     branch test before: FAIL: 5rk1/1p4b1/p2p2pp/P1pP4/RnP1r3/8/1q3PPP/3QRBK1 w - - 0 20 stopped at entry 3, bounds off ==> expected: <-1> but was: <-1253510739456>
     new cases, bounds off: FAIL: table stores after the stop: 2r2k2/3P4/1pB1bK2/8/P4P1p/7P/3R2P1/8 b - - 0 56 stopped after 5 entries ==> expected: <0> but was: <1>
     new cases, as configured: FAIL: a node was entered after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 4 entries ==> expected: <0> but was: <1>
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): FAIL: 5rk1/1p4b1/p2p2pp/P1pP4/RnP1r3/8/1q3PPP/3QRBK1 w - - 0 20 stopped at entry 3 ==> expected: <-1> but was: <-1253510739456>
 MUTANT stopped node searches on
     develop test on develop: -: passes
@@ -215,6 +301,7 @@ MUTANT stopped node searches on
     branch test before: -: passes
     new cases, bounds off: FAIL: a node was entered after the stop: 2r2k2/3P4/1pB1bK2/8/P4P1p/7P/3R2P1/8 b - - 0 56 stopped after 4 entries ==> expected: <0> but was: <1>
     new cases, as configured: FAIL: a node was entered after the stop: 1n4k1/2b2pp1/2p5/p2p2P1/P2P1P1n/1P2r1Nq/4NQ2/2R3K1 w - - 0 42 stopped after 0 entries ==> expected: <0> but was: <4>
+    constructed node, as configured: FAIL: a node was entered after the stop: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 0 entries ==> expected: <0> but was: <1>
     develop test, bounds off (kept): -: passes
 MUTANT stopped quiescence node searches on
     develop test on develop: -: passes
@@ -222,46 +309,72 @@ MUTANT stopped quiescence node searches on
     branch test before: -: passes
     new cases, bounds off: FAIL: a node was entered after the stop: rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56 stopped after 13 entries ==> expected: <0> but was: <2>
     new cases, as configured: FAIL: a node was entered after the stop: 2r2k2/3P4/1pB1bK2/8/P4P1p/7P/3R2P1/8 b - - 0 56 stopped after 2 entries ==> expected: <0> but was: <1>
+    constructed node, as configured: -: passes
     develop test, bounds off (kept): -: passes
 
 FAIL: an assertion on what a stopped search leaves behind, or on the claim, fails.
-count: only a number of stops or a list of nodes differs, which says that the tree changed.
+count: develop's test stops short of its threshold of stops inside a verification.
+reach: a new case reaches too few verifications, or not the kind it is for.
 -: the test passes. For develop's test on the candidate, also: only its threshold fails, as without a fault.
-mutant | develop test on develop | develop test on candidate | branch test before | new cases, bounds off | new cases, as configured | develop test, bounds off (kept)
-none | - | - | - | - | - | -
-abort after a child ignored | - | - | - | FAIL | FAIL | -
-abort after a child ignored in the skipped moves | - | - | - | FAIL | FAIL | -
-abort after a quiescence child ignored | - | - | - | FAIL | FAIL | -
-abort after razoring ignored | - | - | - | - | - | -
-claim stored on an abort in the skipped moves | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-claim stored as a lower bound | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-claim stored as exact | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-claim stored on an abort with no move searched | - | - | - | FAIL | - | -
-score stored after an aborted child, in either pass | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-correction history learns the claim on an abort in the skipped moves | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-correction history learns after an aborted child, in either pass | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-quiet history penalises the tried quiets on an abort in the skipped moves | - | - | - | FAIL | FAIL | -
-quiet history rewards the aborted move | - | - | - | FAIL | FAIL | -
-aborted move stored as a killer | - | - | - | FAIL | FAIL | -
-abort breaks out and the store and history ignore it | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-move not taken back on an abort in the skipped moves | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-board not taken back, evaluator is | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-evaluator not taken back, board is | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-quiescence move not taken back on an abort | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-claim stored before the skipped moves are searched | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-claim stored as a lower bound before the skipped moves are searched | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-claim learned before the skipped moves are searched | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-aborted verification returns another score | - | - | - | - | - | -
-abort flag cleared, claim kept as verified | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-abort flag cleared, claim returned | - | - | - | FAIL | FAIL | -
-aborted verification breaks out, store guard kept | - | - | - | - | - | -
-store guard no longer tests the abort flag | - | - | - | - | - | -
-stop does not set the abort flag | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-stop in quiescence does not set the abort flag | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
-stopped node searches on | - | - | - | FAIL | FAIL | -
-stopped quiescence node searches on | - | - | - | FAIL | FAIL | -
+mutant | develop test on develop | develop test on candidate | branch test before | new cases, bounds off | new cases, as configured | constructed node, as configured | develop test, bounds off (kept)
+none | - | - | - | - | - | - | -
+abort after a child ignored | - | - | - | FAIL | FAIL | - | -
+abort after a child ignored in the skipped moves | - | - | - | FAIL | FAIL | - | -
+abort after a quiescence child ignored | - | - | - | FAIL | FAIL | - | -
+abort after a quiescence evasion ignored | - | - | - | - | FAIL | - | -
+abort after a quiescence capture ignored | - | - | - | - | - | - | -
+abort after a quiescence pawn capture ignored | - | - | - | - | - | - | -
+aborted first pass goes on to the skipped moves | - | - | - | - | - | - | -
+abort ignored in the skipped moves while no move was searched | - | - | - | - | - | - | -
+abort after razoring ignored | - | - | - | - | - | - | -
+claim stored on an abort in the skipped moves | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
+claim stored as a lower bound | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
+claim stored as exact | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
+claim stored on an abort with no move searched | - | - | - | FAIL | - | FAIL | -
+claim learned on an abort with no move searched | - | - | - | FAIL | - | FAIL | -
+score stored after an aborted child, in either pass | FAIL | FAIL | FAIL | FAIL | FAIL | - | FAIL
+correction history learns the claim on an abort in the skipped moves | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
+correction history learns after an aborted child, in either pass | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
+quiet history penalises the tried quiets on an abort in the skipped moves | - | - | - | FAIL | FAIL | - | -
+quiet history rewards the aborted move | - | - | - | FAIL | FAIL | FAIL | -
+aborted move stored as a killer | - | - | - | FAIL | FAIL | FAIL | -
+abort breaks out and the store and history ignore it | FAIL | FAIL | FAIL | FAIL | FAIL | - | FAIL
+move not taken back on an abort in the skipped moves | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
+move not taken back on an abort with no move searched | - | - | - | FAIL | - | FAIL | -
+board not taken back, evaluator is | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
+evaluator not taken back, board is | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
+quiescence move not taken back on an abort | FAIL | FAIL | FAIL | FAIL | FAIL | - | FAIL
+claim stored before the skipped moves are searched | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
+claim stored as a lower bound before the skipped moves are searched | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
+claim learned before the skipped moves are searched | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
+aborted verification returns another score | - | - | - | - | - | - | -
+abort flag cleared, claim kept as verified | FAIL | FAIL | FAIL | FAIL | FAIL | - | FAIL
+abort flag cleared, claim returned | - | - | - | FAIL | FAIL | - | -
+aborted verification breaks out, store guard kept | - | - | - | - | - | - | -
+store guard no longer tests the abort flag | - | - | - | - | - | - | -
+stop does not set the abort flag | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL
+stop in quiescence does not set the abort flag | FAIL | FAIL | FAIL | FAIL | FAIL | - | FAIL
+stopped node searches on | - | - | - | FAIL | FAIL | FAIL | -
+stopped quiescence node searches on | - | - | - | FAIL | FAIL | - | -
+
+Faults on which each column fails, of 38, an assertion only:
+    develop test on develop: 17
+    develop test on candidate: 17
+    branch test before: 17
+    new cases, bounds off: 29
+    new cases, as configured: 27
+    constructed node, as configured: 18
+    develop test, bounds off (kept): 17
+    both new cases that run as configured, together: 30
+Develop's test fails on these and the cases as configured do not: none
+The case with the bounds off fails on these and the cases as configured do not: none
+The cases as configured fail on these and the case with the bounds off does not: abort after a quiescence evasion ignored
 
 Faults that no column reports, and why:
+abort after a quiescence capture ignored: the recorded searches do not reach the difference
+abort after a quiescence pawn capture ignored: the recorded searches do not reach the difference
+aborted first pass goes on to the skipped moves: no recorded search is stopped in its first pass with skipped moves waiting and a mated best score
+abort ignored in the skipped moves while no move was searched: the one node that reaches this skips only captures, so the aborted child's return cuts off and only the returned value differs. With a quiet skipped move the cut off would store a killer, and no recorded node has that
 abort after razoring ignored: an aborted razoring quiescence on (alpha, alpha + 1) never returns above alpha, because a score above alpha ends it before another node is entered. The node returns at once either way and only the returned value differs
 aborted verification returns another score: every caller tests the abort flag before it uses the score, so only the direct caller of a test sees the value
 aborted verification breaks out, store guard kept: the store and the history stay behind the abort flag, so only the returned score differs, which callers discard

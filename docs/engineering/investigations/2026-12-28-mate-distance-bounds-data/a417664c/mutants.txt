@@ -1,5 +1,5 @@
-MUTANT none: maven exit 0, 65 tests run, 0 failed
-MUTANT no rule at all: maven exit 0, 65 tests run, 14 failed
+MUTANT none: maven exit 0, 68 tests run, 0 failed
+MUTANT no rule at all: maven exit 0, 68 tests run, 14 failed
     MateDistanceBoundTest.aCaptureOrPromotionThatGivesNoCheckIsSkippedToo
     MateDistanceBoundTest.aFlooredNodeThatSearchedItsChecksStoresAnUpperBound
     MateDistanceBoundTest.aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(String, int, int, int, int)[1]
@@ -14,7 +14,7 @@ MUTANT no rule at all: maven exit 0, 65 tests run, 14 failed
     MateDistanceBoundTest.aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory(int)[1]
     MateDistanceBoundTest.aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory(int)[2]
     UciGoMateTest.goMateHoldsTheBestMoveAfterTheLastDepth
-MUTANT upper node bound one ply tighter: maven exit 0, 65 tests run, 7 failed
+MUTANT upper node bound one ply tighter: maven exit 0, 68 tests run, 7 failed
     MateDistanceBoundTest.aFasterMateAgainstTheNodeIsSeenWhenASlowerOneIsInHand
     MateDistanceBoundTest.aMateWithTheNextMoveIsFoundWhenTheWindowStartsJustBelowIt
     MateDistanceBoundTest.aQuietMoveThatMatesInTwoIsSearchedWhileItCanStillRaiseAlpha
@@ -22,7 +22,7 @@ MUTANT upper node bound one ply tighter: maven exit 0, 65 tests run, 7 failed
     UnprovenMateScoreTest.aProvenMateIsReportedInEveryKindOfWindow
     UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore
     UnprovenMateScoreTest.withTheVerificationOffEveryRecordedFalseClaimComesBack
-MUTANT lower node bound one ply tighter: maven exit 0, 65 tests run, 9 failed
+MUTANT lower node bound one ply tighter: maven exit 0, 68 tests run, 10 failed
     MateDistanceBoundTest.aFasterMateAgainstTheNodeIsSeenWhenASlowerOneIsInHand
     MateDistanceBoundTest.aMateWithTheNextMoveIsFoundWhenTheWindowStartsJustBelowIt
     MateDistanceBoundTest.aNodeThatCannotChangeTheResultCostsOneCall(String, int, int)[2]
@@ -30,13 +30,14 @@ MUTANT lower node bound one ply tighter: maven exit 0, 65 tests run, 9 failed
     MateDistanceBoundTest.aQuietMoveThatMatesInTwoIsSearchedWhileItCanStillRaiseAlpha
     UnprovenMateScoreTest.aMatedClaimRestsOnEveryLegalMoveAndNoMoveIsSearchedTwice
     UnprovenMateScoreTest.aProvenMateIsReportedInEveryKindOfWindow
+    UnprovenMateScoreTest.aStopInAVerificationThatStartsWithNoMoveSearchedLeavesNothingBehind
     UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore
     UnprovenMateScoreTest.withTheVerificationOffEveryRecordedFalseClaimComesBack
-MUTANT move bound one ply earlier: maven exit 0, 65 tests run, 3 failed
+MUTANT move bound one ply earlier: maven exit 0, 68 tests run, 3 failed
     MateDistanceBoundTest.aQuietMoveThatMatesInTwoIsSearchedWhileItCanStillRaiseAlpha
     UnprovenMateScoreTest.aProvenMateIsReportedInEveryKindOfWindow
     UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore
-MUTANT check test inverted: maven exit 0, 65 tests run, 13 failed
+MUTANT check test inverted: maven exit 0, 68 tests run, 13 failed
     MateDistanceBoundTest.aCaptureOrPromotionThatGivesNoCheckIsSkippedToo
     MateDistanceBoundTest.aFasterMateAgainstTheNodeIsSeenWhenASlowerOneIsInHand
     MateDistanceBoundTest.aMateByEnPassantIsFoundWhenAlphaHasReachedTheMoveBound
@@ -50,32 +51,35 @@ MUTANT check test inverted: maven exit 0, 65 tests run, 13 failed
     UnprovenMateScoreTest.aProvenMateIsReportedInEveryKindOfWindow
     UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore
     UnprovenMateScoreTest.withTheVerificationOffEveryRecordedFalseClaimComesBack
-MUTANT floor removed: maven exit 0, 65 tests run, 3 failed
+MUTANT floor removed: maven exit 0, 68 tests run, 3 failed
     MateDistanceBoundTest.aFlooredNodeThatSearchedItsChecksStoresAnUpperBound
     MateDistanceBoundTest.aNodeNeverClaimsLessThanAQuietMoveItDidNotSearchIsWorth
     MateDistanceBoundTest.aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory(int)[1]
-MUTANT correction history guard removed: maven exit 0, 65 tests run, 6 failed
+MUTANT correction history guard removed: maven exit 0, 68 tests run, 6 failed
     MateDistanceBoundTest.aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(String, int, int, int, int)[1]
     MateDistanceBoundTest.aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(String, int, int, int, int)[2]
     MateDistanceBoundTest.aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(String, int, int, int, int)[3]
     MateDistanceBoundTest.aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(String, int, int, int, int)[4]
     MateDistanceBoundTest.aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory(int)[1]
     MateDistanceBoundTest.aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory(int)[2]
-MUTANT guard without the cut on a mated beta: maven exit 0, 65 tests run, 4 failed
+MUTANT guard without the cut on a mated beta: maven exit 0, 68 tests run, 4 failed
     MateDistanceBoundTest.aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(String, int, int, int, int)[1]
     MateDistanceBoundTest.aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(String, int, int, int, int)[2]
     MateDistanceBoundTest.aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(String, int, int, int, int)[3]
     MateDistanceBoundTest.aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(String, int, int, int, int)[4]
-MUTANT guard without the fail low on a winning alpha: maven exit 0, 65 tests run, 4 failed
+MUTANT guard without the fail low on a winning alpha: maven exit 0, 68 tests run, 4 failed
     MateDistanceBoundTest.aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(String, int, int, int, int)[3]
     MateDistanceBoundTest.aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(String, int, int, int, int)[4]
     MateDistanceBoundTest.aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory(int)[1]
     MateDistanceBoundTest.aScoreTakenFromTheWindowIsNotLearnedByTheCorrectionHistory(int)[2]
-MUTANT mate verification never runs: maven exit 0, 65 tests run, 13 failed
+MUTANT mate verification never runs: maven exit 0, 68 tests run, 16 failed
     UnprovenMateScoreTest.aMatedClaimRestsOnEveryLegalMoveAndNoMoveIsSearchedTwice
     UnprovenMateScoreTest.aNodeWithEveryMoveSkippedMustNotReturnAMatedAlpha
     UnprovenMateScoreTest.aRootMoveMustNotBeRefutedByAMateThatDoesNotExist
     UnprovenMateScoreTest.aSkippedMoveThatDrawsByTheFiftyMoveRuleTakesTheClaimBackAndIsRewardedOnce
+    UnprovenMateScoreTest.aStopAtAnyEntryOfAnyRecordedNodeLeavesNothingBehind
+    UnprovenMateScoreTest.aStopInAVerificationThatStartsWithNoMoveSearchedLeavesNothingBehind
+    UnprovenMateScoreTest.aStopInsideAnyVerificationLeavesNothingBehindWithTheMateDistanceBoundsOff
     UnprovenMateScoreTest.anInterruptedVerificationStoresNothingAndRestoresTheState
     UnprovenMateScoreTest.anUnprovenMateMustNotDriveTheCorrectionHistoryToItsCap
     UnprovenMateScoreTest.futilityPruningMustNotHideTheQuietMovesThatAvoidTheMate
@@ -85,30 +89,31 @@ MUTANT mate verification never runs: maven exit 0, 65 tests run, 13 failed
     UnprovenMateScoreTest.noRecordedNodeClaimsAMateThatLegalMovesRefute
     UnprovenMateScoreTest.singularExtensionMustNotFindAStoredMateThatDoesNotExist
     UnprovenMateScoreTest.theRootMustNotAnnounceAMateThatLegalMovesRefute
-MUTANT guard threshold at the node's own ply: maven exit 0, 65 tests run, 1 failed
+MUTANT guard threshold at the node's own ply: maven exit 0, 68 tests run, 1 failed
     MateDistanceBoundTest.aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(String, int, int, int, int)[4]
-MUTANT move bound only at the threshold itself: maven exit 0, 65 tests run, 1 failed
+MUTANT move bound only at the threshold itself: maven exit 0, 68 tests run, 1 failed
     MateDistanceBoundTest.aNodeThatCannotChangeTheResultCostsOneCall(String, int, int)[4]
-MUTANT floored node stored as exact: maven exit 0, 65 tests run, 1 failed
+MUTANT floored node stored as exact: maven exit 0, 68 tests run, 1 failed
     MateDistanceBoundTest.aFlooredNodeThatSearchedItsChecksStoresAnUpperBound
-MUTANT floored node stores another score: maven exit 0, 65 tests run, 1 failed
+MUTANT floored node stores another score: maven exit 0, 68 tests run, 1 failed
     MateDistanceBoundTest.aFlooredNodeThatSearchedItsChecksStoresAnUpperBound
-MUTANT captures and promotions not skipped: maven exit 0, 65 tests run, 1 failed
+MUTANT captures and promotions not skipped: maven exit 0, 68 tests run, 1 failed
     MateDistanceBoundTest.aCaptureOrPromotionThatGivesNoCheckIsSkippedToo
-MUTANT en passant checks skipped: maven exit 0, 65 tests run, 1 failed
+MUTANT en passant checks skipped: maven exit 0, 68 tests run, 1 failed
     MateDistanceBoundTest.aMateByEnPassantIsFoundWhenAlphaHasReachedTheMoveBound
-MUTANT skip condition reads the entry alpha: maven exit 0, 65 tests run, 1 failed
+MUTANT skip condition reads the entry alpha: maven exit 0, 68 tests run, 1 failed
     MateDistanceBoundTest.aQuietMoveIsSkippedOnceAnEarlierMoveHasRaisedAlphaToTheMoveBound
-MUTANT guard widened to every mate value: maven exit 0, 65 tests run, 2 failed
+MUTANT guard widened to every mate value: maven exit 0, 68 tests run, 2 failed
     MateDistanceBoundTest.aMateFoundInsideTheWindowIsStillLearnedByTheCorrectionHistory(String, String, int, int, int)[1]
     MateDistanceBoundTest.aMateFoundInsideTheWindowIsStillLearnedByTheCorrectionHistory(String, String, int, int, int)[2]
-MUTANT guard widened to every winning value: maven exit 0, 65 tests run, 1 failed
+MUTANT guard widened to every winning value: maven exit 0, 68 tests run, 1 failed
     MateDistanceBoundTest.aMateFoundInsideTheWindowIsStillLearnedByTheCorrectionHistory(String, String, int, int, int)[1]
-MUTANT guard widened to every mated value: maven exit 0, 65 tests run, 1 failed
+MUTANT guard widened to every mated value: maven exit 0, 68 tests run, 1 failed
     MateDistanceBoundTest.aMateFoundInsideTheWindowIsStillLearnedByTheCorrectionHistory(String, String, int, int, int)[2]
-MUTANT node with every move skipped not verified while the bounds are on: maven exit 0, 65 tests run, 1 failed
+MUTANT node with every move skipped not verified while the bounds are on: maven exit 0, 68 tests run, 2 failed
     UnprovenMateScoreTest.aNodeWithEveryMoveSkippedMustNotReturnAMatedAlpha
-MUTANT floored fail low claims one more than alpha: maven exit 0, 65 tests run, 16 failed
+    UnprovenMateScoreTest.aStopInAVerificationThatStartsWithNoMoveSearchedLeavesNothingBehind
+MUTANT floored fail low claims one more than alpha: maven exit 0, 68 tests run, 16 failed
     MateDistanceBoundTest.aFlooredNodeThatSearchedItsChecksStoresAnUpperBound
     MateDistanceBoundTest.aMateValueTakenFromAWindowBelowIsNotLearnedByTheCorrectionHistory(String, int, int, int, int)[4]
     MateDistanceBoundTest.aNodeNeverClaimsLessThanAQuietMoveItDidNotSearchIsWorth

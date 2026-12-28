@@ -326,7 +326,7 @@ All deterministic, on a shared container. No time or node rate from it is used.
 - **Key off.** The 31 bench positions at depth 13 give the move, score, node count and line of `a417664c` with both evaluators, 31 of 31. With `middle40` at depth 12 added, 71 of 71.
 - **Key on.** Every position whose develop tree has no mate window is identical, 56 of 56 with Classical and 49 of 49 with Empyrean I. Of those with a mate window 7 of 15 and 7 of 22 are identical. No position that differs prints a mate score. Calls of both bounds over develop on the 71 positions: geometric mean 0.973 and 0.950, ratio of sums 0.962 and 0.882. The bench total with Classical is 4,598,870 nodes on develop and 4,484,374 merged.
 - **Correction history writes of a mate value** on the 71 positions: develop 40,877 and merged 35,052 with Classical (0.72 and 0.64 percent of all writes), 43,927 and 27,068 with Empyrean I (0.81 and 0.51).
-- **Mutants.** The runner of this record with five entries added. The unchanged code fails none of 65 tests, and each of the 22 mutants fails at least one. They include the correction history guard widened to every mate value, and each of its two halves widened alone, which every targeted test passed before the row added below. Two entries were added after a review of this branch: a node with every move skipped left unverified while the bounds are on, which in this run only the ply 9 search of `aNodeWithEveryMoveSkippedMustNotReturnAMatedAlpha` caught, and a floored fail low that claims `alpha + 1`, which fails 16 tests, the singular extension test among them.
+- **Mutants.** The runner of this record with five entries added. The unchanged code fails none of 68 tests, and each of the 22 mutants fails at least one. They include the correction history guard widened to every mate value, and each of its two halves widened alone, which every targeted test passed before the row added below. Two entries were added after a review of this branch: a node with every move skipped left unverified while the bounds are on, which the ply 9 search of `aNodeWithEveryMoveSkippedMustNotReturnAMatedAlpha` catches, and the constructed interrupted case with it, and a floored fail low that claims `alpha + 1`, which fails 16 tests, the singular extension test among them. The output is the run on the tree with the three interrupted cases.
 
 Files are in `a417664c/` of the data folder.
 
@@ -337,14 +337,14 @@ Files are in `a417664c/` of the data folder.
 | `MateTtRepetitionRegressionTest` | the metric change is examined and merged from its own branch, `test/mate-tt-ordering-metric`, where it passes on `a417664c` and still fails with the table move dropped. On the merged code the two orders have 2 interior nodes each and 1 against 8 quiescence nodes |
 | `UnprovenMateScoreTest`, the drivers of recorded nodes | run as configured, except at the one node the mate distance closes (of 265). It is named, asserted to be the only one, and searched with the bounds off with the same assertions, in `withTheVerificationOffEveryRecordedFalseClaimComesBack`, `aMatedClaimRestsOnEveryLegalMoveAndNoMoveIsSearchedTwice`, `withoutTheTwoRulesNoRecordedNodeMakesAFalseClaim` and `noMatedScoreComesFromSkippedLateQuiets`. With the bounds on, the claim of that node holds in the last two without any search |
 | `UnprovenMateScoreTest`, `anInterruptedVerificationStoresNothingAndRestoresTheState` | develop's sample, assertions and threshold of 50, run with the bounds off. See "Interrupted verification" |
-| `UnprovenMateScoreTest`, `aStopAtAnyEntryOfAnyRecordedNodeLeavesNothingBehind` and `aStopInsideAnyVerificationLeavesNothingBehindWithTheMateDistanceBoundsOff` | new: every recorded false claim, stopped as configured at every node entry and with the bounds off at every entry inside a verification. See "Interrupted verification" |
+| `UnprovenMateScoreTest`, `aStopAtAnyEntryOfAnyRecordedNodeLeavesNothingBehind`, `aStopInsideAnyVerificationLeavesNothingBehindWithTheMateDistanceBoundsOff` and `aStopInAVerificationThatStartsWithNoMoveSearchedLeavesNothingBehind` | new: every recorded false claim, stopped as configured at every node entry and with the bounds off at every entry inside a verification, and one constructed node whose verification starts with no move searched, stopped as configured. See "Interrupted verification" |
 | `UnprovenMateScoreTest`, `aNodeWithEveryMoveSkippedMustNotReturnAMatedAlpha` | searches the recorded node with the bounds off, because with them on it would guard nothing there. It also searches the same position and window as configured at ply 9, where the window is open. That window is constructed, not recorded. Before this second search was added, leaving out the verification for a node with every move skipped while the bounds are on passed all 25 tests of the class (`597af6df`) |
 | `UnprovenMateScoreTest`, `singularExtensionMustNotFindAStoredMateThatDoesNotExist` | develop's method, not edited here. It guards the verification of #495 in the configured search: with only the verification off, one of its three positions holds a mate in 5 that legal moves refute. With late quiet pruning off as well, the three are clean. At `79987505` they were clean with only the verification off, which is why #598 runs the test with the bounds off. It also fails when the floor of a fail low is changed to claim `alpha + 1` |
 | `MateDistanceBoundTest` | new: a mate found inside the window is still learned by the correction history, one row for the side that mates and one for the side that is mated |
 | The three tests of #588 in `UnprovenMateScoreTest` | unchanged. With the guard on the best score removed from late quiet pruning, `lateQuietsAreSearchedWhileEveryMoveBeforeThemWasMated` fails with the bounds on as it does on develop |
 | `trueMatesInAMatedWindowKeepTheirScore` | not edited, #605 edits it. The class passes with that edit applied on top |
 
-**Interrupted verification.** `anInterruptedVerificationStoresNothingAndRestoresTheState` takes every eighth recorded false claim, stops its search after each number of node entries in turn, and asks for at least 50 stops after which `mateVerificationsForTesting()` is above zero. As configured this branch gives 49 on that sample. A second run as configured that only had to be above zero was not accepted by the owner, who asked for the invariant, the coverage of the original test and deterministic cases.
+**Interrupted verification.** `anInterruptedVerificationStoresNothingAndRestoresTheState` takes every eighth recorded false claim, stops its search after each number of node entries in turn, and asks for at least 50 stops after which `mateVerificationsForTesting()` is above zero. As configured this branch gives 49 on that sample. A second run as configured that only had to be above zero was not accepted by the owner, who asked for the invariant, the coverage of the original test and deterministic cases. Passing the tests of this section says what a stopped search leaves behind. It does not qualify the change, whose unmet criterion and open measurements are listed below.
 
 What must hold. A node in its verification holds a mated claim that rests on moves it has not searched. When the search is stopped there:
 
@@ -354,7 +354,7 @@ What must hold. A node in its verification holds a mated claim that rests on mov
 
 The value a stopped call returns means nothing: every caller tests `aborted` before it reads it (the move loop, razoring, null move pruning, the singular test, quiescence and the root, read from the code).
 
-What the count of 50 measures. A count above zero says that some verification had begun. It is also true after that verification has ended, and inside one of a node further down. To tell these apart the stops of the sample were classified by watching the moves, since a node turns to its skipped moves between two of its own moves.
+What the count of 50 measures. A count above zero says that some verification had begun. It is also true after that verification has ended, and inside one of a node further down. To tell these apart the stops of the sample were classified by watching the moves, since a node turns to its skipped moves between two of its own moves. The probe that did this ran in a scratch copy and is not committed. The same holds for the other counts of this section that a test does not assert.
 
 | Search of the sample | Stops counted | Inside the recorded node's own verification | Inside one further down only | After one had ended |
 |---|---|---|---|---|
@@ -363,52 +363,65 @@ What the count of 50 measures. A count above zero says that some verification ha
 
 So on this sample every counted stop did fall inside the recorded node's verification. The 49 are a smaller sample of the same thing: the 25 searches have 352 node entries as configured and 3,041 on develop.
 
-The test is back in develop's form, with develop's sample, assertions and threshold, and runs with the bounds off. Two new cases take all 195 recorded false claims, one stop to a search:
+The test is back in develop's form, with develop's sample, assertions and threshold, and runs with the bounds off. Three new cases stop searches, one stop to a search. Two take all 195 recorded false claims. The third takes one constructed node: the only recorded node whose verification starts with no move searched is closed by the node bound as configured, so the case uses the same position and window at ply 9, where the window is open. It has two legal moves, both captures and both skipped in the first pass, and the first one the verification searches cuts off.
 
 | Case | Stops | Inside the node's own verification | Inside one further down only | Nodes stopped inside their own |
 |---|---|---|---|---|
-| As configured, at every node entry | 5,225 | 1,743 | 2 | 193 of 195 |
-| Bounds off, at every entry inside a verification | 2,687 | 2,685 | 2 | 194 of 195 |
+| Every recorded node as configured, at every node entry | 5,225 | 1,743 | 2 | 193 of 195 |
+| Every recorded node with the bounds off, at every entry inside a verification | 2,687 | 2,685 | 2 | 194 of 195 |
+| The constructed node at ply 9 as configured, at every node entry | 2 | 1 | 0 | 1 of 1 |
 
-At each stop: no further node is entered and no move is made, nothing is stored and neither history nor killer changes until the call returns, the recorded node has no table entry, and board, key and evaluator are restored. One uninterrupted search of each node also checks that no node stores or learns anything between two of its moves. The change to the skipped moves lies between two moves, and a stopped search runs like the uninterrupted one up to the stop, so this covers what a node wrote before it was stopped. The histories and killers are compared with their values at the stop and not with zero. At one node as configured, and at three with the bounds off, a node below has finished and lowered a correction history entry of the side to move before the stop, and a comparison with zero fails there without any fault. The test watches from outside (it stands in the searcher's evaluator field, counts table stores with the table's own diagnostics and reads the histories and killers), so no production code was added. The figures are node counts and move with the search tree.
+At each stop: no further node is entered and no move is made, nothing is stored and neither history nor killer changes until the call returns, the recorded node has no table entry, and board, key and evaluator are restored. One uninterrupted search of each node also checks that no node stores or learns anything between two of its moves. The change to the skipped moves lies between two moves, and a stopped search runs like the uninterrupted one up to the stop, so this covers what a node wrote before it was stopped. The histories and killers are compared with their values at the stop and not with zero. At one node as configured, and at three with the bounds off, a node below has finished and lowered a correction history entry of the side to move before the stop, and a comparison with zero fails there without any fault. The test watches from outside (it stands in the searcher's evaluator field, counts table stores with the table's own diagnostics and reads the histories and killers), so no production code was added.
+
+Beyond the checks at each stop, the two cases over every recorded node assert that a node is stopped inside its own verification if and only if its uninterrupted search makes a move among its skipped moves, that at least 150 nodes are, and that at least 500 stops fall inside. With the bounds off, at least one node also has to start its verification with no move searched. The constructed case asserts that its node does, and that a stop falls inside. The figures of the table are not asserted. They are node counts, and an earlier form of these cases that pinned them failed with no fault present when a review switched off quiescence SEE pruning or the check extension. Each other search switch was turned off in turn in a scratch copy (not committed). The three new cases pass, except with futility pruning, SEE pruning or mate verification off. There a floor or a coverage assertion fails, because the pass over the skipped moves then runs at fewer nodes (11 or 12 with futility pruning off, 97 with SEE pruning off, none with the verification off) or, at the constructed node, not from the start. No check on what a stopped search leaves failed under any switch.
 
 The two nodes that are not stopped inside their own verification run none:
 
 - `rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56` is closed by the node bound. As configured it has one entry and no verification. With the bounds off it is searched and stopped 193 times inside its own.
 - `3q4/6pk/6p1/p2B4/2P3P1/3p3K/P6Q/R7 b - - 0 25` (Empyrean I) has 7 entries in both trees. A node below it searches its skipped moves first and takes its claim back, so the recorded node has no mated claim left to check. Its two stops inside that verification below are the 2 of the table.
 
-Fault detection. `a417664c/interrupt_mutants.py` plants 31 faults, one at a time, in what `alphaBeta` and `quiescence` do around an abort: the returns after an aborted child, what is kept of the aborted node, what is put back, what happens as a node turns to its skipped moves, and the stop itself. Each fault runs against develop's test on develop, develop's test on this branch, the earlier form of this branch's test, the two new cases and the kept test. The output is `a417664c/interrupt_mutants.txt`.
+Fault detection. `a417664c/interrupt_mutants.py` plants 38 faults, one at a time, in what `alphaBeta` and `quiescence` do around an abort: the returns after an aborted child, what is kept of the aborted node, what is put back, what happens as a node turns to its skipped moves, and the stop itself. Each fault runs against develop's test on develop, develop's test on this branch, the form of the test at `597af6df`, the three new cases and the kept test. The output is `a417664c/interrupt_mutants.txt`.
 
-| Test | Faults it fails on, of 31 |
+| Test | Faults it fails on, of 38 |
 |---|---|
 | Develop's test, on develop and on this branch | 17 |
-| The earlier form on this branch | 17 |
+| The form at `597af6df` | 17 |
 | Develop's form kept on this branch, bounds off | 17 |
-| New case, as configured | 26 |
-| New case, bounds off | 27 |
+| Every recorded node with the bounds off | 29 |
+| Every recorded node as configured | 27 |
+| The constructed node as configured | 18 |
+| The two cases as configured together | 30 |
 
-The three forms of the sample test fail on the same 17, and both new cases fail on all of them. These ten pass the sample test, on develop too:
+On this branch develop's test, run as configured, fails its threshold with no fault at all, so a fault under which only the threshold fails is not counted for it. The 17 are failures of its other assertions.
+
+The cases as configured fail on every fault that develop's test fails on, and on every fault that the case with the bounds off fails on. They fail on one more, the abort return of a quiescence evasion. That covers the three faults of a verification that starts with no move searched: a claim stored, a claim learned and a move not taken back only in that state. The case over every recorded node passes all three as configured, because no recorded node reaches the state there, and the constructed node is what catches them.
+
+Thirteen faults that the cases as configured catch pass develop's test, on develop too:
 
 | Fault | What the new cases see |
 |---|---|
 | The abort after a child is ignored, in both passes or only in the skipped moves (two faults) | the quiet history changes after the stop |
-| The abort after a quiescence child is ignored | a node is entered after the stop |
+| The abort after a quiescence child is ignored, at all three places or only after an evasion (two faults) | a node is entered after the stop |
 | The quiet history is penalised or rewarded on an abort (two faults) | the quiet history changes after the stop |
 | The aborted move is stored as a killer | the killers change after the stop |
 | The abort flag is cleared and the claim returned | a node is entered after the stop |
 | A stopped node or a stopped quiescence node searches on (two faults) | a node is entered after the stop |
-| The claim is stored on an abort only when no move was searched | a table store after the stop, with the bounds off only |
+| A claim is stored or learned, or a move is not taken back, on an abort only when no move was searched (three faults) | a write after the stop, or the evaluator or the board not restored |
 
-The last one passes the case as configured. No verification there begins with no move searched, and the one recorded node that does is closed by the bounds. It is the reason for the second case.
-
-Four faults pass everything. Each changes only what an aborted call returns, which every caller discards, or a condition that never decides:
+Eight faults pass everything. Four change only what an aborted call returns, which every caller discards, or a condition that never decides:
 
 - The abort after razoring is ignored. An aborted quiescence on `(alpha, alpha + 1)` cannot return above `alpha`, so the node returns at once either way.
 - The aborted verification returns another score.
 - It breaks out of the move loop and leaves the store behind its guard.
 - The guard of the store no longer tests the abort flag.
 
-Not exercised. No null move is made and no singular search runs in these searches (the recorded nodes are at depth 1 or 2; counted with temporary counters), so those two abort paths are not covered here. Razoring runs five times. The cases call `alphaBeta` directly, so the abort handling of the root is not covered. One thread only. With the two cases `engine-core` runs 1,102 tests with no failure, 6 of them skipped.
+The other four are faults that the recorded searches do not reach or cannot see:
+
+- The abort is ignored in the skipped moves only while no move has been searched. The one node that reaches this skips only captures, so the aborted child's return cuts off and only the returned value differs. With a quiet skipped move the cut off would store a killer and reward the quiet history, and no recorded node has that. Develop's test does not fail on it either.
+- The abort after a capture, or after a pawn capture, is ignored in quiescence (two faults).
+- A node whose first pass is aborted goes on to its skipped moves. No recorded search is stopped in its first pass with skipped moves waiting and a mated best score.
+
+Not exercised. No null move is made and no singular search runs in these searches (the recorded nodes are at depth 1 or 2; counted with temporary counters), so those two abort paths are not covered here. All 195 recorded windows are null windows and no late move reduction is made, so the checks of the abort flag before the late move reduction and principal variation re-searches never run with an abort. Of the three abort returns of quiescence, only the one after an evasion is shown to be covered by a fault planted there alone. Razoring runs five times in the uninterrupted searches of each setting. The cases call `alphaBeta` directly, so the abort handling of the root is not covered. One thread only. With the three cases `engine-core` runs 1,103 tests with no failure, 6 of them skipped.
 
 The shifted sample. An earlier commit of this branch (`bfd17d3c`) left the closed node, the 22nd of 195, out of the list. It was never one of the sampled nodes. Leaving it out shifted every later member of the sample, every eighth of the other 194 gave 113, and the test passed for that reason alone. Over the eight ways to take every eighth node the count is 195 to 524 with the bounds off and 49 to 331 with them on (probe of the same loop, not committed), so the figure belongs to the sample and is not a property of the search.
 
