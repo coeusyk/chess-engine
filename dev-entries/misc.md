@@ -820,7 +820,7 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 
 The two candidates are kept as patches in the data folder, since a stopped candidate has no branch on the remote.
 
-**Review:** an independent review of `06266fe7` (Gemini Helium, high effort) agreed with eight recomputed figures and returned two blocking, seven material and four minor findings. One correction round followed: the mate cost section now shows three separate causes with the stop and prune arms, the candidate table carries Empyrean I (the loss of played mates of #493 is Classical only, and it stays closed), the falsification table says where a rule was not met, and the departures from the preregistrations are listed.
+**Review:** an independent review of `06266fe7` (Gemini Helium, high effort) agreed with eight recomputed figures and returned two blocking, seven material and four minor findings. One correction round followed: the mate cost section now shows three separate causes with the stop and prune arms, the candidate table carries Empyrean I (the loss of played mates of #493 is Classical only, and it stays closed), the falsification table says where a rule was not met, and the departures from the preregistrations are listed. A second review of `83f48f4f` covered the three further studies, and a third one the corrections after it with #611. The third returned nothing blocking.
 
 ### [2026-12-27] A game of 768 or more plies no longer ends the engine process (#596, PR #597)
 
