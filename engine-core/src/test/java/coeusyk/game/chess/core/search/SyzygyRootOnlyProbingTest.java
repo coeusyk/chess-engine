@@ -1,6 +1,7 @@
 package coeusyk.game.chess.core.search;
 
 import coeusyk.game.chess.core.models.Board;
+import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.syzygy.DTZResult;
 import coeusyk.game.chess.core.syzygy.SyzygyProber;
 import coeusyk.game.chess.core.syzygy.WDLResult;
@@ -63,5 +64,23 @@ class SyzygyRootOnlyProbingTest {
         assertEquals(24, result.bestMove().targetSquare);
         assertTrue(result.scoreCp() > 0, "a tablebase win is reported as a winning score");
         assertEquals(0, prober.wdlCalls.get());
+    }
+
+    @Test
+    void aMateSearchIsNotAnsweredByTheRootProbe() {
+        // b2b8 mates. The table's move wins too, but a flat tablebase score never proves a mate.
+        CountingProber prober = new CountingProber(false, new DTZResult("b2b1", 3, WDLResult.WDL.WIN, true));
+        Searcher searcher = new Searcher();
+        searcher.setSyzygyProber(prober);
+        searcher.setMateLimit(1);
+        SearchResult result = searcher.iterativeDeepening(new Board("7k/8/6K1/8/8/8/1R6/8 w - - 0 1"), 4);
+        assertTrue(searcher.isMateWithinLimit(result.scoreCp()), "score " + result.scoreCp());
+        assertEquals("b2b8", uci(result.bestMove()));
+        assertEquals(0, prober.dtzCalls.get(), "a probe that cannot answer must not be made");
+    }
+
+    private static String uci(Move move) {
+        return "" + (char) ('a' + move.startSquare % 8) + (8 - move.startSquare / 8)
+                + (char) ('a' + move.targetSquare % 8) + (8 - move.targetSquare / 8);
     }
 }

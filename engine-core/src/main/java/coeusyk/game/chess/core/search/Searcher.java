@@ -1248,8 +1248,10 @@ public class Searcher {
             moves.removeIf(m -> isExcludedMove(m, excludedRootMoves));
         }
 
-        // Syzygy DTZ probe at root: if few pieces remain, ask the tablebase for the best move
+        // Syzygy DTZ probe at root: if few pieces remain, ask the tablebase for the best move.
+        // Not in a mate search: a tablebase score is never a mate score, so "go mate" would not end.
         if (syzygyProber.isAvailable()
+                && mateLimitPlies == 0
                 && excludedRootMoves.isEmpty()
                 && Long.bitCount(board.getAllOccupancy()) <= syzygyProber.getPieceLimit()) {
             DTZResult dtzResult = syzygyProber.probeDTZ(board);
