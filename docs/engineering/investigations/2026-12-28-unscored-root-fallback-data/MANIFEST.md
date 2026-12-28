@@ -61,3 +61,7 @@ None of this is a criterion. Nothing here was timed, and no game was played.
 - `exposure-files.tsv`: every PGN read, with its checksum and its number of games.
 - `first-move-polls.tsv.gz`: per position, the polls before the first root move is scored and until depth 1 is complete, for both evaluators. `reach.txt`: output of `reach.py`.
 - `workload.txt`: output of `workload.py`.
+
+## Position study (frozen 2026-12-28, not run when committed)
+
+Preregistration: [2026-12-28-unscored-root-fallback-study.md](../2026-12-28-unscored-root-fallback-study.md). Scripts, sample and their checksums are in `study/`, with its own `SHA256SUMS`. `SHA256SUMS` here does not list them.

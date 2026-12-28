@@ -1,0 +1,32 @@
+Positions of the study, written by "study.py sample". No engine answer was used.
+
+Excluded positions by source (the sources overlap):
+  224556	every position of every game of lab/g1/match.pgn, blob 299eec53a3d1
+  202	FEN strings in this record and its data folder at e8e94437
+  6564	FEN strings and replayed games of the clock study at 334f0e09
+  5	FEN strings of the two test files of the change, and the start position
+  6180	excluded-outside-repository.epd
+  230065	in all
+
+By match record. The counts of moves and of games passed over cover only the games the draw looked at.
+record	games	further copies of a game	games that are a game of lab/g1/match.pgn	games passed over: opening already drawn	games passed over: no eligible move	low moves with one legal move	low moves at an excluded position	positions drawn	of these drawn in the second pass
+2026-12-08-pv-node-tt-sprt	1285	0	0	22	336	7	2	102	0
+2026-12-08-spsa-defect-confirmation	100	0	0	8	76	2	0	16	0
+2026-12-08-spsa-null-match	1000	0	0	22	252	12	1	102	0
+2026-12-09-spsa-end-match	400	0	0	55	258	20	0	87	0
+2026-12-09-spsa-recovery-loop	1984	0	0	18	279	15	2	102	0
+2026-12-10-drawish-endgame-scaling-sprt	6457	5	0	6	428	15	2	102	0
+2026-12-10-improving-ply2-sprt	9998	2	0	4	388	11	0	103	0
+2026-12-10-spsa-480-production	6400	0	0	5	287	15	9	102	0
+2026-12-11-eval-candidates-screen	5997	3	0	11	441	10	0	102	0
+2026-12-15-release-081-qualification	5134	2	0	8	419	16	1	102	0
+2026-12-15-segmented-sprt-drill	409	385	0	45	292	14	1	72	0
+2026-12-15-stage0-preclop	2000	0	0	18	493	6	0	102	0
+2026-12-17-first-own-network	400	0	0	50	188	104	1	102	0
+2026-12-17-playing-strength-direction	400	0	0	48	201	58	0	102	0
+2026-12-25-mate-verification	998	2	2000	26	346	8	17	102	0
+
+positions 1400, distinct openings 1400, distinct positions 1400
+rebuilt clock in ms: min 84, median 314, max 399
+half moves played before the position: min 106, median 155, max 457
+sha256 of the uncompressed table: 39b167ba2ab5c27e3fcbb8cbab0e0ef1b37a537330d44c25f311a00d76e8d341

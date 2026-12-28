@@ -806,3 +806,18 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 - **Proposed, not registered:** a test on 1,400 positions from games no earlier test of this change used, with the answers of both jars through `go nodes` and a judge other than Vex. It replaces no match that the testing policy requires.
 
 **Measurements:** in 199 committed PGN files, 61,435 games, builds with develop's limits gave 1 unscored answer in 5,140,569 moves with a choice at 5+0.05 (the first network search of a fresh process) and none in 143,405 moves at the other controls with an increment. The 2,000 games the D4 positions come from have none in 239,107. No game on a sudden death clock without an increment has been committed. No game of the builds counted was lost on time, so no late move is missing from the count. The first root move needs a median of 4 to 6 clock polls and at most 157 on the positions tried (cold table), so at an assumed 50 polls per ms or more, and without a pause, only a hard limit of 1 to 4 ms, about 40 ms of clock or less, leaves it unscored. No game was played and nothing was timed for this.
+
+**Added 2026-12-28, the position study is registered and not run.**
+
+**Built:** the preregistration, the sample and the scripts of the authorized position study: 1,400 positions from 1,400 games and openings of 15 match records at 5+0.05, at moves with less than 400 ms, none of them a position examined before. Both jars answer them through `go nodes` two plies earlier and then `go nodes 1`, and Stockfish 17.1 at 1,000,000 nodes a move scores every distinct answer.
+
+**Decisions Made:**
+
+- **The primary figure is the paired difference of the two moves' scores**, with a one sided 95 percent lower bound above zero in all four cells and no larger share of answers that lose 300 cp or more. A failure draws no second sample.
+- **Positions, not only games, are excluded**, so that a position of an earlier test cannot come back through an opening or a repeated line.
+- **The judge's budget was chosen on positions of D4**, which were examined before.
+- **The result is not a match.** It gives no Elo and no frequency, and does not satisfy the testing policy.
+
+**Broke / Fixed:** nothing in the engine.
+
+**Measurements:** none of the study. Script checks and the budget pilot ran on D4 positions only. Details: `docs/engineering/investigations/2026-12-28-unscored-root-fallback-study.md`.

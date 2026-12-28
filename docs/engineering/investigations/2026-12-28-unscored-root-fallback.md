@@ -208,6 +208,8 @@ The screen of kind 2 in the [testing policy](../strength-testing-policy.md) stay
 
 A test on positions of the answers that the two jars give. It is a proposal. It needs the owner's approval and a registration before anything runs.
 
+Added 2026-12-28: the owner authorized it, and it is registered in the [preregistration of the position study](2026-12-28-unscored-root-fallback-study.md), with its sample and scripts. It had not been run when that was committed. Where the preregistration differs from the proposal below, the preregistration holds; in particular the primary figure there is the paired difference of the two moves' scores, not of their losses.
+
 - Positions: 1,400, one from each of 1,400 games of committed 5+0.05 matches. `lab/g1/match.pgn` and its copy in the 2026-12-25 record are left out, with every position that occurs in them, since D4, the exploration and the verification run used that match. From each game one move with a choice and a rebuilt clock below 400 ms, drawn with a seed fixed before the run.
 - Answers: one process per build and evaluator, with `ucinewgame` before each position. `go nodes N` on the position two plies earlier, so that the table holds what an earlier search left, then the two moves and `go nodes 1`, which ends before the first root move is scored. An answer preceded by an `info` line is reported and not counted. N = 2,000 and 50,000, Classical and Empyrean I. One thread and node limits make this deterministic, so no timing and no particular host is needed.
 - Judge: an engine other than Vex, for example a Stockfish kept outside the repository, at a fixed node count, unrestricted and restricted to each answer. Loss as in D4.
