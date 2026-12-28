@@ -4,6 +4,7 @@
 The preregistration is ../../2026-12-28-unscored-root-fallback-study.md. It says what every constant below means and why.
 
     python3 study.py sample --check            rebuild positions.tsv.gz from the repository and compare it byte for byte
+    python3 study.py examined --check          rebuild excluded-committed.epd from the commits of examined-commits.txt
     python3 study.py test --stockfish SF --reference-jar A --candidate-jar B --work DIR
                                                the script checks, on positions examined before and on planted cases
     python3 study.py pilot --stockfish SF --work DIR
@@ -84,6 +85,8 @@ CLOCK_PATHS = ['docs/engineering/investigations/2026-12-28-no-increment-clock-li
 FIXTURE_PATHS = ['engine-core/src/test/java/coeusyk/game/chess/core/search/UnscoredRootFallbackTest.java',
                  'engine-core/src/test/java/coeusyk/game/chess/core/search/FirstIterationTimeLimitTest.java']
 OUTSIDE_FILE = os.path.join(HERE, 'excluded-outside-repository.epd')
+EXAMINED_COMMITS_FILE = os.path.join(HERE, 'examined-commits.txt')
+EXAMINED_FILE = os.path.join(HERE, 'excluded-committed.epd')
 FILES_TSV = os.path.join(DATA, 'exposure-files.tsv')
 POSITIONS = os.path.join(HERE, 'positions.tsv.gz')
 SAMPLE_REPORT = os.path.join(HERE, 'sample-report.txt')
@@ -95,6 +98,12 @@ PRINTED = re.compile(r'(?:^|\s)(\d+(?:\.\d+)?)(m?)s(?:\s|,|$)')
 FEN = re.compile(r'(?<![A-Za-z0-9/])((?:[pnbrqkPNBRQK1-8]{1,8}/){7}[pnbrqkPNBRQK1-8]{1,8}) ([wb]) '
                  r'(-|[KQkq]{1,4}) (-|[a-h][36])')
 VEX = re.compile(r'^(Vex|NEW|OLD|Vex-.*)$')
+# A position as study files write it: a FEN or EPD, or placement and side alone. The moves that may follow it are UCI.
+WRITTEN = re.compile(r'(?<![A-Za-z0-9/])((?:[pnbrqkPNBRQK1-8]{1,8}/){7}[pnbrqkPNBRQK1-8]{1,8})[ _]+([wb])'
+                     r'(?:[ _]+(-|[KQkq]{1,4})[ _]+(-|[a-h][36]))?(?![A-Za-z0-9])')
+UCI_RUN = re.compile(r'(?<![A-Za-z0-9])[a-h][1-8][a-h][1-8][qrbn]?(?![A-Za-z0-9])'
+                     r'(?:[\s,;"\'\[\]]+[a-h][1-8][a-h][1-8][qrbn]?(?![A-Za-z0-9]))*')
+UCI_MOVE = re.compile(r'[a-h][1-8][a-h][1-8][qrbn]?')
 
 
 def sha256_bytes(data):
@@ -257,14 +266,15 @@ def excluded_positions():
     for _, text in tree_files(CANDIDATE_COMMIT, FIXTURE_PATHS):
         keys |= fen_keys(text)
     add('FEN strings of the two test files of the change, and the start position', keys)
-    with open(OUTSIDE_FILE, encoding='utf-8') as handle:
-        add(os.path.basename(OUTSIDE_FILE),
-            {line.strip() for line in handle if line.strip() and not line.startswith('#')})
+    for path in (OUTSIDE_FILE, EXAMINED_FILE):
+        with open(path, encoding='utf-8') as handle:
+            add(os.path.basename(path), {line.strip() for line in handle if line.strip() and not line.startswith('#')})
     return excluded, sources, g1
 
 
 def collect_outside(paths, out):
-    """Writes the keys of the FEN strings, and of the positions of the PGN games, found in files outside the repository."""
+    """Writes the keys of the positions, written as in written_keys or played in PGN games, of files outside the
+    repository."""
     keys, rows = set(), []
     files = []
     for path in paths:
@@ -284,7 +294,7 @@ def collect_outside(paths, out):
             rows.append('# %s  sha256 %s  a copy of lab/g1/match.pgn, excluded from the repository\'s blob' % (label, g1))
             continue
         text = data.decode('utf-8', 'replace')
-        found = fen_keys(text)
+        found = written_keys(text, None, None)
         if path.endswith('.pgn'):
             for tags, moves in pgn_games(text):
                 found |= set(game_keys(tags, moves))
@@ -293,11 +303,152 @@ def collect_outside(paths, out):
             keys |= found
     with open(out, 'w', encoding='utf-8', newline='\n') as handle:
         handle.write('# Positions examined before in work that is not in the repository: the separate verification run of\n'
-                     '# the clock method and the exploration and position sets of the #603 review. One line per position\n'
+                     '# the clock method, the exploration and position sets of the #603 review, and the case and fuzz\n'
+                     '# files of later reviews that hold a position the draw could have taken. One line per position\n'
                      '# (placement, side, castling, en passant). Written by "study.py outside". Its sources:\n')
         handle.write('\n'.join(rows) + '\n')
         handle.write('\n'.join(sorted(keys)) + '\n')
     print(len(files), 'files,', len(rows), 'with positions,', len(keys), 'positions')
+
+
+# ---------------------------------------------------------------- positions written in the repository's study files
+
+def members(name, data):
+    """(name, bytes) of a file, or of everything inside it when it is a gzip or a zip."""
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+        name = name[:-3] if name.endswith('.gz') else name
+    if data[:4] == b'PK\x03\x04':
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            for inner in archive.namelist():
+                yield from members(name + '!' + inner, archive.read(inner))
+        return
+    yield name, data
+
+
+def written_keys(text, wanted, sides):
+    """The keys a file writes: every position in it, and every position reached by playing the UCI moves that stand on
+    the same line as the position (or as "startpos"). With wanted and sides, only the keys of wanted."""
+    found, done = set(), set()
+
+    def take(board):
+        if sides is None or (board.board_fen(), 'w' if board.turn else 'b') in sides:
+            position = key(board)
+            if wanted is None or position in wanted:
+                found.add(position)
+
+    for line in text.split('\n'):
+        if '/' not in line and 'startpos' not in line:
+            continue
+        fens = [(m[1], m[2], m[3] or '-', m[4] or '-') for m in WRITTEN.finditer(line)]
+        if 'startpos' in line:
+            fens.append(tuple(chess.STARTING_FEN.split()[:4]))
+        if not fens:
+            continue
+        runs = [tuple(UCI_MOVE.findall(run)) for run in UCI_RUN.findall(line)]
+        for fen in fens:
+            todo = [run for run in [()] + runs if (fen, run) not in done]
+            if (fen, ()) in done:
+                if not todo:
+                    continue
+            elif not runs and sides is not None and (fen[0], fen[1]) not in sides:
+                continue
+            done.update((fen, run) for run in todo)
+            try:
+                board = chess.Board(' '.join(fen) + ' 0 1')
+            except ValueError:
+                continue
+            take(board)
+            for run in todo:
+                after = board.copy(stack=False)
+                for uci in run:
+                    try:
+                        move = chess.Move.from_uci(uci)
+                    except ValueError:
+                        break
+                    if not after.is_legal(move):
+                        break
+                    after.push(move)
+                    take(after)
+    return found
+
+
+def eligible_keys_of(games):
+    """The keys of every move of these games that the draw could take if nothing were excluded."""
+    keys = set()
+    for ident, tags, moves in games:
+        plies, _ = eligible_plies(ident, tags, moves, frozenset(), collections.Counter())
+        keys.update(p[3] for p in plies)
+    return keys
+
+
+def blob_bytes(sha):
+    return git('cat-file', 'blob', sha)
+
+
+def examined_in(item):
+    """[(name, keys)] of the files in one blob that hold a wanted key."""
+    sha, path, wanted, sides = item
+    out = []
+    for name, content in members(path, blob_bytes(sha)):
+        if not name.endswith('.pgn'):
+            found = written_keys(content.decode('utf-8', 'replace'), wanted, sides)
+            if found:
+                out.append((name, found))
+    return out
+
+
+def set_wanted(wanted, sides):
+    global _WANTED, _SIDES
+    _WANTED, _SIDES = wanted, sides
+
+
+def examined_task(task):
+    sha, path = task
+    return sha, examined_in((sha, path, _WANTED, _SIDES))
+
+
+def build_examined(workers=3):
+    """The text of excluded-committed.epd. Only keys that are an eligible move of a source game can change the draw, so
+    only those are kept. PGN files are game records, not study files, and are not read here."""
+    records, _ = current_games(g1_games())
+    games = [(ident, tags, moves) for record in sorted(records) for ident, _, tags, moves in records[record]]
+    with concurrent.futures.ProcessPoolExecutor(workers) as pool:
+        wanted = set().union(*pool.map(eligible_keys_of, [games[i::64] for i in range(64)]))
+    print(len(games), 'source games,', len(wanted), 'positions the draw could take', file=sys.stderr, flush=True)
+    sides = {(k.split()[0], k.split()[1]) for k in wanted}
+    with open(EXAMINED_COMMITS_FILE, encoding='utf-8') as handle:
+        commits = [line.split()[0] for line in handle if line.strip() and not line.startswith('#')]
+    paths = {}
+    for line in git('-C', repo_root(), 'rev-list', '--objects', *commits).decode('utf-8', 'replace').split('\n'):
+        sha, _, path = line.partition(' ')
+        if path:
+            paths.setdefault(sha, path)
+    checked = git('-C', repo_root(), 'cat-file', '--batch-check=%(objectname) %(objecttype) %(objectsize)',
+                  '--batch-all-objects').decode()
+    sizes = {sha: int(size) for sha, kind, size in (line.split() for line in checked.splitlines()) if kind == 'blob'}
+    tasks = sorted(((sha, path) for sha, path in paths.items() if sha in sizes and not path.endswith(('.pgn', '.pgn.gz'))),
+                   key=lambda t: (-sizes[t[0]], t[0]))
+    print(len(tasks), 'files to read', file=sys.stderr, flush=True)
+    with concurrent.futures.ProcessPoolExecutor(workers, initializer=set_wanted, initargs=(wanted, sides)) as pool:
+        results = dict(pool.map(examined_task, tasks, chunksize=1))
+    keys, rows = set(), []
+    for sha, path in sorted(tasks, key=lambda t: (t[1], t[0])):
+        for name, found in results[sha]:
+            rows.append('# %s  blob %s  keys %d' % (name, sha[:12], len(found)))
+            keys |= found
+    head = ['# Positions written in the study files, tests and tools of this repository that the draw could have taken.',
+            '# Written by "study.py examined" from the history of the commits in examined-commits.txt: every file that is',
+            '# not a PGN game record, through gzip and zip; every FEN or EPD in it, and every position reached by the UCI',
+            '# moves on the same line. Only positions that occur at an eligible move of a source game are listed, since no',
+            '# other can change the draw. The files that hold at least one of them:']
+    return '\n'.join(head + rows + sorted(keys)) + '\n'
+
+
+def g1_games():
+    """The identities of the games of lab/g1/match.pgn."""
+    return {identity(tags, moves) for tags, moves
+            in pgn_games(git('cat-file', 'blob', G1_BLOB).decode('utf-8', 'replace'))}
 
 
 # ---------------------------------------------------------------- sample
@@ -1166,6 +1317,29 @@ def planted():
     low, high = binomial_interval(5, 100)
     expect(abs(low - 0.016432) < 1e-5 and abs(high - 0.112835) < 1e-5, 'exact interval of 5 of 100')
 
+    def reached(*moves):
+        board = chess.Board()
+        for uci in moves:
+            board.push_uci(uci)
+        return key(board)
+
+    start = chess.STARTING_FEN
+    expect(written_keys('a\t' + start + '\te2e4 e7e5\n', None, None) == {reached(), reached('e2e4'), reached('e2e4', 'e7e5')},
+           'a position and the moves on its line are all found')
+    expect(written_keys('position startpos moves d2d4 g8f6', None, None)
+           == {reached(), reached('d2d4'), reached('d2d4', 'g8f6')}, 'startpos and its moves are found')
+    expect(written_keys('{"moves": ["g1f3"], "fen": "%s"}' % start, None, None) == {reached(), reached('g1f3')},
+           'moves written before the position are played too')
+    expect(written_keys('x ' + start + ' b3b3 e2e4', None, None) == {reached()}, 'an impossible move ends a move list')
+    wanted = {reached('e2e4')}
+    sides = {(k.split()[0], k.split()[1]) for k in wanted}
+    expect(written_keys(start + ' e2e4 e7e5', wanted, sides) == wanted, 'only wanted positions are kept')
+    packed = io.BytesIO()
+    with zipfile.ZipFile(packed, 'w') as archive:
+        archive.writestr('in.tsv.gz', gzip.compress(start.encode()))
+    expect([(n, c) for n, c in members('out.zip', packed.getvalue())] == [('out.zip!in.tsv', start.encode())],
+           'a gzip inside a zip is opened')
+
 
 def command_test(args):
     """End to end on D4 positions, which were examined before, then the planted cases and the refusals."""
@@ -1177,6 +1351,10 @@ def command_test(args):
     positions = sorted(d4_positions(), key=lambda p: draw('script check', p['id']))[:24]
     expect(len(d4_positions()) == 429, 'the 429 positions of D4 are rebuilt')
     expect(not study & {p['key'] for p in d4_positions()}, 'no position of D4 is in the sample')
+    for path in (OUTSIDE_FILE, EXAMINED_FILE):
+        with open(path, encoding='utf-8') as handle:
+            listed = {line.strip() for line in handle if line.strip() and not line.startswith('#')}
+        expect(not study & listed, 'no sampled position is listed in ' + os.path.basename(path))
 
     out = os.path.join(args.work, 'end-to-end')
     verdict, report = pipeline(positions, jars, network, os.path.abspath(args.stockfish), 100_000, out, args.workers)
@@ -1265,6 +1443,8 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     sample = sub.add_parser('sample')
     sample.add_argument('--check', action='store_true')
+    examined = sub.add_parser('examined')
+    examined.add_argument('--check', action='store_true')
     outside = sub.add_parser('outside')
     outside.add_argument('paths', nargs='+')
     pilot = sub.add_parser('pilot')
@@ -1295,6 +1475,16 @@ def main():
         with open(SAMPLE_REPORT, 'w', encoding='utf-8', newline='\n') as handle:
             handle.write(report)
         print(report)
+    elif args.command == 'examined':
+        text = build_examined()
+        if args.check:
+            with open(EXAMINED_FILE, encoding='utf-8') as handle:
+                same = handle.read() == text
+            print('the committed exclusion file is what the rule gives' if same else 'DIFFERENT')
+            sys.exit(0 if same else 1)
+        with open(EXAMINED_FILE, 'w', encoding='utf-8', newline='\n') as handle:
+            handle.write(text)
+        print(sum(1 for line in text.splitlines() if not line.startswith('#')), 'positions')
     elif args.command == 'outside':
         collect_outside(args.paths, OUTSIDE_FILE)
     elif args.command == 'pilot':

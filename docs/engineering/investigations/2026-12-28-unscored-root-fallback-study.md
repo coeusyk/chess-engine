@@ -28,7 +28,7 @@ The rules are in `study.py sample`, and `study.py sample --check` rebuilds the c
 
 Two of the match files, those of the drawish endgame scaling SPRT and of the improving flag SPRT, are not on develop. They are reachable from the tags `archive/drawish-endgame-scaling-469` and `archive/improving-ply2-468`. Rebuilding the sample also needs `origin/lab/g1-clock` and `origin/research/no-increment-clock-limits`.
 
-**Positions examined before are excluded**, by placement, side to move, castling rights and an en passant square that can be used, in whatever game they occur:
+**Positions examined before are excluded**, by placement, side to move, castling rights and an en passant square that can be used, in whatever game they occur. A position counts as examined when it is part of `lab/g1/match.pgn`, on which the change was chosen and tested, or when a study file, test, fixture or tool writes it down:
 
 | Source | Positions |
 |---|---|
@@ -36,16 +36,21 @@ Two of the match files, those of the drawish endgame scaling SPRT and of the imp
 | FEN strings in the record of this change and its data folder, as of `e8e94437` | 202 |
 | FEN strings and replayed games of the clock study's data, as of `334f0e09` | 6,564 |
 | FEN strings of the two test files of the change, and the start position | 5 |
-| [excluded-outside-repository.epd](2026-12-28-unscored-root-fallback-data/study/excluded-outside-repository.epd): the positions of the verification run and of the position sets behind the other poll counts, which were never committed. The file lists its sources with their hashes | 6,180 |
-| In all (the sources overlap) | 230,065 |
+| [excluded-outside-repository.epd](2026-12-28-unscored-root-fallback-data/study/excluded-outside-repository.epd): files that were never committed, namely the verification run, the position sets behind the other poll counts, and the case and fuzz files of later reviews that hold a position the draw could have taken. The file lists them with their hashes | 45,646 |
+| [excluded-committed.epd](2026-12-28-unscored-root-fallback-data/study/excluded-committed.epd): the study files, tests and tools of the repository on every branch and tag | 66,175 |
+| In all (the sources overlap) | 335,147 |
+
+**The last row** is written by `study.py examined`. It reads the history of the commits in [examined-commits.txt](2026-12-28-unscored-root-fallback-data/study/examined-commits.txt), which were every branch and tag on the remote on 2026-12-28. It takes every file that is not a PGN game record, through gzip and zip, and in it every FEN or EPD and every position reached by the UCI moves on the same line. Of those it lists the ones that occur at an eligible move of a source game, since no other can change the draw: 66,175 of 325,920 such positions. Most of them are in the two PGN diagnostics files of the drawish endgame scaling SPRT and of the improving flag SPRT. Those files are annotations taken from the PGN comments, and as far as they were read no engine was asked about them. They are excluded with the rest, so that no judgement about which file counts is needed. Commits that were not yet published when the file was written held no further position.
+
+**What the exclusion does not catch:** a position a study named only by game and move number, apart from those of `lab/g1/match.pgn`; moves written on another line than their position; positions written in SAN or in a picture; positions played in a match, which every sampled position is; and work that was never committed and is not among the files listed.
 
 **Eligible move.** A Vex engine is to move, at least two half moves have been played, the clock of the side to move is below 400 ms, there are at least two legal moves (a forced move cannot change), and the position is not excluded. The clock is rebuilt from the printed move times: it starts at 5,050 ms (Cute Chess adds the increment before the first move), and each move takes off its printed time and adds 50 ms. A move without a printed time is charged 1 ms, a book move nothing. The printed times are rounded, so this clock is approximate. It only selects positions.
 
 **Draw.** Every order is the order of SHA-256 over the salt `vex-608-position-study-2026-12-28` and the item. Match records are ordered that way and visited in turn, one position per visit. In its visit a record goes down its games, in hash order, to the first game whose opening (start position) has not been drawn yet and that has an eligible move; of that game's eligible moves the one with the lowest hash is taken. A position is taken once. A record with no such game left drops out of the rotation, and the others go on, so no match dominates and a short one gives what it has. Only if the records run out before 1,400 does a second pass allow an opening again. It did not come to that.
 
-**What came out.** 1,400 positions from 1,400 games and 1,400 distinct openings. Records give 102 or 103 each, except the three that ran short of openings or games: the SPSA defect confirmation (16), the segmented SPRT drill (72) and the SPSA end match (87). Rebuilt clocks run from 84 to 399 ms with a median of 314, and positions come after 106 to 457 half moves (median 155). [sample-report.txt](2026-12-28-unscored-root-fallback-data/study/sample-report.txt) has the counts per record.
+**What came out.** 1,400 positions from 1,400 games and 1,400 distinct openings. Records give 102 or 103 each, except the three that ran short of openings or games: the SPSA defect confirmation (16), the segmented SPRT drill (72) and the SPSA end match (87). Rebuilt clocks run from 84 to 399 ms with a median of 308, and positions come after 106 to 457 half moves (median 155). [sample-report.txt](2026-12-28-unscored-root-fallback-data/study/sample-report.txt) has the counts per record.
 
-**Other uses of these games.** They are the games of SPRTs, screens and tuning runs of other changes: the PV node table change, the SPSA runs, drawish endgame scaling, the improving flag, the evaluation candidates, the v0.8.1 release, the segmented SPRT drill, the preCLOP stage, the two network matches and the mate verification screen. The clock study read move times from the two screens of the last of these, and this record counted unscored moves in all of them. None of these asked either build for an answer at these positions, and the change was chosen and tested on `lab/g1/match.pgn` only. The games were played by builds close to develop, which is the kind of position the question is about.
+**Other uses of these games.** They are the games of SPRTs, screens and tuning runs of other changes: the PV node table change, the SPSA runs, drawish endgame scaling, the improving flag, the evaluation candidates, the v0.8.1 release, the segmented SPRT drill, the preCLOP stage, the two network matches and the mate verification screen. The clock study read move times from the two screens of the last of these, and this record counted unscored moves in all of them. A study that asked a build about a position and wrote the position down is covered by the exclusion above. The change was chosen and tested on `lab/g1/match.pgn` only. The games were played by builds close to develop, which is the kind of position the question is about.
 
 ## Answers
 
@@ -148,7 +153,7 @@ Before anything runs it refuses unless every file of [SHA256SUMS](2026-12-28-uns
 
 Expected run time on the 4 core container used to prepare it, with three processes and other work on the machine: about an hour and a half. The judge takes roughly half an hour (about 6,200 searches of 1,000,000 nodes), the answers and the table probe under half an hour together, and the repeat about half an hour if a third of the positions have a severe case, as 8 of the 24 old positions of the check did. These are estimates from the pilot and the check, not a measurement of the study. A run that stops can be started again with the same command: finished parts are kept.
 
-The command needs python-chess 2.1.0 and a JDK 21. The branches and tags named under "Sample" are needed only for `sample --check`.
+The command needs python-chess 2.1.0 and a JDK 21. The branches and tags named under "Sample" are needed only for `sample --check`, and the commits of `examined-commits.txt` only for `examined --check`.
 
 ## Checks of the scripts
 
@@ -158,4 +163,10 @@ The command needs python-chess 2.1.0 and a JDK 21. The branches and tags named u
 - The whole pipeline on 24 positions of D4 with the two jars and a judge budget of 100,000 nodes: it ran from answers to verdict; no `go nodes 1` search printed a score; the probe's answers and earlier moves equalled the engine's in all 192 rows; the same rows came out in the reverse order and from a fresh process per position; the judge gave the same rows in another order and with another split into files; a mate score of the judge was read.
 - Refusals: the registered inputs are accepted, a jar with one byte appended is refused, and so is a file that differs from `SHA256SUMS`.
 
+The planted cases also cover the reading of positions and moves from a file.
+
 The verdict of the 24 position check is not evidence about the change and is not reported as such. The pass rule, the cap and the thresholds were in the script before any judge had scored anything for this study. After the first run of the checks, and before the freeze, the following changed: the report labels; one reference value of a check, which was wrong; an illegal answer of the change became a failure instead of no verdict; the repeat now searches the two moves of each severe case instead of every answer of the position; the pilot table gained its two spread columns; the refusal checks were extended; the sources in the exclusion file are named differently (its positions are the same); and the pilot's reference budget was set to 5,000,000 nodes.
+
+## A first draw that was replaced
+
+A first version of this registration (commit `7730c0e3`, never published) excluded less: the files of this record, of the clock study and of the uncommitted work of that time. A review of it, before any run, found that its sample still held positions that earlier studies had written down and searched. The rule above replaced that one, and the draw was repeated with the same salt. 1,306 positions are the same and 94 are not. No build had been asked for an answer at any position of either draw and no judge had scored one, so nothing about the result of the study was known when the rule changed. Pass rule, cap, budget and thresholds did not change.
