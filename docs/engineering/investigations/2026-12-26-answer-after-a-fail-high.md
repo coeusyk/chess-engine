@@ -1,6 +1,6 @@
 # The answer after a fail high: studied, built, not played
 
-When the hard limit cuts an iteration after a root move has failed high, Vex answered with the previous depth's move or with an exact score of the running pass, and the move that had just beaten the window was dropped. An offline study registered before any count found that playing that move is better on the measures it had, in a case that is uncommon. The rule is built on `feat/answer-after-fail-high` from develop `722c336a` and reproduces the study cut for cut. No match has been played, so playing strength is unknown. A second check supports the choice of the move and not its printed score. The rule was against the decision in #356 that a bound from an aborted iteration is never played ([why](#356-covers-this-case)). The owner amended that decision narrowly on 2026-12-26, and the rule was then brought onto develop `ae50e6bc`, narrowed in one point and qualified ([amendment and qualification](#amendment-of-356-and-qualification-2026-12-26)). The final form, which acts on a cut by the clock only, was qualified again on 2026-12-27 ([the final form](#the-final-form-clock-only-436f0410)). After a review of the clock condition it got four tests and was repeated on develop `22735a51` ([after the review](#after-the-review-of-the-clock-condition)). A 2,000 game screen is registered below. It needs the owner's approval and has not been started.
+When the hard limit cuts an iteration after a root move has failed high, Vex answered with the previous depth's move or with an exact score of the running pass, and the move that had just beaten the window was dropped. An offline study registered before any count found that playing that move is better on the measures it had, in a case that is uncommon. The rule is built on `feat/answer-after-fail-high` from develop `722c336a` and reproduces the study cut for cut. No match has been played, so playing strength is unknown. A second check supports the choice of the move and not its printed score. The rule was against the decision in #356 that a bound from an aborted iteration is never played ([why](#356-covers-this-case)). The owner amended that decision narrowly on 2026-12-26, and the rule was then brought onto develop `ae50e6bc`, narrowed in one point and qualified ([amendment and qualification](#amendment-of-356-and-qualification-2026-12-26)). The final form, which acts on a cut by the clock only, was qualified again on 2026-12-27 ([the final form](#the-final-form-clock-only-436f0410)). After a review of the clock condition it got four tests and was repeated on develop `22735a51` ([after the review](#after-the-review-of-the-clock-condition)). On 2026-12-28 develop took late quiet pruning (#588), and the change was carried onto develop `a417664c` and checked again ([section](#on-develop-a417664c-2026-12-28)). A 2,000 game screen is registered below for the two jars built there. It needs the owner's approval and has not been started.
 
 ## The rule
 
@@ -130,6 +130,8 @@ The table above is of the first form. The gate was run again on the current jars
 |---|---|---|---|
 | Classical | 0.999 (0.983 to 1.005) | 1.004 (0.997 to 1.014) | 4,387,839 |
 | Empyrean I | 0.996 (0.969 to 1.015) | 0.994 (0.966 to 1.014) | 4,660,948 |
+
+**This result does not carry over to develop `a417664c`.** The two jars of that session are superseded. The gate has to be run natively on the jars of the registration before a launch.
 
 ## Searches on a real clock
 
@@ -279,7 +281,7 @@ All 651 marked lines have a second move, so the answer still carries a ponder mo
 | Nothing left for the next `go` | `timedDeepening` restores `clockExpired` in a `finally`. Lazy SMP helpers never set it |
 | Never an exact score | `lowerBound` travels with the line and the result, and the iteration loop ends with the cut, so neither the stability scale nor a later depth reads the bound |
 
-**Changed expectations.** The clock only commit changed two engine-uci tests that cut by nodes. Both now expect what develop does, which the amendment requires for a node limit. No assertion that exists on develop was changed. Two cases rest on reading alone and have no test: the `true` value of `main_score_lowerbound`, and a `stop` or node limit that coincides with an expired clock.
+**Changed expectations.** The clock only commit changed two engine-uci tests that cut by nodes. Both now expect what develop does, which the amendment requires for a node limit. No assertion that exists on develop was changed. Two cases rest on reading alone and have no test: the `true` value of `main_score_lowerbound`, and a `stop` or node limit that coincides with an expired clock. Since 2026-12-28 a test documents what the code does with a `stop` that coincides with one. A node limit that does still has none.
 
 ### After the review of the clock condition
 
@@ -310,15 +312,63 @@ Every failure reads `expected: <b4c3> but was: <b4f8>`: the bound was played whe
 **Two readings of "the clock", open for the owner.** The code has both, and the amendment of #356 names neither.
 
 - A `go ponder` search is a clock search from `ponderhit` on, so the rule can decide its answer. A test now pins this.
-- A `stop` or a node limit that arrives after the hard limit has expired counts as the clock. No test pins this.
+- A `stop` or a node limit that arrives after the hard limit has expired counts as the clock. Since 2026-12-28 `aStopTogetherWithAnExpiredHardLimitPlaysTheMoveThatFailedHighAsTheCodeStands` documents this for a `stop`. It records what the code does and decides nothing.
+
+**Recommendation, not a decision: keep both readings as the code has them.** From `ponderhit` the original budget is restored and charged from the hit, and its expiry is an ordinary clock expiry, which is what the amendment names. For the second reading, the clock had expired, and the hard stop poll would have cut shortly afterwards anyway. "The first signal wins" cannot be told apart faithfully, because the stop flag is read before the throttled clock read. Neither case can occur in the screen below: it sets no ponder and no node limit, and by the source of Cute Chess 1.5.1 it sends `stop` during a search only on a ponder miss, a book move, a time forfeit or the end of a game.
+
+## On develop `a417664c` (2026-12-28)
+
+Develop took #588, which skips late quiet moves on the static value (`late_quiet_static`). The branch of #591 stays as it is, at `1b5667f0`. A new branch, `feat/answer-after-fail-high-a417664c`, starts at that head and has develop `a417664c` merged into it (`f530b12c`). The engine code merged without a conflict. The CI build of the develop merge commit has passed. Everything below ran in a Linux container that shares its cores, so nothing in it is a timing or a statement about strength.
+
+### Where the two rules meet
+
+- **No root move is skipped.** `canPruneLateQuietOnStatic` is called in `alphaBeta` only and never at a node of the principal variation. `searchRoot` searches every root move, so the fail high rule never sees a root move that was left out.
+- **Neither reads the state of the other.** `answerOfCutPass` reads the held fail high, the cut pass and `clockExpired`. Late quiet pruning reads none of them and writes none.
+- **A partial root pass means what it meant.** A cut pass still holds the root moves that were searched to the end, and `isExactRootScore` still reads the window of the pass.
+- **A fail high can rest on skipped replies.** The node below a zero window root probe is outside the principal variation, so quiet replies can be skipped there and further down. Leaving a reply out cannot raise the score of the side that replies, apart from effects through the table and history, so it can only favour the root move. The bound of a fail high was already a lower bound of a selective search and not a proof, and it is now somewhat more selective. The pruning depends on the window, so a later pass with another window can skip other replies. The 48 percent of bounds that held when the move was searched again is a figure of the old tree and was not counted again.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| Suites | engine-core 1,108 tests (6 skipped), engine-uci 205 (11 skipped), chess-engine-api 46, engine-tuner 210 (1 skipped) and the `search-regression` profile 3, with no failure |
+| Fixed depth 13, 31 bench positions, both evaluators | candidate, `-Dvex.failhighanswer=off` and a clock that cannot expire give develop's info lines and best move on 31 of 31. 4,598,870 nodes with Classical and 4,210,493 with Empyrean I |
+| Replay of the 1,858 cuts, key off with the clock set | 0 differences from develop in move, score, depth, nodes, bound mark and line |
+| Replay, key on without a clock (a node limit) | 0 differences from develop |
+| Replay, key on with the clock set | 237 differ from develop (75 Classical, 162 Empyrean I), each with a marked bound and another move, each with a ponder move |
+| MultiPV 3 and `searchmoves` | unmarked answers as develop, 41 and 68 marked bounds that name another move, only the first line marked, every line legal |
+| Root logger on develop, without the rule | 325 cuts hold a fail high that has not been searched again. The rule does not apply to 1 with a mate or tablebase score, 84 where the move is the last depth's and 3 where the cut pass scores higher. The logger's reading of the other 237, and develop's answer for the rest, equal the candidate on all 1,858 |
+
+The 1,858 are the position and budget pairs of the earlier replay. The harness and the clock stand-in are those of the clock only qualification. The criteria are its criteria, with develop `a417664c` in place of the recorded columns of the old trees. The logger is a second reading that does not use the code under test. Scripts, outputs and the table of every cut are in [a417664c/](2026-12-26-answer-after-a-fail-high-data/a417664c/).
+
+**What the old evidence still covers.** The study chose its 658 test cuts on the tree of develop `722c336a`. On the new tree 225 of those pairs give an answer other than develop's, 206 of them the failing move of the study. Of the other 1,200 pairs, 12 differ from develop. These counts say how far the trees moved at fixed budgets. They are no rate of the rule. The agreement counts of the study, the Stockfish 18 and Vex grades, the frequency of 0.55 moves in 100, the real clock runs and the known mates all belong to earlier baselines and were not repeated. Refreshing them needs the root logger of the study over its 2,956 positions, grades for the new pairs, the known mate screen and a real clock run on the new jars. The positions of the study are kept outside the repository.
+
+The UCI behaviour check, the known mates and the faults in the UCI layer were not run again.
+
+**Pending external independent verification (Gemini Helium).** The merge, these checks, the recaptured cuts and the new registration have had no independent review. The review of `c7098db7` below covers the engine change as it stood on develop `22735a51`, not this merge.
+
+### Recaptured test cuts
+
+The cases of `FailHighAnswerTest` on study positions are node budget cuts, so they are pinned to the shape of the tree. On the merged tree 7 of its 29 tests failed. Eight cuts no longer showed their case, and at two of them nothing failed high any more, which the test of one of the two did not notice. They were replaced by cuts that show the same case on develop `a417664c`, chosen with the root logger from the study's budgets and the 1,858 pairs. No assertion changed.
+
+| Case | Before | Now |
+|---|---|---|
+| Over an exact third move, Classical and Empyrean I | two positions | two other positions |
+| Depth nine, Empyrean I | `f7g7` at 15,000 nodes | same position and budget, `c7d8` |
+| A mate score | 178,039 nodes | same position at 160,000 |
+| The move that is played anyway, Classical | `e6c6` | another position, `g6f5` |
+| A higher score in the cut pass | `nnue-1529` and `nnue-1845`, both the last depth's move | two other positions, in one the last depth's move and in one a third move |
+| The finished depth takes the move back | `classical-21`, `f4b8` for `a7a8q` | an Empyrean I position, `e3f2` for `e3d2` (Stockfish 18 as recorded: +72 against +142). Of the Classical pairs of the replay where Stockfish grades the move worse, only `classical-980`, which the test already has, takes it back |
+
+Faults were put into a scratch copy of the rule: no mate condition, no higher score condition, no same move condition, never forgetting a searched move, no clock condition and keeping the first of two fail highs. The class fails on each.
 
 ## Match: registration, needs the owner's approval
 
-Status: registered and not started. **The match needs the owner's approval and a launch note. Nothing here grants it.** It replaces the earlier proposals against develop `722c336a` (seed 20261266) and with the candidate `82ac52cb`, which were never played.
+Status: registered and not started. **The match needs the owner's approval and a launch note. Nothing here grants it.** It replaces, before any game, the registration for develop `22735a51` with the jars `a38f97f2…` (NEW) and `bb64287f…` (OLD), and the earlier proposals against develop `722c336a` (seed 20261266) and with the candidate `82ac52cb`. None of them was played. The pass rule, its threshold, the number of games and the seed are unchanged.
 
 The 2,000 game screen was authorized on the condition that both registered experiments were at a valid stopping point. It did not start on 2026-12-28, because the condition was not met: the continuation history match was void by its host check.
 
-**Open for the owner before a launch.** Resignation can be judged by the score of one side, as registered here (no `--resign-twosided`), or by the scores of both, as in the match of #588. The change prints bounds, and the adjudication reads them. The commands below stay as registered until this is decided.
+**Resignation is judged by both sides** (`--resign-twosided`). This was changed before any game was played. Until then the registered commands passed the one sided rule. The change prints a bound that Cute Chess records as an exact score ([below](#adjudication-and-the-printed-bound)), and with the two sided rule no game ends by resignation on one engine's numbers. The match of #588 used the same setting. The launcher already has the flag, so no match tool is modified.
 
 The change refines an accepted one (#383) and the expected effect is small, so kind 2 of the testing policy applies: a bounded screen, as #383, #489 and #584 had. The gain test of the search development protocol does not fit. At a true gain of 2 Elo an SPRT with bounds [0, 10] takes about 5,600 games on average (Wald, with the policy's formula), reaches H0 in about 85 percent of runs and H1 in about 15, and an H0 would say only that a gain of 10 is not supported.
 
@@ -327,19 +377,21 @@ The change refines an accepted one (#383) and the expected effect is small, so k
 | Question | Does the change cause a large loss of strength when both sides use Empyrean I? Nothing is claimed about a gain |
 | Kind | 2, bounded screen, fixed count, no stopping rule, no `-sprt` group |
 | Objective | Rule out a large loss before the rule is considered for adoption |
-| NEW / OLD | `fail-high.jar`, built from the engine sources of `dfca1177` / `develop-22735a51.jar`. NEW is the first engine. A positive Elo means that the change is stronger |
+| NEW / OLD | `fail-high.jar`, built from the engine sources of `f530b12c` (#591 on develop `a417664c`) / `develop-a417664c.jar`. NEW is the first engine. A positive Elo means that the change is stronger |
 | Games | 2,000, that is 1,000 opening pairs. No extension, no second seed, no interim reading |
-| Pass rule | FAIL if the Elo estimate is below **-9.2**, otherwise PASS. The number is fixed now (1.645 times the standard error of 5.6 that the #584 screen had with Empyrean I) and does not move with the standard error of this run. `pair_screen.py` of the data folder of the mate verification record computes the estimate and the standard error from the opening pairs. Its standard error is reported and its own verdict line is not the rule. The fixed threshold is a deliberate difference from the testing policy, which takes it from the standard error of the run |
+| Adjudication | `-resign movecount=5 score=400 twosided=true` and `-draw movenumber=40 movecount=8 score=10`. Both read the scores that the engines print |
+| Match manager | cutechess-cli 1.5.1, `cutechess-cli.exe` SHA-256 `8889f9582dc688c567704cf083f6025baf77f791cde903698c70b3420caf5d7e` (the executable of the #584 screen) |
+| Pass rule | FAIL if the Elo estimate is below **-9.2**, otherwise PASS. The number is fixed now (1.645 times the standard error of 5.6 that the #584 screen had with Empyrean I) and does not move with the standard error of this run. `pair_screen.py` of the data folder of the mate verification record computes the estimate and the standard error from the opening pairs. Its standard error is reported and its own verdict line is not the rule. The fixed threshold is a deliberate difference from the testing policy, which takes it from the standard error of the run. The 5.6 comes from a screen with one sided resignation. The 2,040 complete pairs of the #588 gain match, played with Empyrean I and both sides judging, give 5.66 for 1,000 pairs (computed from its published pair counts), so the number stands |
 | Outcomes | PASS: no large regression was detected. It is not proof of non-regression, neutrality or a gain, and it merges nothing: adoption stays a separate decision. FAIL: evidence of harm at that threshold, and the change is held until the owner decides. No valid result: see the void rule |
 | Evaluator | `EvalType=NNUE`, `StrictNnue=true`, `empyrean-1.nnue`, network UUID `vex-own-1`, SHA-256 `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748`, on both sides |
 | Setting | 5+0.05, concurrency 6, one thread, Hash 16, native Windows |
 | Openings | `noob_3moves.epd`, SHA-256 `2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347`, random order, seed `20261241`. No ref of the repository and no run folder beside it on the development computer uses the seed. The run folders of the match host are searched before launch |
-| Jars (SHA-256) | NEW `a38f97f2fb878bc0f409e050879e112c94600b99eb0cef2ac1d8de65492abfaf`, OLD `bb64287f2a15d57c600b44ddfabd75a3cb8b7b4f941abd796005a628bfe37390`. Built by the lab job with Temurin 21, reproducible. Bench at depth 13 on both: 4,387,839 nodes with Classical and 4,660,948 with Empyrean I |
+| Jars (SHA-256) | NEW `072f608dc1fda7ddff8ef48bbd360d581ebff4d75bf7a39a7fadb3cd6468c7e1`, OLD `f10fd431072e3aa9ae97928fa49f9b969ddcbf151e3f41fa9f4dd1e00fc6f6b1`. Built twice each from clean source trees with Ubuntu OpenJDK 21.0.13, identical. The two jars differ only in classes that #591 changes. Fixed depth 13 on the 31 bench positions, on both: 4,598,870 nodes with Classical and 4,210,493 with Empyrean I |
 | Host | exclusive reservation, no other match, mean CPU at most 15 percent and at least 8,192 MiB available at the start, memory recorded during the match |
 | Prediction | an estimate that cannot be told from 0 |
 | Void when | the validator does not report `COMPLETE_CAP`, a hash differs from this table or from the prepared record, one side loses more than 5 games on time, or another match, build or engine job runs on the host during it |
 | A void screen | has no result, whatever its score: no verdict is read from it and none of its games is counted. It is repeated only with the owner's word, from the first game, under this same registration |
-| Before it | the owner's approval. Develop still at `22735a51`, otherwise both jars are rebuilt and this table is updated first |
+| Before it | the owner's approval. Develop still at `a417664c`, otherwise both jars are rebuilt and this table is updated first. The native time to depth gate passes on these two jars, as the gate of the superseded pins does not carry over. The preflight checks of the commands below pass |
 
 **Error rates of the pass rule**, from the normal approximation. The chance to FAIL by the true difference in Elo, for a standard error of 5.6 (and of 6.2, the figure of earlier screens):
 
@@ -347,16 +399,37 @@ The change refines an accepted one (#383) and the expected effect is small, so k
 |---|---|---|---|---|---|---|---|---|
 | Chance of FAIL, percent | 0.6 (1.1) | 2.3 (3.5) | 5.0 (6.9) | 13 (16) | 23 (25) | 56 (55) | 85 (83) | 97 (96) |
 
-**What this screen can and cannot show for a change this rare.** The rule decides about 0.55 moves in 100 (study), 0.60 in the real clock check, so about one move in three games for each engine, and most games never meet it. The screen can find a large loss, about 10 Elo half of the time and 15 Elo 85 times in 100, for example one caused by a fault or by adjudication on a printed bound (the resign and draw rules read a bound as a score). It cannot confirm the expected gain: telling +5 Elo from zero with 80 percent power at a one sided 5 percent level takes about 15,500 games, and +2 Elo about 97,000. With one changed move in three games a gain of more than a few Elo is unlikely (judgement, not a measurement). Whether the study's evidence is enough to adopt the rule on top of a PASS is the owner's decision.
+**What this screen can and cannot show for a change this rare.** On the old baselines the rule decided about 0.55 moves in 100 (study) and 0.60 in the real clock check, so about one move in three games for each engine, and most games never met it. Neither figure was measured again on develop `a417664c`. The screen can find a large loss, about 10 Elo half of the time and 15 Elo 85 times in 100, for example one caused by a fault. Adjudication on the printed bound is not expected to cause one: in the resignation rule it can only favour NEW ([below](#adjudication-and-the-printed-bound)). It cannot confirm the expected gain: telling +5 Elo from zero with 80 percent power at a one sided 5 percent level takes about 15,500 games, and +2 Elo about 97,000. With one changed move in three games a gain of more than a few Elo is unlikely (judgement, not a measurement). Whether the study's evidence is enough to adopt the rule on top of a PASS is the owner's decision.
+
+### Adjudication and the printed bound
+
+What Cute Chess 1.5.1 does, read in its source at tag `v1.5.1`:
+
+- `uciengine.cpp` reads `score cp N lowerbound` as the exact score N, because it steps over the token after the number. A bound placed before `cp` would make it drop the whole score. Vex prints it after the number.
+- Resignation (`gameadjudicator.cpp`): the side that just moved loses when its last 5 moves were all at -400 or lower. With `twosided=true` the last 5 moves of the other side must also all be at +400 or higher. The default is `false`.
+- Draw: from move 40, 16 plies in a row within 10 cp of zero, one counter for both sides, reset by a capture or a pawn move. It needs both engines by construction and has no option.
+
+Which way the bound can push. By construction the bound is at least 25 cp above the score of the last completed depth, and the rule does not act where the cut pass has scored a move above the bound. So the printed score is never below the one develop prints at the same cut. In resignation it can therefore postpone a loss of NEW, and it can supply some of NEW's five confirming scores for a win that OLD already calls lost. The bound alone cannot bring a resignation on NEW. Both effects favour NEW, so they lean the screen toward PASS and not toward FAIL. A draw can be postponed or brought forward.
+
+How often it can matter, against develop's score at the same cut. These are cuts at the budgets of the study and no rate per game.
+
+| Replay | Changed cuts | Bound above / equal to develop's score | Median difference | Crosses -400 / +400 | Leaves / enters the draw band |
+|---|---|---|---|---|---|
+| Develop `ae50e6bc`, superseded baseline | 651 | 651 / 0 | +33 cp | 14 / 11 | 72 / 37 |
+| Develop `a417664c` | 237 | 236 / 1 | +50 cp | 5 / 6 | 27 / 13 |
+
+The effect on a 2,000 game result is expected to be far below the standard error (judgement from these counts, not a measurement).
+
+What the two sided rule changes for length. In the #584 screen (one sided, same network, book and time control) 1,038 of 2,000 games ended by resignation, and by replaying its PGN comments through the rule, the two sided form would not have fired at the same ply in 349 of them. Those games run longer. The #588 match, with both sides judging, still ran at about 1,520 games an hour (4,082 games in 2 h 41 min), as the #584 screen did (2,000 games in 1 h 19 min), so the screen takes about 80 minutes.
 
 The commands follow those of the mate verification record, with the network identity that `nnue_preflight` requires added. `$Q` is the absolute path of a new run folder on the match host that holds both jars and the network. The commands run from the repository root, with `JAVA` or `JAVA_HOME` and `CUTECHESS` set.
 
 ```powershell
 if (Test-Path "$Q\match.pgn") { throw 'Cute Chess appends to an old PGN. Use a new run folder' }
-$common = @('--new', "$Q\fail-high.jar", '--old', "$Q\develop-22735a51.jar", '--games', '2000', '--seed', '20261241',
+$common = @('--new', "$Q\fail-high.jar", '--old', "$Q\develop-a417664c.jar", '--games', '2000', '--seed', '20261241',
   '--tc', '5+0.05', '--concurrency', '6', '--engine-threads', '1',
   '--openings-file', 'tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/noob_3moves.epd', '--opening-order', 'random',
-  '--log-path', "$Q\match.log", '--pgn-path', "$Q\match.pgn")
+  '--log-path', "$Q\match.log", '--pgn-path', "$Q\match.pgn", '--resign-twosided')
 foreach ($o in 'Hash=16','PawnHashSize=1',"EvalFile=$Q\empyrean-1.nnue",'EvalType=NNUE','StrictNnue=true','MultiPV=1','Contempt=0','OwnBook=false','SyzygyOnline=false') { $common += '--new-option', $o, '--old-option', $o }
 foreach ($side in 'new','old') { $common += "--$side-nnue-uuid", 'vex-own-1', "--$side-nnue-sha256", '490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748' }
 
@@ -366,8 +439,14 @@ if ($LASTEXITCODE) { throw 'prepare failed' }
 $p = Get-Content "$Q\prepared.json" -Raw | ConvertFrom-Json
 if ($p.opening_book.sha256 -ne '2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347') { throw 'wrong book' }
 if ((Get-FileHash "$Q\empyrean-1.nnue").Hash -ne '490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748') { throw 'wrong network' }
-# Compare $p.engines.new.sha256 and $p.engines.old.sha256 with the hashes of the launch note
-(Get-Content "$Q\arguments.json" -Raw | ConvertFrom-Json).Arguments -join ' '   # read it: NEW first, no -sprt, -games 2000, same options
+if ($p.engines.new.sha256 -ne '072f608dc1fda7ddff8ef48bbd360d581ebff4d75bf7a39a7fadb3cd6468c7e1') { throw 'wrong NEW jar' }
+if ($p.engines.old.sha256 -ne 'f10fd431072e3aa9ae97928fa49f9b969ddcbf151e3f41fa9f4dd1e00fc6f6b1') { throw 'wrong OLD jar' }
+if ($p.cutechess.sha256 -ne '8889f9582dc688c567704cf083f6025baf77f791cde903698c70b3420caf5d7e') { throw 'wrong Cute Chess' }
+$a = (Get-Content "$Q\arguments.json" -Raw | ConvertFrom-Json).Arguments
+$i = [array]::IndexOf($a, '-resign')
+if (($a[$i..($i + 3)] -join ' ') -ne '-resign movecount=5 score=400 twosided=true') { throw 'resignation is not two sided' }
+if ($a -contains '-sprt') { throw 'a screen has no -sprt group' }
+$a -join ' '   # read it: NEW first, no -sprt, -games 2000, twosided=true, same options
 ```
 
 Only after the approval of the match, in the same session:
@@ -392,6 +471,8 @@ $verdict = if ($elo -lt -9.2) { 'FAIL' } else { 'PASS' }
 # The script's own threshold and verdict lines use the standard error of this run and are left out of the record
 & { $screen -notmatch '^(threshold|verdict) '; "time losses NEW $lossNew, OLD $lossOld"; 'registered threshold -9.2'; "verdict $verdict" } | Tee-Object "$Q\verdict.txt"
 ```
+
+**Dry path (2026-12-28).** The PowerShell lines were not executed, because the container has no PowerShell. A bash translation of the prepare block ran `tools/fixed_count_match.py --prepare-only` with these two jars, the registered network and book and a stub in place of Cute Chess. The network preflight passed on both sides. The prepared record has `resign_twosided` true, 2,000 games, seed 20261241 and the two jar hashes of the table, and the arguments hold `-resign movecount=5 score=400 twosided=true`, `-draw movenumber=40 movecount=8 score=10` and no `-sprt`. The same call without `--resign-twosided` is refused against the prepared manifest and against the prepared record. The stub was never asked to play, and no game was started. The comparison of the Cute Chess hash needs the real program on the match host.
 
 ## Independent review
 
@@ -422,4 +503,4 @@ A second read only review covered the changes made after the first (`3141f114`, 
 
 ## Not measured
 
-Playing strength, the effect on adjudication, timing beyond the gate above, more than one thread, and pondering. Whether the changed moves on a real clock are the better ones was not measured either: the study and the replay cut by node budget. The scripts that made the tables are in the data folder and read logs and folders that are kept outside the repository.
+Playing strength, the effect on adjudication, timing beyond the gate above, more than one thread, and pondering. On develop `a417664c` also not: how often the rule acts, whether its moves are the better ones, its behaviour over UCI on a real clock and the known mates. Whether the changed moves on a real clock are the better ones was not measured either: the study and the replay cut by node budget. The scripts that made the tables are in the data folder and read logs and folders that are kept outside the repository.

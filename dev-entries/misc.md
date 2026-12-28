@@ -923,3 +923,28 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Broke / Fixed:** nothing.
 
 **Measurements:** Classical 527 wins, 487 losses and 636 draws in 1,650 games, log likelihood ratio 2.99, +8.4 Elo (-4.7 to 21.6), no game lost on time, 1 of 124 host samples disturbed. Integrated build: key off gives develop's lines on 31 of 31 bench positions with both evaluators, and all 1,070 screen positions equal the match build.
+
+### [2026-12-28] The fail high answer taken onto the develop with #588, screen registered again with two sided resignation (#591, #356)
+
+**Built:** a new branch, `feat/answer-after-fail-high-a417664c`, from the head of #591 (`1b5667f0`) with develop `a417664c` merged in. No engine code of #591 or of #588 was changed, and the branch of #591 stays as it is. The cut pins of `FailHighAnswerTest` were recaptured, one test was added, both screen jars were built again and the registration was updated. No match was played.
+
+**Decisions Made:**
+
+- **Requalify what the new baseline can change.** #588 changes trees below the root, so the suites, the key off and no clock equalities, the replay of the 1,858 cut points, the pinned cases and the jars were done again. The study, the Stockfish grades, the real clock runs, the UCI behaviour check and the known mates were not, and the record says which baseline each belongs to.
+- **The two rules meet only through scores.** No root move is pruned and neither rule reads the other's state. A root fail high can now rest on more skipped replies than before, so the bound is somewhat more selective.
+- **The replay is checked by a second reading.** A copy of develop with a root logger and without the rule says what the rule should answer at each cut. The candidate equals it on all 1,858.
+- **Eight cuts recaptured, no assertion changed.** Late quiet pruning changed the trees they are pinned to. Two of them had no fail high left, and the test of one still passed, so a test that passes on a recorded cut after a tree change does not show that the cut still tests its case.
+- **Resignation judged by both sides** (`--resign-twosided`). The candidate prints a lower bound that Cute Chess 1.5.1 records as an exact score. With `twosided=true` no game ends by resignation on one engine's numbers. `tools/fixed_count_match.py` already had the flag, and the match of #588 used the same setting. Draw adjudication already needs both engines and is unchanged.
+- **The threshold stays -9.2.** The standard error of 5.6 behind it is from a one sided screen. The 2,040 complete pairs of the #588 match, judged by both sides, give 5.66 for 1,000 pairs.
+- **The stop that meets an expired clock now has a test.** It documents what the code does. Which reading is meant is still undecided.
+
+**Broke / Fixed:** on the merged tree 7 of the 29 tests of `FailHighAnswerTest` failed, all on pinned cuts. A sentence of the registration that named adjudication on a printed bound as a possible cause of a large loss was wrong in direction: the bound can only favour the candidate in the resignation rule.
+
+**Measurements:** Linux container with shared cores, no timing.
+
+- Fixed depth 13 on the 31 bench positions: develop, the candidate, the key off and an unreachable clock give the same lines, at 4,598,870 nodes with Classical and 4,210,493 with Empyrean I.
+- Replay: key off and no clock equal develop on all 1,858. With the clock set 237 differ, all marked bounds with another move, against 651 on develop `ae50e6bc`.
+- Suites: engine-core 1,108 (6 skipped), engine-uci 205 (11 skipped), chess-engine-api 46, engine-tuner 210 (1 skipped), `search-regression` 3, no failure.
+- Jars, built twice each and identical: NEW `072f608dc1fda7ddff8ef48bbd360d581ebff4d75bf7a39a7fadb3cd6468c7e1`, OLD `f10fd431072e3aa9ae97928fa49f9b969ddcbf151e3f41fa9f4dd1e00fc6f6b1`.
+- Dry path: `--prepare-only` with a stub Cute Chess passes the network preflight on both sides and writes two sided resignation. The call without the flag is refused. No game was started.
+- Pending: the native time to depth gate on the new jars, external independent verification (Gemini Helium) of the merged engine code and the registration, and the owner's approval of the match.
