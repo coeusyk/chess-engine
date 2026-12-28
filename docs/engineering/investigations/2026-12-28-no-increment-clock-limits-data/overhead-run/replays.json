@@ -1,0 +1,1098 @@
+{
+ "Classical": [
+  {
+   "control": "10+0",
+   "replay": 0,
+   "game": 126,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    199,
+    210
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 6,
+   "game": 1042,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    233,
+    220
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 12,
+   "game": 1578,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    142,
+    122
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 18,
+   "game": 540,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    275,
+    263
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 0,
+   "game": 126,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    309,
+    304
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 6,
+   "game": 1042,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    287,
+    267
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 12,
+   "game": 1578,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    240,
+    213
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 1,
+   "game": 354,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    180,
+    170
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 7,
+   "game": 1105,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    240,
+    230
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 13,
+   "game": 1881,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    263,
+    269
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 19,
+   "game": 543,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    243,
+    234
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 1,
+   "game": 354,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    288,
+    292
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 7,
+   "game": 1105,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    291,
+    282
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 13,
+   "game": 1881,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    340,
+    337
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 2,
+   "game": 466,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    175,
+    194
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 8,
+   "game": 1114,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    251,
+    261
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 14,
+   "game": 1999,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    250,
+    254
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 20,
+   "game": 614,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    188,
+    177
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 2,
+   "game": 466,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    267,
+    272
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 8,
+   "game": 1114,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    310,
+    300
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 14,
+   "game": 1999,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    316,
+    314
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 3,
+   "game": 540,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    208,
+    181
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 9,
+   "game": 1291,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    251,
+    254
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 15,
+   "game": 126,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    261,
+    262
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 21,
+   "game": 1042,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    229,
+    234
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 3,
+   "game": 540,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    296,
+    296
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 9,
+   "game": 1291,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    306,
+    303
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 15,
+   "game": 126,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    317,
+    333
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 4,
+   "game": 543,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    191,
+    203
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 10,
+   "game": 1526,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    276,
+    286
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 16,
+   "game": 354,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    251,
+    241
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 22,
+   "game": 1105,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    235,
+    235
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 4,
+   "game": 543,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    280,
+    280
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 10,
+   "game": 1526,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    329,
+    329
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 16,
+   "game": 354,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    326,
+    312
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 5,
+   "game": 614,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    159,
+    128
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 11,
+   "game": 1541,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    213,
+    223
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 17,
+   "game": 466,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    235,
+    236
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 23,
+   "game": 1114,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    286,
+    289
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 5,
+   "game": 614,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    291,
+    265
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 11,
+   "game": 1541,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    271,
+    276
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 17,
+   "game": 466,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    308,
+    308
+   ]
+  }
+ ],
+ "Empyrean I": [
+  {
+   "control": "10+0",
+   "replay": 0,
+   "game": 126,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    203,
+    190
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 6,
+   "game": 1042,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    189,
+    202
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 12,
+   "game": 1578,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    139,
+    126
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 18,
+   "game": 540,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    251,
+    247
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 0,
+   "game": 126,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    302,
+    287
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 6,
+   "game": 1042,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    266,
+    265
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 12,
+   "game": 1578,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    196,
+    181
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 1,
+   "game": 354,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    173,
+    175
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 7,
+   "game": 1105,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    226,
+    227
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 13,
+   "game": 1881,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    256,
+    268
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 19,
+   "game": 543,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    249,
+    240
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 1,
+   "game": 354,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    289,
+    283
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 7,
+   "game": 1105,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    266,
+    278
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 13,
+   "game": 1881,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    294,
+    312
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 2,
+   "game": 466,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    172,
+    162
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 8,
+   "game": 1114,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    247,
+    246
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 14,
+   "game": 1999,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    232,
+    228
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 20,
+   "game": 614,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    187,
+    168
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 2,
+   "game": 466,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    263,
+    260
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 8,
+   "game": 1114,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    299,
+    294
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 14,
+   "game": 1999,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    286,
+    284
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 3,
+   "game": 540,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    135,
+    185
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 9,
+   "game": 1291,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    233,
+    229
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 15,
+   "game": 126,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    252,
+    248
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 21,
+   "game": 1042,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    212,
+    209
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 3,
+   "game": 540,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    279,
+    279
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 9,
+   "game": 1291,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    283,
+    293
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 15,
+   "game": 126,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    294,
+    286
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 4,
+   "game": 543,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    166,
+    146
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 10,
+   "game": 1526,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    258,
+    255
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 16,
+   "game": 354,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    241,
+    228
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 22,
+   "game": 1105,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    217,
+    208
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 4,
+   "game": 543,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    283,
+    268
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 10,
+   "game": 1526,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    309,
+    309
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 16,
+   "game": 354,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    284,
+    276
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 5,
+   "game": 614,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    97,
+    92
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 11,
+   "game": 1541,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    232,
+    237
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 17,
+   "game": 466,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    217,
+    222
+   ]
+  },
+  {
+   "control": "10+0",
+   "replay": 23,
+   "game": 1114,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    249,
+    262
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 5,
+   "game": 614,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    236,
+    219
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 11,
+   "game": 1541,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    277,
+    264
+   ]
+  },
+  {
+   "control": "60+0",
+   "replay": 17,
+   "game": 466,
+   "out": [
+    null,
+    null
+   ],
+   "clocks_left": [
+    280,
+    267
+   ]
+  }
+ ]
+}

@@ -722,7 +722,7 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 
 ### [2026-12-28] What a move is charged: archived evidence and a proposed measurement (#601)
 
-**Built:** nothing in the engine. The study of the clock limits has a section "The cost of a move" with an analysis of the two screens of #495 (`screen_charges.py`), a driver for a native timing run (`overhead_driver.py`), its positions and the thresholds of its decision rule. The run has not been made.
+**Built:** nothing in the engine. The study of the clock limits has a section "The cost of a move" with an analysis of the two screens of #495 (`screen_charges.py`), a driver for a native timing run (`overhead_driver.py`), its positions and the thresholds of its decision rule. The run was made later the same day, and its records are in `overhead-run` of the data folder.
 
 **Decisions Made:**
 
@@ -744,3 +744,4 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 
 - Archived native runs (Cute Chess 1.5.1, 5+0.05, six games at a time): 3,620 of 32,565 moves at a 100 ms hard limit were charged 100 ms or more, none above 105 ms. None of 12,151 moves below 160 ms of rebuilt clock was charged 100 ms or more. The estimate of the charge beyond the limit late in a game is 2.8 and 2.9 ms and too low by an unknown amount of up to about 19 ms. The late limits were about 50 ms: in 213 sides the median charge at the usual level of the side is 50 to 59 ms. A first version of the section named 22 to 65 ms from the rebuilt clocks, which are off by tens of ms for some sides. None of 358,616 searched moves lacks a score.
 - The driver was run with a stub engine and with the packaged jar on a Linux cloud container, as a check that it works, in both modes. No time from those runs is recorded. In a replay of one recorded game the limits the engine reported matched the model of #603 in all 281 searched moves.
+- The full run on native Windows (exclusive host lock, six streams, 24,000 searches at fixed clocks and 42 replays for each evaluator): a move at limits of 1/5 ms is charged 2.32 ms on average with both evaluators, the largest 7 ms at fixed clocks. No side ran out of time in 24 replays at 10+0 and 18 at 60+0 with either evaluator. By the rule fixed before the run #603 as it is can pass. The smallest clock left after 200 moves was 92 ms (Empyrean I, 10+0), so there is no room for lag. Criterion 3 of #601 stays open, because it asks for the measurement of #601 with the engine's own moves and with lag. #603 stays unmerged and no criterion changes.

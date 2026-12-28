@@ -1,6 +1,6 @@
 # Clock limits without an increment: what #601 asks and what a rule can give
 
-Date: 2026-12-28. Baseline: develop `a417664c`. Studied: the clock rule of PR #603 at `a75d0587`. Related issue: #601. No engine code is changed by this work and no game was played. No time measured for this work is reported: [The cost of a move](#the-cost-of-a-move) reads times from archived native runs and proposes a measurement that has not been run. Data and scripts: [2026-12-28-no-increment-clock-limits-data](2026-12-28-no-increment-clock-limits-data/).
+Date: 2026-12-28. Baseline: develop `a417664c`. Studied: the clock rule of PR #603 at `a75d0587`. Related issue: #601. No engine code is changed by this work and no game was played. [The cost of a move](#the-cost-of-a-move) reads times from archived native runs, and since later the same day it has the result of a native timing run. Everything else is a model without measured times. Data and scripts: [2026-12-28-no-increment-clock-limits-data](2026-12-28-no-increment-clock-limits-data/).
 
 ## Question and answer
 
@@ -18,7 +18,7 @@ PR #603 corrects the clock limits of a game without an increment and leaves #601
 * With every move at its hard limit, #603 has no margin: 1 ms of cost per move ends 10+0 at move 169, 60+0 at 180 and 180+0 at 187.
 * A reserve can be placed only where the old floors acted. The two tried here last at least as long as #603 in the model, with limits of 1 to 8 ms below 1,200 ms of clock at moves 40 and 100. In the runs with slow polls, 3 ms of cost per move and 10 or 20 ms of lag, they give more answers without a completed depth than #603.
 * Recommendation (a proposal, the decision is the owner's): keep the criteria as they are and leave #601 open.
-* What a warm engine is charged at limits of 1 to 5 ms is not known from any native run. [The cost of a move](#the-cost-of-a-move) proposes a run that would settle it.
+* A warm engine is charged about 2.3 ms a move at limits of 1 to 5 ms on the native host, and no side ran out of time in 42 replays of 200 moves with either evaluator ([result](#result-of-the-native-run-2026-12-28)). By the rule fixed before the run, #603 as it is can pass without lag. The smallest clock left at 10+0 was 92 ms, so there is no room for lag. Criterion 3 itself still needs the measurement of #601.
 
 ## Model and assumptions
 
@@ -353,7 +353,7 @@ So a reserve is compatible with the constraint of the issue, which the statement
 
 ## The cost of a move
 
-Criterion 3 turns on what a move is charged when its limit is a few milliseconds. This section says what archived native runs tell about that and proposes a run that would settle it. The run has not been made.
+Criterion 3 turns on what a move is charged when its limit is a few milliseconds. This section says what archived native runs tell about that and describes a native run and its result.
 
 The charge of a move is the time the clock loses for it. `c` is the part of the charge beyond the limit that applied.
 
@@ -378,7 +378,9 @@ Four other records bear on short limits:
 
 So no native run has timed a warm engine at a limit of 1 to 5 ms, and only the screens had six games running.
 
-### The run (proposed, not run)
+### The run
+
+Written before the run. What it gave is under [Result of the native run](#result-of-the-native-run-2026-12-28).
 
 [overhead_driver.py](2026-12-28-no-increment-clock-limits-data/overhead_driver.py) sends recorded positions to the packaged jar and times each answer from `go` to `bestmove`, in whole milliseconds. No engine move is applied and no game is played. Its positions are the 15 games of 400 plies or more in the Empyrean I screen ([overhead-positions.tsv](2026-12-28-no-increment-clock-limits-data/overhead-positions.tsv)), and each `position` command carries the whole move history. Six streams run at once, each with two engines that take turns (one thread, Hash 16, `ucinewgame` between games), and each engine makes 300 warm-up searches before anything is recorded. Both evaluators are run.
 
@@ -458,6 +460,27 @@ The fallback of #608 is reached when a search ends with no root move scored and 
 
 Existing data: in the two screens all 358,616 searched moves carry a score (the 1,468 moves without one were the only legal move), so the fallback was not reached in them, at late limits of about 50 ms. That is a count for these two matches and not for 5+0.05 in general. The record of PR #608 is where its exposure in all committed games is counted and where a validation workload is proposed. Nothing here replaces it.
 
+### Result of the native run (2026-12-28)
+
+The full run was made once on native Windows 11 (16 logical CPUs, Java 21.0.10, exclusive host lock, 2.3 percent mean CPU before it, at least 6,070 MiB free during it) with the driver as corrected after the review and the jar of #603's engine (`d54b9779018d9655`). A first start stopped before any search, because a data file was missing from the run folder. Records: [`overhead-run`](2026-12-28-no-increment-clock-limits-data/overhead-run).
+
+| | Classical | Empyrean I |
+|---|---|---|
+| `F`, mean charge at limits of 1/5 ms (14,972 answers, standard error over games) | 2.32 ms (0.07) | 2.32 ms (0.08) |
+| `F1`, mean charge at limits of 1/1 ms (2,999 answers) | 2.27 ms (0.07) | 2.25 ms (0.07) |
+| largest charge at these limits, fixed clocks | 6 ms | 7 ms |
+| `c`, beyond a hard limit of 100 ms (189 and 228 answers) | 1.57 ms, none above 5 | 1.62 ms, none above 5 |
+| `F` with which #603 plays 200 moves, hard use and soft use | 3.8 and 4.6 ms | 3.8 and 4.5 ms |
+| falling clocks, sides out of time: 10+0 and 60+0 | 0 of 24 and 0 of 18 replays | 0 of 24 and 0 of 18 replays |
+| smallest clock left after 200 moves: 10+0 and 60+0 | 122 and 213 ms | 92 and 181 ms |
+| **Outcome of the rule** | **#603 as it is can pass** | **#603 as it is can pass** |
+
+- **A move at the shortest limits costs about 2.3 ms.** That is below even the hard use value of 3.8 ms, and below the 3 ms or so that the simulated games of #603 paid on another host. Most of it is outside the engine's own time: 1.7 of 2.2 ms with up to 399 plies of history and 2.5 of 2.9 ms with more. That part contains the replay of the history by the `position` command.
+- **There is no room for lag.** After 200 moves at 10+0 the smallest clock left was 92 ms. A side spends about half of such a game at the shortest limits, so 1 ms more a move there would use up most of what is left. The tables above say the same: with 10 ms of lag no limit helps at 10+0.
+- **Criterion 3 of #601 stays open.** It asks for the measurement of #601 with the engine's own moves and with lag. The run says that the cost of a move on this host is no reason to expect it to fail without lag. #603 is not merged on this result, and no criterion changes.
+- **What it gives for #608.** At limits of 1/5 ms, one of 15,977 answers on falling clocks had no scored root move (Empyrean I, 300 ms on the clock), and none of the 29,944 at fixed clocks. At a clock of 33 ms, where the hard limit is 1 ms, 135 (Classical) and 428 (Empyrean I) of 2,999 had none. So without an increment and with #603 the fallback is reached mostly when the clock is almost gone. No replay reached such a clock.
+- The figures belong to this host, six streams and this jar. The driver is not Cute Chess, and the replays use the moves of recorded games.
+
 ## Two derivations, compared
 
 The model and the answers about the criteria were derived twice, the second time without sight of the first. Both matched the compiled rule, and both counted the same polls for depth 1 on all 31 bench positions. The differences were settled by exact calculation:
@@ -473,8 +496,8 @@ The first derivation also had a model of typical use (a move takes 1.25 times it
 
 ## Not verified
 
-* No game was played, and no time measured for this work is reported. No native run has timed a warm engine at a limit of a few milliseconds, and the lag is a constant.
-* The run of [The cost of a move](#the-cost-of-a-move) has not been made. Its driver was checked with a stub engine and with the packaged jar on a Linux cloud container, which is not a qualified host.
+* No game was played, and in the model the lag is a constant.
+* The native run replays recorded games. The measurement of #601, with the engine's own moves and with lag, was not repeated on the native host.
 * The pull request's game counts and answer counts were not repeated. Their driver was missing when this was written and has since been found ([no_increment.py](2026-12-28-no-increment-clock-limits-data/no_increment.py)).
 * The bench node counts of criterion 4 were not repeated.
 * The reserves exist only in the model. Neither their strength nor their behaviour in the engine is known. The stability scale, which changes soft limits during a search, is not modelled in the tables. The bound of the decision rule for "no rule can" allows for its lowest value.

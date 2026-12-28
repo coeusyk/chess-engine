@@ -1,0 +1,58 @@
+host: Windows 11, AMD64, 16 logical CPUs, python 3.13.8
+java: openjdk version "21.0.10" 2026-01-20 LTS
+jar sha256 d54b9779018d96556c785a71119301f9159c7da547be8c13a8e74c2786d8ad39
+positions sha256 ac3a745a48037f34543370b556aa3a45e1793b6bc47c36242cc601eaa254c84e
+streams 6, part A searches per clock 3000, seed 1
+driver with a stub engine, 2000 searches, ms: median 0.017, p99 0.026, max 0.065
+
+== Classical (528 s)
+Part A. Charge in ms by clock. Limits as the engine reported them.
+clock inc soft hard     n  mean   p50   p99   max  >hard+50  forced  no depth  unscored
+  600   0   10   10  2991  10.5    11    13    15         0       9         0         0
+  450   0    1    5  2989   2.3     2     4     6         0      11         0         0
+  300   0    1    5  2995   2.3     2     5     6         0       5         0         0
+  150   0    1    5  2997   2.3     2     4     6         0       3         0         0
+   80   0    1    5  2993   2.3     2     4     6         0       7         0         0
+   40   0    1    5  2998   2.3     2     4     6         0       2         0         0
+   33   0    1    1  2999   2.3     2     4     6         0       1       156       135
+  400  50   50  100  2996  57.8    52   102   105         0       4         0         0
+F, mean charge at 1/5 ms limits: 2.32 ms, standard error over games 0.07, over 14972 moves
+F1, mean charge at 1/1 ms limits: 2.27 ms, standard error over games 0.07, over 2999 moves
+  at 1/5 ms limits after 160 to 399 plies of history: 2.17 ms over 11812 moves, of which outside the engine's own time 1.69
+  at 1/5 ms limits after 400 and more plies of history: 2.88 ms over 3160 moves, of which outside the engine's own time 2.47
+c, mean charge beyond the hard limit of 100 ms (control answers that reached it): 1.57 ms over 189 moves, of which 0 were more than 5 ms beyond (Cute Chess in the archived screens: 0 of 3,620)
+largest F with which #603 plays 200 moves at 10+0 and 60+0: 3.8 ms if moves above the floors use their hard limit, 4.6 ms if they use their soft limit
+Part B. Both clocks kept, no increment. Answers with more than one legal move, by clock before them:
+  below 40 ms        0 answers, mean charge   0.0 ms, no depth completed 0, unscored 0
+  40 to 600 ms    9808 answers, mean charge   2.9 ms, no depth completed 0, unscored 0
+  above 600 ms    6940 answers, mean charge 373.2 ms, no depth completed 0, unscored 0
+  10+0: a side ran out in 0 of 24 replays; (move, clock, charge) []
+  60+0: a side ran out in 0 of 18 replays; (move, clock, charge) []
+VERDICT: #603 as it is can pass, because F is 4.6 ms or less and no side ran out in any replay.
+This is not criterion 3 of #601, which needs the measurement of #601 again, with lag. One side that runs out in one replay decides against #603, also when a stall of the host caused it.
+
+== Empyrean I (528 s)
+Part A. Charge in ms by clock. Limits as the engine reported them.
+clock inc soft hard     n  mean   p50   p99   max  >hard+50  forced  no depth  unscored
+  600   0   10   10  2991  10.5    11    13    15         0       9         0         0
+  450   0    1    5  2989   2.3     2     5     7         0      11         0         0
+  300   0    1    5  2995   2.3     2     5     6         0       5         0         0
+  150   0    1    5  2997   2.3     2     5     6         0       3         0         0
+   80   0    1    5  2993   2.3     2     5     6         0       7         0         0
+   40   0    1    5  2998   2.3     2     5     6         0       2         0         0
+   33   0    1    1  2999   2.2     2     5     6         0       1       469       428
+  400  50   50  100  2996  58.1    52   103   105         0       4         0         0
+F, mean charge at 1/5 ms limits: 2.32 ms, standard error over games 0.08, over 14972 moves
+F1, mean charge at 1/1 ms limits: 2.25 ms, standard error over games 0.07, over 2999 moves
+  at 1/5 ms limits after 160 to 399 plies of history: 2.16 ms over 11812 moves, of which outside the engine's own time 1.66
+  at 1/5 ms limits after 400 and more plies of history: 2.91 ms over 3160 moves, of which outside the engine's own time 2.47
+c, mean charge beyond the hard limit of 100 ms (control answers that reached it): 1.62 ms over 228 moves, of which 0 were more than 5 ms beyond (Cute Chess in the archived screens: 0 of 3,620)
+largest F with which #603 plays 200 moves at 10+0 and 60+0: 3.8 ms if moves above the floors use their hard limit, 4.5 ms if they use their soft limit
+Part B. Both clocks kept, no increment. Answers with more than one legal move, by clock before them:
+  below 40 ms        0 answers, mean charge   0.0 ms, no depth completed 0, unscored 0
+  40 to 600 ms    9958 answers, mean charge   3.0 ms, no depth completed 1, unscored 1
+  above 600 ms    6790 answers, mean charge 381.4 ms, no depth completed 0, unscored 0
+  10+0: a side ran out in 0 of 24 replays; (move, clock, charge) []
+  60+0: a side ran out in 0 of 18 replays; (move, clock, charge) []
+VERDICT: #603 as it is can pass, because F is 4.5 ms or less and no side ran out in any replay.
+This is not criterion 3 of #601, which needs the measurement of #601 again, with lag. One side that runs out in one replay decides against #603, also when a stall of the host caused it.
