@@ -821,3 +821,21 @@ The record is `docs/engineering/investigations/2026-12-28-mate-distance-bounds.m
 **Broke / Fixed:** nothing on develop. The old comparison passed there.
 
 **Measurements:** on `a417664c`, table move that mates against one that does not: 2 and 3 interior nodes, 20 quiescence nodes each, so 22 against 23. With a mutant that drops the table move when the stored score is in the mate range the counts are equal, 3 and 3 interior, 26 and 26 in total, and both forms of the assertion fail.
+
+### [2026-12-28] The mate distance bounds carried onto develop `a417664c` (#533, #401)
+
+**Built:** `feat/mate-distance-bounds-a417664c` merges the candidate of #598 (`79987505`) with develop `a417664c` and with the branch of the table move ordering test. #598 is unchanged. No rule of the candidate or of #588 was altered.
+
+**Decisions Made:**
+
+- **The two move skipping rules do not meet.** The move bound needs `alpha` at 99,870 or more and late quiet pruning stops at 99,616, so no node has both, and `alpha` does not fall within a node. The record has the paths through the floor, the mate verification and `moveIndex` with line numbers.
+- **The production switches are back in the three recorded node drivers.** Only one of 265 nodes is closed by the bounds. It is named, and two of the drivers run it with them off.
+- **The interrupted driver does not get that node.** It was never one of the sampled nodes, and its assertion on the correction history fails for it on `a417664c` without the change. Leaving it out of the list shifts the sample, which now gives 113 stops inside a verification where the full list gives 49 and the threshold is 50.
+- **The reason recorded for the 49 stops was incomplete.** The count ranges from 49 to 331 over the eight ways to take every eighth node with the bounds on.
+- **A row for the other side of the correction history rule.** The guard widened to every mate value passed every targeted test. A mate found inside the window, by the side that mates or is mated, must now be learned.
+- **The registered longer mate clause stays recorded as not met.** A count from the old baseline shows that develop reports 37 of the 48 newly found longer mates long as well when it is given a larger budget. That describes the positions and does not change the status.
+- **Classification: search improvement.** No violation on develop that the change repairs has been reproduced, so it needs matches before a merge.
+
+**Broke / Fixed:** nothing in the engine.
+
+**Measurements:** on `a417664c`, `engine-core` 1,100 tests and `engine-uci` 203 pass. The key off gives develop's lines on 71 of 71 positions with each evaluator, 31 of 31 of the bench at depth 13. Positions without a mate window are identical with the key on, 56 of 56 and 49 of 49. Twenty mutants each fail a test. The known mate figures on this baseline are pending from the lab run, and the native time to depth of the old build does not carry over.

@@ -2,6 +2,8 @@
 
 Date: 2026-12-28. Candidate for #533 and #401, draft pull request #598. Develop `22735a51`. No match was played, and nothing here is a strength or speed claim. Apart from the native time to depth gate below, every number of Vex is a move, score, line or call count of one thread at a fixed depth or call limit, with a new game before each position. The one exception is the reference check of the three mates reported shorter than the mate file, where Stockfish 17.1 ran with 4 threads for 20 seconds. A call is one entry into alpha-beta or quiescence.
 
+The candidate was later carried onto develop `a417664c`. Everything up to "Reproduction" was measured against `22735a51`. The section "On develop a417664c" at the end says what was repeated, what is pending and what does not carry over.
+
 ## Question
 
 A study of the cost of mate search (branch `lab/c1-mate-cost`) found that once a mate score is in the window every static pruning is off, and nothing limits a line by the mate already in hand. Can two rules that follow from the rules of chess remove that cost without changing what the search concludes elsewhere?
@@ -108,7 +110,7 @@ Outcome: the rule passes and the move bound stays. The earlier run gave the same
 | Held out, Classical | 15 of 342 (4.39) | 25 of 455 (5.49) | 13, 15 of 342 |
 | Held out, Empyrean I | 15 of 373 (4.02) | 26 of 454 (5.73) | 17, 15 of 372 |
 
-The clause fails as written. The excess comes from the mates develop does not report at all, of which 7 to 11 percent are reported longer than the file. On the same positions the two searches differ by at most two. Whether the clause should compare equal positions is for the owner, it is not changed here.
+The clause fails as written. The excess comes from the mates develop does not report at all, of which 7 to 11 percent are reported longer than the file. On the same positions the two searches differ by at most two. Whether the clause should compare equal positions is for the owner, it is not changed here. A later count of what develop reports for those newly found mates with a larger budget is under "Longer mates: who else reports them long" below. It does not change the status of the clause.
 
 ### Parity, bench31 at depth 13 and middle40 at depth 12
 
@@ -227,8 +229,8 @@ The table above is the run before the review below. The review showed further mu
 | `SearchSwitchesTest` | the pinned key list has sixteen keys | new key |
 | `SearchSwitchEffectTest` | the new key runs on the position of the mate verification | the bounds act only where a window holds a mate score |
 | `SearchSwitchExclusivityTest` | an observable for the new key | every key needs one |
-| `MateTtRepetitionRegressionTest` | the ordering comparison counts interior and quiescence nodes, not interior nodes alone | the node bound cuts off at the mating move in both orders, which then have the same number of interior nodes |
-| `UnprovenMateScoreTest`, three tests that drive recorded nodes | run with the mate distance bounds off, assertions unchanged | one recorded node holds the window -99991 to -99990 at ply 12, below the lowest score of that ply (-99988), so the node bound answers it with no move searched. Fewer entries also leave 49 stop points inside a verification |
+| `MateTtRepetitionRegressionTest` | the ordering comparison counts interior and quiescence nodes, not interior nodes alone (on `a417664c` this comes from its own branch) | the node bound cuts off at the mating move in both orders, which then have the same number of interior nodes |
+| `UnprovenMateScoreTest`, three tests that drive recorded nodes | run with the mate distance bounds off, assertions unchanged (replaced on `a417664c`, see below) | one recorded node holds the window -99991 to -99990 at ply 12, below the lowest score of that ply (-99988), so the node bound answers it with no move searched. The third test also counted 49 stop points inside a verification where it asks for 50. That is a count for the nodes it samples and not for this node, see below |
 | `UnprovenMateScoreTest`, `aNodeWithEveryMoveSkippedMustNotReturnAMatedAlpha` and `singularExtensionMustNotFindAStoredMateThatDoesNotExist` | run with the mate distance bounds off, assertions unchanged | both passed on this branch with the mate verification removed, so they guarded nothing: the recorded window of the first lies below the lowest score of its ply, so the node bound answers that node with no move searched, and the second search no longer stores the false entry. With the bounds off the tree is develop's, where both fail without the verification |
 
 The plan expected `UnprovenMateScoreTest` unchanged. The recorded claim of that node (mated at ply 9, seen from ply 12) cannot arise with the node bound. The mutant that removes the verification shows that the class still guards it.
@@ -278,9 +280,91 @@ No line of engine code changed after the reviewed commit.
 - The longer-mate clause of C4.
 - Strength. The tree changes wherever a window holds a mate score (11 of 16 and 14 of 20 such positions), so this is a change of the search tree under the project's rules. A match needs its own approval.
 - The time per call of the move bound on its own. The native session measured both bounds together.
-- Whether the change counts as an improvement or a correction.
+- Whether the change counts as an improvement or a correction. The proposed class and its reasons are under "Classification" below, and the owner decides.
 - Whether the mating-threat leaf extension should stay, which the diagnostic arm does not settle.
 
 ## Reproduction
 
 The data folder `2026-12-28-mate-distance-bounds-data/` holds the printed summary, one table per set (`screen.tsv`, `heldout.tsv`), the after-mate and named positions (`after.tsv`), the scripts and `SHA256SUMS`. The scripts run from the `lab/` folder of branch `lab/mate-distance`, where a push to the branch starts the run: `build.sh` builds develop and the candidate commit, `patch.py` cuts out the move bound or the leaf extension for an arm, `instrument.py` adds the counts, `run.sh` and `measure.py` search, `aggregate.py` joins the shards and `mutants.py` runs the mutants. Raw rows are in the artifacts of run 52176355539 for 14 days. Call counts, moves and lines do not depend on the clock. The caps of the after-mate searches (90 seconds) do.
+
+## On develop a417664c (2026-12-28)
+
+Develop `a417664c` contains late quiet pruning on the static value (#588), which acts in the same move loop. The candidate of pull request #598 (`79987505`) was merged with it on a second branch, `feat/mate-distance-bounds-a417664c`, and #598 is unchanged. The engine code measured here is that of `3d0eee60`. The merge had conflicts where both changes added a switch, a field, a key list entry and a dev entry, and both sides are kept. Neither rule was altered.
+
+### Where the two rules meet
+
+Line numbers are of `Searcher.java` at `3d0eee60`. The question was whether a move skipped by late quiet pruning (`canPruneLateQuietOnStatic`) can meet the move bound, the floor of a fail low, the mate verification of #584 or `moveIndex` in a way neither change covered. Read from the code, it cannot.
+
+| Meeting point | Why |
+|---|---|
+| Move bound (line 1710) | It runs first in the loop, while `alpha >= MATE_SCORE - ply - 3`, which is at least 99,870. Late quiet pruning (line 1776) returns false once the absolute value of `alpha` reaches `TB_WIN_SCORE - MAX_PLY` = 99,616 (lines 69 and 2161). Both can never hold, and `alpha` never falls within a node |
+| Floor of a fail low (lines 1978 to 1980) | It needs `alphaOrig` at or above the same threshold, so `alpha` was there from the first move and late quiet pruning skipped nothing at that node |
+| Mate verification (lines 1696 and 2191 to 2194) | Late quiet skips are not counted in `skippedCount`. They happen only after a searched move scored above the mated range (line 2161), so the node cannot claim to be mated afterwards. During the verification pass the best score is still a mated one, and the rule returns false |
+| `moveIndex` (lines 1711 and 2233) | Moves skipped by the move bound advance it, and late quiet pruning reads it. Once the move bound is active late quiet pruning is off for the rest of the node, so it never reads an index that such a skip advanced |
+| Windows that hold a mate score | The rule looks at `alpha` and not at `beta`, but it runs only outside the principal variation, where the window is one wide (line 1420). A mate `beta` then means an `alpha` of at least 99,871, and a mated `beta` an `alpha` of at most -99,873. The rule is off in both |
+
+The separation rests on two constants, `TB_WIN_SCORE` and the longest mate. No test compares them.
+
+### Longer mates: who else reports them long
+
+This count is of the old baseline (`22735a51` and `adb33bc5`). The 561 cases (position and evaluator) that the candidate reported at 1,000,000 calls and develop did not were searched again on develop at 6,000,000 calls, and the 15 that the candidate had reported longer than the file and develop still missed at 40,000,000.
+
+- At 6,000,000 calls develop reports 380 of the 561, 365 of them with the same mate distance the candidate had at 1,000,000. Among the 380, develop reports 36 longer than the file and the candidate 33.
+- The candidate reported 48 of the 561 longer than the file. Given the larger budgets, develop reports 37 of these longer too, 10 at the file's distance and 1 not at all.
+
+So most of the excess in the share sits in positions that develop also reports long once it finds them. The budgets differ on purpose, so this says something about the positions and is no comparison at equal cost. The registered clause compares the shares at 1,000,000 calls, where the bounds reach positions develop does not. **It is not met, and stays recorded as not met.** The node bound alone also has a higher share than develop on all four sets of the table above, so the excess is not specific to the move bound. The table and the script are in `composition/` of the data folder.
+
+### Repeated here
+
+All deterministic, on a shared container. No time or node rate from it is used.
+
+- **Suites.** `engine-core` 1,100 tests and `engine-uci` 203, no failure, 6 and 9 skipped.
+- **Key off.** The 31 bench positions at depth 13 give the move, score, node count and line of `a417664c` with both evaluators, 31 of 31. With `middle40` at depth 12 added, 71 of 71.
+- **Key on.** Every position whose develop tree has no mate window is identical, 56 of 56 with Classical and 49 of 49 with Empyrean I. Of those with a mate window 7 of 15 and 7 of 22 are identical. No position that differs prints a mate score. Calls of both bounds over develop on the 71 positions: geometric mean 0.973 and 0.950, ratio of sums 0.962 and 0.882. The bench total with Classical is 4,598,870 nodes on develop and 4,484,374 merged.
+- **Correction history writes of a mate value** on the 71 positions: develop 40,877 and merged 35,052 with Classical (0.72 and 0.64 percent of all writes), 43,927 and 27,068 with Empyrean I (0.81 and 0.51).
+- **Mutants.** The runner of this record with three entries added. The unchanged code fails none of 65 tests, and each of the 20 mutants fails at least one. They include the correction history guard widened to every mate value, and each of its two halves widened alone, which every targeted test passed before the row added below.
+
+Files are in `a417664c/` of the data folder.
+
+### Tests on this branch
+
+| Test | State against #598 |
+|---|---|
+| `MateTtRepetitionRegressionTest` | the metric change is examined and merged from its own branch, `test/mate-tt-ordering-metric`, where it passes on `a417664c` and still fails with the table move dropped. On the merged code the two orders have 2 interior nodes each and 1 against 8 quiescence nodes |
+| `UnprovenMateScoreTest`, the three drivers of recorded nodes | run with the production switches again. The one node the mate distance closes (of 265) is named and asserted to be the only one. In two drivers it is run with the bounds off, with the same assertions |
+| `UnprovenMateScoreTest`, the two tests that would guard nothing | unchanged, with the bounds off |
+| `MateDistanceBoundTest` | new: a mate found inside the window is still learned by the correction history, one row for the side that mates and one for the side that is mated |
+| The three tests of #588 in `UnprovenMateScoreTest` | unchanged. With the guard on the best score removed from late quiet pruning, `lateQuietsAreSearchedWhileEveryMoveBeforeThemWasMated` fails with the bounds on as it does on develop |
+| `trueMatesInAMatedWindowKeepTheirScore` | not edited, #605 edits it. The class passes with that edit applied on top |
+
+**The 49 stops.** The record above gave fewer table entries under the bounds as the reason the interrupted driver missed its threshold of 50. That was incomplete. The test takes every eighth of the recorded false claims and counts the stops that fall inside a verification. With the bounds on, the eight possible first nodes give 49, 113, 245, 81, 330, 331, 299 and 297, and with them off 496, 196, 350, 195, 330, 524, 299 and 297. The closed node is the 22nd of 195 and is not one of those sampled from the first. Leaving it out shifts the sample after it, and every eighth of the other 194 gives 113. So the driver passes with a slightly different sample, and the threshold of 50 is a check that the sample reaches verifications and not a property of the search. The closed node is not added back to this driver: on `a417664c` itself the assertion on the correction history fails for it at 150 of its 193 stop points, from the 44th on, because a node below it has learned a mate by then.
+
+### Pending from the lab run
+
+Branch `lab/mate-distance-a417664c` builds `a417664c`, `3d0eee60` and that code without the move bound, and searches the screen and the held-out set at 1,000,000 calls with both evaluators. The rules are the registered ones. No figure of it is recorded here yet.
+
+| Item | On `a417664c` |
+|---|---|
+| Known mates: moves played and mates reported, gained and lost, exact sign tests | pending |
+| No illegal or wrong line | pending |
+| No mate shorter than the true distance | pending |
+| No mate in 3 or less newly missed, more gained than lost | pending |
+| Longer mates per mate found not above develop's rate | pending. Not met on `22735a51`, and that stays recorded whatever the new run gives |
+| Move bound keep rule on the held-out set | pending |
+| A mate in 3 or less newly missed, searched again at 10,000,000 calls (tactical screen) | pending, needed only if the run lists one |
+
+### What does not carry over
+
+- The known-mate tables, the searches after the first mate, the named positions, `go mate`, the leaf extension arm and the correction history counts on the mate sets are of `22735a51`. The lab run repeats the known mates and their write counts only.
+- **The native time to depth does not carry over.** It compared `b407dd30` with `22735a51`. Reference and tree are both different now. It is advisory for this change in any case.
+- The CI runs above are of the old branch. The merged branch has had no CI run yet.
+- The review by Gemini Helium was of `b407dd30`. The merged code has had no independent review and is pending external independent verification (Gemini Helium).
+
+### Classification
+
+A search improvement that changes the tree, so it needs competitive qualification: the matches of `search-development.md`, each approved by the owner, before any merge.
+
+- No violation of a rule of chess, of a reported score or line, of the protocol or of a stated contract has been reproduced on develop that this change repairs. The exactness tests pass with and without the bounds.
+- The rule of `strength-testing-policy.md` for a correction asks for such a reproduction and a test that fails without the change. It lists a pruning condition among improvements, and says that in doubt a change is an improvement.
+- The tree changes in positions whose printed lines hold no mate score: on `a417664c` 8 of 71 with Classical and 15 of 71 with Empyrean I differ, none of them printing a mate.
+- Mate counts and node counts do not show strength at equal time. No match was played.

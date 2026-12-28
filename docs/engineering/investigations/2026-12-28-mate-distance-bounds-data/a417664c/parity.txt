@@ -1,0 +1,15 @@
+classical: bench31 31: key off = develop 31; all 71: key off = develop 71
+  counts jar = plain: develop 71, both 71
+  no mate window in develop tree: 56, identical with key on 56; with a mate window 15, identical 7
+  all identical with key on 63; of bench31 27; differing with a mate score printed: []
+  base-i: entries 35465731, cw 5639805, mate writes 40877
+  both-i: entries 34131030, cw 5509238, mate writes 35052
+  calls both/develop geomean 0.973, ratio of sums 0.962
+nnue: bench31 31: key off = develop 31; all 71: key off = develop 71
+  counts jar = plain: develop 71, both 71
+  no mate window in develop tree: 49, identical with key on 49; with a mate window 22, identical 7
+  all identical with key on 56; of bench31 26; differing with a mate score printed: []
+  base-i: entries 37035558, cw 5406636, mate writes 43927
+  both-i: entries 32654620, cw 5284920, mate writes 27068
+  calls both/develop geomean 0.950, ratio of sums 0.882
+--bench 13, Classical, nodes searched: a417664c 4598870, merged with the key off 4598870, merged 4484374
