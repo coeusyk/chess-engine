@@ -997,6 +997,22 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:** none new from an engine or a judge. Counted from the stored rows after the run: severe regressions are 4.6 to 9.0 percent of the positions where the table held no root move, against 2.2 to 3.5 percent of the others, over the four cells. 1,052 of 5,863 judge scores come from a line printed before 900,000 nodes, 761 of them below depth 245.
 
+**Added 2026-12-28, integrated with develop `7b347c2b`, checked again, and the screen is registered.**
+
+**Built:** a merge of develop with #602, #604, #605, #606, #610, #597, #613, #600 and #611. The change is the same by `git patch-id`. The registration of the screen, its start and verdict scripts and the outputs of the repeated checks are in the record and its data folder. No game was played.
+
+**Decisions Made:**
+
+- **The owner's decision:** a bounded screen of 2,000 games and no SPRT for a gain. The launch needs a separate word.
+- **The policy's own pass rule**, 1.645 standard errors of the run from the opening pairs, and no fixed threshold as in the registration of #609.
+- **Harm done by the change must not end as a void run.** A crash, a stall, an illegal move or more than 5 games lost on time by the changed build alone hold the change for an explanation, before the void rule is looked at.
+- **Empyrean I on both sides, and Classical is not screened.** Its slower searches are the likelier ones to be cut before a root move is scored.
+- **The screen is not evidence about the changed answer.** About 0.02 such answers are expected in 2,000 games. `exposure_count.py` counts them afterwards.
+
+**Broke / Fixed:** nothing in the engine.
+
+**Measurements:** 71 of 71 positions identical to develop with both evaluators. Interruption sweep met: 59,966 cuts, 57,581 with a scored root move as on develop, 2,369 without one answered by the first root move develop searches, 1,415 of them another answer than develop's. Tactical screen of #613: exit status 0 and 2,140 equal rows. Native time to depth over develop: 1.003 with Classical and 1.005 with Empyrean I, limit 1.05.
+
 ### [2026-12-28] The tactical screen classifies the move each build selects, with proofs
 
 **Built:** `tools/mate_moves.py` and `tools/MateProver.java`, with their controls in `tools/tests/test_mate_moves.py`, and a new "Tactical screen" section in `docs/engineering/search-development.md`.

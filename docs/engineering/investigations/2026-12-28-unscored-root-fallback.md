@@ -233,6 +233,79 @@ Added later on 2026-12-28: the study ran once and its verdict under the frozen r
 
 Of the matches, the one without increment is the closest to a real game. It has three limits. It needs #603, which is not merged, in both builds, since under develop's rule long games end on time. An answer that is reached rarely, and late in a game, may change too few results for a screen or an SPRT to measure, and the size such an SPRT would need cannot be estimated without the exposure. And every other strength record of this project used an increment. For the late start match it is not known how many such games are already decided or would end on time, and the move number in the starting position changes the limits. Whatever match is run, `exposure_count.py` on its PGN gives the number of answers it exercised, and its result should be read with that number.
 
+## Repeated on the develop of the match
+
+Develop changed the search tree with #602 and the board with #597 after the checks above. They were repeated on 2026-12-28 on the integrated tree. The change is the same by `git patch-id` over `engine-core/src` and `engine-uci/src`. The reference is the jar of that develop, `702143de3514a5b4`, and the changed jar is `8180f4b192bae977`. The outputs are in [`integrated`](2026-12-28-unscored-root-fallback-data/integrated).
+
+| Check | Result |
+|---|---|
+| Fixed depth: 31 bench positions at depth 13 and 40 middlegame positions at depth 12, both evaluators | move, score, node count and line identical in 142 of 142 comparisons (4,119,334 and 4,010,286 bench nodes) |
+| Interruption sweep, D3 above with the committed files | met. 59,966 cuts. With a scored root move (57,581) move, score and depth equal the reference. Without one (2,369) the answer is the first root move that the reference searches, and it differs from the reference's answer in 1,415. 16 cuts on the terminal roots give no move. Nothing illegal and nothing outside `searchmoves` |
+| UCI cases: `go nodes 1` with and without `searchmoves`, `go infinite` and `stop`, a stopped ponder search, `go movetime 1` | the answers recorded above |
+| Tactical screen under the [protocol](../search-development.md#tactical-screen) of #613, 1,000,000 nodes, 1,070 positions, both evaluators | exit status 0. All 2,140 rows are equal but for the time. The shortest mating move is selected in 893 of 1,008 resolved positions with Classical and 908 of 1,010 with Empyrean I, by both builds, with none lost and none gained. No false report |
+| Native time to depth, exclusive host lock, 7 rounds, limit 1.05 | median ratio over the reference 1.003 with Classical (0.965 to 1.036) and 1.005 with Empyrean I (0.956 to 1.015), pass |
+
+The tactical screen is no evidence for the changed answer. Its searches end at a node limit, long after the first root move, so equal rows are what D2 predicts. The sweep had no positive control this time: the build that orders the list again was not rebuilt. The judge of the tactical screen was Stockfish 16. It only sorts moves without a proved mate and is not part of the comparison. A second run with Stockfish 18 changed some of its evaluations and no category.
+
+## Registration of the screen
+
+The owner decided on 2026-12-28 that the change gets a bounded screen of 2,000 games, kind 2 of the [testing policy](../strength-testing-policy.md), and no SPRT for a gain. This registration was written before any game. **The match is not approved by it and waits for the owner's word.**
+
+| Item | Value |
+|---|---|
+| Question | Does the changed build lose a large amount of strength when both sides use Empyrean I? |
+| Kind | 2, bounded screen: a fixed number of games, no stopping rule, no `-sprt` group |
+| NEW / OLD | `root-fallback.jar` / `develop.jar`, see [Identities](#identities). NEW is the first engine, so a positive Elo means that the change is stronger |
+| Games | 2,000, that is 1,000 opening pairs. No extension, no second seed, no interim reading |
+| Pass rule | FAIL if the Elo estimate is below -1.645 times its standard error, both from the opening pairs as `pair_screen.py` of the [mate verification record](2026-12-25-mate-verification.md) computes them, otherwise PASS. That is the rule of the policy. The two earlier runs with this evaluator and time control had a standard error of about 5.6, so the threshold will be near -9.2 |
+| PASS means | no large regression was detected. It is no proof of neutrality or of a gain, and it does not test the changed answer (below) |
+| FAIL means | evidence of harm at that threshold. The change is held until the owner decides |
+| Evaluator | `EvalType=NNUE`, `StrictNnue=true`, `empyrean-1.nnue`, network UUID `vex-own-1`, on both sides |
+| Setting | 5+0.05, concurrency 6, one thread, Hash 16, native Windows, cutechess-cli 1.5.1 |
+| Adjudication | `-resign movecount=5 score=400 twosided=true` and `-draw movenumber=40 movecount=8 score=10`, as in the match of #602 |
+| Openings | `noob_3moves.epd`, random order, `-repeat`, seed 20261251 |
+| Host | exclusive reservation, no other match, the quiet host check, mean CPU at most 15 percent and at least 8,192 MiB free at the start, pressure and memory recorded during the match |
+| Void | the validator does not report `COMPLETE_CAP`, a hash differs from the prepared record, more than 5 percent of the host samples are disturbed, or OLD loses more than 5 games on time |
+| Held | a crash, stall or illegal move of either side, or more than 5 games that NEW loses on time while OLD does not, comes before the void rule. No verdict is read and the change is held until the cause is known, so that harm done by the change cannot pass as a void run |
+| Stop | the watcher ends the match at the first crash, stall or illegal move, above 10 games lost on time, or 8 hours after the start |
+| A void screen | has no result and none of its games is counted. It is repeated only with the owner's word |
+| Prediction | an estimate that cannot be told from 0 |
+
+**Chance of FAIL by the true difference,** from the normal approximation with a standard error of 5.6: 0.6 percent at +5 Elo, 5 at 0, 23 at -5, 56 at -10, 85 at -15 and 97 at -20.
+
+**What this screen cannot do.** By the count above, NEW is expected to give about 0.02 unscored answers in 2,000 games. The screen therefore says almost nothing about whether the new answer is better. It can find harm that nobody expects elsewhere, such as a crash or a cost in time. The evidence about the answer itself is the [position study](2026-12-28-unscored-root-fallback-study-result.md). After the match `exposure_count.py` counts the unscored answers in its PGN, and the result is reported with that number. Classical is not screened, although it is the default evaluator. Empyrean I was chosen because its searches are slower, so a hard limit is more likely to end one before a root move is scored, and because the one unscored answer in the committed games of current builds was a network search.
+
+### Identities
+
+| Item | SHA-256 |
+|---|---|
+| NEW, `root-fallback.jar`: this branch at `da0c7b2b` (develop `7b347c2b` with the change) | `8180f4b192bae977bf4b7f2a9a564c15f91232ad89f0a4c991979751cbe5d2ee` |
+| OLD, `develop.jar`: develop `7b347c2b` | `702143de3514a5b44d0ed7b5910e0826ed9460f1cbf8f5b33daa73b3501c3100` |
+| `empyrean-1.nnue`, `vex-own-1`, both sides | `490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748` |
+| `noob_3moves.epd` | `2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347` |
+| `cutechess-cli.exe` 1.5.1 | `8889f9582dc688c567704cf083f6025baf77f791cde903698c70b3420caf5d7e` |
+| `launch.ps1` | `27969a217120ff234c8fea826c927879dc2b5c70fe2964cb1df0e22e839a2e11` |
+| `run_match.sh` | `f188d1b055fb39d390ba8bc3babd97ec665cc38f5ed187f96c725a7b260ed26a` |
+| `watch_match.sh` | `2e5fabed92dc858b9163b36b2f33786ee2f7aee10aef91fe8570c5acb077f358` |
+| `judge_screen.sh` | `3c4302b5256d2ff564c99094e0b6f1fdc1298b4f92cac473927d7578be612109` |
+| `arguments.json`, the prepared argument manifest | `0e28ded13fce43fb09b129687bb8892b3b98561e1471e50aec63f60bfaa43e4b` |
+| `prepared.json`, the prepared record | `867d89df35abc6ab1c5755bde593929b846b3791dbe94549c8135e2a9a906b2b` |
+
+Both jars were built twice from clean source trees with Ubuntu OpenJDK 21.0.13 and came out identical. The engine sources of develop have not changed between the first build (the head of #597 before its last commit) and `7b347c2b`, so the checks above were made with the same bytes that will play. The four scripts are in [`screen`](2026-12-28-unscored-root-fallback-data/screen). No ref of the repository and no match folder on the match host had the seed before this text.
+
+### Start
+
+The run folder `root-fallback-7b347c2b` on the match host holds the jars, the network, the book, the scripts and an export of develop's `tools`. `launch.ps1 -Prepare` was run there on 2026-12-28 and started no game. The printed arguments have NEW first, `-games 2000`, `-repeat`, `-srand 20261251`, `twosided=true`, equal option lists on both sides but for the jar, and no `-sprt`. After the owner's approval, and only if develop still has the engine sources of `7b347c2b`:
+
+```bash
+# QUIET_HOST, VEX_LOCK, VEX_PWSH, VEX_PYTHON_WIN, JAVA (the JDK folder) and CUTECHESS are set
+bash run_match.sh screen          # reserves the host, checks it, plays once
+bash watch_match.sh "$PWD" screen # beside it: stops at a fault or at the limit, prints no score
+bash judge_screen.sh              # after the end: complete, host, faults, time losses, then the pass rule
+```
+
+`judge_screen.sh` was tested on the finished Empyrean I screen of #495, where it gives the published result (+5.7 Elo, standard error 5.6, PASS), and with planted time losses and a planted disconnect, which it answers with held or void. The screen takes about 80 minutes at the rate of earlier matches with this setting.
+
 ## What this does not do
 
 - It does not complete depth 1. An answer without a scored root move is still an answer without a search.
@@ -240,5 +313,4 @@ Of the matches, the one without increment is the closest to a real game. It has 
 - #601's criteria stay unmet as they were.
 - No playing strength was measured. The loss figures are against Vex's own depth 9 search on positions from one match.
 - How often a game reaches this answer was counted only on games with an increment. No game on a sudden death clock without one has been committed.
-- The review by Gemini Helium is pending. It was not available where this was run.
-- Nothing was run on native Windows. The time to depth gate was not run; the changed code is reached only when a search is stopped before it scores a root move.
+- On native Windows only the time to depth gate was run. It does not reach the changed code, which runs when a search is stopped before it scores a root move.
