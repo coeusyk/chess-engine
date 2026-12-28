@@ -1,8 +1,10 @@
 # Bounds from the mate distance
 
-Date: 2026-12-28. Candidate for #533 and #401, draft pull request #598. Develop `22735a51`. No match was played, and nothing here is a strength or speed claim. Apart from the native time to depth gate below, every number of Vex is a move, score, line or call count of one thread at a fixed depth or call limit, with a new game before each position. The one exception is the reference check of the three mates reported shorter than the mate file, where Stockfish 17.1 ran with 4 threads for 20 seconds. A call is one entry into alpha-beta or quiescence.
+**The registered clause on longer mates is not met.** On develop `a417664c` the candidate reports a larger share of mates longer than the mate file than develop does on all four sets, as it did on `22735a51`: 27 of 927 against 19 of 728 (screen, Classical), 25 of 929 against 18 of 768 (screen, Empyrean I), 23 of 455 against 12 of 335 (held out, Classical) and 21 of 454 against 17 of 372 (held out, Empyrean I). The owner decided on 2026-12-28 that the criterion stays as it is, unmet, and that the change is a search improvement that needs competitive qualification. No match is registered and none was played.
 
-The candidate was later carried onto develop `a417664c`. Everything up to "Reproduction" was measured against `22735a51`. The section "On develop a417664c" at the end says what was repeated, what is pending and what does not carry over.
+Date: 2026-12-28. Candidate for #533 and #401, draft pull request #598. Develop `22735a51`. No match was played, and nothing here is a strength or speed claim. Apart from the native time to depth gate below, every number of Vex is a move, score, line or call count of one thread at a fixed depth or call limit, with a new game before each position. The one exception is the reference check of mates reported shorter than the mate file, where Stockfish 17.1 ran with 4 threads for 20 seconds. A call is one entry into alpha-beta or quiescence.
+
+The candidate was later carried onto develop `a417664c`. Everything up to "Reproduction" was measured against `22735a51`. The section "On develop a417664c" at the end says what was repeated and what does not carry over.
 
 ## Question
 
@@ -110,7 +112,7 @@ Outcome: the rule passes and the move bound stays. The earlier run gave the same
 | Held out, Classical | 15 of 342 (4.39) | 25 of 455 (5.49) | 13, 15 of 342 |
 | Held out, Empyrean I | 15 of 373 (4.02) | 26 of 454 (5.73) | 17, 15 of 372 |
 
-The clause fails as written. The excess comes from the mates develop does not report at all, of which 7 to 11 percent are reported longer than the file. On the same positions the two searches differ by at most two. Whether the clause should compare equal positions is for the owner, it is not changed here. A later count of what develop reports for those newly found mates with a larger budget is under "Longer mates: who else reports them long" below. It does not change the status of the clause.
+The clause fails as written. The excess comes from the mates develop does not report at all, of which 7 to 11 percent are reported longer than the file. On the same positions the two searches differ by at most two. The clause is not changed. On 2026-12-28 the owner decided that it stays unmet as registered. A later count of what develop reports for those newly found mates with a larger budget is under "Longer mates: who else reports them long" below. It does not change the status of the clause.
 
 ### Parity, bench31 at depth 13 and middle40 at depth 12
 
@@ -277,10 +279,10 @@ No line of engine code changed after the reviewed commit.
 
 ## Open
 
-- The longer-mate clause of C4.
+- The longer-mate clause of C4 is not met. The owner preserved it on 2026-12-28.
 - Strength. The tree changes wherever a window holds a mate score (11 of 16 and 14 of 20 such positions), so this is a change of the search tree under the project's rules. A match needs its own approval.
 - The time per call of the move bound on its own. The native session measured both bounds together.
-- Whether the change counts as an improvement or a correction. The proposed class and its reasons are under "Classification" below, and the owner decides.
+- The class is no longer open: the owner decided on 2026-12-28 that this is a search improvement that needs competitive qualification. See "Classification" below.
 - Whether the mating-threat leaf extension should stay, which the diagnostic arm does not settle.
 
 ## Reproduction
@@ -288,6 +290,8 @@ No line of engine code changed after the reviewed commit.
 The data folder `2026-12-28-mate-distance-bounds-data/` holds the printed summary, one table per set (`screen.tsv`, `heldout.tsv`), the after-mate and named positions (`after.tsv`), the scripts and `SHA256SUMS`. The scripts run from the `lab/` folder of branch `lab/mate-distance`, where a push to the branch starts the run: `build.sh` builds develop and the candidate commit, `patch.py` cuts out the move bound or the leaf extension for an arm, `instrument.py` adds the counts, `run.sh` and `measure.py` search, `aggregate.py` joins the shards and `mutants.py` runs the mutants. Raw rows are in the artifacts of run 52176355539 for 14 days. Call counts, moves and lines do not depend on the clock. The caps of the after-mate searches (90 seconds) do.
 
 ## On develop a417664c (2026-12-28)
+
+The registered longer mate clause is not met on any of the four sets on this baseline either. The figures are under "Known mates on a417664c".
 
 Develop `a417664c` contains late quiet pruning on the static value (#588), which acts in the same move loop. The candidate of pull request #598 (`79987505`) was merged with it on a second branch, `feat/mate-distance-bounds-a417664c`, and #598 is unchanged. The engine code measured here is that of `3d0eee60`. The merge had conflicts where both changes added a switch, a field, a key list entry and a dev entry, and both sides are kept. Neither rule was altered.
 
@@ -352,32 +356,127 @@ An earlier commit of this branch (`bfd17d3c`) left the closed node, the 22nd of 
 
 **For the owner.** `search-development.md` says that no expectation other than the two kinds of tree shape pin is changed on a candidate's branch, and that one that looks wrong is examined on its own branch. This branch changes seven tests of `UnprovenMateScoreTest` against develop: the four drivers that run the closed node with the bounds off, the interrupted driver, `aNodeWithEveryMoveSkippedMustNotReturnAMatedAlpha` and `singularExtensionMustNotFindAStoredMateThatDoesNotExist`. No assertion was removed and no threshold lowered, but the threshold of 50 is not asserted for the configured search. The changes name `Feature.MATE_DISTANCE`, which develop does not have, so a separate branch for them would have to sit on top of the candidate. The owner accepts them as part of the candidate or asks for them to be examined apart, as was done for `MateTtRepetitionRegressionTest`.
 
-### Pending from the lab run
+### Known mates on a417664c
 
-Branch `lab/mate-distance-a417664c` builds `a417664c`, `3d0eee60` and that code without the move bound, and searches the screen and the held-out set at 1,000,000 calls with both evaluators. The rules are the registered ones. No figure of it is recorded here yet.
+**The registered clause on longer mates is not met, on all four sets.** The share of reported mates that are longer than the file is higher with both bounds than on develop.
 
-| Item | On `a417664c` |
-|---|---|
-| Known mates: moves played and mates reported, gained and lost, exact sign tests | pending |
-| No illegal or wrong line | pending |
-| No mate shorter than the true distance | pending |
-| No mate in 3 or less newly missed, more gained than lost | pending |
-| Longer mates per mate found not above develop's rate | pending. Not met on `22735a51`, and that stays recorded whatever the new run gives |
-| Move bound keep rule on the held-out set | pending |
-| A mate in 3 or less newly missed, searched again at 10,000,000 calls (tactical screen) | pending, needed only if the run lists one |
+| Set, evaluator | Develop | Node bound | Both bounds | Registered clause (both against develop) |
+|---|---|---|---|---|
+| Screen, Classical | 19 of 728 (2.61 percent) | 25 of 866 (2.89) | 27 of 927 (2.91) | NOT MET |
+| Screen, Empyrean I | 18 of 768 (2.34) | 25 of 885 (2.82) | 25 of 929 (2.69) | NOT MET |
+| Held out, Classical | 12 of 335 (3.58) | 19 of 420 (4.52) | 23 of 455 (5.05) | NOT MET |
+| Held out, Empyrean I | 17 of 372 (4.57) | 20 of 432 (4.63) | 21 of 454 (4.63) | NOT MET |
+
+The same reports split into the positions develop also reports and the newly found ones:
+
+| Set, evaluator | On the positions develop and both bounds report: longer with both, on develop | Longer only with both, only on develop (exact sign test) | Newly found with both bounds: longer |
+|---|---|---|---|
+| Screen, Classical | 17, 19 of 728 | 1, 3 (p 0.62) | 10 of 199 |
+| Screen, Empyrean I | 17, 18 of 768 | 0, 1 (p 1) | 8 of 161 |
+| Held out, Classical | 10, 12 of 335 | 0, 2 (p 0.5) | 13 of 120 |
+| Held out, Empyrean I | 15, 17 of 372 | 0, 2 (p 0.5) | 6 of 82 |
+
+The split describes where the longer reports sit. The registered clause compares the shares over everything each build reports, and by that comparison it is not met. The split does not change the status.
+
+**The run.** Actions run 52239365890 on `lab/mate-distance-a417664c` (commit `cf07ef7a`), finished with success. It built develop `a417664cbb9fcc1c828ae5528f7d7a8ea82a0dec`, both bounds (`3d0eee60d0cf36ee8fe73467d43027516fdf91b7`, whose main sources are those of this branch) and the node bound alone (the same commit with the move bound and its floor cut out by `patch.py`), all three with the counts of `instrument.py`. The jar hashes are in `a417664c/summary.txt`. Each position was searched with `go nodes 1000000` (the 1,000,000 calls of the tables above), Hash 64, one thread, a new game before it, with Classical and with Empyrean I. The sets are the screen (1,070 positions, 1,050 known mates, 586 of them in 3 or less) and the held-out set (500 known mates, 254 in 3 or less). Every build, set and evaluator is complete.
+
+The counts, shares, sign tests and call ratios of this section were computed again from the per position table, whose hash is the one the run printed, and they equal the printed summary. The correction history writes and the Stockfish scores are not in that table and are taken from the printed summary.
+
+"Plays" and "found" are defined as above, and "plays" keeps its two limits. It is not a proof that the returned move forces mate. The p values are exact two-sided sign tests on the positions where only one of the two builds has the property, over the known mates, with no correction for the number of comparisons.
+
+| Set, evaluator, build | Plays | Plays gained, lost against develop (p) | Found | In 3 or less | Found gained, lost against develop (p) | Exact, longer, shorter than the file | Truncated of mate lines reported | Calls of the mate iteration over develop |
+|---|---|---|---|---|---|---|---|---|
+| Screen, Classical, develop | 839 | | 728 | 552 of 586 | | 709, 19, 0 | 160 of 734 | 1 |
+| Screen, Classical, node bound | 913 | 75, 1 (2e-21) | 866 | 580 | 139, 1 (2e-40) | 840, 25, 1 | 163 of 872 | 0.172 [0.156, 0.189], n=727 |
+| Screen, Classical, both | 928 | 90, 1 (7.4e-26) | 927 | 580 | 199, 0 (2.5e-60) | 899, 27, 1 | 164 of 933 | 0.091 [0.081, 0.102], n=728 |
+| Screen, Empyrean I, develop | 854 | | 768 | 558 of 586 | | 750, 18, 0 | 187 of 774 | 1 |
+| Screen, Empyrean I, node bound | 914 | 62, 2 (2.3e-16) | 885 | 580 | 117, 0 (1.2e-35) | 860, 25, 0 | 185 of 891 | 0.222 [0.202, 0.243], n=768 |
+| Screen, Empyrean I, both | 929 | 75, 0 (5.3e-23) | 929 | 581 | 161, 0 (6.8e-49) | 904, 25, 0 | 187 of 935 | 0.116 [0.104, 0.130], n=768 |
+| Held out, Classical, develop | 401 | | 335 | 233 of 254 | | 323, 12, 0 | 71 of 335 | 1 |
+| Held out, Classical, node bound | 439 | 38, 0 (7.3e-12) | 420 | 249 | 85, 0 (5.2e-26) | 400, 19, 1 | 68 of 420 | 0.166 [0.144, 0.193], n=335 |
+| Held out, Classical, both | 455 | 54, 0 (1.1e-16) | 455 | 251 | 120, 0 (1.5e-36) | 431, 23, 1 | 68 of 455 | 0.086 [0.072, 0.102], n=335 |
+| Held out, Empyrean I, develop | 420 | | 372 | 242 of 254 | | 355, 17, 0 | 78 of 372 | 1 |
+| Held out, Empyrean I, node bound | 446 | 26, 0 (3e-08) | 432 | 249 | 60, 0 (1.7e-18) | 412, 20, 0 | 79 of 432 | 0.213 [0.189, 0.238], n=372 |
+| Held out, Empyrean I, both | 454 | 35, 1 (1.1e-09) | 454 | 251 | 82, 0 (4.1e-25) | 433, 21, 0 | 78 of 454 | 0.106 [0.091, 0.122], n=372 |
+
+- **Lines.** No reported mate line of any build was illegal, mated at another ply than stated or was otherwise wrong. The check replays the line, tests each move for legality and tests for checkmate at the stated ply. It does not test repetition or the fifty-move rule, and a truncated line cannot be checked to its end.
+- **Mates in 3 or less.** None is newly missed against develop, in moves played or in mates reported, by the node bound or by both, on any of the four sets. So there is nothing to search again at 10,000,000 calls.
+- **Shorter than the file.** Two positions, both with Classical only, reported by the node bound and by both: `mates-181-row562178` (screen, file 6, reported 5, Stockfish 17.1 gives mate in 5) and `mates-1184-row404504` (held out, file 4, reported 3, Stockfish 17.1 gives mate in 3). Stockfish ran in the same Actions run with 4 threads, 512 MB and 20 seconds per position. The labels of the file are wrong for these two, and the fixture is unchanged. The third such position of `22735a51`, `mates-1037`, is reported as a mate by no build here.
+
+**Positions lost in moves played.**
+
+| Against | Set, evaluator | Position | Mate in the file | What happens |
+|---|---|---|---|---|
+| Both bounds against develop | Screen, Classical | `mates-294-row699227` | 5 | develop returns a mating move without reporting a mate, both bounds return another move. The node bound alone reports mate in 5 and plays it |
+| Both bounds against develop | Held out, Empyrean I | `mates-1278-row321860` | 5 | the same pattern |
+| Node bound against develop | Screen, Classical | `mates-745-row405043` | 6 | develop returns a mating move without a report, the node bound another move. Both bounds report mate in 6 and play it |
+| Node bound against develop | Screen, Empyrean I | `mates-655-row763213`, `mates-665-row684313` | 6, 6 | the same pattern |
+
+In mates reported, both bounds lose none against develop. The node bound alone loses one, `mates-75-row903654` (screen, Classical, mate in 6), where it still returns the mating move.
+
+**The rule for keeping the move bound** (mate iteration at most 0.75 of the node bound alone on the held-out set with both evaluators, and no more moves lost than gained against it):
+
+| Held out, both against the node bound | Calls of the mate iteration | Moves played gained, lost | Rule |
+|---|---|---|---|
+| Classical, 419 positions both report | 0.468 [0.434, 0.506] | 17, 1 | PASS |
+| Empyrean I, 431 positions both report | 0.465 [0.433, 0.499] | 9, 1 | PASS |
+
+The move bound stays. The moves played that both bounds lose against the node bound alone are `mates-273`, `mates-294`, `mates-544` and `src-28-ChestUCI_23102018.epd-L32` (screen, Classical), `mates-223` and `mates-705` (screen, Empyrean I), `mates-1370` (held out, Classical) and `mates-1278` (held out, Empyrean I). `src-28` is a mate in 3 that develop does not find either, so it is not one of the "newly missed" above.
+
+**Correction history writes of a mate value**, raw count and its share of all correction history writes of the same build, set and evaluator. No registered rule reads them.
+
+| Set, evaluator | Develop | Node bound | Both bounds |
+|---|---|---|---|
+| Screen, Classical | 627,303 (6.66%) | 443,966 (6.12%) | 562,482 (7.65%) |
+| Screen, Empyrean I | 607,076 (6.07%) | 434,760 (5.09%) | 549,440 (6.58%) |
+| Held out, Classical | 294,089 (8.38%) | 182,345 (7.91%) | 240,198 (10.18%) |
+| Held out, Empyrean I | 306,806 (7.50%) | 190,349 (6.77%) | 234,540 (7.93%) |
+
+As on `22735a51`, the raw counts with both bounds are below develop's on every set and the shares are above them.
+
+**Every registered rule, on a417664c.**
+
+| Rule | Result | Evidence |
+|---|---|---|
+| C1. Key off gives develop's lines | PASS, 71 of 71 with each evaluator | local run, "Repeated here" |
+| C2. Key on: every position without a mate score in a window is identical | PASS, 56 of 56 and 49 of 49 | local run, "Repeated here" |
+| C3. All suites pass with no assertion changed | NOT MET as written. The suites pass and no assertion was removed or threshold lowered, but the pinned key list, the metric of `MateTtRepetitionRegressionTest` (on its own branch) and the way seven tests of `UnprovenMateScoreTest` run had to change | "Tests on this branch" |
+| C4. No illegal or wrong line | PASS on all four sets | lab run |
+| C4. No mate shorter than the true distance | PASS, the two below the file are confirmed by Stockfish 17.1 | lab run |
+| C4. No mate in 3 or less newly missed, more gained than lost | PASS on all four sets, in moves played and in mates reported | lab run |
+| C4. Longer mates per mate found not above develop's rate | **NOT MET on all four sets** | lab run |
+| C5. Each mutant fails a test | PASS, 20 of 20 | local run |
+| C6. No allocation in the search | PASS by reading, not measured | as above |
+| C7. Native time to depth | not run on `a417664c`. Advisory for a change of the tree | |
+| Move bound keep rule, held out | PASS with both evaluators | lab run |
+
+The tactical screen of `search-development.md` also asks to list a false mate report, a repetition or fifty-move error, a mate in 3 or less missed and a significant net loss. None showed, within the limit of the line check above.
+
+Files are in `a417664c/` of the data folder: `screen.tsv` and `heldout.tsv` (the per position table), `summary.txt` (the printed summary), `aggregate.py`, `build.sh`, `run.sh` and `SHA256SUMS`. The other scripts of the run, `instrument.py`, `measure.py`, `patch.py` and `shorter.py`, are identical to those of the parent folder. The log of the run expires, these files are the record of it.
 
 ### What does not carry over
 
-- The known-mate tables, the searches after the first mate, the named positions, `go mate`, the leaf extension arm and the correction history counts on the mate sets are of `22735a51`. The lab run repeats the known mates and their write counts only.
+- The known-mate tables, the searches after the first mate, the named positions, `go mate`, the leaf extension arm and the correction history counts on the mate sets are of `22735a51`. Run 52239365890 repeated the known mates and their write counts only.
 - **The native time to depth does not carry over.** It compared `b407dd30` with `22735a51`. Reference and tree are both different now. It is advisory for this change in any case.
 - The CI runs above are of the old branch. The merged branch has had no CI run yet.
 - The review by Gemini Helium was of `b407dd30`. The merged code has had no independent review and is pending external independent verification (Gemini Helium).
 
 ### Classification
 
-A search improvement that changes the tree, so it needs competitive qualification: the matches of `search-development.md`, each approved by the owner, before any merge.
+The owner decided on 2026-12-28 that this is a search improvement that needs competitive qualification: the matches of `search-development.md`, each approved by the owner, before any merge. The unmet longer mate criterion is preserved. The reasons for the class:
 
 - No violation of a rule of chess, of a reported score or line, of the protocol or of a stated contract has been reproduced on develop that this change repairs. The exactness tests pass with and without the bounds.
 - The rule of `strength-testing-policy.md` for a correction asks for such a reproduction and a test that fails without the change. It lists a pruning condition among improvements, and says that in doubt a change is an improvement.
 - The tree changes in positions whose printed lines hold no mate score: on `a417664c` 8 of 71 with Classical and 15 of 71 with Empyrean I differ, none of them printing a mate.
 - Mate counts and node counts do not show strength at equal time. No match was played.
+
+### Before a match
+
+Whether a match may start while the longer mate clause is unmet, and each match itself, are the owner's decisions. No match is registered here.
+
+The test changes of #605 and of `test/mate-tt-ordering-metric` (#610) are separate and merge first. A registration then needs:
+
+- **The reference is develop at the launch of the match.** The candidate is carried onto that commit.
+- **New jars**, one of that develop and one of the candidate on it, with their SHA-256. No jar of #598, of the lab run or of the native time to depth run stands in for them.
+- **The checks of `search-development.md` for that pair**: key off gives develop's lines, the suites pass, and the cost is reported (time and nodes on the bench positions, time per node, memory, allocation). On `a417664c` only node and call counts of the cost were measured. If develop's engine code has changed since `a417664c`, the tactical screen is repeated too.
+- **Two matches, in this order.** First Empyrean I on both sides with the vector module, SPRT [0, 10], alpha = beta = 0.05, at most 8,000 games. Then, only if the first accepts H1, Classical with [-10, 0], at most 8,000 games. Both at 5+0.05, one thread, Hash 16, six games at once, paired openings, on native Windows or the qualified WSL2 setup, one match at a time, each with its own seed that was never used and the launch note of `strength-testing-policy.md`.

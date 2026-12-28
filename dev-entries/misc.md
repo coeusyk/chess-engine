@@ -840,4 +840,20 @@ The record is `docs/engineering/investigations/2026-12-28-mate-distance-bounds.m
 
 **Broke / Fixed:** nothing in the engine.
 
-**Measurements:** on `a417664c`, `engine-core` 1,100 tests and `engine-uci` 203 pass. The key off gives develop's lines on 71 of 71 positions with each evaluator, 31 of 31 of the bench at depth 13. Positions without a mate window are identical with the key on, 56 of 56 and 49 of 49. Twenty mutants each fail a test. The known mate figures on this baseline are pending from the lab run, and the native time to depth of the old build does not carry over.
+**Measurements:** on `a417664c`, `engine-core` 1,100 tests and `engine-uci` 203 pass. The key off gives develop's lines on 71 of 71 positions with each evaluator, 31 of 31 of the bench at depth 13. Positions without a mate window are identical with the key on, 56 of 56 and 49 of 49. Twenty mutants each fail a test. The known mate figures on this baseline came from the lab run afterwards and are in the next entry. The native time to depth of the old build does not carry over.
+
+### [2026-12-28] The mate distance bounds measured on develop `a417664c` (#533, #401)
+
+**Built:** nothing in the engine. The record has the results of Actions run 52239365890, and the data folder `a417664c/` has the per position table and the printed summary, since the run's log expires.
+
+**Decisions Made:**
+
+- **The registered longer mate clause is not met, on all four sets.** Mates reported longer than the file, both bounds against develop: 27 of 927 against 19 of 728 (screen, Classical), 25 of 929 against 18 of 768 (screen, Empyrean I), 23 of 455 against 12 of 335 (held out, Classical), 21 of 454 against 17 of 372 (held out, Empyrean I). Newly found positions hold 10 of 199, 8 of 161, 13 of 120 and 6 of 82 of them. That is a description and does not change the status.
+- **The owner decided on 2026-12-28** that this is a search improvement that needs competitive qualification, and that the unmet criterion is preserved. Whether a match may start while it is unmet, and each match, remain the owner's decisions. No match is registered.
+- **The move bound stays.** On the held-out set the mate iteration with both bounds is 0.468 and 0.465 of the node bound alone, moves gained and lost 17 and 1, 9 and 1.
+- **Two mates reported shorter than the file are errors of the file.** Stockfish 17.1 gives mate in 5 for `mates-181` (file 6) and mate in 3 for `mates-1184` (file 4). The fixture is unchanged.
+- **A registration needs** develop at its launch, new jars, and the two matches of the search protocol in order (Empyrean I at [0, 10], then Classical at [-10, 0] only after H1). The test changes of #605 and #610 are separate and merge first.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** 1,000,000 calls, Hash 64, one thread, develop `a417664c` against `3d0eee60`. Moves played with a mating first move, develop to both bounds: 839 to 928 and 854 to 929 on the screen, 401 to 455 and 420 to 454 held out (Classical and Empyrean I). Mates reported: 728 to 927, 768 to 929, 335 to 455, 372 to 454. No mate in 3 or less newly missed. Moves lost: `mates-294` (screen, Classical) and `mates-1278` (held out, Empyrean I). No illegal or wrong mate line. The Gemini Helium review of the merged code is still pending.
