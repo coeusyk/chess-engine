@@ -234,6 +234,7 @@ class UnprovenMateScoreTest {
                         () -> score + " claims a mate that legal moves refute: " + node.fen());
             }
         }
+        assertEquals(50, nodes.size(), "true nodes with a mated alpha");
         assertEquals(42, exact, "nodes whose recorded score is the shortest mate");
     }
 
