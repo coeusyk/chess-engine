@@ -86,7 +86,7 @@ The criterion was a precaution. No game or bug is on record behind it, and #356 
 
 ## Evidence for the build
 
-**Tests.** `FailHighAnswerTest` takes its positions, budgets and moves from the study's logs: the plain case with both evaluators, precedence over an exact third move, depths 9 and 10, a fail low pass that has not reached `m`, a move searched again, a fail low that has reached it, a mate score, a move that is the last depth's already (the whole output must equal develop's), and the key. Each of the groups that test the rule was seen failing before its code. Removing the clearing fails two tests, and removing the mate condition, the same move condition or the reading of the key fails one each. No existing test was changed.
+**Tests.** `FailHighAnswerTest` takes its positions, budgets and moves from the study's logs: the plain case with both evaluators, precedence over an exact third move, depths 9 and 10, a later pass that has not reached `m`, a move searched again, a fail low that has reached it, a mate score, a move that is the last depth's already (the whole output must equal develop's), and the key. Each of the groups that test the rule was seen failing before its code. Removing the clearing fails two tests, and removing the mate condition, the same move condition or the reading of the key fails one each. No existing test was changed. This describes the tests as written on the earlier baselines. On develop `a417664c` eight cuts were replaced, with budgets and moves read by a root logger and not taken from the study's logs ([below](#recaptured-test-cuts)).
 
 **Replay against the study.** Develop, the candidate and the candidate with the key off, on the 658 test cuts and on 1,200 other cuts (seed 20261226, 600 per evaluator, from all logged positions at the fixed budgets). The table is `replay.tsv` in the data folder.
 
@@ -213,13 +213,15 @@ Every reader of `SearchResult.scoreCp` in the repository was checked. Only a sea
 
 The engine plays it all the same, because at the moment of the cut nothing says so. What the earlier evidence shows: Stockfish 18 prefers the old move by more than 0.02 in expected score in 67 of the 479 positions (and `m` in 116), Vex by more than 20 cp in 87 (and `m` in 219). Counted in cuts, a difference of 0.25 or more goes to `m` 64 times and to the old move 20 times. Where a later search contradicted the bound, the two moves are even (49 against 50 positions, computed after the decision), which is not known at the time of the cut.
 
-`theRestOfTheDepthCanTakeBackTheMoveThatFailedHigh` pins three such positions, in each of which the finished depth returns to the old move:
+On the trees of develop `722c336a` to `22735a51`, `theRestOfTheDepthCanTakeBackTheMoveThatFailedHigh` pinned three such positions, in each of which the finished depth returns to the old move:
 
 | Position | Rule plays | Old move | Stockfish 18 |
 |---|---|---|---|
 | `classical-21`, 330,000 nodes | `f4b8` | `a7a8q` | a won position becomes mostly a draw: +63 against +488 |
 | `classical-980`, 10,000 nodes | `f3g5` | `c3d4` | -176 against -43 |
 | `nnue-121`, 15,000 nodes | `h6e3` | `h6g6` | mated in 7 against -656, both lost |
+
+On develop `a417664c` the test pins an Empyrean I position, `nnue-1252` (`e3f2` against `e3d2`, Stockfish 18 as recorded +72 against +142), in place of `classical-21`, where nothing fails high by `f4b8` any more. The other two rows are still pinned.
 
 The held score is never a mate or tablebase score, but the move can still be a losing one by mate, as the last line shows. In the other direction, in `classical-851` the old move is the one that gets mated (in 3) and `m` is not. A tablebase score cannot take part: a probe inside the tree returns a tablebase win or loss score, which is excluded, or 0 for a draw, and a root probe answers before any window pass.
 
@@ -349,7 +351,7 @@ The UCI behaviour check, the known mates and the faults in the UCI layer were no
 
 ### Recaptured test cuts
 
-The cases of `FailHighAnswerTest` on study positions are node budget cuts, so they are pinned to the shape of the tree. On the merged tree 7 of its 29 tests failed. Eight cuts no longer showed their case, and at two of them nothing failed high any more, which the test of one of the two did not notice. They were replaced by cuts that show the same case on develop `a417664c`, chosen with the root logger from the study's budgets and the 1,858 pairs. No assertion changed.
+The cases of `FailHighAnswerTest` on study positions are node budget cuts, so they are pinned to the shape of the tree. On the merged tree 7 of its 29 tests failed. Eight cuts no longer showed their case. At three of them (`e6c6`, `d8d6` and the `f4b8` of `classical-21`) nothing failed high any more. The test of the `e6c6` cut still passed, and the `d8d6` cut stood behind a failing cut in its test, so no failure came from either of the two. They were replaced by cuts that show the same case on develop `a417664c`, chosen with the root logger from the study's budgets and the 1,858 pairs. No assertion changed.
 
 | Case | Before | Now |
 |---|---|---|
@@ -368,7 +370,7 @@ Status: registered and not started. **The match needs the owner's approval and a
 
 The 2,000 game screen was authorized on the condition that both registered experiments were at a valid stopping point. It did not start on 2026-12-28, because the condition was not met: the continuation history match was void by its host check.
 
-**Resignation is judged by both sides** (`--resign-twosided`). This was changed before any game was played. Until then the registered commands passed the one sided rule. The change prints a bound that Cute Chess records as an exact score ([below](#adjudication-and-the-printed-bound)), and with the two sided rule no game ends by resignation on one engine's numbers. The match of #588 used the same setting. The launcher already has the flag, so no match tool is modified.
+**Resignation is judged by both sides** (`--resign-twosided`). This was changed before any game was played. Until then the registered commands passed the one sided rule. No decision of the owner on this is recorded: it was open for the owner when the previous registration stood, this update proposes it, and approving the match also decides it. A choice of one sided resignation changes the flag and the check of it in the commands below, before any game. The change prints a bound that Cute Chess records as an exact score ([below](#adjudication-and-the-printed-bound)), and with the two sided rule no game ends by resignation on one engine's numbers. The match of #588 used the same setting. The launcher already has the flag, so no match tool is modified.
 
 The change refines an accepted one (#383) and the expected effect is small, so kind 2 of the testing policy applies: a bounded screen, as #383, #489 and #584 had. The gain test of the search development protocol does not fit. At a true gain of 2 Elo an SPRT with bounds [0, 10] takes about 5,600 games on average (Wald, with the policy's formula), reaches H0 in about 85 percent of runs and H1 in about 15, and an H0 would say only that a gain of 10 is not supported.
 
@@ -420,7 +422,7 @@ How often it can matter, against develop's score at the same cut. These are cuts
 
 The effect on a 2,000 game result is expected to be far below the standard error (judgement from these counts, not a measurement).
 
-What the two sided rule changes for length. In the #584 screen (one sided, same network, book and time control) 1,038 of 2,000 games ended by resignation, and by replaying its PGN comments through the rule, the two sided form would not have fired at the same ply in 349 of them. Those games run longer. The #588 match, with both sides judging, still ran at about 1,520 games an hour (4,082 games in 2 h 41 min), as the #584 screen did (2,000 games in 1 h 19 min), so the screen takes about 80 minutes.
+What the two sided rule changes for length. In the #584 screen (one sided, same network, book and time control) 1,038 of 2,000 games ended by resignation, and by replaying its PGN comments through the rule, the two sided form would not have fired at the same ply in 349 of them. The script is [`adj_sim2.py`](2026-12-26-answer-after-a-fail-high-data/a417664c/adj_sim2.py), and it reads the unpacked [`match.pgn.gz`](2026-12-25-mate-verification-data/desktop/run-empyrean/match.pgn.gz) of that screen. Those games run longer. The #588 match, with both sides judging, still ran at about 1,520 games an hour (4,082 games in 2 h 41 min), as the #584 screen did (2,000 games in 1 h 19 min), so the screen takes about 80 minutes.
 
 The commands follow those of the mate verification record, with the network identity that `nnue_preflight` requires added. `$Q` is the absolute path of a new run folder on the match host that holds both jars and the network. The commands run from the repository root, with `JAVA` or `JAVA_HOME` and `CUTECHESS` set.
 
