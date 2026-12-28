@@ -1,0 +1,149 @@
+[
+  {
+    "pair": 1,
+    "variant": "develop-722c336a",
+    "nodes": 4511289,
+    "time_ms": 10081,
+    "nps": 447504
+  },
+  {
+    "pair": 1,
+    "variant": "iir",
+    "nodes": 3597490,
+    "time_ms": 7838,
+    "nps": 458980
+  },
+  {
+    "pair": 1,
+    "variant": "late-quiet",
+    "nodes": 4301040,
+    "time_ms": 8674,
+    "nps": 495854
+  },
+  {
+    "pair": 2,
+    "variant": "iir",
+    "nodes": 3597490,
+    "time_ms": 7873,
+    "nps": 456940
+  },
+  {
+    "pair": 2,
+    "variant": "late-quiet",
+    "nodes": 4301040,
+    "time_ms": 8674,
+    "nps": 495854
+  },
+  {
+    "pair": 2,
+    "variant": "develop-722c336a",
+    "nodes": 4511289,
+    "time_ms": 10085,
+    "nps": 447326
+  },
+  {
+    "pair": 3,
+    "variant": "late-quiet",
+    "nodes": 4301040,
+    "time_ms": 8723,
+    "nps": 493068
+  },
+  {
+    "pair": 3,
+    "variant": "develop-722c336a",
+    "nodes": 4511289,
+    "time_ms": 9982,
+    "nps": 451942
+  },
+  {
+    "pair": 3,
+    "variant": "iir",
+    "nodes": 3597490,
+    "time_ms": 7821,
+    "nps": 459978
+  },
+  {
+    "pair": 4,
+    "variant": "develop-722c336a",
+    "nodes": 4511289,
+    "time_ms": 10099,
+    "nps": 446706
+  },
+  {
+    "pair": 4,
+    "variant": "iir",
+    "nodes": 3597490,
+    "time_ms": 7789,
+    "nps": 461868
+  },
+  {
+    "pair": 4,
+    "variant": "late-quiet",
+    "nodes": 4301040,
+    "time_ms": 8520,
+    "nps": 504816
+  },
+  {
+    "pair": 5,
+    "variant": "iir",
+    "nodes": 3597490,
+    "time_ms": 7879,
+    "nps": 456592
+  },
+  {
+    "pair": 5,
+    "variant": "late-quiet",
+    "nodes": 4301040,
+    "time_ms": 8515,
+    "nps": 505113
+  },
+  {
+    "pair": 5,
+    "variant": "develop-722c336a",
+    "nodes": 4511289,
+    "time_ms": 10039,
+    "nps": 449376
+  },
+  {
+    "pair": 6,
+    "variant": "late-quiet",
+    "nodes": 4301040,
+    "time_ms": 8568,
+    "nps": 501988
+  },
+  {
+    "pair": 6,
+    "variant": "develop-722c336a",
+    "nodes": 4511289,
+    "time_ms": 10006,
+    "nps": 450858
+  },
+  {
+    "pair": 6,
+    "variant": "iir",
+    "nodes": 3597490,
+    "time_ms": 7958,
+    "nps": 452059
+  },
+  {
+    "pair": 7,
+    "variant": "develop-722c336a",
+    "nodes": 4511289,
+    "time_ms": 9971,
+    "nps": 452440
+  },
+  {
+    "pair": 7,
+    "variant": "iir",
+    "nodes": 3597490,
+    "time_ms": 7737,
+    "nps": 464972
+  },
+  {
+    "pair": 7,
+    "variant": "late-quiet",
+    "nodes": 4301040,
+    "time_ms": 8605,
+    "nps": 499830
+  }
+]
