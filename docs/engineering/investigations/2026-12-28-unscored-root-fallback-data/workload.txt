@@ -1,0 +1,25 @@
+1. A screen of 2,000 games at 5+0.05, changed build
+moves with two or more legal moves per game and build	57.1
+unscored answers expected at the pooled rate	0.022
+one sided 95 percent upper limit	0.105
+most Elo one changed answer can add (one point of 2,000 games at an even score)	0.347
+most Elo of the expected answers, and of the upper limit	0.008	0.037
+most Elo of six answers, one per engine process of the changed build	2.1
+standard error of the screen, Elo	5.6
+
+2. Spread of D4 (old loss minus new loss per position, centipawns, depth 9 judge of Vex)
+evaluator	polls	positions	other_answer	mean	sd	detected_with_1400	positions_for_30
+classical	2000	429	382	90.4	332.3	26.0	1051
+classical	50000	429	382	127.5	334.1	26.1	1063
+nnue	2000	429	375	83.2	370.3	29.0	1305
+nnue	50000	429	382	139.4	346.5	27.1	1143
+
+3. Host time
+measured, match.pgn: 2000 games, mean 13.6 s a game, 1.31 h from the first start to the last end
+not measured, 1+0: the two clocks allow at most 0.19 h for 2,000 games, 6 at a time, overhead not counted
+not measured, 10+0: the two clocks allow at most 1.85 h for 2,000 games, 6 at a time, overhead not counted
+not measured, 60+0: the two clocks allow at most 11.11 h for 2,000 games, 6 at a time, overhead not counted
+
+4. Answers without a completed depth per game and build, PR #603, 10+0, 6 games at a time (an upper end for unscored answers in those runs)
+Classical	0.65
+Empyrean I	1.85
