@@ -152,7 +152,9 @@ mvn -pl engine-core test -Dtest=UnprovenMateScoreTest "-Djunit.jupiter.condition
 
 On develop this gives 16 run, 9 failed ([failing-output.txt](2026-12-25-unproven-mated-scores-data/failing-output.txt)). By default 9 are skipped and 7 pass, in about a second.
 
-The seven enabled tests are controls: the recorded verdicts and the solver itself, a proven mate from both sides in an open window, an ordinary one and windows at the mate score, a proven mate at the root, the 50 true nodes with a mated alpha (they must return their exact score), the true nodes in ordinary windows (they must fail low), and the refuted nodes with both rules off, which make no false claim.
+The seven enabled tests are controls: the recorded verdicts and the solver itself, a proven mate from both sides in an open window, an ordinary one and windows at the mate score, a proven mate at the root, the 50 true nodes with a mated alpha (they must return their recorded score, which is the shortest mate in 42 of them and a longer one in 8, see the correction below), the true nodes in ordinary windows (they must fail low), and the refuted nodes with both rules off, which make no false claim.
+
+Correction of 2026-12-28 (PR #605): this record first called the scores of those 50 nodes exact. The recorded score is what the search returned, and in 8 nodes the legal moves give a shorter mate. There the recorded value is a true upper bound that depends on which mating reply is tried first. The test now asks these 8 for a mate below alpha that the solver confirms, and still asks the other 42 for the recorded score.
 
 The tests were also run against the two repairs that the published evidence patch already contains, in the separate folder:
 
