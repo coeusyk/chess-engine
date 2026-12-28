@@ -1,8 +1,8 @@
-# Late quiet pruning on the static value: gain test with Empyrean I accepted
+# Late quiet pruning on the static value: gain with Empyrean I, check with Classical passed
 
 Date: 2026-12-26. Baseline: develop `722c336a`. Candidate: `feat/late-quiet-static-pruning`. The rule was built, screened and timed at `3bf982ed` and reviewed at `154b99d1`. Later commits fix a parameter that acted with reductions off (`e4a24a47`), recapture three pins of the shape of the tree (`d1cb8ece`) and add a test of the guard against mated scores (`3db69eb3`).
 
-**Status: candidate, not accepted.** The build was screened and timed, and both were done again after it took develop with #584, #589 and #590 ([section](#after-the-merge-of-develop)). The registered gain match with Empyrean I was played on 2026-12-28 and accepted H1 ([result](#result-of-the-gain-match)): 4,082 games, +9.8 Elo (1.9 to 17.7). The check with Classical that must follow is [prepared](#proposed-check-with-classical) and not authorized. Nothing is merged before it. The sections up to the registration were written before the match, and nothing in them measures playing strength.
+**Status: accepted for develop.** The build was screened and timed, and both were done again after it took develop with #584, #589 and #590 ([section](#after-the-merge-of-develop)). The registered gain match with Empyrean I was played on 2026-12-28 and accepted H1 ([result](#result-of-the-gain-match)): 4,082 games, +9.8 Elo (1.9 to 17.7). The check with Classical accepted H1 at [-10, 0] on the same day ([result](#result-of-the-check-with-classical)): 1,650 games, no loss of 10 Elo, and no claim of a gain. Parity and the screen of known mates were repeated on the integrated source ([section](#before-the-merge)). The sections up to the registration were written before the match, and nothing in them measures playing strength.
 
 ## The rule
 
@@ -294,9 +294,39 @@ Everything is as in the registration above, except:
 
 Before a merge the branch takes develop as it is then, and parity with the key off and the screen of known mates are repeated.
 
+## Result of the check with Classical
+
+**H1 accepted at 1,650 games.** By the reading fixed above, a loss of 10 Elo is rejected in favour of no loss. It is not a proof of zero regression, and it does not show a gain with Classical.
+
+| Item | Value |
+|---|---|
+| Score of NEW | 527 wins, 487 losses, 636 draws, 51.21 percent |
+| Log likelihood ratio | 2.99, upper bound 2.944 |
+| Elo | +8.4, 95 percent interval -4.7 to 21.6 from single games, -4.6 to 21.5 from the 825 pairs of openings. The interval contains 0 |
+| Pairs, by points of NEW out of 2 | 0: 78, 0.5: 166, 1: 298, 1.5: 204, 2: 79 |
+| Archive | the validator reports `COMPLETE_BOUNDARY`, 825 complete pairs. No game was abandoned and none was lost on time. Five games were in flight at the boundary and are not counted |
+| Play | 12.63 against 12.45 plies of mean depth, 0.1183 s a move on both sides, longest move 0.26 and 0.27 s |
+| Host | start check passed. 1 of 124 samples was disturbed, by processor use of the host (0.8 percent, limit 5). Mean CPU of the host 40.6 percent, least available host memory 7,857 MiB, no swapping |
+| Time | 1 h 7 min on 2026-12-28 |
+| Files | `match.pgn` `9c1d0cbe3182e9a4`, `match.log` `ac492e7a79f29615` (first 16 digits of SHA-256), kept with the monitor files outside the repository. Both jars, the book, the arguments and the launch script had the registered hashes |
+
+The two matches are separate tests with two evaluators and are not pooled.
+
+## Before the merge
+
+The branch took develop `22735a51` (`b5d3e969`), which adds #595. Every class of the integrated jar equals the jar of the matches, except `Board` and the three `UciApplication` classes that #595 changes. Against develop only `Searcher` and `SearchSwitches` with their nested classes differ. The checks were run again (`merge-check/`):
+
+| | Classical | Empyrean I |
+|---|---|---|
+| Key off against develop, 31 bench positions | identical | identical |
+| Key on against the match build, 31 bench positions | identical | identical |
+| 1,070 screen positions against the match build: move, score, depth, line, nodes | identical | identical |
+| Known mates reported at 1,000,000 nodes, develop to rule | 729 to 728 | 769 to 768 |
+| Illegal moves | 0 | 0 |
+
 ## Open
 
-- The check with Classical is authorized and has no result yet.
+- The size of the effect with Classical is unknown. The check rules out a loss of 10 at its error rate, and a small loss can pass it.
 - Whether the rule and the other search candidates add up is unknown. Each was measured against develop alone.
 
 The raw outputs of the screen and of the node-limit runs, and the scripts, are kept outside the repository. These come from files that are not in the data folder: the margin audit table (the review's audit records), the geometric means of the per position call ratios, the node-limit table, the depth probe of E5 and the static values of `mates-287` and `mates-354`.

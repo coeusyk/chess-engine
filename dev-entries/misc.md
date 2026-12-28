@@ -766,3 +766,18 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Broke / Fixed:** nothing.
 
 **Measurements:** 1,172 wins, 1,057 losses and 1,853 draws in 4,082 games, log likelihood ratio 2.97, +9.8 Elo (1.9 to 17.7). No game lost on time, 4 of 299 host samples disturbed, least available host memory 3,387 MiB. Details: `docs/engineering/investigations/2026-12-26-late-quiet-static-pruning.md`.
+
+### [2026-12-28] Late quiet pruning on the static value is accepted (PR #588)
+
+**Built:** quiet moves that late move reductions would reduce are skipped when the static value plus 40 cp per remaining ply is not above alpha, on by default, key `late_quiet_static`.
+
+**Decisions Made:**
+
+- **Merged on both registered matches:** a gain with Empyrean I at [0, 10] and no loss of 10 with Classical at [-10, 0]. The second is read as registered: it is no proof of zero regression and shows no gain with Classical.
+- **The match jars are from before #595.** The integrated jar differs from them only in the classes of #595, and parity and the screen of known mates were repeated on it, so no match was replayed.
+- **Known cost, accepted:** four known mates in 4 to 6 are reported two to three depths later. Every move played there still forces mate.
+- **Open search candidates (#591, #598, #602) are measured against a develop that now contains this rule**, so each takes it and repeats its checks before a match.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** Classical 527 wins, 487 losses and 636 draws in 1,650 games, log likelihood ratio 2.99, +8.4 Elo (-4.7 to 21.6), no game lost on time, 1 of 124 host samples disturbed. Integrated build: key off gives develop's lines on 31 of 31 bench positions with both evaluators, and all 1,070 screen positions equal the match build.
