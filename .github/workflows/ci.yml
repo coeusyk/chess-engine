@@ -62,12 +62,14 @@ jobs:
         # ubuntu-latest ships pwsh, so the pwsh-gated comparison test runs here too.
         # REQUIRE_PWSH makes a missing pwsh a failure for test_sprt_linux's differential test
         # (the Linux launcher against the real sprt.ps1 -PrepareOnly) instead of a silent skip.
-        # REQUIRE_RELEASE_CARD does the same for the release card tests, which need the font libraries.
+        # REQUIRE_RELEASE_CARD does the same for the release card tests, which need the font libraries, and
+        # REQUIRE_PYTHON_CHESS for the tests of the mate checks (tools/mate_moves.py) that need no engine.
         env:
           REQUIRE_PWSH: "1"
           REQUIRE_RELEASE_CARD: "1"
+          REQUIRE_PYTHON_CHESS: "1"
         run: |
-          python3 -m pip install --target "$RUNNER_TEMP/workflow-checks" PyYAML==6.0.2 fonttools==4.69.1 uharfbuzz==0.57.0
+          python3 -m pip install --target "$RUNNER_TEMP/workflow-checks" PyYAML==6.0.2 fonttools==4.69.1 uharfbuzz==0.57.0 chess==1.11.2
           PYTHONPATH="$RUNNER_TEMP/workflow-checks" python3 -m unittest discover -s tools/tests -v
 
       - name: Set up JDK 21
@@ -82,11 +84,15 @@ jobs:
         if: steps.scope.outputs.backend == 'true'
         run: mvn -B clean test
 
+      # Also the controls of the mate prover (tools/MateProver.java), which run on the jar's move generator. The tooling
+      # step above comes before the JDK and the jar, so there they are skipped.
       - name: Package engine-uci JAR and run Java-to-Python PGN integration test (#181)
         if: steps.scope.outputs.backend == 'true'
         run: |
           mvn -B -pl engine-core,engine-uci -am package -DskipTests
           REQUIRE_JAVA_INTEGRATION=1 python3 -m unittest tools/tests/test_pgn_pipeline_integration.py -v
+          REQUIRE_JAVA_INTEGRATION=1 REQUIRE_PYTHON_CHESS=1 PYTHONPATH="$RUNNER_TEMP/workflow-checks" \
+            python3 -m unittest tools/tests/test_mate_moves.py -v
 
       # The plain jar's licence files and the two ways a bundled build must refuse: no network file, and a file that is
       # not Empyrean I. The bundled jar itself is built and checked by the last step.

@@ -1,0 +1,29 @@
+positions 1550 {'screen': 1050, 'held': 500, 'all': 1550} rows 6200
+MATE classical reported screen: develop 728 candidate 734 gained 13 lost 7 p 0.263
+MATE classical reported held: develop 335 candidate 338 gained 12 lost 9 p 0.664
+MATE classical reported all: develop 1063 candidate 1072 gained 25 lost 16 p 0.211
+MATE classical played screen: develop 1014 candidate 1015 gained 4 lost 3 p 1
+MATE classical played held: develop 485 candidate 484 gained 1 lost 2 p 1
+MATE classical played all: develop 1499 candidate 1499 gained 5 lost 5 p 1
+SHORT classical reported: mates in 3 or less 840, newly missed 0, newly found 5, still missed at 10M 0: 
+SHORT classical played: mates in 3 or less 840, newly missed 1, newly found 1, still missed at 10M 1: mates-801-row195200(#3,10M MISSED)
+LINES classical base: {'verified': 832, None: 487, 'truncated': 231}, wrong [], illegal []
+LINES classical cand: {'verified': 840, None: 478, 'truncated': 232}, wrong [], illegal []
+MATE nnue reported screen: develop 768 candidate 769 gained 11 lost 10 p 1
+MATE nnue reported held: develop 372 candidate 369 gained 6 lost 9 p 0.607
+MATE nnue reported all: develop 1140 candidate 1138 gained 17 lost 19 p 0.868
+MATE nnue played screen: develop 1031 candidate 1028 gained 1 lost 4 p 0.375
+MATE nnue played held: develop 492 candidate 493 gained 1 lost 0 p 1
+MATE nnue played all: develop 1523 candidate 1521 gained 2 lost 4 p 0.688
+SHORT nnue reported: mates in 3 or less 840, newly missed 1, newly found 2, still missed at 10M 0: held-mates-1155-row1228938(#3,10M found)
+SHORT nnue played: mates in 3 or less 840, newly missed 1, newly found 0, still missed at 10M 1: src-29-ChestUCI_23102018.epd-L33(#3,10M MISSED)
+LINES nnue base: {'verified': 875, None: 410, 'truncated': 265}, wrong [], illegal []
+LINES nnue cand: {'verified': 873, None: 412, 'truncated': 265}, wrong [], illegal []
+context: positions, nodes checked, second passes, moves searched in them, updates, updates in a second pass
+CTX classical bench31 [31, 4119645, 20, 21, 912589, 0]
+CTX classical mates [1550, 42827349, 1537, 2087, 16527936, 0]
+CTX classical middle40 [40, 3099599, 19, 30, 571480, 0]
+CTX nnue bench31 [31, 4010597, 64, 64, 741588, 0]
+CTX nnue mates [1550, 44075121, 1184, 1445, 17082426, 0]
+CTX nnue middle40 [40, 4187640, 40, 40, 643923, 0]
+CTX all [3242, 102319951, 2864, 3687, 36479942, 0]

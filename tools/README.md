@@ -116,6 +116,21 @@ If you want cleaner single-engine CPU samples, temporarily reduce cutechess conc
 
 ---
 
+## Tactical screen (`mate_moves.py`)
+
+`mate_moves.py` reads the rows that `step1.py tactics` writes for a reference and a candidate build, and says which
+mating move each of them selected: the shortest, a longer one, a winning move with no proved mate, or unresolved.
+It proves mates with `MateProver.java`, run on the reference jar's move generator, and checks every proof with
+python-chess. A false mate report of the candidate blocks, a report of being mated included, and each one is marked as
+new in the candidate, inherited from the reference, or of unresolved origin. The mark never lifts the block. A returned move that is mated sooner
+than reported is listed and does not block. The protocol, the categories and the commands are in
+[the tactical screen section](../docs/engineering/search-development.md#tactical-screen).
+
+It needs Java 21 and python-chess 1.11.2 (CI's pin). `--judge` takes a UCI engine for the winning moves without a
+proof. Its controls are `tools/tests/test_mate_moves.py`; the ones that run the prover need the engine-uci jar.
+
+---
+
 ## Running SPRT
 
 **Requirements:** `cutechess-cli` — install via:

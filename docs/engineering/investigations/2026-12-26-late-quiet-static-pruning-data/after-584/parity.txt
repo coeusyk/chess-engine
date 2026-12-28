@@ -1,0 +1,2 @@
+classical key off: 31 of 31 identical, nodes 4387839 4387839 | key on: 3 identical, nodes 4598870 1.0481
+nnue key off: 31 of 31 identical, nodes 4660948 4660948 | key on: 3 identical, nodes 4210493 0.9034

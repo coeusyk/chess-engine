@@ -256,7 +256,9 @@ class SearchRegressionTest {
             //     the depth-8 choice back to d7d8q. Both moves win, so the winning evaluation did not change.
             //     KPK table: d1d2 again at depth 8 (1276 cp). At depths 9 and 10 it plays d7d8q
             //     (1301 and 1323 cp). Both win in Syzygy.
-            Arguments.of("P7",  P7_FEN,  "d1d2"),
+            //     Continuation history with late quiet pruning: d7d8q at depth 8 (1299 cp) and at 9, 10, 12 and 14, where
+            //     from depth 10 it reports the mate in 6 that Syzygy's distance gives (11 half-moves). Both moves win.
+            Arguments.of("P7",  P7_FEN,  "d7d8q"),
             // P8: 8/8/8/8/6k1/8/6PP/6K1 — Kg1+Pg2h2 vs Kg4. Both g1f2 (king activation)
             //     and h2h3 (pawn advance) win in K+2P vs K. Draw detection penalises cycles
             //     that keep the king on g1, making g1f2 score higher at depth 8.
@@ -327,6 +329,11 @@ class SearchRegressionTest {
             //     after f1f6); both win, and the UCI depth 10 and 12 root search still plays f1f6.
             //     With late move pruning (candidate) the depth-8 default searcher plays f1f6 again (1303 cp, against
             //     1308 cp for f1b5 without it, and the same move at depths 6 to 10); both win.
+            //     Continuation history reorders the quiets and depth 8 plays f1b5 again (1305 cp, and the same move at depths 9, 10
+            //     and 12 to 15). Syzygy: both win, with 16 half-moves left after f1b5 and 14 after f1f6, and 18 of the 20 legal
+            //     moves win. Without the feature the search proves its mate in ten at depth 15 with f1b5 too.
+            //     With late quiet pruning as well, depth 8 plays f1f6 (1303 cp), and so do depths 9, 10 and 12. It is the
+            //     shorter win in the tablebase, 14 half-moves left against 16.
             Arguments.of("E1",  E1_FEN,  "f1f6"),
             // E2: 4k3/8/8/8/8/8/8/4KR2 — KR vs K.  f1f6 (rook-to-6th restriction) and
             //     e1d2 (king activation toward centre) both win; known theoretical equivalence.
@@ -372,6 +379,14 @@ class SearchRegressionTest {
             // Phase 21 PVS chooses Ra6 at depths 8 and 9 (scores +844/+876 versus +989/+1768
             // for Ra2-e2). Its depth-9 PV is truncated to this one legal move. At depth 10
             // the candidate returns to Ra2-e2, 44 cp below the control's Ke1-f1.
+            // Late quiet pruning on the static value moves the depth-8 choice from a2a6 back to a2e2. a2e2 keeps the win: the
+            // black king on e7 touches neither the rook nor the pawn, so neither can be taken, and Black is not stalemated.
+            // White keeps a rook and a pawn against a bare king, and the rook stands behind the pawn and defends it when the
+            // king comes to e6.
+            // Probed after the move (Classical, Hash 64, one thread, 25 s): a mate in 9 for White at depth 14 with the
+            // rule and a mate in 8 at depth 13 on develop. After a2a6 neither reports a mate in that time (depth 18 and 15).
+            // With continuation history as well, depth 8 plays a2a6 (843 cp). Depths 9, 10, 12 and 14 play a2e2, with a mate in
+            // 10 at depth 14. Both win in the tablebase, with 20 half-moves left after a2a6 and 16 after a2e2.
             Arguments.of("E5",  E5_FEN,  "a2a6"),
             // E6: 8/8/8/5k2/1PP5/8/2K5/8 — Kc2+Pb4c4 vs Kf5. Both b4b5 and c4c5 advance
             //     connected pawns; BK on f5 is far from both.

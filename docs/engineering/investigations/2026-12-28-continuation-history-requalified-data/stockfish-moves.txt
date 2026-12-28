@@ -1,0 +1,5 @@
+# Stockfish 18, 6 threads, Hash 1024, 12 s for each move alone at the root. Last info line, shortened.
+mates-801   e5d4 (candidate)  depth 25   score cp 799   nodes 157796060
+mates-801   c6d4 (develop)    depth 70   score mate 9   nodes 157412589
+src-29-L33  b1a2 (candidate)  depth 206  score mate 8   nodes 205727201
+src-29-L33  f2f3 (develop)    depth 169  score mate 8   nodes 285295477
