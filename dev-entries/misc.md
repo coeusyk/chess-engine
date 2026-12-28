@@ -808,3 +808,16 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 - Final independent review of `b407dd30` (Gemini Helium, high effort): nothing blocking. It showed mutants of the move bound and of the correction history rule that passed every test, and record labels that needed tightening. `3b8ea4b2` adds the tests, and Actions run 52181643726 shows 60 of 60 passing on the unchanged code and each of seventeen mutants failing at least one. A skipped move still advancing `moveIndex` is documented as a known small cost and not changed, since a search change would need the evidence again. No engine code changed after the review.
 
 The record is `docs/engineering/investigations/2026-12-28-mate-distance-bounds.md`.
+
+### [2026-12-28] The table move ordering test counts quiescence nodes (#533)
+
+**Built:** one assertion of `MateTtRepetitionRegressionTest` now compares interior plus quiescence nodes where it compared interior nodes alone. No engine code changed.
+
+**Decisions Made:**
+
+- **The sum of both node counts is the measure.** The property is that a table move still orders first when its mate score may not cut. What that saves is the search of the moves otherwise tried before it, and a node below those moves is counted as interior or as quiescence depending on the depth it has left.
+- **On its own branch.** The mate distance candidate (#598) makes the interior counts of the two orders equal, and the search protocol has an expectation that is not a tree shape pin examined apart from the candidate that exposed it.
+
+**Broke / Fixed:** nothing on develop. The old comparison passed there.
+
+**Measurements:** on `a417664c`, table move that mates against one that does not: 2 and 3 interior nodes, 20 quiescence nodes each, so 22 against 23. With a mutant that drops the table move when the stored score is in the mate range the counts are equal, 3 and 3 interior, 26 and 26 in total, and both forms of the assertion fail.
