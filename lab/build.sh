@@ -25,6 +25,8 @@ case $SHARD in
   suites) ;;
   mutants | interrupt) # they build what they test
     mvn -B -q -pl engine-core,engine-uci -am test -Dtest=SearchSwitchesTest -Dsurefire.failIfNoSpecifiedTests=false ;;
+  recapture) # the bounds on develop, without the fail high answer
+    build base bf8670ff plain ;;
   moves)
     build base $DEVELOP plain
     build both $BOTH plain

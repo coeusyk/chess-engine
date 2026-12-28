@@ -4,6 +4,24 @@
 set -euo pipefail
 data=docs/engineering/investigations/2026-12-28-mate-distance-bounds-data/a417664c
 case $SHARD in
+recapture)
+  data=docs/engineering/investigations/2026-12-26-answer-after-a-fail-high-data
+  net=$PWD/networks/empyrean-1/empyrean-1.nnue
+  python3 lab/wide.py input > wide.in
+  split -n r/4 -d wide.in wide-part-
+  mkdir -p logger
+  cp ../src-base/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java logger/Searcher.java
+  patch -s logger/Searcher.java "$data/a417664c/logger.patch"
+  javac -d logger -cp lab-jars/base.jar logger/Searcher.java "$data/a417664c/Cases.java"
+  for p in wide-part-0?; do
+    java --add-modules jdk.incubator.vector -Xmx2g -cp logger:lab-jars/base.jar Cases "$p" "$net" 1 "lab-out/$p.tsv" > "$p.log" 2>&1 &
+  done
+  wait
+  wc -l wide.in lab-out/wide-part-*
+  python3 lab/wide.py keep lab-out/wide-part-*.tsv > lab-out/kept.tsv
+  rm lab-out/wide-part-*.tsv
+  cut -f1 lab-out/kept.tsv | sort | uniq -c
+  exit 0 ;;
 suites)
   mvn -B clean test > lab-out/suites.log 2>&1 || echo "maven exit $?" >> lab-out/suites.log
   grep -E '^\[(INFO|WARNING|ERROR)\] Tests run:.*[0-9]$|BUILD|maven exit' lab-out/suites.log | tee lab-out/suites.txt

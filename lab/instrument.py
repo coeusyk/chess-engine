@@ -24,7 +24,7 @@ edit("            return boundaryScore(board, ply);\n        }\n", after="""
 """)
 edit("                int corrError = bestScore - staticEvalRaw;\n",
      before="                labWrites++;\n                if (Math.abs(bestScore) >= MATE_SCORE - MAX_PLY) labMateWrites++;\n")
-edit("        aborted = false;\n        timeStats.reset();\n",
+edit("        timeStats.reset();\n",
      after="        labEntries = 0;\n        labWindows = 0;\n        labWrites = 0;\n        labMateWrites = 0;\n")
 edit("            // Stop before starting the next depth if the soft time budget or node budget is", before=
      """            System.out.println("info string lab depth " + depth + " entries " + labEntries + " score " + bestScore
