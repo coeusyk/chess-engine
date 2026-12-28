@@ -888,6 +888,26 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:** Classical 527 wins, 487 losses and 636 draws in 1,650 games, log likelihood ratio 2.99, +8.4 Elo (-4.7 to 21.6), no game lost on time, 1 of 124 host samples disturbed. Integrated build: key off gives develop's lines on 31 of 31 bench positions with both evaluators, and all 1,070 screen positions equal the match build.
 
+### [2026-12-28] The tactical screen classifies the move each build selects, with proofs
+
+**Built:** `tools/mate_moves.py` and `tools/MateProver.java`, with their controls in `tools/tests/test_mate_moves.py`, and a new "Tactical screen" section in `docs/engineering/search-development.md`.
+
+**Decisions Made:**
+
+- **Five categories, by the owner:** shortest mating move selected, longer forced mating move selected, winning move without a proven mate, false mate announcement, unresolved proof. The primary paired comparison is the first, with no extra moves accepted.
+- **No tolerance.** A tolerance of two moves was considered after its effect on data was known, and was not adopted, by the owner's decision. Comparisons with 1 to 4 extra moves are printed as sensitivity analyses.
+- **One rule for every mate report.** A report of mate in k moves claims that the mate comes within k, so a winning report is false only when the returned move does not force mate within k, a report of being mated only when some legal defence is not mated within k, and a mate that comes sooner than k makes neither of them false. Where a build reports being mated in k and the returned move is mated in fewer than k, that is listed as "mated sooner than reported" and changes no exit status, also when its proof is unresolved. An early mate alone does not make the report false, it only makes it loose, and a different depth is never a reason to reject.
+- **A forced mate holds against every draw claim** (fifty-move rule, third occurrence with the game history). Vex's search scores a single repetition as a draw, and the proof does not follow it.
+- **The prover uses the reference jar's move generator, never the candidate's.** python-chess checks every proof tree and decides refutations again up to 3 moves.
+- **The exploration bound** (shortest distance plus 4) is set by cost, and the winning threshold of the judge is +200 centipawns, where Stockfish's win model gives more than nine wins in ten.
+- **It applies from its merge on.** Registered candidates (#591, #598, #599, #602) and the successors #609 and #612 keep their rules, which the protocol links at a fixed commit. A test holds that sentence. #608 had no registration, so the new rules apply to it.
+- **A false report of the candidate blocks also when develop makes the same one, by the owner.** Each is marked as new, inherited, or of unresolved origin, so that a defect of develop is not read as a regression of the candidate. Inherited means that the reference's report on the same row is false in the same direction (winning, being mated or mate 0). The mark never lifts the block.
+- **The exploration bound and the +200 are operating defaults, by the owner.** They prove nothing.
+
+**Broke / Fixed:** the first design of the tool was replaced before it was committed. A table key without the halfmove clock carried a proof from one search depth to another; a control covers it. A review then found that rows searched at different node limits were compared, that a cache kept the verdicts of an older checker, and that the rewritten protocol had dropped the 10,000,000-node re-search after a significant net loss. All three are corrected. The same review found that a returned move mated sooner than announced passed. It was first made a blocking finding and then, before publication, a listed diagnostic, because an early mate does not make the report false.
+
+**Measurements:** develop `a417664c` against itself: no difference. With `mate_verify` off it blocks on two false announcements (`mates-670`, `src-37`). On the committed rows of the razoring ablation the primary comparison is 16 lost and 54 gained (p = 5.9e-6), and two more accepted moves give 3 and 10 (p = 0.09, from 0.0002 to 1 with the unresolved positions). All four sensitivity analyses read as undetermined there, the one with one extra move included (p from 0.00002 to 0.04). Record: `docs/engineering/investigations/2026-12-28-verified-mating-moves.md`.
+
 ### [2026-12-28] The table move ordering test counts quiescence nodes (#533)
 
 **Built:** one assertion of `MateTtRepetitionRegressionTest` now compares interior plus quiescence nodes where it compared interior nodes alone. No engine code changed.

@@ -1,0 +1,43 @@
+## self
+== classical: 1050 positions with a known mate
+  within the label + 0: resolved 1041: reference 918, candidate 918, lost 0, gained 0, p=1, 9 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 0)
+  within the label + 1: resolved 1019: reference 971, candidate 971, lost 0, gained 0, p=1, 31 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 0)
+  within the label + 2: resolved 1009: reference 988, candidate 988, lost 0, gained 0, p=1, 41 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 0)
+  within the label + 3: resolved 1003: reference 993, candidate 993, lost 0, gained 0, p=1, 47 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 0)
+  within the label + 4: resolved 1000: reference 994, candidate 994, lost 0, gained 0, p=1, 50 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 0)
+  reference: proved longer mates by moves beyond the smallest mate proved: +1: 49, +2: 18, +3: 5, +4: 1
+  candidate: proved longer mates by moves beyond the smallest mate proved: +1: 49, +2: 18, +3: 5, +4: 1
+== nnue: 1050 positions with a known mate
+  within the label + 0: resolved 1043: reference 935, candidate 935, lost 0, gained 0, p=1, 7 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 0)
+  within the label + 1: resolved 1029: reference 986, candidate 986, lost 0, gained 0, p=1, 21 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 0)
+  within the label + 2: resolved 1025: reference 1001, candidate 1001, lost 0, gained 0, p=1, 25 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 0)
+  within the label + 3: resolved 1020: reference 1007, candidate 1007, lost 0, gained 0, p=1, 30 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 0)
+  within the label + 4: resolved 1016: reference 1010, candidate 1010, lost 0, gained 0, p=1, 34 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 0)
+  reference: proved longer mates by moves beyond the smallest mate proved: +1: 49, +2: 15, +3: 6, +4: 3
+  candidate: proved longer mates by moves beyond the smallest mate proved: +1: 49, +2: 15, +3: 6, +4: 3
+## mate-verify-off
+== classical: 1050 positions with a known mate
+  within the label + 0: resolved 1041: reference 918, candidate 918, lost 0, gained 0, p=1, 9 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 0)
+  within the label + 1: resolved 1019: reference 971, candidate 971, lost 0, gained 0, p=1, 31 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 0)
+  within the label + 2: resolved 1009: reference 988, candidate 988, lost 0, gained 0, p=1, 41 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 0)
+  within the label + 3: resolved 1003: reference 993, candidate 993, lost 0, gained 0, p=1, 47 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 0)
+  within the label + 4: resolved 1000: reference 994, candidate 994, lost 0, gained 0, p=1, 50 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 0)
+  reference: proved longer mates by moves beyond the smallest mate proved: +1: 49, +2: 18, +3: 5, +4: 1
+  candidate: proved longer mates by moves beyond the smallest mate proved: +1: 49, +2: 18, +3: 5, +4: 1
+== nnue: 1050 positions with a known mate
+  within the label + 0: resolved 1043: reference 935, candidate 935, lost 0, gained 0, p=1, 7 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 1, gained 0)
+  within the label + 1: resolved 1029: reference 986, candidate 986, lost 0, gained 0, p=1, 21 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 1)
+  within the label + 2: resolved 1025: reference 1001, candidate 1001, lost 0, gained 0, p=1, 25 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 1)
+  within the label + 3: resolved 1020: reference 1007, candidate 1007, lost 0, gained 0, p=1, 30 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 1)
+  within the label + 4: resolved 1016: reference 1010, candidate 1010, lost 0, gained 0, p=1, 34 unresolved, p from 1 (lost 0, gained 0) to 1 (lost 0, gained 1)
+  reference: proved longer mates by moves beyond the smallest mate proved: +1: 49, +2: 15, +3: 6, +4: 3
+  candidate: proved longer mates by moves beyond the smallest mate proved: +1: 49, +2: 15, +3: 6, +4: 3
+## razoring-off
+== nnue: 1050 positions with a known mate
+  within the label + 0: resolved 1040: reference 889, candidate 926, lost 17, gained 54, p=1.25e-05, 10 unresolved, p from 5.27e-06 (lost 17, gained 56) to 9.61e-05 (lost 20, gained 54)
+  within the label + 1: resolved 1022: reference 958, candidate 978, lost 8, gained 28, p=0.00119, 28 unresolved, p from 1.54e-05 (lost 8, gained 37) to 0.0436 (lost 14, gained 28)
+  within the label + 2: resolved 1015: reference 985, candidate 992, lost 3, gained 10, p=0.0923, 35 unresolved, p from 0.000157 (lost 3, gained 22) to 1 (lost 11, gained 12)
+  within the label + 3: resolved 1008: reference 996, candidate 998, lost 1, gained 3, p=0.625, 42 unresolved, p from 0.000145 (lost 1, gained 17) to 1 (lost 9, gained 10)
+  within the label + 4: resolved 1003: reference 997, candidate 998, lost 0, gained 1, p=1, 47 unresolved, p from 1.53e-05 (lost 0, gained 17) to 1 (lost 10, gained 11)
+  reference: proved longer mates by moves beyond the smallest mate proved: +1: 67, +2: 29, +3: 11, +4: 2
+  candidate: proved longer mates by moves beyond the smallest mate proved: +1: 53, +2: 17, +3: 8, +4: 1
