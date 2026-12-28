@@ -860,3 +860,17 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** Classical 527 wins, 487 losses and 636 draws in 1,650 games, log likelihood ratio 2.99, +8.4 Elo (-4.7 to 21.6), no game lost on time, 1 of 124 host samples disturbed. Integrated build: key off gives develop's lines on 31 of 31 bench positions with both evaluators, and all 1,070 screen positions equal the match build.
+
+### [2026-12-28] Continuation history takes develop with late quiet pruning, one stop condition is met (PR #602)
+
+**Built:** develop `a417664c` merged into `feat/continuation-history-22735a51` (`741f1e60`). The rule, its constants and its table are unchanged. The frozen branch, its jars and its void match are untouched.
+
+**Decisions Made:**
+
+- **This build replaces the one of `4da982fe` as the candidate**, and its proposed registration replaces the one above. The seed 20261245 was never played and is retired with it.
+- **All checks were repeated and none carried over**, because late quiet pruning reads the index of a move and continuation history changes it. The order of the quiets now decides which ones are skipped.
+- **The stop rule stands as written.** Two known mates in 3 whose mating move develop plays are not played by the candidate at 10,000,000 calls, which is condition 3. The causes were looked for and are on record: neither build finds either mate in 3 at that budget, one case is an error of the judge, and one is a real difference in a longer mate. Whether the match goes ahead is the owner's decision.
+
+**Broke / Fixed:** five pins of the shape of the tree moved and are recaptured with their reasons. Stockfish 18, the judge of the screen, crashes on a composed board with more pieces than a game can have, so the judge now starts again and asks Stockfish 16 there.
+
+**Measurements:** key off equals develop on 71 of 71 positions with both evaluators. Mating moves played on 1,550 known mates 1,499 to 1,499 with Classical and 1,523 to 1,521 with Empyrean I, no false mate. Native time to depth 13 0.957 and 0.977. CI run 52230339800 passes. No match was played. Details and the proposed registration: `docs/engineering/investigations/2026-12-28-continuation-history-requalified.md`.
