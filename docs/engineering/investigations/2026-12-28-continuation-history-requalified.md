@@ -2,7 +2,7 @@
 
 Date: 2026-12-28. Candidate: commit `741f1e60` of `feat/continuation-history-22735a51` (PR #602). Baseline: develop `a417664c`, which contains late quiet pruning (#588).
 
-**Status: not qualified, under condition 3 of the [preregistration](2026-12-28-continuation-history-requalified-data/prereg.md).** Two mates in 3 meet it ([section](#the-stop-condition-that-is-met)). Parity, suites, context check and native timing pass, and there is no significant net loss of mates (Empyrean I is at -2 on both counts, p 0.87 and 0.69). Whether the match goes ahead all the same is the owner's decision. No game was played.
+**Status: not qualified, under condition 3 of the [preregistration](2026-12-28-continuation-history-requalified-data/prereg.md).** Two mates in 3 meet it ([section](#the-stop-condition-that-is-met)). Parity, suites, context check and native timing pass, and there is no significant net loss of mates (Empyrean I is at -2 on both counts, p 0.87 and 0.69). The owner admitted the build to the gain match on 2026-12-28 as an explicit exception ([decision](#exception-for-the-gain-match)). The exception does not turn the qualification into a pass. No game was played.
 
 The first gain match of this rule (frozen build of `feat/continuation-history`) stays void. None of its games or numbers is used here, and its files are unchanged.
 
@@ -80,6 +80,17 @@ On `mates-801` the last completed depth is 7 at 10,000,000 calls and 8 at 1,000,
 
 The condition was written for this run, before it, and is not changed after it: the build is not qualified under it. The standing protocol of `search-development.md` is weaker here. It asks that a missed short mate is searched again and explained before a match is proposed, which is done above. It does not replace the stricter rule of this run.
 
+### Exception for the gain match
+
+Decided by the owner on 2026-12-28, after the results above and before any game:
+
+- **`src-29-L33` is classed as a judging error.**
+- **`mates-801` is classed as a genuine tactical regression at the specified search budget.**
+- **The build may play the gain match all the same.** The reasons are the results over all mates, no correctness defect, the native timing and the independent review.
+- **The criterion, the results and the verdict stay as they are.** Condition 3 is unmet, and this record is not cited as a full pass.
+
+The exception covers this build and this match. It does not cover a merge.
+
 ## Deviations
 
 - The judge of moves played was Stockfish 18 and not 17.1 as in the earlier runs. Both builds were judged the same way, but the totals are not exactly comparable with the earlier ones.
@@ -89,9 +100,9 @@ The condition was written for this run, before it, and is not changed after it: 
 
 One independent review of `3e305203` (Gemini Helium, high effort, read only) found nothing blocking and called the integration sound. Its findings on this record are taken in: the status line and one sentence softened the stop condition, the skip counts hid the change of the rate, the pins mixed two baselines, the context check had the gap above, and the registration left out items of the launch note. Left as it is: a quiet promotion is scored by the histories, as develop does with quiet history, and is never skipped by the rule.
 
-## Proposed registration of the gain match
+## Registration of the gain match
 
-**Not authorized.**
+**Authorized on 2026-12-28 as written here, under the exception above.** It starts only after the owner has confirmed that the machine is free. The header of `launch.ps1` still says that the match is not authorized. The file is left as it is, because its hash is part of this table.
 
 | Item | Value |
 |---|---|
