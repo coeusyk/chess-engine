@@ -35,3 +35,29 @@ Record: [2026-12-28-unscored-root-fallback.md](../2026-12-28-unscored-root-fallb
 - `suites.tsv`: test counts. The search row is from the run after review.
 
 The three sweep files (4 MB each) are not kept. `Lab sweep` writes them again from the same inputs.
+
+## How often games reach the answer (added 2026-12-28, after review)
+
+None of this is a criterion. Nothing here was timed, and no game was played.
+
+### Inputs
+
+- Every `.pgn`, `.pgn.gz` and `.zip` blob in the history of all refs, listed in `exposure-sources.tsv` (blob, date, first commit, path). Blobs that only a `lab/` branch holds need that branch.
+- `match.pgn` of D4, above.
+- The counts of polls use the baseline jar of `a417664c` (SHA-256 `f10fd431072e3aa9ae97928fa49f9b969ddcbf151e3f41fa9f4dd1e00fc6f6b1`) and the network above.
+
+### Scripts
+
+- `exposure_count.py list REPO`, then `exposure_count.py count REPO exposure-sources.tsv OUT SHARD 12` for each shard, then `exposure_count.py report OUT`. Needs python-chess (run with 1.11.2).
+- `poll_positions.py match.pgn positions.tsv` (python-chess).
+- `FirstMovePolls.java`, compiled against the baseline jar: `FirstMovePolls NETWORK positions.tsv first-move-polls.tsv`, run with `--add-modules jdk.incubator.vector`.
+- `reach.py first-move-polls.tsv.gz`
+- `workload.py match.pgn`, which reads `exposure-summary.txt` and the D4 records beside it.
+
+### Records
+
+- `exposure-summary.txt`: counts by time control and by match record, and the exact upper limits.
+- `exposure-moves.tsv`: every depth 1 answer and every answer without a score that had a choice.
+- `exposure-files.tsv`: every PGN read, with its checksum and its number of games.
+- `first-move-polls.tsv.gz`: per position, the polls before the first root move is scored and until depth 1 is complete, for both evaluators. `reach.txt`: output of `reach.py`.
+- `workload.txt`: output of `workload.py`.

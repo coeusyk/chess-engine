@@ -796,3 +796,13 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Broke / Fixed:** the answer in generation order, given also while the table held a root move and while the ordered move was being searched.
 
 **Measurements:** all four criteria met. No clock change. The 31 bench positions at depth 13 give identical lines with both evaluators (4,598,870 and 4,210,493 nodes). Poll cut sweep: 57,592 cuts with a scored move equal the baseline, 2,367 without one equal the first searched move. On 429 positions at plies 200, 250 and 310 of a 5+0.05 match, judged at depth 9, the mean loss of an answer given at an expired limit fell from 186 to 190 cp to 51 to 107 cp over the four cells, and answers losing 300 cp or more from 18.6 to 19.8 percent to 4.4 to 11.2 percent (sign test p at most 3.4e-8; with one observation per game, 237 games, at most 9.0e-7). A separate verification run also measured a prototype on these plies of the same file, after this run and without either result informing the other, so they are no longer unseen positions. No match was run, games lost on time were not measured, #601's criteria stay unmet, and the review by Gemini Helium is pending. Details: `docs/engineering/investigations/2026-12-28-unscored-root-fallback.md`.
+
+**Added 2026-12-28, the class and the exposure.**
+
+**Decisions Made:**
+
+- **The owner's decision:** a behavioural search improvement, not a correctness correction, and separate from #603.
+- **A screen is not the validation of the changed answer.** At the rate of committed games, a 2,000 game screen at 5+0.05 would give 0.022 unscored answers of the changed build (95 percent upper limit 0.105), which can add at most 0.04 Elo. Whether the screen of the testing policy is run for harm elsewhere is the owner's decision.
+- **Proposed, not registered:** a test on 1,400 positions from games no earlier test used, with the answers of both jars through `go nodes` and a judge other than Vex.
+
+**Measurements:** in 199 committed PGN files, 61,435 games, builds with develop's limits gave 1 unscored answer in 5,140,569 moves with a choice at 5+0.05 (the first network search of a fresh process) and none in 143,405 moves at the other controls with an increment. The 2,000 games the D4 positions come from have none in 239,107. No game without an increment has been committed. The first root move needs a median of 4 to 6 clock polls and at most 157 on the positions tried (cold table), so without a pause only a hard limit of 1 to 4 ms, about 40 ms of clock or less, leaves it unscored. No game was played and nothing was timed.

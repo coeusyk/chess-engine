@@ -123,11 +123,108 @@ Added after review: the 82 and 176 cp under "What was known before" come from 67
 
 ## Qualification
 
-The class and the match are the owner's decision and are open. The [testing policy](../strength-testing-policy.md) leaves these limits:
+The owner decided on 2026-12-28 that this change is a behavioural search improvement and not a correctness correction, and that it stays separate from #603. It is not a behaviour-preserving change: the search to a fixed depth is identical, and the played move changes when a search ends before it scores a root move. No gain in strength is claimed. No match has been launched and nothing below is a registration.
 
-- It is not a behaviour-preserving change (kind 1). The search to a fixed depth is identical, and the played move still changes when a search ends before it scores a root move.
-- It restores no rule of chess, score, protocol or written contract, so it does not fit the definition of a correctness correction, and in doubt the policy calls a change an improvement.
-- No gain is claimed. The test that the policy names for a change that should not hurt is the bounded screen (kind 2), with 2,000 games when the root or time handling is touched. How often a match at 5+0.05 reaches this answer was not measured. If it is rare, such a screen can find a large loss elsewhere and says nothing about the answer itself.
+The owner asked how often representative games reach the changed answer, and which workload would exercise it. The work below ran on 2026-12-28 and changed no engine code. In short: committed games with an increment show it once in 5.3 million moves, so a 2,000 game screen cannot judge the change. Without an increment the frequency is not known, because no such game has been committed. The proposed validation is a test on positions, where every case runs the changed code.
+
+### How a game record shows an unscored answer
+
+Cute Chess takes the score and depth of a move from the engine's `info` lines. Vex sends a line only for an iteration that has a best root move, so an unscored answer leaves a comment with no score: none at all, or only a time or a termination note. A forced move, with one legal move, is answered without a search and looks the same. "No move without a score" is therefore not the test. Every move without a score has to be checked for the number of legal moves, and `exposure_count.py` does that.
+
+### The match the positions of D4 come from
+
+`lab/g1/match.pgn` is the Empyrean I screen of 2026-12-25: 2,000 games at 5+0.05, native Windows, both builds with develop's clock rule.
+
+- 240,058 moves of both sides, 239,107 with a score and 951 without. All 951 are forced moves. No answer of a move with a choice was unscored.
+- 11 answers at depth 1: 6 with a mate score at the end of a game, and 5 at moves 1 to 4 that took 130 to 200 ms.
+- The clocks, rebuilt from the printed times and the increment, reach 24 ms, give or take 225 ms of rounding, because Cute Chess prints two significant digits and the error adds up over a game. 75,974 moves had less than 1,000 ms, 18,388 less than 250 ms and 7,842 less than 100 ms.
+- Exact one sided 95 percent upper limits for a count of zero: 1.25e-5 of moves with a choice (n = 239,107) and 0.15 percent of games (n = 2,000). The limit by move assumes that moves are independent. Moves of one game share a clock, a process and the load of the host, so it is too tight. The limit by game is the safer one. It still allows 3 games of 2,000 with such an answer, and games of one match share a host too.
+
+### Every committed PGN
+
+199 PGN files with engine comments from the history of all refs, 61,435 games after leaving out 2,456 further copies. Builds with #427 and #438 (develop from 2026-12-08, v0.8.0 and later) set and enforce the limits of a move as develop does.
+
+| Games | Moves with a choice | Unscored |
+|---|---|---|
+| 5+0.05, limits as on develop (44,977 games) | 5,140,569 | 1 |
+| 6+0.06, 10+0.1, 20+0.2 and 60+0.6, limits as on develop (1,804 games) | 143,405 | 0 |
+
+For the one in 5,140,569 the exact one sided 95 percent upper limit is 9.2e-7 by move and 0.011 percent by game.
+
+The one is the first move of the network side in game 6 of the direction match of 2026-12-17: the published v0.8.1 jar with the Leorik network, with 5,000 ms on the clock and a hard limit of 234 ms. The first six games start together, so this was the first search of a fresh process while twelve engine processes were starting. The warm-up at `isready` searches with the Classical evaluator, so the first network search is not warmed. That the cold start caused it is an inference; it was not reproduced. The answer was the first generated legal move.
+
+Older builds (one unscored answer at 5+0.05, the first move of v0.7.0 in its cumulative match, and one in a test fixture at 2+0.02) and manual games in a GUI at 15 seconds a move with pondering (168 moves with a choice and no score) are in the summary and are not used here, since their limits differ. No game without an increment has been committed.
+
+Differences between the played builds and develop that matter here: none in the limits of a game with a clock, in the old fallback, in the poll throttle or in when an `info` line is sent, for the builds of the table above. Late quiet move pruning, the mate verification correction, the `movetime` and FEN fixes and differences of speed set no clock limit and do not change that path. Builds before 2026-12-08 end a first iteration differently and are kept apart. The network and the host differ between matches.
+
+### Where it can happen
+
+In a game the answer is unscored when the hard limit ends the first iteration before the first root move is scored. The highest clock, at move 40 or later, at which the hard limit of a move is at most the given value:
+
+| Rule and increment | at most 5 ms | at most 35 ms | at most 100 ms |
+|---|---|---|---|
+| develop and #603, 50 ms (5+0.05) | 41 | 101 | 659 |
+| develop, none (10+0, 60+0) | 41 | 101 | 1,214 |
+| develop, 10 ms (60+0.01) | 41 | 101 | 1,109 |
+| #603, none | 539 | 944 | 1,439 |
+| #603, 10 ms | 41 | 734 | 1,334 |
+
+The move of the game from which a side has such a limit, when every earlier move spent its soft limit and nothing else, and in brackets when every earlier move spent its hard limit:
+
+| Control | Rule | hard limit at most 5 ms | at most 35 ms | clock used up |
+|---|---|---|---|---|
+| 5+0.05 | both | never (never) | never (never) | not in 200 moves |
+| 10+0 | develop | 81 (55) | 79 (52) | 116 (90) |
+| 10+0 | #603 | 89 (72) | 63 (46) | not in 200 moves |
+| 60+0 | develop | 107 (66) | 104 (63) | 141 (100) |
+| 60+0 | #603 | 114 (83) | 88 (57) | not in 200 moves |
+| 60+0.01 | develop | never (never) | 110 (64) | not in 200 moves |
+| 60+0.01 | #603 | never (never) | 99 (63) | not in 200 moves |
+
+A limit is reached only if the first root move is not scored by then. `FirstMovePolls.java` counted the clock polls that the first root move needs, with a cold table and the baseline jar, on 27,266 moves of the match above with less than 400 ms and on 2,936 positions at plies 40, 120, 200 and 280: the median is 4 to 6 polls, the 99th percentile 17 to 59 and the largest 157. At 50 polls per ms, a slow rate, 157 polls take 3.1 ms. These rates are assumptions, not timings. So from 50 polls per ms on, the tree alone leaves no position tried here unscored at a hard limit of 5 ms or more. An unscored answer needs either a hard limit of 1 to 4 ms, which means a clock of about 40 ms or less, or time lost outside the first root move that comes close to the hard limit: a cold start, or a pause of the process. Since the warm-up of #438, a fresh process with Classical completes depth 6 or more on a 100 ms clock on the native host, in 20 of 20 starts and after at most 37 ms (`2026-12-07-first-search-budget-data`). The warm-up searches with Classical only, so the first network search of a process is still cold. The setup of a warm search took 2 to 4 ms in the native record of `2026-11-27-first-search-time-origin.md`. Under #603 without an increment the hard limit is 5 ms over most of the low clock, and a setup of that length would take much of it.
+
+The same moves of the match, each with the hard limit of its own clock and move number and counted with the network as in the match, would give no unscored answer from the tree alone at 50 polls per ms at the recorded clocks, and 6 if every clock is taken at the low end of its rounding error (17 with Classical). The match recorded none.
+
+#603 recorded answers without a completed depth, in simulated 10+0 games of 24 a run, 6 at a time. Its host is not stated to be native.
+
+| Clock | #603 rule, Classical and Empyrean I | develop, Classical and Empyrean I |
+|---|---|---|
+| 40 to 600 ms | 30 and 38 | 0 and 1 |
+| below 40 ms | 1 and 51 | 241 and 190 |
+
+No denominator was recorded for these. An answer without a completed depth is not an answer without a scored root move: depth 1 took a median of 60 to 120 polls here and the first root move 4 to 6, and an iteration cut after its first root move still gives a scored answer. These counts are upper ends for unscored answers in those runs, not counts of them. So without an increment the exposure is open: #603's rule would raise it, since its hard limit is 10 ms or less from about 600 ms of clock down, and by how much was not measured.
+
+No diagnostic run was added. With an increment the native games already give the order of magnitude. Without one the frequency depends on the pauses of the host under load, and a run in the container this work used would measure that container.
+
+### What a screen at 5+0.05 can see
+
+At the pooled rate, the changed build would give 0.022 unscored answers in a screen of 2,000 games (one sided 95 percent upper limit 0.105). One changed answer can add at most one point of 2,000 games, 0.35 Elo at an even score. So the expected effect is at most 0.008 Elo (upper limit 0.037), even if every such answer turned a loss into a win. Even six, one for the first search of each engine process of the changed build, would add at most 2.1 Elo. The standard error of the 2,000 game screen above was 5.6 Elo, and a 2,000 game screen is made to find a loss of about 10 Elo. It cannot judge this change.
+
+The screen of kind 2 in the [testing policy](../strength-testing-policy.md) stays as it is. For this change it could only find a large loss elsewhere, and there is little ground to expect one: the searched tree is the same (D2) and the changed code runs only after a search has been stopped. Whether it is still run for that is the owner's decision. So is the kind of match: the policy's table names kind 4 or 5 for a search improvement that changes the tree, and its rule for placing a change gives kind 2 when the expected effect is below about 3 Elo. This change does not change the tree.
+
+### Recommended validation
+
+A test on positions of the answers that the two jars give. It is a proposal. It needs the owner's approval and a registration before anything runs.
+
+- Positions: 1,400, one from each of 1,400 games of committed 5+0.05 matches. `lab/g1/match.pgn` and its copy in the 2026-12-25 record are left out, with every position that occurs in them, since D4, the exploration and the verification run used that match. From each game one move with a choice and a rebuilt clock below 400 ms, drawn with a seed fixed before the run.
+- Answers: one process per build and evaluator, with `ucinewgame` before each position. `go nodes N` on the position two plies earlier, so that the table holds what an earlier search left, then the two moves and `go nodes 1`, which ends before the first root move is scored. An answer preceded by an `info` line is reported and not counted. N = 2,000 and 50,000, Classical and Empyrean I. One thread and node limits make this deterministic, so no timing and no particular host is needed.
+- Judge: an engine other than Vex, for example a Stockfish kept outside the repository, at a fixed node count, unrestricted and restricted to each answer. Loss as in D4.
+- Proposed pass rule: in each of the four cells the one sided 95 percent lower bound of the mean of old loss minus new loss is above zero, and no larger share of new answers than of old ones loses 300 cp or more.
+- Size: the standard deviation of that difference per position in D4 was 330 to 370 cp, so 1,400 positions detect a mean improvement of 26 to 29 cp with 90 percent power. D4 measured 83 to 139 cp with Vex as its own judge. Another judge may see less, and its spread is not known.
+- Exercised answers: one per position. The two builds gave different moves in 375 to 382 of D4's 429.
+- Cost: no games and no match slot. At most nine judge searches a position. Their time depends on the node count and was not measured.
+- A pass would show that the answer given when nothing was scored is better than before, on games no earlier test used and by an independent judge. It would not show playing strength, how often a game reaches the answer, or anything about games lost on time.
+
+### Alternatives
+
+| Workload | Exercised answers of the changed build | What a pass would show | Size and host time |
+|---|---|---|---|
+| Screen of kind 2 at 5+0.05 | about 0.00001 a game | no loss of about 10 Elo or more | 2,000 games, 1.31 h measured on the match above |
+| Match at 10+0 or 60+0, both builds with #603's clock rule | at 10+0 at most about 0.65 (Classical) and 1.85 (Empyrean I) a game, from #603's counts above; the unscored share is unknown | a screen: no large loss without increment. An SPRT: a gain there. Both for develop plus #603 only | 2,000 games: the two clocks allow at most 1.85 h at 10+0 and 11.1 h at 60+0, 6 at a time. No native game without increment has been measured |
+| Match from late positions with a small fixed clock such as 1+0, both builds with #603's rule | unknown | harm or gain where limits are a few milliseconds | the two clocks allow at most 0.19 h for 2,000 games |
+| Position test above | one per position | the answer is better where it happens | no games |
+
+Of the matches, the one without increment is the closest to a real game. It has three limits. It needs #603, which is not merged, in both builds, since under develop's rule long games end on time. An answer that is reached at most a few times a game, and late, may change too few results for a screen or an SPRT to measure, and the size such an SPRT would need cannot be estimated without the exposure. And every other strength record of this project used an increment. For the late start match it is not known how many such games are already decided or would end on time, and the move number in the starting position changes the limits. Whatever match is run, `exposure_count.py` on its PGN gives the number of answers it exercised, and its result should be read with that number.
 
 ## What this does not do
 
@@ -135,5 +232,6 @@ The class and the match are the owner's decision and are open. The [testing poli
 - It changes no limit, clock or poll, so it does not address the number of games lost on time, and that number was not measured. The ordering pass runs after the stop. Its time was not measured.
 - #601's criteria stay unmet as they were.
 - No playing strength was measured. The loss figures are against Vex's own depth 9 search on positions from one match.
+- How often a game reaches this answer was counted only on games with an increment. No game without one has been committed.
 - The review by Gemini Helium is pending. It was not available where this was run.
 - Nothing was run on native Windows. The time to depth gate was not run; the changed code is reached only when a search is stopped before it scores a root move.
