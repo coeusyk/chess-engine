@@ -26,16 +26,67 @@ The 5 percent failure limit stays binding for tree-preserving changes. The produ
 
 ## Tactical screen
 
-The known-mate set (1,070 positions, `step1.py tactics` in the data folder of `2026-12-18-empyrean-1-qualification`) runs at 1,000,000 nodes with Classical and with Empyrean I, on the reference and on the candidate. It takes about three minutes per build. The totals are compared with an exact paired sign test, and the totals alone never settle it. These are listed one by one:
+This section applies from its merge on, to candidates registered after it. Candidates registered before it, among them #591, #598, #599 and #602, keep the rules they were registered under, and no finished experiment changes its disposition.
+
+The known-mate set (1,070 positions, 1,050 of them with a mate distance in the file, `step1.py tactics` in the data folder of `2026-12-18-empyrean-1-qualification`) runs at 1,000,000 nodes with Classical and with Empyrean I, on the reference and on the candidate. `tools/mate_moves.py` then looks at the move each build selected. It proves what it can under the rules of chess (fifty-move rule, third repetition with the game history, stalemate), checks every proof with python-chess and takes neither the file's distance nor a mate score as evidence. The method and its limits are in the [record of 2026-12-28](investigations/2026-12-28-verified-mating-moves.md).
+
+For each position with a known mate, per evaluator, for reference and candidate:
+
+| Category | Meaning |
+|---|---|
+| 1. Shortest mating move selected | Proved to force mate in the shortest distance. That distance is proved too. Where it could not be established, the move is not counted here |
+| 2. Longer forced mating move selected | Proved to force mate in more moves than the shortest, with the distance |
+| 3. Winning move without a proven mate | No mate proved within the exploration bound, and winning according to the judge. Beside it: judged not winning (the tactical losses), or no mate proved and not judged |
+| 4. False mate announcement | A reported mate distance that is disproved for the returned move, for either side. It comes on top of the move's category |
+| 5. Unresolved proof | The prover's budget ran out, at the shortest distance, at a longer bound, or for a report. Never a success and never a failure |
+
+The **exploration bound** for longer mates is the shortest distance plus 4 moves. It is set by the prover's cost. It is not a tolerance and not a threshold. A longer mate lands in category 3.
+
+The **judge** is an external UCI engine at 1,000,000 nodes, one thread, with its hash cleared for every move. Its name and binary hash are printed. It says whether a move is winning (a mate score, or at least +200 centipawns), which is an engine's evaluation and no proof. The tool also prints the counts at +100 and +500. Stockfish 17.1 was used to set this rule up.
+
+### Primary comparison
+
+Category 1, "shortest mating move selected", paired by position, with the exact two-sided sign test. No extra moves are accepted. The tool prints it over the positions resolved on both sides, then the smallest and largest p over every way the unresolved ones could turn out (the same move on both sides turns out once). The verdict is a significant net loss or gain (p below 0.01), no significant difference, or **undetermined** when the ways the unresolved positions can turn out do not all give one verdict. It names the positions to resolve. An undetermined result is resolved with a larger `--budget` before anything else is decided.
+
+Comparisons that also accept mates up to 1, 2, 3 or 4 moves longer than the shortest are printed as sensitivity analyses. They decide nothing.
+
+### What follows from a finding
 
 | Finding | Class | Consequence |
 |---|---|---|
-| False mate report, illegal move, a mate score that its line does not deliver, a repetition or fifty-move error | defect | The candidate stops until it is fixed |
-| A mate in 3 or less that the reference finds and the candidate misses | regression to explain | Searched again at 10,000,000 nodes and explained before a match is proposed |
-| A significant net loss (p below 0.01) | regression to explain | As above |
-| A longer mate missed or found, a mate found at another depth, or a longer mate proved first | selectivity | Reported |
+| Illegal move, or no move | defect | The candidate stops until it is fixed |
+| False mate announcement, for either side | defect | As above |
+| A mate report whose line is wrong, or whose first move is not the move returned | defect | As above |
+| A repetition or fifty-move error, from any source | defect | As above |
+| A mate report that stays unresolved | unresolved | Resolved with a larger budget before a match is proposed |
+| A mate in 3 or less that the reference reports or solves by a mating move and the candidate does not | regression to explain | Searched again at 10,000,000 nodes and explained before a match is proposed |
+| A significant net loss (p below 0.01) in the primary comparison | regression to explain | Explained before a match is proposed |
+| Primary comparison undetermined | no verdict | Resolved first |
+| Positions gained and lost, tactical losses, every changed position | listed | Read, one by one |
+| Mates reported gained or lost, depth and nodes of the mate iteration, truncated lines, wrong labels | diagnostic | Reported |
+| Sensitivity analyses | diagnostic | Decide nothing |
 
 A different discovery depth or node count is never a reason to reject.
+
+The tool's exit status is 0 with no blocking finding, 1 with a blocking finding in the candidate, 3 when something is unresolved (a report, or the primary comparison) and 2 when there is no verdict at all (rows that do not match, or a failed check of the prover). A lost short mate or a significant net loss does not change the status.
+
+### What the screen cannot see
+
+- The positions have a halfmove clock of 0 and no game history, so the screen does not exercise an engine's handling of repetition or of the fifty-move rule. The prover's own handling is tested in `tools/tests/test_mate_moves.py`.
+- It is made of known mates. A tactic that wins without mate, a defence and a quiet decision are not measured, apart from what legality and report checks catch on the other rows.
+- One node budget. It says nothing about time or strength.
+- A mate longer than the exploration bound counts as no mate proved.
+- A negative verdict above 3 moves rests on the prover and on the reference jar's move generator, and so does a shortest distance above 4.
+
+### Commands
+
+```
+python -I docs/engineering/investigations/2026-12-18-empyrean-1-qualification-data/step1.py tactics REFERENCE.jar NETWORK.nnue MATES.tsv reference.jsonl
+python -I docs/engineering/investigations/2026-12-18-empyrean-1-qualification-data/step1.py tactics CANDIDATE.jar NETWORK.nnue MATES.tsv candidate.jsonl
+python tools/mate_moves.py reference.jsonl candidate.jsonl --reference-jar REFERENCE.jar --candidate-jar CANDIDATE.jar --judge STOCKFISH --cache verdicts.jsonl
+```
+
+`MATES.tsv` is the mate list of the Empyrean I qualification, which is not in the repository. The reference jar is the pinned reference build, and its move generator does the proofs. When the candidate is a `-Dvex.off` key of the reference jar, run the second command with `JAVA_TOOL_OPTIONS=-Dvex.off=KEY` and leave out `--candidate-jar`. The tool needs python-chess and Java 21.
 
 ## Matches
 
