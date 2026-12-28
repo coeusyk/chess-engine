@@ -861,6 +861,28 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:** Classical 527 wins, 487 losses and 636 draws in 1,650 games, log likelihood ratio 2.99, +8.4 Elo (-4.7 to 21.6), no game lost on time, 1 of 124 host samples disturbed. Integrated build: key off gives develop's lines on 31 of 31 bench positions with both evaluators, and all 1,070 screen positions equal the match build.
 
+### [2026-12-28] Eight mated nodes are asked for a real mate and not for one bound (PR #605)
+
+**Built:** `UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore` compares 42 of its 50 nodes with the recorded score, as before. For the other 8 it asks for a score below alpha and lets the legal move solver of the class confirm the mate. No engine code changed.
+
+**Decisions Made:**
+
+- **The assertion mixed a correctness property with one search result.** A correction of #495 has to find the true mate and must not claim a mate that does not exist. That stays. In 8 nodes the recorded score claims a longer mate than the shortest, so it depended on which mating reply was tried first.
+- **The 42 nodes keep the exact comparison**, although order can still reach some of them (see Measurements). In the internal check they were the only part of the class that noticed a mate 2 plies too long below alpha from a node that had searched its skipped moves. The same fault at every node is also noticed by `withTheVerificationOffEveryRecordedFalseClaimComesBack`.
+- **The candidate of #599 stays stopped by its preregistered rule.** This change was judged against the history of the test and not to let that candidate pass.
+
+**Broke / Fixed:** the record of 2026-12-25 said that all 50 nodes return their exact score. It is corrected there.
+
+**Review:** Gemini Helium at high effort, read only, on the branch with develop `fc9ab02f`. Nothing blocking. A solver of its own gave the same split of 42 and 8. Taken in: the test now also pins the total of 50 nodes, so a new row cannot enter the looser side unnoticed, and the accepted range is stated in full below.
+
+**Measurements:** an internal check separate from the author's, on develop `a417664c`. Repeated on `fc9ab02f`: 25 of 25 tests pass with 42 exact nodes, and alpha handed back, a mate claimed 8 plies too short and no mate claimed each fail the test, on all 50 nodes and on the 8 alone. A search that returns a mate 2 plies too short from every mated window fails 9 tests.
+
+- A solver written with python-chess, which shares no code with Vex, gives the same split of 42 and 8.
+- For each of the 8 nodes the accepted scores are the range from the shortest mate to one below alpha. A mate claimed shorter than the shortest, a score that is no mate and alpha itself are refused. What the old assertion caught and the new one lets through on these 8: any mated score in that range, so a distance that is longer than the recorded one or has an odd number of plies, and a mate 2 plies too short that is still true. None of them is a false claim.
+- Twelve wrong searches were tried. Each one that the old assertion catches is caught by the new one. These searches are not committed. Neither assertion notices the mate verification switched off, and other tests of the class do.
+- The class has 25 tests on this baseline and passes with develop's search and with the search of #599 ported onto it. The figure of 22 in the commit message belongs to the older base of #599.
+- Limit: 6 of the 42 nodes (numbers 1, 16, 20, 30, 31 and 38 of the list, counted from 0) return a longer true mate under some legal order of moves or some table move. A later change of move order can fail this test again without a false claim. The orders were sampled, so there may be more such nodes.
+
 ### [2026-12-28] Continuation history takes develop with late quiet pruning, one stop condition is met (PR #602)
 
 **Built:** develop `a417664c` merged into `feat/continuation-history-22735a51` (`741f1e60`). The rule, its constants and its table are unchanged. The frozen branch, its jars and its void match are untouched.
