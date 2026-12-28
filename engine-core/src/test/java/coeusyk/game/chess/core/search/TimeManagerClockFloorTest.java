@@ -136,6 +136,32 @@ class TimeManagerClockFloorTest {
         }
     }
 
+    /**
+     * The floor is the increment of the side to move at every increment below 50 ms and at every move number. The clocks
+     * are small, so that each row is decided by the floor or by its absence.
+     */
+    @Test
+    void theFloorFollowsTheIncrementOfTheSideToMoveAtEveryMoveNumber() {
+        TimeManager manager = new TimeManager();
+        int w = Piece.White;
+        int b = Piece.Black;
+        // side to move, wtime, btime, winc, binc, move, soft, hard with the default overhead of 30 ms.
+        long[][] cases = {
+            {w, 320, 320, 20, 20, 40, 20, 40},      // both limits come from a floor of 20 ms
+            {w, 320, 320, 49, 49, 40, 49, 98},      // and of 49 ms
+            {b, 640, 640, 50, 0, 40, 12, 12},       // Black has no increment, White has one
+            {w, 640, 640, 0, 50, 40, 12, 12},       // White has no increment, Black has one
+            {w, 1_600, 1_600, 0, 0, 10, 10, 10},    // no floor before move 35 either
+        };
+        for (long[] c : cases) {
+            manager.configureClock((int) c[0], c[1], c[2], c[3], c[4], (int) c[5]);
+            assertArrayEquals(new long[] {c[6], c[7]},
+                    new long[] {manager.getSoftLimitMs(), manager.getHardLimitMs()},
+                    "colour " + c[0] + " clocks " + c[1] + "/" + c[2] + " increments " + c[3] + "/" + c[4]
+                            + " move " + c[5]);
+        }
+    }
+
     @Test
     void everyLimitIsAtLeastOneMillisecondAndSoftNeverExceedsHard() {
         TimeManager manager = new TimeManager();
