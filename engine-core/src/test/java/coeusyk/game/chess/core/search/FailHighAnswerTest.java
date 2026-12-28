@@ -34,11 +34,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * search's own. The moves and budgets come from the study's logs, not from this code, except for the recaptured cuts
  * described below.
  *
- * <p>Every budget cut is pinned to the shape of the tree. Late quiet pruning on the static value (#588) changed that
- * shape, so eight cuts no longer showed their case. At three of the eight nothing failed high any more. The test of one
- * of the three still passed, and another stood behind a failing cut in its test, so no failure came from it. The eight
- * were recaptured: their budgets and moves come from a temporary root logger in a copy of develop a417664c, which does
- * not have the rule. Each keeps the case it tests, and the reason stands with each.
+ * <p>Every budget cut is pinned to the shape of the tree. Late quiet pruning on the static value (#588) and continuation
+ * history (#602) changed that shape, and some cuts no longer showed their case. They were recaptured each time: the new
+ * budgets and moves come from a temporary root logger in a copy of develop, which does not have the rule. Each keeps the
+ * case it tests, and the reason stands with each. A cut that shows nothing any more can still pass a test that expects the
+ * answer from before the rule. It did twice, so every cut now also has to fall in a later pass of its depth.
  */
 class FailHighAnswerTest {
 
@@ -48,8 +48,9 @@ class FailHighAnswerTest {
     private record Cut(boolean nnue, String fen, long budget, String failHigh, String before) {
     }
 
+    // Recaptured after #602: same position and depth, another move fails high, 400 nodes later.
     private static final Cut PLAIN_CLASSICAL = new Cut(false,
-            "8/8/8/6k1/1bN2p1p/3BpK2/6P1/8 b - - 3 57", 749, "b4f8", "b4c3");
+            "8/8/8/6k1/1bN2p1p/3BpK2/6P1/8 b - - 3 57", 1175, "b4d2", "b4c3");
     private static final Cut PLAIN_NNUE = new Cut(true,
             "8/4r1p1/P1Pk3p/P6P/4B3/5K2/6P1/8 b - - 5 35", 655, "e7a7", "d6c5");
     // Recaptured after #588: the cut pass of the position used before now scores a third move above the bound.
@@ -58,14 +59,17 @@ class FailHighAnswerTest {
     // Recaptured after #588: the cut pass of the position used before has no third move with an exact score any more.
     private static final Cut OVER_AN_EXACT_THIRD_NNUE = new Cut(true,
             "1k4r1/2r1bp1p/2B1p2q/N4p1N/Pp1p1P2/3P1QP1/7P/5RK1 w - - 1 29", 10_000, "c6b5", "c6b7");
-    private static final Cut DEPTH_TEN = new Cut(false, "8/8/4kp1p/6p1/6P1/4K1P1/8/8 b - - 0 94", 33_000, "e6d5", "e6e5");
-    // Recaptured after #588: same position and budget, another move fails high.
-    private static final Cut DEPTH_NINE_NNUE = new Cut(true, "8/2B2K2/8/p5kp/Pb6/7P/8/8 w - - 4 74", 15_000, "c7d8", "c7b6");
+    // Recaptured after #602: at the ending used before, the move that failed high at depth 10 is now scored inside the window.
+    private static final Cut DEPTH_ELEVEN = new Cut(false,
+            "r3r1k1/1ppbqpp1/1pn4p/4pP2/4P3/P1Q2NP1/1PP3BP/R3R1K1 w - - 1 16", 110_000, "b2b4", "a1d1");
+    // Recaptured after #588 and again after #602: same position and move, 1,133 nodes earlier. At 15,000 the last pass has
+    // searched the move to the end again.
+    private static final Cut DEPTH_NINE_NNUE = new Cut(true, "8/2B2K2/8/p5kp/Pb6/7P/8/8 w - - 4 74", 13_867, "c7d8", "f7g7");
     private static final Cut LATER_PASS_NOT_THERE_YET = new Cut(false,
             "8/p7/Pk2bp2/2p5/4p1p1/2K1P1Pp/4BP1P/8 b - - 1 45", 870, "e6c8", "f6f5");
 
     private static final List<Cut> STANDING = List.of(PLAIN_CLASSICAL, PLAIN_NNUE, OVER_AN_EXACT_THIRD_CLASSICAL,
-            OVER_AN_EXACT_THIRD_NNUE, DEPTH_TEN, DEPTH_NINE_NNUE, LATER_PASS_NOT_THERE_YET);
+            OVER_AN_EXACT_THIRD_NNUE, DEPTH_ELEVEN, DEPTH_NINE_NNUE, LATER_PASS_NOT_THERE_YET);
 
     @Test
     void theMoveThatFailedHighIsPlayedAndReportedAsALowerBound() {
@@ -82,7 +86,7 @@ class FailHighAnswerTest {
 
     @Test
     void itHoldsAtDeeperIterations() {
-        assertFailHighAnswer(DEPTH_TEN);
+        assertFailHighAnswer(DEPTH_ELEVEN);
         assertFailHighAnswer(DEPTH_NINE_NNUE);
     }
 
@@ -94,8 +98,9 @@ class FailHighAnswerTest {
     /** The same kind of cut, later: a later pass has searched the move to the end again without it failing high. */
     @Test
     void aMoveSearchedToTheEndAgainIsNoLongerTheAnswer() {
+        // The Classical cut was recaptured after #602 with PLAIN_CLASSICAL: b4d2 fails high (-69) and scores -88 in the next pass.
         for (Cut cut : List.of(
-                new Cut(false, PLAIN_CLASSICAL.fen(), 1076, "b4f8", "b4c3"),
+                new Cut(false, PLAIN_CLASSICAL.fen(), 1266, "b4d2", "b4c3"),
                 new Cut(true, "1r4k1/5pp1/3p3p/1p1PbP1P/4P3/PB4P1/1PR3K1/q4Q2 b - - 5 47", 808, "e5b2", "a1f1"))) {
             assertBefore(cut, search(cut, SearchSwitches.production()));
         }
@@ -113,9 +118,9 @@ class FailHighAnswerTest {
     /** A mate score is a distance and not a strength, so a bound on one decides nothing. */
     @Test
     void aMoveThatFailedHighWithAMateScoreIsNotPlayed() {
-        // Recaptured after #588: same position, at 160,000 nodes and not 178,039, where a later move without a mate score
-        // has failed high.
-        Cut cut = new Cut(true, "k7/3QNpp1/4p3/p3P3/1pr2P2/2P5/q1PR3P/2RK4 w - - 0 36", 160_000, "d7d8", "c3b4");
+        // Recaptured after #588 and again after #602. No cut of the study's positions has a standing fail high with a mate
+        // score any more, so this is a mate in 3 of the known mate list. The last pass has not reached the move again.
+        Cut cut = new Cut(true, "r1bq4/ppp1nprp/8/2bk2B1/P2pN3/3Q4/1PP2PPP/R3R1K1 w - - 0 1", 2928, "e4f6", "d3b3");
 
         assertBefore(cut, search(cut, SearchSwitches.production()));
     }
@@ -129,9 +134,10 @@ class FailHighAnswerTest {
     void aFailHighByTheMoveThatIsPlayedAnywayChangesNothing() {
         Properties off = new Properties();
         off.setProperty("vex.failhighanswer", "off");
-        // The Classical cut was recaptured after #588: at the one used before nothing fails high any more.
+        // The Classical cut was recaptured after #588 and again after #602: at both used before nothing fails high any more,
+        // which this test cannot notice by itself.
         for (Cut cut : List.of(
-                new Cut(false, "8/7k/6p1/1p2nQ2/8/4P1qP/2P3B1/2R3K1 b - - 0 35", 15_000, "g6f5", "g6f5"),
+                new Cut(false, "r2qk2r/R2b1pp1/1p1bpn1p/3p4/3P4/4P2P/1PP1BPP1/1N1QK1NR w Kk - 3 8", 10_000, "a7a8", "a7a8"),
                 new Cut(true, "8/1r6/7k/p7/P5pP/1PR5/5PK1/8 b - - 1 51", 10_000, "b7b4", "b7b4"))) {
             assertEquals(report(search(cut, SearchSwitches.parse(off))), report(search(cut, SearchSwitches.production())),
                     cut.toString());
@@ -140,19 +146,20 @@ class FailHighAnswerTest {
 
     /**
      * The cut pass has scored a move exactly above the bound of the move that failed high: in the first cut the last
-     * depth's move, searched again (-296 against -300), in the second a third move (-1138 against -1152). "At least
-     * -300" does not say "better than -296", so the answer and the reports are those without the rule.
+     * depth's move, searched again (325 against 288), in the second a third move (206 against 198). "At least 288" does
+     * not say "better than 325", so the answer and the reports are those without the rule.
      *
-     * <p>Both were recaptured after #588. The two used before, of the study's 658 cuts, are no longer of this kind: in
-     * one the two scores are now equal and in the other nothing fails high.
+     * <p>Both were recaptured after #588 and again after #602. At the budgets of the study no cut is of this kind any
+     * more. These are positions of the study at other budgets.
      */
     @Test
     void aBoundDoesNotOutrankAHigherScoreOfTheCutPass() {
         Properties off = new Properties();
         off.setProperty("vex.failhighanswer", "off");
         for (Cut cut : List.of(
-                new Cut(true, "4k3/4pp2/4b3/3pP3/3B1r2/1K6/8/3R4 w - - 1 37", 160_000, "b3b4", "b3c3"),
-                new Cut(true, "8/2r5/5PK1/2k5/2p5/8/1Q6/8 b - - 0 54", 15_000, "c7c6", "c7c8"))) {
+                new Cut(true, "2R2b2/r5k1/5p1p/P3p2P/2N1r3/1PB3PK/5P2/8 w - - 5 39", 34_898, "b3b4", "c4e3"),
+                new Cut(false, "4r1k1/1rq2pb1/2p3p1/2n1p2p/p1PpP1bP/3P1NP1/RPQN1PB1/1K3R2 b - - 11 31", 3221, "e8b8",
+                        "c7e7"))) {
             Answer answer = search(cut, SearchSwitches.production());
             assertBefore(cut, answer);
             assertEquals(report(search(cut, SearchSwitches.parse(off))), report(answer), cut.toString());
@@ -160,28 +167,28 @@ class FailHighAnswerTest {
     }
 
     /**
-     * What the rule can cost, on positions of the study where Stockfish 18 (1,500,000 nodes, each move alone) finds the
-     * move that failed high the worse one. The bound is not a score: searched to the end of the same depth, the engine
-     * goes back to the last depth's move. At 10,000 nodes the rule plays e3f2 where e3d2 nearly wins (+142 against +72);
-     * at 10,000 it plays f3g5 where c3d4 keeps the balance (-43 against -176); and at 15,000, in a lost position, it
-     * plays h6e3, after which the side to move is mated in 7, where h6g6 only stands very badly (-656). The bound itself
-     * is no mate score in any of the three.
+     * What the rule can cost. The bound is not a score: searched to the end of the same depth, the engine goes back to
+     * the move from before the rule. In the first two cuts, positions of the study, Stockfish 18 (1,500,000 nodes, each
+     * move alone) finds the move that failed high the worse one: f3g5 where c3d4 keeps the balance (-176 against -43),
+     * and b3b4 where d4d2 holds better (-148 against -82). In the third, with Empyrean I, both moves win (+458 and
+     * +441), so there the rule costs nothing.
      *
-     * <p>The first cut replaces, after #588, a Classical one where the rule played f4b8 instead of the winning a7a8q:
-     * nothing fails high by f4b8 at any of the study's ten budgets there now. No other Classical cut of the replay both
-     * has a move that Stockfish finds worse and takes it back at the end of the depth.
+     * <p>The second and the third were taken after #602, when the two Empyrean I cuts used before stopped showing the
+     * case. Of the 144 cuts of the replay where the rule applies on develop 7b347c2b, 21 are taken back at the end of the
+     * depth, and only these two Classical positions have a move that Stockfish finds worse by more than 0.01 in expected
+     * score.
      */
     @Test
     void theRestOfTheDepthCanTakeBackTheMoveThatFailedHigh() {
         record Refuted(Cut cut, int depth) {
         }
         for (Refuted r : List.of(
-                new Refuted(new Cut(true, "1rb2k1r/pp1pqppp/2np2n1/8/8/2PPQN2/PP2B1PP/RN3RK1 w - - 2 10", 10_000, "e3f2",
-                        "e3d2"), 6),
                 new Refuted(new Cut(false, "1r3rk1/1ppq2pp/p1n5/2b5/3pQ1b1/2P2NP1/PB3PBP/1R1R2K1 w - - 0 15", 10_000,
                         "f3g5", "c3d4"), 6),
-                new Refuted(new Cut(true, "4r1k1/p5P1/1pp3Rq/4Np2/3P4/P4Q2/KPn4P/8 b - - 1 39", 15_000, "h6e3",
-                        "h6g6"), 7))) {
+                new Refuted(new Cut(false, "2br4/5pk1/p1Rb1n2/Pp1P2p1/3R2P1/1P3B1P/5PK1/8 w - - 7 31", 22_000, "b3b4",
+                        "d4d2"), 8),
+                new Refuted(new Cut(true, "3r4/3r3p/1P4pk/p4p2/2R5/8/6P1/1R3B1K w - - 1 40", 10_000, "f1e2",
+                        "c4c7"), 6))) {
             assertFailHighAnswer(r.cut());
             Searcher searcher = searcher(r.cut(), SearchSwitches.production());
             SearchResult finished = searcher.searchDepth(new Board(r.cut().fen()), r.depth());
@@ -643,6 +650,9 @@ class FailHighAnswerTest {
         searcher.setNodeBudget(SearchNodeBudget.unshared(cut.budget()));
         List<IterationInfo> infos = new ArrayList<>();
         SearchResult result = searcher.iterativeDeepening(new Board(cut.fen()), 100, () -> false, () -> false, infos::add);
+        // In the first pass of a depth no fail high can stand yet. Without this a cut that a change of the tree has moved
+        // there passes every test that expects the answer from before the rule, and tests nothing.
+        assertTrue(searcher.timeStats().abortedInResearch, "the tree has changed, the cut is not in a later pass: " + cut);
         return new Answer(result, infos);
     }
 
