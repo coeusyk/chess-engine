@@ -56,7 +56,7 @@ None of this is a criterion. Nothing here was timed, and no game was played.
 
 ### Records
 
-- `exposure-summary.txt`: counts by time control and by match record, and the exact upper limits.
+- `exposure-summary.txt`: counts by time control and by match record, the exact upper limits and how the games ended.
 - `exposure-moves.tsv`: every depth 1 answer and every answer without a score that had a choice.
 - `exposure-files.tsv`: every PGN read, with its checksum and its number of games.
 - `first-move-polls.tsv.gz`: per position, the polls before the first root move is scored and until depth 1 is complete, for both evaluators. `reach.txt`: output of `reach.py`.

@@ -77,3 +77,14 @@ control|group	choice_moves	unscored_choice	one_sided_95_by_move	two_sided_95_by_
 hg600|older	21	0	0.133	0.161	1	0	0.95	0.975
 all 5+0.05 current	5140569	1	9.23e-07	1.08e-06	44977	1	0.000105	0.000124
 all clock controls current	5283974	1	8.98e-07	1.05e-06	46379	1	0.000102	0.00012
+
+How the games ended, by the Termination tag. Cute Chess does not record a move that arrives after the flag has fallen.
+group	termination	games
+current	adjudication	29064
+current	no tag	17283
+current	unterminated	32
+older	abandoned	2
+older	adjudication	8515
+older	no tag	5999
+older	time forfeit	520
+older	unterminated	20

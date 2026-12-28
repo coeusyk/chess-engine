@@ -189,7 +189,8 @@ def count_game(tags, moves, group, chess):
         c['games_depth1'] = int(c.get('depth1', 0) > 0)
     identity = hashlib.sha256(json.dumps([names, fen, tags.get('GameStartTime'), tags.get('Date'), tags.get('Round'),
                                           [san for san, _ in moves], [c for _, c in moves]]).encode()).hexdigest()
-    return {'id': identity, 'counts': out, 'lowest': lowest, 'events': events, 'date': tags.get('Date', '?')}
+    return {'id': identity, 'counts': out, 'lowest': lowest, 'events': events, 'date': tags.get('Date', '?'),
+            'ended': group + '\t' + tags.get('Termination', 'no tag')}
 
 
 def count(repo, sources, out_dir, shard, shards):
@@ -328,6 +329,9 @@ def report(out_dir):
         limits = lambda k, n: ['%.3g' % upper(k, n, 0.05), '%.3g' % upper(k, n, 0.025)]
         lines.append('\t'.join([key, str(choice), str(hits)] + limits(hits, choice)
                                + [str(n_games), str(hit_games)] + limits(hit_games, n_games)))
+    lines += ['', 'How the games ended, by the Termination tag. Cute Chess does not record a move that arrives after the flag has'
+              ' fallen.', 'group\ttermination\tgames']
+    lines += ['%s\t%d' % kv for kv in sorted(collections.Counter(g['ended'] for g in unique).items())]
     with open(out_dir + '/exposure-summary.txt', 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines) + '\n')
     print('\n'.join(lines))
