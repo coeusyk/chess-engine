@@ -1,0 +1,8 @@
+sig-classical-base.json 31 positions, nodes 4387839 seconds 34.9
+sig-nnue-base.json 31 positions, nodes 4660948 seconds 35.1
+sig-classical-cand.json 31 positions, nodes 4387839 seconds 35.3
+sig-nnue-cand.json 31 positions, nodes 4660948 seconds 36.0
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+classical cand lines identical to develop 31 of 31 | harness reported nodes identical to develop UCI 31 of 31 | nodes 4387839 4387839 | calls 23575767 made 19106448
+nnue cand lines identical to develop 31 of 31 | harness reported nodes identical to develop UCI 31 of 31 | nodes 4660948 4660948 | calls 25092162 made 20264951

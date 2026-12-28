@@ -1,0 +1,160 @@
+positions 1550 {'screen': 1050, 'held': 500, 'all': 1550} rows 46500
+
+== classical: develop alone
+BASE classical reported screen: without bound 729, with bound 873, gained 144 lost 0 p 9e-44
+BASE classical reported held: without bound 342, with bound 418, gained 76 lost 0 p 2.6e-23
+BASE classical reported all: without bound 1071, with bound 1291, gained 220 lost 0 p 1.2e-66
+BASE classical played screen: without bound 1020, with bound 1035, gained 15 lost 0 p 6.1e-05
+BASE classical played held: without bound 488, with bound 493, gained 5 lost 0 p 0.062
+BASE classical played all: without bound 1508, with bound 1528, gained 20 lost 0 p 1.9e-06
+
+== classical: 493
+MATE classical 493 reported screen: bound=0 723 vs 729 (+6 -12, p 0.24) | bound=1 855 vs 873 (+5 -23, p 0.00091)
+MATE classical 493 reported held: bound=0 339 vs 342 (+4 -7, p 0.55) | bound=1 405 vs 418 (+2 -15, p 0.0023)
+MATE classical 493 reported all: bound=0 1062 vs 1071 (+10 -19, p 0.14) | bound=1 1260 vs 1291 (+7 -38, p 3.1e-06)
+MATE classical 493 played screen: bound=0 1012 vs 1020 (+2 -10, p 0.039) | bound=1 1022 vs 1035 (+2 -15, p 0.0023)
+MATE classical 493 played held: bound=0 487 vs 488 (+2 -3, p 1) | bound=1 488 vs 493 (+1 -6, p 0.12)
+MATE classical 493 played all: bound=0 1499 vs 1508 (+4 -13, p 0.049) | bound=1 1510 vs 1528 (+3 -21, p 0.00028)
+SHORT classical 493 bound=0: mates in 3 or less newly missed on moves played 3, newly played 3, still missed at 10M 3: src-36-ChestUCI_23102018.epd-L40(#3,not at 10M) held-mates-1083-row77339(#3,not at 10M) src-3-ChestUCI_23102018.epd-L7(#2,not at 10M)
+SHORT classical 493 bound=1: mates in 3 or less newly missed on moves played 8, newly played 0, still missed at 10M 4: src-36-ChestUCI_23102018.epd-L40(#3,not at 10M) mirror-3-of-ChestUCI_23102018.epd-L7(#2,not at 10M) mirror-9-of-ChestUCI_23102018.epd-L13(#2) held-mates-1036-row1023580(#3) src-28-ChestUCI_23102018.epd-L32(#3,not at 10M) src-3-ChestUCI_23102018.epd-L7(#2,not at 10M) src-9-ChestUCI_23102018.epd-L13(#2) held-mates-1476-row267460(#3)
+SHORTBOTH classical 493: missed without and with the bound 2
+
+== classical: 494
+MATE classical 494 reported screen: bound=0 756 vs 729 (+37 -10, p 9.8e-05) | bound=1 879 vs 873 (+18 -12, p 0.36)
+MATE classical 494 reported held: bound=0 345 vs 342 (+16 -13, p 0.71) | bound=1 427 vs 418 (+14 -5, p 0.064)
+MATE classical 494 reported all: bound=0 1101 vs 1071 (+53 -23, p 0.00076) | bound=1 1306 vs 1291 (+32 -17, p 0.044)
+MATE classical 494 played screen: bound=0 1020 vs 1020 (+6 -6, p 1) | bound=1 1035 vs 1035 (+3 -3, p 1)
+MATE classical 494 played held: bound=0 489 vs 488 (+2 -1, p 1) | bound=1 493 vs 493 (+1 -1, p 1)
+MATE classical 494 played all: bound=0 1509 vs 1508 (+8 -7, p 1) | bound=1 1528 vs 1528 (+4 -4, p 1)
+SHORT classical 494 bound=0: mates in 3 or less newly missed on moves played 0, newly played 1, still missed at 10M 0: 
+SHORT classical 494 bound=1: mates in 3 or less newly missed on moves played 2, newly played 0, still missed at 10M 0: held-mates-1036-row1023580(#3) src-28-ChestUCI_23102018.epd-L32(#3)
+SHORTBOTH classical 494: missed without and with the bound 0
+
+== classical: 490
+MATE classical 490 reported screen: bound=0 735 vs 729 (+9 -3, p 0.15) | bound=1 876 vs 873 (+6 -3, p 0.51)
+MATE classical 490 reported held: bound=0 338 vs 342 (+4 -8, p 0.39) | bound=1 418 vs 418 (+2 -2, p 1)
+MATE classical 490 reported all: bound=0 1073 vs 1071 (+13 -11, p 0.84) | bound=1 1294 vs 1291 (+8 -5, p 0.58)
+MATE classical 490 played screen: bound=0 1021 vs 1020 (+1 -0, p 1) | bound=1 1035 vs 1035 (+0 -0, p 1)
+MATE classical 490 played held: bound=0 487 vs 488 (+0 -1, p 1) | bound=1 494 vs 493 (+1 -0, p 1)
+MATE classical 490 played all: bound=0 1508 vs 1508 (+1 -1, p 1) | bound=1 1529 vs 1528 (+1 -0, p 1)
+SHORT classical 490 bound=0: mates in 3 or less newly missed on moves played 0, newly played 1, still missed at 10M 0: 
+SHORT classical 490 bound=1: mates in 3 or less newly missed on moves played 0, newly played 0, still missed at 10M 0: 
+SHORTBOTH classical 490: missed without and with the bound 0
+
+== classical: 593
+MATE classical 593 reported screen: bound=0 757 vs 729 (+32 -4, p 1.9e-06) | bound=1 871 vs 873 (+16 -18, p 0.86)
+MATE classical 593 reported held: bound=0 354 vs 342 (+20 -8, p 0.036) | bound=1 420 vs 418 (+7 -5, p 0.77)
+MATE classical 593 reported all: bound=0 1111 vs 1071 (+52 -12, p 4.6e-07) | bound=1 1291 vs 1291 (+23 -23, p 1)
+MATE classical 593 played screen: bound=0 1023 vs 1020 (+4 -1, p 0.38) | bound=1 1036 vs 1035 (+4 -3, p 1)
+MATE classical 593 played held: bound=0 488 vs 488 (+0 -0, p 1) | bound=1 494 vs 493 (+1 -0, p 1)
+MATE classical 593 played all: bound=0 1511 vs 1508 (+4 -1, p 0.38) | bound=1 1530 vs 1528 (+5 -3, p 0.73)
+SHORT classical 593 bound=0: mates in 3 or less newly missed on moves played 0, newly played 2, still missed at 10M 0: 
+SHORT classical 593 bound=1: mates in 3 or less newly missed on moves played 0, newly played 0, still missed at 10M 0: 
+SHORTBOTH classical 593: missed without and with the bound 0
+
+== classical: 587
+MATE classical 587 reported screen: bound=0 765 vs 729 (+44 -8, p 4e-07) | bound=1 876 vs 873 (+19 -16, p 0.74)
+MATE classical 587 reported held: bound=0 354 vs 342 (+27 -15, p 0.088) | bound=1 418 vs 418 (+11 -11, p 1)
+MATE classical 587 reported all: bound=0 1119 vs 1071 (+71 -23, p 7.3e-07) | bound=1 1294 vs 1291 (+30 -27, p 0.79)
+MATE classical 587 played screen: bound=0 1024 vs 1020 (+5 -1, p 0.22) | bound=1 1035 vs 1035 (+3 -3, p 1)
+MATE classical 587 played held: bound=0 487 vs 488 (+1 -2, p 1) | bound=1 492 vs 493 (+0 -1, p 1)
+MATE classical 587 played all: bound=0 1511 vs 1508 (+6 -3, p 0.51) | bound=1 1527 vs 1528 (+3 -4, p 1)
+SHORT classical 587 bound=0: mates in 3 or less newly missed on moves played 0, newly played 2, still missed at 10M 0: 
+SHORT classical 587 bound=1: mates in 3 or less newly missed on moves played 0, newly played 0, still missed at 10M 0: 
+SHORTBOTH classical 587: missed without and with the bound 0
+
+== classical: hist
+MATE classical hist reported screen: bound=0 732 vs 729 (+4 -1, p 0.38) | bound=1 870 vs 873 (+2 -5, p 0.45)
+MATE classical hist reported held: bound=0 342 vs 342 (+0 -0, p 1) | bound=1 419 vs 418 (+1 -0, p 1)
+MATE classical hist reported all: bound=0 1074 vs 1071 (+4 -1, p 0.38) | bound=1 1289 vs 1291 (+3 -5, p 0.73)
+MATE classical hist played screen: bound=0 1020 vs 1020 (+0 -0, p 1) | bound=1 1035 vs 1035 (+0 -0, p 1)
+MATE classical hist played held: bound=0 488 vs 488 (+0 -0, p 1) | bound=1 494 vs 493 (+1 -0, p 1)
+MATE classical hist played all: bound=0 1508 vs 1508 (+0 -0, p 1) | bound=1 1529 vs 1528 (+1 -0, p 1)
+SHORT classical hist bound=0: mates in 3 or less newly missed on moves played 0, newly played 0, still missed at 10M 0: 
+SHORT classical hist bound=1: mates in 3 or less newly missed on moves played 0, newly played 0, still missed at 10M 0: 
+SHORTBOTH classical hist: missed without and with the bound 0
+
+== classical: razor
+MATE classical razor reported screen: bound=0 785 vs 729 (+73 -17, p 1.9e-09) | bound=1 887 vs 873 (+29 -15, p 0.049)
+MATE classical razor reported held: bound=0 369 vs 342 (+36 -9, p 6.6e-05) | bound=1 425 vs 418 (+15 -8, p 0.21)
+MATE classical razor reported all: bound=0 1154 vs 1071 (+109 -26, p 2.8e-13) | bound=1 1312 vs 1291 (+44 -23, p 0.014)
+MATE classical razor played screen: bound=0 1025 vs 1020 (+11 -6, p 0.33) | bound=1 1035 vs 1035 (+5 -5, p 1)
+MATE classical razor played held: bound=0 486 vs 488 (+3 -5, p 0.73) | bound=1 491 vs 493 (+2 -4, p 0.69)
+MATE classical razor played all: bound=0 1511 vs 1508 (+14 -11, p 0.69) | bound=1 1526 vs 1528 (+7 -9, p 0.8)
+SHORT classical razor bound=0: mates in 3 or less newly missed on moves played 4, newly played 1, still missed at 10M 1: held-mates-1083-row77339(#3) held-mates-1300-row598725(#3) held-mates-1339-row728934(#3) src-3-ChestUCI_23102018.epd-L7(#2,not at 10M)
+SHORT classical razor bound=1: mates in 3 or less newly missed on moves played 4, newly played 0, still missed at 10M 0: held-mates-1036-row1023580(#3) held-mates-1300-row598725(#3) src-28-ChestUCI_23102018.epd-L32(#3) src-3-ChestUCI_23102018.epd-L7(#2)
+SHORTBOTH classical razor: missed without and with the bound 2
+
+== nnue: develop alone
+BASE nnue reported screen: without bound 769, with bound 878, gained 109 lost 0 p 3.1e-33
+BASE nnue reported held: without bound 373, with bound 435, gained 62 lost 0 p 4.3e-19
+BASE nnue reported all: without bound 1142, with bound 1313, gained 171 lost 0 p 6.7e-52
+BASE nnue played screen: without bound 1034, with bound 1039, gained 6 lost 1 p 0.12
+BASE nnue played held: without bound 495, with bound 496, gained 2 lost 1 p 1
+BASE nnue played all: without bound 1529, with bound 1535, gained 8 lost 2 p 0.11
+
+== nnue: 493
+MATE nnue 493 reported screen: bound=0 764 vs 769 (+8 -13, p 0.38) | bound=1 867 vs 878 (+11 -22, p 0.08)
+MATE nnue 493 reported held: bound=0 369 vs 373 (+6 -10, p 0.45) | bound=1 430 vs 435 (+6 -11, p 0.33)
+MATE nnue 493 reported all: bound=0 1133 vs 1142 (+14 -23, p 0.19) | bound=1 1297 vs 1313 (+17 -33, p 0.033)
+MATE nnue 493 played screen: bound=0 1025 vs 1034 (+0 -9, p 0.0039) | bound=1 1036 vs 1039 (+3 -6, p 0.51)
+MATE nnue 493 played held: bound=0 496 vs 495 (+3 -2, p 1) | bound=1 498 vs 496 (+3 -1, p 0.62)
+MATE nnue 493 played all: bound=0 1521 vs 1529 (+3 -11, p 0.057) | bound=1 1534 vs 1535 (+6 -7, p 1)
+SHORT nnue 493 bound=0: mates in 3 or less newly missed on moves played 3, newly played 0, still missed at 10M 2: mirror-9-of-ChestUCI_23102018.epd-L13(#2,not at 10M) held-mates-1036-row1023580(#3) src-9-ChestUCI_23102018.epd-L13(#2,not at 10M)
+SHORT nnue 493 bound=1: mates in 3 or less newly missed on moves played 3, newly played 0, still missed at 10M 0: mirror-3-of-ChestUCI_23102018.epd-L7(#2) mirror-9-of-ChestUCI_23102018.epd-L13(#2) src-9-ChestUCI_23102018.epd-L13(#2)
+SHORTBOTH nnue 493: missed without and with the bound 2
+
+== nnue: 494
+MATE nnue 494 reported screen: bound=0 779 vs 769 (+24 -14, p 0.14) | bound=1 885 vs 878 (+20 -13, p 0.3)
+MATE nnue 494 reported held: bound=0 379 vs 373 (+17 -11, p 0.34) | bound=1 430 vs 435 (+5 -10, p 0.3)
+MATE nnue 494 reported all: bound=0 1158 vs 1142 (+41 -25, p 0.064) | bound=1 1315 vs 1313 (+25 -23, p 0.89)
+MATE nnue 494 played screen: bound=0 1034 vs 1034 (+2 -2, p 1) | bound=1 1042 vs 1039 (+6 -3, p 0.51)
+MATE nnue 494 played held: bound=0 494 vs 495 (+1 -2, p 1) | bound=1 499 vs 496 (+3 -0, p 0.25)
+MATE nnue 494 played all: bound=0 1528 vs 1529 (+3 -4, p 1) | bound=1 1541 vs 1535 (+9 -3, p 0.15)
+SHORT nnue 494 bound=0: mates in 3 or less newly missed on moves played 1, newly played 1, still missed at 10M 0: held-mates-1036-row1023580(#3)
+SHORT nnue 494 bound=1: mates in 3 or less newly missed on moves played 0, newly played 2, still missed at 10M 0: 
+SHORTBOTH nnue 494: missed without and with the bound 0
+
+== nnue: 490
+MATE nnue 490 reported screen: bound=0 775 vs 769 (+7 -1, p 0.07) | bound=1 878 vs 878 (+6 -6, p 1)
+MATE nnue 490 reported held: bound=0 373 vs 373 (+2 -2, p 1) | bound=1 436 vs 435 (+4 -3, p 1)
+MATE nnue 490 reported all: bound=0 1148 vs 1142 (+9 -3, p 0.15) | bound=1 1314 vs 1313 (+10 -9, p 1)
+MATE nnue 490 played screen: bound=0 1034 vs 1034 (+0 -0, p 1) | bound=1 1040 vs 1039 (+2 -1, p 1)
+MATE nnue 490 played held: bound=0 495 vs 495 (+0 -0, p 1) | bound=1 496 vs 496 (+0 -0, p 1)
+MATE nnue 490 played all: bound=0 1529 vs 1529 (+0 -0, p 1) | bound=1 1536 vs 1535 (+2 -1, p 1)
+SHORT nnue 490 bound=0: mates in 3 or less newly missed on moves played 0, newly played 0, still missed at 10M 0: 
+SHORT nnue 490 bound=1: mates in 3 or less newly missed on moves played 0, newly played 2, still missed at 10M 0: 
+SHORTBOTH nnue 490: missed without and with the bound 0
+
+== nnue: 593
+MATE nnue 593 reported screen: bound=0 795 vs 769 (+35 -9, p 0.00011) | bound=1 895 vs 878 (+21 -4, p 0.00091)
+MATE nnue 593 reported held: bound=0 386 vs 373 (+19 -6, p 0.015) | bound=1 435 vs 435 (+7 -7, p 1)
+MATE nnue 593 reported all: bound=0 1181 vs 1142 (+54 -15, p 2.6e-06) | bound=1 1330 vs 1313 (+28 -11, p 0.0095)
+MATE nnue 593 played screen: bound=0 1033 vs 1034 (+1 -2, p 1) | bound=1 1040 vs 1039 (+2 -1, p 1)
+MATE nnue 593 played held: bound=0 497 vs 495 (+2 -0, p 0.5) | bound=1 498 vs 496 (+3 -1, p 0.62)
+MATE nnue 593 played all: bound=0 1530 vs 1529 (+3 -2, p 1) | bound=1 1538 vs 1535 (+5 -2, p 0.45)
+SHORT nnue 593 bound=0: mates in 3 or less newly missed on moves played 0, newly played 0, still missed at 10M 0: 
+SHORT nnue 593 bound=1: mates in 3 or less newly missed on moves played 1, newly played 0, still missed at 10M 0: mates-171-row438950(#3)
+SHORTBOTH nnue 593: missed without and with the bound 0
+
+== nnue: 587
+MATE nnue 587 reported screen: bound=0 792 vs 769 (+37 -14, p 0.0018) | bound=1 898 vs 878 (+28 -8, p 0.0012)
+MATE nnue 587 reported held: bound=0 383 vs 373 (+23 -13, p 0.13) | bound=1 431 vs 435 (+7 -11, p 0.48)
+MATE nnue 587 reported all: bound=0 1175 vs 1142 (+60 -27, p 0.00052) | bound=1 1329 vs 1313 (+35 -19, p 0.04)
+MATE nnue 587 played screen: bound=0 1034 vs 1034 (+1 -1, p 1) | bound=1 1041 vs 1039 (+4 -2, p 0.69)
+MATE nnue 587 played held: bound=0 496 vs 495 (+1 -0, p 1) | bound=1 499 vs 496 (+3 -0, p 0.25)
+MATE nnue 587 played all: bound=0 1530 vs 1529 (+2 -1, p 1) | bound=1 1540 vs 1535 (+7 -2, p 0.18)
+SHORT nnue 587 bound=0: mates in 3 or less newly missed on moves played 0, newly played 1, still missed at 10M 0: 
+SHORT nnue 587 bound=1: mates in 3 or less newly missed on moves played 1, newly played 2, still missed at 10M 0: src-29-ChestUCI_23102018.epd-L33(#3)
+SHORTBOTH nnue 587: missed without and with the bound 0
+
+== nnue: hist
+MATE nnue hist reported screen: bound=0 774 vs 769 (+5 -0, p 0.062) | bound=1 873 vs 878 (+3 -8, p 0.23)
+MATE nnue hist reported held: bound=0 372 vs 373 (+0 -1, p 1) | bound=1 438 vs 435 (+4 -1, p 0.38)
+MATE nnue hist reported all: bound=0 1146 vs 1142 (+5 -1, p 0.22) | bound=1 1311 vs 1313 (+7 -9, p 0.8)
+MATE nnue hist played screen: bound=0 1035 vs 1034 (+1 -0, p 1) | bound=1 1038 vs 1039 (+0 -1, p 1)
+MATE nnue hist played held: bound=0 495 vs 495 (+0 -0, p 1) | bound=1 495 vs 496 (+0 -1, p 1)
+MATE nnue hist played all: bound=0 1530 vs 1529 (+1 -0, p 1) | bound=1 1533 vs 1535 (+0 -2, p 0.5)
+SHORT nnue hist bound=0: mates in 3 or less newly missed on moves played 0, newly played 0, still missed at 10M 0: 
+SHORT nnue hist bound=1: mates in 3 or less newly missed on moves played 1, newly played 0, still missed at 10M 0: mates-171-row438950(#3)
+SHORTBOTH nnue hist: missed without and with the bound 0

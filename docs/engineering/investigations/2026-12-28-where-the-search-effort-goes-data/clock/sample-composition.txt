@@ -1,0 +1,8 @@
+sampled positions 3000, probe rows 3000, in both 3000
+sampled games / all games with a position in the stratum
+stratum from move 0: reach move 40 69 / 70 percent, reach move 60 34 / 32 percent, median last move 48 / 48
+stratum from move 10: reach move 40 67 / 70 percent, reach move 60 30 / 32 percent, median last move 47 / 48
+stratum from move 20: reach move 40 35 / 71 percent, reach move 60 6 / 33 percent, median last move 35 / 48
+stratum from move 30: reach move 40 48 / 77 percent, reach move 60 6 / 35 percent, median last move 39 / 50
+stratum from move 40: reach move 40 100 / 100 percent, reach move 60 17 / 46 percent, median last move 50 / 57
+stratum from move 60: reach move 40 100 / 100 percent, reach move 60 100 / 100 percent, median last move 84 / 84

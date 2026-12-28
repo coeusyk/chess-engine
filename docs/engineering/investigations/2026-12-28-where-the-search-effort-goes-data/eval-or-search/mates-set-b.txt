@@ -1,0 +1,47 @@
+held out positions 500
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-static4 30000: solved within length 202 of 500
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-razoring 30000: solved within length 192 of 500
+classical base 30000: solved within length 178 of 500
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-lmr 30000: solved within length 172 of 500
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-static4 240000: solved within length 307 of 500
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-razoring 240000: solved within length 291 of 500
+WARNING: Using incubator modules: jdk.incubator.vector
+classical base 240000: solved within length 272 of 500
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-lmr 240000: solved within length 258 of 500
+WARNING: Using incubator modules: jdk.incubator.vector
+classical n16s1 30000: solved within length 177 of 500
+WARNING: Using incubator modules: jdk.incubator.vector
+classical n16s2 30000: solved within length 175 of 500
+WARNING: Using incubator modules: jdk.incubator.vector
+classical n16s3 30000: solved within length 176 of 500
+WARNING: Using incubator modules: jdk.incubator.vector
+classical pst 30000: solved within length 178 of 500
+WARNING: Using incubator modules: jdk.incubator.vector
+classical n16s2 240000: solved within length 269 of 500
+classical n16s3 240000: solved within length 267 of 500
+classical n16s1 240000: solved within length 267 of 500
+classical pst 240000: solved within length 269 of 500
+HELDOUT 30000 n16s1: 177 against base 178, gained 5 lost 6, two sided sign p 1
+HELDOUT 30000 n16s2: 175 against base 178, gained 3 lost 6, two sided sign p 0.51
+HELDOUT 30000 n16s3: 176 against base 178, gained 5 lost 7, two sided sign p 0.77
+HELDOUT 30000 off-lmr: 172 against base 178, gained 1 lost 7, two sided sign p 0.07
+HELDOUT 30000 off-razoring: 192 against base 178, gained 18 lost 4, two sided sign p 0.0043
+HELDOUT 30000 off-static4: 202 against base 178, gained 29 lost 5, two sided sign p 3.9e-05
+HELDOUT 30000 pst: 178 against base 178, gained 7 lost 7, two sided sign p 1
+HELDOUT 240000 n16s1: 267 against base 272, gained 6 lost 11, two sided sign p 0.33
+HELDOUT 240000 n16s2: 269 against base 272, gained 12 lost 15, two sided sign p 0.7
+HELDOUT 240000 n16s3: 267 against base 272, gained 7 lost 12, two sided sign p 0.36
+HELDOUT 240000 off-lmr: 258 against base 272, gained 6 lost 20, two sided sign p 0.0094
+HELDOUT 240000 off-razoring: 291 against base 272, gained 26 lost 7, two sided sign p 0.0013
+HELDOUT 240000 off-static4: 307 against base 272, gained 37 lost 2, two sided sign p 2.8e-09
+HELDOUT 240000 pst: 269 against base 272, gained 12 lost 15, two sided sign p 0.7

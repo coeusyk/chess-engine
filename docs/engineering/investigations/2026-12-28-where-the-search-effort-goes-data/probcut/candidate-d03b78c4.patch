@@ -1,0 +1,452 @@
+From d03b78c4f3c65bd10a330430e59b79ffbd92a755 Mon Sep 17 00:00:00 2001
+From: coeusyk <address removed>
+Date: Sun, 27 Dec 2026 22:35:46 +0000
+Subject: [PATCH] feat(search): ProbCut as a search candidate behind the
+ probcut key
+
+Why: it is the last direction of the search ledger that was never tried. A capture that keeps beta plus a margin in a search four plies shallower than the node makes a fail high of the full search very likely.
+
+What: at a non principal variation node of depth 5 or more, out of check, outside the singular verification and clear of the mate, tablebase and fifty-move ranges, the captures and queen promotions whose exchange value reaches beta + 200 minus the static value are filtered by quiescence and searched at depth - 4. The first that holds returns its score and is stored as a lower bound at depth - 3. Skipped when the table already holds a search about that deep below the raised beta. -Dvex.off=probcut gives the earlier tree. The node ledger counts the new calls.
+
+Out of scope: any tuning, the margin of either evaluator, capture history.
+
+Refs #401 Phase: none
+---
+ .../chess/core/search/NodeAccounting.java     |  29 +++--
+ .../chess/core/search/SearchSwitches.java     |   1 +
+ .../game/chess/core/search/Searcher.java      | 105 +++++++++++++++++-
+ .../core/search/StaticExchangeEvaluator.java  |   9 ++
+ .../game/chess/core/search/ProbCutTest.java   |  97 ++++++++++++++++
+ .../search/SearchSwitchExclusivityTest.java   |   1 +
+ .../chess/core/search/SearchSwitchesTest.java |   4 +-
+ .../coeusyk/game/chess/uci/BenchRunner.java   |   8 +-
+ 8 files changed, 237 insertions(+), 17 deletions(-)
+ create mode 100644 engine-core/src/test/java/coeusyk/game/chess/core/search/ProbCutTest.java
+
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/NodeAccounting.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/NodeAccounting.java
+index 779fa290..13ae7afd 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/NodeAccounting.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/NodeAccounting.java
+@@ -28,6 +28,8 @@ package coeusyk.game.chess.core.search;
+  *       castling in the packed generator, and every king, pinned, special or in-check move of the list generator
+  *       used at the root and by the fifty-move checkmate test). Static exchange evaluation and the check test make
+  *       no move.</li>
++ *   <li>{@code probCutMakes}: moves made by ProbCut, each of which calls quiescence once. {@code probCutSearches}:
++ *       the reduced alpha-beta calls that follow when quiescence reaches the raised beta.</li>
+  * </ul>
+  *
+  * <p>The early exits of alpha-beta are {@code drawOrBoundary} (insufficient material, fifty-move, repetition, the
+@@ -58,10 +60,12 @@ public record NodeAccounting(
+         long syzygyReturns,
+         long drawOrBoundary,
+         long abortReturns,
+-        long legalityMakes
++        long legalityMakes,
++        long probCutMakes,
++        long probCutSearches
+ ) {
+     public static final NodeAccounting ZERO =
+-            new NodeAccounting(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
++            new NodeAccounting(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+ 
+     /** Field-wise sum, for totals over a set of searches. */
+     public NodeAccounting plus(NodeAccounting o) {
+@@ -72,7 +76,8 @@ public record NodeAccounting(
+                 razorQCalls + o.razorQCalls, razorReturns + o.razorReturns, rfpCuts + o.rfpCuts,
+                 ttCuts + o.ttCuts, nullCuts + o.nullCuts, syzygyReturns + o.syzygyReturns,
+                 drawOrBoundary + o.drawOrBoundary, abortReturns + o.abortReturns,
+-                legalityMakes + o.legalityMakes);
++                legalityMakes + o.legalityMakes, probCutMakes + o.probCutMakes,
++                probCutSearches + o.probCutSearches);
+     }
+ 
+     /** Sum of the early exits of alpha-beta. */
+@@ -87,21 +92,25 @@ public record NodeAccounting(
+ 
+     /**
+      * Zero when every alpha-beta call has a known origin: one call per root move plus its root re-searches, one per
+-     * move of a move loop plus its re-searches, one per null move and one per singularity move. A missing make
+-     * counter or re-search counter shows up here.
++     * move of a move loop plus its re-searches, one per null move, one per singularity move and one per reduced
++     * ProbCut search. A missing make counter or re-search counter shows up here.
+      */
+     public long callResidual() {
+-        return abEntries - (rootMakes + rootReSearches + abMakes + reSearches + singularMakes + nullMakes);
++        return abEntries - (rootMakes + rootReSearches + abMakes + reSearches + singularMakes + nullMakes
++                + probCutSearches);
+     }
+ 
+-    /** Zero when every quiescence call came from a quiescence make, a horizon hand-off or a razoring probe. */
++    /**
++     * Zero when every quiescence call came from a quiescence make, a horizon hand-off, a razoring probe or a ProbCut
++     * make.
++     */
+     public long quiescenceResidual() {
+-        return quiescenceNodes - qMakes - horizonToQ - razorQCalls;
++        return quiescenceNodes - qMakes - horizonToQ - razorQCalls - probCutMakes;
+     }
+ 
+-    /** Moves made inside alpha-beta nodes: move loop plus singularity search, null moves excluded. */
++    /** Moves made inside alpha-beta nodes: move loop, singularity search and ProbCut, null moves excluded. */
+     public long searchEdges() {
+-        return abMakes + singularMakes;
++        return abMakes + singularMakes + probCutMakes;
+     }
+ 
+     /** Every make a search does for search purposes: root, alpha-beta edges, null moves and quiescence. */
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/SearchSwitches.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/SearchSwitches.java
+index e32f94fc..e3094fa4 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/SearchSwitches.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/SearchSwitches.java
+@@ -48,6 +48,7 @@ public final class SearchSwitches {
+         Q_DELTA("q_delta"),
+         Q_SEE("q_see"),
+         MATE_VERIFY("mate_verify"),
++        PROBCUT("probcut"),
+         PARTIAL_ROOT("partialroot");
+ 
+         private final String key;
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+index 6a1a1e97..f6d7beb1 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -68,6 +68,13 @@ public class Searcher {
+     // Null move: threshold 4 won the C-5 SPRT (+90.3 Elo vs baseline, H1 accepted).
+     private static final int TB_WIN_SCORE = MATE_SCORE - 2 * MAX_PLY;
+     private static final int TB_LOSS_SCORE = -(MATE_SCORE - 2 * MAX_PLY);
++    // ProbCut: a capture that keeps beta + margin in a search four plies shallower than the node returns the node.
++    // Depth and reduction are the usual form; 200 is Weiss's margin and this engine's delta margin. Not tuned.
++    // -Dvex.off=probcut switches the rule off.
++    static final int PROBCUT_MIN_DEPTH = 5;
++    static final int PROBCUT_DEPTH_REDUCTION = 4;
++    static final int PROBCUT_MARGIN = 200;
++    private static final int NO_PROBCUT = Integer.MIN_VALUE;
+ 
+     // Minimum material+PST advantage (white-positive, centipawns, MG scale) required for
+     // contempt to activate.  Loaded from EvalParams.CONTEMPT_THRESHOLD at call-time so
+@@ -231,6 +238,10 @@ public class Searcher {
+     private boolean lateMovePruningEnabled;
+     private long lmpSkips;
+     private final boolean mateVerificationEnabled;
++    private final boolean probCutEnabled;
++    private long probCutCuts;
++    private long acctProbCutMakes;
++    private long acctProbCutSearches;
+     // Nodes of the last iteration that searched their skipped moves before they claimed to be mated.
+     private long mateVerifications;
+     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
+@@ -385,6 +396,7 @@ public class Searcher {
+         this.reverseFutilityEnabled = switches.on(SearchSwitches.Feature.RFP);
+         this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
+         this.mateVerificationEnabled = switches.on(SearchSwitches.Feature.MATE_VERIFY);
++        this.probCutEnabled = switches.on(SearchSwitches.Feature.PROBCUT);
+     }
+ 
+     /**
+@@ -626,7 +638,7 @@ public class Searcher {
+                 acctAbMakes, acctReSearches,
+                 acctSingularMakes, acctNullMakes, acctQMakes, acctHorizonToQ, acctRazorQCalls, acctRazorReturns,
+                 acctRfpCuts, acctTtCuts, acctNullCuts, acctSyzygyReturns, acctDrawOrBoundary, acctAbortReturns,
+-                acctLegalityMakes);
++                acctLegalityMakes, acctProbCutMakes, acctProbCutSearches);
+     }
+ 
+     public SearchResult searchDepth(Board board, int depth) {
+@@ -786,6 +798,8 @@ public class Searcher {
+         acctDrawOrBoundary = 0;
+         acctAbortReturns = 0;
+         acctLegalityMakes = 0;
++        acctProbCutMakes = 0;
++        acctProbCutSearches = 0;
+         checkExtensionsApplied = 0;
+         matingThreatExtensionsApplied = 0;
+         singularExtensionsApplied = 0;
+@@ -832,6 +846,7 @@ public class Searcher {
+                 lmrApplications = 0;
+                 futilitySkips = 0;
+                 lmpSkips = 0;
++                probCutCuts = 0;
+                 mateVerifications = 0;
+                 deltaPruningSkips = 0;
+                 evalNanos = 0;
+@@ -1616,6 +1631,20 @@ public class Searcher {
+             return evaluateTerminal(board, ply);
+         }
+ 
++        // ProbCut reads this node's ordered moves and writes only deeper buffers, so the loop below is undisturbed.
++        if (canApplyProbCut(effectiveDepth, alpha, beta, board.getHalfmoveClock(), isPvNode, sideToMoveInCheck,
++                        inSingularitySearch)
++                && !tableDeniesProbCut(ttData, ttScoreUsable, effectiveDepth, beta + PROBCUT_MARGIN, ply)) {
++            int probCutScore = probCut(board, moves, moveCount, zobrist, effectiveDepth, ply, beta, staticEval,
++                    shouldStopHard, currentExtensionsUsed, maxExtensions);
++            if (aborted) {
++                return alpha;
++            }
++            if (probCutScore != NO_PROBCUT) {
++                return probCutScore;
++            }
++        }
++
+         int singularMoveToExtend = Move.NONE;
+         if (ttScoreUsable && canAttemptSingularity(effectiveDepth, ttData, inSingularitySearch, sideToMoveInCheck, alpha, beta)) {
+             SingularityResult singularity = runSingularitySearch(
+@@ -2023,6 +2052,80 @@ public class Searcher {
+         return hasLegalMove(board, ply) ? staticEval - reverseFutilityMargin(depth, improving) : NO_REVERSE_FUTILITY_CUT;
+     }
+ 
++    /**
++     * ProbCut gate. No PV node, no check, no singularity verification child, a window clear of the mate and tablebase
++     * ranges, and a node clear of the fifty-move horizon, as the neighbouring rules. It needs no zugzwang guard,
++     * because the proof is a real move.
++     */
++    boolean canApplyProbCut(int depth, int alpha, int beta, int halfmoveClock, boolean isPvNode, boolean inCheck,
++                            boolean inSingularitySearch) {
++        return probCutEnabled && !isPvNode && !inCheck && !inSingularitySearch && depth >= PROBCUT_MIN_DEPTH
++                && !isMateWindow(alpha, beta) && !isTablebaseWindow(alpha, beta)
++                && !fiftyMoveSensitive(halfmoveClock, depth);
++    }
++
++    /** True when the table already holds a search about as deep as the trial one that stayed below the raised beta. */
++    static boolean tableDeniesProbCut(long ttData, boolean usable, int depth, int raisedBeta, int ply) {
++        return usable && TranspositionTable.depthOf(ttData) >= depth - (PROBCUT_DEPTH_REDUCTION - 1)
++                && scoreFromTT(TranspositionTable.scoreOf(ttData), ply) < raisedBeta;
++    }
++
++    /**
++     * Tries the captures and queen promotions whose exchange can carry the static eval to beta + margin, in the node's
++     * own order. Each is filtered by quiescence and then searched at a reduced depth in the null window of the raised
++     * beta. The score of the first that stays there is returned and stored as a lower bound; it is at least beta +
++     * margin, so it never claims that this node is mated. Returns {@link #NO_PROBCUT} when none does, or on abort.
++     */
++    private int probCut(Board board, int[] moves, int moveCount, long zobrist, int depth, int ply, int beta,
++                        int staticEval, BooleanSupplier shouldStopHard, int extensionsUsed, int maxExtensions) {
++        int raisedBeta = beta + PROBCUT_MARGIN;
++        int threshold = Math.max(0, raisedBeta - staticEval);
++        for (int i = 0; i < moveCount; i++) {
++            int move = moves[i];
++            if (!exchangeReaches(board, move, threshold)) {
++                continue;
++            }
++            if (ACCT) acctProbCutMakes++;
++            board.makeMove(move);
++            evaluator.onMake(board, move, board.lastCapturedPiece());
++            int score = -quiescence(board, -raisedBeta, -raisedBeta + 1, ply + 1, 0, shouldStopHard);
++            if (!aborted && score >= raisedBeta) {
++                if (ACCT) acctProbCutSearches++;
++                score = -alphaBeta(board, depth - PROBCUT_DEPTH_REDUCTION, ply + 1, -raisedBeta, -raisedBeta + 1,
++                        shouldStopHard, false, extensionsUsed, maxExtensions, false);
++            }
++            evaluator.onUnmake();
++            board.unmakeMove();
++
++            // An aborted child returns its own alpha, which reads here as a success. It is neither used nor stored.
++            if (aborted) {
++                break;
++            }
++            if (score >= raisedBeta) {
++                probCutCuts++;
++                transpositionTable.store(zobrist, move,
++                        Math.min(depth - (PROBCUT_DEPTH_REDUCTION - 1), MAX_SEARCH_PLY - ply),
++                        scoreToTT(score, ply), TTBound.LOWER_BOUND);
++                return score;
++            }
++        }
++        return NO_PROBCUT;
++    }
++
++    /** A capture or a queen promotion whose static exchange value is at least {@code threshold}, which is not negative. */
++    boolean exchangeReaches(Board board, int move, int threshold) {
++        if (moveOrderer.isCapture(board, move)) {
++            return staticExchangeEvaluator.evaluate(board, move) >= threshold;
++        }
++        return Move.flag(move) == Move.FLAG_PROMO_Q
++                && staticExchangeEvaluator.evaluateQuietQueenPromotion(board, move) >= threshold;
++    }
++
++    /** ProbCut cuts of the last iteration. */
++    long probCutCutsForTesting() {
++        return probCutCuts;
++    }
++
+     /** True when the side to move has at least one legal move. Uses the node's own move buffer, as boundaryScore does. */
+     private boolean hasLegalMove(Board board, int ply) {
+         return MovesGenerator.hasLegalMove(board, moveListPool[Math.min(ply, MOVE_LIST_POOL_SIZE - 1)]);
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/StaticExchangeEvaluator.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/StaticExchangeEvaluator.java
+index 1ed2dd65..1ef4f564 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/StaticExchangeEvaluator.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/StaticExchangeEvaluator.java
+@@ -92,6 +92,15 @@ public class StaticExchangeEvaluator {
+         return capturedValue + promotionDelta - lossByRecaptures;
+     }
+ 
++    /** The gain of a queen promotion to an empty square, less what the other side wins by capturing there. */
++    int evaluateQuietQueenPromotion(Board board, int packedMove) {
++        int to = Move.to(packedMove);
++        int replier = board.getActiveColor() == Piece.White ? Piece.Black : Piece.White;
++        long removed = (1L << Move.from(packedMove)) | (1L << to);
++        return PIECE_VALUES[Piece.Queen] - PIECE_VALUES[Piece.Pawn]
++                - exchange(board, to, replier, removed, Piece.Queen, -1);
++    }
++
+     public int evaluateSquareOccupation(Board board, int targetSquare) {
+         int occupant = board.getPiece(targetSquare);
+         if (occupant == Piece.None) {
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/ProbCutTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/ProbCutTest.java
+new file mode 100644
+index 00000000..82741c70
+--- /dev/null
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/ProbCutTest.java
+@@ -0,0 +1,97 @@
++package coeusyk.game.chess.core.search;
++
++import coeusyk.game.chess.core.models.Board;
++import coeusyk.game.chess.core.models.Move;
++import coeusyk.game.chess.core.movegen.MovesGenerator;
++import org.junit.jupiter.api.Test;
++
++import java.util.function.IntPredicate;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++/** ProbCut: its gate, the moves it may try, and that it cuts in a search and not with its key off. */
++class ProbCutTest {
++
++    private static final String MIDDLEGAME = "r3r1k1/2p2ppp/p1p1bn2/8/1q2P3/2NPQN2/PPP3PP/R4RK1 b - - 2 24";
++
++    private static Searcher searcher(SearchSwitches switches) {
++        Searcher searcher = new Searcher(true, true, true, true, true, true, switches);
++        searcher.setTranspositionTableSizeMb(16);
++        return searcher;
++    }
++
++    @Test
++    void theGateOpensOnlyAtADeepEnoughNonPvNodeOutOfCheckAndAwayFromTheMateRange() {
++        Searcher on = searcher(SearchSwitches.production());
++        int mate = Searcher.MATE_SCORE - 9;
++        int tablebase = Searcher.MATE_SCORE - 2 * 128;
++
++        assertTrue(on.canApplyProbCut(5, 0, 1, 0, false, false, false));
++        assertFalse(on.canApplyProbCut(4, 0, 1, 0, false, false, false), "depth");
++        assertFalse(on.canApplyProbCut(5, 0, 1, 0, true, false, false), "principal variation");
++        assertFalse(on.canApplyProbCut(5, 0, 1, 0, false, true, false), "check");
++        assertFalse(on.canApplyProbCut(5, 0, 1, 0, false, false, true), "singular verification");
++        assertFalse(on.canApplyProbCut(5, mate - 1, mate, 0, false, false, false), "mate window");
++        assertFalse(on.canApplyProbCut(5, -mate, -mate + 1, 0, false, false, false), "mated window");
++        assertFalse(on.canApplyProbCut(5, tablebase - 1, tablebase, 0, false, false, false), "tablebase window");
++        assertFalse(on.canApplyProbCut(5, 0, 1, 80, false, false, false), "fifty-move horizon");
++        assertFalse(searcher(SearchSwitches.withOff(SearchSwitches.Feature.PROBCUT))
++                .canApplyProbCut(5, 0, 1, 0, false, false, false), "key off");
++    }
++
++    @Test
++    void onlyCapturesAndQueenPromotionsWhoseExchangeReachesTheThresholdQualify() {
++        // A queen that can be taken for nothing.
++        assertTrue(anyReaches("4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1", move -> true, 200));
++        assertFalse(anyReaches("4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1", move -> true, 1000));
++        // The knight takes a defended pawn: a losing capture, and every other move is quiet.
++        assertFalse(anyReaches("4k3/5p2/4p3/8/5N2/8/8/4K3 w - - 0 1", move -> true, 0));
++        // A quiet queen promotion on a free square, and one on a square the rook covers.
++        IntPredicate queen = move -> Move.flag(move) == Move.FLAG_PROMO_Q;
++        assertTrue(anyReaches("8/P6k/8/8/8/8/8/4K3 w - - 0 1", queen, 800));
++        assertFalse(anyReaches("8/P6k/8/8/8/8/8/4K3 w - - 0 1", queen, 801));
++        assertFalse(anyReaches("7r/P6k/8/8/8/8/8/4K3 w - - 0 1", queen, 0));
++        // An under-promotion is not a queen promotion.
++        assertFalse(anyReaches("8/P6k/8/8/8/8/8/4K3 w - - 0 1", move -> Move.flag(move) == Move.FLAG_PROMO_N, 0));
++    }
++
++    private static boolean anyReaches(String fen, IntPredicate which, int threshold) {
++        Board board = new Board(fen);
++        int[] moves = new int[256];
++        int count = MovesGenerator.generate(board, moves);
++        Searcher searcher = searcher(SearchSwitches.production());
++        boolean reached = false;
++        for (int i = 0; i < count; i++) {
++            reached |= which.test(moves[i]) && searcher.exchangeReaches(board, moves[i], threshold);
++        }
++        return reached;
++    }
++
++    @Test
++    void theTableDeniesTheTrialOnlyWithADeepEnoughScoreBelowTheRaisedBeta() {
++        TranspositionTable table = new TranspositionTable(1);
++        table.store(42L, Move.NONE, 4, 100, TTBound.UPPER_BOUND);
++        long data = table.probeData(42L);
++
++        assertTrue(Searcher.tableDeniesProbCut(data, true, 7, 101, 0));
++        assertFalse(Searcher.tableDeniesProbCut(data, true, 7, 100, 0), "the score reaches the raised beta");
++        assertFalse(Searcher.tableDeniesProbCut(data, true, 8, 101, 0), "too shallow");
++        assertFalse(Searcher.tableDeniesProbCut(data, false, 7, 101, 0), "no usable entry");
++    }
++
++    @Test
++    void aSearchCutsWithTheRuleAndNotWithItsKeyOff() {
++        Searcher on = searcher(SearchSwitches.production());
++        Searcher off = searcher(SearchSwitches.withOff(SearchSwitches.Feature.PROBCUT));
++        for (Searcher searcher : new Searcher[] {on, off}) {
++            Board board = new Board(MIDDLEGAME);
++            board.setSearchMode(true);
++            searcher.searchDepth(board, 9);
++            assertEquals(MIDDLEGAME, board.toFen(), "every make is unmade");
++        }
++        assertTrue(on.probCutCutsForTesting() > 0);
++        assertEquals(0, off.probCutCutsForTesting());
++    }
++}
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchExclusivityTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchExclusivityTest.java
+index c85e57c7..662da84b 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchExclusivityTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchExclusivityTest.java
+@@ -61,6 +61,7 @@ class SearchSwitchExclusivityTest {
+         active.merge(Feature.FUTILITY, futilityGate, (counter, gate) -> counter && gate);
+         active.put(Feature.SEE_PRUNE, searcher.canPruneLosingCaptureForTesting(1, true, false, false, false));
+         active.put(Feature.MATE_VERIFY, searcher.mustSearchSkippedMoves(1, -Searcher.MATE_SCORE + 9, 0));
++        active.put(Feature.PROBCUT, searcher.canApplyProbCut(5, 0, 1, 0, false, false, false));
+         active.put(Feature.RFP, searcher.reverseFutilityScore(new Board(RFP_NODE), 5, 3, -1, 0, false, false, false, false,
+                 900) != Searcher.NO_REVERSE_FUTILITY_CUT);
+ 
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchesTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchesTest.java
+index 4d21d6d6..1daed0c7 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchesTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchesTest.java
+@@ -159,7 +159,7 @@ class SearchSwitchesTest {
+     }
+ 
+     @Test
+-    void theFifteenAblationKeysAreTheSpecifiedOnes() {
++    void theSixteenAblationKeysAreTheSpecifiedOnes() {
+         StringBuilder keys = new StringBuilder();
+         for (Feature f : Feature.values()) {
+             if (f != Feature.PARTIAL_ROOT) {
+@@ -167,6 +167,6 @@ class SearchSwitchesTest {
+             }
+         }
+         assertEquals("nmp rfp razoring futility lmp lmr see_prune singular check_ext aspiration corr_hist quiet_hist "
+-                + "q_delta q_see mate_verify ", keys.toString());
++                + "q_delta q_see mate_verify probcut ", keys.toString());
+     }
+ }
+diff --git a/engine-uci/src/main/java/coeusyk/game/chess/uci/BenchRunner.java b/engine-uci/src/main/java/coeusyk/game/chess/uci/BenchRunner.java
+index 7b4833c4..a3a2ce95 100644
+--- a/engine-uci/src/main/java/coeusyk/game/chess/uci/BenchRunner.java
++++ b/engine-uci/src/main/java/coeusyk/game/chess/uci/BenchRunner.java
+@@ -290,11 +290,11 @@ public class BenchRunner {
+             a.nullMakes(), a.qMakes(), a.legalityMakes(), a.rootReSearches(), a.reSearches());
+         System.out.printf(Locale.US,
+             "Node-accounting-exits: draw-or-boundary=%d | horizon-to-q=%d | tt-cuts=%d | syzygy=%d | rfp=%d"
+-                + " | razor-q-calls=%d | razor-returns=%d | null-cuts=%d | abort=%d | entry-residual=%d"
+-                + " | q-residual=%d | call-residual=%d%n",
++                + " | razor-q-calls=%d | razor-returns=%d | null-cuts=%d | abort=%d | probcut-makes=%d"
++                + " | probcut-searches=%d | entry-residual=%d | q-residual=%d | call-residual=%d%n",
+             a.drawOrBoundary(), a.horizonToQ(), a.ttCuts(), a.syzygyReturns(), a.rfpCuts(), a.razorQCalls(),
+-            a.razorReturns(), a.nullCuts(), a.abortReturns(), a.entryResidual(), a.quiescenceResidual(),
+-            a.callResidual());
++            a.razorReturns(), a.nullCuts(), a.abortReturns(), a.probCutMakes(), a.probCutSearches(),
++            a.entryResidual(), a.quiescenceResidual(), a.callResidual());
+         double nodes = Math.max(1L, a.nodesVisited());
+         System.out.printf(Locale.US,
+             "Node-accounting-ratios: (ab-makes+singular+q-makes)/nodes=%.3f | (root+ab+singular+null+q makes)/nodes=%.3f"
+-- 
+2.43.0
+
