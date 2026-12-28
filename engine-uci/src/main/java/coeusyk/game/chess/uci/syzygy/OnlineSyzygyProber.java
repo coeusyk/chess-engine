@@ -170,6 +170,10 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
         try {
             String category = extractStringField(json, "category");
             WDLResult wdl = categoryToWDL(category);
+            if (!wdl.valid()) {
+                // "unknown" (castling rights, for one) still lists moves, but none is known to be best.
+                return new CachedProbe(WDLResult.INVALID, DTZResult.INVALID);
+            }
 
             String dtzStr = extractRawField(json, "dtz");
             int dtzValue = 0;
@@ -179,12 +183,7 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
 
             // Find the best move from the moves array
             String bestMoveUci = extractBestMoveFromMoves(json, category);
-            WDLResult.WDL dtzWdl = wdl.valid() ? wdl.wdl() : null;
-            DTZResult dtz = (bestMoveUci != null)
-                    ? new DTZResult(bestMoveUci, dtzValue, dtzWdl, true)
-                    : new DTZResult(null, dtzValue, dtzWdl, wdl.valid());
-
-            return new CachedProbe(wdl, dtz);
+            return new CachedProbe(wdl, new DTZResult(bestMoveUci, dtzValue, wdl.wdl(), true));
         } catch (Exception e) {
             return new CachedProbe(WDLResult.INVALID, DTZResult.INVALID);
         }

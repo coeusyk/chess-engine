@@ -54,7 +54,11 @@ class OnlineSyzygyProberTest {
     }
 
     private static void respond(HttpExchange exchange) throws IOException {
-        byte[] body = BODY.getBytes(StandardCharsets.UTF_8);
+        respond(exchange, BODY);
+    }
+
+    private static void respond(HttpExchange exchange, String json) throws IOException {
+        byte[] body = json.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().add("Content-Type", "application/json");
         exchange.sendResponseHeaders(200, body.length);
         exchange.getResponseBody().write(body);
@@ -83,6 +87,20 @@ class OnlineSyzygyProberTest {
             assertTrue(dtz.valid());
             assertEquals("a1a5", dtz.bestMoveUci());
             assertEquals(1, answers.get(), "the same position must not be fetched twice");
+        }
+    }
+
+    @Test
+    void anAnswerWithoutAKnownCategoryIsInvalid() {
+        // lichess has no result for a position with castling rights: "unknown", with the moves still listed.
+        server.createContext("/unknown", exchange -> respond(exchange,
+                "{\"category\":\"unknown\",\"dtz\":null,\"moves\":[{\"uci\":\"a1a7\",\"category\":\"unknown\"}]}"));
+        String unknown = "http://127.0.0.1:" + server.getAddress().getPort() + "/unknown";
+
+        try (OnlineSyzygyProber prober = new OnlineSyzygyProber(true, unknown)) {
+            Board castling = new Board("r3k3/r7/8/8/8/8/8/Q3K3 w q - 0 1");
+            assertEquals(DTZResult.INVALID, prober.probeDTZ(castling));
+            assertEquals(WDLResult.INVALID, prober.probeWDL(castling));
         }
     }
 
