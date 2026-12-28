@@ -1,0 +1,11 @@
+classical lq-off equals develop 31 of 31 nodes 4387839
+classical base equals match build 31 of 31 nodes 4387839
+classical lq-on equals match build 31 of 31 nodes 4598870
+classical base positions 1070 mates found 729 same as match build 1070 of 1070 lost 0 gained 0 illegal 0
+classical lq positions 1070 mates found 728 same as match build 1070 of 1070 lost 10 gained 9 illegal 0
+nnue lq-off equals develop 31 of 31 nodes 4660948
+nnue base equals match build 31 of 31 nodes 4660948
+nnue lq-on equals match build 31 of 31 nodes 4210493
+nnue base positions 1070 mates found 769 same as match build 1070 of 1070 lost 0 gained 0 illegal 0
+nnue lq positions 1070 mates found 768 same as match build 1070 of 1070 lost 11 gained 10 illegal 0
+PASS

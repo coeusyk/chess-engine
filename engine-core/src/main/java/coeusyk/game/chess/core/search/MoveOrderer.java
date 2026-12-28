@@ -161,6 +161,30 @@ public class MoveOrderer {
             int[][] killerMoves,
             int[][] historyHeuristic
     ) {
+        orderMoves(board, moves, moveCount, ply, ttMoveInt, killerMoves, historyHeuristic, null,
+                QuietHistory.NO_MOVE, QuietHistory.NO_MOVE);
+    }
+
+    /**
+     * The same order, with the continuation history added to the score of every quiet that is neither the table move nor a
+     * killer. The three histories together stay within 3 * 16384, far below a killer and above a losing capture.
+     *
+     * @param continuation {@link QuietHistory#continuation()}, or null when it is not used
+     * @param onePlyBack   key of the opponent's last move, or {@link QuietHistory#NO_MOVE}
+     * @param twoPliesBack key of the mover's own last move, or {@link QuietHistory#NO_MOVE}
+     */
+    void orderMoves(
+            Board board,
+            int[] moves,
+            int moveCount,
+            int ply,
+            int ttMoveInt,
+            int[][] killerMoves,
+            int[][] historyHeuristic,
+            short[] continuation,
+            int onePlyBack,
+            int twoPliesBack
+    ) {
         if (moveCount <= 1) {
             // The search reads this slot to decide whether a capture is losing. Without the write it still holds an
             // earlier sibling's score, and a node's only legal capture can be pruned (#415).
@@ -170,8 +194,12 @@ public class MoveOrderer {
 
         int[] scoringBuffer = scoringBufferForPly(ply);
 
+        // The first entry of the row of each earlier move, negative where there is none.
+        int rowOneBack = continuation == null ? -1 : onePlyBack * QuietHistory.KEYS;
+        int rowTwoBack = continuation == null ? -1 : twoPliesBack * QuietHistory.KEYS;
         for (int i = 0; i < moveCount; i++) {
-            scoringBuffer[i] = scoreMove(board, moves[i], ply, ttMoveInt, killerMoves, historyHeuristic);
+            scoringBuffer[i] = scoreMove(board, moves[i], ply, ttMoveInt, killerMoves, historyHeuristic, continuation,
+                    rowOneBack, rowTwoBack);
         }
 
         // Insertion sort descending by score.
@@ -235,6 +263,20 @@ public class MoveOrderer {
             int[][] killerMoves,
             int[][] historyHeuristic
     ) {
+        return scoreMove(board, move, ply, ttMoveInt, killerMoves, historyHeuristic, null, -1, -1);
+    }
+
+    private int scoreMove(
+            Board board,
+            int move,
+            int ply,
+            int ttMoveInt,
+            int[][] killerMoves,
+            int[][] historyHeuristic,
+            short[] continuation,
+            int rowOneBack,
+            int rowTwoBack
+    ) {
         if (ttMoveInt != Move.NONE && move == ttMoveInt) {
             return TT_MOVE_BONUS;
         }
@@ -259,7 +301,15 @@ public class MoveOrderer {
         if (Piece.type(movingPiece) <= 0 || row >= historyHeuristic.length) {
             return 0;
         }
-        return historyHeuristic[row][Move.to(move)];
+        int to = Move.to(move);
+        int score = historyHeuristic[row][to];
+        if (rowOneBack >= 0) {
+            score += continuation[rowOneBack + QuietHistory.key(movingPiece, to)];
+        }
+        if (rowTwoBack >= 0) {
+            score += continuation[rowTwoBack + QuietHistory.key(movingPiece, to)];
+        }
+        return score;
     }
 
     /** isCapture overload for packed-int moves. */

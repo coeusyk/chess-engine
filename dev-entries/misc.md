@@ -394,6 +394,44 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 
 **Measurements:** With the guard and the #267 rule both removed, all five tests of the corrected class fail, and ply 109 fails on the mate distance (99,985 where the line gives 99,996), not on the depth. The pass rates in the protocol come from 2,500 simulated runs per point with the drift and variance of the policy's formula and the maximum of 8,000 games. At [0, 10] a true gain of 3, 5, 8 and 10 Elo is accepted in 17, 34, 67 and 84 percent of the runs, and at [-10, 0] a true loss of 3 and 5 Elo in 57 and 34 percent. A true effect of 0 is accepted in 5 percent of the gain tests.
 
+### [2026-12-23] Continuation history built as the first search candidate, order of quiet moves only
+
+**Built:** `feat/continuation-history` (`e6047930`), on top of the protocol branch. `QuietHistory` holds one bounded entry per pair of an earlier and a current move, and a quiet is ordered by its old history plus the entries for the opponent's last move and for the mover's own last move. `-Dvex.off=cont_hist` gives the search without it. No match was played.
+
+**Decisions Made:**
+
+- **One table for both offsets.** The opponent's move and the own move have different colours, so they never share an entry. Stockfish and Serendipity use the same idea. No code was taken from either.
+- **It lives inside `QuietHistory`.** The lifetime is the same (one game, cleared with it, one per search thread), so the UCI layer did not change. The first search that uses the table creates it. A history object that is replaced before a search costs nothing.
+- **A move after a null move, or near the root, has fewer earlier moves.** Those entries are neither read nor written. The root itself keeps its old order.
+- **The scoring path was rewritten once for speed.** The first version read the moving piece twice per quiet and computed keys with branches. The tree is identical and the cost with Empyrean I fell from 5.9 to 3.0 percent on an equal tree. What remains is two table reads per scored quiet.
+- **One best move besides the node counts was recaptured.** King and queen against king plays `f1b5` again at depth 8. Syzygy has both moves winning, and the pin has moved between the same moves many times. The candidate also emptied one of the two cases that the cut sweep of `UciInfoLineTest` needs. That test got a second position on the protocol branch, where it passes with develop's engine.
+
+**Broke / Fixed:** The registered bare-king endings looked worse at first: 12 against 17 bishop and knight mates of 25, and two-bishop mates four moves longer. Fresh positions with a rule fixed beforehand did not confirm it.
+
+**Measurements:**
+
+- Feature off: every info line of the 31 bench positions at depth 13 equals develop, with both evaluators. Context: both earlier moves were right at all 17,488,764 nodes checked against an independent record.
+- Nodes to depth 13 against develop: 0.931 with Classical and 0.996 with Empyrean I (geometric means 1.015 and 0.995).
+- Native Windows, 5 rounds: time to depth 13 is 1.012 with Classical and 1.018 with Empyrean I. On an equal tree the added work costs 4.2 and 3.0 percent.
+- Memory: 1,179,648 bytes per search thread, about 2 MB of heap with padding. Allocation per node is unchanged within the difference of the trees (11.5 and 11.9 bytes).
+- Known mates at 1,000,000 nodes, of 1,050: 730 and 731 with Classical, 771 and 769 with Empyrean I. No illegal move and no engine error. Three short mates are newly missed at that budget and four newly found. At 10,000,000 nodes the three are found at the same depth as on develop.
+- Fresh bare-king endings: two bishops 314 of 315 mates against 315 on develop, bishop and knight 46 of 75 against 50 (p = 0.56).
+- Diagnostic counts for later directions: at depth 4 and above, 35 percent of the nodes have no table move, but only 3 to 4 percent of those in the principal variation. Quiets that are neither the table move nor a killer make 5 to 6 percent of the cutoffs there, and they now stand about 13 percent earlier in the order.
+
+### [2026-12-28] The first gain test of continuation history is void
+
+**Built:** nothing. The registered match (SPRT [0, 10], Empyrean I, 5+0.05, seed 2026122401, candidate jar `c73f8967`, baseline jar `4d7e7a8d` of develop `0c9d0f7a`) was started at 3:44 AM IST and reached a boundary after 391 games.
+
+**Decisions Made:**
+
+- **The run is void.** The host check of the project (`quiet_host.py judge`) allows 5 percent disturbed samples and found 6 of 29. All six lie between 3:46 and 3:49 AM.
+- **The ruling was written down before the score was read:** no result is taken from the run whatever the score is, and it is not replayed without the owner. Void matches of this project were left to the owner before, the registered script refuses a second run, and a new run needs a seed that was never used.
+- **Recommended, independent of the score:** one full new run with the same two jars and settings, a new seed and no other work in WSL.
+
+**Broke / Fixed:** the disturbance came from the work beside the match and from neither engine. A search of the whole repository history and of the match folders for an unused seed ran in the first minutes and held the load of the WSL machine above the limit for about three minutes. A match that ends early has few samples, so a short burst is enough to void it. Searches of that kind belong before the start of a match.
+
+**Measurements:** the archive is complete (391 games, 194 complete pairs, no loss on time, no abandoned game). For the record only, and not as evidence: 122 wins, 68 losses, 201 draws, log likelihood ratio 2.95. A run that stops this early overstates any effect by a wide margin.
+
 ### [2026-12-25] Two external research runs reviewed: a defect confirmed inside the tree, two hypotheses recorded
 
 **Built:** `docs/engineering/investigations/2026-12-25-external-research-review.md` with a data folder. It keeps both reports, compact raw data for the principal numbers, and scripts that recompute them. No engine was run and no engine code changed.
@@ -437,6 +475,62 @@ The Empyrean and NNUE entries of 2026-12-18 to 2026-12-21 moved to `dev-entries/
 - All 78,729 distinct mate claims up to 6 plies without a skipped move below them are true.
 - Bench nodes with the conservative guard: +6.3 percent with Classical, +7.9 percent with Empyrean I. With alpha returned: -2.0 and +15.7 percent.
 - The engine-core suite has 1,053 tests, 0 failures and 15 skipped, nine of them new.
+
+### [2026-12-25] Late quiet pruning on the static value built behind `late_quiet_static`, screened and timed; not accepted, no match
+
+**Built:** at a node outside the principal variation, a quiet move that late move reductions would reduce is skipped before it is made when the static value plus 40 cp for each ply left after the reduction is not above alpha. Checking moves, killers, the table move, nodes in check, sides with only pawns, alpha at a mate or tablebase score and nodes whose searched moves are all mated are excluded. The key is `-Dvex.off=late_quiet_static`. The reduction is now computed in one place for the reduction and for the rule.
+
+**Decisions Made:**
+
+- **The margin of the review's patch is kept, with no other value tried.** It does not change the saving, but on the 14,678 audit records of the review it reduces skipped moves that raise alpha from 14 to 2 at depth 5 to 7 and from 10 to 1 at depth 8 and more. The counts are small.
+- **The `lmr` switch does not turn the rule off,** so that each key turns off one thing. With `lmr` off no reduction is taken, so the margin covers all of depth - 1 and the divisor of the reduction table does nothing.
+- **The margin has no floor of one ply,** although the reduced search keeps one. It is 0 where the reduction takes the whole depth. The reviewed and screened form is kept.
+- **Pawn pushes that the promotion extension would extend are skipped,** as late move pruning and futility already skip them.
+- **Nothing is removed.** Futility acts at depth 1 and 2 and this rule from depth 3. Late move pruning overlaps at depth 3 only and acts whatever the static value.
+- **Internal iterative reduction, built on another branch, acts on a large part of the same nodes.** Each is measured against develop, and their effects are not expected to add up.
+
+**Broke / Fixed:**
+
+- Two generated test positions for "one quiet defence" turned out to have a forced mate in two after the defence. The mate score was right and the fixtures were replaced.
+- With the guard against mated scores removed, only the gate test failed at `154b99d1`: the searches from real positions could not tell the two apart. The independent review called this a gap. A test through `alphaBeta` was added for it, on a position where the four pawn moves tried first allow a mate in one and White has only pawns. It passes in CI, and with the guard removed it fails: Classical reports being mated.
+- The engine-uci sweep that failed in CI on `75565210` was counted before anything was changed. On develop only 1 of its 30 cuts discards a first line, and 0 with this rule, so the fixture was thin by itself. A second position, chosen on develop by a rule fixed before the count, discards a first line in 6 cuts on both. It is added on `fix/multipv-cut-sweep` (`36b46e0e`), with every assertion and the first position kept.
+- CI found that `LMR_LOG_DIVISOR_X100` changed a search with `lmr` off, because the rule still read the reduction table. No reduction is taken then. Nothing changes with `lmr` on.
+- Three pins of the shape of the tree were recaptured: four of five node counts and two scores in `NodeCountRegressionTest`, one node count in `SearchSwitchEffectTest`, and `SearchRegressionTest` E5 from a2a6 to a2e2, which keeps rook and pawn against a bare king.
+
+**Measurements:** develop `722c336a`, WSL2, one thread per engine, shared host, no timing. Node counts and mates do not establish strength.
+
+- Key off: 31 of 31 bench positions at depth 13 give develop's lines with Classical and with Empyrean I. Key on: all 31 bench and 40 middlegame positions give the lines of a build of the review's patch, and of the instrumented prototype.
+- Search calls to the same depth, from that prototype: 0.85 and 0.86 of develop on the bench (total, Classical and Empyrean I; geometric mean of positions 0.90 and 0.88), 0.77 and 0.52 on the middlegame positions.
+- Reported nodes: 1.016 and 0.953 of develop on the bench, 0.931 and 0.915 on the middlegame positions.
+- Known mates of 1,050 at 1,000,000 nodes: 730 to 729 with Classical (10 lost, 9 gained, p = 1.0) and 771 to 771 with Empyrean I (11 and 11). No illegal move or engine error. Truncated mate lines number 162 and 161 with Classical and 188 and 188 with Empyrean I. No mate is claimed shorter than known that develop does not also claim. Classical newly misses `mates-287` and `mates-354`, both mate in 3 where develop itself reports mate in 4. Empyrean I misses no mate in 3 or less.
+- The two mates in 3 at 10,000,000 nodes, verified lines: `mates-287` mate in 4 at depth 7 with both builds, `mates-354` mate in 3 at depth 6 with the rule and mate in 4 at depth 5 on develop.
+- Time to depth 13 on a quiet native Windows host, 7 rounds with rotated order, rule over develop: 0.934 with Classical (0.917 to 0.947) and 0.860 with Empyrean I (0.844 to 0.874). Jar of `3bf982ed`. The time falls while reported nodes hardly change because the removed calls are mostly children that reverse futility pruning would have cut, which the node count never included: on the bench those returns fall by 4.0 million with Classical and 4.5 million with Empyrean I.
+- CI on `154b99d1`: 1,063 engine-core tests, 4 failures, 15 skipped, no mate assertion among them, engine-uci not reached.
+- CI on `75565210`: 1,065 engine-core tests, 0 failures, 15 skipped. 176 engine-uci tests, 1 failure: the 30 cuts of `UciInfoLineTest.multiPvKeepsEveryLineExceptADiscardedFirstOne` no longer discard a first line, while every assertion about the output passes. It is examined on `fix/multipv-cut-sweep` and not changed here. The widened test passes on develop and on this rule.
+- Final commit: the screened build's lines on the 31 bench and 40 middlegame positions, and develop's lines with the key off, with both evaluators. Affected engine-core tests 131 run, 0 failures, 10 skipped, and the search regression profile passes.
+- At 1,000,000 nodes on the 40 middlegame positions: mean depth 13.20 to 13.72 with Classical (deeper in 22, shallower in 6) and 12.88 to 13.38 with Empyrean I (18 and 5). The best move agrees with develop's at 20,000,000 nodes on 29 and 29 positions with Classical, and on 30 and 31 with Empyrean I, develop first.
+- Record: `docs/engineering/investigations/2026-12-26-late-quiet-static-pruning.md`.
+
+### [2026-12-26] Late quiet pruning taken onto the develop with #584 and #589, screened again, gain match registered
+
+**Built:** the merge of develop into `feat/late-quiet-static-pruning`, a new screen in the data folder of the record (`after-584/`) and a match registration in the record. The rule is unchanged.
+
+**Decisions Made:**
+
+- **The rule stays out of the second pass of #584.** It skips only after a move with a score above the mated range, and the best score of a node never falls, so such a node cannot claim to be mated. Its skips are not kept for the pass.
+- **No pin moved in the merge.** Node counts, best moves and mate assertions of both sides hold as they were.
+- **The timing of 0.934 and 0.860 stays with the old build.** The two jars of the match were timed again on the native host: 0.957 with Classical and 0.811 with Empyrean I.
+- **Single mates are listed beside the totals.** All 40 changed ones were searched again at 10,000,000 nodes, gained ones included, so that a late discovery and a lasting miss are told apart in both directions.
+- **The match is a proposal.** It needs the owner's approval by name.
+
+**Broke / Fixed:** the engine-uci sweep that failed on this branch passes with the second position of #589.
+
+**Measurements:** develop with #584 against the merged branch, one thread, WSL2. The timing above is native.
+
+- Key off: 31 of 31 bench positions identical with both evaluators.
+- Known mates at 1,000,000 nodes: 729 to 728 with Classical (10 lost, 9 gained) and 769 to 768 with Empyrean I (11 and 10). 40 of the 41 mates that changed before the merge change again.
+- At 10,000,000 nodes the rule still misses 4 of the 21 lost mates (`mates-516`, `mates-493`, `mates-750` with Classical, `mates-950` with Empyrean I), and develop still misses 1 of the 19 gained ones (`mates-75`).
+- Reported bench nodes at depth 13: +4.8 percent with Classical and -9.7 with Empyrean I, against +1.6 and -4.7 before the merge.
 
 ### [2026-12-26] `go movetime 0` no longer ends the engine process
 
@@ -697,3 +791,158 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 - CI run 52160551708 on the test-only commit `763f2ada`: all 16 new cases fail, 11 with no `readyok` after the process ended and 5 with no refusal line.
 - En passant round: CI run 52163992131 on `b0d57254` fails the 3 new move list cases with no `readyok`, and CI run 52164015689 on `04e4151d` fails the 2 new refused cases of `isLegalFen`.
 - Actions run 52163287402 checked the packaged jars of `304279a5`, before the en passant change, against develop `63c497ad`. The 31 bench positions at depth 13 are identical with both evaluators (4,387,839 and 4,660,948 nodes), and of 14 malformed inputs develop ends or answers wrongly on 13 and the branch on none. The later change is in `isLegalFen`, which the bench calls only to validate its positions before it searches. No match was run.
+
+### [2026-12-28] Continuation history rebuilt on develop 22735a51 and checked again without games
+
+**Built:** `feat/continuation-history-22735a51` (merge commit `4da982fe`, draft PR #602): the candidate of 2026-12-23 with develop `22735a51` merged in. The rule, its constants and its table are unchanged, and the engine diff against develop is line for line the diff of the old candidate against its own base. `feat/continuation-history` and the jars of the first match are untouched. No match was played.
+
+**Decisions Made:**
+
+- **A second build, so that the baseline is a choice.** The first gain test is void, so it gives no result for either build. A new run can use the frozen pair (old candidate against develop `0c9d0f7a`) or this build against develop `22735a51`. Only the second applies to the engine of today, which searches a different tree in mated nodes (#495, PR #584). The choice is the owner's.
+- **The second pass of PR #584 needs no code of its own.** It runs the same loop body, so its moves are recorded for the history context at the same place, and a beta cutoff still ends the node, so a history is updated at most once per node. It visits the skipped moves in the order of the first pass, which continuation history takes part in.
+- **Two textual conflicts, both kept whole.** The dev log, where both sides had appended entries, and the list of ablation keys in `SearchSwitchesTest`, which now holds `cont_hist` and `mate_verify`.
+- **No pin moved.** All suites pass with the node counts and best moves of the old candidate.
+
+**Broke / Fixed:** Nothing broke. The stop rule was written before the first run (a suite failure that is not a pin, a loss in moves played at sign p below 0.05, a mate in 3 or less that stays missed at 10,000,000 calls, or one mismatch of the context check) and none of the four happened.
+
+**Measurements:** all deterministic, one thread, on GitHub Actions (suites: run 52187000446, the rest: run 52187278148 of `lab/conthist-requal`).
+
+- Suites: engine-core 1,078 run, 0 failed, 6 skipped. engine-uci 202, 0 failed, 9 skipped. engine-tuner 210, 0 failed, 1 skipped. Search regression suite 3 of 3.
+- Key off: every info line of the 31 bench positions at depth 13 and of 40 middlegame positions at depth 12 equals develop, with Classical and with Empyrean I.
+- Context: a second record of the moves, kept inside `Board`, agreed with both earlier moves at all 102,856,963 nodes that order moves, at the start of all 2,419 second passes (3,047 moves searched in them) and at all 37,854,859 history updates, one of them in a second pass. No node updated twice. With a planted defect (a null move that keeps the old key) the check halts.
+- Known mates, 1,550 positions at 1,000,000 calls, develop and candidate. Mating moves played: 1,508 and 1,506 with Classical (gained 3, lost 5, p = 0.73), 1,528 and 1,525 with Empyrean I (gained 0, lost 3, p = 0.25). Mates reported: 1,071 and 1,063 (gained 15, lost 23, p = 0.26), 1,142 and 1,144 (gained 20, lost 18, p = 0.87). On the 500 held out rows alone Classical reports 342 and 333 (gained 4, lost 13, p = 0.049), one of twelve such comparisons and not a measure of the stop rule.
+- Short mates: 2 (Classical) and 3 (Empyrean I) mates in 3 or less were newly missed at 1,000,000 calls, two of the latter also on the move played. All are found and played at 10,000,000. No false mate line and no illegal move from either build.
+- Calls to a fixed depth, candidate over develop, geometric mean with a 95 percent interval over positions: Classical 1.000 (0.859 to 1.156) on bench31 and 1.086 (0.969 to 1.217) on the middlegame set, Empyrean I 0.948 (0.798 to 1.103) and 0.902 (0.727 to 1.090). Every interval includes 1. Best move changed on 6, 9, 5 and 10 positions.
+- Allocation, by reading the diff: none per node. One table of 1,179,648 bytes per search thread on first use, one `int[]` of the line per searcher, one static table.
+- Native time to depth 13 against develop `22735a51`, 31 bench positions, 7 rotating rounds in one native Windows session, jars built from clean checkouts (`4da982fe`: `0a54313d...`, develop: `bb64287f...`): median time ratio 1.012 with Classical (4,074,428 nodes against 4,387,839) and 0.996 with Empyrean I (4,549,794 against 4,660,948). The develop jar run a second time in the same rounds gave 1.008 and 1.007, so neither figure differs from the noise of the session. The gate passes with both evaluators. It is advisory here, because the candidate searches another tree. Nodes per second fall by 8.5 and 2.0 percent, so the smaller tree saves no time at this depth.
+
+**Proposed registration of the gain test of this build. Not authorized.**
+
+| Item | Value |
+|---|---|
+| New engine | jar of commit `4da982fe` (first `-engine`) |
+| Baseline | jar of develop `22735a51` |
+| Evaluator | Empyrean I (`490f8216...`) on both sides, with the vector module |
+| Test | SPRT, elo0 = 0, elo1 = 10, alpha = beta = 0.05, LLR bounds -2.944 and +2.944. H0: a gain of 0 Elo. H1: a gain of 10 Elo |
+| Cap | 8,000 games |
+| Conditions | 5+0.05, one thread, Hash 16, six games at once, paired openings, native Windows or the qualified WSL2 setup, one match at a time, host check passing, no other work on the machine |
+| Seed | 20261245, in no file of the tree before this entry |
+| Identities | SHA-256: new jar `0a54313d...`, baseline jar `bb64287f...`, network `490f8216...`, opening book `2011193b...`. The argument manifest is written (`4967d718...`, launch script `f41f8cbc...`, native Windows). It equals the manifest of the void match but for the jars, the seed and the folder. No game was played |
+| Expected length | by the formula of the testing policy about 4,750 games for a true effect of 0 or 10 Elo, about 7,900 for 8, and the cap near 5 |
+| Reading | as in "Matches" of `search-development.md`. A Classical check after H1 is a separate approval with its own seed |
+
+A match needs the owner's approval of this table or of a change to it.
+
+### [2026-12-28] Late quiet pruning on the static value passes its gain test with Empyrean I (PR #588)
+
+**Built:** nothing new in the engine. The registered match was played with the two pinned jars, and the record has its result and the prepared check with Classical.
+
+**Decisions Made:**
+
+- **H1 at [0, 10] is read as registered:** a gain is shown with Empyrean I at 5+0.05, and not a gain of 10. The rule is not merged on it.
+- **The check with Classical uses the same two jars**, so that both tests judge one build. It has its own seed and needs its own approval.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** 1,172 wins, 1,057 losses and 1,853 draws in 4,082 games, log likelihood ratio 2.97, +9.8 Elo (1.9 to 17.7). No game lost on time, 4 of 299 host samples disturbed, least available host memory 3,387 MiB. Details: `docs/engineering/investigations/2026-12-26-late-quiet-static-pruning.md`.
+
+### [2026-12-28] Late quiet pruning on the static value is accepted (PR #588)
+
+**Built:** quiet moves that late move reductions would reduce are skipped when the static value plus 40 cp per remaining ply is not above alpha, on by default, key `late_quiet_static`.
+
+**Decisions Made:**
+
+- **Merged on both registered matches:** a gain with Empyrean I at [0, 10] and no loss of 10 with Classical at [-10, 0]. The second is read as registered: it is no proof of zero regression and shows no gain with Classical.
+- **The match jars are from before #595.** The integrated jar differs from them only in the classes of #595, and parity and the screen of known mates were repeated on it, so no match was replayed.
+- **Known cost, accepted:** four known mates in 4 to 6 are reported two to three depths later. Every move played there still forces mate.
+- **Open search candidates (#591, #598, #602) are measured against a develop that now contains this rule**, so each takes it and repeats its checks before a match.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** Classical 527 wins, 487 losses and 636 draws in 1,650 games, log likelihood ratio 2.99, +8.4 Elo (-4.7 to 21.6), no game lost on time, 1 of 124 host samples disturbed. Integrated build: key off gives develop's lines on 31 of 31 bench positions with both evaluators, and all 1,070 screen positions equal the match build.
+
+### [2026-12-28] Continuation history takes develop with late quiet pruning, one stop condition is met (PR #602)
+
+**Built:** develop `a417664c` merged into `feat/continuation-history-22735a51` (`741f1e60`). The rule, its constants and its table are unchanged. The frozen branch, its jars and its void match are untouched.
+
+**Decisions Made:**
+
+- **This build replaces the one of `4da982fe` as the candidate**, and its proposed registration replaces the one above. The seed 20261245 was never played and is retired with it.
+- **All checks were repeated and none carried over**, because late quiet pruning reads the index of a move and continuation history changes it. The order of the quiets now decides which ones are skipped.
+- **The stop rule stands as written.** Two known mates in 3 whose mating move develop plays are not played by the candidate at 10,000,000 calls, which is condition 3. The causes were looked for and are on record: neither build finds either mate in 3 at that budget, one case is an error of the judge, and one is a real difference in a longer mate. Whether the match goes ahead is the owner's decision.
+
+**Broke / Fixed:** pins of the shape of the tree are recaptured with their reasons: against develop five node counts with two scores and the depth 8 moves of P7 and E5, against `4da982fe` three node counts with three scores and one move, and the depth 8 moves of P7 and E1. The message of `741f1e60` mixes the two baselines. Stockfish 18, the judge of the screen, crashes on a composed board with more pieces than a game can have, so the judge now starts again and asks Stockfish 16 there.
+
+**Measurements:** key off equals develop on 71 of 71 positions with both evaluators. Mating moves played on 1,550 known mates 1,499 to 1,499 with Classical and 1,523 to 1,521 with Empyrean I, no false mate. Native time to depth 13 0.957 and 0.977. CI run 52230339800 passes. No match was played. Details and the proposed registration: `docs/engineering/investigations/2026-12-28-continuation-history-requalified.md`.
+
+### [2026-12-28] Continuation history may play its gain match under an exception to condition 3 (PR #602)
+
+**Built:** nothing. The jars, the arguments and the launch script are those of the registration.
+
+**Decisions Made:**
+
+- **The owner admits the build to the gain match although condition 3 of its stop rule is unmet.** `src-29-L33` is classed as a judging error, `mates-801` as a genuine tactical regression at the specified search budget. The results over all mates, the absence of correctness defects, the native timing and the independent review are the reasons.
+- **The criterion, the results and the verdict stay.** The qualification is not a full pass and is not cited as one. The exception covers this build and this match, not a merge.
+- **The registered match is authorized**, SPRT [0, 10] with Empyrean I, seed 20261246, at most 8,000 games. It starts after the owner has confirmed that the machine is free. The host rules are unchanged.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none. No game was played.
+
+### [2026-12-28] Continuation history gains with Empyrean I (PR #602)
+
+**Built:** nothing. The registered match was played with the registered files.
+
+**Decisions Made:**
+
+- **H1 is accepted: a gain is shown with Empyrean I, and not a gain of 10.** The estimate comes from a test that stopped early and is likely too high.
+- **The exception and the verdict of the qualification stay as recorded.** A won match does not turn the unmet condition into a met one.
+- **No merge follows from this.** The check with Classical at [-10, 0] comes first, with its own seed, registration and approval.
+
+**Broke / Fixed:** the start check refused the first attempt, because another process had used 1.47 s of processor time in 60 s (limit 1.0). No game was started. The second attempt was approved separately and passed the same check after two idle minutes. The optional PGN analysis of the launcher failed after the match for want of a module in the match folder, which touches neither the score nor the verdict.
+
+**Measurements:** 1,149 games, 346 wins, 274 losses, 529 draws, log likelihood ratio 2.97, +21.8 Elo (7.1 to 36.6). None of 85 host samples was disturbed, no loss on time, validator `COMPLETE_BOUNDARY`. Details: `docs/engineering/investigations/2026-12-28-continuation-history-requalified.md`.
+
+### [2026-12-28] Check of continuation history with Classical registered (PR #602)
+
+**Built:** the arguments and the launch script of the check, in the folder of the gain match. Nothing was played.
+
+**Decisions Made:**
+
+- **The owner accepts the gain result with Empyrean I and authorizes the check with Classical**, SPRT [-10, 0], seed 20261247, at most 8,000 games, with the same two jars. Only the evaluator options, the bounds, the output path and the seed differ from the gain match.
+- **The start is tried once**, after the other session is quiet, two further minutes have passed and the owner has confirmed that the machine is free. The host rules are unchanged.
+- **A pass does not merge the build.** The exception stays an exception, `mates-801` stays an unresolved tactical regression, and develop takes no engine change until the decision.
+- **The failed analysis after the gain match is recorded and not repaired in the match folder.** It is optional and separate from the verdict, and the valid match is not repeated.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none.
+
+### [2026-12-28] Continuation history passes its check with Classical (PR #602)
+
+**Built:** nothing. The registered check was played with the registered files, at its single start attempt.
+
+**Decisions Made:**
+
+- **H1 is accepted: a loss of 10 Elo with Classical is rejected.** The interval lies above 0, but the test was not registered as a gain test, and a run of 411 games that stops at its bound overstates the size.
+- **The size was checked for a cause other than strength**, because it is larger than expected of a change to the move order. The archive shows none: an even lead over the match, no repeated games, equal time and options.
+- **No merge follows by itself.** The exception, the verdict of the qualification and the unresolved regression `mates-801` stay as recorded, and the acceptance is the owner's decision.
+
+**Broke / Fixed:** nothing. The optional analysis after the match failed as expected.
+
+**Measurements:** 411 games, 161 wins, 102 losses, 148 draws, log likelihood ratio 2.96, +50.2 Elo (23.5 to 77.6). 1 of 32 host samples was disturbed (3.1 percent, limit 5), no loss on time, validator `COMPLETE_BOUNDARY`. Details: `docs/engineering/investigations/2026-12-28-continuation-history-requalified.md`.
+
+### [2026-12-28] Continuation history accepted for develop, with one known tactical regression (PR #602)
+
+**Built:** continuation history for the order of quiet moves, key `cont_hist`, goes into develop as it was played (engine code of `741f1e60`).
+
+**Decisions Made:**
+
+- **The owner accepts the build and accepts `mates-801` as a known tactical regression, by explicit exception.** It stays unresolved.
+- **The qualification stays failed under condition 3.** Two won matches and two exceptions do not make it a pass, and it is not cited as one.
+- **A gain is claimed with Empyrean I only.** The match with Classical was a check against a loss of 10 Elo. Its +50.2 is not an established gain. Both tests stopped at their upper bound, so both sizes are likely overstated.
+- **The void run, the refused start and the frozen branch are kept** beside the two valid matches.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none new. The two matches are in the entries above.

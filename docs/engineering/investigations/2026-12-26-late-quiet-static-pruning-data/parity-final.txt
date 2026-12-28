@@ -1,0 +1,6 @@
+final-classical-bench against on-classical-bench: 31 of 31 identical
+final-classical-middle against on-classical-middle: 40 of 40 identical
+finaloff-classical-bench against base-classical-bench: 31 of 31 identical
+final-nnue-bench against on-nnue-bench: 31 of 31 identical
+final-nnue-middle against on-nnue-middle: 40 of 40 identical
+finaloff-nnue-bench against base-nnue-bench: 31 of 31 identical

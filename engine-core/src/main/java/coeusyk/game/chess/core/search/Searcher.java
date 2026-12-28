@@ -201,6 +201,7 @@ public class Searcher {
     private final boolean singularExtensionsEnabled;
     private final boolean correctionHistoryEnabled;
     private final boolean quietHistoryUpdatesEnabled;
+    private final boolean continuationHistoryEnabled;
     private final boolean quiescenceDeltaPruningEnabled;
     private final boolean quiescenceSeeEnabled;
     // The numerical search constants of #409, copied from EvalParams once at construction (production values unless
@@ -233,6 +234,10 @@ public class Searcher {
     private final boolean mateVerificationEnabled;
     // Nodes of the last iteration that searched their skipped moves before they claimed to be mated.
     private long mateVerifications;
+    // Late quiet pruning on the static value, see canPruneLateQuietOnStatic. -Dvex.off=late_quiet_static disables it.
+    private static final int LATE_QUIET_MARGIN_PER_PLY = 40;
+    private final boolean lateQuietStaticEnabled;
+    private long lateQuietStaticSkips;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
     // is fully functional standalone (tests, tuner) without any wiring.
@@ -248,6 +253,10 @@ public class Searcher {
     // Quiet history may outlive this Searcher: the UCI layer injects a per-game table and clears it on ucinewgame.
     private QuietHistory quietHistory = new QuietHistory();
     private int[][] historyHeuristic = quietHistory.table();
+    // The continuation entries of quietHistory while a search runs with the feature on, else null.
+    private short[] continuation;
+    // The QuietHistory key of the move made at each ply of the current line, NO_MOVE for a null move.
+    private final int[] lineKeys = initLineKeys();
     private final int[][] quietsTried = new int[MAX_PLY][MAX_QUIETS_TRACKED];
     private final int[][] correctionHistory = new int[2][CORRECTION_HISTORY_SIZE];
     private final int[] staticEvalStack = new int[MAX_PLY + 2];
@@ -270,6 +279,12 @@ public class Searcher {
     private final int[][] moveListPool = new int[MOVE_LIST_POOL_SIZE][MOVE_BUFFER_SIZE];
     // Root search still uses ArrayList<Move> (called ~10x per game move; trivial cost).
     private final ArrayList<Move> rootMoveList = new ArrayList<>(128);
+
+    private static int[] initLineKeys() {
+        int[] keys = new int[MAX_PLY];
+        java.util.Arrays.fill(keys, QuietHistory.NO_MOVE);
+        return keys;
+    }
 
     private static int[][] initKillerMoves() {
         int[][] km = new int[MAX_PLY][2];
@@ -379,12 +394,14 @@ public class Searcher {
         this.singularExtensionsEnabled = switches.on(SearchSwitches.Feature.SINGULAR);
         this.correctionHistoryEnabled = switches.on(SearchSwitches.Feature.CORR_HIST);
         this.quietHistoryUpdatesEnabled = switches.on(SearchSwitches.Feature.QUIET_HIST);
+        this.continuationHistoryEnabled = switches.on(SearchSwitches.Feature.CONT_HIST);
         this.quiescenceDeltaPruningEnabled = switches.on(SearchSwitches.Feature.Q_DELTA);
         this.quiescenceSeeEnabled = switches.on(SearchSwitches.Feature.Q_SEE);
         this.partialRootResultEnabled = switches.on(SearchSwitches.Feature.PARTIAL_ROOT);
         this.reverseFutilityEnabled = switches.on(SearchSwitches.Feature.RFP);
         this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
         this.mateVerificationEnabled = switches.on(SearchSwitches.Feature.MATE_VERIFY);
+        this.lateQuietStaticEnabled = switches.on(SearchSwitches.Feature.LATE_QUIET_STATIC);
     }
 
     /**
@@ -441,6 +458,10 @@ public class Searcher {
 
     long mateVerificationsForTesting() {
         return mateVerifications;
+    }
+
+    long lateQuietStaticSkipsForTesting() {
+        return lateQuietStaticSkips;
     }
 
     // Test-only views of the feature gates. They call the same predicates the search calls, so a test can tell which
@@ -792,6 +813,7 @@ public class Searcher {
         searchStartNanos = System.nanoTime();
         transpositionTable.resetStats();
         java.util.Arrays.fill(staticEvalStack, 0);
+        continuation = continuationHistoryEnabled ? quietHistory.continuation() : null;
 
         // Tracks how many consecutive completed depths produced the same best move.
         // Used to scale the soft time limit: stable positions get a discount so the
@@ -833,6 +855,7 @@ public class Searcher {
                 futilitySkips = 0;
                 lmpSkips = 0;
                 mateVerifications = 0;
+                lateQuietStaticSkips = 0;
                 deltaPruningSkips = 0;
                 evalNanos = 0;
                 pvNodeEvals = 0;
@@ -1274,6 +1297,7 @@ public class Searcher {
             }
 
             if (ACCT) acctRootMakes++;
+            lineKeys[0] = QuietHistory.key(board.getPiece(move.startSquare), move.targetSquare);
             board.makeMove(move);
             evaluator.onMake(board, move.pack(), board.lastCapturedPiece());
             boolean fullWindowResearch = false;
@@ -1571,6 +1595,7 @@ public class Searcher {
                 sideToMoveInCheck, staticEval)) {
             int nullReduction = effectiveDepth > 6 ? 3 : 2;
             if (ACCT) acctNullMakes++;
+            lineKeys[ply] = QuietHistory.NO_MOVE;
             Board.NullMoveState nullMoveState = board.makeNullMove();
             evaluator.onMakeNull();
             int nullScore = -alphaBeta(
@@ -1607,8 +1632,12 @@ public class Searcher {
         int moveCount = MovesGenerator.generate(board, moves);
         int ttMoveInt = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
         int orderPly = Math.min(ply, MAX_PLY - 1);
+        // Read before any child is searched: the entries of the earlier plies belong to this line until it returns.
+        int onePlyBack = ply >= 1 ? lineKeys[ply - 1] : QuietHistory.NO_MOVE;
+        int twoPliesBack = ply >= 2 ? lineKeys[ply - 2] : QuietHistory.NO_MOVE;
         if (moveOrderingEnabled) {
-            moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic);
+            moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic,
+                    continuation, onePlyBack, twoPliesBack);
         }
 
         if (moveCount == 0) {
@@ -1735,7 +1764,16 @@ public class Searcher {
                 continue;
             }
 
+            if (canPruneLateQuietOnStatic(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, isPvNode,
+                    sideToMoveInCheck, false, improving, staticEval, alpha, bestScore, moverHasNonPawnMaterial)
+                    && !board.givesCheck(move)) {
+                lateQuietStaticSkips++;
+                moveIndex++;
+                continue;
+            }
+
             if (ACCT) acctAbMakes++;
+            lineKeys[ply] = QuietHistory.key(board.getPiece(Move.from(move)), Move.to(move));
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
 
@@ -1762,9 +1800,7 @@ public class Searcher {
             boolean lmrMove = canApplyLmr(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck);
             if (lmrMove) {
                 lmrApplications++;
-                int reduction = lmrReductions[Math.min(effectiveDepth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)];
-                if (!improving) { reduction++; }
-                int reducedDepth = Math.max(1, childDepth - reduction);
+                int reducedDepth = Math.max(1, childDepth - lateMoveReduction(effectiveDepth, moveIndex, improving));
 
                 if (instrumentationEnabled) {
                     phase21ZeroWindowProbes++;
@@ -1916,6 +1952,12 @@ public class Searcher {
                         updateHistory(move, board, depth);
                         for (int q = 0; q < quietsTriedCount; q++) {
                             quietHistory.penalize(board, quietsTriedAtPly[q], depth);
+                        }
+                    }
+                    if (continuation != null) {
+                        quietHistory.rewardContinuation(board, move, onePlyBack, twoPliesBack, depth);
+                        for (int q = 0; q < quietsTriedCount; q++) {
+                            quietHistory.penalizeContinuation(board, quietsTriedAtPly[q], onePlyBack, twoPliesBack, depth);
                         }
                     }
                 }
@@ -2089,6 +2131,29 @@ public class Searcher {
         return quietsSeen > lmpQuietCounts[improving ? 1 : 0][depth];
     }
 
+    /**
+     * Late quiet pruning on the static value. A quiet move that late move reductions would reduce is skipped at a node
+     * outside the principal variation whose static value, plus {@link #LATE_QUIET_MARGIN_PER_PLY} for each ply left
+     * after the reduction, is not above alpha. The margin is 0 when the reduction takes the whole depth, although the
+     * reduced search would still have had one ply ({@code reducedDepth} is at least 1). Never for a checking move, a
+     * killer or the TT move, in check, when the side to move has only pawns, or with alpha at a mate or tablebase
+     * score. It also needs a searched move with a score above the mated range first, so a node never claims to be mated
+     * because of moves it skipped. Its own switch turns it off. The {@code lmr} switch turns off reductions only: the
+     * rule stays on, and with no reduction taken its margin covers all of {@code depth - 1}.
+     */
+    boolean canPruneLateQuietOnStatic(int depth, int moveIndex, boolean isQuiet, boolean isKiller, boolean isTtMove,
+                                      boolean isPvNode, boolean sideToMoveInCheck, boolean moveGivesCheck,
+                                      boolean improving, int staticEval, int alpha, int bestScore,
+                                      boolean moverHasNonPawnMaterial) {
+        if (!lateQuietStaticEnabled || isPvNode || !moverHasNonPawnMaterial
+                || Math.abs(alpha) >= TB_WIN_SCORE - MAX_PLY || bestScore <= -(MATE_SCORE - MAX_PLY)
+                || !isReducibleQuiet(depth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck)) {
+            return false;
+        }
+        int depthLeft = Math.max(0, depth - 1 - lateMoveReduction(depth, moveIndex, improving));
+        return staticEval + LATE_QUIET_MARGIN_PER_PLY * depthLeft <= alpha;
+    }
+
     private boolean canPruneLosingCapture(
             int depth,
             boolean isLosingCapture,
@@ -2109,7 +2174,7 @@ public class Searcher {
     /**
      * True when a node is about to claim that it is mated although pruning skipped some of its moves. A node with no
      * searched move returns alpha, so alpha is its claim. Only losing-capture and futility pruning can lead here: late
-     * move pruning needs a searched move above the mated range first.
+     * move pruning and late quiet pruning need a searched move above the mated range first.
      */
     boolean mustSearchSkippedMoves(int skippedCount, int bestScore, int alpha) {
         return mateVerificationEnabled && skippedCount > 0
@@ -2146,13 +2211,32 @@ public class Searcher {
             boolean moveGivesCheck
     ) {
         return lmrEnabled
-            && depth >= 3
+                && isReducibleQuiet(depth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck);
+    }
+
+    /** The moves and nodes late move reductions are made for, whether or not reductions are switched on. */
+    private boolean isReducibleQuiet(int depth, int moveIndex, boolean isQuiet, boolean isKiller, boolean isTtMove,
+                                     boolean sideToMoveInCheck, boolean moveGivesCheck) {
+        return depth >= 3
                 && moveIndex >= 4
                 && isQuiet
                 && !isKiller
                 && !isTtMove
                 && !sideToMoveInCheck
                 && !moveGivesCheck;
+    }
+
+    /**
+     * Plies taken off a reducible move at {@code moveIndex} (zero based), one more when the node is not improving. None
+     * with reductions switched off: the late quiet rule then asks its margin for all of {@code depth - 1}, and the
+     * divisor of the reduction table, a parameter of {@code lmr}, does nothing while its feature is off.
+     */
+    private int lateMoveReduction(int depth, int moveIndex, boolean improving) {
+        if (!lmrEnabled) {
+            return 0;
+        }
+        int reduction = lmrReductions[Math.min(depth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)];
+        return improving ? reduction : reduction + 1;
     }
 
     private boolean canAttemptSingularity(
@@ -2208,6 +2292,7 @@ public class Searcher {
 
             searchedAlternative = true;
             if (ACCT) acctSingularMakes++;
+            lineKeys[ply] = QuietHistory.key(board.getPiece(Move.from(move)), Move.to(move));
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
             int score = -alphaBeta(
@@ -2267,6 +2352,10 @@ public class Searcher {
         int safeDepth = Math.max(0, Math.min(depth, MAX_PLY - 1));
         int safeMoveIndex = Math.max(0, Math.min(moveIndexOneBased, MAX_LEGAL_MOVES - 1));
         return lmrReductions[safeDepth][safeMoveIndex];
+    }
+
+    int[] lineKeysForTesting() {
+        return lineKeys;
     }
 
     /** Number of times a verified-singular TT move received its extra ply since the last search began. */

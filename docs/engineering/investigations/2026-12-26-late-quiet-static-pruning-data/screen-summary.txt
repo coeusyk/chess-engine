@@ -1,0 +1,10 @@
+== classical: known mates 1050, found by reference 730, by candidate 729; lost 10, gained 9, sign test p=1.000
+   reference | mates in 3 or less found 554 of 586 | illegal 0 | errors 0 | desync 0 | line check {'verified': 574, 'None': 334, 'truncated': 162} | shorter than known 1 | proved longer 21
+   candidate | mates in 3 or less found 552 of 586 | illegal 0 | errors 0 | desync 0 | line check {'verified': 574, 'None': 335, 'truncated': 161} | shorter than known 1 | proved longer 19
+   short mates newly missed: [('mates-287-row56628', 3, 'cp', 2858, 'depth', 6), ('mates-354-row658352', 3, 'cp', 3477, 'depth', 5)]
+   short mates newly found: []
+== nnue: known mates 1050, found by reference 771, by candidate 771; lost 11, gained 11, sign test p=1.000
+   reference | mates in 3 or less found 559 of 586 | illegal 0 | errors 0 | desync 0 | line check {'verified': 589, 'None': 293, 'truncated': 188} | shorter than known 0 | proved longer 18
+   candidate | mates in 3 or less found 559 of 586 | illegal 0 | errors 0 | desync 0 | line check {'verified': 589, 'None': 293, 'truncated': 188} | shorter than known 0 | proved longer 18
+   short mates newly missed: []
+   short mates newly found: []
