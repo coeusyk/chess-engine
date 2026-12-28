@@ -888,3 +888,17 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** none. No game was played.
+
+### [2026-12-28] Continuation history gains with Empyrean I (PR #602)
+
+**Built:** nothing. The registered match was played with the registered files.
+
+**Decisions Made:**
+
+- **H1 is accepted: a gain is shown with Empyrean I, and not a gain of 10.** The estimate comes from a test that stopped early and is likely too high.
+- **The exception and the verdict of the qualification stay as recorded.** A won match does not turn the unmet condition into a met one.
+- **No merge follows from this.** The check with Classical at [-10, 0] comes first, with its own seed, registration and approval.
+
+**Broke / Fixed:** the start check refused the first attempt, because another process had used 1.47 s of processor time in 60 s (limit 1.0). No game was started. The second attempt was approved separately and passed the same check after two idle minutes. The optional PGN analysis of the launcher failed after the match for want of a module in the match folder, which touches neither the score nor the verdict.
+
+**Measurements:** 1,149 games, 346 wins, 274 losses, 529 draws, log likelihood ratio 2.97, +21.8 Elo (7.1 to 36.6). None of 85 host samples was disturbed, no loss on time, validator `COMPLETE_BOUNDARY`. Details: `docs/engineering/investigations/2026-12-28-continuation-history-requalified.md`.

@@ -2,7 +2,7 @@
 
 Date: 2026-12-28. Candidate: commit `741f1e60` of `feat/continuation-history-22735a51` (PR #602). Baseline: develop `a417664c`, which contains late quiet pruning (#588).
 
-**Status: not qualified, under condition 3 of the [preregistration](2026-12-28-continuation-history-requalified-data/prereg.md).** Two mates in 3 meet it ([section](#the-stop-condition-that-is-met)). Parity, suites, context check and native timing pass, and there is no significant net loss of mates (Empyrean I is at -2 on both counts, p 0.87 and 0.69). The owner admitted the build to the gain match on 2026-12-28 as an explicit exception ([decision](#exception-for-the-gain-match)). The exception does not turn the qualification into a pass. No game was played.
+**Status: not qualified, under condition 3 of the [preregistration](2026-12-28-continuation-history-requalified-data/prereg.md).** Two mates in 3 meet it ([section](#the-stop-condition-that-is-met)). Parity, suites, context check and native timing pass, and there is no significant net loss of mates (Empyrean I is at -2 on both counts, p 0.87 and 0.69). The owner admitted the build to the gain match on 2026-12-28 as an explicit exception ([decision](#exception-for-the-gain-match)). The exception does not turn the qualification into a pass. The gain match was played on the same day and accepted H1 ([result](#result-of-the-gain-match)): 1,149 games, +21.8 Elo (7.1 to 36.6) with Empyrean I. No check with Classical has been played, and the build is not accepted for a merge. The sections up to the registration were written before the match.
 
 The first gain match of this rule (frozen build of `feat/continuation-history`) stays void. None of its games or numbers is used here, and its files are unchanged.
 
@@ -102,7 +102,7 @@ One independent review of `3e305203` (Gemini Helium, high effort, read only) fou
 
 ## Registration of the gain match
 
-**Authorized on 2026-12-28 as written here, under the exception above.** It starts only after the owner has confirmed that the machine is free. The header of `launch.ps1` still says that the match is not authorized. The file is left as it is, because its hash is part of this table.
+**Authorized on 2026-12-28 under the exception above, and played on the same day as written here.** The text of this section is the one from before the match. It starts only after the owner has confirmed that the machine is free. The header of `launch.ps1` still says that the match is not authorized. The file is left as it is, because its hash is part of this table.
 
 | Item | Value |
 |---|---|
@@ -125,3 +125,25 @@ One independent review of `3e305203` (Gemini Helium, high effort, read only) fou
 | H0 accepted, or the maximum without a boundary | no demonstrated gain, no merge |
 
 If develop takes another change of the engine before the start, the branch takes it and the checks are repeated.
+
+## Result of the gain match
+
+**H1 accepted at 1,149 games.** By the reading fixed above, a gain is shown with Empyrean I at 5+0.05, and it is not shown to be a gain of 10. The test stopped early, and a run that stops early at the upper bound tends to overstate the gain, so +21.8 is not a forecast.
+
+| Item | Value |
+|---|---|
+| Score of NEW | 346 wins, 274 losses, 529 draws, 53.13 percent |
+| Log likelihood ratio | 2.97, upper bound 2.944. Computed again from the counts: 2.972 |
+| Elo | +21.8, 95 percent interval 7.1 to 36.6 from single games, 7.0 to 36.2 from the 573 complete pairs of openings |
+| Pairs, by points of NEW out of 2 | 0: 34, 0.5: 123, 1: 197, 1.5: 176, 2: 43 |
+| Archive | the validator reports `COMPLETE_BOUNDARY`, and a count of the PGN gives the same score. No game was abandoned and none was lost on time, and there was no illegal move, crash or stall. Five games were in flight at the boundary and are not counted, and three finished games have no partner because of that |
+| Play | 12.40 against 12.47 plies of mean depth, 0.1164 s a move on both sides, longest move 0.26 s |
+| Host | start check passed. None of 85 samples was disturbed (limit 5 percent). Mean CPU of the host 41.7 percent, least available host memory 7,522 MiB, no swapping |
+| Time | 46 min on 2026-12-28 |
+| Files | `match.pgn` `fc36a78adcfeb435`, `match.log` `9cedb29c03d90b43`, provenance `6bc172c0936fd415` (first 16 digits of SHA-256), kept with the monitor files outside the repository. Both jars, the network, the book, the arguments and the launch script had the registered hashes before and after the match |
+
+The match started at the second attempt. At the first one the start check refused the host, because another process had used 1.47 s of processor time in 60 s (limit 1.0). No game was started then, and the record of the refusal is kept. The second attempt was approved separately and used the same check with the same limits after two idle minutes.
+
+After the match the launcher's optional analysis of the PGN failed, because the match folder does not hold the module `pgn_pipeline`. The score, the test and the validator do not depend on it.
+
+What the result does not say: nothing was measured with Classical, the default evaluator. `mates-801`, the tactical regression on record, was found with Classical, and the match does not remove it. The check with Classical at [-10, 0] needs its own seed, registration and approval, and a merge needs a decision of its own.
