@@ -1,3 +1,4 @@
+node limit of the rows: 1000000
 judge: Stockfish 17.1, sha256 7fecbc0b26454b62be5e3b237b58dc5666401b56e520aeb1b0bf8f53fa8f2ef3, 1000000 nodes, 1 thread, hash 16 MiB cleared for every move
   winning means a mate score or at least +200 centipawns: an engine's evaluation, no proof
 exploration bound for longer mates: the shortest distance plus 4 moves
@@ -175,7 +176,7 @@ changed positions (category or distance):
   mates-914-row1250895, mate in 5: reference e2h2 (longer, mates in 7), candidate g3g2 (shortest) | 6k1/1R6/5q2/p1Q5/1p3p2/1Pb2PpP/P3r3/1R5K b - - 0 1
   mates-923-row39076, mate in 5: reference a3b2 (longer, mates in 6), candidate b6b7 (shortest) | 8/8/1PK5/8/5p2/Q7/4k3/8 w - - 0 1
   mates-977-row735889, mate in 4: reference e4h4 (longer, mates in 5), candidate f2f1q (shortest) | 8/7p/8/2K5/4q3/6k1/5p2/8 b - - 0 1
-  SHORT MATE the reference has and the candidate does not, search again on both builds and explain: mates-421-row965004: position fen r1k4r/p3Q2p/2p2p2/2Bb4/8/8/PPP2PPP/3RR1K1 w - - 0 1 / go nodes 10000000
+  SHORT MATE the reference has and the candidate does not, search again on both builds and explain: mates-421-row965004: position fen r1k4r/p3Q2p/2p2p2/2Bb4/8/8/PPP2PPP/3RR1K1 w - - 0 1 / go nodes 10000000 (the candidate's move is unresolved, not disproved)
   SHORT MATE the reference has and the candidate does not, search again on both builds and explain: mates-740-row1170324: position fen 2kr4/3n1R1p/1p1Q2p1/p7/8/3P4/P1P2PPP/4R1K1 w - - 0 1 / go nodes 10000000
 tactical losses, reference:
   src-14-ChestUCI_23102018.epd-L18, mate in 2: c8a7 (not winning, judge +0) | n1N3br/2p1Bpkr/1pP2R1b/pP3Pp1/P5P1/1P1p4/p2P4/K7 w - - 0 1

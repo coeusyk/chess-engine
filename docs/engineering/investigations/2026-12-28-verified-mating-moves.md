@@ -16,7 +16,7 @@ The design is the owner's. For each known mate and each build, the move the buil
 4. false mate announcement,
 5. unresolved proof.
 
-The primary paired comparison is category 1, with no extra moves accepted. A tolerance of two moves was considered after its effect on data was known, and was not adopted, by the owner's decision. The effect it was weighed on is in the table under [the label bounds](#the-label-bounds-of-the-study) below: on the razoring ablation, a count of "mates within the file's distance" gives a net gain with p near 0.00001, and the same count with two moves more gives p = 0.09. Comparisons that accept 1 to 4 extra moves are printed as sensitivity analyses and decide nothing.
+The primary paired comparison is category 1, with no extra moves accepted. A tolerance of two moves was considered after its effect on data was known, and was not adopted, by the owner's decision. The effect it was weighed on is in the table under [the label bounds](#the-label-bounds-of-the-study) below: on the razoring ablation, a count of "mates within the file's distance" gives a net gain with p near 0.00001, and the same count with two moves more gives p = 0.09, which the unresolved positions can put anywhere from 0.0002 to 1. Comparisons that accept 1 to 4 extra moves are printed as sensitivity analyses and decide nothing. On the ablation all four of them read as undetermined once the unresolved positions are counted both ways, the one with 1 extra move included (p from 0.00002 to 0.04).
 
 The protocol applies from its merge on, to candidates registered after it. Existing registrations (#591, #598, #599, #602) keep their rules, and no finished experiment changes its disposition.
 
@@ -39,6 +39,8 @@ The prover does not track repetition along the line it searches, only the game h
 
 The prover is one Java file. It takes its move generator from the reference jar, never from the candidate, and the tool refuses a candidate jar that is the reference jar.
 
+- A mate report is checked against the returned move. A winning report of mate in k is false when that move does not force mate within k. A report of being mated in k is false when some defence lasts longer than k, or when the returned move is itself mated in fewer than k. None of the row files used here holds a report of being mated, so that check is covered by the controls only.
+- Both sides of a row must have been searched at the same node limit, or the run has no verdict.
 - Every proof comes with its tree. python-chess checks all of it: the set of defender replies at every node, the legality of each move, checkmate at every leaf, and the halfmove clock and repetition before every move with the game history replayed.
 - Every refutation is decided again by python-chess up to 3 moves. At 4 moves this costs too much for the screen (17 seconds a position on average over 7 positions here).
 - A refutation of a longer mate rests on the prover and on the reference jar's move generator. So does a shortest distance above 4.
@@ -123,7 +125,7 @@ Primary comparison: on the 1,007 positions resolved on both sides, 16 lost and 5
 
 The two false announcements are the `src-37` report of mate in 3 by `g6f8`, on both sides: those jars predate mate verification. The tool lists two short mates that the reference reports and the candidate does not (`mates-421`, `mates-740`), which the protocol would have searched again at 10,000,000 nodes.
 
-The sensitivity analyses do not agree with the primary comparison. With 1 extra move accepted: 8 lost, 28 gained, p = 0.0012. With 2: 3 lost, 10 gained, p = 0.09, and with the unresolved positions p runs from 0.0002 to 1. With 3 and 4 the difference is 1 lost and 3 gained, then 0 and 1. This is the reason a tolerance would decide the result, and why none is adopted.
+The sensitivity analyses do not agree with the primary comparison. With 1 extra move accepted: 8 lost, 28 gained, p = 0.0012, and with the unresolved positions p runs from 0.00002 to 0.04. With 2: 3 lost, 10 gained, p = 0.09, from 0.0002 to 1. With 3 and 4 the difference is 1 lost and 3 gained, then 0 and 1, and p runs from 0.0001 to 1 and from 0.00002 to 1. All four read as undetermined. A tolerance would decide the result here, and none is adopted.
 
 ### The label bounds of the study
 
@@ -131,8 +133,8 @@ The feasibility study counted a move when it forced mate within the file's dista
 
 | Razoring ablation | Tool | Study |
 |---|---|---|
-| within the file's distance | lost 17, gained 54, p = 1.3e-5, 10 unresolved | lost 17, gained 55, p = 8e-6, 9 unresolved |
-| within the distance + 2 | lost 3, gained 10, p = 0.092, 35 unresolved | lost 3, gained 10, p = 0.09, 20 unresolved |
+| within the file's distance | lost 17, gained 54, p = 1.3e-5, 10 unresolved (p from 5.3e-6 to 9.6e-5) | lost 17, gained 55, p = 8e-6, 9 unresolved |
+| within the distance + 2 | lost 3, gained 10, p = 0.092, 35 unresolved (p from 0.0002 to 1) | lost 3, gained 10, p = 0.09, 20 unresolved |
 
 The one pair of difference in the first line is `mates-470`: the study refuted the reference's move at the file's distance with 18.6 million moves, and the tool's budget ran out one move short of it. The second line has more unresolved positions than the study's because the two search differently: the study searched each move once at the distance it asked about, and the tool deepens move by move to find the smallest distance, which leaves some longer mates unfound. The primary comparison is not affected by that, since a move is known not to be shortest once every shorter bound is refuted. A larger `--budget` resolves more of them.
 
@@ -157,6 +159,15 @@ The two mirrored positions are lines 47 and 55 of `tactical/mate_2_3_50.epd`. Th
 
 One part is not covered by a mutation. The prover builds a proof tree from any proved move, not a shortest one, which costs far less. A line of such a tree could in principle pass a position a third time. python-chess would then reject the tree and the run would give no verdict, which fails safe. It did not happen in the 2,342 proofs of these runs.
 
+A review of the first version found four gaps. Each is closed, three of them with a control that fails against that version:
+
+- A report of being mated was checked over every defence only. In `1k6/8/1K6/8/8/8/8/7R b - - 0 1`, `b8a8` returned with mate -2 passed, although `h1h8` then mates at once.
+- The rewritten protocol no longer had the lost positions of a significant net loss searched again at 10,000,000 nodes. That was not intended and the rule is back. This one is a gap in the text and has no control.
+- Rows searched at different node limits were compared without a word.
+- A cache kept the verdicts of an older `mate_moves.py`.
+
+The review also broke behaviour that no test covered, such as ignoring the game history of a row. Controls were added for those, and for the mark on a short mate whose proof is unresolved.
+
 While the tool was built, python-chess and the prover also agreed on 176 of 176 positions at the edge of the fifty-move rule at a bound of 4 moves, 18 of them mates. Those positions are not committed.
 
 ## What this cannot see
@@ -166,6 +177,7 @@ While the tool was built, python-chess and the prover also agreed on 176 of 176 
 - Above 3 moves a refutation is not checked by a second implementation.
 - A mate beyond the exploration bound counts as no mate proved.
 - A mate report is checked for the returned move and the announced distance, and its line for legality and draws. A truncated line is a diagnostic.
+- Cached verdicts are not checked again. A cache file is taken at its word when it names the same prover file, checker file and jar.
 - The runs are at one node budget on one host. No strength, time or speed claim follows from them.
 - The shortest distance stayed open in 42 (Classical) and 41 (Empyrean I) of 1,050 positions with develop. A larger budget would settle more of them.
 
@@ -180,10 +192,10 @@ While the tool was built, python-chess and the prover also agreed on 176 of 176 
 | `mutations.txt`, `mutate.py` | the disabled checks and the test that fails for each |
 | `evidence.zip` | the new rows (`develop.jsonl`, `noverify.jsonl`) and the prover's verdicts (`verdicts.jsonl`) |
 
-To repeat a comparison, unzip `evidence.zip` and run, with the reference jar built from `a417664c`:
+To repeat a comparison independently, unzip `evidence.zip` and run, with the reference jar built from `a417664c`:
 
 ```
-python tools/mate_moves.py develop.jsonl noverify.jsonl --reference-jar REFERENCE.jar --judge STOCKFISH --cache verdicts.jsonl
+python tools/mate_moves.py develop.jsonl noverify.jsonl --reference-jar REFERENCE.jar --judge STOCKFISH
 ```
 
-The verdict cache is read only for the same prover file and jar. A rebuilt jar has another hash, and the proofs are then done again. On this container with two threads, the first comparison took about ten minutes from an empty cache.
+`--cache verdicts.jsonl` reuses the stored verdicts and saves the proving. It checks no proof: a cached verdict is read as it stands. The cache is read only for the same prover file, `mate_moves.py` and jar, so a rebuilt jar or a changed checker does the proofs again. With two threads in the shared cloud container, the first comparison took between ten and twelve minutes from an empty cache.

@@ -25,6 +25,18 @@ rows: empty file | test_a_duplicated_row_and_a_stopped_run_are_refused
 rows: same set | test_a_missing_row_or_another_position_is_refused_and_the_order_of_the_rows_does_not_matter
 rows: same position | test_a_missing_row_or_another_position_is_refused_and_the_order_of_the_rows_does_not_matter
 rows: reference has a move | test_a_missing_move_blocks
+rows: same node limit | test_rows_searched_at_different_node_limits_are_refused_and_the_limit_is_printed
+rows: node limit printed | test_rows_searched_at_different_node_limits_are_refused_and_the_limit_is_printed
+rows: game history | test_the_game_of_a_row_reaches_the_report_check
+claim: shortest looked for beyond the label | test_a_label_that_is_too_low_does_not_limit_what_is_looked_for
+claim: move bound from the position | test_a_label_that_is_too_low_does_not_limit_what_is_looked_for
+distance: proofs of both sides | test_a_proof_of_the_candidates_move_establishes_the_shortest_distance
+cache: checker in the version | test_a_verdict_cached_by_another_prover_is_not_read
+cache: history in the key | test_a_cached_verdict_belongs_to_its_game_history
+exit: one evaluator is enough | test_one_undetermined_evaluator_is_enough_to_exit_unresolved
+list: short by the proved distance | test_a_short_mate_is_listed_by_the_proved_distance_not_the_label
+list: unresolved short mate marked | test_a_short_mate_whose_candidate_proof_is_only_unresolved_is_marked
+list: only unresolved short mate marked | test_a_short_mate_whose_candidate_proof_is_only_unresolved_is_marked
 rows: one name one position | test_one_name_for_two_positions_is_refused
 block: no move | test_a_missing_move_blocks
 block: illegal move | test_a_defect_of_the_reference_does_not_block_the_candidate
@@ -36,8 +48,12 @@ block: full line without mate | test_wrong_lines_are_told_from_truncated_ones
 block: mate 0 | test_mate_0_reported_in_a_position_that_is_not_checkmate_blocks
 claim: bound without a label | test_a_true_report_on_a_position_without_a_label_is_resolved
 block: false report | test_a_false_report_of_being_mated_blocks
-report: unresolved is not false | test_an_unresolved_mate_report_exits_unresolved_and_is_not_a_defect
-block: false mated report | test_a_false_report_of_being_mated_blocks
+report: unresolved is not false | test_a_report_of_being_mated_is_unresolved_while_the_returned_move_is
+report: returned move of a mated report | test_a_report_of_being_mated_is_unresolved_while_the_returned_move_is
+report: bound after the returned move | test_a_false_report_of_being_mated_blocks
+report: sooner mate after the move is false | test_a_report_of_being_mated_is_held_to_the_returned_move
+report: unresolved after the move | test_a_report_of_being_mated_is_unresolved_while_the_returned_move_is
+block: false mated report | test_a_report_of_being_mated_is_unresolved_while_the_returned_move_is
 distance: proof below refuted | test_a_proof_below_what_the_prover_refuted_for_the_position_is_refused
 distance: proofs of the moves | test_a_proof_below_what_the_prover_refuted_for_the_position_is_refused
 category: shortest needs proved distance | test_a_proved_move_is_shortest_longer_or_unresolved_by_the_proved_distance_of_the_position
@@ -57,10 +73,10 @@ judge: score from the mover | test_the_judge_is_given_the_position_after_the_mov
 judge: hash cleared each move | test_the_judge_is_given_the_position_after_the_move_and_a_cleared_hash_each_time
 exit: candidate finding | test_a_line_that_does_not_start_with_the_returned_move_blocks
 exit: undetermined | test_an_undetermined_primary_comparison_exits_unresolved
-exit: unresolved report | test_an_unresolved_mate_report_exits_unresolved_and_is_not_a_defect
+exit: unresolved report | test_a_report_of_being_mated_is_unresolved_while_the_returned_move_is
 exit: candidate jar refused | test_the_candidates_own_build_is_refused_as_the_prover
 exit: an error is no pass | test_the_candidates_own_build_is_refused_as_the_prover
-list: short mates | test_a_short_mate_that_the_candidate_no_longer_reports_or_solves_is_listed
+list: short mates | test_a_short_mate_is_listed_by_the_proved_distance_not_the_label
 list: short means three or less | test_a_short_mate_that_the_candidate_no_longer_reports_or_solves_is_listed
 list: wrong labels | test_the_shortest_distance_is_proved_and_a_wrong_label_is_named
 list: changed positions | test_every_changed_position_is_listed_and_the_others_are_not

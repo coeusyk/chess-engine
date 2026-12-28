@@ -1,3 +1,4 @@
+node limit of the rows: 1000000
 judge: Stockfish 17.1, sha256 7fecbc0b26454b62be5e3b237b58dc5666401b56e520aeb1b0bf8f53fa8f2ef3, 1000000 nodes, 1 thread, hash 16 MiB cleared for every move
   winning means a mate score or at least +200 centipawns: an engine's evaluation, no proof
 exploration bound for longer mates: the shortest distance plus 4 moves
