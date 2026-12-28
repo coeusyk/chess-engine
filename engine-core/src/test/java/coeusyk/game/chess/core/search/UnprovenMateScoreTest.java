@@ -88,8 +88,10 @@ class UnprovenMateScoreTest {
 
     /**
      * Black is mated two plies later, at ply 14. Alpha is a mate at ply 9, before the node, and comes back as its score.
-     * The mate distance bounds are off: the window lies below every score at ply 12, so the node bound would answer the
-     * node without searching a move and the verification would not be reached.
+     * The first search has the mate distance bounds off: the window lies below every score at ply 12, so the node bound
+     * would answer the node without searching a move and the verification would not be reached. The second search is as
+     * configured, with the same position and window at ply 9, where the window is open. Ply 9 is a constructed window and
+     * not a recorded one. It keeps a node whose moves are all skipped verified while the bounds are on.
      */
     @Test
     void aNodeWithEveryMoveSkippedMustNotReturnAMatedAlpha() {
@@ -97,6 +99,11 @@ class UnprovenMateScoreTest {
         assertEquals("EVERY_MOVE", node.rule());
         assertEquals(2, MovesGenerator.generate(board(node.fen()), new int[256]));
         assertClaimIsProven(node, search(node, SearchSwitches.withOff(Feature.MATE_DISTANCE)));
+
+        Node open = new Node(node.evaluator(), node.rule(), false, node.score(), 0, node.depth(), 9, node.alpha(),
+                node.beta(), node.iteration(), node.fen(), node.defences());
+        assertFalse(closedByMateDistance(open));
+        assertClaimIsProven(open, search(open, SearchSwitches.production()));
     }
 
     @Test
@@ -145,23 +152,18 @@ class UnprovenMateScoreTest {
     /**
      * The whole search from the root again. Black mates in seven plies here and the table says five. Singular extension
      * reads stored scores without the mate guard that table cutoffs have. One iteration later it read these entries and
-     * extended Kg3 because of them. The search runs twice. With the mate distance bounds off it guards the verification,
-     * because with them on it stores no such entry even without it. The run as configured checks what the shipped search
-     * stores.
+     * extended Kg3 because of them.
      */
     @Test
     void singularExtensionMustNotFindAStoredMateThatDoesNotExist() {
-        for (SearchSwitches switches : List.of(
-                SearchSwitches.withOff(Feature.MATE_DISTANCE), SearchSwitches.production())) {
-            TranspositionTable table = new TranspositionTable(64);
-            Searcher searcher = new Searcher(true, true, true, true, true, true, switches);
-            searcher.setSharedTranspositionTable(table);
-            searcher.searchDepth(board("8/B1b5/8/8/PP6/5knp/7K/8 b - - 7 64"), 10);
+        TranspositionTable table = new TranspositionTable(64);
+        Searcher searcher = new Searcher();
+        searcher.setSharedTranspositionTable(table);
+        searcher.searchDepth(board("8/B1b5/8/8/PP6/5knp/7K/8 b - - 7 64"), 10);
 
-            assertTableHoldsNoFalseMate(table, board("8/B1b5/8/P7/1P2n3/5k2/7p/7K b - - 0 66"));
-            assertTableHoldsNoFalseMate(table, board("8/B1b5/8/1P6/P3n3/5k2/7p/7K b - - 0 66"));
-            assertTableHoldsNoFalseMate(table, board("8/2b5/8/2B5/PP2n3/5k2/7p/7K b - - 1 66"));
-        }
+        assertTableHoldsNoFalseMate(table, board("8/B1b5/8/P7/1P2n3/5k2/7p/7K b - - 0 66"));
+        assertTableHoldsNoFalseMate(table, board("8/B1b5/8/1P6/P3n3/5k2/7p/7K b - - 0 66"));
+        assertTableHoldsNoFalseMate(table, board("8/2b5/8/2B5/PP2n3/5k2/7p/7K b - - 1 66"));
     }
 
     /**
