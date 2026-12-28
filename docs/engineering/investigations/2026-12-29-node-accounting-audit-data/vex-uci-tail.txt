@@ -1,0 +1,4 @@
+$ setoption name Hash value 16, position startpos, go nodes 300000
+info depth 11 seldepth 20 score cp 22 nodes 35420 nps 27780 time 1275 hashfull 29 pv e2e4 d7d5 e4d5 c7c6 d5c6 b8c6 d2d4 c6d4 c2c3 d4c6 d1d8 c6d8
+info depth 12 seldepth 19 score cp 29 nodes 72039 nps 36073 time 1997 hashfull 52 pv e2e4 d7d5 e4d5 c7c6 d5c6 b8c6 g1f3 e7e5 f1d3 g8f6 e1g1 c8e6
+bestmove e2e4 ponder d7d5

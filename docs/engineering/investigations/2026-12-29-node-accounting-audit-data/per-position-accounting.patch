@@ -1,0 +1,112 @@
+diff --git a/engine-uci/src/main/java/coeusyk/game/chess/uci/BenchRunner.java b/engine-uci/src/main/java/coeusyk/game/chess/uci/BenchRunner.java
+index 7b4833c4..6e445274 100644
+--- a/engine-uci/src/main/java/coeusyk/game/chess/uci/BenchRunner.java
++++ b/engine-uci/src/main/java/coeusyk/game/chess/uci/BenchRunner.java
+@@ -182,12 +182,14 @@ public class BenchRunner {
+ 
+     /**
+      * Same as above, with the opt-in node accounting summary ({@code --bench-node-accounting}): after the usual output,
+-     * one extra block of lines that sums the {@link NodeAccounting} counters over the suite. The per-position lines
+-     * and the totals above it are unchanged either way.
++     * one extra block of lines that sums the {@link NodeAccounting} counters over the suite, then one
++     * {@code Node-accounting-position} line per position. The per-position lines and the totals above the block are
++     * unchanged either way.
+      */
+     void run(int depth, Supplier<EvaluatorStrategy> evaluatorFactory, String evaluatorLabel,
+              boolean instrumentationEnabled, boolean reportSearchTiming, boolean reportNodeAccounting) {
+         NodeAccounting accounting = NodeAccounting.ZERO;
++        NodeAccounting[] perPosition = new NodeAccounting[BENCH_FENS.length];
+         long totalNodes = 0L;
+         long totalEvalNanos = 0L;
+         long totalAccumulatorNanos = 0L;
+@@ -240,7 +242,8 @@ public class BenchRunner {
+                 maxReachedDepth = Math.max(maxReachedDepth, result.depthReached());
+             }
+             if (reportNodeAccounting) {
+-                accounting = accounting.plus(searcher.nodeAccounting(result));
++                perPosition[i] = searcher.nodeAccounting(result);
++                accounting = accounting.plus(perPosition[i]);
+             }
+             totalNodes += result.nodesVisited();
+             totalEvalNanos += result.evalNanos();
+@@ -271,13 +274,13 @@ public class BenchRunner {
+                 (long) (totalNodes * 1_000_000_000.0 / Math.max(1L, searchNanos)));
+         }
+         if (reportNodeAccounting) {
+-            printNodeAccounting(accounting);
++            printNodeAccounting(accounting, perPosition);
+         }
+         System.out.flush();
+     }
+ 
+-    /** Counts only (search timing is not involved), one line per group, totals over the suite and all iterations. */
+-    private static void printNodeAccounting(NodeAccounting a) {
++    /** Counts only (search timing is not involved): totals over the suite and all iterations, then each position. */
++    private static void printNodeAccounting(NodeAccounting a, NodeAccounting[] perPosition) {
+         if (!Board.NODE_ACCOUNTING) {
+             System.out.println("Node-accounting: disabled (the counters run only with -Dvex.nodeAccounting=true set"
+                 + " before the first search class is used; --bench-node-accounting sets it)");
+@@ -303,6 +306,24 @@ public class BenchRunner {
+             (a.searchEdges() + a.qMakes()) / nodes, a.allSearchMakes() / nodes,
+             (a.allSearchMakes() + a.legalityMakes()) / nodes, a.rfpCuts() / nodes, a.abEntries() / nodes,
+             (a.nodesVisited() + a.quiescenceNodes()) / nodes);
++        for (int i = 0; i < perPosition.length; i++) {
++            printPositionAccounting(Integer.toString(i + 1), perPosition[i]);
++        }
++        printPositionAccounting("total", a);
++    }
++
++    /**
++     * {@code moves} is every move the search made on the board: root, main search, singularity and quiescence moves,
++     * without null moves and legality probes. Stockfish and chess22k count this kind of event as a node, so it, and
++     * not {@code nodes}, is the figure to set beside theirs. Search depths and trees still differ between engines.
++     */
++    private static void printPositionAccounting(String label, NodeAccounting a) {
++        long moves = a.rootMakes() + a.searchEdges() + a.qMakes();
++        System.out.printf(Locale.US,
++            "Node-accounting-position: %s | nodes=%d | moves=%d | null-makes=%d | legality-makes=%d | ab-entries=%d"
++                + " | qnodes=%d | moves/nodes=%.3f%n",
++            label, a.nodesVisited(), moves, a.nullMakes(), a.legalityMakes(), a.abEntries(), a.quiescenceNodes(),
++            (double) moves / Math.max(1L, a.nodesVisited()));
+     }
+ 
+     private Searcher newSearcher(Supplier<EvaluatorStrategy> evaluatorFactory, boolean instrumentationEnabled) {
+diff --git a/engine-uci/src/test/java/coeusyk/game/chess/uci/BenchRunnerTest.java b/engine-uci/src/test/java/coeusyk/game/chess/uci/BenchRunnerTest.java
+index abdde1d7..f1735aa8 100644
+--- a/engine-uci/src/test/java/coeusyk/game/chess/uci/BenchRunnerTest.java
++++ b/engine-uci/src/test/java/coeusyk/game/chess/uci/BenchRunnerTest.java
+@@ -102,6 +102,34 @@ class BenchRunnerTest {
+         assertTrue(withAccounting.contains("entry-residual=0 | q-residual=0 | call-residual=0"), withAccounting);
+     }
+ 
++    /** The per position accounting lines: one per position, consistent with the node lines and with the total line. */
++    @Test
++    void nodeAccountingPositionLinesAddUpToTheTotals() {
++        String output = captureStdout(() -> new BenchRunner().run(DEPTH, null, "Classical", false, false, true));
++
++        var row = Pattern.compile("(?m)^Node-accounting-position: (\\S+) \\| nodes=(\\d+) \\| moves=(\\d+)").matcher(output);
++        var nodeLine = Pattern.compile("\\s+nodes=(\\d+)\\s+");
++        var positions = positionLines(output);
++        long nodes = 0;
++        long moves = 0;
++        for (int i = 0; i < positions.size(); i++) {
++            assertTrue(row.find(), output);
++            assertEquals(Integer.toString(i + 1), row.group(1));
++            var bench = nodeLine.matcher(positions.get(i));
++            assertTrue(bench.find(), positions.get(i));
++            assertEquals(bench.group(1), row.group(2), "position " + (i + 1));
++            nodes += Long.parseLong(row.group(2));
++            moves += Long.parseLong(row.group(3));
++        }
++        assertTrue(row.find(), output);
++        assertEquals("total", row.group(1));
++        assertEquals(nodes, Long.parseLong(row.group(2)));
++        assertEquals(moves, Long.parseLong(row.group(3)));
++        assertEquals(nodes, totalNodes(output));
++        assertTrue(moves > 0, output);
++        assertFalse(row.find(), "one line per position and one total");
++    }
++
+     private static java.util.List<String> positionLines(String benchOutput) {
+         return benchOutput.lines().filter(line -> line.matches("\\s+\\d+/\\d+\\s+nodes=.*")).toList();
+     }

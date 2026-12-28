@@ -1,0 +1,42 @@
+info string NNUE network loaded: vex-own-1
+info string NNUE network sha256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748 (bundled)
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator NNUE (vex-own-1) | instrumentation off
+   1/31  nodes=207564        depth=13
+   2/31  nodes=287852        depth=13
+   3/31  nodes=10068         depth=13
+   4/31  nodes=232732        depth=13
+   5/31  nodes=76822         depth=13
+   6/31  nodes=228520        depth=13
+   7/31  nodes=74812         depth=13
+   8/31  nodes=89380         depth=13
+   9/31  nodes=129941        depth=13
+  10/31  nodes=83308         depth=13
+  11/31  nodes=254512        depth=13
+  12/31  nodes=130500        depth=13
+  13/31  nodes=9751          depth=13
+  14/31  nodes=48630         depth=13
+  15/31  nodes=278656        depth=13
+  16/31  nodes=123771        depth=13
+  17/31  nodes=165428        depth=13
+  18/31  nodes=147711        depth=13
+  19/31  nodes=216030        depth=13
+  20/31  nodes=63039         depth=13
+  21/31  nodes=55981         depth=13
+  22/31  nodes=177098        depth=13
+  23/31  nodes=102225        depth=13
+  24/31  nodes=113495        depth=13
+  25/31  nodes=37284         depth=13
+  26/31  nodes=34928         depth=13
+  27/31  nodes=30218         depth=13
+  28/31  nodes=34549         depth=13
+  29/31  nodes=44673         depth=13
+  30/31  nodes=276743        depth=13
+  31/31  nodes=244065        depth=13
+
+Nodes searched: 4010286
+Time  : 19608 ms
+NPS   : 204522
+Eval time: 0.0% | Accumulator-update time: 0.0% | PV evals: 20450 | Cut evals: 7132904
+Node-accounting: nodes=4010286 | qnodes=5023856 | ab-entries=11028434 | root-makes=15251 | ab-makes=10575201 | singular-makes=91092 | null-makes=307042 | q-makes=1776993 | legality-makes=338279 | root-re-searches=183 | re-searches=39665
+Node-accounting-exits: draw-or-boundary=8675 | horizon-to-q=3245286 | tt-cuts=621119 | syzygy=0 | rfp=3004422 | razor-q-calls=1577 | razor-returns=1577 | null-cuts=137069 | abort=0 | entry-residual=0 | q-residual=0 | call-residual=0
+Node-accounting-ratios: (ab-makes+singular+q-makes)/nodes=3.103 | (root+ab+singular+null+q makes)/nodes=3.183 | (all makes+legality-makes)/nodes=3.268 | rfp/nodes=0.749 | ab-entries/nodes=2.750 | (nodes+qnodes)/nodes=2.253
