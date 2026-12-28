@@ -31,12 +31,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The answer after a fail high: when the first line's iteration is cut and a root move failed high in an earlier pass of
  * that depth and was not searched to the end again, that move is played. Every case is a node budget cut of a position
  * from the study in docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md, so the fail high is the
- * search's own. The moves and budgets come from the study's logs, not from this code.
+ * search's own. The moves and budgets come from the study's logs, not from this code, except for the recaptured cuts
+ * described below.
  *
  * <p>Every budget cut is pinned to the shape of the tree. Late quiet pruning on the static value (#588) changed that
- * shape, so eight cuts no longer showed their case. At two of the eight nothing failed high any more, which the test of
- * one of them did not notice. They were recaptured on develop a417664c with a temporary root logger in a copy of that
- * develop, which does not have the rule, and each keeps the case it tests. The reason stands with each.
+ * shape, so eight cuts no longer showed their case. At three of the eight nothing failed high any more. The test of one
+ * of the three still passed, and another stood behind a failing cut in its test, so no failure came from it. The eight
+ * were recaptured: their budgets and moves come from a temporary root logger in a copy of develop a417664c, which does
+ * not have the rule. Each keeps the case it tests, and the reason stands with each.
  */
 class FailHighAnswerTest {
 
@@ -59,11 +61,11 @@ class FailHighAnswerTest {
     private static final Cut DEPTH_TEN = new Cut(false, "8/8/4kp1p/6p1/6P1/4K1P1/8/8 b - - 0 94", 33_000, "e6d5", "e6e5");
     // Recaptured after #588: same position and budget, another move fails high.
     private static final Cut DEPTH_NINE_NNUE = new Cut(true, "8/2B2K2/8/p5kp/Pb6/7P/8/8 w - - 4 74", 15_000, "c7d8", "c7b6");
-    private static final Cut FAIL_LOW_PASS_NOT_THERE_YET = new Cut(false,
+    private static final Cut LATER_PASS_NOT_THERE_YET = new Cut(false,
             "8/p7/Pk2bp2/2p5/4p1p1/2K1P1Pp/4BP1P/8 b - - 1 45", 870, "e6c8", "f6f5");
 
     private static final List<Cut> STANDING = List.of(PLAIN_CLASSICAL, PLAIN_NNUE, OVER_AN_EXACT_THIRD_CLASSICAL,
-            OVER_AN_EXACT_THIRD_NNUE, DEPTH_TEN, DEPTH_NINE_NNUE, FAIL_LOW_PASS_NOT_THERE_YET);
+            OVER_AN_EXACT_THIRD_NNUE, DEPTH_TEN, DEPTH_NINE_NNUE, LATER_PASS_NOT_THERE_YET);
 
     @Test
     void theMoveThatFailedHighIsPlayedAndReportedAsALowerBound() {
@@ -85,8 +87,8 @@ class FailHighAnswerTest {
     }
 
     @Test
-    void aFailLowPassThatHasNotReachedTheMoveLeavesItStanding() {
-        assertFailHighAnswer(FAIL_LOW_PASS_NOT_THERE_YET);
+    void aLaterPassThatHasNotReachedTheMoveLeavesItStanding() {
+        assertFailHighAnswer(LATER_PASS_NOT_THERE_YET);
     }
 
     /** The same kind of cut, later: a later pass has searched the move to the end again without it failing high. */
