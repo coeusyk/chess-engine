@@ -24,8 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The tests that require the ordering fail on a417664c, which answers with the first generated move: the two table move
  * tests, the ordered capture through each of its three stops (hard stop, expired clock, node budget), searchmoves over
  * the ordered capture, the table move that is not legal here and the two cuts inside the first root move. The rest are
- * guards for behaviour that must not change: a terminal root, searchmoves against an excluded table move, move ordering
- * switched off, a reused Searcher and a later search.
+ * guards: a terminal root, searchmoves against an excluded table move, move ordering switched off, a reused Searcher
+ * and a later search keep what a417664c did, and a quiet first move is still the answer after the quiet history it
+ * filled would rank other moves ahead of it.
  */
 class UnscoredRootFallbackTest {
 
@@ -202,6 +203,8 @@ class UnscoredRootFallbackTest {
         private long polls;
         private long firstChildPoll;
         private long childKey;
+        /** First poll back at the root after the first root move, or 0 while that move is still being searched. */
+        private long backAtRootPoll;
 
         private Watch(Board board, long stopAt) {
             this.board = board;
@@ -215,6 +218,8 @@ class UnscoredRootFallbackTest {
             if (firstChildPoll == 0 && board.getZobristHash() != rootKey) {
                 firstChildPoll = polls;
                 childKey = board.getZobristHash();
+            } else if (firstChildPoll != 0 && backAtRootPoll == 0 && board.getZobristHash() == rootKey) {
+                backAtRootPoll = polls;
             }
             return polls >= stopAt;
         }
@@ -255,8 +260,29 @@ class UnscoredRootFallbackTest {
 
     @Test
     void aCutInsideTheFirstRootMoveOfADeeperFirstIterationDoesTheSame() {
-        // A Lazy SMP helper starts deeper, so quiet history has changed by the time the stop comes.
+        // A Lazy SMP helper starts deeper. The first move here is a capture, whose place does not depend on quiet
+        // history; the next test has a quiet first move.
         assertACutInsideTheFirstRootMoveAnswersWithThatMove(5, 200);
+    }
+
+    @Test
+    void theMoveBeingSearchedStaysTheAnswerWhenQuietHistoryWouldNowRankAnotherFirst() {
+        // From the start position at depth 5 the first root move is quiet, and by the middle of its search the quiet
+        // history it has filled ranks other moves ahead of it, so ordering again after the stop would answer one of
+        // those. It is also the first generated move, so the helper above, which asks for a different one, does not
+        // fit here.
+        Board board = new Board();
+        Watch uncut = new Watch(board, Long.MAX_VALUE);
+        new Searcher().iterativeDeepening(board, 5, 5, NEVER, uncut, null);
+        assertEquals("a2a3", uncut.firstSearched());
+        assertTrue(uncut.backAtRootPoll > uncut.firstChildPoll);
+
+        Watch cut = new Watch(board, (uncut.firstChildPoll + uncut.backAtRootPoll) / 2);
+        SearchResult result = new Searcher().iterativeDeepening(board, 5, 5, NEVER, cut, null);
+
+        assertEquals(0, result.depthReached());
+        assertEquals(cut.stopAt, cut.polls, "the stop must end the search at once, inside the first root move");
+        assertEquals("a2a3", name(result.bestMove()));
     }
 
     @Test
