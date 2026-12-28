@@ -20,6 +20,7 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
@@ -413,28 +414,19 @@ class UnprovenMateScoreTest {
 
     /**
      * The search is stopped at every node in turn, so also inside the verification. The unproven score must not be stored.
-     * The sample is every eighth recorded false claim, starting at the first. The count of 50 belongs to that sample with
-     * the mate distance bounds off: another first node gives another count. The assertion on the correction history is a
-     * statement about this sample too, because below some other recorded nodes the search learns a mate before the stop.
-     * The same sample is also searched as configured, where fewer stops fall inside a verification.
+     * The sample is every eighth recorded false claim, starting at the first, and the count of 50 belongs to it. It runs
+     * with the mate distance bounds off, which leaves the tree the sample and the count were set on. The two tests below
+     * stop every recorded node, as configured and with the bounds off.
      */
     @Test
     void anInterruptedVerificationStoresNothingAndRestoresTheState() {
-        int interrupted = stopsInsideAVerification(SearchSwitches.withOff(Feature.MATE_DISTANCE), "bounds off");
-        assertTrue(interrupted >= 50, "only " + interrupted + " searches were stopped inside a verification");
-        assertTrue(stopsInsideAVerification(SearchSwitches.production(), "as configured") > 0,
-                "no search as configured was stopped inside a verification");
-    }
-
-    /** Stops the search of every sampled node at each of its entries in turn and checks what the stopped search left. */
-    private static int stopsInsideAVerification(SearchSwitches switches, String run) {
         List<Node> nodes = nodes(n -> !n.proven());
         int interrupted = 0;
         for (int i = 0; i < nodes.size(); i += 8) {
             Node node = nodes.get(i);
             for (int stopAt = 1; ; stopAt++) {
                 TranspositionTable table = new TranspositionTable(1);
-                Searcher searcher = searcher(node, switches);
+                Searcher searcher = searcher(node, SearchSwitches.withOff(Feature.MATE_DISTANCE));
                 searcher.setSharedTranspositionTable(table);
                 EvaluatorStrategy evaluator = evaluator(node);
                 searcher.setEvaluatorStrategy(evaluator);
@@ -446,21 +438,64 @@ class UnprovenMateScoreTest {
                 int[] entriesLeft = {stopAt};
                 alphaBeta(searcher, board, node, () -> --entriesLeft[0] < 0);
 
-                String where = node.fen() + " stopped at entry " + stopAt + ", " + run;
-                assertEquals(node.fen(), board.toFen(), where);
-                assertEquals(key, board.getZobristHash(), where);
-                assertEquals(before, evaluator.evaluate(board), where);
+                assertEquals(node.fen(), board.toFen());
+                assertEquals(key, board.getZobristHash());
+                assertEquals(before, evaluator.evaluate(board), node.fen());
                 if (entriesLeft[0] >= 0) {
                     break; // the search ended before the stop
                 }
                 if (searcher.mateVerificationsForTesting() > 0) {
                     interrupted++;
                 }
-                assertEquals(TranspositionTable.MISS, table.probeData(key), where);
-                assertEquals(0, lowestCorrection(searcher, board), where);
+                assertEquals(TranspositionTable.MISS, table.probeData(key), node.fen() + " stopped at entry " + stopAt);
+                assertEquals(0, lowestCorrection(searcher, board), node.fen() + " stopped at entry " + stopAt);
             }
         }
-        return interrupted;
+        assertTrue(interrupted >= 50, "only " + interrupted + " searches were stopped inside a verification");
+    }
+
+    /**
+     * Every recorded false claim as configured, stopped at each of its node entries in turn. {@link #stopsOnEveryRecordedNode}
+     * says what holds at every stop. The figures here say what the stops reached. They are node counts, so a change of the
+     * search tree moves them.
+     *
+     * <p>Two of the nodes are never stopped inside a verification of their own, because they run none. The mate distance
+     * closes the first, which has one entry. Under the second a node further down searches its skipped moves and takes its
+     * claim back, so the recorded node has no mated claim left to check. Its two stops inside that verification below are
+     * counted apart.
+     */
+    @Test
+    void aStopAtAnyEntryOfAnyRecordedNodeLeavesNothingBehind() {
+        Reached reached = stopsOnEveryRecordedNode(SearchSwitches.production(), false);
+
+        assertEquals(List.of(closedNode().fen() + ", entries 1, verifications 0",
+                        CLAIM_TAKEN_BACK_BELOW + ", entries 7, verifications 1"), reached.neverInsideItsOwn,
+                "nodes never stopped inside their own verification");
+        assertEquals(5225, reached.stops, "stops, one at every entry");
+        assertEquals(1743, reached.insideItsOwn, "stops inside the recorded node's own verification");
+        assertEquals(2, reached.insideOneBelow, "stops inside a verification further down only");
+        // At this node a node below had finished and lowered a correction history entry before the stop. At every other
+        // node the history of the side to move holds no negative entry at any stop, which is what the test above asks for.
+        assertEquals(List.of("6k1/6P1/4KP1R/8/8/4P2p/6r1/8 b - - 0 62"), reached.learnedBeforeAStop,
+                "nodes where something was learned before a stop");
+    }
+
+    /**
+     * The same with the mate distance bounds off, at every entry inside a verification. The node that is closed as
+     * configured is searched here, and it is the one recorded node that starts its verification with no move searched.
+     */
+    @Test
+    void aStopInsideAnyVerificationLeavesNothingBehindWithTheMateDistanceBoundsOff() {
+        Reached reached = stopsOnEveryRecordedNode(SearchSwitches.withOff(Feature.MATE_DISTANCE), true);
+
+        assertEquals(List.of(CLAIM_TAKEN_BACK_BELOW + ", entries 7, verifications 1"), reached.neverInsideItsOwn,
+                "nodes never stopped inside their own verification");
+        assertEquals(2687, reached.stops, "stops, one at every entry inside a verification");
+        assertEquals(2685, reached.insideItsOwn, "stops inside the recorded node's own verification");
+        assertEquals(2, reached.insideOneBelow, "stops inside a verification further down only");
+        assertEquals(List.of(closedNode().fen(), "6k1/6P1/4KP1R/8/8/4P2p/6r1/8 b - - 0 62",
+                        "8/7k/3P2p1/r6p/1r5P/6p1/R4bP1/7K w - - 0 46"), reached.learnedBeforeAStop,
+                "nodes where something was learned before a stop");
     }
 
     /** Budgets that end the search before, inside and after the verifications of the position with the false announcement. */
@@ -511,6 +546,282 @@ class UnprovenMateScoreTest {
             field.setAccessible(true);
             int side = board.toFen().split(" ")[1].equals("w") ? 0 : 1;
             return java.util.Arrays.stream(((int[][]) field.get(searcher))[side]).min().orElseThrow();
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    // ---- Stopping a search, with the searcher watched ----
+
+    private static final String CLAIM_TAKEN_BACK_BELOW = "3q4/6pk/6p1/p2B4/2P3P1/3p3K/P6Q/R7 b - - 0 25";
+
+    /** What the stops of {@link #stopsOnEveryRecordedNode} reached. */
+    private static final class Reached {
+        int stops;
+        int insideItsOwn;
+        int insideOneBelow;
+        final List<String> neverInsideItsOwn = new ArrayList<>();
+        final List<String> learnedBeforeAStop = new ArrayList<>();
+    }
+
+    /**
+     * Stops the search of every recorded false claim at its node entries, one stop to a search: at each entry in turn, or
+     * only at those inside a verification. At every stop:
+     * <ul>
+     * <li>no further node is entered and no further move is made;</li>
+     * <li>from the entry that sees the stop until the call returns nothing is stored in the table, and the correction
+     * history, the quiet history and the killers do not change;</li>
+     * <li>the recorded node has no table entry;</li>
+     * <li>the board and its key are as before, every move was taken back in the evaluator, and it gives the same value.</li>
+     * </ul>
+     * One uninterrupted search of the node comes first and lists the entries. It checks that no node stores or learns
+     * anything between two of its own moves, and the change to the skipped moves lies between two moves. A stopped search
+     * runs as this one does up to the stop, so a node that is stopped while it searches has stored and learned nothing.
+     */
+    private static Reached stopsOnEveryRecordedNode(SearchSwitches switches, boolean onlyInsideAVerification) {
+        Reached reached = new Reached();
+        for (Node node : nodes(n -> !n.proven())) {
+            int[] plainEntries = {0};
+            int score = alphaBeta(searcher(node, switches), board(node.fen()), node, () -> {
+                plainEntries[0]++;
+                return false;
+            });
+            Watch whole = new Watch(node, switches);
+            whole.checkBetweenMoves = true;
+            List<Integer> stopAfter = new ArrayList<>();
+            int[] entries = {0};
+            assertEquals(score, alphaBeta(whole.searcher, board(node.fen()), node, () -> {
+                whole.entered();
+                if (!onlyInsideAVerification || whole.insideItsOwn() || whole.insideOneBelow()) {
+                    stopAfter.add(entries[0]);
+                }
+                entries[0]++;
+                return false;
+            }), "the watched search is another search: " + node.fen());
+            assertEquals(plainEntries[0], entries[0], "the watched search is another search: " + node.fen());
+
+            int insideItsOwn = 0;
+            for (int passed : stopAfter) {
+                Watch watch = new Watch(node, switches);
+                Board board = board(node.fen());
+                long key = board.getZobristHash();
+                int value = watch.evaluator.evaluate(board);
+                Stop stop = new Stop(watch, passed);
+                alphaBeta(watch.searcher, board, node, stop);
+                String where = node.fen() + " stopped after " + passed + " entries";
+
+                assertTrue(stop.atStop != null, "the search ended before the stop: " + where);
+                assertEquals(node.fen(), board.toFen(), "the board is not restored: " + where);
+                assertEquals(key, board.getZobristHash(), "the key is not restored: " + where);
+                assertEquals(0, watch.height, "a move was not taken back in the evaluator: " + where);
+                assertEquals(value, watch.evaluator.evaluate(board), "the evaluator gives another value: " + where);
+                assertEquals(0, stop.entriesAfter, "a node was entered after the stop: " + where);
+                assertEquals(stop.movesMade, watch.movesMade, "a move was made after the stop: " + where);
+                watch.assertNothingLearnedSince(stop.atStop, "after the stop: " + where);
+                assertEquals(TranspositionTable.MISS, watch.table.probeData(key), "the node has a table entry: " + where);
+
+                reached.stops++;
+                if (stop.insideItsOwn) {
+                    insideItsOwn++;
+                } else if (stop.insideOneBelow) {
+                    reached.insideOneBelow++;
+                }
+                int side = node.fen().split(" ")[1].equals("w") ? 0 : 1;
+                if (Arrays.stream(stop.atStop.correction()[side]).anyMatch(entry -> entry < 0)
+                        && !reached.learnedBeforeAStop.contains(node.fen())) {
+                    reached.learnedBeforeAStop.add(node.fen());
+                }
+            }
+            reached.insideItsOwn += insideItsOwn;
+            if (insideItsOwn == 0) {
+                reached.neverInsideItsOwn.add(node.fen() + ", entries " + entries[0] + ", verifications "
+                        + whole.searcher.mateVerificationsForTesting());
+            }
+        }
+        return reached;
+    }
+
+    /** What a search leaves for the nodes after it. */
+    private record Learned(long tableStores, int[][] correction, int[][] quiet, int[][] killers) {
+    }
+
+    /**
+     * Stands where the searcher keeps its evaluator and passes every call on, so it sees each move that is made and taken
+     * back. It takes the field directly: {@code setEvaluatorStrategy} would switch razoring on for the network.
+     *
+     * <p>A node raises the verification count between two of its own moves when it turns to its skipped moves. A count that
+     * differs, at a move, from the one seen when the search last came back to that height therefore says that the node
+     * making the move is in its verification.
+     */
+    private static final class Watch implements EvaluatorStrategy {
+        final Searcher searcher;
+        final EvaluatorStrategy evaluator;
+        final TranspositionTable table = new TranspositionTable(1, true);
+        private final QuietHistory history = new QuietHistory();
+        private final long[] verificationsSeen = new long[2 * Searcher.MAX_PLY];
+        private final boolean[] verifying = new boolean[2 * Searcher.MAX_PLY];
+        private final Learned[] atReturn = new Learned[2 * Searcher.MAX_PLY];
+        boolean checkBetweenMoves;
+        int height;
+        int movesMade;
+        private long tableStores;
+
+        Watch(Node node, SearchSwitches switches) {
+            searcher = searcher(node, switches);
+            searcher.setSharedTranspositionTable(table);
+            searcher.setQuietHistory(history);
+            evaluator = (EvaluatorStrategy) read(searcher, "evaluator");
+            try {
+                Field field = Searcher.class.getDeclaredField("evaluator");
+                field.setAccessible(true);
+                field.set(searcher, this);
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+            countStores();
+        }
+
+        private void countStores() {
+            table.beginHelperDiagnostics(0, 0, table.diagnosticSnapshot(), () -> false);
+        }
+
+        Learned learned() {
+            tableStores += table.endHelperDiagnostics().writes();
+            countStores();
+            return new Learned(tableStores, copy((int[][]) read(searcher, "correctionHistory")), copy(history.table()),
+                    copy((int[][]) read(searcher, "killerMoves")));
+        }
+
+        void assertNothingLearnedSince(Learned then, String where) {
+            Learned now = learned();
+            assertEquals(then.tableStores(), now.tableStores(), "table stores " + where);
+            assertTrue(Arrays.deepEquals(then.correction(), now.correction()), "correction history " + where);
+            assertTrue(Arrays.deepEquals(then.quiet(), now.quiet()), "quiet history " + where);
+            assertTrue(Arrays.deepEquals(then.killers(), now.killers()), "killer moves " + where);
+        }
+
+        /** True while the recorded node itself searches its skipped moves. */
+        boolean insideItsOwn() {
+            return height > 0 && verifying[0];
+        }
+
+        /** True while a node further down, still on the way to the node entered now, searches its skipped moves. */
+        boolean insideOneBelow() {
+            for (int h = 1; h < height; h++) {
+                if (verifying[h]) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** Called as each node is entered, which is where the search asks whether to stop. */
+        void entered() {
+            verifying[height] = false;
+            cameBack();
+        }
+
+        private void cameBack() {
+            verificationsSeen[height] = searcher.mateVerificationsForTesting();
+            if (checkBetweenMoves) {
+                atReturn[height] = learned();
+            }
+        }
+
+        private void makes() {
+            if (checkBetweenMoves) {
+                assertNothingLearnedSince(atReturn[height], "between two moves of a node " + height + " moves down");
+            }
+            if (searcher.mateVerificationsForTesting() != verificationsSeen[height]) {
+                verifying[height] = true;
+            }
+            height++;
+            movesMade++;
+        }
+
+        private void takesBack() {
+            height--;
+            cameBack();
+        }
+
+        @Override
+        public int evaluate(Board board) {
+            return evaluator.evaluate(board);
+        }
+
+        @Override
+        public void reset(Board board) {
+            evaluator.reset(board);
+        }
+
+        @Override
+        public void onMake(Board board, int move, int capturedPiece) {
+            makes();
+            evaluator.onMake(board, move, capturedPiece);
+        }
+
+        @Override
+        public void onUnmake() {
+            takesBack();
+            evaluator.onUnmake();
+        }
+
+        @Override
+        public void onMakeNull() {
+            makes();
+            evaluator.onMakeNull();
+        }
+
+        @Override
+        public void onUnmakeNull() {
+            takesBack();
+            evaluator.onUnmakeNull();
+        }
+    }
+
+    /** Lets {@code passed} node entries pass and stops the search from the next one on. */
+    private static final class Stop implements BooleanSupplier {
+        private final Watch watch;
+        private int entriesLeft;
+        /** Null while the search has not been stopped. */
+        Learned atStop;
+        int movesMade;
+        int entriesAfter;
+        boolean insideItsOwn;
+        boolean insideOneBelow;
+
+        Stop(Watch watch, int passed) {
+            this.watch = watch;
+            this.entriesLeft = passed;
+        }
+
+        @Override
+        public boolean getAsBoolean() {
+            if (atStop != null) {
+                entriesAfter++;
+                return true;
+            }
+            watch.entered();
+            if (--entriesLeft >= 0) {
+                return false;
+            }
+            atStop = watch.learned();
+            movesMade = watch.movesMade;
+            insideItsOwn = watch.insideItsOwn();
+            insideOneBelow = watch.insideOneBelow();
+            return true;
+        }
+    }
+
+    private static int[][] copy(int[][] rows) {
+        return Arrays.stream(rows).map(int[]::clone).toArray(int[][]::new);
+    }
+
+    private static Object read(Searcher searcher, String name) {
+        try {
+            Field field = Searcher.class.getDeclaredField(name);
+            field.setAccessible(true);
+            return field.get(searcher);
         } catch (ReflectiveOperationException e) {
             throw new AssertionError(e);
         }
