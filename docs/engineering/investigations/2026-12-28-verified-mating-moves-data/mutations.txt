@@ -46,7 +46,7 @@ block: line goes on after a draw | test_wrong_lines_are_told_from_truncated_ones
 block: illegal move in line | test_wrong_lines_are_told_from_truncated_ones
 block: line length at mate | test_wrong_lines_are_told_from_truncated_ones
 block: full line without mate | test_wrong_lines_are_told_from_truncated_ones
-block: mate 0 | test_mate_0_reported_in_a_position_that_is_not_checkmate_blocks
+block: mate 0 | test_mate_0_and_being_mated_are_two_defects
 claim: bound without a label | test_a_true_report_on_a_position_without_a_label_is_resolved
 block: false report | test_a_false_report_on_the_same_position_with_the_other_evaluator_is_new
 report: unresolved is not false | test_a_false_report_says_whether_the_reference_makes_it_too_and_blocks_either_way
@@ -75,12 +75,16 @@ judge: centipawn threshold | test_a_winning_move_without_a_mate_is_judged_and_wi
 judge: sign of a mate score | test_the_winning_threshold_and_what_another_one_changes
 judge: score from the mover | test_the_judge_is_given_the_position_after_the_move_and_a_cleared_hash_each_time
 judge: hash cleared each move | test_the_judge_is_given_the_position_after_the_move_and_a_cleared_hash_each_time
+prover: proof right above the refuted bound | test_an_answer_that_contradicts_itself_or_the_bound_is_rejected
+prover: refuted within the bound | test_an_answer_that_contradicts_itself_or_the_bound_is_rejected
 origin: inherited needs the same direction | test_a_false_report_says_whether_the_reference_makes_it_too_and_blocks_either_way
+origin: mate 0 is a direction of its own | test_mate_0_and_being_mated_are_two_defects
+origin: no move is a kind of its own | test_no_move_is_not_inherited_from_an_illegal_move
 origin: inherited needs the same row | test_a_false_report_on_the_same_position_with_the_other_evaluator_is_new
-origin: inherited needs the same kind of finding | test_a_wrong_line_of_the_reference_does_not_make_a_false_report_inherited
+origin: inherited needs the same kind of finding | test_mate_0_and_being_mated_are_two_defects
 origin: inherited is told from new | test_a_false_report_on_the_same_position_with_the_other_evaluator_is_new
 origin: unresolved is not new | test_a_false_report_says_whether_the_reference_makes_it_too_and_blocks_either_way
-origin: a true report is not inherited | test_a_false_report_says_whether_the_reference_makes_it_too_and_blocks_either_way
+origin: a true report is not inherited | test_a_defect_of_the_reference_does_not_block_the_candidate
 origin: an inherited finding blocks | test_a_false_report_says_whether_the_reference_makes_it_too_and_blocks_either_way
 origin: printed with the finding | test_a_false_report_says_whether_the_reference_makes_it_too_and_blocks_either_way
 exit: candidate finding | test_a_false_report_says_whether_the_reference_makes_it_too_and_blocks_either_way
