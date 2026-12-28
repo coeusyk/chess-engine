@@ -719,3 +719,25 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 - Completed depth in the independent check, 10+0 without lag, counting unforced answers without any completed depth. With 6 games at a time and clocks of 40 to 600 ms the branch had 30 (Classical) and 38 (Empyrean I), develop 0 and 1. With 2 games at a time the branch (Empyrean I) had 0 of 5,998 answers. Below 40 ms develop had 241 and 190, the branch 1 and 51.
 - Every limit of the new rule against the old one written out in the test, over a grid of clocks, move numbers, overheads and increments from 50 ms: no difference.
 - Production bench, 31 positions, depth 13: identical node counts with both evaluators (4,387,839 and 4,660,948). The time to depth gate was not run: a fixed depth search does not call the changed code.
+
+### [2026-12-28] What a move is charged: archived evidence and a proposed measurement (#601)
+
+**Built:** nothing in the engine. The study of the clock limits has a section "The cost of a move" with an analysis of the two screens of #495 (`screen_charges.py`), a driver for a native timing run (`overhead_driver.py`), its positions and the thresholds of its decision rule. The run has not been made.
+
+**Decisions Made:**
+
+- **Measure before tuning.** The owner decided that a further change of the clock formula needs evidence about what a move really costs. No formula and no criterion of #601 is touched.
+- **The driver plays no game.** It sends recorded positions with a history, first at fixed clocks and then along falling clocks, and applies no engine move. Criterion 3 itself is judged by the measurement of #601, in which the engine plays its own moves, and its script is not in the repository.
+- **No Cute Chess run.** The verdict rests on a driver's charge, as the measurement of #601 does. A control level at a 100 ms hard limit is compared with what the archived screens show of Cute Chess.
+- **The engine's diagnostic line is read** (`-Dvex.time.diagnostics=true`), so the completed depth and the limits are the engine's own. The line is inside the charge, which counts against #603.
+- **The outcomes and their thresholds are fixed before any native number**, in `verdict()` of the driver and in `thresholds.txt`.
+
+**Broke / Fixed:**
+
+- A first rebuild of the screen clocks started them at 5,000 ms and had 330 moves charged more than the clock held. Cute Chess 1.5.1 starts a clock at base plus increment, 5,050 ms. With that no move is.
+- A first bound for "no rule can" took only the cost beyond a 100 ms limit and could not answer "no" however much a short search cost. The bound now charges a move at a short limit at least what a 1 ms move was charged. With equal costs it agrees with `frontier.reach` at both controls for costs of 0 to 13 ms.
+
+**Measurements:**
+
+- Archived native runs (Cute Chess 1.5.1, 5+0.05, six games at a time): 3,620 of 32,565 moves at a 100 ms hard limit were charged 100 ms or more, none above 105 ms. None of 12,151 moves below 160 ms of clock was charged 100 ms or more. At limits of 22 to 65 ms late in a game the estimate of the charge beyond the limit is 2.8 and 2.9 ms and too low by an unknown amount of up to about 19 ms. None of 358,616 searched moves lacks a score.
+- The driver was run with a stub engine and once with the packaged jar on a Linux cloud container, as a check that it works. No time from that run is recorded. In a replay of one recorded game the limits the engine reported matched the model of #603 in all 281 searched moves.
