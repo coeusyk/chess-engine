@@ -145,19 +145,23 @@ class UnprovenMateScoreTest {
     /**
      * The whole search from the root again. Black mates in seven plies here and the table says five. Singular extension
      * reads stored scores without the mate guard that table cutoffs have. One iteration later it read these entries and
-     * extended Kg3 because of them. The mate distance bounds are off: with them the search stores no such entry even
-     * without the verification.
+     * extended Kg3 because of them. The search runs twice. With the mate distance bounds off it guards the verification,
+     * because with them on it stores no such entry even without it. The run as configured checks what the shipped search
+     * stores.
      */
     @Test
     void singularExtensionMustNotFindAStoredMateThatDoesNotExist() {
-        TranspositionTable table = new TranspositionTable(64);
-        Searcher searcher = new Searcher(true, true, true, true, true, true, SearchSwitches.withOff(Feature.MATE_DISTANCE));
-        searcher.setSharedTranspositionTable(table);
-        searcher.searchDepth(board("8/B1b5/8/8/PP6/5knp/7K/8 b - - 7 64"), 10);
+        for (SearchSwitches switches : List.of(
+                SearchSwitches.withOff(Feature.MATE_DISTANCE), SearchSwitches.production())) {
+            TranspositionTable table = new TranspositionTable(64);
+            Searcher searcher = new Searcher(true, true, true, true, true, true, switches);
+            searcher.setSharedTranspositionTable(table);
+            searcher.searchDepth(board("8/B1b5/8/8/PP6/5knp/7K/8 b - - 7 64"), 10);
 
-        assertTableHoldsNoFalseMate(table, board("8/B1b5/8/P7/1P2n3/5k2/7p/7K b - - 0 66"));
-        assertTableHoldsNoFalseMate(table, board("8/B1b5/8/1P6/P3n3/5k2/7p/7K b - - 0 66"));
-        assertTableHoldsNoFalseMate(table, board("8/2b5/8/2B5/PP2n3/5k2/7p/7K b - - 1 66"));
+            assertTableHoldsNoFalseMate(table, board("8/B1b5/8/P7/1P2n3/5k2/7p/7K b - - 0 66"));
+            assertTableHoldsNoFalseMate(table, board("8/B1b5/8/1P6/P3n3/5k2/7p/7K b - - 0 66"));
+            assertTableHoldsNoFalseMate(table, board("8/2b5/8/2B5/PP2n3/5k2/7p/7K b - - 1 66"));
+        }
     }
 
     /**
@@ -208,8 +212,10 @@ class UnprovenMateScoreTest {
     @Test
     void withoutTheTwoRulesNoRecordedNodeMakesAFalseClaim() {
         SearchSwitches off = SearchSwitches.withOff(Feature.FUTILITY, Feature.SEE_PRUNE);
+        SearchSwitches offAtClosed = SearchSwitches.withOff(Feature.FUTILITY, Feature.SEE_PRUNE, Feature.MATE_DISTANCE);
+        closedNode();
         for (Node node : nodes(n -> !n.proven())) {
-            assertClaimIsProven(node, search(node, off));
+            assertClaimIsProven(node, search(node, closedByMateDistance(node) ? offAtClosed : off));
         }
     }
 
@@ -316,13 +322,15 @@ class UnprovenMateScoreTest {
     @Test
     void noMatedScoreComesFromSkippedLateQuiets() {
         SearchSwitches off = SearchSwitches.withOff(Feature.FUTILITY, Feature.SEE_PRUNE);
+        SearchSwitches offAtClosed = SearchSwitches.withOff(Feature.FUTILITY, Feature.SEE_PRUNE, Feature.MATE_DISTANCE);
+        closedNode();
         long skips = 0;
         for (Node node : nodes(n -> !n.proven())) {
             for (int depth = 3; depth <= 6; depth++) {
                 Node deeper = new Node(node.evaluator(), node.rule(), false, node.score(), node.pliesToMate(), depth,
                         node.ply(), node.alpha(), node.beta(), Math.max(node.iteration(), depth + 1), node.fen(),
                         node.defences());
-                Searcher searcher = searcher(deeper, off);
+                Searcher searcher = searcher(deeper, closedByMateDistance(deeper) ? offAtClosed : off);
                 assertClaimIsProven(deeper, alphaBeta(searcher, board(node.fen()), deeper));
                 skips += searcher.lateQuietStaticSkipsForTesting();
             }
@@ -403,20 +411,30 @@ class UnprovenMateScoreTest {
         assertTrue(claims >= 15 && withdrawn >= 50, claims + " claims, " + withdrawn + " withdrawn");
     }
 
-    /** The search is stopped at every node in turn, so also inside the verification. The unproven score must not be stored. */
+    /**
+     * The search is stopped at every node in turn, so also inside the verification. The unproven score must not be stored.
+     * The sample is every eighth recorded false claim, starting at the first. The count of 50 belongs to that sample with
+     * the mate distance bounds off: another first node gives another count. The assertion on the correction history is a
+     * statement about this sample too, because below some other recorded nodes the search learns a mate before the stop.
+     * The same sample is also searched as configured, where fewer stops fall inside a verification.
+     */
     @Test
     void anInterruptedVerificationStoresNothingAndRestoresTheState() {
-        // The closed node is left out before every eighth node is taken. It was never one of them (it is the 22nd of the
-        // recorded false claims), and the assertion on the correction history below does not hold for it on a search
-        // without the bounds: a node below it finishes and learns a mate before the stop.
-        closedNode();
-        List<Node> nodes = openNodes(n -> !n.proven());
+        int interrupted = stopsInsideAVerification(SearchSwitches.withOff(Feature.MATE_DISTANCE), "bounds off");
+        assertTrue(interrupted >= 50, "only " + interrupted + " searches were stopped inside a verification");
+        assertTrue(stopsInsideAVerification(SearchSwitches.production(), "as configured") > 0,
+                "no search as configured was stopped inside a verification");
+    }
+
+    /** Stops the search of every sampled node at each of its entries in turn and checks what the stopped search left. */
+    private static int stopsInsideAVerification(SearchSwitches switches, String run) {
+        List<Node> nodes = nodes(n -> !n.proven());
         int interrupted = 0;
         for (int i = 0; i < nodes.size(); i += 8) {
             Node node = nodes.get(i);
             for (int stopAt = 1; ; stopAt++) {
                 TranspositionTable table = new TranspositionTable(1);
-                Searcher searcher = searcher(node, SearchSwitches.production());
+                Searcher searcher = searcher(node, switches);
                 searcher.setSharedTranspositionTable(table);
                 EvaluatorStrategy evaluator = evaluator(node);
                 searcher.setEvaluatorStrategy(evaluator);
@@ -428,20 +446,21 @@ class UnprovenMateScoreTest {
                 int[] entriesLeft = {stopAt};
                 alphaBeta(searcher, board, node, () -> --entriesLeft[0] < 0);
 
-                assertEquals(node.fen(), board.toFen());
-                assertEquals(key, board.getZobristHash());
-                assertEquals(before, evaluator.evaluate(board), node.fen());
+                String where = node.fen() + " stopped at entry " + stopAt + ", " + run;
+                assertEquals(node.fen(), board.toFen(), where);
+                assertEquals(key, board.getZobristHash(), where);
+                assertEquals(before, evaluator.evaluate(board), where);
                 if (entriesLeft[0] >= 0) {
                     break; // the search ended before the stop
                 }
                 if (searcher.mateVerificationsForTesting() > 0) {
                     interrupted++;
                 }
-                assertEquals(TranspositionTable.MISS, table.probeData(key), node.fen() + " stopped at entry " + stopAt);
-                assertEquals(0, lowestCorrection(searcher, board), node.fen() + " stopped at entry " + stopAt);
+                assertEquals(TranspositionTable.MISS, table.probeData(key), where);
+                assertEquals(0, lowestCorrection(searcher, board), where);
             }
         }
-        assertTrue(interrupted >= 50, "only " + interrupted + " searches were stopped inside a verification");
+        return interrupted;
     }
 
     /** Budgets that end the search before, inside and after the verifications of the position with the false announcement. */
