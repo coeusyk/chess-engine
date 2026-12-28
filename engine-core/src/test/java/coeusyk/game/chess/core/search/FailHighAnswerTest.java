@@ -48,9 +48,10 @@ class FailHighAnswerTest {
     private record Cut(boolean nnue, String fen, long budget, String failHigh, String before) {
     }
 
-    // Recaptured after #602: same position and depth, another move fails high, 400 nodes later.
+    // Recaptured after #602. The two plain cuts also drive the timed cases, so they stay below 1,000 nodes: a timed search
+    // reads its clock at every poll for the first 1,024 polls and once in 1,024 polls after that.
     private static final Cut PLAIN_CLASSICAL = new Cut(false,
-            "8/8/8/6k1/1bN2p1p/3BpK2/6P1/8 b - - 3 57", 1175, "b4d2", "b4c3");
+            "6k1/1p2bpp1/p2B3p/2r1P3/1P6/P2p2P1/5P1P/5K2 w - - 0 25", 840, "b4c5", "d6c5");
     private static final Cut PLAIN_NNUE = new Cut(true,
             "8/4r1p1/P1Pk3p/P6P/4B3/5K2/6P1/8 b - - 5 35", 655, "e7a7", "d6c5");
     // Recaptured after #588: the cut pass of the position used before now scores a third move above the bound.
@@ -98,9 +99,9 @@ class FailHighAnswerTest {
     /** The same kind of cut, later: a later pass has searched the move to the end again without it failing high. */
     @Test
     void aMoveSearchedToTheEndAgainIsNoLongerTheAnswer() {
-        // The Classical cut was recaptured after #602 with PLAIN_CLASSICAL: b4d2 fails high (-69) and scores -88 in the next pass.
+        // Recaptured after #602 in the same position: b4d2 fails high (-69) and scores -88 in the next pass.
         for (Cut cut : List.of(
-                new Cut(false, PLAIN_CLASSICAL.fen(), 1266, "b4d2", "b4c3"),
+                new Cut(false, "8/8/8/6k1/1bN2p1p/3BpK2/6P1/8 b - - 3 57", 1266, "b4d2", "b4c3"),
                 new Cut(true, "1r4k1/5pp1/3p3p/1p1PbP1P/4P3/PB4P1/1PR3K1/q4Q2 b - - 5 47", 808, "e5b2", "a1f1"))) {
             assertBefore(cut, search(cut, SearchSwitches.production()));
         }
