@@ -792,6 +792,32 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 - En passant round: CI run 52163992131 on `b0d57254` fails the 3 new move list cases with no `readyok`, and CI run 52164015689 on `04e4151d` fails the 2 new refused cases of `isLegalFen`.
 - Actions run 52163287402 checked the packaged jars of `304279a5`, before the en passant change, against develop `63c497ad`. The 31 bench positions at depth 13 are identical with both evaluators (4,387,839 and 4,660,948 nodes), and of 14 malformed inputs develop ends or answers wrongly on 13 and the branch on none. The later change is in `isLegalFen`, which the bench calls only to validate its positions before it searches. No match was run.
 
+### [2026-12-27] A game of 768 or more plies no longer ends the engine process (#596, PR #597)
+
+**Built:** `Board` keeps its undo entries and position keys in arrays that grow. A move outside search mode leaves 160 free entries above the game, and `SearchSnapshot.newBoard` reserves the same above the history it copies. `UNMAKE_POOL_SIZE` (768) is now the initial length.
+
+**Decisions Made:**
+
+- **Grow, and drop nothing.** The other direction of #596, dropping what can no longer matter, was not taken. The REST API undoes moves with `unmakeMove`, which needs the undo entries of played moves. It also does not help a long reversible stretch, where every key can still repeat.
+- **The growth check sits behind the existing `searchMode` test of `makeMove`.** A search-mode move runs the bytecode instructions it ran before. `javap` shows `makeMove(int)` going from 901 to 915 bytes of code, all 8 added instructions behind that test, and `unmakeMove`, `isRepetitionDraw` and `makeNullMove` unchanged. That is a statement about bytecode: the compiled machine code was not compared.
+- **`zobristStack` and `unmakePool` lost `final`**, because growth replaces them. The native time to depth gate under Measurements covers this and the added call.
+- **The headroom is 160.** A search adds at most 128 plies (`Searcher.MAX_PLY`) and one make of a legality check.
+- **The search overflow was real.** A search board gets the whole reversible stretch as history. After 767 plies without a capture or a pawn move the first search move wrote past the array. The search thread died and the engine still printed a move, so the UCI test requires the depth to be reached.
+- **`PgnReplayer` and self-play generation keep their own length limits.** Both refuse long games with a message of their own, and neither was part of the issue.
+
+**Broke / Fixed:** a `position` command with 768 or more moves ended the process. A reversible game of 767 plies ended the search thread.
+
+**Measurements:**
+
+- CI run 52167665370 on the UCI tests alone (`689c174e`): 4 cases fail with no `readyok`. The 767 ply reversible case passed, which led to the depth requirement. CI run 52167728516 on `25541d4a`: all 6 `Board` cases fail with `ArrayIndexOutOfBoundsException`.
+- Actions run 52168876378: the final UCI test fails 5 of 5 on develop `22735a51` and passes 5 of 5 with the fix. In the same run the 31 bench positions at depth 13 are identical to develop with both evaluators (4,387,839 and 4,660,948 nodes).
+- Actions run 52168876378, `lab/long_game.py`: the packaged jar answered `go depth 12` with a legal move after games of up to 6,000 plies and reversible games of up to 3,000 plies with both evaluators. The script did not check that depth 12 was reached, which the UCI test does at depth 8. Develop's jar, run with the classical evaluator, fails from 768 plies, and at 767 reversible plies its search thread fails.
+- CI run 52168876852 on `97891f72` passes. No match was run.
+- Native time to depth, the binding gate of a change that keeps the tree: native Windows, 2026-12-28, exclusive host lock, 31 positions at depth 13, 7 rounds with rotating order, `72ecaf38` (jar `ee084fd35a34b8cc`) over develop `22735a51` (jar `bb64287f2a15d57c`), judged by `tools/bench_gate.py`. Median time ratio 0.997 with Classical (rounds 0.983 to 1.005) and 1.005 with Empyrean I (0.981 to 1.012), both pass at the 1.05 limit, with the same node counts (4,387,839 and 4,660,948). Develop against itself in the same session gave 1.004 and 0.994. The later commits change comments and tests only, and their bytecode listings are identical to `72ecaf38`.
+- A later review found that no test noticed a growth that drops the earlier position keys. `8ce86f3d` counts the occurrences of the root position on the search board in the four reversible stretch cases. Actions run 52172352457: `BoardLongGameTest` passes 6 of 6 with the fix, and with the key array replaced by an empty one on growth the four cases fail (9 instead of 161 occurrences at 640 plies, 99 instead of 251 at 1,000).
+- Final independent review of `72ecaf38` (Gemini Helium, high effort): nothing blocking, one material test gap, eight minor points. The gap was that no test noticed `makeMove` reserving nothing above the game, because every test searched a snapshot, which reserves its own room. `3a7a899f` adds a board that is switched to search mode after 639, 640 and 767 plies (639 also refuses a headroom of 128), checks the key stack after unmaking to the start, sends a long game from a FEN and a very high half move clock over UCI, states on `setSearchMode` that game moves do not belong in search mode, and corrects a stale comment in `NnueEvaluator`. Not taken: a draw assertion that would let the UCI tests alone notice dropped keys, since `BoardLongGameTest` notices it.
+- Actions run 52181860710: the 17 long game tests pass with the fix, and each of six changes to `Board` fails at least one of them (no room above the game 3, headroom 128 2, keys above the initial length not popped 9, no growth in `makeMove` 11, growth drops the keys 5, snapshot trusts the half move clock 1).
+
 ### [2026-12-28] Continuation history rebuilt on develop 22735a51 and checked again without games
 
 **Built:** `feat/continuation-history-22735a51` (merge commit `4da982fe`, draft PR #602): the candidate of 2026-12-23 with develop `22735a51` merged in. The rule, its constants and its table are unchanged, and the engine diff against develop is line for line the diff of the old candidate against its own base. `feat/continuation-history` and the jars of the first match are untouched. No match was played.
@@ -873,11 +899,51 @@ A match needs the owner's approval of this table or of a change to it.
 - **A forced mate holds against every draw claim** (fifty-move rule, third occurrence with the game history). Vex's search scores a single repetition as a draw, and the proof does not follow it.
 - **The prover uses the reference jar's move generator, never the candidate's.** python-chess checks every proof tree and decides refutations again up to 3 moves.
 - **The exploration bound** (shortest distance plus 4) is set by cost, and the winning threshold of the judge is +200 centipawns, where Stockfish's win model gives more than nine wins in ten.
-- **It applies from its merge on.** Registered candidates (#591, #598, #599, #602) keep their rules.
+- **It applies from its merge on.** Registered candidates (#591, #598, #599, #602) and the successors #609 and #612 keep their rules, which the protocol links at a fixed commit. A test holds that sentence. #608 had no registration, so the new rules apply to it.
+- **A false report of the candidate blocks also when develop makes the same one, by the owner.** Each is marked as new, inherited, or of unresolved origin, so that a defect of develop is not read as a regression of the candidate. Inherited means that the reference's report on the same row is false in the same direction. The mark never lifts the block.
+- **The exploration bound and the +200 are operating defaults, by the owner.** They prove nothing.
 
 **Broke / Fixed:** the first design of the tool was replaced before it was committed. A table key without the halfmove clock carried a proof from one search depth to another; a control covers it. A review then found that rows searched at different node limits were compared, that a cache kept the verdicts of an older checker, and that the rewritten protocol had dropped the 10,000,000-node re-search after a significant net loss. All three are corrected. The same review found that a returned move mated sooner than announced passed. It was first made a blocking finding and then, before publication, a listed diagnostic, because an early mate does not make the report false.
 
 **Measurements:** develop `a417664c` against itself: no difference. With `mate_verify` off it blocks on two false announcements (`mates-670`, `src-37`). On the committed rows of the razoring ablation the primary comparison is 16 lost and 54 gained (p = 5.9e-6), and two more accepted moves give 3 and 10 (p = 0.09, from 0.0002 to 1 with the unresolved positions). All four sensitivity analyses read as undetermined there, the one with one extra move included (p from 0.00002 to 0.04). Record: `docs/engineering/investigations/2026-12-28-verified-mating-moves.md`.
+
+### [2026-12-28] The table move ordering test counts quiescence nodes (#533)
+
+**Built:** one assertion of `MateTtRepetitionRegressionTest` now compares interior plus quiescence nodes where it compared interior nodes alone. No engine code changed.
+
+**Decisions Made:**
+
+- **The sum of both node counts is the measure.** The property is that a table move still orders first when its mate score may not cut. What that saves depends on the window. In this test on develop beta is open and nothing cuts off, so every move is searched in both orders, and the mating move searched first saves its own second search with the full window, one interior node. Where a bound lets the mate cut off, as with the mate distance bounds, it saves the moves ordered before it, and their nodes are interior or quiescence by the depth they have left.
+- **On its own branch.** The mate distance candidate (#598) makes the interior counts of the two orders equal, and the search protocol has an expectation that is not a tree shape pin examined apart from the candidate that exposed it.
+
+**Broke / Fixed:** nothing on develop. The old comparison passed there.
+
+**Measurements:** on `a417664c`, table move that mates against one that does not: 2 and 3 interior nodes, 20 quiescence nodes each, so 22 against 23. With a mutant that drops the table move when the stored score is in the mate range the counts are equal, 3 and 3 interior, 26 and 26 in total, and both forms of the assertion fail. On develop `fc9ab02f` with continuation history the clean and the mutant counts are the same as these.
+
+**Limits:** the margin is one node. The sum can hide a loss of interior nodes when the quiescence nodes fall by more. An independent review (Gemini Helium, high effort) found nothing blocking. It found that the first explanation of the saving did not hold for this test, which is corrected here and in the test, and the failure message now gives both counts.
+
+### [2026-12-28] Eight mated nodes are asked for a real mate and not for one bound (PR #605)
+
+**Built:** `UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore` compares 42 of its 50 nodes with the recorded score, as before. For the other 8 it asks for a score below alpha and lets the legal move solver of the class confirm the mate. No engine code changed.
+
+**Decisions Made:**
+
+- **The assertion mixed a correctness property with one search result.** A correction of #495 has to find the true mate and must not claim a mate that does not exist. That stays. In 8 nodes the recorded score claims a longer mate than the shortest, so it depended on which mating reply was tried first.
+- **The 42 nodes keep the exact comparison**, although order can still reach some of them (see Measurements). In the internal check they were the only part of the class that noticed a mate 2 plies too long below alpha from a node that had searched its skipped moves. The same fault at every node is also noticed by `withTheVerificationOffEveryRecordedFalseClaimComesBack`.
+- **The candidate of #599 stays stopped by its preregistered rule.** This change was judged against the history of the test and not to let that candidate pass.
+
+**Broke / Fixed:** the record of 2026-12-25 said that all 50 nodes return their exact score. It is corrected there.
+
+**Review:** Gemini Helium at high effort, read only, on the branch with develop `fc9ab02f`. Nothing blocking. A solver of its own gave the same split of 42 and 8. Taken in: the test now also pins the total of 50 nodes, so a new row cannot enter the looser side unnoticed, and the accepted range is stated in full below.
+
+**Measurements:** an internal check separate from the author's, on develop `a417664c`. Repeated on `fc9ab02f`: 25 of 25 tests pass with 42 exact nodes, and alpha handed back, a mate claimed 8 plies too short and no mate claimed each fail the test, on all 50 nodes and on the 8 alone. A search that returns a mate 2 plies too short from every mated window fails 9 tests.
+
+- A solver written with python-chess, which shares no code with Vex, gives the same split of 42 and 8.
+- For each of the 8 nodes the accepted scores are the range from the shortest mate to one below alpha. A mate claimed shorter than the shortest, a score that is no mate and alpha itself are refused. What the old assertion caught and the new one lets through on these 8: any mated score in that range, so a distance that is longer than the recorded one or has an odd number of plies, and a mate 2 plies too short that is still true. None of them is a false claim.
+- Twelve wrong searches were tried. Each one that the old assertion catches is caught by the new one. These searches are not committed. Neither assertion notices the mate verification switched off, and other tests of the class do.
+- The class has 25 tests on this baseline and passes with develop's search and with the search of #599 ported onto it. The figure of 22 in the commit message belongs to the older base of #599.
+- Limit: 6 of the 42 nodes (numbers 1, 16, 20, 30, 31 and 38 of the list, counted from 0) return a longer true mate under some legal order of moves or some table move. A later change of move order can fail this test again without a false claim. The orders were sampled, so there may be more such nodes.
+
 ### [2026-12-28] Continuation history takes develop with late quiet pruning, one stop condition is met (PR #602)
 
 **Built:** develop `a417664c` merged into `feat/continuation-history-22735a51` (`741f1e60`). The rule, its constants and its table are unchanged. The frozen branch, its jars and its void match are untouched.
