@@ -1,0 +1,35 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-rfp 30000: solved within length 400, any mate 406, of 1000, mean depth 4.05
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-lmp 30000: solved within length 392, any mate 397, of 1000, mean depth 4.04
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-nmp 30000: solved within length 389, any mate 395, of 1000, mean depth 4.10
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-check_ext 30000: solved within length 375, any mate 379, of 1000, mean depth 5.23
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-rfp 240000: solved within length 576, any mate 585, of 1000, mean depth 4.64
+done classical off-rfp seconds 234
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-nmp 240000: solved within length 574, any mate 584, of 1000, mean depth 4.70
+done classical off-nmp seconds 237
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-lmp 240000: solved within length 573, any mate 581, of 1000, mean depth 4.69
+done classical off-lmp seconds 239
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-check_ext 240000: solved within length 554, any mate 559, of 1000, mean depth 5.92
+done classical off-check_ext seconds 247
+classical off-futility 30000: solved within length 397, any mate 402, of 1000, mean depth 4.13
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-see_prune 30000: solved within length 390, any mate 396, of 1000, mean depth 4.12
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-q_see 30000: solved within length 391, any mate 397, of 1000, mean depth 4.12
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-futility 240000: solved within length 566, any mate 575, of 1000, mean depth 4.70
+done classical off-futility seconds 162
+classical off-see_prune 240000: solved within length 571, any mate 582, of 1000, mean depth 4.72
+done classical off-see_prune seconds 175
+classical off-q_see 240000: solved within length 565, any mate 575, of 1000, mean depth 4.70
+done classical off-q_see seconds 182

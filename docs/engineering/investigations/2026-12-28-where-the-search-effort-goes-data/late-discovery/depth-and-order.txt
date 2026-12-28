@@ -1,0 +1,18 @@
+classical 60 {'combined switch dearer': 8, 'last block rfp': 9, 'combined switch level': 35, 'last block lmp': 1, 'last block side-defence': 17, 'combined switch cheaper': 17, 'last block horizon': 7, 'last block razor': 6, 'last block other-move': 13, 'last block followed': 1, 'last block lmr': 1, 'last block tt': 3, 'last block cut-in-favour': 2}
+classical discovery depth less (plies less checks): quartiles [0.0, 1.0, 2.0] 4 or more 4 same depth with all switches 41
+classical discovery half, move index ('defender', 'capture') n 9 median 0 8 or later 0
+classical discovery half, move index ('defender', 'check') n 2 median 13.5 8 or later 1
+classical discovery half, move index ('defender', 'quiet') n 82 median 0.0 8 or later 0
+classical discovery half, move index ('solver', 'capture') n 4 median 0.0 8 or later 0
+classical discovery half, move index ('solver', 'check') n 46 median 0.0 8 or later 3
+classical discovery half, move index ('solver', 'promotion') n 6 median 0.0 8 or later 0
+classical discovery half, move index ('solver', 'quiet') n 33 median 1 8 or later 11
+nnue 60 {'combined switch cheaper': 14, 'last block rfp': 14, 'combined switch level': 39, 'last block cut-in-favour': 6, 'last block side-defence': 14, 'last block other-move': 2, 'last block horizon': 13, 'combined switch dearer': 7, 'last block followed': 2, 'last block null': 1, 'last block tt': 6, 'last block lmr': 2}
+nnue discovery depth less (plies less checks): quartiles [0.0, 1.0, 2.0] 4 or more 2 same depth with all switches 42
+nnue discovery half, move index ('defender', 'capture') n 13 median 0 8 or later 2
+nnue discovery half, move index ('defender', 'check') n 6 median 15.5 8 or later 4
+nnue discovery half, move index ('defender', 'quiet') n 99 median 0 8 or later 6
+nnue discovery half, move index ('solver', 'capture') n 8 median 0.0 8 or later 0
+nnue discovery half, move index ('solver', 'check') n 71 median 0 8 or later 10
+nnue discovery half, move index ('solver', 'promotion') n 2 median 0.0 8 or later 0
+nnue discovery half, move index ('solver', 'quiet') n 30 median 3.0 8 or later 9

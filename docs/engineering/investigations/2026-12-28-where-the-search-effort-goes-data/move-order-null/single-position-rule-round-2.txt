@@ -1,0 +1,29 @@
+positions 36 incomplete 0
+k=2 baseB slower 5 of 36 faster 3
+k=2 lq    slower 3 of 36 faster 0
+k=2 nt    slower 4 of 36 faster 5
+k=2 ntall slower 8 of 36 faster 6
+k=3 baseB slower 4 of 36 faster 3  [('n', '153', 5.7), ('n', '777', 13.4), ('c', '89', 5.7), ('n', '337', 4.5)]
+k=3 lq    slower 1 of 36 faster 0  [('n', '245', 9.5)]
+k=3 nt    slower 3 of 36 faster 0  [('n', '153', 4.2), ('n', '147', 3.4), ('n', '245', 10.0)]
+k=3 ntall slower 6 of 36 faster 1  [('n', '153', 4.1), ('n', '267', 3.0), ('n', '393', 3.1), ('n', '101', 28.4), ('n', '147', 3.5), ('n', '245', 10.9)]
+k=4 baseB slower 4 of 36 faster 2  [('n', '153', 5.7), ('n', '777', 13.4), ('c', '89', 5.7), ('n', '337', 4.5)]
+k=4 lq    slower 1 of 36 faster 0  [('n', '245', 9.5)]
+k=4 nt    slower 2 of 36 faster 0  [('n', '153', 4.2), ('n', '245', 10.0)]
+k=4 ntall slower 3 of 36 faster 1  [('n', '153', 4.1), ('n', '101', 28.4), ('n', '245', 10.9)]
+single order (unpermuted) >= 4x on the same positions:
+  lq    4 of 36
+  nt    8 of 36
+  ntall 9 of 36
+single fresh order >= 4x the unpermuted develop, share of all draws:
+  base  139/324 = 0.429
+  baseB 152/324 = 0.469
+  lq    140/324 = 0.432
+  nt    123/324 = 0.380
+  ntall 138/324 = 0.426
+develop max/min over nine orders: median 8.6, q90 95.5
+ply109 base  median ratio 1.00 unpermuted 3759246 unreached 0
+ply109 baseB median ratio 1.02 unpermuted None unreached 1
+ply109 lq    median ratio 1.00 unpermuted 3024485 unreached 0
+ply109 nt    median ratio 1.02 unpermuted 3635173 unreached 0
+ply109 ntall median ratio 1.27 unpermuted 16724224 unreached 1

@@ -1,0 +1,68 @@
+5869 cuts to verify
+verified 5869 of 5869 (the rest ended without a score)
+RULE nnue pc200: reached 569700 denied-by-table 326816 tried 133708 moves 146550 reduced-searches 118998 cuts 116822 | calls 72989654, in failed outermost tries 150745 (0.2%), in cutting ones 1631913 (2.2%)
+RULE nnue pc200 depth 5: reached, denied, tried, moves, searches, cuts [268992, 148812, 59630, 66422, 51214, 50517]
+RULE nnue pc200 depth 6: reached, denied, tried, moves, searches, cuts [145802, 82825, 35217, 38701, 31489, 30769]
+RULE nnue pc200 depth 7: reached, denied, tried, moves, searches, cuts [77204, 44548, 20396, 22004, 18867, 18470]
+RULE nnue pc200 depth 8: reached, denied, tried, moves, searches, cuts [43359, 26553, 11027, 11693, 10311, 10072]
+RULE nnue pc200 depth 9: reached, denied, tried, moves, searches, cuts [20748, 14005, 4756, 4984, 4513, 4434]
+RULE nnue pc200 depth 10: reached, denied, tried, moves, searches, cuts [9510, 6978, 1858, 1909, 1785, 1751]
+RULE nnue pc200 depth 11: reached, denied, tried, moves, searches, cuts [3521, 2673, 710, 719, 707, 698]
+RULE nnue pc200 depth 12: reached, denied, tried, moves, searches, cuts [558, 416, 114, 118, 112, 111]
+RULE nnue pc200 depth 13: reached, denied, tried, moves, searches, cuts [6, 6, 0, 0, 0, 0]
+AUDIT nnue pc200 against nmp: depth matched wrong-cut rate 0.000% against 0.206%, difference -0.206% [-0.519%, +0.000%]
+AUDIT nnue pc200 against rfp: depth matched wrong-cut rate 0.000% against 0.000%, difference +0.000% [+0.000%, +0.000%]
+AUDITD nnue pc200 probcut depth 5: audited 260 wrong 0 (0.0%), cuts in the run 50517
+AUDITD nnue pc200 probcut depth 6: audited 260 wrong 0 (0.0%), cuts in the run 30769
+AUDITD nnue pc200 probcut depth 7: audited 260 wrong 0 (0.0%), cuts in the run 18470
+AUDITD nnue pc200 probcut depth 8: audited 260 wrong 0 (0.0%), cuts in the run 10072
+AUDITD nnue pc200 probcut depth 9: audited 256 wrong 0 (0.0%), cuts in the run 4434
+AUDITD nnue pc200 probcut depth 10: audited 246 wrong 0 (0.0%), cuts in the run 1751
+AUDITD nnue pc200 probcut depth 11: audited 218 wrong 0 (0.0%), cuts in the run 698
+AUDITD nnue pc200 probcut depth 12: audited 39 wrong 0 (0.0%), cuts in the run 111
+AUDITD nnue pc200 nmp depth 5: audited 256 wrong 0 (0.0%), cuts in the run 79388
+AUDITD nnue pc200 nmp depth 6: audited 256 wrong 2 (0.8%), cuts in the run 51459
+AUDITD nnue pc200 nmp depth 7: audited 256 wrong 0 (0.0%), cuts in the run 71538
+AUDITD nnue pc200 nmp depth 8: audited 256 wrong 0 (0.0%), cuts in the run 31959
+AUDITD nnue pc200 nmp depth 9: audited 256 wrong 0 (0.0%), cuts in the run 14975
+AUDITD nnue pc200 nmp depth 10: audited 254 wrong 0 (0.0%), cuts in the run 5648
+AUDITD nnue pc200 nmp depth 11: audited 252 wrong 0 (0.0%), cuts in the run 3357
+AUDITD nnue pc200 nmp depth 12: audited 54 wrong 0 (0.0%), cuts in the run 547
+AUDITD nnue pc200 rfp depth 5: audited 256 wrong 0 (0.0%), cuts in the run 216438
+AUDITD nnue pc200 rfp depth 6: audited 256 wrong 0 (0.0%), cuts in the run 86638
+GAP nnue pc200 probcut: audited 1799 wrong 0 (mated 0), cp below beta at quartiles, 90% and max []
+GAP nnue pc200 nmp: audited 1840 wrong 2 (mated 0), cp below beta at quartiles, 90% and max [1, 1, 1, 1, 67]
+GAP nnue pc200 rfp: audited 512 wrong 0 (mated 0), cp below beta at quartiles, 90% and max []
+RULE nnue pc320: reached 594095 denied-by-table 356142 tried 105310 moves 117010 reduced-searches 91778 cuts 89888 | calls 74823292, in failed outermost tries 136952 (0.2%), in cutting ones 1206316 (1.6%)
+RULE nnue pc320 depth 5: reached, denied, tried, moves, searches, cuts [281151, 160185, 46953, 52835, 39444, 38874]
+RULE nnue pc320 depth 6: reached, denied, tried, moves, searches, cuts [151831, 90260, 27644, 30900, 24081, 23465]
+RULE nnue pc320 depth 7: reached, denied, tried, moves, searches, cuts [81067, 49834, 16540, 18142, 15082, 14731]
+RULE nnue pc320 depth 8: reached, denied, tried, moves, searches, cuts [44828, 29641, 8527, 9166, 7833, 7595]
+RULE nnue pc320 depth 9: reached, denied, tried, moves, searches, cuts [21320, 15404, 3620, 3831, 3445, 3363]
+RULE nnue pc320 depth 10: reached, denied, tried, moves, searches, cuts [9672, 7475, 1368, 1443, 1261, 1235]
+RULE nnue pc320 depth 11: reached, denied, tried, moves, searches, cuts [3598, 2880, 541, 575, 519, 512]
+RULE nnue pc320 depth 12: reached, denied, tried, moves, searches, cuts [604, 440, 117, 118, 113, 113]
+RULE nnue pc320 depth 13: reached, denied, tried, moves, searches, cuts [24, 23, 0, 0, 0, 0]
+AUDIT nnue pc320 against nmp: depth matched wrong-cut rate 0.000% against 0.204%, difference -0.204% [-0.512%, +0.000%]
+AUDIT nnue pc320 against rfp: depth matched wrong-cut rate 0.000% against 0.000%, difference +0.000% [+0.000%, +0.000%]
+AUDITD nnue pc320 probcut depth 5: audited 260 wrong 0 (0.0%), cuts in the run 38874
+AUDITD nnue pc320 probcut depth 6: audited 260 wrong 0 (0.0%), cuts in the run 23465
+AUDITD nnue pc320 probcut depth 7: audited 260 wrong 0 (0.0%), cuts in the run 14731
+AUDITD nnue pc320 probcut depth 8: audited 260 wrong 0 (0.0%), cuts in the run 7595
+AUDITD nnue pc320 probcut depth 9: audited 249 wrong 0 (0.0%), cuts in the run 3363
+AUDITD nnue pc320 probcut depth 10: audited 225 wrong 0 (0.0%), cuts in the run 1235
+AUDITD nnue pc320 probcut depth 11: audited 170 wrong 0 (0.0%), cuts in the run 512
+AUDITD nnue pc320 probcut depth 12: audited 34 wrong 0 (0.0%), cuts in the run 113
+AUDITD nnue pc320 nmp depth 5: audited 256 wrong 0 (0.0%), cuts in the run 79388
+AUDITD nnue pc320 nmp depth 6: audited 256 wrong 2 (0.8%), cuts in the run 51459
+AUDITD nnue pc320 nmp depth 7: audited 256 wrong 0 (0.0%), cuts in the run 71538
+AUDITD nnue pc320 nmp depth 8: audited 256 wrong 0 (0.0%), cuts in the run 31959
+AUDITD nnue pc320 nmp depth 9: audited 256 wrong 0 (0.0%), cuts in the run 14975
+AUDITD nnue pc320 nmp depth 10: audited 254 wrong 0 (0.0%), cuts in the run 5648
+AUDITD nnue pc320 nmp depth 11: audited 252 wrong 0 (0.0%), cuts in the run 3357
+AUDITD nnue pc320 nmp depth 12: audited 54 wrong 0 (0.0%), cuts in the run 547
+AUDITD nnue pc320 rfp depth 5: audited 256 wrong 0 (0.0%), cuts in the run 216438
+AUDITD nnue pc320 rfp depth 6: audited 256 wrong 0 (0.0%), cuts in the run 86638
+GAP nnue pc320 probcut: audited 1718 wrong 0 (mated 0), cp below beta at quartiles, 90% and max []
+GAP nnue pc320 nmp: audited 1840 wrong 2 (mated 0), cp below beta at quartiles, 90% and max [1, 1, 1, 1, 67]
+GAP nnue pc320 rfp: audited 512 wrong 0 (mated 0), cp below beta at quartiles, 90% and max []

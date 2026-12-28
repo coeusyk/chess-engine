@@ -1,0 +1,54 @@
+== classical class A half all: 60 positions, kinds {'mate': 60}
+ position-iterations 180 {'side-defence': 44, 'other-move': 30, 'horizon': 30, 'rfp': 26, 'tt': 17, 'razor': 15, 'cut-in-favour': 10, 'lmp': 5, 'followed': 1, 'lmr': 1, 'fut': 1}
+ last iteration only {'side-defence': 17, 'other-move': 13, 'rfp': 9, 'horizon': 7, 'razor': 6, 'tt': 3, 'cut-in-favour': 2, 'followed': 1, 'lmr': 1, 'lmp': 1}
+ detail {'side-defence at defender': 39, 'other-move at solver': 28, 'horizon at solver': 19, 'rfp at defender': 17, 'razor at solver': 15, 'horizon at defender': 11, 'tt at defender after reduction': 11, 'rfp at defender after reduction': 9, 'favour tt': 9, 'side-defence at defender after reduction': 5, 'tt at defender': 5, 'lmp at solver': 4, 'other-move at solver after reduction': 2, 'lmr at solver': 1}
+ lmr                          ratio 0.868 [0.710, 1.045] better 6 worse 3 of 60, not found 2, newly within 1M 6
+ prune                        ratio 0.951 [0.820, 1.085] better 3 worse 2 of 60, not found 1, newly within 1M 2
+ null                         ratio 0.939 [0.819, 1.014] better 2 worse 0 of 60, not found 0, newly within 1M 1
+ rfp                          ratio 0.838 [0.657, 1.016] better 4 worse 3 of 60, not found 0, newly within 1M 3
+ razor                        ratio 0.874 [0.722, 1.031] better 7 worse 4 of 60, not found 2, newly within 1M 6
+ tt                           ratio 1.035 [0.909, 1.190] better 4 worse 5 of 60, not found 1, newly within 1M 5
+ order                        ratio 0.581 [0.420, 0.782] better 21 worse 6 of 60, not found 1, newly within 1M 17
+ lmr+prune+null+rfp+razor+tt  ratio 0.566 [0.392, 0.786] better 17 worse 8 of 60, not found 0, newly within 1M 15
+== classical class quiet half all: 9 positions, kinds {'quiet': 9}
+ position-iterations 27 {'side-defence': 17, 'null': 6, 'cut-in-favour': 3, 'tt': 1}
+ last iteration only {'side-defence': 5, 'cut-in-favour': 2, 'null': 1, 'tt': 1}
+ detail {'side-defence at defender': 14, 'null at defender after reduction': 4, 'side-defence at defender after reduction': 3, 'null at defender': 2, 'favour tt': 2, 'favour null': 1, 'tt at defender after reduction': 1}
+ lmr                          ratio 1.284 [0.648, 2.339] better 3 worse 5 of 9, not found 4, newly within 1M 1
+ prune                        ratio 1.636 [1.113, 2.425] better 1 worse 5 of 9, not found 4, newly within 1M 0
+ null                         ratio 1.267 [0.656, 2.296] better 2 worse 4 of 9, not found 5, newly within 1M 2
+ rfp                          ratio 0.535 [0.163, 1.151] better 4 worse 1 of 9, not found 1, newly within 1M 1
+ lmr+prune+null+rfp+razor+tt  ratio 0.556 [0.184, 1.627] better 5 worse 3 of 9, not found 4, newly within 1M 2
+== nnue class A half all: 60 positions, kinds {'mate': 60}
+ position-iterations 180 {'horizon': 42, 'rfp': 38, 'side-defence': 37, 'cut-in-favour': 19, 'other-move': 15, 'tt': 12, 'lmp': 7, 'null': 3, 'followed': 3, 'fut': 2, 'lmr': 2}
+ last iteration only {'rfp': 14, 'side-defence': 14, 'horizon': 13, 'tt': 6, 'cut-in-favour': 6, 'other-move': 2, 'lmr': 2, 'followed': 2, 'null': 1}
+ detail {'side-defence at defender': 34, 'rfp at defender': 32, 'horizon at defender': 22, 'horizon at solver': 20, 'favour tt': 15, 'other-move at solver': 14, 'tt at defender after reduction': 7, 'rfp at defender after reduction': 6, 'lmp at solver': 6, 'favour rfp': 4, 'tt at defender': 4, 'null at defender': 3, 'side-defence at defender after reduction': 3, 'lmr at solver': 2}
+ lmr                          ratio 1.039 [0.943, 1.144] better 4 worse 5 of 60, not found 3, newly within 1M 0
+ prune                        ratio 1.011 [0.940, 1.082] better 1 worse 2 of 60, not found 0, newly within 1M 0
+ null                         ratio 0.984 [0.947, 1.007] better 1 worse 0 of 60, not found 0, newly within 1M 0
+ rfp                          ratio 0.726 [0.491, 0.991] better 9 worse 5 of 60, not found 1, newly within 1M 6
+ razor                        ratio 1.000 [1.000, 1.000] better 0 worse 0 of 60, not found 0, newly within 1M 0
+ tt                           ratio 1.001 [0.886, 1.113] better 3 worse 6 of 60, not found 2, newly within 1M 3
+ order                        ratio 0.797 [0.620, 1.003] better 19 worse 13 of 60, not found 5, newly within 1M 12
+ lmr+prune+null+rfp+razor+tt  ratio 0.696 [0.461, 0.992] better 14 worse 7 of 60, not found 4, newly within 1M 8
+== nnue class B half all: 3 positions, kinds {'mate': 3}
+ position-iterations 9 {'rfp': 9}
+ last iteration only {'rfp': 3}
+ detail {'rfp at defender': 9}
+ lmr                          ratio 1.000 [1.000, 1.000] better 0 worse 0 of 3, not found 0, newly within 1M 0
+ prune                        ratio 1.000 [1.000, 1.000] better 0 worse 0 of 3, not found 0, newly within 1M 0
+ null                         ratio 1.147 [1.000, 1.509] better 0 worse 1 of 3, not found 0, newly within 1M 0
+ rfp                          ratio 0.003 [0.002, 0.004] better 3 worse 0 of 3, not found 0, newly within 1M 0
+ razor                        ratio 1.000 [1.000, 1.000] better 0 worse 0 of 3, not found 0, newly within 1M 0
+ tt                           ratio 1.000 [1.000, 1.000] better 0 worse 0 of 3, not found 0, newly within 1M 0
+ order                        ratio 1.102 [0.991, 1.318] better 0 worse 1 of 3, not found 0, newly within 1M 0
+ lmr+prune+null+rfp+razor+tt  ratio 0.003 [0.002, 0.004] better 3 worse 0 of 3, not found 0, newly within 1M 0
+== nnue class quiet half all: 13 positions, kinds {'quiet': 13}
+ position-iterations 39 {'side-defence': 16, 'tt': 10, 'followed': 6, 'cut-in-favour': 3, 'other-move': 2, 'null': 2}
+ last iteration only {'tt': 5, 'side-defence': 4, 'followed': 2, 'other-move': 1, 'cut-in-favour': 1}
+ detail {'side-defence at defender': 13, 'tt at defender': 7, 'side-defence at defender after reduction': 3, 'tt at defender after reduction': 3, 'other-move at solver after reduction': 2, 'null at defender': 2, 'favour tt': 2, 'favour rfp': 1}
+ lmr                          ratio 1.634 [0.919, 2.852] better 3 worse 8 of 13, not found 6, newly within 1M 0
+ prune                        ratio 0.834 [0.360, 1.565] better 2 worse 2 of 13, not found 1, newly within 1M 1
+ null                         ratio 1.123 [0.479, 2.516] better 4 worse 8 of 13, not found 7, newly within 1M 3
+ rfp                          ratio 0.997 [0.316, 2.850] better 4 worse 6 of 13, not found 6, newly within 1M 4
+ lmr+prune+null+rfp+razor+tt  ratio 0.530 [0.127, 1.757] better 5 worse 6 of 13, not found 4, newly within 1M 5

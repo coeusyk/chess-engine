@@ -1,0 +1,121 @@
+rows per (label, evaluator): {'base-classical': 1050, 'base-nnue': 1050, 'lq-classical': 1050, 'lq-nnue': 1050, 'nt-classical': 1050, 'nt-nnue': 1050, 'ntall-classical': 1050, 'ntall-nnue': 1050, 'ntt1-classical': 1050, 'ntt1-nnue': 1050, 'ntt2-classical': 1050, 'ntt2-nnue': 1050, 't1-classical': 1050, 't1-nnue': 1050, 't2-classical': 1050, 't2-nnue': 1050, 't3-classical': 1050, 't3-nnue': 1050, 't4-classical': 1050, 't4-nnue': 1050}
+classical base   found<=cap 871 found<=1M 729 <20k 392 100k..1M 196
+classical lq     found<=cap 866 found<=1M 728 <20k 395 100k..1M 189
+classical nt     found<=cap 891 found<=1M 757 <20k 397 100k..1M 204
+classical ntall  found<=cap 899 found<=1M 763 <20k 396 100k..1M 212
+classical ntt1   found<=cap 893 found<=1M 753 <20k 410 100k..1M 196
+classical ntt2   found<=cap 887 found<=1M 759 <20k 411 100k..1M 199
+classical t1     found<=cap 868 found<=1M 730 <20k 404 100k..1M 193
+classical t2     found<=cap 863 found<=1M 732 <20k 404 100k..1M 188
+classical t3     found<=cap 867 found<=1M 729 <20k 397 100k..1M 198
+classical t4     found<=cap 870 found<=1M 734 <20k 403 100k..1M 198
+nnue      base   found<=cap 896 found<=1M 769 <20k 444 100k..1M 195
+nnue      lq     found<=cap 892 found<=1M 768 <20k 445 100k..1M 191
+nnue      nt     found<=cap 928 found<=1M 795 <20k 447 100k..1M 200
+nnue      ntall  found<=cap 933 found<=1M 795 <20k 447 100k..1M 195
+nnue      ntt1   found<=cap 915 found<=1M 795 <20k 449 100k..1M 196
+nnue      ntt2   found<=cap 921 found<=1M 797 <20k 449 100k..1M 202
+nnue      t1     found<=cap 890 found<=1M 761 <20k 445 100k..1M 187
+nnue      t2     found<=cap 893 found<=1M 771 <20k 444 100k..1M 199
+nnue      t3     found<=cap 891 found<=1M 768 <20k 442 100k..1M 195
+nnue      t4     found<=cap 895 found<=1M 772 <20k 444 100k..1M 201
+
+== all: variant/ref | n | G [95%] | sd log2 | U4 D4 | U8 D8 | lost won neither
+classical t1/base     1050 | 0.975 [0.939,1.013] | 0.85 | 19 29 | 10 9 | 24 21 158
+classical t2/base     1050 | 0.965 [0.924,1.012] | 0.96 | 24 34 | 12 14 | 25 17 162
+classical t3/base     1050 | 1.008 [0.971,1.051] | 0.86 | 33 24 | 15 10 | 26 22 157
+classical t4/base     1050 | 0.982 [0.943,1.023] | 0.83 | 20 24 | 11 12 | 21 20 159
+classical nt/base     1050 | 0.871 [0.850,0.891] | 0.52 | 2 12 | 1 2 | 11 31 148
+classical lq/base     1050 | 0.992 [0.973,1.011] | 0.42 | 8 8 | 4 2 | 21 16 163
+classical ntall/base  1050 | 0.866 [0.842,0.889] | 0.62 | 8 14 | 4 2 | 17 45 134
+classical ntt1/t1     1050 | 0.882 [0.861,0.904] | 0.54 | 5 12 | 1 3 | 9 34 148
+classical ntt2/t2     1050 | 0.885 [0.863,0.909] | 0.54 | 4 9 | 1 2 | 9 33 154
+nnue      t1/base     1050 | 1.001 [0.966,1.037] | 0.83 | 19 20 | 6 6 | 26 20 134
+nnue      t2/base     1050 | 1.001 [0.962,1.040] | 0.87 | 25 20 | 5 9 | 22 19 135
+nnue      t3/base     1050 | 0.983 [0.945,1.024] | 0.89 | 19 26 | 8 10 | 22 17 137
+nnue      t4/base     1050 | 1.004 [0.963,1.046] | 0.89 | 22 21 | 12 9 | 20 19 135
+nnue      nt/base     1050 | 0.870 [0.846,0.898] | 0.62 | 10 13 | 2 3 | 11 43 111
+nnue      lq/base     1050 | 0.984 [0.962,1.001] | 0.45 | 8 13 | 3 5 | 19 15 139
+nnue      ntall/base  1050 | 0.865 [0.839,0.893] | 0.71 | 13 20 | 6 5 | 13 50 104
+nnue      ntt1/t1     1050 | 0.870 [0.848,0.895] | 0.57 | 6 12 | 1 4 | 13 38 122
+nnue      ntt2/t2     1050 | 0.868 [0.847,0.889] | 0.55 | 4 8 | 0 3 | 9 37 120
+
+== even: variant/ref | n | G [95%] | sd log2 | U4 D4 | U8 D8 | lost won neither
+classical t1/base     525 | 0.957 [0.000,0.000] | 0.77 | 9 11 | 5 3 | 14 12 85
+classical t2/base     525 | 0.968 [0.000,0.000] | 0.90 | 10 15 | 7 3 | 15 8 89
+classical t3/base     525 | 1.006 [0.000,0.000] | 0.86 | 16 12 | 9 4 | 16 11 86
+classical t4/base     525 | 1.019 [0.000,0.000] | 0.83 | 10 8 | 7 4 | 8 12 85
+classical nt/base     525 | 0.867 [0.000,0.000] | 0.50 | 0 7 | 0 0 | 5 21 76
+classical lq/base     525 | 0.998 [0.000,0.000] | 0.52 | 6 6 | 2 1 | 11 10 87
+classical ntall/base  525 | 0.863 [0.000,0.000] | 0.67 | 4 9 | 1 1 | 10 27 70
+classical ntt1/t1     525 | 0.869 [0.000,0.000] | 0.53 | 2 8 | 0 1 | 5 19 80
+classical ntt2/t2     525 | 0.872 [0.000,0.000] | 0.53 | 1 5 | 0 2 | 3 19 85
+nnue      t1/base     525 | 0.991 [0.000,0.000] | 0.88 | 8 12 | 3 3 | 13 10 69
+nnue      t2/base     525 | 1.000 [0.000,0.000] | 0.85 | 11 5 | 3 3 | 10 10 69
+nnue      t3/base     525 | 0.987 [0.000,0.000] | 0.87 | 10 10 | 4 4 | 10 5 74
+nnue      t4/base     525 | 1.003 [0.000,0.000] | 0.97 | 9 12 | 6 5 | 9 9 70
+nnue      nt/base     525 | 0.861 [0.000,0.000] | 0.59 | 4 5 | 0 1 | 5 19 60
+nnue      lq/base     525 | 0.989 [0.000,0.000] | 0.45 | 6 6 | 3 3 | 11 4 75
+nnue      ntall/base  525 | 0.856 [0.000,0.000] | 0.70 | 8 6 | 2 3 | 9 21 58
+nnue      ntt1/t1     525 | 0.859 [0.000,0.000] | 0.56 | 2 5 | 0 0 | 5 17 65
+nnue      ntt2/t2     525 | 0.861 [0.000,0.000] | 0.53 | 2 2 | 0 0 | 4 14 65
+
+== odd: variant/ref | n | G [95%] | sd log2 | U4 D4 | U8 D8 | lost won neither
+classical t1/base     525 | 0.992 [0.939,1.050] | 0.91 | 10 18 | 5 6 | 10 9 73
+classical t2/base     525 | 0.963 [0.901,1.024] | 1.01 | 14 19 | 5 11 | 10 9 73
+classical t3/base     525 | 1.009 [0.956,1.063] | 0.85 | 17 12 | 6 6 | 10 11 71
+classical t4/base     525 | 0.948 [0.897,1.005] | 0.82 | 10 16 | 4 8 | 13 8 74
+classical nt/base     525 | 0.874 [0.846,0.906] | 0.53 | 2 5 | 1 2 | 6 10 72
+classical lq/base     525 | 0.986 [0.965,1.005] | 0.29 | 2 2 | 2 1 | 10 6 76
+classical ntall/base  525 | 0.869 [0.838,0.900] | 0.56 | 4 5 | 3 1 | 7 18 64
+classical ntt1/t1     525 | 0.894 [0.863,0.931] | 0.55 | 3 4 | 1 2 | 4 15 68
+classical ntt2/t2     525 | 0.898 [0.867,0.931] | 0.55 | 3 4 | 1 0 | 6 14 69
+nnue      t1/base     525 | 1.011 [0.961,1.064] | 0.78 | 11 8 | 3 3 | 13 10 65
+nnue      t2/base     525 | 1.002 [0.946,1.061] | 0.88 | 14 15 | 2 6 | 12 9 66
+nnue      t3/base     525 | 0.980 [0.928,1.040] | 0.90 | 9 16 | 4 6 | 12 12 63
+nnue      t4/base     525 | 1.006 [0.955,1.061] | 0.81 | 13 9 | 6 4 | 11 10 65
+nnue      nt/base     525 | 0.879 [0.842,0.917] | 0.65 | 6 8 | 2 2 | 6 24 51
+nnue      lq/base     525 | 0.979 [0.948,1.009] | 0.44 | 2 7 | 0 2 | 8 11 64
+nnue      ntall/base  525 | 0.875 [0.835,0.921] | 0.73 | 5 14 | 4 2 | 4 29 46
+nnue      ntt1/t1     525 | 0.882 [0.848,0.918] | 0.58 | 4 7 | 1 4 | 8 21 57
+nnue      ntt2/t2     525 | 0.875 [0.841,0.906] | 0.57 | 2 6 | 0 3 | 5 23 55
+
+== what passes the screen unseen: found by both within 1M entries, ratio >= 4 / >= 10
+classical t1/base     both 712 >=4x 7 >=10x 5
+classical t2/base     both 709 >=4x 8 >=10x 4
+classical t3/base     both 702 >=4x 12 >=10x 3
+classical t4/base     both 707 >=4x 7 >=10x 3
+classical nt/base     both 725 >=4x 0 >=10x 0
+classical lq/base     both 719 >=4x 1 >=10x 0
+classical ntall/base  both 721 >=4x 2 >=10x 0
+classical ntt1/t1     both 721 >=4x 0 >=10x 0
+classical ntt2/t2     both 729 >=4x 1 >=10x 0
+nnue      t1/base     both 749 >=4x 7 >=10x 2
+nnue      t2/base     both 751 >=4x 12 >=10x 1
+nnue      t3/base     both 751 >=4x 12 >=10x 6
+nnue      t4/base     both 753 >=4x 11 >=10x 5
+nnue      nt/base     both 760 >=4x 3 >=10x 0
+nnue      lq/base     both 758 >=4x 0 >=10x 0
+nnue      ntall/base  both 755 >=4x 1 >=10x 1
+nnue      ntt1/t1     both 753 >=4x 0 >=10x 0
+nnue      ntt2/t2     both 766 >=4x 0 >=10x 0
+
+== pinned, entries to first mate: ratio to develop without permutation; n over seeds; unreached counts as censored
+p1 base   seeds 25 seed0 109056 depth0 5 | min 0.57 q25 1.39 med 2.28 q75 4.21 max 6.51 | >3x 11 >5x 4 | paired med 1.00
+p1 lq     seeds 25 seed0 57515 depth0 5 | min 0.53 q25 0.92 med 1.96 q75 4.06 max 6.35 | >3x 8 >5x 3 | paired med 0.85
+p1 nt     seeds 25 seed0 80871 depth0 5 | min 0.57 q25 0.94 med 1.72 q75 2.77 max 3.90 | >3x 5 >5x 0 | paired med 0.67
+p1 ntall  seeds 25 seed0 80871 depth0 5 | min 0.57 q25 0.94 med 1.72 q75 2.77 max 3.90 | >3x 5 >5x 0 | paired med 0.67
+p2 base   seeds 25 seed0 1978863 depth0 9 | min 0.14 q25 0.44 med 0.83 q75 0.97 max 21.99 | >3x 3 >5x 3 | paired med 1.00
+p2 lq     seeds 25 seed0 1656505 depth0 9 | min 0.13 q25 0.39 med 0.76 q75 0.84 max 23.81 | >3x 3 >5x 3 | paired med 0.97
+p2 nt     seeds 25 seed0 20764120 depth0 11 | min 0.99 q25 8.96 med 10.49 q75 11.11 max 15.45 | >3x 23 >5x 21 | paired med 13.07
+p2 ntall  seeds 25 seed0 8772703 depth0 10 | min 0.27 q25 4.19 med 4.68 q75 7.96 max 12.61 | >3x 24 >5x 12 | paired med 8.18
+
+== pinned, entries to first mate depth + 2: ratio to develop without permutation; n over seeds; unreached counts as censored
+p1 base   seeds 25 seed0 12101948 depth0 5 | min 0.97 q25 0.98 med 0.99 q75 1.01 max 1.03 | >3x 0 >5x 0 | paired med 1.00
+p1 lq     seeds 25 seed0 12074307 depth0 5 | min 0.97 q25 0.98 med 0.99 q75 1.01 max 1.03 | >3x 0 >5x 0 | paired med 1.00
+p1 nt     seeds 25 seed0 11068303 depth0 5 | min 0.90 q25 0.91 med 0.92 q75 0.93 max 0.96 | >3x 0 >5x 0 | paired med 0.92
+p1 ntall  seeds 25 seed0 10602405 depth0 5 | min 0.82 q25 0.85 med 0.86 q75 0.87 max 0.88 | >3x 0 >5x 0 | paired med 0.86
+p2 base   seeds 25 seed0 35295339 depth0 9 | min 0.90 q25 0.95 med 1.01 q75 1.05 max 11.86 | >3x 3 >5x 1 | paired med 1.00
+p2 lq     seeds 25 seed0 35062243 depth0 9 | min 0.89 q25 1.00 med 1.04 q75 1.07 max 12.20 | >3x 3 >5x 1 | paired med 1.03
+p2 nt     seeds 25 seed0 167313760 depth0 11 | min 0.78 q25 4.21 med 4.95 q75 5.35 max 5.79 | >3x 19 >5x 12 | paired med 4.90
+p2 ntall  seeds 25 seed0 61253493 depth0 10 | min 0.62 q25 1.57 med 1.74 q75 2.73 max 3.96 | >3x 6 >5x 0 | paired med 1.74

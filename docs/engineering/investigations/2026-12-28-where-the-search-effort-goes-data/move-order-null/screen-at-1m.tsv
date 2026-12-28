@@ -1,0 +1,15 @@
+evaluator	arm	found	develop_found	lost	gained	net	found_by_both_at_4x_or_more_calls
+classical	t1	730	729	17	18	1	7
+classical	t2	732	729	20	23	3	8
+classical	t3	729	729	27	27	0	12
+classical	t4	734	729	22	27	5	7
+classical	nt	757	729	4	32	28	0
+classical	lq	728	729	10	9	-1	1
+nnue	t1	761	769	20	12	-8	7
+nnue	t2	771	769	18	20	2	12
+nnue	t3	768	769	18	17	-1	12
+nnue	t4	772	769	16	19	3	11
+nnue	nt	795	769	9	35	26	3
+nnue	lq	768	769	11	10	-1	0
+classical	found by all of develop and t1 to t4: 688, by none: 271, by some: 91, of 1050
+nnue	found by all of develop and t1 to t4: 734, by none: 247, by some: 69, of 1050
