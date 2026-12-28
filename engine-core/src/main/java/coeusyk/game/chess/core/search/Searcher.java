@@ -2641,6 +2641,10 @@ public class Searcher {
                 bigDelta += DELTA_PIECE_VALUES[Piece.Queen] - DELTA_PIECE_VALUES[Piece.Pawn];
             }
             if (standPat + bigDelta < alpha) {
+                // The stalemate guard below is never reached from here, so it is applied here as well.
+                if (Long.bitCount(board.getAllOccupancy()) <= 8 && !hasLegalMove(board, ply)) {
+                    return 0; // stalemate
+                }
                 return standPat;
             }
         }
