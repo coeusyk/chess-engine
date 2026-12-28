@@ -931,3 +931,18 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing. The optional analysis after the match failed as expected.
 
 **Measurements:** 411 games, 161 wins, 102 losses, 148 draws, log likelihood ratio 2.96, +50.2 Elo (23.5 to 77.6). 1 of 32 host samples was disturbed (3.1 percent, limit 5), no loss on time, validator `COMPLETE_BOUNDARY`. Details: `docs/engineering/investigations/2026-12-28-continuation-history-requalified.md`.
+
+### [2026-12-28] Continuation history accepted for develop, with one known tactical regression (PR #602)
+
+**Built:** continuation history for the order of quiet moves, key `cont_hist`, goes into develop as it was played (engine code of `741f1e60`).
+
+**Decisions Made:**
+
+- **The owner accepts the build and accepts `mates-801` as a known tactical regression, by explicit exception.** It stays unresolved.
+- **The qualification stays failed under condition 3.** Two won matches and two exceptions do not make it a pass, and it is not cited as one.
+- **A gain is claimed with Empyrean I only.** The match with Classical was a check against a loss of 10 Elo. Its +50.2 is not an established gain. Both tests stopped at their upper bound, so both sizes are likely overstated.
+- **The void run, the refused start and the frozen branch are kept** beside the two valid matches.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none new. The two matches are in the entries above.

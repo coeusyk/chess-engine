@@ -2,7 +2,7 @@
 
 Date: 2026-12-28. Candidate: commit `741f1e60` of `feat/continuation-history-22735a51` (PR #602). Baseline: develop `a417664c`, which contains late quiet pruning (#588).
 
-**Status: not qualified, under condition 3 of the [preregistration](2026-12-28-continuation-history-requalified-data/prereg.md).** Two mates in 3 meet it ([section](#the-stop-condition-that-is-met)). Parity, suites, context check and native timing pass, and there is no significant net loss of mates (Empyrean I is at -2 on both counts, p 0.87 and 0.69). The owner admitted the build to the gain match on 2026-12-28 as an explicit exception ([decision](#exception-for-the-gain-match)). The exception does not turn the qualification into a pass. The gain match was played on the same day and accepted H1 ([result](#result-of-the-gain-match)): 1,149 games, +21.8 Elo (7.1 to 36.6) with Empyrean I. The check with Classical accepted H1 at [-10, 0] on the same day ([result](#result-of-the-check-with-classical)): 411 games, no loss of 10 Elo. The build is not accepted for a merge until the owner decides. The sections up to the registration were written before the match.
+**Status: accepted for develop on 2026-12-28 by an explicit exception of the owner ([decision](#acceptance)). The qualification itself was not passed, under condition 3 of the [preregistration](2026-12-28-continuation-history-requalified-data/prereg.md).** Two mates in 3 meet it ([section](#the-stop-condition-that-is-met)). Parity, suites, context check and native timing pass, and there is no significant net loss of mates (Empyrean I is at -2 on both counts, p 0.87 and 0.69). The owner admitted the build to the gain match on 2026-12-28 as an explicit exception ([decision](#exception-for-the-gain-match)). The exception does not turn the qualification into a pass. The gain match was played on the same day and accepted H1 ([result](#result-of-the-gain-match)): 1,149 games, +21.8 Elo (7.1 to 36.6) with Empyrean I. The check with Classical accepted H1 at [-10, 0] on the same day ([result](#result-of-the-check-with-classical)): 411 games, no loss of 10 Elo, and no established gain with Classical. The sections up to the registration were written before the match.
 
 The first gain match of this rule (frozen build of `feat/continuation-history`) stays void. None of its games or numbers is used here, and its files are unchanged.
 
@@ -201,4 +201,17 @@ NEW scores more with Black than develop does in both matches. The level score wi
 
 The optional analysis after the match failed with the same missing module as before, as expected.
 
-The match does not settle `mates-801`, which stays an unresolved tactical regression, and it does not turn the qualification into a pass. The build waits for the acceptance decision of the owner.
+The match does not settle `mates-801`, which stays an unresolved tactical regression, and it does not turn the qualification into a pass. At this point the build waited for the acceptance decision of the owner.
+
+## Acceptance
+
+Decided by the owner on 2026-12-28, after both matches: the build is accepted and may be merged into develop.
+
+- **`mates-801` is accepted as a known tactical regression, by explicit exception.** With Classical at the specified search budget develop answers it with a move that mates in 9, and this build answers with a winning move without a mate. The regression is neither repaired nor explained away.
+- **The qualification stays failed.** Condition 3 of the preregistration was not met. The first exception admitted the build to its matches, and this one admits it to develop. Neither is cited as a pass.
+- **The two matches answer two questions.** The test with Empyrean I was a gain test at [0, 10], and it shows a gain. The test with Classical was a check against a loss at [-10, 0], and it rejects a loss of 10 Elo. The +50.2 Elo of that check is not an established gain with Classical and is not cited as one.
+- **Both sizes come from tests that stopped at their upper bound**, after 1,149 and 411 games. Such estimates are too high on average, and their intervals are not corrected for the stop.
+
+The engine that is merged is the one that was played. After `741f1e60`, the commit of the match jar, the branch changed documentation and evidence files only. develop is `a417664c`, the baseline of both matches.
+
+Kept with this record: both valid matches, the void match of the frozen build with its branch and folder, and the refused start of the gain match.
