@@ -1,0 +1,25 @@
+SIG classical bench31 depth 13: off identical to base on 31 of 31, best move changed 0, nodes 4598870 against 4598870
+SIG classical bench31 depth 13: lqoff identical to old on 31 of 31, best move changed 0, nodes 4074428 against 4074428
+SIG classical bench31 depth 13: basecount identical to base on 31 of 31, best move changed 0, nodes 4598870 against 4598870
+SIG classical bench31 depth 13: candcount identical to cand on 31 of 31, best move changed 0, nodes 4119334 against 4119334
+SIG classical bench31 depth 13: diag identical to cand on 31 of 31, best move changed 0, nodes 4119334 against 4119334
+SIG classical bench31 depth 13: cand identical to base on 0 of 31, best move changed 16, nodes 4119334 against 4598870
+SIG classical middle40 depth 12: off identical to base on 40 of 40, best move changed 0, nodes 3053778 against 3053778
+SIG classical middle40 depth 12: lqoff identical to old on 40 of 40, best move changed 0, nodes 3385656 against 3385656
+SIG classical middle40 depth 12: basecount identical to base on 40 of 40, best move changed 0, nodes 3053778 against 3053778
+SIG classical middle40 depth 12: candcount identical to cand on 40 of 40, best move changed 0, nodes 3099288 against 3099288
+SIG classical middle40 depth 12: diag identical to cand on 40 of 40, best move changed 0, nodes 3099288 against 3099288
+SIG classical middle40 depth 12: cand identical to base on 0 of 40, best move changed 18, nodes 3099288 against 3053778
+SIG nnue bench31 depth 13: off identical to base on 31 of 31, best move changed 0, nodes 4210493 against 4210493
+SIG nnue bench31 depth 13: lqoff identical to old on 31 of 31, best move changed 0, nodes 4549794 against 4549794
+SIG nnue bench31 depth 13: basecount identical to base on 31 of 31, best move changed 0, nodes 4210493 against 4210493
+SIG nnue bench31 depth 13: candcount identical to cand on 31 of 31, best move changed 0, nodes 4010286 against 4010286
+SIG nnue bench31 depth 13: diag identical to cand on 31 of 31, best move changed 0, nodes 4010286 against 4010286
+SIG nnue bench31 depth 13: cand identical to base on 0 of 31, best move changed 12, nodes 4010286 against 4210493
+SIG nnue middle40 depth 12: off identical to base on 40 of 40, best move changed 0, nodes 4028442 against 4028442
+SIG nnue middle40 depth 12: lqoff identical to old on 40 of 40, best move changed 0, nodes 4154521 against 4154521
+SIG nnue middle40 depth 12: basecount identical to base on 40 of 40, best move changed 0, nodes 4028442 against 4028442
+SIG nnue middle40 depth 12: candcount identical to cand on 40 of 40, best move changed 0, nodes 4187329 against 4187329
+SIG nnue middle40 depth 12: diag identical to cand on 40 of 40, best move changed 0, nodes 4187329 against 4187329
+SIG nnue middle40 depth 12: cand identical to base on 0 of 40, best move changed 13, nodes 4187329 against 4028442
+CONTROL planted defect: reported shfull 0 pv d2d4 g8f6 g1f3', 'info depth 4 seldepth 7 score cp 22 nodes 311 nps 51833 time 6 hashfull 1 pv e2e3 e7e5 d2d4 b8c6', 'info string lab MISMATCH order ply 2 record 2 keys 410 35 real -1 35']

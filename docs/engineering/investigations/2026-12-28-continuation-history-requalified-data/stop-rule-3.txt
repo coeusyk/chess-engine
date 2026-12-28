@@ -1,0 +1,26 @@
+mates-801 moves that force mate in 3: ['g4g3']
+  base 1000000 bestmove c6d4 ponder b1c3 | info depth 8 seldepth 20 score cp 557 nodes 60776 nps 222622 time 273 hashfull 17 pv c6d4 b1c3 d4f3 f1f3 g4f3 f4e5 h4h2 
+  base 10000000 bestmove c6d4 ponder b1c3 | info depth 7 seldepth 16 score cp 473 nodes 2694 nps 244909 time 11 hashfull 0 pv c6d4 b1c3 e5f4 d2d3 h4h2 g1f2 f4f3 f2e
+  base 40000000 bestmove g4g3 ponder d1h5 | info depth 8 seldepth 21 score mate 3 nodes 778446 nps 357906 time 2175 hashfull 144 pv g4g3 d1h5 h4h5 f4e5 h5h1
+  cand 1000000 bestmove e5d4 ponder b5c6 | info depth 8 seldepth 18 score cp 442 nodes 59847 nps 217625 time 275 hashfull 15 pv e5d4 b5c6 d7c6 c2c3 h4h2 g1f2 h2f4 
+  cand 10000000 bestmove e5d4 ponder b5c6 | info depth 7 seldepth 17 score cp 419 nodes 5693 nps 247521 time 23 hashfull 1 pv e5d4 b5c6 d7c6 c2c3 h4h2 g1f2 h2f4 f2e
+  cand 40000000 bestmove g4g3 ponder d1h5 | info depth 8 seldepth 21 score mate 3 nodes 768839 nps 366987 time 2095 hashfull 141 pv g4g3 d1h5 h8h5 f4e5 h4h2
+  cand -Dvex.off=late_quiet_static 1000000 bestmove c6d4 ponder b1c3 | info depth 7 seldepth 17 score cp 404 nodes 4150 nps 75454 time 55 hashfull 0 pv c6d4 b1c3 h4h2 g1f2 f8c5 b2b4 h2f4 f2e1
+  cand -Dvex.off=late_quiet_static 10000000 bestmove c6d4 ponder b1c3 | info depth 7 seldepth 17 score cp 404 nodes 4150 nps 218421 time 19 hashfull 0 pv c6d4 b1c3 h4h2 g1f2 f8c5 b2b4 h2f4 f2e
+  cand -Dvex.off=late_quiet_static 40000000 bestmove g4g3 ponder d1h5 | info depth 8 seldepth 21 score mate 3 nodes 651688 nps 378228 time 1723 hashfull 119 pv g4g3 d1h5 h8h5 d4c6 h4h1
+  old 1000000 bestmove c6d4 ponder b1c3 | info depth 7 seldepth 17 score cp 404 nodes 4150 nps 83000 time 50 hashfull 0 pv c6d4 b1c3 h4h2 g1f2 f8c5 b2b4 h2f4 f2e1
+  old 10000000 bestmove c6d4 ponder b1c3 | info depth 7 seldepth 17 score cp 404 nodes 4150 nps 230555 time 18 hashfull 0 pv c6d4 b1c3 h4h2 g1f2 f8c5 b2b4 h2f4 f2e
+  old 40000000 bestmove g4g3 ponder d1h5 | info depth 8 seldepth 21 score mate 3 nodes 651688 nps 374748 time 1739 hashfull 119 pv g4g3 d1h5 h8h5 d4c6 h4h1
+src-29-L33 moves that force mate in 3: ['f2a7']
+  base 1000000 bestmove f2f3 ponder f5f4 | info depth 13 seldepth 26 score cp 735 nodes 87384 nps 268873 time 325 hashfull 14 pv f2f3 f5f4 b1c1 h2g3 f3h5 g3h2 b7g2
+  base 10000000 bestmove f2f3 ponder f5f4 | info depth 14 seldepth 28 score cp 722 nodes 143089 nps 591276 time 242 hashfull 23 pv f2f3 f5f4 b1c1 h2g3 f3h5 g3h2 b7g
+  base 40000000 bestmove f2f3 ponder f5f4 | info depth 14 seldepth 28 score cp 722 nodes 143089 nps 668640 time 214 hashfull 23 pv f2f3 f5f4 b1c1 h2g3 f3h5 g3h2 b7g
+  cand 1000000 bestmove b1a2 ponder f5f4 | info depth 9 seldepth 20 score cp 1550 nodes 12129 nps 73066 time 166 hashfull 0 pv b1a2 f5f4 b7c6 h2g3 d1g1 h1h2 g1g2 h
+  cand 10000000 bestmove b1a2 ponder f5f4 | info depth 9 seldepth 20 score cp 1550 nodes 12129 nps 356735 time 34 hashfull 0 pv b1a2 f5f4 b7c6 h2g3 d1g1 h1h2 g1g2 h
+  cand 40000000 bestmove f2a7 ponder f5f4 | info depth 10 seldepth 23 score mate 3 nodes 808249 nps 434308 time 1861 hashfull 157 pv f2a7 f5f4 b7f3 h2h4 a7g1
+  cand -Dvex.off=late_quiet_static 1000000 bestmove b1a2 ponder f5f4 | info depth 9 seldepth 20 score cp 1550 nodes 12731 nps 76692 time 166 hashfull 0 pv b1a2 f5f4 b7c6 h2g3 d1g1 h1h2 g1g2 h
+  cand -Dvex.off=late_quiet_static 10000000 bestmove b1a2 ponder f5f4 | info depth 9 seldepth 20 score cp 1550 nodes 12731 nps 385787 time 33 hashfull 0 pv b1a2 f5f4 b7c6 h2g3 d1g1 h1h2 g1g2 h
+  cand -Dvex.off=late_quiet_static 40000000 bestmove f2a7 ponder f5f4 | info depth 10 seldepth 23 score mate 3 nodes 889912 nps 403588 time 2205 hashfull 164 pv f2a7 f5f4 b7f3 h2h8 a7g1
+  old 1000000 bestmove b1a2 ponder f5f4 | info depth 9 seldepth 20 score cp 1550 nodes 12731 nps 75779 time 168 hashfull 0 pv b1a2 f5f4 b7c6 h2g3 d1g1 h1h2 g1g2 h
+  old 10000000 bestmove b1a2 ponder f5f4 | info depth 9 seldepth 20 score cp 1550 nodes 12731 nps 326435 time 39 hashfull 0 pv b1a2 f5f4 b7c6 h2g3 d1g1 h1h2 g1g2 h
+  old 40000000 bestmove f2a7 ponder f5f4 | info depth 10 seldepth 23 score mate 3 nodes 889912 nps 418782 time 2125 hashfull 164 pv f2a7 f5f4 b7f3 h2h8 a7g1
