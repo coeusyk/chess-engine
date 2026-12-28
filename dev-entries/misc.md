@@ -697,3 +697,23 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 - CI run 52160551708 on the test-only commit `763f2ada`: all 16 new cases fail, 11 with no `readyok` after the process ended and 5 with no refusal line.
 - En passant round: CI run 52163992131 on `b0d57254` fails the 3 new move list cases with no `readyok`, and CI run 52164015689 on `04e4151d` fails the 2 new refused cases of `isLegalFen`.
 - Actions run 52163287402 checked the packaged jars of `304279a5`, before the en passant change, against develop `63c497ad`. The 31 bench positions at depth 13 are identical with both evaluators (4,387,839 and 4,660,948 nodes), and of 14 malformed inputs develop ends or answers wrongly on 13 and the branch on none. The later change is in `isLegalFen`, which the bench calls only to validate its positions before it searches. No match was run.
+
+### [2026-12-28] The floors under the clock limits follow the increment (#601, PR #603)
+
+**Built:** in `TimeManager.configureClock` the floor under the soft limit, and under the distance from it to the hard limit, is now `min(50, increment)` instead of 50 ms. The soft limit is at least 1 ms and the hard limit at least 5 ms, both still under the cap of half the clock. With an increment of 50 ms or more every limit is what it was. Without an increment the limits are what they were wherever no floor applied. This is a correction of time use without an increment. No strength was measured.
+
+**Decisions Made:**
+
+- **No share of the clock in the floor.** A floor of `increment + clock / 64` or `/ 128` was tried first. On the simulated clock at 10+0 neither lasted longer than no share at all, and without a smallest hard limit both left some answers without a completed depth 1.
+- **The hard limit keeps 5 ms.** With floor `min(50, increment)` alone the hard limit is 1 ms once the formula allocates nothing (a clock below the divisor times the overhead: 450 ms from move 35 on with the default overhead, 1,200 ms at move 1), and 22 to 70 of 1,000 answers came without a completed depth, so the engine played an unsearched move. With 5 ms it was none. A change in the search that lets depth 1 ignore the hard limit was not taken: a hard limit that has passed is meant to end the search before any iteration.
+- **The cap of half the clock, the divisor, the overhead term and the stability scale are unchanged.** The cap also binds with an increment, so changing it would change limits on which the strength evidence rests.
+- **The issue stays open.** Its criterion of no side out of time at 10+0 without lag is met with the Classical evaluator in one of two runs and not with Empyrean I. After move 100 a move still costs about 3 ms of real time with a 1 ms soft limit, the clock there is about 450 ms (where the formula stops allocating), and games run to 200 moves because the driver applies no draw rule. A floor cannot change that. A reserve would have to come from the formula itself, which changes limits that no floor touches, and that is not decided.
+
+**What the change costs:** without an increment and with a clock below the divisor times the overhead, a move now gets a soft limit of 1 ms and is searched very shallowly, where it had 50 to 100 ms and lost on time later. Lag still ends games: every move pays it and no limit reserves it, also when it is below the overhead setting.
+
+**Measurements:**
+
+- Deterministic clock with every answer at its hard limit, 200 moves: without lag all of 10+0, 60+0, 180+0 and 60+0.01 last (develop ends 10+0 after 89 moves). With 30 ms of lag on every move 63, 75, 82 and 71 moves (before 47, 58, 66, 59). Nothing within the unchanged limits can reach 200 with that lag.
+- Simulated clock with the engine on both sides, one thread, 6 games at a time, sides out of time before and after. 10+0 Classical: 16 and 0 of 24 games without lag (a second run of the same rule had 1), 21 and 5 with 10 ms, 20 and 11 with 20 ms. 10+0 Empyrean I: 15 and 3 (second run 2), 21 and 8, 20 and 12. 60+0 Classical: 8 and 0 of 18, 12 and 1, 16 and 9. 180+0 Classical without lag: 3 and 0 of 6.
+- Every limit of the new rule against the old one written out in the test, over a grid of clocks, move numbers, overheads and increments from 50 ms: no difference.
+- Production bench, 31 positions, depth 13: identical node counts with both evaluators (4,387,839 and 4,660,948). The time to depth gate was not run: a fixed depth search does not call the changed code.
