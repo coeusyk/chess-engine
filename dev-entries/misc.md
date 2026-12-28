@@ -781,3 +781,16 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 **Broke / Fixed:** nothing.
 
 **Measurements:** Classical 527 wins, 487 losses and 636 draws in 1,650 games, log likelihood ratio 2.99, +8.4 Elo (-4.7 to 21.6), no game lost on time, 1 of 124 host samples disturbed. Integrated build: key off gives develop's lines on 31 of 31 bench positions with both evaluators, and all 1,070 screen positions equal the match build.
+
+### [2026-12-28] The table move ordering test counts quiescence nodes (#533)
+
+**Built:** one assertion of `MateTtRepetitionRegressionTest` now compares interior plus quiescence nodes where it compared interior nodes alone. No engine code changed.
+
+**Decisions Made:**
+
+- **The sum of both node counts is the measure.** The property is that a table move still orders first when its mate score may not cut. What that saves is the search of the moves otherwise tried before it, and a node below those moves is counted as interior or as quiescence depending on the depth it has left.
+- **On its own branch.** The mate distance candidate (#598) makes the interior counts of the two orders equal, and the search protocol has an expectation that is not a tree shape pin examined apart from the candidate that exposed it.
+
+**Broke / Fixed:** nothing on develop. The old comparison passed there.
+
+**Measurements:** on `a417664c`, table move that mates against one that does not: 2 and 3 interior nodes, 20 quiescence nodes each, so 22 against 23. With a mutant that drops the table move when the stored score is in the mate range the counts are equal, 3 and 3 interior, 26 and 26 in total, and both forms of the assertion fail.
