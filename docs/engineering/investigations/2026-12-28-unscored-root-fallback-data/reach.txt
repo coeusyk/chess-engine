@@ -1,0 +1,82 @@
+1. Highest clock in ms at which the hard limit is at most H ms (0: never)
+rule	increment_ms	move_number	H=1	H=5	H=10	H=35	H=50	H=100
+develop	50	10	33	41	51	101	131	1759
+develop	50	40	33	41	51	101	131	659
+develop	50	100	33	41	51	101	131	659
+develop	10	10	33	41	51	101	131	2959
+develop	10	40	33	41	51	101	131	1109
+develop	10	100	33	41	51	101	131	1109
+develop	0	10	33	41	51	101	131	3239
+develop	0	40	33	41	51	101	131	1214
+develop	0	100	33	41	51	101	131	1214
+603	50	10	33	41	51	101	131	1759
+603	50	40	33	41	51	101	131	659
+603	50	100	33	41	51	101	131	659
+603	10	10	33	41	51	1959	2559	3559
+603	10	40	33	41	51	734	959	1334
+603	10	100	33	41	51	734	959	1334
+603	0	10	33	1439	1639	2519	2839	3839
+603	0	40	33	539	614	944	1064	1439
+603	0	100	33	539	614	944	1064	1439
+
+2. A side's move of the game from which its hard limit is at most H ms, when every move so far spent its soft or
+   its hard limit and nothing else; "-" never in 200 moves, "out" the move that uses up the clock
+control	rule	spends	H=1	H=5	H=10	H=35	H=50	H=100	out
+5+0.05	develop	soft	-	-	-	-	-	113	-
+5+0.05	develop	hard	-	-	-	-	59	43	-
+5+0.05	603	soft	-	-	-	-	-	113	-
+5+0.05	603	hard	-	-	-	-	59	43	-
+10+0	develop	soft	83	81	81	79	78	57	116
+10+0	develop	hard	57	55	54	52	52	41	90
+10+0	603	soft	-	89	79	63	60	53	-
+10+0	603	hard	174	72	63	46	44	39	-
+60+0	develop	soft	109	107	106	104	104	82	141
+60+0	develop	hard	68	66	65	63	63	52	100
+60+0	603	soft	-	114	105	88	85	78	-
+60+0	603	hard	184	83	74	57	55	50	-
+60+0.01	develop	soft	-	-	116	110	110	85	-
+60+0.01	develop	hard	-	-	70	64	64	53	-
+60+0.01	603	soft	-	-	-	99	89	81	-
+60+0.01	603	hard	-	-	124	63	56	51	-
+
+3a. Polls before the first root move is scored, and until depth 1 is complete (cold table)
+set	positions	evaluator	count	median	p99	p999	max
+low: clock below 400 ms	27266	classical	first	4	18	48	157
+low: clock below 400 ms	27266	classical	depth1	61	167	255	553
+low: clock below 400 ms	27266	nnue	first	4	17	41	113
+low: clock below 400 ms	27266	nnue	depth1	60	158	233	430
+spread: plies 40, 120, 200, 280	2936	classical	first	6	59	125	145
+spread: plies 40, 120, 200, 280	2936	classical	depth1	120	368	648	743
+spread: plies 40, 120, 200, 280	2936	nnue	first	6	45	95	157
+spread: plies 40, 120, 200, 280	2936	nnue	depth1	120	332	606	758
+
+3b. Share of positions whose first root move does not fit a hard limit of H ms: polls >= H * rate
+set	evaluator	polls_per_ms	H=1	H=5	H=10	H=35	H=50	H=100
+low: clock below 400 ms	classical	50	0.0844%	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%
+low: clock below 400 ms	classical	100	0.0073%	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%
+low: clock below 400 ms	classical	300	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%
+low: clock below 400 ms	nnue	50	0.0403%	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%
+low: clock below 400 ms	nnue	100	0.0037%	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%
+low: clock below 400 ms	nnue	300	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%
+spread: plies 40, 120, 200, 280	classical	50	1.3624%	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%
+spread: plies 40, 120, 200, 280	classical	100	0.2044%	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%
+spread: plies 40, 120, 200, 280	classical	300	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%
+spread: plies 40, 120, 200, 280	nnue	50	0.8515%	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%
+spread: plies 40, 120, 200, 280	nnue	100	0.0681%	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%
+spread: plies 40, 120, 200, 280	nnue	300	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%	0.0000%
+
+3c. The moves of the match with a clock below 400 ms, each with the hard limit of its own clock and move number:
+    unscored answers the tree alone would give (the match was played with the NNUE evaluator; the count of the
+    match itself is 0). "low" takes every clock at the bottom of its rounding error.
+evaluator	polls_per_ms	moves	at_clock	at_low_end_of_clock
+nnue	10	27266	1	895
+nnue	20	27266	0	115
+nnue	50	27266	0	6
+nnue	100	27266	0	1
+nnue	300	27266	0	0
+classical	10	27266	3	972
+classical	20	27266	0	137
+classical	50	27266	0	17
+classical	100	27266	0	2
+classical	300	27266	0	0
+moves of these with a clock below 42 / 100 / 132 / 231 ms: 43 / 7818 / 12496 / 17368

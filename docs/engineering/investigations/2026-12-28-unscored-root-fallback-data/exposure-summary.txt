@@ -1,0 +1,90 @@
+Vex moves of every committed PGN with engine comments, each game counted once
+files read 204, files with such games 199, games counted 61435, further copies of counted games left out 2456
+
+control|group	games	moves	scored	depth1	unscored_forced	unscored_choice	unscored_unknown	games_unscored_choice	games_depth1	lowest_clock_ms	plus_minus_ms	untimed_moves_before	at_move	below_100	below_250	below_500	below_1000	dates
+10+0.1|current	400	26452	26131	214	321	0	0	0	191	163	435	0	105	0	63	2093	7467	2026.12.15..2026.12.20
+20+0.2|current	200	22223	21858	225	365	0	0	0	186	340	1180	0	219	0	0	356	3503	2026.12.20..2026.12.20
+5+0.05|current	44977	5164126	5140568	1675	23557	1	0	1	1297	22	205	0	93	116116	282532	604452	1505437	2026.12.08..2026.12.26
+6+0.06|current	402	24877	24267	27	610	0	0	0	25	78	300	0	117	11	148	1562	7364	2026.12.17..2026.12.17
+60+0.6|current	802	71399	71149	365	250	0	0	0	340	800	2365	0	69	0	0	0	83	2026.12.14..2026.12.17
+0.5/move|older	14	444	444	0	0	0	0	0	0	-	-	-	-	0	0	0	0	2026.03.28..2026.03.28
+1+0.01|older	467	10944	10944	8	0	0	0	0	5	54	25	0	13	68	1473	4492	10010	2026.03.28..2026.03.29
+10+0.1|older	430	39670	39670	3	0	0	0	0	3	63	435	0	65	18	524	8150	17141	2026.03.28..2026.03.28
+15/move|older	18	950	778	10	4	168	0	18	10	-	-	-	-	0	0	0	0	2026.11.27..2026.12.05
+2+0.02|older	2	42	37	0	4	1	0	1	0	963	10	0	22	0	0	0	2	2026.12.06..2026.12.06
+30+0.3|older	407	35197	35197	0	0	0	0	0	0	440	995	0	65	0	0	24	3375	2026.03.29..2026.03.29
+5+0.05|older	13717	1298717	1292310	634	6406	1	0	1	461	-1841	280	0	90	5914	14071	27202	82821	2026.03.28..2026.12.09
+hg600|older	1	21	21	0	0	0	0	0	0	-	-	-	-	0	0	0	0	2026.03.24..2026.03.24
+
+The same by match record. The 2,000 games of lab/g1/match.pgn are the Empyrean I screen of 2026-12-25 and are counted there.
+record	control|group	games	moves	scored	depth1	unscored_forced	unscored_choice	unscored_unknown	games_unscored_choice	games_depth1	lowest_clock_ms	plus_minus_ms
+2026-11-27-manual-games	15/move|older	8	411	303	4	3	105	0	8	4	-	-
+2026-12-05-manual-games	15/move|older	10	539	475	6	1	63	0	10	6	-	-
+2026-12-08-pv-node-tt-sprt	5+0.05|current	1285	148613	147947	19	666	0	0	0	15	32	225
+2026-12-08-spsa-defect-confirmation	5+0.05|current	100	11433	11391	2	42	0	0	0	2	59	225
+2026-12-08-spsa-null-match	5+0.05|current	1000	115788	115252	22	536	0	0	0	13	35	225
+2026-12-09-cumulative-release-sprt-v070	5+0.05|older	444	50887	50679	9	207	1	0	1	8	35	215
+2026-12-09-spsa-end-match	5+0.05|current	400	49189	48949	4	240	0	0	0	3	52	225
+2026-12-09-spsa-recovery-loop	5+0.05|current	1984	237009	235998	39	1011	0	0	0	30	38	200
+2026-12-10-drawish-endgame-scaling-sprt	5+0.05|current	6462	726217	722940	86	3277	0	0	0	66	28	205
+2026-12-10-improving-ply2-sprt	5+0.05|current	10000	1129044	1123921	172	5123	0	0	0	119	32	230
+2026-12-10-spsa-480-production	5+0.05|current	6400	777008	773814	130	3194	0	0	0	94	22	205
+2026-12-11-eval-candidates-screen	5+0.05|current	6000	665530	662710	120	2820	0	0	0	86	27	225
+2026-12-15-external-assessment	10+0.1|current	200	13290	13043	60	247	0	0	0	54	205	660
+2026-12-15-release-081-qualification	5+0.05|current	5136	579459	576982	96	2477	0	0	0	72	40	230
+2026-12-15-release-081-qualification	60+0.6|current	400	46356	46175	2	181	0	0	0	1	800	2365
+2026-12-15-segmented-sprt-drill	5+0.05|current	410	45842	45631	13	211	0	0	0	9	37	215
+2026-12-15-stage0-preclop	5+0.05|current	2000	220345	219401	33	944	0	0	0	27	40	235
+2026-12-15-vex-time-odds	6+0.06|current	402	24877	24267	27	610	0	0	0	25	78	300
+2026-12-15-vex-time-odds	60+0.6|current	402	25043	24974	363	69	0	0	0	339	870	2430
+2026-12-17-first-own-network	5+0.05|current	400	49207	48342	455	865	0	0	0	366	36	230
+2026-12-17-playing-strength-direction	5+0.05|current	400	49358	48674	451	683	1	0	1	370	49	215
+2026-12-19-empyrean-1-informational-match	20+0.2|current	200	22223	21858	225	365	0	0	0	186	340	1180
+2026-12-20-empyrean-1-external-matches	10+0.1|current	200	13162	13088	154	74	0	0	0	137	163	435
+2026-12-25-mate-verification	5+0.05|current	3000	360084	358616	33	1468	0	0	0	25	24	195
+evidence/issue-25/2026-03-23/game1.pgn	hg600|older	1	21	21	0	0	0	0	0	0	-	-
+tools/results/p17-4/20260920-103500/06b-sprt-authoritative.pgn	5+0.05|older	19	913	912	0	1	0	0	0	0	1049	205
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn	5+0.05|older	13123	1235410	1229212	622	6198	0	0	0	450	58	260
+tools/results/sprt_100k_tuned.pgn	5+0.05|older	56	6184	6184	0	0	0	0	0	0	-1841	280
+tools/results/sprt_sanity.pgn	10+0.1|older	10	874	874	0	0	0	0	0	0	258	320
+tools/results/sprt_smp.pgn	0.5/move|older	14	444	444	0	0	0	0	0	0	-	-
+tools/results/sprt_smp.pgn	1+0.01|older	67	1489	1489	8	0	0	0	0	5	68	35
+tools/results/sprt_smp.pgn	5+0.05|older	25	1667	1667	0	0	0	0	0	0	29	135
+tools/results/sprt_smp2.pgn	10+0.1|older	26	2119	2119	0	0	0	0	0	0	189	285
+tools/results/sprt_smp_2T_20260329_113632.pgn	5+0.05|older	34	2598	2598	0	0	0	0	0	0	15	130
+tools/results/sprt_smp_ac6.pgn	10+0.1|older	88	8643	8643	0	0	0	0	0	0	153	385
+tools/results/sprt_smp_ac6_final.pgn	10+0.1|older	302	27675	27675	2	0	0	0	0	2	63	435
+tools/results/sprt_smp_ac6_final.pgn	5+0.05|older	16	1058	1058	3	0	0	0	0	3	35	100
+tools/results/sprt_smp_test.pgn	10+0.1|older	4	359	359	1	0	0	0	0	1	70	210
+tools/selfplay-proper.pgn	30+0.3|older	407	35197	35197	0	0	0	0	0	0	440	995
+tools/selfplay.pgn	1+0.01|older	400	9455	9455	0	0	0	0	0	0	54	25
+tools/tests/fixtures/pgn_pipeline/mixed-engine-vex-stockfish-19.pgn	2+0.02|older	2	42	37	0	4	1	0	1	0	963	10
+
+Exact upper limits for the share of unscored answers. A trial is a move with two or more legal moves, or a game.
+control|group	choice_moves	unscored_choice	one_sided_95_by_move	two_sided_95_by_move	games	games_with_one	one_sided_95_by_game	two_sided_95_by_game
+10+0.1|current	26131	0	0.000115	0.000141	400	0	0.00746	0.00918
+20+0.2|current	21858	0	0.000137	0.000169	200	0	0.0149	0.0183
+5+0.05|current	5140569	1	9.23e-07	1.08e-06	44977	1	0.000105	0.000124
+6+0.06|current	24267	0	0.000123	0.000152	402	0	0.00742	0.00913
+60+0.6|current	71149	0	4.21e-05	5.18e-05	802	0	0.00373	0.00459
+0.5/move|older	444	0	0.00672	0.00827	14	0	0.193	0.232
+1+0.01|older	10944	0	0.000274	0.000337	467	0	0.00639	0.00787
+10+0.1|older	39670	0	7.55e-05	9.3e-05	430	0	0.00694	0.00854
+15/move|older	946	168	0.199	0.203	18	18	1	1
+2+0.02|older	38	1	0.119	0.138	2	1	0.975	0.987
+30+0.3|older	35197	0	8.51e-05	0.000105	407	0	0.00733	0.00902
+5+0.05|older	1292311	1	3.67e-06	4.31e-06	13717	1	0.000346	0.000406
+hg600|older	21	0	0.133	0.161	1	0	0.95	0.975
+all 5+0.05 current	5140569	1	9.23e-07	1.08e-06	44977	1	0.000105	0.000124
+all clock controls current	5283974	1	8.98e-07	1.05e-06	46379	1	0.000102	0.00012
+
+How the games ended, by the Termination tag. Cute Chess does not record a move that arrives after the flag has fallen.
+group	termination	games
+current	adjudication	29064
+current	no tag	17283
+current	unterminated	32
+older	abandoned	2
+older	adjudication	8515
+older	no tag	5999
+older	time forfeit	520
+older	unterminated	20
