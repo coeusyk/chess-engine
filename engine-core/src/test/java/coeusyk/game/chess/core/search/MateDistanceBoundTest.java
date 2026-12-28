@@ -8,7 +8,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static coeusyk.game.chess.core.search.Searcher.MATE_SCORE;
@@ -174,6 +176,27 @@ class MateDistanceBoundTest {
 
         assertEquals(ply == PLY ? beta : alpha, score, why);
         assertFalse(searcher.correctionHistoryWrittenForTesting(), why);
+    }
+
+    /**
+     * The other side of the rule above: a mate the node finds inside its window is its own value, and it is learned as
+     * before. One row mates, the other is mated. The entry read is the one of the side to move at the node.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            the node mates with its next move | 6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1 | 0 | 1 | 99995
+            the node is mated two plies later | 7k/8/6K1/8/8/8/8/R7 b - - 1 1     | 1 | 2 | -99994
+            """)
+    void aMateFoundInsideTheWindowIsStillLearnedByTheCorrectionHistory(
+            String why, String fen, int side, int depth, int mateScore) throws ReflectiveOperationException {
+        Searcher searcher = searcher();
+
+        assertEquals(mateScore, node(searcher, fen, depth, -INFINITE, INFINITE), why);
+
+        Field field = Searcher.class.getDeclaredField("correctionHistory");
+        field.setAccessible(true);
+        int[] learned = ((int[][]) field.get(searcher))[side];
+        assertTrue(Arrays.stream(learned).anyMatch(value -> Integer.signum(value) == Integer.signum(mateScore)), why);
     }
 
     /** The checks were searched and the quiet mate was not, so the entry may only say that the node is worth no more. */

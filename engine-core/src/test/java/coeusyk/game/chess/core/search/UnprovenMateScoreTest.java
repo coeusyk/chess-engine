@@ -349,12 +349,12 @@ class UnprovenMateScoreTest {
     /** The switch is the only difference, so the recorded false claims are still in the fixtures and not gone by accident. */
     @Test
     void withTheVerificationOffEveryRecordedFalseClaimComesBack() {
-        // The mate distance bounds are off as when the nodes were recorded: one node's window lies below every score at
-        // its ply, and the node bound answers it without searching a move.
-        SearchSwitches off = SearchSwitches.withOff(Feature.MATE_VERIFY, Feature.MATE_DISTANCE);
-        for (Node node : nodes(n -> !n.proven())) {
-            assertEquals(node.score(), search(node, off), node.fen());
+        for (Node node : openNodes(n -> !n.proven())) {
+            assertEquals(node.score(), search(node, SearchSwitches.withOff(Feature.MATE_VERIFY)), node.fen());
         }
+        Node closed = closedNode();
+        SearchSwitches off = SearchSwitches.withOff(Feature.MATE_VERIFY, Feature.MATE_DISTANCE);
+        assertEquals(closed.score(), search(closed, off), closed.fen());
     }
 
     @Test
@@ -379,9 +379,13 @@ class UnprovenMateScoreTest {
     void aMatedClaimRestsOnEveryLegalMoveAndNoMoveIsSearchedTwice() {
         int claims = 0;
         int withdrawn = 0;
-        for (Node node : nodes(n -> n.evaluator().equals("CLASSICAL"))) {
-            // Mate distance off, see withTheVerificationOffEveryRecordedFalseClaimComesBack.
-            Searcher searcher = searcher(node, SearchSwitches.withOff(Feature.RAZORING, Feature.MATE_DISTANCE));
+        List<Node> classical = openNodes(n -> n.evaluator().equals("CLASSICAL"));
+        classical.add(closedNode());
+        for (Node node : classical) {
+            SearchSwitches switches = closedByMateDistance(node)
+                    ? SearchSwitches.withOff(Feature.RAZORING, Feature.MATE_DISTANCE)
+                    : SearchSwitches.withOff(Feature.RAZORING);
+            Searcher searcher = searcher(node, switches);
             MoveLog log = new MoveLog();
             searcher.setEvaluatorStrategy(log);
             int score = alphaBeta(searcher, board(node.fen()), node);
@@ -402,15 +406,17 @@ class UnprovenMateScoreTest {
     /** The search is stopped at every node in turn, so also inside the verification. The unproven score must not be stored. */
     @Test
     void anInterruptedVerificationStoresNothingAndRestoresTheState() {
-        List<Node> nodes = nodes(n -> !n.proven());
+        // The closed node is left out before every eighth node is taken. It was never one of them (it is the 22nd of the
+        // recorded false claims), and the assertion on the correction history below does not hold for it on a search
+        // without the bounds: a node below it finishes and learns a mate before the stop.
+        closedNode();
+        List<Node> nodes = openNodes(n -> !n.proven());
         int interrupted = 0;
         for (int i = 0; i < nodes.size(); i += 8) {
             Node node = nodes.get(i);
             for (int stopAt = 1; ; stopAt++) {
                 TranspositionTable table = new TranspositionTable(1);
-                // Mate distance off: with the bounds the recorded trees have fewer entries, and fewer of the stops fall
-                // inside a verification than the count below asks for.
-                Searcher searcher = searcher(node, SearchSwitches.withOff(Feature.MATE_DISTANCE));
+                Searcher searcher = searcher(node, SearchSwitches.production());
                 searcher.setSharedTranspositionTable(table);
                 EvaluatorStrategy evaluator = evaluator(node);
                 searcher.setEvaluatorStrategy(evaluator);
@@ -513,6 +519,29 @@ class UnprovenMateScoreTest {
         public void onUnmake() {
             height--;
         }
+    }
+
+    // ---- The node the mate distance closes ----
+
+    /**
+     * No score at the node's ply lies inside its window, so the mate distance node bound returns before a move is searched.
+     * The drivers above that need a search run such a node with the bounds off, and every other node as configured.
+     */
+    private static boolean closedByMateDistance(Node node) {
+        return Math.max(node.alpha(), -MATE + node.ply()) >= Math.min(node.beta(), MATE - node.ply() - 1);
+    }
+
+    private static List<Node> openNodes(Predicate<Node> wanted) {
+        return new ArrayList<>(nodes(wanted.and(node -> !closedByMateDistance(node))));
+    }
+
+    /** Exactly one recorded node is closed: its window is -99991 to -99990 and the lowest score of ply 12 is -99988. */
+    private static Node closedNode() {
+        List<Node> closed = nodes(UnprovenMateScoreTest::closedByMateDistance);
+        assertEquals(1, closed.size(), "recorded nodes the mate distance closes");
+        assertEquals("rBk5/P3P3/1PK5/8/8/8/8/8 b - - 2 56", closed.get(0).fen());
+        assertFalse(closed.get(0).proven());
+        return closed.get(0);
     }
 
     // ---- Claims ----
