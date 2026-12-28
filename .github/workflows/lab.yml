@@ -1,0 +1,84 @@
+name: Search lab
+
+# Temporary, never merged: deterministic search diagnostics (fixed nodes, fixed depth) of an experimental branch.
+# It exists on lab/** branches only. Times measured here are not evidence, because the runner is shared.
+on:
+  push:
+    branches: ['lab/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.shards.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: shards
+        run: echo "shards=$(cat lab/shards.json)" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        shard: ${{ fromJSON(needs.list.outputs.shards) }}
+    env:
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build the branch and develop
+        run: bash lab/build.sh
+      - name: Run
+        run: |
+          mkdir -p lab-out
+          bash lab/run.sh 2>&1 | tee "lab-out/console-$SHARD.txt"
+          exit "${PIPESTATUS[0]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-out-${{ matrix.shard }}
+          path: lab-out
+          retention-days: 14
+
+  analyse:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lab-out-*
+          path: results
+      - name: Join the shards
+        run: |
+          set -o pipefail
+          mkdir -p summary
+          python3 lab/aggregate.py results summary | tee summary/summary.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-summary
+          path: summary
+          retention-days: 14
