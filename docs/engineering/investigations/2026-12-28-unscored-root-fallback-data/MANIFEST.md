@@ -19,6 +19,8 @@ Record: [2026-12-28-unscored-root-fallback.md](../2026-12-28-unscored-root-fallb
 - `d3_check.py BASE_SWEEP FIX_SWEEP`
 - `d4_check.py answers-base.tsv answers-fix.tsv judged.tsv`
 - `uci_nodes1.py JAR`
+- `d4_by_game.py answers-base.tsv answers-fix.tsv judged.tsv` (added after review)
+- `uci_stops.py JAR` (added after review)
 
 ## Records
 
@@ -28,6 +30,8 @@ Record: [2026-12-28-unscored-root-fallback.md](../2026-12-28-unscored-root-fallb
 - `judged.tsv`: position, evaluator, score of the unrestricted depth 9 search, then the score of the search restricted to each answer.
 - `d4-summary.txt`: output of `d4_check.py`.
 - `uci-nodes1.txt`: `go nodes 1` through both jars.
-- `suites.tsv`: test counts.
+- `d4-by-game.txt`: output of `d4_by_game.py`.
+- `uci-stops.txt`: `stop`, a stopped ponder search and `movetime 1` through both jars.
+- `suites.tsv`: test counts. The search row is from the run after review.
 
 The three sweep files (4 MB each) are not kept. `Lab sweep` writes them again from the same inputs.

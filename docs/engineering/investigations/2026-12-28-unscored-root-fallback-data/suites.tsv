@@ -1,5 +1,5 @@
 suite	tests	failures	errors	skipped
-engine-core search	467	0	0	3
+engine-core search	468	0	0	3
 engine-core eval	414	0	0	3
 engine-core models, movegen, selfplay, book, notation, tools	211	0	0	0
 engine-core -Psearch-regression	3	0	0	0

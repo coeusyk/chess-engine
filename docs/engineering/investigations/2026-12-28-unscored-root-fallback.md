@@ -72,6 +72,8 @@ All four criteria are met.
 
 14 tests were committed before the change. 9 of them failed on the baseline and passed with the change. The other 5 guard behaviour that did not change.
 
+A review then found that no test pinned the reuse of the root's list: a build that orders again after the abort passed all of them. A fifteenth test was added. From the start position at depth 5, stopped in the middle of the first root move, the answer must stay `a2a3`. The build that orders again answers `d2d4`. The test passes on the baseline too, where `a2a3` is the first generated move.
+
 ### D3
 
 The 64 states are the 31 bench positions with a cold table, 31 positions reached from them by the first two moves of a depth 4 search with a table warmed at the bench position with 2,000 polls, a checkmate and a stalemate. The restricted runs allow every second legal move. Tables were 1 MB. Runs from start depth 1 go to depth 3; runs from start depth 5 go to depth 5 only.
@@ -96,11 +98,15 @@ The PGN gives 429 positions (no SAN failures, no duplicate FEN, 2 positions left
 
 The new answer is worse than the old one in 92 to 118 of the 429 positions in each cell. The ordering is better on average and it is not a search.
 
+A second run used the same plies. The exploratory study had proposed them for this test. A separate verification run measured a prototype of the change on plies 200, 250 and 310 of the same file (422 positions, Classical, 2,000 polls, with its own judge). It ran after the D4 run above. The D4 results were committed before it reported, and it reports that it did not inspect this branch, so neither result informed the other. Its data and figures are not in the repository. A later test of this fallback cannot treat these positions as unseen.
+
+The 429 positions come from 237 games, so the sign test per position treats related positions as independent. With one observation per game the four p values are 9.0e-7, 9.8e-17, 3.5e-8 and 6.2e-14 (`d4_by_game.py`, written after the results and not a criterion).
+
 Not part of the criteria, from the same records: the improvement is larger where the table held a move for the root. Where it held none, the ratios of the four cells are 0.755, 0.533, 0.695 and 0.380 (217, 141, 180 and 81 positions), and three of those four subsets would not have reached p below 0.01 on their own. `d4-summary.txt` has all these rows.
 
 ### Callers
 
-- UCI: a clock or movetime that expired before the first root move, `stop` before it, `go nodes` with a tiny budget and a ponder search stopped that early now get the ordered move. With `go nodes 1` on `4k3/8/8/N2q4/4P3/8/8/4K3 w - - 0 1` the baseline jar answers `a5b7` and the changed jar `e4d5`.
+- UCI: a clock or movetime that expired before the first root move, `stop` before it, `go nodes` with a tiny budget and a ponder search stopped that early now get the ordered move. With `go nodes 1` on `4k3/8/8/N2q4/4P3/8/8/4K3 w - - 0 1` the baseline jar answers `a5b7` and the changed jar `e4d5`. After review, `go infinite` with `stop`, `go ponder` with `stop` and `go movetime 1` on the same position gave the same pair, with no depth completed (`uci-stops.txt`).
 - REST: the same fallback applies to an analysis with `movetime`. The fixed depth endpoints never stop a search this early unless the request is superseded, and then no move is sent.
 - MultiPV: only the first line supplies the answer. Lazy SMP helpers compute the fallback and their answers are not used. With `vex.smp.diagnostics`, a helper stopped that early can now count one table read after the abort.
 - Self-play and the bench never stop a search early.
@@ -109,7 +115,11 @@ Not part of the criteria, from the same records: the improvement is larger where
 
 ### Suites
 
-engine-core: 467 search tests, 414 evaluation tests and 211 others, plus the 3 of the `search-regression` profile. engine-uci: 202 tests. No failure or error. 15 tests were skipped by their own conditions (`suites.tsv`).
+engine-core: 468 search tests, 414 evaluation tests and 211 others, plus the 3 of the `search-regression` profile. engine-uci: 202 tests. No failure or error. 15 tests were skipped by their own conditions (`suites.tsv`). The search tests were run again after the fifteenth test was added; the other groups were not, as only that test file changed.
+
+### The figures quoted before the change
+
+Added after review: the 82 and 176 cp under "What was known before" come from 678 positions of the same match, at plies 160, 220, 280 and 340. That study's data is not in the repository. No result here depends on those figures.
 
 ## What this does not do
 
