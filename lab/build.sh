@@ -24,6 +24,10 @@ BOTH=d9600555
 case $SHARD in
   mutants | interrupt) # they build what they test
     mvn -B -q -pl engine-core,engine-uci -am test -Dtest=SearchSwitchesTest -Dsurefire.failIfNoSpecifiedTests=false ;;
+  moves)
+    build base $DEVELOP plain
+    build both $BOTH plain
+    sha256sum lab-jars/*.jar | tee lab-out/moves-jars.log ;;
   *)
     build base-i $DEVELOP counts
     build both-i $BOTH counts

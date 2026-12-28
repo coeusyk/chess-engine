@@ -12,6 +12,23 @@ interrupt)
   python3 lab/interrupt_mutants.py lab-out/interrupt_mutants.txt
   exit 0 ;;
 esac
+if [[ $SHARD == moves ]]; then # the checker of #613, reported beside the registered screens
+  step1=docs/engineering/investigations/2026-12-18-empyrean-1-qualification-data/step1.py
+  net=$PWD/networks/empyrean-1/empyrean-1.nnue
+  for jar in base both; do
+    for ev in classical nnue; do
+      python3 lab/mates.py "$step1" "lab-jars/$jar.jar" "$net" lab/mates.tsv "$ev" 0 1 1000000 "lab-out/moves-$jar-$ev.jsonl" &
+    done
+  done
+  wait
+  for jar in base both; do cat "lab-out/moves-$jar-classical.jsonl" "lab-out/moves-$jar-nnue.jsonl" > "lab-out/moves-$jar.jsonl"; done
+  wc -l lab-out/moves-*.jsonl
+  code=0
+  python3 tools/mate_moves.py lab-out/moves-base.jsonl lab-out/moves-both.jsonl --reference-jar lab-jars/base.jar --candidate-jar lab-jars/both.jar \
+    --judge /usr/games/stockfish --cache lab-out/verdicts.jsonl > lab-out/mate_moves.txt || code=$?
+  echo "exit status $code" | tee -a lab-out/mate_moves.txt
+  exit 0
+fi
 python3 - <<'PY' > jobs.txt
 import json, os
 shard = os.environ["SHARD"]

@@ -24,11 +24,14 @@ SIZE = {"screen": 1070, "heldout": 500}
 
 by = collections.defaultdict(dict)
 for path in glob.glob(f"{src}/**/*.jsonl", recursive=True):
-    if "shorter" not in path:
+    if "shorter" not in path and "lab-out-moves" not in path:
         for line in open(path):
             if line.strip():
                 r = json.loads(line)
                 by[r["set"], r["ev"], r["arm"]][r["id"]] = r
+if not by:
+    print("no rows of the mate screens in this run")
+    sys.exit(0)
 
 
 def found(r):
