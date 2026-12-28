@@ -1,0 +1,9 @@
+positions and table states 64 cold 33 warm 31
+cuts 59975
+scored 57592
+terminal 16
+unscored 2367
+unscored where the answer changed 1503
+unscored where the baseline gave the first searched move 963
+FAIL unscored answer is not the first searched move 121 [('bench1', 'cold', 'classical', 'all', '5', '731'), ('bench1', 'cold', 'classical', 'all', '5', '1459'), ('bench1', 'cold', 'classical', 'restricted', '5', '1199'), ('bench1', 'cold', 'classical', 'restricted', '5', '2395'), ('bench1', 'cold', 'nnue', 'all', '5', '1001')]
+D3 NOT MET

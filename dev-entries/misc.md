@@ -1085,6 +1085,101 @@ A match needs the owner's approval of this table or of a change to it.
 - Dry path: `--prepare-only` with a stub Cute Chess passes the network preflight on both sides and writes two sided resignation. The call without the flag is refused. No game was started.
 - Pending: the native time to depth gate on the new jars, external independent verification (Gemini Helium) of the merged engine code and the registration, and the owner's approval of the match.
 
+### [2026-12-28] A search that scored no root move answers with the root's first move (#601)
+
+**Built:** when the hard limit, a stop or a node budget ends a search before any root move is scored, the answer is now the move the root searches first: the table move of an earlier search when it is legal here, else the first in the move ordering. It was the first generated legal move. The same holds for `movetime`, `go nodes` with a tiny budget and a ponder search stopped that early, and for a REST analysis with `movetime`. `searchmoves` is respected, a terminal root has no move, and an answer with a scored root move is as before.
+
+**Decisions Made:**
+
+- **The root's own ordered list is kept when the root loop ran.** Ordering it again after the abort, as the exploratory prototype did, gives another move at 121 of the 59,975 cuts of the sweep, all at start depth 5, where quiet history has changed in between. Only Lazy SMP helpers start there.
+- **Depth 1 is not completed past the hard limit.** That would change the contract that a passed hard limit ends the search.
+- **Its own branch**, not a further commit of #603. It changes no limit, and develop has the same answer.
+- **The criteria were committed before the change and before the held out positions were used.** The figures that chose the candidate are exploratory.
+
+**Broke / Fixed:** the answer in generation order, given also while the table held a root move and while the ordered move was being searched.
+
+**Measurements:** all four criteria met. No clock change. The 31 bench positions at depth 13 give identical lines with both evaluators (4,598,870 and 4,210,493 nodes). Poll cut sweep: 57,592 cuts with a scored move equal the baseline, 2,367 without one equal the first searched move. On 429 positions at plies 200, 250 and 310 of a 5+0.05 match, judged at depth 9, the mean loss of an answer given at an expired limit fell from 186 to 190 cp to 51 to 107 cp over the four cells, and answers losing 300 cp or more from 18.6 to 19.8 percent to 4.4 to 11.2 percent (sign test p at most 3.4e-8; with one observation per game, 237 games, at most 9.0e-7). A separate verification run also measured a prototype on these plies of the same file, after this run and without either result informing the other, so they are no longer unseen positions. No match was run, games lost on time were not measured, #601's criteria stay unmet, and the review by Gemini Helium is pending. Details: `docs/engineering/investigations/2026-12-28-unscored-root-fallback.md`.
+
+**Added 2026-12-28, the class and the exposure.**
+
+**Decisions Made:**
+
+- **The owner's decision:** a behavioural search improvement, not a correctness correction, and separate from #603.
+- **A screen is not the validation of the changed answer.** At the rate of committed games, a 2,000 game screen at 5+0.05 would give 0.022 unscored answers of the changed build (95 percent upper limit 0.105), which can add at most 0.04 Elo. Whether the screen of the testing policy is run for harm elsewhere is the owner's decision.
+- **Proposed, not registered:** a test on 1,400 positions from games no earlier test of this change used, with the answers of both jars through `go nodes` and a judge other than Vex. It replaces no match that the testing policy requires.
+
+**Measurements:** in 199 committed PGN files, 61,435 games, builds with develop's limits gave 1 unscored answer in 5,140,569 moves with a choice at 5+0.05 (the first network search of a fresh process) and none in 143,405 moves at the other controls with an increment. The 2,000 games the D4 positions come from have none in 239,107. No game on a sudden death clock without an increment has been committed. No game of the builds counted was lost on time, so no late move is missing from the count. The first root move needs a median of 4 to 6 clock polls and at most 157 on the positions tried (cold table), so at an assumed 50 polls per ms or more, and without a pause, only a hard limit of 1 to 4 ms, about 40 ms of clock or less, leaves it unscored. No game was played and nothing was timed for this.
+
+**Added 2026-12-28, the position study is registered and not run.**
+
+**Built:** the preregistration, the sample and the scripts of the authorized position study: 1,400 positions from 1,400 games and openings of 15 match records at 5+0.05, at moves with less than 400 ms. No position of `lab/g1/match.pgn` and no position that a study file, test or tool of the repository writes down is among them. Both jars answer them through `go nodes` two plies earlier and then `go nodes 1`, and Stockfish 17.1 at 1,000,000 nodes a move scores every distinct answer.
+
+**Decisions Made:**
+
+- **The primary figure is the paired difference of the two moves' scores**, with a one sided 95 percent lower bound above zero in all four cells and no larger share of answers that lose 300 cp or more. A failure draws no second sample.
+- **Positions, not only games, are excluded**, so that a position of an earlier test cannot come back through an opening or a repeated line.
+- **The judge's budget was chosen on positions of D4**, which were examined before.
+- **The result is not a match.** It gives no Elo and no frequency, and does not satisfy the testing policy.
+
+**Broke / Fixed:** nothing in the engine.
+
+**Measurements:** none of the study. Script checks and the budget pilot ran on D4 positions only. Details: `docs/engineering/investigations/2026-12-28-unscored-root-fallback-study.md`.
+
+**Added 2026-12-28, the registered sample was redrawn before any run.**
+
+**Built:** `study.py examined`, which lists every position that the repository's study files, tests and tools write down and that the draw could take, on every branch and tag. The sample was drawn again with it.
+
+**Decisions Made:** every file that is not a PGN game record counts, including the PGN diagnostics of two SPRTs, so that no file has to be judged one by one. Game records themselves do not count, apart from `lab/g1/match.pgn`: every sampled position comes from one.
+
+**Broke / Fixed:** the first registered sample (commit `7730c0e3`, never published) claimed to hold no position examined before, and that was false. It excluded only this record, the clock study and uncommitted work. A review found positions of earlier studies in it before anything ran. 94 of its 1,400 positions are excluded by the complete rule.
+
+**Measurements:** none of the study. No build answered and no judge scored a position of either draw.
+
+**Added 2026-12-28, the position study ran and passed its frozen rule.**
+
+**Built:** the result document, and beside the frozen files the rows of the run, its output and manifest, their checksums and `recompute.py`, which rebuilds `result.txt` from the rows with the frozen `study.py`. No frozen file changed and nothing in the engine changed.
+
+**Decisions Made:**
+
+- **The rows are kept, not only the output**, as one compressed archive, so that every figure can be recomputed without a jar or the judge. One line of the run manifest was removed, the JVM's message about `JAVA_TOOL_OPTIONS` with system paths and proxy settings, and the last line of the run log, which named the output directory.
+- **The verdict is stated with what it does not cover.** It gives no Elo and no frequency, says nothing about time losses, does not satisfy the testing policy and was not measured on develop `fc9ab02f`. The owner decided its class on 2026-12-28, a behavioural search improvement and not a correctness correction. Which match it gets is still the owner's decision.
+- **The first registered sample stays on record** as replaced before any run.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** the study ran once, on the container, on 1,400 positions from 1,400 games, with Stockfish 17.1 at 1,000,000 nodes a move. PASS in 4 of 4 cells (two evaluators, 2,000 and 50,000 nodes for the earlier search). Mean paired difference 109.96 to 157.67 cp, one sided 95 percent lower bounds 93.69 to 141.73 cp. Answers losing 300 cp or more: 25.00 percent for develop and 5.36 to 11.57 percent for the change. The change's move scores worse than develop's in 182 to 224 positions of a cell, 300 cp or more worse in 37 to 72 (2.64 to 5.14 percent). Severe improvements: 261 to 311. At 4,000,000 nodes 28 of 37, 34 of 45, 55 of 66 and 57 of 72 severe regressions stay severe. Where the table held no root move (219 to 526 positions) the mean is 34.38 to 58.07 cp, with lower bounds 5.59 to 32.90. No `go nodes 1` search printed a score, no answer was illegal, and 0 of 11,200 probe rows differ. Details: `docs/engineering/investigations/2026-12-28-unscored-root-fallback-study-result.md`.
+
+**Added 2026-12-28, corrections to the record of the position study after review.**
+
+**Built:** corrections in the result document. No frozen file, figure of `result.txt` or verdict changed, and nothing in the engine.
+
+**Decisions Made:** the preregistration stays as frozen, with its two outdated or inexact sentences, and the result document says what holds instead. The count of severe regressions by table group is added there, marked as made after the run.
+
+**Broke / Fixed:**
+
+- The entries above and the preregistration call the first registered sample's commit `7730c0e3` "never published". It is the parent of the frozen commit `374ae5ac` and was pushed with it at 10:47:25 UTC, 8 seconds before the run's recorded start.
+- "0 of 11,200 probe rows differ" covers the answer and the earlier search's move, with a forced move counted as no search. It does not cover the depth of the earlier search, which differs by one ply in 3,574 rows.
+- The preregistration's run command asks for the commit that added it. The run named `374ae5ac`, which revised the frozen files, not `7730c0e3`, which added them.
+- "Less than 400 ms" in these entries means the clock rebuilt from the printed move times, which is approximate.
+
+**Measurements:** none new from an engine or a judge. Counted from the stored rows after the run: severe regressions are 4.6 to 9.0 percent of the positions where the table held no root move, against 2.2 to 3.5 percent of the others, over the four cells. 1,052 of 5,863 judge scores come from a line printed before 900,000 nodes, 761 of them below depth 245.
+
+**Added 2026-12-28, integrated with develop `7b347c2b`, checked again, and the screen is registered.**
+
+**Built:** a merge of develop with #602, #604, #605, #606, #610, #597, #613, #600 and #611. The change is the same by `git patch-id`. The registration of the screen, its start and verdict scripts and the outputs of the repeated checks are in the record and its data folder. No game was played.
+
+**Decisions Made:**
+
+- **The owner's decision:** a bounded screen of 2,000 games and no SPRT for a gain. The launch needs a separate word.
+- **The policy's own pass rule**, 1.645 standard errors of the run from the opening pairs, and no fixed threshold as in the registration of #609.
+- **Harm done by the change must not end as a void run.** A crash, a stall, an illegal move or more than 5 games lost on time by the changed build hold the change for an explanation, before the void rule is looked at. The independent review (Gemini Helium, high effort, nothing blocking) found two ways around that in the first verdict script, and both are closed.
+- **Empyrean I on both sides, and Classical is not screened.** Its slower searches are the likelier ones to be cut before a root move is scored.
+- **The screen is not evidence about the changed answer.** About 0.02 such answers are expected in 2,000 games. `exposure_count.py` counts them afterwards.
+
+**Broke / Fixed:** nothing in the engine.
+
+**Measurements:** 71 of 71 positions identical to develop with both evaluators. Interruption sweep met: 59,966 cuts, 57,581 with a scored root move as on develop, 2,369 without one answered by the first root move develop searches, 1,415 of them another answer than develop's. Tactical screen of #613: exit status 0 and 2,140 equal rows. Native time to depth over develop: 1.003 with Classical and 1.005 with Empyrean I, limit 1.05.
+
 ### [2026-12-28] The tactical screen classifies the move each build selects, with proofs
 
 **Built:** `tools/mate_moves.py` and `tools/MateProver.java`, with their controls in `tools/tests/test_mate_moves.py`, and a new "Tactical screen" section in `docs/engineering/search-development.md`.
@@ -1227,3 +1322,17 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** none new. The two matches are in the entries above.
+
+### [2026-12-29] The root fallback passes its screen and goes into develop (PR #608, #601)
+
+**Built:** nothing new. The registered screen of 2,000 games was played with the change as registered on 2026-12-28.
+
+**Decisions Made:**
+
+- **Merged under the owner's conditional approval of 2026-12-29:** each of #608, #609 and #612 goes into develop when its own acceptance requirements are met.
+- **PASS means that no large regression was detected.** It is reported neither as neutrality nor as a gain.
+- **The evidence for the changed answer stays the position study.** The match never reached it, as the exposure count had predicted.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** 560 wins, 535 losses, 905 draws, +4.3 Elo, standard error 5.6 from 1,000 pairs, threshold -9.1. 0 of 148 host samples disturbed, no loss on time, no fault. A second count of the PGN with separate code agrees. 241,308 moves, 1,171 unscored and forced, none unscored with a choice. Details: `docs/engineering/investigations/2026-12-28-unscored-root-fallback.md`.

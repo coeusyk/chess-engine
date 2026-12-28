@@ -1,0 +1,6 @@
+positions	429	games	237
+evaluator	polls	better	worse	equal	p
+classical	2000	139	68	30	9.03e-07
+classical	50000	164	46	27	9.82e-17
+nnue	2000	142	63	32	3.49e-08
+nnue	50000	158	51	28	6.24e-14
