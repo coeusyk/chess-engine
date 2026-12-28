@@ -867,12 +867,14 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Decisions Made:**
 
-- **The sum of both node counts is the measure.** The property is that a table move still orders first when its mate score may not cut. What that saves is the search of the moves otherwise tried before it, and a node below those moves is counted as interior or as quiescence depending on the depth it has left.
+- **The sum of both node counts is the measure.** The property is that a table move still orders first when its mate score may not cut. What that saves depends on the window. In this test on develop beta is open and nothing cuts off, so every move is searched in both orders, and the mating move searched first saves its own second search with the full window, one interior node. Where a bound lets the mate cut off, as with the mate distance bounds, it saves the moves ordered before it, and their nodes are interior or quiescence by the depth they have left.
 - **On its own branch.** The mate distance candidate (#598) makes the interior counts of the two orders equal, and the search protocol has an expectation that is not a tree shape pin examined apart from the candidate that exposed it.
 
 **Broke / Fixed:** nothing on develop. The old comparison passed there.
 
-**Measurements:** on `a417664c`, table move that mates against one that does not: 2 and 3 interior nodes, 20 quiescence nodes each, so 22 against 23. With a mutant that drops the table move when the stored score is in the mate range the counts are equal, 3 and 3 interior, 26 and 26 in total, and both forms of the assertion fail.
+**Measurements:** on `a417664c`, table move that mates against one that does not: 2 and 3 interior nodes, 20 quiescence nodes each, so 22 against 23. With a mutant that drops the table move when the stored score is in the mate range the counts are equal, 3 and 3 interior, 26 and 26 in total, and both forms of the assertion fail. On develop `fc9ab02f` with continuation history the clean and the mutant counts are the same as these.
+
+**Limits:** the margin is one node. The sum can hide a loss of interior nodes when the quiescence nodes fall by more. An independent review (Gemini Helium, high effort) found nothing blocking. It found that the first explanation of the saving did not hold for this test, which is corrected here and in the test, and the failure message now gives both counts.
 
 ### [2026-12-28] Eight mated nodes are asked for a real mate and not for one bound (PR #605)
 
