@@ -51,6 +51,9 @@ scan)
   wait
   wc -l scan.in lab-out/scan/*
   ;;
+mutants)
+  python3 "$data/7b347c2b/mutants.py" lab-out/mutants.txt
+  ;;
 refute)
   python3 -m pip install -q chess==1.11.2
   curl -sSfL -o sf.tar https://github.com/official-stockfish/Stockfish/releases/download/sf_18/stockfish-ubuntu-x86-64-avx2.tar
