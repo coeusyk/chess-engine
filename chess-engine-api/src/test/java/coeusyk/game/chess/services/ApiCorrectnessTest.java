@@ -237,4 +237,30 @@ class ApiCorrectnessTest {
         var response = new AnalysisController(null).handleAborted(new SearchAbortedException("superseded"));
         assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
     }
+
+    @Test
+    void aScoreThatIsOnlyALowerBoundIsStreamedAsOne() {
+        AnalysisService analysis = new AnalysisService();
+        try {
+            List<Map<?, ?>> sent = new ArrayList<>();
+            SseEmitter emitter = new SseEmitter() {
+                @Override
+                public void send(SseEventBuilder builder) {
+                    builder.build().forEach(part -> {
+                        if (part.getData() instanceof Map<?, ?> payload) sent.add(payload);
+                    });
+                }
+            };
+            AtomicBoolean cancelled = new AtomicBoolean(false);
+            List<Move> pv = List.of(new Move(52, 36));
+
+            analysis.sendInfoEvent(emitter, new IterationInfo(8, 12, 35, 900, 100, 3, pv, 1, false, false), cancelled, START);
+            analysis.sendInfoEvent(emitter, new IterationInfo(8, 12, 35, 950, 105, 3, pv, 1, false, false, true), cancelled, START);
+
+            assertEquals(Map.of("type", "cp", "value", 35), sent.get(0).get("score"));
+            assertEquals(Map.of("type", "cp", "value", 35, "bound", "lower"), sent.get(1).get("score"));
+        } finally {
+            analysis.shutdown();
+        }
+    }
 }

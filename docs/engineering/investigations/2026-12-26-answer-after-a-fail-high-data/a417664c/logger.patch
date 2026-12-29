@@ -1,0 +1,57 @@
+--- a/Searcher.java
++++ b/Searcher.java
+@@ -23,6 +23,9 @@
+ import org.slf4j.LoggerFactory;
+ 
+ public class Searcher {
++    public static final ThreadLocal<Object[]> CASELOG = ThreadLocal.withInitial(() -> new Object[8]);
++    // 0 failing move, 1 its score, 2 last depth's move, 3 cut best move, 4 cut best score, 6 depth, 7 trace of the passes
++
+     @FunctionalInterface
+     public interface IterationListener {
+         void onIteration(IterationInfo info);
+@@ -1144,9 +1147,12 @@
+         int alpha = Math.max(-INF, previousIterationScore - aspirationInitialDeltaCp);
+         int beta = Math.min(INF, previousIterationScore + aspirationInitialDeltaCp);
+         int consecutiveFailures = 0;
++        Object[] log = CASELOG.get();
++        log[0] = null; log[2] = preferredMove; log[3] = null; log[6] = depth; log[7] = new StringBuilder();
+ 
+         while (true) {
+             long nodesBeforePass = nodesVisited;
++            ((StringBuilder) log[7]).append(" [").append(alpha).append(',').append(beta).append(']');
+             RootResult iteration = searchRoot(board, depth, preferredMove, shouldStopHard, alpha, beta, maxCheckExtensions, excludedRootMoves);
+             if (iteration.aborted || iteration.bestMove == null) {
+                 if (iteration.aborted) {
+@@ -1172,6 +1178,7 @@
+             consecutiveFailures++;
+             if (consecutiveFailures >= 2) {
+                 timeStats.aspirationFullWindowFallbacks++;
++                ((StringBuilder) log[7]).append(" [full]");
+                 RootResult fullWindow = searchRoot(board, depth, preferredMove, shouldStopHard, -INF, INF, maxCheckExtensions, excludedRootMoves);
+                 if (fullWindow.aborted) {
+                     timeStats.abortedInResearch = true;
+@@ -1277,6 +1284,7 @@
+         int rootMoveIndex = 0;
+         for (Move move : moves) {
+             if ((nodeBudget != null && nodeBudget.isExhausted()) || shouldStopHard.getAsBoolean()) {
++                CASELOG.get()[3] = bestMove; CASELOG.get()[4] = bestScore;
+                 timeStats.abortedRootMovesDone = rootMoveIndex;
+                 timeStats.abortedRootMovesTotal = moves.size();
+                 return new RootResult(bestMove, bestScore, buildPrincipalVariation(), true,
+@@ -1345,7 +1353,15 @@
+             board.unmakeMove();
+             rootMoveIndex++;
+ 
++            if (!aborted) {
++                Object[] log = CASELOG.get();
++                if (log[0] != null && sameMove(move, (Move) log[0])) log[0] = null;
++                if (score >= rootBeta) { log[0] = move; log[1] = score; }
++                if (log[7] != null) ((StringBuilder) log[7]).append(' ').append(coeusyk.game.chess.core.notation.SanConverter.toUci(move)).append('=').append(score);
++            }
++
+             if (aborted) {
++                CASELOG.get()[3] = bestMove; CASELOG.get()[4] = bestScore;
+                 // The move that was being searched did not finish, so it is not counted as done.
+                 timeStats.abortedRootMovesDone = rootMoveIndex - 1;
+                 timeStats.abortedRootMovesTotal = moves.size();

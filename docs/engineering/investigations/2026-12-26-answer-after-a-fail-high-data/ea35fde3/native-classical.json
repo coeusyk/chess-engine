@@ -1,0 +1,198 @@
+[
+  {
+    "pair": 1,
+    "variant": "develop-ea35fde3",
+    "nodes": 4119334,
+    "time_ms": 8829,
+    "nps": 466568
+  },
+  {
+    "pair": 1,
+    "variant": "failhigh",
+    "nodes": 4119334,
+    "time_ms": 8906,
+    "nps": 462534
+  },
+  {
+    "pair": 1,
+    "variant": "matedistance",
+    "nodes": 4081595,
+    "time_ms": 8931,
+    "nps": 457014
+  },
+  {
+    "pair": 1,
+    "variant": "develop-again",
+    "nodes": 4119334,
+    "time_ms": 9022,
+    "nps": 456587
+  },
+  {
+    "pair": 2,
+    "variant": "failhigh",
+    "nodes": 4119334,
+    "time_ms": 8774,
+    "nps": 469493
+  },
+  {
+    "pair": 2,
+    "variant": "matedistance",
+    "nodes": 4081595,
+    "time_ms": 8910,
+    "nps": 458091
+  },
+  {
+    "pair": 2,
+    "variant": "develop-again",
+    "nodes": 4119334,
+    "time_ms": 8893,
+    "nps": 463210
+  },
+  {
+    "pair": 2,
+    "variant": "develop-ea35fde3",
+    "nodes": 4119334,
+    "time_ms": 8914,
+    "nps": 462119
+  },
+  {
+    "pair": 3,
+    "variant": "matedistance",
+    "nodes": 4081595,
+    "time_ms": 9024,
+    "nps": 452304
+  },
+  {
+    "pair": 3,
+    "variant": "develop-again",
+    "nodes": 4119334,
+    "time_ms": 8710,
+    "nps": 472943
+  },
+  {
+    "pair": 3,
+    "variant": "develop-ea35fde3",
+    "nodes": 4119334,
+    "time_ms": 8816,
+    "nps": 467256
+  },
+  {
+    "pair": 3,
+    "variant": "failhigh",
+    "nodes": 4119334,
+    "time_ms": 8686,
+    "nps": 474249
+  },
+  {
+    "pair": 4,
+    "variant": "develop-again",
+    "nodes": 4119334,
+    "time_ms": 8699,
+    "nps": 473541
+  },
+  {
+    "pair": 4,
+    "variant": "develop-ea35fde3",
+    "nodes": 4119334,
+    "time_ms": 8747,
+    "nps": 470942
+  },
+  {
+    "pair": 4,
+    "variant": "failhigh",
+    "nodes": 4119334,
+    "time_ms": 8828,
+    "nps": 466621
+  },
+  {
+    "pair": 4,
+    "variant": "matedistance",
+    "nodes": 4081595,
+    "time_ms": 8762,
+    "nps": 465829
+  },
+  {
+    "pair": 5,
+    "variant": "develop-ea35fde3",
+    "nodes": 4119334,
+    "time_ms": 8835,
+    "nps": 466251
+  },
+  {
+    "pair": 5,
+    "variant": "failhigh",
+    "nodes": 4119334,
+    "time_ms": 9012,
+    "nps": 457094
+  },
+  {
+    "pair": 5,
+    "variant": "matedistance",
+    "nodes": 4081595,
+    "time_ms": 8738,
+    "nps": 467108
+  },
+  {
+    "pair": 5,
+    "variant": "develop-again",
+    "nodes": 4119334,
+    "time_ms": 8653,
+    "nps": 476058
+  },
+  {
+    "pair": 6,
+    "variant": "failhigh",
+    "nodes": 4119334,
+    "time_ms": 8762,
+    "nps": 470136
+  },
+  {
+    "pair": 6,
+    "variant": "matedistance",
+    "nodes": 4081595,
+    "time_ms": 8514,
+    "nps": 479398
+  },
+  {
+    "pair": 6,
+    "variant": "develop-again",
+    "nodes": 4119334,
+    "time_ms": 8666,
+    "nps": 475344
+  },
+  {
+    "pair": 6,
+    "variant": "develop-ea35fde3",
+    "nodes": 4119334,
+    "time_ms": 8776,
+    "nps": 469386
+  },
+  {
+    "pair": 7,
+    "variant": "matedistance",
+    "nodes": 4081595,
+    "time_ms": 8822,
+    "nps": 462660
+  },
+  {
+    "pair": 7,
+    "variant": "develop-again",
+    "nodes": 4119334,
+    "time_ms": 8614,
+    "nps": 478213
+  },
+  {
+    "pair": 7,
+    "variant": "develop-ea35fde3",
+    "nodes": 4119334,
+    "time_ms": 8659,
+    "nps": 475728
+  },
+  {
+    "pair": 7,
+    "variant": "failhigh",
+    "nodes": 4119334,
+    "time_ms": 8537,
+    "nps": 482527
+  }
+]
