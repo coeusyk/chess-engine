@@ -1,0 +1,26 @@
+== classical 38 Counter({'fifty-move': 19, 'lost-draw': 16, 'blunder-to-draw': 3})
+  fifty-move n=19: position test keep+progress at 200k/2M/6M: [8, 10, 14] keep-no-progress: [11, 9, 5] median depth [9, 13, 15] median |G|/legal 0.72
+      KQvKP: n=5 200k 4 2M 4 6M 5 dtz [15, 17, 25, 31, 33] rho all 0.331 rho dtz>=11 0.306
+      KQvKR: n=14 200k 4 2M 6 6M 9 dtz [29, 33, 35, 35, 35, 37, 39, 41, 41, 43, 45, 45, 51, 53] rho all 0.253 rho dtz>=11 0.436
+    play-out at 200000: n=19 Counter({'cursed-win': 12, 'converted': 7}) {'KQvKP': '4/5', 'KQvKR': '3/14'}
+    play-out at 2000000: n=10 Counter({'converted': 6, 'cursed-win': 4}) {'KQvKP': '4/4', 'KQvKR': '2/6'}
+  blunder-to-draw n=3: position test keep+progress at 200k/2M/6M: [0, 1, 1] keep-no-progress: [0, 0, 0] median depth [10, 13, 15] median |G|/legal 0.5
+      KQvKP: n=2 200k 0 2M 1 6M 1 dtz [11, 13] rho all 0.331 rho dtz>=11 0.306
+      KQvKR: n=1 200k 0 2M 0 6M 0 dtz [43] rho all 0.253 rho dtz>=11 0.436
+    margin keep - played (cp) at 200k: sorted [-16, -1, 262] within 12: 1 within 50: 2 played >= keep: 2
+  lost-draw n=16: position test keep+progress at 200k/2M/6M: [3, 8, 10] keep-no-progress: [0, 0, 0] median depth [13, 19, 23] median |G|/legal 0.2
+      KBvKR: n=12 200k 3 2M 5 6M 7 dtz [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] rho all None rho dtz>=11 None
+      KNvKR: n=4 200k 0 2M 3 6M 3 dtz [0, 0, 0, 0] rho all None rho dtz>=11 None
+    margin keep - played (cp) at 200k: sorted [-28, -16, -11, -9, -8, -4, -4, -2, -1, 0, 4, 9, 10, 15, 22, 428] within 12: 11 within 50: 15 played >= keep: 10
+    blunder-to-draw play-outs [('KQvKP-06', 'draw', 'converted'), ('KQvKP-07', 'draw', 'converted'), ('KQvKR-06', 'draw', None)]
+== empyrean 47 Counter({'fifty-move': 31, 'lost-draw': 16})
+  fifty-move n=31: position test keep+progress at 200k/2M/6M: [16, 16, 17] keep-no-progress: [15, 15, 14] median depth [9, 14, 17] median |G|/legal 0.65
+      KQvKP: n=11 200k 11 2M 10 6M 10 dtz [15, 17, 25, 25, 31, 33, 33, 33, 35, 37, 39] rho all 0.071 rho dtz>=11 0.302
+      KQvKR: n=19 200k 5 2M 5 6M 6 dtz [25, 27, 29, 33, 35, 35, 35, 37, 39, 39, 41, 41, 43, 43, 43, 45, 45, 51, 53] rho all 0.088 rho dtz>=11 0.412
+      KRvKP: n=1 200k 0 2M 1 6M 1 dtz [13] rho all 0.048 rho dtz>=11 0.116
+    play-out at 200000: n=31 Counter({'cursed-win': 26, 'converted': 5}) {'KQvKP': '1/11', 'KQvKR': '4/19', 'KRvKP': '0/1'}
+    play-out at 2000000: n=12 Counter({'converted': 6, 'cursed-win': 6}) {'KQvKP': '2/6', 'KQvKR': '4/6'}
+  lost-draw n=16: position test keep+progress at 200k/2M/6M: [9, 11, 10] keep-no-progress: [0, 0, 0] median depth [11, 18, 20] median |G|/legal 0.25
+      KBvKR: n=12 200k 5 2M 7 6M 6 dtz [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] rho all None rho dtz>=11 None
+      KNvKR: n=4 200k 4 2M 4 6M 4 dtz [0, 0, 0, 0] rho all None rho dtz>=11 None
+    margin keep - played (cp) at 200k: sorted [-49, -32, -22, -12, -12, -10, -4, -4, -2, -1, 2, 5, 10, 14, 24, 37] within 12: 10 within 50: 16 played >= keep: 10

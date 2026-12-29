@@ -1,0 +1,460 @@
+{"unique_games": 42123, "completed": 42081, "unterminated": 42, "tables5": ["KBBvKB", "KBBvKN", "KBBvKQ", "KBBvKR", "KBNvKB", "KBNvKN", "KBNvKQ", "KBNvKR", "KNNvKB", "KNNvKN", "KNNvKP", "KNNvKQ", "KNNvKR", "KQBvKB", "KQBvKN", "KQBvKQ", "KQBvKR", "KQNvKQ", "KQPvKQ", "KQQvKQ", "KQRvKQ", "KQRvKR", "KRBvKR", "KRNvKR", "KRPvKR", "KRRvKR"], "errors": 1208, "games_with_tail_le7": 12739, "board_checks": {}, "ended_by_rep": 1970, "rep_allowed": 5}
+
+===  reach
+men	games	of_all	share	completed	of_completed	share_completed	entry_ply_q1/median/q3	sets_with_adjudication	sets_played_out(time-odds,manual,2 fixture)
+<=7	12739	42123	30.24%	12734	42081	30.26%	94/107/126	12530/41659 (30.08%)	204/422 (48.34%)
+<=6	10025	42123	23.80%	10022	42081	23.82%	100/115/136	9851/41659 (23.65%)	171/422 (40.52%)
+<=5	7155	42123	16.99%	7152	42081	17.00%	106/123/148	7028/41659 (16.87%)	124/422 (29.38%)
+<=4	4789	42123	11.37%	4787	42081	11.38%	114/135/168	4704/41659 (11.29%)	83/422 (19.67%)
+<=3	2491	42123	5.91%	2490	42081	5.92%	120/141/179	2449/41659 (5.88%)	41/422 (9.72%)
+
+===  reach_by_set
+set	games	<=7	<=6	<=5	<=4	<=3	share<=5
+segmented-drill	410	154	123	98	71	43	23.90%
+manual-2026-11-27	8	3	2	2	0	0	25.00%
+manual-2026-12-05	10	3	1	1	1	0	10.00%
+pv-node-tt-sprt	1285	386	312	227	159	68	17.67%
+spsa-defect-confirm	100	36	28	19	15	7	19.00%
+spsa-null	1000	291	231	169	108	49	16.90%
+cumulative-sprt-v070	444	117	90	55	37	15	12.39%
+spsa-end	400	146	115	82	54	27	20.50%
+spsa-recovery-loop	1984	696	553	421	292	146	21.22%
+spsa-480	6400	2172	1735	1272	868	441	19.88%
+screen-470	2000	703	567	395	275	150	19.75%
+screen-472	2000	674	537	390	273	166	19.50%
+screen-475	2000	684	546	384	264	146	19.20%
+ltc-475	400	143	118	75	50	28	18.75%
+release-081-sprt	984	347	278	207	147	81	21.04%
+sprt-475-20261212	970	321	258	169	118	63	17.42%
+sprt-475-20261213	3182	1087	880	656	451	255	20.62%
+stage0-preclop	2000	657	533	381	261	139	19.05%
+time-odds	402	198	168	121	82	41	30.10%
+mate-verify-classical	1000	320	258	178	118	62	17.80%
+mate-verify-empyrean	2000	563	459	344	221	122	17.20%
+p17-4-sprt	19	1	1	0	0	0	0.00%
+phase21-stage6	13123	3037	2232	1509	924	442	11.50%
+fixture-pgn-pipeline	2	0	0	0	0	0	0.00%
+
+===  endings
+games	n	mate	adj-resign	adj-draw	repetition	fifty	insufficient	stalemate	other
+all completed	42081	1154 (2.74%)	24374 (57.92%)	2146 (5.10%)	11547 (27.44%)	1015 (2.41%)	1790 (4.25%)	55 (0.13%)	0 (0.00%)
+reached <=7	12734	220 (1.73%)	6866 (53.92%)	1190 (9.35%)	1947 (15.29%)	676 (5.31%)	1790 (14.06%)	45 (0.35%)	0 (0.00%)
+reached <=6	10022	173 (1.73%)	4816 (48.05%)	1143 (11.40%)	1498 (14.95%)	564 (5.63%)	1790 (17.86%)	38 (0.38%)	0 (0.00%)
+reached <=5	7152	119 (1.66%)	2931 (40.98%)	889 (12.43%)	900 (12.58%)	493 (6.89%)	1790 (25.03%)	30 (0.42%)	0 (0.00%)
+reached <=4	4787	78 (1.63%)	1390 (29.04%)	831 (17.36%)	498 (10.40%)	176 (3.68%)	1790 (37.39%)	24 (0.50%)	0 (0.00%)
+reached <=3	2490	37 (1.49%)	594 (23.86%)	51 (2.05%)	131 (5.26%)	0 (0.00%)	1668 (66.99%)	9 (0.36%)	0 (0.00%)
+played-out sets, all	422	364 (86.26%)	0 (0.00%)	0 (0.00%)	33 (7.82%)	16 (3.79%)	9 (2.13%)	0 (0.00%)	0 (0.00%)
+never reached <=7	29347	934 (3.18%)	17508 (59.66%)	956 (3.26%)	9600 (32.71%)	339 (1.16%)	0 (0.00%)	10 (0.03%)	0 (0.00%)
+
+===  adjudicated_men_at_end
+ending	n	men<=5	men 6-7	men 8-12	men >12
+adj-resign	24374	2931 (12.03%)	3935 (16.14%)	9168 (37.61%)	8340 (34.22%)
+adj-draw	2146	889 (41.43%)	301 (14.03%)	645 (30.06%)	311 (14.49%)
+
+===  signatures5
+rank	signature	games	share_of_games_reaching	cumulative	share_of_all_games
+1	KRPvKR	2021	28.25%	28.25%	4.80%
+2	KPPvKP	1166	16.30%	44.54%	2.77%
+3	KBPvKB	368	5.14%	49.69%	0.87%
+4	KBPvKP	358	5.00%	54.69%	0.85%
+5	KNPvKN	266	3.72%	58.41%	0.63%
+6	KNPvKP	254	3.55%	61.96%	0.60%
+7	KPPvKR	242	3.38%	65.34%	0.57%
+8	KNPvKB	239	3.34%	68.68%	0.57%
+9	KRPvKP	234	3.27%	71.95%	0.56%
+10	KBPvKN	225	3.14%	75.09%	0.53%
+11	KRBvKR	175	2.45%	77.54%	0.42%
+12	KBPvKR	154	2.15%	79.69%	0.37%
+13	KPPvKB	147	2.05%	81.75%	0.35%
+14	KRNvKR	141	1.97%	83.72%	0.33%
+15	KQPvKQ	139	1.94%	85.66%	0.33%
+16	KPPvKN	128	1.79%	87.45%	0.30%
+17	KRPvKB	127	1.77%	89.22%	0.30%
+18	KNPvKR	122	1.71%	90.93%	0.29%
+19	KRPvKN	96	1.34%	92.27%	0.23%
+20	KPPPvK	82	1.15%	93.42%	0.19%
+21	KQPvKP	54	0.75%	94.17%	0.13%
+22	KPPvKQ	32	0.45%	94.62%	0.08%
+23	KBNvKR	32	0.45%	95.07%	0.08%
+24	KRPPvK	29	0.41%	95.47%	0.07%
+25	KBPPvK	20	0.28%	95.75%	0.05%
+	distinct signatures at entry: 79	7155	100%		
+
+===  signatures6
+rank	signature	games	share_of_games_reaching	cumulative	share_of_all_games
+1	KRPvKRP	1852	18.47%	18.47%	4.40%
+2	KRPPvKR	1228	12.25%	30.72%	2.92%
+3	KPPvKPP	856	8.54%	39.26%	2.03%
+4	KPPPvKP	518	5.17%	44.43%	1.23%
+5	KBPvKNP	476	4.75%	49.18%	1.13%
+6	KBPvKBP	416	4.15%	53.33%	0.99%
+7	KBPvKPP	334	3.33%	56.66%	0.79%
+8	KRPvKBP	299	2.98%	59.64%	0.71%
+9	KNPvKPP	262	2.61%	62.25%	0.62%
+10	KNPvKNP	258	2.57%	64.83%	0.61%
+11	KRPvKPP	238	2.37%	67.20%	0.57%
+12	KBPPvKB	218	2.17%	69.38%	0.52%
+13	KRBvKRP	214	2.13%	71.51%	0.51%
+14	KRPvKNP	192	1.92%	73.43%	0.46%
+15	KRNvKRP	155	1.55%	74.97%	0.37%
+16	KNPPvKN	144	1.44%	76.41%	0.34%
+17	KNPPvKB	135	1.35%	77.76%	0.32%
+18	KRPPvKP	127	1.27%	79.02%	0.30%
+19	KBPPvKP	122	1.22%	80.24%	0.29%
+20	KBPPvKN	121	1.21%	81.45%	0.29%
+21	KQPvKQP	106	1.06%	82.50%	0.25%
+22	KRBPvKR	101	1.01%	83.51%	0.24%
+23	KNPPvKP	99	0.99%	84.50%	0.24%
+24	KBPPvKR	96	0.96%	85.46%	0.23%
+25	KQPPvKQ	89	0.89%	86.34%	0.21%
+	distinct signatures at entry: 162	10025	100%		
+
+===  signatures7
+rank	signature	games	share_of_games_reaching	cumulative	share_of_all_games
+1	KRPPvKRP	3290	25.83%	25.83%	7.81%
+2	KPPPvKPP	1275	10.01%	35.83%	3.03%
+3	KBPPvKBP	759	5.96%	41.79%	1.80%
+4	KNPPvKNP	460	3.61%	45.40%	1.09%
+5	KNPPvKBP	425	3.34%	48.74%	1.01%
+6	KBPPvKNP	417	3.27%	52.01%	0.99%
+7	KRPPPvKR	386	3.03%	55.04%	0.92%
+8	KBPPvKPP	363	2.85%	57.89%	0.86%
+9	KRBPvKRP	330	2.59%	60.48%	0.78%
+10	KBPPvKRP	288	2.26%	62.74%	0.68%
+11	KNPPvKPP	269	2.11%	64.86%	0.64%
+12	KRPPvKBP	251	1.97%	66.83%	0.60%
+13	KQPPvKQP	240	1.88%	68.71%	0.57%
+14	KRNPvKRP	223	1.75%	70.46%	0.53%
+15	KRPPvKPP	200	1.57%	72.03%	0.47%
+16	KNPPvKRP	186	1.46%	73.49%	0.44%
+17	KPPPvKRP	184	1.44%	74.94%	0.44%
+18	KRBPvKRB	168	1.32%	76.25%	0.40%
+19	KPPPvKBP	151	1.19%	77.44%	0.36%
+20	KRPPvKRB	149	1.17%	78.61%	0.35%
+21	KPPPvKNP	143	1.12%	79.73%	0.34%
+22	KRPPvKNP	126	0.99%	80.72%	0.30%
+23	KRPPvKRN	115	0.90%	81.62%	0.27%
+24	KPPPPvKP	109	0.86%	82.48%	0.26%
+25	KRNPvKRN	90	0.71%	83.19%	0.21%
+	distinct signatures at entry: 244	12739	100%		
+
+===  move_coverage
+men_before_move	table_eligible_moves	checked	need_missing_5man_table	checked_share
+3	11528	11528	0	100.00%
+4	63421	63421	0	100.00%
+5	140060	78996	61064	56.40%
+total	215009	153945	61064	71.60%
+
+===  missing_tables
+signature	eligible_moves_not_checked
+KBPvKB	17411
+KNPvKB	9046
+KBPvKR	6766
+KPPvKP	6678
+KNPvKR	3218
+KBPvKN	3130
+KNPvKN	3107
+KPPvKR	1800
+KBPvKP	1649
+KPPvKN	1177
+KPPvKB	1173
+KNPvKP	1113
+KRPvKQ	705
+KRBvKQ	671
+KRPvKB	513
+KRPvKN	509
+KRNvKQ	406
+KRPvKP	401
+KRRvKQ	238
+KPPPvK	226
+KQPvKP	189
+KQPvKR	129
+KPPvKQ	87
+KBPPvK	80
+KRPPvK	72
+
+===  errors_by_men
+group	checked_moves	moves_not_already_lost	errors	errors/checked	errors/not_lost	won_positions_spoiled	drawn_positions_lost	of_which_win->loss	games_with_an_error
+3 men	11528	9481	22	0.19%	0.23%	13/1656 (0.79%)	9/7825 (0.12%)	0	17
+4 men	63421	60766	160	0.25%	0.26%	68/2508 (2.71%)	92/58258 (0.16%)	0	52
+5 men	78996	71080	1026	1.30%	1.44%	460/8827 (5.21%)	566/62253 (0.91%)	0	380
+all	153945	141327	1208	0.78%	0.85%	541/12991 (4.16%)	667/128336 (0.52%)	0	446
+
+===  errors_by_class
+group	checked_moves	moves_not_already_lost	errors	errors/checked	errors/not_lost	won_positions_spoiled	drawn_positions_lost	of_which_win->loss	games_with_an_error
+bare king: pawn(s) only on the strong side	11900	9441	23	0.19%	0.24%	13/1964 (0.66%)	10/7477 (0.13%)	0	18
+bare king: with pieces	3165	1850	5	0.16%	0.27%	2/892 (0.22%)	3/958 (0.31%)	0	3
+minor pieces (and pawns)	25148	25103	5	0.02%	0.02%	3/214 (1.40%)	2/24889 (0.01%)	0	3
+pawn ending, both sides	3731	3414	14	0.38%	0.41%	2/777 (0.26%)	12/2637 (0.46%)	0	13
+queen on the board	11694	9902	170	1.45%	1.72%	79/1682 (4.70%)	91/8220 (1.11%)	0	57
+rook against or with minor	30282	30017	173	0.57%	0.58%	79/389 (20.31%)	94/29628 (0.32%)	0	46
+rook ending (R and P only)	68025	61600	818	1.20%	1.33%	363/7073 (5.13%)	455/54527 (0.83%)	0	309
+
+===  errors_by_signature
+group	checked_moves	moves_not_already_lost	errors	errors/checked	errors/not_lost	won_positions_spoiled	drawn_positions_lost	of_which_win->loss	games_with_an_error	games_with_checked_moves
+KRPvKR	50395	44145	818	1.62%	1.85%	363/6689 (5.43%)	455/37456 (1.21%)	0	309	1986
+KQPvKQ	8319	6956	170	2.04%	2.44%	79/1453 (5.44%)	91/5503 (1.65%)	0	57	215
+KRvKN	9471	9256	86	0.91%	0.93%	39/258 (15.12%)	47/8998 (0.52%)	0	23	156
+KRvKB	4536	4496	54	1.19%	1.20%	25/77 (32.47%)	29/4419 (0.66%)	0	12	106
+KPvK	9909	8556	22	0.22%	0.26%	13/1192 (1.09%)	9/7364 (0.12%)	0	17	939
+KRNvKR	8846	8840	18	0.20%	0.20%	8/15 (53.33%)	10/8825 (0.11%)	0	5	142
+KRBvKR	6927	6923	15	0.22%	0.22%	7/11 (63.64%)	8/6912 (0.12%)	0	6	173
+KPvKP	3407	3090	14	0.41%	0.45%	2/453 (0.44%)	12/2637 (0.46%)	0	13	667
+KBNvK	109	77	3	2.75%	3.90%	2/33 (6.06%)	1/44 (2.27%)	0	1	6
+KNNvKP	15	15	3	20.00%	20.00%	1/1 (100.00%)	2/14 (14.29%)	0	1	7
+KBPvK	564	422	2	0.35%	0.47%	0/91 (0.00%)	2/331 (0.60%)	0	2	109
+KBNvKN	749	745	1	0.13%	0.13%	1/4 (25.00%)	0/741 (0.00%)	0	1	16
+KBPvKP	27	27	1	3.70%	3.70%	1/27 (3.70%)	0/0 (-)	0	1	27
+KPPvK	1991	885	1	0.05%	0.11%	0/772 (0.00%)	1/113 (0.88%)	0	1	429
+
+===  signatures_without_errors(>=200 moves)
+group	checked_moves	moves_not_already_lost	errors	errors/checked	errors/not_lost	won_positions_spoiled	drawn_positions_lost	of_which_win->loss	games_with_an_error	games_with_checked_moves
+KRvKR	15610	15581	0	0.00%	0.00%	0/216 (0.00%)	0/15365 (0.00%)	0	0	1222
+KBvKP	10424	10417	0	0.00%	0.00%	0/30 (0.00%)	0/10387 (0.00%)	0	0	338
+KNvKP	7648	7614	0	0.00%	0.00%	0/56 (0.00%)	0/7558 (0.00%)	0	0	257
+KBvKN	2220	2220	0	0.00%	0.00%	0/0 (-)	0/2220 (0.00%)	0	0	252
+KRvKP	1909	1789	0	0.00%	0.00%	0/91 (0.00%)	0/1698 (0.00%)	0	0	345
+KQvKQ	1610	1608	0	0.00%	0.00%	0/5 (0.00%)	0/1603 (0.00%)	0	0	119
+KNvKN	1437	1437	0	0.00%	0.00%	0/0 (-)	0/1437 (0.00%)	0	0	179
+KRvK	1148	661	0	0.00%	0.00%	0/280 (0.00%)	0/381 (0.00%)	0	0	601
+KBvKB	980	980	0	0.00%	0.00%	0/0 (-)	0/980 (0.00%)	0	0	100
+KNNvKN	703	703	0	0.00%	0.00%	0/0 (-)	0/703 (0.00%)	0	0	10
+KBNvKB	624	624	0	0.00%	0.00%	0/0 (-)	0/624 (0.00%)	0	0	10
+KQvK	471	264	0	0.00%	0.00%	0/184 (0.00%)	0/80 (0.00%)	0	0	130
+KQNvKQ	434	434	0	0.00%	0.00%	0/0 (-)	0/434 (0.00%)	0	0	15
+KBNvKR	338	338	0	0.00%	0.00%	0/0 (-)	0/338 (0.00%)	0	0	31
+KPPvKP	324	324	0	0.00%	0.00%	0/324 (0.00%)	0/0 (-)	0	0	324
+KQBvKQ	310	310	0	0.00%	0.00%	0/0 (-)	0/310 (0.00%)	0	0	15
+KQvKP	296	234	0	0.00%	0.00%	0/54 (0.00%)	0/180 (0.00%)	0	0	129
+KQRvKR	250	23	0	0.00%	0.00%	0/19 (0.00%)	0/4 (0.00%)	0	0	214
+KNPvK	249	127	0	0.00%	0.00%	0/70 (0.00%)	0/57 (0.00%)	0	0	99
+KQvKR	230	164	0	0.00%	0.00%	0/50 (0.00%)	0/114 (0.00%)	0	0	122
+KRPvK	213	97	0	0.00%	0.00%	0/57 (0.00%)	0/40 (0.00%)	0	0	111
+
+===  errors_by_set
+group	checked_moves	moves_not_already_lost	errors	errors/checked	errors/not_lost	won_positions_spoiled	drawn_positions_lost	of_which_win->loss	games_with_an_error
+segmented-drill	2467	2322	17	0.69%	0.73%	7/150 (4.67%)	10/2172 (0.46%)	0	5
+manual-2026-11-27	0	0	0	-	-	0/0 (-)	0/0 (-)	0	0
+manual-2026-12-05	7	4	0	0.00%	0.00%	0/4 (0.00%)	0/0 (-)	0	0
+pv-node-tt-sprt	4720	4351	21	0.44%	0.48%	9/366 (2.46%)	12/3985 (0.30%)	0	16
+spsa-defect-confirm	380	344	6	1.58%	1.74%	2/37 (5.41%)	4/307 (1.30%)	0	2
+spsa-null	3694	3436	37	1.00%	1.08%	18/271 (6.64%)	19/3165 (0.60%)	0	9
+cumulative-sprt-v070	1235	1105	5	0.40%	0.45%	1/128 (0.78%)	4/977 (0.41%)	0	3
+spsa-end	1620	1488	6	0.37%	0.40%	2/132 (1.52%)	4/1356 (0.29%)	0	4
+spsa-recovery-loop	8724	7882	117	1.34%	1.48%	54/879 (6.14%)	63/7003 (0.90%)	0	38
+spsa-480	29191	26691	223	0.76%	0.84%	99/2550 (3.88%)	124/24141 (0.51%)	0	88
+screen-470	9536	8745	91	0.95%	1.04%	41/817 (5.02%)	50/7928 (0.63%)	0	26
+screen-472	9581	9001	67	0.70%	0.74%	33/600 (5.50%)	34/8401 (0.40%)	0	20
+screen-475	9618	8924	52	0.54%	0.58%	20/693 (2.89%)	32/8231 (0.39%)	0	22
+ltc-475	2320	2161	10	0.43%	0.46%	4/158 (2.53%)	6/2003 (0.30%)	0	5
+release-081-sprt	5488	5195	58	1.06%	1.12%	25/314 (7.96%)	33/4881 (0.68%)	0	16
+sprt-475-20261212	3738	3493	24	0.64%	0.69%	12/251 (4.78%)	12/3242 (0.37%)	0	11
+sprt-475-20261213	15103	13852	109	0.72%	0.79%	46/1276 (3.61%)	63/12576 (0.50%)	0	45
+stage0-preclop	8017	7300	67	0.84%	0.92%	30/733 (4.09%)	37/6567 (0.56%)	0	23
+time-odds	2441	1669	7	0.29%	0.42%	2/847 (0.24%)	5/822 (0.61%)	0	5
+mate-verify-classical	3661	3367	38	1.04%	1.13%	16/305 (5.25%)	22/3062 (0.72%)	0	15
+mate-verify-empyrean	13129	13004	22	0.17%	0.17%	10/130 (7.69%)	12/12874 (0.09%)	0	10
+p17-4-sprt	0	0	0	-	-	0/0 (-)	0/0 (-)	0	0
+phase21-stage6	19275	16993	231	1.20%	1.36%	110/2350 (4.68%)	121/14643 (0.83%)	0	83
+fixture-pgn-pipeline	0	0	0	-	-	0/0 (-)	0/0 (-)	0	0
+
+===  errors_by_engine
+group	checked_moves	moves_not_already_lost	errors	errors/checked	errors/not_lost	won_positions_spoiled	drawn_positions_lost	of_which_win->loss	games_with_an_error
+develop 51a56af (jar 316641ab), Classical (set explicitly)	24984	22979	182	0.73%	0.79%	73/1756 (4.16%)	109/21223 (0.51%)	0	108
+7c1570d (PR 475) (jar 5f2cd96f), Classical (set explicitly)	15370	14389	91	0.59%	0.63%	49/1383 (3.54%)	42/13006 (0.32%)	0	61
+79edf3b, SPSA plus vector (jar eb693075), Classical (default, EvalType not set)	14604	13272	113	0.77%	0.85%	44/1194 (3.69%)	69/12078 (0.57%)	0	66
+79edf3b, SPSA minus vector (jar eb693075), Classical (default, EvalType not set)	14587	13419	110	0.75%	0.82%	55/1356 (4.06%)	55/12063 (0.46%)	0	65
+e90d3d4f (jar 4018a032), Classical (set explicitly)	9642	8519	117	1.21%	1.37%	41/1171 (3.50%)	76/7348 (1.03%)	0	69
+d3a56ffa (jar b54ed03d), Classical (set explicitly)	9633	8474	114	1.18%	1.35%	69/1179 (5.85%)	45/7295 (0.62%)	0	65
+mate-verify (71519539/90e9bc54) (jar 850a4d87), NNUE Empyrean I	6570	6542	9	0.14%	0.14%	4/97 (4.12%)	5/6445 (0.08%)	0	7
+develop 722c336a (jar e0ebee3c), NNUE Empyrean I	6559	6462	13	0.20%	0.20%	6/33 (18.18%)	7/6429 (0.11%)	0	9
+release v0.8.1 (jar 360c6b38), Classical (set explicitly)	6447	5314	38	0.59%	0.72%	15/1211 (1.24%)	23/4103 (0.56%)	0	21
+a5cbf85 (PR 472) (jar 5dafef29), Classical (set explicitly)	4783	4483	34	0.71%	0.76%	11/285 (3.86%)	23/4198 (0.55%)	0	19
+fd7cd04 (PR 470) (jar d3119ca0), Classical (set explicitly)	4759	4325	46	0.97%	1.06%	23/371 (6.20%)	23/3954 (0.58%)	0	25
+develop 9007e11, SPSA plus vector (jar 02b2c2d8), Classical (default, EvalType not set)	4363	3917	62	1.42%	1.58%	34/418 (8.13%)	28/3499 (0.80%)	0	35
+develop 9007e11, SPSA minus vector (jar 02b2c2d8), Classical (default, EvalType not set)	4361	3965	55	1.26%	1.39%	20/461 (4.34%)	35/3504 (1.00%)	0	30
+v0.8.1 with parameter file (jar 360c6b38), Classical (set explicitly)	4011	3655	36	0.90%	0.98%	17/369 (4.61%)	19/3286 (0.58%)	0	20
+develop 88bbe92, production params (jar 7e01e952), Classical (default, EvalType not set)	3694	3436	37	1.00%	1.08%	18/271 (6.64%)	19/3165 (0.60%)	0	9
+release v0.8.0 (jar d14ddf35), Classical (set explicitly)	2748	2533	35	1.27%	1.38%	13/89 (14.61%)	22/2444 (0.90%)	0	16
+v0.8.1 candidate bfc4afe (jar fd9e0884), Classical (set explicitly)	2740	2662	23	0.84%	0.86%	12/225 (5.33%)	11/2437 (0.45%)	0	10
+release v0.8.1 (jar 360c6b38), Classical (default, EvalType not set)	2467	2322	17	0.69%	0.73%	7/150 (4.67%)	10/2172 (0.46%)	0	5
+54584ea (PR 453) (jar 286e1d0e), Classical (default, EvalType not set)	2362	2189	10	0.42%	0.46%	5/193 (2.59%)	5/1996 (0.25%)	0	9
+develop 6bce67d (jar a729c68a), Classical (default, EvalType not set)	2358	2162	11	0.47%	0.51%	4/173 (2.31%)	7/1989 (0.35%)	0	10
+develop 722c336a (jar e0ebee3c), Classical (set explicitly)	1832	1734	16	0.87%	0.92%	9/202 (4.46%)	7/1532 (0.46%)	0	10
+mate-verify (71519539/90e9bc54) (jar 850a4d87), Classical (set explicitly)	1829	1633	22	1.20%	1.35%	7/103 (6.80%)	15/1530 (0.98%)	0	14
+develop 9007e11, production params (jar 02b2c2d8), Classical (default, EvalType not set)	1002	908	6	0.60%	0.66%	2/74 (2.70%)	4/834 (0.48%)	0	5
+develop 9007e11, SPSA final vector (jar 02b2c2d8), Classical (default, EvalType not set)	808	761	3	0.37%	0.39%	2/86 (2.33%)	1/675 (0.15%)	0	3
+release v0.7.0 (jar 6897300d), Classical (set explicitly)	620	507	4	0.65%	0.79%	0/17 (0.00%)	4/490 (0.82%)	0	3
+develop c2ea26d (jar fd708479), Classical (set explicitly)	615	598	1	0.16%	0.17%	1/111 (0.90%)	0/487 (0.00%)	0	1
+develop 9007e11 v0.7.0, SPSA start vector (jar 02b2c2d8), Classical (default, EvalType not set)	190	163	3	1.58%	1.84%	0/9 (0.00%)	3/154 (1.95%)	0	1
+vex-2ac3edc (b7ab3022), Classical	4	4	0	0.00%	0.00%	0/4 (0.00%)	0/0 (-)	0	0
+external Chess.com bot, moves relayed by hand	3	0	0	0.00%	-	0/0 (-)	0/0 (-)	0	0
+
+===  errors_by_evaluator
+group	checked_moves	moves_not_already_lost	errors	errors/checked	errors/not_lost	won_positions_spoiled	drawn_positions_lost	of_which_win->loss	games_with_an_error
+Classical	140813	128323	1186	0.84%	0.92%	531/12861 (4.13%)	655/115462 (0.57%)	0	436
+external	3	0	0	0.00%	-	0/0 (-)	0/0 (-)	0	0
+NNUE Empyrean I	13129	13004	22	0.17%	0.17%	10/130 (7.69%)	12/12874 (0.09%)	0	10
+
+===  errors_by_evaluator_and_signature
+group	checked_moves	moves_not_already_lost	errors	errors/checked	errors/not_lost	won_positions_spoiled	drawn_positions_lost	of_which_win->loss	games_with_an_error	games_with_checked_moves
+KRPvKR | Classical	45594	39390	816	1.79%	2.07%	362/6646 (5.45%)	454/32744 (1.39%)	0	307	1883
+KRPvKR | NNUE Empyrean I	4801	4755	2	0.04%	0.04%	1/43 (2.33%)	1/4712 (0.02%)	0	2	103
+KQPvKQ | Classical	7574	6240	162	2.14%	2.60%	75/1420 (5.28%)	87/4820 (1.80%)	0	53	203
+KQPvKQ | NNUE Empyrean I	745	716	8	1.07%	1.12%	4/33 (12.12%)	4/683 (0.59%)	0	4	12
+KPvK | Classical	9659	8307	22	0.23%	0.26%	13/1191 (1.09%)	9/7116 (0.13%)	0	17	902
+KPvK | NNUE Empyrean I	250	249	0	0.00%	0.00%	0/1 (0.00%)	0/248 (0.00%)	0	0	37
+KPvKP | Classical	3232	2930	14	0.43%	0.48%	2/439 (0.46%)	12/2491 (0.48%)	0	13	643
+KPvKP | NNUE Empyrean I	175	160	0	0.00%	0.00%	0/14 (0.00%)	0/146 (0.00%)	0	0	24
+KRvKN | Classical	8566	8351	82	0.96%	0.98%	37/256 (14.45%)	45/8095 (0.56%)	0	22	142
+KRvKN | NNUE Empyrean I	905	905	4	0.44%	0.44%	2/2 (100.00%)	2/903 (0.22%)	0	1	14
+KRvKB | Classical	4136	4096	50	1.21%	1.22%	23/75 (30.67%)	27/4021 (0.67%)	0	11	102
+KRvKB | NNUE Empyrean I	400	400	4	1.00%	1.00%	2/2 (100.00%)	2/398 (0.50%)	0	1	4
+KRBvKR | Classical	5728	5724	15	0.26%	0.26%	7/11 (63.64%)	8/5713 (0.14%)	0	6	157
+KRBvKR | NNUE Empyrean I	1199	1199	0	0.00%	0.00%	0/0 (-)	0/1199 (0.00%)	0	0	16
+KRNvKR | Classical	8014	8008	18	0.22%	0.22%	8/15 (53.33%)	10/7993 (0.13%)	0	5	131
+KRNvKR | NNUE Empyrean I	832	832	0	0.00%	0.00%	0/0 (-)	0/832 (0.00%)	0	0	11
+KRvKR | Classical	14663	14634	0	0.00%	0.00%	0/216 (0.00%)	0/14418 (0.00%)	0	0	1161
+KRvKR | NNUE Empyrean I	947	947	0	0.00%	0.00%	0/0 (-)	0/947 (0.00%)	0	0	61
+
+===  errors_by_tc
+group	checked_moves	moves_not_already_lost	errors	errors/checked	errors/not_lost	won_positions_spoiled	drawn_positions_lost	of_which_win->loss	games_with_an_error
+5+0.05	149177	137493	1191	0.80%	0.87%	535/11982 (4.47%)	656/125511 (0.52%)	0	436
+60+0.6	2320	2161	10	0.43%	0.46%	4/158 (2.53%)	6/2003 (0.30%)	0	5
+manual, 15 s/move	7	4	0	0.00%	0.00%	0/4 (0.00%)	0/0 (-)	0	0
+time-odds (6+0.06 vs 60+0.6)	2441	1669	7	0.29%	0.42%	2/847 (0.24%)	5/822 (0.61%)	0	5
+unknown (fixture)	0	0	0	-	-	0/0 (-)	0/0 (-)	0	0
+
+===  errors_time_odds_side
+group	checked_moves	moves_not_already_lost	errors	errors/checked	errors/not_lost	won_positions_spoiled	drawn_positions_lost	of_which_win->loss	games_with_an_error
+NEW 6+0.06	1188	441	5	0.42%	1.13%	0/27 (0.00%)	5/414 (1.21%)	0	5
+OLD 60+0.6	1253	1228	2	0.16%	0.16%	2/820 (0.24%)	0/408 (0.00%)	0	2
+
+===  error_types
+type	errors	of_which_allowed_repetition
+win->draw	541	5
+win->loss	0	0
+draw->loss	667	0
+
+===  errors_result_changed
+result_changed_by_the_move	errors	share
+no: given back by the opponent	457	37.83%
+yes	438	36.26%
+yes, shared with later errors	305	25.25%
+no: adjudication awarded the mover no less than before the move	8	0.66%
+
+===  errors_changed_by_men
+men	errors	yes	no	unterminated
+3	22	17	5	0
+4	160	95	65	0
+5	1026	631	395	0
+
+===  errors_clock
+halfmove_clock_before_move	errors
+0-19	873
+20-59	237
+60-89	89
+90-99	9
+
+===  entry_first_probeable_le5
+case	games	share
+games with a known exact outcome at entry	6253	100%
+result equals it	5849	93.54%
+  of these, errors happened and were offset	161	2.57%
+result differs	404	6.46%
+  thrown by play	282	4.51%
+  given by adjudication: drawn ending resigned	122	1.95%
+  [entry drawn] given by adjudication: drawn ending resigned	122	
+  [entry drawn] thrown by play	205	
+  [entry won] thrown by play	77	
+
+===  entry_first_le4
+case	games	share
+games with a known exact outcome at entry	4787	100%
+result equals it	4727	98.75%
+  of these, errors happened and were offset	26	0.54%
+result differs	60	1.25%
+  thrown by play	42	0.88%
+  given by adjudication: drawn ending resigned	18	0.38%
+  [entry drawn] given by adjudication: drawn ending resigned	18	
+  [entry drawn] thrown by play	31	
+  [entry won] thrown by play	11	
+
+===  entry_known
+reached	completed_games	with_a_probeable_position	of_which_the_first_position_of_that_size	unresolved_no_probeable_position
+<=5	7152	6253	2862	899
+<=4	4787	4787	4787	0
+
+===  conversion_by_entry_signature
+entry_signature	games	entry_won	recorded_as_that_win	entry_drawn	recorded_as_draw
+ALL	6253	1912	1835 (95.97%)	4341	4014 (92.47%)
+KRPvKR	2021	544	492 (90.44%)	1477	1321 (89.44%)
+KPvKP	634	200	198 (99.00%)	434	419 (96.54%)
+KPPvKP	441	423	421 (99.53%)	18	18 (100.00%)
+KBvKP	350	36	36 (100.00%)	314	314 (100.00%)
+KNvKP	260	35	35 (100.00%)	225	225 (100.00%)
+KBvKN	235	0	0 (-)	235	235 (100.00%)
+KQPvKQ	214	67	52 (77.61%)	147	122 (82.99%)
+KRBvKR	175	0	0 (-)	175	96 (54.86%)
+KNvKN	173	0	0 (-)	173	173 (100.00%)
+KRNvKR	142	0	0 (-)	142	123 (86.62%)
+KBvKB	135	0	0 (-)	135	135 (100.00%)
+KBPvKB	121	19	19 (100.00%)	102	102 (100.00%)
+KRvKN	110	6	5 (83.33%)	104	97 (93.27%)
+KPPvK	104	61	61 (100.00%)	43	38 (88.37%)
+KRvKP	104	24	24 (100.00%)	80	80 (100.00%)
+KPPvKR	79	63	62 (98.41%)	16	16 (100.00%)
+KBPvKR	79	17	17 (100.00%)	62	62 (100.00%)
+KRvKB	75	10	10 (100.00%)	65	62 (95.38%)
+KNPvKB	73	16	16 (100.00%)	57	57 (100.00%)
+KNPvKP	58	55	54 (98.18%)	3	3 (100.00%)
+KBPvKP	56	56	56 (100.00%)	0	0 (-)
+KBPvK	50	1	1 (100.00%)	49	44 (89.80%)
+KNPvK	46	3	3 (100.00%)	43	42 (97.67%)
+KRPvKP	43	40	40 (100.00%)	3	3 (100.00%)
+KBNvKR	32	1	1 (100.00%)	31	30 (96.77%)
+
+===  drawn_positions_resigned_by_signature
+final_signature	drawn_but_resigned	resignations_with_that_signature	share
+KRBvKR	77	78	98.72%
+KRNvKR	15	15	100.00%
+KRvKP	7	79	8.86%
+KBBvKB	4	4	100.00%
+KBPvK	4	45	8.89%
+KPPvK	4	293	1.37%
+KRPvKR	4	240	1.67%
+KNNvKP	3	4	75.00%
+KBNvKN	2	2	100.00%
+KQBvKQ	2	2	100.00%
+KBNvKB	1	2	50.00%
+KQvKP	1	24	4.17%
+
+===  games_with_result_changing_error
+games_with_an_error	games_where_an_error_changed_the_recorded_result	completed_games_reaching<=5
+446	442	7152
+
+===  adjudication_check
+adjudication	men_at_end	games_ending_so	with_table	verdict
+adj-draw	<=5	889	878	right (drawn): 878 (100.00%)
+adj-draw	<=4	831	831	right (drawn): 831 (100.00%)
+adj-resign	<=5	2931	2002	WRONG: position was drawn: 126 (6.29%); right (the side awarded the game is winning): 1876 (93.71%)
+adj-resign	<=4	1390	1390	WRONG: position was drawn: 18 (1.29%); right (the side awarded the game is winning): 1372 (98.71%)
+
+===  games_with_errors
+reached	games	games_with_an_error_at_that_size	share	errors
+<=5	7155	446	6.23%	1208
+<=4	4789	68	1.42%	182
+<=3	2491	17	0.68%	22
+
+===  selected_signatures
+group	checked_moves	moves_not_already_lost	errors	errors/checked	errors/not_lost	won_positions_spoiled	drawn_positions_lost	of_which_win->loss	games_with_an_error	games_with_checked_moves
+KQvKR	230	164	0	0.00%	0.00%	0/50 (0.00%)	0/114 (0.00%)	0	0	122
+KQvKP	296	234	0	0.00%	0.00%	0/54 (0.00%)	0/180 (0.00%)	0	0	129
+KPvK	9909	8556	22	0.22%	0.26%	13/1192 (1.09%)	9/7364 (0.12%)	0	17	939
+KRvK	1148	661	0	0.00%	0.00%	0/280 (0.00%)	0/381 (0.00%)	0	0	601
+KQvK	471	264	0	0.00%	0.00%	0/184 (0.00%)	0/80 (0.00%)	0	0	130
+KBNvK	109	77	3	2.75%	3.90%	2/33 (6.06%)	1/44 (2.27%)	0	1	6
+KRvKR	15610	15581	0	0.00%	0.00%	0/216 (0.00%)	0/15365 (0.00%)	0	0	1222
+KPvKP	3407	3090	14	0.41%	0.45%	2/453 (0.44%)	12/2637 (0.46%)	0	13	667
+KRPvKR	50395	44145	818	1.62%	1.85%	363/6689 (5.43%)	455/37456 (1.21%)	0	309	1986
+KPPvKP	324	324	0	0.00%	0.00%	0/324 (0.00%)	0/0 (-)	0	0	324

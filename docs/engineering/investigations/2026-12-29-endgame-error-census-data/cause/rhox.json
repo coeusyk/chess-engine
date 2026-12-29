@@ -1,0 +1,44 @@
+{
+ "KBPvKB": {
+  "classical": -0.07434842005358684,
+  "empyrean": -0.0322634736228673,
+  "n_tech": 33,
+  "classical_tech": 0.08302186378278112,
+  "empyrean_tech": -0.12419043747300557
+ },
+ "KBPvKN": {
+  "classical": 0.06268986147171242,
+  "empyrean": 0.040675607744304385,
+  "n_tech": 39,
+  "classical_tech": 0.07783208753158787,
+  "empyrean_tech": 0.26461386983249446
+ },
+ "KNPvKB": {
+  "classical": 0.03289930759758103,
+  "empyrean": -0.039654222828664806,
+  "n_tech": 36,
+  "classical_tech": -0.1463183233706992,
+  "empyrean_tech": 0.17528226639159167
+ },
+ "KNPvKN": {
+  "classical": -0.023443924010352623,
+  "empyrean": -0.03898195554620115,
+  "n_tech": 55,
+  "classical_tech": -0.20384281995522988,
+  "empyrean_tech": 0.04644080730569339
+ },
+ "KNPvKR": {
+  "classical": 0.1416378457028713,
+  "empyrean": -0.0041741846388277225,
+  "n_tech": 5,
+  "classical_tech": NaN,
+  "empyrean_tech": NaN
+ },
+ "KRPvKN": {
+  "classical": 0.23374946017600062,
+  "empyrean": 0.19229513479644805,
+  "n_tech": 44,
+  "classical_tech": -0.09774008126255763,
+  "empyrean_tech": -0.0376585973068685
+ }
+}

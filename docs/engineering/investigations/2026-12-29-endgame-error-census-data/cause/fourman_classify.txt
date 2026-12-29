@@ -1,0 +1,19 @@
+classical wins 22 primary [('6M only', 4), ('horizon (exact knowledge)', 3), ('not reproduced', 7), ('search: 2M', 8)]
+classical wins 22 secondary [('6M only', 4), ('horizon (exact knowledge)', 3), ('not reproduced', 7), ('search: 2M', 8)]
+classical draws 16 primary [('6M only', 2), ('evaluation', 1), ('horizon (exact knowledge)', 1), ('not reproduced', 3), ('search: 2M', 5), ('undetermined', 4)]
+classical draws 16 secondary [('6M only', 2), ('evaluation', 4), ('evaluation+horizon', 1), ('not reproduced', 3), ('search: 2M', 5), ('undetermined', 1)]
+classical fifty-move play200k converted 7/19
+classical fifty-move play2M converted 12/19
+classical fifty-move play6M converted 5/7
+classical blunder-to-draw play200k converted 0/3
+classical blunder-to-draw play2M converted 2/3
+classical blunder-to-draw play6M converted 0/1
+classical draw margins: within 12 cp 11 within 50 15 played >= keeping 10 of 16
+empyrean wins 31 primary [('6M only', 3), ('evaluation+horizon', 5), ('evaluation+horizon [no 6M game]', 12), ('not reproduced', 5), ('search: 2M', 6)]
+empyrean wins 31 secondary [('6M only', 3), ('horizon (exact knowledge)', 5), ('horizon (exact knowledge) [no 6M game]', 12), ('not reproduced', 5), ('search: 2M', 6)]
+empyrean draws 16 primary [('evaluation', 3), ('not reproduced', 9), ('search: 2M', 4)]
+empyrean draws 16 secondary [('evaluation', 3), ('not reproduced', 9), ('search: 2M', 4)]
+empyrean fifty-move play200k converted 5/31
+empyrean fifty-move play2M converted 11/31
+empyrean fifty-move play6M converted 3/8
+empyrean draw margins: within 12 cp 10 within 50 16 played >= keeping 10 of 16
