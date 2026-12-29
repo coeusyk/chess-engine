@@ -160,6 +160,9 @@ public class AnalysisService {
                             ? (MATE_SCORE - scoreCp + 1) / 2
                             : -((MATE_SCORE + scoreCp + 1) / 2);
                     scoreMap = Map.of("type", "mate", "value", mateInMoves);
+                } else if (info.lowerBound()) {
+                    // A move that failed high and was not searched again: the number is not its score (see IterationInfo).
+                    scoreMap = Map.of("type", "cp", "value", scoreCp, "bound", "lower");
                 } else {
                     scoreMap = Map.of("type", "cp", "value", scoreCp);
                 }

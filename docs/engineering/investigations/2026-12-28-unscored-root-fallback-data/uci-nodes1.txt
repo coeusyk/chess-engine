@@ -1,0 +1,10 @@
+== base
+go nodes 1 -> bestmove a5b7
+go nodes 1 searchmoves a5b7 e4d5 -> bestmove a5b7
+go nodes 1 searchmoves e1f1 e1f2 -> bestmove e1f1
+go depth 6 -> bestmove e4d5
+== fix
+go nodes 1 -> bestmove e4d5
+go nodes 1 searchmoves a5b7 e4d5 -> bestmove e4d5
+go nodes 1 searchmoves e1f1 e1f2 -> bestmove e1f1
+go depth 6 -> bestmove e4d5

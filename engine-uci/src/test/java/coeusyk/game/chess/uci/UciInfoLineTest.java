@@ -105,6 +105,38 @@ class UciInfoLineTest {
     }
 
     @Test
+    void aMoveThatOnlyFailedHighIsReportedWithItsScoreMarkedAsALowerBound() {
+        IterationInfo info = new IterationInfo(8, 12, 35, 900, 100, 3, List.of(E2E4), 1, false, false, true);
+        assertEquals("info depth 8 seldepth 12 score cp 35 lowerbound nodes 900 nps 9000 time 100 hashfull 3 pv e2e4",
+                UciApplication.infoLine(info, false));
+        assertEquals("info depth 8 seldepth 12 multipv 1 score cp 35 lowerbound nodes 900 nps 9000 time 100 hashfull 3 "
+                + "pv e2e4", UciApplication.infoLine(info, true));
+    }
+
+    /**
+     * The plain Classical cut of FailHighAnswerTest: b4c5 fails high at depth 4 and the budget cuts the next pass. A bound
+     * decides the move on the clock only, so a node limit plays and reports the last completed depth. The cut was
+     * recaptured with that test after #602.
+     */
+    @Test
+    void theLastLineOfASearchCutByNodesAfterAFailHighIsTheLastCompletedDepth() {
+        Searcher searcher = new Searcher();
+        searcher.setContempt(0);
+        searcher.setTranspositionTableSizeMb(16);
+        searcher.setPawnHashSizeMb(1);
+        searcher.setNodeBudget(coeusyk.game.chess.core.search.SearchNodeBudget.unshared(840));
+        List<String> lines = new ArrayList<>();
+        SearchResult result = searcher.iterativeDeepening(new Board("6k1/1p2bpp1/p2B3p/2r1P3/1P6/P2p2P1/5P1P/5K2 w - - 0 25"), 100,
+                () -> false, () -> false, info -> lines.add(UciApplication.infoLine(info, false)));
+
+        String last = lines.get(lines.size() - 1);
+        String played = UciApplication.moveToUci(result.bestMove());
+        assertFalse(played.equals("b4c5") || result.lowerBound(), played);
+        assertTrue(last.startsWith("info depth 3 ") && (last + " ").contains(" pv " + played + " "), lines.toString());
+        assertTrue(lines.stream().noneMatch(line -> line.contains("bound")), lines.toString());
+    }
+
+    @Test
     void theOnlyResultOfASearchThatCompletedNothingIsReported() {
         Run run = cutAfter(POSITION, 20, 1);
         assertEquals(0, run.result.depthReached(), "the cut must fall inside the first iteration");
