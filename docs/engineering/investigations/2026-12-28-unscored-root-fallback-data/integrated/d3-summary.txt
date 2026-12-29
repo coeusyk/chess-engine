@@ -1,0 +1,8 @@
+positions and table states 64 cold 33 warm 31
+cuts 59966
+scored 57581
+terminal 16
+unscored 2369
+unscored where the answer changed 1415
+unscored where the baseline gave the first searched move 954
+D3 met

@@ -95,6 +95,18 @@ class SyzygyRootOnlyProbingTest {
     }
 
     @Test
+    void theRepeatingTableMoveIsPlayedWhenNoDepthCompletes() {
+        // The probe can use up the clock. An unsearched move could lose here, the repetition draws.
+        CountingProber prober = new CountingProber(false, new DTZResult("c1c6", 3, WDLResult.WDL.WIN, true));
+        Searcher searcher = new Searcher();
+        searcher.setSyzygyProber(prober);
+        Board board = boardAfter(SHUFFLE, "e5f5 c6c1 f5e5 c1c6 e5f5 c6c1 f5e5");
+        SearchResult result = searcher.iterativeDeepening(board, 4, () -> prober.dtzCalls.get() > 0);
+        assertEquals(0, result.depthReached());
+        assertEquals("c1c6", uci(result.bestMove()));
+    }
+
+    @Test
     void aSecondOccurrenceIsNotYetADrawSoTheTableMoveStands() {
         CountingProber prober = new CountingProber(false, new DTZResult("c1c6", 3, WDLResult.WDL.WIN, true));
         SearchResult result = searchAfter(prober, SHUFFLE, "e5f5 c6c1 f5e5");
@@ -115,15 +127,19 @@ class SyzygyRootOnlyProbingTest {
         }
     }
 
-    /** Plays the moves and searches the board a UCI "go" would get. */
     private static SearchResult searchAfter(CountingProber prober, String fen, String moves) {
+        Searcher searcher = new Searcher();
+        searcher.setSyzygyProber(prober);
+        return searcher.iterativeDeepening(boardAfter(fen, moves), 4);
+    }
+
+    /** Plays the moves and returns the board a UCI "go" would get. */
+    private static Board boardAfter(String fen, String moves) {
         Board board = new Board(fen);
         for (String move : moves.split(" ")) {
             board.makeMove(new Move(square(move.substring(0, 2)), square(move.substring(2))));
         }
-        Searcher searcher = new Searcher();
-        searcher.setSyzygyProber(prober);
-        return searcher.iterativeDeepening(board.snapshotForSearch().newBoard(), 4);
+        return board.snapshotForSearch().newBoard();
     }
 
     private static int square(String name) {

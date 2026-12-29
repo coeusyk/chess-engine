@@ -124,6 +124,8 @@ closed or inverted window. Verify three separate behaviors:
 - aspiration fail-high still retries as designed;
 - an aborted retry cannot replace the last completed iteration.
 
+Amendment of 2026-12-26 (#356, #240): the third point stands for everything an aborted retry has found, unless its score is exact (#383). The move of an earlier, finished fail high pass of the same depth may be played when the retry is cut, marked as a lower bound. The limits are in the entry "#356 is amended" of 2026-12-26 in [dev-entries/misc.md](../../../dev-entries/misc.md).
+
 The regression must distinguish invalid internal windows and state pollution
 from externally returned move semantics.
 

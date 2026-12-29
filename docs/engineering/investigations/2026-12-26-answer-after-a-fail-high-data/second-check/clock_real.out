@@ -1,0 +1,10 @@
+13:13:32
+ 13:13:32 up  1:00,  0 user,  load average: 2.92, 5.66, 7.03
+more than 15 ms past the hard limit: develop 0, candidate 0
+1500 positions, each jar once; faults 0; candidate bounds 9 (0.60 percent); best moves that differ between the jars 16 (both searches are timed, so not only the rule)
+  develop: cut by the hard limit 186, elapsed - hard p99 0 ms, max 0 ms; wall p99 217.7 ms, max 234.5 ms
+  cand: cut by the hard limit 189, elapsed - hard p99 0 ms, max 0 ms; wall p99 217.3 ms, max 234.6 ms
+PASS
+exit 0
+13:19:57
+ 13:19:57 up  1:07,  0 user,  load average: 1.00, 2.34, 5.01
