@@ -1,0 +1,8 @@
+Second run of the measurement, on the builds of the two matches (GitHub Actions 52402068164 and 52400788940).
+develop c709b431d90c3e70bbc66c127e9865a0985cb151
+candidate c1018feb5cf73a15e6ee7d25bd19c1c8ad6536f0
+0b87296dc3f2a83f048c55761923b0243312bf8ec96fbd1960d41e294fcb4f19  lab-jars/base-i.jar
+d53b03359bdeb89c2b17da3cdc72bfa190f88b99236a798ef477a65473b350d0  lab-jars/base.jar
+29e2c4fdc3c63930c1cb7823a8af23c65aaa00346c663dd8a9d12c044f8795ed  lab-jars/both-i.jar
+d5fe59623873139c053d4516735db497afe1626e1ee7a507e01f05e6cf4f802d  lab-jars/both.jar
+joined table of all positions, sha256 15c8f1547ef79fb4a72fd9c2ac3bcad1d8dc4c739b12816df3d49830438376db, the same as in ../7b347c2b/summary.txt

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Plays one prepared match under one exclusive reservation, with the quiet-host check and the pressure monitor.
+# The match needs the owner's explicit word. This file is not that word.
+#   QUIET_HOST (the script inside the checkout, it finds the project's own folders from its place), VEX_LOCK, VEX_PWSH, JAVA and CUTECHESS set:   bash run_match.sh gain|classical        (watch_match.sh beside it)
+# Exit 3: played already. 4: the host is not quiet, nothing started. 97: the host gate failed, nothing started.
+set -u
+run=$(cd "$(dirname "$0")" && pwd) name=$1 m=$run/$1 ops=$run/$1-ops
+if [ "${2:-}" != inside ]; then
+  if [ -e "$m/match.pgn" ] || [ -e "$m/match.log" ]; then echo "REFUSED: this match was run already"; exit 3; fi
+  if [ -e "$ops" ]; then old=$ops-refused-$(date -u +%Y%m%dT%H%M%SZ); mv "$ops" "$old"; [ -e "$m/monitor" ] && mv "$m/monitor" "$old/"; fi
+  mkdir -p "$ops"; date -u +"requested %Y-%m-%dT%H:%M:%SZ" | tee "$ops/session.txt"
+  flock -x -w 600 "$VEX_LOCK" bash "$0" "$name" inside; code=$?
+  date -u +"released %Y-%m-%dT%H:%M:%SZ exit $code" | tee -a "$ops/session.txt"; echo "$code" > "$ops/exit.txt"; exit "$code"
+fi
+python3 "$QUIET_HOST" check | tee "$ops/quiet-check.txt"; [ "${PIPESTATUS[0]}" -eq 0 ] || exit 4
+export VEX_MATCH_DIR="$(wslpath -w "$run")" WSLENV="VEX_MATCH_DIR:JAVA:CUTECHESS"; cd "$run/repo"
+python3 "$QUIET_HOST" record "$ops/wsl-busy.jsonl" -- python3 tools/run_with_monitor.py --out-dir "$m/monitor" --min-free-mib 8192 --process-top 15 -- \
+  "$VEX_PWSH" -NoProfile -File "$(wslpath -w "$m/launch.ps1")"

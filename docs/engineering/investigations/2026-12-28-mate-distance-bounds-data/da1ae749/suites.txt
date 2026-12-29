@@ -1,0 +1,5 @@
+[WARNING] Tests run: 1170, Failures: 0, Errors: 0, Skipped: 6
+[WARNING] Tests run: 213, Failures: 0, Errors: 0, Skipped: 9
+[INFO] Tests run: 46, Failures: 0, Errors: 0, Skipped: 0
+[WARNING] Tests run: 210, Failures: 0, Errors: 0, Skipped: 1
+[INFO] BUILD SUCCESS

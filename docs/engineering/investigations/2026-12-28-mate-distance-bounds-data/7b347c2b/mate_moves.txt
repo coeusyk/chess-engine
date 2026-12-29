@@ -1,0 +1,682 @@
+node limit of the rows: 1000000
+judge: Stockfish 17.1, sha256 250ff9c3548d06b06616356b01972230607469c95fb187e262f7044c4f6cfbe9, 1000000 nodes, 1 thread, hash 16 MiB cleared for every move
+  winning means a mate score or at least +200 centipawns: an engine's evaluation, no proof
+exploration bound for longer mates: the shortest distance plus 4 moves
+
+== classical: 1050 positions with a known mate
+selected move                                    reference  candidate
+1 shortest mating move selected                        893        965
+2 longer forced mating move selected                    71         26
+3 winning move without a proven mate (judged)            3          1
+  judged not winning (tactical losses)                   3          3
+5 unresolved at the shortest distance                   42         42
+5 unresolved at a longer bound                          38         13
+4 false mate report (any row)                            0          0
+5 unresolved mate report (any row)                       0          0
+  winning at +100 instead of +200: reference 3 instead of 3, candidate 1 instead of 1
+  winning at +500 instead of +200: reference 3 instead of 3, candidate 1 instead of 1
+
+PRIMARY, shortest mating move selected: resolved on both sides 1008: reference 893, candidate 965, lost 6, gained 78, p=4.54e-17
+  42 unresolved. Over every way they can turn out: smallest p 2.44e-17 (lost 6, gained 79), largest p 2.8e-16 (lost 7, gained 78). VERDICT: significant net gain
+  LOST src-32-ChestUCI_23102018.epd-L36
+  LOST mates-248-row801955
+  LOST mates-355-row123571
+  LOST mates-832-row739946
+  LOST mates-834-row602792
+  LOST mates-908-row993482
+  GAINED src-9-ChestUCI_23102018.epd-L13
+  GAINED src-13-ChestUCI_23102018.epd-L17
+  GAINED src-19-ChestUCI_23102018.epd-L23
+  GAINED src-22-ChestUCI_23102018.epd-L26
+  GAINED src-25-ChestUCI_23102018.epd-L29
+  GAINED src-27-ChestUCI_23102018.epd-L31
+  GAINED src-30-ChestUCI_23102018.epd-L34
+  GAINED src-35-ChestUCI_23102018.epd-L39
+  GAINED src-37-ChestUCI_23102018.epd-L41
+  GAINED mirror-3-of-ChestUCI_23102018.epd-L7
+  GAINED mirror-9-of-ChestUCI_23102018.epd-L13
+  GAINED mates-7-row1125720
+  GAINED mates-18-row448070
+  GAINED mates-39-row222811
+  GAINED mates-47-row958578
+  GAINED mates-51-row456640
+  GAINED mates-61-row406866
+  GAINED mates-77-row1223426
+  GAINED mates-87-row1168862
+  GAINED mates-105-row531445
+  GAINED mates-108-row1158792
+  GAINED mates-111-row1228710
+  GAINED mates-113-row406660
+  GAINED mates-126-row10939
+  GAINED mates-129-row905589
+  GAINED mates-148-row346890
+  GAINED mates-193-row411495
+  GAINED mates-204-row40486
+  GAINED mates-227-row76307
+  GAINED mates-238-row1261037
+  GAINED mates-243-row721754
+  GAINED mates-249-row321026
+  GAINED mates-263-row1042451
+  GAINED mates-265-row467043
+  GAINED mates-266-row1086296
+  GAINED mates-271-row1041080
+  GAINED mates-273-row956343
+  GAINED mates-278-row15602
+  GAINED mates-338-row818766
+  GAINED mates-339-row1279876
+  GAINED mates-354-row658352
+  GAINED mates-370-row261713
+  GAINED mates-377-row472597
+  GAINED mates-384-row883326
+  GAINED mates-419-row669302
+  GAINED mates-450-row788223
+  GAINED mates-468-row2200
+  GAINED mates-470-row308547
+  GAINED mates-488-row491978
+  GAINED mates-493-row666411
+  GAINED mates-499-row191277
+  GAINED mates-505-row1142174
+  GAINED mates-507-row513815
+  GAINED mates-530-row396010
+  GAINED mates-571-row61763
+  GAINED mates-603-row772834
+  GAINED mates-607-row699918
+  GAINED mates-611-row393000
+  GAINED mates-634-row994238
+  GAINED mates-652-row218956
+  GAINED mates-663-row898174
+  GAINED mates-686-row699036
+  GAINED mates-734-row246136
+  GAINED mates-736-row283919
+  GAINED mates-740-row1170324
+  GAINED mates-748-row65422
+  GAINED mates-769-row532368
+  GAINED mates-801-row195200
+  GAINED mates-830-row440357
+  GAINED mates-853-row327984
+  GAINED mates-909-row789334
+  GAINED mates-914-row1250895
+  GAINED mates-915-row72639
+  GAINED mates-919-row883775
+  GAINED mates-927-row1223106
+  GAINED mates-944-row605153
+  GAINED mates-955-row758946
+  GAINED mates-961-row256311
+sensitivity, decides nothing: mates up to 1 longer accepted: resolved on both sides 1020: reference 970, candidate 1005, lost 2, gained 37, p=2.84e-09
+  30 unresolved. Over every way they can turn out: smallest p 2.27e-12 (lost 2, gained 48), largest p 2.84e-09 (lost 2, gained 37). reads as: significant net gain
+sensitivity, decides nothing: mates up to 2 longer accepted: resolved on both sides 1009: reference 987, candidate 1001, lost 1, gained 15, p=0.000519
+  41 unresolved. Over every way they can turn out: smallest p 5.53e-10 (lost 1, gained 36), largest p 0.000519 (lost 1, gained 15). reads as: significant net gain
+sensitivity, decides nothing: mates up to 3 longer accepted: resolved on both sides 1003: reference 994, candidate 999, lost 0, gained 5, p=0.0625
+  47 unresolved. Over every way they can turn out: smallest p 3.73e-09 (lost 0, gained 29), largest p 0.219 (lost 1, gained 5). reads as: undetermined
+sensitivity, decides nothing: mates up to 4 longer accepted: resolved on both sides 1001: reference 995, candidate 997, lost 0, gained 2, p=0.5
+  49 unresolved. Over every way they can turn out: smallest p 7.45e-09 (lost 0, gained 28), largest p 1 (lost 1, gained 2). reads as: undetermined
+
+changed positions (category or distance):
+  src-9-ChestUCI_23102018.epd-L13, mate in 2: reference f7f3 (winning, judge +915), candidate c6d7 (shortest) | 8/5R2/2K1P3/4k3/8/b1PPpp1B/5p2/8 w - - 0 1
+  src-13-ChestUCI_23102018.epd-L17, mate in 2: reference e4e2 (longer, mates in 6), candidate h7h6 (shortest) | 8/p4P1K/rb1N2Bp/p3P3/N3R1P1/1P1k1P2/1Pbrnp2/2R2Q2 w - - 0 1
+  src-19-ChestUCI_23102018.epd-L23, mate in 3: reference f3h5 (longer, mates in 6), candidate c6c8 (shortest) | 1N3B2/5p2/2R2p2/1p1kpp2/1P2rp2/2P1pB2/2P1P1K1/8 w - - 0 1
+  src-22-ChestUCI_23102018.epd-L26, mate in 3: reference d7d8q (longer, mates in 5), candidate e7e8n (shortest) | 2K4N/3PP1k1/5N2/6n1/8/8/8/8 w - - 0 1
+  src-25-ChestUCI_23102018.epd-L29, mate in 3: reference d8h4 (longer, mates in 4), candidate f5h3 (shortest) | 2rB4/1b1n1pp1/pn4Rp/1Q2NB2/2pK1k1r/3RN1pr/4P3/8 w - - 0 1
+  src-27-ChestUCI_23102018.epd-L31, mate in 3: reference d1a1 (longer, mates in 4), candidate b2h8 (shortest) | 4R3/1k6/bp6/1p1P4/1K6/8/1B6/3Q4 w - - 0 1
+  src-30-ChestUCI_23102018.epd-L34, mate in 3: reference d1c2 (longer, mates in 4), candidate e2e3 (shortest) | 8/3K2p1/p7/2pkpB1p/2pbNp2/2p4r/2n1P3/3Qq1n1 w - - 0 1
+  src-32-ChestUCI_23102018.epd-L36, mate in 3: reference h6d6 (shortest), candidate h3e3 (longer, mates in 5) | 8/4p3/7R/n7/rp6/kp5Q/8/1K6 w - - 0 1
+  src-35-ChestUCI_23102018.epd-L39, mate in 3: reference a7c5 (longer, mates in 5), candidate c6d7 (shortest) | 8/B3p3/2K1p1p1/4Pkpb/5pn1/2P2N1B/4PP2/6R1 w - - 0 1
+  src-37-ChestUCI_23102018.epd-L41, mate in 3: reference b7b8q (longer, mates in 4), candidate c6c5 (shortest) | K1R5/1P1r1n2/1pR3N1/2p1p2r/1BpkBp1N/1bp2Q2/2P2P2/1n2b3 w - - 0 1
+  mirror-3-of-ChestUCI_23102018.epd-L7, mate in 2: reference g6f7 (unresolved longer, judge +645), candidate e8g7 (shortest) | K3N3/2BRb2B/p4pQ1/1pppp1R1/3k2P1/1PNp3r/3P1P2/q3r2b w - - 0 1
+  mirror-9-of-ChestUCI_23102018.epd-L13, mate in 2: reference c7c3 (winning, judge +1039), candidate f6e7 (shortest) | 8/2R5/3P1K2/3k4/8/B1ppPP1b/2p5/8 w - - 0 1
+  mates-7-row1125720, mate in 5: reference c5e3 (unresolved longer, judge +940), candidate h2h6 (shortest) | 1k5r/ppp5/3p1p2/2b1n3/2P1PKQ1/1P2B1P1/P4P1q/R4R1r b - - 0 1
+  mates-18-row448070, mate in 4: reference h3c3 (unresolved longer, judge -584), candidate h3d3 (shortest) | 4rr2/1Bpnq1p1/1p1p1p2/p3pP2/2PP4/7R/PP3R1P/3k2K1 w - - 0 1
+  mates-39-row222811, mate in 4: reference d1e1 (longer, mates in 5), candidate c6c7 (shortest) | 3K4/8/2P5/8/4k3/Q7/8/3R4 w - - 0 1
+  mates-47-row958578, mate in 3: reference d3b3 (longer, mates in 6), candidate e4f6 (shortest) | r1bq4/ppp1nprp/8/2bk2B1/P2pN3/3Q4/1PP2PPP/R3R1K1 w - - 0 1
+  mates-51-row456640, mate in 3: reference h3h4 (longer, mates in 4), candidate h3d7 (shortest) | 6k1/8/5p2/1p6/2p4p/2P4Q/1P1N1R2/7K w - - 0 1
+  mates-61-row406866, mate in 5: reference c5c6 (longer, mates in 6), candidate f7f8q (shortest) | 8/5P2/8/2P5/3PK3/6k1/8/8 w - - 0 1
+  mates-77-row1223426, mate in 4: reference h3h4 (longer, mates in 7), candidate c5b5 (shortest) | 8/1k6/8/2K5/2R5/7P/P5P1/8 w - - 0 1
+  mates-87-row1168862, mate in 5: reference h4d4 (unresolved longer, judge mate +8), candidate h4h2 (shortest) | 6k1/pp3p2/6p1/Q4b1p/2PP3q/NP2b1P1/P2n3P/R2BK3 b - - 0 1
+  mates-105-row531445, mate in 4: reference h4h5 (longer, mates in 6), candidate f2e2 (shortest) | 8/8/8/8/7P/Q7/5K2/1k6 w - - 0 1
+  mates-108-row1158792, mate in 4: reference c5c4 (longer, mates in 6), candidate e6d6 (shortest) | 8/8/1K2k2p/p1p4P/q7/8/8/8 b - - 0 1
+  mates-111-row1228710, mate in 6: reference f6g6 (longer, mates in 9), candidate f6e7 (shortest) | 8/7k/5Qp1/6K1/5pP1/7P/3q4/8 w - - 0 1
+  mates-113-row406660, mate in 3: reference f6f7 (longer, mates in 4), candidate d7d8q (shortest) | 8/3P4/5PK1/8/5Q2/8/8/6k1 w - - 0 1
+  mates-126-row10939, mate in 4: reference g7g8q (longer, mates in 6), candidate f5f6 (shortest) | 3r4/p4rPk/1b1q4/n1p1pP2/1p6/3B1NR1/P4P1P/6RK w - - 0 1
+  mates-129-row905589, mate in 6: reference h8f8 (longer, mates in 7), candidate a8e8 (shortest) | Q6R/5k2/5P2/8/8/8/3K4/1r6 w - - 0 1
+  mates-148-row346890, mate in 5: reference b4b1 (longer, mates in 6), candidate c3c2 (shortest) | 6k1/6p1/4p3/8/1q6/2p2K2/8/1N6 b - - 0 1
+  mates-193-row411495, mate in 4: reference c5d6 (unresolved longer, judge +371), candidate d8h4 (shortest) | r1bqk2r/ppp2ppp/2n5/2bp1P2/4n3/2N2N1P/PPPP2P1/R1BQKB1R b KQkq - 0 1
+  mates-204-row40486, mate in 4: reference a3e3 (longer, mates in 6), candidate a3a2 (shortest) | 8/8/6kp/8/5p2/q7/8/3K4 b - - 0 1
+  mates-227-row76307, mate in 5: reference c4e5 (unresolved longer, judge +523), candidate f6g5 (shortest) | 3r2k1/p4p2/5b1p/1pp2P2/2n3P1/1PP2B1P/P2r4/1RKN3R b - - 0 1
+  mates-238-row1261037, mate in 6: reference e3e1 (unresolved longer, judge +1126), candidate h4h3 (shortest) | rnb3k1/p4ppp/8/2p5/2B4q/1P2rP2/P5K1/2R1R3 b - - 0 1
+  mates-243-row721754, mate in 6: reference c7c6 (longer, mates in 7), candidate e8f8 (shortest) | r3k3/ppp2p2/6p1/3pP2P/B7/3p3Q/PPPP2P1/RNB1q1bK b q - 0 1
+  mates-248-row801955, mate in 4: reference d1h5 (shortest), candidate c1a3 (unresolved longer, judge +445) | rnb2r1k/1pqp2pp/p7/4p1N1/8/1B6/P1P2PPP/b1BQ1RK1 w - - 0 1
+  mates-249-row321026, mate in 2: reference h7h8 (longer, mates in 5), candidate d2f2 (shortest) | r3k3/7R/p2B2p1/1p2p3/8/1BP5/P1PR2PP/6K1 w - - 0 1
+  mates-263-row1042451, mate in 3: reference f3f4 (longer, mates in 4), candidate d1h1 (shortest) | 8/1n3Np1/1N4Q1/1bkP4/p1p2p2/P1P2R2/3P2PK/B2R4 w - - 0 1
+  mates-265-row467043, mate in 4: reference h4h1 (longer, mates in 7), candidate b7f3 (shortest) | 5k2/pb5p/8/1Pp5/5P1q/8/PP6/R5K1 b - - 0 1
+  mates-266-row1086296, mate in 4: reference d2h2 (longer, mates in 5), candidate d2c2 (shortest) | r7/1p5k/p4q2/3pN3/2bP1P2/2P5/PP1Q4/2K3R1 w - - 0 1
+  mates-271-row1041080, mate in 4: reference c7e5 (longer, mates in 5), candidate e1e5 (shortest) | r1b3r1/p1Q5/1p2p1q1/5k2/2B4B/8/P4PP1/4R1K1 w - - 0 1
+  mates-273-row956343, mate in 5: reference e7g6 (unresolved longer, judge +701), candidate h5h6 (shortest) | 1qb2r1k/p3Np1p/2p1p1p1/2p4Q/P1P5/4P1P1/3P3P/5RK1 w - - 0 1
+  mates-278-row15602, mate in 4: reference g8g6 (longer, mates in 5), candidate e6f5 (shortest) | 1k4r1/pp5p/3bqpB1/2p2R2/P6P/2BnP3/1P6/6KR b - - 0 1
+  mates-338-row818766, mate in 5: reference c1e3 (unresolved longer, judge +941), candidate e2c4 (shortest) | r2q1bnr/pp3ppp/6b1/1B1k4/6P1/7P/PP2QP2/R1B1K2R w KQ - 0 1
+  mates-339-row1279876, mate in 6: reference e6e7 (longer, mates in 7), candidate f1f4 (shortest) | 6q1/pp6/4P3/3p1Q2/1P5k/P5r1/7p/4RR1K w - - 0 1
+  mates-354-row658352, mate in 3: reference b5b6 (longer, mates in 4), candidate a8d8 (shortest) | Q4KQ1/8/8/1P6/8/4k3/8/8 w - - 0 1
+  mates-355-row123571, mate in 4: reference h6f8 (shortest), candidate h6e6 (longer, mates in 5) | 5r2/4N3/p6Q/6p1/P5k1/8/2P1K2P/8 w - - 0 1
+  mates-370-row261713, mate in 4: reference a4b5 (unresolved longer, judge +1034), candidate a1e1 (shortest) | 2r2k1r/2q3p1/p3QnBp/1p1p4/P7/2P4P/1P4P1/R4RK1 w - - 0 1
+  mates-377-row472597, mate in 4: reference d4e5 (longer, mates in 5), candidate f6e6 (shortest) | 8/k7/5K2/4p3/1Q1P4/4P3/8/8 w - - 0 1
+  mates-384-row883326, mate in 4: reference e5e4 (longer, mates in 5), candidate h4f2 (shortest) | rnb1kbnr/pppp1ppp/8/4p3/7q/8/8/1K6 b kq - 0 1
+  mates-419-row669302, mate in 5: reference g5f4 (unresolved longer, judge +765), candidate f7f2 (shortest) | r5k1/pp3r2/3bp2n/3pn1q1/8/1BNP4/PPP1KPP1/R6R b - - 0 1
+  mates-450-row788223, mate in 5: reference h3g4 (unresolved longer, judge +713), candidate e6e3 (shortest) | 2k2r2/ppp2r2/2nnq3/3p4/3P3Q/2P3Pb/PP1N3P/R1BR2K1 b - - 0 1
+  mates-468-row2200, mate in 5: reference a8a7 (unresolved longer, judge -341), candidate h8h1 (shortest) | q1r4r/1b2kpp1/p3p3/P1b5/1pN1P3/3BBPp1/1P4P1/R3QRK1 b - - 0 1
+  mates-470-row308547, mate in 5: reference e2f3 (unresolved longer, judge -284), candidate d3h3 (shortest) | r6k/qp3prp/p2pbNpQ/8/1P1pP1P1/3R4/P1P1B2P/6K1 w - - 0 1
+  mates-488-row491978, mate in 3: reference b5b6 (longer, mates in 5), candidate c6c7 (shortest) | 8/4k3/2Q5/1P3PK1/4B3/8/b7/8 w - - 0 1
+  mates-493-row666411, mate in 5: reference f5h4 (unresolved longer, judge +840), candidate g5g6 (shortest) | R4K1k/ppp3pp/3p4/2p2NP1/2b1rPN1/4P2R/PP1P2rP/8 w - - 0 1
+  mates-499-row191277, mate in 5: reference a7g1 (unresolved longer, judge mate +15), candidate a7a3 (shortest) | 8/q3pp1k/6pP/3Pbb2/2Q5/2N5/P7/K5R1 b - - 0 1
+  mates-505-row1142174, mate in 6: reference d7h3 (unresolved longer, judge +1026), candidate e5g4 (shortest) | r3r1k1/p1Nb2pp/1p6/2P1n2q/4pP2/B1P5/PQ2PP1P/R4RK1 b - - 0 1
+  mates-507-row513815, mate in 5: reference e5e7 (longer, mates in 8), candidate f4g5 (shortest) | 8/6k1/8/4R2P/5K2/8/8/8 w - - 0 1
+  mates-530-row396010, mate in 4: reference a1g1 (unresolved longer, judge +517), candidate h1h6 (shortest) | rn1q1rk1/pb3p2/4p2p/2pP4/2p5/2N1PN2/PP2KP2/R6Q w - - 0 1
+  mates-571-row61763, mate in 3: reference f2f4 (longer, mates in 4), candidate h2h4 (shortest) | rn6/5Q2/2pb2B1/p3r1k1/8/P2P2P1/1P2PP1P/6K1 w - - 0 1
+  mates-603-row772834, mate in 6: reference g6g7 (longer, mates in 7), candidate g6f5 (shortest) | 4k3/7P/2r3K1/8/5B2/8/5P2/1R6 w - - 0 1
+  mates-607-row699918, mate in 4: reference g5d8 (unresolved longer, judge mate +9), candidate e5f7 (shortest) | rnbq1bnr/pp4pp/2p1k3/4N1B1/8/2p5/PPP1Q1PP/R4RK1 w - - 0 1
+  mates-611-row393000, mate in 4: reference f5e7 (longer, mates in 6), candidate h6g6 (shortest) | r3r1k1/ppp1q1B1/5p1Q/3p1N2/3P2P1/5P2/PPP4P/R4RK1 w - - 0 1
+  mates-634-row994238, mate in 5: reference c2g2 (unresolved longer, judge mate +13), candidate e5e1 (shortest) | 4r3/5pk1/7p/4q3/Np3RP1/1P1R2KP/2r3B1/1N6 b - - 0 1
+  mates-652-row218956, mate in 4: reference c8c7 (longer, mates in 5), candidate f1c4 (shortest) | 2Q5/pNp3k1/8/5p2/8/4P3/PP3PPP/RNB1KB1R w KQ - 0 1
+  mates-663-row898174, mate in 6: reference g3g4 (longer, mates in 7), candidate c4c5 (shortest) | 8/8/k7/8/PPK5/2R3P1/8/8 w - - 0 1
+  mates-686-row699036, mate in 6: reference b2c2 (unresolved longer, judge +0), candidate c6b5 (shortest) | 2k5/4b3/2p1p3/1N1pP1p1/KP1P2P1/2P5/1q1B4/4Q3 b - - 0 1
+  mates-734-row246136, mate in 5: reference e7c6 (unresolved longer, judge +516), candidate e7g6 (shortest) | r1b1r2k/pp2Nppp/2nQ3B/1q6/8/8/PP3PPP/R3R1K1 w - - 0 1
+  mates-736-row283919, mate in 6: reference h5g6 (unresolved longer, judge mate +7), candidate h5h8 (shortest) | rqr3k1/1b6/4pp2/p2p3Q/N7/bP5R/P4PPP/5RK1 w - - 0 1
+  mates-740-row1170324, mate in 3: reference f7h7 (longer, mates in 5), candidate e1b1 (shortest) | 2kr4/3n1R1p/1p1Q2p1/p7/8/3P4/P1P2PPP/4R1K1 w - - 0 1
+  mates-748-row65422, mate in 6: reference c3d3 (longer, mates in 7), candidate c3e5 (shortest) | 6k1/5p2/8/1p2P1p1/1Pp5/2q5/4K3/8 b - - 0 1
+  mates-769-row532368, mate in 4: reference g5g4 (longer, mates in 5), candidate g5g7 (shortest) | 8/3k4/5B2/3P2Q1/2p5/4PP2/PP3P2/R3K3 w Q - 0 1
+  mates-801-row195200, mate in 3: reference e5d4 (unresolved longer, judge +780), candidate g4g3 (shortest) | r1b1kb1r/pppp1pp1/2n5/1B2p3/3NPPpq/8/PPPP2P1/RNBQ1RK1 b kq f3 0 1
+  mates-830-row440357, mate in 5: reference h5e5 (longer, mates in 7), candidate h5c5 (shortest) | r5k1/ppp2r2/2n5/7q/8/3PK2P/P1P4P/2R4Q b - - 0 1
+  mates-832-row739946, mate in 3: reference a8d8 (shortest), candidate g8g1 (longer, mates in 4) | R5Q1/P4P2/8/8/8/4k3/8/1K6 w - - 0 1
+  mates-834-row602792, mate in 4: reference e3e4 (shortest), candidate a4a5 (longer, mates in 5) | 8/7k/8/8/P7/4K1Q1/2P5/8 w - - 0 1
+  mates-853-row327984, mate in 4: reference c2d1 (longer, mates in 5), candidate f6d4 (shortest) | 2kr3r/1p4p1/p1pp1b1p/7n/3N4/4B3/PPq3PP/6K1 b - - 0 1
+  mates-908-row993482, mate in 6: reference e3f4 (shortest), candidate e5h5 (longer, mates in 7) | 8/8/5k1P/4R3/1P6/4K3/P1P3P1/8 w - - 0 1
+  mates-909-row789334, mate in 4: reference d7g4 (longer, mates in 5), candidate d7f5 (shortest) | 2k3r1/1ppq4/p1n5/3p4/3Pr3/2P3P1/PPN4P/6K1 b - - 0 1
+  mates-914-row1250895, mate in 5: reference e2h2 (longer, mates in 7), candidate g3g2 (shortest) | 6k1/1R6/5q2/p1Q5/1p3p2/1Pb2PpP/P3r3/1R5K b - - 0 1
+  mates-915-row72639, mate in 4: reference b3b8 (longer, mates in 6), candidate h8f8 (shortest) | 4kr1R/r5p1/5p2/8/5N2/pQ6/P1P5/1K5R w - - 0 1
+  mates-919-row883775, mate in 5: reference g5e6 (unresolved longer, judge +705), candidate d1d3 (shortest) | rn3r2/p1qbnpp1/1p2p2k/2ppP1N1/P2P4/2P5/2P2PPP/R1BQK2R w KQ - 0 1
+  mates-927-row1223106, mate in 5: reference g2f3 (longer, mates in 6), candidate e7e5 (shortest) | 5b1r/1k1npppp/npb5/8/5B2/4K2P/PPP3q1/8 b - - 0 1
+  mates-944-row605153, mate in 5: reference g3g4 (longer, mates in 6), candidate h5g5 (shortest) | 8/4k3/7R/5B1K/8/6PP/8/8 w - - 0 1
+  mates-955-row758946, mate in 5: reference h2h1 (unresolved longer, judge +672), candidate d4e3 (shortest) | 8/2Q2pkp/P1np2p1/8/3b2P1/5bP1/7r/1R2K3 b - - 0 1
+  mates-961-row256311, mate in 4: reference a1a7 (longer, mates in 5), candidate a1a8 (shortest) | 2kr3r/2pbqp1p/1p1p1bp1/1P1Pp3/2Q1P3/5N2/1PP2PPP/R4RK1 w - - 0 1
+tactical losses, reference:
+  src-14-ChestUCI_23102018.epd-L18, mate in 2: a1a2 (not winning, judge +0) | n1N3br/2p1Bpkr/1pP2R1b/pP3Pp1/P5P1/1P1p4/p2P4/K7 w - - 0 1
+  src-26-ChestUCI_23102018.epd-L30, mate in 3: e5f4 (not winning, judge +0) | 3K4/pp3B2/qrk5/bp2B3/1p1P4/1P6/5P2/8 w - - 0 1
+  src-28-ChestUCI_23102018.epd-L32, mate in 3: a7b8 (not winning, judge +0) | 5n2/KR2p3/2pp4/k2p4/P7/pPpN2Bb/5pp1/5rq1 w - - 0 1
+tactical losses, candidate:
+  src-14-ChestUCI_23102018.epd-L18, mate in 2: a1a2 (not winning, judge +0) | n1N3br/2p1Bpkr/1pP2R1b/pP3Pp1/P5P1/1P1p4/p2P4/K7 w - - 0 1
+  src-26-ChestUCI_23102018.epd-L30, mate in 3: e5f4 (not winning, judge +0) | 3K4/pp3B2/qrk5/bp2B3/1p1P4/1P6/5P2/8 w - - 0 1
+  src-28-ChestUCI_23102018.epd-L32, mate in 3: a7b8 (not winning, judge +0) | 5n2/KR2p3/2pp4/k2p4/P7/pPpN2Bb/5pp1/5rq1 w - - 0 1
+unresolved, reference:
+  mirror-3-of-ChestUCI_23102018.epd-L7, mate in 2: g6f7 (unresolved longer, judge +645) | K3N3/2BRb2B/p4pQ1/1pppp1R1/3k2P1/1PNp3r/3P1P2/q3r2b w - - 0 1
+  mates-7-row1125720, mate in 5: c5e3 (unresolved longer, judge +940) | 1k5r/ppp5/3p1p2/2b1n3/2P1PKQ1/1P2B1P1/P4P1q/R4R1r b - - 0 1
+  mates-10-row343354, shortest not established (at least 5, at most 6): g1g2 (unresolved shortest, judge mate +6) | 8/4b3/1N2k3/5p2/K7/2P4b/PP5P/4q1r1 b - - 0 1
+  mates-18-row448070, mate in 4: h3c3 (unresolved longer, judge -584) | 4rr2/1Bpnq1p1/1p1p1p2/p3pP2/2PP4/7R/PP3R1P/3k2K1 w - - 0 1
+  mates-34-row1231360, shortest not established (at least 5, no mate proved): b5h5 (unresolved shortest, judge mate +7) | 8/1b2kpp1/p3p3/Pq6/1pN1P3/1P1K1P2/8/3Rb1r1 b - - 0 1
+  mates-50-row232807, shortest not established (at least 5, at most 6): f6g6 (unresolved shortest, mates in 6) | 4r1k1/2r5/5Q2/4N3/P7/1q2R2P/5PPK/8 w - - 0 1
+  mates-54-row415480, shortest not established (at least 5, at most 6): e5d4 (unresolved shortest, mates in 6) | 4r3/ppp2kpp/8/4qb2/1bPN2P1/8/PP3K1P/RNQ2B1R b - - 0 1
+  mates-62-row674244, shortest not established (at least 5, at most 6): f3d1 (unresolved shortest, mates in 6) | r3k2r/2p2ppp/p1pb4/3p4/3Qp1b1/N1P1PqP1/PP1P1P1P/R1B2KR1 b kq - 0 1
+  mates-83-row869334, shortest not established (at least 5, at most 6): e4e3 (unresolved shortest, mates in 6) | r3r3/1pp3q1/p1n1p1p1/6k1/4Q2p/2P2R2/PPB2P2/2R2K2 w - - 0 1
+  mates-84-row841144, shortest not established (at least 5, at most 6): e6e5 (unresolved shortest, mates in 6) | 4r1k1/pp3p1p/4r1p1/1Pp5/2P3q1/P2QP3/8/R3R2K b - - 0 1
+  mates-87-row1168862, mate in 5: h4d4 (unresolved longer, judge mate +8) | 6k1/pp3p2/6p1/Q4b1p/2PP3q/NP2b1P1/P2n3P/R2BK3 b - - 0 1
+  mates-95-row32863, mate in 5: d4e3 (unresolved longer, judge +1287) | r1b3R1/ppppkqP1/5pB1/3P4/3Q4/4pNn1/PPP5/RN2K3 w Q - 0 1
+  mates-123-row934940, mate in 6: g4h3 (unresolved longer, judge +109) | r3k3/ppp2N2/3p1n2/2b1p3/2BnP1b1/2NP2p1/PPPQ1PPr/R4RK1 b q - 0 1
+  mates-136-row250288, mate in 6: f4g3 (unresolved longer, judge +594) | 3r1r2/5pp1/6k1/3pP3/1nq2Q2/7R/5PPP/4R1K1 w - - 0 1
+  mates-164-row206415, shortest not established (at least 5, at most 6): e2g4 (unresolved shortest, mates in 6) | 4r2r/1p4pp/p1n1k3/2b5/8/2N1P1Q1/PPq1B1PP/5RK1 w - - 0 1
+  mates-171-row438950, mate in 3: c2c4 (unresolved longer, judge -294) | 2rq1r1k/1p1bbp1p/p3p2Q/1n4p1/1PnPN3/P5P1/1BR1PPBP/6K1 w - - 0 1
+  mates-193-row411495, mate in 4: c5d6 (unresolved longer, judge +371) | r1bqk2r/ppp2ppp/2n5/2bp1P2/4n3/2N2N1P/PPPP2P1/R1BQKB1R b KQkq - 0 1
+  mates-205-row1193893, shortest not established (at least 5, at most 6): c8e8 (unresolved shortest, mates in 6) | 2R5/P1P3b1/8/4kB1K/8/7P/8/8 w - - 0 1
+  mates-219-row1233739, mate in 5: g1f2 (unresolved longer, judge mate +7) | 8/6B1/7R/pk6/1p6/2P2B2/P1P3PP/6K1 w - - 0 1
+  mates-223-row993229, mate in 5: f4f7 (unresolved longer, judge mate +7) | r2q1b1r/pp1n1p1p/4N3/6pk/5Q2/6P1/PP4BP/5R1K w - - 0 1
+  mates-227-row76307, mate in 5: c4e5 (unresolved longer, judge +523) | 3r2k1/p4p2/5b1p/1pp2P2/2n3P1/1PP2B1P/P2r4/1RKN3R b - - 0 1
+  mates-228-row321050, shortest not established (at least 5, at most 6): h6g5 (unresolved shortest, mates in 6) | r1bq3k/p2p1r2/1p3bpB/8/2B1P2Q/8/PP4PP/R4RK1 w - - 0 1
+  mates-238-row1261037, mate in 6: e3e1 (unresolved longer, judge +1126) | rnb3k1/p4ppp/8/2p5/2B4q/1P2rP2/P5K1/2R1R3 b - - 0 1
+  mates-244-row42308, shortest not established (at least 5, no mate proved): d4d3 (unresolved shortest, judge mate +6) | 5k2/6pp/5p2/4p3/1P1pP1P1/6BP/5P1K/2q1n3 b - - 0 1
+  mates-264-row1216933, shortest not established (at least 5, at most 6): f6c3 (unresolved shortest, mates in 6) | 3r2k1/pp4pp/5q2/1QPp4/PP2p3/3r2P1/2K2P1P/2R2R2 b - - 0 1
+  mates-273-row956343, mate in 5: e7g6 (unresolved longer, judge +701) | 1qb2r1k/p3Np1p/2p1p1p1/2p4Q/P1P5/4P1P1/3P3P/5RK1 w - - 0 1
+  mates-280-row613734, shortest not established (at least 5, no mate proved): e5e7 (unresolved shortest, judge mate +6) | r1bq1k1r/pp1p1ppp/3P4/4R3/1PB5/2N5/P2Q1PPP/R5K1 w - - 0 1
+  mates-338-row818766, mate in 5: c1e3 (unresolved longer, judge +941) | r2q1bnr/pp3ppp/6b1/1B1k4/6P1/7P/PP2QP2/R1B1K2R w KQ - 0 1
+  mates-348-row551410, shortest not established (at least 5, at most 6): e6f5 (unresolved shortest, judge mate +14) | 2k4r/pp3p1p/2n1b3/8/2P3p1/2q5/P2NB1PP/1K1R3Q b - - 0 1
+  mates-366-row1233890, shortest not established (at least 5, at most 6): e5g7 (unresolved shortest, mates in 6) | rnb1k1nr/pppp2bp/3Bq3/4Q3/3P4/8/PPP3PP/R4RK1 w - - 0 1
+  mates-370-row261713, mate in 4: a4b5 (unresolved longer, judge +1034) | 2r2k1r/2q3p1/p3QnBp/1p1p4/P7/2P4P/1P4P1/R4RK1 w - - 0 1
+  mates-390-row365666, shortest not established (at least 6, no mate proved): c6b7 (unresolved shortest, judge mate +10) | 1N6/7p/2Q3p1/8/1k6/8/5PPP/6K1 w - - 0 1
+  mates-394-row1209766, shortest not established (at least 5, at most 6): f3b3 (unresolved shortest, mates in 6) | 3r2r1/3b3n/1kp2q1b/3P1Np1/R4pp1/5R1P/1PP5/2B4K w - - 0 1
+  mates-404-row717844, mate in 4: c3f3 (unresolved longer, judge mate +7) | 6k1/5ppp/pb2p3/1p2P3/1P2bPnP/P1r2R2/1B1Q3P/R6K b - - 0 1
+  mates-409-row412742, shortest not established (at least 5, at most 6): d3e2 (unresolved shortest, mates in 6) | r3k1nr/ppp2ppp/2n5/4p2b/4p3/1PPq3N/P2P1KPP/RNB4R b kq - 0 1
+  mates-419-row669302, mate in 5: g5f4 (unresolved longer, judge +765) | r5k1/pp3r2/3bp2n/3pn1q1/8/1BNP4/PPP1KPP1/R6R b - - 0 1
+  mates-450-row788223, mate in 5: h3g4 (unresolved longer, judge +713) | 2k2r2/ppp2r2/2nnq3/3p4/3P3Q/2P3Pb/PP1N3P/R1BR2K1 b - - 0 1
+  mates-457-row223327, mate in 5: e7g7 (unresolved longer, judge +984) | r5kr/4R2p/p4p1B/1pp2p2/8/1PPP4/1P3PPP/R5K1 w - - 0 1
+  mates-468-row2200, mate in 5: a8a7 (unresolved longer, judge -341) | q1r4r/1b2kpp1/p3p3/P1b5/1pN1P3/3BBPp1/1P4P1/R3QRK1 b - - 0 1
+  mates-470-row308547, mate in 5: e2f3 (unresolved longer, judge -284) | r6k/qp3prp/p2pbNpQ/8/1P1pP1P1/3R4/P1P1B2P/6K1 w - - 0 1
+  mates-474-row591833, shortest not established (at least 5, at most 6): a3b2 (unresolved shortest, judge +395) | 1r4k1/p4ppp/2P5/5b2/2P5/b1K5/1Pn2PPP/RN3BNR b - - 0 1
+  mates-485-row1070036, shortest not established (at least 5, at most 6): g6f7 (unresolved shortest, mates in 6) | r1bq3r/ppppk3/2n2pQ1/8/1bB1P3/8/P4PPP/RN3RK1 w - - 0 1
+  mates-493-row666411, mate in 5: f5h4 (unresolved longer, judge +840) | R4K1k/ppp3pp/3p4/2p2NP1/2b1rPN1/4P2R/PP1P2rP/8 w - - 0 1
+  mates-499-row191277, mate in 5: a7g1 (unresolved longer, judge mate +15) | 8/q3pp1k/6pP/3Pbb2/2Q5/2N5/P7/K5R1 b - - 0 1
+  mates-505-row1142174, mate in 6: d7h3 (unresolved longer, judge +1026) | r3r1k1/p1Nb2pp/1p6/2P1n2q/4pP2/B1P5/PQ2PP1P/R4RK1 b - - 0 1
+  mates-528-row613514, shortest not established (at least 5, at most 6): f6f2 (unresolved shortest, mates in 6) | 4r3/6kp/4prp1/3p2P1/2pq3P/8/1P3PB1/4R1K1 b - - 0 1
+  mates-530-row396010, mate in 4: a1g1 (unresolved longer, judge +517) | rn1q1rk1/pb3p2/4p2p/2pP4/2p5/2N1PN2/PP2KP2/R6Q w - - 0 1
+  mates-544-row606315, mate in 5: d2f3 (unresolved longer, judge +869) | 2k2rr1/pp1b1B2/4pQ1R/3pPp2/2p2P2/2P5/1qPn2PP/4R1K1 b - - 0 1
+  mates-570-row32058, shortest not established (at least 5, at most 6): d1h1 (unresolved shortest, mates in 6) | r2q1rk1/pb2b2R/1p3pp1/3pP1P1/5P2/3pP3/PP1N1KP1/R2Q4 w - - 0 1
+  mates-581-row403922, shortest not established (at least 5, at most 6): d7e6 (unresolved shortest, mates in 6) | r2r2k1/pb1Bn3/1qp1p1pB/1p6/8/6Q1/PP3PPP/R3R1K1 w - - 0 1
+  mates-591-row573893, shortest not established (at least 5, at most 6): c5f2 (unresolved shortest, mates in 6) | r3k2r/ppp2pp1/8/2b1n2p/P4p2/2N2Pq1/3P1R2/R1BQ3K b kq - 0 1
+  mates-598-row938290, shortest not established (at least 5, at most 6): c1h6 (unresolved shortest, mates in 6) | 5r1k/p1rn1p1p/1q1b1Pp1/1p1b4/4p3/1PR5/PB2B1PP/2Q2R1K w - - 0 1
+  mates-606-row250474, shortest not established (at least 6, at most 7): d7e7 (unresolved shortest, mates in 7) | 3r4/p2Rb1k1/1p1RB1pp/1Qp1p3/4P3/7P/PPP2rP1/6K1 w - - 0 1
+  mates-607-row699918, mate in 4: g5d8 (unresolved longer, judge mate +9) | rnbq1bnr/pp4pp/2p1k3/4N1B1/8/2p5/PPP1Q1PP/R4RK1 w - - 0 1
+  mates-620-row190932, shortest not established (at least 5, at most 6): a8e8 (unresolved shortest, mates in 6) | r5k1/pbp2p1p/6p1/2pq4/P4P2/2PBr1PQ/2P4P/R4RK1 b - - 0 1
+  mates-621-row312686, shortest not established (at least 5, at most 6): d4d5 (unresolved shortest, mates in 6) | r1bq1bnr/pppp2pp/2n1k3/4N3/3QP3/8/PPP2PPP/RNB1K2R w KQ - 0 1
+  mates-634-row994238, mate in 5: c2g2 (unresolved longer, judge mate +13) | 4r3/5pk1/7p/4q3/Np3RP1/1P1R2KP/2r3B1/1N6 b - - 0 1
+  mates-660-row1085023, shortest not established (at least 5, at most 6): f7e7 (unresolved shortest, mates in 6) | 2k5/1pp2r2/pb4pp/4Kb1n/8/3pN2P/PP3PP1/2R4R b - - 0 1
+  mates-662-row390524, shortest not established (at least 5, at most 6): g4d1 (unresolved shortest, mates in 6) | r4rk1/p4ppp/2p2n2/2p5/B2p2b1/2N3q1/PPPP4/R1BQR2K b - - 0 1
+  mates-669-row573843, shortest not established (at least 5, at most 6): e3d3 (unresolved shortest, mates in 6) | 8/1pp2pk1/6p1/3Pp3/1PPb3K/3NrP1P/3Q2Pq/2R5 b - - 0 1
+  mates-686-row699036, mate in 6: b2c2 (unresolved longer, judge +0) | 2k5/4b3/2p1p3/1N1pP1p1/KP1P2P1/2P5/1q1B4/4Q3 b - - 0 1
+  mates-734-row246136, mate in 5: e7c6 (unresolved longer, judge +516) | r1b1r2k/pp2Nppp/2nQ3B/1q6/8/8/PP3PPP/R3R1K1 w - - 0 1
+  mates-736-row283919, mate in 6: h5g6 (unresolved longer, judge mate +7) | rqr3k1/1b6/4pp2/p2p3Q/N7/bP5R/P4PPP/5RK1 w - - 0 1
+  mates-779-row640265, shortest not established (at least 5, at most 6): h6h7 (unresolved shortest, mates in 6) | 3k4/2p5/1p5P/p2P1R2/b1P2B2/8/P4K2/8 w - - 0 1
+  mates-793-row773460, shortest not established (at least 5, no mate proved): b4b5 (unresolved shortest, judge mate +6) | 8/7p/2B1k3/4p1p1/1P2K3/p3B3/P1P3PP/3R4 w - - 0 1
+  mates-801-row195200, mate in 3: e5d4 (unresolved longer, judge +780) | r1b1kb1r/pppp1pp1/2n5/1B2p3/3NPPpq/8/PPPP2P1/RNBQ1RK1 b kq f3 0 1
+  mates-804-row980560, shortest not established (at least 5, no mate proved): h7g6 (unresolved shortest, judge mate +7) | 4q2k/pp1rPr1B/3b1P2/2pNp1pQ/8/3P2P1/PPP4P/R5K1 w - - 0 1
+  mates-843-row680471, mate in 6: e6d6 (unresolved longer, judge +1150) | rn6/pp5k/3bQBp1/q2p4/4b3/8/Pp3PPP/1R2R1K1 w - - 0 1
+  mates-849-row50962, shortest not established (at least 5, at most 6): b5c4 (unresolved shortest, mates in 6) | 8/5p1k/3q2pp/1p6/2N1Q3/1P4P1/4bP1K/3q4 b - - 0 1
+  mates-859-row1107112, shortest not established (at least 5, no mate proved): d5f6 (unresolved shortest, judge mate +6) | 2r2b1r/pQpk1p1p/6p1/3N2B1/3Pp1b1/7N/PP3PPP/n4RK1 w - - 0 1
+  mates-872-row825723, mate in 5: d2f2 (unresolved longer, judge +1219) | r1b1Qb1k/3n2p1/1qp4p/p5N1/Ppn5/3B3P/1PPQ2P1/3NRRK1 w - - 0 1
+  mates-877-row201451, shortest not established (at least 5, at most 6): h3g2 (unresolved shortest, mates in 6) | 2k1rr2/ppp3pp/2n3q1/3p1p2/3P3b/NNPB1P1b/PPQ2RPP/R1B4K b - - 0 1
+  mates-901-row587598, shortest not established (at least 5, at most 6): g7e5 (unresolved shortest, mates in 6) | 6k1/3q2bp/p1p5/2PpP1B1/P3b3/RN2P2P/3QPrBK/6R1 b - - 0 1
+  mates-919-row883775, mate in 5: g5e6 (unresolved longer, judge +705) | rn3r2/p1qbnpp1/1p2p2k/2ppP1N1/P2P4/2P5/2P2PPP/R1BQK2R w KQ - 0 1
+  mates-921-row978082, shortest not established (at least 5, at most 6): f3h4 (unresolved shortest, mates in 6) | 4R3/2br1p2/6kp/n4qp1/2pB4/2P2N2/PP3QPP/7K w - - 0 1
+  mates-932-row176385, shortest not established (at least 5, at most 6): h2h4 (unresolved shortest, mates in 6) | r1bq1r2/pp4Q1/4p1n1/5pk1/3P4/P7/1P3PPP/R3R1K1 w - - 0 1
+  mates-955-row758946, mate in 5: h2h1 (unresolved longer, judge +672) | 8/2Q2pkp/P1np2p1/8/3b2P1/5bP1/7r/1R2K3 b - - 0 1
+  mates-960-row1064873, mate in 6: f2h2 (unresolved longer, judge mate +9) | 6k1/5pp1/1b6/1p2P3/1Pp5/2P3pK/5q2/R7 b - - 0 1
+  mates-965-row240376, shortest not established (at least 5, at most 6): h8h6 (unresolved shortest, mates in 6) | r3k1nr/1p1n1pp1/p1p5/2Pp1b1p/1P1Pp3/P1N1PP1q/3NB3/R1BQ1RK1 b kq - 0 1
+  mates-998-row1135454, shortest not established (at least 5, at most 6): c7c6 (unresolved shortest, mates in 6) | 8/krQ5/1p5p/8/1B1p4/8/P1P2PPP/R5K1 w - - 0 1
+unresolved, candidate:
+  mates-10-row343354, shortest not established (at least 5, at most 6): g1g2 (unresolved shortest, judge mate +6) | 8/4b3/1N2k3/5p2/K7/2P4b/PP5P/4q1r1 b - - 0 1
+  mates-34-row1231360, shortest not established (at least 5, no mate proved): b5h5 (unresolved shortest, judge mate +7) | 8/1b2kpp1/p3p3/Pq6/1pN1P3/1P1K1P2/8/3Rb1r1 b - - 0 1
+  mates-50-row232807, shortest not established (at least 5, at most 6): f6g6 (unresolved shortest, mates in 6) | 4r1k1/2r5/5Q2/4N3/P7/1q2R2P/5PPK/8 w - - 0 1
+  mates-54-row415480, shortest not established (at least 5, at most 6): e5d4 (unresolved shortest, mates in 6) | 4r3/ppp2kpp/8/4qb2/1bPN2P1/8/PP3K1P/RNQ2B1R b - - 0 1
+  mates-62-row674244, shortest not established (at least 5, at most 6): f3d1 (unresolved shortest, mates in 6) | r3k2r/2p2ppp/p1pb4/3p4/3Qp1b1/N1P1PqP1/PP1P1P1P/R1B2KR1 b kq - 0 1
+  mates-83-row869334, shortest not established (at least 5, at most 6): e4e3 (unresolved shortest, mates in 6) | r3r3/1pp3q1/p1n1p1p1/6k1/4Q2p/2P2R2/PPB2P2/2R2K2 w - - 0 1
+  mates-84-row841144, shortest not established (at least 5, at most 6): e6e5 (unresolved shortest, mates in 6) | 4r1k1/pp3p1p/4r1p1/1Pp5/2P3q1/P2QP3/8/R3R2K b - - 0 1
+  mates-95-row32863, mate in 5: d4e3 (unresolved longer, judge +1287) | r1b3R1/ppppkqP1/5pB1/3P4/3Q4/4pNn1/PPP5/RN2K3 w Q - 0 1
+  mates-123-row934940, mate in 6: g4h3 (unresolved longer, judge +109) | r3k3/ppp2N2/3p1n2/2b1p3/2BnP1b1/2NP2p1/PPPQ1PPr/R4RK1 b q - 0 1
+  mates-136-row250288, mate in 6: f4g3 (unresolved longer, judge +594) | 3r1r2/5pp1/6k1/3pP3/1nq2Q2/7R/5PPP/4R1K1 w - - 0 1
+  mates-164-row206415, shortest not established (at least 5, at most 6): e2g4 (unresolved shortest, mates in 6) | 4r2r/1p4pp/p1n1k3/2b5/8/2N1P1Q1/PPq1B1PP/5RK1 w - - 0 1
+  mates-171-row438950, mate in 3: c2c4 (unresolved longer, judge -294) | 2rq1r1k/1p1bbp1p/p3p2Q/1n4p1/1PnPN3/P5P1/1BR1PPBP/6K1 w - - 0 1
+  mates-205-row1193893, shortest not established (at least 5, at most 6): c8e8 (unresolved shortest, mates in 6) | 2R5/P1P3b1/8/4kB1K/8/7P/8/8 w - - 0 1
+  mates-219-row1233739, mate in 5: g1f2 (unresolved longer, judge mate +7) | 8/6B1/7R/pk6/1p6/2P2B2/P1P3PP/6K1 w - - 0 1
+  mates-223-row993229, mate in 5: f4f7 (unresolved longer, judge mate +7) | r2q1b1r/pp1n1p1p/4N3/6pk/5Q2/6P1/PP4BP/5R1K w - - 0 1
+  mates-228-row321050, shortest not established (at least 5, at most 6): h6g5 (unresolved shortest, mates in 6) | r1bq3k/p2p1r2/1p3bpB/8/2B1P2Q/8/PP4PP/R4RK1 w - - 0 1
+  mates-244-row42308, shortest not established (at least 5, no mate proved): d4d3 (unresolved shortest, judge mate +6) | 5k2/6pp/5p2/4p3/1P1pP1P1/6BP/5P1K/2q1n3 b - - 0 1
+  mates-248-row801955, mate in 4: c1a3 (unresolved longer, judge +445) | rnb2r1k/1pqp2pp/p7/4p1N1/8/1B6/P1P2PPP/b1BQ1RK1 w - - 0 1
+  mates-264-row1216933, shortest not established (at least 5, at most 6): f6c3 (unresolved shortest, mates in 6) | 3r2k1/pp4pp/5q2/1QPp4/PP2p3/3r2P1/2K2P1P/2R2R2 b - - 0 1
+  mates-280-row613734, shortest not established (at least 5, no mate proved): e5e7 (unresolved shortest, judge mate +6) | r1bq1k1r/pp1p1ppp/3P4/4R3/1PB5/2N5/P2Q1PPP/R5K1 w - - 0 1
+  mates-348-row551410, shortest not established (at least 5, at most 6): e6f5 (unresolved shortest, judge mate +14) | 2k4r/pp3p1p/2n1b3/8/2P3p1/2q5/P2NB1PP/1K1R3Q b - - 0 1
+  mates-366-row1233890, shortest not established (at least 5, at most 6): e5g7 (unresolved shortest, mates in 6) | rnb1k1nr/pppp2bp/3Bq3/4Q3/3P4/8/PPP3PP/R4RK1 w - - 0 1
+  mates-390-row365666, shortest not established (at least 6, no mate proved): c6b7 (unresolved shortest, judge mate +10) | 1N6/7p/2Q3p1/8/1k6/8/5PPP/6K1 w - - 0 1
+  mates-394-row1209766, shortest not established (at least 5, at most 6): f3b3 (unresolved shortest, mates in 6) | 3r2r1/3b3n/1kp2q1b/3P1Np1/R4pp1/5R1P/1PP5/2B4K w - - 0 1
+  mates-404-row717844, mate in 4: c3f3 (unresolved longer, judge mate +7) | 6k1/5ppp/pb2p3/1p2P3/1P2bPnP/P1r2R2/1B1Q3P/R6K b - - 0 1
+  mates-409-row412742, shortest not established (at least 5, at most 6): d3e2 (unresolved shortest, mates in 6) | r3k1nr/ppp2ppp/2n5/4p2b/4p3/1PPq3N/P2P1KPP/RNB4R b kq - 0 1
+  mates-457-row223327, mate in 5: e7g7 (unresolved longer, judge +984) | r5kr/4R2p/p4p1B/1pp2p2/8/1PPP4/1P3PPP/R5K1 w - - 0 1
+  mates-474-row591833, shortest not established (at least 5, at most 6): a3b2 (unresolved shortest, judge +395) | 1r4k1/p4ppp/2P5/5b2/2P5/b1K5/1Pn2PPP/RN3BNR b - - 0 1
+  mates-485-row1070036, shortest not established (at least 5, at most 6): g6f7 (unresolved shortest, mates in 6) | r1bq3r/ppppk3/2n2pQ1/8/1bB1P3/8/P4PPP/RN3RK1 w - - 0 1
+  mates-528-row613514, shortest not established (at least 5, at most 6): d4f2 (unresolved shortest, mates in 6) | 4r3/6kp/4prp1/3p2P1/2pq3P/8/1P3PB1/4R1K1 b - - 0 1
+  mates-544-row606315, mate in 5: d2f3 (unresolved longer, judge +869) | 2k2rr1/pp1b1B2/4pQ1R/3pPp2/2p2P2/2P5/1qPn2PP/4R1K1 b - - 0 1
+  mates-570-row32058, shortest not established (at least 5, at most 6): d1h1 (unresolved shortest, mates in 6) | r2q1rk1/pb2b2R/1p3pp1/3pP1P1/5P2/3pP3/PP1N1KP1/R2Q4 w - - 0 1
+  mates-581-row403922, shortest not established (at least 5, at most 6): d7e6 (unresolved shortest, mates in 6) | r2r2k1/pb1Bn3/1qp1p1pB/1p6/8/6Q1/PP3PPP/R3R1K1 w - - 0 1
+  mates-591-row573893, shortest not established (at least 5, at most 6): c5f2 (unresolved shortest, mates in 6) | r3k2r/ppp2pp1/8/2b1n2p/P4p2/2N2Pq1/3P1R2/R1BQ3K b kq - 0 1
+  mates-598-row938290, shortest not established (at least 5, at most 6): c1h6 (unresolved shortest, mates in 6) | 5r1k/p1rn1p1p/1q1b1Pp1/1p1b4/4p3/1PR5/PB2B1PP/2Q2R1K w - - 0 1
+  mates-606-row250474, shortest not established (at least 6, at most 7): d7e7 (unresolved shortest, mates in 7) | 3r4/p2Rb1k1/1p1RB1pp/1Qp1p3/4P3/7P/PPP2rP1/6K1 w - - 0 1
+  mates-620-row190932, shortest not established (at least 5, at most 6): a8e8 (unresolved shortest, mates in 6) | r5k1/pbp2p1p/6p1/2pq4/P4P2/2PBr1PQ/2P4P/R4RK1 b - - 0 1
+  mates-621-row312686, shortest not established (at least 5, at most 6): d4d5 (unresolved shortest, mates in 6) | r1bq1bnr/pppp2pp/2n1k3/4N3/3QP3/8/PPP2PPP/RNB1K2R w KQ - 0 1
+  mates-660-row1085023, shortest not established (at least 5, at most 6): f7e7 (unresolved shortest, mates in 6) | 2k5/1pp2r2/pb4pp/4Kb1n/8/3pN2P/PP3PP1/2R4R b - - 0 1
+  mates-662-row390524, shortest not established (at least 5, at most 6): g4d1 (unresolved shortest, mates in 6) | r4rk1/p4ppp/2p2n2/2p5/B2p2b1/2N3q1/PPPP4/R1BQR2K b - - 0 1
+  mates-669-row573843, shortest not established (at least 5, at most 6): e3d3 (unresolved shortest, mates in 6) | 8/1pp2pk1/6p1/3Pp3/1PPb3K/3NrP1P/3Q2Pq/2R5 b - - 0 1
+  mates-779-row640265, shortest not established (at least 5, at most 6): h6h7 (unresolved shortest, mates in 6) | 3k4/2p5/1p5P/p2P1R2/b1P2B2/8/P4K2/8 w - - 0 1
+  mates-793-row773460, shortest not established (at least 5, no mate proved): b4b5 (unresolved shortest, judge mate +6) | 8/7p/2B1k3/4p1p1/1P2K3/p3B3/P1P3PP/3R4 w - - 0 1
+  mates-804-row980560, shortest not established (at least 5, no mate proved): h7g6 (unresolved shortest, judge mate +7) | 4q2k/pp1rPr1B/3b1P2/2pNp1pQ/8/3P2P1/PPP4P/R5K1 w - - 0 1
+  mates-843-row680471, mate in 6: e6d6 (unresolved longer, judge +1150) | rn6/pp5k/3bQBp1/q2p4/4b3/8/Pp3PPP/1R2R1K1 w - - 0 1
+  mates-849-row50962, shortest not established (at least 5, at most 6): b5c4 (unresolved shortest, mates in 6) | 8/5p1k/3q2pp/1p6/2N1Q3/1P4P1/4bP1K/3q4 b - - 0 1
+  mates-859-row1107112, shortest not established (at least 5, no mate proved): d5f6 (unresolved shortest, judge mate +6) | 2r2b1r/pQpk1p1p/6p1/3N2B1/3Pp1b1/7N/PP3PPP/n4RK1 w - - 0 1
+  mates-872-row825723, mate in 5: d2f2 (unresolved longer, judge +1219) | r1b1Qb1k/3n2p1/1qp4p/p5N1/Ppn5/3B3P/1PPQ2P1/3NRRK1 w - - 0 1
+  mates-877-row201451, shortest not established (at least 5, at most 6): h3g2 (unresolved shortest, mates in 6) | 2k1rr2/ppp3pp/2n3q1/3p1p2/3P3b/NNPB1P1b/PPQ2RPP/R1B4K b - - 0 1
+  mates-901-row587598, shortest not established (at least 5, at most 6): g7e5 (unresolved shortest, mates in 6) | 6k1/3q2bp/p1p5/2PpP1B1/P3b3/RN2P2P/3QPrBK/6R1 b - - 0 1
+  mates-921-row978082, shortest not established (at least 5, at most 6): f3h4 (unresolved shortest, mates in 6) | 4R3/2br1p2/6kp/n4qp1/2pB4/2P2N2/PP3QPP/7K w - - 0 1
+  mates-932-row176385, shortest not established (at least 5, at most 6): h2h4 (unresolved shortest, mates in 6) | r1bq1r2/pp4Q1/4p1n1/5pk1/3P4/P7/1P3PPP/R3R1K1 w - - 0 1
+  mates-960-row1064873, mate in 6: f2h2 (unresolved longer, judge mate +9) | 6k1/5pp1/1b6/1p2P3/1Pp5/2P3pK/5q2/R7 b - - 0 1
+  mates-965-row240376, shortest not established (at least 5, at most 6): h8h6 (unresolved shortest, mates in 6) | r3k1nr/1p1n1pp1/p1p5/2Pp1b1p/1P1Pp3/P1N1PP1q/3NB3/R1BQ1RK1 b kq - 0 1
+  mates-998-row1135454, shortest not established (at least 5, at most 6): c7c6 (unresolved shortest, mates in 6) | 8/krQ5/1p5p/8/1B1p4/8/P1P2PPP/R5K1 w - - 0 1
+reported mates (diagnostic): reference 734, candidate 928, lost 0, gained 194
+  cost on the 734 positions where both report one (diagnostic): depth 2807 and 2806, nodes 5420085 and 2346346
+  report gained: mates-105-row531445, mates-106-row415687, mates-108-row1158792, mates-111-row1228710, mates-113-row406660, mates-116-row638731, mates-126-row10939, mates-129-row905589, mates-148-row346890, mates-161-row972535, mates-163-row1247729, mates-167-row30685, mates-168-row671792, mates-179-row950936, mates-18-row448070, mates-181-row562178, mates-185-row446252, mates-186-row921973, mates-193-row411495, mates-195-row279932, mates-204-row40486, mates-213-row405701, mates-214-row1298848, mates-227-row76307, mates-229-row316336, mates-234-row759032, mates-238-row1261037, mates-241-row872617, mates-245-row1196341, mates-249-row321026, mates-251-row15485, mates-255-row247080, mates-263-row1042451, mates-264-row1216933, mates-265-row467043, mates-266-row1086296, mates-267-row695936, mates-271-row1041080, mates-273-row956343, mates-278-row15602, mates-294-row699227, mates-300-row527927, mates-307-row379486, mates-317-row1296043, mates-320-row1082694, mates-333-row630408, mates-338-row818766, mates-347-row55750, mates-354-row658352, mates-355-row123571, mates-370-row261713, mates-373-row848938, mates-376-row113528, mates-377-row472597, mates-378-row268361, mates-384-row883326, mates-39-row222811, mates-391-row501748, mates-394-row1209766, mates-398-row203870, mates-407-row809102, mates-419-row669302, mates-43-row629784, mates-431-row768336, mates-434-row18281, mates-437-row601784, mates-446-row430459, mates-450-row788223, mates-454-row762591, mates-463-row464633, mates-466-row227138, mates-468-row2200, mates-47-row958578, mates-470-row308547, mates-478-row1259897, mates-485-row1070036, mates-486-row745091, mates-488-row491978, mates-493-row666411, mates-496-row1052272, mates-499-row191277, mates-500-row111536, mates-502-row45442, mates-505-row1142174, mates-51-row456640, mates-524-row1199271, mates-530-row396010, mates-535-row41141, mates-537-row444121, mates-550-row1271979, mates-552-row387117, mates-554-row679134, mates-558-row327096, mates-57-row1070084, mates-571-row61763, mates-572-row627409, mates-577-row406503, mates-578-row1083265, mates-579-row492809, mates-582-row772367, mates-59-row615280, mates-596-row817795, mates-603-row772834, mates-607-row699918, mates-61-row406866, mates-611-row393000, mates-62-row674244, mates-621-row312686, mates-630-row950920, mates-633-row1000987, mates-634-row994238, mates-645-row1215311, mates-649-row353406, mates-652-row218956, mates-660-row1085023, mates-663-row898174, mates-668-row404516, mates-674-row897570, mates-675-row1052469, mates-683-row1258461, mates-685-row265662, mates-688-row57757, mates-7-row1125720, mates-701-row1195452, mates-703-row1099740, mates-705-row1237581, mates-710-row396992, mates-727-row571000, mates-728-row1159782, mates-734-row246136, mates-736-row283919, mates-737-row1060514, mates-740-row1170324, mates-745-row405043, mates-747-row325472, mates-748-row65422, mates-75-row903654, mates-755-row685784, mates-763-row201665, mates-769-row532368, mates-77-row1223426, mates-776-row31967, mates-790-row340848, mates-794-row420818, mates-801-row195200, mates-803-row103895, mates-806-row734515, mates-81-row981771, mates-82-row1241808, mates-830-row440357, mates-832-row739946, mates-840-row931447, mates-853-row327984, mates-856-row532225, mates-858-row378566, mates-860-row410848, mates-868-row1045110, mates-87-row1168862, mates-877-row201451, mates-88-row1139277, mates-892-row393249, mates-901-row587598, mates-903-row846203, mates-904-row1078002, mates-909-row789334, mates-914-row1250895, mates-915-row72639, mates-919-row883775, mates-927-row1223106, mates-932-row176385, mates-934-row194747, mates-94-row1007214, mates-940-row652114, mates-942-row957751, mates-944-row605153, mates-947-row158079, mates-955-row758946, mates-961-row256311, mates-966-row674972, mates-975-row997748, mates-98-row616485, mates-992-row407496, mates-994-row935932, mirror-3-of-ChestUCI_23102018.epd-L7, mirror-9-of-ChestUCI_23102018.epd-L13, src-13-ChestUCI_23102018.epd-L17, src-19-ChestUCI_23102018.epd-L23, src-22-ChestUCI_23102018.epd-L26, src-25-ChestUCI_23102018.epd-L29, src-27-ChestUCI_23102018.epd-L31, src-30-ChestUCI_23102018.epd-L34, src-35-ChestUCI_23102018.epd-L39, src-37-ChestUCI_23102018.epd-L41, src-9-ChestUCI_23102018.epd-L13
+
+== nnue: 1050 positions with a known mate
+selected move                                    reference  candidate
+1 shortest mating move selected                        908        963
+2 longer forced mating move selected                    68         29
+3 winning move without a proven mate (judged)            2          1
+  judged not winning (tactical losses)                   3          3
+5 unresolved at the shortest distance                   40         41
+5 unresolved at a longer bound                          29         13
+4 false mate report (any row)                            0          0
+5 unresolved mate report (any row)                       0          0
+  winning at +100 instead of +200: reference 2 instead of 2, candidate 1 instead of 1
+  winning at +500 instead of +200: reference 2 instead of 2, candidate 1 instead of 1
+
+PRIMARY, shortest mating move selected: resolved on both sides 1009: reference 908, candidate 963, lost 1, gained 56, p=8.05e-16
+  41 unresolved. Over every way they can turn out: smallest p 2.73e-17 (lost 1, gained 61), largest p 5.65e-12 (lost 5, gained 56). VERDICT: significant net gain
+  LOST mates-93-row748498
+  GAINED src-3-ChestUCI_23102018.epd-L7
+  GAINED src-13-ChestUCI_23102018.epd-L17
+  GAINED src-19-ChestUCI_23102018.epd-L23
+  GAINED src-22-ChestUCI_23102018.epd-L26
+  GAINED src-35-ChestUCI_23102018.epd-L39
+  GAINED src-36-ChestUCI_23102018.epd-L40
+  GAINED src-37-ChestUCI_23102018.epd-L41
+  GAINED mirror-3-of-ChestUCI_23102018.epd-L7
+  GAINED mates-24-row666846
+  GAINED mates-38-row481342
+  GAINED mates-57-row1070084
+  GAINED mates-95-row32863
+  GAINED mates-148-row346890
+  GAINED mates-151-row354702
+  GAINED mates-168-row671792
+  GAINED mates-171-row438950
+  GAINED mates-178-row181952
+  GAINED mates-230-row1133608
+  GAINED mates-248-row801955
+  GAINED mates-263-row1042451
+  GAINED mates-265-row467043
+  GAINED mates-273-row956343
+  GAINED mates-275-row917324
+  GAINED mates-286-row246112
+  GAINED mates-301-row254157
+  GAINED mates-345-row500277
+  GAINED mates-355-row123571
+  GAINED mates-364-row104717
+  GAINED mates-373-row848938
+  GAINED mates-450-row788223
+  GAINED mates-467-row1072450
+  GAINED mates-488-row491978
+  GAINED mates-499-row191277
+  GAINED mates-516-row1279704
+  GAINED mates-557-row883272
+  GAINED mates-567-row191278
+  GAINED mates-586-row150202
+  GAINED mates-649-row353406
+  GAINED mates-663-row898174
+  GAINED mates-675-row1052469
+  GAINED mates-690-row1180327
+  GAINED mates-705-row1237581
+  GAINED mates-716-row707627
+  GAINED mates-729-row757225
+  GAINED mates-740-row1170324
+  GAINED mates-769-row532368
+  GAINED mates-801-row195200
+  GAINED mates-810-row699059
+  GAINED mates-852-row1205311
+  GAINED mates-853-row327984
+  GAINED mates-856-row532225
+  GAINED mates-872-row825723
+  GAINED mates-909-row789334
+  GAINED mates-919-row883775
+  GAINED mates-929-row1035941
+  GAINED mates-955-row758946
+sensitivity, decides nothing: mates up to 1 longer accepted: resolved on both sides 1026: reference 985, candidate 1012, lost 0, gained 27, p=1.49e-08
+  24 unresolved. Over every way they can turn out: smallest p 5.82e-11 (lost 0, gained 35), largest p 8.43e-06 (lost 3, gained 27). reads as: significant net gain
+sensitivity, decides nothing: mates up to 2 longer accepted: resolved on both sides 1020: reference 998, candidate 1011, lost 0, gained 13, p=0.000244
+  30 unresolved. Over every way they can turn out: smallest p 5.96e-08 (lost 0, gained 25), largest p 0.0213 (lost 3, gained 13). reads as: undetermined
+sensitivity, decides nothing: mates up to 3 longer accepted: resolved on both sides 1015: reference 1003, candidate 1010, lost 0, gained 7, p=0.0156
+  35 unresolved. Over every way they can turn out: smallest p 2.38e-07 (lost 0, gained 23), largest p 0.344 (lost 3, gained 7). reads as: undetermined
+sensitivity, decides nothing: mates up to 4 longer accepted: resolved on both sides 1011: reference 1006, candidate 1007, lost 0, gained 1, p=1
+  39 unresolved. Over every way they can turn out: smallest p 9.54e-07 (lost 0, gained 21), largest p 1 (lost 3, gained 4). reads as: undetermined
+
+changed positions (category or distance):
+  src-3-ChestUCI_23102018.epd-L7, mate in 2: reference b5d5 (unresolved longer, judge -43), candidate d8b7 (shortest) | 3N3K/B2bRB2/1Qp4p/1R1pppp1/1P2k3/r3pNP1/2P1P3/b2r3q w - - 0 1
+  src-13-ChestUCI_23102018.epd-L17, mate in 2: reference e4e2 (longer, mates in 6), candidate h7h6 (shortest) | 8/p4P1K/rb1N2Bp/p3P3/N3R1P1/1P1k1P2/1Pbrnp2/2R2Q2 w - - 0 1
+  src-19-ChestUCI_23102018.epd-L23, mate in 3: reference c3c4 (longer, mates in 5), candidate c6c8 (shortest) | 1N3B2/5p2/2R2p2/1p1kpp2/1P2rp2/2P1pB2/2P1P1K1/8 w - - 0 1
+  src-22-ChestUCI_23102018.epd-L26, mate in 3: reference e7e8r (longer, mates in 7), candidate e7e8n (shortest) | 2K4N/3PP1k1/5N2/6n1/8/8/8/8 w - - 0 1
+  src-35-ChestUCI_23102018.epd-L39, mate in 3: reference h3g4 (unresolved longer, judge +1049), candidate c6d7 (shortest) | 8/B3p3/2K1p1p1/4Pkpb/5pn1/2P2N1B/4PP2/6R1 w - - 0 1
+  src-36-ChestUCI_23102018.epd-L40, mate in 3: reference e1d2 (winning, judge +630), candidate a4a5 (shortest) | k1B5/2p5/NbN5/8/P2p4/P2p4/P1prp3/2RbK3 w - - 0 1
+  src-37-ChestUCI_23102018.epd-L41, mate in 3: reference g6f8 (longer, mates in 4), candidate c6c5 (shortest) | K1R5/1P1r1n2/1pR3N1/2p1p2r/1BpkBp1N/1bp2Q2/2P2P2/1n2b3 w - - 0 1
+  mirror-3-of-ChestUCI_23102018.epd-L7, mate in 2: reference a8b7 (unresolved longer, judge +487), candidate e8g7 (shortest) | K3N3/2BRb2B/p4pQ1/1pppp1R1/3k2P1/1PNp3r/3P1P2/q3r2b w - - 0 1
+  mates-24-row666846, mate in 5: reference e6c4 (longer, mates in 6), candidate a6a7 (shortest) | 5k2/8/P2KBP2/1P4P1/4b3/8/8/8 w - - 0 1
+  mates-38-row481342, mate in 5: reference d4d6 (longer, mates in 6), candidate a7a8q (shortest) | 4r3/PP5p/8/5kp1/3R4/5B2/5PPK/5R2 w - - 0 1
+  mates-57-row1070084, mate in 4: reference b4e4 (longer, mates in 5), candidate b4b7 (shortest) | 6B1/8/8/2K3pk/1Q6/8/7P/8 w - - 0 1
+  mates-93-row748498, mate in 6: reference c5c6 (shortest), candidate d5f3 (longer, mates in 7) | 1k6/8/1P6/2KB1p2/5P2/6P1/8/8 w - - 0 1
+  mates-95-row32863, mate in 5: reference d4e3 (unresolved longer, judge +1287), candidate d5d6 (shortest) | r1b3R1/ppppkqP1/5pB1/3P4/3Q4/4pNn1/PPP5/RN2K3 w Q - 0 1
+  mates-148-row346890, mate in 5: reference b4b1 (longer, mates in 6), candidate c3c2 (shortest) | 6k1/6p1/4p3/8/1q6/2p2K2/8/1N6 b - - 0 1
+  mates-151-row354702, mate in 3: reference g4f3 (longer, mates in 4), candidate e8e5 (shortest) | 1k2r3/pP3pp1/8/3P3p/6q1/N1P5/PP3P1K/8 b - - 0 1
+  mates-168-row671792, mate in 5: reference g5f3 (unresolved longer, judge mate +6), candidate h2f4 (shortest) | 5rk1/8/5pp1/6Np/8/8/1BB2K1Q/8 w - - 0 1
+  mates-171-row438950, mate in 3: reference b2a1 (unresolved longer, judge -496), candidate e4f6 (shortest) | 2rq1r1k/1p1bbp1p/p3p2Q/1n4p1/1PnPN3/P5P1/1BR1PPBP/6K1 w - - 0 1
+  mates-178-row181952, mate in 2: reference c7e6 (longer, mates in 4), candidate c4e6 (shortest) | 3k4/2N1p3/NR2p2K/p3P3/2B1pPP1/2n2p2/4P1b1/8 w - - 0 1
+  mates-230-row1133608, mate in 6: reference g3f4 (longer, mates in 7), candidate g3h4 (shortest) | 4rrk1/pR5p/1p3pp1/8/1pPP4/1P3KbP/2R3Pq/3Q1B2 b - - 0 1
+  mates-248-row801955, mate in 4: reference g5h7 (unresolved longer, judge +449), candidate d1h5 (shortest) | rnb2r1k/1pqp2pp/p7/4p1N1/8/1B6/P1P2PPP/b1BQ1RK1 w - - 0 1
+  mates-263-row1042451, mate in 3: reference d2d4 (longer, mates in 4), candidate d1h1 (shortest) | 8/1n3Np1/1N4Q1/1bkP4/p1p2p2/P1P2R2/3P2PK/B2R4 w - - 0 1
+  mates-265-row467043, mate in 4: reference h4h1 (longer, mates in 7), candidate b7f3 (shortest) | 5k2/pb5p/8/1Pp5/5P1q/8/PP6/R5K1 b - - 0 1
+  mates-273-row956343, mate in 5: reference e7g6 (unresolved longer, judge +701), candidate h5h6 (shortest) | 1qb2r1k/p3Np1p/2p1p1p1/2p4Q/P1P5/4P1P1/3P3P/5RK1 w - - 0 1
+  mates-275-row917324, mate in 5: reference h7h1 (longer, mates in 7), candidate h7e4 (shortest) | 8/7Q/p7/p7/b7/K7/p1r5/rk6 w - - 0 1
+  mates-286-row246112, mate in 4: reference b1f1 (longer, mates in 6), candidate b1b8 (shortest) | 8/8/p7/6k1/b7/6p1/K7/1r6 b - - 0 1
+  mates-301-row254157, mate in 5: reference e5g5 (longer, mates in 6), candidate d8d4 (shortest) | 3r4/pp5p/6pk/2P1q3/4Q1K1/8/PP2P2r/R3R2B b - - 0 1
+  mates-306-row102759, mate in 6: reference g8h7 (longer, mates in 7), candidate b5e5 (unresolved longer, judge mate +7) | 6k1/6p1/p6p/1r4bP/3p1p2/8/4K3/8 b - - 0 1
+  mates-343-row120623, mate in 6: reference f2h3 (unresolved longer, judge mate +10), candidate f2e4 (longer, mates in 7) | 8/6P1/8/8/8/7p/5N1P/k6K w - - 0 1
+  mates-345-row500277, mate in 4: reference c8b7 (longer, mates in 5), candidate e4f4 (shortest) | 1kb1r3/p4pp1/8/8/4q2p/2P5/PP3P1K/R7 b - - 0 1
+  mates-348-row551410, shortest not established (at least 5, at most 6): reference e6f5 (unresolved shortest, judge mate +14), candidate c6b4 (unresolved shortest, mates in 6) | 2k4r/pp3p1p/2n1b3/8/2P3p1/2q5/P2NB1PP/1K1R3Q b - - 0 1
+  mates-355-row123571, mate in 4: reference h6e6 (longer, mates in 5), candidate h6f8 (shortest) | 5r2/4N3/p6Q/6p1/P5k1/8/2P1K2P/8 w - - 0 1
+  mates-364-row104717, mate in 6: reference h4f2 (longer, mates in 7), candidate g1f2 (shortest) | r7/ppp1R3/3k1Bp1/1P1q1b2/7Q/N1Pp4/P4bPP/n5K1 w - - 0 1
+  mates-373-row848938, mate in 6: reference g2h2 (longer, mates in 7), candidate f2f3 (shortest) | r7/p1q5/2b1pN1k/1p2Pp2/2pp4/6Q1/5PK1/2R5 w - - 0 1
+  mates-421-row965004, mate in 2: reference c2c4 (unresolved longer, judge mate +7), candidate d1d5 (longer, mates in 3) | r1k4r/p3Q2p/2p2p2/2Bb4/8/8/PPP2PPP/3RR1K1 w - - 0 1
+  mates-450-row788223, mate in 5: reference h3g4 (unresolved longer, judge +713), candidate e6e3 (shortest) | 2k2r2/ppp2r2/2nnq3/3p4/3P3Q/2P3Pb/PP1N3P/R1BR2K1 b - - 0 1
+  mates-467-row1072450, mate in 6: reference a5a6 (longer, mates in 8), candidate e7d8 (shortest) | k1b5/Pp2K3/1P1P4/P7/8/8/8/8 w - - 0 1
+  mates-488-row491978, mate in 3: reference g5g6 (longer, mates in 5), candidate c6c7 (shortest) | 8/4k3/2Q5/1P3PK1/4B3/8/b7/8 w - - 0 1
+  mates-499-row191277, mate in 5: reference a7g1 (unresolved longer, judge mate +15), candidate a7a3 (shortest) | 8/q3pp1k/6pP/3Pbb2/2Q5/2N5/P7/K5R1 b - - 0 1
+  mates-516-row1279704, mate in 4: reference g1f2 (longer, mates in 5), candidate e6e7 (shortest) | 8/2k5/3NQ3/8/5P2/2P5/P1P3P1/6K1 w - - 0 1
+  mates-557-row883272, mate in 3: reference b8b1 (longer, mates in 5), candidate b8b5 (shortest) | 1R5Q/k7/2n5/p7/P3K3/6P1/8/8 w - - 0 1
+  mates-567-row191278, mate in 4: reference e2e1 (longer, mates in 6), candidate h4e1 (shortest) | 5r1k/pp5p/3p4/3B1P2/7q/5P2/P3r1RP/7K b - - 0 1
+  mates-586-row150202, mate in 6: reference b6b8 (unresolved longer, judge mate +10), candidate b6b7 (shortest) | 7k/8/PR6/3n1N2/8/5p2/8/5K2 w - - 0 1
+  mates-649-row353406, mate in 6: reference g4h4 (longer, mates in 7), candidate g4g3 (shortest) | 8/8/8/8/4p1r1/5p2/6k1/2K5 b - - 0 1
+  mates-660-row1085023, shortest not established (at least 5, at most 6): reference d3d2 (unresolved longer, judge +718), candidate f7e7 (unresolved shortest, mates in 6) | 2k5/1pp2r2/pb4pp/4Kb1n/8/3pN2P/PP3PP1/2R4R b - - 0 1
+  mates-663-row898174, mate in 6: reference a4a5 (longer, mates in 7), candidate c4c5 (shortest) | 8/8/k7/8/PPK5/2R3P1/8/8 w - - 0 1
+  mates-675-row1052469, mate in 5: reference f3f1 (longer, mates in 6), candidate f8f4 (shortest) | 5rk1/ppp5/3p3b/P2Pp3/1Pb1PN2/5r2/8/3NK3 b - - 0 1
+  mates-690-row1180327, mate in 4: reference d7d6 (longer, mates in 7), candidate f5e6 (shortest) | 5k2/3Q4/1p1p4/pPrPpB2/P1P1Pp2/8/7P/7K w - - 0 1
+  mates-705-row1237581, mate in 5: reference d4d1 (longer, mates in 6), candidate d4d2 (shortest) | 8/8/8/3K3p/3Q4/1k4P1/8/8 w - - 0 1
+  mates-716-row707627, mate in 4: reference e1a1 (longer, mates in 5), candidate b4c2 (shortest) | 8/p2k3B/6P1/3p1P1N/Knbp2QN/8/1PP5/4q3 b - - 0 1
+  mates-729-row757225, mate in 4: reference h7f5 (longer, mates in 5), candidate h7b7 (shortest) | 8/7Q/3p4/3k4/7R/4K3/8/8 w - - 0 1
+  mates-740-row1170324, mate in 3: reference d6c6 (longer, mates in 4), candidate e1b1 (shortest) | 2kr4/3n1R1p/1p1Q2p1/p7/8/3P4/P1P2PPP/4R1K1 w - - 0 1
+  mates-769-row532368, mate in 4: reference e1e2 (longer, mates in 5), candidate g5g7 (shortest) | 8/3k4/5B2/3P2Q1/2p5/4PP2/PP3P2/R3K3 w Q - 0 1
+  mates-801-row195200, mate in 3: reference c6d4 (unresolved longer, judge mate +10), candidate g4g3 (shortest) | r1b1kb1r/pppp1pp1/2n5/1B2p3/3NPPpq/8/PPPP2P1/RNBQ1RK1 b kq f3 0 1
+  mates-810-row699059, mate in 2: reference e8e1 (longer, mates in 3), candidate e8e2 (shortest) | 4r1k1/ppp3pp/2p5/8/6qP/8/PP4B1/6K1 b - - 0 1
+  mates-852-row1205311, mate in 4: reference e3h6 (longer, mates in 5), candidate h5f7 (shortest) | r2qrnk1/pb2b1p1/1pp1pp1p/3nN2Q/3P4/2NBB3/PPP3PP/4RR1K w - - 0 1
+  mates-853-row327984, mate in 4: reference c2d1 (longer, mates in 5), candidate f6d4 (shortest) | 2kr3r/1p4p1/p1pp1b1p/7n/3N4/4B3/PPq3PP/6K1 b - - 0 1
+  mates-856-row532225, mate in 6: reference g7g8r (longer, mates in 8), candidate d7d8q (shortest) | 8/3Pk1P1/1pB5/1P3K2/8/4r3/8/8 w - - 0 1
+  mates-872-row825723, mate in 5: reference g1h1 (longer, mates in 6), candidate d2e3 (shortest) | r1b1Qb1k/3n2p1/1qp4p/p5N1/Ppn5/3B3P/1PPQ2P1/3NRRK1 w - - 0 1
+  mates-909-row789334, mate in 4: reference d7h7 (longer, mates in 5), candidate e4e2 (shortest) | 2k3r1/1ppq4/p1n5/3p4/3Pr3/2P3P1/PPN4P/6K1 b - - 0 1
+  mates-919-row883775, mate in 5: reference g5e6 (unresolved longer, judge +705), candidate d1g4 (shortest) | rn3r2/p1qbnpp1/1p2p2k/2ppP1N1/P2P4/2P5/2P2PPP/R1BQK2R w KQ - 0 1
+  mates-929-row1035941, mate in 2: reference c7d5 (longer, mates in 4), candidate a7a1 (shortest) | Q4bk1/R1Np3p/2pP3p/7P/8/8/1B6/1K6 w - - 0 1
+  mates-955-row758946, mate in 5: reference h2h1 (unresolved longer, judge +672), candidate d4e3 (shortest) | 8/2Q2pkp/P1np2p1/8/3b2P1/5bP1/7r/1R2K3 b - - 0 1
+tactical losses, reference:
+  src-14-ChestUCI_23102018.epd-L18, mate in 2: c8a7 (not winning, judge +0) | n1N3br/2p1Bpkr/1pP2R1b/pP3Pp1/P5P1/1P1p4/p2P4/K7 w - - 0 1
+  src-26-ChestUCI_23102018.epd-L30, mate in 3: d8e7 (not winning, judge +0) | 3K4/pp3B2/qrk5/bp2B3/1p1P4/1P6/5P2/8 w - - 0 1
+  mates-60-row1144629, mate in 3: d6b4 (not winning, judge -10) | 8/3p4/pp1B4/k7/p7/P1P5/2K5/4b3 w - - 0 1
+tactical losses, candidate:
+  src-14-ChestUCI_23102018.epd-L18, mate in 2: c8a7 (not winning, judge +0) | n1N3br/2p1Bpkr/1pP2R1b/pP3Pp1/P5P1/1P1p4/p2P4/K7 w - - 0 1
+  src-26-ChestUCI_23102018.epd-L30, mate in 3: d8e7 (not winning, judge +0) | 3K4/pp3B2/qrk5/bp2B3/1p1P4/1P6/5P2/8 w - - 0 1
+  mates-60-row1144629, mate in 3: d6b4 (not winning, judge -10) | 8/3p4/pp1B4/k7/p7/P1P5/2K5/4b3 w - - 0 1
+unresolved, reference:
+  src-3-ChestUCI_23102018.epd-L7, mate in 2: b5d5 (unresolved longer, judge -43) | 3N3K/B2bRB2/1Qp4p/1R1pppp1/1P2k3/r3pNP1/2P1P3/b2r3q w - - 0 1
+  src-35-ChestUCI_23102018.epd-L39, mate in 3: h3g4 (unresolved longer, judge +1049) | 8/B3p3/2K1p1p1/4Pkpb/5pn1/2P2N1B/4PP2/6R1 w - - 0 1
+  mirror-3-of-ChestUCI_23102018.epd-L7, mate in 2: a8b7 (unresolved longer, judge +487) | K3N3/2BRb2B/p4pQ1/1pppp1R1/3k2P1/1PNp3r/3P1P2/q3r2b w - - 0 1
+  mates-10-row343354, shortest not established (at least 5, at most 6): e1f2 (unresolved shortest, mates in 6) | 8/4b3/1N2k3/5p2/K7/2P4b/PP5P/4q1r1 b - - 0 1
+  mates-34-row1231360, shortest not established (at least 5, no mate proved): b5h5 (unresolved shortest, judge mate +7) | 8/1b2kpp1/p3p3/Pq6/1pN1P3/1P1K1P2/8/3Rb1r1 b - - 0 1
+  mates-50-row232807, shortest not established (at least 5, at most 6): e3b3 (unresolved shortest, mates in 6) | 4r1k1/2r5/5Q2/4N3/P7/1q2R2P/5PPK/8 w - - 0 1
+  mates-54-row415480, shortest not established (at least 5, at most 6): e5d4 (unresolved shortest, mates in 6) | 4r3/ppp2kpp/8/4qb2/1bPN2P1/8/PP3K1P/RNQ2B1R b - - 0 1
+  mates-62-row674244, shortest not established (at least 5, at most 6): f3d1 (unresolved shortest, mates in 6) | r3k2r/2p2ppp/p1pb4/3p4/3Qp1b1/N1P1PqP1/PP1P1P1P/R1B2KR1 b kq - 0 1
+  mates-79-row1136400, mate in 6: b8h8 (unresolved longer, judge mate +8) | 1Q6/8/8/8/7p/8/5PPP/k5K1 w - - 0 1
+  mates-83-row869334, shortest not established (at least 5, at most 6): e4e3 (unresolved shortest, mates in 6) | r3r3/1pp3q1/p1n1p1p1/6k1/4Q2p/2P2R2/PPB2P2/2R2K2 w - - 0 1
+  mates-84-row841144, shortest not established (at least 5, at most 6): e6e5 (unresolved shortest, mates in 6) | 4r1k1/pp3p1p/4r1p1/1Pp5/2P3q1/P2QP3/8/R3R2K b - - 0 1
+  mates-95-row32863, mate in 5: d4e3 (unresolved longer, judge +1287) | r1b3R1/ppppkqP1/5pB1/3P4/3Q4/4pNn1/PPP5/RN2K3 w Q - 0 1
+  mates-123-row934940, mate in 6: g4h3 (unresolved longer, judge +109) | r3k3/ppp2N2/3p1n2/2b1p3/2BnP1b1/2NP2p1/PPPQ1PPr/R4RK1 b q - 0 1
+  mates-136-row250288, mate in 6: f4g3 (unresolved longer, judge +594) | 3r1r2/5pp1/6k1/3pP3/1nq2Q2/7R/5PPP/4R1K1 w - - 0 1
+  mates-164-row206415, shortest not established (at least 5, at most 6): e2g4 (unresolved shortest, mates in 6) | 4r2r/1p4pp/p1n1k3/2b5/8/2N1P1Q1/PPq1B1PP/5RK1 w - - 0 1
+  mates-168-row671792, mate in 5: g5f3 (unresolved longer, judge mate +6) | 5rk1/8/5pp1/6Np/8/8/1BB2K1Q/8 w - - 0 1
+  mates-171-row438950, mate in 3: b2a1 (unresolved longer, judge -496) | 2rq1r1k/1p1bbp1p/p3p2Q/1n4p1/1PnPN3/P5P1/1BR1PPBP/6K1 w - - 0 1
+  mates-205-row1193893, shortest not established (at least 5, at most 6): c8e8 (unresolved shortest, mates in 6) | 2R5/P1P3b1/8/4kB1K/8/7P/8/8 w - - 0 1
+  mates-219-row1233739, mate in 5: c3c4 (unresolved longer, judge mate +6) | 8/6B1/7R/pk6/1p6/2P2B2/P1P3PP/6K1 w - - 0 1
+  mates-223-row993229, mate in 5: f4f7 (unresolved longer, judge mate +7) | r2q1b1r/pp1n1p1p/4N3/6pk/5Q2/6P1/PP4BP/5R1K w - - 0 1
+  mates-228-row321050, shortest not established (at least 5, at most 6): h6g5 (unresolved shortest, mates in 6) | r1bq3k/p2p1r2/1p3bpB/8/2B1P2Q/8/PP4PP/R4RK1 w - - 0 1
+  mates-244-row42308, shortest not established (at least 5, no mate proved): c1b1 (unresolved shortest, judge mate +7) | 5k2/6pp/5p2/4p3/1P1pP1P1/6BP/5P1K/2q1n3 b - - 0 1
+  mates-248-row801955, mate in 4: g5h7 (unresolved longer, judge +449) | rnb2r1k/1pqp2pp/p7/4p1N1/8/1B6/P1P2PPP/b1BQ1RK1 w - - 0 1
+  mates-264-row1216933, shortest not established (at least 5, at most 6): f6c3 (unresolved shortest, mates in 6) | 3r2k1/pp4pp/5q2/1QPp4/PP2p3/3r2P1/2K2P1P/2R2R2 b - - 0 1
+  mates-273-row956343, mate in 5: e7g6 (unresolved longer, judge +701) | 1qb2r1k/p3Np1p/2p1p1p1/2p4Q/P1P5/4P1P1/3P3P/5RK1 w - - 0 1
+  mates-280-row613734, shortest not established (at least 5, no mate proved): e5e7 (unresolved shortest, judge mate +6) | r1bq1k1r/pp1p1ppp/3P4/4R3/1PB5/2N5/P2Q1PPP/R5K1 w - - 0 1
+  mates-343-row120623, mate in 6: f2h3 (unresolved longer, judge mate +10) | 8/6P1/8/8/8/7p/5N1P/k6K w - - 0 1
+  mates-348-row551410, shortest not established (at least 5, at most 6): e6f5 (unresolved shortest, judge mate +14) | 2k4r/pp3p1p/2n1b3/8/2P3p1/2q5/P2NB1PP/1K1R3Q b - - 0 1
+  mates-366-row1233890, shortest not established (at least 5, at most 6): e5g7 (unresolved shortest, mates in 6) | rnb1k1nr/pppp2bp/3Bq3/4Q3/3P4/8/PPP3PP/R4RK1 w - - 0 1
+  mates-390-row365666, shortest not established (at least 6, no mate proved): c6b7 (unresolved shortest, judge mate +10) | 1N6/7p/2Q3p1/8/1k6/8/5PPP/6K1 w - - 0 1
+  mates-394-row1209766, shortest not established (at least 5, at most 6): f3b3 (unresolved shortest, mates in 6) | 3r2r1/3b3n/1kp2q1b/3P1Np1/R4pp1/5R1P/1PP5/2B4K w - - 0 1
+  mates-404-row717844, mate in 4: c3f3 (unresolved longer, judge mate +7) | 6k1/5ppp/pb2p3/1p2P3/1P2bPnP/P1r2R2/1B1Q3P/R6K b - - 0 1
+  mates-409-row412742, shortest not established (at least 5, at most 6): d3e2 (unresolved shortest, mates in 6) | r3k1nr/ppp2ppp/2n5/4p2b/4p3/1PPq3N/P2P1KPP/RNB4R b kq - 0 1
+  mates-421-row965004, mate in 2: c2c4 (unresolved longer, judge mate +7) | r1k4r/p3Q2p/2p2p2/2Bb4/8/8/PPP2PPP/3RR1K1 w - - 0 1
+  mates-450-row788223, mate in 5: h3g4 (unresolved longer, judge +713) | 2k2r2/ppp2r2/2nnq3/3p4/3P3Q/2P3Pb/PP1N3P/R1BR2K1 b - - 0 1
+  mates-457-row223327, mate in 5: e7g7 (unresolved longer, judge +984) | r5kr/4R2p/p4p1B/1pp2p2/8/1PPP4/1P3PPP/R5K1 w - - 0 1
+  mates-474-row591833, shortest not established (at least 5, at most 6): a3b4 (unresolved shortest, mates in 6) | 1r4k1/p4ppp/2P5/5b2/2P5/b1K5/1Pn2PPP/RN3BNR b - - 0 1
+  mates-485-row1070036, shortest not established (at least 5, at most 6): g6f7 (unresolved shortest, mates in 6) | r1bq3r/ppppk3/2n2pQ1/8/1bB1P3/8/P4PPP/RN3RK1 w - - 0 1
+  mates-499-row191277, mate in 5: a7g1 (unresolved longer, judge mate +15) | 8/q3pp1k/6pP/3Pbb2/2Q5/2N5/P7/K5R1 b - - 0 1
+  mates-528-row613514, shortest not established (at least 5, at most 6): f6f2 (unresolved shortest, mates in 6) | 4r3/6kp/4prp1/3p2P1/2pq3P/8/1P3PB1/4R1K1 b - - 0 1
+  mates-544-row606315, mate in 5: d2f3 (unresolved longer, judge +869) | 2k2rr1/pp1b1B2/4pQ1R/3pPp2/2p2P2/2P5/1qPn2PP/4R1K1 b - - 0 1
+  mates-570-row32058, shortest not established (at least 5, at most 6): d1h1 (unresolved shortest, mates in 6) | r2q1rk1/pb2b2R/1p3pp1/3pP1P1/5P2/3pP3/PP1N1KP1/R2Q4 w - - 0 1
+  mates-581-row403922, shortest not established (at least 5, at most 6): d7e6 (unresolved shortest, mates in 6) | r2r2k1/pb1Bn3/1qp1p1pB/1p6/8/6Q1/PP3PPP/R3R1K1 w - - 0 1
+  mates-586-row150202, mate in 6: b6b8 (unresolved longer, judge mate +10) | 7k/8/PR6/3n1N2/8/5p2/8/5K2 w - - 0 1
+  mates-591-row573893, shortest not established (at least 5, at most 6): c5f2 (unresolved shortest, mates in 6) | r3k2r/ppp2pp1/8/2b1n2p/P4p2/2N2Pq1/3P1R2/R1BQ3K b kq - 0 1
+  mates-598-row938290, shortest not established (at least 5, at most 6): c1h6 (unresolved shortest, mates in 6) | 5r1k/p1rn1p1p/1q1b1Pp1/1p1b4/4p3/1PR5/PB2B1PP/2Q2R1K w - - 0 1
+  mates-606-row250474, shortest not established (at least 6, at most 7): d7e7 (unresolved shortest, mates in 7) | 3r4/p2Rb1k1/1p1RB1pp/1Qp1p3/4P3/7P/PPP2rP1/6K1 w - - 0 1
+  mates-620-row190932, shortest not established (at least 5, at most 6): a8e8 (unresolved shortest, mates in 6) | r5k1/pbp2p1p/6p1/2pq4/P4P2/2PBr1PQ/2P4P/R4RK1 b - - 0 1
+  mates-621-row312686, shortest not established (at least 5, at most 6): d4d5 (unresolved shortest, mates in 6) | r1bq1bnr/pppp2pp/2n1k3/4N3/3QP3/8/PPP2PPP/RNB1K2R w KQ - 0 1
+  mates-660-row1085023, shortest not established (at least 5, at most 6): d3d2 (unresolved longer, judge +718) | 2k5/1pp2r2/pb4pp/4Kb1n/8/3pN2P/PP3PP1/2R4R b - - 0 1
+  mates-662-row390524, shortest not established (at least 5, at most 6): g4d1 (unresolved shortest, mates in 6) | r4rk1/p4ppp/2p2n2/2p5/B2p2b1/2N3q1/PPPP4/R1BQR2K b - - 0 1
+  mates-669-row573843, shortest not established (at least 5, at most 6): e3d3 (unresolved shortest, mates in 6) | 8/1pp2pk1/6p1/3Pp3/1PPb3K/3NrP1P/3Q2Pq/2R5 b - - 0 1
+  mates-730-row363436, mate in 6: g2e2 (unresolved longer, judge mate +7) | 8/5pk1/8/8/2p3Kp/1p3Np1/6q1/8 b - - 0 1
+  mates-736-row283919, mate in 6: h5g6 (unresolved longer, judge mate +7) | rqr3k1/1b6/4pp2/p2p3Q/N7/bP5R/P4PPP/5RK1 w - - 0 1
+  mates-779-row640265, shortest not established (at least 5, at most 6): h6h7 (unresolved shortest, mates in 6) | 3k4/2p5/1p5P/p2P1R2/b1P2B2/8/P4K2/8 w - - 0 1
+  mates-793-row773460, shortest not established (at least 5, no mate proved): d1d3 (unresolved shortest, judge mate +7) | 8/7p/2B1k3/4p1p1/1P2K3/p3B3/P1P3PP/3R4 w - - 0 1
+  mates-801-row195200, mate in 3: c6d4 (unresolved longer, judge mate +10) | r1b1kb1r/pppp1pp1/2n5/1B2p3/3NPPpq/8/PPPP2P1/RNBQ1RK1 b kq f3 0 1
+  mates-804-row980560, shortest not established (at least 5, no mate proved): h7g6 (unresolved shortest, judge mate +7) | 4q2k/pp1rPr1B/3b1P2/2pNp1pQ/8/3P2P1/PPP4P/R5K1 w - - 0 1
+  mates-843-row680471, mate in 6: e6d6 (unresolved longer, judge +1150) | rn6/pp5k/3bQBp1/q2p4/4b3/8/Pp3PPP/1R2R1K1 w - - 0 1
+  mates-849-row50962, shortest not established (at least 5, at most 6): e2f3 (unresolved longer, judge +925) | 8/5p1k/3q2pp/1p6/2N1Q3/1P4P1/4bP1K/3q4 b - - 0 1
+  mates-859-row1107112, shortest not established (at least 5, no mate proved): d5f6 (unresolved shortest, judge mate +6) | 2r2b1r/pQpk1p1p/6p1/3N2B1/3Pp1b1/7N/PP3PPP/n4RK1 w - - 0 1
+  mates-877-row201451, shortest not established (at least 5, at most 6): h3g2 (unresolved shortest, mates in 6) | 2k1rr2/ppp3pp/2n3q1/3p1p2/3P3b/NNPB1P1b/PPQ2RPP/R1B4K b - - 0 1
+  mates-901-row587598, shortest not established (at least 5, at most 6): g7e5 (unresolved shortest, mates in 6) | 6k1/3q2bp/p1p5/2PpP1B1/P3b3/RN2P2P/3QPrBK/6R1 b - - 0 1
+  mates-919-row883775, mate in 5: g5e6 (unresolved longer, judge +705) | rn3r2/p1qbnpp1/1p2p2k/2ppP1N1/P2P4/2P5/2P2PPP/R1BQK2R w KQ - 0 1
+  mates-921-row978082, shortest not established (at least 5, at most 6): f3h4 (unresolved shortest, mates in 6) | 4R3/2br1p2/6kp/n4qp1/2pB4/2P2N2/PP3QPP/7K w - - 0 1
+  mates-932-row176385, shortest not established (at least 5, at most 6): f2f4 (unresolved shortest, mates in 6) | r1bq1r2/pp4Q1/4p1n1/5pk1/3P4/P7/1P3PPP/R3R1K1 w - - 0 1
+  mates-955-row758946, mate in 5: h2h1 (unresolved longer, judge +672) | 8/2Q2pkp/P1np2p1/8/3b2P1/5bP1/7r/1R2K3 b - - 0 1
+  mates-965-row240376, shortest not established (at least 5, at most 6): h8h6 (unresolved shortest, mates in 6) | r3k1nr/1p1n1pp1/p1p5/2Pp1b1p/1P1Pp3/P1N1PP1q/3NB3/R1BQ1RK1 b kq - 0 1
+  mates-998-row1135454, shortest not established (at least 5, at most 6): c7f4 (unresolved shortest, judge +971) | 8/krQ5/1p5p/8/1B1p4/8/P1P2PPP/R5K1 w - - 0 1
+unresolved, candidate:
+  mates-10-row343354, shortest not established (at least 5, at most 6): e1f2 (unresolved shortest, mates in 6) | 8/4b3/1N2k3/5p2/K7/2P4b/PP5P/4q1r1 b - - 0 1
+  mates-34-row1231360, shortest not established (at least 5, no mate proved): b5h5 (unresolved shortest, judge mate +7) | 8/1b2kpp1/p3p3/Pq6/1pN1P3/1P1K1P2/8/3Rb1r1 b - - 0 1
+  mates-50-row232807, shortest not established (at least 5, at most 6): e3b3 (unresolved shortest, mates in 6) | 4r1k1/2r5/5Q2/4N3/P7/1q2R2P/5PPK/8 w - - 0 1
+  mates-54-row415480, shortest not established (at least 5, at most 6): e5d4 (unresolved shortest, mates in 6) | 4r3/ppp2kpp/8/4qb2/1bPN2P1/8/PP3K1P/RNQ2B1R b - - 0 1
+  mates-62-row674244, shortest not established (at least 5, at most 6): f3d1 (unresolved shortest, mates in 6) | r3k2r/2p2ppp/p1pb4/3p4/3Qp1b1/N1P1PqP1/PP1P1P1P/R1B2KR1 b kq - 0 1
+  mates-79-row1136400, mate in 6: b8h8 (unresolved longer, judge mate +8) | 1Q6/8/8/8/7p/8/5PPP/k5K1 w - - 0 1
+  mates-83-row869334, shortest not established (at least 5, at most 6): e4e3 (unresolved shortest, mates in 6) | r3r3/1pp3q1/p1n1p1p1/6k1/4Q2p/2P2R2/PPB2P2/2R2K2 w - - 0 1
+  mates-84-row841144, shortest not established (at least 5, at most 6): e6e5 (unresolved shortest, mates in 6) | 4r1k1/pp3p1p/4r1p1/1Pp5/2P3q1/P2QP3/8/R3R2K b - - 0 1
+  mates-123-row934940, mate in 6: g4h3 (unresolved longer, judge +109) | r3k3/ppp2N2/3p1n2/2b1p3/2BnP1b1/2NP2p1/PPPQ1PPr/R4RK1 b q - 0 1
+  mates-136-row250288, mate in 6: f4g3 (unresolved longer, judge +594) | 3r1r2/5pp1/6k1/3pP3/1nq2Q2/7R/5PPP/4R1K1 w - - 0 1
+  mates-164-row206415, shortest not established (at least 5, at most 6): e2g4 (unresolved shortest, mates in 6) | 4r2r/1p4pp/p1n1k3/2b5/8/2N1P1Q1/PPq1B1PP/5RK1 w - - 0 1
+  mates-205-row1193893, shortest not established (at least 5, at most 6): c8e8 (unresolved shortest, mates in 6) | 2R5/P1P3b1/8/4kB1K/8/7P/8/8 w - - 0 1
+  mates-219-row1233739, mate in 5: c3c4 (unresolved longer, judge mate +6) | 8/6B1/7R/pk6/1p6/2P2B2/P1P3PP/6K1 w - - 0 1
+  mates-223-row993229, mate in 5: f4f7 (unresolved longer, judge mate +7) | r2q1b1r/pp1n1p1p/4N3/6pk/5Q2/6P1/PP4BP/5R1K w - - 0 1
+  mates-228-row321050, shortest not established (at least 5, at most 6): h6g5 (unresolved shortest, mates in 6) | r1bq3k/p2p1r2/1p3bpB/8/2B1P2Q/8/PP4PP/R4RK1 w - - 0 1
+  mates-244-row42308, shortest not established (at least 5, no mate proved): d4d3 (unresolved shortest, judge mate +6) | 5k2/6pp/5p2/4p3/1P1pP1P1/6BP/5P1K/2q1n3 b - - 0 1
+  mates-264-row1216933, shortest not established (at least 5, at most 6): f6c3 (unresolved shortest, mates in 6) | 3r2k1/pp4pp/5q2/1QPp4/PP2p3/3r2P1/2K2P1P/2R2R2 b - - 0 1
+  mates-280-row613734, shortest not established (at least 5, no mate proved): e5e7 (unresolved shortest, judge mate +6) | r1bq1k1r/pp1p1ppp/3P4/4R3/1PB5/2N5/P2Q1PPP/R5K1 w - - 0 1
+  mates-306-row102759, mate in 6: b5e5 (unresolved longer, judge mate +7) | 6k1/6p1/p6p/1r4bP/3p1p2/8/4K3/8 b - - 0 1
+  mates-348-row551410, shortest not established (at least 5, at most 6): c6b4 (unresolved shortest, mates in 6) | 2k4r/pp3p1p/2n1b3/8/2P3p1/2q5/P2NB1PP/1K1R3Q b - - 0 1
+  mates-366-row1233890, shortest not established (at least 5, at most 6): e5g7 (unresolved shortest, mates in 6) | rnb1k1nr/pppp2bp/3Bq3/4Q3/3P4/8/PPP3PP/R4RK1 w - - 0 1
+  mates-390-row365666, shortest not established (at least 6, no mate proved): c6b7 (unresolved shortest, judge mate +10) | 1N6/7p/2Q3p1/8/1k6/8/5PPP/6K1 w - - 0 1
+  mates-394-row1209766, shortest not established (at least 5, at most 6): f3b3 (unresolved shortest, mates in 6) | 3r2r1/3b3n/1kp2q1b/3P1Np1/R4pp1/5R1P/1PP5/2B4K w - - 0 1
+  mates-404-row717844, mate in 4: c3f3 (unresolved longer, judge mate +7) | 6k1/5ppp/pb2p3/1p2P3/1P2bPnP/P1r2R2/1B1Q3P/R6K b - - 0 1
+  mates-409-row412742, shortest not established (at least 5, at most 6): d3e2 (unresolved shortest, mates in 6) | r3k1nr/ppp2ppp/2n5/4p2b/4p3/1PPq3N/P2P1KPP/RNB4R b kq - 0 1
+  mates-457-row223327, mate in 5: e7g7 (unresolved longer, judge +984) | r5kr/4R2p/p4p1B/1pp2p2/8/1PPP4/1P3PPP/R5K1 w - - 0 1
+  mates-474-row591833, shortest not established (at least 5, at most 6): a3b4 (unresolved shortest, mates in 6) | 1r4k1/p4ppp/2P5/5b2/2P5/b1K5/1Pn2PPP/RN3BNR b - - 0 1
+  mates-485-row1070036, shortest not established (at least 5, at most 6): g6f7 (unresolved shortest, mates in 6) | r1bq3r/ppppk3/2n2pQ1/8/1bB1P3/8/P4PPP/RN3RK1 w - - 0 1
+  mates-528-row613514, shortest not established (at least 5, at most 6): f6f2 (unresolved shortest, mates in 6) | 4r3/6kp/4prp1/3p2P1/2pq3P/8/1P3PB1/4R1K1 b - - 0 1
+  mates-544-row606315, mate in 5: d2f3 (unresolved longer, judge +869) | 2k2rr1/pp1b1B2/4pQ1R/3pPp2/2p2P2/2P5/1qPn2PP/4R1K1 b - - 0 1
+  mates-570-row32058, shortest not established (at least 5, at most 6): d1h1 (unresolved shortest, mates in 6) | r2q1rk1/pb2b2R/1p3pp1/3pP1P1/5P2/3pP3/PP1N1KP1/R2Q4 w - - 0 1
+  mates-581-row403922, shortest not established (at least 5, at most 6): d7e6 (unresolved shortest, mates in 6) | r2r2k1/pb1Bn3/1qp1p1pB/1p6/8/6Q1/PP3PPP/R3R1K1 w - - 0 1
+  mates-591-row573893, shortest not established (at least 5, at most 6): c5f2 (unresolved shortest, mates in 6) | r3k2r/ppp2pp1/8/2b1n2p/P4p2/2N2Pq1/3P1R2/R1BQ3K b kq - 0 1
+  mates-598-row938290, shortest not established (at least 5, at most 6): c1h6 (unresolved shortest, mates in 6) | 5r1k/p1rn1p1p/1q1b1Pp1/1p1b4/4p3/1PR5/PB2B1PP/2Q2R1K w - - 0 1
+  mates-606-row250474, shortest not established (at least 6, at most 7): d7e7 (unresolved shortest, mates in 7) | 3r4/p2Rb1k1/1p1RB1pp/1Qp1p3/4P3/7P/PPP2rP1/6K1 w - - 0 1
+  mates-620-row190932, shortest not established (at least 5, at most 6): a8e8 (unresolved shortest, mates in 6) | r5k1/pbp2p1p/6p1/2pq4/P4P2/2PBr1PQ/2P4P/R4RK1 b - - 0 1
+  mates-621-row312686, shortest not established (at least 5, at most 6): d4d5 (unresolved shortest, mates in 6) | r1bq1bnr/pppp2pp/2n1k3/4N3/3QP3/8/PPP2PPP/RNB1K2R w KQ - 0 1
+  mates-660-row1085023, shortest not established (at least 5, at most 6): f7e7 (unresolved shortest, mates in 6) | 2k5/1pp2r2/pb4pp/4Kb1n/8/3pN2P/PP3PP1/2R4R b - - 0 1
+  mates-662-row390524, shortest not established (at least 5, at most 6): g4d1 (unresolved shortest, mates in 6) | r4rk1/p4ppp/2p2n2/2p5/B2p2b1/2N3q1/PPPP4/R1BQR2K b - - 0 1
+  mates-669-row573843, shortest not established (at least 5, at most 6): e3d3 (unresolved shortest, mates in 6) | 8/1pp2pk1/6p1/3Pp3/1PPb3K/3NrP1P/3Q2Pq/2R5 b - - 0 1
+  mates-730-row363436, mate in 6: g2e2 (unresolved longer, judge mate +7) | 8/5pk1/8/8/2p3Kp/1p3Np1/6q1/8 b - - 0 1
+  mates-736-row283919, mate in 6: h5g6 (unresolved longer, judge mate +7) | rqr3k1/1b6/4pp2/p2p3Q/N7/bP5R/P4PPP/5RK1 w - - 0 1
+  mates-779-row640265, shortest not established (at least 5, at most 6): h6h7 (unresolved shortest, mates in 6) | 3k4/2p5/1p5P/p2P1R2/b1P2B2/8/P4K2/8 w - - 0 1
+  mates-793-row773460, shortest not established (at least 5, no mate proved): d1d3 (unresolved shortest, judge mate +7) | 8/7p/2B1k3/4p1p1/1P2K3/p3B3/P1P3PP/3R4 w - - 0 1
+  mates-804-row980560, shortest not established (at least 5, no mate proved): h7g6 (unresolved shortest, judge mate +7) | 4q2k/pp1rPr1B/3b1P2/2pNp1pQ/8/3P2P1/PPP4P/R5K1 w - - 0 1
+  mates-843-row680471, mate in 6: e6d6 (unresolved longer, judge +1150) | rn6/pp5k/3bQBp1/q2p4/4b3/8/Pp3PPP/1R2R1K1 w - - 0 1
+  mates-849-row50962, shortest not established (at least 5, at most 6): e2f3 (unresolved longer, judge +925) | 8/5p1k/3q2pp/1p6/2N1Q3/1P4P1/4bP1K/3q4 b - - 0 1
+  mates-859-row1107112, shortest not established (at least 5, no mate proved): d5f6 (unresolved shortest, judge mate +6) | 2r2b1r/pQpk1p1p/6p1/3N2B1/3Pp1b1/7N/PP3PPP/n4RK1 w - - 0 1
+  mates-877-row201451, shortest not established (at least 5, at most 6): h3g2 (unresolved shortest, mates in 6) | 2k1rr2/ppp3pp/2n3q1/3p1p2/3P3b/NNPB1P1b/PPQ2RPP/R1B4K b - - 0 1
+  mates-901-row587598, shortest not established (at least 5, at most 6): g7e5 (unresolved shortest, mates in 6) | 6k1/3q2bp/p1p5/2PpP1B1/P3b3/RN2P2P/3QPrBK/6R1 b - - 0 1
+  mates-921-row978082, shortest not established (at least 5, at most 6): f3h4 (unresolved shortest, mates in 6) | 4R3/2br1p2/6kp/n4qp1/2pB4/2P2N2/PP3QPP/7K w - - 0 1
+  mates-932-row176385, shortest not established (at least 5, at most 6): h2h4 (unresolved shortest, mates in 6) | r1bq1r2/pp4Q1/4p1n1/5pk1/3P4/P7/1P3PPP/R3R1K1 w - - 0 1
+  mates-965-row240376, shortest not established (at least 5, at most 6): h8h6 (unresolved shortest, mates in 6) | r3k1nr/1p1n1pp1/p1p5/2Pp1b1p/1P1Pp3/P1N1PP1q/3NB3/R1BQ1RK1 b kq - 0 1
+  mates-998-row1135454, shortest not established (at least 5, at most 6): c7d8 (unresolved shortest, judge mate +8) | 8/krQ5/1p5p/8/1B1p4/8/P1P2PPP/R5K1 w - - 0 1
+reported mates (diagnostic): reference 769, candidate 925, lost 1, gained 157
+  cost on the 768 positions where both report one (diagnostic): depth 2748 and 2756, nodes 4937807 and 2713005
+  report lost: mates-703-row1099740
+  report gained: mates-116-row638731, mates-146-row1193516, mates-148-row346890, mates-151-row354702, mates-161-row972535, mates-163-row1247729, mates-168-row671792, mates-171-row438950, mates-178-row181952, mates-179-row950936, mates-186-row921973, mates-208-row1223283, mates-213-row405701, mates-214-row1298848, mates-217-row966362, mates-227-row76307, mates-234-row759032, mates-24-row666846, mates-243-row721754, mates-248-row801955, mates-263-row1042451, mates-265-row467043, mates-267-row695936, mates-273-row956343, mates-275-row917324, mates-286-row246112, mates-301-row254157, mates-307-row379486, mates-308-row523421, mates-317-row1296043, mates-338-row818766, mates-343-row120623, mates-345-row500277, mates-347-row55750, mates-348-row551410, mates-355-row123571, mates-360-row191711, mates-366-row1233890, mates-373-row848938, mates-376-row113528, mates-384-row883326, mates-386-row675170, mates-39-row222811, mates-391-row501748, mates-394-row1209766, mates-396-row518643, mates-398-row203870, mates-418-row565218, mates-419-row669302, mates-421-row965004, mates-43-row629784, mates-431-row768336, mates-434-row18281, mates-437-row601784, mates-438-row551320, mates-440-row1233632, mates-446-row430459, mates-45-row389245, mates-450-row788223, mates-465-row1023887, mates-466-row227138, mates-467-row1072450, mates-478-row1259897, mates-485-row1070036, mates-486-row745091, mates-488-row491978, mates-496-row1052272, mates-499-row191277, mates-500-row111536, mates-502-row45442, mates-507-row513815, mates-516-row1279704, mates-524-row1199271, mates-530-row396010, mates-535-row41141, mates-545-row62271, mates-552-row387117, mates-554-row679134, mates-557-row883272, mates-558-row327096, mates-567-row191278, mates-57-row1070084, mates-578-row1083265, mates-579-row492809, mates-582-row772367, mates-586-row150202, mates-587-row1136033, mates-61-row406866, mates-621-row312686, mates-630-row950920, mates-633-row1000987, mates-634-row994238, mates-645-row1215311, mates-649-row353406, mates-652-row218956, mates-660-row1085023, mates-664-row864911, mates-670-row1026815, mates-675-row1052469, mates-685-row265662, mates-690-row1180327, mates-701-row1195452, mates-704-row374842, mates-705-row1237581, mates-710-row396992, mates-716-row707627, mates-728-row1159782, mates-729-row757225, mates-734-row246136, mates-740-row1170324, mates-75-row903654, mates-750-row846936, mates-755-row685784, mates-769-row532368, mates-773-row1167888, mates-779-row640265, mates-794-row420818, mates-801-row195200, mates-803-row103895, mates-81-row981771, mates-810-row699059, mates-82-row1241808, mates-830-row440357, mates-850-row643476, mates-852-row1205311, mates-853-row327984, mates-856-row532225, mates-860-row410848, mates-87-row1168862, mates-871-row166438, mates-872-row825723, mates-877-row201451, mates-88-row1139277, mates-901-row587598, mates-903-row846203, mates-905-row160653, mates-909-row789334, mates-919-row883775, mates-927-row1223106, mates-929-row1035941, mates-932-row176385, mates-940-row652114, mates-942-row957751, mates-944-row605153, mates-947-row158079, mates-95-row32863, mates-950-row582499, mates-955-row758946, mates-994-row935932, mirror-3-of-ChestUCI_23102018.epd-L7, src-13-ChestUCI_23102018.epd-L17, src-19-ChestUCI_23102018.epd-L23, src-22-ChestUCI_23102018.epd-L26, src-3-ChestUCI_23102018.epd-L7, src-35-ChestUCI_23102018.epd-L39, src-36-ChestUCI_23102018.epd-L40, src-37-ChestUCI_23102018.epd-L41
+
+labels that are wrong: 4
+  mirror-2-of-ChestUCI_23102018.epd-L6: labelled mate in 2, proved mate in 3 | 2B2N2/3r1N2/8/R2Qn3/6k1/8/5B2/3K3R w Kk - 0 1
+  mirror-10-of-ChestUCI_23102018.epd-L14: labelled mate in 2, proved mate in 3 | 8/B7/5R2/p1rN4/Q1bk4/8/6B1/R2K4 w Qq - 0 1
+  mates-181-row562178: labelled mate in 6, proved mate in 5 | 8/5kP1/8/8/8/6R1/5P2/5K2 w - - 0 1
+  mates-293-row88577: labelled mate in 6, proved mate in 5 | 2b5/2r3pp/p7/P6k/8/4KP1P/1r6/8 b - - 0 1
+shortest distance not established: 42
+  mates-10-row343354: shortest not established (at least 5, at most 6)
+  mates-34-row1231360: shortest not established (at least 5, no mate proved)
+  mates-50-row232807: shortest not established (at least 5, at most 6)
+  mates-54-row415480: shortest not established (at least 5, at most 6)
+  mates-62-row674244: shortest not established (at least 5, at most 6)
+  mates-83-row869334: shortest not established (at least 5, at most 6)
+  mates-84-row841144: shortest not established (at least 5, at most 6)
+  mates-164-row206415: shortest not established (at least 5, at most 6)
+  mates-205-row1193893: shortest not established (at least 5, at most 6)
+  mates-228-row321050: shortest not established (at least 5, at most 6)
+  mates-244-row42308: shortest not established (at least 5, no mate proved)
+  mates-264-row1216933: shortest not established (at least 5, at most 6)
+  mates-280-row613734: shortest not established (at least 5, no mate proved)
+  mates-348-row551410: shortest not established (at least 5, at most 6)
+  mates-366-row1233890: shortest not established (at least 5, at most 6)
+  mates-390-row365666: shortest not established (at least 6, no mate proved)
+  mates-394-row1209766: shortest not established (at least 5, at most 6)
+  mates-409-row412742: shortest not established (at least 5, at most 6)
+  mates-474-row591833: shortest not established (at least 5, at most 6)
+  mates-485-row1070036: shortest not established (at least 5, at most 6)
+  mates-528-row613514: shortest not established (at least 5, at most 6)
+  mates-570-row32058: shortest not established (at least 5, at most 6)
+  mates-581-row403922: shortest not established (at least 5, at most 6)
+  mates-591-row573893: shortest not established (at least 5, at most 6)
+  mates-598-row938290: shortest not established (at least 5, at most 6)
+  mates-606-row250474: shortest not established (at least 6, at most 7)
+  mates-620-row190932: shortest not established (at least 5, at most 6)
+  mates-621-row312686: shortest not established (at least 5, at most 6)
+  mates-660-row1085023: shortest not established (at least 5, at most 6)
+  mates-662-row390524: shortest not established (at least 5, at most 6)
+  mates-669-row573843: shortest not established (at least 5, at most 6)
+  mates-779-row640265: shortest not established (at least 5, at most 6)
+  mates-793-row773460: shortest not established (at least 5, no mate proved)
+  mates-804-row980560: shortest not established (at least 5, no mate proved)
+  mates-849-row50962: shortest not established (at least 5, at most 6)
+  mates-859-row1107112: shortest not established (at least 5, no mate proved)
+  mates-877-row201451: shortest not established (at least 5, at most 6)
+  mates-901-row587598: shortest not established (at least 5, at most 6)
+  mates-921-row978082: shortest not established (at least 5, at most 6)
+  mates-932-row176385: shortest not established (at least 5, at most 6)
+  mates-965-row240376: shortest not established (at least 5, at most 6)
+  mates-998-row1135454: shortest not established (at least 5, at most 6)
+reference: 346 truncated mate lines (diagnostic)
+candidate: 350 truncated mate lines (diagnostic)
+
+no blocking finding
+exit status 0

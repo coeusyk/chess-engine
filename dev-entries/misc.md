@@ -1432,3 +1432,18 @@ The record is `docs/engineering/investigations/2026-12-28-mate-distance-bounds.m
 **Broke / Fixed:** nothing.
 
 **Measurements:** 622 wins, 529 losses, 849 draws, +16.2 Elo, standard error 5.8 from 1,000 pairs, fixed threshold -9.2. 0 of 146 host samples disturbed, 0 losses on time by the changed build and 0 by develop, no fault. A second count of the PGN with separate code agrees. Details: `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`.
+
+### [2026-12-29] The mate distance bounds on the integrated develop, two matches registered (PR #612, #533, #401)
+
+**Built:** develop `da1ae749` merged into the branch, with continuation history, the root fallback and the fail high answer. Two matches are registered: an SPRT [0, 10] with Empyrean I, and after an accepted H1 an SPRT [-10, 0] with Classical.
+
+**Decisions Made:**
+
+- **The clause on longer mates stays failed.** The owner admits the change to the matches under an exception, as long as fresh evidence shows that the higher share comes from newly found mates. On this develop it does: 39 newly found longer mates against an excess of 37.
+- **The changed interruption tests are kept.** The owner accepted them on condition of an independent review. Gemini Helium reviewed them with the merged code and found nothing blocking. It notes that the continuation tables are not exercised by these tests.
+- **The Classical launcher refuses to start** unless the judged gain test says that H1 was accepted in a valid run.
+- **A match that still runs at the end of the approved session is stopped and reported as incomplete.** No approved way exists to resume an SPRT with these bounds.
+
+**Broke / Fixed:** two recorded cuts of `FailHighAnswerTest` moved with the bounds and were replaced at the same positions. The new assertion of #609 on the study cuts found one of them.
+
+**Measurements:** known mates played 840 to 929 and 858 to 926 of 1,050, 405 to 457 and 412 to 451 of 500 (Classical and Empyrean I), none lost. Native time to depth over develop 1.002 with Classical and 1.100 with Empyrean I, the second nearly all from one bench position. Details: `docs/engineering/investigations/2026-12-28-mate-distance-bounds.md`.
