@@ -1,0 +1,60 @@
+== develop Classical
+8/8/8/3r2Q1/8/1K6/8/1k6 w - - 98 1 | bestmove g5g1 | score mate 2 | draws
+8/3b1Q2/8/8/8/8/8/5K1k w - - 98 1 | bestmove f7h7 | score mate 2 | draws
+Q7/8/8/8/4b3/8/5K2/7k w - - 98 1 | bestmove a8h8 | score mate 2 | draws
+8/8/Q7/8/8/3b2K1/8/7k w - - 98 1 | bestmove a6a1 | score mate 2 | draws
+8/8/8/8/2bQ4/k1K5/8/8 w - - 98 1 | bestmove d4a7 | score mate 2 | draws
+7k/8/Q4bK1/8/8/8/8/8 w - - 98 1 | bestmove a6a8 | score mate 2 | draws
+7k/5K2/r7/8/8/8/8/5Q2 w - - 98 1 | bestmove f1h3 | score mate 2 | draws
+8/8/8/8/8/1K1Q4/3r4/k7 w - - 98 1 | bestmove d3f1 | score mate 2 | draws
+1r5k/8/8/7K/8/8/7Q/8 w - - 98 1 | bestmove h5g6 | score mate 2 | draws
+2Q5/8/8/8/6r1/8/2K5/k7 w - - 98 1 | bestmove c8a8 | score mate 2 | draws
+8/8/8/8/8/Q1n3K1/8/6k1 w - - 98 1 | bestmove a3a1 | score mate 2 | draws
+7Q/7b/8/8/8/4K3/8/4k3 w - - 98 1 | bestmove h8a1 | score mate 2 | draws
+6k1/5ppp/8/8/8/8/1r3PPP/Q5K1 w - - 98 80 | bestmove a1a8 | score mate 2 | draws
+Classical: 13 of 13 positions answered with a drawing move
+== develop NNUE
+8/8/8/3r2Q1/8/1K6/8/1k6 w - - 98 1 | bestmove g5g1 | score mate 2 | draws
+8/3b1Q2/8/8/8/8/8/5K1k w - - 98 1 | bestmove f7h7 | score mate 2 | draws
+Q7/8/8/8/4b3/8/5K2/7k w - - 98 1 | bestmove a8h8 | score mate 2 | draws
+8/8/Q7/8/8/3b2K1/8/7k w - - 98 1 | bestmove a6a1 | score mate 2 | draws
+8/8/8/8/2bQ4/k1K5/8/8 w - - 98 1 | bestmove d4a7 | score mate 2 | draws
+7k/8/Q4bK1/8/8/8/8/8 w - - 98 1 | bestmove a6a8 | score mate 2 | draws
+7k/5K2/r7/8/8/8/8/5Q2 w - - 98 1 | bestmove f1h3 | score mate 2 | draws
+8/8/8/8/8/1K1Q4/3r4/k7 w - - 98 1 | bestmove d3f1 | score mate 2 | draws
+1r5k/8/8/7K/8/8/7Q/8 w - - 98 1 | bestmove h5g6 | score mate 2 | draws
+2Q5/8/8/8/6r1/8/2K5/k7 w - - 98 1 | bestmove c8a8 | score mate 2 | draws
+8/8/8/8/8/Q1n3K1/8/6k1 w - - 98 1 | bestmove a3a1 | score mate 2 | draws
+7Q/7b/8/8/8/4K3/8/4k3 w - - 98 1 | bestmove h8a1 | score mate 2 | draws
+6k1/5ppp/8/8/8/8/1r3PPP/Q5K1 w - - 98 80 | bestmove a1b2 | score cp 2154 | recorded move
+NNUE: 12 of 13 positions answered with a drawing move
+== fix Classical
+8/8/8/3r2Q1/8/1K6/8/1k6 w - - 98 1 | bestmove g5d5 | score mate 3 | wins
+8/3b1Q2/8/8/8/8/8/5K1k w - - 98 1 | bestmove f7d7 | score mate 3 | wins
+Q7/8/8/8/4b3/8/5K2/7k w - - 98 1 | bestmove a8e4 | score mate 2 | wins
+8/8/Q7/8/8/3b2K1/8/7k w - - 98 1 | bestmove a6d3 | score mate 2 | wins
+8/8/8/8/2bQ4/k1K5/8/8 w - - 98 1 | bestmove c3c4 | score mate 4 | wins
+7k/8/Q4bK1/8/8/8/8/8 w - - 98 1 | bestmove a6f6 | score mate 2 | wins
+7k/5K2/r7/8/8/8/8/5Q2 w - - 98 1 | bestmove f1a6 | score mate 3 | wins
+8/8/8/8/8/1K1Q4/3r4/k7 w - - 98 1 | bestmove d3d2 | score mate 2 | wins
+1r5k/8/8/7K/8/8/7Q/8 w - - 98 1 | bestmove h2b8 | score mate 5 | wins
+2Q5/8/8/8/6r1/8/2K5/k7 w - - 98 1 | bestmove c8g4 | score mate 2 | wins
+8/8/8/8/8/Q1n3K1/8/6k1 w - - 98 1 | bestmove a3c3 | score mate 3 | wins
+7Q/7b/8/8/8/4K3/8/4k3 w - - 98 1 | bestmove h8h7 | score mate 2 | wins
+6k1/5ppp/8/8/8/8/1r3PPP/Q5K1 w - - 98 80 | bestmove a1b2 | score cp 1346 | recorded move
+Classical: 0 of 13 positions answered with a drawing move
+== fix NNUE
+8/8/8/3r2Q1/8/1K6/8/1k6 w - - 98 1 | bestmove g5d5 | score mate 3 | wins
+8/3b1Q2/8/8/8/8/8/5K1k w - - 98 1 | bestmove f7d7 | score mate 3 | wins
+Q7/8/8/8/4b3/8/5K2/7k w - - 98 1 | bestmove a8e4 | score mate 2 | wins
+8/8/Q7/8/8/3b2K1/8/7k w - - 98 1 | bestmove a6d3 | score mate 2 | wins
+8/8/8/8/2bQ4/k1K5/8/8 w - - 98 1 | bestmove c3c4 | score mate 4 | wins
+7k/8/Q4bK1/8/8/8/8/8 w - - 98 1 | bestmove a6f6 | score mate 2 | wins
+7k/5K2/r7/8/8/8/8/5Q2 w - - 98 1 | bestmove f1a6 | score mate 3 | wins
+8/8/8/8/8/1K1Q4/3r4/k7 w - - 98 1 | bestmove d3d2 | score mate 2 | wins
+1r5k/8/8/7K/8/8/7Q/8 w - - 98 1 | bestmove h2b8 | score mate 5 | wins
+2Q5/8/8/8/6r1/8/2K5/k7 w - - 98 1 | bestmove c8g4 | score mate 2 | wins
+8/8/8/8/8/Q1n3K1/8/6k1 w - - 98 1 | bestmove a3c3 | score mate 3 | wins
+7Q/7b/8/8/8/4K3/8/4k3 w - - 98 1 | bestmove h8h7 | score mate 2 | wins
+6k1/5ppp/8/8/8/8/1r3PPP/Q5K1 w - - 98 80 | bestmove a1b2 | score cp 2154 | recorded move
+NNUE: 0 of 13 positions answered with a drawing move

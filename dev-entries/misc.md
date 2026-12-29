@@ -726,6 +726,8 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 
 **Broke / Fixed:** the false mate in 4 at the root of `1r2k3/5pQp/8/p3q3/4Pp2/6NP/b5P1/3R3K w - - 0 34` is now the true mate in 5. The independent review found no blocking defect in the correction. It named one read of a stale ordering score, which had no effect and is gone, and gaps in the tests, which are closed. Quiescence search still has no fifty-move test. That is older than this change and stays open.
 
+Later: closed on 2026-12-29, see `docs/engineering/investigations/2026-12-29-quiescence-fifty-move.md`.
+
 **Measurements:** develop `722c336a` against `90e9bc54`, one thread, WSL2.
 
 - Switch off: every info line of the 31 bench positions equals develop with both evaluators.
@@ -1060,3 +1062,24 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** none new. The two matches are in the entries above.
+
+### [2026-12-29] Quiescence applies the fifty-move rule (#495), native gate and review pending
+
+**Built:** a test of the halfmove clock at every quiescence node below the entry node. New `QuiescenceFiftyMoveTest`. The record is `docs/engineering/investigations/2026-12-29-quiescence-fifty-move.md`, with data and scripts.
+
+**Decisions Made:**
+
+- **The test stands before the repetition test and every move**, in the order `alphaBeta` uses. A node at clock 100 without a legal move keeps its mate or stalemate score.
+- **The table guard is not widened.** `fiftyMoveSensitive` allows for 16 check extensions, and quiescence can add at most 9 quiet evasions to them. A build with the 9 plies raised nodes to depth 8 by 24.0 and 22.6 percent at clocks 66 to 83. The case it covers needs all 16 extensions below one node, no position for it is known, and the false mates are gone without it. The comment at the guard names the gap.
+- **No new switch, option or allocation.**
+- **The native time to depth gate is not measured.** It is advisory for a correctness correction and stays with the owner, as does the external review.
+
+**Broke / Fixed:** a mate that the rule forbids, announced at clocks of 96 to 98 with the drawing check played instead of a winning move. Smallest case `8/8/8/3r2Q1/8/1K6/8/1k6 w - - 98 1`.
+
+**Measurements:**
+
+- Tests: 4 of the 6 new ones fail on develop. The 13 targeted search test classes, 120 tests, pass.
+- Bench: `--bench-raw 13` node lines equal develop, 4,119,334 nodes with Classical and 4,010,286 with Empyrean I.
+- Reproduction: develop answers 13 of 13 positions with a drawing move with Classical and 12 of 13 with Empyrean I, the corrected build none.
+- Fuzz at clocks 94 to 99, 48,032 searches per build: 61 false mate claims on develop, none on the corrected build, none unresolved.
+- Fixed depth 8 on 400 positions per band of clocks: identical output at 0 to 30, 40 to 65 and 66 to 83 with both evaluators. At 84 to 99 the best move differs in 5 (Classical) and 12 (Empyrean I) positions. No time was measured.
