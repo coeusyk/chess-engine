@@ -1,6 +1,6 @@
 # Clock limits without an increment: what #601 asks and what a rule can give
 
-Date: 2026-12-28. Baseline: develop `a417664c`. Studied: the clock rule of PR #603 at `a75d0587`. Related issue: #601. No engine code is changed by this work and no game was played. [The cost of a move](#the-cost-of-a-move) reads times from archived native runs, and since later the same day it has the result of a native timing run. Everything else is a model without measured times. Data and scripts: [2026-12-28-no-increment-clock-limits-data](2026-12-28-no-increment-clock-limits-data/).
+Date: 2026-12-28. Baseline: develop `a417664c`. Studied: the clock rule of PR #603 at `a75d0587`. Related issue: #601. No engine code is changed by this work and no game was played. [The cost of a move](#the-cost-of-a-move) reads times from archived native runs, and since later the same day it has the result of a native timing run. On 2026-12-29 the measurement of #601 was repeated in full and a small fixed reserve was projected from it. Everything else is a model without measured times. Data and scripts: [2026-12-28-no-increment-clock-limits-data](2026-12-28-no-increment-clock-limits-data/).
 
 ## Question and answer
 
@@ -19,6 +19,7 @@ PR #603 corrects the clock limits of a game without an increment and leaves #601
 * A reserve can be placed only where the old floors acted. The two tried here last at least as long as #603 in the model, with limits of 1 to 8 ms below 1,200 ms of clock at moves 40 and 100. In the runs with slow polls, 3 ms of cost per move and 10 or 20 ms of lag, they give more answers without a completed depth than #603.
 * Recommendation (a proposal, the decision is the owner's): keep the criteria as they are and leave #601 open.
 * A warm engine is charged about 2.3 ms a move at limits of 1 to 5 ms on the native host, and no side ran out of time in 42 replays of 200 moves with either evaluator ([result](#result-of-the-native-run-2026-12-28)). By the rule fixed before the run, #603 as it is can pass without lag. The smallest clock left at 10+0 was 92 ms, so there is no room for lag. **That expectation did not hold.** The measurement of #601 was repeated on 2026-12-29, and at 10+0 without lag one side of 24 games ran out of time at move 188. Criterion 3 is not met ([result](#the-measurement-of-601-repeated-2026-12-29)).
+* A fixed reserve of 150 to 200 ms would answer that loss for at most 200 ms of search in a whole game. It does nothing for lag ([projection](#a-small-fixed-reserve-2026-12-29)). It is not implemented.
 
 ## Model and assumptions
 
@@ -497,10 +498,10 @@ The first derivation also had a model of typical use (a move takes 1.25 times it
 ## Not verified
 
 * No game was played, and in the model the lag is a constant.
-* The native run replays recorded games. The measurement of #601, with the engine's own moves and with lag, was not repeated on the native host.
+* The native run replays recorded games. The measurement of #601 with the engine's own moves was repeated afterwards, once for each setting.
 * The pull request's game counts and answer counts were not repeated. Their driver was missing when this was written and has since been found ([no_increment.py](2026-12-28-no-increment-clock-limits-data/no_increment.py)).
 * The bench node counts of criterion 4 were not repeated.
-* The reserves exist only in the model. Neither their strength nor their behaviour in the engine is known. The stability scale, which changes soft limits during a search, is not modelled in the tables. The bound of the decision rule for "no rule can" allows for its lowest value.
+* The reserves, also the fixed one, exist only in the model. Neither their strength nor their behaviour in the engine is known. The stability scale, which changes soft limits during a search, is not modelled in the tables. The bound of the decision rule for "no rule can" allows for its lowest value.
 * The poll rates are assumptions. The poll counts are from a cold table and the Classical evaluator only. The harness that counted them is not committed; it was run a second time with identical output.
 * A review of this document recomputed the bounds of sections E, F and O by a backward calculation over every clock, written separately, with the same results, and compared the models of develop and #603 with the compiled rule on a second grid of 4,342,536 limits each, with no difference. Neither program is committed.
 * [The cost of a move](#the-cost-of-a-move) and its programs were added after that review. A later review recounted the figures from the PGN files, recomputed the thresholds with separate code and corrected the late limits of the screens and the conditions of the rule. The decision rule is pending external independent verification (Gemini Helium). Its rebuild of the clocks takes 1 ms for a move without a time in the PGN, which is a forced move.
@@ -508,7 +509,7 @@ The first derivation also had a model of typical use (a move takes 1.25 times it
 
 ## The measurement of #601 repeated (2026-12-29)
 
-`no_increment.py`, the script of the first measurement, unchanged, with the build of #603 (`a75d0587`, jar SHA-256 `d54b9779018d96556c785a71119301f9159c7da547be8c13a8e74c2786d8ad39`). Native Windows, exclusive host, six games at once, at most 200 moves a side. One run of each setting.
+`no_increment.py`, the script of the first measurement, unchanged, with the build of #603 (`a75d0587`, jar SHA-256 `d54b9779018d96556c785a71119301f9159c7da547be8c13a8e74c2786d8ad39`). Native Windows, exclusive host, six games at once, at most 200 moves a side. One run of each setting, in two sessions of the same morning: the first six rows from 9:51 AM IST on, the other six from 11:01 AM.
 
 | Evaluator | Clock | Lag, ms | Games | Out of time | Moves at which it happened |
 |---|---|---|---|---|---|
@@ -518,16 +519,52 @@ The first derivation also had a model of typical use (a move takes 1.25 times it
 | Classical | 10+0 | 20 | 24 | 13 | 80 to 83 |
 | Classical | 60+0 | 10 | 18 | 5 | 116 to 136 |
 | Empyrean I | 10+0 | 0 | 24 | 0 | none |
+| Classical | 60+0 | 20 | 18 | 4 | 100 to 104 |
+| Empyrean I | 60+0 | 0 | 18 | 0 | none |
+| Empyrean I | 10+0 | 10 | 24 | 14 | 96 to 109 |
+| Empyrean I | 10+0 | 20 | 24 | 14 | 79 to 84 |
+| Empyrean I | 60+0 | 10 | 18 | 6 | 111 to 126, and 200 |
+| Empyrean I | 60+0 | 20 | 18 | 10 | 93 to 105 |
 
-**Criterion 3 is not met.** It asks for no side out of time at 10+0 and 60+0 without lag, and one of 24 games at 10+0 has one. #603 is much better than the build the issue measured (develop `22735a51`, Classical), which lost 15 of 24 at 10+0 from move 75 on and 8 of 18 at 60+0 from move 92 on.
+**Criterion 3 is not met.** It asks for no side out of time at 10+0 and 60+0 without lag, and one of 24 games at 10+0 has one. Its other half, the report with 10 and 20 ms of lag, is now complete. #603 is much better than the build the issue measured (develop `22735a51`, Classical), which lost 15 of 24 at 10+0 from move 75 on and 8 of 18 at 60+0 from move 92 on.
 
-**The loss is steady and not one slow move.** The side that ran out used 5.9 to 11.0 ms for each of its last 14 moves, with 98 ms left before the first of them. No move after move 90 in those 24 games took more than 15 ms. Twelve other sides played all 200 moves and had 11 to 224 ms left. This fits a fixed cost of a move that the limits do not count. That the replays above did not show it can come from their conditions (this run plays six games with two engines each at the same time), which was not examined.
+**The loss is steady and not one slow move.** The side that ran out used 5.9 to 11.0 ms for each of its last 14 moves, with 98 ms left before the first of them. No move after move 90 in those 24 games took more than 15 ms. This fits a fixed cost of a move that the limits do not count. That the replays above did not show it can come from their conditions (this run plays six games with two engines each at the same time), which was not examined.
 
-**With lag** the clock is used up earlier, because #603 has no reserve for it: the limits do not know the lag.
+**The passes without lag are narrow.** The smallest clock left by a side that played all 200 moves is 11 ms at 10+0 with Classical, 50 at 10+0 with Empyrean I, 247 at 60+0 with Classical and 4 at 60+0 with Empyrean I. So the settings with no side out are close to one, and a repeat could give another count.
 
-Not run, for lack of time: Classical 60+0 at 20 ms, Empyrean I 10+0 at 10 ms, Empyrean I 10+0 at 20 ms, Empyrean I 60+0 at 0 ms, Empyrean I 60+0 at 10 ms, Empyrean I 60+0 at 20 ms. The same `run.ps1` without `-Until` does what is left. Criterion 3 does not wait for them, because one side out of time without lag already fails it. The report with 20 ms at 60+0 is still owed.
+**With lag** the clock is used up earlier, because #603 has no reserve for it: the limits do not know the lag. Every setting with lag has sides out of time.
 
-Outputs are in [measurement-601/](2026-12-28-no-increment-clock-limits-data/measurement-601). The decision between the [alternatives](#alternatives-for-the-owner) is open.
+Reading and git ran on the computer during the second session, as `wsl-busy.jsonl` shows (mean 0.10 busy threads of 16, two of 88 samples above 0.5). No build, test or engine ran beside the measurement.
+
+Outputs are in [measurement-601/](2026-12-28-no-increment-clock-limits-data/measurement-601), one file per setting. `run-part1.log` and `run.log` are the logs of the two sessions. The first commit of this section listed `run.log` in `SHA256SUMS` without committing it, because the repository ignores log files. Both are committed now.
+
+## A small fixed reserve (2026-12-29)
+
+What would a bounded reserve cost in search time, and would it correct the steady loss? This is a projection from the recorded move times ([reserve.py](2026-12-28-no-increment-clock-limits-data/reserve.py), output in [reserve.txt](2026-12-28-no-increment-clock-limits-data/reserve.txt)). Nothing was implemented and no engine ran.
+
+**The rule looked at.** Where a floor of develop acted and there is no increment, the limits are those that #603 gives a clock that is R ms lower. A soft limit that no floor raised stays, as the constraint of #601 asks, and all limits above the old floors stay as they are. The side stops allocating R ms earlier and pays its last moves out of R. The search gives up at most R ms in a whole game, whatever its length.
+
+| Setting without lag | Sides | R = 0 (#603) | R = 100 | R = 150 | R = 200 | R = 300 |
+|---|---|---|---|---|---|---|
+| Classical 10+0 | 48 | 47 play 200 moves | 48 | 48 | 48 | 48 |
+| Classical 60+0 | 36 | 36 | 36 | 36 | 36 | 36 |
+| Empyrean I 10+0 | 48 | 48 | 48 | 48 | 48 | 48 |
+| Empyrean I 60+0 | 36 | 36 | 36 | 36 | 36 | 36 |
+| Median clock left, lowest to highest setting | | 111 to 206 ms | 209 to 298 | 256 to 344 | 303 to 389 | 394 to 480 |
+| **The same if every move at the shortest limits cost 5 ms** | 168 | 63 | 152 | 168 | 168 | 168 |
+| **The same at 8 ms** | 168 | 5 | 5 | 6 | 20 | 60 |
+| Search time given up, mean of a side | | 0 | 87 to 96 ms | 131 to 143 | 174 to 190 | 257 to 284 |
+| Share of the clock, 10+0 and 60+0 | | 0 | 1.0 and 0.2 percent | 1.4 and 0.2 | 1.9 and 0.3 | 2.8 and 0.5 |
+
+The recorded cost of a move at the shortest limits is 3.0 to 3.6 ms in the mean of a setting without lag, and 4.9 in the mean of the most expensive side.
+
+**Where the time comes from.** Nothing changes above a clock of 1,650 ms from move 35 on. In the model a side with 1,199 ms at move 60 still searches 735 ms with #603, 596 with R = 150 and 550 with R = 200 (19 and 25 percent less), over 38, 35 and 34 moves above the shortest limits. A move at 1,100 ms of clock gets 30 ms instead of 43, one at 800 ms 10 instead of 23. So the cost is small against the whole game and not small for the 30 or so moves that pay it. What that does to the moves played was not measured.
+
+**It does not help with lag.** With 10 ms of lag and R up to 400 ms, at most 2 of 168 sides reach move 200. R = 200 moves the first side out of time from move 96 to 106 or 107 at 10+0, and from 111 or 116 to 123 or 126 at 60+0. Lag costs a fixed amount per move, so it needs a budget that grows with the moves left (about 1 s for 100 moves at 10 ms), which is a change of the formula and is not studied here.
+
+**Reading.** Of the seven values tried, 150 ms is the smallest that keeps all 168 sides at a cost of 5 ms a move, about 1.5 times the recorded mean, and 200 ms leaves some room above it. Either is a bounded answer to the loss that was measured, and it would make the narrow passes wider. It guarantees nothing: at 8 ms a move most sides still run out. Before a decision to implement it, the owner has to accept the shorter moves at low clocks for time controls that no match of this project uses. The test would be this same measurement, repeated with the changed build. No strength claim can come from it.
+
+Limits: the projection assumes that a side uses the same share of a shorter soft limit, charges a shortest move what it cost in the record, and continues shorter games with drawn costs. The recorded sides of the settings with lag end early, so their late moves are mostly drawn.
 
 ## Reproduce
 

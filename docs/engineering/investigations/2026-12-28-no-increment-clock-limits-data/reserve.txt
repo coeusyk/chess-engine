@@ -1,0 +1,158 @@
+Largest cost of a reserve in the model: limits of #603 against #603 with the reserve, no increment, move 40
+
+clock   R=0       R=50      R=100     R=150     R=200     R=300     R=400     
+1650    80/130    80/130    80/130    80/130    80/130    80/130    80/130    
+1400    63/96     63/90     63/82     63/76     63/70     63/63     63/63     
+1200    50/70     50/62     50/56     50/50     50/50     50/50     50/50     
+1100    43/56     40/50     36/42     33/36     30/30     23/23     16/16     
+1000    36/42     33/36     30/30     26/26     23/23     16/16     10/10     
+900     30/30     26/26     23/23     20/20     16/16     10/10     3/5       
+800     23/23     20/20     16/16     13/13     10/10     3/5       1/5       
+700     16/16     13/13     10/10     6/6       3/5       1/5       1/5       
+600     10/10     6/6       3/5       1/5       1/5       1/5       1/5       
+500     3/5       1/5       1/5       1/5       1/5       1/5       1/5       
+400     1/5       1/5       1/5       1/5       1/5       1/5       1/1       
+200     1/5       1/5       1/5       1/5       1/1       1/1       1/1       
+
+From a clock of 1,199 ms at move 60 to move 200, every move at its soft limit plus 2.3 ms (the measured cost), no lag
+
+reserve  moves above the shortest limits  search time in the limits  clock left after move 200
+0        38                              735                        142 ms
+50       37                              689                        188 ms
+100      36                              642                        235 ms
+150      35                              596                        281 ms
+200      34                              550                        327 ms
+300      31                              459                        418 ms
+400      28                              369                        508 ms
+
+== classical-10s-lag0: 24 games, 48 sides
+moves at the shortest limits: 1693, mean 3.5 ms, median 3.2, 95 percent 6.0, largest 32.6; highest mean of a side with 10 or more: 4.6
+reserve  play 200 moves  first out at  median clock left  search time withheld, mean and most  moves with a shorter soft limit  play 200 at 5 ms  at 8 ms
+0        47 of 48        move 188      182 ms             0 and 0 ms, 0.00 % of the clock      0                                2                 0
+50       48 of 48        none          228 ms             48 and 51 ms, 0.48 % of the clock    61                               23                0
+100      48 of 48        none          275 ms             95 and 100 ms, 0.95 % of the clock   76                               40                0
+150      48 of 48        none          321 ms             142 and 150 ms, 1.42 % of the clock  93                               48                0
+200      48 of 48        none          367 ms             189 and 198 ms, 1.89 % of the clock  110                              48                0
+300      48 of 48        none          458 ms             282 and 293 ms, 2.82 % of the clock  140                              48                2
+400      48 of 48        none          545 ms             372 and 387 ms, 3.72 % of the clock  150                              48                3
+
+== classical-10s-lag10: 24 games, 48 sides
+moves at the shortest limits: 898, mean 3.4 ms, median 3.0, 95 percent 6.6, largest 14.7; highest mean of a side with 10 or more: 6.1
+reserve  play 200 moves  first out at  median clock left  search time withheld, mean and most  moves with a shorter soft limit  play 200 at 5 ms  at 8 ms
+0        0 of 48         move 96       -                  -                                    0                                0                 0
+50       0 of 48         move 98       -                  -                                    25                               0                 0
+100      0 of 48         move 101      -                  -                                    28                               0                 0
+150      0 of 48         move 104      -                  -                                    31                               0                 0
+200      0 of 48         move 106      -                  -                                    34                               0                 0
+300      0 of 48         move 111      -                  -                                    38                               0                 0
+400      0 of 48         move 115      -                  -                                    43                               0                 0
+
+== classical-10s-lag20: 24 games, 48 sides
+moves at the shortest limits: 661, mean 3.1 ms, median 2.6, 95 percent 6.5, largest 15.2; highest mean of a side with 10 or more: 7.0
+reserve  play 200 moves  first out at  median clock left  search time withheld, mean and most  moves with a shorter soft limit  play 200 at 5 ms  at 8 ms
+0        0 of 48         move 78       -                  -                                    0                                0                 0
+50       0 of 48         move 79       -                  -                                    18                               0                 0
+100      0 of 48         move 81       -                  -                                    19                               0                 0
+150      0 of 48         move 82       -                  -                                    21                               0                 0
+200      0 of 48         move 83       -                  -                                    22                               0                 0
+300      0 of 48         move 85       -                  -                                    24                               0                 0
+400      0 of 48         move 86       -                  -                                    27                               0                 0
+
+== classical-60s-lag0: 18 games, 36 sides
+moves at the shortest limits: 655, mean 3.0 ms, median 2.8, 95 percent 4.9, largest 8.8; highest mean of a side with 10 or more: 4.3
+reserve  play 200 moves  first out at  median clock left  search time withheld, mean and most  moves with a shorter soft limit  play 200 at 5 ms  at 8 ms
+0        36 of 36        none          174 ms             0 and 0 ms, 0.00 % of the clock      0                                35                3
+50       36 of 36        none          219 ms             44 and 50 ms, 0.07 % of the clock    57                               36                3
+100      36 of 36        none          265 ms             87 and 98 ms, 0.15 % of the clock    71                               36                3
+150      36 of 36        none          311 ms             131 and 147 ms, 0.22 % of the clock  81                               36                3
+200      36 of 36        none          356 ms             174 and 195 ms, 0.29 % of the clock  93                               36                14
+300      36 of 36        none          436 ms             257 and 292 ms, 0.43 % of the clock  114                              36                33
+400      36 of 36        none          521 ms             339 and 388 ms, 0.57 % of the clock  123                              36                36
+
+== classical-60s-lag10: 18 games, 36 sides
+moves at the shortest limits: 403, mean 3.0 ms, median 2.9, 95 percent 4.2, largest 6.8; highest mean of a side with 10 or more: 4.0
+reserve  play 200 moves  first out at  median clock left  search time withheld, mean and most  moves with a shorter soft limit  play 200 at 5 ms  at 8 ms
+0        0 of 36         move 116      -                  -                                    0                                0                 0
+50       0 of 36         move 118      -                  -                                    27                               0                 0
+100      0 of 36         move 121      -                  -                                    30                               0                 0
+150      0 of 36         move 124      -                  -                                    33                               0                 0
+200      0 of 36         move 126      -                  -                                    36                               0                 0
+300      0 of 36         move 131      -                  -                                    41                               0                 0
+400      0 of 36         move 135      -                  -                                    46                               0                 0
+
+== classical-60s-lag20: 18 games, 36 sides
+moves at the shortest limits: 240, mean 2.6 ms, median 2.5, 95 percent 3.5, largest 6.9; highest mean of a side with 10 or more: 3.3
+reserve  play 200 moves  first out at  median clock left  search time withheld, mean and most  moves with a shorter soft limit  play 200 at 5 ms  at 8 ms
+0        0 of 36         move 95       -                  -                                    0                                0                 0
+50       0 of 36         move 96       -                  -                                    18                               0                 0
+100      0 of 36         move 98       -                  -                                    20                               0                 0
+150      0 of 36         move 99       -                  -                                    21                               0                 0
+200      0 of 36         move 101      -                  -                                    23                               0                 0
+300      0 of 36         move 103      -                  -                                    25                               0                 0
+400      0 of 36         move 106      -                  -                                    27                               0                 0
+
+== empyrean-10s-lag0: 24 games, 48 sides
+moves at the shortest limits: 2166, mean 3.4 ms, median 3.2, 95 percent 4.7, largest 10.4; highest mean of a side with 10 or more: 4.3
+reserve  play 200 moves  first out at  median clock left  search time withheld, mean and most  moves with a shorter soft limit  play 200 at 5 ms  at 8 ms
+0        48 of 48        none          111 ms             0 and 0 ms, 0.00 % of the clock      0                                0                 0
+50       48 of 48        none          160 ms             48 and 56 ms, 0.48 % of the clock    57                               10                0
+100      48 of 48        none          209 ms             96 and 103 ms, 0.96 % of the clock   70                               40                0
+150      48 of 48        none          256 ms             143 and 152 ms, 1.43 % of the clock  85                               48                0
+200      48 of 48        none          303 ms             190 and 204 ms, 1.90 % of the clock  100                              48                0
+300      48 of 48        none          394 ms             284 and 300 ms, 2.84 % of the clock  129                              48                0
+400      48 of 48        none          488 ms             375 and 391 ms, 3.75 % of the clock  150                              48                1
+
+== empyrean-10s-lag10: 24 games, 48 sides
+moves at the shortest limits: 1045, mean 3.5 ms, median 3.2, 95 percent 6.2, largest 33.5; highest mean of a side with 10 or more: 6.6
+reserve  play 200 moves  first out at  median clock left  search time withheld, mean and most  moves with a shorter soft limit  play 200 at 5 ms  at 8 ms
+0        0 of 48         move 96       -                  -                                    0                                0                 0
+50       0 of 48         move 99       -                  -                                    25                               0                 0
+100      0 of 48         move 102      -                  -                                    28                               0                 0
+150      0 of 48         move 105      -                  -                                    31                               0                 0
+200      0 of 48         move 107      -                  -                                    33                               0                 0
+300      0 of 48         move 110      -                  -                                    38                               0                 0
+400      0 of 48         move 114      -                  -                                    42                               0                 0
+
+== empyrean-10s-lag20: 24 games, 48 sides
+moves at the shortest limits: 636, mean 2.8 ms, median 2.6, 95 percent 4.8, largest 15.8; highest mean of a side with 10 or more: 4.9
+reserve  play 200 moves  first out at  median clock left  search time withheld, mean and most  moves with a shorter soft limit  play 200 at 5 ms  at 8 ms
+0        0 of 48         move 79       -                  -                                    0                                0                 0
+50       0 of 48         move 80       -                  -                                    18                               0                 0
+100      0 of 48         move 82       -                  -                                    20                               0                 0
+150      0 of 48         move 83       -                  -                                    21                               0                 0
+200      0 of 48         move 84       -                  -                                    22                               0                 0
+300      0 of 48         move 87       -                  -                                    25                               0                 0
+400      0 of 48         move 89       -                  -                                    27                               0                 0
+
+== empyrean-60s-lag0: 18 games, 36 sides
+moves at the shortest limits: 1280, mean 3.6 ms, median 3.4, 95 percent 5.6, largest 8.7; highest mean of a side with 10 or more: 4.9
+reserve  play 200 moves  first out at  median clock left  search time withheld, mean and most  moves with a shorter soft limit  play 200 at 5 ms  at 8 ms
+0        36 of 36        none          206 ms             0 and 0 ms, 0.00 % of the clock      0                                26                2
+50       36 of 36        none          253 ms             46 and 49 ms, 0.08 % of the clock    59                               36                2
+100      36 of 36        none          298 ms             92 and 98 ms, 0.15 % of the clock    73                               36                2
+150      36 of 36        none          344 ms             138 and 146 ms, 0.23 % of the clock  87                               36                3
+200      36 of 36        none          389 ms             184 and 196 ms, 0.31 % of the clock  101                              36                6
+300      36 of 36        none          480 ms             274 and 292 ms, 0.46 % of the clock  124                              36                25
+400      36 of 36        none          568 ms             361 and 386 ms, 0.60 % of the clock  128                              36                36
+
+== empyrean-60s-lag10: 18 games, 36 sides
+moves at the shortest limits: 579, mean 3.4 ms, median 3.2, 95 percent 5.5, largest 21.3; highest mean of a side with 10 or more: 5.0
+reserve  play 200 moves  first out at  median clock left  search time withheld, mean and most  moves with a shorter soft limit  play 200 at 5 ms  at 8 ms
+0        1 of 36         move 111      157 ms             0 and 0 ms, 0.00 % of the clock      0                                1                 1
+50       2 of 36         move 114      100 ms             23 and 23 ms, 0.04 % of the clock    28                               1                 1
+100      2 of 36         move 117      117 ms             40 and 40 ms, 0.07 % of the clock    31                               1                 1
+150      2 of 36         move 120      130 ms             52 and 52 ms, 0.09 % of the clock    34                               1                 1
+200      2 of 36         move 123      139 ms             59 and 59 ms, 0.10 % of the clock    36                               1                 1
+300      2 of 36         move 128      150 ms             66 and 66 ms, 0.11 % of the clock    41                               1                 0
+400      2 of 36         move 133      150 ms             63 and 63 ms, 0.11 % of the clock    46                               1                 0
+
+== empyrean-60s-lag20: 18 games, 36 sides
+moves at the shortest limits: 452, mean 2.8 ms, median 2.7, 95 percent 4.2, largest 8.4; highest mean of a side with 10 or more: 3.7
+reserve  play 200 moves  first out at  median clock left  search time withheld, mean and most  moves with a shorter soft limit  play 200 at 5 ms  at 8 ms
+0        0 of 36         move 93       -                  -                                    0                                0                 0
+50       0 of 36         move 94       -                  -                                    18                               0                 0
+100      0 of 36         move 96       -                  -                                    20                               0                 0
+150      0 of 36         move 97       -                  -                                    21                               0                 0
+200      0 of 36         move 98       -                  -                                    22                               0                 0
+300      0 of 36         move 101      -                  -                                    25                               0                 0
+400      0 of 36         move 103      -                  -                                    27                               0                 0

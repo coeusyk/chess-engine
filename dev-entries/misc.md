@@ -745,3 +745,17 @@ A second session on 2026-12-26 had the host to itself, with develop after #584 a
 - Archived native runs (Cute Chess 1.5.1, 5+0.05, six games at a time): 3,620 of 32,565 moves at a 100 ms hard limit were charged 100 ms or more, none above 105 ms. None of 12,151 moves below 160 ms of rebuilt clock was charged 100 ms or more. The estimate of the charge beyond the limit late in a game is 2.8 and 2.9 ms and too low by an unknown amount of up to about 19 ms. The late limits were about 50 ms: in 213 sides the median charge at the usual level of the side is 50 to 59 ms. A first version of the section named 22 to 65 ms from the rebuilt clocks, which are off by tens of ms for some sides. None of 358,616 searched moves lacks a score.
 - The driver was run with a stub engine and with the packaged jar on a Linux cloud container, as a check that it works, in both modes. No time from those runs is recorded. In a replay of one recorded game the limits the engine reported matched the model of #603 in all 281 searched moves.
 - The full run on native Windows (exclusive host lock, six streams, 24,000 searches at fixed clocks and 42 replays for each evaluator): a move at limits of 1/5 ms is charged 2.32 ms on average with both evaluators, the largest 7 ms at fixed clocks. No side ran out of time in 24 replays at 10+0 and 18 at 60+0 with either evaluator. By the rule fixed before the run #603 as it is can pass. The smallest clock left after 200 moves was 92 ms (Empyrean I, 10+0), so there is no room for lag. Criterion 3 of #601 stays open, because it asks for the measurement of #601 with the engine's own moves and with lag. #603 stays unmerged and no criterion changes.
+
+### [2026-12-29] The measurement of #601 is complete, and a small reserve is projected (#601, PR #607)
+
+**Built:** `reserve.py`, which replays the recorded move times with a fixed reserve on top of #603. No engine change.
+
+**Decisions Made:**
+
+- **Criterion 3 stays not met, and #603 stays rejected in its present form.** One of 24 games at 10+0 without lag has a side out of time. The other three settings without lag have none, and the closest of them ended with 4 ms on a clock.
+- **The six settings left over were run with the original script and the original criteria.** The report with 10 and 20 ms of lag is complete for both evaluators.
+- **A fixed reserve is described and not proposed for implementation yet.** 150 to 200 ms would answer the measured loss at 1.4 to 1.9 percent of the clock at 10+0. It shortens some 35 moves at low clocks by a fifth to a quarter in sum, and it does nothing for lag. The owner decides whether that trade is wanted for controls that no match uses.
+
+**Broke / Fixed:** the checksum list of the first six settings named `run.log`, which git ignored. Both logs are committed now.
+
+**Measurements:** out of time with lag 0, 10 and 20 ms: Classical 10+0 1, 9 and 13 of 24, 60+0 0, 5 and 4 of 18; Empyrean I 10+0 0, 14 and 14 of 24, 60+0 0, 6 and 10 of 18. In the projection all 168 sides without lag play 200 moves with any reserve from 50 ms on, against 167, and 168 against 63 if each late move cost 5 ms (reserve 150 ms). Details: `docs/engineering/investigations/2026-12-28-no-increment-clock-limits.md`.

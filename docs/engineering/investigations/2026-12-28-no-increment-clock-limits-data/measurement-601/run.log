@@ -1,0 +1,51 @@
+== classical 10+0, lag 0, done before
+== classical 60+0, lag 0, done before
+== classical 10+0, lag 10, done before
+== classical 10+0, lag 20, done before
+== classical 60+0, lag 10, done before
+== classical 60+0, lag 20, 11:02:32
+base 60000 inc 0 lag 20 : games 18, out of time 4 at moves [100, 101, 103, 104]
+  move 20: sides 36, mean time 1243.9 ms, clock before it, median 30670 ms, least 28216
+  move 40: sides 36, mean time 704.2 ms, clock before it, median 8947 ms, least 6126
+  move 60: sides 34, mean time 91.2 ms, clock before it, median 1595 ms, least 1018
+  move 80: sides 18, mean time 3.8 ms, clock before it, median 477 ms, least 328
+  move 100: sides 6, mean time 2.8 ms, clock before it, median 80 ms, least 20
+== empyrean 10+0, lag 0, done before
+== empyrean 60+0, lag 0, 11:08:23
+base 60000 inc 0 lag 0 --eval-type NNUE --eval-file C:\Tools\vex-bench\no-increment-601-20261229\empyrean-1.nnue: games 18, out of time 0 at moves []
+  move 20: sides 36, mean time 1285.8 ms, clock before it, median 30881 ms, least 28659
+  move 40: sides 36, mean time 691.3 ms, clock before it, median 8278 ms, least 5802
+  move 60: sides 34, mean time 105.7 ms, clock before it, median 1628 ms, least 1188
+  move 80: sides 26, mean time 17.9 ms, clock before it, median 721 ms, least 627
+  move 100: sides 24, mean time 5.3 ms, clock before it, median 511 ms, least 474
+  move 150: sides 14, mean time 3.4 ms, clock before it, median 357 ms, least 282
+== empyrean 10+0, lag 10, 11:14:24
+base 10000 inc 0 lag 10 --eval-type NNUE --eval-file C:\Tools\vex-bench\no-increment-601-20261229\empyrean-1.nnue: games 24, out of time 14 at moves [96, 99, 100, 100, 101, 101, 101, 102, 102, 104, 105, 106, 106, 109]
+  move 20: sides 48, mean time 195.8 ms, clock before it, median 5406 ms, least 5162
+  move 40: sides 48, mean time 106.4 ms, clock before it, median 1700 ms, least 1475
+  move 60: sides 48, mean time 12.2 ms, clock before it, median 612 ms, least 554
+  move 80: sides 30, mean time 4.1 ms, clock before it, median 300 ms, least 248
+  move 100: sides 19, mean time 2.9 ms, clock before it, median 57 ms, least 3
+== empyrean 10+0, lag 20, 11:15:41
+base 10000 inc 0 lag 20 --eval-type NNUE --eval-file C:\Tools\vex-bench\no-increment-601-20261229\empyrean-1.nnue: games 24, out of time 14 at moves [79, 79, 80, 80, 80, 80, 80, 81, 81, 81, 82, 82, 83, 84]
+  move 20: sides 48, mean time 198.0 ms, clock before it, median 5246 ms, least 4850
+  move 40: sides 44, mean time 90.9 ms, clock before it, median 1566 ms, least 1288
+  move 60: sides 38, mean time 3.7 ms, clock before it, median 489 ms, least 434
+  move 80: sides 12, mean time 2.3 ms, clock before it, median 45 ms, least 11
+== empyrean 60+0, lag 10, 11:16:53
+base 60000 inc 0 lag 10 --eval-type NNUE --eval-file C:\Tools\vex-bench\no-increment-601-20261229\empyrean-1.nnue: games 18, out of time 6 at moves [111, 120, 121, 123, 126, 200]
+  move 20: sides 36, mean time 1286.2 ms, clock before it, median 30898 ms, least 26912
+  move 40: sides 36, mean time 654.6 ms, clock before it, median 8230 ms, least 5684
+  move 60: sides 36, mean time 87.8 ms, clock before it, median 1652 ms, least 912
+  move 80: sides 27, mean time 12.7 ms, clock before it, median 598 ms, least 428
+  move 100: sides 18, mean time 3.6 ms, clock before it, median 321 ms, least 146
+  move 150: sides 2, mean time 2.9 ms, clock before it, median 789 ms, least 618
+== empyrean 60+0, lag 20, 11:22:49
+base 60000 inc 0 lag 20 --eval-type NNUE --eval-file C:\Tools\vex-bench\no-increment-601-20261229\empyrean-1.nnue: games 18, out of time 10 at moves [93, 96, 98, 99, 100, 100, 101, 101, 103, 105]
+  move 20: sides 36, mean time 1270.6 ms, clock before it, median 30387 ms, least 26512
+  move 40: sides 36, mean time 687.3 ms, clock before it, median 8166 ms, least 5668
+  move 60: sides 36, mean time 81.0 ms, clock before it, median 1377 ms, least 894
+  move 80: sides 28, mean time 3.8 ms, clock before it, median 438 ms, least 284
+  move 100: sides 8, mean time 3.1 ms, clock before it, median 70 ms, least 7
+end 11:28:40
+exit 0
