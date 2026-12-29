@@ -26,7 +26,7 @@ The rules are in `study.py sample`, and `study.py sample --check` rebuilds the c
 
 **Source games.** Every PGN of [exposure-files.tsv](2026-12-28-unscored-root-fallback-data/exposure-files.tsv) marked `current` (builds with develop's clock limits), read by blob id and checked against the SHA-256 in that table. A game is taken when its `TimeControl` is `5+0.05`. A game is identified by its start position and its moves. Further copies of a game are dropped, and every game of `lab/g1/match.pgn` is dropped wherever it occurs (2,000 of them occur again in the record of 2026-12-25). 42,962 games remain, from 15 match records.
 
-Two of the match files, those of the drawish endgame scaling SPRT and of the improving flag SPRT, are not on develop. They are reachable from the tags `archive/drawish-endgame-scaling-469` and `archive/improving-ply2-468`. Rebuilding the sample also needs the tag `archive/lab-g1-clock` (the branch `lab/g1-clock` until 2026-12-29) and `origin/research/no-increment-clock-limits`.
+Two of the match files, those of the drawish endgame scaling SPRT and of the improving flag SPRT, are not on develop. They are reachable from the tags `archive/drawish-endgame-scaling-469` and `archive/improving-ply2-468`. Rebuilding the sample also needs `origin/lab/g1-clock` and `origin/research/no-increment-clock-limits`.
 
 **Positions examined before are excluded**, by placement, side to move, castling rights and an en passant square that can be used, in whatever game they occur. A position counts as examined when it is part of `lab/g1/match.pgn`, on which the change was chosen and tested, or when a study file, test, fixture or tool writes it down:
 

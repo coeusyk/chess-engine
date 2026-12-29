@@ -1609,3 +1609,22 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** none.
+
+### [2026-12-29] Inactive candidates settled, and two mistakes of the cleanup repaired
+
+**Built:** nothing in the engine. #587, #593, #599 and #628 are closed and their branches are archive tags. The ledger in `docs/engineering/search-development.md` has rows for the three search candidates.
+
+**Decisions Made:**
+
+- **#587 stays rejected.** It fails ply 109 of `MateTtRepetitionRegressionTest`, and nothing merged since is evidence for it.
+- **#593 is closed.** Its record promised a second look after #588. The only later evidence is the study of 2026-12-28, which finds the slowdown on the failing mate over 25 move orders.
+- **#599 is deferred and not rejected.** The expectation that stopped it was changed by #605. What is left is a rule that acts in 0.3 to 0.4 percent of entries, a mate screen without a significant difference, and a gain test nobody approved. A return needs a new registration.
+- **#628, a reserve of 200 ms for a clock without increment, failed criterion 3 of #601:** one of 24 games at 10+0 without lag still ran out of time (Classical, move 193). No larger value is chosen from the same sample. Record and data are in the tag `archive/clock-reserve-628`. #601 stays open with its criteria.
+- **The study script of the root fallback keeps its text.** It asks for the branch `fix/unscored-root-fallback` by name and is part of a frozen set. Its result document says how the tag `archive/unscored-root-fallback-608` is fetched under that name, so the branch is not needed.
+
+**Broke / Fixed:**
+
+- The reference corrections of #629 changed one line of the frozen registration `2026-12-28-unscored-root-fallback-study.md`. Its hash is in the `SHA256SUMS` of the study, so `study.py` refused to run on develop. The line is restored and the new places are in the result document. No other file changed by #629 has its hash recorded elsewhere, apart from the regenerated `SHA256SUMS` of its own folder.
+- The deletion of `fix/syzygy-root-answers` closed #621, which was stacked on it. The base was restored from its tag, #621 was reopened and moved to develop, and the base was deleted again. Before a branch is deleted, open pull requests are checked for it as head and as base.
+
+**Measurements:** the checks of hashes and of the published commit in `study.py` refuse without the fetched name and pass with it, tried in a separate clone. The study was not run again.
