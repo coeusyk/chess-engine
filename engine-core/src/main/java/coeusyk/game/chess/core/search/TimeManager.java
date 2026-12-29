@@ -7,6 +7,8 @@ import org.slf4j.LoggerFactory;
 
 public class TimeManager {
     private static final Logger LOG = LoggerFactory.getLogger(TimeManager.class);
+    private static final long MIN_BLOCKING_PROBE_MS = 50;
+
     private long moveOverheadMs = 30;
     private volatile long softLimitMs = 1;
     private volatile long hardLimitMs = 1;
@@ -165,6 +167,15 @@ public class TimeManager {
 
     public boolean shouldStopHard() {
         return hardLimitMs <= elapsedMs();
+    }
+
+    /**
+     * Whether a table probe that blocks has to end, or must not begin. It gets half of the soft limit, so that the other
+     * half is left for a search, and nothing when that half is too short for an answer over a network.
+     */
+    public boolean isBlockingProbeTimeSpent() {
+        long share = softLimitMs / 2;
+        return share < MIN_BLOCKING_PROBE_MS || elapsedMs() >= share;
     }
 
     public long getSoftLimitMs() {
