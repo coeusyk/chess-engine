@@ -1,0 +1,7 @@
+SHA-256 of engine-uci-0.9.0.jar, each built twice from clean source trees with identical results.
+mvn -pl engine-core,engine-uci -am package -DskipTests, Ubuntu OpenJDK 21.0.13.1.
+NEW 072f608dc1fda7ddff8ef48bbd360d581ebff4d75bf7a39a7fadb3cd6468c7e1  engine sources of f530b12c
+OLD f10fd431072e3aa9ae97928fa49f9b969ddcbf151e3f41fa9f4dd1e00fc6f6b1  develop a417664c
+
+Superseded, never played: NEW a38f97f2fb878bc0f409e050879e112c94600b99eb0cef2ac1d8de65492abfaf (dfca1177),
+OLD bb64287f2a15d57c600b44ddfabd75a3cb8b7b4f941abd796005a628bfe37390 (develop 22735a51).

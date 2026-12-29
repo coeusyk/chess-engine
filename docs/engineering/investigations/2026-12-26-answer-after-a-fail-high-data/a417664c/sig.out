@@ -1,0 +1,10 @@
+Fixed depth 13, the 31 bench positions (bench31.fens), sig.py, one thread, Hash 16.
+Compared with develop a417664c: every info line without its time fields, and the best move.
+base is develop, cand the candidate, off the candidate with -Dvex.failhighanswer=off, movetime the candidate
+with "go depth 13 nodes 1000000000 movetime 3600000", a clock that cannot expire.
+classical cand     identical 31 of 31, lines 434, nodes 4598870
+classical off      identical 31 of 31, lines 434, nodes 4598870
+classical movetime identical 31 of 31, lines 434, nodes 4598870
+nnue      cand     identical 31 of 31, lines 434, nodes 4210493
+nnue      off      identical 31 of 31, lines 434, nodes 4210493
+nnue      movetime identical 31 of 31, lines 434, nodes 4210493

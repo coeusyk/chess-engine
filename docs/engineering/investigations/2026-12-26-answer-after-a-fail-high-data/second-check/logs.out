@@ -1,0 +1,17 @@
+logs: 2956 positions
+A1 first move: 6039 fail highs with a later pass; held 3458, contradicted 2434, undecided 0, not searched again 147, mate or tablebase 0
+    held among searched again: 58.7%
+A1 later move (zero window): 2231 fail highs with a later pass; held 1087, contradicted 1027, undecided 66, not searched again 50, mate or tablebase 1
+    held among searched again: 49.9%
+A1 completed depth after a zero window fail high: {'m': 1415, "last depth's move": 456, 'another': 285}
+test cuts 658 in 479 positions
+  classical: m searched again later: {'held': 74, 'contradicted': 88, 'not searched again': 2, 'undecided': 6}
+  classical: completed depth chose: {'m': 105, 'P': 48, 'not completed': 2, 'other': 15}
+  nnue: m searched again later: {'contradicted': 216, 'held': 237, 'not searched again': 13, 'undecided': 22}
+  nnue: completed depth chose: {'P': 74, 'm': 337, 'other': 63, 'not completed': 14}
+  pooled: m searched again later: {'held': 311, 'contradicted': 304, 'not searched again': 15, 'undecided': 28}
+  pooled: completed depth chose: {'m': 442, 'P': 122, 'not completed': 16, 'other': 78}
+A2 exact score of another move at least s_m in the cut pass: 2 cuts in 2 positions; that move is P in 2, a third move in 0
+    exact score of another move in the cut pass at all: 396 cuts
+    study reference agrees there with m 2, with today 0; completed depth chose {'m': 2}
+A3 P in the pass where m failed high: {'exact': 376, 'failed low': 282}
