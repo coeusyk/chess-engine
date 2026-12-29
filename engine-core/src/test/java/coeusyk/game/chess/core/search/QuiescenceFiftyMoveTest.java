@@ -40,7 +40,7 @@ class QuiescenceFiftyMoveTest {
 
     /** Qa8+ Rb8 reaches clock 100, so Qxb8 never happens. Qxb2 wins. The network path already played it. */
     @Test
-    void aDrawingCheckIsNotAnnouncedAsAMateWithSevenMen() {
+    void aDrawingCheckIsNotAnnouncedAsAMateWithTenMen() {
         assertPlays("a1b2", "6k1/5ppp/8/8/8/8/1r3PPP/Q5K1 w - - 98 80", new ClassicalEvaluator());
     }
 

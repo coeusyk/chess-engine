@@ -1,0 +1,15 @@
+base positions 150 tries 6122
+cases where the mate lands on the hundredth half move 150
+cases where the rule forbids the mate 187
+cases with a mate under the rule 1013
+cases 1200
+('dev', 'classical', 'false') 20
+('dev', 'nnue', 'false') 20
+('dev', 'classical', 'false') ('7K/8/3q3k/8/8/6Q1/8/6r1 b - - 98 80', 2, 'd6d8')
+('dev', 'classical', 'false') ('6R1/8/7q/8/8/k1K5/8/8 w - - 98 80', 2, 'g8a8')
+('dev', 'classical', 'false') ('8/2R2R2/1q6/8/8/8/k1K5/8 w - - 98 80', 2, 'c7a7')
+('dev', 'classical', 'false') ('8/4q2k/1K6/8/8/8/R7/6R1 w - - 98 80', 2, 'a2h2')
+('dev', 'nnue', 'false') ('7K/8/3q3k/8/8/6Q1/8/6r1 b - - 98 80', 2, 'd6d8')
+('dev', 'nnue', 'false') ('6R1/8/7q/8/8/k1K5/8/8 w - - 98 80', 2, 'g8a8')
+('dev', 'nnue', 'false') ('8/2R2R2/1q6/8/8/8/k1K5/8 w - - 98 80', 2, 'c7a7')
+('dev', 'nnue', 'false') ('8/4q2k/1K6/8/8/8/R7/6R1 w - - 98 80', 2, 'a2h2')
