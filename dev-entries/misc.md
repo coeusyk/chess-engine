@@ -1548,16 +1548,18 @@ A match needs the owner's approval of this table or of a change to it.
 - Every limit of the new rule against the old one written out in the test, over a grid of clocks, move numbers, overheads and increments from 50 ms: no difference.
 - Production bench, 31 positions, depth 13: identical node counts with both evaluators (4,387,839 and 4,660,948). The time to depth gate was not run: a fixed depth search does not call the changed code.
 
-### [2026-12-29] A clock without an increment keeps 200 ms for the last moves (#601)
+### [2026-12-29] A reserve of 200 ms for a clock without an increment misses the criterion (#601)
 
 **Built:** on `fix/no-increment-clock-reserve`, #603 (floors that follow the increment) with a reserve. Where a floor of 50 ms acted before #601 and the increment is 0, the limits are those of a clock with 200 ms less.
 
 **Decisions Made:**
 
-- **One value, chosen before the measurement.** The projection from the recorded times keeps every side at 150 and at 200 ms, also at 5 ms for each late move. 200 leaves about 45 ms more for moves that take longer than the recorded ones, for half a percent more of the clock at 10+0. A projection is no proof, so the margin was preferred. The value is not changed after the measurement.
+- **One value, chosen before the measurement.** The projection from the recorded times keeps every side at 150 and at 200 ms, also at 5 ms for each late move. 200 leaves about 45 ms more for moves that take longer than the recorded ones, for half a percent more of the clock at 10+0. A projection is no proof, so the margin was preferred. The value was not changed after the measurement.
 - **No share of the clock instead of a fixed value.** Below about 665 ms the limits are the shortest ones in any case, so the reserve ends by itself on a short clock. A share that protects the same point would take more from every clock above it.
 - **Only without an increment.** With 1 to 49 ms the rule of #603 stays, and from 50 ms on the limits are those of develop. `movetime`, node and depth limits do not pass through this rule.
 
-**Broke / Fixed:** see the measurement in the record of #607.
+- **Not accepted, not retuned.** One of 24 games at 10+0 without lag still runs out of time. A larger value chosen from this sample would be tuning on it.
 
-**Measurements:** pending.
+**Broke / Fixed:** the projection allowed 5 ms for a late move. In the failed game 111 of them took 6.0 ms each.
+
+**Measurements:** games out of time without lag 1, 0, 0 and 0 of 24, 18, 24 and 18 (Classical 10+0 at move 193, 60+0, Empyrean I 10+0, 60+0), as with #603 (move 188). With 10 and 20 ms of lag 8 to 15 games in each setting, 5 to 13 moves later than with #603. Native time to depth 0.980 and 0.987. Details: `docs/engineering/investigations/2026-12-29-clock-reserve.md`.

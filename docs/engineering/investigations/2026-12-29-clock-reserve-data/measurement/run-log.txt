@@ -1,0 +1,87 @@
+== classical 10+0, lag 0, 15:35:59
+base 10000 inc 0 lag 0 : games 24, out of time 1 at moves [193]
+  move 20: sides 48, mean time 208.8 ms, clock before it, median 5551 ms, least 5141
+  move 40: sides 44, mean time 120.3 ms, clock before it, median 1829 ms, least 1597
+  move 60: sides 36, mean time 14.0 ms, clock before it, median 880 ms, least 844
+  move 80: sides 16, mean time 4.9 ms, clock before it, median 688 ms, least 658
+  move 100: sides 16, mean time 4.4 ms, clock before it, median 606 ms, least 470
+  move 150: sides 14, mean time 3.9 ms, clock before it, median 416 ms, least 195
+== classical 60+0, lag 0, 15:37:20
+base 60000 inc 0 lag 0 : games 18, out of time 0 at moves []
+  move 20: sides 36, mean time 1136.3 ms, clock before it, median 30482 ms, least 26825
+  move 40: sides 36, mean time 604.2 ms, clock before it, median 8404 ms, least 6173
+  move 60: sides 32, mean time 107.9 ms, clock before it, median 1811 ms, least 1218
+  move 80: sides 22, mean time 110.3 ms, clock before it, median 897 ms, least 778
+  move 100: sides 12, mean time 5.8 ms, clock before it, median 702 ms, least 659
+  move 150: sides 6, mean time 3.0 ms, clock before it, median 548 ms, least 485
+== classical 10+0, lag 10, 15:43:20
+base 10000 inc 0 lag 10 : games 24, out of time 12 at moves [111, 111, 113, 113, 113, 113, 114, 116, 116, 116, 118, 119]
+  move 20: sides 48, mean time 203.7 ms, clock before it, median 5512 ms, least 4984
+  move 40: sides 46, mean time 115.0 ms, clock before it, median 1791 ms, least 1478
+  move 60: sides 43, mean time 7.9 ms, clock before it, median 768 ms, least 720
+  move 80: sides 24, mean time 3.8 ms, clock before it, median 479 ms, least 412
+  move 100: sides 24, mean time 3.3 ms, clock before it, median 215 ms, least 137
+== classical 10+0, lag 20, 15:44:35
+base 10000 inc 0 lag 20 : games 24, out of time 10 at moves [81, 82, 83, 85, 87, 88, 88, 88, 90, 92]
+  move 20: sides 48, mean time 195.2 ms, clock before it, median 5285 ms, least 4805
+  move 40: sides 44, mean time 79.9 ms, clock before it, median 1585 ms, least 1358
+  move 60: sides 36, mean time 4.2 ms, clock before it, median 628 ms, least 527
+  move 80: sides 19, mean time 3.0 ms, clock before it, median 161 ms, least 19
+== classical 60+0, lag 10, 15:45:46
+base 60000 inc 0 lag 10 : games 18, out of time 8 at moves [132, 133, 133, 134, 136, 137, 139, 145]
+  move 20: sides 36, mean time 1244.1 ms, clock before it, median 30747 ms, least 27430
+  move 40: sides 34, mean time 747.2 ms, clock before it, median 8878 ms, least 5429
+  move 60: sides 32, mean time 97.5 ms, clock before it, median 1747 ms, least 1284
+  move 80: sides 29, mean time 7.0 ms, clock before it, median 764 ms, least 688
+  move 100: sides 24, mean time 4.0 ms, clock before it, median 496 ms, least 419
+== classical 60+0, lag 20, 15:51:41
+base 60000 inc 0 lag 20 : games 18, out of time 13 at moves [102, 103, 103, 105, 105, 106, 107, 108, 108, 109, 109, 110, 110]
+  move 20: sides 36, mean time 1258.8 ms, clock before it, median 30703 ms, least 26306
+  move 40: sides 36, mean time 698.9 ms, clock before it, median 8358 ms, least 5492
+  move 60: sides 34, mean time 68.3 ms, clock before it, median 1545 ms, least 1028
+  move 80: sides 32, mean time 3.5 ms, clock before it, median 629 ms, least 506
+  move 100: sides 28, mean time 3.2 ms, clock before it, median 185 ms, least 41
+== empyrean 10+0, lag 0, 15:57:31
+base 10000 inc 0 lag 0 --eval-type NNUE --eval-file C:\Tools\vex-bench\clock-reserve-20261229\empyrean-1.nnue: games 24, out of time 0 at moves []
+  move 20: sides 48, mean time 196.7 ms, clock before it, median 5582 ms, least 5116
+  move 40: sides 48, mean time 118.5 ms, clock before it, median 1843 ms, least 1493
+  move 60: sides 42, mean time 16.7 ms, clock before it, median 887 ms, least 814
+  move 80: sides 30, mean time 5.2 ms, clock before it, median 696 ms, least 639
+  move 100: sides 28, mean time 3.6 ms, clock before it, median 610 ms, least 568
+  move 150: sides 24, mean time 3.6 ms, clock before it, median 431 ms, least 294
+== empyrean 60+0, lag 0, 15:58:54
+base 60000 inc 0 lag 0 --eval-type NNUE --eval-file C:\Tools\vex-bench\clock-reserve-20261229\empyrean-1.nnue: games 18, out of time 0 at moves []
+  move 20: sides 36, mean time 1252.3 ms, clock before it, median 30684 ms, least 27287
+  move 40: sides 36, mean time 663.3 ms, clock before it, median 8175 ms, least 5734
+  move 60: sides 34, mean time 100.7 ms, clock before it, median 1700 ms, least 1274
+  move 80: sides 26, mean time 13.9 ms, clock before it, median 885 ms, least 790
+  move 100: sides 24, mean time 4.8 ms, clock before it, median 696 ms, least 639
+  move 150: sides 16, mean time 3.5 ms, clock before it, median 557 ms, least 407
+== empyrean 10+0, lag 10, 16:04:56
+base 10000 inc 0 lag 10 --eval-type NNUE --eval-file C:\Tools\vex-bench\clock-reserve-20261229\empyrean-1.nnue: games 24, out of time 15 at moves [107, 110, 111, 112, 112, 112, 113, 113, 114, 115, 116, 118, 118, 119, 120]
+  move 20: sides 48, mean time 190.9 ms, clock before it, median 5394 ms, least 5042
+  move 40: sides 48, mean time 101.8 ms, clock before it, median 1741 ms, least 1475
+  move 60: sides 44, mean time 8.1 ms, clock before it, median 766 ms, least 732
+  move 80: sides 37, mean time 4.0 ms, clock before it, median 476 ms, least 373
+  move 100: sides 34, mean time 3.1 ms, clock before it, median 203 ms, least 94
+== empyrean 10+0, lag 20, 16:06:13
+base 10000 inc 0 lag 20 --eval-type NNUE --eval-file C:\Tools\vex-bench\clock-reserve-20261229\empyrean-1.nnue: games 24, out of time 8 at moves [83, 84, 85, 85, 87, 87, 87, 87]
+  move 20: sides 48, mean time 182.2 ms, clock before it, median 5290 ms, least 4806
+  move 40: sides 48, mean time 85.5 ms, clock before it, median 1606 ms, least 1231
+  move 60: sides 31, mean time 5.7 ms, clock before it, median 622 ms, least 515
+  move 80: sides 20, mean time 3.9 ms, clock before it, median 146 ms, least 57
+== empyrean 60+0, lag 10, 16:07:24
+base 60000 inc 0 lag 10 --eval-type NNUE --eval-file C:\Tools\vex-bench\clock-reserve-20261229\empyrean-1.nnue: games 18, out of time 11 at moves [127, 127, 129, 129, 134, 135, 138, 138, 139, 140, 141]
+  move 20: sides 36, mean time 1113.7 ms, clock before it, median 30893 ms, least 27321
+  move 40: sides 36, mean time 703.0 ms, clock before it, median 8471 ms, least 6422
+  move 60: sides 34, mean time 85.7 ms, clock before it, median 1616 ms, least 1149
+  move 80: sides 28, mean time 8.1 ms, clock before it, median 766 ms, least 654
+  move 100: sides 24, mean time 3.4 ms, clock before it, median 494 ms, least 372
+== empyrean 60+0, lag 20, 16:13:20
+base 60000 inc 0 lag 20 --eval-type NNUE --eval-file C:\Tools\vex-bench\clock-reserve-20261229\empyrean-1.nnue: games 18, out of time 8 at moves [104, 104, 106, 107, 110, 110, 111, 114]
+  move 20: sides 36, mean time 1308.0 ms, clock before it, median 30518 ms, least 28466
+  move 40: sides 36, mean time 599.3 ms, clock before it, median 7967 ms, least 5967
+  move 60: sides 28, mean time 75.6 ms, clock before it, median 1488 ms, least 1162
+  move 80: sides 20, mean time 4.1 ms, clock before it, median 658 ms, least 536
+  move 100: sides 16, mean time 3.0 ms, clock before it, median 215 ms, least 88
+end 16:19:11
