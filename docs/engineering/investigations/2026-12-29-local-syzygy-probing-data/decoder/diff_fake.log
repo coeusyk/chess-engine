@@ -1,0 +1,8 @@
+reference=python
+table(material) rows wdlCompared dtzCompared wdlMismatch dtzMismatch epRows
+KRPvKP 3027 3027 3027 0 0 3027
+tables=1 rows=3027 wdlCompared=3027 dtzCompared=3027 wdlMismatch=0 dtzMismatch=0 epRows=3027 epOnlyMove=27 cursedOrBlessed=0 boardNotRestored=0
+reference=python
+table(material) rows wdlCompared dtzCompared wdlMismatch dtzMismatch epRows
+KRPvKP 13 13 0 0 0 13
+tables=1 rows=13 wdlCompared=13 dtzCompared=0 wdlMismatch=0 dtzMismatch=0 epRows=13 epOnlyMove=13 cursedOrBlessed=0 boardNotRestored=0

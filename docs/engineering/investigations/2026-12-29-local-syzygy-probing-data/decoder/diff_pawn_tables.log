@@ -1,0 +1,13 @@
+reference=python
+table(material) rows wdlCompared dtzCompared wdlMismatch dtzMismatch epRows
+KBPvKP 11998 11998 11998 0 0 5998
+KNPvKP 11998 11998 11998 0 0 5998
+KQNvKP 2106 2106 2106 0 0 0
+KQPvKP 12000 12000 12000 0 0 5994
+KQQvKP 2106 2106 2106 0 0 0
+KQRvKP 2106 2106 2106 0 0 0
+KRBvKP 2106 2106 2106 0 0 0
+KRNvKP 2104 2104 2104 0 0 0
+KRPvKP 12001 12001 12001 0 0 5997
+KRRvKP 6006 6006 6006 0 0 0
+tables=10 rows=64531 wdlCompared=64531 dtzCompared=64531 wdlMismatch=0 dtzMismatch=0 epRows=23987 epOnlyMove=1 cursedOrBlessed=0 boardNotRestored=0
