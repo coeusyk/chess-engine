@@ -1,5 +1,4 @@
 1b314ed073b6a98bd972583bc1c5b9ca9ebbfc3bd888d1dee66b5f46a1246a8a  ./README.md
-cacb82f61f3aad5c333614cfbc10b2fd3c8bff5d9ea89945622b80211b04eee0  ./SHA256SUMS
 9fc48ebfc909070f84dec21329b28286fda101cf45d9ac1c486b573678875dbe  ./cause/InteriorProbe.java
 9d2345e0c791d7450e175d3eb97a14b86b66ee1faf7789b131084807c0204b37  ./cause/StaticScores.java
 5e4ca56d554c40fd073b2b98d9f442d99317a6a9af0a21c5950148a47acd5211  ./cause/build_a.py
@@ -168,6 +167,7 @@ bd9ee639499f7fa76bf3fe25a8834d0eafac12a95193ebce601e862adb301dec  ./census/out_f
 b6f130b6a206decc2fcc25b8cfcf5a7a7c758b843565c140b7f996c23a97e70e  ./census/out_full/signatures5.tsv
 4391cf0aaf6065a4f1abac3e964f86ca9dee116e67e3f606e63b8c55a4fe4b06  ./census/out_full/signatures6.tsv
 8dd7fabf95824b1a3c8ff7f0fd8cf8831377f8fb1461537bdf21f0a512b18a14  ./census/out_full/signatures7.tsv
+627db0a38ec4ca76c43c688d358a7cd394d5937478c28c811c3bba1f27b90401  ./census/out_full/signatures_without_errors_200_moves.tsv
 dd274ccfb39a43c31db27a37a291fa0189052fc8949ca05fcdad00dd3ce2f008  ./census/pass1.py
 816fd75f282d595b99413539532b1361621619c135f966a00ec7ef22950f8979  ./census/pass2.py
 96c0c17cfb2444a5bb2b46a3dc66aff8ee934f2fa05cbb29cd4d7e2ceb7a05a5  ./census/pick.py
