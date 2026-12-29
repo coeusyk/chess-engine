@@ -1,6 +1,6 @@
 # The answer after a fail high: studied, built, not played
 
-When the hard limit cuts an iteration after a root move has failed high, Vex answered with the previous depth's move or with an exact score of the running pass, and the move that had just beaten the window was dropped. An offline study registered before any count found that playing that move is better on the measures it had, in a case that is uncommon. The rule is built on `feat/answer-after-fail-high` from develop `722c336a` and reproduces the study cut for cut. No match has been played, so playing strength is unknown. A second check supports the choice of the move and not its printed score. The rule was against the decision in #356 that a bound from an aborted iteration is never played ([why](#356-covers-this-case)). The owner amended that decision narrowly on 2026-12-26, and the rule was then brought onto develop `ae50e6bc`, narrowed in one point and qualified ([amendment and qualification](#amendment-of-356-and-qualification-2026-12-26)). The final form, which acts on a cut by the clock only, was qualified again on 2026-12-27 ([the final form](#the-final-form-clock-only-436f0410)). After a review of the clock condition it got four tests and was repeated on develop `22735a51` ([after the review](#after-the-review-of-the-clock-condition)). On 2026-12-28 develop took late quiet pruning (#588), and the change was carried onto develop `a417664c` and checked again ([section](#on-develop-a417664c-2026-12-28)). On 2026-12-29 it was carried onto develop `ea35fde3`, with continuation history (#602) and the root fallback (#608), ten test cuts were recaptured and the checks were made again ([section](#on-develop-ea35fde3-2026-12-29)). A 2,000 game screen is registered below for the two jars built there.
+When the hard limit cuts an iteration after a root move has failed high, Vex answered with the previous depth's move or with an exact score of the running pass, and the move that had just beaten the window was dropped. An offline study registered before any count found that playing that move is better on the measures it had, in a case that is uncommon. The rule is built on `feat/answer-after-fail-high` from develop `722c336a` and reproduces the study cut for cut. No match has been played, so playing strength is unknown. A second check supports the choice of the move and not its printed score. The rule was against the decision in #356 that a bound from an aborted iteration is never played ([why](#356-covers-this-case)). The owner amended that decision narrowly on 2026-12-26, and the rule was then brought onto develop `ae50e6bc`, narrowed in one point and qualified ([amendment and qualification](#amendment-of-356-and-qualification-2026-12-26)). The final form, which acts on a cut by the clock only, was qualified again on 2026-12-27 ([the final form](#the-final-form-clock-only-436f0410)). After a review of the clock condition it got four tests and was repeated on develop `22735a51` ([after the review](#after-the-review-of-the-clock-condition)). On 2026-12-28 develop took late quiet pruning (#588), and the change was carried onto develop `a417664c` and checked again ([section](#on-develop-a417664c-2026-12-28)). On 2026-12-29 it was carried onto develop `ea35fde3`, with continuation history (#602) and the root fallback (#608), ten test cuts were recaptured and the checks were made again ([section](#on-develop-ea35fde3-2026-12-29)). The registered screen of 2,000 games with the two jars built there passed: +16.2 Elo, standard error 5.8, threshold -9.2 ([result](#result-of-the-screen-2026-12-29)). It excludes a large loss with Empyrean I and shows no gain.
 
 ## The rule
 
@@ -414,7 +414,7 @@ One assertion is new. Every study cut has to fall in a later pass of its depth, 
 
 ## Match: registration
 
-Status: registered and not started. On 2026-12-29 the owner approved the screen, to be played after the decision on #608 and with the registration renewed for the develop that follows it. This is that registration. It replaces, before any game, the registration for develop `a417664c` with the jars `072f608d…` (NEW) and `f10fd431…` (OLD), the one for develop `22735a51` with `a38f97f2…` and `bb64287f…`, and the earlier proposals against develop `722c336a` (seed 20261266) and with the candidate `82ac52cb`. None of them was played. The pass rule, its threshold, the number of games and the seed are unchanged.
+Status: played on 2026-12-29, [PASS](#result-of-the-screen-2026-12-29). On that day the owner approved the screen, to be played after the decision on #608 and with the registration renewed for the develop that follows it. This is that registration. It replaces, before any game, the registration for develop `a417664c` with the jars `072f608d…` (NEW) and `f10fd431…` (OLD), the one for develop `22735a51` with `a38f97f2…` and `bb64287f…`, and the earlier proposals against develop `722c336a` (seed 20261266) and with the candidate `82ac52cb`. None of them was played. The pass rule, its threshold, the number of games and the seed are unchanged.
 
 The 2,000 game screen was authorized on the condition that both registered experiments were at a valid stopping point. It did not start on 2026-12-28, because the condition was not met: the continuation history match was void by its host check.
 
@@ -485,7 +485,28 @@ bash watch_match.sh "$PWD" screen # beside it: stops at a fault or at the limit,
 bash judge_screen.sh              # after the end: complete, host, faults, time losses, then the fixed threshold
 ```
 
-`-Prepare` compared every file with the hashes in `launch.ps1` before the start. The result is entered here after the match.
+`-Prepare` compared every file with the hashes in `launch.ps1` before the start. The match was played once, on 2026-12-29.
+
+### Result of the screen (2026-12-29)
+
+**PASS: +16.2 Elo, standard error 5.8, against the fixed threshold of -9.2.** No large regression was detected.
+
+**No gain is claimed.** The interval lies above zero, which the registered prediction (an estimate that cannot be told from 0) did not expect. The match was registered as a screen for a large loss and its rule has no verdict on a gain. A rule that changes about one move in three games is unlikely to be worth 16 Elo (judgement), so chance probably has a large part in the size. The printed bound can also lean a result toward NEW a little ([below](#adjudication-and-the-printed-bound)). A gain would need its own registered test.
+
+| Item | Value |
+|---|---|
+| Games | 2,000 of 2,000, 1,000 complete pairs. NEW won 622, lost 529 and drew 849 |
+| Estimate from the pairs | score 0.52325, +16.17 Elo, standard error 5.85, 95 percent interval +4.7 to +27.6 |
+| By colour | 0.5240 with White, 0.5225 with Black |
+| Pairs that scored 0, 0.5, 1, 1.5 and 2 points | 72, 203, 387, 236, 102 |
+| Validity | runner exit 0, `COMPLETE_CAP`, 0 of 146 host samples disturbed, least free host memory 3,451 MiB, 0 games lost on time by NEW and 0 by OLD, no crash, stall or illegal move |
+| Recount | a second count of the PGN, with code that shares nothing with the match tools, gives the same estimate and standard error |
+
+The match does not show how often the rule acted: a bound is recorded by Cute Chess as an exact score, so the PGN has no trace of it. Classical was not screened.
+
+`match.pgn` has SHA-256 `5ffb8eaedc9a1dd0e1e0ac1255a674fed6333e792000b080b40a4af527a0ca81`, `match.log` `8ba14aa4e0626fe6770270f78e9a4447751973c33803885fe85fe584778c0c24` and `provenance.json` `33cce3e66a4ce3afba4fdfed3649ed686a68a8bc0b925477bf39dbd2c9864b67`. They are kept in the run folder on the match host and in the second drive backup. The printed verdict and the host judgement are in [screen](2026-12-26-answer-after-a-fail-high-data/ea35fde3/screen).
+
+By the owner's conditional approval of the same day the change is merged with #609.
 
 ## Independent review
 

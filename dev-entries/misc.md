@@ -1351,3 +1351,16 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** 12 tests failed after the merge, because continuation history searches another tree. A first replacement at 1,175 nodes failed two timed tests in CI: after 1,024 polls a timed search reads its clock only once in 1,024. A cut at 840 nodes replaced it.
 
 **Measurements:** fixed depth and known mates equal develop with both evaluators. 144 of 1,858 replayed cuts change, all predicted by the logger. Eight of eight planted faults are caught. Native time to depth over develop 0.998 (Classical) and 0.996 (Empyrean I). Details: `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`.
+
+### [2026-12-29] The fail high answer passes its screen and goes into develop (PR #609, #356)
+
+**Built:** nothing new. The registered screen of 2,000 games was played.
+
+**Decisions Made:**
+
+- **Merged under the owner's conditional approval of 2026-12-29.**
+- **PASS means that no large regression was detected.** It is reported neither as neutrality nor as a gain. The case for the rule is the offline study.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** 622 wins, 529 losses, 849 draws, +16.2 Elo, standard error 5.8 from 1,000 pairs, fixed threshold -9.2. 0 of 146 host samples disturbed, 0 losses on time by the changed build and 0 by develop, no fault. A second count of the PGN with separate code agrees. Details: `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`.
