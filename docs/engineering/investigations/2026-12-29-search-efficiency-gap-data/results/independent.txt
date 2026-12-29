@@ -1,0 +1,17 @@
+Mean expected score of the first arm's move minus the second's, thousandths, on positions where they differ
+
+| Comparison | Judge | positions | difference [95%] | first better | second better |
+|---|---|---|---|---|---|
+| search: sf19-emp1 over vex-dev-emp1 | Stockfish 18, 1,000,000 nodes | 600 | +16.7 [+7.6, +25.6] | 26% | 14% |
+| search: sf19-emp1 over vex-dev-emp1 | Stockfish 18, 5,000,000 nodes | 500 | +19.2 [+8.6, +30.4] | 21% | 13% |
+| search: sf19-emp1 over vex-dev-emp1 | Stockfish 19, 1,000,000 nodes | 600 | +17.4 [+8.1, +26.5] | 22% | 14% |
+| search: sf19-emp1 over vex-dev-emp1 | Bagatur 5.5c, 1,500,000 nodes | 600 | +17.5 [+10.7, +24.7] | 42% | 25% |
+
+search: the arms differ on 1066 of 3000 positions
+
+| evaluator: vex-dev-sfnet over vex-dev-emp1 | Stockfish 18, 1,000,000 nodes | 600 | +29.1 [+20.3, +38.2] | 28% | 11% |
+| evaluator: vex-dev-sfnet over vex-dev-emp1 | Stockfish 19, 1,000,000 nodes | 600 | +28.7 [+19.6, +37.7] | 26% | 12% |
+| evaluator: vex-dev-sfnet over vex-dev-emp1 | Bagatur 5.5c, 1,500,000 nodes | 600 | +21.4 [+14.6, +28.6] | 44% | 25% |
+
+evaluator: the arms differ on 1365 of 3000 positions
+

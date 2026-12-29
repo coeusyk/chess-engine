@@ -1,0 +1,14 @@
+4651 positions. Factor used: 2.7035 Stockfish units for one centipawn of Empyrean I. Range tried: 1.89 to 3.78
+
+| Group | positions | ratio of mean absolute values | ratio of medians | least squares slope |
+|---|---|---|---|---|
+| all | 4651 | 2.70 | 2.17 | 2.48 |
+| 26 pieces and more | 692 | 3.31 | 2.68 | 3.03 |
+| 14 to 25 | 2716 | 2.93 | 2.53 | 2.60 |
+| 13 and fewer | 1243 | 2.19 | 1.23 | 2.25 |
+| both within 100 centipawns of zero | 1668 | 1.74 | 1.31 | 0.83 |
+| Empyrean I beyond 300 | 1037 | 2.60 | 3.05 | 2.43 |
+
+Correlation of Empyrean I with Stockfish's network 0.859, of Classical with it 0.643
+Mean absolute value: Empyrean I 191, Classical 125, chess22k's own 161
+Opposite signs with both beyond 30 centipawns of Empyrean I's scale: 3.1%

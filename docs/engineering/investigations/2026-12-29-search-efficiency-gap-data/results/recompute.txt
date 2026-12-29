@@ -1,0 +1,63 @@
+-- sf18, 100,000
+search part                                                  +7.0 [  +5.2,   +8.7] n 3000
+evaluator part                                              +13.3 [ +11.0,  +15.5] n 3000
+evaluator part / search part                               1.90
+sf19-emp1 - vex-dev-emp1                                     +6.4 [  +3.5,   +9.2] n 3000
+sf19-emp1 - ko-all                                           +9.1 [  +6.2,  +11.9] n 3000
+vex-dev-emp1 - ko-all                                        +2.7 [  -0.4,   +5.8] n 3000
+sf19-emp1 - ko-shallow                                       +2.4 [  +0.2,   +4.7] n 3000
+sf19-emp1 - ko-lmrctx                                        +1.6 [  -0.6,   +3.7] n 3000
+but-shallow - ko-all                                         +4.9 [  +2.1,   +7.7] n 3000
+but-lmrctx - ko-all                                          +3.5 [  +0.7,   +6.4] n 3000
+but-shallow - vex-dev-emp1                                   +2.2 [  -0.6,   +5.0] n 3000
+-- sf18, 300,000
+search part                                                  +6.7 [  +5.2,   +8.2] n 3000
+evaluator part                                              +12.1 [ +10.1,  +14.1] n 3000
+evaluator part / search part                               1.80
+sf19-emp1 - vex-dev-emp1                                     +6.5 [  +4.1,   +8.9] n 3000
+sf19-emp1 - ko-all                                           +9.2 [  +6.7,  +11.7] n 3000
+vex-dev-emp1 - ko-all                                        +2.7 [  +0.1,   +5.3] n 3000
+sf19-emp1 - ko-shallow                                       +1.9 [  +0.0,   +3.8] n 3000
+sf19-emp1 - ko-lmrctx                                        +2.8 [  +0.9,   +4.6] n 3000
+but-shallow - ko-all                                         +4.3 [  +1.9,   +6.7] n 3000
+but-lmrctx - ko-all                                          +2.6 [  +0.4,   +4.8] n 3000
+but-shallow - vex-dev-emp1                                   +1.6 [  -0.8,   +4.0] n 3000
+-- sf19, 100,000
+search part                                                  +7.7 [  +5.9,   +9.4] n 3000
+evaluator part                                              +12.7 [ +10.5,  +14.9] n 3000
+evaluator part / search part                               1.66
+sf19-emp1 - vex-dev-emp1                                     +6.5 [  +3.6,   +9.4] n 3000
+sf19-emp1 - ko-all                                           +8.9 [  +5.9,  +11.8] n 3000
+vex-dev-emp1 - ko-all                                        +2.4 [  -0.8,   +5.5] n 3000
+sf19-emp1 - ko-shallow                                       +2.7 [  +0.4,   +5.0] n 3000
+sf19-emp1 - ko-lmrctx                                        +0.9 [  -1.3,   +3.1] n 3000
+but-shallow - ko-all                                         +4.8 [  +2.0,   +7.7] n 3000
+but-lmrctx - ko-all                                          +3.4 [  +0.5,   +6.4] n 3000
+but-shallow - vex-dev-emp1                                   +2.5 [  -0.4,   +5.3] n 3000
+-- sf19, 300,000
+search part                                                  +7.1 [  +5.6,   +8.6] n 3000
+evaluator part                                              +12.1 [ +10.1,  +14.1] n 3000
+evaluator part / search part                               1.72
+sf19-emp1 - vex-dev-emp1                                     +6.9 [  +4.5,   +9.3] n 3000
+sf19-emp1 - ko-all                                           +8.2 [  +5.8,  +10.7] n 3000
+vex-dev-emp1 - ko-all                                        +1.4 [  -1.3,   +4.0] n 3000
+sf19-emp1 - ko-shallow                                       +1.1 [  -0.8,   +3.0] n 3000
+sf19-emp1 - ko-lmrctx                                        +1.7 [  -0.2,   +3.6] n 3000
+but-shallow - ko-all                                         +3.7 [  +1.3,   +6.1] n 3000
+but-lmrctx - ko-all                                          +2.0 [  -0.3,   +4.2] n 3000
+but-shallow - vex-dev-emp1                                   +2.3 [  -0.1,   +4.8] n 3000
+-- growth per ply, 300,000 to 6,000,000 moves, geometric mean
+sf19-own             1.316 n 200
+sf19-emp1            1.348 n 200
+c22k-emp1            1.500 n 200
+vex-dev-emp1         1.793 n 197
+vex-dev-classical    1.794 n 195
+ko-all               1.726 n 199
+ko-lmrgate           1.444 n 200
+ko-nmpvex            1.431 n 200
+ko-shallow           1.360 n 200
+ko-lmrctx            1.354 n 198
+-- the 500 positions judged at 1,000,000 and 5,000,000 nodes, Stockfish 18
+1,000,000                                                   +16.2 [  +6.1,  +26.3] n 500
+5,000,000                                                   +19.2 [  +8.5,  +29.8] n 500
+correlation 0.92, opposite sign beyond 0.01: 1.6%

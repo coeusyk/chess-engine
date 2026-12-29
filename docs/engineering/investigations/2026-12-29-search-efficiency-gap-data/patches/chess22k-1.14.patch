@@ -1,0 +1,554 @@
+--- LabC22k.java
++++ LabC22k.java
+@@ -0,0 +1,102 @@
++import java.io.BufferedWriter;
++import java.io.FileWriter;
++import java.io.PrintWriter;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import nl.s22k.chess.ChessBoard;
++import nl.s22k.chess.ChessBoardInstances;
++import nl.s22k.chess.ChessBoardUtil;
++import nl.s22k.chess.Lab;
++import nl.s22k.chess.Statistics;
++import nl.s22k.chess.engine.MainEngine;
++import nl.s22k.chess.engine.UciOut;
++import nl.s22k.chess.eval.EvalUtil;
++import nl.s22k.chess.move.MoveWrapper;
++import nl.s22k.chess.search.NegamaxUtil;
++import nl.s22k.chess.search.SearchUtil;
++import nl.s22k.chess.search.TTUtil;
++import nl.s22k.chess.search.ThreadData;
++import nl.s22k.chess.search.TimeUtil;
++
++/** The three modes of SPEC.md for chess22k 1.14. */
++public class LabC22k {
++	static String evalName;
++	static ThreadData td;
++	static ChessBoard cb;
++
++	public static void main(String[] a) throws Exception {
++		Map<String, String> o = new HashMap<>();
++		for (int i = 1; i < a.length; i += 2)
++			o.put(a[i].substring(2), a[i + 1]);
++		evalName = o.getOrDefault("eval", "own");
++		Lab.scale = Double.parseDouble(o.getOrDefault("eval-scale", "1"));
++		if (evalName.equals("emp1"))
++			Lab.load(o.get("net"));
++		UciOut.noOutput = true;
++		TTUtil.setSizeMB(Integer.parseInt(o.getOrDefault("hash", "64")));
++		cb = ChessBoardInstances.get(0);
++		td = ThreadData.getInstance(0);
++		List<String> jobs = Files.readAllLines(Path.of(o.get("jobs"))).stream().filter(l -> !l.isBlank()).toList();
++		try (PrintWriter out = new PrintWriter(new BufferedWriter(new FileWriter(o.get("out"))))) {
++			for (String line : jobs) {
++				String[] f = line.split("\t");
++				if (a[0].equals("static")) {
++					prepare(f[1]);
++					out.println("{\"id\":\"" + f[0] + "\",\"eval\":\"" + evalName + "\",\"value\":" + (Lab.emp ? Lab.rawEmp(cb) : EvalUtil.getScore(cb, td))
++							+ ",\"in_check\":" + (cb.checkingPieces != 0) + "}");
++				} else if (a[0].equals("growth")) {
++					long max = Long.parseLong(o.getOrDefault("max-moves", "3000000000000"));
++					search(f[0], f[1], Integer.parseInt(o.get("max-depth")), max, 0, out);
++				} else {
++					for (String b : o.get("budgets").split(","))
++						search(f[0], f[1], 63, 0, Long.parseLong(b), out);
++				}
++				out.flush();
++			}
++		}
++		System.exit(0);
++	}
++
++	static void prepare(String fen) {
++		ChessBoardUtil.setFen(fen, cb);
++		TTUtil.halfMoveCounter = cb.moveCounter;
++		TTUtil.init(false);
++		TTUtil.clearValues();
++		td.clearCaches();
++		td.clearHistoryHeuristics();
++		td.clearMoveMemory();
++		Statistics.reset();
++		TimeUtil.reset();
++	}
++
++	static void search(String id, String fen, int maxDepth, long maxMoves, long budget, PrintWriter out) {
++		prepare(fen);
++		TimeUtil.start();
++		MainEngine.maxDepth = maxDepth;
++		Lab.reset();
++		Lab.limit = budget > 0 ? budget : 3 * maxMoves;
++		int[] done = new int[2];
++		long t0 = System.nanoTime();
++		Lab.listener = (depth, score) -> {
++			done[0] = depth;
++			done[1] = score;
++			if (budget == 0) {
++				out.println(row(id, "growth", 0, depth, score, System.nanoTime() - t0));
++				if (Lab.moves() >= maxMoves)
++					NegamaxUtil.isRunning = false;
++			}
++		};
++		SearchUtil.start(cb);
++		if (budget > 0)
++			out.println(row(id, "budget", budget, done[0], done[1], System.nanoTime() - t0));
++	}
++
++	static String row(String id, String mode, long budget, int depth, int score, long ns) {
++		return "{\"id\":\"" + id + "\",\"engine\":\"c22k\",\"eval\":\"" + evalName + "\",\"mode\":\"" + mode + "\"" + (budget > 0 ? ",\"budget\":" + budget : "")
++				+ ",\"depth\":" + depth + ",\"score\":" + score + ",\"mate\":" + (Math.abs(score) >= 30000) + ",\"move\":\"" + new MoveWrapper(td.getBestMove())
++				+ "\",\"ns\":" + ns + "," + Lab.json() + "}";
++	}
++}
+--- nl/s22k/chess/Lab.java
++++ nl/s22k/chess/Lab.java
+@@ -0,0 +1,174 @@
++package nl.s22k.chess;
++
++import java.io.BufferedInputStream;
++import java.io.DataInputStream;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.Arrays;
++
++/** Counters and evaluator swap of the search study (SPEC.md). One thread. Never read by the search except the limit. */
++public final class Lab {
++	public static final int NULL = 0, LMR = 1, LMR_RE = 2, PVS_RE = 3, PVS_RE_ZW = 4, KINDS = 5;
++
++	public static final int[] open = new int[KINDS];
++	public static final long[] start = new long[KINDS], in = new long[KINDS], n = new long[KINDS];
++	public static long mkMain, mkQs, callsMain, callsQs, evals, evalsKnown, ttProbe, ttHit, ttCut, qsProbe, qsHit, qsCut;
++	public static long xRfp, xRazor, xNull, nullCut, nullFail, lmrPlies, passes, passFails, aspFail;
++	public static long nCut, nCut1, nAll, allChildren, nPv, waste, extPlies;
++	public static final long[] loopD = new long[25], childD = new long[25];
++
++	/** The search stops as if its time were up once this many moves have been made. */
++	public static long limit = Long.MAX_VALUE;
++
++	public interface Iteration {
++		void completed(int depth, int score);
++	}
++
++	public static Iteration listener;
++
++	public static void reset() {
++		Arrays.fill(open, 0);
++		for (long[] a : new long[][] { start, in, n, loopD, childD })
++			Arrays.fill(a, 0);
++		mkMain = mkQs = callsMain = callsQs = evals = evalsKnown = ttProbe = ttHit = ttCut = qsProbe = qsHit = qsCut = 0;
++		xRfp = xRazor = xNull = nullCut = nullFail = lmrPlies = passes = passFails = aspFail = 0;
++		nCut = nCut1 = nAll = allChildren = nPv = waste = extPlies = 0;
++	}
++
++	public static long moves() {
++		return mkMain + mkQs;
++	}
++
++	public static void enter(int k) {
++		n[k]++;
++		if (open[k]++ == 0)
++			start[k] = moves();
++	}
++
++	public static void leave(int k) {
++		if (--open[k] == 0)
++			in[k] += moves() - start[k];
++	}
++
++	public static void leaveNull(boolean cut) {
++		if (--open[NULL] == 0) {
++			long d = moves() - start[NULL];
++			if (cut)
++				nullCut += d;
++			else
++				nullFail += d;
++		}
++	}
++
++	public static void loopEnd(int depth, boolean pv, boolean cut, int made, long loopStart, long lastStart, long waste0, long wasteLast) {
++		if (made == 0)
++			return;
++		if (pv)
++			nPv++;
++		if (cut) {
++			nCut++;
++			if (made == 1)
++				nCut1++;
++			else
++				waste = waste0 + (lastStart - loopStart) + (waste - wasteLast);
++		} else if (!pv) {
++			int d = Math.min(24, Math.max(0, depth));
++			nAll++;
++			allChildren += made;
++			loopD[d]++;
++			childD[d] += made;
++		}
++	}
++
++	public static String json() {
++		return "\"moves\":" + moves() + ",\"mk_main\":" + mkMain + ",\"mk_sing\":0,\"mk_pc\":0,\"mk_qs\":" + mkQs + ",\"calls_main\":" + callsMain
++				+ ",\"calls_qs\":" + callsQs + ",\"evals\":" + evals + ",\"evals_known\":" + evalsKnown + ",\"tt_probe\":" + ttProbe + ",\"tt_hit\":" + ttHit
++				+ ",\"tt_cut\":" + ttCut + ",\"tt_qs_probe\":" + qsProbe + ",\"tt_qs_hit\":" + qsHit + ",\"tt_qs_cut\":" + qsCut + ",\"x_rfp\":" + xRfp
++				+ ",\"x_razor\":" + xRazor + ",\"x_null\":" + xNull + ",\"x_pc\":0,\"x_mc\":0,\"in_null_cut\":" + nullCut + ",\"in_null_fail\":" + nullFail
++				+ ",\"in_sing\":0,\"in_pc\":0,\"in_lmr\":" + in[LMR] + ",\"in_lmr_re\":" + in[LMR_RE] + ",\"in_pvs_re\":" + in[PVS_RE]
++				+ ",\"in_pvs_re_zw\":" + in[PVS_RE_ZW] + ",\"in_asp_fail\":" + aspFail + ",\"n_null\":" + n[NULL] + ",\"n_sing\":0,\"n_sing_yes\":0,\"n_pc\":0"
++				+ ",\"n_lmr\":" + n[LMR] + ",\"lmr_plies\":" + lmrPlies + ",\"n_lmr_re\":" + n[LMR_RE] + ",\"n_pvs_re\":" + n[PVS_RE] + ",\"n_pvs_re_zw\":"
++				+ n[PVS_RE_ZW] + ",\"n_pass\":" + passes + ",\"n_pass_fail\":" + passFails + ",\"n_cut\":" + nCut + ",\"n_cut1\":" + nCut1 + ",\"n_all\":" + nAll
++				+ ",\"all_children\":" + allChildren + ",\"n_pv\":" + nPv + ",\"ord_waste\":" + waste + ",\"ext_plies\":" + extPlies + ",\"ext_neg\":0,\"loop_d\":"
++				+ Arrays.toString(loopD).replace(" ", "") + ",\"child_d\":" + Arrays.toString(childD).replace(" ", "");
++	}
++
++	// Empyrean I inside chess22k: (768 -> 256) x 2 -> 1, clipped ReLU, format version 1
++
++	public static boolean emp;
++	public static double scale = 1;
++	private static final int W = 256;
++	private static final short[][] ft = new short[768][W];
++	private static final short[] bias = new short[W], out = new short[2 * W];
++	private static int outBias, qa, qb, outScale;
++	private static final short[][] acc = new short[2][W];
++	private static final long[][] last = new long[2][7];
++
++	public static void load(String path) throws Exception {
++		try (DataInputStream d = new DataInputStream(new BufferedInputStream(Files.newInputStream(Path.of(path))))) {
++			if (d.readInt() != 0x564E5545 || d.readInt() != 1 || d.readInt() != 1 || d.readInt() != 1 || d.readInt() != W)
++				throw new IllegalArgumentException("not the expected network");
++			d.readInt();
++			qa = d.readInt();
++			qb = d.readInt();
++			outScale = d.readInt();
++			d.readUTF();
++			d.readUTF();
++			d.readLong();
++			for (short[] row : ft)
++				for (int i = 0; i < W; i++)
++					row[i] = d.readShort();
++			for (int i = 0; i < W; i++)
++				bias[i] = d.readShort();
++			for (int i = 0; i < 2 * W; i++)
++				out[i] = d.readShort();
++			outBias = d.readInt();
++			if (d.read() != -1)
++				throw new IllegalArgumentException("trailing bytes");
++		}
++		System.arraycopy(bias, 0, acc[0], 0, W);
++		System.arraycopy(bias, 0, acc[1], 0, W);
++		emp = true;
++	}
++
++	/** Side to move's view. The accumulators follow the piece sets from the position evaluated last. */
++	public static int rawEmp(ChessBoard cb) {
++		for (int col = 0; col < 2; col++)
++			for (int pt = 1; pt <= 6; pt++) {
++				long now = cb.pieces[col][pt];
++				for (long d = now ^ last[col][pt]; d != 0; d &= d - 1) {
++					int i = Long.numberOfTrailingZeros(d); // h1 = 0
++					int a1 = i ^ 7;
++					add(acc[0], ft[(col == 0 ? 0 : 384) + (pt - 1) * 64 + (a1 ^ 56)], (now >>> i & 1) != 0);
++					add(acc[1], ft[(col == 1 ? 0 : 384) + (pt - 1) * 64 + a1], (now >>> i & 1) != 0);
++				}
++				last[col][pt] = now;
++			}
++		int us = cb.colorToMove;
++		long sum = (long) dot(acc[us], 0) + dot(acc[us ^ 1], W) + outBias;
++		return (int) (sum * outScale / ((long) qa * qb));
++	}
++
++	public static int empScore(ChessBoard cb) {
++		return (int) Math.max(-20000, Math.min(20000, Math.round(rawEmp(cb) * scale)));
++	}
++
++	private static void add(short[] a, short[] w, boolean plus) {
++		if (plus)
++			for (int i = 0; i < W; i++)
++				a[i] += w[i];
++		else
++			for (int i = 0; i < W; i++)
++				a[i] -= w[i];
++	}
++
++	private static int dot(short[] a, int off) {
++		int s = 0;
++		for (int i = 0; i < W; i++)
++			s += Math.max(0, Math.min(qa, a[i])) * out[off + i];
++		return s;
++	}
++
++	private Lab() {
++	}
++}
+--- nl/s22k/chess/eval/EvalUtil.java
++++ nl/s22k/chess/eval/EvalUtil.java
+@@ -14,6 +14,7 @@
+ import nl.s22k.chess.ChessBoard;
+ import nl.s22k.chess.ChessBoardTestUtil;
+ import nl.s22k.chess.ChessConstants;
++import nl.s22k.chess.Lab;
+ import nl.s22k.chess.Statistics;
+ import nl.s22k.chess.engine.EngineConstants;
+ import nl.s22k.chess.move.MagicUtil;
+@@ -33,12 +34,19 @@
+ 			Statistics.evalNodes++;
+ 		}
+ 
+-		if (EngineConstants.ENABLE_EVAL_CACHE && !EngineConstants.TEST_EVAL_CACHES) {
++		if (!Lab.emp && EngineConstants.ENABLE_EVAL_CACHE && !EngineConstants.TEST_EVAL_CACHES) {
+ 			final int score = EvalCacheUtil.getScore(cb.zobristKey, threadData.evalCache);
+ 			if (score != ChessConstants.CACHE_MISS) {
+ 				return score;
+ 			}
+ 		}
++		Lab.evals++;
++		if (nl.s22k.chess.search.TTUtil.getValue(cb.zobristKey) != 0) {
++			Lab.evalsKnown++;
++		}
++		if (Lab.emp) {
++			return Lab.empScore(cb);
++		}
+ 
+ 		return calculateScore(cb, threadData);
+ 	}
+--- nl/s22k/chess/search/NegamaxUtil.java
++++ nl/s22k/chess/search/NegamaxUtil.java
+@@ -3,6 +3,7 @@
+ import nl.s22k.chess.Assert;
+ import nl.s22k.chess.ChessBoard;
+ import nl.s22k.chess.ChessConstants;
++import nl.s22k.chess.Lab;
+ import nl.s22k.chess.Statistics;
+ import nl.s22k.chess.Util;
+ import nl.s22k.chess.engine.EngineConstants;
+@@ -41,6 +42,9 @@
+ 	public static int calculateBestMove(final ChessBoard cb, final ThreadData threadData, final int ply, int depth, int alpha, int beta,
+ 			final int nullMoveCounter) {
+ 
++		if (Lab.moves() >= Lab.limit) {
++			isRunning = false;
++		}
+ 		if (!isRunning) {
+ 			return ChessConstants.SCORE_NOT_RUNNING;
+ 		}
+@@ -54,7 +58,9 @@
+ 		final int alphaOrig = alpha;
+ 
+ 		// get extensions
+-		depth += extensions(cb);
++		final int labExt = extensions(cb);
++		Lab.extPlies += labExt;
++		depth += labExt;
+ 
+ 		/* mate-distance pruning */
+ 		if (EngineConstants.ENABLE_MATE_DISTANCE_PRUNING) {
+@@ -73,20 +79,26 @@
+ 		/* transposition-table */
+ 		long ttValue = TTUtil.getValue(cb.zobristKey);
+ 		int score = TTUtil.getScore(ttValue, ply);
++		Lab.callsMain++;
++		Lab.ttProbe++;
+ 		if (ttValue != 0) {
++			Lab.ttHit++;
+ 			if (!EngineConstants.TEST_TT_VALUES) {
+ 
+ 				if (TTUtil.getDepth(ttValue) >= depth) {
+ 					switch (TTUtil.getFlag(ttValue)) {
+ 					case TTUtil.FLAG_EXACT:
++						Lab.ttCut++;
+ 						return score;
+ 					case TTUtil.FLAG_LOWER:
+ 						if (score >= beta) {
++							Lab.ttCut++;
+ 							return score;
+ 						}
+ 						break;
+ 					case TTUtil.FLAG_UPPER:
+ 						if (score <= alpha) {
++							Lab.ttCut++;
+ 							return score;
+ 						}
+ 					}
+@@ -117,6 +129,7 @@
+ 					if (Statistics.ENABLED) {
+ 						Statistics.staticNullMoved[depth]++;
+ 					}
++					Lab.xRfp++;
+ 					return eval;
+ 				}
+ 			}
+@@ -129,6 +142,7 @@
+ 						if (Statistics.ENABLED) {
+ 							Statistics.razored[depth]++;
+ 						}
++						Lab.xRazor++;
+ 						return score;
+ 					}
+ 				}
+@@ -140,10 +154,13 @@
+ 					cb.doNullMove();
+ 					// TODO less reduction if stm (other side) has only 1 major piece
+ 					final int reduction = depth / 4 + 3 + Math.min((eval - beta) / 80, 3);
++					Lab.enter(Lab.NULL);
+ 					score = depth - reduction <= 0 ? -QuiescenceUtil.calculateBestMove(cb, threadData, -beta, -beta + 1)
+ 							: -calculateBestMove(cb, threadData, ply + 1, depth - reduction, -beta, -beta + 1, nullMoveCounter + 1);
+ 					cb.undoNullMove();
++					Lab.leaveNull(score >= beta);
+ 					if (score >= beta) {
++						Lab.xNull++;
+ 						if (Statistics.ENABLED) {
+ 							Statistics.nullMoveHit++;
+ 						}
+@@ -164,6 +181,10 @@
+ 		int killer1Move = 0;
+ 		int killer2Move = 0;
+ 		int movesPerformed = 0;
++		final long labLoopStart = Lab.moves();
++		final long labWaste0 = Lab.waste;
++		long labLastStart = labLoopStart;
++		long labWasteLast = labWaste0;
+ 
+ 		threadData.startPly();
+ 		int phase = PHASE_TT;
+@@ -262,6 +283,9 @@
+ 					}
+ 				}
+ 
++				labLastStart = Lab.moves();
++				labWasteLast = Lab.waste;
++				Lab.mkMain++;
+ 				cb.doMove(move);
+ 				movesPerformed++;
+ 
+@@ -289,17 +313,33 @@
+ 
+ 					/* LMR */
+ 					if (EngineConstants.ENABLE_LMR && reduction != 1) {
++						Lab.enter(Lab.LMR);
++						Lab.lmrPlies += reduction - 1;
+ 						score = -calculateBestMove(cb, threadData, ply + 1, depth - reduction, -alpha - 1, -alpha, 0);
++						Lab.leave(Lab.LMR);
+ 					}
+ 
+ 					/* PVS */
+ 					if (EngineConstants.ENABLE_PVS && score > alpha && movesPerformed > 1) {
++						if (reduction != 1) {
++							Lab.enter(Lab.LMR_RE);
++						}
+ 						score = -calculateBestMove(cb, threadData, ply + 1, depth - 1, -alpha - 1, -alpha, 0);
++						if (reduction != 1) {
++							Lab.leave(Lab.LMR_RE);
++						}
+ 					}
+ 
+ 					/* normal bounds */
+ 					if (score > alpha) {
++						final int labKind = isPv ? Lab.PVS_RE : Lab.PVS_RE_ZW;
++						if (movesPerformed > 1) {
++							Lab.enter(labKind);
++						}
+ 						score = -calculateBestMove(cb, threadData, ply + 1, depth - 1, -beta, -alpha, 0);
++						if (movesPerformed > 1) {
++							Lab.leave(labKind);
++						}
+ 					}
+ 				}
+ 				cb.undoMove(move);
+@@ -338,6 +378,9 @@
+ 			phase++;
+ 		}
+ 		threadData.endPly();
++		if (ply > 0 && isRunning) {
++			Lab.loopEnd(depth, isPv, alpha >= beta, movesPerformed, labLoopStart, labLastStart, labWaste0, labWasteLast);
++		}
+ 
+ 		/* checkmate or stalemate */
+ 		if (movesPerformed == 0) {
+--- nl/s22k/chess/search/QuiescenceUtil.java
++++ nl/s22k/chess/search/QuiescenceUtil.java
+@@ -1,6 +1,7 @@
+ package nl.s22k.chess.search;
+ 
+ import nl.s22k.chess.ChessBoard;
++import nl.s22k.chess.Lab;
+ import nl.s22k.chess.Statistics;
+ import nl.s22k.chess.engine.EngineConstants;
+ import nl.s22k.chess.eval.EvalConstants;
+@@ -23,18 +24,24 @@
+ 		/* transposition-table */
+ 		long ttValue = TTUtil.getValue(cb.zobristKey);
+ 		int score = TTUtil.getScore(ttValue, 64);
++		Lab.callsQs++;
++		Lab.qsProbe++;
+ 		if (ttValue != 0) {
++			Lab.qsHit++;
+ 			if (!EngineConstants.TEST_TT_VALUES) {
+ 				switch (TTUtil.getFlag(ttValue)) {
+ 				case TTUtil.FLAG_EXACT:
++					Lab.qsCut++;
+ 					return score;
+ 				case TTUtil.FLAG_LOWER:
+ 					if (score >= beta) {
++						Lab.qsCut++;
+ 						return score;
+ 					}
+ 					break;
+ 				case TTUtil.FLAG_UPPER:
+ 					if (score <= alpha) {
++						Lab.qsCut++;
+ 						return score;
+ 					}
+ 				}
+@@ -87,6 +94,7 @@
+ 				continue;
+ 			}
+ 
++			Lab.mkQs++;
+ 			cb.doMove(move);
+ 			score = MaterialUtil.isDrawByMaterial(cb) ? EvalConstants.SCORE_DRAW : -calculateBestMove(cb, threadData, -beta, -alpha);
+ 			cb.undoMove(move);
+--- nl/s22k/chess/search/SearchThread.java
++++ nl/s22k/chess/search/SearchThread.java
+@@ -4,6 +4,7 @@
+ 
+ import nl.s22k.chess.ChessBoard;
+ import nl.s22k.chess.ChessBoardInstances;
++import nl.s22k.chess.Lab;
+ import nl.s22k.chess.Util;
+ import nl.s22k.chess.engine.EngineConstants;
+ import nl.s22k.chess.engine.ErrorLogger;
+@@ -70,7 +71,17 @@
+ 				}
+ 
+ 				// System.out.println("start " + threadNumber + " " + depth);
++				final long labPass = Lab.moves();
++				Lab.passes++;
+ 				score = NegamaxUtil.calculateBestMove(cb, threadData, 0, depth, alpha, beta, 0);
++				if (NegamaxUtil.isRunning) {
++					if (score <= alpha || score >= beta) {
++						Lab.passFails++;
++						Lab.aspFail += Lab.moves() - labPass;
++					} else if (Lab.listener != null) {
++						Lab.listener.completed(depth, score);
++					}
++				}
+ 				// System.out.println("done " + threadNumber + " " + depth);
+ 
+ 				UciOut.sendPlyInfo(threadData);
+--- nl/s22k/chess/search/ThreadData.java
++++ nl/s22k/chess/search/ThreadData.java
+@@ -112,6 +112,14 @@
+ 		Arrays.fill(materialCache, 0);
+ 	}
+ 
++	public void clearMoveMemory() {
++		Arrays.fill(KILLER_MOVE_1, 0);
++		Arrays.fill(KILLER_MOVE_2, 0);
++		for (int[][] byColor : COUNTER_MOVES)
++			for (int[] byPiece : byColor)
++				Arrays.fill(byPiece, 0);
++	}
++
+ 	public void clearHistoryHeuristics() {
+ 		Arrays.fill(HH_MOVES[WHITE], 1);
+ 		Arrays.fill(HH_MOVES[BLACK], 1);

@@ -1,0 +1,1137 @@
+--- src/Makefile
++++ src/Makefile
+@@ -81,7 +81,7 @@
+ 	search.cpp thread.cpp timeman.cpp tt.cpp uci.cpp ucioption.cpp tune.cpp syzygy/tbprobe.cpp \
+ 	nnue/nnue_accumulator.cpp nnue/nnue_misc.cpp nnue/network.cpp \
+ 	nnue/features/half_ka_v2_hm.cpp nnue/features/full_threats.cpp nnue/features/pp_3wide.cpp \
+-	engine.cpp score.cpp memory.cpp
++	engine.cpp score.cpp memory.cpp lab.cpp
+ 
+ OTHER_SRCS = universal/entry_x86.cpp universal/entry_arm64.cpp universal/entry_riscv64.cpp universal/nnue_embed.cpp
+ 
+--- src/engine.h
++++ src/engine.h
+@@ -117,6 +117,9 @@
+     std::string                          thread_allocation_information_as_string() const;
+     std::string                          thread_binding_information_as_string() const;
+ 
++    const Eval::NNUE::Network& lab_net() const { return *network; }
++    u64                        lab_nodes() const { return threads.nodes_searched(); }
++
+    private:
+     const std::filesystem::path binaryDirectory;
+ 
+--- src/lab.cpp
++++ src/lab.cpp
+@@ -0,0 +1,322 @@
++// See lab.h. Command line: stockfish lab growth|budget|static --jobs F --out O [options of SPEC.md]
++#include "lab.h"
++
++#include <chrono>
++#include <cmath>
++#include <cstdlib>
++#include <cstring>
++#include <fstream>
++#include <iostream>
++#include <map>
++#include <memory>
++#include <sstream>
++#include <vector>
++
++#include "bitboard.h"
++#include "engine.h"
++#include "evaluate.h"
++#include "nnue/network.h"
++#include "nnue/nnue_accumulator.h"
++#include "position.h"
++#include "search.h"
++
++namespace Stockfish::Lab {
++
++Counters c;
++bool     qtt, iir, probcut, nmpvex, caplmr, lmrgate, lmrctx, shallow, singplain, corr, ttadj, checkext, hist, qsel;
++double   cp  = 1;
++bool     emp = false;
++
++namespace {
++
++// Empyrean I: (768 -> 256) x 2 -> 1, clipped ReLU, format version 1, big endian (NnueNetwork.java)
++constexpr int W = 256;
++alignas(64) int16_t ft[768][W];
++alignas(64) int16_t ftBias[W];
++alignas(64) int16_t outW[2 * W];
++int32_t outBias;
++int     qa, qb, outScale;
++double  evalScale = 1;
++
++// The accumulators of the position evaluated last. The next one differs from it by a few pieces.
++alignas(64) int16_t acc[2][W];
++Bitboard lastBb[2][6];
++
++uint32_t be32(std::istream& in) {
++    unsigned char b[4];
++    in.read(reinterpret_cast<char*>(b), 4);
++    return uint32_t(b[0]) << 24 | uint32_t(b[1]) << 16 | uint32_t(b[2]) << 8 | b[3];
++}
++void be16(std::istream& in, int16_t* out, int n) {
++    for (int i = 0; i < n; ++i)
++    {
++        unsigned char b[2];
++        in.read(reinterpret_cast<char*>(b), 2);
++        out[i] = int16_t(uint16_t(b[0]) << 8 | b[1]);
++    }
++}
++
++bool load(const std::string& path) {
++    std::ifstream in(path, std::ios::binary);
++    char          magic[4];
++    in.read(magic, 4);
++    if (!in || std::memcmp(magic, "VNUE", 4) || be32(in) != 1 || be32(in) != 1 || be32(in) != 1 || be32(in) != W)
++        return false;
++    be32(in);
++    qa       = int(be32(in));
++    qb       = int(be32(in));
++    outScale = int(be32(in));
++    for (int i = 0; i < 2; ++i)
++    {
++        unsigned char l[2];
++        in.read(reinterpret_cast<char*>(l), 2);
++        in.ignore(l[0] << 8 | l[1]);
++    }
++    in.ignore(8);
++    be16(in, ft[0], 768 * W);
++    be16(in, ftBias, W);
++    be16(in, outW, 2 * W);
++    outBias = int32_t(be32(in));
++    bool ok = bool(in);
++    in.get();
++    std::memcpy(acc[0], ftBias, sizeof ftBias);
++    std::memcpy(acc[1], ftBias, sizeof ftBias);
++    std::memset(lastBb, 0, sizeof lastBb);
++    return ok && in.eof();
++}
++
++int64_t dot(const int16_t* a, const int16_t* w) {
++    int32_t s = 0;  // qa * sum(|w|) fits in an int for this network, checked in load_checked()
++    for (int i = 0; i < W; ++i)
++        s += int32_t(std::min<int16_t>(std::max<int16_t>(a[i], 0), int16_t(qa))) * w[i];
++    return s;
++}
++
++bool load_checked(const std::string& path) {
++    if (!load(path))
++        return false;
++    for (int h = 0; h < 2; ++h)
++    {
++        int64_t sum = 0;
++        for (int i = 0; i < W; ++i)
++            sum += std::abs(int(outW[h * W + i]));
++        if (sum * qa > INT32_MAX)
++            return false;
++    }
++    return true;
++}
++
++int raw_emp(const Position& pos) {
++    for (int col = 0; col < 2; ++col)
++        for (int pt = 0; pt < 6; ++pt)
++        {
++            Bitboard now = pos.pieces(Color(col), PieceType(pt + 1));
++            for (Bitboard d = now ^ lastBb[col][pt]; d; d &= d - 1)
++            {
++                int  sq  = __builtin_ctzll(d);  // a1 = 0
++                bool add = now >> sq & 1;
++                // White's view uses Vex's squares (a8 = 0), which is sq ^ 56. Black's view mirrors them back.
++                const int16_t* w = ft[(col == 0 ? 0 : 384) + pt * 64 + (sq ^ 56)];
++                const int16_t* b = ft[(col == 1 ? 0 : 384) + pt * 64 + sq];
++                if (add)
++                    for (int i = 0; i < W; ++i)
++                        acc[0][i] += w[i], acc[1][i] += b[i];
++                else
++                    for (int i = 0; i < W; ++i)
++                        acc[0][i] -= w[i], acc[1][i] -= b[i];
++            }
++            lastBb[col][pt] = now;
++        }
++    int     us  = pos.side_to_move() == WHITE ? 0 : 1;
++    int64_t sum = dot(acc[us], outW) + dot(acc[us ^ 1], outW + W) + outBias;
++    return int(sum * outScale / (int64_t(qa) * qb));
++}
++
++struct Job {
++    std::string id, fen;
++};
++
++std::string   mode, evalName = "own", curId;
++uint64_t      curBudget, maxMoves;
++std::ofstream out;
++std::chrono::steady_clock::time_point t0;
++
++std::string arr(const uint64_t* a) {
++    std::string s = "[";
++    for (int i = 0; i < 25; ++i)
++        s += (i ? "," : "") + std::to_string(a[i]);
++    return s + "]";
++}
++
++void row(int depth, int score, const std::string& move, uint64_t nodes) {
++    auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - t0).count();
++    if (c.mkMain + c.mkSing + c.mkPc + c.mkQs != nodes)
++    {
++        std::cerr << "moves do not add up in " << curId << std::endl;
++        std::exit(1);
++    }
++    out << "{\"id\":\"" << curId << "\",\"engine\":\"sf19\",\"eval\":\"" << evalName << "\",\"mode\":\"" << mode << "\"";
++    if (curBudget)
++        out << ",\"budget\":" << curBudget;
++    out << ",\"depth\":" << depth << ",\"score\":" << score
++        << ",\"mate\":" << (std::abs(score) >= VALUE_MATE_IN_MAX_PLY ? "true" : "false") << ",\"move\":\"" << move
++        << "\",\"ns\":" << ns << ",\"moves\":" << nodes << ",\"mk_main\":" << c.mkMain << ",\"mk_sing\":" << c.mkSing
++        << ",\"mk_pc\":" << c.mkPc << ",\"mk_qs\":" << c.mkQs << ",\"calls_main\":" << c.callsMain
++        << ",\"calls_qs\":" << c.callsQs << ",\"evals\":" << c.evals << ",\"evals_known\":" << c.evalsKnown
++        << ",\"tt_probe\":" << c.ttProbe << ",\"tt_hit\":" << c.ttHit << ",\"tt_cut\":" << c.ttCut
++        << ",\"tt_qs_probe\":" << c.qsProbe << ",\"tt_qs_hit\":" << c.qsHit << ",\"tt_qs_cut\":" << c.qsCut
++        << ",\"x_rfp\":" << c.xRfp << ",\"x_razor\":" << c.xRazor << ",\"x_null\":" << c.xNull << ",\"x_pc\":" << c.xPc
++        << ",\"x_mc\":" << c.xMc << ",\"in_null_cut\":" << c.nullCut << ",\"in_null_fail\":" << c.nullFail
++        << ",\"in_sing\":" << c.in[SING] << ",\"in_pc\":" << c.in[PC] << ",\"in_lmr\":" << c.in[LMR]
++        << ",\"in_lmr_re\":" << c.in[LMR_RE] << ",\"in_pvs_re\":" << c.in[PVS_RE] << ",\"in_asp_fail\":" << c.aspFail
++        << ",\"n_null\":" << c.n[NUL] << ",\"n_sing\":" << c.n[SING] << ",\"n_sing_yes\":" << c.singYes
++        << ",\"n_pc\":" << c.n[PC] << ",\"n_lmr\":" << c.n[LMR] << ",\"lmr_plies\":" << c.lmrPlies
++        << ",\"n_lmr_re\":" << c.n[LMR_RE] << ",\"n_pvs_re\":" << c.n[PVS_RE] << ",\"n_pass\":" << c.passes
++        << ",\"n_pass_fail\":" << c.passFails << ",\"n_cut\":" << c.nCut << ",\"n_cut1\":" << c.nCut1
++        << ",\"n_all\":" << c.nAll << ",\"all_children\":" << c.allChildren << ",\"n_pv\":" << c.nPv
++        << ",\"ord_waste\":" << c.waste << ",\"ext_plies\":" << c.extPlies << ",\"ext_neg\":" << c.extNeg
++        << ",\"loop_d\":" << arr(c.loopD) << ",\"child_d\":" << arr(c.childD) << "}\n";
++}
++
++int   lastDepth;
++Value lastScore;
++
++}  // namespace
++
++Value emp_eval(const Position& pos) {
++    long v = std::lround(raw_emp(pos) * evalScale);
++    return Value(std::clamp<long>(v, VALUE_TB_LOSS_IN_MAX_PLY + 1, VALUE_TB_WIN_IN_MAX_PLY - 1));
++}
++
++int vex_reduction(int depth, int moveNumber, bool improving) {
++    int r = std::max(1, int(1.0 + std::log(double(std::max(depth, 1))) * std::log(double(moveNumber)) / 1.70));
++    return improving ? r : r + 1;
++}
++
++bool iteration(int depth, Value score, const std::string& move, uint64_t nodes) {
++    lastDepth = depth;
++    lastScore = score;
++    if (mode != "growth")
++        return false;
++    row(depth, score, move, nodes);
++    return nodes >= maxMoves;
++}
++
++int run(int argc, char* argv[]) {
++    std::map<std::string, std::string> o;
++    mode = argv[2];
++    for (int i = 3; i + 1 < argc; i += 2)
++        o[argv[i] + 2] = argv[i + 1];
++    if (o.count("eval"))
++        evalName = o["eval"];
++    if (o.count("eval-scale"))
++        evalScale = std::stod(o["eval-scale"]);
++    if (o.count("cp"))
++        cp = std::stod(o["cp"]);
++    if (evalName == "emp1")
++    {
++        emp = true;
++        if (!load_checked(o["net"]))
++        {
++            std::cerr << "cannot load the network" << std::endl;
++            return 1;
++        }
++    }
++    std::map<std::string, bool*> kos{{"qtt", &qtt},         {"iir", &iir},         {"probcut", &probcut},
++                                     {"nmpvex", &nmpvex},   {"caplmr", &caplmr},   {"lmrgate", &lmrgate},
++                                     {"lmrctx", &lmrctx},   {"shallow", &shallow}, {"singplain", &singplain},
++                                     {"corr", &corr},       {"ttadj", &ttadj},     {"checkext", &checkext},
++                                     {"hist", &hist},       {"qsel", &qsel}};
++    std::stringstream list(o["ko"]);
++    for (std::string k; std::getline(list, k, ',');)
++    {
++        if (k == "all")
++            for (auto& e : kos)
++                *e.second = true;
++        else if (kos.count(k))
++            *kos[k] = true;
++        else
++        {
++            std::cerr << "unknown knock-out " << k << std::endl;
++            return 1;
++        }
++    }
++
++    std::vector<Job> jobs;
++    std::ifstream    in(o["jobs"]);
++    for (std::string line; std::getline(in, line);)
++        if (auto t = line.find('\t'); t != std::string::npos)
++            jobs.push_back({line.substr(0, t), line.substr(t + 1)});
++    out.open(o["out"]);
++
++    Engine      engine(std::nullopt);
++    std::string best;
++    engine.set_on_update_no_moves([](const auto&) {});
++    engine.set_on_update_full([](const auto&) {});
++    engine.set_on_iter([](const auto&) {});
++    engine.set_on_bestmove([&](std::string_view m, std::string_view) { best = m; });
++    engine.set_on_start([] {});
++    engine.set_on_verify_network([](std::string_view) {});
++    std::istringstream hash("name Hash value " + (o.count("hash") ? o["hash"] : std::string("64")));
++    engine.get_options().setoption(hash);
++
++    if (mode == "static")
++    {
++        auto accumulators = std::make_unique<Eval::NNUE::AccumulatorStack>();
++        auto caches       = std::make_unique<Eval::NNUE::AccumulatorCaches>(engine.lab_net());
++        for (auto& j : jobs)
++        {
++            Position  pos;
++            StateInfo st;
++            pos.set(j.fen, false, &st);
++            accumulators->reset();
++            out << "{\"id\":\"" << j.id << "\",\"eval\":\"" << evalName << "\",\"value\":";
++            if (emp)
++                out << (evalScale == 1 ? raw_emp(pos) : emp_eval(pos));
++            else if (pos.checkers())
++                out << "null";
++            else
++                out << Eval::evaluate(engine.lab_net(), pos, *accumulators, *caches, 0);
++            out << ",\"in_check\":" << (pos.checkers() ? "true" : "false") << "}\n";
++        }
++        return 0;
++    }
++
++    std::vector<uint64_t> budgets;
++    std::stringstream     bs(o["budgets"]);
++    for (std::string b; std::getline(bs, b, ',');)
++        budgets.push_back(std::stoull(b));
++    if (mode == "growth")
++        budgets.assign(1, 0);
++    maxMoves = o.count("max-moves") ? std::stoull(o["max-moves"]) : UINT64_MAX / 4;
++
++    for (auto& j : jobs)
++        for (uint64_t b : budgets)
++        {
++            engine.search_clear();
++            if (engine.set_position(j.fen, {}))
++            {
++                std::cerr << "bad position " << j.id << std::endl;
++                return 1;
++            }
++            c         = {};
++            curId     = j.id;
++            curBudget = b;
++            lastDepth = 0;
++            lastScore = 0;
++            Search::LimitsType limits;
++            limits.startTime = now();
++            if (mode == "growth")
++                limits.depth = std::stoi(o["max-depth"]);
++            limits.nodes = mode == "growth" ? 3 * maxMoves : b;
++            t0           = std::chrono::steady_clock::now();
++            engine.go(limits);
++            engine.wait_for_search_finished();
++            if (mode == "budget")
++                row(lastDepth, lastScore, best, engine.lab_nodes());
++            out.flush();
++        }
++    return 0;
++}
++
++}  // namespace Stockfish::Lab
+--- src/lab.h
++++ src/lab.h
+@@ -0,0 +1,100 @@
++// Counters, evaluator swap and knock-outs of the search study (SPEC.md). One thread only.
++#ifndef LAB_H_INCLUDED
++#define LAB_H_INCLUDED
++
++#include <cstdint>
++#include <string>
++
++#include "types.h"
++
++namespace Stockfish {
++class Position;
++
++namespace Lab {
++
++enum Kind {
++    NUL,
++    SING,
++    PC,
++    LMR,
++    LMR_RE,
++    PVS_RE,
++    KINDS
++};
++
++struct Counters {
++    uint64_t mkMain, mkSing, mkPc, mkQs;
++    uint64_t callsMain, callsQs, evals, evalsKnown;
++    uint64_t ttProbe, ttHit, ttCut, qsProbe, qsHit, qsCut;
++    uint64_t xRfp, xRazor, xNull, xPc, xMc;
++    uint64_t open[KINDS], start[KINDS], in[KINDS], n[KINDS];
++    uint64_t nullCut, nullFail, singYes, lmrPlies, passes, passFails, aspFail;
++    uint64_t nCut, nCut1, nAll, allChildren, nPv, waste, extPlies, extNeg;
++    uint64_t loopD[25], childD[25];
++};
++
++extern Counters c;
++
++// Knock-outs, all off by default
++extern bool qtt, iir, probcut, nmpvex, caplmr, lmrgate, lmrctx, shallow, singplain, corr, ttadj, checkext, hist, qsel;
++extern double cp;  // Stockfish units per Vex centipawn, for the margins of Vex's rules
++
++// Evaluator swap
++extern bool emp;
++Value       emp_eval(const Position& pos);
++
++inline void enter(Kind k, uint64_t nodes) {
++    c.n[k]++;
++    if (c.open[k]++ == 0)
++        c.start[k] = nodes;
++}
++inline void leave(Kind k, uint64_t nodes) {
++    if (--c.open[k] == 0)
++        c.in[k] += nodes - c.start[k];
++}
++inline void leave_null(uint64_t nodes, bool cut) {
++    if (--c.open[NUL] == 0)
++        (cut ? c.nullCut : c.nullFail) += nodes - c.start[NUL];
++}
++inline void loop_end(int      depth,
++                     bool     pv,
++                     bool     cut,
++                     int      made,
++                     uint64_t loopStart,
++                     uint64_t lastStart,
++                     uint64_t waste0,
++                     uint64_t wasteLast) {
++    if (!made)
++        return;
++    if (pv)
++        c.nPv++;
++    if (cut)
++    {
++        c.nCut++;
++        if (made == 1)
++            c.nCut1++;
++        else
++            c.waste = waste0 + (lastStart - loopStart) + (c.waste - wasteLast);
++    }
++    else if (!pv)
++    {
++        int d = depth < 0 ? 0 : depth > 24 ? 24 : depth;
++        c.nAll++;
++        c.allChildren += made;
++        c.loopD[d]++;
++        c.childD[d] += made;
++    }
++}
++
++// Vex's late move reduction (Searcher.lateMoveReduction, divisor 1.70), one based move number
++int vex_reduction(int depth, int moveNumber, bool improving);
++
++// Called after every completed iteration. True: stop the search.
++bool iteration(int depth, Value score, const std::string& move, uint64_t nodes);
++
++int run(int argc, char* argv[]);
++
++}  // namespace Lab
++}  // namespace Stockfish
++
++#endif
+--- src/main.cpp
++++ src/main.cpp
+@@ -21,6 +21,7 @@
+ #include <utility>
+ 
+ #include "attacks.h"
++#include "lab.h"
+ #include "misc.h"
+ #include "position.h"
+ #include "tune.h"
+@@ -42,6 +43,9 @@
+     Attacks::init();
+     Position::init();
+ 
++    if (argc > 2 && std::string(argv[1]) == "lab")
++        return Lab::run(argc, argv);
++
+     auto cli = CommandLine(argc, argv);
+     auto uci = std::make_unique<UCIEngine>(std::move(cli));
+ 
+--- src/movepick.cpp
++++ src/movepick.cpp
+@@ -23,6 +23,7 @@
+ #include <utility>
+ 
+ #include "bitboard.h"
++#include "lab.h"
+ #include "misc.h"
+ #include "position.h"
+ 
+@@ -222,19 +223,22 @@
+         const Piece     capturedPiece = pos.piece_on(to);
+ 
+         if constexpr (Type == CAPTURES)
+-            m.value = (*captureHistory)[pc][to][type_of(capturedPiece)]
++            m.value = (Lab::hist ? 0 : int((*captureHistory)[pc][to][type_of(capturedPiece)]))
+                     + 7 * int(PieceValue[capturedPiece]);
+ 
+         else if constexpr (Type == QUIETS)
+         {
+             // histories
+             m.value = 2 * (*mainHistory)[us][m.raw()];
+-            m.value += 2 * sharedHistory->pawn_entry(pos)[pc][to];
+             m.value += (*continuationHistory[0])[pc][to];
+             m.value += (*continuationHistory[1])[pc][to];
+-            m.value += (*continuationHistory[2])[pc][to];
+-            m.value += (*continuationHistory[3])[pc][to];
+-            m.value += (*continuationHistory[5])[pc][to];
++            if (!Lab::hist)
++            {
++                m.value += 2 * sharedHistory->pawn_entry(pos)[pc][to];
++                m.value += (*continuationHistory[2])[pc][to];
++                m.value += (*continuationHistory[3])[pc][to];
++                m.value += (*continuationHistory[5])[pc][to];
++            }
+ 
+             // bonus for checks
+             m.value += ((pos.check_squares(pt) & to) && pos.see_ge(m, -75)) * 16384;
+@@ -245,7 +249,7 @@
+             m.value += PieceValue[pt] * v;
+ 
+ 
+-            if (ply < LOW_PLY_HISTORY_SIZE)
++            if (ply < LOW_PLY_HISTORY_SIZE && !Lab::hist)
+                 m.value += 8 * (*lowPlyHistory)[ply][m.raw()] / (1 + ply);
+         }
+ 
+--- src/search.cpp
++++ src/search.cpp
+@@ -36,6 +36,7 @@
+ #include "bitboard.h"
+ #include "evaluate.h"
+ #include "history.h"
++#include "lab.h"
+ #include "misc.h"
+ #include "movegen.h"
+ #include "movepick.h"
+@@ -392,7 +393,14 @@
+                 Depth adjustedDepth =
+                   std::max(1, rootDepth - failedHighCnt - 3 * (searchAgainCounter + 1) / 4);
+                 rootDelta = beta - alpha;
++                const u64 labPass = nodes;
++                Lab::c.passes++;
+                 bestValue = search<Root>(rootPos, ss, alpha, beta, adjustedDepth, false);
++                if (!threads.stop && (bestValue <= alpha || bestValue >= beta))
++                {
++                    Lab::c.passFails++;
++                    Lab::c.aspFail += nodes - labPass;
++                }
+ 
+                 // Bring the best move to the front. It is critical that sorting
+                 // is done with a stable algorithm because all the values but the
+@@ -518,6 +526,9 @@
+                 lastBestMovePV    = rootMoves[0].pv;
+                 lastBestMoveScore = rootMoves[0].score;
+             }
++            if (Lab::iteration(rootDepth, rootMoves[0].score,
++                               UCIEngine::move(rootMoves[0].pv[0], false), nodes))
++                threads.stop = true;
+         }
+ 
+         const bool abortedLossSearch = threads.stop && !pvIdx && rootMoves[0].is_exact_loss();
+@@ -726,10 +737,24 @@
+     const bool     allNode  = !(PvNode || cutNode);
+     const bool     seekMate = rootDepth >= 16 && std::abs(rootMoves[pvIdx].score) >= 2000;
+ 
++    if (Lab::checkext && !ss->excludedMove)
++    {
++        ss->labExt = rootNode ? 0 : (ss - 1)->labExt;
++        if (!rootNode && pos.checkers() && rootDepth > 1
++            && ss->labExt < std::min(16, int(rootDepth) / 2))
++        {
++            depth = std::max(int(depth), 0) + 1;
++            ss->labExt++;
++            Lab::c.extPlies++;
++        }
++    }
++
+     // Dive into quiescence search when the depth reaches zero
+     if (depth <= 0)
+         return qsearch<PvNode ? PV : NonPV>(pos, ss, alpha, beta);
+ 
++    Lab::c.callsMain++;
++
+     // Limit the depth if extensions made it too large
+     depth = std::min(depth, MAX_PLY - 1);
+ 
+@@ -809,13 +834,15 @@
+     ss->statScore       = 0;
+     (ss + 2)->cutoffCnt = 0;
+ 
+-    const auto correctionValue = correction_value(*this, pos, ss);
++    const int correctionValue = Lab::corr ? 0 : correction_value(*this, pos, ss);
+ 
+     // Step 4. Transposition table lookup
+     excludedMove                   = ss->excludedMove;
+     posKey                         = pos.key();
+     auto [ttHit, ttData, ttWriter] = tt.probe(posKey);
+ 
++    Lab::c.ttProbe++;
++    Lab::c.ttHit += ttHit;
+     ss->ttHit    = ttHit;
+     ttData.move  = rootNode ? rootMoves[pvIdx].pv[0] : ttHit ? ttData.move : Move::none();
+     ttData.value = ttHit ? value_from_tt(ttData.value, ss->ply, pos.rule50_count()) : VALUE_NONE;
+@@ -835,12 +862,15 @@
+         // Never assume anything about values stored in TT
+         unadjustedStaticEval = ttData.eval;
+         if (!is_valid(unadjustedStaticEval))
++        {
+             unadjustedStaticEval = evaluate(pos);
++            Lab::c.evalsKnown++;
++        }
+ 
+         ss->staticEval = eval = to_corrected_static_eval(unadjustedStaticEval, correctionValue);
+ 
+         // ttValue can be used as a better position evaluation
+-        if (is_valid(ttData.value)
++        if (!Lab::ttadj && is_valid(ttData.value)
+             && (ttData.bound & (ttData.value > eval ? BOUND_LOWER : BOUND_UPPER)))
+             eval = ttData.value;
+     }
+@@ -864,10 +894,11 @@
+     opponentWorsening = ss->staticEval > -(ss - 1)->staticEval;
+ 
+     // Hindsight adjustment of reductions based on static evaluation difference
+-    if (priorReduction >= 3 && !opponentWorsening)
+-        depth++;
+-    if (priorReduction >= 2 && depth >= 2 && ss->staticEval + (ss - 1)->staticEval > 166)
+-        depth--;
++    if (!Lab::ttadj && priorReduction >= 3 && !opponentWorsening)
++        depth++, Lab::c.extPlies++;
++    if (!Lab::ttadj && priorReduction >= 2 && depth >= 2
++        && ss->staticEval + (ss - 1)->staticEval > 166)
++        depth--, Lab::c.extNeg++;
+ 
+     // Step 6. At non-PV nodes we check for an early TT cutoff. Note that we
+     //         always check the validity of the TT value because of access races.
+@@ -902,13 +933,13 @@
+ 
+                 // Check that the ttValue after the tt move would also trigger a cutoff
+                 if (!is_valid(ttDataNext.value))
+-                    return ttData.value;
++                    return Lab::c.ttCut++, ttData.value;
+ 
+                 if ((ttData.value >= beta) == (-ttDataNext.value >= beta))
+-                    return ttData.value;
++                    return Lab::c.ttCut++, ttData.value;
+             }
+             else
+-                return ttData.value;
++                return Lab::c.ttCut++, ttData.value;
+         }
+     }  // No cutoff, but why? Compare the aspiration window to the inexact bound
+     else if (!PvNode && !excludedMove && ttData.depth > depth - (ttData.value <= beta)
+@@ -988,12 +1019,21 @@
+ 
+     // Step 8. Razoring
+     // If eval is really low, skip search entirely and return the qsearch value
+-    if (!PvNode && eval < alpha - 482 * depth * depth)
+-        return qsearch<NonPV>(pos, ss, alpha, beta);
++    if (!Lab::shallow && !PvNode && eval < alpha - 482 * depth * depth)
++        return Lab::c.xRazor++, qsearch<NonPV>(pos, ss, alpha, beta);
++
++    // Vex's reverse futility pruning (Searcher.canApplyReverseFutility)
++    if (Lab::shallow && !PvNode && !excludedMove && depth <= 6 && !is_decisive(alpha)
++        && !is_decisive(beta) && !is_decisive(ss->staticEval) && pos.non_pawn_material(us))
++    {
++        int margin = int(std::lround(Lab::cp * 80 * (improving && depth > 1 ? depth - 1 : depth)));
++        if (ss->staticEval - margin >= beta && MoveList<LEGAL>(pos).size())
++            return Lab::c.xRfp++, ss->staticEval - margin;
++    }
+ 
+     // Step 9. Futility pruning: child node
+     // The depth condition is important for mate finding. It should NOT be tuned.
+-    if (!ss->ttPv && depth < (seekMate ? 6 : 19) && eval >= beta && (!ttData.move || ttCapture)
++    if (!Lab::shallow && !ss->ttPv && depth < (seekMate ? 6 : 19) && eval >= beta && (!ttData.move || ttCapture)
+         && !is_loss(beta) && !is_win(eval))
+     {
+         Value futilityMult = std::min(45 + depth * 4, 85);
+@@ -1004,11 +1044,25 @@
+                              + std::abs(correctionValue) / 198435;
+ 
+         if (eval - futilityMargin >= beta)
+-            return (661 * beta + 363 * eval) / 1024;
++            return Lab::c.xRfp++, (661 * beta + 363 * eval) / 1024;
++    }
++
++    // Vex's null move (Searcher.canApplyNullMove)
++    if (Lab::nmpvex && !PvNode && !excludedMove && depth >= 4 && ss->staticEval >= beta
++        && (ss - 1)->currentMove != Move::null() && pos.non_pawn_material(us) && !is_decisive(beta))
++    {
++        do_null_move(pos, st, ss);
++        Lab::enter(Lab::NUL, nodes);
++        Value nullValue = -search<NonPV>(pos, ss + 1, -beta, -beta + 1,
++                                         depth - 1 - (depth > 6 ? 3 : 2), false);
++        Lab::leave_null(nodes, nullValue >= beta);
++        undo_null_move(pos);
++        if (nullValue >= beta)
++            return Lab::c.xNull++, beta;
+     }
+ 
+     // Step 10. Null move search with verification search
+-    if (cutNode && ss->staticEval >= beta - 13 * depth - 47 * improving + 365 && !excludedMove
++    if (!Lab::nmpvex && cutNode && ss->staticEval >= beta - 13 * depth - 47 * improving + 365 && !excludedMove
+         && pos.non_pawn_material(us) && ss->ply >= nmpMinPly && beta >= -2000)
+     {
+         assert((ss - 1)->currentMove != Move::null());
+@@ -1017,7 +1071,9 @@
+         Depth R = 7 + depth / 3 + std::max((ss->staticEval - beta) / 256, 0);
+         do_null_move(pos, st, ss);
+ 
++        Lab::enter(Lab::NUL, nodes);
+         Value nullValue = -search<NonPV>(pos, ss + 1, -beta, -beta + 1, depth - R, false);
++        Lab::leave_null(nodes, nullValue >= beta);
+ 
+         undo_null_move(pos);
+ 
+@@ -1025,7 +1081,7 @@
+         if (nullValue >= beta && !is_win(nullValue))
+         {
+             if (nmpMinPly || depth < 16)
+-                return nullValue;
++                return Lab::c.xNull++, nullValue;
+ 
+             // Recursive verification is not allowed
+             assert(!nmpMinPly);
+@@ -1039,23 +1095,25 @@
+             nmpMinPly = 0;
+ 
+             if (v >= beta)
+-                return nullValue;
++                return Lab::c.xNull++, nullValue;
+         }
+     }
+ 
+-    improving |= ss->staticEval >= beta;
++    if (!Lab::ttadj)
++        improving |= ss->staticEval >= beta;
+ 
+     // Step 11. Internal iterative reductions
+     // At sufficient depth, reduce depth for PV/Cut nodes without a TTMove.
+     // (*Scaler) Making IIR more aggressive scales poorly.
+-    if (!ss->followPV && !allNode && depth >= 6 && !ttData.move)
+-        depth--;
++    if (!Lab::iir && !ss->followPV && !allNode && depth >= 6 && !ttData.move)
++        depth--, Lab::c.extNeg++;
+ 
+     // Step 12. ProbCut
+     // If we have a good enough capture (or queen promotion) and a reduced search
+     // returns a value much above beta, we can (almost) safely prune the previous move.
+     probCutBeta = beta + 241 - 64 * improving;
+-    if (depth >= 3 && !is_decisive(beta) && !(is_valid(ttData.value) && ttData.value < probCutBeta))
++    if (!Lab::probcut && depth >= 3 && !is_decisive(beta)
++        && !(is_valid(ttData.value) && ttData.value < probCutBeta))
+     {
+         assert(probCutBeta < VALUE_INFINITE && probCutBeta > beta);
+ 
+@@ -1071,6 +1129,8 @@
+ 
+             assert(pos.capture_stage(move));
+ 
++            Lab::enter(Lab::PC, nodes);
++            Lab::c.mkPc++;
+             do_move(pos, move, st, ss);
+ 
+             // Perform a preliminary qsearch to verify that the move holds
+@@ -1081,6 +1141,7 @@
+                 value = -search<NonPV>(pos, ss + 1, -probCutBeta, -probCutBeta + 1, probCutDepth,
+                                        !cutNode);
+ 
++            Lab::leave(Lab::PC, nodes);
+             undo_move(pos, move);
+ 
+             if (value >= probCutBeta)
+@@ -1090,7 +1151,7 @@
+                                probCutDepth + 1, move, unadjustedStaticEval, tt.generation());
+ 
+                 if (!is_decisive(value))
+-                    return value - (probCutBeta - beta);
++                    return Lab::c.xPc++, value - (probCutBeta - beta);
+             }
+         }
+     }
+@@ -1099,9 +1160,9 @@
+ 
+     // Step 13. A small ProbCut idea
+     probCutBeta = beta + 428;
+-    if ((ttData.bound & BOUND_LOWER) && ttData.depth >= depth - 4 && ttData.value >= probCutBeta
++    if (!Lab::probcut && (ttData.bound & BOUND_LOWER) && ttData.depth >= depth - 4 && ttData.value >= probCutBeta
+         && !is_decisive(beta) && is_valid(ttData.value) && !is_decisive(ttData.value))
+-        return probCutBeta;
++        return Lab::c.xPc++, probCutBeta;
+ 
+     const PieceToHistory* contHist[] = {
+       (ss - 1)->continuationHistory, (ss - 2)->continuationHistory, (ss - 3)->continuationHistory,
+@@ -1115,6 +1176,11 @@
+ 
+     int moveCount = 0;
+ 
++    const Depth labDepth  = depth;
++    u64         labWaste0 = 0, labLoopStart = 0, labLastStart = 0, labWasteLast = 0;
++    int         labMade = 0, labQuiets = 0;
++    bool        labCut = false;
++
+     // Step 14. Loop through all pseudo-legal moves until no moves remain
+     // or a beta cutoff occurs.
+     while ((move = mp.next_move()) != Move::none())
+@@ -1154,16 +1220,46 @@
+ 
+         int delta = beta - alpha;
+ 
+-        int r = reduction(improving, depth, moveCount, delta);
++        int r = Lab::lmrctx ? 1024 * Lab::vex_reduction(depth, moveCount, improving)
++                            : reduction(improving, depth, moveCount, delta);
+ 
+         // Increase reduction for ttPv nodes
+         // (*Scaler) Larger values scale well.
+-        if (ss->ttPv)
++        if (ss->ttPv && !Lab::lmrctx)
+             r += 929;
+ 
++        labQuiets += !capture;
++
++        // Vex's shallow pruning (losing captures, late moves, futility, late quiets on the static value)
++        if (Lab::shallow && !PvNode && !ss->inCheck && !givesCheck && move != ttData.move
++            && pos.non_pawn_material(us) && !is_loss(bestValue) && !is_decisive(alpha))
++        {
++            static constexpr int Late[2][4] = {{0, 2, 3, 5}, {0, 5, 7, 11}};
++            const double         cp         = Lab::cp;
++            if (capture)
++            {
++                if (depth <= 2 && !pos.see_ge(move, 0))
++                    continue;
++            }
++            else
++            {
++                if (depth <= 3 && labQuiets > Late[improving][depth])
++                    continue;
++                if (depth <= 2 && ss->staticEval + int(std::lround(cp * 150 * depth)) <= alpha)
++                    continue;
++                if (depth >= 3 && moveCount >= 5)
++                {
++                    int left =
++                      std::max(0, depth - 1 - Lab::vex_reduction(depth, moveCount, improving));
++                    if (ss->staticEval + int(std::lround(cp * 40 * left)) <= alpha)
++                        continue;
++                }
++            }
++        }
++
+         // Step 15. Pruning at shallow depths.
+         // Depth conditions are important for mate finding.
+-        if (!rootNode && pos.non_pawn_material(us) && !is_loss(bestValue))
++        if (!Lab::shallow && !rootNode && pos.non_pawn_material(us) && !is_loss(bestValue))
+         {
+             // Skip quiet moves if movecount exceeds our threshold
+             if (moveCount >= (3 + depth * depth) / (2 - improving))
+@@ -1175,7 +1271,7 @@
+             if (capture || givesCheck)
+             {
+                 Piece capturedPiece = pos.piece_on(move.to_sq());
+-                int   captHist = captureHistory[movedPiece][move.to_sq()][type_of(capturedPiece)];
++                int   captHist = Lab::hist ? 0 : int(captureHistory[movedPiece][move.to_sq()][type_of(capturedPiece)]);
+ 
+                 // Futility pruning for captures
+                 if (!givesCheck && lmrDepth < 8)
+@@ -1199,7 +1295,7 @@
+                 int dIndex  = std::min(int(depth), int(lmrDivisor.size())) - 1;
+                 int history = (*contHist[0])[movedPiece][move.to_sq()]
+                             + (*contHist[1])[movedPiece][move.to_sq()]
+-                            + sharedHistory.pawn_entry(pos)[movedPiece][move.to_sq()];
++                            + (Lab::hist ? 0 : int(sharedHistory.pawn_entry(pos)[movedPiece][move.to_sq()]));
+ 
+                 // Continuation history based pruning
+                 if (history < -4136 * depth)
+@@ -1250,11 +1346,17 @@
+             Value singularBeta  = ttData.value - (59 + 66 * (ss->ttPv && !PvNode)) * depth / 63;
+             Depth singularDepth = newDepth / 2;
+ 
++            Lab::enter(Lab::SING, nodes);
+             ss->excludedMove = move;
+             value = search<NonPV>(pos, ss, singularBeta - 1, singularBeta, singularDepth, cutNode);
+             ss->excludedMove = Move::none();
++            Lab::leave(Lab::SING, nodes);
++            Lab::c.singYes += value < singularBeta;
++
++            if (Lab::singplain)
++                extension = value < singularBeta;
+ 
+-            if (value < singularBeta)
++            else if (value < singularBeta)
+             {
+                 int corrValAdj   = std::abs(correctionValue) / 198368;
+                 int doubleMargin = -2 + 204 * PvNode - 152 * !ttCapture - corrValAdj
+@@ -1266,6 +1368,7 @@
+                   1 + (value < singularBeta - doubleMargin) + (value < singularBeta - tripleMargin);
+ 
+                 depth++;
++                Lab::c.extPlies++;
+             }
+ 
+             // Multi-cut pruning
+@@ -1286,6 +1389,7 @@
+                     update_correction_history(pos, ss, *this, bonus);
+                 }
+ 
++                Lab::c.xMc++;
+                 return value;
+             }
+ 
+@@ -1305,6 +1409,12 @@
+         u64 nodeCount = rootNode ? u64(nodes) : 0;
+ 
+         // Step 17. Make the move
++        if (!labMade++)
++            labLoopStart = nodes, labWaste0 = Lab::c.waste;  // after the singular search, if any
++        labLastStart = nodes;
++        labWasteLast = Lab::c.waste;
++        ++(excludedMove ? Lab::c.mkSing : Lab::c.mkMain);
++        (extension > 0 ? Lab::c.extPlies : Lab::c.extNeg) += std::abs(int(extension));
+         do_move(pos, move, st, givesCheck, ss);
+ 
+         // Add extension to new depth
+@@ -1312,6 +1422,8 @@
+ 
+         // Step 18. Compute and apply late moves reductions/extensions (LMR)
+ 
++        const int labBase = r;
++
+         // Decrease reduction for PvNodes (*Scaler)
+         if (ss->ttPv)
+             r -= 3023 + PvNode * 1004 + (ttData.value > alpha) * 885
+@@ -1341,7 +1453,7 @@
+ 
+         if (capture)
+             ss->statScore = 873 * int(PieceValue[pos.captured_piece()]) / 128
+-                          + captureHistory[movedPiece][move.to_sq()][type_of(pos.captured_piece())];
++                          + (Lab::hist ? 0 : int(captureHistory[movedPiece][move.to_sq()][type_of(pos.captured_piece())]));
+         else
+             ss->statScore =
+               (2252 * mainHistory[us][move.raw()] + 1126 * (*contHist[0])[movedPiece][move.to_sq()]
+@@ -1358,19 +1470,38 @@
+         if (allNode)
+             r += r * 276 / (256 * depth + 268);
+ 
++        if (Lab::lmrctx)
++            r = labBase;
++
++        // Moves Vex does not reduce
++        const bool labPlain =
++          (Lab::caplmr && (capture || givesCheck || ss->inCheck))
++          || (Lab::lmrgate && (depth < 3 || moveCount < 5 || move == ttData.move));
++        if (labPlain)
++            r = 0;
++
+         // Apply the computed LMR
+-        if (depth >= 2 && moveCount > 1)
++        if (depth >= 2 && moveCount > 1 && !labPlain)
+         {
+             // In general we want to cap the LMR depth search at newDepth, but when
+             // reduction is negative, we allow this move a limited search extension
+             // beyond the first move depth.
+             // To prevent problems when the max value is less than the min value,
+             // std::clamp has been replaced by a more robust implementation.
+-            Depth d = std::max(1, std::min(newDepth - r / 1024, newDepth + 2)) + PvNode;
++            Depth d = std::max(1, std::min(newDepth - r / 1024, newDepth + 2))
++                    + (PvNode && !Lab::lmrctx);
+ 
++            const bool labReduced = d < newDepth;
++            if (labReduced)
++            {
++                Lab::enter(Lab::LMR, nodes);
++                Lab::c.lmrPlies += newDepth - d;
++            }
+             ss->reduction = newDepth - d;
+             value         = -search<NonPV>(pos, ss + 1, -(alpha + 1), -alpha, d, true);
+             ss->reduction = 0;
++            if (labReduced)
++                Lab::leave(Lab::LMR, nodes);
+ 
+             // Do a full-depth search when reduced LMR search fails high
+             // (*Scaler) Shallower searches here don't scale well
+@@ -1381,10 +1512,15 @@
+                 const bool doDeeperSearch    = d < newDepth && value > bestValue + 53;
+                 const bool doShallowerSearch = value < bestValue + 8;
+ 
+-                newDepth += doDeeperSearch - doShallowerSearch;
++                if (!Lab::lmrctx)
++                    newDepth += doDeeperSearch - doShallowerSearch;
+ 
+                 if (newDepth > d)
++                {
++                    Lab::enter(Lab::LMR_RE, nodes);
+                     value = -search<NonPV>(pos, ss + 1, -(alpha + 1), -alpha, newDepth, !cutNode);
++                    Lab::leave(Lab::LMR_RE, nodes);
++                }
+ 
+                 // Post LMR continuation history updates
+                 update_continuation_histories(ss, movedPiece, move.to_sq(), 1334);
+@@ -1398,6 +1534,9 @@
+             if (!ttData.move)
+                 r += 1127;
+ 
++            if (Lab::lmrctx || labPlain)
++                r = 0;
++
+             // If expected reduction is high, we reduce search depth here
+             value = -search<NonPV>(pos, ss + 1, -(alpha + 1), -alpha,
+                                    newDepth - (r > 5234) - (r > 5487 && newDepth > 2), !cutNode);
+@@ -1419,7 +1558,11 @@
+                     || ttData.depth > 1))
+                 newDepth = std::max(newDepth, 1);
+ 
++            if (moveCount > 1)
++                Lab::enter(Lab::PVS_RE, nodes);
+             value = -search<PV>(pos, ss + 1, -beta, -alpha, newDepth, false);
++            if (moveCount > 1)
++                Lab::leave(Lab::PVS_RE, nodes);
+         }
+ 
+         // Step 21. Undo move
+@@ -1528,11 +1671,12 @@
+                     // (*Scaler) Infrequent and small updates scale well
+                     ss->cutoffCnt += (extension < 2) || PvNode;
+                     assert(value >= beta);  // Fail high
++                    labCut = true;
+                     break;
+                 }
+ 
+                 // Reduce other moves if we have found at least one score improvement
+-                if (depth > 3 && depth < 12 && !is_decisive(value))
++                if (!Lab::ttadj && depth > 3 && depth < 12 && !is_decisive(value))
+                     depth -= 3;
+ 
+                 assert(depth > 0);
+@@ -1551,6 +1695,10 @@
+         }
+     }
+ 
++    if (!excludedMove && !rootNode)
++        Lab::loop_end(labDepth, PvNode, labCut, labMade, labLoopStart, labLastStart, labWaste0,
++                      labWasteLast);
++
+     // Step 23. Check for mate and stalemate, otherwise update bestmove/countermove stats
+ 
+     assert(moveCount || !ss->inCheck || excludedMove || !MoveList<LEGAL>(pos).size());
+@@ -1654,6 +1802,7 @@
+ 
+     static_assert(nodeType != Root);
+     constexpr bool PvNode = nodeType == PV;
++    Lab::c.callsQs++;
+ 
+     assert(alpha >= -VALUE_INFINITE && alpha < beta && beta <= VALUE_INFINITE);
+     assert(PvNode || (alpha == beta - 1));
+@@ -1706,9 +1855,11 @@
+     pvHit        = ttHit && ttData.is_pv;
+ 
+     // At non-PV nodes we check for an early TT cutoff
+-    if (!PvNode && ttData.depth >= DEPTH_QS && is_valid(ttData.value)
++    Lab::c.qsProbe++;
++    Lab::c.qsHit += ttHit;
++    if (!Lab::qtt && !PvNode && ttData.depth >= DEPTH_QS && is_valid(ttData.value)
+         && (ttData.bound & (ttData.value >= beta ? BOUND_LOWER : BOUND_UPPER)))
+-        return ttData.value;
++        return Lab::c.qsCut++, ttData.value;
+ 
+     // Step 4. Static evaluation of the position
+     Value unadjustedStaticEval = VALUE_NONE;
+@@ -1716,7 +1867,7 @@
+         bestValue = futilityBase = -VALUE_INFINITE;
+     else
+     {
+-        const auto correctionValue = correction_value(*this, pos, ss);
++        const int correctionValue = Lab::corr ? 0 : correction_value(*this, pos, ss);
+ 
+         if (ss->ttHit)
+         {
+@@ -1724,13 +1875,16 @@
+             unadjustedStaticEval = ttData.eval;
+ 
+             if (!is_valid(unadjustedStaticEval))
++            {
+                 unadjustedStaticEval = evaluate(pos);
++                Lab::c.evalsKnown++;
++            }
+ 
+             ss->staticEval = bestValue =
+               to_corrected_static_eval(unadjustedStaticEval, correctionValue);
+ 
+             // ttValue can be used as a better position evaluation
+-            if (is_valid(ttData.value) && !is_decisive(ttData.value)
++            if (!Lab::ttadj && is_valid(ttData.value) && !is_decisive(ttData.value)
+                 && (ttData.bound & (ttData.value > bestValue ? BOUND_LOWER : BOUND_UPPER)))
+                 bestValue = ttData.value;
+         }
+@@ -1783,8 +1937,21 @@
+ 
+         moveCount++;
+ 
++        // Vex's choice of quiescence moves: every capture that does not lose material by exchange and passes a
++        // delta margin of 200 centipawns, and queen promotions. No limit on their number.
++        if (Lab::qsel && !is_loss(bestValue))
++        {
++            static constexpr int V[8] = {0, 100, 320, 330, 500, 900, 0, 0};
++            if (!capture || !pos.see_ge(move, 0))
++                continue;
++            int victim = move.type_of() == EN_PASSANT ? 100 : V[type_of(pos.piece_on(move.to_sq()))];
++            if (move.type_of() != PROMOTION && pos.count<ALL_PIECES>() > 6
++                && ss->staticEval + int(std::lround(Lab::cp * (victim + 200))) <= alpha)
++                continue;
++        }
++
+         // Step 6. Pruning
+-        if (!is_loss(bestValue))
++        else if (!is_loss(bestValue))
+         {
+             // Futility pruning and moveCount pruning
+             if (!givesCheck && move.to_sq() != prevSq && !is_loss(futilityBase)
+@@ -1820,6 +1987,7 @@
+                 continue;
+         }
+ 
++        Lab::c.mkQs++;
+         // Step 7. Make and search the move
+         do_move(pos, move, st, givesCheck, ss);
+ 
+@@ -1899,6 +2067,9 @@
+ // Evaluate the current position of the game tree, from the point of view of
+ // the side to move.
+ Value Search::Worker::evaluate(const Position& pos) {
++    Lab::c.evals++;
++    if (Lab::emp)
++        return Lab::emp_eval(pos);
+     return Eval::evaluate(network[numaAccessToken], pos, accumulatorStack, refreshTable,
+                           optimism[pos.side_to_move()]);
+ }
+--- src/search.h
++++ src/search.h
+@@ -129,6 +129,7 @@
+     bool                        followPV;
+     int                         cutoffCnt;
+     int                         reduction;
++    int                         labExt;
+ };
+ 
+ 

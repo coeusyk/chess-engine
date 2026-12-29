@@ -1628,3 +1628,19 @@ A match needs the owner's approval of this table or of a change to it.
 - The deletion of `fix/syzygy-root-answers` closed #621, which was stacked on it. The base was restored from its tag, #621 was reopened and moved to develop, and the base was deleted again. Before a branch is deleted, open pull requests are checked for it as head and as base.
 
 **Measurements:** the checks of hashes and of the published commit in `study.py` refuse without the fetched name and pass with it, tried in a separate clone. The study was not run again.
+
+### [2026-12-29] Where the remaining search efficiency gap comes from
+
+**Built:** nothing in the engine. A study of Vex develop `629a3abc`, v0.9.0, Stockfish 19 and chess22k 1.14 with the same counters, the same evaluators and equal numbers of moves made. Record: [2026-12-29-search-efficiency-gap.md](../docs/engineering/investigations/2026-12-29-search-efficiency-gap.md). No game was played.
+
+**Decisions Made:**
+
+- **Move quality after equal work is the measure, and depth is a diagnostic.** A ply is a different amount of search in each engine. chess22k's search with Empyrean I grows by 1.50 per ply against 1.79 for Vex and chooses moves of the same quality, so growth by itself does not show weaker play.
+- **The gap to Stockfish 19 is shared.** At 100,000 and 300,000 moves the evaluator accounts for 12 to 13 thousandths of expected score per move and the search for 7. An unrelated engine confirms the direction of both and gives a smaller size for the evaluator.
+- **No rule of Vex is dropped.** None of 15 rules met the criterion for removal.
+- **No work is proposed for its effect on growth alone.** Where reductions start, the null move, reductions of captures and checks and the check extension carry most of the assignable difference in growth. None of them showed a loss of quality that can be told from 0.
+- **One candidate qualifies by the rules fixed in advance:** history in the skipping of late quiet moves, which is the third step of direction 1. The recommendation is to take it before reductions from history. The order of directions in `search-development.md` is not changed here, because that is a decision of the owner. The attribution is indicative: all 14 groups together overshoot the gap, and the one demonstrated group contains more than history.
+
+**Broke / Fixed:** nothing in the engine. One run was started twice when the study was moved to fewer processors. Its partial output was deleted and it ran again from the start.
+
+**Measurements:** growth per ply between 300,000 and 6,000,000 moves 1.79 (Vex develop, both evaluators), 1.48 (chess22k) and 1.32 (Stockfish 19). Develop needs 0.80 of the moves of v0.9.0 to depth 12 and 0.75 to depth 15. Quality against v0.9.0 at 100,000 and 300,000 moves: +5.2 [2.0, 8.5] and +3.1 [0.2, 6.1] with Classical, +1.7 [-1.0, 4.3] and +2.1 [-0.2, 4.5] with Empyrean I, in thousandths of expected score per move. Speeds were taken on a shared WSL host and are not reported as results.

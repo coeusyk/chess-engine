@@ -1,0 +1,239 @@
+--- engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -1237,6 +1237,7 @@
+         unconfirmedFailHigh = null;
+ 
+         while (true) {
++            long labBeforePass = labMoves();
+             long nodesBeforePass = nodesVisited;
+             RootResult iteration = searchRoot(board, depth, preferredMove, shouldStopHard, alpha, beta, maxCheckExtensions, excludedRootMoves);
+             if (iteration.aborted || iteration.bestMove == null) {
+@@ -1254,6 +1255,10 @@
+             }
+ 
+             // The pass failed and is redone: count it and the nodes it spent.
++            if (ACCT) {
++                Lab.passFails++;
++                Lab.aspFailMoves += labMoves() - labBeforePass;
++            }
+             if (failLow) {
+                 timeStats.aspirationFailLows++;
+             } else {
+@@ -1341,6 +1346,7 @@
+             int maxCheckExtensions,
+             List<Move> excludedRootMoves
+     ) {
++        if (ACCT) Lab.passes++;
+         ArrayList<Move> moves = rootMoveList;
+         moves.clear();
+         new MovesGenerator(board, moves);
+@@ -1456,7 +1462,10 @@
+                         phase21FullWindowResearchesPvOwned++;
+                         phase21RootFullWindowResearches++;
+                     }
+-                    if (ACCT) acctRootReSearches++;
++                    if (ACCT) {
++                        acctRootReSearches++;
++                        Lab.enter(Lab.PVS_RE, labMoves());
++                    }
+                     score = -alphaBeta(
+                             board,
+                             childDepth,
+@@ -1469,6 +1478,7 @@
+                             maxCheckExtensions,
+                             false
+                     );
++                    if (ACCT) Lab.leave(Lab.PVS_RE, labMoves());
+                     fullWindowResearch = true;
+                 }
+             }
+@@ -1609,6 +1619,7 @@
+             effectiveDepth = Math.min(MAX_PLY - 1, depth + 1);
+             currentExtensionsUsed++;
+             checkExtensionsApplied++;
++            if (ACCT) Lab.extPlies++;
+         }
+ 
+         if (effectiveDepth == 0) {
+@@ -1630,6 +1641,10 @@
+         int alphaOrig = alpha;
+         long ttData = transpositionTable.probeData(zobrist);
+         boolean ttHit = ttData != TranspositionTable.MISS;
++        if (ACCT) {
++            Lab.ttProbe++;
++            if (ttHit) Lab.ttHit++;
++        }
+         // Issue #259: the key has no halfmove clock, so an entry deep enough to reach the fifty-move
+         // boundary from here may have been searched at a clock where the rule never fired (or fired
+         // where it would not now). Its score is not trusted, neither as a cutoff nor as the basis of a
+@@ -1722,6 +1737,7 @@
+             lineKeys[ply] = QuietHistory.NO_MOVE;
+             Board.NullMoveState nullMoveState = board.makeNullMove();
+             evaluator.onMakeNull();
++            if (ACCT) Lab.enter(Lab.NULL, labMoves());
+             int nullScore = -alphaBeta(
+                     board,
+                 effectiveDepth - nullReduction - 1,
+@@ -1734,6 +1750,7 @@
+                 maxExtensions,
+                 false
+             );
++            if (ACCT) Lab.leaveNull(labMoves(), !aborted && nullScore >= beta);
+             evaluator.onUnmakeNull();
+             board.unmakeNullMove(nullMoveState);
+ 
+@@ -1771,6 +1788,7 @@
+ 
+         int singularMoveToExtend = Move.NONE;
+         if (ttScoreUsable && canAttemptSingularity(effectiveDepth, ttData, inSingularitySearch, sideToMoveInCheck, alpha, beta)) {
++            if (ACCT) Lab.enter(Lab.SING, labMoves());
+             SingularityResult singularity = runSingularitySearch(
+                     board,
+                     moves,
+@@ -1783,6 +1801,10 @@
+                     currentExtensionsUsed,
+                     maxExtensions
+             );
++            if (ACCT) {
++                Lab.leave(Lab.SING, labMoves());
++                if (singularity == SingularityResult.SINGULAR) Lab.singYes++;
++            }
+ 
+             if (aborted) {
+                 return alpha;
+@@ -1809,6 +1831,12 @@
+         // the loop has already passed.
+         int skippedCount = 0;
+         boolean searchingSkipped = false;
++        int labExt = 0;
++        int labMade = 0;
++        long labLoopStart = ACCT ? labMoves() : 0;
++        long labLastStart = labLoopStart;
++        long labWaste0 = Lab.waste;
++        long labWasteLast = labWaste0;
+         for (int mi = 0; ; mi++) {
+             if (mi == moveCount) {
+                 // A mated score needs every legal move to lose, so a node may not claim one while moves are skipped
+@@ -1896,7 +1924,12 @@
+                 continue;
+             }
+ 
+-            if (ACCT) acctAbMakes++;
++            if (ACCT) {
++                labMade++;
++                labLastStart = labMoves();
++                labWasteLast = Lab.waste;
++                acctAbMakes++;
++            }
+             lineKeys[ply] = QuietHistory.key(board.getPiece(Move.from(move)), Move.to(move));
+             board.makeMove(move);
+             evaluator.onMake(board, move, board.lastCapturedPiece());
+@@ -1919,12 +1952,18 @@
+                 singularExtensionsApplied++;
+             }
+ 
++            labExt += childDepth - (effectiveDepth - 1);
+             int score;
+             boolean fullWindowResearch = false;
+             boolean lmrMove = canApplyLmr(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck);
+             if (lmrMove) {
+                 lmrApplications++;
+                 int reducedDepth = Math.max(1, childDepth - lateMoveReduction(effectiveDepth, moveIndex, improving));
++                boolean labReduced = reducedDepth < childDepth;
++                if (ACCT && labReduced) {
++                    Lab.enter(Lab.LMR, labMoves());
++                    Lab.lmrPlies += childDepth - reducedDepth;
++                }
+ 
+                 if (instrumentationEnabled) {
+                     phase21ZeroWindowProbes++;
+@@ -1942,8 +1981,12 @@
+                         maxExtensions,
+                         false
+                 );
++                if (ACCT && labReduced) Lab.leave(Lab.LMR, labMoves());
+                 if (!aborted && score > alpha) {
+-                    if (ACCT) acctReSearches++;
++                    if (ACCT) {
++                        acctReSearches++;
++                        Lab.enter(Lab.LMR_RE, labMoves());
++                    }
+                     if (instrumentationEnabled) phase21LmrFailHighs++;
+                     if (instrumentationEnabled) {
+                         phase21LmrResearches++;
+@@ -1963,8 +2006,12 @@
+                             maxExtensions,
+                             false
+                     );
++                    if (ACCT) Lab.leave(Lab.LMR_RE, labMoves());
+                     if (!aborted && isPvNode && score > alpha && score < beta) {
+-                        if (ACCT) acctReSearches++;
++                        if (ACCT) {
++                            acctReSearches++;
++                            Lab.enter(Lab.PVS_RE, labMoves());
++                        }
+                         if (instrumentationEnabled) {
+                             phase21FullWindowResearches++;
+                             phase21FullWindowResearchesPvOwned++;
+@@ -1981,6 +2028,7 @@
+                                 maxExtensions,
+                                 false
+                         );
++                        if (ACCT) Lab.leave(Lab.PVS_RE, labMoves());
+                         fullWindowResearch = true;
+                     }
+                 }
+@@ -2016,7 +2064,10 @@
+                         false
+                 );
+                 if (!aborted && isPvNode && score > alpha && score < beta) {
+-                    if (ACCT) acctReSearches++;
++                    if (ACCT) {
++                        acctReSearches++;
++                        Lab.enter(Lab.PVS_RE, labMoves());
++                    }
+                     if (instrumentationEnabled) {
+                         phase21FullWindowResearches++;
+                         phase21FullWindowResearchesPvOwned++;
+@@ -2033,6 +2084,7 @@
+                             maxExtensions,
+                             false
+                     );
++                    if (ACCT) Lab.leave(Lab.PVS_RE, labMoves());
+                     fullWindowResearch = true;
+                 }
+             }
+@@ -2092,6 +2144,12 @@
+             }
+         }
+ 
++        if (ACCT) {
++            Lab.extPlies += labExt;
++            Lab.loopEnd(effectiveDepth, isPvNode, alpha >= beta, labMade, labLoopStart, labLastStart, labWaste0,
++                    labWasteLast);
++        }
++
+         if (bestScore == -INF) {
+             return alpha;
+         }
+@@ -2946,7 +3004,20 @@
+         return board.isActiveColorInCheck() ? -MATE_SCORE + ply : 0;
+     }
+ 
++    long labMoves() {
++        return acctRootMakes + acctAbMakes + acctSingularMakes + acctQMakes;
++    }
++
++    String labJson() {
++        return Lab.json(acctRootMakes + acctAbMakes, acctSingularMakes, acctQMakes, acctAbEntries - acctHorizonToQ,
++                acctQMakes + acctHorizonToQ + acctRazorQCalls, acctTtCuts, acctRfpCuts, acctRazorReturns, acctNullCuts);
++    }
++
+     private int evaluate(Board board) {
++        if (ACCT) {
++            Lab.evals++;
++            if (transpositionTable.probeData(board.getZobristHash()) != TranspositionTable.MISS) Lab.evalsKnown++;
++        }
+         if (!instrumentationEnabled) {
+             return evaluator.evaluate(board);
+         }
