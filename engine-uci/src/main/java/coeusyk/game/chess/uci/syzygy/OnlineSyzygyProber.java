@@ -13,14 +13,16 @@ import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.function.BooleanSupplier;
 
 /**
  * Syzygy tablebase prober using the lichess online API.
  * Endpoint: https://tablebase.lichess.ovh/standard?fen=...
  *
  * Results are cached by position FEN to avoid repeated API calls. A request can block for up to
- * the HTTP timeout, so the search probes this prober at the root only (see
- * {@link #allowsInteriorProbing()}). One instance is meant to live as long as the UCI session so
+ * the HTTP timeout, or until the search gives up on it, so the search probes this prober at the
+ * root only (see {@link #allowsInteriorProbing()}). One instance is meant to live as long as the UCI session so
  * the cache and the client's threads are reused, and {@link #close()} releases them.
  */
 public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
@@ -29,6 +31,7 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
     private static final Duration HTTP_TIMEOUT = Duration.ofSeconds(5);
 
     private static final Duration FAILURE_TTL = Duration.ofSeconds(30);
+    private static final long GIVE_UP_POLL_MS = 5;
 
     private final String endpoint;
     private final long failureTtlNanos;
@@ -86,7 +89,7 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
             return cached.wdl;
         }
 
-        String json = fetchUnlessRecentlyFailed(posKey, board.toFen());
+        String json = fetchUnlessRecentlyFailed(posKey, board.toFen(), () -> false);
         if (json == null) {
             return WDLResult.INVALID;
         }
@@ -98,13 +101,19 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
 
     @Override
     public DTZResult probeDTZ(Board board) {
+        return probeDTZ(board, () -> false);
+    }
+
+    /** The cache answers whatever {@code giveUp} says, because it costs no time. */
+    @Override
+    public DTZResult probeDTZ(Board board, BooleanSupplier giveUp) {
         String posKey = positionKey(board);
         CachedProbe cached = cache.get(posKey);
         if (cached != null) {
             return cached.dtz;
         }
 
-        String json = fetchUnlessRecentlyFailed(posKey, board.toFen());
+        String json = fetchUnlessRecentlyFailed(posKey, board.toFen(), giveUp);
         if (json == null) {
             return DTZResult.INVALID;
         }
@@ -123,8 +132,12 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
      * A failed request is remembered for the failure TTL. The root is probed once per
      * iterative-deepening iteration, so without this an unreachable server would cost one timeout
      * per depth. The memory expires, so a short outage does not disable the position for the session.
+     * A request that the search gave up on says nothing about the server and is not remembered.
      */
-    private String fetchUnlessRecentlyFailed(String posKey, String fen) {
+    private String fetchUnlessRecentlyFailed(String posKey, String fen, BooleanSupplier giveUp) {
+        if (giveUp.getAsBoolean()) {
+            return null;
+        }
         Long failedAt = recentFailures.get(posKey);
         if (failedAt != null) {
             if (System.nanoTime() - failedAt < failureTtlNanos) {
@@ -132,14 +145,14 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
             }
             recentFailures.remove(posKey, failedAt);
         }
-        String json = fetchApi(fen);
-        if (json == null) {
+        String json = fetchApi(fen, giveUp);
+        if (json == null && !giveUp.getAsBoolean()) {
             recentFailures.put(posKey, System.nanoTime());
         }
         return json;
     }
 
-    private String fetchApi(String fen) {
+    private String fetchApi(String fen, BooleanSupplier giveUp) {
         CompletableFuture<HttpResponse<String>> exchange = null;
         try {
             String encodedFen = fen.replace(' ', '_');
@@ -154,7 +167,7 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
             // The timeout of the request ends with the response headers. This one covers the body too: without it a server
             // that stalls in the middle of an answer would hold the search, and with it every later command, for good.
             exchange = httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString());
-            HttpResponse<String> response = exchange.get(httpTimeout.toMillis(), TimeUnit.MILLISECONDS);
+            HttpResponse<String> response = await(exchange, giveUp);
             if (response.statusCode() == 200) {
                 return response.body();
             }
@@ -167,6 +180,20 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
                 Thread.currentThread().interrupt();
             }
             return null;
+        }
+    }
+
+    /** Waits for the answer until the timeout of the client, and no longer than the search allows. */
+    private <T> T await(CompletableFuture<T> exchange, BooleanSupplier giveUp) throws Exception {
+        long start = System.nanoTime();
+        while (true) {
+            try {
+                return exchange.get(GIVE_UP_POLL_MS, TimeUnit.MILLISECONDS);
+            } catch (TimeoutException e) {
+                if (giveUp.getAsBoolean() || System.nanoTime() - start >= httpTimeout.toNanos()) {
+                    throw e;
+                }
+            }
         }
     }
 

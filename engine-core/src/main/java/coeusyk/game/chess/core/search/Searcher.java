@@ -315,6 +315,8 @@ public class Searcher {
     // stop command, a cancellation and a node limit do not count. False unless a timed search runs. Not private, so
     // that a test can let a node budget stand in for the clock.
     BooleanSupplier clockExpired = () -> false;
+    /** Whether a clock leaves a blocking table probe at the root no more time. Never without a clock. */
+    private BooleanSupplier rootProbeTimeSpent = () -> false;
     // Where the time of the last search went; written at the root only (see SearchTimeStats).
     private final SearchTimeStats timeStats = new SearchTimeStats();
     // Set by searchRoot when the root position itself has no legal moves (checkmate or
@@ -684,10 +686,12 @@ public class Searcher {
     private SearchResult timedDeepening(Board board, int maxDepth, BooleanSupplier softStop, BooleanSupplier hardStop,
                                         IterationListener listener) {
         clockExpired = timeManager::shouldStopHard;
+        rootProbeTimeSpent = timeManager::isBlockingProbeTimeSpent;
         try {
             return iterativeDeepening(board, maxDepth, softStop, hardStop, listener);
         } finally {
             clockExpired = () -> false;
+            rootProbeTimeSpent = () -> false;
         }
     }
 
@@ -1337,7 +1341,8 @@ public class Searcher {
                 && mateLimitPlies == 0
                 && excludedRootMoves.isEmpty()
                 && Long.bitCount(board.getAllOccupancy()) <= syzygyProber.getPieceLimit()) {
-            DTZResult dtzResult = syzygyProber.probeDTZ(board);
+            DTZResult dtzResult = syzygyProber.probeDTZ(board,
+                    () -> rootProbeTimeSpent.getAsBoolean() || shouldStopHard.getAsBoolean());
             if (dtzResult.valid() && dtzResult.bestMoveUci() != null) {
                 Move tbMove = findMoveByUci(moves, dtzResult.bestMoveUci());
                 // A table win that would complete a repetition is searched instead, so that the win is not

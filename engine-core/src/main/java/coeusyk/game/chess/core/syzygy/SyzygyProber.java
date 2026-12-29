@@ -2,6 +2,8 @@ package coeusyk.game.chess.core.syzygy;
 
 import coeusyk.game.chess.core.models.Board;
 
+import java.util.function.BooleanSupplier;
+
 /**
  * Interface for Syzygy endgame tablebase probing.
  * Implementations may use local files, online APIs, or return no-op results.
@@ -25,6 +27,15 @@ public interface SyzygyProber {
      * @return DTZ result with best move, or {@link DTZResult#INVALID} if probing is unavailable
      */
     DTZResult probeDTZ(Board board);
+
+    /**
+     * {@link #probeDTZ(Board)} for a probe that can block. The search asks for the answer only while {@code giveUp} is
+     * false. A prober that waits has to read it at short intervals and to return {@link DTZResult#INVALID} once it is
+     * true. A prober that answers at once can ignore it.
+     */
+    default DTZResult probeDTZ(Board board, BooleanSupplier giveUp) {
+        return probeDTZ(board);
+    }
 
     /**
      * @return true if this prober is initialized and can attempt probing

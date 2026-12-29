@@ -1541,3 +1541,19 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** the statement of 2026-12-28 that the table move is played when no depth completes was not true for a cut after the first root move. It is now, and a test cuts at 1 to 100 nodes.
 
 **Measurements:** with `go nodes 3` in `8/8/p3r3/8/1k4Q1/8/7K/8 b` after `b4a5 g4g1 a5b4 g1g4 b4a5 g4g1 a5b4` the old form played h2h3 and lost a game that the table move draws. Each new test fails without its correction. The check also confirmed the four corrections of 2026-12-28, each gone at the head and present on develop, and equal output of the 31 bench positions with the option off.
+
+### [2026-12-29] The online table request keeps to the limits of the search (PR #619)
+
+**Built:** `SyzygyProber.probeDTZ(board, giveUp)`. The search says when to give up: at a stop, at the hard limit, and when half of the soft limit is spent. `OnlineSyzygyProber` reads that every 5 ms while it waits.
+
+**Decisions Made:**
+
+- **Half of the soft limit, the other half for the search.** A wait that uses the whole limit would leave a move that no depth has looked at.
+- **No request when that half is below 50 ms.** An answer over the network is not to be expected in that time, and starting the first request of a process alone used up a limit of 15 ms. So moves with a soft limit below 100 ms do not use the online tables.
+- **The client is built when the option is switched on.** Doing it in the first move took 105 ms of that move.
+- **A request that was given up is not remembered as an outage.** Only failures of the server are, for 30 seconds as before.
+- **Without a clock the limit of 5 seconds stays,** and `stop` now ends the wait. Asking in the background while the search runs was not done: it would make a search to a fixed depth depend on the network.
+
+**Broke / Fixed:** a slow or silent server cost up to 5 seconds whatever the clock said, and `stop` waited for it. develop does this since the option exists.
+
+**Measurements:** a silent local server and a name lookup that hangs for 8 seconds, packaged engine in a fresh process: `movetime 100` answers after 71 ms, `movetime 300` after 271 ms, a clock of 60 ms after 16 ms, each with a completed depth. Five of the ten new tests are red without the change, each with 5.0 seconds. With the option off nothing is called.
