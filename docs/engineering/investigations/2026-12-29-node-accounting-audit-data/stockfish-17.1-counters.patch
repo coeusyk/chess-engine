@@ -1,0 +1,439 @@
+Only in sfbuild/instr: acct.h
+diff -ru -x '*.o' -x '*.nnue' -x stockfish -x .depend -x '*.gcda' -x '*.gcno' sfbuild/ref/search.cpp sfbuild/instr/search.cpp
+--- sfbuild/ref/search.cpp	2026-12-28 21:09:10.583824738 +0000
++++ sfbuild/instr/search.cpp	2026-12-28 21:10:00.261211414 +0000
+@@ -17,6 +17,7 @@
+ */
+ 
+ #include "search.h"
++#include "acct.h"
+ 
+ #include <algorithm>
+ #include <array>
+@@ -609,9 +610,13 @@
+     constexpr bool rootNode = nodeType == Root;
+     const bool     allNode  = !(PvNode || cutNode);
+ 
++    ++Acct::c.mainCalls;
++    if (rootNode) ++Acct::c.rootCalls;
++
+     // Dive into quiescence search when the depth reaches zero
+     if (depth <= 0)
+     {
++        ++Acct::c.horizonToQ;
+         constexpr auto nt = PvNode ? PV : NonPV;
+         return qsearch<nt>(pos, ss, alpha, beta);
+     }
+@@ -624,7 +629,10 @@
+     {
+         alpha = value_draw(this->nodes);
+         if (alpha >= beta)
++        {
++            ++Acct::c.exitRep;
+             return alpha;
++        }
+     }
+ 
+     assert(-VALUE_INFINITE <= alpha && alpha < beta && beta <= VALUE_INFINITE);
+@@ -670,8 +678,11 @@
+         // Step 2. Check for aborted search and immediate draw
+         if (threads.stop.load(std::memory_order_relaxed) || pos.is_draw(ss->ply)
+             || ss->ply >= MAX_PLY)
++        {
++            ++Acct::c.exitDraw;
+             return (ss->ply >= MAX_PLY && !ss->inCheck) ? evaluate(pos)
+                                                         : value_draw(thisThread->nodes);
++        }
+ 
+         // Step 3. Mate distance pruning. Even if we mate at the next move our score
+         // would be at best mate_in(ss->ply + 1), but if alpha is already bigger because
+@@ -682,7 +693,10 @@
+         alpha = std::max(mated_in(ss->ply), alpha);
+         beta  = std::min(mate_in(ss->ply + 1), beta);
+         if (alpha >= beta)
++        {
++            ++Acct::c.exitMdp;
+             return alpha;
++        }
+     }
+ 
+     assert(0 <= ss->ply && ss->ply < MAX_PLY);
+@@ -731,7 +745,10 @@
+         // Partial workaround for the graph history interaction problem
+         // For high rule50 counts don't produce transposition table cutoffs.
+         if (pos.rule50_count() < 90)
++        {
++            ++Acct::c.exitTt;
+             return ttData.value;
++        }
+     }
+ 
+     // Step 5. Tablebases probe
+@@ -773,6 +790,7 @@
+                                    std::min(MAX_PLY - 1, depth + 6), Move::none(), VALUE_NONE,
+                                    tt.generation());
+ 
++                    ++Acct::c.exitTb;
+                     return value;
+                 }
+ 
+@@ -853,7 +871,11 @@
+     // If eval is really low, skip search entirely and return the qsearch value.
+     // For PvNodes, we must have a guard against mates being returned.
+     if (!PvNode && eval < alpha - 461 - 315 * depth * depth)
++    {
++        ++Acct::c.exitRazor;
++        ++Acct::c.qFromRazor;
+         return qsearch<NonPV>(pos, ss, alpha, beta);
++    }
+ 
+     // Step 8. Futility pruning: child node
+     // The depth condition is important for mate finding.
+@@ -862,7 +884,10 @@
+                - (ss - 1)->statScore / 301 + 37 - std::abs(correctionValue) / 139878
+              >= beta
+         && eval >= beta && (!ttData.move || ttCapture) && !is_loss(beta) && !is_win(eval))
++    {
++        ++Acct::c.exitFutility;
+         return beta + (eval - beta) / 3;
++    }
+ 
+     // Step 9. Null move search with verification search
+     if (cutNode && (ss - 1)->currentMove != Move::null() && eval >= beta
+@@ -879,6 +904,8 @@
+         ss->continuationCorrectionHistory = &thisThread->continuationCorrectionHistory[NO_PIECE][0];
+ 
+         do_null_move(pos, st);
++        ++Acct::c.nullMoves;
++        ++Acct::c.nullCalls;
+ 
+         Value nullValue = -search<NonPV>(pos, ss + 1, -beta, -beta + 1, depth - R, false);
+ 
+@@ -888,7 +915,10 @@
+         if (nullValue >= beta && !is_win(nullValue))
+         {
+             if (thisThread->nmpMinPly || depth < 16)
++            {
++                ++Acct::c.exitNull;
+                 return nullValue;
++            }
+ 
+             assert(!thisThread->nmpMinPly);  // Recursive verification is not allowed
+ 
+@@ -896,12 +926,16 @@
+             // until ply exceeds nmpMinPly.
+             thisThread->nmpMinPly = ss->ply + 3 * (depth - R) / 4;
+ 
++            ++Acct::c.verifyCalls;
+             Value v = search<NonPV>(pos, ss, beta - 1, beta, depth - R, false);
+ 
+             thisThread->nmpMinPly = 0;
+ 
+             if (v >= beta)
++            {
++                ++Acct::c.exitNull;
+                 return nullValue;
++            }
+         }
+     }
+ 
+@@ -938,7 +972,10 @@
+                 continue;
+ 
+             if (!pos.legal(move))
++            {
++                ++Acct::c.illegalProbcut;
+                 continue;
++            }
+ 
+             assert(pos.capture_stage(move));
+ 
+@@ -946,6 +983,7 @@
+ 
+             do_move(pos, move, st);
+             thisThread->nodes.fetch_add(1, std::memory_order_relaxed);
++            ++Acct::c.probcutMoves;
+ 
+             ss->currentMove = move;
+             ss->isTTMove    = (move == ttData.move);
+@@ -959,8 +997,11 @@
+ 
+             // If the qsearch held, perform the regular search
+             if (value >= probCutBeta && probCutDepth > 0)
++            {
++                ++Acct::c.probcutCalls;
+                 value = -search<NonPV>(pos, ss + 1, -probCutBeta, -probCutBeta + 1, probCutDepth,
+                                        !cutNode);
++            }
+ 
+             undo_move(pos, move);
+ 
+@@ -971,18 +1012,25 @@
+                                probCutDepth + 1, move, unadjustedStaticEval, tt.generation());
+ 
+                 if (!is_decisive(value))
++                {
++                    ++Acct::c.exitProbcut;
+                     return value - (probCutBeta - beta);
++                }
+             }
+         }
+     }
+ 
+ moves_loop:  // When in check, search starts here
++    ++Acct::c.reachedMoveLoop;
+ 
+     // Step 12. A small Probcut idea
+     probCutBeta = beta + 415;
+     if ((ttData.bound & BOUND_LOWER) && ttData.depth >= depth - 4 && ttData.value >= probCutBeta
+         && !is_decisive(beta) && is_valid(ttData.value) && !is_decisive(ttData.value))
++    {
++        ++Acct::c.exitSmallProbcut;
+         return probCutBeta;
++    }
+ 
+     const PieceToHistory* contHist[] = {
+       (ss - 1)->continuationHistory, (ss - 2)->continuationHistory, (ss - 3)->continuationHistory,
+@@ -1007,7 +1055,10 @@
+ 
+         // Check for legality
+         if (!pos.legal(move))
++        {
++            ++Acct::c.illegalMain;
+             continue;
++        }
+ 
+         // At root obey the "searchmoves" option and skip moves not listed in Root
+         // Move List. In MultiPV mode we also skip PV moves that have been already
+@@ -1070,13 +1121,13 @@
+                     Value futilityValue = ss->staticEval + 242 + 230 * lmrDepth
+                                         + PieceValue[capturedPiece] + 133 * captHist / 1024;
+                     if (futilityValue <= alpha)
+-                        continue;
++                        { ++Acct::c.prunedMain; continue; }
+                 }
+ 
+                 // SEE based pruning for captures and checks
+                 int seeHist = std::clamp(captHist / 32, -138 * depth, 135 * depth);
+                 if (!pos.see_ge(move, -154 * depth - seeHist))
+-                    continue;
++                    { ++Acct::c.prunedMain; continue; }
+             }
+             else
+             {
+@@ -1087,7 +1138,7 @@
+ 
+                 // Continuation history based pruning
+                 if (history < -4348 * depth)
+-                    continue;
++                    { ++Acct::c.prunedMain; continue; }
+ 
+                 history += 68 * thisThread->mainHistory[us][move.from_to()] / 32;
+ 
+@@ -1104,14 +1155,14 @@
+                     if (bestValue <= futilityValue && !is_decisive(bestValue)
+                         && !is_win(futilityValue))
+                         bestValue = futilityValue;
+-                    continue;
++                    { ++Acct::c.prunedMain; continue; }
+                 }
+ 
+                 lmrDepth = std::max(lmrDepth, 0);
+ 
+                 // Prune moves with negative SEE
+                 if (!pos.see_ge(move, -27 * lmrDepth * lmrDepth))
+-                    continue;
++                    { ++Acct::c.prunedMain; continue; }
+             }
+         }
+ 
+@@ -1138,6 +1189,7 @@
+                 Depth singularDepth = newDepth / 2;
+ 
+                 ss->excludedMove = move;
++                ++Acct::c.excludedCalls;
+                 value =
+                   search<NonPV>(pos, ss, singularBeta - 1, singularBeta, singularDepth, cutNode);
+                 ss->excludedMove = Move::none();
+@@ -1186,6 +1238,7 @@
+         // Step 16. Make the move
+         do_move(pos, move, st, givesCheck);
+         thisThread->nodes.fetch_add(1, std::memory_order_relaxed);
++        ++Acct::c.mainMoves;
+ 
+         // Add extension to new depth
+         newDepth += extension;
+@@ -1260,7 +1313,7 @@
+ 
+             ss->reduction = newDepth - d;
+ 
+-            value         = -search<NonPV>(pos, ss + 1, -(alpha + 1), -alpha, d, true);
++            value         = -(++Acct::c.childCalls, search<NonPV>(pos, ss + 1, -(alpha + 1), -alpha, d, true));
+             ss->reduction = 0;
+ 
+ 
+@@ -1275,7 +1328,7 @@
+                 newDepth += doDeeperSearch - doShallowerSearch;
+ 
+                 if (newDepth > d)
+-                    value = -search<NonPV>(pos, ss + 1, -(alpha + 1), -alpha, newDepth, !cutNode);
++                    value = -(++Acct::c.childCalls, search<NonPV>(pos, ss + 1, -(alpha + 1), -alpha, newDepth, !cutNode));
+ 
+                 // Post LMR continuation history updates
+                 int bonus = 1600;
+@@ -1293,8 +1346,8 @@
+                 r += 1156;
+ 
+             // Note that if expected reduction is high, we reduce search depth here
+-            value = -search<NonPV>(pos, ss + 1, -(alpha + 1), -alpha,
+-                                   newDepth - (r > 3495) - (r > 5510 && newDepth > 2), !cutNode);
++            value = -(++Acct::c.childCalls, search<NonPV>(pos, ss + 1, -(alpha + 1), -alpha,
++                                   newDepth - (r > 3495) - (r > 5510 && newDepth > 2), !cutNode));
+         }
+ 
+         // For PV nodes only, do a full PV search on the first move or after a fail high,
+@@ -1308,7 +1361,7 @@
+             if (move == ttData.move && thisThread->rootDepth > 8)
+                 newDepth = std::max(newDepth, 1);
+ 
+-            value = -search<PV>(pos, ss + 1, -beta, -alpha, newDepth, false);
++            value = -(++Acct::c.childCalls, search<PV>(pos, ss + 1, -beta, -alpha, newDepth, false));
+         }
+ 
+         // Step 19. Undo move
+@@ -1518,6 +1571,7 @@
+ 
+     static_assert(nodeType != Root);
+     constexpr bool PvNode = nodeType == PV;
++    ++Acct::c.qCalls;
+ 
+     assert(alpha >= -VALUE_INFINITE && alpha < beta && beta <= VALUE_INFINITE);
+     assert(PvNode || (alpha == beta - 1));
+@@ -1527,7 +1581,10 @@
+     {
+         alpha = value_draw(this->nodes);
+         if (alpha >= beta)
++        {
++            ++Acct::c.qExitRep;
+             return alpha;
++        }
+     }
+ 
+     Move      pv[MAX_PLY + 1];
+@@ -1557,7 +1614,10 @@
+ 
+     // Step 2. Check for an immediate draw or maximum ply reached
+     if (pos.is_draw(ss->ply) || ss->ply >= MAX_PLY)
++    {
++        ++Acct::c.qExitDraw;
+         return (ss->ply >= MAX_PLY && !ss->inCheck) ? evaluate(pos) : VALUE_DRAW;
++    }
+ 
+     assert(0 <= ss->ply && ss->ply < MAX_PLY);
+ 
+@@ -1574,7 +1634,10 @@
+     if (!PvNode && ttData.depth >= DEPTH_QS
+         && is_valid(ttData.value)  // Can happen when !ttHit or when access race in probe()
+         && (ttData.bound & (ttData.value >= beta ? BOUND_LOWER : BOUND_UPPER)))
++    {
++        ++Acct::c.qExitTt;
+         return ttData.value;
++    }
+ 
+     // Step 4. Static evaluation of the position
+     Value      unadjustedStaticEval = VALUE_NONE;
+@@ -1615,6 +1678,7 @@
+                 ttWriter.write(posKey, value_to_tt(bestValue, ss->ply), false, BOUND_LOWER,
+                                DEPTH_UNSEARCHED, Move::none(), unadjustedStaticEval,
+                                tt.generation());
++            ++Acct::c.qExitStandPat;
+             return bestValue;
+         }
+ 
+@@ -1642,7 +1706,10 @@
+         assert(move.is_ok());
+ 
+         if (!pos.legal(move))
++        {
++            ++Acct::c.illegalQ;
+             continue;
++        }
+ 
+         givesCheck = pos.gives_check(move);
+         capture    = pos.capture_stage(move);
+@@ -1657,7 +1724,7 @@
+                 && move.type_of() != PROMOTION)
+             {
+                 if (moveCount > 2)
+-                    continue;
++                    { ++Acct::c.prunedQ; continue; }
+ 
+                 Value futilityValue = futilityBase + PieceValue[pos.piece_on(move.to_sq())];
+ 
+@@ -1666,7 +1733,7 @@
+                 if (futilityValue <= alpha)
+                 {
+                     bestValue = std::max(bestValue, futilityValue);
+-                    continue;
++                    { ++Acct::c.prunedQ; continue; }
+                 }
+ 
+                 // If static exchange evaluation is low enough
+@@ -1674,7 +1741,7 @@
+                 if (!pos.see_ge(move, alpha - futilityBase))
+                 {
+                     bestValue = std::min(alpha, futilityBase);
+-                    continue;
++                    { ++Acct::c.prunedQ; continue; }
+                 }
+             }
+ 
+@@ -1684,11 +1751,11 @@
+                        + thisThread->pawnHistory[pawn_structure_index(pos)][pos.moved_piece(move)]
+                                                 [move.to_sq()]
+                      <= 6290)
+-                continue;
++                { ++Acct::c.prunedQ; continue; }
+ 
+             // Do not search moves with bad enough SEE values
+             if (!pos.see_ge(move, -75))
+-                continue;
++                { ++Acct::c.prunedQ; continue; }
+         }
+ 
+         // Step 7. Make and search the move
+@@ -1696,6 +1763,7 @@
+ 
+         do_move(pos, move, st, givesCheck);
+         thisThread->nodes.fetch_add(1, std::memory_order_relaxed);
++        ++Acct::c.qMoves;
+ 
+         // Update the current move
+         ss->currentMove = move;
+diff -ru -x '*.o' -x '*.nnue' -x stockfish -x .depend -x '*.gcda' -x '*.gcno' sfbuild/ref/uci.cpp sfbuild/instr/uci.cpp
+--- sfbuild/ref/uci.cpp	2026-12-28 21:09:10.584372529 +0000
++++ sfbuild/instr/uci.cpp	2026-12-28 21:10:00.265186801 +0000
+@@ -17,6 +17,7 @@
+ */
+ 
+ #include "uci.h"
++#include "acct.h"
+ 
+ #include <algorithm>
+ #include <cctype>
+@@ -266,6 +267,7 @@
+                     engine.wait_for_search_finished();
+                 }
+ 
++                Acct::flush(std::to_string(cnt - 1).c_str(), nodesSearched);
+                 nodes += nodesSearched;
+                 nodesSearched = 0;
+             }
+@@ -285,6 +287,7 @@
+ 
+     elapsed = now() - elapsed + 1;  // Ensure positivity to avoid a 'divide by zero'
+ 
++    Acct::dump("total", Acct::total, nodes);
+     dbg_print();
+ 
+     std::cerr << "\n==========================="    //

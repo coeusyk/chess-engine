@@ -1200,6 +1200,22 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:** develop `a417664c` against itself: no difference. With `mate_verify` off it blocks on two false announcements (`mates-670`, `src-37`). On the committed rows of the razoring ablation the primary comparison is 16 lost and 54 gained (p = 5.9e-6), and two more accepted moves give 3 and 10 (p = 0.09, from 0.0002 to 1 with the unresolved positions). All four sensitivity analyses read as undetermined there, the one with one extra move included (p from 0.00002 to 0.04). Record: `docs/engineering/investigations/2026-12-28-verified-mating-moves.md`.
 
+### [2026-12-29] One unit for comparing node counts between engines
+
+**Built:** `docs/engineering/node-counting.md`, one page that says what Vex, Stockfish and chess22k count as a node, with the records in `docs/engineering/investigations/2026-12-29-node-accounting-audit-data`. `--bench-node-accounting` prints one more line, `Node-accounting-moves`, with the moves made and their ratio to the reported nodes.
+
+**Decisions Made:**
+
+- **Moves made is the only Vex figure set beside another engine's nodes.** Vex reports alpha-beta calls that reach move generation, Stockfish and chess22k report moves made on the board. The page states it as a rule because the explanation of 2026-12-09 sat in a phase log and the two units were mixed again afterwards.
+- **No conversion factor.** The 4.39 moves per node of #473 is right for `f757868` and is 3.38 (Classical) and 3.11 (Empyrean I) on `7b347c2b`. By position it runs from 2.1 to 6.3.
+- **One line and no new tool.** The counters already existed, but a reader had to know which four of them to add. A line per position was tried for the spread, and it stays in the data folder as a patch.
+- **`info nodes` keeps its meaning.** Changing it would break every recorded node count and signature for a gain in presentation only.
+- **The older documents stay as they are.** The page lists the ones that rest on 4.39 or mix the units.
+
+**Broke / Fixed:** nothing in the engine. Found on the way and recorded on the page: the last `info` line of a search that is cut off can leave out the nodes of the unfinished iteration (72,039 printed, 84,616 counted).
+
+**Measurements:** 31 bench positions, depth 13, `7b347c2b`: 13,914,028 moves for 4,119,334 nodes with Classical, 12,458,537 for 4,010,286 with Empyrean I. The bench node lines are unchanged by the new line. Counts only, no speed was measured.
+
 ### [2026-12-28] The table move ordering test counts quiescence nodes (#533)
 
 **Built:** one assertion of `MateTtRepetitionRegressionTest` now compares interior plus quiescence nodes where it compared interior nodes alone. No engine code changed.
