@@ -1270,7 +1270,9 @@ public class UciApplication {
             // Opening book probe — skip when pondering (we're searching the opponent's position).
             // Book is guaranteed open if handlePosition() ran before this go (see reopen guard there).
             // go mate N never takes a book move: a book move proves no mate.
-            if (ownBook && !isPonder && goSession.mateMoves == 0) {
+            // Nor does go searchmoves: the book move need not be in the list.
+            List<Move> searchMovesList = parseSearchMoves(parts, searchBoard);
+            if (ownBook && !isPonder && goSession.mateMoves == 0 && searchMovesList.isEmpty()) {
                 long halfMoves = 2L * (Math.max(1, searchBoard.getFullMoves()) - 1)
                         + (Piece.isWhite(searchBoard.getActiveColor()) ? 0 : 1);
                 if (halfMoves < bookDepth * 2L) {
@@ -1303,7 +1305,6 @@ public class UciApplication {
                 searcher.setSyzygy50MoveRule(syzygy50MoveRule);
             }
 
-            List<Move> searchMovesList = parseSearchMoves(parts, searchBoard);
             if (!searchMovesList.isEmpty()) {
                 searcher.setSearchMoves(searchMovesList);
             }

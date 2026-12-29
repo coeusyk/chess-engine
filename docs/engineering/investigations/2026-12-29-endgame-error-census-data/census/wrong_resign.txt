@@ -1,0 +1,10 @@
+drawn positions awarded by resignation: 126 of resignations with a probeable final position {'Classical': 1971, 'Empyrean I': 31}
+by evaluator of the resigning side {'Classical': 126}
+KRBvKR 77 median last score of resigning side -4.07 of winning side 4.07 both sides beyond 4 pawns 70
+KRNvKR 15 median last score of resigning side -4.03 of winning side 4.03 both sides beyond 4 pawns 14
+KRvKP 7 median last score of resigning side -4.06 of winning side 4.19 both sides beyond 4 pawns 5
+KBBvKB 4 median last score of resigning side -4.324999999999999 of winning side 4.34 both sides beyond 4 pawns 4
+KBPvK 4 median last score of resigning side -8.98 of winning side 9.120000000000001 both sides beyond 4 pawns 4
+KPPvK 4 median last score of resigning side -4.58 of winning side 4.645 both sides beyond 4 pawns 4
+KRPvKR 4 median last score of resigning side -4.49 of winning side 4.460000000000001 both sides beyond 4 pawns 4
+KNNvKP 3 median last score of resigning side -5.26 of winning side 5.55 both sides beyond 4 pawns 3

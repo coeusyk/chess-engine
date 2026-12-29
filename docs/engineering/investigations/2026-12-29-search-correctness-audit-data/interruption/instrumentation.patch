@@ -1,0 +1,76 @@
+diff -ru wt/c3/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java work/c3/instr-src/coeusyk/game/chess/core/search/Searcher.java
+--- wt/c3/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java	2026-12-28 21:01:44.432722752 +0000
++++ work/c3/instr-src/coeusyk/game/chess/core/search/Searcher.java	2026-12-28 21:27:26.704898274 +0000
+@@ -1577,6 +1577,7 @@
+             if (ACCT) acctRazorQCalls++;
+             int qScore = quiescence(board, alpha, alpha + 1, ply, 0, shouldStopHard);
+             if (aborted) {
++                Trace.kinds[9]++;
+                 if (ACCT) acctAbortReturns++;
+                 return alpha;
+             }
+@@ -1614,6 +1615,7 @@
+             board.unmakeNullMove(nullMoveState);
+ 
+             if (aborted) {
++                Trace.kinds[10]++;
+                 if (ACCT) acctAbortReturns++;
+                 return alpha;
+             }
+@@ -1924,6 +1926,10 @@
+             moveIndex++;
+ 
+             if (aborted) {
++                Trace.kinds[11]++;
++                if (searchingSkipped) Trace.kinds[12]++;
++                if (lmrMove) Trace.kinds[13]++;
++                if (singularMoveToExtend == move) Trace.kinds[14]++;
+                 return bestScore == -INF ? alpha : bestScore;
+             }
+ 
+@@ -1948,14 +1954,18 @@
+                 if (moveIndex == 1) firstMoveCutoffs++;
+                 if (moveOrderingEnabled && isQuietMove(board, move)) {
+                     storeKillerMove(ply, move);
++                    Trace.add(3, ply, move, depth, 0);
+                     if (quietHistoryUpdatesEnabled) {
+                         updateHistory(move, board, depth);
++                        Trace.add(6, move, depth, ply, 0);
+                         for (int q = 0; q < quietsTriedCount; q++) {
+                             quietHistory.penalize(board, quietsTriedAtPly[q], depth);
++                            Trace.add(5, quietsTriedAtPly[q], depth, ply, 0);
+                         }
+                     }
+                     if (continuation != null) {
+                         quietHistory.rewardContinuation(board, move, onePlyBack, twoPliesBack, depth);
++                        Trace.add(4, move, onePlyBack, twoPliesBack, depth * 1000 + quietsTriedCount);
+                         for (int q = 0; q < quietsTriedCount; q++) {
+                             quietHistory.penalizeContinuation(board, quietsTriedAtPly[q], onePlyBack, twoPliesBack, depth);
+                         }
+@@ -1992,6 +2002,7 @@
+                 correctionHistory[colorIdx][pawnKey] = Math.max(-CORRECTION_HISTORY_MAX,
+                         Math.min(CORRECTION_HISTORY_MAX,
+                                 correctionHistory[colorIdx][pawnKey] + corrError * weight));
++                Trace.add(2, colorIdx, pawnKey, correctionHistory[colorIdx][pawnKey], 0);
+             }
+         }
+ 
+@@ -2311,6 +2322,7 @@
+             board.unmakeMove();
+ 
+             if (aborted) {
++                Trace.kinds[8]++;
+                 return SingularityResult.ABORTED;
+             }
+ 
+diff -ru wt/c3/engine-core/src/main/java/coeusyk/game/chess/core/search/TranspositionTable.java work/c3/instr-src/coeusyk/game/chess/core/search/TranspositionTable.java
+--- wt/c3/engine-core/src/main/java/coeusyk/game/chess/core/search/TranspositionTable.java	2026-12-28 21:01:44.432722752 +0000
++++ work/c3/instr-src/coeusyk/game/chess/core/search/TranspositionTable.java	2026-12-28 21:10:24.375281056 +0000
+@@ -265,6 +265,7 @@
+      * deep results from adjacent positions in the game tree.
+      */
+     public void store(long key, int bestMove, int depth, int score, TTBound bound) {
++        Trace.add(1, key, bestMove, (long) depth << 32 ^ score, bound.ordinal());
+         if (helperDiagnosticsEnabled) {
+             recordHelperActivity(true);
+         }

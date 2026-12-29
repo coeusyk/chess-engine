@@ -1,0 +1,11 @@
+unresolved5 899
+('4', 'differ') 60
+('4', 'known') 4787
+('5', 'differ') 404
+('5', 'known') 6253
+('draw', 4, 'n') 831
+('draw', 5, 'n') 878
+('resign', 4, 'drawn') 18
+('resign', 4, 'n') 1390
+('resign', 5, 'drawn') 126
+('resign', 5, 'n') 2002

@@ -1,0 +1,3 @@
+info depth 10 seldepth 17 score cp 25 nodes 15746 nps 17852 time 882 hashfull 3 pv e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 d2d4 e5d4 f3d4 c6d4
+info depth 11 seldepth 20 score cp 25 nodes 28080 nps 21550 time 1303 hashfull 5 pv e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 d2d4 e5d4 f3d4 c6d4 d1d4
+bestmove e2e4 ponder e7e5

@@ -1,0 +1,5 @@
+
+===========================
+Total time (ms) : 2977
+Nodes searched  : 2030154
+Nodes/second    : 681946

@@ -1,0 +1,4 @@
+games with KQvKR or KQvKP and a move from it: 251 of 42123
+by result/ending: {'Draw by insufficient mating material': 149, 'White wins by adjudication': 31, 'Black wins by adjudication': 25, 'Draw by adjudication': 17, 'Draw by 3-fold repetition': 17, 'Black mates': 7, 'White mates': 5}
+final exact outcome differs from recorded result: 1  drawn results: 183
+errors with material KQvKR/KQvKP: 0

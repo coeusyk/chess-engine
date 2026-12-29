@@ -1200,6 +1200,22 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:** develop `a417664c` against itself: no difference. With `mate_verify` off it blocks on two false announcements (`mates-670`, `src-37`). On the committed rows of the razoring ablation the primary comparison is 16 lost and 54 gained (p = 5.9e-6), and two more accepted moves give 3 and 10 (p = 0.09, from 0.0002 to 1 with the unresolved positions). All four sensitivity analyses read as undetermined there, the one with one extra move included (p from 0.00002 to 0.04). Record: `docs/engineering/investigations/2026-12-28-verified-mating-moves.md`.
 
+### [2026-12-29] One unit for comparing node counts between engines
+
+**Built:** `docs/engineering/node-counting.md`, one page that says what Vex, Stockfish and chess22k count as a node, with the records in `docs/engineering/investigations/2026-12-29-node-accounting-audit-data`. `--bench-node-accounting` prints one more line, `Node-accounting-moves`, with the moves made and their ratio to the reported nodes.
+
+**Decisions Made:**
+
+- **Moves made is the only Vex figure set beside another engine's nodes.** Vex reports alpha-beta calls that reach move generation, Stockfish and chess22k report moves made on the board. The page states it as a rule because the explanation of 2026-12-09 sat in a phase log and the two units were mixed again afterwards.
+- **No conversion factor.** The 4.39 moves per node of #473 is right for `f757868` and is 3.38 (Classical) and 3.11 (Empyrean I) on `7b347c2b`. By position it runs from 2.1 to 6.3.
+- **One line and no new tool.** The counters already existed, but a reader had to know which four of them to add. A line per position was tried for the spread, and it stays in the data folder as a patch.
+- **`info nodes` keeps its meaning.** Changing it would break every recorded node count and signature for a gain in presentation only.
+- **The older documents stay as they are.** The page lists the ones that rest on 4.39 or mix the units.
+
+**Broke / Fixed:** nothing in the engine. Found on the way and recorded on the page: the last `info` line of a search that is cut off can leave out the nodes of the unfinished iteration (72,039 printed, 84,616 counted).
+
+**Measurements:** 31 bench positions, depth 13, `7b347c2b`: 13,914,028 moves for 4,119,334 nodes with Classical, 12,458,537 for 4,010,286 with Empyrean I. The bench node lines are unchanged by the new line. Counts only, no speed was measured.
+
 ### [2026-12-28] The table move ordering test counts quiescence nodes (#533)
 
 **Built:** one assertion of `MateTtRepetitionRegressionTest` now compares interior plus quiescence nodes where it compared interior nodes alone. No engine code changed.
@@ -1214,6 +1230,19 @@ A match needs the owner's approval of this table or of a change to it.
 **Measurements:** on `a417664c`, table move that mates against one that does not: 2 and 3 interior nodes, 20 quiescence nodes each, so 22 against 23. With a mutant that drops the table move when the stored score is in the mate range the counts are equal, 3 and 3 interior, 26 and 26 in total, and both forms of the assertion fail. On develop `fc9ab02f` with continuation history the clean and the mutant counts are the same as these.
 
 **Limits:** the margin is one node. The sum can hide a loss of interior nodes when the quiescence nodes fall by more. An independent review (Gemini Helium, high effort) found nothing blocking. It found that the first explanation of the saving did not hold for this test, which is corrected here and in the test, and the failure message now gives both counts.
+
+### [2026-12-28] go searchmoves no longer takes a book move
+
+**Built:** `UciApplication` reads the `searchmoves` list before the opening book and leaves the book out when the list is not empty.
+
+**Decisions Made:**
+
+- **A restricted go searches, even when the book move is in the list.** Filtering the book's answer by the list would need a rule for which of the listed book moves to take.
+- **A list with no legal move counts as empty**, as the search already treats it, so the book still answers.
+
+**Broke / Fixed:** with `OwnBook` on, `position startpos` and `go depth 6 searchmoves a2a3` answered `bestmove e2e4`. The new test in `UciApplicationIntegrationTest`, which asks for depth 2, failed with that answer before the change.
+
+**Measurements:** none. Search and evaluation are unchanged, and no game was played.
 
 ### [2026-12-28] Eight mated nodes are asked for a real mate and not for one bound (PR #605)
 
@@ -1236,6 +1265,16 @@ A match needs the owner's approval of this table or of a change to it.
 - Twelve wrong searches were tried. Each one that the old assertion catches is caught by the new one. These searches are not committed. Neither assertion notices the mate verification switched off, and other tests of the class do.
 - The class has 25 tests on this baseline and passes with develop's search and with the search of #599 ported onto it. The figure of 22 in the commit message belongs to the older base of #599.
 - Limit: 6 of the 42 nodes (numbers 1, 16, 20, 30, 31 and 38 of the list, counted from 0) return a longer true mate under some legal order of moves or some table move. A later change of move order can fail this test again without a false claim. The orders were sampled, so there may be more such nodes.
+
+### [2026-12-28] Info time no longer restarts at ponderhit
+
+**Built:** `TimeManager.searchedMs()`, the time since the clock origin of the search, and the info lines report it. `ponderhit` does not move that origin once the search has started. A hit that arrives before the worker starts the search is the origin itself, and no info line has been printed by then.
+
+**Decisions Made:** The budget still runs from receipt of `ponderhit`, so `elapsedMs()`, the soft and hard limits and the `TIMEDIAG` line are unchanged. Only the reported time needs a second origin, because the node count it is divided into starts at `go ponder`. Without ponder both origins are the same value, the request origin of #424 included, so those searches print the same time as before.
+
+**Broke / Fixed:** After `ponderhit` the `time` field started again at zero while `nodes` kept counting from `go ponder`, so `nps` was far too high and time ran backwards within one search.
+
+**Measurements:** `go ponder wtime 60000 btime 60000` from the start position with `ponderhit` after 4 s, on a shared Linux host, so the rates are not comparable between runs. Develop `7b347c2b` printed `time 1983 nps 552374` for depth 16, less than the `time 3291` of depth 15. The fixed build printed `time 5826 nps 188012`, with the same node counts at every depth shown. The new test fails on develop with info times of 5021, 1, 23 and 68 ms over four depths.
 
 ### [2026-12-28] Continuation history takes develop with late quiet pruning, one stop condition is met (PR #602)
 
@@ -1398,6 +1437,20 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:** none new. The two matches are in the entries above.
 
+### [2026-12-29] Search correctness audit: seven defects, five corrected, one correction not recommended (#495, #533)
+
+**Built:** an audit of develop `7b347c2b` for defects left after #584, #588 and #602, in mate scores and the table, draws, interrupted searches and pruning. The record is `docs/engineering/investigations/2026-12-29-search-correctness-audit.md`. Each correction is a draft pull request of its own: #615, #616, #617, #618.
+
+**Decisions Made:**
+
+- **The queen value of delta pruning stays at 900.** The bound is wrong for Classical, which values a queen at 1,200, and a corrected build was tested. At equal nodes Stockfish prefers develop's moves (171 to 129 of 505 changed ones in two sets) and the tree grows by 9.1 percent at depth 13. A changed margin would need its own match, and nothing here speaks for one. The patch and the counts are kept with `docs/engineering/investigations/2026-12-29-delta-pruning-queen-value.md`.
+- **The dead position in quiescence is left.** The correction is one line and changes the tree in 3 of 31 bench positions. It can go along with a change to quiescence that is tested anyway.
+- **`go depth N` with a clock is left to the owner.** It ignores N, which was on record before.
+
+**Broke / Fixed:** nothing in this change, which is documentation.
+
+**Measurements:** 92,000 searches with every mate score checked under the fifty-move rule, 23 false ones, all from the fifty-move gap that #618 closes. 234,556 interrupted searches and 280,337 draw queries without a finding.
+
 ### [2026-12-29] The root fallback passes its screen and goes into develop (PR #608, #601)
 
 **Built:** nothing new. The registered screen of 2,000 games was played with the change as registered on 2026-12-28.
@@ -1411,6 +1464,21 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** 560 wins, 535 losses, 905 draws, +4.3 Elo, standard error 5.6 from 1,000 pairs, threshold -9.1. 0 of 148 host samples disturbed, no loss on time, no fault. A second count of the PGN with separate code agrees. 241,308 moves, 1,171 unscored and forced, none unscored with a choice. Details: `docs/engineering/investigations/2026-12-28-unscored-root-fallback.md`.
+
+### [2026-12-29] Endgame errors in the committed games, counted with exact tables (#524)
+
+**Built:** a replay of all 42,123 distinct committed games against Syzygy tables of up to 5 men, and searches of the errors with current develop at 200,000, 2 million and 6 million nodes. The record is `docs/engineering/investigations/2026-12-29-endgame-error-census.md`.
+
+**Decisions Made:**
+
+- **No evaluation term and no training goal is proposed.** Play with 5 men or fewer changed the result in 0.97 percent of the games, so a match could not see such a gain.
+- **The label "limited by the evaluation" was withdrawn.** It rested on a correlation per kind of ending, and the independent check showed that this does not predict which evaluator holds a position.
+- **A term for the right corner in bishop and knight against king was tried and dropped.** It mates in 2 of 25 positions against 0 of 25. No second form was tried.
+- **Local tables are judged by correct play, not by Elo.** Probed at the root with distances, 4 men reach 11 percent of the errors and 5 men all of them.
+
+**Broke / Fixed:** nothing in the engine. A resignation limit decided by one side awarded 165 drawn endings as wins, 77 of them rook and bishop against rook.
+
+**Measurements:** 214,416 of 215,009 moves with 5 men or fewer checked, 1,653 errors in 642 games, 818 of them in rook and pawn against rook. Of the 1,182 errors by Classical that were searched again, develop repeats 65 percent at 200,000 nodes and 42 percent at 2 million. No game was played.
 
 ### [2026-12-29] The fail high answer on develop with continuation history and the root fallback, screen registered again (PR #609, #356)
 
@@ -1439,6 +1507,21 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** 622 wins, 529 losses, 849 draws, +16.2 Elo, standard error 5.8 from 1,000 pairs, fixed threshold -9.2. 0 of 146 host samples disturbed, 0 losses on time by the changed build and 0 by develop, no fault. A second count of the PGN with separate code agrees. Details: `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`.
+
+### [2026-12-29] The qualification cycle of #608, #609 and #612 is closed
+
+**Built:** `tools/ci_gate.py`, which refuses a match launch until every check on the commits of both builds has completed and passed. The testing policy asks for it as item 8 of its launch list.
+
+**Decisions Made:**
+
+- **#608 and #609 are accepted integrations** (owner). Both passed a bounded screen. Neither shows a gain.
+- **#612 is rejected and archived** under the tag `archive/mate-distance-bounds-612` with its implementation, records and measurements, and the pull request is closed without its engine changes. H0 was accepted at [0, 10] with Empyrean I. The candidate is not tuned further.
+- **Tactical improvement and competitive acceptance stay apart.** The candidate finds more known mates and loses none. That, and the exception to its clause on longer mates, only led to the match.
+- **The low free memory during the matches breached no requirement.** The 8,192 MiB of the host gate are a condition for the start (`CLAUDE.md`, the WSL qualification of 2026-11-24, the match record of 2026-12-22). No document sets a limit during play, and the registrations of the three matches ask only for a start check and a record. One earlier match, the time odds match of 2026-12-15, registered a floor of its own at 2,048 MiB. The three matches stay valid, and the search shows no effect (below).
+
+**Broke / Fixed:** the screen of #609 was started at 4:11 AM IST on 2026-12-29 while the CI of its last commit `9930ed36` was still running. That commit changed one test and documents, the jar of the match was built from sources that had passed CI, and the run passed during the match. So the result stands, and the order was still wrong. The gate above would have refused the start.
+
+**Measurements:** least free host memory 5,565 MiB (#608), 3,451 (#609) and 3,255 (#612). It was no short dip: 145 of 146 samples of #609 and 480 of 484 of #612 were below 8,192 MiB, with medians of 3,513 and 3,890. WSL swapped nothing, no game was lost on time and nothing failed. Paging on the Windows side was not measured. The search did not slow down either: over the ten tenths of the match of #612, in the order of play, the mean depth was 11.99 to 12.10, the mean move time 0.117 to 0.120 s and the longest move 0.33 s. The other two matches look the same (longest moves 0.43 and 0.30 s).
 
 ### [2026-12-29] Two more gaps of the online tablebase answer, found by an independent check (PR #619, #524)
 

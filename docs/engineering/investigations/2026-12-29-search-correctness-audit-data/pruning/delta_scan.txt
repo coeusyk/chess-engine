@@ -1,0 +1,3 @@
+HIT d=1 prod e3e5 -53 [e3e5] off e3g3 161 fen 8/1p2kBQ1/p1n5/2P5/1P3p2/P1P1q2P/3rp1PK/4R3 b - - 0 1
+HIT d=3 prod a8a7 627 [a8a7 f6g5 d7e7] off g5h5 1029 fen K3N3/2BRb2B/p4pQ1/1pppp1R1/3k2P1/1PNp3r/3P1P2/q3r2b w - - 0 1
+positions=190 hits=2

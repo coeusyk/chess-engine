@@ -1,0 +1,50 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/models/Board.java b/engine-core/src/main/java/coeusyk/game/chess/core/models/Board.java
+index 1877d035..7dfc3a0e 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/models/Board.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/models/Board.java
+@@ -1345,17 +1345,10 @@ public class Board {
+     public boolean isInsufficientMaterial() {
+         if (whitePawns != 0 || whiteRooks != 0 || whiteQueens != 0) return false;
+         if (blackPawns != 0 || blackRooks != 0 || blackQueens != 0) return false;
+-        int wMinors = Long.bitCount(whiteKnights) + Long.bitCount(whiteBishops);
+-        int bMinors = Long.bitCount(blackKnights) + Long.bitCount(blackBishops);
+-        if (wMinors == 0 && bMinors == 0) return true;
+-        if (wMinors == 1 && bMinors == 0) return true;
+-        if (wMinors == 0 && bMinors == 1) return true;
+-        if (wMinors == 1 && bMinors == 1 && whiteKnights == 0 && blackKnights == 0) {
+-            int wSq = Long.numberOfTrailingZeros(whiteBishops);
+-            int bSq = Long.numberOfTrailingZeros(blackBishops);
+-            return ((wSq / 8 + wSq % 8) % 2) == ((bSq / 8 + bSq % 8) % 2);
+-        }
+-        return false;
++        long knights = whiteKnights | blackKnights;
++        long bishops = whiteBishops | blackBishops;
++        if (knights != 0) return Long.bitCount(knights | bishops) == 1;
++        return (bishops & 0xAA55AA55AA55AA55L) == 0 || (bishops & 0x55AA55AA55AA55AAL) == 0;
+     }
+ 
+     public String toFen() {
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+index 1d0bbcb7..07ecf136 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -2567,6 +2567,9 @@ public class Searcher {
+         }
+ 
+         // Alpha-beta checks repetition at entry to quiescence. Evasions can repeat deeper in the line.
++        if (qPly > 0 && board.isInsufficientMaterial()) {
++            return 0;
++        }
+         if (qPly > 0 && board.isRepetitionDraw()) {
+             return contemptScore(board);
+         }
+@@ -2641,6 +2644,9 @@ public class Searcher {
+                 bigDelta += DELTA_PIECE_VALUES[Piece.Queen] - DELTA_PIECE_VALUES[Piece.Pawn];
+             }
+             if (standPat + bigDelta < alpha) {
++                if (Long.bitCount(board.getAllOccupancy()) <= 8 && !hasLegalMove(board, ply)) {
++                    return 0;
++                }
+                 return standPat;
+             }
+         }

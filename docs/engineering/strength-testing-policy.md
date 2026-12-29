@@ -73,7 +73,9 @@ The launch note for every screen and SPRT states these, and each one is checked 
 
 7. For a match of a network candidate: whether it is production-directed or research only, and the result of the production screening (see "Network candidates" below).
 
-The prepared argument manifest (`--prepare-only`) and the provenance record already hold items 1 to 4, and the manifest can be read before the first game. Items 5 to 7 are in the note.
+8. CI. Every check on the exact commits of both builds has completed and passed, for the change the head that holds its registration. The launch script of the match runs `python3 tools/ci_gate.py <commit of the change> <reference commit>` before it reserves the host, and does not start on any other exit status than 0. A run that is still in progress is no pass, also when the commit changes only tests or documents. Added on 2026-12-29, after the screen of #609 had been started while the checks of its last commit were running.
+
+The prepared argument manifest (`--prepare-only`) and the provenance record already hold items 1 to 4, and the manifest can be read before the first game. Items 5 to 8 are in the note.
 
 ## Stopping a run early
 
