@@ -1253,6 +1253,21 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:** key off equals develop on 71 of 71 positions with both evaluators. Mating moves played on 1,550 known mates 1,499 to 1,499 with Classical and 1,523 to 1,521 with Empyrean I, no false mate. Native time to depth 13 0.957 and 0.977. CI run 52230339800 passes. No match was played. Details and the proposed registration: `docs/engineering/investigations/2026-12-28-continuation-history-requalified.md`.
 
+### [2026-12-28] Two gaps in draw recognition: stalemate behind the delta cut, bishops on one colour
+
+**Built:** two corrections, one commit each. Quiescence asks for a legal move before its node-level delta cut returns the static score with 8 pieces or fewer, and returns 0 without one. `Board.isInsufficientMaterial` answers true for any number of bishops of either side on one square colour, beside the two kings.
+
+**Decisions Made:**
+
+- **The stalemate test sits inside the cut.** The guard further down was never reached from there. It runs only when the cut is about to fire with 8 pieces or fewer, uses the node's own move buffer and allocates nothing. The stand-pat beta cutoff keeps its pinned behaviour.
+- **The dead position test is not added to quiescence.** It changes the bench tree, so it needs a match decision. A position that quiescence reaches by its own captures therefore still gets the static score.
+- **Null move and razoring at a stalemated node are unchanged.** No effect at the root was found.
+- **The other callers take the new answer.** Self-play adjudication, the game status of the REST service and the flags of the PGN replayer now report these positions as drawn by material, which they are. None of them depended on the old answer, and the tuner does not call it.
+
+**Broke / Fixed:** with 7 or 8 pieces quiescence could score a stalemated side by its material: `k7/P7/1K6/8/8/8/8/4RRRR b` with the window (-101, -100) returned -2747. In `1k6/8/8/2QQ4/8/2BR4/3K4/Nq6 b` the engine missed the draw by b1e1 at depths 2 to 4 with both evaluators, and now plays it. At depth 1 it still does not, because after Kc2 the draw needs a second quiet check, which quiescence does not search. `4k3/8/8/8/8/4B3/8/2B1K3 w` was scored as a win for White and is now 0. This was a known limit in the reliability fixes of Empyrean I.
+
+**Measurements:** bench to depth 13 (`--bench-raw 13`) has the node count of develop in all 31 positions with both evaluators (4,119,334 Classical, 4,010,286 Empyrean I). Against python-chess on 46,080 random positions over all 256 counts of 0 to 3 knights and bishops per side, some with a pawn, rook or queen added: 0 differences, where develop missed 1,164 of the 2,081 dead positions. A second check with its own generator searched every placement of the kings and one to three bishops on one colour, 137 million positions, and found no checkmate. Times were not measured natively, and no game was played.
+
 ### [2026-12-28] Continuation history may play its gain match under an exception to condition 3 (PR #602)
 
 **Built:** nothing. The jars, the arguments and the launch script are those of the registration.
