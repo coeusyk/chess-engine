@@ -1364,3 +1364,18 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** 622 wins, 529 losses, 849 draws, +16.2 Elo, standard error 5.8 from 1,000 pairs, fixed threshold -9.2. 0 of 146 host samples disturbed, 0 losses on time by the changed build and 0 by develop, no fault. A second count of the PGN with separate code agrees. Details: `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`.
+
+### [2026-12-29] The qualification cycle of #608, #609 and #612 is closed
+
+**Built:** `tools/ci_gate.py`, which refuses a match launch until every check on the commits of both builds has completed and passed. The testing policy asks for it as item 8 of its launch list.
+
+**Decisions Made:**
+
+- **#608 and #609 are accepted integrations** (owner). Both passed a bounded screen. Neither shows a gain.
+- **#612 is rejected and archived** under the tag `archive/mate-distance-bounds-612` with its implementation, records and measurements, and the pull request is closed without its engine changes. H0 was accepted at [0, 10] with Empyrean I. The candidate is not tuned further.
+- **Tactical improvement and competitive acceptance stay apart.** The candidate finds more known mates and loses none. That, and the exception to its clause on longer mates, only led to the match.
+- **The low free memory during the matches breached no requirement.** The 8,192 MiB of the host gate are a condition for the start (`CLAUDE.md`, the WSL qualification of 2026-11-24, the match record of 2026-12-22). No document sets a limit during play, and the registrations of the three matches ask only for a start check and a record. One earlier match, the time odds match of 2026-12-15, registered a floor of its own at 2,048 MiB. The three matches stay valid, and the search shows no effect (below).
+
+**Broke / Fixed:** the screen of #609 was started at 4:11 AM IST on 2026-12-29 while the CI of its last commit `9930ed36` was still running. That commit changed one test and documents, the jar of the match was built from sources that had passed CI, and the run passed during the match. So the result stands, and the order was still wrong. The gate above would have refused the start.
+
+**Measurements:** least free host memory 5,565 MiB (#608), 3,451 (#609) and 3,255 (#612). It was no short dip: 145 of 146 samples of #609 and 480 of 484 of #612 were below 8,192 MiB, with medians of 3,513 and 3,890. WSL swapped nothing, no game was lost on time and nothing failed. Paging on the Windows side was not measured. The search did not slow down either: over the ten tenths of the match of #612, in the order of play, the mean depth was 11.99 to 12.10, the mean move time 0.117 to 0.120 s and the longest move 0.33 s. The other two matches look the same (longest moves 0.43 and 0.30 s).
