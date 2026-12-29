@@ -1447,3 +1447,17 @@ The record is `docs/engineering/investigations/2026-12-28-mate-distance-bounds.m
 **Broke / Fixed:** two recorded cuts of `FailHighAnswerTest` moved with the bounds and were replaced at the same positions. The new assertion of #609 on the study cuts found one of them.
 
 **Measurements:** known mates played 840 to 929 and 858 to 926 of 1,050, 405 to 457 and 412 to 451 of 500 (Classical and Empyrean I), none lost. Native time to depth over develop 1.002 with Classical and 1.100 with Empyrean I, the second nearly all from one bench position. Details: `docs/engineering/investigations/2026-12-28-mate-distance-bounds.md`.
+
+### [2026-12-29] The mate distance bounds do not pass their gain test (PR #612, #533, #401)
+
+**Built:** nothing new. The registered SPRT [0, 10] with Empyrean I was played.
+
+**Decisions Made:**
+
+- **Rejected as registered and not merged.** H0 was accepted in a valid run.
+- **The check with Classical was not played,** because it was registered to follow an accepted gain test only.
+- **The result is not read as harm.** The interval includes zero and gains below 10 Elo.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** 6,712 games, 1,944 wins, 1,907 losses, 2,861 draws, log likelihood ratio -2.99, +2.0 Elo (-4.2 to +8.1). 0 of 484 host samples disturbed, no loss on time, no fault. A second count of the PGN with separate code agrees. Details: `docs/engineering/investigations/2026-12-28-mate-distance-bounds.md`.

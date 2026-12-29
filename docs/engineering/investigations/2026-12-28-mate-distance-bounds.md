@@ -1,6 +1,6 @@
 # Bounds from the mate distance
 
-**The registered clause on longer mates is not met.** On develop `a417664c` the candidate reports a larger share of mates longer than the mate file than develop does on all four sets, as it did on `22735a51`: 27 of 927 against 19 of 728 (screen, Classical), 25 of 929 against 18 of 768 (screen, Empyrean I), 23 of 455 against 12 of 335 (held out, Classical) and 21 of 454 against 17 of 372 (held out, Empyrean I). On develop `7b347c2b` it is not met either, again on all four sets. The owner decided on 2026-12-28 that the criterion stays as it is, unmet, and that the change is a search improvement that needs competitive qualification. On 2026-12-29 the owner admitted it to two matches under an [exception](#the-exception-for-longer-mates). They are [registered](#registration-of-the-two-matches) at the end of this record.
+**The registered clause on longer mates is not met.** On develop `a417664c` the candidate reports a larger share of mates longer than the mate file than develop does on all four sets, as it did on `22735a51`: 27 of 927 against 19 of 728 (screen, Classical), 25 of 929 against 18 of 768 (screen, Empyrean I), 23 of 455 against 12 of 335 (held out, Classical) and 21 of 454 against 17 of 372 (held out, Empyrean I). On develop `7b347c2b` it is not met either, again on all four sets. The owner decided on 2026-12-28 that the criterion stays as it is, unmet, and that the change is a search improvement that needs competitive qualification. On 2026-12-29 the owner admitted it to two matches under an [exception](#the-exception-for-longer-mates). They are [registered](#registration-of-the-two-matches) at the end of this record. **The gain test with Empyrean I accepted H0 on 2026-12-29 after 6,712 games** ([result](#result-of-the-gain-test-2026-12-29)). The change is rejected as registered, the check with Classical was not played, and nothing is merged.
 
 Date: 2026-12-28. Candidate for #533 and #401, draft pull request #598. Develop `22735a51`. No match was played, and nothing here is a strength or speed claim. Apart from the native time to depth gate below, every number of Vex is a move, score, line or call count of one thread at a fixed depth or call limit, with a new game before each position. The one exception is the reference check of mates reported shorter than the mate file, where Stockfish 17.1 ran with 4 threads for 20 seconds. A call is one entry into alpha-beta or quiescence.
 
@@ -670,6 +670,27 @@ bash run_match.sh gain            # then the same with classical, only after an 
 bash watch_match.sh "$PWD" gain
 bash judge_sprt.sh gain
 ```
+
+### Result of the gain test (2026-12-29)
+
+**H0 accepted, in a valid run: a gain of 10 Elo with Empyrean I is not supported.** The change is not accepted. It ran once, as registered, from 5:37 to 9:58 AM IST.
+
+| Item | Value |
+|---|---|
+| Games | 6,712 counted, of at most 8,000. NEW won 1,944, lost 1,907 and drew 2,861 |
+| Log likelihood ratio | -2.99, lower bound -2.94 |
+| Estimate | score 0.50276, +1.97 Elo, standard error 3.15 from 3,355 complete pairs, 95 percent interval -4.2 to +8.1. A sequential test stops on its data, so the size is not an unbiased estimate |
+| By colour | 0.5100 with White, 0.4955 with Black |
+| Pairs that scored 0, 0.5, 1, 1.5 and 2 points | 261, 780, 1,238, 812, 264 |
+| Validity | runner exit 0, `COMPLETE_BOUNDARY`, 0 of 484 host samples disturbed, no game lost on time by either side, no crash, stall or illegal move. Five games were in flight at the boundary and are not counted, and two finished games have no partner because of that |
+| Memory | 9,227 MiB free at the start, 3,255 MiB at the lowest. No swapping in the virtual machine and no time loss |
+| Recount | a second count of the PGN, with code that shares nothing with the match tools, gives the same wins, losses and draws |
+
+**How to read it.** By the protocol an H0 at [0, 10] does not show harm, and a small real gain can end here. The interval includes zero and gains of up to about 8 Elo. The change finds more known mates with far fewer calls, and with Empyrean I at 5+0.05 that did not turn into the gain it was tested for. Why is not known. That most games are adjudicated or decided before a mate is near is a possible reason and was not examined.
+
+**The check with Classical was not played,** because it needed an accepted gain test. Nothing is known about the strength of the change with Classical. The longer mate clause stays failed.
+
+`match.pgn` has SHA-256 `4f063497e4496eb3eebc5281f8fd300e46f84421ffccce1b0abc027a0ac2364f`, `match.log` `b61ba7225843448777967ab36bd78febca5b27c40c04e541740cb09352e4884c`. They are kept in the run folder on the match host and in the second drive backup. The printed verdict and the host judgement are beside the launcher in [da1ae749/gain](2026-12-28-mate-distance-bounds-data/da1ae749/gain).
 
 ### Independent review (2026-12-29)
 

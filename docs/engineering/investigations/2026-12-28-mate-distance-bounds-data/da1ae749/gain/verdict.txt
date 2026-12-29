@@ -1,0 +1,9 @@
+runner exit 0
+COMPLETE_BOUNDARY: games=6712 complete_pairs=3355 abandoned=0 unterminated=5 orphan_openings=2 unexplained_orphans=0
+  note: 5 game(s) were still in flight when the boundary was reached
+SCORE NEW 1944 1907 2861
+host valid: yes
+{ "samples": 484, "expected_with_lost": 484, "disturbed": 0, "by_reason": {  "load": 0,  "host_cpu": 0,  "no_reading": 0,  "lost": 0 }, "share": 0.0, "limit": 0.05, "valid": true, "measured_wsl_busy_threads": {  "mean": 0.011,  "largest": 0.081 }}
+time losses 0. lines with a crash, stall or illegal move: 0
+SPRT: llr -2.99 (-101.6%), lbound -2.94, ubound 2.94 - H0 was accepted
+verdict REJECTED: H0 in a valid run
