@@ -1,0 +1,11 @@
+stream KPkp: compared=1949359 mismatches=0 epPositions=11682 dtzMinus1=454404 cursed=0
+stream KPkp: compared=1843006 mismatches=0 epPositions=10715 dtzMinus1=403566 cursed=0
+stream KPkp: compared=1843753 mismatches=0 epPositions=10693 dtzMinus1=390947 cursed=0
+stream KPkp: compared=1843756 mismatches=0 epPositions=10696 dtzMinus1=385857 cursed=0
+stream KPkp: compared=1843756 mismatches=0 epPositions=10696 dtzMinus1=385857 cursed=0
+stream KPkp: compared=1843753 mismatches=0 epPositions=10693 dtzMinus1=390947 cursed=0
+stream KPkp: compared=1843006 mismatches=0 epPositions=10715 dtzMinus1=403566 cursed=0
+stream KPkp: compared=1949359 mismatches=0 epPositions=11682 dtzMinus1=454404 cursed=0
+multi: compared=525000 mismatches=0 cursedOrBlessed=1204 dtzBeyond100=1204 ep=0
+multi: compared=525000 mismatches=0 cursedOrBlessed=568 dtzBeyond100=568 ep=0
+multi: compared=525000 mismatches=0 cursedOrBlessed=2000 dtzBeyond100=2000 ep=746

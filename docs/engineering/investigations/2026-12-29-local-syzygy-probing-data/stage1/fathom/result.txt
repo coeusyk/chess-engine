@@ -1,0 +1,15 @@
+== set three
+three: 3891168 positions
+positions 3891168, root rankings 1077580, different lines 0
+== set ep
+ep: 87572 positions
+positions 87572, root rankings 1226008, different lines 0
+== set preep
+preep: 92124 positions
+positions 92124, root rankings 1289736, different lines 0
+== set rim
+rim: 156076 positions
+positions 156076, root rankings 154448, different lines 0
+== set random
+random: 885188 positions
+positions 885188, root rankings 1238272, different lines 0

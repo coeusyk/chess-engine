@@ -1,0 +1,22 @@
+1409c1409
+<         return bestMove != null && score > rootAlpha && score < rootBeta && Math.abs(score) < TB_WIN_SCORE;
+---
+>         return bestMove != null && score > rootAlpha && score < rootBeta && Math.abs(score) < TB_WIN_SCORE - MAX_PLY;
+1531a1532,1534
+>                 && board.getHalfmoveClock() == 0
+>                 && !(board.getCastlingAvailability()[0] || board.getCastlingAvailability()[1]
+>                         || board.getCastlingAvailability()[2] || board.getCastlingAvailability()[3])
+1535a1539
+>                 tbScore = tbScore > 0 ? tbScore - ply : tbScore < 0 ? tbScore + ply : 0;
+2495,2496c2499,2500
+<         if (score >= MATE_SCORE - MAX_PLY) return score + ply;
+<         if (score <= -(MATE_SCORE - MAX_PLY)) return score - ply;
+---
+>         if (score >= TB_WIN_SCORE - MAX_PLY) return score + ply;
+>         if (score <= -(TB_WIN_SCORE - MAX_PLY)) return score - ply;
+2505,2506c2509,2510
+<         if (score >= MATE_SCORE - MAX_PLY) return score - ply;
+<         if (score <= -(MATE_SCORE - MAX_PLY)) return score + ply;
+---
+>         if (score >= TB_WIN_SCORE - MAX_PLY) return score - ply;
+>         if (score <= -(TB_WIN_SCORE - MAX_PLY)) return score + ply;

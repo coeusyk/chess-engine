@@ -104,7 +104,7 @@ jobs:
           fail() { echo "$*" >&2; exit 1; }
           JAR="$(find engine-uci/target -maxdepth 1 -name 'engine-uci-*.jar')"
           ENTRIES="$(unzip -Z1 "$JAR")"
-          for ENTRY in META-INF/LICENSE META-INF/NOTICE META-INF/licenses/SLF4J-MIT.txt; do
+          for ENTRY in META-INF/LICENSE META-INF/NOTICE META-INF/licenses/SLF4J-MIT.txt META-INF/licenses/Fathom-MIT.txt; do
             grep -Fxq "$ENTRY" <<< "$ENTRIES" || fail "$JAR has no $ENTRY"
           done
           if grep -q '^nnue/' <<< "$ENTRIES"; then fail "the plain jar $JAR carries nnue/ entries"; fi

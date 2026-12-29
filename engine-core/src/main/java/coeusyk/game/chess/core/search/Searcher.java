@@ -304,8 +304,11 @@ public class Searcher {
 
     private SyzygyProber syzygyProber = new NoOpSyzygyProber();
     private int syzygyProbeDepth = 1;
-    @SuppressWarnings("unused") // setter is public API; read when Syzygy probing is wired up
+    @SuppressWarnings("unused") // setter is public API; a prober takes the rule when it is built
     private boolean syzygy50MoveRule = true;
+    // The root moves this search may play, set once by rankRootMoves: searchMoves, or what the tables leave of the legal
+    // moves. Empty means all.
+    private List<Move> rootMovesAllowed = List.of();
 
     private boolean aborted;
     // The last pass of the running aspiration search that failed high, while its move has not been searched to the end
@@ -315,6 +318,8 @@ public class Searcher {
     // stop command, a cancellation and a node limit do not count. False unless a timed search runs. Not private, so
     // that a test can let a node budget stand in for the clock.
     BooleanSupplier clockExpired = () -> false;
+    /** Whether a clock leaves a blocking table probe at the root no more time. Never without a clock. */
+    private BooleanSupplier rootProbeTimeSpent = () -> false;
     // Where the time of the last search went; written at the root only (see SearchTimeStats).
     private final SearchTimeStats timeStats = new SearchTimeStats();
     // Set by searchRoot when the root position itself has no legal moves (checkmate or
@@ -324,6 +329,8 @@ public class Searcher {
     private SearchNodeBudget nodeBudget;
     // Optional mate limit in plies for go mate N (0 = none). See setMateLimit.
     private int mateLimitPlies;
+    // A table win at the root that was searched instead, because it would complete a repetition.
+    private Move repeatingTableMove;
 
     // Penalty applied to draw-by-repetition and 50-move-rule draws when the side to move
     // has a clear material advantage (> CONTEMPT_THRESHOLD cp).  A positive value makes the
@@ -682,10 +689,12 @@ public class Searcher {
     private SearchResult timedDeepening(Board board, int maxDepth, BooleanSupplier softStop, BooleanSupplier hardStop,
                                         IterationListener listener) {
         clockExpired = timeManager::shouldStopHard;
+        rootProbeTimeSpent = timeManager::isBlockingProbeTimeSpent;
         try {
             return iterativeDeepening(board, maxDepth, softStop, hardStop, listener);
         } finally {
             clockExpired = () -> false;
+            rootProbeTimeSpent = () -> false;
         }
     }
 
@@ -754,8 +763,10 @@ public class Searcher {
         // single place to rebuild any incremental evaluator state from scratch.
         board.markSearchRoot();
         evaluator.reset(board);
+        rankRootMoves(board);
         // orderedRootFallback takes a non-empty list as this search's root ordering.
         rootMoveList.clear();
+        repeatingTableMove = null;
 
         Move previousBestMove = null;
         // Best root move of an iteration that was cut off before any depth completed.
@@ -991,8 +1002,10 @@ public class Searcher {
                 // A cut-off iteration normally gives its answer back to the previous completed depth. When the cut-off
                 // pass had already found a best move with an exact score (isExactRootScore), that move was fully
                 // searched at this depth and beat every other root move searched so far, so it is a deeper answer
-                // than the previous depth's. The depth reached stays the last completed one.
-                boolean adopted = pvIndex == 0 && iteration.aborted && iteration.exactPartial && partialRootResultEnabled;
+                // than the previous depth's. The depth reached stays the last completed one. Before any depth is complete it
+                // does not replace a table move that is known to draw at least: the moves not yet searched can be better.
+                boolean adopted = pvIndex == 0 && iteration.aborted && iteration.exactPartial && partialRootResultEnabled
+                        && (depthReached > 0 || repeatingTableMove == null);
                 // Neither adopted, nor a move that failed high (lowerBound, see answerOfCutPass), nor the fallback
                 // answer of a search that has completed nothing yet.
                 boolean discarded = pvIndex == 0 && iteration.aborted && !adopted && !iteration.lowerBound
@@ -1130,7 +1143,9 @@ public class Searcher {
         // Prefer what the cut-off first iteration had found, then the move the root searches first.
         Move resultMove = previousBestMove;
         if (resultMove == null && aborted) {
-            resultMove = partialBestMove != null ? partialBestMove : orderedRootFallback(board);
+            // Nor does an unfinished first iteration outweigh a table move that is known to draw at least.
+            resultMove = repeatingTableMove != null ? repeatingTableMove
+                    : partialBestMove != null ? partialBestMove : orderedRootFallback(board);
         }
 
         double ebf = 0.0;
@@ -1168,9 +1183,27 @@ public class Searcher {
     }
 
     /**
+     * Tablebases that can rank the root moves leave only those of the best rank, which are then searched like any root,
+     * so mate scores, searchmoves and the clock work as without them. MultiPV shows only the moves that are left.
+     */
+    private void rankRootMoves(Board board) {
+        rootMovesAllowed = searchMoves;
+        // Not in a mate search: the moves the tables prefer need not hold the shortest mate, and their scores prove none.
+        if (!syzygyProber.isAvailable() || mateLimitPlies > 0
+                || Long.bitCount(board.getAllOccupancy()) > syzygyProber.getPieceLimit()) {
+            return;
+        }
+        ArrayList<Move> moves = new ArrayList<>();
+        new MovesGenerator(board, moves);
+        if (!searchMoves.isEmpty()) moves.removeIf(m -> !isExcludedMove(m, searchMoves));
+        if (!moves.isEmpty() && syzygyProber.rankRootMoves(board, moves)) rootMovesAllowed = moves;
+    }
+
+    /**
      * The answer of a search that scored no root move: the move the root searches first, that is the table move of an
-     * earlier search when it is legal here, else the first in the move ordering. Respects searchmoves. Null when no
-     * move is left (a terminal root). Reads the table, the killers and the quiet history and writes none of them.
+     * earlier search when it is legal here, else the first in the move ordering. Respects searchmoves and the
+     * table ranking. Null when no move is left (a terminal root). Reads the table, the killers and the quiet history
+     * and writes none of them.
      */
     private Move orderedRootFallback(Board board) {
         ArrayList<Move> moves = rootMoveList;
@@ -1178,8 +1211,8 @@ public class Searcher {
         // entry can change while the first move is searched. An empty list means the stop came before the root loop.
         if (moves.isEmpty()) {
             new MovesGenerator(board, moves);
-            if (!searchMoves.isEmpty()) {
-                moves.removeIf(m -> !isExcludedMove(m, searchMoves));
+            if (!rootMovesAllowed.isEmpty()) {
+                moves.removeIf(m -> !isExcludedMove(m, rootMovesAllowed));
             }
             if (moveOrderingEnabled) {
                 Move first = rootFirstMove(rootTtMoveHint, null, transpositionTable.probeData(board.getZobristHash()));
@@ -1316,24 +1349,32 @@ public class Searcher {
         rootTerminal = moves.isEmpty() && excludedRootMoves.isEmpty();
         long rootTtData = transpositionTable.probeData(board.getZobristHash());
 
-        if (!searchMoves.isEmpty()) {
-            moves.removeIf(m -> !isExcludedMove(m, searchMoves));
+        if (!rootMovesAllowed.isEmpty()) {
+            moves.removeIf(m -> !isExcludedMove(m, rootMovesAllowed));
         }
 
         if (!excludedRootMoves.isEmpty()) {
             moves.removeIf(m -> isExcludedMove(m, excludedRootMoves));
         }
 
-        // Syzygy DTZ probe at root: if few pieces remain, ask the tablebase for the best move
+        // Syzygy DTZ probe at root: if few pieces remain, ask the tablebase for the best move.
+        // Not in a mate search: a tablebase score is never a mate score, so "go mate" would not end.
         if (syzygyProber.isAvailable()
+                && mateLimitPlies == 0
                 && excludedRootMoves.isEmpty()
                 && Long.bitCount(board.getAllOccupancy()) <= syzygyProber.getPieceLimit()) {
-            DTZResult dtzResult = syzygyProber.probeDTZ(board);
+            DTZResult dtzResult = syzygyProber.probeDTZ(board,
+                    () -> rootProbeTimeSpent.getAsBoolean() || shouldStopHard.getAsBoolean());
             if (dtzResult.valid() && dtzResult.bestMoveUci() != null) {
                 Move tbMove = findMoveByUci(moves, dtzResult.bestMoveUci());
+                // A table win that would complete a repetition is searched instead, so that the win is not
+                // given away. When lost or drawn, the repetition is welcome and the table move stands.
                 if (tbMove != null) {
-                    int tbScore = wdlToScore(dtzResult.wdl());
-                    return new RootResult(tbMove, tbScore, List.of(tbMove), false);
+                    if (dtzResult.wdl() != WDLResult.WDL.WIN || !completesRepetition(board, tbMove)) {
+                        int tbScore = wdlToScore(dtzResult.wdl());
+                        return new RootResult(tbMove, tbScore, List.of(tbMove), false);
+                    }
+                    repeatingTableMove = tbMove;
                 }
             }
         }
@@ -2934,6 +2975,14 @@ public class Searcher {
         if (sideToMoveAdv >  EvalParams.CONTEMPT_THRESHOLD) return -contemptCp;
         if (sideToMoveAdv < -EvalParams.CONTEMPT_THRESHOLD) return  contemptCp;
         return 0;
+    }
+
+    /** True when the root move {@code move} draws by repetition, which one ply from the root means a third occurrence. */
+    private static boolean completesRepetition(Board board, Move move) {
+        board.makeMove(move);
+        boolean draw = board.isRepetitionDraw();
+        board.unmakeMove();
+        return draw;
     }
 
     private int wdlToScore(WDLResult.WDL wdl) {

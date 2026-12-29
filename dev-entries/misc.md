@@ -1371,6 +1371,21 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:** none.
 
+### [2026-12-28] The root tablebase answer gives way to the search in four cases (#524)
+
+**Built:** four corrections to the root probe that `SyzygyOnline=true` uses. An online answer with no category is invalid. The online cache key includes the halfmove clock. A `go mate` search makes no root probe. A won root whose table move would complete a repetition is searched.
+
+**Decisions Made:**
+
+- **A repetition means what `Board.isRepetitionDraw` means.** One ply from the root, that rule only finds positions from before the root and needs two of them, so it is a third occurrence. A second occurrence is not a draw yet and keeps the table move.
+- **Only a win falls back to the search.** With a lost or drawn root the repetition is welcome, so the table move stands.
+- **The table move is kept for a search that completes no depth.** The probe can use up the clock. The first form of this change then played a move nobody had searched, and an independent check found three positions where that loses a game develop draws. The repetition draws at worst, so it is played there.
+- **Left open:** a reply by the opponent that completes a threefold after the table move. The fallback search also has no table result per move, so it can itself choose a move that does not keep the win. The HTTP timeout against the clock, MultiPV presentation, a different root design and `SyzygyPath` are unchanged.
+
+**Broke / Fixed:** the comment on the cache key said the halfmove clock does not affect tablebase results. It does affect the category the server returns.
+
+**Measurements:** bench, 31 positions at depth 13 with the default options, against develop 7b347c2b: every per-position node count and both totals are identical (Classical 4,119,334, NNUE 4,010,286), and again after the merge of develop da1ae749. Against a local stand-in for the server with a delay of 0.4 s, the three positions are drawn at `movetime 100` and at 3 s on the clock, and won at 60 s, where develop repeats at all three. The live server was not used. No strength test.
+
 ### [2026-12-28] Continuation history passes its check with Classical (PR #602)
 
 **Built:** nothing. The registered check was played with the registered files, at its single start attempt.
@@ -1526,9 +1541,54 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:** `--bench-raw 13`, one thread, Hash 16, median and range of 21 rounds. Classical: 4,119,334 reported nodes in 9.08 s (7.84 to 9.43), 453,871 reported NPS, 13,914,028 moves made, 1,533,057 a second. Empyrean I: 4,010,286 reported nodes in 8.16 s (7.06 to 8.40), 491,456 reported NPS, 12,458,537 moves made, 1,526,781 a second.
 
+### [2026-12-29] Two more gaps of the online tablebase answer, found by an independent check (PR #619, #524)
+
+**Built:** two corrections on top of the four of 2026-12-28.
+
+**Decisions Made:**
+
+- **A first depth that is cut between two root moves no longer replaces the kept table move.** The rule that a repeating table move is played when no depth completes had a way around it: the best of the moves searched so far was taken over with its exact score. Moves not yet searched could be better.
+- **The limit of 5 seconds covers the whole answer.** The timeout of the Java client ends with the response headers. A server that stalled in the middle of the body held the search for good, so no `bestmove` came, the next `go` blocked the command thread, and `quit` was not read. This is on develop as well.
+- **Left open:** a request can still take up to 5 seconds, also when the move has less time, and `stop` waits for it. A search that completes a shallow depth instead of the repeating table move can give the win away, and in 2 of 360 judged positions it lost at depth 1. An answer with status 200 and an unreadable body is remembered for the session.
+
+**Broke / Fixed:** the statement of 2026-12-28 that the table move is played when no depth completes was not true for a cut after the first root move. It is now, and a test cuts at 1 to 100 nodes.
+
+**Measurements:** with `go nodes 3` in `8/8/p3r3/8/1k4Q1/8/7K/8 b` after `b4a5 g4g1 a5b4 g1g4 b4a5 g4g1 a5b4` the old form played h2h3 and lost a game that the table move draws. Each new test fails without its correction. The check also confirmed the four corrections of 2026-12-28, each gone at the head and present on develop, and equal output of the 31 bench positions with the option off.
+
+### [2026-12-29] The online table request keeps to the limits of the search (PR #619)
+
+**Built:** `SyzygyProber.probeDTZ(board, giveUp)`. The search says when to give up: at a stop, at the hard limit, and when half of the soft limit is spent. `OnlineSyzygyProber` reads that every 5 ms while it waits.
+
+**Decisions Made:**
+
+- **Half of the soft limit, the other half for the search.** A wait that uses the whole limit would leave a move that no depth has looked at.
+- **No request when that half is below 50 ms.** An answer over the network is not to be expected in that time, and starting the first request of a process alone used up a limit of 15 ms. So moves with a soft limit below 100 ms do not use the online tables.
+- **The client is built when the option is switched on.** Doing it in the first move took 105 ms of that move.
+- **A request that was given up is not remembered as an outage.** Only failures of the server are, for 30 seconds as before. The price: while a server stays silent, every move with a table position waits again and loses half of its soft limit. The move is still made in time. Remembering slow answers for all positions was left out, because the option is off by default and one slow answer would switch the tables off.
+- **Without a clock the limit of 5 seconds stays,** and `stop` now ends the wait. Asking in the background while the search runs was not done: it would make a search to a fixed depth depend on the network.
+
+**Broke / Fixed:** a slow or silent server cost up to 5 seconds whatever the clock said, and `stop` waited for it. develop does this since the option exists.
+
+**Measurements:** a silent local server and a name lookup that hangs for 8 seconds, packaged engine in a fresh process: `movetime 100` answers after 71 ms, `movetime 300` after 271 ms, a clock of 60 ms after 16 ms, each with a completed depth. Without the change the tests of these cases are red with 5.0 seconds each. A focused review by Gemini Helium (high effort) found nothing blocking and calls the earlier finding resolved. Its points on the tests and on an interrupted wait are taken over. With the option off nothing is called.
+
+### [2026-12-29] The first stage of local Syzygy tables: the decoder and the root (#524)
+
+**Built:** `feat/local-syzygy-root`, the proof of concept without its probing inside the search. `Searcher` keeps `rankRootMoves` and the list of allowed root moves, and nothing else changed there. Seven tests that were only about probing below the root are out, six for the root alone are in.
+
+**Decisions Made:**
+
+- **Two stages** (owner). The root part is exact, can be checked against other programs and does nothing with the option empty. Probing inside the search changes the tree and needs its own evidence. It stays on `feat/local-syzygy-probing`.
+- **`rankRootMoves` answers yes or no.** Its finer answer only told the search whether to probe below the root.
+- **No match for stage 1.** With the option empty it is tree preserving. With tables it only drops moves that the tables show to be worse, and no match sets the option. No strength is claimed.
+- **The score shown stays the one of the search.** Putting a table score there would need the ranges of stage 2.
+
+**Broke / Fixed:** after a repetition the only move left could be a win that lets the opponent complete a threefold, as in Fathom and Stockfish. Two real rook endings of the census showed it. Such a move now ranks just above the draws. And a table file cut short while the engine had it open ended the search thread with an `InternalError`, and every later `go` answered with the first legal move. The probe fails now.
+
+**Measurements:** engine-core 1,228 and engine-uci 232 tests. The packaged engine agrees with Fathom on 5.1 million positions and about 5 million root rankings, among them 885,188 random positions of 40 official files of 3 to 5 men. With these files all 1,010 positions of the endgame census keep their result on Windows and on Linux with both evaluators, and the recorded answers are the same on both. Native Windows: ranking a root takes 40 microseconds in the median, opening the files 11.6 ms, resident memory grows by 11 to 17 MiB, and an ordinary search visits the same nodes. Time to depth with the option empty 0.986 (Classical) and 1.011 (Empyrean I). No match was played.
+
 ### [2026-12-29] Repository cleanup: branches and worktrees, with archive tags
 
-**Built:** an audit of all branches and worktrees, 59 new archive tags on GitHub, and the deletion of what they or develop preserve. Branches went from 78 to 12 locally and from 68 to 11 on GitHub, worktrees from 39 to 5.
+**Built:** an audit of all branches and worktrees, 59 new archive tags on GitHub, and the deletion of what they or develop preserve. Branches went from 78 to 12 locally and from 68 to 11 on GitHub, worktrees from 39 to 2.
 
 **Decisions Made:**
 

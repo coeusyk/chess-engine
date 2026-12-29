@@ -1,0 +1,9 @@
+before opening: VmSize: 6490056 kB; VmRSS: 48836 kB; RssAnon: 25364 kB; RssFile: 23472 kB; tables mapped: 0 files, 0 MiB
+opened 93 WDL, 93 DTZ, up to 5 men: VmSize: 6490056 kB; VmRSS: 49504 kB; RssAnon: 26044 kB; RssFile: 23460 kB; tables mapped: 0 files, 0 MiB
+6 men rook | depth 14 | off: 100444 nodes, 2063712 bytes | on: 63796 nodes, 1919736 bytes, 6855 probes, 1548 returns, 231347 alpha-beta entries | 29.6 probes per 1000 entries
+6 men pawns | depth 14 | off: 29277 nodes, 1350936 bytes | on: 7404 nodes, 1304808 bytes, 1769 probes, 622 returns, 21846 alpha-beta entries | 81.0 probes per 1000 entries
+7 men knight | depth 14 | off: 257056 nodes, 2445304 bytes | on: 399587 nodes, 3368312 bytes, 45823 probes, 12476 returns, 899925 alpha-beta entries | 50.9 probes per 1000 entries
+8 men bishops | depth 14 | off: 84978 nodes, 1716928 bytes | on: 91804 nodes, 1733224 bytes, 725 probes, 107 returns, 244460 alpha-beta entries | 3.0 probes per 1000 entries
+9 men bishop | depth 14 | off: 1037188 nodes, 5954224 bytes | on: 845276 nodes, 5101016 bytes, 8868 probes, 919 returns, 1990266 alpha-beta entries | 4.5 probes per 1000 entries
+10 men rook | depth 14 | off: 285913 nodes, 2406816 bytes | on: 398183 nodes, 2784648 bytes, 673 probes, 205 returns, 1044203 alpha-beta entries | 0.6 probes per 1000 entries
+after the searches: VmSize: 6521904 kB; VmRSS: 165460 kB; RssAnon: 124992 kB; RssFile: 40468 kB; tables mapped: 15 files, 31 MiB
