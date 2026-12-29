@@ -1,0 +1,15 @@
+{
+ "frozen_commit": "374ae5acfd7ba6133fd78d83772de9f9d25b84c5",
+ "sums": "db9e727883634efe7c1073e308be7c975b7d3910e82013d2d79e3e6e23c59e97",
+ "java": [
+  "Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock",
+  "openjdk version \"21.0.13.1\" 2026-11-17",
+  "OpenJDK Runtime Environment (build 21.0.13.1+2-1-24.04.1-Ubuntu)",
+  "OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)"
+ ],
+ "python": "3.13.18 (main, Nov 20 2026, 18:21:35) [Clang 23.1.3 ]",
+ "python_chess": "2.1.0",
+ "judge_nodes": 1000000,
+ "workers": 3,
+ "started": "2026-12-28T10:47:33Z"
+}

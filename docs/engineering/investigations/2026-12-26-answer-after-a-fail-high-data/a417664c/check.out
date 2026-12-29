@@ -1,0 +1,3 @@
+cuts 1858; logger build equals develop in move, score, depth and nodes on 1858
+cuts inside an iteration with a standing fail high: 325; of these not applied: mate or tablebase 1, already the last depth's move 84, higher score in the cut pass 3; rule applies 237
+candidate differs from the logger's reading: 0
