@@ -87,6 +87,32 @@ class UciPositionContinuationTest {
     }
 
     @Test
+    void aGameFromAFenIsContinuedAcrossCastlingEnPassantAndPromotion() {
+        String game = "position fen r3k2r/6P1/8/8/5p2/8/4P3/R3K2R w KQkq - 3 40 moves e1g1";
+        assertLikeReplay(game);
+        Board board = app.board;
+        for (String move : new String[] {" e8c8", " e2e4", " f4e3", "   g7g8q"}) {
+            game += move;
+            assertLikeReplay(game);
+        }
+        assertSame(board, app.board);
+    }
+
+    @Test
+    void aGameLongerThanTheFirstHistoryIsContinued() {
+        String shuffle = " g1f3 g8f6 f3g1 f6g8";
+        String game = KNIGHTS;
+        app.handlePosition(game);
+        Board board = app.board;
+        for (int i = 0; i < 220; i++) {
+            game += shuffle;
+            if (i < 219) app.handlePosition(game);
+        }
+        assertLikeReplay(game);
+        assertSame(board, app.board);
+    }
+
+    @Test
     void anIllegalMoveStopsWhereAReplayStops() {
         assertLikeReplay(KNIGHTS);
         assertLikeReplay(KNIGHTS + " e2e4 e2e4");
