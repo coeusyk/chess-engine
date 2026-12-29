@@ -26,7 +26,7 @@ There is no fixed factor between the two units. On the 31 bench positions at dep
 
 Four things the rule does not fix:
 
-- The figure exists for the bench only, on one thread. Nothing under `go`, in a match or with `Threads` above 1 can be compared with another engine's nodes. With 4 threads the printed Vex `nodes` covered less than a tenth of the moves made in two trial runs.
+- The figure exists for the bench only, on one thread. Nothing under `go`, in a match or with `Threads` above 1 can be compared with another engine's nodes. With `Threads` above 1 the printed Vex `nodes` are those of the main thread and leave out what the helper threads search.
 - Vex's last `info` line is not the total of the search. When a search is cut off before the current iteration has finished its first root move, no line is printed for that iteration. After `go nodes 300000` from the start position (`Hash` 16) the last line says 72,039 nodes, and the search had counted 84,616. Take totals from the bench.
 - The trees differ. "Depth 13" is another tree in each engine, so moves per second on different trees does not rank engines by the cost of a move.
 - Bench totals differ in more than the unit. Vex starts each position with an empty table. Stockfish's `bench` keeps one table through its own list of positions.
@@ -126,4 +126,4 @@ The counts come from counters that were already in Vex and from temporary counte
 
 The records, patches and small drivers are in [`investigations/2026-12-29-node-accounting-audit-data`](investigations/2026-12-29-node-accounting-audit-data/README.md).
 
-Limits: Stockfish master was read and not run, since its network could not be downloaded here. chess22k was compiled with `javac` and driven by a small harness. All runs used one thread and no tablebases, except the 4 thread trials named above.
+Limits: Stockfish master was read and not run, since its network could not be downloaded here. chess22k was compiled with `javac` and driven by a small harness. All runs in the records used one thread and no tablebases.
