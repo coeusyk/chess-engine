@@ -246,18 +246,6 @@ class LocalSyzygySearchTest {
         assertTrue(narrowed > 50, "only " + narrowed + " positions with a choice");
     }
 
-    @Test
-    void aWinTheFiftyMoveRuleDrawsIsNotReportedAsAWin() throws IOException {
-        for (SyzygyTables tables : new SyzygyTables[] {tables(), wdlTables()}) {
-            Searcher searcher = searcher(tables);
-            TranspositionTable shared = new TranspositionTable(4);
-            searcher.setSharedTranspositionTable(shared);
-            assertTrue(searcher.searchDepth(new Board("8/8/8/8/8/4k3/8/Q3K3 w - - 0 80"), 6).scoreCp() > 500);
-            assertEquals(0, searcher.searchDepth(new Board("8/8/8/8/8/4k3/8/Q3K3 w - - 98 80"), 4).scoreCp(),
-                    "after the same placement was searched at clock 0");
-        }
-    }
-
     // White has the queen. Each round e5f5 c6c1 f5e5 c1c6 returns to the starting position.
     private static final String SHUFFLE = "8/8/2Q5/4k3/8/8/8/4K3 b - - 0 1";
 

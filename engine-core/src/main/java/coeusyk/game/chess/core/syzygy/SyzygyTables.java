@@ -806,6 +806,8 @@ public final class SyzygyTables {
         int lengths = maxLen - sub.minLen + 1;
         require(sub.blockBits < 32 && sub.idxBits > 0 && sub.idxBits < 32
                 && sub.minLen > 0 && lengths > 0 && maxLen <= 32);
+        // No more blocks than the file can hold, so that the positions of the parts cannot overflow.
+        require(realBlocks <= data.limit() >>> sub.blockBits);
         sub.offsets = at + 10;
         int symbols = data.getShort(at + 10 + 2 * lengths) & 0xFFFF;
         require(symbols <= MAX_SYMBOLS);
@@ -818,7 +820,7 @@ public final class SyzygyTables {
         sub.symLen = new byte[symbols];
         byte[] state = new byte[symbols];
         for (int symbol = 0; symbol < symbols; symbol++) {
-            if (state[symbol] == 0) expandedLength(sub, data, symbol, state);
+            if (state[symbol] == 0) expandedLength(sub, data, symbol, state, 0);
         }
 
         sub.base = new long[lengths];
@@ -832,14 +834,17 @@ public final class SyzygyTables {
     }
 
     /** Fills {@code symLen}: the number of values a symbol stands for, minus one. */
-    private static void expandedLength(Sub sub, ByteBuffer data, int symbol, byte[] state) {
+    private static void expandedLength(Sub sub, ByteBuffer data, int symbol, byte[] state, int depth) {
+        // A symbol stands for at most 256 values, so no chain of a sound table is deeper. A damaged one must not use up
+        // the stack.
+        require(depth < 256);
         state[symbol] = 1;
         int pair = sub.symPat + 3 * symbol;
         int right = rightChild(data, pair);
         if (right != 0x0FFF) {
             int left = leftChild(data, pair);
-            if (state[left] == 0) expandedLength(sub, data, left, state);
-            if (state[right] == 0) expandedLength(sub, data, right, state);
+            if (state[left] == 0) expandedLength(sub, data, left, state, depth + 1);
+            if (state[right] == 0) expandedLength(sub, data, right, state, depth + 1);
             require(state[left] == 2 && state[right] == 2); // a cycle would never end
             sub.symLen[symbol] = (byte) (sub.symLen[left] + sub.symLen[right] + 1);
         }

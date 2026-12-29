@@ -109,14 +109,32 @@ class LocalSyzygyProberTest {
      * No committed table has a cursed win, so every KRvKP position with Black to move is a blessed loss here. Only
      * Rxh5 leaves those tables, for a real win.
      */
-    @Test
-    void withoutTheFiftyMoveRuleACursedWinIsKept() throws IOException {
+    private static SyzygyTables cursedRookTables() throws IOException {
         Path folder = Files.createTempDirectory(fixtures().getParent().getParent(), "syzygy-");
         for (String file : new String[] {"KPvK.rtbw", "KRvK.rtbw"}) {
             Files.copy(fixtures().resolve(file), folder.resolve(file));
         }
         SyzygyProbeTest.writeConstantTable(folder.resolve("KRvKP.rtbw"), -1, 9, 6, 4, 14);
-        SyzygyTables tables = SyzygyTables.open(folder.toString());
+        return SyzygyTables.open(folder.toString());
+    }
+
+    /**
+     * White is to move for the second time with Kd1 and Kg8, and after d1e1 Black can bring the start position about a
+     * third time. Without the rule that cursed win ranks like a real one, which is not kept either when it allows that.
+     */
+    @Test
+    void aCursedWinThatLetsTheOpponentRepeatIsNotKeptWhileAnotherWins() throws IOException {
+        Board board = new Board("7k/8/8/7p/8/8/8/4K2R w - - 0 1");
+        play(board, "e1d1 h8g8 d1e1 g8h8 e1d1 h8g8");
+        List<Move> kept = legalMoves(board);
+        assertTrue(new LocalSyzygyProber(cursedRookTables(), false).rankRootMoves(board, kept));
+        assertFalse(uci(kept).contains("d1e1"), "d1e1 allows a third occurrence: " + uci(kept));
+        assertTrue(uci(kept).contains("d1c1"), "kept " + uci(kept));
+    }
+
+    @Test
+    void withoutTheFiftyMoveRuleACursedWinIsKept() throws IOException {
+        SyzygyTables tables = cursedRookTables();
         Board board = new Board("7k/8/8/7p/8/8/8/4K2R w - - 0 1");
 
         List<Move> moves = legalMoves(board);
@@ -171,6 +189,65 @@ class LocalSyzygyProberTest {
             assertTrue(prober.rankRootMoves(forgotten, all));
             assertTrue(uci(all).contains("c7d6"));
         }
+    }
+
+    /** Only Kd6 wins here, and after these moves ...Kb7 then is a third occurrence. A win that can be lost stays. */
+    @Test
+    void aWinTheOpponentCanRepeatStillRanksAboveTheDraws() throws IOException {
+        Path wdlOnly = Files.createTempDirectory(fixtures().getParent().getParent(), "syzygy-");
+        Files.copy(fixtures().resolve("KPvK.rtbw"), wdlOnly.resolve("KPvK.rtbw"));
+        for (String tables : new String[] { fixtures().toString(), wdlOnly.toString() }) {
+            Board board = new Board("8/1k6/3K4/8/2P5/8/8/8 w - - 0 1");
+            play(board, "d6d5 b7b6 d5d6 b6b7 d6d5 b7b6");
+            List<Move> kept = legalMoves(board);
+            assertEquals(6, kept.size());
+            assertTrue(new LocalSyzygyProber(SyzygyTables.open(tables), true).rankRootMoves(board, kept));
+            assertEquals(Set.of("d5d6"), uci(kept), tables);
+            play(board, "d5d6 b6b7");
+            assertTrue(board.isThreefoldRepetition(), "the opponent can repeat");
+        }
+    }
+
+    @Test
+    void onTheHundredthHalfMoveAMateIsKeptAndWithoutOneTheFastestWins() {
+        Board mate = new Board("7k/8/6K1/8/8/8/1R6/8 w - - 99 80");
+        List<Move> moves = legalMoves(mate);
+        assertTrue(prober(true).rankRootMoves(mate, moves));
+        assertEquals(Set.of("b2b8"), uci(moves));
+
+        Board none = new Board("8/8/8/8/8/4k3/8/Q3K3 w - - 99 80");
+        moves = legalMoves(none);
+        assertTrue(prober(true).rankRootMoves(none, moves));
+        assertEquals(Set.of("a1a4", "a1e5"), uci(moves));
+    }
+
+    /** As in Fathom the distance ranking is that of the rule being on, which is stricter. It never leaves a win out. */
+    @Test
+    void withoutTheFiftyMoveRuleTheDistanceRankingStillKeepsOnlyWins() {
+        Board board = new Board(KQK_CLOCK_98);
+        List<Move> moves = legalMoves(board);
+        assertTrue(prober(false).rankRootMoves(board, moves));
+        assertFalse(moves.isEmpty());
+        SyzygyProbe probe = new SyzygyProbe(SyzygyTables.open(fixtures().toString()));
+        for (Move move : moves) {
+            board.makeMove(move);
+            assertEquals(-2, probe.wdl(board), uci(move));
+            board.unmakeMove();
+        }
+    }
+
+    /** The king moves of the losing side have distances 13, 7, 11 and 15 (e4, f3, d3, f4). */
+    @Test
+    void aLossIsResistedTheLongestWhereTheRuleCanStillSaveIt() {
+        Board late = new Board("8/8/8/8/8/4k3/8/Q3K3 b - - 90 80");
+        List<Move> moves = legalMoves(late);
+        assertTrue(prober(true).rankRootMoves(late, moves));
+        assertEquals(Set.of("e3f4"), uci(moves));
+
+        Board early = new Board("8/8/8/8/8/4k3/8/Q3K3 b - - 0 80");
+        moves = legalMoves(early);
+        assertTrue(prober(true).rankRootMoves(early, moves));
+        assertEquals(Set.of("e3e4", "e3f3", "e3d3", "e3f4"), uci(moves), "none can be saved, so all rank alike");
     }
 
     @Test

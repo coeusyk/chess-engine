@@ -148,7 +148,7 @@ public final class LocalSyzygyProber implements SyzygyProber {
         for (int i = 0; i < ranks.length; i++) {
             board.makeMove(moves.get(i));
             int wdl = board.reversibleOccurrenceCount() >= 3 ? 0 : probe.wdl(board);
-            boolean drawn = repeated && wdl == -2 && opponentCanRepeat(board);
+            boolean drawn = repeated && wdl < 0 && opponentCanRepeat(board);
             board.unmakeMove();
             if (wdl == SyzygyProbe.FAILED) return false;
             if (drawn) {

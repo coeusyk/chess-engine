@@ -1,19 +1,28 @@
 package coeusyk.game.chess.uci;
 
 import coeusyk.game.chess.uci.UciApplicationIntegrationTest.UciHarness;
+import coeusyk.game.chess.uci.syzygy.OnlineSyzygyProber;
+import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -111,6 +120,61 @@ class UciSyzygyPathTest {
         }
         String none = "info string no Syzygy tables found";
         assertEquals(List.of(FOUND, none, FOUND, none, FOUND, FOUND), syzygyLines());
+    }
+
+    /**
+     * In process, so that the online prober can be pointed at a server of this test and never at the real one: the app
+     * keeps the prober it has and builds one with the real address only when it has none.
+     */
+    @Test
+    void theLocalTablesAnswerBeforeTheOnlineOnesWhichAreAskedAgainAfterAnEmptyPath() throws Exception {
+        AtomicInteger asked = new AtomicInteger();
+        HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        server.createContext("/standard", exchange -> {
+            asked.incrementAndGet();
+            exchange.sendResponseHeaders(404, -1);
+            exchange.close();
+        });
+        server.start();
+        try {
+            Constructor<OnlineSyzygyProber> online =
+                    OnlineSyzygyProber.class.getDeclaredConstructor(boolean.class, String.class);
+            online.setAccessible(true);
+            UciApplication app = new UciApplication();
+            field("onlineSyzygyProber").set(app,
+                    online.newInstance(true, "http://127.0.0.1:" + server.getAddress().getPort() + "/standard"));
+            call(app, "handleSetOption", "setoption name SyzygyOnline value true");
+            call(app, "handleSetOption", "setoption name SyzygyPath value " + TABLES);
+            searchInProcess(app);
+            assertEquals(0, asked.get(), "the local tables answer");
+            call(app, "handleSetOption", "setoption name SyzygyPath value <empty>");
+            searchInProcess(app);
+            assertTrue(asked.get() > 0, "the online prober is asked again");
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    private static void searchInProcess(UciApplication app) throws Exception {
+        call(app, "handlePosition", ONE_WIN);
+        Method go = UciApplication.class.getDeclaredMethod("handleGo", String.class, long.class);
+        go.setAccessible(true);
+        go.invoke(app, "go depth 3", System.nanoTime());
+        Thread search = (Thread) field("searchThread").get(app);
+        search.join(LONG.toMillis());
+        assertFalse(search.isAlive());
+    }
+
+    private static void call(UciApplication app, String name, String line) throws Exception {
+        Method method = UciApplication.class.getDeclaredMethod(name, String.class);
+        method.setAccessible(true);
+        method.invoke(app, line);
+    }
+
+    private static Field field(String name) throws NoSuchFieldException {
+        Field field = UciApplication.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field;
     }
 
     private long fourthLines() {

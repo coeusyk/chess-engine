@@ -351,6 +351,61 @@ class SyzygyProbeTest {
         Files.write(file, out.array());
     }
 
+    /**
+     * Writes a KRvKP table whose first {@code coded} sub-tables (a- or h-pawn: White to move, then Black) are Huffman
+     * coded, with codes of one bit that both mean a win. The other sub-tables hold a draw.
+     *
+     * @param symbols 2 for the two leaves the codes name; more add a chain that no code uses, in which each symbol stands
+     *                for the next one and a leaf
+     */
+    private static void writeCodedTable(Path file, int coded, int blockBits, int blocks, int symbols) throws IOException {
+        ByteBuffer out = ByteBuffer.allocate(625 * 64 + 16).order(ByteOrder.LITTLE_ENDIAN); // the size of a table file
+        out.putInt(0x5d23e871).put((byte) 3);
+        for (int pawnFile = 0; pawnFile < 4; pawnFile++) {
+            out.put((byte) 0);
+            for (int piece : new int[] {9, 6, 4, 14}) out.put((byte) (piece | piece << 4));
+        }
+        out.position(26);
+        for (int sub = 0; sub < coded; sub++) {
+            // Flags, block bits, index bits, extra blocks, blocks, longest and shortest code, first symbol, symbols.
+            out.put((byte) 0).put((byte) blockBits).put((byte) 16).put((byte) 0).putInt(blocks);
+            out.put((byte) 1).put((byte) 1).putShort((short) 0).putShort((short) symbols);
+            for (int symbol = 0; symbol < symbols; symbol++) {
+                if (symbol < 2 || symbol == symbols - 1) {
+                    out.put((byte) 4).put((byte) 0xF0).put((byte) 0xFF); // a leaf with the value 4
+                } else {
+                    out.put((byte) (symbol + 1)).put((byte) (symbol + 1 >> 8)).put((byte) 0);
+                }
+            }
+        }
+        for (int sub = coded; sub < 8; sub++) out.put((byte) 0x80).put((byte) 2);
+        // The index tables: 22 entries of block 0, offset 32768. Then a block of 65536 values, all bits 0.
+        for (int entry = 0; entry < 22 * coded; entry++) out.putInt(0).putShort((short) 0x8000);
+        out.putShort((short) 0xFFFF);
+        Files.write(file, out.array());
+    }
+
+    private static int codedWin(int coded, int blockBits, int blocks, int symbols) throws IOException {
+        Path folder = scratch();
+        writeCodedTable(folder.resolve("KRvKP.rtbw"), coded, blockBits, blocks, symbols);
+        return wdl(SyzygyTables.open(folder.toString()), "7k/8/8/7p/8/8/8/R3K3 w - - 0 1");
+    }
+
+    /** Two times 2^31 blocks of 2^31 bytes end past the largest long, where the check of the length saw a small end. */
+    @Test
+    void aBlockCountThatOverflowsThePositionIsRefused() throws IOException {
+        assertEquals(2, codedWin(2, 14, 1, 2), "the same table with one block");
+        assertEquals(FAILED, codedWin(2, 31, Integer.MIN_VALUE, 2));
+    }
+
+    /** A symbol stands for at most 256 values, so no chain of a sound table is deeper. */
+    @Test
+    void aChainOfSymbolsDeeperThanAnySoundOneIsRefused() throws IOException {
+        assertEquals(2, codedWin(1, 14, 1, 258), "a chain of 256 values");
+        assertEquals(FAILED, codedWin(1, 14, 1, 259));
+        assertEquals(FAILED, codedWin(1, 14, 1, 4096));
+    }
+
     @Test
     void threadsShareTablesThatNoneHasOpenedYet() throws Exception {
         List<Row> rows = rows(fixtures().resolve("expected.txt"));

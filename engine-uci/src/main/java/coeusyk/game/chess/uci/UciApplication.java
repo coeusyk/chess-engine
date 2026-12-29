@@ -409,7 +409,8 @@ public class UciApplication {
         if (none && syzygyTables == null) {
             return;
         }
-        // A running search reads the tables, and the shared table holds scores made with them.
+        // A running search reads the tables. The root entry of a ranked search in the shared table knows only the moves
+        // that were left.
         drainSearch();
         sharedTT.clear();
         syzygyTables = null;
@@ -699,7 +700,7 @@ public class UciApplication {
         } else if ("syzygy50moverule".equals(optionNameLower)) {
             boolean respect = "true".equalsIgnoreCase(valuePart);
             if (respect != syzygy50MoveRule && syzygyTables != null) {
-                // The shared table holds scores made under the old rule.
+                // The root entry of a ranked search in the shared table knows only the moves left under the old rule.
                 drainSearch();
                 sharedTT.clear();
             }

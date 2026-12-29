@@ -15,8 +15,8 @@ The sections after "Stage 1" were written for the proof of concept, which has bo
 
 ### What a user gets
 
-- `SyzygyPath` opens the folders (`;` between them on Windows, `:` elsewhere) and answers with one `info string` that counts the files. An empty value closes them.
-- **In a position the tables hold, without castling rights, only the moves of the best rank are searched.** With distance files (DTZ) every move that still wins under the fifty-move rule ranks alike, until a position has repeated. From then on only the fastest are left. With win, draw and loss files alone the result is kept and progress is not promised.
+- `SyzygyPath` opens the folders (`;` between them on Windows, `:` elsewhere) and answers with one `info string` that counts the files. An empty value closes them. A path with distance files alone, without any win, draw and loss file, is not used.
+- **In a position the tables hold, without castling rights, only the moves of the best rank are searched.** With distance files (DTZ) every move that still wins under the fifty-move rule ranks alike, until a position has repeated. From then on only the fastest are left. With win, draw and loss files alone the result is kept and progress is not promised. `Syzygy50MoveRule` off does not change the ranking when distance files are there.
 - **The score shown is the one of the search and not the one of the tables.** A drawn root can show a number other than 0, and a won one an ordinary number. Mate scores stay what the search proves. No table score enters the transposition table or the search.
 - `searchmoves` is ranked among the moves it lists. `go mate` is not ranked at all. MultiPV shows only the moves that are left.
 - **Outside the tables nothing changes.** The best capture into a won table position is not seen as such before it is played. That is stage 2.
