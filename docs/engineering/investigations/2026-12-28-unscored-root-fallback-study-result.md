@@ -126,3 +126,16 @@ Also:
 - `manifest.json` of the run, with one line removed: the `JAVA_TOOL_OPTIONS` message of the JVM, which held system paths and proxy settings of the container. The log of the run is missing: the repository ignores `*.log`, so it was never committed although its checksum was, and no copy is known. No figure depends on it.
 - `raw-files.sha256`: checksums of the files as the run wrote them. `manifest.json` there is the unedited one.
 - `recompute.py`, added after the run: `python3 recompute.py` unpacks the rows into a temporary directory and calls the frozen `study.pipeline`, which keeps the parts that exist and so starts no engine. It needs python-chess (2.1.0 was used).
+
+## Running the study again
+
+`study.py` checks that the frozen commit `374ae5ac` is on `origin/fix/unscored-root-fallback`. That branch was deleted on 2026-12-29 after its merge. Its tip `46c4103c` is the tag `archive/unscored-root-fallback-608`. The script belongs to the frozen set and is not edited. The tag is fetched under the name the script asks for, in a separate clone:
+
+```
+git clone https://github.com/coeusyk/chess-engine.git rerun
+cd rerun
+git checkout --detach archive/unscored-root-fallback-608
+git fetch origin refs/tags/archive/unscored-root-fallback-608:refs/remotes/origin/fix/unscored-root-fallback
+```
+
+Without the last line the check refuses, with it the check of the hashes and of the published commit pass (tried on 2026-12-29, the study itself was not run again). `git fetch --prune` removes the name, and the line is then run again. Rebuilding the sample also needs two commits that were on branches: `origin/lab/g1-clock` is the tag `archive/lab-g1-clock`, and `origin/research/no-increment-clock-limits` is `archive/no-increment-clock-limits-607`.
