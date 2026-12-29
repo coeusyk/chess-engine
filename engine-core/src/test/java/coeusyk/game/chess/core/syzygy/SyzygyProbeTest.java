@@ -271,7 +271,7 @@ class SyzygyProbeTest {
     }
 
     /** Writes a WDL table of unlike sides with pawns that holds {@code wdl} for every position. */
-    private static void writeConstantTable(Path file, int wdl, int... pieces) throws IOException {
+    static void writeConstantTable(Path file, int wdl, int... pieces) throws IOException {
         boolean bothPawns = (pieces[1] & 7) == 1;
         ByteBuffer out = ByteBuffer.allocate(64 + 16).order(ByteOrder.LITTLE_ENDIAN);
         out.putInt(0x5d23e871).put((byte) 3);

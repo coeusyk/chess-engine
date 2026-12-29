@@ -17,6 +17,8 @@ import coeusyk.game.chess.core.search.Searcher;
 import coeusyk.game.chess.core.search.TimeManager;
 import coeusyk.game.chess.core.book.OpeningBook;
 import coeusyk.game.chess.core.search.TranspositionTable;
+import coeusyk.game.chess.core.syzygy.LocalSyzygyProber;
+import coeusyk.game.chess.core.syzygy.SyzygyTables;
 import coeusyk.game.chess.uci.syzygy.OnlineSyzygyProber;
 
 import java.io.BufferedReader;
@@ -77,8 +79,8 @@ public class UciApplication {
     private String loadedNnueFilePath;
     private int threads = 1;
     private long moveOverheadMs = 30;
-    @SuppressWarnings("unused") // UCI setoption stub — wired up when local Syzygy probing is added
-    private String syzygyPath = "";
+    // The local tables of SyzygyPath, shared by every searching thread; null when there are none.
+    private SyzygyTables syzygyTables;
     private boolean syzygyOnline = false;
     private OnlineSyzygyProber onlineSyzygyProber;
     private int syzygyProbeDepth = 1;
@@ -401,6 +403,36 @@ public class UciApplication {
         System.out.flush();
     }
 
+    /** Opens the tables of SyzygyPath, or closes them for an empty value. */
+    private void openSyzygyTables(String path) {
+        boolean none = path.isEmpty() || "<empty>".equals(path);
+        if (none && syzygyTables == null) {
+            return;
+        }
+        // A running search reads the tables, and the shared table holds scores made with them.
+        drainSearch();
+        sharedTT.clear();
+        syzygyTables = null;
+        if (none) {
+            return;
+        }
+        SyzygyTables tables = SyzygyTables.open(path);
+        if (tables.maxPieces() == 0) {
+            System.out.println("info string no Syzygy tables found");
+            return;
+        }
+        syzygyTables = tables;
+        System.out.println("info string Syzygy tables found: " + tables.wdlFiles() + " WDL, " + tables.dtzFiles()
+                + " DTZ, up to " + tables.maxPieces() + " pieces");
+    }
+
+    /** Local tables win over the online ones. Every searching thread gets a prober of its own over the same tables. */
+    private void useLocalSyzygyTables(Searcher searcher) {
+        searcher.setSyzygyProber(new LocalSyzygyProber(syzygyTables, syzygy50MoveRule));
+        searcher.setSyzygyProbeDepth(syzygyProbeDepth);
+        searcher.setSyzygy50MoveRule(syzygy50MoveRule);
+    }
+
     // One prober per session keeps its position cache and HTTP client across `go` commands. The
     // 50-move flag is fixed at construction, so a change of that option builds a fresh one.
     private OnlineSyzygyProber onlineSyzygyProber() {
@@ -620,8 +652,9 @@ public class UciApplication {
             }
             valuePart = valueBuilder.toString();
         }
-        if (valuePart == null && valueIndex >= 0 && "evalfile".equals(optionNameLower)) {
-            valuePart = ""; // a GUI clears EvalFile with a bare "value": the bundled network, as with <empty>
+        if (valuePart == null && valueIndex >= 0
+                && ("evalfile".equals(optionNameLower) || "syzygypath".equals(optionNameLower))) {
+            valuePart = ""; // a GUI clears these with a bare "value", as with <empty>
         }
         if (valuePart == null) {
             return;
@@ -649,7 +682,7 @@ public class UciApplication {
             } catch (NumberFormatException ignored) {
             }
         } else if ("syzygypath".equals(optionNameLower)) {
-            syzygyPath = valuePart.trim();
+            openSyzygyTables(valuePart.trim());
         } else if ("syzygyonline".equals(optionNameLower)) {
             syzygyOnline = "true".equalsIgnoreCase(valuePart);
             if (!syzygyOnline) {
@@ -664,7 +697,13 @@ public class UciApplication {
             } catch (NumberFormatException ignored) {
             }
         } else if ("syzygy50moverule".equals(optionNameLower)) {
-            syzygy50MoveRule = "true".equalsIgnoreCase(valuePart);
+            boolean respect = "true".equalsIgnoreCase(valuePart);
+            if (respect != syzygy50MoveRule && syzygyTables != null) {
+                // The shared table holds scores made under the old rule.
+                drainSearch();
+                sharedTT.clear();
+            }
+            syzygy50MoveRule = respect;
         } else if ("threads".equals(optionNameLower)) {
             try {
                 int value = Integer.parseInt(valuePart);
@@ -1151,6 +1190,9 @@ public class UciApplication {
                             if (nodeBudget != null) {
                                 helper.setNodeBudget(nodeBudget);
                             }
+                            if (syzygyTables != null) {
+                                useLocalSyzygyTables(helper);
+                            }
                             java.util.function.BooleanSupplier helperStop = nodeBudget != null
                                     ? () -> helperAbort.get() || stopRequested.get() || nodeBudget.isExhausted()
                                     : () -> helperAbort.get() || stopRequested.get();
@@ -1252,7 +1294,9 @@ public class UciApplication {
             }
 
             // Configure Syzygy probing
-            if (syzygyOnline) {
+            if (syzygyTables != null) {
+                useLocalSyzygyTables(searcher);
+            } else if (syzygyOnline) {
                 searcher.setSyzygyProber(onlineSyzygyProber());
                 searcher.setSyzygyProbeDepth(syzygyProbeDepth);
                 searcher.setSyzygy50MoveRule(syzygy50MoveRule);

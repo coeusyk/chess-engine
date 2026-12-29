@@ -502,12 +502,17 @@ class SearcherTest {
             }
         }
 
-        // Negative controls: scores just below the mate threshold and TB scores keep normal cutoff behavior.
-        int maxCentipawn = mateBoundary - 1;
+        // Negative controls: scores just below the tablebase range and TB scores keep normal cutoff behavior.
         int tbWin = 100_000 - 2 * 128;
-        for (int cpScore : new int[]{maxCentipawn, -maxCentipawn, tbWin, -tbWin}) {
+        int maxCentipawn = tbWin - 128 - 1;
+        for (int cpScore : new int[]{maxCentipawn, -maxCentipawn}) {
             long exact = TranspositionTable.pack(cpScore, Move.NONE, 6, TTBound.EXACT, (byte) 0);
             assertEquals(cpScore, searcher.applyTtBound(exact, 4, -1_000_000, 1_000_000, 2));
+        }
+        // A tablebase score is stored as seen from the node, so it comes back adjusted by the ply.
+        for (int sign : new int[]{1, -1}) {
+            long exact = TranspositionTable.pack(sign * tbWin, Move.NONE, 6, TTBound.EXACT, (byte) 0);
+            assertEquals(sign * (tbWin - 2), searcher.applyTtBound(exact, 4, -1_000_000, 1_000_000, 2));
         }
         long lower = TranspositionTable.pack(maxCentipawn, Move.NONE, 6, TTBound.LOWER_BOUND, (byte) 0);
         long upper = TranspositionTable.pack(-maxCentipawn, Move.NONE, 6, TTBound.UPPER_BOUND, (byte) 0);

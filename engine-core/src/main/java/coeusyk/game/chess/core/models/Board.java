@@ -1338,6 +1338,18 @@ public class Board {
         return count;
     }
 
+    /** Whether a position has occurred twice since the last irreversible move, the current position included. */
+    public boolean hasRepeated() {
+        int current = zobristSP - 1;
+        int first = Math.max(repetitionFloor, current - Math.max(0, halfmoveClock));
+        for (int i = current; i - 4 >= first; i--) {
+            for (int j = i - 4; j >= first; j -= 2) {
+                if (zobristStack[i] == zobristStack[j]) return true;
+            }
+        }
+        return false;
+    }
+
     public boolean isFiftyMoveRuleDraw() {
         return halfmoveClock >= 100;
     }

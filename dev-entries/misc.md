@@ -1096,3 +1096,37 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** the comment on the cache key said the halfmove clock does not affect tablebase results. It does affect the category the server returns.
 
 **Measurements:** bench, 31 positions at depth 13 with the default options, against develop 7b347c2b: every per-position node count and both totals are identical (Classical 4,119,334, NNUE 4,010,286). No strength test.
+
+### [2026-12-29] Local Syzygy tables rank the root and are probed in the search (#524)
+
+**Built:** `LocalSyzygyProber` over the tables of `SyzygyPath`: a ranking of the root moves and a WDL probe inside the search. The option answers with one `info string`, an empty value closes the tables, and every search thread has its own prober over the shared files. With `SyzygyOnline` set too, the local tables are used. A bounded proof of concept, not a release.
+
+**Decisions Made:**
+
+- **The root is ranked, not answered.** Only the moves of the best rank are kept (Fathom's `root_probe_dtz`, or `root_probe_wdl` without DTZ files) and then searched like any root, so mate scores, `go mate`, MultiPV, `searchmoves` and the clock need no special case. One rule of Stockfish's `root_probe` is added: a move that reaches a position for the third time is a draw. Its fifty-move test per move is not added, because the search sees that draw one ply down.
+- **The search probes as Stockfish's step 7 does:** clock 0, no castling rights, no more pieces than the tables hold, and `SyzygyProbeDepth` only at the largest piece count. A win is a lower bound and a loss an upper bound. Nothing is probed below the root when DTZ ranked it or when it is not a win.
+- **The tablebase range is stored in the transposition table adjusted by ply, like the mate range**, and the tests that ask whether a score is a mate or a table result start at `TB_WIN_SCORE - MAX_PLY`. The tests for a mate alone (the early stop, the mating threat extension, the mate guard of the table cutoff and `score mate`) are unchanged. Three existing tests had their boundary at the old start and moved with it. A fourth searched a position where nothing is zeroed and now searches one with a pawn.
+- **Vex's singular search has no excluded move**, so there is no probe to skip: its children are ordinary nodes.
+- **The score shown is the search's own.** Stockfish replaces it with the table value. Here a won root shows an evaluation or a mate, and a drawn root can show a nonzero number.
+- **No `tbhits`.** It needs a counter in `SearchResult` and `IterationInfo` and a sum over the helper threads.
+- **Left open:** a table value in the transposition table is reused at a higher halfmove clock as far as `fiftyMoveSensitive` allows, which is looser than Stockfish. `README.md` does not mention the local tables yet.
+
+**Broke / Fixed:** nothing that was released.
+
+**Measurements:**
+
+- Bench, 31 positions at depth 13 with the options at their defaults, against develop 7b347c2b: every per-position node count and both totals are identical (Classical 4,119,334, NNUE 4,010,286).
+- Root moves against Fathom on 8,000 random positions from 93 tables (35 of three and four pieces, 58 of five) and 600 KPvKP positions with an en passant capture: the same set of moves with the DTZ files (8,600), with a repeated history (5,428), and with the WDL files alone, fifty-move rule on and off (8,600 each). For the last one the reference has to try the DTZ ranking first, which often succeeds without DTZ files. Against Fathom's WDL ranking alone seven of the 8,000 differ for that reason.
+- The 200 four-man positions of the 2026-12-23 measurement, 20,000 nodes a move, one thread, the engine to move against a python-chess opponent under the FIDE rules:
+
+  | | Classical | Empyrean I |
+  |---|---|---|
+  | Won positions converted, no tables | 115 of 150 | 109 of 150 |
+  | Won positions converted, `SyzygyPath` | 150 of 150 | 150 of 150 |
+  | Drawn positions held, no tables | 48 of 50 | 45 of 50 |
+  | Drawn positions held, `SyzygyPath` | 50 of 50 | 50 of 50 |
+
+  These do not compare with the committed 128 and 34 (Classical) and 119 and 34 (Empyrean I). Those used 200,000 nodes and Stockfish in the drawn positions, and the attacker here is a simple rule that is weaker than Stockfish.
+- The four failures of the 2026-12-15 endgame pilot, each from the start of its game and from the failed position with the game's history: all eight held or converted with both evaluators.
+- Diagnostic only, no speed or strength claim. At depth 14 with the five piece tables the search made 29.6 and 81.0 (six pieces), 50.9 (seven), 3.0 (eight), 4.5 (nine) and 0.6 (ten) probes per 1,000 alpha-beta entries. Bytes allocated per search were 1.3 to 6.0 MB with and without probing and followed the node count. Opening 186 files added under 1 MB of resident memory. After the searches 15 files (31 MiB) were mapped and file-backed resident memory had grown by 17 MiB.
+- No strength test.

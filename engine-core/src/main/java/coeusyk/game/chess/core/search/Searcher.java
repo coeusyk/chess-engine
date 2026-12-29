@@ -302,8 +302,12 @@ public class Searcher {
 
     private SyzygyProber syzygyProber = new NoOpSyzygyProber();
     private int syzygyProbeDepth = 1;
-    @SuppressWarnings("unused") // setter is public API; read when Syzygy probing is wired up
+    @SuppressWarnings("unused") // setter is public API; a prober takes the rule when it is built
     private boolean syzygy50MoveRule = true;
+    // Set once per search by rankRootMoves: the root moves it may play (searchMoves, or what the tables leave of the
+    // legal moves; empty means all), and the largest piece count probed below the root (0 for no probe).
+    private List<Move> rootMovesAllowed = List.of();
+    private int interiorPieceLimit;
 
     private boolean aborted;
     // Where the time of the last search went; written at the root only (see SearchTimeStats).
@@ -733,6 +737,7 @@ public class Searcher {
         // single place to rebuild any incremental evaluator state from scratch.
         board.markSearchRoot();
         evaluator.reset(board);
+        rankRootMoves(board);
 
         Move previousBestMove = null;
         // Best root move of an iteration that was cut off before any depth completed.
@@ -1134,13 +1139,33 @@ public class Searcher {
         );
     }
 
-    /** First legal root move that the searchmoves restriction allows, or null when the root has none (terminal). */
+    /**
+     * Tablebases that can rank the root moves leave only those of the best rank, which are then searched like any root,
+     * so mate scores, MultiPV, searchmoves and the clock work as without them.
+     */
+    private void rankRootMoves(Board board) {
+        rootMovesAllowed = searchMoves;
+        interiorPieceLimit = 0;
+        if (!syzygyProber.isAvailable()) return;
+        if (syzygyProber.allowsInteriorProbing()) interiorPieceLimit = syzygyProber.getPieceLimit();
+        if (Long.bitCount(board.getAllOccupancy()) > syzygyProber.getPieceLimit()) return;
+        ArrayList<Move> moves = new ArrayList<>();
+        new MovesGenerator(board, moves);
+        if (!searchMoves.isEmpty()) moves.removeIf(m -> !isExcludedMove(m, searchMoves));
+        if (moves.isEmpty()) return;
+        SyzygyProber.RootRanking ranking = syzygyProber.rankRootMoves(board, moves);
+        if (ranking == SyzygyProber.RootRanking.NONE) return;
+        rootMovesAllowed = moves;
+        if (ranking == SyzygyProber.RootRanking.SETTLED) interiorPieceLimit = 0;
+    }
+
+    /** First legal root move that the search may play, or null when the root has none (terminal). */
     private Move firstLegalRootMove(Board board) {
         ArrayList<Move> moves = rootMoveList;
         moves.clear();
         new MovesGenerator(board, moves);
-        if (!searchMoves.isEmpty()) {
-            moves.removeIf(m -> !isExcludedMove(m, searchMoves));
+        if (!rootMovesAllowed.isEmpty()) {
+            moves.removeIf(m -> !isExcludedMove(m, rootMovesAllowed));
         }
         return moves.isEmpty() ? null : moves.get(0);
     }
@@ -1240,8 +1265,8 @@ public class Searcher {
         rootTerminal = moves.isEmpty() && excludedRootMoves.isEmpty();
         long rootTtData = transpositionTable.probeData(board.getZobristHash());
 
-        if (!searchMoves.isEmpty()) {
-            moves.removeIf(m -> !isExcludedMove(m, searchMoves));
+        if (!rootMovesAllowed.isEmpty()) {
+            moves.removeIf(m -> !isExcludedMove(m, rootMovesAllowed));
         }
 
         if (!excludedRootMoves.isEmpty()) {
@@ -1411,7 +1436,7 @@ public class Searcher {
      * distance, not a strength, so none of those may replace the previous iteration's answer.
      */
     static boolean isExactRootScore(Move bestMove, int score, int rootAlpha, int rootBeta) {
-        return bestMove != null && score > rootAlpha && score < rootBeta && Math.abs(score) < TB_WIN_SCORE;
+        return bestMove != null && score > rootAlpha && score < rootBeta && Math.abs(score) < TB_WIN_SCORE - MAX_PLY;
     }
 
     private int alphaBeta(
@@ -1530,16 +1555,31 @@ public class Searcher {
             return ttScore;
         }
 
-        // Syzygy WDL probe in search: return tablebase score for positions with few pieces
-        if (syzygyProber.isAvailable()
-                && syzygyProber.allowsInteriorProbing()
-                && effectiveDepth >= syzygyProbeDepth
-                && Long.bitCount(board.getAllOccupancy()) <= syzygyProber.getPieceLimit()) {
+        // Syzygy WDL probe (Stockfish's step 7). A win is a lower bound and a loss an upper bound, since a mate
+        // scores past both, and a draw is exact. Where the bound does not cut, a principal variation node goes on and
+        // keeps its score on the table's side of it.
+        int tbFloor = -INF;
+        int tbCeiling = INF;
+        if (canProbeSyzygy(board, effectiveDepth)) {
             WDLResult wdlResult = syzygyProber.probeWDL(board);
             if (wdlResult.valid()) {
                 int tbScore = wdlToScore(wdlResult.wdl());
-                if (ACCT) acctSyzygyReturns++;
-                return tbScore;
+                tbScore -= Integer.signum(tbScore) * ply;
+                TTBound bound = tbScore > 0 ? TTBound.LOWER_BOUND : tbScore < 0 ? TTBound.UPPER_BOUND : TTBound.EXACT;
+                if (bound == TTBound.EXACT || (bound == TTBound.LOWER_BOUND ? tbScore >= beta : tbScore <= alpha)) {
+                    transpositionTable.store(zobrist, Move.NONE, Math.min(MAX_PLY - 1, effectiveDepth + 6),
+                            scoreToTT(tbScore, ply), bound);
+                    if (ACCT) acctSyzygyReturns++;
+                    return tbScore;
+                }
+                if (isPvNode) {
+                    if (bound == TTBound.LOWER_BOUND) {
+                        tbFloor = tbScore;
+                        alpha = Math.max(alpha, tbScore);
+                    } else {
+                        tbCeiling = tbScore;
+                    }
+                }
             }
         }
 
@@ -1596,8 +1636,8 @@ public class Searcher {
             }
         }
 
-        if (nullMovePruningEnabled && canApplyNullMove(board, effectiveDepth, previousMoveWasNull, beta,
-                sideToMoveInCheck, staticEval)) {
+        if (nullMovePruningEnabled && beta <= tbCeiling && canApplyNullMove(board, effectiveDepth, previousMoveWasNull,
+                beta, sideToMoveInCheck, staticEval)) {
             int nullReduction = effectiveDepth > 6 ? 3 : 2;
             if (ACCT) acctNullMakes++;
             lineKeys[ply] = QuietHistory.NO_MOVE;
@@ -1678,7 +1718,7 @@ public class Searcher {
             }
         }
 
-        int bestScore = -INF;
+        int bestScore = tbFloor;
         int bestMove = Move.NONE;
         int moveIndex = 0;
         // Late move pruning looks at the side that is about to move, and the board's active color changes in makeMove.
@@ -1703,8 +1743,8 @@ public class Searcher {
                 moveCount = skippedCount;
                 mi = 0;
             }
-            if (searchingSkipped && bestScore > -(MATE_SCORE - MAX_PLY)) {
-                break; // one move is not mated, so the claim is gone and the other moves may stay skipped
+            if (searchingSkipped && bestScore > -(TB_WIN_SCORE - MAX_PLY)) {
+                break; // one move is not lost, so the claim is gone and the other moves may stay skipped
             }
             int move = moves[mi];
             boolean isQuiet = isQuietMove(board, move);
@@ -1976,6 +2016,7 @@ public class Searcher {
         if (bestScore == -INF) {
             return alpha;
         }
+        bestScore = Math.min(bestScore, tbCeiling);
 
         if (!aborted && bestScore != -INF) {
             TTBound bound = resolveBound(bestScore, alphaOrig, beta);
@@ -2007,7 +2048,7 @@ public class Searcher {
                                       boolean inCheck, int staticEval) {
         boolean enoughDepthForNullMove = depth >= nullMoveDepthThreshold;
         boolean hasRemainingDepth = (depth - 2 - 1) > 0; // use minimum R=2 for depth gate
-        boolean isMateWindow = Math.abs(beta) >= (MATE_SCORE - MAX_PLY);
+        boolean isMateWindow = Math.abs(beta) >= (TB_WIN_SCORE - MAX_PLY);
 
         return enoughDepthForNullMove
             && hasRemainingDepth
@@ -2031,7 +2072,7 @@ public class Searcher {
         if (!futilityRazoringEnabled || isPvNode || inCheck || inSingularitySearch) {
             return false;
         }
-        if (depth <= 0 || depth > rfpMaxDepth || isMateWindow(alpha, beta) || isTablebaseWindow(alpha, beta)) {
+        if (depth <= 0 || depth > rfpMaxDepth || isMateWindow(alpha, beta)) {
             return false;
         }
         if (Math.abs(staticEval) >= TB_WIN_SCORE - MAX_PLY || !hasNonPawnMaterial(board, board.getActiveColor())) {
@@ -2046,10 +2087,6 @@ public class Searcher {
     /** Margin per remaining ply, one ply less when improving. At depth 1 there is no discount, so it never reaches zero. */
     private int reverseFutilityMargin(int depth, boolean improving) {
         return rfpMargin * (improving && depth > 1 ? depth - 1 : depth);
-    }
-
-    private boolean isTablebaseWindow(int alpha, int beta) {
-        return Math.abs(alpha) >= TB_WIN_SCORE - MAX_PLY || Math.abs(beta) >= TB_WIN_SCORE - MAX_PLY;
     }
 
     /**
@@ -2130,7 +2167,7 @@ public class Searcher {
         if (!lateMovePruningEnabled || depth < 1 || depth > lmpMaxDepth
                 || isPvNode || sideToMoveInCheck || moveGivesCheck || isKiller || isTtMove
                 || !moverHasNonPawnMaterial || isMateWindow(alpha, beta)
-                || bestScore <= -(MATE_SCORE - MAX_PLY)) {
+                || bestScore <= -(TB_WIN_SCORE - MAX_PLY)) {
             return false;
         }
         return quietsSeen > lmpQuietCounts[improving ? 1 : 0][depth];
@@ -2151,7 +2188,7 @@ public class Searcher {
                                       boolean improving, int staticEval, int alpha, int bestScore,
                                       boolean moverHasNonPawnMaterial) {
         if (!lateQuietStaticEnabled || isPvNode || !moverHasNonPawnMaterial
-                || Math.abs(alpha) >= TB_WIN_SCORE - MAX_PLY || bestScore <= -(MATE_SCORE - MAX_PLY)
+                || Math.abs(alpha) >= TB_WIN_SCORE - MAX_PLY || bestScore <= -(TB_WIN_SCORE - MAX_PLY)
                 || !isReducibleQuiet(depth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck)) {
             return false;
         }
@@ -2177,17 +2214,18 @@ public class Searcher {
     }
 
     /**
-     * True when a node is about to claim that it is mated although pruning skipped some of its moves. A node with no
-     * searched move returns alpha, so alpha is its claim. Only losing-capture and futility pruning can lead here: late
-     * move pruning and late quiet pruning need a searched move above the mated range first.
+     * True when a node is about to claim that it is mated, or lost in the tables, although pruning skipped some of its
+     * moves. A node with no searched move returns alpha, so alpha is its claim. Only losing-capture and futility pruning
+     * can lead here: late move pruning and late quiet pruning need a searched move above that range first.
      */
     boolean mustSearchSkippedMoves(int skippedCount, int bestScore, int alpha) {
         return mateVerificationEnabled && skippedCount > 0
-                && (bestScore == -INF ? alpha : bestScore) <= -(MATE_SCORE - MAX_PLY);
+                && (bestScore == -INF ? alpha : bestScore) <= -(TB_WIN_SCORE - MAX_PLY);
     }
 
+    /** A window at a mate or tablebase score (the mate range lies above the other), which no static value reaches. */
     private boolean isMateWindow(int alpha, int beta) {
-        return Math.abs(alpha) >= (MATE_SCORE - MAX_PLY) || Math.abs(beta) >= (MATE_SCORE - MAX_PLY);
+        return Math.abs(alpha) >= (TB_WIN_SCORE - MAX_PLY) || Math.abs(beta) >= (TB_WIN_SCORE - MAX_PLY);
     }
 
     private int getFutilityMarginForDepth(int depth) {
@@ -2490,25 +2528,25 @@ public class Searcher {
     }
 
     /**
-     * Convert a root-relative mate score to a node-relative score for TT storage.
-     * Non-mate scores pass through unchanged.
+     * Convert a root-relative mate or tablebase score to a node-relative score for TT storage.
+     * Other scores pass through unchanged.
      * Root-relative: MATE_SCORE - plyOfCheckmate (from root). After adjustment the
      * stored value encodes plies-to-mate from THIS node, making it portable across
      * different plies where the same position is revisited in a later iteration.
      */
     static int scoreToTT(int score, int ply) {
-        if (score >= MATE_SCORE - MAX_PLY) return score + ply;
-        if (score <= -(MATE_SCORE - MAX_PLY)) return score - ply;
+        if (score >= TB_WIN_SCORE - MAX_PLY) return score + ply;
+        if (score <= -(TB_WIN_SCORE - MAX_PLY)) return score - ply;
         return score;
     }
 
     /**
-     * Convert a node-relative mate score retrieved from the TT back to a root-relative
-     * score. Non-mate scores pass through unchanged.
+     * Convert a node-relative mate or tablebase score retrieved from the TT back to a
+     * root-relative score. Other scores pass through unchanged.
      */
     static int scoreFromTT(int score, int ply) {
-        if (score >= MATE_SCORE - MAX_PLY) return score - ply;
-        if (score <= -(MATE_SCORE - MAX_PLY)) return score + ply;
+        if (score >= TB_WIN_SCORE - MAX_PLY) return score - ply;
+        if (score <= -(TB_WIN_SCORE - MAX_PLY)) return score + ply;
         return score;
     }
 
@@ -2841,6 +2879,18 @@ public class Searcher {
         if (sideToMoveAdv >  EvalParams.CONTEMPT_THRESHOLD) return -contemptCp;
         if (sideToMoveAdv < -EvalParams.CONTEMPT_THRESHOLD) return  contemptCp;
         return 0;
+    }
+
+    /**
+     * The tables answer for a position with no castling rights whose fifty-move clock is at 0, that is right after a
+     * capture or a pawn move. The probe depth applies only at the largest piece count.
+     */
+    private boolean canProbeSyzygy(Board board, int depth) {
+        if (interiorPieceLimit == 0 || board.getHalfmoveClock() != 0) return false;
+        int pieces = Long.bitCount(board.getAllOccupancy());
+        if (pieces > interiorPieceLimit || (pieces == interiorPieceLimit && depth < syzygyProbeDepth)) return false;
+        boolean[] castling = board.getCastlingAvailability();
+        return !castling[0] && !castling[1] && !castling[2] && !castling[3];
     }
 
     /** True when the root move {@code move} draws by repetition, which one ply from the root means a third occurrence. */
