@@ -1588,7 +1588,7 @@ A match needs the owner's approval of this table or of a change to it.
 
 ### [2026-12-29] Repository cleanup: branches and worktrees, with archive tags
 
-**Built:** an audit of all branches and worktrees, 59 new archive tags on GitHub, and the deletion of what they or develop preserve. Branches went from 78 to 12 locally and from 68 to 11 on GitHub, worktrees from 39 to 2.
+**Built:** an audit of all branches and worktrees, 60 new archive tags on GitHub, and the deletion of what they or develop preserve. Branches went from 78 to 10 locally and from 68 to 10 on GitHub, worktrees from 39 to 3.
 
 **Decisions Made:**
 
