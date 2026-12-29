@@ -1550,4 +1550,4 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Broke / Fixed:** after a repetition the only move left could be a win that lets the opponent complete a threefold, as in Fathom and Stockfish. Two real rook endings of the census showed it. Such a move now ranks just above the draws. And a table file cut short while the engine had it open ended the search thread with an `InternalError`, and every later `go` answered with the first legal move. The probe fails now.
 
-**Measurements:** NATIVE_LOG
+**Measurements:** engine-core 1,199 and engine-uci 221 tests. With 40 official files all 1,010 positions of the endgame census keep their result on Windows and on Linux with both evaluators, and the recorded answers are the same on both. Native Windows: ranking a root takes 40 microseconds in the median, opening the files 11.6 ms, resident memory grows by 11 to 17 MiB, and an ordinary search visits the same nodes. Time to depth with the option empty 0.991 (Classical) and 1.004 (Empyrean I). No match was played.

@@ -16,4 +16,6 @@ The reference tables are not here. The set of 3 and 4 men comes with python-ches
 | `check` | harnesses of the second check, for the decoder and for the search |
 | `semantics` | `survey.md`: the implementations that were read, with file and line. `hooks-on-develop.md`: the existing hooks, tested with exact answers, with the scripts and the patch used |
 
-`SHA256SUMS` lists every file.
+`stage1` holds the engine check of the first stage: `syzygy_check.py`, `ordinary_search.py` and `SyzygyCost.java` with their Windows and Linux outputs, the 1,010 positions, the answers, and the hashes of the 40 table files, which are not in the repository.
+
+`SHA256SUMS` lists every file but itself. Nine `*.log` files of `decoder` were never committed, because the repository ignores that ending. `NOT-COMMITTED.sha256` has their hashes. The independent comparison with the C source in the record does not rest on them.

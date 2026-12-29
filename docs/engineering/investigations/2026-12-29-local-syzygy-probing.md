@@ -26,13 +26,44 @@ The sections after "Stage 1" were written for the proof of concept, which has bo
 
 | Check | Result |
 |---|---|
-| Suites | engine-core 1,189 and engine-uci 218 tests, no failure |
+| Suites | engine-core 1,199 and engine-uci 221 tests on develop `a13cfa2e`, no failure |
 | Bench at depth 13, option empty | 4,119,334 nodes (Classical) and 4,010,286 (Empyrean I), equal to develop |
 | Eleven planted faults | ten are caught by a named test. That helper threads get their own prober is caught by none, because helpers only feed the shared table and no output depends on it |
-| Translation against the C source, by a second reader with separate programs | constants and index tables equal by value; the encoding equal for all 3,002 materials of 3 to 7 men (450,300 cases); the bit decoder with codes of up to 32 bits (800,000 probes); every legal position of the five 3-man fixtures (3,891,168) and every en passant position of KPvKP (87,572); about 5 million rankings at clocks of 0, 1, 4, 50, 98, 99 and 100, with and without a repetition and with the rule on and off. No difference |
+| Translation against the C source, by a second reader with separate programs | constants and index tables equal by value; the encoding equal for all 3,002 materials of 3 to 7 men (450,300 cases); the bit decoder with codes of up to 32 bits (800,000 probes); every legal position of the five 3-man fixtures (3,891,168) and every en passant position of KPvKP (87,572); about 5 million rankings at clocks of 0, 1, 4, 50, 98, 99 and 100, with and without a repetition and with the rule on and off, before the rule for repeated wins below was added. No difference |
 | 4,000 damaged table sets | nothing thrown, nothing hung |
 
-NATIVE_SECTION
+### Windows and Linux, both evaluators
+
+One script ran the packaged engine over the same 40 official files of 3 to 5 men (48 MB, [hashes](2026-12-29-local-syzygy-probing-data/stage1/tables.sha256)) on native Windows and on Linux (WSL2). The 1,010 positions are errors of the [endgame census](2026-12-29-endgame-error-census.md) with their game history, and the tables say which moves keep the result. **All checks pass on both, and the 4,050 recorded lines of answers are the same on both.** Outputs: [Windows](2026-12-29-local-syzygy-probing-data/stage1/windows.txt), [Linux](2026-12-29-local-syzygy-probing-data/stage1/linux.txt).
+
+| | Windows | Linux |
+|---|---|---|
+| Moves that keep the result at depth 6, without tables, Classical and Empyrean I | 280 and 828 of 1,010 | the same |
+| The same with tables | 1,010 and 1,010 | the same |
+| Start to `uciok`, median of 20 | 174 ms | 286 ms |
+| `setoption name SyzygyPath` to `readyok`, 40 files | 11.6 ms | 11.5 ms |
+| Memory resident, Classical, without and with tables | 448 and 465 MiB | 354 and 362 MiB |
+| Memory resident, Empyrean I, without and with tables | 482 and 493 MiB | 361 and 410 MiB |
+
+The positions are errors, so the share without tables says nothing about play in general. The check also covers `searchmoves` with a losing move alone, `go mate`, `go movetime`, a won ending that must not repeat a third time, two folders with spaces in their names, a missing folder, one without tables, damaged files, and the closing of the tables.
+
+**Cost, native Windows:**
+
+- **Ranking a root:** median 40 microseconds and at most 1 ms over 1,013 roots with 14 moves on average, once the files are open. The first root after the start took 9.8 ms. Only a root that the tables hold pays this, once a move.
+- **An ordinary search with the tables open** gives the same moves, scores and nodes in all 28 bench positions with more than 5 men. The median paired time ratio over seven rounds is 0.985 (Classical, 0.979 to 0.987) and 1.009 (Empyrean I, 1.002 to 1.016). Each side is one process, so a small constant difference like these belongs to the two processes and not to the tables.
+- **With the option empty,** time to depth 13 against develop `da1ae749` is 0.991 (Classical) and 1.004 (Empyrean I) in the regression gate: PASS. That was the build before the corrections of the review, which touch table code only, and before the merge of #624.
+
+### Independent review
+
+Gemini Helium at high effort read the stage without running it and found nothing blocking.
+
+| Finding | Disposition |
+|---|---|
+| Material: with win, draw and loss files alone, a cursed win that lets the opponent repeat was not ranked down | corrected, with a test that was red |
+| Material: `Syzygy50MoveRule` off does not change the ranking when distance files are there | left. Fathom ranks the same way. The rule of the stricter case is used, so a win is kept, and what is dropped is a win that needs more than 100 half moves. Stated above |
+| Material: missing tests (clock 99, the losing side, the rule switched off, both options set) and one test that proved nothing | added, and removed |
+| Minor: a damaged header could overflow a position or use up the stack | refused now, with tests |
+| Minor: stale comments and two gaps in this record | corrected |
 
 ### Found and fixed
 
