@@ -1,0 +1,44 @@
+start 2026-12-29T12:45:26.6792015+05:30
+jar 87c3978e5cc3512da96959c89ddac5cc0e2b93649f2485cb2d4ae87940e212a0
+cpu AMD Ryzen 7 7700X 8-Core Processor, 8 cores, 16 threads
+os Microsoft Windows 11 Pro 10.0.26300, free memory 11801 MiB
+power plan Balanced
+java openjdk version "21.0.10" 2026-01-20 LTS
+java OpenJDK Runtime Environment Zulu21.48+17-CA (build 21.0.10+7-LTS)
+java OpenJDK 64-Bit Server VM Zulu21.48+17-CA (build 21.0.10+7-LTS, mixed mode, sharing)
+flag size_t InitialHeapSize = 524288000 {product} {ergonomic}
+flag size_t MaxHeapSize = 8367636480 {product} {ergonomic}
+flag int UseAVX = 3 {ARCH product} {default}
+flag bool UseG1GC = true {product} {ergonomic}
+flag bool UseSerialGC = false {product} {default}
+round 1 raw-classical nodes 4119334 time 9110 ms nps 452177
+round 1 raw-empyrean nodes 4010286 time 8303 ms nps 482992
+round 1 bench-classical nodes 4119334 time 9508 ms nps 433249
+round 1 bench-empyrean nodes 4010286 time 9556 ms nps 419661
+round 2 raw-empyrean nodes 4010286 time 8108 ms nps 494608
+round 2 bench-classical nodes 4119334 time 9546 ms nps 431524
+round 2 bench-empyrean nodes 4010286 time 9518 ms nps 421337
+round 2 raw-classical nodes 4119334 time 8942 ms nps 460672
+round 3 bench-classical nodes 4119334 time 9579 ms nps 430037
+round 3 bench-empyrean nodes 4010286 time 9471 ms nps 423427
+round 3 raw-classical nodes 4119334 time 9238 ms nps 445911
+round 3 raw-empyrean nodes 4010286 time 8398 ms nps 477528
+round 4 bench-empyrean nodes 4010286 time 9434 ms nps 425088
+round 4 raw-classical nodes 4119334 time 9222 ms nps 446685
+round 4 raw-empyrean nodes 4010286 time 8258 ms nps 485624
+round 4 bench-classical nodes 4119334 time 9460 ms nps 435447
+round 5 raw-classical nodes 4119334 time 9005 ms nps 457449
+round 5 raw-empyrean nodes 4010286 time 8160 ms nps 491456
+round 5 bench-classical nodes 4119334 time 9449 ms nps 435954
+round 5 bench-empyrean nodes 4010286 time 9680 ms nps 414285
+round 6 raw-empyrean nodes 4010286 time 8271 ms nps 484861
+round 6 bench-classical nodes 4119334 time 9686 ms nps 425287
+round 6 bench-empyrean nodes 4010286 time 9733 ms nps 412029
+round 6 raw-classical nodes 4119334 time 9208 ms nps 447364
+round 7 bench-classical nodes 4119334 time 9375 ms nps 439395
+round 7 bench-empyrean nodes 4010286 time 9535 ms nps 420585
+round 7 raw-classical nodes 4119334 time 9170 ms nps 449218
+round 7 raw-empyrean nodes 4010286 time 8073 ms nps 496752
+raw-classical Node-accounting-moves: moves=13914028 | moves/nodes=3.378 | compare moves, not nodes, with engines that count moves made
+raw-empyrean Node-accounting-moves: moves=12458537 | moves/nodes=3.107 | compare moves, not nodes, with engines that count moves made
+end 2026-12-29T12:50:07.6857807+05:30
