@@ -1,6 +1,6 @@
 # Draw rules in quiescence: one candidate from three corrections
 
-2026-12-29. Refs #495. Branch `fix/draw-rules-in-quiescence`, which joins #617 and #618 on develop. It is a correctness correction by the [testing policy](../strength-testing-policy.md). **It is not merged, and the match registered below has not been played. Both wait for the owner.**
+2026-12-29. Refs #495. Branch `fix/draw-rules-in-quiescence`, which joins #617 and #618 on develop. It is a correctness correction by the [testing policy](../strength-testing-policy.md). **The registered screen was played on 2026-12-29 and passes, see [Result](#result-of-the-screen-2026-12-29).**
 
 ## What it corrects
 
@@ -121,7 +121,29 @@ bash judge_screen.sh              # after the end: complete, host, faults, time 
 
 It takes about 40 minutes at the rate of the earlier screens.
 
+## Result of the screen (2026-12-29)
+
+The owner approved the match on 2026-12-29. It ran once, as registered, from 2:16 to 2:56 PM IST, after the checks on GitHub of both commits had passed. Develop was still at `a13cfa2e`.
+
+**PASS: -6.6 Elo, standard error 8.8, against a threshold of -14.5.** No large regression was detected. The estimate is below zero and within one standard error of it. It is no proof of neutrality, and a loss of 5 to 10 Elo is not excluded.
+
+| Item | Value |
+|---|---|
+| Games | 1,000 of 1,000, 500 complete pairs. NEW won 326, lost 345 and drew 329 |
+| Estimate from the pairs | score 0.4905, -6.60 Elo, standard error 8.84, 95 percent interval -23.9 to +10.7. Threshold -14.55 |
+| By colour | 0.500 with White, 0.481 with Black |
+| Pairs that scored 0, 0.5, 1, 1.5 and 2 points | 54, 112, 192, 83, 59 |
+| Validity | runner exit 0, `COMPLETE_CAP`, 0 of 74 host samples disturbed, least free host memory 6,662 MiB, no game lost on time by either side, no crash, stall or illegal move |
+| Recount | a second count of the PGN, with code that shares nothing with the match tools, gives the same wins, losses, draws, pairs, estimate and standard error |
+| Ended by the fifty-move rule | 40 games |
+
+The screen says what it was registered to say and nothing about the corrections at work. The tests and the independent check do that. A true effect of this size is not expected from a change that plays another move in about 0.15 percent of the positions, but the match cannot tell.
+
+`match.pgn` has SHA-256 `1126c566e8b630d8d3b5fb691567aa84c401ba79515b2bd96eaeb28a8c5bc446`, `match.log` `e00b6172d951a5b26e4123339bcdf998dcfe238ba64a3bff19e3fdfaee7c80bf` and `provenance.json` `cff74f46c64e8ed000f28e3f71a7375fc1310d8677f136b92870f115934f834f`. They are kept in the run folder on the match host and in the second drive backup. The printed verdict and the host judgement are in [`screen`](2026-12-29-draw-rules-candidate-data/screen).
+
+By the owner's conditional approval of the same day the change is merged with #625.
+
 ## Not checked
 
-- No match was played, and MultiPV and helper threads were not exercised with the corrections.
+- MultiPV and helper threads were not exercised with the corrections.
 - 7 of 200 mates in two at clock 99 are announced by neither build at depth 8. This was not looked into.

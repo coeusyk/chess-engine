@@ -1499,3 +1499,16 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing in the engine. The record of the fifty-move correction called a ten-man position a seven-man one and described the reach of the table guard wrongly for deep iterations.
 
 **Measurements:** 0 false mate claims in 60,000 searches near the limit, where develop makes 12. 3,000,000 placements of minor pieces and 300,000 positions at clock 100 without an error. Main search nodes equal develop's, native time to depth 0.998 (Classical) and 1.010 (Empyrean I). No match was played. Details: `docs/engineering/investigations/2026-12-29-draw-rules-candidate.md`.
+
+### [2026-12-29] The draw rules in quiescence pass their screen and go into develop (PR #625)
+
+**Built:** nothing new. The registered screen of 1,000 games was played with the jars of the registration.
+
+**Decisions Made:**
+
+- **Merged under the owner's conditional approval.** The corrections stand on their tests and the independent check. The screen only excludes a large loss.
+- **The negative estimate is stated as it is.** -6.6 lies within one standard error of zero. No second run was made and none is planned.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** 326 wins, 329 draws, 345 losses, -6.6 Elo, standard error 8.8, threshold -14.5, PASS. No time loss, no fault, 0 of 74 host samples disturbed, least free host memory 6,662 MiB. Details: `docs/engineering/investigations/2026-12-29-draw-rules-candidate.md`.
