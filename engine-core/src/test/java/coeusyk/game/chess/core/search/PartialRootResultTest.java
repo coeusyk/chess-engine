@@ -140,7 +140,9 @@ class PartialRootResultTest {
             Board board = new Board(stable);
             board.setSearchMode(true);
             TimeManager clock = new TimeManager();
-            clock.configureClock(board.getActiveColor(), clockMs, clockMs, 0, 0);
+            // The increment keeps these limits at 50/100 ms or more. Without one a clock this small leaves a hard limit
+            // of a few milliseconds, and a stall of that length ends the search before any root move is scored.
+            clock.configureClock(board.getActiveColor(), clockMs, clockMs, 50, 50);
 
             SearchResult result = searcher.searchWithTimeManager(board, 30, clock);
 

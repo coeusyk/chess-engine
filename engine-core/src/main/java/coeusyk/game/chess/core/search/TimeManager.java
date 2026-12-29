@@ -123,8 +123,12 @@ public class TimeManager {
         // from consuming an unreasonable fraction of the remaining clock time.
         long hard = Math.min(remaining / 3, soft * 2) - overhead;
 
-        softLimitMs = Math.max(soft, 50);
-        hardLimitMs = Math.max(hard, softLimitMs + 50);
+        // The floor under the soft limit, and under the distance from it to the hard limit, is what the move gets back,
+        // 50 ms at most: a fixed 50 ms uses up a clock without an increment. The hard limit keeps 5 ms, which gives the
+        // first iteration a few milliseconds. On a loaded machine that can still be too little.
+        long floor = Math.max(0, Math.min(50, increment));
+        softLimitMs = Math.max(soft, Math.max(floor, 1));
+        hardLimitMs = Math.max(hard, Math.max(softLimitMs + floor, 5));
 
         // Safety cap: never spend more than half of remaining clock on a single move.
         long safetyMax = Math.max(1L, (remaining - overhead) / 2);
