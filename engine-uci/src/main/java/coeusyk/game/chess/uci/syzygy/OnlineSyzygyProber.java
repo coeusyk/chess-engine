@@ -132,7 +132,8 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
      * A failed request is remembered for the failure TTL. The root is probed once per
      * iterative-deepening iteration, so without this an unreachable server would cost one timeout
      * per depth. The memory expires, so a short outage does not disable the position for the session.
-     * A request that the search gave up on says nothing about the server and is not remembered.
+     * A request that the search gave up on or interrupted says nothing about the server and is not remembered. While a
+     * server stays silent, each move with a table position therefore waits again, for its share of the time.
      */
     private String fetchUnlessRecentlyFailed(String posKey, String fen, BooleanSupplier giveUp) {
         if (giveUp.getAsBoolean()) {
@@ -146,7 +147,7 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
             recentFailures.remove(posKey, failedAt);
         }
         String json = fetchApi(fen, giveUp);
-        if (json == null && !giveUp.getAsBoolean()) {
+        if (json == null && !giveUp.getAsBoolean() && !Thread.currentThread().isInterrupted()) {
             recentFailures.put(posKey, System.nanoTime());
         }
         return json;

@@ -1400,66 +1400,6 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:** 411 games, 161 wins, 102 losses, 148 draws, log likelihood ratio 2.96, +50.2 Elo (23.5 to 77.6). 1 of 32 host samples was disturbed (3.1 percent, limit 5), no loss on time, validator `COMPLETE_BOUNDARY`. Details: `docs/engineering/investigations/2026-12-28-continuation-history-requalified.md`.
 
-### [2026-12-28] Local Syzygy tables are read by a Java translation of Fathom's decoder (#524)
-
-**Built:** `SyzygyTables` and `SyzygyProbe` in `engine-core`, a WDL and DTZ prober for `.rtbw` and `.rtbz` files, translated from `src/tbprobe.c` of Fathom (MIT, commit c9c6fef0). Nothing calls it yet, so `SyzygyPath` is still accepted and ignored.
-
-**Decisions Made:**
-
-- **Translate Fathom instead of taking a Java prober or binding the C code.** Two existing Java probers were read and neither fits: Piazzolla needs Java 25 and reads a missing table as a draw, and JCB allocates at every node. JNI would put a C toolchain and a native library per platform into a build that is Java only.
-- **Fathom's move generator and the DTM tables are left out.** `Board` and `MovesGenerator` do the capture resolution of WDL and the one ply search of DTZ.
-- **A table that is missing or cannot be read fails the probe.** It never reads as a draw.
-- **The halfmove clock is ignored.** A value is that of the position with a clock of 0, and the caller has to apply the fifty-move rule.
-- **A file of 2 GiB or more is refused**, because one `MappedByteBuffer` cannot hold it. No table of five pieces or fewer is that large.
-- **The en passant capture that is the only legal move is tested with two hand-written constant tables.** No table of three or four pieces has the case, and none of the five piece tables at hand had pawns on both sides.
-
-**Broke / Fixed:** nothing in the engine. The python-chess copies of KPvK, KQvK and KRvK are not the official builds (`tbcheck --print`). The test fixtures are those copies, and their README says so. The official builds of the three, generated locally, give the same answers on the same positions.
-
-**Measurements:**
-
-- Differential against python-chess and against the Fathom CLI on the 35 tables of three and four pieces and 43 tables of five: 177,895 positions, at least 2,100 for every table, 7,862 of them with a legal en passant capture (all of those from KPvKP), 546 cursed wins or blessed losses. No difference in WDL or DTZ from either.
-- The en passant capture that is the only legal move, against python-chess on constant tables: 40 positions, no difference.
-- None of the 78 tables has a 16 bit DTZ map, so a script rewrote the byte maps of 41 of them (8 with pawns) as 16 bit maps with the same entries. The prober gave the same 177,895 answers on the rewritten files, and python-chess read the rewritten files to the same DTZ on 4,100 positions.
-- No speed or strength measurement, since the search does not probe yet.
-
-### [2026-12-29] Local Syzygy tables rank the root and are probed in the search (#524)
-
-**Scope of this entry:** the proof of concept on `feat/local-syzygy-probing` (#621). The first stage below keeps the root part only.
-
-**Built:** `LocalSyzygyProber` over the tables of `SyzygyPath`: a ranking of the root moves and a WDL probe inside the search. The option answers with one `info string`, an empty value closes the tables, and every search thread has its own prober over the shared files. With `SyzygyOnline` set too, the local tables are used. A bounded proof of concept, not a release. The survey of other probers, the checks and the recommendation are in `docs/engineering/investigations/2026-12-29-local-syzygy-probing.md`.
-
-**Decisions Made:**
-
-- **The root is ranked, not answered.** Only the moves of the best rank are kept (Fathom's `root_probe_dtz`, or `root_probe_wdl` without DTZ files) and then searched like any root, so mate scores, `searchmoves` and the clock need no special case. MultiPV shows only the kept moves. A `go mate` search is not ranked, because the shortest mate can start with a move the ranking drops. One rule of Stockfish's `root_probe` is added: a move that reaches a position for the third time is a draw. Its fifty-move test per move is not added, because the search sees that draw one ply down.
-- **The search probes as Stockfish's step 7 does:** clock 0, no castling rights, no more pieces than the tables hold, and `SyzygyProbeDepth` only at the largest piece count. A win is a lower bound and a loss an upper bound. Nothing is probed below the root when DTZ ranked it or when it is not a win.
-- **The tablebase range is stored in the transposition table adjusted by ply, like the mate range**, and the tests that ask whether a score is a mate or a table result start at `TB_WIN_SCORE - MAX_PLY`. The tests for a mate alone (the early stop, the mating threat extension, the mate guard of the table cutoff and `score mate`) are unchanged. Three existing tests had their boundary at the old start and moved with it. A fourth searched a position where nothing is zeroed and now searches one with a pawn.
-- **Vex's singular search has no excluded move**, so there is no probe to skip: its children are ordinary nodes.
-- **The score shown is the search's own.** Stockfish replaces it with the table value. Here a won root shows an evaluation or a mate, and a drawn root can show a nonzero number.
-- **No `tbhits`.** It needs a counter in `SearchResult` and `IterationInfo` and a sum over the helper threads.
-- **Left open:** a table value in the transposition table is reused at a higher halfmove clock as far as `fiftyMoveSensitive` allows, which is looser than Stockfish. The submission guide describes the released version and still says that local files are not read.
-
-**Broke / Fixed:** nothing that was released.
-
-**Measurements:**
-
-- Bench, 31 positions at depth 13 with the options at their defaults, against develop 7b347c2b: every per-position node count and both totals are identical (Classical 4,119,334, NNUE 4,010,286), and again after the merge of develop da1ae749.
-- Root moves against Fathom on 8,000 random positions from 93 tables (35 of three and four pieces, 58 of five) and 600 KPvKP positions with an en passant capture: the same set of moves with the DTZ files (8,600), with a repeated history (5,428), and with the WDL files alone, fifty-move rule on and off (8,600 each). For the last one the reference has to try the DTZ ranking first, which often succeeds without DTZ files. Against Fathom's WDL ranking alone seven of the 8,000 differ for that reason.
-- The 200 four-man positions of the 2026-12-23 measurement, 20,000 nodes a move, one thread, the engine to move against a python-chess opponent under the FIDE rules:
-
-  | | Classical | Empyrean I |
-  |---|---|---|
-  | Won positions converted, no tables | 115 of 150 | 109 of 150 |
-  | Won positions converted, `SyzygyPath` | 150 of 150 | 150 of 150 |
-  | Drawn positions held, no tables | 48 of 50 | 45 of 50 |
-  | Drawn positions held, `SyzygyPath` | 50 of 50 | 50 of 50 |
-
-  These do not compare with the committed 128 and 34 (Classical) and 119 and 34 (Empyrean I). Those used 200,000 nodes and Stockfish in the drawn positions, and the attacker here is a simple rule that is weaker than Stockfish.
-- The four failures of the 2026-12-15 endgame pilot, each from the start of its game and from the failed position with the game's history: all eight held or converted with both evaluators.
-- Bishop and knight against king, 200,000 nodes a move: 25 of 25 won with both evaluators with tables of four men, 0 of 25 on develop da1ae749 with Classical.
-- An independent check compared the decoder with Fathom on every legal position of KPvKP, KPvK, KQvK and KRvK (17,157,580) and on 1,575,000 random ones, without a difference. Ten more tables of five men with pawns on both sides agree with python-chess on 64,531 positions, 23,987 of them with an en passant capture. In the search it found no false table score. It found a `go mate` that could miss a mate and two hazards in the merge with #608 and #609, which are corrected and have tests.
-- Diagnostic only, no speed or strength claim. At depth 14 with the five piece tables the search made 29.6 and 81.0 (six pieces), 50.9 (seven), 3.0 (eight), 4.5 (nine) and 0.6 (ten) probes per 1,000 alpha-beta entries. Bytes allocated per search were 1.3 to 6.0 MB with and without probing and followed the node count. Opening 186 files added under 1 MB of resident memory. After the searches 15 files (31 MiB) were mapped and file-backed resident memory had grown by 17 MiB.
-- No strength test.
-
 ### [2026-12-28] Continuation history accepted for develop, with one known tactical regression (PR #602)
 
 **Built:** continuation history for the order of quiet moves, key `cont_hist`, goes into develop as it was played (engine code of `741f1e60`).
@@ -1588,6 +1528,19 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:** 326 wins, 329 draws, 345 losses, -6.6 Elo, standard error 8.8, threshold -14.5, PASS. No time loss, no fault, 0 of 74 host samples disturbed, least free host memory 6,662 MiB. Details: `docs/engineering/investigations/2026-12-29-draw-rules-candidate.md`.
 
+### [2026-12-29] Native benchmark of develop a13cfa2e, and a host with two speeds
+
+**Built:** a benchmark of the build with #608, #609 and #624, on native Windows with both evaluators. The record is `docs/engineering/investigations/2026-12-29-develop-benchmark.md`.
+
+**Decisions Made:**
+
+- **All three runs are reported, with the median and the range.** The first two were 15 percent slower than the third. The third matches the timing session of the same day, which does not make it representative.
+- **Reported nodes and moves made are kept apart.** They are different units, see `docs/engineering/node-counting.md`.
+
+**Broke / Fixed:** the host has two speeds that lie 15 percent apart, and changed between them while nothing else was busy. The cause is not known. The same jar changes with it, so absolute speeds of two sessions must not be compared. The regression gate alternates its builds and is not affected.
+
+**Measurements:** `--bench-raw 13`, one thread, Hash 16, median and range of 21 rounds. Classical: 4,119,334 reported nodes in 9.08 s (7.84 to 9.43), 453,871 reported NPS, 13,914,028 moves made, 1,533,057 a second. Empyrean I: 4,010,286 reported nodes in 8.16 s (7.06 to 8.40), 491,456 reported NPS, 12,458,537 moves made, 1,526,781 a second.
+
 ### [2026-12-29] Two more gaps of the online tablebase answer, found by an independent check (PR #619, #524)
 
 **Built:** two corrections on top of the four of 2026-12-28.
@@ -1611,12 +1564,12 @@ A match needs the owner's approval of this table or of a change to it.
 - **Half of the soft limit, the other half for the search.** A wait that uses the whole limit would leave a move that no depth has looked at.
 - **No request when that half is below 50 ms.** An answer over the network is not to be expected in that time, and starting the first request of a process alone used up a limit of 15 ms. So moves with a soft limit below 100 ms do not use the online tables.
 - **The client is built when the option is switched on.** Doing it in the first move took 105 ms of that move.
-- **A request that was given up is not remembered as an outage.** Only failures of the server are, for 30 seconds as before.
+- **A request that was given up is not remembered as an outage.** Only failures of the server are, for 30 seconds as before. The price: while a server stays silent, every move with a table position waits again and loses half of its soft limit. The move is still made in time. Remembering slow answers for all positions was left out, because the option is off by default and one slow answer would switch the tables off.
 - **Without a clock the limit of 5 seconds stays,** and `stop` now ends the wait. Asking in the background while the search runs was not done: it would make a search to a fixed depth depend on the network.
 
 **Broke / Fixed:** a slow or silent server cost up to 5 seconds whatever the clock said, and `stop` waited for it. develop does this since the option exists.
 
-**Measurements:** a silent local server and a name lookup that hangs for 8 seconds, packaged engine in a fresh process: `movetime 100` answers after 71 ms, `movetime 300` after 271 ms, a clock of 60 ms after 16 ms, each with a completed depth. Five of the ten new tests are red without the change, each with 5.0 seconds. With the option off nothing is called.
+**Measurements:** a silent local server and a name lookup that hangs for 8 seconds, packaged engine in a fresh process: `movetime 100` answers after 71 ms, `movetime 300` after 271 ms, a clock of 60 ms after 16 ms, each with a completed depth. Without the change the tests of these cases are red with 5.0 seconds each. A focused review by Gemini Helium (high effort) found nothing blocking and calls the earlier finding resolved. Its points on the tests and on an interrupted wait are taken over. With the option off nothing is called.
 
 ### [2026-12-29] The first stage of local Syzygy tables: the decoder and the root (#524)
 
