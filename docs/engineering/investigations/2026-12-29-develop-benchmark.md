@@ -40,7 +40,7 @@ The first run was 15 percent slower than the same jar had been half an hour earl
 
 The test started the jar in the way of both scripts, and develop `da1ae749` as well, in turns. All of them changed together after the sixth start, so neither the build nor the script is the cause. The host changed.
 
-**What it was is not known.** In run 2 no process but Java used more than a small part of one thread, and WSL was idle. The mean clock was 113.5 to 114 percent of the base clock in run 2 and 115 to 115.5 in run 3. That is far too little to explain 15 percent. The counter is a mean over all threads, so the clock of the one busy core could have differed more.
+**What it was is not known.** In run 2 no process but Java used more than 36 percent of one thread in a sample, the highest being the service that reads the counters, and WSL was idle. The mean clock was 112.6 to 114.6 percent of the base clock in run 2 and 114.3 to 115.9 in run 3. That is far too little to explain 15 percent. The counter is a mean over all threads, so the clock of the one busy core could have differed more.
 
 **Choosing the third run is a choice after the fact.** It was made because it agrees with the timing session and with the end of the test. All three are in the data folder. In the slow state the NPS of `--bench-raw 13` were 449,218 and 452,723 with Classical, and 485,624 and 482,353 with Empyrean I.
 
