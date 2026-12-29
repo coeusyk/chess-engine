@@ -324,6 +324,8 @@ public class Searcher {
     private SearchNodeBudget nodeBudget;
     // Optional mate limit in plies for go mate N (0 = none). See setMateLimit.
     private int mateLimitPlies;
+    // A table win at the root that was searched instead, because it would complete a repetition.
+    private Move repeatingTableMove;
 
     // Penalty applied to draw-by-repetition and 50-move-rule draws when the side to move
     // has a clear material advantage (> CONTEMPT_THRESHOLD cp).  A positive value makes the
@@ -756,6 +758,7 @@ public class Searcher {
         evaluator.reset(board);
         // orderedRootFallback takes a non-empty list as this search's root ordering.
         rootMoveList.clear();
+        repeatingTableMove = null;
 
         Move previousBestMove = null;
         // Best root move of an iteration that was cut off before any depth completed.
@@ -1130,7 +1133,9 @@ public class Searcher {
         // Prefer what the cut-off first iteration had found, then the move the root searches first.
         Move resultMove = previousBestMove;
         if (resultMove == null && aborted) {
-            resultMove = partialBestMove != null ? partialBestMove : orderedRootFallback(board);
+            // Nor does an unfinished first iteration outweigh a table move that is known to draw at least.
+            resultMove = repeatingTableMove != null ? repeatingTableMove
+                    : partialBestMove != null ? partialBestMove : orderedRootFallback(board);
         }
 
         double ebf = 0.0;
@@ -1335,10 +1340,12 @@ public class Searcher {
                 Move tbMove = findMoveByUci(moves, dtzResult.bestMoveUci());
                 // A table win that would complete a repetition is searched instead, so that the win is not
                 // given away. When lost or drawn, the repetition is welcome and the table move stands.
-                if (tbMove != null
-                        && !(dtzResult.wdl() == WDLResult.WDL.WIN && completesRepetition(board, tbMove))) {
-                    int tbScore = wdlToScore(dtzResult.wdl());
-                    return new RootResult(tbMove, tbScore, List.of(tbMove), false);
+                if (tbMove != null) {
+                    if (dtzResult.wdl() != WDLResult.WDL.WIN || !completesRepetition(board, tbMove)) {
+                        int tbScore = wdlToScore(dtzResult.wdl());
+                        return new RootResult(tbMove, tbScore, List.of(tbMove), false);
+                    }
+                    repeatingTableMove = tbMove;
                 }
             }
         }

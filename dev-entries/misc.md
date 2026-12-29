@@ -1302,11 +1302,12 @@ A match needs the owner's approval of this table or of a change to it.
 
 - **A repetition means what `Board.isRepetitionDraw` means.** One ply from the root, that rule only finds positions from before the root and needs two of them, so it is a third occurrence. A second occurrence is not a draw yet and keeps the table move.
 - **Only a win falls back to the search.** With a lost or drawn root the repetition is welcome, so the table move stands.
+- **The table move is kept for a search that completes no depth.** The probe can use up the clock. The first form of this change then played a move nobody had searched, and an independent check found three positions where that loses a game develop draws. The repetition draws at worst, so it is played there.
 - **Left open:** a reply by the opponent that completes a threefold after the table move. The fallback search also has no table result per move, so it can itself choose a move that does not keep the win. The HTTP timeout against the clock, MultiPV presentation, a different root design and `SyzygyPath` are unchanged.
 
 **Broke / Fixed:** the comment on the cache key said the halfmove clock does not affect tablebase results. It does affect the category the server returns.
 
-**Measurements:** bench, 31 positions at depth 13 with the default options, against develop 7b347c2b: every per-position node count and both totals are identical (Classical 4,119,334, NNUE 4,010,286). No strength test.
+**Measurements:** bench, 31 positions at depth 13 with the default options, against develop 7b347c2b: every per-position node count and both totals are identical (Classical 4,119,334, NNUE 4,010,286), and again after the merge of develop da1ae749. Against a local stand-in for the server with a delay of 0.4 s, the three positions are drawn at `movetime 100` and at 3 s on the clock, and won at 60 s, where develop repeats at all three. The live server was not used. No strength test.
 
 ### [2026-12-28] Continuation history passes its check with Classical (PR #602)
 
