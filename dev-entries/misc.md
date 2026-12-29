@@ -1447,3 +1447,16 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** the screen of #609 was started at 4:11 AM IST on 2026-12-29 while the CI of its last commit `9930ed36` was still running. That commit changed one test and documents, the jar of the match was built from sources that had passed CI, and the run passed during the match. So the result stands, and the order was still wrong. The gate above would have refused the start.
 
 **Measurements:** least free host memory 5,565 MiB (#608), 3,451 (#609) and 3,255 (#612). It was no short dip: 145 of 146 samples of #609 and 480 of 484 of #612 were below 8,192 MiB, with medians of 3,513 and 3,890. WSL swapped nothing, no game was lost on time and nothing failed. Paging on the Windows side was not measured. The search did not slow down either: over the ten tenths of the match of #612, in the order of play, the mean depth was 11.99 to 12.10, the mean move time 0.117 to 0.120 s and the longest move 0.33 s. The other two matches look the same (longest moves 0.43 and 0.30 s).
+
+### [2026-12-29] Native benchmark of develop a13cfa2e, and a host with two speeds
+
+**Built:** a benchmark of the build with #608, #609 and #624, on native Windows with both evaluators. The record is `docs/engineering/investigations/2026-12-29-develop-benchmark.md`.
+
+**Decisions Made:**
+
+- **The third of three runs is the one reported.** It agrees with the timing session of the same day. The first two were 15 percent slower and are kept with it. The choice was made after seeing them.
+- **Nodes and moves made are reported apart.** They are different units, see `docs/engineering/node-counting.md`.
+
+**Broke / Fixed:** the host has two speeds that lie 15 percent apart, and changed between them while nothing else was busy. The cause is not known. The same jar changes with it, so absolute speeds of two sessions must not be compared. The regression gate alternates its builds and is not affected.
+
+**Measurements:** `--bench-raw 13`, one thread, Hash 16. Classical 4,119,334 nodes in 7.96 s, 517,374 reported NPS, 13,914,028 moves made, 1,747,554 a second. Empyrean I 4,010,286 nodes in 7.12 s, 563,400 reported NPS, 12,458,537 moves made, 1,750,286 a second.
