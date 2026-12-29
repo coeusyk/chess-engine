@@ -1323,6 +1323,20 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:** none new. The two matches are in the entries above.
 
+### [2026-12-29] Search correctness audit: seven defects, five corrected, one correction not recommended (#495, #533)
+
+**Built:** an audit of develop `7b347c2b` for defects left after #584, #588 and #602, in mate scores and the table, draws, interrupted searches and pruning. The record is `docs/engineering/investigations/2026-12-29-search-correctness-audit.md`. Each correction is a draft pull request of its own: #615, #616, #617, #618.
+
+**Decisions Made:**
+
+- **The queen value of delta pruning stays at 900.** The bound is wrong for Classical, which values a queen at 1,200, and a corrected build was tested. At equal nodes Stockfish prefers develop's moves (171 to 129 of 505 changed ones in two sets) and the tree grows by 9.1 percent at depth 13. A changed margin would need its own match, and nothing here speaks for one. The patch and the counts are kept with `docs/engineering/investigations/2026-12-29-delta-pruning-queen-value.md`.
+- **The dead position in quiescence is left.** The correction is one line and changes the tree in 3 of 31 bench positions. It can go along with a change to quiescence that is tested anyway.
+- **`go depth N` with a clock is left to the owner.** It ignores N, which was on record before.
+
+**Broke / Fixed:** nothing in this change, which is documentation.
+
+**Measurements:** 92,000 searches with every mate score checked under the fifty-move rule, 23 false ones, all from the fifty-move gap that #618 closes. 234,556 interrupted searches and 280,337 draw queries without a finding.
+
 ### [2026-12-29] The root fallback passes its screen and goes into develop (PR #608, #601)
 
 **Built:** nothing new. The registered screen of 2,000 games was played with the change as registered on 2026-12-28.
