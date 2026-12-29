@@ -1,0 +1,87 @@
+diff --git a/engine-uci/src/main/java/coeusyk/game/chess/uci/UciApplication.java b/engine-uci/src/main/java/coeusyk/game/chess/uci/UciApplication.java
+index c81009e3..3dcab51d 100644
+--- a/engine-uci/src/main/java/coeusyk/game/chess/uci/UciApplication.java
++++ b/engine-uci/src/main/java/coeusyk/game/chess/uci/UciApplication.java
+@@ -119,6 +119,9 @@ public class UciApplication {
+     // wins, while still getting near-full throughput on idle/spare cores.
+     // MIN_PRIORITY (1) mapped to THREAD_PRIORITY_IDLE on Windows and effectively
+     // starved helpers of CPU time, negating the SMP benefit.
++    /** Scratch diagnosis: stamps of position read, done, go read, before start, worker, before Searcher, before search, after, written. */
++    static final long[] LATE = new long[9];
++
+     private final ExecutorService smpExecutor = Executors.newCachedThreadPool(r -> {
+         Thread t = new Thread(r, "smp-helper");
+         t.setDaemon(true);
+@@ -359,11 +362,14 @@ public class UciApplication {
+                 openingBook.close();
+                 session = null;
+             } else if (line.startsWith("position")) {
++                LATE[0] = receivedNanos;
+                 handlePosition(line);
++                LATE[1] = System.nanoTime();
+             } else if (line.startsWith("setoption")) {
+                 handleSetOption(line);
+             } else if (line.startsWith("go")) {
+                 enforceNnueRequest();
++                LATE[2] = receivedNanos;
+                 handleGo(line, receivedNanos);
+             } else if (line.startsWith("bench")) {
+                 enforceNnueRequest();
+@@ -1024,6 +1030,7 @@ public class UciApplication {
+                 "uci-search-thread");
+         worker.setDaemon(true);
+         searchThread = worker;
++        LATE[3] = System.nanoTime();
+         worker.start();
+     }
+ 
+@@ -1089,6 +1096,7 @@ public class UciApplication {
+         // Per-search abort flag for Lazy SMP helper threads.
+         // Separate from the global stopRequested so setting it to true at the end
+         // of this search does not bleed into the next search cycle.
++        LATE[4] = System.nanoTime();
+         AtomicBoolean helperAbort = new AtomicBoolean(false);
+         long searchStartedNanos = SMP_DIAGNOSTICS ? System.nanoTime() : 0L;
+         AtomicLong helperAbortNanos = SMP_DIAGNOSTICS ? new AtomicLong() : null;
+@@ -1287,6 +1295,7 @@ public class UciApplication {
+                 }
+             }
+ 
++            LATE[5] = System.nanoTime();
+             Searcher searcher = new Searcher();
+             searcher.setSharedTranspositionTable(sharedTT);
+             searcher.setQuietHistory(mainQuietHistory);
+@@ -1320,6 +1329,7 @@ public class UciApplication {
+                     ? () -> stopRequested.get() || nodeBudget.isExhausted()
+                     : stopRequested::get;
+ 
++            LATE[6] = System.nanoTime();
+             if (goSession.timeManager != null) {
+                 result = searcher.searchWithTimeManager(
+                         searchBoard,
+@@ -1338,6 +1348,7 @@ public class UciApplication {
+                 );
+             }
+ 
++            LATE[7] = System.nanoTime();
+             bestMoveToEmit = result.bestMove() != null ? result.bestMove() : latestIterativeBestMove;
+             holdUnprovenMate = goSession.holdUnlessMateProven && !searcher.isMateWithinLimit(result.scoreCp());
+             if (TIME_DIAGNOSTICS) {
+@@ -1373,6 +1384,17 @@ public class UciApplication {
+                 emitBestMove(toEmit, ponderMove);
+             }
+             System.out.flush();
++            LATE[8] = System.nanoTime();
++            if (goSession.timeManager != null) {
++                long gc = 0, gcMs = 0;
++                for (var b : java.lang.management.ManagementFactory.getGarbageCollectorMXBeans()) { gc += b.getCollectionCount(); gcMs += b.getCollectionTime(); }
++                StringBuilder s = new StringBuilder("LATE");
++                for (long v : LATE) s.append(' ').append(v);
++                s.append(' ').append(result == null ? -1 : result.depthReached()).append(' ').append(result == null ? -1 : result.nodesVisited())
++                        .append(' ').append(goSession.timeManager.getSoftLimitMs()).append(' ').append(goSession.timeManager.getHardLimitMs())
++                        .append(' ').append(gc).append(' ').append(gcMs).append(' ').append(java.lang.management.ManagementFactory.getCompilationMXBean().getTotalCompilationTime());
++                System.err.println(s);
++            }
+             if (SMP_DIAGNOSTICS) {
+                 String source = result != null && result.bestMove() != null ? "main-result"
+                         : result == null && bestMoveToEmit != null ? "book"

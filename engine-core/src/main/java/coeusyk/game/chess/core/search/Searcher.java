@@ -270,6 +270,11 @@ public class Searcher {
     // replaces it with sharedTT before searching.
     private TranspositionTable transpositionTable = new TranspositionTable(1);
     private final int[][] lmrReductions = precomputeLmrReductions();
+    /** Natural logarithms, kept: a searcher is built for every go, and computing them was most of that time (#601). */
+    private static final double[] LN = new double[MAX_LEGAL_MOVES];
+    static {
+        for (int i = 1; i < LN.length; i++) LN[i] = Math.log(i);
+    }
 
     // Per-thread pre-allocated move lists — one slot per ply level (MAX_PLY) plus
     // headroom for Q-search plies (MAX_Q_DEPTH) and a safety margin.
@@ -2455,7 +2460,7 @@ public class Searcher {
             for (int moveIndex = 1; moveIndex < MAX_LEGAL_MOVES; moveIndex++) {
                 int reduction = Math.max(
                         1,
-                        (int) (1.0 + (Math.log(depth) * Math.log(moveIndex)) / lmrLogDivisor)
+                        (int) (1.0 + (LN[depth] * LN[moveIndex]) / lmrLogDivisor)
                 );
                 reductions[depth][moveIndex] = reduction;
             }

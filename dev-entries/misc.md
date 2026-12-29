@@ -1628,3 +1628,32 @@ A match needs the owner's approval of this table or of a change to it.
 - The deletion of `fix/syzygy-root-answers` closed #621, which was stacked on it. The base was restored from its tag, #621 was reopened and moved to develop, and the base was deleted again. Before a branch is deleted, open pull requests are checked for it as head and as base.
 
 **Measurements:** the checks of hashes and of the published commit in `study.py` refuse without the fetched name and pass with it, tried in a separate clone. The study was not run again.
+
+### [2026-12-29] A clock without increment: late moves without repeated work
+
+**Built:** a candidate for #601, not merged. The floors under the time limits follow the increment (the rule of #603). A `position` command that continues the last one plays only the new moves, and the logarithms of the reduction table are computed once. Record: `docs/engineering/investigations/2026-12-29-late-move-cost.md`.
+
+**Decisions Made:**
+
+- **Less work, and no other rule for time.** A late move took 3.9 to 4.2 ms, and 0.5 to 0.6 ms of it was the search. The replay of the whole game took 1.8 ms and a new searcher 0.8 to 1.1 ms.
+- **No emergency answer.** Playing the first legal move would save 0.7 ms and give away 10.6 points of expected score a move with Classical and 5.7 with Empyrean I. The late moves as they are give away 2.2 and 0.3.
+- **#603 and #607 are superseded** by this candidate, which contains the rule of #603. They are the tags `archive/no-increment-clock-603` and `archive/no-increment-clock-limits-607`.
+- **Lag stays unsolved.** 10 ms a move cost 2 seconds in 200 moves, outside the engine. That needs a setting of the user or an increment.
+
+**Broke / Fixed:** the first evaluation of the stamps took late stamp lines for clocks that differ. The independent review found it, and the rows are left out now. No conclusion changed.
+
+**Measurements:** 0 of 228 games without lag ran out of time, 144 of them with openings outside the first sample, 60 beyond 150 moves. A side at move 200 of 10+0 has 245 to 377 ms left, and had 6 to 144 with the rule of #603 alone. Bench nodes equal develop's, native time to depth 0.995 (Classical) and 1.002 (Empyrean I). With lag of 10 and 20 ms 4 to 14 games in each setting are still lost. No match was played.
+
+### [2026-12-29] #631 merged, #601 closed
+
+**Built:** late moves without repeated work and the clock rule of #603 are on develop as `ca7850cf`.
+
+**Decisions Made:**
+
+- **Merged without a match, by the owner.** Fixed searches are equal to develop's, and the limits change only for an increment below 50 ms, which no usual match of the project has. The games of the release qualification are the wider check.
+- **#601 is closed in its registered scope:** 10+0 and 60+0 without lag, up to 200 moves a side. Lag is a known limit and no part of the claim. With 10 and 20 ms a move, 4 to 14 games in each setting are lost.
+- **The failed reserve stays on record** in the tag `archive/clock-reserve-628`, the branch of #631 with its registration in `archive/late-move-cost-631`.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** 2,075 searches in random UCI sessions equal to develop's, three broken builds found. The frozen registration of the root fallback study matches its hash again, and its checks pass in a fresh clone with all 227 sources and 85 commits present.
