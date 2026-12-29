@@ -1,0 +1,18 @@
+cuts 1858
+2 key off, clock set, against develop: 0 differ
+3 key on, no clock, against develop: 0 differ
+5 lines wrong: 0 differ
+key on differs from develop without a marked bound or with develop's move: 0 differ
+key on differs from develop: 237; marked bounds: 237; with a ponder move: 237; develop had one on the same cuts: 237
+  classical: cuts 770, changed 75
+  nnue: cuts 1088, changed 162
+multipv: cuts 1858, marked bounds 41
+multipv unmarked candidate against develop: 0 differ
+multipv marked bound that names develop's move: 0 differ
+multipv lines wrong (develop or candidate): 0 differ
+searchmoves: cuts 1858, marked bounds 68
+searchmoves unmarked candidate against develop: 0 differ
+searchmoves marked bound that names develop's move: 0 differ
+searchmoves lines wrong (develop or candidate): 0 differ
+study test cuts 658: changed 225, of those playing the study's failing move 206; others 1200: changed 12
+PASS
