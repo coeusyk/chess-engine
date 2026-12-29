@@ -1,0 +1,24 @@
+mate lines 3847 unique claims 3847
+prover queries 3847
+proved batch 200
+proved batch 400
+proved batch 600
+proved batch 800
+proved batch 1000
+proved batch 1200
+proved batch 1400
+proved batch 1600
+proved batch 1800
+proved batch 2000
+proved batch 2200
+proved batch 2400
+proved batch 2600
+proved batch 2800
+proved batch 3000
+proved batch 3200
+proved batch 3400
+proved batch 3600
+proved batch 3800
+proved batch 4000
+verdicts {'true': 3816, 'FALSE': 23, 'unresolved': 8}
+pv problems {}

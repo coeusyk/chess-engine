@@ -1,0 +1,5 @@
+mate lines 8 unique claims 8
+prover queries 8
+proved batch 200
+verdicts {'true': 8}
+pv problems {}

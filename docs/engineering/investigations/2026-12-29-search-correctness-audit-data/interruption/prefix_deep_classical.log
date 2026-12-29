@@ -1,0 +1,10 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+pos cpw3-endgame   cuts=451 refEvents=281498 maxCutEvents=281301 failures=0
+pos promo-both     cuts=451 refEvents=166325 maxCutEvents=166319 failures=0
+pos near50         cuts=451 refEvents=154568 maxCutEvents=154568 failures=0
+pos mated-in-few   cuts=451 refEvents=199371 maxCutEvents=199213 failures=0
+TOTAL eval=classical mode=budget cuts=1804 eventsCompared=188174432 failures=0 kinds(store,corr,killer,cont,penalize,reward)=[47562741, 43806842, 30012915, 30012915, 7567866, 30012915]
+abort sites (singular,razor,null,moveloop,verify,lmr,singularExt)=[277, 25, 430, 13261, 0, 505, 452]

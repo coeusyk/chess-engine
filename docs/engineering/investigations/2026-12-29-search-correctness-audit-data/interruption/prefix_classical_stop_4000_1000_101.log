@@ -1,0 +1,19 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+pos startpos       cuts=1029 refEvents=3100 maxCutEvents=3013 failures=0
+pos kiwipete       cuts=1029 refEvents=247 maxCutEvents=245 failures=0
+pos cpw3-endgame   cuts=1029 refEvents=1913 maxCutEvents=1869 failures=0
+pos cpw4-incheck   cuts=1029 refEvents=189 maxCutEvents=183 failures=0
+pos cpw5-promo     cuts=1029 refEvents=770 maxCutEvents=770 failures=0
+pos ep             cuts=1029 refEvents=2056 maxCutEvents=2013 failures=0
+pos promo-both     cuts=1029 refEvents=1390 maxCutEvents=1350 failures=0
+pos kbnk           cuts=1029 refEvents=2877 maxCutEvents=2813 failures=0
+pos near50         cuts=1029 refEvents=3888 maxCutEvents=3827 failures=0
+pos rep-history    cuts=1029 refEvents=3417 maxCutEvents=3348 failures=0
+pos mate1          cuts=1029 refEvents=0 maxCutEvents=0 failures=0
+pos check-few      cuts=1029 refEvents=3399 maxCutEvents=3337 failures=0
+pos searchmoves    cuts=1029 refEvents=1609 maxCutEvents=1595 failures=0
+pos mated-in-few   cuts=1029 refEvents=1811 maxCutEvents=1762 failures=0
+TOTAL eval=classical mode=stop cuts=14406 eventsCompared=2131371 failures=0 kinds(store,corr,killer,cont,penalize,reward)=[522038, 492922, 316100, 316100, 194777, 316100]

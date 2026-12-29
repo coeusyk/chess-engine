@@ -1,0 +1,19 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+pos startpos       cuts=2630 19.8s failures=0
+pos kiwipete       cuts=2630 14.0s failures=0
+pos cpw3-endgame   cuts=2630 13.0s failures=0
+pos cpw4-incheck   cuts=2630 13.3s failures=0
+pos cpw5-promo     cuts=2630 12.7s failures=0
+pos ep             cuts=2630 12.2s failures=0
+pos promo-both     cuts=2630 13.0s failures=0
+pos kbnk           cuts=2630 11.4s failures=0
+pos near50         cuts=2630 11.4s failures=0
+pos rep-history    cuts=2630 11.6s failures=0
+pos mate1          cuts=2630 8.0s failures=0
+pos check-few      cuts=2630 11.0s failures=0
+pos searchmoves    cuts=2630 13.3s failures=0
+pos mated-in-few   cuts=2630 11.1s failures=0
+TOTAL eval=nnue mode=budget reuse=false cuts=36820 followups=6020 failures=0

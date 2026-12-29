@@ -1,0 +1,26 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+FAIL not a prefix: startpos budget n=55 size=3 ref=1570 first mismatch 0
+FAIL not a prefix: startpos budget n=56 size=3 ref=1570 first mismatch 0
+FAIL not a prefix: startpos budget n=65 size=7 ref=1570 first mismatch 0
+FAIL not a prefix: startpos budget n=66 size=7 ref=1570 first mismatch 0
+FAIL not a prefix: startpos budget n=71 size=9 ref=1570 first mismatch 0
+FAIL not a prefix: startpos budget n=72 size=9 ref=1570 first mismatch 0
+FAIL not a prefix: startpos budget n=77 size=10 ref=1570 first mismatch 0
+FAIL not a prefix: startpos budget n=78 size=10 ref=1570 first mismatch 0
+FAIL not a prefix: startpos budget n=83 size=11 ref=1570 first mismatch 0
+FAIL not a prefix: startpos budget n=84 size=11 ref=1570 first mismatch 0
+FAIL not a prefix: startpos budget n=87 size=12 ref=1570 first mismatch 0
+FAIL not a prefix: startpos budget n=88 size=12 ref=1570 first mismatch 0
+FAIL not a prefix: startpos budget n=109 size=22 ref=1570 first mismatch 0
+FAIL not a prefix: startpos budget n=110 size=22 ref=1570 first mismatch 0
+FAIL not a prefix: startpos budget n=112 size=5 ref=1570 first mismatch 2
+FAIL not a prefix: startpos budget n=113 size=5 ref=1570 first mismatch 2
+FAIL not a prefix: startpos budget n=114 size=6 ref=1570 first mismatch 2
+FAIL not a prefix: startpos budget n=115 size=6 ref=1570 first mismatch 2
+FAIL not a prefix: startpos budget n=117 size=7 ref=1570 first mismatch 4
+pos startpos       cuts=205 refEvents=1570 maxCutEvents=1392 failures=55
+pos kiwipete       cuts=205 refEvents=99 maxCutEvents=86 failures=55
+TOTAL eval=classical mode=budget cuts=410 eventsCompared=7716 failures=55 kinds(store,corr,killer,cont,penalize,reward)=[2142, 2112, 1328, 1328, 1147, 1328]
