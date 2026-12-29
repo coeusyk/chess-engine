@@ -1,0 +1,114 @@
+# Local Syzygy tables: survey, proof of concept and recommendation
+
+2026-12-29, for #524. Vex lists the option `SyzygyPath` and ignores it. This record says what it takes to make it work, what a bounded proof of concept shows, and what is recommended. The branch is `feat/local-syzygy-probing` on top of `fix/syzygy-root-answers`. Nothing here is merged and no match was played.
+
+## Recommendation
+
+Implement it (option 3 of #524), in the size of this proof of concept and in two decisions.
+
+1. **Take the decoder and the ranking of the root moves.** They are exact, they can be checked against two independent programs, and they do nothing while the option is empty. This settles #524: a user who sets the path gets the tables.
+2. **Decide on probing inside the search by itself.** It is in the branch because the hook for it already existed in the search and was wrong. It changes the tree only when tables are open. Whether it gains strength was not measured. `LocalSyzygyProber.allowsInteriorProbing` returning `false` turns it off in one line.
+
+If neither is wanted soon, option 1 of #524 (stop listing the option) is the honest state. The present one is not.
+
+Expect correct endings from it, not Elo. In the committed games, play in endings of 5 men or fewer changed the result in less than one percent of the games (`2026-12-29-endgame-error-census.md`, in its own pull request).
+
+## Existing implementations
+
+All of these were read in source. No third-party Java prober was run.
+
+| Candidate | Licence | Why not |
+|---|---|---|
+| Piazzolla 1.1.4 (Java) | BSD by its pom, no licence file, derived from other code | needs Java 25, keeps the probe state in instance fields, returns a draw for a missing table, reads wide distance maps wrongly |
+| JCB 1.16.0 (Java) | MIT, without Fathom's notice | tied to its own board, allocates at every node, needs the distance tables for win, draw and loss |
+| syzygy-bridge (JNI) | MIT | last change 2019, cannot load from inside a fat jar |
+| Bagatur (JNI) | EPL | licence does not fit a GPL jar, gives up on en passant |
+| DroidFish (JNI) | GPL | only a front for native code |
+| Fathom through JNI of our own | MIT | works, but adds a C toolchain, a library per platform and changes to the release |
+| Fathom through the foreign function interface | MIT | a preview feature in Java 21 |
+
+Fathom itself (C, MIT, 2,715 lines with parts that are not needed) is the reference that most engines use. The proof of concept translates its decoder to Java and lets Vex's own move generator do the captures. If a pure Java decoder is ever unwanted, the JNI route over the same source is the fallback.
+
+## What was built
+
+| Part | Production lines | What it does |
+|---|---|---|
+| `SyzygyTables`, `SyzygyProbe` | 925 and 214, a large part index tables | open, map and decode the files, one probe object per thread |
+| `LocalSyzygyProber` | about 130 | rank the root moves, answer the probe inside the search |
+| `Searcher`, `Board`, `SyzygyProber`, `WDLResult`, `UciApplication` | about 180 | the conditions below, `hasRepeated`, the option |
+
+- **At the root** the tables rank the moves as Fathom's `root_probe_dtz` does, with the halfmove clock and the repetitions of the game, and only the best rank is searched. So mate scores, `searchmoves` and the clock work as always. MultiPV shows only the moves that are kept. A `go mate` search is not ranked at all, because the shortest mate can start with a move the ranking drops. Without distance files the root falls back to win, draw and loss, which keeps the result and shows no progress.
+- **Inside the search** a position is probed only at a halfmove clock of 0 and without castling rights. A win is a lower bound and a loss an upper bound, both adjusted by the ply, and the table score goes into the transposition table the way a mate score does.
+- **The fifty-move rule** makes cursed wins and blessed losses draws, or wins and losses when `Syzygy50MoveRule` is off.
+- **A missing, truncated or foreign file is a failed probe.** It is never a draw and never ends the engine. Other tables keep working.
+- **The online prober keeps its path.** Local tables win when both are set. The two share only the interface.
+- Both evaluators take the same code path. The tables are read before the evaluator is asked.
+
+### Why the old hook could not just be connected
+
+The search has had a probe below the root since early on, and no prober ever used it. With exact answers plugged into it as it stands on develop:
+
+- won endings became draws. King and rook against king ran into a threefold repetition after 78 plies, because every winning move had the same score,
+- mates in two were no longer seen,
+- positions at clock 98 that are draws were scored as wins.
+
+The root answer of the online prober had four defects of its own. They are fixed on `fix/syzygy-root-answers`, each with a test, because they affect users of `SyzygyOnline` today.
+
+## Checks
+
+| Check | Reference | Compared | Different |
+|---|---|---:|---:|
+| Win, draw, loss and distance, 78 tables | python-chess | 177,895 positions | 0 |
+| The same | Fathom | 177,895 positions | 0 |
+| of these with an en passant capture | | 7,862 | 0 |
+| of these cursed wins or blessed losses | | 546 | 0 |
+| 10 tables of 5 men with pawns on both sides | python-chess | 64,531 positions, 23,987 with an en passant capture | 0 |
+| Second check, own code: every legal position of KPvKP, KPvK, KQvK and KRvK | Fathom | 17,157,580 positions | 0 |
+| Second check: random positions, 105 tables | Fathom | 1,575,000 positions | 0 |
+| Root moves kept, distance ranking | Fathom | 8,600 positions | 0 |
+| The same after a repetition | Fathom | 5,428 positions | 0 |
+| Root moves kept, only win, draw and loss files, rule on and off | Fathom | 8,600 each | 0 |
+| Wide distance maps, on rewritten tables because no small table has one | the narrow originals | 177,895 positions | 0 |
+
+The second check also found no wrong answer in 1,440,000 comparisons by 8 threads on cold tables, no change to the board in 229,393 probes, no memory allocated by a probe once its tables are open, and no value caused by a truncated file in 10.9 million probes of 21,800 damaged ones. A damaged byte inside a table can give a wrong value, as in Fathom, because the checksum is not read.
+
+For the search it played and scored positions where the full tables know the answer: 1,500 roots with 5 men and only smaller tables, 1,200 with 6 men, and 60 games. No table win or loss was false. One mate claim was, and develop makes it too. It is the fifty-move gap in quiescence that has its own fix (`2026-12-29-quiescence-fifty-move.md`).
+
+The bench at depth 13 has develop's node counts on all 31 positions with both evaluators when the option is empty.
+
+The 200 committed four-man positions, 20,000 nodes a move, against an opponent that plays the longest table defence:
+
+| | Classical | Empyrean I |
+|---|---:|---:|
+| Won, without tables | 115 of 150 | 109 of 150 |
+| Won, with tables | 150 of 150 | 150 of 150 |
+| Drawn positions held, without | 48 of 50 | 45 of 50 |
+| Drawn positions held, with | 50 of 50 | 50 of 50 |
+
+These do not compare with the committed 128 and 119 wins, which used 200,000 nodes, or with the 34 held draws, where Stockfish attacked. The four failed endings of the pilot of 2026-12-15 are held or won with both evaluators. Bishop and knight against king, which develop converts in 0 of 25 positions, is won in 25 of 25 with both.
+
+All of these start inside the tables, so the root ranking decides them. For probing inside the search the second check played 60 won positions with 5 men and tables of only 3 and 4: 60 were won, against 52 on develop.
+
+## Cost and distribution
+
+- **Files.** Vex ships none. The tables up to 5 men are 378 MB (win, draw, loss) and 561 MB (distance), those with 6 men 68.2 and 81.9 GB, by the generator's own documentation. A tester downloads them.
+- **Memory.** Files are mapped when first used. Opening 186 files added less than 1 MB. After six searches 15 files with 31 MiB were mapped.
+- **Probes** were rare except in the smallest endings: 30 to 81 per 1,000 nodes entered with 6 and 7 men and below 5 with 8 or more. Nothing was timed on a machine that allows it, and a cold disk was not tried. A table win in the search window switches off forward pruning for the other moves. On 30 positions with such a score, depth 10 took 2.4 times the nodes of develop, at worst 15 times.
+- **Platforms.** It is Java and the file mapping of the JDK. It ran on Linux only. On Windows a mapped file stays locked until the memory is collected, so replacing tables while the engine runs can fail.
+- **Licence.** Fathom's notice is in the sources, in `licenses/`, in `NOTICE` and in the jar. The fixtures are six tables of 3 and 4 men, 326 KB, from python-chess.
+- **6 men** should work and was never run, because no such table was available. Files of 2 GiB or more are refused, which matters for some of them.
+
+## Limits and open points
+
+- **Corrected after the second check:** `go mate` could miss a mate after a repetition, a damaged file could give a distance of 2147483647, and no committed test reached the 16 bit distance maps or the cursed values. Each has a test now.
+- **The merge with develop needs care, and it is done here.** The root fallback of #608 has to order the kept moves, and the rule of #609 that a table score is no strength has to start at the ply-adjusted boundary. Git marked only the first. With both resolved wrongly all tests still passed, so each has a test now.
+
+- **No strength and no speed was measured.** With tables the tree changes on purpose, so this is an improvement by the testing policy and needs its decision.
+- The score shown is the one of the search. A drawn root can show a number other than 0, and a table win inside the search prints as a very large centipawn value.
+- `tbhits` is not reported. `docs/ccrl-submission.md` still says that local files are not read, which is true for the released version.
+- A table score in the transposition table is reused at a higher halfmove clock as far as `fiftyMoveSensitive` allows. Stockfish is stricter.
+- The code was written and checked by agents of one model family. The references are independent programs, the reading of the code is not. A review by Gemini Helium is outstanding.
+
+## Records
+
+[Data folder](2026-12-29-local-syzygy-probing-data/README.md)

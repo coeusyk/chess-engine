@@ -1347,7 +1347,7 @@ A match needs the owner's approval of this table or of a change to it.
 
 ### [2026-12-29] Local Syzygy tables rank the root and are probed in the search (#524)
 
-**Built:** `LocalSyzygyProber` over the tables of `SyzygyPath`: a ranking of the root moves and a WDL probe inside the search. The option answers with one `info string`, an empty value closes the tables, and every search thread has its own prober over the shared files. With `SyzygyOnline` set too, the local tables are used. A bounded proof of concept, not a release.
+**Built:** `LocalSyzygyProber` over the tables of `SyzygyPath`: a ranking of the root moves and a WDL probe inside the search. The option answers with one `info string`, an empty value closes the tables, and every search thread has its own prober over the shared files. With `SyzygyOnline` set too, the local tables are used. A bounded proof of concept, not a release. The survey of other probers, the checks and the recommendation are in `docs/engineering/investigations/2026-12-29-local-syzygy-probing.md`.
 
 **Decisions Made:**
 
@@ -1357,13 +1357,13 @@ A match needs the owner's approval of this table or of a change to it.
 - **Vex's singular search has no excluded move**, so there is no probe to skip: its children are ordinary nodes.
 - **The score shown is the search's own.** Stockfish replaces it with the table value. Here a won root shows an evaluation or a mate, and a drawn root can show a nonzero number.
 - **No `tbhits`.** It needs a counter in `SearchResult` and `IterationInfo` and a sum over the helper threads.
-- **Left open:** a table value in the transposition table is reused at a higher halfmove clock as far as `fiftyMoveSensitive` allows, which is looser than Stockfish. `README.md` does not mention the local tables yet.
+- **Left open:** a table value in the transposition table is reused at a higher halfmove clock as far as `fiftyMoveSensitive` allows, which is looser than Stockfish. The submission guide describes the released version and still says that local files are not read.
 
 **Broke / Fixed:** nothing that was released.
 
 **Measurements:**
 
-- Bench, 31 positions at depth 13 with the options at their defaults, against develop 7b347c2b: every per-position node count and both totals are identical (Classical 4,119,334, NNUE 4,010,286).
+- Bench, 31 positions at depth 13 with the options at their defaults, against develop 7b347c2b: every per-position node count and both totals are identical (Classical 4,119,334, NNUE 4,010,286), and again after the merge of develop da1ae749.
 - Root moves against Fathom on 8,000 random positions from 93 tables (35 of three and four pieces, 58 of five) and 600 KPvKP positions with an en passant capture: the same set of moves with the DTZ files (8,600), with a repeated history (5,428), and with the WDL files alone, fifty-move rule on and off (8,600 each). For the last one the reference has to try the DTZ ranking first, which often succeeds without DTZ files. Against Fathom's WDL ranking alone seven of the 8,000 differ for that reason.
 - The 200 four-man positions of the 2026-12-23 measurement, 20,000 nodes a move, one thread, the engine to move against a python-chess opponent under the FIDE rules:
 
@@ -1376,6 +1376,8 @@ A match needs the owner's approval of this table or of a change to it.
 
   These do not compare with the committed 128 and 34 (Classical) and 119 and 34 (Empyrean I). Those used 200,000 nodes and Stockfish in the drawn positions, and the attacker here is a simple rule that is weaker than Stockfish.
 - The four failures of the 2026-12-15 endgame pilot, each from the start of its game and from the failed position with the game's history: all eight held or converted with both evaluators.
+- Bishop and knight against king, 200,000 nodes a move: 25 of 25 won with both evaluators with tables of four men, 0 of 25 on develop da1ae749 with Classical.
+- An independent check compared the decoder with Fathom on every legal position of KPvKP, KPvK, KQvK and KRvK (17,157,580) and on 1,575,000 random ones, without a difference. Ten more tables of five men with pawns on both sides agree with python-chess on 64,531 positions, 23,987 of them with an en passant capture. In the search it found no false table score. It found a `go mate` that could miss a mate and two hazards in the merge with #608 and #609, which are corrected and have tests.
 - Diagnostic only, no speed or strength claim. At depth 14 with the five piece tables the search made 29.6 and 81.0 (six pieces), 50.9 (seven), 3.0 (eight), 4.5 (nine) and 0.6 (ten) probes per 1,000 alpha-beta entries. Bytes allocated per search were 1.3 to 6.0 MB with and without probing and followed the node count. Opening 186 files added under 1 MB of resident memory. After the searches 15 files (31 MiB) were mapped and file-backed resident memory had grown by 17 MiB.
 - No strength test.
 

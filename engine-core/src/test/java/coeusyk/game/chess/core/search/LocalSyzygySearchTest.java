@@ -228,11 +228,21 @@ class LocalSyzygySearchTest {
     }
 
     @Test
-    void theFallbackOfAStoppedSearchStaysInTheKeptMoves() {
-        Board board = new Board("8/8/3k4/8/2K5/5P2/8/8 w - - 0 1");
-        SearchResult result = searcher(tables()).iterativeDeepening(board, 4, () -> true);
-        assertEquals(0, result.depthReached());
-        assertEquals("c4d4", uci(result.bestMove()));
+    void theFallbackOfAStoppedSearchStaysInTheKeptMoves() throws IOException {
+        SyzygyTables tables = tables();
+        int narrowed = 0;
+        for (String line : Files.readAllLines(fixtures().resolve("expected.txt"))) {
+            Board board = new Board(line.substring(0, line.indexOf('|')));
+            List<Move> kept = legalMoves(board);
+            int legal = kept.size();
+            new LocalSyzygyProber(tables, true).rankRootMoves(board, kept);
+            if (kept.size() == legal) continue;
+            narrowed++;
+            SearchResult result = searcher(tables).iterativeDeepening(board, 4, () -> true);
+            assertEquals(0, result.depthReached());
+            assertTrue(kept.stream().anyMatch(m -> uci(m).equals(uci(result.bestMove()))), line);
+        }
+        assertTrue(narrowed > 50, "only " + narrowed + " positions with a choice");
     }
 
     @Test
