@@ -209,6 +209,7 @@ public final class SyzygyProbe {
                 best = value - 1;
             }
         }
-        return best;
+        // Only a damaged table claims a win that no move keeps.
+        return best == Integer.MAX_VALUE ? FAILED : best;
     }
 }

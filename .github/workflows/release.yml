@@ -153,7 +153,7 @@ jobs:
           unzip -p "$JAR" META-INF/MANIFEST.MF | tr -d '\r' | grep -Fxq 'Main-Class: coeusyk.game.chess.uci.UciApplication'
           ENTRIES="$(unzip -Z1 "$JAR")"
           for ENTRY in coeusyk/game/chess/uci/UciApplication.class coeusyk/game/chess/core/search/Searcher.class \
-                       META-INF/LICENSE META-INF/NOTICE META-INF/licenses/SLF4J-MIT.txt; do
+                       META-INF/LICENSE META-INF/NOTICE META-INF/licenses/SLF4J-MIT.txt META-INF/licenses/Fathom-MIT.txt; do
             grep -Fxq "$ENTRY" <<< "$ENTRIES" || fail "$JAR has no $ENTRY"
           done
           if [[ -n "$NETWORK_SHA256" ]]; then

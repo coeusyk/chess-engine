@@ -13,6 +13,10 @@ that needs a table that is not here. It was written by
 
     python3 generate_expected.py expected.txt 50 1 .
 
+`wide/KPvKP.rtbz` is KPvKP.rtbz with its 8 bit distance maps rewritten as 16 bit maps, because no table of five pieces or
+fewer has such a map. The entries are the same. The script is `decoder/widen.py` in the data folder of
+`docs/engineering/investigations/2026-12-29-local-syzygy-probing.md`.
+
 SHA-256:
 
 ```
@@ -28,4 +32,5 @@ f2469f063c9b5748b7b8a0e33d65e41be2090c397b4bcbedbeedbc5ff301b596  KPvK.rtbz
 ad20819e947f38bf06865a888dbde488ee4a34d2aa64b5727e1882313b1273a3  KQvK.rtbz
 37f8601644113dc83be9822913d6ecf75e5c8b7eeb11b7689c38a3ff986d2a48  KRvK.rtbw
 9ce83c0f6204fcca761c4203a4644ad2993462749fa39ac27815a29dee740b20  KRvK.rtbz
+6d67615710f9d43447f6e98a43a8e3854d710f320caf04ee1a98355b6670026e  wide/KPvKP.rtbz
 ```

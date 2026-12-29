@@ -174,6 +174,23 @@ class LocalSyzygySearchTest {
     }
 
     @Test
+    void aMateSearchIsNotNarrowedByTheTables() {
+        // The position has occurred before, so the ranking keeps only the promotions. The mate in 2 starts with g5g6.
+        Board board = new Board("7k/3P4/8/6K1/8/8/8/8 w - - 0 1");
+        for (String move : "g5h6 h8g8 h6g5 g8h8".split(" ")) board.makeMove(move(board, move));
+        Board root = board.snapshotForSearch().newBoard();
+        List<Move> kept = legalMoves(root);
+        new LocalSyzygyProber(tables(), true).rankRootMoves(root, kept);
+        assertFalse(kept.stream().anyMatch(m -> uci(m).equals("g5g6")));
+
+        Searcher searcher = searcher(tables());
+        searcher.setMateLimit(2);
+        SearchResult result = searcher.iterativeDeepening(root, 8);
+        assertEquals(Searcher.MATE_SCORE - 3, result.scoreCp());
+        assertEquals("g5g6", uci(result.bestMove()));
+    }
+
+    @Test
     void multiPvLinesAreTheKeptMovesAndNoMore() {
         List<IterationInfo> lines = new ArrayList<>();
         Searcher searcher = searcher(tables());

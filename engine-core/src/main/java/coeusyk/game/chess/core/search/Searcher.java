@@ -1179,12 +1179,13 @@ public class Searcher {
 
     /**
      * Tablebases that can rank the root moves leave only those of the best rank, which are then searched like any root,
-     * so mate scores, MultiPV, searchmoves and the clock work as without them.
+     * so mate scores, searchmoves and the clock work as without them. MultiPV shows only the moves that are left.
      */
     private void rankRootMoves(Board board) {
         rootMovesAllowed = searchMoves;
         interiorPieceLimit = 0;
-        if (!syzygyProber.isAvailable()) return;
+        // Not in a mate search: the moves the tables prefer need not hold the shortest mate, and their scores prove none.
+        if (!syzygyProber.isAvailable() || mateLimitPlies > 0) return;
         if (syzygyProber.allowsInteriorProbing()) interiorPieceLimit = syzygyProber.getPieceLimit();
         if (Long.bitCount(board.getAllOccupancy()) > syzygyProber.getPieceLimit()) return;
         ArrayList<Move> moves = new ArrayList<>();

@@ -257,6 +257,50 @@ class SyzygyProbeTest {
      * each the same.
      */
     @Test
+    void aWideDistanceMapReadsLikeANarrowOne() throws IOException {
+        // wide/KPvKP.rtbz has the 8 bit distance maps of KPvKP.rtbz rewritten as 16 bit maps. No table of five pieces or
+        // fewer has one of its own.
+        Path folder = scratch();
+        for (String table : new String[] {"KPvK.rtbw", "KPvK.rtbz", "KQvK.rtbw", "KQvK.rtbz", "KRvK.rtbw", "KRvK.rtbz",
+                "KBvK.rtbw", "KBvK.rtbz", "KNvK.rtbw", "KNvK.rtbz", "KPvKP.rtbw"}) copy(folder, table);
+        Files.copy(fixtures().resolve("wide/KPvKP.rtbz"), folder.resolve("KPvKP.rtbz"));
+        SyzygyTables tables = SyzygyTables.open(folder.toString());
+        int distances = 0;
+        for (Row row : rows(fixtures().resolve("expected.txt"))) {
+            assertEquals(row.dtz(), dtz(tables, row.fen()), row.fen());
+            if (row.dtz() != FAILED && Math.abs(row.dtz()) > 1) distances++;
+        }
+        assertTrue(distances > 50, "only " + distances + " distances");
+    }
+
+    @Test
+    void aCursedWinAndABlessedLossLieBehindTheFiftyMoves() throws IOException {
+        // Black's only move captures into KRvKP, whose value here is a cursed win or a blessed loss for the side to move.
+        String forced = "8/8/8/8/6Pp/5K1k/4R3/8 b - g3 0 1";
+        for (int value : new int[] {1, -1}) {
+            Path folder = scratch();
+            writeConstantTable(folder.resolve("KRPvKP.rtbw"), 0, 1, 9, 6, 4, 14);
+            writeConstantTable(folder.resolve("KRvKP.rtbw"), value, 9, 6, 4, 14);
+            SyzygyTables tables = SyzygyTables.open(folder.toString());
+            assertEquals(-value, wdl(tables, forced));
+            assertEquals(-value * 101, dtz(tables, forced));
+        }
+    }
+
+    @Test
+    void aWinThatNoMoveKeepsIsADamagedTable() throws IOException {
+        Path folder = scratch();
+        Files.copy(fixtures().resolve("KBvK.rtbz"), folder.resolve("KBvK.rtbz"));
+        byte[] damaged = Files.readAllBytes(fixtures().resolve("KBvK.rtbw"));
+        damaged[13] = 3;
+        Files.write(folder.resolve("KBvK.rtbw"), damaged);
+        SyzygyTables tables = SyzygyTables.open(folder.toString());
+        String position = "8/8/8/4k3/8/8/8/2B1K3 b - - 0 1";
+        assertEquals(1, wdl(tables, position));
+        assertEquals(FAILED, dtz(tables, position));
+    }
+
+    @Test
     void aForcedEnPassantCaptureReplacesTheStalemate() throws IOException {
         Path folder = scratch();
         // KRPvKP: a draw everywhere. KRvKP, reached by the capture: a win for the side to move everywhere.
