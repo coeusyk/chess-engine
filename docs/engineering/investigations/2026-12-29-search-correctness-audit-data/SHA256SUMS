@@ -1,5 +1,4 @@
 d7047144b39336dd104cf8d91220e4afde8cc2f36fbf2fdc92b64c5ee73b4c14  ./README.md
-a1c5b28a8cff95862484e377fe7ca7e4661385b8c59f3c67ff081abaadd965f0  ./SHA256SUMS
 2db4d8fb3efb3d5e160dba3989172b77c5a3afeeda2467e1bd928d2e0b7c1943  ./draws/DrawHarness.java
 1d3f547ded83b3d479fa2817792be9be501113d0339cf30497f86d29166dcd1e  ./draws/EvalProbe.java
 7143712b1b6af86c2d4b26068e1a73b3bc6e4ae4767af37b26611d9dc30831a1  ./draws/NodeProbe.java
