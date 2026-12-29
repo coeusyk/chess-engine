@@ -1,0 +1,8 @@
+group	checked_moves	moves_not_already_lost	errors	errors/checked	errors/not_lost	won_positions_spoiled	drawn_positions_lost	of_which_win->loss	games_with_an_error
+bare king: pawn(s) only on the strong side	11900	9441	23	0.19%	0.24%	13/1964 (0.66%)	10/7477 (0.13%)	0	18
+bare king: with pieces	3165	1850	5	0.16%	0.27%	2/892 (0.22%)	3/958 (0.31%)	0	3
+minor pieces (and pawns)	25148	25103	5	0.02%	0.02%	3/214 (1.40%)	2/24889 (0.01%)	0	3
+pawn ending, both sides	3731	3414	14	0.38%	0.41%	2/777 (0.26%)	12/2637 (0.46%)	0	13
+queen on the board	11694	9902	170	1.45%	1.72%	79/1682 (4.70%)	91/8220 (1.11%)	0	57
+rook against or with minor	30282	30017	173	0.57%	0.58%	79/389 (20.31%)	94/29628 (0.32%)	0	46
+rook ending (R and P only)	68025	61600	818	1.20%	1.33%	363/7073 (5.13%)	455/54527 (0.83%)	0	309

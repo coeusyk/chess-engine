@@ -1,0 +1,15 @@
+files 182 records 42802
+fixtures 295
+exact dups 384 unique 42123
+same start+moves+result groups 8 extra records 8
+  plies 6 [('2026-12-15-segmented-sprt-drill-data/run/segments/0005-attempt-1/match.pgn.gz', 25, 'NEW', 'OLD', '2026-12-15T12:47:49.512 India Standard Time'), ('2026-12-15-segmented-sprt-drill-data/run/segments/0005-attempt-1/match.pgn.gz', 26, 'OLD', 'NEW', '2026-12-15T12:47:49.620 India Standard Time')]
+  plies 18 [('2026-12-11-eval-candidates-screen-data/472/match.pgn.gz', 569, 'NEW', 'OLD', '2026-12-12T04:35:35.336 India Standard Time'), ('2026-12-11-eval-candidates-screen-data/472/match.pgn.gz', 570, 'OLD', 'NEW', '2026-12-12T04:35:37.549 India Standard Time')]
+  plies 19 [('2026-12-11-eval-candidates-screen-data/475/match.pgn.gz', 269, 'NEW', 'OLD', '2026-12-12T02:56:42.060 India Standard Time'), ('2026-12-11-eval-candidates-screen-data/475/match.pgn.gz', 270, 'OLD', 'NEW', '2026-12-12T02:56:45.145 India Standard Time')]
+  plies 17 [('2026-12-11-eval-candidates-screen-data/475/match.pgn.gz', 1087, 'NEW', 'OLD', '2026-12-12T03:27:38.215 India Standard Time'), ('2026-12-15-release-081-qualification-data/sprt-475-20261212/out/match.pgn.gz', 479, 'NEW', 'OLD', '2026-12-12T11:53:25.368 India Standard Time')]
+  plies 17 [('2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match.pgn.gz', 559, 'NEW', 'OLD', '2026-12-13T13:28:27.747 India Standard Time'), ('2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match.pgn.gz', 560, 'OLD', 'NEW', '2026-12-13T13:28:30.090 India Standard Time')]
+  plies 35 [('2026-12-25-mate-verification-data/desktop/run-classical/match.pgn.gz', 31, 'NEW', 'OLD', '2026-12-25T20:35:21.480 India Standard Time'), ('2026-12-25-mate-verification-data/desktop/run-classical/match.pgn.gz', 32, 'OLD', 'NEW', '2026-12-25T20:35:21.964 India Standard Time')]
+  plies 28 [('2026-12-25-mate-verification-data/desktop/run-classical/match.pgn.gz', 605, 'NEW', 'OLD', '2026-12-25T20:58:23.671 India Standard Time'), ('2026-12-25-mate-verification-data/desktop/run-classical/match.pgn.gz', 606, 'OLD', 'NEW', '2026-12-25T20:58:25.550 India Standard Time')]
+  plies 18 [('tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn', 5427, 'NEW', 'OLD', '2026-10-11T14:43:01.634 India Standard Time'), ('tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn', 5428, 'OLD', 'NEW', '2026-10-11T14:43:02.482 India Standard Time')]
+same GameStartTime+start+players+round groups 0 0
+no GameStartTime 20
+file stored both gz and plain []

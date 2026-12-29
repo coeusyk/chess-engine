@@ -1,0 +1,110 @@
+{
+ "KBBvK": {
+  "n": 1000,
+  "median_dtz": 24,
+  "classical": 0.7337815139576165,
+  "empyrean": 0.7337815139576165
+ },
+ "KBNvK": {
+  "n": 1000,
+  "median_dtz": 50,
+  "classical": 0.6487190859855682,
+  "empyrean": 0.6487190859855682
+ },
+ "KBNvKN": {
+  "n": 1000,
+  "median_dtz": 17,
+  "classical": -0.09311444357903147,
+  "empyrean": 0.08962132377601084
+ },
+ "KBPvK": {
+  "n": 1000,
+  "median_dtz": 13,
+  "classical": -0.10333186850408294,
+  "empyrean": 0.11429457227507686
+ },
+ "KNNvKP": {
+  "n": 1000,
+  "median_dtz": 44,
+  "classical": 0.408407627251859,
+  "empyrean": 0.0955690277362145
+ },
+ "KPPvK": {
+  "n": 105,
+  "median_dtz": 11,
+  "classical": 0.19139134873071198,
+  "empyrean": 0.043216169092677816
+ },
+ "KPvK": {
+  "n": 1000,
+  "median_dtz": 11,
+  "classical": 0.2682047930976776,
+  "empyrean": 0.2682047930976776
+ },
+ "KPvKP": {
+  "n": 84,
+  "median_dtz": 11,
+  "classical": 0.12331005103327572,
+  "empyrean": 0.504219462471313
+ },
+ "KQPvKQ": {
+  "n": 1000,
+  "median_dtz": 21,
+  "classical": -0.01956272438189135,
+  "empyrean": 0.10510139781416047
+ },
+ "KQvK": {
+  "n": 1000,
+  "median_dtz": 13,
+  "classical": 0.404133972282718,
+  "empyrean": 0.404133972282718
+ },
+ "KQvKP": {
+  "n": 1000,
+  "median_dtz": 13,
+  "classical": 0.30591503100906237,
+  "empyrean": 0.30244313908251264
+ },
+ "KQvKR": {
+  "n": 1000,
+  "median_dtz": 39,
+  "classical": 0.43550614224672796,
+  "empyrean": 0.4124971597458641
+ },
+ "KRBvKR": {
+  "n": 1000,
+  "median_dtz": 29,
+  "classical": -0.05081146341608811,
+  "empyrean": 0.020745723389165544
+ },
+ "KRNvKR": {
+  "n": 378,
+  "median_dtz": 22,
+  "classical": 0.0029371045315154066,
+  "empyrean": 0.03869687942845925
+ },
+ "KRPvKR": {
+  "n": 1000,
+  "median_dtz": 13,
+  "classical": 0.04012623443817812,
+  "empyrean": 0.17679279677013457
+ },
+ "KRvKB": {
+  "n": 944,
+  "median_dtz": 16,
+  "classical": 0.05212440578146286,
+  "empyrean": 0.003825767565419034
+ },
+ "KRvKN": {
+  "n": 1000,
+  "median_dtz": 18,
+  "classical": 0.16977729174758902,
+  "empyrean": 0.14733369350031453
+ },
+ "KRvKP": {
+  "n": 1000,
+  "median_dtz": 13,
+  "classical": 0.12073420042257277,
+  "empyrean": 0.11595796015768418
+ }
+}

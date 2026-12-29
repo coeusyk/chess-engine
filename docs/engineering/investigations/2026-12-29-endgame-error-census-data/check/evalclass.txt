@@ -1,0 +1,12 @@
+eval class 83 Counter({('KRPvKR', 'drawn'): 40, ('KRPvKR', 'won'): 37, ('KQPvKQ', 'drawn'): 3, ('KRvKN', 'drawn'): 2, ('KQPvKQ', 'won'): 1})
+Empyrean keeps at 200k on eval-class 73/83  on all 6M-failing 91/117
+KRPvKR rho classical 0.043 empyrean -0.011 | Classical keeps at 200k on Classical-made 257 Empyrean 765/813
+KQPvKQ rho classical -0.009 empyrean -0.087 | Classical keeps at 200k on Classical-made 61 Empyrean 100/162
+KRvKN rho classical 0.054 empyrean -0.05 | Classical keeps at 200k on Classical-made 33 Empyrean 67/82
+KRvKB rho classical 0.199 empyrean 0.029 | Classical keeps at 200k on Classical-made 10 Empyrean 25/50
+mean/median fraction of legal moves counting as success, over 200k failures (0.18262277423565132, 0.09090909090909091) over all (0.1891812347379366, 0.1111111111111111)
+keep-fraction eval class (0.19600646575543063, 0.07692307692307693)
+success 200k 0.31218274111675126 est. 2M 0.5044693389345937 gross fixed 268 est. lost 40.717241379310344
+6M-failing by kind Counter({'drawn': 59, 'won': 58}) eval-class drawn 45
+eval-class won with keep-but-no-progress move at 6M 10
+eval drawn margins median -20 within12 15 45

@@ -1,0 +1,40 @@
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation off
+   1/31  nodes=177351        depth=13
+   2/31  nodes=237719        depth=13
+   3/31  nodes=8848          depth=13
+   4/31  nodes=235395        depth=13
+   5/31  nodes=69799         depth=13
+   6/31  nodes=188890        depth=13
+   7/31  nodes=72493         depth=13
+   8/31  nodes=163773        depth=13
+   9/31  nodes=264502        depth=13
+  10/31  nodes=90780         depth=13
+  11/31  nodes=200886        depth=13
+  12/31  nodes=110225        depth=13
+  13/31  nodes=25030         depth=13
+  14/31  nodes=72909         depth=13
+  15/31  nodes=224543        depth=13
+  16/31  nodes=90013         depth=13
+  17/31  nodes=136044        depth=13
+  18/31  nodes=167526        depth=13
+  19/31  nodes=381789        depth=13
+  20/31  nodes=57409         depth=13
+  21/31  nodes=35986         depth=13
+  22/31  nodes=210899        depth=13
+  23/31  nodes=82307         depth=13
+  24/31  nodes=81190         depth=13
+  25/31  nodes=39391         depth=13
+  26/31  nodes=73437         depth=13
+  27/31  nodes=36342         depth=13
+  28/31  nodes=65747         depth=13
+  29/31  nodes=231529        depth=13
+  30/31  nodes=346289        depth=13
+  31/31  nodes=260212        depth=13
+
+Nodes searched: 4439253
+Time  : 26919 ms
+NPS   : 164911
+Eval time: 0.0% | Accumulator-update time: 0.0% | PV evals: 21259 | Cut evals: 12117435
+Node-accounting: nodes=4439253 | qnodes=7371014 | ab-entries=17265848 | root-makes=13471 | ab-makes=16767257 | singular-makes=98978 | null-makes=339566 | q-makes=2620899 | legality-makes=402913 | root-re-searches=227 | re-searches=46349
+Node-accounting-exits: draw-or-boundary=9329 | horizon-to-q=4198270 | tt-cuts=919555 | syzygy=0 | rfp=7010248 | razor-q-calls=551845 | razor-returns=520255 | null-cuts=168938 | abort=0 | entry-residual=0 | q-residual=0 | call-residual=0
+Node-accounting-ratios: (ab-makes+singular+q-makes)/nodes=4.390 | (root+ab+singular+null+q makes)/nodes=4.469 | (all makes+legality-makes)/nodes=4.560 | rfp/nodes=1.579 | ab-entries/nodes=3.889 | (nodes+qnodes)/nodes=2.660

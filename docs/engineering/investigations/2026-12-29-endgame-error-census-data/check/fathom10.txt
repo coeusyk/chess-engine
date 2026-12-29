@@ -1,0 +1,20 @@
+LISTED 8/8/4k3/6RK/2r3P1/8/8/8 b - - 5 73 e6f7 men 5 census 0 -> -1 | before ('Draw', '0', '') | after(opp view) ('Win', '11', '') 8/5k2/8/6RK/2r3P1/8/8/8 w - - 6 74
+LISTED q7/2QK2P1/8/8/8/8/1k6/8 b - - 56 87 a8a4 men 5 census 0 -> -1 | before ('BlessedLoss', '56', '') | after(opp view) ('Win', '39', '') 8/2QK2P1/8/8/q7/8/1k6/8 w - - 57 88
+LISTED 5k2/1R6/4K3/8/7b/8/8/8 b - - 70 115 h4e1 men 4 census 0 -> -1 | before ('Draw', '0', '') | after(opp view) ('Win', '20', '') 5k2/1R6/4K3/8/8/8/8/4b3 w - - 71 116
+LISTED 8/4B3/k7/3K4/8/P7/8/8 b - - 10 98 a6b5 men 4 census 0 -> -1 | before ('Draw', '0', '') | after(opp view) ('Win', '17', '') 8/4B3/8/1k1K4/8/P7/8/8 w - - 11 99
+LISTED 8/6p1/8/7k/8/7K/8/8 b - - 8 65 g7g5 men 3 census 1 -> 0 | before ('Win', '1', '') | after(opp view) ('Draw', '0', '') 8/8/8/6pk/8/7K/8/8 w - - 0 66
+LISTED 8/4k3/8/8/4K3/4P3/8/8 b - - 0 83 e7d6 men 3 census 0 -> -1 | before ('Draw', '0', '') | after(opp view) ('Win', '7', '') 8/8/3k4/8/4K3/4P3/8/8 w - - 1 84
+LISTED 1K6/8/N2k4/8/8/2r5/8/8 b - - 77 131 c3a3 men 4 census 1 -> 0 | before ('Win', '10', '') | after(opp view) ('Draw', '0', '') 1K6/8/N2k4/8/8/r7/8/8 w - - 78 132
+LISTED 8/8/8/2k5/8/3K4/2P5/8 w - - 3 70 c2c4 men 3 census 1 -> 0 | before ('Win', '9', '') | after(opp view) ('Draw', '0', '') 8/8/8/2k5/2P5/3K4/8/8 b - - 0 70
+LISTED 6k1/8/7n/4n3/8/1K6/7P/8 w - - 4 50 b3b4 men 5 census 0 -> -1 | before ('BlessedLoss', '103', '') | after(opp view) ('Win', '54', '') 6k1/8/7n/4n3/1K6/8/7P/8 b - - 5 50
+LISTED 8/8/6k1/5p2/3K4/8/8/8 w - - 6 51 d4d5 men 3 census 0 -> -1 | before ('Draw', '0', '') | after(opp view) ('Win', '3', '') 8/8/6k1/3K1p2/8/8/8/8 b - - 7 51
+RANDOM clock>40 8/2q3PK/4Q3/8/8/1k6/8/8 b - - 68 110 b3a3 men 5 census 0 -> -1 | before ('BlessedLoss', '46', '') | after(opp view) ('Win', '29', '') 8/2q3PK/4Q3/8/8/k7/8/8 w - - 69 111
+RANDOM clock>40 2R5/8/8/8/8/3N1K2/8/1r3k2 w - - 72 91 c8h8 men 5 census 1 -> 0 | before ('Win', '16', '') | after(opp view) ('Draw', '0', '') 7R/8/8/8/8/3N1K2/8/1r3k2 b - - 73 91
+RANDOM clock>40 8/8/8/8/3B2N1/5K2/8/6k1 b - - 67 132 g1f1 men 4 census 0 -> -1 | before ('BlessedLoss', '39', '') | after(opp view) ('Win', '28', '') 8/8/8/8/3B2N1/5K2/8/5k2 w - - 68 133
+RANDOM clock>40 7K/6r1/R3nk2/8/8/8/8/8 b - - 72 115 g7g1 men 5 census 1 -> 0 | before ('Win', '24', '') | after(opp view) ('Draw', '0', '') 7K/8/R3nk2/8/8/8/8/6r1 w - - 73 116
+RANDOM clock>40 8/8/8/8/8/1n2K3/6R1/3k4 b - - 77 119 b3c5 men 4 census 0 -> -1 | before ('Draw', '0', '') | after(opp view) ('Win', '18', '') 8/8/8/2n5/8/4K3/6R1/3k4 w - - 78 120
+RANDOM clock>40 8/5k1K/8/8/7R/4b3/6r1/8 w - - 90 134 h4h5 men 5 census 0 -> -1 | before ('BlessedLoss', '12', '') | after(opp view) ('Win', '9', '') 8/5k1K/8/7R/8/4b3/6r1/8 b - - 91 134
+RANDOM clock>40 8/6R1/8/8/4K3/7k/8/4n3 b - - 78 92 e1c2 men 4 census 0 -> -1 | before ('Draw', '0', '') | after(opp view) ('Win', '16', '') 8/6R1/8/8/4K3/7k/2n5/8 w - - 79 93
+RANDOM clock>40 5k2/1R6/4K3/8/8/8/8/4b3 w - - 71 116 b7c7 men 4 census 1 -> 0 | before ('Win', '20', '') | after(opp view) ('Draw', '0', '') 5k2/2R5/4K3/8/8/8/8/4b3 b - - 72 116
+RANDOM clock>40 8/8/5R2/4kp2/8/3K4/r7/8 w - - 90 135 f6h6 men 5 census 0 -> -1 | before ('BlessedLoss', '12', '') | after(opp view) ('Win', '9', '') 8/8/7R/4kp2/8/3K4/r7/8 b - - 91 135
+RANDOM clock>40 8/3k4/8/2K5/7R/8/4n3/8 w - - 41 88 h4b4 men 4 census 1 -> 0 | before ('Win', '22', '') | after(opp view) ('Draw', '0', '') 8/3k4/8/2K5/1R6/8/4n3/8 b - - 42 88

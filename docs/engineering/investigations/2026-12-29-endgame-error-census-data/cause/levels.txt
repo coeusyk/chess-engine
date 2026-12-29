@@ -1,0 +1,2 @@
+census, 26 five-man tables | games with error 446 first loss at men [(3, 14), (4, 52), (5, 380)] | error moves by men [(3, 22), (4, 160), (5, 1026)]
+extended, 58 five-man tables | games with error 522 first loss at men [(3, 14), (4, 50), (5, 458)] | error moves by men [(3, 22), (4, 160), (5, 1235)]

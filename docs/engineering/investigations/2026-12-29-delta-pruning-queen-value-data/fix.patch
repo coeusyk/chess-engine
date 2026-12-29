@@ -1,0 +1,206 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+index 1d0bbcb7..f7a44789 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -3,6 +3,7 @@ package coeusyk.game.chess.core.search;
+ import coeusyk.game.chess.core.eval.ClassicalEvaluator;
+ import coeusyk.game.chess.core.eval.EvalParams;
+ import coeusyk.game.chess.core.eval.EvaluatorStrategy;
++import coeusyk.game.chess.core.eval.PieceSquareTables;
+ import coeusyk.game.chess.core.eval.nnue.NnueEvaluator;
+ import coeusyk.game.chess.core.models.Board;
+ import coeusyk.game.chess.core.models.Move;
+@@ -92,8 +93,12 @@ public class Searcher {
+ 
+     // Delta pruning thresholds used in quiescence search (EvalParams.DELTA_MARGIN, DELTA_MIN_PIECE_COUNT: the
+     // minimum occupancy below which delta pruning is disabled, for endgame safety).
+-    // Values mirror the SEE piece table to keep material reasoning consistent.
+-    private static final int[] DELTA_PIECE_VALUES = { 0, 100, 320, 330, 500, 900, 0 };
++    // Pawn to rook mirror the SEE piece table; Classical's material values exceed them by less than the margin.
++    // The queen is read from Classical's material table, the larger of middlegame and endgame, so that a retune
++    // moves it: at 900 against 1200 there, the node-level check returned before a queen recapture was generated.
++    // Both evaluators share this table.
++    static final int[] DELTA_PIECE_VALUES = { 0, 100, 320, 330, 500,
++            Math.max(PieceSquareTables.MG_MATERIAL[Piece.Queen], PieceSquareTables.EG_MATERIAL[Piece.Queen]), 0 };
+     // Maximum extra plies the Q-search is allowed to recurse beyond the main-search horizon.
+     // Prevents Q-search explosion on tactical positions with many long capture chains.
+     private static final int MAX_Q_DEPTH = 6;
+@@ -464,6 +469,10 @@ public class Searcher {
+         return lateQuietStaticSkips;
+     }
+ 
++    long deltaPruningSkipsForTesting() {
++        return deltaPruningSkips;
++    }
++
+     // Test-only views of the feature gates. They call the same predicates the search calls, so a test can tell which
+     // switch each gate answers to (SearchSwitchExclusivityTest). Nothing here runs during a search.
+ 
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/NodeCountRegressionTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/NodeCountRegressionTest.java
+index 475d08fc..cc85f1f7 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/search/NodeCountRegressionTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/NodeCountRegressionTest.java
+@@ -41,9 +41,12 @@ class NodeCountRegressionTest {
+         // at nodes outside the principal variation that are not above alpha. It changes the tree wherever the side to move
+         // has pieces: the first count moved from 5536 to 4956, the third from 9579 to 7813, the fourth from 3893 to 4783 and
+         // the fifth from 1467 to 1679. King and pawn against king did not move.
+-        4956,
++        // The delta pruning of quiescence now values a queen at Classical's 1200 and no longer at 900
++        // (QuiescenceQueenDeltaTest), so queen captures that it skipped are searched: the first count moved from 4956 to
++        // 4959 and the third from 7813 to 7809. With late quiet pruning off the five are 5525, 1052, 8845, 3893 and 1467.
++        4959,
+         1052,
+-        7813,
++        7809,
+         4783,
+         1679,
+     };
+@@ -56,7 +59,7 @@ class NodeCountRegressionTest {
+     private static final int[][] EXPECTED_MOVE_AND_SCORE_WITHOUT_CONTINUATION = {
+         {52, 36, 25},
+         {60, 51, 520},
+-        {33, 49, -51},
++        {33, 49, -48},
+         {24, 16, 0},
+         {11, 51, 1584},
+     };
+@@ -64,13 +67,16 @@ class NodeCountRegressionTest {
+     // outlier, not a tie: the candidate plays Rb4xf4 at depths 6, 7, 9, 10 and 12 (+6, +4, +26, +26, +61) and Ka5-a6 only at
+     // depth 8, and the node count goes from 2729 to 3893. The fifth score moved from 1567 to 1581 with the same move.
+     // Late quiet pruning keeps all five moves and moves two scores: the third from -48 to -51 and the fifth from 1581 to 1584.
++    // The queen bound of the delta pruning moves the third back to -48 (-55 with late quiet pruning off), same move.
+ 
+     /**
+      * The production search. Continuation history changes the order of the quiets and with it every count. The moves are the
+      * same as without it. Before late quiet pruning the counts were 6224, 1070, 6875, 3407 and 1342 and the scores 23, 520,
+-     * -39, -2 (with Rb4xf4) and 1556, which -Dvex.off=late_quiet_static still gives.
++     * -39, -2 (with Rb4xf4) and 1556. The queen bound of the delta pruning (QuiescenceQueenDeltaTest) searches queen
++     * captures that were skipped: the third count moved from 6530 to 6981, moves and scores did not change, and
++     * -Dvex.off=late_quiet_static now gives 6225, 1070, 7365, 3407 and 1342 with a third score of -48.
+      */
+-    private static final long[] EXPECTED_NODES = {5003, 1070, 6530, 3952, 1342};
++    private static final long[] EXPECTED_NODES = {5003, 1070, 6981, 3952, 1342};
+ 
+     private static final int[][] EXPECTED_MOVE_AND_SCORE = {
+         {52, 36, 25},
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/QuiescencePromotionDeltaTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/QuiescencePromotionDeltaTest.java
+index 277d392c..dd695fe0 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/search/QuiescencePromotionDeltaTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/QuiescencePromotionDeltaTest.java
+@@ -1,7 +1,9 @@
+ package coeusyk.game.chess.core.search;
+ 
++import coeusyk.game.chess.core.eval.EvalParams;
+ import coeusyk.game.chess.core.eval.Evaluator;
+ import coeusyk.game.chess.core.models.Board;
++import coeusyk.game.chess.core.models.Piece;
+ import org.junit.jupiter.api.Test;
+ import org.junit.jupiter.params.ParameterizedTest;
+ import org.junit.jupiter.params.provider.ValueSource;
+@@ -17,11 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
+ class QuiescencePromotionDeltaTest {
+     /** White pawn b7 can take the rook on a8 and promote. Static eval is far below the full search value. */
+     private static final String PROMOTION_AVAILABLE = "r3k3/1P6/8/8/8/8/PPPP4/4K3 w - - 0 1";
+-    /** Same material with the pawn kept on the second rank: nothing can promote. */
+-    private static final String NO_PROMOTION = "r3k3/8/8/8/8/8/PPPP4/4K3 w - - 0 1";
++    /** Rxa8 wins a rook and no pawn is near promotion. */
++    private static final String NO_PROMOTION = "r3k3/8/8/8/8/8/1PPP4/R3K3 w - - 0 1";
+ 
+     /** Queen value plus margin, the gain bound the node-level check applies without a promotion allowance. */
+-    private static final int PLAIN_BIG_DELTA = 900 + 200;
++    private static final int PLAIN_BIG_DELTA = Searcher.DELTA_PIECE_VALUES[Piece.Queen] + EvalParams.DELTA_MARGIN;
+ 
+     /** The same position with colours and ranks mirrored, Black to move, so the other seventh-rank mask is used. */
+     private static final String PROMOTION_AVAILABLE_BLACK = "4k3/pppp4/8/8/8/8/1p6/R3K3 b - - 0 1";
+@@ -41,13 +43,21 @@ class QuiescencePromotionDeltaTest {
+                 "full window value " + fullWindow + " is above alpha " + alpha + " but the narrow window returned " + narrow);
+     }
+ 
++    /**
++     * The node check returns before move generation, so no capture reaches the per-move check and nothing is counted.
++     * One centipawn lower it does not fire, and the per-move check skips Rxa8 and counts it.
++     */
+     @Test
+     void theNodePruneStillFiresWhenNothingCanPromote() {
+         int standPat = new Evaluator().evaluate(new Board(NO_PROMOTION));
+-        int alpha = standPat + PLAIN_BIG_DELTA + 1;
++        Searcher above = new Searcher();
++        Searcher at = new Searcher();
+ 
+-        int narrow = new Searcher().quiescenceForTesting(new Board(NO_PROMOTION), alpha, 10000, 0);
++        int narrow = above.quiescenceForTesting(new Board(NO_PROMOTION), standPat + PLAIN_BIG_DELTA + 1, 10000, 0);
++        at.quiescenceForTesting(new Board(NO_PROMOTION), standPat + PLAIN_BIG_DELTA, 10000, 0);
+ 
+         assertEquals(standPat, narrow);
++        assertEquals(0, above.deltaPruningSkipsForTesting());
++        assertEquals(1, at.deltaPruningSkipsForTesting());
+     }
+ }
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/QuiescenceQueenDeltaTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/QuiescenceQueenDeltaTest.java
+new file mode 100644
+index 00000000..9d834c1c
+--- /dev/null
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/QuiescenceQueenDeltaTest.java
+@@ -0,0 +1,49 @@
++package coeusyk.game.chess.core.search;
++
++import coeusyk.game.chess.core.eval.EvalParams;
++import coeusyk.game.chess.core.eval.Evaluator;
++import coeusyk.game.chess.core.models.Board;
++import coeusyk.game.chess.core.models.Piece;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.ValueSource;
++
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++/**
++ * The node-level big-delta check in quiescence returns the stand-pat score when even the most valuable piece plus the
++ * safety margin cannot raise alpha. Its queen value therefore has to cover the queen of the Classical evaluator. With
++ * the queen entered at 900, against 1200 there, it returned before a queen recapture was generated.
++ */
++class QuiescenceQueenDeltaTest {
++    /** The rook takes an undefended queen. */
++    private static final String ROOK_TAKES_QUEEN = "6k1/5ppp/8/8/8/8/3q1PPP/3R2K1 w - - 0 1";
++    /** The same with colours and ranks mirrored, Black to move. */
++    private static final String ROOK_TAKES_QUEEN_BLACK = "3r2k1/3Q1ppp/8/8/8/8/5PPP/6K1 b - - 0 1";
++    /** King's Indian exchange line after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.dxe5 dxe5 8.Qxd8. */
++    private static final String KINGS_INDIAN = "rnbQ1rk1/ppp2pbp/5np1/4p3/2P1P3/2N2N2/PP2BPPP/R1B1K2R b KQ - 0 8";
++
++    /** The margin is left to the positional part of the score, so the entry alone has to cover the material. */
++    @Test
++    void theQueenEntryCoversClassicalsQueenInBothPhases() {
++        int entry = Searcher.DELTA_PIECE_VALUES[Piece.Queen];
++
++        assertTrue(entry >= Evaluator.mgMaterialValue(Piece.Queen), "middlegame queen above the entry " + entry);
++        assertTrue(entry >= Evaluator.egMaterialValue(Piece.Queen), "endgame queen above the entry " + entry);
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {ROOK_TAKES_QUEEN, ROOK_TAKES_QUEEN_BLACK, KINGS_INDIAN})
++    void aNarrowWindowStillSearchesAQueenRecapture(String fen) {
++        int fullWindow = new Searcher().quiescenceForTesting(new Board(fen), -10000, 10000, 0);
++        int standPat = new Evaluator().evaluate(new Board(fen));
++        int alpha = fullWindow - 1;
++        assertTrue(standPat + 900 + EvalParams.DELTA_MARGIN < alpha,
++                "precondition: a queen valued at 900 would cut here, stand-pat " + standPat + " alpha " + alpha);
++
++        int narrow = new Searcher().quiescenceForTesting(new Board(fen), alpha, alpha + 1, 0);
++
++        assertTrue(narrow > alpha,
++                "full window value " + fullWindow + " is above alpha " + alpha + " but the narrow window returned " + narrow);
++    }
++}
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchEffectTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchEffectTest.java
+index 877d4b53..ed22b8f2 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchEffectTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/SearchSwitchEffectTest.java
+@@ -112,7 +112,7 @@ class SearchSwitchEffectTest {
+         assertEquals(production.result().nodesVisited(), result.nodesVisited());
+         assertEquals(production.tree(), new Run(result, 0, 0, 0, 0, 0).tree());
+         // The same node count NodeCountRegressionTest pins for this position.
+-        assertEquals(6530, result.nodesVisited());
++        assertEquals(6981, result.nodesVisited());
+     }
+ 
+     @Test

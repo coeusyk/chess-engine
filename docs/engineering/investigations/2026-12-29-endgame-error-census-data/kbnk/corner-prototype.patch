@@ -1,0 +1,27 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/eval/MopUp.java b/engine-core/src/main/java/coeusyk/game/chess/core/eval/MopUp.java
+index 06c328a1..afcd914d 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/eval/MopUp.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/eval/MopUp.java
+@@ -38,7 +38,21 @@ public final class MopUp {
+         int loseKingSq = Long.numberOfTrailingZeros(
+                 whiteWinning ? board.getBlackKing() : board.getWhiteKing());
+ 
+-        int edgeBonus = CENTER_MANHATTAN_DISTANCE[loseKingSq] * 10;
++        long bishops = whiteWinning ? board.getWhiteBishops() : board.getBlackBishops();
++        long knights = whiteWinning ? board.getWhiteKnights() : board.getBlackKnights();
++        long others = board.getAllOccupancy() & ~(bishops | knights | board.getWhiteKing() | board.getBlackKing());
++        int edgeBonus;
++        if (others == 0 && Long.bitCount(bishops) == 1 && Long.bitCount(knights) == 1) {
++            // Diagnostic: bishop and knight mate only in a corner of the bishop's square colour (a8 is square 0).
++            int bishopSq = Long.numberOfTrailingZeros(bishops);
++            boolean a8Colour = ((bishopSq / 8 + bishopSq % 8) & 1) == 0;
++            int cornerDistance = a8Colour
++                    ? Math.min(manhattanDistance(loseKingSq, 0), manhattanDistance(loseKingSq, 63))
++                    : Math.min(manhattanDistance(loseKingSq, 7), manhattanDistance(loseKingSq, 56));
++            edgeBonus = (7 - cornerDistance) * 20;
++        } else {
++            edgeBonus = CENTER_MANHATTAN_DISTANCE[loseKingSq] * 10;
++        }
+         int proximityBonus = (14 - manhattanDistance(winKingSq, loseKingSq)) * 4;
+ 
+         int mopUp = edgeBonus + proximityBonus;

@@ -1,0 +1,5 @@
+adjudication	men_at_end	games_ending_so	with_table	verdict
+adj-draw	<=5	889	878	right (drawn): 878 (100.00%)
+adj-draw	<=4	831	831	right (drawn): 831 (100.00%)
+adj-resign	<=5	2931	2002	WRONG: position was drawn: 126 (6.29%); right (the side awarded the game is winning): 1876 (93.71%)
+adj-resign	<=4	1390	1390	WRONG: position was drawn: 18 (1.29%); right (the side awarded the game is winning): 1372 (98.71%)
