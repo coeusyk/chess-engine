@@ -13,10 +13,14 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Local HTTP server stands in for the tablebase, so nothing here touches the network. */
@@ -139,7 +143,7 @@ class OnlineSyzygyProberTest {
         });
         String down = "http://127.0.0.1:" + server.getAddress().getPort() + "/down";
 
-        try (OnlineSyzygyProber prober = new OnlineSyzygyProber(true, down, java.time.Duration.ofMillis(300))) {
+        try (OnlineSyzygyProber prober = new OnlineSyzygyProber(true, down, Duration.ofMillis(300))) {
             for (int depth = 1; depth <= 5; depth++) {
                 assertEquals(DTZResult.INVALID, prober.probeDTZ(new Board(KQK)), "depth " + depth);
             }
@@ -147,6 +151,29 @@ class OnlineSyzygyProberTest {
             Thread.sleep(400);
             prober.probeDTZ(new Board(KQK));
             assertEquals(2, hits.get(), "the failure memory must expire");
+        }
+    }
+
+    @Test
+    void aServerThatStallsInTheMiddleOfAnAnswerDoesNotHoldTheSearch() {
+        CountDownLatch over = new CountDownLatch(1);
+        server.createContext("/stall", exchange -> {
+            exchange.sendResponseHeaders(200, BODY.length());
+            exchange.getResponseBody().write(BODY.getBytes(StandardCharsets.UTF_8), 0, 10);
+            exchange.getResponseBody().flush();
+            try {
+                over.await(20, TimeUnit.SECONDS);
+            } catch (InterruptedException ended) {
+                Thread.currentThread().interrupt();
+            }
+            exchange.close();
+        });
+        String stall = "http://127.0.0.1:" + server.getAddress().getPort() + "/stall";
+        try (OnlineSyzygyProber prober = new OnlineSyzygyProber(true, stall, Duration.ofSeconds(30), Duration.ofMillis(300))) {
+            DTZResult answer = assertTimeoutPreemptively(Duration.ofSeconds(10), () -> prober.probeDTZ(new Board(KQK)));
+            assertEquals(DTZResult.INVALID, answer);
+        } finally {
+            over.countDown();
         }
     }
 

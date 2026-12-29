@@ -1379,3 +1379,17 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** 622 wins, 529 losses, 849 draws, +16.2 Elo, standard error 5.8 from 1,000 pairs, fixed threshold -9.2. 0 of 146 host samples disturbed, 0 losses on time by the changed build and 0 by develop, no fault. A second count of the PGN with separate code agrees. Details: `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`.
+
+### [2026-12-29] Two more gaps of the online tablebase answer, found by an independent check (PR #619, #524)
+
+**Built:** two corrections on top of the four of 2026-12-28.
+
+**Decisions Made:**
+
+- **A first depth that is cut between two root moves no longer replaces the kept table move.** The rule that a repeating table move is played when no depth completes had a way around it: the best of the moves searched so far was taken over with its exact score. Moves not yet searched could be better.
+- **The limit of 5 seconds covers the whole answer.** The timeout of the Java client ends with the response headers. A server that stalled in the middle of the body held the search for good, so no `bestmove` came, the next `go` blocked the command thread, and `quit` was not read. This is on develop as well.
+- **Left open:** a request can still take up to 5 seconds, also when the move has less time, and `stop` waits for it. A search that completes a shallow depth instead of the repeating table move can give the win away, and in 2 of 360 judged positions it lost at depth 1. An answer with status 200 and an unreadable body is remembered for the session.
+
+**Broke / Fixed:** the statement of 2026-12-28 that the table move is played when no depth completes was not true for a cut after the first root move. It is now, and a test cuts at 1 to 100 nodes.
+
+**Measurements:** with `go nodes 3` in `8/8/p3r3/8/1k4Q1/8/7K/8 b` after `b4a5 g4g1 a5b4 g1g4 b4a5 g4g1 a5b4` the old form played h2h3 and lost a game that the table move draws. Each new test fails without its correction. The check also confirmed the four corrections of 2026-12-28, each gone at the head and present on develop, and equal output of the 31 bench positions with the option off.

@@ -10,7 +10,9 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Syzygy tablebase prober using the lichess online API.
@@ -30,6 +32,7 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
 
     private final String endpoint;
     private final long failureTtlNanos;
+    private final Duration httpTimeout;
     private final ConcurrentHashMap<String, Long> recentFailures = new ConcurrentHashMap<>();
     private final HttpClient httpClient;
     private final ConcurrentHashMap<String, CachedProbe> cache = new ConcurrentHashMap<>();
@@ -44,11 +47,16 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
     }
 
     OnlineSyzygyProber(boolean respect50MoveRule, String endpoint, Duration failureTtl) {
+        this(respect50MoveRule, endpoint, failureTtl, HTTP_TIMEOUT);
+    }
+
+    OnlineSyzygyProber(boolean respect50MoveRule, String endpoint, Duration failureTtl, Duration httpTimeout) {
+        this.httpTimeout = httpTimeout;
         this.respect50MoveRule = respect50MoveRule;
         this.endpoint = endpoint;
         this.failureTtlNanos = failureTtl.toNanos();
         this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(HTTP_TIMEOUT)
+                .connectTimeout(httpTimeout)
                 // NORMAL follows 301/302/303/307/308 but refuses an https to http downgrade.
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .build();
@@ -132,22 +140,32 @@ public class OnlineSyzygyProber implements SyzygyProber, AutoCloseable {
     }
 
     private String fetchApi(String fen) {
+        CompletableFuture<HttpResponse<String>> exchange = null;
         try {
             String encodedFen = fen.replace(' ', '_');
             URI uri = URI.create(endpoint + "?fen=" + encodedFen);
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(uri)
-                    .timeout(HTTP_TIMEOUT)
+                    .timeout(httpTimeout)
                     .header("Accept", "application/json")
                     .GET()
                     .build();
 
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            // The timeout of the request ends with the response headers. This one covers the body too: without it a server
+            // that stalls in the middle of an answer would hold the search, and with it every later command, for good.
+            exchange = httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = exchange.get(httpTimeout.toMillis(), TimeUnit.MILLISECONDS);
             if (response.statusCode() == 200) {
                 return response.body();
             }
             return null;
         } catch (Exception e) {
+            if (exchange != null) {
+                exchange.cancel(true);
+            }
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
             return null;
         }
     }
