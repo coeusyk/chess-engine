@@ -1,0 +1,9 @@
+build	evaluator	seed	searches	mate_lines	claims	true	false	unresolved	line_problems
+develop	Classical	21	16997	1354	1354	1337	17	0	0
+develop	NNUE	22	11035	916	916	901	15	0	0
+develop	Classical	121	10000	782	782	772	10	0	0
+develop	NNUE	122	10000	904	904	885	19	0	0
+fix	Classical	21	16997	1343	1343	1343	0	0	0
+fix	NNUE	22	11035	904	904	904	0	0	0
+fix	Classical	121	10000	772	772	772	0	0	0
+fix	NNUE	122	10000	888	888	888	0	0	0

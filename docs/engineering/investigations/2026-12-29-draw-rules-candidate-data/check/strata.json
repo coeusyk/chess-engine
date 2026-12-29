@@ -1,0 +1,130 @@
+{
+ "bishops-2plus-one-colour": {
+  "population": 26,
+  "sample": 26
+ },
+ "bishops-other": {
+  "population": 890,
+  "sample": 84
+ },
+ "c00-39/p03-04": {
+  "population": 20439,
+  "sample": 84
+ },
+ "c00-39/p05-06": {
+  "population": 66997,
+  "sample": 84
+ },
+ "c00-39/p07-08": {
+  "population": 74864,
+  "sample": 84
+ },
+ "c00-39/p09-12": {
+  "population": 159828,
+  "sample": 84
+ },
+ "c00-39/p13-32": {
+  "population": 858945,
+  "sample": 84
+ },
+ "c40-79/p03-04": {
+  "population": 8275,
+  "sample": 84
+ },
+ "c40-79/p05-06": {
+  "population": 24102,
+  "sample": 84
+ },
+ "c40-79/p07-08": {
+  "population": 15342,
+  "sample": 84
+ },
+ "c40-79/p09-12": {
+  "population": 13731,
+  "sample": 84
+ },
+ "c40-79/p13-32": {
+  "population": 4692,
+  "sample": 84
+ },
+ "c80-83/p03-04": {
+  "population": 722,
+  "sample": 84
+ },
+ "c80-83/p05-06": {
+  "population": 1987,
+  "sample": 84
+ },
+ "c80-83/p07-08": {
+  "population": 1161,
+  "sample": 84
+ },
+ "c80-83/p09-12": {
+  "population": 940,
+  "sample": 84
+ },
+ "c80-83/p13-32": {
+  "population": 262,
+  "sample": 84
+ },
+ "c84-89/p03-04": {
+  "population": 1059,
+  "sample": 84
+ },
+ "c84-89/p05-06": {
+  "population": 2900,
+  "sample": 84
+ },
+ "c84-89/p07-08": {
+  "population": 1650,
+  "sample": 84
+ },
+ "c84-89/p09-12": {
+  "population": 1294,
+  "sample": 84
+ },
+ "c84-89/p13-32": {
+  "population": 338,
+  "sample": 84
+ },
+ "c90-95/p03-04": {
+  "population": 1039,
+  "sample": 84
+ },
+ "c90-95/p05-06": {
+  "population": 2671,
+  "sample": 84
+ },
+ "c90-95/p07-08": {
+  "population": 1417,
+  "sample": 84
+ },
+ "c90-95/p09-12": {
+  "population": 1093,
+  "sample": 84
+ },
+ "c90-95/p13-32": {
+  "population": 279,
+  "sample": 84
+ },
+ "c96-99/p03-04": {
+  "population": 678,
+  "sample": 84
+ },
+ "c96-99/p05-06": {
+  "population": 1356,
+  "sample": 84
+ },
+ "c96-99/p07-08": {
+  "population": 606,
+  "sample": 84
+ },
+ "c96-99/p09-12": {
+  "population": 406,
+  "sample": 84
+ },
+ "c96-99/p13-32": {
+  "population": 112,
+  "sample": 84
+ }
+}
