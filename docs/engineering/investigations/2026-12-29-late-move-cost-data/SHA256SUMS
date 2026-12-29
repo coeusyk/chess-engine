@@ -1,4 +1,4 @@
-5b6f3f883401d62b250e02910ef22116e4464054260dc6c2e2c0ce6dd0b1b112  ./README.md
+89c7a3cd82a707a492ae47afc667cf2ef80699a04c06bf1adac03dbebe479aea  ./README.md
 bd66c79a4421ddbd7812bc56da859872140344069bfabf9b333086b096f847a5  ./bench/runs-classical.json
 d16a042ab4fbe230120f29f311da58541da1b5bfffc902eb0aeaaf66d1895be0  ./bench/runs-empyrean.json
 a47408b0d197872ffa4ed4e36513e4cbbb066e77a819cf3bb96c7030131f5704  ./games/heldout-classical-10s-lag0.jsonl.gz
@@ -25,6 +25,10 @@ dbc92fd823b329f8ea5cd09aa63139d9ca1704dadd7e130785abc0e061ac270d  ./no_increment
 5adb34753ea8e375a2dc53282bbd83441e8260bb1bdda0247fe913f61d1cec76  ./quality/q-empyrean.jsonl
 4cf2f715932dbed290555f2c2bab68f588d7226ea4026818270764ba39f8e9f5  ./quality/quality.py
 00f8eb641f0060dc4720d0ce09603f760241a3b1e16b7d93d0e7c144eb94e8f9  ./quiet-check.txt
+276a75f4d368cdf0289cfab13b1c1b41e27e2fc77e584e869d4f25bf48df9b09  ./reuse/Streams.java
+dce8483eac2e62a314759e3776da84e222b0af48fddea392128e583e22144c57  ./reuse/after-an-illegal-move.txt
+7cbf8122d4b82bd257ee4a6186b266ffa943fce9d4db7133ed9f73a2cccb25ae  ./reuse/compare.py
+537a9ae5432c1a50937a8d1bbd3422532dcc588eb15b1069fddeb5b1b26ce348  ./reuse/result.txt
 631e04754b12b75773d28b615cdb2ecbe29f75977435e00f923ca5d8569203f3  ./run-diag.ps1
 acd522e9bd087f16f646d5251e4be27457af46578cbbffe5b42fbf667741f06c  ./session.ps1
 f8690de7fcd5adbbb127bc3fb63796fa82da1e5a5b2b1dd264cd68ee8900bd34  ./session.txt

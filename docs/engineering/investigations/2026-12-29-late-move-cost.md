@@ -1,6 +1,6 @@
 # What a late move costs without an increment
 
-Issue #601. **The registered checks pass. No side runs out of time in 228 games without lag, and searches are unchanged. With 10 or 20 ms of lag a move, long games are still lost.** The candidate is not merged and has played no match. The text above the line was fixed before the first measurement.
+Issue #601. **The registered checks pass. No side runs out of time in 228 games without lag, and searches are unchanged. With 10 or 20 ms of lag a move, long games are still lost.** The candidate was merged on 2026-12-29 as `ca7850cf` (#631) without a match, by the owner's decision. The games of the next release qualification cover it. The text above the line was fixed before the first measurement.
 
 ## Question
 
@@ -99,6 +99,8 @@ With one game at a time an Empyrean I move takes 1.27 ms instead of 2.94. The fo
 
 The candidate does not solve this. Lag of 10 ms costs 2 seconds over 200 moves, which is outside the engine. Between the columns the games differ, so they show no ranking.
 
+**The board that is kept, end to end.** Before the merge the packaged candidate and develop, which replays every position, got the same random sessions: 6,393 commands with games that continue, are taken back or take another way, new games, other starts with and without `ucinewgame`, repetitions, high halfmove clocks, illegal moves, refused positions and changes of options between moves (evaluator, table size, MultiPV, contempt, tables, threads). All 2,055 compared searches give the same lines apart from times, and so do 20 more after illegal moves. Three deliberately broken builds are found ([result](2026-12-29-late-move-cost-data/reuse/result.txt)).
+
 **5. Quality of late moves.** 300 positions for each evaluator, from 12 and 15 games. Expected score given away by the move, in percentage points, valued by Stockfish 18 at depth 16:
 
 | Move | Classical | Empyrean I |
@@ -126,6 +128,7 @@ One independent review (Gemini Helium, high effort) of the change and of the tex
 
 ## Limits
 
+- **This is no general promise for games without an increment.** What is shown is 10+0 and 60+0 without lag, up to 200 moves a side, on one host. Every millisecond that a GUI, an adapter or a network takes from the clock is lost to the engine, and long games are still lost with 10 ms a move.
 - An increment below 50 ms also gets the floors of #603. No game was played with one.
 - A move of 1 to 5 ms depends on the host. On a slower or busier machine the margin at move 200 is smaller, and games beyond 200 moves a side were not played.
 - The start of a thread for every search, 0.12 ms on an idle host and 0.5 ms with six games, is left as it is.

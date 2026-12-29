@@ -1,0 +1,15 @@
+develop.jar f04a78579dff964a (code of 8a1e33a5, replays every position), candidate.jar a91f11715c899ac7 (#631). WSL, 2026-12-29.
+Streams SEED 420 NETWORK TABLES, seeds 11 to 16, then compare.py develop.jar candidate.jar STREAM
+
+seed 11: 1050 commands, 342 compared searches, 4046 lines, 0 different; 44 repeated positions, 44 with a halfmove clock of 80 or more, longest game 66 plies
+seed 12: 1066 commands, 335 compared searches, 5941 lines, 0 different; 59, 101, 115
+seed 13: 1096 commands, 338 compared searches, 5512 lines, 0 different; 64, 87, 91
+seed 14: 1044 commands, 359 compared searches, 5580 lines, 0 different; 43, 91, 51
+seed 15: 1060 commands, 342 compared searches, 4693 lines, 0 different; 43, 29, 58
+seed 16: 1077 commands, 339 compared searches, 4287 lines, 0 different; 47, 46, 80
+after-an-illegal-move.txt: 60 commands, 20 compared searches, 580 lines, 0 different
+
+Deliberately broken builds of the candidate against develop
+playedCommand kept at ucinewgame, seed 12: 39 different
+a move taken back treated as a continuation, seed 12: the engine ends with an error
+a command with an illegal move kept, seed 12: 0 different (the stream has no such continuation), after-an-illegal-move.txt: 16 different
