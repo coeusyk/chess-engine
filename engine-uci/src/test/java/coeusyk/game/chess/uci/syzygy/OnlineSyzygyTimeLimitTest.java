@@ -71,6 +71,18 @@ class OnlineSyzygyTimeLimitTest {
             exchange.getResponseBody().write(BODY.getBytes(StandardCharsets.UTF_8));
             exchange.close();
         });
+        server.createContext("/stall", exchange -> {
+            requests.incrementAndGet();
+            exchange.sendResponseHeaders(200, BODY.length());
+            exchange.getResponseBody().write(BODY.getBytes(StandardCharsets.UTF_8), 0, 10);
+            exchange.getResponseBody().flush();
+            try {
+                over.await(20, TimeUnit.SECONDS);
+            } catch (InterruptedException ended) {
+                Thread.currentThread().interrupt();
+            }
+            exchange.close();
+        });
         server.start();
         String base = "http://127.0.0.1:" + server.getAddress().getPort();
         silent = new OnlineSyzygyProber(true, base + "/silent");
@@ -183,6 +195,17 @@ class OnlineSyzygyTimeLimitTest {
         Answer answer = search(quick, movetime(4_000), new AtomicBoolean(), 2);
         assertEquals(1, requests.get());
         assertEquals("a5", square(answer.result.bestMove().targetSquare));
+    }
+
+    @Test
+    void aStallInTheMiddleOfAnAnswerIsGivenUpToo() {
+        String stall = "http://127.0.0.1:" + server.getAddress().getPort() + "/stall";
+        try (OnlineSyzygyProber prober = new OnlineSyzygyProber(true, stall)) {
+            Answer answer = search(prober, movetime(600), new AtomicBoolean(), 64);
+            assertEquals(1, requests.get());
+            assertTrue(answer.ms < 600 + SLACK_MS, "took " + answer.ms + " ms");
+            assertTrue(answer.result.depthReached() >= 1);
+        }
     }
 
     @Test
