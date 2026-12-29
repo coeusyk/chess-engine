@@ -388,9 +388,9 @@ class SearcherTest {
 
     @Test
     void rootFindsStalemateBehindDeltaCut() {
-        // Black draws with Qe1+: after Kxe1 it has no legal move. 8 pieces, so the stalemated node is one the
-        // node-level delta cut can reach.
-        for (int depth = 2; depth <= 3; depth++) {
+        // Black draws with Qe1+: Kxe1 leaves it without a legal move, with 7 pieces, so the node-level delta cut can
+        // reach that node. After Kc2 the check on b1 does the same.
+        for (int depth = 2; depth <= 4; depth++) {
             Board board = new Board("1k6/8/8/2QQ4/8/2BR4/3K4/Nq6 b - - 0 1");
             SearchResult result = new Searcher().searchDepth(board, depth);
 
