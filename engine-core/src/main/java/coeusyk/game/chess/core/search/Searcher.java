@@ -304,8 +304,11 @@ public class Searcher {
 
     private SyzygyProber syzygyProber = new NoOpSyzygyProber();
     private int syzygyProbeDepth = 1;
-    @SuppressWarnings("unused") // setter is public API; read when Syzygy probing is wired up
+    @SuppressWarnings("unused") // setter is public API; a prober takes the rule when it is built
     private boolean syzygy50MoveRule = true;
+    // The root moves this search may play, set once by rankRootMoves: searchMoves, or what the tables leave of the legal
+    // moves. Empty means all.
+    private List<Move> rootMovesAllowed = List.of();
 
     private boolean aborted;
     // The last pass of the running aspiration search that failed high, while its move has not been searched to the end
@@ -760,6 +763,7 @@ public class Searcher {
         // single place to rebuild any incremental evaluator state from scratch.
         board.markSearchRoot();
         evaluator.reset(board);
+        rankRootMoves(board);
         // orderedRootFallback takes a non-empty list as this search's root ordering.
         rootMoveList.clear();
         repeatingTableMove = null;
@@ -1179,9 +1183,27 @@ public class Searcher {
     }
 
     /**
+     * Tablebases that can rank the root moves leave only those of the best rank, which are then searched like any root,
+     * so mate scores, searchmoves and the clock work as without them. MultiPV shows only the moves that are left.
+     */
+    private void rankRootMoves(Board board) {
+        rootMovesAllowed = searchMoves;
+        // Not in a mate search: the moves the tables prefer need not hold the shortest mate, and their scores prove none.
+        if (!syzygyProber.isAvailable() || mateLimitPlies > 0
+                || Long.bitCount(board.getAllOccupancy()) > syzygyProber.getPieceLimit()) {
+            return;
+        }
+        ArrayList<Move> moves = new ArrayList<>();
+        new MovesGenerator(board, moves);
+        if (!searchMoves.isEmpty()) moves.removeIf(m -> !isExcludedMove(m, searchMoves));
+        if (!moves.isEmpty() && syzygyProber.rankRootMoves(board, moves)) rootMovesAllowed = moves;
+    }
+
+    /**
      * The answer of a search that scored no root move: the move the root searches first, that is the table move of an
-     * earlier search when it is legal here, else the first in the move ordering. Respects searchmoves. Null when no
-     * move is left (a terminal root). Reads the table, the killers and the quiet history and writes none of them.
+     * earlier search when it is legal here, else the first in the move ordering. Respects searchmoves and the
+     * table ranking. Null when no move is left (a terminal root). Reads the table, the killers and the quiet history
+     * and writes none of them.
      */
     private Move orderedRootFallback(Board board) {
         ArrayList<Move> moves = rootMoveList;
@@ -1189,8 +1211,8 @@ public class Searcher {
         // entry can change while the first move is searched. An empty list means the stop came before the root loop.
         if (moves.isEmpty()) {
             new MovesGenerator(board, moves);
-            if (!searchMoves.isEmpty()) {
-                moves.removeIf(m -> !isExcludedMove(m, searchMoves));
+            if (!rootMovesAllowed.isEmpty()) {
+                moves.removeIf(m -> !isExcludedMove(m, rootMovesAllowed));
             }
             if (moveOrderingEnabled) {
                 Move first = rootFirstMove(rootTtMoveHint, null, transpositionTable.probeData(board.getZobristHash()));
@@ -1327,8 +1349,8 @@ public class Searcher {
         rootTerminal = moves.isEmpty() && excludedRootMoves.isEmpty();
         long rootTtData = transpositionTable.probeData(board.getZobristHash());
 
-        if (!searchMoves.isEmpty()) {
-            moves.removeIf(m -> !isExcludedMove(m, searchMoves));
+        if (!rootMovesAllowed.isEmpty()) {
+            moves.removeIf(m -> !isExcludedMove(m, rootMovesAllowed));
         }
 
         if (!excludedRootMoves.isEmpty()) {

@@ -1,0 +1,5 @@
+positions 8000, dtz ranking kept fewer than all legal moves in 4220, dtz and wdl sets differ in 1232, settled/ranked 24674/4754
+dtz, no repetition: compared 8000, mismatches 0, skipped 0
+dtz, repeated: compared 5428, mismatches 0, skipped 2572
+wdl, rule 50 on: compared 8000, mismatches 0, skipped 0
+wdl, rule 50 off: compared 8000, mismatches 0, skipped 0
