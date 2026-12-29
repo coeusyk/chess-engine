@@ -1,0 +1,12 @@
+lim=1000 lastInfoNodes=169 resultNodes=169
+lim=3000 lastInfoNodes=533 resultNodes=533
+lim=10000 lastInfoNodes=2191 resultNodes=2191
+lim=30000 lastInfoNodes=8027 resultNodes=8027
+lim=100000 lastInfoNodes=28014 resultNodes=28014
+lim=300000 lastInfoNodes=72039 resultNodes=84616
+lim=1000 lastInfoNodes=43 resultNodes=45
+lim=3000 lastInfoNodes=88 resultNodes=88
+lim=10000 lastInfoNodes=878 resultNodes=878
+lim=30000 lastInfoNodes=3526 resultNodes=3536
+lim=100000 lastInfoNodes=15832 resultNodes=15832
+lim=300000 lastInfoNodes=54297 resultNodes=54297

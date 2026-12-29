@@ -1,0 +1,896 @@
+Stockfish 17.1 by the Stockfish developers (see AUTHORS file)
+info string Using 1 thread
+
+Position: 1/48 (rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 2 multipv 1 score cp 17 nodes 20 nps 20000 hashfull 0 tbhits 0 time 1 pv e2e4
+info depth 2 seldepth 3 multipv 1 score cp 34 nodes 45 nps 45000 hashfull 0 tbhits 0 time 1 pv e2e4
+info depth 3 seldepth 4 multipv 1 score cp 42 nodes 72 nps 72000 hashfull 0 tbhits 0 time 1 pv e2e4
+info depth 4 seldepth 7 multipv 1 score cp 39 nodes 512 nps 512000 hashfull 0 tbhits 0 time 1 pv g1f3 d7d5 d2d4
+info depth 5 seldepth 7 multipv 1 score cp 58 nodes 609 nps 609000 hashfull 0 tbhits 0 time 1 pv e2e4
+info depth 6 seldepth 8 multipv 1 score cp 57 nodes 752 nps 752000 hashfull 0 tbhits 0 time 1 pv e2e4 d7d5 e4d5 d8d5 g1f3
+info depth 7 seldepth 10 multipv 1 score cp 46 nodes 2019 nps 673000 hashfull 0 tbhits 0 time 3 pv e2e4 c7c5 d2d4 c5d4 g1f3
+info depth 8 seldepth 13 multipv 1 score cp 47 nodes 3436 nps 687200 hashfull 1 tbhits 0 time 5 pv e2e4 c7c5 b1c3 b8c6 g1f3 g8f6
+info depth 9 seldepth 13 multipv 1 score cp 94 nodes 4748 nps 791333 hashfull 1 tbhits 0 time 6 pv e2e4 c7c5 g1f3 b8c6 b1c3 b7b6
+info depth 10 seldepth 17 multipv 1 score cp 40 nodes 8620 nps 862000 hashfull 2 tbhits 0 time 10 pv e2e4 c7c5 g1f3 b8c6 b1c3 g8f6 d2d4 c5d4 f3d4 e7e6 d4c6 b7c6
+info depth 11 seldepth 17 multipv 1 score cp 41 nodes 15172 nps 842888 hashfull 4 tbhits 0 time 18 pv e2e4 c7c5 g1f3 e7e6 b1c3 b8c6 d2d4 c5d4 f3d4 g8f6 a2a3 f8e7 d4c6 d7c6
+info depth 12 seldepth 19 multipv 1 score cp 33 nodes 34187 nps 813976 hashfull 12 tbhits 0 time 42 pv e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 g8f6 d4c6 d7c6 d1d8 e8d8 f1d3 f8b4 c2c3
+info depth 13 seldepth 17 multipv 1 score cp 35 nodes 37544 nps 816173 hashfull 12 tbhits 0 time 46 pv e2e4 e7e5 b1c3 b8c6 g1f3 f8b4 d2d4 e5d4 f3d4 g8f6 d4c6 d7c6 d1d8 e8d8
+bestmove e2e4 ponder e7e5
+ACCT 1 nodes=37544 mainCalls=35727 rootCalls=55 horizonToQ=6296 reachedMoveLoop=15251 qCalls=10691 qFromRazor=98 mainMoves=33247 probcutMoves=581 qMoves=3716 nullMoves=248 childCalls=33913 nullCalls=248 verifyCalls=0 excludedCalls=1232 probcutCalls=279 illegalMain=415 illegalProbcut=1 illegalQ=207 prunedMain=36459 prunedQ=3560 exitRep=110 exitDraw=0 exitMdp=0 exitTt=2181 exitTb=0 exitRazor=98 exitFutility=11163 exitNull=200 exitProbcut=428 exitSmallProbcut=32 qExitRep=8 qExitDraw=0 qExitTt=1278 qExitStandPat=3897
+
+Position: 2/48 (r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 10)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 9 multipv 1 score cp -120 nodes 118 nps 118000 hashfull 0 tbhits 0 time 1 pv e2a6 b4c3
+info depth 2 seldepth 5 multipv 1 score cp -120 nodes 193 nps 193000 hashfull 0 tbhits 0 time 1 pv e2a6
+info depth 3 seldepth 6 multipv 1 score cp -136 nodes 407 nps 407000 hashfull 0 tbhits 0 time 1 pv e2a6 b4c3 d2c3 e6d5
+info depth 4 seldepth 6 multipv 1 score cp -136 nodes 468 nps 468000 hashfull 0 tbhits 0 time 1 pv e2a6 b4c3 d2c3 e6d5
+info depth 5 seldepth 8 multipv 1 score cp -180 nodes 1287 nps 1287000 hashfull 0 tbhits 0 time 1 pv d5e6 e7e6 e2a6 e6e5
+info depth 6 seldepth 12 multipv 1 score cp -133 nodes 1803 nps 901500 hashfull 0 tbhits 0 time 2 pv e2a6 b4c3 d2c3 e6d5 e5g4
+info depth 7 seldepth 13 multipv 1 score cp -159 nodes 2127 nps 1063500 hashfull 0 tbhits 0 time 2 pv e2a6 b4c3 d2c3 e6d5 e5g4 f6g4 c3g7
+info depth 8 seldepth 14 multipv 1 score cp -155 nodes 2224 nps 1112000 hashfull 0 tbhits 0 time 2 pv e2a6 b4c3 d2c3 e6d5 e5g4 f6g4 c3g7 h8h4 g2h3 d5e4
+info depth 9 seldepth 13 multipv 1 score cp -162 nodes 3900 nps 780000 hashfull 1 tbhits 0 time 5 pv e2a6 b4c3 d2c3 e6d5 e5g4 h3g2
+info depth 10 seldepth 14 multipv 1 score cp -160 nodes 4053 nps 810600 hashfull 1 tbhits 0 time 5 pv e2a6 b4c3 d2c3 e6d5 e5g4 h3g2 h1g1 f6g4 c3g7 h8h4
+info depth 11 seldepth 18 multipv 1 score cp -125 nodes 7313 nps 812555 hashfull 2 tbhits 0 time 9 pv e2a6 b4c3 d2c3 e6d5 e5g4 f6g4 c3g7
+info depth 12 seldepth 18 multipv 1 score cp -133 nodes 10145 nps 780384 hashfull 4 tbhits 0 time 13 pv e2a6 h3g2 h1g1 b4c3 d2c3 e6d5 e5g4 f6g4 c3g7 h8h7 f3g4 h7g7 e1c1 d5e4 g1g2 e8f8
+info depth 13 seldepth 18 multipv 1 score cp -126 nodes 11440 nps 817142 hashfull 4 tbhits 0 time 14 pv e2a6 h3g2 h1g1 b4c3 d2c3 e6d5 e5g4 f6g4 c3g7 h8h7 f3g4 h7g7 e1c1 d5e4 g1g2 e8f8 g4f4
+bestmove e2a6 ponder h3g2
+ACCT 2 nodes=11440 mainCalls=9545 rootCalls=37 horizonToQ=1468 reachedMoveLoop=2805 qCalls=4335 qFromRazor=91 mainMoves=8664 probcutMoves=538 qMoves=2238 nullMoves=145 childCalls=8787 nullCalls=145 verifyCalls=0 excludedCalls=207 probcutCalls=369 illegalMain=789 illegalProbcut=7 illegalQ=606 prunedMain=10963 prunedQ=4202 exitRep=0 exitDraw=0 exitMdp=0 exitTt=504 exitTb=0 exitRazor=91 exitFutility=4217 exitNull=33 exitProbcut=427 exitSmallProbcut=40 qExitRep=0 qExitDraw=0 qExitTt=692 qExitStandPat=1419
+
+Position: 3/48 (8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 11)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 3 multipv 1 score cp 51 nodes 17 nps 17000 hashfull 0 tbhits 0 time 1 pv b4f4 h4g3
+info depth 2 seldepth 3 multipv 1 score cp 51 nodes 34 nps 34000 hashfull 0 tbhits 0 time 1 pv b4f4 h4g3
+info depth 3 seldepth 5 multipv 1 score cp 54 nodes 56 nps 56000 hashfull 0 tbhits 0 time 1 pv b4f4 h4g3
+info depth 4 seldepth 5 multipv 1 score cp 56 nodes 82 nps 82000 hashfull 0 tbhits 0 time 1 pv b4f4 h4g3 f4f3 g3g2
+info depth 5 seldepth 7 multipv 1 score cp 128 nodes 153 nps 153000 hashfull 0 tbhits 0 time 1 pv b4f4 h4g3 f4c4
+info depth 6 seldepth 7 multipv 1 score cp 192 nodes 219 nps 219000 hashfull 0 tbhits 0 time 1 pv b4f4 h4g3
+info depth 7 seldepth 9 multipv 1 score cp 69 nodes 900 nps 900000 hashfull 0 tbhits 0 time 1 pv b4f4 h4g3 f4c4 h5h7 c4c6 g3g2 a5a6
+info depth 8 seldepth 14 multipv 1 score cp 127 nodes 1976 nps 988000 hashfull 0 tbhits 0 time 2 pv b4f4 h4g3 f4c4 h5h7 a5a6 g3g2 a6b7
+info depth 9 seldepth 12 multipv 1 score cp 186 nodes 2258 nps 752666 hashfull 0 tbhits 0 time 3 pv b4f4 h4g3 f4c4 h5h7 a5a6 d6d5
+info depth 10 seldepth 18 multipv 1 score cp 98 nodes 4831 nps 805166 hashfull 1 tbhits 0 time 6 pv b4f4 h4g3 f4c4 h5h7 a5a6 d6d5 c4c5 d5d4 c5d5 g3g2 d5d4 g2f2 a6b7 f2e2
+info depth 11 seldepth 24 multipv 1 score cp 61 nodes 13885 nps 771388 hashfull 3 tbhits 0 time 18 pv b4f4 h4g3 f4c4 h5h7 a5a6 g3g2 e2e4 g2g3 a6b7 h7h5 b7c7 h5b5 c7d6 g3f4 e4e5 f4f5 e5e6 b5b6 c4c6 b6c6 d6c6 f5e6 c6c7
+info depth 12 seldepth 30 multipv 1 score cp 33 nodes 86563 nps 794155 hashfull 21 tbhits 0 time 109 pv b4f4 h4g3 f4c4 h5h7 c4c3 g3g2 a5a6 g2f2 e2e4 h7e7 a6b7 e7e4 b7c7 d6d5 b5b6 d5d4 b6b7 d4c3 b7b8q c3c2 b8b6 f2e1
+info depth 13 seldepth 31 multipv 1 score cp 20 nodes 280794 nps 756857 hashfull 62 tbhits 0 time 371 pv b4f4 h4g3 f4f3 g3g2 f3c3 h5h7 a5a6 g2f2 e2e4 h7e7 a6b7 e7e4 b7c7 d6d5 b5b6 d5d4 c3b3 e4e7 c7d6
+bestmove b4f4 ponder h4g3
+ACCT 3 nodes=280794 mainCalls=284942 rootCalls=70 horizonToQ=47547 reachedMoveLoop=119209 qCalls=67684 qFromRazor=1307 mainMoves=261964 probcutMoves=6314 qMoves=12516 nullMoves=3762 childCalls=265730 nullCalls=3762 verifyCalls=180 excludedCalls=11807 probcutCalls=3393 illegalMain=61512 illegalProbcut=983 illegalQ=6018 prunedMain=214631 prunedQ=11524 exitRep=4986 exitDraw=0 exitMdp=0 exitTt=24915 exitTb=0 exitRazor=1307 exitFutility=79601 exitNull=2894 exitProbcut=4483 exitSmallProbcut=1814 qExitRep=1078 qExitDraw=2 qExitTt=16227 qExitStandPat=23297
+
+Position: 4/48 (4rrk1/pp1n3p/3q2pQ/2p1pb2/2PP4/2P3N1/P2B2PP/4RRK1 b - - 7 19)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 7 multipv 1 score cp -3 nodes 57 nps 57000 hashfull 0 tbhits 0 time 1 pv c5d4
+info depth 2 seldepth 7 multipv 1 score cp -10 nodes 254 nps 254000 hashfull 0 tbhits 0 time 1 pv f5d3 f1f8 d6f8
+info depth 3 seldepth 7 multipv 1 score cp -10 nodes 348 nps 348000 hashfull 0 tbhits 0 time 1 pv f5d3 f1f8 d6f8
+info depth 4 seldepth 7 multipv 1 score cp -8 nodes 406 nps 406000 hashfull 0 tbhits 0 time 1 pv f5d3 f1f8 d6f8
+info depth 5 seldepth 7 multipv 1 score cp -6 nodes 482 nps 482000 hashfull 0 tbhits 0 time 1 pv f5d3 f1f8 d6f8
+info depth 6 seldepth 7 multipv 1 score cp 1 nodes 578 nps 578000 hashfull 0 tbhits 0 time 1 pv f5d3 f1f8 d6f8
+info depth 7 seldepth 7 multipv 1 score cp 10 nodes 680 nps 680000 hashfull 0 tbhits 0 time 1 pv f5d3 f1f8 d6f8
+info depth 8 seldepth 9 multipv 1 score cp 20 nodes 922 nps 922000 hashfull 0 tbhits 0 time 1 pv f5d3 f1f8 d6f8
+info depth 9 seldepth 11 multipv 1 score cp 28 nodes 1152 nps 1152000 hashfull 0 tbhits 0 time 1 pv f5d3 f1f8 d6f8 h6f8 g8f8 d2h6 f8e7
+info depth 10 seldepth 11 multipv 1 score cp 89 nodes 1739 nps 1739000 hashfull 0 tbhits 0 time 1 pv f5d3 d4e5 d7e5
+info depth 11 seldepth 22 multipv 1 score cp 29 nodes 9460 nps 450476 hashfull 2 tbhits 0 time 21 pv f5c2 f1f8 e8f8 h6h4 c5d4 d2h6 f8c8 c3d4 d6d4 h4d4 e5d4 e1e7 d7c5
+info depth 12 seldepth 18 multipv 1 score cp 13 nodes 23447 nps 586175 hashfull 9 tbhits 0 time 40 pv f5d3 f1f8 d6f8 h6h3 f8f7 g3e4 d3e4 e1e4 e5d4 e4e8 f7e8 c3d4 c5d4
+info depth 13 seldepth 18 multipv 1 score cp 19 nodes 26100 nps 606976 hashfull 9 tbhits 0 time 43 pv f5d3 f1f8 d6f8 h6h4 e5d4 e1e8 f8e8 c3d4 d3c4 d4c5 c4d5 h4a4 d5c6 a4b3 e8f7
+bestmove f5d3 ponder f1f8
+ACCT 4 nodes=26100 mainCalls=23311 rootCalls=64 horizonToQ=3745 reachedMoveLoop=8063 qCalls=9169 qFromRazor=243 mainMoves=20919 probcutMoves=1296 qMoves=3885 nullMoves=610 childCalls=21445 nullCalls=610 verifyCalls=0 excludedCalls=545 probcutCalls=647 illegalMain=2442 illegalProbcut=20 illegalQ=981 prunedMain=31835 prunedQ=5014 exitRep=58 exitDraw=0 exitMdp=0 exitTt=872 exitTb=0 exitRazor=243 exitFutility=9096 exitNull=454 exitProbcut=780 exitSmallProbcut=94 qExitRep=21 qExitDraw=0 qExitTt=1349 qExitStandPat=3350
+
+Position: 5/48 (rq3rk1/ppp2ppp/1bnpN3/3N2B1/4P3/7P/PPPQ1PP1/2KR3R b - - 0 14)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 7 multipv 1 score cp -119 nodes 35 nps 35000 hashfull 0 tbhits 0 time 1 pv f7e6
+info depth 2 seldepth 4 multipv 1 score cp -112 nodes 68 nps 68000 hashfull 0 tbhits 0 time 1 pv f7e6
+info depth 3 seldepth 4 multipv 1 score cp -103 nodes 105 nps 105000 hashfull 0 tbhits 0 time 1 pv f7e6
+info depth 4 seldepth 5 multipv 1 score cp -71 nodes 151 nps 151000 hashfull 0 tbhits 0 time 1 pv f7e6
+info depth 5 seldepth 5 multipv 1 score cp -51 nodes 219 nps 219000 hashfull 0 tbhits 0 time 1 pv f7e6
+info depth 6 seldepth 6 multipv 1 score cp -26 nodes 298 nps 298000 hashfull 0 tbhits 0 time 1 pv f7e6
+info depth 7 seldepth 7 multipv 1 score cp -9 nodes 452 nps 452000 hashfull 0 tbhits 0 time 1 pv f7e6 d5b6 a7b6
+info depth 8 seldepth 7 multipv 1 score cp -3 nodes 662 nps 662000 hashfull 0 tbhits 0 time 1 pv f7e6 d5b6 a7b6 a2a3
+info depth 9 seldepth 10 multipv 1 score cp 32 nodes 1188 nps 1188000 hashfull 0 tbhits 0 time 1 pv f7e6 d5b6 a7b6 a2a3 b6b5 f2f3
+info depth 10 seldepth 17 multipv 1 score cp 33 nodes 6856 nps 457066 hashfull 4 tbhits 0 time 15 pv f7e6 d5e3 a7a5 f2f3 a5a4 a2a3 h7h6 g5h4 b6e3 d2e3
+info depth 11 seldepth 15 multipv 1 score cp 38 nodes 9142 nps 537764 hashfull 5 tbhits 0 time 17 pv f7e6 d5e3 a7a5 g5h4
+info depth 12 seldepth 14 multipv 1 score cp 43 nodes 12980 nps 564347 hashfull 6 tbhits 0 time 23 pv f7e6 d5e3 a7a5 c1b1 a5a4 a2a3 h7h6 g5h4 b6e3 d2e3 b7b5 e3c3 b8b7
+info depth 13 seldepth 15 multipv 1 score cp 44 nodes 17855 nps 557968 hashfull 9 tbhits 0 time 32 pv f7e6 d5f4 b8e8 f4d3 e8g6 f2f3 h7h6 g5h4 g6h5 h4g3 h5b5 b2b3
+bestmove f7e6 ponder d5f4
+ACCT 5 nodes=17855 mainCalls=17397 rootCalls=64 horizonToQ=2470 reachedMoveLoop=6433 qCalls=4799 qFromRazor=165 mainMoves=15691 probcutMoves=881 qMoves=1283 nullMoves=119 childCalls=16096 nullCalls=119 verifyCalls=0 excludedCalls=460 probcutCalls=658 illegalMain=375 illegalProbcut=0 illegalQ=73 prunedMain=24292 prunedQ=2399 exitRep=89 exitDraw=0 exitMdp=0 exitTt=1034 exitTb=0 exitRazor=165 exitFutility=6302 exitNull=112 exitProbcut=792 exitSmallProbcut=21 qExitRep=12 qExitDraw=0 qExitTt=854 qExitStandPat=1982
+
+Position: 6/48 (r1bq1r1k/1pp1n1pp/1p1p4/4p2Q/4PpP1/1BNP4/PPP2P1P/3R1RK1 b - g3 0 14)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 3 multipv 1 score cp 127 nodes 35 nps 35000 hashfull 0 tbhits 0 time 1 pv g7g6
+info depth 2 seldepth 3 multipv 1 score cp 135 nodes 70 nps 70000 hashfull 0 tbhits 0 time 1 pv g7g6
+info depth 3 seldepth 4 multipv 1 score cp 263 nodes 134 nps 134000 hashfull 0 tbhits 0 time 1 pv e7c6 a2a3
+info depth 4 seldepth 6 multipv 1 score cp 207 nodes 232 nps 232000 hashfull 0 tbhits 0 time 1 pv e7c6 b3d5 f4f3 d5c6 b7c6
+info depth 5 seldepth 7 multipv 1 score cp 179 nodes 472 nps 472000 hashfull 0 tbhits 0 time 1 pv c8d7 h5h4 b6b5 a2a3 d8e8
+info depth 6 seldepth 8 multipv 1 score cp 174 nodes 643 nps 643000 hashfull 0 tbhits 0 time 1 pv c8d7 d3d4 e5d4 d1d4 b6b5 c3b5
+info depth 7 seldepth 9 multipv 1 score cp 167 nodes 869 nps 869000 hashfull 0 tbhits 0 time 1 pv a8a5 h5h4 b6b5 f2f3 b5b4
+info depth 8 seldepth 10 multipv 1 score cp 152 nodes 1633 nps 816500 hashfull 0 tbhits 0 time 2 pv e7g6 f2f3 c8d7 b3c4 g6h4 c4f7 b6b5
+info depth 9 seldepth 11 multipv 1 score cp 180 nodes 2124 nps 708000 hashfull 0 tbhits 0 time 3 pv e7g6 f2f3 c8d7 g1h1 g6h4 a2a3 b6b5
+info depth 10 seldepth 14 multipv 1 score cp 166 nodes 5090 nps 462727 hashfull 1 tbhits 0 time 11 pv e7c6 f2f3 f8f6 c3b5 f6g6
+info depth 11 seldepth 18 multipv 1 score cp 162 nodes 8580 nps 536250 hashfull 2 tbhits 0 time 16 pv e7c6 f2f3 c8d7 b3f7 d8f6 f7c4 g7g6
+info depth 12 seldepth 20 multipv 1 score cp 156 nodes 38470 nps 630655 hashfull 14 tbhits 0 time 61 pv f4f3 h5h4 f8f4 h2h3 d8f8 d3d4 e7g6 h4g3 c7c6
+info depth 13 seldepth 14 multipv 1 score cp 177 nodes 39596 nps 638645 hashfull 14 tbhits 0 time 62 pv f4f3 h5h4 d8d7 h2h3 e7g6 h4g3 g6f4 g3f3 h7h5
+bestmove f4f3 ponder h5h4
+ACCT 6 nodes=39596 mainCalls=37676 rootCalls=34 horizonToQ=5504 reachedMoveLoop=13947 qCalls=11268 qFromRazor=370 mainMoves=34202 probcutMoves=2017 qMoves=3377 nullMoves=813 childCalls=35067 nullCalls=813 verifyCalls=1 excludedCalls=629 probcutCalls=1132 illegalMain=2164 illegalProbcut=16 illegalQ=676 prunedMain=59180 prunedQ=9748 exitRep=180 exitDraw=0 exitMdp=0 exitTt=1154 exitTb=0 exitRazor=370 exitFutility=14439 exitNull=636 exitProbcut=1446 exitSmallProbcut=88 qExitRep=10 qExitDraw=0 qExitTt=1167 qExitStandPat=4076
+
+Position: 7/48 (r3r1k1/2p2ppp/p1p1bn2/8/1q2P3/2NPQN2/PPP3PP/R4RK1 b - - 2 15)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 2 multipv 1 score cp -110 nodes 49 nps 49000 hashfull 0 tbhits 0 time 1 pv b4b2
+info depth 2 seldepth 3 multipv 1 score cp -74 nodes 100 nps 100000 hashfull 0 tbhits 0 time 1 pv b4b2
+info depth 3 seldepth 4 multipv 1 score cp -18 nodes 159 nps 159000 hashfull 0 tbhits 0 time 1 pv b4b2
+info depth 4 seldepth 7 multipv 1 score cp -10 nodes 823 nps 823000 hashfull 0 tbhits 0 time 1 pv b4b2 e3c5 b2c2
+info depth 5 seldepth 6 multipv 1 score cp -29 nodes 1162 nps 1162000 hashfull 0 tbhits 0 time 1 pv b4b2 e3c5 b2b6
+info depth 6 seldepth 7 multipv 1 score cp -21 nodes 1290 nps 1290000 hashfull 0 tbhits 0 time 1 pv b4b2 e3c5 b2b6
+info depth 7 seldepth 11 multipv 1 score cp -60 nodes 1969 nps 1969000 hashfull 0 tbhits 0 time 1 pv b4b2 e3d4 b2b6 h2h3 c6c5 d4f2 c5c4
+info depth 8 seldepth 14 multipv 1 score cp -37 nodes 3212 nps 1070666 hashfull 0 tbhits 0 time 3 pv b4b2 c3a4 b2c2 a4c5 c2c3
+info depth 9 seldepth 9 multipv 1 score cp -8 nodes 3804 nps 951000 hashfull 0 tbhits 0 time 4 pv b4b2 c3a4 b2c2 a4c5 c2c3 c5e6 f7e6
+info depth 10 seldepth 14 multipv 1 score cp -29 nodes 5102 nps 1020400 hashfull 1 tbhits 0 time 5 pv b4b2 c3a4 b2c2 a4c5 f6d7 c5d7 e6d7 e3d4 d7c8 a2a3 c8g4
+info depth 11 seldepth 15 multipv 1 score cp -19 nodes 8961 nps 896100 hashfull 2 tbhits 0 time 10 pv b4b2 e3c5 b2c2 a1d1 f6d7 c5c6 a8b8 f3d4 c2b2
+info depth 12 seldepth 20 multipv 1 score cp -33 nodes 52110 nps 531734 hashfull 19 tbhits 0 time 98 pv b4b2 e3c5 b2b6 c5b6 c7b6 f1b1 f6d7 a2a4 h7h6 f3d4 c6c5 d4f3 a8c8
+info depth 13 seldepth 19 multipv 1 score cp -29 nodes 64709 nps 543773 hashfull 21 tbhits 0 time 119 pv b4b2 e3c5 b2b6 c5b6 c7b6 f1b1 f6d7 a2a4 f7f5 a4a5 f5e4 c3e4 b6b5 f3d4 c6c5 d4e6 e8e6
+bestmove b4b2 ponder e3c5
+ACCT 7 nodes=64709 mainCalls=61948 rootCalls=85 horizonToQ=8607 reachedMoveLoop=20722 qCalls=18417 qFromRazor=696 mainMoves=55595 probcutMoves=3948 qMoves=5166 nullMoves=1264 childCalls=56979 nullCalls=1264 verifyCalls=8 excludedCalls=1228 probcutCalls=2384 illegalMain=1526 illegalProbcut=5 illegalQ=495 prunedMain=94728 prunedQ=12889 exitRep=250 exitDraw=0 exitMdp=0 exitTt=2675 exitTb=0 exitRazor=696 exitFutility=25129 exitNull=906 exitProbcut=2963 exitSmallProbcut=83 qExitRep=27 qExitDraw=0 qExitTt=3039 qExitStandPat=6922
+
+Position: 8/48 (r1bbk1nr/pp3p1p/2n5/1N4p1/2Np1B2/8/PPP2PPP/2KR1B1R w kq - 0 13)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 5 multipv 1 score cp 318 nodes 69 nps 69000 hashfull 0 tbhits 0 time 1 pv d1e1 g8e7 f4g5
+info depth 2 seldepth 4 multipv 1 score cp 290 nodes 122 nps 122000 hashfull 0 tbhits 0 time 1 pv d1e1 c8e6
+info depth 3 seldepth 6 multipv 1 score cp 347 nodes 202 nps 202000 hashfull 0 tbhits 0 time 1 pv f4g3 e8f8 b5d4 c6d4 d1d4
+info depth 4 seldepth 6 multipv 1 score cp 347 nodes 255 nps 255000 hashfull 0 tbhits 0 time 1 pv f4g3 e8f8 b5d4 c6d4 d1d4
+info depth 5 seldepth 6 multipv 1 score cp 347 nodes 308 nps 308000 hashfull 0 tbhits 0 time 1 pv f4g3 e8f8 b5d4 c6d4 d1d4
+info depth 6 seldepth 10 multipv 1 score cp 366 nodes 408 nps 408000 hashfull 0 tbhits 0 time 1 pv f4g3 e8f8 b5d4 c8g4 d4c6 g4d1
+info depth 7 seldepth 9 multipv 1 score cp 352 nodes 479 nps 479000 hashfull 0 tbhits 0 time 1 pv f4g3 e8f8 b5d4 c8g4 d1d2
+info depth 8 seldepth 13 multipv 1 score cp 351 nodes 625 nps 625000 hashfull 0 tbhits 0 time 1 pv f4g3 c8e6 b5d4 c6d4 d1d4 e8f8
+info depth 9 seldepth 13 multipv 1 score cp 338 nodes 823 nps 823000 hashfull 0 tbhits 0 time 1 pv f4g3 e8f8 b5d4 c8g4 d1d2 c6d4 d2d4 g8f6 c4d6
+info depth 10 seldepth 13 multipv 1 score cp 344 nodes 1035 nps 1035000 hashfull 0 tbhits 0 time 1 pv f4g3 e8f8 b5d4 c6d4 d1d4 d8e7 d4d2 h7h6 a2a3
+info depth 11 seldepth 15 multipv 1 score cp 324 nodes 1827 nps 365400 hashfull 0 tbhits 0 time 5 pv f4g3 g8h6 c4d6 e8f8 d6c8 a8c8 b5d4 c6d4 d1d4
+info depth 12 seldepth 15 multipv 1 score cp 309 nodes 3940 nps 437777 hashfull 1 tbhits 0 time 9 pv f4d6 g8e7 d6a3 c8e6 b5d4 c6d4 c4d6 e8f8 d1d4 f8g7 d6b7
+info depth 13 seldepth 17 multipv 1 score cp 289 nodes 6003 nps 500250 hashfull 1 tbhits 0 time 12 pv f4g3 g8e7 b5d4 c6d4 c4d6 e8f8 d6c8 a8c8 d1d4 e7f5 d4d7 f5g3 f2g3
+bestmove f4g3 ponder g8e7
+ACCT 8 nodes=6003 mainCalls=5209 rootCalls=14 horizonToQ=966 reachedMoveLoop=2048 qCalls=2243 qFromRazor=72 mainMoves=4798 probcutMoves=181 qMoves=1024 nullMoves=55 childCalls=4981 nullCalls=55 verifyCalls=0 excludedCalls=66 probcutCalls=93 illegalMain=146 illegalProbcut=5 illegalQ=91 prunedMain=7279 prunedQ=1480 exitRep=21 exitDraw=0 exitMdp=0 exitTt=139 exitTb=0 exitRazor=72 exitFutility=1790 exitNull=35 exitProbcut=138 exitSmallProbcut=22 qExitRep=1 qExitDraw=0 qExitTt=242 qExitStandPat=702
+
+Position: 9/48 (r1bq1rk1/ppp1nppp/4n3/3p3Q/3P4/1BP1B3/PP1N2PP/R4RK1 w - - 1 16)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 2 multipv 1 score cp 19 nodes 59 nps 29500 hashfull 0 tbhits 0 time 2 pv b3c2
+info depth 2 seldepth 3 multipv 1 score cp 52 nodes 112 nps 56000 hashfull 0 tbhits 0 time 2 pv b3c2
+info depth 3 seldepth 4 multipv 1 score cp 134 nodes 171 nps 85500 hashfull 0 tbhits 0 time 2 pv b3c2
+info depth 4 seldepth 5 multipv 1 score cp 142 nodes 399 nps 199500 hashfull 0 tbhits 0 time 2 pv b3c2 h7h6 a2a3
+info depth 5 seldepth 7 multipv 1 score cp 98 nodes 684 nps 342000 hashfull 0 tbhits 0 time 2 pv a1e1 a7a5 b3c2 e7g6
+info depth 6 seldepth 7 multipv 1 score cp 85 nodes 1466 nps 488666 hashfull 0 tbhits 0 time 3 pv b3c2 e7g6 d2f3 c7c6 a1e1
+info depth 7 seldepth 8 multipv 1 score cp 90 nodes 1564 nps 521333 hashfull 0 tbhits 0 time 3 pv b3c2 e7g6 d2f3 c7c6 a1e1
+info depth 8 seldepth 9 multipv 1 score cp 116 nodes 1678 nps 559333 hashfull 0 tbhits 0 time 3 pv b3c2 e7g6 d2f3 c7c6
+info depth 9 seldepth 12 multipv 1 score cp 58 nodes 5311 nps 442583 hashfull 1 tbhits 0 time 12 pv a1e1 a7a5 b3c2 g7g6 h5h6 f7f6
+info depth 10 seldepth 16 multipv 1 score cp 85 nodes 16177 nps 425710 hashfull 3 tbhits 0 time 38 pv a1e1 f7f5 d2f3 d8e8 h5h3
+info depth 11 seldepth 20 multipv 1 score cp 76 nodes 24803 nps 420389 hashfull 6 tbhits 0 time 59 pv a1e1 a7a5 b3c2 g7g6 h5h6 f7f6 h6h4 f8f7 e3h6 e6g7 g2g4 a8a6 c2d3 a6d6
+info depth 12 seldepth 18 multipv 1 score cp 88 nodes 41687 nps 463188 hashfull 11 tbhits 0 time 90 pv a1e1 a7a5 b3c2 g7g6 h5h6 f7f6 h6h4 e6g7 f1f6 e7f5 f6f8 d8f8 c2f5 g7f5 h4g5 a5a4
+info depth 13 seldepth 33 multipv 1 score cp 69 nodes 95130 nps 566250 hashfull 34 tbhits 0 time 168 pv a1e1 a7a5 b3c2 f7f5 c2d3 d8e8 h5e8 f8e8 d2f3 e6f8 e3d2 c8e6
+bestmove a1e1 ponder a7a5
+ACCT 9 nodes=95130 mainCalls=86207 rootCalls=58 horizonToQ=12675 reachedMoveLoop=30828 qCalls=31867 qFromRazor=1217 mainMoves=77155 probcutMoves=4649 qMoves=13326 nullMoves=2335 childCalls=78994 nullCalls=2335 verifyCalls=0 excludedCalls=2015 probcutCalls=2805 illegalMain=2746 illegalProbcut=10 illegalQ=2006 prunedMain=141052 prunedQ=28427 exitRep=258 exitDraw=0 exitMdp=0 exitTt=3195 exitTb=0 exitRazor=1217 exitFutility=32496 exitNull=1774 exitProbcut=3764 exitSmallProbcut=146 qExitRep=12 qExitDraw=0 qExitTt=4202 qExitStandPat=8866
+
+Position: 10/48 (4r1k1/r1q2ppp/ppp2n2/4P3/5Rb1/1N1BQ3/PPP3PP/R5K1 w - - 1 17)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 5 multipv 1 score cp 57 nodes 73 nps 73000 hashfull 0 tbhits 0 time 1 pv f4f6 g7f6
+info depth 2 seldepth 4 multipv 1 score cp 76 nodes 140 nps 140000 hashfull 0 tbhits 0 time 1 pv a1e1
+info depth 3 seldepth 4 multipv 1 score cp 117 nodes 202 nps 202000 hashfull 0 tbhits 0 time 1 pv a1e1
+info depth 4 seldepth 7 multipv 1 score cp 184 nodes 582 nps 582000 hashfull 0 tbhits 0 time 1 pv f4f6 g7f6
+info depth 5 seldepth 7 multipv 1 score cp 238 nodes 673 nps 673000 hashfull 0 tbhits 0 time 1 pv f4f6 g7f6
+info depth 6 seldepth 8 multipv 1 score cp 285 nodes 772 nps 772000 hashfull 0 tbhits 0 time 1 pv f4f6 g7f6 e3g3 c7e5 g3g4 g8f8
+info depth 7 seldepth 9 multipv 1 score cp 306 nodes 907 nps 907000 hashfull 0 tbhits 0 time 1 pv f4f6 g7f6 e3g3 c7e5 g3g4 g8f8
+info depth 8 seldepth 12 multipv 1 score cp 242 nodes 1555 nps 777500 hashfull 0 tbhits 0 time 2 pv f4f6 g7f6 e3h6 c7e5 d3h7 g8h8 h7f5 h8g8 f5g4
+info depth 9 seldepth 11 multipv 1 score cp 286 nodes 1703 nps 851500 hashfull 0 tbhits 0 time 2 pv f4f6 g7f6 e3h6 c7e5 d3h7 g8h8 h7f5 h8g8 f5g4 e5b2
+info depth 10 seldepth 18 multipv 1 score cp 153 nodes 3849 nps 769800 hashfull 0 tbhits 0 time 5 pv f4f6 g7f6 e3h6 f6f5 h2h3 e8e6 h6h4 c7e5 h3g4 e5e3 h4f2 f5g4 f2e3 e6e3 b3d4 g4g3
+info depth 11 seldepth 29 multipv 1 score cp 159 nodes 9654 nps 689571 hashfull 2 tbhits 0 time 14 pv f4f6 g7f6 e3h6 f6f5 h2h3 e8e6 h6h4 c7e5 h3g4 e5e3 h4f2 f5g4 b3d4 e3f2 g1f2 e6f6 f2g3 a7d7 d4e2 d7e7 g3g4 h7h5 g4h3 f6f2
+info depth 12 seldepth 32 multipv 1 score cp 148 nodes 23672 nps 563619 hashfull 6 tbhits 0 time 42 pv f4f6 g7f6 e3h6 f6f5 h2h3 e8e6 h6h4 c7e5 h3g4 e5e3 h4f2 f5g4 b3d4 e3f2 g1f2 e6f6 f2g3 c6c5 d4e2 b6b5 e2f4 c5c4 d3e4 a7d7 f4h5
+info depth 13 seldepth 27 multipv 1 score cp 145 nodes 27731 nps 533288 hashfull 7 tbhits 0 time 52 pv f4f6 g7f6 e3h6 f6f5 h2h3 e8e6 h6h4 c7e5 h3g4 e5e3 h4f2 f5g4 b3d4 e3f2 g1f2 e6f6 f2g3 c6c5 d4e2 b6b5 a1h1 h7h6 e2f4 c5c4 d3e4
+bestmove f4f6 ponder g7f6
+ACCT 10 nodes=27731 mainCalls=26608 rootCalls=51 horizonToQ=3994 reachedMoveLoop=9117 qCalls=8351 qFromRazor=355 mainMoves=23729 probcutMoves=1454 qMoves=2548 nullMoves=806 childCalls=24268 nullCalls=806 verifyCalls=0 excludedCalls=574 probcutCalls=909 illegalMain=3261 illegalProbcut=20 illegalQ=700 prunedMain=37901 prunedQ=4941 exitRep=106 exitDraw=0 exitMdp=0 exitTt=1252 exitTb=0 exitRazor=355 exitFutility=10168 exitNull=517 exitProbcut=1099 exitSmallProbcut=234 qExitRep=19 qExitDraw=0 qExitTt=1430 qExitStandPat=2488
+
+Position: 11/48 (2rqkb1r/ppp2p2/2npb1p1/1N1Nn2p/2P1PP2/8/PP2B1PP/R1BQK2R b KQ - 0 11)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 5 multipv 1 score cp -124 nodes 43 nps 43000 hashfull 0 tbhits 0 time 1 pv d8h4 e1f1
+info depth 2 seldepth 6 multipv 1 score cp -110 nodes 205 nps 205000 hashfull 0 tbhits 0 time 1 pv e5d7
+info depth 3 seldepth 6 multipv 1 score cp -71 nodes 259 nps 259000 hashfull 0 tbhits 0 time 1 pv e5d7
+info depth 4 seldepth 6 multipv 1 score cp -79 nodes 379 nps 379000 hashfull 0 tbhits 0 time 1 pv e5d7 d1c2 f8g7
+info depth 5 seldepth 6 multipv 1 score cp -61 nodes 546 nps 546000 hashfull 0 tbhits 0 time 1 pv e5d7
+info depth 6 seldepth 8 multipv 1 score cp -150 nodes 1440 nps 720000 hashfull 0 tbhits 0 time 2 pv e5g4 e1g1 f8g7 f4f5 e6d5 c4d5
+info depth 7 seldepth 10 multipv 1 score cp -147 nodes 2097 nps 699000 hashfull 0 tbhits 0 time 3 pv e5g4 e1g1 a7a6 b5c3
+info depth 8 seldepth 10 multipv 1 score cp -83 nodes 2560 nps 853333 hashfull 0 tbhits 0 time 3 pv e5g4 e1g1 a7a6 b5c3 d8h4
+info depth 9 seldepth 13 multipv 1 score cp -155 nodes 12054 nps 634421 hashfull 4 tbhits 0 time 19 pv e5g4 e1g1 f8g7 f4f5 e6d5 e4d5 c6e5 f5g6 f7g6 h2h3
+info depth 10 seldepth 18 multipv 1 score cp -143 nodes 18515 nps 597258 hashfull 6 tbhits 0 time 31 pv e5d7 e1g1 a7a6 b5c3 f8g7 c1e3 f7f5 e4f5 e6f5
+info depth 11 seldepth 21 multipv 1 score cp -156 nodes 26526 nps 589466 hashfull 9 tbhits 0 time 45 pv e5g4 e1g1 f8g7 f4f5 d8h4 c1f4 e6d5 f5g6
+info depth 12 seldepth 23 multipv 1 score cp -138 nodes 42472 nps 606742 hashfull 13 tbhits 0 time 70 pv e5g4 e1g1 a7a6 b5d4 f8g7 d4f3 e6d7 h2h3 g4f6 f4f5 f6d5 e4d5 c6e5 f5g6 f7g6 f3e5 g7e5
+info depth 13 seldepth 19 multipv 1 score cp -138 nodes 48302 nps 619256 hashfull 14 tbhits 0 time 78 pv e5g4 e1g1 a7a6 b5d4 f8g7 d4f3 c6e7 d5e7 d8e7 h2h3 c7c5 h3g4 h5g4 f3g5
+bestmove e5g4 ponder e1g1
+ACCT 11 nodes=48302 mainCalls=40293 rootCalls=53 horizonToQ=7108 reachedMoveLoop=14838 qCalls=19370 qFromRazor=469 mainMoves=36509 probcutMoves=2173 qMoves=9620 nullMoves=916 childCalls=37366 nullCalls=916 verifyCalls=0 excludedCalls=850 probcutCalls=1108 illegalMain=3286 illegalProbcut=27 illegalQ=2084 prunedMain=56211 prunedQ=18039 exitRep=33 exitDraw=0 exitMdp=0 exitTt=1557 exitTb=0 exitRazor=469 exitFutility=14384 exitNull=579 exitProbcut=1325 exitSmallProbcut=287 qExitRep=10 qExitDraw=0 qExitTt=2450 qExitStandPat=6197
+
+Position: 12/48 (r1bq1r1k/b1p1npp1/p2p3p/1p6/3PP3/1B2NN2/PP3PPP/R2Q1RK1 w - - 1 16)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 3 multipv 1 score cp -1 nodes 37 nps 37000 hashfull 0 tbhits 0 time 1 pv f1e1
+info depth 2 seldepth 3 multipv 1 score cp 19 nodes 75 nps 75000 hashfull 0 tbhits 0 time 1 pv f1e1
+info depth 3 seldepth 4 multipv 1 score cp 106 nodes 119 nps 119000 hashfull 0 tbhits 0 time 1 pv f1e1
+info depth 4 seldepth 7 multipv 1 score cp 26 nodes 450 nps 450000 hashfull 0 tbhits 0 time 1 pv a2a3 c7c5 d4c5 a7c5
+info depth 5 seldepth 6 multipv 1 score cp 28 nodes 530 nps 530000 hashfull 0 tbhits 0 time 1 pv a2a4 b5a4
+info depth 6 seldepth 7 multipv 1 score cp 26 nodes 1464 nps 732000 hashfull 0 tbhits 0 time 2 pv b3c2 c7c5 a2a4 c5d4 f3d4
+info depth 7 seldepth 9 multipv 1 score cp 24 nodes 1663 nps 831500 hashfull 0 tbhits 0 time 2 pv d1d2 c7c5 a2a4
+info depth 8 seldepth 11 multipv 1 score cp 19 nodes 5199 nps 742714 hashfull 3 tbhits 0 time 7 pv a2a4 a8b8 a4b5 b8b5 b3c2 b5b2 d1d2 e7g6
+info depth 9 seldepth 14 multipv 1 score cp 18 nodes 8254 nps 750363 hashfull 4 tbhits 0 time 11 pv d1d2 c7c5 d4c5 a7c5 e4e5 e7g6 e5d6 d8d6 d2d6 c5d6
+info depth 10 seldepth 13 multipv 1 score cp 22 nodes 9249 nps 770750 hashfull 5 tbhits 0 time 12 pv a2a4 b5a4 a1a4 a8b8 b3c4 b8b2 c4a6
+info depth 11 seldepth 17 multipv 1 score cp 17 nodes 17238 nps 783545 hashfull 6 tbhits 0 time 22 pv a1c1 e7g6 d1d2 c7c5 d4c5 a7c5 e4e5 c8b7 e5d6 c5d6
+info depth 12 seldepth 16 multipv 1 score cp 14 nodes 24056 nps 751750 hashfull 10 tbhits 0 time 32 pv f1e1 a8b8 d1d2 e7g6 e3f5 d8f6 f5g3 g6h4 f3h4 f6h4
+info depth 13 seldepth 17 multipv 1 score cp 17 nodes 33410 nps 742444 hashfull 12 tbhits 0 time 45 pv a2a4 b5a4 a1a4 a8b8 b3c4 f7f5 e4f5 e7f5 e3f5 c8f5 a4a6 a7b6 a6a3
+bestmove a2a4 ponder b5a4
+ACCT 12 nodes=33410 mainCalls=31126 rootCalls=57 horizonToQ=4230 reachedMoveLoop=11424 qCalls=9386 qFromRazor=270 mainMoves=28524 probcutMoves=1512 qMoves=3374 nullMoves=220 childCalls=29243 nullCalls=220 verifyCalls=0 excludedCalls=799 probcutCalls=807 illegalMain=112 illegalProbcut=0 illegalQ=53 prunedMain=43974 prunedQ=5048 exitRep=42 exitDraw=0 exitMdp=0 exitTt=1716 exitTb=0 exitRazor=270 exitFutility=12207 exitNull=164 exitProbcut=1073 exitSmallProbcut=14 qExitRep=0 qExitDraw=0 qExitTt=1029 qExitStandPat=4069
+
+Position: 13/48 (3r1rk1/p5pp/bpp1pp2/8/q1PP1P2/b3P3/P2NQRPP/1R2B1K1 b - - 6 22)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 7 multipv 1 score cp 145 nodes 68 nps 68000 hashfull 0 tbhits 0 time 1 pv c6c5
+info depth 2 seldepth 4 multipv 1 score cp 178 nodes 112 nps 112000 hashfull 0 tbhits 0 time 1 pv c6c5
+info depth 3 seldepth 5 multipv 1 score cp 208 nodes 161 nps 161000 hashfull 0 tbhits 0 time 1 pv c6c5
+info depth 4 seldepth 5 multipv 1 score cp 265 nodes 228 nps 228000 hashfull 0 tbhits 0 time 1 pv c6c5
+info depth 5 seldepth 6 multipv 1 score cp 284 nodes 327 nps 327000 hashfull 0 tbhits 0 time 1 pv c6c5 g2g3 a6b7
+info depth 6 seldepth 7 multipv 1 score cp 272 nodes 393 nps 393000 hashfull 0 tbhits 0 time 1 pv c6c5 g2g3 a6b7 e2d3 c5d4 e3d4
+info depth 7 seldepth 10 multipv 1 score cp 196 nodes 669 nps 669000 hashfull 0 tbhits 0 time 1 pv c6c5 b1b3 c5d4 e3d4 d8d4 e2e6 g8h8
+info depth 8 seldepth 13 multipv 1 score cp 221 nodes 1235 nps 617500 hashfull 0 tbhits 0 time 2 pv c6c5 b1b3 c5d4 e3d4 d8d4 e2e6 g8h8
+info depth 9 seldepth 17 multipv 1 score cp 221 nodes 1722 nps 574000 hashfull 0 tbhits 0 time 3 pv c6c5 e2d3 c5d4 e3d4 d8d7 b1b3 a3e7
+info depth 10 seldepth 17 multipv 1 score cp 201 nodes 4288 nps 714666 hashfull 1 tbhits 0 time 6 pv c6c5 e2d3 c5d4 e3d4 a3c5 d3b3 a4b3 d2b3 c5d6 b3d2 h7h5 g2g3 f8e8 b1b3
+info depth 11 seldepth 19 multipv 1 score cp 215 nodes 7631 nps 693727 hashfull 3 tbhits 0 time 11 pv c6c5 e2d3 c5d4 e3d4 a3c5 d3b3 a4b3 d2b3 d8d4 b3d4 c5d4 b1c1 f8d8 e1b4
+info depth 12 seldepth 19 multipv 1 score cp 217 nodes 11519 nps 719937 hashfull 4 tbhits 0 time 16 pv c6c5 b1b3 a3b4 h2h3 b4d2 e2d2 a6c4 b3c3 c5d4 e3d4
+info depth 13 seldepth 17 multipv 1 score cp 222 nodes 13901 nps 695050 hashfull 6 tbhits 0 time 20 pv c6c5 b1b3 a3b4 h2h3 b4d2 e2d2 c5d4 e3d4 a4c4 b3c3 c4d5 c3c7
+bestmove c6c5 ponder b1b3
+ACCT 13 nodes=13901 mainCalls=12284 rootCalls=33 horizonToQ=1770 reachedMoveLoop=4244 qCalls=4923 qFromRazor=169 mainMoves=10917 probcutMoves=929 qMoves=2055 nullMoves=278 childCalls=11237 nullCalls=278 verifyCalls=0 excludedCalls=238 probcutCalls=498 illegalMain=452 illegalProbcut=3 illegalQ=142 prunedMain=20214 prunedQ=4188 exitRep=45 exitDraw=0 exitMdp=0 exitTt=466 exitTb=0 exitRazor=169 exitFutility=4759 exitNull=194 exitProbcut=637 exitSmallProbcut=8 qExitRep=3 qExitDraw=0 qExitTt=667 qExitStandPat=1428
+
+Position: 14/48 (r1q2rk1/2p1bppp/2Pp4/p6b/Q1PNp3/4B3/PP1R1PPP/2K4R w - - 2 18)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 2 multipv 1 score cp 7 nodes 39 nps 39000 hashfull 0 tbhits 0 time 1 pv d4b5
+info depth 2 seldepth 3 multipv 1 score cp 42 nodes 81 nps 81000 hashfull 0 tbhits 0 time 1 pv d4b5
+info depth 3 seldepth 4 multipv 1 score cp 58 nodes 238 nps 238000 hashfull 0 tbhits 0 time 1 pv h1e1
+info depth 4 seldepth 6 multipv 1 score cp 33 nodes 547 nps 547000 hashfull 0 tbhits 0 time 1 pv h1e1 f7f5 d4b5 a8a6
+info depth 5 seldepth 8 multipv 1 score cp 19 nodes 1715 nps 571666 hashfull 0 tbhits 0 time 3 pv d4b5 f7f5 b5c3
+info depth 6 seldepth 9 multipv 1 score cp -8 nodes 2406 nps 802000 hashfull 0 tbhits 0 time 3 pv d4b5 f7f5 b5c3 f5f4 c3d5
+info depth 7 seldepth 15 multipv 1 score cp -5 nodes 2493 nps 831000 hashfull 0 tbhits 0 time 3 pv d4b5 f7f5 b5c3 f5f4 c3d5
+info depth 8 seldepth 15 multipv 1 score cp 1 nodes 2616 nps 872000 hashfull 0 tbhits 0 time 3 pv d4b5 f7f5 b5c3 f5f4 c3d5
+info depth 9 seldepth 9 multipv 1 score cp 43 nodes 2899 nps 724750 hashfull 0 tbhits 0 time 4 pv d4b5 f7f5 b5c3 h7h6
+info depth 10 seldepth 12 multipv 1 score cp -6 nodes 15293 nps 449794 hashfull 4 tbhits 0 time 34 pv a4b5 f7f5 h2h3 h5g6 b5d5 g6f7 d4f5 e7f6 d5e4 f8e8 e4c2
+info depth 11 seldepth 23 multipv 1 score cp -54 nodes 65862 nps 442026 hashfull 18 tbhits 0 time 149 pv d4b5 f7f5 g2g3 h5e8 b5c3 a8a6 c3d5 e7f6 c4c5 e8c6 a4c4 c6d5 c4d5 g8h8 c5d6 a6d6 d5a5 d6c6
+info depth 12 seldepth 23 multipv 1 score cp -48 nodes 118771 nps 463949 hashfull 40 tbhits 0 time 256 pv a4b5 f7f5 d2c2 a5a4 b5d5 g8h8 d5e6 c8d8 d4f5 e7g5 c1b1 a4a3 b2b3 g5e3 f5e3
+info depth 13 seldepth 22 multipv 1 score cp -54 nodes 133699 nps 475797 hashfull 46 tbhits 0 time 281 pv a4b5 f7f5 d2c2 g8h8 b5d5 f8f6 d4b5 h5f7 d5d4 h7h6 b5a7
+bestmove a4b5 ponder f7f5
+ACCT 14 nodes=133699 mainCalls=124376 rootCalls=93 horizonToQ=18737 reachedMoveLoop=46003 qCalls=42806 qFromRazor=1239 mainMoves=110869 probcutMoves=6517 qMoves=16313 nullMoves=2930 childCalls=113232 nullCalls=2930 verifyCalls=2 excludedCalls=3959 probcutCalls=4160 illegalMain=4820 illegalProbcut=18 illegalQ=1907 prunedMain=181101 prunedQ=33761 exitRep=192 exitDraw=0 exitMdp=0 exitTt=6670 exitTb=0 exitRazor=1239 exitFutility=44261 exitNull=2063 exitProbcut=5211 exitSmallProbcut=459 qExitRep=31 qExitDraw=0 qExitTt=6321 qExitStandPat=13899
+
+Position: 15/48 (4k2r/1pb2ppp/1p2p3/1R1p4/3P4/2r1PN2/P4PPP/1R4K1 b - - 3 22)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 5 multipv 1 score cp 44 nodes 37 nps 37000 hashfull 0 tbhits 0 time 1 pv e8d7
+info depth 2 seldepth 3 multipv 1 score cp 58 nodes 72 nps 72000 hashfull 0 tbhits 0 time 1 pv e8d7
+info depth 3 seldepth 5 multipv 1 score cp 69 nodes 130 nps 130000 hashfull 0 tbhits 0 time 1 pv c3a3
+info depth 4 seldepth 5 multipv 1 score cp 78 nodes 171 nps 171000 hashfull 0 tbhits 0 time 1 pv c3a3
+info depth 5 seldepth 5 multipv 1 score cp 99 nodes 222 nps 222000 hashfull 0 tbhits 0 time 1 pv c3a3
+info depth 6 seldepth 9 multipv 1 score cp 131 nodes 321 nps 321000 hashfull 0 tbhits 0 time 1 pv c3a3 b1c1
+info depth 7 seldepth 9 multipv 1 score cp 184 nodes 1102 nps 551000 hashfull 0 tbhits 0 time 2 pv e8e7 a2a4 h8a8
+info depth 8 seldepth 12 multipv 1 score cp 146 nodes 2322 nps 580500 hashfull 0 tbhits 0 time 4 pv e8d7 a2a4 h8a8
+info depth 9 seldepth 11 multipv 1 score cp 139 nodes 3274 nps 409250 hashfull 0 tbhits 0 time 8 pv e8e7 b5b3 c3b3 a2b3 h8a8 g2g3 a8a3 g1g2
+info depth 10 seldepth 13 multipv 1 score cp 149 nodes 7244 nps 517428 hashfull 3 tbhits 0 time 14 pv e8d7 g1f1 h8a8 b5b2 c3a3
+info depth 11 seldepth 17 multipv 1 score cp 165 nodes 14478 nps 452437 hashfull 7 tbhits 0 time 32 pv e8d7 b5b2 h8a8 g2g3 f7f6 g1g2 c3a3 b1a1 h7h6
+info depth 12 seldepth 20 multipv 1 score cp 154 nodes 24230 nps 465961 hashfull 10 tbhits 0 time 52 pv e8d7 g2g4 h8a8 b5b2 c3a3 b1a1 a8a5 g1g2 b6b5 h2h4
+info depth 13 seldepth 18 multipv 1 score cp 150 nodes 25046 nps 472566 hashfull 10 tbhits 0 time 53 pv e8d7 g2g4 h8a8 b5b2 f7f6 g1g2 c3a3 b1a1 a8a5 h2h4 b6b5 a1b1
+bestmove e8d7 ponder g2g4
+ACCT 15 nodes=25046 mainCalls=23148 rootCalls=45 horizonToQ=3851 reachedMoveLoop=9372 qCalls=7983 qFromRazor=269 mainMoves=21183 probcutMoves=1017 qMoves=2846 nullMoves=286 childCalls=21628 nullCalls=286 verifyCalls=0 excludedCalls=553 probcutCalls=636 illegalMain=572 illegalProbcut=0 illegalQ=150 prunedMain=31407 prunedQ=4860 exitRep=98 exitDraw=0 exitMdp=0 exitTt=1338 exitTb=0 exitRazor=269 exitFutility=7048 exitNull=256 exitProbcut=916 exitSmallProbcut=138 qExitRep=21 qExitDraw=0 qExitTt=1124 qExitStandPat=2377
+
+Position: 16/48 (3q2k1/pb3p1p/4pbp1/2r5/PpN2N2/1P2P2P/5PP1/Q2R2K1 b - - 4 26)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 5 multipv 1 score cp 123 nodes 70 nps 70000 hashfull 0 tbhits 0 time 1 pv d8e7
+info depth 2 seldepth 3 multipv 1 score cp 131 nodes 127 nps 127000 hashfull 0 tbhits 0 time 1 pv d8e7
+info depth 3 seldepth 4 multipv 1 score cp 142 nodes 266 nps 266000 hashfull 0 tbhits 0 time 1 pv c5d5
+info depth 4 seldepth 7 multipv 1 score cp 167 nodes 352 nps 352000 hashfull 0 tbhits 0 time 1 pv c5d5 f4d5 f6a1
+info depth 5 seldepth 5 multipv 1 score cp 181 nodes 443 nps 443000 hashfull 0 tbhits 0 time 1 pv c5d5 f4d5 f6a1
+info depth 6 seldepth 8 multipv 1 score cp 202 nodes 660 nps 660000 hashfull 0 tbhits 0 time 1 pv c5d5 d1d5 e6d5
+info depth 7 seldepth 8 multipv 1 score cp 242 nodes 842 nps 842000 hashfull 0 tbhits 0 time 1 pv c5d5 d1d5 e6d5 c4e5 d8c7
+info depth 8 seldepth 14 multipv 1 score cp 149 nodes 1747 nps 873500 hashfull 0 tbhits 0 time 2 pv c5d5 d1d5 e6d5 c4e5 d8c7 f4d3 c7c3 a1c3 b4c3 f2f3 c3c2
+info depth 9 seldepth 14 multipv 1 score cp 116 nodes 4101 nps 1025250 hashfull 0 tbhits 0 time 4 pv c5d5 d1d5 e6d5 c4e5 d8d6 f4d3 b7a6 a1d4
+info depth 10 seldepth 13 multipv 1 score cp 314 nodes 4583 nps 1145750 hashfull 0 tbhits 0 time 4 pv c5d5 f4d5 f6a1
+info depth 11 seldepth 19 multipv 1 score cp 236 nodes 7126 nps 593833 hashfull 0 tbhits 0 time 12 pv c5d5 d1d5 e6d5 c4b2 d8c7 a1b1 d5d4 b2c4 d4e3 f2e3 a7a5 f4e2 b7a6 g2g3 h7h6
+info depth 12 seldepth 25 multipv 1 score cp 214 nodes 20388 nps 463363 hashfull 5 tbhits 0 time 44 pv c5d5 d1d5 e6d5 c4b2 d8c8 a1b1 a7a5 b2d3 d5d4 e3d4 f6d4
+info depth 13 seldepth 23 multipv 1 score cp 195 nodes 24668 nps 483686 hashfull 6 tbhits 0 time 51 pv c5d5 d1d5 e6d5 c4b2 d8c7 a1b1 c7c3 b2d3 d5d4 b1e1 g8f8 e3d4 f6d4 e1c3 b4c3 f4e2 d4g7 d3c5 b7d5 c5d7 f8e8
+bestmove c5d5 ponder d1d5
+ACCT 16 nodes=24668 mainCalls=23673 rootCalls=50 horizonToQ=3203 reachedMoveLoop=7966 qCalls=7163 qFromRazor=143 mainMoves=20851 probcutMoves=1584 qMoves=2233 nullMoves=674 childCalls=21433 nullCalls=674 verifyCalls=0 excludedCalls=540 probcutCalls=976 illegalMain=1238 illegalProbcut=1 illegalQ=578 prunedMain=36143 prunedQ=3650 exitRep=103 exitDraw=0 exitMdp=0 exitTt=1114 exitTb=0 exitRazor=143 exitFutility=9422 exitNull=495 exitProbcut=1227 exitSmallProbcut=74 qExitRep=16 qExitDraw=0 qExitTt=1397 qExitStandPat=2176
+
+Position: 17/48 (6k1/6p1/6Pp/ppp5/3pn2P/1P3K2/1PP2P2/3N4 b - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 4 multipv 1 score cp 74 nodes 21 nps 21000 hashfull 0 tbhits 0 time 1 pv e4d2 f3g2
+info depth 2 seldepth 3 multipv 1 score cp 31 nodes 169 nps 169000 hashfull 0 tbhits 0 time 1 pv e4d2 f3e2
+info depth 3 seldepth 6 multipv 1 score cp 10 nodes 322 nps 322000 hashfull 0 tbhits 0 time 1 pv e4d6 f3e2 a5a4 b3a4 b5a4
+info depth 4 seldepth 6 multipv 1 score cp 44 nodes 351 nps 351000 hashfull 0 tbhits 0 time 1 pv e4d6
+info depth 5 seldepth 9 multipv 1 score cp 41 nodes 650 nps 650000 hashfull 0 tbhits 0 time 1 pv e4d2 f3e2 d2e4
+info depth 6 seldepth 7 multipv 1 score cp 28 nodes 812 nps 812000 hashfull 0 tbhits 0 time 1 pv d4d3 c2d3 e4d2 f3f4 d2b3
+info depth 7 seldepth 8 multipv 1 score cp 16 nodes 853 nps 853000 hashfull 0 tbhits 0 time 1 pv d4d3 c2d3 e4d2 f3f4 d2b3 d1e3 a5a4
+info depth 8 seldepth 11 multipv 1 score cp 16 nodes 1920 nps 640000 hashfull 0 tbhits 0 time 3 pv e4f6 f3f4 g8f8 f4e5 f8e7
+info depth 9 seldepth 22 multipv 1 score cp 16 nodes 4144 nps 518000 hashfull 0 tbhits 0 time 8 pv e4d2 f3e2 d2e4 e2f3 e4f6 f3f4 g8f8 f4e5 f8e7 f2f3 f6d7 e5d5 e7f6 d5d6 d7e5 d6c5
+info depth 10 seldepth 22 multipv 1 score cp 13 nodes 11013 nps 550650 hashfull 2 tbhits 0 time 20 pv e4f6 f3f4 g8f8 f4e5 f8e7 f2f3 f6d7 e5d5 e7f6 h4h5 f6g5 d5d6 d7f6 d6c5 f6h5
+info depth 11 seldepth 24 multipv 1 score cp 8 nodes 11875 nps 565476 hashfull 2 tbhits 0 time 21 pv e4f6 f3f4 g8f8 f4e5 f8e7 f2f3 f6d7 e5d5 e7f6 h4h5 f6g5 d5d6 d7f6 d6c5 g5h5 c5d4 h5g5 c2c4 b5c4 b3c4
+info depth 12 seldepth 26 multipv 1 score cp 8 nodes 15890 nps 588518 hashfull 4 tbhits 0 time 27 pv e4f6 f3f4 g8f8 f4e5 f8e7 f2f3 f6d7 e5d5 e7f6 h4h5 f6g5 d5d6 d7f6 d6c5 f6h5 c5d4 h5f4 c2c4 b5c4 b3c4 f4g6
+info depth 13 seldepth 29 multipv 1 score cp 12 nodes 16726 nps 597357 hashfull 4 tbhits 0 time 28 pv e4f6 f3f4 g8f8 f4e5 f8e7 f2f3 f6d7 e5d5 e7f6 h4h5 f6g5 d5d6 d7f6 d6c5 f6h5 c5d4 h5f4 c2c4 b5c4 b3c4 f4g6 d4e4 h6h5 c4c5 g6e7 d1f2
+bestmove e4f6 ponder f3f4
+ACCT 17 nodes=16726 mainCalls=16269 rootCalls=58 horizonToQ=2499 reachedMoveLoop=6125 qCalls=4485 qFromRazor=104 mainMoves=14844 probcutMoves=660 qMoves=1222 nullMoves=188 childCalls=15159 nullCalls=188 verifyCalls=0 excludedCalls=441 probcutCalls=423 illegalMain=5582 illegalProbcut=164 illegalQ=549 prunedMain=10732 prunedQ=666 exitRep=167 exitDraw=0 exitMdp=0 exitTt=1008 exitTb=0 exitRazor=104 exitFutility=5715 exitNull=137 exitProbcut=514 exitSmallProbcut=107 qExitRep=24 qExitDraw=0 qExitTt=754 qExitStandPat=1610
+
+Position: 18/48 (3b4/5kp1/1p1p1p1p/pP1PpP1P/P1P1P3/3KN3/8/8 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 3 multipv 1 score cp 86 nodes 12 nps 12000 hashfull 0 tbhits 0 time 1 pv c4c5 d6c5
+info depth 2 seldepth 3 multipv 1 score cp 86 nodes 24 nps 24000 hashfull 0 tbhits 0 time 1 pv c4c5 d6c5
+info depth 3 seldepth 4 multipv 1 score cp 120 nodes 46 nps 46000 hashfull 0 tbhits 0 time 1 pv c4c5 d6c5
+info depth 4 seldepth 6 multipv 1 score cp 144 nodes 80 nps 80000 hashfull 0 tbhits 0 time 1 pv c4c5 d6c5
+info depth 5 seldepth 6 multipv 1 score cp 159 nodes 128 nps 128000 hashfull 0 tbhits 0 time 1 pv c4c5 d6c5 d5d6
+info depth 6 seldepth 7 multipv 1 score cp 211 nodes 210 nps 210000 hashfull 0 tbhits 0 time 1 pv c4c5 b6c5 e3c4
+info depth 7 seldepth 8 multipv 1 score cp 158 nodes 297 nps 297000 hashfull 0 tbhits 0 time 1 pv c4c5 d6c5 d5d6 f7g8 e3d5 g8f7 d6d7
+info depth 8 seldepth 13 multipv 1 score cp 68 nodes 968 nps 968000 hashfull 1 tbhits 0 time 1 pv c4c5 d6c5 d5d6 f7e8 d3c4 e8d7 c4d5 d7e8 e3f1 e8d7
+info depth 9 seldepth 14 multipv 1 score cp 213 nodes 1195 nps 597500 hashfull 1 tbhits 0 time 2 pv c4c5 b6c5 e3c4
+info depth 10 seldepth 16 multipv 1 score cp 240 nodes 3041 nps 760250 hashfull 1 tbhits 0 time 4 pv c4c5 f7e7 c5b6
+info depth 11 seldepth 14 multipv 1 score cp 319 nodes 8459 nps 845900 hashfull 2 tbhits 0 time 10 pv c4c5 b6c5 e3c4 f7e7 b5b6 e7d7 b6b7 d8c7 c4a5 c7b8 a5c4
+info depth 12 seldepth 13 multipv 1 score cp 285 nodes 8962 nps 896200 hashfull 2 tbhits 0 time 10 pv c4c5 b6c5 e3c4 f7e7 b5b6 e7d7 b6b7 d8c7 c4a5 c7b8 a5b3 d7c7
+info depth 13 seldepth 30 multipv 1 score cp 429 nodes 32938 nps 700808 hashfull 7 tbhits 0 time 47 pv c4c5 f7e7 c5b6 d8b6 e3c4 b6f2 c4a5 e7d8 a5c6 d8c7
+bestmove c4c5 ponder f7e7
+ACCT 18 nodes=32938 mainCalls=35207 rootCalls=53 horizonToQ=5169 reachedMoveLoop=13466 qCalls=7613 qFromRazor=78 mainMoves=30572 probcutMoves=1305 qMoves=1061 nullMoves=1505 childCalls=31031 nullCalls=1505 verifyCalls=16 excludedCalls=1723 probcutCalls=879 illegalMain=10889 illegalProbcut=385 illegalQ=853 prunedMain=20611 prunedQ=1390 exitRep=177 exitDraw=0 exitMdp=0 exitTt=2408 exitTb=0 exitRazor=78 exitFutility=11652 exitNull=1227 exitProbcut=1030 exitSmallProbcut=157 qExitRep=35 qExitDraw=0 qExitTt=1805 qExitStandPat=2903
+
+Position: 19/48 (2K5/p7/7P/5pR1/8/5k2/r7/8 w - - 4 3)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 3 multipv 1 score cp 116 nodes 18 nps 18000 hashfull 0 tbhits 0 time 1 pv g5f5 f3e3
+info depth 2 seldepth 3 multipv 1 score cp 70 nodes 72 nps 72000 hashfull 0 tbhits 0 time 1 pv g5h5 f3e4
+info depth 3 seldepth 4 multipv 1 score cp 82 nodes 100 nps 100000 hashfull 0 tbhits 0 time 1 pv g5h5 f3e4
+info depth 4 seldepth 5 multipv 1 score cp 110 nodes 150 nps 150000 hashfull 0 tbhits 0 time 1 pv g5h5
+info depth 5 seldepth 5 multipv 1 score cp 103 nodes 304 nps 304000 hashfull 0 tbhits 0 time 1 pv g5h5 a2e2 c8d7
+info depth 6 seldepth 8 multipv 1 score cp 129 nodes 393 nps 393000 hashfull 0 tbhits 0 time 1 pv g5h5 a2e2 c8d7
+info depth 7 seldepth 8 multipv 1 score cp 184 nodes 780 nps 780000 hashfull 0 tbhits 0 time 1 pv g5h5 a2e2 c8d7
+info depth 8 seldepth 15 multipv 1 score cp 62 nodes 4050 nps 578571 hashfull 1 tbhits 0 time 7 pv g5h5 a2e2 c8d7 e2b2 d7c7 b2e2 h5h3 f3g4 h6h7 e2e8 h7h8r e8h8 h3h8 f5f4
+info depth 9 seldepth 20 multipv 1 score cp 47 nodes 15116 nps 795578 hashfull 5 tbhits 0 time 19 pv g5f5 f3g4 f5h5 a2c2 c8b7 c2b2 b7c7 b2c2 c7d7 g4h5
+info depth 10 seldepth 20 multipv 1 score cp 63 nodes 20915 nps 836600 hashfull 8 tbhits 0 time 25 pv g5f5 f3g4 f5h5 a2c2 c8d7 c2d2 d7e8 g4h5
+info depth 11 seldepth 16 multipv 1 score cp 65 nodes 21282 nps 851280 hashfull 8 tbhits 0 time 25 pv g5f5 f3g4 f5h5 a2c2 c8d7 c2d2 d7e8 d2e2 e8f8 g4h5
+info depth 12 seldepth 21 multipv 1 score cp 73 nodes 23318 nps 896846 hashfull 8 tbhits 0 time 26 pv g5f5 f3g4 f5h5 a2c2 c8d7 c2d2 d7e8 g4h5
+info depth 13 seldepth 21 multipv 1 score cp 133 nodes 44002 nps 956565 hashfull 12 tbhits 0 time 46 pv g5f5 f3g4 f5h5 a2c2 c8d7 c2d2 d7e8 d2e2 e8f8 g4h5
+bestmove g5f5 ponder f3g4
+ACCT 19 nodes=44002 mainCalls=47485 rootCalls=61 horizonToQ=5958 reachedMoveLoop=15825 qCalls=9053 qFromRazor=232 mainMoves=41139 probcutMoves=1184 qMoves=1679 nullMoves=2737 childCalls=41644 nullCalls=2737 verifyCalls=56 excludedCalls=2036 probcutCalls=951 illegalMain=12125 illegalProbcut=21 illegalQ=752 prunedMain=32863 prunedQ=1004 exitRep=681 exitDraw=0 exitMdp=0 exitTt=3674 exitTb=0 exitRazor=232 exitFutility=18015 exitNull=2044 exitProbcut=1056 exitSmallProbcut=546 qExitRep=177 qExitDraw=0 qExitTt=3193 qExitStandPat=1994
+
+Position: 20/48 (8/6pk/1p6/8/PP3p1p/5P2/4KP1q/3Q4 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 4 multipv 1 score cp 149 nodes 29 nps 29000 hashfull 0 tbhits 0 time 1 pv d1d3 h7g8
+info depth 2 seldepth 3 multipv 1 score cp 110 nodes 106 nps 106000 hashfull 0 tbhits 0 time 1 pv d1d3 h7h6
+info depth 3 seldepth 5 multipv 1 score cp 145 nodes 141 nps 141000 hashfull 0 tbhits 0 time 1 pv d1d3 h7h6
+info depth 4 seldepth 5 multipv 1 score cp 141 nodes 192 nps 192000 hashfull 0 tbhits 0 time 1 pv d1d3 g7g6 d3d7 h7h6
+info depth 5 seldepth 6 multipv 1 score cp 135 nodes 268 nps 268000 hashfull 0 tbhits 0 time 1 pv d1c2 h7h6 c2c6 h6h5
+info depth 6 seldepth 7 multipv 1 score cp 138 nodes 406 nps 406000 hashfull 0 tbhits 0 time 1 pv d1c2 h7h6 c2c6 h6h5
+info depth 7 seldepth 9 multipv 1 score cp 121 nodes 1185 nps 592500 hashfull 0 tbhits 0 time 2 pv d1d3 g7g6 a4a5 b6a5 b4a5 h2g1
+info depth 8 seldepth 12 multipv 1 score cp 121 nodes 1308 nps 654000 hashfull 0 tbhits 0 time 2 pv d1d3 h7h6 d3d6 h6h7 a4a5 b6a5 b4a5
+info depth 9 seldepth 12 multipv 1 score cp 118 nodes 1675 nps 837500 hashfull 0 tbhits 0 time 2 pv d1d3 h7h8 d3d8 h8h7 a4a5 b6a5 b4a5 h4h3 a5a6
+info depth 10 seldepth 13 multipv 1 score cp 131 nodes 3001 nps 750250 hashfull 0 tbhits 0 time 4 pv a4a5 b6a5 b4a5 h2h3 d1c2 h7h6 c2c6 h6h7
+info depth 11 seldepth 13 multipv 1 score cp 129 nodes 4525 nps 754166 hashfull 1 tbhits 0 time 6 pv d1c2 h7h6 a4a5 b6a5 b4a5 h2g1 c2c6 g7g6 c6f6
+info depth 12 seldepth 16 multipv 1 score cp 120 nodes 7016 nps 701600 hashfull 2 tbhits 0 time 10 pv d1c2 h7h6 c2c6 g7g6 a4a5 b6a5 b4a5 h2g1 c6f6 h4h3 f6h8 h6g5 h8h3 g1a1
+info depth 13 seldepth 19 multipv 1 score cp 228 nodes 14521 nps 764263 hashfull 4 tbhits 0 time 19 pv a4a5 b6a5 b4a5 h2g2 d1c2 h7h6 c2c6 h6h7 c6e4 g7g6
+bestmove a4a5 ponder b6a5
+ACCT 20 nodes=14521 mainCalls=14350 rootCalls=32 horizonToQ=2610 reachedMoveLoop=5650 qCalls=3861 qFromRazor=41 mainMoves=13311 probcutMoves=191 qMoves=1019 nullMoves=257 childCalls=13666 nullCalls=257 verifyCalls=0 excludedCalls=270 probcutCalls=125 illegalMain=2289 illegalProbcut=0 illegalQ=499 prunedMain=10381 prunedQ=1114 exitRep=134 exitDraw=0 exitMdp=0 exitTt=773 exitTb=0 exitRazor=41 exitFutility=4790 exitNull=188 exitProbcut=164 exitSmallProbcut=80 qExitRep=27 qExitDraw=0 qExitTt=691 qExitStandPat=1215
+
+Position: 21/48 (7k/3p2pp/4q3/8/4Q3/5Kp1/P6b/8 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 5 multipv 1 score cp -393 nodes 43 nps 43000 hashfull 0 tbhits 0 time 1 pv e4a8 e6g8
+info depth 2 seldepth 5 multipv 1 score cp -393 nodes 75 nps 75000 hashfull 0 tbhits 0 time 1 pv e4a8 e6g8
+info depth 3 seldepth 5 multipv 1 score cp -390 nodes 126 nps 126000 hashfull 0 tbhits 0 time 1 pv e4e6 d7e6 f3g2
+info depth 4 seldepth 5 multipv 1 score cp -351 nodes 168 nps 168000 hashfull 0 tbhits 0 time 1 pv e4e6 d7e6 f3g2
+info depth 5 seldepth 6 multipv 1 score cp -354 nodes 224 nps 224000 hashfull 0 tbhits 0 time 1 pv e4e6 d7e6 f3g2 g7g5 g2h1
+info depth 6 seldepth 10 multipv 1 score cp -287 nodes 288 nps 288000 hashfull 0 tbhits 0 time 1 pv e4e6 d7e6 f3g2 g7g5 g2h1
+info depth 7 seldepth 10 multipv 1 score cp -384 nodes 514 nps 514000 hashfull 0 tbhits 0 time 1 pv e4e6 d7e6 f3g2 h8g8 g2h1 g3g2 h1h2 g2g1q h2g1
+info depth 8 seldepth 12 multipv 1 score cp -323 nodes 738 nps 738000 hashfull 0 tbhits 0 time 1 pv e4e6 d7e6 f3g2 h8g8 g2h1 g3g2 h1h2
+info depth 9 seldepth 12 multipv 1 score cp -304 nodes 835 nps 835000 hashfull 0 tbhits 0 time 1 pv e4e6 d7e6 f3g2 h8g8 g2h1 g3g2 h1h2 g8f8 h2g1 f8e7
+info depth 10 seldepth 14 multipv 1 score cp -334 nodes 1056 nps 1056000 hashfull 0 tbhits 0 time 1 pv e4e6 d7e6 f3g2 h8g8 g2h1 g3g2 h1h2 g8f8 h2g1 f8e7 a2a4 e7d6 a4a5
+info depth 11 seldepth 24 multipv 1 score cp -149 nodes 12976 nps 865066 hashfull 2 tbhits 0 time 15 pv e4e6 d7e6 f3g2 h7h6 a2a4 g7g5 g2h1 e6e5 a4a5 e5e4 a5a6
+info depth 12 seldepth 15 multipv 1 score cp -107 nodes 19149 nps 911857 hashfull 3 tbhits 0 time 21 pv e4e6 d7e6 f3g2 h7h6 a2a4 g7g5 g2h1 h8g8
+info depth 13 seldepth 16 multipv 1 score cp -67 nodes 37616 nps 1044888 hashfull 5 tbhits 0 time 36 pv e4e6 d7e6 f3g2 h8g8 a2a4 g8f7 a4a5 f7e7
+bestmove e4e6 ponder d7e6
+ACCT 21 nodes=37616 mainCalls=38457 rootCalls=32 horizonToQ=3751 reachedMoveLoop=15291 qCalls=6023 qFromRazor=298 mainMoves=35642 probcutMoves=510 qMoves=1464 nullMoves=52 childCalls=35883 nullCalls=52 verifyCalls=0 excludedCalls=2086 probcutCalls=404 illegalMain=6909 illegalProbcut=1465 illegalQ=264 prunedMain=13813 prunedQ=69 exitRep=128 exitDraw=0 exitMdp=0 exitTt=3981 exitTb=0 exitRazor=298 exitFutility=14507 exitNull=34 exitProbcut=467 exitSmallProbcut=860 qExitRep=2 qExitDraw=0 qExitTt=1681 qExitStandPat=1429
+
+Position: 22/48 (8/2p5/8/2kPKp1p/2p4P/2P5/3P4/8 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 4 multipv 1 score cp 163 nodes 13 nps 13000 hashfull 0 tbhits 0 time 1 pv e5f5 c5d5
+info depth 2 seldepth 3 multipv 1 score cp 163 nodes 27 nps 27000 hashfull 0 tbhits 0 time 1 pv e5f5 c5d5
+info depth 3 seldepth 4 multipv 1 score cp 124 nodes 82 nps 82000 hashfull 0 tbhits 0 time 1 pv e5f5 c5d5 f5g5
+info depth 4 seldepth 6 multipv 1 score cp 139 nodes 178 nps 178000 hashfull 0 tbhits 0 time 1 pv d5d6 c7d6 e5f5
+info depth 5 seldepth 6 multipv 1 score cp 152 nodes 224 nps 224000 hashfull 0 tbhits 0 time 1 pv d5d6 c7d6 e5f5
+info depth 6 seldepth 9 multipv 1 score cp 133 nodes 483 nps 483000 hashfull 0 tbhits 0 time 1 pv d5d6 c7d6 e5f5 c5d5 f5f4
+info depth 7 seldepth 8 multipv 1 score cp 154 nodes 552 nps 552000 hashfull 0 tbhits 0 time 1 pv d5d6 c7d6 e5f5 c5d5 f5f4
+info depth 8 seldepth 9 multipv 1 score cp 182 nodes 671 nps 671000 hashfull 0 tbhits 0 time 1 pv d5d6 c7d6 e5f5 c5d5 f5f4
+info depth 9 seldepth 10 multipv 1 score cp 218 nodes 833 nps 833000 hashfull 0 tbhits 0 time 1 pv d5d6 c7d6 e5f5 c5d5 f5f4 d5e6 f4g5 e6e5 g5h5
+info depth 10 seldepth 15 multipv 1 score cp 283 nodes 1613 nps 806500 hashfull 0 tbhits 0 time 2 pv d5d6 c7d6 e5f5 d6d5 f5g5
+info depth 11 seldepth 13 multipv 1 score cp 249 nodes 1777 nps 888500 hashfull 0 tbhits 0 time 2 pv d5d6 c7d6 e5f5 d6d5 f5g5 d5d4 g5h5 c5d5 h5g4 d5e4 h4h5
+info depth 12 seldepth 19 multipv 1 score cp 236 nodes 3799 nps 759800 hashfull 0 tbhits 0 time 5 pv d5d6 c7d6 e5f5 c5d5 f5f4 d5e6 f4g5 e6e5 g5h5 e5f5 h5h6 d6d5 h4h5 f5f6
+info depth 13 seldepth 34 multipv 1 score cp 341 nodes 30089 nps 1074607 hashfull 4 tbhits 0 time 28 pv d5d6 c7d6 e5f5 c5d5 f5f4 d5e6 f4g5 d6d5 g5h5 e6f5 h5h6 f5g4
+bestmove d5d6 ponder c7d6
+ACCT 22 nodes=30089 mainCalls=30854 rootCalls=40 horizonToQ=4365 reachedMoveLoop=7993 qCalls=5445 qFromRazor=64 mainMoves=29073 probcutMoves=531 qMoves=485 nullMoves=159 childCalls=29405 nullCalls=159 verifyCalls=0 excludedCalls=900 probcutCalls=350 illegalMain=6587 illegalProbcut=26 illegalQ=280 prunedMain=936 prunedQ=416 exitRep=242 exitDraw=0 exitMdp=0 exitTt=1984 exitTb=0 exitRazor=64 exitFutility=15684 exitNull=123 exitProbcut=399 exitSmallProbcut=126 qExitRep=67 qExitDraw=0 qExitTt=918 qExitStandPat=3136
+
+Position: 23/48 (8/1p3pp1/7p/5P1P/2k3P1/8/2K2P2/8 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 3 multipv 1 score cp -204 nodes 13 nps 13000 hashfull 0 tbhits 0 time 1 pv f5f6 g7f6
+info depth 2 seldepth 3 multipv 1 score cp -205 nodes 51 nps 51000 hashfull 0 tbhits 0 time 1 pv f5f6 g7f6
+info depth 3 seldepth 4 multipv 1 score cp -182 nodes 96 nps 96000 hashfull 0 tbhits 0 time 1 pv f5f6 g7f6
+info depth 4 seldepth 5 multipv 1 score cp -241 nodes 378 nps 378000 hashfull 0 tbhits 0 time 1 pv f5f6 g7f6 c2d2 c4d4
+info depth 5 seldepth 6 multipv 1 score cp -234 nodes 425 nps 425000 hashfull 0 tbhits 0 time 1 pv f5f6 g7f6 c2d2 c4d4 d2e2
+info depth 6 seldepth 9 multipv 1 score cp -179 nodes 553 nps 553000 hashfull 0 tbhits 0 time 1 pv f5f6 g7f6 f2f4 c4d4
+info depth 7 seldepth 9 multipv 1 score cp -145 nodes 688 nps 688000 hashfull 0 tbhits 0 time 1 pv f5f6 g7f6 f2f4 c4d4 g4g5 f6g5 f4g5
+info depth 8 seldepth 9 multipv 1 score cp -140 nodes 825 nps 825000 hashfull 0 tbhits 0 time 1 pv f5f6 g7f6 f2f4 c4d4 g4g5 f6g5 f4g5
+info depth 9 seldepth 10 multipv 1 score cp -96 nodes 1376 nps 1376000 hashfull 0 tbhits 0 time 1 pv f5f6 g7f6 f2f4 b7b5
+info depth 10 seldepth 9 multipv 1 score cp -28 nodes 2343 nps 2343000 hashfull 0 tbhits 0 time 1 pv f5f6 g7f6 f2f4 c4d4
+info depth 11 seldepth 13 multipv 1 score cp -2 nodes 3734 nps 1867000 hashfull 0 tbhits 0 time 2 pv f5f6 g7f6 f2f4 c4d4 g4g5 f6g5 f4g5 d4e5
+info depth 12 seldepth 17 multipv 1 score cp 113 nodes 8126 nps 1625200 hashfull 0 tbhits 0 time 5 pv f5f6 g7f6 f2f4 c4d5 g4g5 f6g5 f4g5 d5e6
+info depth 13 seldepth 11 multipv 1 score cp 147 nodes 11783 nps 1683285 hashfull 1 tbhits 0 time 7 pv f5f6 g7f6 f2f4 c4d5 g4g5 f6g5 f4g5 d5e5
+bestmove f5f6 ponder g7f6
+ACCT 23 nodes=11783 mainCalls=12030 rootCalls=56 horizonToQ=1556 reachedMoveLoop=2263 qCalls=2165 qFromRazor=25 mainMoves=11199 probcutMoves=421 qMoves=163 nullMoves=1 childCalls=11244 nullCalls=1 verifyCalls=0 excludedCalls=342 probcutCalls=387 illegalMain=1790 illegalProbcut=0 illegalQ=3 prunedMain=0 prunedQ=54 exitRep=17 exitDraw=0 exitMdp=0 exitTt=1040 exitTb=0 exitRazor=25 exitFutility=6724 exitNull=1 exitProbcut=404 exitSmallProbcut=145 qExitRep=4 qExitDraw=0 qExitTt=645 qExitStandPat=1203
+
+Position: 24/48 (8/pp2r1k1/2p1p3/3pP2p/1P1P1P1P/P5KR/8/8 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 3 multipv 1 score cp 44 nodes 11 nps 11000 hashfull 0 tbhits 0 time 1 pv f4f5 e6f5
+info depth 2 seldepth 3 multipv 1 score cp 44 nodes 21 nps 21000 hashfull 0 tbhits 0 time 1 pv f4f5 e6f5
+info depth 3 seldepth 5 multipv 1 score cp 74 nodes 80 nps 80000 hashfull 0 tbhits 0 time 1 pv g3f3
+info depth 4 seldepth 5 multipv 1 score cp 93 nodes 107 nps 107000 hashfull 0 tbhits 0 time 1 pv g3f3
+info depth 5 seldepth 7 multipv 1 score cp 96 nodes 253 nps 253000 hashfull 0 tbhits 0 time 1 pv f4f5 e6f5 g3f3 g7g6
+info depth 6 seldepth 7 multipv 1 score cp 83 nodes 293 nps 293000 hashfull 0 tbhits 0 time 1 pv f4f5 e6f5 g3f3 a7a6 h3g3 g7f7
+info depth 7 seldepth 9 multipv 1 score cp 150 nodes 368 nps 368000 hashfull 0 tbhits 0 time 1 pv f4f5
+info depth 8 seldepth 8 multipv 1 score cp 218 nodes 513 nps 513000 hashfull 0 tbhits 0 time 1 pv f4f5 e6f5 g3f4
+info depth 9 seldepth 9 multipv 1 score cp 289 nodes 1429 nps 714500 hashfull 0 tbhits 0 time 2 pv f4f5 e7e8 f5f6 g7g6 g3f4 e8a8
+info depth 10 seldepth 14 multipv 1 score cp 295 nodes 4046 nps 809200 hashfull 0 tbhits 0 time 5 pv f4f5 e7e8 g3f4 e6f5 f4f5 g7f7 h3g3 e8e6 a3a4 e6h6 a4a5
+info depth 11 seldepth 18 multipv 1 score cp 269 nodes 6714 nps 746000 hashfull 0 tbhits 0 time 9 pv f4f5 e6f5 g3f4 e7e6 h3e3 e6g6 f4f5 g6g4 e5e6 g4e4 e3e4 d5e4 f5e4 g7f6 d4d5 a7a6
+info depth 12 seldepth 22 multipv 1 score cp 267 nodes 10970 nps 731333 hashfull 3 tbhits 0 time 15 pv f4f5 e6f5 g3f4 g7f7 f4f5 f7e8 f5g6 e7f7 g6h5 f7g7 h3f3 g7g2 h5h6 g2g4 h4h5 g4d4 h6g5
+info depth 13 seldepth 25 multipv 1 score cp 282 nodes 26015 nps 765147 hashfull 8 tbhits 0 time 34 pv f4f5 e6f5 g3f4 g7f8 h3g3 e7h7 a3a4 a7a6
+bestmove f4f5 ponder e6f5
+ACCT 24 nodes=26015 mainCalls=26370 rootCalls=41 horizonToQ=4188 reachedMoveLoop=9231 qCalls=6310 qFromRazor=135 mainMoves=24028 probcutMoves=729 qMoves=1258 nullMoves=699 childCalls=24610 nullCalls=699 verifyCalls=1 excludedCalls=571 probcutCalls=448 illegalMain=11911 illegalProbcut=458 illegalQ=1746 prunedMain=17573 prunedQ=1252 exitRep=190 exitDraw=0 exitMdp=0 exitTt=925 exitTb=0 exitRazor=135 exitFutility=10570 exitNull=556 exitProbcut=575 exitSmallProbcut=157 qExitRep=39 qExitDraw=0 qExitTt=877 qExitStandPat=2490
+
+Position: 25/48 (8/3p4/p1bk3p/Pp6/1Kp1PpPp/2P2P1P/2P5/5B2 b - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 3 multipv 1 score cp 28 nodes 13 nps 13000 hashfull 0 tbhits 0 time 1 pv d6e7
+info depth 2 seldepth 3 multipv 1 score cp 33 nodes 32 nps 32000 hashfull 0 tbhits 0 time 1 pv d6c7
+info depth 3 seldepth 4 multipv 1 score cp 33 nodes 142 nps 142000 hashfull 0 tbhits 0 time 1 pv c6b7
+info depth 4 seldepth 6 multipv 1 score cp 36 nodes 188 nps 188000 hashfull 0 tbhits 0 time 1 pv d6c7 b4c5
+info depth 5 seldepth 7 multipv 1 score cp 39 nodes 245 nps 245000 hashfull 0 tbhits 0 time 1 pv c6a8 f1g2 d6c7 b4c5
+info depth 6 seldepth 7 multipv 1 score cp 40 nodes 286 nps 286000 hashfull 0 tbhits 0 time 1 pv c6a8 f1g2 d6c7 b4c5
+info depth 7 seldepth 8 multipv 1 score cp 47 nodes 438 nps 438000 hashfull 0 tbhits 0 time 1 pv c6a8 f1g2 d6e7 b4c5 d7d6 c5b4
+info depth 8 seldepth 9 multipv 1 score cp 43 nodes 500 nps 500000 hashfull 0 tbhits 0 time 1 pv c6a8 f1g2 d6e7 b4c5 d7d6 c5b4 e7f7 g2h1
+info depth 9 seldepth 12 multipv 1 score cp 33 nodes 1829 nps 914500 hashfull 0 tbhits 0 time 2 pv c6a8 f1g2 a8c6 g2f1 c6b7 f1g2 b7a8 g2f1 a8c6 f1g2 d6e6
+info depth 10 seldepth 13 multipv 1 score cp 50 nodes 2929 nps 732250 hashfull 0 tbhits 0 time 4 pv c6a8 b4a3
+info depth 11 seldepth 14 multipv 1 score cp 65 nodes 6049 nps 864142 hashfull 1 tbhits 0 time 7 pv c6a8 f1g2
+info depth 12 seldepth 17 multipv 1 score cp 64 nodes 7493 nps 832555 hashfull 1 tbhits 0 time 9 pv c6a8 f1e2 d6c6 e2f1 d7d6 f1e2 c6d7 e2d1 d7e6 d1e2 d6d5 e4e5 e6e5 b4c5 e5e6 c5b6
+info depth 13 seldepth 18 multipv 1 score cp 85 nodes 11494 nps 821000 hashfull 2 tbhits 0 time 14 pv c6b7 f1g2 d6c6 g2f1 d7d6 f1e2 c6d7 e2d1 d7e6 d1e2 d6d5 e4e5 e6e5 b4c5 b7c8
+bestmove c6b7 ponder f1g2
+ACCT 25 nodes=11494 mainCalls=11883 rootCalls=50 horizonToQ=1762 reachedMoveLoop=5472 qCalls=2544 qFromRazor=29 mainMoves=10741 probcutMoves=354 qMoves=399 nullMoves=132 childCalls=10991 nullCalls=132 verifyCalls=0 excludedCalls=446 probcutCalls=264 illegalMain=6849 illegalProbcut=306 illegalQ=604 prunedMain=8278 prunedQ=502 exitRep=154 exitDraw=0 exitMdp=0 exitTt=1120 exitTb=0 exitRazor=29 exitFutility=2909 exitNull=116 exitProbcut=321 exitSmallProbcut=22 qExitRep=27 qExitDraw=0 qExitTt=566 qExitStandPat=943
+
+Position: 26/48 (5k2/7R/4P2p/5K2/p1r2P1p/8/8/8 b - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 3 multipv 1 score cp -84 nodes 19 nps 19000 hashfull 0 tbhits 0 time 1 pv a4a3
+info depth 2 seldepth 3 multipv 1 score cp -76 nodes 41 nps 41000 hashfull 0 tbhits 0 time 1 pv a4a3
+info depth 3 seldepth 5 multipv 1 score cp -32 nodes 80 nps 80000 hashfull 0 tbhits 0 time 1 pv a4a3
+info depth 4 seldepth 6 multipv 1 score cp -52 nodes 420 nps 420000 hashfull 0 tbhits 0 time 1 pv c4b4 h7h6
+info depth 5 seldepth 7 multipv 1 score cp -48 nodes 509 nps 509000 hashfull 0 tbhits 0 time 1 pv c4b4
+info depth 6 seldepth 7 multipv 1 score cp -35 nodes 692 nps 692000 hashfull 0 tbhits 0 time 1 pv c4b4 h7h8 f8e7
+info depth 7 seldepth 9 multipv 1 score cp -127 nodes 2363 nps 1181500 hashfull 0 tbhits 0 time 2 pv c4b4 h7h6 a4a3 h6h8 f8e7 h8h7 e7f8
+info depth 8 seldepth 11 multipv 1 score cp -107 nodes 2727 nps 909000 hashfull 0 tbhits 0 time 3 pv a4a3 h7a7 h4h3 a7a3 h3h2 a3h3 f8e7
+info depth 9 seldepth 16 multipv 1 score cp -101 nodes 3920 nps 980000 hashfull 1 tbhits 0 time 4 pv a4a3 h7a7 h4h3 a7a3 h3h2 a3h3 f8e7 h3h6 c4c5 f5g6 c5c4 h6h7 e7e6
+info depth 10 seldepth 17 multipv 1 score cp -102 nodes 4003 nps 1000750 hashfull 1 tbhits 0 time 4 pv a4a3 h7a7 h4h3 a7a3 h3h2 a3h3 f8e7 h3h6 c4c5 f5g6 c5c2 g6g5
+info depth 11 seldepth 21 multipv 1 score cp -79 nodes 7217 nps 801888 hashfull 1 tbhits 0 time 9 pv a4a3 h7a7 h4h3 a7a3 h3h2 a3h3 f8e7 h3h2 c4c5 f5g6
+info depth 12 seldepth 22 multipv 1 score cp -59 nodes 13397 nps 837312 hashfull 4 tbhits 0 time 16 pv a4a3 h7a7 h4h3 a7a3 h3h2 a3h3 f8e7 h3h2 c4c5 f5g6 c5c4 h2h6
+info depth 13 seldepth 34 multipv 1 score cp -43 nodes 37208 nps 845636 hashfull 7 tbhits 0 time 44 pv a4a3 h7a7 h4h3 a7a3 h3h2 a3h3 f8e7 h3h2 c4c5 f5g6 c5c4 h2f2 c4e4 g6g7 h6h5 f4f5 e4g4 g7h8 g4e4 f5f6 e7f8 e6e7 f8f7 h8h7 e4e6 f2f1 h5h4 h7h6 h4h3
+bestmove a4a3 ponder h7a7
+ACCT 26 nodes=37208 mainCalls=38345 rootCalls=67 horizonToQ=5779 reachedMoveLoop=14742 qCalls=9519 qFromRazor=188 mainMoves=33656 probcutMoves=1392 qMoves=2160 nullMoves=1673 childCalls=34251 nullCalls=1673 verifyCalls=3 excludedCalls=1548 probcutCalls=803 illegalMain=15861 illegalProbcut=435 illegalQ=1385 prunedMain=29874 prunedQ=1108 exitRep=467 exitDraw=0 exitMdp=0 exitTt=2778 exitTb=0 exitRazor=188 exitFutility=12161 exitNull=1309 exitProbcut=921 exitSmallProbcut=283 qExitRep=90 qExitDraw=0 qExitTt=2442 qExitStandPat=3060
+
+Position: 27/48 (6k1/6p1/P6p/r1N5/5p2/7P/1b3PP1/4R1K1 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 3 multipv 1 score cp 38 nodes 38 nps 38000 hashfull 0 tbhits 0 time 1 pv g2g4
+info depth 2 seldepth 3 multipv 1 score cp 42 nodes 69 nps 69000 hashfull 0 tbhits 0 time 1 pv g2g4
+info depth 3 seldepth 5 multipv 1 score cp 54 nodes 105 nps 105000 hashfull 0 tbhits 0 time 1 pv g2g4
+info depth 4 seldepth 5 multipv 1 score cp 68 nodes 146 nps 146000 hashfull 0 tbhits 0 time 1 pv g2g4
+info depth 5 seldepth 7 multipv 1 score cp 91 nodes 423 nps 423000 hashfull 0 tbhits 0 time 1 pv e1b1 b2d4 c5e6
+info depth 6 seldepth 7 multipv 1 score cp 50 nodes 1380 nps 690000 hashfull 0 tbhits 0 time 2 pv e1e4 b2f6 g2g4 a5c5 e4e8 g8h7
+info depth 7 seldepth 8 multipv 1 score cp 73 nodes 1819 nps 909500 hashfull 0 tbhits 0 time 2 pv e1e4 b2f6
+info depth 8 seldepth 9 multipv 1 score cp 125 nodes 2132 nps 710666 hashfull 0 tbhits 0 time 3 pv e1e4 b2f6 e4a4
+info depth 9 seldepth 11 multipv 1 score cp 190 nodes 3575 nps 893750 hashfull 0 tbhits 0 time 4 pv e1e4 a5c5 e4e8 g8f7 a6a7
+info depth 10 seldepth 13 multipv 1 score cp 248 nodes 7980 nps 886666 hashfull 2 tbhits 0 time 9 pv e1e4 b2f6 e4a4 a5c5 a6a7 c5c8 a7a8q
+info depth 11 seldepth 23 multipv 1 score cp 309 nodes 29023 nps 936225 hashfull 9 tbhits 0 time 31 pv e1e4 a5a1 g1h2 g7g5 e4a4 a1a4 c5a4 b2d4 h2g1 g8f7 g1f1 f4f3 g2f3 f7e6
+info depth 12 seldepth 21 multipv 1 score cp 331 nodes 53641 nps 941070 hashfull 15 tbhits 0 time 57 pv e1e4 a5a1 g1h2 f4f3 g2f3 a1a5 e4a4 b2e5 h2g1 a5c5 a6a7 c5c8 a7a8q c8a8 a4a8 g8h7 g1g2 e5f4 a8a6
+info depth 13 seldepth 23 multipv 1 score cp 315 nodes 56187 nps 952322 hashfull 15 tbhits 0 time 59 pv e1e4 a5a1 g1h2 f4f3 g2f3 a1a5 e4a4 b2e5 h2g1 a5c5 a6a7 c5c8 a7a8q c8a8 a4a8 g8h7 g1g2 e5f4 a8a6 f4e5 g2g1 e5f4
+bestmove e1e4 ponder a5a1
+ACCT 27 nodes=56187 mainCalls=59053 rootCalls=58 horizonToQ=8245 reachedMoveLoop=18595 qCalls=14738 qFromRazor=345 mainMoves=50039 probcutMoves=3173 qMoves=2975 nullMoves=4073 childCalls=50664 nullCalls=4073 verifyCalls=4 excludedCalls=2065 probcutCalls=2189 illegalMain=7593 illegalProbcut=29 illegalQ=1181 prunedMain=57960 prunedQ=2821 exitRep=209 exitDraw=0 exitMdp=0 exitTt=3086 exitTb=0 exitRazor=345 exitFutility=22739 exitNull=3285 exitProbcut=2549 exitSmallProbcut=255 qExitRep=39 qExitDraw=0 qExitTt=4350 qExitStandPat=3680
+
+Position: 28/48 (1r3k2/4q3/2Pp3b/3Bp3/2Q2p2/1p1P2P1/1P2KP2/3N4 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 8 multipv 1 score cp 183 nodes 52 nps 52000 hashfull 0 tbhits 0 time 1 pv c6c7
+info depth 2 seldepth 3 multipv 1 score cp 227 nodes 85 nps 85000 hashfull 0 tbhits 0 time 1 pv c6c7
+info depth 3 seldepth 5 multipv 1 score cp 277 nodes 122 nps 122000 hashfull 0 tbhits 0 time 1 pv c6c7
+info depth 4 seldepth 6 multipv 1 score cp 208 nodes 241 nps 241000 hashfull 0 tbhits 0 time 1 pv g3g4 f8g7 d1c3 f4f3 d5f3
+info depth 5 seldepth 6 multipv 1 score cp 208 nodes 280 nps 280000 hashfull 0 tbhits 0 time 1 pv g3g4 f8g7 d1c3 f4f3 d5f3
+info depth 6 seldepth 7 multipv 1 score cp 238 nodes 412 nps 412000 hashfull 0 tbhits 0 time 1 pv g3g4 f4f3 e2f3
+info depth 7 seldepth 8 multipv 1 score cp 248 nodes 570 nps 570000 hashfull 0 tbhits 0 time 1 pv g3g4 f8g7 d1c3 e7h4 c6c7 h4g4 d5f3
+info depth 8 seldepth 10 multipv 1 score cp 230 nodes 967 nps 967000 hashfull 0 tbhits 0 time 1 pv g3g4 e7g5 d1c3 f4f3 d5f3 g5d2 e2f1
+info depth 9 seldepth 16 multipv 1 score cp 272 nodes 3035 nps 607000 hashfull 1 tbhits 0 time 5 pv g3g4 f8g7 d1c3 f4f3 d5f3 e7g5 c6c7 b8c8
+info depth 10 seldepth 12 multipv 1 score cp 257 nodes 3189 nps 637800 hashfull 1 tbhits 0 time 5 pv g3g4 f8g7 d1c3 f4f3 d5f3 e7f7 c3d5 h6g5 c6c7 b8c8
+info depth 11 seldepth 16 multipv 1 score cp 243 nodes 6421 nps 642100 hashfull 2 tbhits 0 time 10 pv g3g4 f8g7 d1c3 e7a7 c3e4 a7a1 c6c7 a1b2 e2f3 b2a1 c7b8q a1d1 f3g2 d1g4 g2f1
+info depth 12 seldepth 20 multipv 1 score cp 245 nodes 20559 nps 571083 hashfull 8 tbhits 0 time 36 pv g3g4 f4f3 d5f3 e7f7 f3d5 f7f4 c4f4 e5f4
+info depth 13 seldepth 19 multipv 1 score cp 241 nodes 31571 nps 535101 hashfull 14 tbhits 0 time 59 pv g3g4 h6g5 d1c3 g5h4 c6c7 b8c8 c3b5 h4f2 c4e4 c8c7 b5c7 e7c7 e2f2 c7c2 f2f3
+bestmove g3g4 ponder h6g5
+ACCT 28 nodes=31571 mainCalls=30070 rootCalls=27 horizonToQ=4432 reachedMoveLoop=10662 qCalls=8889 qFromRazor=117 mainMoves=27231 probcutMoves=1500 qMoves=2840 nullMoves=762 childCalls=27998 nullCalls=762 verifyCalls=0 excludedCalls=585 probcutCalls=698 illegalMain=6652 illegalProbcut=42 illegalQ=2146 prunedMain=39060 prunedQ=5306 exitRep=143 exitDraw=0 exitMdp=0 exitTt=858 exitTb=0 exitRazor=117 exitFutility=12413 exitNull=545 exitProbcut=900 exitSmallProbcut=59 qExitRep=25 qExitDraw=0 qExitTt=998 qExitStandPat=3399
+
+Position: 29/48 (6k1/4pp1p/3p2p1/P1pPb3/R7/1r2P1PP/3B1P2/6K1 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 3 multipv 1 score cp 139 nodes 25 nps 5000 hashfull 0 tbhits 0 time 5 pv a5a6
+info depth 2 seldepth 4 multipv 1 score cp 160 nodes 52 nps 10400 hashfull 0 tbhits 0 time 5 pv a5a6
+info depth 3 seldepth 4 multipv 1 score cp 176 nodes 83 nps 16600 hashfull 0 tbhits 0 time 5 pv a5a6 b3b1 g1h2
+info depth 4 seldepth 5 multipv 1 score cp 155 nodes 169 nps 33800 hashfull 0 tbhits 0 time 5 pv a5a6 b3b1 g1g2 b1b8
+info depth 5 seldepth 6 multipv 1 score cp 174 nodes 215 nps 43000 hashfull 0 tbhits 0 time 5 pv a5a6 b3b1 g1g2 b1b8
+info depth 6 seldepth 7 multipv 1 score cp 198 nodes 270 nps 54000 hashfull 0 tbhits 0 time 5 pv a5a6 b3b1 g1g2 b1b8
+info depth 7 seldepth 7 multipv 1 score cp 239 nodes 358 nps 71600 hashfull 0 tbhits 0 time 5 pv a5a6 b3b1 g1g2 b1b8
+info depth 8 seldepth 12 multipv 1 score cp 210 nodes 682 nps 113666 hashfull 0 tbhits 0 time 6 pv a5a6 b3b8 g1f1 b8a8 f1e2 f7f6 e2d3 g8f7
+info depth 9 seldepth 16 multipv 1 score cp 191 nodes 3135 nps 285000 hashfull 1 tbhits 0 time 11 pv a5a6 b3b8 g1f1 g8f8 f2f4 e5g7 f1e2 e7e6 e3e4 f7f5 e4f5
+info depth 10 seldepth 23 multipv 1 score cp 195 nodes 7275 nps 330681 hashfull 3 tbhits 0 time 22 pv a5a6 b3b8 g1f1 g8f8 f1e2 e7e6 f2f4 e5f6 e3e4 f8e8 a6a7 b8a8 e2d3 e8d8 d3c4 d8c8 c4b5 c8b7
+info depth 11 seldepth 25 multipv 1 score cp 180 nodes 19344 nps 364981 hashfull 8 tbhits 0 time 53 pv a5a6 b3b8 g1f1 g8f8 f1e2 f8e8 d2a5 e8d7 e2d3 d7c8 d3c4 e7e6 a6a7
+info depth 12 seldepth 26 multipv 1 score cp 199 nodes 32404 nps 376790 hashfull 11 tbhits 0 time 86 pv a5a6 b3b8 g1f1 g8f8 f1e2 b8a8 e2d3 f8e8 f2f4 e5f6 e3e4 f6d4 d3c4 e8d7 g3g4 f7f6 f4f5 d7c7 f5g6 h7g6 d2a5 c7b8 a5b6
+info depth 13 seldepth 25 multipv 1 score cp 194 nodes 45015 nps 416805 hashfull 17 tbhits 0 time 108 pv a5a6 b3b8 g1f1 g8f8 f1e2 b8a8 e2d3 f8e8 d3c4 e8d7 g3g4 e5h8 f2f4 h8g7 d2e1 e7e6 e3e4
+bestmove a5a6 ponder b3b8
+ACCT 29 nodes=45015 mainCalls=43581 rootCalls=32 horizonToQ=7434 reachedMoveLoop=17472 qCalls=12635 qFromRazor=157 mainMoves=39971 probcutMoves=1263 qMoves=3781 nullMoves=889 childCalls=40883 nullCalls=889 verifyCalls=2 excludedCalls=1059 probcutCalls=716 illegalMain=8872 illegalProbcut=533 illegalQ=2617 prunedMain=55267 prunedQ=3679 exitRep=208 exitDraw=0 exitMdp=0 exitTt=2629 exitTb=0 exitRazor=157 exitFutility=14019 exitNull=718 exitProbcut=944 exitSmallProbcut=103 qExitRep=47 qExitDraw=0 qExitTt=2253 qExitStandPat=3655
+
+Position: 30/48 (8/3p3B/5p2/5P2/p7/PP5b/k7/6K1 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 3 multipv 1 score cp 19 nodes 9 nps 900 hashfull 0 tbhits 0 time 10 pv b3a4 a2a3
+info depth 2 seldepth 3 multipv 1 score cp 19 nodes 17 nps 1700 hashfull 0 tbhits 0 time 10 pv b3a4 a2a3
+info depth 3 seldepth 5 multipv 1 score cp 2 nodes 69 nps 6900 hashfull 0 tbhits 0 time 10 pv b3a4 a2a3 h7g6 a3a4
+info depth 4 seldepth 5 multipv 1 score cp 17 nodes 101 nps 10100 hashfull 0 tbhits 0 time 10 pv b3a4 a2a3
+info depth 5 seldepth 6 multipv 1 score cp -8 nodes 191 nps 19100 hashfull 0 tbhits 0 time 10 pv b3a4 a2a3 g1h2 h3f1 a4a5
+info depth 6 seldepth 7 multipv 1 score cp 7 nodes 222 nps 22200 hashfull 0 tbhits 0 time 10 pv b3a4 a2a3 g1h2 h3f1
+info depth 7 seldepth 8 multipv 1 score cp 77 nodes 321 nps 32100 hashfull 0 tbhits 0 time 10 pv b3a4 a2a3
+info depth 8 seldepth 5 multipv 1 score cp 123 nodes 417 nps 41700 hashfull 0 tbhits 0 time 10 pv b3a4 a2a3
+info depth 9 seldepth 10 multipv 1 score cp 202 nodes 1038 nps 94363 hashfull 0 tbhits 0 time 11 pv b3a4 a2a3 a4a5 a3b4 a5a6 d7d6
+info depth 10 seldepth 13 multipv 1 score cp 181 nodes 3760 nps 268571 hashfull 0 tbhits 0 time 14 pv b3a4 a2a3 a4a5 h3g4 g1f2 a3b4 a5a6
+info depth 11 seldepth 14 multipv 1 score cp 182 nodes 5171 nps 323187 hashfull 0 tbhits 0 time 16 pv b3a4 h3g4 g1f2 a2a3 a4a5 g4d1 a5a6 d1b3 f2e3 a3b4 a6a7 b3d5
+info depth 12 seldepth 26 multipv 1 score cp 289 nodes 31586 nps 544586 hashfull 4 tbhits 0 time 58 pv b3a4 h3g4 g1f2 a2a3 a4a5 g4d1 h7g8 d1a4 g8d5 a4b5 d5b7 a3b4
+info depth 13 seldepth 24 multipv 1 score cp 69 nodes 49391 nps 531086 hashfull 11 tbhits 0 time 93 pv b3a4 d7d5 a4a5 d5d4 g1f2 a2b2 a5a6 d4d3 h7g6 d3d2 g6h5 h3f5 f2e3 b2c3 a6a7
+bestmove b3a4 ponder d7d5
+ACCT 30 nodes=49391 mainCalls=51818 rootCalls=68 horizonToQ=7273 reachedMoveLoop=17361 qCalls=11224 qFromRazor=237 mainMoves=45677 probcutMoves=1787 qMoves=1927 nullMoves=2443 childCalls=46351 nullCalls=2443 verifyCalls=34 excludedCalls=1823 probcutCalls=1099 illegalMain=8281 illegalProbcut=49 illegalQ=932 prunedMain=30601 prunedQ=1894 exitRep=221 exitDraw=0 exitMdp=0 exitTt=3353 exitTb=0 exitRazor=237 exitFutility=20122 exitNull=1833 exitProbcut=1418 exitSmallProbcut=255 qExitRep=86 qExitDraw=0 qExitTt=3172 qExitStandPat=3290
+
+Position: 31/48 (5rk1/q6p/2p3bR/1pPp1rP1/1P1Pp3/P3B1Q1/1K3P2/R7 w - - 93 90)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 3 multipv 1 score cp 45 nodes 44 nps 8800 hashfull 0 tbhits 0 time 5 pv f2f4
+info depth 2 seldepth 3 multipv 1 score cp 52 nodes 125 nps 25000 hashfull 0 tbhits 0 time 5 pv g3d6
+info depth 3 seldepth 7 multipv 1 score cp 51 nodes 215 nps 43000 hashfull 0 tbhits 0 time 5 pv a3a4 b5a4
+info depth 4 seldepth 6 multipv 1 score cp 43 nodes 495 nps 82500 hashfull 0 tbhits 0 time 6 pv a1f1 f5f3 g3d6
+info depth 5 seldepth 8 multipv 1 score cp 51 nodes 632 nps 105333 hashfull 0 tbhits 0 time 6 pv h6h2 f5f3
+info depth 6 seldepth 8 multipv 1 score cp 73 nodes 766 nps 127666 hashfull 0 tbhits 0 time 6 pv h6h2 f5f3
+info depth 7 seldepth 8 multipv 1 score cp 56 nodes 2987 nps 331888 hashfull 0 tbhits 0 time 9 pv h6h2 a7b7 g3d6 b7c8 a3a4 b5a4
+info depth 8 seldepth 11 multipv 1 score cp 51 nodes 4718 nps 428909 hashfull 0 tbhits 0 time 11 pv h6h2 a7b7 g3d6 f5f3 d6e6 f8f7
+info depth 9 seldepth 13 multipv 1 score cp 46 nodes 13792 nps 530461 hashfull 5 tbhits 0 time 26 pv g3h2 f5f3 h6g6 h7g6 a1h1 a7g7 b2b3 f8e8 h2d6
+info depth 10 seldepth 17 multipv 1 score cp 35 nodes 18494 nps 513722 hashfull 6 tbhits 0 time 36 pv g3h2 f5f3 h6g6 h7g6 a1h1 a7g7 h2d6 f3f2 e3f2 f8f2 b2b1 g7f7 d6b8 f7f8
+info depth 11 seldepth 17 multipv 1 score cp 35 nodes 19726 nps 533135 hashfull 6 tbhits 0 time 37 pv g3h2 f5f3 b2c3 a7f7 a3a4 b5a4 a1a4 f7b7 a4a5
+info depth 12 seldepth 24 multipv 1 score cp 28 nodes 51792 nps 569142 hashfull 15 tbhits 0 time 91 pv g3h2 f5f3 a1h1 a7g7 h2d6 f3f2 e3f2 f8f2 b2c1 e4e3 d6e6 g7f7
+info depth 13 seldepth 19 multipv 1 score cp 33 nodes 98059 nps 594296 hashfull 25 tbhits 0 time 165 pv g3h2 f5f7 a3a4 b5a4 a1h1 f7g7 h2h3 a7b7 b2a3 b7b5 h3f1 f8f3 f1b5 c6b5 h1c1
+bestmove g3h2 ponder f5f7
+ACCT 31 nodes=98059 mainCalls=95089 rootCalls=61 horizonToQ=16714 reachedMoveLoop=39545 qCalls=28814 qFromRazor=416 mainMoves=86375 probcutMoves=2869 qMoves=8815 nullMoves=2043 childCalls=87967 nullCalls=2043 verifyCalls=1 excludedCalls=3141 probcutCalls=1876 illegalMain=15631 illegalProbcut=155 illegalQ=5899 prunedMain=111761 prunedQ=19942 exitRep=932 exitDraw=2064 exitMdp=0 exitTt=5046 exitTb=0 exitRazor=416 exitFutility=26433 exitNull=1539 exitProbcut=2400 exitSmallProbcut=284 qExitRep=150 qExitDraw=272 qExitTt=5847 qExitStandPat=8796
+
+Position: 32/48 (4rrk1/1p1nq3/p7/2p1P1pp/3P2bp/3Q1Bn1/PPPB4/1K2R1NR w - - 40 21)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 7 multipv 1 score cp 162 nodes 80 nps 80000 hashfull 0 tbhits 0 time 1 pv f3d5 e7e6 d5e6 e8e6
+info depth 2 seldepth 6 multipv 1 score cp -81 nodes 768 nps 768000 hashfull 0 tbhits 0 time 1 pv h1h4 f8f3 g1f3 g5h4
+info depth 3 seldepth 6 multipv 1 score cp -120 nodes 1560 nps 1560000 hashfull 0 tbhits 0 time 1 pv g1h3 f8f3
+info depth 4 seldepth 6 multipv 1 score cp -102 nodes 1707 nps 1707000 hashfull 0 tbhits 0 time 1 pv f3d5 g8g7 g1h3
+info depth 5 seldepth 7 multipv 1 score cp -104 nodes 1803 nps 1803000 hashfull 0 tbhits 0 time 1 pv f3d5 g8h8 h1h2 c5d4 d3d4
+info depth 6 seldepth 7 multipv 1 score cp -97 nodes 1899 nps 949500 hashfull 0 tbhits 0 time 2 pv f3d5 g8h8 h1h2 c5d4 d3d4
+info depth 7 seldepth 11 multipv 1 score cp -74 nodes 2020 nps 1010000 hashfull 0 tbhits 0 time 2 pv f3d5 g8h8 h1h2 c5d4
+info depth 8 seldepth 11 multipv 1 score cp -80 nodes 5499 nps 549900 hashfull 1 tbhits 0 time 10 pv h1h2 c5d4 f3d5 g8g7 d3d4 f8f5 d2b4
+info depth 9 seldepth 12 multipv 1 score cp -70 nodes 6246 nps 567818 hashfull 1 tbhits 0 time 11 pv h1h2 c5d4 f3d5 g8g7 d3d4 d7c5 g1h3
+info depth 10 seldepth 17 multipv 1 score cp -58 nodes 12999 nps 393909 hashfull 3 tbhits 0 time 33 pv h1h2 g4f5 d3b3 g8h7
+info depth 11 seldepth 19 multipv 1 score cp -63 nodes 22751 nps 406267 hashfull 5 tbhits 0 time 56 pv h1h2 c5d4 d2b4 e7h7 d3b3 h7f7 f3d5 g4e6 d5e6 f7e6 b3e6 e8e6 b4f8 g8f8 g1f3
+info depth 12 seldepth 21 multipv 1 score cp -70 nodes 31822 nps 441972 hashfull 8 tbhits 0 time 72 pv h1h2 c5d4 d2b4 e7h7 d3b3 g4e6 f3d5 h7f7 d5e6 f7e6 b3e6 e8e6 b4f8 d7f8 g1f3 e6g6 f3d4 f8e6 d4e6 g6e6
+info depth 13 seldepth 31 multipv 1 score cp -36 nodes 72014 nps 549725 hashfull 21 tbhits 0 time 131 pv h1h2 c5d4 d2b4 e7h7 d3b3 g4e6 f3d5 h7f7 d5e6 f7e6 b3e6 e8e6 b4f8 g8f8
+bestmove h1h2 ponder c5d4
+ACCT 32 nodes=72014 mainCalls=63511 rootCalls=67 horizonToQ=10220 reachedMoveLoop=21915 qCalls=28377 qFromRazor=870 mainMoves=54727 probcutMoves=4300 qMoves=12987 nullMoves=2858 childCalls=55728 nullCalls=2858 verifyCalls=0 excludedCalls=1853 probcutCalls=3005 illegalMain=7150 illegalProbcut=18 illegalQ=2609 prunedMain=101782 prunedQ=28150 exitRep=91 exitDraw=0 exitMdp=0 exitTt=3999 exitTb=0 exitRazor=870 exitFutility=21131 exitNull=1745 exitProbcut=3540 exitSmallProbcut=268 qExitRep=27 qExitDraw=0 qExitTt=5640 qExitStandPat=7017
+
+Position: 33/48 (r3k2r/3nnpbp/q2pp1p1/p7/Pp1PPPP1/4BNN1/1P5P/R2Q1RK1 w kq - 0 16)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 5 multipv 1 score cp 35 nodes 49 nps 49000 hashfull 10 tbhits 0 time 1 pv f4f5
+info depth 2 seldepth 4 multipv 1 score cp 36 nodes 94 nps 94000 hashfull 10 tbhits 0 time 1 pv f4f5
+info depth 3 seldepth 3 multipv 1 score cp 45 nodes 148 nps 148000 hashfull 10 tbhits 0 time 1 pv f4f5
+info depth 4 seldepth 3 multipv 1 score cp 52 nodes 216 nps 216000 hashfull 10 tbhits 0 time 1 pv f4f5
+info depth 5 seldepth 3 multipv 1 score cp 64 nodes 296 nps 296000 hashfull 10 tbhits 0 time 1 pv f4f5
+info depth 6 seldepth 3 multipv 1 score cp 92 nodes 379 nps 379000 hashfull 10 tbhits 0 time 1 pv f4f5
+info depth 7 seldepth 13 multipv 1 score cp 88 nodes 1139 nps 569500 hashfull 10 tbhits 0 time 2 pv a1c1 a8c8 c1c8 a6c8 f4f5 e8g8
+info depth 8 seldepth 11 multipv 1 score cp 102 nodes 6273 nps 448071 hashfull 12 tbhits 0 time 14 pv f4f5 e8g8 d1d2 e6f5 g4f5
+info depth 9 seldepth 14 multipv 1 score cp 88 nodes 8389 nps 493470 hashfull 13 tbhits 0 time 17 pv f4f5 e8g8 d1d2 e6f5 g4f5 g8h8 b2b3 g6f5 e3h6 g7h6 d2h6 f5e4
+info depth 10 seldepth 16 multipv 1 score cp 96 nodes 10238 nps 511900 hashfull 14 tbhits 0 time 20 pv f4f5 e6f5 g4f5 d7f6 f1e1 e8g8 d1d2 g8h8 e3h6
+info depth 11 seldepth 16 multipv 1 score cp 128 nodes 13186 nps 470928 hashfull 14 tbhits 0 time 28 pv f4f5 e6f5 g4f5 e8g8
+info depth 12 seldepth 21 multipv 1 score cp 122 nodes 24816 nps 435368 hashfull 18 tbhits 0 time 57 pv f4f5 e6f5 g4f5 g6f5 f3h4 f5e4 d1h5 d7f6 h5g5 h8g8 f1f6 g7f6 g5f6 a6d3 a1e1
+info depth 13 seldepth 21 multipv 1 score cp 130 nodes 48402 nps 469922 hashfull 27 tbhits 0 time 103 pv f4f5 e8g8 d1d2 e6f5 g4f5 g8h8 e3h6 g7h6 d2h6 e7g8 h6h4 a8c8 g1h1 d7f6 a1e1 c8e8 f3g5 h7h6 g5f3
+bestmove f4f5 ponder e8g8
+ACCT 33 nodes=48402 mainCalls=43802 rootCalls=54 horizonToQ=6639 reachedMoveLoop=15559 qCalls=15833 qFromRazor=417 mainMoves=39625 probcutMoves=2326 qMoves=6451 nullMoves=1003 childCalls=40643 nullCalls=1003 verifyCalls=0 excludedCalls=901 probcutCalls=1201 illegalMain=1330 illegalProbcut=49 illegalQ=674 prunedMain=70905 prunedQ=11568 exitRep=83 exitDraw=0 exitMdp=0 exitTt=2024 exitTb=0 exitRazor=417 exitFutility=16763 exitNull=797 exitProbcut=1520 exitSmallProbcut=115 qExitRep=8 qExitDraw=0 qExitTt=2024 qExitStandPat=5779
+
+Position: 34/48 (3Qb1k1/1r2ppb1/pN1n2q1/Pp1Pp1Pr/4P2p/4BP2/4B1R1/1R5K b - - 11 40)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 4 multipv 1 score cp -232 nodes 39 nps 39000 hashfull 3 tbhits 0 time 1 pv f7f5
+info depth 2 seldepth 4 multipv 1 score cp -246 nodes 88 nps 88000 hashfull 3 tbhits 0 time 1 pv g8h7 d8a8
+info depth 3 seldepth 6 multipv 1 score cp -246 nodes 126 nps 126000 hashfull 3 tbhits 0 time 1 pv g8h7 d8a8 f7f5
+info depth 4 seldepth 8 multipv 1 score cp -245 nodes 184 nps 184000 hashfull 3 tbhits 0 time 1 pv g8h7 h1h2 f7f5 g5f6 g6f6
+info depth 5 seldepth 6 multipv 1 score cp -245 nodes 239 nps 239000 hashfull 3 tbhits 0 time 1 pv g8h7 h1h2 f7f5 g5f6 g6f6
+info depth 6 seldepth 10 multipv 1 score cp -270 nodes 745 nps 372500 hashfull 3 tbhits 0 time 2 pv f7f5 g5f6 g6f6 g2g4 g8h7
+info depth 7 seldepth 10 multipv 1 score cp -222 nodes 878 nps 439000 hashfull 3 tbhits 0 time 2 pv f7f5 g5f6 g6f6 g2g4 g8h7 b1c1 g7h6
+info depth 8 seldepth 10 multipv 1 score cp -255 nodes 1004 nps 502000 hashfull 3 tbhits 0 time 2 pv f7f5 g5f6 g6f6 b6a8 g8h7 a8c7 g7h6
+info depth 9 seldepth 15 multipv 1 score cp -296 nodes 4465 nps 637857 hashfull 6 tbhits 0 time 7 pv g8f8 b1c1 f7f5 g5f6 g6f6 c1g1
+info depth 10 seldepth 15 multipv 1 score cp -292 nodes 5517 nps 613000 hashfull 6 tbhits 0 time 9 pv f7f5 g5f6 g6f6 b1g1 h5h7 b6a8 f6f8 a8c7 e8f7 d8d7 h4h3 g2g4
+info depth 11 seldepth 21 multipv 1 score cp -260 nodes 10387 nps 649187 hashfull 8 tbhits 0 time 16 pv f7f5 g5f6 g6f6 b6c8 f6f8 b1c1 h4h3 g2g3 h3h2
+info depth 12 seldepth 20 multipv 1 score cp -230 nodes 20945 nps 654531 hashfull 10 tbhits 0 time 32 pv f7f5 g5f6 g6f6 b1g1 h5h7 d8a8 g8h8 a8a6 g7h6
+info depth 13 seldepth 26 multipv 1 score cp -220 nodes 37803 nps 510851 hashfull 20 tbhits 0 time 74 pv f7f5 g5f6 g6f6 g2g4 g8h8 b1f1 h5h7 f3f4 h4h3
+bestmove f7f5 ponder g5f6
+ACCT 34 nodes=37803 mainCalls=32831 rootCalls=25 horizonToQ=5385 reachedMoveLoop=13888 qCalls=13966 qFromRazor=562 mainMoves=29784 probcutMoves=2184 qMoves=5835 nullMoves=430 childCalls=30454 nullCalls=430 verifyCalls=0 excludedCalls=711 probcutCalls=1211 illegalMain=5187 illegalProbcut=162 illegalQ=2195 prunedMain=56970 prunedQ=20263 exitRep=187 exitDraw=0 exitMdp=0 exitTt=1349 exitTb=0 exitRazor=562 exitFutility=9491 exitNull=271 exitProbcut=1698 exitSmallProbcut=147 qExitRep=14 qExitDraw=0 qExitTt=1819 qExitStandPat=3692
+
+Position: 35/48 (4k3/3q1r2/1N2r1b1/3ppN2/2nPP3/1B1R2n1/2R1Q3/3K4 w - - 5 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 12 multipv 1 score cp 238 nodes 104 nps 104000 hashfull 47 tbhits 0 time 1 pv d3g3
+info depth 2 seldepth 6 multipv 1 score cp 191 nodes 289 nps 289000 hashfull 47 tbhits 0 time 1 pv d3g3 c4b6
+info depth 3 seldepth 6 multipv 1 score cp 166 nodes 456 nps 456000 hashfull 47 tbhits 0 time 1 pv d3g3 c4b6 e2h2
+info depth 4 seldepth 7 multipv 1 score cp 189 nodes 528 nps 528000 hashfull 47 tbhits 0 time 1 pv d3g3 c4b6 e2h2
+info depth 5 seldepth 8 multipv 1 score cp 195 nodes 625 nps 625000 hashfull 47 tbhits 0 time 1 pv d3g3 c4b6 e2h2 d5e4
+info depth 6 seldepth 12 multipv 1 score cp 153 nodes 1735 nps 867500 hashfull 48 tbhits 0 time 2 pv b6d7 g3e2 d7e5 d5e4 c2c4 e4d3
+info depth 7 seldepth 13 multipv 1 score cp 159 nodes 1918 nps 639333 hashfull 48 tbhits 0 time 3 pv b6d7 g3e2 d7e5 d5e4 c2c4 f7f5 c4c8 e8e7 b3e6 e4d3 e6f5 g6f5
+info depth 8 seldepth 13 multipv 1 score cp 159 nodes 2002 nps 667333 hashfull 48 tbhits 0 time 3 pv b6d7 g3e2 d7e5 d5e4 c2c4 f7f5 c4c8 e8e7 b3e6 e4d3 e6f5 g6f5
+info depth 9 seldepth 15 multipv 1 score cp 105 nodes 6200 nps 620000 hashfull 50 tbhits 0 time 10 pv b6d7 g3e2 d7e5 d5e4 c2c4 f7f5 c4c8 e8e7 b3e6 e4d3 e6f5 g6f5 c8c7 e7d6
+info depth 10 seldepth 17 multipv 1 score cp 170 nodes 7458 nps 678000 hashfull 50 tbhits 0 time 11 pv b6d7 g3e2 d7e5 d5e4 c2c4 f7f5 c4c8 e8e7 b3e6 e7e6
+info depth 11 seldepth 22 multipv 1 score cp 66 nodes 30006 nps 232604 hashfull 60 tbhits 0 time 129 pv b6d7 g3e2 d7c5 e2f4 b3a4 e8f8 c5e6 f4e6 d4e5 g6f5 e4f5 f7f5
+info depth 12 seldepth 21 multipv 1 score cp 87 nodes 49632 nps 295428 hashfull 67 tbhits 0 time 168 pv d3g3 e6b6 c2c4 d5c4 e2c4 b6b3 g3b3 g6f5 b3b8 e8e7 c4c5 d7d6
+info depth 13 seldepth 26 multipv 1 score cp 68 nodes 117981 nps 457290 hashfull 90 tbhits 0 time 258 pv b6d7 g3e2 d7c5 e2f4 b3a4 e8f8 c5e6 f4e6 e4d5 f7f5 d5e6 f5f1 d1e2 g6d3 e2d3
+bestmove b6d7 ponder g3e2
+ACCT 35 nodes=117981 mainCalls=98840 rootCalls=50 horizonToQ=18923 reachedMoveLoop=37987 qCalls=49344 qFromRazor=846 mainMoves=88406 probcutMoves=4687 qMoves=24888 nullMoves=3055 childCalls=90026 nullCalls=3055 verifyCalls=3 excludedCalls=2914 probcutCalls=2792 illegalMain=22899 illegalProbcut=235 illegalQ=7770 prunedMain=104064 prunedQ=23747 exitRep=343 exitDraw=0 exitMdp=0 exitTt=4516 exitTb=0 exitRazor=846 exitFutility=31373 exitNull=1494 exitProbcut=3358 exitSmallProbcut=372 qExitRep=90 qExitDraw=0 qExitTt=7406 qExitStandPat=15481
+
+Position: 36/48 (8/8/8/8/5kp1/P7/8/1K1N4 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 2 multipv 1 score cp 114 nodes 10 nps 10000 hashfull 5 tbhits 0 time 1 pv b1c2
+info depth 2 seldepth 3 multipv 1 score cp 100 nodes 46 nps 46000 hashfull 5 tbhits 0 time 1 pv b1c2 g4g3
+info depth 3 seldepth 5 multipv 1 score cp 62 nodes 174 nps 174000 hashfull 5 tbhits 0 time 1 pv d1c3 g4g3 c3e2 f4f3
+info depth 4 seldepth 5 multipv 1 score cp 79 nodes 252 nps 252000 hashfull 5 tbhits 0 time 1 pv d1c3 g4g3
+info depth 5 seldepth 7 multipv 1 score cp 54 nodes 494 nps 494000 hashfull 5 tbhits 0 time 1 pv d1f2 f4f3
+info depth 6 seldepth 6 multipv 1 score cp 83 nodes 657 nps 657000 hashfull 5 tbhits 0 time 1 pv d1f2
+info depth 7 seldepth 7 multipv 1 score cp 107 nodes 868 nps 868000 hashfull 5 tbhits 0 time 1 pv d1f2 g4g3 f2h3 f4f3 b1c2
+info depth 8 seldepth 9 multipv 1 score cp 125 nodes 1130 nps 1130000 hashfull 5 tbhits 0 time 1 pv d1f2 g4g3 f2h3 f4f3 b1c2
+info depth 9 seldepth 13 multipv 1 score cp 110 nodes 1605 nps 802500 hashfull 5 tbhits 0 time 2 pv d1f2 g4g3 f2h3 f4e5 b1c2 g3g2 h3g1
+info depth 10 seldepth 18 multipv 1 score cp 172 nodes 9307 nps 930700 hashfull 9 tbhits 0 time 10 pv b1c2 g4g3 c2d3 g3g2 d1c3 f4e5 c3e2 e5d6 d3e3 d6c5
+info depth 11 seldepth 23 multipv 1 score cp 195 nodes 15651 nps 978187 hashfull 10 tbhits 0 time 16 pv b1c2 g4g3 c2d3 g3g2 d1c3 g2g1n d3d4
+info depth 12 seldepth 30 multipv 1 score cp 100 nodes 32295 nps 922714 hashfull 14 tbhits 0 time 35 pv b1c2 g4g3 c2d3 g3g2 d1c3 g2g1n d3d4 g1f3 d4d5 f3d2 a3a4 d2b3 d5c4 b3a5 c4b5 a5b3 b5b4 b3d4 b4c4 f4e5 a4a5 d4c6
+info depth 13 seldepth 40 multipv 1 score cp 158 nodes 69297 nps 1004304 hashfull 21 tbhits 0 time 69 pv b1c2 g4g3 c2d3 g3g2 d1c3 g2g1n d3d4 g1f3 d4d5 f3d2 a3a4 d2b3 d5c4 b3d4
+bestmove b1c2 ponder g4g3
+ACCT 36 nodes=69297 mainCalls=74671 rootCalls=69 horizonToQ=10538 reachedMoveLoop=22799 qCalls=14593 qFromRazor=204 mainMoves=65446 probcutMoves=2255 qMoves=1596 nullMoves=4191 childCalls=66340 nullCalls=4191 verifyCalls=184 excludedCalls=2174 probcutCalls=1713 illegalMain=16578 illegalProbcut=116 illegalQ=644 prunedMain=29549 prunedQ=1119 exitRep=1435 exitDraw=0 exitMdp=0 exitTt=6835 exitTb=0 exitRazor=204 exitFutility=27715 exitNull=3228 exitProbcut=1917 exitSmallProbcut=376 qExitRep=245 qExitDraw=0 qExitTt=4975 qExitStandPat=4729
+
+Position: 37/48 (8/8/8/5N2/8/p7/8/2NK3k w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 2 multipv 1 score cp 24 nodes 17 nps 17000 hashfull 7 tbhits 0 time 1 pv d1e2
+info depth 2 seldepth 3 multipv 1 score cp 30 nodes 39 nps 39000 hashfull 7 tbhits 0 time 1 pv d1e2
+info depth 3 seldepth 5 multipv 1 score cp 37 nodes 130 nps 130000 hashfull 7 tbhits 0 time 1 pv d1e1
+info depth 4 seldepth 6 multipv 1 score cp 39 nodes 267 nps 267000 hashfull 7 tbhits 0 time 1 pv d1c2 h1h2
+info depth 5 seldepth 6 multipv 1 score cp 47 nodes 446 nps 446000 hashfull 7 tbhits 0 time 1 pv c1a2
+info depth 6 seldepth 7 multipv 1 score cp 55 nodes 584 nps 584000 hashfull 7 tbhits 0 time 1 pv c1a2 h1h2 d1c2
+info depth 7 seldepth 8 multipv 1 score cp 51 nodes 1323 nps 661500 hashfull 8 tbhits 0 time 2 pv c1a2 h1g2 d1c2 g2h2
+info depth 8 seldepth 9 multipv 1 score cp 53 nodes 1435 nps 717500 hashfull 8 tbhits 0 time 2 pv c1a2 h1g2 d1c2 g2h2 f5e3 h2h3 a2c3 h3h4
+info depth 9 seldepth 11 multipv 1 score cp 75 nodes 5712 nps 634666 hashfull 10 tbhits 0 time 9 pv c1a2 h1g1 d1e2
+info depth 10 seldepth 17 multipv 1 score cp 62 nodes 8263 nps 688583 hashfull 11 tbhits 0 time 12 pv c1a2 h1h2 d1e2 h2g2 e2e3 g2h3 e3f3 h3h2 f5e7 h2h3 e7g6 h3h2 f3g4 h2g2 g6h4 g2f2
+info depth 11 seldepth 15 multipv 1 score cp 81 nodes 9335 nps 718076 hashfull 11 tbhits 0 time 13 pv c1a2 h1h2 d1e2 h2g2 e2e3 g2h2 e3f2
+info depth 12 seldepth 17 multipv 1 score cp 77 nodes 10502 nps 750142 hashfull 11 tbhits 0 time 14 pv c1a2 h1g1 d1e2 g1g2 e2e3 g2f1 e3f3 f1e1 f5e7 e1d2 e7d5
+info depth 13 seldepth 22 multipv 1 score cp 53 nodes 31517 nps 594660 hashfull 18 tbhits 0 time 53 pv c1a2 h1g1 d1e2 g1g2 e2e3 g2h2 e3f2 h2h3 f2f3 h3h2 f5e7 h2h3 e7g6 h3h2 g6f4 h2g1 f4d5
+bestmove c1a2 ponder h1g1
+ACCT 37 nodes=31517 mainCalls=31848 rootCalls=48 horizonToQ=5645 reachedMoveLoop=13856 qCalls=6676 qFromRazor=4 mainMoves=30490 probcutMoves=369 qMoves=658 nullMoves=5 childCalls=30718 nullCalls=5 verifyCalls=0 excludedCalls=902 probcutCalls=175 illegalMain=6543 illegalProbcut=60 illegalQ=128 prunedMain=16194 prunedQ=181 exitRep=972 exitDraw=0 exitMdp=0 exitTt=2910 exitTb=0 exitRazor=4 exitFutility=8211 exitNull=4 exitProbcut=246 exitSmallProbcut=1 qExitRep=190 qExitDraw=0 qExitTt=1337 qExitStandPat=2838
+
+Position: 38/48 (8/3k4/8/8/8/4B3/4KB2/2B5 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 2 multipv 1 score cp 343 nodes 21 nps 21000 hashfull 10 tbhits 0 time 1 pv e2d3
+info depth 2 seldepth 3 multipv 1 score cp 317 nodes 70 nps 70000 hashfull 10 tbhits 0 time 1 pv c1d2 d7c6
+info depth 3 seldepth 4 multipv 1 score cp 330 nodes 100 nps 100000 hashfull 10 tbhits 0 time 1 pv c1d2 d7c6 d2c3
+info depth 4 seldepth 5 multipv 1 score cp 327 nodes 181 nps 181000 hashfull 10 tbhits 0 time 1 pv e2f3 d7c6
+info depth 5 seldepth 6 multipv 1 score cp 335 nodes 263 nps 263000 hashfull 10 tbhits 0 time 1 pv c1b2 d7c6 e2f3
+info depth 6 seldepth 8 multipv 1 score cp 355 nodes 515 nps 515000 hashfull 10 tbhits 0 time 1 pv e2d3 d7c7
+info depth 7 seldepth 7 multipv 1 score cp 392 nodes 816 nps 816000 hashfull 10 tbhits 0 time 1 pv c1a3 d7c6 e2d2 c6d5 d2c1
+info depth 8 seldepth 10 multipv 1 score cp 387 nodes 1198 nps 1198000 hashfull 10 tbhits 0 time 1 pv e2d3 d7d6 e3b6 d6c6 c1a3
+info depth 9 seldepth 11 multipv 1 score cp 379 nodes 1880 nps 1880000 hashfull 11 tbhits 0 time 1 pv c1a3 d7c6 e2d3 c6d7
+info depth 10 seldepth 14 multipv 1 score cp 396 nodes 2757 nps 2757000 hashfull 11 tbhits 0 time 1 pv c1a3 d7c6 e2d3 c6d5 a3b2 d5d6 d3e4 d6d7
+info depth 11 seldepth 17 multipv 1 score cp 421 nodes 6859 nps 2286333 hashfull 12 tbhits 0 time 3 pv e2f3 d7c6 f3e4 c6d6 c1a3 d6c6 e3d4 c6c7
+info depth 12 seldepth 16 multipv 1 score cp 431 nodes 9021 nps 2255250 hashfull 12 tbhits 0 time 4 pv e3f4 d7c6 e2f3 c6d5 c1e3 d5c6 f3e4 c6d7 e4d5 d7c8
+info depth 13 seldepth 16 multipv 1 score cp 427 nodes 18095 nps 2261875 hashfull 14 tbhits 0 time 8 pv e3f4 d7c6 e2e3 c6c5 e3e4 c5c4 f2e3 c4b5 f4e5 b5c6
+bestmove e3f4 ponder d7c6
+ACCT 38 nodes=18095 mainCalls=18450 rootCalls=15 horizonToQ=5190 reachedMoveLoop=7623 qCalls=5413 qFromRazor=1 mainMoves=17873 probcutMoves=25 qMoves=197 nullMoves=13 childCalls=18299 nullCalls=13 verifyCalls=0 excludedCalls=110 probcutCalls=13 illegalMain=5263 illegalProbcut=108 illegalQ=107 prunedMain=6592 prunedQ=192 exitRep=344 exitDraw=0 exitMdp=0 exitTt=1152 exitTb=0 exitRazor=1 exitFutility=4102 exitNull=13 exitProbcut=25 exitSmallProbcut=11 qExitRep=108 qExitDraw=0 qExitTt=1409 qExitStandPat=1704
+
+Position: 39/48 (8/8/1P6/5pr1/8/4R3/7k/2K5 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 2 multipv 1 score cp 112 nodes 22 nps 22000 hashfull 13 tbhits 0 time 1 pv b6b7
+info depth 2 seldepth 3 multipv 1 score cp 338 nodes 48 nps 48000 hashfull 13 tbhits 0 time 1 pv b6b7
+info depth 3 seldepth 7 multipv 1 score cp 138 nodes 240 nps 240000 hashfull 13 tbhits 0 time 1 pv e3f3 g5g1 c1b2
+info depth 4 seldepth 7 multipv 1 score cp 140 nodes 445 nps 445000 hashfull 13 tbhits 0 time 1 pv e3f3 h2g2 b6b7
+info depth 5 seldepth 5 multipv 1 score cp 148 nodes 529 nps 529000 hashfull 13 tbhits 0 time 1 pv e3f3 h2g2 b6b7
+info depth 6 seldepth 7 multipv 1 score cp 169 nodes 684 nps 684000 hashfull 13 tbhits 0 time 1 pv e3f3 h2g2 b6b7
+info depth 7 seldepth 9 multipv 1 score cp 170 nodes 751 nps 751000 hashfull 13 tbhits 0 time 1 pv e3f3 h2g2 b6b7 g2f3 b7b8q g5g1 c1d2
+info depth 8 seldepth 14 multipv 1 score cp 11 nodes 4801 nps 960200 hashfull 14 tbhits 0 time 5 pv c1d2 g5g8 e3f3
+info depth 9 seldepth 12 multipv 1 score cp 145 nodes 7677 nps 959625 hashfull 15 tbhits 0 time 8 pv e3e5 g5g6 e5b5 f5f4 b6b7
+info depth 10 seldepth 23 multipv 1 score cp 65 nodes 14604 nps 859058 hashfull 17 tbhits 0 time 17 pv e3e5 g5g1 c1c2 g1g2 c2c3 g2g3 c3b2 g3g2 b2b3 g2g3 b3b4 g3g4 b4a5
+info depth 11 seldepth 23 multipv 1 score cp 62 nodes 35845 nps 874268 hashfull 25 tbhits 0 time 41 pv e3e5 g5g1 c1c2 g1g2 c2c3 f5f4 e5h5 h2g1 b6b7 g2g3 c3c4 g3g8 h5g5 g8g5 b7b8q f4f3 b8f4 f3f2 f4g5 g1h2
+info depth 12 seldepth 25 multipv 1 score cp 59 nodes 38398 nps 872681 hashfull 25 tbhits 0 time 44 pv e3e5 g5g1 c1c2 g1g2 c2c3 f5f4 e5h5 h2g1 b6b7 g2g8 h5g5 g8g5 b7b8q f4f3 b8f4 f3f2 f4g5 g1h1 g5d5 h1h2 d5e5 h2g2 e5g7 g2h2
+info depth 13 seldepth 27 multipv 1 score cp 92 nodes 42185 nps 897553 hashfull 26 tbhits 0 time 47 pv e3e5 g5g1 c1c2 g1g2 c2d3 g2g3 d3c4 g3g4 c4d5 g4b4 d5c5
+bestmove e3e5 ponder g5g1
+ACCT 39 nodes=42185 mainCalls=43690 rootCalls=69 horizonToQ=7152 reachedMoveLoop=16566 qCalls=10566 qFromRazor=221 mainMoves=38992 probcutMoves=1079 qMoves=2114 nullMoves=1669 childCalls=39568 nullCalls=1669 verifyCalls=0 excludedCalls=1624 probcutCalls=760 illegalMain=6074 illegalProbcut=10 illegalQ=724 prunedMain=33678 prunedQ=1708 exitRep=599 exitDraw=0 exitMdp=0 exitTt=3686 exitTb=0 exitRazor=221 exitFutility=13305 exitNull=1228 exitProbcut=933 exitSmallProbcut=437 qExitRep=93 qExitDraw=0 qExitTt=3142 qExitStandPat=2563
+
+Position: 40/48 (8/2p4P/8/kr6/6R1/8/8/1K6 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 4 multipv 1 score cp 131 nodes 8 nps 8000 hashfull 0 tbhits 0 time 1 pv b1c2
+info depth 2 seldepth 3 multipv 1 score cp 394 nodes 19 nps 19000 hashfull 0 tbhits 0 time 1 pv b1c2
+info depth 3 seldepth 4 multipv 1 score cp 154 nodes 48 nps 48000 hashfull 0 tbhits 0 time 1 pv b1c2 b5c5 c2d3
+info depth 4 seldepth 6 multipv 1 score cp 31 nodes 185 nps 185000 hashfull 0 tbhits 0 time 1 pv b1a2 b5h5
+info depth 5 seldepth 7 multipv 1 score cp 23 nodes 392 nps 392000 hashfull 1 tbhits 0 time 1 pv b1a1 b5h5 h7h8r h5h8
+info depth 6 seldepth 7 multipv 1 score cp 9 nodes 690 nps 690000 hashfull 1 tbhits 0 time 1 pv b1c1 b5h5 h7h8q h5h8 g4g5 a5b4
+info depth 7 seldepth 9 multipv 1 score cp 7 nodes 962 nps 962000 hashfull 1 tbhits 0 time 1 pv b1c2 b5c5 c2b3 c5h5 h7h8r h5h8
+info depth 8 seldepth 12 multipv 1 score cp 77 nodes 1285 nps 1285000 hashfull 1 tbhits 0 time 1 pv b1a2 b5h5
+info depth 9 seldepth 9 multipv 1 score cp 156 nodes 1444 nps 722000 hashfull 1 tbhits 0 time 2 pv b1a2 b5h5 g4g5 h5g5 h7h8q
+info depth 10 seldepth 11 multipv 1 score cp 185 nodes 1699 nps 849500 hashfull 1 tbhits 0 time 2 pv b1a2 b5h5 g4g5 h5g5 h7h8q g5g2 a2b1 g2g1 b1c2
+info depth 11 seldepth 25 multipv 1 score cp 71 nodes 16877 nps 992764 hashfull 4 tbhits 0 time 17 pv b1a2 b5h5 g4g5 h5g5 h7h8q g5c5 h8b8 a5a6 b8a8 a6b6 a2b3 c5b5 b3a4 b5e5 a4b4
+info depth 12 seldepth 25 multipv 1 score cp 101 nodes 34670 nps 937027 hashfull 10 tbhits 0 time 37 pv b1a2 b5h5 g4g5 h5g5 h7h8q g5c5 h8d4 a5b5 a2b3 b5c6 b3a4
+info depth 13 seldepth 23 multipv 1 score cp 95 nodes 35233 nps 952243 hashfull 10 tbhits 0 time 37 pv b1a2 b5h5 g4g5 h5g5 h7h8q g5c5 h8d4 a5b5 a2b3 b5b6 b3a4 b6c6 d4e4 c6d7
+bestmove b1a2 ponder b5h5
+ACCT 40 nodes=35233 mainCalls=35921 rootCalls=62 horizonToQ=7035 reachedMoveLoop=14502 qCalls=9057 qFromRazor=142 mainMoves=33353 probcutMoves=445 qMoves=1435 nullMoves=649 childCalls=34163 nullCalls=649 verifyCalls=1 excludedCalls=721 probcutCalls=325 illegalMain=11408 illegalProbcut=22 illegalQ=1257 prunedMain=23962 prunedQ=1829 exitRep=986 exitDraw=0 exitMdp=0 exitTt=2920 exitTb=0 exitRazor=142 exitFutility=9414 exitNull=509 exitProbcut=413 exitSmallProbcut=271 qExitRep=219 qExitDraw=0 qExitTt=2578 qExitStandPat=2140
+
+Position: 41/48 (8/8/3P3k/8/1p6/8/1P6/1K3n2 b - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 3 multipv 1 score cp -70 nodes 14 nps 14000 hashfull 23 tbhits 0 time 1 pv f1d2 b1c2
+info depth 2 seldepth 3 multipv 1 score cp -70 nodes 28 nps 28000 hashfull 23 tbhits 0 time 1 pv f1d2 b1c2
+info depth 3 seldepth 5 multipv 1 score cp -183 nodes 263 nps 263000 hashfull 23 tbhits 0 time 1 pv h6g7 d6d7
+info depth 4 seldepth 5 multipv 1 score cp -61 nodes 321 nps 321000 hashfull 23 tbhits 0 time 1 pv f1d2 b1c2 d2e4
+info depth 5 seldepth 7 multipv 1 score cp -61 nodes 367 nps 367000 hashfull 23 tbhits 0 time 1 pv f1d2 b1c2 d2e4
+info depth 6 seldepth 7 multipv 1 score cp -64 nodes 398 nps 398000 hashfull 23 tbhits 0 time 1 pv f1d2 b1c2 d2e4 d6d7 b4b3 c2b1
+info depth 7 seldepth 9 multipv 1 score cp -27 nodes 677 nps 677000 hashfull 23 tbhits 0 time 1 pv f1d2 b1c2 d2f3
+info depth 8 seldepth 10 multipv 1 score cp -13 nodes 1079 nps 1079000 hashfull 23 tbhits 0 time 1 pv f1d2 b1c2 d2f3
+info depth 9 seldepth 15 multipv 1 score cp -27 nodes 2476 nps 825333 hashfull 24 tbhits 0 time 3 pv f1d2 b1c2 d2f3 d6d7 f3d4 c2d3 d4c6 d3e4 c6d8 e4d5 b4b3
+info depth 10 seldepth 15 multipv 1 score cp -26 nodes 2618 nps 872666 hashfull 24 tbhits 0 time 3 pv f1d2 b1c2 d2f3 d6d7 f3d4 c2d3 d4c6 d3e4 c6d8 e4d5 b4b3 d5c5 d8e6 c5c6
+info depth 11 seldepth 25 multipv 1 score cp -216 nodes 15067 nps 1159000 hashfull 26 tbhits 0 time 13 pv f1d2 b1a2 b4b3 a2a1 h6g5 d6d7 g5f4 d7d8q f4e3 d8g8
+info depth 12 seldepth 28 multipv 1 score cp -222 nodes 18770 nps 1251333 hashfull 27 tbhits 0 time 15 pv f1d2 b1a2 b4b3 a2a1 h6g5 d6d7 g5f4 d7d8q f4e3 d8e8 e3d3 e8g6 d3e2 g6h7 e2d1 h7h1 d1c2 h1e1 c2d3 e1f2 d3c2 f2c5 c2d3
+info depth 13 seldepth 30 multipv 1 score cp -210 nodes 21300 nps 1331250 hashfull 27 tbhits 0 time 16 pv f1d2 b1a2 b4b3 a2a1 h6g5 d6d7 g5f4 d7d8q f4e3 d8e8 e3d3 e8g6 d3e2 g6h7 e2d1 h7h1 d1e2 h1h5 e2d3 h5e8 d3c2 e8e1 c2d3 e1f2 d3c2 f2c5 c2d1 c5c6 d1e2
+bestmove f1d2 ponder b1a2
+ACCT 41 nodes=21300 mainCalls=22477 rootCalls=62 horizonToQ=3560 reachedMoveLoop=8315 qCalls=4521 qFromRazor=48 mainMoves=20387 probcutMoves=556 qMoves=357 nullMoves=197 childCalls=20660 nullCalls=197 verifyCalls=0 excludedCalls=1037 probcutCalls=521 illegalMain=4621 illegalProbcut=55 illegalQ=160 prunedMain=13521 prunedQ=574 exitRep=755 exitDraw=0 exitMdp=0 exitTt=3169 exitTb=0 exitRazor=48 exitFutility=5915 exitNull=178 exitProbcut=537 exitSmallProbcut=174 qExitRep=174 qExitDraw=0 qExitTt=1367 qExitStandPat=1675
+
+Position: 42/48 (8/R7/2q5/8/6k1/8/1P5p/K6R w - - 0 124)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 6 multipv 1 score cp 70 nodes 46 nps 46000 hashfull 5 tbhits 0 time 1 pv h1h2
+info depth 2 seldepth 4 multipv 1 score cp 94 nodes 76 nps 76000 hashfull 5 tbhits 0 time 1 pv h1h2
+info depth 3 seldepth 4 multipv 1 score cp 111 nodes 108 nps 108000 hashfull 5 tbhits 0 time 1 pv h1h2
+info depth 4 seldepth 6 multipv 1 score cp 6 nodes 292 nps 292000 hashfull 5 tbhits 0 time 1 pv h1h2 c6c1 a1a2 c1c4 a2a1
+info depth 5 seldepth 6 multipv 1 score cp 73 nodes 354 nps 354000 hashfull 5 tbhits 0 time 1 pv h1h2
+info depth 6 seldepth 7 multipv 1 score cp 110 nodes 422 nps 422000 hashfull 5 tbhits 0 time 1 pv h1h2
+info depth 7 seldepth 10 multipv 1 score cp 0 nodes 990 nps 990000 hashfull 5 tbhits 0 time 1 pv h1h2 g4g3 h2h7 c6c1 a1a2 c1c4 a2a1
+info depth 8 seldepth 15 multipv 1 score cp 0 nodes 4839 nps 967800 hashfull 7 tbhits 0 time 5 pv h1h2 g4g3 h2h7 c6c1 a1a2 c1c4 a2a1
+info depth 9 seldepth 9 multipv 1 score cp 0 nodes 5505 nps 917500 hashfull 7 tbhits 0 time 6 pv h1h2 g4g3 h2h7 c6c1 a1a2 c1c4 a2a1
+info depth 10 seldepth 15 multipv 1 score cp 0 nodes 6273 nps 896142 hashfull 7 tbhits 0 time 7 pv h1h2 g4g3 h2h7 c6c1 a1a2 c1c4 a2b1 c4f1 b1a2
+info depth 11 seldepth 10 multipv 1 score cp 0 nodes 6868 nps 858500 hashfull 7 tbhits 0 time 8 pv h1h2 g4g3 h2h7 c6c1 a1a2 c1c4 a2b1 c4f1 b1a2
+info depth 12 seldepth 24 multipv 1 score cp 0 nodes 7505 nps 938125 hashfull 7 tbhits 0 time 8 pv h1h2 g4g3 h2h7 c6c1 a1a2 c1c4 a2b1 c4d3 b1a1 d3d1 a1a2 d1d5 b2b3 d5d2 a2a3 d2c1 a3a4 c1a1 a4b4 a1e1 b4a3
+info depth 13 seldepth 22 multipv 1 score cp 0 nodes 7891 nps 876777 hashfull 7 tbhits 0 time 9 pv h1h2 g4g3 h2h7 c6c1 a1a2 c1c4 a2b1 c4d3 b1a1 d3d1 a1a2 d1d5 b2b3 d5d2 a2a3 d2c1 a3a4 c1f4
+bestmove h1h2 ponder g4g3
+ACCT 42 nodes=7891 mainCalls=8255 rootCalls=46 horizonToQ=1294 reachedMoveLoop=3401 qCalls=1753 qFromRazor=29 mainMoves=7461 probcutMoves=90 qMoves=340 nullMoves=109 childCalls=7642 nullCalls=109 verifyCalls=0 excludedCalls=394 probcutCalls=64 illegalMain=2102 illegalProbcut=4 illegalQ=245 prunedMain=5304 prunedQ=433 exitRep=312 exitDraw=24 exitMdp=0 exitTt=469 exitTb=0 exitRazor=29 exitFutility=2557 exitNull=96 exitProbcut=73 exitSmallProbcut=94 qExitRep=113 qExitDraw=3 qExitTt=276 qExitStandPat=679
+
+Position: 43/48 (6k1/3b3r/1p1p4/p1n2p2/1PPNpP1q/P3Q1p1/1R1RB1P1/5K2 b - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 4 multipv 1 score cp 34 nodes 57 nps 57000 hashfull 9 tbhits 0 time 1 pv a5b4
+info depth 2 seldepth 3 multipv 1 score cp 39 nodes 99 nps 99000 hashfull 9 tbhits 0 time 1 pv a5b4
+info depth 3 seldepth 4 multipv 1 score cp 42 nodes 153 nps 153000 hashfull 9 tbhits 0 time 1 pv a5b4
+info depth 4 seldepth 7 multipv 1 score cp 39 nodes 472 nps 472000 hashfull 9 tbhits 0 time 1 pv a5b4 a3b4
+info depth 5 seldepth 7 multipv 1 score cp 548 nodes 635 nps 635000 hashfull 9 tbhits 0 time 1 pv h4f4 e2f3 f4e3
+info depth 6 seldepth 8 multipv 1 score cp 680 nodes 747 nps 747000 hashfull 9 tbhits 0 time 1 pv h4f4 f1e1 f4e3
+info depth 7 seldepth 11 multipv 1 score cp 748 nodes 1063 nps 1063000 hashfull 9 tbhits 0 time 1 pv h4f4 e2f3 f4e3 f3h5 h7h5 b4c5
+info depth 8 seldepth 10 multipv 1 score cp 883 nodes 1512 nps 1512000 hashfull 10 tbhits 0 time 1 pv h4f4 e2f3 f4e3 f3h5 h7h5 d4f3
+info depth 9 seldepth 10 multipv 1 score mate 5 nodes 1796 nps 1796000 hashfull 10 tbhits 0 time 1 pv h4f4 e2f3 f4e3 f3h5 h7h5 d4f3 h5h1 f3g1 h1g1
+info depth 10 seldepth 10 multipv 1 score mate 5 nodes 1984 nps 1984000 hashfull 10 tbhits 0 time 1 pv h4f4 e2f3 f4e3 f3h5 h7h5 d4f3 h5h1 f3g1 h1g1
+info depth 11 seldepth 10 multipv 1 score mate 5 nodes 2240 nps 2240000 hashfull 10 tbhits 0 time 1 pv h4f4 e2f3 f4e3 f3h5 h7h5 d4f3 h5h1 f3g1 h1g1
+info depth 12 seldepth 10 multipv 1 score mate 5 nodes 2572 nps 1286000 hashfull 10 tbhits 0 time 2 pv h4f4 e2f3 f4e3 f3h5 h7h5 d4f3 h5h1 f3g1 h1g1
+info depth 13 seldepth 10 multipv 1 score mate 5 nodes 2780 nps 1390000 hashfull 10 tbhits 0 time 2 pv h4f4 e2f3 f4e3 f3h5 h7h5 d4f3 h5h1 f3g1 h1g1
+bestmove h4f4 ponder e2f3
+ACCT 43 nodes=2780 mainCalls=2471 rootCalls=51 horizonToQ=505 reachedMoveLoop=1190 qCalls=1068 qFromRazor=125 mainMoves=2342 probcutMoves=31 qMoves=407 nullMoves=2 childCalls=2389 nullCalls=2 verifyCalls=0 excludedCalls=24 probcutCalls=5 illegalMain=1040 illegalProbcut=0 illegalQ=375 prunedMain=1031 prunedQ=530 exitRep=0 exitDraw=0 exitMdp=0 exitTt=246 exitTb=0 exitRazor=125 exitFutility=400 exitNull=2 exitProbcut=3 exitSmallProbcut=6 qExitRep=0 qExitDraw=0 qExitTt=221 qExitStandPat=424
+
+Position: 44/48 (r2r1n2/pp2bk2/2p1p2p/3q4/3PN1QP/2P3R1/P4PP1/5RK1 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 7 multipv 1 score cp 549 nodes 59 nps 59000 hashfull 8 tbhits 0 time 1 pv g4f3 e7f6 f3f6 f7e8
+info depth 2 seldepth 6 multipv 1 score cp 299 nodes 210 nps 210000 hashfull 8 tbhits 0 time 1 pv g1h1 d5a2
+info depth 3 seldepth 5 multipv 1 score cp 254 nodes 319 nps 319000 hashfull 8 tbhits 0 time 1 pv f1e1 f7e8 g4g8
+info depth 4 seldepth 5 multipv 1 score cp 242 nodes 365 nps 365000 hashfull 8 tbhits 0 time 1 pv f1e1 f7e8 g4g8 d5h5
+info depth 5 seldepth 11 multipv 1 score cp 261 nodes 514 nps 514000 hashfull 8 tbhits 0 time 1 pv g3f3 f7e8 f1e1 d5a2
+info depth 6 seldepth 7 multipv 1 score cp 268 nodes 566 nps 566000 hashfull 8 tbhits 0 time 1 pv g3f3 f7e8 f1e1 d5a2
+info depth 7 seldepth 8 multipv 1 score cp 310 nodes 642 nps 642000 hashfull 8 tbhits 0 time 1 pv g3f3 f7e8 f1e1 d5a2 g4g8
+info depth 8 seldepth 9 multipv 1 score cp 538 nodes 1376 nps 1376000 hashfull 8 tbhits 0 time 1 pv c3c4 d5f5 g3f3
+info depth 9 seldepth 11 multipv 1 score cp 572 nodes 1619 nps 809500 hashfull 8 tbhits 0 time 2 pv c3c4 d5f5 g3f3 d8d4 f3f5 e6f5 g4f5 f7g8 f5g4 g8h7
+info depth 10 seldepth 14 multipv 1 score cp 500 nodes 2069 nps 1034500 hashfull 9 tbhits 0 time 2 pv c3c4 d5f5 g3f3 f8g6 f3f5 e6f5 g4f5 f7g7 e4g3
+info depth 11 seldepth 23 multipv 1 score cp 553 nodes 8726 nps 671230 hashfull 11 tbhits 0 time 13 pv c3c4 d5f5 g3f3 f8g6 f3f5 e6f5 g4f5 f7g7 e4g3 d8f8
+info depth 12 seldepth 13 multipv 1 score cp 481 nodes 8962 nps 689384 hashfull 11 tbhits 0 time 13 pv c3c4 d5f5 g3f3 d8d4 f3f5 e6f5 g4f5 f7g8 f5e5 f8g6 e5d4
+info depth 13 seldepth 22 multipv 1 score cp 535 nodes 10740 nps 716000 hashfull 11 tbhits 0 time 15 pv c3c4 d5f5 g3f3 f5f3 g4f3 f7g8 f3g3 g8h7 g3c7 d8d4 c7e7 h7g8 e7b7
+bestmove c3c4 ponder d5f5
+ACCT 44 nodes=10740 mainCalls=8965 rootCalls=30 horizonToQ=1771 reachedMoveLoop=3778 qCalls=4460 qFromRazor=150 mainMoves=8201 probcutMoves=436 qMoves=2103 nullMoves=140 childCalls=8466 nullCalls=140 verifyCalls=0 excludedCalls=123 probcutCalls=206 illegalMain=2659 illegalProbcut=14 illegalQ=1315 prunedMain=10331 prunedQ=3632 exitRep=63 exitDraw=0 exitMdp=0 exitTt=278 exitTb=0 exitRazor=150 exitFutility=2578 exitNull=108 exitProbcut=239 exitSmallProbcut=275 qExitRep=8 qExitDraw=0 qExitTt=474 qExitStandPat=1280
+
+Position: 45/48 (8/8/8/8/8/6k1/6p1/6K1 w - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 0 score cp 0
+bestmove (none)
+ACCT 45 nodes=0 mainCalls=0 rootCalls=0 horizonToQ=0 reachedMoveLoop=0 qCalls=0 qFromRazor=0 mainMoves=0 probcutMoves=0 qMoves=0 nullMoves=0 childCalls=0 nullCalls=0 verifyCalls=0 excludedCalls=0 probcutCalls=0 illegalMain=0 illegalProbcut=0 illegalQ=0 prunedMain=0 prunedQ=0 exitRep=0 exitDraw=0 exitMdp=0 exitTt=0 exitTb=0 exitRazor=0 exitFutility=0 exitNull=0 exitProbcut=0 exitSmallProbcut=0 qExitRep=0 qExitDraw=0 qExitTt=0 qExitStandPat=0
+
+Position: 46/48 (7k/7P/6K1/8/3B4/8/8/8 b - - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 0 score mate 0
+bestmove (none)
+ACCT 46 nodes=0 mainCalls=0 rootCalls=0 horizonToQ=0 reachedMoveLoop=0 qCalls=0 qFromRazor=0 mainMoves=0 probcutMoves=0 qMoves=0 nullMoves=0 childCalls=0 nullCalls=0 verifyCalls=0 excludedCalls=0 probcutCalls=0 illegalMain=0 illegalProbcut=0 illegalQ=0 prunedMain=0 prunedQ=0 exitRep=0 exitDraw=0 exitMdp=0 exitTt=0 exitTb=0 exitRazor=0 exitFutility=0 exitNull=0 exitProbcut=0 exitSmallProbcut=0 qExitRep=0 qExitDraw=0 qExitTt=0 qExitStandPat=0
+
+Position: 47/48 (bb1n1rkr/ppp1Q1pp/3n1p2/3p4/3P4/6Pq/PPP1PP1P/BB1NNRKR w HFhf - 0 5)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 2 multipv 1 score cp 43 nodes 33 nps 33000 hashfull 8 tbhits 0 time 1 pv b2b4
+info depth 2 seldepth 3 multipv 1 score cp 78 nodes 67 nps 67000 hashfull 8 tbhits 0 time 1 pv b2b4
+info depth 3 seldepth 5 multipv 1 score cp -7 nodes 396 nps 396000 hashfull 8 tbhits 0 time 1 pv c2c4 d5c4 d4d5
+info depth 4 seldepth 6 multipv 1 score cp 34 nodes 448 nps 448000 hashfull 8 tbhits 0 time 1 pv c2c4
+info depth 5 seldepth 6 multipv 1 score cp -31 nodes 1104 nps 1104000 hashfull 8 tbhits 0 time 1 pv e7e3 f8e8 e3b3 e8e2 e1g2
+info depth 6 seldepth 9 multipv 1 score cp -29 nodes 1253 nps 1253000 hashfull 8 tbhits 0 time 1 pv e7e3 f8e8 e3c1 e8e2 e1g2
+info depth 7 seldepth 8 multipv 1 score cp -22 nodes 1325 nps 1325000 hashfull 8 tbhits 0 time 1 pv e7e3 f8e8 e3c1 e8e2 e1g2
+info depth 8 seldepth 9 multipv 1 score cp -13 nodes 1421 nps 1421000 hashfull 8 tbhits 0 time 1 pv e7e3 f8e8 e3c1 e8e2 e1g2
+info depth 9 seldepth 9 multipv 1 score cp 13 nodes 1599 nps 1599000 hashfull 8 tbhits 0 time 1 pv e7e3 f8e8 e3c1 e8e2 e1g2 e2e8 g2f4
+info depth 10 seldepth 10 multipv 1 score cp 100 nodes 1923 nps 961500 hashfull 8 tbhits 0 time 2 pv e7e3 f8e8 e3f3 f6f5
+info depth 11 seldepth 14 multipv 1 score cp 13 nodes 6737 nps 748555 hashfull 10 tbhits 0 time 9 pv e7e3 f8e8 e3d3 g8h8 b2b4 b7b5 c2c3 d6c4 b1c2
+info depth 12 seldepth 20 multipv 1 score cp -25 nodes 29372 nps 734300 hashfull 15 tbhits 0 time 40 pv e1d3 f8e8 d3f4 e8e7 f4h3 g8f7 d1e3 d6c4 e3c4 d5c4 b2b3 h8e8 b3c4 e7e2
+info depth 13 seldepth 19 multipv 1 score cp -71 nodes 50610 nps 755373 hashfull 21 tbhits 0 time 67 pv e7e3 f8e8 e3d3 b7b6 b2b4 d8e6 f2f3 g8h8 e1g2 c7c5 b4c5 b6c5 d1f2 h3h5 d4c5 e6c5 d3d1
+bestmove e7e3 ponder f8e8
+ACCT 47 nodes=50610 mainCalls=48452 rootCalls=89 horizonToQ=8170 reachedMoveLoop=19921 qCalls=15108 qFromRazor=351 mainMoves=44023 probcutMoves=1802 qMoves=4785 nullMoves=902 childCalls=45147 nullCalls=902 verifyCalls=0 excludedCalls=1370 probcutCalls=944 illegalMain=1844 illegalProbcut=0 illegalQ=255 prunedMain=67811 prunedQ=13114 exitRep=36 exitDraw=0 exitMdp=0 exitTt=2522 exitTb=0 exitRazor=351 exitFutility=15422 exitNull=682 exitProbcut=1348 exitSmallProbcut=359 qExitRep=2 qExitDraw=0 qExitTt=2105 qExitStandPat=5156
+
+Position: 48/48 (nqbnrkrb/pppppppp/8/8/8/8/PPPPPPPP/NQBNRKRB w GEge - 0 1)
+info string NNUE evaluation using nn-1c0000000000.nnue (133MiB, (22528, 3072, 15, 32, 1))
+info string NNUE evaluation using nn-37f18f62d772.nnue (6MiB, (22528, 128, 15, 32, 1))
+info depth 1 seldepth 2 multipv 1 score cp 74 nodes 20 nps 20000 hashfull 4 tbhits 0 time 1 pv f1g1
+info depth 2 seldepth 3 multipv 1 score cp 81 nodes 43 nps 43000 hashfull 4 tbhits 0 time 1 pv f1g1
+info depth 3 seldepth 4 multipv 1 score cp 86 nodes 125 nps 125000 hashfull 4 tbhits 0 time 1 pv c2c4
+info depth 4 seldepth 5 multipv 1 score cp 82 nodes 194 nps 194000 hashfull 4 tbhits 0 time 1 pv c2c4 b7b5
+info depth 5 seldepth 6 multipv 1 score cp 104 nodes 343 nps 343000 hashfull 4 tbhits 0 time 1 pv c2c4
+info depth 6 seldepth 8 multipv 1 score cp 97 nodes 586 nps 586000 hashfull 4 tbhits 0 time 1 pv f1g1 c7c6 d2d4
+info depth 7 seldepth 9 multipv 1 score cp 95 nodes 913 nps 913000 hashfull 4 tbhits 0 time 1 pv d2d4 g7g5
+info depth 8 seldepth 9 multipv 1 score cp 94 nodes 1309 nps 1309000 hashfull 5 tbhits 0 time 1 pv f1g1 g7g6 c2c3 d7d5 d2d4 c7c6
+info depth 9 seldepth 10 multipv 1 score cp 21 nodes 3420 nps 855000 hashfull 5 tbhits 0 time 4 pv f1g1 f8g8 b2b4 d7d5 c1b2
+info depth 10 seldepth 16 multipv 1 score cp 61 nodes 8282 nps 591571 hashfull 6 tbhits 0 time 14 pv f1g1 f8g8 g2g3 g7g6 h1g2 c7c6 e2e4 c6c5
+info depth 11 seldepth 18 multipv 1 score cp 29 nodes 14424 nps 554769 hashfull 8 tbhits 0 time 26 pv f1g1 f8g8 g2g3 g7g6 c2c3 e7e5 e2e4 c7c5 d1e3 h8g7 f2f4 e5f4 g3f4
+info depth 12 seldepth 18 multipv 1 score cp 32 nodes 17740 nps 572258 hashfull 9 tbhits 0 time 31 pv f1g1 e7e5 g2g3 f8g8 c2c3 g7g6 e2e4 c7c6 h1g2 h8g7 d1e3 a8c7 d2d4 e5d4 c3d4 g7d4
+info depth 13 seldepth 21 multipv 1 score cp 29 nodes 35763 nps 567666 hashfull 14 tbhits 0 time 63 pv f1g1 f8g8 c2c3 e7e5 g2g3 c7c5 e2e4 g7g6 d1e3 d8e6 h1g2 b7b5
+bestmove f1g1 ponder f8g8
+ACCT 48 nodes=35763 mainCalls=34838 rootCalls=57 horizonToQ=5677 reachedMoveLoop=14946 qCalls=9327 qFromRazor=117 mainMoves=32230 probcutMoves=674 qMoves=2859 nullMoves=418 childCalls=33002 nullCalls=418 verifyCalls=0 excludedCalls=1059 probcutCalls=302 illegalMain=285 illegalProbcut=0 illegalQ=58 prunedMain=42360 prunedQ=3423 exitRep=19 exitDraw=0 exitMdp=0 exitTt=2218 exitTb=0 exitRazor=117 exitFutility=11001 exitNull=359 exitProbcut=501 exitSmallProbcut=13 qExitRep=2 qExitDraw=0 qExitTt=1286 qExitStandPat=3823
+ACCT total nodes=2030154 mainCalls=1963353 rootCalls=2393 horizonToQ=311610 reachedMoveLoop=738209 qCalls=583835 qFromRazor=13726 mainMoves=1771655 probcutMoves=74719 qMoves=183780 nullMoves=48715 childCalls=1805391 nullCalls=48715 verifyCalls=496 excludedCalls=60655 probcutCalls=45703 illegalMain=308660 illegalProbcut=6037 illegalQ=54993 prunedMain=2051134 prunedQ=305410 exitRep=16866 exitDraw=2088 exitMdp=0 exitTt=123738 exitTb=0 exitRazor=13726 exitFutility=664313 exitNull=35681 exitProbcut=57122 exitSmallProbcut=9912 qExitRep=3401 qExitDraw=277 qExitTt=109719 qExitStandPat=188928
+
+===========================
+Total time (ms) : 3198
+Nodes searched  : 2030154
+Nodes/second    : 634819

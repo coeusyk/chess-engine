@@ -1,0 +1,17 @@
+signature	arm	checked_moves	errors	games_with_moves	games_with_errors
+KRPvKR	Classical	1175	28	53	11
+KRPvKR	Empyrean I	4801	2	103	2
+KQPvKQ	Classical	94	0	6	0
+KQPvKQ	Empyrean I	745	8	12	4
+KRvKN	Classical	447	3	8	1
+KRvKN	Empyrean I	905	4	14	1
+KRvKB	Classical	206	1	5	1
+KRvKB	Empyrean I	400	4	4	1
+KPvK	Classical	79	0	12	0
+KPvK	Empyrean I	250	0	37	0
+KPvKP	Classical	35	0	7	0
+KPvKP	Empyrean I	175	0	24	0
+KRBvKR	Classical	348	4	7	1
+KRBvKR	Empyrean I	1199	0	16	0
+KRNvKR	Classical	209	2	3	1
+KRNvKR	Empyrean I	832	0	11	0

@@ -1,0 +1,6 @@
+6bk/5p1p/5P1P/1N6/6K1/2P5/p7/n7 w - - 0 1 | ply=5 pv=b5d4 a1b3 d4b3 a2a1b b3a1 | second=('cp', -195)
+2R3bk/5p1p/5P1P/7P/7K/8/p7/n7 w - - 0 1 | ply=9 pv=c8a8 a1b3 a8a2 b3c5 a2d2 c5e4 d2d8 e4c3 d8d4 | second=('cp', -328)
+2K3bk/5p1p/5P1P/P4N2/8/8/p7/n7 w - - 0 1 | ply=5 pv=f5d4 a1b3 d4b3 a2a1r b3a1 | second=('cp', -627)
+B5b1/5p1p/5P1P/8/8/8/pkN5/n2K4 w - - 0 1 | ply=3 pv=c2a1 b2a1 d1c1 | second=('cp', -216)
+4R1bk/5p1p/5P1P/8/8/7P/p7/n6K w - - 0 1 | ply=7 pv=e8a8 a1c2 a8a2 c2b4 a2a5 b4d5 a5d5 | second=('cp', -318)
+tried 10218 found 5

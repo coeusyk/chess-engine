@@ -1,0 +1,11 @@
+uci
+setoption name OwnBook value true
+isready
+position startpos
+go depth 6 searchmoves a2a3
+isready
+position startpos
+go searchmoves a2a3 h2h3 wtime 60000 btime 60000
+isready
+position startpos
+go infinite searchmoves a2a3

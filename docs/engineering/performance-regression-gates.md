@@ -58,7 +58,7 @@ A single run of one build has a coefficient of variation of 0.8 to 1.4 percent. 
 
 ## NPS is diagnostic
 
-`bench_gate.py` prints `nps_ratio` and `same_nodes` and never enforces them. A statement about throughput, meaning the cost of a node, is only made when both builds searched the same node count (`same_nodes` true); with different trees nodes per second mixes the cost of a node with which nodes were skipped. Relative NPS comparisons of two builds in one session on one host stay allowed on qualified WSL2 as before, and are not a gate.
+`bench_gate.py` prints `nps_ratio` and `same_nodes` and never enforces them. A statement about throughput, meaning the cost of a node, is only made when both builds searched the same node count (`same_nodes` true); with different trees nodes per second mixes the cost of a node with which nodes were skipped. Relative NPS comparisons of two builds in one session on one host stay allowed on qualified WSL2 as before, and are not a gate. Vex's node count is in a different unit from Stockfish's and chess22k's, so NPS is never compared between engines ([node counting](node-counting.md)).
 
 `NpsBenchmarkTest` in CI (6 positions, depth 10, runner-calibrated baseline 160,000, 5 percent, RFP off) is a separate coarse guard on the Linux runner and is not changed here.
 

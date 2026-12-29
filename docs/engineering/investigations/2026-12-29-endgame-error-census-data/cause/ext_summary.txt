@@ -1,0 +1,10 @@
+== 26-table census (pass2)
+ checked moves {'5': 78996, '4': 63421, '3': 11528} total 153945 unchecked 61064 errors 1208 games with error 446
+ errors by signature [('KRPvKR', 818), ('KQPvKQ', 170), ('KRvKN', 86), ('KRvKB', 54), ('KPvK', 22), ('KRNvKR', 18), ('KRBvKR', 15), ('KPvKP', 14), ('KNNvKP', 3), ('KBNvK', 3), ('KBPvK', 2), ('KBNvKN', 1), ('KBPvKP', 1), ('KPPvK', 1)]
+ at entry: {'known': 6253, 'result equals entry value': 5849, 'differs: play': 282, 'differs: adjudication': 122}
+ at entry4: {'known': 4787, 'result equals entry value': 4727, 'differs: play': 42, 'differs: adjudication': 18}
+== 58 5-man tables (pass2_ext)
+ checked moves {'5': 124344, '4': 63421, '3': 11528} total 199293 unchecked 15716 errors 1417 games with error 522
+ errors by signature [('KRPvKR', 818), ('KQPvKQ', 170), ('KRvKN', 86), ('KBPvKB', 68), ('KRvKB', 54), ('KNPvKN', 40), ('KNPvKB', 38), ('KBPvKN', 31), ('KPvK', 22), ('KRNvKR', 18), ('KRBvKR', 15), ('KPvKP', 14), ('KRPvKN', 13), ('KNPvKR', 9)]
+ at entry: {'known': 6471, 'result equals entry value': 6020, 'differs: play': 324, 'differs: adjudication': 127}
+ at entry4: {'known': 4787, 'result equals entry value': 4727, 'differs: play': 42, 'differs: adjudication': 18}

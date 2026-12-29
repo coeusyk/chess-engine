@@ -1,0 +1,4 @@
+limit=1000 reportedNodes=169 qnodes=420 abEntries=581 abEntries+qnodes=1001 movesMade=564 depth=3
+limit=100000 reportedNodes=28015 qnodes=32286 abEntries=67715 abEntries+qnodes=100001 movesMade=74107 depth=10
+limit=1000 reportedNodes=45 qnodes=817 abEntries=184 abEntries+qnodes=1001 movesMade=868 depth=2
+limit=100000 reportedNodes=15832 qnodes=48370 abEntries=51631 abEntries+qnodes=100001 movesMade=83845 depth=8

@@ -1,0 +1,122 @@
+{
+ "KBBvK": {
+  "n": 2000,
+  "median_dtz": 24,
+  "classical": 0.7049080140133379,
+  "empyrean": 0.7049080140133379
+ },
+ "KBNvK": {
+  "n": 2000,
+  "median_dtz": 52,
+  "classical": 0.6498765325243294,
+  "empyrean": 0.6498765325243294
+ },
+ "KBNvKN": {
+  "n": 2000,
+  "median_dtz": 1,
+  "classical": -0.18713087199175168,
+  "empyrean": -0.10485567132505513
+ },
+ "KBPvK": {
+  "n": 2000,
+  "median_dtz": 1,
+  "classical": 0.1262900956585145,
+  "empyrean": 0.19422606873726572
+ },
+ "KBPvKP": {
+  "n": 2000,
+  "median_dtz": 1,
+  "classical": NaN,
+  "empyrean": NaN
+ },
+ "KNNvKP": {
+  "n": 2000,
+  "median_dtz": 42,
+  "classical": 0.4507252061438108,
+  "empyrean": 0.10427430563779137
+ },
+ "KPPvK": {
+  "n": 2000,
+  "median_dtz": 1,
+  "classical": 0.08584657529388268,
+  "empyrean": 0.14753451227130274
+ },
+ "KPvK": {
+  "n": 2000,
+  "median_dtz": 1,
+  "classical": 0.1719784004744799,
+  "empyrean": 0.1719784004744799
+ },
+ "KPvKP": {
+  "n": 2000,
+  "median_dtz": 1,
+  "classical": 0.15513892973969853,
+  "empyrean": 0.13094479202494863
+ },
+ "KQPvK": {
+  "n": 2000,
+  "median_dtz": 1,
+  "classical": 0.035319484575894664,
+  "empyrean": -0.01605313795043418
+ },
+ "KQPvKQ": {
+  "n": 2000,
+  "median_dtz": 1,
+  "classical": -0.009143442610696616,
+  "empyrean": -0.08683988808075044
+ },
+ "KQvK": {
+  "n": 2000,
+  "median_dtz": 11,
+  "classical": 0.4541454412896413,
+  "empyrean": 0.4541454412896413
+ },
+ "KQvKP": {
+  "n": 2000,
+  "median_dtz": 3,
+  "classical": 0.33128628357200246,
+  "empyrean": 0.07085226794417909
+ },
+ "KQvKR": {
+  "n": 2000,
+  "median_dtz": 3,
+  "classical": 0.2530544548572058,
+  "empyrean": 0.08823872592613521
+ },
+ "KRBvKR": {
+  "n": 2000,
+  "median_dtz": 1,
+  "classical": 0.07728759294097148,
+  "empyrean": 0.001480885246245429
+ },
+ "KRNvKR": {
+  "n": 2000,
+  "median_dtz": 1,
+  "classical": 0.052049108189500023,
+  "empyrean": -0.0054926571787392705
+ },
+ "KRPvKR": {
+  "n": 2000,
+  "median_dtz": 1,
+  "classical": 0.04335653596763977,
+  "empyrean": -0.01076880483581517
+ },
+ "KRvKB": {
+  "n": 2000,
+  "median_dtz": 1,
+  "classical": 0.19867532086074915,
+  "empyrean": 0.028715698143936545
+ },
+ "KRvKN": {
+  "n": 2000,
+  "median_dtz": 1,
+  "classical": 0.05390086413317767,
+  "empyrean": -0.0501201146244086
+ },
+ "KRvKP": {
+  "n": 2000,
+  "median_dtz": 3,
+  "classical": 0.20805603851305593,
+  "empyrean": 0.04754467840457532
+ }
+}

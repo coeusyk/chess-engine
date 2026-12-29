@@ -1,0 +1,72 @@
+Bench   : depth 9 | hash 16 MB | 31 positions | evaluator Classical | instrumentation off
+   1/31  nodes=8944          depth=9
+   2/31  nodes=17453         depth=9
+   3/31  nodes=1750          depth=9
+   4/31  nodes=9262          depth=9
+   5/31  nodes=5664          depth=9
+   6/31  nodes=10318         depth=9
+   7/31  nodes=11304         depth=9
+   8/31  nodes=11668         depth=9
+   9/31  nodes=19986         depth=9
+  10/31  nodes=6290          depth=9
+  11/31  nodes=16509         depth=9
+  12/31  nodes=7155          depth=9
+  13/31  nodes=2596          depth=9
+  14/31  nodes=6331          depth=9
+  15/31  nodes=14547         depth=9
+  16/31  nodes=4475          depth=9
+  17/31  nodes=8147          depth=9
+  18/31  nodes=15483         depth=9
+  19/31  nodes=20532         depth=9
+  20/31  nodes=10693         depth=9
+  21/31  nodes=3093          depth=9
+  22/31  nodes=28622         depth=9
+  23/31  nodes=6933          depth=9
+  24/31  nodes=7550          depth=9
+  25/31  nodes=2386          depth=9
+  26/31  nodes=1804          depth=9
+  27/31  nodes=3725          depth=9
+  28/31  nodes=2796          depth=9
+  29/31  nodes=9028          depth=9
+  30/31  nodes=25104         depth=9
+  31/31  nodes=29784         depth=9
+
+Nodes searched: 329932
+Time  : 4513 ms
+NPS   : 73107
+Eval time: 0.0% | Accumulator-update time: 0.0% | PV evals: 6707 | Cut evals: 563526
+Node-accounting: nodes=329932 | qnodes=697077 | ab-entries=1053015 | root-makes=9361 | ab-makes=1012696 | singular-makes=4361 | null-makes=20095 | q-makes=247742 | legality-makes=31445 | root-re-searches=183 | re-searches=6319
+Node-accounting-exits: draw-or-boundary=654 | horizon-to-q=411528 | tt-cuts=70600 | syzygy=0 | rfp=196576 | razor-q-calls=37807 | razor-returns=35416 | null-cuts=8309 | abort=0 | entry-residual=0 | q-residual=0 | call-residual=0
+Node-accounting-ratios: (ab-makes+singular+q-makes)/nodes=3.834 | (root+ab+singular+null+q makes)/nodes=3.923 | (all makes+legality-makes)/nodes=4.018 | rfp/nodes=0.596 | ab-entries/nodes=3.192 | (nodes+qnodes)/nodes=3.113
+Node-accounting-position: 1 | nodes=8944 | moves=24003 | null-makes=493 | legality-makes=144 | ab-entries=21947 | qnodes=11141 | moves/nodes=2.684
+Node-accounting-position: 2 | nodes=17453 | moves=91525 | null-makes=1452 | legality-makes=14430 | ab-entries=56405 | qnodes=52766 | moves/nodes=5.244
+Node-accounting-position: 3 | nodes=1750 | moves=5067 | null-makes=0 | legality-makes=48 | ab-entries=5129 | qnodes=1932 | moves/nodes=2.895
+Node-accounting-position: 4 | nodes=9262 | moves=53555 | null-makes=764 | legality-makes=4431 | ab-entries=33689 | qnodes=30457 | moves/nodes=5.782
+Node-accounting-position: 5 | nodes=5664 | moves=18938 | null-makes=458 | legality-makes=206 | ab-entries=15892 | qnodes=9900 | moves/nodes=3.344
+Node-accounting-position: 6 | nodes=10318 | moves=33955 | null-makes=685 | legality-makes=19 | ab-entries=29395 | qnodes=16764 | moves/nodes=3.291
+Node-accounting-position: 7 | nodes=11304 | moves=36161 | null-makes=1040 | legality-makes=26 | ab-entries=32957 | qnodes=14730 | moves/nodes=3.199
+Node-accounting-position: 8 | nodes=11668 | moves=41305 | null-makes=668 | legality-makes=20 | ab-entries=33229 | qnodes=21589 | moves/nodes=3.540
+Node-accounting-position: 9 | nodes=19986 | moves=59169 | null-makes=1210 | legality-makes=20 | ab-entries=56639 | qnodes=21400 | moves/nodes=2.961
+Node-accounting-position: 10 | nodes=6290 | moves=18792 | null-makes=479 | legality-makes=72 | ab-entries=17858 | qnodes=7692 | moves/nodes=2.988
+Node-accounting-position: 11 | nodes=16509 | moves=55894 | null-makes=949 | legality-makes=29 | ab-entries=46142 | qnodes=30287 | moves/nodes=3.386
+Node-accounting-position: 12 | nodes=7155 | moves=16285 | null-makes=62 | legality-makes=104 | ab-entries=15934 | qnodes=6072 | moves/nodes=2.276
+Node-accounting-position: 13 | nodes=2596 | moves=7173 | null-makes=0 | legality-makes=88 | ab-entries=7204 | qnodes=2836 | moves/nodes=2.763
+Node-accounting-position: 14 | nodes=6331 | moves=19812 | null-makes=486 | legality-makes=155 | ab-entries=18244 | qnodes=8431 | moves/nodes=3.129
+Node-accounting-position: 15 | nodes=14547 | moves=53616 | null-makes=995 | legality-makes=33 | ab-entries=41714 | qnodes=30024 | moves/nodes=3.686
+Node-accounting-position: 16 | nodes=4475 | moves=16177 | null-makes=426 | legality-makes=11 | ab-entries=13184 | qnodes=6996 | moves/nodes=3.615
+Node-accounting-position: 17 | nodes=8147 | moves=36249 | null-makes=688 | legality-makes=6354 | ab-entries=24439 | qnodes=21989 | moves/nodes=4.449
+Node-accounting-position: 18 | nodes=15483 | moves=45753 | null-makes=1016 | legality-makes=45 | ab-entries=42172 | qnodes=21054 | moves/nodes=2.955
+Node-accounting-position: 19 | nodes=20532 | moves=67117 | null-makes=1230 | legality-makes=3009 | ab-entries=55451 | qnodes=35187 | moves/nodes=3.269
+Node-accounting-position: 20 | nodes=10693 | moves=33766 | null-makes=814 | legality-makes=49 | ab-entries=31931 | qnodes=13818 | moves/nodes=3.158
+Node-accounting-position: 21 | nodes=3093 | moves=10941 | null-makes=187 | legality-makes=33 | ab-entries=9753 | qnodes=4693 | moves/nodes=3.537
+Node-accounting-position: 22 | nodes=28622 | moves=99381 | null-makes=1757 | legality-makes=160 | ab-entries=81229 | qnodes=50776 | moves/nodes=3.472
+Node-accounting-position: 23 | nodes=6933 | moves=28514 | null-makes=545 | legality-makes=26 | ab-entries=20921 | qnodes=14231 | moves/nodes=4.113
+Node-accounting-position: 24 | nodes=7550 | moves=21136 | null-makes=460 | legality-makes=72 | ab-entries=19798 | qnodes=8794 | moves/nodes=2.799
+Node-accounting-position: 25 | nodes=2386 | moves=7396 | null-makes=210 | legality-makes=66 | ab-entries=7040 | qnodes=3377 | moves/nodes=3.100
+Node-accounting-position: 26 | nodes=1804 | moves=7839 | null-makes=166 | legality-makes=1413 | ab-entries=6484 | qnodes=3776 | moves/nodes=4.345
+Node-accounting-position: 27 | nodes=3725 | moves=11710 | null-makes=0 | legality-makes=56 | ab-entries=10664 | qnodes=5365 | moves/nodes=3.144
+Node-accounting-position: 28 | nodes=2796 | moves=8657 | null-makes=220 | legality-makes=55 | ab-entries=8194 | qnodes=3791 | moves/nodes=3.096
+Node-accounting-position: 29 | nodes=9028 | moves=33295 | null-makes=678 | legality-makes=140 | ab-entries=27401 | qnodes=18048 | moves/nodes=3.688
+Node-accounting-position: 30 | nodes=25104 | moves=181493 | null-makes=960 | legality-makes=67 | ab-entries=142233 | qnodes=136367 | moves/nodes=7.230
+Node-accounting-position: 31 | nodes=29784 | moves=129486 | null-makes=997 | legality-makes=64 | ab-entries=119743 | qnodes=82794 | moves/nodes=4.348
+Node-accounting-position: total | nodes=329932 | moves=1274160 | null-makes=20095 | legality-makes=31445 | ab-entries=1053015 | qnodes=697077 | moves/nodes=3.862

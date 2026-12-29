@@ -1,0 +1,239 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/movegen/MovesGenerator.java b/engine-core/src/main/java/coeusyk/game/chess/core/movegen/MovesGenerator.java
+index 5a71c274..1e6d68c9 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/movegen/MovesGenerator.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/movegen/MovesGenerator.java
+@@ -43,6 +43,10 @@ public class MovesGenerator {
+         dest.clear();
+         generateMoves();
+         makeMovesLegal(board.getActiveColor());
++        if (CANON) {
++            boolean w = board.getActiveColor() == Piece.White;
++            dest.sort((a, b) -> Integer.compare(canonKey(a.pack(), w), canonKey(b.pack(), w)));
++        }
+     }
+ 
+     // Computes all possible moves from each square, and stores it in SquaresToEdges:
+@@ -593,7 +597,26 @@ public class MovesGenerator {
+             if (bb != 0) { int sq = Long.numberOfTrailingZeros(bb); count = genKing(board, dest, count, sq, Piece.Black | Piece.King); }
+         }
+ 
+-        return filterLegal(board, dest, 0, count, activeColor);
++        return canon(dest, 0, filterLegal(board, dest, 0, count, activeColor), isWhite);
++    }
++
++    /** c4 investigation only: a side relative move order, so colour mirrored positions search mirrored trees. */
++    public static final boolean CANON = Boolean.getBoolean("c4.canon");
++
++    private static int canonKey(int packed, boolean white) {
++        int f = Move.from(packed), t = Move.to(packed);
++        if (!white) { f ^= 56; t ^= 56; }
++        return (f << 12) | (t << 4) | Move.flag(packed);
++    }
++
++    private static int canon(int[] dest, int start, int end, boolean white) {
++        if (!CANON) return end;
++        for (int i = start + 1; i < end; i++) {
++            int m = dest[i], k = canonKey(m, white), j = i - 1;
++            while (j >= start && canonKey(dest[j], white) > k) { dest[j + 1] = dest[j]; j--; }
++            dest[j + 1] = m;
++        }
++        return end;
+     }
+ 
+     /**
+@@ -735,7 +758,7 @@ public class MovesGenerator {
+         long king = isWhite ? board.getWhiteKing() : board.getBlackKing();
+         if (king != 0) { int sq = Long.numberOfTrailingZeros(king); count = genKingCaptures(board, dest, count, sq, kingPiece, enemyBB); }
+ 
+-        return filterLegal(board, dest, 0, count, activeColor);
++        return canon(dest, 0, filterLegal(board, dest, 0, count, activeColor), isWhite);
+     }
+ 
+     /**
+@@ -762,7 +785,7 @@ public class MovesGenerator {
+         if (rawEnd == startIdx) return startIdx; // no pawn tacticals generated
+ 
+         // Legality filter over appended range only (dest[startIdx..rawEnd)).
+-        return filterLegal(board, dest, startIdx, rawEnd, activeColor);
++        return canon(dest, startIdx, filterLegal(board, dest, startIdx, rawEnd, activeColor), isWhite);
+     }
+ 
+     /** Pawn tactical moves: diagonal captures (incl. en passant), capture-promotions (queen only),
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+index 1d0bbcb7..f43134da 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -93,7 +93,7 @@ public class Searcher {
+     // Delta pruning thresholds used in quiescence search (EvalParams.DELTA_MARGIN, DELTA_MIN_PIECE_COUNT: the
+     // minimum occupancy below which delta pruning is disabled, for endgame safety).
+     // Values mirror the SEE piece table to keep material reasoning consistent.
+-    private static final int[] DELTA_PIECE_VALUES = { 0, 100, 320, 330, 500, 900, 0 };
++    private static final int[] DELTA_PIECE_VALUES = { 0, 100, 320, 330, 500, Integer.getInteger("c4.queen", 900), 0 };
+     // Maximum extra plies the Q-search is allowed to recurse beyond the main-search horizon.
+     // Prevents Q-search explosion on tactical positions with many long capture chains.
+     private static final int MAX_Q_DEPTH = 6;
+@@ -1238,7 +1238,8 @@ public class Searcher {
+         // Terminal only if the position has no legal moves at all; an empty list after the
+         // searchmoves / MultiPV exclusion filters below is not a terminal position.
+         rootTerminal = moves.isEmpty() && excludedRootMoves.isEmpty();
+-        long rootTtData = transpositionTable.probeData(board.getZobristHash());
++        c4RootWhite = Piece.isWhite(board.getActiveColor());
++        long rootTtData = transpositionTable.probeData(ttKey(board));
+ 
+         if (!searchMoves.isEmpty()) {
+             moves.removeIf(m -> !isExcludedMove(m, searchMoves));
+@@ -1409,6 +1410,47 @@ public class Searcher {
+         return bestMove != null && score > rootAlpha && score < rootBeta && Math.abs(score) < TB_WIN_SCORE;
+     }
+ 
++    /** c4 investigation only. */
++    static java.util.ArrayList<String> TRACE;
++    static long[] C4_DELTA_PROBE;
++    static Searcher C4_SIDE;
++
++    private boolean c4RootWhite;
++
++    private long ttKey(Board board) {
++        if (!MovesGenerator.CANON) return board.getZobristHash();
++        boolean w = Piece.isWhite(board.getActiveColor());
++        long[] us = w ? new long[] {board.getWhitePawns(), board.getWhiteKnights(), board.getWhiteBishops(),
++                board.getWhiteRooks(), board.getWhiteQueens(), board.getWhiteKing()}
++                : new long[] {board.getBlackPawns(), board.getBlackKnights(), board.getBlackBishops(),
++                board.getBlackRooks(), board.getBlackQueens(), board.getBlackKing()};
++        long[] them = !w ? new long[] {board.getWhitePawns(), board.getWhiteKnights(), board.getWhiteBishops(),
++                board.getWhiteRooks(), board.getWhiteQueens(), board.getWhiteKing()}
++                : new long[] {board.getBlackPawns(), board.getBlackKnights(), board.getBlackBishops(),
++                board.getBlackRooks(), board.getBlackQueens(), board.getBlackKing()};
++        long h = 0x1234567L;
++        for (int i = 0; i < 6; i++) {
++            h = mix(h ^ (w ? us[i] : Long.reverseBytes(us[i])));
++            h = mix(h ^ (w ? them[i] : Long.reverseBytes(them[i])) ^ 77);
++        }
++        boolean[] c = board.getCastlingAvailability();
++        int cr = w ? (c[0] ? 1 : 0) | (c[1] ? 2 : 0) | (c[2] ? 4 : 0) | (c[3] ? 8 : 0)
++                : (c[2] ? 1 : 0) | (c[3] ? 2 : 0) | (c[0] ? 4 : 0) | (c[1] ? 8 : 0);
++        int ep = board.getEpTargetSquare();
++        if (ep >= 0 && !w) ep ^= 56;
++        h = mix(h ^ cr ^ ((ep + 1L) << 8) ^ ((w == c4RootWhite) ? 0 : 1L << 32));
++        return h == 0 ? 1 : h;
++    }
++
++    private static long mix(long x) {
++        x ^= x >>> 33; x *= 0xff51afd7ed558ccdL; x ^= x >>> 33; x *= 0xc4ceb9fe1a85ec53L; return x ^ (x >>> 33);
++    }
++
++    private void trace(String kind, Board board, int ply, int depth, int alpha, int beta) {
++        TRACE.add(kind + "|" + ply + "|" + depth + "|" + alpha + "|" + beta + "|" + evaluator.evaluate(board)
++                + "|" + board.toFen());
++    }
++
+     private int alphaBeta(
+             Board board,
+             int depth,
+@@ -1446,6 +1488,7 @@ public class Searcher {
+             if (ACCT) acctAbortReturns++;
+             return alpha;
+         }
++        if (TRACE != null) trace("A", board, ply, depth, alpha, beta);
+ 
+         // Draw detection: return a contempt-adjusted score for avoidable draws, 0 for genuine draws.
+         // (Skip at root so searchRoot always returns a bestMove, never a raw draw score.)
+@@ -1502,7 +1545,7 @@ public class Searcher {
+             }
+         }
+ 
+-        long zobrist = board.getZobristHash();
++        long zobrist = ttKey(board);
+         int alphaOrig = alpha;
+         long ttData = transpositionTable.probeData(zobrist);
+         boolean ttHit = ttData != TranspositionTable.MISS;
+@@ -1547,7 +1590,9 @@ public class Searcher {
+ 
+         // Derive a pawn-structure key for correction history lookup.
+         int colorIdx = Piece.isWhite(board.getActiveColor()) ? 0 : 1;
+-        int pawnKey = (int)(((board.getWhitePawns() ^ board.getBlackPawns()) * 0x9E3779B97F4A7C15L) >>> 52);
++        long pawnSet = board.getWhitePawns() ^ board.getBlackPawns();
++        if (MovesGenerator.CANON && colorIdx == 1) pawnSet = Long.reverseBytes(pawnSet);
++        int pawnKey = (int)((pawnSet * 0x9E3779B97F4A7C15L) >>> 52);
+         int staticEvalRaw = staticEval;
+         // Apply accumulated correction bias (capped at ±32 cp).
+         if (correctionHistoryEnabled) {
+@@ -2560,6 +2605,7 @@ public class Searcher {
+         if (ply > seldepth) {
+             seldepth = ply;
+         }
++        if (TRACE != null) trace("Q", board, ply, qPly, alpha, beta);
+ 
+         if ((nodeBudget != null && !nodeBudget.tryConsume()) || shouldStopHard.getAsBoolean()) {
+             aborted = true;
+@@ -2641,6 +2687,22 @@ public class Searcher {
+                 bigDelta += DELTA_PIECE_VALUES[Piece.Queen] - DELTA_PIECE_VALUES[Piece.Pawn];
+             }
+             if (standPat + bigDelta < alpha) {
++                if (C4_DELTA_PROBE != null) {
++                    C4_DELTA_PROBE[0]++;
++                    long qq = board.getActiveColor() == Piece.White ? board.getBlackQueens() : board.getWhiteQueens();
++                    int v2 = C4_SIDE.quiescence(board, alpha, alpha + 1, ply, qPly, () -> false);
++                    if (v2 > alpha) {
++                        C4_DELTA_PROBE[2]++;
++                        int[] ms = new int[256];
++                        int n = MovesGenerator.generate(board, ms);
++                        for (int i = 0; i < n; i++) {
++                            if ((qq & (1L << Move.to(ms[i]))) != 0) {
++                                C4_DELTA_PROBE[3]++;
++                                break;
++                            }
++                        }
++                    }
++                }
+                 return standPat;
+             }
+         }
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/StaticExchangeEvaluator.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/StaticExchangeEvaluator.java
+index 1ed2dd65..3bc02436 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/StaticExchangeEvaluator.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/StaticExchangeEvaluator.java
+@@ -195,6 +195,12 @@ public class StaticExchangeEvaluator {
+      * sign-extend it and invent a pawn on h2 attacking h1). Sliding rays are only computed once the cheaper pawn and
+      * knight attackers have been ruled out.
+      */
++    private static int c4first(long sub) {
++        return coeusyk.game.chess.core.movegen.MovesGenerator.CANON
++                ? Long.numberOfTrailingZeros(Long.reverseBytes(sub)) ^ 56
++                : Long.numberOfTrailingZeros(sub);
++    }
++
+     private int leastValuableAttacker(Board board, int toSq, boolean white, long live, long occupancy, long excluded) {
+         long allowed = live & ~excluded;
+         long sqBit = 1L << toSq;
+@@ -222,24 +228,24 @@ public class StaticExchangeEvaluator {
+             if (sub != 0) return Long.numberOfTrailingZeros(sub) | (Piece.King << 6);
+         } else {
+             sub = ((sqBit & ~FILE_H) >>> 7 | (sqBit & ~FILE_A) >>> 9) & board.getBlackPawns() & allowed;
+-            if (sub != 0) return Long.numberOfTrailingZeros(sub) | (Piece.Pawn << 6);
++            if (sub != 0) return c4first(sub) | (Piece.Pawn << 6);
+ 
+             sub = AttackTables.KNIGHT_ATTACKS[toSq] & board.getBlackKnights() & allowed;
+-            if (sub != 0) return Long.numberOfTrailingZeros(sub) | (Piece.Knight << 6);
++            if (sub != 0) return c4first(sub) | (Piece.Knight << 6);
+ 
+             long diagRays = MagicBitboards.getBishopAttacks(toSq, occupancy);
+             sub = diagRays & board.getBlackBishops() & allowed;
+-            if (sub != 0) return Long.numberOfTrailingZeros(sub) | (Piece.Bishop << 6);
++            if (sub != 0) return c4first(sub) | (Piece.Bishop << 6);
+ 
+             long rookRays = MagicBitboards.getRookAttacks(toSq, occupancy);
+             sub = rookRays & board.getBlackRooks() & allowed;
+-            if (sub != 0) return Long.numberOfTrailingZeros(sub) | (Piece.Rook << 6);
++            if (sub != 0) return c4first(sub) | (Piece.Rook << 6);
+ 
+             sub = (rookRays | diagRays) & board.getBlackQueens() & allowed;
+-            if (sub != 0) return Long.numberOfTrailingZeros(sub) | (Piece.Queen << 6);
++            if (sub != 0) return c4first(sub) | (Piece.Queen << 6);
+ 
+             sub = AttackTables.KING_ATTACKS[toSq] & board.getBlackKing() & allowed;
+-            if (sub != 0) return Long.numberOfTrailingZeros(sub) | (Piece.King << 6);
++            if (sub != 0) return c4first(sub) | (Piece.King << 6);
+         }
+         return -1;
+     }
