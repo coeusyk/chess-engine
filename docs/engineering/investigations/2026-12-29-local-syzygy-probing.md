@@ -26,10 +26,11 @@ The sections after "Stage 1" were written for the proof of concept, which has bo
 
 | Check | Result |
 |---|---|
-| Suites | engine-core 1,199 and engine-uci 221 tests on develop `a13cfa2e`, no failure |
+| Suites | engine-core 1,228 and engine-uci 232 tests on develop `1a05a684` with #619, no failure |
 | Bench at depth 13, option empty | 4,119,334 nodes (Classical) and 4,010,286 (Empyrean I), equal to develop |
 | Eleven planted faults | ten are caught by a named test. That helper threads get their own prober is caught by none, because helpers only feed the shared table and no output depends on it |
-| Translation against the C source, by a second reader with separate programs | constants and index tables equal by value; the encoding equal for all 3,002 materials of 3 to 7 men (450,300 cases); the bit decoder with codes of up to 32 bits (800,000 probes); every legal position of the five 3-man fixtures (3,891,168) and every en passant position of KPvKP (87,572); about 5 million rankings at clocks of 0, 1, 4, 50, 98, 99 and 100, with and without a repetition and with the rule on and off, before the rule for repeated wins below was added. No difference |
+| Translation against the C source, by a second reader with separate programs | constants and index tables equal by value; the encoding equal for all 3,002 materials of 3 to 7 men (450,300 cases); the bit decoder with codes of up to 32 bits (800,000 probes). Read on the proof of concept `2671db3f` |
+| **The packaged engine of this stage** (`c596e5e0`, jar `f04a7857`) against Fathom `c9c6fef0`, by the same programs | every legal position of the five 3-man fixtures (3,891,168), every en passant position of KPvKP and the ones before them (179,696), 156,076 more of KPvKP, and 885,188 random positions of the 40 official tables of 3 to 5 men. Values and about 5 million root rankings at clocks of 0, 1, 4, 50, 98, 99 and 100, with and without a repetition, with the rule on and off. **No difference** ([programs and result](2026-12-29-local-syzygy-probing-data/stage1/fathom)) |
 | 4,000 damaged table sets | nothing thrown, nothing hung |
 
 ### Windows and Linux, both evaluators
@@ -51,7 +52,9 @@ The positions are errors, so the share without tables says nothing about play in
 
 - **Ranking a root:** median 40 microseconds and at most 1 ms over 1,013 roots with 14 moves on average, once the files are open. The first root after the start took 9.8 ms. Only a root that the tables hold pays this, once a move.
 - **An ordinary search with the tables open** gives the same moves, scores and nodes in all 28 bench positions with more than 5 men. The median paired time ratio over seven rounds is 0.985 (Classical, 0.979 to 0.987) and 1.009 (Empyrean I, 1.002 to 1.016). Each side is one process, so a small constant difference like these belongs to the two processes and not to the tables.
-- **With the option empty,** time to depth 13 against develop `da1ae749` is 0.991 (Classical) and 1.004 (Empyrean I) in the regression gate: PASS. That was the build before the corrections of the review, which touch table code only, and before the merge of #624.
+- **With the option empty,** time to depth 13 against develop `1a05a684` is 0.986 (Classical) and 1.011 (Empyrean I) in the regression gate, with equal nodes: PASS. It was measured with the final build `c596e5e0`. The first build of the stage had 0.991 and 1.004 against `da1ae749`.
+
+**Repeated with the final build** (`c596e5e0`, which has the fixes below, the bounded online request of #619 and the draw rules of #625): all 22 checks pass on both systems, the answers are again the same on both, and all 1,010 positions keep their result with tables ([Windows](2026-12-29-local-syzygy-probing-data/stage1/windows-final.txt), [Linux](2026-12-29-local-syzygy-probing-data/stage1/linux-final.txt)). 14 of the 4,050 lines differ from the first build, 8 of them without tables. They belong to four positions with halfmove clocks of 90 to 96, where #625 changes the search. The figures above are those of the first build. With four threads all of 253 positions keep their result with each evaluator (Linux, first build).
 
 ### Independent review
 
@@ -64,6 +67,8 @@ Gemini Helium at high effort read the stage without running it and found nothing
 | Material: missing tests (clock 99, the losing side, the rule switched off, both options set) and one test that proved nothing | added, and removed |
 | Minor: a damaged header could overflow a position or use up the stack | refused now, with tests |
 | Minor: stale comments and two gaps in this record | corrected |
+
+A second, focused review covered what changed afterwards and the merge with #619. Nothing blocking or material was found in this stage. It confirms that neither of the two new bounds can refuse a sound table, and that open local tables never ask the network, also for a position they do not hold. One needless search for a repetition behind a failed probe is gone.
 
 ### Found and fixed
 
@@ -139,6 +144,8 @@ The search has had a probe below the root since early on, and no prober ever use
 The root answer of the online prober had four defects of its own. They are fixed on `fix/syzygy-root-answers`, each with a test, because they affect users of `SyzygyOnline` today.
 
 ## Checks
+
+**What the acceptance of stage 1 rests on.** The table below was made with the proof of concept. Its nine raw logs were ignored by git at first and are in [`706a5450`](https://github.com/coeusyk/chess-engine/tree/706a5450b32a5065d0febc61ab58f2adc727315e/docs/engineering/investigations/2026-12-29-local-syzygy-probing-data/decoder), with their hashes checked. Five of them (`diff_fake`, `diff_fathom`, `diff_official3`, `diff_python` and `diff_wide_java`) were written before the decoder was committed, and that the measured code equals the first commit was not recorded. So stage 1 does not rest on them. It rests on the comparison of its own packaged engine with Fathom, see [Stage 1](#what-was-checked-again-for-this-stage).
 
 | Check | Reference | Compared | Different |
 |---|---|---:|---:|
