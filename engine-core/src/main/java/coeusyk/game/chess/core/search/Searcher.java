@@ -318,6 +318,8 @@ public class Searcher {
     // stop command, a cancellation and a node limit do not count. False unless a timed search runs. Not private, so
     // that a test can let a node budget stand in for the clock.
     BooleanSupplier clockExpired = () -> false;
+    /** Whether a clock leaves a blocking table probe at the root no more time. Never without a clock. */
+    private BooleanSupplier rootProbeTimeSpent = () -> false;
     // Where the time of the last search went; written at the root only (see SearchTimeStats).
     private final SearchTimeStats timeStats = new SearchTimeStats();
     // Set by searchRoot when the root position itself has no legal moves (checkmate or
@@ -687,10 +689,12 @@ public class Searcher {
     private SearchResult timedDeepening(Board board, int maxDepth, BooleanSupplier softStop, BooleanSupplier hardStop,
                                         IterationListener listener) {
         clockExpired = timeManager::shouldStopHard;
+        rootProbeTimeSpent = timeManager::isBlockingProbeTimeSpent;
         try {
             return iterativeDeepening(board, maxDepth, softStop, hardStop, listener);
         } finally {
             clockExpired = () -> false;
+            rootProbeTimeSpent = () -> false;
         }
     }
 
@@ -1359,7 +1363,8 @@ public class Searcher {
                 && mateLimitPlies == 0
                 && excludedRootMoves.isEmpty()
                 && Long.bitCount(board.getAllOccupancy()) <= syzygyProber.getPieceLimit()) {
-            DTZResult dtzResult = syzygyProber.probeDTZ(board);
+            DTZResult dtzResult = syzygyProber.probeDTZ(board,
+                    () -> rootProbeTimeSpent.getAsBoolean() || shouldStopHard.getAsBoolean());
             if (dtzResult.valid() && dtzResult.bestMoveUci() != null) {
                 Move tbMove = findMoveByUci(moves, dtzResult.bestMoveUci());
                 // A table win that would complete a repetition is searched instead, so that the win is not
@@ -2635,8 +2640,8 @@ public class Searcher {
      * largest any search can have ({@link #MAX_CHECK_EXTENSIONS}), not the current iteration's: entries
      * outlive the iteration, the {@code go} command and the helper thread that stored them, so a bound that
      * depends on who is asking would trust a deep entry stored under a large allowance at a shallow
-     * iteration with a small one. Quiescence never checks the rule and does not use the table, so it adds
-     * nothing to the horizon.
+     * iteration with a small one. Quiescence checks the rule too, and the quiet check evasions it can add are
+     * not counted here.
      */
     static boolean fiftyMoveSensitive(int halfmoveClock, int depth) {
         return halfmoveClock + depth + MAX_CHECK_EXTENSIONS >= 100;
@@ -2683,6 +2688,17 @@ public class Searcher {
         if ((nodeBudget != null && !nodeBudget.tryConsume()) || shouldStopHard.getAsBoolean()) {
             aborted = true;
             return alpha;
+        }
+
+        // Alpha-beta checks the fifty-move rule at entry to quiescence. Deeper, only a check evasion can leave the clock
+        // running, because every other move searched here is a capture or a pawn move. A mate given by that evasion
+        // stands, and so does a stalemate, so the rare node at clock 100 looks for a legal move before it takes the draw.
+        if (qPly > 0 && board.isFiftyMoveRuleDraw()) {
+            if (hasLegalMove(board, ply)) {
+                return contemptScore(board);
+            }
+            leafNodes++;
+            return evaluateTerminal(board, ply);
         }
 
         // Alpha-beta checks repetition at entry to quiescence. Evasions can repeat deeper in the line.
@@ -2760,6 +2776,10 @@ public class Searcher {
                 bigDelta += DELTA_PIECE_VALUES[Piece.Queen] - DELTA_PIECE_VALUES[Piece.Pawn];
             }
             if (standPat + bigDelta < alpha) {
+                // The stalemate guard below is never reached from here, so it is applied here as well.
+                if (Long.bitCount(board.getAllOccupancy()) <= 8 && !hasLegalMove(board, ply)) {
+                    return 0; // stalemate
+                }
                 return standPat;
             }
         }

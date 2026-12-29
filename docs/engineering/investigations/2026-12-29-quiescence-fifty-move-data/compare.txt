@@ -1,0 +1,18 @@
+# develop against this branch
+Classical depth 8 clocks 0-30 positions 400 best move differs 0 output differs 0 nodes 7348098 to 7348098
+NNUE depth 8 clocks 0-30 positions 400 best move differs 0 output differs 0 nodes 7068616 to 7068616
+Classical depth 8 clocks 40-65 positions 400 best move differs 0 output differs 0 nodes 7348099 to 7348099
+NNUE depth 8 clocks 40-65 positions 400 best move differs 0 output differs 0 nodes 7068617 to 7068617
+Classical depth 8 clocks 66-83 positions 400 best move differs 0 output differs 0 nodes 8596955 to 8596955
+NNUE depth 8 clocks 66-83 positions 400 best move differs 0 output differs 0 nodes 8147956 to 8147956
+Classical depth 8 clocks 84-99 positions 400 best move differs 5 output differs 31 nodes 8053704 to 8016823
+NNUE depth 8 clocks 84-99 positions 400 best move differs 12 output differs 37 nodes 7962051 to 7760088
+# develop against a build with 9 more plies in fiftyMoveSensitive, which was not kept
+Classical depth 8 clocks 0-30 positions 400 best move differs 0 output differs 0 nodes 7348098 to 7348098
+NNUE depth 8 clocks 0-30 positions 400 best move differs 0 output differs 0 nodes 7068616 to 7068616
+Classical depth 8 clocks 40-65 positions 400 best move differs 1 output differs 33 nodes 7348099 to 7383920
+NNUE depth 8 clocks 40-65 positions 400 best move differs 1 output differs 33 nodes 7068617 to 7132127
+Classical depth 8 clocks 66-83 positions 400 best move differs 36 output differs 320 nodes 8596955 to 10664404
+NNUE depth 8 clocks 66-83 positions 400 best move differs 39 output differs 320 nodes 8147956 to 9990474
+Classical depth 8 clocks 84-99 positions 400 best move differs 5 output differs 31 nodes 8053704 to 8016823
+NNUE depth 8 clocks 84-99 positions 400 best move differs 12 output differs 37 nodes 7962051 to 7760088

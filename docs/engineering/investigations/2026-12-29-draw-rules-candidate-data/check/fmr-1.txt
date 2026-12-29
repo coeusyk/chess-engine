@@ -1,0 +1,21 @@
+positions 250 claims {('dev', 'classical'): 32, ('dev', 'nnue'): 32, ('cand', 'classical'): 32, ('cand', 'nnue'): 32} false {}
+positions 500 claims {('dev', 'classical'): 74, ('dev', 'nnue'): 74, ('cand', 'classical'): 74, ('cand', 'nnue'): 74} false {}
+positions 750 claims {('dev', 'classical'): 114, ('dev', 'nnue'): 115, ('cand', 'classical'): 112, ('cand', 'nnue'): 112} false {}
+positions 1000 claims {('dev', 'classical'): 133, ('dev', 'nnue'): 134, ('cand', 'classical'): 131, ('cand', 'nnue'): 131} false {}
+positions 1250 claims {('dev', 'classical'): 163, ('dev', 'nnue'): 164, ('cand', 'classical'): 161, ('cand', 'nnue'): 161} false {}
+positions 1500 claims {('dev', 'classical'): 215, ('dev', 'nnue'): 215, ('cand', 'classical'): 213, ('cand', 'nnue'): 212} false {}
+positions 1750 claims {('dev', 'classical'): 244, ('dev', 'nnue'): 244, ('cand', 'classical'): 242, ('cand', 'nnue'): 241} false {}
+positions 2000 claims {('dev', 'classical'): 283, ('dev', 'nnue'): 283, ('cand', 'classical'): 281, ('cand', 'nnue'): 280} false {}
+positions 2250 claims {('dev', 'classical'): 326, ('dev', 'nnue'): 325, ('cand', 'classical'): 320, ('cand', 'nnue'): 318} false {('dev', 'classical'): 6, ('dev', 'nnue'): 6}
+positions 2500 claims {('dev', 'classical'): 353, ('dev', 'nnue'): 351, ('cand', 'classical'): 347, ('cand', 'nnue'): 344} false {('dev', 'classical'): 6, ('dev', 'nnue'): 6}
+positions 2500 searches 60000
+('cand', 'classical') mate claims 347 false 0 true claims with a move that loses it 0
+('cand', 'nnue') mate claims 344 false 0 true claims with a move that loses it 0
+('dev', 'classical') mate claims 353 false 6 true claims with a move that loses it 6
+('dev', 'nnue') mate claims 351 false 6 true claims with a move that loses it 6
+classical searches whose move or score differs between the builds 1420
+classical positions with a true mate claim at some depth: develop 123 candidate 124, only develop 0, only candidate 1
+classical positions with a true mated claim at some depth: develop 4 candidate 4, only develop 0, only candidate 0
+nnue searches whose move or score differs between the builds 1396
+nnue positions with a true mate claim at some depth: develop 121 candidate 122, only develop 0, only candidate 1
+nnue positions with a true mated claim at some depth: develop 4 candidate 4, only develop 0, only candidate 0

@@ -149,6 +149,8 @@ One read-only review by Gemini Helium at high effort, on `71519539` against `722
 | The tests of the interruption, the node budget and the histories had gaps | Accepted. The correction history is asserted, the budget test runs with both evaluators, and a new test covers the fifty-move rule and the single reward |
 | The parity test in the suite compares recorded scores and not whole trees | True. The whole-tree comparison was run outside the suite and is reported above |
 
+Later: the gap in the first row is closed, see [the record of 2026-12-29](2026-12-29-quiescence-fifty-move.md).
+
 ## Limits
 
 - The late positions are enriched with mates. Rates from them describe these samples and not games.

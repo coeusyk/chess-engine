@@ -1,0 +1,9 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+classes up to 0 minors done: 1, dead 1, 0 s
+classes up to 1 minors done: 7, dead 7, 0 s
+classes up to 2 minors done: 28, dead 13, 0 s
+classes up to 3 minors done: 84, dead 21, 19 s
+classes up to 4 minors done: 210, dead 31, 596 s
+samples 3000000 agree 3000000 dead-by-reference 1936425 engineDeadButMateExists 0 deadButEngineSaysNo 0 samplesBeyondEnumeration 1125575
+by number of minors [373846, 375035, 375602, 375001, 374941, 375329, 375003, 375243, 0]
+total 615 s

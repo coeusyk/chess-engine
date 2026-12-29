@@ -686,9 +686,12 @@ public class UciApplication {
             openSyzygyTables(valuePart.trim());
         } else if ("syzygyonline".equals(optionNameLower)) {
             syzygyOnline = "true".equalsIgnoreCase(valuePart);
-            if (!syzygyOnline) {
-                // The worker creates and uses the prober, so wait for it before closing, as Hash does.
-                drainSearch();
+            // The worker uses the prober, so wait for it, as Hash does.
+            drainSearch();
+            if (syzygyOnline) {
+                // Building the first HTTP client of the process takes about 0.1 s, which must not come out of a move.
+                onlineSyzygyProber();
+            } else {
                 closeOnlineSyzygyProber();
             }
         } else if ("syzygyprobedepth".equals(optionNameLower)) {

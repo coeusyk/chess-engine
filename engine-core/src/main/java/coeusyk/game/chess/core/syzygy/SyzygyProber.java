@@ -4,6 +4,7 @@ import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.models.Move;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
  * Interface for Syzygy endgame tablebase probing.
@@ -39,6 +40,15 @@ public interface SyzygyProber {
      */
     default boolean rankRootMoves(Board board, List<Move> moves) {
         return false;
+    }
+
+    /**
+     * {@link #probeDTZ(Board)} for a probe that can block. The search asks for the answer only while {@code giveUp} is
+     * false. A prober that waits has to read it at short intervals and to return {@link DTZResult#INVALID} once it is
+     * true. A prober that answers at once can ignore it.
+     */
+    default DTZResult probeDTZ(Board board, BooleanSupplier giveUp) {
+        return probeDTZ(board);
     }
 
     /**

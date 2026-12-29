@@ -1,0 +1,24 @@
+{"build": "dev", "eval": "classical", "fen": "8/8/1Q6/8/n2r4/8/8/5K1k w - - 98 80", "depth": 1, "move": "b6h6", "mate": 2, "kind": "true claim, move does not keep it"}
+{"build": "dev", "eval": "nnue", "fen": "8/8/1Q6/8/n2r4/8/8/5K1k w - - 98 80", "depth": 1, "move": "b6h6", "mate": 2, "kind": "true claim, move does not keep it"}
+{"build": "dev", "eval": "classical", "fen": "8/8/1Q6/8/n2r4/8/8/5K1k w - - 98 80", "depth": 2, "move": "b6h6", "mate": 2, "kind": "true claim, move does not keep it"}
+{"build": "dev", "eval": "nnue", "fen": "8/8/1Q6/8/n2r4/8/8/5K1k w - - 98 80", "depth": 2, "move": "b6h6", "mate": 2, "kind": "true claim, move does not keep it"}
+{"build": "dev", "eval": "classical", "fen": "8/8/1Q6/8/n2r4/8/8/5K1k w - - 98 80", "depth": 3, "move": "b6h6", "mate": 2, "kind": "true claim, move does not keep it"}
+{"build": "dev", "eval": "nnue", "fen": "8/8/1Q6/8/n2r4/8/8/5K1k w - - 98 80", "depth": 3, "move": "b6h6", "mate": 2, "kind": "true claim, move does not keep it"}
+{"build": "dev", "eval": "classical", "fen": "8/8/1Q6/8/n2r4/8/8/5K1k w - - 98 80", "depth": 4, "move": "b6h6", "mate": 2, "kind": "true claim, move does not keep it"}
+{"build": "dev", "eval": "nnue", "fen": "8/8/1Q6/8/n2r4/8/8/5K1k w - - 98 80", "depth": 4, "move": "b6h6", "mate": 2, "kind": "true claim, move does not keep it"}
+{"build": "dev", "eval": "classical", "fen": "8/8/1Q6/8/n2r4/8/8/5K1k w - - 98 80", "depth": 6, "move": "b6h6", "mate": 2, "kind": "true claim, move does not keep it"}
+{"build": "dev", "eval": "nnue", "fen": "8/8/1Q6/8/n2r4/8/8/5K1k w - - 98 80", "depth": 6, "move": "b6h6", "mate": 2, "kind": "true claim, move does not keep it"}
+{"build": "dev", "eval": "classical", "fen": "8/8/1Q6/8/n2r4/8/8/5K1k w - - 98 80", "depth": 8, "move": "b6h6", "mate": 2, "kind": "true claim, move does not keep it"}
+{"build": "dev", "eval": "nnue", "fen": "8/8/1Q6/8/n2r4/8/8/5K1k w - - 98 80", "depth": 8, "move": "b6h6", "mate": 2, "kind": "true claim, move does not keep it"}
+{"build": "dev", "eval": "classical", "fen": "8/8/3q3R/8/6K1/8/6R1/1k6 w - - 98 80", "depth": 1, "move": "h6h1", "mate": 2, "kind": "false claim"}
+{"build": "dev", "eval": "nnue", "fen": "8/8/3q3R/8/6K1/8/6R1/1k6 w - - 98 80", "depth": 1, "move": "h6h1", "mate": 2, "kind": "false claim"}
+{"build": "dev", "eval": "classical", "fen": "8/8/3q3R/8/6K1/8/6R1/1k6 w - - 98 80", "depth": 2, "move": "h6h1", "mate": 2, "kind": "false claim"}
+{"build": "dev", "eval": "nnue", "fen": "8/8/3q3R/8/6K1/8/6R1/1k6 w - - 98 80", "depth": 2, "move": "h6h1", "mate": 2, "kind": "false claim"}
+{"build": "dev", "eval": "classical", "fen": "8/8/3q3R/8/6K1/8/6R1/1k6 w - - 98 80", "depth": 3, "move": "h6h1", "mate": 2, "kind": "false claim"}
+{"build": "dev", "eval": "nnue", "fen": "8/8/3q3R/8/6K1/8/6R1/1k6 w - - 98 80", "depth": 3, "move": "h6h1", "mate": 2, "kind": "false claim"}
+{"build": "dev", "eval": "classical", "fen": "8/8/3q3R/8/6K1/8/6R1/1k6 w - - 98 80", "depth": 4, "move": "h6h1", "mate": 2, "kind": "false claim"}
+{"build": "dev", "eval": "nnue", "fen": "8/8/3q3R/8/6K1/8/6R1/1k6 w - - 98 80", "depth": 4, "move": "h6h1", "mate": 2, "kind": "false claim"}
+{"build": "dev", "eval": "classical", "fen": "8/8/3q3R/8/6K1/8/6R1/1k6 w - - 98 80", "depth": 6, "move": "h6h1", "mate": 2, "kind": "false claim"}
+{"build": "dev", "eval": "nnue", "fen": "8/8/3q3R/8/6K1/8/6R1/1k6 w - - 98 80", "depth": 6, "move": "h6h1", "mate": 2, "kind": "false claim"}
+{"build": "dev", "eval": "classical", "fen": "8/8/3q3R/8/6K1/8/6R1/1k6 w - - 98 80", "depth": 8, "move": "h6h1", "mate": 2, "kind": "false claim"}
+{"build": "dev", "eval": "nnue", "fen": "8/8/3q3R/8/6K1/8/6R1/1k6 w - - 98 80", "depth": 8, "move": "h6h1", "mate": 2, "kind": "false claim"}

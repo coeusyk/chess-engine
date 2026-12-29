@@ -1,0 +1,26 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+tries 43253599; hasLegalMove against generate: 1443852 positions, 0 disagreements
+pieces positions staticallyAhead windows wrongWindows positionsWithAWrongWindow wrongWhereStaticNotAhead
+3 300 0 10800 0 0 0
+4 300 0 10800 0 0 0
+5 300 0 10800 0 0 0
+6 300 0 10800 0 0 0
+7 300 1 10800 1809 300 1794
+8 300 0 10800 1794 299 1794
+9 300 0 10800 6300 300 6300
+10 300 1 10800 6296 300 6279
+11 300 0 10800 6300 300 6300
+12 300 1 10800 6296 300 6279
+13 300 0 10800 6300 300 6300
+14 300 0 10800 6300 300 6300
+behind 7: 8/2Q5/5Q2/8/B4p2/1K3P2/8/1k6 b - - 0 1 | static -2750 window (-1251,-1250) got -2750
+ahead 7: 8/1p6/1P6/8/8/1p6/1P5p/5K1k b - - 0 1 | static 365 window (-1636,-1635) got 365
+behind 8: B7/5N2/3K4/5p2/5P2/k7/2Q5/4Q3 b - - 0 1 | static -3065 window (-1566,-1565) got -3065
+behind 9: k7/8/3p2p1/3P2P1/2QQ4/8/1R4K1/8 b - - 0 1 | static -3010 window (-3110,-2910) got -3010
+behind 10: 8/Q4pR1/5P2/8/5Q2/7p/4N2P/K6k b - - 0 1 | static -3307 window (-3407,-3207) got -3307
+ahead 10: k1K5/p4p2/P4P2/8/p5p1/P5P1/8/8 b - - 0 1 | static 23 window (-1978,-1977) got 23
+behind 11: 8/3B4/8/p1R4p/P6P/1Q6/4N1N1/k3K3 b - - 0 1 | static -2959 window (-3059,-2859) got -2959
+behind 12: k5K1/5p2/1Q3P2/6p1/p1B3P1/P7/3B4/4B3 b - - 0 1 | static -2483 window (-2583,-2383) got -2483
+ahead 12: 8/8/7K/p3p3/P3Pp1k/p4P1p/P6P/8 b - - 0 1 | static 103 window (-1898,-1897) got 103
+behind 13: 2k5/7p/1pKQ3P/1P6/p4N2/P2p4/3P4/3R4 b - - 0 1 | static -2326 window (-2426,-2226) got -2326
+behind 14: 2R5/p5pK/P3p1P1/4P2k/2p4p/2P4P/8/2Q5 b - - 0 1 | static -1869 window (-1969,-1769) got -1869
