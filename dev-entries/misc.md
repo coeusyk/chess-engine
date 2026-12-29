@@ -1266,6 +1266,16 @@ A match needs the owner's approval of this table or of a change to it.
 - The class has 25 tests on this baseline and passes with develop's search and with the search of #599 ported onto it. The figure of 22 in the commit message belongs to the older base of #599.
 - Limit: 6 of the 42 nodes (numbers 1, 16, 20, 30, 31 and 38 of the list, counted from 0) return a longer true mate under some legal order of moves or some table move. A later change of move order can fail this test again without a false claim. The orders were sampled, so there may be more such nodes.
 
+### [2026-12-28] Info time no longer restarts at ponderhit
+
+**Built:** `TimeManager.searchedMs()`, the time since the clock origin of the search, and the info lines report it. `ponderhit` does not move that origin once the search has started. A hit that arrives before the worker starts the search is the origin itself, and no info line has been printed by then.
+
+**Decisions Made:** The budget still runs from receipt of `ponderhit`, so `elapsedMs()`, the soft and hard limits and the `TIMEDIAG` line are unchanged. Only the reported time needs a second origin, because the node count it is divided into starts at `go ponder`. Without ponder both origins are the same value, the request origin of #424 included, so those searches print the same time as before.
+
+**Broke / Fixed:** After `ponderhit` the `time` field started again at zero while `nodes` kept counting from `go ponder`, so `nps` was far too high and time ran backwards within one search.
+
+**Measurements:** `go ponder wtime 60000 btime 60000` from the start position with `ponderhit` after 4 s, on a shared Linux host, so the rates are not comparable between runs. Develop `7b347c2b` printed `time 1983 nps 552374` for depth 16, less than the `time 3291` of depth 15. The fixed build printed `time 5826 nps 188012`, with the same node counts at every depth shown. The new test fails on develop with info times of 5021, 1, 23 and 68 ms over four depths.
+
 ### [2026-12-28] Continuation history takes develop with late quiet pruning, one stop condition is met (PR #602)
 
 **Built:** develop `a417664c` merged into `feat/continuation-history-22735a51` (`741f1e60`). The rule, its constants and its table are unchanged. The frozen branch, its jars and its void match are untouched.
