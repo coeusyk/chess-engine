@@ -1,0 +1,455 @@
+start 2026-12-29T17:26:11.2383374+05:30
+{
+  "depth": 13,
+  "variants": {
+    "develop": {
+      "jar_sha256": "f04a78579dff964ab6260f47e4dbb494fdd80fc6554f8d0a213773fc59c21c73",
+      "nodes": {
+        "n": 7,
+        "median": 4119334,
+        "mean": 4119334.0,
+        "stdev": 0.0,
+        "min": 4119334,
+        "max": 4119334,
+        "values": [
+          4119334,
+          4119334,
+          4119334,
+          4119334,
+          4119334,
+          4119334,
+          4119334
+        ]
+      },
+      "time_ms": {
+        "n": 7,
+        "median": 8268,
+        "mean": 8395.9,
+        "stdev": 399.6,
+        "min": 8128,
+        "max": 9281,
+        "values": [
+          8332,
+          8128,
+          8375,
+          8194,
+          8193,
+          8268,
+          9281
+        ]
+      },
+      "nps": {
+        "n": 7,
+        "median": 498226,
+        "mean": 491521.3,
+        "stdev": 21650.5,
+        "min": 443845,
+        "max": 506807,
+        "values": [
+          494399,
+          506807,
+          491860,
+          502725,
+          502787,
+          498226,
+          443845
+        ]
+      }
+    },
+    "candidate": {
+      "jar_sha256": "a91f11715c899ac7cd11d93529d4a5205aeab4844b1a254c4d02f45aadb7baff",
+      "nodes": {
+        "n": 7,
+        "median": 4119334,
+        "mean": 4119334.0,
+        "stdev": 0.0,
+        "min": 4119334,
+        "max": 4119334,
+        "values": [
+          4119334,
+          4119334,
+          4119334,
+          4119334,
+          4119334,
+          4119334,
+          4119334
+        ]
+      },
+      "time_ms": {
+        "n": 7,
+        "median": 8264,
+        "mean": 8469.1,
+        "stdev": 405.8,
+        "min": 8149,
+        "max": 9224,
+        "values": [
+          8252,
+          8241,
+          8302,
+          8149,
+          8264,
+          8852,
+          9224
+        ]
+      },
+      "nps": {
+        "n": 7,
+        "median": 498467,
+        "mean": 487306.7,
+        "stdev": 22260.0,
+        "min": 446588,
+        "max": 505501,
+        "values": [
+          499192,
+          499858,
+          496185,
+          505501,
+          498467,
+          465356,
+          446588
+        ]
+      }
+    },
+    "develop-again": {
+      "jar_sha256": "f04a78579dff964ab6260f47e4dbb494fdd80fc6554f8d0a213773fc59c21c73",
+      "nodes": {
+        "n": 7,
+        "median": 4119334,
+        "mean": 4119334.0,
+        "stdev": 0.0,
+        "min": 4119334,
+        "max": 4119334,
+        "values": [
+          4119334,
+          4119334,
+          4119334,
+          4119334,
+          4119334,
+          4119334,
+          4119334
+        ]
+      },
+      "time_ms": {
+        "n": 7,
+        "median": 8192,
+        "mean": 8360.0,
+        "stdev": 437.9,
+        "min": 8143,
+        "max": 9348,
+        "values": [
+          8282,
+          8172,
+          8192,
+          8169,
+          8214,
+          8143,
+          9348
+        ]
+      },
+      "nps": {
+        "n": 7,
+        "median": 502848,
+        "mean": 493801.9,
+        "stdev": 23588.1,
+        "min": 440664,
+        "max": 505874,
+        "values": [
+          497383,
+          504079,
+          502848,
+          504264,
+          501501,
+          505874,
+          440664
+        ]
+      }
+    }
+  }
+}
+{
+  "depth": 13,
+  "variants": {
+    "develop": {
+      "jar_sha256": "f04a78579dff964ab6260f47e4dbb494fdd80fc6554f8d0a213773fc59c21c73",
+      "nodes": {
+        "n": 7,
+        "median": 4010286,
+        "mean": 4010286.0,
+        "stdev": 0.0,
+        "min": 4010286,
+        "max": 4010286,
+        "values": [
+          4010286,
+          4010286,
+          4010286,
+          4010286,
+          4010286,
+          4010286,
+          4010286
+        ]
+      },
+      "time_ms": {
+        "n": 7,
+        "median": 9272,
+        "mean": 9252.6,
+        "stdev": 85.4,
+        "min": 9076,
+        "max": 9323,
+        "values": [
+          9225,
+          9254,
+          9323,
+          9272,
+          9300,
+          9318,
+          9076
+        ]
+      },
+      "nps": {
+        "n": 7,
+        "median": 432515,
+        "mean": 433455.6,
+        "stdev": 4051.3,
+        "min": 430149,
+        "max": 441856,
+        "values": [
+          434719,
+          433357,
+          430149,
+          432515,
+          431213,
+          430380,
+          441856
+        ]
+      }
+    },
+    "candidate": {
+      "jar_sha256": "a91f11715c899ac7cd11d93529d4a5205aeab4844b1a254c4d02f45aadb7baff",
+      "nodes": {
+        "n": 7,
+        "median": 4010286,
+        "mean": 4010286.0,
+        "stdev": 0.0,
+        "min": 4010286,
+        "max": 4010286,
+        "values": [
+          4010286,
+          4010286,
+          4010286,
+          4010286,
+          4010286,
+          4010286,
+          4010286
+        ]
+      },
+      "time_ms": {
+        "n": 7,
+        "median": 9218,
+        "mean": 9242.4,
+        "stdev": 136.6,
+        "min": 9087,
+        "max": 9400,
+        "values": [
+          9400,
+          9218,
+          9379,
+          9362,
+          9087,
+          9158,
+          9093
+        ]
+      },
+      "nps": {
+        "n": 7,
+        "median": 435049,
+        "mean": 433980.4,
+        "stdev": 6412.8,
+        "min": 426626,
+        "max": 441321,
+        "values": [
+          426626,
+          435049,
+          427581,
+          428357,
+          441321,
+          437899,
+          441030
+        ]
+      }
+    },
+    "develop-again": {
+      "jar_sha256": "f04a78579dff964ab6260f47e4dbb494fdd80fc6554f8d0a213773fc59c21c73",
+      "nodes": {
+        "n": 7,
+        "median": 4010286,
+        "mean": 4010286.0,
+        "stdev": 0.0,
+        "min": 4010286,
+        "max": 4010286,
+        "values": [
+          4010286,
+          4010286,
+          4010286,
+          4010286,
+          4010286,
+          4010286,
+          4010286
+        ]
+      },
+      "time_ms": {
+        "n": 7,
+        "median": 9219,
+        "mean": 9262.9,
+        "stdev": 166.1,
+        "min": 9109,
+        "max": 9609,
+        "values": [
+          9310,
+          9609,
+          9152,
+          9109,
+          9252,
+          9189,
+          9219
+        ]
+      },
+      "nps": {
+        "n": 7,
+        "median": 435002,
+        "mean": 433058.7,
+        "stdev": 7588.8,
+        "min": 417346,
+        "max": 440255,
+        "values": [
+          430750,
+          417346,
+          438186,
+          440255,
+          433450,
+          436422,
+          435002
+        ]
+      }
+    }
+  }
+}
+== original classical 10+0, lag 0, 17:33:45
+base 10000 inc 0 lag 0 : games 24, out of time 0 at moves []
+  move 20: sides 48, mean time 184.9 ms, clock before it, median 5561 ms, least 5260
+  move 40: sides 48, mean time 103.7 ms, clock before it, median 1872 ms, least 1611
+  move 60: sides 36, mean time 20.3 ms, clock before it, median 772 ms, least 707
+  move 80: sides 22, mean time 4.9 ms, clock before it, median 536 ms, least 521
+  move 100: sides 18, mean time 1.8 ms, clock before it, median 469 ms, least 440
+  move 150: sides 6, mean time 1.0 ms, clock before it, median 405 ms, least 357
+== original classical 60+0, lag 0, 17:35:07
+base 60000 inc 0 lag 0 : games 18, out of time 0 at moves []
+  move 20: sides 36, mean time 1155.8 ms, clock before it, median 30988 ms, least 28131
+  move 40: sides 36, mean time 654.9 ms, clock before it, median 8437 ms, least 6258
+  move 60: sides 30, mean time 126.0 ms, clock before it, median 1955 ms, least 1161
+  move 80: sides 18, mean time 21.7 ms, clock before it, median 771 ms, least 633
+  move 100: sides 16, mean time 5.2 ms, clock before it, median 542 ms, least 493
+  move 150: sides 12, mean time 1.2 ms, clock before it, median 428 ms, least 401
+== heldout classical 10+0, lag 0, 17:41:07
+base 10000 inc 0 lag 0 : games 48, out of time 0 at moves []
+  move 20: sides 96, mean time 201.9 ms, clock before it, median 5607 ms, least 5180
+  move 40: sides 92, mean time 109.4 ms, clock before it, median 1878 ms, least 1404
+  move 60: sides 67, mean time 18.1 ms, clock before it, median 758 ms, least 652
+  move 80: sides 42, mean time 5.7 ms, clock before it, median 532 ms, least 511
+  move 100: sides 28, mean time 1.5 ms, clock before it, median 469 ms, least 455
+  move 150: sides 16, mean time 1.2 ms, clock before it, median 405 ms, least 350
+== heldout classical 60+0, lag 0, 17:43:46
+base 60000 inc 0 lag 0 : games 24, out of time 0 at moves []
+  move 20: sides 48, mean time 1291.2 ms, clock before it, median 30783 ms, least 28181
+  move 40: sides 48, mean time 719.9 ms, clock before it, median 8265 ms, least 6022
+  move 60: sides 34, mean time 101.9 ms, clock before it, median 1762 ms, least 1156
+  move 80: sides 28, mean time 17.4 ms, clock before it, median 756 ms, least 616
+  move 100: sides 22, mean time 4.5 ms, clock before it, median 532 ms, least 486
+  move 150: sides 14, mean time 1.0 ms, clock before it, median 446 ms, least 402
+== original empyrean 10+0, lag 0, 17:51:45
+  move 20: sides 48, mean time 197.8 ms, clock before it, median 5548 ms, least 5244
+  move 40: sides 48, mean time 106.4 ms, clock before it, median 1826 ms, least 1383
+  move 60: sides 40, mean time 15.7 ms, clock before it, median 758 ms, least 661
+  move 80: sides 26, mean time 4.2 ms, clock before it, median 532 ms, least 498
+  move 100: sides 22, mean time 2.1 ms, clock before it, median 473 ms, least 420
+  move 150: sides 14, mean time 1.0 ms, clock before it, median 420 ms, least 343
+== original empyrean 60+0, lag 0, 17:53:07
+  move 20: sides 36, mean time 1321.7 ms, clock before it, median 31294 ms, least 28487
+  move 40: sides 34, mean time 678.1 ms, clock before it, median 8307 ms, least 6596
+  move 60: sides 26, mean time 109.9 ms, clock before it, median 1750 ms, least 1249
+  move 80: sides 24, mean time 19.3 ms, clock before it, median 772 ms, least 638
+  move 100: sides 18, mean time 5.7 ms, clock before it, median 542 ms, least 500
+  move 150: sides 10, mean time 1.1 ms, clock before it, median 448 ms, least 416
+== heldout empyrean 10+0, lag 0, 17:59:08
+  move 20: sides 96, mean time 199.3 ms, clock before it, median 5561 ms, least 5114
+  move 40: sides 96, mean time 128.1 ms, clock before it, median 1841 ms, least 1485
+  move 60: sides 82, mean time 19.6 ms, clock before it, median 754 ms, least 668
+  move 80: sides 56, mean time 5.7 ms, clock before it, median 530 ms, least 479
+  move 100: sides 44, mean time 2.4 ms, clock before it, median 467 ms, least 435
+  move 150: sides 30, mean time 1.7 ms, clock before it, median 389 ms, least 286
+== heldout empyrean 60+0, lag 0, 18:01:53
+  move 20: sides 48, mean time 1286.0 ms, clock before it, median 30904 ms, least 27368
+  move 40: sides 48, mean time 690.9 ms, clock before it, median 8449 ms, least 5950
+  move 60: sides 46, mean time 105.6 ms, clock before it, median 1704 ms, least 1144
+  move 80: sides 38, mean time 17.0 ms, clock before it, median 736 ms, least 619
+  move 100: sides 25, mean time 4.6 ms, clock before it, median 533 ms, least 498
+  move 150: sides 18, mean time 1.7 ms, clock before it, median 446 ms, least 405
+== original classical 10+0, lag 10, 18:09:54
+base 10000 inc 0 lag 10 : games 24, out of time 8 at moves [103, 105, 105, 106, 107, 108, 111, 114]
+  move 20: sides 48, mean time 191.9 ms, clock before it, median 5462 ms, least 5044
+  move 40: sides 46, mean time 109.9 ms, clock before it, median 1738 ms, least 1262
+  move 60: sides 40, mean time 11.3 ms, clock before it, median 628 ms, least 543
+  move 80: sides 30, mean time 2.7 ms, clock before it, median 322 ms, least 261
+  move 100: sides 19, mean time 1.5 ms, clock before it, median 77 ms, least 22
+== original classical 60+0, lag 10, 18:11:09
+base 60000 inc 0 lag 10 : games 18, out of time 5 at moves [125, 127, 130, 131, 132]
+  move 20: sides 36, mean time 1232.7 ms, clock before it, median 30807 ms, least 28559
+  move 40: sides 36, mean time 780.5 ms, clock before it, median 8729 ms, least 6080
+  move 60: sides 36, mean time 102.3 ms, clock before it, median 1709 ms, least 1134
+  move 80: sides 28, mean time 10.9 ms, clock before it, median 650 ms, least 504
+  move 100: sides 22, mean time 1.5 ms, clock before it, median 361 ms, least 265
+== original empyrean 10+0, lag 10, 18:17:04
+  move 20: sides 48, mean time 196.2 ms, clock before it, median 5410 ms, least 5059
+  move 40: sides 48, mean time 103.0 ms, clock before it, median 1703 ms, least 1380
+  move 60: sides 40, mean time 11.1 ms, clock before it, median 621 ms, least 552
+  move 80: sides 28, mean time 1.8 ms, clock before it, median 346 ms, least 250
+  move 100: sides 14, mean time 1.4 ms, clock before it, median 118 ms, least 58
+== original empyrean 60+0, lag 10, 18:18:21
+  move 20: sides 36, mean time 1222.0 ms, clock before it, median 31022 ms, least 27905
+  move 40: sides 36, mean time 721.5 ms, clock before it, median 8461 ms, least 7123
+  move 60: sides 30, mean time 89.0 ms, clock before it, median 1609 ms, least 1203
+  move 80: sides 26, mean time 9.6 ms, clock before it, median 617 ms, least 524
+  move 100: sides 20, mean time 1.4 ms, clock before it, median 349 ms, least 289
+  move 150: sides 2, mean time 1.9 ms, clock before it, median 1128 ms, least 1108
+== original classical 10+0, lag 20, 18:24:16
+base 10000 inc 0 lag 20 : games 24, out of time 13 at moves [80, 80, 81, 81, 81, 81, 82, 82, 82, 82, 84, 84, 84]
+  move 20: sides 48, mean time 187.0 ms, clock before it, median 5319 ms, least 4901
+  move 40: sides 46, mean time 99.3 ms, clock before it, median 1610 ms, least 1410
+  move 60: sides 38, mean time 4.6 ms, clock before it, median 502 ms, least 452
+  move 80: sides 20, mean time 2.1 ms, clock before it, median 58 ms, least 10
+== original classical 60+0, lag 20, 18:25:27
+base 60000 inc 0 lag 20 : games 18, out of time 11 at moves [99, 100, 101, 101, 102, 104, 106, 106, 108, 108, 110]
+  move 20: sides 36, mean time 1256.9 ms, clock before it, median 30590 ms, least 26902
+  move 40: sides 32, mean time 636.6 ms, clock before it, median 8757 ms, least 6707
+  move 60: sides 32, mean time 95.0 ms, clock before it, median 1678 ms, least 1204
+  move 80: sides 26, mean time 5.7 ms, clock before it, median 528 ms, least 404
+  move 100: sides 17, mean time 1.3 ms, clock before it, median 128 ms, least 10
+== original empyrean 10+0, lag 20, 18:31:17
+  move 20: sides 48, mean time 197.1 ms, clock before it, median 5326 ms, least 4951
+  move 40: sides 47, mean time 93.3 ms, clock before it, median 1557 ms, least 1345
+  move 60: sides 40, mean time 6.3 ms, clock before it, median 486 ms, least 422
+  move 80: sides 18, mean time 1.4 ms, clock before it, median 67 ms, least 6
+== original empyrean 60+0, lag 20, 18:32:29
+  move 20: sides 36, mean time 1203.3 ms, clock before it, median 29905 ms, least 27584
+  move 40: sides 36, mean time 686.9 ms, clock before it, median 7744 ms, least 5572
+  move 60: sides 34, mean time 91.5 ms, clock before it, median 1502 ms, least 959
+  move 80: sides 27, mean time 4.0 ms, clock before it, median 465 ms, least 331
+  move 100: sides 14, mean time 1.4 ms, clock before it, median 80 ms, least 18
+== stamps classical parallel 6
+['limit', 'over', 'over', 'over', 'over', 'over', 'limit', 'over', 'over', 'over', 'limit', 'over', 'over', 'over', 'over', 'over', 'over', 'over', 'over', 'over', 'limit', 'over', 'over', 'over']
+== stamps empyrean parallel 6
+['over', 'over', 'over', 'over', 'limit', 'over', 'over', 'over', 'over', 'over', 'over', 'over', 'over', 'over', 'limit', 'over', 'over', 'limit', 'over', 'over', 'over', 'over', 'over', 'over']
+== stamps classical parallel 1
+['over', 'over', 'over', 'over']
+== stamps empyrean parallel 1
+['limit', 'limit', 'limit', 'over']
+end 2026-12-29T18:43:41.9892504+05:30

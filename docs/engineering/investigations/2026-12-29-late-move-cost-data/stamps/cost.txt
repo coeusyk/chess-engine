@@ -1,0 +1,23 @@
+develop 8a1e33a5
+new Searcher + shared table        median    502 us  p90    766
+  reduction table                  median    371 us  p90    480
+  private table of 1 MiB           median     33 us  p90     40
+  ClassicalEvaluator               median     33 us  p90     41
+  second pawn table                median     68 us  p90     82
+  reductions, logarithms kept      median     13 us  p90     24
+  MoveOrderer                      median     53 us  p90     70
+  QuietHistory                     median      6 us  p90     12
+  move lists, 148 x 256 and pv     median    142 us  p90    194
+Thread start and join              median    163 us  p90    240
+
+candidate d5e5b8de
+new Searcher + shared table        median    319 us  p90   1173
+  reduction table                  median    312 us  p90    458
+  private table of 1 MiB           median     31 us  p90     38
+  ClassicalEvaluator               median     34 us  p90     41
+  second pawn table                median     73 us  p90     99
+  reductions, logarithms kept      median     14 us  p90     19
+  MoveOrderer                      median     59 us  p90     74
+  QuietHistory                     median      5 us  p90      7
+  move lists, 148 x 256 and pv     median    149 us  p90    195
+Thread start and join              median    161 us  p90    211
