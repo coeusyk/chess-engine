@@ -1585,3 +1585,27 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** after a repetition the only move left could be a win that lets the opponent complete a threefold, as in Fathom and Stockfish. Two real rook endings of the census showed it. Such a move now ranks just above the draws. And a table file cut short while the engine had it open ended the search thread with an `InternalError`, and every later `go` answered with the first legal move. The probe fails now.
 
 **Measurements:** engine-core 1,228 and engine-uci 232 tests. The packaged engine agrees with Fathom on 5.1 million positions and about 5 million root rankings, among them 885,188 random positions of 40 official files of 3 to 5 men. With these files all 1,010 positions of the endgame census keep their result on Windows and on Linux with both evaluators, and the recorded answers are the same on both. Native Windows: ranking a root takes 40 microseconds in the median, opening the files 11.6 ms, resident memory grows by 11 to 17 MiB, and an ordinary search visits the same nodes. Time to depth with the option empty 0.986 (Classical) and 1.011 (Empyrean I). No match was played.
+
+### [2026-12-29] Repository cleanup: branches and worktrees, with archive tags
+
+**Built:** an audit of all branches and worktrees, 60 new archive tags on GitHub, and the deletion of what they or develop preserve. Branches went from 78 to 10 locally and from 68 to 10 on GitHub, worktrees from 39 to 3.
+
+**Decisions Made:**
+
+- **A tag holds what a branch held.** Every deleted tip that is not in develop's history has an annotated tag `archive/...` on GitHub that peels to it, or to a commit that contains it. The temporary branches `lab/<name>` are the tags `archive/lab-<name>`. Records that name a lab branch mean this tag. The two handoffs of the cloud sessions are `archive/cloud-handoff-20261228` and `archive/cloud-handoff-20261229`.
+- **Kept:** the branches of the open pull requests, `fix/unscored-root-fallback`, because `study.py` of its record checks a commit against the branch by name and is itself checksummed, and one local research branch whose files name local folders and which is therefore not published.
+- **Seven commits that records cite were on no branch or tag.** They are now `archive/cited/<commit>`.
+
+**Broke / Fixed:** a link in `phase-21.md` to a branch that was gone, two links in the texts of #602 and #612, and four records that named a branch as the place of a commit. The records of the search audit said that 31 raw logs were missing. They were recovered, match their hashes and confirm the numbers.
+
+**Measurements:** all 832 commits that the records cite stay reachable. A backup with all refs was restored in a scratch folder before the first deletion, and the 40 recovered logs were checked from it.
+
+### [2026-12-29] The Tomcat advisory on the default branch is the one fixed by #604
+
+**Built:** nothing.
+
+**Decisions Made:** no second update. The open critical alert is GHSA-hjgg-fgrg-v37h, Tomcat 10.1.20 to 10.1.61. The alerts read the default branch, `master`, which still has 10.1.59. develop has 10.1.62 since #604. The alert closes with the next promotion. #604 records why the engine is not affected.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none.

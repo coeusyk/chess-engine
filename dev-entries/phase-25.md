@@ -154,7 +154,7 @@ These criteria contain no numerical thresholds. Each experiment sets its own bef
 **Built:** revision 5 of the reliability plan (`1573d56d`, before any run), with four slices.
 - The evidence PR #539 was merged (`ceb03c8f`).
 - M: V8 output layer, on the local branch `fix/empyrean-output-layer-v8` (`e178d26f`, review fix `e5db07c7`); report `docs/engineering/investigations/2026-12-19-empyrean-1-v8-full-engine.md`.
-- S: shallow reverse futility correction, `e68ae600` on `fix/empyrean-rfp-shallow`, rejected and kept local; report `2026-12-19-empyrean-1-rfp-shallow.md`.
+- S: shallow reverse futility correction, `e68ae600` on `fix/empyrean-rfp-shallow`, rejected and kept in the tag `archive/empyrean-rfp-shallow`; report `2026-12-19-empyrean-1-rfp-shallow.md`.
 - P: a prospective tactical qualification policy, `2026-12-19-empyrean-1-tactical-policy.md`.
 - G: one informational 200-game match at 20+0.2, `2026-12-19-empyrean-1-informational-match.md`.
 
