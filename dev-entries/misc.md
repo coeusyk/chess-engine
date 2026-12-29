@@ -1485,3 +1485,17 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** the screen of #609 was started at 4:11 AM IST on 2026-12-29 while the CI of its last commit `9930ed36` was still running. That commit changed one test and documents, the jar of the match was built from sources that had passed CI, and the run passed during the match. So the result stands, and the order was still wrong. The gate above would have refused the start.
 
 **Measurements:** least free host memory 5,565 MiB (#608), 3,451 (#609) and 3,255 (#612). It was no short dip: 145 of 146 samples of #609 and 480 of 484 of #612 were below 8,192 MiB, with medians of 3,513 and 3,890. WSL swapped nothing, no game was lost on time and nothing failed. Paging on the Windows side was not measured. The search did not slow down either: over the ten tenths of the match of #612, in the order of play, the mean depth was 11.99 to 12.10, the mean move time 0.117 to 0.120 s and the longest move 0.33 s. The other two matches look the same (longest moves 0.43 and 0.30 s).
+
+### [2026-12-29] One candidate for the draw rules in quiescence, screen registered (#617, #618, #495)
+
+**Built:** `fix/draw-rules-in-quiescence`, #617 and #618 on develop `a13cfa2e`. No new engine code.
+
+**Decisions Made:**
+
+- **One candidate and one screen for three corrections.** They touch the same lines and are too rare to be told apart: about one other move in 6 to 20 games.
+- **Kind 2, 1,000 games, Classical.** It is not kind 1, because other moves are played. The policy's default size applies: neither root nor time is touched, and there is no cost. That the fifty-move rule acts late in a game is not read as scaling with its length. The owner can ask for 2,000.
+- **The match asks GitHub first.** `run_match.sh` calls `tools/ci_gate.py` before it reserves the host. It refused as intended while a check of develop was still running.
+
+**Broke / Fixed:** nothing in the engine. The record of the fifty-move correction called a ten-man position a seven-man one and described the reach of the table guard wrongly for deep iterations.
+
+**Measurements:** 0 false mate claims in 60,000 searches near the limit, where develop makes 12. 3,000,000 placements of minor pieces and 300,000 positions at clock 100 without an error. Main search nodes equal develop's, native time to depth 0.998 (Classical) and 1.010 (Empyrean I). No match was played. Details: `docs/engineering/investigations/2026-12-29-draw-rules-candidate.md`.

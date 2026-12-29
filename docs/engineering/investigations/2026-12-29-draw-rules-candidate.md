@@ -52,7 +52,15 @@ Counted over the 10,717 games of the three matches of the night before (1,270,85
 
 The main search visits the same nodes in all 31 bench positions at depth 13, 4,119,334 with Classical and 4,010,286 with Empyrean I. One quiescence node more is visited with Empyrean I (5,023,857), in position 25.
 
-NATIVE_COST
+**Native time to depth, 2026-12-29:** production bench, 7 rounds with rotating order, exclusive host, the candidate `0478f171` against develop `da1ae749`.
+
+| | Classical | Empyrean I |
+|---|---|---|
+| Median paired time ratio | 0.998 | 1.010 |
+| Range of the seven rounds | 0.976 to 1.029 | 0.985 to 1.019 |
+| develop against itself in the same session | 1.002 | 1.003 |
+
+There is no cost to explain. The merge of develop `a13cfa2e` afterwards brought only the reporting changes of #624, whose own ratios are 1.004 and 1.007.
 
 ## Registration of the screen
 
@@ -85,11 +93,33 @@ This registration was written before any game. **The match is not approved by it
 
 ### Identities
 
-IDENTITIES
+| Item | SHA-256 |
+|---|---|
+| NEW, `draw-rules.jar`: this branch at `f5d5e02c` (develop `a13cfa2e` with the three corrections) | `ff081e072e82458608d0ab3a54a7cc8ff8ae84ab98f3eac1c6821c9c2186f170` |
+| OLD, `develop.jar`: develop `a13cfa2e` | `87c3978e5cc3512da96959c89ddac5cc0e2b93649f2485cb2d4ae87940e212a0` |
+| `noob_3moves.epd` | `2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347` |
+| `cutechess-cli.exe` 1.5.1 | `8889f9582dc688c567704cf083f6025baf77f791cde903698c70b3420caf5d7e` |
+| `launch.ps1` | `bc76dac157ebe3794d1f1b7f86f201b3a8d2ce78bdd1188affc5ce597b23f6e6` |
+| `run_match.sh` | `3e84ba5bc19763cb55b5d2da5a45c64189c07bace8ff50847ab15693e5654d48` |
+| `watch_match.sh` | `360a33525a5890a8849f05c6d4a7a84e1fa9d1694469f0d2b2fb08a9b816d09e` |
+| `judge_screen.sh` | `a16cd0e02532ab6b10637d3eb5ddc19398a4851d7f636160a734978a7184e8a9` |
+| `arguments.json`, the prepared argument manifest | `da3bdcd5dfd0be9157aa0a8aa8f08c8f6baccae58630feb9eab3c65749411a2d` |
+| `prepared.json`, the prepared record | `26b570a5655016c2fcb711ff24d2a03e4616858d462e23ba3f907b96961c6634` |
+
+Both jars were built twice from clean source trees with the same bytes. The four scripts are in [`screen`](2026-12-29-draw-rules-candidate-data/screen). They are those of the screen of #608, except for the jars, the evaluator, the number of games, the seed and the question to GitHub before the start, which was tried with an unknown commit and refused.
 
 ### Start
 
-START
+The run folder `draw-rules-a13cfa2e` on the match host holds the jars, the book, the scripts and an export of develop's `tools`. `launch.ps1 -Prepare` was run there on 2026-12-29 and started no game. The printed arguments have NEW first, `-games 1000`, `-repeat`, `-srand 20261271`, `twosided=true`, equal option lists on both sides but for the jar, and no `-sprt`. `commits.txt` there names the head of this branch and develop. After the owner's approval, and only if develop still has the engine sources of `a13cfa2e`:
+
+```bash
+# QUIET_HOST, VEX_LOCK, VEX_PWSH, VEX_PYTHON_WIN, JAVA (the JDK folder) and CUTECHESS are set
+bash run_match.sh screen          # asks GitHub, reserves the host, checks it, plays once
+bash watch_match.sh "$PWD" screen # beside it: stops at a fault or at the limit, prints no score
+bash judge_screen.sh              # after the end: complete, host, faults, time losses, then the pass rule
+```
+
+It takes about 40 minutes at the rate of the earlier screens.
 
 ## Not checked
 
