@@ -1643,3 +1643,17 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** the first evaluation of the stamps took late stamp lines for clocks that differ. The independent review found it, and the rows are left out now. No conclusion changed.
 
 **Measurements:** 0 of 228 games without lag ran out of time, 144 of them with openings outside the first sample, 60 beyond 150 moves. A side at move 200 of 10+0 has 245 to 377 ms left, and had 6 to 144 with the rule of #603 alone. Bench nodes equal develop's, native time to depth 0.995 (Classical) and 1.002 (Empyrean I). With lag of 10 and 20 ms 4 to 14 games in each setting are still lost. No match was played.
+
+### [2026-12-29] #631 merged, #601 closed
+
+**Built:** late moves without repeated work and the clock rule of #603 are on develop as `ca7850cf`.
+
+**Decisions Made:**
+
+- **Merged without a match, by the owner.** Fixed searches are equal to develop's, and the limits change only for an increment below 50 ms, which no usual match of the project has. The games of the release qualification are the wider check.
+- **#601 is closed in its registered scope:** 10+0 and 60+0 without lag, up to 200 moves a side. Lag is a known limit and no part of the claim. With 10 and 20 ms a move, 4 to 14 games in each setting are lost.
+- **The failed reserve stays on record** in the tag `archive/clock-reserve-628`, the branch of #631 with its registration in `archive/late-move-cost-631`.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** 2,075 searches in random UCI sessions equal to develop's, three broken builds found. The frozen registration of the root fallback study matches its hash again, and its checks pass in a fresh clone with all 227 sources and 85 commits present.

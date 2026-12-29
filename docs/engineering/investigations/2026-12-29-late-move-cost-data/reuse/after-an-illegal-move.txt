@@ -1,0 +1,60 @@
+position startpos moves e2e4 a1a1
+go depth 5
+eval
+position startpos moves e2e4 a1a1 e7e5
+go depth 5
+eval
+position startpos moves e2e4 a1a1 e7e5 g1f3
+go depth 5
+eval
+position startpos moves e2e4 a1a1
+go depth 5
+eval
+position startpos moves e2e4
+go depth 5
+eval
+position startpos moves g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 zzzz
+go depth 5
+eval
+position startpos moves g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 zzzz f6g8
+go depth 5
+eval
+position startpos moves g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 zzzz f6g8 d2d4
+go depth 5
+eval
+position startpos moves g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 zzzz
+go depth 5
+eval
+position startpos moves g1f3
+go depth 5
+eval
+position fen r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1 moves e1g1 e8g8 a1a1
+go depth 5
+eval
+position fen r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1 moves e1g1 e8g8 a1a1 f1e1
+go depth 5
+eval
+position fen r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1 moves e1g1 e8g8 a1a1 f1e1 f8e8
+go depth 5
+eval
+position fen r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1 moves e1g1 e8g8 a1a1
+go depth 5
+eval
+position fen r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1 moves e1g1
+go depth 5
+eval
+position fen 8/P6k/8/8/8/8/7K/8 w - - 0 1 moves a7a8
+go depth 5
+eval
+position fen 8/P6k/8/8/8/8/7K/8 w - - 0 1 moves a7a8 h7g6
+go depth 5
+eval
+position fen 8/P6k/8/8/8/8/7K/8 w - - 0 1 moves a7a8 h7g6
+go depth 5
+eval
+position fen 8/P6k/8/8/8/8/7K/8 w - - 0 1 moves a7a8
+go depth 5
+eval
+position fen 8/P6k/8/8/8/8/7K/8 w - - 0 1 moves a7a8
+go depth 5
+eval
