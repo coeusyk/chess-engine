@@ -104,6 +104,22 @@ class SyzygyRootOnlyProbingTest {
     }
 
     @Test
+    void aFirstDepthCutBetweenTwoRootMovesDoesNotReplaceTheRepeatingTableMove() {
+        // Some root moves are searched to the end here, the best of them with an exact score. Another can still be better.
+        int cutBeforeTheFirstDepth = 0;
+        for (int nodes = 1; nodes <= 100; nodes++) {
+            Searcher searcher = new Searcher();
+            searcher.setSyzygyProber(new CountingProber(false, new DTZResult("c1c6", 3, WDLResult.WDL.WIN, true)));
+            SearchResult result = searcher.searchNodes(boardAfter(SHUFFLE, "e5f5 c6c1 f5e5 c1c6 e5f5 c6c1 f5e5"), nodes);
+            if (result.depthReached() == 0) {
+                cutBeforeTheFirstDepth++;
+                assertEquals("c1c6", uci(result.bestMove()), nodes + " nodes");
+            }
+        }
+        assertTrue(cutBeforeTheFirstDepth > 20, "only " + cutBeforeTheFirstDepth + " cuts before depth 1");
+    }
+
+    @Test
     void aSecondOccurrenceIsNotYetADrawSoTheTableMoveStands() {
         CountingProber prober = new CountingProber(false, new DTZResult("c1c6", 3, WDLResult.WDL.WIN, true));
         SearchResult result = searchAfter(prober, SHUFFLE, "e5f5 c6c1 f5e5");

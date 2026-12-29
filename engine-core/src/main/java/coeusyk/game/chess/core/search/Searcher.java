@@ -998,8 +998,10 @@ public class Searcher {
                 // A cut-off iteration normally gives its answer back to the previous completed depth. When the cut-off
                 // pass had already found a best move with an exact score (isExactRootScore), that move was fully
                 // searched at this depth and beat every other root move searched so far, so it is a deeper answer
-                // than the previous depth's. The depth reached stays the last completed one.
-                boolean adopted = pvIndex == 0 && iteration.aborted && iteration.exactPartial && partialRootResultEnabled;
+                // than the previous depth's. The depth reached stays the last completed one. Before any depth is complete it
+                // does not replace a table move that is known to draw at least: the moves not yet searched can be better.
+                boolean adopted = pvIndex == 0 && iteration.aborted && iteration.exactPartial && partialRootResultEnabled
+                        && (depthReached > 0 || repeatingTableMove == null);
                 // Neither adopted, nor a move that failed high (lowerBound, see answerOfCutPass), nor the fallback
                 // answer of a search that has completed nothing yet.
                 boolean discarded = pvIndex == 0 && iteration.aborted && !adopted && !iteration.lowerBound
