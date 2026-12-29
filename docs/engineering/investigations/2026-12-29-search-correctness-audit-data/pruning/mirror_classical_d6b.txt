@@ -1,0 +1,5 @@
+DIFF 261 real score -1078/-1033 nodes 2543/2890 q 13231/12353 move g1h2/g1h2 pv [g1h2 e6d5 a7e3 d1f1 f4d6 d5c6 d6f8]/[g1h2 e6d5 c6c1 d1d3 e4d2 d3b5 a7a3] fen 1r1q1rk1/Qn4p1/2Rpb2p/1P5P/4NB1R/6P1/PP3P2/3q2K1 w - - 0 1
+DIFF 521 tactic score 99997/99997 nodes 14784/14782 q 188197/188156 move d8b7/d8b7 pv [d8b7 d1g1 b7c5]/[d8b7 d1g1 b7c5] fen 3N3K/B2bRB2/1Qp4p/1R1pppp1/1P2k3/r3pNP1/2P1P3/b2r3q w - - 0 1
+DIFF 534 tactic score 99997/99997 nodes 21670/21670 q 132456/132447 move e4f4/e4f4 pv [e4f4 f5g5 f4c4]/[e4f4 f5g5 f4c4] fen r5r1/1R4b1/1Q6/4nk1p/2p1R3/2P3PK/2BB4/q7 w - - 0 1
+DIFF 536 tactic score 99995/99995 nodes 5706/5706 q 118838/118840 move d5f6/d5f6 pv [d5f6 g7f6 e6g5 f6g5 g8c4]/[d5f6 g7f6 e6g5 f6g5 g8c4] fen 1K3RQ1/ppn3p1/r3N1pq/2pN4/2b1kPB1/b5r1/8/2BR4 w - - 0 1
+SUMMARY eval=classical depth=6 range=246..544 identical=294 of 298
