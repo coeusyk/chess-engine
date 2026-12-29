@@ -1070,7 +1070,7 @@ A match needs the owner's approval of this table or of a change to it.
 **Decisions Made:**
 
 - **The test stands before the repetition test and every move**, in the order `alphaBeta` uses. A node at clock 100 without a legal move keeps its mate or stalemate score.
-- **The table guard is not widened.** `fiftyMoveSensitive` allows for 16 check extensions, and quiescence can add at most 9 quiet evasions to them. A build with the 9 plies raised nodes to depth 8 by 24.0 and 22.6 percent at clocks 66 to 83. The case it covers needs all 16 extensions below one node, no position for it is known, and the false mates are gone without it. The comment at the guard names the gap.
+- **The table guard is not widened.** `fiftyMoveSensitive` allows for 16 check extensions, and quiescence can add at most 9 quiet evasions to them. A build with the 9 plies raised nodes to depth 8 by 24.0 and 22.6 percent at clocks 66 to 83. The old allowance covers every entry of an iteration of depth 15 or less. Beyond that it takes 8 or more extensions below one node and then a chain of cross-checks. No position for it is known, and the false mates are gone without it. The comment at the guard names the gap.
 - **No new switch, option or allocation.**
 - **The native time to depth gate is not measured.** It is advisory for a correctness correction and stays with the owner, as does the external review.
 
@@ -1081,5 +1081,5 @@ A match needs the owner's approval of this table or of a change to it.
 - Tests: 4 of the 6 new ones fail on develop. The 13 targeted search test classes, 120 tests, pass.
 - Bench: `--bench-raw 13` node lines equal develop, 4,119,334 nodes with Classical and 4,010,286 with Empyrean I.
 - Reproduction: develop answers 13 of 13 positions with a drawing move with Classical and 12 of 13 with Empyrean I, the corrected build none.
-- Fuzz at clocks 94 to 99, 48,032 searches per build: 61 false mate claims on develop, none on the corrected build, none unresolved.
+- Fuzz at clocks 94 to 99, 48,032 searches per build: 61 false mate claims on develop, none on the corrected build, none unresolved. A second check with game history, a warm table and clocks of 70 to 99 (Classical, 593 claims) found none false and left 2 long mates unresolved.
 - Fixed depth 8 on 400 positions per band of clocks: identical output at 0 to 30, 40 to 65 and 66 to 83 with both evaluators. At 84 to 99 the best move differs in 5 (Classical) and 12 (Empyrean I) positions. No time was measured.

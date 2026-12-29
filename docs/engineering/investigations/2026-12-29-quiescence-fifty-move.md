@@ -10,7 +10,7 @@ At a halfmove clock of 96 to 98 the engine could announce a mate that the fifty-
 8/8/8/3r2Q1/8/1K6/8/1k6 w - - 98 1
 ```
 
-Develop plays `g5g1` with `score mate 2`, with Classical and with Empyrean I. Black's replies to `Qg1+` are quiet, so the position after any of them is drawn, and `g5d5` wins. A seven-man case, `6k1/5ppp/8/8/8/8/1r3PPP/Q5K1 w - - 98 80`, fails the same way with Classical: `a1a8` with `score mate 2`, although `Rb8` is the only reply and it is the 100th half move.
+Develop plays `g5g1` with `score mate 2`, with Classical and with Empyrean I. Black's only reply to `Qg1+` is `Rd1`, a quiet move and the 100th half move, so the game is drawn. `g5d5` wins. A seven-man case, `6k1/5ppp/8/8/8/8/1r3PPP/Q5K1 w - - 98 80`, fails the same way with Classical: `a1a8` with `score mate 2`, although `Rb8` is the only reply and it is the 100th half move.
 
 A normal clock does not help. The mate appears at depth 1, and a mate score ends iterative deepening.
 
@@ -18,7 +18,7 @@ The record of [2026-12-25](2026-12-25-unproven-mated-scores.md) named the gap fr
 
 ## Cause
 
-`alphaBeta` tests the rule on every node it enters. Quiescence did not. Outside check it searches captures and queen promotions, which reset the clock, but in check it searches every evasion, and a quiet one leaves the clock running. In the four-man case `Qg1+` takes the clock to 99. At depth 1 there is no check extension, so the node after it goes to quiescence in check. Each quiet reply reaches 100, and quiescence went on to White's mating capture.
+`alphaBeta` tests the rule on every node it enters. Quiescence did not. Outside check it searches captures and queen promotions, which reset the clock, but in check it searches every evasion, and a quiet one leaves the clock running. In the four-man case `Qg1+` takes the clock to 99. At depth 1 there is no check extension, so the node after it goes to quiescence in check. The quiet reply reaches 100, and quiescence went on to White's mating capture.
 
 ## Fix
 
@@ -70,7 +70,7 @@ A build with 9 more plies in the guard was measured. The bench does not change, 
 | 66 to 83 | 36 and 39 | 320 and 320 | +24.0 % | +22.6 % |
 | 84 to 99 | 5 and 12 | 31 and 37 | -0.5 % | -2.5 % |
 
-It was dropped. The entry node of quiescence is in check only when every allowed extension is used, so the old allowance is exceeded only when all 16 extensions lie below one node, or fewer with several cross-checks in a row. No position for that is known, and the false mates are gone without it. The comment at the guard says that these plies are not counted. A guard that knew how many extensions the storing search allowed could be tight, and would need that number in the table entry.
+It was dropped. The old allowance covers every entry stored by an iteration of depth 15 or less, where at most 7 extensions and 9 quiet plies come together. Deeper iterations exceed it only with 8 or more extensions below one node followed by a chain of cross-checks in quiescence. No position for that is known, and the false mates are gone without it. The comment at the guard says that these plies are not counted. A guard that knew how many extensions the storing search allowed could be tight, and would need that number in the table entry.
 
 ## Limits
 
@@ -81,4 +81,4 @@ It was dropped. The entry node of quiescence is in check only when every allowed
 
 ## Files
 
-[Data folder](2026-12-29-quiescence-fifty-move-data): the positions with their outcome (`positions.tsv`), `reproduce.py` with `oracle.py`, `fuzz.py`, `verify.py` and `compare.py`, and the results before and after (`reproduce.txt`, `fuzz-summary.tsv`, `false-claims-develop.jsonl`, `bench-nodes.txt`, `compare.txt`), with `SHA256SUMS`. The scripts take every path as an argument.
+[Data folder](2026-12-29-quiescence-fifty-move-data): the positions with their outcome (`positions.tsv`), `reproduce.py` with `oracle.py`, `fuzz.py`, `verify.py` and `compare.py`, and the results before and after (`reproduce.txt`, `fuzz-summary.tsv`, `false-claims-develop.jsonl`, `bench-nodes.txt`, `compare.txt`), with `SHA256SUMS`. The scripts take every path as an argument. For the Empyrean I half the jar has to contain the network: build it with `-Dvex.networkDir` set to the absolute path of `networks/empyrean-1`.
