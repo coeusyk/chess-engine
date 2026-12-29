@@ -11,16 +11,6 @@ import java.util.List;
  */
 public interface SyzygyProber {
 
-    /** What {@link #rankRootMoves} did. */
-    enum RootRanking {
-        /** Nothing: the search asks {@link #probeDTZ} at the root. */
-        NONE,
-        /** Only the moves of the best rank are left, and the search probes below the root. */
-        RANKED,
-        /** As {@link #RANKED}, and the tables settle the root: the search probes nothing below it. */
-        SETTLED
-    }
-
     /**
      * Probe the WDL (Win/Draw/Loss) table for the given position.
      * Used during search to guide decisions.
@@ -44,10 +34,11 @@ public interface SyzygyProber {
      * its first iteration.
      *
      * @param board the root position; left as it was
-     * @param moves the legal root moves the search may play; changed unless the answer is {@link RootRanking#NONE}
+     * @param moves the legal root moves the search may play
+     * @return false when nothing was ranked: the moves are unchanged and the search asks {@link #probeDTZ} at the root
      */
-    default RootRanking rankRootMoves(Board board, List<Move> moves) {
-        return RootRanking.NONE;
+    default boolean rankRootMoves(Board board, List<Move> moves) {
+        return false;
     }
 
     /**
@@ -63,8 +54,8 @@ public interface SyzygyProber {
     }
 
     /**
-     * @return false if a probe can block (for example a network request), in which case the search
-     *         probes only at the root, where one wait is acceptable, and never at interior nodes
+     * @return false if the search is to probe only at the root and never at interior nodes: a probe can block (for
+     *         example a network request), or the tables are meant for the root only
      */
     default boolean allowsInteriorProbing() {
         return true;

@@ -372,10 +372,7 @@ class UnprovenMateScoreTest {
         Searcher searcher = new Searcher();
         assertTrue(searcher.mustSearchSkippedMoves(1, -MATE + 9, -305));
         assertTrue(searcher.mustSearchSkippedMoves(1, -MATE_RANGE, -305), "the longest mate");
-        // The tablebase range lies below the mate range, and a loss there is verified like a mate.
-        int tableRange = MATE_RANGE - 2 * Searcher.MAX_PLY;
-        assertTrue(searcher.mustSearchSkippedMoves(1, -tableRange, -305), "the lowest tablebase loss");
-        assertFalse(searcher.mustSearchSkippedMoves(1, -tableRange + 1, -305), "neither mate nor tablebase loss");
+        assertFalse(searcher.mustSearchSkippedMoves(1, -MATE_RANGE + 1, -305), "not a mate");
         assertFalse(searcher.mustSearchSkippedMoves(0, -MATE + 9, -305), "no move was skipped");
         assertFalse(searcher.mustSearchSkippedMoves(1, MATE - 9, -305), "the side to move mates");
         // -WIDE is the best score of a node that searched no move. Such a node returns alpha.

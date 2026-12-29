@@ -10,19 +10,16 @@ public record WDLResult(WDL wdl, boolean valid) {
     }
 
     public static final WDLResult INVALID = new WDLResult(null, false);
-    private static final WDLResult WON = new WDLResult(WDL.WIN, true);
-    private static final WDLResult DRAWN = new WDLResult(WDL.DRAW, true);
-    private static final WDLResult LOST = new WDLResult(WDL.LOSS, true);
 
     public static WDLResult win() {
-        return WON;
+        return new WDLResult(WDL.WIN, true);
     }
 
     public static WDLResult draw() {
-        return DRAWN;
+        return new WDLResult(WDL.DRAW, true);
     }
 
     public static WDLResult loss() {
-        return LOST;
+        return new WDLResult(WDL.LOSS, true);
     }
 }

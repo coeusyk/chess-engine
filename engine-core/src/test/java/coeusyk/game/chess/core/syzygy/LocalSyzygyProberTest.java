@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -61,7 +61,7 @@ class LocalSyzygyProberTest {
         Board board = new Board(KQK);
         List<Move> moves = legalMoves(board);
         assertEquals(19, moves.size());
-        assertEquals(SyzygyProber.RootRanking.SETTLED, prober(true).rankRootMoves(board, moves));
+        assertTrue(prober(true).rankRootMoves(board, moves));
         assertEquals(18, moves.size());
         assertTrue(!uci(moves).contains("a1d4"), "Qd4 only draws");
         assertEquals(new Board(KQK).toFen(), board.toFen());
@@ -71,18 +71,18 @@ class LocalSyzygyProberTest {
     void aWinTheFiftyMoveRuleDrawsKeepsItsFastestMoves() {
         Board board = new Board(KQK_CLOCK_98);
         List<Move> moves = legalMoves(board);
-        assertEquals(SyzygyProber.RootRanking.SETTLED, prober(true).rankRootMoves(board, moves));
+        assertTrue(prober(true).rankRootMoves(board, moves));
         assertEquals(Set.of("a1a4", "a1e5"), uci(moves));
     }
 
     @Test
-    void withoutDtzTablesTheWdlTablesRankAndSearchingGoesOn() throws IOException {
+    void withoutDtzTablesTheWdlTablesKeepEveryWinningMove() throws IOException {
         Path folder = Files.createTempDirectory(fixtures().getParent().getParent(), "syzygy-");
         Files.copy(fixtures().resolve("KQvK.rtbw"), folder.resolve("KQvK.rtbw"));
         LocalSyzygyProber wdlOnly = new LocalSyzygyProber(SyzygyTables.open(folder.toString()), true);
         Board board = new Board(KQK_CLOCK_98);
         List<Move> moves = legalMoves(board);
-        assertEquals(SyzygyProber.RootRanking.RANKED, wdlOnly.rankRootMoves(board, moves), "the root is winning");
+        assertTrue(wdlOnly.rankRootMoves(board, moves));
         assertEquals(18, moves.size(), "WDL cannot see the fifty-move rule coming");
     }
 
@@ -92,7 +92,7 @@ class LocalSyzygyProberTest {
             Board board = new Board(fen);
             List<Move> moves = legalMoves(board);
             int before = moves.size();
-            assertEquals(SyzygyProber.RootRanking.NONE, prober(true).rankRootMoves(board, moves), fen);
+            assertFalse(prober(true).rankRootMoves(board, moves), fen);
             assertEquals(before, moves.size(), fen);
         }
     }
@@ -101,17 +101,40 @@ class LocalSyzygyProberTest {
     void aDrawnRootKeepsOnlyDrawingMoves() {
         Board board = new Board("8/8/6k1/8/8/8/1K2P3/8 b - - 0 1");
         List<Move> moves = legalMoves(board);
-        assertEquals(SyzygyProber.RootRanking.SETTLED, prober(true).rankRootMoves(board, moves));
+        assertTrue(prober(true).rankRootMoves(board, moves));
         assertEquals(Set.of("g6f6", "g6f5"), uci(moves));
+    }
+
+    /**
+     * No committed table has a cursed win, so every KRvKP position with Black to move is a blessed loss here. Only
+     * Rxh5 leaves those tables, for a real win.
+     */
+    @Test
+    void withoutTheFiftyMoveRuleACursedWinIsKept() throws IOException {
+        Path folder = Files.createTempDirectory(fixtures().getParent().getParent(), "syzygy-");
+        for (String file : new String[] {"KPvK.rtbw", "KRvK.rtbw"}) {
+            Files.copy(fixtures().resolve(file), folder.resolve(file));
+        }
+        SyzygyProbeTest.writeConstantTable(folder.resolve("KRvKP.rtbw"), -1, 9, 6, 4, 14);
+        SyzygyTables tables = SyzygyTables.open(folder.toString());
+        Board board = new Board("7k/8/8/7p/8/8/8/4K2R w - - 0 1");
+
+        List<Move> moves = legalMoves(board);
+        assertTrue(new LocalSyzygyProber(tables, true).rankRootMoves(board, moves));
+        assertEquals(Set.of("h1h5"), uci(moves));
+
+        moves = legalMoves(board);
+        assertTrue(new LocalSyzygyProber(tables, false).rankRootMoves(board, moves));
+        assertTrue(uci(moves).containsAll(Set.of("h1h5", "e1e2")), "kept " + uci(moves));
     }
 
     @Test
     void theEnPassantSquareDecidesTheValue() {
         LocalSyzygyProber prober = prober(true);
-        assertSame(WDLResult.win(), prober.probeWDL(new Board("8/8/4k3/pP6/4K3/8/8/8 w - a6 0 1")));
-        assertSame(WDLResult.draw(), prober.probeWDL(new Board("8/8/4k3/pP6/4K3/8/8/8 w - - 0 1")));
-        assertSame(WDLResult.draw(), prober.probeWDL(new Board("8/k7/8/Pp6/8/8/7K/8 w - b6 0 1")));
-        assertSame(WDLResult.loss(), prober.probeWDL(new Board("8/k7/8/Pp6/8/8/7K/8 w - - 0 1")));
+        assertEquals(WDLResult.win(), prober.probeWDL(new Board("8/8/4k3/pP6/4K3/8/8/8 w - a6 0 1")));
+        assertEquals(WDLResult.draw(), prober.probeWDL(new Board("8/8/4k3/pP6/4K3/8/8/8 w - - 0 1")));
+        assertEquals(WDLResult.draw(), prober.probeWDL(new Board("8/k7/8/Pp6/8/8/7K/8 w - b6 0 1")));
+        assertEquals(WDLResult.loss(), prober.probeWDL(new Board("8/k7/8/Pp6/8/8/7K/8 w - - 0 1")));
     }
 
     /** No committed table has a cursed win, so a constant one stands in. */
@@ -121,15 +144,8 @@ class LocalSyzygyProberTest {
         SyzygyProbeTest.writeConstantTable(folder.resolve("KRvKP.rtbw"), 1, 9, 6, 4, 14);
         SyzygyTables tables = SyzygyTables.open(folder.toString());
         Board board = new Board("7k/8/8/7p/8/8/8/R3K3 w - - 0 1");
-        assertSame(WDLResult.draw(), new LocalSyzygyProber(tables, true).probeWDL(board));
-        assertSame(WDLResult.win(), new LocalSyzygyProber(tables, false).probeWDL(board));
-    }
-
-    @Test
-    void theResultsAreSharedConstants() {
-        assertSame(WDLResult.win(), WDLResult.win());
-        assertSame(WDLResult.draw(), WDLResult.draw());
-        assertSame(WDLResult.loss(), WDLResult.loss());
+        assertEquals(WDLResult.draw(), new LocalSyzygyProber(tables, true).probeWDL(board));
+        assertEquals(WDLResult.win(), new LocalSyzygyProber(tables, false).probeWDL(board));
     }
 
     @Test

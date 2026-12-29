@@ -387,8 +387,10 @@ public final class SyzygyTables {
         if (table == UNAVAILABLE) return SyzygyProbe.FAILED;
         try {
             return decode(material, table, board, key != material.key, squares, dtz, wdl);
-        } catch (RuntimeException corrupt) {
-            return SyzygyProbe.FAILED; // the header was sound but the compressed data is not
+        } catch (RuntimeException | InternalError unreadable) {
+            // The header was sound but the compressed data is not, or the mapped file was cut short or cannot be read any
+            // more, which the virtual machine reports as an InternalError.
+            return SyzygyProbe.FAILED;
         }
     }
 
@@ -646,7 +648,7 @@ public final class SyzygyTables {
             Table table = new Table(data.order(ByteOrder.LITTLE_ENDIAN));
             parse(material, table, dtz);
             return table;
-        } catch (IOException | RuntimeException unreadable) {
+        } catch (IOException | RuntimeException | InternalError unreadable) {
             return UNAVAILABLE;
         }
     }

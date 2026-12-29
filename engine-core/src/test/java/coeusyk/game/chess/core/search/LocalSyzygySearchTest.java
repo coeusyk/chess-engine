@@ -1,5 +1,7 @@
 package coeusyk.game.chess.core.search;
 
+import coeusyk.game.chess.core.eval.nnue.NnueEvaluator;
+import coeusyk.game.chess.core.eval.nnue.NnueNetwork;
 import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.movegen.MovesGenerator;
@@ -12,14 +14,13 @@ import coeusyk.game.chess.core.syzygy.WDLResult;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.lang.reflect.Method;
+import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -30,8 +31,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 /** The search with local tables: those of src/test/resources/syzygy, three pieces and KPvKP. */
 class LocalSyzygySearchTest {
 
-    private static final int TB_WIN = Searcher.MATE_SCORE - 2 * Searcher.MAX_PLY;
-    private static final int TB_RANGE = TB_WIN - Searcher.MAX_PLY;
+    /** Five pieces, one more than the tables hold. d4xc5 leads into them. */
+    private static final String OUTSIDE = "4k3/8/8/2pp4/3P4/8/8/4K3 w - - 0 1";
 
     private static Path fixtures() {
         try {
@@ -54,54 +55,26 @@ class LocalSyzygySearchTest {
         return SyzygyTables.open(folder.toString());
     }
 
-    /** The local prober, with a count of what the search asks of it below the root. */
+    /** The local prober, with a count of the probes the search asks of it below the root. */
     private static final class Watched implements SyzygyProber {
         private final SyzygyProber delegate;
         int interiorProbes;
-        final List<String> wrongProbes = new ArrayList<>();
-        final int[] probesByPieces = new int[33];
 
         Watched(SyzygyTables tables) {
             this.delegate = new LocalSyzygyProber(tables, true);
         }
 
-        Watched(SyzygyProber delegate) {
-            this.delegate = delegate;
-        }
-
         @Override public WDLResult probeWDL(Board board) {
             interiorProbes++;
-            boolean[] castling = board.getCastlingAvailability();
-            int pieces = Long.bitCount(board.getAllOccupancy());
-            probesByPieces[pieces]++;
-            if (board.getHalfmoveClock() != 0 || castling[0] || castling[1] || castling[2] || castling[3]
-                    || pieces > delegate.getPieceLimit()) {
-                wrongProbes.add(board.toFen());
-            }
             return delegate.probeWDL(board);
         }
         @Override public DTZResult probeDTZ(Board board) { return delegate.probeDTZ(board); }
         @Override public boolean isAvailable() { return delegate.isAvailable(); }
         @Override public int getPieceLimit() { return delegate.getPieceLimit(); }
-        @Override public RootRanking rankRootMoves(Board board, List<Move> moves) {
+        @Override public boolean allowsInteriorProbing() { return delegate.allowsInteriorProbing(); }
+        @Override public boolean rankRootMoves(Board board, List<Move> moves) {
             return delegate.rankRootMoves(board, moves);
         }
-    }
-
-    /** Answers every probe below the root with one value, for a set of pieces no table has. */
-    private static final class Constant implements SyzygyProber {
-        private final WDLResult answer;
-        private final int limit;
-
-        Constant(WDLResult answer, int limit) {
-            this.answer = answer;
-            this.limit = limit;
-        }
-
-        @Override public WDLResult probeWDL(Board board) { return answer; }
-        @Override public DTZResult probeDTZ(Board board) { return DTZResult.INVALID; }
-        @Override public boolean isAvailable() { return true; }
-        @Override public int getPieceLimit() { return limit; }
     }
 
     private static Searcher searcher(SyzygyProber prober) {
@@ -131,7 +104,13 @@ class LocalSyzygySearchTest {
         return legalMoves(board).stream().filter(m -> uci(m).equals(uci)).findFirst().orElseThrow();
     }
 
-    // ==================== Root ====================
+    /** The number of root moves the search has to choose from: its MultiPV lines at depth 1. */
+    private static int rootMovesSearched(Searcher searcher, String fen) {
+        List<IterationInfo> lines = new ArrayList<>();
+        searcher.setMultiPV(500);
+        searcher.iterativeDeepening(new Board(fen), 1, () -> false, () -> false, lines::add);
+        return lines.size();
+    }
 
     @Test
     void aMateInTwoIsFoundAtARankedRoot() {
@@ -142,21 +121,6 @@ class LocalSyzygySearchTest {
             SearchResult result = searcher(tables).searchDepth(new Board(mate[0]), 6);
             assertEquals(Searcher.MATE_SCORE - 3, result.scoreCp(), mate[0]);
             assertEquals(mate[1], uci(result.bestMove()), mate[0]);
-        }
-    }
-
-    /** Without DTZ tables the root is winning, so nodes below it are probed, and their scores must not hide a mate. */
-    @Test
-    void aMateInTwoIsFoundWhileTheSearchProbesBelowTheRoot() throws IOException {
-        SyzygyTables tables = wdlTables();
-        for (String fen : new String[] {"7k/8/4P1K1/8/8/8/8/8 w - - 0 1", "8/6P1/1p6/8/5K1k/8/8/8 w - - 0 1",
-                "7k/5P2/2p5/6K1/8/8/8/8 w - - 0 1", "7k/P7/8/3p1K2/8/8/8/8 w - - 0 1",
-                "1k6/3P4/8/1K4p1/8/8/8/8 w - - 0 1"}) {
-            Watched prober = new Watched(tables);
-            SearchResult result = searcher(prober).searchDepth(new Board(fen), 8);
-            assertEquals(Searcher.MATE_SCORE - 3, result.scoreCp(), fen);
-            assertTrue(prober.interiorProbes > 0, "nothing was probed below the root: " + fen);
-            assertEquals(List.of(), prober.wrongProbes);
         }
     }
 
@@ -218,6 +182,23 @@ class LocalSyzygySearchTest {
     }
 
     @Test
+    void theRankingOfAnEarlierSearchDoesNotNarrowTheNextOne() {
+        Searcher searcher = searcher(tables());
+        assertEquals(1, rootMovesSearched(searcher, "8/8/3k4/8/2K5/5P2/8/8 w - - 0 1"));
+        assertEquals(legalMoves(new Board(OUTSIDE)).size(), rootMovesSearched(searcher, OUTSIDE));
+    }
+
+    @Test
+    void castlingRightsAtTheRootLeaveAllMoves() {
+        // The black king attacks a1. Without the right, the moves that lose the rook are not searched.
+        String fen = "8/8/8/8/8/8/1k6/R3K3 w Q - 0 1";
+        int legal = legalMoves(new Board(fen)).size();
+        assertTrue(rootMovesSearched(searcher(tables()), fen.replace(" Q ", " - "))
+                < legalMoves(new Board(fen.replace(" Q ", " - "))).size());
+        assertEquals(legal, rootMovesSearched(searcher(tables()), fen));
+    }
+
+    @Test
     void searchMovesAreRankedAmongThemselves() {
         Board board = new Board("8/8/8/8/8/4k3/8/Q3K3 w - - 0 80");
         Searcher searcher = searcher(tables());
@@ -225,6 +206,26 @@ class LocalSyzygySearchTest {
         assertEquals("a1h8", uci(searcher.searchDepth(board, 4).bestMove()), "the draw is not searched");
         searcher.setSearchMoves(List.of(move(board, "a1d4")));
         assertEquals("a1d4", uci(searcher.searchDepth(board, 4).bestMove()), "unless it is all there is");
+    }
+
+    @Test
+    void searchMovesThatAllLoseAWonPositionAreObeyed() {
+        // Black wins, and each of these three king moves loses.
+        Board board = new Board("8/8/8/4p3/8/1P6/2K2k2/8 b - - 0 1");
+        SyzygyProbe probe = new SyzygyProbe(tables());
+        assertEquals(2, probe.wdl(board));
+        List<Move> losing = new ArrayList<>();
+        for (String uci : new String[] {"f2e1", "f2f1", "f2g1"}) {
+            Move move = move(board, uci);
+            board.makeMove(move);
+            assertEquals(2, probe.wdl(board), uci);
+            board.unmakeMove();
+            losing.add(move);
+        }
+        Searcher searcher = searcher(tables());
+        searcher.setSearchMoves(losing);
+        String best = uci(searcher.searchDepth(board, 6).bestMove());
+        assertTrue(losing.stream().anyMatch(m -> uci(m).equals(best)), best);
     }
 
     @Test
@@ -271,7 +272,8 @@ class LocalSyzygySearchTest {
         LocalSyzygyProber prober = new LocalSyzygyProber(tables(), true);
         prober.rankRootMoves(root, kept);
         prober.rankRootMoves(new Board(root.toFen()), withoutHistory);
-        assertTrue(kept.size() < withoutHistory.size(), "after a repetition only the fastest wins are left");
+        // Fewer than all the others, so c1c6 is not all that the history drops.
+        assertTrue(kept.size() < withoutHistory.size() - 1, "after a repetition only the fastest wins are left");
         assertFalse(kept.stream().anyMatch(m -> uci(m).equals("c1c6")), "c1c6 would be the third occurrence");
 
         SearchResult result = searcher(tables()).searchDepth(root, 4);
@@ -282,125 +284,41 @@ class LocalSyzygySearchTest {
     // ==================== Below the root ====================
 
     @Test
-    void nodesBelowTheRootAreProbedOnlyWhereTheTablesDoNotSettleIt() throws IOException {
-        String won = "4k3/8/8/8/8/4K3/4P3/8 w - - 0 1";
-        Watched ranked = new Watched(tables());
-        searcher(ranked).searchDepth(new Board(won), 8);
-        assertEquals(0, ranked.interiorProbes, "ranked with DTZ");
-
-        SyzygyTables wdlOnly = wdlTables();
-        Watched winning = new Watched(wdlOnly);
-        searcher(winning).searchDepth(new Board(won), 8);
-        assertTrue(winning.interiorProbes > 0);
-
-        Watched drawn = new Watched(wdlOnly);
-        searcher(drawn).searchDepth(new Board("8/8/8/5k2/8/8/4P3/4K3 w - - 0 1"), 8);
-        assertEquals(0, drawn.interiorProbes, "a drawn root is settled by the WDL tables");
-    }
-
-    @Test
-    void onlyPositionsTheTablesAnswerForAreProbed() {
-        Watched prober = new Watched(new Constant(WDLResult.INVALID, 7));
-        Board board = new Board("r3k3/7p/8/8/8/8/P7/R3K2R w KQq - 0 1");
-        searcher(prober).searchDepth(board, 7);
-        assertTrue(prober.interiorProbes > 0);
-        assertEquals(List.of(), prober.wrongProbes);
-    }
-
-    @Test
-    void theProbeDepthAppliesAtTheLargestPieceCountOnly() {
-        String fiveMen = "4k3/3p4/8/8/8/8/2PP4/4K3 w - - 0 1";
-        Watched shallow = new Watched(new Constant(WDLResult.INVALID, 4));
-        searcher(shallow).searchDepth(new Board(fiveMen), 9);
-        assertTrue(shallow.probesByPieces[4] > 0);
-
-        Watched deep = new Watched(new Constant(WDLResult.INVALID, 4));
-        Searcher searcher = searcher(deep);
-        searcher.setSyzygyProbeDepth(100);
-        searcher.searchDepth(new Board(fiveMen), 9);
-        assertEquals(0, deep.probesByPieces[4]);
-        assertTrue(deep.probesByPieces[3] > 0, "below the largest count the depth does not apply");
-    }
-
-    private static int alphaBeta(Searcher searcher, Board board, int depth, int ply, int alpha, int beta)
-            throws Exception {
-        Method method = Searcher.class.getDeclaredMethod("alphaBeta", Board.class, int.class, int.class, int.class,
-                int.class, BooleanSupplier.class, boolean.class, int.class, int.class, boolean.class);
-        method.setAccessible(true);
-        // The limit on nodes probed below the root is set by the start of a search.
-        searcher.searchDepth(new Board("8/8/8/4k3/8/8/8/4K3 w - - 0 1"), 1);
-        return (int) method.invoke(searcher, board, depth, ply, alpha, beta, (BooleanSupplier) () -> false, false, 0, 0,
-                false);
-    }
-
-    @Test
-    void aTableValueIsABoundThatCutsOnlyWhenItCan() throws Exception {
-        // Not a table position: the stub claims what it likes, and the material would say otherwise.
-        String fen = "4k3/8/8/8/8/8/8/R3K3 w - - 0 1";
-        int ply = 3;
-
-        Board board = new Board(fen);
-        board.setSearchMode(true);
-        TranspositionTable table = new TranspositionTable(1);
-        Searcher searcher = searcher(new Constant(WDLResult.win(), 7));
-        searcher.setSharedTranspositionTable(table);
-        assertEquals(TB_WIN - ply, alphaBeta(searcher, board, 4, ply, 100, 101), "a win is above beta");
-        long stored = table.probeData(board.getZobristHash());
-        assertEquals(TTBound.LOWER_BOUND, TranspositionTable.boundOf(stored));
-        assertEquals(TB_WIN, TranspositionTable.scoreOf(stored), "stored as seen from the node");
-        assertEquals(10, TranspositionTable.depthOf(stored));
-
-        searcher = searcher(new Constant(WDLResult.loss(), 7));
-        searcher.setSharedTranspositionTable(new TranspositionTable(1));
-        assertEquals(-TB_WIN + ply, alphaBeta(searcher, board, 4, ply, 100, 101), "a loss is below alpha");
-
-        searcher = searcher(new Constant(WDLResult.draw(), 7));
-        searcher.setSharedTranspositionTable(new TranspositionTable(1));
-        assertEquals(0, alphaBeta(searcher, board, 4, ply, -2000, 2000), "a draw is exact, at a PV node too");
-
-        // At a PV node a bound that does not cut holds the score of the search on its side.
-        searcher = searcher(new Constant(WDLResult.loss(), 7));
-        searcher.setSharedTranspositionTable(new TranspositionTable(1));
-        assertEquals(-TB_WIN + ply, alphaBeta(searcher, board, 4, ply, -Searcher.MATE_SCORE, Searcher.MATE_SCORE),
-                "a rook up, and still no better than the tables say");
-        searcher = searcher(new Constant(WDLResult.win(), 7));
-        searcher.setSharedTranspositionTable(new TranspositionTable(1));
-        assertEquals(TB_WIN - ply, alphaBeta(searcher, board, 4, ply, -2000, Searcher.MATE_SCORE),
-                "no worse than the tables say");
-    }
-
-    @Test
-    void tableScoresAreAdjustedByPlyInTheTableAndNeverCountAsExact() {
-        for (int ply : new int[] {1, 7, 40}) {
-            int win = TB_WIN - ply;
-            assertEquals(TB_WIN, Searcher.scoreToTT(win, ply));
-            assertEquals(win, Searcher.scoreFromTT(TB_WIN, ply));
-            assertEquals(-TB_WIN, Searcher.scoreToTT(-win, ply));
-            assertEquals(-win, Searcher.scoreFromTT(-TB_WIN, ply));
-        }
-        Move move = new Move(0, 1);
-        assertFalse(Searcher.isExactRootScore(move, TB_WIN - 1, -1_000_000, 1_000_000));
-        assertFalse(Searcher.isExactRootScore(move, -TB_RANGE, -1_000_000, 1_000_000));
-        assertTrue(Searcher.isExactRootScore(move, TB_RANGE - 1, -1_000_000, 1_000_000));
-    }
-
-    @Test
-    void theNodeAccountingIdentitiesHoldWithProbesBelowTheRoot() throws IOException {
-        SyzygyTables tables = tables();
-        long returns = 0;
-        for (String fen : new String[] {"4k3/3p4/8/8/8/8/2PP4/4K3 w - - 0 1", "4k3/4p3/8/8/8/8/3PP3/4K3 w - - 0 1",
-                "4k3/8/8/3r4/2P5/8/8/4K3 w - - 0 1"}) {
-            for (SyzygyTables set : new SyzygyTables[] {tables, wdlTables()}) {
-                Searcher searcher = searcher(set);
-                SearchResult result = searcher.searchDepth(new Board(fen), 9);
-                NodeAccounting a = searcher.nodeAccounting(result);
-                assertEquals(0, a.entryResidual(), fen);
-                assertEquals(0, a.callResidual(), fen);
-                assertEquals(0, a.quiescenceResidual(), fen);
-                returns += a.syzygyReturns();
+    void nothingIsProbedBelowTheRoot() throws IOException {
+        for (SyzygyTables tables : new SyzygyTables[] {tables(), wdlTables()}) {
+            for (String fen : new String[] {"4k3/8/8/8/8/4K3/4P3/8 w - - 0 1", OUTSIDE}) {
+                Watched prober = new Watched(tables);
+                searcher(prober).searchDepth(new Board(fen), 9);
+                assertEquals(0, prober.interiorProbes, fen);
             }
         }
-        assertTrue(returns > 0, "no probe returned");
+    }
+
+    @Test
+    void aRootOutsideTheTablesIsSearchedAsWithoutThem() {
+        NnueNetwork network = network();
+        for (boolean nnue : new boolean[] {false, true}) {
+            Searcher without = new Searcher();
+            Searcher with = searcher(tables());
+            if (nnue) {
+                without.setEvaluatorStrategy(new NnueEvaluator(network));
+                with.setEvaluatorStrategy(new NnueEvaluator(network));
+            }
+            SearchResult expected = without.searchDepth(new Board(OUTSIDE), 9);
+            SearchResult actual = with.searchDepth(new Board(OUTSIDE), 9);
+            assertEquals(expected.nodesVisited(), actual.nodesVisited(), "nnue " + nnue);
+            assertEquals(uci(expected.bestMove()), uci(actual.bestMove()), "nnue " + nnue);
+            assertEquals(expected.scoreCp(), actual.scoreCp(), "nnue " + nnue);
+        }
+    }
+
+    private static NnueNetwork network() {
+        try {
+            return NnueNetwork.load(Path.of(System.getProperty("basedir", "."), "..", "networks", "empyrean-1",
+                    "empyrean-1.nnue"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     // ==================== Conversion ====================
@@ -449,6 +367,10 @@ class LocalSyzygySearchTest {
         fail("no mate: " + played);
     }
 
+    /**
+     * With the WDL files alone the ranking keeps the result and promises no progress. These endings are easy enough for
+     * the search to finish them.
+     */
     @Test
     void rookAndPawnEndingsAreWonWithDtzAndWithWdlTables() throws IOException {
         for (SyzygyTables white : new SyzygyTables[] {tables(), wdlTables()}) {

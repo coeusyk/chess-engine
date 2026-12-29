@@ -4,7 +4,11 @@ import coeusyk.game.chess.uci.UciApplicationIntegrationTest.UciHarness;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
@@ -46,7 +50,7 @@ class UciSyzygyPathTest {
     }
 
     @Test
-    void theTablesAreOpenedWithOneLineAndRankTheRootForEveryThread() throws Exception {
+    void theTablesAreOpenedWithOneLineAndRankTheRootWithTwoThreads() throws Exception {
         harness.send("setoption name SyzygyPath value " + TABLES);
         harness.barrier();
         assertEquals(List.of(FOUND), syzygyLines());
@@ -60,23 +64,57 @@ class UciSyzygyPathTest {
         assertTrue(harness.history().stream().noneMatch(l -> l.contains(" multipv 2 ")));
     }
 
+    /**
+     * No committed table has a cursed win, so a KRvKP table is written here: every position with Black to move is a
+     * blessed loss. Under the rule only Rxh5, which leaves that table for a real win, is kept.
+     */
     @Test
-    void aFolderWithoutTablesAndAnEmptyValueCloseThem() throws Exception {
-        harness.send("setoption name SyzygyPath value " + TABLES);
-        harness.send("setoption name SyzygyPath value " + Path.of("no-such-folder").toAbsolutePath());
-        harness.barrier();
-        assertEquals(List.of(FOUND, "info string no Syzygy tables found"), syzygyLines());
-
-        for (String empty : new String[] {"setoption name SyzygyPath value <empty>",
-                "setoption name SyzygyPath value"}) {
-            harness.send(empty);
+    void theFiftyMoveRuleOptionReachesTheRanking(@TempDir Path folder) throws Exception {
+        for (String file : new String[] {"KPvK.rtbw", "KRvK.rtbw"}) {
+            Files.copy(Path.of(TABLES, file), folder.resolve(file));
         }
+        // Magic number, "has pawns", the piece order of the four pawn files, then one constant value per half table.
+        ByteBuffer table = ByteBuffer.allocate(80).order(ByteOrder.LITTLE_ENDIAN).putInt(0x5d23e871).put((byte) 3);
+        for (int pawnFile = 0; pawnFile < 4; pawnFile++) {
+            table.put((byte) 0);
+            for (int piece : new int[] {9, 6, 4, 14}) table.put((byte) (piece | piece << 4));
+        }
+        table.position(table.position() + table.position() % 2);
+        for (int half = 0; half < 8; half++) table.put((byte) 0x80).put((byte) 1);
+        Files.write(folder.resolve("KRvKP.rtbw"), table.array());
+
+        harness.send("setoption name SyzygyPath value " + folder.toAbsolutePath());
+        harness.send("setoption name MultiPV value 4");
+        harness.send("position fen 7k/8/8/7p/8/8/8/4K2R w - - 0 1");
+        harness.send("go depth 2");
+        assertEquals("h1h5", bestmove());
+        assertEquals(0, fourthLines());
+
+        harness.send("setoption name Syzygy50MoveRule value false");
+        harness.send("go depth 2");
+        bestmove();
+        assertTrue(fourthLines() > 0, "a cursed win is a win without the rule");
+    }
+
+    @Test
+    void aMissingPathAFolderWithoutTablesAndAnEmptyValueCloseThem(@TempDir Path noTables) throws Exception {
         harness.send("setoption name MultiPV value 4");
         harness.send(ONE_WIN);
-        harness.send("go depth 4");
-        bestmove();
-        assertTrue(harness.history().stream().anyMatch(l -> l.contains(" multipv 4 ")), "no table ranks the root");
-        assertEquals(2, syzygyLines().size());
+        for (String closing : new String[] {" value " + Path.of("no-such-folder").toAbsolutePath(),
+                " value " + noTables.toAbsolutePath(), " value <empty>", " value"}) {
+            long before = fourthLines();
+            harness.send("setoption name SyzygyPath value " + TABLES);
+            harness.send("setoption name SyzygyPath" + closing);
+            harness.send("go depth 4");
+            bestmove();
+            assertTrue(fourthLines() > before, "no table ranks the root after" + closing);
+        }
+        String none = "info string no Syzygy tables found";
+        assertEquals(List.of(FOUND, none, FOUND, none, FOUND, FOUND), syzygyLines());
+    }
+
+    private long fourthLines() {
+        return harness.history().stream().filter(l -> l.contains(" multipv 4 ")).count();
     }
 
     @Test

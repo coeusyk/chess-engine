@@ -436,12 +436,9 @@ class FailHighAnswerTest {
 
     @Test
     void aMoveThatFailedHighWithATablebaseScoreIsNotPlayed() throws Exception {
-        // A table win found n plies below the root scores n less than one at the root.
-        for (int ply : new int[] {0, 1, 40}) {
-            int tablebaseWin = Searcher.MATE_SCORE - 2 * Searcher.MAX_PLY - ply;
-            Scripted s = new Scripted().move(0, 0, 0).move(1, -5, 10).move(2, tablebaseWin).stopAt(1, 2);
-            assertNotFailHigh(s.run(), s.moves.get(0));
-        }
+        int tablebaseWin = Searcher.MATE_SCORE - 2 * Searcher.MAX_PLY;
+        Scripted s = new Scripted().move(0, 0, 0).move(1, -5, 10).move(2, tablebaseWin).stopAt(1, 2);
+        assertNotFailHigh(s.run(), s.moves.get(0));
     }
 
     @Test

@@ -98,10 +98,9 @@ class SearcherPlyBoundsTest {
             assertNotEquals(mated, Searcher.scoreToTT(mated, ply), "mate at ply " + ply + " must be recognised");
             assertEquals(mated, Searcher.scoreFromTT(Searcher.scoreToTT(mated, ply), ply), "round trip at ply " + ply);
         }
-        // Negative control: below the tablebase range, which starts MAX_PLY under the lowest tablebase win,
-        // a score is not adjusted.
-        int ordinary = -MATE_SCORE + 3 * MAX_PLY + 1;
-        assertEquals(ordinary, Searcher.scoreToTT(ordinary, MAX_PLY + 1));
+        // Negative control: past MAX_PLY a mate score is no longer recognised, which is why the margin exists.
+        int tooDeep = -MATE_SCORE + MAX_PLY + 1;
+        assertEquals(tooDeep, Searcher.scoreToTT(tooDeep, MAX_PLY + 1));
     }
 
     @Test

@@ -54,18 +54,23 @@ public final class LocalSyzygyProber implements SyzygyProber {
         return tables.maxPieces();
     }
 
+    /** The tables are used at the root only. Probing inside the search is a separate decision (#524). */
+    @Override
+    public boolean allowsInteriorProbing() {
+        return false;
+    }
+
     /**
      * With the DTZ tables: all the moves that still win within the fifty-move rule rank alike, until a position has
      * repeated, after which only the fastest of them are left. A loss is resisted the longest where the rule can still
      * save it. Without them the WDL tables keep the outcome but make no progress towards it.
      */
     @Override
-    public RootRanking rankRootMoves(Board board, List<Move> moves) {
+    public boolean rankRootMoves(Board board, List<Move> moves) {
         boolean[] castling = board.getCastlingAvailability();
-        if (castling[0] || castling[1] || castling[2] || castling[3]) return RootRanking.NONE;
+        if (castling[0] || castling[1] || castling[2] || castling[3]) return false;
         int[] ranks = new int[moves.size()];
-        boolean dtzRanked = rankByDtz(board, moves, ranks);
-        if (!dtzRanked && !rankByWdl(board, moves, ranks)) return RootRanking.NONE;
+        if (!rankByDtz(board, moves, ranks) && !rankByWdl(board, moves, ranks)) return false;
 
         int best = Integer.MIN_VALUE;
         for (int rank : ranks) best = Math.max(best, rank);
@@ -74,7 +79,7 @@ public final class LocalSyzygyProber implements SyzygyProber {
             if (ranks[i] == best) moves.set(kept++, moves.get(i));
         }
         moves.subList(kept, moves.size()).clear();
-        return dtzRanked || best <= 0 ? RootRanking.SETTLED : RootRanking.RANKED;
+        return true;
     }
 
     private boolean rankByDtz(Board board, List<Move> moves, int[] ranks) {

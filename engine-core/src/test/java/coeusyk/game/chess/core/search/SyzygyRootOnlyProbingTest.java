@@ -52,10 +52,7 @@ class SyzygyRootOnlyProbingTest {
     @Test
     void anInteriorSafeProberStillGetsInteriorProbes() {
         CountingProber prober = new CountingProber(true, DTZResult.INVALID);
-        // Below the root only positions with a halfmove clock of 0 are probed: a pawn move reaches one.
-        Searcher searcher = new Searcher();
-        searcher.setSyzygyProber(prober);
-        searcher.iterativeDeepening(new Board("8/8/4k3/8/8/4P3/4K3/8 w - - 0 1"), 4);
+        search(prober);
         assertTrue(prober.wdlCalls.get() > 0, "default behaviour for local tablebases is unchanged");
     }
 

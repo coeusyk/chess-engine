@@ -10,8 +10,10 @@ import java.lang.management.ManagementFactory;
 import java.net.URISyntaxException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -22,6 +24,7 @@ import java.util.concurrent.Future;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * The expected values are python-chess's (src/test/resources/syzygy/generate_expected.py). The committed tables cover
@@ -212,6 +215,25 @@ class SyzygyProbeTest {
             assertEquals(FAILED, wdl(tables, KPVK_WIN), "a second probe, " + content.length + " bytes");
             assertEquals(2, wdl(tables, KRVK_WIN), "the other tables still answer");
         }
+    }
+
+    /** A table that is rewritten in place, or whose disk fails, must not end the search thread with an InternalError. */
+    @Test
+    void aFileCutShortAfterItWasOpenedFails() throws IOException {
+        Path folder = scratch();
+        Path file = copy(folder, "KPvKP.rtbw");
+        SyzygyTables tables = SyzygyTables.open(folder.toString());
+        String blocked = "8/8/8/3p4/3P4/8/1k6/6K1 w - - 0 1";
+        assertEquals(0, wdl(tables, blocked));
+        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.WRITE)) {
+            channel.truncate(0);
+        } catch (IOException mapped) {
+            assumeTrue(false, "Windows does not let a mapped file be cut short");
+        }
+        // Often enough to run compiled as well, where the virtual machine reports the fault in another way.
+        SyzygyProbe probe = new SyzygyProbe(tables);
+        Board board = searchBoard(blocked);
+        for (int i = 0; i < 20_000; i++) assertEquals(FAILED, probe.wdl(board));
     }
 
     /** A sound header over damaged data gives some value or none, never an exception. */
