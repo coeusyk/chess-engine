@@ -1,0 +1,12 @@
+census errors 1208
+by men before the move [(3, 22), (4, 160), (5, 1026)]
+   5 men: opponent's refutation starts with a capture into the 4-man ending 12 (1.0%)
+   5 men: played move is the capture into the 4-man ending 2 (0.2%)
+   5 men: quiet refutation, no immediate capture 1012 (83.8%)
+   root probing, <=4-man tables 182 (15.1%)
+quiet 5-man errors: |DTZ| of the position after the error (plies to the next capture or pawn move for the refuting side) [('11-20', 167), ('5-10', 231), ('<=4', 520), ('>20', 94)]
+all errors 1208 {'root<=3': '22 (1.8%)', 'root<=4': '182 (15.1%)', 'root<=5': '1208 (100.0%)'} plus interior<=4 (capture cases) 196 (16.2%)
+errors that changed the recorded result 743 {'root<=3': '17 (2.3%)', 'root<=4': '112 (15.1%)', 'root<=5': '743 (100.0%)'} plus interior<=4 (capture cases) 124 (16.7%)
+games with a measured error 446 men at the first measured loss of the exact outcome [(3, 14), (4, 52), (5, 380)]
+games with a result-changing error 442 men at the first result-changing error [(3, 15), (4, 51), (5, 376)]
+Empyrean I errors 22 [(4, 9), (5, 13)] [('quiet refutation, no immediate capture', 13), (None, 9)]

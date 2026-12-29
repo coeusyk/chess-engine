@@ -1,0 +1,30 @@
+group	checked_moves	moves_not_already_lost	errors	errors/checked	errors/not_lost	won_positions_spoiled	drawn_positions_lost	of_which_win->loss	games_with_an_error
+develop 51a56af (jar 316641ab), Classical (set explicitly)	24984	22979	182	0.73%	0.79%	73/1756 (4.16%)	109/21223 (0.51%)	0	108
+7c1570d (PR 475) (jar 5f2cd96f), Classical (set explicitly)	15370	14389	91	0.59%	0.63%	49/1383 (3.54%)	42/13006 (0.32%)	0	61
+79edf3b, SPSA plus vector (jar eb693075), Classical (default, EvalType not set)	14604	13272	113	0.77%	0.85%	44/1194 (3.69%)	69/12078 (0.57%)	0	66
+79edf3b, SPSA minus vector (jar eb693075), Classical (default, EvalType not set)	14587	13419	110	0.75%	0.82%	55/1356 (4.06%)	55/12063 (0.46%)	0	65
+e90d3d4f (jar 4018a032), Classical (set explicitly)	9642	8519	117	1.21%	1.37%	41/1171 (3.50%)	76/7348 (1.03%)	0	69
+d3a56ffa (jar b54ed03d), Classical (set explicitly)	9633	8474	114	1.18%	1.35%	69/1179 (5.85%)	45/7295 (0.62%)	0	65
+mate-verify (71519539/90e9bc54) (jar 850a4d87), NNUE Empyrean I	6570	6542	9	0.14%	0.14%	4/97 (4.12%)	5/6445 (0.08%)	0	7
+develop 722c336a (jar e0ebee3c), NNUE Empyrean I	6559	6462	13	0.20%	0.20%	6/33 (18.18%)	7/6429 (0.11%)	0	9
+release v0.8.1 (jar 360c6b38), Classical (set explicitly)	6447	5314	38	0.59%	0.72%	15/1211 (1.24%)	23/4103 (0.56%)	0	21
+a5cbf85 (PR 472) (jar 5dafef29), Classical (set explicitly)	4783	4483	34	0.71%	0.76%	11/285 (3.86%)	23/4198 (0.55%)	0	19
+fd7cd04 (PR 470) (jar d3119ca0), Classical (set explicitly)	4759	4325	46	0.97%	1.06%	23/371 (6.20%)	23/3954 (0.58%)	0	25
+develop 9007e11, SPSA plus vector (jar 02b2c2d8), Classical (default, EvalType not set)	4363	3917	62	1.42%	1.58%	34/418 (8.13%)	28/3499 (0.80%)	0	35
+develop 9007e11, SPSA minus vector (jar 02b2c2d8), Classical (default, EvalType not set)	4361	3965	55	1.26%	1.39%	20/461 (4.34%)	35/3504 (1.00%)	0	30
+v0.8.1 with parameter file (jar 360c6b38), Classical (set explicitly)	4011	3655	36	0.90%	0.98%	17/369 (4.61%)	19/3286 (0.58%)	0	20
+develop 88bbe92, production params (jar 7e01e952), Classical (default, EvalType not set)	3694	3436	37	1.00%	1.08%	18/271 (6.64%)	19/3165 (0.60%)	0	9
+release v0.8.0 (jar d14ddf35), Classical (set explicitly)	2748	2533	35	1.27%	1.38%	13/89 (14.61%)	22/2444 (0.90%)	0	16
+v0.8.1 candidate bfc4afe (jar fd9e0884), Classical (set explicitly)	2740	2662	23	0.84%	0.86%	12/225 (5.33%)	11/2437 (0.45%)	0	10
+release v0.8.1 (jar 360c6b38), Classical (default, EvalType not set)	2467	2322	17	0.69%	0.73%	7/150 (4.67%)	10/2172 (0.46%)	0	5
+54584ea (PR 453) (jar 286e1d0e), Classical (default, EvalType not set)	2362	2189	10	0.42%	0.46%	5/193 (2.59%)	5/1996 (0.25%)	0	9
+develop 6bce67d (jar a729c68a), Classical (default, EvalType not set)	2358	2162	11	0.47%	0.51%	4/173 (2.31%)	7/1989 (0.35%)	0	10
+develop 722c336a (jar e0ebee3c), Classical (set explicitly)	1832	1734	16	0.87%	0.92%	9/202 (4.46%)	7/1532 (0.46%)	0	10
+mate-verify (71519539/90e9bc54) (jar 850a4d87), Classical (set explicitly)	1829	1633	22	1.20%	1.35%	7/103 (6.80%)	15/1530 (0.98%)	0	14
+develop 9007e11, production params (jar 02b2c2d8), Classical (default, EvalType not set)	1002	908	6	0.60%	0.66%	2/74 (2.70%)	4/834 (0.48%)	0	5
+develop 9007e11, SPSA final vector (jar 02b2c2d8), Classical (default, EvalType not set)	808	761	3	0.37%	0.39%	2/86 (2.33%)	1/675 (0.15%)	0	3
+release v0.7.0 (jar 6897300d), Classical (set explicitly)	620	507	4	0.65%	0.79%	0/17 (0.00%)	4/490 (0.82%)	0	3
+develop c2ea26d (jar fd708479), Classical (set explicitly)	615	598	1	0.16%	0.17%	1/111 (0.90%)	0/487 (0.00%)	0	1
+develop 9007e11 v0.7.0, SPSA start vector (jar 02b2c2d8), Classical (default, EvalType not set)	190	163	3	1.58%	1.84%	0/9 (0.00%)	3/154 (1.95%)	0	1
+vex-2ac3edc (b7ab3022), Classical	4	4	0	0.00%	0.00%	0/4 (0.00%)	0/0 (-)	0	0
+external Chess.com bot, moves relayed by hand	3	0	0	0.00%	-	0/0 (-)	0/0 (-)	0	0

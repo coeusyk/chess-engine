@@ -1337,6 +1337,21 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:** 560 wins, 535 losses, 905 draws, +4.3 Elo, standard error 5.6 from 1,000 pairs, threshold -9.1. 0 of 148 host samples disturbed, no loss on time, no fault. A second count of the PGN with separate code agrees. 241,308 moves, 1,171 unscored and forced, none unscored with a choice. Details: `docs/engineering/investigations/2026-12-28-unscored-root-fallback.md`.
 
+### [2026-12-29] Endgame errors in the committed games, counted with exact tables (#524)
+
+**Built:** a replay of all 42,123 distinct committed games against Syzygy tables of up to 5 men, and searches of the errors with current develop at 200,000, 2 million and 6 million nodes. The record is `docs/engineering/investigations/2026-12-29-endgame-error-census.md`.
+
+**Decisions Made:**
+
+- **No evaluation term and no training goal is proposed.** Play with 5 men or fewer changed the result in 0.97 percent of the games, so a match could not see such a gain.
+- **The label "limited by the evaluation" was withdrawn.** It rested on a correlation per kind of ending, and the independent check showed that this does not predict which evaluator holds a position.
+- **A term for the right corner in bishop and knight against king was tried and dropped.** It mates in 2 of 25 positions against 0 of 25. No second form was tried.
+- **Local tables are judged by correct play, not by Elo.** Probed at the root with distances, 4 men reach 11 percent of the errors and 5 men all of them.
+
+**Broke / Fixed:** nothing in the engine. A resignation limit decided by one side awarded 165 drawn endings as wins, 77 of them rook and bishop against rook.
+
+**Measurements:** 214,416 of 215,009 moves with 5 men or fewer checked, 1,653 errors in 642 games, 818 of them in rook and pawn against rook. Of the 1,182 errors by Classical that were searched again, develop repeats 65 percent at 200,000 nodes and 42 percent at 2 million. No game was played.
+
 ### [2026-12-29] The fail high answer on develop with continuation history and the root fallback, screen registered again (PR #609, #356)
 
 **Built:** develop `ea35fde3` merged into the branch, without a conflict in an engine file. Ten recorded test cuts were replaced and one assertion was added. The screen of 2,000 games is registered again for the two new jars.

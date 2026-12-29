@@ -1,0 +1,5 @@
+group	checked_moves	moves_not_already_lost	errors	errors/checked	errors/not_lost	won_positions_spoiled	drawn_positions_lost	of_which_win->loss	games_with_an_error
+3 men	11528	9481	22	0.19%	0.23%	13/1656 (0.79%)	9/7825 (0.12%)	0	17
+4 men	63421	60766	160	0.25%	0.26%	68/2508 (2.71%)	92/58258 (0.16%)	0	52
+5 men	139467	125428	1471	1.05%	1.17%	677/14045 (4.82%)	794/111383 (0.71%)	0	578
+all	214416	195675	1653	0.77%	0.84%	758/18209 (4.16%)	895/177466 (0.50%)	0	642

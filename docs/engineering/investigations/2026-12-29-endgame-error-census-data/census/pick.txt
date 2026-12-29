@@ -1,0 +1,41 @@
+EMPYREAN 22
+956 | mateverify-empyrean#94 | 8/8/4k3/6RK/2r3P1/8/8/8 b - - 5 73 | Kf7 (e6f7) | draw | loss | 5 | mate-verify (71519539/90e9bc54), Empyrean I | KRPvKR clk 5; 1-0 White wins by adjudication; changed: yes
+957 | mateverify-empyrean#441 | q7/2QK2P1/8/8/8/8/1k6/8 b - - 56 87 | Qa4+ (a8a4) | draw | loss | 5 | develop 722c336a, Empyrean I | KQPvKQ clk 56; 1-0 White wins by adjudication; changed: yes, shared with later errors; fifty-move clock only
+958 | mateverify-empyrean#441 | K7/Q5P1/4q3/8/8/1k6/8/8 w - - 71 95 | Qd4 (a7d4) | win | draw | 5 | mate-verify (71519539/90e9bc54), Empyrean I | KQPvKQ clk 71; 1-0 White wins by adjudication; changed: no: given back by the opponent; fifty-move clock only
+959 | mateverify-empyrean#441 | K7/6P1/4q3/8/3Q4/1k6/8/8 b - - 72 95 | Ka2 (b3a2) | draw | loss | 5 | develop 722c336a, Empyrean I | KQPvKQ clk 72; 1-0 White wins by adjudication; changed: yes; fifty-move clock only
+960 | mateverify-empyrean#474 | 5k2/1R6/4K3/8/7b/8/8/8 b - - 70 115 | Be1 (h4e1) | draw | loss | 4 | mate-verify (71519539/90e9bc54), Empyrean I | KRvKB clk 70; 1/2-1/2 Draw by fifty moves rule; changed: no: given back by the opponent
+961 | mateverify-empyrean#474 | 5k2/1R6/4K3/8/8/8/8/4b3 w - - 71 116 | Rc7 (b7c7) | win | draw | 4 | develop 722c336a, Empyrean I | KRvKB clk 71; 1/2-1/2 Draw by fifty moves rule; changed: yes, shared with later errors
+962 | mateverify-empyrean#474 | 5k2/2R5/4K3/8/8/8/8/4b3 b - - 72 116 | Bd2 (e1d2) | draw | loss | 4 | mate-verify (71519539/90e9bc54), Empyrean I | KRvKB clk 72; 1/2-1/2 Draw by fifty moves rule; changed: no: given back by the opponent
+963 | mateverify-empyrean#474 | 5k2/2R5/4K3/8/8/8/3b4/8 w - - 73 117 | Rc6 (c7c6) | win | draw | 4 | develop 722c336a, Empyrean I | KRvKB clk 73; 1/2-1/2 Draw by fifty moves rule; changed: yes
+964 | mateverify-empyrean#475 | 4q3/8/2p2K2/2k5/8/8/8/1Q6 b - - 6 123 | Qd7 (e8d7) | win | draw | 5 | develop 722c336a, Empyrean I | KQPvKQ clk 6; 1/2-1/2 Draw by insufficient mating material; changed: yes
+965 | mateverify-empyrean#569 | 8/4B3/k7/3K4/8/P7/8/8 b - - 10 98 | Kb5 (a6b5) | draw | loss | 4 | develop 722c336a, Empyrean I | KBPvK clk 10; 1-0 White wins by adjudication; changed: yes
+966 | mateverify-empyrean#770 | 8/8/8/k2p2Q1/4q3/8/7K/8 b - - 2 85 | Ka4 (a5a4) | win | draw | 5 | mate-verify (71519539/90e9bc54), Empyrean I | KQPvKQ clk 2; 0-1 Black wins by adjudication; changed: no: given back by the opponent
+967 | mateverify-empyrean#770 | 8/8/8/8/k2pq3/8/3Q3K/8 w - - 0 87 | Qa2+ (d2a2) | draw | loss | 5 | develop 722c336a, Empyrean I | KQPvKQ clk 0; 0-1 Black wins by adjudication; changed: yes
+968 | mateverify-empyrean#889 | 8/1K6/N2k4/8/8/2r5/8/8 w - - 76 131 | Kb8 (b7b8) | draw | loss | 4 | mate-verify (71519539/90e9bc54), Empyrean I | KRvKN clk 76; 1/2-1/2 Draw by fifty moves rule; changed: no: given back by the opponent
+969 | mateverify-empyrean#889 | 1K6/8/N2k4/8/8/2r5/8/8 b - - 77 131 | Ra3 (c3a3) | win | draw | 4 | develop 722c336a, Empyrean I | KRvKN clk 77; 1/2-1/2 Draw by fifty moves rule; changed: yes, shared with later errors
+970 | mateverify-empyrean#889 | 8/1K6/N2k4/8/8/2r5/8/8 w - - 80 133 | Kb8 (b7b8) | draw | loss | 4 | mate-verify (71519539/90e9bc54), Empyrean I | KRvKN clk 80; 1/2-1/2 Draw by fifty moves rule; changed: no: given back by the opponent
+971 | mateverify-empyrean#889 | 1K6/8/N2k4/8/8/2r5/8/8 b - - 81 133 | Rb3+ (c3b3) | win | draw | 4 | develop 722c336a, Empyrean I | KRvKN clk 81; 1/2-1/2 Draw by fifty moves rule; changed: yes
+972 | mateverify-empyrean#1026 | 6k1/8/7n/4n3/8/1K6/7P/8 w - - 4 50 | Kb4 (b3b4) | draw | loss | 5 | develop 722c336a, Empyrean I | KNNvKP clk 4; 0-1 Black wins by adjudication; changed: yes, shared with later errors
+973 | mateverify-empyrean#1026 | 6k1/8/7n/4n3/1K6/8/7P/8 b - - 5 50 | Nf3 (e5f3) | win | draw | 5 | mate-verify (71519539/90e9bc54), Empyrean I | KNNvKP clk 5; 0-1 Black wins by adjudication; changed: no: given back by the opponent
+974 | mateverify-empyrean#1026 | 6k1/8/7n/8/1K6/5n2/7P/8 w - - 6 51 | h3 (h2h3) | draw | loss | 5 | develop 722c336a, Empyrean I | KNNvKP clk 6; 0-1 Black wins by adjudication; changed: yes
+975 | mateverify-empyrean#1118 | 8/8/8/1R6/1P2k3/8/K7/7r w - - 5 74 | Rg5 (b5g5) | win | draw | 5 | develop 722c336a, Empyrean I | KRPvKR clk 5; 1/2-1/2 Draw by adjudication; changed: yes
+976 | mateverify-empyrean#1578 | 8/K7/6k1/8/4q2p/7Q/8/8 w - - 24 131 | Qd7 (h3d7) | draw | loss | 5 | develop 722c336a, Empyrean I | KQPvKQ clk 24; 1/2-1/2 Draw by fifty moves rule; changed: no: given back by the opponent
+977 | mateverify-empyrean#1578 | 8/3Q4/6k1/4q3/1K5p/8/8/8 b - - 31 134 | Kg5 (g6g5) | win | draw | 5 | mate-verify (71519539/90e9bc54), Empyrean I | KQPvKQ clk 31; 1/2-1/2 Draw by fifty moves rule; changed: yes
+THREE 17
+36 | pv-node-tt-sprt-data#835 | 8/6p1/8/7k/8/7K/8/8 b - - 8 65 | g5 (g7g5) | win | draw | 3 | develop 6bce67d, Classical | KPvK clk 8; 1/2-1/2 Draw by 3-fold repetition; changed: yes
+37 | pv-node-tt-sprt-data#964 | 8/8/4pk2/8/8/5K2/8/8 b - - 0 53 | e5 (e6e5) | win | draw | 3 | 54584ea (PR 453), Classical | KPvK clk 0; 1/2-1/2 Draw by 3-fold repetition; changed: yes
+39 | spsa-defect-confirmation-data/confirm#1 | 8/4k3/8/8/4K3/4P3/8/8 b - - 0 83 | Kd6 (e7d6) | draw | loss | 3 | develop 9007e11, production params, Classical | KPvK clk 0; 1-0 White wins by adjudication; changed: yes
+99 | spsa-loop/iter-0002-attempt-1#55 | 8/8/5pk1/8/8/4K3/8/8 b - - 1 81 | f5 (f6f5) | win | draw | 3 | develop 9007e11, SPSA minus vector, Classical | KPvK clk 1; 1/2-1/2 Draw by 3-fold repetition; changed: yes
+460 | screen/470#276 | 8/8/8/8/2k5/3p4/3K4/8 w - - 16 100 | Kc1 (d2c1) | draw | loss | 3 | develop 51a56af, Classical | KPvK clk 16; 0-1 Black wins by adjudication; changed: yes
+529 | screen/472#45 | 8/5p2/8/6k1/8/5K2/8/8 b - - 6 57 | f6 (f7f6) | win | draw | 3 | develop 51a56af, Classical | KPvK clk 6; 1/2-1/2 Draw by adjudication; changed: yes
+530 | screen/472#197 | 8/8/8/2k5/8/3K4/2P5/8 w - - 3 70 | c4 (c2c4) | win | draw | 3 | a5cbf85 (PR 472), Classical | KPvK clk 3; 1/2-1/2 Draw by adjudication; changed: yes
+557 | screen/472#810 | 8/8/2k5/8/KP6/8/8/8 w - - 5 63 | Kb3 (a4b3) | win | draw | 3 | develop 51a56af, Classical | KPvK clk 5; 1/2-1/2 Draw by 3-fold repetition; changed: yes
+659 | rel081/release-081/sprt#311 | 8/8/7p/8/6k1/4K3/8/8 b - - 3 84 | h5 (h6h5) | win | draw | 3 | release v0.8.0, Classical | KPvK clk 3; 1/2-1/2 Draw by adjudication; changed: yes
+812 | rel081/sprt-475-20261213#1911 | 8/8/2pk4/8/4K3/8/8/8 b - - 4 96 | c5 (c6c5) | win | draw | 3 | develop 51a56af, Classical | KPvK clk 4; 1/2-1/2 Draw by adjudication; changed: yes
+822 | rel081/sprt-475-20261213#2112 | 8/8/6k1/5p2/3K4/8/8/8 w - - 6 51 | Kd5 (d4d5) | draw | loss | 3 | develop 51a56af, Classical | KPvK clk 6; 0-1 Black wins by adjudication; changed: yes
+863 | stage0-preclop-data#189 | 8/8/4k3/8/3K4/4P3/8/8 w - - 2 61 | e4 (e3e4) | win | draw | 3 | v0.8.1 with parameter file, Classical | KPvK clk 2; 1/2-1/2 Draw by 3-fold repetition; changed: yes
+899 | stage0-preclop-data#1102 | 8/8/8/5k2/8/5KP1/8/8 b - - 4 45 | Ke5 (f5e5) | draw | loss | 3 | v0.8.1 with parameter file, Classical | KPvK clk 4; 1-0 White wins by adjudication; changed: yes
+910 | stage0-preclop-data#1930 | 8/8/1p6/k7/8/1K6/8/8 b - - 3 47 | b5 (b6b5) | win | draw | 3 | v0.8.1 with parameter file, Classical | KPvK clk 3; 1/2-1/2 Draw by 3-fold repetition; changed: yes
+991 | phase21-stage6#295 | 8/8/8/5kp1/8/5K2/8/8 w - - 4 54 | Kf2 (f3f2) | draw | loss | 3 | e90d3d4f, Classical | KPvK clk 4; 0-1 Black wins by adjudication; changed: yes
+1081 | phase21-stage6#7715 | 8/8/8/1p6/k7/8/1K6/8 b - - 1 54 | b4 (b5b4) | win | draw | 3 | d3a56ffa, Classical | KPvK clk 1; 1/2-1/2 Draw by adjudication; changed: yes
+1109 | phase21-stage6#8698 | 8/1p6/8/2k5/8/K7/8/8 b - - 0 60 | b5 (b7b5) | win | draw | 3 | e90d3d4f, Classical | KPvK clk 0; 1/2-1/2 Draw by 3-fold repetition; changed: yes

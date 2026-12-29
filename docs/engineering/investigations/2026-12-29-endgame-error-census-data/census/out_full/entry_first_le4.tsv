@@ -1,0 +1,10 @@
+case	games	share
+games with a known exact outcome at entry	4787	100%
+result equals it	4727	98.75%
+  of these, errors happened and were offset	26	0.54%
+result differs	60	1.25%
+  thrown by play	42	0.88%
+  given by adjudication: drawn ending resigned	18	0.38%
+  [entry drawn] given by adjudication: drawn ending resigned	18	
+  [entry drawn] thrown by play	31	
+  [entry won] thrown by play	11	

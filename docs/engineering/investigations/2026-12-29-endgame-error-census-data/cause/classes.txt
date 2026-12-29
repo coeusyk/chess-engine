@@ -1,0 +1,31 @@
+classical own errors 1182
+   rho [('1 not reproduced at 200k', 369), ('2 search: fixed at 2M', 268), ('3 failing at 2M, no 6M search', 397), ('4 fixed only at 6M', 31), ('5 evaluation', 83), ('5 evaluation+horizon', 27), ('5 horizon (exact knowledge)', 2), ('5 undetermined', 5)]
+   rhot [('1 not reproduced at 200k', 369), ('2 search: fixed at 2M', 268), ('3 failing at 2M, no 6M search', 397), ('4 fixed only at 6M', 31), ('5 evaluation', 86), ('5 evaluation+horizon', 20), ('5 horizon (exact knowledge)', 9), ('5 undetermined', 2)]
+empyrean own errors 22
+   rho [('1 not reproduced at 200k', 6), ('2 search: fixed at 2M', 4), ('4 fixed only at 6M', 4), ('5 evaluation+horizon', 5), ('5 horizon (exact knowledge)', 3)]
+   rhot [('1 not reproduced at 200k', 6), ('2 search: fixed at 2M', 4), ('4 fixed only at 6M', 4), ('5 evaluation+horizon', 5), ('5 horizon (exact knowledge)', 3)]
+      956 KRPvKR drawn 4 fixed only at 6M 4 fixed only at 6M margin -2 need 11 depth 21
+      957 KQPvKQ drawn 1 not reproduced at 200k 1 not reproduced at 200k margin 16 need 39 depth 13
+      958 KQPvKQ won 4 fixed only at 6M 4 fixed only at 6M margin None need 3 depth 11
+      959 KQPvKQ drawn 1 not reproduced at 200k 1 not reproduced at 200k margin -12 need 5 depth 8
+      960 KRvKB drawn 2 search: fixed at 2M 2 search: fixed at 2M margin 2 need 20 depth 14
+      961 KRvKB won 2 search: fixed at 2M 2 search: fixed at 2M margin None need 20 depth 13
+      962 KRvKB drawn 5 evaluation+horizon 5 evaluation+horizon margin -18 need 20 depth 15
+      963 KRvKB won 5 evaluation+horizon 5 evaluation+horizon margin None need 20 depth 16
+      964 KQPvKQ won 5 evaluation+horizon 5 horizon (exact knowledge) margin None need 35 depth 13
+      965 KBPvK drawn 2 search: fixed at 2M 2 search: fixed at 2M margin -2 need 17 depth 21
+      966 KQPvKQ won 5 evaluation+horizon 5 horizon (exact knowledge) margin None need 17 depth 14
+      967 KQPvKQ drawn 1 not reproduced at 200k 1 not reproduced at 200k margin 43 need 21 depth 9
+      968 KRvKN drawn 1 not reproduced at 200k 1 not reproduced at 200k margin -5 need 10 depth 11
+      969 KRvKN won 1 not reproduced at 200k 1 not reproduced at 200k margin None need 10 depth 10
+      970 KRvKN drawn 1 not reproduced at 200k 1 not reproduced at 200k margin 0 need 10 depth 14
+      971 KRvKN won 4 fixed only at 6M 4 fixed only at 6M margin None need 10 depth 14
+      972 KNNvKP drawn 5 horizon (exact knowledge) 5 evaluation+horizon margin 41 need 54 depth 18
+      973 KNNvKP won 5 horizon (exact knowledge) 5 evaluation+horizon margin None need 54 depth 16
+      974 KNNvKP drawn 5 horizon (exact knowledge) 5 evaluation+horizon margin -29 need 50 depth 19
+      975 KRPvKR won 2 search: fixed at 2M 2 search: fixed at 2M margin None need 21 depth 16
+      976 KQPvKQ drawn 5 evaluation+horizon 5 horizon (exact knowledge) margin -17 need 15 depth 14
+      977 KQPvKQ won 4 fixed only at 6M 4 fixed only at 6M margin None need 23 depth 13
+classical 200k success sample re-searched at 2M: 150 still success 133
+empyrean 200k success sample re-searched at 2M: 150 still success 146
+KPvK/KPvKP not reproduced 36 of 36
