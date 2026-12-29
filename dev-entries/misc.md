@@ -1347,6 +1347,8 @@ A match needs the owner's approval of this table or of a change to it.
 
 ### [2026-12-29] Local Syzygy tables rank the root and are probed in the search (#524)
 
+**Scope of this entry:** the proof of concept on `feat/local-syzygy-probing` (#621). The first stage below keeps the root part only.
+
 **Built:** `LocalSyzygyProber` over the tables of `SyzygyPath`: a ranking of the root moves and a WDL probe inside the search. The option answers with one `info string`, an empty value closes the tables, and every search thread has its own prober over the shared files. With `SyzygyOnline` set too, the local tables are used. A bounded proof of concept, not a release. The survey of other probers, the checks and the recommendation are in `docs/engineering/investigations/2026-12-29-local-syzygy-probing.md`.
 
 **Decisions Made:**
@@ -1437,3 +1439,18 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** 622 wins, 529 losses, 849 draws, +16.2 Elo, standard error 5.8 from 1,000 pairs, fixed threshold -9.2. 0 of 146 host samples disturbed, 0 losses on time by the changed build and 0 by develop, no fault. A second count of the PGN with separate code agrees. Details: `docs/engineering/investigations/2026-12-26-answer-after-a-fail-high.md`.
+
+### [2026-12-29] The first stage of local Syzygy tables: the decoder and the root (#524)
+
+**Built:** `feat/local-syzygy-root`, the proof of concept without its probing inside the search. `Searcher` keeps `rankRootMoves` and the list of allowed root moves, and nothing else changed there. Seven tests that were only about probing below the root are out, six for the root alone are in.
+
+**Decisions Made:**
+
+- **Two stages** (owner). The root part is exact, can be checked against other programs and does nothing with the option empty. Probing inside the search changes the tree and needs its own evidence. It stays on `feat/local-syzygy-probing`.
+- **`rankRootMoves` answers yes or no.** Its finer answer only told the search whether to probe below the root.
+- **No match for stage 1.** With the option empty it is tree preserving. With tables it only drops moves that the tables show to be worse, and no match sets the option. No strength is claimed.
+- **The score shown stays the one of the search.** Putting a table score there would need the ranges of stage 2.
+
+**Broke / Fixed:** after a repetition the only move left could be a win that lets the opponent complete a threefold, as in Fathom and Stockfish. Two real rook endings of the census showed it. Such a move now ranks just above the draws. And a table file cut short while the engine had it open ended the search thread with an `InternalError`, and every later `go` answered with the first legal move. The probe fails now.
+
+**Measurements:** NATIVE_LOG

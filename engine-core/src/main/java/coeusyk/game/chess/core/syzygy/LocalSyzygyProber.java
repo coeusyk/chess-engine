@@ -4,16 +4,20 @@ import coeusyk.game.chess.core.models.Board;
 import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.movegen.MovesGenerator;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Probes local Syzygy files for one search thread, over tables that all threads share. Not thread safe.
  *
  * <p>The root ranking is translated from root_probe_dtz and root_probe_wdl of Fathom's src/tbprobe.c (MIT, see
- * licenses/Fathom-MIT.txt). It adds one rule of Stockfish's root_probe: a move that repeats a position for the third
- * time is a draw.
+ * licenses/Fathom-MIT.txt). It adds one rule of Stockfish's root_probe, that a move which repeats a position for the third
+ * time is a draw, and one of its own: a winning move that lets the opponent do so with the next move ranks just above the
+ * draws.
  */
 public final class LocalSyzygyProber implements SyzygyProber {
+
+    private static final int WIN_THE_OPPONENT_CAN_REPEAT = 1;
 
     private final SyzygyTables tables;
     private final SyzygyProbe probe;
@@ -88,10 +92,13 @@ public final class LocalSyzygyProber implements SyzygyProber {
         for (int i = 0; i < ranks.length; i++) {
             board.makeMove(moves.get(i));
             int plies = plies(board);
+            boolean drawn = repeated && plies > 0 && opponentCanRepeat(board);
             board.unmakeMove();
             if (plies == SyzygyProbe.FAILED) return false;
             // A rank of 1000 is a sure win and -1000 a sure loss; the fifty-move rule moves the others towards 0.
-            if (plies > 0) {
+            if (drawn) {
+                ranks[i] = WIN_THE_OPPONENT_CAN_REPEAT;
+            } else if (plies > 0) {
                 ranks[i] = plies + clock <= 99 && !repeated ? 1000 : 1000 - (plies + clock);
             } else if (plies < 0) {
                 ranks[i] = -plies * 2 + clock < 100 ? -1000 : -1000 + (-plies + clock);
@@ -120,12 +127,34 @@ public final class LocalSyzygyProber implements SyzygyProber {
         return plies;
     }
 
+    /**
+     * True when a move of the side to move completes a third occurrence. The tables know no history, so the fastest win
+     * can lead back into a position of a shuffle that the opponent only has to finish.
+     */
+    private static boolean opponentCanRepeat(Board board) {
+        ArrayList<Move> answers = new ArrayList<>();
+        new MovesGenerator(board, answers);
+        for (Move answer : answers) {
+            board.makeMove(answer);
+            boolean third = board.reversibleOccurrenceCount() >= 3;
+            board.unmakeMove();
+            if (third) return true;
+        }
+        return false;
+    }
+
     private boolean rankByWdl(Board board, List<Move> moves, int[] ranks) {
+        boolean repeated = board.hasRepeated();
         for (int i = 0; i < ranks.length; i++) {
             board.makeMove(moves.get(i));
             int wdl = board.reversibleOccurrenceCount() >= 3 ? 0 : probe.wdl(board);
+            boolean drawn = repeated && wdl == -2 && opponentCanRepeat(board);
             board.unmakeMove();
             if (wdl == SyzygyProbe.FAILED) return false;
+            if (drawn) {
+                ranks[i] = WIN_THE_OPPONENT_CAN_REPEAT;
+                continue;
+            }
             int value = respect50MoveRule ? -wdl : -2 * Integer.signum(wdl);
             ranks[i] = value == 2 ? 1000 : value == 1 ? 899 : value == 0 ? 0 : value == -1 ? -899 : -1000;
         }

@@ -1,8 +1,61 @@
 # Local Syzygy tables: survey, proof of concept and recommendation
 
-2026-12-29, for #524. Vex lists the option `SyzygyPath` and ignores it. This record says what it takes to make it work, what a bounded proof of concept shows, and what is recommended. The branch is `feat/local-syzygy-probing` on top of `fix/syzygy-root-answers`. Nothing here is merged and no match was played.
+2026-12-29, for #524. Vex lists the option `SyzygyPath` and ignores it. This record says what it takes to make it work, what a bounded proof of concept shows, and what is recommended. Nothing here is merged and no match was played.
 
-## Recommendation
+**Two stages, decided by the owner on 2026-12-29.** Acceptance for production is split:
+
+| Stage | What | Where |
+|---|---|---|
+| 1 | the decoder, `SyzygyPath` and the ranking of the root moves | this branch, `feat/local-syzygy-root`. Its own checks are under [Stage 1](#stage-1-the-root-alone) |
+| 2 | probing inside the search | `feat/local-syzygy-probing` (#621), with its code, tests and evidence. Not part of this change |
+
+The sections after "Stage 1" were written for the proof of concept, which has both. What they say about probing inside the search holds for that branch only.
+
+## Stage 1: the root alone
+
+### What a user gets
+
+- `SyzygyPath` opens the folders (`;` between them on Windows, `:` elsewhere) and answers with one `info string` that counts the files. An empty value closes them.
+- **In a position the tables hold, without castling rights, only the moves of the best rank are searched.** With distance files (DTZ) every move that still wins under the fifty-move rule ranks alike, until a position has repeated. From then on only the fastest are left. With win, draw and loss files alone the result is kept and progress is not promised.
+- **The score shown is the one of the search and not the one of the tables.** A drawn root can show a number other than 0, and a won one an ordinary number. Mate scores stay what the search proves. No table score enters the transposition table or the search.
+- `searchmoves` is ranked among the moves it lists. `go mate` is not ranked at all. MultiPV shows only the moves that are left.
+- **Outside the tables nothing changes.** The best capture into a won table position is not seen as such before it is played. That is stage 2.
+- With the option empty the search is the one of develop.
+
+### What was checked again for this stage
+
+| Check | Result |
+|---|---|
+| Suites | engine-core 1,189 and engine-uci 218 tests, no failure |
+| Bench at depth 13, option empty | 4,119,334 nodes (Classical) and 4,010,286 (Empyrean I), equal to develop |
+| Eleven planted faults | ten are caught by a named test. That helper threads get their own prober is caught by none, because helpers only feed the shared table and no output depends on it |
+| Translation against the C source, by a second reader with separate programs | constants and index tables equal by value; the encoding equal for all 3,002 materials of 3 to 7 men (450,300 cases); the bit decoder with codes of up to 32 bits (800,000 probes); every legal position of the five 3-man fixtures (3,891,168) and every en passant position of KPvKP (87,572); about 5 million rankings at clocks of 0, 1, 4, 50, 98, 99 and 100, with and without a repetition and with the rule on and off. No difference |
+| 4,000 damaged table sets | nothing thrown, nothing hung |
+
+NATIVE_SECTION
+
+### Found and fixed
+
+- **The fastest win could walk into a repetition.** Once a position has occurred twice, the ranking of Fathom and Stockfish leaves only the fastest wins. The tables know no history, so that move can lead back into the shuffle, where the opponent completes the third occurrence. In 2 of 1,010 real positions from the endgame census the only move left was one of these, and the search itself scored it 0. A winning move that lets the opponent repeat for the third time now ranks just above the draws, so another win is played when there is one. Comparing with Fathom could not show this, because it does the same.
+- **A table file that is cut short while the engine has it open ended the search thread** with an `InternalError` of the virtual machine, and every later `go` answered with the first legal move. Now the probe fails and the search goes on. Fathom would crash there. Windows does not let a mapped file be cut short.
+
+### Limits of stage 1
+
+- Files of 2 GiB or more are skipped without a message. No table of up to 5 men is that large. When a distance file is skipped and its win, draw and loss file is not, the ranking promises no progress.
+- The checksum of a table is not read, as in Fathom. A damaged byte inside a table can give a wrong value.
+- `SyzygyProbeDepth` is listed and does nothing, as on develop. It belongs to stage 2.
+- Tables of 6 and 7 men were not run. For them only the encoding was compared.
+- The notice of Fathom is in the engine jars, in `licenses/` and in the sources. It is not in the jar of the REST module, which contains no licence file at all today and is not released.
+
+### Qualification
+
+By [the testing policy](../strength-testing-policy.md):
+
+- **With the option empty** the change is tree preserving, kind 1: equal nodes, moves and scores, and the native time to depth gate. No match.
+- **With tables** it changes moves only in positions the tables hold, where the kept moves are provably no worse than any other. No match of this project sets `SyzygyPath`, and Vex ships no tables, so no match would exercise it. None is required for acceptance as an option that is off by default. A match would be needed to claim strength, which is not claimed.
+- **What binds** is the resource row of the policy (start, memory, time losses, threads) and the owner's decision.
+
+## Recommendation of the proof of concept
 
 Implement it (option 3 of #524), in the size of this proof of concept and in two decisions.
 

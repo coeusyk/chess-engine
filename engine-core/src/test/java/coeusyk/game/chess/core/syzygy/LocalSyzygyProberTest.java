@@ -148,6 +148,31 @@ class LocalSyzygyProberTest {
         assertEquals(WDLResult.win(), new LocalSyzygyProber(tables, false).probeWDL(board));
     }
 
+    /**
+     * Found with real rook endings (#524): once a position has occurred twice, only the fastest wins used to be left, and
+     * here the only one leads back into the shuffle, where ...Kf5 is the third occurrence and saves Black.
+     */
+    @Test
+    void aWinThatLetsTheOpponentRepeatIsNotKeptWhileAnotherWins() throws IOException {
+        Path wdlOnly = Files.createTempDirectory(fixtures().getParent().getParent(), "syzygy-");
+        Files.copy(fixtures().resolve("KRvK.rtbw"), wdlOnly.resolve("KRvK.rtbw"));
+        for (String tables : new String[] { fixtures().toString(), wdlOnly.toString() }) {
+            Board board = new Board("8/8/3K4/5k2/8/8/8/6R1 w - - 0 1");
+            play(board, "d6c7 f5e4 c7d6 e4f5 d6c7 f5e4");
+            LocalSyzygyProber prober = new LocalSyzygyProber(SyzygyTables.open(tables), true);
+            List<Move> kept = legalMoves(board);
+            assertTrue(prober.rankRootMoves(board, kept));
+            assertFalse(uci(kept).contains("c7d6"), "the fastest win allows ...Kf5, a third occurrence: " + uci(kept));
+            assertFalse(kept.isEmpty());
+
+            // Without the history the same move is the fastest win and stays.
+            Board forgotten = new Board(board.toFen());
+            List<Move> all = legalMoves(forgotten);
+            assertTrue(prober.rankRootMoves(forgotten, all));
+            assertTrue(uci(all).contains("c7d6"));
+        }
+    }
+
     @Test
     void aBoardKnowsWhetherThePlayHasRepeatedSinceTheLastIrreversibleMove() {
         Board board = new Board("8/8/2Q5/4k3/8/8/8/4K3 b - - 0 1");
