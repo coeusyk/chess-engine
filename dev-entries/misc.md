@@ -1231,6 +1231,19 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Limits:** the margin is one node. The sum can hide a loss of interior nodes when the quiescence nodes fall by more. An independent review (Gemini Helium, high effort) found nothing blocking. It found that the first explanation of the saving did not hold for this test, which is corrected here and in the test, and the failure message now gives both counts.
 
+### [2026-12-28] go searchmoves no longer takes a book move
+
+**Built:** `UciApplication` reads the `searchmoves` list before the opening book and leaves the book out when the list is not empty.
+
+**Decisions Made:**
+
+- **A restricted go searches, even when the book move is in the list.** Filtering the book's answer by the list would need a rule for which of the listed book moves to take.
+- **A list with no legal move counts as empty**, as the search already treats it, so the book still answers.
+
+**Broke / Fixed:** with `OwnBook` on, `position startpos` and `go depth 6 searchmoves a2a3` answered `bestmove e2e4`. The new test in `UciApplicationIntegrationTest` failed with that answer before the change.
+
+**Measurements:** none. Search and evaluation are unchanged, and no game was played.
+
 ### [2026-12-28] Eight mated nodes are asked for a real mate and not for one bound (PR #605)
 
 **Built:** `UnprovenMateScoreTest.trueMatesInAMatedWindowKeepTheirScore` compares 42 of its 50 nodes with the recorded score, as before. For the other 8 it asks for a score below alpha and lets the legal move solver of the class confirm the mate. No engine code changed.
