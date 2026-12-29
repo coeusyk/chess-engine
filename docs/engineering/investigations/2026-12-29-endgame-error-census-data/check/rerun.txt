@@ -1,0 +1,6 @@
+['option name EvalType type combo default Classical var Classical var NNUE', 'option name EvalFile type string default <empty>', 'option name StrictNnue type check default false']
+[]
+classical same move 38 of 38 []
+['option name EvalType type combo default Classical var Classical var NNUE', 'option name EvalFile type string default <empty>', 'option name StrictNnue type check default false']
+['info string NNUE network loaded: vex-own-1', 'info string NNUE network sha256 490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748 (bundled)']
+empyrean same move 38 of 38 ['info string transposition table cleared: evaluator changed']

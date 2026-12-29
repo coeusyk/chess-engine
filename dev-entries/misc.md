@@ -1362,6 +1362,20 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:** none new. The two matches are in the entries above.
 
+### [2026-12-29] Search correctness audit: seven defects, five corrected, one correction not recommended (#495, #533)
+
+**Built:** an audit of develop `7b347c2b` for defects left after #584, #588 and #602, in mate scores and the table, draws, interrupted searches and pruning. The record is `docs/engineering/investigations/2026-12-29-search-correctness-audit.md`. Each correction is a draft pull request of its own: #615, #616, #617, #618.
+
+**Decisions Made:**
+
+- **The queen value of delta pruning stays at 900.** The bound is wrong for Classical, which values a queen at 1,200, and a corrected build was tested. At equal nodes Stockfish prefers develop's moves (171 to 129 of 505 changed ones in two sets) and the tree grows by 9.1 percent at depth 13. A changed margin would need its own match, and nothing here speaks for one. The patch and the counts are kept with `docs/engineering/investigations/2026-12-29-delta-pruning-queen-value.md`.
+- **The dead position in quiescence is left.** The correction is one line and changes the tree in 3 of 31 bench positions. It can go along with a change to quiescence that is tested anyway.
+- **`go depth N` with a clock is left to the owner.** It ignores N, which was on record before.
+
+**Broke / Fixed:** nothing in this change, which is documentation.
+
+**Measurements:** 92,000 searches with every mate score checked under the fifty-move rule, 23 false ones, all from the fifty-move gap that #618 closes. 234,556 interrupted searches and 280,337 draw queries without a finding.
+
 ### [2026-12-29] The root fallback passes its screen and goes into develop (PR #608, #601)
 
 **Built:** nothing new. The registered screen of 2,000 games was played with the change as registered on 2026-12-28.
@@ -1375,6 +1389,21 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** 560 wins, 535 losses, 905 draws, +4.3 Elo, standard error 5.6 from 1,000 pairs, threshold -9.1. 0 of 148 host samples disturbed, no loss on time, no fault. A second count of the PGN with separate code agrees. 241,308 moves, 1,171 unscored and forced, none unscored with a choice. Details: `docs/engineering/investigations/2026-12-28-unscored-root-fallback.md`.
+
+### [2026-12-29] Endgame errors in the committed games, counted with exact tables (#524)
+
+**Built:** a replay of all 42,123 distinct committed games against Syzygy tables of up to 5 men, and searches of the errors with current develop at 200,000, 2 million and 6 million nodes. The record is `docs/engineering/investigations/2026-12-29-endgame-error-census.md`.
+
+**Decisions Made:**
+
+- **No evaluation term and no training goal is proposed.** Play with 5 men or fewer changed the result in 0.97 percent of the games, so a match could not see such a gain.
+- **The label "limited by the evaluation" was withdrawn.** It rested on a correlation per kind of ending, and the independent check showed that this does not predict which evaluator holds a position.
+- **A term for the right corner in bishop and knight against king was tried and dropped.** It mates in 2 of 25 positions against 0 of 25. No second form was tried.
+- **Local tables are judged by correct play, not by Elo.** Probed at the root with distances, 4 men reach 11 percent of the errors and 5 men all of them.
+
+**Broke / Fixed:** nothing in the engine. A resignation limit decided by one side awarded 165 drawn endings as wins, 77 of them rook and bishop against rook.
+
+**Measurements:** 214,416 of 215,009 moves with 5 men or fewer checked, 1,653 errors in 642 games, 818 of them in rook and pawn against rook. Of the 1,182 errors by Classical that were searched again, develop repeats 65 percent at 200,000 nodes and 42 percent at 2 million. No game was played.
 
 ### [2026-12-29] The fail high answer on develop with continuation history and the root fallback, screen registered again (PR #609, #356)
 

@@ -1,0 +1,22 @@
+/investigations/2026-12-08-pv-node-tt-sprt-data/match.pgn.gz * unterminated 115 | tail: 2 {-0.13/12 0.068s} 54. Kg2 {+0.14/11 0.067s} Bc4 {-0.13/11 0.067s} 55. Rc8 {+0.08/11 0.079s} Be6 {-0.08/11 0.067s} 56. Rd8 {+0.08/12 0.076s} f5 {0.00/11 0.088s} 57. gxf5 {+0.09/10 0.099s} Bxf5 {-0.06/10 0.051s} 58. Kh2 {+0.05/10 0.098s, No result} *
+/investigations/2026-12-08-pv-node-tt-sprt-data/match.pgn.gz * unterminated 45 | tail: s} Bxf4 {+0.33/15 0.14s} 19. Ng5 {-0.22/14 0.19s} Bxg5 {+0.63/15 0.20s} 20. hxg5 {-0.74/14 0.16s} Re5 {+0.72/15 0.11s} 21. g6 {-0.72/14 0.15s} fxg6 {+0.71/15 0.17s} 22. Rf4 {-0.79/13 0.090s} Be6 {+0.62/15 0.20s} 23. Rhf1 {-0.44/14 0.12s, No result} *
+/investigations/2026-12-08-pv-node-tt-sprt-data/match.pgn.gz * unterminated 39 | tail: } Nf8 {+0.49/11 0.14s} 16. Rac1 {-0.53/11 0.19s} Rxc1 {+0.40/11 0.095s} 17. Rxc1 {-0.13/13 0.11s} Ng6 {+0.11/12 0.17s} 18. Rc6 {+0.05/12 0.11s} f4 {-0.09/12 0.17s} 19. Nxf4 {+0.20/12 0.18s} Nxf4 {-0.34/11 0.15s} 20. gxf4 {+0.36/12 0.13s, No result} *
+/investigations/2026-12-08-pv-node-tt-sprt-data/match.pgn.gz * unterminated 36 | tail: .14s} 14. Qc3 {+0.50/12 0.17s} Na5 {-0.32/11 0.15s} 15. Ne5 {+0.25/12 0.18s} Qd8 {-0.39/13 0.15s} 16. d3 {+0.42/11 0.089s} dxc4 {-0.35/13 0.13s} 17. dxc4 {+0.58/12 0.14s} Ne4 {-0.37/13 0.16s} 18. Qc2 {+0.41/12 0.18s} Qe8 {-0.24/12 0.17s, No result} *
+tools/tests/fixtures/match_validation/stopped-267-tail.pgn 0-1 adjudication None | tail: 1. e4 e5 0-1
+tools/tests/fixtures/match_validation/stopped-267-tail.pgn 1-0 adjudication None | tail: 1. e4 e5 1-0
+tools/tests/fixtures/match_validation/stopped-267-tail.pgn 1-0 adjudication None | tail: 1. e4 e5 1-0
+tools/tests/fixtures/match_validation/stopped-267-tail.pgn 0-1 adjudication None | tail: 1. e4 e5 0-1
+tools/tests/fixtures/match_validation/stopped-267-tail.pgn 1/2-1/2 None None | tail: 1. e4 e5 1/2-1/2
+tools/tests/fixtures/match_validation/stopped-267-tail.pgn 1/2-1/2 None None | tail: 1. e4 e5 1/2-1/2
+tools/tests/fixtures/match_validation/stopped-267-tail.pgn 1/2-1/2 None None | tail: 1. e4 e5 1/2-1/2
+tools/tests/fixtures/match_validation/stopped-267-tail.pgn 1/2-1/2 None None | tail: 1. e4 e5 1/2-1/2
+16 ('out', '*', 'unterminated')
+7 ('match_validation', '1/2-1/2', '<none>')
+6 ('0005-attempt-1', '*', 'unterminated')
+6 ('match_validation', '1-0', 'adjudication')
+5 ('2026-12-08-pv-node-tt-sprt-data', '*', 'unterminated')
+5 ('2026-12-09-cumulative-release-sprt-v070-data', '*', 'unterminated')
+5 ('20260920-103500', '*', 'unterminated')
+5 ('20261011T061318503Z-b5a507c6', '*', 'unterminated')
+5 ('match_validation', '0-1', 'adjudication')
+2 ('match_validation', '1/2-1/2', 'adjudication')

@@ -1,0 +1,8 @@
+Classical default k7/B5p1/2ppp3/3Qrn2/P5P1/5P1B/1Pq5/3R3K | d1 d5d3 cp 306; d2 d5d3 cp 146; d3 d5d3 cp -164; d4 d5d3 cp -164; d5 d5d2 cp 351; d6 d5d2 cp 205
+Classical default k4B2/2p5/p7/1p1p4/2R2P2/P1P1rP1R/3QP1P1/2K2q2 | d1 c1c2 cp 955; d2 c1c2 cp 1035; d3 c1c2 cp 1035; d4 d2d1 cp 606; d5 d2d1 cp 640; d6 d2d1 cp 606
+Classical -Dvex.off=q_delta k7/B5p1/2ppp3/3Qrn2/P5P1/5P1B/1Pq5/3R3K | d1 d5d2 cp 351; d2 d5d2 cp 351; d3 d5d2 cp 205; d4 d5d2 cp 205; d5 d5d2 cp 205; d6 d5d2 cp 205
+Classical -Dvex.off=q_delta k4B2/2p5/p7/1p1p4/2R2P2/P1P1rP1R/3QP1P1/2K2q2 | d1 c1c2 cp 955; d2 d2d1 cp 578; d3 d2d1 cp 578; d4 d2d1 cp 606; d5 d2d1 cp 640; d6 d2d1 cp 606
+NNUE default k7/B5p1/2ppp3/3Qrn2/P5P1/5P1B/1Pq5/3R3K | d1 d1d2 cp 384; d2 d5d2 cp 371; d3 d5d2 cp 171; d4 d5d2 cp 171; d5 d5d2 cp 171; d6 d5d2 cp 171
+NNUE default k4B2/2p5/p7/1p1p4/2R2P2/P1P1rP1R/3QP1P1/2K2q2 | d1 c1b2 cp 159; d2 d2d1 cp 436; d3 d2d1 cp 620; d4 d2d1 cp 621; d5 d2d1 cp 783; d6 d2d1 cp 835
+NNUE -Dvex.off=q_delta k7/B5p1/2ppp3/3Qrn2/P5P1/5P1B/1Pq5/3R3K | d1 d1d2 cp 384; d2 d5d2 cp 371; d3 d5d2 cp 171; d4 d5d2 cp 171; d5 d5d2 cp 171; d6 d5d2 cp 171
+NNUE -Dvex.off=q_delta k4B2/2p5/p7/1p1p4/2R2P2/P1P1rP1R/3QP1P1/2K2q2 | d1 c1b2 cp 159; d2 d2d1 cp 436; d3 d2d1 cp 620; d4 d2d1 cp 621; d5 d2d1 cp 783; d6 d2d1 cp 835

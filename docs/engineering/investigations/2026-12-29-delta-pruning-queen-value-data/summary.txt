@@ -1,0 +1,38 @@
+bench depth 11 classical total: nodes 1162666 to 1181799 (+1.65%), qnodes 1870864 to 1930597 (+3.19%), q makes 724204 to 797918 (+10.18%), moves made 4015193 to 4110110 (+2.36%)
+  19 positions with both queens: nodes +2.18%, qnodes +3.97%
+  12 positions with no queens: nodes -0.00%, qnodes +0.08%
+  positions with more nodes 9, with fewer 10, equal 12, other best move 4
+  geometric mean of the per position ratios: nodes +2.59%, qnodes +4.85%
+bench depth 11 nnue total: nodes 1244530 to 1224280 (-1.63%), qnodes 1599667 to 1576459 (-1.45%), q makes 611005 to 606465 (-0.74%), moves made 4012288 to 3954963 (-1.43%)
+  19 positions with both queens: nodes -1.98%, qnodes -1.66%
+  12 positions with no queens: nodes +0.00%, qnodes +0.03%
+  positions with more nodes 4, with fewer 4, equal 23, other best move 1
+  geometric mean of the per position ratios: nodes -0.73%, qnodes -0.83%
+bench depth 13 classical total: nodes 4119334 to 4494393 (+9.10%), qnodes 6653924 to 7429829 (+11.66%), q makes 2426160 to 2805649 (+15.64%), moves made 14240304 to 15654866 (+9.93%)
+  19 positions with both queens: nodes +12.09%, qnodes +14.53%
+  12 positions with no queens: nodes -0.57%, qnodes -0.43%
+  positions with more nodes 13, with fewer 8, equal 10, other best move 8
+  geometric mean of the per position ratios: nodes +6.18%, qnodes +10.70%
+bench depth 13 nnue total: nodes 4010286 to 4068095 (+1.44%), qnodes 5023856 to 5079696 (+1.11%), q makes 1776993 to 1807857 (+1.74%), moves made 12765579 to 12926759 (+1.26%)
+  19 positions with both queens: nodes +2.11%, qnodes +1.60%
+  12 positions with no queens: nodes -1.25%, qnodes -1.16%
+  positions with more nodes 7, with fewer 5, equal 19, other best move 1
+  geometric mean of the per position ratios: nodes +0.39%, qnodes +0.65%
+scan classical: 1689 children, false fail lows 69 to 4, mean shortfall 1206 to 574 cp, children with another returned value 65
+scan nnue: 1689 children, false fail lows 4 to 4, mean shortfall 366 to 366 cp, children with another returned value 0
+real200 depth 8 classical: develop differs from delta off in 34 moves and 92 scores
+real200 depth 8 classical: branch differs from delta off in 29 moves and 80 scores
+real200 depth 8 classical: develop to branch, 22 moves and 42 scores change, nodes -6.83%, qnodes -15.02%
+  geometric mean of the per position ratios: nodes -1.15%, qnodes -0.93%; largest one position difference -392292 nodes and qnodes of -799298 in all
+  Stockfish on the changed moves: branch better 4, develop better 9, within 30 cp 9
+real200 depth 8 nnue: develop differs from delta off in 37 moves and 95 scores
+real200 depth 8 nnue: branch differs from delta off in 37 moves and 91 scores
+real200 depth 8 nnue: develop to branch, 2 moves and 9 scores change, nodes +1.82%, qnodes +12.47%
+  geometric mean of the per position ratios: nodes +0.25%, qnodes +0.36%; largest one position difference +501797 nodes and qnodes of +499499 in all
+  Stockfish on the changed moves: branch better 2, develop better 0, within 30 cp 0
+queens1000 depth 8 classical: develop to branch, 200 moves and 523 scores change, nodes +17.75%, qnodes +34.28%
+  geometric mean of the per position ratios: nodes -0.86%, qnodes +0.01%; largest one position difference +17283159 nodes and qnodes of +12688754 in all
+  Stockfish on the changed moves: branch better 54, develop better 68, within 30 cp 78
+queens1000 depth 8 nnue: develop to branch, 57 moves and 142 scores change, nodes -0.12%, qnodes -0.59%
+  geometric mean of the per position ratios: nodes +0.01%, qnodes -0.27%; largest one position difference +171147 nodes and qnodes of -116504 in all
+  Stockfish on the changed moves: branch better 13, develop better 10, within 30 cp 34

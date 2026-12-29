@@ -1,0 +1,5 @@
+1208 tables5 available 35
+types Counter({(0, -1): 667, (1, 0): 541})
+keep/legal median 0.16666666666666666
+unknown children 1
+empty keep 4 won with no progress move 4
