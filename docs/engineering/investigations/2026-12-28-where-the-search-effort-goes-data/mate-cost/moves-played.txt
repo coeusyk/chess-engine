@@ -1,0 +1,28 @@
+classical any reported mate line
+  off    reported 729 | plays 910, gained 0, lost 0 | reported gains 0, develop already plays 0
+  mdp    reported 868 | plays 955, gained 48, lost 3 | reported gains 140, develop already plays 94
+  noq    reported 873 | plays 959, gained 51, lost 2 | reported gains 144, develop already plays 95
+  checks reported 933 | plays 970, gained 62, lost 2 | reported gains 204, develop already plays 144
+  stop   reported 865 | plays 950, gained 40, lost 0 | reported gains 136, develop already plays 96
+  prune  reported 953 | plays 972, gained 69, lost 7 | reported gains 225, develop already plays 158
+classical verified lines only
+  off    reported 729 | plays 778, gained 0, lost 0 | reported gains 0, develop already plays 0
+  mdp    reported 868 | plays 826, gained 51, lost 3 | reported gains 140, develop already plays 91
+  noq    reported 873 | plays 830, gained 54, lost 2 | reported gains 144, develop already plays 92
+  checks reported 933 | plays 841, gained 65, lost 2 | reported gains 204, develop already plays 140
+  stop   reported 865 | plays 811, gained 41, lost 8 | reported gains 136, develop already plays 93
+  prune  reported 953 | plays 842, gained 71, lost 7 | reported gains 225, develop already plays 155
+nnue any reported mate line
+  off    reported 769 | plays 925, gained 0, lost 0 | reported gains 0, develop already plays 0
+  mdp    reported 870 | plays 953, gained 33, lost 5 | reported gains 102, develop already plays 70
+  noq    reported 878 | plays 957, gained 34, lost 2 | reported gains 109, develop already plays 76
+  checks reported 929 | plays 970, gained 49, lost 4 | reported gains 160, develop already plays 112
+  stop   reported 881 | plays 952, gained 27, lost 0 | reported gains 112, develop already plays 85
+  prune  reported 933 | plays 974, gained 52, lost 3 | reported gains 165, develop already plays 118
+nnue verified lines only
+  off    reported 769 | plays 797, gained 0, lost 0 | reported gains 0, develop already plays 0
+  mdp    reported 870 | plays 826, gained 34, lost 5 | reported gains 102, develop already plays 69
+  noq    reported 878 | plays 830, gained 35, lost 2 | reported gains 109, develop already plays 75
+  checks reported 929 | plays 844, gained 51, lost 4 | reported gains 160, develop already plays 109
+  stop   reported 881 | plays 817, gained 27, lost 7 | reported gains 112, develop already plays 85
+  prune  reported 933 | plays 846, gained 53, lost 4 | reported gains 165, develop already plays 117

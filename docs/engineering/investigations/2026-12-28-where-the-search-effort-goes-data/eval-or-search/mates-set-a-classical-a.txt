@@ -1,0 +1,35 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-static4 30000: solved within length 438, any mate 441, of 1000, mean depth 3.56
+WARNING: Using incubator modules: jdk.incubator.vector
+classical base 30000: solved within length 391, any mate 397, of 1000, mean depth 4.13
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-lmr 30000: solved within length 387, any mate 391, of 1000, mean depth 3.98
+classical n16 30000: solved within length 408, any mate 413, of 1000, mean depth 4.10
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-static4 240000: solved within length 639, any mate 648, of 1000, mean depth 4.21
+done classical off-static4 seconds 206
+WARNING: Using incubator modules: jdk.incubator.vector
+classical base 240000: solved within length 569, any mate 579, of 1000, mean depth 4.72
+done classical base seconds 214
+WARNING: Using incubator modules: jdk.incubator.vector
+classical n16 240000: solved within length 593, any mate 600, of 1000, mean depth 4.68
+done classical n16 seconds 214
+WARNING: Using incubator modules: jdk.incubator.vector
+classical off-lmr 240000: solved within length 548, any mate 554, of 1000, mean depth 4.46
+done classical off-lmr seconds 225
+classical n32 30000: solved within length 405, any mate 409, of 1000, mean depth 4.13
+WARNING: Using incubator modules: jdk.incubator.vector
+classical n64 30000: solved within length 400, any mate 402, of 1000, mean depth 4.11
+WARNING: Using incubator modules: jdk.incubator.vector
+classical pst 30000: solved within length 401, any mate 404, of 1000, mean depth 4.15
+WARNING: Using incubator modules: jdk.incubator.vector
+classical n64 240000: solved within length 585, any mate 594, of 1000, mean depth 4.71
+done classical n64 seconds 147
+classical n32 240000: solved within length 581, any mate 588, of 1000, mean depth 4.71
+done classical n32 seconds 167
+classical pst 240000: solved within length 582, any mate 589, of 1000, mean depth 4.73
+done classical pst seconds 169

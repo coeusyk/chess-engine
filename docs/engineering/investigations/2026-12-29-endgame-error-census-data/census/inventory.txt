@@ -1,0 +1,71 @@
+files 182 games 42802
+1 docs/engineering/investigations/2026-11-27-manual-games/games/1600_black.pgn
+1 docs/engineering/investigations/2026-11-27-manual-games/games/1600_white.pgn
+1 docs/engineering/investigations/2026-11-27-manual-games/games/2000_black.pgn
+1 docs/engineering/investigations/2026-11-27-manual-games/games/2000_white.pgn
+1 docs/engineering/investigations/2026-11-27-manual-games/games/2200_black.pgn
+1 docs/engineering/investigations/2026-11-27-manual-games/games/2200_white.pgn
+1 docs/engineering/investigations/2026-11-27-manual-games/games/2500_black.pgn
+1 docs/engineering/investigations/2026-11-27-manual-games/games/2500_white.pgn
+1 docs/engineering/investigations/2026-12-05-manual-games/games/2300_black.pgn
+1 docs/engineering/investigations/2026-12-05-manual-games/games/2300_white.pgn
+1 docs/engineering/investigations/2026-12-05-manual-games/games/2500_black.pgn
+1 docs/engineering/investigations/2026-12-05-manual-games/games/2500_white.pgn
+1 docs/engineering/investigations/2026-12-05-manual-games/games/2700_black.pgn
+1 docs/engineering/investigations/2026-12-05-manual-games/games/2700_white.pgn
+1 docs/engineering/investigations/2026-12-05-manual-games/games/2900_black.pgn
+1 docs/engineering/investigations/2026-12-05-manual-games/games/2900_white.pgn
+1 docs/engineering/investigations/2026-12-05-manual-games/games/3200_black.pgn
+1 docs/engineering/investigations/2026-12-05-manual-games/games/3200_white.pgn
+1285 docs/engineering/investigations/2026-12-08-pv-node-tt-sprt-data/match.pgn.gz
+100 docs/engineering/investigations/2026-12-08-spsa-defect-confirmation-data/confirm/match.pgn.gz
+1000 docs/engineering/investigations/2026-12-08-spsa-null-match-data/null/match.pgn.gz
+444 docs/engineering/investigations/2026-12-09-cumulative-release-sprt-v070-data/match.pgn.gz
+400 docs/engineering/investigations/2026-12-09-spsa-end-match-data/end/match.pgn.gz
+2000 docs/engineering/investigations/2026-12-11-eval-candidates-screen-data/470/match.pgn.gz
+2000 docs/engineering/investigations/2026-12-11-eval-candidates-screen-data/472/match.pgn.gz
+2000 docs/engineering/investigations/2026-12-11-eval-candidates-screen-data/475/match.pgn.gz
+400 docs/engineering/investigations/2026-12-15-release-081-qualification-data/ltc-475-20261213/out/match.pgn.gz
+984 docs/engineering/investigations/2026-12-15-release-081-qualification-data/release-081/sprt/out/match.pgn.gz
+970 docs/engineering/investigations/2026-12-15-release-081-qualification-data/sprt-475-20261212/out/match.pgn.gz
+3182 docs/engineering/investigations/2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match.pgn.gz
+384 docs/engineering/investigations/2026-12-15-segmented-sprt-drill-data/run/match.pgn.gz
+64 docs/engineering/investigations/2026-12-15-segmented-sprt-drill-data/run/segments/0001-attempt-1/match.pgn.gz
+64 docs/engineering/investigations/2026-12-15-segmented-sprt-drill-data/run/segments/0002-attempt-1/match.pgn.gz
+64 docs/engineering/investigations/2026-12-15-segmented-sprt-drill-data/run/segments/0003-attempt-1/match.pgn.gz
+64 docs/engineering/investigations/2026-12-15-segmented-sprt-drill-data/run/segments/0004-attempt-1/match.pgn.gz
+26 docs/engineering/investigations/2026-12-15-segmented-sprt-drill-data/run/segments/0005-attempt-1/match.pgn.gz
+64 docs/engineering/investigations/2026-12-15-segmented-sprt-drill-data/run/segments/0005-attempt-2/match.pgn.gz
+64 docs/engineering/investigations/2026-12-15-segmented-sprt-drill-data/run/segments/0006-attempt-1/match.pgn.gz
+2000 docs/engineering/investigations/2026-12-15-stage0-preclop-data/out/match.pgn.gz
+400 docs/engineering/investigations/2026-12-15-vex-time-odds-data/match.pgn
+2 docs/engineering/investigations/2026-12-15-vex-time-odds-data/smoke.pgn
+1000 docs/engineering/investigations/2026-12-25-mate-verification-data/desktop/run-classical/match.pgn.gz
+2000 docs/engineering/investigations/2026-12-25-mate-verification-data/desktop/run-empyrean/match.pgn.gz
+19 tools/results/p17-4/20260920-103500/06b-sprt-authoritative.pgn
+13123 tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match.pgn
+186 tools/tests/fixtures/match_validation/boundary-real.pgn
+30 tools/tests/fixtures/match_validation/fixed-260-head-complete.pgn
+29 tools/tests/fixtures/match_validation/fixed-260-interrupted-tail.pgn
+30 tools/tests/fixtures/match_validation/interrupted-296-tail.pgn
+20 tools/tests/fixtures/match_validation/stopped-267-tail.pgn
+2 tools/tests/fixtures/pgn_pipeline/mixed-engine-vex-stockfish-19.pgn
+spsa-recovery files 31 games 1984 min 64 max 64
+spsa-480 files 100 games 6400 min 64 max 64
+keys {'Event': 42802, 'Site': 42802, 'Date': 42782, 'Round': 42802, 'White': 42802, 'Black': 42802, 'Result': 42802, 'BlackTimeControl': 420, 'ECO': 18, 'GameDuration': 42778, 'Opening': 18, 'PlyCount': 42778, 'WhiteTimeControl': 420, 'Variation': 10, 'FEN': 42784, 'GameEndTime': 42758, 'GameStartTime': 42758, 'SetUp': 42784, 'Termination': 26992, 'TimeControl': 42362}
+term {'<none>': 15810, 'adjudication': 26939, 'unterminated': 47, 'abandoned': 6}
+12449 ('1-0', 'White wins by adjudication')
+12145 ('0-1', 'Black wins by adjudication')
+11638 ('1/2-1/2', 'Draw by 3-fold repetition')
+2170 ('1/2-1/2', 'Draw by adjudication')
+1822 ('1/2-1/2', 'Draw by insufficient mating material')
+1029 ('1/2-1/2', 'Draw by fifty moves rule')
+588 ('1-0', 'White mates')
+567 ('0-1', 'Black mates')
+109 ('1/2-1/2', '')
+94 ('0-1', '')
+87 ('1-0', '')
+57 ('1/2-1/2', 'Draw by stalemate')
+47 ('*', '')
+names [(('NEW', 'OLD'), 21393), (('OLD', 'NEW'), 21389), (('Operator for 1600 bot', 'Vex'), 1), (('Vex', 'Operator for 1600 bot'), 1), (('Operator for 2000 bot', 'Vex'), 1), (('Vex', 'Operator for 2000 bot'), 1), (('Operator for 2200 bot', 'Vex'), 1), (('Vex', 'Operator for 2200 bot'), 1), (('Operator for 2500 bot', 'Vex'), 1), (('Vex', 'Operator for 2500 bot'), 1), (('Operator for 2300 setting', 'Vex'), 1), (('Vex', 'Operator for 2300 setting'), 1), (('Operator for 2500 setting', 'Vex'), 1), (('Vex', 'Operator for 2500 setting'), 1), (('Operator for 2700 setting', 'Vex'), 1), (('Vex', 'Operator for 2700 setting'), 1), (('Operator for 2900 setting', 'Vex'), 1), (('Vex', 'Operator for 2900 setting'), 1), (('Operator for 3200 setting', 'Vex'), 1), (('Vex', 'Operator for 3200 setting'), 1), (('Vex', 'Stockfish 19 8T-256MB'), 1), (('Stockfish 19 8T-256MB', 'Vex'), 1)]
+zero-move {'tools/tests/fixtures/match_validation/boundary-real.pgn': 186, 'tools/tests/fixtures/match_validation/fixed-260-head-complete.pgn': 30, 'tools/tests/fixtures/match_validation/fixed-260-interrupted-tail.pgn': 29, 'tools/tests/fixtures/match_validation/interrupted-296-tail.pgn': 30}

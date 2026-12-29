@@ -1,0 +1,8 @@
+quiescence nodes 129931294
+not in check with a stand pat 103763286
+stalemated nodes by pieces (index = pieces) [0, 0, 0, 67531, 109205, 14053, 4055, 33, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+of those, statically ahead and failing high [0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+nodes drawn or mated by the new fifty-move test 1508
+table stores 33704814
+stores below the guard whose subtree met that test 0
+examples []

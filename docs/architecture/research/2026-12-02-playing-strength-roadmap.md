@@ -233,6 +233,7 @@ One thing outside the five that would raise the value of all of them: a small fi
 - Sections 2, 3.3 and 3.5: a fixed-depth node reduction is a sanity signal for pure ordering changes, not a universal correctness requirement and not a gate.
 - Section 5.2: noisy 60-game NNUE screening results need not be strictly monotone in data size. Fixed passes scale data and training compute together, so the ladder does not isolate dataset size.
 - Section 3.4: a partial root result from an aborted iteration is only usable when its score is exact under the bound semantics of the window it was searched with.
+- Section 3.4, amended 2026-12-26 (#356): one bound may now select the move. A root move that failed high in a finished pass of the cut iteration, and was not searched to the end again, may be played, marked as a lower bound. Everything else in the two lines above stands. The limits are in the entry "#356 is amended" of 2026-12-26 in [dev-entries/misc.md](../../../dev-entries/misc.md).
 - Section 3.2: terminal handling must include stalemate, which no earlier check covers.
 - Section 2: the "no decision under 2,000 games" restriction is dropped in favour of the established SPRT stopping rules.
 - Header: the reference branch `phase/22-classical-screen` is local only. The "about 48,000" game figure in section 4.2 was an estimate. A PGN inventory on 2026-12-02 counted about 55,800 current-era Classical self-play games by result tag, before any duplicate removal.

@@ -1227,7 +1227,9 @@ public class UciApplication {
             // Opening book probe — skip when pondering (we're searching the opponent's position).
             // Book is guaranteed open if handlePosition() ran before this go (see reopen guard there).
             // go mate N never takes a book move: a book move proves no mate.
-            if (ownBook && !isPonder && goSession.mateMoves == 0) {
+            // Nor does go searchmoves: the book move need not be in the list.
+            List<Move> searchMovesList = parseSearchMoves(parts, searchBoard);
+            if (ownBook && !isPonder && goSession.mateMoves == 0 && searchMovesList.isEmpty()) {
                 long halfMoves = 2L * (Math.max(1, searchBoard.getFullMoves()) - 1)
                         + (Piece.isWhite(searchBoard.getActiveColor()) ? 0 : 1);
                 if (halfMoves < bookDepth * 2L) {
@@ -1258,7 +1260,6 @@ public class UciApplication {
                 searcher.setSyzygy50MoveRule(syzygy50MoveRule);
             }
 
-            List<Move> searchMovesList = parseSearchMoves(parts, searchBoard);
             if (!searchMovesList.isEmpty()) {
                 searcher.setSearchMoves(searchMovesList);
             }
@@ -1343,6 +1344,7 @@ public class UciApplication {
                         + " latest_move=" + (latestIterativeBestMove == null
                                 ? "-" : moveToUci(latestIterativeBestMove))
                         + " main_score_cp=" + (result == null ? 0 : result.scoreCp())
+                        + " main_score_lowerbound=" + (result != null && result.lowerBound())
                         + " main_nodes=" + (result == null ? 0 : result.nodesVisited())
                         + " main_qnodes=" + (result == null ? 0 : result.quiescenceNodes())
                         + " main_tt_hits=" + (result == null ? 0 : result.ttHits())
@@ -1506,7 +1508,9 @@ public class UciApplication {
     /**
      * The info line for an iteration. A discarded one (see {@link IterationInfo}) reports only its totals: its move is
      * not the one that will be played. Marking its score as a bound would not be enough, because Cute Chess 1.5.1 reads
-     * {@code score cp N upperbound} as an exact score and takes the depth and the variation of any info line.
+     * {@code score cp N upperbound} as an exact score and takes the depth and the variation of any info line. A lower
+     * bound line (a move that failed high, see {@link IterationInfo}) is the answer, so it keeps its move and is marked
+     * {@code lowerbound}; a reader that ignores the mark takes the bound for the score.
      */
     static String infoLine(IterationInfo info, boolean showMultiPv) {
         StringBuilder sb = new StringBuilder("info");
@@ -1548,6 +1552,9 @@ public class UciApplication {
             sb.append(" score mate ").append(mateInMoves);
         } else {
             sb.append(" score cp ").append(score);
+        }
+        if (info.lowerBound()) {
+            sb.append(" lowerbound");
         }
     }
 

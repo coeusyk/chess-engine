@@ -1,0 +1,25 @@
+Output of analyse_rounds.py over runs 52161299244, 52162696092, 52162839084 and 52167568278 (arm "checks" is both bounds, "nt" is #593, "lq" is #588):
+
+classical checks against off found 933 gained 204 lost 0 mate iteration ratio 0.090
+classical checks against noq found 933 gained 65 lost 5 mate iteration ratio 0.495
+classical nt against off found 757 gained 32 lost 4 mate iteration ratio 0.905
+classical nt+mdp against noq found 871 gained 16 lost 18 mate iteration ratio 0.977
+classical lq against off found 728 gained 9 lost 10 mate iteration ratio 0.990
+classical lq+mdp against noq found 862 gained 7 lost 18 mate iteration ratio 1.012
+nnue checks against off found 929 gained 160 lost 0 mate iteration ratio 0.115
+nnue checks against noq found 929 gained 54 lost 3 mate iteration ratio 0.499
+nnue nt against off found 795 gained 35 lost 9 mate iteration ratio 0.897
+nnue nt+mdp against noq found 895 gained 21 lost 4 mate iteration ratio 0.981
+nnue lq against off found 768 gained 10 lost 11 mate iteration ratio 0.988
+nnue lq+mdp against noq found 885 gained 19 lost 12 mate iteration ratio 0.998
+exactness: found by all arms 741 same distance 741
+   off rows 752 mates 741
+   noq rows 752 mates 751
+     calls to proof / off 0.377
+   checks rows 752 mates 751
+     calls to proof / off 0.298
+
+Two depths after the first mate, arm "checks" over develop, from the after-mate rows of runs 52161299244 and 52162839084, by the measure of analyse.py (geometric mean over the positions where develop completed both depths):
+
+classical checks positions 90 completed two depths after the mate 85, on 57 positions: 0.0061, sum 6782517 vs 193004463
+nnue checks positions 90 completed two depths after the mate 86, on 57 positions: 0.0064, sum 8765659 vs 206078812

@@ -121,6 +121,7 @@ One read-only review of `4320584e..ee0b7d7b` and of the records ran with Codex, 
 3. The bundled build accepted any file named `empyrean-1.nnue`: fixed in `78ed9507`.
 4. A game that enters a Classical-scored ending can still search differently, through tables kept from earlier searches: correct. The comments now claim identical search only for a search that starts inside the ending (`6c6ade41`).
 5. Classical scores one side's same-coloured bishops against a bare king (a dead draw) as a win, and `Board.isInsufficientMaterial` misses that case; the network path now inherits it (+938 instead of the network's +311, both wrong). Not changed tonight, because the fix belongs in the draw rule that both evaluators share. Recorded under limits.
+   Corrected on 2026-12-28: `Board.isInsufficientMaterial` now covers bishops on one square colour, however many and whoever owns them (see `dev-entries/misc.md`).
 6. The golden-corpus generator still wrote `evaluate`: fixed in `cf9f9423`.
 7. The harness's static-score check reads the network's own line even where the search uses Classical: correct. The eight registered roots in covered endings were checked against the registered Classical records, whose static score is the score the network path now uses there: the largest magnitude is 1,545, far from the mate range, so the registered result stands.
 

@@ -1,0 +1,27 @@
+== 8/3P4/8/8/8/8/8/3K1k2 w - - 0 1
+tablebase win dtz 1 dtm 11
+  after d7d8q opponent loss dtz -10 dtm -10
+  after d1d2 opponent loss dtz -2 dtm -12
+depth 8 bestmove d7d8q score cp 1299
+depth 9 bestmove d7d8q score cp 1294
+depth 10 bestmove d7d8q score mate 6
+depth 12 bestmove d7d8q score mate 6
+depth 14 bestmove d7d8q score mate 6
+== 4k3/8/8/8/8/8/8/4KQ2 w - - 0 1
+tablebase win dtz 15 dtm 15
+  after f1f6 opponent loss dtz -14 dtm -14
+  after f1b5 opponent loss dtz -16 dtm -16
+depth 8 bestmove f1f6 score cp 1303
+depth 9 bestmove f1f6 score cp 1310
+depth 10 bestmove f1f6 score cp 1329
+depth 12 bestmove f1f6 score cp 1350
+depth 14 bestmove f1d3 score cp 1432
+== 8/4k3/8/4P3/8/8/R7/4K3 w - - 0 1
+tablebase win dtz 1 dtm 17
+  after a2e2 opponent loss dtz -4 dtm -16
+  after a2a6 opponent loss dtz -2 dtm -20
+depth 8 bestmove a2a6 score cp 843
+depth 9 bestmove a2e2 score cp 909
+depth 10 bestmove a2e2 score cp 1807
+depth 12 bestmove a2e2 score cp 1903
+depth 14 bestmove a2e2 score mate 10

@@ -1,0 +1,16 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+classes up to 0 minors done: 1, dead 1, 0 s
+classes up to 1 minors done: 7, dead 7, 0 s
+classes up to 2 minors done: 28, dead 13, 0 s
+classes up to 3 minors done: 84, dead 21, 18 s
+DIFF engine=false reference=true 2k4B/b7/8/6B1/5B2/8/8/6K1 b - - 0 1
+DIFF engine=false reference=true 7b/2B5/8/2k5/8/B7/8/3KB3 b - - 0 1
+DIFF engine=false reference=true 8/8/8/k7/3K4/7b/8/1b5B b - - 0 1
+DIFF engine=false reference=true 5bK1/8/5B2/B7/5b1b/8/kb1B4/8 w - - 0 1
+DIFF engine=false reference=true 8/8/6B1/8/8/5B2/8/4k1K1 b - - 0 1
+DIFF engine=false reference=true 4b3/8/8/7K/8/1B1k4/8/3b4 w - - 0 1
+DIFF engine=false reference=true 8/8/3b4/K1B5/8/8/8/2B2k2 w - - 0 1
+DIFF engine=false reference=true 8/b2K4/7b/8/7b/2B1k3/8/8 w - - 0 1
+samples 600000 agree 385979 dead-by-reference 387263 engineDeadButMateExists 0 deadButEngineSaysNo 214021 samplesBeyondEnumeration 299723
+by number of minors [74903, 75253, 75345, 74776, 75035, 75220, 74737, 74731, 0]
+total 21 s

@@ -53,6 +53,8 @@ The 89 rows are an integrity check of the log. The defect is established separat
 
 A second build logged every mate claim up to 6 plies that rests on no source. All 40,099 distinct claims with Classical and all 38,630 with Empyrean I are true. The log is taken where the move loop of `alphaBeta` ends, so a score from quiescence search is covered through the node above it. In these searches the two rules are therefore the only origin seen. A separate reading of the code found one more possible origin that no run hit. Quiescence search does not test the fifty-move rule, and quiet answers to checks can reach it there, so a mate could be claimed in a game that is already drawn. No position for it is known.
 
+Later: positions for it were found and quiescence now tests the rule, see [the record of 2026-12-29](2026-12-29-quiescence-fifty-move.md).
+
 ## How an unproven score travels
 
 Two larger samples were drawn from finished match games to see the effect near mates: one position per decisive game, uniformly from the last 16 plies. They are enriched on purpose, so their rates do not describe ordinary positions.
@@ -152,7 +154,9 @@ mvn -pl engine-core test -Dtest=UnprovenMateScoreTest "-Djunit.jupiter.condition
 
 On develop this gives 16 run, 9 failed ([failing-output.txt](2026-12-25-unproven-mated-scores-data/failing-output.txt)). By default 9 are skipped and 7 pass, in about a second.
 
-The seven enabled tests are controls: the recorded verdicts and the solver itself, a proven mate from both sides in an open window, an ordinary one and windows at the mate score, a proven mate at the root, the 50 true nodes with a mated alpha (they must return their exact score), the true nodes in ordinary windows (they must fail low), and the refuted nodes with both rules off, which make no false claim.
+The seven enabled tests are controls: the recorded verdicts and the solver itself, a proven mate from both sides in an open window, an ordinary one and windows at the mate score, a proven mate at the root, the 50 true nodes with a mated alpha (they must return their recorded score, which is the shortest mate in 42 of them and a longer one in 8, see the correction below), the true nodes in ordinary windows (they must fail low), and the refuted nodes with both rules off, which make no false claim.
+
+Correction of 2026-12-28 (PR #605): this record first called the scores of those 50 nodes exact. The recorded score is what the search returned, and in 8 nodes the legal moves give a shorter mate. There the recorded value is a true upper bound that depends on which mating reply is tried first. The test now asks these 8 for a mate below alpha that the solver confirms, and still asks the other 42 for the recorded score.
 
 The tests were also run against the two repairs that the published evidence patch already contains, in the separate folder:
 

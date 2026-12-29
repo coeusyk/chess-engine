@@ -1,0 +1,7 @@
+info depth 12 time 1027 score cp 38 nps 154365 nodes 158533 hashfull 32 pv e2e4 e7e5 b1c3 b8c6 g1f3 g8f6 f1c4 f8b4 e1g1 d7d6 d2d3 e8g8 
+bestmove e2e4 ponder e7e5
+ACCT 1 nodes=158533 best=5835 score=38
+TOTAL nodes=158533
+--- go nodes 1000, stop after 3 s
+info depth 14 time 2557 score cp 26 nps 178382 nodes 456124 hashfull 10 pv e2e4 e7e5 b1c3 b8c6 g1f3 g8f6 d2d4 e5d4 f3d4 f8b4 d4c6 b7c6 
+bestmove e2e4 ponder e7e5

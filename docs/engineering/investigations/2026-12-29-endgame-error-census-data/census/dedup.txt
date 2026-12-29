@@ -1,0 +1,39 @@
+records parsed 42802
+records with PGN parse errors by file {'tools/tests/fixtures/match_validation/stopped-267-tail.pgn': 11}
+excluded test fixture records (tools/tests/fixtures/match_validation) 295 with <=2 plies 295
+after exclusion 42507 exact duplicates 384 unique games 42123
+  dup 64 ('2026-12-15-segmented-sprt-drill-data/run/match.pgn.gz', '2026-12-15-segmented-sprt-drill-data/run/segments/0001-attempt-1/match.pgn.gz')
+  dup 64 ('2026-12-15-segmented-sprt-drill-data/run/match.pgn.gz', '2026-12-15-segmented-sprt-drill-data/run/segments/0002-attempt-1/match.pgn.gz')
+  dup 64 ('2026-12-15-segmented-sprt-drill-data/run/match.pgn.gz', '2026-12-15-segmented-sprt-drill-data/run/segments/0003-attempt-1/match.pgn.gz')
+  dup 64 ('2026-12-15-segmented-sprt-drill-data/run/match.pgn.gz', '2026-12-15-segmented-sprt-drill-data/run/segments/0004-attempt-1/match.pgn.gz')
+  dup 64 ('2026-12-15-segmented-sprt-drill-data/run/match.pgn.gz', '2026-12-15-segmented-sprt-drill-data/run/segments/0005-attempt-2/match.pgn.gz')
+  dup 64 ('2026-12-15-segmented-sprt-drill-data/run/match.pgn.gz', '2026-12-15-segmented-sprt-drill-data/run/segments/0006-attempt-1/match.pgn.gz')
+unique games whose start position, moves and result equal another unique game (kept, different timing/comments): 8
+zero-move unique games 0
+result * 42
+
+set	unique games	*	reason counts
+segmented-drill	410	6	{'White wins by adjudication': 132, 'Black wins by adjudication': 99, 'Draw by 3-fold repetition': 95, 'Draw by insufficient mating material': 35, 'Draw by adjudication': 25, 'Draw by fifty moves rule': 14, 'No result': 6, 'Draw by stalemate': 2, 'Black mates': 1, 'White mates': 1}
+manual-2026-11-27	8	0	{'Black mates': 4, 'White mates': 3, 'Draw by 3-fold repetition': 1}
+manual-2026-12-05	10	0	{'Black mates': 5, 'White mates': 5}
+pv-node-tt-sprt	1285	5	{'White wins by adjudication': 387, 'Draw by 3-fold repetition': 374, 'Black wins by adjudication': 362, 'Draw by adjudication': 78, 'Draw by insufficient mating material': 35, 'Draw by fifty moves rule': 24, 'White mates': 9, 'Draw by stalemate': 6, 'Black mates': 5, 'No result': 5}
+spsa-defect-confirm	100	0	{'Black wins by adjudication': 36, 'White wins by adjudication': 33, 'Draw by 3-fold repetition': 13, 'Draw by adjudication': 9, 'Draw by insufficient mating material': 5, 'Draw by fifty moves rule': 2, 'Black mates': 1, 'White mates': 1}
+spsa-null	1000	0	{'Draw by 3-fold repetition': 321, 'Black wins by adjudication': 286, 'White wins by adjudication': 270, 'Draw by adjudication': 55, 'Draw by insufficient mating material': 35, 'Draw by fifty moves rule': 20, 'Black mates': 7, 'White mates': 5, 'Draw by stalemate': 1}
+cumulative-sprt-v070	444	5	{'White wins by adjudication': 153, 'Black wins by adjudication': 117, 'Draw by 3-fold repetition': 116, 'Draw by adjudication': 23, 'Draw by fifty moves rule': 13, 'Draw by insufficient mating material': 10, 'No result': 5, 'Black mates': 4, 'White mates': 2, 'Draw by stalemate': 1}
+spsa-end	400	0	{'White wins by adjudication': 130, 'Black wins by adjudication': 111, 'Draw by 3-fold repetition': 98, 'Draw by insufficient mating material': 21, 'Draw by adjudication': 20, 'Draw by fifty moves rule': 16, 'White mates': 2, 'Draw by stalemate': 1, 'Black mates': 1}
+spsa-recovery-loop	1984	0	{'White wins by adjudication': 636, 'Black wins by adjudication': 632, 'Draw by 3-fold repetition': 416, 'Draw by adjudication': 131, 'Draw by insufficient mating material': 94, 'Draw by fifty moves rule': 44, 'White mates': 17, 'Black mates': 13, 'Draw by stalemate': 1}
+spsa-480	6400	0	{'Black wins by adjudication': 1932, 'White wins by adjudication': 1855, 'Draw by 3-fold repetition': 1551, 'Draw by adjudication': 458, 'Draw by insufficient mating material': 315, 'Draw by fifty moves rule': 191, 'White mates': 52, 'Black mates': 36, 'Draw by stalemate': 10}
+screen-470	2000	0	{'White wins by adjudication': 659, 'Black wins by adjudication': 546, 'Draw by 3-fold repetition': 450, 'Draw by adjudication': 124, 'Draw by insufficient mating material': 115, 'Draw by fifty moves rule': 78, 'Black mates': 15, 'White mates': 11, 'Draw by stalemate': 2}
+screen-472	2000	0	{'White wins by adjudication': 657, 'Black wins by adjudication': 514, 'Draw by 3-fold repetition': 455, 'Draw by insufficient mating material': 138, 'Draw by adjudication': 135, 'Draw by fifty moves rule': 69, 'Black mates': 16, 'White mates': 14, 'Draw by stalemate': 2}
+screen-475	2000	0	{'White wins by adjudication': 642, 'Black wins by adjudication': 580, 'Draw by 3-fold repetition': 446, 'Draw by adjudication': 123, 'Draw by insufficient mating material': 107, 'Draw by fifty moves rule': 74, 'White mates': 16, 'Black mates': 10, 'Draw by stalemate': 2}
+ltc-475	400	0	{'Draw by 3-fold repetition': 119, 'White wins by adjudication': 110, 'Black wins by adjudication': 78, 'Draw by adjudication': 50, 'Draw by insufficient mating material': 28, 'Draw by fifty moves rule': 13, 'Draw by stalemate': 1, 'White mates': 1}
+release-081-sprt	984	5	{'Black wins by adjudication': 301, 'White wins by adjudication': 289, 'Draw by 3-fold repetition': 210, 'Draw by insufficient mating material': 67, 'Draw by adjudication': 66, 'Draw by fifty moves rule': 32, 'Black mates': 6, 'White mates': 5, 'No result': 5, 'Draw by stalemate': 3}
+sprt-475-20261212	970	6	{'White wins by adjudication': 298, 'Black wins by adjudication': 285, 'Draw by 3-fold repetition': 224, 'Draw by adjudication': 65, 'Draw by insufficient mating material': 50, 'Draw by fifty moves rule': 28, 'White mates': 8, 'No result': 6, 'Black mates': 5, 'Draw by stalemate': 1}
+sprt-475-20261213	3182	5	{'White wins by adjudication': 1002, 'Black wins by adjudication': 909, 'Draw by 3-fold repetition': 685, 'Draw by insufficient mating material': 202, 'Draw by adjudication': 192, 'Draw by fifty moves rule': 141, 'White mates': 21, 'Black mates': 21, 'No result': 5, 'Draw by stalemate': 4}
+stage0-preclop	2000	0	{'White wins by adjudication': 658, 'Black wins by adjudication': 571, 'Draw by 3-fold repetition': 444, 'Draw by adjudication': 112, 'Draw by insufficient mating material': 111, 'Draw by fifty moves rule': 72, 'Black mates': 13, 'White mates': 12, 'Draw by stalemate': 7}
+time-odds	402	0	{'Black mates': 176, 'White mates': 169, 'Draw by 3-fold repetition': 32, 'Draw by fifty moves rule': 16, 'Draw by insufficient mating material': 9}
+mate-verify-classical	1000	0	{'White wins by adjudication': 292, 'Black wins by adjudication': 291, 'Draw by 3-fold repetition': 241, 'Draw by adjudication': 66, 'Draw by insufficient mating material': 55, 'Draw by fifty moves rule': 39, 'White mates': 8, 'Black mates': 7, 'Draw by stalemate': 1}
+mate-verify-empyrean	2000	0	{'Draw by 3-fold repetition': 554, 'White wins by adjudication': 522, 'Black wins by adjudication': 516, 'Draw by adjudication': 161, 'Draw by fifty moves rule': 124, 'Draw by insufficient mating material': 113, 'Draw by stalemate': 5, 'Black mates': 3, 'White mates': 2}
+p17-4-sprt	19	5	{'White wins by adjudication': 7, 'Black wins by adjudication': 6, 'No result': 5, 'Draw by 3-fold repetition': 1}
+phase21-stage6	13123	5	{'Draw by 3-fold repetition': 4701, 'Black wins by adjudication': 3877, 'White wins by adjudication': 3593, 'Draw by adjudication': 253, 'Draw by insufficient mating material': 245, 'White mates': 223, 'Black mates': 216, 'Draw by stalemate': 5, 'Draw by fifty moves rule': 5, 'No result': 5}
+fixture-pgn-pipeline	2	0	{'Black mates': 1, 'White mates': 1}

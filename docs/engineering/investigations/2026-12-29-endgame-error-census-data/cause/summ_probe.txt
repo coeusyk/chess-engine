@@ -1,0 +1,9 @@
+interior-probe searches 2044 with at least one probe 2044
+classical: n=1022  keeps without tables 340, with interior <=4 349; fixed 102, broken 93, still losing 580
+      quiet refutation, no immediate capture n 1008 fixed 100 broken 92 still losing 580
+      opponent's refutation starts with a capture into the 4-man ending n 12 fixed 0 broken 1 still losing 0
+      played move is the capture into the 4-man ending n 2 fixed 2 broken 0 still losing 0
+empyrean: n=1022  keeps without tables 884, with interior <=4 898; fixed 41, broken 27, still losing 97
+      opponent's refutation starts with a capture into the 4-man ending n 12 fixed 0 broken 0 still losing 0
+      quiet refutation, no immediate capture n 1008 fixed 41 broken 27 still losing 97
+      played move is the capture into the 4-man ending n 2 fixed 0 broken 0 still losing 0

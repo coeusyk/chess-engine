@@ -1,0 +1,4 @@
+group	checked_moves	moves_not_already_lost	errors	errors/checked	errors/not_lost	won_positions_spoiled	drawn_positions_lost	of_which_win->loss	games_with_an_error
+Classical	197317	178803	1631	0.83%	0.91%	748/18017 (4.15%)	883/160786 (0.55%)	0	632
+external	16	0	0	0.00%	-	0/0 (-)	0/0 (-)	0	0
+NNUE Empyrean I	17083	16872	22	0.13%	0.13%	10/192 (5.21%)	12/16680 (0.07%)	0	10

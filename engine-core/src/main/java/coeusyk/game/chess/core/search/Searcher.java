@@ -201,6 +201,7 @@ public class Searcher {
     private final boolean singularExtensionsEnabled;
     private final boolean correctionHistoryEnabled;
     private final boolean quietHistoryUpdatesEnabled;
+    private final boolean continuationHistoryEnabled;
     private final boolean quiescenceDeltaPruningEnabled;
     private final boolean quiescenceSeeEnabled;
     // The numerical search constants of #409, copied from EvalParams once at construction (production values unless
@@ -227,12 +228,18 @@ public class Searcher {
     private boolean seeEnabled = true;
     // -Dvex.partialroot=off turns the use of an exact partial root result off, for A/B measurement of #356.
     private boolean partialRootResultEnabled;
+    // -Dvex.failhighanswer=off turns the answer after a fail high off.
+    private boolean failHighAnswerEnabled;
     private boolean reverseFutilityEnabled;
     private boolean lateMovePruningEnabled;
     private long lmpSkips;
     private final boolean mateVerificationEnabled;
     // Nodes of the last iteration that searched their skipped moves before they claimed to be mated.
     private long mateVerifications;
+    // Late quiet pruning on the static value, see canPruneLateQuietOnStatic. -Dvex.off=late_quiet_static disables it.
+    private static final int LATE_QUIET_MARGIN_PER_PLY = 40;
+    private final boolean lateQuietStaticEnabled;
+    private long lateQuietStaticSkips;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
     // is fully functional standalone (tests, tuner) without any wiring.
@@ -248,6 +255,10 @@ public class Searcher {
     // Quiet history may outlive this Searcher: the UCI layer injects a per-game table and clears it on ucinewgame.
     private QuietHistory quietHistory = new QuietHistory();
     private int[][] historyHeuristic = quietHistory.table();
+    // The continuation entries of quietHistory while a search runs with the feature on, else null.
+    private short[] continuation;
+    // The QuietHistory key of the move made at each ply of the current line, NO_MOVE for a null move.
+    private final int[] lineKeys = initLineKeys();
     private final int[][] quietsTried = new int[MAX_PLY][MAX_QUIETS_TRACKED];
     private final int[][] correctionHistory = new int[2][CORRECTION_HISTORY_SIZE];
     private final int[] staticEvalStack = new int[MAX_PLY + 2];
@@ -271,6 +282,12 @@ public class Searcher {
     // Root search still uses ArrayList<Move> (called ~10x per game move; trivial cost).
     private final ArrayList<Move> rootMoveList = new ArrayList<>(128);
 
+    private static int[] initLineKeys() {
+        int[] keys = new int[MAX_PLY];
+        java.util.Arrays.fill(keys, QuietHistory.NO_MOVE);
+        return keys;
+    }
+
     private static int[][] initKillerMoves() {
         int[][] km = new int[MAX_PLY][2];
         for (int[] row : km) {
@@ -291,6 +308,13 @@ public class Searcher {
     private boolean syzygy50MoveRule = true;
 
     private boolean aborted;
+    // The last pass of the running aspiration search that failed high, while its move has not been searched to the end
+    // again; null otherwise. Set by searchRootWithAspiration, cleared by searchRoot.
+    private RootResult unconfirmedFailHigh;
+    // Whether the hard time limit of the running search has expired. Only then may a bound decide the answer (#356): a
+    // stop command, a cancellation and a node limit do not count. False unless a timed search runs. Not private, so
+    // that a test can let a node budget stand in for the clock.
+    BooleanSupplier clockExpired = () -> false;
     // Where the time of the last search went; written at the root only (see SearchTimeStats).
     private final SearchTimeStats timeStats = new SearchTimeStats();
     // Set by searchRoot when the root position itself has no legal moves (checkmate or
@@ -379,12 +403,15 @@ public class Searcher {
         this.singularExtensionsEnabled = switches.on(SearchSwitches.Feature.SINGULAR);
         this.correctionHistoryEnabled = switches.on(SearchSwitches.Feature.CORR_HIST);
         this.quietHistoryUpdatesEnabled = switches.on(SearchSwitches.Feature.QUIET_HIST);
+        this.continuationHistoryEnabled = switches.on(SearchSwitches.Feature.CONT_HIST);
         this.quiescenceDeltaPruningEnabled = switches.on(SearchSwitches.Feature.Q_DELTA);
         this.quiescenceSeeEnabled = switches.on(SearchSwitches.Feature.Q_SEE);
         this.partialRootResultEnabled = switches.on(SearchSwitches.Feature.PARTIAL_ROOT);
+        this.failHighAnswerEnabled = switches.failHighAnswer();
         this.reverseFutilityEnabled = switches.on(SearchSwitches.Feature.RFP);
         this.lateMovePruningEnabled = switches.on(SearchSwitches.Feature.LMP);
         this.mateVerificationEnabled = switches.on(SearchSwitches.Feature.MATE_VERIFY);
+        this.lateQuietStaticEnabled = switches.on(SearchSwitches.Feature.LATE_QUIET_STATIC);
     }
 
     /**
@@ -441,6 +468,10 @@ public class Searcher {
 
     long mateVerificationsForTesting() {
         return mateVerifications;
+    }
+
+    long lateQuietStaticSkipsForTesting() {
+        return lateQuietStaticSkips;
     }
 
     // Test-only views of the feature gates. They call the same predicates the search calls, so a test can tell which
@@ -644,7 +675,18 @@ public class Searcher {
     public SearchResult searchWithTimeManager(Board board, int maxDepth, TimeManager timeManager) {
         timeManager.startNow();
         this.timeManager = timeManager;
-        return iterativeDeepening(board, maxDepth, timeManager::shouldStopSoft, timeManager::shouldStopHard, null);
+        return timedDeepening(board, maxDepth, timeManager::shouldStopSoft, timeManager::shouldStopHard, null);
+    }
+
+    /** Iterative deepening on a clock, which {@link #clockExpired} reads while it runs. */
+    private SearchResult timedDeepening(Board board, int maxDepth, BooleanSupplier softStop, BooleanSupplier hardStop,
+                                        IterationListener listener) {
+        clockExpired = timeManager::shouldStopHard;
+        try {
+            return iterativeDeepening(board, maxDepth, softStop, hardStop, listener);
+        } finally {
+            clockExpired = () -> false;
+        }
     }
 
     public SearchResult searchWithTimeManager(
@@ -662,7 +704,7 @@ public class Searcher {
         // position), so the hard limit is enforced inside the first iteration. After that it is read once in 1024
         // polls (about a millisecond of search), because nanoTime costs about thirty times the flag. The unthrottled
         // reads add about 25 microseconds per search. An expired clock stays expired.
-        return iterativeDeepening(board, maxDepth, softStop, throttledHardStop(timeManager, externalStop, new long[1]),
+        return timedDeepening(board, maxDepth, softStop, throttledHardStop(timeManager, externalStop, new long[1]),
                 listener);
     }
 
@@ -712,11 +754,15 @@ public class Searcher {
         // single place to rebuild any incremental evaluator state from scratch.
         board.markSearchRoot();
         evaluator.reset(board);
+        // orderedRootFallback takes a non-empty list as this search's root ordering.
+        rootMoveList.clear();
 
         Move previousBestMove = null;
         // Best root move of an iteration that was cut off before any depth completed.
         Move partialBestMove = null;
         int bestScore = 0;
+        // Whether bestScore is only a lower bound. Only a cut iteration can set it, and it ends the loop.
+        boolean lowerBound = false;
         int depthReached = 0;
         List<Move> bestPrincipalVariation = List.of();
         long totalNodes = 0;
@@ -766,6 +812,7 @@ public class Searcher {
         long[] nodesPerDepth = new long[effectiveMaxDepth + 1];
 
         aborted = false;
+        unconfirmedFailHigh = null;
         timeStats.reset();
         long legalityMakesBefore = board.getLegalityMakes();
         acctAbEntries = 0;
@@ -792,6 +839,7 @@ public class Searcher {
         searchStartNanos = System.nanoTime();
         transpositionTable.resetStats();
         java.util.Arrays.fill(staticEvalStack, 0);
+        continuation = continuationHistoryEnabled ? quietHistory.continuation() : null;
 
         // Tracks how many consecutive completed depths produced the same best move.
         // Used to scale the soft time limit: stable positions get a discount so the
@@ -833,6 +881,7 @@ public class Searcher {
                 futilitySkips = 0;
                 lmpSkips = 0;
                 mateVerifications = 0;
+                lateQuietStaticSkips = 0;
                 deltaPruningSkips = 0;
                 evalNanos = 0;
                 pvNodeEvals = 0;
@@ -944,21 +993,26 @@ public class Searcher {
                 // searched at this depth and beat every other root move searched so far, so it is a deeper answer
                 // than the previous depth's. The depth reached stays the last completed one.
                 boolean adopted = pvIndex == 0 && iteration.aborted && iteration.exactPartial && partialRootResultEnabled;
-                // Neither adopted nor the fallback answer of a search that has completed nothing yet.
-                boolean discarded = pvIndex == 0 && iteration.aborted && !adopted && previousBestMove != null;
+                // Neither adopted, nor a move that failed high (lowerBound, see answerOfCutPass), nor the fallback
+                // answer of a search that has completed nothing yet.
+                boolean discarded = pvIndex == 0 && iteration.aborted && !adopted && !iteration.lowerBound
+                        && previousBestMove != null;
                 if (adopted) {
                     timeStats.partialRootAdopted = true;
                     timeStats.partialRootChangedMove = previousBestMove != null && !sameMove(iteration.bestMove, previousBestMove);
+                }
+                if (adopted || iteration.lowerBound) {
                     previousBestMove = iteration.bestMove;
                     bestScore = iteration.bestScore;
                     bestPrincipalVariation = iteration.principalVariation;
+                    lowerBound = iteration.lowerBound;
                 }
 
                 excludedMoves.add(iteration.bestMove);
 
                 if (listener != null) {
                     long elapsedMs = timeManager != null
-                            ? timeManager.elapsedMs()
+                            ? timeManager.searchedMs()
                             : (System.nanoTime() - searchStartNanos) / 1_000_000L;
                     IterationInfo info = new IterationInfo(
                             depth,
@@ -970,7 +1024,8 @@ public class Searcher {
                             iteration.principalVariation,
                             pvIndex + 1,
                             !iteration.aborted,
-                            discarded
+                            discarded,
+                            iteration.lowerBound
                     );
                     listener.onIteration(info);
                 }
@@ -1072,10 +1127,10 @@ public class Searcher {
         }
 
         // The budget ran out before any iteration completed: a nonterminal root still needs a legal answer.
-        // Prefer what the cut-off first iteration had found, then the first legal move.
+        // Prefer what the cut-off first iteration had found, then the move the root searches first.
         Move resultMove = previousBestMove;
         if (resultMove == null && aborted) {
-            resultMove = partialBestMove != null ? partialBestMove : firstLegalRootMove(board);
+            resultMove = partialBestMove != null ? partialBestMove : orderedRootFallback(board);
         }
 
         double ebf = 0.0;
@@ -1107,17 +1162,29 @@ public class Searcher {
             totalEvalNanos,
             accumulatorNanos,
             totalPvNodeEvals,
-            totalCutNodeEvals
+            totalCutNodeEvals,
+            lowerBound
         );
     }
 
-    /** First legal root move that the searchmoves restriction allows, or null when the root has none (terminal). */
-    private Move firstLegalRootMove(Board board) {
+    /**
+     * The answer of a search that scored no root move: the move the root searches first, that is the table move of an
+     * earlier search when it is legal here, else the first in the move ordering. Respects searchmoves. Null when no
+     * move is left (a terminal root). Reads the table, the killers and the quiet history and writes none of them.
+     */
+    private Move orderedRootFallback(Board board) {
         ArrayList<Move> moves = rootMoveList;
-        moves.clear();
-        new MovesGenerator(board, moves);
-        if (!searchMoves.isEmpty()) {
-            moves.removeIf(m -> !isExcludedMove(m, searchMoves));
+        // A root loop that ran left its ordered list here. It is not ordered again: quiet history and the root's table
+        // entry can change while the first move is searched. An empty list means the stop came before the root loop.
+        if (moves.isEmpty()) {
+            new MovesGenerator(board, moves);
+            if (!searchMoves.isEmpty()) {
+                moves.removeIf(m -> !isExcludedMove(m, searchMoves));
+            }
+            if (moveOrderingEnabled) {
+                Move first = rootFirstMove(rootTtMoveHint, null, transpositionTable.probeData(board.getZobristHash()));
+                moveOrderer.orderMoves(board, moves, 0, first, killerMoves, historyHeuristic);
+            }
         }
         return moves.isEmpty() ? null : moves.get(0);
     }
@@ -1134,6 +1201,7 @@ public class Searcher {
         int alpha = Math.max(-INF, previousIterationScore - aspirationInitialDeltaCp);
         int beta = Math.min(INF, previousIterationScore + aspirationInitialDeltaCp);
         int consecutiveFailures = 0;
+        unconfirmedFailHigh = null;
 
         while (true) {
             long nodesBeforePass = nodesVisited;
@@ -1141,6 +1209,7 @@ public class Searcher {
             if (iteration.aborted || iteration.bestMove == null) {
                 if (iteration.aborted) {
                     timeStats.abortedInResearch = consecutiveFailures > 0;
+                    return answerOfCutPass(iteration, preferredMove);
                 }
                 return iteration;
             }
@@ -1156,6 +1225,7 @@ public class Searcher {
                 timeStats.aspirationFailLows++;
             } else {
                 timeStats.aspirationFailHighs++;
+                unconfirmedFailHigh = iteration;
             }
             timeStats.aspirationWastedNodes += nodesVisited - nodesBeforePass;
 
@@ -1165,6 +1235,7 @@ public class Searcher {
                 RootResult fullWindow = searchRoot(board, depth, preferredMove, shouldStopHard, -INF, INF, maxCheckExtensions, excludedRootMoves);
                 if (fullWindow.aborted) {
                     timeStats.abortedInResearch = true;
+                    return answerOfCutPass(fullWindow, preferredMove);
                 }
                 return fullWindow;
             }
@@ -1176,6 +1247,34 @@ public class Searcher {
                 beta = Math.min(INF, previousIterationScore + widenBy);
             }
         }
+    }
+
+    /**
+     * What a cut pass gives back. When the clock made the cut, a move that failed high in an earlier, finished pass of this depth and has not been
+     * searched to the end again is the answer, ahead of the previous depth's move and of a lower exact score of another
+     * move in the cut pass: it had just beaten the window at this depth. Its score is only a lower bound and is marked as
+     * one wherever it is shown.
+     *
+     * <p>This is the narrow exception to the rule of #356, that a bound from an aborted iteration is never played,
+     * allowed by the owner on 2026-12-26 (dev-entries/misc.md, "#356 is amended"). Nothing else of the cut pass may be
+     * played unless its score is exact ({@link #isExactRootScore}).
+     *
+     * <p>The cut pass is returned as it is in four cases besides the switch. The clock has not expired, so a stop command,
+     * a cancellation or a node limit made the cut, which the exception does not cover ({@link #clockExpired}). A mate or tablebase score of the move is a
+     * distance and not a strength. A move of the cut pass that has already scored above the bound is not outranked by
+     * it: "at least 571" does not say "better than 575". And when the move that failed high is the last depth's move, it
+     * is played anyway and a bound in place of its score would change no move. That move is searched first in every pass
+     * (only a root move hint set by a test goes ahead of it), so while a fail high by it stands the cut pass has finished
+     * no move.
+     */
+    private RootResult answerOfCutPass(RootResult cut, Move lastDepthMove) {
+        RootResult failHigh = unconfirmedFailHigh;
+        if (failHigh == null || !failHighAnswerEnabled || Math.abs(failHigh.bestScore) >= TB_WIN_SCORE
+                || sameMove(failHigh.bestMove, lastDepthMove) || cut.bestScore > failHigh.bestScore
+                || !clockExpired.getAsBoolean()) {
+            return cut;
+        }
+        return new RootResult(failHigh.bestMove, failHigh.bestScore, failHigh.principalVariation, true, false, true);
     }
 
     /**
@@ -1274,6 +1373,7 @@ public class Searcher {
             }
 
             if (ACCT) acctRootMakes++;
+            lineKeys[0] = QuietHistory.key(board.getPiece(move.startSquare), move.targetSquare);
             board.makeMove(move);
             evaluator.onMake(board, move.pack(), board.lastCapturedPiece());
             boolean fullWindowResearch = false;
@@ -1343,6 +1443,11 @@ public class Searcher {
                         isExactRootScore(bestMove, bestScore, rootAlpha, rootBeta));
             }
 
+            // This pass has searched the move to the end, so what it says replaces the earlier fail high.
+            if (unconfirmedFailHigh != null && sameMove(move, unconfirmedFailHigh.bestMove)) {
+                unconfirmedFailHigh = null;
+            }
+
             if (instrumentationEnabled && fullWindowResearch) {
                 if (score <= alpha) phase21RootAtOrBelowAlpha++;
                 else if (score >= beta) phase21RootAtOrAboveBeta++;
@@ -1379,7 +1484,9 @@ public class Searcher {
      * only gets a full window re-search when it lands strictly inside the window, so a best score strictly between
      * the pass's alpha and beta came from a full window search and is exact. A score at or below alpha is an upper
      * bound (a fail low), one at or above beta a lower bound (a fail high), and a mate or tablebase score is a
-     * distance, not a strength, so none of those may replace the previous iteration's answer.
+     * distance, not a strength, so none of those may replace the previous iteration's answer as a result of the cut pass.
+     * The one bound that may decide the move comes from an earlier, finished pass ({@link #answerOfCutPass}), and it
+     * stays marked as a bound.
      */
     static boolean isExactRootScore(Move bestMove, int score, int rootAlpha, int rootBeta) {
         return bestMove != null && score > rootAlpha && score < rootBeta && Math.abs(score) < TB_WIN_SCORE;
@@ -1571,6 +1678,7 @@ public class Searcher {
                 sideToMoveInCheck, staticEval)) {
             int nullReduction = effectiveDepth > 6 ? 3 : 2;
             if (ACCT) acctNullMakes++;
+            lineKeys[ply] = QuietHistory.NO_MOVE;
             Board.NullMoveState nullMoveState = board.makeNullMove();
             evaluator.onMakeNull();
             int nullScore = -alphaBeta(
@@ -1607,8 +1715,12 @@ public class Searcher {
         int moveCount = MovesGenerator.generate(board, moves);
         int ttMoveInt = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
         int orderPly = Math.min(ply, MAX_PLY - 1);
+        // Read before any child is searched: the entries of the earlier plies belong to this line until it returns.
+        int onePlyBack = ply >= 1 ? lineKeys[ply - 1] : QuietHistory.NO_MOVE;
+        int twoPliesBack = ply >= 2 ? lineKeys[ply - 2] : QuietHistory.NO_MOVE;
         if (moveOrderingEnabled) {
-            moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic);
+            moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic,
+                    continuation, onePlyBack, twoPliesBack);
         }
 
         if (moveCount == 0) {
@@ -1735,7 +1847,16 @@ public class Searcher {
                 continue;
             }
 
+            if (canPruneLateQuietOnStatic(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, isPvNode,
+                    sideToMoveInCheck, false, improving, staticEval, alpha, bestScore, moverHasNonPawnMaterial)
+                    && !board.givesCheck(move)) {
+                lateQuietStaticSkips++;
+                moveIndex++;
+                continue;
+            }
+
             if (ACCT) acctAbMakes++;
+            lineKeys[ply] = QuietHistory.key(board.getPiece(Move.from(move)), Move.to(move));
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
 
@@ -1762,9 +1883,7 @@ public class Searcher {
             boolean lmrMove = canApplyLmr(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck);
             if (lmrMove) {
                 lmrApplications++;
-                int reduction = lmrReductions[Math.min(effectiveDepth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)];
-                if (!improving) { reduction++; }
-                int reducedDepth = Math.max(1, childDepth - reduction);
+                int reducedDepth = Math.max(1, childDepth - lateMoveReduction(effectiveDepth, moveIndex, improving));
 
                 if (instrumentationEnabled) {
                     phase21ZeroWindowProbes++;
@@ -1916,6 +2035,12 @@ public class Searcher {
                         updateHistory(move, board, depth);
                         for (int q = 0; q < quietsTriedCount; q++) {
                             quietHistory.penalize(board, quietsTriedAtPly[q], depth);
+                        }
+                    }
+                    if (continuation != null) {
+                        quietHistory.rewardContinuation(board, move, onePlyBack, twoPliesBack, depth);
+                        for (int q = 0; q < quietsTriedCount; q++) {
+                            quietHistory.penalizeContinuation(board, quietsTriedAtPly[q], onePlyBack, twoPliesBack, depth);
                         }
                     }
                 }
@@ -2089,6 +2214,29 @@ public class Searcher {
         return quietsSeen > lmpQuietCounts[improving ? 1 : 0][depth];
     }
 
+    /**
+     * Late quiet pruning on the static value. A quiet move that late move reductions would reduce is skipped at a node
+     * outside the principal variation whose static value, plus {@link #LATE_QUIET_MARGIN_PER_PLY} for each ply left
+     * after the reduction, is not above alpha. The margin is 0 when the reduction takes the whole depth, although the
+     * reduced search would still have had one ply ({@code reducedDepth} is at least 1). Never for a checking move, a
+     * killer or the TT move, in check, when the side to move has only pawns, or with alpha at a mate or tablebase
+     * score. It also needs a searched move with a score above the mated range first, so a node never claims to be mated
+     * because of moves it skipped. Its own switch turns it off. The {@code lmr} switch turns off reductions only: the
+     * rule stays on, and with no reduction taken its margin covers all of {@code depth - 1}.
+     */
+    boolean canPruneLateQuietOnStatic(int depth, int moveIndex, boolean isQuiet, boolean isKiller, boolean isTtMove,
+                                      boolean isPvNode, boolean sideToMoveInCheck, boolean moveGivesCheck,
+                                      boolean improving, int staticEval, int alpha, int bestScore,
+                                      boolean moverHasNonPawnMaterial) {
+        if (!lateQuietStaticEnabled || isPvNode || !moverHasNonPawnMaterial
+                || Math.abs(alpha) >= TB_WIN_SCORE - MAX_PLY || bestScore <= -(MATE_SCORE - MAX_PLY)
+                || !isReducibleQuiet(depth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck)) {
+            return false;
+        }
+        int depthLeft = Math.max(0, depth - 1 - lateMoveReduction(depth, moveIndex, improving));
+        return staticEval + LATE_QUIET_MARGIN_PER_PLY * depthLeft <= alpha;
+    }
+
     private boolean canPruneLosingCapture(
             int depth,
             boolean isLosingCapture,
@@ -2109,7 +2257,7 @@ public class Searcher {
     /**
      * True when a node is about to claim that it is mated although pruning skipped some of its moves. A node with no
      * searched move returns alpha, so alpha is its claim. Only losing-capture and futility pruning can lead here: late
-     * move pruning needs a searched move above the mated range first.
+     * move pruning and late quiet pruning need a searched move above the mated range first.
      */
     boolean mustSearchSkippedMoves(int skippedCount, int bestScore, int alpha) {
         return mateVerificationEnabled && skippedCount > 0
@@ -2146,13 +2294,32 @@ public class Searcher {
             boolean moveGivesCheck
     ) {
         return lmrEnabled
-            && depth >= 3
+                && isReducibleQuiet(depth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck);
+    }
+
+    /** The moves and nodes late move reductions are made for, whether or not reductions are switched on. */
+    private boolean isReducibleQuiet(int depth, int moveIndex, boolean isQuiet, boolean isKiller, boolean isTtMove,
+                                     boolean sideToMoveInCheck, boolean moveGivesCheck) {
+        return depth >= 3
                 && moveIndex >= 4
                 && isQuiet
                 && !isKiller
                 && !isTtMove
                 && !sideToMoveInCheck
                 && !moveGivesCheck;
+    }
+
+    /**
+     * Plies taken off a reducible move at {@code moveIndex} (zero based), one more when the node is not improving. None
+     * with reductions switched off: the late quiet rule then asks its margin for all of {@code depth - 1}, and the
+     * divisor of the reduction table, a parameter of {@code lmr}, does nothing while its feature is off.
+     */
+    private int lateMoveReduction(int depth, int moveIndex, boolean improving) {
+        if (!lmrEnabled) {
+            return 0;
+        }
+        int reduction = lmrReductions[Math.min(depth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)];
+        return improving ? reduction : reduction + 1;
     }
 
     private boolean canAttemptSingularity(
@@ -2208,6 +2375,7 @@ public class Searcher {
 
             searchedAlternative = true;
             if (ACCT) acctSingularMakes++;
+            lineKeys[ply] = QuietHistory.key(board.getPiece(Move.from(move)), Move.to(move));
             board.makeMove(move);
             evaluator.onMake(board, move, board.lastCapturedPiece());
             int score = -alphaBeta(
@@ -2267,6 +2435,10 @@ public class Searcher {
         int safeDepth = Math.max(0, Math.min(depth, MAX_PLY - 1));
         int safeMoveIndex = Math.max(0, Math.min(moveIndexOneBased, MAX_LEGAL_MOVES - 1));
         return lmrReductions[safeDepth][safeMoveIndex];
+    }
+
+    int[] lineKeysForTesting() {
+        return lineKeys;
     }
 
     /** Number of times a verified-singular TT move received its extra ply since the last search began. */
@@ -2427,8 +2599,8 @@ public class Searcher {
      * largest any search can have ({@link #MAX_CHECK_EXTENSIONS}), not the current iteration's: entries
      * outlive the iteration, the {@code go} command and the helper thread that stored them, so a bound that
      * depends on who is asking would trust a deep entry stored under a large allowance at a shallow
-     * iteration with a small one. Quiescence never checks the rule and does not use the table, so it adds
-     * nothing to the horizon.
+     * iteration with a small one. Quiescence checks the rule too, and the quiet check evasions it can add are
+     * not counted here.
      */
     static boolean fiftyMoveSensitive(int halfmoveClock, int depth) {
         return halfmoveClock + depth + MAX_CHECK_EXTENSIONS >= 100;
@@ -2475,6 +2647,17 @@ public class Searcher {
         if ((nodeBudget != null && !nodeBudget.tryConsume()) || shouldStopHard.getAsBoolean()) {
             aborted = true;
             return alpha;
+        }
+
+        // Alpha-beta checks the fifty-move rule at entry to quiescence. Deeper, only a check evasion can leave the clock
+        // running, because every other move searched here is a capture or a pawn move. A mate given by that evasion
+        // stands, and so does a stalemate, so the rare node at clock 100 looks for a legal move before it takes the draw.
+        if (qPly > 0 && board.isFiftyMoveRuleDraw()) {
+            if (hasLegalMove(board, ply)) {
+                return contemptScore(board);
+            }
+            leafNodes++;
+            return evaluateTerminal(board, ply);
         }
 
         // Alpha-beta checks repetition at entry to quiescence. Evasions can repeat deeper in the line.
@@ -2552,6 +2735,10 @@ public class Searcher {
                 bigDelta += DELTA_PIECE_VALUES[Piece.Queen] - DELTA_PIECE_VALUES[Piece.Pawn];
             }
             if (standPat + bigDelta < alpha) {
+                // The stalemate guard below is never reached from here, so it is applied here as well.
+                if (Long.bitCount(board.getAllOccupancy()) <= 8 && !hasLegalMove(board, ply)) {
+                    return 0; // stalemate
+                }
                 return standPat;
             }
         }
@@ -2893,9 +3080,13 @@ public class Searcher {
      * used as the iteration's answer even though the pass did not finish (see {@link #isExactRootScore}).
      */
     private record RootResult(Move bestMove, int bestScore, List<Move> principalVariation, boolean aborted,
-                              boolean exactPartial) {
+                              boolean exactPartial, boolean lowerBound) {
         RootResult(Move bestMove, int bestScore, List<Move> principalVariation, boolean aborted) {
-            this(bestMove, bestScore, principalVariation, aborted, false);
+            this(bestMove, bestScore, principalVariation, aborted, false, false);
+        }
+
+        RootResult(Move bestMove, int bestScore, List<Move> principalVariation, boolean aborted, boolean exactPartial) {
+            this(bestMove, bestScore, principalVariation, aborted, exactPartial, false);
         }
     }
 

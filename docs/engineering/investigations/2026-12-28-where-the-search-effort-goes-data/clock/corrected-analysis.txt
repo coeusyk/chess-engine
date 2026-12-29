@@ -1,0 +1,221 @@
+positions 3000 games in the PGN 2000 deep 300
+logistic a = 0.01066 (cp for 0.75 expected: 103), log loss 0.4965 on 2984 positions
+node speed per stratum, reported nodes per ms: [558, 549, 675, 918, 1125, 1412] [(500, 2, 558.5372727272727), (499, 3, 549.376923076923), (496, 31, 675.838888888889), (491, 45, 918.84375), (490, 38, 1125.8834244080144), (497, 10, 1412.75)]
+last completed iteration, nodes, quantiles 10/50/90: {'classical': [99821, 177937, 237401], 'nnue': [106831, 193962, 260480]}
+share of non-deep searches ending below 512k: {'classical': 1.0, 'nnue': 1.0}
+(runner warnings about empty array slices removed here)
+
+== classical: value of a doubling, expected points x 1000
+from nodes        2k       4k       8k      16k      32k      64k     128k     256k     512k    1024k
+stratum 0      -0.85     3.50     4.95     5.97    -0.67     2.40     6.75     0.52     0.00     0.00
+stratum 1       0.30     8.84    10.50     2.79     6.03     4.04    -6.57     9.59     0.00     0.00
+stratum 2       3.93     7.65     0.26     8.50     2.18     4.65     4.76    -6.25     0.00     0.00
+stratum 3       5.73    -3.82     2.56     7.43    -1.99    -0.33     0.58     8.78     0.00     0.00
+stratum 4      -3.51     8.31     0.27     1.33     3.69     4.47     0.06     0.18     0.00     0.00
+stratum 5      -0.47    -1.64     0.29     1.64     0.39     1.20    -2.83    -0.08     0.00     0.00
+pooled          0.86     3.81     3.14     4.61     1.61     2.74     0.52     1.92      nan      nan
+pooled lo      -1.45     1.44     1.28     2.90     0.16     1.17    -2.90    -1.99     0.00     0.00
+pooled hi       3.22     6.25     5.05     6.24     3.06     4.34     3.61     6.32     0.00     0.00
+moves changed 0.20 0.20 0.17 0.15 0.14 0.14 0.13 0.11 nan nan
+alpha 0.05 [0.05, 0.20]
+scale by stratum x1000 (first doubling 2k to 4k): [2.8, 5.76, 4.78, 1.88, 2.48, 0.16]
+  low  [1.63, 4.01, 3.18, 0.4, 1.17, 0.0]
+  high [4.34, 8.61, 7.5, 4.04, 4.1, 0.99]
+value of a doubling at 32k nodes by stratum x1000: [2.43, 5.01, 4.16, 1.63, 2.16, 0.14]
+
+== nnue: value of a doubling, expected points x 1000
+from nodes        2k       4k       8k      16k      32k      64k     128k     256k     512k    1024k
+stratum 0       1.97     6.15    -2.52     0.63     3.18     3.61     2.80     6.05     0.00     0.00
+stratum 1       9.48     3.65     0.47     2.80     4.06     2.35     8.42     2.55     0.00     0.00
+stratum 2       1.37     4.82     2.80     1.33     6.51     6.33    -1.43    -4.60     0.00     0.00
+stratum 3       2.87     3.04     2.89     0.16     1.92     1.73     7.93    -0.31     0.00     0.00
+stratum 4       2.56     0.99    -0.16     3.15     3.06     1.28     0.06     0.17     0.00     0.00
+stratum 5       2.18     1.88     0.16    -0.68     2.52     0.97    -0.39    10.18     0.00     0.00
+pooled          3.40     3.42     0.61     1.23     3.54     2.71     2.75     2.30      nan      nan
+pooled lo       1.43     1.69    -1.23    -0.33     1.94     1.45    -0.39    -0.90     0.00     0.00
+pooled hi       5.48     5.39     2.26     2.94     5.13     4.04     6.91     6.47     0.00     0.00
+moves changed 0.21 0.21 0.17 0.16 0.16 0.14 0.12 0.10 nan nan
+alpha 0.07 [0.05, 1.76]
+scale by stratum x1000 (first doubling 2k to 4k): [2.5, 4.47, 4.0, 2.46, 1.97, 1.44]
+  low  [1.41, 2.79, 1.91, 1.07, 0.8, 0.34]
+  high [5.02, 15.31, 6.81, 5.69, 4.28, 3.88]
+value of a doubling at 32k nodes by stratum x1000: [2.06, 3.68, 3.29, 2.03, 1.62, 1.19]
+
+clock stats half A lag typical 6 max 96, excess over hard 99/99.9/100 [30.0, 42.0, 96.0], share at hard 0.215, f999 5.10
+f = used/soft, 10/50/90 by stratum: [[0.84, 1.26, 1.76], [0.85, 1.26, 1.74], [0.85, 1.25, 1.76], [0.85, 1.25, 1.79], [0.86, 1.24, 1.82], [0.82, 1.2, 2.0]] mean [1.28, 1.28, 1.29, 1.29, 1.3, 1.37] clock left at end, median ms 786
+S(k) at 0,20,40,60,80,100,150: [1.0, 0.985, 0.697, 0.337, 0.189, 0.126, 0.03]
+
+clock stats half B lag typical 6 max 52, excess over hard 99/99.9/100 [30.0, 43.0, 52.0], share at hard 0.206, f999 5.78
+f = used/soft, 10/50/90 by stratum: [[0.85, 1.25, 1.76], [0.85, 1.26, 1.74], [0.84, 1.24, 1.76], [0.85, 1.24, 1.78], [0.86, 1.24, 1.82], [0.82, 1.2, 2.0]] mean [1.28, 1.29, 1.27, 1.28, 1.3, 1.4] clock left at end, median ms 860
+S(k) at 0,20,40,60,80,100,150: [1.0, 0.988, 0.689, 0.299, 0.172, 0.111, 0.043]
+
+== model: Elo of doubling base and increment under the present rule (measured elsewhere: 123)
+classical half A {'main': 108, 'iso': 169, 'pooled': 105, 'alpha low': 108, 'alpha high': 72, 'early low late high': 97, 'early high late low': 142, 'node speed halved': 112, 'node speed doubled': 105, 'reference wdl': 112}
+classical half B {'main': 103, 'iso': 69, 'pooled': 101, 'alpha low': 103, 'alpha high': 71, 'early low late high': 104, 'early high late low': 128, 'node speed halved': 107, 'node speed doubled': 100, 'reference wdl': 98}
+nnue half A {'main': 85, 'iso': 74, 'pooled': 83, 'alpha low': 98, 'alpha high': 0, 'early low late high': 80, 'early high late low': 174, 'node speed halved': 92, 'node speed doubled': 79, 'reference wdl': 83}
+nnue half B {'main': 5, 'iso': 185, 'pooled': 5, 'alpha low': 92, 'alpha high': 0, 'early low late high': 6, 'early high late low': 9, 'node speed halved': 9, 'node speed doubled': 2, 'reference wdl': 2}
+P0 model clock at end by half: [983, 1015] match median: [786, 860]
+present rule, first move breaking the reserve (worst case): {'5+0.05': None, '10+0.1': None, '60+0.6': None, '10+0': 47, '60+0': 58}
+half A best of R1 full increment: D=32  score -2.4
+half A best of R1 three quarters: D=32  score -10.2
+half A best of R2 stockfish form: c=1.4  score 10.4
+half A best of R3 present form: M=50,lo=15  score 0.0
+
+== best policy over the present rule, Elo (raw / doubling equivalent), evaluated on half B
+designed on A  classical 5+0.05  raw   18.4  equivalent   21.9
+designed on A  classical 10+0.1  raw    6.2  equivalent    7.4
+designed on A  classical 60+0.6  raw    2.6  equivalent    3.1
+designed on A  nnue      5+0.05  raw   -0.9  equivalent  -23.8
+designed on A  nnue      10+0.1  raw   -0.6  equivalent  -15.9
+designed on A  nnue      60+0.6  raw   -0.1  equivalent   -2.7
+designed on B  classical 5+0.05  raw   22.2  equivalent   26.5
+designed on B  classical 10+0.1  raw   16.4  equivalent   19.5
+designed on B  classical 60+0.6  raw   11.5  equivalent   13.7
+designed on B  nnue      5+0.05  raw    1.5  equivalent   39.7
+designed on B  nnue      10+0.1  raw    0.7  equivalent   19.3
+designed on B  nnue      60+0.6  raw    0.1  equivalent    2.6
+
+== candidate by the preregistered choice: R2 stockfish form c=1.4 (half A score 10.4)
+bootstrap R1 full increment  classical gate quantity 2.5/50/97.5:  -34.6  -12.8   -1.1
+bootstrap R1 full increment  nnue      gate quantity 2.5/50/97.5:  -33.0  -11.3    0.0
+bootstrap R1 three quarters  classical gate quantity 2.5/50/97.5:  -45.3  -22.4  -11.0
+bootstrap R1 three quarters  nnue      gate quantity 2.5/50/97.5:  -47.9  -22.0   -3.6
+bootstrap R2 stockfish form  classical gate quantity 2.5/50/97.5:   -1.4   10.0   18.8
+bootstrap R2 stockfish form  nnue      gate quantity 2.5/50/97.5:   -8.2    0.1    9.6
+bootstrap R3 present form    classical gate quantity 2.5/50/97.5:    0.0    0.0    0.0
+bootstrap R3 present form    nnue      gate quantity 2.5/50/97.5:    0.0    0.0    0.0
+
+== R1 full increment D=32 on half B (raw/equivalent Elo)
+classical 5+0.05  match -10.6/-12.7  double -13.7/-13.7  150 -13.2/-12.7  250 -13.1/-11.6
+classical 10+0.1  match -7.3/-8.7  double -8.6/-8.6  150 -8.2/-7.9  250 -8.2/-7.2
+classical 60+0.6  match -4.5/-5.3  double -4.9/-4.9  150 -4.8/-4.6  250 -4.7/-4.2
+classical 10+0    match -23.9/-28.6  double -21.9/-21.9  150 -19.0/-18.3  250 -19.0/-16.7
+classical 60+0    match -14.0/-16.7  double -2.4/-2.4  150 17.9/17.3  250 17.9/15.8
+nnue      5+0.05  match -0.4/-9.6  double -0.3/-4.9  150 0.1/1.1  250 0.1/0.6
+nnue      10+0.1  match -0.1/-2.2  double 0.1/0.9  150 0.2/2.5  250 0.3/2.0
+nnue      60+0.6  match -0.0/-0.3  double 0.0/0.1  150 0.0/0.2  250 0.0/0.2
+nnue      10+0    match 20.7/555.8  double 82.2/1191.9  150 110.5/1230.4  250 110.5/703.8
+nnue      60+0    match 28.7/769.7  double 120.0/1739.6  150 295.6/3292.9  250 295.6/1883.5
+classical 5+0.05 profiles: main -10.6/-12.7, iso -9.6/-17.2, pooled -7.1/-8.6, alpha low -10.6/-12.7, alpha high -7.9/-13.8, early low late high -20.6/-24.3, early high late low -4.2/-4.0, node speed halved -11.0/-12.7, node speed doubled -10.3/-12.7, reference wdl -10.8/-13.6
+nnue      5+0.05 profiles: main -0.4/-9.6, iso -28.2/-18.8, pooled -0.4/-10.4, alpha low -10.5/-13.9, alpha high -0.0/-7.4, early low late high -1.5/-29.4, early high late low 0.8/11.7, node speed halved -0.7/-9.6, node speed doubled -0.2/-9.6, reference wdl -0.1/-10.7
+worst of all cases: -40.3 at classical 60+0 iso match
+reserve (first losing move of the rule, of the present rule): {'5+0.05': [None, None], '10+0.1': [None, None], '60+0.6': [None, None], '10+0': [47, 47], '60+0': [76, 58]}
+loss probability in the model [rule, present]: {'5+0.05': [0.0, 0.0], '10+0.1': [0.0, 0.0], '60+0.6': [0.0, 0.0], '10+0': [3.824350073624241, 5.699971867053511], '60+0': [1.0036405546898963, 3.5654587018695114]} within 250 moves {'5+0.05': [0.0, 0.0], '10+0.1': [0.0, 0.0], '60+0.6': [0.0, 0.0], '10+0': [142.50887377906335, 158.85557648284978], '60+0': [96.81924346876427, 139.73384537803793]}
+moves a game with under 100 ms [rule, present]: {'5+0.05': [0.0, 0.0], '10+0.1': [0.0, 0.0], '60+0.6': [0.0, 0.0], '10+0': [7.177, 10.649], '60+0': [2.312, 6.721]}
+
+== R1 three quarters D=32 on half B (raw/equivalent Elo)
+classical 5+0.05  match -18.6/-22.2  double -22.2/-22.1  150 -21.0/-20.3  250 -20.9/-18.4
+classical 10+0.1  match -14.2/-17.0  double -16.3/-16.3  150 -16.0/-15.5  250 -16.0/-14.1
+classical 60+0.6  match -10.2/-12.1  double -10.7/-10.7  150 -10.5/-10.1  250 -10.9/-9.6
+classical 10+0    match -23.9/-28.6  double -21.9/-21.9  150 -19.0/-18.3  250 -19.0/-16.7
+classical 60+0    match -14.0/-16.7  double -2.4/-2.4  150 17.9/17.3  250 17.9/15.8
+nnue      5+0.05  match -0.7/-20.1  double -0.6/-9.0  150 0.3/3.2  250 0.4/2.3
+nnue      10+0.1  match -0.3/-7.4  double -0.2/-2.6  150 -0.0/-0.3  250 0.0/0.1
+nnue      60+0.6  match -0.0/-1.0  double -0.0/-0.5  150 -0.0/-0.4  250 -0.1/-0.6
+nnue      10+0    match 20.7/555.8  double 82.2/1191.9  150 110.5/1230.4  250 110.5/703.8
+nnue      60+0    match 28.7/769.7  double 120.0/1739.6  150 295.6/3292.9  250 295.6/1883.5
+classical 5+0.05 profiles: main -18.6/-22.2, iso -13.9/-24.9, pooled -12.6/-15.3, alpha low -18.6/-22.2, alpha high -13.8/-24.0, early low late high -27.3/-32.2, early high late low -14.8/-14.2, node speed halved -19.2/-22.2, node speed doubled -18.0/-22.2, reference wdl -18.1/-22.8
+nnue      5+0.05 profiles: main -0.7/-20.1, iso -37.0/-24.6, pooled -0.8/-20.4, alpha low -16.3/-21.7, alpha high -0.1/-20.7, early low late high -1.9/-36.5, early high late low -0.1/-2.0, node speed halved -1.5/-20.1, node speed doubled -0.4/-20.1, reference wdl -0.3/-22.0
+worst of all cases: -40.3 at classical 60+0 iso match
+reserve (first losing move of the rule, of the present rule): {'5+0.05': [None, None], '10+0.1': [None, None], '60+0.6': [None, None], '10+0': [47, 47], '60+0': [76, 58]}
+loss probability in the model [rule, present]: {'5+0.05': [0.0, 0.0], '10+0.1': [0.0, 0.0], '60+0.6': [0.0, 0.0], '10+0': [3.824350073624241, 5.699971867053511], '60+0': [1.0036405546898963, 3.5654587018695114]} within 250 moves {'5+0.05': [0.0, 0.0], '10+0.1': [0.0, 0.0], '60+0.6': [0.0, 0.0], '10+0': [142.50887377906335, 158.85557648284978], '60+0': [96.81924346876427, 139.73384537803793]}
+moves a game with under 100 ms [rule, present]: {'5+0.05': [0.0, 0.0], '10+0.1': [0.0, 0.0], '60+0.6': [0.0, 0.0], '10+0': [7.177, 10.649], '60+0': [2.312, 6.721]}
+
+== R2 stockfish form c=1.4 on half B (raw/equivalent Elo)
+classical 5+0.05  match 11.3/13.4  double 7.9/7.9  150 7.4/7.2  250 7.4/6.5
+classical 10+0.1  match 6.5/7.7  double -2.3/-2.3  150 -2.9/-2.8  250 -2.8/-2.5
+classical 60+0.6  match -4.4/-5.2  double -13.2/-13.2  150 -13.5/-13.0  250 -13.4/-11.8
+classical 10+0    match -16.6/-19.8  double -15.7/-15.7  150 -13.5/-13.0  250 -13.5/-11.9
+classical 60+0    match -7.0/-8.4  double -7.8/-7.8  150 -1.0/-0.9  250 -1.0/-0.8
+nnue      5+0.05  match 0.4/11.8  double -0.2/-3.4  150 -0.5/-5.5  250 -0.5/-3.2
+nnue      10+0.1  match -0.1/-2.9  double -0.5/-7.6  150 -0.6/-6.3  250 -0.5/-3.4
+nnue      60+0.6  match -0.1/-2.7  double -0.2/-2.4  150 -0.2/-1.8  250 -0.1/-0.9
+nnue      10+0    match 17.9/480.2  double 69.9/1013.6  150 92.0/1024.6  250 92.0/586.1
+nnue      60+0    match 15.8/423.9  double 65.5/949.6  150 130.0/1448.0  250 130.0/828.2
+classical 5+0.05 profiles: main 11.3/13.4, iso 0.6/1.1, pooled 3.0/3.6, alpha low 11.3/13.4, alpha high 8.2/14.3, early low late high -3.2/-3.7, early high late low 25.8/24.7, node speed halved 11.7/13.4, node speed doubled 10.9/13.4, reference wdl 9.3/11.7
+nnue      5+0.05 profiles: main 0.4/11.8, iso -1.1/-0.7, pooled 0.3/6.8, alpha low 3.7/5.0, alpha high 0.0/18.4, early low late high -1.0/-19.7, early high late low 3.3/46.9, node speed halved 0.9/11.8, node speed doubled 0.2/11.8, reference wdl 0.1/11.2
+worst of all cases: -36.4 at classical 60+0.6 early low late high match
+reserve (first losing move of the rule, of the present rule): {'5+0.05': [None, None], '10+0.1': [None, None], '60+0.6': [None, None], '10+0': [47, 47], '60+0': [65, 58]}
+loss probability in the model [rule, present]: {'5+0.05': [0.0, 0.0], '10+0.1': [0.0, 0.0], '60+0.6': [0.0, 0.0], '10+0': [4.092263118212907, 5.699971867053511], '60+0': [2.1726653045791666, 3.5654587018695114]} within 250 moves {'5+0.05': [0.0, 0.0], '10+0.1': [0.0, 0.0], '60+0.6': [0.0, 0.0], '10+0': [145.2324590531782, 158.85557648284978], '60+0': [120.7397602978084, 139.73384537803793]}
+moves a game with under 100 ms [rule, present]: {'5+0.05': [0.0, 0.0], '10+0.1': [0.0, 0.0], '60+0.6': [0.0, 0.0], '10+0': [7.653, 10.649], '60+0': [4.259, 6.721]}
+
+== R3 present form M=50,lo=15 on half B (raw/equivalent Elo)
+classical 5+0.05  match 0.0/0.0  double 0.0/0.0  150 0.0/0.0  250 0.0/0.0
+classical 10+0.1  match 0.0/0.0  double 0.0/0.0  150 0.0/0.0  250 0.0/0.0
+classical 60+0.6  match 0.0/0.0  double 0.0/0.0  150 0.0/0.0  250 0.0/0.0
+classical 10+0    match 0.0/0.0  double 0.0/0.0  150 0.0/0.0  250 0.0/0.0
+classical 60+0    match 0.0/0.0  double 0.0/0.0  150 0.0/0.0  250 0.0/0.0
+nnue      5+0.05  match 0.0/0.0  double 0.0/0.0  150 0.0/0.0  250 0.0/0.0
+nnue      10+0.1  match 0.0/0.0  double 0.0/0.0  150 0.0/0.0  250 0.0/0.0
+nnue      60+0.6  match 0.0/0.0  double 0.0/0.0  150 0.0/0.0  250 0.0/0.0
+nnue      10+0    match 0.0/0.0  double 0.0/0.0  150 0.0/0.0  250 0.0/0.0
+nnue      60+0    match 0.0/0.0  double 0.0/0.0  150 0.0/0.0  250 0.0/0.0
+classical 5+0.05 profiles: main 0.0/0.0, iso 0.0/0.0, pooled 0.0/0.0, alpha low 0.0/0.0, alpha high 0.0/0.0, early low late high 0.0/0.0, early high late low 0.0/0.0, node speed halved 0.0/0.0, node speed doubled 0.0/0.0, reference wdl 0.0/0.0
+nnue      5+0.05 profiles: main 0.0/0.0, iso 0.0/0.0, pooled 0.0/0.0, alpha low 0.0/0.0, alpha high 0.0/0.0, early low late high 0.0/0.0, early high late low 0.0/0.0, node speed halved 0.0/0.0, node speed doubled 0.0/0.0, reference wdl 0.0/0.0
+worst of all cases: 0.0 at classical 5+0.05 main match
+reserve (first losing move of the rule, of the present rule): {'5+0.05': [None, None], '10+0.1': [None, None], '60+0.6': [None, None], '10+0': [47, 47], '60+0': [58, 58]}
+loss probability in the model [rule, present]: {'5+0.05': [0.0, 0.0], '10+0.1': [0.0, 0.0], '60+0.6': [0.0, 0.0], '10+0': [5.699971867053511, 5.699971867053511], '60+0': [3.5654587018695114, 3.5654587018695114]} within 250 moves {'5+0.05': [0.0, 0.0], '10+0.1': [0.0, 0.0], '60+0.6': [0.0, 0.0], '10+0': [158.85557648284978, 158.85557648284978], '60+0': [139.73384537803793, 139.73384537803793]}
+moves a game with under 100 ms [rule, present]: {'5+0.05': [0.0, 0.0], '10+0.1': [0.0, 0.0], '60+0.6': [0.0, 0.0], '10+0': [10.649, 10.649], '60+0': [6.721, 6.721]}
+
+== expected time of a move (ms) and mean clock (ms) by move, half B
+5+0.05 move        0       5      10      20      30      40      50      60      80     100     150
+P0                           t      168     150     136     140     147     115      77      66      64      52      50
+                             r     5000    4447    3977    3094    2169    1249     797     595     292     141     129
+R1 full increment|D=32       t      225     192     167     126     101      85      74      67      66      64      50
+                             r     5000    4194    3537    2555    1918    1487    1190     990     676     374     129
+R1 three quarters|D=32       t      209     179     156     119      96      82      71      66      66      66      53
+                             r     5000    4271    3676    2788    2213    1821    1551    1367    1056     749     161
+R2 stockfish form|c=1.4      t      183     207     201     160     122      94      75      53      50      50      50
+                             r     5000    4263    3486    2144    1223     641     286     137     129     128     128
+R3 present form|M=50,lo=15   t      168     150     136     140     147     115      77      66      64      52      50
+                             r     5000    4447    3977    3094    2169    1249     797     595     292     141     129
+BESTA nnue                   t      145     150     255     227      67      60      50      49      50      50      50
+                             r     5000    4508    4007    1988     271     157     125     125     127     127     127
+10+0.1 move        0       5      10      20      30      40      50      60      80     100     150
+P0                           t      376     335     302     295     293     223     149     118     103     101     100
+                             r    10000    8705    7603    5604    3673    1918    1073     735     564     535     529
+R1 full increment|D=32       t      487     417     361     270     215     177     151     131     114     106     101
+                             r    10000    8209    6748    4565    3137    2175    1529    1103     670     485     372
+R1 three quarters|D=32       t      456     390     339     256     205     171     147     129     112     105     101
+                             r    10000    8356    7015    5012    3702    2819    2227    1836    1441    1269    1151
+R2 stockfish form|c=1.4      t      419     473     455     354     257     113     100      98     100     100     100
+                             r    10000    8240    6403    3273    1173     310     272     272     277     277     277
+R3 present form|M=50,lo=15   t      376     335     302     295     293     223     149     118     103     101     100
+                             r    10000    8705    7603    5604    3673    1918    1073     735     564     535     529
+BESTA nnue                   t      293     293     498     463     128     144     100      98     100     100     100
+                             r    10000    9037    8074    4075     545     398     229     228     231     231     231
+60+0.6 move        0       5      10      20      30      40      50      60      80     100     150
+P0                           t     2451    2175    1952    1843    1746    1302     873     644     601     601     601
+                             r    60000   51313   43926   30800   18832    8733    3918    2332    2094    2091    2091
+R1 full increment|D=32       t     3126    2658    2295    1708    1347    1110     929     708     620     601     598
+                             r    60000   48353   38853   24666   15374    9120    4864    2509    1548    1346    1322
+R1 three quarters|D=32       t     2930    2502    2166    1624    1290    1072     912     804     683     620     601
+                             r    60000   49238   40459   27347   18763   12983    9035    6430    3626    2656    2430
+R2 stockfish form|c=1.4      t     2827    3202    3052    2303     815     610     602     591     601     601     601
+                             r    60000   47697   34924   13540    2662    1972    1943    1942    1981    1981    1981
+R3 present form|M=50,lo=15   t     2451    2175    1952    1843    1746    1302     873     644     601     601     601
+                             r    60000   51313   43926   30800   18832    8733    3918    2332    2094    2091    2091
+BESTA nnue                   t     1788    1788    3104    2766     856     799     601     590     598     598     599
+                             r    60000   54064   48127   23904    2985    2047    1267    1258    1276    1276    1277
+10+0 move        0       5      10      20      30      40      50      60      80     100     150
+P0                           t      280     238     204     197     192     120      65      65       1       1       1
+                             r    10000    8685    7567    5549    3606    1863    1008     357      15       1       0
+R1 full increment|D=32       t      360     294     241     159     105      72      65      66      40       1       1
+                             r    10000    8337    6981    4960    3632    2742    2076    1426     155      11       0
+R1 three quarters|D=32       t      360     294     241     159     105      72      65      66      40       1       1
+                             r    10000    8337    6981    4960    3632    2742    2076    1426     155      11       0
+R2 stockfish form|c=1.4      t      266     287     264     181     111      67      65      66      16       1       1
+                             r    10000    8594    7199    4918    3437    2552    1898    1247      63       8       0
+R3 present form|M=50,lo=15   t      280     238     204     197     192     120      65      65       1       1       1
+                             r    10000    8685    7567    5549    3606    1863    1008     357      15       1       0
+60+0 move        0       5      10      20      30      40      50      60      80     100     150
+P0                           t     1877    1596    1367    1256    1143     687     277     110      60       1       1
+                             r    60000   51194   43708   30471   18427    8396    3670    1765     303      14       0
+R1 full increment|D=32       t     2352    1922    1579    1038     696     467     309     202      89      66       1
+                             r    60000   49122   40249   27030   18330   12505    8598    6018    3223    1797       6
+R1 three quarters|D=32       t     2352    1922    1579    1038     696     467     309     202      89      66       1
+                             r    60000   49122   40249   27030   18330   12505    8598    6018    3223    1797       6
+R2 stockfish form|c=1.4      t     1885    2054    1875    1263     761     422     216     103      66      52       1
+                             r    60000   49967   40014   23921   13708    7786    4597    2998    1541     249       0
+R3 present form|M=50,lo=15   t     1877    1596    1367    1256    1143     687     277     110      60       1       1
+                             r    60000   51194   43708   30471   18427    8396    3670    1765     303      14       0

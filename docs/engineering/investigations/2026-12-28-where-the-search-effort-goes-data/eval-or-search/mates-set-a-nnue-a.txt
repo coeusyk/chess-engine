@@ -1,0 +1,35 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue n16 30000: solved within length 435, any mate 438, of 1000, mean depth 3.84
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue base 30000: solved within length 432, any mate 435, of 1000, mean depth 3.86
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue off-lmr 30000: solved within length 429, any mate 432, of 1000, mean depth 3.72
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue off-static4 30000: solved within length 443, any mate 448, of 1000, mean depth 3.54
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue off-static4 240000: solved within length 632, any mate 642, of 1000, mean depth 4.19
+done nnue off-static4 seconds 182
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue base 240000: solved within length 604, any mate 614, of 1000, mean depth 4.46
+done nnue base seconds 183
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue n16 240000: solved within length 610, any mate 620, of 1000, mean depth 4.45
+done nnue n16 seconds 183
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue off-lmr 240000: solved within length 580, any mate 583, of 1000, mean depth 4.21
+done nnue off-lmr seconds 193
+nnue n64 30000: solved within length 428, any mate 432, of 1000, mean depth 3.84
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue blend 30000: solved within length 429, any mate 433, of 1000, mean depth 3.86
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue n32 30000: solved within length 431, any mate 434, of 1000, mean depth 3.86
+WARNING: Using incubator modules: jdk.incubator.vector
+nnue n64 240000: solved within length 602, any mate 612, of 1000, mean depth 4.45
+done nnue n64 seconds 136
+nnue n32 240000: solved within length 602, any mate 611, of 1000, mean depth 4.45
+done nnue n32 seconds 148
+nnue blend 240000: solved within length 606, any mate 616, of 1000, mean depth 4.44
+done nnue blend seconds 159

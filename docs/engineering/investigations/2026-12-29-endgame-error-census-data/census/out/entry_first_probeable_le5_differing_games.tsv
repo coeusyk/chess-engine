@@ -1,0 +1,405 @@
+game	set	entry_sig	exact_at_entry_white	exact_final_white	result_white	reason	category	entry_fen
+2026-12-15-segmented-sprt-drill-data/run/segments/0003-attempt-1/match#56	segmented-drill	KRvKB	0	-1	-1	Black wins by adjudication	thrown by play	8/8/8/1r6/8/4kBK1/8/8 w - - 0 58
+2026-12-15-segmented-sprt-drill-data/run/segments/0004-attempt-1/match#8	segmented-drill	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/2K5/5k2/R1P3r1/8/8/8 b - - 0 47
+2026-12-15-segmented-sprt-drill-data/run/segments/0004-attempt-1/match#34	segmented-drill	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/1r6/4k3/6R1/6K1/6P1/8/8 b - - 0 65
+2026-12-08-pv-node-tt-sprt-data/match#142	pv-node-tt-sprt	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	4r3/P7/1K4k1/8/8/8/7R/8 b - - 0 70
+2026-12-08-pv-node-tt-sprt-data/match#149	pv-node-tt-sprt	KPvKP	0	1	1	White wins by adjudication	thrown by play	8/8/4k3/1K6/p7/8/1P6/8 b - - 0 48
+2026-12-08-pv-node-tt-sprt-data/match#180	pv-node-tt-sprt	KRNvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/8/6K1/8/2k5/R4n2/5r2 w - - 0 88
+2026-12-08-pv-node-tt-sprt-data/match#259	pv-node-tt-sprt	KRNvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/4k1K1/1r6/7n/8/5R2 w - - 0 96
+2026-12-08-pv-node-tt-sprt-data/match#419	pv-node-tt-sprt	KRNvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/8/4N3/5K2/r7/1k6/R7 b - - 0 110
+2026-12-08-pv-node-tt-sprt-data/match#460	pv-node-tt-sprt	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	8/4k3/R7/2PK4/6r1/8/8/8 w - - 0 48
+2026-12-08-pv-node-tt-sprt-data/match#481	pv-node-tt-sprt	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	2k5/8/4K3/4B3/R7/8/2r5/8 b - - 0 82
+2026-12-08-pv-node-tt-sprt-data/match#489	pv-node-tt-sprt	KRPvKR	1	0	0	Draw by adjudication	thrown by play	8/8/8/2R5/2P2k2/3K4/5r2/8 b - - 0 44
+2026-12-08-pv-node-tt-sprt-data/match#503	pv-node-tt-sprt	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/5R2/4p3/4k3/2r5/4K3/8/8 b - - 0 69
+2026-12-08-pv-node-tt-sprt-data/match#509	pv-node-tt-sprt	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/2k3r1/8/7R/p3K3/8/8 w - - 0 66
+2026-12-08-pv-node-tt-sprt-data/match#560	pv-node-tt-sprt	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/6k1/6p1/1R6/7r/3K4/8/8 b - - 0 70
+2026-12-08-pv-node-tt-sprt-data/match#571	pv-node-tt-sprt	KBBvKB	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/B1k5/4B3/6Kb/8/8/8/8 b - - 0 54
+2026-12-08-pv-node-tt-sprt-data/match#617	pv-node-tt-sprt	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/3r4/8/8/8/3B2k1/3K4/R7 b - - 0 70
+2026-12-08-pv-node-tt-sprt-data/match#704	pv-node-tt-sprt	KPvKP	0	-1	-1	Black wins by adjudication	thrown by play	8/8/6p1/4k3/7P/3K4/8/8 b - - 0 107
+2026-12-08-pv-node-tt-sprt-data/match#776	pv-node-tt-sprt	KRPvKR	-1	0	0	Draw by adjudication	thrown by play	8/8/3K1R2/4r2p/3k4/8/8/8 b - - 0 89
+2026-12-08-pv-node-tt-sprt-data/match#826	pv-node-tt-sprt	KBNvKR	0	1	1	White wins by adjudication	thrown by play	8/4k3/n7/8/3K4/8/6b1/6R1 w - - 0 67
+2026-12-08-pv-node-tt-sprt-data/match#835	pv-node-tt-sprt	KQPvKQ	-1	0	0	Draw by 3-fold repetition	thrown by play	8/6pk/8/8/8/7q/6Q1/6K1 b - - 0 60
+2026-12-08-pv-node-tt-sprt-data/match#964	pv-node-tt-sprt	KNPvKN	-1	0	0	Draw by 3-fold repetition	thrown by play	8/8/4pk2/8/7n/5N2/4K3/8 b - - 0 52
+2026-12-08-pv-node-tt-sprt-data/match#1110	pv-node-tt-sprt	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/R5p1/6k1/6r1/8/8/3K4/8 w - - 0 65
+2026-12-08-spsa-defect-confirmation-data/confirm/match#1	spsa-defect-confirm	KPvKP	0	1	1	White wins by adjudication	thrown by play	8/3k4/8/6K1/4p3/4P3/8/8 w - - 0 82
+2026-12-08-spsa-defect-confirmation-data/confirm/match#94	spsa-defect-confirm	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/3k4/8/5R2/8/2KPr3/8/8 b - - 0 80
+2026-12-08-spsa-null-match-data/null/match#290	spsa-null	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/4k3/5rP1/6R1/7K/8/8 b - - 0 62
+2026-12-08-spsa-null-match-data/null/match#374	spsa-null	KRPvKR	1	0	0	Draw by adjudication	thrown by play	4k3/8/3R1K2/5P2/8/8/8/2r5 b - - 0 62
+2026-12-08-spsa-null-match-data/null/match#417	spsa-null	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/6p1/6k1/6r1/5K2/R7/8 w - - 0 58
+2026-12-08-spsa-null-match-data/null/match#540	spsa-null	KRPvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/r7/7K/8/7P/8/Rk6/8 b - - 0 53
+2026-12-08-spsa-null-match-data/null/match#591	spsa-null	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/6k1/8/4R3/7r/5P2/6K1/8 b - - 0 48
+2026-12-08-spsa-null-match-data/null/match#703	spsa-null	KRPvKR	-1	0	0	Draw by 3-fold repetition	thrown by play	R7/5k2/8/8/2K4p/8/8/7r b - - 0 72
+2026-12-09-cumulative-release-sprt-v070-data/match#7	cumulative-sprt-v070	KRPvKR	0	1	1	White wins by adjudication	thrown by play	3k4/5R2/4K3/4P3/5r2/8/8/8 b - - 0 73
+2026-12-09-cumulative-release-sprt-v070-data/match#46	cumulative-sprt-v070	KBPvK	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/7p/7k/8/5b2/8/6K1/8 w - - 0 63
+2026-12-09-cumulative-release-sprt-v070-data/match#278	cumulative-sprt-v070	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/2r5/6k1/R4p2/8/6K1/8/8 w - - 0 88
+2026-12-09-cumulative-release-sprt-v070-data/match#306	cumulative-sprt-v070	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/6k1/6p1/R7/7r/8/6K1/8 w - - 0 66
+2026-12-09-cumulative-release-sprt-v070-data/match#352	cumulative-sprt-v070	KBPvK	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	1K6/3B4/8/8/8/6kP/8/8 b - - 0 85
+2026-12-09-spsa-end-match-data/end/match#248	spsa-end	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/5k2/7R/1r6/6K1/5P2/8/8 b - - 0 41
+2026-12-09-spsa-end-match-data/end/match#265	spsa-end	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/5rk1/8/3R4/3P2K1/8/8 b - - 0 53
+2026-12-09-spsa-end-match-data/end/match#279	spsa-end	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/6k1/8/6K1/2B4R/8/2r5/8 b - - 0 71
+2026-12-09-spsa-end-match-data/end/match#335	spsa-end	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/2K5/8/3B4/5r2/1R6/2k5/8 b - - 0 73
+2026-12-09-spsa-recovery-loop-data/iter-0001-attempt-1/match#2	spsa-recovery-loop	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/4K2k/8/6RB/8/8/7r b - - 0 54
+2026-12-09-spsa-recovery-loop-data/iter-0002-attempt-1/match#49	spsa-recovery-loop	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	6R1/5p2/7k/7r/8/6K1/8/8 w - - 0 116
+2026-12-09-spsa-recovery-loop-data/iter-0002-attempt-1/match#61	spsa-recovery-loop	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	R7/8/3bk1r1/8/8/8/8/3K4 w - - 0 72
+2026-12-09-spsa-recovery-loop-data/iter-0005-attempt-1/match#1	spsa-recovery-loop	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	8/8/5R2/8/1k2P3/6K1/3r4/8 b - - 0 51
+2026-12-09-spsa-recovery-loop-data/iter-0005-attempt-1/match#6	spsa-recovery-loop	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/3R4/5k2/8/4b3/r7/4K3 w - - 0 40
+2026-12-09-spsa-recovery-loop-data/iter-0006-attempt-1/match#29	spsa-recovery-loop	KQPvKQ	0	-1	-1	Black wins by adjudication	thrown by play	1K6/8/8/1p1Q4/5k2/8/8/1q6 b - - 0 62
+2026-12-09-spsa-recovery-loop-data/iter-0007-attempt-1/match#3	spsa-recovery-loop	KRvKN	0	-1	-1	Black wins by adjudication	thrown by play	8/8/8/1k6/8/4r3/5N2/4K3 w - - 0 62
+2026-12-09-spsa-recovery-loop-data/iter-0007-attempt-1/match#59	spsa-recovery-loop	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/4KB2/6R1/6k1/r7/8 b - - 0 78
+2026-12-09-spsa-recovery-loop-data/iter-0008-attempt-1/match#6	spsa-recovery-loop	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	3k4/7R/2r3P1/7K/8/8/8/8 b - - 0 77
+2026-12-09-spsa-recovery-loop-data/iter-0008-attempt-1/match#23	spsa-recovery-loop	KRNvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	7k/8/8/6R1/5n1r/8/8/6K1 w - - 0 66
+2026-12-09-spsa-recovery-loop-data/iter-0009-attempt-1/match#11	spsa-recovery-loop	KRvKB	0	-1	-1	Black wins by adjudication	thrown by play	8/8/8/8/6k1/1r4B1/6K1/8 w - - 0 60
+2026-12-09-spsa-recovery-loop-data/iter-0009-attempt-1/match#36	spsa-recovery-loop	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/7r/4k3/5R2/4B3/4K3/8 w - - 0 101
+2026-12-09-spsa-recovery-loop-data/iter-0012-attempt-1/match#14	spsa-recovery-loop	KRPvKR	-1	0	0	Draw by adjudication	thrown by play	8/8/3K4/1r3pk1/8/8/8/5R2 w - - 0 101
+2026-12-09-spsa-recovery-loop-data/iter-0013-attempt-1/match#48	spsa-recovery-loop	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	4rk2/8/3R2K1/6B1/8/8/8/8 b - - 0 97
+2026-12-09-spsa-recovery-loop-data/iter-0013-attempt-1/match#63	spsa-recovery-loop	KRPvKR	0	1	1	White wins by adjudication	thrown by play	6k1/4R3/8/6P1/6K1/2r5/8/8 w - - 0 60
+2026-12-09-spsa-recovery-loop-data/iter-0014-attempt-1/match#35	spsa-recovery-loop	KRNvKR	0	-1	-1	Black mates	thrown by play	8/5R2/4n3/3r4/8/4K3/6k1/8 b - - 0 79
+2026-12-09-spsa-recovery-loop-data/iter-0016-attempt-1/match#38	spsa-recovery-loop	KRPvKR	0	1	1	White wins by adjudication	thrown by play	5r2/3k4/6R1/8/6K1/6P1/8/8 b - - 0 99
+2026-12-09-spsa-recovery-loop-data/iter-0019-attempt-1/match#14	spsa-recovery-loop	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	5r2/8/8/5B2/5K2/7R/5k2/8 b - - 0 81
+2026-12-09-spsa-recovery-loop-data/iter-0019-attempt-1/match#30	spsa-recovery-loop	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	5k2/8/4R3/2r2p2/8/8/3K4/8 b - - 0 60
+2026-12-09-spsa-recovery-loop-data/iter-0019-attempt-1/match#54	spsa-recovery-loop	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/2R5/8/8/r4kP1/7K/8/8 b - - 0 47
+2026-12-09-spsa-recovery-loop-data/iter-0019-attempt-1/match#63	spsa-recovery-loop	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/5R2/2r5/4k3/5b2/8/4K3/8 w - - 0 60
+2026-12-09-spsa-recovery-loop-data/iter-0022-attempt-1/match#39	spsa-recovery-loop	KRPvKR	1	0	0	Draw by adjudication	thrown by play	8/8/7k/2R5/2P2K2/8/2r5/8 w - - 0 88
+2026-12-09-spsa-recovery-loop-data/iter-0023-attempt-1/match#37	spsa-recovery-loop	KRvKN	0	1	1	White wins by adjudication	thrown by play	7R/8/7n/6k1/8/8/7K/8 b - - 0 88
+2026-12-09-spsa-recovery-loop-data/iter-0023-attempt-1/match#64	spsa-recovery-loop	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/1k6/8/8/2K4R/2P5/8/1r6 b - - 0 68
+2026-12-09-spsa-recovery-loop-data/iter-0025-attempt-1/match#21	spsa-recovery-loop	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/6b1/6k1/r7/1R4K1/8/8/8 w - - 0 69
+2026-12-09-spsa-recovery-loop-data/iter-0026-attempt-1/match#64	spsa-recovery-loop	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/r7/6k1/p7/R5K1/8/8/8 w - - 0 51
+2026-12-09-spsa-recovery-loop-data/iter-0029-attempt-1/match#60	spsa-recovery-loop	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/4k3/6RK/8/6P1/8/4r3 b - - 0 70
+2026-12-09-spsa-recovery-loop-data/iter-0030-attempt-1/match#9	spsa-recovery-loop	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	r7/5R2/8/3k2K1/8/8/1B6/8 b - - 0 87
+2026-12-10-spsa-480-production-data/iter-0001-attempt-1/match#19	spsa-480	KQPvKQ	1	0	0	Draw by insufficient mating material	thrown by play	6Q1/4K3/8/k7/8/5P2/8/7q w - - 0 60
+2026-12-10-spsa-480-production-data/iter-0001-attempt-1/match#42	spsa-480	KQPvKQ	-1	0	0	Draw by 3-fold repetition	thrown by play	8/2k5/1p1q4/7Q/8/8/5K2/8 b - - 0 84
+2026-12-10-spsa-480-production-data/iter-0001-attempt-1/match#57	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	6k1/8/8/3r4/P7/7R/8/7K b - - 0 53
+2026-12-10-spsa-480-production-data/iter-0002-attempt-1/match#16	spsa-480	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	1R6/7k/8/1P3K2/1r6/8/8/8 b - - 0 78
+2026-12-10-spsa-480-production-data/iter-0002-attempt-1/match#39	spsa-480	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/6k1/8/8/8/7R/2r1bK2/8 w - - 0 83
+2026-12-10-spsa-480-production-data/iter-0003-attempt-1/match#28	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/7k/7R/6P1/5K2/8/r7 b - - 0 78
+2026-12-10-spsa-480-production-data/iter-0004-attempt-1/match#51	spsa-480	KQPvKQ	0	-1	-1	Black wins by adjudication	thrown by play	1Q6/7p/8/8/2K3k1/8/8/7q b - - 0 64
+2026-12-10-spsa-480-production-data/iter-0005-attempt-1/match#48	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	6k1/3R4/8/5P1r/6K1/8/8/8 b - - 0 79
+2026-12-10-spsa-480-production-data/iter-0007-attempt-1/match#48	spsa-480	KNPvKR	1	0	0	Draw by fifty moves rule	thrown by play	4k3/7R/5K2/7p/8/8/6n1/8 w - - 7 64
+2026-12-10-spsa-480-production-data/iter-0008-attempt-1/match#27	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	2k5/R7/8/8/3K4/3P4/8/1r6 b - - 0 79
+2026-12-10-spsa-480-production-data/iter-0008-attempt-1/match#34	spsa-480	KBNvKN	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/5k2/3b2n1/5K2/8/3N4 w - - 0 82
+2026-12-10-spsa-480-production-data/iter-0008-attempt-1/match#42	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/3R4/8/8/5rk1/1P6/4K3/8 b - - 0 73
+2026-12-10-spsa-480-production-data/iter-0009-attempt-1/match#19	spsa-480	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	7R/8/8/kp6/8/6r1/2K5/8 w - - 0 67
+2026-12-10-spsa-480-production-data/iter-0009-attempt-1/match#60	spsa-480	KPvKP	0	1	1	White wins by adjudication	thrown by play	8/8/8/1p3K2/7k/P7/8/8 b - - 0 50
+2026-12-10-spsa-480-production-data/iter-0011-attempt-1/match#50	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	1r6/R7/8/5k2/3K4/3P4/8/8 b - - 0 73
+2026-12-10-spsa-480-production-data/iter-0014-attempt-1/match#16	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/8/3k1KP1/4R3/8/2r5/8 b - - 0 79
+2026-12-10-spsa-480-production-data/iter-0014-attempt-1/match#26	spsa-480	KRvKN	1	0	0	Draw by insufficient mating material	thrown by play	8/6k1/3R4/5K2/7n/8/8/8 w - - 0 72
+2026-12-10-spsa-480-production-data/iter-0016-attempt-1/match#16	spsa-480	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	Q7/8/8/4K1P1/1k6/8/8/3q4 b - - 0 57
+2026-12-10-spsa-480-production-data/iter-0016-attempt-1/match#32	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/4K2k/5P2/8/8/6R1/7r w - - 0 100
+2026-12-10-spsa-480-production-data/iter-0017-attempt-1/match#39	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/4k2K/8/5P1r/2R5/8/8 w - - 0 69
+2026-12-10-spsa-480-production-data/iter-0017-attempt-1/match#43	spsa-480	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/2k5/8/7r/8/2B1K3/R7/8 w - - 0 63
+2026-12-10-spsa-480-production-data/iter-0018-attempt-1/match#13	spsa-480	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/8/1rp5/6k1/2R5/8/6K1 w - - 0 49
+2026-12-10-spsa-480-production-data/iter-0020-attempt-1/match#49	spsa-480	KRPvKR	-1	0	0	Draw by adjudication	thrown by play	8/4K3/6kp/5r2/7R/8/8/8 w - - 0 75
+2026-12-10-spsa-480-production-data/iter-0022-attempt-1/match#36	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	6r1/8/8/5K2/2k5/5P2/3R4/8 b - - 0 77
+2026-12-10-spsa-480-production-data/iter-0023-attempt-1/match#58	spsa-480	KRPvKR	1	0	0	Draw by adjudication	thrown by play	8/k7/6R1/8/6K1/5P2/3r4/8 b - - 0 55
+2026-12-10-spsa-480-production-data/iter-0024-attempt-1/match#62	spsa-480	KPPvK	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/5k2/8/7p/7p/8/3K4/8 w - - 0 49
+2026-12-10-spsa-480-production-data/iter-0025-attempt-1/match#52	spsa-480	KPvKP	0	-1	-1	Black wins by adjudication	thrown by play	5k2/8/6K1/p7/P7/8/8/8 b - - 0 57
+2026-12-10-spsa-480-production-data/iter-0026-attempt-1/match#7	spsa-480	KRNvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/4k3/8/1r5N/3R3K/8 b - - 0 75
+2026-12-10-spsa-480-production-data/iter-0026-attempt-1/match#24	spsa-480	KPPvK	0	1	1	White wins by adjudication	thrown by play	8/8/1Pk5/8/3P4/8/4K3/8 b - - 0 54
+2026-12-10-spsa-480-production-data/iter-0026-attempt-1/match#34	spsa-480	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	5R2/5b2/8/6k1/6r1/6K1/8/8 w - - 0 68
+2026-12-10-spsa-480-production-data/iter-0026-attempt-1/match#61	spsa-480	KRPvKR	1	0	0	Draw by adjudication	thrown by play	8/3k4/5R2/6P1/5K2/1r6/8/8 b - - 0 74
+2026-12-10-spsa-480-production-data/iter-0029-attempt-1/match#7	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/8/2R2K1k/5P2/8/8/6r1 w - - 0 101
+2026-12-10-spsa-480-production-data/iter-0029-attempt-1/match#27	spsa-480	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/R7/1r3k1K/6p1/8/8/8 b - - 0 76
+2026-12-10-spsa-480-production-data/iter-0030-attempt-1/match#51	spsa-480	KRNvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/2R3k1/8/6N1/8/1r6/6K1 b - - 0 98
+2026-12-10-spsa-480-production-data/iter-0032-attempt-1/match#25	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/3k4/8/8/r7/2R1P3/8/4K3 b - - 0 66
+2026-12-10-spsa-480-production-data/iter-0033-attempt-1/match#1	spsa-480	KRNvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/n2K3R/5k2/8/8/5r2/8 b - - 0 57
+2026-12-10-spsa-480-production-data/iter-0033-attempt-1/match#55	spsa-480	KRPvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/1rK2p2/8/1R6/4k3/8/8/8 w - - 0 66
+2026-12-10-spsa-480-production-data/iter-0034-attempt-1/match#18	spsa-480	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/6bk/2R5/6r1/8/7K/8 w - - 0 67
+2026-12-10-spsa-480-production-data/iter-0034-attempt-1/match#47	spsa-480	KRPvKR	-1	0	0	Draw by insufficient mating material	thrown by play	8/2r5/8/p3K3/1k6/8/5R2/8 b - - 0 61
+2026-12-10-spsa-480-production-data/iter-0034-attempt-1/match#56	spsa-480	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/8/4p1R1/4k3/r7/5K2/8 w - - 0 132
+2026-12-10-spsa-480-production-data/iter-0035-attempt-1/match#49	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/4k3/7R/5r2/P7/3K4/8/8 b - - 0 40
+2026-12-10-spsa-480-production-data/iter-0036-attempt-1/match#11	spsa-480	KBNvKB	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	6b1/8/8/5n2/8/5k1K/1B6/8 b - - 0 78
+2026-12-10-spsa-480-production-data/iter-0037-attempt-1/match#50	spsa-480	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/2k5/8/4KB1r/1R6/8/8/8 b - - 0 58
+2026-12-10-spsa-480-production-data/iter-0038-attempt-1/match#32	spsa-480	KPvKP	0	-1	-1	Black wins by adjudication	thrown by play	8/8/p7/8/1P4K1/4k3/8/8 b - - 0 63
+2026-12-10-spsa-480-production-data/iter-0040-attempt-1/match#58	spsa-480	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	6k1/2R4r/8/6K1/8/8/p7/8 w - - 0 65
+2026-12-10-spsa-480-production-data/iter-0042-attempt-1/match#57	spsa-480	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	2R5/8/6k1/7B/7K/8/8/r7 b - - 0 64
+2026-12-10-spsa-480-production-data/iter-0043-attempt-1/match#62	spsa-480	KQPvKQ	0	-1	-1	Black wins by adjudication	thrown by play	1Q6/5p2/5q2/5k2/8/5K2/8/8 w - - 0 54
+2026-12-10-spsa-480-production-data/iter-0045-attempt-1/match#27	spsa-480	KRvKB	0	-1	-1	Black wins by adjudication	thrown by play	8/r7/8/8/5k2/7K/4B3/8 b - - 0 58
+2026-12-10-spsa-480-production-data/iter-0047-attempt-1/match#19	spsa-480	KQPvKQ	1	0	0	Draw by insufficient mating material	thrown by play	1Q6/8/8/2Pk4/8/K7/8/5q2 w - - 0 76
+2026-12-10-spsa-480-production-data/iter-0047-attempt-1/match#51	spsa-480	KRNvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/6k1/8/8/r2NK2R/8/8/8 b - - 0 72
+2026-12-10-spsa-480-production-data/iter-0048-attempt-1/match#9	spsa-480	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/4k3/1K6/1B5R/8/1r6/8 b - - 0 68
+2026-12-10-spsa-480-production-data/iter-0048-attempt-1/match#18	spsa-480	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	4k3/8/3B2R1/8/8/5K2/8/7r b - - 0 128
+2026-12-10-spsa-480-production-data/iter-0049-attempt-1/match#17	spsa-480	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	8/8/3k4/5Q1K/3q3P/8/8/8 b - - 0 74
+2026-12-10-spsa-480-production-data/iter-0049-attempt-1/match#47	spsa-480	KPvKP	1	0	0	Draw by insufficient mating material	thrown by play	8/8/8/p7/k2K4/3P4/8/8 w - - 0 94
+2026-12-10-spsa-480-production-data/iter-0049-attempt-1/match#56	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	r7/8/3k4/8/1R6/PK6/8/8 b - - 0 74
+2026-12-10-spsa-480-production-data/iter-0049-attempt-1/match#57	spsa-480	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/6R1/3pk3/8/2r5/4K3/8 w - - 0 49
+2026-12-10-spsa-480-production-data/iter-0051-attempt-1/match#14	spsa-480	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	4k3/8/8/8/8/5K1R/r4B2/8 b - - 0 72
+2026-12-10-spsa-480-production-data/iter-0053-attempt-1/match#9	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/8/3k4/6R1/1r4P1/5K2/8 b - - 0 54
+2026-12-10-spsa-480-production-data/iter-0053-attempt-1/match#50	spsa-480	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	3R4/8/4k3/8/4rBK1/8/8/8 b - - 0 64
+2026-12-10-spsa-480-production-data/iter-0057-attempt-1/match#18	spsa-480	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/5pk1/7r/8/8/5R1K/8 w - - 0 49
+2026-12-10-spsa-480-production-data/iter-0057-attempt-1/match#40	spsa-480	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/6k1/4R1B1/4K3/8/8/r7 b - - 0 52
+2026-12-10-spsa-480-production-data/iter-0058-attempt-1/match#39	spsa-480	KRBvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/7R/4k3/2K1b3/5r2/8/8/8 w - - 0 51
+2026-12-10-spsa-480-production-data/iter-0059-attempt-1/match#6	spsa-480	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	5r2/R7/7k/8/8/4K2b/8/8 w - - 0 56
+2026-12-10-spsa-480-production-data/iter-0059-attempt-1/match#21	spsa-480	KRPvKR	1	0	0	Draw by adjudication	thrown by play	8/8/8/6P1/3k4/5K2/R7/7r b - - 0 64
+2026-12-10-spsa-480-production-data/iter-0059-attempt-1/match#62	spsa-480	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	1R6/8/8/3r1kp1/8/8/5K2/8 w - - 0 86
+2026-12-10-spsa-480-production-data/iter-0060-attempt-1/match#11	spsa-480	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	2r5/6R1/k7/6B1/8/8/3K4/8 b - - 0 86
+2026-12-10-spsa-480-production-data/iter-0062-attempt-1/match#29	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	1r6/3k4/R7/8/4PK2/8/8/8 b - - 0 66
+2026-12-10-spsa-480-production-data/iter-0064-attempt-1/match#28	spsa-480	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/3k3R/4p3/1r6/5K2/8/8 b - - 0 123
+2026-12-10-spsa-480-production-data/iter-0067-attempt-1/match#11	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	4k3/6R1/r7/5P2/8/8/6K1/8 w - - 0 119
+2026-12-10-spsa-480-production-data/iter-0068-attempt-1/match#23	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/5K2/5P1k/8/R7/8/8/5r2 b - - 0 66
+2026-12-10-spsa-480-production-data/iter-0074-attempt-1/match#23	spsa-480	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/5p2/2k5/4R3/8/r7/5K2 b - - 0 73
+2026-12-10-spsa-480-production-data/iter-0075-attempt-1/match#28	spsa-480	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/6R1/3k4/6K1/1rb5/8 b - - 0 56
+2026-12-10-spsa-480-production-data/iter-0076-attempt-1/match#49	spsa-480	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/5R2/8/4p3/2K3k1/5r2/8/8 w - - 0 59
+2026-12-10-spsa-480-production-data/iter-0078-attempt-1/match#17	spsa-480	KPvKP	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/3k3K/5P2/1p6/8/8/8 b - - 0 73
+2026-12-10-spsa-480-production-data/iter-0080-attempt-1/match#61	spsa-480	KPPvK	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/3k4/K7/P7/P7/8/8 b - - 0 59
+2026-12-10-spsa-480-production-data/iter-0083-attempt-1/match#27	spsa-480	KRPvKR	1	0	0	Draw by adjudication	thrown by play	8/8/k7/r7/5P1R/4K3/8/8 b - - 0 55
+2026-12-10-spsa-480-production-data/iter-0084-attempt-1/match#56	spsa-480	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	5Q2/8/8/6K1/4k1P1/8/8/3q4 b - - 0 70
+2026-12-10-spsa-480-production-data/iter-0087-attempt-1/match#50	spsa-480	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/4r3/4k1p1/8/8/5R2/5K2/8 w - - 0 84
+2026-12-10-spsa-480-production-data/iter-0093-attempt-1/match#3	spsa-480	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/5p2/2R4K/5k2/8/8/5r2 b - - 0 84
+2026-12-10-spsa-480-production-data/iter-0093-attempt-1/match#38	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/5k2/R7/P7/8/3K4/7r/8 b - - 0 69
+2026-12-10-spsa-480-production-data/iter-0095-attempt-1/match#46	spsa-480	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	8/8/8/8/3k2QP/8/5K2/2q5 b - - 0 53
+2026-12-10-spsa-480-production-data/iter-0096-attempt-1/match#4	spsa-480	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	8/4r3/6R1/3k2P1/5K2/8/8/8 w - - 0 92
+2026-12-10-spsa-480-production-data/iter-0096-attempt-1/match#57	spsa-480	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/5k2/7R/8/5PK1/1r6/8 b - - 0 83
+2026-12-10-spsa-480-production-data/iter-0097-attempt-1/match#16	spsa-480	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	8/5K2/7k/5P2/8/8/4R3/2r5 w - - 0 91
+2026-12-10-spsa-480-production-data/iter-0097-attempt-1/match#30	spsa-480	KQPvKQ	-1	0	0	Draw by 3-fold repetition	thrown by play	8/8/8/5Q2/5p2/6q1/4K1k1/8 b - - 0 95
+2026-12-10-spsa-480-production-data/iter-0097-attempt-1/match#35	spsa-480	KRNvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	2k5/5RN1/8/8/4K3/8/8/6r1 b - - 0 81
+2026-12-11-eval-candidates-screen-data/470/match#1	screen-470	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/3kb2R/1r6/8/8/2K5/8 w - - 0 94
+2026-12-11-eval-candidates-screen-data/470/match#105	screen-470	KRPvKR	-1	0	0	Draw by adjudication	thrown by play	8/5R2/8/4k2p/7r/K7/8/8 b - - 0 44
+2026-12-11-eval-candidates-screen-data/470/match#276	screen-470	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/8/3p4/R2r4/4k3/8/4K3 w - - 0 84
+2026-12-11-eval-candidates-screen-data/470/match#281	screen-470	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/4k3/8/5B2/1R4K1/4r3/8/8 b - - 0 49
+2026-12-11-eval-candidates-screen-data/470/match#335	screen-470	KRNvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	4k3/8/5K2/5N1R/5r2/8/8/8 b - - 0 95
+2026-12-11-eval-candidates-screen-data/470/match#354	screen-470	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	7Q/6K1/8/7P/8/1k6/8/2q5 w - - 0 92
+2026-12-11-eval-candidates-screen-data/470/match#378	screen-470	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	3r4/8/8/2R1KB2/8/k7/8/8 w - - 0 52
+2026-12-11-eval-candidates-screen-data/470/match#410	screen-470	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	r7/8/8/4R3/5pk1/8/5K2/8 w - - 0 75
+2026-12-11-eval-candidates-screen-data/470/match#531	screen-470	KRPvKR	0	1	1	White wins by adjudication	thrown by play	5k2/R7/4K3/8/3P4/6r1/8/8 b - - 0 48
+2026-12-11-eval-candidates-screen-data/470/match#542	screen-470	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/4b3/1k4r1/7R/3K4/8 b - - 0 60
+2026-12-11-eval-candidates-screen-data/470/match#732	screen-470	KRNvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/7r/8/2k5/2n1K3/8/2R5 w - - 0 69
+2026-12-11-eval-candidates-screen-data/470/match#782	screen-470	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/4R3/6k1/3P4/8/4K3/1r6/8 b - - 0 47
+2026-12-11-eval-candidates-screen-data/470/match#902	screen-470	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/5R1p/8/1K1k4/8/7r/8/8 w - - 0 48
+2026-12-11-eval-candidates-screen-data/470/match#1038	screen-470	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/r7/7k/8/3R4/4K3/2P5/8 b - - 0 50
+2026-12-11-eval-candidates-screen-data/470/match#1090	screen-470	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/5k2/8/r3BK1R/8/8 b - - 0 55
+2026-12-11-eval-candidates-screen-data/470/match#1204	screen-470	KRPvKR	-1	0	0	Draw by adjudication	thrown by play	8/5k2/5p1r/8/6KR/8/8/8 b - - 0 78
+2026-12-11-eval-candidates-screen-data/470/match#1331	screen-470	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	1Q6/8/8/8/K7/P7/6k1/5q2 b - - 0 49
+2026-12-11-eval-candidates-screen-data/470/match#1581	screen-470	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	5b2/7R/6k1/8/r7/3K4/8/8 w - - 0 93
+2026-12-11-eval-candidates-screen-data/470/match#1593	screen-470	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/3r3k/8/7K/6P1/5R2/8 b - - 0 52
+2026-12-11-eval-candidates-screen-data/470/match#1634	screen-470	KRPvKR	-1	0	0	Draw by adjudication	thrown by play	8/8/5pk1/2R5/6r1/1K6/8/8 w - - 0 70
+2026-12-11-eval-candidates-screen-data/470/match#1641	screen-470	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/R7/2r5/p7/8/5K2/3k4/8 b - - 0 65
+2026-12-11-eval-candidates-screen-data/470/match#1685	screen-470	KPvKP	0	-1	-1	Black wins by adjudication	thrown by play	8/8/8/2p5/2P1K3/1k6/8/8 w - - 0 56
+2026-12-11-eval-candidates-screen-data/470/match#1764	screen-470	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	6R1/4K2r/6bk/8/8/8/8/8 w - - 0 87
+2026-12-11-eval-candidates-screen-data/470/match#1822	screen-470	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	5Q2/8/7K/7P/8/8/4k3/3q4 w - - 0 73
+2026-12-11-eval-candidates-screen-data/470/match#1831	screen-470	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/k1b5/6R1/8/7r/4K3/8/8 b - - 0 62
+2026-12-11-eval-candidates-screen-data/472/match#11	screen-472	KPvKP	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/P1K5/7p/8/8/5k2/8 b - - 0 69
+2026-12-11-eval-candidates-screen-data/472/match#18	screen-472	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/1r6/8/5k2/3K4/P7/6R1/8 w - - 0 47
+2026-12-11-eval-candidates-screen-data/472/match#45	screen-472	KQPvKQ	-1	0	0	Draw by adjudication	thrown by play	5k2/5p2/8/8/2q5/8/7Q/3K4 b - - 0 51
+2026-12-11-eval-candidates-screen-data/472/match#197	screen-472	KPvKP	1	0	0	Draw by adjudication	thrown by play	1K6/8/8/8/2p4k/8/2P5/8 w - - 0 64
+2026-12-11-eval-candidates-screen-data/472/match#258	screen-472	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	3R4/7b/7k/8/r7/4K3/8/8 w - - 0 71
+2026-12-11-eval-candidates-screen-data/472/match#321	screen-472	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/3b4/6k1/4r3/8/4KR2/8 w - - 0 60
+2026-12-11-eval-candidates-screen-data/472/match#386	screen-472	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/4K2k/1r5b/4R3/8/8 w - - 0 99
+2026-12-11-eval-candidates-screen-data/472/match#600	screen-472	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	6Q1/5K2/8/6Pk/8/8/8/q7 w - - 0 66
+2026-12-11-eval-candidates-screen-data/472/match#637	screen-472	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	4k3/8/4B3/7R/3r4/6K1/8/8 b - - 0 69
+2026-12-11-eval-candidates-screen-data/472/match#701	screen-472	KRPvKR	0	1	1	White wins by adjudication	thrown by play	5k2/8/8/8/3rPK2/8/1R6/8 b - - 0 48
+2026-12-11-eval-candidates-screen-data/472/match#750	screen-472	KRPvKR	1	0	0	Draw by adjudication	thrown by play	8/8/1k3r2/6R1/4K1P1/8/8/8 w - - 0 49
+2026-12-11-eval-candidates-screen-data/472/match#983	screen-472	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/8/2rk4/8/1K4R1/2P5/8 b - - 0 55
+2026-12-11-eval-candidates-screen-data/472/match#1158	screen-472	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/r7/8/4BK2/2R5/4k3/8/8 b - - 0 125
+2026-12-11-eval-candidates-screen-data/472/match#1173	screen-472	KRPvKR	-1	0	0	Draw by adjudication	thrown by play	8/8/5k2/8/6Rp/K7/8/7r b - - 0 87
+2026-12-11-eval-candidates-screen-data/472/match#1204	screen-472	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/5rk1/8/4R1P1/6K1/8/8 w - - 0 105
+2026-12-11-eval-candidates-screen-data/472/match#1320	screen-472	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	1Q6/8/8/2k3K1/6P1/8/8/5q2 b - - 0 58
+2026-12-11-eval-candidates-screen-data/472/match#1449	screen-472	KNNvKP	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/4N1N1/6p1/1K6/7k/8/8 b - - 0 51
+2026-12-11-eval-candidates-screen-data/472/match#1947	screen-472	KRPvKR	1	0	0	Draw by adjudication	thrown by play	6k1/3R4/4K3/8/3P3r/8/8/8 b - - 0 49
+2026-12-11-eval-candidates-screen-data/475/match#79	screen-475	KRPvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/3r4/6K1/7P/3k4/4R3 b - - 0 144
+2026-12-11-eval-candidates-screen-data/475/match#96	screen-475	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/4k3/6R1/2r4p/8/8/4K3/8 w - - 0 39
+2026-12-11-eval-candidates-screen-data/475/match#163	screen-475	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/4k3/8/8/3R4/8/r2B4/4K3 b - - 0 84
+2026-12-11-eval-candidates-screen-data/475/match#261	screen-475	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/2r5/6k1/1R6/8/6P1/6K1 w - - 0 81
+2026-12-11-eval-candidates-screen-data/475/match#342	screen-475	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/8/6k1/R3r3/K7/P7/8 b - - 0 40
+2026-12-11-eval-candidates-screen-data/475/match#436	screen-475	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/6k1/1R6/p4K2/8/8/r7 b - - 0 71
+2026-12-11-eval-candidates-screen-data/475/match#595	screen-475	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/r7/6R1/7p/8/6k1/4K3/8 b - - 0 60
+2026-12-11-eval-candidates-screen-data/475/match#599	screen-475	KRPvKR	0	1	1	White wins by adjudication	thrown by play	5k2/6R1/1r5K/8/8/6P1/8/8 w - - 0 51
+2026-12-11-eval-candidates-screen-data/475/match#633	screen-475	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	8/8/8/K4k2/P7/8/4Q3/7q b - - 0 52
+2026-12-11-eval-candidates-screen-data/475/match#719	screen-475	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	5k2/8/6R1/4B3/6K1/8/8/3r4 b - - 0 94
+2026-12-11-eval-candidates-screen-data/475/match#786	screen-475	KRPvKR	-1	0	0	Draw by 3-fold repetition	thrown by play	8/5pk1/8/2K5/8/8/6r1/R7 b - - 0 57
+2026-12-11-eval-candidates-screen-data/475/match#1074	screen-475	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/8/7k/8/r7/PR1K4/8 w - - 0 34
+2026-12-11-eval-candidates-screen-data/475/match#1380	screen-475	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/8/2R5/6kb/r7/6K1 w - - 0 55
+2026-12-11-eval-candidates-screen-data/475/match#1498	screen-475	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	8/8/1K6/8/Q7/P7/4k3/7q b - - 0 45
+2026-12-11-eval-candidates-screen-data/475/match#1527	screen-475	KRPvKR	0	1	1	White wins by adjudication	thrown by play	2R5/8/5k2/8/8/5P2/2K5/5r2 b - - 0 64
+2026-12-11-eval-candidates-screen-data/475/match#1530	screen-475	KRNvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/6k1/3NR3/5K2/8/8/8/6r1 w - - 0 55
+2026-12-11-eval-candidates-screen-data/475/match#1704	screen-475	KQBvKQ	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	6Q1/8/1b6/1k6/8/5K2/5q2/8 w - - 0 52
+2026-12-11-eval-candidates-screen-data/475/match#1795	screen-475	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/4K2k/3R1P2/7r/8/8/8 w - - 0 76
+2026-12-11-eval-candidates-screen-data/475/match#1839	screen-475	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/2r5/8/6B1/6K1/R7/4k3/8 b - - 0 80
+2026-12-11-eval-candidates-screen-data/475/match#1874	screen-475	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	4Q3/8/8/8/6K1/6P1/1k6/q7 b - - 0 56
+2026-12-11-eval-candidates-screen-data/475/match#1896	screen-475	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	8/8/8/2K5/4Q3/5P2/3q2k1/8 w - - 0 52
+2026-12-11-eval-candidates-screen-data/475/match#1997	screen-475	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/K5k1/B1R5/5r2/8/8 b - - 0 75
+2026-12-15-release-081-qualification-data/ltc-475-20261213/out/match#128	ltc-475	KRPvKR	1	0	0	Draw by adjudication	thrown by play	8/R7/7k/P6r/8/1K6/8/8 w - - 0 71
+2026-12-15-release-081-qualification-data/ltc-475-20261213/out/match#206	ltc-475	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	R7/8/8/6K1/1kb5/8/5r2/8 b - - 0 67
+2026-12-15-release-081-qualification-data/ltc-475-20261213/out/match#273	ltc-475	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/4k3/7R/8/6PK/5r2/8/8 b - - 0 64
+2026-12-15-release-081-qualification-data/ltc-475-20261213/out/match#340	ltc-475	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	7Q/8/8/8/8/1k4P1/7K/2q5 w - - 0 97
+2026-12-15-release-081-qualification-data/ltc-475-20261213/out/match#368	ltc-475	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/5R2/8/5k2/3K4/1P6/8/4r3 b - - 0 100
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#141	release-081-sprt	KPvKP	0	1	1	White wins by adjudication	thrown by play	8/8/8/8/k6p/7P/4K3/8 w - - 0 62
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#188	release-081-sprt	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/4k3/6R1/8/5r2/2K5/8/5b2 w - - 0 60
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#190	release-081-sprt	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/4k3/8/4p3/7R/5r2/8/7K w - - 0 76
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#194	release-081-sprt	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	8/8/5R2/3k1K2/4rP2/8/8/8 w - - 0 99
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#398	release-081-sprt	KQPvKQ	1	0	0	Draw by insufficient mating material	thrown by play	1Q6/3K4/7k/3P4/8/8/8/2q5 w - - 0 82
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#402	release-081-sprt	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	3k4/8/3r4/1p6/8/4K3/R7/8 b - - 0 56
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#422	release-081-sprt	KQPvKQ	0	-1	-1	Black wins by adjudication	thrown by play	8/8/5K2/1q6/p6k/5Q2/8/8 w - - 0 59
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#471	release-081-sprt	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/2k5/8/1K6/1B6/3R4/4r3 b - - 0 71
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#568	release-081-sprt	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/2R5/k2p4/6r1/1K6/8/8 b - - 0 191
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#657	release-081-sprt	KRvKN	0	1	1	White wins by adjudication	thrown by play	8/8/8/7K/R7/7k/7n/8 w - - 0 80
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#713	release-081-sprt	KRPvKR	0	1	1	White wins by adjudication	thrown by play	2k5/8/6K1/8/1r6/8/R4P2/8 b - - 0 50
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#774	release-081-sprt	KRNvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	2N3k1/8/7K/8/5R2/8/6r1/8 b - - 0 61
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#798	release-081-sprt	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/p6R/r1k5/8/8/1K6/8 w - - 0 69
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#911	release-081-sprt	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	4R3/6k1/8/2r5/5B2/5K2/8/8 b - - 0 85
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#940	release-081-sprt	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/5R2/8/8/3kp3/r7/4K3/8 b - - 0 60
+2026-12-15-release-081-qualification-data/release-081/sprt/out/match#966	release-081-sprt	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/4k2R/2K1p3/4r3/8/8/8 b - - 0 48
+2026-12-15-release-081-qualification-data/sprt-475-20261212/out/match#93	sprt-475-20261212	KRPvKR	-1	0	0	Draw by adjudication	thrown by play	8/8/8/3p4/1k4K1/2r5/4R3/8 w - - 0 62
+2026-12-15-release-081-qualification-data/sprt-475-20261212/out/match#135	sprt-475-20261212	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/8/K3k3/8/8/4rbR1 w - - 0 97
+2026-12-15-release-081-qualification-data/sprt-475-20261212/out/match#142	sprt-475-20261212	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/4k3/7K/R6B/7r/8 b - - 0 71
+2026-12-15-release-081-qualification-data/sprt-475-20261212/out/match#257	sprt-475-20261212	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/8/6K1/1R6/4k3/2b2r2 w - - 0 120
+2026-12-15-release-081-qualification-data/sprt-475-20261212/out/match#396	sprt-475-20261212	KRNvKR	0	1	1	White wins by adjudication	thrown by play	2k5/3n2R1/8/r7/K7/8/8/8 w - - 0 93
+2026-12-15-release-081-qualification-data/sprt-475-20261212/out/match#841	sprt-475-20261212	KRPvKR	1	0	0	Draw by adjudication	thrown by play	8/8/k5K1/2r2R2/5P2/8/8/8 b - - 0 42
+2026-12-15-release-081-qualification-data/sprt-475-20261212/out/match#898	sprt-475-20261212	KQPvKQ	0	-1	-1	Black wins by adjudication	thrown by play	Q7/3K4/8/7p/7q/6k1/8/8 w - - 0 46
+2026-12-15-release-081-qualification-data/sprt-475-20261212/out/match#938	sprt-475-20261212	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/3k4/8/4K3/2R5/8/2B5/2r5 b - - 0 85
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#138	sprt-475-20261213	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/7k/3b4/R7/3r4/5K2/8 w - - 0 55
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#235	sprt-475-20261213	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	5k2/2R5/4B3/6K1/5r2/8/8/8 b - - 0 79
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#258	sprt-475-20261213	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	5k2/8/r2K2p1/8/8/7R/8/8 w - - 0 60
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#260	sprt-475-20261213	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/K6R/P1k5/8/6r1/8/8 w - - 0 66
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#280	sprt-475-20261213	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/1k6/8/3K4/8/8/2RB2r1/8 b - - 0 98
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#401	sprt-475-20261213	KQPvKQ	1	0	0	Draw by fifty moves rule	thrown by play	Q7/8/8/1k6/5P1K/4q3/8/8 w - - 0 93
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#479	sprt-475-20261213	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/1R6/8/7r/4kb2/8/8/3K4 w - - 0 70
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#499	sprt-475-20261213	KRPvKR	-1	0	0	Draw by adjudication	thrown by play	8/8/8/8/3R1K2/1p2r3/6k1/8 b - - 0 63
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#618	sprt-475-20261213	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/2R5/8/2pk3r/K7/8/8 b - - 0 57
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#624	sprt-475-20261213	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/7k/8/r2BK3/8/1R6 w - - 0 83
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#635	sprt-475-20261213	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/6k1/4R3/7r/5P2/6K1/8/8 w - - 0 93
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#680	sprt-475-20261213	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	6R1/4r1b1/6k1/8/8/3K4/8/8 w - - 0 102
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#912	sprt-475-20261213	KRvKN	0	1	1	White wins by adjudication	thrown by play	1R6/8/8/8/1nk1K3/8/8/8 w - - 0 56
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1182	sprt-475-20261213	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/6R1/1rk2p2/8/8/3K4/8 b - - 0 58
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1206	sprt-475-20261213	KPvKP	0	-1	-1	Black wins by adjudication	thrown by play	8/8/6p1/6P1/8/2K5/5k2/8 w - - 0 49
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1218	sprt-475-20261213	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	6k1/8/5p2/5r2/8/8/R6K/8 w - - 0 78
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1289	sprt-475-20261213	KPPvK	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/P7/P1k5/8/8/1K6 b - - 0 94
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1367	sprt-475-20261213	KRPvKR	0	1	1	White wins by adjudication	thrown by play	7k/8/1R3K2/8/5P2/7r/8/8 w - - 0 59
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1435	sprt-475-20261213	KRPvKR	0	1	1	White wins by adjudication	thrown by play	2r5/3k4/4R3/4K3/4P3/8/8/8 b - - 0 61
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1504	sprt-475-20261213	KRvKN	0	1	1	White wins by adjudication	thrown by play	8/8/5K1k/5R2/8/5n2/8/8 b - - 0 57
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1549	sprt-475-20261213	KQPvKQ	0	-1	-1	Black wins by adjudication	thrown by play	2Q5/8/1k1K4/7p/8/8/8/5q2 b - - 0 90
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1573	sprt-475-20261213	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	5k2/8/4r1B1/6K1/8/1R6/8/8 b - - 0 55
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1592	sprt-475-20261213	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	7R/8/6kr/6p1/4K3/8/8/8 w - - 0 50
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1635	sprt-475-20261213	KRPvKR	-1	0	0	Draw by adjudication	thrown by play	8/5k2/6p1/8/8/K5R1/5r2/8 b - - 0 35
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1742	sprt-475-20261213	KRPvKR	0	1	1	White wins by adjudication	thrown by play	r7/8/4k3/8/6K1/5R2/5P2/8 b - - 0 74
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1815	sprt-475-20261213	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/3k4/8/5R2/1KP5/3r4/8/8 b - - 0 102
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1871	sprt-475-20261213	KRPvKR	0	1	1	White wins by adjudication	thrown by play	6k1/8/1R6/8/3r4/4P3/8/5K2 b - - 0 62
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1966	sprt-475-20261213	KQPvKQ	-1	0	0	Draw by fifty moves rule	thrown by play	8/3K4/8/2kp4/8/2q5/6Q1/8 b - - 0 57
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1967	sprt-475-20261213	KRPvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/8/2r2P2/3K4/1kR5/8 b - - 0 66
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#1983	sprt-475-20261213	KRNvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/r7/8/4k2K/8/5R1N/8 b - - 0 47
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#2000	sprt-475-20261213	KBBvKB	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/3b2K1/8/1k6/4B3/B7/8/8 b - - 0 87
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#2001	sprt-475-20261213	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/6k1/5p2/5r2/3K4/1R6/8 b - - 0 56
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#2015	sprt-475-20261213	KRPvKR	-1	0	0	Draw by 3-fold repetition	thrown by play	8/8/5k2/1R1K3p/7r/8/8/8 b - - 0 58
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#2112	sprt-475-20261213	KPvKP	0	-1	-1	Black wins by adjudication	thrown by play	8/5p2/8/8/5k2/7P/6K1/8 b - - 0 43
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#2150	sprt-475-20261213	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/r7/1kp4R/8/8/3K4/8 b - - 0 48
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#2155	sprt-475-20261213	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/4k3/8/3B3R/3r4/6K1 b - - 0 67
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#2388	sprt-475-20261213	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	7R/8/8/5p2/5k2/4r3/6K1/8 w - - 0 93
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#2494	sprt-475-20261213	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/4kbR1/1r6/8/8/4K3/8 w - - 0 53
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#2628	sprt-475-20261213	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	5R2/8/4p3/2k5/8/2K5/8/1r6 w - - 0 59
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#2661	sprt-475-20261213	KNNvKP	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	6K1/8/1k6/8/8/8/3p1N2/3N4 b - - 0 77
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#2776	sprt-475-20261213	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	R7/2k5/6p1/6r1/8/8/4K3/8 w - - 0 63
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#2790	sprt-475-20261213	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/3R4/8/7r/4kb2/8/8/4K3 w - - 0 97
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#2929	sprt-475-20261213	KRPvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	1Kr5/8/8/4kp2/8/8/1R6/8 w - - 0 65
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#3020	sprt-475-20261213	KNPvKP	1	0	0	Draw by insufficient mating material	thrown by play	8/8/p7/2N5/1k6/3P2K1/8/8 w - - 1 51
+2026-12-15-release-081-qualification-data/sprt-475-20261213/out/match#3054	sprt-475-20261213	KRPvKR	1	0	0	Draw by fifty moves rule	thrown by play	8/7r/1R6/1P4k1/8/3K4/8/8 w - - 0 61
+2026-12-15-stage0-preclop-data/out/match#6	stage0-preclop	KBNvK	1	0	0	Draw by fifty moves rule	thrown by play	8/8/8/2BN4/5K2/8/7k/8 w - - 0 99
+2026-12-15-stage0-preclop-data/out/match#32	stage0-preclop	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	7R/8/8/4kp2/8/r7/8/3K4 w - - 0 47
+2026-12-15-stage0-preclop-data/out/match#36	stage0-preclop	KQPvKQ	-1	0	0	Draw by fifty moves rule	thrown by play	5Q2/8/8/1p2K3/2k5/8/8/q7 w - - 0 50
+2026-12-15-stage0-preclop-data/out/match#40	stage0-preclop	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	5B1R/r7/8/3k4/8/3K4/8/8 b - - 0 55
+2026-12-15-stage0-preclop-data/out/match#67	stage0-preclop	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/6r1/3kp3/8/7R/5K2/8 b - - 0 64
+2026-12-15-stage0-preclop-data/out/match#68	stage0-preclop	KRPvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/7r/8/8/5P2/6K1/Rk6/8 b - - 0 57
+2026-12-15-stage0-preclop-data/out/match#80	stage0-preclop	KRPvKR	1	0	0	Draw by adjudication	thrown by play	8/5k2/6R1/6K1/5rP1/8/8/8 w - - 0 57
+2026-12-15-stage0-preclop-data/out/match#189	stage0-preclop	KPPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	8/5k2/5r2/6P1/4K3/4P3/8/8 w - - 0 59
+2026-12-15-stage0-preclop-data/out/match#261	stage0-preclop	KRPvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	7r/R5K1/8/5p2/5k2/8/8/8 w - - 0 52
+2026-12-15-stage0-preclop-data/out/match#274	stage0-preclop	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	2q5/5Q1K/7P/8/8/k7/8/8 w - - 0 91
+2026-12-15-stage0-preclop-data/out/match#338	stage0-preclop	KNPvK	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	K7/P7/3k4/2N5/8/8/8/8 b - - 0 84
+2026-12-15-stage0-preclop-data/out/match#385	stage0-preclop	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/4k3/8/2R5/1P6/7r/2K5/8 w - - 0 51
+2026-12-15-stage0-preclop-data/out/match#518	stage0-preclop	KQPvKQ	-1	0	0	Draw by insufficient mating material	thrown by play	6Q1/8/5K2/p1k5/8/8/8/q7 w - - 0 63
+2026-12-15-stage0-preclop-data/out/match#573	stage0-preclop	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/8/6k1/R7/5P2/6K1/3r4 w - - 0 102
+2026-12-15-stage0-preclop-data/out/match#689	stage0-preclop	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	1R6/8/1B6/3r1k2/8/8/2K5/8 b - - 0 71
+2026-12-15-stage0-preclop-data/out/match#802	stage0-preclop	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	5Q2/8/8/8/6K1/7P/3k4/2q5 b - - 0 52
+2026-12-15-stage0-preclop-data/out/match#908	stage0-preclop	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	7r/7k/5p2/8/8/8/6R1/5K2 w - - 0 72
+2026-12-15-stage0-preclop-data/out/match#1029	stage0-preclop	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/8/5p1R/r4k2/7K/8/8 b - - 0 74
+2026-12-15-stage0-preclop-data/out/match#1102	stage0-preclop	KPvKP	0	1	1	White wins by adjudication	thrown by play	8/8/7k/8/8/4p1P1/8/5K2 w - - 0 42
+2026-12-15-stage0-preclop-data/out/match#1237	stage0-preclop	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/7R/4k3/8/8/2K5/6rb/8 w - - 0 72
+2026-12-15-stage0-preclop-data/out/match#1286	stage0-preclop	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	8/8/8/1K6/1Q6/1Pq2k2/8/8 b - - 0 52
+2026-12-15-stage0-preclop-data/out/match#1330	stage0-preclop	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/4k2r/8/8/3R1PK1/8/8 w - - 0 47
+2026-12-15-stage0-preclop-data/out/match#1387	stage0-preclop	KQPvKQ	0	-1	-1	Black wins by adjudication	thrown by play	8/1Q6/7p/8/8/5k1q/2K5/8 b - - 0 44
+2026-12-15-stage0-preclop-data/out/match#1472	stage0-preclop	KBBvKB	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/3B4/8/8/2K4b/4kb2/8 w - - 0 95
+2026-12-15-stage0-preclop-data/out/match#1755	stage0-preclop	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	3R4/8/8/5k2/8/8/r2b2K1/8 w - - 0 50
+2026-12-15-stage0-preclop-data/out/match#1846	stage0-preclop	KRPvKR	1	0	0	Draw by adjudication	thrown by play	7R/8/2k5/4K2P/8/8/8/r7 w - - 0 54
+2026-12-15-stage0-preclop-data/out/match#1928	stage0-preclop	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/8/7r/4K1R1/5P1k/8/8 w - - 0 46
+2026-12-15-vex-time-odds-data/match#152	time-odds	KBPvK	0	1	1	White mates	thrown by play	8/4k3/8/8/6BK/7P/8/8 w - - 0 56
+2026-12-15-vex-time-odds-data/match#175	time-odds	KRPvKR	0	-1	-1	Black mates	thrown by play	8/8/8/6pk/5r2/R4K2/8/8 w - - 0 59
+2026-12-15-vex-time-odds-data/match#263	time-odds	KRPvKR	0	-1	-1	Black mates	thrown by play	8/8/5p2/2k5/R7/2K5/6r1/8 w - - 0 51
+2026-12-25-mate-verification-data/desktop/run-classical/match#4	mate-verify-classical	KRBvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/8/1RrB4/3k4/8/8/K7 b - - 0 94
+2026-12-25-mate-verification-data/desktop/run-classical/match#244	mate-verify-classical	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/5k2/1r6/6R1/6PK/8/8/8 w - - 0 67
+2026-12-25-mate-verification-data/desktop/run-classical/match#266	mate-verify-classical	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/r7/1k6/5R2/5P2/8/6K1/8 b - - 0 65
+2026-12-25-mate-verification-data/desktop/run-classical/match#590	mate-verify-classical	KRNvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	1r5k/8/4N3/5K2/8/6R1/8/8 b - - 0 81
+2026-12-25-mate-verification-data/desktop/run-classical/match#669	mate-verify-classical	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/1r1b4/1k6/8/3K4/8/R7 w - - 0 96
+2026-12-25-mate-verification-data/desktop/run-classical/match#748	mate-verify-classical	KRPvKR	0	1	1	White wins by adjudication	thrown by play	6k1/2R5/7r/4K3/6P1/8/8/8 b - - 0 53
+2026-12-25-mate-verification-data/desktop/run-classical/match#774	mate-verify-classical	KRPvKR	-1	0	0	Draw by adjudication	thrown by play	8/8/8/2k3R1/1p5r/4K3/8/8 b - - 0 74
+2026-12-25-mate-verification-data/desktop/run-classical/match#862	mate-verify-classical	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/5k2/8/8/1R6/5K1r/5P2/8 w - - 0 63
+2026-12-25-mate-verification-data/desktop/run-classical/match#963	mate-verify-classical	KRvKN	0	-1	-1	Black wins by adjudication	thrown by play	8/8/8/3k4/8/2N1r3/2K5/8 b - - 0 63
+2026-12-25-mate-verification-data/desktop/run-classical/match#984	mate-verify-classical	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/5R2/r7/4k3/7K/7P/8/8 w - - 0 53
+2026-12-25-mate-verification-data/desktop/run-empyrean/match#94	mate-verify-empyrean	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/2k5/6R1/2r3P1/8/5K2/8 w - - 0 71
+2026-12-25-mate-verification-data/desktop/run-empyrean/match#441	mate-verify-empyrean	KQPvKQ	0	1	1	White wins by adjudication	thrown by play	5Q2/8/6K1/8/3q4/6P1/8/1k6 w - - 0 52
+2026-12-25-mate-verification-data/desktop/run-empyrean/match#475	mate-verify-empyrean	KQPvKQ	-1	0	0	Draw by insufficient mating material	thrown by play	8/8/2p5/2k3K1/2q5/8/8/1Q6 b - - 0 120
+2026-12-25-mate-verification-data/desktop/run-empyrean/match#569	mate-verify-empyrean	KBPvK	0	1	1	White wins by adjudication	thrown by play	8/4B3/8/1k6/8/P4K2/8/8 b - - 0 93
+2026-12-25-mate-verification-data/desktop/run-empyrean/match#1026	mate-verify-empyrean	KNNvKP	0	-1	-1	Black wins by adjudication	thrown by play	1n4k1/8/7n/8/8/K7/7P/8 w - - 0 48
+2026-12-25-mate-verification-data/desktop/run-empyrean/match#1118	mate-verify-empyrean	KRPvKR	1	0	0	Draw by adjudication	thrown by play	8/8/8/1R6/1P2k3/2K5/8/1r6 b - - 0 71
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#306	phase21-stage6	KQPvKQ	-1	0	0	Draw by 3-fold repetition	thrown by play	3Q4/8/7k/5p2/2K5/8/8/7q b - - 0 58
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#343	phase21-stage6	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	8/8/2K5/P7/4k3/2r5/8/5R2 w - - 0 58
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#804	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/5k2/1r6/4R3/8/6PK/8 b - - 0 58
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#892	phase21-stage6	KRPvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	1Rr5/8/1K6/4k3/5p2/8/8/8 w - - 0 69
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#910	phase21-stage6	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	R7/8/8/P2K4/r4k2/8/8/8 w - - 0 70
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#1366	phase21-stage6	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/7p/4r2k/8/6R1/5K2/8/8 w - - 0 56
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#1638	phase21-stage6	KNNvKP	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/K7/8/5p2/6k1/1N1N4/8/8 b - - 0 65
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#1641	phase21-stage6	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	8/7k/4K1R1/5P1r/8/8/8/8 w - - 0 59
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#1664	phase21-stage6	KRPvKR	-1	0	0	Draw by 3-fold repetition	thrown by play	2R5/8/7r/5pk1/8/8/2K5/8 w - - 0 61
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#1683	phase21-stage6	KRvKN	0	1	1	White wins by adjudication	thrown by play	3k1n2/R7/8/8/4K3/8/8/8 b - - 0 63
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#1790	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	6k1/8/8/6R1/1r6/5K2/7P/8 b - - 0 54
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#2062	phase21-stage6	KRPvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/2r5/8/8/5P2/3K4/1kR5/8 b - - 0 48
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#2116	phase21-stage6	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/R7/2k5/1p2r3/3K4/8/8/8 b - - 0 52
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#2705	phase21-stage6	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/4k3/8/8/5K2/1r3B1R/8/8 b - - 0 70
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#2772	phase21-stage6	KPvKP	0	-1	-1	Black wins by adjudication	thrown by play	8/8/6p1/8/6P1/4K2k/8/8 w - - 0 60
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#2948	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/4k3/8/8/5RP1/1r6/5K2 b - - 0 72
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#3141	phase21-stage6	KPPvK	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/4k3/8/p7/p2K4/8/8 w - - 0 69
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#3598	phase21-stage6	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	2R3B1/8/6r1/1k6/8/5K2/8/8 w - - 0 66
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#3684	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/5k2/8/3r2K1/4R1P1/8/8 w - - 0 52
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#3694	phase21-stage6	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	7R/8/5K2/2r5/1k5P/8/8/8 b - - 0 56
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#4228	phase21-stage6	KRPvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/7K/8/7P/8/5r2/4Rk2 b - - 0 53
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#4346	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/8/3k4/1P5R/5r2/2K5/8 w - - 0 50
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#4391	phase21-stage6	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/6k1/2K1R3/5p2/5r2/8/8/8 w - - 0 46
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#4579	phase21-stage6	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/4p3/3k2R1/7r/3K4/8/8 b - - 0 49
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#4711	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/8/5k2/8/1r3PKR/8/8 b - - 0 43
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#4921	phase21-stage6	KBBvKB	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/6K1/6b1/7k/3B4/8/3b4 w - - 0 83
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#5030	phase21-stage6	KBPvK	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/6k1/8/p7/5Kb1/8/8/8 w - - 0 54
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#5139	phase21-stage6	KRPvKR	-1	0	0	Draw by 3-fold repetition	thrown by play	8/8/8/r4p2/2K5/7k/8/6R1 b - - 0 65
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#5169	phase21-stage6	KRPvKR	1	0	0	Draw by adjudication	thrown by play	8/1k6/8/5RP1/r7/5K2/8/8 b - - 0 68
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#5663	phase21-stage6	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	8/8/8/5k2/8/1K6/1B2R3/1r6 b - - 0 68
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#5729	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/4k3/8/5R1K/2r4P/8/8 b - - 0 69
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#6330	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/6R1/r7/7k/2P2K2/8/8/8 b - - 0 67
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#6889	phase21-stage6	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	7R/8/8/5k2/6rp/2K5/8/8 w - - 0 65
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#6973	phase21-stage6	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	4k3/8/6K1/6Pr/R7/8/8/8 b - - 0 59
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#7552	phase21-stage6	KRNvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	1r6/5n2/5k2/R7/8/K7/8/8 b - - 0 64
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#7582	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/8/3k4/6R1/6P1/1r6/3K4 b - - 0 58
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#7715	phase21-stage6	KPPvKP	-1	0	0	Draw by adjudication	thrown by play	8/8/1p6/1P6/Pk6/5K2/8/8 b - - 0 49
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#7884	phase21-stage6	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/8/R5p1/4r1k1/8/5K2/8 w - - 0 72
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#7907	phase21-stage6	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/7r/8/3b2R1/3k4/8/5K2/8 b - - 0 66
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#8276	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/8/3k3R/8/6K1/r5P1/8 b - - 0 58
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#8391	phase21-stage6	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	8/8/5KR1/4rP2/7k/8/8/8 b - - 0 63
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#8449	phase21-stage6	KRPvKR	-1	0	0	Draw by 3-fold repetition	thrown by play	8/8/8/1r4p1/8/4K1k1/R7/8 w - - 0 95
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#8696	phase21-stage6	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	8/5R2/1k6/8/2r2P2/8/6K1/8 w - - 0 62
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#8698	phase21-stage6	KPPvKP	-1	0	0	Draw by 3-fold repetition	thrown by play	8/1p6/8/2Pk4/8/pK6/8/8 b - - 3 59
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#8794	phase21-stage6	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	4K3/8/7r/6k1/R7/8/1P6/8 w - - 0 61
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#8866	phase21-stage6	KPvKP	0	1	1	White wins by adjudication	thrown by play	8/8/8/7p/7P/K7/8/k7 w - - 0 77
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#9006	phase21-stage6	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/3k4/5p2/2K5/8/6R1/8/3r4 w - - 0 80
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#9036	phase21-stage6	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	3k4/8/8/5BK1/7R/8/5r2/8 b - - 0 80
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#9256	phase21-stage6	KRPvKR	1	0	0	Draw by 3-fold repetition	thrown by play	8/3r4/1k6/5K1R/7P/8/8/8 w - - 0 55
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#9384	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/5k2/8/6P1/R6K/8/8/1r6 b - - 0 73
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#9458	phase21-stage6	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/7k/3K4/8/2r4p/5R2/8 w - - 0 64
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#9593	phase21-stage6	KRBvKR	0	0	1	White wins by adjudication	given by adjudication: drawn ending resigned	4k3/2R5/8/5K2/5B2/8/8/4r3 b - - 0 58
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#9678	phase21-stage6	KRNvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	3R4/8/8/6n1/8/4r1k1/8/5K2 w - - 0 75
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#9907	phase21-stage6	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/R7/4K3/4p3/3k4/1r6/8/8 b - - 0 50
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#9935	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/8/8/5K2/2R2P2/4k1r1/8 b - - 0 58
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#9949	phase21-stage6	KRPvKR	0	-1	-1	Black wins by adjudication	thrown by play	8/8/8/3r2p1/4R2k/8/8/6K1 b - - 0 56
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#9978	phase21-stage6	KQPvKQ	1	0	0	Draw by 3-fold repetition	thrown by play	8/8/3K4/4Q3/3P4/5k2/q7/8 w - - 0 53
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#10366	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	4k3/8/7R/6K1/6P1/2r5/8/8 b - - 0 55
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#10998	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/5k2/6R1/5K2/5P1r/8/8/8 w - - 0 53
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#11151	phase21-stage6	KQPvKQ	-1	0	0	Draw by 3-fold repetition	thrown by play	6Q1/8/8/5K2/8/8/qkp5/8 w - - 0 91
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#11183	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/1R6/6k1/2r5/P4K2/8/8 w - - 0 56
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#11430	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/5r2/3k4/R7/8/8/KP6/8 w - - 0 50
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#11542	phase21-stage6	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	7r/7b/5k2/7R/8/4K3/8/8 w - - 0 79
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#12003	phase21-stage6	KRPvKR	-1	0	0	Draw by 3-fold repetition	thrown by play	8/8/7R/8/2p3r1/2k5/8/3K4 b - - 0 64
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#12587	phase21-stage6	KRPvKR	0	1	1	White wins by adjudication	thrown by play	8/8/2k5/8/1R3P2/6r1/4K3/8 w - - 0 50
+tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/match#13101	phase21-stage6	KRBvKR	0	0	-1	Black wins by adjudication	given by adjudication: drawn ending resigned	8/8/6R1/6b1/3K2k1/8/8/4r3 w - - 0 67

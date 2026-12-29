@@ -111,6 +111,11 @@ esac
         self.assertNotIn(" -p ", discover[0], "tools/tests discovery must not be narrowed to one file")
         tooling = step(CI, "build-and-test", "Tooling tests (tools/tests)")
         self.assertEqual(tooling["env"]["REQUIRE_PWSH"], "1", "a missing pwsh must fail, not skip, the sprt.ps1 differential test")
+        self.assertEqual(tooling["env"]["REQUIRE_PYTHON_CHESS"], "1", "a missing python-chess must fail, not skip")
+        prover = [c for c in commands if "test_mate_moves.py" in c]
+        self.assertEqual(len(prover), 1, "the mate prover's controls need the jar, so a second run after it is built")
+        for setting in ("REQUIRE_JAVA_INTEGRATION=1 REQUIRE_PYTHON_CHESS=1", 'PYTHONPATH="$RUNNER_TEMP/workflow-checks"'):
+            self.assertIn(setting, prover[0])
 
     def test_nightly_sprt_uses_an_opening_book_and_the_vector_module(self):
         # #273/#269: the nightly match used to start every game from the initial position and

@@ -1,0 +1,36 @@
+VEX develop 7b347c2b plus per-position print (tree identical), 31 bench positions, Hash 16
+classical d9  nodes=329932 moves=1274160 suite moves/nodes=3.862 | per position min 2.276 | median 3.291 | max 7.230
+             (ab-entries+qnodes)/nodes [go nodes units]: suite 5.304 | min 3.076 | median 4.474 | max 11.098
+classical d11 nodes=1162666 moves=3932486 suite moves/nodes=3.382 | per position min 2.299 | median 3.155 | max 4.720
+             (ab-entries+qnodes)/nodes [go nodes units]: suite 4.452 | min 3.099 | median 4.129 | max 6.546
+classical d13 nodes=4119334 moves=13914028 suite moves/nodes=3.378 | per position min 2.418 | median 3.136 | max 6.317
+             (ab-entries+qnodes)/nodes [go nodes units]: suite 4.493 | min 3.251 | median 4.108 | max 10.387
+             with null moves: suite 3.457 | min 2.431 | median 3.210 | max 6.364
+             moves/(ab-entries+qnodes): suite 0.752
+             min at position 12, max at position 26
+nnue      d9  nodes=327004 moves=1104034 suite moves/nodes=3.376 | per position min 2.111 | median 3.294 | max 5.213
+             (ab-entries+qnodes)/nodes [go nodes units]: suite 4.418 | min 2.626 | median 4.309 | max 6.557
+nnue      d11 nodes=1244530 moves=3923483 suite moves/nodes=3.153 | per position min 2.113 | median 2.999 | max 4.406
+             (ab-entries+qnodes)/nodes [go nodes units]: suite 4.032 | min 2.605 | median 3.884 | max 5.392
+nnue      d13 nodes=4010286 moves=12458537 suite moves/nodes=3.107 | per position min 2.085 | median 2.894 | max 4.099
+             (ab-entries+qnodes)/nodes [go nodes units]: suite 4.003 | min 2.658 | median 3.705 | max 6.468
+             with null moves: suite 3.183 | min 2.101 | median 2.944 | max 4.153
+             moves/(ab-entries+qnodes): suite 0.776
+             min at position 12, max at position 24
+
+SF 17.1 own bench (depth 13) positions=48 nonzero-residual positions=0 total residuals=(0.0, 0.0, 0.0, 0.0)
+   nodes=2030154  probcut moves 3.7%  q moves 9.1%  null moves/nodes 0.024
+   nodes per search call that reached the move loop (Vex-like count): suite 2.759 | min 2.120 | median 2.817 | max 5.339 (n=46)
+   (search+qsearch calls)/nodes: suite 1.255 | min 1.182 | median 1.250 | max 1.319
+   illegal rejects/nodes 0.182  prunes before make/nodes 1.161 (move-count pruning of quiets is not visible here)
+SF 17.1 on Vex 31 (depth 13) positions=31 nonzero-residual positions=0 total residuals=(0.0, 0.0, 0.0, 0.0)
+   nodes=1004452  probcut moves 3.8%  q moves 9.3%  null moves/nodes 0.016
+   nodes per search call that reached the move loop (Vex-like count): suite 2.836 | min 2.408 | median 3.016 | max 4.409 (n=31)
+   (search+qsearch calls)/nodes: suite 1.252 | min 1.193 | median 1.251 | max 1.392
+   illegal rejects/nodes 0.121  prunes before make/nodes 1.187 (move-count pruning of quiets is not visible here)
+
+chess22k 1.14 on Vex 31 (go depth 13, its own depth meaning), positions=31
+   nodes=4895211  PV-extraction moves 0.096%  q moves 17.8%  null moves/nodes 0.152
+   nodes per search call that reached the move loop (Vex-like count): suite 4.539 | min 3.011 | median 4.402 | max 7.020
+   (search+qsearch calls)/nodes: suite 1.480 | min 1.152 | median 1.477 | max 1.611
+   illegal rejects/nodes 0.047  prunes before make/nodes 1.888

@@ -1,0 +1,10 @@
+TESTS candidate [INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+ engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+TESTS nocut [ERROR] Tests run: 5, Failures: 1, Errors: 0, Skipped: 0
+[ERROR]   MultiCutTest.aZeroWindowNodeWithTwoMovesAboveBetaReturnsSingularBeta:31 expected: <147> but was: <200>
+ engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+TESTS pvguard [ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0
+[ERROR]   MultiCutTest.aPrincipalVariationNodeRunsTheMoveLoop:41 expected: <200> but was: <147>
+[ERROR]   MultiCutTest.theGateNeedsEveryGuard:57 principal variation node ==> expected: <false> but was: <true>

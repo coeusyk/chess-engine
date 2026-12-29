@@ -1,0 +1,30 @@
+===== classical-own 1182
+1 notrepro 369 {('drawn', 'progress'): 217, ('won', 'progress'): 136, ('won', 'lose'): 7, ('drawn', 'lose'): 9}
+2 search2M 268 {('won', 'progress'): 113, ('drawn', 'progress'): 155}
+3 fail2M nosearch6M 397 {('won', 'lose'): 168, ('drawn', 'lose'): 198, ('won', 'keep'): 31}
+4 only6M 31 {('drawn', 'progress'): 17, ('won', 'progress'): 14}
+5 eval 83 {('drawn', 'lose'): 45, ('won', 'lose'): 28, ('won', 'keep'): 10}
+5 eval+hor 27 {('drawn', 'lose'): 9, ('won', 'lose'): 16, ('won', 'keep'): 2}
+5 horizon 2 {('drawn', 'lose'): 1, ('won', 'lose'): 1}
+5 undet 5 {('won', 'lose'): 1, ('drawn', 'lose'): 4}
+KEEP-ONLY criterion: keeps at 200k 414 | 2M fixes 273 | fail 2M 495 | 6M sample 133 fixed 31 fail 102
+  keep-only 6M-failing classes [(('eval', 'drawn'), 45), (('eval', 'won'), 26), (('eval+hor', 'drawn'), 9), (('eval+hor', 'won'), 15), (('horizon', 'drawn'), 1), (('horizon', 'won'), 1), (('undet', 'drawn'), 4), (('undet', 'won'), 1)]
+===== empyrean-own 22
+1 notrepro 6 {('drawn', 'lose'): 1, ('drawn', 'progress'): 4, ('won', 'progress'): 1}
+2 search2M 4 {('drawn', 'progress'): 2, ('won', 'progress'): 2}
+4 only6M 4 {('drawn', 'progress'): 1, ('won', 'progress'): 3}
+5 eval+hor 5 {('drawn', 'lose'): 2, ('won', 'keep'): 2, ('won', 'lose'): 1}
+5 horizon 3 {('drawn', 'lose'): 2, ('won', 'lose'): 1}
+KEEP-ONLY criterion: keeps at 200k 7 | 2M fixes 4 | fail 2M 11 | 6M sample 11 fixed 5 fail 6
+  keep-only 6M-failing classes [(('eval+hor', 'drawn'), 2), (('eval+hor', 'won'), 1), (('horizon', 'drawn'), 2), (('horizon', 'won'), 1)]
+===== all classical search 1204
+1 notrepro 379 {('drawn', 'progress'): 222, ('won', 'progress'): 140, ('won', 'lose'): 7, ('drawn', 'lose'): 10}
+2 search2M 270 {('won', 'progress'): 114, ('drawn', 'progress'): 156}
+3 fail2M nosearch6M 405 {('won', 'lose'): 172, ('drawn', 'lose'): 201, ('won', 'keep'): 32}
+4 only6M 31 {('drawn', 'progress'): 17, ('won', 'progress'): 14}
+5 eval 83 {('drawn', 'lose'): 45, ('won', 'lose'): 28, ('won', 'keep'): 10}
+5 eval+hor 28 {('drawn', 'lose'): 10, ('won', 'lose'): 16, ('won', 'keep'): 2}
+5 horizon 3 {('drawn', 'lose'): 2, ('won', 'lose'): 1}
+5 undet 5 {('won', 'lose'): 1, ('drawn', 'lose'): 4}
+KEEP-ONLY criterion: keeps at 200k 426 | 2M fixes 275 | fail 2M 503 | 6M sample 135 fixed 31 fail 104
+  keep-only 6M-failing classes [(('eval', 'drawn'), 45), (('eval', 'won'), 26), (('eval+hor', 'drawn'), 10), (('eval+hor', 'won'), 15), (('horizon', 'drawn'), 2), (('horizon', 'won'), 1), (('undet', 'drawn'), 4), (('undet', 'won'), 1)]

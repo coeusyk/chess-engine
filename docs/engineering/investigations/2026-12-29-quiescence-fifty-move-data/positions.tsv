@@ -1,0 +1,14 @@
+fen	false_mate_moves	winning_moves	proof
+8/8/8/3r2Q1/8/1K6/8/1k6 w - - 98 1	g5g1	g5d5	exact: rules and Syzygy
+8/3b1Q2/8/8/8/8/8/5K1k w - - 98 1	f7h7 f7h5	f7d7	exact: rules and Syzygy
+Q7/8/8/8/4b3/8/5K2/7k w - - 98 1	a8h8	a8e4	exact: rules and Syzygy
+8/8/Q7/8/8/3b2K1/8/7k w - - 98 1	a6a1	a6d3	exact: rules and Syzygy
+8/8/8/8/2bQ4/k1K5/8/8 w - - 98 1	d4a7	c3c4	exact: rules and Syzygy
+7k/8/Q4bK1/8/8/8/8/8 w - - 98 1	a6c8 a6a8	a6f6 g6f6	exact: rules and Syzygy
+7k/5K2/r7/8/8/8/8/5Q2 w - - 98 1	f1h3 f1h1	f1a6	exact: rules and Syzygy
+8/8/8/8/8/1K1Q4/3r4/k7 w - - 98 1	d3f1	d3d2	exact: rules and Syzygy
+1r5k/8/8/7K/8/8/7Q/8 w - - 98 1	h5g6	h2b8	exact: rules and Syzygy
+2Q5/8/8/8/6r1/8/2K5/k7 w - - 98 1	c8a8 c8a6	c8g4	exact: rules and Syzygy
+8/8/8/8/8/Q1n3K1/8/6k1 w - - 98 1	a3c1 a3a1	a3c3	exact: rules and Syzygy
+7Q/7b/8/8/8/4K3/8/4k3 w - - 98 1	h8a1	h8h7	exact: rules and Syzygy
+6k1/5ppp/8/8/8/8/1r3PPP/Q5K1 w - - 98 80	a1a8	a1b2	drawing move exact by legal moves; winning move not proved (Stockfish 17.1: +7.67 and +0.00 for the drawing move at 2,000,000 nodes)

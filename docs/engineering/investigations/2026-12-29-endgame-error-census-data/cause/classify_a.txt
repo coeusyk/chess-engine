@@ -1,0 +1,49 @@
+
+===== classical: 1204 errors (1182 made by this evaluator)
+-- all: n=1204 | not reproduced at 200k 379 (31%) | 2M fixes 270 (22%) | still failing at 2M 555 (46%) | 30x sample 150: fixed 31 (21%)
+-- own evaluator only: n=1182 | not reproduced at 200k 369 (31%) | 2M fixes 268 (23%) | still failing at 2M 545 (46%) | 30x sample 148: fixed 31 (21%)
+-- won, win->draw: n=537 | not reproduced at 200k 147 (27%) | 2M fixes 114 (21%) | still failing at 2M 276 (51%) | 30x sample 72: fixed 14 (19%)
+-- drawn, draw->loss: n=667 | not reproduced at 200k 232 (35%) | 2M fixes 156 (23%) | still failing at 2M 279 (42%) | 30x sample 78: fixed 17 (22%)
+-- KRPvKR: n=815 | not reproduced at 200k 225 (28%) | 2M fixes 214 (26%) | still failing at 2M 376 (46%) | 30x sample 106: fixed 25 (24%)
+-- not KRPvKR: n=389 | not reproduced at 200k 154 (40%) | 2M fixes 56 (14%) | still failing at 2M 179 (46%) | 30x sample 44: fixed 6 (14%)
+-- builds v0.8.0+: n=208 | not reproduced at 200k 68 (33%) | 2M fixes 39 (19%) | still failing at 2M 101 (49%) | 30x sample 25: fixed 4 (16%)
+-- builds with KPK+bare-king rule: n=59 | not reproduced at 200k 22 (37%) | 2M fixes 13 (22%) | still failing at 2M 24 (41%) | 30x sample 4: fixed 1 (25%)
+   30x-failing n=119 by rho all random won positions: {'evaluation + horizon': 28, 'evaluation': 83, 'undetermined (eval separates, horizon not exceeded)': 5, 'missing exact knowledge (horizon)': 3}
+   30x-failing n=119 by rho positions with DTZ>=11 (secondary): {'missing exact knowledge (horizon)': 9, 'evaluation': 86, 'undetermined (eval separates, horizon not exceeded)': 2, 'evaluation + horizon': 22}
+   |DTZ| needed among 30x-failing: [('5-12', 57), ('<=4', 9), ('>12', 53)] median depth at 30x 18 need > depth: 31 need > seldepth: 10
+   margin keep-minus-played (200k, each searched alone), all drawn: n=667 median 0 quartiles -13/14 | within 12 cp 317 (48%) | within 50 526 (79%) | losing move scored >= keeping 355 (53%) | keeping better by >100 62 (9%)
+   margin keep-minus-played (200k, each searched alone), drawn, failing at 200k: n=435 median -6 quartiles -26/3 | within 12 cp 220 (51%) | within 50 366 (84%) | losing move scored >= keeping 303 (70%) | keeping better by >100 5 (1%)
+   margin keep-minus-played (200k, each searched alone), drawn, failing at 200k and 2M: n=279 median -11 quartiles -38/0 | within 12 cp 126 (45%) | within 50 223 (80%) | losing move scored >= keeping 216 (77%) | keeping better by >100 2 (1%)
+
+===== empyrean: 1204 errors (22 made by this evaluator)
+-- all: n=1204 | not reproduced at 200k 946 (79%) | 2M fixes 89 (7%) | still failing at 2M 169 (14%) | 30x sample 169: fixed 32 (19%)
+-- own evaluator only: n=22 | not reproduced at 200k 6 (27%) | 2M fixes 4 (18%) | still failing at 2M 12 (55%) | 30x sample 12: fixed 4 (33%)
+-- won, win->draw: n=537 | not reproduced at 200k 364 (68%) | 2M fixes 46 (9%) | still failing at 2M 127 (24%) | 30x sample 127: fixed 19 (15%)
+-- drawn, draw->loss: n=667 | not reproduced at 200k 582 (87%) | 2M fixes 43 (6%) | still failing at 2M 42 (6%) | 30x sample 42: fixed 13 (31%)
+-- KRPvKR: n=815 | not reproduced at 200k 713 (87%) | 2M fixes 38 (5%) | still failing at 2M 64 (8%) | 30x sample 64: fixed 11 (17%)
+-- not KRPvKR: n=389 | not reproduced at 200k 233 (60%) | 2M fixes 51 (13%) | still failing at 2M 105 (27%) | 30x sample 105: fixed 21 (20%)
+-- builds v0.8.0+: n=208 | not reproduced at 200k 157 (75%) | 2M fixes 15 (7%) | still failing at 2M 36 (17%) | 30x sample 36: fixed 5 (14%)
+-- builds with KPK+bare-king rule: n=59 | not reproduced at 200k 34 (58%) | 2M fixes 8 (14%) | still failing at 2M 17 (29%) | 30x sample 17: fixed 4 (24%)
+   30x-failing n=137 by rho all random won positions: {'evaluation + horizon': 63, 'evaluation': 69, 'missing exact knowledge (horizon)': 5}
+   30x-failing n=137 by rho positions with DTZ>=11 (secondary): {'missing exact knowledge (horizon)': 55, 'evaluation + horizon': 13, 'undetermined (eval separates, horizon not exceeded)': 59, 'evaluation': 10}
+   |DTZ| needed among 30x-failing: [('5-12', 36), ('<=4', 15), ('>12', 86)] median depth at 30x 16 need > depth: 68 need > seldepth: 30
+   margin keep-minus-played (200k, each searched alone), all drawn: n=667 median 233 quartiles 58/351 | within 12 cp 66 (10%) | within 50 150 (22%) | losing move scored >= keeping 66 (10%) | keeping better by >100 456 (68%)
+   margin keep-minus-played (200k, each searched alone), drawn, failing at 200k: n=85 median 11 quartiles -11/51 | within 12 cp 24 (28%) | within 50 56 (66%) | losing move scored >= keeping 34 (40%) | keeping better by >100 16 (19%)
+   margin keep-minus-played (200k, each searched alone), drawn, failing at 200k and 2M: n=42 median 0 quartiles -18/36 | within 12 cp 12 (29%) | within 50 27 (64%) | losing move scored >= keeping 23 (55%) | keeping better by >100 6 (14%)
+
+KRPvKR   classical n= 815 not-reproduced  225 2M-fixes  214 still  376 | 30x sample 106 fixed  25 | rho all +0.043 tech 0.04
+KRPvKR   empyrean  n= 815 not-reproduced  713 2M-fixes   38 still   64 | 30x sample  64 fixed  11 | rho all -0.011 tech 0.177
+KQPvKQ   classical n= 170 not-reproduced   57 2M-fixes   27 still   86 | 30x sample  22 fixed   4 | rho all -0.009 tech -0.02
+KQPvKQ   empyrean  n= 170 not-reproduced   93 2M-fixes   18 still   59 | 30x sample  59 fixed   8 | rho all -0.087 tech 0.105
+KRvKN    classical n=  86 not-reproduced   33 2M-fixes   16 still   37 | 30x sample  10 fixed   1 | rho all +0.054 tech 0.17
+KRvKN    empyrean  n=  86 not-reproduced   66 2M-fixes    7 still   13 | 30x sample  13 fixed   5 | rho all -0.050 tech 0.147
+KRvKB    classical n=  54 not-reproduced   10 2M-fixes    8 still   36 | 30x sample   7 fixed   1 | rho all +0.199 tech 0.052
+KRvKB    empyrean  n=  54 not-reproduced   22 2M-fixes   17 still   15 | 30x sample  15 fixed   5 | rho all +0.029 tech 0.004
+KPvK     classical n=  22 not-reproduced   22 2M-fixes    0 still    0 | 30x sample   0 fixed   0 | rho all +0.172 tech 0.268
+KPvK     empyrean  n=  22 not-reproduced   22 2M-fixes    0 still    0 | 30x sample   0 fixed   0 | rho all +0.172 tech 0.268
+KRNvKR   classical n=  18 not-reproduced    6 2M-fixes    3 still    9 | 30x sample   3 fixed   0 | rho all +0.052 tech 0.003
+KRNvKR   empyrean  n=  18 not-reproduced    9 2M-fixes    2 still    7 | 30x sample   7 fixed   3 | rho all -0.005 tech 0.039
+KRBvKR   classical n=  15 not-reproduced    8 2M-fixes    2 still    5 | 30x sample   0 fixed   0 | rho all +0.077 tech -0.051
+KRBvKR   empyrean  n=  15 not-reproduced    3 2M-fixes    6 still    6 | 30x sample   6 fixed   0 | rho all +0.001 tech 0.021
+KPvKP    classical n=  14 not-reproduced   14 2M-fixes    0 still    0 | 30x sample   0 fixed   0 | rho all +0.155 tech 0.123
+KPvKP    empyrean  n=  14 not-reproduced   14 2M-fixes    0 still    0 | 30x sample   0 fixed   0 | rho all +0.131 tech 0.504

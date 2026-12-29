@@ -108,7 +108,7 @@ class NodeAccountingTest {
         calls.setAccessible(true);
         assertEquals(2L, calls.getLong(searcher));
         SearchResult empty = new SearchResult(null, 0, 0, List.of(), 0, 0, 0, 0.0, 0, 0, 0, 0.0, false,
-                0, 0, 0, 0, 0, 0, 0, 0);
+                0, 0, 0, 0, 0, 0, 0, 0, false);
         assertEquals(1L, searcher.nodeAccounting(empty).qMakes());
     }
 

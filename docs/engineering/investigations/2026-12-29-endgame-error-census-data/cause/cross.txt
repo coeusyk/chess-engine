@@ -1,0 +1,26 @@
+errors made by classical (n=1182), searched with classical: fails at 200k 813 (69%); drawn n=655 margin median -1 within 12cp 312
+errors made by classical (n=1182), searched with empyrean: fails at 200k 242 (20%); drawn n=655 margin median 242 within 12cp 60
+errors made by empyrean (n=22), searched with classical: fails at 200k 12 (55%); drawn n=12 margin median 15 within 12cp 5
+errors made by empyrean (n=22), searched with empyrean: fails at 200k 16 (73%); drawn n=12 margin median -2 within 12cp 6
+classical builds v0.8.0+ 186 [('1 not reproduced at 200k', 58), ('2 search: fixed at 2M', 37), ('3 failing at 2M, no 6M search', 68), ('4 fixed only at 6M', 4), ('5 evaluation', 11), ('5 evaluation+horizon', 6), ('5 horizon (exact knowledge)', 2)]
+classical builds with KPK and bare-king rule 37 [('1 not reproduced at 200k', 12), ('2 search: fixed at 2M', 11), ('3 failing at 2M, no 6M search', 12), ('4 fixed only at 6M', 1), ('5 evaluation', 1)]
+classical won 527 [('1 not reproduced at 200k', 143), ('2 search: fixed at 2M', 113), ('3 failing at 2M, no 6M search', 199), ('4 fixed only at 6M', 14), ('5 evaluation', 38), ('5 evaluation+horizon', 18), ('5 horizon (exact knowledge)', 1), ('5 undetermined', 1)]
+classical drawn 655 [('1 not reproduced at 200k', 226), ('2 search: fixed at 2M', 155), ('3 failing at 2M, no 6M search', 198), ('4 fixed only at 6M', 17), ('5 evaluation', 45), ('5 evaluation+horizon', 9), ('5 horizon (exact knowledge)', 1), ('5 undetermined', 4)]
+classical KRPvKR 813 [('1 not reproduced at 200k', 225), ('2 search: fixed at 2M', 214), ('3 failing at 2M, no 6M search', 268), ('4 fixed only at 6M', 25), ('5 evaluation', 77), ('5 evaluation+horizon', 4)]
+classical KQPvKQ 162 [('1 not reproduced at 200k', 52), ('2 search: fixed at 2M', 27), ('3 failing at 2M, no 6M search', 62), ('4 fixed only at 6M', 4), ('5 evaluation', 4), ('5 evaluation+horizon', 13)]
+classical KRvKN 82 [('1 not reproduced at 200k', 30), ('2 search: fixed at 2M', 15), ('3 failing at 2M, no 6M search', 27), ('4 fixed only at 6M', 1), ('5 evaluation', 2), ('5 evaluation+horizon', 7)]
+classical KRvKB 50 [('1 not reproduced at 200k', 9), ('2 search: fixed at 2M', 7), ('3 failing at 2M, no 6M search', 28), ('4 fixed only at 6M', 1), ('5 undetermined', 5)]
+classical 3 men 22 [('1 not reproduced at 200k', 22)]
+classical 4 men 151 [('1 not reproduced at 200k', 56), ('2 search: fixed at 2M', 22), ('3 failing at 2M, no 6M search', 55), ('4 fixed only at 6M', 2), ('5 evaluation', 2), ('5 evaluation+horizon', 7), ('5 horizon (exact knowledge)', 2), ('5 undetermined', 5)]
+classical 5 men 1009 [('1 not reproduced at 200k', 291), ('2 search: fixed at 2M', 246), ('3 failing at 2M, no 6M search', 342), ('4 fixed only at 6M', 29), ('5 evaluation', 81), ('5 evaluation+horizon', 20)]
+empyrean builds v0.8.0+ 22 [('1 not reproduced at 200k', 6), ('2 search: fixed at 2M', 4), ('4 fixed only at 6M', 4), ('5 evaluation+horizon', 5), ('5 horizon (exact knowledge)', 3)]
+empyrean builds with KPK and bare-king rule 22 [('1 not reproduced at 200k', 6), ('2 search: fixed at 2M', 4), ('4 fixed only at 6M', 4), ('5 evaluation+horizon', 5), ('5 horizon (exact knowledge)', 3)]
+empyrean won 10 [('1 not reproduced at 200k', 1), ('2 search: fixed at 2M', 2), ('4 fixed only at 6M', 3), ('5 evaluation+horizon', 3), ('5 horizon (exact knowledge)', 1)]
+empyrean drawn 12 [('1 not reproduced at 200k', 5), ('2 search: fixed at 2M', 2), ('4 fixed only at 6M', 1), ('5 evaluation+horizon', 2), ('5 horizon (exact knowledge)', 2)]
+empyrean KRPvKR 2 [('2 search: fixed at 2M', 1), ('4 fixed only at 6M', 1)]
+empyrean KQPvKQ 8 [('1 not reproduced at 200k', 3), ('4 fixed only at 6M', 2), ('5 evaluation+horizon', 3)]
+empyrean KRvKN 4 [('1 not reproduced at 200k', 3), ('4 fixed only at 6M', 1)]
+empyrean KRvKB 4 [('2 search: fixed at 2M', 2), ('5 evaluation+horizon', 2)]
+empyrean 3 men 0 []
+empyrean 4 men 9 [('1 not reproduced at 200k', 3), ('2 search: fixed at 2M', 3), ('4 fixed only at 6M', 1), ('5 evaluation+horizon', 2)]
+empyrean 5 men 13 [('1 not reproduced at 200k', 3), ('2 search: fixed at 2M', 1), ('4 fixed only at 6M', 3), ('5 evaluation+horizon', 3), ('5 horizon (exact knowledge)', 3)]

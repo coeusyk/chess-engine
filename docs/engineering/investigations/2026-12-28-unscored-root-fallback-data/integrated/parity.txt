@@ -1,0 +1,5 @@
+fallback against longgame classical bench31 identical 31 of 31 nodes 4119334 4119334
+fallback against longgame classical middle40 identical 40 of 40 nodes 3099288 3099288
+fallback against longgame nnue bench31 identical 31 of 31 nodes 4010286 4010286
+fallback against longgame nnue middle40 identical 40 of 40 nodes 4187329 4187329
+PASS

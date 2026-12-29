@@ -1,0 +1,5 @@
+1208 Counter({(0, -1): 667, (1, 0): 541}) Counter({5: 1026, 4: 160, 3: 22})
+[('KRPvKR', 818), ('KQPvKQ', 170), ('KRvKN', 86), ('KRvKB', 54), ('KPvK', 22), ('KRNvKR', 18)]
+games with error 446
+run-classical KRPvKR errors 28 KQPvKQ 0
+run-empyrean KRPvKR errors 2 KQPvKQ 8

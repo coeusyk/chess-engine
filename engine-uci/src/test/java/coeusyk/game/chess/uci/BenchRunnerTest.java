@@ -100,6 +100,13 @@ class BenchRunnerTest {
         assertEquals(totalNodes(plain), Long.parseLong(summary.group(1)));
         assertTrue(Long.parseLong(summary.group(2)) > 0);
         assertTrue(withAccounting.contains("entry-residual=0 | q-residual=0 | call-residual=0"), withAccounting);
+
+        var makes = Pattern.compile("root-makes=(\\d+) \\| ab-makes=(\\d+) \\| singular-makes=(\\d+) \\| null-makes=\\d+ \\| q-makes=(\\d+)")
+            .matcher(withAccounting);
+        assertTrue(makes.find(), withAccounting);
+        long moves = Long.parseLong(makes.group(1)) + Long.parseLong(makes.group(2)) + Long.parseLong(makes.group(3))
+            + Long.parseLong(makes.group(4));
+        assertTrue(withAccounting.contains("Node-accounting-moves: moves=" + moves + " |"), withAccounting);
     }
 
     private static java.util.List<String> positionLines(String benchOutput) {

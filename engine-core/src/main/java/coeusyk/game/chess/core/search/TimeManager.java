@@ -11,6 +11,7 @@ public class TimeManager {
     private volatile long softLimitMs = 1;
     private volatile long hardLimitMs = 1;
     private volatile long startNanos;
+    private volatile long reportNanos;
     private boolean originPending;
     private long pendingOriginNanos;
     private long ponderSoftLimitMs;
@@ -153,7 +154,13 @@ public class TimeManager {
 
     public synchronized void startNow() {
         startNanos = originPending ? pendingOriginNanos : System.nanoTime();
+        reportNanos = startNanos;
         originPending = false;
+    }
+
+    /** Time searched, for info lines. Unlike {@link #elapsedMs()}, ponderhit does not restart it during a search. */
+    public long searchedMs() {
+        return reportNanos == 0 ? 0 : (System.nanoTime() - reportNanos) / 1_000_000L;
     }
 
     public boolean shouldStopSoft() {

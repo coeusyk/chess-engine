@@ -237,14 +237,8 @@ class UciApplicationIntegrationTest {
 
     @Test
     void bookDepthUsesFullmoveNumberFromFen(@TempDir Path tempDir) throws Exception {
-        Path book = tempDir.resolve("book.bin");
+        Path book = writeStartPositionBook(tempDir);
         Board start = new Board();
-        try (DataOutputStream out = new DataOutputStream(Files.newOutputStream(book))) {
-            out.writeLong(PolyglotKey.compute(start));
-            out.writeShort((12 << 6) | 28); // e2e4
-            out.writeShort(1);
-            out.writeInt(0);
-        }
         harness = UciHarness.startWithDiagnostics();
         harness.send("setoption name BookFile value " + book);
         harness.send("setoption name OwnBook value true");
@@ -255,6 +249,37 @@ class UciApplicationIntegrationTest {
         harness.send("position fen " + start.toFen().replaceFirst(" 1$", " 35"));
         harness.send("go depth 1");
         assertNotNull(harness.awaitDiagnostic(line -> line.contains("event=bestmove source=main-result"), Duration.ofSeconds(5)));
+    }
+
+    /** The book move need not be in the list, so go searchmoves searches even where the book has an answer. */
+    @Test
+    void searchMovesRestrictsTheAnswerWithTheOpeningBook(@TempDir Path tempDir) throws Exception {
+        Path book = writeStartPositionBook(tempDir);
+        harness = UciHarness.start();
+        harness.send("setoption name BookFile value " + book);
+        harness.send("setoption name OwnBook value true");
+        harness.send("position startpos");
+
+        // Control: the book answers an ordinary go.
+        harness.send("go depth 1");
+        assertEquals("bestmove e2e4", harness.awaitLine(line -> line.startsWith("bestmove "), Duration.ofSeconds(5)));
+
+        harness.send("go depth 2 searchmoves a2a3");
+        String bestmove = harness.awaitLine(line -> line.startsWith("bestmove "), Duration.ofSeconds(10));
+        assertNotNull(bestmove);
+        assertEquals("a2a3", bestmove.split(" ")[1]);
+    }
+
+    /** A Polyglot book whose only answer is e2e4 in the start position. */
+    private static Path writeStartPositionBook(Path dir) throws IOException {
+        Path book = dir.resolve("book.bin");
+        try (DataOutputStream out = new DataOutputStream(Files.newOutputStream(book))) {
+            out.writeLong(PolyglotKey.compute(new Board()));
+            out.writeShort((12 << 6) | 28); // e2e4
+            out.writeShort(1);
+            out.writeInt(0);
+        }
+        return book;
     }
 
     @Test
@@ -691,6 +716,30 @@ class UciApplicationIntegrationTest {
         assertTrue(diagnosticLong(bestmove, "search_elapsed_ns") > 0);
         assertEquals(0, diagnosticInt(drained, "helper_pending"));
         assertTrue(drained.contains("hashfull="), "Post-drain TT fullness missing: " + drained);
+    }
+
+    /**
+     * The diagnostic says whether the score is only a lower bound. The first search is the fail high cut of
+     * FailHighAnswerTest by a node limit, which plays no bound, and the second completes its depth. Only the clock can
+     * give a bound, and no clock cut can be pinned from outside, so the mark itself rests on SearchResult.lowerBound.
+     */
+    @Test
+    void theBestmoveDiagnosticSaysThatANodeLimitAnswersWithNoBound() throws Exception {
+        harness = UciHarness.startWithDiagnostics();
+        harness.send("setoption name Hash value 16");
+        harness.send("setoption name OwnBook value false");
+        String[] gos = {"go nodes 840", "go depth 4"};
+        for (int i = 0; i < gos.length; i++) {
+            long searchId = i + 1;
+            harness.send("ucinewgame");
+            harness.send("position fen 6k1/1p2bpp1/p2B3p/2r1P3/1P6/P2p2P1/5P1P/5K2 w - - 0 25");
+            harness.send(gos[i]);
+            assertNotNull(harness.awaitLine(line -> line.startsWith("bestmove "), Duration.ofSeconds(10)), gos[i]);
+            String bestmove = harness.awaitDiagnostic(line -> isDiagnostic(line, searchId, "bestmove"),
+                    Duration.ofSeconds(5));
+            assertNotNull(bestmove, gos[i]);
+            assertEquals("false", diagnosticField(bestmove, "main_score_lowerbound"), bestmove);
+        }
     }
 
     static Stream<Arguments> activeHashResizeArms() {

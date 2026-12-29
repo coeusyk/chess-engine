@@ -1,0 +1,11 @@
+done off
+done on
+CEIL nnue bench31 positions 31 entries=25092162 sing=15739 singpv=881 holds=2611 elig=2581 would=1883 failed=698 failedcalls=194379 wouldcalls=325298 right=1883 wrong=0 negext=4847 negextpv=5 cuts=0
+CEIL nnue bench31 share of calls in would-cut move loops 0.0130, share in failed tries 0.0077, singularBeta>=beta 0.1659, would-cut per singular search 0.1196
+DEPTH nnue bench31 on/off geomean and 95% (0.9609, 0.8679, 1.0562) total 0.8919 cuts 2435 singular 14980 positions changed 30 best moves changed 7
+CEIL nnue middle40 positions 40 entries=35690549 sing=11653 singpv=713 holds=2124 elig=2084 would=1572 failed=512 failedcalls=158026 wouldcalls=241803 right=1572 wrong=0 negext=3185 negextpv=5 cuts=0
+CEIL nnue middle40 share of calls in would-cut move loops 0.0068, share in failed tries 0.0044, singularBeta>=beta 0.1823, would-cut per singular search 0.1349
+DEPTH nnue middle40 on/off geomean and 95% (0.8075, 0.6446, 0.9754) total 0.6384 cuts 2247 singular 11756 positions changed 40 best moves changed 10
+CEIL nnue all positions 71 entries=60782711 sing=27392 singpv=1594 holds=4735 elig=4665 would=3455 failed=1210 failedcalls=352405 wouldcalls=567101 right=3455 wrong=0 negext=8032 negextpv=10 cuts=0
+CEIL nnue all share of calls in would-cut move loops 0.0093, share in failed tries 0.0058, singularBeta>=beta 0.1729, would-cut per singular search 0.1261
+DEPTH nnue all on/off geomean and 95% (0.8712, 0.7553, 0.9773) total 0.7430 cuts 4682 singular 26736 positions changed 70 best moves changed 17
