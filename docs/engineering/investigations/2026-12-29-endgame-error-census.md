@@ -1,6 +1,6 @@
 # Endgame errors in the committed games, and their causes
 
-2026-12-29. Every committed game was replayed against exact Syzygy tables of up to 5 men, and the errors were searched again with current develop (`7b347c2b`). The question was which endgame weaknesses come from the evaluation, which from the search and which from missing exact knowledge, and what local Syzygy tables would change. No game was played for this and nothing was trained.
+2026-12-29. Every committed game was replayed against exact Syzygy tables of up to 5 men, and the errors were searched again with develop as of `7b347c2b`. The question was which endgame weaknesses come from the evaluation, which from the search and which from missing exact knowledge, and what local Syzygy tables would change. No match was played for this and nothing was trained. The four-man and the bishop and knight endings were played out against a defence from the tables.
 
 ## Result
 
@@ -51,11 +51,11 @@ An error is a move that makes the exact outcome worse under the fifty-move rule,
 | KRvKB | 4,536 | 54 (1.19 %) | 25 of 77 | 29 of 4,419 |
 | KPvK | 9,909 | 22 (0.22 %) | 13 of 1,192 | 9 of 7,364 |
 
-624 errors changed the recorded result alone and 402 together with later ones. 609 were given back by the opponent, and 18 lost nothing because of an adjudication. All 22 KPvK errors come from builds without the king and pawn table that develop has now.
+Seen from the side that made the error, the game ended worse than the tables gave before that move after 1,026 of the errors, in 632 games. In 624 of these cases no further error followed, in 402 a later error of either side did, so the move alone need not be the cause. 609 errors were given back by the opponent, and 18 lost nothing because of an adjudication. This count is about single moves and is not the 410 games above, which compare the end of a game with its first checkable position. 215 of the 632 games ended as that first position stood, because each side erred once. The other way round, 147 of the 564 games that ended differently from it hold no such error: they are drawn endings that were resigned. All 22 KPvK errors come from builds without the king and pawn table that develop has now.
 
 ## Causes
 
-This part covers the 1,208 errors that a first count with 26 tables of 5 men had found: all with 3 or 4 men, KRPvKR and KQPvKQ among them. The 445 that the full set added, mostly endings with pawns on both sides, were not searched again.
+This part covers the 1,208 errors that a first count with 26 tables of 5 men had found: all with 3 or 4 men, KRPvKR and KQPvKQ among them. The 445 that the full set added, 440 of them with a pawn on the board and 150 with pawns on both sides, were not searched again. Four of the 1,208 (one KBNvKN, three KRPvKR, all by Classical) are in no row of the table below, because no list of the moves that keep the result was stored for them. So it covers 1,182 and 22.
 
 Each position was searched by develop from an empty table with 200,000 nodes, which gives about the depth the games had, and again with 2 million. A search succeeds when its move keeps the outcome.
 
@@ -108,7 +108,9 @@ Outside any table of practical size are the games that end before 7 men, which a
 - Nothing with 6 men or more was measured.
 - Distance to the next capture or pawn move is not distance to mate.
 - `h512_s8_a` was not examined.
-- One agent produced this and a second one of the same model family checked it. The second wrote its own replay. Both programs were run again with all 75 tables and name the same 1,653 errors, and 20 of the first count agree with Fathom. It read the outputs of the margin, probe and four-man runs without repeating them. An external review is outstanding.
+- **Whose games.** Nearly all of them are Vex against Vex. Of the checked moves 16 come from one other program, and no game was played by develop `da1ae749` or with #602, #608 and #609. What tables would give one side against an opponent that has none was not looked at. If each of the 410 changed games were worth half a point to the same side, that would be about 0.5 percent of the score, or 3 to 4 Elo, as a bound and not an estimate.
+- `census/wrong_resign.txt` is an output of the first count and says 126 and 67. The figures 165, 87 and 77 above are from the full count, in `check/more_full.txt`. The list of the 165 games was not committed, only that of the first count.
+- One agent produced this and a second one of the same model family checked it. The second wrote its own replay. Both programs were run again with all 75 tables and name the same 1,653 errors, and 20 of the first count agree with Fathom. It read the outputs of the margin, probe and four-man runs without repeating them. An external review (Gemini Helium, 2026-12-29) recomputed the counts from the committed files and confirmed them. The definition of a changed result and the four missing errors were added after it.
 
 ## Records
 
