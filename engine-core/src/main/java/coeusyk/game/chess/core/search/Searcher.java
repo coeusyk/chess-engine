@@ -2599,8 +2599,8 @@ public class Searcher {
      * largest any search can have ({@link #MAX_CHECK_EXTENSIONS}), not the current iteration's: entries
      * outlive the iteration, the {@code go} command and the helper thread that stored them, so a bound that
      * depends on who is asking would trust a deep entry stored under a large allowance at a shallow
-     * iteration with a small one. Quiescence never checks the rule and does not use the table, so it adds
-     * nothing to the horizon.
+     * iteration with a small one. Quiescence checks the rule too, and the quiet check evasions it can add are
+     * not counted here.
      */
     static boolean fiftyMoveSensitive(int halfmoveClock, int depth) {
         return halfmoveClock + depth + MAX_CHECK_EXTENSIONS >= 100;
@@ -2647,6 +2647,17 @@ public class Searcher {
         if ((nodeBudget != null && !nodeBudget.tryConsume()) || shouldStopHard.getAsBoolean()) {
             aborted = true;
             return alpha;
+        }
+
+        // Alpha-beta checks the fifty-move rule at entry to quiescence. Deeper, only a check evasion can leave the clock
+        // running, because every other move searched here is a capture or a pawn move. A mate given by that evasion
+        // stands, and so does a stalemate, so the rare node at clock 100 looks for a legal move before it takes the draw.
+        if (qPly > 0 && board.isFiftyMoveRuleDraw()) {
+            if (hasLegalMove(board, ply)) {
+                return contemptScore(board);
+            }
+            leafNodes++;
+            return evaluateTerminal(board, ply);
         }
 
         // Alpha-beta checks repetition at entry to quiescence. Evasions can repeat deeper in the line.
