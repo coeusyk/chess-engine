@@ -19,7 +19,7 @@ The threshold keeps the earlier derivation (the largest false-cut clearance plus
 
 ## The correction
 
-Commit `e68ae600` on the local branch `fix/empyrean-rfp-shallow`, parent `0a1abb9d` (candidate C's production head). In `Searcher.canApplyReverseFutility`, a cut needs a clearance of at least 0 everywhere. Where the network scores the node and the remaining depth is 1 or 2, it needs at least 63. Classical, the endings Classical owns, and depths 3 to 6 keep their boundary. Three new tests in `ReverseFutilityTest` fix the boundary at 62 and 63 cp at depths 1 and 2, including the improving margin at depth 2, the unchanged boundary at depths 3 to 6, and Classical's. The first failed before the change and all pass after it. Network bench to depth 13: 5,208,839 nodes. Classical: 4,393,349, unchanged.
+Commit `e68ae600` in the tag `archive/empyrean-rfp-shallow` (a local branch `fix/empyrean-rfp-shallow` until 2026-12-29), parent `0a1abb9d` (candidate C's production head). In `Searcher.canApplyReverseFutility`, a cut needs a clearance of at least 0 everywhere. Where the network scores the node and the remaining depth is 1 or 2, it needs at least 63. Classical, the endings Classical owns, and depths 3 to 6 keep their boundary. Three new tests in `ReverseFutilityTest` fix the boundary at 62 and 63 cp at depths 1 and 2, including the improving margin at depth 2, the unchanged boundary at depths 3 to 6, and Classical's. The first failed before the change and all pass after it. Network bench to depth 13: 5,208,839 nodes. Classical: 4,393,349, unchanged.
 
 ## New, independent positions
 

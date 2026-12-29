@@ -1525,3 +1525,27 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** the host has two speeds that lie 15 percent apart, and changed between them while nothing else was busy. The cause is not known. The same jar changes with it, so absolute speeds of two sessions must not be compared. The regression gate alternates its builds and is not affected.
 
 **Measurements:** `--bench-raw 13`, one thread, Hash 16, median and range of 21 rounds. Classical: 4,119,334 reported nodes in 9.08 s (7.84 to 9.43), 453,871 reported NPS, 13,914,028 moves made, 1,533,057 a second. Empyrean I: 4,010,286 reported nodes in 8.16 s (7.06 to 8.40), 491,456 reported NPS, 12,458,537 moves made, 1,526,781 a second.
+
+### [2026-12-29] Repository cleanup: branches and worktrees, with archive tags
+
+**Built:** an audit of all branches and worktrees, 59 new archive tags on GitHub, and the deletion of what they or develop preserve. Branches went from 78 to 12 locally and from 68 to 11 on GitHub, worktrees from 39 to 5.
+
+**Decisions Made:**
+
+- **A tag holds what a branch held.** Every deleted tip that is not in develop's history has an annotated tag `archive/...` on GitHub that peels to it, or to a commit that contains it. The temporary branches `lab/<name>` are the tags `archive/lab-<name>`. Records that name a lab branch mean this tag. The two handoffs of the cloud sessions are `archive/cloud-handoff-20261228` and `archive/cloud-handoff-20261229`.
+- **Kept:** the branches of the open pull requests, `fix/unscored-root-fallback`, because `study.py` of its record checks a commit against the branch by name and is itself checksummed, and one local research branch whose files name local folders and which is therefore not published.
+- **Seven commits that records cite were on no branch or tag.** They are now `archive/cited/<commit>`.
+
+**Broke / Fixed:** a link in `phase-21.md` to a branch that was gone, two links in the texts of #602 and #612, and four records that named a branch as the place of a commit. The records of the search audit said that 31 raw logs were missing. They were recovered, match their hashes and confirm the numbers.
+
+**Measurements:** all 832 commits that the records cite stay reachable. A backup with all refs was restored in a scratch folder before the first deletion, and the 40 recovered logs were checked from it.
+
+### [2026-12-29] The Tomcat advisory on the default branch is the one fixed by #604
+
+**Built:** nothing.
+
+**Decisions Made:** no second update. The open critical alert is GHSA-hjgg-fgrg-v37h, Tomcat 10.1.20 to 10.1.61. The alerts read the default branch, `master`, which still has 10.1.59. develop has 10.1.62 since #604. The alert closes with the next promotion. #604 records why the engine is not affected.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none.
