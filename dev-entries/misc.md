@@ -1282,10 +1282,10 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:**
 
-- Tests: 4 of the 6 new ones fail on develop. The 13 targeted search test classes, 120 tests, pass.
+- Tests: 4 of the 6 new ones fail on develop. The targeted search test classes pass.
 - Bench: `--bench-raw 13` node lines equal develop, 4,119,334 nodes with Classical and 4,010,286 with Empyrean I.
 - Reproduction: develop answers 13 of 13 positions with a drawing move with Classical and 12 of 13 with Empyrean I, the corrected build none.
-- Fuzz at clocks 94 to 99, 48,032 searches per build: 61 false mate claims on develop, none on the corrected build, none unresolved. A second check with game history, a warm table and clocks of 70 to 99 (Classical, 593 claims) found none false and left 2 long mates unresolved.
+- Fuzz at clocks 94 to 99, 48,032 searches per build: 61 false mate claims on develop, none on the corrected build, none unresolved. With game history, a warm table and clocks of 70 to 99, all 519 claims in 2,508 searches of the merged build are true.
 - Fixed depth 8 on 400 positions per band of clocks: identical output at 0 to 30, 40 to 65 and 66 to 83 with both evaluators. At 84 to 99 the best move differs in 5 (Classical) and 12 (Empyrean I) positions. No time was measured.
 
 ### [2026-12-28] Continuation history gains with Empyrean I (PR #602)

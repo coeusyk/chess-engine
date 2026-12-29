@@ -42,6 +42,8 @@ A quiescence node below the entry node with a halfmove clock of 100 is now drawn
 
 No claim stayed unresolved and no printed line contradicted its claim.
 
+`fuzz_history.py` plays random late positions on with their game history and without clearing the table, at clocks from 70 to 99. Of the merged build (develop `ea35fde3`) it recorded 519 mate claims in 2,508 searches with both evaluators, and `verify_history.py` proved all of them.
+
 ## What it changes elsewhere
 
 Quiescence nodes below the entry node compare the clock with 100. Only a node that reaches it looks for a legal move. `compare.py` searches 400 positions to depth 8 in each band of clocks, develop against this build:
@@ -77,8 +79,8 @@ It was dropped. The old allowance covers every entry stored by an iteration of d
 - External review and the native gate are outstanding.
 - A node at the quiescence depth cap below clock 100 still returns the static value when it is in check, also if it is mate.
 - Quiescence still does not test insufficient material, and below clock 100 it still misses some stalemates.
-- The fuzz runs one thread from a FEN without game history, at clocks 94 to 99. Repetition, MultiPV and helper threads are not exercised.
+- The fuzz runs one thread. MultiPV and helper threads are not exercised.
 
 ## Files
 
-[Data folder](2026-12-29-quiescence-fifty-move-data): the positions with their outcome (`positions.tsv`), `reproduce.py` with `oracle.py`, `fuzz.py`, `verify.py` and `compare.py`, and the results before and after (`reproduce.txt`, `fuzz-summary.tsv`, `false-claims-develop.jsonl`, `bench-nodes.txt`, `compare.txt`), with `SHA256SUMS`. The scripts take every path as an argument. For the Empyrean I half the jar has to contain the network: build it with `-Dvex.networkDir` set to the absolute path of `networks/empyrean-1`.
+[Data folder](2026-12-29-quiescence-fifty-move-data): the positions with their outcome (`positions.tsv`), `reproduce.py` with `oracle.py`, `fuzz.py`, `verify.py`, `fuzz_history.py`, `verify_history.py` and `compare.py`, and the results before and after (`reproduce.txt`, `fuzz-summary.tsv`, `false-claims-develop.jsonl`, `bench-nodes.txt`, `compare.txt`), with `SHA256SUMS`. The scripts take every path as an argument. For the Empyrean I half the jar has to contain the network: build it with `-Dvex.networkDir` set to the absolute path of `networks/empyrean-1`.
