@@ -49,7 +49,9 @@ public class UciApplication {
     private static final int MAX_PLY = 128;
     private static final int MAX_SEARCH_DEPTH = 127;
 
-    private Board board = new Board();
+    Board board = new Board();
+    /** The position command with moves that {@link #board} is the exact result of, or null. */
+    private String playedCommand;
     private int multiPV = 1;
     private int hashSizeMb = 64;
     private int pawnHashSizeMb = 1;
@@ -350,6 +352,7 @@ public class UciApplication {
             } else if ("ucinewgame".equals(line)) {
                 drainSearch();
                 board = new Board();
+                playedCommand = null;
                 // Full TT clear (not just age-bump) ensures no stale entries from
                 // the previous game are visible to the next game's search.
                 sharedTT.clear();
@@ -538,7 +541,7 @@ public class UciApplication {
         }
     }
 
-    private void handlePosition(String command) {
+    void handlePosition(String command) {
         String[] parts = command.split("\\s+");
         if (parts.length < 2) {
             return;
@@ -547,7 +550,15 @@ public class UciApplication {
         drainSearch();
 
         int index = 1;
-        if ("startpos".equals(parts[index])) {
+        String played = playedCommand;
+        playedCommand = null;
+        if (played != null && command.startsWith(played)
+                && (command.length() == played.length() || command.charAt(played.length()) == ' ')) {
+            // A GUI sends the whole game before every move. Only what is new is played: late in a long game the replay
+            // took longer than the search (#601).
+            parts = ("moves" + command.substring(played.length())).split("\\s+");
+            index = 0;
+        } else if ("startpos".equals(parts[index])) {
             board = new Board();
             index++;
         } else if ("fen".equals(parts[index])) {
@@ -591,6 +602,7 @@ public class UciApplication {
                 }
                 board.makeMove(move);
             }
+            playedCommand = command;
         }
 
         // Reopen book on the UCI main thread so the book is guaranteed open

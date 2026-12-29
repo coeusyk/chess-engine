@@ -1,0 +1,86 @@
+
+diag-classical-p6.jsonl.gz: 1419 late moves with a search, total mean 3.89 median 3.53 p90 6.13 p99 9.70 max 25.5 ms; 2 without a stamp, 603 rows left out, mean 2.48
+    1.81 mean   1.76 median   2.64 p90     7.0 max  pipe, position to engine and replay of the moves
+    0.01 mean   0.01 median   0.01 p90     0.1 max  wait for go line
+    0.11 mean   0.11 median   0.16 p90     1.2 max  go: parse, board copy, legal moves, limits
+    0.42 mean   0.22 median   0.69 p90    18.6 max  start of the search thread
+    0.04 mean   0.02 median   0.06 p90     1.6 max  network and table bookkeeping
+    0.81 mean   0.72 median   1.17 p90     8.8 max  new Searcher and evaluator
+    0.63 mean   0.21 median   2.02 p90     6.0 max  search
+    0.03 mean   0.02 median   0.05 p90     1.7 max  bestmove written
+    0.05 mean   0.01 median   0.06 p90     2.7 max  pipe back to the driver
+    3.89 sum | depth median 1 share depth 0 0.02, nodes median 0, soft [1, 2, 3, 4] hard [1, 3, 5]; ends [('limit', 200), ('limit', 200), ('limit', 200)]
+
+after-classical-p6.jsonl.gz: 1392 late moves with a search, total mean 2.06 median 1.42 p90 4.52 p99 7.39 max 19.0 ms; 0 without a stamp, 141 rows left out, mean 0.00
+    0.19 mean   0.17 median   0.28 p90     1.2 max  pipe, position to engine and replay of the moves
+    0.00 mean   0.00 median   0.01 p90     0.1 max  wait for go line
+    0.13 mean   0.12 median   0.19 p90     0.9 max  go: parse, board copy, legal moves, limits
+    0.49 mean   0.20 median   1.08 p90    16.3 max  start of the search thread
+    0.03 mean   0.02 median   0.05 p90     1.8 max  network and table bookkeeping
+    0.42 mean   0.28 median   0.80 p90     6.9 max  new Searcher and evaluator
+    0.73 mean   0.26 median   2.20 p90     5.6 max  search
+    0.03 mean   0.02 median   0.05 p90     1.3 max  bestmove written
+    0.04 mean   0.01 median   0.06 p90     1.5 max  pipe back to the driver
+    2.06 sum | depth median 4 share depth 0 0.02, nodes median 0, soft [1, 2, 3, 4] hard [5]; ends [('limit', 200), ('limit', 200), ('limit', 200), ('limit', 200)]
+
+diag-empyrean-p6.jsonl.gz: 1623 late moves with a search, total mean 4.17 median 3.67 p90 6.36 p99 11.04 max 25.7 ms; 2 without a stamp, 77 rows left out, mean 2.92
+    1.85 mean   1.76 median   2.56 p90     6.3 max  pipe, position to engine and replay of the moves
+    0.01 mean   0.01 median   0.01 p90     0.1 max  wait for go line
+    0.12 mean   0.11 median   0.15 p90     1.3 max  go: parse, board copy, legal moves, limits
+    0.49 mean   0.24 median   0.89 p90    11.9 max  start of the search thread
+    0.06 mean   0.04 median   0.08 p90     2.3 max  network and table bookkeeping
+    1.08 mean   0.86 median   1.72 p90    16.6 max  new Searcher and evaluator
+    0.48 mean   0.16 median   1.31 p90     5.7 max  search
+    0.03 mean   0.02 median   0.05 p90     3.1 max  bestmove written
+    0.06 mean   0.01 median   0.11 p90     2.6 max  pipe back to the driver
+    4.17 sum | depth median 1 share depth 0 0.05, nodes median 0, soft [1, 2, 3, 4] hard [1, 2, 3, 4, 5]; ends [('limit', 200), ('limit', 200), ('limit', 200), ('flag', 178), ('flag', 167), ('limit', 200)]
+
+after-empyrean-p6.jsonl.gz: 1316 late moves with a search, total mean 2.38 median 1.63 p90 4.82 p99 8.04 max 25.0 ms; 0 without a stamp, 179 rows left out, mean 0.00
+    0.20 mean   0.19 median   0.27 p90     1.5 max  pipe, position to engine and replay of the moves
+    0.01 mean   0.00 median   0.01 p90     0.3 max  wait for go line
+    0.14 mean   0.13 median   0.18 p90     2.0 max  go: parse, board copy, legal moves, limits
+    0.59 mean   0.24 median   1.13 p90    19.4 max  start of the search thread
+    0.06 mean   0.03 median   0.08 p90     1.3 max  network and table bookkeeping
+    0.54 mean   0.44 median   0.90 p90     3.3 max  new Searcher and evaluator
+    0.78 mean   0.23 median   2.66 p90    22.3 max  search
+    0.03 mean   0.02 median   0.05 p90     1.4 max  bestmove written
+    0.03 mean   0.01 median   0.04 p90     1.8 max  pipe back to the driver
+    2.38 sum | depth median 2 share depth 0 0.02, nodes median 0, soft [1, 2, 3, 4] hard [5]; ends [('limit', 200), ('limit', 200), ('limit', 200)]
+
+diag-classical-p1.jsonl.gz: 333 late moves with a search, total mean 2.65 median 2.20 p90 5.01 p99 6.47 max 7.2 ms; 0 without a stamp, 0 rows left out, mean 0.00
+    1.22 mean   1.18 median   1.57 p90     2.4 max  pipe, position to engine and replay of the moves
+    0.00 mean   0.00 median   0.00 p90     0.0 max  wait for go line
+    0.04 mean   0.04 median   0.07 p90     0.1 max  go: parse, board copy, legal moves, limits
+    0.12 mean   0.11 median   0.14 p90     0.3 max  start of the search thread
+    0.02 mean   0.01 median   0.02 p90     0.1 max  network and table bookkeeping
+    0.51 mean   0.46 median   0.64 p90     0.9 max  new Searcher and evaluator
+    0.73 mean   0.11 median   3.35 p90     5.6 max  search
+    0.01 mean   0.01 median   0.02 p90     0.1 max  bestmove written
+    0.01 mean   0.01 median   0.01 p90     0.0 max  pipe back to the driver
+    2.65 sum | depth median 6 share depth 0 0.00, nodes median 0, soft [1, 2, 3, 4] hard [5]; ends [('limit', 200)]
+
+diag-empyrean-p1.jsonl.gz: 364 late moves with a search, total mean 2.94 median 2.53 p90 5.10 p99 6.34 max 6.6 ms; 0 without a stamp, 0 rows left out, mean 0.00
+    1.18 mean   1.09 median   1.66 p90     2.3 max  pipe, position to engine and replay of the moves
+    0.00 mean   0.00 median   0.00 p90     0.0 max  wait for go line
+    0.05 mean   0.05 median   0.07 p90     0.2 max  go: parse, board copy, legal moves, limits
+    0.12 mean   0.12 median   0.15 p90     0.2 max  start of the search thread
+    0.02 mean   0.02 median   0.03 p90     0.7 max  network and table bookkeeping
+    0.59 mean   0.54 median   0.71 p90     1.5 max  new Searcher and evaluator
+    0.96 mean   0.43 median   3.36 p90     4.7 max  search
+    0.01 mean   0.01 median   0.02 p90     0.1 max  bestmove written
+    0.01 mean   0.01 median   0.01 p90     0.1 max  pipe back to the driver
+    2.94 sum | depth median 4 share depth 0 0.00, nodes median 157, soft [1, 2, 3, 4] hard [5]; ends [('limit', 200)]
+
+after-classical-p1.jsonl.gz: no late moves
+
+after-empyrean-p1.jsonl.gz: 674 late moves with a search, total mean 1.27 median 1.09 p90 2.17 p99 5.34 max 6.9 ms; 0 without a stamp, 1 rows left out, mean 0.00
+    0.09 mean   0.08 median   0.12 p90     0.5 max  pipe, position to engine and replay of the moves
+    0.00 mean   0.00 median   0.00 p90     0.0 max  wait for go line
+    0.06 mean   0.05 median   0.09 p90     0.7 max  go: parse, board copy, legal moves, limits
+    0.13 mean   0.12 median   0.15 p90     1.7 max  start of the search thread
+    0.02 mean   0.02 median   0.02 p90     0.1 max  network and table bookkeeping
+    0.26 mean   0.23 median   0.33 p90     1.5 max  new Searcher and evaluator
+    0.70 mean   0.30 median   1.56 p90     6.2 max  search
+    0.01 mean   0.01 median   0.01 p90     0.1 max  bestmove written
+    0.01 mean   0.01 median   0.01 p90     0.1 max  pipe back to the driver
+    1.27 sum | depth median 6 share depth 0 0.00, nodes median 0, soft [1, 2, 3, 4] hard [5]; ends [('limit', 200), ('limit', 200), ('limit', 200)]

@@ -1,0 +1,149 @@
+[
+  {
+    "pair": 1,
+    "variant": "develop",
+    "nodes": 4010286,
+    "time_ms": 9225,
+    "nps": 434719
+  },
+  {
+    "pair": 1,
+    "variant": "candidate",
+    "nodes": 4010286,
+    "time_ms": 9400,
+    "nps": 426626
+  },
+  {
+    "pair": 1,
+    "variant": "develop-again",
+    "nodes": 4010286,
+    "time_ms": 9310,
+    "nps": 430750
+  },
+  {
+    "pair": 2,
+    "variant": "candidate",
+    "nodes": 4010286,
+    "time_ms": 9218,
+    "nps": 435049
+  },
+  {
+    "pair": 2,
+    "variant": "develop-again",
+    "nodes": 4010286,
+    "time_ms": 9609,
+    "nps": 417346
+  },
+  {
+    "pair": 2,
+    "variant": "develop",
+    "nodes": 4010286,
+    "time_ms": 9254,
+    "nps": 433357
+  },
+  {
+    "pair": 3,
+    "variant": "develop-again",
+    "nodes": 4010286,
+    "time_ms": 9152,
+    "nps": 438186
+  },
+  {
+    "pair": 3,
+    "variant": "develop",
+    "nodes": 4010286,
+    "time_ms": 9323,
+    "nps": 430149
+  },
+  {
+    "pair": 3,
+    "variant": "candidate",
+    "nodes": 4010286,
+    "time_ms": 9379,
+    "nps": 427581
+  },
+  {
+    "pair": 4,
+    "variant": "develop",
+    "nodes": 4010286,
+    "time_ms": 9272,
+    "nps": 432515
+  },
+  {
+    "pair": 4,
+    "variant": "candidate",
+    "nodes": 4010286,
+    "time_ms": 9362,
+    "nps": 428357
+  },
+  {
+    "pair": 4,
+    "variant": "develop-again",
+    "nodes": 4010286,
+    "time_ms": 9109,
+    "nps": 440255
+  },
+  {
+    "pair": 5,
+    "variant": "candidate",
+    "nodes": 4010286,
+    "time_ms": 9087,
+    "nps": 441321
+  },
+  {
+    "pair": 5,
+    "variant": "develop-again",
+    "nodes": 4010286,
+    "time_ms": 9252,
+    "nps": 433450
+  },
+  {
+    "pair": 5,
+    "variant": "develop",
+    "nodes": 4010286,
+    "time_ms": 9300,
+    "nps": 431213
+  },
+  {
+    "pair": 6,
+    "variant": "develop-again",
+    "nodes": 4010286,
+    "time_ms": 9189,
+    "nps": 436422
+  },
+  {
+    "pair": 6,
+    "variant": "develop",
+    "nodes": 4010286,
+    "time_ms": 9318,
+    "nps": 430380
+  },
+  {
+    "pair": 6,
+    "variant": "candidate",
+    "nodes": 4010286,
+    "time_ms": 9158,
+    "nps": 437899
+  },
+  {
+    "pair": 7,
+    "variant": "develop",
+    "nodes": 4010286,
+    "time_ms": 9076,
+    "nps": 441856
+  },
+  {
+    "pair": 7,
+    "variant": "candidate",
+    "nodes": 4010286,
+    "time_ms": 9093,
+    "nps": 441030
+  },
+  {
+    "pair": 7,
+    "variant": "develop-again",
+    "nodes": 4010286,
+    "time_ms": 9219,
+    "nps": 435002
+  }
+]
