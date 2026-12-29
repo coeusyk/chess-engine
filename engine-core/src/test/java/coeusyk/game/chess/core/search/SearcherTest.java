@@ -377,6 +377,29 @@ class SearcherTest {
     }
 
     @Test
+    void quiescenceDeltaCutReturnsDrawForStalemate() {
+        // Black is stalemated with 7 pieces, so delta pruning applies, and the window lies far above the static
+        // score without reaching it. The node-level delta cut must not answer before the stalemate is seen.
+        Board stalemateBoard = new Board("k7/P7/1K6/8/8/8/8/4RRRR b - - 0 1");
+        Searcher searcher = new Searcher();
+
+        assertEquals(0, searcher.quiescenceForTesting(stalemateBoard, -101, -100, 0));
+    }
+
+    @Test
+    void rootFindsStalemateBehindDeltaCut() {
+        // Black draws with Qe1+: Kxe1 leaves it without a legal move, with 7 pieces, so the node-level delta cut can
+        // reach that node. After Kc2 the check on b1 does the same.
+        for (int depth = 2; depth <= 4; depth++) {
+            Board board = new Board("1k6/8/8/2QQ4/8/2BR4/3K4/Nq6 b - - 0 1");
+            SearchResult result = new Searcher().searchDepth(board, depth);
+
+            assertMoveEquals(findMove(board, 57, 60), result.bestMove());
+            assertEquals(0, result.scoreCp(), "depth " + depth);
+        }
+    }
+
+    @Test
     void ttMoveHintIsTriedFirstAtRoot() {
         // Knight captures an undefended queen — definitively best at depth 1 regardless of eval tuning.
         // Verifies that when set as the TT hint the move is tried first and returned as best.

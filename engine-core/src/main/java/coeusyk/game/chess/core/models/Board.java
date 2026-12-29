@@ -1342,20 +1342,17 @@ public class Board {
         return halfmoveClock >= 100;
     }
 
+    /**
+     * True when the material alone rules out mate: no pawn, rook or queen, and either a single minor piece or
+     * only bishops that all stand on one square colour, however many there are and whoever owns them.
+     */
     public boolean isInsufficientMaterial() {
         if (whitePawns != 0 || whiteRooks != 0 || whiteQueens != 0) return false;
         if (blackPawns != 0 || blackRooks != 0 || blackQueens != 0) return false;
-        int wMinors = Long.bitCount(whiteKnights) + Long.bitCount(whiteBishops);
-        int bMinors = Long.bitCount(blackKnights) + Long.bitCount(blackBishops);
-        if (wMinors == 0 && bMinors == 0) return true;
-        if (wMinors == 1 && bMinors == 0) return true;
-        if (wMinors == 0 && bMinors == 1) return true;
-        if (wMinors == 1 && bMinors == 1 && whiteKnights == 0 && blackKnights == 0) {
-            int wSq = Long.numberOfTrailingZeros(whiteBishops);
-            int bSq = Long.numberOfTrailingZeros(blackBishops);
-            return ((wSq / 8 + wSq % 8) % 2) == ((bSq / 8 + bSq % 8) % 2);
-        }
-        return false;
+        long knights = whiteKnights | blackKnights;
+        long bishops = whiteBishops | blackBishops;
+        if (knights != 0) return Long.bitCount(knights | bishops) == 1;
+        return (bishops & 0xAA55AA55AA55AA55L) == 0 || (bishops & 0x55AA55AA55AA55AAL) == 0;
     }
 
     public String toFen() {

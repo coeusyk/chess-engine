@@ -1,0 +1,5 @@
+positions 200
+('cand', 'classical', 'no mate 2 announced') 7
+('cand', 'nnue', 'no mate 2 announced') 7
+('dev', 'classical', 'no mate 2 announced') 7
+('dev', 'nnue', 'no mate 2 announced') 7

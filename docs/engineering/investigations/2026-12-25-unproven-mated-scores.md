@@ -53,6 +53,8 @@ The 89 rows are an integrity check of the log. The defect is established separat
 
 A second build logged every mate claim up to 6 plies that rests on no source. All 40,099 distinct claims with Classical and all 38,630 with Empyrean I are true. The log is taken where the move loop of `alphaBeta` ends, so a score from quiescence search is covered through the node above it. In these searches the two rules are therefore the only origin seen. A separate reading of the code found one more possible origin that no run hit. Quiescence search does not test the fifty-move rule, and quiet answers to checks can reach it there, so a mate could be claimed in a game that is already drawn. No position for it is known.
 
+Later: positions for it were found and quiescence now tests the rule, see [the record of 2026-12-29](2026-12-29-quiescence-fifty-move.md).
+
 ## How an unproven score travels
 
 Two larger samples were drawn from finished match games to see the effect near mates: one position per decisive game, uniformly from the last 16 plies. They are enriched on purpose, so their rates do not describe ordinary positions.
