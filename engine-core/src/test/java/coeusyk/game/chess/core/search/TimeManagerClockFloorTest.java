@@ -36,9 +36,16 @@ class TimeManagerClockFloorTest {
         return new long[] {Math.min(soft, cap), Math.min(hard, cap)};
     }
 
-    /** The rule of #601 written out: the floor under the limits is the mover's increment, 50 ms at most. */
+    /**
+     * The rule of #601 written out: the floor under the limits is the mover's increment, 50 ms at most, and a clock
+     * without an increment is taken for 200 ms less where a floor would have acted before #601.
+     */
     private static long[] rule(long remaining, long increment, int moveNumber, long overhead) {
         long[] f = formula(remaining, increment, moveNumber, overhead);
+        if (increment == 0 && (f[0] < 50 || f[1] < f[0] + 50)) {
+            long[] reserved = formula(Math.max(1, remaining - 200), 0, moveNumber, overhead);
+            f = new long[] {f[0] < 50 ? reserved[0] : f[0], reserved[1]};
+        }
         long floor = Math.max(0, Math.min(50, increment));
         long soft = Math.max(f[0], Math.max(floor, 1));
         long hard = Math.max(f[1], Math.max(soft + floor, 5));
@@ -134,7 +141,9 @@ class TimeManagerClockFloorTest {
         // clock, increment, soft, hard at move 40 with the default overhead of 30 ms.
         long[][] cases = {
             {320, 0, 1, 5},         // the formula is negative here, the hard limit keeps 5 ms
-            {640, 0, 12, 12},       // formula only, nothing is added to the hard limit
+            {640, 0, 1, 5},         // the reserve leaves 440 ms, for which the formula is negative
+            {1_000, 0, 23, 23},     // the formula at 800 ms, nothing is added to the hard limit
+            {1_400, 0, 63, 70},     // the soft limit needs no floor and stays, the hard one is that of 1,200 ms
             {640, 10, 19, 29},      // the hard limit one increment above the soft one
             {36, 0, 1, 3},          // the cap of half the clock is below 5 ms
             {3_200, 0, 183, 336},   // formula only
@@ -159,9 +168,9 @@ class TimeManagerClockFloorTest {
         long[][] cases = {
             {w, 320, 320, 20, 20, 40, 20, 40},      // both limits come from a floor of 20 ms
             {w, 320, 320, 49, 49, 40, 49, 98},      // and of 49 ms
-            {b, 640, 640, 50, 0, 40, 12, 12},       // Black has no increment, White has one
-            {w, 640, 640, 0, 50, 40, 12, 12},       // White has no increment, Black has one
-            {w, 1_600, 1_600, 0, 0, 10, 10, 10},    // no floor before move 35 either
+            {b, 1_000, 1_000, 50, 0, 40, 23, 23},   // Black has no increment, White has one
+            {w, 1_000, 1_000, 0, 50, 40, 23, 23},   // White has no increment, Black has one
+            {w, 2_000, 2_000, 0, 0, 10, 15, 15},    // no floor before move 35 either
         };
         for (long[] c : cases) {
             manager.configureClock((int) c[0], c[1], c[2], c[3], c[4], (int) c[5]);

@@ -7,6 +7,8 @@ import org.slf4j.LoggerFactory;
 
 public class TimeManager {
     private static final Logger LOG = LoggerFactory.getLogger(TimeManager.class);
+    private static final long NO_INCREMENT_RESERVE_MS = 200;
+
     private long moveOverheadMs = 30;
     private volatile long softLimitMs = 1;
     private volatile long hardLimitMs = 1;
@@ -120,6 +122,18 @@ public class TimeManager {
         // Hard limit is capped at 2× soft to prevent a single deep iteration
         // from consuming an unreasonable fraction of the remaining clock time.
         long hard = Math.min(remaining / 3, soft * 2) - overhead;
+
+        // Without an increment the last moves of a long game are paid from what is left, and each costs a few milliseconds
+        // more than its limit. So 200 ms are kept for them, where the fixed floors of 50 ms acted before (#601): from
+        // about 1.6 s down, at most 13 ms of the soft limit. Near 0.7 s the limits reach the shortest ones and stay there.
+        if (increment == 0 && (soft < 50 || hard < soft + 50)) {
+            long spendable = Math.max(1, remaining - NO_INCREMENT_RESERVE_MS);
+            long reserved = spendable / divisor - overhead;
+            hard = Math.min(spendable / 3, reserved * 2) - overhead;
+            if (soft < 50) {
+                soft = reserved;
+            }
+        }
 
         // The floor under the soft limit, and under the distance from it to the hard limit, is what the move gets back,
         // 50 ms at most: a fixed 50 ms uses up a clock without an increment. The hard limit keeps 5 ms, which gives the

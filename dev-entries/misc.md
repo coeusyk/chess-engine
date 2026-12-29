@@ -1547,3 +1547,17 @@ A match needs the owner's approval of this table or of a change to it.
 - Completed depth in the independent check, 10+0 without lag, counting unforced answers without any completed depth. With 6 games at a time and clocks of 40 to 600 ms the branch had 30 (Classical) and 38 (Empyrean I), develop 0 and 1. With 2 games at a time the branch (Empyrean I) had 0 of 5,998 answers. Below 40 ms develop had 241 and 190, the branch 1 and 51.
 - Every limit of the new rule against the old one written out in the test, over a grid of clocks, move numbers, overheads and increments from 50 ms: no difference.
 - Production bench, 31 positions, depth 13: identical node counts with both evaluators (4,387,839 and 4,660,948). The time to depth gate was not run: a fixed depth search does not call the changed code.
+
+### [2026-12-29] A clock without an increment keeps 200 ms for the last moves (#601)
+
+**Built:** on `fix/no-increment-clock-reserve`, #603 (floors that follow the increment) with a reserve. Where a floor of 50 ms acted before #601 and the increment is 0, the limits are those of a clock with 200 ms less.
+
+**Decisions Made:**
+
+- **One value, chosen before the measurement.** The projection from the recorded times keeps every side at 150 and at 200 ms, also at 5 ms for each late move. 200 leaves about 45 ms more for moves that take longer than the recorded ones, for half a percent more of the clock at 10+0. A projection is no proof, so the margin was preferred. The value is not changed after the measurement.
+- **No share of the clock instead of a fixed value.** Below about 665 ms the limits are the shortest ones in any case, so the reserve ends by itself on a short clock. A share that protects the same point would take more from every clock above it.
+- **Only without an increment.** With 1 to 49 ms the rule of #603 stays, and from 50 ms on the limits are those of develop. `movetime`, node and depth limits do not pass through this rule.
+
+**Broke / Fixed:** see the measurement in the record of #607.
+
+**Measurements:** pending.
