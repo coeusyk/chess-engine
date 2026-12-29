@@ -18,7 +18,7 @@ PR #603 corrects the clock limits of a game without an increment and leaves #601
 * With every move at its hard limit, #603 has no margin: 1 ms of cost per move ends 10+0 at move 169, 60+0 at 180 and 180+0 at 187.
 * A reserve can be placed only where the old floors acted. The two tried here last at least as long as #603 in the model, with limits of 1 to 8 ms below 1,200 ms of clock at moves 40 and 100. In the runs with slow polls, 3 ms of cost per move and 10 or 20 ms of lag, they give more answers without a completed depth than #603.
 * Recommendation (a proposal, the decision is the owner's): keep the criteria as they are and leave #601 open.
-* A warm engine is charged about 2.3 ms a move at limits of 1 to 5 ms on the native host, and no side ran out of time in 42 replays of 200 moves with either evaluator ([result](#result-of-the-native-run-2026-12-28)). By the rule fixed before the run, #603 as it is can pass without lag. The smallest clock left at 10+0 was 92 ms, so there is no room for lag. Criterion 3 itself still needs the measurement of #601.
+* A warm engine is charged about 2.3 ms a move at limits of 1 to 5 ms on the native host, and no side ran out of time in 42 replays of 200 moves with either evaluator ([result](#result-of-the-native-run-2026-12-28)). By the rule fixed before the run, #603 as it is can pass without lag. The smallest clock left at 10+0 was 92 ms, so there is no room for lag. **That expectation did not hold.** The measurement of #601 was repeated on 2026-12-29, and at 10+0 without lag one side of 24 games ran out of time at move 188. Criterion 3 is not met ([result](#the-measurement-of-601-repeated-2026-12-29)).
 
 ## Model and assumptions
 
@@ -505,6 +505,29 @@ The first derivation also had a model of typical use (a move takes 1.25 times it
 * A review of this document recomputed the bounds of sections E, F and O by a backward calculation over every clock, written separately, with the same results, and compared the models of develop and #603 with the compiled rule on a second grid of 4,342,536 limits each, with no difference. Neither program is committed.
 * [The cost of a move](#the-cost-of-a-move) and its programs were added after that review. A later review recounted the figures from the PGN files, recomputed the thresholds with separate code and corrected the late limits of the screens and the conditions of the rule. The decision rule is pending external independent verification (Gemini Helium). Its rebuild of the clocks takes 1 ms for a move without a time in the PGN, which is a forced move.
 * No independent external review was done.
+
+## The measurement of #601 repeated (2026-12-29)
+
+`no_increment.py`, the script of the first measurement, unchanged, with the build of #603 (`a75d0587`, jar SHA-256 `d54b9779018d96556c785a71119301f9159c7da547be8c13a8e74c2786d8ad39`). Native Windows, exclusive host, six games at once, at most 200 moves a side. One run of each setting.
+
+| Evaluator | Clock | Lag, ms | Games | Out of time | Moves at which it happened |
+|---|---|---|---|---|---|
+| Classical | 10+0 | 0 | 24 | 1 | 188 |
+| Classical | 60+0 | 0 | 18 | 0 | none |
+| Classical | 10+0 | 10 | 24 | 9 | 96 to 108 |
+| Classical | 10+0 | 20 | 24 | 13 | 80 to 83 |
+| Classical | 60+0 | 10 | 18 | 5 | 116 to 136 |
+| Empyrean I | 10+0 | 0 | 24 | 0 | none |
+
+**Criterion 3 is not met.** It asks for no side out of time at 10+0 and 60+0 without lag, and one of 24 games at 10+0 has one. #603 is much better than the build the issue measured (develop `22735a51`, Classical), which lost 15 of 24 at 10+0 from move 75 on and 8 of 18 at 60+0 from move 92 on.
+
+**The loss is steady and not one slow move.** The side that ran out used 5.9 to 11.0 ms for each of its last 14 moves, with 98 ms left before the first of them. No move after move 90 in those 24 games took more than 15 ms. Twelve other sides played all 200 moves and had 11 to 224 ms left. This fits a fixed cost of a move that the limits do not count. That the replays above did not show it can come from their conditions (this run plays six games with two engines each at the same time), which was not examined.
+
+**With lag** the clock is used up earlier, because #603 has no reserve for it: the limits do not know the lag.
+
+Not run, for lack of time: Classical 60+0 at 20 ms, Empyrean I 10+0 at 10 ms, Empyrean I 10+0 at 20 ms, Empyrean I 60+0 at 0 ms, Empyrean I 60+0 at 10 ms, Empyrean I 60+0 at 20 ms. The same `run.ps1` without `-Until` does what is left. Criterion 3 does not wait for them, because one side out of time without lag already fails it. The report with 20 ms at 60+0 is still owed.
+
+Outputs are in [measurement-601/](2026-12-28-no-increment-clock-limits-data/measurement-601). The decision between the [alternatives](#alternatives-for-the-owner) is open.
 
 ## Reproduce
 
