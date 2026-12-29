@@ -4,12 +4,12 @@
 
 ## Result
 
-- **Errors with 5 men or fewer change few results here.** Play after the first checkable position of that size changed the result in 282 of 42,081 completed games (0.67 percent), or 324 (0.77 percent) with the larger set of tables described below. With 4 men or fewer it was 42 (0.10 percent). Of the games whose exact value at that point is known, 4.5 percent were changed.
-- **When they do go wrong, it is mostly rook and pawn against rook.** 818 of the 1,208 errors are in KRPvKR.
-- **More nodes fix some of the errors and not most.** Of the errors Classical made, develop no longer makes 35 percent with 200,000 nodes. Another 23 percent disappear with 2 million, and 42 percent stay. How much of that rest is the evaluation could not be measured.
+- **Errors with 5 men or fewer change few results here.** Play after the first checkable position of that size changed the result in 410 of 42,081 completed games (0.97 percent). With 4 men or fewer it was 42 (0.10 percent). Of the 7,078 games that got to such a position, 5.8 percent were changed.
+- **When they do go wrong, half the time it is rook and pawn against rook.** 818 of the 1,653 errors are in KRPvKR, and 170 in KQPvKQ.
+- **More nodes fix some of the errors and not most.** Of the 1,182 errors by Classical that were searched again, develop no longer makes 35 percent with 200,000 nodes. Another 23 percent disappear with 2 million, and 42 percent stay. How much of that rest is the evaluation could not be measured.
 - **Empyrean I makes far fewer of them** in the one campaign that has both: 2 errors in 4,801 checked KRPvKR moves against 28 in 1,175 for Classical. The two sets of games are not paired.
-- **Local tables with up to 5 men would remove every error measured here** when they are probed at the root with the distance table and the halfmove clock. That follows from the method, because the same tables define the errors. 4 men are not enough: they reach 15 percent of the errors.
-- **Resignation rules hide and distort endings.** 126 drawn endings with 5 men or fewer were awarded as wins, 77 of them rook and bishop against rook.
+- **Local tables with up to 5 men would remove every error measured here** when they are probed at the root with the distance table and the halfmove clock. That follows from the method, because the same tables define the errors. 4 men are not enough: they reach 11 percent of the errors.
+- **Resignation rules hide and distort endings.** 165 drawn endings with 5 men or fewer were awarded as wins, 77 of them rook and bishop against rook.
 
 So exact tables are justified by correct play and correct scores in small endings, by the analysis of finished games, and by users who expect `SyzygyPath` to work. These games give no reason to expect a gain in match strength that a test could see.
 
@@ -29,30 +29,33 @@ The repository tracks 182 PGN files with 42,802 records. 295 fixtures and 384 ex
 
 ## The errors
 
-An error is a move that makes the exact outcome worse under the fifty-move rule, with the real halfmove clock and the repetitions of the game. Of the 215,009 moves made from positions with 5 men or fewer, 153,945 were checked: all with 3 or 4 men and 56 percent of those with 5, because only 26 tables of 5 men were ready at that point.
+An error is a move that makes the exact outcome worse under the fifty-move rule, with the real halfmove clock and the repetitions of the game. Of the 215,009 moves made from positions with 5 men or fewer, 214,416 were checked (99.7 percent), with 75 tables of 5 men. The other 593 have four men against a bare king (KPPPvK, KBPPvK, KRPPvK, KQPPvK and a few more), for which no table was made.
 
 | Men before the move | Checked moves | Errors |
 |---|---:|---:|
 | 3 | 11,528 | 22 (0.19 %) |
 | 4 | 63,421 | 160 (0.25 %) |
-| 5 | 78,996 | 1,026 (1.30 %) |
-| Together | 153,945 | 1,208 (0.78 %), in 446 games |
+| 5 | 139,467 | 1,471 (1.05 %) |
+| Together | 214,416 | 1,653 (0.77 %), in 642 games |
 
-541 of them turned a win into a draw and 667 a draw into a loss.
+758 of them turned a win into a draw and 895 a draw into a loss.
 
 | Material | Checked moves | Errors | Won positions spoiled | Drawn positions lost |
 |---|---:|---:|---:|---:|
 | KRPvKR | 50,395 | 818 (1.62 %) | 363 of 6,689 | 455 of 37,456 |
 | KQPvKQ | 8,319 | 170 (2.04 %) | 79 of 1,453 | 91 of 5,503 |
+| KPPvKP | 7,002 | 116 (1.66 %) | 64 of 2,441 | 52 of 2,098 |
 | KRvKN | 9,471 | 86 (0.91 %) | 39 of 258 | 47 of 8,998 |
+| KBPvKB | 17,427 | 68 (0.39 %) | 30 of 258 | 38 of 16,955 |
+| KPPvKR | 1,833 | 63 (3.44 %) | 26 of 476 | 37 of 901 |
 | KRvKB | 4,536 | 54 (1.19 %) | 25 of 77 | 29 of 4,419 |
 | KPvK | 9,909 | 22 (0.22 %) | 13 of 1,192 | 9 of 7,364 |
 
-**With 58 tables of 5 men** the check reaches 199,293 moves, 93 percent of all, and finds 1,417 errors in 522 games. The 209 new ones are not in the analysis of causes.
-
-In the first set, 438 errors changed the recorded result alone and 305 together with later ones. 457 were given back by the opponent. All 22 KPvK errors come from builds without the king and pawn table that develop has now.
+624 errors changed the recorded result alone and 402 together with later ones. 609 were given back by the opponent, and 18 lost nothing because of an adjudication. All 22 KPvK errors come from builds without the king and pawn table that develop has now.
 
 ## Causes
+
+This part covers the 1,208 errors that a first count with 26 tables of 5 men had found: all with 3 or 4 men, KRPvKR and KQPvKQ among them. The 445 that the full set added, mostly endings with pawns on both sides, were not searched again.
 
 Each position was searched by develop from an empty table with 200,000 nodes, which gives about the depth the games had, and again with 2 million. A search succeeds when its move keeps the outcome.
 
@@ -84,9 +87,9 @@ These figures assume a correct probe of the root by distance, with the halfmove 
 
 | Tables up to | Errors of the census that go away | Also covered |
 |---|---|---|
-| 3 men | 22 (1.8 %), all of them gone in develop already | |
-| 4 men | 182 (15.1 %) | all failures of the 200 four-man positions, bishop and knight, two bishops |
-| 5 men | all 1,208, by construction | the drawn endings lost to resignation, if the reported score is the table's (the proof of concept reports the score of the search) |
+| 3 men | 22 (1.3 %), all of them gone in develop already | |
+| 4 men | 182 (11.0 %) | all failures of the 200 four-man positions, bishop and knight, two bishops |
+| 5 men | all 1,653, by construction | the drawn endings lost to resignation, if the reported score is the table's (the proof of concept reports the score of the search) |
 | 6 men | the same, and errors with 6 men that cannot be measured here | |
 
 Probing inside the search added little in one test, while the root has one man more than the tables. With 4-man tables probed below the 1,022 roots with 5 men, Classical holds the outcome in 349 instead of 340 and Empyrean I in 898 instead of 884, with fixes and new errors nearly balanced (102 and 93 for Classical). It used one budget and one flat score for every table win. What probing inside the search does at the change from 6 or 7 men into complete 5-man tables was not measured.
@@ -95,7 +98,7 @@ Outside any table of practical size are the games that end before 7 men, which a
 
 ## The resignation rule and rook and minor against rook
 
-77 of the 78 KRBvKR endings that were resigned were drawn. The Classical score sits near 4.07 there, just above the limit of 400 centipawns, on which one side alone decides. In 67 of the 126 both sides had shown more than 4 pawns for five moves, so asking both to agree would have stopped only about half of them. Together with 15 KRNvKR endings that is 92 of the 126 wrong verdicts. For a match between two Vex builds the error can fall on either side. It concerns 0.3 percent of the games. The screen of #609 already asked both sides to agree.
+77 of the 78 KRBvKR endings that were resigned were drawn. The Classical score sits near 4.07 there, just above the limit of 400 centipawns, on which one side alone decides. Together with 26 KBPvKP and 15 KRNvKR endings that is 118 of the 165 wrong verdicts. In 87 of the 165 both sides had shown at least 4 pawns for five moves, so asking both to agree would have stopped only about half of them. For a match between two Vex builds the error can fall on either side. It concerns 0.4 percent of the games. The screen of #609 already asked both sides to agree.
 
 ## Limits
 
@@ -105,7 +108,7 @@ Outside any table of practical size are the games that end before 7 men, which a
 - Nothing with 6 men or more was measured.
 - Distance to the next capture or pawn move is not distance to mate.
 - `h512_s8_a` was not examined.
-- One agent produced this and a second one of the same model family checked it. The second wrote its own replay and found the same 1,208 errors, and 20 of them agree with Fathom. It read the outputs of the margin, probe and four-man runs without repeating them. An external review is outstanding.
+- One agent produced this and a second one of the same model family checked it. The second wrote its own replay. Both programs were run again with all 75 tables and name the same 1,653 errors, and 20 of the first count agree with Fathom. It read the outputs of the margin, probe and four-man runs without repeating them. An external review is outstanding.
 
 ## Records
 

@@ -1,0 +1,17 @@
+their tables 75
+files 176 my games 42123 their games in same files 42123 key mismatch 0
+reach<=7   mine    12739 theirs    12739 
+reach<=6   mine    10025 theirs    10025 
+reach<=5   mine     7155 theirs     7155 
+reach<=4   mine     4789 theirs     4789 
+reach<=3   mine     2491 theirs     2491 
+elig       mine   215009 theirs   215009 
+checked    mine   214416 theirs   214416 
+elig3      mine    11528 theirs    11528 
+chk3       mine    11528 theirs    11528 
+elig4      mine    63421 theirs    63421 
+chk4       mine    63421 theirs    63421 
+elig5      mine   140060 theirs   140060 
+chk5       mine   139467 theirs   139467 
+errors     mine     1653 theirs     1653 
+error set: mine only 0 theirs only 0

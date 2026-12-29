@@ -1343,14 +1343,14 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Decisions Made:**
 
-- **No evaluation term and no training goal is proposed.** Play with 5 men or fewer changed the result in 0.67 percent of the games, so a match could not see such a gain.
+- **No evaluation term and no training goal is proposed.** Play with 5 men or fewer changed the result in 0.97 percent of the games, so a match could not see such a gain.
 - **The label "limited by the evaluation" was withdrawn.** It rested on a correlation per kind of ending, and the independent check showed that this does not predict which evaluator holds a position.
 - **A term for the right corner in bishop and knight against king was tried and dropped.** It mates in 2 of 25 positions against 0 of 25. No second form was tried.
-- **Local tables are judged by correct play, not by Elo.** Probed at the root with distances, 4 men reach 15 percent of the errors and 5 men all of them.
+- **Local tables are judged by correct play, not by Elo.** Probed at the root with distances, 4 men reach 11 percent of the errors and 5 men all of them.
 
-**Broke / Fixed:** nothing in the engine. A resignation limit decided by one side awarded 126 drawn endings as wins, 77 of them rook and bishop against rook.
+**Broke / Fixed:** nothing in the engine. A resignation limit decided by one side awarded 165 drawn endings as wins, 77 of them rook and bishop against rook.
 
-**Measurements:** 153,945 moves with 5 men or fewer checked, 1,208 errors in 446 games, 818 of them in rook and pawn against rook. With more tables 199,293 moves and 1,417 errors. Of the 1,182 errors made by Classical, develop repeats 65 percent at 200,000 nodes and 42 percent at 2 million. No game was played.
+**Measurements:** 214,416 of 215,009 moves with 5 men or fewer checked, 1,653 errors in 642 games, 818 of them in rook and pawn against rook. Of the 1,182 errors by Classical that were searched again, develop repeats 65 percent at 200,000 nodes and 42 percent at 2 million. No game was played.
 
 ### [2026-12-29] The fail high answer on develop with continuation history and the root fallback, screen registered again (PR #609, #356)
 
