@@ -42,7 +42,7 @@ A quiescence node below the entry node with a halfmove clock of 100 is now drawn
 
 No claim stayed unresolved and no printed line contradicted its claim.
 
-`fuzz_history.py` plays random late positions on with their game history and without clearing the table, at clocks from 70 to 99. Of the merged build (develop `ea35fde3`) it recorded 519 mate claims in 2,508 searches with both evaluators, and `verify_history.py` proved all of them.
+`fuzz_history.py` plays random late positions on with their game history and without clearing the table, at clocks from 70 to 99. Of the merged build (develop `da1ae749`) it recorded 519 mate claims in 2,508 searches with both evaluators, and `verify_history.py` proved all of them.
 
 ## What it changes elsewhere
 
