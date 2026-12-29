@@ -920,7 +920,7 @@ A match needs the owner's approval of this table or of a change to it.
 
 ### [2026-12-28] Bounds from the mate distance, a candidate (#533, #401, PR #598)
 
-**Built:** two bounds in `alphaBeta` behind `-Vex.off=mate_distance`, one commit each. A node narrows its window to `[-MATE_SCORE + ply, MATE_SCORE - ply - 1]` and returns when nothing is left. While alpha is at least `MATE_SCORE - ply - 3`, moves that give no check are skipped, and a fail low there claims alpha.
+**Built:** two bounds in `alphaBeta` behind `-Dvex.off=mate_distance`, one commit each. A node narrows its window to `[-MATE_SCORE + ply, MATE_SCORE - ply - 1]` and returns when nothing is left. While alpha is at least `MATE_SCORE - ply - 3`, moves that give no check are skipped, and a fail low there claims alpha.
 
 **Decisions Made:**
 
