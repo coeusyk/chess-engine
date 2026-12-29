@@ -12,7 +12,7 @@ while len(boards)<40000:
     b.turn=rng.random()<.5
     if b.is_valid(): boards.append(b)
 inp="".join(b.fen()+"\n" for b in boards)
-for name,cp in [("develop","h2:@SHARED@/jars/develop-7b347c2b.jar"),("fixed","h2:wt/engine-core/target/classes:~/.m2/repository/org/slf4j/slf4j-api/2.0.13/slf4j-api-2.0.13.jar")]:
+for name,cp in [("develop","h2:@SHARED@/jars/develop-7b347c2b.jar"),("fixed","h2:wt/engine-core/target/classes:@M2@/repository/org/slf4j/slf4j-api/2.0.13/slf4j-api-2.0.13.jar")]:
     p=subprocess.run(["java","-cp",cp,"Ins"],input=inp,capture_output=True,text=True)
     r=[int(x) for x in p.stdout.split()]
     assert len(r)==len(boards),p.stderr[-500:]

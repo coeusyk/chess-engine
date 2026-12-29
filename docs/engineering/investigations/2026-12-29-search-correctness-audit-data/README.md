@@ -2,7 +2,7 @@
 
 For [`2026-12-29-search-correctness-audit.md`](../2026-12-29-search-correctness-audit.md), on develop `7b347c2b`.
 
-The scripts were written for one session and ran from fixed folders. Three placeholders stand for them: `@REPO@` is the repository, `@SHARED@` holds the engine jar, a Python environment with python-chess, Stockfish 17.1 and the 3 and 4 man Syzygy tables, and `@WORK@` is a scratch folder with these files. Replace them before running. Lines that a Java launcher prints about its options were removed from the logs. Times and rates in the logs come from a shared cloud machine and mean nothing.
+The scripts were written for one session and ran from fixed folders. Four placeholders stand for them: `@M2@` is the local Maven repository, `@REPO@` is the repository, `@SHARED@` holds the engine jar, a Python environment with python-chess, Stockfish 17.1 and the 3 and 4 man Syzygy tables, and `@WORK@` is a scratch folder with these files. Replace them before running. Lines that a Java launcher prints about its options were removed from the logs. Times and rates in the logs come from a shared cloud machine and mean nothing.
 
 | Folder | Content |
 |---|---|
@@ -11,4 +11,4 @@ The scripts were written for one session and ran from fixed folders. Three place
 | `interruption` | `CutHarness.java` cuts searches, `PrefixHarness.java` compares writes and needs `instrumentation.patch`, `uci_fuzz.py`, `uci_chaos.py` and `quit_test.py` drive UCI, `TtStress.java` stresses the table |
 | `pruning` | `repro_delta.py` shows defect 2, `C4QScan.java` and `C4DeltaFreq.java` count it, `C4Mirror.java` and `C4Inc.java` are the mirror and evaluation checks. They need `hooks.patch`, which is for the study only. `check/` holds the exact references of the second look |
 
-`SHA256SUMS` lists every file.
+`SHA256SUMS` lists every committed file. The logs of 31 runs under `interruption/` and `mate-and-table/out/` were left out of the repository by its ignore rule for `*.log`, which the first version of the list did not show. Their hashes are in `NOT-COMMITTED.sha256`, so that a recovered log can be checked. Until then the figures that rest on them alone, the counts of cuts and of the UCI runs, are in the document without their raw output.

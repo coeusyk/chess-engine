@@ -14,7 +14,7 @@ Seven defects were reproduced. Two were on record before without a position that
 | 4 | Two or more bishops of one square colour are not a dead position | Scores of about +830 for a draw. Needs an underpromotion | known limit, reliability fixes of 2026-12-19, item 5 | corrected in [#617](https://github.com/coeusyk/chess-engine/pull/617) |
 | 5 | The opening book ignores `searchmoves` | A restricted `go` gets a move outside the list. Only with `OwnBook` on | new | corrected in [#615](https://github.com/coeusyk/chess-engine/pull/615) |
 | 6 | `time` in the info lines restarts at `ponderhit` | `nps` 10 to 40 times too high. Reporting only | new | corrected in [#616](https://github.com/coeusyk/chess-engine/pull/616) |
-| 7 | `go depth N` with a clock or `movetime` ignores N | Searches deeper than asked | known, `2026-12-15-fail-low-time-extension.md` line 25 | left, owner's call |
+| 7 | `go depth N` with a clock or `movetime` ignores N | Searches deeper than asked | known, `docs/engineering/2026-12-15-fail-low-time-extension.md` line 25 | left, owner's call |
 
 One further gap is a defect by the rules and was not corrected. Quiescence does not test for a dead position, so a capture that leaves king and bishop against king is scored with the evaluator at a leaf. One more ply corrects it. The correction is one line, but it changes the tree: the depth 13 bench goes from 4,119,334 to 4,052,098 nodes with Classical (3 of 31 positions), and a pinned move in `SearchRegressionTest` changes between two drawing moves. On 2,600 five-man endings the moves that changed at depth 7 went both ways (two better, one worse of those judged). That is not worth a match by itself. It can go along with a later change to quiescence that is tested anyway. The tested patch is in `draws/check/candidate-fixes.patch`.
 
@@ -41,13 +41,14 @@ No principal variation held an illegal move, ran past a draw or was longer than 
 ## Judged and left alone
 
 - **A search cut after a few nodes** can report `mate -1` for the one root move it has seen, although another move mates. The score is true for its line. It needs a budget of about 4 to 6 nodes.
-- **Null move and razoring** score a stalemated node without looking for a legal move. No root move changed in 2,000 heavy-piece positions when the test was added, so this stays an approximation.
+- **Null move and razoring** score a stalemated node without looking for a legal move. This is the same kind of error as defect 3 and is latent: after a null move a stalemated side can return a score above beta, and razoring returns the static value with more than 8 pieces on the board. No root move changed in 2,000 heavy-piece positions when the test was added, so it is left as it is, and not because it would be right.
 - **The tie-break between two equal attackers** in static exchange evaluation depends on the square index and so on the colour. It is documented, pinned by a test, and rare (between 1 in 15,000 and 26 in 19,496 capture pairs, depending on the positions).
 - **Helper threads** do not receive `searchmoves`. The answer comes from the main thread, which does.
 - `QuiescencePromotionDeltaTest.theNodePruneStillFiresWhenNothingCanPromote` proved nothing, because its position has no capture. The patch in the record of defect 2 repairs it.
 
 ## Limits
 
+- **Raw logs are missing for 31 runs**, those of the interruption tests and the summaries of the mate searches. They were ignored by git and never committed. The verified mate lines themselves are in the data folder, and a later check counted them again: 23 false ones, all from defect 1. The numbers of searches and of cuts rest on this document alone.
 - Both roles were played by agents of one model family. That is a second look and no external review. The review by Gemini Helium is outstanding for every correction, and every one is a draft.
 - How often defect 1 or 2 occurs in games was not measured, and no strength or speed was measured.
 - Not covered: tables above 16 MB, table ageing over long matches, more than 4 threads, `go mate` and pondering under a real GUI, the REST service, a full reference search with all pruning off, check extension and ply bounds beyond reading and the existing tests.

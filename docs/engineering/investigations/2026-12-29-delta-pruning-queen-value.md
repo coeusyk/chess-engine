@@ -74,7 +74,7 @@ The table is shared by both evaluators. Empyrean I gains nothing that the scan c
 
 ## At equal nodes
 
-An independent check gave both builds 100,000 nodes on positions with both queens and let Stockfish 17.1 judge every changed move, as above (depth 16, 30 cp).
+An independent check gave both builds 100,000 nodes on positions with both queens and let Stockfish 17.1 judge every changed move, as above (depth 16, 30 cp). The builds are `7b347c2b` and the same with `fix.patch`, each asked `go nodes 100000` with `Hash` 16. In the judged files `first` is develop and `second` the correction. These settings were missing from the first version of this record. With them a later check got all 505 changed Classical moves of both builds again, and with the default table size only about 80 percent.
 
 | Positions | Changed | Branch better | Develop better | Within 30 cp | Two-sided sign test |
 |---|---|---|---|---|---|
@@ -82,11 +82,11 @@ An independent check gave both builds 100,000 nodes on positions with both queen
 | Classical, 1,000 others (seed 7) | 250 | 70 | 85 | 95 | p = 0.26 |
 | Empyrean I, `queens1000.fen` | 69 | 13 | 16 | 40 | p = 0.71 |
 
-Together the two Classical rows are 129 against 171, p = 0.018. Pooling them was decided after both were seen. This is one judge on positions chosen for their queens, and no match. It leans the same way as the count at depth 8.
+Together the two Classical rows are 129 against 171, p = 0.018, with 205 of the 505 positions within 30 cp and counted for neither. Pooling them was decided after both were seen. The same judging repeated with Stockfish 18 gives 128 against 159, p = 0.076: the same lean, weaker. Two positions of seed 7 are also in the first set. This is one judge on positions chosen for their queens, and no match. It leans the same way as the count at depth 8.
 
 ## Decision
 
-**Not recommended, and not opened as a candidate.** The bound is wrong for Classical and the correction does what it says, but every count of the resulting moves leans to develop, and the tree is 9.1 percent larger at depth 13. The likely reason (not tested) is that the rest of the search was tuned with the tighter bound.
+**Not recommended, and not opened as a candidate.** The bound is wrong for Classical and the correction does what it says, but every count of the resulting Classical moves leans to develop, and the tree is 9.1 percent larger at depth 13. The likely reason (not tested) is that the rest of the search was tuned with the tighter bound.
 
 By "What binds a change" in the [strength testing policy](../strength-testing-policy.md) this changes a pruning condition and is an improvement when in doubt, so it would need a registered match with Classical. If the owner classes it as a correction, the growth of the tree is very likely material under the same section, which means the screen of 2,000 games and a decision that names the figure. The cost per node was not measured.
 
