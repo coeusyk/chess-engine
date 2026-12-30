@@ -190,13 +190,4 @@ public final class CoordinateDescent {
         if (metrics != null) metrics.recordTermination(converged);
         return params;
     }
-
-    /**
-     * Convenience overload that uses {@link #DEFAULT_MAX_ITERATIONS}.
-     */
-    public static double[] tune(List<LabelledPosition> positions,
-                                double[] initialParams,
-                                double k) {
-        return tune(positions, initialParams, k, DEFAULT_MAX_ITERATIONS);
-    }
 }

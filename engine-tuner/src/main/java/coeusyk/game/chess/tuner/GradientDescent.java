@@ -322,27 +322,6 @@ public final class GradientDescent {
     }
 
     /**
-     * Convenience overload for feature-based tuning with {@link #DEFAULT_MAX_ITERATIONS}
-     * and no group mask (all params updated).
-     */
-    public static double[] tuneWithFeatures(List<PositionFeatures> features,
-                                            double[] initialParams,
-                                            double k) {
-        return tuneWithFeatures(features, initialParams, k, DEFAULT_MAX_ITERATIONS, true, null, features);
-    }
-
-    /**
-     * Convenience overload without a group mask (all params updated).
-     */
-    public static double[] tuneWithFeatures(List<PositionFeatures> features,
-                                            double[] initialParams,
-                                            double k,
-                                            int maxIters,
-                                            boolean recalibrateK) {
-        return tuneWithFeatures(features, initialParams, k, maxIters, recalibrateK, null, features);
-    }
-
-    /**
      * Computes the analytical gradient of the MSE objective using precomputed
      * feature vectors.
      *
@@ -648,16 +627,6 @@ public final class GradientDescent {
         EvalParams.restoreInactive(x, owned, groupMask);
         if (metrics != null) metrics.recordTermination(converged);
         return x;
-    }
-
-    /**
-     * Convenience overload for L-BFGS with {@link #DEFAULT_MAX_ITERATIONS}
-     * and no group mask (all params updated).
-     */
-    public static double[] tuneWithFeaturesLBFGS(List<PositionFeatures> features,
-                                                 double[] initialParams,
-                                                 double k) {
-        return tuneWithFeaturesLBFGS(features, initialParams, k, DEFAULT_MAX_ITERATIONS, true, null, features);
     }
 
     /**
