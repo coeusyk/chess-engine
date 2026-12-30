@@ -79,6 +79,14 @@ def other_match(m):
     (m / "match.pgn").write_text(pgn)
 
 
+def indented(m):
+    """The same evidence with a space before every line of the log, hashed as the run would have."""
+    log = "".join(f" {x}\n" for x in (m / "match.log").read_text().splitlines())
+    (m / "match.log").write_text(log)
+    sums = m.parent / f"{m.name}-ops/evidence.sha256"
+    sums.write_text(f"{hashlib.sha256(log.encode()).hexdigest()}  match.log\n" + "".join(sums.read_text().splitlines(True)[1:]))
+
+
 def empty_log(m):
     (m / "match.log").write_text("")
 
@@ -116,9 +124,12 @@ CASES = [
     ("one pair short", dict(match="B", pairs=499), "VOID", NONE, "elo "),
     ("2 of 20 samples disturbed", dict(match="A", won=120, disturbed=2), "VOID", NONE, "elo "),
     ("1 of 20 samples disturbed", dict(match="A", won=120, disturbed=1), "MATCH A: PASS", PASSED, "VOID"),
-    ("another PGN after the run", dict(match="A", lost=120, after=other_pgn), "VOID", NONE, "elo "),
-    ("another log and PGN after the run", dict(match="A", lost=120, after=other_match), "VOID", NONE, "elo "),
-    ("an empty log after the run", dict(match="A", won=120, late={7: "NEW"}, after=empty_log), "VOID", NONE, "elo "),
+    ("another PGN after the run", dict(match="A", lost=120, after=other_pgn), "HELD: the log", NONE, "elo "),
+    ("another log and PGN after the run", dict(match="A", lost=120, after=other_match), "HELD: the log", NONE, "elo "),
+    ("an empty log after the run", dict(match="A", won=120, late={7: "NEW"}, attribution=ENGINE, after=empty_log), "HELD: the log", NONE, "elo "),
+    ("two lines for one game", dict(match="A", won=120, late={7: "NEW"}, attribution=ENGINE + HOST), "ATTRIBUTION MISSING", NONE, "elo "),
+    ("a line that cannot be read", dict(match="A", won=120, late={7: "NEW"}, attribution=HOST + "game 7 was new\n"), "ATTRIBUTION MISSING", NONE, "elo "),
+    ("a log with leading spaces", dict(match="A", won=120, late={7: "NEW"}, after=indented), "ATTRIBUTION MISSING", NONE, "elo "),
     ("a changed run folder", dict(match="A", won=120, folder_ok=False), "VOID", NONE, "elo "),
     ("still running", dict(match="A", won=120, ended=False), "NOT ENDED", NONE, "elo "),
 ]
@@ -130,6 +141,7 @@ def folder_cases():
         return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null", *a], cwd=repo, check=True, capture_output=True, text=True).stdout
     for what, change, passes in (("nothing changed", lambda r: None, True), ("a jar changed", lambda r: (r / "new.jar").write_text("y"), False),
                                  ("a script in repo changed", lambda r: (r / "repo/tool.py").write_text("y = 22"), False),
+                                 ("a file added to repo", lambda r: (r / "repo/match_validation.py").write_text("x"), False),
                                  ("another commit in repo", lambda r: git(r / "repo", "commit", "--allow-empty", "-qm", "b"), False),
                                  ("commits.txt changed", lambda r: (r / "commits.txt").write_text("0\n"), False)):
         with tempfile.TemporaryDirectory() as folder:
@@ -155,5 +167,5 @@ for what, arguments, want, status, never in CASES:
 for what, ok in folder_cases():
     bad += not ok
     print("ok   " if ok else "WRONG", "run folder:", what)
-print(f"{len(CASES) + 5} cases, {bad} wrong")
+print(f"{len(CASES) + 6} cases, {bad} wrong")
 raise SystemExit(bool(bad))

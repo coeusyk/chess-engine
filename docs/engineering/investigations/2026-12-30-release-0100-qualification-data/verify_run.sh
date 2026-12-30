@@ -3,4 +3,5 @@
 set -eu; cd "$(dirname "$0")"
 sha256sum -c --quiet SHA256SUMS
 [ "$(git -C repo rev-parse HEAD)" = "$(head -1 commits.txt)" ] || { echo "repo is not at the registration" >&2; exit 1; }
-[ -z "$(git -C repo status --porcelain --untracked-files=no)" ] || { echo "a file of the registration was changed in repo" >&2; exit 1; }
+changes=$(git -C repo status --porcelain)  # a file that was added can hide a registered module, so it counts too
+[ -z "$changes" ] || { echo "repo differs from the registration: $changes" >&2; exit 1; }

@@ -3,9 +3,10 @@
     QUIET_HOST=... python3 repo/docs/engineering/investigations/2026-12-30-release-0100-qualification-data/judge_match.py RUN_DIR A|B|C
 
 Order (sections 2 and 5 of docs/releases/v0.10.0-readiness.md):
-  HELD         a crash, stall or illegal move of either side, or more than 5 losses of NEW on time. It comes before VOID, so that harm done by the change
-               cannot end as a void run
-  ATTRIBUTION  every loss on time needs a line in A-ops/attribution.txt before anything else is said: GAME new|old|outside REASON. No score is shown before
+  HELD         a crash, stall or illegal move of either side, or more than 5 losses of NEW on time. Also a log, PGN or record that is not the one the run left,
+               because a fault cannot be excluded then. It comes before VOID, so that harm done by the change cannot end as a void run
+  ATTRIBUTION  every loss on time needs a line in A-ops/attribution.txt before anything else is said: GAME new|old|outside REASON.
+               One line for each game, and nothing else in the file. No score is shown before
   BLOCKED      a loss of NEW on time that is attributed to the engine, whatever else is true of the run
   VOID         the run is incomplete, disturbed or changed, or OLD lost more than 5 games on time. No game counts
   the outcome  of release_outcome.py
@@ -31,8 +32,11 @@ MAX_LATE = 5
 
 def attributed(path, late):
     """{game: new|old|outside} of the losses on time. A loss of one side is never put on the other side."""
-    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
-    named = {int(m[1]): m[2] for m in (re.match(r"(\d+)\s+(new|old|outside)\s+\S", x) for x in lines) if m}
+    lines = [x for x in path.read_text(encoding="utf-8").splitlines() if x.strip()] if path.exists() else []
+    read = [re.match(r"\s*(\d+)\s+(new|old|outside)\s+\S", x) for x in lines]
+    if None in read or len({int(m[1]) for m in read}) != len(read):
+        return {}  # a line that cannot be read, or two for one game: nothing is attributed before the file is clear
+    named = {int(m[1]): m[2] for m in read}
     return {game: named[game] for game, side in late.items() if named.get(game) in (side.lower(), "outside")}
 
 
@@ -55,8 +59,8 @@ def judge(run, match, say):
         saved = {}
     if [saved.get(k) for k in ("state", "games", "complete_pairs")] != [now.state, now.games, now.complete_pairs]:
         void.append("the record of the run says something else than its log and PGN")
-    if subprocess.run(["sha256sum", "-c", "--quiet", str(ops / "evidence.sha256")], cwd=m, capture_output=True).returncode:
-        void.append("the log, the PGN or the record is not the one the run left")
+    changed = (m / "match.log").exists() + (ops / "evidence.sha256").exists() and subprocess.run(
+        ["sha256sum", "-c", "--quiet", str(ops / "evidence.sha256")], cwd=m, capture_output=True).returncode
     if subprocess.run(["bash", str(run / "verify_run.sh")], capture_output=True).returncode:
         void.append("the run folder is not the prepared one")
     host = subprocess.run([sys.executable, os.environ["QUIET_HOST"], "judge", str(m / "monitor"), str(ops / "wsl-busy.jsonl")], capture_output=True, text=True)
@@ -65,8 +69,9 @@ def judge(run, match, say):
     if host.returncode:
         void.append("the host was disturbed")
 
-    fatal = [x for x in log.splitlines() if FATAL.search(x)]
-    late = {int(x[1]): x[2] if x[4] == "White" else x[3] for x in map(LATE.match, log.splitlines()) if x}
+    lines = [x.strip() for x in log.splitlines()]  # as match_validation.py reads them
+    fatal = [x for x in lines if FATAL.search(x)]
+    late = {int(x[1]): x[2] if x[4] == "White" else x[3] for x in map(LATE.match, lines) if x}
     lost = {side: sum(s == side for s in late.values()) for side in ("NEW", "OLD")}
     say(f"losses on time NEW {lost['NEW']}, OLD {lost['OLD']}. Lines with a crash, stall or illegal move: {len(fatal)}")
     if lost["OLD"] > MAX_LATE:
@@ -76,6 +81,9 @@ def judge(run, match, say):
     cause = attributed(ops / "attribution.txt", late)
     for game, side in late.items():
         say(f"game {game}: loss of {side} on time, attributed to {cause.get(game, 'nothing yet')}")
+    if changed:
+        say("HELD: the log, the PGN or the record is not the one the run left, so a fault cannot be excluded, no verdict")
+        return 3
     if fatal or lost["NEW"] > MAX_LATE:
         say("HELD: a fault or the time losses of NEW have to be explained first, no verdict")
         return 3
