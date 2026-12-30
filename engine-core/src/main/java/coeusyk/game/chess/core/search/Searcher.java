@@ -541,14 +541,6 @@ public class Searcher {
         }
     }
 
-    public void clearTranspositionTable() {
-        transpositionTable.clear();
-    }
-
-    public double getTranspositionTableHitRate() {
-        return transpositionTable.getHitRate();
-    }
-
     public TranspositionTable.TTStats getTranspositionTableStats() {
         return transpositionTable.getStats();
     }

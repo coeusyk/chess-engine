@@ -19,8 +19,7 @@ jobs:
       # here would defeat the point of workflow_dispatch (issue #189's acceptance
       # criterion is that this must be runnable/green on phase/15-nnue itself, which
       # doesn't yet exist on develop) and — separately — would be a real bug even after
-      # merge: NnueOracleBatchReportTest and the -Dfuzz.seed/-Doracle.batch.enabled
-      # overrides only exist on this branch until it's merged, so a pinned-to-develop
+      # merge: the -Dfuzz.seed override only exists on this branch until it's merged, so a pinned-to-develop
       # checkout would fail with surefire's "no tests matching -Dtest=..." error today.
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,9 +38,3 @@ jobs:
       # so a red run is reproducible via -Dfuzz.seed=<logged value>.
       - name: Incremental-vs-rebuild fuzz (unfixed seed, larger game count)
         run: mvn -B test -pl engine-core -Dtest=NnueIncrementalVsRebuildFuzzTest -Dfuzz.seed=$(date +%s) -Dfuzz.games=200
-
-      # ADR-002: oracle-bound batch report over the full bench/nnue-corpus/ — reporting
-      # only, no gate, until a real trained network exists to calibrate a threshold
-      # against (the CI test net is untrained seeded-random weights).
-      - name: Oracle-bound batch report (int16 vs float32, full corpus)
-        run: mvn -B test -pl engine-core -Dgroups=nnue-oracle-batch -Doracle.batch.enabled=true -Dtest=NnueOracleBatchReportTest

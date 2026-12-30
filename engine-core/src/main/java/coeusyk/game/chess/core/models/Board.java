@@ -1,7 +1,6 @@
 package coeusyk.game.chess.core.models;
 
 import coeusyk.game.chess.core.bitboard.AttackTables;
-import coeusyk.game.chess.core.bitboard.BitboardPosition;
 import coeusyk.game.chess.core.bitboard.MagicBitboards;
 import coeusyk.game.chess.core.bitboard.ZobristHash;
 import coeusyk.game.chess.core.eval.PieceSquareTables;
@@ -1463,39 +1462,5 @@ public class Board {
             bp &= bp - 1;
         }
         return hash;
-    }
-
-    public BitboardPosition toBitboardPosition() {
-        BitboardPosition position = new BitboardPosition();
-        position.whitePawns = this.whitePawns;
-        position.whiteKnights = this.whiteKnights;
-        position.whiteBishops = this.whiteBishops;
-        position.whiteRooks = this.whiteRooks;
-        position.whiteQueens = this.whiteQueens;
-        position.whiteKing = this.whiteKing;
-        position.blackPawns = this.blackPawns;
-        position.blackKnights = this.blackKnights;
-        position.blackBishops = this.blackBishops;
-        position.blackRooks = this.blackRooks;
-        position.blackQueens = this.blackQueens;
-        position.blackKing = this.blackKing;
-        position.whiteOccupancy = this.whiteOccupancy;
-        position.blackOccupancy = this.blackOccupancy;
-        position.allOccupancy = this.allOccupancy;
-        position.whiteToMove = Piece.isWhite(this.activeColor);
-        position.castlingRights = toCastlingRights(this.castlingAvailability);
-        position.enPassantSquare = this.epTargetSquare;
-        position.halfmoveClock = this.halfmoveClock;
-        position.fullmoveNumber = this.fullMoves;
-        return position;
-    }
-    
-    private int toCastlingRights(boolean[] castlingAvailability) {
-        int rights = 0;
-        if (castlingAvailability[0]) rights |= 0x1; // White kingside
-        if (castlingAvailability[1]) rights |= 0x2; // White queenside
-        if (castlingAvailability[2]) rights |= 0x4; // Black kingside
-        if (castlingAvailability[3]) rights |= 0x8; // Black queenside
-        return rights;
     }
 }

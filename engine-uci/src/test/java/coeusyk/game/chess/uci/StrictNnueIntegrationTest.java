@@ -25,6 +25,8 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 
+import static coeusyk.game.chess.uci.NnueTestFiles.writeNnueFile;
+import static coeusyk.game.chess.uci.NnueTestFiles.writeTinyNnueFile;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -526,39 +528,6 @@ class StrictNnueIntegrationTest {
         assertTrue(strictLines.get(0).contains(reasonFragment), strictLines.get(0));
         assertFalse(engine.history().contains("readyok"), "readyok must not be sent");
         assertNull(engine.history().stream().filter(l -> l.startsWith("bestmove ")).findFirst().orElse(null));
-    }
-
-    /** Minimal valid file in NnueNetwork's documented binary format. */
-    private static void writeTinyNnueFile(Path path, String uuid) throws IOException {
-        writeNnueFile(path, uuid, 4);
-    }
-
-    /** Valid network file with deterministic nonzero weights across any hidden width (SIMD widths included). */
-    private static void writeNnueFile(Path path, String uuid, int width) throws IOException {
-        try (DataOutputStream out = new DataOutputStream(Files.newOutputStream(path))) {
-            out.writeBytes("VNUE");
-            out.writeInt(1);
-            out.writeInt(1);
-            out.writeInt(1);
-            out.writeInt(width);
-            out.writeInt(1);
-            out.writeInt(127);
-            out.writeInt(64);
-            out.writeInt(400);
-            out.writeUTF(uuid);
-            out.writeUTF("test-commit");
-            out.writeLong(0L);
-            for (int i = 0; i < 768 * width; i++) {
-                out.writeShort((i % 13) - 6);
-            }
-            for (int i = 0; i < width; i++) {
-                out.writeShort((i % 7) - 3);
-            }
-            for (int i = 0; i < 2 * width; i++) {
-                out.writeShort((i % 11) - 5);
-            }
-            out.writeInt(0);
-        }
     }
 
     private static final class Engine {

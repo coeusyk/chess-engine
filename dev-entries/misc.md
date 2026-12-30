@@ -1658,6 +1658,23 @@ A match needs the owner's approval of this table or of a change to it.
 
 **Measurements:** 2,075 searches in random UCI sessions equal to develop's, three broken builds found. The frozen registration of the root fallback study matches its hash again, and its checks pass in a fresh clone with all 227 sources and 85 commits present.
 
+### [2026-12-30] Unused Java members and redundant tests removed
+
+**Built:** production classes and members without a caller are gone, together with tests whose behaviour stronger tests already cover.
+
+**Decisions Made:**
+
+- **Removed from production:** `BitboardPosition` with `Board.toBitboardPosition`, `PieceSquareHandler`, `ZobristHash.getEPFileFromTargetSquare`, `Move.isEpTarget`, `Piece.hasReaction`, `Searcher.clearTranspositionTable`, `Searcher.getTranspositionTableHitRate`, `Evaluator.getPawnTableSize`, `SeededDiversitySelector.lastEligibleCount`, `UciApplication.hashSizeMb` (written and never read), `EvalParams.isScalarParam` of the tuner and four convenience overloads of its two optimisers. No Java code, script, reflective lookup or configuration names them. The compiler plugin block of `engine-tuner/pom.xml` repeated the parent.
+- **`NnueOracleBatchReportTest` and its nightly step:** it printed the error between integer and float scores and asserted nothing about it. `NnueOracleTest.integerAndFloatScoresAgreeWithinOneCentipawnOnAllFourHeads` runs the same comparison over the same positions in every build, with a limit of one centipawn. It uses networks of width 256, and the removed test used one of width 8.
+- **`ChessEngineApplicationTests`:** an empty test that the Spring context loads. Five other classes load the same context and use it.
+- **`boardToBitboardSnapshotPreservesPieceAndOccupancyState`:** it covered only the removed snapshot class. The fields it copied are checked by the perft counts, `FeatureIndexParityTest` and `BoardStateDeterminismTest`.
+- **Shared test helpers:** two datasets of the tuner tests, the writer of small network files and `RepoPaths` had copies. The copies were compared before they were merged, and no assertion changed.
+- **Kept:** `matingThreatExtensionsApplied`, a counter that only a getter without a caller reads. It is increased inside the search, so removing it would touch an executed path. `Syzygy50MoveRule` belongs to #621.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** the engine and tuner sources were compiled without debug information and compared with those of `c6a06c81`. Of 169 classes 158 are byte-identical, and the other 11 lose the members above. Six remaining methods changed, none of which runs during a search: the constructor and option handler of `UciApplication`, `Evaluator.setPawnHashSizeMb`, and the constructor and two selection methods of the self-play selector. `--bench` at depth 13 gives 4,119,334 nodes with Classical and 4,010,286 with Empyrean I, the same as before. In 82 further searches for each evaluator (31 positions with a limit of 200,000 nodes, the same at depth 9, and 20 with three lines at depth 7) every score, node count, principal variation and best move is equal. No timing run was made, because no executed search path changed.
+
 ### [2026-12-30] Search efficiency study closed, history pruning comes before reductions from history
 
 **Built:** nothing in the engine. The study of 2026-12-29 is accepted and closed. It is kept outside develop as the tag `archive/search-efficiency-gap-20261229` (commit `803d94d2`), with its [report](https://github.com/coeusyk/chess-engine/blob/803d94d2a14ca29b7d78479c2aca1286cc342afd/docs/engineering/investigations/2026-12-29-search-efficiency-gap.md), its own log entry and its data.

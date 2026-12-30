@@ -1,34 +1,14 @@
 package coeusyk.game.chess.tuner;
 
-import coeusyk.game.chess.core.models.Board;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static coeusyk.game.chess.tuner.TunerTestPositions.mixedOutcomePositions;
+import static coeusyk.game.chess.tuner.TunerTestPositions.perfectlyDrawnPositions;
 import static org.junit.jupiter.api.Assertions.*;
 
 class GradientDescentTest {
-
-    private static List<LabelledPosition> perfectlyDrawnPositions() {
-        Board startpos = new Board();
-        return List.of(
-                new LabelledPosition(TunerPosition.from(startpos), 0.5),
-                new LabelledPosition(TunerPosition.from(startpos), 0.5),
-                new LabelledPosition(TunerPosition.from(startpos), 0.5)
-        );
-    }
-
-    private static List<LabelledPosition> mixedOutcomePositions() {
-        Board startpos = new Board();
-        Board whiteUp = new Board("rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
-        Board blackUp = new Board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR b KQkq - 0 1");
-        return List.of(
-                new LabelledPosition(TunerPosition.from(whiteUp),  1.0),
-                new LabelledPosition(TunerPosition.from(blackUp),  0.0),
-                new LabelledPosition(TunerPosition.from(startpos), 0.5),
-                new LabelledPosition(TunerPosition.from(startpos), 0.5)
-        );
-    }
 
     // -----------------------------------------------------------------------
     // tune() contract tests (mirrors CoordinateDescentTest)

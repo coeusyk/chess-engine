@@ -11,12 +11,12 @@ import java.nio.file.Path;
  * resolution". Avoids the working-directory fragility of hardcoded relative-segment
  * counts across Maven's own invocation conventions.
  */
-final class RepoPaths {
+public final class RepoPaths {
 
     private RepoPaths() {
     }
 
-    static Path repoRoot() {
+    public static Path repoRoot() {
         Path current = Path.of("").toAbsolutePath();
         while (current != null && !Files.exists(current.resolve(".git"))) {
             current = current.getParent();
