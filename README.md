@@ -40,6 +40,7 @@ This build has no network inside. [Adding Empyrean I](networks/empyrean-1/README
 - **Evaluation:** Classical by default, or the neural network Empyrean I.
 - **Analysis:** multiple lines, searches for a mate, and limits by time, depth or nodes.
 - **Openings and endings:** Polyglot books and online Syzygy tablebases, both off by default. The development version also reads local Syzygy files.
+- **REST API:** an optional [Spring Boot service](chess-engine-api/) for game state and analysis.
 - **Research tools:** tuning, network training and paired engine matches, all in this repository.
 
 ## Classical or Empyrean I
@@ -53,9 +54,9 @@ This build has no network inside. [Adding Empyrean I](networks/empyrean-1/README
 | Short forced mates | **More reliable** | Misses some, and lost a win in one test position |
 | Choose it for | Mate finding, little memory | Stronger play |
 
-The match was played between the two evaluators of the same jar, at 20+0.2 with one thread. It is no rating, and longer time controls and more threads were not measured. Empyrean I is optional because it failed two of its qualification gates, on short mates and on memory. The [adoption recommendation](docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md) has every measurement.
+The match pitted the two evaluators of the same jar against each other at 20+0.2 with one thread: +308 Elo for Empyrean I, with a 95 percent interval of +251 to +383. The figure is relative to Classical and gives no absolute rating. Longer time controls and more threads were not measured. Empyrean I is optional because it failed two of its qualification gates, on short mates and on memory. The [adoption recommendation](docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md) has every measurement.
 
-The release jar contains Empyrean I. To use it, set the option `EvalType` to `NNUE`, and start Java with `--add-modules jdk.incubator.vector` for full speed.
+The release jar contains Empyrean I. To use it, set the option `EvalType` to `NNUE`, and start Java with `--add-modules jdk.incubator.vector` to enable vector acceleration.
 
 ![How Empyrean I evaluates a position: the position, its 21 active inputs among 768, the two 256-value views, and the evaluation of +12.32 pawns for white.](docs/assets/readme/empyrean-forward.svg)
 
