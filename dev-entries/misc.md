@@ -1657,3 +1657,17 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** 2,075 searches in random UCI sessions equal to develop's, three broken builds found. The frozen registration of the root fallback study matches its hash again, and its checks pass in a fresh clone with all 227 sources and 85 commits present.
+
+### [2026-12-30] Search efficiency study closed, history pruning comes before reductions from history
+
+**Built:** nothing in the engine. The study of 2026-12-29 is accepted and closed. It is kept outside develop as the tag `archive/search-efficiency-gap-20261229` (commit `803d94d2`), with its [report](https://github.com/coeusyk/chess-engine/blob/803d94d2a14ca29b7d78479c2aca1286cc342afd/docs/engineering/investigations/2026-12-29-search-efficiency-gap.md), its own log entry and its data.
+
+**Decisions Made:**
+
+- **Direction 1 of `search-development.md` changes its order:** history pruning first, then reductions from history. Shallow pruning was the one group that met the study's rule for a demonstrated source. This is a priority and no evidence of strength in Vex, because the combined attribution failed its registered check.
+- **The candidate waits for the release.** It is neither built nor qualified before that.
+- **The report is linked and not copied**, so the numbers have one place.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** none new. Before the push the manifest matched, the six result files were reproduced byte for byte from the commit, and the patches applied to the upstream sources at the recorded commits. The research branch was deleted after the tag and a restored backup had been checked.
