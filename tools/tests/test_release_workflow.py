@@ -116,6 +116,13 @@ esac
         for setting in ("REQUIRE_JAVA_INTEGRATION=1 REQUIRE_PYTHON_CHESS=1", 'PYTHONPATH="$RUNNER_TEMP/workflow-checks"'):
             self.assertIn(setting, prover[0])
 
+    def test_ci_builds_and_starts_the_jar_on_windows(self):
+        job = CI["jobs"]["windows"]
+        self.assertEqual(job["runs-on"], "windows-latest")
+        self.assertNotIn("if", job)
+        self.assertIn("mvn -B clean package -pl engine-uci -am", step(CI, "windows", "Build the jar")["run"])
+        self.assertIn("--add-modules jdk.incubator.vector -jar", step(CI, "windows", "Play two moves under a clock")["run"])
+
     def test_embedded_python_and_shell_syntax(self):
         for workflow in (RELEASE, CI):
             for job in workflow["jobs"].values():
