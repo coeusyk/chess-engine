@@ -85,7 +85,27 @@ The fifty-move clock needs no run: the distance lost for each move is compared b
 
 **Leading hypothesis:** a deep old score says that the win is there and hides how soon it comes, so early iterations stop preferring the quickest progress.
 
-- [ ] 2a, 2b, 2c run and reported in the words defined above
+- [x] 2a, 2b, 2c run. Results on seed 1, 40 starts, candidate 47.8 plies. The four cheapest of the 18 configurations (no old score from three plies on, none older than one search, no old root move, quiet history cleared) were still running at the freeze and cannot change the choice.
+
+| Old entries of the table | Plies | Against the candidate |
+|---|---:|---|
+| emptied before each search | 33.0 | -14.7 |
+| **no score from a deeper search than asked for** | **33.2** | **-14.5, p 0.0002** |
+| no score at all, moves kept | 34.4 | -13.3 |
+| no exact score | 39.5 | -8.2, p 0.04 |
+| no upper bound | 43.1 | -4.6, p 0.27 |
+| none for a position that already occurred | 43.8 | -4.0, p 0.36 |
+| always replaced by the running search | 43.4, one win lost | -4.9, p 0.31 |
+| no old move | 45.4, one win lost | -1.1, p 0.82 |
+| no lower bound | 46.1 | -1.6, p 0.71 |
+| none within two plies of the root | 49.4 | +1.6, p 0.73 |
+| no score from exactly the depth asked for (matched control) | 50.1, one win lost | +2.4, p 0.59 |
+
+- **Fifty-move clock:** the distance lost for each move is already double while the clock is at 30 or below (1.14 against 0.54 plies with an emptied table). The clock is no part of the cause.
+- **2b, evaluation:** Classical's static score follows the nearness of mate (rank correlation 0.71 over 2,000 positions, 0.10 to 0.54 within bands of distance), and its best static move is a fastest move in 130 of 300 positions against 43 by chance. With the evaluator that rewards exact progress the kept table still costs 12.5 plies (43.6 against 31.1), 85 percent of the 14.7 without it. By the rule above the weakness belongs to the table. Better progress knowledge alone does not remove it.
+- **2c, inside the tree:** the rule below the better move only restores that move in 9 of 60 positions, and below a control move in 14 (McNemar p 0.33). **The local mechanism is not demonstrated.** Added after that result: the rule in the whole tree of that one search, against the matched control rule. The move restored in 15 positions against 8 where only one of the two did it (p 0.21), and the distance left is 0.63 plies shorter (two standard errors: 0.43).
+- **Reading:** that deep old scores slow the mate is supported by the ablation, its control and the one-search test. How they do it inside the tree is not established. The leading hypothesis in its local form, one good move hidden by the scores below it, failed its test.
+- Follow-up used: the rule together with the fix on KBBK (32.5 plies, longest 43). The rule alone on the pilot sets: KQK 17.7 against 18.3 with the fix, KRK 24.5 against 25.5
 
 ## Task 3: held-out comparison
 
@@ -109,13 +129,26 @@ The fifty-move clock needs no run: the distance lost for each move is compared b
 
 Anything inconclusive leaves the fix in place. A rule that would act on all positions is recorded as a lead for search development and is not recommended here.
 
-- [ ] Frozen configurations committed
+- [x] Frozen configurations committed
 - [ ] Sets run, rule applied
 - [ ] If the primary passes: its implementation and test seams are written into this plan and **presented to the owner before the production fix changes**
 
 ### Frozen configurations
 
-Not filled in yet.
+Frozen on 2026-12-30 before the first held-out game. Nothing below changes afterwards.
+
+| Role | Build | Flags |
+|---|---|---|
+| v0.9.0 (first 40 KBBK starts, to confirm that the fix equals it) | `old.jar` edd825ba78274706 | none |
+| candidate | `new.jar` 11f10351c983d075 | none |
+| the fix | `fix.jar` 948e0a006961f508 | none |
+| candidate with an emptied table | `tt3.jar` b55524596fc15a1f | `-Ddiag.bare=true -Ddiag.old=clear` |
+| **primary alternative** | `tt3.jar` | `-Ddiag.bare=true -Ddiag.old=deeper` |
+| variant, described only | `tt3.jar` | `-Ddiag.bare=true -Ddiag.old=deeper -Ddiag.fix=true` |
+
+`tt3.jar` is the candidate with the diagnostic patch 0457716fb8d4f7e9. The judge is `decide.py` 80fc92c6ff9819f5, the runner `task3.sh` 4f72edb02c2600d5.
+
+**The primary alternative.** At a root with a bare king and no pawns, the score of an entry from an earlier search is not used when that entry was searched deeper than the node asks for. Its move still orders the moves. Entries of the running search are used as before, and both features of the fix stay on. It is preferred to the variant because it acts on the property that the exploration singles out and would replace the fix with one condition of the same size.
 
 ## Task 4: rook against rook and bishop
 
@@ -175,7 +208,7 @@ Task 2 ends early when the control fails or when no property explains half of th
 ## Execution record
 
 - **Approved revision:** revision 2, the commit that adds this file. Approval of the owner on 2026-12-30: the investigation, the implementation and its test seams, sequential execution, the ceiling of eight hours
-- **Progress and time used:** pilot 0.1 hours. Task 1 0.4 hours
-- **Deviations:** none
-- **Next action:** task 2, running
+- **Progress and time used:** 2.5 hours by the clock up to the freeze (pilot, task 1, task 2)
+- **Deviations:** the test in the whole tree of one search was added after 2c had failed. The evaluator of 2b caches its distances, which the first games were repeated with (3 of 3 equal). Task 1 needed no run of its own for v0.9.0 on the sets other than KBBK
+- **Next action:** task 3, held-out games
 - **Final review:** pending
