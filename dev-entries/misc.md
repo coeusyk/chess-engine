@@ -1717,3 +1717,39 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** `tools/README.md` described `sprt.sh`, `sprt.bat` and other scripts that no longer exist, with bounds of [0, 50].
 
 **Measurements:** the text that ripgrep reads by default falls from 258 to 21 MB, and the matches of seven common terms from 3,819 to 2,168 lines. This is a measurement of ripgrep. What it saves in the token use of an agent session was not measured. No engine source changed.
+
+### [2026-12-30] Repository pruning closed
+
+**Built:** #635 and #636 are merged, develop is `79ce9279`. The pruning is closed, and no further cleanup follows from it.
+
+**Decisions Made:**
+
+- **Windows coverage:** the nightly match had been the only job on a Windows runner. The `windows` job of `ci.yml` keeps its build, start and moves under a clock (#635).
+- **Left as they are:** the release SPRT scripts, `matingThreatExtensionsApplied` and the attack maps of `Board` that are filled on demand. Each needs a decision of its own.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** tracked files and their size, `c6a06c81` against `79ce9279`:
+
+| | Before | After |
+|---|---|---|
+| Tracked files | 5,604 | 5,513 (94 removed, 3 added) |
+| Size | 313.1 MB | 308.8 MB |
+| Production Java | 132 files, 29,056 lines | 129 files, 28,632 lines |
+| Java tests | 190 files, 35,142 lines | 189 files, 34,993 lines |
+| Code in `tools/`, without its tests | 84 files, 26,009 lines | 67 files, 21,377 lines |
+| Trainer Python | 150 files, 22,276 lines | 131 files, 17,925 lines |
+| Markdown | 481 files, 1,318,145 words | 456 files, 1,283,835 words |
+
+Ripgrep with its default settings, for `alphaBeta`, `lateMoveReduction`, `NnueEvaluator`, `sprt.ps1`, `TranspositionTable`, `cutechess` and `quiescence`:
+
+| | Before | After | After, with `--no-ignore-dot` |
+|---|---|---|---|
+| Matching lines | 3,819 | 2,168 | 3,674 |
+| Output | 955 KB | 635 KB | 932 KB |
+| Text searched | 258 MB | 21 MB | 254 MB |
+
+- **Most of the gain comes from `.ignore`.** The removals alone account for 145 of the 1,651 lines.
+- **Not measured: the token use of Claude sessions.** The figures describe the output of seven searches. A session also reads files, runs commands and searches with tools that do not read `.ignore`, `git grep` among them. No saving is claimed for it.
+
+Checks of the combined state: the full Maven suite (1,728 tests), the search regression group and develop's CI pass. `--bench` and 82 fixed searches for each evaluator equal those of `c6a06c81` in every score, node count, line and move.
