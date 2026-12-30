@@ -45,7 +45,6 @@ public final class SeededDiversitySelector implements MoveSelector {
     // Diagnostics from the most recent select() call -- read by GameLoop for #222 section 8's
     // quality-cost record; never consumed by this class itself.
     private int lastChosenRank = -1;
-    private int lastEligibleCount = -1;
     private double lastSelectionWeight = Double.NaN;
     private double lastSelectionProbability = Double.NaN;
 
@@ -91,10 +90,6 @@ public final class SeededDiversitySelector implements MoveSelector {
 
     public int lastChosenRank() {
         return lastChosenRank;
-    }
-
-    public int lastEligibleCount() {
-        return lastEligibleCount;
     }
 
     @Override
@@ -147,7 +142,6 @@ public final class SeededDiversitySelector implements MoveSelector {
                 IterationInfo chosen = eligible.get(i);
                 requirePv(chosen);
                 lastChosenRank = candidates.indexOf(chosen);
-                lastEligibleCount = eligible.size();
                 lastSelectionWeight = weights[i];
                 lastSelectionProbability = weights[i] / sum;
                 return chosen.pv().get(0).pack();
@@ -159,7 +153,6 @@ public final class SeededDiversitySelector implements MoveSelector {
     private int deterministic(IterationInfo rank1) {
         requirePv(rank1);
         lastChosenRank = 0;
-        lastEligibleCount = 1;
         lastSelectionWeight = 1.0;
         lastSelectionProbability = 1.0;
         return rank1.pv().get(0).pack();

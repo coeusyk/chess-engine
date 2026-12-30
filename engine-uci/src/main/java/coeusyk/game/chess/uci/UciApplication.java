@@ -53,7 +53,6 @@ public class UciApplication {
     /** The position command with moves that {@link #board} is the exact result of, or null. */
     private String playedCommand;
     private int multiPV = 1;
-    private int hashSizeMb = 64;
     private int pawnHashSizeMb = 1;
     // "NNUE" is accepted at setoption time; whether a search actually uses NNUE is
     // resolved lazily at go-time (resolveNnueNetworkForSearch), since EvalFile may
@@ -679,7 +678,6 @@ public class UciApplication {
                 int newHashSizeMb = Math.max(1, Math.min(65536, value));
                 drainSearch();
                 sharedTT.resize(newHashSizeMb);
-                hashSizeMb = newHashSizeMb;
             } catch (NumberFormatException ignored) {
             }
         } else if ("multipv".equals(optionNameLower)) {

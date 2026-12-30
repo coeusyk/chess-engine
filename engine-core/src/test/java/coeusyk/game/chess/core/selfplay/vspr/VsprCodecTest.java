@@ -1,5 +1,6 @@
 package coeusyk.game.chess.core.selfplay.vspr;
 
+import coeusyk.game.chess.core.eval.nnue.RepoPaths;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;

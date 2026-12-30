@@ -8,14 +8,13 @@ This directory contains scripts and utilities for testing, SPRT matching, and pr
 
 ```
 tools/
-  sprt.sh          — Linux/macOS SPRT match runner (wraps cutechess-cli)
-  sprt.bat         — Windows SPRT match runner
-  match.sh         — Quick non-SPRT match (fixed game count)
-  match.bat        — Windows equivalent of match.sh
-  engines.json     — Engine definitions for cutechess-cli
+  sprt.ps1         — SPRT match runner (wraps cutechess-cli)
+  match.ps1        — Quick non-SPRT match (fixed game count)
   profiles/        — Profiling captures (.html, .jfr, heap/thread snapshots, GC logs)
   results/         — PGN output from SPRT/match runs
 ```
+
+Scripts of finished phases (16, 20 and 21), the seed positions of phase 13, the A/B patches of #277 and #307 and some old corpus scripts were removed on 2026-12-30. A record that names a file which is missing here means the file as it was. `git show c6a06c81:tools/<file>` prints it, and a worktree of `c6a06c81` holds all of them in place. The list is in the entry of that date in [dev-entries/misc.md](../dev-entries/misc.md).
 
 ---
 
@@ -139,17 +138,12 @@ proof. Its controls are `tools/tests/test_mate_moves.py`; the ones that run the 
 - macOS: `brew install cutechess`
 - Windows: download from https://github.com/cutechess/cutechess/releases
 
-**Linux usage:**
-```bash
-./tools/sprt.sh engine-uci/target/engine-uci-0.2.0-SNAPSHOT.jar path/to/baseline.jar
+**Usage (PowerShell):**
+```powershell
+.\tools\sprt.ps1 -New engine-uci\target\engine-uci-<version>.jar -Old path\to\baseline.jar
 ```
 
-**Windows usage:**
-```bat
-tools\sprt.bat engine-uci\target\engine-uci-0.2.0-SNAPSHOT.jar path\to\baseline.jar
-```
-
-SPRT parameters (elo0=0, elo1=50, alpha=0.05, beta=0.05) are set in the scripts.
+The bounds that fit a change are in [strength-testing-policy.md](../docs/engineering/strength-testing-policy.md), and [search-development.md](../docs/engineering/search-development.md) has the match conditions for search changes. A qualified run on WSL2 uses `tools/sprt_linux.py`.
 Results are saved to `tools/results/sprt_<timestamp>.pgn`.
 
 The PowerShell runner also accepts optional `-LogPath <path>` and

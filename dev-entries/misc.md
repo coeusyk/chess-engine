@@ -1657,3 +1657,63 @@ A match needs the owner's approval of this table or of a change to it.
 **Broke / Fixed:** nothing.
 
 **Measurements:** 2,075 searches in random UCI sessions equal to develop's, three broken builds found. The frozen registration of the root fallback study matches its hash again, and its checks pass in a fresh clone with all 227 sources and 85 commits present.
+
+### [2026-12-30] Unused Java members and redundant tests removed
+
+**Built:** production classes and members without a caller are gone, together with tests whose behaviour stronger tests already cover.
+
+**Decisions Made:**
+
+- **Removed from production:** `BitboardPosition` with `Board.toBitboardPosition`, `PieceSquareHandler`, `ZobristHash.getEPFileFromTargetSquare`, `Move.isEpTarget`, `Piece.hasReaction`, `Searcher.clearTranspositionTable`, `Searcher.getTranspositionTableHitRate`, `Evaluator.getPawnTableSize`, `SeededDiversitySelector.lastEligibleCount`, `UciApplication.hashSizeMb` (written and never read), `EvalParams.isScalarParam` of the tuner and four convenience overloads of its two optimisers. No Java code, script, reflective lookup or configuration names them. The compiler plugin block of `engine-tuner/pom.xml` repeated the parent.
+- **`NnueOracleBatchReportTest` and its nightly step:** it printed the error between integer and float scores and asserted nothing about it. `NnueOracleTest.integerAndFloatScoresAgreeWithinOneCentipawnOnAllFourHeads` runs the same comparison over the same positions in every build, with a limit of one centipawn. It uses networks of width 256, and the removed test used one of width 8.
+- **`ChessEngineApplicationTests`:** an empty test that the Spring context loads. Five other classes load the same context and use it.
+- **`boardToBitboardSnapshotPreservesPieceAndOccupancyState`:** it covered only the removed snapshot class. The fields it copied are checked by the perft counts, `FeatureIndexParityTest` and `BoardStateDeterminismTest`.
+- **Shared test helpers:** two datasets of the tuner tests, the writer of small network files and `RepoPaths` had copies. The copies were compared before they were merged, and no assertion changed.
+- **Kept:** `matingThreatExtensionsApplied`, a counter that only a getter without a caller reads. It is increased inside the search, so removing it would touch an executed path. `Syzygy50MoveRule` belongs to #621.
+
+**Broke / Fixed:** nothing.
+
+**Measurements:** the engine and tuner sources were compiled without debug information and compared with those of `c6a06c81`. Of 169 classes 158 are byte-identical, and the other 11 lose the members above. Six remaining methods changed, none of which runs during a search: the constructor and option handler of `UciApplication`, `Evaluator.setPawnHashSizeMb`, and the constructor and two selection methods of the self-play selector. `--bench` at depth 13 gives 4,119,334 nodes with Classical and 4,010,286 with Empyrean I, the same as before. In 82 further searches for each evaluator (31 positions with a limit of 200,000 nodes, the same at depth 9, and 20 with three lines at depth 7) every score, node count, principal variation and best move is equal. No timing run was made, because no executed search path changed.
+
+### [2026-12-30] Search efficiency study closed, history pruning comes before reductions from history
+
+**Built:** nothing in the engine. The study of 2026-12-29 is accepted and closed. It is kept outside develop as the tag `archive/search-efficiency-gap-20261229` (commit `803d94d2`), with its [report](https://github.com/coeusyk/chess-engine/blob/803d94d2a14ca29b7d78479c2aca1286cc342afd/docs/engineering/investigations/2026-12-29-search-efficiency-gap.md), its own log entry and its data.
+
+**Decisions Made:**
+
+- **Direction 1 of `search-development.md` changes its order:** history pruning first, then reductions from history. Shallow pruning was the one group that met the study's rule for a demonstrated source. This is a priority and no evidence of strength in Vex, because the combined attribution failed its registered check.
+- **The candidate waits for the release.** It is neither built nor qualified before that.
+- **The report is linked and not copied**, so the numbers have one place.
+- **The study is not repeated to recover the lost output** described below.
+
+**Broke / Fixed:** the full output of the engines is lost. It lay in a temporary folder that was cleared after the study had been committed. The tag and the backup on the second drive hold only what `pack.py` kept in `raw.tar.xz`.
+
+- **Kept:** the position sets, the chosen move of all 334,800 searches to a fixed budget, the depth and moves of every growth iteration, all counters for one iteration of each of the 1,800 growth searches in the main comparison, and the judges' scores.
+- **Lost from the budget searches:** depth, score, time and every counter.
+- **Lost from the growth searches:** the counters of the other iterations, and all counters of the searches with groups of rules replaced.
+- **Lost altogether:** the win, draw and loss figures of the judges, the output of the parity and repeat checks, the evaluations sampled inside searches, and the run logs. `HARNESS.md` states the results of these checks, and they cannot be checked again from the archive.
+- **One published figure is affected directly.** The report says that develop makes 20 to 22 moves per failing loop again when the skipping of late quiets is off. That came from the counters of the budget searches and is in none of the result files. The `README.md` in the tag calls the result files the source of all figures of the report, which is not true for this one and for the checks in `HARNESS.md`.
+
+**Measurements:** none new. Before the push the manifest matched, and the patches applied to the upstream sources at the recorded commits. The six result files were first computed from the full output and then reproduced byte for byte from the archive. This shows that the published tables follow from the data that was kept. It does not preserve the original observations, and it is no repetition of the searches. The patches and scripts allow one, which has not been tried since the loss. The research branch was deleted after the tag and a restored backup had been checked.
+
+### [2026-12-30] Obsolete tooling and stale documents removed
+
+**Built:** 89 files are gone from the checkout, and `.ignore` keeps raw evidence out of default searches. The last commit of develop that holds every removed file is `c6a06c81`. `git show c6a06c81:<path>` prints one, and a worktree of that commit has all of them in place.
+
+**Decisions Made:**
+
+- **Trainer:** the 18 runners of finished experiments (`phase1_*` to `phase5_*`, `phase_e15_phase_e_evaluation.py`, `dr_m1_cp_only_noise_floor.py`) and the test of one of them. Nothing imports them, and they can overwrite an existing `outputs/` folder.
+- **Tools of phases 16, 20 and 21:** `Phase20Stage6Harness.java`, `phase20-stage6.ps1`, `Phase21ControlHarness.java`, `Phase21DecisionTrace.java`, `phase21-stage4-trace.py`, `phase21-stage5.ps1`, `phase21-logback.xml`, `p16-2-native-baseline.ps1`, `logback-debug.xml`.
+- **Old scripts:** `explain_white_losses.ps1`, `extract_draw_failures.ps1`, `annotate_corpus.ps1`, `generate_texel_corpus.ps1`, `analyze_h0_losses.ps1`, `count_pgn_stats.ps1`, `sprt_pgn_pipeline.ps1`, `tune-groups.ps1`, `engines.json`, `SeeDecisionDiff.java`.
+- **Phase 13 seeds:** the 14 files of `tools/seeds/` and `SeedExtractor.java`.
+- **Outputs that hold no measurement:** `validator-report.txt` (0 iterations) and `tools/eval_params_override.txt`, whose five values are in the phase 13 log.
+- **Patches:** `tools/measure-277/patches`, `tools/measure-307/patches` and `build-variants.sh`. Those of #277 apply to `a09303d` and those of #307 to `92aedb8`, both on develop.
+- **Documents:** the 18 reports in `docs/architecture/graph-audits/`, five finished plans of `docs/superpowers/plans/` (`2026-07-12-phase-b-adr-freeze`, `2026-07-13-trainer-architecture-doc`, `2026-11-28-268-fixed-node-search`, `2026-11-28-277-classical-quick-wins`, `2026-11-28-sprt-pgn-post-processing`) and `docs/vex_phase13_experiment_roadmap.md`. Its entries B-4 and B-5 are named in no log and no result of them was found.
+- **`docs/sprt-guidelines.md`:** it called [0, 50] the policy of the project, against `strength-testing-policy.md` and `search-development.md`. One registered document of phase 21 still links to it and stays as it is.
+- **`nightly-sprt.yml`:** it tested for a gain of 50 Elo over the last release. In its last 60 runs all 39 failures were that verdict and none was a fault of the engine or the build. Nothing replaces the match. It was also the only job on a Windows runner. There it built the jar with Maven, without tests, started it with the vector module and let it play Classical under a clock. A crash during a game did not fail it. The `windows` job of `ci.yml` keeps that coverage for every change and does fail when a move is missing. NNUE never ran on Windows in CI, and still does not.
+- **Kept after a closer look:** the four CLOP result files, `coverage-audit-report.csv`, `wdl_tuned_params.txt` and two tuner logs, because records rest on them or they are the only trace of a run. `phase20_hash_resize_repro.py`, because its registration keeps it as the standalone reproducer. `FilterLegalDiff.java`, which compares the legal moves of any two jars. `generate_release_report.py`, which the network PRD asks for. `mvnw` and `mvnw.cmd`, because `phase20-stage2.ps1` and `phase20-stage3.ps1` call them. They still fail in a fresh clone, since `.mvn/` is ignored.
+- **`.ignore` hides files from ripgrep and from nothing else.** Markdown in the evidence folders stays searchable. `git grep` and `rg --no-ignore-dot` see everything.
+
+**Broke / Fixed:** `tools/README.md` described `sprt.sh`, `sprt.bat` and other scripts that no longer exist, with bounds of [0, 50].
+
+**Measurements:** the text that ripgrep reads by default falls from 258 to 21 MB, and the matches of seven common terms from 3,819 to 2,168 lines. This is a measurement of ripgrep. What it saves in the token use of an agent session was not measured. No engine source changed.

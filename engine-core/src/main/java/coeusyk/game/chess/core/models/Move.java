@@ -64,10 +64,6 @@ public class Move {
         return flag(packed) == FLAG_EN_PASSANT;
     }
 
-    public static boolean isEpTarget(int packed) {
-        return flag(packed) == FLAG_EP_TARGET;
-    }
-
     public static boolean isCastling(int packed) {
         int f = flag(packed);
         return f == FLAG_CASTLING_K || f == FLAG_CASTLING_Q;

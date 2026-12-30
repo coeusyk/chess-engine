@@ -16,7 +16,7 @@
 
 1. **Correctness gate:** Incremental accumulator state equals full-rebuild state after every move type (normal, capture, promotion, castling, en passant, null move), verified by fuzz tests over ≥100k random game plies and by a debug-mode assertion sampled during real searches. Zero failures. All existing regression suites (perft, draw rules, tactical suite, SearchRegressionSuite) pass unchanged in classical mode.
 2. **Performance gate:** NNUE-mode search achieves ≥40% of classical-mode nps on the standard bench positions; engine memory overhead ≤ 32 MB beyond classical mode (network + accumulator stack).
-3. **Strength gate:** NNUE build passes SPRT vs. the classical build with H0 = 0 Elo, H1 = +10 Elo, α = β = 0.05, at the project's established SPRT time control (per `docs/sprt-guidelines.md`), same binary, only `EvalType` flipped.
+3. **Strength gate:** NNUE build passes SPRT vs. the classical build with H0 = 0 Elo, H1 = +10 Elo, α = β = 0.05, at the project's established SPRT time control (per `docs/engineering/search-development.md`), same binary, only `EvalType` flipped.
 4. **Reproducibility:** A documented, scripted path from raw data to a loadable `.nnue` file that a second person could run end-to-end.
 
 ### Strength Measurement Policy (applies to every claim in this document and the project)
@@ -150,7 +150,7 @@ Target property: a second developer, given the repo, the trainer repo, and the d
 4. **Training** — seeded, config-file-driven; checkpoint includes the config and dataset identifiers.
 5. **Export** — produces `.nnue` + manifest atomically (see Provenance, §4).
 6. **Benchmarking** — the benchmark-corpus runs (§4) executed against the exported net, results stored alongside the manifest.
-7. **SPRT** — test terms, opponent build id, and network UUID recorded per run under the existing `sprt-guidelines.md` conventions.
+7. **SPRT** — test terms, opponent build id, and network UUID recorded per run under the conventions of `docs/engineering/search-development.md`.
 
 Each stage is a documented command; the chain of identifiers (dataset id → training config → UUID → SPRT log → release report, §4) is unbroken, so every strength claim traces back to raw data. Bit-exact retraining across GPU hardware is explicitly **not** promised (floating-point nondeterminism); what is promised is: same commands + same data + same seed → statistically equivalent net, and byte-exact quantization/export given the same checkpoint.
 

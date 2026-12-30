@@ -37,8 +37,8 @@ final class NnueCorpusCategories {
      * lines skipped, first four whitespace-separated tokens of every other line taken
      * (trailing {@code bm}/{@code id}/{@code c0} annotation fields ignored). PR C-5
      * (issue #189): pulled out of what was three near-identical private copies
-     * ({@code NnueCorpusGenerator}, {@code NnueCorpusBenchmarkTest}, and the new
-     * oracle-batch report) into one shared reader.
+     * ({@code NnueCorpusGenerator}, {@code NnueCorpusBenchmarkTest}, and an
+     * oracle batch report, since removed) into one shared reader.
      */
     static List<String> readFens(Path path) throws IOException {
         List<String> fens = new ArrayList<>();

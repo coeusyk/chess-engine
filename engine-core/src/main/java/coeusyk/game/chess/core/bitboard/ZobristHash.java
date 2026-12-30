@@ -104,16 +104,4 @@ public class ZobristHash {
         }
         return EN_PASSANT_KEYS[epFile];
     }
-    
-    /**
-     * Convert en passant target square to file index.
-     * @param epTargetSquare En passant target square (0-63) or -1 for none
-     * @return File index (0-7) or 8 for no en passant
-     */
-    public static int getEPFileFromTargetSquare(int epTargetSquare) {
-        if (epTargetSquare < 0) {
-            return 8;
-        }
-        return epTargetSquare % 8;
-    }
 }

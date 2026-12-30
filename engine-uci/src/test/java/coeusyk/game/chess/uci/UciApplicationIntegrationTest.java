@@ -36,6 +36,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
+import static coeusyk.game.chess.uci.NnueTestFiles.writeNnueFile;
+import static coeusyk.game.chess.uci.NnueTestFiles.writeTinyNnueFile;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -625,39 +627,6 @@ class UciApplicationIntegrationTest {
 
             harness.close();
             harness = null;
-        }
-    }
-
-    /** Minimal valid file in NnueNetwork's documented binary format — see NnueNetwork's Javadoc. */
-    private static void writeTinyNnueFile(Path path, String uuid) throws IOException {
-        writeNnueFile(path, uuid, 4);
-    }
-
-    /** Valid network file with deterministic nonzero weights across any hidden width (SIMD widths included). */
-    private static void writeNnueFile(Path path, String uuid, int width) throws IOException {
-        try (DataOutputStream out = new DataOutputStream(Files.newOutputStream(path))) {
-            out.writeBytes("VNUE");
-            out.writeInt(1); // formatVersion
-            out.writeInt(1); // architectureId
-            out.writeInt(1); // featureSetId
-            out.writeInt(width);
-            out.writeInt(1); // quantVersion
-            out.writeInt(127); // qa
-            out.writeInt(64);  // qb
-            out.writeInt(400); // outputScale
-            out.writeUTF(uuid);
-            out.writeUTF("test-commit");
-            out.writeLong(0L);
-            for (int i = 0; i < 768 * width; i++) {
-                out.writeShort((i % 13) - 6);
-            }
-            for (int i = 0; i < width; i++) {
-                out.writeShort((i % 7) - 3);
-            }
-            for (int i = 0; i < 2 * width; i++) {
-                out.writeShort((i % 11) - 5);
-            }
-            out.writeInt(0); // outputBias
         }
     }
 
