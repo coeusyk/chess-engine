@@ -239,6 +239,10 @@ public class Searcher {
     // Late quiet pruning on the static value, see canPruneLateQuietOnStatic. -Dvex.off=late_quiet_static disables it.
     private static final int LATE_QUIET_MARGIN_PER_PLY = 40;
     private final boolean lateQuietStaticEnabled;
+    // True while a search runs whose root has a bare king and no pawns. Late quiet pruning and the continuation history
+    // are off for it: together they slow the mate with two bishops until the fifty-move rule can take the win. Such an
+    // ending never leaves its class, so the root decides once and no node asks again.
+    private boolean bareKingRoot;
     private long lateQuietStaticSkips;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
@@ -847,7 +851,8 @@ public class Searcher {
         searchStartNanos = System.nanoTime();
         transpositionTable.resetStats();
         java.util.Arrays.fill(staticEvalStack, 0);
-        continuation = continuationHistoryEnabled ? quietHistory.continuation() : null;
+        bareKingRoot = (board.getWhitePawns() | board.getBlackPawns()) == 0 && NnueEvaluator.classicalOwns(board);
+        continuation = continuationHistoryEnabled && !bareKingRoot ? quietHistory.continuation() : null;
 
         // Tracks how many consecutive completed depths produced the same best move.
         // Used to scale the soft time limit: stable positions get a discount so the
@@ -2259,14 +2264,15 @@ public class Searcher {
      * reduced search would still have had one ply ({@code reducedDepth} is at least 1). Never for a checking move, a
      * killer or the TT move, in check, when the side to move has only pawns, or with alpha at a mate or tablebase
      * score. It also needs a searched move with a score above the mated range first, so a node never claims to be mated
-     * because of moves it skipped. Its own switch turns it off. The {@code lmr} switch turns off reductions only: the
+     * because of moves it skipped. Off in a search that starts with a bare king and no pawns ({@link #bareKingRoot}).
+     * Its own switch turns it off. The {@code lmr} switch turns off reductions only: the
      * rule stays on, and with no reduction taken its margin covers all of {@code depth - 1}.
      */
     boolean canPruneLateQuietOnStatic(int depth, int moveIndex, boolean isQuiet, boolean isKiller, boolean isTtMove,
                                       boolean isPvNode, boolean sideToMoveInCheck, boolean moveGivesCheck,
                                       boolean improving, int staticEval, int alpha, int bestScore,
                                       boolean moverHasNonPawnMaterial) {
-        if (!lateQuietStaticEnabled || isPvNode || !moverHasNonPawnMaterial
+        if (!lateQuietStaticEnabled || bareKingRoot || isPvNode || !moverHasNonPawnMaterial
                 || Math.abs(alpha) >= TB_WIN_SCORE - MAX_PLY || bestScore <= -(MATE_SCORE - MAX_PLY)
                 || !isReducibleQuiet(depth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck)) {
             return false;

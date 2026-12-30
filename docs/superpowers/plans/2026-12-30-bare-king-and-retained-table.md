@@ -56,10 +56,10 @@ A search whose root has a bare king and no pawns uses neither late quiet pruning
 | `aBareKingRootUsesWhatAnOrdinarySearchLeftBehind` (new) | an ordinary search fills the shared transposition table and the quiet history. The bare-king search after it equals one with both switches off that starts from the same state |
 
 - [x] Tests seen to fail, change made, suites pass
-- [ ] The two added cases, seen to fail without the change where they can
-- [ ] KBBK seeds 1 (40 starts) and 2 (80): move, score and depth of every search equal v0.9.0
-- [ ] Transitions: 40 won starts of two bishops against king and pawn, seed 1. Up to the first bare-king root every search equals the candidate. After it: wins and plies for v0.9.0, candidate and fix
-- [ ] Outside the class, beyond the bench: 200 ordinary positions from an empty table and 10 sequences of 20 moves with the table kept, both evaluators, 500,000 nodes: move, score, depth and node count equal the candidate. Bench 4,119,334 and 4,010,286
+- [x] The two added cases. Without the change 6 of the 11 cases of the class fail, one of the two retained-state cases among them. With it all 11 pass
+- [x] KBBK seeds 1 (40 starts) and 2 (80): move, score and depth of every search equal v0.9.0. 120 of 120 games, 2,427 searches
+- [x] Transitions: 40 won starts of two bishops against king and pawn, seed 1. Up to the first bare-king root every search equals the candidate (354 of 354). 24 games reach that root, with 271 searches from there on. All 40 games are won by v0.9.0, the candidate and the fix, in 34.1, 30.1 and 30.2 plies. Fix minus candidate: +0.1 plies, interval 3.3 each way
+- [x] Outside the class, beyond the bench (800 of 800 searches equal, bench equal; 100 bare-king searches from an empty table equal v0.9.0): 200 ordinary positions from an empty table and 10 sequences of 20 moves with the table kept, both evaluators, 500,000 nodes: move, score, depth and node count equal the candidate. Bench 4,119,334 and 4,010,286
 - [ ] Draft PR assigned to the owner. It names the native time to depth and the qualification as not done
 
 ## Task 2: why a kept table slows bare-king endings
@@ -175,7 +175,7 @@ Task 2 ends early when the control fails or when no property explains half of th
 ## Execution record
 
 - **Approved revision:** revision 2, the commit that adds this file. Approval of the owner on 2026-12-30: the investigation, the implementation and its test seams, sequential execution, the ceiling of eight hours
-- **Progress and time used:** pilot 0.1 hours
+- **Progress and time used:** pilot 0.1 hours. Task 1 0.4 hours
 - **Deviations:** none
-- **Next action:** task 1
+- **Next action:** task 2, running
 - **Final review:** pending
