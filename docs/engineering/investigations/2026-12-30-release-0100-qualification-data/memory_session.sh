@@ -1,9 +1,9 @@
 #!/bin/bash
-# Start-up, memory, growth and the cost of tables: the new jar against v0.9.0 in one native Windows session. The frame is native_session.sh of
+# Start-up, peak memory, the cost of tables and the growth of the retained heap: the new jar against v0.9.0 in one native Windows session. The frame is native_session.sh of
 # 2026-12-23-h512-s8a-production-qualification-data. It is a check of the release and needs the frozen candidate and the owner's word.
 #   flock -x "$VEX_LOCK" bash memory_session.sh RUN_DIR N
-# RUN_DIR is on a Windows drive and holds new.jar, old.jar, empyrean-1.nnue, tables/, mem-series.ps1 of 2026-12-19, tools/ (run_with_monitor.py and
-# what it imports) and SHA256SUMS of all of them. VEX_PWSH names the Windows PowerShell executable.
+# RUN_DIR is the run folder of prepare_run.sh. VEX_PWSH names the Windows PowerShell executable and VEX_PYTHON_WIN the Windows Python as a Windows path.
+# JAVA_HOME_WIN is the JDK as a Windows path. It is put first on the path, so mem-series.ps1 and heap_growth.py use the same Java.
 set -eu
 run=$1 out=$1/memory/session-$2
 here=$(cd "$(dirname "$0")" && pwd)
@@ -22,15 +22,27 @@ if [ "${3:-}" != inside ]; then
   stamp "session ended with status $code"
   [ "$code" = 0 ] || { echo "VOID: the session did not finish" | tee "$out/verdict.txt"; exit "$code"; }
   python3 "$quiet" judge "$out/monitor" "$out/wsl-busy.jsonl" > "$out/host.json" || { echo "VOID: the host was disturbed" | tee "$out/verdict.txt"; exit 5; }
-  python3 "$here/memory_variants.py" report "$out" | tee "$out/verdict.txt"
-  exit "${PIPESTATUS[0]}"
+  status=0
+  python3 "$here/memory_variants.py" report "$out" | tee "$out/verdict.txt"; [ "${PIPESTATUS[0]}" = 0 ] || status=1
+  python3 "$here/heap_growth.py" report "$out/heap" | tee "$out/verdict-heap.txt"; [ "${PIPESTATUS[0]}" = 0 ] || status=1
+  exit "$status"
 fi
 
 python3 "$here/memory_variants.py" variants "$out" > "$out/groups.txt"
 cd "$run"
 s=memory/session-$2
+native() { "$VEX_PWSH" -NoProfile -Command "\$env:PATH='$JAVA_HOME_WIN\\bin;'+\$env:PATH; $1; exit \$LASTEXITCODE" < /dev/null; }
 while read -r group rounds <&3; do
-  "$VEX_PWSH" -NoProfile -File mem-series.ps1 -Variants "$s/$group.json" -OutFile "$s/$group-results.json" -Rounds "$rounds" -TimeoutSeconds 180 \
-    > "$s/$group-console.txt" 2>&1 < /dev/null
+  native "./mem-series.ps1 -Variants $s/$group.json -OutFile $s/$group-results.json -Rounds $rounds" > "$s/$group-console.txt" 2>&1
   stamp "$group done"
 done 3< "$out/groups.txt"
+# Two runs of each build and evaluator, old and new in turn, about five minutes each.
+for round in 1 2; do
+  order="old new"; [ "$round" = 1 ] || order="new old"
+  for evaluator in classical network; do
+    for build in $order; do
+      native "& '$VEX_PYTHON_WIN' -I heap_growth.py run . $s/heap '$JAVA_HOME_WIN' $build-$evaluator-r$round" >> "$s/heap-console.txt" 2>&1
+      stamp "heap $build $evaluator $round done"
+    done
+  done
+done

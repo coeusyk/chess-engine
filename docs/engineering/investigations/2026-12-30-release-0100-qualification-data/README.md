@@ -4,6 +4,12 @@ The rules are in [v0.10.0-readiness.md](../../../releases/v0.10.0-readiness.md).
 
 | File | Use |
 |---|---|
-| `memory_session.sh`, `memory_variants.py` | start-up, memory, growth and the cost of tables, the new jar against v0.9.0. `python3 memory_variants.py check` tests the logic without an engine |
-| `judge_match.sh`, `release_outcome.py` | outcome of match A, B or C. `python3 release_outcome.py --self-test` tests the limits |
-| `growth-diagnostic/` | records of 2026-12-30 that show why no build can meet the growth limit as it is written: two-minute searches of v0.9.0 (jar SHA-256 `edd825ba...`), 101-second searches of develop `c6a06c81` (`a91f1171...`), and the collector logs of both during `go movetime 420000`. One run each |
+| `prepare_run.sh` | builds and checks the run folder |
+| `checks.sh`, `release_checks.py` | the checks before the matches, and their verdicts. `python release_checks.py check` tests the verdicts without an engine |
+| `memory_session.sh`, `memory_variants.py` | start-up, peak memory and the cost of tables, and the session that also runs `heap_growth.py`. `python3 memory_variants.py check` |
+| `heap_growth.py` | growth of the retained heap. `python3 heap_growth.py check` |
+| `LeakControl.java` | known memory behaviour beside the engine, for the controls of `heap_growth.py` |
+| `launch.ps1` | match A, B or C, by the name of its folder |
+| `judge_match.sh`, `release_outcome.py` | outcome of match A, B or C. `python3 release_outcome.py --self-test` |
+| `heap-method/` | the five runs of 2026-12-30 that show what `heap_growth.py` tells apart, all on the published v0.9.0. The collector log of the garbage control is left out for its size |
+| `growth-diagnostic/` | records of 2026-12-30 that show why no build could meet the older growth rule: two-minute searches of v0.9.0 (jar SHA-256 `edd825ba...`), 101-second searches of develop `c6a06c81` (`a91f1171...`), and the collector logs of both during `go movetime 420000`. One run each |
