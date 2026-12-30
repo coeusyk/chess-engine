@@ -1753,3 +1753,25 @@ Ripgrep with its default settings, for `alphaBeta`, `lateMoveReduction`, `NnueEv
 - **Not measured: the token use of Claude sessions.** The figures describe the output of seven searches. A session also reads files, runs commands and searches with tools that do not read `.ignore`, `git grep` among them. No saving is claimed for it.
 
 Checks of the combined state: the full Maven suite (1,728 tests), the search regression group and develop's CI pass. `--bench` and 82 fixed searches for each evaluator equal those of `c6a06c81` in every score, node count, line and move.
+
+### [2026-12-30] v0.10.0 frozen, qualification stopped at the tactical screen
+
+**Built:**
+
+- The candidate is `80d662dc`, registration `e7f3d45e` (#632). Results are in `docs/engineering/investigations/2026-12-30-release-0100-qualification-results/`.
+
+**Decisions Made:**
+
+- The run stopped at the first check that is not passed, as the owner asked. Identities and CI passed. The tactical screen has no blocking finding and is open, because the rules want an explanation of `mates-354` with Classical and `src-37` with Empyrean I. The explanations are proposed and wait for the owner.
+- The README was made a landing page in #639. It changed `README.md` and `DESIGN.md` only, and the engine trees of develop and of the candidate are equal.
+
+**Measurements:**
+
+- Shortest mating moves 883 to 891 with Classical and 907 to 908 with Empyrean I, no significant difference. False mate reports went from one to none with each evaluator.
+
+### [2026-12-30] Backup checksums that do not verify, unresolved
+
+**Decisions Made:**
+
+- A check of the second-drive backup found 352 manifest entries that do not verify, and a fresh copy of it shows the same ones, so copying is not the cause. 270 name files that are absent. 82 name files with other content, 77 of them in `results/SHA256SUMS.study` of the direction study.
+- **The cause is not known and was not looked into.** The figures are those of the session that made the copy and were not repeated. The manifests stay as they are and nothing affected is deleted. It is taken up after the qualification of v0.10.0, which uses none of these files.
