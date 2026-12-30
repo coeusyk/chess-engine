@@ -9,7 +9,7 @@ Candidate `80d662dc2a739ffa4d549a7613c1c5d38f24cc72`, registration `e7f3d45edb2e
 | Identities | all equal the registered hashes, 40 tables included | pass |
 | CI | registration, candidate and v0.9.0 passed | pass |
 | Tactical screen | no blocking finding. First open, then passed after the owner accepted the explanations of two positions | pass |
-| Played endgames | two won endgames fewer than v0.9.0 with each evaluator, where one is allowed. Also a drawn position lost by the first move at 10,000,000 nodes with Empyrean I | **fail, by the engine** |
+| Played endgames | two won endgames fewer than v0.9.0 with each evaluator, where one is allowed. Also a drawn position lost by the first move at 20,000,000 nodes with Empyrean I | **fail, by the engine** |
 | Four threads, memory, tables, clock, time to depth | not started | |
 
 The tactical command ran at full size without an operational failure, in 11 minutes 24 seconds: 5 minutes of searches, 6 of proofs and 25 seconds of follow-up.
@@ -49,7 +49,7 @@ Twenty positions, 2,000,000 nodes a move for Vex, Stockfish 19 as the opponent, 
 | Won positions converted, of 9 | 8 and **6** | 8 and **6** | at most one fewer |
 | Drawn positions held, of 9 | 8 and 8 | 8 and 8 | at most one fewer |
 | First move keeps the outcome, of 18 | 18 and 18 | 18 and 18 | all of new |
-| The same at 10,000,000 nodes | 18 and 18 | 18 and **17** | all of new |
+| The same at 20,000,000 nodes | 18 and 18 | 18 and **17** | all of new |
 
 The wins that new lost. None was thrown away by a single bad capture or a stalemate: each time the mate came too late for the fifty-move rule.
 
@@ -60,9 +60,10 @@ The wins that new lost. None was thrown away by a single bad capture or a stalem
 | `imbalance-saavedra` | Empyrean I | mate at ply 97 | win gone at ply 75, `f4e3` |
 
 - `mate-knbk` is lost by both builds, and so is one drawn position with each evaluator: `rook-side-defence` with Classical, `imbalance-rook-bishop` with Empyrean I.
-- At 10,000,000 nodes new with Empyrean I starts `imbalance-rook-bishop` with `b2d2`, which loses. One of 15 legal moves holds the draw, and old finds it.
+- At 20,000,000 nodes new with Empyrean I starts `imbalance-rook-bishop` with `b2d2`, which loses. One of 15 legal moves holds the draw, and old finds it.
 - `mate-kbbk` counts for both evaluators, and both play the same game. The two failures are therefore not independent. There are three different lost wins, not four.
-- **The cause is not known.** Nothing was traced, and no change since v0.9.0 is named. The sample is small, and each position is one deterministic game. That limits what it says about strength in general and does not change the registered verdict.
+- **The causes were traced afterwards,** see [the diagnosis](../2026-12-30-endgame-regression-diagnosis.md). The sample is small, and each position is one deterministic game. That limits what it says about strength in general and does not change the registered verdict.
+- Correction: the budget of the deep first move is 20,000,000 nodes. This record and the message of commit `3ce5f9d2` first said 10,000,000. The verdict is the same.
 
 ## Files
 
