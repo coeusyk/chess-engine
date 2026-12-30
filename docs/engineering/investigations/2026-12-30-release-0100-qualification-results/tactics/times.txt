@@ -4,3 +4,7 @@
 2026-12-30T09:07:08Z verdict 1: mating moves judged
 2026-12-30T09:07:26Z verdict 1: searched again at 10,000,000 nodes
 2026-12-30T09:07:33Z tactics done, status 1
+2026-12-30T09:12:06Z tactics-verdict start
+2026-12-30T09:12:52Z verdict 2: mating moves judged
+2026-12-30T09:12:53Z verdict 2: searched again at 10,000,000 nodes
+2026-12-30T09:12:56Z tactics-verdict done, status 0

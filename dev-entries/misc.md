@@ -1754,7 +1754,7 @@ Ripgrep with its default settings, for `alphaBeta`, `lateMoveReduction`, `NnueEv
 
 Checks of the combined state: the full Maven suite (1,728 tests), the search regression group and develop's CI pass. `--bench` and 82 fixed searches for each evaluator equal those of `c6a06c81` in every score, node count, line and move.
 
-### [2026-12-30] v0.10.0 frozen, qualification stopped at the tactical screen
+### [2026-12-30] v0.10.0 frozen, qualification fails at the played endgames
 
 **Built:**
 
@@ -1762,12 +1762,14 @@ Checks of the combined state: the full Maven suite (1,728 tests), the search reg
 
 **Decisions Made:**
 
-- The run stopped at the first check that is not passed, as the owner asked. Identities and CI passed. The tactical screen has no blocking finding and is open, because the rules want an explanation of `mates-354` with Classical and `src-37` with Empyrean I. The explanations are proposed and wait for the owner.
+- Identities, CI and the tactical screen pass. The owner accepted the explanations of `mates-354` and `src-37`, which need no exception. `mates-123` with Empyrean I is recorded as a tactical deterioration without a proven preserved mate, and does not block.
+- The played endgames fail with both evaluators. The run stopped there, as the owner asked. By the registered rules the candidate is not released, and what follows is the owner's decision.
 - The README was made a landing page in #639. It changed `README.md` and `DESIGN.md` only, and the engine trees of develop and of the candidate are equal.
 
 **Measurements:**
 
 - Shortest mating moves 883 to 891 with Classical and 907 to 908 with Empyrean I, no significant difference. False mate reports went from one to none with each evaluator.
+- Won endgames converted: 8 to 6 of 9 with each evaluator, one fewer is allowed. `mate-kbbk` is lost with both, `queen-knight-pawn` with Classical and `imbalance-saavedra` with Empyrean I, each to the fifty-move rule. The cause is not known.
 
 ### [2026-12-30] Backup checksums that do not verify, unresolved
 
