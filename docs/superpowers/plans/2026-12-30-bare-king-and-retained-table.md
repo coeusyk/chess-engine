@@ -1,6 +1,6 @@
 # Bare-king fix, retained table and the rook ending: implementation plan
 
-> **Status: revision 2, approved by the owner on 2026-12-30** with five amendments and an addendum on evaluation, all of them worked in below. The owner allowed work to go on without another round when the amendments stay in scope, and they do. Execution uses superpowers:executing-plans, one task after the other. Steps are ticked here.
+> **Status: revision 3, approved by the owner on 2026-12-31.** Revision 2 (2026-12-30) had five amendments and an addendum on evaluation. Revision 3 extends the time to 09:00 IST on 2026-12-31, which replaces the ceiling of eight hours, and adds tasks 6 to 9. The frozen configurations and the rule of task 3 are unchanged. Execution uses superpowers:executing-plans, one task after the other. Steps are ticked here.
 
 **Goal:** restore the mate with two bishops in a draft PR. Find out whether a better correction exists for the weakness behind it. Find out whether evaluation, search or both explain the rook-bishop failure.
 
@@ -12,7 +12,7 @@
 
 - Two logical CPUs for everything together, pinned, lowest priority, no GPU.
 - Every search has a node limit, 2,000,000 a move unless a step says otherwise. The load of the host then changes no result.
-- **Eight hours of experiments are a hard ceiling.** Tasks 1 to 3 may use five of them. Two and a half are reserved for task 4 whatever happens before it, and half an hour for checks after the review.
+- **All experiments end by 09:00 IST on 2026-12-31.** Nothing new starts after 08:45. The window is a limit and no target.
 - Diagnostic code lives in the worktree `chess-engine-wt-tt` on `80d662dc` and is never merged. A patch of it is kept.
 - Every configuration keeps its raw games and searches, also when it leads nowhere.
 - Nothing is chosen or tuned on a corpus position. The four failing positions are searched at the end and only reported.
@@ -130,7 +130,24 @@ The fifty-move clock needs no run: the distance lost for each move is compared b
 Anything inconclusive leaves the fix in place. A rule that would act on all positions is recorded as a lead for search development and is not recommended here.
 
 - [x] Frozen configurations committed
-- [ ] Sets run, rule applied
+- [x] Sets run, rule applied: **the primary meets all five conditions, the first one narrowly**
+
+| Held-out set | Candidate | Fix | Primary | Primary minus fix, 95 percent interval | Limit |
+|---|---:|---:|---:|---|---|
+| KBBK, 160, plies | 43.3 | 37.0 | 32.8 | -4.19 (-6.18 to -2.19) | mean -4, upper end -2 |
+| KBBK, games above 60 plies | 25 | 9 | 0 | | half of the fix |
+| KQK, 60, plies | 17.4 | 17.1 | 17.3 | +0.17 (-0.98 to +1.32) | upper end +2 |
+| KRK, 60, plies | 30.9 | 26.0 | 24.9 | -1.13 (-2.37 to +0.10) | upper end +2 |
+| KBNK, 40, closest distance | | | | -0.30 (-1.05 to +0.45) | upper end +4 |
+| Wins lost against the fix, all sets | 2 | 0 | 0 | | 0 |
+
+- Wins: every KBBK, KQK and KRK start by the fix and the primary. No KBNK start by anyone.
+- The gain is in the long games. The median difference on KBBK is 0, and 78 starts are faster, 56 slower and 26 equal. The longest game is 57 plies against 89 with the fix.
+- An emptied table gives 32.5 plies on KBBK and is 1.8 plies faster than the primary on KQK.
+- The variant (the rule and the fix together) is 1.30 plies faster than the primary on KBBK (interval 0.30 to 2.30). It is described only.
+- Contained: 500 searches of the primary and 500 of the variant equal their baselines down to the node count, bare-king and ordinary, with the table kept as well. The bench is unchanged.
+- v0.9.0 equals the fix on the 40 held-out starts that were repeated.
+- New against the diagnosis: the candidate is also slower than the fix on KRK, by 4.8 plies (1.5 to 8.2).
 - [ ] If the primary passes: its implementation and test seams are written into this plan and **presented to the owner before the production fix changes**
 
 ### Frozen configurations
@@ -171,17 +188,27 @@ Runs whatever tasks 2 and 3 give. The registered first-move test starts a new en
 
 **4b, size of the effect of the two features.** The disagreement between paired builds was 8 to 11 percent at 2,000,000 nodes and 5 to 7 percent at 10,000,000 and more. With 1,000 positions that allows an interval of about 1.9 points each way and finds a difference of 2.7 points with 80 percent power. With 300 positions at 20,000,000 nodes it is 2.5 to 3 points and 3.6 to 4.
 
-- [ ] 4a run and read
-- [ ] 1,000 positions, seed 201, at 2,000,000 nodes: v0.9.0, candidate, each feature off
-- [ ] the first 300 at 20,000,000 nodes: v0.9.0, candidate, candidate without late quiet pruning, candidate that uses no score of a deeper entry within a search
-- [ ] Observed disagreement compared with the assumption above. All differences with their intervals. A cost is claimed only when the interval excludes 0 and a second set, seed 203, repeats the sign with an interval that excludes 0. "No material cost" needs an interval inside 3 points each way
+- [x] 4a run and read. Saving moves found on 300 positions at 2,000,000 nodes:
 
-**4c, the kept table in the defence.** 40 random drawn starts, seed 202, defended for 40 moves against an attacker that keeps the draw and leaves the fewest saving moves: v0.9.0 and the candidate, table kept and emptied. Draws held, with intervals.
+| Evaluator | With late quiet pruning | Without it | Cost of the pruning, points |
+|---|---:|---:|---|
+| Empyrean I | 251 | 261 | 3.3 (0.0 to 6.6), p 0.08 |
+| Empyrean I plus 25 cp towards the exact result | 260 | 265 | 1.7 (-1.2 to 4.5) |
+| Empyrean I plus 100 cp | 284 | 283 | -0.3 (-3.0 to 2.4) |
+| Classical | 272 | 271 | -0.3 (-3.5 to 2.8) |
 
-If 4a shows that a part cannot answer its question, the part is dropped and its time goes to the open question. That decision is written down here.
+- Static scores of 1,000 drawn and 1,000 lost positions, area under the curve: Empyrean I 0.55, Classical 0.84. After a search of 2,000,000 nodes, 150 and 150: 0.84 and 0.98.
+- Classical in place of Empyrean I in the same search: +7.0 points (2.5 to 11.5, p 0.004). This is supported. 100 cp of exact knowledge: +11.0 (7.0 to 15.0). 25 cp: +3.0 (-0.5 to 6.5).
+- The pattern of the pruning fits an interaction. Its cost with Empyrean I is not shown at this size and budget.
+**Remaining batches, revised for the new evidence.** The evaluator matters more than the pruning so far, and the release fails at 20,000,000 nodes. So the large batches go to that budget and to other endings, and less to repeats at 2,000,000.
 
-- [ ] 4c run
-- [ ] A general mechanism is named only in the words defined above. A correction is described as a lead unless it is general, and none is tuned to a position
+- [ ] The 300 positions at 20,000,000 nodes: Empyrean I, the same without late quiet pruning, Classical, v0.9.0 with Empyrean I, `h512_s8_a`
+- [ ] Other endings: 200 random drawn positions with one saving move each, seed 211, defender to move, in KRNvKR, KRPvKR, KRvKB and KRvKN. Empyrean I, Classical and `h512_s8_a` at 2,000,000 nodes
+- [ ] Repeat of the evaluator difference on fresh positions: seed 203, 500 positions, Empyrean I and Classical
+
+How it is read: an evaluator difference *holds at the release budget* when its interval at 20,000,000 nodes excludes 0. The pruning *amplifies* the weakness when its cost with Empyrean I excludes 0 there. The weakness *generalizes* when Empyrean I is behind Classical, with an interval that excludes 0, in at least two of the four other endings. An opposite sign in any of them is reported as a limit of the claim. A result with an interval across 0 is undecided.
+
+**4c, the kept table in the defence,** is dropped. Task 8 asks the same question for won queen endings, where the networks fail registered checks.
 
 ## Task 5: decision, review and record
 
@@ -193,22 +220,67 @@ Required whatever the result.
 - [ ] PR updated, CI checked, worktrees and processes of the study removed
 - [ ] Report: the recommended correction, the release blockers that remain, the limits of the evidence and the next decision for the owner
 
+## Task 6: the alternative correction, ready for review
+
+On its own branch `fix/bare-king-old-scores` from develop, as a draft beside #640. #640 is not changed.
+
+**Change.** `Searcher` keeps the field `bareKingRoot` with the meaning it has in #640. In the table probe, `ttScoreUsable` is false at such a root for an entry that `TranspositionTable.isFromEarlierSearch(data)` reports and that is deeper than `effectiveDepth`. Nothing else changes, and both features stay on.
+
+| Test | What it pins |
+|---|---|
+| `aDeeperScoreOfAnEarlierSearchIsNotUsed` | a planted deep entry of an earlier search with a false score below one root move does not change score and move |
+| `scoresOfTheAskedDepthAndOfThisSearchAreUsed` | the same entry counts when it has the depth asked for, or was written by the running search |
+| `anOrdinaryRootUsesDeeperOldScores` | with a pawn or a defending piece on the board the planted entry counts, as before |
+| `theOldMoveStillOrdersTheMoves` | the move of the ignored entry is searched first |
+
+- [ ] Tests seen to fail, change made, both suites pass, bench unchanged
+- [ ] The built jar plays the held-out KBBK set exactly as the frozen primary did
+- [ ] Transitions from the 40 KBBvKP starts, and two threads without a fault
+
+**Why it works.** The first local hypothesis failed. The same records suggest another one: a deeper old score is higher for the attacker, because Classical's score rises as the king is driven back, so a move whose subtree holds old deep scores looks better than it is. The search then prefers where it looked before. Both predictions are written before the runs:
+
+- [ ] *Surplus.* On 400 sampled table hits from the candidate's games of seed 2, exact old scores of deeper entries exceed a fresh search of the asked depth, for the attacker, with an interval above 0. Old entries of exactly the asked depth do not.
+- [ ] *Support of the chosen move.* 60 positions of seed 2, chosen as in 2c. The rule below the played move only makes the search give that move up more often than the rule below a control move (McNemar, p below 0.01). On seed 1 this was 57 against 48 of 60, p 0.02, and suggested the test.
+
+## Task 7: is there a correction for the rook ending?
+
+Only when task 4 establishes a specific cause. An experimental build may then be compared on fresh positions, seed 221. Changing weights, evaluator terms or the registered positions is excluded. The rule that hands four-man endings to Classical was closed by the owner on 2026-12-23 and is not reopened here. Evidence that touches it is reported.
+
+- [ ] Decision with its reason
+
+## Task 8: the research network `h512_s8_a`
+
+SHA-256 `31adc06f...`, on the build of #640.
+
+- [ ] **Early check.** `mates-60` and `mirror-4` at 10,000,000 nodes, judged with the severity tool. When `mates-60` still gives the win away the optional level fails and the full screen is not run. Otherwise the registered stage 1 runs once, unchanged, as a diagnostic beside the verdict of 2026-12-23
+- [ ] **Queen endings.** 60 random won starts, seed 301: 30 of queen against rook, 30 of queen against a pawn, at least 11 plies from the next step of the win, table defence, 2,000,000 nodes. Empyrean I and `h512_s8_a`, table kept and emptied. The kept table *contributes* when emptying it keeps at least 8 more wins with an exact paired p below 0.05. It is *no main cause* when emptying it saves fewer than a quarter of the losses and the interval stays below 8 wins. Anything else is undecided
+- [ ] **Training data.** Source, filters and targets, the number of positions of these endings, and the targets of exact draws and wins against the tables
+- [ ] **Which failure belongs to what:** a table of the failed registered checks with evaluation, search or undecided, and the evidence for each
+
+## Task 9: what comes next
+
+- [ ] The most valuable remaining work with its reason: probing inside the search, endgame data for a next network, a search candidate. Nothing of it is started
+
 ## Budget
 
-| Task | Plan, hours | Limit |
-|---|---:|---:|
-| 1 | 0.5 | |
-| 2 | 1.25 | |
-| 3 | 1.75 | tasks 1 to 3 together 5 |
-| 4 | 2 | 2.5 reserved |
-| 5 | 0.25 | 0.5 |
 
-Task 2 ends early when the control fails or when no property explains half of the effect of an emptied table. Task 3 is then skipped and the fix stays. Task 4 and task 5 are not touched by that.
+From 03:30 to 08:45 IST two processors give 10.5 hours of processor time.
+
+| Work | Hours |
+|---|---:|
+| Rook ending at 20,000,000 nodes, five cells | 3.9 |
+| Queen endings, four cells | 2.3 |
+| Other endings and the repeat | 1.1 |
+| Alternative correction: build, suites, equality, transitions, mechanism | 1.7 |
+| Network check, and the full screen if it is reached | 0.8 |
+
+When time runs short, v0.9.0 at 20,000,000 nodes goes first and the repeat second. Work stops early when what is left cannot change a decision.
 
 ## Execution record
 
-- **Approved revision:** revision 2, the commit that adds this file. Approval of the owner on 2026-12-30: the investigation, the implementation and its test seams, sequential execution, the ceiling of eight hours
+- **Approved revision:** revision 3, the commit that adds this line. Approval of the owner on 2026-12-31: the remaining batches, the queen endings, the check of `h512_s8_a` with the full screen behind its condition, the alternative correction for review, and the deadline of 09:00 IST. Revision 2 was approved on 2026-12-30
 - **Progress and time used:** 2.5 hours by the clock up to the freeze (pilot, task 1, task 2)
 - **Deviations:** the test in the whole tree of one search was added after 2c had failed. The evaluator of 2b caches its distances, which the first games were repeated with (3 of 3 equal). Task 1 needed no run of its own for v0.9.0 on the sets other than KBBK
-- **Next action:** task 3, held-out games
+- **Progress:** tasks 1 to 3 and 4a done. Nothing ran between 02:56 and 03:28 IST
+- **Next action:** tasks 4, 6 and 8
 - **Final review:** pending
