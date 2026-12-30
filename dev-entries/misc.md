@@ -1667,7 +1667,14 @@ A match needs the owner's approval of this table or of a change to it.
 - **Direction 1 of `search-development.md` changes its order:** history pruning first, then reductions from history. Shallow pruning was the one group that met the study's rule for a demonstrated source. This is a priority and no evidence of strength in Vex, because the combined attribution failed its registered check.
 - **The candidate waits for the release.** It is neither built nor qualified before that.
 - **The report is linked and not copied**, so the numbers have one place.
+- **The study is not repeated to recover the lost output** described below.
 
-**Broke / Fixed:** nothing.
+**Broke / Fixed:** the full output of the engines is lost. It lay in a temporary folder that was cleared after the study had been committed. The tag and the backup on the second drive hold only what `pack.py` kept in `raw.tar.xz`.
 
-**Measurements:** none new. Before the push the manifest matched, the six result files were reproduced byte for byte from the commit, and the patches applied to the upstream sources at the recorded commits. The research branch was deleted after the tag and a restored backup had been checked.
+- **Kept:** the position sets, the chosen move of all 334,800 searches to a fixed budget, the depth and moves of every growth iteration, all counters for one iteration of each of the 1,800 growth searches in the main comparison, and the judges' scores.
+- **Lost from the budget searches:** depth, score, time and every counter.
+- **Lost from the growth searches:** the counters of the other iterations, and all counters of the searches with groups of rules replaced.
+- **Lost altogether:** the win, draw and loss figures of the judges, the output of the parity and repeat checks, the evaluations sampled inside searches, and the run logs. `HARNESS.md` states the results of these checks, and they cannot be checked again from the archive.
+- **One published figure is affected directly.** The report says that develop makes 20 to 22 moves per failing loop again when the skipping of late quiets is off. That came from the counters of the budget searches and is in none of the result files. The `README.md` in the tag calls the result files the source of all figures of the report, which is not true for this one and for the checks in `HARNESS.md`.
+
+**Measurements:** none new. Before the push the manifest matched, and the patches applied to the upstream sources at the recorded commits. The six result files were first computed from the full output and then reproduced byte for byte from the archive. This shows that the published tables follow from the data that was kept. It does not preserve the original observations, and it is no repetition of the searches. The patches and scripts allow one, which has not been tried since the loss. The research branch was deleted after the tag and a restored backup had been checked.
