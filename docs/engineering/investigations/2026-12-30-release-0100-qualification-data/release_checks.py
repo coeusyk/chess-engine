@@ -19,6 +19,8 @@ mate is no severe miss. One without it is severe when Stockfish says that the wi
 opinion: a larger BUDGET or the owner settles it. The comparison list passes when TACTICS_DIR/explained.txt has a line
 EVALUATOR POSITION REASON for every entry of it, for example "nnue mates-60 REASON".
 """
+import contextlib
+import io
 import json
 import re
 import sys
@@ -101,20 +103,19 @@ def explanations(text):
 
 
 def searched(sides, first, wanted):
-    """The rows of the entries, after a check that each one was searched on both builds from the position of the screen."""
-    out = {}
+    """All rows, also of entries that a larger budget has taken off the lists: a false report found there stays a false report. Before that a check that
+    every entry was searched on both builds from the position of the screen."""
     for name, rows in sides.items():
         assert wanted <= set(rows), f"{name}: not searched again: {sorted(wanted - set(rows))}"
-        out[name] = {k: rows[k] for k in wanted}
-        assert all(r["nodes_limit"] == AGAIN and r["fen"] == first[name][k]["fen"] for k, r in out[name].items()), f"{name}: another position or node limit"
-    return out
+        assert all(r["nodes_limit"] == AGAIN and r["fen"] == first[name][k]["fen"] for k, r in rows.items()), f"{name}: another position or node limit"
+    return sides
 
 
 def short_mates(folder, stockfish, budget):
     folder = Path(folder)
     listed = json.loads((folder / "again.json").read_text())
     production, comparison = ({tuple(k) for k in listed[name]} for name in ("production", "comparison"))
-    if not production | comparison:
+    if not production | comparison and not any((folder / f"{side}-again.jsonl").stat().st_size for side in ("old", "new")):
         return {"searched_again": 0, "pass": True}
     judge = mate_moves.Judge(Path(stockfish))
     try:
@@ -202,6 +203,23 @@ def check():
             assert works
         except AssertionError as error:
             assert not works and "not searched again" in str(error)
+    # A false mate report at 10,000,000 nodes still fails after a larger budget has taken its position off the lists.
+    global prover
+    real, prover = (prover, mate_moves.Judge), lambda folder, budget: lambda queries: {q: mate_moves.Verdict(0, q.bound) for q in queries}
+    mate_moves.Judge = type("NoJudge", (), {"identity": "none", "__init__": lambda self, path: None, "close": lambda self: None,
+                                            "__call__": lambda self, *move: mate_moves.Score("cp", 900)})
+    try:
+        for value, passes in ((2, False), (None, True)):
+            with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+                row = {"id": "mates-7-row1", "eval": "nnue", "fen": "7k/8/5K2/6Q1/8/8/8/8 w - - 0 1", "mate": 1, "bestmove": "g5g1", "pv": ["g5g1"], "kind": "cp", "value": 900}
+                for side in ("old", "new"):
+                    Path(folder, f"{side}.jsonl").write_text(json.dumps(row | {"nodes_limit": 1_000_000}) + "\n")
+                    claim = {"kind": "mate", "value": value} if side == "new" and value else {}
+                    Path(folder, f"{side}-again.jsonl").write_text(json.dumps(row | claim | {"nodes_limit": AGAIN}) + "\n")
+                Path(folder, "again.json").write_text('{"production": [], "comparison": []}')
+                assert short_mates(folder, "", 1)["pass"] == passes
+    finally:
+        prover, mate_moves.Judge = real
     return {"known answers": "ok", "pass": True}
 
 
