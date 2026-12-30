@@ -2,7 +2,7 @@ name: Nightly NNUE
 
 on:
   schedule:
-    - cron: '30 0 * * *'   # 00:30 UTC every night — offset from nightly-sprt.yml's 00:00 slot
+    - cron: '30 0 * * *'   # 00:30 UTC every night
   workflow_dispatch:        # manual trigger
 
 jobs:
@@ -12,8 +12,7 @@ jobs:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
-      # No explicit `ref:` (unlike nightly-sprt.yml's `ref: develop`, which is correct
-      # for that workflow's baseline-comparison purpose) — checkout@v4 defaults to
+      # No explicit `ref:`: checkout@v4 defaults to
       # `github.ref`, which resolves to the default branch on `schedule` and to
       # whichever branch the caller picked on `workflow_dispatch`. Pinning to `develop`
       # here would defeat the point of workflow_dispatch (issue #189's acceptance

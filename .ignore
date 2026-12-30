@@ -1,0 +1,10 @@
+# Read by ripgrep and by search tools built on it. Git ignores this file, so everything below stays tracked.
+# Left out of default searches: raw results, evidence folders and position data. Their Markdown files stay searchable.
+# To search all of it, before a removal for example: git grep PATTERN, or rg --no-ignore-dot PATTERN
+/data/*.epd
+/tools/results/**
+!/tools/results/**/
+!/tools/results/**/*.md
+/docs/engineering/investigations/*-data/**
+!/docs/engineering/investigations/*-data/**/
+!/docs/engineering/investigations/*-data/**/*.md

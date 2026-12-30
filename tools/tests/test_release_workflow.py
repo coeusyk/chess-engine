@@ -15,7 +15,6 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 RELEASE = yaml.load((ROOT / ".github/workflows/release.yml").read_text(), Loader=yaml.BaseLoader)
 CI = yaml.load((ROOT / ".github/workflows/ci.yml").read_text(), Loader=yaml.BaseLoader)
-NIGHTLY = yaml.load((ROOT / ".github/workflows/nightly-sprt.yml").read_text(), Loader=yaml.BaseLoader)
 
 
 def step(workflow, job, name):
@@ -116,16 +115,6 @@ esac
         self.assertEqual(len(prover), 1, "the mate prover's controls need the jar, so a second run after it is built")
         for setting in ("REQUIRE_JAVA_INTEGRATION=1 REQUIRE_PYTHON_CHESS=1", 'PYTHONPATH="$RUNNER_TEMP/workflow-checks"'):
             self.assertIn(setting, prover[0])
-
-    def test_nightly_sprt_uses_an_opening_book_and_the_vector_module(self):
-        # #273/#269: the nightly match used to start every game from the initial position and
-        # launched the engine without the incubator module, silently measuring the scalar path.
-        run = step(NIGHTLY, "sprt", "Run SPRT match")["run"]
-        self.assertIn("-openings file=$book format=epd", run)
-        self.assertEqual(run.count("--add-modules jdk.incubator.vector -jar"), 2)
-        book = ROOT / "tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/noob_3moves.epd"
-        self.assertIn(book.relative_to(ROOT).as_posix(), run)
-        self.assertIn(hashlib.sha256(book.read_bytes()).hexdigest(), run)
 
     def test_embedded_python_and_shell_syntax(self):
         for workflow in (RELEASE, CI):
