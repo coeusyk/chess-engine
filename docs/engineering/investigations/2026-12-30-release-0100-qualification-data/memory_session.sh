@@ -12,15 +12,17 @@ stamp() { date -u +"%Y-%m-%dT%H:%M:%SZ $1" | tee -a "$out/session.txt"; }
 
 if [ "${3:-}" != inside ]; then
   [ ! -e "$out" ] || { echo "session $2 already exists" >&2; exit 2; }
-  mkdir -p "$out"
-  (cd "$run" && sha256sum -c --quiet SHA256SUMS) || { stamp "a file is not the registered one"; exit 3; }
+  mkdir -p "$run/memory"; mkdir "$out"
+  bash "$run/verify_run.sh" || { stamp "a file is not the registered one"; exit 3; }
   python3 "$quiet" check > "$out/quiet-check.txt" || { stamp "host not quiet, nothing started"; cat "$out/quiet-check.txt"; exit 4; }
   stamp "host quiet for 60 s"
   code=0
   python3 "$quiet" record "$out/wsl-busy.jsonl" -- python3 "$run/tools/run_with_monitor.py" --out-dir "$out/monitor" --min-free-mib 4096 -- \
     bash "$0" "$run" "$2" inside || code=$?
   stamp "session ended with status $code"
-  [ "$code" = 0 ] || { echo "VOID: the session did not finish" | tee "$out/verdict.txt"; exit "$code"; }
+  # 97 is the host gate of run_with_monitor.py, before any engine starts. Everything else can be the engine, so it is not void and not repeated unexplained.
+  [ "$code" != 97 ] || { echo "VOID: the host gate failed, nothing was measured" | tee "$out/verdict.txt"; exit 97; }
+  [ "$code" = 0 ] || { echo "HELD: a step failed with status $code. The last lines of session.txt and of the consoles name it. A failure of new without a shown external cause counts as an engine fault (section 5), and the session is not repeated before the cause is written down" | tee "$out/verdict.txt"; exit "$code"; }
   python3 "$quiet" judge "$out/monitor" "$out/wsl-busy.jsonl" > "$out/host.json" || { echo "VOID: the host was disturbed" | tee "$out/verdict.txt"; exit 5; }
   status=0
   python3 "$here/memory_variants.py" report "$out" | tee "$out/verdict.txt"; [ "${PIPESTATUS[0]}" = 0 ] || status=1

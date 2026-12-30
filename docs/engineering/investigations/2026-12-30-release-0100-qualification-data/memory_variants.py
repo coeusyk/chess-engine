@@ -18,7 +18,7 @@ from statistics import median
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "2026-12-23-h512-s8a-production-qualification-data"))
 from report_native import memory, runs  # noqa: E402
 
-STARTUP_MAX_MS, PEAK_MAX_MIB = 300, 10.0
+STARTUP_MAX_MS, PEAK_MAX_MIB, MIB = 300, 10.0, 1024 * 1024
 EVALUATORS = {"classical": [], "network": ["setoption name StrictNnue value true", "setoption name EvalFile value empyrean-1.nnue",
                                            "setoption name EvalType value NNUE"]}
 THREADS, TABLES = ["setoption name Threads value 4"], ["setoption name SyzygyPath value tables"]
@@ -54,10 +54,11 @@ def report(out):
     for evaluator in EVALUATORS:
         part = {group: results[f"{group}-{evaluator}"] for group in GROUPS}
         ms = {k: median(r["ms"] for r in v) for k, v in part["startup"].items()}
+        peak = {k: median(r["peak_bytes"] for r in v) for k, v in part["peak"].items()}
         at_13, four, tables = ({k: memory(v) for k, v in part[g].items()} for g in ("peak", "threads", "tables"))
         for name, value, limit in (("start_up_ms_above_old", ms["new"] - ms["old"], STARTUP_MAX_MS),
-                                   ("peak_mib_above_old", at_13["new"]["peak_working_set"] - at_13["old"]["peak_working_set"], PEAK_MAX_MIB)):
-            limits[f"{evaluator} {name}"] = {"value": round(value, 1), "limit": limit, "pass": round(value, 1) <= limit}
+                                   ("peak_mib_above_old", (peak["new"] - peak["old"]) / MIB, PEAK_MAX_MIB)):
+            limits[f"{evaluator} {name}"] = {"value": round(value, 3), "limit": limit, "pass": value <= limit}
         figures[evaluator] = {"start_up_ms": ms, "depth_13_mib": at_13, "four_threads_mib": four, "tables_mib": tables,
                               "tables_cost_mib": round(tables["with"]["peak_working_set"] - tables["without"]["peak_working_set"], 1)}
     return {"pass": all(v["pass"] for v in limits.values()), "limits": limits, "reported_without_a_limit": figures}
@@ -78,13 +79,13 @@ def check():
                 records = []
                 for r in rows:
                     new = r["name"] in ("new", "with")
-                    records += [{"variant": r["name"], "ms": 400 + extra_ms * new, "peak_mib": 170 + extra_mib * new,
+                    records += [{"variant": r["name"], "ms": 400 + extra_ms * new, "peak_bytes": int((170 + extra_mib * new) * MIB), "peak_mib": round(170 + extra_mib * new, 1),
                                  "private_end_mib": 600, "samples": [[0, 170, 600]]}] * rounds
                 (out / f"{name}-results.json").write_text(json.dumps({"records": records}))
             return report(out)
         good = results(300, 10)
         assert good["pass"] and len(good["limits"]) == 4 and good["reported_without_a_limit"]["network"]["tables_cost_mib"] == 10, good
-        for bad in ((301, 0), (0, 10.1)):
+        for bad in ((301, 0), (0, 10 + 1 / 256)):  # one page of 4 KiB above the limit
             assert sum(not v["pass"] for v in results(*bad)["limits"].values()) == 2, bad  # the same limit, for both evaluators
     print("known answers ok")
 

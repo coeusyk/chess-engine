@@ -38,10 +38,10 @@ CASE = re.compile(r"(?:(heap|garbage|direct)_(\d+)-)?(old|new)-(classical|networ
 
 
 def process_memory(pid):
-    """(working set, private bytes) of a process in MiB."""
+    """(working set, private bytes) of a process in bytes."""
     if os.name != "nt":
         status = Path(f"/proc/{pid}/status").read_text()
-        return tuple(round(int(re.search(rf"{key}:\s+(\d+)", status)[1]) / 1024, 1) for key in ("VmRSS", "RssAnon"))
+        return tuple(int(re.search(rf"{key}:\s+(\d+)", status)[1]) * 1024 for key in ("VmRSS", "RssAnon"))
     size = ctypes.c_size_t
 
     class Counters(ctypes.Structure):
@@ -56,7 +56,7 @@ def process_memory(pid):
     if not handle or not kernel.K32GetProcessMemoryInfo(handle, ctypes.byref(c), c.cb):
         raise OSError(ctypes.get_last_error(), "the memory of the engine cannot be read")
     kernel.CloseHandle(handle)
-    return round(c.ws / MIB, 1), round(c.private / MIB, 1)
+    return c.ws, c.private
 
 
 def histogram(text):
@@ -105,9 +105,9 @@ def run_case(run, out, jdk, case):
             memory, nmt, before = process_memory(p.pid), native(ask("VM.native_memory", "summary", "scale=KB")), heap_info(ask("GC.heap_info"))
             total, classes = histogram(ask("GC.class_histogram"))
             after = heap_info(ask("GC.heap_info"))
-            samples.append({"at_s": round(time.monotonic() - begin, 1), "retained_mib": round(total / MIB, 3), "largest_classes": classes,
+            samples.append({"at_s": round(time.monotonic() - begin, 1), "retained_bytes": total, "retained_mib": round(total / MIB, 3), "largest_classes": classes,
                             "heap_committed_mib": before[0], "heap_used_mib": before[1], "heap_committed_after_mib": after[0],
-                            "working_set_mib": memory[0], "private_mib": memory[1], "native_kib": nmt})
+                            "working_set_mib": round(memory[0] / MIB, 1), "private_bytes": memory[1], "private_mib": round(memory[1] / MIB, 1), "native_kib": nmt})
             print(case, {k: v for k, v in samples[-1].items() if k.endswith("mib")}, flush=True)
         p.stdin.write("stop\nquit\n")
         if p.wait(30):
@@ -130,15 +130,18 @@ def read_case(case):
     if [round(s["at_s"] / STEP_S) for s in samples] != [t // STEP_S for t in range(WARM_UP_S, LAST_S + 1, STEP_S)]:
         raise SystemExit("a case does not have its five samples")
     first, last = samples[0], samples[-1]
+    # The limits are judged on bytes. The five method runs of 2026-12-30 were recorded in rounded MiB only.
+    retained, private = ([s.get(f"{k}_bytes", s[f"{k}_mib"] * MIB) for s in samples] for k in ("retained", "private"))
+    unaccounted = [p / MIB - sum(s["native_kib"].values()) / 1024 for p, s in zip(private, samples)]
     series = {"native_outside_heap": [round(outside_heap(s), 1) for s in samples],
-              "private_not_accounted_for": [round(s["private_mib"] - sum(s["native_kib"].values()) / 1024, 1) for s in samples]}
-    growth = round(last["retained_mib"] - first["retained_mib"], 3)
+              "private_not_accounted_for": [round(x, 1) for x in unaccounted]}
+    growth = (retained[-1] - retained[0]) / MIB
     classes = {k: v - first["largest_classes"].get(k, 0) for k, v in last["largest_classes"].items()}
     watched = {name: [s["native_kib"].get(name, 0) / 1024 for s in samples] for name in last["native_kib"] if name != "Java Heap"}
     if case["windows"]:
-        watched["private bytes not accounted for"] = series["private_not_accounted_for"]
+        watched["private bytes not accounted for"] = unaccounted
     explain = {name: round(v[-1] - v[0], 1) for name, v in watched.items() if all(b > a for a, b in zip(v, v[1:])) and v[-1] - v[0] > LIMIT_MIB}
-    return {"retained_growth_mib": growth, "pass": growth <= LIMIT_MIB, "to_explain": explain,
+    return {"retained_growth_mib": round(growth, 6), "pass": growth <= LIMIT_MIB, "to_explain": explain,
             "retained_mib": [s["retained_mib"] for s in samples], "heap_committed_mib": [s["heap_committed_mib"] for s in samples],
             "working_set_mib": [s["working_set_mib"] for s in samples], "private_mib": [s["private_mib"] for s in samples], **series,
             "largest_class_growth_bytes": dict(sorted(classes.items(), key=lambda kv: -kv[1])[:3])}
@@ -161,9 +164,9 @@ def check():
 
     def case(retained, committed=lambda i: 500, other=lambda i: 80, compiler=lambda i: 0, private=lambda i: 620):
         return read_case({"windows": True, "samples": [
-            {"at_s": 60 * (i + 1), "retained_mib": 75 + retained(i), "largest_classes": {}, "heap_committed_mib": committed(i), "working_set_mib": 200,
-             "private_mib": private(i), "native_kib": {"Java Heap": 500 * 1024, "Other": other(i) * 1024, "Compiler": compiler(i) * 1024}} for i in range(5)]})
-    assert case(lambda i: 1.25 * i)["pass"] and not case(lambda i: 1.26 * i)["pass"]                                  # the limit itself
+            {"at_s": 60 * (i + 1), "retained_bytes": int((75 + retained(i)) * MIB), "retained_mib": round(75 + retained(i), 3), "largest_classes": {}, "heap_committed_mib": committed(i), "working_set_mib": 200,
+             "private_bytes": int(private(i) * MIB), "private_mib": private(i), "native_kib": {"Java Heap": 500 * 1024, "Other": other(i) * 1024, "Compiler": compiler(i) * 1024}} for i in range(5)]})
+    assert case(lambda i: 1.25 * i)["pass"] and not case(lambda i: 1.25 * i + (i == 4) * 8 / MIB)["pass"]             # the limit itself, and one object above it
     assert case(lambda i: 0, committed=lambda i: 500 + 500 * i, private=lambda i: 620)["pass"]                        # a heap that is enlarged
     assert case(lambda i: 0, other=lambda i: 80 + 2 * i, compiler=lambda i: 20 * (i < 2))["to_explain"] == {"Other": 8.0}  # not hidden by the compiler
     assert case(lambda i: 0, private=lambda i: 620 + 2 * i)["to_explain"] == {"private bytes not accounted for": 8.0}
