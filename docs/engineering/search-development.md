@@ -125,7 +125,7 @@ After about five accepted changes, or before a release: 2,000 games against the 
 
 ## Order of directions
 
-1. Quiet history: continuation history, then reductions from it, then history pruning
+1. Quiet history: continuation history (accepted), then history pruning, then reductions from it
 2. Correction history: on against off, then a repair (#267). It is next if the first family fails
 3. Time by effort: stop early when most nodes went to one root move
 4. Capture history, and reducing late losing captures
@@ -142,6 +142,14 @@ Notes from the [external review of 2026-12-25](investigations/2026-12-25-externa
 **Direction 3** was studied on logged node budgets on 2026-12-26 and dropped before building ([record](investigations/2026-12-26-time-by-effort.md)). At an equal average budget the effort rule changed no fewer moves than the current stability rule scaled down. The share of nodes does predict whether the move will stay, and much of that is already in the stability count. Calls stood in for time, one time control was decided on, and a true difference under about one point of positions was likely to be missed. A native timed measurement or a study at a longer time control would be new evidence.
 
 **Studies of 2026-12-28** ([record](investigations/2026-12-28-where-the-search-effort-goes.md)): thirteen studies of where the search effort goes, of two search rules, of the clock and of other routes, none of which played a game. The order and the criteria of this page do not change. No architecture experiment was found worth running. The reported node counter is not a measure of the work done, so the record suggests quoting search calls when a change's cost is described.
+
+**Search efficiency study of 2026-12-29** ([record](https://github.com/coeusyk/chess-engine/blob/803d94d2a14ca29b7d78479c2aca1286cc342afd/docs/engineering/investigations/2026-12-29-search-efficiency-gap.md), tag `archive/search-efficiency-gap-20261229`): Vex, Stockfish 19 and chess22k compared after an equal number of moves made. No game was played. It moves history pruning ahead of reductions from history in direction 1 and changes nothing else on this page. The six result files can be reproduced from the archived data, but the full engine output is lost ([log entry of 2026-12-30](../../dev-entries/misc.md)).
+
+- The gap to Stockfish 19 is shared between search and evaluator by the registered criterion. The evaluator is the larger measured part under the Stockfish judges.
+- A lower branching factor alone has not been shown to improve the quality of the moves.
+- The attribution to parts of the search failed its registered check: all groups together overshoot the gap. Shallow pruning was the one group that met the rule for a demonstrated source, and it contains more than history.
+- None of the 15 search rules that were switched off qualified for removal.
+- History in the skipping of late quiets is therefore the next search candidate. Its value in Vex is unproven, and it is neither built nor qualified before the upcoming release.
 
 Closed until there is materially new evidence: the tenfold speed target, the four-man rule, the pruning-margin corrections for the network, parameter tuning campaigns, the null-move formula of #493, and table replacement.
 
