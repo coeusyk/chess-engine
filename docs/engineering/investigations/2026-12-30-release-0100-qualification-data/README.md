@@ -2,6 +2,8 @@
 
 The rules are in [v0.10.0-readiness.md](../../../releases/v0.10.0-readiness.md). No qualification run has been made with these scripts.
 
+The independent review and what it changed are in [review.md](review.md).
+
 | File | Use |
 |---|---|
 | `prepare_run.sh`, `verify_run.sh` | build and check the run folder, and compare it again before every step |
