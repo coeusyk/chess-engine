@@ -190,3 +190,43 @@ jobs:
           grep -Fxq "info string NNUE network sha256 $SHA (bundled)" <<< "$NNUE" || fail "EvalType=NNUE did not load $SHA"
           grep -Fxq 'readyok' <<< "$NNUE" || fail "no readyok with EvalType=NNUE"
           grep -q '^bestmove ' <<< "$NNUE" || fail "no bestmove with EvalType=NNUE"
+
+  # The only job on Windows, where most matches run. It keeps what the removed nightly match covered there: the jar builds,
+  # starts on a Windows JVM with the vector module, answers UCI and moves under a clock.
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build the jar
+        shell: bash
+        run: mvn -B clean package -pl engine-uci -am -DskipTests
+
+      - name: Play two moves under a clock
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAR="$(find engine-uci/target -maxdepth 1 -name 'engine-uci-*.jar')"
+          go() { printf '%s\n' "position startpos moves $1" 'go wtime 5000 btime 5000 winc 50 binc 50'; sleep 4; }
+          OUT="$({ printf '%s\n' uci isready; go 'e2e4 e7e5'; go 'e2e4 e7e5 g1f3 b8c6'; echo quit; } |
+            timeout 60s java --add-modules jdk.incubator.vector -jar "$JAR" 2>&1 | tr -d '\r')"
+          echo "$OUT"
+          grep -Fxq uciok <<< "$OUT"
+          grep -Fxq readyok <<< "$OUT"
+          [[ "$(grep -cE '^bestmove [a-h][1-8][a-h][1-8]' <<< "$OUT")" == 2 ]]
+          if grep -q 'Exception' <<< "$OUT"; then exit 1; fi

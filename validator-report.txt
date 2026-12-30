@@ -1,7 +1,0 @@
-=== Tuner Post-Run Validation Report ===
-[Convergence] PASS — iters=0 hitCap=false finalMse=0.000000 meanRelDelta=NaN
-[MaterialBounds] PASS
-[Sanity] PASS
-[Smoke] PASS — games=100 W=50 D=0 L=50 score=0.500 LOS=0.500 (threshold=0.30)
-
-[Validator] OVERALL: PASS — tuned_params.txt will be written.

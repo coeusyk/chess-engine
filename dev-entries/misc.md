@@ -1678,3 +1678,25 @@ A match needs the owner's approval of this table or of a change to it.
 - **One published figure is affected directly.** The report says that develop makes 20 to 22 moves per failing loop again when the skipping of late quiets is off. That came from the counters of the budget searches and is in none of the result files. The `README.md` in the tag calls the result files the source of all figures of the report, which is not true for this one and for the checks in `HARNESS.md`.
 
 **Measurements:** none new. Before the push the manifest matched, and the patches applied to the upstream sources at the recorded commits. The six result files were first computed from the full output and then reproduced byte for byte from the archive. This shows that the published tables follow from the data that was kept. It does not preserve the original observations, and it is no repetition of the searches. The patches and scripts allow one, which has not been tried since the loss. The research branch was deleted after the tag and a restored backup had been checked.
+
+### [2026-12-30] Obsolete tooling and stale documents removed
+
+**Built:** 89 files are gone from the checkout, and `.ignore` keeps raw evidence out of default searches. The last commit of develop that holds every removed file is `c6a06c81`. `git show c6a06c81:<path>` prints one, and a worktree of that commit has all of them in place.
+
+**Decisions Made:**
+
+- **Trainer:** the 18 runners of finished experiments (`phase1_*` to `phase5_*`, `phase_e15_phase_e_evaluation.py`, `dr_m1_cp_only_noise_floor.py`) and the test of one of them. Nothing imports them, and they can overwrite an existing `outputs/` folder.
+- **Tools of phases 16, 20 and 21:** `Phase20Stage6Harness.java`, `phase20-stage6.ps1`, `Phase21ControlHarness.java`, `Phase21DecisionTrace.java`, `phase21-stage4-trace.py`, `phase21-stage5.ps1`, `phase21-logback.xml`, `p16-2-native-baseline.ps1`, `logback-debug.xml`.
+- **Old scripts:** `explain_white_losses.ps1`, `extract_draw_failures.ps1`, `annotate_corpus.ps1`, `generate_texel_corpus.ps1`, `analyze_h0_losses.ps1`, `count_pgn_stats.ps1`, `sprt_pgn_pipeline.ps1`, `tune-groups.ps1`, `engines.json`, `SeeDecisionDiff.java`.
+- **Phase 13 seeds:** the 14 files of `tools/seeds/` and `SeedExtractor.java`.
+- **Outputs that hold no measurement:** `validator-report.txt` (0 iterations) and `tools/eval_params_override.txt`, whose five values are in the phase 13 log.
+- **Patches:** `tools/measure-277/patches`, `tools/measure-307/patches` and `build-variants.sh`. Those of #277 apply to `a09303d` and those of #307 to `92aedb8`, both on develop.
+- **Documents:** the 18 reports in `docs/architecture/graph-audits/`, five finished plans of `docs/superpowers/plans/` (`2026-07-12-phase-b-adr-freeze`, `2026-07-13-trainer-architecture-doc`, `2026-11-28-268-fixed-node-search`, `2026-11-28-277-classical-quick-wins`, `2026-11-28-sprt-pgn-post-processing`) and `docs/vex_phase13_experiment_roadmap.md`. Its entries B-4 and B-5 are named in no log and no result of them was found.
+- **`docs/sprt-guidelines.md`:** it called [0, 50] the policy of the project, against `strength-testing-policy.md` and `search-development.md`. One registered document of phase 21 still links to it and stays as it is.
+- **`nightly-sprt.yml`:** it tested for a gain of 50 Elo over the last release. In its last 60 runs all 39 failures were that verdict and none was a fault of the engine or the build. Nothing replaces the match. It was also the only job on a Windows runner. There it built the jar with Maven, without tests, started it with the vector module and let it play Classical under a clock. A crash during a game did not fail it. The `windows` job of `ci.yml` keeps that coverage for every change and does fail when a move is missing. NNUE never ran on Windows in CI, and still does not.
+- **Kept after a closer look:** the four CLOP result files, `coverage-audit-report.csv`, `wdl_tuned_params.txt` and two tuner logs, because records rest on them or they are the only trace of a run. `phase20_hash_resize_repro.py`, because its registration keeps it as the standalone reproducer. `FilterLegalDiff.java`, which compares the legal moves of any two jars. `generate_release_report.py`, which the network PRD asks for. `mvnw` and `mvnw.cmd`, because `phase20-stage2.ps1` and `phase20-stage3.ps1` call them. They still fail in a fresh clone, since `.mvn/` is ignored.
+- **`.ignore` hides files from ripgrep and from nothing else.** Markdown in the evidence folders stays searchable. `git grep` and `rg --no-ignore-dot` see everything.
+
+**Broke / Fixed:** `tools/README.md` described `sprt.sh`, `sprt.bat` and other scripts that no longer exist, with bounds of [0, 50].
+
+**Measurements:** the text that ripgrep reads by default falls from 258 to 21 MB, and the matches of seven common terms from 3,819 to 2,168 lines. This is a measurement of ripgrep. What it saves in the token use of an agent session was not measured. No engine source changed.

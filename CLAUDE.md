@@ -131,6 +131,9 @@ Do not leave significant engineering findings only in GitHub issues or chat hist
 
 Prefer preserving the investigation process (including disproven hypotheses), not just the final conclusion.
 
+`.ignore` keeps raw evidence (`*-data` folders, `tools/results`, `data/*.epd`) out of ripgrep searches, except for
+Markdown. Use `git grep` or `rg --no-ignore-dot` to search it, and always before removing or renaming a file.
+
 ## 8. Commit Format (mandatory)
 
 ```
