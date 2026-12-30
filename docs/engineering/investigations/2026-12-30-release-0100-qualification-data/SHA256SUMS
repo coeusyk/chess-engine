@@ -1,7 +1,7 @@
 c6be2fe4760225b9ea484b6d210ab93af55d31c8f426561e8ba46ca200fed366  ./README.md
 43291298431aadb1ebd15db812535beb8e9425d53dabd2614f7510c2e078f575  ./growth-diagnostic/develop-101s.json
-93d323f95125baa40a1ab0606c4f18cf0d5e5a9d896223057a207277daa677d4  ./growth-diagnostic/gc-develop-empyrean-1.log
-3d91a3e7f0f828d3cbb03cdb958875669f6db349b47c018ec0cf5feb35dd418c  ./growth-diagnostic/gc-v090-empyrean-1.log
+93d323f95125baa40a1ab0606c4f18cf0d5e5a9d896223057a207277daa677d4  ./growth-diagnostic/gc-develop-empyrean-1.txt
+3d91a3e7f0f828d3cbb03cdb958875669f6db349b47c018ec0cf5feb35dd418c  ./growth-diagnostic/gc-v090-empyrean-1.txt
 0a9697cd0bbda41565c31dd5b6ab058f12e0456ec842c79adb5d4e0c6043d2d6  ./growth-diagnostic/v090-120s.json
 c7566195f65fb59a767b4320913a1d7513e4b791d65f35d7cbf0777a1121db73  ./judge_match.sh
 4dd9fa1a52c4b2e6556a26123e27c06497b650a94d8d4b134e448ede3919c34d  ./memory_session.sh
