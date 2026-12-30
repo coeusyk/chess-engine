@@ -10,6 +10,6 @@ The rules are in [v0.10.0-readiness.md](../../../releases/v0.10.0-readiness.md).
 | `heap_growth.py` | growth of the retained heap. `python3 heap_growth.py check` |
 | `LeakControl.java` | known memory behaviour beside the engine, for the controls of `heap_growth.py` |
 | `launch.ps1` | match A, B or C, by the name of its folder |
-| `judge_match.sh`, `release_outcome.py` | outcome of match A, B or C. `python3 release_outcome.py --self-test` |
+| `judge_match.sh`, `release_outcome.py` | outcome of match A, B or C. `python3 release_outcome.py --self-test`, and `python3 judge_cases.py` for every branch of the judge on made-up run folders |
 | `heap-method/` | the five runs of 2026-12-30 that show what `heap_growth.py` tells apart, all on the published v0.9.0. The collector log of the garbage control is left out for its size |
 | `growth-diagnostic/` | records of 2026-12-30 that show why no build could meet the older growth rule: two-minute searches of v0.9.0 (jar SHA-256 `edd825ba...`), 101-second searches of develop `c6a06c81` (`a91f1171...`), and the collector logs of both during `go movetime 420000`. One run each |
