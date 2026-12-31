@@ -60,6 +60,8 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
     private final short[][] whiteAcc;
     private final short[][] blackAcc;
     private final boolean debugMode;
+    // Set by reset, which the search calls with every new root.
+    private boolean rootIsRookAndBishopAgainstRook;
     private int sp; // next-to-read index (top of stack); mirrors Board's unmakeSP convention pre-decrement
     private int onMakeCount; // only read/written when debugMode — sampling cadence for the rebuild assertion
 
@@ -123,6 +125,7 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         sp = 0;
         rebuild(board, Piece.White, whiteAcc[0]);
         rebuild(board, Piece.Black, blackAcc[0]);
+        rootIsRookAndBishopAgainstRook = isRookAndBishopAgainstRook(board);
     }
 
     private void rebuild(Board board, int perspectiveColor, short[] target) {
@@ -310,10 +313,25 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
      * The network's score, except where exact or specialised endgame knowledge decides the position: there Classical's
      * evaluation, which carries that knowledge, is the score (see {@link #classicalOwns}). One evaluator per position,
      * never a blend. The accumulators are still kept up to date by onMake and onUnmake, and are simply not read here.
+     *
+     * <p>Rook and bishop against rook is Classical's as well when the root of the search is in it: Classical finds the
+     * moves that hold the draw more often there. A search that only captures into it keeps the network's score. Classical
+     * calls the drawn ending lost for the lone rook, and next to the network's scores that made it refuse saving captures.
      */
     @Override
     public int evaluate(Board board) {
-        return classicalOwns(board) ? classical.evaluate(board) : networkScore(board);
+        return isScoredByClassical(board) ? classical.evaluate(board) : networkScore(board);
+    }
+
+    private boolean isScoredByClassical(Board board) {
+        return classicalOwns(board) || rootIsRookAndBishopAgainstRook && isRookAndBishopAgainstRook(board);
+    }
+
+    /** Five pieces: two kings, a rook on each side and one bishop. As a root it changes the evaluator, so scores kept from other roots do not fit. */
+    public static boolean isRookAndBishopAgainstRook(Board board) {
+        return Long.bitCount(board.getAllOccupancy()) == 5
+                && Long.bitCount(board.getWhiteRooks()) == 1 && Long.bitCount(board.getBlackRooks()) == 1
+                && Long.bitCount(board.getWhiteBishops() | board.getBlackBishops()) == 1;
     }
 
     /**
@@ -575,7 +593,7 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         }
 
         int int16Score = networkScore(board);
-        boolean classicalScored = classicalOwns(board);
+        boolean classicalScored = isScoredByClassical(board);
         NnueOracle.OracleResult oracle = NnueOracle.compareInt16VsFloat32(network, board);
 
         StringBuilder sb = new StringBuilder();

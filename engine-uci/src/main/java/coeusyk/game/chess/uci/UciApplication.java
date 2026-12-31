@@ -1131,8 +1131,11 @@ public class UciApplication {
             // The file path is part of the identity because the UUID inside a file is only unique if every
             // tool that writes networks makes it so: a copied or hand-edited header would otherwise let two
             // different networks share one.
+            // A network's evaluator lets Classical score rook and bishop against rook when the root is in it. A game enters
+            // that ending once, and a ponder search or an analysis can leave it again.
             String evaluatorIdentity = nnueNetworkForSearch == null
-                    ? "Classical" : "NNUE:" + evalFile + "#" + nnueNetworkForSearch.networkUuid();
+                    ? "Classical" : "NNUE:" + evalFile + "#" + nnueNetworkForSearch.networkUuid()
+                            + (NnueEvaluator.isRookAndBishopAgainstRook(searchBoard) ? "#rook and bishop against rook" : "");
             if (!evaluatorIdentity.equals(tableEvaluatorIdentity)) {
                 sharedTT.clear();
                 clearQuietHistories();
