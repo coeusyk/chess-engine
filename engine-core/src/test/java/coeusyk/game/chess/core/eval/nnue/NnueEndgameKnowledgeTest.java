@@ -2,7 +2,9 @@ package coeusyk.game.chess.core.eval.nnue;
 
 import coeusyk.game.chess.core.eval.ClassicalEvaluator;
 import coeusyk.game.chess.core.models.Board;
+import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.movegen.MovesGenerator;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -65,18 +67,49 @@ class NnueEndgameKnowledgeTest {
         assertEquals(evaluate(new Board(fen)), evaluate(new Board(coloursSwapped)));
     }
 
-    /** The accumulators are kept up to date where Classical scores, so the network's score is right again after the class is left. */
+    /** Rook and bishop against rook takes Classical's score only when the search starts in it. One that captures into it keeps the network's. */
+    @Test
+    void rookAndBishopAgainstRookIsClassicalsOnlyFromItsOwnRoot() {
+        NnueEvaluator evaluator = new NnueEvaluator(NET);
+        Board board = new Board("3k4/8/8/8/8/R2K4/1PB5/1r6 b - - 0 1");
+        evaluator.reset(board);
+        makeMove(board, evaluator, "b1b2");
+        assertEquals(networkScore(board), evaluator.evaluate(board));
+
+        evaluator.reset(board);
+        assertEquals(new ClassicalEvaluator().evaluate(board), evaluator.evaluate(board));
+        makeMove(board, evaluator, "d3e3");
+        assertEquals(new ClassicalEvaluator().evaluate(board), evaluator.evaluate(board));
+
+        Board ordinary = new Board("3k4/8/8/8/8/R2K4/1PB5/1r6 b - - 0 1");
+        evaluator.reset(ordinary);
+        makeMove(ordinary, evaluator, "b1b2");
+        assertEquals(networkScore(ordinary), evaluator.evaluate(ordinary));
+    }
+
+    /** The accumulators are kept up to date where Classical scores, so the network's score is right after a capture leaves the class. */
     @ParameterizedTest
-    @ValueSource(strings = {
-            "3k4/8/3K4/3B4/1p6/8/1r6/4R3 b - - 0 1",   // a pawn away from the class
-            "3k4/8/3K4/1r1B4/8/8/8/4R3 w - - 0 1",      // inside, with captures of every piece in reach
-            "3k4/3P4/3K4/8/8/8/1r6/4R3 w - - 0 1",      // promotions, one of them to a bishop
-            "8/3k4/8/3B4/8/1n6/1r6/3KR3 w - - 0 1"})
-    void theNetworkScoreIsRightBeforeInsideAndAfterTheClass(String fen) {
+    @ValueSource(strings = {"3k4/8/3K4/1r1B4/8/8/8/4R3 w - - 0 1", "4r3/1R6/8/8/3b4/3k4/8/3K4 w - - 0 1"})
+    void theNetworkScoreIsRightInsideAndAfterTheClass(String fen) {
         Board board = new Board(fen);
         NnueEvaluator evaluator = new NnueEvaluator(NET);
         evaluator.reset(board);
         assertEquals(0, walk(board, evaluator, 3));
+    }
+
+    private static void makeMove(Board board, NnueEvaluator evaluator, String uci) {
+        int from = (8 - (uci.charAt(1) - '0')) * 8 + uci.charAt(0) - 'a';
+        int to = (8 - (uci.charAt(3) - '0')) * 8 + uci.charAt(2) - 'a';
+        int[] moves = new int[256];
+        int count = MovesGenerator.generate(board, moves);
+        for (int i = 0; i < count; i++) {
+            if (Move.from(moves[i]) == from && Move.to(moves[i]) == to) {
+                board.makeMove(moves[i]);
+                evaluator.onMake(board, moves[i], board.lastCapturedPiece());
+                return;
+            }
+        }
+        throw new IllegalArgumentException(uci);
     }
 
     /** The number of positions within {@code depth} half-moves where the updated score is another than that of a rebuild. */
