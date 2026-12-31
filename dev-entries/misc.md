@@ -1772,3 +1772,27 @@ Checks of the combined state: the full Maven suite (1,728 tests), the search reg
 - Rook against rook and bishop at 20,000,000 nodes, saving moves of 300: Empyrean I 264, Classical 284, `h512_s8_a` 260. In four other endings Classical is not better, and in rook and pawn against rook it is worse by 7 points.
 - 58 percent of the decided positions of that class in the training data are labelled below 100 cp for the winner.
 - `h512_s8_a`, stage 1 as a diagnostic: `mates-60` found, `mirror-4` missed, played endgames 7 of 9 wins and 9 of 9 draws against 7 and 8 for Classical.
+
+### [2026-12-31] #641 corrected, and Classical's score for rook and bishop against rook (#632 / #640 / #641)
+
+**Built:** the correction of the storing in #641, and on a local branch a change that lets Classical score rook and bishop against rook for a network when the search starts there. Record: `docs/engineering/investigations/2026-12-31-rook-bishop-classical-score.md`. Plan and proposal for the next candidate: `docs/superpowers/plans/2026-12-31-release-candidate-readiness.md`.
+
+**Decisions Made:** none on a merge. Open for the owner:
+- #641 in place of #640. The record recommends it.
+- One confirmation on 900 new positions that decides the change for rook and bishop against rook. Its primary rule was missed by one position.
+- `h512_s8_a` is proposed for a path of its own after v0.10.0, in place of Empyrean I and never beside it.
+
+**Broke / Fixed:**
+- #641 set old deep entries aside and left them in the table, where they refused new results. It cost 2 to 4.6 plies of depth on a warm table. The tests had planted entries too old to show it.
+- The first form of the change made Empyrean I refuse saving captures into the ending, because Classical calls the drawn ending lost. The final form acts only from a root inside it.
+- The change switched the evaluator without emptying the table, against #259. A ponder search could carry scores out of the ending.
+- Defended games were scored wrongly twice, by an attacker that gave its rook away and by a repetition that was only possible. All were played again.
+- `lane.sh` lost exit codes, and its wait had no end. Both are repaired and tested in `lane_test.sh`.
+- One jar held a class of a deliberately wrong version, because a restored source had an older time stamp. A comparison that had to be equal showed it after two minutes.
+
+**Measurements:**
+- Mates with the corrected #641 against #640, known starts: two bishops -4.8 plies (-6.7 to -2.8), rook -2.1, queen -2.0, no win lost.
+- Saving moves of 300 at 20,000,000 nodes with the change: 280 against 270 with Empyrean I, +3.3 points (-0.1 to 6.8), 283 against 273 with `h512_s8_a`.
+- Draws held against Stockfish 19: 37 of 40 against 20 with Empyrean I, 38 against 24 with `h512_s8_a`, 56 of 60 against 27 in games that enter the ending.
+- The ending comes up in 0.54 percent of 64,346 recorded games. The change is worth about half an Elo.
+- Processor time of the bench on WSL: 0.99 to 1.00 of the candidate, equal nodes.

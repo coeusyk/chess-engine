@@ -19,12 +19,12 @@
 
 ## A. The bare-king correction
 
-- [ ] Registered endgames on the jar of #641, Classical and Empyrean I, judged by the rule of the registration against the recorded v0.9.0 results. A diagnostic, no qualification
-- [ ] Score and bound semantics: old lower and upper bounds, and that mate scores are untouched (`applyTtBound` never uses a stored mate score)
-- [ ] Transitions: into the class with a kept table (40 games exist), and a root outside it after one inside
-- [ ] Several threads: the registered 50 searches with four threads, and 20 bare-king games with two threads. No fault, no lost win
-- [ ] Cost: equal trees outside the class are shown. Processor time of the bench against the candidate as a diagnostic. The native time to depth belongs to the qualification
-- [ ] Comparison with #640 and a recommendation. The held-out games are not repeated
+- [x] Registered endgames on the jar of #641, Classical and Empyrean I, judged by the rule of the registration against the recorded v0.9.0 results. A diagnostic, no qualification
+- [x] Score and bound semantics: old lower and upper bounds, and that mate scores are untouched (`applyTtBound` never uses a stored mate score)
+- [x] Transitions: into the class with a kept table (40 games exist), and a root outside it after one inside
+- [x] Several threads: the registered 50 searches with four threads, and 20 bare-king games with two threads. No fault, no lost win
+- [x] Cost: equal trees outside the class are shown. Processor time of the bench against the candidate as a diagnostic. The native time to depth belongs to the qualification
+- [x] Comparison with #640 and a recommendation. The held-out games are not repeated
 
 ## B. Classical's score for rook and bishop against rook
 
@@ -62,8 +62,8 @@
 | Rook, bishop and pawn against rook, the lone rook to move, drawn, the only saving move takes the pawn, seed 224, both budgets | 150 | the change is **not** recommended as it is when, at 20,000,000 nodes with the network that ships, the interval lies below 0 and the loss is larger than the gain inside the class at the same budget (3.7 points for Empyrean I, 3.3 for `h512_s8_a`) |
 | The same material, the side with the pawn to move, won, at most half of the moves win, seed 225, 2,000,000 nodes | 150 | harm as for the set before it |
 
-- [ ] `imbalance-rook-bishop` keeps its draw at both registered budgets, with both networks. Reported last and not used to shape the change
-- [ ] Registered endgames with the change, both networks, as a diagnostic
+- [x] `imbalance-rook-bishop` keeps its draw at both registered budgets, with both networks. Reported last and not used to shape the change
+- [x] Registered endgames with the change, both networks, as a diagnostic
 
 **The change is recommended** only when the primary rule holds for the network that ships, no rule of harm is met and the registered position holds.
 
@@ -133,16 +133,35 @@ A match cannot settle this. An ending reached in about one game of 200 moves the
 
 ## C. Proposal for the candidate
 
-- [ ] The combination, the order of merges, a fresh registration, the full checks with their times, and a registered optional-level screen of `h512_s8_a`
-- [ ] One optional network or two: what replacing Empyrean I needs, what is known and what is not
+**Composition**
+
+| Part | Proposal | Reason |
+|---|---|---|
+| Bare king | #641 as corrected on 2026-12-31. #640 is closed unmerged | shorter mates than #640, no depth lost, scope closed |
+| Rook and bishop against rook | decided by one confirmation, below | the primary rule was missed by one position, the games speak clearly for it |
+| Optional network | Empyrean I | the only network with native figures, a release and matches behind it |
+| `h512_s8_a` | not part of v0.10.0, and no condition for it | native speed, start-up and memory unknown, `mirror-4` missed, no game against Empyrean I, Classical or another engine |
+| #621, tables in the search | not part of v0.10.0 | unchanged |
+
+**The confirmation, not approved and not run:** 900 new positions of the defence (seed 229, chosen as `defence-221`, none used before), Empyrean I, 20,000,000 nodes, #641 against #641 with the final form. It is judged alone by the rule of package B: the 95 percent interval of the gain lies above 0. It passes with about 90 percent if the true gain is 3.3 points. It is run once. When it passes, the change joins the candidate. When it fails, the change is left out, `imbalance-rook-bishop` then fails with Empyrean I on its first move, and the owner decides between an exception with the figure in the notes and no release.
+
+**Path to the release**
+
+1. Merge #641 and, after the confirmation, the change for the ending. CI on develop. The owner approves each merge.
+2. Freeze a new commit. The version stays 0.10.0, because the first candidate was never published.
+3. Register it anew in #632, with the first registration and its failed result kept: new jar and hashes, new match seeds, the same rules and limits. Every check runs again (section 6 of the registration). Two additions: the bare-king games with several threads, and the depth on a warm table.
+4. The checks: about 2 hours on WSL and 6.25 hours native, among them the native time to depth and matches A, B and C.
+5. The owner releases.
+
+**`h512_s8_a` on its own path, in place of Empyrean I and never beside it.** The project defined the optional level as taking its place. Two networks would need two bundled files, two sets of checks and an explanation for users of which to choose, and no need for that is on record. The order: the registered optional-level screen on the new candidate (about 50 minutes on WSL), then the native session for speed, start-up and memory (about 25 minutes), then a match against Empyrean I under a registration of its own, then packaging. It replaces Empyrean I when it passes all of them, at the earliest in the release after v0.10.0.
 
 ## D. Unattended runs
 
 **Fault:** the queue script read the exit code after another command had replaced it, so a failed step counted as a success. The coordinator waited for a file that only a successful step writes, without a limit.
 
-- [ ] The existing `lane.sh` keeps the true exit code and gets a `wait` call that ends when the queue is done, when a step failed, when the runner is gone, or at a clock time
-- [ ] `lane_test.sh` shows each of the four ends within seconds, and that the old form hangs
-- [ ] The runs of this plan use it
+- [x] The existing `lane.sh` keeps the true exit code and gets a `wait` call that ends when the queue is done, when a step failed, when the runner is gone, or at a clock time
+- [x] `lane_test.sh` shows each of the four ends within seconds, and that the old form hangs
+- [x] The runs of this plan use it
 
 ## E. Research directions for the next network
 
@@ -150,12 +169,18 @@ A match cannot settle this. An ending reached in about one game of 200 moves the
 
 ## Review and record
 
-- [ ] One independent review, Gemini Helium at high effort through `agy`, of the new code and the new evidence
-- [ ] Record `docs/engineering/investigations/2026-12-31-rook-bishop-classical-score.md` with data, entry in `dev-entries/misc.md`
+- [x] One independent review, Gemini Helium at high effort through `agy`, of the new code and the new evidence
+- [x] Record `docs/engineering/investigations/2026-12-31-rook-bishop-classical-score.md` with data, entry in `dev-entries/misc.md`
 
 ## Execution record
 
 - **Approved revision and reference:** this file as first committed. Approval of the owner on 2026-12-31
-- **Progress:** none yet
-- **Next action:** A and D
-- **Final review:** pending
+- **Progress, 2026-12-31:**
+  - A done. #641 corrected in `0e6d5dd4` after the depth check (A6). Registered endgames with Classical would pass
+  - B done. The first form met the primary rule at its edge and lost saving captures before the ending
+  - F done. The final form misses the primary rule (+3.3, -0.1 to 6.8), passes every other check. By F3 this means defer
+  - C written above. D done, `lane_test.sh` 14 of 14. E recorded
+  - Results and faults: [record](../../engineering/investigations/2026-12-31-rook-bishop-classical-score.md)
+- **Branches:** the change for the ending is on a local branch only, its patches are in the data of the record
+- **Next action:** decisions of the owner on #641, #640 and the confirmation
+- **Final review:** two done on 2026-12-31, Gemini Helium and Claude Opus 5.6, both at high effort, findings resolved. The correction of the storing in #641 came after them
