@@ -90,8 +90,8 @@
 
 | Test, Empyrean I and `h512_s8_a`, 2,000,000 nodes | Rule |
 |---|---|
-| **Into the ending:** each `take-224` position is searched, the capture and a reply that leaves one saving move are played, and the new position is searched. Arms: narrower form with the table kept, the same with the table emptied, #641 with the table kept. Up to 3 replies for each start | the kept table is harmful when the narrower form finds significantly fewer saving moves than #641 does (interval below 0). Its distance to the emptied table is reported as the part of the gain that old scores delay |
-| **Out of the ending,** which no game can do and an analysis without `ucinewgame` can: a position inside is searched first, then the `take-224` position before it with the table kept | reported, with the count of refused captures next to that of the first form. A loss is a limit to be named, and no reason to reject |
+| **Into the ending:** 200 positions of rook, bishop and pawn against rook (seed 227), in which the lone rook can take the pawn and draw, are searched. The capture and a quiet reply that leaves one saving move are played, and the new position is searched. (First written for the starts of `take-224`, which give only 12 such positions. Changed before the runs.) Arms: narrower form with the table kept, the same with the table emptied, #641 with the table kept. | the kept table is harmful when the narrower form finds significantly fewer saving moves than #641 does (interval below 0). Its distance to the emptied table is reported as the part of the gain that old scores delay |
+| **Out of the ending,** which no game can do and an analysis without `ucinewgame` can: a position inside is searched first, then a `take-224` position it comes from with the table kept | reported, with the count of refused captures next to that of the first form. A loss is a limit to be named, and no reason to reject |
 
 **F3. The decision.** In this order:
 1. **Defer** when the narrower form fails a check, and state what that means for the registered position.
