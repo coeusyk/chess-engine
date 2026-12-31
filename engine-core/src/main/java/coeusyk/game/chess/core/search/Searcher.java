@@ -242,6 +242,7 @@ public class Searcher {
     // True while a search runs whose root has a bare king and no pawns. A score that an earlier search left at a greater
     // depth than a node asks for is not used then. Such scores keep a slow move in favour, and mates that a search from an
     // empty table finds in time come late, up to the fifty-move rule. The ending never leaves its class, so the root decides.
+    // Results of the running search replace such entries whatever their depth. Kept, they would shut the new ones out.
     private boolean bareKingRoot;
     private long lateQuietStaticSkips;
     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
@@ -2109,7 +2110,7 @@ public class Searcher {
                 // searched to effectiveDepth. Record only the depth that actually fit, otherwise a later,
                 // shallower visit of the same position would take this score as a full-depth result. (#267)
                 int searchedDepth = Math.min(effectiveDepth, MAX_SEARCH_PLY - ply);
-                transpositionTable.store(zobrist, bestMove, searchedDepth, scoreToTT(bestScore, ply), bound);
+                transpositionTable.store(zobrist, bestMove, searchedDepth, scoreToTT(bestScore, ply), bound, bareKingRoot);
             }
 
             // Update correction history: accumulate how much the search
