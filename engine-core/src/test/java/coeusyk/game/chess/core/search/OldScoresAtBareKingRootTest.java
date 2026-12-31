@@ -115,6 +115,25 @@ class OldScoresAtBareKingRootTest {
         }
     }
 
+    /** A deeper result of the running search is never given up. One of any earlier search is, also after the generation has wrapped. */
+    @Test
+    void replacingEarlierEntriesSparesTheRunningSearch() {
+        for (int searchesAgo : new int[] {0, 1, 2, 3, 128, 255}) {
+            for (int start : new int[] {0, 126, 254}) {
+                TranspositionTable table = new TranspositionTable(1);
+                for (int i = 0; i < start; i++) {
+                    table.incrementGeneration();
+                }
+                table.store(77L, Move.NONE, 12, 10, TTBound.EXACT);
+                for (int i = 0; i < searchesAgo; i++) {
+                    table.incrementGeneration();
+                }
+                table.store(77L, Move.NONE, 1, 20, TTBound.LOWER_BOUND, true);
+                assertEquals(searchesAgo == 0 ? 12 : 1, TranspositionTable.depthOf(table.probeData(77L)), searchesAgo + " searches after generation " + start);
+            }
+        }
+    }
+
     private static List<Long> keysAfterTwoHalfMoves(String fen) {
         List<Long> keys = new ArrayList<>();
         Board board = new Board(fen);
