@@ -107,6 +107,15 @@
 
 When a check fails, the correction is dropped and the open paths are named as limits.
 
+**F2d. Added after a second independent review, before its runs.** `enter.py` ended a game as held as soon as the attacker had a legal move that would repeat a position for the third time, although the attacker might have played another. That ended 13 games of the changed build and 5 of #641 early among the 40. It also counted a table win as lost without looking at the fifty-move clock, which goes against #641. **All games against Stockfish are therefore played again with the ending corrected:** a draw is a repetition or a fifty-move draw that has happened, and a loss is a win of the tables within the clock. The results before are superseded. Arms: both controls, #641 and the final form inside the ending with both networks, and in the 60 games that enter it with Empyrean I, and 20 of these with two threads.
+
+- The controls keep their bars (36 and 8 of 40 lost). The rule stays: no more than 2 draws fewer than #641.
+- The comparison of the first and the corrected table handling (53 and 51) is not repeated. Its figures were scored wrongly too, and are withdrawn.
+
+**Two checks named by the same review:**
+- **#641 and old entries that are set aside.** They stay in the table for three more searches, because a shallower result does not replace them. 100 positions with a bare king (two bishops and a rook, seed 228), each searched after two searches earlier in the same game: the depth reached with 2,000,000 nodes for the candidate, #640 and #641. It is a concern when #641 is on average more than 1 ply behind #640.
+- **A ponder search of a capture that is not played,** through `go ponder` and `stop`: the next search equals a cold one in score and nodes. A test in the suite.
+
 **F3. The decision.** In this order:
 1. **Defer** when the narrower form fails a check, and state what that means for the registered position.
 2. **The narrower form** when it passes, because it keeps the measured gain without the measured loss and is no larger than the first form.
