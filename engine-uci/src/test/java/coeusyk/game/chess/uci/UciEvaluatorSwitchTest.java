@@ -207,6 +207,27 @@ class UciEvaluatorSwitchTest {
         assertEquals(3, cleared(harness), "out of it, as after a ponder search of a capture that was not played");
     }
 
+    /** The engine ponders a capture into rook and bishop against rook and another move is played: nothing of that search may be left. */
+    @Test
+    void aPonderSearchInsideTheEndingLeavesNothingForThePositionBeforeIt() throws Exception {
+        String before = "position fen 3k4/8/8/8/8/R2K4/1PB5/1r6 b - - 0 1";
+        harness = UciHarness.start();
+        harness.send("setoption name EvalType value NNUE");
+        harness.send("setoption name EvalFile value " + fixture());
+        String cold = searchToDepth(harness, before, 6);
+        harness.close();
+
+        harness = UciHarness.start();
+        harness.send("setoption name EvalType value NNUE");
+        harness.send("setoption name EvalFile value " + fixture());
+        harness.send(before + " moves b1b2 a3a8");
+        harness.send("go ponder wtime 60000 btime 60000");
+        assertNotNull(harness.awaitLine(l -> l.startsWith("info depth 8 "), LONG));
+        harness.send("stop");
+        assertNotNull(harness.awaitLine(l -> l.startsWith("bestmove "), LONG));
+        assertEquals(cold, searchToDepth(harness, before, 6));
+    }
+
     @Test
     void switchingWithHelpersRunningDrainsThemBeforeTheTableIsCleared() throws Exception {
         Assumptions.assumeTrue(Runtime.getRuntime().availableProcessors() >= 2);
