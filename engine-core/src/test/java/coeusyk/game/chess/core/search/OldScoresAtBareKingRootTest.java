@@ -53,7 +53,8 @@ class OldScoresAtBareKingRootTest {
             "8/8/8/4k3/8/4K3/P7/2B2B2 w - - 0 1",
             "8/7p/8/4k3/8/4K3/8/2B2B2 w - - 0 1",
             "8/8/3r4/4k3/8/8/8/2Q1K3 w - - 0 1",
-            "8/8/8/4k3/8/8/P7/4K3 w - - 0 1"})
+            "8/8/8/4k3/8/8/P7/4K3 w - - 0 1",
+            "3k4/8/3K4/3B4/8/8/1r6/4R3 b - - 0 1"}) // scored by Classical for a network, and no king is bare
     void everyOtherRootUsesDeeperOldScores(String fen) {
         assertNotEquals(search(fen, new TranspositionTable(16)).nodesVisited(), search(fen, planted(fen, DEEP, SEARCHES_AGO)).nodesVisited());
     }

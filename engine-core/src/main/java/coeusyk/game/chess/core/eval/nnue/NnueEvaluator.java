@@ -324,13 +324,29 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
      * a capture or a promotion from it stays in it, so a search that starts inside these endings is Classical's search.
      * A search of a game that has just entered one can still differ, through what the transposition table and the
      * history tables kept from the searches before.
+     *
+     * <p>Rook and bishop against rook as well. Classical finds the moves that hold the draw there more often than the
+     * networks, whose training data call most decided positions of this ending level. This class is not closed: after a
+     * capture the network scores again, unless a king is bare then.
      */
     public static boolean classicalOwns(Board board) {
         long pawns = board.getWhitePawns() | board.getBlackPawns();
         if (pawns != 0) {
             return Long.bitCount(pawns) == 1 && Long.bitCount(board.getAllOccupancy()) == 3;
         }
+        return hasBareKing(board) || isRookAndBishopAgainstRook(board);
+    }
+
+    /** One side has nothing but its king. */
+    public static boolean hasBareKing(Board board) {
         return board.getWhiteOccupancy() == board.getWhiteKing() || board.getBlackOccupancy() == board.getBlackKing();
+    }
+
+    /** Five pieces: two kings, a rook on each side and one bishop. */
+    private static boolean isRookAndBishopAgainstRook(Board board) {
+        return Long.bitCount(board.getAllOccupancy()) == 5
+                && Long.bitCount(board.getWhiteRooks()) == 1 && Long.bitCount(board.getBlackRooks()) == 1
+                && Long.bitCount(board.getWhiteBishops() | board.getBlackBishops()) == 1;
     }
 
     /** The network's own score for the side to move, read from the accumulators. */

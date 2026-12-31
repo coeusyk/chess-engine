@@ -852,7 +852,7 @@ public class Searcher {
         transpositionTable.resetStats();
         java.util.Arrays.fill(staticEvalStack, 0);
         continuation = continuationHistoryEnabled ? quietHistory.continuation() : null;
-        bareKingRoot = (board.getWhitePawns() | board.getBlackPawns()) == 0 && NnueEvaluator.classicalOwns(board);
+        bareKingRoot = (board.getWhitePawns() | board.getBlackPawns()) == 0 && NnueEvaluator.hasBareKing(board);
 
         // Tracks how many consecutive completed depths produced the same best move.
         // Used to scale the soft time limit: stable positions get a discount so the
