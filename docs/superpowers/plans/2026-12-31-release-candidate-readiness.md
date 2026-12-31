@@ -55,6 +55,13 @@
 | The four other endings of seed 211 | 800 | same move, except where the class can be reached |
 | 200 ordinary positions and 10 sequences | 800 searches | identical where no bishop or rook that the class needs is left. Others are counted |
 
+**Added on 2026-12-31 after the first results, before its own run.** In the set one capture before the class Empyrean I lost 3 of 150 correct moves and gained none. In all three the lone rook had to take the last pawn to reach a drawn ending of rook and bishop against rook, which Classical scores at about -380. That is the risk named above. The set was found to be too easy to weigh it (150 of 150 without the change), and only half of it has the lone rook to move. Two more sets, judged by the online tables:
+
+| Set | Size | Rule |
+|---|---|---|
+| Rook, bishop and pawn against rook, the lone rook to move, drawn, the only saving move takes the pawn, seed 224, both budgets | 150 | the change is **not** recommended as it is when, at 20,000,000 nodes with the network that ships, the interval lies below 0 and the loss is larger than the gain inside the class at the same budget (3.7 points for Empyrean I, 3.3 for `h512_s8_a`) |
+| The same material, the side with the pawn to move, won, at most half of the moves win, seed 225, 2,000,000 nodes | 150 | harm as for the set before it |
+
 - [ ] `imbalance-rook-bishop` keeps its draw at both registered budgets, with both networks. Reported last and not used to shape the change
 - [ ] Registered endgames with the change, both networks, as a diagnostic
 
