@@ -8,7 +8,7 @@
 
 **Limits:** two logical CPUs, lowest priority, no GPU, node limits everywhere except the registered check with four threads.
 
-## State
+## State at the start
 
 | Item | State |
 |---|---|
@@ -140,17 +140,19 @@ A match cannot settle this. An ending reached in about one game of 200 moves the
 | Part | State |
 |---|---|
 | Base | develop at `79b04c58`, with #641 as corrected. #640 is closed |
-| Rook and bishop against rook | **open.** The preregistered diagnostic failed. [Section 4 of the record](../../engineering/investigations/2026-12-31-rook-bishop-classical-score.md#4-the-decision-on-rook-and-bishop-against-rook) compares three options and recommends to include the change as a named departure from the rule |
+| Rook and bishop against rook | included, merged with #643 as `c09f9463`. The preregistered diagnostic failed and stays failed. The owner approved the change on 2026-12-31 as a named departure from the rule of F3 ([section 4 of the record](../../engineering/investigations/2026-12-31-rook-bishop-classical-score.md#4-the-decision-on-rook-and-bishop-against-rook)). It is no exception from a gate of the qualification |
 | Networks | Classical by default, Empyrean I as the option |
 | Not part of it | `h512_s8_a`, #621 |
 
-**Path to the release**
+**Path to the release.** The owner authorized steps 1 to 4 on 2026-12-31, each only when the one before it has passed. A failure stops the run by the registered rules, and nothing is repeated for a better result.
 
-1. The decision on the change. When it is included: a pull request of its own from `feat/rook-bishop-root`, CI, and the merge with the owner's approval.
-2. Freeze a new commit of develop. The version stays 0.10.0, because the first candidate was never published.
-3. A fresh registration as a document of its own. The registration of the first candidate, its head `e7f3d45e` and its failed result in #632 stay as they are. New: commit, jar and hashes, match seeds, and the reason for the second candidate. The same: every rule, limit and count. Two additions: bare-king games with several threads, and the depth on a warm table. When the change is included, its departure from the rule is stated in the registration.
-4. The owner approves the start. The checks take about 2 hours on WSL and 6.25 hours native, among them the native time to depth and matches A, B and C.
-5. The owner releases.
+- [x] 1. #643 merged with CI passing on the merged tree. The engine code is byte for byte what Claude Opus 5.6 had reviewed
+- [x] 2. Freeze: develop `c09f94633f968105ed5928c070fc5430258b3693`, version 0.10.0, because the first candidate was never published
+- [ ] 3. A fresh registration as a document of its own, `docs/releases/v0.10.0-readiness-2.md`. The registration of the first candidate, its head `e7f3d45e` and its failed result in #632 stay as they are. New: commit, jar and hashes, match seeds, the reason for the second candidate and the departure above. The same: every rule, limit and count. A reader without part in the work compares it with the first one and with the code
+- [ ] 4. The registered checks in their order, about 2 hours on WSL and 6.25 hours native, then matches A, B and C
+- [ ] 5. The report. The owner releases
+
+**Dropped from step 3:** two further checks that this plan had named, bare-king games with several threads and the depth on a warm table. The owner asked for the established procedure. Both were measured as diagnostics, and their results are in the record.
 
 **After the release, `h512_s8_a`:** the registered optional-level screen (about 50 minutes on WSL), the native session for speed, start-up and memory (about 25 minutes), a match against Empyrean I under its own registration, then packaging. Its evidence so far is in the two records of 2026-12-31 and in that of 2026-12-23.
 
@@ -180,6 +182,6 @@ A match cannot settle this. An ending reached in about one game of 200 moves the
   - F done. The final form misses the primary rule (+3.3, -0.1 to 6.8), passes every other check. By F3 this means defer
   - C written above. D done, `lane_test.sh` 14 of 14. E recorded
   - Results and faults: [record](../../engineering/investigations/2026-12-31-rook-bishop-classical-score.md)
-- **Branches:** the change for the ending is on a local branch only, its patches are in the data of the record
-- **Next action:** the decision of the owner on the change for rook and bishop against rook, then steps 1 to 3 of package C
+- **Branches:** both changes are on develop. The first form of the change for the ending is on the local branch `feat/rook-bishop-classical-score`, and its patch is in the data of the record
+- **Next action:** steps 3 and 4 of package C. Their state is kept in the pull request of the new registration
 - **Final review:** three done on 2026-12-31. Gemini Helium and Claude Opus 5.6 on the whole, Claude Sonnet 5.6 on the correction of the storing in #641, all at high effort. Findings resolved

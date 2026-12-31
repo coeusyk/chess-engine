@@ -5,7 +5,7 @@ Continues [the study of the retained table and the rook ending](2026-12-31-retai
 - **#641 had a defect, which is corrected.** Entries that its rule sets aside kept new results out of the table and cost 2 to 4.6 plies of depth on a warm table. With the correction it reaches the depth of an empty table, passes the registered endgames with Classical and shows no fault with two and four threads.
 - **#641 does not touch the last known blocker.** With Empyrean I the first move of `imbalance-rook-bishop` still fails.
 - **Letting Classical score rook and bishop against rook helps the networks inside that ending** and in its first form harmed them one capture before it. The final form acts only when the search starts inside the ending and empties the table when a game enters or leaves it.
-- **The final form misses the primary rule by the smallest margin.** At 20,000,000 nodes it finds 280 of 300 saving moves against 270, +3.3 points with an interval of -0.1 to +6.8. The rule asked for an interval above 0.
+- **The final form misses the primary rule by the smallest margin.** At 20,000,000 nodes it finds 280 of 300 saving moves against 270, +3.3 points with an interval of -0.1 to +6.8. The rule asked for an interval above 0. The change was nevertheless included, as a named departure from that rule (section 4).
 - **Against a strong attacker the effect is large.** Stockfish 19 beats Empyrean I in 20 of 40 drawn endings without the change and in 3 with it. These games were not the primary test.
 - **In play it is worth about half an Elo.** The ending comes up in about one game of 200.
 
@@ -216,7 +216,7 @@ Preventing all 126 at half a point each would be worth 0.7 Elo, and about half o
 
 The departure has to be named as one: **the change was selected although its preregistered primary diagnostic failed, on exploratory evidence from games and on rules against harm that it met.** An earlier version of this section recommended B.
 
-**No further work on the change follows,** whichever option is taken.
+**Decision:** the owner approved option A on 2026-12-31. The change was merged with #643 as `c09f9463`, and the confirmation on 900 positions was not run. No further work on the change follows.
 
 ## 5. Unattended runs
 

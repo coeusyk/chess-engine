@@ -1775,13 +1775,14 @@ Checks of the combined state: the full Maven suite (1,728 tests), the search reg
 
 ### [2026-12-31] #641 corrected, and Classical's score for rook and bishop against rook (#632 / #640 / #641)
 
-**Built:** the correction of the storing in #641, and on a local branch a change that lets Classical score rook and bishop against rook for a network when the search starts there. Record: `docs/engineering/investigations/2026-12-31-rook-bishop-classical-score.md`. Plan and proposal for the next candidate: `docs/superpowers/plans/2026-12-31-release-candidate-readiness.md`.
+**Built:** the correction of the storing in #641, and a change that lets Classical score rook and bishop against rook for a network when the search starts there. Record: `docs/engineering/investigations/2026-12-31-rook-bishop-classical-score.md`. Plan and proposal for the next candidate: `docs/superpowers/plans/2026-12-31-release-candidate-readiness.md`.
 
 **Decisions Made** by the owner:
 - #641 is taken in place of #640 and merged as `79b04c58`, after a narrow third review of its last correction. #640 is closed.
 - Empyrean I stays the optional network of v0.10.0 and Classical the default. `h512_s8_a` is qualified after the release, as a possible replacement and not as a second network.
 - The confirmation on 900 new positions is not started.
-- **Open:** the change for rook and bishop against rook. Its preregistered primary diagnostic failed. The record compares three options and recommends to include the change as a named departure from that rule, on evidence from games that was not predicted.
+- The change for rook and bishop against rook is included and merged with #643 as `c09f9463`, although its preregistered primary diagnostic failed. That is a departure from the rule that was to select it, on evidence from games that was not predicted. The alternatives were the confirmation and leaving it out. It is no exception from a gate of the qualification.
+- Second candidate for v0.10.0: develop `c09f9463`, qualified from the start under a fresh registration. The first candidate `80d662dc` and its failed result stay as they are.
 
 **Broke / Fixed:**
 - #641 set old deep entries aside and left them in the table, where they refused new results. It cost 2 to 4.6 plies of depth on a warm table. The tests had planted entries too old to show it.
