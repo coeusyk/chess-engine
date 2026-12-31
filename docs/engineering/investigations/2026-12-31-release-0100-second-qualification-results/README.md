@@ -2,7 +2,7 @@
 
 Candidate `c09f94633f968105ed5928c070fc5430258b3693`, registration `26ea77f64e7af3397f4a910c8cc5b784aafa3b11`, reference v0.9.0. The rules are in [v0.10.0-readiness-2.md](../../../releases/v0.10.0-readiness-2.md) at the registration.
 
-**State on 2026-12-31: stopped. The peak memory with Empyrean I misses its limit, and that check binds.** By section 6 of the rules this candidate is not released, the session is not measured again because it was valid, and only the owner can make an exception. No match was played.
+**State: the peak memory with Empyrean I missed its limit on 2026-12-31, and the run stopped there. The owner then made an exception for this one figure, and the run goes on.** The check stays recorded as failed, and its limit is unchanged. The session was valid and is not measured again.
 
 | Check | Result | Class |
 |---|---|---|
@@ -14,7 +14,7 @@ Candidate `c09f94633f968105ed5928c070fc5430258b3693`, registration `26ea77f64e7a
 | Growth of the retained heap | below 0.001 MiB in all eight runs, limit 5. No category to explain | pass |
 | Peak memory, Classical | +7.5 MiB, limit 10 | pass |
 | **Peak memory, Empyrean I** | **+15.1 MiB, limit 10** | **fail** |
-| Root tables, clock, time to depth, matches A, B and C | not started | |
+| Root tables, clock, time to depth, matches A, B and C | not finished | |
 
 ## Peak memory
 
@@ -33,6 +33,22 @@ What the records of this session say about it, with no new measurement:
 - **Little of it is live data.** The retained heap is 71.7 MiB against 70.6 to 70.8, about 1 MiB more, and it does not grow. The rest is memory that Java holds and does not need for live objects. Which change since v0.9.0 causes it is not known.
 - The registration notes that the spread of Empyrean I was not known and that its limit rests on that of Classical. Single runs of one build differ here by up to 25 MiB. That is a remark on the limit and changes nothing about the result.
 - The first candidate never reached this check, so it is not known whether it would have missed the limit as well.
+
+## The exception of the owner
+
+Made on 2026-12-31, after the result was known. It covers the peak memory with Empyrean I of the candidate `c09f9463` as measured above and nothing else. It lets the remaining checks and the matches start although this check failed. No other exception exists.
+
+- The peak rose from 233.4 to 248.5 MiB. That is 15.1 MiB, 5.1 more than allowed.
+- The increase appears reproducible across the recorded runs.
+- Longer searches show about 11 MiB more memory, of which about 1 MiB is live data.
+- The evidence suggests memory that Java retains and no accumulating leak. The cause remains unestablished.
+- Classical passes the requirement.
+- The practical impact does not justify another candidate and a full qualification at this stage.
+
+**Two departures from the first registration were looked at again before going on.** Both are in the text of the registration, which was committed at 14:24:37 UTC. The first step started at 14:34:08.
+
+- *Native steps from an idle session instead of closed ones.* The quiet check passed before the memory session. During it the load was at most 0.23 (limit 0.5) and the host processor at most 27 percent (limit 70).
+- *Two further checks that a plan had named are not registered.* The first registration did not have them either. Sections 2 to 6 of the two documents differ in one added sentence on explanations and in two links, and the table of steps is the same.
 
 ## Played endgames
 

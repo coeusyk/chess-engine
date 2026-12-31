@@ -1805,7 +1805,7 @@ Checks of the combined state: the full Maven suite (1,728 tests), the search reg
 
 **Decisions Made:**
 - The run stopped at the first missed limit, as registered. The session was valid, so it is not measured again.
-- Open for the owner: an exception for this figure, or a search for the cause and a third candidate.
+- The owner made an exception for this figure alone, so that the remaining checks and matches run on the same candidate. The check stays failed and the limit unchanged. The alternative was a search for the cause, a third candidate and a full qualification, which the practical impact does not justify. The cause remains unestablished.
 
 **Broke / Fixed:**
 - The first registration asked for closed Claude sessions, and the draft of the second replaced that by a check that three native steps did not have. The independent reader found it, and the check is now made before every native step.

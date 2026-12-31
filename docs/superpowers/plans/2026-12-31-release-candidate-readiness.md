@@ -149,7 +149,7 @@ A match cannot settle this. An ending reached in about one game of 200 moves the
 - [x] 1. #643 merged with CI passing on the merged tree. The engine code is byte for byte what Claude Opus 5.6 had reviewed
 - [x] 2. Freeze: develop `c09f94633f968105ed5928c070fc5430258b3693`, version 0.10.0, because the first candidate was never published
 - [x] 3. A fresh registration as a document of its own, `docs/releases/v0.10.0-readiness-2.md`. The registration of the first candidate, its head `e7f3d45e` and its failed result in #632 stay as they are. New: commit, jar and hashes, match seeds, the reason for the second candidate and the departure above. The same: every rule, limit and count. A reader without part in the work compares it with the first one and with the code
-- [ ] 4. **Stopped on 2026-12-31 at the peak memory with Empyrean I, 15.1 MiB above v0.9.0 where 10 are allowed** ([results](../../engineering/investigations/2026-12-31-release-0100-second-qualification-results/README.md)). CI, the tactical screen, the played endgames, four threads, start-up and growth passed. The registered checks in their order, about 2 hours on WSL and 6.25 hours native, then matches A, B and C
+- [ ] 4. **The peak memory with Empyrean I failed on 2026-12-31, 15.1 MiB above v0.9.0 where 10 are allowed. The owner made an exception for this figure alone, and the run goes on** ([results](../../engineering/investigations/2026-12-31-release-0100-second-qualification-results/README.md)). CI, the tactical screen, the played endgames, four threads, start-up and growth passed. The registered checks in their order, about 2 hours on WSL and 6.25 hours native, then matches A, B and C
 - [ ] 5. The report. The owner releases
 
 **Dropped from step 3:** two further checks that this plan had named, bare-king games with several threads and the depth on a warm table. The owner asked for the established procedure. Both were measured as diagnostics, and their results are in the record.
@@ -183,5 +183,5 @@ A match cannot settle this. An ending reached in about one game of 200 moves the
   - C written above. D done, `lane_test.sh` 14 of 14. E recorded
   - Results and faults: [record](../../engineering/investigations/2026-12-31-rook-bishop-classical-score.md)
 - **Branches:** both changes are on develop. The first form of the change for the ending is on the local branch `feat/rook-bishop-classical-score`, and its patch is in the data of the record
-- **Next action:** the decision of the owner on the missed memory limit: an exception, or a search for the cause and a third candidate
+- **Next action:** the remaining registered checks and matches A, B and C, then the report
 - **Final review:** three done on 2026-12-31. Gemini Helium and Claude Opus 5.6 on the whole, Claude Sonnet 5.6 on the correction of the storing in #641, all at high effort. Findings resolved
