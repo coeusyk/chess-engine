@@ -116,6 +116,12 @@ When a check fails, the correction is dropped and the open paths are named as li
 - **#641 and old entries that are set aside.** They stay in the table for three more searches, because a shallower result does not replace them. 100 positions with a bare king (two bishops and a rook, seed 228), each searched after two searches earlier in the same game: the depth reached with 2,000,000 nodes for the candidate, #640 and #641. It is a concern when #641 is on average more than 1 ply behind #640.
 - **A ponder search of a capture that is not played,** through `go ponder` and `stop`: the next search equals a cold one in score and nodes. A test in the suite.
 
+**A6. #641 loses depth on a warm table. Added before its runs.** The check above gives a concern: with 2,000,000 nodes #641 reaches 14.2 and 14.6 plies in the second and third search with two bishops, #640 16.2 and 16.2. With a rook it is 12.8 and 12.7 against 16.4 and 16.0. A lower depth is partly wanted, because old deep scores make iterations cheap without new search. The part that is not wanted: an entry that is set aside still keeps a shallower result of the running search out of the table.
+
+- **Measured on the same 100 positions:** #641 with the table emptied before each search, and a diagnostic build in which, at a bare-king root, a result of the running search replaces an entry of an earlier one whatever its depth.
+- **Reading:** the side effect is real when #641 with the kept table stays more than 1 ply behind the emptied table, and it is the storing when the diagnostic build closes at least half of that distance.
+- **If so,** the diagnostic build plays the 160 mates with two bishops and the 60 with a rook of seed 101 against the recorded games of #641 and #640. These starts were used before, so the comparison is exploratory. The build is preferred to #641 only when no win is lost and the mates are not longer than those of #641 (upper end of the interval at most +2 plies), as the smaller defect. No new claim on the length of the mates follows from it.
+
 **F3. The decision.** In this order:
 1. **Defer** when the narrower form fails a check, and state what that means for the registered position.
 2. **The narrower form** when it passes, because it keeps the measured gain without the measured loss and is no larger than the first form.
