@@ -1,0 +1,276 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java b/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java
+index 9c44570d..df4a9e1f 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/eval/nnue/NnueEvaluator.java
+@@ -60,6 +60,8 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
+     private final short[][] whiteAcc;
+     private final short[][] blackAcc;
+     private final boolean debugMode;
++    // Set by reset, which the search calls with every new root.
++    private boolean rootIsRookAndBishopAgainstRook;
+     private int sp; // next-to-read index (top of stack); mirrors Board's unmakeSP convention pre-decrement
+     private int onMakeCount; // only read/written when debugMode — sampling cadence for the rebuild assertion
+ 
+@@ -123,6 +125,7 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
+         sp = 0;
+         rebuild(board, Piece.White, whiteAcc[0]);
+         rebuild(board, Piece.Black, blackAcc[0]);
++        rootIsRookAndBishopAgainstRook = isRookAndBishopAgainstRook(board);
+     }
+ 
+     private void rebuild(Board board, int perspectiveColor, short[] target) {
+@@ -310,10 +313,25 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
+      * The network's score, except where exact or specialised endgame knowledge decides the position: there Classical's
+      * evaluation, which carries that knowledge, is the score (see {@link #classicalOwns}). One evaluator per position,
+      * never a blend. The accumulators are still kept up to date by onMake and onUnmake, and are simply not read here.
++     *
++     * <p>Rook and bishop against rook is Classical's as well when the root of the search is in it: Classical finds the
++     * moves that hold the draw more often there. A search that only captures into it keeps the network's score. Classical
++     * calls the drawn ending lost for the lone rook, and next to the network's scores that made it refuse saving captures.
+      */
+     @Override
+     public int evaluate(Board board) {
+-        return classicalOwns(board) ? classical.evaluate(board) : networkScore(board);
++        return isScoredByClassical(board) ? classical.evaluate(board) : networkScore(board);
++    }
++
++    private boolean isScoredByClassical(Board board) {
++        return classicalOwns(board) || rootIsRookAndBishopAgainstRook && isRookAndBishopAgainstRook(board);
++    }
++
++    /** Five pieces: two kings, a rook on each side and one bishop. As a root it changes the evaluator, so scores kept from other roots do not fit. */
++    public static boolean isRookAndBishopAgainstRook(Board board) {
++        return Long.bitCount(board.getAllOccupancy()) == 5
++                && Long.bitCount(board.getWhiteRooks()) == 1 && Long.bitCount(board.getBlackRooks()) == 1
++                && Long.bitCount(board.getWhiteBishops() | board.getBlackBishops()) == 1;
+     }
+ 
+     /**
+@@ -575,7 +593,7 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
+         }
+ 
+         int int16Score = networkScore(board);
+-        boolean classicalScored = classicalOwns(board);
++        boolean classicalScored = isScoredByClassical(board);
+         NnueOracle.OracleResult oracle = NnueOracle.compareInt16VsFloat32(network, board);
+ 
+         StringBuilder sb = new StringBuilder();
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/eval/nnue/NnueEndgameKnowledgeTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/eval/nnue/NnueEndgameKnowledgeTest.java
+index 300d7b4b..bd830c6f 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/eval/nnue/NnueEndgameKnowledgeTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/eval/nnue/NnueEndgameKnowledgeTest.java
+@@ -2,7 +2,11 @@ package coeusyk.game.chess.core.eval.nnue;
+ 
+ import coeusyk.game.chess.core.eval.ClassicalEvaluator;
+ import coeusyk.game.chess.core.models.Board;
++import coeusyk.game.chess.core.models.Move;
++import coeusyk.game.chess.core.movegen.MovesGenerator;
++import org.junit.jupiter.api.Test;
+ import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.CsvSource;
+ import org.junit.jupiter.params.provider.ValueSource;
+ 
+ import static org.junit.jupiter.api.Assertions.assertEquals;
+@@ -29,7 +33,10 @@ class NnueEndgameKnowledgeTest {
+             // What a capture or a promotion leads to from those endings, so the search inside them never reads the
+             // network: a lone minor piece, two knights, bishops on one colour, bare kings.
+             "8/3k4/8/8/8/8/3B4/4K3 w - - 0 1", "8/3k4/8/8/8/8/3N4/4K3 b - - 0 1", "8/3k4/8/8/8/8/2NN4/4K3 w - - 0 1",
+-            "8/3k4/8/8/8/2B5/3B4/4K3 w - - 0 1", "8/3k4/8/8/8/8/8/4K3 w - - 0 1"})
++            "8/3k4/8/8/8/2B5/3B4/4K3 w - - 0 1", "8/3k4/8/8/8/8/8/4K3 w - - 0 1",
++            // Rook and bishop against rook, either colour with the bishop, either side to move.
++            "3k4/8/3K4/3B4/8/8/1r6/4R3 b - - 0 1", "3k4/8/3K4/3B4/8/8/1r6/4R3 w - - 0 1",
++            "4r3/1R6/8/8/3b4/3k4/8/3K4 w - - 0 1", "4r3/1R6/8/8/3b4/3k4/8/3K4 b - - 0 1"})
+     void positionsDecidedByEndgameKnowledgeTakeClassicalsScore(String fen) {
+         Board board = new Board(fen);
+         assertEquals(new ClassicalEvaluator().evaluate(board), evaluate(board));
+@@ -40,12 +47,90 @@ class NnueEndgameKnowledgeTest {
+             "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+             // Pieces on both sides, two pawns, a pawn with a piece, a pawn on each side.
+             "8/8/3k4/8/8/2Q5/5r2/4K3 w - - 0 1", "8/8/5k2/8/8/4KPP1/8/8 b - - 0 1", "8/8/5k2/8/8/4KR2/5P2/8 w - - 0 1",
+-            "8/3k4/8/8/8/8/2NB4/4K2n w - - 0 1", "8/3kp3/8/8/8/8/3P4/4K3 w - - 0 1"})
++            "8/3k4/8/8/8/8/2NB4/4K2n w - - 0 1", "8/3kp3/8/8/8/8/3P4/4K3 w - - 0 1",
++            // Next to rook and bishop against rook: what it turns into, and one piece more or another piece.
++            "3k4/8/3K4/8/8/8/1r6/4R3 b - - 0 1", "3k4/8/3K4/3B4/8/8/1r6/8 b - - 0 1",
++            "3k4/8/3K4/3B4/8/7p/1r6/4R3 b - - 0 1", "3k4/8/3K4/3B4/7P/8/1r6/4R3 b - - 0 1",
++            "3k4/8/3K4/3N4/8/8/1r6/4R3 b - - 0 1", "3k4/8/3K4/3Q4/8/8/1r6/4R3 b - - 0 1",
++            "3k4/8/3K4/3B4/8/8/1b6/4R3 b - - 0 1", "3k4/8/3K4/3B4/8/8/1r6/3BR3 b - - 0 1",
++            "3k4/7b/3K4/3B4/8/8/1r6/4R3 b - - 0 1", "3k4/8/3K4/3B4/8/8/1r6/3RR3 b - - 0 1",
++            "3k4/8/3K4/3B4/8/8/1r5q/4R3 b - - 0 1", "3k4/8/3K4/3B4/8/8/1q6/4R3 b - - 0 1",
++            "3k4/8/3K4/8/8/8/1b6/3RR3 b - - 0 1"})
+     void everyOtherPositionKeepsTheNetworkScore(String fen) {
+         Board board = new Board(fen);
+         assertEquals(networkScore(board), evaluate(board));
+     }
+ 
++    @ParameterizedTest
++    @CsvSource({"3k4/8/3K4/3B4/8/8/1r6/4R3 b - - 0 1, 4r3/1R6/8/8/3b4/3k4/8/3K4 w - - 0 1",
++            "8/2k5/8/r7/4B3/3K4/8/6R1 w - - 0 1, 6r1/8/3k4/4b3/R7/8/2K5/8 b - - 0 1"})
++    void rookAndBishopAgainstRookScoresBothColoursAlike(String fen, String coloursSwapped) {
++        assertEquals(evaluate(new Board(fen)), evaluate(new Board(coloursSwapped)));
++    }
++
++    /** Rook and bishop against rook takes Classical's score only when the search starts in it. One that captures into it keeps the network's. */
++    @Test
++    void rookAndBishopAgainstRookIsClassicalsOnlyFromItsOwnRoot() {
++        NnueEvaluator evaluator = new NnueEvaluator(NET);
++        Board board = new Board("3k4/8/8/8/8/R2K4/1PB5/1r6 b - - 0 1");
++        evaluator.reset(board);
++        makeMove(board, evaluator, "b1b2");
++        assertEquals(networkScore(board), evaluator.evaluate(board));
++
++        evaluator.reset(board);
++        assertEquals(new ClassicalEvaluator().evaluate(board), evaluator.evaluate(board));
++        makeMove(board, evaluator, "d3e3");
++        assertEquals(new ClassicalEvaluator().evaluate(board), evaluator.evaluate(board));
++
++        Board ordinary = new Board("3k4/8/8/8/8/R2K4/1PB5/1r6 b - - 0 1");
++        evaluator.reset(ordinary);
++        makeMove(ordinary, evaluator, "b1b2");
++        assertEquals(networkScore(ordinary), evaluator.evaluate(ordinary));
++    }
++
++    /** The accumulators are kept up to date where Classical scores, so the network's score is right after a capture leaves the class. */
++    @ParameterizedTest
++    @ValueSource(strings = {"3k4/8/3K4/1r1B4/8/8/8/4R3 w - - 0 1", "4r3/1R6/8/8/3b4/3k4/8/3K4 w - - 0 1"})
++    void theNetworkScoreIsRightInsideAndAfterTheClass(String fen) {
++        Board board = new Board(fen);
++        NnueEvaluator evaluator = new NnueEvaluator(NET);
++        evaluator.reset(board);
++        assertEquals(0, walk(board, evaluator, 3));
++    }
++
++    private static void makeMove(Board board, NnueEvaluator evaluator, String uci) {
++        int from = (8 - (uci.charAt(1) - '0')) * 8 + uci.charAt(0) - 'a';
++        int to = (8 - (uci.charAt(3) - '0')) * 8 + uci.charAt(2) - 'a';
++        int[] moves = new int[256];
++        int count = MovesGenerator.generate(board, moves);
++        for (int i = 0; i < count; i++) {
++            if (Move.from(moves[i]) == from && Move.to(moves[i]) == to) {
++                board.makeMove(moves[i]);
++                evaluator.onMake(board, moves[i], board.lastCapturedPiece());
++                return;
++            }
++        }
++        throw new IllegalArgumentException(uci);
++    }
++
++    /** The number of positions within {@code depth} half-moves where the updated score is another than that of a rebuild. */
++    private static int walk(Board board, NnueEvaluator evaluator, int depth) {
++        int wrong = evaluator.networkScore(board) == networkScore(board) && evaluator.evaluate(board) == evaluate(board) ? 0 : 1;
++        if (depth == 0) {
++            return wrong;
++        }
++        int[] moves = new int[256];
++        int count = MovesGenerator.generate(board, moves);
++        for (int i = 0; i < count; i++) {
++            board.makeMove(moves[i]);
++            evaluator.onMake(board, moves[i], board.lastCapturedPiece());
++            wrong += walk(board, evaluator, depth - 1);
++            board.unmakeMove();
++            evaluator.onUnmake();
++        }
++        return wrong;
++    }
++
+     private static int evaluate(Board board) {
+         NnueEvaluator evaluator = new NnueEvaluator(NET);
+         evaluator.reset(board);
+diff --git a/engine-core/src/test/java/coeusyk/game/chess/core/search/OldScoresAtBareKingRootTest.java b/engine-core/src/test/java/coeusyk/game/chess/core/search/OldScoresAtBareKingRootTest.java
+index f3d75c97..a6c52326 100644
+--- a/engine-core/src/test/java/coeusyk/game/chess/core/search/OldScoresAtBareKingRootTest.java
++++ b/engine-core/src/test/java/coeusyk/game/chess/core/search/OldScoresAtBareKingRootTest.java
+@@ -67,7 +67,8 @@ class OldScoresAtBareKingRootTest {
+             "8/8/8/4k3/8/4K3/P7/2B2B2 w - - 0 1",
+             "8/7p/8/4k3/8/4K3/8/2B2B2 w - - 0 1",
+             "8/8/3r4/4k3/8/8/8/2Q1K3 w - - 0 1",
+-            "8/8/8/4k3/8/8/P7/4K3 w - - 0 1"})
++            "8/8/8/4k3/8/8/P7/4K3 w - - 0 1",
++            "3k4/8/3K4/3B4/8/8/1r6/4R3 b - - 0 1"}) // scored by Classical for a network, and no king is bare
+     void everyOtherRootUsesDeeperOldScores(String fen) {
+         assertNotEquals(search(fen, new TranspositionTable(16)).nodesVisited(), search(fen, planted(fen, DEEP, SEARCHES_AGO)).nodesVisited());
+     }
+diff --git a/engine-uci/src/main/java/coeusyk/game/chess/uci/UciApplication.java b/engine-uci/src/main/java/coeusyk/game/chess/uci/UciApplication.java
+index 0424ba2d..99fca284 100644
+--- a/engine-uci/src/main/java/coeusyk/game/chess/uci/UciApplication.java
++++ b/engine-uci/src/main/java/coeusyk/game/chess/uci/UciApplication.java
+@@ -1131,8 +1131,11 @@ public class UciApplication {
+             // The file path is part of the identity because the UUID inside a file is only unique if every
+             // tool that writes networks makes it so: a copied or hand-edited header would otherwise let two
+             // different networks share one.
++            // A network's evaluator lets Classical score rook and bishop against rook when the root is in it. A game enters
++            // that ending once, and a ponder search or an analysis can leave it again.
+             String evaluatorIdentity = nnueNetworkForSearch == null
+-                    ? "Classical" : "NNUE:" + evalFile + "#" + nnueNetworkForSearch.networkUuid();
++                    ? "Classical" : "NNUE:" + evalFile + "#" + nnueNetworkForSearch.networkUuid()
++                            + (NnueEvaluator.isRookAndBishopAgainstRook(searchBoard) ? "#rook and bishop against rook" : "");
+             if (!evaluatorIdentity.equals(tableEvaluatorIdentity)) {
+                 sharedTT.clear();
+                 clearQuietHistories();
+diff --git a/engine-uci/src/test/java/coeusyk/game/chess/uci/UciEvaluatorSwitchTest.java b/engine-uci/src/test/java/coeusyk/game/chess/uci/UciEvaluatorSwitchTest.java
+index 432e4f31..96f46783 100644
+--- a/engine-uci/src/test/java/coeusyk/game/chess/uci/UciEvaluatorSwitchTest.java
++++ b/engine-uci/src/test/java/coeusyk/game/chess/uci/UciEvaluatorSwitchTest.java
+@@ -43,7 +43,11 @@ class UciEvaluatorSwitchTest {
+     }
+ 
+     private String searchToDepth(UciHarness h, int depth) throws Exception {
+-        h.send("position startpos");
++        return searchToDepth(h, "position startpos", depth);
++    }
++
++    private String searchToDepth(UciHarness h, String position, int depth) throws Exception {
++        h.send(position);
+         h.send("go depth " + depth);
+         assertNotNull(h.awaitLine(l -> l.startsWith("bestmove "), LONG), "no bestmove");
+         h.barrier();
+@@ -180,6 +184,50 @@ class UciEvaluatorSwitchTest {
+         assertEquals(2, cleared(harness), "NNUE back to Classical is also a change");
+     }
+ 
++    /** Classical scores rook and bishop against rook for a network when the search starts there, so entering and leaving it is a change. */
++    @Test
++    void theTableIsClearedWhenANetworkEntersOrLeavesRookAndBishopAgainstRook() throws Exception {
++        String before = "position fen 3k4/8/8/8/8/R2K4/1PB5/1r6 b - - 0 1";
++        String inside = before + " moves b1b2 a3a8";
++        harness = UciHarness.start();
++        for (String position : new String[] {before, inside, before}) {
++            searchToDepth(harness, position, 3);
++        }
++        assertEquals(0, cleared(harness), "Classical scores all of them itself");
++
++        harness.send("setoption name EvalType value NNUE");
++        harness.send("setoption name EvalFile value " + fixture());
++        searchToDepth(harness, before, 3);
++        assertEquals(1, cleared(harness), "Classical to the network");
++        searchToDepth(harness, inside, 3);
++        searchToDepth(harness, inside, 3);
++        assertEquals(2, cleared(harness), "into the ending, once");
++        searchToDepth(harness, before, 3);
++        searchToDepth(harness, before, 3);
++        assertEquals(3, cleared(harness), "out of it, as after a ponder search of a capture that was not played");
++    }
++
++    /** The engine ponders a capture into rook and bishop against rook and another move is played: nothing of that search may be left. */
++    @Test
++    void aPonderSearchInsideTheEndingLeavesNothingForThePositionBeforeIt() throws Exception {
++        String before = "position fen 3k4/8/8/8/8/R2K4/1PB5/1r6 b - - 0 1";
++        harness = UciHarness.start();
++        harness.send("setoption name EvalType value NNUE");
++        harness.send("setoption name EvalFile value " + fixture());
++        String cold = searchToDepth(harness, before, 6);
++        harness.close();
++
++        harness = UciHarness.start();
++        harness.send("setoption name EvalType value NNUE");
++        harness.send("setoption name EvalFile value " + fixture());
++        harness.send(before + " moves b1b2 a3a8");
++        harness.send("go ponder wtime 60000 btime 60000");
++        assertNotNull(harness.awaitLine(l -> l.startsWith("info depth 8 "), LONG));
++        harness.send("stop");
++        assertNotNull(harness.awaitLine(l -> l.startsWith("bestmove "), LONG));
++        assertEquals(cold, searchToDepth(harness, before, 6));
++    }
++
+     @Test
+     void switchingWithHelpersRunningDrainsThemBeforeTheTableIsCleared() throws Exception {
+         Assumptions.assumeTrue(Runtime.getRuntime().availableProcessors() >= 2);
