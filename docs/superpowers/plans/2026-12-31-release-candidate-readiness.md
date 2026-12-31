@@ -82,6 +82,17 @@
 | Games that enter the ending with the table kept: the first 60 positions of `take-224`, defended for 40 moves, Empyrean I | no more than 2 draws fewer held than with #641 |
 | The registered position and the registered endgames, both networks | as in package B |
 
+**Invalid result, 2026-12-31.** The set "Defended for 40 moves" of package B was played with the attacker of `rook.py hold`: 39 and 40 of 40 held with Empyrean I without and with the first form, 40 and 40 with `h512_s8_a`. **These figures are void.** The attacker took the move that leaves the fewest saving moves, which is mostly a check that gives its rook away. The games lasted 4.5 to 5.0 half-moves on average and none reached 20. They are kept in the data and used for nothing. The attacker of `enter.py` does not leave a piece to be taken while it has another move that keeps the pressure.
+
+**F2a. Does the new attacker test anything?** Written before the run. The same starts (`hold-202`, 40) defended by a player that makes random legal moves, and by Vex with 2,000 nodes a move. The attacker counts as meaningful opposition when the random player loses at least 36 of 40, and when in the games of the real builds at least 5 half-moves per game leave Vex a single saving move. Otherwise its games are reported as weak evidence and decide nothing.
+
+**F2b. Scores of another evaluator in the table.** An entry holds a score, a bound, a depth and an age. It does not say which evaluator the score comes from. With the narrower form the first search inside the ending meets scores of the network for the same positions.
+
+| Test, Empyrean I and `h512_s8_a`, 2,000,000 nodes | Rule |
+|---|---|
+| **Into the ending:** each `take-224` position is searched, the capture and a reply that leaves one saving move are played, and the new position is searched. Arms: narrower form with the table kept, the same with the table emptied, #641 with the table kept. Up to 3 replies for each start | the kept table is harmful when the narrower form finds significantly fewer saving moves than #641 does (interval below 0). Its distance to the emptied table is reported as the part of the gain that old scores delay |
+| **Out of the ending,** which no game can do and an analysis without `ucinewgame` can: a position inside is searched first, then the `take-224` position before it with the table kept | reported, with the count of refused captures next to that of the first form. A loss is a limit to be named, and no reason to reject |
+
 **F3. The decision.** In this order:
 1. **Defer** when the narrower form fails a check, and state what that means for the registered position.
 2. **The narrower form** when it passes, because it keeps the measured gain without the measured loss and is no larger than the first form.
