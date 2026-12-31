@@ -5,6 +5,7 @@ import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.movegen.MovesGenerator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -33,6 +34,16 @@ class OldScoresAtBareKingRootTest {
             "8/8/8/4k3/8/8/8/R3K3 w - - 0 1"})
     void aDeeperScoreOfAnEarlierSearchIsNotUsed(String fen) {
         assertSame(search(fen, new TranspositionTable(16)), search(fen, planted(fen, DEEP, SEARCHES_AGO)));
+    }
+
+    /** A bound that would end a node is set aside like an exact score, and still ends it when the running search wrote it. */
+    @ParameterizedTest
+    @CsvSource({"UPPER_BOUND, -900", "LOWER_BOUND, 900"})
+    void deeperOldBoundsAreNotUsedEither(TTBound bound, int score) {
+        assertSame(search(TWO_BISHOPS, new TranspositionTable(16)),
+                search(TWO_BISHOPS, planted(TWO_BISHOPS, DEEP, SEARCHES_AGO, false, bound, score)));
+        assertNotEquals(search(TWO_BISHOPS, planted(TWO_BISHOPS, DEEP, 1, false, bound, score)).nodesVisited(),
+                search(TWO_BISHOPS, planted(TWO_BISHOPS, DEEP, 0, false, bound, score)).nodesVisited());
     }
 
     /**
@@ -109,11 +120,15 @@ class OldScoresAtBareKingRootTest {
         return planted(fen, depth, searchesAgo, false);
     }
 
-    /**
-     * A table in which every position after two half-moves is lost by a queen for the side to move, which is false. With
-     * {@code moves} each entry also names the last legal move of its position.
-     */
     private static TranspositionTable planted(String fen, int depth, int searchesAgo, boolean moves) {
+        return planted(fen, depth, searchesAgo, moves, TTBound.EXACT, -900);
+    }
+
+    /**
+     * A table with a false score for every position after two half-moves, for the side to move there: by default lost by a
+     * queen. With {@code moves} each entry also names the last legal move of its position.
+     */
+    private static TranspositionTable planted(String fen, int depth, int searchesAgo, boolean moves, TTBound bound, int score) {
         TranspositionTable table = new TranspositionTable(16);
         Board board = new Board(fen);
         int[] first = new int[256];
@@ -127,7 +142,7 @@ class OldScoresAtBareKingRootTest {
                 board.makeMove(replies[k]);
                 int nextCount = moves ? MovesGenerator.generate(board, next) : 0;
                 int named = nextCount == 0 ? Move.NONE : next[nextCount - 1];
-                table.store(board.getZobristHash(), named, depth, -900, TTBound.EXACT);
+                table.store(board.getZobristHash(), named, depth, score, bound);
                 board.unmakeMove();
             }
             board.unmakeMove();
