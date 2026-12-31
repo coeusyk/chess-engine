@@ -8,7 +8,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * At a root with a bare king and no pawns a score of an earlier search counts only where it is no deeper than the node
@@ -63,9 +65,42 @@ class OldScoresAtBareKingRootTest {
                 search(TWO_BISHOPS, planted(TWO_BISHOPS, DEEP, SEARCHES_AGO, true)).nodesVisited());
     }
 
+    /**
+     * Three searches of one searcher: ordinary, bare king, ordinary. A searcher keeps more than the table between searches,
+     * so each result is compared with that of a second searcher with the same past and an empty table.
+     */
+    @Test
+    void theDecisionIsTakenAnewForEverySearch() {
+        String withPawn = "8/8/8/4k3/8/4K3/P7/2B2B2 w - - 0 1";
+        Searcher planted = new Searcher();
+        Searcher empty = new Searcher();
+        assertSame(search(empty, withPawn, new TranspositionTable(16)), search(planted, withPawn, new TranspositionTable(16)));
+
+        assertSame(search(empty, TWO_BISHOPS, new TranspositionTable(16)),
+                search(planted, TWO_BISHOPS, planted(TWO_BISHOPS, DEEP, SEARCHES_AGO)));
+        assertNotEquals(search(empty, withPawn, new TranspositionTable(16)).nodesVisited(),
+                search(planted, withPawn, planted(withPawn, DEEP, SEARCHES_AGO)).nodesVisited());
+    }
+
+    /** The generation is a byte. An entry is old after the count has passed 127 and 255 as well. */
+    @Test
+    void anOldEntryStaysOldWhenTheGenerationWraps() {
+        TranspositionTable table = new TranspositionTable(1);
+        for (int generation = 0; generation < 300; generation++) {
+            table.store(77L, Move.NONE, 5, 10, TTBound.EXACT);
+            assertFalse(table.isFromEarlierSearch(table.probeData(77L)), "written in generation " + generation);
+            table.incrementGeneration();
+            assertTrue(table.isFromEarlierSearch(table.probeData(77L)), "one generation after " + generation);
+        }
+    }
+
     private static SearchResult search(String fen, TranspositionTable table) {
-        Searcher searcher = new Searcher();
+        return search(new Searcher(), fen, table);
+    }
+
+    private static SearchResult search(Searcher searcher, String fen, TranspositionTable table) {
         searcher.setSharedTranspositionTable(table);
+        searcher.setQuietHistory(new QuietHistory());
         return searcher.searchDepth(new Board(fen), DEPTH);
     }
 
