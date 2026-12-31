@@ -1798,3 +1798,20 @@ Checks of the combined state: the full Maven suite (1,728 tests), the search reg
 - Draws held against Stockfish 19: 37 of 40 against 20 with Empyrean I, 38 against 24 with `h512_s8_a`, 56 of 60 against 27 in games that enter the ending.
 - The ending comes up in 0.54 percent of 64,346 recorded games. The change is worth about half an Elo.
 - Processor time of the bench on WSL: 0.99 to 1.00 of the candidate, equal nodes.
+
+### [2026-12-31] The second v0.10.0 candidate misses the memory limit with Empyrean I (#632 / #641 / #643 / #644)
+
+**Built:** develop `c09f9463` with #641 and #643, a registration of its own (`26ea77f6`), and the qualification up to the memory session. Results: `docs/engineering/investigations/2026-12-31-release-0100-second-qualification-results/README.md`.
+
+**Decisions Made:**
+- The run stopped at the first missed limit, as registered. The session was valid, so it is not measured again.
+- Open for the owner: an exception for this figure, or a search for the cause and a third candidate.
+
+**Broke / Fixed:**
+- The first registration asked for closed Claude sessions, and the draft of the second replaced that by a check that three native steps did not have. The independent reader found it, and the check is now made before every native step.
+
+**Measurements:**
+- Peak working set with Empyrean I, depth 13, one thread: 248.5 MiB against 233.4, +15.1 where 10 are allowed. With Classical +7.5.
+- Retained heap with Empyrean I: 71.7 MiB against 70.6 to 70.8, no growth in five minutes.
+- Played endgames: 7 of 9 wins with both evaluators against 8, draws 8 against 8 with Classical and 9 against 8 with Empyrean I, all first moves right. This check had failed the first candidate.
+- Tactical screen: 2,140 searches of each build equal those of the first run.

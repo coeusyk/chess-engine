@@ -1,0 +1,55 @@
+# Results of the second v0.10.0 candidate
+
+Candidate `c09f94633f968105ed5928c070fc5430258b3693`, registration `26ea77f64e7af3397f4a910c8cc5b784aafa3b11`, reference v0.9.0. The rules are in [v0.10.0-readiness-2.md](../../../releases/v0.10.0-readiness-2.md) at the registration.
+
+**State on 2026-12-31: stopped. The peak memory with Empyrean I misses its limit, and that check binds.** By section 6 of the rules this candidate is not released, the session is not measured again because it was valid, and only the owner can make an exception. No match was played.
+
+| Check | Result | Class |
+|---|---|---|
+| Identities and CI | all equal and passed | pass |
+| Tactical screen | no blocking finding, no significant difference. Two entries were covered by the explanations of the first run | pass |
+| Played endgames | within the rule with both evaluators | pass |
+| Four threads | 100 searches, no failure | pass |
+| Start-up | -1.5 ms with Classical, +3.0 ms with Empyrean I, limit 300 | pass |
+| Growth of the retained heap | below 0.001 MiB in all eight runs, limit 5. No category to explain | pass |
+| Peak memory, Classical | +7.5 MiB, limit 10 | pass |
+| **Peak memory, Empyrean I** | **+15.1 MiB, limit 10** | **fail** |
+| Root tables, clock, time to depth, matches A, B and C | not started | |
+
+## Peak memory
+
+Native Windows, `go depth 13`, one thread, `Hash=64`, a fresh process each time. The host was quiet before the session, and 0 of 76 samples during it were disturbed.
+
+| MiB | v0.9.0 | Candidate | Median difference |
+|---|---|---|---:|
+| Classical | 171.7, 170.3, 173.2 | 179.3, 179.2, 176.1 | +7.5 |
+| Empyrean I | 233.0, 246.9, 233.4 | 248.5, 247.9, 252.4 | **+15.1** |
+| Empyrean I, four threads, no limit | 251.1, 257.0, 250.0 | 270.3, 296.3, 269.9 | +19.2 |
+
+What the records of this session say about it, with no new measurement:
+
+- **It does not look like one stray reading.** The candidate repeated the same configuration in the runs for the cost of tables, with 273.8, 267.9 and 249.2 MiB. All six of its runs lie above all three of v0.9.0.
+- **It is not only a peak.** In the five-minute searches, from the second minute on, the working set of the candidate is 262 to 264 MiB against 251 to 254, about 11 MiB more.
+- **Little of it is live data.** The retained heap is 71.7 MiB against 70.6 to 70.8, about 1 MiB more, and it does not grow. The rest is memory that Java holds and does not need for live objects. Which change since v0.9.0 causes it is not known.
+- The registration notes that the spread of Empyrean I was not known and that its limit rests on that of Classical. Single runs of one build differ here by up to 25 MiB. That is a remark on the limit and changes nothing about the result.
+- The first candidate never reached this check, so it is not known whether it would have missed the limit as well.
+
+## Played endgames
+
+| | Classical, old and new | Empyrean I, old and new | Rule |
+|---|---|---|---|
+| Won positions converted, of 9 | 8 and 7 | 8 and 7 | at most one fewer |
+| Drawn positions held, of 9 | 8 and 8 | 8 and 9 | at most one fewer |
+| First move keeps the outcome, of 18, at both budgets | all | all | all of new |
+
+- `mate-kbbk`, which the first candidate lost, is won in 35 plies against 45 for v0.9.0, with both evaluators.
+- `imbalance-rook-bishop` is held with Empyrean I. v0.9.0 loses it.
+- Both builds lose `mate-knbk`. The candidate also loses the win in `queen-knight-pawn` with Classical and in `imbalance-saavedra` with Empyrean I, as the first candidate did.
+
+## Tactical screen
+
+The 2,140 searches of each build and the 11 repeated at 10,000,000 nodes equal those of the first run in move, report, depth and nodes. The condition for the two accepted explanations, `mates-354` with Classical and `src-37` with Empyrean I, is therefore met. `tactics/explained.txt` holds them, and the second verdict passes.
+
+## Files
+
+`steps.txt` has the start and end of every step, `memory/` the runs and verdicts of the native session, `records.zip` every search, game and sample. Local folders are removed from the texts. `run-folder.sha256` has the hash of every file in the run folder.
