@@ -86,6 +86,8 @@
 
 **F2a. Does the new attacker test anything?** Written before the run. The same starts (`hold-202`, 40) defended by a player that makes random legal moves, and by Vex with 2,000 nodes a move. The attacker counts as meaningful opposition when the random player loses at least 36 of 40, and when in the games of the real builds at least 5 half-moves per game leave Vex a single saving move. Otherwise its games are reported as weak evidence and decide nothing.
 
+**Outcome of F2a: the second attacker fails its control.** The random player lost 40 of 40, but in the games of #641 only 0.5 half-moves per game left Vex a single saving move, and 51 of 60 ended with a traded piece. Its games are weak evidence and decide nothing. **One replacement and no further one:** Stockfish 19 with 200,000 nodes a move and one thread attacks, on the 40 starts of `hold-202` and the first 60 of `take-224`. It is meaningful opposition when the random player loses at least 36 of the 40 and Vex with 2,000 nodes a move at least 8. When it passes, the rule of 2 draws applies to its games. When it fails, no conclusion is drawn from defended games.
+
 **F2b. Scores of another evaluator in the table.** An entry holds a score, a bound, a depth and an age. It does not say which evaluator the score comes from. With the narrower form the first search inside the ending meets scores of the network for the same positions.
 
 | Test, Empyrean I and `h512_s8_a`, 2,000,000 nodes | Rule |
