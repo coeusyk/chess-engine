@@ -9,6 +9,8 @@ needs to be read end-to-end to find one result.
 
 **Current state (2026-12-18):** the research below ended without a usable network. The first successful one is [Empyrean I](empyrean-1.md), trained with another trainer, data set and recipe.
 
+**Directions for the next network (2026-12-31), not approved:** [exact endgame labels and the make-up of the endgame data](next-cycle-endgame-supervision.md).
+
 ## Reading order
 
 1. **[2026-07-19-nnue-improvement-analysis.md](2026-07-19-nnue-improvement-analysis.md)** — the

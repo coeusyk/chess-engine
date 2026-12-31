@@ -75,7 +75,7 @@
 
 ## E. Research directions for the next network
 
-- [ ] Recorded in `docs/architecture/empyrean/`: exact labels for positions with five men or fewer, and a better composition of the endgame data. The measured weakness and the assumed cause stay apart. No training
+- [x] Recorded in [the NNUE research folder](../../architecture/research/nnue/next-cycle-endgame-supervision.md): exact labels for positions with five men or fewer, and a better composition of the endgame data. The measured weakness and the assumed cause stay apart. No training
 
 ## Review and record
 
