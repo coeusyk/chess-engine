@@ -137,7 +137,7 @@ Anything inconclusive leaves the fix in place. A rule that would act on all posi
 | KBBK, 160, plies | 43.3 | 37.0 | 32.8 | -4.19 (-6.18 to -2.19) | mean -4, upper end -2 |
 | KBBK, games above 60 plies | 25 | 9 | 0 | | half of the fix |
 | KQK, 60, plies | 17.4 | 17.1 | 17.3 | +0.17 (-0.98 to +1.32) | upper end +2 |
-| KRK, 60, plies | 30.9 | 26.0 | 24.9 | -1.13 (-2.37 to +0.10) | upper end +2 |
+| KRK, 60, plies | 30.8 | 26.0 | 24.9 | -1.13 (-2.37 to +0.10) | upper end +2 |
 | KBNK, 40, closest distance | | | | -0.30 (-1.05 to +0.45) | upper end +4 |
 | Wins lost against the fix, all sets | 2 | 0 | 0 | | 0 |
 
@@ -243,7 +243,7 @@ On its own branch `fix/bare-king-old-scores` from develop, as a draft beside #64
 **Why it works.** The first local hypothesis failed. The same records suggest another one: a deeper old score is higher for the attacker, because Classical's score rises as the king is driven back, so a move whose subtree holds old deep scores looks better than it is. The search then prefers where it looked before. Both predictions are written before the runs:
 
 - [ ] **Not tested, the script failed.** *Surplus.* On 400 sampled table hits from the candidate's games of seed 2, exact old scores of deeper entries exceed a fresh search of the asked depth, for the attacker, with an interval above 0. Old entries of exactly the asked depth do not.
-- [x] **Held: 59 against 42 of 60, p 0.0001.** *Support of the chosen move.* 60 positions of seed 2, chosen as in 2c. The rule below the played move only makes the search give that move up more often than the rule below a control move (McNemar, p below 0.01). On seed 1 this was 57 against 48 of 60, p 0.02, and suggested the test.
+- [x] **Held: 59 against 42 of 60, p 0.0001. Supported and not demonstrated, because the control changes many moves too.** *Support of the chosen move.* 60 positions of seed 2, chosen as in 2c. The rule below the played move only makes the search give that move up more often than the rule below a control move (McNemar, p below 0.01). On seed 1 this was 57 against 48 of 60, p 0.02, and suggested the test.
 
 ## Task 7: is there a correction for the rook ending?
 
@@ -287,4 +287,4 @@ When time runs short, v0.9.0 at 20,000,000 nodes goes first and the repeat secon
 - **Progress:** tasks 1 to 3 and 4a done. Nothing ran between 02:56 and 03:28 IST
 - **Progress on 2026-12-31:** tasks 4 and 6 to 9 done except the two open points above. The last run ended at 06:29 IST
 - **Next action:** the decisions of the owner in section 5 of the record
-- **Final review:** pending
+- **Final review:** done on 2026-12-31 with Gemini Helium at high effort. Nothing blocking, four material and six minor findings, all resolved in the record and in #641
