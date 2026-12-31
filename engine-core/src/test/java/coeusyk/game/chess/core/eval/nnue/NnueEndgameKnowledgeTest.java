@@ -54,7 +54,8 @@ class NnueEndgameKnowledgeTest {
             "3k4/8/3K4/3N4/8/8/1r6/4R3 b - - 0 1", "3k4/8/3K4/3Q4/8/8/1r6/4R3 b - - 0 1",
             "3k4/8/3K4/3B4/8/8/1b6/4R3 b - - 0 1", "3k4/8/3K4/3B4/8/8/1r6/3BR3 b - - 0 1",
             "3k4/7b/3K4/3B4/8/8/1r6/4R3 b - - 0 1", "3k4/8/3K4/3B4/8/8/1r6/3RR3 b - - 0 1",
-            "3k4/8/3K4/3B4/8/8/1r5q/4R3 b - - 0 1", "3k4/8/3K4/3B4/8/8/1q6/4R3 b - - 0 1"})
+            "3k4/8/3K4/3B4/8/8/1r5q/4R3 b - - 0 1", "3k4/8/3K4/3B4/8/8/1q6/4R3 b - - 0 1",
+            "3k4/8/3K4/8/8/8/1b6/3RR3 b - - 0 1"})
     void everyOtherPositionKeepsTheNetworkScore(String fen) {
         Board board = new Board(fen);
         assertEquals(networkScore(board), evaluate(board));

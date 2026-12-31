@@ -327,8 +327,8 @@ public final class NnueEvaluator implements EvaluatorStrategy, FeatureExtractor.
         return classicalOwns(board) || rootIsRookAndBishopAgainstRook && isRookAndBishopAgainstRook(board);
     }
 
-    /** Five pieces: two kings, a rook on each side and one bishop. */
-    private static boolean isRookAndBishopAgainstRook(Board board) {
+    /** Five pieces: two kings, a rook on each side and one bishop. As a root it changes the evaluator, so scores kept from other roots do not fit. */
+    public static boolean isRookAndBishopAgainstRook(Board board) {
         return Long.bitCount(board.getAllOccupancy()) == 5
                 && Long.bitCount(board.getWhiteRooks()) == 1 && Long.bitCount(board.getBlackRooks()) == 1
                 && Long.bitCount(board.getWhiteBishops() | board.getBlackBishops()) == 1;

@@ -43,7 +43,11 @@ class UciEvaluatorSwitchTest {
     }
 
     private String searchToDepth(UciHarness h, int depth) throws Exception {
-        h.send("position startpos");
+        return searchToDepth(h, "position startpos", depth);
+    }
+
+    private String searchToDepth(UciHarness h, String position, int depth) throws Exception {
+        h.send(position);
         h.send("go depth " + depth);
         assertNotNull(h.awaitLine(l -> l.startsWith("bestmove "), LONG), "no bestmove");
         h.barrier();
@@ -178,6 +182,29 @@ class UciEvaluatorSwitchTest {
         harness.send("setoption name EvalType value Classical");
         searchToDepth(harness, 3);
         assertEquals(2, cleared(harness), "NNUE back to Classical is also a change");
+    }
+
+    /** Classical scores rook and bishop against rook for a network when the search starts there, so entering and leaving it is a change. */
+    @Test
+    void theTableIsClearedWhenANetworkEntersOrLeavesRookAndBishopAgainstRook() throws Exception {
+        String before = "position fen 3k4/8/8/8/8/R2K4/1PB5/1r6 b - - 0 1";
+        String inside = before + " moves b1b2 a3a8";
+        harness = UciHarness.start();
+        for (String position : new String[] {before, inside, before}) {
+            searchToDepth(harness, position, 3);
+        }
+        assertEquals(0, cleared(harness), "Classical scores all of them itself");
+
+        harness.send("setoption name EvalType value NNUE");
+        harness.send("setoption name EvalFile value " + fixture());
+        searchToDepth(harness, before, 3);
+        assertEquals(1, cleared(harness), "Classical to the network");
+        searchToDepth(harness, inside, 3);
+        searchToDepth(harness, inside, 3);
+        assertEquals(2, cleared(harness), "into the ending, once");
+        searchToDepth(harness, before, 3);
+        searchToDepth(harness, before, 3);
+        assertEquals(3, cleared(harness), "out of it, as after a ponder search of a capture that was not played");
     }
 
     @Test
