@@ -95,6 +95,18 @@
 | **Into the ending:** 200 positions of rook, bishop and pawn against rook (seed 227), in which the lone rook can take the pawn and draw, are searched. The capture and a quiet reply that leaves one saving move are played, and the new position is searched. (First written for the starts of `take-224`, which give only 12 such positions. Changed before the runs.) Arms: narrower form with the table kept, the same with the table emptied, #641 with the table kept. | the kept table is harmful when the narrower form finds significantly fewer saving moves than #641 does (interval below 0). Its distance to the emptied table is reported as the part of the gain that old scores delay |
 | **Out of the ending,** which no game can do and an analysis without `ucinewgame` can: a position inside is searched first, then a `take-224` position it comes from with the table kept | reported, with the count of refused captures next to that of the first form. A loss is a limit to be named, and no reason to reject |
 
+**F2c. Added after the independent review, before its build.** The review found a way out of the ending inside a game: a ponder search of an expected capture writes Classical's scores, and another reply of the opponent makes the next root one before the ending. `UciApplication` already empties the table and the quiet histories when the evaluator changes, because entries do not say which evaluator they come from (#259). The narrower form changes the evaluator without telling it. **Correction:** the identity that this check compares also says whether the root is this ending. Nothing else changes.
+
+| Check | Rule |
+|---|---|
+| Test: the table is emptied once on the way in and once on the way out, not between two roots of the same kind, and never with `EvalType=Classical` | passes, and fails without the correction |
+| Out of the ending, 150 positions, both networks | every search equal to one of #641 from an empty table, in move, score, depth and nodes |
+| Into the ending, 200 positions, both networks | no significant loss against the narrower form with the table kept (interval not below 0) |
+| 60 games against Stockfish that enter the ending, Empyrean I | no more than 2 draws fewer than the 53 without the correction |
+| 20 games of the 60 with two threads | no fault |
+
+When a check fails, the correction is dropped and the open paths are named as limits.
+
 **F3. The decision.** In this order:
 1. **Defer** when the narrower form fails a check, and state what that means for the registered position.
 2. **The narrower form** when it passes, because it keeps the measured gain without the measured loss and is no larger than the first form.
