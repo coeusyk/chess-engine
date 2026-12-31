@@ -1,0 +1,90 @@
+# Next release candidate: remaining work before a new freeze
+
+> **Status: approved by the owner on 2026-12-31** as five work packages. Execution in one session with superpowers:executing-plans. It continues [the study of the endgames](2026-12-30-bare-king-and-retained-table.md) and repeats none of its experiments. Its [record](../../engineering/investigations/2026-12-31-retained-table-and-rook-ending.md) holds the evidence this plan starts from.
+
+**Goal:** decide with evidence which corrections go into the next v0.10.0 candidate and which network it carries, and propose its registration.
+
+**Not part of this:** merges, a release, exceptions, formal qualification runs, matches, native timing, training, and any change to the frozen candidate `80d662dc`, its registration `e7f3d45e` or their results.
+
+**Limits:** two logical CPUs, lowest priority, no GPU, node limits everywhere except the registered check with four threads.
+
+## State
+
+| Item | State |
+|---|---|
+| #640, features off at bare-king roots | draft, CI passes, registered endgames with Classical played: 7 of 9 wins |
+| #641, deeper old scores set aside at bare-king roots | draft, CI passes, narrow held-out pass, not yet through the registered endgames or several threads |
+| First move of `imbalance-rook-bishop`, Empyrean I, 20,000,000 nodes | fails in every build. The last known blocker |
+| `h512_s8_a` | diagnostic stage 1 would pass the optional level. Speed and memory never measured |
+
+## A. The bare-king correction
+
+- [ ] Registered endgames on the jar of #641, Classical and Empyrean I, judged by the rule of the registration against the recorded v0.9.0 results. A diagnostic, no qualification
+- [ ] Score and bound semantics: old lower and upper bounds, and that mate scores are untouched (`applyTtBound` never uses a stored mate score)
+- [ ] Transitions: into the class with a kept table (40 games exist), and a root outside it after one inside
+- [ ] Several threads: the registered 50 searches with four threads, and 20 bare-king games with two threads. No fault, no lost win
+- [ ] Cost: equal trees outside the class are shown. Processor time of the bench against the candidate as a diagnostic. The native time to depth belongs to the qualification
+- [ ] Comparison with #640 and a recommendation. The held-out games are not repeated
+
+## B. Classical's score for rook and bishop against rook
+
+**Reason:** with the same search Classical finds 6.7 points more of the saving moves than Empyrean I at 20,000,000 nodes and 8.0 more than `h512_s8_a`, on positions that have nothing to do with the release check.
+
+**Change,** on `feat/rook-bishop-classical-score`, stacked on #641:
+- `NnueEvaluator.classicalOwns` is also true for exactly one rook each and one bishop, without pawns or anything else. No routing framework, no new option.
+- **The bare-king test becomes a method of its own.** `Searcher` asks `classicalOwns` for it today. Without the split the rule of #641 would start to act on this class, which nobody tested.
+
+**Known risk.** Classical orders these positions better and overrates them: on 1,000 drawn positions it gives the lone rook -348 cp on average and Empyrean I -94. A search one capture away compares this score with scores of the network. That can make it trade into a draw or run from one, so the positions before the class are tested by themselves.
+
+| Test in the suite | What it pins |
+|---|---|
+| membership | both colours and both sides to move. Not with a pawn, a second bishop, a knight or a queen in place of the bishop, or a bishop on both sides |
+| score | equal to Classical inside, equal to the network outside, equal for a position and its mirror image |
+| transitions | captures and promotions into and out of the class: the accumulators equal a rebuild afterwards |
+| bare-king rule | a root of this class still uses deeper old scores |
+
+**Experiments.** Positions never used, exact tables as judge, Empyrean I and `h512_s8_a`, each with and without the change.
+
+| Set | Size | Rule, set before the run |
+|---|---|---|
+| Defence, one saving move, seed 221, 20,000,000 nodes | 300 | **primary, for each network:** the 95 percent interval of the gain lies above 0 |
+| The same at 2,000,000 nodes | 300 | reported |
+| Attack, won, at most two winning moves, seed 222, 2,000,000 nodes | 300 | not worse: lower end above -5 points |
+| One capture before the class (six men), seed 223, 2,000,000 nodes, judged by the online tables | 150 | harm when the interval lies below 0, or the difference is -3 points or worse |
+| Defended for 40 moves with the table kept, the 40 starts of seed 202 | 40 | no fewer draws held, by more than 2 |
+| The four other endings of seed 211 | 800 | same move, except where the class can be reached |
+| 200 ordinary positions and 10 sequences | 800 searches | identical where no bishop or rook that the class needs is left. Others are counted |
+
+- [ ] `imbalance-rook-bishop` keeps its draw at both registered budgets, with both networks. Reported last and not used to shape the change
+- [ ] Registered endgames with the change, both networks, as a diagnostic
+
+**The change is recommended** only when the primary rule holds for the network that ships, no rule of harm is met and the registered position holds.
+
+## C. Proposal for the candidate
+
+- [ ] The combination, the order of merges, a fresh registration, the full checks with their times, and a registered optional-level screen of `h512_s8_a`
+- [ ] One optional network or two: what replacing Empyrean I needs, what is known and what is not
+
+## D. Unattended runs
+
+**Fault:** the queue script read the exit code after another command had replaced it, so a failed step counted as a success. The coordinator waited for a file that only a successful step writes, without a limit.
+
+- [ ] The existing `lane.sh` keeps the true exit code and gets a `wait` call that ends when the queue is done, when a step failed, when the runner is gone, or at a clock time
+- [ ] `lane_test.sh` shows each of the four ends within seconds, and that the old form hangs
+- [ ] The runs of this plan use it
+
+## E. Research directions for the next network
+
+- [ ] Recorded in `docs/architecture/empyrean/`: exact labels for positions with five men or fewer, and a better composition of the endgame data. The measured weakness and the assumed cause stay apart. No training
+
+## Review and record
+
+- [ ] One independent review, Gemini Helium at high effort through `agy`, of the new code and the new evidence
+- [ ] Record `docs/engineering/investigations/2026-12-31-rook-bishop-classical-score.md` with data, entry in `dev-entries/misc.md`
+
+## Execution record
+
+- **Approved revision and reference:** this file as first committed. Approval of the owner on 2026-12-31
+- **Progress:** none yet
+- **Next action:** A and D
+- **Final review:** pending
