@@ -1,0 +1,11 @@
+match A, runner exit 0
+log and PGN COMPLETE_CAP, 2000 games, 1000 complete pairs
+host valid: yes { "samples": 150, "expected_with_lost": 150, "disturbed": 0, "by_reason": { "load": 0, "host_cpu": 0, "no_reading": 0, "lost": 0 }, "share": 0.0, "limit": 0.05, "valid": true, "measured_wsl_busy_threads": { "mean": 0.01, "largest": 0.057 } }
+losses on time NEW 0, OLD 0. Lines with a crash, stall or illegal move: 0
+pairs 1000
+score 0.5695
+elo 48.61
+se 6.19
+lower bound 38.43
+upper bound 58.79
+MATCH A: PASS, stronger than v0.9.0

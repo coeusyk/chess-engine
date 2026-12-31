@@ -14,7 +14,12 @@ Candidate `c09f94633f968105ed5928c070fc5430258b3693`, registration `26ea77f64e7a
 | Growth of the retained heap | below 0.001 MiB in all eight runs, limit 5. No category to explain | pass |
 | Peak memory, Classical | +7.5 MiB, limit 10 | pass |
 | **Peak memory, Empyrean I** | **+15.1 MiB, limit 10** | **fail** |
-| Root tables, clock, time to depth, matches A, B and C | not finished | |
+| Root tables, 40 files | 0 of the checks failed. With tables all 1,010 positions keep their exact result, with both evaluators | pass |
+| Clock without an increment | 48 games at 10+0, none lost on time | pass |
+| Time to depth 13, median of 7 pairs | 0.936 of v0.9.0 with Classical, 0.802 with Empyrean I. The builds search different trees | reported, never binding |
+| **Match A**, Classical, 2,000 games at 5+0.05 | **+48.6 Elo, bounds +38.4 and +58.8** | **pass**, stronger than v0.9.0 |
+| Match B, Classical, 1,000 games at 20+0.2 | first attempt void, see below | not finished |
+| Match C, Empyrean I, 2,000 games at 5+0.05 | not started | |
 
 ## Peak memory
 
@@ -50,6 +55,14 @@ Made on 2026-12-31, after the result was known. It covers the peak memory with E
 - *Native steps from an idle session instead of closed ones.* The quiet check passed before the memory session. During it the load was at most 0.23 (limit 0.5) and the host processor at most 27 percent (limit 70).
 - *Two further checks that a plan had named are not registered.* The first registration did not have them either. Sections 2 to 6 of the two documents differ in one added sentence on explanations and in two links, and the table of steps is the same.
 
+## Matches
+
+The bounds are one-sided 95 percent bounds from the opening pairs. `verify_match.py` computes each result again from the PGN alone, with every game replayed, and shares no code with the judge.
+
+**A, Classical, 5+0.05.** 794 wins, 690 draws and 516 losses in 2,000 games, a score of 0.5695, +48.61 Elo with a standard error of 6.19. No game was lost on time and there was no crash, stall or illegal move. None of 150 host samples was disturbed. The second computation gives the same figures. NEW scores 56.5 percent as White and 57.4 as Black. The owner followed the live log during the match. The session that ran it did not read the score before the verdict.
+
+**B, first attempt, void.** The owner asked to stop the match while its preflight ran. The first stop ended the runner and cut the reading of the processor load short, and the match script went on and opened its first games. It was then ended with the registered stop, 17 seconds after the preflight. **Six games had started and none had finished.** The stop had no technical cause in either engine, and there was no score. The folder was renamed to `B-void-1`, and its records are in `match-B-void-1/`. The owner approved a replay from the beginning with the registered artifacts, settings, openings and seed.
+
 ## Played endgames
 
 | | Classical, old and new | Empyrean I, old and new | Rule |
@@ -68,4 +81,4 @@ The 2,140 searches of each build and the 11 repeated at 10,000,000 nodes equal t
 
 ## Files
 
-`steps.txt` has the start and end of every step, `memory/` the runs and verdicts of the native session, `records.zip` every search, game and sample. Local folders are removed from the texts. `run-folder.sha256` has the hash of every file in the run folder.
+`steps.txt` has the start and end of every step, `native/` the tables, the clock and the time to depth, `match-*/` the arguments, verdict and records of a match with its PGN and log, `memory/` the runs and verdicts of the native session, `records.zip` every search, game and sample. Local folders are removed from the texts. `run-folder.sha256` has the hash of every file in the run folder.
