@@ -8,6 +8,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -23,8 +26,8 @@ class OldScoresAtBareKingRootTest {
     private static final int DEPTH = 5;
     /** More than any node of a search of {@link #DEPTH} asks for. */
     private static final int DEEP = 40;
-    /** The table lets the running search replace entries of this age, so nothing of the planted ones stays in its way. */
-    private static final int SEARCHES_AGO = 4;
+    /** The search before, as in a game. Such entries are set aside and must not keep new results out of the table either. */
+    private static final int SEARCHES_AGO = 1;
 
     @ParameterizedTest
     @ValueSource(strings = {
@@ -47,8 +50,8 @@ class OldScoresAtBareKingRootTest {
     }
 
     /**
-     * Depth and age count together. Both tables of the first comparison hold the same entries, which stay in place for
-     * the whole search. They differ in one generation only.
+     * Depth and age count together. Both tables of the first comparison hold the same entries and differ in one
+     * generation only.
      */
     @Test
     void otherScoresCountAsBefore() {
@@ -91,6 +94,44 @@ class OldScoresAtBareKingRootTest {
                 search(planted, TWO_BISHOPS, planted(TWO_BISHOPS, DEEP, SEARCHES_AGO)));
         assertNotEquals(search(empty, withPawn, new TranspositionTable(16)).nodesVisited(),
                 search(planted, withPawn, planted(withPawn, DEEP, SEARCHES_AGO)).nodesVisited());
+    }
+
+    /**
+     * Entries of an earlier search give way to shallower results where their scores are not used, and nowhere else. The
+     * planted scores lie in the mate range, which no search uses for a cutoff, so every such position is searched and stored.
+     */
+    @Test
+    void onlyABareKingRootReplacesDeeperOldEntries() {
+        for (String fen : new String[] {TWO_BISHOPS, "8/8/8/4k3/8/4K3/P7/2B2B2 w - - 0 1"}) {
+            TranspositionTable table = planted(fen, DEEP, SEARCHES_AGO, false, TTBound.EXACT, Searcher.MATE_SCORE - 60);
+            TranspositionTable untouched = planted(fen, DEEP, SEARCHES_AGO);
+            search(fen, table);
+            boolean replaced = false;
+            for (long key : keysAfterTwoHalfMoves(fen)) {
+                assertEquals(DEEP, TranspositionTable.depthOf(untouched.probeData(key)));
+                replaced |= TranspositionTable.depthOf(table.probeData(key)) < DEEP;
+            }
+            assertEquals(fen.equals(TWO_BISHOPS), replaced, fen);
+        }
+    }
+
+    private static List<Long> keysAfterTwoHalfMoves(String fen) {
+        List<Long> keys = new ArrayList<>();
+        Board board = new Board(fen);
+        int[] first = new int[256];
+        int[] replies = new int[256];
+        int count = MovesGenerator.generate(board, first);
+        for (int i = 0; i < count; i++) {
+            board.makeMove(first[i]);
+            int replyCount = MovesGenerator.generate(board, replies);
+            for (int k = 0; k < replyCount; k++) {
+                board.makeMove(replies[k]);
+                keys.add(board.getZobristHash());
+                board.unmakeMove();
+            }
+            board.unmakeMove();
+        }
+        return keys;
     }
 
     /** The generation is a byte. An entry is old after the count has passed 127 and 255 as well. */
