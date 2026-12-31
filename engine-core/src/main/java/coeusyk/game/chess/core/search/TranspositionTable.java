@@ -248,6 +248,11 @@ public class TranspositionTable {
         return (currentGeneration - entryGeneration) & 0xFF;
     }
 
+    /** Whether the entry was written before the last {@link #incrementGeneration()}, that is by an earlier search. */
+    boolean isFromEarlierSearch(long data) {
+        return ageOf(currentGeneration, (byte) (data & 0xFF)) != 0;
+    }
+
     /**
      * Stores an entry using a generation-age-aware depth-preferred replacement
      * scheme.  The eviction priority order is:
