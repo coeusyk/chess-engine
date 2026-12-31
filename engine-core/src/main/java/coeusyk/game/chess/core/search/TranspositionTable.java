@@ -248,6 +248,11 @@ public class TranspositionTable {
         return (currentGeneration - entryGeneration) & 0xFF;
     }
 
+    /** Whether the entry was written before the last {@link #incrementGeneration()}, that is by an earlier search. */
+    boolean isFromEarlierSearch(long data) {
+        return ageOf(currentGeneration, (byte) (data & 0xFF)) != 0;
+    }
+
     /**
      * Stores an entry using a generation-age-aware depth-preferred replacement
      * scheme.  The eviction priority order is:
@@ -265,6 +270,11 @@ public class TranspositionTable {
      * deep results from adjacent positions in the game tree.
      */
     public void store(long key, int bestMove, int depth, int score, TTBound bound) {
+        store(key, bestMove, depth, score, bound, false);
+    }
+
+    /** With {@code replaceEarlier} an entry of an earlier search gives way whatever its depth, for a search that does not use such scores. */
+    void store(long key, int bestMove, int depth, int score, TTBound bound, boolean replaceEarlier) {
         if (helperDiagnosticsEnabled) {
             recordHelperActivity(true);
         }
@@ -279,7 +289,8 @@ public class TranspositionTable {
             byte existingGen  = (byte) (existingData & 0xFF);
             int  existingDepth = (int) ((existingData >>> 10) & 0xFF);
             replace = ageOf(currentGeneration, existingGen) >= AGE_THRESHOLD
-                   || depth >= existingDepth;
+                   || depth >= existingDepth
+                   || replaceEarlier && existingGen != currentGeneration;
         }
         if (replace) {
             long data = pack(score, bestMove, depth, bound, currentGeneration);
