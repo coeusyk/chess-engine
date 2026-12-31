@@ -202,11 +202,13 @@ Runs whatever tasks 2 and 3 give. The registered first-move test starts a new en
 - The pattern of the pruning fits an interaction. Its cost with Empyrean I is not shown at this size and budget.
 **Remaining batches, revised for the new evidence.** The evaluator matters more than the pruning so far, and the release fails at 20,000,000 nodes. So the large batches go to that budget and to other endings, and less to repeats at 2,000,000.
 
-- [ ] The 300 positions at 20,000,000 nodes: Empyrean I, the same without late quiet pruning, Classical, v0.9.0 with Empyrean I, `h512_s8_a`
-- [ ] Other endings: 200 random drawn positions with one saving move each, seed 211, defender to move, in KRNvKR, KRPvKR, KRvKB and KRvKN. Empyrean I, Classical and `h512_s8_a` at 2,000,000 nodes
-- [ ] Repeat of the evaluator difference on fresh positions: seed 203, 500 positions, Empyrean I and Classical
+- [x] The 300 positions at 20,000,000 nodes: Empyrean I, the same without late quiet pruning, Classical, v0.9.0 with Empyrean I, `h512_s8_a`
+- [x] Other endings: 200 random drawn positions with one saving move each, seed 211, defender to move, in KRNvKR, KRPvKR, KRvKB and KRvKN. Empyrean I, Classical and `h512_s8_a` at 2,000,000 nodes
+- [x] Repeat of the evaluator difference on fresh positions: seed 203, 500 positions, Empyrean I and Classical
 
 How it is read: an evaluator difference *holds at the release budget* when its interval at 20,000,000 nodes excludes 0. The pruning *amplifies* the weakness when its cost with Empyrean I excludes 0 there. The weakness *generalizes* when Empyrean I is behind Classical, with an interval that excludes 0, in at least two of the four other endings. An opposite sign in any of them is reported as a limit of the claim. A result with an interval across 0 is undecided.
+
+Result: the evaluator difference holds at the release budget (+6.7 points, 2.8 to 10.5). The weakness does not generalize: Classical leads in none of the four other endings. The pruning is undecided (+2.7, -0.1 to 5.4). Figures in [the record](../../engineering/investigations/2026-12-31-retained-table-and-rook-ending.md).
 
 **4c, the kept table in the defence,** is dropped. Task 8 asks the same question for won queen endings, where the networks fail registered checks.
 
@@ -214,8 +216,8 @@ How it is read: an evaluator difference *holds at the release budget* when its i
 
 Required whatever the result.
 
-- [ ] The four corpus positions with the recommended correction, reported and not used for the choice
-- [ ] Record `docs/engineering/investigations/2026-12-30-retained-table-and-rook-ending.md` with scripts, raw data, checksums and the diagnostic patch. Entry in `dev-entries/misc.md`
+- [x] The corpus positions with #640 and Classical: `mate-kbbk` is won, 7 of 9 wins kept. Not repeated with #641 and with Empyrean I
+- [x] Record `docs/engineering/investigations/2026-12-31-retained-table-and-rook-ending.md` with scripts, raw data, checksums and the diagnostic patch. Entry in `dev-entries/misc.md`
 - [ ] One independent review, read-only, with `agy` and Gemini Helium at high effort, of the primary evidence, the implementation and the recommendation. Confirmed findings are fixed once
 - [ ] PR updated, CI checked, worktrees and processes of the study removed
 - [ ] Report: the recommended correction, the release blockers that remain, the limits of the evidence and the next decision for the owner
@@ -233,33 +235,34 @@ On its own branch `fix/bare-king-old-scores` from develop, as a draft beside #64
 | `anOrdinaryRootUsesDeeperOldScores` | with a pawn or a defending piece on the board the planted entry counts, as before |
 | `theOldMoveStillOrdersTheMoves` | the move of the ignored entry is searched first |
 
-- [ ] Tests seen to fail, change made, both suites pass, bench unchanged
-- [ ] The built jar plays the held-out KBBK set exactly as the frozen primary did
-- [ ] Transitions from the 40 KBBvKP starts, and two threads without a fault
+- [x] Tests seen to fail, change made, both suites pass, bench unchanged. Four wrong versions of the change are each caught
+- [x] The built jar plays the first 60 held-out KBBK games and all 60 KRK games exactly as the frozen primary did
+- [x] Transitions from the 40 KBBvKP starts, 40 won
+- [ ] Two threads without a fault: not run
 
 **Why it works.** The first local hypothesis failed. The same records suggest another one: a deeper old score is higher for the attacker, because Classical's score rises as the king is driven back, so a move whose subtree holds old deep scores looks better than it is. The search then prefers where it looked before. Both predictions are written before the runs:
 
-- [ ] *Surplus.* On 400 sampled table hits from the candidate's games of seed 2, exact old scores of deeper entries exceed a fresh search of the asked depth, for the attacker, with an interval above 0. Old entries of exactly the asked depth do not.
-- [ ] *Support of the chosen move.* 60 positions of seed 2, chosen as in 2c. The rule below the played move only makes the search give that move up more often than the rule below a control move (McNemar, p below 0.01). On seed 1 this was 57 against 48 of 60, p 0.02, and suggested the test.
+- [ ] **Not tested, the script failed.** *Surplus.* On 400 sampled table hits from the candidate's games of seed 2, exact old scores of deeper entries exceed a fresh search of the asked depth, for the attacker, with an interval above 0. Old entries of exactly the asked depth do not.
+- [x] **Held: 59 against 42 of 60, p 0.0001.** *Support of the chosen move.* 60 positions of seed 2, chosen as in 2c. The rule below the played move only makes the search give that move up more often than the rule below a control move (McNemar, p below 0.01). On seed 1 this was 57 against 48 of 60, p 0.02, and suggested the test.
 
 ## Task 7: is there a correction for the rook ending?
 
 Only when task 4 establishes a specific cause. An experimental build may then be compared on fresh positions, seed 221. Changing weights, evaluator terms or the registered positions is excluded. The rule that hands four-man endings to Classical was closed by the owner on 2026-12-23 and is not reopened here. Evidence that touches it is reported.
 
-- [ ] Decision with its reason
+- [x] A specific cause is supported: the evaluation of one class, by its training labels. No build was made. The possible correction, Classical for this class, touches a rule that the owner closed, and is left to a decision
 
 ## Task 8: the research network `h512_s8_a`
 
 SHA-256 `31adc06f...`, on the build of #640.
 
-- [ ] **Early check.** `mates-60` and `mirror-4` at 10,000,000 nodes, judged with the severity tool. When `mates-60` still gives the win away the optional level fails and the full screen is not run. Otherwise the registered stage 1 runs once, unchanged, as a diagnostic beside the verdict of 2026-12-23
-- [ ] **Queen endings.** 60 random won starts, seed 301: 30 of queen against rook, 30 of queen against a pawn, at least 11 plies from the next step of the win, table defence, 2,000,000 nodes. Empyrean I and `h512_s8_a`, table kept and emptied. The kept table *contributes* when emptying it keeps at least 8 more wins with an exact paired p below 0.05. It is *no main cause* when emptying it saves fewer than a quarter of the losses and the interval stays below 8 wins. Anything else is undecided
-- [ ] **Training data.** Source, filters and targets, the number of positions of these endings, and the targets of exact draws and wins against the tables
-- [ ] **Which failure belongs to what:** a table of the failed registered checks with evaluation, search or undecided, and the evidence for each
+- [x] **Early check.** Passed: `mates-60` is found. The full screen ran. `mates-60` and `mirror-4` at 10,000,000 nodes, judged with the severity tool. When `mates-60` still gives the win away the optional level fails and the full screen is not run. Otherwise the registered stage 1 runs once, unchanged, as a diagnostic beside the verdict of 2026-12-23
+- [x] **Queen endings.** Undecided by the rule below, with opposite signs in the two endings. 60 random won starts, seed 301: 30 of queen against rook, 30 of queen against a pawn, at least 11 plies from the next step of the win, table defence, 2,000,000 nodes. Empyrean I and `h512_s8_a`, table kept and emptied. The kept table *contributes* when emptying it keeps at least 8 more wins with an exact paired p below 0.05. It is *no main cause* when emptying it saves fewer than a quarter of the losses and the interval stays below 8 wins. Anything else is undecided
+- [x] **Training data.** Source, filters and targets, the number of positions of these endings, and the targets of exact draws and wins against the tables
+- [x] **Which failure belongs to what:** a table of the failed registered checks with evaluation, search or undecided, and the evidence for each
 
 ## Task 9: what comes next
 
-- [ ] The most valuable remaining work with its reason: probing inside the search, endgame data for a next network, a search candidate. Nothing of it is started
+- [x] In section 5 of the record. The most valuable remaining work with its reason: probing inside the search, endgame data for a next network, a search candidate. Nothing of it is started
 
 ## Budget
 
@@ -282,5 +285,6 @@ When time runs short, v0.9.0 at 20,000,000 nodes goes first and the repeat secon
 - **Progress and time used:** 2.5 hours by the clock up to the freeze (pilot, task 1, task 2)
 - **Deviations:** the test in the whole tree of one search was added after 2c had failed. The evaluator of 2b caches its distances, which the first games were repeated with (3 of 3 equal). Task 1 needed no run of its own for v0.9.0 on the sets other than KBBK
 - **Progress:** tasks 1 to 3 and 4a done. Nothing ran between 02:56 and 03:28 IST
-- **Next action:** tasks 4, 6 and 8
+- **Progress on 2026-12-31:** tasks 4 and 6 to 9 done except the two open points above. The last run ended at 06:29 IST
+- **Next action:** the decisions of the owner in section 5 of the record
 - **Final review:** pending

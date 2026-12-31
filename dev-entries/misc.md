@@ -1753,3 +1753,22 @@ Ripgrep with its default settings, for `alphaBeta`, `lateMoveReduction`, `NnueEv
 - **Not measured: the token use of Claude sessions.** The figures describe the output of seven searches. A session also reads files, runs commands and searches with tools that do not read `.ignore`, `git grep` among them. No saving is claimed for it.
 
 Checks of the combined state: the full Maven suite (1,728 tests), the search regression group and develop's CI pass. `--bench` and 82 fixed searches for each evaluator equal those of `c6a06c81` in every score, node count, line and move.
+
+### [2026-12-31] Kept table scores in bare-king endings, the rook ending of v0.10.0, and `h512_s8_a` on the current search (#632 / #640 / #641)
+
+**Built:** two corrections for the mate of a bare king, both as drafts. #640 switches late quiet pruning and the continuation history off at such roots. #641 sets aside scores of earlier searches that went deeper than a node asks for. Record: `docs/engineering/investigations/2026-12-31-retained-table-and-rook-ending.md`.
+
+**Decisions Made:** none. Open for the owner:
+- Which of the two corrections is taken. The record recommends #641.
+- How the first move of `imbalance-rook-bishop` with Empyrean I is handled. It still blocks v0.10.0.
+- Whether `h512_s8_a` gets a new registered screen on the next candidate.
+
+**Broke / Fixed:**
+- One of two predictions about the mechanism was not tested, because its script failed. The queue logged the failure as a success, and a waiting script hung on the missing file.
+- The first hypothesis about the mechanism failed its test. The one that replaced it was written down before its own test and held.
+
+**Measurements:**
+- Held out, 160 mates with two bishops: 43.3 plies for the candidate, 37.0 for #640, 32.8 for #641. Difference -4.19 (-6.18 to -2.19), against a limit of -4 and -2.
+- Rook against rook and bishop at 20,000,000 nodes, saving moves of 300: Empyrean I 264, Classical 284, `h512_s8_a` 260. In four other endings Classical is not better, and in rook and pawn against rook it is worse by 7 points.
+- 58 percent of the decided positions of that class in the training data are labelled below 100 cp for the winner.
+- `h512_s8_a`, stage 1 as a diagnostic: `mates-60` found, `mirror-4` missed, played endgames 7 of 9 wins and 9 of 9 draws against 7 and 8 for Classical.
