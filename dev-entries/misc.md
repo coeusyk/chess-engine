@@ -1777,10 +1777,11 @@ Checks of the combined state: the full Maven suite (1,728 tests), the search reg
 
 **Built:** the correction of the storing in #641, and on a local branch a change that lets Classical score rook and bishop against rook for a network when the search starts there. Record: `docs/engineering/investigations/2026-12-31-rook-bishop-classical-score.md`. Plan and proposal for the next candidate: `docs/superpowers/plans/2026-12-31-release-candidate-readiness.md`.
 
-**Decisions Made:** none on a merge. Open for the owner:
-- #641 in place of #640. The record recommends it.
-- One confirmation on 900 new positions that decides the change for rook and bishop against rook. Its primary rule was missed by one position.
-- `h512_s8_a` is proposed for a path of its own after v0.10.0, in place of Empyrean I and never beside it.
+**Decisions Made** by the owner:
+- #641 is taken in place of #640 and merged as `79b04c58`, after a narrow third review of its last correction. #640 is closed.
+- Empyrean I stays the optional network of v0.10.0 and Classical the default. `h512_s8_a` is qualified after the release, as a possible replacement and not as a second network.
+- The confirmation on 900 new positions is not started.
+- **Open:** the change for rook and bishop against rook. Its preregistered primary diagnostic failed. The record compares three options and recommends to include the change as a named departure from that rule, on evidence from games that was not predicted.
 
 **Broke / Fixed:**
 - #641 set old deep entries aside and left them in the table, where they refused new results. It cost 2 to 4.6 plies of depth on a warm table. The tests had planted entries too old to show it.

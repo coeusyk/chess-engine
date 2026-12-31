@@ -20,7 +20,7 @@ Continues [the study of the retained table and the rook ending](2026-12-31-retai
 | Bare-king games with several threads, final version | 20 of 20 with two bishops (2 threads) and 20 of 20 with a rook (4 threads) won |
 | Bounds in the table | old lower and upper bounds are set aside like exact scores. The same bounds of the running search still count. Stored mate scores were never used for a cutoff. A deeper old one no longer starts a singular extension test at a bare-king root either |
 | Everywhere else | 800 ordinary searches with Classical and Empyrean I equal those before the correction |
-| Tests | 15 cases in `OldScoresAtBareKingRootTest`. Eight wrong versions of the change are each caught |
+| Tests | 16 cases in `OldScoresAtBareKingRootTest`. Eleven wrong versions of the change are each caught |
 
 ### Old entries shut new results out
 
@@ -60,6 +60,8 @@ The bench (31 positions, depth 13) on WSL, eight rounds in turn on one physical 
 | #641 with the change of section 2 | 0.989 (0.969 to 1.027) | 1.003 (0.989 to 1.040) |
 
 No cost is seen. The ranges are those of single rounds, so a difference of one percent would not show.
+
+**Outcome:** #641 was merged into develop as `79b04c58` on 2026-12-31, and #640 closed as superseded.
 
 ## 2. Classical's score for rook and bishop against rook
 
@@ -168,17 +170,53 @@ Preventing all 126 at half a point each would be worth 0.7 Elo, and about half o
 - **Not known:** speed, start-up and memory on native Windows, and any game against Empyrean I, Classical or another engine. Its screen has not been run on #641.
 - **In the ending of this study it is not shown to be better than Empyrean I** (273 and 270 saving moves, 24 and 20 of 40 games).
 
-## 4. Decision against the plan
+## 4. The decision on rook and bishop against rook
 
-**#641:** the corrected version has no known defect left, and its scope is closed. It is recommended over #640.
+**The preregistered diagnostic failed.** The primary rule of the plan asked for an interval above 0 at 20,000,000 nodes, and the final form gave -0.1 to +6.8 with both networks. By the order written in the plan (F3) this means defer. The result stands, and nothing below changes it or replaces it.
 
-**Rook and bishop against rook: by its own order (F3) the plan says defer,** because the final form missed the primary rule. The exact tests of the primary set do not reach 0.05 for either form.
+### What was fixed in advance, and what was not
 
-- **For including it all the same:** the rule was missed by one position. The defended games show a large effect, under a rule and a control that were set before. Outside the ending the final form is equal to #641 from an empty table.
-- **Against it:** the primary test was chosen beforehand for good reason. The effect in play is about half an Elo. It is one more special case in the evaluator.
-- **The second reviewer advises** one fresh set of 900 positions at 20,000,000 nodes, judged alone by the same rule. If the true gain is 3.3 points it passes with a chance of about 90 percent. That is a new experiment and needs the owner's approval. It has not been run.
+| Finding on the final form | Status |
+|---|---|
+| Saving moves at 20,000,000 nodes: +3.3 points (-0.1 to 6.8), both networks | **primary rule, failed** |
+| Winning moves inside the ending: +3.0 (0.9 to 5.1) and +2.0 (-0.1 to 4.1) | rule against harm, met |
+| Every search outside the ending equal to #641 from an empty table: 900 positions before it, 800 ordinary searches, 300 after leaving it | rule, met |
+| Stockfish as attacker is meaningful: a random player loses 39 of 40, Vex with 2,000 nodes 29 of 40 | control set in advance, met |
+| No more than 2 draws fewer held than #641 | rule against harm, met |
+| Registered position and registered endgames, both networks | rule, met as a diagnostic |
+| **The size of the gain in the games:** 37 against 20, 38 against 24, 56 against 27 | **exploratory.** The rule for the games asked for no harm. That they would show a gain, and one of this size, was not predicted |
+| Saving moves at 2,000,000 nodes: +7.0 (3.0 to 11.0) and +6.7 (2.4 to 10.9) | reported, no rule |
 
-**No further correction of the discontinuity is justified.** Marking entries with their evaluator would keep more of the table for a case that comes up once in 200 games.
+### Are the games sound evidence
+
+- **Pairs:** the same starts for both builds, drawn by the tables, chosen before the change existed (`hold-202`) or by its preset rule (`take-224`). None of the 40 is in the primary set. Of the starts where the builds differ, 62 go to the change and 2 against it. The two networks share the 40 starts, so these are not three independent samples.
+- **Endings:** `verdict_games.py` replays every game. All that count as held were still drawn by the tables when they stopped.
+- **Weakest point:** many of them stopped at the cap of 40 moves, 11, 10 and 24 with the change against 3, 5 and 8. If every capped game counted as lost for both, the gain stays (26 against 17, 28 against 19, 32 against 19, p 0.04, 0.02 and 0.01). If they counted against the change only, it would no longer be significant. That reading is not plausible. The change loses the draw in 0.24 to 0.33 of 100 moves, #641 in 2.6 to 3.4. At these rates playing the capped games out to the fifty-move rule would add about 1 loss with the change and 5 without.
+- **Budget:** the games used 2,000,000 nodes a move, the primary test 20,000,000. The gain per move is larger at the smaller budget. A move at 5+0.05 or 20+0.2 usually has fewer than 2,000,000 nodes, so the games lie closer to play than the primary test. They do not show the gain at 20,000,000 nodes.
+- **History:** the games were scored wrongly twice, and the second fault favoured the change. The final ones were run once after the correction, under rules written before.
+- **One attacker,** without tables. The winning side was tested on positions and not in games.
+
+### Change of the evaluator and other risks
+
+- Kept scores cannot cross in either direction through the engine's commands. The table is emptied, the tests compare the next search with a cold one, and both reviews traced the paths.
+- Emptying costs 14 to 55 ms, once in a game that reaches the ending.
+- A drawn position reads -4 pawns for the defender. A GUI that resigns for one side alone at that score would lose half a point.
+- One more special case in the evaluator. It is to be tested against every new network and removed when it no longer helps.
+
+### The options
+
+| | A. Include it, on the strength of the games | B. Confirm first with 900 positions | C. Leave it out |
+|---|---|---|---|
+| What it means | departs from the plan's rule, stated in the release notes and in the registration | independent, judged alone, under the failed rule | keeps the rule and the blocker |
+| Cost | none | about half an hour on a free host | an exception for `imbalance-rook-bishop`, or no release |
+| What could go wrong | the gain at large budgets is smaller than hoped, and could be nothing | 10 percent chance to fail although the gain is real. A failure would leave the games as they are | a known weakness ships, or nothing does |
+| What it would settle | | whether the gain exists at 20,000,000 nodes. The question for the release is whether the change helps and harms nothing in play | |
+
+**Recommendation: A.** The confirmation would answer a narrower question than the one the release asks. A pass would change nothing, and a failure would not outweigh games in which the ending is held 1.6 to 2.1 times as often, and searches elsewhere that are identical. The formal qualification tests the change again in any case, on the registered position, in the registered endgames and in match C.
+
+The departure has to be named as one: **the change was selected although its preregistered primary diagnostic failed, on exploratory evidence from games and on rules against harm that it met.** An earlier version of this section recommended B.
+
+**No further work on the change follows,** whichever option is taken.
 
 ## 5. Unattended runs
 
@@ -198,5 +236,6 @@ Preventing all 126 at half a point each would be worth 0.7 Elo, and about half o
 ## 7. Reviews
 
 - **First review (Gemini Helium, high effort),** on the narrower form before the correction of the table. It recomputed the results and named two blocking findings: the ponder search that leads out of the ending, and ways in which the waiting script could still end wrongly.
-- **Second review (Claude Opus 5.6, high effort, without any context of the work),** on the version after that. Nothing blocking. It found the wrong end of the games, the ignored fifty-move clock, the entries that shut new results out in #641, and two overstated sentences. It advises to merge #641 and not to merge the change for rook and bishop against rook yet.
-- All findings of both are resolved above. The correction of the storing in #641 and the replayed games came after the second review and have not been reviewed by a third party.
+- **Second review (Claude Opus 5.6, high effort, without any context of the work),** on the version after that. Nothing blocking. It found the wrong end of the games, the ignored fifty-move clock, the entries that shut new results out in #641, and two overstated sentences. It advises to merge #641 and not to merge the change for rook and bishop against rook yet, and proposed the confirmation.
+- **Third review (Claude Sonnet 5.6, high effort),** of the correction of the storing alone (`0e6d5dd4`). The code is safe to merge. It covered the replacement across the wrap of the generation, scores and bounds, and several threads. One gap in the tests: nothing pinned that a deeper result of the running search is kept. `d01448bc` closes it, and three wrong versions that had passed are now caught.
+- All findings are resolved above. The games replayed after the second review, and section 4, have not been read by a third party.

@@ -6,6 +6,7 @@ For [the record](../2026-12-31-rook-bishop-classical-score.md). `SHA256SUMS` cov
 |---|---|
 | `rcset.py`, `same.py`, `ordinary.py` | position sets, their searches, and comparisons that have to be equal |
 | `enter.py` | defended games. The version here has the corrected end of the game |
+| `verdict_games.py` | the games against Stockfish read again: how each ended, the least favourable reading, losses per move |
 | `cross.py` | kept scores into and out of the ending |
 | `warm.py` | depth on a table that earlier searches have filled |
 | `freq.py` | how often recorded games reach the ending |

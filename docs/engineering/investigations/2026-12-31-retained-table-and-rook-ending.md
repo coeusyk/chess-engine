@@ -175,6 +175,8 @@ By the rule set in advance this is **undecided**: the sums do not move, and abou
 3. **A fresh, registered screen of `h512_s8_a`** at the optional level on the next candidate is worth its 50 minutes. It decides whether the native stage follows.
 4. **For a next network,** labels from exact tables for positions with five men or fewer are the cheapest improvement of the data that this study points to.
 
+**What followed on the same day:** #641 had a defect that this study did not see. It kept new results out of the table. It was corrected and merged as `79b04c58`, and #640 was closed. The rook ending and the rest are continued in [the next record](2026-12-31-rook-bishop-classical-score.md).
+
 ## 6. Review
 
 One independent review on 2026-12-31 (Gemini Helium, high effort) recomputed the comparisons from the raw records. Nothing blocking. Four material findings, all accepted: the label *demonstrated* for the played move, a wrong figure for the gain of Classical with ten times the nodes, the strength of the statement on the training data, and missing limits of #641. They are corrected above, with six minor points. The review could not run the engine, the training file or the tablebases.
