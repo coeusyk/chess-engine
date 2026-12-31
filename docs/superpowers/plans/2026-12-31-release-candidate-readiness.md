@@ -1,6 +1,6 @@
 # Next release candidate: remaining work before a new freeze
 
-> **Status: approved by the owner on 2026-12-31** as five work packages. Execution in one session with superpowers:executing-plans. It continues [the study of the endgames](2026-12-30-bare-king-and-retained-table.md) and repeats none of its experiments. Its [record](../../engineering/investigations/2026-12-31-retained-table-and-rook-ending.md) holds the evidence this plan starts from.
+> **Status: approved by the owner on 2026-12-31** as five work packages. **Revision 2** of the same day adds package F, within the owner's instruction to weigh the fallback against its regression and to judge whether a narrow correction is justified. Execution in one session with superpowers:executing-plans. It continues [the study of the endgames](2026-12-30-bare-king-and-retained-table.md) and repeats none of its experiments. Its [record](../../engineering/investigations/2026-12-31-retained-table-and-rook-ending.md) holds the evidence this plan starts from.
 
 **Goal:** decide with evidence which corrections go into the next v0.10.0 candidate and which network it carries, and propose its registration.
 
@@ -66,6 +66,30 @@
 - [ ] Registered endgames with the change, both networks, as a diagnostic
 
 **The change is recommended** only when the primary rule holds for the network that ships, no rule of harm is met and the registered position holds.
+
+## F. Is the change for rook and bishop against rook worth it, and in which form
+
+**Known when this was written:** inside the ending the change finds 3.7 points more of the saving moves with Empyrean I at 20,000,000 nodes (interval 0.2 to 7.2). One capture before it, where only that capture saves the game, it loses 2.7 points (0.1 to 5.2). The rule of rejection is not met. That shows no gain in playing strength, because neither figure says how often the situation comes up.
+
+**F1. How often.** `freq.py` reads the recorded matches, runs no engine and asks the exact tables: games that reach the ending, results given away inside it, and drawn captures into it by the lone rook, taken or not. Only complete match files are read. No threshold: the counts are the weights for the two figures above.
+
+**F2. A narrower form.** Classical scores the ending only when the root of the search is already in it. `NnueEvaluator.reset` receives every new root, so one field there is enough, `classicalOwns` goes back to its old meaning, and `Searcher` stays as in #641. Positions before the ending are then judged as without the change.
+
+| Check, empty table unless stated | Rule |
+|---|---|
+| Roots outside the class: the sets `take-224`, `won-225`, `before-223`, and 200 ordinary positions with 10 sequences, both networks | every search equal to #641 in move, score, depth and nodes |
+| Roots inside it: `defence-221` and `attack-222` at 2,000,000 nodes | equal to the first form, or, where razoring makes them differ, judged by the rules of package B again, at 20,000,000 nodes for the defence |
+| Games that enter the ending with the table kept: the first 60 positions of `take-224`, defended for 40 moves, Empyrean I | no more than 2 draws fewer held than with #641 |
+| The registered position and the registered endgames, both networks | as in package B |
+
+**F3. The decision.** In this order:
+1. **Defer** when the narrower form fails a check, and state what that means for the registered position.
+2. **The narrower form** when it passes, because it keeps the measured gain without the measured loss and is no larger than the first form.
+3. **The first form** only when the narrower one fails and F1 shows that its gain outweighs its loss.
+
+A match cannot settle this. An ending reached in about one game of 200 moves the score by far less than a match of any affordable length resolves.
+
+**Processor time** is deferred: a game runs on the host, and a comparison under that load is no evidence. It is measured when the host is free, as a diagnostic, and the native gate belongs to the qualification.
 
 ## C. Proposal for the candidate
 
