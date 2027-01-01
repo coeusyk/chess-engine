@@ -1,0 +1,39 @@
+{
+ "book_sha256": "2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347",
+ "salt": "default-network-external-20270101 ",
+ "openings_in_all": 500,
+ "files": {
+  "chess22k-1.14-1.epd": {
+   "openings": 75,
+   "sha256": "4bcd6f259c75281b8c286bd1ce495e0ef187e25e05a5df9ab3f28c5c4510f095"
+  },
+  "chess22k-1.14-2.epd": {
+   "openings": 75,
+   "sha256": "ae4da6587cf7e4ac31d9d20ce77fd644b18f9aae0febecd10be8df5eb9086932"
+  },
+  "stockfish-4-1.epd": {
+   "openings": 75,
+   "sha256": "008c4ffac7f8fcc550026b6d5acaf8c72a4189decd7ee9b713265761144bb89c"
+  },
+  "stockfish-4-2.epd": {
+   "openings": 75,
+   "sha256": "e19b3558a051e09b1c612bc55cace7c3e4fdd7ca771acd7d2e40adb426ecc2b4"
+  },
+  "stockfish-8-1.epd": {
+   "openings": 75,
+   "sha256": "8442fb5e517b410b6dc1386aad53e5e65e0d74b3e370d46f11587d639e90b587"
+  },
+  "stockfish-8-2.epd": {
+   "openings": 75,
+   "sha256": "3a053b88b0a29ab9345a116bf62b7ee9e4b0087d2441bbeadc2dc730d00a5af9"
+  },
+  "chess22k-1.14-classical.epd": {
+   "openings": 50,
+   "sha256": "ae1628e607e77f2932d64d9b5e8f805ca1199d9cc92714d7bf0cd4225e049b22"
+  },
+  "carballo-1.8.epd": {
+   "openings": 50,
+   "sha256": "990e4bb240aeeb60d68c3f0d26c3c0849e3557f653112b348799589964a2e602"
+  }
+ }
+}

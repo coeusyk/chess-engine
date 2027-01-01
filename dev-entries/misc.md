@@ -1918,3 +1918,28 @@ Checks of the combined state: the full Maven suite (1,728 tests), the search reg
 **Measurements:**
 - Downloaded without a login, all five files answer and have the checksums of the draft. The jar has SHA-256 `c32c299e5e2a81b961022a9ca1dc199af8418af56a642f1973c9a765f6dd932c`, as qualified.
 - The tag `v0.10.0` points to master `6f3edc06`, as before the publication. The card and all links of the release notes load, and so do the release links of the README.
+
+### [2027-01-01] Assessment of a default network: registration prepared, nothing run
+
+**Built:** the plan `docs/superpowers/plans/2027-01-01-strength-cycle-after-v0100.md`, and the suite, openings, scripts and checks in `docs/engineering/investigations/2027-01-01-default-network-assessment-data/`. `tools/external_match.py` has profiles for the three evaluators of v0.10.0 and an option for the order of the openings.
+
+**Decisions Made:**
+- Which network Vex ships and which evaluator is the default are two questions with separate gates. `h512_s8_a` is assessed first. If it fails, Empyrean I can still become the default.
+- The owner approved the direction, the four stages and the rules: 1.5 percent for the aggregate, 1.0 percent for short mates, at most three severe misses that the comparator does not share, 320 and 368 MiB, fixed anchors of v0.9.0. Moves per second are a diagnostic. Every stage still needs its own start.
+- If `h512_s8_a` is stronger and only Empyrean I qualifies as a default candidate, Empyrean I is preferred as the single bundled network, once it completes the remaining checks.
+- A mate counts when the move played gives it. Every move is recorded as proved, refuted, adjudicated by Stockfish 19 or unresolved. An adjudication is the finding of a finite search and no proof, so the verdict is also printed with the proved moves alone. Counting open proofs as misses was dropped, because 34 of the 39 one-sided positions of the old suite were open proofs.
+- Correctness is one gate for both questions. Unresolved is no pass and stops every game.
+- A failed run is repeated only after a demonstrated failure outside the engine. An unknown cause stays HELD until there is evidence or the owner decides.
+- The owner accepts or refuses the measured memory before any game, so that no score can influence it. An acceptance is for one report. It moves no anchor.
+- A rehearsal of the native scripts with released configurations and unrelated openings is prepared and not launched.
+- A match without the vector module is needed before a default, because the README starts Vex with plain `java -jar`. It is proposed and not authorized.
+
+**Broke / Fixed:**
+- The first draw of the fresh suite left out every earlier pawn structure and with that most sparse endings. It was discarded before any search and drawn again with a near-duplicate rule.
+- The review found broken runs without a next step, a tablebase outage that would have counted against the network, and a time limit that skipped the check of who played. All are repaired and have tests.
+- A focused review of the corrections found three ways to lose a fault of `h512_s8_a`. The endgame tool calls a crash, an illegal move and a tablebase outage all "unresolved", so the first two could have been replayed as an outage. A good second native session could have erased a fault of the first. External blocks could have started before their stage. All three are closed, and made-up runs cover them.
+
+**Measurements:**
+- Fresh suite: 1,500 mates, none among 4,436,554 used positions, the training file or the three holdout files.
+- Saved rows of v0.10.0 on the old suite under the new definition: Classical solves 1,018 of 1,050, Empyrean I 1,028. Only Classical 8, only Empyrean I 18.
+- No search of the fresh suite, no search of `h512_s8_a`, no game and no training took place.

@@ -1,8 +1,11 @@
 """Tests for tools/external_match.py (Phase 23). Nothing here launches an engine or Cute Chess."""
 import copy
 import importlib.util
+import json
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -173,6 +176,29 @@ class Arguments(unittest.TestCase):
         self.assertIn("option.Hash=64", args)
         self.assertNotIn("option.Threads=1", args[args.index("name=carballo-1.8"):])
 
+    def test_the_opening_order_is_random_unless_a_frozen_file_is_played_in_its_own_order(self):
+        base = ["--engine", "stockfish-4", "--vex", "v.jar", "--games", "2", "--seed", "1", "--log-path", "l", "--pgn-path", "p", "--provenance-path", "r"]
+        self.assertEqual(ext.parse_args(base).opening_order, "random")
+        self.assertEqual(ext.parse_args(base + ["--opening-order", "sequential"]).opening_order, "sequential")
+        self.assertIn("order=random", built())
+        self.assertIn("order=sequential", built(opening_order="sequential"))
+
+    def test_the_chosen_opening_order_reaches_the_arguments_and_the_record(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "book.epd").write_text("8/8/8/8/8/8/8/K1k5 w - - 0 1\n")
+            (root / "v.jar").write_text("")
+            argv = ["--engine", "stockfish-4", "--vex", str(root / "v.jar"), "--games", "2", "--seed", "1", "--openings-file", str(root / "book.epd"),
+                    "--opening-order", "sequential", "--log-path", str(root / "l"), "--pgn-path", str(root / "p"), "--provenance-path", str(root / "r.json"),
+                    "--argument-manifest-path", str(root / "a.json"), "--prepare-only"]
+            nothing = {"verify_pin": lambda *a: None, "refuse_unverifiable": lambda *a: None, "check_launch_starts_artifact": lambda *a: None}
+            with mock.patch.multiple(ext, **nothing), mock.patch.multiple(
+                    ext.sprt_linux, locate_cutechess=lambda env: "cutechess", java_command=lambda env: "java", first_line_of=lambda cmd: "x",
+                    build_provenance=lambda **kw: {"parameters": kw["parameters"], "platform": {"wsl": True}, "engines": {"new": {}, "old": {}}}):
+                self.assertEqual(ext.run(argv, {CONFIG["root_env"]: folder}), 0)
+            self.assertIn("order=sequential", json.loads((root / "a.json").read_text())["Arguments"])
+            self.assertEqual(json.loads((root / "r.json").read_text())["parameters"]["opening_order"], "sequential")
+
     def test_an_unknown_engine_names_the_known_ones(self):
         with self.assertRaisesRegex(LauncherError, "stockfish-19"):
             ext.find_engine(CONFIG, "nope")
@@ -193,6 +219,19 @@ class VexProfiles(unittest.TestCase):
             self.assertIn(token, vex_side)
         self.assertFalse(any(a.startswith("option.EvalFile=") for a in vex_side))  # the network bundled in the jar
         self.assertIs(CONFIG["vex"], ext.select_vex(CONFIG, None))  # the shared config is not changed
+
+    def test_the_v0100_profiles_are_one_released_jar_with_three_evaluators_and_differ_in_nothing_else(self):
+        sides = {name: ext.with_vex(CONFIG, name)["vex"] for name in ("v0.10.0-classical", "v0.10.0-empyrean-1", "v0.10.0-h512-s8-a")}
+        self.assertEqual({v["sha256"] for v in sides.values()}, {"c32c299e5e2a81b961022a9ca1dc199af8418af56a642f1973c9a765f6dd932c"})
+        self.assertEqual({v["source_commit"] for v in sides.values()}, {"6f3edc0646d6a135f6de2bc9c64c24a968e891a1"})
+        evaluator = {name: {k: v["options"].get(k) for k in ("EvalType", "StrictNnue", "EvalFile")} for name, v in sides.items()}
+        self.assertEqual(list(evaluator.values()), [
+            {"EvalType": "Classical", "StrictNnue": None, "EvalFile": None}, {"EvalType": "NNUE", "StrictNnue": True, "EvalFile": None},
+            {"EvalType": "NNUE", "StrictNnue": True, "EvalFile": "h512_s8_a.nnue"}])  # beside the jar, which is the engine's working directory
+        rest = [{k: v for k, v in side["options"].items() if k not in ("EvalType", "StrictNnue", "EvalFile")} for side in sides.values()]
+        self.assertTrue(rest[0] == rest[1] == rest[2])
+        self.assertEqual([side.get("network_sha256") for side in sides.values()], [
+            None, "490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748", "31adc06fe061b11d2b9bf0575ef6d7973b760fd4d9af3f7d0e7c65548bf58585"])
 
     def test_an_unknown_profile_names_the_known_ones(self):
         with self.assertRaisesRegex(LauncherError, "empyrean-1-v8"):

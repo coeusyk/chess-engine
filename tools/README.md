@@ -218,6 +218,9 @@ adjudication, and writes the same argument manifest, provenance record and `COMP
 start while any Cute Chess process is running or free memory is under 8,192 MiB, rechecks the pins after the run, and
 rejects a PGN whose players are not Vex and the selected engine. The mean CPU gate stays an operator check. Example:
 `python tools/external_match.py --engine chess22k-1.14 --vex <v0.7.0 jar> --games 200 --seed <n> --log-path <log> --pgn-path <pgn> --provenance-path <json> --argument-manifest-path <json> --prepare-only`.
+`--vex-profile` selects another pinned Vex side from `vex_profiles`, for example the three evaluators of the v0.10.0 jar. A profile that names a
+network file expects it beside the jar. `--opening-order sequential` plays a frozen opening file from its first line on, so
+that several matches get the same openings. The default stays `random` with the recorded seed.
 Engines are named by id in the match because `match_validation.py` needs names without spaces. Setup and the proposed
 ladder: `docs/engineering/investigations/2026-12-06-phase-23-external-engines.md`.
 

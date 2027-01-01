@@ -1,0 +1,12 @@
+{
+ "train.bf": {
+  "records": 253793432,
+  "same_occupancy": 573,
+  "positions_in_file": []
+ },
+ "holdout.bf": {
+  "records": 1000000,
+  "same_occupancy": 1,
+  "positions_in_file": []
+ }
+}

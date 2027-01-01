@@ -1,0 +1,65 @@
+{
+ "positions": 4436554,
+ "sha256": "bec43ae45137c2c0fe92733035e19a803b35c0b29f296e338913594a1b2f16f7",
+ "counts": {
+  "texts": 340968,
+  "unreadable": 2
+ },
+ "places": [
+  {
+   "place": "every version on branches, remote branches and tags",
+   "texts": 13734,
+   "new_positions": 1404773
+  },
+  {
+   "place": "data",
+   "texts": 13,
+   "new_positions": 0
+  },
+  {
+   "place": "vex-nnue-work",
+   "texts": 172851,
+   "new_positions": 1805109
+  },
+  {
+   "place": "vex-495-diag",
+   "texts": 1591,
+   "new_positions": 119738
+  },
+  {
+   "place": "vex-research-import",
+   "texts": 85065,
+   "new_positions": 0
+  },
+  {
+   "place": "vex-research-package-20261225",
+   "texts": 44745,
+   "new_positions": 1
+  },
+  {
+   "place": "chess-engine-research-archive",
+   "texts": 0,
+   "new_positions": 0
+  },
+  {
+   "place": "jobs",
+   "texts": 10929,
+   "new_positions": 694348
+  },
+  {
+   "place": "vex-bench",
+   "texts": 11867,
+   "new_positions": 411570
+  },
+  {
+   "place": "vex-gui-matches",
+   "texts": 119,
+   "new_positions": 1015
+  },
+  {
+   "place": "vex-play",
+   "texts": 54,
+   "new_positions": 0
+  }
+ ]
+}

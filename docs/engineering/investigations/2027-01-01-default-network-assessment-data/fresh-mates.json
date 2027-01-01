@@ -1,0 +1,66 @@
+{
+ "positions": 1500,
+ "sha256": "96ba2d71c9ebf48dedf840643719c25d126fefd02e1010648715cc92e66adc88",
+ "salt": "default-network-assessment-20270101 ",
+ "source_sha256": "52ce9117376f0d4724e02c7b3e4b9701b0569b01ba28a8bac8b94c1afb27fd81",
+ "used_positions": 4436554,
+ "used_sha256": "bec43ae45137c2c0fe92733035e19a803b35c0b29f296e338913594a1b2f16f7",
+ "prover": "9f31ec222c38748f-c91435ea81403b50-c32c299e5e2a81b9",
+ "by_distance": {
+  "2": 602,
+  "3": 398,
+  "4": 221,
+  "5": 164,
+  "6": 115
+ },
+ "white_to_move": 1008,
+ "composition_percent": {
+  "short": {
+   "positions": 1000,
+   "2 to 7 men": 21.0,
+   "8 to 16 men": 30.6,
+   "17 to 32 men": 48.4,
+   "no pawns": 3.2,
+   "mean pawns": 7.58
+  },
+  "long": {
+   "positions": 500,
+   "2 to 7 men": 26.4,
+   "8 to 16 men": 37.4,
+   "17 to 32 men": 36.2,
+   "no pawns": 4.2,
+   "mean pawns": 6.86
+  }
+ },
+ "composition_percent_of_the_registered_suite": {
+  "short": {
+   "positions": 536,
+   "2 to 7 men": 16.0,
+   "8 to 16 men": 32.8,
+   "17 to 32 men": 51.1,
+   "no pawns": 0.0,
+   "mean pawns": 8.25
+  },
+  "long": {
+   "positions": 464,
+   "2 to 7 men": 26.9,
+   "8 to 16 men": 34.1,
+   "17 to 32 men": 39.0,
+   "no pawns": 0.2,
+   "mean pawns": 6.93
+  }
+ },
+ "counts": {
+  "positions of earlier suites": 5616,
+  "mates in 2 to 6 in the source": 56412,
+  "dropped: used position": 5291,
+  "dropped: holdout rows": 2332,
+  "dropped: near duplicate of an earlier suite": 19556,
+  "dropped: near duplicate of a row before it": 18510,
+  "dropped: not legal": 68,
+  "dropped: material cannot arise": 8,
+  "candidates": 10647,
+  "dropped: no proof within the budget or no such mate": 51,
+  "dropped: label is not the proved distance": 11
+ }
+}
