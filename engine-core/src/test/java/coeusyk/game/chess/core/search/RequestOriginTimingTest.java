@@ -6,6 +6,7 @@ import coeusyk.game.chess.core.models.Piece;
 import coeusyk.game.chess.core.movegen.MovesGenerator;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -79,6 +80,43 @@ class RequestOriginTimingTest {
         manager.configurePonderHit(System.nanoTime());
 
         assertTrue(manager.elapsedMs() < 100, "ponderhit restarts the clock, was " + manager.elapsedMs());
+    }
+
+    @Test
+    void infoTimeDoesNotRestartAtPonderHit() {
+        Searcher searcher = new Searcher();
+        TimeManager manager = new TimeManager();
+        manager.configureMovetime(60_000);
+        manager.configurePonder();
+        // go ponder arrived 5 s ago, and the nodes of the info lines count from there.
+        manager.markRequestReceived(System.nanoTime() - 5 * SECOND_NANOS);
+        List<Long> times = new ArrayList<>();
+
+        searcher.searchWithTimeManager(new Board(), 4, manager, () -> false, info -> {
+            times.add(info.timeMs());
+            if (times.size() == 1) {
+                manager.configurePonderHit(System.nanoTime());
+            }
+        });
+
+        assertEquals(4, times.size());
+        assertTrue(times.stream().allMatch(t -> t >= 5_000), "info time restarted at ponderhit: " + times);
+        assertEquals(times.stream().sorted().toList(), times, "info time ran backwards");
+        assertTrue(manager.elapsedMs() < 5_000, "the budget still runs from ponderhit, was " + manager.elapsedMs());
+    }
+
+    @Test
+    void infoTimeWithoutPonderCountsFromTheRequestOrigin() {
+        Searcher searcher = new Searcher();
+        TimeManager manager = new TimeManager();
+        manager.configureMovetime(60_000);
+        manager.markRequestReceived(System.nanoTime() - 5 * SECOND_NANOS);
+        List<Long> times = new ArrayList<>();
+
+        searcher.searchWithTimeManager(new Board(), 4, manager, () -> false, info -> times.add(info.timeMs()));
+
+        assertEquals(4, times.size());
+        assertTrue(times.stream().allMatch(t -> t >= 5_000), "info time lost the request origin: " + times);
     }
 
     @Test

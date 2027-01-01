@@ -1,0 +1,1 @@
+SUMMARY eval=nnue depth=6 range=425..680 identical=255 of 255

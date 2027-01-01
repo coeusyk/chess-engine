@@ -1,0 +1,34 @@
+{
+  "name": "c1",
+  "nnue": "../vex-nnue-work/successor/slice3/networks/c1.nnue",
+  "warmup": {
+    "wall_s": 8.703,
+    "bench_ms": 7734.11,
+    "nodes": 4300422,
+    "qnodes": 5729009,
+    "nps": 556032,
+    "peak_rss_mib": 392.9,
+    "tail": [
+      "Time  : 7810 ms",
+      "NPS   : 550630",
+      "Eval time: 0.0% | Accumulator-update time: 0.0% | PV evals: 19541 | Cut evals: 11665020",
+      "Search-only: 7734113965 ns | nodes=4300422 | qnodes=5729009 | reached-depth=13..13 | nps=556032"
+    ]
+  },
+  "runs": [
+    {
+      "wall_s": 8.522,
+      "bench_ms": 7551.34,
+      "nodes": 4300422,
+      "qnodes": 5729009,
+      "nps": 569491,
+      "peak_rss_mib": 415.5,
+      "tail": [
+        "Time  : 7626 ms",
+        "NPS   : 563915",
+        "Eval time: 0.0% | Accumulator-update time: 0.0% | PV evals: 19541 | Cut evals: 11665020",
+        "Search-only: 7551340105 ns | nodes=4300422 | qnodes=5729009 | reached-depth=13..13 | nps=569491"
+      ]
+    }
+  ]
+}

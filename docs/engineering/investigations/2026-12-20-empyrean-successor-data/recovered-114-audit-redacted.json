@@ -1,0 +1,444 @@
+{
+  "positions_jsonl_sha256": "4ce174ce22ee86c9f8b0253d7ab1fd0ff9445c71e99d585f786503f78d02e009",
+  "entries": 114,
+  "valid_fen_syntax": 114,
+  "legal_position": 114,
+  "reachable_material": 114,
+  "syzygy_eligible_le5": 49,
+  "tb_eligible_le7": 66,
+  "gt7_men": 48,
+  "unique_canon_keys": 114,
+  "unique_exact_keys": 114,
+  "unique_fen4": 114,
+  "internal_dups_fen4": {},
+  "internal_dups_exact": {},
+  "internal_dups_canon": {},
+  "men_histogram": {
+    "3": 8,
+    "4": 25,
+    "5": 16,
+    "6": 11,
+    "7": 6,
+    "8": 4,
+    "9": 6,
+    "10": 3,
+    "11": 4,
+    "12": 5,
+    "13": 6,
+    "14": 6,
+    "15": 1,
+    "16": 8,
+    "17": 2,
+    "18": 1,
+    "19": 1,
+    "22": 1
+  },
+  "anomalies": [
+    {
+      "id": "REC-048",
+      "type": "negative_material_intended_win",
+      "category": "Rook vs pawns",
+      "material": "KPPvKR",
+      "imbalance": -3
+    },
+    {
+      "id": "REC-049",
+      "type": "negative_material_intended_win",
+      "category": "Rook vs pawns",
+      "material": "KPPvKR",
+      "imbalance": -3
+    },
+    {
+      "id": "REC-050",
+      "type": "negative_material_intended_win",
+      "category": "Rook vs pawns",
+      "material": "KPPvKR",
+      "imbalance": -3
+    },
+    {
+      "id": "REC-075",
+      "type": "negative_material_intended_win",
+      "category": "Rook vs two minor pieces",
+      "material": "KQBNPPvKQRPPPP",
+      "imbalance": -1
+    },
+    {
+      "id": "REC-080",
+      "type": "negative_material_intended_win",
+      "category": "Queen vs two rooks",
+      "material": "KQBPPPPPPvKRRBPPPPPP",
+      "imbalance": -1
+    },
+    {
+      "id": "REC-085",
+      "type": "negative_material_intended_win",
+      "category": "Basic imbalances",
+      "material": "KNPPPPPPPvKRRPPPP",
+      "imbalance": -4
+    },
+    {
+      "id": "REC-087",
+      "type": "negative_material_intended_win",
+      "category": "Advanced imbalances",
+      "material": "KRPPPPPPvKRRPP",
+      "imbalance": -1
+    },
+    {
+      "id": "REC-088",
+      "type": "negative_material_intended_win",
+      "category": "Advanced imbalances",
+      "material": "KBNPPPPPPPvKRRPPPP",
+      "imbalance": -1
+    },
+    {
+      "id": "REC-089",
+      "type": "nondefault_clock",
+      "category": "Advanced imbalances",
+      "halfmove": 0,
+      "fullmove": 133
+    },
+    {
+      "id": "KPE-030",
+      "type": "negative_material_intended_win",
+      "category": "Additional pawn endings \u2014 individually labelled",
+      "material": "KPPPPPPvKPPPPPPP",
+      "imbalance": -1
+    }
+  ],
+  "overlaps_redacted": {
+    "tools_endgame_20": {
+      "other_count": 20,
+      "other_bad_fens": 0,
+      "fen4_matches": 3,
+      "exact_key_matches": 3,
+      "canon_key_matches": 3,
+      "details_canon": [
+        {
+          "rec_id": "REC-004",
+          "category": "Two bishops mate",
+          "other_ids": [
+            "mate-kbbk"
+          ]
+        },
+        {
+          "rec_id": "REC-013",
+          "category": "Queen vs rook",
+          "other_ids": [
+            "queen-rook"
+          ]
+        },
+        {
+          "rec_id": "REC-037",
+          "category": "Winning rook endings",
+          "other_ids": [
+            "rook-lucena"
+          ]
+        }
+      ]
+    },
+    "draw_failures_3": {
+      "other_count": 3,
+      "other_bad_fens": 0,
+      "fen4_matches": 0,
+      "exact_key_matches": 0,
+      "canon_key_matches": 0,
+      "details_canon": []
+    },
+    "wac_20": {
+      "other_count": 20,
+      "other_bad_fens": 0,
+      "fen4_matches": 0,
+      "exact_key_matches": 0,
+      "canon_key_matches": 0,
+      "details_canon": []
+    },
+    "mate_2_3_50": {
+      "other_count": 50,
+      "other_bad_fens": 0,
+      "fen4_matches": 0,
+      "exact_key_matches": 0,
+      "canon_key_matches": 0,
+      "details_canon": []
+    },
+    "bench_endgame_63": {
+      "other_count": 63,
+      "other_bad_fens": 0,
+      "fen4_matches": 0,
+      "exact_key_matches": 0,
+      "canon_key_matches": 0,
+      "details_canon": []
+    },
+    "yardstick_41045": {
+      "other_count": 41045,
+      "other_bad_fens": 0,
+      "fen4_matches": 0,
+      "exact_key_matches": 0,
+      "canon_key_matches": 0,
+      "details_canon": []
+    },
+    "wdl_selfplay_100k": {
+      "other_count": 100000,
+      "other_bad_fens": 0,
+      "fen4_matches": 0,
+      "exact_key_matches": 0,
+      "canon_key_matches": 0,
+      "details_canon": []
+    },
+    "mates_registered_1070": {
+      "other_count": 1070,
+      "other_bad_fens": 0,
+      "fen4_matches": 0,
+      "exact_key_matches": 0,
+      "canon_key_matches": 0,
+      "details_canon": []
+    },
+    "simple_mates_20261218": {
+      "other_count": 100,
+      "other_bad_fens": 0,
+      "fen4_matches": 0,
+      "exact_key_matches": 0,
+      "canon_key_matches": 0,
+      "details_canon": []
+    },
+    "simple_mates_20261219": {
+      "other_count": 100,
+      "other_bad_fens": 0,
+      "fen4_matches": 0,
+      "exact_key_matches": 0,
+      "canon_key_matches": 0,
+      "details_canon": []
+    },
+    "mates_1001_1500": {
+      "other_count": 500,
+      "other_bad_fens": 0,
+      "fen4_matches": 0,
+      "exact_key_matches": 0,
+      "canon_key_matches": 0,
+      "details_canon": []
+    },
+    "mates_1501_3000": {
+      "other_count": 1500,
+      "other_bad_fens": 0,
+      "fen4_matches": 0,
+      "exact_key_matches": 0,
+      "canon_key_matches": 0,
+      "details_canon": []
+    },
+    "mates_new_clean_1499": {
+      "other_count": 1499,
+      "other_bad_fens": 0,
+      "fen4_matches": 0,
+      "exact_key_matches": 0,
+      "canon_key_matches": 0,
+      "details_canon": []
+    },
+    "parity_2000": {
+      "other_count": 2000,
+      "other_bad_fens": 0,
+      "fen4_matches": 1,
+      "exact_key_matches": 1,
+      "canon_key_matches": 1,
+      "details_canon": [
+        {
+          "rec_id": "REC-002",
+          "category": "Two bishops mate",
+          "other_ids": [
+            "par:910"
+          ]
+        }
+      ]
+    }
+  },
+  "category_counts": {
+    "Two bishops mate": 5,
+    "Bishop and knight mate": 5,
+    "Queen vs rook": 5,
+    "Bishop endings": 4,
+    "Knight endings": 4,
+    "Knight vs bishop": 4,
+    "Knight vs pawns": 4,
+    "Bishop vs pawns": 4,
+    "Winning rook endings": 5,
+    "Drawn rook endings": 5,
+    "Rook vs pawns": 5,
+    "Basic queen endings": 5,
+    "Defending queen endings": 5,
+    "Advanced queen endings": 5,
+    "Rook vs minor piece": 5,
+    "Rook vs two minor pieces": 5,
+    "Queen vs two rooks": 5,
+    "Basic imbalances": 5,
+    "Advanced imbalances": 4,
+    "Fundamental pawn endings": 5,
+    "Additional pawn endings": 5,
+    "Additional minor-piece endings": 5,
+    "Additional pawn endings \u2014 individually labelled": 10
+  },
+  "category_men_ranges": {
+    "Two bishops mate": [
+      4,
+      4
+    ],
+    "Bishop and knight mate": [
+      4,
+      4
+    ],
+    "Queen vs rook": [
+      4,
+      4
+    ],
+    "Bishop endings": [
+      7,
+      16
+    ],
+    "Knight endings": [
+      6,
+      11
+    ],
+    "Knight vs bishop": [
+      8,
+      16
+    ],
+    "Knight vs pawns": [
+      5,
+      14
+    ],
+    "Bishop vs pawns": [
+      4,
+      8
+    ],
+    "Winning rook endings": [
+      5,
+      16
+    ],
+    "Drawn rook endings": [
+      5,
+      12
+    ],
+    "Rook vs pawns": [
+      4,
+      5
+    ],
+    "Basic queen endings": [
+      3,
+      17
+    ],
+    "Defending queen endings": [
+      4,
+      7
+    ],
+    "Advanced queen endings": [
+      5,
+      14
+    ],
+    "Rook vs minor piece": [
+      4,
+      12
+    ],
+    "Rook vs two minor pieces": [
+      12,
+      18
+    ],
+    "Queen vs two rooks": [
+      12,
+      19
+    ],
+    "Basic imbalances": [
+      5,
+      22
+    ],
+    "Advanced imbalances": [
+      6,
+      17
+    ],
+    "Fundamental pawn endings": [
+      3,
+      3
+    ],
+    "Additional pawn endings": [
+      3,
+      14
+    ],
+    "Additional minor-piece endings": [
+      4,
+      9
+    ],
+    "Additional pawn endings \u2014 individually labelled": [
+      5,
+      16
+    ]
+  },
+  "category_intended_outcomes": {
+    "Two bishops mate": {
+      "Win": 5
+    },
+    "Bishop and knight mate": {
+      "Win": 5
+    },
+    "Queen vs rook": {
+      "Win": 5
+    },
+    "Bishop endings": {
+      "Win": 4
+    },
+    "Knight endings": {
+      "Win": 4
+    },
+    "Knight vs bishop": {
+      "Win": 4
+    },
+    "Knight vs pawns": {
+      "Win": 4
+    },
+    "Bishop vs pawns": {
+      "Win": 4
+    },
+    "Winning rook endings": {
+      "Win": 5
+    },
+    "Drawn rook endings": {
+      "Draw": 5
+    },
+    "Rook vs pawns": {
+      "Win": 5
+    },
+    "Basic queen endings": {
+      "Win": 5
+    },
+    "Defending queen endings": {
+      "Draw": 5
+    },
+    "Advanced queen endings": {
+      "Win": 5
+    },
+    "Rook vs minor piece": {
+      "Win": 5
+    },
+    "Rook vs two minor pieces": {
+      "Win": 5
+    },
+    "Queen vs two rooks": {
+      "Win": 5
+    },
+    "Basic imbalances": {
+      "Win": 5
+    },
+    "Advanced imbalances": {
+      "Win": 4
+    },
+    "Fundamental pawn endings": {
+      "Unverified": 5
+    },
+    "Additional pawn endings": {
+      "Unverified": 5
+    },
+    "Additional minor-piece endings": {
+      "Unverified": 5
+    },
+    "Additional pawn endings \u2014 individually labelled": {
+      "Unknown": 1,
+      "Draw": 5,
+      "Win": 4
+    }
+  }
+}

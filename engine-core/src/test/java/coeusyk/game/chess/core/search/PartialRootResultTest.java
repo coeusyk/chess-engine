@@ -14,7 +14,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Using the exact best move of a cut-off root pass (#356): when it is allowed and when it is not. */
+/**
+ * Using the exact best move of a cut-off root pass (#356): when it is allowed and when it is not. A bound of the cut pass
+ * is never used here or anywhere else. The one bound that may decide the move comes from an earlier, finished fail high
+ * pass (amendment of #356 on 2026-12-26 in dev-entries/misc.md, FailHighAnswerTest).
+ */
 class PartialRootResultTest {
 
     private static final int INF = 1_000_000;
@@ -136,7 +140,9 @@ class PartialRootResultTest {
             Board board = new Board(stable);
             board.setSearchMode(true);
             TimeManager clock = new TimeManager();
-            clock.configureClock(board.getActiveColor(), clockMs, clockMs, 0, 0);
+            // The increment keeps these limits at 50/100 ms or more. Without one a clock this small leaves a hard limit
+            // of a few milliseconds, and a stall of that length ends the search before any root move is scored.
+            clock.configureClock(board.getActiveColor(), clockMs, clockMs, 50, 50);
 
             SearchResult result = searcher.searchWithTimeManager(board, 30, clock);
 

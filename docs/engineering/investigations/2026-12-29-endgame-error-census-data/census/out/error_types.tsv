@@ -1,0 +1,4 @@
+type	errors	of_which_allowed_repetition
+win->draw	541	5
+win->loss	0	0
+draw->loss	667	0

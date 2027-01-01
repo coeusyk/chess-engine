@@ -1,0 +1,113 @@
+{
+  "match": "s512_base vs Empyrean I",
+  "pr_engine_dir": 571,
+  "pr_engine_dir_merge": "42b3a18536f5cf08a30029375838fdf32cf4fe91",
+  "reservation_utc": {
+    "requested": "2026-12-21T18:13:28Z",
+    "lock_start": "2026-12-21T18:13:28Z",
+    "lock_end": "2026-12-21T18:25:52Z",
+    "wall_seconds": 744
+  },
+  "artifacts_sha256": {
+    "match.pgn": "7bd5a11b0c8f4aeab201b40d8bd0ee14a929719978d7bc4b791f58ad09feab25",
+    "match.log": "c4da8007d85fdf042eb85c3735e380f542958fd414b4fa45105e2a073331e026",
+    "arguments.json": "f04ad916b3e5d9f324356670cf9b0c0d5889b58cea693ea1d9c75a007a93ff41",
+    "match.log.provenance.json": "c14fe2efeb5264e06f5d5e1cf918475ae58304bf02217c4c03903142e0745a44",
+    "adjudication_check.py": "b45bbc589706be93a786917e53e88877c36f3b01f930f9f01450b9a0f44a82d4"
+  },
+  "monitor_preflight": {
+    "utc": "2026-12-21T18:13:59Z",
+    "window_samples": 30,
+    "host_cpu_mean_pct": 12.042,
+    "host_cpu_max_pct": 15.971297,
+    "host_ram_free_min_mib": 16171.0,
+    "thresholds": {
+      "host_cpu_mean_pct_max": 15.0,
+      "host_ram_free_min_mib": 8192.0
+    },
+    "vm_mem_available_mib": 10827.4,
+    "vm_swap_used_kb": 279924,
+    "passed": true
+  },
+  "monitor_summary": {
+    "command": "pwsh.exe",
+    "started": true,
+    "started_utc": "2026-12-21T18:13:59Z",
+    "finished_utc": "2026-12-21T18:25:52Z",
+    "exit_code": 0,
+    "samples": 23,
+    "host_cpu_mean_pct": 53.049,
+    "host_cpu_max_pct": 67.033,
+    "host_ram_free_min_mib": 10727.0,
+    "vm_mem_available_min_mib": 10787.5,
+    "vm_swap_used_max_kb": 279924,
+    "pswpin_delta": 395,
+    "pswpout_delta": 0
+  },
+  "completion_validation": "COMPLETE_BOUNDARY: games=288 complete_pairs=144 abandoned=0 unterminated=5 orphan_openings=0 unexplained_orphans=0",
+  "faults": {
+    "crashes": 0,
+    "illegal_moves": 0,
+    "disconnects": 0,
+    "time_losses": 0
+  },
+  "nnue_inputs_unchanged_after_run": true,
+  "score_new_vs_old": {
+    "wins": 137,
+    "losses": 53,
+    "draws": 98,
+    "games": 288,
+    "score": 0.6458,
+    "draw_rate": 0.3403,
+    "new_as_white": "68-26-50 [0.646] 144",
+    "new_as_black": "69-27-48 [0.646] 144",
+    "white_vs_black": "95-95-98 [0.500] 288",
+    "complete_pairs": 144,
+    "orphan_games": 0,
+    "fen_gt_2": 0,
+    "var_ind_per_game": 0.144164,
+    "var_pair_mean": 0.078234,
+    "pair_variance_ratio": 1.0854,
+    "descriptive_elo": 104.4,
+    "pair_95_ci_elo": [
+      70.5,
+      140.2
+    ],
+    "pair_95_ci_score": [
+      0.6001,
+      0.6915
+    ],
+    "llr_cutechess": 3.69
+  },
+  "evaluator_check": {
+    "result": "PASS",
+    "own": {
+      "NEW": "nnue",
+      "OLD": "nnue"
+    },
+    "results": {
+      "NEW": {
+        "searches": 147,
+        "unverifiable": 0,
+        "nnue": 145,
+        "opponent": 2
+      },
+      "OLD": {
+        "searches": 146,
+        "unverifiable": 0,
+        "nnue": 144,
+        "opponent": 4
+      }
+    },
+    "utc": {
+      "start": "2026-12-21T18:26:36Z",
+      "end": "2026-12-21T18:27:51Z"
+    }
+  },
+  "adjudication_audit_utc": {
+    "start": "2026-12-21T18:26:07Z",
+    "end": "2026-12-21T18:26:25Z"
+  },
+  "verdict": "accepted",
+  "stopping_condition_triggered": "H1 accepted (LLR 3.691 >= 3.664 recorded, 3.691 >= 2.944 corrected); stopping condition 9 stops s0a match"
+}

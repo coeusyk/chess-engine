@@ -1,0 +1,29 @@
+{
+ "games": 288,
+ "adjudicated": 201,
+ "alpha": 0.025,
+ "bound": 3.664,
+ "bound_for_corrected": 2.944,
+ "wld_recorded": [
+  137,
+  53,
+  98
+ ],
+ "wld_corrected": [
+  137,
+  53,
+  98
+ ],
+ "llr_recorded": 3.691,
+ "llr_corrected": 3.691,
+ "by_winner_method_class": {
+  "NEW Stockfish confirmed": 123,
+  "NEW tablebase confirmed": 9,
+  "OLD Stockfish confirmed": 49,
+  "OLD tablebase confirmed": 4,
+  "draw Stockfish confirmed": 11,
+  "draw tablebase confirmed": 5
+ },
+ "verdict": "accepted",
+ "not_confirmed": []
+}

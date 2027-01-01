@@ -1,0 +1,8 @@
+=== parity_r3 s512_base (100 fens) ===
+parity_r3 H=512 scale=448: positions=100 exact=100 max_abs_diff=0
+=== parity_r3 s512_cap5 (100 fens) ===
+parity_r3 H=512 scale=453: positions=100 exact=100 max_abs_diff=0
+=== parity_r3 s_bce (100 fens) ===
+parity_r3 H=256 scale=440: positions=100 exact=100 max_abs_diff=0
+=== accumulators.sh s512_base (25 fens) ===
+searches 25 of 25  nodes 1597270  desync reports 0

@@ -1,0 +1,23 @@
+{
+ "name": "c1",
+ "ckpt": "/home/coeusyk/projects/vex-nnue-work/runs/candidate/vex1-40",
+ "lr": 1e-05,
+ "supers": 8,
+ "batches": 6104,
+ "seconds": 200,
+ "total_batches": 48832,
+ "total_presentations": 800063488,
+ "train_sha256": "c4f3daf0ed21edbe16885c007539d4192e33cca8de12990ed631125be3a5435b",
+ "raw_sha256": "fe3872b7e2d482d8d4e5cba10754a64dd09a6f2d586cb79fbe2276f58bfcf07d",
+ "quantised_sha256": "74bbe1b87eb6a280028ceb88a8e7df7e63ab60d18f5e8867773c219ee65e0937",
+ "mean_loss_by_superbatch": [
+  0.007174,
+  0.007168,
+  0.00717,
+  0.007174,
+  0.007165,
+  0.007172,
+  0.00717,
+  0.007168
+ ]
+}

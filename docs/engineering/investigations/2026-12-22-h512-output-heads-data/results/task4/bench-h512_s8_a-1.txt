@@ -1,0 +1,40 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+info string NNUE network loaded: h512_s8_a
+info string NNUE network sha256 31adc06fe061b11d2b9bf0575ef6d7973b760fd4d9af3f7d0e7c65548bf58585
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator NNUE (h512_s8_a) | instrumentation on
+   1/31  nodes=183932        depth=13
+   2/31  nodes=443060        depth=13
+   3/31  nodes=9903          depth=13
+   4/31  nodes=164005        depth=13
+   5/31  nodes=66016         depth=13
+   6/31  nodes=213899        depth=13
+   7/31  nodes=138288        depth=13
+   8/31  nodes=79626         depth=13
+   9/31  nodes=124544        depth=13
+  10/31  nodes=125720        depth=13
+  11/31  nodes=416000        depth=13
+  12/31  nodes=171965        depth=13
+  13/31  nodes=11000         depth=13
+  14/31  nodes=42254         depth=13
+  15/31  nodes=194676        depth=13
+  16/31  nodes=160833        depth=13
+  17/31  nodes=148953        depth=13
+  18/31  nodes=231449        depth=13
+  19/31  nodes=183838        depth=13
+  20/31  nodes=72717         depth=13
+  21/31  nodes=90904         depth=13
+  22/31  nodes=108365        depth=13
+  23/31  nodes=126439        depth=13
+  24/31  nodes=94108         depth=13
+  25/31  nodes=37546         depth=13
+  26/31  nodes=140513        depth=13
+  27/31  nodes=22127         depth=13
+  28/31  nodes=32160         depth=13
+  29/31  nodes=176090        depth=13
+  30/31  nodes=321572        depth=13
+  31/31  nodes=331821        depth=13
+
+Nodes searched: 4664323
+Time  : 16024 ms
+NPS   : 291083
+Eval time: 10.6% | Accumulator-update time: 16.0% | PV evals: 27740 | Cut evals: 12575507

@@ -1,0 +1,22 @@
+[
+  {
+    "name": "develop-722c336a",
+    "jar": "develop-722c336a.jar",
+    "jvmArgs": [],
+    "appArgs": []
+  },
+  {
+    "name": "mate-verify",
+    "jar": "mate-verify.jar",
+    "jvmArgs": [],
+    "appArgs": []
+  },
+  {
+    "name": "switch-off",
+    "jar": "mate-verify.jar",
+    "jvmArgs": [
+      "-Dvex.off=mate_verify"
+    ],
+    "appArgs": []
+  }
+]

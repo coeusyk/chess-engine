@@ -632,5 +632,179 @@ class FirstMoves(unittest.TestCase):
         self.assertIn(PIN, text)
 
 
+TWO_NNUE = {"Executable": "cutechess-cli", "Arguments": [
+    *vex("NEW", *COMMON, "EvalType=NNUE", "EvalFile=RUN\\cand.nnue", "StrictNnue=true"),
+    *vex("OLD", *COMMON, "EvalType=NNUE", "EvalFile=RUN\\base.nnue", "StrictNnue=true"),
+    "-each", "tc=5+0.05", "-games", "10000", "-repeat", "-concurrency", "6", "-srand", "2026122101"]}
+
+
+def digest_for_evalfile(block, options):
+    """A probe that reports PIN for cand.nnue and OTHER_PIN for base.nnue."""
+    evalfile = options.get("EvalFile")
+    if evalfile == "RUN\\cand.nnue":
+        return check.Probed(None, PIN)
+    if evalfile == "RUN\\base.nnue":
+        return check.Probed(None, OTHER_PIN)
+    return check.Probed("unexpected EvalFile", None)
+
+
+class TwoNetworks(unittest.TestCase):
+    def test_two_networks_are_pinned_per_side(self):
+        found = {}
+        errors = check.preflight(TWO_NNUE, None, probe=digest_for_evalfile,
+                                 network_sha256={"NEW": PIN, "OLD": OTHER_PIN}, found=found)
+        self.assertEqual(errors, [])
+        self.assertEqual(found["network_sha256"], {"NEW": PIN, "OLD": OTHER_PIN})
+        self.assertEqual(found["contrast_unavailable"], {})
+
+    def test_swapped_networks_are_refused(self):
+        def swapped(block, options):
+            evalfile = options.get("EvalFile")
+            if evalfile == "RUN\\cand.nnue":
+                return check.Probed(None, OTHER_PIN)
+            if evalfile == "RUN\\base.nnue":
+                return check.Probed(None, PIN)
+            return check.Probed("unexpected EvalFile", None)
+        errors = check.preflight(TWO_NNUE, None, probe=swapped,
+                                 network_sha256={"NEW": PIN, "OLD": OTHER_PIN})
+        own_errors = [e for e in errors if "nnue replay:" in e]
+        self.assertEqual(len(own_errors), 2, errors)
+        for err in own_errors:
+            self.assertIn(PIN, err)
+            self.assertIn(OTHER_PIN, err)
+
+    def test_two_networks_need_two_pins(self):
+        errors = check.preflight(TWO_NNUE, None, probe=digest_for_evalfile, network_sha256=PIN)
+        self.assertTrue(errors)
+        self.assertTrue(any("SIDE=HEX" in e for e in errors), errors)
+
+    def test_same_network_on_both_sides_is_refused(self):
+        errors = check.preflight(TWO_NNUE, None, probe=no_probe,
+                                 network_sha256={"NEW": PIN, "OLD": PIN})
+        self.assertTrue(errors)
+        self.assertTrue(any("same" in e.lower() or "equal" in e.lower() for e in errors), errors)
+
+    def test_opponent_network_is_the_contrast(self):
+        probed = []
+
+        def record(block, options):
+            probed.append((block["name"], options["EvalFile"]))
+            return digest_for_evalfile(block, options)
+        self.assertEqual(check.preflight(TWO_NNUE, None, probe=record,
+                                         network_sha256={"NEW": PIN, "OLD": OTHER_PIN}), [])
+        self.assertEqual(sorted(probed), [("NEW", "RUN\\base.nnue"), ("NEW", "RUN\\cand.nnue"),
+                                          ("OLD", "RUN\\base.nnue"), ("OLD", "RUN\\cand.nnue")])
+        own = {"NEW": "nnue", "OLD": "nnue"}
+        passing = {"NEW": {"searches": 100, "nnue": 90, "opponent": 20},
+                   "OLD": {"searches": 100, "nnue": 95, "opponent": 5}}
+        self.assertTrue(check.passes(passing, own))
+        for bad_new in ({"searches": 100, "nnue": 95, "opponent": 60},
+                        {"searches": 100, "nnue": 95, "opponent": 21},
+                        {"searches": 100, "nnue": 89, "opponent": 0},
+                        {"searches": 0, "nnue": 0, "opponent": 0},
+                        {"searches": 100, "nnue": 95, "opponent": 60, "contrast_unavailable": "ignored"}):
+            self.assertFalse(check.passes({"NEW": bad_new, "OLD": passing["OLD"]}, own), bad_new)
+
+    def test_two_nnue_edge_refusals(self):
+        self.assertTrue(any("--network" in e for e in check.preflight(
+            TWO_NNUE, "extra.nnue", probe=digest_for_evalfile, network_sha256={"NEW": PIN, "OLD": OTHER_PIN})))
+        self.assertTrue(any("not an NNUE side" in e for e in check.preflight(
+            TWO_NNUE, None, probe=digest_for_evalfile, network_sha256={"NEW": PIN, "OLD": OTHER_PIN, "BOGUS": PIN})))
+        self.assertTrue(any("SIDE=HEX" in e for e in check.preflight(
+            TWO_NNUE, None, probe=digest_for_evalfile, network_sha256={"NEW": PIN})))
+        self.assertTrue(any("64 hexadecimal" in e for e in check.preflight(
+            TWO_NNUE, None, probe=digest_for_evalfile, network_sha256={"NEW": "bad", "OLD": OTHER_PIN})))
+        no_file = {"Arguments": [*vex("NEW", *COMMON, "EvalType=NNUE", "StrictNnue=true"),
+                                 *vex("OLD", *COMMON, "EvalType=NNUE", "StrictNnue=true")]}
+        errs = check.preflight(no_file, None, probe=no_probe, network_sha256=PIN)
+        self.assertFalse(any("same EvalFile" in e for e in errs), errs)
+        self.assertEqual(sum("require an explicit EvalFile" in e for e in errs), 2, errs)
+        same_file = {"Arguments": [*vex("NEW", *COMMON, "EvalType=NNUE", "EvalFile=RUN\\same.nnue", "StrictNnue=true"),
+                                   *vex("OLD", *COMMON, "EvalType=NNUE", "EvalFile=RUN\\same.nnue", "StrictNnue=true")]}
+        same_errs = check.preflight(same_file, None, probe=no_probe, network_sha256=PIN)
+        self.assertEqual(sum("same EvalFile" in e for e in same_errs), 1, same_errs)
+
+    def test_opponent_arm_must_start_and_match_its_pin(self):
+        def opp_exits(block, options):
+            if options["EvalFile"] == "RUN\\base.nnue" and block["name"] == "NEW":
+                return check.Probed("the engine exited with code 2 without answering readyok", None, True)
+            return digest_for_evalfile(block, options)
+        found = {}
+        errors = check.preflight(TWO_NNUE, None, probe=opp_exits,
+                                 network_sha256={"NEW": PIN, "OLD": OTHER_PIN}, found=found)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("opponent", errors[0])
+        self.assertEqual(found["contrast_unavailable"], {})
+
+        wrong = "aaaaaaaaaaaaaaaa" * 4
+
+        def opp_wrong_hash(block, options):
+            if options["EvalFile"] == "RUN\\base.nnue" and block["name"] == "NEW":
+                return check.Probed(None, wrong)
+            return digest_for_evalfile(block, options)
+        errors = check.preflight(TWO_NNUE, None, probe=opp_wrong_hash,
+                                 network_sha256={"NEW": PIN, "OLD": OTHER_PIN})
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("opponent", errors[0])
+        self.assertIn(wrong, errors[0])
+        self.assertIn(OTHER_PIN, errors[0])
+
+    def test_cli_accepts_per_side_pins_and_replays_opponent_contrast(self):
+        fake = '''
+import sys
+evalfile = ""
+for line in sys.stdin:
+    words = line.split()
+    if not words:
+        continue
+    if words[0] == "uci":
+        print("uciok", flush=True)
+    elif words[:4] == ["setoption", "name", "EvalFile", "value"]:
+        evalfile = words[4]
+        digest = "0123456789abcdef" * 4 if evalfile.endswith("cand.nnue") else "fedcba9876543210" * 4
+        print(f"info string NNUE network sha256 {digest}", flush=True)
+    elif words[0] == "isready":
+        print("readyok", flush=True)
+    elif words[0] == "go":
+        score = 42 if evalfile.endswith("cand.nnue") else -17
+        print(f"info depth {words[2]} score cp {score}", flush=True)
+        print("bestmove e2e4", flush=True)
+    elif words[0] == "quit":
+        break
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "engine.py"
+            script.write_text(fake, encoding="utf-8")
+            cand = str(Path(tmp) / "cand.nnue")
+            base = str(Path(tmp) / "base.nnue")
+            def side(name, path):
+                return ["-engine", f"name={name}", f"cmd={sys.executable}", f"arg={script}", f"dir={tmp}",
+                        "proto=uci", "option.Hash=16", "option.Threads=1", "option.EvalType=NNUE",
+                        f"option.EvalFile={path}", "option.StrictNnue=true"]
+            manifest = Path(tmp) / "args.json"
+            manifest.write_text(json.dumps({"Arguments": [*side("NEW", cand), *side("OLD", base)]}), encoding="utf-8")
+            pgn = Path(tmp) / "m.pgn"
+            pgn.write_text(game("NEW", "OLD", "1. e4 {+0.42/3 0.1s} e5", INITIAL)
+                           + game("OLD", "NEW", "1. e4 {-0.17/3 0.1s} e5", INITIAL), encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = check.main(["--manifest", str(manifest), "--pgn", str(pgn),
+                                   "--network-sha256", f"NEW={PIN}", "--network-sha256", f"OLD={OTHER_PIN}"])
+            self.assertEqual(code, 0, out.getvalue())
+            report = json.loads(out.getvalue()[out.getvalue().index("{"):out.getvalue().rindex("}") + 1])
+            self.assertEqual(report["results"]["NEW"], {"searches": 1, "unverifiable": 0, "nnue": 1, "opponent": 0})
+            self.assertEqual(report["results"]["OLD"], {"searches": 1, "unverifiable": 0, "nnue": 1, "opponent": 0})
+            out2 = io.StringIO()
+            with contextlib.redirect_stdout(out2):
+                code2 = check.main(["--manifest", str(manifest), "--pgn", str(pgn), "--preflight-only",
+                                    "--network-sha256", f"NEW={PIN}", "--network-sha256", f"OLD={PIN}"])
+            self.assertEqual(code2, 2)
+            out3 = io.StringIO()
+            with contextlib.redirect_stdout(out3):
+                code3 = check.main(["--manifest", str(manifest), "--pgn", str(pgn), "--preflight-only",
+                                    "--network-sha256", f"NEW={PIN}", "--network-sha256", OTHER_PIN])
+            self.assertEqual(code3, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

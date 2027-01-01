@@ -1,0 +1,26 @@
+{
+  "positions": 6224,
+  "baseline": "s512_base.nnue",
+  "baseline_kept": 6205,
+  "baseline_kpk": "425/425",
+  "candidates": {
+    "s_screlu_ob8": {
+      "kept": 6211,
+      "delta_vs_baseline": 6,
+      "discordant_baseline_only_b": 2,
+      "discordant_candidate_only_c": 8,
+      "won_b": 2,
+      "won_c": 6,
+      "draw_b": 0,
+      "draw_c": 2,
+      "mcnemar_onesided_p": 0.9892578125,
+      "kpk_kept": "425/425",
+      "kpk_lost": [],
+      "gates": {
+        "endgame_results_kept_pass": true,
+        "kpk_pass": true
+      },
+      "all_endgame_gates_pass": true
+    }
+  }
+}

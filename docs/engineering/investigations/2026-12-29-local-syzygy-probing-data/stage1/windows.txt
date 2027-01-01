@@ -1,0 +1,45 @@
+start 2026-12-29T12:40:10.5302089+05:30
+      Classical, without tables: 280 of 1010 answers keep the result, median 7.0 ms at depth 6
+      Classical, with tables: 1010 of 1010 answers keep the result, median 6.2 ms at depth 6
+ok    Classical: every answer with tables keeps the exact result
+ok    Classical: roots with more pieces or castling rights search the same nodes with and without the option
+      memory in MiB (resident, private): without tables (448, 619), with tables (465, 620)
+ok    Classical: searchmoves with a losing move alone is obeyed (a1a5)
+ok    Classical: go mate 2 finds the mate with tables open (f6g6, depth 3 nodes 131 score mate 2)
+ok    Classical: go movetime 100 answers after 75 ms
+ok    Classical: a won ending does not repeat a third time (e1e2)
+ok    Classical: both engines quit
+      Empyrean I, without tables: 828 of 1010 answers keep the result, median 6.3 ms at depth 6
+      Empyrean I, with tables: 1010 of 1010 answers keep the result, median 6.0 ms at depth 6
+ok    Empyrean I: every answer with tables keeps the exact result
+ok    Empyrean I: roots with more pieces or castling rights search the same nodes with and without the option
+      memory in MiB (resident, private): without tables (482, 649), with tables (493, 646)
+ok    Empyrean I: searchmoves with a losing move alone is obeyed (a1a5)
+ok    Empyrean I: go mate 2 finds the mate with tables open (f6g6, depth 3 nodes 131 score mate 2)
+ok    Empyrean I: go movetime 100 answers after 75 ms
+ok    Empyrean I: a won ending does not repeat a third time (e1e2)
+ok    Empyrean I: both engines quit
+ok    two folders joined by ';', with spaces: ['info string Syzygy tables found: 3 WDL, 3 DTZ, up to 3 pieces']
+ok    it searches with them
+ok    a folder that does not exist: ['info string no Syzygy tables found']
+ok    a folder without tables: ['info string no Syzygy tables found']
+ok    <empty>: []
+ok    damaged files: ['info string Syzygy tables found: 2 WDL, 0 DTZ, up to 3 pieces']
+      an open table folder can be deleted here
+ok    the engine still answers after that
+ok    it closes the tables, answers and quits
+      start to uciok: median 174 ms over 20 starts; setoption SyzygyPath to readyok: median 11.6 ms, most 12.0 (40 files)
+0 checks failed
+check exit 0
+WARNING: Using incubator modules: jdk.incubator.vector
+open: 6.2 ms, 20 WDL and 20 DTZ files
+round 1: 1013 of 1013 roots ranked, 14.1 moves each; first root 9.78 ms, median 79 us, 99 percent 1679 us, most 9.78 ms, 13.21 us a move
+round 2: 1013 of 1013 roots ranked, 14.1 moves each; first root 0.03 ms, median 60 us, 99 percent 625 us, most 1.17 ms, 7.86 us a move
+round 3: 1013 of 1013 roots ranked, 14.1 moves each; first root 0.02 ms, median 41 us, 99 percent 474 us, most 1.50 ms, 5.71 us a move
+round 4: 1013 of 1013 roots ranked, 14.1 moves each; first root 0.02 ms, median 41 us, 99 percent 462 us, most 0.62 ms, 5.40 us a move
+round 5: 1013 of 1013 roots ranked, 14.1 moves each; first root 0.02 ms, median 40 us, 99 percent 459 us, most 0.98 ms, 5.49 us a move
+cost exit 0
+Classical: 28 positions, depth 13, nodes 4,001,686, answers the same True, median seconds without 6.97 and with tables 6.87, median paired ratio 0.985, range 0.979 to 0.987
+Empyrean I: 28 positions, depth 13, nodes 3,960,249, answers the same True, median seconds without 6.08 and with tables 6.14, median paired ratio 1.009, range 1.002 to 1.016
+ordinary exit 0
+end 2026-12-29T12:44:26.3387694+05:30

@@ -1,0 +1,2 @@
+positions checked 6711 over 62 material signatures, inconsistencies 0
+per 5-man signature: {"KBBvKB": 124, "KBBvKN": 5, "KBBvKR": 95, "KBNvKB": 300, "KBNvKN": 300, "KBNvKQ": 8, "KBNvKR": 300, "KNNvKB": 101, "KNNvKN": 300, "KNNvKP": 19, "KNNvKR": 41, "KPPvKQ": 13, "KQBvKB": 17, "KQBvKN": 9, "KQBvKQ": 300, "KQBvKR": 4, "KQNvKQ": 300, "KQPvKP": 2, "KQPvKQ": 300, "KQQvKQ": 47, "KQRvKQ": 8, "KQRvKR": 259, "KRBvKR": 300, "KRNvKR": 300, "KRPvKP": 6, "KRPvKR": 300, "KRRvKR": 51}

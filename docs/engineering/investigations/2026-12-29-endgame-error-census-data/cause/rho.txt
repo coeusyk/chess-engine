@@ -1,0 +1,21 @@
+class	n	median_dtz	rho_classical	rho_empyrean	(rho of static score from the winner with -|DTZ|; positive = rewards progress)
+KBBvK	2000	24	+0.705	+0.705
+KBNvK	2000	52	+0.650	+0.650
+KBNvKN	2000	1	-0.187	-0.105
+KBPvK	2000	1	+0.126	+0.194
+KBPvKP	2000	1	+nan	+nan
+KNNvKP	2000	42	+0.451	+0.104
+KPPvK	2000	1	+0.086	+0.148
+KPvK	2000	1	+0.172	+0.172
+KPvKP	2000	1	+0.155	+0.131
+KQPvK	2000	1	+0.035	-0.016
+KQPvKQ	2000	1	-0.009	-0.087
+KQvK	2000	11	+0.454	+0.454
+KQvKP	2000	3	+0.331	+0.071
+KQvKR	2000	3	+0.253	+0.088
+KRBvKR	2000	1	+0.077	+0.001
+KRNvKR	2000	1	+0.052	-0.005
+KRPvKR	2000	1	+0.043	-0.011
+KRvKB	2000	1	+0.199	+0.029
+KRvKN	2000	1	+0.054	-0.050
+KRvKP	2000	3	+0.208	+0.048

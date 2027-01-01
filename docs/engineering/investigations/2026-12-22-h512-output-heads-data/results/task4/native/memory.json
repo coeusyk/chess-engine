@@ -1,0 +1,124 @@
+{
+  "jar_sha256": "4d7e7a8dc9e3b5d9a26b5c7e84a66f735edeab9e217847ece4c78c54aee61dda",
+  "hash_mb": 16,
+  "depth": 13,
+  "runs": 3,
+  "summary": {
+    "s512_base": {
+      "sha256": "177ec9ae48d26f47f094231d115a75deb4d93420ea5b5376abf186acc0ca0f07",
+      "peak_working_set_mib_median": 264.64,
+      "peak_working_set_mib_min": 255.63,
+      "peak_working_set_mib_max": 267.53,
+      "private_mib_median": 656.57,
+      "private_mib_min": 653.95,
+      "private_mib_max": 665.88,
+      "peak_private_mib_median": 674.95,
+      "ms_median": 930.0
+    },
+    "h512_s8_a": {
+      "sha256": "31adc06fe061b11d2b9bf0575ef6d7973b760fd4d9af3f7d0e7c65548bf58585",
+      "peak_working_set_mib_median": 259.11,
+      "peak_working_set_mib_min": 252.05,
+      "peak_working_set_mib_max": 265.83,
+      "private_mib_median": 662.55,
+      "private_mib_min": 657.19,
+      "private_mib_max": 666.8,
+      "peak_private_mib_median": 668.29,
+      "ms_median": 956.0
+    },
+    "h512_s1_a": {
+      "sha256": "83dbf3fda65c49bf0c43905e08431b14b7ddd0cdc3f10a1ea91dd4dc4e959db3",
+      "peak_working_set_mib_median": 268.08,
+      "peak_working_set_mib_min": 251.95,
+      "peak_working_set_mib_max": 272.24,
+      "private_mib_median": 661.49,
+      "private_mib_min": 654.25,
+      "private_mib_max": 671.46,
+      "peak_private_mib_median": 675.93,
+      "ms_median": 897.0
+    }
+  },
+  "records": [
+    {
+      "round": 1,
+      "network": "s512_base",
+      "ms": 902,
+      "peak_working_set_mib": 267.53,
+      "working_set_mib": 253.34,
+      "private_mib": 656.57,
+      "peak_private_mib": 674.95
+    },
+    {
+      "round": 1,
+      "network": "h512_s8_a",
+      "ms": 1014,
+      "peak_working_set_mib": 265.83,
+      "working_set_mib": 259.45,
+      "private_mib": 657.19,
+      "peak_private_mib": 664.1
+    },
+    {
+      "round": 1,
+      "network": "h512_s1_a",
+      "ms": 897,
+      "peak_working_set_mib": 272.24,
+      "working_set_mib": 260.17,
+      "private_mib": 661.49,
+      "peak_private_mib": 675.93
+    },
+    {
+      "round": 2,
+      "network": "h512_s1_a",
+      "ms": 885,
+      "peak_working_set_mib": 251.95,
+      "working_set_mib": 238.05,
+      "private_mib": 654.25,
+      "peak_private_mib": 670.14
+    },
+    {
+      "round": 2,
+      "network": "h512_s8_a",
+      "ms": 956,
+      "peak_working_set_mib": 259.11,
+      "working_set_mib": 255.38,
+      "private_mib": 662.55,
+      "peak_private_mib": 668.29
+    },
+    {
+      "round": 2,
+      "network": "s512_base",
+      "ms": 930,
+      "peak_working_set_mib": 255.63,
+      "working_set_mib": 241.28,
+      "private_mib": 653.95,
+      "peak_private_mib": 668.84
+    },
+    {
+      "round": 3,
+      "network": "s512_base",
+      "ms": 1035,
+      "peak_working_set_mib": 264.64,
+      "working_set_mib": 259.04,
+      "private_mib": 665.88,
+      "peak_private_mib": 675.26
+    },
+    {
+      "round": 3,
+      "network": "h512_s8_a",
+      "ms": 944,
+      "peak_working_set_mib": 252.05,
+      "working_set_mib": 245.92,
+      "private_mib": 666.8,
+      "peak_private_mib": 673.19
+    },
+    {
+      "round": 3,
+      "network": "h512_s1_a",
+      "ms": 1001,
+      "peak_working_set_mib": 268.08,
+      "working_set_mib": 261.81,
+      "private_mib": 671.46,
+      "peak_private_mib": 679.37
+    }
+  ]
+}

@@ -1,0 +1,858 @@
+g2-ply200	classical	50	c4d4:-518	f2f6:-353	h6h7:-26
+g2-ply200	nnue	-153	c4b4:-137	f2e1:-420	h6h7:-196
+g131-ply200	classical	102	f5d5:105	f5f8:82
+g131-ply200	nnue	30	f2g2:16	f5f8:19
+g309-ply250	classical	201	b6b8:35
+g309-ply250	nnue	150	b6b7:150	b6b8:73	b6f6:-99996
+g415-ply250	classical	0	a4a8:-137	f3e3:0
+g415-ply250	nnue	0	a4a8:-14	f3e2:0
+g474-ply200	classical	280	c4d4:283	h7f7:275	h7h8:269
+g474-ply200	nnue	113	c4b3:102	h7h8:102
+g543-ply200	classical	-109	b3b7:-119	b3b8:-116
+g543-ply200	nnue	-100	b3b6:-93	b3b8:-86
+g614-ply310	classical	-267	a8b8:-1696	a8c8:-267
+g614-ply310	nnue	-131	a8b8:-1347	a8c8:-146
+g706-ply310	classical	-197	a2a4:-255	a2a8:-248	h2g2:-203
+g706-ply310	nnue	-106	a2a8:-212	a2b2:-119	a2d2:-143
+g828-ply310	classical	3	b2a2:-9	b2c3:6	g5f6:-11
+g828-ply310	nnue	55	b2b3:55	b2c3:34	g5f6:0
+g889-ply200	classical	-281	d3c4:-293	d3d4:-280
+g889-ply200	nnue	-116	d3d4:-111
+g964-ply200	classical	-183	g4f3:-180	g4f4:-283	g4h4:-259
+g964-ply200	nnue	-46	g4f3:-60	g4h3:-79	g4h4:-317
+g1023-ply250	classical	-258	c4e6:-689	e3d4:-252
+g1023-ply250	nnue	-101	c4e6:-689	e3d4:-100
+g1105-ply250	classical	260	f5e4:256	f5e5:255
+g1105-ply250	nnue	328	f5e4:328	f5e5:333
+g1200-ply250	classical	69	b2b3:56	c2d4:-255
+g1200-ply250	nnue	-50	b2b3:-64	b2c1:-65	c2a3:-49
+g1317-ply200	classical	-138	e2b2:-955	e2e4:-220	g1f2:-201
+g1317-ply200	nnue	-222	e2e4:-440	g1g2:-212
+g1420-ply250	classical	301	d3e4:297	f2f3:179	g5g6:287
+g1420-ply250	nnue	267	d3e2:313	f2g2:248	g5g6:143
+g1541-ply200	classical	-241	b8a8:-316	h2g3:-241
+g1541-ply200	nnue	-228	b8a8:-243	b8c8:-233	h8e5:-249
+g1597-ply310	classical	21	d2d3:3	h2h7:19
+g1597-ply310	nnue	0	d2d3:0	h2h7:0
+g1680-ply200	classical	-11	a7b6:-21	a7b7:-3
+g1680-ply200	nnue	-13	a7b7:-14	h2d2:-43
+g1784-ply250	classical	97	e7e8:81	g3g4:103	h3g2:68
+g1784-ply250	nnue	69	e7e5:69	e7e8:77	e7g7:-726
+g1887-ply250	classical	-265	d3d4:-272	d3d8:-263
+g1887-ply250	nnue	-277	d3d4:-299	d3d8:-333	d3f5:-299
+g1965-ply310	classical	-367	f3a8:-370	h3g2:-377
+g1965-ply310	nnue	-55	f3a8:-40	f3c6:-52	f3h1:-48
+g37-ply200	classical	192	c4a4:188	c4c8:106	e2d3:0
+g37-ply200	nnue	303	c4c8:49	e2f3:69
+g148-ply200	classical	0	d2c3:-70	d6d7:-145
+g148-ply200	nnue	-82	d2c3:-82	d6d5:-111	d6d7:-278
+g309-ply310	classical	206	g7b7:191	g7f7:189	g7g8:-506
+g309-ply310	nnue	132	g7d7:125	g7g2:-682	g7g8:-681
+g418-ply200	classical	-148	c5c4:-170	c5d5:-148	f4f5:-161
+g418-ply200	nnue	-88	c5d5:-120
+g474-ply250	classical	0	c6c5:0	d7d6:0	d7e6:0
+g474-ply250	nnue	0	d7c7:0	d7d6:0	d7e6:0
+g543-ply250	classical	-104	b5b8:-112	g2f2:-107	g2f3:-103
+g543-ply250	nnue	-89	b5b6:-88	b5b8:-88	g2h3:-87
+g625-ply200	classical	227	a5b6:0	b7b8:0	b7c6:0
+g625-ply200	nnue	311	b7b8:0	b7c6:0	f5e4:0
+g710-ply200	classical	72	a5a6:-69	d2e1:35	d2e3:68
+g710-ply200	nnue	-38	a5a6:-116	d2e2:-45
+g831-ply200	classical	-175	e3e4:-240	f3e4:-162	g2g3:-182
+g831-ply200	nnue	-31	e3e4:-264	f3c6:-39	f3e2:-25
+g889-ply250	classical	-404	a6b8:-400	a7a8:-662
+g889-ply250	nnue	-178	a6b8:-179	a7a8:-662
+g967-ply200	classical	13	d5d8:-101	h4h5:-89
+g967-ply200	nnue	-27	d5d1:-96	d5d8:-92	h2g3:-29
+g1023-ply310	classical	-309	e4d3:-302
+g1023-ply310	nnue	-119	c3b2:-130	e4d3:-105
+g1105-ply310	classical	259	a7a2:254	a7a8:262
+g1105-ply310	nnue	342	a7a8:339	a7f7:-653
+g1200-ply310	classical	-275	f3e5:-269	f5f6:-274
+g1200-ply310	nnue	-147	f3d4:-695	f5f6:-165	f5g4:-161
+g1324-ply200	classical	-301	b2a3:-306	b2b1:-320	b2c3:-366
+g1324-ply200	nnue	-377	b2a3:-361	b2b1:-358	b2c3:-496
+g1420-ply310	classical	93	a6a7:-101	e4a8:-59	e4b1:50
+g1420-ply310	nnue	75	a6a7:-141	e4d3:0	e4f5:70
+g1541-ply250	classical	-242	g2g3:-249	g2g4:-242
+g1541-ply250	nnue	-101	g2g3:-134	h2g3:-101
+g1598-ply200	classical	0	g6e7:0	g6h4:0
+g1598-ply200	nnue	0	g6e7:0	g6f8:0	g6h4:0
+g1683-ply200	classical	-30	d6a6:-29	d6b8:-99992	d6f6:-1075
+g1683-ply200	nnue	-405	d6b8:-99992	h1h2:-487
+g1784-ply310	classical	109	a5a8:96	g2f3:79	g4g5:103
+g1784-ply310	nnue	34	a5a8:31	a5f5:31	g2g3:17
+g1887-ply310	classical	-267	g6e8:-275
+g1887-ply310	nnue	-245	g6e8:-219	g6g7:-220
+g1986-ply200	classical	-240	g2f3:-261	g4g5:-242
+g1986-ply200	nnue	-111	g2f3:-109	g2h3:-111	g4g5:-141
+g120-ply310	classical	0	e2a6:0	h3g2:0	h3h2:0
+g120-ply310	nnue	0	e2a6:0	h3h2:0
+g232-ply200	classical	288	d5d4:275	e7e8:283
+g232-ply200	nnue	144	e7a7:152	e7d7:148	e7e8:138
+g354-ply200	classical	-327	b8a7:-336	b8c7:-324	d2e2:-338
+g354-ply200	nnue	-209	b8a7:-235	b8d6:-216	d2e2:-229
+g456-ply200	classical	-90	f4f5:-202	h4g5:-77	h4h3:-68
+g456-ply200	nnue	-283	f4f5:-893	h4g4:-317	h4h3:-197
+g508-ply250	classical	-19	a4c6:-431	f5e5:-45
+g508-ply250	nnue	-58	a4d1:-585	a4d7:-76	f5e5:-76
+g582-ply200	classical	237	a2b3:230	e6e8:237
+g582-ply200	nnue	91	e6e3:94	e6e8:99	e6g6:101
+g686-ply250	classical	-8	f3d2:-29	f3d4:-33
+g686-ply250	nnue	0	f2e1:0	f3d4:0
+g746-ply250	classical	0	b4c5:0	b5b6:-375	g7g8:0
+g746-ply250	nnue	0	b4c3:0	b4c5:0	g7g8:-43
+g863-ply200	classical	148	g7f7:136	g7g8:130	g7h7:132
+g863-ply200	nnue	76	g7b7:-818	g7g1:67	g7g8:69
+g945-ply200	classical	-245	f1e2:-332	f1g2:-757	f3f2:-213
+g945-ply200	nnue	-196	f1e2:-166	f3f2:-188
+g1003-ply200	classical	0	d4f5:0	f6f7:0
+g1003-ply200	nnue	0	d4e2:-19	f6f7:-29
+g1062-ply200	classical	179	c3a4:0	e3e4:0	e3f3:99
+g1062-ply200	nnue	110	c3a2:65	c3a4:73	e3f4:147
+g1131-ply200	classical	90	d1d2:76	d1g1:84	g4h4:68
+g1131-ply200	nnue	77	d1d7:55	d1h1:68	g4h4:68
+g1231-ply200	classical	0	f3e4:0	f3f2:0	g2f4:0
+g1231-ply200	nnue	0	f3e2:0	f3f2:0
+g1372-ply200	classical	-404	c3c4:-403	g1d1:-1067	g1e1:-405
+g1372-ply200	nnue	-67	c3c4:-63	c3d2:-77	c3d3:-71
+g1486-ply200	classical	406	d1b1:397	d1d8:391	g5g6:402
+g1486-ply200	nnue	249	d1d6:237	g5g6:224
+g1566-ply310	classical	-245	c2e4:-245	c2f5:-242	d4d5:-244
+g1566-ply310	nnue	-94	c2d1:-96	c2h7:-98	d4d5:-108
+g1645-ply200	classical	-321	c1b2:-347	c1c2:-335
+g1645-ply200	nnue	-224	c1b1:-388	c1c2:-227
+g1738-ply250	classical	0	c1c7:0	c1g5:0	f2f3:-143
+g1738-ply250	nnue	102	c1d1:78	c1f1:83	f2f3:-129
+g1851-ply200	classical	0	d7d8q:0	e8f8:-38
+g1851-ply200	nnue	0	d5a8:-78	d5c6:-20	e8f8:-137
+g1915-ply250	classical	115	b5a5:113	b5b6:114	b5b8:110
+g1915-ply250	nnue	69	b5b8:59	b5g5:80
+g121-ply200	classical	340	d3b3:-114	d3d5:279	d3d8:240
+g121-ply200	nnue	186	d3a3:-468	d3d8:155	g2g3:181
+g272-ply200	classical	-153	b4d6:-140	b4f8:-151
+g272-ply200	nnue	-242	b4e7:-239	b4f8:-272
+g354-ply250	classical	-327	d2c2:-600	g3b8:-1700	g3f2:-322
+g354-ply250	nnue	-160	g3b8:-1460
+g459-ply200	classical	64	b6b8:72	b6c6:72
+g459-ply200	nnue	45	b6b5:34	b6b8:43	b6d6:40
+g508-ply310	classical	0	h3h2:0
+g508-ply310	nnue	0	h3h2:0
+g582-ply250	classical	244	a2b2:238	a2b3:241	g2c2:237
+g582-ply250	nnue	100	a2b2:90	g2g6:95
+g696-ply200	classical	-109	d4b5:-122	d4c6:-75
+g696-ply200	nnue	-153	d4b5:-182	f4g4:-186
+g750-ply200	classical	102	d6e5:63	g1d4:97
+g750-ply200	nnue	144	d6e5:121	g1e3:163	g1f2:152
+g863-ply250	classical	0	f8a8:0
+g863-ply250	nnue	0	f8a8:0	f8c8:0	f8g8:0
+g945-ply250	classical	-273	h3f5:-292	h6f7:-99992	h6g4:-635
+g945-ply250	nnue	-124	h6f7:-692
+g1004-ply200	classical	-199	e2d3:-201	e2e1:-235
+g1004-ply200	nnue	-55	e2e1:-64
+g1066-ply200	classical	9	d3c4:0	d3e4:2	h8a8:6
+g1066-ply200	nnue	0	h8a8:-1	h8h7:0
+g1131-ply250	classical	88	g3f3:82	g3h3:74
+g1131-ply250	nnue	72	g3f3:76	g3h2:-191	g3h3:70
+g1286-ply200	classical	0	a6a5:0	a6a8:0	e2e3:0
+g1286-ply200	nnue	0	a6a7:0	a6a8:-18	f3e5:0
+g1374-ply200	classical	284	e7e8:265	e7f7:261	e7g7:264
+g1374-ply200	nnue	134	c6c7:148	c6d7:147	e7e8:129
+g1493-ply200	classical	117	c4c5:123	c4c8:114
+g1493-ply200	nnue	87	c4c7:91	c4c8:92
+g1570-ply200	classical	-13	d4b5:-287	e3e4:-15
+g1570-ply200	nnue	-36	d4b5:-543	d4f3:-114	d4f5:-1216
+g1645-ply250	classical	-336	e4a8:-1204	e4h7:-330
+g1645-ply250	nnue	-224	e4a8:-646	e4h7:-230
+g1738-ply310	classical	2	a2a8:-1415	h2g1:0
+g1738-ply310	nnue	78	a2a8:-1826	a2b2:60
+g1856-ply200	classical	0	c6c7:0	c6d7:0	e6g6:-669
+g1856-ply200	nnue	45	c6b5:31	c6c7:0
+g1915-ply310	classical	-20	b3b8:-146	g2g3:-18
+g1915-ply310	nnue	0	b3b8:-49	g2g3:0
+g121-ply250	classical	346	b8a7:221	b8g3:235	g2g3:340
+g121-ply250	nnue	196	b2e2:171	b8a7:193
+g272-ply250	classical	-141	b4c5:-136	d6b8:-157	d6f4:-149
+g272-ply250	nnue	-233	b4c3:-228	d6b8:-239	d6c7:-229
+g354-ply310	classical	-322	d2d3:-322	f2g3:-317
+g354-ply310	nnue	-187	d2d3:-166	d2e1:-199
+g459-ply250	classical	0	d6d8:0	d6g6:0
+g459-ply250	nnue	11	d6d8:0	d6g6:0
+g513-ply200	classical	143	e4d3:136	e4d5:134	g8h8:142
+g513-ply200	nnue	-27	e4c6:-18	g8h7:-42	g8h8:-17
+g585-ply200	classical	61	d1g4:78	d5e5:24
+g585-ply200	nnue	62	d1f3:46	d5e5:46
+g696-ply250	classical	-141	d1c1:-173	e1c2:-153
+g696-ply250	nnue	-91	d1c1:-117	e1c2:-89
+g750-ply250	classical	11	a7a8:0	d4e5:11
+g750-ply250	nnue	141	a7a8:91	d4f6:122
+g864-ply200	classical	-70	e3f5:-262	e4e5:-237	g1g3:-684
+g864-ply200	nnue	-71	e3f5:-95	e4e5:-80
+g945-ply310	classical	0	f4e5:0	f4f5:0
+g945-ply310	nnue	-35	f4e3:-34	f4f5:-47
+g1010-ply200	classical	-315	g2g1:-309	g2h1:-290
+g1010-ply200	nnue	-158	g2f1:-171	g2g1:-171
+g1076-ply200	classical	-137	f2f3:-133	f2g3:-140
+g1076-ply200	nnue	-126	f2f3:-121	f2g3:-113
+g1131-ply310	classical	0	f4e3:0	f4f5:-1226
+g1131-ply310	nnue	0	f4f5:-1260	f4g3:0
+g1291-ply200	classical	-359	b7a8:-365	b7d5:-363
+g1291-ply200	nnue	-260	b7a8:-257	b7c6:-252
+g1375-ply200	classical	-125	d8c7:-141	e3f2:-136
+g1375-ply200	nnue	26	d8c7:0	d8f6:-779	e3f2:51
+g1500-ply200	classical	76	b4b5:0	e4c4:95	f2e3:50
+g1500-ply200	nnue	109	b4b5:49	e4e6:98	f2e3:79
+g1570-ply250	classical	-17	b3a5:-43	b3c1:-35	b3d4:-59
+g1570-ply250	nnue	-20	b3a5:-50	b3c1:-85	b3d4:-160
+g1645-ply310	classical	-322	h5e8:-316	h5f7:-322
+g1645-ply310	nnue	-35	h5e8:-60
+g1744-ply200	classical	109	e1e2:63	h6h8:-99998
+g1744-ply200	nnue	85	e1e2:17	h6h7:78	h6h8:-99998
+g1875-ply200	classical	-107	g6e8:-482	g6h5:-99
+g1875-ply200	nnue	-96	c3c2:-116	c3d3:-99	g6e8:-1169
+g1916-ply200	classical	-143	e4e8:-316	g3f2:-133	h4g5:-155
+g1916-ply200	nnue	-54	e4e7:-120	e4e8:-537	h4g5:-41
+g121-ply310	classical	397	d2e3:406	d5d8:-258
+g121-ply310	nnue	80	d5d8:-85	d5f5:68	d5g5:73
+g272-ply310	classical	-154	e1d2:-157	e7c5:-226	e7d8:-174
+g272-ply310	nnue	-70	e7d6:-109	e7d8:-77
+g360-ply200	classical	137	a2c4:83	f5d6:80
+g360-ply200	nnue	159	a2c4:135	f5d6:134	f5e3:158
+g465-ply200	classical	8	e1a1:-650	e1c1:0	h5h6:0
+g465-ply200	nnue	42	h5g5:53	h5h6:50
+g514-ply200	classical	353	e5e3:0	g6e7:-286
+g514-ply200	nnue	66	e5e3:0	g6e7:-100
+g595-ply200	classical	463	c6b6:371	d6c5:453
+g595-ply200	nnue	132	c6b6:94	d6c5:127	g4c4:-100
+g698-ply200	classical	0	b5c4:0	b5e8:0	e4f5:-243
+g698-ply200	nnue	23	b5c6:12	b5d7:35	b5e8:0
+g769-ply200	classical	-36	d2h6:-428	h1d5:-51
+g769-ply200	nnue	-43	d2c1:-40	d2c3:-40	d2h6:-585
+g864-ply250	classical	-365	e4e5:-371
+g864-ply250	nnue	-86	c3c5:-90	e4e5:-85
+g956-ply200	classical	138	f4e3:152	f4f3:127
+g956-ply200	nnue	121	f4e3:107	f4f3:113	f4g3:-36
+g1010-ply250	classical	-278	g1g2:-278
+g1010-ply250	nnue	-123	g1g2:-153	g1h1:-171
+g1076-ply250	classical	-97	c4f7:-492	g3f2:-96	g3f3:-123
+g1076-ply250	nnue	-58	c4f7:-1085	g3f2:-68	g3f3:-75
+g1134-ply200	classical	34	d2d5:28	g3g4:-219
+g1134-ply200	nnue	23	d2b2:22	d2d3:25	g3g4:-252
+g1291-ply250	classical	-362	b7a8:-361	b7d5:-357	b7e4:-366
+g1291-ply250	nnue	-246	b7a8:-257	b7c6:-257
+g1383-ply200	classical	161	f5c8:92	g5g6:152
+g1383-ply200	nnue	212	a4a5:210	f5c8:130
+g1500-ply250	classical	48	b4b5:13	g3f2:54
+g1500-ply250	nnue	70	b4b5:43	g3f2:75
+g1578-ply200	classical	-44	b6b7:-55	d1d2:-461	d1e2:-1373
+g1578-ply200	nnue	-104	b6b7:-140	d1d2:-461	d1f1:-126
+g1662-ply200	classical	11	d6d7:0	f1c4:2	f1d3:11
+g1662-ply200	nnue	18	d6d5:5	d6d7:56
+g1753-ply200	classical	0	a7a8:-373	c6e4:-95	e5e6:-143
+g1753-ply200	nnue	0	a7a8:-210
+g1875-ply250	classical	-99	f7e8:-79	f7h5:-105
+g1875-ply250	nnue	-91	f7e8:-95	f7g6:-110
+g1916-ply250	classical	-173	a4a3:-178	a4a8:-1869
+g1916-ply250	nnue	-127	a4a3:-84	a4a8:-1873	a4e4:-99990
+g126-ply200	classical	267	c1d2:272	e7e8:243	f5f6:261
+g126-ply200	nnue	158	c1f4:182	e7e8:115
+g290-ply200	classical	346	c8b7:61	c8h3:346
+g290-ply200	nnue	354	c8b7:192	c8h3:354
+g360-ply250	classical	299	a2a1:289	f2e4:308	h1e4:296
+g360-ply250	nnue	74	a2a1:65	f2d1:55	f2d3:46
+g466-ply200	classical	-183	a5d8:-195	g3h2:-201	h3h4:-191
+g466-ply200	nnue	-146	a5d2:-178	a5d8:-209	g3f3:-446
+g534-ply200	classical	0	b3c3:-230	d1d8:-105
+g534-ply200	nnue	0	b3a2:-416	b3c3:-426	d1d8:-21
+g602-ply200	classical	375	g5e6:-302	g7g8:0	g7h7:367
+g602-ply200	nnue	89	e4a4:67	g7g8:0	g7h7:92
+g702-ply200	classical	-55	c1d2:-55	h5h8:-784
+g702-ply200	nnue	-24	c1d1:-31	h5h4:0	h5h8:-1237
+g780-ply200	classical	105	b3e3:109	h4h5:-32
+g780-ply200	nnue	114	b3c3:130	g3h3:115	h4h5:-21
+g864-ply310	classical	0	d6d7:-1045	g4c4:0
+g864-ply310	nnue	0	d6d7:-1045	g4c4:0
+g956-ply250	classical	132	c1c7:133	e4e5:114
+g956-ply250	nnue	125	c1d1:126	e4e5:77
+g1017-ply200	classical	25	f5g6:-244
+g1017-ply200	nnue	64	d3b1:82	f5g6:-106
+g1076-ply310	classical	-101	e2d3:-102	f3g2:-103	h4h5:-116
+g1076-ply310	nnue	-77	e2d1:-89	e2d3:-75	h4h5:-147
+g1142-ply200	classical	0	e2e3:-11	g2h2:-696
+g1142-ply200	nnue	0	e2d2:0	e2e3:0
+g1291-ply310	classical	-352	a8b7:-369	a8f3:-362
+g1291-ply310	nnue	-59	a8b7:-49	a8c6:-49
+g1383-ply250	classical	373	f5f7:364	g6e8:3
+g1383-ply250	nnue	192	g6e8:0	h6g5:202	h6g7:184
+g1500-ply310	classical	99	c5c8:0	f2f3:114	f2g3:104
+g1500-ply310	nnue	40	c5a5:32	c5c8:37	f2g3:30
+g1578-ply250	classical	-139	b8c8:-1200	g2d2:-130	g2d5:-185
+g1578-ply250	nnue	-132	b8c8:-1200	g2d2:-142	g2g4:-1187
+g1670-ply200	classical	9	b8a7:0	b8e5:-416
+g1670-ply200	nnue	0	b8a7:-48	b8f4:-67	g5f4:-7
+g1754-ply200	classical	-90	f3e2:-93	f3f2:-94
+g1754-ply200	nnue	-63	f3e2:-67	f3f2:-61
+g1878-ply200	classical	110	a6a7:107	a6a8:109
+g1878-ply200	nnue	41	a6a1:40	a6a8:11
+g1916-ply310	classical	-158	g2a2:-1150	g2d2:-1150	g2g8:-227
+g1916-ply310	nnue	-24	g2g8:-242
+g126-ply250	classical	252	c5e3:230	c5f8:230	c5g1:230
+g126-ply250	nnue	141	c4d3:127	c5d6:127	c5f8:84
+g290-ply250	classical	0	b3b4:0	b3c3:0
+g290-ply250	nnue	0	b3b4:0
+g383-ply200	classical	-231	b7a8:-1258	b7c8:-232	e4e5:-265
+g383-ply200	nnue	-178	b7a8:-1124	b7c8:-165	e4e5:-247
+g466-ply250	classical	-188	d2c3:-216	d2e3:-559	d2h6:-216
+g466-ply250	nnue	-122	d2g5:-116	d2h6:-141
+g536-ply200	classical	194	a8b8:186	g5g6:202
+g536-ply200	nnue	123	a8b8:90	a8f8:99
+g602-ply250	classical	376	e5b5:-268	e5e8:370
+g602-ply250	nnue	72	e5e1:-167	e5e6:49	e5e8:42
+g704-ply200	classical	-208	f7f8:-206
+g704-ply200	nnue	-129	f7a7:-256	f7f5:-200	f7f8:-132
+g780-ply250	classical	98	h3g3:0	h4h5:-15
+g780-ply250	nnue	107	d3f3:0	h3g3:0	h4h5:-17
+g866-ply200	classical	84	d2c3:91	h7f8:-138
+g866-ply200	nnue	76	h7f6:172	h7f8:-644
+g959-ply200	classical	-151	e8c6:-194	e8d7:-188	g2g3:-170
+g959-ply200	nnue	-139	e8d7:-175	g2f3:-154	g2g3:-151
+g1018-ply200	classical	-126	d3d2:-147	h2f1:-127	h3h4:-169
+g1018-ply200	nnue	-96	d3d2:-99	h2f1:-81	h3h4:-277
+g1078-ply200	classical	-401	e4e8:-1773	g4h5:-416	h4e7:-414
+g1078-ply200	nnue	-223	e4e8:-1029	g4g5:-229	g4h5:-205
+g1164-ply200	classical	230	b8a8:-1002	e2e3:219
+g1164-ply200	nnue	71	b8a8:-1659	e2f2:39
+g1294-ply200	classical	-148	a6a5:-85	a6a8:-137	a6h6:-156
+g1294-ply200	nnue	-102	a6a3:-102	a6a8:-105	a6e6:-120
+g1393-ply200	classical	192	b4b5:0	c1b3:193
+g1393-ply200	nnue	131	b4b5:0	c1b3:131
+g1520-ply200	classical	-398	b6b7:-99990	c5a5:-402	c5e5:-1084
+g1520-ply200	nnue	-118	b6a5:-1147	b6b7:-99990	b6c7:-1136
+g1578-ply310	classical	-186	b7b6:-1210	d4d3:-2479	d4e4:-211
+g1578-ply310	nnue	-142	b7b6:-1210	d4b2:-1252
+g1674-ply200	classical	157	e7c7:158	e7d7:154	e7e8:162
+g1674-ply200	nnue	50	e7e3:30	e7e4:49	e7e8:30
+g1763-ply200	classical	96	b5a7:-276	b5c3:116	e3d5:99
+g1763-ply200	nnue	135	b5a7:-467	b5c3:122
+g1878-ply250	classical	64	e1d2:12	e1e2:58
+g1878-ply250	nnue	3	e1e2:3	e1f2:3
+g1923-ply200	classical	0	a8b7:-12	f4f5:-18	g8h7:-17
+g1923-ply200	nnue	20	a8b7:22	a8c6:33	f4f5:0
+g126-ply310	classical	263	c3g7:278	f4f5:0
+g126-ply310	nnue	204	c3e5:202	f4f5:0
+g294-ply200	classical	110	g6g7:-555	h4e4:131	h4h6:66
+g294-ply200	nnue	113	g6g5:99	g6g7:-347	h4g4:86
+g383-ply250	classical	-274	d3e3:-319
+g383-ply250	nnue	-231	d3e3:-204
+g466-ply310	classical	-222	g1a7:-222	g1c5:-284	h1g2:-229
+g466-ply310	nnue	0	g1a7:-31	h1h2:-73
+g536-ply250	classical	200	b8a8:0	b8b5:200	g5g6:7
+g536-ply250	nnue	128	b8a8:0	b8b6:94
+g607-ply200	classical	203	a8b8:-636	g4g5:195
+g607-ply200	nnue	129	a8b8:-747	a8g8:-718	g4g5:93
+g704-ply250	classical	-213	a8b8:-224	a8f8:-219	g1f1:-99998
+g704-ply250	nnue	-151	a8b8:-166	g1h2:-136
+g782-ply200	classical	0	c5a5:0	c5c7:0	c5c8:0
+g782-ply200	nnue	155	c5c8:156	h2g1:129
+g866-ply250	classical	45	c4b6:45	g7g8q:42
+g866-ply250	nnue	249	c4b6:353	g7g8q:180
+g959-ply250	classical	-166	e8b5:-165	e8d7:-179
+g959-ply250	nnue	-116	e8b5:-110	e8d7:-116
+g1018-ply250	classical	-177	e2f2:-184	g2e1:-168
+g1018-ply250	nnue	-71	e2f2:-57	g2e1:-88
+g1098-ply200	classical	0	b5b8:-789	g2f2:-2
+g1098-ply200	nnue	41	b5b3:37	b5b8:-789	g2h1:-11
+g1164-ply250	classical	315	g1c5:260	g1g4:292	h5h6:-432
+g1164-ply250	nnue	53	g1a1:36	g1c5:31	h5h6:-1096
+g1294-ply250	classical	-139	f2e1:-168	f2g2:-140
+g1294-ply250	nnue	-105	f2g2:-105
+g1414-ply250	classical	-15	d3b3:-753	d3d8:-18	d3g3:-22
+g1414-ply250	nnue	38	d3d8:0	d3h3:15
+g1526-ply200	classical	-267	a7b8:-307	a7c5:-300	a7e3:-331
+g1526-ply200	nnue	-398	a7b6:-401	a7b8:-420	f1g1:-406
+g1593-ply200	classical	-74	a8a7:-84	a8b8:-221
+g1593-ply200	nnue	-137	a8a7:-133	a8b8:-371	f3f2:-142
+g1674-ply250	classical	149	d5a5:133	d5d8:135
+g1674-ply250	nnue	47	d5a5:41	d5d8:40
+g1766-ply200	classical	0	d2d7:0	f4e5:-97	g3g4:-116
+g1766-ply200	nnue	0	d2d5:-8	d2h2:-8	f4e5:-189
+g1881-ply200	classical	266	a5b6:266	d6d7:-71
+g1881-ply200	nnue	247	a5b6:256	d6d7:31
+g1953-ply200	classical	143	d4c3:-467	e5d5:-24	f3d5:151
+g1953-ply200	nnue	249	e5d5:-23	f3d5:249
+g130-ply200	classical	-218	c1d2:-206	f6d8:-216
+g130-ply200	nnue	-174	c1d2:-200	f6c3:-99992	f6d8:-190
+g294-ply250	classical	380	e5g5:0
+g294-ply250	nnue	64	e5g5:0	f3g5:58	g3h4:68
+g383-ply310	classical	-92	b8c7:0	b8c8:-90
+g383-ply310	nnue	0	b8c8:0
+g472-ply200	classical	-121	e2f2:-133	g7g5:-185	g7g8:-130
+g472-ply200	nnue	-239	g7g8:-199
+g540-ply200	classical	137	f3d5:82	g6g7:66
+g540-ply200	nnue	44	g6g7:46	g6h5:41	g6h6:46
+g607-ply250	classical	261	a4a7:242	g5g6:20
+g607-ply250	nnue	97	a4a5:103	a4b4:102	g5g6:-20
+g704-ply310	classical	-216	b1b2:-207	h2h3:-292
+g704-ply310	nnue	-107	b1a1:-104	b1b2:-70	h2h3:-221
+g817-ply200	classical	-398	d4e4:-1091	e2d3:-397
+g817-ply200	nnue	-88	d4e4:-1091	e2d3:-104
+g883-ply200	classical	-108	g8a8:-100	g8h8:-100
+g883-ply200	nnue	-123	g8a8:-125	g8h8:-103
+g959-ply310	classical	-193	e6c8:-167	e6f7:-198	e6g8:-201
+g959-ply310	nnue	-105	e6c8:-105	e6d7:-105	e6g4:-92
+g1018-ply310	classical	0	e5d5:0	e5e4:0	e5e6:0
+g1018-ply310	nnue	0	e5e6:0
+g1100-ply200	classical	-366	d4d3:-367	d4e3:-374	d4e5:-366
+g1100-ply200	nnue	-117	d4d3:-118
+g1187-ply200	classical	-25	f3g4:-291	g5a5:-37	g5g8:-699
+g1187-ply200	nnue	10	f3g4:-431	g5c5:35	g5g8:-1045
+g1316-ply200	classical	-157	h7e4:-153	h7g8:-192
+g1316-ply200	nnue	-121	b5e5:-1192	b5f5:-159	h7g8:-189
+g1417-ply200	classical	161	a6a8:146	a6c6:157	e2e3:157
+g1417-ply200	nnue	48	a6a7:49	a6a8:41	a6b6:47
+g1526-ply250	classical	-350	c7b8:-334
+g1526-ply250	nnue	-310	c7b8:-335	c7d6:-274
+g1593-ply250	classical	-54	a8a7:-42	a8b8:-772	a8f8:-756
+g1593-ply250	nnue	-53	a8b8:-1469	d4d5:-49
+g1678-ply200	classical	-378	e1f2:-385	f4b8:-393	f4h2:-99990
+g1678-ply200	nnue	-291	f4b8:-304	f4d6:-299	f4e4:-293
+g1780-ply200	classical	-380	g8a8:-99994	g8f8:-1849	g8h8:-372
+g1780-ply200	nnue	-149	g8a8:-99994	g8h8:-148
+g1881-ply250	classical	87	b4c5:89	b6a7:36
+g1881-ply250	nnue	275	b4c5:262	b6a7:212
+g1958-ply200	classical	-93	c6c7:-86	c6d7:-86
+g1958-ply200	nnue	-169	c6c7:-229
+g130-ply250	classical	-221	h6d2:-220	h6f8:-99988
+g130-ply250	nnue	-183	h6e3:-848	h6f8:-99988	h6g5:-191
+g294-ply310	classical	9	a5a8:8	g5f6:9
+g294-ply310	nnue	0	a5a8:0	a5d5:0
+g398-ply200	classical	237	b7b8:115	c7b6:168	h6h7:49
+g398-ply200	nnue	376	b7b8:16	d6f6:208	h6h7:28
+g472-ply250	classical	-136	b8a8:-892	b8b6:-140	b8h8:-301
+g472-ply250	nnue	-223	b8a8:-1792	b8b6:-223	b8h8:-548
+g540-ply250	classical	137	b4b5:128
+g540-ply250	nnue	29	b4b5:0	c4b3:40
+g614-ply200	classical	-270	e7b4:-279	e7d8:-99990
+g614-ply200	nnue	-339	e7d8:-1932	e7e8:-397
+g706-ply200	classical	-254	g1h2:-449	g8a8:-267
+g706-ply200	nnue	-128	g8a8:-148	g8b8:-148	g8d8:-148
+g828-ply200	classical	6	f3e2:0	f3g4:-236	g5f6:-24
+g828-ply200	nnue	66	b3c3:48	g5f6:0
+g883-ply250	classical	-124	c5c7:-119	c5c8:-832
+g883-ply250	nnue	-124	c5c7:-124	c5c8:-1579	g2g1:-146
+g963-ply200	classical	-106	g5g6:-285	h4g4:-250
+g963-ply200	nnue	-128	g5g6:-243	h3f5:-802	h3g2:-130
+g1019-ply200	classical	0	a6e6:-684	e2d1:-9	e2d3:-4
+g1019-ply200	nnue	13	a6e6:-684	e2d2:19
+g1100-ply250	classical	0	d5d6:-345	f2d2:-330	f2f3:0
+g1100-ply250	nnue	0	d5d6:-33	d5e5:-105
+g1193-ply200	classical	157	b6a6:68	h3f5:147
+g1193-ply200	nnue	170	b6a6:148	h3g2:153
+g1316-ply250	classical	92	g8d5:10	g8f7:24
+g1316-ply250	nnue	-38	g8f7:-40	g8h7:-30
+g1417-ply250	classical	150	a7a8:149	a7e7:0	d3c4:137
+g1417-ply250	nnue	50	a7a6:45	a7a8:40
+g1526-ply310	classical	-185	e7c5:-215	e7d8:-709	g1f1:-196
+g1526-ply310	nnue	-291	e7d8:-783	e7f8:-313	g1f1:-292
+g1597-ply200	classical	143	c7c8:98	g2f3:135
+g1597-ply200	nnue	51	c7c8:46	c7e7:57
+g1678-ply250	classical	0	b2c1:-99996	d6b8:0	d6g6:-99990
+g1678-ply250	nnue	0	d6b8:0	d6g6:-1665	d6h6:0
+g1782-ply200	classical	5	h6h5:0	h6h8:0
+g1782-ply200	nnue	7	e2d3:13	e2f1:2	h6h8:0
+g1881-ply310	classical	0	d5c5:-71	d5e5:0
+g1881-ply310	nnue	125	d5c5:105	d5e5:0
+g1965-ply200	classical	-370	c6a8:-364	c6b5:-502	c6d5:-364
+g1965-ply200	nnue	-303	c6a8:-255	c6b7:-257
+g130-ply310	classical	-199	c1b2:-195	h6f8:-314
+g130-ply310	nnue	-216	c1b2:-204	h6f8:-390
+g309-ply200	classical	98	c1c7:-627	c1g1:48	g4h4:0
+g309-ply200	nnue	106	f3f4:84	g4h4:0
+g415-ply200	classical	-117	f8a8:-941	f8b8:-124	f8g8:-115
+g415-ply200	nnue	-52	f2g3:-52	f8a8:-1711	f8g8:-52
+g472-ply310	classical	55	e4e5:-1780	f1h1:188
+g472-ply310	nnue	0	e4e5:-1779	f1h1:0
+g540-ply310	classical	128	b4b5:128	g5g6:136
+g540-ply310	nnue	46	g4h3:11	g5g6:36	g5h5:17
+g614-ply250	classical	-267	f7e8:-99988	f7f3:-278
+g614-ply250	nnue	-291	f7e6:-289	f7e8:-99988
+g706-ply250	classical	-175	g1g2:-234	h2b2:-175	h2h8:-224
+g706-ply250	nnue	-109	h2a2:-94	h2h8:-226
+g828-ply250	classical	-8	b3c3:0	g5f6:-4	g5h6:-442
+g828-ply250	nnue	55	b3c3:55	g5f6:0	h4h5:-48
+g883-ply310	classical	0	f2e3:-2	f5f8:-76
+g883-ply310	nnue	0	f2e3:-12	f5f8:-187
+g963-ply250	classical	-76	f5c8:-274	g5g6:-705
+g963-ply250	nnue	-127	f5c8:-122	f5g4:-133	h4g4:-110
+g1023-ply200	classical	-145	e2e3:-143
+g1023-ply200	nnue	-63	e2e3:-55
+g1105-ply200	classical	283	d8a8:251	d8c8:253	d8f8:-373
+g1105-ply200	nnue	362	d8a8:366	d8c8:361	d8f8:-1186
+g1200-ply200	classical	56	e3c4:-284	g2g3:0
+g1200-ply200	nnue	11	e3c4:-116	g2g1:-100	g2g3:-83
+g1316-ply310	classical	114	b1b2:92	b1c1:96	f5c8:94
+g1316-ply310	nnue	-30	b1a2:-51	b1c1:-46	f5c8:-50
+g1420-ply200	classical	296	c6a8:302	c6e4:291
+g1420-ply200	nnue	286	c6a8:293	c6d5:281	g5g6:50
+g1537-ply200	classical	-360	d5a8:-351	h4h5:-494
+g1537-ply200	nnue	-328	d5a8:-321	h3g4:-331
+g1597-ply250	classical	79	b1b2:-700	f3f4:11
+g1597-ply250	nnue	27	b1d1:29	b1e1:21	f3f4:1
+g1679-ply200	classical	108	a7a6:105	a7a8:108	a7b8:101
+g1679-ply200	nnue	120	a7a8:120	a7b8:89
+g1784-ply200	classical	106	a3a6:75	a3a8:82	g3g4:102
+g1784-ply200	nnue	73	a3a2:74	a3a5:77	a3a8:76
+g1887-ply200	classical	-230	c8a8:-260	c8d7:-229
+g1887-ply200	nnue	-244	c8a8:-323	c8c4:-260	g1h2:-407
+g1965-ply250	classical	-350	b7a8:-358	b7d5:-360
+g1965-ply250	nnue	-294	b7a8:-303	b7c6:-303	b7c8:-668
+g62-ply200	classical	411	a6a7:381	a6a8:-276	g4f5:409
+g62-ply200	nnue	97	a6a5:96	a6a8:-64	a6g6:83
+g152-ply200	classical	84	d4e3:75	h5h6:62
+g152-ply200	nnue	66	c1b2:54	d4f6:25	h5h6:-8
+g318-ply200	classical	-167	f2f3:-340	f2f4:-680
+g318-ply200	nnue	-232	f2a2:-257	f2f4:-680	g2f1:-99990
+g418-ply250	classical	-191	d5c4:-191	d5d6:0
+g418-ply250	nnue	0	d5d6:0
+g475-ply200	classical	-182	b2b3:-227	b2c2:-181	h5h6:-282
+g475-ply200	nnue	-285	b2b7:-302	h5g6:-375	h5h6:-443
+g543-ply310	classical	-96	f8a8:-100	f8g8:-73
+g543-ply310	nnue	-44	f8a8:-50	f8f6:-1443	f8g8:-28
+g630-ply200	classical	-385	c5c6:-403	d5d7:-410	d5e5:-404
+g630-ply200	nnue	-166	c5c6:-203	d5d8:-208
+g710-ply250	classical	-14	f6f7:-30	f6g5:-34	f6g6:0
+g710-ply250	nnue	-18	f6f7:-61	f6g5:-98
+g831-ply250	classical	-190	e3e4:-197	f3d1:-176
+g831-ply250	nnue	-34	e3e4:-202	f3e2:-22	f3e4:-1292
+g892-ply200	classical	272	e8f7:275	e8f8:274	h1h5:272
+g892-ply200	nnue	139	e8f8:104	h1g1:103	h1h5:124
+g970-ply200	classical	153	b2c3:145	c4d4:152	d5d6:157
+g970-ply200	nnue	172	b2d4:198	c4c5:157	d5d6:0
+g1035-ply200	classical	294	h5h6:292	h8h7:209
+g1035-ply200	nnue	87	c6c8:75	h5h6:72	h8h7:31
+g1107-ply200	classical	0	b8a8:0	b8b7:0
+g1107-ply200	nnue	0	b8a8:0	b8b7:0
+g1203-ply200	classical	65	c5c8:67	h2h3:72
+g1203-ply200	nnue	76	c5c2:57	c5c8:63	c5f8:44
+g1324-ply250	classical	-141	f6d4:-146	f6d8:-670
+g1324-ply250	nnue	-121	f6d4:-127	f6d8:-707
+g1425-ply200	classical	208	a3c5:142	a3f8:114	d2c3:181
+g1425-ply200	nnue	165	a3f8:183	d2c3:160	d2e2:158
+g1541-ply310	classical	-227	b4b5:-286	b4c3:-260	g3g4:-227
+g1541-ply310	nnue	-205	b4a4:-240	b4b5:-229	g3g4:-239
+g1604-ply200	classical	114	d8a8:113	d8c8:116
+g1604-ply200	nnue	92	d8a8:92	d8d7:92
+g1703-ply200	classical	132	a7a6:128	a7a8:132
+g1703-ply200	nnue	39	a7a1:49	a7a6:39	a7a8:52
+g1802-ply200	classical	-386	g8d8:-686	g8f8:-782	g8g7:-462
+g1802-ply200	nnue	-231	g4f6:-688	g8d8:-321
+g1890-ply200	classical	-180	d2d1:-1812	f1f2:-182
+g1890-ply200	nnue	-64	d2d1:-1393	f1f2:-64	f1g2:-60
+g1986-ply250	classical	-262	g2f3:-262	g2g3:-272
+g1986-ply250	nnue	-111	g2g3:-113
+g62-ply250	classical	368	a4a6:368	h7h8:354
+g62-ply250	nnue	90	a4a6:90	g4h6:92	h7h8:80
+g152-ply250	classical	195	f6d8:167	h5h6:195
+g152-ply250	nnue	-32	f6d8:0
+g318-ply250	classical	7	d1e1:0	d1e2:6	h6d6:-695
+g318-ply250	nnue	0	d1e1:0	h6d6:-695
+g419-ply200	classical	-186	b7b8:-302	b7c7:-230
+g419-ply200	nnue	-185	b6a7:-167	b7b8:-323	b7c7:-167
+g475-ply250	classical	-81	b3e3:-81	f6g6:-117
+g475-ply250	nnue	-104	b3c2:-179	b3g3:-526	f6g6:-212
+g547-ply200	classical	-21	c5c4:-21	c5c8:-276
+g547-ply200	nnue	0	c5c4:0	c5c8:-18	c5h5:-1032
+g656-ply200	classical	-236	a6b5:-245	a6c8:-236
+g656-ply200	nnue	-167	a6b5:-175	a6c8:-175
+g714-ply200	classical	147	e6b6:141	e6e8:-593	g4g5:-656
+g714-ply200	nnue	85	e6a6:81	e6e3:59	e6e8:-734
+g843-ply200	classical	295	b6a7:295	b7a8:77
+g843-ply200	nnue	170	b6a7:174	b7a8:-79
+g896-ply200	classical	-263	b3a3:-247	h8d4:-269	h8g7:-273
+g896-ply200	nnue	-105	b3b4:-109	h8g7:-118
+g970-ply250	classical	168	c4c5:162
+g970-ply250	nnue	172	c4b4:172	c4c5:187
+g1035-ply250	classical	237	a6g6:0	h7h8:0
+g1035-ply250	nnue	107	a6c6:91	h7h8:0
+g1109-ply200	classical	-29	a2a5:-1816	a2f2:-179	h5h6:-236
+g1109-ply200	nnue	-13	a2f2:-450	h5h6:-472
+g1203-ply250	classical	241	a7a8:188	a7c7:187
+g1203-ply250	nnue	5	a7a2:0	a7a6:0	a7a8:4
+g1339-ply200	classical	104	g6e6:107	g6g8:94
+g1339-ply200	nnue	58	g6g2:52	g6g8:47
+g1431-ply200	classical	0	d3c2:0	d3e3:0
+g1431-ply200	nnue	0	d3e2:0	d3e3:0
+g1546-ply200	classical	106	c3d4:0	e5e6:-5	h4e1:106
+g1546-ply200	nnue	42	c3b4:29	c3d3:26	e5e6:-12
+g1614-ply200	classical	4	e2e5:3	e2e8:-676
+g1614-ply200	nnue	0	e2d2:-4	e2e8:-676
+g1703-ply250	classical	0	a4a5:0	a4a6:-10	g5g6:2
+g1703-ply250	nnue	0	a4a7:0	g5g6:0
+g1820-ply200	classical	200	d4c4:204	h8g7:107
+g1820-ply200	nnue	182	d4c4:162	d4e4:70	h8g7:113
+g1890-ply250	classical	-210	b4b3:-225	b4b8:-210
+g1890-ply250	nnue	-13	b4a4:-29	b4b3:-22	b4b8:-24
+g1991-ply200	classical	10	d8a8:-87	d8d5:27
+g1991-ply200	nnue	61	d8a8:-15	d8d5:57	h4h5:0
+g87-ply200	classical	-8	a3c5:-30	a3d6:-407	a3f8:-39
+g87-ply200	nnue	-34	a3f8:-41	e1d1:-455
+g152-ply310	classical	181	h5h6:176
+g152-ply310	nnue	0	b2f6:-24	h5h6:-132
+g327-ply200	classical	-62	c4b4:-62	c8b7:-103
+g327-ply200	nnue	-32	c8b7:-50
+g438-ply200	classical	-100	h2g4:-437	h3g3:-87
+g438-ply200	nnue	-37	h3g3:-42
+g475-ply310	classical	0	h8a8:-1523	h8d4:-95	h8f6:-92
+g475-ply310	nnue	0	h8a8:-1489	h8b2:0	h8h7:-23
+g567-ply200	classical	-512	f5f4:-1293	f5f7:-507	f5f8:-1198
+g567-ply200	nnue	-308	f5f3:-280	f5f8:-525
+g656-ply250	classical	-245	b5a6:-251	b5e8:-329
+g656-ply250	nnue	-175	b5e8:-201	g2f3:-166	g2h3:-166
+g714-ply250	classical	116	g5g8:118	g5h5:116
+g714-ply250	nnue	57	g5e5:71	g5f5:54	g5g8:62
+g844-ply200	classical	-80	b8a8:-84	b8b6:-80
+g844-ply200	nnue	-8	b8a8:-15	f2f3:-23	f2g2:-20
+g898-ply200	classical	-314	b1b8:-99998	b1d1:-99998	g1f1:-315
+g898-ply200	nnue	-172	b1a1:-161	b1b2:-99998	b1b8:-99998
+g970-ply310	classical	143	a7a8:102	c1d2:101	e5e6:-18
+g970-ply310	nnue	78	a7a8:102	c1a3:70
+g1042-ply200	classical	-269	a6c4:-269	a6c8:-272
+g1042-ply200	nnue	-182	a6b5:-243	a6c8:-173
+g1109-ply250	classical	-99	f2e2:-137	f2g2:-88
+g1109-ply250	nnue	0	f2e3:-19	f2g2:-23	f2g3:-3
+g1203-ply310	classical	205	a2b2:193	g4h4:179
+g1203-ply310	nnue	8	a2a1:16	g4h4:12
+g1339-ply250	classical	123	g6a6:121	g6g8:0
+g1339-ply250	nnue	58	g6g7:48	g6g8:0
+g1436-ply200	classical	-249	d5d8:-259	g3f4:-255	g4e5:-256
+g1436-ply200	nnue	-212	d5d8:-231	d5f5:-236
+g1557-ply200	classical	218	c6b5:172	c6b7:94	c6c5:212
+g1557-ply200	nnue	97	c6b5:108	c6b7:57	c6c5:77
+g1617-ply200	classical	352	f8a8:-87	f8f6:244
+g1617-ply200	nnue	158	c3c2:181	c3c4:172	f8a8:-50
+g1710-ply200	classical	160	d8a8:-1269	d8d4:155	d8d5:154
+g1710-ply200	nnue	44	d8a8:-1277	d8b6:44	d8d5:7
+g1820-ply250	classical	212	c6c7:174	c6d5:212
+g1820-ply250	nnue	186	c6c7:182
+g1895-ply200	classical	-144	f2e3:-205	h8a8:-275	h8g8:-142
+g1895-ply200	nnue	-76	f2g1:-140	h8a8:-198	h8h5:-1341
+g1991-ply250	classical	0	g3b8:-177	g3e5:0
+g1991-ply250	nnue	0	g3b8:-151	g3e5:0	g3h4:-99990
+g95-ply200	classical	0	e8d7:0
+g95-ply200	nnue	0	e8d7:0
+g158-ply200	classical	-133	b8a8:-986	b8d8:-176	b8f8:-171
+g158-ply200	nnue	-87	b8a8:-1608	b8e8:-87	f1g2:-84
+g327-ply250	classical	-154	f3a8:-166	f3d5:-152	f3h1:-162
+g327-ply250	nnue	-74	f3a8:-20	f3b7:-49	f3d5:-24
+g442-ply200	classical	-419	d3a3:-431	d3d5:-701	d3e3:-428
+g442-ply200	nnue	-75	d3d5:-701	d3e3:-75	e1d2:-75
+g488-ply200	classical	168	e6d7:32	e6f5:182	f6f7:163
+g488-ply200	nnue	113	e6d7:50	f6f7:124
+g567-ply250	classical	-513	e1e8:-509	e1f1:-521	g2g3:-99988
+g567-ply250	nnue	-317	e1f1:-302	g2g3:-99988
+g676-ply200	classical	80	c2d2:75	c2d3:80
+g676-ply200	nnue	46	c2d2:40
+g732-ply200	classical	389	c4c5:360	c4c8:369	c4g4:363
+g732-ply200	nnue	156	c4c7:-58	c4c8:142	f3e2:152
+g844-ply250	classical	-73	b8a8:-96	b8b3:-100
+g844-ply250	nnue	-19	b8a8:-17	b8b7:-19	b8c8:-21
+g910-ply200	classical	-353	b6c6:-659	b7b8:-364
+g910-ply200	nnue	-107	b7a8:-106	b7b8:-118
+g980-ply200	classical	-288	b4b5:-291	c4e5:-287
+g980-ply200	nnue	-151	b4a4:-178	b4b5:-157	c4b2:-149
+g1042-ply250	classical	-266	b5a6:-269	b5c6:-252	b5e8:-269
+g1042-ply250	nnue	-216	b5e8:-342
+g1114-ply200	classical	176	d7d8:138	g3g4:149	h5f7:-171
+g1114-ply200	nnue	194	d7d8:166	h5d1:158	h5f3:168
+g1210-ply200	classical	-88	e3e4:-88	f1c4:-101
+g1210-ply200	nnue	-98	e3e4:-118	e3f3:-179	f1g2:-127
+g1339-ply310	classical	207	c4c5:213	d5d6:23	h7h8:129
+g1339-ply310	nnue	108	c4c5:102	h7h8:43
+g1436-ply250	classical	-294	b2b6:-291	b2c2:-330	g3h3:-317
+g1436-ply250	nnue	-326	g3f4:-299	g3h3:-318
+g1557-ply250	classical	0	a7a8:-99998	d5d6:-22	h5g5:-99998
+g1557-ply250	nnue	18	a7a8:-99998	h5h6:0	h5h7:22
+g1617-ply250	classical	282	a8a5:-436	a8b8:193	c2d4:193
+g1617-ply250	nnue	191	a8b8:161	b2c1:161	c2d4:90
+g1711-ply200	classical	-185	g6e8:-166	g6f5:-221
+g1711-ply200	nnue	-61	g6e8:-68
+g1820-ply310	classical	516	c7b8:-51	e5e4:481
+g1820-ply310	nnue	261	c7b8:52	e6e7:261
+g1895-ply250	classical	-55	a5a6:-55	a5a8:-136
+g1895-ply250	nnue	-29	a5a6:0	a5a8:-83	a5g5:-1518
+g1994-ply200	classical	222	e3e8:-1083	h1g2:151
+g1994-ply200	nnue	60	e3e8:-1395	h1h2:0
+g97-ply200	classical	-163	a7b8:-192	a7c5:-163
+g97-ply200	nnue	-307	a7b6:-300	a7b8:-307	a7f2:-274
+g172-ply200	classical	252	b2b6:235	d5d6:-621
+g172-ply200	nnue	0	b2b6:0	b2f2:-1916	d5d6:-305
+g327-ply310	classical	-150	c4b4:-183	h5e8:-216
+g327-ply310	nnue	-31	c4b4:-43	c4d3:-50	h5e8:-81
+g442-ply250	classical	-387	e6e8:-389	f3f4:-385
+g442-ply250	nnue	-160	e6b6:-1084	e6e8:-180	f3g3:-174
+g488-ply250	classical	161	c8b7:145	c8d7:155	c8d8:163
+g488-ply250	nnue	108	c8d8:99	d5b3:131	d5c4:108
+g569-ply200	classical	668	c5b4:697	c5d4:562	c6c7:556
+g569-ply200	nnue	402	c5e3:357	c6c7:380
+g681-ply200	classical	43	e4b4:-10	e4e8:-49
+g681-ply200	nnue	35	e4a4:14	e4e1:0	e4e8:6
+g733-ply200	classical	120	d4d5:52	d4d8:93	g3g4:100
+g733-ply200	nnue	336	d4d8:303	d4g4:-425	g3g4:279
+g844-ply310	classical	-114	e1e2:-100
+g844-ply310	nnue	-4	e1e2:-16	e1f2:-9
+g910-ply250	classical	-343	c6b7:-367	c6c5:-337	c6c7:-370
+g910-ply250	nnue	-88	c6c7:-95	h2g2:-95
+g986-ply200	classical	-227	f2f8:-99994	f2h4:-1005	h1h2:-206
+g986-ply200	nnue	-224	f2f8:-99994	h1h2:-251
+g1042-ply310	classical	-245	d7c8:-265	d7f5:-920	d7h3:-270
+g1042-ply310	nnue	-159	d7c8:-154	f3g4:-154
+g1114-ply250	classical	230	f8e7:165	f8e8:162	h4h5:152
+g1114-ply250	nnue	246	e2d1:257	f8e7:234	f8e8:171
+g1210-ply250	classical	-60	f1c4:-79	f3f4:-79
+g1210-ply250	nnue	-86	f1b5:-111	f3f4:-102
+g1341-ply200	classical	-82	c2a2:-147	c2c1:-124	c2f2:-73
+g1341-ply200	nnue	-41	c2a2:-110	c2f2:-38
+g1447-ply200	classical	0	c4g8:-79	f3e4:-9
+g1447-ply200	nnue	-63	c4g8:-94	f3e2:-120
+g1558-ply200	classical	101	g3g4:96	h4h5:-126
+g1558-ply200	nnue	0	e3e1:-21	g3g4:-12	h4h5:0
+g1617-ply310	classical	360	b8c6:344	b8d7:357
+g1617-ply310	nnue	106	b8d7:63	d1d2:89	d1d8:71
+g1736-ply200	classical	-15	c4c5:-109	f3d4:-27
+g1736-ply200	nnue	54	c4c5:2	e2e3:70
+g1828-ply200	classical	20	c8e6:-368	g8g7:20
+g1828-ply200	nnue	35	c8e6:-108	g8h8:1
+g1913-ply200	classical	-235	c7c8:-679	g2g3:-228
+g1913-ply200	nnue	0	c7c8:-642	c7e7:-704	c7h7:-722
+g1999-ply200	classical	295	d3d4:305	d7c8:190
+g1999-ply200	nnue	327	a5d2:340	d3d4:278	d7c8:331
+g98-ply200	classical	-111	f8a8:-329	h3g4:-136
+g98-ply200	nnue	-90	f8a8:-391	h3g4:-167	h3h4:-108
+g220-ply200	classical	3	e8a8:3
+g220-ply200	nnue	-57	e8a8:-73	e8f8:-1192
+g345-ply200	classical	-120	a5a8:-123	f2f3:-114
+g345-ply200	nnue	-89	a5a8:-99	f2g1:-99	g2g4:-478
+g445-ply200	classical	-303	a6a5:-303	a6a7:-305
+g445-ply200	nnue	-310	a6a5:-239	a6a7:-229
+g496-ply200	classical	215	e2g3:209	h3h4:221
+g496-ply200	nnue	98	e2g3:97	h3h4:94
+g578-ply200	classical	148	d5d8:97	h4f3:136
+g578-ply200	nnue	27	d5d8:29	d5e5:48	h4f5:36
+g681-ply250	classical	-84	b5b7:-111	b5b8:-823
+g681-ply250	nnue	-75	b5b3:-76	b5b8:-1350
+g734-ply200	classical	-197	g5d8:-192	g5h6:-192
+g734-ply200	nnue	-172	g3g2:-169	g5d8:-166	g5h6:-166
+g849-ply200	classical	268	d6d5:271	d6d7:262	e3b3:273
+g849-ply200	nnue	165	d6d7:121	e3e1:165
+g916-ply200	classical	-118	a8b8:-836	g3f3:-109
+g916-ply200	nnue	-20	a8b8:-1233	a8c8:-18	g3h2:-17
+g986-ply250	classical	0	a2a1:-99992	a2a8:-99998	a2c4:0
+g986-ply250	nnue	0	a2a3:0	a2a8:-99998	a2b1:-99994
+g1047-ply200	classical	10	b8a7:0	b8e5:0	c2c7:-8
+g1047-ply200	nnue	0	b8a7:0	c2c1:0
+g1114-ply310	classical	303	c4g8:180	h4h5:211
+g1114-ply310	nnue	255	c4e2:255	c4g8:273
+g1210-ply310	classical	7	c6a8:-110	c6e4:9	f3g3:-115
+g1210-ply310	nnue	-63	c6a8:-62	f3g2:-70
+g1363-ply200	classical	257	e5e6:69	f3f7:201
+g1363-ply200	nnue	313	e5e6:47	f3f1:302	f3f8:328
+g1447-ply250	classical	9	f3a8:-339	f3d5:-21
+g1447-ply250	nnue	0	f3a8:-661	f3h1:-9	f3h5:-6
+g1559-ply200	classical	143	b7b6:136	b7b8:130
+g1559-ply200	nnue	102	b7b1:76	b7b8:93	d5e5:73
+g1618-ply200	classical	296	g6c6:264	g6g8:-99998
+g1618-ply200	nnue	142	g6d6:161	g6g8:-99998
+g1736-ply250	classical	158	d2f3:81	g4h4:0	h3h4:144
+g1736-ply250	nnue	104	d2f1:92	d2f3:57	g4h4:0
+g1838-ply200	classical	817	b4b5:817
+g1838-ply200	nnue	6	b1d3:0	b4b5:10
+g1913-ply250	classical	-128	f2g3:-147	h2g1:-129
+g1913-ply250	nnue	-66	f2g3:-91	h2g1:-56	h2g2:-27
+g1999-ply250	classical	28	c2d1:22	d8a5:-8	d8c7:-1
+g1999-ply250	nnue	288	c2d1:288	d8c7:208
+g120-ply200	classical	119	a8b7:-11	h3h4:112
+g120-ply200	nnue	115	a8b7:115	h3h4:-22
+g223-ply200	classical	114	g8a8:-712	g8f8:109	g8g6:-614
+g223-ply200	nnue	103	g8a8:-1128	g8f8:101	g8g7:-1085
+g345-ply250	classical	0	e2d2:0	e2e8:-663
+g345-ply250	nnue	0	e2e8:-663	f2e1:0
+g445-ply250	classical	-109	a7a6:-267	a7a8:-272	a7b6:-124
+g445-ply250	nnue	-288	a7a8:-175	a7b7:-288	a7b8:-200
+g496-ply250	classical	218	f3d2:169	f3d4:0	g3h4:0
+g496-ply250	nnue	74	f3d2:83	f3d4:0	g3h4:0
+g578-ply250	classical	220	f2f3:218	g4e3:0	g4e5:176
+g578-ply250	nnue	207	f2e2:176	f2f3:164	g4e5:176
+g681-ply310	classical	-91	b5b8:-89	g4f3:-96	g4f4:-102
+g681-ply310	nnue	-30	b5b8:-36	g4g3:-58
+g744-ply200	classical	376	e5e8:367	g5e4:373
+g744-ply200	nnue	56	e5e1:59	e5e8:56	g5f3:56
+g849-ply250	classical	0	b7c7:0	c1c7:0	c1c8:0
+g849-ply250	nnue	0	b7c7:0	c1c6:0
+g916-ply250	classical	-58	e2e3:-57	e2f3:-58
+g916-ply250	nnue	-22	e2e3:-18	e2f1:-19
+g987-ply200	classical	289	e2f1:291	e4f4:261
+g987-ply200	nnue	140	e2c4:140	e2d3:145	e4f4:140
+g1058-ply200	classical	284	h7h8:285
+g1058-ply200	nnue	91	g2f2:24	h7g8:0	h7h8:66
+g1118-ply200	classical	131	b4b5:129
+g1118-ply200	nnue	82	a2a3:75	a2b3:87	b4b5:19
+g1211-ply200	classical	-182	a5a8:-182	a5f5:-575
+g1211-ply200	nnue	-75	a5a8:-53	a5f5:-848
+g1363-ply250	classical	257	e6e7:257	e8a8:231
+g1363-ply250	nnue	124	e6e7:129	e8a8:109
+g1475-ply200	classical	-8	b5a6:-23	b5b6:-1287	b5c5:0
+g1475-ply200	nnue	-6	b5a6:0	b5b4:0	b5b6:-1282
+g1566-ply200	classical	-166	b7a8:-299	g3f4:-164
+g1566-ply200	nnue	-55	b7a8:-55	g3f4:-61
+g1618-ply250	classical	0	b3b4:0	g1h1:-396
+g1618-ply250	nnue	0	b3b2:0	b3b4:0	g1g5:0
+g1736-ply310	classical	145	f4d5:127	g4f5:126
+g1736-ply310	nnue	92	f4d5:107	f4g2:92	f4h5:95
+g1844-ply200	classical	-126	c5a5:-156	c5c6:-145	c5c8:-124
+g1844-ply200	nnue	-62	c5c3:-142	c5c6:-180	c5c8:-67
+g1913-ply310	classical	-93	f2d4:-93	g4g8:-819
+g1913-ply310	nnue	-9	g4g8:-921	g4h4:-7
+g1999-ply310	classical	0	e5b8:-256	e5c7:0
+g1999-ply310	nnue	230	e5b8:-33	e5c3:209	e5d6:223
+g120-ply250	classical	108	f5f6:-15	h3h4:120
+g120-ply250	nnue	50	f1g2:50	f5f6:0
+g223-ply250	classical	-1	a3a6:0	a3a8:-19	a3f3:-10
+g223-ply250	nnue	0	a3a8:-13	a3d3:-3	a3f3:-13
+g353-ply200	classical	371	e8d7:0	e8g6:363
+g353-ply200	nnue	190	e8d7:0	e8g6:199
+g450-ply200	classical	124	f2d4:115	f2f6:115	h5h6:109
+g450-ply200	nnue	124	f2d4:119	f2h4:146	h5h6:146
+g508-ply200	classical	-67	b7a8:-58	b7c6:-59
+g508-ply200	nnue	-42	b7a6:-50	b7a8:-54	g4h3:-42
+g578-ply310	classical	184	b1a3:184	f3f4:0
+g578-ply310	nnue	172	f3e2:155	f3f2:157	f3f4:0
+g686-ply200	classical	-70	d5b6:-618	d5e3:-111	g1h2:-98
+g686-ply200	nnue	-118	d5b6:-839	d5c3:-120	d5e7:-112
+g746-ply200	classical	-113	b5b6:-267	h6f6:-1005	h6h8:-996
+g746-ply200	nnue	-119	h6h7:-114	h6h8:-1005
+g861-ply200	classical	295	d6d7:275	h5c5:283	h5h4:289
+g861-ply200	nnue	129	d6d7:125	d6e5:110
+g916-ply310	classical	-196	a3a8:-189	a3b3:-203	g1f1:-197
+g916-ply310	nnue	-77	a3a8:-95	a3b3:-62
+g987-ply250	classical	274	e4f4:274	e4f5:274
+g987-ply250	nnue	145	b1d3:145	e4d4:106	e4f4:123
+g1058-ply250	classical	281	c6c7:220	h7h8:284
+g1058-ply250	nnue	99	c6f6:-99996	h7h8:45
+g1118-ply250	classical	78	c5d4:49	c5d5:78
+g1118-ply250	nnue	0	c5d5:33	c5d6:0
+g1215-ply200	classical	0	d4e4:0
+g1215-ply200	nnue	16	d4e4:0
+g1363-ply310	classical	299	e6d5:296	e6e7:287	e6f5:291
+g1363-ply310	nnue	143	e6e7:118	e6f6:140
+g1482-ply200	classical	-333	b6d8:-1004	f3e4:-355
+g1482-ply200	nnue	-476	b6d8:-1038	b6e3:-1777	f3e4:-499
+g1566-ply250	classical	-138	e4a8:-566	e4d3:-147	f4f5:-161
+g1566-ply250	nnue	-52	d2c1:-53	d2e2:-47	e4a8:-793
+g1633-ply200	classical	111	f6d8:103	f6e5:111	f6h8:0
+g1633-ply200	nnue	34	f6d4:44	f6d8:56	f6h8:34
+g1738-ply200	classical	93	d4d6:85	e5e6:1	g1g2:95
+g1738-ply200	nnue	183	d4d8:189	e5e6:82
+g1844-ply250	classical	-133	c8a8:-125	c8c4:-986	c8c6:-122
+g1844-ply250	nnue	-41	c8a8:-44	c8g8:-1403	h3g2:-67
+g1915-ply200	classical	106	e3e6:106	e3e8:97
+g1915-ply200	nnue	70	e3e8:59	e3g3:65	h3h2:67

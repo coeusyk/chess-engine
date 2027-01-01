@@ -1,0 +1,6 @@
+completed 42081 reach<=5 7152
+entryW {'known': 6471, 'equal': 6020, 'adjudication': 127, 'adj_drawn_resigned': 127, 'play': 324, 'play_entry_drawn': 232, 'play_entry_won': 92}
+entry4W {'known': 4787, 'equal': 4727, 'play': 42, 'play_entry_drawn': 31, 'play_entry_won': 11, 'adjudication': 18, 'adj_drawn_resigned': 18}
+resignations 24374 endmen>=8 17508 <=5 2931
+wrong resignations 134 loser 5x<=-4 134 winner also 5x>=+4 73
+games 42123 checked 199293 errors 1417 games with error 522

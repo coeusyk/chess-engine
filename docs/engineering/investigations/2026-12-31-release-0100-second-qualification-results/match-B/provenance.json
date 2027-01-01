@@ -1,0 +1,155 @@
+{
+  "schema": "fixed-count-provenance/1",
+  "authoritative": true,
+  "authoritative_reason": "Native Windows, the platform CLAUDE.md section 6 requires for deciding runs.",
+  "launcher": {
+    "file": "fixed_count_match.py",
+    "sha256": "7e61204f0407abdbded5c2c8703633303bd4302acfb78c18bd423501ebf4c6f5",
+    "git_commit": "26ea77f64e7af3397f4a910c8cc5b784aafa3b11"
+  },
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.13.8",
+    "wsl": false,
+    "wsl_distro": null
+  },
+  "java_version_line": "openjdk version \"21.0.10\" 2026-01-20 LTS",
+  "cutechess_version_line": "cutechess-cli 1.5.1",
+  "engines": {
+    "new": {
+      "file": "new.jar",
+      "sha256": "c32c299e5e2a81b961022a9ca1dc199af8418af56a642f1973c9a765f6dd932c"
+    },
+    "old": {
+      "file": "old.jar",
+      "sha256": "edd825ba7827470695da19cb1c471117a94dfaa6977ff4ba38546df26d565526"
+    }
+  },
+  "opening_book": {
+    "file": "noob_3moves.epd",
+    "sha256": "2011193b4854e9a8cfdc05312ca2dbaffa6ceae3abbdee20e2ead2a18a603347"
+  },
+  "parameters": {
+    "tc": "20+0.2",
+    "games": 1000,
+    "seed": 20261292,
+    "concurrency": 6,
+    "engine_threads": 1,
+    "opening_order": "random",
+    "resign_twosided": true,
+    "new_options": [
+      "Hash=16",
+      "PawnHashSize=1",
+      "EvalType=Classical",
+      "MultiPV=1",
+      "Contempt=0",
+      "OwnBook=false",
+      "SyzygyOnline=false"
+    ],
+    "old_options": [
+      "Hash=16",
+      "PawnHashSize=1",
+      "EvalType=Classical",
+      "MultiPV=1",
+      "Contempt=0",
+      "OwnBook=false",
+      "SyzygyOnline=false"
+    ]
+  },
+  "argument_array_sha256": "e86b6f8f258ebe9e57ed445d165c413b7d2cb5be7db8e2010c84e3eec3098bcb",
+  "host": {
+    "cpu_count": 16,
+    "mem_total_kb": null,
+    "swap_total_kb": null,
+    "loadavg": null,
+    "pressure_cpu": null,
+    "pressure_memory": null
+  },
+  "started_utc": "2026-12-31T21:10:13Z",
+  "finished_utc": "2026-12-31T23:58:56Z",
+  "exit_code": 0,
+  "cutechess": {
+    "file": "cutechess-cli.exe",
+    "sha256": "8889f9582dc688c567704cf083f6025baf77f791cde903698c70b3420caf5d7e"
+  },
+  "nnue_preflight": {
+    "new": {
+      "schema": "nnue-preflight/1",
+      "result": "pass",
+      "java": "java",
+      "jvm_args": [
+        "--add-modules",
+        "jdk.incubator.vector"
+      ],
+      "jar": "new.jar",
+      "jar_sha256": "c32c299e5e2a81b961022a9ca1dc199af8418af56a642f1973c9a765f6dd932c",
+      "options": [
+        "Threads=1",
+        "Hash=16",
+        "PawnHashSize=1",
+        "EvalType=Classical",
+        "MultiPV=1",
+        "Contempt=0",
+        "OwnBook=false",
+        "SyzygyOnline=false"
+      ],
+      "advertised_strict_nnue": true,
+      "readyok": true,
+      "nnue_file": null,
+      "nnue_sha256": null,
+      "pinned_uuid": null,
+      "uuid_reported": null,
+      "provenance": "not-applicable"
+    },
+    "old": {
+      "schema": "nnue-preflight/1",
+      "result": "pass",
+      "java": "java",
+      "jvm_args": [
+        "--add-modules",
+        "jdk.incubator.vector"
+      ],
+      "jar": "old.jar",
+      "jar_sha256": "edd825ba7827470695da19cb1c471117a94dfaa6977ff4ba38546df26d565526",
+      "options": [
+        "Threads=1",
+        "Hash=16",
+        "PawnHashSize=1",
+        "EvalType=Classical",
+        "MultiPV=1",
+        "Contempt=0",
+        "OwnBook=false",
+        "SyzygyOnline=false"
+      ],
+      "advertised_strict_nnue": true,
+      "readyok": true,
+      "nnue_file": null,
+      "nnue_sha256": null,
+      "pinned_uuid": null,
+      "uuid_reported": null,
+      "provenance": "not-applicable"
+    }
+  },
+  "nnue_network_unchanged_after_run": true,
+  "completion": {
+    "state": "COMPLETE_CAP",
+    "games": 1000,
+    "abandoned": 0,
+    "unterminated": 0,
+    "complete_pairs": 500,
+    "reasons": [],
+    "notes": []
+  },
+  "postprocess": {
+    "schema": "postprocess-status/1",
+    "mode": "light",
+    "ok": true,
+    "error": null,
+    "output_dir": "match.postprocess",
+    "games": 1000,
+    "quarantine_count": 0,
+    "manifest_sha256": "d52eab59859ae7cd1d3d086eeaa89860e53eb8f28dbb55922a24f863aeada6a0"
+  }
+}

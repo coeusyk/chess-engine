@@ -17,7 +17,6 @@ public class Evaluator {
     // complement). 16 bytes per entry, so 1 MB = 65536 entries. The widths hold every value an override can produce.
     private static final int APPROX_PAWN_ENTRY_BYTES = 16;
     private static final int DEFAULT_PAWN_HASH_MB = 1;
-    private int pawnTableSize;
     private int pawnTableMask;
     private long[] pawnTable;
 
@@ -126,7 +125,6 @@ public class Evaluator {
         int desiredEntries = (int) Math.min(bytes / APPROX_PAWN_ENTRY_BYTES, 1L << 24);
         int entryCount = 1;
         while (entryCount < desiredEntries) entryCount <<= 1;
-        this.pawnTableSize = entryCount;
         this.pawnTableMask = entryCount - 1;
         this.pawnTable = new long[2 * entryCount];
         this.pawnTableHits = 0;
@@ -148,9 +146,6 @@ public class Evaluator {
 
     /** Returns raw miss count. Meaningful only when stats are enabled. */
     public long getPawnHashMisses() { return pawnTableMisses; }
-
-    /** Returns the pawn hash table capacity (entry count). */
-    public int getPawnTableSize() { return pawnTableSize; }
 
     public int evaluate(Board board) {
         // Material + PST scores are maintained incrementally in Board; read the cached values.

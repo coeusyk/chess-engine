@@ -74,19 +74,111 @@ final class NnueAccumulatorVectorOps {
         }
     }
 
+    /** Fused copy + subtract + add: single read of {@code src} and single write of {@code dst} (quiet moves). */
+    static void copySubAdd(short[] dst, short[] src, int remF, int addF, short[] weights) {
+        int width = src.length;
+        int remBase = remF * width;
+        int addBase = addF * width;
+        int bound = SPECIES.loopBound(width);
+        int i = 0;
+        for (; i < bound; i += SPECIES.length()) {
+            ShortVector v = ShortVector.fromArray(SPECIES, src, i)
+                    .sub(ShortVector.fromArray(SPECIES, weights, remBase + i))
+                    .add(ShortVector.fromArray(SPECIES, weights, addBase + i));
+            v.intoArray(dst, i);
+        }
+        for (; i < width; i++) {
+            dst[i] = (short) (src[i] - weights[remBase + i] + weights[addBase + i]);
+        }
+    }
+
+    /** Fused copy + sub + add + sub: single read of {@code src} and single write of {@code dst} (captures, EP). */
+    static void copySubAddSub(short[] dst, short[] src, int remF1, int addF, int remF2, short[] weights) {
+        int width = src.length;
+        int r1Base = remF1 * width;
+        int aBase = addF * width;
+        int r2Base = remF2 * width;
+        int bound = SPECIES.loopBound(width);
+        int i = 0;
+        for (; i < bound; i += SPECIES.length()) {
+            ShortVector v = ShortVector.fromArray(SPECIES, src, i)
+                    .sub(ShortVector.fromArray(SPECIES, weights, r1Base + i))
+                    .add(ShortVector.fromArray(SPECIES, weights, aBase + i))
+                    .sub(ShortVector.fromArray(SPECIES, weights, r2Base + i));
+            v.intoArray(dst, i);
+        }
+        for (; i < width; i++) {
+            dst[i] = (short) (src[i] - weights[r1Base + i] + weights[aBase + i] - weights[r2Base + i]);
+        }
+    }
+
+    /** Fused copy + sub + add + sub + add: single pass for castling. */
+    static void copySubAddSubAdd(short[] dst, short[] src, int remF1, int addF1, int remF2, int addF2, short[] weights) {
+        int width = src.length;
+        int r1Base = remF1 * width;
+        int a1Base = addF1 * width;
+        int r2Base = remF2 * width;
+        int a2Base = addF2 * width;
+        int bound = SPECIES.loopBound(width);
+        int i = 0;
+        for (; i < bound; i += SPECIES.length()) {
+            ShortVector v = ShortVector.fromArray(SPECIES, src, i)
+                    .sub(ShortVector.fromArray(SPECIES, weights, r1Base + i))
+                    .add(ShortVector.fromArray(SPECIES, weights, a1Base + i))
+                    .sub(ShortVector.fromArray(SPECIES, weights, r2Base + i))
+                    .add(ShortVector.fromArray(SPECIES, weights, a2Base + i));
+            v.intoArray(dst, i);
+        }
+        for (; i < width; i++) {
+            dst[i] = (short) (src[i] - weights[r1Base + i] + weights[a1Base + i]
+                    - weights[r2Base + i] + weights[a2Base + i]);
+        }
+    }
+
     /**
-     * Output layer: {@code sum(clamp(us[i], 0, qa) * w[i]) + sum(clamp(them[i], 0, qa) * w[width + i])},
-     * exactly equal to {@link NnueEvaluator#dotCreluScalar}, with {@code outWeights} the output weights widened by
-     * {@link #widen}. Each perspective is summed in {@code int} lanes, so the caller must have checked
-     * {@link NnueEvaluator#dotFitsInt}: when {@code qa * sum(|w|)} fits in an int, no lane or partial sum can
-     * overflow, and the result is the same integer the {@code long} loop gives (#272).
+     * Output layer: {@code sum(clamp(us[i], 0, qa) * w[offset + i]) + sum(clamp(them[i], 0, qa) * w[offset + width + i])},
+     * exactly equal to {@link NnueEvaluator#dotCreluScalar}. {@code offset} is the start of the selected bucket's
+     * weights, and {@code outWeights} are the output weights widened by {@link #widen}. Each perspective is summed in
+     * {@code int} lanes, so the caller must have checked {@link NnueEvaluator#dotFitsInt}: when {@code qa * sum(|w|)}
+     * of each half fits in an int, no lane or partial sum can overflow, and the result is the same integer the
+     * {@code long} loop gives (#272).
      *
      * <p>One small method per perspective, half-width activations widened once and weights already in {@code int}:
      * the form that, of the kernels screened on 2026-12-19, allocated least before C2 compiles it at an unchanged
      * steady-state speed (docs/engineering/investigations/2026-12-19-empyrean-1-output-layer.md, V8).
      */
-    static long dotCrelu(short[] us, short[] them, int[] outWeights, int qa) {
-        return (long) dotHalf(us, outWeights, 0, qa) + dotHalf(them, outWeights, us.length, qa);
+    static long dotCrelu(short[] us, short[] them, int[] outWeights, int offset, int qa) {
+        return (long) dotHalf(us, outWeights, offset, qa) + dotHalf(them, outWeights, offset + us.length, qa);
+    }
+
+    /**
+     * The squared counterpart: {@code sum(clamp(a, 0, qa)^2 * w)} over both perspectives, equal to {@link
+     * NnueEvaluator#dotScreluScalar}. {@code offset} is the start of the bucket's weights. The caller must have
+     * checked {@link NnueEvaluator#dotFitsInt} with the factor {@code qa * qa}.
+     */
+    static long dotScrelu(short[] us, short[] them, int[] outWeights, int offset, int qa) {
+        return (long) dotHalfSquared(us, outWeights, offset, qa)
+                + dotHalfSquared(them, outWeights, offset + us.length, qa);
+    }
+
+    private static int dotHalfSquared(short[] acc, int[] outWeights, int offset, int qa) {
+        int width = acc.length;
+        int bound = HALF_SPECIES.loopBound(width);
+        ShortVector zero = ShortVector.zero(HALF_SPECIES);
+        ShortVector top = ShortVector.broadcast(HALF_SPECIES, (short) qa);
+        IntVector sum = IntVector.zero(INT_SPECIES);
+        int i = 0;
+        for (; i < bound; i += HALF_SPECIES.length()) {
+            IntVector a = (IntVector) ShortVector.fromArray(HALF_SPECIES, acc, i).max(zero).min(top)
+                    .convertShape(VectorOperators.S2I, INT_SPECIES, 0);
+            sum = a.mul(a).mul(IntVector.fromArray(INT_SPECIES, outWeights, offset + i)).add(sum);
+        }
+        int result = sum.reduceLanes(VectorOperators.ADD);
+        for (; i < width; i++) {
+            int a = clampScalar(acc[i], qa);
+            result += a * a * outWeights[offset + i];
+        }
+        return result;
     }
 
     private static int dotHalf(short[] acc, int[] outWeights, int offset, int qa) {

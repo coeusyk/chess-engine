@@ -4,7 +4,7 @@ Refs #397 (Parallax). An external read-only source comparison ("Neon") of the 0.
 
 ## What was observed
 
-In the 15 s per move games of `c2ea26d` against chess22k 1.14 (one thread, Hash 256), Vex reported depth 18 to 22 and chess22k depth 22 to 31. These are each engine's own depth numbers. The two engines define depth, extensions and reductions differently, so the numbers are not comparable as a measure of search reach.
+In the 15 s per move games of `c2ea26d` against chess22k 1.14 (one thread, Hash 256), Vex reported depth 18 to 22 and chess22k depth 22 to 31. These are each engine's own depth numbers. The two engines define depth, extensions and reductions differently, so the numbers are not comparable as a measure of search reach. (Note of 2026-12-26: the times were not equal either. This Vex build could answer a fixed time early once its best move was stable, the defect corrected with #590.)
 
 ## Claims checked
 

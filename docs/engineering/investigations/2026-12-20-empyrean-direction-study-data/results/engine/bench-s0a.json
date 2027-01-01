@@ -1,0 +1,62 @@
+{
+  "name": "s0a",
+  "nnue": "../vex-nnue-work/direction-study/networks/s0a.nnue",
+  "warmup": {
+    "wall_s": 8.249,
+    "bench_ms": 7214.9,
+    "nodes": 4200515,
+    "qnodes": 5227827,
+    "nps": 582200,
+    "peak_rss_mib": 408.5,
+    "tail": [
+      "Time  : 7291 ms",
+      "NPS   : 576123",
+      "Eval time: 0.0% | Accumulator-update time: 0.0% | PV evals: 23383 | Cut evals: 11212043",
+      "Search-only: 7214896370 ns | nodes=4200515 | qnodes=5227827 | reached-depth=13..13 | nps=582200"
+    ]
+  },
+  "runs": [
+    {
+      "wall_s": 8.378,
+      "bench_ms": 7356.18,
+      "nodes": 4200515,
+      "qnodes": 5227827,
+      "nps": 571018,
+      "peak_rss_mib": 407.4,
+      "tail": [
+        "Time  : 7430 ms",
+        "NPS   : 565345",
+        "Eval time: 0.0% | Accumulator-update time: 0.0% | PV evals: 23383 | Cut evals: 11212043",
+        "Search-only: 7356184553 ns | nodes=4200515 | qnodes=5227827 | reached-depth=13..13 | nps=571018"
+      ]
+    },
+    {
+      "wall_s": 8.161,
+      "bench_ms": 7158.8,
+      "nodes": 4200515,
+      "qnodes": 5227827,
+      "nps": 586762,
+      "peak_rss_mib": 403.6,
+      "tail": [
+        "Time  : 7235 ms",
+        "NPS   : 580582",
+        "Eval time: 0.0% | Accumulator-update time: 0.0% | PV evals: 23383 | Cut evals: 11212043",
+        "Search-only: 7158796698 ns | nodes=4200515 | qnodes=5227827 | reached-depth=13..13 | nps=586762"
+      ]
+    },
+    {
+      "wall_s": 8.241,
+      "bench_ms": 7229.01,
+      "nodes": 4200515,
+      "qnodes": 5227827,
+      "nps": 581063,
+      "peak_rss_mib": 420.6,
+      "tail": [
+        "Time  : 7308 ms",
+        "NPS   : 574783",
+        "Eval time: 0.0% | Accumulator-update time: 0.0% | PV evals: 23383 | Cut evals: 11212043",
+        "Search-only: 7229008605 ns | nodes=4200515 | qnodes=5227827 | reached-depth=13..13 | nps=581063"
+      ]
+    }
+  ]
+}

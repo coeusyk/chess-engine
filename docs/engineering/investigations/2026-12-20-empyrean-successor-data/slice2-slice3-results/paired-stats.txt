@@ -1,0 +1,43 @@
+=== V-ENDGAME McNemar vs C1 (and E1 for TE) ===
+  c1b  vs c1 : c1_only=  15 c1b_only=  18 diff=   +3 (+0.03pp) p=7.283e-01
+  tm   vs c1 : c1_only= 643 tm_only= 295 diff= -348 (-3.82pp) p=1.979e-30
+  tu   vs c1 : c1_only= 235 tu_only= 259 diff=  +24 (+0.26pp) p=3.007e-01
+  te   vs c1 : c1_only= 144 te_only= 119 diff=  -25 (-0.27pp) p=1.388e-01
+  te   vs e1 : e1_only= 141 te_only= 141 diff=   +0 (+0.00pp) p=1.000e+00
+
+=== V-ENDGAME TE vs C1 PER-CLASS McNemar (only p<0.05 or |diff|>=5) ===
+  KBBK    c1_only=  5 te_only=  0 diff=  -5 p=6.250e-02
+  KPK     c1_only=  2 te_only= 17 diff= +15 p=7.286e-04
+  KPvKP   c1_only= 10 te_only= 20 diff= +10 p=9.874e-02
+  KRKB    c1_only= 31 te_only= 20 diff= -11 p=1.608e-01
+  KRKN    c1_only= 48 te_only= 12 diff= -36 p=3.184e-06
+
+=== V-ENDGAME PAIRED BOOTSTRAP 95% CI FOR TE - C1 AUC (B=400, seed=20261220) ===
+  w>d: diff=+0.0026 95% CI [+0.0019, +0.0034]
+  w>d (c1b-c1 noise): diff=+0.0000 95% CI [-0.0000, +0.0001]
+  d>l: diff=+0.0030 95% CI [+0.0020, +0.0039]
+  d>l (c1b-c1 noise): diff=+0.0000 95% CI [-0.0000, +0.0001]
+  w>l: diff=+0.0009 95% CI [+0.0007, +0.0012]
+  w>l (c1b-c1 noise): diff=+0.0000 95% CI [-0.0000, +0.0000]
+
+=== V-DEFENCE McNemar vs C1 ===
+  tb<=100  c1b  vs c1: c1_only=  3 c1b_only=  1 diff=  -2 p=6.250e-01
+  tac>0    c1b  vs c1: c1_only=  1 c1b_only=  1 diff=  +0 p=1.000e+00
+  tb<=100  tm   vs c1: c1_only=248 tm_only=  6 diff=-242 p=2.488e-65
+  tac>0    tm   vs c1: c1_only=  3 tm_only= 47 diff= +44 p=3.708e-11
+  tb<=100  tu   vs c1: c1_only= 54 tu_only= 61 diff=  +7 p=5.760e-01
+  tac>0    tu   vs c1: c1_only=  4 tu_only= 66 diff= +62 p=1.650e-15
+  tb<=100  te   vs c1: c1_only= 27 te_only= 15 diff= -12 p=8.843e-02
+  tac>0    te   vs c1: c1_only=  6 te_only=  1 diff=  -5 p=1.250e-01
+  tb |cp| TE - C1: mean=+4.16 cp (se=0.79, 95% CI [+2.60, +5.71])
+  tb |cp| C1b - C1: mean=-0.87 cp (se=0.07)
+
+=== V-MATES McNemar vs C1 ===
+  att>0 c1b  vs c1: c1_only=  1 c1b_only=  0 diff=  -1 p=1.000e+00
+  def<0 c1b  vs c1: c1_only=  0 c1b_only=  2 diff=  +2 p=5.000e-01
+  att>0 tm   vs c1: c1_only=  3 tm_only=158 diff=+155 p=4.760e-43
+  def<0 tm   vs c1: c1_only= 15 tm_only= 62 diff= +47 p=6.083e-08
+  att>0 tu   vs c1: c1_only=  5 tu_only= 82 diff= +77 p=5.078e-19
+  def<0 tu   vs c1: c1_only= 34 tu_only= 32 diff=  -2 p=9.022e-01
+  att>0 te   vs c1: c1_only=  8 te_only=  0 diff=  -8 p=7.812e-03
+  def<0 te   vs c1: c1_only=  1 te_only= 14 diff= +13 p=9.766e-04

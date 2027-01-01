@@ -4,6 +4,7 @@ import coeusyk.game.chess.core.eval.EvalParams;
 import coeusyk.game.chess.core.eval.nnue.NnueEvaluator;
 import coeusyk.game.chess.core.eval.nnue.NnueNetwork;
 import coeusyk.game.chess.core.models.Board;
+import coeusyk.game.chess.core.models.InvalidFenException;
 import coeusyk.game.chess.core.models.Move;
 import coeusyk.game.chess.core.models.Piece;
 import coeusyk.game.chess.core.movegen.MovesGenerator;
@@ -16,6 +17,8 @@ import coeusyk.game.chess.core.search.Searcher;
 import coeusyk.game.chess.core.search.TimeManager;
 import coeusyk.game.chess.core.book.OpeningBook;
 import coeusyk.game.chess.core.search.TranspositionTable;
+import coeusyk.game.chess.core.syzygy.LocalSyzygyProber;
+import coeusyk.game.chess.core.syzygy.SyzygyTables;
 import coeusyk.game.chess.uci.syzygy.OnlineSyzygyProber;
 
 import java.io.BufferedReader;
@@ -46,9 +49,10 @@ public class UciApplication {
     private static final int MAX_PLY = 128;
     private static final int MAX_SEARCH_DEPTH = 127;
 
-    private Board board = new Board();
+    Board board = new Board();
+    /** The position command with moves that {@link #board} is the exact result of, or null. */
+    private String playedCommand;
     private int multiPV = 1;
-    private int hashSizeMb = 64;
     private int pawnHashSizeMb = 1;
     // "NNUE" is accepted at setoption time; whether a search actually uses NNUE is
     // resolved lazily at go-time (resolveNnueNetworkForSearch), since EvalFile may
@@ -76,8 +80,8 @@ public class UciApplication {
     private String loadedNnueFilePath;
     private int threads = 1;
     private long moveOverheadMs = 30;
-    @SuppressWarnings("unused") // UCI setoption stub — wired up when local Syzygy probing is added
-    private String syzygyPath = "";
+    // The local tables of SyzygyPath, shared by every searching thread; null when there are none.
+    private SyzygyTables syzygyTables;
     private boolean syzygyOnline = false;
     private OnlineSyzygyProber onlineSyzygyProber;
     private int syzygyProbeDepth = 1;
@@ -347,6 +351,7 @@ public class UciApplication {
             } else if ("ucinewgame".equals(line)) {
                 drainSearch();
                 board = new Board();
+                playedCommand = null;
                 // Full TT clear (not just age-bump) ensures no stale entries from
                 // the previous game are visible to the next game's search.
                 sharedTT.clear();
@@ -398,6 +403,37 @@ public class UciApplication {
         stopAndJoinSearch();
         closeOnlineSyzygyProber();
         System.out.flush();
+    }
+
+    /** Opens the tables of SyzygyPath, or closes them for an empty value. */
+    private void openSyzygyTables(String path) {
+        boolean none = path.isEmpty() || "<empty>".equals(path);
+        if (none && syzygyTables == null) {
+            return;
+        }
+        // A running search reads the tables. The root entry of a ranked search in the shared table knows only the moves
+        // that were left.
+        drainSearch();
+        sharedTT.clear();
+        syzygyTables = null;
+        if (none) {
+            return;
+        }
+        SyzygyTables tables = SyzygyTables.open(path);
+        if (tables.maxPieces() == 0) {
+            System.out.println("info string no Syzygy tables found");
+            return;
+        }
+        syzygyTables = tables;
+        System.out.println("info string Syzygy tables found: " + tables.wdlFiles() + " WDL, " + tables.dtzFiles()
+                + " DTZ, up to " + tables.maxPieces() + " pieces");
+    }
+
+    /** Local tables win over the online ones. Every searching thread gets a prober of its own over the same tables. */
+    private void useLocalSyzygyTables(Searcher searcher) {
+        searcher.setSyzygyProber(new LocalSyzygyProber(syzygyTables, syzygy50MoveRule));
+        searcher.setSyzygyProbeDepth(syzygyProbeDepth);
+        searcher.setSyzygy50MoveRule(syzygy50MoveRule);
     }
 
     // One prober per session keeps its position cache and HTTP client across `go` commands. The
@@ -504,7 +540,7 @@ public class UciApplication {
         }
     }
 
-    private void handlePosition(String command) {
+    void handlePosition(String command) {
         String[] parts = command.split("\\s+");
         if (parts.length < 2) {
             return;
@@ -513,11 +549,20 @@ public class UciApplication {
         drainSearch();
 
         int index = 1;
-        if ("startpos".equals(parts[index])) {
+        String played = playedCommand;
+        playedCommand = null;
+        if (played != null && command.startsWith(played)
+                && (command.length() == played.length() || command.charAt(played.length()) == ' ')) {
+            // A GUI sends the whole game before every move. Only what is new is played: late in a long game the replay
+            // took longer than the search (#601).
+            parts = ("moves" + command.substring(played.length())).split("\\s+");
+            index = 0;
+        } else if ("startpos".equals(parts[index])) {
             board = new Board();
             index++;
         } else if ("fen".equals(parts[index])) {
             if (parts.length < index + 7) {
+                refusePosition("a FEN needs six fields");
                 return;
             }
             String fen = String.join(" ",
@@ -527,7 +572,21 @@ public class UciApplication {
                     parts[index + 4],
                     parts[index + 5],
                     parts[index + 6]);
-            board = new Board(fen);
+            Board parsed;
+            try {
+                parsed = new Board(fen);
+            } catch (InvalidFenException | IllegalStateException e) {
+                // IllegalStateException: an en passant square is set and the side to move has no king.
+                refusePosition(e.getMessage());
+                return;
+            }
+            // Board takes positions that cannot be searched. A missing king, a king that can be taken, a pawn on
+            // the last rank or a misplaced en passant square ends the process at a later move or go.
+            if (!Board.isLegalFen(fen)) {
+                refusePosition("illegal position (kings, back-rank pawns, check or en passant square)");
+                return;
+            }
+            board = parsed;
             index += 7;
         } else {
             return;
@@ -542,6 +601,7 @@ public class UciApplication {
                 }
                 board.makeMove(move);
             }
+            playedCommand = command;
         }
 
         // Reopen book on the UCI main thread so the book is guaranteed open
@@ -551,6 +611,11 @@ public class UciApplication {
         if (ownBook && !openingBook.isOpen()) {
             openNewBook();
         }
+    }
+
+    /** A refused position command changes nothing: the next go searches the position that was there before. */
+    private static void refusePosition(String reason) {
+        System.out.println("info string position refused: " + reason.replaceAll("\\R", " "));
     }
 
     private void handleSetOption(String command) {
@@ -599,8 +664,9 @@ public class UciApplication {
             }
             valuePart = valueBuilder.toString();
         }
-        if (valuePart == null && valueIndex >= 0 && "evalfile".equals(optionNameLower)) {
-            valuePart = ""; // a GUI clears EvalFile with a bare "value": the bundled network, as with <empty>
+        if (valuePart == null && valueIndex >= 0
+                && ("evalfile".equals(optionNameLower) || "syzygypath".equals(optionNameLower))) {
+            valuePart = ""; // a GUI clears these with a bare "value", as with <empty>
         }
         if (valuePart == null) {
             return;
@@ -612,7 +678,6 @@ public class UciApplication {
                 int newHashSizeMb = Math.max(1, Math.min(65536, value));
                 drainSearch();
                 sharedTT.resize(newHashSizeMb);
-                hashSizeMb = newHashSizeMb;
             } catch (NumberFormatException ignored) {
             }
         } else if ("multipv".equals(optionNameLower)) {
@@ -628,12 +693,15 @@ public class UciApplication {
             } catch (NumberFormatException ignored) {
             }
         } else if ("syzygypath".equals(optionNameLower)) {
-            syzygyPath = valuePart.trim();
+            openSyzygyTables(valuePart.trim());
         } else if ("syzygyonline".equals(optionNameLower)) {
             syzygyOnline = "true".equalsIgnoreCase(valuePart);
-            if (!syzygyOnline) {
-                // The worker creates and uses the prober, so wait for it before closing, as Hash does.
-                drainSearch();
+            // The worker uses the prober, so wait for it, as Hash does.
+            drainSearch();
+            if (syzygyOnline) {
+                // Building the first HTTP client of the process takes about 0.1 s, which must not come out of a move.
+                onlineSyzygyProber();
+            } else {
                 closeOnlineSyzygyProber();
             }
         } else if ("syzygyprobedepth".equals(optionNameLower)) {
@@ -643,7 +711,13 @@ public class UciApplication {
             } catch (NumberFormatException ignored) {
             }
         } else if ("syzygy50moverule".equals(optionNameLower)) {
-            syzygy50MoveRule = "true".equalsIgnoreCase(valuePart);
+            boolean respect = "true".equalsIgnoreCase(valuePart);
+            if (respect != syzygy50MoveRule && syzygyTables != null) {
+                // The root entry of a ranked search in the shared table knows only the moves left under the old rule.
+                drainSearch();
+                sharedTT.clear();
+            }
+            syzygy50MoveRule = respect;
         } else if ("threads".equals(optionNameLower)) {
             try {
                 int value = Integer.parseInt(valuePart);
@@ -973,7 +1047,9 @@ public class UciApplication {
         if (contains(parts, "movetime")) {
             manager = new TimeManager();
             manager.setMoveOverheadMs(moveOverheadMs);
-            manager.configureMovetime(parseLongArg(parts, "movetime", 1000L));
+            // Zero or negative is raised to 1 ms, as depth, nodes and the options are raised to their minimum.
+            // TimeManager rejects it, and that exception on the command thread would end the process.
+            manager.configureMovetime(Math.max(1L, parseLongArg(parts, "movetime", 1000L)));
         } else if (contains(parts, "wtime") || contains(parts, "btime")) {
             manager = new TimeManager();
             manager.setMoveOverheadMs(moveOverheadMs);
@@ -1055,8 +1131,11 @@ public class UciApplication {
             // The file path is part of the identity because the UUID inside a file is only unique if every
             // tool that writes networks makes it so: a copied or hand-edited header would otherwise let two
             // different networks share one.
+            // A network's evaluator lets Classical score rook and bishop against rook when the root is in it. A game enters
+            // that ending once, and a ponder search or an analysis can leave it again.
             String evaluatorIdentity = nnueNetworkForSearch == null
-                    ? "Classical" : "NNUE:" + evalFile + "#" + nnueNetworkForSearch.networkUuid();
+                    ? "Classical" : "NNUE:" + evalFile + "#" + nnueNetworkForSearch.networkUuid()
+                            + (NnueEvaluator.isRookAndBishopAgainstRook(searchBoard) ? "#rook and bishop against rook" : "");
             if (!evaluatorIdentity.equals(tableEvaluatorIdentity)) {
                 sharedTT.clear();
                 clearQuietHistories();
@@ -1127,6 +1206,9 @@ public class UciApplication {
                             }
                             if (nodeBudget != null) {
                                 helper.setNodeBudget(nodeBudget);
+                            }
+                            if (syzygyTables != null) {
+                                useLocalSyzygyTables(helper);
                             }
                             java.util.function.BooleanSupplier helperStop = nodeBudget != null
                                     ? () -> helperAbort.get() || stopRequested.get() || nodeBudget.isExhausted()
@@ -1204,7 +1286,9 @@ public class UciApplication {
             // Opening book probe — skip when pondering (we're searching the opponent's position).
             // Book is guaranteed open if handlePosition() ran before this go (see reopen guard there).
             // go mate N never takes a book move: a book move proves no mate.
-            if (ownBook && !isPonder && goSession.mateMoves == 0) {
+            // Nor does go searchmoves: the book move need not be in the list.
+            List<Move> searchMovesList = parseSearchMoves(parts, searchBoard);
+            if (ownBook && !isPonder && goSession.mateMoves == 0 && searchMovesList.isEmpty()) {
                 long halfMoves = 2L * (Math.max(1, searchBoard.getFullMoves()) - 1)
                         + (Piece.isWhite(searchBoard.getActiveColor()) ? 0 : 1);
                 if (halfMoves < bookDepth * 2L) {
@@ -1229,13 +1313,14 @@ public class UciApplication {
             }
 
             // Configure Syzygy probing
-            if (syzygyOnline) {
+            if (syzygyTables != null) {
+                useLocalSyzygyTables(searcher);
+            } else if (syzygyOnline) {
                 searcher.setSyzygyProber(onlineSyzygyProber());
                 searcher.setSyzygyProbeDepth(syzygyProbeDepth);
                 searcher.setSyzygy50MoveRule(syzygy50MoveRule);
             }
 
-            List<Move> searchMovesList = parseSearchMoves(parts, searchBoard);
             if (!searchMovesList.isEmpty()) {
                 searcher.setSearchMoves(searchMovesList);
             }
@@ -1320,6 +1405,7 @@ public class UciApplication {
                         + " latest_move=" + (latestIterativeBestMove == null
                                 ? "-" : moveToUci(latestIterativeBestMove))
                         + " main_score_cp=" + (result == null ? 0 : result.scoreCp())
+                        + " main_score_lowerbound=" + (result != null && result.lowerBound())
                         + " main_nodes=" + (result == null ? 0 : result.nodesVisited())
                         + " main_qnodes=" + (result == null ? 0 : result.quiescenceNodes())
                         + " main_tt_hits=" + (result == null ? 0 : result.ttHits())
@@ -1483,7 +1569,9 @@ public class UciApplication {
     /**
      * The info line for an iteration. A discarded one (see {@link IterationInfo}) reports only its totals: its move is
      * not the one that will be played. Marking its score as a bound would not be enough, because Cute Chess 1.5.1 reads
-     * {@code score cp N upperbound} as an exact score and takes the depth and the variation of any info line.
+     * {@code score cp N upperbound} as an exact score and takes the depth and the variation of any info line. A lower
+     * bound line (a move that failed high, see {@link IterationInfo}) is the answer, so it keeps its move and is marked
+     * {@code lowerbound}; a reader that ignores the mark takes the bound for the score.
      */
     static String infoLine(IterationInfo info, boolean showMultiPv) {
         StringBuilder sb = new StringBuilder("info");
@@ -1525,6 +1613,9 @@ public class UciApplication {
             sb.append(" score mate ").append(mateInMoves);
         } else {
             sb.append(" score cp ").append(score);
+        }
+        if (info.lowerBound()) {
+            sb.append(" lowerbound");
         }
     }
 

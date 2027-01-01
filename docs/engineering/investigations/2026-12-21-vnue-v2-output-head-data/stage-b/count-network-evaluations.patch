@@ -1,0 +1,30 @@
+--- a/NnueEvaluator.java
++++ b/NnueEvaluator.java
+@@ -29,6 +29,13 @@
+ 
+     private static final Logger LOG = LoggerFactory.getLogger(NnueEvaluator.class);
+ 
++    static long networkCalls;
++    static long classicalCalls;
++    static {
++        Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(
++                "networkScore calls " + networkCalls + ", Classical-owned calls " + classicalCalls)));
++    }
++
+     // References Board's own constant (not a duplicated literal) — the accumulator
+     // stack is pushed/popped in lockstep with Board's unmake stack and can't safely
+     // be sized independently of it.
+@@ -292,7 +299,12 @@
+      */
+     @Override
+     public int evaluate(Board board) {
+-        return classicalOwns(board) ? classical.evaluate(board) : networkScore(board);
++        if (classicalOwns(board)) {
++            classicalCalls++;
++            return classical.evaluate(board);
++        }
++        networkCalls++;
++        return networkScore(board);
+     }
+ 
+     /**

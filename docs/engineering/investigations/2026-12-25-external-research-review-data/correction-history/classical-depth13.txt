@@ -1,0 +1,7 @@
+Bench   : depth 13 | hash 16 MB | 31 positions | evaluator Classical | instrumentation on
+PROBE ch: lookups=11856004 nonZero=10930124 saturated=7789363 meanAbsCp=25.955158078556654 buckets[0,1-7,8-15,16-31,32]=[1021599, 549218, 528156, 1967668, 7789363] foreignColorSwap=355528 foreignIndex=1017173 endEntries=253952 endNonZero=106574 endSaturated=61671
+PROBE evalErr depthBucket=1 n=1525291 rawMeanCp=201.2558416721793 corrMeanCp=192.10128100146136
+PROBE evalErr depthBucket=2 n=792680 rawMeanCp=221.51255992329817 corrMeanCp=211.46195816723016
+PROBE evalErr depthBucket=3-4 n=725913 rawMeanCp=155.13444310819617 corrMeanCp=146.83929892425127
+PROBE evalErr depthBucket=5-7 n=208942 rawMeanCp=98.28372945602129 corrMeanCp=90.534708196533
+PROBE evalErr depthBucket=8+ n=34861 rawMeanCp=60.43111213103468 corrMeanCp=53.8603883996443

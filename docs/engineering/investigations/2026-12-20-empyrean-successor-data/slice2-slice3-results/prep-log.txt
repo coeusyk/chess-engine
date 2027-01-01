@@ -1,0 +1,90 @@
+=== 1. build-base ===
+build-base: kept=253793432 dropped=127 le7_total=12899541 (5.0827%)
+R=253793432
+=== 2. permute (C1b) ===
+permute: src=/home/coeusyk/projects/vex-nnue-work/successor/slice2/base/train.bf dst=/home/coeusyk/projects/vex-nnue-work/successor/slice2/c1b/train.bf seed=20261221 records=253793432
+=== 3. build-te ===
+build-te: R=253793432 sum_extra=7931134 fE=3.1250% p_base=0.968750 want_base=245862298
+  [TE] KK                        uniq=        0 sp=0.0000% base=        0 extra=        0 tot=        0 (0.0000%) rep=0.00x
+  [TE] KPK                       uniq=    61822 sp=0.2080% base=    59917 extra=   468000 tot=   527917 (0.2080%) rep=8.54x
+  [TE] KPPK                      uniq=    26174 sp=0.0960% base=    25386 extra=   218286 tot=   243672 (0.0960%) rep=9.31x
+  [TE] KPvKP                     uniq=   211331 sp=0.1340% base=   204792 extra=   135356 tot=   340148 (0.1340%) rep=1.61x
+  [TE] KRK                       uniq=     9181 sp=0.0410% base=     8902 extra=    95161 tot=   104063 (0.0410%) rep=11.33x
+  [TE] KRPKR                     uniq=  1129981 sp=0.3250% base=  1094861 extra=        0 tot=  1094861 (0.4314%) rep=0.97x
+  [TE] KRKP                      uniq=   168313 sp=0.0270% base=   163072 extra=        0 tot=   163072 (0.0643%) rep=0.97x
+  [TE] KQK                       uniq=      197 sp=0.0050% base=      190 extra=     1779 tot=     1969 (0.0008%) rep=9.99x
+  [TE] KQKR                      uniq=   211044 sp=0.0020% base=   204504 extra=        0 tot=   204504 (0.0806%) rep=0.97x
+  [TE] KBNK                      uniq=   370396 sp=0.0000% base=   358715 extra=        0 tot=   358715 (0.1413%) rep=0.97x
+  [TE] KBBK                      uniq=    29463 sp=0.0000% base=    28518 extra=        0 tot=    28518 (0.0112%) rep=0.97x
+  [TE] KBK                       uniq=        0 sp=0.0000% base=        0 extra=        0 tot=        0 (0.0000%) rep=0.00x
+  [TE] KNK                       uniq=        0 sp=0.0000% base=        0 extra=        0 tot=        0 (0.0000%) rep=0.00x
+  [TE] KNNK                      uniq=    75154 sp=0.0000% base=    72724 extra=        0 tot=    72724 (0.0287%) rep=0.97x
+  [TE] KRKB                      uniq=   113149 sp=0.0910% base=   109585 extra=   121339 tot=   230924 (0.0910%) rep=2.04x
+  [TE] KRKN                      uniq=    89095 sp=0.0000% base=    86366 extra=        0 tot=    86366 (0.0340%) rep=0.97x
+  [TE] pawn_2plus_le7            uniq=   977640 sp=0.6360% base=   947148 extra=   667038 tot=  1614186 (0.6360%) rep=1.65x
+  [TE] minor_only_le7            uniq=  3146203 sp=2.7880% base=  3047711 extra=  4027878 tot=  7075589 (2.7879%) rep=2.25x
+  [TE] bare_king_pawnless_other  uniq=     9602 sp=0.0020% base=     9297 extra=        0 tot=     9297 (0.0037%) rep=0.97x
+  [TE] other_le5                 uniq=  1285190 sp=0.5360% base=  1245159 extra=   115306 tot=  1360465 (0.5361%) rep=1.06x
+  [TE] other_6_7                 uniq=  4985606 sp=2.7230% base=  4829759 extra=  2080991 tot=  6910750 (2.7230%) rep=1.39x
+build-te DONE: /home/coeusyk/projects/vex-nnue-work/successor/slice2/te/train.bf records=253793432
+=== 4. build-tm-tu ===
+scanned data_0000.parquet
+scanned data_0002.parquet
+scanned data_0003.parquet
+scanned data_0001.parquet
+scanned data_0004.parquet
+scanned data_0005.parquet
+scanned data_0006.parquet
+scanned data_0007.parquet
+scanned data_0010.parquet
+scanned data_0009.parquet
+scanned data_0011.parquet
+scanned data_0008.parquet
+scanned data_0012.parquet
+scanned data_0013.parquet
+scanned data_0014.parquet
+scanned data_0015.parquet
+scanned data_0016.parquet
+scanned data_0017.parquet
+scanned data_0018.parquet
+scanned data_0019.parquet
+pools extracted; mixing TM (want_m=28525445) and TU (want_u=74902090) for R=253793432
+label=TM
+total_records=253793432
+kept_base=225267987
+kept_pool=28525445
+pool_dedup_available=31937153
+fraction=0.112396
+tag_kept_mate=28525445
+tag_kept_cap=0
+tag_kept_check=0
+tag_kept_promo=0
+tag_avail_mate=31937153
+tag_avail_cap=0
+tag_avail_check=0
+tag_avail_promo=0
+label=TU
+total_records=253793432
+kept_base=178891342
+kept_pool=74902090
+pool_dedup_available=106893388
+fraction=0.295130
+tag_kept_mate=0
+tag_kept_cap=56970396
+tag_kept_check=17458349
+tag_kept_promo=473345
+tag_avail_mate=0
+tag_avail_cap=81302505
+tag_avail_check=24916240
+tag_avail_promo=674643
+=== 5. verify-bf all 5 ===
+verify-bf /home/coeusyk/projects/vex-nnue-work/successor/slice2/base/train.bf: records=253793432 want=253793432 excl_hits=0 le7=12899541 (5.0827%) |cp|>=3200=3500315 (1.3792%)
+verify-bf /home/coeusyk/projects/vex-nnue-work/successor/slice2/c1b/train.bf: records=253793432 want=253793432 excl_hits=0 le7=12899541 (5.0827%) |cp|>=3200=3500315 (1.3792%)
+verify-bf /home/coeusyk/projects/vex-nnue-work/successor/slice2/te/train.bf: records=253793432 want=253793432 excl_hits=0 le7=20427740 (8.0490%) |cp|>=3200=4570288 (1.8008%)
+verify-bf /home/coeusyk/projects/vex-nnue-work/successor/slice2/tm/train.bf: records=253793432 want=253793432 excl_hits=0 le7=23276384 (9.1714%) |cp|>=3200=31632619 (12.4639%)
+verify-bf /home/coeusyk/projects/vex-nnue-work/successor/slice2/tu/train.bf: records=253793432 want=253793432 excl_hits=0 le7=12022347 (4.7371%) |cp|>=3200=3516733 (1.3857%)
+c4f3daf0ed21edbe16885c007539d4192e33cca8de12990ed631125be3a5435b  /home/coeusyk/projects/vex-nnue-work/successor/slice2/base/train.bf
+fa247e795c67c5830358ad6436253f2498b6fdbbf98aec877d2d4aa3185cbf54  /home/coeusyk/projects/vex-nnue-work/successor/slice2/c1b/train.bf
+d18f3cf4f03d5195d1e5ccd04bd7a03ba924dc6cd0d92dfb4691063e93f80714  /home/coeusyk/projects/vex-nnue-work/successor/slice2/te/train.bf
+08960a9d52da96470c8995104e03f679517ab46d1e2d72ab949cfc02e8522056  /home/coeusyk/projects/vex-nnue-work/successor/slice2/tm/train.bf
+5d84aede103c7242d73abb387d039dbfcc82a0dded95e06d5a8ee724c75fd42f  /home/coeusyk/projects/vex-nnue-work/successor/slice2/tu/train.bf

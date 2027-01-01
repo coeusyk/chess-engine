@@ -7,10 +7,13 @@ import org.slf4j.LoggerFactory;
 
 public class TimeManager {
     private static final Logger LOG = LoggerFactory.getLogger(TimeManager.class);
+    private static final long MIN_BLOCKING_PROBE_MS = 50;
+
     private long moveOverheadMs = 30;
     private volatile long softLimitMs = 1;
     private volatile long hardLimitMs = 1;
     private volatile long startNanos;
+    private volatile long reportNanos;
     private boolean originPending;
     private long pendingOriginNanos;
     private long ponderSoftLimitMs;
@@ -23,6 +26,9 @@ public class TimeManager {
      * Updated by the search thread and reset by the command thread on ponderhit.
      */
     private volatile double stabilityScale = 1.0;
+
+    /** The budget is a fixed time for this move ({@code go movetime}), which no stability scale shortens or extends. */
+    private boolean fixedTime;
 
     public void setMoveOverheadMs(long moveOverheadMs) {
         if (moveOverheadMs < 0) {
@@ -37,12 +43,14 @@ public class TimeManager {
 
     /**
      * Sets the stability multiplier applied to the soft limit.
-     * Must be called from the main search thread only.
+     * Must be called from the main search thread only. Has no effect on a fixed time for the move.
      *
      * @param scale multiplier in [0.4, 2.0]; clamped silently outside that range
      */
     public void setStabilityScale(double scale) {
-        this.stabilityScale = Math.max(0.4, Math.min(2.0, scale));
+        if (!fixedTime) {
+            this.stabilityScale = Math.max(0.4, Math.min(2.0, scale));
+        }
     }
 
     public double getStabilityScale() {
@@ -58,6 +66,7 @@ public class TimeManager {
         softLimitMs = usable;
         hardLimitMs = usable;
         stabilityScale = 1.0;
+        fixedTime = true;
     }
 
     /**
@@ -114,8 +123,12 @@ public class TimeManager {
         // from consuming an unreasonable fraction of the remaining clock time.
         long hard = Math.min(remaining / 3, soft * 2) - overhead;
 
-        softLimitMs = Math.max(soft, 50);
-        hardLimitMs = Math.max(hard, softLimitMs + 50);
+        // The floor under the soft limit, and under the distance from it to the hard limit, is what the move gets back,
+        // 50 ms at most: a fixed 50 ms uses up a clock without an increment. The hard limit keeps 5 ms, which gives the
+        // first iteration a few milliseconds. On a loaded machine that can still be too little.
+        long floor = Math.max(0, Math.min(50, increment));
+        softLimitMs = Math.max(soft, Math.max(floor, 1));
+        hardLimitMs = Math.max(hard, Math.max(softLimitMs + floor, 5));
 
         // Safety cap: never spend more than half of remaining clock on a single move.
         long safetyMax = Math.max(1L, (remaining - overhead) / 2);
@@ -124,6 +137,7 @@ public class TimeManager {
 
         // Reset stability scale for the new position.
         stabilityScale = 1.0;
+        fixedTime = false;
 
         LOG.debug(String.format("[TIME] move=%d divisor=%d allocated soft=%dms hard=%dms",
                 moveNumber, divisor, softLimitMs, hardLimitMs));
@@ -142,7 +156,13 @@ public class TimeManager {
 
     public synchronized void startNow() {
         startNanos = originPending ? pendingOriginNanos : System.nanoTime();
+        reportNanos = startNanos;
         originPending = false;
+    }
+
+    /** Time searched, for info lines. Unlike {@link #elapsedMs()}, ponderhit does not restart it during a search. */
+    public long searchedMs() {
+        return reportNanos == 0 ? 0 : (System.nanoTime() - reportNanos) / 1_000_000L;
     }
 
     public boolean shouldStopSoft() {
@@ -151,6 +171,15 @@ public class TimeManager {
 
     public boolean shouldStopHard() {
         return hardLimitMs <= elapsedMs();
+    }
+
+    /**
+     * Whether a table probe that blocks has to end, or must not begin. It gets half of the soft limit, so that the other
+     * half is left for a search, and nothing when that half is too short for an answer over a network.
+     */
+    public boolean isBlockingProbeTimeSpent() {
+        long share = softLimitMs / 2;
+        return share < MIN_BLOCKING_PROBE_MS || elapsedMs() >= share;
     }
 
     public long getSoftLimitMs() {

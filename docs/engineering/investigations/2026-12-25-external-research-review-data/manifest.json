@@ -1,0 +1,520 @@
+{
+ "baseline": "96e180d",
+ "created": "2026-12-25",
+ "backup": "Two private copies outside the checkout, the second on another physical disk. On 2026-12-25 the second copy was restored to an empty folder: all checksums below matched, and both evidence archives unpacked to the same files. No copy off the machine. Transcripts of run A were not delivered.",
+ "note": "Archives are named by a logical id. They are private and not in Git. A file with the same SHA-256 is the archive, whatever its name. A matching hash identifies a file and says nothing about its claims.",
+ "archives": {
+  "report-a": {
+   "sha256": "4804e6f9be81ef49e24571b95bb94e0147d09953327edc83750cf09180b02947",
+   "bytes": 43426,
+   "content": "report A as delivered"
+  },
+  "report-b": {
+   "sha256": "573d5b46574aa682412afeeea625945defa703b716ad5f261f6f33557cf71e74",
+   "bytes": 43306,
+   "content": "report B as delivered"
+  },
+  "evidence-a": {
+   "sha256": "069d82f5b682189d182c2ea13091acbd669a5b10a1eabe3827589f194a7570ed",
+   "bytes": 21662872,
+   "content": "plans, scripts, results and agent reports of run A"
+  },
+  "evidence-b": {
+   "sha256": "b1e09d784674b133c05fb9f7d77875714d1ff9b5d3427316c2da794e30dffdda",
+   "bytes": 104200512,
+   "content": "sources, patches, raw outputs and reviews of run B"
+  },
+  "transcripts-b": {
+   "sha256": "fdb10819f68f0976052176915c9c79b8126feb6402496627e9279c82d9af402f",
+   "bytes": 79969793,
+   "content": "agent transcripts of run B, private, not used for any claim"
+  },
+  "evidence-b-interim": {
+   "sha256": "2ce30d54b91016f672e3027994fd1da8db8eedd7b823cb92ef8d7dd3e0920f09",
+   "bytes": 96655153,
+   "content": "earlier snapshot of evidence-b. No path is missing from the final one, 34 files hold earlier versions"
+  },
+  "transcripts-b-interim": {
+   "sha256": "51fd9d92f15a410f56655c586cd16f389e911f6074b31813d40ada4dd357870d",
+   "bytes": 70429647,
+   "content": "earlier snapshot of transcripts-b. No path is missing from the final one, 8 files hold shorter versions"
+  }
+ },
+ "sanitized": {
+  "reports/report-a-opus.md": "report-a",
+  "reports/report-b-sonnet.md": "report-b"
+ },
+ "claims": [
+  {
+   "id": "mated-scores",
+   "section": "1",
+   "status": "confirmed from saved output, partly rechecked",
+   "claim": "89 logged nodes, 70 distinct claims, 49 false at the stated distance",
+   "archive": "evidence-b",
+   "members": [
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-exact/runs/e1_nodes_adv.tsv",
+     "sha256": "ac38946fbc9973f4e75eed9cd776fdebb856cb0f364a0e7ae1d26b0226cf4cea"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-exact/runs/e1_verify.tsv",
+     "sha256": "de206cab2832b2a3848314dbf94f33b77113065dd1d722ed556bd7d31bda970c"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-exact/runs/e1_nodes.log",
+     "sha256": "9987b0f8aa3922f5459092d84c37a1e56427460b6c999aeae8d2a529cb3bfaaa"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-exact/data/e1_nodes.tsv",
+     "sha256": "9f376647a2224186acad393423f93ea05bc0c9a7e841200c01ea84d3e98a2474"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-exact/h/patch_e1.py",
+     "sha256": "cc82fd8e335e68d87f9559714d26091cffead4b94b61ec3c44730c2be79f450f"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-exact/h/MateSolver.java",
+     "sha256": "075fd0d3f65052422c94c94a61f0c0e85431ddf7de2f63e9d6197d507ae9de8f"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/patches/agents__adv-exact__e1__src.patch",
+     "sha256": "5590fc68e5b0322e2e2d7cb2c6a8c9c29a7e288ead8acdec08f3c5b8a237a3de"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/research/adversary/exact.md",
+     "sha256": "848399af71d02253075019d39469c4d140a093f9c6a57850ee8742174782f83f"
+    }
+   ],
+   "included": [
+    "mated-scores/events.tsv",
+    "mated-scores/original-verdicts.tsv",
+    "mated-scores/verified.tsv",
+    "mated-scores/positions.tsv",
+    "mated-scores/verify_claims.py",
+    "mated-scores/instrumentation-and-guards.patch",
+    "mated-scores/run-counters.txt"
+   ],
+   "prerequisites": "python-chess for the check. A build of 96e180d with the patch for a live repeat",
+   "omissions": "12 claims at distances 3 and 4 not rechecked. Move history, skipped moves and root position were never logged. Classical only. positions.tsv has 300 rows, rows 40 and 203 (counted from 0) were already over and not searched"
+  },
+  {
+   "id": "mated-scores-windows",
+   "section": "1",
+   "status": "new in this review, computed from saved output",
+   "claim": "all 30 rows of losing-capture pruning alone have a mated score as alpha, 13 of them false, in four positions",
+   "archive": "evidence-b",
+   "members": [
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-exact/runs/e1_nodes_adv.tsv",
+     "sha256": "ac38946fbc9973f4e75eed9cd776fdebb856cb0f364a0e7ae1d26b0226cf4cea"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-exact/runs/e1_verify.tsv",
+     "sha256": "de206cab2832b2a3848314dbf94f33b77113065dd1d722ed556bd7d31bda970c"
+    }
+   ],
+   "included": [
+    "mated-scores/events.tsv",
+    "mated-scores/original-verdicts.tsv"
+   ],
+   "prerequisites": "none",
+   "omissions": "the proposed repair is not built"
+  },
+  {
+   "id": "guard-costs",
+   "section": "1",
+   "status": "mate counts confirmed from saved output, node ratios only from report text",
+   "claim": "mates of 449: 259 and 259 at 200,000 nodes for both repairs, 319 and 316 at 1,000,000 for the conservative one. +6.3 and -2.0 percent nodes to depth 13",
+   "archive": "evidence-b",
+   "members": [
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/research/adversary/exact.md",
+     "sha256": "848399af71d02253075019d39469c4d140a093f9c6a57850ee8742174782f83f"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-exact/runs/nr_strict_200000.tsv",
+     "sha256": "39074945290c58ed1f9b3e2a17a42521fd54acf94a4d432cc94845dfb29dc972"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-exact/runs/nr_noclaim_200000.tsv",
+     "sha256": "68fd574e5e0683c9b83a3c0c191fb08040ac692d82202a4c4479e60d03b954e3"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-exact/runs/nr_off_200000.tsv",
+     "sha256": "7356df30d380072e26bf00ab9849bb146fc95dc1196643b89c351469347797f7"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-exact/runs/nr_off_1000000.tsv",
+     "sha256": "b246ee6fba08c36589deea6aed6aee7e29ae036ae94916f84e97abe8ff9df658"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-exact/runs/nr_strict_1000000.tsv",
+     "sha256": "e3d0a89b8822cbb22c3a9bf0af04ffe3e6f11b561ada2ead51e257bfdf83408e"
+    }
+   ],
+   "included": [
+    "mated-scores/repair-comparison.tsv"
+   ],
+   "prerequisites": "none for the counts",
+   "omissions": "the bench output of the two patched builds is not in the archive. Returning alpha was not run at 1,000,000 nodes"
+  },
+  {
+   "id": "correction-saturation-classical",
+   "section": "2",
+   "status": "confirmed from saved output",
+   "claim": "65.7 percent of 11,856,004 reads at the cap, bench positions, depth 13",
+   "archive": "evidence-b",
+   "members": [
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/search-runtime/probe13.txt",
+     "sha256": "f624b256531d16a20072445b27f7963112c835f94be5403d8dc6b11e4ab66cae"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/patches/agents__search-runtime.patch",
+     "sha256": "714330c902a6efbbe753f8cfcc849a13e1c8df8e772ba75b839532569215ee72"
+    }
+   ],
+   "included": [
+    "correction-history/classical-depth13.txt"
+   ],
+   "prerequisites": "none",
+   "omissions": "instrumentation patch stays in the private archive"
+  },
+  {
+   "id": "correction-saturation-other",
+   "section": "2",
+   "status": "unverified, raw output missing",
+   "claim": "55 and 56 percent with Empyrean I, 68 percent with Classical, constant of 21 cp as good as the table",
+   "archive": "evidence-a and evidence-b",
+   "members": [
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/research/dossier/search-runtime.md",
+     "sha256": "e0d1e7646686e350c9a7e7dcfa07d53c9b4d4d1e27601e070fc9e8e4dca144a4"
+    },
+    {
+     "archive": "evidence-a",
+     "path": "research/evidence/evaluation-learning.md",
+     "sha256": "ebf30d1bc161968f5ce1bae8f0a351bbb8c4fae322e819ab4475acb1e4374e74"
+    },
+    {
+     "archive": "evidence-a",
+     "path": "research/evidence/search-structure.md",
+     "sha256": "4e60552caf7727b6b00d72b6f0c2a827edf9344cce01a2b94b6787105381f885"
+    }
+   ],
+   "included": [],
+   "prerequisites": "new instrumented runs",
+   "omissions": "no raw counters in either archive"
+  },
+  {
+   "id": "late-quiet-rule",
+   "section": "3",
+   "status": "confirmed from saved output, timing provisional",
+   "claim": "search calls 0.847 and 0.855 on the bench, median time 0.90 and 0.86, known mates 730 to 729 and 771 to 771",
+   "archive": "evidence-b",
+   "members": [
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/patches/screen__pre.patch",
+     "sha256": "63ea67df95f5ce9a32c0f84f738d161ec51b95b00b6077e022aa79133786e602"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/screen/out/timing.tsv",
+     "sha256": "0e8a96ee4a6fb630575f98595f81e5c4d282b9319d31f83feaa4dfe885ea8ea0"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/screen/out/ref-classical.jsonl",
+     "sha256": "e1e511096fd824155e404f747fe5f8b06ae7aa44b7d656bbad8eaf6c0caf578c"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/screen/out/pre-classical.jsonl",
+     "sha256": "2453cee23037d7ecb3d2787c69b5cf9721a4a78c421cc75308c6515d70df7db2"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/screen/out/ref-nnue.jsonl",
+     "sha256": "2128091119c5a63ebc0cc40c2e9e6ec83a95a5b997cfd2dc8f71f651cca5dd51"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/screen/out/pre-nnue.jsonl",
+     "sha256": "dd8996e03aaf39df1df0cb6a5b5b9a24d2feee2752f34c6cec94ca051461010c"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/screen/out/ref-short10m.jsonl",
+     "sha256": "330d7f7ef5014e158c72136f01b7f12c4c532ceb7273ef85e377270e7d27831a"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/screen/out/pre-short10m.jsonl",
+     "sha256": "da8e1ba0acf48097a0c9a0aa2a60f7fe75aee987b6756bf33aae27d9fc39791c"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/screen/out/acct-classical-ref.txt",
+     "sha256": "dfd38e9cc0c2fcf9462fe83a4e1aa3cf1fb4ad6f91d03a2d6a02fb0c8c5a42f7"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/screen/out/acct-classical-pre.txt",
+     "sha256": "a3fa8c63e37a7be87ee807880d070b81727d4c82efd4bd737f63b96734fbdbc5"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/screen/out/acct-nnue-ref.txt",
+     "sha256": "83cdd98af472bdff0efd50f6fe3c5278228e4379ea6253640b6b153f9012fee4"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/screen/out/acct-nnue-pre.txt",
+     "sha256": "62b15d2852c4dc3c00c09b7a5e9a5afabeaf01fea408801fa914cce1bd9341a8"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/research/adversary/selectivity.md",
+     "sha256": "4eb28eeb562818cc59cf68535563560c101e0ee12e2f25e6288208e199b6448b"
+    }
+   ],
+   "included": [
+    "late-quiet-pruning/rule-before-make.patch",
+    "late-quiet-pruning/timing.tsv",
+    "late-quiet-pruning/mates-lost-and-gained.tsv",
+    "late-quiet-pruning/screen-outcomes.tsv",
+    "late-quiet-pruning/short-mates-at-10m.tsv",
+    "late-quiet-pruning/bench-calls.tsv"
+   ],
+   "prerequisites": "a build of 96e180d with the patch, and Empyrean I from networks/empyrean-1",
+   "omissions": "the 500-position count of search calls and the 55 percent for mates-60 are report text from an earlier build without the two guards. Native timing does not exist"
+  },
+  {
+   "id": "fifty-move-work",
+   "section": "4",
+   "status": "confirmed from saved output, one position per ending",
+   "claim": "queen against rook takes 15.9 times the nodes at clock 75. On 36 game positions 0.85 with the move kept and 0.47 with a clock bucket",
+   "archive": "evidence-b",
+   "members": [
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/verify/clock_results.txt",
+     "sha256": "f673c21aa811af7496c57c8149bd4f69464d6aefd19c4d4ad3c9bc72783dcd12"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/verify/clock.py",
+     "sha256": "cbea8779b9ac229017fc2e45cb924f9f351985d96f2103889c60cebb90d1b9c6"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/research/dossier/search-runtime.md",
+     "sha256": "e0d1e7646686e350c9a7e7dcfa07d53c9b4d4d1e27601e070fc9e8e4dca144a4"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-exact/runs/c7_fresh11.tsv",
+     "sha256": "4e22c9a33c0ea415e960bcc250b9411781369b10b0725d975a851cd3bf33f527"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-exact/runs/c7_fresh13.tsv",
+     "sha256": "84935384f386a0ad9ba7356bd1609f3705f4e7930be268378a5646031376d8f0"
+    }
+   ],
+   "included": [
+    "fifty-move/fixed-depth-11.txt",
+    "fifty-move/table-policies.tsv"
+   ],
+   "prerequisites": "none",
+   "omissions": "exposure in games is taken from the text of run B"
+  },
+  {
+   "id": "mate-prover",
+   "section": "5",
+   "status": "report text only, raw output missing",
+   "claim": "solves mates-60 and mirror-4 in 663 and 3,351 made moves, 88 of 95 short mates",
+   "archive": "evidence-a",
+   "members": [
+    {
+     "archive": "evidence-a",
+     "path": "research/adversary/guarantees.md",
+     "sha256": "082c574d022f8f76e22d9b62c1f99595c4271eb404e11f27c0f184e423ea14c7"
+    },
+    {
+     "archive": "evidence-a",
+     "path": "research/inventions/strategy.md",
+     "sha256": "93495392714f3ad2c011420d34dbbb7ecca977f2e1233ecfd9adf93621b49cf3"
+    },
+    {
+     "archive": "evidence-a",
+     "path": "sandbox/crit-guarantees/prover/Prover.java",
+     "sha256": "59d562daa32afec62052f53459bc1a0d1d7a34c48db324f54e88842bc0744491"
+    },
+    {
+     "archive": "evidence-a",
+     "path": "sandbox/crit-guarantees/prover/MoveUci.java",
+     "sha256": "1c8f2976a746f7d764f4711d5b5abe30a6b165fceed6641c531b2e380783a932"
+    },
+    {
+     "archive": "evidence-a",
+     "path": "sandbox/crit-guarantees/prover/verify.py",
+     "sha256": "591586d23d7d504c0de71e068f54b37487c1bc523a64194fb1d199762962661b"
+    }
+   ],
+   "included": [
+    "mate-prover/Prover.java.txt",
+    "mate-prover/MoveUci.java.txt",
+    "mate-prover/verify.py.txt"
+   ],
+   "prerequisites": "an engine build to compile against",
+   "omissions": "results and position lists of the prover runs"
+  },
+  {
+   "id": "disagreement-counts",
+   "section": "6",
+   "status": "confirmed, reconstructed from saved output",
+   "claim": "14 and 72 strong preferences, the hybrid keeps 4 and 65",
+   "archive": "evidence-a",
+   "members": [
+    {
+     "archive": "evidence-a",
+     "path": "sandbox/lead/confirm3/PREREG3.md",
+     "sha256": "f3e1fad7111bb779416632bc773b0d9847ca7b7681065283716833aecfac0545"
+    },
+    {
+     "archive": "evidence-a",
+     "path": "sandbox/lead/confirm3/arms3.py",
+     "sha256": "5399c7ca4135a483033510f6aa6ef7f7cdf97dad35902f6f25fb158827ff623a"
+    },
+    {
+     "archive": "evidence-a",
+     "path": "sandbox/lead/confirm3/an3.py",
+     "sha256": "19556a5f4834f61ad52ee108a5b82eb4cdc84a11c00a65e537f8448ba67b8bfe"
+    },
+    {
+     "archive": "evidence-a",
+     "path": "sandbox/lead/confirm3/an3_out.txt",
+     "sha256": "09362de80b1117cec72ec31eab816a97e74a2748b4104975b1abedf1fd0a6649"
+    },
+    {
+     "archive": "evidence-a",
+     "path": "sandbox/lead/confirm3/explore3_out.txt",
+     "sha256": "46cad08a77ecc48d6dfbda6bf73d37f65a5983e762b10c80d67063409b05ffcd"
+    },
+    {
+     "archive": "evidence-a",
+     "path": "sandbox/lead/confirm3/net_0.jsonl",
+     "sha256": "87d80df35a2e845a3551bf272c6eb750c0901281f537c10c359a3aa458361ef7"
+    },
+    {
+     "archive": "evidence-a",
+     "path": "sandbox/lead/confirm3/net_1.jsonl",
+     "sha256": "185de1e14595a5f3ec96768356f3dc9ccf676fc3c3c98baa8d8d8023020a5e99"
+    },
+    {
+     "archive": "evidence-a",
+     "path": "sandbox/lead/confirm3/d400_0.tsv",
+     "sha256": "f6960e164804cc6c704ab05e3661afd79bf009d1d81fe07851cb0676ba74a757"
+    },
+    {
+     "archive": "evidence-a",
+     "path": "sandbox/lead/confirm3/b1m_0.tsv",
+     "sha256": "c22ca4d95b37cef2a9b0a7e920fd0129b11e9bfc5df4e3ead7cb14421fd01c44"
+    },
+    {
+     "archive": "evidence-a",
+     "path": "sandbox/lead/confirm3/b1m_1.tsv",
+     "sha256": "999ab7165a4b4eb42dbcba8e110c2f7f08de327a1a50cab491b4e498b2c47c89"
+    }
+   ],
+   "included": [
+    "disagreement/roots.tsv",
+    "disagreement/analyse.py"
+   ],
+   "prerequisites": "none",
+   "omissions": "network, lc0 and grader runs cannot be repeated from the data folder"
+  },
+  {
+   "id": "disagreement-headroom",
+   "section": "6",
+   "status": "new in this review, exploratory",
+   "claim": "a near-perfect selector adds about 0.003 per move, three simple selectors lose",
+   "archive": "evidence-a",
+   "members": [
+    {
+     "archive": "evidence-a",
+     "path": "sandbox/lead/confirm3/an3.py",
+     "sha256": "19556a5f4834f61ad52ee108a5b82eb4cdc84a11c00a65e537f8448ba67b8bfe"
+    }
+   ],
+   "included": [
+    "disagreement/roots.tsv",
+    "disagreement/analyse.py"
+   ],
+   "prerequisites": "none",
+   "omissions": "development positions, unequal budgets"
+  },
+  {
+   "id": "move-quality-screen",
+   "section": "7",
+   "status": "confirmed from saved output",
+   "claim": "reverse futility pruning (+51.5 Elo) last of 15 with z = -3.04",
+   "archive": "evidence-b",
+   "members": [
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-methodology/data/analysis_final.txt",
+     "sha256": "fff50916a336a6a1476dfea6acee18a864d10446106de97929237b9caf55576b"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/research/adversary/methodology.md",
+     "sha256": "5822e4e8f9b6a94f65ddb3c38526fcfa9420b7b4baad10c627c45950f5bf9263"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/research/adversary/methodology-criteria.md",
+     "sha256": "d63d6dc0faec6e7661bc15642495e2b9dc76ec57995164258e12b442a05268ca"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-methodology/data/grades.jsonl",
+     "sha256": "835c08ae011432af116a4949609bf1e6147074649c1387cb1ce896908439dbdc"
+    },
+    {
+     "archive": "evidence-b",
+     "path": "vex-research/lab/agents/adv-methodology/scripts/analyze.py",
+     "sha256": "0e4b649a9543b632b1e8d07f51f71267bd86ca224a53924c7e9ed3aaad15b477"
+    }
+   ],
+   "included": [
+    "move-quality-screen/analysis-final.txt",
+    "move-quality-screen/changes.tsv",
+    "move-quality-screen/graded-differences.tsv"
+   ],
+   "prerequisites": "none",
+   "omissions": "positions, moves and the grades themselves stay in the private archive"
+  }
+ ]
+}

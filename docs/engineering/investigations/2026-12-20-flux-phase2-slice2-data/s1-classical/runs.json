@@ -1,0 +1,296 @@
+[
+  {
+    "pair": 1,
+    "variant": "ref",
+    "nodes": 4393349,
+    "time_ms": 8780,
+    "nps": 500381
+  },
+  {
+    "pair": 1,
+    "variant": "cand1-fused",
+    "nodes": 4393349,
+    "time_ms": 9662,
+    "nps": 454703
+  },
+  {
+    "pair": 1,
+    "variant": "cand2-dot",
+    "nodes": 4393349,
+    "time_ms": 9590,
+    "nps": 458117
+  },
+  {
+    "pair": 1,
+    "variant": "cand3-evcache",
+    "nodes": 4393349,
+    "time_ms": 9245,
+    "nps": 475213
+  },
+  {
+    "pair": 1,
+    "variant": "cand4-order",
+    "nodes": 4393349,
+    "time_ms": 10278,
+    "nps": 427451
+  },
+  {
+    "pair": 1,
+    "variant": "cand5-evmicro",
+    "nodes": 4393349,
+    "time_ms": 10061,
+    "nps": 436671
+  },
+  {
+    "pair": 2,
+    "variant": "cand1-fused",
+    "nodes": 4393349,
+    "time_ms": 9984,
+    "nps": 440038
+  },
+  {
+    "pair": 2,
+    "variant": "cand2-dot",
+    "nodes": 4393349,
+    "time_ms": 9656,
+    "nps": 454986
+  },
+  {
+    "pair": 2,
+    "variant": "cand3-evcache",
+    "nodes": 4393349,
+    "time_ms": 9633,
+    "nps": 456072
+  },
+  {
+    "pair": 2,
+    "variant": "cand4-order",
+    "nodes": 4393349,
+    "time_ms": 10294,
+    "nps": 426787
+  },
+  {
+    "pair": 2,
+    "variant": "cand5-evmicro",
+    "nodes": 4393349,
+    "time_ms": 9961,
+    "nps": 441055
+  },
+  {
+    "pair": 2,
+    "variant": "ref",
+    "nodes": 4393349,
+    "time_ms": 9612,
+    "nps": 457069
+  },
+  {
+    "pair": 3,
+    "variant": "cand2-dot",
+    "nodes": 4393349,
+    "time_ms": 10254,
+    "nps": 428452
+  },
+  {
+    "pair": 3,
+    "variant": "cand3-evcache",
+    "nodes": 4393349,
+    "time_ms": 10816,
+    "nps": 406189
+  },
+  {
+    "pair": 3,
+    "variant": "cand4-order",
+    "nodes": 4393349,
+    "time_ms": 10953,
+    "nps": 401109
+  },
+  {
+    "pair": 3,
+    "variant": "cand5-evmicro",
+    "nodes": 4393349,
+    "time_ms": 10563,
+    "nps": 415918
+  },
+  {
+    "pair": 3,
+    "variant": "ref",
+    "nodes": 4393349,
+    "time_ms": 10429,
+    "nps": 421262
+  },
+  {
+    "pair": 3,
+    "variant": "cand1-fused",
+    "nodes": 4393349,
+    "time_ms": 10722,
+    "nps": 409750
+  },
+  {
+    "pair": 4,
+    "variant": "cand3-evcache",
+    "nodes": 4393349,
+    "time_ms": 10967,
+    "nps": 400597
+  },
+  {
+    "pair": 4,
+    "variant": "cand4-order",
+    "nodes": 4393349,
+    "time_ms": 11193,
+    "nps": 392508
+  },
+  {
+    "pair": 4,
+    "variant": "cand5-evmicro",
+    "nodes": 4393349,
+    "time_ms": 10808,
+    "nps": 406490
+  },
+  {
+    "pair": 4,
+    "variant": "ref",
+    "nodes": 4393349,
+    "time_ms": 10652,
+    "nps": 412443
+  },
+  {
+    "pair": 4,
+    "variant": "cand1-fused",
+    "nodes": 4393349,
+    "time_ms": 10769,
+    "nps": 407962
+  },
+  {
+    "pair": 4,
+    "variant": "cand2-dot",
+    "nodes": 4393349,
+    "time_ms": 10356,
+    "nps": 424232
+  },
+  {
+    "pair": 5,
+    "variant": "cand4-order",
+    "nodes": 4393349,
+    "time_ms": 10712,
+    "nps": 410133
+  },
+  {
+    "pair": 5,
+    "variant": "cand5-evmicro",
+    "nodes": 4393349,
+    "time_ms": 9916,
+    "nps": 443056
+  },
+  {
+    "pair": 5,
+    "variant": "ref",
+    "nodes": 4393349,
+    "time_ms": 9768,
+    "nps": 449769
+  },
+  {
+    "pair": 5,
+    "variant": "cand1-fused",
+    "nodes": 4393349,
+    "time_ms": 10055,
+    "nps": 436931
+  },
+  {
+    "pair": 5,
+    "variant": "cand2-dot",
+    "nodes": 4393349,
+    "time_ms": 9671,
+    "nps": 454280
+  },
+  {
+    "pair": 5,
+    "variant": "cand3-evcache",
+    "nodes": 4393349,
+    "time_ms": 9881,
+    "nps": 444625
+  },
+  {
+    "pair": 6,
+    "variant": "cand5-evmicro",
+    "nodes": 4393349,
+    "time_ms": 9751,
+    "nps": 450553
+  },
+  {
+    "pair": 6,
+    "variant": "ref",
+    "nodes": 4393349,
+    "time_ms": 9291,
+    "nps": 472860
+  },
+  {
+    "pair": 6,
+    "variant": "cand1-fused",
+    "nodes": 4393349,
+    "time_ms": 9297,
+    "nps": 472555
+  },
+  {
+    "pair": 6,
+    "variant": "cand2-dot",
+    "nodes": 4393349,
+    "time_ms": 9716,
+    "nps": 452176
+  },
+  {
+    "pair": 6,
+    "variant": "cand3-evcache",
+    "nodes": 4393349,
+    "time_ms": 9791,
+    "nps": 448713
+  },
+  {
+    "pair": 6,
+    "variant": "cand4-order",
+    "nodes": 4393349,
+    "time_ms": 10587,
+    "nps": 414975
+  },
+  {
+    "pair": 7,
+    "variant": "ref",
+    "nodes": 4393349,
+    "time_ms": 9799,
+    "nps": 448346
+  },
+  {
+    "pair": 7,
+    "variant": "cand1-fused",
+    "nodes": 4393349,
+    "time_ms": 9541,
+    "nps": 460470
+  },
+  {
+    "pair": 7,
+    "variant": "cand2-dot",
+    "nodes": 4393349,
+    "time_ms": 9632,
+    "nps": 456120
+  },
+  {
+    "pair": 7,
+    "variant": "cand3-evcache",
+    "nodes": 4393349,
+    "time_ms": 9296,
+    "nps": 472606
+  },
+  {
+    "pair": 7,
+    "variant": "cand4-order",
+    "nodes": 4393349,
+    "time_ms": 9985,
+    "nps": 439994
+  },
+  {
+    "pair": 7,
+    "variant": "cand5-evmicro",
+    "nodes": 4393349,
+    "time_ms": 9238,
+    "nps": 475573
+  }
+]

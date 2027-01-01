@@ -1,0 +1,149 @@
+[
+  {
+    "pair": 1,
+    "variant": "ref",
+    "nodes": 4511289,
+    "time_ms": 12275,
+    "nps": 367518
+  },
+  {
+    "pair": 1,
+    "variant": "cand1-fused",
+    "nodes": 4511289,
+    "time_ms": 11318,
+    "nps": 398594
+  },
+  {
+    "pair": 1,
+    "variant": "cand2-dot",
+    "nodes": 4511289,
+    "time_ms": 11559,
+    "nps": 390283
+  },
+  {
+    "pair": 2,
+    "variant": "cand1-fused",
+    "nodes": 4511289,
+    "time_ms": 11029,
+    "nps": 409038
+  },
+  {
+    "pair": 2,
+    "variant": "cand2-dot",
+    "nodes": 4511289,
+    "time_ms": 12474,
+    "nps": 361655
+  },
+  {
+    "pair": 2,
+    "variant": "ref",
+    "nodes": 4511289,
+    "time_ms": 11501,
+    "nps": 392251
+  },
+  {
+    "pair": 3,
+    "variant": "cand2-dot",
+    "nodes": 4511289,
+    "time_ms": 13771,
+    "nps": 327593
+  },
+  {
+    "pair": 3,
+    "variant": "ref",
+    "nodes": 4511289,
+    "time_ms": 13600,
+    "nps": 331712
+  },
+  {
+    "pair": 3,
+    "variant": "cand1-fused",
+    "nodes": 4511289,
+    "time_ms": 13633,
+    "nps": 330909
+  },
+  {
+    "pair": 4,
+    "variant": "ref",
+    "nodes": 4511289,
+    "time_ms": 14788,
+    "nps": 305064
+  },
+  {
+    "pair": 4,
+    "variant": "cand1-fused",
+    "nodes": 4511289,
+    "time_ms": 13243,
+    "nps": 340654
+  },
+  {
+    "pair": 4,
+    "variant": "cand2-dot",
+    "nodes": 4511289,
+    "time_ms": 13792,
+    "nps": 327094
+  },
+  {
+    "pair": 5,
+    "variant": "cand1-fused",
+    "nodes": 4511289,
+    "time_ms": 13097,
+    "nps": 344452
+  },
+  {
+    "pair": 5,
+    "variant": "cand2-dot",
+    "nodes": 4511289,
+    "time_ms": 13435,
+    "nps": 335786
+  },
+  {
+    "pair": 5,
+    "variant": "ref",
+    "nodes": 4511289,
+    "time_ms": 14002,
+    "nps": 322188
+  },
+  {
+    "pair": 6,
+    "variant": "cand2-dot",
+    "nodes": 4511289,
+    "time_ms": 13852,
+    "nps": 325677
+  },
+  {
+    "pair": 6,
+    "variant": "ref",
+    "nodes": 4511289,
+    "time_ms": 13696,
+    "nps": 329387
+  },
+  {
+    "pair": 6,
+    "variant": "cand1-fused",
+    "nodes": 4511289,
+    "time_ms": 13040,
+    "nps": 345957
+  },
+  {
+    "pair": 7,
+    "variant": "ref",
+    "nodes": 4511289,
+    "time_ms": 13685,
+    "nps": 329652
+  },
+  {
+    "pair": 7,
+    "variant": "cand1-fused",
+    "nodes": 4511289,
+    "time_ms": 13120,
+    "nps": 343848
+  },
+  {
+    "pair": 7,
+    "variant": "cand2-dot",
+    "nodes": 4511289,
+    "time_ms": 13773,
+    "nps": 327545
+  }
+]

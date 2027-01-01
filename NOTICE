@@ -31,6 +31,20 @@ Logback classic and Logback core 1.4.14
   (https://repo1.maven.org/maven2/ch/qos/logback/), and
   https://github.com/qos-ch/logback (tag v_1.4.14).
 
+Fathom, the Syzygy tablebase probing code (translated to Java)
+  Copyright (c) 2013-2018 Ronald de Man
+  Copyright (c) 2015 basil00
+  Copyright (c) 2016-2025 by Jon Dart
+  MIT licence: licenses/Fathom-MIT.txt (META-INF/licenses/Fathom-MIT.txt inside
+  a jar).
+  SyzygyTables.java, SyzygyProbe.java and the root ranking in
+  LocalSyzygyProber.java, all in
+  engine-core/src/main/java/coeusyk/game/chess/core/syzygy/, are translated
+  from src/tbprobe.c of https://github.com/jdart1/Fathom at commit
+  c9c6fef0 and are part of Vex's source. The few small tables the tests use
+  are in engine-core/src/test/resources/syzygy/ (see the README there) and in
+  no jar.
+
 Empyrean I network (only in a jar built with -Dvex.networkDir, where it is
 nnue/empyrean-1.nnue)
   Copyright (c) 2026 Yash Karecha (coeusyk)

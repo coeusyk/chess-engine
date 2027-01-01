@@ -1,0 +1,27 @@
+{
+  "name": "s_cap5",
+  "nnue": "../vex-nnue-work/direction-study/networks/s_cap5.nnue",
+  "simple_raw": {
+    "total": 40,
+    "mated": 21,
+    "seconds": 19.2,
+    "by_class": {
+      "KQK": {
+        "n": 10,
+        "mated": 6
+      },
+      "KRK": {
+        "n": 10,
+        "mated": 7
+      },
+      "KBBK": {
+        "n": 10,
+        "mated": 7
+      },
+      "KBNK": {
+        "n": 10,
+        "mated": 1
+      }
+    }
+  }
+}

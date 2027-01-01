@@ -1,0 +1,86 @@
+id	class	ev	kind	cls	cls2	dtz_start	need	depth30	play200k	play2M	play6M	v200000	v2000000	v6000000	margin	s_keep	s_played	rho	rhot	keep	legal
+KQvKR-09	KQvKR	classical	fifty-move	search: 2M	search: 2M	41	41	16	degraded	completed win		keep	keep	progress				0.2530544548572058	0.43550614224672796	21	26
+KQvKR-09	KQvKR	empyrean	fifty-move	6M only	6M only	41	41	18	degraded	degraded	completed win	progress	progress	progress				0.08823872592613521	0.4124971597458641	21	26
+KBvKR-15	KBvKR	classical	lost-draw	not reproduced	not reproduced	0	12	24				progress	progress	progress	-16	-312	-296	0.19867532086074915	0.05212440578146286	1	12
+KQvKR-12	KQvKR	classical	fifty-move	6M only	6M only	39	39	13	degraded	degraded	completed win	keep	progress	progress				0.2530544548572058	0.43550614224672796	23	32
+KQvKR-12	KQvKR	empyrean	fifty-move	evaluation+horizon [no 6M game]	horizon (exact knowledge) [no 6M game]	39	39	16	degraded	degraded		keep	keep	progress				0.08823872592613521	0.4124971597458641	23	32
+KQvKR-00	KQvKR	empyrean	fifty-move	evaluation+horizon [no 6M game]	horizon (exact knowledge) [no 6M game]	45	45	16	degraded	degraded		keep	keep	keep				0.08823872592613521	0.4124971597458641	15	24
+KBvKR-04	KBvKR	classical	lost-draw	undetermined	evaluation	0	14	26				lose	lose	lose	-28	-339	-311	0.19867532086074915	0.05212440578146286	1	12
+KNvKR-02	KNvKR	empyrean	lost-draw	not reproduced	not reproduced	0	18	15				progress	progress	progress	5	-172	-177	-0.0501201146244086	0.14733369350031453	3	8
+KBvKR-23	KBvKR	classical	lost-draw	6M only	6M only	0	16	24				lose	lose	progress	-8	-314	-306	0.19867532086074915	0.05212440578146286	1	10
+KBvKR-04	KBvKR	empyrean	lost-draw	not reproduced	not reproduced	0	18	23				progress	progress	progress	-1	-143	-142	0.028715698143936545	0.003825767565419034	5	8
+KQvKR-23	KQvKR	classical	fifty-move	search: 2M	search: 2M	41	41	15	degraded	completed win		progress	progress	progress				0.2530544548572058	0.43550614224672796	23	26
+KQvKR-23	KQvKR	empyrean	fifty-move	evaluation+horizon [no 6M game]	horizon (exact knowledge) [no 6M game]	41	41	17	degraded	degraded		progress	progress	progress				0.08823872592613521	0.4124971597458641	23	26
+KQvKR-10	KQvKR	classical	fifty-move	6M only	6M only	43	43	15	degraded	degraded	completed win	keep	keep	keep				0.2530544548572058	0.43550614224672796	20	25
+KQvKR-10	KQvKR	empyrean	fifty-move	evaluation+horizon	horizon (exact knowledge)	43	43	17	degraded	degraded	degraded	keep	keep	keep				0.08823872592613521	0.4124971597458641	20	25
+KBvKR-02	KBvKR	classical	lost-draw	undetermined	evaluation	0	8	15				lose	lose	lose	9	-314	-323	0.19867532086074915	0.05212440578146286	1	12
+KQvKR-16	KQvKR	empyrean	fifty-move	evaluation+horizon [no 6M game]	horizon (exact knowledge) [no 6M game]	27	27	16	degraded	degraded		keep	keep	keep				0.08823872592613521	0.4124971597458641	16	31
+KQvKP-12	KQvKP	empyrean	fifty-move	evaluation+horizon	horizon (exact knowledge)	39	39	18	degraded	degraded	degraded	progress	progress	progress				0.07085226794417909	0.30244313908251264	11	27
+KNvKR-17	KNvKR	classical	lost-draw	search: 2M	search: 2M	0	12	16				lose	progress	progress	15	-312	-327	0.05390086413317767	0.16977729174758902	1	10
+KBvKR-02	KBvKR	empyrean	lost-draw	evaluation	evaluation	0	20	22				lose	lose	lose	14	-149	-163	0.028715698143936545	0.003825767565419034	2	11
+KQvKR-15	KQvKR	classical	fifty-move	search: 2M	search: 2M	51	51	14	degraded	completed win		progress	progress	progress				0.2530544548572058	0.43550614224672796	17	26
+KNvKR-17	KNvKR	empyrean	lost-draw	not reproduced	not reproduced	0	24	16				progress	progress	progress	24	-147	-171	-0.0501201146244086	0.14733369350031453	1	7
+KQvKR-15	KQvKR	empyrean	fifty-move	evaluation+horizon [no 6M game]	horizon (exact knowledge) [no 6M game]	51	51	14	degraded	degraded		progress	progress	progress				0.08823872592613521	0.4124971597458641	17	26
+KNvKR-04	KNvKR	classical	lost-draw	search: 2M	search: 2M	0	20	19				lose	progress	progress	-1	-321	-320	0.05390086413317767	0.16977729174758902	1	12
+KQvKP-21	KQvKP	classical	fifty-move	not reproduced	not reproduced	17	17	17	completed win	completed win		progress	progress	progress				0.33128628357200246	0.30591503100906237	4	31
+KBvKR-05	KBvKR	classical	lost-draw	horizon (exact knowledge)	evaluation+horizon	0	16	14				lose	lose	lose	-2	-297	-295	0.19867532086074915	0.05212440578146286	2	3
+KQvKP-21	KQvKP	empyrean	fifty-move	not reproduced	not reproduced	17	17	17	completed win	completed win		progress	progress	progress				0.07085226794417909	0.30244313908251264	4	31
+KQvKP-19	KQvKP	classical	fifty-move	not reproduced	not reproduced	25	25	16	completed win	completed win		progress	progress	progress				0.33128628357200246	0.30591503100906237	4	29
+KBvKR-05	KBvKR	empyrean	lost-draw	search: 2M	search: 2M	0	16	23				lose	progress	progress	-4	-133	-129	0.028715698143936545	0.003825767565419034	5	12
+KQvKR-17	KQvKR	classical	fifty-move	not reproduced	not reproduced	35	35	15	completed win	degraded	completed win	keep	keep	keep				0.2530544548572058	0.43550614224672796	17	28
+KQvKP-19	KQvKP	empyrean	fifty-move	evaluation+horizon [no 6M game]	horizon (exact knowledge) [no 6M game]	25	25	18	degraded	degraded		progress	keep	keep				0.07085226794417909	0.30244313908251264	4	29
+KBvKR-11	KBvKR	classical	lost-draw	undetermined	evaluation	0	12	14				lose	lose	lose	-11	-301	-290	0.19867532086074915	0.05212440578146286	2	3
+KQvKR-13	KQvKR	classical	fifty-move	6M only	6M only	33	33	15	degraded	degraded	completed win	keep	keep	progress				0.2530544548572058	0.43550614224672796	20	23
+KQvKR-17	KQvKR	empyrean	fifty-move	search: 2M	search: 2M	35	35	17	degraded	completed win		keep	progress	progress				0.08823872592613521	0.4124971597458641	17	28
+KQvKP-23	KQvKP	empyrean	fifty-move	evaluation+horizon	horizon (exact knowledge)	35	35	13	degraded	degraded	degraded	progress	progress	progress				0.07085226794417909	0.30244313908251264	11	28
+KQvKR-08	KQvKR	classical	fifty-move	not reproduced	not reproduced	29	29	16	completed win	completed win		keep	progress	progress				0.2530544548572058	0.43550614224672796	22	26
+KQvKR-13	KQvKR	empyrean	fifty-move	evaluation+horizon [no 6M game]	horizon (exact knowledge) [no 6M game]	33	33	15	degraded	degraded		progress	keep	keep				0.08823872592613521	0.4124971597458641	20	23
+KBvKR-11	KBvKR	empyrean	lost-draw	search: 2M	search: 2M	0	20	22				lose	progress	progress	-22	-153	-131	0.028715698143936545	0.003825767565419034	3	9
+KQvKR-08	KQvKR	empyrean	fifty-move	not reproduced	not reproduced	29	29	15	completed win	completed win		keep	keep	keep				0.08823872592613521	0.4124971597458641	22	26
+KQvKP-15	KQvKP	classical	fifty-move	search: 2M	search: 2M	33	33	14	degraded	completed win		progress	progress	progress				0.33128628357200246	0.30591503100906237	10	30
+KBvKR-01	KBvKR	classical	lost-draw	search: 2M	search: 2M	0	6	12				lose	progress	progress	428	-292	-720	0.19867532086074915	0.05212440578146286	2	3
+KQvKP-15	KQvKP	empyrean	fifty-move	search: 2M	search: 2M	33	33	15	degraded	completed win		progress	progress	progress				0.07085226794417909	0.30244313908251264	10	30
+KBvKR-01	KBvKR	empyrean	lost-draw	evaluation	evaluation	0	14	14				lose	lose	lose	-10	-166	-156	0.028715698143936545	0.003825767565419034	1	10
+KBvKR-22	KBvKR	classical	lost-draw	undetermined	evaluation	0	20	24				lose	lose	lose	-9	-298	-289	0.19867532086074915	0.05212440578146286	1	9
+KNvKR-18	KNvKR	empyrean	lost-draw	not reproduced	not reproduced	0	18	21				progress	progress	progress	-2	-162	-160	-0.0501201146244086	0.14733369350031453	2	8
+KBvKR-06	KBvKR	empyrean	lost-draw	search: 2M	search: 2M	0	22	13				lose	progress	lose	-49	-171	-122	0.028715698143936545	0.003825767565419034	1	4
+KNvKR-09	KNvKR	empyrean	lost-draw	not reproduced	not reproduced	0	18	20				progress	progress	progress	37	-181	-218	-0.0501201146244086	0.14733369350031453	1	13
+KBvKR-20	KBvKR	classical	lost-draw	6M only	6M only	0	18	24				lose	lose	progress	-4	-298	-294	0.19867532086074915	0.05212440578146286	2	3
+KBvKR-20	KBvKR	empyrean	lost-draw	not reproduced	not reproduced	0	12	24				progress	progress	progress	2	-141	-143	0.028715698143936545	0.003825767565419034	1	12
+KBvKR-07	KBvKR	empyrean	lost-draw	not reproduced	not reproduced	0	20	15				progress	lose	lose	-12	-160	-148	0.028715698143936545	0.003825767565419034	2	11
+KQvKR-24	KQvKR	classical	fifty-move	horizon (exact knowledge)	horizon (exact knowledge)	45	45	15	degraded	degraded	degraded	keep	keep	keep				0.2530544548572058	0.43550614224672796	15	26
+KQvKP-17	KQvKP	classical	fifty-move	not reproduced	not reproduced	31	31	21	completed win	completed win		progress	progress	progress				0.33128628357200246	0.30591503100906237	6	28
+KQvKR-24	KQvKR	empyrean	fifty-move	not reproduced	not reproduced	45	45	17	completed win	completed win		keep	keep	keep				0.08823872592613521	0.4124971597458641	15	26
+KQvKP-17	KQvKP	empyrean	fifty-move	evaluation+horizon	horizon (exact knowledge)	31	31	21	degraded	degraded	degraded	progress	progress	progress				0.07085226794417909	0.30244313908251264	6	28
+KQvKP-10	KQvKP	classical	fifty-move	not reproduced	not reproduced	15	15	16	completed win	completed win		keep	keep	progress				0.33128628357200246	0.30591503100906237	23	30
+KBvKR-18	KBvKR	classical	lost-draw	not reproduced	not reproduced	0	18	24				progress	progress	progress	0	-301	-301	0.19867532086074915	0.05212440578146286	6	12
+KQvKP-04	KQvKP	empyrean	fifty-move	evaluation+horizon [no 6M game]	horizon (exact knowledge) [no 6M game]	25	25	19	degraded	degraded		progress	progress	progress				0.07085226794417909	0.30244313908251264	9	29
+KBvKR-18	KBvKR	empyrean	lost-draw	not reproduced	not reproduced	0	22	19				progress	progress	progress	-32	-166	-134	0.028715698143936545	0.003825767565419034	2	10
+KQvKR-21	KQvKR	empyrean	fifty-move	not reproduced	not reproduced	25	25	17	completed win	completed win		keep	keep	keep				0.08823872592613521	0.4124971597458641	15	22
+KQvKR-02	KQvKR	classical	fifty-move	not reproduced	not reproduced	35	35	15	completed win	completed win		keep	keep	keep				0.2530544548572058	0.43550614224672796	18	23
+KQvKR-02	KQvKR	empyrean	fifty-move	evaluation+horizon [no 6M game]	horizon (exact knowledge) [no 6M game]	35	35	15	degraded	degraded		keep	keep	keep				0.08823872592613521	0.4124971597458641	18	23
+KQvKR-18	KQvKR	classical	fifty-move	search: 2M	search: 2M	53	53	13	degraded	completed win		keep	keep	keep				0.2530544548572058	0.43550614224672796	19	26
+KQvKP-08	KQvKP	empyrean	fifty-move	search: 2M	search: 2M	37	37	19	degraded	completed win		progress	progress	progress				0.07085226794417909	0.30244313908251264	3	26
+KQvKR-18	KQvKR	empyrean	fifty-move	evaluation+horizon [no 6M game]	horizon (exact knowledge) [no 6M game]	53	53	15	degraded	degraded		keep	keep	keep				0.08823872592613521	0.4124971597458641	19	26
+KQvKP-01	KQvKP	empyrean	fifty-move	6M only	6M only	15	15	13	degraded	degraded	completed win	progress	progress	progress				0.07085226794417909	0.30244313908251264	7	27
+KRvKP-15	KRvKP	empyrean	fifty-move	search: 2M	search: 2M	13	13	19	degraded	completed win		keep	progress	progress				0.04754467840457532	0.11595796015768418	21	21
+KQvKP-13	KQvKP	empyrean	fifty-move	search: 2M	search: 2M	33	33	17	degraded	completed win		progress	progress	progress				0.07085226794417909	0.30244313908251264	5	21
+KQvKP-20	KQvKP	empyrean	fifty-move	evaluation+horizon [no 6M game]	horizon (exact knowledge) [no 6M game]	33	33	18	degraded	degraded		progress	progress	progress				0.07085226794417909	0.30244313908251264	7	27
+KQvKR-22	KQvKR	empyrean	fifty-move	evaluation+horizon [no 6M game]	horizon (exact knowledge) [no 6M game]	39	39	14	degraded	degraded		keep	keep	keep				0.08823872592613521	0.4124971597458641	27	33
+KBvKR-24	KBvKR	classical	lost-draw	search: 2M	search: 2M	0	16	24				lose	progress	progress	-4	-299	-295	0.19867532086074915	0.05212440578146286	1	2
+KBvKR-09	KBvKR	classical	lost-draw	not reproduced	not reproduced	0	10	17				progress	progress	progress	4	-285	-289	0.19867532086074915	0.05212440578146286	1	12
+KBvKR-24	KBvKR	empyrean	lost-draw	not reproduced	not reproduced	0	22	20				progress	lose	lose	10	-134	-144	0.028715698143936545	0.003825767565419034	6	12
+KQvKR-05	KQvKR	classical	fifty-move	6M only	6M only	37	37	13	degraded	degraded	completed win	progress	progress	progress				0.2530544548572058	0.43550614224672796	12	18
+KQvKR-05	KQvKR	empyrean	fifty-move	not reproduced	not reproduced	37	37	16	completed win	completed win		progress	progress	progress				0.08823872592613521	0.4124971597458641	12	18
+KNvKR-22	KNvKR	classical	lost-draw	evaluation	undetermined	0	22	23				lose	lose	lose	10	-405	-415	0.05390086413317767	0.16977729174758902	1	5
+KBvKR-21	KBvKR	empyrean	lost-draw	evaluation	evaluation	0	18	19				lose	lose	lose	-12	-148	-136	0.028715698143936545	0.003825767565419034	1	3
+KQvKR-14	KQvKR	empyrean	fifty-move	search: 2M	search: 2M	43	43	15	degraded	completed win		keep	keep	keep				0.08823872592613521	0.4124971597458641	23	29
+KQvKP-06	KQvKP	classical	blunder-to-draw	search: 2M	search: 2M	11	11	15	degraded	completed win		lose	progress	progress	-1	1012	1013	0.33128628357200246	0.30591503100906237	15	26
+KBvKR-10	KBvKR	empyrean	lost-draw	search: 2M	search: 2M	0	22	17				lose	progress	progress	-4	-132	-128	0.028715698143936545	0.003825767565419034	4	12
+KQvKP-07	KQvKP	classical	blunder-to-draw	search: 2M	search: 2M	13	13	14	degraded	completed win		lose	lose	lose	262	1266	1004	0.33128628357200246	0.30591503100906237	1	23
+KNvKR-06	KNvKR	classical	lost-draw	search: 2M	search: 2M	0	32	21				lose	progress	progress	22	-317	-339	0.05390086413317767	0.16977729174758902	2	6
+KQvKR-06	KQvKR	classical	blunder-to-draw	horizon (exact knowledge)	horizon (exact knowledge)	43	43	16	degraded	degraded	degraded	lose	lose	lose	-16	684	700	0.2530544548572058	0.43550614224672796	14	28
+KQvKR-20	KQvKR	classical	fifty-move	horizon (exact knowledge)	horizon (exact knowledge)	35	35	13	degraded	degraded	degraded	progress	progress	progress				0.2530544548572058	0.43550614224672796	17	24
+KQvKR-04	KQvKR	classical	fifty-move	search: 2M	search: 2M	45	45	15	degraded	completed win		keep	keep	progress				0.2530544548572058	0.43550614224672796	19	26
+KQvKR-20	KQvKR	empyrean	fifty-move	6M only	6M only	35	35	15	degraded	degraded	completed win	keep	keep	keep				0.08823872592613521	0.4124971597458641	17	24
+KQvKR-06	KQvKR	empyrean	fifty-move	evaluation+horizon	horizon (exact knowledge)	43	43	18	degraded	degraded	degraded	keep	keep	keep				0.08823872592613521	0.4124971597458641	21	26

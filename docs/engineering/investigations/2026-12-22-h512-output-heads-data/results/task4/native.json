@@ -1,0 +1,224 @@
+{
+ "E": 23017560,
+ "T_ms": 12262,
+ "bench": {
+  "s512": {
+   "nodes": 4931216,
+   "time_ms_median": 12262,
+   "time_ms_range": [
+    11959,
+    12706
+   ],
+   "us_per_node": 2.4866077657113377
+  },
+  "s512v2": {
+   "nodes": 4931216,
+   "time_ms_median": 12257,
+   "time_ms_range": [
+    12190,
+    12691
+   ],
+   "us_per_node": 2.4855938170220084
+  },
+  "cand-s8": {
+   "nodes": 4664323,
+   "time_ms_median": 11268,
+   "time_ms_range": [
+    10925,
+    11606
+   ],
+   "us_per_node": 2.4157846701439842
+  },
+  "cand-s1": {
+   "nodes": 4033606,
+   "time_ms_median": 9518,
+   "time_ms_range": [
+    9426,
+    9945
+   ],
+   "us_per_node": 2.359675188900453
+  }
+ },
+ "format": {
+  "bench_gate": {
+   "rounds": 7,
+   "ratios": [
+    0.994,
+    1.025,
+    1.025,
+    1.002,
+    0.999,
+    0.988,
+    1.003
+   ],
+   "median_time_ratio": 1.0021,
+   "nodes": {
+    "s512": 4931216,
+    "s512v2": 4931216
+   },
+   "same_nodes": true,
+   "nps_ratio": 1.0004,
+   "verdict": "PASS",
+   "reasons": []
+  },
+  "limit": 1.03,
+  "pass": true
+ },
+ "candidates": {
+  "h512_s8_a": {
+   "head": {
+    "ns_per_call": 60.1736,
+    "ns_per_call_reference": 55.7931,
+    "ratio": 1.078513292862379,
+    "vector": {
+     "available": true,
+     "preferredShortLanes": 32,
+     "dotSupported": true
+    },
+    "round_range_ns": {
+     "s512_base": [
+      55.5967,
+      56.8957
+     ],
+     "h512_s8_a": [
+      59.8301,
+      63.0571
+     ]
+    },
+    "extra_ms_in_the_bench_of_s512_base": 100.82842157999995,
+    "share": 0.008222836534007499,
+    "limit": 0.05,
+    "pass": true
+   },
+   "memory": {
+    "above_s512_base_mib": {
+     "peak_working_set_mib_median": -5.53,
+     "private_mib_median": 5.98
+    },
+    "limit": 16,
+    "pass": true
+   },
+   "information_bench_against_s512_base": {
+    "time_ratio": 0.9189365519491111,
+    "node_ratio": 0.9458768384917635,
+    "time_per_node_ratio": 0.9715181877319147,
+    "node_ratio_per_position": {
+     "median": 1.0475804185083932,
+     "min": 0.15171976020312658,
+     "max": 3.8033937975424226
+    }
+   }
+  },
+  "h512_s1_a": {
+   "head": {
+    "ns_per_call": 59.2154,
+    "ns_per_call_reference": 54.9919,
+    "ratio": 1.0768022199633036,
+    "vector": {
+     "available": true,
+     "preferredShortLanes": 32,
+     "dotSupported": true
+    },
+    "round_range_ns": {
+     "s512_base": [
+      54.6119,
+      55.572
+     ],
+     "h512_s1_a": [
+      58.919,
+      61.87
+     ]
+    },
+    "extra_ms_in_the_bench_of_s512_base": 97.21466466000003,
+    "share": 0.007928124666449194,
+    "limit": 0.05,
+    "pass": true
+   },
+   "memory": {
+    "above_s512_base_mib": {
+     "peak_working_set_mib_median": 3.44,
+     "private_mib_median": 4.92
+    },
+    "limit": 16,
+    "pass": true
+   },
+   "information_bench_against_s512_base": {
+    "time_ratio": 0.7762192138313488,
+    "node_ratio": 0.8179739033942135,
+    "time_per_node_ratio": 0.9489535187007776,
+    "node_ratio_per_position": {
+     "median": 0.9582769104984797,
+     "min": 0.14541885256524098,
+     "max": 1.8360306445603576
+    }
+   }
+  }
+ },
+ "information_eight_outputs_against_one": {
+  "ns_per_call": 63.4866,
+  "ns_per_call_reference": 59.7018,
+  "ratio": 1.0633950735153714,
+  "vector": {
+   "available": true,
+   "preferredShortLanes": 32,
+   "dotSupported": true
+  },
+  "round_range_ns": {
+   "h512_s1_a": [
+    58.5791,
+    60.7193
+   ],
+   "h512_s8_a": [
+    62.4001,
+    64.8877
+   ]
+  }
+ },
+ "memory_summary": {
+  "s512_base": {
+   "sha256": "177ec9ae48d26f47f094231d115a75deb4d93420ea5b5376abf186acc0ca0f07",
+   "peak_working_set_mib_median": 264.64,
+   "peak_working_set_mib_min": 255.63,
+   "peak_working_set_mib_max": 267.53,
+   "private_mib_median": 656.57,
+   "private_mib_min": 653.95,
+   "private_mib_max": 665.88,
+   "peak_private_mib_median": 674.95,
+   "ms_median": 930.0
+  },
+  "h512_s8_a": {
+   "sha256": "31adc06fe061b11d2b9bf0575ef6d7973b760fd4d9af3f7d0e7c65548bf58585",
+   "peak_working_set_mib_median": 259.11,
+   "peak_working_set_mib_min": 252.05,
+   "peak_working_set_mib_max": 265.83,
+   "private_mib_median": 662.55,
+   "private_mib_min": 657.19,
+   "private_mib_max": 666.8,
+   "peak_private_mib_median": 668.29,
+   "ms_median": 956.0
+  },
+  "h512_s1_a": {
+   "sha256": "83dbf3fda65c49bf0c43905e08431b14b7ddd0cdc3f10a1ea91dd4dc4e959db3",
+   "peak_working_set_mib_median": 268.08,
+   "peak_working_set_mib_min": 251.95,
+   "peak_working_set_mib_max": 272.24,
+   "private_mib_median": 661.49,
+   "private_mib_min": 654.25,
+   "private_mib_max": 671.46,
+   "peak_private_mib_median": 675.93,
+   "ms_median": 897.0
+  }
+ },
+ "gates": {
+  "h512_s8_a": {
+   "format": true,
+   "head": true,
+   "memory": true
+  },
+  "h512_s1_a": {
+   "format": true,
+   "head": true,
+   "memory": true
+  }
+ }
+}

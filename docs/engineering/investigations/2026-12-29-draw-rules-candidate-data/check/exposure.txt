@@ -1,0 +1,34 @@
+root-fallback parsed 2000 games
+fail-high parsed 2000 games
+mate-distance parsed 6717 games
+final stalemate with <=8 pieces                  28
+final stalemate with >=9 pieces                  3
+games                                            10717
+games ended by the fifty-move rule               620
+positions                                        1270857
+positions bishops-2plus-one-colour               26
+positions bishops-other                          894
+positions checkmate                              102
+positions clock>=100                             623
+positions clock>=80                              22673
+positions clock>=84                              17585
+positions clock>=90                              10320
+positions clock>=96                              3797
+positions clock>=99                              1325
+positions kings and bishops only                 920
+positions pieces 7-8                             95161
+positions pieces<=8                              228770
+positions stalemate                              31
+games reaching bishops-2plus-one-colour          26
+games reaching bishops-other                     107
+games reaching clock>=100                        623
+games reaching clock>=80                         1034
+games reaching clock>=84                         1010
+games reaching clock>=90                         972
+games reaching clock>=96                         821
+games reaching clock>=99                         692
+games reaching kings and bishops only            132
+games reaching pieces 7-8                        3688
+games reaching pieces<=8                         3688
+endings {'White wins by adjudication': 3064, 'Draw by 3-fold repetition': 2554, 'Black wins by adjudication': 2931, 'Draw by adjudication': 733, 'Draw by fifty moves rule': 620, 'Draw by insufficient mating material': 558, 'Black mates': 51, '(no reason)': 120, 'Draw by stalemate': 30, 'White mates': 51, 'No result': 5}
+sample 2630 strata 32

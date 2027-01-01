@@ -1,0 +1,47 @@
+{
+  "seed": 202612210,
+  "labeler_bin": "stockfish",
+  "labeler_name": "Stockfish 18 (native Linux)",
+  "labeler_sha256": "65c1e4dade6102e4f8219be7d24181d25e7e1b6f039a20b3ae49488623ba61e5",
+  "labeler_nodes": 50000,
+  "excl_input_keys": 760545916,
+  "v3_endgame": {
+    "n": 9100,
+    "skipped_excl": 2629,
+    "wdl_counts": {
+      "2": 3890,
+      "0": 2783,
+      "-2": 2427
+    }
+  },
+  "v3_mates": {
+    "n_total": 2000,
+    "n_pairs": 1000,
+    "skipped_excl_or_1ply": 195,
+    "skipped_wrong_exact_ply": 109,
+    "attacker_move_classes": {
+      "quiet": 619,
+      "capture": 375,
+      "in_check": 6
+    }
+  },
+  "v3_defence": {
+    "n_total": 1320,
+    "n_tb_draw": 720,
+    "n_tac_ref": 600,
+    "tb_skipped_excl": 106,
+    "tac_skipped_excl_or_1ply": 47
+  },
+  "v3_general": {
+    "n": 3000,
+    "skipped_excl": 110,
+    "skipped_mate_or_limit": 22,
+    "move_classes": {
+      "quiet": 2291,
+      "capture": 460,
+      "in_check": 249
+    },
+    "mean_depth": 14.81,
+    "disclosure": "Pre-blunder Lichess puzzle positions (bucket 4), Stockfish 18 50k nodes (shallower than holdout.bf mean depth 25.5); skews sharper than uniform game positions."
+  }
+}

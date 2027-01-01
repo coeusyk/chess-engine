@@ -1,5 +1,6 @@
 import copy
 import json
+import math
 import os
 from pathlib import Path
 import sys
@@ -74,6 +75,15 @@ class ReleaseCardTests(unittest.TestCase):
                 if p == plane:
                     with self.subTest(plane=plane, neuron=neuron):
                         self.assertIn(neuron, chosen)
+
+    def test_the_pairs_on_a_card_give_its_result(self):
+        card = json.loads((ROOT / "docs/releases/v0.10.0-card.json").read_text(encoding="utf-8"))
+        counts = card["artwork"]["counts"]
+        score = sum(n * points for n, points in zip(counts, (2, 1.5, 1, 0.5, 0))) / (2 * sum(counts))
+        self.assertEqual(card["result"]["value"], f"{400 * math.log10(score / (1 - score)):+.1f}")
+        for wrong in ([1000], [1, 2, 3, 4, 5]):
+            with self.subTest(counts=wrong), self.assertRaises(ValueError):
+                release_card.render(dict(card, artwork=dict(card["artwork"], counts=wrong)))
 
 
 if __name__ == "__main__":

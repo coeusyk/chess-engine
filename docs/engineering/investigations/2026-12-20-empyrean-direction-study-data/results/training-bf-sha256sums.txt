@@ -1,0 +1,4 @@
+6cf24e756e331c2305c2cc7967e48c88c3377a20eb316011bf4f7118694a3b57  ../vex-nnue-work/direction-study/data/cap22/train.bf
+98af70cc67b1ee6382a107cd344ba6190df5d72a69bbf35866933e1d4a67dea7  ../vex-nnue-work/direction-study/data/cap5/train.bf
+4b6adfa4e88b78f53b1af913e220e0462888d1c7322f7a2984ba9ed780e5c56a  ../vex-nnue-work/direction-study/data/tm1/train.bf
+3d64085f349c8c122150ef6ccc6af8b20dbc9a849199a5ddeb9e997cd3f9386d  ../vex-nnue-work/direction-study/data/tm11_soft/train.bf

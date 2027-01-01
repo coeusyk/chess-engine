@@ -1,0 +1,165 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+index 463cb62e..ee7216ae 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -240,6 +240,76 @@ public class Searcher {
+     private static final int LATE_QUIET_MARGIN_PER_PLY = 40;
+     private final boolean lateQuietStaticEnabled;
+     private long lateQuietStaticSkips;
++    // DIAGNOSIS ONLY (diag.* properties), never for commit. With none set the search is the production search.
++    private static final String DIAG_SIDE = System.getProperty("diag.side", "");       // w or b: skip only for that mover
++    private static final boolean DIAG_KEEPZERO = Boolean.getBoolean("diag.keepzero");   // never skip when no depth is left
++    private static final int DIAG_BASE = Integer.getInteger("diag.base", 0);            // added to the margin
++    private static final int DIAG_PER = Integer.getInteger("diag.per", 40);             // margin per ply left
++    private static final int DIAG_MINPLY = Integer.getInteger("diag.minply", 0);        // skip only from this ply
++    private static final int DIAG_MAXPLY = Integer.getInteger("diag.maxply", 1000);     // and up to this ply
++    private static final String DIAG_LINE = System.getProperty("diag.line", "");        // uci moves, comma separated
++    private static final int DIAG_DEPTH = Integer.getInteger("diag.depth", 0);          // iteration that is traced
++    private static final String DIAG_LOG = System.getProperty("diag.log", "diag.log");
++    private static final int DIAG_SAMPLE = Integer.getInteger("diag.sample", 0);        // log every Nth skipped move
++    private long diagSkipCount;
++    private final int[] diagPath = new int[MAX_PLY + 4];
++    private int diagIteration;
++    private java.io.PrintWriter diagOut;
++
++    private static String diagUci(int move) {
++        if (move == -1) {
++            return "null";
++        }
++        int from = Move.from(move);
++        int to = Move.to(move);
++        return "" + (char) ('a' + from % 8) + (8 - from / 8) + (char) ('a' + to % 8) + (8 - to / 8);
++    }
++
++    private boolean diagOnLine(int ply) {
++        if (diagIteration != DIAG_DEPTH || DIAG_LINE.isEmpty()) {
++            return false;
++        }
++        String[] line = DIAG_LINE.split(",");
++        if (ply > line.length) {
++            return false;
++        }
++        for (int i = 0; i < ply; i++) {
++            if (!line[i].equals(diagUci(diagPath[i]))) {
++                return false;
++            }
++        }
++        return true;
++    }
++
++    private void diagPrint(String text) {
++        try {
++            if (diagOut == null) {
++                diagOut = new java.io.PrintWriter(new java.io.FileWriter(DIAG_LOG, true), true);
++            }
++            diagOut.println(text);
++        } catch (java.io.IOException e) {
++            throw new java.io.UncheckedIOException(e);
++        }
++    }
++
++    /** False keeps a move that the late quiet rule would skip. */
++    private boolean diagSkips(Board board, int move, int ply, int depth, int moveIndex, boolean improving,
++                              int staticEval, int alpha) {
++        boolean white = Piece.isWhite(board.getActiveColor());
++        int depthLeft = Math.max(0, depth - 1 - lateMoveReduction(depth, moveIndex, improving));
++        boolean skip = (DIAG_SIDE.isEmpty() || DIAG_SIDE.equals(white ? "w" : "b"))
++                && !(DIAG_KEEPZERO && depthLeft == 0)
++                && ply >= DIAG_MINPLY && ply <= DIAG_MAXPLY
++                && staticEval + DIAG_BASE + DIAG_PER * depthLeft <= alpha;
++        if (skip && DIAG_SAMPLE > 0 && ++diagSkipCount % DIAG_SAMPLE == 0) {
++            diagPrint("S " + board.toFen() + "|" + diagUci(move) + "|" + staticEval + "|" + alpha + "|" + depthLeft);
++        }
++        if (skip && diagOnLine(ply)) {
++            diagPrint("skip ply " + ply + " d " + depth + " idx " + moveIndex + " " + diagUci(move) + " static "
++                    + staticEval + " alpha " + alpha + " left " + depthLeft);
++        }
++        return skip;
++    }
+     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
+     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
+     // is fully functional standalone (tests, tuner) without any wiring.
+@@ -1338,6 +1408,7 @@ public class Searcher {
+             int maxCheckExtensions,
+             List<Move> excludedRootMoves
+     ) {
++        diagIteration = depth;
+         ArrayList<Move> moves = rootMoveList;
+         moves.clear();
+         new MovesGenerator(board, moves);
+@@ -1412,6 +1483,7 @@ public class Searcher {
+ 
+             if (ACCT) acctRootMakes++;
+             lineKeys[0] = QuietHistory.key(board.getPiece(move.startSquare), move.targetSquare);
++            diagPath[0] = move.pack();
+             board.makeMove(move);
+             evaluator.onMake(board, move.pack(), board.lastCapturedPiece());
+             boolean fullWindowResearch = false;
+@@ -1472,6 +1544,10 @@ public class Searcher {
+             evaluator.onUnmake();
+             board.unmakeMove();
+             rootMoveIndex++;
++            if (diagIteration == DIAG_DEPTH) {
++                diagPrint("root " + diagUci(move.pack()) + " score " + score + " alpha " + alpha + " beta " + beta
++                        + (aborted ? " aborted" : ""));
++            }
+ 
+             if (aborted) {
+                 // The move that was being searched did not finish, so it is not counted as done.
+@@ -1530,7 +1606,21 @@ public class Searcher {
+         return bestMove != null && score > rootAlpha && score < rootBeta && Math.abs(score) < TB_WIN_SCORE;
+     }
+ 
+-    private int alphaBeta(
++    private int alphaBeta(Board board, int depth, int ply, int alpha, int beta, BooleanSupplier shouldStopHard,
++                          boolean previousMoveWasNull, int extensionsUsed, int maxExtensions,
++                          boolean inSingularitySearch) {
++        boolean traced = diagOnLine(ply);
++        int result = alphaBetaDiag(board, depth, ply, alpha, beta, shouldStopHard, previousMoveWasNull,
++                extensionsUsed, maxExtensions, inSingularitySearch);
++        if (traced) {
++            diagPrint("node ply " + ply + " d " + depth + " window " + alpha + " " + beta + " static "
++                    + evaluate(board) + (previousMoveWasNull ? " afternull" : "")
++                    + (inSingularitySearch ? " singular" : "") + " -> " + result);
++        }
++        return result;
++    }
++
++    private int alphaBetaDiag(
+             Board board,
+             int depth,
+             int ply,
+@@ -1717,6 +1807,7 @@ public class Searcher {
+             int nullReduction = effectiveDepth > 6 ? 3 : 2;
+             if (ACCT) acctNullMakes++;
+             lineKeys[ply] = QuietHistory.NO_MOVE;
++            diagPath[ply] = -1;
+             Board.NullMoveState nullMoveState = board.makeNullMove();
+             evaluator.onMakeNull();
+             int nullScore = -alphaBeta(
+@@ -1887,7 +1978,8 @@ public class Searcher {
+ 
+             if (canPruneLateQuietOnStatic(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, isPvNode,
+                     sideToMoveInCheck, false, improving, staticEval, alpha, bestScore, moverHasNonPawnMaterial)
+-                    && !board.givesCheck(move)) {
++                    && !board.givesCheck(move)
++                    && diagSkips(board, move, ply, effectiveDepth, moveIndex, improving, staticEval, alpha)) {
+                 lateQuietStaticSkips++;
+                 moveIndex++;
+                 continue;
+@@ -1895,6 +1987,7 @@ public class Searcher {
+ 
+             if (ACCT) acctAbMakes++;
+             lineKeys[ply] = QuietHistory.key(board.getPiece(Move.from(move)), Move.to(move));
++            diagPath[ply] = move;
+             board.makeMove(move);
+             evaluator.onMake(board, move, board.lastCapturedPiece());
+ 
+@@ -2414,6 +2507,7 @@ public class Searcher {
+             searchedAlternative = true;
+             if (ACCT) acctSingularMakes++;
+             lineKeys[ply] = QuietHistory.key(board.getPiece(Move.from(move)), Move.to(move));
++            diagPath[ply] = move;
+             board.makeMove(move);
+             evaluator.onMake(board, move, board.lastCapturedPiece());
+             int score = -alphaBeta(

@@ -155,7 +155,7 @@ class ArgumentArray(unittest.TestCase):
 
         def tokens(block):
             found = []
-            for match in re.finditer(r'"((?:[^"`]|`.)*)"|(\$newOptionArgs|\$oldOptionArgs|\$newJvmArgTokens|\$oldJvmArgTokens)|(\$PgnOut)', block):
+            for match in re.finditer(r'"((?:[^"`]|`.)*)"|(\$newOptionArgs|\$oldOptionArgs|\$newJvmArgTokens|\$oldJvmArgTokens|\$newEngineDirArgs|\$oldEngineDirArgs|\$resignArgs)|(\$PgnOut)', block):
                 if match.group(2):
                     found.append("<" + match.group(2)[1:] + ">")
                     continue
@@ -174,10 +174,12 @@ class ArgumentArray(unittest.TestCase):
         expected = body + tokens(openings)
 
         new_opts, old_opts = ["NA=1"], ["OB=2"]
+        new_dir, old_dir = os.path.abspath("new engine dir"), os.path.abspath("old engine dir")
         built = sprt_linux.build_arguments("JAVA", "NEWJAR", "OLDJAR", "TCX", 777, 1.5, 2.5, 0.025, 0.0125, 9, "THREADS",
                                            new_opts, old_opts, "PGN", "BOOK", "ORDER",
-                                           new_jvm_args=["-Dvex.off=lmr"], old_jvm_args=["-Dvex.test=1"])
-        # sprt.ps1 splices the per-engine option and JVM argument arrays in as variables; mirror that in `built`
+                                           new_jvm_args=["-Dvex.off=lmr"], old_jvm_args=["-Dvex.test=1"],
+                                           new_engine_dir=new_dir, old_engine_dir=old_dir)
+        # sprt.ps1 splices the per-engine option, directory and JVM argument arrays in as variables; mirror that in `built`
         built = [t for t in built]
         spliced = []
         for token in expected:
@@ -189,6 +191,12 @@ class ArgumentArray(unittest.TestCase):
                 spliced += ["arg=-Dvex.off=lmr"]
             elif token == "<oldJvmArgTokens>":
                 spliced += ["arg=-Dvex.test=1"]
+            elif token == "<newEngineDirArgs>":
+                spliced += [f"dir={new_dir}"]
+            elif token == "<oldEngineDirArgs>":
+                spliced += [f"dir={old_dir}"]
+            elif token == "<resignArgs>":
+                spliced += ["-resign", "movecount=5", "score=400"]
             else:
                 spliced.append(token)
         self.assertEqual(built, spliced)
@@ -231,6 +239,22 @@ class ArgumentArray(unittest.TestCase):
         text = PS1.read_text(encoding="utf-8")
         self.assertIn(r"-cnotmatch '^-D[^=\s]+=\S+\z'", text)
         self.assertIn("foreach ($jvmArg in @($NewJvmArgs) + @($OldJvmArgs))", text)
+
+    def test_sprt_ps1_appends_twosided_resign_only_when_switched_on(self):
+        text = PS1.read_text(encoding="utf-8")
+        self.assertRegex(text, r"\[switch\]\$ResignTwoSided")
+        self.assertIn('$resignArgs = @("-resign", "movecount=5", "score=400")', text)
+        self.assertIn('if ($ResignTwoSided) { $resignArgs += "twosided=true" }', text)
+
+    def test_sprt_ps1_emits_engine_dir_only_when_supplied(self):
+        text = PS1.read_text(encoding="utf-8")
+        self.assertRegex(text, r"\[string\]\$NewEngineDir = \"\"")
+        self.assertRegex(text, r"\[string\]\$OldEngineDir = \"\"")
+        self.assertIn("function Resolve-EngineDir", text)
+        self.assertIn('$newEngineDirArgs = if ($newEngineDirResolved) { @("dir=$newEngineDirResolved") } else { @() }', text)
+        self.assertIn('$oldEngineDirArgs = if ($oldEngineDirResolved) { @("dir=$oldEngineDirResolved") } else { @() }', text)
+        self.assertIn("$ccArgs += $newEngineDirArgs", text)
+        self.assertIn("$ccArgs += $oldEngineDirArgs", text)
 
 
 class JvmArgumentWiring(unittest.TestCase):
@@ -349,6 +373,73 @@ class OptInMatchOptions(unittest.TestCase):
         ws = Workspace(self)
         with self.assertRaisesRegex(sprt_linux.LauncherError, "override file not found"):
             self.run_prepare(ws, "--new-param-overrides", str(ws.dir / "absent.txt"))
+
+    def test_engine_dirs_propagate_redact_in_provenance_and_stay_optional(self):
+        ws = Workspace(self)
+        code, plain_manifest, plain_prov = self.run_prepare(ws)
+        self.assertEqual(0, code)
+        self.assertEqual([], [t for t in plain_manifest["Arguments"] if t.startswith("dir=")])
+        self.assertNotIn("new_engine_dir", plain_prov["parameters"])
+        self.assertNotIn("old_engine_dir", plain_prov["parameters"])
+
+        new_dir = ws.dir / "new engine dir"
+        old_dir = ws.dir / "old engine dir"
+        new_dir.mkdir()
+        old_dir.mkdir()
+        code, manifest, prov = self.run_prepare(ws, "--new-engine-dir", str(new_dir), "--old-engine-dir", str(old_dir))
+        self.assertEqual(0, code)
+        args = manifest["Arguments"]
+        second_engine = args.index("-engine", 1)
+        new_side, old_side = args[:second_engine], args[second_engine:args.index("-each")]
+        self.assertEqual(new_side[new_side.index("proto=uci") - 1], f"dir={new_dir}")
+        self.assertEqual(old_side[old_side.index("proto=uci") - 1], f"dir={old_dir}")
+        self.assertEqual(prov["parameters"]["new_engine_dir"], "<path omitted: new engine dir>")
+        self.assertEqual(prov["parameters"]["old_engine_dir"], "<path omitted: old engine dir>")
+        self.assertNotIn(str(ws.dir), json.dumps(prov))
+
+        # one side only leaves the other side untouched
+        code, one_manifest, one_prov = self.run_prepare(ws, "--new-engine-dir", str(new_dir))
+        self.assertEqual(0, code)
+        self.assertEqual([t for t in one_manifest["Arguments"] if t.startswith("dir=")], [f"dir={new_dir}"])
+        self.assertNotIn("old_engine_dir", one_prov["parameters"])
+
+    def test_empty_or_missing_engine_dir_is_refused(self):
+        ws = Workspace(self)
+        with self.assertRaisesRegex(sprt_linux.LauncherError, "cannot be empty"):
+            self.run_prepare(ws, "--new-engine-dir", "  ")
+        with self.assertRaisesRegex(sprt_linux.LauncherError, "cannot be empty"):
+            self.run_prepare(ws, "--new-engine-dir", "")
+        with self.assertRaisesRegex(sprt_linux.LauncherError, "working directory not found"):
+            self.run_prepare(ws, "--old-engine-dir", str(ws.dir / "no such dir"))
+        with self.assertRaisesRegex(sprt_linux.LauncherError, "working directory not found"):
+            self.run_prepare(ws, "--old-engine-dir", str(ws.new))
+        with self.assertRaisesRegex(sprt_linux.LauncherError, "cannot be empty"):
+            sprt_linux.build_arguments("java", str(ws.new), str(ws.old), "5+0.05", 10, 0, 10, 0.05, 0.05, 1, 1,
+                                       [], [], str(ws.pgn), str(ws.book), "random", new_engine_dir="  ")
+
+    def test_evaluator_check_accepts_manifest_with_engine_dirs_and_refuses_without(self):
+        spec = importlib.util.spec_from_file_location("ec_dir_test", ROOT / "tools/evaluator_check.py")
+        ec = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ec)
+        ws = Workspace(self)
+        eng_dir = ws.dir / "run dir"
+        eng_dir.mkdir()
+        pin_a, pin_b = "1" * 64, "2" * 64
+        opts_a = ["Hash=16", "EvalType=NNUE", "StrictNnue=true", f"EvalFile={eng_dir / 'a.nnue'}"]
+        opts_b = ["Hash=16", "EvalType=NNUE", "StrictNnue=true", f"EvalFile={eng_dir / 'b.nnue'}"]
+        probe = lambda b, o: ec.Probed(None, pin_a if o["EvalFile"].endswith("a.nnue") else pin_b)
+        without = {"Arguments": sprt_linux.build_arguments(
+            "java", str(ws.new), str(ws.old), "5+0.05", 100, 0, 10, 0.025, 0.025, 1, 1, opts_a, opts_b,
+            str(ws.pgn), str(ws.book), "random")}
+        errs_without = ec.preflight(without, None, probe=probe, network_sha256={"NEW": pin_a, "OLD": pin_b})
+        self.assertEqual(sum("dir=" in e for e in errs_without), 2, errs_without)
+        with_dirs = {"Arguments": sprt_linux.build_arguments(
+            "java", str(ws.new), str(ws.old), "5+0.05", 100, 0, 10, 0.025, 0.025, 1, 1, opts_a, opts_b,
+            str(ws.pgn), str(ws.book), "random", new_engine_dir=str(eng_dir), old_engine_dir=str(eng_dir))}
+        found = {}
+        self.assertEqual(ec.preflight(with_dirs, None, probe=probe,
+                                      network_sha256={"NEW": pin_a, "OLD": pin_b}, found=found), [])
+        self.assertEqual(found["network_sha256"], {"NEW": pin_a, "OLD": pin_b})
 
 
 class LauncherBehaviour(unittest.TestCase):
@@ -960,6 +1051,49 @@ try {{ Watch-ReleaseSprtLog $reader $child }} finally {{ $reader.Dispose() }}
         done, _ = self.ps_manifest(["-TC", "'1+0.01'"], "ps-bad.json", expected=str(linux_path))
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("differ from the prepared manifest", done.stdout + done.stderr)
+
+    def test_resign_twosided_matches_sprt_ps1(self):
+        plain_done, plain_ps_path = self.ps_manifest([], "ps-plain-resign.json")
+        self.assertEqual(plain_done.returncode, 0, plain_done.stdout + plain_done.stderr)
+        plain_linux_path = self.linux_manifest([], "linux-plain-resign.json")
+        self.assertEqual(self.load(plain_ps_path)["Arguments"], self.load(plain_linux_path)["Arguments"])
+        self.assertNotIn("twosided=true", self.load(plain_ps_path)["Arguments"])
+
+        done, ps_path = self.ps_manifest(["-ResignTwoSided"], "ps-twosided.json")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        linux_path = self.linux_manifest(["--resign-twosided"], "linux-twosided.json")
+        self.assertEqual(self.load(ps_path)["Executable"], self.load(linux_path)["Executable"])
+        self.assertEqual(self.load(ps_path)["Arguments"], self.load(linux_path)["Arguments"])
+        args = self.load(ps_path)["Arguments"]
+        at = args.index("-resign")
+        self.assertEqual(args[at:at + 4], ["-resign", "movecount=5", "score=400", "twosided=true"])
+
+    def test_engine_dirs_with_spaces_match_sprt_ps1(self):
+        new_dir = self.ws.dir / "new engine dir"
+        old_dir = self.ws.dir / "old engine dir"
+        new_dir.mkdir()
+        old_dir.mkdir()
+        done, ps_path = self.ps_manifest(
+            ["-NewEngineDir", ps_quote(str(new_dir) + os.sep), "-OldEngineDir", ps_quote(old_dir)], "ps-dirs.json")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        linux_path = self.linux_manifest(
+            ["--new-engine-dir", str(new_dir) + os.sep, "--old-engine-dir", str(old_dir)], "linux-dirs.json")
+        self.assertEqual(self.load(ps_path)["Executable"], self.load(linux_path)["Executable"])
+        self.assertEqual(self.load(ps_path)["Arguments"], self.load(linux_path)["Arguments"])
+        args = self.load(ps_path)["Arguments"]
+        self.assertEqual([t for t in args if t.startswith("dir=")], [f"dir={new_dir}", f"dir={old_dir}"])
+        one_done, one_ps = self.ps_manifest(["-NewEngineDir", ps_quote(new_dir)], "ps-one-dir.json")
+        self.assertEqual(one_done.returncode, 0, one_done.stdout + one_done.stderr)
+        self.assertEqual([t for t in self.load(one_ps)["Arguments"] if t.startswith("dir=")], [f"dir={new_dir}"])
+        bad, _ = self.ps_manifest(["-NewEngineDir", ps_quote(self.ws.dir / "absent dir")], "ps-bad-dir.json")
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("working directory not found", bad.stdout + bad.stderr)
+        file_bad, _ = self.ps_manifest(["-NewEngineDir", ps_quote(self.ws.new)], "ps-file-dir.json")
+        self.assertNotEqual(file_bad.returncode, 0)
+        self.assertIn("working directory not found", file_bad.stdout + file_bad.stderr)
+        empty, _ = self.ps_manifest(["-NewEngineDir", "'  '"], "ps-empty-dir.json")
+        self.assertNotEqual(empty.returncode, 0)
+        self.assertIn("cannot be empty", empty.stdout + empty.stderr)
 
 
 class FrozenFilesAreUntouched(unittest.TestCase):

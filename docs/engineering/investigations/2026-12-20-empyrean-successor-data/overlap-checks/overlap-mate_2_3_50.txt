@@ -1,0 +1,1 @@
+checked=50 train_canon=0 train_exact=0 hold_canon=0 hold_exact=0

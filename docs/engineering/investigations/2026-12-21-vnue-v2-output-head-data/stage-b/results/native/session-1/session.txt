@@ -1,0 +1,5 @@
+2026-12-21T19:11:51Z lock acquired
+2026-12-21T19:21:29Z paired bench done
+2026-12-21T19:21:32Z time per evaluation, candidate, done
+2026-12-21T19:21:36Z time per evaluation, opponent, done
+2026-12-21T19:21:47Z memory done, lock released next

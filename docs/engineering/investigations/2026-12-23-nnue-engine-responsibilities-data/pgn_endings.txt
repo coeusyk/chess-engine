@@ -1,0 +1,122 @@
+
+== empyrean-cand-qual-20261221/s512
+{'adjudicated': 201, 'games': 293, 'games with 4 men': 25, 'games with 5 men': 43, 'games with lone minor': 60, 'games with owned': 5, 'moves': 35710, 'moves with a lone minor': 2691}
+   NEW | 4 men | moves 530
+   NEW | 5 men | moves 675
+   NEW | owned | moves 24
+   OLD | 4 men | moves 532
+   OLD | 5 men | moves 674
+   OLD | owned | moves 21
+   4 men outside the rule, games: {'KRvKR': 6, 'KBvKP': 4, 'KPvKP': 4, 'KPvKR': 3, 'KQvKR': 3, 'KBvKN': 2, 'KNPvK': 2, 'KPPvK': 1, 'KPvKQ': 1, 'KBvKR': 1, 'KNvKP': 1, 'KNvKQ': 1}
+
+== empyrean-external-20261220/out-carballo-1.8
+{'games': 100, 'games with 4 men': 8, 'games with 5 men': 21, 'games with lone minor': 50, 'games with owned': 10, 'moves': 12276, 'moves with a lone minor': 712}
+   Vex | 4 men | moves 70
+   Vex | 5 men | moves 206
+   Vex | owned | moves 56
+   carballo-1.8 | 4 men | moves 71
+   carballo-1.8 | 5 men | moves 200
+   carballo-1.8 | owned | moves 55
+   4 men outside the rule, games: {'KBvKQ': 2, 'KRPvK': 1, 'KBPvK': 1, 'KPvKR': 1, 'KBvKP': 1, 'KQPvK': 1, 'KPvKQ': 1}
+
+== empyrean-external-20261220/out-chess22k-1.14
+{'games': 100, 'games with 4 men': 17, 'games with 5 men': 26, 'games with lone minor': 33, 'games with owned': 12, 'moves': 14003, 'moves with a lone minor': 549}
+   Vex | 4 men | moves 315
+   Vex | 5 men | moves 164
+   Vex | owned | moves 59
+   chess22k-1.14 | 4 men | moves 318
+   chess22k-1.14 | 5 men | moves 157
+   chess22k-1.14 | owned | moves 59
+   4 men outside the rule, games: {'KRvKR': 3, 'KBPvK': 3, 'KRPvK': 2, 'KPvKP': 2, 'KPvKQ': 2, 'KPPvK': 2, 'KQPvK': 2, 'KNvKR': 1, 'KQvKR': 1, 'KBvKP': 1, 'KNvKP': 1}
+
+== empyrean-match-20261219/out
+{'games': 200, 'games with 4 men': 14, 'games with 5 men': 31, 'games with lone minor': 68, 'games with owned': 9, 'moves': 22223, 'moves with a lone minor': 947}
+   NEW | 4 men | moves 187
+   NEW | 5 men | moves 165
+   NEW | owned | moves 46
+   OLD | 4 men | moves 186
+   OLD | 5 men | moves 160
+   OLD | owned | moves 46
+   4 men outside the rule, games: {'KQPvK': 6, 'KBPvK': 3, 'KPPvK': 2, 'KNvKP': 1, 'KNPvK': 1, 'KBvKR': 1, 'KQvKR': 1, 'KRPvK': 1}
+
+== h512-heads-20261223/match-1
+{'adjudicated': 1265, 'games': 1956, 'games with 4 men': 185, 'games with 5 men': 305, 'games with lone minor': 417, 'games with owned': 60, 'moves': 244588, 'moves with a lone minor': 21300}
+   NEW | 4 men | moves 3354
+   NEW | 4 men | outcome lost 2
+   NEW | 5 men | moves 5956
+   NEW | 5 men | outcome lost 27
+   NEW | owned | moves 128
+   OLD | 4 men | moves 3349
+   OLD | 4 men | outcome lost 1
+   OLD | 5 men | moves 5991
+   OLD | 5 men | outcome lost 28
+   OLD | owned | moves 125
+   4 men outside the rule, games: {'KRvKR': 40, 'KPvKP': 34, 'KBvKP': 16, 'KPvKR': 14, 'KNvKP': 14, 'KBvKN': 13, 'KBvKR': 9, 'KNvKN': 8, 'KBPvK': 8, 'KQvKQ': 7, 'KNvKR': 7, 'KPvKQ': 6}
+   lost [311, 'NEW', '5 men', 'KRPvKQ', '8/2q5/8/8/8/6RP/3k4/7K w - - 34 89', 'g3g5', 0, -2, '1/2-1/2']
+   lost [311, 'OLD', '5 men', 'KRPvKQ', '8/8/8/2q5/8/6RP/3k4/7K b - - 33 88', 'c5c7', 2, 0, '1/2-1/2']
+   lost [311, 'OLD', '5 men', 'KRPvKQ', 'q7/8/8/6R1/8/7P/3k3K/8 b - - 45 94', 'a8c8', 2, 0, '1/2-1/2']
+   lost [517, 'NEW', '5 men', 'KBBvKN', '8/8/8/8/4k3/4b3/3K4/4N2b w - - 44 96', 'd2e2', 0, -2, '1/2-1/2']
+   lost [517, 'OLD', '5 men', 'KBBvKN', '8/8/1b6/8/4k3/8/3K4/4N2b b - - 47 97', 'b6g1', 2, 0, '1/2-1/2']
+   lost [602, 'OLD', '5 men', 'KRPvKR', '7R/8/2r5/8/5p2/5k1K/8/8 w - - 1 71', 'h8h4', 0, -2, '0-1']
+   lost [798, 'NEW', '5 men', 'KRPvKR', '3r4/8/1k6/1p6/8/4K3/8/6R1 b - - 31 62', 'd8d6', 2, 0, '1/2-1/2']
+   lost [798, 'NEW', '5 men', 'KRPvKR', '3r4/8/1k6/1p6/8/4K3/8/7R b - - 23 58', 'd8d6', 2, 0, '1/2-1/2']
+   lost [798, 'NEW', '5 men', 'KRPvKR', '8/8/1k1r4/1p6/4K3/8/8/7R b - - 21 57', 'd6d8', 2, 0, '1/2-1/2']
+   lost [798, 'NEW', '5 men', 'KRPvKR', '8/8/1k1r4/1p6/4K3/8/8/7R b - - 25 59', 'd6d7', 2, 0, '1/2-1/2']
+   lost [798, 'NEW', '5 men', 'KRPvKR', '8/8/8/1pkr4/4K3/8/8/1R6 b - - 9 51', 'd5d6', 2, 0, '1/2-1/2']
+   lost [798, 'OLD', '5 men', 'KRPvKR', '3r4/8/1k6/1p6/4K3/8/8/7R w - - 22 58', 'e4e3', 0, -2, '1/2-1/2']
+   lost [798, 'OLD', '5 men', 'KRPvKR', '3r4/8/1k6/1p6/8/4K3/8/1R6 w - - 30 62', 'b1g1', 0, -2, '1/2-1/2']
+   lost [798, 'OLD', '5 men', 'KRPvKR', '8/8/1k1r4/1p6/4K3/8/8/2R5 w - - 20 57', 'c1h1', 0, -2, '1/2-1/2']
+   lost [798, 'OLD', '5 men', 'KRPvKR', '8/8/1k1r4/1p6/8/4K3/8/7R w - - 24 59', 'e3e4', 0, -2, '1/2-1/2']
+   lost [798, 'OLD', '5 men', 'KRPvKR', '8/8/1pkr4/5R2/8/8/4K3/8 w - - 3 46', 'f5g5', 0, -2, '1/2-1/2']
+   lost [808, 'NEW', '5 men', 'KNPvKN', '8/4K3/8/8/3n2k1/6p1/8/4N3 b - - 23 69', 'd4e2', 2, 0, '0-1']
+   lost [808, 'NEW', '5 men', 'KNPvKN', '8/8/5K2/8/3n2k1/6p1/8/4N3 b - - 13 64', 'g4f4', 2, 0, '0-1']
+   lost [808, 'OLD', '5 men', 'KNPvKN', '8/4K3/8/8/6k1/6p1/4n3/4N3 w - - 24 70', 'e7f6', 0, -2, '0-1']
+   lost [808, 'OLD', '5 men', 'KNPvKN', '8/5K2/8/8/3n2k1/6p1/8/4N3 w - - 12 64', 'f7f6', 0, -2, '0-1']
+   lost [808, 'OLD', '5 men', 'KNPvKN', '8/8/5K2/8/3n2k1/6p1/8/4N3 w - - 22 69', 'f6e7', 0, -2, '0-1']
+   lost [835, 'NEW', '5 men', 'KRPvKQ', '2R5/8/8/6q1/8/1P6/K3k3/8 w - - 2 148', 'a2a3', 0, -2, '1/2-1/2']
+   lost [835, 'NEW', '5 men', 'KRPvKQ', '8/4q3/8/8/1k2K3/1P1R4/8/8 w - - 84 189', 'e4d4', 0, -2, '1/2-1/2']
+   lost [835, 'NEW', '5 men', 'KRPvKQ', '8/4q3/8/8/1k6/1P1RK3/8/8 w - - 80 187', 'e3d4', 0, -2, '1/2-1/2']
+   lost [835, 'NEW', '5 men', 'KRPvKQ', '8/8/8/3k2q1/K1R5/1P6/8/8 w - - 12 153', 'a4b4', 0, -2, '1/2-1/2']
+   lost [835, 'NEW', '5 men', 'KRPvKQ', '8/8/8/3k4/2R5/KP6/3q4/8 w - - 10 152', 'a3a4', 0, -2, '1/2-1/2']
+   lost [835, 'NEW', '5 men', 'KRPvKQ', '8/8/8/3k4/R7/1PK5/6q1/8 w - - 18 156', 'a4d4', 0, -2, '1/2-1/2']
+   lost [835, 'OLD', '5 men', 'KRPvKQ', '2R5/8/8/6q1/8/1P6/K7/3k4 b - - 1 147', 'd1e2', 2, 0, '1/2-1/2']
+   lost [835, 'OLD', '5 men', 'KRPvKQ', '2R5/8/8/6q1/8/KP6/4k3/8 b - - 3 148', 'e2d3', 2, 0, '1/2-1/2']
+   lost [835, 'OLD', '5 men', 'KRPvKQ', '8/1q6/8/8/1k6/1P1RK3/8/8 b - - 79 186', 'b7e7', 2, 0, '1/2-1/2']
+   lost [835, 'OLD', '5 men', 'KRPvKQ', '8/4q3/8/8/1k1K4/1P1R4/8/8 b - - 85 189', 'e7c7', 2, 0, '1/2-1/2']
+   lost [835, 'OLD', '5 men', 'KRPvKQ', '8/5q2/8/8/1k2K3/1P1R4/8/8 b - - 83 188', 'f7e7', 2, 0, '1/2-1/2']
+   lost [835, 'OLD', '5 men', 'KRPvKQ', '8/8/8/3k4/K1R5/1P6/3q4/8 b - - 11 152', 'd2g5', 2, 0, '1/2-1/2']
+   lost [835, 'OLD', '5 men', 'KRPvKQ', '8/8/8/3k4/R7/1PK5/5q2/8 b - - 17 155', 'f2g2', 2, 0, '1/2-1/2']
+   lost [1235, 'NEW', '5 men', 'KRBvKR', '3R4/8/8/8/8/5bk1/1r6/4K3 w - - 13 51', 'd8f8', 0, -2, '0-1']
+   lost [1251, 'NEW', '5 men', 'KPPvKQ', '8/5PK1/8/4q3/8/7P/8/6k1 w - - 5 61', 'g7g6', 0, -2, '0-1']
+   lost [1503, 'NEW', '5 men', 'KPPvKP', '8/7p/4k3/8/5P1P/7K/8/8 w - - 11 69', 'h3g3', 2, 0, '1/2-1/2']
+   lost [1503, 'NEW', '5 men', 'KPPvKP', '8/7p/5k2/8/5PKP/8/8/8 w - - 1 64', 'g4f3', 2, 0, '1/2-1/2']
+   lost [1503, 'NEW', '5 men', 'KPPvKP', '8/7p/5k2/8/5PKP/8/8/8 w - - 9 68', 'g4h3', 2, 0, '1/2-1/2']
+   lost [1503, 'OLD', '5 men', 'KPPvKP', '8/5k1p/8/8/5PKP/8/8/8 b - - 8 67', 'f7f6', 0, -2, '1/2-1/2']
+   lost [1503, 'OLD', '5 men', 'KPPvKP', '8/7p/5k2/8/5P1P/7K/8/8 b - - 10 68', 'f6e6', 0, -2, '1/2-1/2']
+   lost [1503, 'OLD', '5 men', 'KPPvKP', '8/7p/5k2/8/5PK1/7P/8/8 b - - 27 62', 'f6g6', 0, -2, '1/2-1/2']
+   lost [1580, 'NEW', '4 men', 'KBvKR', '2k5/3R4/2K5/8/8/4b3/8/8 b - - 26 63', 'e3c1', 0, -2, '1-0']
+   lost [1580, 'NEW', '4 men', 'KBvKR', '2k5/8/2K5/8/3R4/8/8/2b5 b - - 28 64', 'c1b2', 0, -2, '1-0']
+   lost [1580, 'OLD', '4 men', 'KBvKR', '2k5/3R4/2K5/8/8/8/8/2b5 w - - 27 64', 'd7d4', 2, 0, '1-0']
+   lost [1632, 'NEW', '5 men', 'KQPvKQ', '8/1K6/1PQ5/8/8/8/4k3/q7 b - - 14 125', 'a1g7', 0, -2, '1-0']
+   lost [1632, 'NEW', '5 men', 'KQPvKQ', '8/1KQ3q1/1P6/8/8/8/4k3/8 b - - 16 126', 'g7d4', 0, -2, '1-0']
+   lost [1632, 'NEW', '5 men', 'KQPvKQ', '8/8/KP1Q4/8/4q3/8/4k3/8 b - - 0 118', 'e4a8', 0, -2, '1-0']
+   lost [1632, 'NEW', '5 men', 'KQPvKQ', '8/8/KP1q4/8/8/8/Q4k2/8 b - - 48 142', 'f2f1', 0, -2, '1-0']
+   lost [1632, 'NEW', '5 men', 'KQPvKQ', '8/8/KP6/4q3/8/8/Q7/5k2 b - - 22 129', 'e5d6', 0, -2, '1-0']
+   lost [1632, 'OLD', '5 men', 'KQPvKQ', '8/1K3Q2/1P6/4q3/8/8/4k3/8 w - - 19 128', 'f7a2', 2, 0, '1-0']
+   lost [1632, 'OLD', '5 men', 'KQPvKQ', '8/1K4q1/1PQ5/8/8/8/4k3/8 w - - 15 126', 'c6c7', 2, 0, '1-0']
+   lost [1632, 'OLD', '5 men', 'KQPvKQ', '8/8/1P1Q4/1K6/4q3/8/4k3/8 w - - 3 120', 'd6c6', 2, 0, '1-0']
+   lost [1632, 'OLD', '5 men', 'KQPvKQ', '8/8/KP1q4/8/8/8/Q7/5k2 w - - 23 130', 'a2c4', 2, 0, '1-0']
+   lost [1668, 'NEW', '5 men', 'KNPvKB', '8/6PK/1k6/3b4/8/2N5/8/8 b - - 44 94', 'd5f7', 0, -2, '1/2-1/2']
+   lost [1668, 'NEW', '5 men', 'KNPvKB', '8/6PK/1k6/8/4N3/8/b7/8 b - - 42 93', 'a2d5', 0, -2, '1/2-1/2']
+   lost [1668, 'OLD', '5 men', 'KNPvKB', '8/6PK/1k6/3b4/4N3/8/8/8 w - - 43 94', 'e4c3', 2, 0, '1/2-1/2']
+   lost [1668, 'OLD', '5 men', 'KNPvKB', '8/6PK/1k6/8/4N3/8/b7/8 w - - 47 96', 'h7h8', 2, 0, '1/2-1/2']
+
+== own-network-20261218/out
+{'games': 400, 'games with 4 men': 42, 'games with 5 men': 91, 'games with lone minor': 150, 'games with owned': 26, 'moves': 49207, 'moves with a lone minor': 3301}
+   NEW | 4 men | moves 727
+   NEW | 5 men | moves 1381
+   NEW | owned | moves 249
+   OLD | 4 men | moves 724
+   OLD | 5 men | moves 1360
+   OLD | owned | moves 244
+   4 men outside the rule, games: {'KQPvK': 15, 'KPPvK': 9, 'KPvKR': 4, 'KPvKQ': 4, 'KRPvK': 4, 'KNvKP': 3, 'KNvKR': 2, 'KPvKP': 2, 'KRvKR': 2, 'KNPvK': 2, 'KNvKQ': 1, 'KBvKN': 1}

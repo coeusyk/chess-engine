@@ -8,14 +8,13 @@ This directory contains scripts and utilities for testing, SPRT matching, and pr
 
 ```
 tools/
-  sprt.sh          — Linux/macOS SPRT match runner (wraps cutechess-cli)
-  sprt.bat         — Windows SPRT match runner
-  match.sh         — Quick non-SPRT match (fixed game count)
-  match.bat        — Windows equivalent of match.sh
-  engines.json     — Engine definitions for cutechess-cli
+  sprt.ps1         — SPRT match runner (wraps cutechess-cli)
+  match.ps1        — Quick non-SPRT match (fixed game count)
   profiles/        — Profiling captures (.html, .jfr, heap/thread snapshots, GC logs)
   results/         — PGN output from SPRT/match runs
 ```
+
+Scripts of finished phases (16, 20 and 21), the seed positions of phase 13, the A/B patches of #277 and #307 and some old corpus scripts were removed on 2026-12-30. A record that names a file which is missing here means the file as it was. `git show c6a06c81:tools/<file>` prints it, and a worktree of `c6a06c81` holds all of them in place. The list is in the entry of that date in [dev-entries/misc.md](../dev-entries/misc.md).
 
 ---
 
@@ -116,6 +115,21 @@ If you want cleaner single-engine CPU samples, temporarily reduce cutechess conc
 
 ---
 
+## Tactical screen (`mate_moves.py`)
+
+`mate_moves.py` reads the rows that `step1.py tactics` writes for a reference and a candidate build, and says which
+mating move each of them selected: the shortest, a longer one, a winning move with no proved mate, or unresolved.
+It proves mates with `MateProver.java`, run on the reference jar's move generator, and checks every proof with
+python-chess. A false mate report of the candidate blocks, a report of being mated included, and each one is marked as
+new in the candidate, inherited from the reference, or of unresolved origin. The mark never lifts the block. A returned move that is mated sooner
+than reported is listed and does not block. The protocol, the categories and the commands are in
+[the tactical screen section](../docs/engineering/search-development.md#tactical-screen).
+
+It needs Java 21 and python-chess 1.11.2 (CI's pin). `--judge` takes a UCI engine for the winning moves without a
+proof. Its controls are `tools/tests/test_mate_moves.py`; the ones that run the prover need the engine-uci jar.
+
+---
+
 ## Running SPRT
 
 **Requirements:** `cutechess-cli` — install via:
@@ -124,17 +138,12 @@ If you want cleaner single-engine CPU samples, temporarily reduce cutechess conc
 - macOS: `brew install cutechess`
 - Windows: download from https://github.com/cutechess/cutechess/releases
 
-**Linux usage:**
-```bash
-./tools/sprt.sh engine-uci/target/engine-uci-0.2.0-SNAPSHOT.jar path/to/baseline.jar
+**Usage (PowerShell):**
+```powershell
+.\tools\sprt.ps1 -New engine-uci\target\engine-uci-<version>.jar -Old path\to\baseline.jar
 ```
 
-**Windows usage:**
-```bat
-tools\sprt.bat engine-uci\target\engine-uci-0.2.0-SNAPSHOT.jar path\to\baseline.jar
-```
-
-SPRT parameters (elo0=0, elo1=50, alpha=0.05, beta=0.05) are set in the scripts.
+The bounds that fit a change are in [strength-testing-policy.md](../docs/engineering/strength-testing-policy.md), and [search-development.md](../docs/engineering/search-development.md) has the match conditions for search changes. A qualified run on WSL2 uses `tools/sprt_linux.py`.
 Results are saved to `tools/results/sprt_<timestamp>.pgn`.
 
 The PowerShell runner also accepts optional `-LogPath <path>` and
@@ -180,6 +189,19 @@ manifest is absent, the record labels its provenance unverified even when the ne
 
 **Seeded openings (opt-in).** `sprt.ps1 -Seed N` and `sprt_linux.py --seed N` add `-srand N` so the opening order
 can be replayed. Without it the arguments are unchanged.
+
+**Two-sided resign adjudication (opt-in).** `sprt.ps1 -ResignTwoSided` and `sprt_linux.py --resign-twosided` append
+`twosided=true` to Cute Chess's `-resign` group so both engines must agree on the resign threshold. Without it the
+arguments are unchanged.
+
+**Explicit engine working directories (opt-in).** `sprt.ps1 -NewEngineDir <dir> -OldEngineDir <dir>` and
+`sprt_linux.py --new-engine-dir <dir> --old-engine-dir <dir>` emit absolute `dir=<dir>` tokens in the corresponding
+`-engine` blocks right before `proto=uci`, matching `external_match.py` and satisfying `evaluator_check.py`'s preflight.
+Without them the arguments are unchanged.
+
+**Checking two-network matches.** `tools/evaluator_check.py` accepts repeated `--network-sha256 SIDE=HEX` pins when both
+sides play NNUE with different `EvalFile`s (for example `--network-sha256 NEW=<hex> --network-sha256 OLD=<hex>`). Each
+side's contrast arm replays the other side's `EvalFile` under the side's own options and is reported under `opponent`.
 
 **Fixed-count matches.** `tools/fixed_count_match.py` runs a fixed number of games with no SPRT stopping rule, a
 required `--seed`, an argument manifest and a provenance record with the hashes of both JARs, the book, the launcher and
@@ -274,7 +296,7 @@ After every significant performance change, run:
 ```bash
 echo "bench 13" | java -jar engine-uci/target/engine-uci-0.2.0-SNAPSHOT.jar 2>&1
 ```
-and record the output in `DEV_ENTRIES.md` with the format:
+and record the output in the log file that the logging rule in [`dev-entries/README.md`](../dev-entries/README.md) names, with the format:
 
 ```
 Bench baseline — [date] — [description of change]

@@ -1,0 +1,7 @@
+positions of finished games, 4 and 5 men:
+  pawns only     2522 positions, zugzwang     7 = 0.28 percent
+  one knight     2386 positions, zugzwang     4 = 0.17 percent
+  one bishop     4998 positions, zugzwang     0 = 0.00 percent
+  two minors      416 positions, zugzwang     0 = 0.00 percent
+  one rook       8460 positions, zugzwang     0 = 0.00 percent
+  one queen      1637 positions, zugzwang     0 = 0.00 percent

@@ -1,0 +1,196 @@
+{
+  "summary": {
+    "jar_sha256": "edd825ba7827470695da19cb1c471117a94dfaa6977ff4ba38546df26d565526",
+    "rounds": 3,
+    "old_peak_mib_median": 233.4,
+    "old_ms_median": 833.0,
+    "new_peak_mib_median": 248.5,
+    "new_ms_median": 951.0
+  },
+  "variants": [
+    {
+      "name": "old",
+      "jvm": [
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "old.jar"
+      ],
+      "commands": [
+        "setoption name StrictNnue value true",
+        "setoption name EvalFile value empyrean-1.nnue",
+        "setoption name EvalType value NNUE"
+      ],
+      "go": "go depth 13"
+    },
+    {
+      "name": "new",
+      "jvm": [
+        "--add-modules",
+        "jdk.incubator.vector",
+        "-jar",
+        "new.jar"
+      ],
+      "commands": [
+        "setoption name StrictNnue value true",
+        "setoption name EvalFile value empyrean-1.nnue",
+        "setoption name EvalType value NNUE"
+      ],
+      "go": "go depth 13"
+    }
+  ],
+  "records": [
+    {
+      "round": 1,
+      "variant": "old",
+      "ms": 836,
+      "peak_bytes": 244285440,
+      "peak_mib": 233.0,
+      "ws_end_mib": 223.7,
+      "private_end_mib": 666.6,
+      "samples": [
+        [
+          123,
+          55.5,
+          607.1
+        ],
+        [
+          801,
+          222.4,
+          666.0
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 1,
+      "variant": "new",
+      "ms": 927,
+      "peak_bytes": 260550656,
+      "peak_mib": 248.5,
+      "ws_end_mib": 232.5,
+      "private_end_mib": 655.6,
+      "samples": [
+        [
+          105,
+          53.4,
+          607.1
+        ],
+        [
+          721,
+          236.0,
+          659.7
+        ],
+        [
+          833,
+          242.7,
+          666.7
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "new",
+      "ms": 951,
+      "peak_bytes": 259891200,
+      "peak_mib": 247.9,
+      "ws_end_mib": 240.9,
+      "private_end_mib": 667.4,
+      "samples": [
+        [
+          106,
+          53.8,
+          606.7
+        ],
+        [
+          721,
+          241.1,
+          668.4
+        ],
+        [
+          848,
+          233.3,
+          659.3
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 2,
+      "variant": "old",
+      "ms": 833,
+      "peak_bytes": 258899968,
+      "peak_mib": 246.9,
+      "ws_end_mib": 243.2,
+      "private_end_mib": 667.7,
+      "samples": [
+        [
+          113,
+          54.2,
+          606.9
+        ],
+        [
+          792,
+          242.1,
+          666.7
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 3,
+      "variant": "old",
+      "ms": 803,
+      "peak_bytes": 244715520,
+      "peak_mib": 233.4,
+      "ws_end_mib": 217.8,
+      "private_end_mib": 658.6,
+      "samples": [
+        [
+          98,
+          52.9,
+          606.5
+        ],
+        [
+          794,
+          217.8,
+          658.6
+        ]
+      ],
+      "output": null
+    },
+    {
+      "round": 3,
+      "variant": "new",
+      "ms": 951,
+      "peak_bytes": 264671232,
+      "peak_mib": 252.4,
+      "ws_end_mib": 245.5,
+      "private_end_mib": 667.9,
+      "samples": [
+        [
+          100,
+          53.4,
+          607.0
+        ],
+        [
+          715,
+          245.2,
+          668.0
+        ],
+        [
+          825,
+          247.2,
+          669.9
+        ],
+        [
+          935,
+          245.7,
+          668.3
+        ]
+      ],
+      "output": null
+    }
+  ]
+}

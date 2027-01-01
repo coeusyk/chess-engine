@@ -1,0 +1,6 @@
+RAZOR240 bound=0 solved within length: razoring off 289 against develop 270 of 500 (+26 -7, p 0.0013)
+RAZOR240 bound=0 reported: razoring off 298 against develop 277 of 500 (+29 -8, p 0.00075)
+RAZOR240 bound=0 played: razoring off 482 against develop 479 of 500 (+6 -3, p 0.51)
+RAZOR240 bound=1 solved within length: razoring off 358 against develop 356 of 500 (+14 -12, p 0.85)
+RAZOR240 bound=1 reported: razoring off 367 against develop 366 of 500 (+11 -10, p 1)
+RAZOR240 bound=1 played: razoring off 489 against develop 489 of 500 (+2 -2, p 1)

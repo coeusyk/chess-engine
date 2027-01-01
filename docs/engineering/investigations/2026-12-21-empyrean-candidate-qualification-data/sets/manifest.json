@@ -1,0 +1,51 @@
+{
+  "seed": 2026122103,
+  "mate_buckets": [
+    6,
+    7,
+    8,
+    9
+  ],
+  "excl_files": [
+    "slice2-exclusion-canon.u64",
+    "r2_train_canon.u64",
+    "r2_tm_canon.u64",
+    "r2_tu_canon.u64",
+    "r3-exclusion-canon.u64",
+    "r3_extra_excl_canon.u64"
+  ],
+  "excl_u64_keys": 761642404,
+  "v3_direct_canon_keys": 15420,
+  "qual_endgame": {
+    "n": 9100,
+    "skipped_excl": 2692,
+    "wdl_counts": {
+      "-2": 2495,
+      "0": 2778,
+      "2": 3827
+    }
+  },
+  "qual_mates": {
+    "n": 1000,
+    "parquet_rows_scanned": 6157341,
+    "skipped_excl_or_1ply": 205,
+    "skipped_wrong_exact_ply": 0,
+    "attacker_move_classes": {
+      "capture": 401,
+      "in_check": 11,
+      "promotion": 2,
+      "quiet": 586
+    },
+    "bucket_counts": {
+      "6": 255,
+      "7": 228,
+      "8": 256,
+      "9": 261
+    },
+    "parquet_files": [
+      "train-00000-of-00003.parquet",
+      "train-00001-of-00003.parquet",
+      "train-00002-of-00003.parquet"
+    ]
+  }
+}

@@ -1,7 +1,6 @@
 package coeusyk.game.chess.core.models;
 
 import coeusyk.game.chess.core.bitboard.AttackTables;
-import coeusyk.game.chess.core.bitboard.BitboardPosition;
 import coeusyk.game.chess.core.bitboard.MagicBitboards;
 import coeusyk.game.chess.core.bitboard.ZobristHash;
 import coeusyk.game.chess.core.eval.PieceSquareTables;
@@ -56,15 +55,16 @@ public class Board {
     );
 
     /**
-     * Maximum depth of the unmake stack: max search ply (128) + max game length (512)
-     * plus a safety margin. Pooled to avoid per-node GC pressure.
+     * Initial length of the undo stack and of the position-key history. Both are pooled to
+     * avoid per-node GC pressure, and both grow while the moves of a long game are played.
      *
-     * <p>Public: {@code NnueEvaluator}'s accumulator stack is pushed/popped in lockstep
-     * with this pool and must never be sized independently of it — referencing this
-     * constant directly (rather than duplicating the literal) is load-bearing, not
-     * cosmetic.
+     * <p>Public: {@code NnueEvaluator} sizes its accumulator stack with it. That stack
+     * starts at the search root and holds only search plies, so it does not grow.
      */
     public static final int UNMAKE_POOL_SIZE = 768;
+
+    /** Entries a search can add above the game: 128 plies, one make of a legality check and a margin. */
+    private static final int SEARCH_HEADROOM = 160;
 
     /**
      * When {@code true}, {@link #makeMove} and {@link #unmakeMove} skip recording
@@ -73,6 +73,10 @@ public class Board {
      */
     private boolean searchMode = false;
 
+    /**
+     * Search mode is for the moves of a search, which are unmade again. Moves of the game must not be played in it: only
+     * a move outside search mode grows the history arrays, so a game played in search mode overflows them.
+     */
     public void setSearchMode(boolean enabled) {
         this.searchMode = enabled;
     }
@@ -152,15 +156,15 @@ public class Board {
     public ArrayList<Move> movesPlayed = new ArrayList<>();
     public ArrayList<String> boardStates = new ArrayList<>();  // Storing the states of the board
     // Zobrist hash history — long[] stack to avoid autoboxing overhead of ArrayList<Long>.
-    // Size matches UNMAKE_POOL_SIZE: one entry per make, cleared on initWithFEN.
-    private final long[] zobristStack = new long[UNMAKE_POOL_SIZE];
+    // Always as long as unmakePool: one entry per make, cleared on initWithFEN.
+    private long[] zobristStack = new long[UNMAKE_POOL_SIZE];
     private int zobristSP = 0;
     private int searchRootIndex;
     private int repetitionFloor;
 
     // Pre-allocated pool of UnmakeInfo objects — reused per make/unmake to avoid GC pressure.
     // unmakeSP is the next-free index (stack pointer). Pool entries are filled via set().
-    private final UnmakeInfo[] unmakePool = new UnmakeInfo[UNMAKE_POOL_SIZE];
+    private UnmakeInfo[] unmakePool = new UnmakeInfo[UNMAKE_POOL_SIZE];
     private int unmakeSP = 0;
 
     public Board() {
@@ -198,6 +202,8 @@ public class Board {
 
         public Board newBoard() {
             Board board = new Board(fen);
+            // The history of a long reversible stretch leaves less than a search in the initial arrays.
+            board.reserveHistory(history.length + SEARCH_HEADROOM);
             if (history.length > 0) {
                 System.arraycopy(history, 0, board.zobristStack, 0, history.length);
                 board.zobristSP = history.length;
@@ -214,6 +220,20 @@ public class Board {
 
     private void initUnmakePool() {
         for (int i = 0; i < UNMAKE_POOL_SIZE; i++) {
+            unmakePool[i] = new UnmakeInfo();
+        }
+    }
+
+    /** Grows both history arrays to at least {@code needed} entries. A move in search mode never calls it. */
+    private void reserveHistory(int needed) {
+        int size = unmakePool.length;
+        if (needed <= size) {
+            return;
+        }
+        int grown = Math.max(needed, 2 * size);
+        zobristStack = Arrays.copyOf(zobristStack, grown);
+        unmakePool = Arrays.copyOf(unmakePool, grown);
+        for (int i = size; i < grown; i++) {
             unmakePool[i] = new UnmakeInfo();
         }
     }
@@ -460,6 +480,7 @@ public class Board {
      *
      * <p>This performs stricter checks than basic FEN parsing:
      * exactly one king per side, no pawns on first/eighth rank,
+     * an en passant square that is empty and on the rank the side to move can capture on,
      * kings not adjacent, and check-state consistency with side-to-move.
      */
     public static boolean isLegalFen(String fenString) {
@@ -472,6 +493,14 @@ public class Board {
 
             long allPawns = board.whitePawns | board.blackPawns;
             if ((allPawns & (RANK_1 | RANK_8)) != 0L) {
+                return false;
+            }
+
+            // The en passant square is the empty one a double pawn push passed over: rank 6 with White to move,
+            // rank 3 with Black. Elsewhere a capture onto it can leave a pawn on a back rank or take a king.
+            int ep = board.epTargetSquare;
+            if (ep >= 0 && (ep / 8 != (Piece.isWhite(board.activeColor) ? 2 : 5)
+                    || (board.allOccupancy & (1L << ep)) != 0L)) {
                 return false;
             }
 
@@ -954,6 +983,8 @@ public class Board {
         attackedSquaresValid = false;
 
         if (!searchMode) {
+            // A move outside search mode leaves room for a whole search above it (#596).
+            reserveHistory(zobristSP + 1 + SEARCH_HEADROOM);
             movesPlayed.add(new Move(startSquare, targetSquare, Move.reactionOf(packed)));
             boardStates.add(getCurrentFEN());
         }
@@ -1306,24 +1337,33 @@ public class Board {
         return count;
     }
 
+    /** Whether a position has occurred twice since the last irreversible move, the current position included. */
+    public boolean hasRepeated() {
+        int current = zobristSP - 1;
+        int first = Math.max(repetitionFloor, current - Math.max(0, halfmoveClock));
+        for (int i = current; i - 4 >= first; i--) {
+            for (int j = i - 4; j >= first; j -= 2) {
+                if (zobristStack[i] == zobristStack[j]) return true;
+            }
+        }
+        return false;
+    }
+
     public boolean isFiftyMoveRuleDraw() {
         return halfmoveClock >= 100;
     }
 
+    /**
+     * True when the material alone rules out mate: no pawn, rook or queen, and either a single minor piece or
+     * only bishops that all stand on one square colour, however many there are and whoever owns them.
+     */
     public boolean isInsufficientMaterial() {
         if (whitePawns != 0 || whiteRooks != 0 || whiteQueens != 0) return false;
         if (blackPawns != 0 || blackRooks != 0 || blackQueens != 0) return false;
-        int wMinors = Long.bitCount(whiteKnights) + Long.bitCount(whiteBishops);
-        int bMinors = Long.bitCount(blackKnights) + Long.bitCount(blackBishops);
-        if (wMinors == 0 && bMinors == 0) return true;
-        if (wMinors == 1 && bMinors == 0) return true;
-        if (wMinors == 0 && bMinors == 1) return true;
-        if (wMinors == 1 && bMinors == 1 && whiteKnights == 0 && blackKnights == 0) {
-            int wSq = Long.numberOfTrailingZeros(whiteBishops);
-            int bSq = Long.numberOfTrailingZeros(blackBishops);
-            return ((wSq / 8 + wSq % 8) % 2) == ((bSq / 8 + bSq % 8) % 2);
-        }
-        return false;
+        long knights = whiteKnights | blackKnights;
+        long bishops = whiteBishops | blackBishops;
+        if (knights != 0) return Long.bitCount(knights | bishops) == 1;
+        return (bishops & 0xAA55AA55AA55AA55L) == 0 || (bishops & 0x55AA55AA55AA55AAL) == 0;
     }
 
     public String toFen() {
@@ -1422,39 +1462,5 @@ public class Board {
             bp &= bp - 1;
         }
         return hash;
-    }
-
-    public BitboardPosition toBitboardPosition() {
-        BitboardPosition position = new BitboardPosition();
-        position.whitePawns = this.whitePawns;
-        position.whiteKnights = this.whiteKnights;
-        position.whiteBishops = this.whiteBishops;
-        position.whiteRooks = this.whiteRooks;
-        position.whiteQueens = this.whiteQueens;
-        position.whiteKing = this.whiteKing;
-        position.blackPawns = this.blackPawns;
-        position.blackKnights = this.blackKnights;
-        position.blackBishops = this.blackBishops;
-        position.blackRooks = this.blackRooks;
-        position.blackQueens = this.blackQueens;
-        position.blackKing = this.blackKing;
-        position.whiteOccupancy = this.whiteOccupancy;
-        position.blackOccupancy = this.blackOccupancy;
-        position.allOccupancy = this.allOccupancy;
-        position.whiteToMove = Piece.isWhite(this.activeColor);
-        position.castlingRights = toCastlingRights(this.castlingAvailability);
-        position.enPassantSquare = this.epTargetSquare;
-        position.halfmoveClock = this.halfmoveClock;
-        position.fullmoveNumber = this.fullMoves;
-        return position;
-    }
-    
-    private int toCastlingRights(boolean[] castlingAvailability) {
-        int rights = 0;
-        if (castlingAvailability[0]) rights |= 0x1; // White kingside
-        if (castlingAvailability[1]) rights |= 0x2; // White queenside
-        if (castlingAvailability[2]) rights |= 0x4; // Black kingside
-        if (castlingAvailability[3]) rights |= 0x8; // Black queenside
-        return rights;
     }
 }

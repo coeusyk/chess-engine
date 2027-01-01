@@ -20,7 +20,13 @@ decision, recorded in the phase log (Section 9).
 Branch lifecycle: only active development branches are kept. A merged branch is deleted, locally and
 on origin, once its integration is verified (ancestry or `git cherry`, not the PR status alone).
 Rejected or deferred work with unique commits is first preserved by an annotated `archive/<name>` tag
-that cites the issue or PR and the original tip SHA, and only then is its branch deleted.
+that cites the issue or PR and the original tip SHA, and only then is its branch deleted. Before that
+deletion, verify that the tag is on origin and peels to the exact branch tip, and get the owner's
+approval for that branch, because the standing cleanup of merged branches does not cover it. Until
+then the branch stays local. A new remote branch is not needed to preserve rejected work.
+
+Do not use `git stash` or `git stash pop` here. The stash list is shared by every worktree and holds
+old entries. Compare with `git diff` or a separate worktree.
 
 Merge verification: a change is classified by what it can affect when it runs, not by its file
 extensions or the folders it touches.
@@ -35,19 +41,26 @@ extensions or the folders it touches.
 - CI is never disabled, branch protection is never weakened, and a known relevant failure is never
   merged around. Nothing is automated to enforce this rule unless a real enforcement problem appears.
 
-Current phase: none for engine work. Phase 24, Production Parameter Optimization, closed on
-2026-12-15 with v0.8.1 and is historical: both tuning campaigns (#480, #481) ended in null results,
-and its closing decision is in `dev-entries/phase-24.md`. No phase 25 onward exists without a roadmap
-decision.
+Current phase: none. Phase 25, Empyrean, closed on 2026-12-23 with accepted research networks and
+without a new default evaluator. Classical is the default, Empyrean I is the released optional
+evaluator, and `h512_s8_a` is the research incumbent, which is not qualified for production. Read the
+closing entry and the exit table of `dev-entries/phase-25.md` before NNUE work. Search development is
+the primary research direction since 2026-12-23. It is continuous work and not a phase, and
+`docs/engineering/search-development.md` holds its standing protocol, the order of directions and the
+ledger of what was tried. Training, matches, evaluator changes, merges and releases each need their own
+owner decision. A production-directed network candidate passes the production screening of
+`docs/engineering/strength-testing-policy.md` before it plays a match. No phase 26 onward exists
+without a roadmap decision.
 
-Phase 23, External Strength Calibration, keeps its historical scope: it measures the published
-v0.7.0 jar against other engines (Carballo, chess22k, Bagatur, Stockfish 4, 8, 11 and 19) kept
-outside this repository, and changes no engine behavior. Its plan, gates and exit criteria are in
-`dev-entries/phase-23.md`. The work already approved under it (the v0.8.0 release, the #469 SPRT,
-the runtime qualification of #471, #473 and #474, the Parallax searches) is recorded there. Phase 22,
-Post-0.6.0 Engineering Hardening, closed on 2026-12-06 with v0.7.0 and is historical: it exited on
-outcomes, not issue counts, and its closing decision and the issues it left open are recorded in
-`dev-entries/phase-22.md`.
+Phases 22 and 24 are closed too, with their closing decisions in `dev-entries/phase-22.md` and
+`dev-entries/phase-24.md`. Phase 23, External Strength Calibration, keeps its historical scope: it
+measures the published v0.7.0 jar against engines kept outside this repository and changes no engine
+behavior. Its plan, gates, exit criteria and the work already approved under it (the v0.8.0 release,
+the #469 SPRT, the runtime qualification of #471, #473 and #474, the Parallax searches) are in
+`dev-entries/phase-23.md`.
+
+The phase text in a checkout is only as new as its branch. Before acting on it from a branch behind
+`develop`, compare with `git show origin/develop:CLAUDE.md`.
 
 ## 3. Build Commands
 
@@ -67,9 +80,12 @@ java -jar engine-uci/target/engine-uci-<version>-SNAPSHOT.jar --bench   # bench 
   judged by `tools/bench_gate.py`. The median candidate/reference time ratio above 1.05 fails and
   above 1.03 warns (initial defaults, evidence in `docs/engineering/performance-regression-gates.md`).
   NPS is diagnostic, not a gate, and a throughput claim needs both builds to search the same node
-  count. This replaces the former absolute floor of 301,116 NPS, which compared against a search
-  shape that no longer exists. Relative NPS comparisons of two builds are allowed on qualified WSL2
-  (section 6), as diagnostics.
+  count. Relative NPS comparisons of two builds are allowed on qualified WSL2 (see SPRT Rule), as
+  diagnostics. The gate is advisory in three cases and binds every other change: a search
+  candidate that changes the tree on purpose, a correctness correction, and a release. There the time is
+  measured and reported, and equal-time strength and the production resource limits decide. A
+  correction that costs more than the failure limit needs an explicit owner decision. "What binds a
+  change" in `docs/engineering/strength-testing-policy.md` defines the classes and their evidence.
 - Perft counts must pass before any Board/MoveGenerator commit.
 - Evaluation must remain mirror-symmetric; run the mirror-symmetry test after every Evaluator change.
 
@@ -115,6 +131,9 @@ Do not leave significant engineering findings only in GitHub issues or chat hist
 
 Prefer preserving the investigation process (including disproven hypotheses), not just the final conclusion.
 
+`.ignore` keeps raw evidence (`*-data` folders, `tools/results`, `data/*.epd`) out of ripgrep searches, except for
+Markdown. Use `git grep` or `rg --no-ignore-dot` to search it, and always before removing or renaming a file.
+
 ## 8. Commit Format (mandatory)
 
 ```
@@ -123,21 +142,24 @@ type(scope): summary <72 chars
 Why: reason
 What: key decisions
 Out of scope: scope boundaries
-Closes #N Phase: N — name
+Closes #N Phase: N - name
 ```
+
+When a phase is active and the work belongs to it, name it in the form `Phase: 25 - Empyrean`. Otherwise
+write `Phase: none`, as now, while no phase is active. Use `Refs #N` when the commit does not complete the issue.
 
 ## 9. Dev Entries (Decision Log)
 
-`dev-entries/` holds the development log, split one file per phase (`dev-entries/phase-N.md`).
-No phase log is active for engine work since Phase 24 closed. Until a roadmap decision opens the next
-phase, repository-wide decisions go to `dev-entries/misc.md`. Decisions of the work already approved
-under Phase 23 (listed in Section 2) stay in `dev-entries/phase-23.md`. Phases 22 and 24 are closed. The
+`dev-entries/` holds the development log, split one file per phase (`dev-entries/phase-N.md`, with
+phases 0 to 9 as `phase-00.md` to `phase-09.md`). No phase is active: engine work,
+NNUE work and repository-wide decisions go to `dev-entries/misc.md` until a phase is opened. Decisions of the work already approved
+under Phase 23 (listed under Workflow) stay in `dev-entries/phase-23.md`. Phases 22, 24 and 25 are closed. The
 log follows `dev-entries/README.md`. This is where phase decisions, rationale, and measurements are
 recorded — separate from `docs/engineering/investigations/` (Section 7, standalone case studies for
 reusable methodology) and separate from GitHub issues (which track task state, not decision
 rationale).
 
-Add an entry to the active phase's file for every non-trivial decision made during that phase:
+Add an entry to the active phase's file, or to `misc.md` while none is active, for every non-trivial decision:
 what was built, why a particular approach was chosen over the alternatives considered, what broke
 or got fixed, and the measurements that back the decision. Follow the existing per-entry format
 (date-stamped heading, `Built:` / `Decisions Made:` / `Broke / Fixed:` / `Measurements:`) — see any
@@ -157,13 +179,13 @@ with a period, a comma, a parenthetical, or two sentences, so the double hyphen 
 punctuation in the first place. A double hyphen used as a literal flag token (`--verbose`) is not
 affected by this rule.
 
-Never cap or truncate the length of a GitHub issue body/comment, PR body/comment, or commit message
-body for its own sake. Write the complete thing: every task, every "do not," every open question,
-every decision and its rationale, in full. This mirrors the global "never cap or truncate length"
-rule but is repeated here because it applies specifically and without exception to this project's
-issue tracker and commit history, which double as the project's record of what was decided and why
-— cutting them short for brevity destroys that record. This does not license padding; state
-everything that needs stating, and nothing that doesn't.
+Never cap or truncate the length of an issue body, a comment or a commit message body for its own
+sake. Write the complete thing: every task, every "do not," every open question, every decision and
+its rationale. The issue tracker, the commit history and the dev entries are the project's record of
+what was decided and why, and cutting them short destroys that record. This does not license padding.
+
+A PR description is a concise, reviewer-oriented summary that links to those records instead of
+repeating them.
 
 ## 11. Initiative names and issue artifacts
 
@@ -182,3 +204,11 @@ links, pinned to a commit for experimental evidence and to `develop` for living 
 only from work that has run: no placeholders, raw archives or personal paths. `gh` older than 2.103.0
 has no `gh issue artifact`: use `POST /repos/{owner}/{repo}/issues/{n}/artifacts` (`type`, `name`,
 `body`, header `X-GitHub-Api-Version: 2026-03-10`). Deleting an artifact is permanent.
+
+## 12. Releases
+
+A release is named `Vex vX.Y.Z — <title>`, the form used since v0.7.0. The em dash in that name is an
+established exception to the punctuation rule. The title comes from the release card,
+`docs/releases/vX.Y.Z-card.json`, which `tools/release_card.py` renders to an SVG following
+`DESIGN.md`. The release workflow builds the name from the card and fails without one. The release body
+starts with the card image, pinned to a commit. Publishing is the owner's action.

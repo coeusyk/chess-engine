@@ -303,6 +303,11 @@ public class BenchRunner {
             (a.searchEdges() + a.qMakes()) / nodes, a.allSearchMakes() / nodes,
             (a.allSearchMakes() + a.legalityMakes()) / nodes, a.rfpCuts() / nodes, a.abEntries() / nodes,
             (a.nodesVisited() + a.quiescenceNodes()) / nodes);
+        // The unit in which Stockfish and chess22k report nodes: docs/engineering/node-counting.md.
+        long moves = a.allSearchMakes() - a.nullMakes();
+        System.out.printf(Locale.US,
+            "Node-accounting-moves: moves=%d | moves/nodes=%.3f | compare moves, not nodes, with engines that count moves made%n",
+            moves, moves / nodes);
     }
 
     private Searcher newSearcher(Supplier<EvaluatorStrategy> evaluatorFactory, boolean instrumentationEnabled) {

@@ -1,0 +1,84 @@
+scanned data_0000.parquet
+scanned data_0001.parquet
+scanned data_0003.parquet
+scanned data_0002.parquet
+scanned data_0004.parquet
+scanned data_0005.parquet
+scanned data_0006.parquet
+scanned data_0007.parquet
+scanned data_0009.parquet
+scanned data_0010.parquet
+scanned data_0008.parquet
+scanned data_0011.parquet
+scanned data_0012.parquet
+scanned data_0013.parquet
+scanned data_0014.parquet
+scanned data_0015.parquet
+scanned data_0016.parquet
+scanned data_0017.parquet
+scanned data_0018.parquet
+scanned data_0019.parquet
+indexing base_bf exact and canon keys for pool deduplication (M8)...
+mate_only dedup vs base: avail=31864196 dropped_exact=72804 canon_twin_not_exact=131624
+capture_only dedup vs base: avail=81220638 dropped_exact=81907 canon_twin_not_exact=13730
+label=TM1
+total_records=253793432
+kept_base=251255498
+kept_pool=2537934
+pool_dedup_avail_clean=31864196
+dropped_exact_vs_base=72804
+canon_twin_vs_base_kept=131624
+fraction=0.010000
+soft_mate=false
+le7_count=13819315 (5.4451%)
+ge3200_count=6003297 (2.3654%)
+mean_abs_material=1.0192
+label=TM11_SOFT
+total_records=253793432
+kept_base=225267987
+kept_pool=28525445
+pool_dedup_avail_clean=31864196
+dropped_exact_vs_base=72804
+canon_twin_vs_base_kept=131624
+fraction=0.112396
+soft_mate=true
+le7_count=23245862 (9.1594%)
+ge3200_count=3107174 (1.2243%)
+mean_abs_material=1.6695
+label=CAP5
+total_records=253793432
+kept_base=241103760
+kept_pool=12689672
+pool_dedup_avail_clean=81220638
+dropped_exact_vs_base=81907
+canon_twin_vs_base_kept=13730
+fraction=0.050000
+soft_mate=false
+le7_count=12484322 (4.9191%)
+ge3200_count=3436593 (1.3541%)
+mean_abs_material=0.9907
+label=CAP22
+total_records=253793432
+kept_base=196823036
+kept_pool=56970396
+pool_dedup_avail_clean=81220638
+dropped_exact_vs_base=81907
+canon_twin_vs_base_kept=13730
+fraction=0.224475
+soft_mate=false
+le7_count=11036475 (4.3486%)
+ge3200_count=3216241 (1.2673%)
+mean_abs_material=1.1126
+verify-bf ../vex-nnue-work/direction-study/data/tm1/train.bf: records=253793432 want=253793432 excl_hits=0 le7=13819315 (5.4451%) |cp|>=3200=6003297 (2.3654%) |cp|==1600=2239 (0.0009%) mean|mat|=1.0192
+verify-bf ../vex-nnue-work/direction-study/data/tm11_soft/train.bf: records=253793432 want=253793432 excl_hits=0 le7=23245862 (9.1594%) |cp|>=3200=3107174 (1.2243%) |cp|==1600=28527442 (11.2404%) mean|mat|=1.6695
+verify-bf ../vex-nnue-work/direction-study/data/cap5/train.bf: records=253793432 want=253793432 excl_hits=0 le7=12484322 (4.9191%) |cp|>=3200=3436593 (1.3541%) |cp|==1600=2261 (0.0009%) mean|mat|=0.9907
+verify-bf ../vex-nnue-work/direction-study/data/cap22/train.bf: records=253793432 want=253793432 excl_hits=0 le7=11036475 (4.3486%) |cp|>=3200=3216241 (1.2673%) |cp|==1600=2271 (0.0009%) mean|mat|=1.1126
+union-le7-canon scanned ../vex-nnue-work/successor/slice2/base/train.bf: le7_rows=12899541
+union-le7-canon scanned ../vex-nnue-work/successor/slice2/tm/train.bf: le7_rows=23276384
+union-le7-canon scanned ../vex-nnue-work/successor/slice2/tu/train.bf: le7_rows=12022347
+union-le7-canon scanned ../vex-nnue-work/successor/slice2/te/train.bf: le7_rows=20427740
+union-le7-canon scanned ../vex-nnue-work/direction-study/data/tm1/train.bf: le7_rows=13819315
+union-le7-canon scanned ../vex-nnue-work/direction-study/data/tm11_soft/train.bf: le7_rows=23245862
+union-le7-canon scanned ../vex-nnue-work/direction-study/data/cap5/train.bf: le7_rows=12484322
+union-le7-canon scanned ../vex-nnue-work/direction-study/data/cap22/train.bf: le7_rows=11036475
+union-le7-canon ../vex-nnue-work/direction-study/exclusions/union-all-le7-canon.u64: unique_le7_canon=26121279

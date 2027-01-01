@@ -1,0 +1,14 @@
+label=TU
+total_records=253793432
+kept_base=178891342
+kept_pool=74902090
+pool_dedup_available=106893388
+fraction=0.295130
+tag_kept_mate=0
+tag_kept_cap=56970396
+tag_kept_check=17458349
+tag_kept_promo=473345
+tag_avail_mate=0
+tag_avail_cap=81302505
+tag_avail_check=24916240
+tag_avail_promo=674643

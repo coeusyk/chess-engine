@@ -37,6 +37,7 @@ FOND = INV + '2026-12-17-first-own-network-data/'
 PSD = INV + '2026-12-17-playing-strength-direction.md'
 PSDD = INV + '2026-12-17-playing-strength-direction-data/'
 E1 = 'docs/architecture/research/nnue/empyrean-1.md'
+FMV = INV + '2026-12-23-nnue-engine-responsibilities-data/four-men/run/verdict.json'
 QR = INV + '2026-12-18-empyrean-1-qualification.md'
 QRD = INV + '2026-12-18-empyrean-1-qualification-data/'
 QP = 'docs/superpowers/plans/2026-12-18-empyrean-1-qualification.md'
@@ -60,6 +61,15 @@ V8D = INV + '2026-12-19-empyrean-1-v8-full-engine-data/m3/'
 AP = INV + '2026-12-20-empyrean-1-adoption-policies.md'
 AR = INV + '2026-12-20-empyrean-1-adoption-recommendation.md'
 DRR = INV + '2026-12-20-empyrean-1-distribution-readiness.md'
+FL2 = INV + '2026-12-20-flux-phase2-slice2-candidates.md'
+SDR = INV + '2026-12-20-empyrean-successor-slice2-slice3-result.md'
+DSV = INV + '2026-12-21-empyrean-direction-study-verification.md'
+CQ = INV + '2026-12-21-empyrean-candidate-qualification.md'
+SB = INV + '2026-12-21-vnue-v2-stage-b.md'
+SBM = INV + '2026-12-21-vnue-v2-output-head-data/stage-b/results/match/match-summary.json'
+H5 = INV + '2026-12-22-h512-output-heads.md'
+H5R = INV + '2026-12-22-h512-output-heads-data/results/match-1/recomputed.json'
+H5A = INV + '2026-12-22-h512-output-heads-data/results/match-1/adjudication.json'
 
 RECORDS = [
     (FON, 'Empyrean I training report: recipe, gates, match, cost', 'read and transcribed'),
@@ -100,6 +110,15 @@ RECORDS = [
     (AP, 'Proposed resource contract and tactical policy, with their effect on V8', 'transcribed'),
     (AR, 'Adoption recommendation: options A, B and C', 'transcribed'),
     (DRR, 'Distribution, licensing and backup readiness: open owner decisions', 'transcribed'),
+    (FL2, 'Throughput phase: native time of the retained change', 'transcribed'),
+    (SDR, 'Successor data research: all enriched arms failed the offline gate', 'transcribed'),
+    (DSV, 'Direction study, verified on develop: mate moves, cost of the width', 'transcribed'),
+    (CQ, 'Qualification of the wider network against Empyrean I, with its match', 'transcribed'),
+    (SB, 'The second network format, its qualification and its match', 'transcribed'),
+    (SBM, 'Match of the smaller network with the new head: score and test values', 'read'),
+    (H5, 'Output heads at H=512: offline comparison, engine checks and match', 'transcribed'),
+    (H5R, 'Match of the H=512 network with the new head: score', 'read'),
+    (H5A, 'Match of the H=512 network with the new head: test values', 'read'),
 ]
 
 FONT = '"DejaVu Sans", "Segoe UI", Verdana, sans-serif'
@@ -744,8 +763,29 @@ def build_g_facts():
     fact('pr.harness_sha', 'af49ef2b', sup, 'merge commit of the match harness evaluator check', 'supplied')
     fact('pr.dist', '#544', sup, 'pull request: distribution of the network, merged as a2955e28', 'supplied')
     fact('pr.dist_sha', 'a2955e28', sup, 'merge commit of the distribution pull request', 'supplied')
-    fact('rm.545', '#545', sup, 'planned next work: throughput, not started', 'supplied')
-    fact('rm.546', '#546', sup, 'planned next work: successor data research, not started', 'supplied')
+    fact('rm.545', '#545', sup, 'throughput phase, closed', 'supplied')
+    fact('rm.546', '#546', sup, 'successor data research, completed without a candidate', 'supplied')
+    tx('rm.562', '#562', CQ)
+    tx('rm.563', '#563', SB)
+    sbm = jsn(SBM)
+    fact('sb.wld', '-'.join(str(n) for n in sbm['recomputed']['wld_new']), SBM, 'recomputed.wld_new', 'read')
+    fact('sb.games', str(sbm['recomputed']['games_finished']), SBM, 'recomputed.games_finished', 'read')
+    fact('sb.llr', str(sbm['adjudication']['llr_recorded']), SBM, 'adjudication.llr_recorded', 'read')
+    fact('sb.llr_c', str(sbm['adjudication']['llr_corrected']), SBM, 'adjudication.llr_corrected', 'read')
+    tx('rm.575', '#575', H5)
+    h5r, h5a = jsn(H5R), jsn(H5A)
+    fact('h5.wld', '-'.join(str(n) for n in h5r['wld_new']), H5R, 'wld_new', 'read')
+    fact('h5.games', str(h5r['games_finished']), H5R, 'games_finished', 'read')
+    fact('h5.llr', str(h5a['llr_recorded']), H5A, 'llr_recorded', 'read')
+    fact('h5.llr_c', str(h5a['llr_corrected']), H5A, 'llr_corrected', 'read')
+    fmv = jsn(FMV)
+    for k, arm in (('fm.c', 'classical'), ('fm.h', 'h512_s8_a'), ('fm.e', 'empyrean-1')):
+        fact(k, str(fmv['won'][arm]), FMV, 'won.' + arm, 'read')
+    tx('fl.time', '4.73', FL2, '-4.73%')
+    tx('dv.base', '976', DSV, '| Empyrean I | 200,000 | 900 | 976 |')
+    tx('dv.s0a', '975', DSV, '| `s0a` | 200,000 | 910 | 975 |')
+    tx('dv.h512', '976', DSV, '| `s512_base` | 200,000 | 900 | 976 |')
+    tx('dv.width', '1.111', DSV, '| 512 | 1.111 |')
     tx('ap.m60', 'mates-60', AP, 'The failure is `mates-60`')
     tx('ap.src3', 'src-3', AP, '`src-3` and `src-35` budget misses')
 
@@ -1768,7 +1808,7 @@ def build_roadmap(compact=False):
     data = json.loads((HERE / 'roadmap.json').read_text(encoding='utf-8'))
     cols = data['columns']
     cw, gap, x0 = 380, 20, 32
-    W2 = x0 * 2 + 3 * cw + 2 * gap
+    W2 = x0 * 2 + len(cols) * cw + (len(cols) - 1) * gap
     out = []
     ymax = 0
     for ci, col in enumerate(cols):
@@ -1828,7 +1868,7 @@ def build_roadmap(compact=False):
                                + T(32, 94, fill(data['sub']), 13, SEC))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W2} {H}" width="{W2}" height="{H}" role="img" '
             f"font-family='{FONT}'>\n<title>Empyrean: Development Roadmap</title>\n"
-            f'<desc>Three columns: completed research, the active milestone Empyrean: Ascension with its issues and their statuses, and the planned next work, and future network improvement research that is not committed and has no date.</desc>\n'
+            f'<desc>Four columns: completed research, the completed milestone Empyrean: Ascension with its issues and their statuses, the concluded work of Phase 25 under Synapse, and future network improvement research that is not committed and has no date.</desc>\n'
             f'{R(0, 0, W2, H, SURF, 6)}\n{head}\n' + '\n'.join(out) + '\n</svg>\n')
 
 
@@ -1949,7 +1989,7 @@ def build_report():
       f'The tactical gate and the peak-memory rule failed as registered and stay failed. On {AS_OF} the owner chose {F("adopt.opt")}: an optional evaluator with Classical as the default. '
       f'The owner accepted the {F("mem.v8")} MiB peak-memory cost for optional use as a product trade-off, which does not pass the rule, and accepted {F("ap.m60")} and {F("ap.src3")} as known practical tactical weaknesses for optional use only. '
       f'The proposed replacement tactical thresholds were not approved. The production pull request {F("pr.prod")} was merged into develop as {F("pr.prod_sha")}, the match harness evaluator check {F("pr.harness")} and the distribution pull request {F("pr.dist")} were merged after it, '
-      f'and Vex {F("rel.tag")} was published on {AS_OF} with Empyrean I bundled in the jar. The tactical weakness ({F("rm.533")}), the memory rule ({F("rm.535")}) and the default decision ({F("rm.537")}, deferred) remain open issues.</p></div>')
+      f'and Vex {F("rel.tag")} was published on {AS_OF} with Empyrean I bundled in the jar. The tactical weakness ({F("rm.533")}), the memory rule ({F("rm.535")}) and the default decision ({F("rm.537")}, deferred) were its open points. On 2026-12-21 the milestone was closed as the completed first generation: Empyrean I stays optional ({F("rm.537")} decided), the memory rule stays failed ({F("rm.535")} closed on the release), and the tactical weakness stays open ({F("rm.533")}).</p></div>')
     A('<nav><a href="#board">Status board</a><a href="#a">Kind (a)</a><a href="#b">Kind (b)</a><a href="#c">Kind (c)</a><a href="#both">Both matches</a>'
       '<a href="#d">Kind (d)</a><a href="#e">Kind (e)</a><a href="#f">Kind (f)</a><a href="#g">Kind (g)</a><a href="#limits">Limits</a><a href="#records">Records</a><a href="#index">Number index</a></nav>')
     A(f'<h2 id="board">Status board as of {AS_OF}</h2><p>Each line states what the committed records support and nothing more, except the release, merge and next-work facts, which have no committed record and are marked as supplied in the number index. A neutral marker is not a pass.</p>')
@@ -1964,13 +2004,13 @@ def build_report():
          f'The owner accepted {F("ap.m60")} and {F("ap.src3")} as known practical tactical weaknesses for optional use only. The weakness is not resolved ({F("rm.533")} stays open).'],
         ['Peak-memory rule', status_word('FAILED AS REGISTERED', 'fail'),
          f'V8 peaks {F("mem.v8")} MiB above Classical against a limit of {F("mem.lim")} MiB; the C build {F("mem.c_commit")} measured {F("mem.c")} in the same session. The other three step 4 rules pass. '
-         f'The owner accepted the {F("mem.v8")} MiB cost for optional use as a product trade-off. The rule was not retroactively passed ({F("rm.535")} stays open).'],
+         f'The owner accepted the {F("mem.v8")} MiB cost for optional use as a product trade-off. The rule was not retroactively passed. {F("rm.535")} was closed on 2026-12-21 for the release it delivered, with the failure recorded.'],
         ['Replacement thresholds', status_word('NOT APPROVED'),
          f'The proposed replacement tactical thresholds were not approved. Under the proposed tactical policy the V8 search would still fail its severity rule on {F("ap.m60")}. No recorded result was changed.'],
         ['Decision', status_word('OPTION B CHOSEN'),
          f'On {AS_OF} the owner chose {F("adopt.opt")}: Empyrean I is an optional evaluator and Classical stays the default evaluator.'],
-        ['Default evaluator', status_word('DEFERRED'),
-         f'Whether Empyrean I ever becomes the default evaluator is deferred ({F("rm.537")} stays open). Classical is the default in {F("rel.tag")}.'],
+        ['Default evaluator (2026-12-21)', status_word('DECIDED: CLASSICAL'),
+         f'The decision for Empyrean I is final: it stays optional and Classical stays the default ({F("rm.537")}, closed). The gates for a default did not pass. A later network needs its own decision.'],
         ['Production pull request', status_word('MERGED'),
          f'{F("pr.prod")} was merged into develop as {F("pr.prod_sha")}, with the V8 candidate as an optional evaluator. The match harness evaluator check {F("pr.harness")} was merged as {F("pr.harness_sha")} and the distribution pull request {F("pr.dist")} as {F("pr.dist_sha")}. '
          f'The endgame conversion issue ({F("rm.534")}: simple mates, KPK, endgame assessment rules) was closed as completed.'],
@@ -1980,8 +2020,11 @@ def build_report():
         ['Licence and backup', status_word('DONE, OFF-MACHINE COPY STILL RECOMMENDED'),
          'The weights are GPL-3.0 like Vex ("Copyright (c) 2026 Yash Karecha (coeusyk)"). The network and <code>raw.bin</code> (its float weights) are in <code>networks/empyrean-1/</code> of the repository. '
          'A verified copy of the recovery folder is on a second physical NVMe drive of the same machine. That protects against the failure of one drive and not against the loss of the machine, so an off-machine copy remains recommended.'],
-        ['Next work', status_word('PLANNED, NOT STARTED'),
-         f'Throughput ({F("rm.545")}) and successor data research ({F("rm.546")}). Neither has started and neither has a result.'],
+        ['Research after the release (2026-12-21)', status_word('COMPLETED, NO NEW NETWORK ACCEPTED'),
+         f'The throughput phase ({F("rm.545")}) kept one change, {F("fl.time")} percent less time with Empyrean I on an identical tree. The successor data research ({F("rm.546")}) ended without a candidate. '
+         f'The direction study lowered the offline error with a wider layer and with other output heads. That is not playing strength: no match was played.'],
+        ['Matches between networks (2026-12-23)', status_word('RESEARCH RESULTS, NO NEW DEFAULT'),
+         f'In {F("rm.562")} the wider network s512_base was accepted against Empyrean I. In {F("rm.563")} a smaller network with another output head was rejected against s512_base. In {F("rm.575")} h512_s8_a, as wide as s512_base and with that output head, was accepted against it and is the research incumbent. It is not released and not qualified for production. The matches are separate tests at 5+0.05 with one thread, and their Elo estimates are not added up.'],
     ]))
     A('<h2 id="read">Seven kinds of evidence</h2><p>The kinds are kept apart in every figure and table. They are not combined into one number.</p>')
     A(table(['Kind', 'What it is', 'What it can support'], [

@@ -1,0 +1,6 @@
+('classical', 'fifty') 61
+('nnue', 'fifty') 55
+('nnue', 'stalemate') 3
+('c00-39/p09-12', 'nnue', 'stalemate', ['h1g2', ['cp', -214, '']], ['h1g2', ['cp', -216, '']])
+('c40-79/p09-12', 'nnue', 'stalemate', ['b5b3', ['cp', 51, '']], ['g6g5', ['cp', 42, '']])
+('c96-99/p09-12', 'nnue', 'stalemate', ['h4h5', ['cp', 151, '']], ['h4h5', ['cp', 188, '']])

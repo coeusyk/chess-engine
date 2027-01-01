@@ -1,0 +1,20 @@
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -1704,6 +1704,17 @@
+                 continue;
+             }
+ 
++            // Screened rule, applied before the move is made.
++            if (!isPvNode && Math.abs(alpha) < 20000 && moverHasNonPawnMaterial && bestScore > -(MATE_SCORE - MAX_PLY)
++                    && canApplyLmr(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, false)
++                    && staticEval + 40 * Math.max(0, effectiveDepth - 1
++                            - (lmrReductions[Math.min(effectiveDepth, MAX_PLY - 1)][Math.min(moveIndex + 1, MAX_LEGAL_MOVES - 1)]
++                            + (improving ? 0 : 1))) <= alpha
++                    && !board.givesCheck(move)) {
++                moveIndex++;
++                continue;
++            }
++
+             if (ACCT) acctAbMakes++;
+             board.makeMove(move);
+             evaluator.onMake(board, move, board.lastCapturedPiece());

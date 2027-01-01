@@ -827,7 +827,7 @@ Tests: a hand-computed case pins every arithmetic definition exactly (fractions,
 
 ### [2026-11-24] #290 rejected after the native Windows SPRT
 
-**Built:** The experimental TT policy retained fresh, deeper entries on different-key collisions. It used the same one-slot layout, memory budget and XOR publication as develop. The frozen baseline was `a14a664fa40a80a9c2bfab952fbb34e788af6f62`; the candidate was `c9d20e607203283ecbd175701147cf976ccd863c`. The [experiment branch](https://github.com/coeusyk/chess-engine/tree/fix/tt-collision-policy) retains the candidate, and the [frozen build and launch procedure](https://github.com/coeusyk/chess-engine/commit/945bc0f) records the exact arguments and opening-book checksum.
+**Built:** The experimental TT policy retained fresh, deeper entries on different-key collisions. It used the same one-slot layout, memory budget and XOR publication as develop. The frozen baseline was `a14a664fa40a80a9c2bfab952fbb34e788af6f62`; the candidate was `c9d20e607203283ecbd175701147cf976ccd863c`. The [experiment branch](https://github.com/coeusyk/chess-engine/tree/archive/tt-collision-policy) retains the candidate, and the [frozen build and launch procedure](https://github.com/coeusyk/chess-engine/commit/945bc0f) records the exact arguments and opening-book checksum.
 
 **Decisions Made:** Reject the candidate and close PR #290. It failed the approved +10 Elo strength criterion. #266 remains open for the remaining TT work. This decision authorizes no new replacement-policy experiment or multi-thread SPRT.
 

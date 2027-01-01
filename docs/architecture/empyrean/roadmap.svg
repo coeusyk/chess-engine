@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1244 1698" width="1244" height="1698" role="img" font-family='"DejaVu Sans", "Segoe UI", Verdana, sans-serif'>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1644 2230" width="1644" height="2230" role="img" font-family='"DejaVu Sans", "Segoe UI", Verdana, sans-serif'>
 <title>Empyrean: Development Roadmap</title>
-<desc>Three columns: completed research, the active milestone Empyrean: Ascension with its issues and their statuses, and the planned next work, and future network improvement research that is not committed and has no date.</desc>
-<rect x="0" y="0" width="1244" height="1698" fill="#191919" rx="6"/>
-<rect x="32" y="20" width="66.6" height="22" fill="#232323" rx="3" stroke="#474747" stroke-width="1"/><text x="40" y="35" font-size="12" fill="#efefef" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>ROADMAP</text><text x="108.6" y="35" font-size="12" fill="#9c9c9c">Status as of 2026-12-20</text><text x="32" y="72" font-size="21" fill="#efefef" font-weight="bold">Empyrean: Development Roadmap</text><text x="32" y="94" font-size="13" fill="#9c9c9c">Completed research, the active milestone and future research that is not committed. Statuses as of 2026-12-20.</text>
+<desc>Four columns: completed research, the completed milestone Empyrean: Ascension with its issues and their statuses, the concluded work of Phase 25 under Synapse, and future network improvement research that is not committed and has no date.</desc>
+<rect x="0" y="0" width="1644" height="2230" fill="#191919" rx="6"/>
+<rect x="32" y="20" width="66.6" height="22" fill="#232323" rx="3" stroke="#474747" stroke-width="1"/><text x="40" y="35" font-size="12" fill="#efefef" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>ROADMAP</text><text x="108.6" y="35" font-size="12" fill="#9c9c9c">Status as of 2026-12-23</text><text x="32" y="72" font-size="21" fill="#efefef" font-weight="bold">Empyrean: Development Roadmap</text><text x="32" y="94" font-size="13" fill="#9c9c9c">Completed research, the completed first-generation milestone, the concluded work of Phase 25 and future research that is not committed. Statuses as of 2026-12-23.</text>
 <text x="32" y="128" font-size="16" fill="#efefef" font-weight="bold">Completed research</text>
 <line x1="32" y1="138" x2="412" y2="138" stroke="#474747" stroke-width="1"/>
 <rect x="32" y="158" width="380" height="169" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
@@ -76,109 +76,213 @@
 <text x="48" y="1393" font-size="12" fill="#9c9c9c">evidence: 2026-12-20-empyrean-1-adoption-</text>
 <text x="48" y="1409" font-size="12" fill="#9c9c9c">recommendation.md,</text>
 <text x="48" y="1425" font-size="12" fill="#9c9c9c">2026-12-20-empyrean-1-distribution-readiness.md</text>
-<text x="432" y="128" font-size="16" fill="#efefef" font-weight="bold">Active: milestone Empyrean: Ascension</text>
+<rect x="32" y="1447" width="380" height="153" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
+<circle cx="54" cy="1469" r="7" fill="#0aac23"/><path d="M50,1469 l3,3.5 l5,-7" fill="none" stroke="#191919" stroke-width="2"/>
+<text x="70" y="1473" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>ONE CHANGE KEPT, FOUR REJECTED</text>
+<text x="48" y="1499" font-size="14" fill="#efefef" font-weight="bold">#545 Throughput phase (2026-12-20)</text>
+<text x="48" y="1520" font-size="12" fill="#efefef">The accumulator copy and update now run in one</text>
+<text x="48" y="1536" font-size="12" fill="#efefef">pass: 4.73 percent less native time with Empyrean</text>
+<text x="48" y="1552" font-size="12" fill="#efefef">I on an identical search tree. It is on develop.</text>
+<text x="48" y="1574" font-size="12" fill="#9c9c9c">evidence: 2026-12-20-flux-</text>
+<text x="48" y="1590" font-size="12" fill="#9c9c9c">phase2-slice2-candidates.md</text>
+<rect x="32" y="1612" width="380" height="188" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
+<circle cx="54" cy="1634" r="7" fill="#0aac23"/><path d="M50,1634 l3,3.5 l5,-7" fill="none" stroke="#191919" stroke-width="2"/>
+<text x="70" y="1638" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>NULL RESULT, NO CANDIDATE</text>
+<text x="48" y="1664" font-size="14" fill="#efefef" font-weight="bold">#546 Successor data research</text>
+<text x="48" y="1683" font-size="14" fill="#efefef" font-weight="bold">(2026-12-20)</text>
+<text x="48" y="1704" font-size="12" fill="#efefef">Training data enriched with mates, with captures</text>
+<text x="48" y="1720" font-size="12" fill="#efefef">and checks, or with endings improved some offline</text>
+<text x="48" y="1736" font-size="12" fill="#efefef">measures and lost others. No arm passed the</text>
+<text x="48" y="1752" font-size="12" fill="#efefef">offline gate. Empyrean I stays unchanged.</text>
+<text x="48" y="1774" font-size="12" fill="#9c9c9c">evidence: 2026-12-20-empyrean-successor-</text>
+<text x="48" y="1790" font-size="12" fill="#9c9c9c">slice2-slice3-result.md</text>
+<rect x="32" y="1812" width="380" height="236" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
+<circle cx="54" cy="1834" r="7" fill="none" stroke="#efefef" stroke-width="2"/><circle cx="54" cy="1834" r="3" fill="#efefef"/>
+<text x="70" y="1838" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>OFFLINE RESULTS, NO MATCH</text>
+<text x="48" y="1864" font-size="14" fill="#efefef" font-weight="bold">Direction study (2026-12-20, verified</text>
+<text x="48" y="1883" font-size="14" fill="#efefef" font-weight="bold">2026-12-21)</text>
+<text x="48" y="1904" font-size="12" fill="#efefef">H=512, SCReLU and eight output buckets each</text>
+<text x="48" y="1920" font-size="12" fill="#efefef">lowered the offline error. The two networks that</text>
+<text x="48" y="1936" font-size="12" fill="#efefef">run in the engine play 976 (H=512) and 975 (H=256,</text>
+<text x="48" y="1952" font-size="12" fill="#efefef">new seed) of 1,000 mating moves, Empyrean I 976.</text>
+<text x="48" y="1968" font-size="12" fill="#efefef">H=512 takes 1.111 times as long on an identical</text>
+<text x="48" y="1984" font-size="12" fill="#efefef">tree in WSL. No playing strength was measured.</text>
+<text x="48" y="2006" font-size="12" fill="#9c9c9c">evidence: 2026-12-20-empyrean-direction-study.md,</text>
+<text x="48" y="2022" font-size="12" fill="#9c9c9c">2026-12-21-empyrean-direction-study-</text>
+<text x="48" y="2038" font-size="12" fill="#9c9c9c">verification.md</text>
+<text x="432" y="128" font-size="16" fill="#efefef" font-weight="bold">Completed: Empyrean: Ascension</text>
 <line x1="432" y1="138" x2="812" y2="138" stroke="#474747" stroke-width="1"/>
-<text x="432" y="158" font-size="12" fill="#9c9c9c">Under the Synapse initiative (#405). Classical is</text>
-<text x="432" y="174" font-size="12" fill="#9c9c9c">the default. Empyrean I is optional.</text>
-<rect x="432" y="196" width="380" height="233" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
-<circle cx="454" cy="218" r="7" fill="#dc3c3d"/><path d="M450.5,214.5 l7,7 M457.5,214.5 l-7,7" fill="none" stroke="#191919" stroke-width="2"/>
-<text x="470" y="222" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>GATE FAILED, WEAKNESS OPEN</text>
-<text x="448" y="248" font-size="14" fill="#efefef" font-weight="bold">#533 Tactical and mate reliability (P1)</text>
-<text x="448" y="269" font-size="12" fill="#efefef">The registered tactical gate failed and stays</text>
-<text x="448" y="285" font-size="12" fill="#efefef">failed (mates-438, mates-60, src-3 on candidate C,</text>
-<text x="448" y="301" font-size="12" fill="#efefef">whose search V8 shares here). mates-60 and src-3</text>
-<text x="448" y="317" font-size="12" fill="#efefef">are accepted as known practical weaknesses for</text>
-<text x="448" y="333" font-size="12" fill="#efefef">optional use only. The proposed replacement</text>
-<text x="448" y="349" font-size="12" fill="#efefef">thresholds were not approved. The issue is open</text>
-<text x="448" y="365" font-size="12" fill="#efefef">and the weakness is not resolved.</text>
-<text x="448" y="387" font-size="12" fill="#9c9c9c">evidence: 2026-12-20-empyrean-1-adoption-</text>
-<text x="448" y="403" font-size="12" fill="#9c9c9c">policies.md, 2026-12-19-empyrean-1-reliability-</text>
-<text x="448" y="419" font-size="12" fill="#9c9c9c">fixes.md</text>
-<rect x="432" y="441" width="380" height="220" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
-<circle cx="454" cy="463" r="7" fill="#0aac23"/><path d="M450,463 l3,3.5 l5,-7" fill="none" stroke="#191919" stroke-width="2"/>
-<text x="470" y="467" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>CLOSED, MERGED, RELEASED</text>
-<text x="448" y="493" font-size="14" fill="#efefef" font-weight="bold">#534 Endgame conversion and exact KPK</text>
-<text x="448" y="512" font-size="14" fill="#efefef" font-weight="bold">(P1)</text>
-<text x="448" y="533" font-size="12" fill="#efefef">Simple mates, KPK and the endgame assessment pass</text>
-<text x="448" y="549" font-size="12" fill="#efefef">on the candidate, which scores KPK and bare-king</text>
-<text x="448" y="565" font-size="12" fill="#efefef">endings with Classical's evaluator. The production</text>
-<text x="448" y="581" font-size="12" fill="#efefef">PR #541 was merged into develop as ea4ea189, and</text>
-<text x="448" y="597" font-size="12" fill="#efefef">the issue was closed as completed.</text>
-<text x="448" y="619" font-size="12" fill="#9c9c9c">evidence: 2026-12-20-empyrean-1-adoption-</text>
-<text x="448" y="635" font-size="12" fill="#9c9c9c">recommendation.md,</text>
-<text x="448" y="651" font-size="12" fill="#9c9c9c">2026-12-19-empyrean-1-reliability-fixes.md</text>
-<rect x="432" y="673" width="380" height="268" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
-<circle cx="454" cy="695" r="7" fill="#dc3c3d"/><path d="M450.5,691.5 l7,7 M457.5,691.5 l-7,7" fill="none" stroke="#191919" stroke-width="2"/>
-<text x="470" y="699" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>MEMORY RULE FAILED, COST ACCEPTED</text>
-<text x="448" y="725" font-size="14" fill="#efefef" font-weight="bold">#535 Bundled build, licensing and</text>
-<text x="448" y="744" font-size="14" fill="#efefef" font-weight="bold">preservation (P2)</text>
-<text x="448" y="765" font-size="12" fill="#efefef">The step 4 peak memory rule failed and stays</text>
-<text x="448" y="781" font-size="12" fill="#efefef">failed: +53.3 MiB for V8 against a limit of 30.52</text>
-<text x="448" y="797" font-size="12" fill="#efefef">(C: +104.4 in the same session). The owner</text>
-<text x="448" y="813" font-size="12" fill="#efefef">accepted the cost for optional use as a product</text>
-<text x="448" y="829" font-size="12" fill="#efefef">trade-off. Distribution is done: v0.9.0 bundles</text>
-<text x="448" y="845" font-size="12" fill="#efefef">the network, the weights are GPL-3.0, and a</text>
-<text x="448" y="861" font-size="12" fill="#efefef">verified copy of the recovery folder is on a</text>
-<text x="448" y="877" font-size="12" fill="#efefef">second drive of the same machine. An off-machine</text>
-<text x="448" y="893" font-size="12" fill="#efefef">copy remains recommended. The issue is open.</text>
-<text x="448" y="915" font-size="12" fill="#9c9c9c">evidence: 2026-12-19-empyrean-1-v8-full-engine.md,</text>
-<text x="448" y="931" font-size="12" fill="#9c9c9c">2026-12-20-empyrean-1-distribution-readiness.md</text>
-<rect x="432" y="953" width="380" height="252" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
-<circle cx="454" cy="975" r="7" fill="none" stroke="#efefef" stroke-width="2"/><circle cx="454" cy="975" r="3" fill="#efefef"/>
-<text x="470" y="979" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>ALL THREE MATCHES MEASURED</text>
-<text x="448" y="1005" font-size="14" fill="#efefef" font-weight="bold">#536 Final competitive qualification</text>
-<text x="448" y="1024" font-size="14" fill="#efefef" font-weight="bold">(P2)</text>
-<text x="448" y="1045" font-size="12" fill="#efefef">Self-play against Classical, +308 Elo (g1): void</text>
-<text x="448" y="1061" font-size="12" fill="#efefef">by its frozen check, accepted through a documented</text>
-<text x="448" y="1077" font-size="12" fill="#efefef">protocol deviation. External (g2): paired</text>
-<text x="448" y="1093" font-size="12" fill="#efefef">difference +0.4225 points per game (+0.350 to</text>
-<text x="448" y="1109" font-size="12" fill="#efefef">+0.495) over the v0.8.1 baselines against chess22k</text>
-<text x="448" y="1125" font-size="12" fill="#efefef">and Carballo. Informational: no failed gate is</text>
-<text x="448" y="1141" font-size="12" fill="#efefef">waived.</text>
-<text x="448" y="1163" font-size="12" fill="#9c9c9c">evidence: 2026-12-20-empyrean-1-external-</text>
-<text x="448" y="1179" font-size="12" fill="#9c9c9c">matches.md, 2026-12-19-empyrean-1-informational-</text>
-<text x="448" y="1195" font-size="12" fill="#9c9c9c">match.md</text>
-<rect x="432" y="1217" width="380" height="169" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
-<circle cx="454" cy="1239" r="7" fill="none" stroke="#9c9c9c" stroke-width="2"/>
-<text x="470" y="1243" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>OPTION B CHOSEN, DEFAULT DEFERRED</text>
-<text x="448" y="1269" font-size="14" fill="#efefef" font-weight="bold">#537 The default-evaluator decision (P2)</text>
-<text x="448" y="1290" font-size="12" fill="#efefef">The owner chose option B on 2026-12-20: an</text>
-<text x="448" y="1306" font-size="12" fill="#efefef">optional evaluator with Classical as the default.</text>
-<text x="448" y="1322" font-size="12" fill="#efefef">Whether Empyrean I ever becomes the default is</text>
-<text x="448" y="1338" font-size="12" fill="#efefef">deferred, and the issue is open.</text>
-<text x="448" y="1360" font-size="12" fill="#9c9c9c">evidence: 2026-12-20-empyrean-1-adoption-</text>
-<text x="448" y="1376" font-size="12" fill="#9c9c9c">recommendation.md</text>
-<rect x="432" y="1398" width="380" height="118" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
-<circle cx="454" cy="1420" r="7" fill="none" stroke="#9c9c9c" stroke-width="2"/>
-<text x="470" y="1424" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>PLANNED, NOT STARTED</text>
-<text x="448" y="1450" font-size="14" fill="#efefef" font-weight="bold">#545 Throughput, and #546 successor data</text>
-<text x="448" y="1469" font-size="14" fill="#efefef" font-weight="bold">research</text>
-<text x="448" y="1490" font-size="12" fill="#efefef">Next work. Neither issue has started and neither</text>
-<text x="448" y="1506" font-size="12" fill="#efefef">has a result.</text>
-<text x="832" y="128" font-size="16" fill="#efefef" font-weight="bold">Future research</text>
+<text x="432" y="158" font-size="12" fill="#9c9c9c">First generation, closed 2026-12-21 with</text>
+<text x="432" y="174" font-size="12" fill="#9c9c9c">limitations. Empyrean I is optional. Classical is</text>
+<text x="432" y="190" font-size="12" fill="#9c9c9c">the default.</text>
+<rect x="432" y="212" width="380" height="220" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
+<circle cx="454" cy="234" r="7" fill="#0aac23"/><path d="M450,234 l3,3.5 l5,-7" fill="none" stroke="#191919" stroke-width="2"/>
+<text x="470" y="238" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>CLOSED, MERGED, RELEASED</text>
+<text x="448" y="264" font-size="14" fill="#efefef" font-weight="bold">#534 Endgame conversion and exact KPK</text>
+<text x="448" y="283" font-size="14" fill="#efefef" font-weight="bold">(P1)</text>
+<text x="448" y="304" font-size="12" fill="#efefef">Simple mates, KPK and the endgame assessment pass</text>
+<text x="448" y="320" font-size="12" fill="#efefef">on the candidate, which scores KPK and bare-king</text>
+<text x="448" y="336" font-size="12" fill="#efefef">endings with Classical's evaluator. The production</text>
+<text x="448" y="352" font-size="12" fill="#efefef">PR #541 was merged into develop as ea4ea189, and</text>
+<text x="448" y="368" font-size="12" fill="#efefef">the issue was closed as completed.</text>
+<text x="448" y="390" font-size="12" fill="#9c9c9c">evidence: 2026-12-20-empyrean-1-adoption-</text>
+<text x="448" y="406" font-size="12" fill="#9c9c9c">recommendation.md,</text>
+<text x="448" y="422" font-size="12" fill="#9c9c9c">2026-12-19-empyrean-1-reliability-fixes.md</text>
+<rect x="432" y="444" width="380" height="284" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
+<circle cx="454" cy="466" r="7" fill="#dc3c3d"/><path d="M450.5,462.5 l7,7 M457.5,462.5 l-7,7" fill="none" stroke="#191919" stroke-width="2"/>
+<text x="470" y="470" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>CLOSED, MEMORY RULE STAYS FAILED</text>
+<text x="448" y="496" font-size="14" fill="#efefef" font-weight="bold">#535 Bundled build, licensing and</text>
+<text x="448" y="515" font-size="14" fill="#efefef" font-weight="bold">preservation (P2)</text>
+<text x="448" y="536" font-size="12" fill="#efefef">The step 4 peak memory rule failed and stays</text>
+<text x="448" y="552" font-size="12" fill="#efefef">failed: +53.3 MiB for V8 against a limit of 30.52</text>
+<text x="448" y="568" font-size="12" fill="#efefef">(C: +104.4 in the same session). The owner</text>
+<text x="448" y="584" font-size="12" fill="#efefef">accepted the cost for optional use as a product</text>
+<text x="448" y="600" font-size="12" fill="#efefef">trade-off. Distribution is done: v0.9.0 bundles</text>
+<text x="448" y="616" font-size="12" fill="#efefef">the network, the weights are GPL-3.0, and a</text>
+<text x="448" y="632" font-size="12" fill="#efefef">verified copy of the recovery folder is on a</text>
+<text x="448" y="648" font-size="12" fill="#efefef">second drive of the same machine. An off-machine</text>
+<text x="448" y="664" font-size="12" fill="#efefef">copy remains recommended. The issue was closed on</text>
+<text x="448" y="680" font-size="12" fill="#efefef">the release, with the failed rule recorded.</text>
+<text x="448" y="702" font-size="12" fill="#9c9c9c">evidence: 2026-12-19-empyrean-1-v8-full-engine.md,</text>
+<text x="448" y="718" font-size="12" fill="#9c9c9c">2026-12-20-empyrean-1-distribution-readiness.md</text>
+<rect x="432" y="740" width="380" height="252" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
+<circle cx="454" cy="762" r="7" fill="none" stroke="#efefef" stroke-width="2"/><circle cx="454" cy="762" r="3" fill="#efefef"/>
+<text x="470" y="766" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>ALL THREE MATCHES MEASURED</text>
+<text x="448" y="792" font-size="14" fill="#efefef" font-weight="bold">#536 Final competitive qualification</text>
+<text x="448" y="811" font-size="14" fill="#efefef" font-weight="bold">(P2)</text>
+<text x="448" y="832" font-size="12" fill="#efefef">Self-play against Classical, +308 Elo (g1): void</text>
+<text x="448" y="848" font-size="12" fill="#efefef">by its frozen check, accepted through a documented</text>
+<text x="448" y="864" font-size="12" fill="#efefef">protocol deviation. External (g2): paired</text>
+<text x="448" y="880" font-size="12" fill="#efefef">difference +0.4225 points per game (+0.350 to</text>
+<text x="448" y="896" font-size="12" fill="#efefef">+0.495) over the v0.8.1 baselines against chess22k</text>
+<text x="448" y="912" font-size="12" fill="#efefef">and Carballo. Informational: no failed gate is</text>
+<text x="448" y="928" font-size="12" fill="#efefef">waived.</text>
+<text x="448" y="950" font-size="12" fill="#9c9c9c">evidence: 2026-12-20-empyrean-1-external-</text>
+<text x="448" y="966" font-size="12" fill="#9c9c9c">matches.md, 2026-12-19-empyrean-1-informational-</text>
+<text x="448" y="982" font-size="12" fill="#9c9c9c">match.md</text>
+<rect x="432" y="1004" width="380" height="185" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
+<circle cx="454" cy="1026" r="7" fill="#0aac23"/><path d="M450,1026 l3,3.5 l5,-7" fill="none" stroke="#191919" stroke-width="2"/>
+<text x="470" y="1030" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>DECIDED: EMPYREAN I STAYS OPTIONAL</text>
+<text x="448" y="1056" font-size="14" fill="#efefef" font-weight="bold">#537 The default-evaluator decision (P2)</text>
+<text x="448" y="1077" font-size="12" fill="#efefef">The owner chose option B on 2026-12-20, an</text>
+<text x="448" y="1093" font-size="12" fill="#efefef">optional evaluator with Classical as the default,</text>
+<text x="448" y="1109" font-size="12" fill="#efefef">and made it final for Empyrean I on 2026-12-21.</text>
+<text x="448" y="1125" font-size="12" fill="#efefef">The gates for a default did not pass. A later</text>
+<text x="448" y="1141" font-size="12" fill="#efefef">network needs its own decision.</text>
+<text x="448" y="1163" font-size="12" fill="#9c9c9c">evidence: 2026-12-20-empyrean-1-adoption-</text>
+<text x="448" y="1179" font-size="12" fill="#9c9c9c">recommendation.md, phase-25.md</text>
+<text x="832" y="128" font-size="16" fill="#efefef" font-weight="bold">Phase 25, concluded (#405)</text>
 <line x1="832" y1="138" x2="1212" y2="138" stroke="#474747" stroke-width="1"/>
-<text x="832" y="158" font-size="12" fill="#9c9c9c">Not committed.</text>
-<rect x="832" y="180" width="380" height="99" fill="#232323" rx="6" stroke="#9c9c9c" stroke-width="1" stroke-dasharray="6 4"/>
-<circle cx="854" cy="202" r="7" fill="none" stroke="#9c9c9c" stroke-width="2" stroke-dasharray="3 3"/>
-<text x="870" y="206" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>NOT COMMITTED</text>
-<text x="848" y="232" font-size="14" fill="#efefef" font-weight="bold">Network improvement research</text>
-<text x="848" y="253" font-size="12" fill="#efefef">No issue, no date, no owner. It is a direction and</text>
-<text x="848" y="269" font-size="12" fill="#efefef">not a plan.</text>
-<line x1="32" y1="1536" x2="1212" y2="1536" stroke="#303030" stroke-width="1"/>
-<circle cx="40" cy="1558" r="7" fill="#0aac23"/><path d="M36,1558 l3,3.5 l5,-7" fill="none" stroke="#191919" stroke-width="2"/>
-<text x="54" y="1562" font-size="12" fill="#9c9c9c">done</text>
-<circle cx="118" cy="1558" r="7" fill="#dc3c3d"/><path d="M114.5,1554.5 l7,7 M121.5,1554.5 l-7,7" fill="none" stroke="#191919" stroke-width="2"/>
-<text x="132" y="1562" font-size="12" fill="#9c9c9c">failed</text>
-<circle cx="212" cy="1558" r="7" fill="none" stroke="#efefef" stroke-width="2"/><circle cx="212" cy="1558" r="3" fill="#efefef"/>
-<text x="226" y="1562" font-size="12" fill="#9c9c9c">measured</text>
-<circle cx="322" cy="1558" r="7" fill="none" stroke="#9c9c9c" stroke-width="2"/>
-<text x="336" y="1562" font-size="12" fill="#9c9c9c">open</text>
-<circle cx="400" cy="1558" r="7" fill="none" stroke="#9c9c9c" stroke-width="2" stroke-dasharray="3 3"/>
-<text x="414" y="1562" font-size="12" fill="#9c9c9c">not committed</text>
-<text x="32" y="1588" font-size="12" fill="#9c9c9c">Classical remains the default evaluator. Empyrean I is an optional evaluator in Vex v0.9.0, selected with EvalType=NNUE. The tactical</text>
-<text x="32" y="1604" font-size="12" fill="#9c9c9c">gate and the peak-memory rule failed as registered and stay failed: the owner accepted the memory cost and the known tactical weaknesses</text>
-<text x="32" y="1620" font-size="12" fill="#9c9c9c">(mates-60, src-3) for optional use only, and did not approve the proposed replacement tactical thresholds. The Elo figures of the</text>
-<text x="32" y="1636" font-size="12" fill="#9c9c9c">earlier matches are self-play against Classical and are not measurements against other engines. The V8 candidate was measured in three</text>
-<text x="32" y="1652" font-size="12" fill="#9c9c9c">matches, one self-play and two against external engines, and those waive no failed gate. The default decision is deferred. Nothing in</text>
-<text x="32" y="1668" font-size="12" fill="#9c9c9c">the third column has a date, an issue or an owner.</text>
+<text x="832" y="158" font-size="12" fill="#9c9c9c">Closed on 2026-12-23 with accepted research networks</text>
+<text x="832" y="174" font-size="12" fill="#9c9c9c">and without a new default. Classical stays the</text>
+<text x="832" y="190" font-size="12" fill="#9c9c9c">default, Empyrean I optional.</text>
+<rect x="832" y="212" width="380" height="249" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
+<circle cx="854" cy="234" r="7" fill="#dc3c3d"/><path d="M850.5,230.5 l7,7 M857.5,230.5 l-7,7" fill="none" stroke="#191919" stroke-width="2"/>
+<text x="870" y="238" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>DEFERRED, WEAKNESS NOT FIXED</text>
+<text x="848" y="264" font-size="14" fill="#efefef" font-weight="bold">#533 Tactical and mate reliability (P1)</text>
+<text x="848" y="285" font-size="12" fill="#efefef">The registered tactical gate failed and stays</text>
+<text x="848" y="301" font-size="12" fill="#efefef">failed (mates-438, mates-60, src-3 on candidate C,</text>
+<text x="848" y="317" font-size="12" fill="#efefef">whose search V8 shares here). mates-60 and src-3</text>
+<text x="848" y="333" font-size="12" fill="#efefef">are accepted as known practical weaknesses for</text>
+<text x="848" y="349" font-size="12" fill="#efefef">optional use only. The proposed replacement</text>
+<text x="848" y="365" font-size="12" fill="#efefef">thresholds were not approved. The research</text>
+<text x="848" y="381" font-size="12" fill="#efefef">incumbent h512_s8_a fails the gate as well. The</text>
+<text x="848" y="397" font-size="12" fill="#efefef">issue stays open and deferred.</text>
+<text x="848" y="419" font-size="12" fill="#9c9c9c">evidence: 2026-12-20-empyrean-1-adoption-</text>
+<text x="848" y="435" font-size="12" fill="#9c9c9c">policies.md, 2026-12-19-empyrean-1-reliability-</text>
+<text x="848" y="451" font-size="12" fill="#9c9c9c">fixes.md</text>
+<rect x="832" y="473" width="380" height="284" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
+<circle cx="854" cy="495" r="7" fill="#0aac23"/><path d="M850,495 l3,3.5 l5,-7" fill="none" stroke="#191919" stroke-width="2"/>
+<text x="870" y="499" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>COMPLETED: s512_base ACCEPTED</text>
+<text x="848" y="525" font-size="14" fill="#efefef" font-weight="bold">#562 Qualification of the H=512 and</text>
+<text x="848" y="544" font-size="14" fill="#efefef" font-weight="bold">reseeded H=256 networks (P1)</text>
+<text x="848" y="565" font-size="12" fill="#efefef">Both candidates passed all Task 3 and 4</text>
+<text x="848" y="581" font-size="12" fill="#efefef">disqualifier gates (native pad512 width cost</text>
+<text x="848" y="597" font-size="12" fill="#efefef">1.0999x). At 5+0.05, 1 thread, Hash 16, s512_base</text>
+<text x="848" y="613" font-size="12" fill="#efefef">beat Empyrean I 137-53-98 in 288 games (draw rate</text>
+<text x="848" y="629" font-size="12" fill="#efefef">0.3403, LLR 3.691 recorded and corrected, 201/201</text>
+<text x="848" y="645" font-size="12" fill="#efefef">adjudications confirmed, evaluator check PASS,</text>
+<text x="848" y="661" font-size="12" fill="#efefef">pair variance ratio 1.0854). s512_base was the</text>
+<text x="848" y="677" font-size="12" fill="#efefef">research incumbent until 2026-12-23. It is not</text>
+<text x="848" y="693" font-size="12" fill="#efefef">released or production-qualified. s0a was not</text>
+<text x="848" y="709" font-size="12" fill="#efefef">played under stopping condition 9 (not rejected).</text>
+<text x="848" y="731" font-size="12" fill="#9c9c9c">evidence: 2026-12-21-empyrean-candidate-</text>
+<text x="848" y="747" font-size="12" fill="#9c9c9c">qualification.md, match-summary.json</text>
+<rect x="832" y="769" width="380" height="249" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
+<circle cx="854" cy="791" r="7" fill="none" stroke="#efefef" stroke-width="2"/><circle cx="854" cy="791" r="3" fill="#efefef"/>
+<text x="870" y="795" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>STAGE B DONE: REJECTED AGAINST s512_base</text>
+<text x="848" y="821" font-size="14" fill="#efefef" font-weight="bold">#563 VNUE v2 output head at H=256 (P2)</text>
+<text x="848" y="842" font-size="12" fill="#efefef">Stage A selected screlu_ob8 offline. Stage B added</text>
+<text x="848" y="858" font-size="12" fill="#efefef">version 2 of the network format to the engine and</text>
+<text x="848" y="874" font-size="12" fill="#efefef">passed every gate before the match. At 5+0.05, 1</text>
+<text x="848" y="890" font-size="12" fill="#efefef">thread, Hash 16, s_screlu_ob8 scored 197-248-297</text>
+<text x="848" y="906" font-size="12" fill="#efefef">(wins, losses, draws) against s512_base in 742</text>
+<text x="848" y="922" font-size="12" fill="#efefef">games, and the test rejected a gain of 10 Elo (LLR</text>
+<text x="848" y="938" font-size="12" fill="#efefef">-2.971 recorded, -3.026 corrected). The networks</text>
+<text x="848" y="954" font-size="12" fill="#efefef">differ in width and head at once, so this match</text>
+<text x="848" y="970" font-size="12" fill="#efefef">says nothing about the head at equal width.</text>
+<text x="848" y="992" font-size="12" fill="#9c9c9c">evidence: 2026-12-21-vnue-v2-output-head.md,</text>
+<text x="848" y="1008" font-size="12" fill="#9c9c9c">2026-12-21-vnue-v2-stage-b.md, match-summary.json</text>
+<rect x="832" y="1030" width="380" height="265" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
+<circle cx="854" cy="1052" r="7" fill="#0aac23"/><path d="M850,1052 l3,3.5 l5,-7" fill="none" stroke="#191919" stroke-width="2"/>
+<text x="870" y="1056" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>DONE: h512_s8_a ACCEPTED, RESEARCH INCUMBENT</text>
+<text x="848" y="1082" font-size="14" fill="#efefef" font-weight="bold">#575 Output heads at H=512</text>
+<text x="848" y="1103" font-size="12" fill="#efefef">The head of #563 at the width of s512_base. The</text>
+<text x="848" y="1119" font-size="12" fill="#efefef">offline rule nominated two networks, and both</text>
+<text x="848" y="1135" font-size="12" fill="#efefef">passed every engine check. At 5+0.05, 1 thread,</text>
+<text x="848" y="1151" font-size="12" fill="#efefef">Hash 16, h512_s8_a scored 637-532-782 (wins,</text>
+<text x="848" y="1167" font-size="12" fill="#efefef">losses, draws) against s512_base in 1951 games and</text>
+<text x="848" y="1183" font-size="12" fill="#efefef">was accepted (LLR 3.703 recorded, 3.716</text>
+<text x="848" y="1199" font-size="12" fill="#efefef">corrected). The second network was not played and</text>
+<text x="848" y="1215" font-size="12" fill="#efefef">not rejected. Not released and not production-</text>
+<text x="848" y="1231" font-size="12" fill="#efefef">qualified. Version 2 of the network format, which</text>
+<text x="848" y="1247" font-size="12" fill="#efefef">it needs, is in the engine.</text>
+<text x="848" y="1269" font-size="12" fill="#9c9c9c">evidence: 2026-12-22-h512-output-heads.md,</text>
+<text x="848" y="1285" font-size="12" fill="#9c9c9c">recomputed.json, adjudication.json</text>
+<rect x="832" y="1307" width="380" height="185" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
+<circle cx="854" cy="1329" r="7" fill="#dc3c3d"/><path d="M850.5,1325.5 l7,7 M857.5,1325.5 l-7,7" fill="none" stroke="#191919" stroke-width="2"/>
+<text x="870" y="1333" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>STOPPED: FAILED IN STAGE 1</text>
+<text x="848" y="1359" font-size="14" fill="#efefef" font-weight="bold">Production qualification of h512_s8_a</text>
+<text x="848" y="1380" font-size="12" fill="#efefef">It failed for optional use and for a default: two</text>
+<text x="848" y="1396" font-size="12" fill="#efefef">short mates that Classical finds stay missed, and</text>
+<text x="848" y="1412" font-size="12" fill="#efefef">it keeps fewer won endgames than Classical. Speed</text>
+<text x="848" y="1428" font-size="12" fill="#efefef">and memory against Classical were not measured. It</text>
+<text x="848" y="1444" font-size="12" fill="#efefef">stays a research network.</text>
+<text x="848" y="1466" font-size="12" fill="#9c9c9c">evidence: 2026-12-23-h512-s8a-production-</text>
+<text x="848" y="1482" font-size="12" fill="#9c9c9c">qualification.md</text>
+<rect x="832" y="1504" width="380" height="188" fill="#232323" rx="6" stroke="#474747" stroke-width="1"/>
+<circle cx="854" cy="1526" r="7" fill="#dc3c3d"/><path d="M850.5,1522.5 l7,7 M857.5,1522.5 l-7,7" fill="none" stroke="#191919" stroke-width="2"/>
+<text x="870" y="1530" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>MEASURED AND DROPPED</text>
+<text x="848" y="1556" font-size="14" fill="#efefef" font-weight="bold">Classical scoring for all endings with</text>
+<text x="848" y="1575" font-size="14" fill="#efefef" font-weight="bold">four men</text>
+<text x="848" y="1596" font-size="12" fill="#efefef">Of 150 difficult won endings Classical won 128,</text>
+<text x="848" y="1612" font-size="12" fill="#efefef">h512_s8_a 117 and Empyrean I 119. Two registered</text>
+<text x="848" y="1628" font-size="12" fill="#efefef">limits were missed, 135 wins and a lead of 15. All</text>
+<text x="848" y="1644" font-size="12" fill="#efefef">three evaluators are weak in queen against rook.</text>
+<text x="848" y="1666" font-size="12" fill="#9c9c9c">evidence: 2026-12-23-four-man-endings.md,</text>
+<text x="848" y="1682" font-size="12" fill="#9c9c9c">verdict.json</text>
+<text x="1232" y="128" font-size="16" fill="#efefef" font-weight="bold">Future research</text>
+<line x1="1232" y1="138" x2="1612" y2="138" stroke="#474747" stroke-width="1"/>
+<text x="1232" y="158" font-size="12" fill="#9c9c9c">Not committed.</text>
+<rect x="1232" y="180" width="380" height="99" fill="#232323" rx="6" stroke="#9c9c9c" stroke-width="1" stroke-dasharray="6 4"/>
+<circle cx="1254" cy="202" r="7" fill="none" stroke="#9c9c9c" stroke-width="2" stroke-dasharray="3 3"/>
+<text x="1270" y="206" font-size="12" fill="#9c9c9c" font-weight="bold" font-family='"DejaVu Sans Mono", Consolas, monospace'>NOT COMMITTED</text>
+<text x="1248" y="232" font-size="14" fill="#efefef" font-weight="bold">Network improvement research</text>
+<text x="1248" y="253" font-size="12" fill="#efefef">No issue, no date, no owner. It is a direction and</text>
+<text x="1248" y="269" font-size="12" fill="#efefef">not a plan.</text>
+<line x1="32" y1="2068" x2="1612" y2="2068" stroke="#303030" stroke-width="1"/>
+<circle cx="40" cy="2090" r="7" fill="#0aac23"/><path d="M36,2090 l3,3.5 l5,-7" fill="none" stroke="#191919" stroke-width="2"/>
+<text x="54" y="2094" font-size="12" fill="#9c9c9c">done</text>
+<circle cx="118" cy="2090" r="7" fill="#dc3c3d"/><path d="M114.5,2086.5 l7,7 M121.5,2086.5 l-7,7" fill="none" stroke="#191919" stroke-width="2"/>
+<text x="132" y="2094" font-size="12" fill="#9c9c9c">failed</text>
+<circle cx="212" cy="2090" r="7" fill="none" stroke="#efefef" stroke-width="2"/><circle cx="212" cy="2090" r="3" fill="#efefef"/>
+<text x="226" y="2094" font-size="12" fill="#9c9c9c">measured</text>
+<circle cx="322" cy="2090" r="7" fill="none" stroke="#9c9c9c" stroke-width="2" stroke-dasharray="3 3"/>
+<text x="336" y="2094" font-size="12" fill="#9c9c9c">not committed</text>
+<text x="32" y="2120" font-size="12" fill="#9c9c9c">Classical remains the default evaluator. Empyrean I is an optional evaluator in Vex v0.9.0, selected with EvalType=NNUE. The tactical</text>
+<text x="32" y="2136" font-size="12" fill="#9c9c9c">gate and the peak-memory rule failed as registered and stay failed: the owner accepted the memory cost and the known tactical weaknesses</text>
+<text x="32" y="2152" font-size="12" fill="#9c9c9c">(mates-60, src-3) for optional use only, and did not approve the proposed replacement tactical thresholds. The Elo figures of the</text>
+<text x="32" y="2168" font-size="12" fill="#9c9c9c">earlier matches are self-play against Classical and are not measurements against other engines. The V8 candidate was measured in three</text>
+<text x="32" y="2184" font-size="12" fill="#9c9c9c">matches, one self-play and two against external engines, and those waive no failed gate. The decision for Empyrean I is final: optional,</text>
+<text x="32" y="2200" font-size="12" fill="#9c9c9c">with Classical as the default. A later network needs its own decision. Nothing in the last column has a date, an issue or an owner.</text>
 </svg>

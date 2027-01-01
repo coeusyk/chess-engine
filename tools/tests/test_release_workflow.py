@@ -15,7 +15,6 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 RELEASE = yaml.load((ROOT / ".github/workflows/release.yml").read_text(), Loader=yaml.BaseLoader)
 CI = yaml.load((ROOT / ".github/workflows/ci.yml").read_text(), Loader=yaml.BaseLoader)
-NIGHTLY = yaml.load((ROOT / ".github/workflows/nightly-sprt.yml").read_text(), Loader=yaml.BaseLoader)
 
 
 def step(workflow, job, name):
@@ -111,16 +110,18 @@ esac
         self.assertNotIn(" -p ", discover[0], "tools/tests discovery must not be narrowed to one file")
         tooling = step(CI, "build-and-test", "Tooling tests (tools/tests)")
         self.assertEqual(tooling["env"]["REQUIRE_PWSH"], "1", "a missing pwsh must fail, not skip, the sprt.ps1 differential test")
+        self.assertEqual(tooling["env"]["REQUIRE_PYTHON_CHESS"], "1", "a missing python-chess must fail, not skip")
+        prover = [c for c in commands if "test_mate_moves.py" in c]
+        self.assertEqual(len(prover), 1, "the mate prover's controls need the jar, so a second run after it is built")
+        for setting in ("REQUIRE_JAVA_INTEGRATION=1 REQUIRE_PYTHON_CHESS=1", 'PYTHONPATH="$RUNNER_TEMP/workflow-checks"'):
+            self.assertIn(setting, prover[0])
 
-    def test_nightly_sprt_uses_an_opening_book_and_the_vector_module(self):
-        # #273/#269: the nightly match used to start every game from the initial position and
-        # launched the engine without the incubator module, silently measuring the scalar path.
-        run = step(NIGHTLY, "sprt", "Run SPRT match")["run"]
-        self.assertIn("-openings file=$book format=epd", run)
-        self.assertEqual(run.count("--add-modules jdk.incubator.vector -jar"), 2)
-        book = ROOT / "tools/results/phase21-stage6/20261011T061318503Z-b5a507c6/noob_3moves.epd"
-        self.assertIn(book.relative_to(ROOT).as_posix(), run)
-        self.assertIn(hashlib.sha256(book.read_bytes()).hexdigest(), run)
+    def test_ci_builds_and_starts_the_jar_on_windows(self):
+        job = CI["jobs"]["windows"]
+        self.assertEqual(job["runs-on"], "windows-latest")
+        self.assertNotIn("if", job)
+        self.assertIn("mvn -B clean package -pl engine-uci -am", step(CI, "windows", "Build the jar")["run"])
+        self.assertIn("--add-modules jdk.incubator.vector -jar", step(CI, "windows", "Play two moves under a clock")["run"])
 
     def test_embedded_python_and_shell_syntax(self):
         for workflow in (RELEASE, CI):
@@ -388,7 +389,8 @@ class BundleTests(unittest.TestCase):
 NETWORK = b"network fixture"
 NETWORK_SHA = hashlib.sha256(NETWORK).hexdigest()
 CLASSES = ("coeusyk/game/chess/uci/UciApplication.class", "coeusyk/game/chess/core/search/Searcher.class")
-LICENCES = ("META-INF/LICENSE", "META-INF/NOTICE", "META-INF/licenses/SLF4J-MIT.txt")
+LICENCES = ("META-INF/LICENSE", "META-INF/NOTICE", "META-INF/licenses/SLF4J-MIT.txt",
+            "META-INF/licenses/Fathom-MIT.txt")
 BUNDLED = {"nnue/empyrean-1.nnue": NETWORK}  # GPL-3.0 like the jar: META-INF/LICENSE and NOTICE cover it
 # Answers a UCI session the way the engine does. TEST_ENGINE says what an EvalType=NNUE request gets: the bundled
 # network, a silent fall back to Classical, or the fail-closed exit with status 2.

@@ -1,0 +1,168 @@
+{
+  "total_positions": 1000,
+  "removed_real_shorter_mates": [],
+  "active_positions": 1000,
+  "baseline": "s512_base.nnue",
+  "baseline_solved": 996,
+  "baseline_false_mates": [],
+  "candidates": {
+    "h512_s8_a.nnue": {
+      "solved": 994,
+      "delta_vs_baseline": -2,
+      "discordant_baseline_only_b": 2,
+      "discordant_candidate_only_c": 0,
+      "mcnemar_onesided_p": 0.25,
+      "false_mates": [],
+      "unproven_alts_count": 6,
+      "unproven_alts": [
+        {
+          "id": "h5mate-M5-006-A",
+          "m": 5,
+          "move": "b3f3",
+          "solution": "b3h3",
+          "score": [
+            "cp",
+            0
+          ]
+        },
+        {
+          "id": "h5mate-M5-011-A",
+          "m": 5,
+          "move": "h7h5",
+          "solution": "d2f2",
+          "score": [
+            "cp",
+            -317
+          ]
+        },
+        {
+          "id": "h5mate-M5-039-A",
+          "m": 5,
+          "move": "a2e2",
+          "solution": "b7b5",
+          "score": [
+            "cp",
+            18
+          ]
+        },
+        {
+          "id": "h5mate-M5-055-A",
+          "m": 5,
+          "move": "g3h2",
+          "solution": "h6h1",
+          "score": [
+            "cp",
+            -25
+          ]
+        },
+        {
+          "id": "h5mate-M5-074-A",
+          "m": 5,
+          "move": "a1b1",
+          "solution": "g6e7",
+          "score": [
+            "cp",
+            195
+          ]
+        },
+        {
+          "id": "h5mate-M5-076-A",
+          "m": 5,
+          "move": "d1h5",
+          "solution": "h1h8",
+          "score": [
+            "cp",
+            0
+          ]
+        }
+      ],
+      "short_mate_rechecks": [],
+      "short_mates_still_unsolved": [],
+      "gates": {
+        "reported_mates_pass": true,
+        "mates_solved_pass": true,
+        "short_mates_pass": true
+      },
+      "all_mate_gates_pass": true
+    },
+    "h512_s1_a.nnue": {
+      "solved": 994,
+      "delta_vs_baseline": -2,
+      "discordant_baseline_only_b": 2,
+      "discordant_candidate_only_c": 0,
+      "mcnemar_onesided_p": 0.25,
+      "false_mates": [],
+      "unproven_alts_count": 6,
+      "unproven_alts": [
+        {
+          "id": "h5mate-M5-011-A",
+          "m": 5,
+          "move": "h7h5",
+          "solution": "d2f2",
+          "score": [
+            "cp",
+            -415
+          ]
+        },
+        {
+          "id": "h5mate-M5-027-A",
+          "m": 5,
+          "move": "g6g5",
+          "solution": "c2c3",
+          "score": [
+            "cp",
+            -748
+          ]
+        },
+        {
+          "id": "h5mate-M5-039-A",
+          "m": 5,
+          "move": "a2h2",
+          "solution": "b7b5",
+          "score": [
+            "cp",
+            7
+          ]
+        },
+        {
+          "id": "h5mate-M5-055-A",
+          "m": 5,
+          "move": "h6h2",
+          "solution": "h6h1",
+          "score": [
+            "cp",
+            9
+          ]
+        },
+        {
+          "id": "h5mate-M5-074-A",
+          "m": 5,
+          "move": "e5f7",
+          "solution": "g6e7",
+          "score": [
+            "cp",
+            126
+          ]
+        },
+        {
+          "id": "h5mate-M5-076-A",
+          "m": 5,
+          "move": "d1h5",
+          "solution": "h1h8",
+          "score": [
+            "cp",
+            0
+          ]
+        }
+      ],
+      "short_mate_rechecks": [],
+      "short_mates_still_unsolved": [],
+      "gates": {
+        "reported_mates_pass": true,
+        "mates_solved_pass": true,
+        "short_mates_pass": true
+      },
+      "all_mate_gates_pass": true
+    }
+  }
+}

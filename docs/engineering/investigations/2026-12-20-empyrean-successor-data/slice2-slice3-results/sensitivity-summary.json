@@ -1,0 +1,10 @@
+{
+  "union_le7_canon_keys": 26096849,
+  "union_le7_canon_file_bytes": 208774792,
+  "counts": {
+    "v_endgame_d8_dirty_ids": 1169,
+    "v_endgame_1ply_dirty_ids": 2941,
+    "v_defence_d8_dirty_ids": 15,
+    "v_defence_1ply_dirty_ids": 168
+  }
+}

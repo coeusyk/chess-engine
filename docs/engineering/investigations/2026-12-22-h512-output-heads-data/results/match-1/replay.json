@@ -1,0 +1,21 @@
+{
+  "games_in_pgn": 1956,
+  "ends": {
+    "adjudication": 1265,
+    "fifty moves": 191,
+    "threefold": 403,
+    "material": 73,
+    "mate": 15,
+    "stalemate": 4,
+    "unterminated": 5
+  },
+  "games_with_illegal_or_unreadable_moves": 0,
+  "openings_not_in_the_book": 0,
+  "games_whose_end_is_not_explained": [],
+  "moves_without_a_score": {
+    "NEW": 586,
+    "OLD": 570
+  },
+  "rebuilt_clock_lowest_seconds": -0.018,
+  "games_with_a_rebuilt_clock_below_zero": 17
+}

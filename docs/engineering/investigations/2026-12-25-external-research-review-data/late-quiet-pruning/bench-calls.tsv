@@ -1,0 +1,5 @@
+evaluator	build	main_entries	quiescence_nodes	reverse_futility_exits
+classical	ref	16859475	7021969	6783912
+classical	pre	12980631	7240865	2759391
+nnue	ref	17626332	6839549	7504352
+nnue	pre	13509886	7418193	3008299

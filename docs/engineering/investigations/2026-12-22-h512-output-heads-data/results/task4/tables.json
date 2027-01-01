@@ -1,0 +1,68 @@
+{
+ "endgame_kept_by_class": {
+  "s512_base": {
+   "KPK": 435,
+   "KPPK": 353,
+   "KPvKP": 500,
+   "KRK": 345,
+   "KRPKR": 564,
+   "KRKP": 435,
+   "KQK": 352,
+   "KQKR": 433,
+   "KBNK": 380,
+   "KBBK": 207,
+   "KRKB": 635,
+   "KRKN": 613,
+   "KPPKP": 431,
+   "KBPKB": 614
+  },
+  "h512_s8_a": {
+   "KPK": 435,
+   "KPPK": 353,
+   "KPvKP": 500,
+   "KRK": 345,
+   "KRPKR": 564,
+   "KRKP": 435,
+   "KQK": 352,
+   "KQKR": 433,
+   "KBNK": 380,
+   "KBBK": 207,
+   "KRKB": 635,
+   "KRKN": 617,
+   "KPPKP": 431,
+   "KBPKB": 614
+  },
+  "h512_s1_a": {
+   "KPK": 435,
+   "KPPK": 353,
+   "KPvKP": 500,
+   "KRK": 345,
+   "KRPKR": 564,
+   "KRKP": 434,
+   "KQK": 352,
+   "KQKR": 432,
+   "KBNK": 380,
+   "KBBK": 207,
+   "KRKB": 635,
+   "KRKN": 615,
+   "KPPKP": 431,
+   "KBPKB": 613
+  }
+ },
+ "endgame_positions_by_class": {
+  "KPK": 435,
+  "KPPK": 353,
+  "KPvKP": 500,
+  "KRK": 345,
+  "KRPKR": 566,
+  "KRKP": 436,
+  "KQK": 352,
+  "KQKR": 433,
+  "KBNK": 380,
+  "KBBK": 207,
+  "KRKB": 637,
+  "KRKN": 623,
+  "KPPKP": 433,
+  "KBPKB": 615
+ }
+}

@@ -1,0 +1,27 @@
+done 250
+done 500
+done 750
+done 1000
+done 1250
+done 1500
+done 1750
+done 2000
+done 2250
+done 2500
+done 2750
+done 3000
+done 3250
+done 3500
+done 3750
+done 4000
+control: develop against itself 800 pairs, 0 differ
+== classical
+stratum                      population sample     move    score   either
+all                             1270101   4000        6        7        7
+raw: move 6 score 7 either 7 of 4000
+weighted to the games: move 0.1500% score 0.1750% either 0.1750%
+== nnue
+stratum                      population sample     move    score   either
+all                             1270101   4000        2        6        6
+raw: move 2 score 6 either 6 of 4000
+weighted to the games: move 0.0500% score 0.1500% either 0.1500%

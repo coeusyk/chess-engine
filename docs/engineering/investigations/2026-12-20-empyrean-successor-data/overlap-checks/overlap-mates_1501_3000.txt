@@ -1,0 +1,2 @@
+mates-2994-row807716	train_canon=1	train_exact=1	hold_canon=0	hold_exact=0
+checked=1500 train_canon=1 train_exact=1 hold_canon=0 hold_exact=0

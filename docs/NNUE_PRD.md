@@ -16,7 +16,7 @@
 
 1. **Correctness gate:** Incremental accumulator state equals full-rebuild state after every move type (normal, capture, promotion, castling, en passant, null move), verified by fuzz tests over ≥100k random game plies and by a debug-mode assertion sampled during real searches. Zero failures. All existing regression suites (perft, draw rules, tactical suite, SearchRegressionSuite) pass unchanged in classical mode.
 2. **Performance gate:** NNUE-mode search achieves ≥40% of classical-mode nps on the standard bench positions; engine memory overhead ≤ 32 MB beyond classical mode (network + accumulator stack).
-3. **Strength gate:** NNUE build passes SPRT vs. the classical build with H0 = 0 Elo, H1 = +10 Elo, α = β = 0.05, at the project's established SPRT time control (per `docs/sprt-guidelines.md`), same binary, only `EvalType` flipped.
+3. **Strength gate:** NNUE build passes SPRT vs. the classical build with H0 = 0 Elo, H1 = +10 Elo, α = β = 0.05, at the project's established SPRT time control (per `docs/engineering/search-development.md`), same binary, only `EvalType` flipped.
 4. **Reproducibility:** A documented, scripted path from raw data to a loadable `.nnue` file that a second person could run end-to-end.
 
 ### Strength Measurement Policy (applies to every claim in this document and the project)
@@ -94,9 +94,13 @@ The engine has no formally established rating: it has not undergone a CCRL-style
 | Inference precision | int16 feature transformer & accumulator; int32 output dot product; canonical from day one |
 | Output scale | Centipawn-compatible (see calibration below) |
 
+Amended 2026-12-23: the table describes the first network. The engine now also reads networks with a squared clipped ReLU, clamp(x, 0, QA)^2, and with eight output layers chosen by the number of pieces on the board. Both are named in the file header, like the width, and nothing else about the topology is configurable. The change was approved with `docs/superpowers/plans/2026-12-21-vnue-v2-output-head.md`, and the network that needs it is `h512_s8_a` ([#575](https://github.com/coeusyk/chess-engine/issues/575)). Reading such a network does not qualify it as the default evaluator: the gates of this document are unchanged.
+
 ### Weight File Format (`.nnue`)
 
 Versioned binary header: magic bytes, format version (u32), architecture id, feature-set id, hidden width (u32), quantization scheme version, quantization scales (QA, QB, output scale). Body: FT weights (int16, 768 × width), FT biases (int16, width), output weights (int16, 2 × width), output bias (int32). Future topology changes are a version bump, not a new loader.
+
+Amended 2026-12-23: format version 2 adds the activation and the number of output layers to the header and stores one output layer per piece-count bucket. Version 1 files load and score as before. The layout is in section 8.1 of `docs/architecture/NNUE_TRAINER_ARCHITECTURE.md`.
 
 **Provenance (mandatory for every exported network).** Every `.nnue` must answer "what produced this network?" without guessing:
 
@@ -146,7 +150,7 @@ Target property: a second developer, given the repo, the trainer repo, and the d
 4. **Training** — seeded, config-file-driven; checkpoint includes the config and dataset identifiers.
 5. **Export** — produces `.nnue` + manifest atomically (see Provenance, §4).
 6. **Benchmarking** — the benchmark-corpus runs (§4) executed against the exported net, results stored alongside the manifest.
-7. **SPRT** — test terms, opponent build id, and network UUID recorded per run under the existing `sprt-guidelines.md` conventions.
+7. **SPRT** — test terms, opponent build id, and network UUID recorded per run under the conventions of `docs/engineering/search-development.md`.
 
 Each stage is a documented command; the chain of identifiers (dataset id → training config → UUID → SPRT log → release report, §4) is unbroken, so every strength claim traces back to raw data. Bit-exact retraining across GPU hardware is explicitly **not** promised (floating-point nondeterminism); what is promised is: same commands + same data + same seed → statistically equivalent net, and byte-exact quantization/export given the same checkpoint.
 

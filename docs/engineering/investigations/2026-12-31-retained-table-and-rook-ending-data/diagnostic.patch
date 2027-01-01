@@ -1,0 +1,218 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+index 463cb62e..3278bcf7 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -239,6 +239,102 @@ public class Searcher {
+     // Late quiet pruning on the static value, see canPruneLateQuietOnStatic. -Dvex.off=late_quiet_static disables it.
+     private static final int LATE_QUIET_MARGIN_PER_PLY = 40;
+     private final boolean lateQuietStaticEnabled;
++    // DIAG (temporary, not for commit). diag.old: rules for table entries written by earlier searches. All off by default.
++    private static final java.util.Set<String> DIAG = java.util.Set.of(System.getProperty("diag.old", "none").split(","));
++    private static final boolean DIAG_ANY = !DIAG.contains("none");
++    private static final boolean DIAG_BARE = Boolean.getBoolean("diag.bare"); // the rules act for bare-king roots only
++    private static final boolean DIAG_FIX = Boolean.getBoolean("diag.fix");   // the features are off for such roots
++    private static final boolean D_NOCUT = DIAG.contains("nocut"), D_NOMOVE = DIAG.contains("nomove"),
++            D_NOEXACT = DIAG.contains("noexact"), D_NOLOWER = DIAG.contains("nolower"), D_NOUPPER = DIAG.contains("noupper"),
++            D_DEEPER = DIAG.contains("deeper"), D_VISITED = DIAG.contains("visited"), D_NOROOT = DIAG.contains("noroot"),
++            D_REPLACE = DIAG.contains("replace"), D_CLEAR = DIAG.contains("clear"), D_CLEARHIST = DIAG.contains("clearhist"),
++            D_CURDEEPER = DIAG.contains("curdeeper"), D_EQUALDEPTH = DIAG.contains("shallow");
++    private static final int D_NEAR = Integer.getInteger("diag.near", 0), D_FAR = Integer.getInteger("diag.far", 0),
++            D_MAXAGE = Integer.getInteger("diag.maxage", 0);
++    // diag.at: the rules act in the N-th search of the process only. diag.only: below this root move only.
++    private static final int D_AT = Integer.getInteger("diag.at", 0);
++    private static final String D_ONLY = System.getProperty("diag.only", "");
++    private static int diagSearches;
++    private boolean diagBelow = true;
++    // An evaluator that knows the exact result (diag.result cp between a draw and a loss) or the distance to mate
++    // (diag.progress cp for each ply nearer), from the Syzygy files in diag.tables. Diagnosis only.
++    private static final int D_RESULT = Integer.getInteger("diag.result", 0), D_PROGRESS = Integer.getInteger("diag.progress", 0);
++    private static final coeusyk.game.chess.core.syzygy.SyzygyTables D_TABLES = System.getProperty("diag.tables") != null
++            ? coeusyk.game.chess.core.syzygy.SyzygyTables.open(System.getProperty("diag.tables")) : null;
++    private final coeusyk.game.chess.core.syzygy.SyzygyProbe diagProbe =
++            D_TABLES == null ? null : new coeusyk.game.chess.core.syzygy.SyzygyProbe(D_TABLES);
++
++    /** DIAG: the bonus of the exact evaluator for the side to move. */
++    private int diagBonus(Board board) {
++        if (Long.bitCount(board.getAllOccupancy()) > 5) return 0;
++        if (D_PROGRESS == 0) { // with diag.result 0 the tables are probed and nothing is added: the check of the probe itself
++            int wdl = diagProbe.wdl(board);
++            return wdl == 2 ? D_RESULT : wdl == -2 ? -D_RESULT : 0;
++        }
++        int dtz = diagDistance(board);
++        if (dtz == coeusyk.game.chess.core.syzygy.SyzygyProbe.FAILED || dtz == 0 || Math.abs(dtz) > 100) return 0;
++        int bonus = D_PROGRESS * Math.max(0, 60 - Math.abs(dtz));
++        return dtz > 0 ? bonus : -bonus;
++    }
++
++    // Two white bishops against a king: distance + 101 by king, bishops, king and side to move, 0 for not probed yet.
++    private static final byte[] D_SEEN = D_PROGRESS != 0 ? new byte[1 << 25] : null;
++
++    private int diagDistance(Board board) {
++        long all = board.getAllOccupancy();
++        long bishops = board.getWhiteBishops();
++        if (Long.bitCount(all) != 4 || Long.bitCount(bishops) != 2) return diagProbe.dtz(board);
++        int at = Long.numberOfTrailingZeros(board.getWhiteKing()) | Long.numberOfTrailingZeros(bishops) << 6
++                | 63 - Long.numberOfLeadingZeros(bishops) << 12 | Long.numberOfTrailingZeros(board.getBlackKing()) << 18
++                | (Piece.isWhite(board.getActiveColor()) ? 1 << 24 : 0);
++        if (D_SEEN[at] == 0) {
++            int d = diagProbe.dtz(board);
++            if (Math.abs(d) > 100) return d;
++            D_SEEN[at] = (byte) (d + 101);
++        }
++        return (D_SEEN[at] & 0xFF) - 101;
++    }
++
++    private static String diagUci(Move m) {
++        return "" + (char) ('a' + m.startSquare % 8) + (8 - m.startSquare / 8) + (char) ('a' + m.targetSquare % 8)
++                + (8 - m.targetSquare / 8);
++    }
++
++    // diag.log: a file for one in 128 (by position) of the exact old scores that end a node: position, stored depth, depth asked for,
++    // score for the side to move, age, distance from the root.
++    private static final java.io.PrintWriter D_LOG = diagLog();
++
++    private static java.io.PrintWriter diagLog() {
++        try {
++            String file = System.getProperty("diag.log");
++            return file == null ? null : new java.io.PrintWriter(new java.io.FileWriter(file, true));
++        } catch (java.io.IOException e) {
++            throw new java.io.UncheckedIOException(e);
++        }
++    }
++
++    private boolean diagBareRoot;
++    private boolean diagActive;
++
++    /** DIAG: whether the score of a hit may be used at this node. */
++    private boolean diagScoreAllowed(Board board, long data, int depth, int ply) {
++        if (!diagBelow) {
++            return true;
++        }
++        int age = transpositionTable.diagAge(data);
++        int stored = TranspositionTable.depthOf(data);
++        if (age == 0) {
++            return !(D_CURDEEPER && stored > depth);
++        }
++        if (D_NOCUT || D_DEEPER && stored > depth || D_EQUALDEPTH && stored == depth || ply <= D_NEAR
++                || D_FAR > 0 && ply >= D_FAR || D_MAXAGE > 0 && age > D_MAXAGE
++                || D_VISITED && board.reversibleOccurrenceCount() > 1) {
++            return false;
++        }
++        TTBound bound = TranspositionTable.boundOf(data);
++        return !(D_NOEXACT && bound == TTBound.EXACT || D_NOLOWER && bound == TTBound.LOWER_BOUND
++                || D_NOUPPER && bound == TTBound.UPPER_BOUND);
++    }
+     private long lateQuietStaticSkips;
+     // Not final: replaceable via setEvaluatorStrategy (e.g. for NNUE), mirroring the
+     // syzygyProber setter-injection pattern below. Defaults to classical so Searcher
+@@ -847,7 +943,13 @@ public class Searcher {
+         searchStartNanos = System.nanoTime();
+         transpositionTable.resetStats();
+         java.util.Arrays.fill(staticEvalStack, 0);
+-        continuation = continuationHistoryEnabled ? quietHistory.continuation() : null;
++        diagBareRoot = (board.getWhitePawns() | board.getBlackPawns()) == 0 && NnueEvaluator.classicalOwns(board);
++        diagActive = DIAG_ANY && (!DIAG_BARE || diagBareRoot) || D_NEAR > 0 || D_FAR > 0 || D_MAXAGE > 0;
++        diagActive &= D_AT == 0 || ++diagSearches == D_AT;
++        transpositionTable.diagReplaceOld = D_REPLACE && diagActive;
++        if (D_CLEAR && diagActive) transpositionTable.clear();
++        if (D_CLEARHIST && diagActive) quietHistory.clear();
++        continuation = continuationHistoryEnabled && !(DIAG_FIX && diagBareRoot) ? quietHistory.continuation() : null;
+ 
+         // Tracks how many consecutive completed depths produced the same best move.
+         // Used to scale the soft time limit: stable positions get a discount so the
+@@ -1345,6 +1447,10 @@ public class Searcher {
+         // searchmoves / MultiPV exclusion filters below is not a terminal position.
+         rootTerminal = moves.isEmpty() && excludedRootMoves.isEmpty();
+         long rootTtData = transpositionTable.probeData(board.getZobristHash());
++        if (diagActive && (D_NOROOT || D_NOMOVE) && rootTtData != TranspositionTable.MISS
++                && transpositionTable.diagAge(rootTtData) > 0) {
++            rootTtData = TranspositionTable.MISS;
++        }
+ 
+         if (!rootMovesAllowed.isEmpty()) {
+             moves.removeIf(m -> !isExcludedMove(m, rootMovesAllowed));
+@@ -1411,6 +1517,7 @@ public class Searcher {
+             }
+ 
+             if (ACCT) acctRootMakes++;
++            diagBelow = D_ONLY.isEmpty() || D_ONLY.equals(diagUci(move));
+             lineKeys[0] = QuietHistory.key(board.getPiece(move.startSquare), move.targetSquare);
+             board.makeMove(move);
+             evaluator.onMake(board, move.pack(), board.lastCapturedPiece());
+@@ -1634,12 +1741,20 @@ public class Searcher {
+         // against the game history are a separate, accepted graph-history effect: the table lives for one
+         // game and is cleared on ucinewgame.
+         boolean ttScoreUsable = ttHit
+-                && !fiftyMoveSensitive(board.getHalfmoveClock(), TranspositionTable.depthOf(ttData));
++                && !fiftyMoveSensitive(board.getHalfmoveClock(), TranspositionTable.depthOf(ttData))
++                && (!diagActive || diagScoreAllowed(board, ttData, effectiveDepth, ply));
+         Integer ttScore = ttScoreUsable ? applyTtBound(ttData, effectiveDepth, alpha, beta, ply) : null;
+         // A PV node that returns an exact score from inside its window has no line below it: pvLength[ply] is still 0,
+         // so the printed variation ends at this node, and on a warm table every PV node hits (#267). Such a node is
+         // searched instead. A score outside the window (a bound, or an exact score at or beyond alpha or beta) is a
+         // fail low or fail high that is not part of the variation, so it still cuts.
++        if (D_LOG != null && ttScore != null && transpositionTable.diagAge(ttData) > 0
++                && TranspositionTable.boundOf(ttData) == TTBound.EXACT && !(isPvNode && ttScore > alpha && ttScore < beta)
++                && (zobrist * 0x9E3779B97F4A7C15L >>> 57) == 0) {
++            D_LOG.println(board.toFen() + "\t" + TranspositionTable.depthOf(ttData) + "\t" + effectiveDepth + "\t" + ttScore + "\t"
++                    + transpositionTable.diagAge(ttData) + "\t" + ply);
++            D_LOG.flush();
++        }
+         if (ttScore != null && !(isPvNode && ttScore > alpha && ttScore < beta)) {
+             ttHits++;
+             if (ACCT) acctTtCuts++;
+@@ -1751,7 +1866,8 @@ public class Searcher {
+         int poolIdx = Math.min(ply, MOVE_LIST_POOL_SIZE - 1);
+         int[] moves = moveListPool[poolIdx];
+         int moveCount = MovesGenerator.generate(board, moves);
+-        int ttMoveInt = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
++        int ttMoveInt = ttHit && !(diagActive && D_NOMOVE && transpositionTable.diagAge(ttData) > 0)
++                ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
+         int orderPly = Math.min(ply, MAX_PLY - 1);
+         // Read before any child is searched: the entries of the earlier plies belong to this line until it returns.
+         int onePlyBack = ply >= 1 ? lineKeys[ply - 1] : QuietHistory.NO_MOVE;
+@@ -2266,7 +2382,7 @@ public class Searcher {
+                                       boolean isPvNode, boolean sideToMoveInCheck, boolean moveGivesCheck,
+                                       boolean improving, int staticEval, int alpha, int bestScore,
+                                       boolean moverHasNonPawnMaterial) {
+-        if (!lateQuietStaticEnabled || isPvNode || !moverHasNonPawnMaterial
++        if (!lateQuietStaticEnabled || DIAG_FIX && diagBareRoot || isPvNode || !moverHasNonPawnMaterial
+                 || Math.abs(alpha) >= TB_WIN_SCORE - MAX_PLY || bestScore <= -(MATE_SCORE - MAX_PLY)
+                 || !isReducibleQuiet(depth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck)) {
+             return false;
+@@ -2944,6 +3060,9 @@ public class Searcher {
+     }
+ 
+     private int evaluate(Board board) {
++        if (diagProbe != null) {
++            return evaluator.evaluate(board) + diagBonus(board);
++        }
+         if (!instrumentationEnabled) {
+             return evaluator.evaluate(board);
+         }
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/TranspositionTable.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/TranspositionTable.java
+index 9d06cb77..44d4bf02 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/TranspositionTable.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/TranspositionTable.java
+@@ -88,6 +88,12 @@ public class TranspositionTable {
+     // Per-search generation counter.  Incremented once at the start of each
+     // new move's search.
+     private volatile byte currentGeneration = 0;
++    boolean diagReplaceOld; // DIAG (temporary): a result of this search replaces any entry of an earlier one
++
++    /** DIAG: searches since the entry was written, 0 for the running one. */
++    int diagAge(long data) {
++        return ageOf(currentGeneration, (byte) (data & 0xFF));
++    }
+     private final boolean helperDiagnosticsEnabled;
+     private final ThreadLocal<HelperTrace> helperTrace;
+     private volatile long generationEpoch;
+@@ -278,7 +284,7 @@ public class TranspositionTable {
+         } else {
+             byte existingGen  = (byte) (existingData & 0xFF);
+             int  existingDepth = (int) ((existingData >>> 10) & 0xFF);
+-            replace = ageOf(currentGeneration, existingGen) >= AGE_THRESHOLD
++            replace = ageOf(currentGeneration, existingGen) >= (diagReplaceOld ? 1 : AGE_THRESHOLD)
+                    || depth >= existingDepth;
+         }
+         if (replace) {

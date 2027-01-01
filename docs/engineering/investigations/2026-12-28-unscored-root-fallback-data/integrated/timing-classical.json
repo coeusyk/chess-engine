@@ -1,0 +1,198 @@
+[
+  {
+    "pair": 1,
+    "variant": "develop-fc9ab02f",
+    "nodes": 4119334,
+    "time_ms": 9629,
+    "nps": 427804
+  },
+  {
+    "pair": 1,
+    "variant": "longgame",
+    "nodes": 4119334,
+    "time_ms": 9150,
+    "nps": 450200
+  },
+  {
+    "pair": 1,
+    "variant": "fallback",
+    "nodes": 4119334,
+    "time_ms": 9481,
+    "nps": 434483
+  },
+  {
+    "pair": 1,
+    "variant": "develop-again",
+    "nodes": 4119334,
+    "time_ms": 9211,
+    "nps": 447218
+  },
+  {
+    "pair": 2,
+    "variant": "longgame",
+    "nodes": 4119334,
+    "time_ms": 9065,
+    "nps": 454421
+  },
+  {
+    "pair": 2,
+    "variant": "fallback",
+    "nodes": 4119334,
+    "time_ms": 9092,
+    "nps": 453072
+  },
+  {
+    "pair": 2,
+    "variant": "develop-again",
+    "nodes": 4119334,
+    "time_ms": 9143,
+    "nps": 450545
+  },
+  {
+    "pair": 2,
+    "variant": "develop-fc9ab02f",
+    "nodes": 4119334,
+    "time_ms": 8983,
+    "nps": 458569
+  },
+  {
+    "pair": 3,
+    "variant": "fallback",
+    "nodes": 4119334,
+    "time_ms": 9095,
+    "nps": 452922
+  },
+  {
+    "pair": 3,
+    "variant": "develop-again",
+    "nodes": 4119334,
+    "time_ms": 9285,
+    "nps": 443654
+  },
+  {
+    "pair": 3,
+    "variant": "develop-fc9ab02f",
+    "nodes": 4119334,
+    "time_ms": 9118,
+    "nps": 451780
+  },
+  {
+    "pair": 3,
+    "variant": "longgame",
+    "nodes": 4119334,
+    "time_ms": 9423,
+    "nps": 437157
+  },
+  {
+    "pair": 4,
+    "variant": "develop-again",
+    "nodes": 4119334,
+    "time_ms": 9316,
+    "nps": 442178
+  },
+  {
+    "pair": 4,
+    "variant": "develop-fc9ab02f",
+    "nodes": 4119334,
+    "time_ms": 9312,
+    "nps": 442368
+  },
+  {
+    "pair": 4,
+    "variant": "longgame",
+    "nodes": 4119334,
+    "time_ms": 9220,
+    "nps": 446782
+  },
+  {
+    "pair": 4,
+    "variant": "fallback",
+    "nodes": 4119334,
+    "time_ms": 9098,
+    "nps": 452773
+  },
+  {
+    "pair": 5,
+    "variant": "develop-fc9ab02f",
+    "nodes": 4119334,
+    "time_ms": 9278,
+    "nps": 443989
+  },
+  {
+    "pair": 5,
+    "variant": "longgame",
+    "nodes": 4119334,
+    "time_ms": 9255,
+    "nps": 445092
+  },
+  {
+    "pair": 5,
+    "variant": "fallback",
+    "nodes": 4119334,
+    "time_ms": 9183,
+    "nps": 448582
+  },
+  {
+    "pair": 5,
+    "variant": "develop-again",
+    "nodes": 4119334,
+    "time_ms": 9351,
+    "nps": 440523
+  },
+  {
+    "pair": 6,
+    "variant": "longgame",
+    "nodes": 4119334,
+    "time_ms": 9227,
+    "nps": 446443
+  },
+  {
+    "pair": 6,
+    "variant": "fallback",
+    "nodes": 4119334,
+    "time_ms": 9326,
+    "nps": 441704
+  },
+  {
+    "pair": 6,
+    "variant": "develop-again",
+    "nodes": 4119334,
+    "time_ms": 9291,
+    "nps": 443368
+  },
+  {
+    "pair": 6,
+    "variant": "develop-fc9ab02f",
+    "nodes": 4119334,
+    "time_ms": 9145,
+    "nps": 450446
+  },
+  {
+    "pair": 7,
+    "variant": "fallback",
+    "nodes": 4119334,
+    "time_ms": 9316,
+    "nps": 442178
+  },
+  {
+    "pair": 7,
+    "variant": "develop-again",
+    "nodes": 4119334,
+    "time_ms": 9347,
+    "nps": 440711
+  },
+  {
+    "pair": 7,
+    "variant": "develop-fc9ab02f",
+    "nodes": 4119334,
+    "time_ms": 9238,
+    "nps": 445911
+  },
+  {
+    "pair": 7,
+    "variant": "longgame",
+    "nodes": 4119334,
+    "time_ms": 9036,
+    "nps": 455880
+  }
+]

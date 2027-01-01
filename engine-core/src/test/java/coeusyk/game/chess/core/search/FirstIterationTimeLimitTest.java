@@ -19,9 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * iteration, so it must not stop the first one: without it the engine has no searched answer. The hard limit is
  * checked before the first iteration starts, and so are an external stop and the node budget. The clock is read at
  * every poll of the first 1024 polls, which covers a depth 1 search (about 60 polls from the start position), so a hard
- * limit that expires during the first iteration ends it too, with the best root move found so far or else the first
- * legal move. The origins here are set far from the limits (seconds against minutes), so no test depends on how fast
- * the machine runs.
+ * limit that expires during the first iteration ends it too, with the best root move found so far or else the move the
+ * root searches first. The origins here are set far from the limits (seconds against minutes), so no test depends on how
+ * fast the machine runs.
  * <p>
  * Which tests fail on which earlier code. Without the loop head change of #427 three of them fail: the two
  * soft-limit-passed tests (the four argument and the three argument entry point) and the

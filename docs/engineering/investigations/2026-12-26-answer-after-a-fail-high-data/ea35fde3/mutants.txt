@@ -1,0 +1,48 @@
+MUTANT none: maven exit 0, 37 tests run, 0 failed
+MUTANT no rule at all: maven exit 0, 37 tests run, 11 failed
+    FailHighAnswerTest.aLaterPassThatHasNotReachedTheMoveLeavesItStanding
+    FailHighAnswerTest.aPonderSearchPlaysTheMoveThatFailedHighOnlyWhenTheClockExpiresAfterPonderhit
+    FailHighAnswerTest.aStopTogetherWithAnExpiredHardLimitPlaysTheMoveThatFailedHighAsTheCodeStands
+    FailHighAnswerTest.anUnfinishedResearchIsNotPlayedAndDoesNotReplaceTheFinishedFailHigh
+    FailHighAnswerTest.itGoesAheadOfAThirdMoveWithAnExactScoreInTheCutPass
+    FailHighAnswerTest.itHoldsAtDeeperIterations
+    FailHighAnswerTest.theHardLimitOfATimedSearchPlaysTheMoveThatFailedHigh
+    FailHighAnswerTest.theLaterOfTwoFailHighsIsPlayed
+    FailHighAnswerTest.theMoveThatFailedHighIsPlayedAndReportedAsALowerBound
+    FailHighAnswerTest.theRestOfTheDepthCanTakeBackTheMoveThatFailedHigh
+    FailHighAnswerTest.theTimedSearchWithoutAListenerPlaysTheMoveThatFailedHighOnTheClock
+MUTANT no mate condition: maven exit 0, 37 tests run, 2 failed
+    FailHighAnswerTest.aMoveThatFailedHighWithAMateScoreIsNotPlayed
+    FailHighAnswerTest.aMoveThatFailedHighWithATablebaseScoreIsNotPlayed
+MUTANT no higher score condition: maven exit 0, 37 tests run, 3 failed
+    FailHighAnswerTest.aBoundDoesNotOutrankAHigherScoreOfTheCutPass
+    FailHighAnswerTest.aHigherExactScoreOfTheLastDepthsMoveIsKept
+    FailHighAnswerTest.aMateFoundByTheCutPassIsNotPassedOverForTheBound
+MUTANT no same move condition: maven exit 0, 37 tests run, 1 failed
+    FailHighAnswerTest.aFailHighByTheMoveThatIsPlayedAnywayChangesNothing
+MUTANT no clock condition: maven exit 0, 37 tests run, 7 failed
+    FailHighAnswerTest.aNodeLimitBetweenTheTimeLimitsDoesNotPlayTheMoveThatFailedHigh
+    FailHighAnswerTest.aNodeLimitDoesNotPlayTheMoveThatFailedHigh
+    FailHighAnswerTest.aPonderSearchPlaysTheMoveThatFailedHighOnlyWhenTheClockExpiresAfterPonderhit
+    FailHighAnswerTest.aStopBetweenTheTimeLimitsDoesNotPlayTheMoveThatFailedHigh
+    FailHighAnswerTest.aStopCommandDoesNotPlayTheMoveThatFailedHigh
+    FailHighAnswerTest.aTimedSearchCutBeforeItsTimeDoesNotPlayTheMoveThatFailedHigh
+    UciInfoLineTest.theLastLineOfASearchCutByNodesAfterAFailHighIsTheLastCompletedDepth
+MUTANT a move searched to the end again is not forgotten: maven exit 0, 37 tests run, 3 failed
+    FailHighAnswerTest.aFailLowAfterTheFailHighDropsTheMoveOnceThePassReachesIt
+    FailHighAnswerTest.aMoveRefutedByTheNextPassIsNotPlayed
+    FailHighAnswerTest.aMoveSearchedToTheEndAgainIsNoLongerTheAnswer
+MUTANT the first of two fail highs is kept: maven exit 0, 37 tests run, 1 failed
+    FailHighAnswerTest.theLaterOfTwoFailHighsIsPlayed
+MUTANT the score is not marked as a bound: maven exit 0, 37 tests run, 11 failed
+    FailHighAnswerTest.aLaterPassThatHasNotReachedTheMoveLeavesItStanding
+    FailHighAnswerTest.aPonderSearchPlaysTheMoveThatFailedHighOnlyWhenTheClockExpiresAfterPonderhit
+    FailHighAnswerTest.aStopTogetherWithAnExpiredHardLimitPlaysTheMoveThatFailedHighAsTheCodeStands
+    FailHighAnswerTest.anUnfinishedResearchIsNotPlayedAndDoesNotReplaceTheFinishedFailHigh
+    FailHighAnswerTest.itGoesAheadOfAThirdMoveWithAnExactScoreInTheCutPass
+    FailHighAnswerTest.itHoldsAtDeeperIterations
+    FailHighAnswerTest.theHardLimitOfATimedSearchPlaysTheMoveThatFailedHigh
+    FailHighAnswerTest.theLaterOfTwoFailHighsIsPlayed
+    FailHighAnswerTest.theMoveThatFailedHighIsPlayedAndReportedAsALowerBound
+    FailHighAnswerTest.theRestOfTheDepthCanTakeBackTheMoveThatFailedHigh
+    FailHighAnswerTest.theTimedSearchWithoutAListenerPlaysTheMoveThatFailedHighOnTheClock

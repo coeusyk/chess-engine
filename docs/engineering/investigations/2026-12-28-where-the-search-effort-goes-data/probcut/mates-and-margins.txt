@@ -1,0 +1,29 @@
+Output of screen.py over the mate screen rows of run 52182426182 (1,550 known mates at 1,000,000 calls):
+
+classical dev: n 1550 played 1504 reported 1071 checks {'verified': 838, 'truncated': 233, None: 479}
+classical pc200: n 1550 played 1499 reported 1060 checks {'verified': 828, 'truncated': 232, None: 490}
+  played: lost 6 gained 1 sign p 0.1250
+  reported: lost 14 gained 3 sign p 0.0127
+  mate<=3 played by dev and not at 1M: 1, still not at 10M: []
+classical pc320: n 1550 played 1503 reported 1067 checks {'verified': 835, 'truncated': 232, None: 483}
+  played: lost 2 gained 1 sign p 1.0000
+  reported: lost 7 gained 3 sign p 0.3438
+  mate<=3 played by dev and not at 1M: 0, still not at 10M: []
+nnue dev: n 1550 played 1527 reported 1142 checks {'verified': 876, None: 408, 'truncated': 266}
+nnue pc200: n 1550 played 1524 reported 1145 checks {'verified': 880, None: 405, 'truncated': 265}
+  played: lost 3 gained 0 sign p 0.2500
+  reported: lost 4 gained 7 sign p 0.5488
+  mate<=3 played by dev and not at 1M: 0, still not at 10M: []
+nnue pc320: n 1550 played 1525 reported 1142 checks {'verified': 877, None: 408, 'truncated': 265}
+  played: lost 2 gained 0 sign p 0.5000
+  reported: lost 4 gained 4 sign p 1.0000
+  mate<=3 played by dev and not at 1M: 0, still not at 10M: []
+
+Output of margins.py over the audit rows of run 52183047927 (full depth score minus beta at each audited cut):
+
+audit-classical.json probcut n 1816 mate 46 score-beta min/1%/5%/25%/50%/75% [13, 214, 289, 425, 620, 1069] within 50cp of beta 1 stopped before d 41 positions 131
+audit-classical.json nmp n 1835 mate 65 score-beta min/1%/5%/25%/50%/75% [-21, 5, 32, 132, 441, 886] within 50cp of beta 157 stopped before d 56 positions 128
+audit-classical.json rfp n 514 mate 35 score-beta min/1%/5%/25%/50%/75% [281, 324, 420, 719, 1031, 1484] within 50cp of beta 0 stopped before d 29 positions 130
+audit-nnue.json probcut n 1799 mate 44 score-beta min/1%/5%/25%/50%/75% [67, 193, 284, 447, 664, 977] within 50cp of beta 0 stopped before d 42 positions 130
+audit-nnue.json nmp n 1840 mate 55 score-beta min/1%/5%/25%/50%/75% [-67, 32, 70, 209, 469, 876] within 50cp of beta 45 stopped before d 55 positions 128
+audit-nnue.json rfp n 512 mate 31 score-beta min/1%/5%/25%/50%/75% [13, 237, 400, 681, 1024, 1431] within 50cp of beta 1 stopped before d 26 positions 128

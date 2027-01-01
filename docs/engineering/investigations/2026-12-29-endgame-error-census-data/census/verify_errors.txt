@@ -1,0 +1,2 @@
+rows 1208 verified 1208 problems 0
+{'table outcome': 1144, 'rows resting on the DTZ rounding boundary': 2, 'fifty-move clock only': 53, 'repetition': 11}

@@ -1,0 +1,48 @@
+records 426762 positions 376 raised 0.266% reduced fail highs 0.724% of them confirmed 36.7%
+model                            form       logloss        ratio to M0 [95%]    AUC  skip@1%  skip@5%
+M0 depth,index,improving         logistic   0.01686    1.000 [1.000, 1.000]  0.789     7.3%    29.2%
+M0+history                       logistic   0.01622    0.962 [0.953, 0.970]  0.817     7.5%    29.4%
+M0+butterfly only                logistic   0.01684    0.998 [0.997, 1.000]  0.791     8.0%    27.7%
+M0+node type                     logistic   0.01641    0.973 [0.967, 0.980]  0.818    10.8%    37.1%
+M0+static-alpha                  logistic   0.01434    0.850 [0.840, 0.862]  0.921    63.2%    73.1%
+M0+table move                    logistic   0.01673    0.992 [0.990, 0.995]  0.799    13.9%    30.6%
+M0+board                         logistic   0.01585    0.940 [0.931, 0.948]  0.849    20.5%    41.5%
+M0+child value                   logistic   0.01234    0.732 [0.719, 0.745]  0.963    78.2%    86.3%
+M1 all before the move           logistic   0.01289    0.764 [0.750, 0.779]  0.947    67.6%    78.3%
+M2 M1+child value                logistic   0.01102    0.653 [0.639, 0.669]  0.974    80.3%    89.5%
+M0 depth,index,improving         trees      0.01742    1.033 [1.024, 1.042]  0.772     4.8%    24.8%
+M1 all before the move           trees      0.01299    0.770 [0.752, 0.789]  0.948    65.6%    77.0%
+M2 M1+child value                trees      0.01153    0.684 [0.665, 0.704]  0.971    76.9%    89.1%
+
+geometric mean over positions of the log loss ratio to M0 [95%]
+M0+history                       0.966 [0.955, 0.977]  total ratio 0.962 skip@1% 7.5%
+M0+static-alpha                  0.344 [0.262, 0.444]  total ratio 0.850 skip@1% 63.2%
+M1 all before the move           0.302 [0.229, 0.391]  total ratio 0.764 skip@1% 67.6%
+M2 M1+child value                0.222 [0.165, 0.293]  total ratio 0.653 skip@1% 80.3%
+M0+child only                    0.252 [0.187, 0.334]  total ratio 0.747 skip@1% 75.8%
+
+by depth band: records, raised, log loss ratio
+  depth 3-4 records 240413 raised 912  history/M0 0.965  static/M0 0.848  M1/M0 0.765  M2/M1 0.848
+  depth 5-7 records 163668 raised 204  history/M0 0.952  static/M0 0.862  M1/M0 0.764  M2/M1 0.876
+  depth 8-18 records 22681 raised 19  history/M0 0.950  static/M0 0.847  M1/M0 0.727  M2/M1 0.924
+
+static value of the node minus alpha: share of moves, share of them that raised
+  [      ,   -200)   49.2%   0.000%
+  [  -200,   -100)    7.7%   0.021%
+  [  -100,    -40)   10.5%   0.087%
+  [   -40,      0)   12.3%   0.264%
+  [     0,     40)   12.3%   0.658%
+  [    40,       )    7.9%   1.791%
+
+static value after the move minus alpha: share of moves, share of them that raised
+  [      ,   -200)   54.3%   0.001%
+  [  -200,   -100)   16.2%   0.006%
+  [  -100,    -40)   16.1%   0.115%
+  [   -40,      0)    7.8%   0.798%
+  [     0,     40)    3.4%   2.450%
+  [    40,       )    2.1%   4.661%
+nodes that generated moves 25469341 with a legal table move 23.8%
+without table move no_cut 21.5% table_move 0.0% good_capture 33.7% killer 15.7% quiet 4.9% losing_capture 0.1% other 0.2%
+with table move no_cut 8.2% table_move 13.9% good_capture 0.2% killer 0.7% quiet 0.8% losing_capture 0.0% other 0.1%
+cut before any quiet is needed (table move or good capture): 47.8%
+moves generated per such node 22.2, loop positions passed 8.3

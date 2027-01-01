@@ -1,0 +1,202 @@
+{
+ "match": "s_screlu_ob8 (NEW) vs s512_base (OLD)",
+ "engine_commit": "1a8822d6",
+ "verdict": "rejected",
+ "reservation_utc": {
+  "requested": "2026-12-22T16:53:13Z",
+  "released": "2026-12-22T17:23:51Z",
+  "seconds": 1838
+ },
+ "artifacts_sha256": {
+  "match.pgn": "539fef143018afe466f3d529222561a45e54bc658cfde3ddce8dac404cd8f1cc",
+  "match.log": "bef3b38f324ec49c864fd6d5b33a775662b7b55459ac3b0b284fe2af2ebaceb3",
+  "arguments.json": "ea65e5befef8c92b3345f536564ea430e3e1f04a2706bcc976e66818876ff9da",
+  "match.log.provenance.json": "06f0a64afc254ed6439eaf6b5a5fe0dbe0e781a5217688f004b7567953e332ef",
+  "launch.ps1": "c0e43d76a5101ffcd2472df8ba7106169fec8f0e98901182df9eeef0c8bcb7c8"
+ },
+ "monitor_preflight": {
+  "utc": "2026-12-22T16:53:44Z",
+  "window_samples": 30,
+  "host_cpu_mean_pct": 1.547,
+  "host_cpu_max_pct": 5.659017,
+  "host_ram_free_min_mib": 16386.0,
+  "thresholds": {
+   "host_cpu_mean_pct_max": 15.0,
+   "host_ram_free_min_mib": 8192.0
+  },
+  "vm_mem_available_mib": 10927.6,
+  "vm_swap_used_kb": 0,
+  "passed": true
+ },
+ "monitor_summary": {
+  "command": "pwsh.exe",
+  "started": true,
+  "started_utc": "2026-12-22T16:53:44Z",
+  "finished_utc": "2026-12-22T17:23:51Z",
+  "exit_code": 0,
+  "samples": 57,
+  "host_cpu_mean_pct": 43.709,
+  "host_cpu_max_pct": 67.052,
+  "host_ram_free_min_mib": 8624.0,
+  "vm_mem_available_min_mib": 9716.0,
+  "vm_swap_used_max_kb": 0,
+  "pswpin_delta": 0,
+  "pswpout_delta": 0
+ },
+ "completion_validation": "COMPLETE_BOUNDARY: games=742 complete_pairs=370 abandoned=0 unterminated=5 orphan_openings=2 unexplained_orphans=0",
+ "faults": {
+  "losses_on_time": 0,
+  "illegal_moves": 0,
+  "disconnects_and_stalls": 0
+ },
+ "nnue_inputs_unchanged_after_run": true,
+ "cute_chess_last_lines": [
+  "Elo difference: -23.9 +/- 19.4, LOS: 0.8 %, DrawRatio: 40.0 %",
+  "SPRT: llr -2.97 (-100.9%), lbound -2.94, ubound 2.94 - H0 was accepted"
+ ],
+ "recomputed": {
+  "games_finished": 742,
+  "games_unfinished_in_pgn": 5,
+  "wld_new": [
+   197,
+   248,
+   297
+  ],
+  "wld_new_as_white": [
+   106,
+   117,
+   149
+  ],
+  "wld_new_as_black": [
+   91,
+   131,
+   148
+  ],
+  "wld_from_log": [
+   197,
+   248,
+   297
+  ],
+  "log_and_pgn_agree_game_by_game": true,
+  "score": 0.4656,
+  "draw_rate": 0.4003,
+  "bound": 2.9444,
+  "llr": -2.9705,
+  "first_crossing_after_finished_game": 742,
+  "finished_games_after_the_crossing": 0,
+  "complete_pairs": 370,
+  "games_without_partner": 2,
+  "openings_with_wrong_colours_or_more_than_two_games": 0,
+  "pair_results_0_to_2_points": [
+   37,
+   107,
+   124,
+   73,
+   29
+  ],
+  "pair_variance_ratio": 0.9944,
+  "elo_all_games": -23.9,
+  "score_95_pairs": [
+   0.4385,
+   0.4939
+  ],
+  "elo_95_pairs": [
+   -43.0,
+   -4.2
+  ],
+  "pair_llr_not_registered": -2.945,
+  "terminations": {
+   "adjudication": 475,
+   "normal": 267
+  },
+  "time_controls": {
+   "5+0.05": 747
+  }
+ },
+ "adjudication": {
+  "games": 742,
+  "adjudicated": 475,
+  "alpha": 0.05,
+  "bound": 2.944,
+  "bound_for_corrected": 2.197,
+  "wld_recorded": [
+   197,
+   248,
+   297
+  ],
+  "wld_corrected": [
+   196,
+   248,
+   298
+  ],
+  "llr_recorded": -2.971,
+  "llr_corrected": -3.026,
+  "by_winner_method_class": {
+   "NEW Stockfish confirmed": 191,
+   "NEW Stockfish wrong": 1,
+   "NEW tablebase confirmed": 3,
+   "OLD Stockfish confirmed": 233,
+   "OLD tablebase confirmed": 10,
+   "draw Stockfish confirmed": 15,
+   "draw tablebase confirmed": 22
+  },
+  "verdict": "rejected"
+ },
+ "evaluator_check": {
+  "NEW": {
+   "searches": 374,
+   "unverifiable": 0,
+   "nnue": 369,
+   "opponent": 7,
+   "own_share": 0.9866,
+   "opponent_share": 0.0187
+  },
+  "OLD": {
+   "searches": 373,
+   "unverifiable": 0,
+   "nnue": 368,
+   "opponent": 8,
+   "own_share": 0.9866,
+   "opponent_share": 0.0214
+  }
+ },
+ "host_windows": {
+  "split_utc": "2026-12-22T17:06:06Z",
+  "before": {
+   "host_samples": 24,
+   "host_cpu_mean_pct": 43.7,
+   "host_cpu_max_pct": 67.1,
+   "host_ram_free_min_mib": 10265.0,
+   "wsl_load1_max": 0.12,
+   "finished_games": 308,
+   "first_40_plies": {
+    "NEW": {
+     "mean_depth": 11.313,
+     "mean_seconds": 0.1455
+    },
+    "OLD": {
+     "mean_depth": 11.201,
+     "mean_seconds": 0.1456
+    }
+   }
+  },
+  "after": {
+   "host_samples": 33,
+   "host_cpu_mean_pct": 43.7,
+   "host_cpu_max_pct": 55.1,
+   "host_ram_free_min_mib": 8624.0,
+   "wsl_load1_max": 1.01,
+   "finished_games": 434,
+   "first_40_plies": {
+    "NEW": {
+     "mean_depth": 11.521,
+     "mean_seconds": 0.1455
+    },
+    "OLD": {
+     "mean_depth": 11.377,
+     "mean_seconds": 0.1456
+    }
+   }
+  }
+ }
+}

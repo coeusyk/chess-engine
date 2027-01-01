@@ -1,0 +1,44 @@
+{
+  "positions": 6315,
+  "baseline": "s512_base.nnue",
+  "baseline_kept": 6297,
+  "baseline_kpk": "435/435",
+  "candidates": {
+    "h512_s8_a": {
+      "kept": 6301,
+      "delta_vs_baseline": 4,
+      "discordant_baseline_only_b": 6,
+      "discordant_candidate_only_c": 10,
+      "won_b": 4,
+      "won_c": 6,
+      "draw_b": 2,
+      "draw_c": 4,
+      "mcnemar_onesided_p": 0.8949432373046875,
+      "kpk_kept": "435/435",
+      "kpk_lost": [],
+      "gates": {
+        "endgame_results_kept_pass": true,
+        "kpk_pass": true
+      },
+      "all_endgame_gates_pass": true
+    },
+    "h512_s1_a": {
+      "kept": 6296,
+      "delta_vs_baseline": -1,
+      "discordant_baseline_only_b": 11,
+      "discordant_candidate_only_c": 10,
+      "won_b": 8,
+      "won_c": 5,
+      "draw_b": 3,
+      "draw_c": 5,
+      "mcnemar_onesided_p": 0.5,
+      "kpk_kept": "435/435",
+      "kpk_lost": [],
+      "gates": {
+        "endgame_results_kept_pass": true,
+        "kpk_pass": true
+      },
+      "all_endgame_gates_pass": true
+    }
+  }
+}

@@ -1,0 +1,6 @@
+classical E: 11 changed moves, mean loss against the full budget move -0.7 cp, total -8 cp
+classical U: 25 changed moves, mean loss against the full budget move -1.1 cp, total -27 cp
+classical S: 13 changed moves, mean loss against the full budget move +4.8 cp, total +62 cp
+nnue E: 22 changed moves, mean loss against the full budget move +9.6 cp, total +211 cp
+nnue U: 46 changed moves, mean loss against the full budget move +7.1 cp, total +327 cp
+nnue S: 22 changed moves, mean loss against the full budget move +4.3 cp, total +95 cp

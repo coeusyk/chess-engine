@@ -1,0 +1,27 @@
+{
+  "name": "s_tm1",
+  "nnue": "../vex-nnue-work/direction-study/networks/s_tm1.nnue",
+  "simple_raw": {
+    "total": 40,
+    "mated": 21,
+    "seconds": 19.3,
+    "by_class": {
+      "KQK": {
+        "n": 10,
+        "mated": 9
+      },
+      "KRK": {
+        "n": 10,
+        "mated": 9
+      },
+      "KBBK": {
+        "n": 10,
+        "mated": 2
+      },
+      "KBNK": {
+        "n": 10,
+        "mated": 1
+      }
+    }
+  }
+}

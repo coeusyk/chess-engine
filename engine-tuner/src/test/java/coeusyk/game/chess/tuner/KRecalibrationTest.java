@@ -1,14 +1,12 @@
 package coeusyk.game.chess.tuner;
 
-import coeusyk.game.chess.core.models.Board;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
-
+import static coeusyk.game.chess.tuner.TunerTestPositions.mixedOutcomePositions;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -17,18 +15,6 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class KRecalibrationTest {
 
-    private static List<LabelledPosition> smallDataset() {
-        Board startpos = new Board();
-        Board whiteUp  = new Board("rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
-        Board blackUp  = new Board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR b KQkq - 0 1");
-        return List.of(
-                new LabelledPosition(TunerPosition.from(whiteUp),  1.0),
-                new LabelledPosition(TunerPosition.from(blackUp),  0.0),
-                new LabelledPosition(TunerPosition.from(startpos), 0.5),
-                new LabelledPosition(TunerPosition.from(startpos), 0.5)
-        );
-    }
-
     // -----------------------------------------------------------------------
     // Adam: recalibrateK=false does not break correctness
     // -----------------------------------------------------------------------
@@ -36,9 +22,9 @@ class KRecalibrationTest {
     @Test
     void adamWithRecalibrateKFalseReturnsValidParams() {
         double[] params = EvalParams.extractFromCurrentEval();
-        double k = KFinder.findK(smallDataset(), params);
+        double k = KFinder.findK(mixedOutcomePositions(), params);
 
-        double[] tuned = GradientDescent.tune(smallDataset(), params, k, 2, false);
+        double[] tuned = GradientDescent.tune(mixedOutcomePositions(), params, k, 2, false);
 
         assertEquals(params.length, tuned.length);
         for (int i = 0; i < tuned.length; i++) {
@@ -50,9 +36,9 @@ class KRecalibrationTest {
     @Test
     void adamWithRecalibrateKTrueReturnsValidParams() {
         double[] params = EvalParams.extractFromCurrentEval();
-        double k = KFinder.findK(smallDataset(), params);
+        double k = KFinder.findK(mixedOutcomePositions(), params);
 
-        double[] tuned = GradientDescent.tune(smallDataset(), params, k, 2, true);
+        double[] tuned = GradientDescent.tune(mixedOutcomePositions(), params, k, 2, true);
 
         assertEquals(params.length, tuned.length);
         for (int i = 0; i < tuned.length; i++) {
@@ -68,9 +54,9 @@ class KRecalibrationTest {
     @Test
     void cdWithRecalibrateKFalseReturnsValidParams() {
         double[] params = EvalParams.extractFromCurrentEval();
-        double k = KFinder.findK(smallDataset(), params);
+        double k = KFinder.findK(mixedOutcomePositions(), params);
 
-        double[] tuned = CoordinateDescent.tune(smallDataset(), params, k, 1, false);
+        double[] tuned = CoordinateDescent.tune(mixedOutcomePositions(), params, k, 1, false);
 
         assertEquals(params.length, tuned.length);
         for (int i = 0; i < tuned.length; i++) {

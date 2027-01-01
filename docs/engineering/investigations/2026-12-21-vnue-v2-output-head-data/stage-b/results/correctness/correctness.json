@@ -1,0 +1,16 @@
+{
+  "bench_nodes": {
+    "bench-s_screlu_ob8-1": 4477358,
+    "bench-s_screlu_ob8-2": 4477358,
+    "bench-s512_base": 4931216,
+    "bench-empyrean-1": 4511289,
+    "bench-empyrean-1-v2-ob8": 4511289,
+    "bench-classical": 4393349
+  },
+  "accumulators": {
+    "searches": 100,
+    "requested": 100,
+    "nodes": 5371084,
+    "desync_reports": 0
+  }
+}

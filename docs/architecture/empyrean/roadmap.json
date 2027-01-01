@@ -1,7 +1,7 @@
 {
-  "as_of": "2026-12-20",
-  "sub": "Completed research, the active milestone and future research that is not committed. Statuses as of 2026-12-20.",
-  "footer": "Classical remains the default evaluator. Empyrean I is an optional evaluator in Vex {{rel.tag}}, selected with EvalType=NNUE. The tactical gate and the peak-memory rule failed as registered and stay failed: the owner accepted the memory cost and the known tactical weaknesses ({{ap.m60}}, {{ap.src3}}) for optional use only, and did not approve the proposed replacement tactical thresholds. The Elo figures of the earlier matches are self-play against Classical and are not measurements against other engines. The V8 candidate was measured in three matches, one self-play and two against external engines, and those waive no failed gate. The default decision is deferred. Nothing in the third column has a date, an issue or an owner.",
+  "as_of": "2026-12-23",
+  "sub": "Completed research, the completed first-generation milestone, the concluded work of Phase 25 and future research that is not committed. Statuses as of 2026-12-23.",
+  "footer": "Classical remains the default evaluator. Empyrean I is an optional evaluator in Vex {{rel.tag}}, selected with EvalType=NNUE. The tactical gate and the peak-memory rule failed as registered and stay failed: the owner accepted the memory cost and the known tactical weaknesses ({{ap.m60}}, {{ap.src3}}) for optional use only, and did not approve the proposed replacement tactical thresholds. The Elo figures of the earlier matches are self-play against Classical and are not measurements against other engines. The V8 candidate was measured in three matches, one self-play and two against external engines, and those waive no failed gate. The decision for Empyrean I is final: optional, with Classical as the default. A later network needs its own decision. Nothing in the last column has a date, an issue or an owner.",
   "columns": [
     {
       "id": "completed",
@@ -49,21 +49,35 @@
           "detail": "The production pull request {{pr.prod}} was merged into develop as {{pr.prod_sha}}, with {{pr.harness}} (match harness evaluator check) and {{pr.dist}} (distribution) after it. The release jar {{rel.jar}} bundles Empyrean I. The weights are GPL-3.0 like Vex.",
           "status": "done",
           "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md", "docs/engineering/investigations/2026-12-20-empyrean-1-distribution-readiness.md"]
+        },
+        {
+          "text": "{{rm.545}} Throughput phase (2026-12-20)",
+          "head": "ONE CHANGE KEPT, FOUR REJECTED",
+          "detail": "The accumulator copy and update now run in one pass: {{fl.time}} percent less native time with Empyrean I on an identical search tree. It is on develop.",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-20-flux-phase2-slice2-candidates.md"]
+        },
+        {
+          "text": "{{rm.546}} Successor data research (2026-12-20)",
+          "head": "NULL RESULT, NO CANDIDATE",
+          "detail": "Training data enriched with mates, with captures and checks, or with endings improved some offline measures and lost others. No arm passed the offline gate. Empyrean I stays unchanged.",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-successor-slice2-slice3-result.md"]
+        },
+        {
+          "text": "Direction study (2026-12-20, verified 2026-12-21)",
+          "head": "OFFLINE RESULTS, NO MATCH",
+          "detail": "H=512, SCReLU and eight output buckets each lowered the offline error. The two networks that run in the engine play {{dv.h512}} (H=512) and {{dv.s0a}} (H=256, new seed) of 1,000 mating moves, Empyrean I {{dv.base}}. H=512 takes {{dv.width}} times as long on an identical tree in WSL. No playing strength was measured.",
+          "status": "measured",
+          "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-direction-study.md", "docs/engineering/investigations/2026-12-21-empyrean-direction-study-verification.md"]
         }
       ]
     },
     {
-      "id": "active",
-      "title": "Active: milestone {{q.milestone}}",
-      "sub": "Under the Synapse initiative ({{rm.405}}). Classical is the default. Empyrean I is optional.",
+      "id": "milestone",
+      "title": "Completed: {{q.milestone}}",
+      "sub": "First generation, closed 2026-12-21 with limitations. Empyrean I is optional. Classical is the default.",
       "items": [
-        {
-          "text": "{{rm.533}} Tactical and mate reliability (P1)",
-          "head": "GATE FAILED, WEAKNESS OPEN",
-          "detail": "The registered tactical gate failed and stays failed ({{rf.tac.C.names}} on candidate C, whose search V8 shares here). {{ap.m60}} and {{ap.src3}} are accepted as known practical weaknesses for optional use only. The proposed replacement thresholds were not approved. The issue is open and the weakness is not resolved.",
-          "status": "failed",
-          "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-1-adoption-policies.md", "docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md"]
-        },
         {
           "text": "{{rm.534}} Endgame conversion and exact KPK (P1)",
           "head": "CLOSED, MERGED, RELEASED",
@@ -73,8 +87,8 @@
         },
         {
           "text": "{{rm.535}} Bundled build, licensing and preservation (P2)",
-          "head": "MEMORY RULE FAILED, COST ACCEPTED",
-          "detail": "The step 4 peak memory rule failed and stays failed: +{{mem.v8}} MiB for V8 against a limit of {{mem.lim}} (C: +{{mem.c}} in the same session). The owner accepted the cost for optional use as a product trade-off. Distribution is done: {{rel.tag}} bundles the network, the weights are GPL-3.0, and a verified copy of the recovery folder is on a second drive of the same machine. An off-machine copy remains recommended. The issue is open.",
+          "head": "CLOSED, MEMORY RULE STAYS FAILED",
+          "detail": "The step 4 peak memory rule failed and stays failed: +{{mem.v8}} MiB for V8 against a limit of {{mem.lim}} (C: +{{mem.c}} in the same session). The owner accepted the cost for optional use as a product trade-off. Distribution is done: {{rel.tag}} bundles the network, the weights are GPL-3.0, and a verified copy of the recovery folder is on a second drive of the same machine. An off-machine copy remains recommended. The issue was closed on the release, with the failed rule recorded.",
           "status": "failed",
           "evidence": ["docs/engineering/investigations/2026-12-19-empyrean-1-v8-full-engine.md", "docs/engineering/investigations/2026-12-20-empyrean-1-distribution-readiness.md"]
         },
@@ -87,16 +101,59 @@
         },
         {
           "text": "{{rm.537}} The default-evaluator decision (P2)",
-          "head": "OPTION B CHOSEN, DEFAULT DEFERRED",
-          "detail": "The owner chose {{adopt.opt}} on 2026-12-20: an optional evaluator with Classical as the default. Whether Empyrean I ever becomes the default is deferred, and the issue is open.",
-          "status": "open",
-          "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md"]
+          "head": "DECIDED: EMPYREAN I STAYS OPTIONAL",
+          "detail": "The owner chose {{adopt.opt}} on 2026-12-20, an optional evaluator with Classical as the default, and made it final for Empyrean I on 2026-12-21. The gates for a default did not pass. A later network needs its own decision.",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-1-adoption-recommendation.md", "dev-entries/phase-25.md"]
+        }
+      ]
+    },
+    {
+      "id": "active",
+      "title": "Phase 25, concluded ({{rm.405}})",
+      "sub": "Closed on 2026-12-23 with accepted research networks and without a new default. Classical stays the default, Empyrean I optional.",
+      "items": [
+        {
+          "text": "{{rm.533}} Tactical and mate reliability (P1)",
+          "head": "DEFERRED, WEAKNESS NOT FIXED",
+          "detail": "The registered tactical gate failed and stays failed ({{rf.tac.C.names}} on candidate C, whose search V8 shares here). {{ap.m60}} and {{ap.src3}} are accepted as known practical weaknesses for optional use only. The proposed replacement thresholds were not approved. The research incumbent h512_s8_a fails the gate as well. The issue stays open and deferred.",
+          "status": "failed",
+          "evidence": ["docs/engineering/investigations/2026-12-20-empyrean-1-adoption-policies.md", "docs/engineering/investigations/2026-12-19-empyrean-1-reliability-fixes.md"]
         },
         {
-          "text": "{{rm.545}} Throughput, and {{rm.546}} successor data research",
-          "head": "PLANNED, NOT STARTED",
-          "detail": "Next work. Neither issue has started and neither has a result.",
-          "status": "open"
+          "text": "{{rm.562}} Qualification of the H=512 and reseeded H=256 networks (P1)",
+          "head": "COMPLETED: s512_base ACCEPTED",
+          "detail": "Both candidates passed all Task 3 and 4 disqualifier gates (native pad512 width cost 1.0999x). At 5+0.05, 1 thread, Hash 16, s512_base beat Empyrean I 137-53-98 in 288 games (draw rate 0.3403, LLR 3.691 recorded and corrected, 201/201 adjudications confirmed, evaluator check PASS, pair variance ratio 1.0854). s512_base was the research incumbent until 2026-12-23. It is not released or production-qualified. s0a was not played under stopping condition 9 (not rejected).",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-21-empyrean-candidate-qualification.md", "docs/engineering/investigations/2026-12-21-empyrean-candidate-qualification-data/task6-s512/match-summary.json"]
+        },
+        {
+          "text": "{{rm.563}} VNUE v2 output head at H=256 (P2)",
+          "head": "STAGE B DONE: REJECTED AGAINST s512_base",
+          "detail": "Stage A selected screlu_ob8 offline. Stage B added version 2 of the network format to the engine and passed every gate before the match. At 5+0.05, 1 thread, Hash 16, s_screlu_ob8 scored {{sb.wld}} (wins, losses, draws) against s512_base in {{sb.games}} games, and the test rejected a gain of 10 Elo (LLR {{sb.llr}} recorded, {{sb.llr_c}} corrected). The networks differ in width and head at once, so this match says nothing about the head at equal width.",
+          "status": "measured",
+          "evidence": ["docs/engineering/investigations/2026-12-21-vnue-v2-output-head.md", "docs/engineering/investigations/2026-12-21-vnue-v2-stage-b.md", "docs/engineering/investigations/2026-12-21-vnue-v2-output-head-data/stage-b/results/match/match-summary.json"]
+        },
+        {
+          "text": "{{rm.575}} Output heads at H=512",
+          "head": "DONE: h512_s8_a ACCEPTED, RESEARCH INCUMBENT",
+          "detail": "The head of {{rm.563}} at the width of s512_base. The offline rule nominated two networks, and both passed every engine check. At 5+0.05, 1 thread, Hash 16, h512_s8_a scored {{h5.wld}} (wins, losses, draws) against s512_base in {{h5.games}} games and was accepted (LLR {{h5.llr}} recorded, {{h5.llr_c}} corrected). The second network was not played and not rejected. Not released and not production-qualified. Version 2 of the network format, which it needs, is in the engine.",
+          "status": "done",
+          "evidence": ["docs/engineering/investigations/2026-12-22-h512-output-heads.md", "docs/engineering/investigations/2026-12-22-h512-output-heads-data/results/match-1/recomputed.json", "docs/engineering/investigations/2026-12-22-h512-output-heads-data/results/match-1/adjudication.json"]
+        },
+        {
+          "text": "Production qualification of h512_s8_a",
+          "head": "STOPPED: FAILED IN STAGE 1",
+          "detail": "It failed for optional use and for a default: two short mates that Classical finds stay missed, and it keeps fewer won endgames than Classical. Speed and memory against Classical were not measured. It stays a research network.",
+          "status": "failed",
+          "evidence": ["docs/engineering/investigations/2026-12-23-h512-s8a-production-qualification.md"]
+        },
+        {
+          "text": "Classical scoring for all endings with four men",
+          "head": "MEASURED AND DROPPED",
+          "detail": "Of 150 difficult won endings Classical won {{fm.c}}, h512_s8_a {{fm.h}} and Empyrean I {{fm.e}}. Two registered limits were missed, 135 wins and a lead of 15. All three evaluators are weak in queen against rook.",
+          "status": "failed",
+          "evidence": ["docs/superpowers/plans/2026-12-23-four-man-endings.md", "docs/engineering/investigations/2026-12-23-nnue-engine-responsibilities-data/four-men/run/verdict.json"]
         }
       ]
     },

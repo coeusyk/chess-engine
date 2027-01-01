@@ -34,11 +34,38 @@ import java.util.Arrays;
  * i16[2 * hiddenWidth]                                          outputWeights (perspective-major: "us" then "them")
  * i32                                                            outputBias
  * </pre>
+ *
+ * <p>Format version 2 (same endianness and string encoding) adds the output head: an activation and a number of
+ * material-count output buckets. Two fields follow {@code outputScale}, and the output layer is stored per bucket:
+ * <pre>
+ * i32    formatVersion = 2
+ * ...    as version 1 up to and including outputScale
+ * i32    activation            (0 clipped ReLU, 1 squared clipped ReLU)
+ * i32    outputBuckets         (1 or 8)
+ * utf    networkUuid, utf trainerCommit, i64 createdAtEpochSeconds
+ * i16[FEATURES_PER_PERSPECTIVE * hiddenWidth]                   ftWeights
+ * i16[hiddenWidth]                                              ftBiases
+ * i16[outputBuckets * 2 * hiddenWidth]                          outputWeights, bucket by bucket, each bucket
+ *                                                               "us" half first, then "them"
+ * i32[outputBuckets]                                            outputBias, one per bucket
+ * </pre>
+ * A version 2 file must have {@code quantVersion} 1, {@code qa} 255, {@code qb} 64, {@code hiddenWidth} 1 to 4,096 and
+ * {@code outputScale} 1 to 10,000. Those limits keep every intermediate of the output formula inside {@code long}.
+ * A version 1 file is read as clipped ReLU with one bucket, with the same checks as before, and its scores are
+ * unchanged. The bucket is {@code (pieces - 2) / 4}, kings counted, limited to the last bucket (see
+ * {@link #outputBucket}). The trainer's exporter still writes version 1 only.
  */
 public final class NnueNetwork {
 
+    /** The activation applied to each accumulator element before the output weights. */
+    public enum Activation { CRELU, SCRELU }
+
     private static final byte[] MAGIC = {'V', 'N', 'U', 'E'};
     private static final int FORMAT_VERSION = 1;
+    private static final int FORMAT_VERSION_2 = 2;
+    private static final int V2_QA = 255;
+    private static final int V2_QB = 64;
+    private static final int V2_MAX_OUTPUT_SCALE = 10_000;
     // This build implements exactly one network topology and one feature set
     // (plain 768 dual-perspective, see FeatureExtractor). No forward-compat
     // logic — a file declaring any other id is rejected outright, not
@@ -58,7 +85,10 @@ public final class NnueNetwork {
     private final short[] ftWeights;
     private final short[] ftBiases;
     private final short[] outputWeights;
-    private final int outputBias;
+    private final int[] outputBiases;
+    private final Activation activation;
+    private final int outputBuckets;
+    private final int formatVersion;
     private final int qa;
     private final int qb;
     private final int outputScale;
@@ -66,9 +96,35 @@ public final class NnueNetwork {
     private final String trainerCommit;
     private final long createdAtEpochSeconds;
 
+    /** A format version 1 network: clipped ReLU, one output bucket. */
     public NnueNetwork(int hiddenWidth, short[] ftWeights, short[] ftBiases, short[] outputWeights,
                         int outputBias, int qa, int qb, int outputScale,
                         String networkUuid, String trainerCommit, long createdAtEpochSeconds) {
+        this(1, hiddenWidth, ftWeights, ftBiases, outputWeights, Activation.CRELU, 1, new int[] {outputBias},
+                qa, qb, outputScale, networkUuid, trainerCommit, createdAtEpochSeconds);
+    }
+
+    /**
+     * A format version 2 network. {@code outputWeights} holds {@code outputBuckets} blocks of {@code 2 * hiddenWidth},
+     * bucket by bucket, the mover's half first; {@code outputBiases} has one entry per bucket.
+     */
+    public NnueNetwork(int hiddenWidth, short[] ftWeights, short[] ftBiases, short[] outputWeights,
+                        Activation activation, int outputBuckets, int[] outputBiases, int qa, int qb, int outputScale,
+                        String networkUuid, String trainerCommit, long createdAtEpochSeconds) {
+        this(FORMAT_VERSION_2, hiddenWidth, ftWeights, ftBiases, outputWeights, activation, outputBuckets,
+                outputBiases, qa, qb, outputScale, networkUuid, trainerCommit, createdAtEpochSeconds);
+    }
+
+    private NnueNetwork(int formatVersion, int hiddenWidth, short[] ftWeights, short[] ftBiases,
+                        short[] outputWeights, Activation activation, int outputBuckets, int[] outputBiases,
+                        int qa, int qb, int outputScale,
+                        String networkUuid, String trainerCommit, long createdAtEpochSeconds) {
+        if (outputBuckets < 1) {
+            throw new IllegalArgumentException("outputBuckets " + outputBuckets + " < 1");
+        }
+        if (outputBiases.length != outputBuckets) {
+            throw new IllegalArgumentException("outputBiases length " + outputBiases.length + " != " + outputBuckets);
+        }
         int expectedFtWeights = FeatureExtractor.FEATURES_PER_PERSPECTIVE * hiddenWidth;
         if (ftWeights.length != expectedFtWeights) {
             throw new IllegalArgumentException(
@@ -77,15 +133,18 @@ public final class NnueNetwork {
         if (ftBiases.length != hiddenWidth) {
             throw new IllegalArgumentException("ftBiases length " + ftBiases.length + " != " + hiddenWidth);
         }
-        if (outputWeights.length != 2 * hiddenWidth) {
-            throw new IllegalArgumentException(
-                    "outputWeights length " + outputWeights.length + " != " + 2 * hiddenWidth);
+        if (outputWeights.length != (long) outputBuckets * 2 * hiddenWidth) {
+            throw new IllegalArgumentException("outputWeights length " + outputWeights.length + " != "
+                    + (long) outputBuckets * 2 * hiddenWidth);
         }
         this.hiddenWidth = hiddenWidth;
         this.ftWeights = ftWeights;
         this.ftBiases = ftBiases;
         this.outputWeights = outputWeights;
-        this.outputBias = outputBias;
+        this.outputBiases = outputBiases;
+        this.activation = activation;
+        this.outputBuckets = outputBuckets;
+        this.formatVersion = formatVersion;
         this.qa = qa;
         this.qb = qb;
         this.outputScale = outputScale;
@@ -127,10 +186,11 @@ public final class NnueNetwork {
             throw new IOException("not a .nnue file (bad magic bytes)");
         }
         int formatVersion = in.readInt();
-        if (formatVersion != FORMAT_VERSION) {
+        if (formatVersion != FORMAT_VERSION && formatVersion != FORMAT_VERSION_2) {
             throw new IOException("unsupported .nnue format version " + formatVersion
-                    + " (expected " + FORMAT_VERSION + ")");
+                    + " (this build reads versions " + FORMAT_VERSION + " and " + FORMAT_VERSION_2 + ")");
         }
+        boolean v2 = formatVersion == FORMAT_VERSION_2;
         int architectureId = in.readInt();
         if (architectureId != SUPPORTED_ARCHITECTURE_ID) {
             throw new IOException("unsupported architectureId " + architectureId
@@ -145,16 +205,42 @@ public final class NnueNetwork {
         if (hiddenWidth <= 0 || hiddenWidth > MAX_HIDDEN_WIDTH) {
             throw new IOException("hiddenWidth " + hiddenWidth + " out of range (1.." + MAX_HIDDEN_WIDTH + ")");
         }
-        in.readInt(); // quantVersion — reserved for a future quantization scheme change
+        int quantVersion = in.readInt(); // version 1 ignores it (reserved); version 2 requires 1
+        if (v2 && quantVersion != 1) {
+            throw new IOException("quantVersion " + quantVersion + " is not supported in format version 2 (only 1)");
+        }
         int qa = in.readInt();
         if (qa <= 0 || qa > MAX_QA) {
             throw new IOException("qa " + qa + " out of range (1.." + MAX_QA + ")");
+        }
+        if (v2 && qa != V2_QA) {
+            throw new IOException("qa " + qa + " is not supported in format version 2 (only " + V2_QA + ")");
         }
         int qb = in.readInt();
         if (qb <= 0) {
             throw new IOException("qb " + qb + " out of range (must be positive)");
         }
+        if (v2 && qb != V2_QB) {
+            throw new IOException("qb " + qb + " is not supported in format version 2 (only " + V2_QB + ")");
+        }
         int outputScale = in.readInt();
+        Activation activation = Activation.CRELU;
+        int outputBuckets = 1;
+        if (v2) {
+            if (outputScale < 1 || outputScale > V2_MAX_OUTPUT_SCALE) {
+                throw new IOException("outputScale " + outputScale + " out of range in format version 2 (1.."
+                        + V2_MAX_OUTPUT_SCALE + ")");
+            }
+            int activationCode = in.readInt();
+            if (activationCode != 0 && activationCode != 1) {
+                throw new IOException("unknown activation " + activationCode + " (0 is clipped ReLU, 1 is squared)");
+            }
+            activation = activationCode == 0 ? Activation.CRELU : Activation.SCRELU;
+            outputBuckets = in.readInt();
+            if (outputBuckets != 1 && outputBuckets != 8) {
+                throw new IOException("outputBuckets " + outputBuckets + " is not supported (1 or 8)");
+            }
+        }
         String networkUuid = in.readUTF();
         String trainerCommit = in.readUTF();
         long createdAtEpochSeconds = in.readLong();
@@ -162,8 +248,8 @@ public final class NnueNetwork {
         if (knownTotalBytes != null) {
             long expectedBodyBytes = 2L * FeatureExtractor.FEATURES_PER_PERSPECTIVE * hiddenWidth // ftWeights
                     + 2L * hiddenWidth                                                              // ftBiases
-                    + 2L * 2 * hiddenWidth                                                          // outputWeights
-                    + 4L;                                                                            // outputBias
+                    + 2L * outputBuckets * 2 * hiddenWidth                                          // outputWeights
+                    + 4L * outputBuckets;                                                           // outputBias
             long expectedTotal = counting.bytesRead() + expectedBodyBytes;
             if (knownTotalBytes != expectedTotal) {
                 throw new IOException("file size " + knownTotalBytes + " does not match expected size "
@@ -173,13 +259,17 @@ public final class NnueNetwork {
 
         short[] ftWeights = readShorts(in, FeatureExtractor.FEATURES_PER_PERSPECTIVE * hiddenWidth);
         short[] ftBiases = readShorts(in, hiddenWidth);
-        short[] outputWeights = readShorts(in, 2 * hiddenWidth);
-        int outputBias = in.readInt();
+        short[] outputWeights = readShorts(in, outputBuckets * 2 * hiddenWidth);
+        int[] outputBiases = new int[outputBuckets];
+        for (int b = 0; b < outputBuckets; b++) {
+            outputBiases[b] = in.readInt();
+        }
 
         validateAccumulatorBounds(hiddenWidth, ftWeights, ftBiases);
 
-        return new NnueNetwork(hiddenWidth, ftWeights, ftBiases, outputWeights, outputBias,
-                qa, qb, outputScale, networkUuid, trainerCommit, createdAtEpochSeconds);
+        return new NnueNetwork(formatVersion, hiddenWidth, ftWeights, ftBiases, outputWeights, activation,
+                outputBuckets, outputBiases, qa, qb, outputScale, networkUuid, trainerCommit,
+                createdAtEpochSeconds);
     }
 
     /**
@@ -279,13 +369,42 @@ public final class NnueNetwork {
         return ftBiases;
     }
 
-    /** Perspective-major: {@code [0, hiddenWidth)} for "us", {@code [hiddenWidth, 2*hiddenWidth)} for "them". */
+    /**
+     * Bucket by bucket, each bucket {@code 2 * hiddenWidth} long: {@code [0, hiddenWidth)} for "us" (the mover),
+     * {@code [hiddenWidth, 2*hiddenWidth)} for "them", offset by {@code bucket * 2 * hiddenWidth}.
+     */
     short[] outputWeights() {
         return outputWeights;
     }
 
+    /** The bias of a one-bucket network (bucket 0). */
     int outputBias() {
-        return outputBias;
+        return outputBiases[0];
+    }
+
+    int outputBias(int bucket) {
+        return outputBiases[bucket];
+    }
+
+    public Activation activation() {
+        return activation;
+    }
+
+    public int outputBuckets() {
+        return outputBuckets;
+    }
+
+    /** The format version this network follows: 1 (clipped ReLU, one bucket, unbounded score) or 2. */
+    int formatVersion() {
+        return formatVersion;
+    }
+
+    /**
+     * The material-count output bucket: {@code (pieces - 2) / 4}, kings counted, limited to {@code [0, buckets - 1]}.
+     * A FEN set through UCI can hold more than 32 pieces, so the result is capped rather than trusted.
+     */
+    static int outputBucket(int pieces, int buckets) {
+        return Math.max(0, Math.min((pieces - 2) / 4, buckets - 1));
     }
 
     int qa() {

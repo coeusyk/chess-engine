@@ -6,7 +6,7 @@
 
     <groupId>coeusyk.spring</groupId>
     <artifactId>chess-engine</artifactId>
-    <version>0.9.0</version>
+    <version>0.10.0</version>
     <packaging>pom</packaging>
 
     <name>chess-engine</name>
@@ -36,22 +36,23 @@
                  digest-auth bypass, HTTP/2 header validation, FORM-auth authorization, security-constraint
                  bypass, digest-auth unknown-user authentication). Dependabot's advisory data cites the fix
                  version as 10.1.58, but that release was never published to Maven Central; 10.1.59 is the
-                 next available 10.1.x release and carries the same fix forward. Must appear before
+                 next available 10.1.x release and carries the same fix forward. Then to 10.1.62 for
+                 CVE-2026-118028 (RewriteValve, affects 10.1.20 to 10.1.61). Must appear before
                  spring-boot-dependencies BOM import so it takes precedence. -->
             <dependency>
                 <groupId>org.apache.tomcat.embed</groupId>
                 <artifactId>tomcat-embed-core</artifactId>
-                <version>10.1.59</version>
+                <version>10.1.62</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.tomcat.embed</groupId>
                 <artifactId>tomcat-embed-el</artifactId>
-                <version>10.1.59</version>
+                <version>10.1.62</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.tomcat.embed</groupId>
                 <artifactId>tomcat-embed-websocket</artifactId>
-                <version>10.1.59</version>
+                <version>10.1.62</version>
             </dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>

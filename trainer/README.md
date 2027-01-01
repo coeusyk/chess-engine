@@ -60,6 +60,10 @@ The [screening export command](scripts/export_screening_net.py) handles existing
 
 Trainer CI exercises the data contracts, training and export, and cross-language feature and inference parity on shared fixtures. The [reproducibility test](tests/cli/test_reproducibility_check.py) runs the tiny fixture twice and compares the quantized network and controlled export bytes. Independent exports receive fresh UUIDs and timestamps.
 
+## Runners of finished experiments
+
+The runners `phase1_*` to `phase5_*`, `phase_e15_*` and `dr_m1_*` in `scripts/` were removed on 2026-12-30. A research record that says `python -m scripts.<name>` needs a checkout that still has them: `git worktree add <folder> c6a06c81`, the last commit of develop with all of them. They start at once and write into `outputs/`, so an existing `outputs/` folder should not be reused.
+
 ## Further reading
 
 - [Trainer architecture and format contracts](../docs/architecture/NNUE_TRAINER_ARCHITECTURE.md)

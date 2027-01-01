@@ -1,0 +1,8 @@
+network: passed by the study's score rule, moves that keep the result (of 6)
+c1 3 6, c1b 3 6, e1 3 6, ft_cap22 3 5, ft_cap5 3 6, ft_tm1 3 6, ft_tm11_soft 3 6, s0a 3 5, s0b 3 5, s512_base 3 6, s512_cap5 3 6, s_bce 3 5, s_cap5 3 4, s_tm1 3 6, te 3 6, tm 3 6, tu 3 6
+8/8/5k2/8/8/4KP2/8/8 w - - 0 1  tablebase win for the side to move, result kept 16 of 17, scores 199 to 661 cp
+8/8/5k2/8/2P5/4K3/8/8 w - - 0 1  tablebase win for the side to move, result kept 17 of 17, scores 217 to 821 cp
+8/8/2k5/8/8/2K1P3/8/8 w - - 0 1  tablebase win for the side to move, result kept 16 of 17, scores 197 to 664 cp
+8/2p1k3/8/8/8/4K3/8/8 w - - 0 1  tablebase draw for the side to move, result kept 17 of 17, scores -506 to -192 cp
+8/8/8/8/8/6k1/P2K4/8 b - - 0 1  tablebase draw for the side to move, result kept 17 of 17, scores -433 to -129 cp
+8/6k1/8/8/8/2P3K1/8/8 b - - 0 1  tablebase draw for the side to move, result kept 13 of 17, scores -493 to -136 cp

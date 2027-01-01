@@ -1,0 +1,27 @@
+{
+  "name": "s_bce",
+  "nnue": "../vex-nnue-work/direction-study/networks/s_bce.nnue",
+  "simple_raw": {
+    "total": 40,
+    "mated": 18,
+    "seconds": 21.0,
+    "by_class": {
+      "KQK": {
+        "n": 10,
+        "mated": 8
+      },
+      "KRK": {
+        "n": 10,
+        "mated": 7
+      },
+      "KBBK": {
+        "n": 10,
+        "mated": 2
+      },
+      "KBNK": {
+        "n": 10,
+        "mated": 1
+      }
+    }
+  }
+}

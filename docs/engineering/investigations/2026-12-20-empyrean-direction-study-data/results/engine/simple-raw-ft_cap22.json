@@ -1,0 +1,27 @@
+{
+  "name": "ft_cap22",
+  "nnue": "../vex-nnue-work/direction-study/networks/ft_cap22.nnue",
+  "simple_raw": {
+    "total": 40,
+    "mated": 17,
+    "seconds": 18.5,
+    "by_class": {
+      "KQK": {
+        "n": 10,
+        "mated": 7
+      },
+      "KRK": {
+        "n": 10,
+        "mated": 8
+      },
+      "KBBK": {
+        "n": 10,
+        "mated": 1
+      },
+      "KBNK": {
+        "n": 10,
+        "mated": 1
+      }
+    }
+  }
+}

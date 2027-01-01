@@ -253,6 +253,108 @@ class UciSearchLifecycleTest {
         assertEquals(1, harness.bestmoveCount());
     }
 
+    /** A time of zero or less is the shortest possible search, not an end of the process. */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "go movetime 0",
+            "go movetime -5",
+            "go wtime 0 btime 0",
+            "go wtime 100 btime 100 movestogo 0"})
+    void aZeroOrNegativeTimeIsAnsweredAndTheEngineKeepsRunning(String go) throws Exception {
+        harness = UciHarness.start();
+        harness.send("position startpos");
+        harness.send(go);
+        assertTrue(isLegalFrom(START, harness.awaitLine(l -> l.startsWith("bestmove "), LONG)), go);
+        harness.barrier();
+        assertEquals(1, harness.bestmoveCount());
+
+        harness.send("go depth 2");
+        assertTrue(isLegalFrom(START, harness.awaitLine(l -> l.startsWith("bestmove "), LONG)));
+        harness.barrier();
+        assertEquals(2, harness.bestmoveCount());
+    }
+
+    /**
+     * Issue #594: a position command with a malformed or illegal FEN is refused with an info string. The process keeps
+     * running and keeps the previous position, and a later valid position is taken.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "nonsense w - - 0 1",                                                  // ranks
+            "rnbqkbnr/pppppppp/9/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",           // rank width
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNX w KQkq - 0 1",           // piece letter
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR x KQkq - 0 1",           // side to move
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w XY - 0 1",             // castling rights
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq e9 0 1",          // en passant square
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - x 1",           // counter not a number
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 99999999999", // counter out of range
+            "8/8 w - -",                                                           // fewer than six fields
+            "8/8/8/8/8/8/8/4K3 w - - 0 1",                                         // no black king
+            "4k3/8/8/3pP3/8/8/8/8 w - d6 0 1",                                    // no white king, en passant square
+            "3kk3/8/8/8/8/8/8/4K3 w - - 0 1",                                      // two black kings
+            "P3k3/8/8/8/8/8/8/4K3 w - - 0 1",                                      // pawn on the last rank
+            "4k3/8/8/8/8/8/8/4RK2 w - - 0 1",                                      // side not to move in check
+            "8/8/8/8/8/8/4k3/4K3 w - - 0 1"})                                      // adjacent kings
+    void aRefusedFenKeepsThePreviousPositionAndTheEngineRunning(String fen) throws Exception {
+        harness = UciHarness.start();
+        harness.send("position startpos moves e2e4");
+        harness.send("position fen " + fen);
+        harness.barrier();
+        assertEquals(1, refusalCount(), "no info string for the refused position");
+
+        harness.send("go depth 1");
+        String kept = harness.awaitLine(l -> l.startsWith("bestmove "), LONG);
+        assertTrue(isLegalFrom(AFTER_E4, kept), "the previous position was not kept: " + kept);
+
+        harness.send("position fen " + MATE_IN_ONE);
+        harness.send("go depth 2");
+        String next = harness.awaitLine(l -> l.startsWith("bestmove "), LONG);
+        assertTrue(isLegalFrom(MATE_IN_ONE, next), "the valid position was not taken: " + next);
+    }
+
+    /** The moves that follow a refused FEN belong to it, so none of them is applied to the previous position. */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "nonsense w - - 0 1 moves e2e4",
+            "4k3/8/8/8/8/8/8/4RK2 w - - 0 1 moves e1e8 a7a6", // the first move takes the king
+            // An en passant square off its rank leaves a pawn on the last rank after these moves.
+            "8/pP6/8/8/8/8/k7/4K3 w - a8 0 1 moves b7a8 a2a3 e1e2",
+            "4k3/K7/8/8/8/8/Pp6/8 b - a1 0 1 moves b2a1 a7a6 e8e7",
+            // An en passant square holding the mover's own king offers a capture of that king.
+            "k7/8/3K4/3pP3/8/8/8/8 w - d6 0 1 moves d6c6"})
+    void movesAfterARefusedFenAreNotApplied(String fen) throws Exception {
+        harness = UciHarness.start();
+        harness.send("position startpos");
+        harness.send("position fen " + fen);
+        harness.barrier();
+        assertEquals(1, refusalCount(), "no info string for the refused position");
+
+        harness.send("go depth 1");
+        String kept = harness.awaitLine(l -> l.startsWith("bestmove "), LONG);
+        assertTrue(isLegalFrom(START, kept), "a move was applied to the previous position: " + kept);
+    }
+
+    private long refusalCount() {
+        return harness.history().stream().filter(l -> l.startsWith("info string position refused: ")).count();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ponderhit", "stop"})
+    void aPonderSearchWithZeroMovetimeIsHeldUntilReleased(String release) throws Exception {
+        harness = UciHarness.start();
+        harness.send("position startpos");
+        harness.send("go ponder movetime 0");
+        harness.barrier();
+        assertEquals(0, harness.bestmoveCount(), "a ponder search answered before " + release);
+
+        harness.send(release);
+        assertTrue(isLegalFrom(START, harness.awaitLine(l -> l.startsWith("bestmove "), LONG)));
+        harness.send("go depth 2");
+        assertTrue(isLegalFrom(START, harness.awaitLine(l -> l.startsWith("bestmove "), LONG)));
+        harness.barrier();
+        assertEquals(2, harness.bestmoveCount());
+    }
+
     /**
      * Waits until the worker reports it has finished searching and is holding its bestmove. Only then is "no bestmove
      * yet" a statement about a worker that is blocked, and not about one that has not got there. The isready round

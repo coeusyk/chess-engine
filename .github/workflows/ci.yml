@@ -62,12 +62,14 @@ jobs:
         # ubuntu-latest ships pwsh, so the pwsh-gated comparison test runs here too.
         # REQUIRE_PWSH makes a missing pwsh a failure for test_sprt_linux's differential test
         # (the Linux launcher against the real sprt.ps1 -PrepareOnly) instead of a silent skip.
-        # REQUIRE_RELEASE_CARD does the same for the release card tests, which need the font libraries.
+        # REQUIRE_RELEASE_CARD does the same for the release card tests, which need the font libraries, and
+        # REQUIRE_PYTHON_CHESS for the tests of the mate checks (tools/mate_moves.py) that need no engine.
         env:
           REQUIRE_PWSH: "1"
           REQUIRE_RELEASE_CARD: "1"
+          REQUIRE_PYTHON_CHESS: "1"
         run: |
-          python3 -m pip install --target "$RUNNER_TEMP/workflow-checks" PyYAML==6.0.2 fonttools==4.69.1 uharfbuzz==0.57.0
+          python3 -m pip install --target "$RUNNER_TEMP/workflow-checks" PyYAML==6.0.2 fonttools==4.69.1 uharfbuzz==0.57.0 chess==1.11.2
           PYTHONPATH="$RUNNER_TEMP/workflow-checks" python3 -m unittest discover -s tools/tests -v
 
       - name: Set up JDK 21
@@ -82,11 +84,15 @@ jobs:
         if: steps.scope.outputs.backend == 'true'
         run: mvn -B clean test
 
+      # Also the controls of the mate prover (tools/MateProver.java), which run on the jar's move generator. The tooling
+      # step above comes before the JDK and the jar, so there they are skipped.
       - name: Package engine-uci JAR and run Java-to-Python PGN integration test (#181)
         if: steps.scope.outputs.backend == 'true'
         run: |
           mvn -B -pl engine-core,engine-uci -am package -DskipTests
           REQUIRE_JAVA_INTEGRATION=1 python3 -m unittest tools/tests/test_pgn_pipeline_integration.py -v
+          REQUIRE_JAVA_INTEGRATION=1 REQUIRE_PYTHON_CHESS=1 PYTHONPATH="$RUNNER_TEMP/workflow-checks" \
+            python3 -m unittest tools/tests/test_mate_moves.py -v
 
       # The plain jar's licence files and the two ways a bundled build must refuse: no network file, and a file that is
       # not Empyrean I. The bundled jar itself is built and checked by the last step.
@@ -98,7 +104,7 @@ jobs:
           fail() { echo "$*" >&2; exit 1; }
           JAR="$(find engine-uci/target -maxdepth 1 -name 'engine-uci-*.jar')"
           ENTRIES="$(unzip -Z1 "$JAR")"
-          for ENTRY in META-INF/LICENSE META-INF/NOTICE META-INF/licenses/SLF4J-MIT.txt; do
+          for ENTRY in META-INF/LICENSE META-INF/NOTICE META-INF/licenses/SLF4J-MIT.txt META-INF/licenses/Fathom-MIT.txt; do
             grep -Fxq "$ENTRY" <<< "$ENTRIES" || fail "$JAR has no $ENTRY"
           done
           if grep -q '^nnue/' <<< "$ENTRIES"; then fail "the plain jar $JAR carries nnue/ entries"; fi
@@ -184,3 +190,43 @@ jobs:
           grep -Fxq "info string NNUE network sha256 $SHA (bundled)" <<< "$NNUE" || fail "EvalType=NNUE did not load $SHA"
           grep -Fxq 'readyok' <<< "$NNUE" || fail "no readyok with EvalType=NNUE"
           grep -q '^bestmove ' <<< "$NNUE" || fail "no bestmove with EvalType=NNUE"
+
+  # The only job on Windows, where most matches run. It keeps what the removed nightly match covered there: the jar builds,
+  # starts on a Windows JVM with the vector module, answers UCI and moves under a clock.
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build the jar
+        shell: bash
+        run: mvn -B clean package -pl engine-uci -am -DskipTests
+
+      - name: Play two moves under a clock
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAR="$(find engine-uci/target -maxdepth 1 -name 'engine-uci-*.jar')"
+          go() { printf '%s\n' "position startpos moves $1" 'go wtime 5000 btime 5000 winc 50 binc 50'; sleep 4; }
+          OUT="$({ printf '%s\n' uci isready; go 'e2e4 e7e5'; go 'e2e4 e7e5 g1f3 b8c6'; echo quit; } |
+            timeout 60s java --add-modules jdk.incubator.vector -jar "$JAR" 2>&1 | tr -d '\r')"
+          echo "$OUT"
+          grep -Fxq uciok <<< "$OUT"
+          grep -Fxq readyok <<< "$OUT"
+          [[ "$(grep -cE '^bestmove [a-h][1-8][a-h][1-8]' <<< "$OUT")" == 2 ]]
+          if grep -q 'Exception' <<< "$OUT"; then exit 1; fi

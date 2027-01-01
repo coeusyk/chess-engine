@@ -1,0 +1,3 @@
+s18:75	train_canon=1	train_exact=0	hold_canon=0	hold_exact=0
+s18:98	train_canon=1	train_exact=0	hold_canon=0	hold_exact=0
+checked=100 train_canon=2 train_exact=0 hold_canon=0 hold_exact=0

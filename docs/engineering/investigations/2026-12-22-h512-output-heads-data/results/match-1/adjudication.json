@@ -1,0 +1,84 @@
+{
+ "games": 1951,
+ "adjudicated": 1265,
+ "alpha": 0.025,
+ "bound": 3.664,
+ "bound_for_corrected": 2.944,
+ "wld_recorded": [
+  637,
+  532,
+  782
+ ],
+ "wld_corrected": [
+  635,
+  530,
+  786
+ ],
+ "llr_recorded": 3.703,
+ "llr_corrected": 3.716,
+ "by_winner_method_class": {
+  "NEW Stockfish confirmed": 606,
+  "NEW Stockfish wrong": 2,
+  "NEW tablebase confirmed": 24,
+  "OLD Stockfish confirmed": 495,
+  "OLD Stockfish uncertain": 1,
+  "OLD tablebase confirmed": 24,
+  "OLD tablebase wrong": 2,
+  "draw Stockfish confirmed": 55,
+  "draw tablebase confirmed": 56
+ },
+ "verdict": "accepted",
+ "not_confirmed": [
+  {
+   "game": 6,
+   "new_white": false,
+   "result": -1,
+   "fen": "3R4/3P4/2K3p1/p3q3/8/8/6k1/8 b - - 5 71",
+   "men": 7,
+   "cp": 0,
+   "nodes": 20000000,
+   "class": "wrong",
+   "corrected": 0
+  },
+  {
+   "game": 513,
+   "new_white": true,
+   "result": -1,
+   "fen": "8/8/3b4/8/6kp/8/6K1/8 b - - 5 72",
+   "men": 4,
+   "corrected": 0,
+   "class": "wrong"
+  },
+  {
+   "game": 1096,
+   "new_white": false,
+   "result": 1,
+   "fen": "k7/8/8/pK6/P7/6B1/8/8 w - - 13 175",
+   "men": 5,
+   "corrected": 0,
+   "class": "wrong"
+  },
+  {
+   "game": 1447,
+   "new_white": true,
+   "result": 1,
+   "fen": "2R5/6k1/8/4b3/5p2/5Pp1/4P3/7K w - - 0 56",
+   "men": 8,
+   "cp": 2,
+   "nodes": 20000000,
+   "class": "wrong",
+   "corrected": 0
+  },
+  {
+   "game": 1811,
+   "new_white": true,
+   "result": -1,
+   "fen": "8/8/3k3p/1p5P/1P5R/1q4P1/4KP2/8 b - - 44 65",
+   "men": 10,
+   "cp": -52,
+   "nodes": 20000000,
+   "class": "uncertain",
+   "corrected": -1
+  }
+ ]
+}

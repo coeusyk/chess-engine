@@ -1,0 +1,34 @@
+{
+ "mirror-4-of-ChestUCI_23102018.epd-L8": {
+  "move": "d2e4",
+  "network_score": [
+   "cp",
+   1648
+  ],
+  "stockfish_after": {
+   "after": "4R3/8/8/1K3p2/4Np2/2B5/2B1Pp1R/4k1b1 b - - 1 1",
+   "score": [
+    "mate",
+    -3
+   ],
+   "depth": 245
+  },
+  "severe": false
+ },
+ "mates-60-row1144629": {
+  "move": "d6b4",
+  "network_score": [
+   "cp",
+   46
+  ],
+  "stockfish_after": {
+   "after": "8/3p4/pp6/k7/pB6/P1P5/2K5/4b3 b - - 1 1",
+   "score": [
+    "cp",
+    0
+   ],
+   "depth": 55
+  },
+  "severe": true
+ }
+}

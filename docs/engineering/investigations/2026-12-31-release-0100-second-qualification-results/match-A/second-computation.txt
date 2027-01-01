@@ -1,0 +1,4 @@
+2000 games, 1000 pairs, ends {'adjudication': 1374, 'normal': 626}
+NEW 794 wins, 690 draws, 516 losses, score 0.5695, +48.61 Elo, standard error 6.19, bounds +38.43 and +58.79
+NEW as White 0.5655
+NEW as Black 0.5735

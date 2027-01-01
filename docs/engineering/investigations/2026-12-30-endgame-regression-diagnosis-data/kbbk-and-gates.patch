@@ -1,0 +1,173 @@
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/eval/MopUp.java b/engine-core/src/main/java/coeusyk/game/chess/core/eval/MopUp.java
+index 06c328a1..d0eb7183 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/eval/MopUp.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/eval/MopUp.java
+@@ -20,6 +20,8 @@ public final class MopUp {
+ 
+     private static final int PHASE_THRESHOLD = 8;
+     private static final int MATERIAL_THRESHOLD = 400;
++    // DIAG (temporary, not for commit): factor on the whole term when the weaker side is a bare king and no pawn is left.
++    private static final int DIAG_FACTOR = Integer.getInteger("diag.mopup", 1);
+ 
+     public static int evaluate(Board board, int phase) {
+         if (phase > PHASE_THRESHOLD) return 0;
+@@ -42,6 +44,10 @@ public final class MopUp {
+         int proximityBonus = (14 - manhattanDistance(winKingSq, loseKingSq)) * 4;
+ 
+         int mopUp = edgeBonus + proximityBonus;
++        long loser = whiteWinning ? board.getBlackOccupancy() : board.getWhiteOccupancy();
++        if ((board.getWhitePawns() | board.getBlackPawns()) == 0 && Long.bitCount(loser) == 1) {
++            mopUp *= DIAG_FACTOR;
++        }
+         return whiteWinning ? mopUp : -mopUp;
+     }
+ 
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/MoveOrderer.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/MoveOrderer.java
+index aeca9f6e..157f9139 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/MoveOrderer.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/MoveOrderer.java
+@@ -10,6 +10,7 @@ public class MoveOrderer {
+     private static final int MAX_SEARCH_PLY = 128;
+     private static final int MOVE_BUFFER_SIZE = 256;
+     private static final int TT_MOVE_BONUS = 2_000_000;
++    private static final int DIAG_DIV = Integer.getInteger("diag.cont.div", 1);
+     private static final int CAPTURE_BASE = 1_000_000;
+     private static final int LOSING_CAPTURE_BASE = -100_000;
+     private static final int KILLER_1_BONUS = 900_000;
+@@ -304,10 +305,10 @@ public class MoveOrderer {
+         int to = Move.to(move);
+         int score = historyHeuristic[row][to];
+         if (rowOneBack >= 0) {
+-            score += continuation[rowOneBack + QuietHistory.key(movingPiece, to)];
++            score += continuation[rowOneBack + QuietHistory.key(movingPiece, to)] / DIAG_DIV;
+         }
+         if (rowTwoBack >= 0) {
+-            score += continuation[rowTwoBack + QuietHistory.key(movingPiece, to)];
++            score += continuation[rowTwoBack + QuietHistory.key(movingPiece, to)] / DIAG_DIV;
+         }
+         return score;
+     }
+diff --git a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+index 463cb62e..e5c2a7c4 100644
+--- a/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
++++ b/engine-core/src/main/java/coeusyk/game/chess/core/search/Searcher.java
+@@ -250,6 +250,36 @@ public class Searcher {
+     // docs/engineering/investigations/2026-12-19-empyrean-1-razoring-ablation.md. Set with the evaluator.
+     private boolean razoringForEvaluator = true;
+     private final MoveOrderer moveOrderer = new MoveOrderer();
++    // DIAG (temporary, not for commit): all off unless a system property is set.
++    private final MoveOrderer diagOrderer = new MoveOrderer();
++    private static final boolean DIAG_CLEAR = Boolean.getBoolean("diag.cont.clear");
++    private static final int DIAG_PLY = Integer.getInteger("diag.cont.ply", 0);
++    private static final boolean DIAG_BASEIDX = Boolean.getBoolean("diag.cont.baseidx");
++    private static final boolean DIAG_GATE = Boolean.getBoolean("diag.cont.gate");
++    private static final boolean DIAG_GATE_LATE = Boolean.getBoolean("diag.late.gate");
++    private static final boolean DIAG_ROOT_GATE = Boolean.getBoolean("diag.root.gate");
++    private boolean diagRootBare;
++    private static final String DIAG_TRACE = System.getProperty("diag.trace");
++    private static final int DIAG_EVERY = Integer.getInteger("diag.every", 997);
++    private long diagNodes;
++
++    private static void diagWrite(String line) {
++        try (java.io.FileWriter w = new java.io.FileWriter(DIAG_TRACE, true)) {
++            w.write(line + "\n");
++        } catch (java.io.IOException e) {
++            throw new java.io.UncheckedIOException(e);
++        }
++    }
++
++    private void diagTableStats() {
++        int used = 0, high = 0, low = 0;
++        for (short v : continuation) {
++            if (v != 0) used++;
++            if (v >= QuietHistory.MAX * 3 / 4) high++;
++            if (v <= -QuietHistory.MAX * 3 / 4) low++;
++        }
++        diagWrite("T used " + used + " high " + high + " low " + low);
++    }
+     private final StaticExchangeEvaluator staticExchangeEvaluator = new StaticExchangeEvaluator();
+     private final int[][] killerMoves = initKillerMoves();
+     // Quiet history may outlive this Searcher: the UCI layer injects a per-game table and clears it on ucinewgame.
+@@ -847,7 +877,11 @@ public class Searcher {
+         searchStartNanos = System.nanoTime();
+         transpositionTable.resetStats();
+         java.util.Arrays.fill(staticEvalStack, 0);
+-        continuation = continuationHistoryEnabled ? quietHistory.continuation() : null;
++        diagRootBare = DIAG_ROOT_GATE && (board.getWhitePawns() | board.getBlackPawns()) == 0
++                && NnueEvaluator.classicalOwns(board);
++        continuation = continuationHistoryEnabled && !diagRootBare ? quietHistory.continuation() : null;
++        if (DIAG_TRACE != null && continuation != null) diagTableStats();
++        if (DIAG_CLEAR && continuation != null) java.util.Arrays.fill(continuation, (short) 0);
+ 
+         // Tracks how many consecutive completed depths produced the same best move.
+         // Used to scale the soft time limit: stable positions get a discount so the
+@@ -1754,8 +1788,21 @@ public class Searcher {
+         int ttMoveInt = ttHit ? TranspositionTable.bestMoveOf(ttData) : Move.NONE;
+         int orderPly = Math.min(ply, MAX_PLY - 1);
+         // Read before any child is searched: the entries of the earlier plies belong to this line until it returns.
+-        int onePlyBack = ply >= 1 ? lineKeys[ply - 1] : QuietHistory.NO_MOVE;
+-        int twoPliesBack = ply >= 2 ? lineKeys[ply - 2] : QuietHistory.NO_MOVE;
++        // Correction (a) prototype: no continuation history where a king is bare and no pawn is left.
++        short[] continuation = DIAG_GATE && (board.getWhitePawns() | board.getBlackPawns()) == 0
++                && NnueEvaluator.classicalOwns(board) ? null : this.continuation;
++        boolean diagLateOff = diagRootBare || DIAG_GATE_LATE && (board.getWhitePawns() | board.getBlackPawns()) == 0
++                && NnueEvaluator.classicalOwns(board);
++        int onePlyBack = ply >= 1 && DIAG_PLY != 2 ? lineKeys[ply - 1] : QuietHistory.NO_MOVE;
++        int twoPliesBack = ply >= 2 && DIAG_PLY != 1 ? lineKeys[ply - 2] : QuietHistory.NO_MOVE;
++        boolean diagSample = DIAG_TRACE != null && continuation != null && effectiveDepth >= 3
++                && ++diagNodes % DIAG_EVERY == 0;
++        int[] diagBaseOrder = null;
++        if (DIAG_BASEIDX || diagSample) {
++            diagBaseOrder = java.util.Arrays.copyOf(moves, moveCount);
++            diagOrderer.orderMoves(board, diagBaseOrder, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic,
++                    null, QuietHistory.NO_MOVE, QuietHistory.NO_MOVE);
++        }
+         if (moveOrderingEnabled) {
+             moveOrderer.orderMoves(board, moves, moveCount, orderPly, ttMoveInt, killerMoves, historyHeuristic,
+                     continuation, onePlyBack, twoPliesBack);
+@@ -1765,6 +1812,18 @@ public class Searcher {
+             leafNodes++;
+             return evaluateTerminal(board, ply);
+         }
++        if (diagSample) {
++            StringBuilder line = new StringBuilder("N;").append(board.toFen()).append(';').append(ply).append(';')
++                    .append(effectiveDepth).append(';').append(isPvNode ? 1 : 0).append(';');
++            for (int i = 0; i < moveCount; i++) {
++                line.append(Move.from(moves[i])).append('-').append(Move.to(moves[i])).append(' ');
++            }
++            line.append(';');
++            for (int i = 0; i < moveCount; i++) {
++                line.append(Move.from(diagBaseOrder[i])).append('-').append(Move.to(diagBaseOrder[i])).append(' ');
++            }
++            diagWrite(line.toString());
++        }
+ 
+         int singularMoveToExtend = Move.NONE;
+         if (ttScoreUsable && canAttemptSingularity(effectiveDepth, ttData, inSingularitySearch, sideToMoveInCheck, alpha, beta)) {
+@@ -1885,7 +1944,12 @@ public class Searcher {
+                 continue;
+             }
+ 
+-            if (canPruneLateQuietOnStatic(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, isPvNode,
++            int lmrIndex = moveIndex;
++            if (DIAG_BASEIDX) {
++                lmrIndex = 0;
++                while (diagBaseOrder[lmrIndex] != move) lmrIndex++;
++            }
++            if (!diagLateOff && canPruneLateQuietOnStatic(effectiveDepth, lmrIndex, isQuiet, isKiller, isTtMove, isPvNode,
+                     sideToMoveInCheck, false, improving, staticEval, alpha, bestScore, moverHasNonPawnMaterial)
+                     && !board.givesCheck(move)) {
+                 lateQuietStaticSkips++;
+@@ -1918,10 +1982,10 @@ public class Searcher {
+ 
+             int score;
+             boolean fullWindowResearch = false;
+-            boolean lmrMove = canApplyLmr(effectiveDepth, moveIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck);
++            boolean lmrMove = canApplyLmr(effectiveDepth, lmrIndex, isQuiet, isKiller, isTtMove, sideToMoveInCheck, moveGivesCheck);
+             if (lmrMove) {
+                 lmrApplications++;
+-                int reducedDepth = Math.max(1, childDepth - lateMoveReduction(effectiveDepth, moveIndex, improving));
++                int reducedDepth = Math.max(1, childDepth - lateMoveReduction(effectiveDepth, lmrIndex, improving));
+ 
+                 if (instrumentationEnabled) {
+                     phase21ZeroWindowProbes++;

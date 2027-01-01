@@ -5,34 +5,14 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static coeusyk.game.chess.tuner.TunerTestPositions.mixedOutcomePositions;
+import static coeusyk.game.chess.tuner.TunerTestPositions.perfectlyDrawnPositions;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CoordinateDescentTest {
 
     // Startpos evaluates to 0; drawn outcomes = 0.5 exactly match sigmoid(0, k) = 0.5,
     // so MSE = 0 at the very start. Any move from this state would only increase MSE.
-    private static List<LabelledPosition> perfectlyDrawnPositions() {
-        Board startpos = new Board();
-        return List.of(
-                new LabelledPosition(TunerPosition.from(startpos), 0.5),
-                new LabelledPosition(TunerPosition.from(startpos), 0.5),
-                new LabelledPosition(TunerPosition.from(startpos), 0.5)
-        );
-    }
-
-    // Mixed dataset with some prediction error so the optimiser has something to improve.
-    private static List<LabelledPosition> mixedOutcomePositions() {
-        Board startpos = new Board();
-        Board whiteUp = new Board("rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
-        Board blackUp = new Board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR b KQkq - 0 1");
-        return List.of(
-                new LabelledPosition(TunerPosition.from(whiteUp),  1.0),   // White up a queen → White wins
-                new LabelledPosition(TunerPosition.from(blackUp),  0.0),   // Black up a queen → Black wins
-                new LabelledPosition(TunerPosition.from(startpos), 0.5),   // Equal → draw
-                new LabelledPosition(TunerPosition.from(startpos), 0.5)
-        );
-    }
-
     @Test
     void inputArrayIsNotModified() {
         double[] params = EvalParams.extractFromCurrentEval();

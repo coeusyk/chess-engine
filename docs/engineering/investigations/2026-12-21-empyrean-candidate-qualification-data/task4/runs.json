@@ -1,0 +1,198 @@
+[
+  {
+    "pair": 1,
+    "variant": "e1",
+    "nodes": 4511289,
+    "time_ms": 10024,
+    "nps": 450048
+  },
+  {
+    "pair": 1,
+    "variant": "pad512",
+    "nodes": 4511289,
+    "time_ms": 10983,
+    "nps": 410751
+  },
+  {
+    "pair": 1,
+    "variant": "s512_base",
+    "nodes": 4931216,
+    "time_ms": 12362,
+    "nps": 398901
+  },
+  {
+    "pair": 1,
+    "variant": "s0a",
+    "nodes": 4200515,
+    "time_ms": 9085,
+    "nps": 462357
+  },
+  {
+    "pair": 2,
+    "variant": "pad512",
+    "nodes": 4511289,
+    "time_ms": 11265,
+    "nps": 400469
+  },
+  {
+    "pair": 2,
+    "variant": "s512_base",
+    "nodes": 4931216,
+    "time_ms": 12433,
+    "nps": 396623
+  },
+  {
+    "pair": 2,
+    "variant": "s0a",
+    "nodes": 4200515,
+    "time_ms": 8989,
+    "nps": 467295
+  },
+  {
+    "pair": 2,
+    "variant": "e1",
+    "nodes": 4511289,
+    "time_ms": 10085,
+    "nps": 447326
+  },
+  {
+    "pair": 3,
+    "variant": "s512_base",
+    "nodes": 4931216,
+    "time_ms": 12162,
+    "nps": 405460
+  },
+  {
+    "pair": 3,
+    "variant": "s0a",
+    "nodes": 4200515,
+    "time_ms": 8996,
+    "nps": 466931
+  },
+  {
+    "pair": 3,
+    "variant": "e1",
+    "nodes": 4511289,
+    "time_ms": 9837,
+    "nps": 458604
+  },
+  {
+    "pair": 3,
+    "variant": "pad512",
+    "nodes": 4511289,
+    "time_ms": 10820,
+    "nps": 416939
+  },
+  {
+    "pair": 4,
+    "variant": "s0a",
+    "nodes": 4200515,
+    "time_ms": 8717,
+    "nps": 481876
+  },
+  {
+    "pair": 4,
+    "variant": "e1",
+    "nodes": 4511289,
+    "time_ms": 9876,
+    "nps": 456793
+  },
+  {
+    "pair": 4,
+    "variant": "pad512",
+    "nodes": 4511289,
+    "time_ms": 11100,
+    "nps": 406422
+  },
+  {
+    "pair": 4,
+    "variant": "s512_base",
+    "nodes": 4931216,
+    "time_ms": 12241,
+    "nps": 402844
+  },
+  {
+    "pair": 5,
+    "variant": "e1",
+    "nodes": 4511289,
+    "time_ms": 9938,
+    "nps": 453943
+  },
+  {
+    "pair": 5,
+    "variant": "pad512",
+    "nodes": 4511289,
+    "time_ms": 10758,
+    "nps": 419342
+  },
+  {
+    "pair": 5,
+    "variant": "s512_base",
+    "nodes": 4931216,
+    "time_ms": 12134,
+    "nps": 406396
+  },
+  {
+    "pair": 5,
+    "variant": "s0a",
+    "nodes": 4200515,
+    "time_ms": 8874,
+    "nps": 473350
+  },
+  {
+    "pair": 6,
+    "variant": "pad512",
+    "nodes": 4511289,
+    "time_ms": 10974,
+    "nps": 411088
+  },
+  {
+    "pair": 6,
+    "variant": "s512_base",
+    "nodes": 4931216,
+    "time_ms": 12259,
+    "nps": 402252
+  },
+  {
+    "pair": 6,
+    "variant": "s0a",
+    "nodes": 4200515,
+    "time_ms": 9075,
+    "nps": 462866
+  },
+  {
+    "pair": 6,
+    "variant": "e1",
+    "nodes": 4511289,
+    "time_ms": 10116,
+    "nps": 445955
+  },
+  {
+    "pair": 7,
+    "variant": "s512_base",
+    "nodes": 4931216,
+    "time_ms": 12345,
+    "nps": 399450
+  },
+  {
+    "pair": 7,
+    "variant": "s0a",
+    "nodes": 4200515,
+    "time_ms": 9355,
+    "nps": 449012
+  },
+  {
+    "pair": 7,
+    "variant": "e1",
+    "nodes": 4511289,
+    "time_ms": 10015,
+    "nps": 450453
+  },
+  {
+    "pair": 7,
+    "variant": "pad512",
+    "nodes": 4511289,
+    "time_ms": 11174,
+    "nps": 403730
+  }
+]

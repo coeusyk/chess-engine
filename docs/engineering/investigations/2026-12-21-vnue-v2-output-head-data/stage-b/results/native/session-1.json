@@ -1,0 +1,280 @@
+{
+  "bench": {
+    "dev-e1": {
+      "nodes": [
+        4511289
+      ],
+      "time_ms_median": 10721,
+      "time_ms_range": [
+        10570,
+        11777
+      ]
+    },
+    "new-e1": {
+      "nodes": [
+        4511289
+      ],
+      "time_ms_median": 10768,
+      "time_ms_range": [
+        10634,
+        12220
+      ]
+    },
+    "new-e1v2": {
+      "nodes": [
+        4511289
+      ],
+      "time_ms_median": 10865,
+      "time_ms_range": [
+        10613,
+        11743
+      ]
+    },
+    "dev-classical": {
+      "nodes": [
+        4393349
+      ],
+      "time_ms_median": 9548,
+      "time_ms_range": [
+        9345,
+        9685
+      ]
+    },
+    "new-classical": {
+      "nodes": [
+        4393349
+      ],
+      "time_ms_median": 9470,
+      "time_ms_range": [
+        9369,
+        9617
+      ]
+    },
+    "new-cand": {
+      "nodes": [
+        4477358
+      ],
+      "time_ms_median": 10618,
+      "time_ms_range": [
+        10239,
+        10657
+      ]
+    },
+    "new-s512": {
+      "nodes": [
+        4931216
+      ],
+      "time_ms_median": 13223,
+      "time_ms_range": [
+        13039,
+        13603
+      ]
+    }
+  },
+  "time_per_evaluation": {
+    "E": 18730461,
+    "T_ms": 10768,
+    "s_screlu_ob8": {
+      "ns_per_call": 39.4437,
+      "ns_per_call_empyrean_1": 35.7281,
+      "ratio": 1.1039965741251285,
+      "projected_extra_ms": 69.59490089160005,
+      "projected_share": 0.006463122296768206,
+      "round_range_ns": {
+        "empyrean-1": [
+          35.6892,
+          38.4284
+        ],
+        "s_screlu_ob8": [
+          39.3395,
+          40.5446
+        ]
+      },
+      "vector": {
+        "available": true,
+        "preferredShortLanes": 32,
+        "dotSupported": true
+      }
+    },
+    "s512_base": {
+      "ns_per_call": 59.5676,
+      "ns_per_call_empyrean_1": 36.1764,
+      "ratio": 1.6465872778938755,
+      "projected_extra_ms": 438.12795934319996,
+      "projected_share": 0.040687960563075776,
+      "round_range_ns": {
+        "empyrean-1": [
+          36.1303,
+          36.7107
+        ],
+        "s512_base": [
+          59.1494,
+          60.4337
+        ]
+      },
+      "vector": {
+        "available": true,
+        "preferredShortLanes": 32,
+        "dotSupported": true
+      }
+    }
+  },
+  "memory": {
+    "summary": {
+      "empyrean-1": {
+        "sha256": "490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748",
+        "peak_working_set_mib_median": 250.85,
+        "peak_working_set_mib_min": 248.88,
+        "peak_working_set_mib_max": 254.07,
+        "private_mib_median": 658.94,
+        "private_mib_min": 652.07,
+        "private_mib_max": 661.31,
+        "peak_private_mib_median": 667.34,
+        "ms_median": 988.0
+      },
+      "s_screlu_ob8": {
+        "sha256": "37e38957bbe71bda1b5dd951d81e4586e2941b7b9d3189770c8071048135827d",
+        "peak_working_set_mib_median": 251.41,
+        "peak_working_set_mib_min": 247.34,
+        "peak_working_set_mib_max": 255.47,
+        "private_mib_median": 658.55,
+        "private_mib_min": 652.17,
+        "private_mib_max": 662.54,
+        "peak_private_mib_median": 667.85,
+        "ms_median": 1220.0
+      },
+      "s512_base": {
+        "sha256": "177ec9ae48d26f47f094231d115a75deb4d93420ea5b5376abf186acc0ca0f07",
+        "peak_working_set_mib_median": 246.27,
+        "peak_working_set_mib_min": 245.59,
+        "peak_working_set_mib_max": 247.83,
+        "private_mib_median": 654.15,
+        "private_mib_min": 652.93,
+        "private_mib_max": 654.27,
+        "peak_private_mib_median": 668.69,
+        "ms_median": 1071.0
+      }
+    },
+    "candidate_minus_empyrean_1": {
+      "peak_working_set_mib_median": 0.56,
+      "private_mib_median": -0.39
+    }
+  },
+  "node_ratios_information": {
+    "new-cand / new-e1": {
+      "total": 0.9924786463469754,
+      "median": 0.9946522290119894,
+      "geometric_mean": 0.9580570664415275,
+      "min": 0.34787461884710325,
+      "max": 2.4546446154299697
+    },
+    "new-cand / new-s512": {
+      "total": 0.9079622551516705,
+      "median": 0.9734425562916151,
+      "geometric_mean": 0.8858172450555193,
+      "min": 0.11317394872877898,
+      "max": 3.8063194850789936
+    },
+    "new-s512 / new-e1": {
+      "total": 1.0930835953981224,
+      "median": 1.0,
+      "geometric_mean": 1.081551608742366,
+      "min": 0.3016471745162083,
+      "max": 6.806203702947494
+    }
+  },
+  "gates": {
+    "1 Empyrean I, new against develop": {
+      "bench_gate": {
+        "rounds": 7,
+        "ratios": [
+          0.976,
+          1.014,
+          1.012,
+          0.992,
+          1.038,
+          1.014,
+          1.013
+        ],
+        "median_time_ratio": 1.0132,
+        "nodes": {
+          "dev-e1": 4511289,
+          "new-e1": 4511289
+        },
+        "same_nodes": true,
+        "nps_ratio": 0.9956,
+        "verdict": "PASS",
+        "reasons": []
+      },
+      "same_nodes": true,
+      "limit": 1.03,
+      "pass": true
+    },
+    "2 Empyrean I, version 2 against version 1": {
+      "bench_gate": {
+        "rounds": 7,
+        "ratios": [
+          1.007,
+          1.024,
+          0.998,
+          1.022,
+          0.961,
+          0.969,
+          1.003
+        ],
+        "median_time_ratio": 1.0029,
+        "nodes": {
+          "new-e1": 4511289,
+          "new-e1v2": 4511289
+        },
+        "same_nodes": true,
+        "nps_ratio": 0.9911,
+        "verdict": "PASS",
+        "reasons": []
+      },
+      "same_nodes": true,
+      "limit": 1.03,
+      "pass": true
+    },
+    "3 Classical, new against develop": {
+      "bench_gate": {
+        "rounds": 7,
+        "ratios": [
+          0.987,
+          0.992,
+          0.984,
+          1.003,
+          0.991,
+          1.008,
+          0.998
+        ],
+        "median_time_ratio": 0.9918,
+        "nodes": {
+          "dev-classical": 4393349,
+          "new-classical": 4393349
+        },
+        "same_nodes": true,
+        "nps_ratio": 1.0082,
+        "verdict": "PASS",
+        "reasons": []
+      },
+      "same_nodes": true,
+      "limit": 1.03,
+      "pass": true
+    },
+    "4 SCReLU, projected share of the bench": {
+      "value": 0.006463122296768206,
+      "limit": 0.1,
+      "pass": true
+    },
+    "5 memory, difference of medians in MiB": {
+      "value": {
+        "peak_working_set_mib_median": 0.56,
+        "private_mib_median": -0.39
+      },
+      "limit": 16,
+      "pass": true
+    }
+  },
+  "all_pass": true
+}

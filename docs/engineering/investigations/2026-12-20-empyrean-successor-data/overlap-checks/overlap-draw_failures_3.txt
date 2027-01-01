@@ -1,0 +1,2 @@
+draw_failures_3:12	train_canon=1	train_exact=0	hold_canon=0	hold_exact=0
+checked=3 train_canon=1 train_exact=0 hold_canon=0 hold_exact=0

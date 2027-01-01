@@ -1,0 +1,85 @@
+{
+ "tool": "tools/evaluator_check.py",
+ "result": "PASS in all four runs",
+ "runs": [
+  {
+   "games": "1 to 400 (registered command, --limit 400)",
+   "NEW": {
+    "searches": 200,
+    "unverifiable": 0,
+    "nnue": 197,
+    "opponent": 7
+   },
+   "OLD": {
+    "searches": 200,
+    "unverifiable": 0,
+    "nnue": 197,
+    "opponent": 5
+   }
+  },
+  {
+   "games": "401 to 516",
+   "NEW": {
+    "searches": 58,
+    "unverifiable": 0,
+    "nnue": 58,
+    "opponent": 0
+   },
+   "OLD": {
+    "searches": 58,
+    "unverifiable": 0,
+    "nnue": 57,
+    "opponent": 1
+   }
+  },
+  {
+   "games": "517 to 632",
+   "NEW": {
+    "searches": 58,
+    "unverifiable": 0,
+    "nnue": 58,
+    "opponent": 0
+   },
+   "OLD": {
+    "searches": 58,
+    "unverifiable": 0,
+    "nnue": 57,
+    "opponent": 0
+   }
+  },
+  {
+   "games": "633 to 747",
+   "NEW": {
+    "searches": 58,
+    "unverifiable": 0,
+    "nnue": 56,
+    "opponent": 0
+   },
+   "OLD": {
+    "searches": 57,
+    "unverifiable": 0,
+    "nnue": 57,
+    "opponent": 2
+   }
+  }
+ ],
+ "total": {
+  "NEW": {
+   "searches": 374,
+   "unverifiable": 0,
+   "nnue": 369,
+   "opponent": 7,
+   "own_share": 0.9866,
+   "opponent_share": 0.0187
+  },
+  "OLD": {
+   "searches": 373,
+   "unverifiable": 0,
+   "nnue": 368,
+   "opponent": 8,
+   "own_share": 0.9866,
+   "opponent_share": 0.0214
+  }
+ },
+ "note": "The tool searches the first move of each game again, so 400 games give at most 200 searches per side. All 747 games were used to reach the 360 per side that the plan asks for."
+}

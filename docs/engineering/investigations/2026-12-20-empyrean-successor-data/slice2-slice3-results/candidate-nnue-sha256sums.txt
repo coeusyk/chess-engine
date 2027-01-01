@@ -1,0 +1,6 @@
+34c7ea7e5c54d7f87dfcc3a93a75efad9dd8c24eaa5689ff0720fe04dc64e223  /home/coeusyk/projects/vex-nnue-work/successor/slice3/networks/c1.nnue
+03d9008edcd9027c571dc70f7909999df77ebd7b0174e819eeabc1baf2fe5693  /home/coeusyk/projects/vex-nnue-work/successor/slice3/networks/c1b.nnue
+f2dc06bab12d7e64c69240013ee5027f93dff537a295c0e9e470b651ad56b9db  /home/coeusyk/projects/vex-nnue-work/successor/slice3/networks/e1.nnue
+f41719f24c511b5c5e52dc1a27aa14d8a96e6a379d986e5648ede463fd4acc41  /home/coeusyk/projects/vex-nnue-work/successor/slice3/networks/te.nnue
+d8070aaa138021b9f1f356117aeeea388ca8389cd9ed8e8989697b3a89fcf0bb  /home/coeusyk/projects/vex-nnue-work/successor/slice3/networks/tm.nnue
+f9de2d1f231df9984cd278123fcda6d0b75662313a6ecb0675dbe9eb9eea39e1  /home/coeusyk/projects/vex-nnue-work/successor/slice3/networks/tu.nnue

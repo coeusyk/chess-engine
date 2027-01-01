@@ -1,0 +1,15 @@
+{
+  "command": "bash",
+  "started": true,
+  "started_utc": "2026-12-23T04:57:26Z",
+  "finished_utc": "2026-12-23T05:03:51Z",
+  "exit_code": 0,
+  "samples": 12,
+  "host_cpu_mean_pct": 12.54,
+  "host_cpu_max_pct": 27.142,
+  "host_ram_free_min_mib": 9376.0,
+  "vm_mem_available_min_mib": 10541.6,
+  "vm_swap_used_max_kb": 94268,
+  "pswpin_delta": 0,
+  "pswpout_delta": 0
+}

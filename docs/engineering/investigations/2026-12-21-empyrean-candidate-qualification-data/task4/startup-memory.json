@@ -1,0 +1,162 @@
+{
+  "jar_sha256": "2ce46f239f22c4f420608eec27e51644e5b1f6542379ec175a75c94cde89ac90",
+  "hash_mb": 16,
+  "depth": 13,
+  "runs": 3,
+  "summary": {
+    "e1": {
+      "sha256": "490f82163824db48f332f514c056e5e3e424c09f1312a4e713c7153238bb8748",
+      "peak_working_set_mib_median": 252.09,
+      "peak_working_set_mib_min": 244.73,
+      "peak_working_set_mib_max": 252.43,
+      "private_mib_median": 653.45,
+      "private_mib_min": 651.93,
+      "private_mib_max": 653.99,
+      "peak_private_mib_median": 668.0,
+      "ms_median": 975.0
+    },
+    "pad512": {
+      "sha256": "88476d6410c2c3fa782cfdb58115d4fca38a55ad476110585af2c1db00f0a4be",
+      "peak_working_set_mib_median": 246.95,
+      "peak_working_set_mib_min": 240.02,
+      "peak_working_set_mib_max": 250.09,
+      "private_mib_median": 657.78,
+      "private_mib_min": 653.23,
+      "private_mib_max": 660.79,
+      "peak_private_mib_median": 668.95,
+      "ms_median": 1026.0
+    },
+    "s512_base": {
+      "sha256": "177ec9ae48d26f47f094231d115a75deb4d93420ea5b5376abf186acc0ca0f07",
+      "peak_working_set_mib_median": 249.4,
+      "peak_working_set_mib_min": 243.81,
+      "peak_working_set_mib_max": 250.59,
+      "private_mib_median": 653.58,
+      "private_mib_min": 652.39,
+      "private_mib_max": 665.65,
+      "peak_private_mib_median": 669.56,
+      "ms_median": 1090.0
+    },
+    "s0a": {
+      "sha256": "ec83606e04d6211a093f32a7f912dadd53005f1967cf6d91299b61a07eef2241",
+      "peak_working_set_mib_median": 251.37,
+      "peak_working_set_mib_min": 249.04,
+      "peak_working_set_mib_max": 260.92,
+      "private_mib_median": 658.16,
+      "private_mib_min": 652.62,
+      "private_mib_max": 659.2,
+      "peak_private_mib_median": 667.61,
+      "ms_median": 1032.0
+    }
+  },
+  "records": [
+    {
+      "round": 1,
+      "network": "e1",
+      "ms": 965,
+      "peak_working_set_mib": 244.73,
+      "working_set_mib": 237.77,
+      "private_mib": 653.99,
+      "peak_private_mib": 661.32
+    },
+    {
+      "round": 1,
+      "network": "pad512",
+      "ms": 979,
+      "peak_working_set_mib": 250.09,
+      "working_set_mib": 236.51,
+      "private_mib": 653.23,
+      "peak_private_mib": 668.95
+    },
+    {
+      "round": 1,
+      "network": "s512_base",
+      "ms": 1071,
+      "peak_working_set_mib": 249.4,
+      "working_set_mib": 242.66,
+      "private_mib": 665.65,
+      "peak_private_mib": 672.62
+    },
+    {
+      "round": 1,
+      "network": "s0a",
+      "ms": 1054,
+      "peak_working_set_mib": 251.37,
+      "working_set_mib": 242.14,
+      "private_mib": 658.16,
+      "peak_private_mib": 667.61
+    },
+    {
+      "round": 2,
+      "network": "s0a",
+      "ms": 1032,
+      "peak_working_set_mib": 249.04,
+      "working_set_mib": 237.07,
+      "private_mib": 652.62,
+      "peak_private_mib": 664.88
+    },
+    {
+      "round": 2,
+      "network": "s512_base",
+      "ms": 1090,
+      "peak_working_set_mib": 250.59,
+      "working_set_mib": 235.7,
+      "private_mib": 653.58,
+      "peak_private_mib": 669.56
+    },
+    {
+      "round": 2,
+      "network": "pad512",
+      "ms": 1026,
+      "peak_working_set_mib": 246.95,
+      "working_set_mib": 238.57,
+      "private_mib": 660.79,
+      "peak_private_mib": 669.79
+    },
+    {
+      "round": 2,
+      "network": "e1",
+      "ms": 980,
+      "peak_working_set_mib": 252.43,
+      "working_set_mib": 238.34,
+      "private_mib": 651.93,
+      "peak_private_mib": 668.0
+    },
+    {
+      "round": 3,
+      "network": "e1",
+      "ms": 975,
+      "peak_working_set_mib": 252.09,
+      "working_set_mib": 238.18,
+      "private_mib": 653.45,
+      "peak_private_mib": 668.89
+    },
+    {
+      "round": 3,
+      "network": "pad512",
+      "ms": 1100,
+      "peak_working_set_mib": 240.02,
+      "working_set_mib": 235.88,
+      "private_mib": 657.78,
+      "peak_private_mib": 662.95
+    },
+    {
+      "round": 3,
+      "network": "s512_base",
+      "ms": 1102,
+      "peak_working_set_mib": 243.81,
+      "working_set_mib": 230.98,
+      "private_mib": 652.39,
+      "peak_private_mib": 665.93
+    },
+    {
+      "round": 3,
+      "network": "s0a",
+      "ms": 947,
+      "peak_working_set_mib": 260.92,
+      "working_set_mib": 244.89,
+      "private_mib": 659.2,
+      "peak_private_mib": 676.95
+    }
+  ]
+}
