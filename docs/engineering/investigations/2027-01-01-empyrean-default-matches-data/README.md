@@ -61,6 +61,18 @@ Before and after the match each side is also started the other way round, so eve
 
 The two SPRT matches are checked as in the assessment, by searching first moves again (`tools/evaluator_check.py`). A search with four threads does not repeat its scores, so that check cannot judge `long`. There Cute Chess writes down what the engines say, and every process that played as Empyrean I has to name the pinned network. That replaces the rehearsal of two games which the plan of December asked for.
 
+## A failed start and its repair, 2027-01-01
+
+Both SPRT matches were played from commit `700d1cf7` and have their verdicts. The first start of `long` ended after 2 seconds, before an engine was started: `launch.ps1` passed `-debug` without a value, and Cute Chess 1.5.1 refuses that. No game was played. By section 4.6 of the plan a run that failed to start is HELD, and a demonstrated fault of the runner makes it VOID with one repetition on the spare seed. That repetition is `long-2`. A second failure stops everything.
+
+What changed in the scripts:
+
+- `launch.ps1` passes `-debug all`. Two games of one second with another seed in a folder of their own showed that the match runs, that `engines.log` gets its lines and that the check of who played reads them.
+- `run.sh prepare` can take over the matches of an earlier run folder that have a verdict. Their files are compared by hash. Nothing of them is played or judged again.
+- `run.sh play` waits for up to three minutes after the vector check until the load is below the limit. The check itself raises the load, and six starts had been refused, four of them for that reason and two because of other work on the machine. The limit did not change.
+
+No setting, opening, seed, limit or rule of a match changed.
+
 ## Files
 
 | File | Content |

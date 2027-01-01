@@ -40,11 +40,11 @@ if ($kind -ne 'long') {
 }
 
 # The long match has no SPRT and no adjudication, and sprt.ps1 always adds both. A search with four threads does not repeat its scores, so evaluator_check.py cannot show
-# who played. Cute Chess therefore prints what the engines say (-debug), and the lines that name the network go to engines.log.
+# who played. Cute Chess therefore prints what the engines say (-debug all: version 1.5.1 refuses the option without a value), and the lines that name the network go to engines.log.
 $side = { param($label, $options) @('-engine', "name=$label", "cmd=$(Join-Path $env:JAVA 'bin\java.exe')", 'arg=--add-modules', 'arg=jdk.incubator.vector', 'arg=-jar', "arg=$q\new.jar",
         "dir=$q", 'proto=uci', 'option.Threads=4', 'option.Hash=64', 'option.OwnBook=false', 'option.SyzygyOnline=false') + @($options | ForEach-Object { "option.$_" }) }
 $arguments = (& $side 'NEW' $nnue) + (& $side 'OLD' @('EvalType=Classical')) + @('-each', 'tc=60+0.6', '-games', '100', '-repeat', '-recover', '-concurrency', '2', '-ratinginterval', '10',
-    '-pgnout', "$m\match.pgn", '-openings', "file=$q\noob_3moves.epd", 'format=epd', 'order=random', 'plies=4', '-srand', "$seed", '-debug')
+    '-pgnout', "$m\match.pgn", '-openings', "file=$q\noob_3moves.epd", 'format=epd', 'order=random', 'plies=4', '-srand', "$seed", '-debug', 'all')
 $manifest = [ordered]@{ Executable = [IO.Path]::GetFullPath($env:CUTECHESS); Arguments = $arguments } | ConvertTo-Json -Depth 5
 if ($Prepare) { $manifest | Set-Content -LiteralPath "$m\arguments.json" -Encoding UTF8; exit 0 }
 if (((Get-Content -LiteralPath "$m\arguments.json" -Raw) -replace '\s') -cne ($manifest -replace '\s')) { Write-Host 'REFUSED: the arguments differ from the prepared ones'; exit 2 }

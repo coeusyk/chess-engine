@@ -1,6 +1,7 @@
 #!/bin/bash
 # The three matches of README.md. Every start needs the owner's explicit word. This file is not that word.
-#   bash run.sh prepare RUN_DIR BASE_RUN     from a clean checkout of the registration. BASE_RUN is the run folder of the assessment with its external-verdict.json. Plays nothing
+#   bash run.sh prepare RUN_DIR BASE_RUN [EARLIER]   from a clean checkout of the registration. BASE_RUN is the run folder of the assessment with its external-verdict.json. Plays nothing.
+#                                            EARLIER is a run folder of this file before a repair: its matches that have a verdict are taken over as they are, VOID ones too
 #   bash run.sh play NAME                    from RUN_DIR: sprt-plain, sprt-module or long, or NAME-2, the one repetition of a void match
 #   bash run.sh judge NAME                   from RUN_DIR, after the match: who played, the vector module, adjudications, then the verdict. It is made once
 # Settings as for run_match.sh and verdict.sh of the assessment: VEX_LOCK, VEX_PWSH, VEX_PYTHON_WIN, JAVA (folder of the JDK), JAVA_HOME_WIN, CUTECHESS, PY12, STOCKFISH
@@ -13,12 +14,12 @@ data=docs/engineering/investigations/2027-01-01-empyrean-default-matches-data as
 
 if [ "$what" = prepare ]; then
   set -e
-  root=$(git rev-parse --show-toplevel) run=$(realpath -m "$2") base=$(realpath "$3"); cd "$root"
+  root=$(git rev-parse --show-toplevel) run=$(realpath -m "$2") base=$(realpath "$3") earlier=${4:+$(realpath "$4")}; cd "$root"
   [ ! -e "$run" ] || { echo "$run exists" >&2; exit 2; }
   [ -z "$(git status --porcelain)" ] || { echo "the checkout has changes that are not committed" >&2; exit 2; }
   tag=6f3edc0646d6a135f6de2bc9c64c24a968e891a1 registration=$(git rev-parse HEAD)
   git diff --quiet "$tag" "$registration" -- 'engine-*' pom.xml networks || { echo "the engine differs from v0.10.0" >&2; exit 2; }
-  (cd "$base" && bash verify_run.sh)
+  (cd "$base" && bash verify_run.sh); [ -z "$earlier" ] || (cd "$earlier" && bash verify_run.sh)
   python3 -c "import json,sys; sys.exit(not json.load(open(sys.argv[1]))['network_against_classical_on_the_same_50_openings']['v0.10.0-empyrean-1']['stronger'])" "$base/external-verdict.json" \
     || { echo "REFUSED: Empyrean I has not met the external criterion" >&2; exit 2; }
   mkdir -p "$run/adjudication-tables"
@@ -27,6 +28,11 @@ if [ "$what" = prepare ]; then
   (cd "$run" && grep -E ' \./(new\.jar|empyrean-1\.nnue|noob_3moves\.epd|verify_run\.sh|watch\.sh|adjudication-tables/.*)$' "$base/SHA256SUMS" | sha256sum -c --quiet)
   printf '%s\n' "$registration" "$tag" > "$run/commits.txt"; cd "$run/repo"
   for name in sprt-plain sprt-plain-2 sprt-module sprt-module-2 long long-2; do
+    if [ -n "$earlier" ] && [ -s "$earlier/$name-ops/verdict.txt" ]; then
+      if grep -q '^HELD' "$earlier/$name-ops/verdict.txt"; then echo "FAILED: $name is HELD in the earlier folder" >&2; exit 1; fi
+      cp -r "$earlier/$name" "$earlier/$name"-ops* "$run/"; [ ! -s "$run/$name-ops/evidence.sha256" ] || (cd "$run/$name" && sha256sum -c --quiet "../$name-ops/evidence.sha256")
+      echo "taken over: $name, $(head -1 "$run/$name-ops/verdict.txt" | cut -d: -f1)"; continue
+    fi
     mkdir "$run/$name"
     VEX_RUN_DIR="$(wslpath -w "$run")" VEX_MATCH_NAME=$name WSLENV="VEX_RUN_DIR:VEX_MATCH_NAME:JAVA:CUTECHESS" "$VEX_PWSH" -NoProfile -File "$(wslpath -w "$run/launch.ps1")" -Prepare \
       < /dev/null > "$run/$name/prepare.txt" 2>&1 || { echo "FAILED: $name"; tail -5 "$run/$name/prepare.txt"; exit 1; }
@@ -70,6 +76,8 @@ if [ "$what" = play ]; then
   bash verify_run.sh || exit 6
   vector probe "$name/arguments.json" > "$ops/vector-before.txt" 2>&1 || { tail -40 "$ops/vector-before.txt"; exit 8; }
   # The start check below reads busy threads, and the final judge reads the load. A load that stands still above its limit would void the match at its end.
+  # The vector check itself raises the load, so it gets three minutes to fall. The limit stays.
+  for _ in $(seq 18); do python3 -c "import os,sys; sys.exit(os.getloadavg()[0] >= 0.5)" && break; sleep 10; done
   python3 -c "import os,sys; sys.exit(os.getloadavg()[0] >= 0.5)" || { echo "the load is $(cut -d' ' -f1 /proc/loadavg)"; exit 4; }
   python3 "$quiet" check > "$ops/quiet-check.txt" || { cat "$ops/quiet-check.txt"; exit 4; }
   bash watch.sh "$name" "$limit" > "$ops/watch.txt" 2>&1 & watcher=$!
