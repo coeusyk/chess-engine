@@ -3,7 +3,7 @@
 #   PY12=... bash prepare_run.sh RUN_DIR OLD_RUN H512.nnue
 #   PY12=... bash prepare_run.sh RUN_DIR OLD_RUN rehearsal       a folder for rehearsal.sh alone. Empyrean I stands in the place of h512_s8_a, and no suite is copied
 # RUN_DIR is a new folder on a Windows drive. OLD_RUN is the run folder of the qualification of v0.10.0 (2026-12-31), which has both jars, the book, the tables and the
-# cache of the tablebase. Run from the checkout of the registration, whose commit has to be on GitHub, because every match asks for its checks.
+# cache of the tablebase. SYZYGY: the absolute path of the folder with the 290 files of 3 to 5 men and their SHA256SUMS. Run from the checkout of the registration, whose commit has to be on GitHub, because every match asks for its checks.
 set -eu
 run=$1 old=$2 h512=$3
 here=$(cd "$(dirname "$0")" && pwd); root=$(git -C "$here" rev-parse --show-toplevel); i=$root/docs/engineering/investigations
@@ -19,6 +19,9 @@ if [ "$h512" = rehearsal ]; then cp "$old/empyrean-1.nnue" "$run/h512_s8_a.nnue"
 else cp "$old"/{noob_3moves.epd,tablebase-cache.jsonl} "$here/fresh-mates.tsv" "$run/"; cp "$h512" "$run/h512_s8_a.nnue"; fi
 sums=$i/2026-12-29-local-syzygy-probing-data/stage1/tables.sha256
 while read -r _ f; do cp "$old/tables/${f#\*}" "$run/tables/"; done < "$sums"; (cd "$run/tables" && sha256sum -c --quiet "$sums")
+# tables/ has the 20 endings of the memory session. The check of adjudications needs every ending of 3 to 5 men, in the run folder, because the Windows Stockfish needs a path of Windows.
+echo "606cf99a8ecbe993f916ef5364c256bdedff26b558f1f605e951dc25c5eb2f55  $SYZYGY/SHA256SUMS" | sha256sum -c --quiet
+mkdir "$run/adjudication-tables"; cp "$SYZYGY"/*.rtb[wz] "$run/adjudication-tables/"; (cd "$run/adjudication-tables" && sha256sum -c --quiet "$SYZYGY/SHA256SUMS")
 if [ "$h512" != rehearsal ]; then
 "$PY12" "$i/2026-12-23-h512-s8a-production-qualification-data/prepare.py" "$run"
 python3 "$here/matches.py" openings "$run/noob_3moves.epd" "$run/openings" > /dev/null

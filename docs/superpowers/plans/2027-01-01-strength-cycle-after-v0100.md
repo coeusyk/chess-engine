@@ -350,7 +350,7 @@ The stages do not have to follow each other on one day. Between stages 2 and 3 t
 
 ```bash
 # once, from the checkout of the registration. OLD_RUN is the run folder of the v0.10.0 qualification
-PY12=... bash $DATA/prepare_run.sh RUN_DIR OLD_RUN h512_s8_a.nnue
+PY12=... SYZYGY=... bash $DATA/prepare_run.sh RUN_DIR OLD_RUN h512_s8_a.nnue
 # in RUN_DIR
 bash prepare_matches.sh                                        # arguments of every match, no game
 bash stage1.sh registered; bash stage1.sh threads; bash stage1.sh endgames; bash stage1.sh fresh
@@ -364,14 +364,15 @@ bash campaign.sh with                                          # or: without. Ev
 
 Every command that searches or plays needs the owner's word for its stage.
 
-### 4.10 Rehearsal of the native tooling, proposed and not launched
+### 4.10 Rehearsal of the native tooling
 
 The frames of these scripts ran in the qualification of v0.10.0. This combination of them has not run on Windows. The rehearsal tests whether it starts, stops, collects and judges as planned. It measures nothing, and no figure of it is kept.
 
 | Part | What runs | What has to happen |
 |---|---|---|
 | Session | `native_session.sh`, every part once instead of 7, 3 and 2 times | every record is there, `report.json` is made, `decide.py` can read it |
-| `rehearsal-match` | Empyrean I against itself, 24 games at 5+0.05 | ends by itself, verdict UNDECIDED, H0 or H1 |
+| Before the matches | `prepare_matches.sh` asks for every match, registered ones too, whether the check of who played can tell its sides apart | it can, for every match |
+| `rehearsal-match` | Empyrean I against Classical, 24 games at 5+0.05. The first version had Empyrean I on both sides | ends by itself, verdict UNDECIDED, H0 or H1 |
 | `rehearsal-stop` | the same with a cap of 8,000 games | `watch.sh` ends it after 60 seconds, verdict UNDECIDED by the limit of time |
 | `rehearsal-block` | Empyrean I against Carballo 1.8, 12 games at 10+0.1 | verdict valid |
 | After each | | log, PGN, hashes, host record, check of who played and verdict are there, and no process is left |
@@ -386,10 +387,19 @@ It does not cover `campaign.sh`, the verdict of the whole campaign, the two regi
 - **When it fails:** the script is repaired in a new commit before any registered stage. A rule or limit does not change for it.
 
 ```bash
-PY12=... bash $DATA/prepare_run.sh REHEARSAL_DIR OLD_RUN rehearsal
+PY12=... SYZYGY=... bash $DATA/prepare_run.sh REHEARSAL_DIR OLD_RUN rehearsal
 # in REHEARSAL_DIR
 bash prepare_matches.sh; bash rehearsal.sh
 ```
+
+**First run, 2027-01-01: failed at `rehearsal-match`.** It took 14 minutes, ended by itself at the first failed part, and left no process behind. The session passed. The match ended by itself after 24 games with no fault, and its verdict was HELD, as it has to be when a check has no result. There were two causes, both in the tooling:
+
+| Cause | Would it have reached a registered match? | Repair |
+|---|---|---|
+| Both sides played Empyrean I. `evaluator_check.py` refuses two sides with one network, because nothing tells them apart. The stand-in of that check had accepted it | no, the registered sides have different networks | Empyrean I against Classical, and the question is asked before the first game |
+| The run folder had only the 20 endings of the memory session. The check of adjudications needs every ending of 3 to 5 men and stopped at the first game that ended in another one | **yes, stage 3.** A finished match would have stayed HELD | the 290 verified files are part of the run folder. `verdict.sh` judges nothing until the Windows Stockfish finds them |
+
+`rehearsal-stop` and `rehearsal-block` have not run. No rule, limit, suite, opening or registered argument changed. The evidence of the first run is kept in its own folder, and a second run needs the owner's word.
 
 ## 5. After the batch: the default
 
@@ -472,8 +482,8 @@ What would order them: a clear gain of `h512_s8_a` in stages 3 and 4 speaks for 
 
 **Open, each by itself**
 
-1. The merge of the registration.
-2. The rehearsal of section 4.10.
+1. The merge of the registration. Done on 2027-01-01 (#651).
+2. The rehearsal of section 4.10. The first run was approved and failed. The merge of its repairs and a second run are open.
 3. The start of each stage. Stage 1 needs the registration on GitHub and no rehearsal. Stages 2 to 4 follow the rehearsal.
 4. After stage 2: accept or refuse the measured memory where it is above an anchor, and the additional memory of each network as the default. For Empyrean I about 15 MiB above its anchor are expected.
 5. After the batch: the default, the match without vector support, the other steps of section 5, and the download with a bundled runtime. No packaging work is authorized.
@@ -496,7 +506,8 @@ What would order them: a clear gain of `h512_s8_a` in stages 3 and 4 speaks for 
   - stage 1, the loop of stage 4 and the rehearsal of section 4.10 ran from start to end with stand-ins for every program that searches or plays, including an interruption, a tablebase outage, an unresolved mate report, void and held runs, and a match that the watcher has to stop
   - the screening driver searched six positions of the old suite, with Empyrean I's file in the place of `h512_s8_a`
   - the new definition of "solved" was applied to the saved rows of v0.10.0
-- **Not done:** a whole native match or session with these scripts. Section 4.10 proposes it
+- **Rehearsal, 2027-01-01:** the native session passed and one match ended by itself. Two faults of the tooling stopped it there, and section 4.10 has both
+- **Not done:** a match that the watcher stops, and a block against an outside engine, on Windows with these scripts
 - **Independent review, 2027-01-01:** two fresh, read-only reviewers (Opus 5.6 and Gemini, both at high effort) got the rules, the evidence and the tooling without this plan. The Gemini line took part in earlier work on Empyrean, so its independence is limited. Both found the statistics and the equality of the sides right. What they found wrong, and what was done:
 
 | Finding | By | Done |

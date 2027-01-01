@@ -1943,3 +1943,21 @@ Checks of the combined state: the full Maven suite (1,728 tests), the search reg
 - Fresh suite: 1,500 mates, none among 4,436,554 used positions, the training file or the three holdout files.
 - Saved rows of v0.10.0 on the old suite under the new definition: Classical solves 1,018 of 1,050, Empyrean I 1,028. Only Classical 8, only Empyrean I 18.
 - No search of the fresh suite, no search of `h512_s8_a`, no game and no training took place.
+
+### [2027-01-01] Assessment of a default network: the first rehearsal failed on its tooling
+
+**Built:** repairs of the run folder, `verdict.sh`, `prepare_matches.sh` and the rehearsal match, all in `docs/engineering/investigations/2027-01-01-default-network-assessment-data/`.
+
+**Decisions Made:**
+- The identity check of every match is asked before its first game whether it can tell the sides apart. The alternative was a check of the rehearsal alone, which would leave 30 registered matches to find out after their last game.
+- The rehearsal match is now Empyrean I against Classical. A repair of the check itself was not considered further, because two sides with one network really cannot be told apart.
+- All tables of 3 to 5 men are copied into the run folder. A path to the existing set was not used, because the Windows Stockfish finds no tables under a Linux path and goes on without them.
+
+**Broke / Fixed:**
+- The rehearsal match had Empyrean I on both sides, which `evaluator_check.py` refuses. A stand-in had hidden this.
+- The run folder had 20 endings of the 145 that the check of adjudications needs. Stage 3 would have been HELD after a finished match.
+
+**Measurements:**
+- First rehearsal: 14 minutes, native session passed, 24 of 24 games finished, no fault in the log, no disturbed host sample, no process left. Verdict HELD.
+- The same games with all tables: 12 adjudicated results, all confirmed, and the totals of the log are met (7 wins, 5 losses, 12 draws).
+- No rule, limit, suite or opening changed. A second run needs the owner's word.
