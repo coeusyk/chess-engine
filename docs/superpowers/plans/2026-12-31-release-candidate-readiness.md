@@ -148,9 +148,14 @@ A match cannot settle this. An ending reached in about one game of 200 moves the
 
 - [x] 1. #643 merged with CI passing on the merged tree. The engine code is byte for byte what Claude Opus 5.6 had reviewed
 - [x] 2. Freeze: develop `c09f94633f968105ed5928c070fc5430258b3693`, version 0.10.0, because the first candidate was never published
-- [ ] 3. A fresh registration as a document of its own, `docs/releases/v0.10.0-readiness-2.md`. The registration of the first candidate, its head `e7f3d45e` and its failed result in #632 stay as they are. New: commit, jar and hashes, match seeds, the reason for the second candidate and the departure above. The same: every rule, limit and count. A reader without part in the work compares it with the first one and with the code
-- [ ] 4. The registered checks in their order, about 2 hours on WSL and 6.25 hours native, then matches A, B and C
-- [ ] 5. The report. The owner releases
+- [x] 3. A fresh registration as a document of its own, `docs/releases/v0.10.0-readiness-2.md`. The registration of the first candidate, its head `e7f3d45e` and its failed result in #632 stay as they are. New: commit, jar and hashes, match seeds, the reason for the second candidate and the departure above. The same: every rule, limit and count. A reader without part in the work compares it with the first one and with the code
+- [x] 4. **The peak memory with Empyrean I failed on 2026-12-31, 15.1 MiB above v0.9.0 where 10 are allowed. The owner made an exception for this figure alone, and the run goes on** ([results](../../engineering/investigations/2026-12-31-release-0100-second-qualification-results/README.md)). CI, the tactical screen, the played endgames, four threads, start-up and growth passed. The registered checks in their order, about 2 hours on WSL and 6.25 hours native, then matches A, B and C
+  - [x] Root tables, clock, time to depth
+  - [x] Match A: pass, +48.6 Elo (38.4 to 58.8)
+  - [x] Match B: pass, +79.5 Elo (66.1 to 93.0). The first attempt is void, stopped at the word of the owner before a game had finished. Replayed on 2027-01-01 with the same artifacts, settings and seed
+  - [x] Match C: pass, +67.2 Elo (57.9 to 76.5)
+- [x] 5. The report, in the record of the results, with the statistics checked against the game records. Drafts of the changelog, the release notes and the card in a pull request of their own
+- [ ] 6. The release: merges, promotion to master, tag, comparison of the jar of the workflow with the tested one, publication. Each needs the word of the owner
 
 **Dropped from step 3:** two further checks that this plan had named, bare-king games with several threads and the depth on a warm table. The owner asked for the established procedure. Both were measured as diagnostics, and their results are in the record.
 
@@ -183,5 +188,5 @@ A match cannot settle this. An ending reached in about one game of 200 moves the
   - C written above. D done, `lane_test.sh` 14 of 14. E recorded
   - Results and faults: [record](../../engineering/investigations/2026-12-31-rook-bishop-classical-score.md)
 - **Branches:** both changes are on develop. The first form of the change for the ending is on the local branch `feat/rook-bishop-classical-score`, and its patch is in the data of the record
-- **Next action:** steps 3 and 4 of package C. Their state is kept in the pull request of the new registration
+- **Next action:** step 6, by the owner
 - **Final review:** three done on 2026-12-31. Gemini Helium and Claude Opus 5.6 on the whole, Claude Sonnet 5.6 on the correction of the storing in #641, all at high effort. Findings resolved

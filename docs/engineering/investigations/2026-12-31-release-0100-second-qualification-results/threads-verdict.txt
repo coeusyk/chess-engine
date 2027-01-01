@@ -1,0 +1,18 @@
+{
+ "searches": 50,
+ "failures": [],
+ "depths": [
+  1,
+  38
+ ],
+ "pass": true
+}
+{
+ "searches": 50,
+ "failures": [],
+ "depths": [
+  1,
+  32
+ ],
+ "pass": true
+}

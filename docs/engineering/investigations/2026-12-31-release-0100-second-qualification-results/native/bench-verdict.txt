@@ -1,0 +1,42 @@
+{
+  "rounds": 7,
+  "ratios": [
+    0.922,
+    0.958,
+    0.936,
+    0.929,
+    0.947,
+    0.971,
+    0.928
+  ],
+  "median_time_ratio": 0.9358,
+  "nodes": {
+    "old": 4393349,
+    "new": 4119334
+  },
+  "same_nodes": false,
+  "nps_ratio": 1.0107,
+  "verdict": "PASS",
+  "reasons": []
+}
+{
+  "rounds": 7,
+  "ratios": [
+    0.808,
+    0.802,
+    0.779,
+    0.784,
+    0.803,
+    0.809,
+    0.79
+  ],
+  "median_time_ratio": 0.8015,
+  "nodes": {
+    "old": 4511289,
+    "new": 4010286
+  },
+  "same_nodes": false,
+  "nps_ratio": 1.116,
+  "verdict": "PASS",
+  "reasons": []
+}

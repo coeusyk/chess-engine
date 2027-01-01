@@ -1798,3 +1798,36 @@ Checks of the combined state: the full Maven suite (1,728 tests), the search reg
 - Draws held against Stockfish 19: 37 of 40 against 20 with Empyrean I, 38 against 24 with `h512_s8_a`, 56 of 60 against 27 in games that enter the ending.
 - The ending comes up in 0.54 percent of 64,346 recorded games. The change is worth about half an Elo.
 - Processor time of the bench on WSL: 0.99 to 1.00 of the candidate, equal nodes.
+
+### [2026-12-31] The second v0.10.0 candidate misses the memory limit with Empyrean I (#632 / #641 / #643 / #644)
+
+**Built:** develop `c09f9463` with #641 and #643, a registration of its own (`26ea77f6`), and the qualification up to the memory session. Results: `docs/engineering/investigations/2026-12-31-release-0100-second-qualification-results/README.md`.
+
+**Decisions Made:**
+- The run stopped at the first missed limit, as registered. The session was valid, so it is not measured again.
+- The owner made an exception for this figure alone, so that the remaining checks and matches run on the same candidate. The check stays failed and the limit unchanged. The alternative was a search for the cause, a third candidate and a full qualification, which the practical impact does not justify. The cause remains unestablished.
+
+**Broke / Fixed:**
+- The first registration asked for closed Claude sessions, and the draft of the second replaced that by a check that three native steps did not have. The independent reader found it, and the check is now made before every native step.
+
+**Measurements:**
+- Peak working set with Empyrean I, depth 13, one thread: 248.5 MiB against 233.4, +15.1 where 10 are allowed. With Classical +7.5.
+- Retained heap with Empyrean I: 71.7 MiB against 70.6 to 70.8, no growth in five minutes.
+- Played endgames: 7 of 9 wins with both evaluators against 8, draws 8 against 8 with Classical and 9 against 8 with Empyrean I, all first moves right. This check had failed the first candidate.
+- Tactical screen: 2,140 searches of each build equal those of the first run.
+
+### [2027-01-01] The second v0.10.0 candidate passes its matches (#644)
+
+**Built:** the rest of the qualification of `c09f9463`: root tables, clock, time to depth and matches A, B and C. Results: `docs/engineering/investigations/2026-12-31-release-0100-second-qualification-results/README.md`.
+
+**Decisions Made:**
+- The candidate meets every registered requirement except the peak memory with Empyrean I, which stays failed under the exception of the owner. The release is open for the owner.
+
+**Broke / Fixed:**
+- The first attempt of match B is void. The owner asked to stop it during the preflight, and the stop ended the runner but not the match script, which opened six games. None finished. Stopping a match means ending its own cutechess process by the registered stop, and not its runner.
+
+**Measurements:** against v0.9.0, one thread, native Windows, one-sided 95 percent bounds
+- A, Classical, 5+0.05, 2,000 games: +48.6 Elo (+38.4 to +58.8).
+- B, Classical, 20+0.2, 1,000 games: +79.5 Elo (+66.1 to +93.0).
+- C, Empyrean I, 5+0.05, 2,000 games: +67.2 Elo (+57.9 to +76.5).
+- Time to depth 13: 0.936 with Classical and 0.802 with Empyrean I, different trees.

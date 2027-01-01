@@ -1,0 +1,6 @@
+2026-12-31T14:47:15Z endgames start
+2026-12-31T15:08:08Z old classical played
+2026-12-31T15:27:26Z new classical played
+2026-12-31T15:46:39Z old network played
+2026-12-31T16:07:13Z new network played
+2026-12-31T16:07:13Z endgames done, status 0

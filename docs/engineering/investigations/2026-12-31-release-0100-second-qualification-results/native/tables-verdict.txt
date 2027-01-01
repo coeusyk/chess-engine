@@ -1,0 +1,31 @@
+      Classical, without tables: 280 of 1010 answers keep the result, median 6.6 ms at depth 6
+      Classical, with tables: 1010 of 1010 answers keep the result, median 5.7 ms at depth 6
+ok    Classical: every answer with tables keeps the exact result
+ok    Classical: roots with more pieces or castling rights search the same nodes with and without the option
+      memory in MiB (resident, private): without tables (473, 642), with tables (483, 638)
+ok    Classical: searchmoves with a losing move alone is obeyed (a1a5)
+ok    Classical: go mate 2 finds the mate with tables open (f6g6, depth 3 nodes 131 score mate 2)
+ok    Classical: go movetime 100 answers after 74 ms
+ok    Classical: a won ending does not repeat a third time (e1e2)
+ok    Classical: both engines quit
+      Empyrean I, without tables: 828 of 1010 answers keep the result, median 5.8 ms at depth 6
+      Empyrean I, with tables: 1010 of 1010 answers keep the result, median 5.6 ms at depth 6
+ok    Empyrean I: every answer with tables keeps the exact result
+ok    Empyrean I: roots with more pieces or castling rights search the same nodes with and without the option
+      memory in MiB (resident, private): without tables (484, 649), with tables (498, 650)
+ok    Empyrean I: searchmoves with a losing move alone is obeyed (a1a5)
+ok    Empyrean I: go mate 2 finds the mate with tables open (f6g6, depth 3 nodes 131 score mate 2)
+ok    Empyrean I: go movetime 100 answers after 75 ms
+ok    Empyrean I: a won ending does not repeat a third time (e1e2)
+ok    Empyrean I: both engines quit
+ok    two folders joined by ';', with spaces: ['info string Syzygy tables found: 3 WDL, 3 DTZ, up to 3 pieces']
+ok    it searches with them
+ok    a folder that does not exist: ['info string no Syzygy tables found']
+ok    a folder without tables: ['info string no Syzygy tables found']
+ok    <empty>: []
+ok    damaged files: ['info string Syzygy tables found: 2 WDL, 0 DTZ, up to 3 pieces']
+      an open table folder can be deleted here
+ok    the engine still answers after that
+ok    it closes the tables, answers and quits
+      start to uciok: median 205 ms over 20 starts; setoption SyzygyPath to readyok: median 13.6 ms, most 14.1 (40 files)
+0 checks failed

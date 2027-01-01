@@ -1,0 +1,50 @@
+{
+ "production": [
+  [
+   "nnue",
+   "mates-151-row354702"
+  ],
+  [
+   "nnue",
+   "mates-178-row181952"
+  ],
+  [
+   "nnue",
+   "mates-421-row965004"
+  ],
+  [
+   "nnue",
+   "mates-557-row883272"
+  ],
+  [
+   "nnue",
+   "mates-60-row1144629"
+  ],
+  [
+   "nnue",
+   "mates-704-row374842"
+  ],
+  [
+   "nnue",
+   "mates-810-row699059"
+  ],
+  [
+   "nnue",
+   "mates-929-row1035941"
+  ],
+  [
+   "nnue",
+   "src-3-ChestUCI_23102018.epd-L7"
+  ]
+ ],
+ "comparison": [
+  [
+   "classical",
+   "mates-354-row658352"
+  ],
+  [
+   "nnue",
+   "src-37-ChestUCI_23102018.epd-L41"
+  ]
+ ]
+}
