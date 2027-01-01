@@ -195,7 +195,30 @@ def weights_art(spec, accent):
     return out
 
 
-ARTWORK = {"weights": weights_art}  # a release with another kind of artwork adds its drawing here
+def pairs_art(spec, accent):
+    """One square for each opening of a match played with both colours, sorted by the points of the new version: both games won in the
+    accent, both lost in ink, level on the page colour. counts is the number of openings with 2, 1.5, 1, 0.5 and 0 points."""
+    counts, labels = spec["counts"], spec["labels"]
+    if len(counts) != 5 or len(labels) != 5 or sum(counts) != 1000:
+        raise ValueError("pairs artwork takes five counts that add up to 1000 and five labels")
+    shades = [accent, mix(PAGE, accent, 0.5), PAGE, mix(PAGE, INK, 0.4), INK]
+    x0, y0, cell, rows = ART[0], ART[1] + 32, 12, 25
+    out = [text(spec["title"].upper(), SANS, 13, x0, ART[1] + 14, {"wght": 650}, 0.08, fill=INK2)[0]]
+    first = 0
+    for shade, n in zip(shades, counts):
+        squares = "".join(f"M{x0 + i // rows * cell + .5} {y0 + i % rows * cell + .5}h{cell - 1}v{cell - 1}h-{cell - 1}z" for i in range(first, first + n))
+        out.append(f'<path d="{squares}" fill="{shade}" stroke="{RULE}"/>')
+        first += n
+    y = y0 + rows * cell + 44
+    for shade, n, label in zip(shades, counts, labels):
+        out.append(f'<rect x="{x0 + .5}" y="{y - 14.5}" width="17" height="17" fill="{shade}" stroke="{RULE}"/>')
+        out.append(text(label, SANS, 20, x0 + 32, y, {"wght": 500})[0])
+        out.append(text(str(n), SANS, 20, x0 + 40 * cell, y, {"wght": 650}, anchor="end")[0])
+        y += 36
+    return out
+
+
+ARTWORK = {"weights": weights_art, "pairs": pairs_art}  # a release with another kind of artwork adds its drawing here
 
 
 # The card ------------------------------------------------------------------------------------

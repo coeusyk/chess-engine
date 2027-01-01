@@ -79,6 +79,21 @@
           "#cbd0f1"
         ]
       },
+      "accent-v0-10-0": {
+        "role": "primary",
+        "displayName": "Bottle green",
+        "canonical": "#1b6b45",
+        "tonalRamp": [
+          "#0a2b1b",
+          "#10402a",
+          "#165638",
+          "#1b6b45",
+          "#47886a",
+          "#76a68f",
+          "#a4c4b5",
+          "#d1e1da"
+        ]
+      },
       "board-light": {
         "role": "neutral",
         "displayName": "Board Light Square",

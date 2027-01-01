@@ -7,6 +7,7 @@ colors:
   ink-secondary: "#4a4c44"
   rule: "#b9bcb3"
   accent-v0-9-0: "#1f3fbf"
+  accent-v0-10-0: "#1b6b45"
   board-light: "#f8f8f5"
   board-dark: "#d2d5cd"
 typography:
@@ -182,6 +183,8 @@ One or two plain sentences in secondary ink. They state cost and weakness at a g
 The artwork is per release and deliberately not standardized. Each release shows something real from its own engineering (a chess position, a search tree, network weights, a performance plot) drawn from committed data. Each kind is one drawing function registered in the ARTWORK table of `tools/release_card.py`, taking the card's artwork spec and the accent and returning SVG elements inside the artwork box.
 
 The first kind, `weights`, draws one to three rows of one to four 8 by 8 tiles. Each tile is one hidden neuron's 64 weights for one piece plane, laid out as a board. Zero is the page colour, positive weights run to the accent, negative to ink, and each tile is scaled to 70 percent of its own largest absolute weight, with a checksum of the network verified before drawing. Rows carry an uppercase label and the neuron numbers, so the selection is auditable.
+
+The second kind, `pairs`, draws the 1,000 openings of one match as a grid of 40 by 25 squares. Each opening was played with both colours, and its square shows the points of the new version: both games won in the accent, both lost in ink, level on the page colour. The squares are sorted, and a key below the grid carries the five counts, which give the result on the card.
 
 ## Surface Families: Project Plates
 
