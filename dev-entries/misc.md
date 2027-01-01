@@ -1906,3 +1906,15 @@ Checks of the combined state: the full Maven suite (1,728 tests), the search reg
 **Measurements:**
 - The jar of the workflow has the SHA-256 of the qualified one, `c32c299e5e2a81b961022a9ca1dc199af8418af56a642f1973c9a765f6dd932c`.
 - On all 426,762 records the rule prunes 315,025 (73.8 percent), in the sample 123 of 170.
+
+### [2027-01-01] v0.10.0 published (#648 / #649)
+
+**Built:** [Vex v0.10.0, "Quiet Move Search"](https://github.com/coeusyk/chess-engine/releases/tag/v0.10.0), published at 06:09 UTC and marked as the latest release.
+
+**Decisions Made:**
+- The exception for the peak memory with Empyrean I (15.1 MiB more than v0.9.0, limit 10) holds for this release only and is named in the release notes.
+- The merge commit of the promotion is taken into develop. It changes no file.
+
+**Measurements:**
+- Downloaded without a login, all five files answer and have the checksums of the draft. The jar has SHA-256 `c32c299e5e2a81b961022a9ca1dc199af8418af56a642f1973c9a765f6dd932c`, as qualified.
+- The tag `v0.10.0` points to master `6f3edc06`, as before the publication. The card and all links of the release notes load, and so do the release links of the README.
