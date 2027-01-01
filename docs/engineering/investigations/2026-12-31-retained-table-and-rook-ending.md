@@ -1,6 +1,6 @@
 # Kept table scores in bare-king endings, and the rook ending of v0.10.0
 
-2026-12-30 and 2026-12-31, on the v0.10.0 candidate `80d662dc`. It follows [the diagnosis of the four failed endgames](https://github.com/coeusyk/chess-engine/blob/docs/release-readiness-v0.10.0/docs/engineering/investigations/2026-12-30-endgame-regression-diagnosis.md). Rules, margins and predictions were fixed in [the plan](../../superpowers/plans/2026-12-30-bare-king-and-retained-table.md) before the runs they apply to. Every search had a node limit, except the check with four threads, which has a time limit and judges correctness only. All of it ran on two processors, so the load of the host changed no comparison. No match, timing, training or qualification run was made. Data: [README](2026-12-31-retained-table-and-rook-ending-data/README.md).
+2026-12-30 and 2026-12-31, on the v0.10.0 candidate `80d662dc`. It follows [the diagnosis of the four failed endgames](2026-12-30-endgame-regression-diagnosis.md). Rules, margins and predictions were fixed in [the plan](../../superpowers/plans/2026-12-30-bare-king-and-retained-table.md) before the runs they apply to. Every search had a node limit, except the check with four threads, which has a time limit and judges correctness only. All of it ran on two processors, so the load of the host changed no comparison. No match, timing, training or qualification run was made. Data: [README](2026-12-31-retained-table-and-rook-ending-data/README.md).
 
 ## Result
 

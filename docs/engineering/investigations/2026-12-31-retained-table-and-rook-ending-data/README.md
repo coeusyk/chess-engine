@@ -1,6 +1,6 @@
 # Data: kept table scores and the rook ending
 
-Belongs to [the record of 2026-12-31](../2026-12-31-retained-table-and-rook-ending.md). The scripts are kept as they ran, in a folder beside the repository. They need the run folder of the v0.10.0 qualification, python-chess and the Syzygy tables listed in [the data of the diagnosis](https://github.com/coeusyk/chess-engine/tree/docs/release-readiness-v0.10.0/docs/engineering/investigations/2026-12-30-endgame-regression-diagnosis-data), which also has `paired.py`, `run.sh` and the reference games `pop*.jsonl`.
+Belongs to [the record of 2026-12-31](../2026-12-31-retained-table-and-rook-ending.md). The scripts are kept as they ran, in a folder beside the repository. They need the run folder of the v0.10.0 qualification, python-chess and the Syzygy tables listed in [the data of the diagnosis](../2026-12-30-endgame-regression-diagnosis-data), which also has `paired.py`, `run.sh` and the reference games `pop*.jsonl`.
 
 | File | Content |
 |---|---|
