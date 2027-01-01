@@ -1,6 +1,6 @@
 # Search development: standing protocol and ledger
 
-Search is the primary research direction since 2026-12-23. The work is continuous: it is not a phase, it has no end point, and a rejected candidate ends that candidate and not the programme. This page is the plan for every routine search candidate. A candidate gets one branch, one row in the ledger below and one short dev entry, and no plan of its own.
+Search is the primary research direction since 2026-12-23. The work is continuous: it is not a phase, it has no end point, and a rejected candidate ends that candidate and not the programme. Phase 26 (`dev-entries/phase-26.md`), open since 2027-01-01, is about networks and the default evaluator and contains no search work. This page is the plan for every routine search candidate. A candidate gets one branch, one row in the ledger below and one short dev entry, and no plan of its own.
 
 The page covers changes that alter the search tree on purpose. Tree-preserving optimizations, correctness corrections, evaluation changes, networks and releases have their own rules in `strength-testing-policy.md` (its section "What binds a change" tells the classes apart) and `performance-regression-gates.md`. The production qualification of networks is not affected by anything here.
 

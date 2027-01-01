@@ -30,17 +30,18 @@ Use the active phase file for ongoing updates and outcomes.
 - [dev-entries/phase-23.md](phase-23.md)
 - [dev-entries/phase-24.md](phase-24.md) (closed 2026-12-15)
 - [dev-entries/phase-25.md](phase-25.md) (closed 2026-12-23)
+- [dev-entries/phase-26.md](phase-26.md) (active since 2027-01-01)
 
 The files of phases 0 to 9 were named `phase-0.md` to `phase-9.md` until 2026-12-21. Older documents still use those names, and their line numbers are unaffected.
 
 ## Logging Rule
 - Keep one entry per meaningful day of work, with its outcomes (SPRT, perft, NPS) in the file of the phase.
-- No phase is active. Until a roadmap decision opens one, engine work and its decisions, NNUE included, go to `misc.md`.
+- Phase 26 (NNUE Qualification and Default Adoption) is active since 2027-01-01. Work on the bundled network, the default evaluator, their external calibration and their distribution goes to `phase-26.md`. Search development and everything else go to `misc.md`.
 - Phase 25 (Empyrean) closed on 2026-12-23 without a new default evaluator and is historical. Its file changes only to correct its own record.
 - Phase 24 (Production Parameter Optimization) closed on 2026-12-15 with v0.8.1 and is historical.
 - Phase 23 (External Strength Calibration) keeps its scope. Add entries there only for the external calibration work it covers.
 - Phase 22 (Post-0.6.0 Engineering Hardening) closed on 2026-12-06 with v0.7.0 and is historical. Its file changes only to correct its own record.
-- Phase numbers are allocated only by an explicit roadmap decision, never by creating a branch. None beyond 25 is allocated.
+- Phase numbers are allocated only by an explicit roadmap decision, never by creating a branch. None beyond 26 is allocated.
 - Phases 15 and 17 have no file here. Their records are `docs/architecture/research/phase15-nnue-closeout.md` and `docs/architecture/research/phase17-closure.md`, and they keep their historical statuses.
 - Add entries to the active phase file (`phase-N.md`) for earlier phases only when correcting their record.
 - Use `pre-phase.md` for work done before formal phase tracking.

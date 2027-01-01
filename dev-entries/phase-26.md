@@ -1,0 +1,107 @@
+# Phase 26. NNUE Qualification and Default Adoption
+
+Opened 2027-01-01 by the owner, after the release of v0.10.0. Phase 25 had closed on 2026-12-23 with stronger networks and no new default (`dev-entries/phase-25.md`). This phase takes up what its exit table left unmet.
+
+The first two entries below were written in `dev-entries/misc.md` on the day the phase opened and moved here. Their text is unchanged.
+
+## Plan
+
+**Objective.** Deliver the strongest practical configuration of Vex to users who download it and change nothing.
+
+**Baseline.** The released v0.10.0: Classical is the default evaluator, and Empyrean I is bundled as the optional one.
+
+**Target release.** v0.11.0, only if an improvement is demonstrated.
+
+**Scope.**
+
+- The assessment of `h512_s8_a` as the replacement of Empyrean I.
+- External strength calibration of the released evaluators and, if it qualifies, of `h512_s8_a`.
+- The qualification of a network as the default evaluator.
+- What a default network needs from the distribution. A plain `java -jar` starts Vex without the vector module, so this includes how Vex is started and packaged.
+
+Replacing the network and adopting a default are two questions with separate gates. A justified replacement of Empyrean I is a result of its own, also when Classical stays the default.
+
+**Outside this phase.** History pruning and other search work stay under `docs/engineering/search-development.md`. The next network architecture, more endgame supervision and tablebases inside the search (#621) are deferred directions and no commitments of this phase.
+
+**Registration.** The rules, limits, stages and the next step for every outcome are in `docs/superpowers/plans/2027-01-01-strength-cycle-after-v0100.md`. The frozen suite, openings and scripts are in `docs/engineering/investigations/2027-01-01-default-network-assessment-data/`. Nothing of them is repeated here.
+
+**Work of the phase.**
+
+| Work | State | Record |
+|---|---|---|
+| Registration of the assessment | merged 2027-01-01 as `8e76218b` | #651 |
+| Repairs after the first rehearsal | merged 2027-01-01 as `73db4751` | #652 |
+| Rehearsal of the native tooling | first run failed, second run passed, both 2027-01-01 | section 4.10 of the plan, entries below |
+| Stage 1, screening | not started, needs the owner's approval | #653 |
+| Stages 2 to 4: native session, match of the networks, external campaign | not started, each needs its own approval | #653 |
+| Default evaluator: match without the vector module, distribution | proposed in section 5 of the plan, not authorized | #653 |
+
+The external campaign also serves #414 under Parallax (#397). It replaces none of the results recorded there.
+
+**Boundaries.** Opening the phase authorizes no search of the fresh suite, no match, no training, no packaging work and no release. Earlier qualification verdicts and exceptions stand as they are.
+
+**Success.** The strongest justified and qualified configuration is shipped.
+
+**Exit.** The phase ends in one of two ways, by a decision of the owner that is recorded here:
+
+1. v0.11.0 is released with the strongest configuration that met its requirements: a new bundled network, a new default, or both.
+2. The phase closes without a release, because neither the replacement nor the default is justified. The decision records the reasons and what stays unresolved.
+
+### [2027-01-01] Assessment of a default network: registration prepared, nothing run
+
+**Built:** the plan `docs/superpowers/plans/2027-01-01-strength-cycle-after-v0100.md`, and the suite, openings, scripts and checks in `docs/engineering/investigations/2027-01-01-default-network-assessment-data/`. `tools/external_match.py` has profiles for the three evaluators of v0.10.0 and an option for the order of the openings.
+
+**Decisions Made:**
+- Which network Vex ships and which evaluator is the default are two questions with separate gates. `h512_s8_a` is assessed first. If it fails, Empyrean I can still become the default.
+- The owner approved the direction, the four stages and the rules: 1.5 percent for the aggregate, 1.0 percent for short mates, at most three severe misses that the comparator does not share, 320 and 368 MiB, fixed anchors of v0.9.0. Moves per second are a diagnostic. Every stage still needs its own start.
+- If `h512_s8_a` is stronger and only Empyrean I qualifies as a default candidate, Empyrean I is preferred as the single bundled network, once it completes the remaining checks.
+- A mate counts when the move played gives it. Every move is recorded as proved, refuted, adjudicated by Stockfish 19 or unresolved. An adjudication is the finding of a finite search and no proof, so the verdict is also printed with the proved moves alone. Counting open proofs as misses was dropped, because 34 of the 39 one-sided positions of the old suite were open proofs.
+- Correctness is one gate for both questions. Unresolved is no pass and stops every game.
+- A failed run is repeated only after a demonstrated failure outside the engine. An unknown cause stays HELD until there is evidence or the owner decides.
+- The owner accepts or refuses the measured memory before any game, so that no score can influence it. An acceptance is for one report. It moves no anchor.
+- A rehearsal of the native scripts with released configurations and unrelated openings is prepared and not launched.
+- A match without the vector module is needed before a default, because the README starts Vex with plain `java -jar`. It is proposed and not authorized.
+
+**Broke / Fixed:**
+- The first draw of the fresh suite left out every earlier pawn structure and with that most sparse endings. It was discarded before any search and drawn again with a near-duplicate rule.
+- The review found broken runs without a next step, a tablebase outage that would have counted against the network, and a time limit that skipped the check of who played. All are repaired and have tests.
+- A focused review of the corrections found three ways to lose a fault of `h512_s8_a`. The endgame tool calls a crash, an illegal move and a tablebase outage all "unresolved", so the first two could have been replayed as an outage. A good second native session could have erased a fault of the first. External blocks could have started before their stage. All three are closed, and made-up runs cover them.
+
+**Measurements:**
+- Fresh suite: 1,500 mates, none among 4,436,554 used positions, the training file or the three holdout files.
+- Saved rows of v0.10.0 on the old suite under the new definition: Classical solves 1,018 of 1,050, Empyrean I 1,028. Only Classical 8, only Empyrean I 18.
+- No search of the fresh suite, no search of `h512_s8_a`, no game and no training took place.
+
+### [2027-01-01] Assessment of a default network: the first rehearsal failed on its tooling
+
+**Built:** repairs of the run folder, `verdict.sh`, `prepare_matches.sh` and the rehearsal match, all in `docs/engineering/investigations/2027-01-01-default-network-assessment-data/`.
+
+**Decisions Made:**
+- The identity check of every match is asked before its first game whether it can tell the sides apart. The alternative was a check of the rehearsal alone, which would leave 30 registered matches to find out after their last game.
+- The rehearsal match is now Empyrean I against Classical. A repair of the check itself was not considered further, because two sides with one network really cannot be told apart.
+- All tables of 3 to 5 men are copied into the run folder. A path to the existing set was not used, because the Windows Stockfish finds no tables under a Linux path and goes on without them.
+
+**Broke / Fixed:**
+- The rehearsal match had Empyrean I on both sides, which `evaluator_check.py` refuses. A stand-in had hidden this.
+- The run folder had 20 endings of the 145 that the check of adjudications needs. Stage 3 would have been HELD after a finished match.
+
+**Measurements:**
+- First rehearsal: 14 minutes, native session passed, 24 of 24 games finished, no fault in the log, no disturbed host sample, no process left. Verdict HELD.
+- The same games with all tables: 12 adjudicated results, all confirmed, and the totals of the log are met (7 wins, 5 losses, 12 draws).
+- No rule, limit, suite or opening changed. A second run needs the owner's word.
+
+### [2027-01-01] Phase 26 opened, and the second rehearsal passed
+
+**Built:** this file, and issue #653, which tracks the state of the assessment. `CLAUDE.md` and the README of this folder name the phase. No tool, rule or engine file changed.
+
+**Decisions Made:**
+- The phase has number 26, the next one after Phase 25. The heading "legacy Phase 26" in `dev-entries/phase-22.md` names an older label and no allocated phase.
+- The assessment got one issue and no new epic. Synapse (#405) stays closed, and the external campaign is linked to #414.
+- The first rehearsal stays recorded as failed. The second one ran in a new folder from the merged repairs.
+
+**Measurements:**
+- Identity check, handshakes only, with the real jar and both networks: it accepts `h512_s8_a` against Empyrean I with their own identities and refuses swapped networks, one network on both sides and a wrong expected identity. Its 86 tests cover the same cases.
+- Tables: 145 of 145 endings with 3 to 5 men are in the run folder and in its list of hashes, which every match checks before it starts.
+- Second rehearsal: 23 minutes, every check of section 4.10 passed. Session PASS. `rehearsal-match` ended by itself after 24 games. `rehearsal-stop` was ended by the watcher at its limit of 60 seconds, after 19 games. `rehearsal-block` was valid with 12 games against Carballo 1.8. No fault in any log, no disturbed host sample, and no process was left.
+- Free host memory was 12,671 MiB before the start and fell to 7,692 MiB during the first match. The floor of 8,192 MiB applies to the start of a match.
+- The scores of the rehearsal are thrown away. No search of the fresh suite, no search of `h512_s8_a`, no registered match and no training took place.

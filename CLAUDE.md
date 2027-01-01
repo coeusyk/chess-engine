@@ -41,15 +41,19 @@ extensions or the folders it touches.
 - CI is never disabled, branch protection is never weakened, and a known relevant failure is never
   merged around. Nothing is automated to enforce this rule unless a real enforcement problem appears.
 
-Current phase: none. Phase 25, Empyrean, closed on 2026-12-23 with accepted research networks and
-without a new default evaluator. Classical is the default, Empyrean I is the released optional
-evaluator, and `h512_s8_a` is the research incumbent, which is not qualified for production. Read the
-closing entry and the exit table of `dev-entries/phase-25.md` before NNUE work. Search development is
-the primary research direction since 2026-12-23. It is continuous work and not a phase, and
+Current phase: 26, NNUE Qualification and Default Adoption, opened on 2027-01-01 from the released
+v0.10.0. It decides whether `h512_s8_a` replaces Empyrean I as the bundled network and whether a network
+becomes the default, and it ends with v0.11.0 or without a release. Scope, state and exit are in
+`dev-entries/phase-26.md`, and the registered rules are in
+`docs/superpowers/plans/2027-01-01-strength-cycle-after-v0100.md`. Classical is the default, Empyrean I
+is the released optional evaluator, and `h512_s8_a` is the research incumbent, which is not qualified for
+production. Phase 25, Empyrean, closed on 2026-12-23 without a new default evaluator. Read the closing
+entry and the exit table of `dev-entries/phase-25.md` before NNUE work. Search development is continuous
+research outside the phase, and
 `docs/engineering/search-development.md` holds its standing protocol, the order of directions and the
 ledger of what was tried. Training, matches, evaluator changes, merges and releases each need their own
 owner decision. A production-directed network candidate passes the production screening of
-`docs/engineering/strength-testing-policy.md` before it plays a match. No phase 26 onward exists
+`docs/engineering/strength-testing-policy.md` before it plays a match. No phase 27 onward exists
 without a roadmap decision.
 
 Phases 22 and 24 are closed too, with their closing decisions in `dev-entries/phase-22.md` and
@@ -145,14 +149,15 @@ Out of scope: scope boundaries
 Closes #N Phase: N - name
 ```
 
-When a phase is active and the work belongs to it, name it in the form `Phase: 25 - Empyrean`. Otherwise
-write `Phase: none`, as now, while no phase is active. Use `Refs #N` when the commit does not complete the issue.
+When a phase is active and the work belongs to it, name it in the form
+`Phase: 26 - NNUE Qualification and Default Adoption`. Otherwise write `Phase: none`. Use `Refs #N` when the commit does not complete the issue.
 
 ## 9. Dev Entries (Decision Log)
 
 `dev-entries/` holds the development log, split one file per phase (`dev-entries/phase-N.md`, with
-phases 0 to 9 as `phase-00.md` to `phase-09.md`). No phase is active: engine work,
-NNUE work and repository-wide decisions go to `dev-entries/misc.md` until a phase is opened. Decisions of the work already approved
+phases 0 to 9 as `phase-00.md` to `phase-09.md`). Phase 26 is active: work in its
+scope goes to `dev-entries/phase-26.md`, and search work and repository-wide decisions go to
+`dev-entries/misc.md`. Decisions of the work already approved
 under Phase 23 (listed under Workflow) stay in `dev-entries/phase-23.md`. Phases 22, 24 and 25 are closed. The
 log follows `dev-entries/README.md`. This is where phase decisions, rationale, and measurements are
 recorded — separate from `docs/engineering/investigations/` (Section 7, standalone case studies for
