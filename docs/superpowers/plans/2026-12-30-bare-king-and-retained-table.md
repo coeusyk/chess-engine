@@ -4,7 +4,7 @@
 
 **Goal:** restore the mate with two bishops in a draft PR. Find out whether a better correction exists for the weakness behind it. Find out whether evaluation, search or both explain the rook-bishop failure.
 
-**Starts from:** [the diagnosis of 2026-12-30](https://github.com/coeusyk/chess-engine/blob/docs/release-readiness-v0.10.0/docs/engineering/investigations/2026-12-30-endgame-regression-diagnosis.md).
+**Starts from:** [the diagnosis of 2026-12-30](../../engineering/investigations/2026-12-30-endgame-regression-diagnosis.md).
 
 **Not part of this:** a merge, a release, an exception, a qualification run, a match, any timing, evaluator tuning, network training, a production table change, a general redesign of the table, and any change to an acceptance criterion. The candidate `80d662dc` and the registration `e7f3d45e` stay as they are.
 
