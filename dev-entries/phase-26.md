@@ -32,8 +32,11 @@ Replacing the network and adopting a default are two questions with separate gat
 | Registration of the assessment | merged 2027-01-01 as `8e76218b` | #651 |
 | Repairs after the first rehearsal | merged 2027-01-01 as `73db4751` | #652 |
 | Rehearsal of the native tooling | first run failed, second run passed, both 2027-01-01 | section 4.10 of the plan, entries below |
-| Stage 1, screening | run on 2027-01-01. Both networks pass. The first part needs the repaired analysis script before it is formally closed | #653, `docs/engineering/investigations/2027-01-01-default-network-assessment-results/README.md` |
-| Stages 2 to 4: native session, match of the networks, external campaign | not started, each needs its own approval | #653 |
+| Stage 1, screening | closed 2027-01-01. Both networks pass | #653, #655, `docs/engineering/investigations/2027-01-01-default-network-assessment-results/README.md` |
+| Stage 2, native session | run on 2027-01-01. `h512_s8_a` misses the memory ceiling with four threads, and its assessment ends. Empyrean I keeps every limit | the same |
+| The owner's decision on the memory of Classical and Empyrean I | open | the same |
+| Stage 3, match of the networks | not played, because `h512_s8_a` is out | #653 |
+| Stage 4, external campaign without `h512_s8_a` | not started, needs its own approval | #653 |
 | Default evaluator: match without the vector module, distribution | proposed in section 5 of the plan, not authorized | #653 |
 
 The external campaign also serves #414 under Parallax (#397). It replaces none of the results recorded there.
@@ -126,3 +129,22 @@ The external campaign also serves #414 under Parallax (#397). It replaces none o
 - Registered suite: `h512_s8_a` finds 778 of 1,049 known mates, Classical 732. One deciding short mate is missed (`mirror-4`), and its move still wins by force.
 - Four threads: 50 searches, no failure. Played endgames: 7 of 9 wins and 9 of 9 draws, against Classical's 7 and 8.
 - 51 minutes in all. The next step by `decide.py`, on the copy with the repaired verdict, is stage 2.
+
+### [2027-01-01] Stage 1 closed, and `h512_s8_a` misses the memory ceiling in stage 2
+
+**Built:** the formal verdict of stage 1 and the evidence of stage 2, in `docs/engineering/investigations/2027-01-01-default-network-assessment-results/`.
+
+**Decisions Made:**
+- Stage 1 was closed by running the repaired analysis on the original rows, in a run folder of the repaired commit. The searches were not repeated. The rule to start a part anew protects against a lost engine failure in an interrupted search, and these searches had ended before the crash.
+- The assessment of `h512_s8_a` ends by the registered rule. Empyrean I stays the bundled network, and no match of the two networks is played. The missed round is not measured again.
+- The memory of Classical and Empyrean I against v0.9.0, and that of Empyrean I as the default, wait for the owner. No game starts before that.
+
+**Broke / Fixed:**
+- The first native session was void. The load of the WSL machine stood at 3.0 from a restart on, with almost no processor time used. The start check reads busy threads and passed, and the final check reads the load. The cause of the constant load is not known, and another restart removed it. The second session is the only repetition that the rules allow. The load was watched for seven minutes before it.
+
+**Measurements:**
+- `h512_s8_a`, four threads with the vector module: 315, 320, 347, 516 and 352 MiB, ceiling 368 in every round. Without the module 213 to 216. All its other limits are kept.
+- Empyrean I: at most 272.8 MiB with one thread (limit 320) and 276.3 with four (limit 368). Start-up 78 ms above Classical (limit 300).
+- Above the anchors of v0.9.0: Classical by 12.4 MiB with four threads and the module (room 10.0). Empyrean I by 17.1, 18.6 and 20.3 MiB in three of four configurations (room 11.7, 12.5 and 10.0).
+- Empyrean I needs up to 72.9 MiB more than Classical. Without the module it searches 0.41 of Classical's moves per second, with it 0.96. This is a diagnostic.
+- Session 2: 20 minutes, 0 of 35 host samples disturbed.

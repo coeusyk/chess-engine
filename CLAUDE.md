@@ -46,8 +46,8 @@ v0.10.0. It decides whether `h512_s8_a` replaces Empyrean I as the bundled netwo
 becomes the default, and it ends with v0.11.0 or without a release. Scope, state and exit are in
 `dev-entries/phase-26.md`, and the registered rules are in
 `docs/superpowers/plans/2027-01-01-strength-cycle-after-v0100.md`. Classical is the default, Empyrean I
-is the released optional evaluator, and `h512_s8_a` is the research incumbent, which is not qualified for
-production. Phase 25, Empyrean, closed on 2026-12-23 without a new default evaluator. Read the closing
+is the released optional evaluator, and `h512_s8_a` is the research incumbent, which missed a memory
+ceiling of Phase 26 on 2027-01-01 and is not qualified for production. Phase 25, Empyrean, closed on 2026-12-23 without a new default evaluator. Read the closing
 entry and the exit table of `dev-entries/phase-25.md` before NNUE work. Search development is continuous
 research outside the phase, and
 `docs/engineering/search-development.md` holds its standing protocol, the order of directions and the

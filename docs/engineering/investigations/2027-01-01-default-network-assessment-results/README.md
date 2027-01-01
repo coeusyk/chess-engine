@@ -1,14 +1,98 @@
 # Results of the default network assessment (Phase 26)
 
-Registration: `168da0de457c876d676e626e423588ec59206ee7`, with the rules in [the plan](../../../superpowers/plans/2027-01-01-strength-cycle-after-v0100.md), section 4. All three evaluators run on the released v0.10.0 jar.
+The rules are in [the plan](../../../superpowers/plans/2027-01-01-strength-cycle-after-v0100.md), section 4. Stage 1 searched at commit `168da0de457c876d676e626e423588ec59206ee7`. It was closed, and stage 2 was run, at `3d635c732c0d7b735dc15ca9316c768a8a549b30`. All three evaluators run on the released v0.10.0 jar.
+
+| Stage | Result | Consequence |
+|---|---|---|
+| 1, screening | both networks pass | stage 2 |
+| 2, native session | **`h512_s8_a` misses the memory ceiling with four threads.** Empyrean I keeps every limit | the assessment of `h512_s8_a` ends, and Empyrean I stays the bundled network |
+| Owner's decision on the measured memory | open | no game before it |
+
+## Stage 2, native session, 2027-01-01
+
+Session 2 is valid: 0 of 35 host samples disturbed. Session 1 was void and none of its figures is used (see below).
+
+### Limits
+
+| Limit | Allowed | Empyrean I | `h512_s8_a` |
+|---|---:|---:|---:|
+| Peak, 1 thread, largest round | 320 MiB | 272.8 | 254.1 |
+| Peak, 4 threads, largest round | 368 MiB | 276.3 | **516.3, missed** |
+| Peak in a search of five minutes | 320 MiB | not part of the session | 313.2 |
+| Growth of the retained heap, minute 1 to 5 | 5 MiB | not part of the session | below 0.001 |
+| Kinds of native memory that rise every minute | 0 | not part of the session | 0 |
+| Start-up above Classical | 300 ms | 78 | 96 |
+| The same moves searched without the vector module | yes | yes | yes |
+| Without the module: peak, 1 thread | 320 MiB | 189.7 | 203.2 |
+| Without the module: peak, 4 threads | 368 MiB | 218.3 | 215.9 |
+| Without the module: start-up above Classical | 300 ms | 46 | 57.5 |
+
+Empyrean I in this jar had its heap measured on 2026-12-31, with a growth below 0.001 MiB. Classical is the reference of these limits and has none of its own.
+
+**The missed limit.** The five rounds of `h512_s8_a` with four threads and the module peaked at 315, 320, 347, 516 and 352 MiB. The ceiling holds in every round, so one is enough. Empyrean I stayed between 266 and 276 there. Without the module `h512_s8_a` stayed between 213 and 216, so the extra memory comes with the vector code and several threads. The retained heap of one thread is 73 MiB and does not grow, which speaks for short-lived memory and against a leak. What allocates it was not investigated.
+
+### Peak memory against the fixed anchors of v0.9.0
+
+Medians in MiB, of 7 rounds with one thread and 5 with four. "Room" is 5 percent or 10 MiB, whichever is more.
+
+| Evaluator | Configuration | v0.9.0 | v0.10.0 | Above | Room | |
+|---|---|---:|---:|---:|---:|---|
+| Classical | 1 thread, module | 172.8 | 178.7 | 5.9 | 10.0 | inside |
+| | 4 threads, module | 192.7 | 205.1 | 12.4 | 10.0 | **above** |
+| | 1 thread, no module | 169.5 | 179.4 | 9.9 | 10.0 | inside |
+| | 4 threads, no module | 191.5 | 193.4 | 1.8 | 10.0 | inside |
+| Empyrean I | 1 thread, module | 234.4 | 251.6 | 17.1 | 11.7 | **above** |
+| | 4 threads, module | 249.2 | 267.8 | 18.6 | 12.5 | **above** |
+| | 1 thread, no module | 185.1 | 188.3 | 3.2 | 10.0 | inside |
+| | 4 threads, no module | 197.3 | 217.6 | 20.3 | 10.0 | **above** |
+| `h512_s8_a`, against Empyrean I | 1 thread, module | 234.4 | 251.9 | 17.5 | 11.7 | above, no decision needed any more |
+| | 4 threads, module | 249.2 | 346.7 | 97.4 | 12.5 | above, no decision needed any more |
+| | 1 thread, no module | 185.1 | 200.9 | 15.8 | 10.0 | above, no decision needed any more |
+| | 4 threads, no module | 197.3 | 213.6 | 16.2 | 10.0 | above, no decision needed any more |
+
+### What a network costs above Classical, as the default
+
+| Medians in MiB | Empyrean I | `h512_s8_a` |
+|---|---:|---:|
+| 1 thread, module | 72.9 | 73.3 |
+| 4 threads, module | 62.7 | 141.5 |
+| 1 thread, no module | 8.9 | 21.5 |
+| 4 threads, no module | 24.2 | 20.2 |
+
+### Diagnostics, which decide nothing
+
+| | Classical | Empyrean I | `h512_s8_a` |
+|---|---:|---:|---:|
+| Moves per second with the module | 505,439 | 484,041 | 437,819 |
+| share of Classical | | 0.958 | 0.866 |
+| Moves per second without the module | 506,745 | 206,216 | 151,613 |
+| share of Classical | | 0.407 | 0.299 |
+| Start-up with the module, median ms | 243 | 321 | 339 |
+| Start-up without the module, median ms | 240.5 | 286.5 | 298 |
+
+The evaluators search different trees, so these are averages over different positions. The session measures memory with four threads and no speed, so it says nothing about how speed scales with threads.
+
+### Decisions that are open
+
+Report `b8c160fb6072217d4838db6a381671735c85fb9b95bbb6725e07aa23cbddca1a`. An acceptance is for this report alone and moves no anchor.
+
+1. Classical of v0.10.0: 12.4 MiB above its anchor with four threads and the module.
+2. Empyrean I of v0.10.0: 17.1, 18.6 and 20.3 MiB above its anchor in three configurations.
+3. Empyrean I as the default: up to 72.9 MiB above Classical.
+
+### The void session and the host
+
+Session 1 was void, because all 35 samples had a load of the WSL machine above the limit of 0.5. The load stood at 3.0 from a restart of WSL on, while 0.05 threads were busy at most. No visible task was running or waiting. The start check looks at busy threads and passed, and the final check looks at the load. After another restart the load was watched for seven minutes before session 2, with a maximum of 0.31. What caused the constant load is not known.
+
+Session 2 was the one repetition that the rules allow. A browser stayed open in both sessions by the owner's choice, although the plan asks for closed desktop applications. No host sample was disturbed. Session 2 took 20 minutes (15:12 to 15:32 UTC), with at least 14,943 MiB of free host memory.
 
 ## Stage 1, screening, 2027-01-01
 
-**Both networks pass every rule of stage 1 that decides. One part is not formally closed:** its last step crashed on a fault of the analysis script, and its result comes from the repaired script on a copy of the same rows.
+**Both networks pass every rule of stage 1 that decides. The stage is closed.** The last step of one part had crashed on a fault of the analysis script. After the repair (#655) the three analysis commands of that part ran on its complete rows, checked by hash, in a run folder of the repaired commit. No position was searched again: the rule to start a part anew is for interrupted searches, and these had ended. The other three parts were carried over by hash.
 
 | Part | Result | State |
 |---|---|---|
-| Registered suite, `h512_s8_a`, 1,100 searches | optional level passed, no severe miss, correctness `pass` | rows complete, **verdict from the repaired script** |
+| Registered suite, `h512_s8_a`, 1,100 searches | optional level passed, no severe miss, correctness `pass` | closed by the repaired analysis |
 | Four threads, `h512_s8_a` | 50 searches, no failure | closed |
 | Played endgames, `h512_s8_a` | 7 of 9 wins and 9 of 9 draws, against Classical's 7 and 8. No illegal move, no missing answer | closed |
 | Fresh suite, all three evaluators, 4,610 searches | both networks pass all rules, correctness `pass` for all three | closed |
@@ -81,14 +165,6 @@ A second fault is only in a printed table: `verdict.json` shows 997 proved short
 
 From 12:38 to 13:29 UTC, 51 minutes, against an expected 1.5 to 2 hours and a limit of 4. Registered suite 2.5 minutes, four threads 4, endgames 25, fresh suite 18.
 
-### What it means
-
-| Question | After stage 1 |
-|---|---|
-| `h512_s8_a` as the replacement of Empyrean I | still eligible. Stage 2 and the match of stage 3 decide |
-| `h512_s8_a` as a default candidate | passes the tactical, thread and endgame rules. Memory and start-up are open |
-| Empyrean I as a default candidate | the same |
-
 Passing the screening shows no gain in strength.
 
 ## Files
@@ -97,3 +173,5 @@ Passing the screening shows no gain in strength.
 |---|---|
 | `stage1.zip` | `run/`: everything stage 1 wrote in the run folder, except the saved results of v0.10.0 and the folder of a local path in two files. `repaired-analysis/`: the verdict of the first part on the copy. `console/`: the times of each part and the error of the first one |
 | `SHA256SUMS` | the files of `stage1.zip` as they are in it, and the originals of the two changed ones |
+| `stage2.zip` | `session-2/`: the whole valid session. `session-1-void/`: the host record and verdict of the void one. `stage1-closure/`: the formal verdict of the first part with its provenance. `host/`: the state before both starts. The folder of a local path is left out |
+| `SHA256SUMS-stage2` | the same for `stage2.zip` |
