@@ -1892,3 +1892,17 @@ Checks of the combined state: the full Maven suite (1,728 tests), the search reg
 
 **Measurements:**
 - Develop `b5443aa4`, built from a clean clone with Temurin 21.0.13.1+2: SHA-256 `c32c299e5e2a81b961022a9ca1dc199af8418af56a642f1973c9a765f6dd932c`, equal to the qualified jar of `c09f9463`.
+
+### [2027-01-01] v0.10.0 tagged and drafted, and a new artwork for its card (#645 / #648)
+
+**Built:** the promotion to master (`6f3edc06`), the tag `v0.10.0`, the draft release, and the artwork of `docs/releases/v0.10.0-card.svg`.
+
+**Decisions Made:**
+- The first artwork, a grid of match results, is replaced. It repeated the Elo figure, said nothing about quiet moves, and its key could not be read at phone width. A second draft, the same moves as a field of place against static score, was not taken because it needs more explanation.
+- The new one groups 170 recorded late quiet moves by depth and place, and colours them by the released rule. It used existing records of the study of 2026-12-28, so no engine was run.
+- Caption, labels and alt text say that the records are aggregated and older than the rule.
+- The tag keeps the first card. The release page shows the new one, pinned to its commit, and says so.
+
+**Measurements:**
+- The jar of the workflow has the SHA-256 of the qualified one, `c32c299e5e2a81b961022a9ca1dc199af8418af56a642f1973c9a765f6dd932c`.
+- On all 426,762 records the rule prunes 315,025 (73.8 percent), in the sample 123 of 170.
